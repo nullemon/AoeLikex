@@ -22,6 +22,12 @@ def foreground(rgb, tol=26):
     if n:
         sizes = ndi.sum(holes, lab, range(1, n + 1))
         fg |= np.isin(lab, [k + 1 for k, s in enumerate(sizes) if s < 1200])
+    # enclosed backdrop that is slightly shaded (between a spear and the body, inside a bow) is not part of the figure
+    shade = (np.abs(a - bg).max(axis=2) < 50) & (a.max(axis=2) - a.min(axis=2) < 22) & fg
+    lab, n = ndi.label(shade)
+    if n:
+        sizes = ndi.sum(shade, lab, range(1, n + 1))
+        fg &= ~np.isin(lab, [k + 1 for k, s in enumerate(sizes) if s > 1500])
     return fg
 
 
