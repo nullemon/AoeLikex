@@ -1,0 +1,419 @@
+// Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
+import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS } from './data.js';
+import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
+
+const HW = TILE_W / 2, HH = TILE_H / 2;
+const UP = 39.2; // logical pixels per tile-unit of height
+
+export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
+export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }
+
+export class Renderer {
+  constructor(canvas, minimap, sprites) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.mini = minimap;
+    this.mctx = minimap.getContext('2d');
+    this.sprites = sprites;
+    this.cam = { x: 0, y: 0, zoom: 1 };
+    this.vw = 1; this.vh = 1; this.dpr = 1;
+    this.fog = document.createElement('canvas');
+    this.fog.width = this.fog.height = MAP_SIZE;
+    this.fogCtx = this.fog.getContext('2d');
+    this.fogVersion = -1;
+    this.miniBase = document.createElement('canvas');
+    this.miniBase.width = this.miniBase.height = MAP_SIZE;
+    this.miniT = 0;
+    this.effects = [];
+    this.pings = [];
+    this.resize();
+  }
+
+  resize() {
+    const r = this.canvas.getBoundingClientRect();
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.vw = Math.max(1, r.width); this.vh = Math.max(1, r.height);
+    this.canvas.width = Math.round(this.vw * this.dpr);
+    this.canvas.height = Math.round(this.vh * this.dpr);
+    const mr = this.mini.getBoundingClientRect();
+    this.mw = Math.max(1, mr.width); this.mh = Math.max(1, mr.height);
+    this.mini.width = Math.round(this.mw * this.dpr);
+    this.mini.height = Math.round(this.mh * this.dpr);
+  }
+
+  // Centre the visible part of the map (above the bottom panel) on a tile.
+  centerOn(x, y) {
+    [this.cam.x, this.cam.y] = toScreen(x, y);
+    this.cam.y += (this.padBottom || 0) / 2 / this.cam.zoom;
+  }
+  clampCam() {
+    const [wx, wy] = toWorld(this.cam.x, this.cam.y);
+    const cx = Math.max(0, Math.min(MAP_SIZE, wx)), cy = Math.max(0, Math.min(MAP_SIZE, wy));
+    if (cx !== wx || cy !== wy) [this.cam.x, this.cam.y] = toScreen(cx, cy);
+  }
+  // canvas (CSS px) -> world tile coordinates
+  pick(px, py) {
+    const z = this.cam.zoom;
+    return toWorld((px - this.vw / 2) / z + this.cam.x, (py - this.vh / 2) / z + this.cam.y);
+  }
+  project(x, y) {
+    const [sx, sy] = toScreen(x, y), z = this.cam.zoom;
+    return [(sx - this.cam.x) * z + this.vw / 2, (sy - this.cam.y) * z + this.vh / 2];
+  }
+  zoomAt(px, py, factor) {
+    const [wx, wy] = this.pick(px, py);
+    this.cam.zoom = Math.max(0.45, Math.min(2.2, this.cam.zoom * factor));
+    const [sx, sy] = toScreen(wx, wy), z = this.cam.zoom;
+    this.cam.x = sx - (px - this.vw / 2) / z;
+    this.cam.y = sy - (py - this.vh / 2) / z;
+  }
+
+  addEffect(e) { this.effects.push({ ...e, t: 0 }); }
+  ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
+
+  draw(game, view, alpha, dt) {
+    const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map, N = map.size;
+    this.clampCam();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = 'rgb(8,10,8)';
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    const ox = dpr * (this.vw / 2 - this.cam.x * z), oy = dpr * (this.vh / 2 - this.cam.y * z), k = dpr * z;
+    ctx.setTransform(k, 0, 0, k, ox, oy);
+    ctx.imageSmoothingQuality = 'high';
+
+    // visible tile range
+    const left = this.cam.x - this.vw / 2 / z, right = this.cam.x + this.vw / 2 / z;
+    const top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
+    const sMin = Math.floor(top / HH) - 2, sMax = Math.ceil(bottom / HH) + 2;
+    const dMin = Math.floor(left / HW) - 2, dMax = Math.ceil(right / HW) + 2;
+    this.drawTerrain(ctx, map, left, right, top, bottom, k);
+    // water and fords are drawn live on top so they can shimmer
+    const explored = game.players[0].explored;
+    const frame = Math.floor(game.time * 2.2);
+    const tiles = this.sprites.tiles;
+    for (const layer of [T_FORD, T_WATER]) {
+      const set = tiles[layer];
+      for (let s = sMin; s <= sMax; s++) {
+        for (let d = dMin + ((dMin + s) & 1); d <= dMax; d += 2) {
+          const i = (s + d) >> 1, j = (s - d) >> 1;
+          if (i < 0 || j < 0 || i >= N || j >= N) continue;
+          const idx = j * N + i;
+          if (map.terrain[idx] !== layer || !explored[idx]) continue;
+          ctx.drawImage(set[(map.variant[idx] + frame) % set.length], (i - j) * HW - 48, (i + j + 1) * HH - 24, 96, 48);
+        }
+      }
+    }
+
+    // collect what is on screen
+    const list = [], ground = [];
+    const mx = 140, my = 200;
+    for (const e of game.ents) {
+      if (e.dead) continue;
+      let x = e.x, y = e.y;
+      if (e.kind === 'unit') { x = e.px + (e.x - e.px) * alpha; y = e.py + (e.y - e.py) * alpha; }
+      const sx = (x - y) * HW, sy = (x + y) * HH;
+      if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
+      if (!game.shown(e)) continue;
+      e.sx = sx; e.sy = sy;
+      if (e.kind === 'building' && e.def.walkable) ground.push(e); else list.push(e);
+    }
+    list.sort((a, b) => a.sy - b.sy);
+
+    // ground layer: farms, corpses, selection rings, markers
+    for (const e of ground) this.drawBuilding(ctx, e, view);
+    for (const c of game.corpses) {
+      if (!game.visibleAt(c.x, c.y)) continue;
+      const f = this.sprites.unitFrame(c.type, c.owner, c.dir, 'die', c.t);
+      const [sx, sy] = toScreen(c.x, c.y);
+      ctx.globalAlpha = c.t > 10 ? Math.max(0, 1 - (c.t - 10) / 4) : 1;
+      this.blit(ctx, f, sx, sy);
+      ctx.globalAlpha = 1;
+    }
+    for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
+    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) this.ring(ctx, view.hover, 'rgba(255,255,255,0.45)');
+    for (const m of view.markers) {
+      const [sx, sy] = toScreen(m.x, m.y), p = m.t / 0.6;
+      ctx.strokeStyle = m.color; ctx.globalAlpha = 1 - p; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(sx, sy, 6 + 14 * (1 - p), 3 + 7 * (1 - p), 0, 0, 7); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    // rally flags of selected buildings
+    for (const e of list) {
+      if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) {
+        const [rx, ry] = toScreen(e.rally.x, e.rally.y);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(e.sx, e.sy); ctx.lineTo(rx, ry); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#3b2a1a'; ctx.fillRect(rx - 1, ry - 26, 2, 26);
+        ctx.fillStyle = PLAYERS[0].color; ctx.beginPath(); ctx.moveTo(rx + 1, ry - 26); ctx.lineTo(rx + 15, ry - 21); ctx.lineTo(rx + 1, ry - 16); ctx.fill();
+      }
+    }
+
+    // placement ghost under sprites
+    if (view.placing) this.drawGhost(ctx, game, view.placing);
+
+    // sprites in depth order
+    for (const e of list) {
+      if (e.kind === 'unit') {
+        const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed);
+        this.blit(ctx, f, e.sx, e.sy);
+        if (e.carry && e.carry.n >= 1) {
+          ctx.fillStyle = { food: '#e0902a', wood: '#7a5230', stone: '#a9a59c', iron: '#5d6670' }[e.carry.res];
+          ctx.beginPath(); ctx.arc(e.sx + 7, e.sy - 22, 3.5, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.8; ctx.stroke();
+        }
+      } else if (e.kind === 'building') this.drawBuilding(ctx, e, view);
+      else this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
+    }
+
+    // projectiles
+    ctx.lineCap = 'round';
+    for (const p of game.projectiles) {
+      if (!game.visibleAt(p.x, p.y)) continue;
+      const [sx, sy] = toScreen(p.x, p.y);
+      const k2 = Math.min(1, p.t / p.dur + 0.06);
+      const bx = p.sx + (p.tx - p.sx) * k2, by = p.sy + (p.ty - p.sy) * k2;
+      const [ex, ey] = toScreen(bx, by);
+      const y0 = sy - p.z * UP, ang = Math.atan2(ey - sy - (Math.cos(Math.min(1, p.t / p.dur) * Math.PI) * 6), ex - sx);
+      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(sx - Math.cos(ang) * 9, y0 - Math.sin(ang) * 9); ctx.lineTo(sx, y0); ctx.stroke();
+      ctx.strokeStyle = '#d8d4c8'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(sx - Math.cos(ang) * 2, y0 - Math.sin(ang) * 2); ctx.lineTo(sx, y0); ctx.stroke();
+    }
+
+    // effects: dust, sparks
+    for (const f of this.effects) {
+      f.t += dt;
+      const [sx, sy] = toScreen(f.x, f.y), p = f.t / f.life;
+      if (p >= 1) continue;
+      if (f.type === 'dust') {
+        ctx.fillStyle = 'rgba(150,130,100,' + 0.55 * (1 - p) + ')';
+        for (let n = 0; n < f.n; n++) {
+          const a = n * 2.4, r = f.r * (0.3 + p) * (0.6 + ((n * 37) % 10) / 14);
+          ctx.beginPath(); ctx.arc(sx + Math.cos(a) * r, sy + Math.sin(a) * r * 0.5 - p * 26 - 6, 5 + p * 12, 0, 7); ctx.fill();
+        }
+      } else if (f.type === 'spark') {
+        ctx.strokeStyle = 'rgba(255,240,200,' + (1 - p) + ')'; ctx.lineWidth = 1.2;
+        for (let n = 0; n < 5; n++) {
+          const a = n * 1.3 + f.x, r0 = 2 + p * 5, r1 = 4 + p * 10;
+          ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * r0, sy - 18 + Math.sin(a) * r0); ctx.lineTo(sx + Math.cos(a) * r1, sy - 18 + Math.sin(a) * r1); ctx.stroke();
+        }
+      }
+    }
+    this.effects = this.effects.filter((f) => f.t < f.life);
+
+    // fog of war: one small image stretched over the whole map
+    if (this.fogVersion !== game.fogVersion) this.updateFog(game);
+    ctx.save();
+    ctx.transform(HW, HH, -HW, HH, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this.fog, 0, 0);
+    ctx.restore();
+
+    // health bars over the fog
+    for (const e of list) {
+      if (e.kind === 'node') continue;
+      const sel = view.selected.has(e.id);
+      if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
+      const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
+      const h = e.kind === 'building' ? 44 + e.size * 24 : this.sprites.man.units[e.type].ay / 2 - 2;
+      const x = e.sx - w / 2, y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
+      ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 1, y - 1, w + 2, 5);
+      ctx.fillStyle = p > 0.6 ? '#5fd04a' : p > 0.3 ? '#e6c229' : '#e0452f';
+      ctx.fillRect(x, y, w * p, 3);
+    }
+
+    // screen-space overlays
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (view.box) {
+      const b = view.box;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+      ctx.strokeRect(b.x0 + 0.5, b.y0 + 0.5, b.x1 - b.x0, b.y1 - b.y0);
+    }
+
+    this.miniT -= dt;
+    if (this.miniT <= 0) { this.miniT = 0.2; this.drawMinimap(game); }
+  }
+
+  // Land is painted once into 8x8-tile pieces and reused every frame.
+  drawTerrain(ctx, map, left, right, top, bottom, k) {
+    const C = 8, N = map.size, S = k >= 1.4 ? 2 : 1, W = C * TILE_W, H = C * TILE_H;
+    if (this.chunkScale !== S) { this.chunks = new Map(); this.chunkScale = S; }
+    const tiles = this.sprites.tiles, max = S === 2 ? 40 : 72;
+    this.chunkTick = (this.chunkTick || 0) + 1;
+    for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
+      const i0 = ci * C, j0 = cj * C, cx = (i0 - j0) * HW, cy = (i0 + j0) * HH;
+      if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) continue;
+      const key = cj * 64 + ci;
+      let ch = this.chunks.get(key);
+      if (!ch) {
+        const c = document.createElement('canvas');
+        c.width = (W + 2) * S; c.height = (H + 2) * S;
+        const x = c.getContext('2d');
+        x.setTransform(S, 0, 0, S, (W / 2 + 1 - cx) * S, (1 - cy) * S);
+        for (const layer of [T_GRASS, T_DIRT]) {
+          for (let j = j0 - 1; j <= j0 + C; j++) for (let i = i0 - 1; i <= i0 + C; i++) {
+            if (i < 0 || j < 0 || i >= N || j >= N) continue;
+            const idx = j * N + i, t = map.terrain[idx];
+            // land under water tiles is dirt, so the banks fade into the river
+            if ((t === layer) || (layer === T_DIRT && t >= T_WATER)) {
+              const set = tiles[layer];
+              x.drawImage(set[map.variant[idx] % set.length], (i - j) * HW - 48, (i + j + 1) * HH - 24, 96, 48);
+            }
+          }
+        }
+        // keep only this piece's own diamond (plus a hair of overlap)
+        x.globalCompositeOperation = 'destination-in';
+        x.beginPath();
+        x.moveTo(cx, cy - 1); x.lineTo(cx + W / 2 + 1, cy + H / 2); x.lineTo(cx, cy + H + 1); x.lineTo(cx - W / 2 - 1, cy + H / 2);
+        x.closePath(); x.fill();
+        ch = { c, used: 0 };
+        this.chunks.set(key, ch);
+        if (this.chunks.size > max) {
+          let oldK = null, old = Infinity;
+          for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
+          this.chunks.delete(oldK);
+        }
+      }
+      ch.used = this.chunkTick;
+      ctx.drawImage(ch.c, cx - W / 2 - 1, cy - 1, W + 2, H + 2);
+    }
+  }
+
+  blit(ctx, f, sx, sy) {
+    if (f.flip) {
+      ctx.save();
+      ctx.translate(sx, sy); ctx.scale(-1, 1);
+      ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, -f.ax / 2, -f.ay / 2, f.sw / 2, f.sh / 2);
+      ctx.restore();
+    } else ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, sx - f.ax / 2, sy - f.ay / 2, f.sw / 2, f.sh / 2);
+  }
+
+  ring(ctx, e, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+    if (e.kind === 'unit') {
+      const r = e.def.radius * 44;
+      ctx.beginPath(); ctx.ellipse(e.sx, e.sy, r, r / 2, 0, 0, 7); ctx.stroke();
+    } else {
+      const s = (e.size || 1) / 2;
+      ctx.beginPath();
+      ctx.moveTo(e.sx, e.sy - s * TILE_H); ctx.lineTo(e.sx + s * TILE_W, e.sy);
+      ctx.lineTo(e.sx, e.sy + s * TILE_H); ctx.lineTo(e.sx - s * TILE_W, e.sy);
+      ctx.closePath(); ctx.stroke();
+    }
+  }
+
+  drawBuilding(ctx, e, view) {
+    const sp = this.sprites;
+    if (!e.built) {
+      this.blit(ctx, sp.building('foundation' + e.size, e.owner), e.sx, e.sy);
+      if (e.progress > 0.08 && !e.def.walkable) {
+        const f = sp.building(e.type, e.owner), cut = Math.round(f.sh * (1 - e.progress));
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(f.img, 0, cut, f.sw, f.sh - cut, e.sx - f.ax / 2, e.sy - f.ay / 2 + cut / 2, f.sw / 2, (f.sh - cut) / 2);
+        ctx.globalAlpha = 1;
+      }
+      return;
+    }
+    this.blit(ctx, sp.building(e.type, e.owner), e.sx, e.sy);
+    const hurt = e.hp / e.maxHp;
+    if (hurt < 0.6 && !e.def.walkable) {
+      const fires = hurt < 0.3 ? 3 : hurt < 0.45 ? 2 : 1, t = performance.now() / 1000;
+      for (let n = 0; n < fires; n++) {
+        const fx = e.sx + Math.cos(e.id * 3 + n * 2.1) * e.size * 11, fy = e.sy - 14 - e.size * 9 + Math.sin(e.id + n * 4) * 8;
+        for (let m = 0; m < 4; m++) {
+          const ph = (t * 1.4 + m * 0.25 + n * 0.4) % 1;
+          ctx.fillStyle = 'rgba(60,55,50,' + 0.35 * (1 - ph) + ')';
+          ctx.beginPath(); ctx.arc(fx + Math.sin(ph * 5 + m) * 4, fy - 10 - ph * 40, 4 + ph * 9, 0, 7); ctx.fill();
+        }
+        const fl = 0.75 + 0.25 * Math.sin(t * 17 + n * 3);
+        ctx.fillStyle = '#e8622a'; ctx.beginPath(); ctx.ellipse(fx, fy - 5 * fl, 4.5, 8 * fl, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ffd35a'; ctx.beginPath(); ctx.ellipse(fx, fy - 3 * fl, 2.3, 4.5 * fl, 0, 0, 7); ctx.fill();
+      }
+    }
+  }
+
+  drawGhost(ctx, game, pl) {
+    const size = BUILDINGS[pl.type].size;
+    const [sx, sy] = toScreen(pl.tx + size / 2, pl.ty + size / 2);
+    const s = size / 2;
+    ctx.fillStyle = pl.ok ? 'rgba(90,220,90,0.28)' : 'rgba(230,60,50,0.38)';
+    ctx.strokeStyle = pl.ok ? '#7dff7d' : '#ff6a5a'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - s * TILE_H); ctx.lineTo(sx + s * TILE_W, sy); ctx.lineTo(sx, sy + s * TILE_H); ctx.lineTo(sx - s * TILE_W, sy);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.65;
+    this.blit(ctx, this.sprites.building(pl.type, 0), sx, sy);
+    ctx.globalAlpha = 1;
+  }
+
+  updateFog(game) {
+    this.fogVersion = game.fogVersion;
+    const N = MAP_SIZE, p = game.players[0];
+    const id = this.fogCtx.createImageData(N, N), d = id.data;
+    const a = new Float32Array(N * N);
+    for (let n = 0; n < N * N; n++) a[n] = p.visible[n] ? 0 : p.explored[n] ? 105 : 255;
+    // soften the edge: average each tile with its neighbours
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      let sum = 0, cnt = 0;
+      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
+        const ii = i + x, jj = j + y;
+        if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue;
+        const w = x === 0 && y === 0 ? 4 : x === 0 || y === 0 ? 2 : 1;
+        sum += a[jj * N + ii] * w; cnt += w;
+      }
+      const n = (j * N + i) * 4;
+      d[n] = 8; d[n + 1] = 10; d[n + 2] = 8; d[n + 3] = sum / cnt;
+    }
+    this.fogCtx.putImageData(id, 0, 0);
+  }
+
+  // ---------------------------------------------------------------- minimap
+  miniScale() { return Math.min(this.mw / (2 * MAP_SIZE), this.mh / MAP_SIZE); }
+  drawMinimap(game) {
+    const ctx = this.mctx, N = MAP_SIZE, map = game.map, p = game.players[0];
+    const bctx = this.miniBase.getContext('2d');
+    const id = bctx.createImageData(N, N), d = id.data;
+    const col = { [T_GRASS]: [88, 122, 52], [T_DIRT]: [140, 118, 82], [T_WATER]: [50, 100, 138], [T_FORD]: [104, 146, 150] };
+    const nodeCol = { tree: [44, 82, 34], berry: [214, 132, 40], stone: [170, 168, 160], iron: [70, 60, 62] };
+    for (let n = 0; n < N * N; n++) {
+      let c = col[map.terrain[n]];
+      if (!p.explored[n]) c = [30, 33, 27];
+      else {
+        const occ = map.occ[n];
+        if (occ) { const e = game.byId.get(occ); if (e && e.kind === 'node') c = nodeCol[e.type]; }
+        if (!p.visible[n]) c = [c[0] * 0.6, c[1] * 0.6, c[2] * 0.6];
+      }
+      d[n * 4] = c[0]; d[n * 4 + 1] = c[1]; d[n * 4 + 2] = c[2]; d[n * 4 + 3] = 255;
+    }
+    bctx.putImageData(id, 0, 0);
+    const k = this.miniScale(), dpr = this.dpr, cx = this.mw / 2, top = (this.mh - N * k) / 2;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.mini.width, this.mini.height);
+    ctx.setTransform(dpr * k, (dpr * k) / 2, -dpr * k, (dpr * k) / 2, dpr * cx, dpr * top);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.miniBase, 0, 0);
+    for (const e of game.ents) {
+      if (e.dead || e.owner < 0 || !game.shown(e)) continue;
+      ctx.fillStyle = e.owner === 0 ? '#ffffff' : PLAYERS[e.owner].color;
+      if (e.owner === 0) ctx.fillStyle = PLAYERS[0].light;
+      if (e.kind === 'building') { ctx.fillStyle = PLAYERS[e.owner].color; ctx.fillRect(e.tx, e.ty, e.size, e.size); }
+      else ctx.fillRect(e.x - 0.9, e.y - 0.9, 1.8, 1.8);
+    }
+    // camera outline
+    const c0 = this.pick(0, 0), c1 = this.pick(this.vw, 0), c2 = this.pick(this.vw, this.vh), c3 = this.pick(0, this.vh);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c3[0], c3[1]); ctx.closePath(); ctx.stroke();
+    for (const pg of this.pings) {
+      pg.t += 0.2;
+      ctx.strokeStyle = pg.color; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(pg.x, pg.y, 2 + ((pg.t * 4) % 6), 0, 7); ctx.stroke();
+    }
+    this.pings = this.pings.filter((pg) => pg.t < 4);
+  }
+  // minimap CSS px -> world tile coordinates
+  miniPick(px, py) {
+    const k = this.miniScale(), u = (px - this.mw / 2) / k, v = (py - (this.mh - MAP_SIZE * k) / 2) / (k / 2);
+    return [(v + u) / 2, (v - u) / 2];
+  }
+}

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Age of India</title>
+<meta name="claude:search" content="Age of India is a real-time strategy game set among the rival kingdoms of ancient India around 600 BCE. You play Magadha: gather food, wood, stone and iron, build a town, train spearmen, archers, chariots and war elephants, and defeat the kingdom of Kosala across the river. Isometric view with rendered sprites, a minimap and a command panel; works with mouse and keyboard or touch. An RTS in the style of classic historical strategy games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="view" aria-label="Game map"></canvas>
+
+  <div id="hud" hidden>
+    <header id="top">
+      <div class="res" title="Food"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V7M10 9c-3 0-4-2-4-4 3 0 4 2 4 4zm0 0c3 0 4-2 4-4-3 0-4 2-4 4zm0 4c-3 0-4-2-4-4 3 0 4 2 4 4zm0 0c3 0 4-2 4-4-3 0-4 2-4 4z" fill="none" stroke="#e7b84a" stroke-width="1.6" stroke-linecap="round"/></svg><b id="res-food">0</b><span>Food</span></div>
+      <div class="res" title="Wood"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="7" width="14" height="6" rx="3" fill="#8a5a33"/><ellipse cx="16" cy="10" rx="2.2" ry="3" fill="#c79a66"/></svg><b id="res-wood">0</b><span>Wood</span></div>
+      <div class="res" title="Stone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14l2-6 5-3 6 3 1 6-5 2z" fill="#a9a59c"/><path d="M5 8l5 3 6-3M10 11v5" stroke="#6f6c66" stroke-width="1" fill="none"/></svg><b id="res-stone">0</b><span>Stone</span></div>
+      <div class="res" title="Iron"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l2-5h8l2 5z" fill="#6c7680"/><path d="M6 8l1-2h6l1 2z" fill="#98a2ad"/></svg><b id="res-iron">0</b><span>Iron</span></div>
+      <div class="res" title="People / housing"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6" r="3" fill="#efe6cf"/><path d="M4 17c0-4 3-6 6-6s6 2 6 6z" fill="#efe6cf"/></svg><b id="pop">0/0</b><span>People</span></div>
+      <div class="spacer"></div>
+      <div class="clock" id="clock" title="Time played">0:00</div>
+      <button id="btn-menu" class="tool" type="button">Menu</button>
+    </header>
+
+    <div id="toasts" aria-live="polite"></div>
+
+    <nav id="quick" aria-label="Shortcuts">
+      <button id="btn-idle" class="round" type="button" title="Next idle villager (.)"><span>Idle</span><b id="idle-count">0</b></button>
+      <button id="btn-army" class="round" type="button" title="Select all soldiers (,)"><span>Army</span><b id="army-count">0</b></button>
+      <button id="btn-box" class="round" type="button" title="Drag a box to select several units"><span>Select area</span></button>
+      <button id="btn-home" class="round" type="button" title="Go to the Royal Hall (H)"><span>Home</span></button>
+    </nav>
+
+    <footer id="panel">
+      <div id="hint"></div>
+      <div id="minibox"><canvas id="minimap" aria-label="Map overview"></canvas></div>
+      <section id="info" aria-label="Selection"></section>
+      <section id="cmds" aria-label="Commands"></section>
+    </footer>
+  </div>
+
+  <div id="screen-start" class="screen">
+    <div class="sheet">
+      <p class="eyebrow">Age I · Rival Kingdoms · c. 600 BCE</p>
+      <h1>Age of India</h1>
+      <p class="lede">Sixteen kingdoms contend for the Ganges plain. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is raising its spearmen. Build your capital, arm your people and take the plain.</p>
+      <div class="row">
+        <span class="label">Opponent</span>
+        <div class="seg" role="group" aria-label="Difficulty">
+          <button type="button" data-diff="easy" aria-pressed="false">Easy</button>
+          <button type="button" data-diff="standard" aria-pressed="true">Standard</button>
+          <button type="button" data-diff="hard" aria-pressed="false">Hard</button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btn-start" class="primary" type="button" disabled>Loading artwork…</button>
+        <div id="loading"><div class="bar"><i id="load-bar"></i></div></div>
+      </div>
+      <div class="howto">
+        <div>
+          <h2>Mouse and keyboard</h2>
+          <ul>
+            <li><b>Left click</b> or drag a box to select</li>
+            <li><b>Right click</b> to move, gather, build or attack</li>
+            <li><b>Wheel</b> zooms, <b>WASD</b> or arrows scroll, right-drag pans</li>
+            <li><b>Q</b> attack-move, <b>X</b> stop, <b>H</b> home, <b>.</b> idle villager</li>
+            <li><b>Ctrl+1–9</b> saves a group, <b>1–9</b> recalls it</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Touch</h2>
+          <ul>
+            <li><b>Tap</b> a unit or building to select it</li>
+            <li>With units selected, <b>tap</b> the map to send them</li>
+            <li><b>Drag</b> to scroll, <b>pinch</b> to zoom</li>
+            <li><b>Select area</b>, then drag, to pick a group</li>
+            <li><b>Double-tap</b> a unit to select all of its kind</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-menu" class="screen dim" hidden>
+    <div class="sheet small">
+      <h2 class="title">Paused</h2>
+      <div class="stack">
+        <button id="btn-resume" class="primary" type="button">Resume</button>
+        <button id="btn-mute" class="plain" type="button">Sound: on</button>
+        <button id="btn-restart" class="plain" type="button">Start a new match</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-end" class="screen dim" hidden>
+    <div class="sheet small">
+      <h2 class="title" id="end-title">Victory</h2>
+      <p class="lede" id="end-text"></p>
+      <div class="stats" id="end-stats"></div>
+      <button id="btn-again" class="primary" type="button">Play again</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

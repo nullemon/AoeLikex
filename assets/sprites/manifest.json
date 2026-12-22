@@ -1,0 +1,365 @@
+{
+ "buildings": {
+  "barracks": {
+   "ax": 224,
+   "ay": 422,
+   "file": "barracks.png",
+   "h": 534,
+   "w": 448
+  },
+  "elephantpen": {
+   "ax": 288,
+   "ay": 494,
+   "file": "elephantpen.png",
+   "h": 638,
+   "w": 576
+  },
+  "farm": {
+   "ax": 224,
+   "ay": 422,
+   "file": "farm.png",
+   "h": 534,
+   "w": 448
+  },
+  "foundation2": {
+   "ax": 160,
+   "ay": 350,
+   "file": "foundation2.png",
+   "h": 430,
+   "w": 320
+  },
+  "foundation3": {
+   "ax": 224,
+   "ay": 422,
+   "file": "foundation3.png",
+   "h": 534,
+   "w": 448
+  },
+  "foundation4": {
+   "ax": 288,
+   "ay": 494,
+   "file": "foundation4.png",
+   "h": 638,
+   "w": 576
+  },
+  "house": {
+   "ax": 160,
+   "ay": 350,
+   "file": "house.png",
+   "h": 430,
+   "w": 320
+  },
+  "range": {
+   "ax": 224,
+   "ay": 422,
+   "file": "range.png",
+   "h": 534,
+   "w": 448
+  },
+  "stable": {
+   "ax": 224,
+   "ay": 422,
+   "file": "stable.png",
+   "h": 534,
+   "w": 448
+  },
+  "storehouse": {
+   "ax": 160,
+   "ay": 350,
+   "file": "storehouse.png",
+   "h": 430,
+   "w": 320
+  },
+  "tower": {
+   "ax": 160,
+   "ay": 350,
+   "file": "tower.png",
+   "h": 430,
+   "w": 320
+  },
+  "town": {
+   "ax": 288,
+   "ay": 494,
+   "file": "town.png",
+   "h": 638,
+   "w": 576
+  }
+ },
+ "nodes": {
+  "berry": {
+   "ax": 96,
+   "ay": 278,
+   "file": "berry.png",
+   "h": 326,
+   "w": 192
+  },
+  "iron": {
+   "ax": 96,
+   "ay": 278,
+   "file": "iron.png",
+   "h": 326,
+   "w": 192
+  },
+  "stone": {
+   "ax": 96,
+   "ay": 278,
+   "file": "stone.png",
+   "h": 326,
+   "w": 192
+  },
+  "tree0": {
+   "ax": 96,
+   "ay": 278,
+   "file": "tree0.png",
+   "h": 326,
+   "w": 192
+  },
+  "tree1": {
+   "ax": 96,
+   "ay": 278,
+   "file": "tree1.png",
+   "h": 326,
+   "w": 192
+  },
+  "tree2": {
+   "ax": 96,
+   "ay": 278,
+   "file": "tree2.png",
+   "h": 326,
+   "w": 192
+  },
+  "tree3": {
+   "ax": 96,
+   "ay": 278,
+   "file": "tree3.png",
+   "h": 326,
+   "w": 192
+  }
+ },
+ "units": {
+  "archer": {
+   "anims": {
+    "attack": [
+     7,
+     5
+    ],
+    "die": [
+     12,
+     4
+    ],
+    "idle": [
+     0,
+     1
+    ],
+    "walk": [
+     1,
+     6
+    ]
+   },
+   "ax": 72,
+   "ay": 110,
+   "dirs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fh": 144,
+   "file": "archer.png",
+   "fw": 144
+  },
+  "chariot": {
+   "anims": {
+    "attack": [
+     7,
+     5
+    ],
+    "die": [
+     12,
+     4
+    ],
+    "idle": [
+     0,
+     1
+    ],
+    "walk": [
+     1,
+     6
+    ]
+   },
+   "ax": 120,
+   "ay": 160,
+   "dirs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fh": 240,
+   "file": "chariot.png",
+   "fw": 240
+  },
+  "elephant": {
+   "anims": {
+    "attack": [
+     7,
+     5
+    ],
+    "die": [
+     12,
+     4
+    ],
+    "idle": [
+     0,
+     1
+    ],
+    "walk": [
+     1,
+     6
+    ]
+   },
+   "ax": 120,
+   "ay": 172,
+   "dirs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fh": 240,
+   "file": "elephant.png",
+   "fw": 240
+  },
+  "horseman": {
+   "anims": {
+    "attack": [
+     7,
+     5
+    ],
+    "die": [
+     12,
+     4
+    ],
+    "idle": [
+     0,
+     1
+    ],
+    "walk": [
+     1,
+     6
+    ]
+   },
+   "ax": 96,
+   "ay": 140,
+   "dirs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fh": 192,
+   "file": "horseman.png",
+   "fw": 192
+  },
+  "spearman": {
+   "anims": {
+    "attack": [
+     7,
+     5
+    ],
+    "die": [
+     12,
+     4
+    ],
+    "idle": [
+     0,
+     1
+    ],
+    "walk": [
+     1,
+     6
+    ]
+   },
+   "ax": 72,
+   "ay": 110,
+   "dirs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fh": 144,
+   "file": "spearman.png",
+   "fw": 144
+  },
+  "swordsman": {
+   "anims": {
+    "attack": [
+     7,
+     5
+    ],
+    "die": [
+     12,
+     4
+    ],
+    "idle": [
+     0,
+     1
+    ],
+    "walk": [
+     1,
+     6
+    ]
+   },
+   "ax": 72,
+   "ay": 110,
+   "dirs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fh": 144,
+   "file": "swordsman.png",
+   "fw": 144
+  },
+  "villager": {
+   "anims": {
+    "attack": [
+     7,
+     5
+    ],
+    "die": [
+     12,
+     4
+    ],
+    "idle": [
+     0,
+     1
+    ],
+    "walk": [
+     1,
+     6
+    ]
+   },
+   "ax": 72,
+   "ay": 110,
+   "dirs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fh": 144,
+   "file": "villager.png",
+   "fw": 144
+  }
+ }
+}

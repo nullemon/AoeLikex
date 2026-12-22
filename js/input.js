@@ -1,0 +1,322 @@
+// Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { BUILDINGS } from './data.js';
+
+const UNIT_H = { villager: 44, spearman: 46, swordsman: 46, archer: 46, horseman: 58, chariot: 58, elephant: 84 };
+
+export class Input {
+  constructor(app) {
+    this.app = app;
+    this.canvas = app.renderer.canvas;
+    this.pointers = new Map();
+    this.keys = new Set();
+    this.lastTap = { t: 0, id: 0 };
+    this.pinch = null;
+    this.shift = false;
+    const c = this.canvas;
+    c.addEventListener('pointerdown', (e) => this.down(e));
+    c.addEventListener('pointermove', (e) => this.move(e));
+    c.addEventListener('pointerup', (e) => this.up(e));
+    c.addEventListener('pointercancel', (e) => this.cancel(e));
+    c.addEventListener('contextmenu', (e) => e.preventDefault());
+    c.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      app.renderer.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
+    }, { passive: false });
+    window.addEventListener('keydown', (e) => this.keydown(e));
+    window.addEventListener('keyup', (e) => { this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; });
+    window.addEventListener('blur', () => this.keys.clear());
+    const mini = app.renderer.mini;
+    const jump = (e) => {
+      const r = mini.getBoundingClientRect();
+      const [x, y] = app.renderer.miniPick(e.clientX - r.left, e.clientY - r.top);
+      app.renderer.centerOn(x, y);
+    };
+    mini.addEventListener('pointerdown', (e) => { mini.setPointerCapture(e.pointerId); this.miniDrag = true; jump(e); });
+    mini.addEventListener('pointermove', (e) => { if (this.miniDrag) jump(e); });
+    mini.addEventListener('pointerup', () => { this.miniDrag = false; });
+    mini.addEventListener('pointercancel', () => { this.miniDrag = false; });
+  }
+
+  get game() { return this.app.game; }
+  get view() { return this.app.view; }
+  pos(e) {
+    const r = this.canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  // ---------------------------------------------------------------- picking
+  entityAt(px, py, touch) {
+    const g = this.game, R = this.app.renderer, z = R.cam.zoom, pad = touch ? 10 : 3;
+    let best = null, by = -1e9;
+    for (const e of g.ents) {
+      if (e.kind !== 'unit' || e.dead || !g.shown(e)) continue;
+      const [sx, sy] = R.project(e.x, e.y);
+      const w = (9 + e.def.radius * 24) * z + pad, h = UNIT_H[e.type] * z;
+      if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + 8 * z + pad && sy > by) { by = sy; best = e; }
+    }
+    if (best) return best;
+    for (const dy of [88, 72, 56, 40, 24, 10, 0]) {
+      const [wx, wy] = R.pick(px, py + dy * z);
+      const i = Math.floor(wx), j = Math.floor(wy);
+      if (!g.map.inside(i, j)) continue;
+      const e = g.byId.get(g.map.occ[g.map.idx(i, j)]);
+      if (!e || e.dead || !g.shown(e)) continue;
+      let tall = 8;
+      if (e.kind === 'node') tall = e.type === 'tree' ? 46 : 14;
+      else if (!e.def.walkable) tall = e.type === 'tower' ? 90 : e.size * 14 + 24;
+      if (dy <= tall) return e;
+    }
+    return null;
+  }
+  ownUnits() {
+    const out = [];
+    for (const id of this.view.selected) {
+      const e = this.game.byId.get(id);
+      if (e && !e.dead && e.kind === 'unit' && e.owner === 0) out.push(e);
+    }
+    return out;
+  }
+  selectedEnts() {
+    const out = [];
+    for (const id of this.view.selected) { const e = this.game.byId.get(id); if (e && !e.dead) out.push(e); }
+    return out;
+  }
+  setSelection(list, add) {
+    const s = this.view.selected;
+    if (!add) s.clear();
+    for (const e of list) s.add(e.id);
+    this.app.ui.dirty = true;
+    if (list.length && list[0].owner === 0) this.app.audio.play('select');
+  }
+  selectSameType(e) {
+    const R = this.app.renderer, list = [];
+    for (const o of this.game.ents) {
+      if (o.dead || o.owner !== 0 || o.kind !== e.kind || o.type !== e.type) continue;
+      const [sx, sy] = R.project(o.x, o.y);
+      if (sx > -20 && sy > -20 && sx < R.vw + 20 && sy < R.vh + 20) list.push(o);
+    }
+    this.setSelection(list);
+  }
+
+  // ---------------------------------------------------------------- pointers
+  down(e) {
+    if (!this.game || this.app.paused) return;
+    this.canvas.setPointerCapture(e.pointerId);
+    const [x, y] = this.pos(e);
+    this.pointers.set(e.pointerId, { x, y, sx: x, sy: y, type: e.pointerType, button: e.button, moved: false });
+    this.shift = e.shiftKey;
+    const touches = [...this.pointers.values()].filter((p) => p.type === 'touch');
+    if (touches.length === 2) {
+      const [a, b] = touches;
+      this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      this.view.box = null;
+      a.moved = b.moved = true;
+    }
+  }
+  move(e) {
+    if (!this.game) return;
+    const [x, y] = this.pos(e);
+    const p = this.pointers.get(e.pointerId);
+    const R = this.app.renderer, v = this.view;
+    if (!p) {
+      // plain mouse hover
+      if (e.pointerType === 'mouse') {
+        this.hoverX = x; this.hoverY = y;
+        if (v.placing) this.updateGhost(x, y); else v.hover = this.entityAt(x, y);
+      }
+      return;
+    }
+    const dx = x - p.x, dy = y - p.y;
+    p.x = x; p.y = y;
+    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : 5)) p.moved = true;
+    if (this.pinch) {
+      const t = [...this.pointers.values()].filter((q) => q.type === 'touch');
+      if (t.length >= 2) {
+        const d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), mx = (t[0].x + t[1].x) / 2, my = (t[0].y + t[1].y) / 2;
+        R.cam.x -= (mx - this.pinch.mx) / R.cam.zoom; R.cam.y -= (my - this.pinch.my) / R.cam.zoom;
+        if (this.pinch.d > 0) R.zoomAt(mx, my, d / this.pinch.d);
+        this.pinch = { d, mx, my };
+      }
+      return;
+    }
+    if (!p.moved) return;
+    const panning = p.type === 'mouse' ? p.button !== 0 : !v.boxMode;
+    if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; return; }
+    if (v.placing && p.type === 'mouse') { this.updateGhost(x, y); return; }
+    v.box = { x0: Math.min(p.sx, x), y0: Math.min(p.sy, y), x1: Math.max(p.sx, x), y1: Math.max(p.sy, y) };
+  }
+  cancel(e) {
+    this.pointers.delete(e.pointerId);
+    this.view.box = null;
+    if (this.pointers.size < 2) this.pinch = null;
+  }
+  up(e) {
+    const p = this.pointers.get(e.pointerId);
+    this.pointers.delete(e.pointerId);
+    if (this.pointers.size < 2) this.pinch = null;
+    if (!p || !this.game) return;
+    const v = this.view, R = this.app.renderer;
+    if (v.box) {
+      const b = v.box, list = [];
+      for (const o of this.game.ents) {
+        if (o.dead || o.owner !== 0 || o.kind !== 'unit') continue;
+        const [sx, sy] = R.project(o.x, o.y);
+        if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
+      }
+      v.box = null;
+      this.setSelection(list, this.shift);
+      if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
+      return;
+    }
+    if (p.moved) return;
+    const touch = p.type !== 'mouse';
+    if (!touch && p.button === 1) return;
+    if (v.placing) {
+      if (!touch && p.button === 2) { this.stopPlacing(); return; }
+      this.updateGhost(p.x, p.y);
+      if (!touch) this.place();
+      return;
+    }
+    const ent = this.entityAt(p.x, p.y, touch);
+    if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
+    if (touch) this.tap(p.x, p.y, ent); else this.click(ent);
+  }
+
+  click(ent) {
+    const now = performance.now();
+    if (!ent) { if (!this.shift) this.setSelection([]); return; }
+    if (ent.owner === 0 && this.lastTap.type === ent.type && now - this.lastTap.t < 350) { this.selectSameType(ent); return; }
+    this.lastTap = { t: now, type: ent.type };
+    if (this.view.amove && ent.owner !== 0) { this.command(this.hoverX, this.hoverY, ent); return; }
+    this.setSelection([ent], this.shift && ent.owner === 0 && this.ownUnits().length > 0 && ent.kind === 'unit');
+  }
+  tap(x, y, ent) {
+    const now = performance.now(), units = this.ownUnits(), sel = this.selectedEnts();
+    if (ent && ent.owner === 0) {
+      if (this.lastTap.type === ent.type && now - this.lastTap.t < 380) { this.selectSameType(ent); return; }
+      this.lastTap = { t: now, type: ent.type };
+      const vill = units.some((u) => u.type === 'villager');
+      const needsWork = ent.kind === 'building' && (!ent.built || ent.hp < ent.maxHp || ent.type === 'farm' || (ent.def.dropsite && units.some((u) => u.carry)));
+      if (vill && needsWork && !this.view.selected.has(ent.id)) { this.command(x, y, ent); return; }
+      this.setSelection([ent]);
+      return;
+    }
+    if (units.length) { this.command(x, y, ent); return; }
+    if (sel.length && sel[0].owner === 0 && sel[0].kind === 'building' && sel[0].def.trains) { this.command(x, y, ent); return; }
+    this.setSelection(ent ? [ent] : []);
+  }
+
+  // Smart order for the current selection at a point / entity.
+  command(px, py, ent) {
+    const g = this.game, v = this.view, R = this.app.renderer;
+    const [wx, wy] = R.pick(px, py);
+    const units = this.ownUnits();
+    const mark = (x, y, color) => v.markers.push({ x, y, color, t: 0 });
+    if (!units.length) {
+      const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
+      if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
+      for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && ent.kind === 'node' ? ent : null);
+      mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
+      this.app.ui.toast('Gathering point set');
+      return;
+    }
+    const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
+    if (ent && ent.owner > 0) {
+      g.cmdAttack(units, ent); mark(ent.x, ent.y, '#ff5a4d');
+    } else if (ent && (ent.kind === 'node')) {
+      if (vills.length) g.cmdGather(vills, ent);
+      if (army.length) g.cmdMove(army, wx, wy, false);
+      mark(ent.x, ent.y, '#ffd35a');
+    } else if (ent && ent.owner === 0 && ent.kind === 'building') {
+      if (vills.length) {
+        if (!ent.built || ent.hp < ent.maxHp) g.cmdBuild(vills, ent);
+        else if (ent.type === 'farm') g.cmdGather(vills, ent);
+        else if (ent.def.dropsite) { for (const u of vills) if (u.carry) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }
+        else g.cmdMove(vills, wx, wy);
+      }
+      if (army.length) g.cmdMove(army, wx, wy, false);
+      mark(ent.x, ent.y, '#7dff7d');
+    } else {
+      if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
+      g.cmdMove(units, wx, wy, v.amove);
+      mark(wx, wy, v.amove ? '#ff9a4d' : '#7dff7d');
+    }
+    if (v.amove) { v.amove = false; this.app.ui.dirty = true; }
+    this.app.audio.play('order');
+  }
+
+  // ---------------------------------------------------------------- building placement
+  startPlacing(type) {
+    const R = this.app.renderer;
+    this.view.placing = { type, tx: 0, ty: 0, ok: false };
+    this.updateGhost(this.hoverX ?? R.vw / 2, this.hoverY ?? R.vh * 0.42);
+    this.app.ui.dirty = true;
+  }
+  updateGhost(px, py) {
+    const pl = this.view.placing, size = BUILDINGS[pl.type].size;
+    const [wx, wy] = this.app.renderer.pick(px, py);
+    pl.tx = Math.round(wx - size / 2); pl.ty = Math.round(wy - size / 2);
+    pl.ok = this.game.canPlace(0, pl.type, pl.tx, pl.ty);
+  }
+  place() {
+    const pl = this.view.placing;
+    if (!pl) return;
+    const builders = this.ownUnits().filter((u) => u.type === 'villager');
+    const res = this.game.placeBuilding(0, pl.type, pl.tx, pl.ty, builders);
+    if (typeof res === 'string') { this.app.ui.toast(res); this.app.audio.play('error'); return; }
+    this.app.audio.play('place');
+    if (!this.shift) this.stopPlacing();
+    else pl.ok = false;
+  }
+  stopPlacing() { this.view.placing = null; this.app.ui.dirty = true; }
+
+  // ---------------------------------------------------------------- keyboard
+  keydown(e) {
+    if (!this.game || e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    this.shift = e.shiftKey;
+    this.keys.add(k);
+    const app = this.app, v = this.view;
+    if (k === 'escape') {
+      if (v.placing) this.stopPlacing();
+      else if (v.amove || v.boxMode) { v.amove = v.boxMode = false; app.ui.dirty = true; }
+      else if (v.selected.size) this.setSelection([]);
+      else app.togglePause();
+    } else if (k === 'p') app.togglePause();
+    else if (app.paused) return;
+    else if (k === 'h') app.goHome();
+    else if (k === '.') app.nextIdle();
+    else if (k === ',') app.selectArmy();
+    else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
+    else if (k === 'x') { app.game.cmdStop(this.ownUnits()); }
+    else if (k === 'delete') app.deleteSelected();
+    else if (k === ' ') {
+      const s = this.selectedEnts()[0];
+      if (s) app.renderer.centerOn(s.x, s.y);
+      e.preventDefault();
+    } else if (/^[1-9]$/.test(k)) {
+      app.groups = app.groups || {};
+      if (e.ctrlKey || e.metaKey) { app.groups[k] = [...v.selected]; e.preventDefault(); }
+      else if (app.groups[k]) {
+        const list = app.groups[k].map((id) => app.game.byId.get(id)).filter((o) => o && !o.dead);
+        if (list.length) this.setSelection(list);
+      }
+    }
+  }
+  update(dt) {
+    const R = this.app.renderer, sp = (780 / R.cam.zoom) * dt, k = this.keys;
+    if (k.has('arrowleft') || k.has('a')) R.cam.x -= sp;
+    if (k.has('arrowright') || k.has('d')) R.cam.x += sp;
+    if (k.has('arrowup') || k.has('w')) R.cam.y -= sp;
+    if (k.has('arrowdown') || k.has('s')) R.cam.y += sp;
+    for (const m of this.view.markers) m.t += dt;
+    if (this.view.markers.length && this.view.markers[0].t > 0.6) this.view.markers.shift();
+    // drop dead entities from the selection
+    for (const id of this.view.selected) {
+      const e = this.game.byId.get(id);
+      if (!e || e.dead || (e.owner !== 0 && !this.game.shown(e))) { this.view.selected.delete(id); this.app.ui.dirty = true; }
+    }
+    if (this.view.placing) this.view.placing.ok = this.game.canPlace(0, this.view.placing.type, this.view.placing.tx, this.view.placing.ty);
+  }
+}

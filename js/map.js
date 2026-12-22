@@ -1,0 +1,281 @@
+// Tile map: terrain, blocking grid, map generation and A* pathfinding.
+
+export const T_GRASS = 0, T_DIRT = 1, T_WATER = 2, T_FORD = 3;
+
+export function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export class GameMap {
+  constructor(size, seed) {
+    this.size = size;
+    const n = size * size;
+    this.terrain = new Uint8Array(n);
+    this.variant = new Uint8Array(n);
+    this.block = new Uint8Array(n); // number of blockers on the tile
+    this.occ = new Int32Array(n); // entity id standing on the tile (building or node), 0 if none
+    // A* scratch
+    this._g = new Float32Array(n);
+    this._parent = new Int32Array(n);
+    this._stamp = new Uint32Array(n);
+    this._closed = new Uint32Array(n);
+    this._run = 0;
+    this.nodes = [];
+    this.starts = [];
+    this.generate(seed);
+  }
+
+  idx(i, j) { return j * this.size + i; }
+  inside(i, j) { return i >= 0 && j >= 0 && i < this.size && j < this.size; }
+  passable(i, j) {
+    if (i < 0 || j < 0 || i >= this.size || j >= this.size) return false;
+    const k = j * this.size + i;
+    return this.terrain[k] !== T_WATER && this.block[k] === 0;
+  }
+  passableAt(x, y) { return this.passable(Math.floor(x), Math.floor(y)); }
+
+  generate(seed) {
+    const N = this.size, rnd = mulberry32(seed);
+    const used = new Uint8Array(N * N);
+    const fords = [-40, 0, 40];
+    // Terrain: a river across the middle with three fords.
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = this.idx(i, j), d = i + j - (N - 1), w = i - j;
+      const centre = 2.2 * Math.sin(w * 0.13) + 1.2 * Math.sin(w * 0.31 + 1);
+      const off = Math.abs(d - centre);
+      this.variant[k] = Math.floor(rnd() * 256);
+      if (off <= 2.1) {
+        const nearFord = fords.some((f) => Math.abs(w - f) <= 3);
+        this.terrain[k] = nearFord ? T_FORD : T_WATER;
+        used[k] = 1;
+      } else if (off <= 3.2) {
+        this.terrain[k] = T_DIRT; used[k] = 1;
+      } else {
+        this.terrain[k] = T_GRASS;
+      }
+    }
+    const base = { x: N - 15, y: N - 15 };
+    this.starts = [base, { x: N - 1 - base.x, y: N - 1 - base.y }];
+    const mirror = (i, j) => [N - 1 - i, N - 1 - j];
+    const free = (i, j) => this.inside(i, j) && !used[this.idx(i, j)];
+    const nearBase = (i, j, r) => Math.hypot(i - base.x, j - base.y) < r;
+    const nearFord = (i, j) => fords.some((f) => Math.abs(i - j - f) <= 5) && Math.abs(i + j - (N - 1)) < 12;
+    const put = (type, i, j) => {
+      if (!free(i, j)) return false;
+      const [mi, mj] = mirror(i, j);
+      if (!free(mi, mj)) return false;
+      used[this.idx(i, j)] = 1; used[this.idx(mi, mj)] = 1;
+      this.nodes.push({ type, i, j }, { type, i: mi, j: mj });
+      return true;
+    };
+    const blob = (type, ci, cj, count) => {
+      let placed = 0, tries = 0, pts = [[ci, cj]];
+      while (placed < count && tries++ < count * 30) {
+        const [pi, pj] = pts[Math.floor(rnd() * pts.length)];
+        const ni = pi + Math.floor(rnd() * 3) - 1, nj = pj + Math.floor(rnd() * 3) - 1;
+        if (type === 'tree' && nearBase(ni, nj, 6.5)) continue;
+        if (nearFord(ni, nj)) continue;
+        if (put(type, ni, nj)) { placed++; pts.push([ni, nj]); }
+      }
+    };
+    // Dirt patch under each base.
+    for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) {
+      if (Math.hypot(i, j) < 5.2 - rnd()) for (const s of this.starts) {
+        if (this.inside(s.x + i, s.y + j)) this.terrain[this.idx(s.x + i, s.y + j)] = T_DIRT;
+      }
+    }
+    // Keep the base area clear for the Royal Hall.
+    for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
+      used[this.idx(base.x + i, base.y + j)] = 1;
+      const [mi, mj] = mirror(base.x + i, base.y + j);
+      used[this.idx(mi, mj)] = 1;
+    }
+    // Guaranteed starting resources around the base.
+    const ring = (r, a) => [Math.round(base.x + Math.cos(a) * r), Math.round(base.y + Math.sin(a) * r)];
+    const a0 = rnd() * Math.PI * 2;
+    blob('berry', ...ring(6.5, a0), 6);
+    blob('berry', ...ring(10, a0 + 2.6), 5);
+    blob('stone', ...ring(9, a0 + 1.3), 4);
+    blob('iron', ...ring(10, a0 + 3.9), 4);
+    blob('tree', ...ring(9.5, a0 + 5.1), 28);
+    blob('tree', ...ring(10.5, a0 + 2.0), 22);
+    // The wider map: forests, extra mines and groves on this side, mirrored to the other.
+    for (let n = 0; n < 26; n++) {
+      const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N);
+      if (i + j < N + 3 || nearBase(i, j, 11)) continue;
+      blob('tree', i, j, 14 + Math.floor(rnd() * 26));
+    }
+    for (let n = 0; n < 7; n++) {
+      const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N);
+      if (i + j < N + 4 || nearBase(i, j, 13)) continue;
+      blob(['stone', 'iron', 'berry'][n % 3], i, j, 4 + Math.floor(rnd() * 2));
+    }
+    // Sprinkle dirt for variety.
+    for (let n = 0; n < 60; n++) {
+      const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N), r = 1 + rnd() * 2.5;
+      for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+        if (Math.hypot(x, y) < r && this.inside(i + x, j + y) && this.terrain[this.idx(i + x, j + y)] === T_GRASS) {
+          this.terrain[this.idx(i + x, j + y)] = T_DIRT;
+        }
+      }
+    }
+  }
+
+  setBlock(tx, ty, size, id, on) {
+    for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
+      if (!this.inside(i, j)) continue;
+      const k = this.idx(i, j);
+      if (on) { this.block[k]++; this.occ[k] = id; }
+      else { if (this.block[k] > 0) this.block[k]--; if (this.occ[k] === id) this.occ[k] = 0; }
+    }
+  }
+  setOcc(tx, ty, size, id, on) {
+    for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
+      if (!this.inside(i, j)) continue;
+      const k = this.idx(i, j);
+      if (on) this.occ[k] = id; else if (this.occ[k] === id) this.occ[k] = 0;
+    }
+  }
+
+  areaFree(tx, ty, size) {
+    for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
+      if (!this.inside(i, j)) return false;
+      const k = this.idx(i, j);
+      if (this.terrain[k] === T_WATER || this.terrain[k] === T_FORD || this.block[k] || this.occ[k]) return false;
+    }
+    return true;
+  }
+
+  // Nearest passable tile to (i, j), searching outward in rings.
+  nearestPassable(i, j, maxR = 12) {
+    if (this.passable(i, j)) return [i, j];
+    for (let r = 1; r <= maxR; r++) {
+      let best = null, bd = 1e9;
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+        if (Math.max(Math.abs(x), Math.abs(y)) !== r) continue;
+        if (this.passable(i + x, j + y)) {
+          const d = x * x + y * y;
+          if (d < bd) { bd = d; best = [i + x, j + y]; }
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
+  lineClear(x0, y0, x1, y1) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+    const steps = Math.ceil(len / 0.2);
+    for (let s = 1; s < steps; s++) {
+      const t = s / steps, x = x0 + dx * t, y = y0 + dy * t;
+      // check a small cross so paths do not shave building corners
+      if (!this.passableAt(x, y) || !this.passableAt(x + 0.22, y) || !this.passableAt(x - 0.22, y) ||
+          !this.passableAt(x, y + 0.22) || !this.passableAt(x, y - 0.22)) return false;
+    }
+    return true;
+  }
+
+  // A* from world point (sx, sy). Goal is either a world point {x, y} or a rectangle
+  // {tx, ty, size} (stop on any passable tile touching it). Returns a list of waypoints.
+  findPath(sx, sy, goal) {
+    const N = this.size;
+    let si = Math.floor(sx), sj = Math.floor(sy);
+    if (!this.passable(si, sj)) {
+      const p = this.nearestPassable(si, sj, 4);
+      if (!p) return [];
+      [si, sj] = p;
+    }
+    let rx0, ry0, rx1, ry1, exact = null;
+    if (goal.size !== undefined) {
+      rx0 = goal.tx - 1; ry0 = goal.ty - 1; rx1 = goal.tx + goal.size; ry1 = goal.ty + goal.size;
+      if (goal.walkable) { rx0 = rx1 = Math.floor(goal.tx + goal.size / 2); ry0 = ry1 = Math.floor(goal.ty + goal.size / 2); }
+    } else {
+      let gi = Math.floor(goal.x), gj = Math.floor(goal.y);
+      exact = { x: goal.x, y: goal.y };
+      if (!this.passable(gi, gj)) {
+        const p = this.nearestPassable(gi, gj);
+        if (!p) return [];
+        [gi, gj] = p; exact = { x: gi + 0.5, y: gj + 0.5 };
+      }
+      rx0 = rx1 = gi; ry0 = ry1 = gj;
+    }
+    const h = (i, j) => {
+      const dx = i < rx0 ? rx0 - i : i > rx1 ? i - rx1 : 0;
+      const dy = j < ry0 ? ry0 - j : j > ry1 ? j - ry1 : 0;
+      return Math.max(dx, dy) + 0.414 * Math.min(dx, dy);
+    };
+    const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
+    const heap = [], hf = [];
+    const push = (k, f) => {
+      let n = heap.length; heap.push(k); hf.push(f);
+      while (n > 0) {
+        const p = (n - 1) >> 1;
+        if (hf[p] <= f) break;
+        heap[n] = heap[p]; hf[n] = hf[p]; n = p;
+      }
+      heap[n] = k; hf[n] = f;
+    };
+    const pop = () => {
+      const top = heap[0], lk = heap.pop(), lf = hf.pop(), len = heap.length;
+      if (len > 0) {
+        let n = 0;
+        for (;;) {
+          let c = 2 * n + 1;
+          if (c >= len) break;
+          if (c + 1 < len && hf[c + 1] < hf[c]) c++;
+          if (hf[c] >= lf) break;
+          heap[n] = heap[c]; hf[n] = hf[c]; n = c;
+        }
+        heap[n] = lk; hf[n] = lf;
+      }
+      return top;
+    };
+    const sk = sj * N + si;
+    g[sk] = 0; parent[sk] = -1; stamp[sk] = run;
+    push(sk, h(si, sj));
+    let bestK = sk, bestH = h(si, sj), found = -1, expanded = 0;
+    while (heap.length) {
+      const k = pop();
+      if (closed[k] === run) continue;
+      closed[k] = run;
+      const i = k % N, j = (k - i) / N, hk = h(i, j);
+      if (hk === 0) { found = k; break; }
+      if (hk < bestH) { bestH = hk; bestK = k; }
+      if (++expanded > 7000) break;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue;
+        const ni = i + di, nj = j + dj;
+        if (!this.passable(ni, nj)) continue;
+        if (di && dj && (!this.passable(i + di, j) || !this.passable(i, j + dj))) continue;
+        const nk = nj * N + ni;
+        if (closed[nk] === run) continue;
+        const ng = g[k] + (di && dj ? 1.414 : 1);
+        if (stamp[nk] !== run || ng < g[nk]) {
+          g[nk] = ng; parent[nk] = k; stamp[nk] = run;
+          push(nk, ng + h(ni, nj));
+        }
+      }
+    }
+    const end = found >= 0 ? found : bestK;
+    const pts = [];
+    for (let k = end; k !== -1; k = parent[k]) pts.push({ x: (k % N) + 0.5, y: Math.floor(k / N) + 0.5 });
+    pts.reverse();
+    if (found >= 0 && exact) pts[pts.length - 1] = exact;
+    // String-pull: drop waypoints that can be skipped in a straight line.
+    const out = [];
+    let ax = sx, ay = sy, n = 0;
+    while (n < pts.length) {
+      let far = n;
+      for (let m = Math.min(pts.length - 1, n + 14); m > n; m--) {
+        if (this.lineClear(ax, ay, pts[m].x, pts[m].y)) { far = m; break; }
+      }
+      out.push(pts[far]); ax = pts[far].x; ay = pts[far].y; n = far + 1;
+    }
+    return out;
+  }
+}
