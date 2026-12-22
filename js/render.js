@@ -1,5 +1,6 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS } from './data.js';
+import { LOOK } from './looks.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2;
@@ -31,7 +32,9 @@ export class Renderer {
 
   resize() {
     const r = this.canvas.getBoundingClientRect();
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = LOOK.pixel ? 1 / LOOK.pixel : Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.style.imageRendering = LOOK.pixel ? 'pixelated' : '';
+    this.canvas.style.filter = LOOK.filter || '';
     this.vw = Math.max(1, r.width); this.vh = Math.max(1, r.height);
     this.canvas.width = Math.round(this.vw * this.dpr);
     this.canvas.height = Math.round(this.vh * this.dpr);
@@ -80,6 +83,7 @@ export class Renderer {
     const ox = dpr * (this.vw / 2 - this.cam.x * z), oy = dpr * (this.vh / 2 - this.cam.y * z), k = dpr * z;
     ctx.setTransform(k, 0, 0, k, ox, oy);
     ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = !LOOK.pixel;
 
     // visible tile range
     const left = this.cam.x - this.vw / 2 / z, right = this.cam.x + this.vw / 2 / z;
@@ -151,6 +155,30 @@ export class Renderer {
     // placement ghost under sprites
     if (view.placing) this.drawGhost(ctx, game, view.placing);
 
+    // ground under buildings and cast shadows, for the looks that use them
+    if (LOOK.apron) for (const e of list) {
+      if (e.kind !== 'building') continue;
+      const r = e.size * HW * 1.25, [cr, cg, cb] = LOOK.apron;
+      ctx.save(); ctx.translate(e.sx, e.sy); ctx.scale(1, 0.5);
+      const g = ctx.createRadialGradient(0, 0, r * 0.45, 0, 0, r);
+      g.addColorStop(0, `rgba(${cr},${cg},${cb},0.9)`); g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+      ctx.fillStyle = g; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
+    }
+    if (LOOK.shadow) {
+      ctx.globalAlpha = LOOK.shadow;
+      for (const e of list) {
+        if (e.kind === 'unit' || (e.kind === 'building' && !e.built)) continue;
+        const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner) : this.sprites.node(e);
+        const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
+        ctx.save();
+        ctx.translate(e.sx, e.sy + (base - f.ay) / 2);
+        ctx.transform(1, 0, LOOK.long ? -1.5 : -0.8, LOOK.long ? 0.3 : 0.42, 0, 0);
+        ctx.drawImage(this.sprites.shade(f.file), 0, 0, f.sw, base, -f.ax / 2, -base / 2, f.sw / 2, base / 2);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // sprites in depth order
     for (const e of list) {
       if (e.kind === 'unit') {
@@ -200,6 +228,15 @@ export class Renderer {
       }
     }
     this.effects = this.effects.filter((f) => f.t < f.life);
+
+    // light and atmosphere of the chosen look
+    if (LOOK.light) {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const W = this.canvas.width, H = this.canvas.height;
+      const g = ctx.createRadialGradient(W * 0.38, H * 0.3, 0, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.62);
+      g.addColorStop(0, LOOK.light[0]); g.addColorStop(1, LOOK.light[1]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
 
     // fog of war: one small image stretched over the whole map
     if (this.fogVersion !== game.fogVersion) this.updateFog(game);

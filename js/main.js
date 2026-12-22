@@ -1,5 +1,6 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
 import { Game } from './game.js';
+import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
 import { Sprites } from './sprites.js';
 import { Renderer } from './render.js';
@@ -18,7 +19,7 @@ const app = {
   idleIndex: 0,
 
   start() {
-    const seed = Math.floor(Math.random() * 1e6) + 1;
+    const seed = +new URLSearchParams(location.search).get('seed') || Math.floor(Math.random() * 1e6) + 1;
     this.game = new Game({ seed, difficulty: this.difficulty });
     this.ai = new AI(this.game, 1);
     this.view.selected.clear();
@@ -143,6 +144,13 @@ for (const b of document.querySelectorAll('[data-diff]')) {
 }
 const begin = () => { app.audio.start(); app.ended = false; app.start(); app.renderer.resize(); };
 $('btn-start').addEventListener('click', begin);
+for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
+$('look').addEventListener('change', (ev) => {
+  setLook(ev.target.value);
+  app.sprites.tinted.clear(); app.sprites.icons.clear(); app.sprites.makeTiles();
+  if (app.renderer.chunks) app.renderer.chunks.clear();
+  app.renderer.resize();
+});
 $('btn-again').addEventListener('click', begin);
 $('btn-restart').addEventListener('click', begin);
 $('btn-resume').addEventListener('click', () => app.togglePause());

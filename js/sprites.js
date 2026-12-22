@@ -1,5 +1,6 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player, and paints terrain tiles.
 import { PLAYERS } from './data.js';
+import { LOOK } from './looks.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
 
 const BASE = 'assets/sprites/';
@@ -55,6 +56,36 @@ export class Sprites {
       d[n + 2] = (tb * (1 - grey) + 255 * grey) * L;
     }
     ctx.putImageData(id, 0, 0);
+    c = this.finish(c);
+    this.tinted.set(key, c);
+    return c;
+  }
+
+  // Style pass: a dark outline around every sprite, for the looks that ask for one.
+  finish(src) {
+    if (!LOOK.outline) return src;
+    const c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    const ctx = c.getContext('2d');
+    for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) ctx.drawImage(src, dx, dy);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = LOOK.outline; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(src, 0, 0);
+    return c;
+  }
+  // Black cut-out of a sprite, used to cast its shadow on the ground.
+  shade(file) {
+    const key = 'shade|' + file;
+    let c = this.tinted.get(key);
+    if (c) return c;
+    const img = this.raw[file];
+    c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = '#0a0f08'; ctx.fillRect(0, 0, c.width, c.height);
     this.tinted.set(key, c);
     return c;
   }
@@ -74,11 +105,13 @@ export class Sprites {
   }
   building(type, owner) {
     const m = this.man.buildings[type];
-    return { img: this.tint(m.file, owner), sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    return { img: this.tint(m.file, owner), file: m.file, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
   node(e) {
     const m = this.man.nodes[e.type === 'tree' ? 'tree' + e.variant : e.type];
-    return { img: this.raw[m.file], sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    let img = this.raw[m.file];
+    if (LOOK.outline) { img = this.tinted.get('o|' + m.file); if (!img) { img = this.finish(this.raw[m.file]); this.tinted.set('o|' + m.file, img); } }
+    return { img, file: m.file, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
 
   // Small square picture for buttons and the selection panel.
@@ -130,7 +163,7 @@ export class Sprites {
         const g00 = grid[iy * gw + ix], g10 = grid[iy * gw + Math.min(gw - 1, ix + 1)];
         const g01 = grid[Math.min(gh - 1, iy + 1) * gw + ix], g11 = grid[Math.min(gh - 1, iy + 1) * gw + Math.min(gw - 1, ix + 1)];
         const blot = (g00 * (1 - tx) + g10 * tx) * (1 - ty) + (g01 * (1 - tx) + g11 * tx) * ty;
-        const v = 1 + (blot - 0.5) * vary + (rnd() - 0.5) * vary * 0.7;
+        const v = 1 + (blot - 0.5) * vary + (rnd() - 0.5) * vary * (LOOK.flat ? 0.1 : 0.7);
         const n = (y * W + x) * 4;
         d[n] = base[0] * v; d[n + 1] = base[1] * v; d[n + 2] = base[2] * v; d[n + 3] = a * a * (3 - 2 * a) * 255;
       }
@@ -142,16 +175,16 @@ export class Sprites {
       return c;
     };
     const many = (n, fn) => Array.from({ length: n }, (_, k) => fn(k));
-    this.tiles[T_GRASS] = many(6, () => paint([98, 132, 56], 0.2, (ctx) => {
-      for (let n = 0; n < 90; n++) {
+    this.tiles[T_GRASS] = many(6, () => paint(LOOK.grass, LOOK.vary || 0.2, (ctx) => {
+      for (let n = 0; n < (LOOK.flat ? 14 : 90); n++) {
         const x = rnd() * W, y = rnd() * H, l = 3 + rnd() * 4;
         ctx.strokeStyle = rnd() < 0.5 ? 'rgba(140,170,80,0.45)' : 'rgba(60,95,38,0.45)';
         ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 3, y - l); ctx.stroke();
       }
     }));
-    this.tiles[T_DIRT] = many(4, () => paint([150, 125, 86], 0.2, (ctx) => {
-      for (let n = 0; n < 40; n++) {
+    this.tiles[T_DIRT] = many(4, () => paint(LOOK.dirt, LOOK.vary || 0.2, (ctx) => {
+      for (let n = 0; n < (LOOK.flat ? 8 : 40); n++) {
         ctx.fillStyle = rnd() < 0.5 ? 'rgba(110,88,58,0.5)' : 'rgba(185,165,125,0.5)';
         ctx.beginPath(); ctx.ellipse(rnd() * W, rnd() * H, 1 + rnd() * 2.5, 0.8 + rnd() * 1.2, 0, 0, 7); ctx.fill();
       }
