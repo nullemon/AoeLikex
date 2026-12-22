@@ -42,8 +42,8 @@ def srgb(hexstr):
 MATS = {}
 
 
-def mat(hexstr, rough=0.85, noise=0.0, scale=14.0, metal=0.0, bump=0.0):
-    key = (hexstr, rough, noise, scale, metal, bump)
+def mat(hexstr, rough=0.85, noise=0.0, scale=14.0, metal=0.0, bump=0.0, grain=None, brick=None):
+    key = (hexstr, rough, noise, scale, metal, bump, grain, brick)
     if key in MATS:
         return MATS[key]
     m = bpy.data.materials.new(hexstr)
@@ -61,8 +61,28 @@ def mat(hexstr, rough=0.85, noise=0.0, scale=14.0, metal=0.0, bump=0.0):
     bsdf.inputs['Base Color'].default_value = col
     bsdf.inputs['Roughness'].default_value = rough
     bsdf.inputs['Metallic'].default_value = metal
+    if brick:
+        geo = nt.nodes.new('ShaderNodeNewGeometry')
+        bt = nt.nodes.new('ShaderNodeTexBrick')
+        bt.inputs['Color1'].default_value = col
+        bt.inputs['Color2'].default_value = srgb(brick)
+        bt.inputs['Mortar'].default_value = srgb('#5a4030')
+        bt.inputs['Scale'].default_value = scale
+        bt.inputs['Mortar Size'].default_value = 0.025
+        nt.links.new(geo.outputs['Position'], bt.inputs['Vector'])
+        nt.links.new(bt.outputs['Color'], bsdf.inputs['Base Color'])
+        b = nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = 0.5
+        nt.links.new(bt.outputs['Fac'], b.inputs['Height']); nt.links.new(b.outputs[0], bsdf.inputs['Normal'])
+        MATS[key] = m
+        return m
     if noise > 0 or bump > 0:
         tex = nt.nodes.new('ShaderNodeTexNoise')
+        if grain:
+            geo = nt.nodes.new('ShaderNodeNewGeometry')
+            mp = nt.nodes.new('ShaderNodeMapping')
+            mp.inputs['Scale'].default_value = grain
+            nt.links.new(geo.outputs['Position'], mp.inputs['Vector'])
+            nt.links.new(mp.outputs[0], tex.inputs['Vector'])
         tex.inputs['Scale'].default_value = scale
         tex.inputs['Detail'].default_value = 4
         if noise > 0:
@@ -111,13 +131,21 @@ def reset(w, h, ax, ay):
     bg = next((n for n in world.node_tree.nodes if n.type == 'BACKGROUND'), None)
     if bg:
         bg.inputs[0].default_value = (1, 1, 1, 1)
-        bg.inputs[1].default_value = 0.85
+        bg.inputs[1].default_value = 0.6
     sun = bpy.data.lights.new('sun', 'SUN')
-    sun.energy = 3.0
+    sun.energy = 3.6
     sun.angle = R(8)
     so = bpy.data.objects.new('sun', sun)
     s.collection.objects.link(so)
     so.rotation_euler = (-Vector((-0.4, -0.75, 1.7))).to_track_quat('-Z', 'Y').to_euler()
+    fill = bpy.data.lights.new('fill', 'SUN')
+    fill.energy = 0.9
+    fill.color = (0.75, 0.85, 1.0)
+    fo = bpy.data.objects.new('fill', fill)
+    s.collection.objects.link(fo)
+    fo.rotation_euler = (-Vector((1.0, -0.2, 0.5))).to_track_quat('-Z', 'Y').to_euler()
+    fo.visible_shadow = False
+    fill.use_shadow = False
     cam = bpy.data.cameras.new('cam')
     cam.type = 'ORTHO'
     cam.ortho_scale = max(w, h) / PPU
@@ -215,6 +243,18 @@ C = dict(skin='#a8714a', cloth='#e6dcc6', thatch='#b3944f', thatch2='#94783f', t
          terracotta='#a85f3a', elephant='#75706c', ivory='#e9e2cf')
 
 
+def TH():
+    return mat(C['thatch'], 0.95, noise=0.5, scale=1.0, bump=1.0, grain=(70, 70, 5))
+
+
+def TIM():
+    return mat(C['timber'], 0.8, noise=0.4, scale=1.0, bump=0.6, grain=(45, 45, 4))
+
+
+def BR():
+    return mat(C['brick'], 0.9, scale=7.0, brick='#8c4a30')
+
+
 def team(rough=0.8):
     return mat(TEAM, rough)
 
@@ -242,53 +282,92 @@ def yard(n, colour=None):
 
 
 # ---------------------------------------------------------------- people and animals
-def human(parent, torso='skin', dhoti='cloth', head='turban', headcol=None, sash=False, scale=1.0, loc=(0, 0, 0)):
-    """Returns joints: root, body, hipL, hipR, shL, shR, handL, handR (items attach to hands)."""
-    skin = mat(C['skin'], 0.7)
+def human(parent, torso='skin', dhoti='cloth', head='turban', headcol=None, sash=False, scale=1.0, loc=(0, 0, 0), beard=False):
+    """Jointed figure. Returns joints: root, body, hipL/R, kneeL/R, shL/R, elL/R, handL/R (items attach to hands)."""
+    skin = mat(C['skin'], 0.6, noise=0.05, scale=30)
+    gold = mat(C['brass'], 0.35, metal=0.9)
+    hair = mat('#1b1512', 0.7)
     j = {}
     j['root'] = root = empty(loc, parent)
     root.scale = (scale, scale, scale)
-    j['body'] = body = empty((0, 0, 0.5), root)
-    tm = skin if torso == 'skin' else (team() if torso == 'team' else mat(torso, noise=0.15, scale=30))
-    cyl(0.12, 0.32, (0, 0, 0.16), tm, body, r2=0.155, scale=(0.8, 1.12, 1))
+    j['body'] = body = empty((0, 0, 0.52), root)
+    bare = torso == 'skin'
+    tm = skin if bare else (team() if torso == 'team' else mat(torso, noise=0.25, scale=60, bump=0.4))
+    sph(0.11, (0, 0, 0.02), tm if not bare else skin, body, scale=(0.85, 1.15, 0.8))
+    cyl(0.1, 0.17, (0, 0, 0.12), tm, body, r2=0.118, scale=(0.8, 1.1, 1))
+    sph(0.15, (0.005, 0, 0.27), tm, body, scale=(0.74, 1.12, 0.95))
+    if bare:
+        for y in (0.06, -0.06):
+            sph(0.06, (0.07, y, 0.3), skin, body, scale=(0.6, 1, 0.8), seg=10)
+        torus(0.078, 0.011, (0.012, 0, 0.375), gold, body, rot=(0, 18, 0), scale=(0.9, 1.1, 1))
+    else:
+        for z in (0.12, 0.2, 0.28):
+            torus(0.118, 0.008, (0, 0, z), mat('#8f7f55'), body, scale=(0.8, 1.12, 1))
     if sash:
-        cyl(0.11, 0.3, (0, 0, 0.17), team(), body, rot=(38, 0, 0), scale=(0.84, 0.36, 1.25))
-    cyl(0.04, 0.06, (0, 0, 0.34), skin, body, verts=8)
-    sph(0.115, (0.005, 0, 0.45), skin, body)
-    hc = team() if headcol is None else mat(headcol)
+        cyl(0.125, 0.34, (0, 0, 0.19), team(), body, rot=(40, 0, 0), scale=(0.9, 0.3, 1.25))
+    cyl(0.042, 0.07, (0, 0, 0.4), skin, body, verts=8)
+    # head
+    sph(0.105, (0.005, 0, 0.5), skin, body, scale=(1, 0.92, 1.1))
+    sph(0.022, (0.105, 0, 0.49), skin, body, seg=6)
+    for y in (0.04, -0.04):
+        sph(0.015, (0.092, y, 0.515), hair, body, seg=6)
+        sph(0.022, (0, y * 2.5, 0.495), skin, body, seg=6)
+        sph(0.014, (0, y * 2.6, 0.468), gold, body, seg=6)
+    box(0.02, 0.09, 0.016, (0.098, 0, 0.462), hair, body)
+    if beard:
+        sph(0.07, (0.05, 0, 0.44), hair, body, scale=(0.9, 1.05, 0.9), seg=8)
+    sph(0.103, (-0.018, 0, 0.515), hair, body, scale=(1, 0.95, 1.05))
+    hc = team() if headcol is None else mat(headcol, noise=0.1, scale=50)
     if head == 'turban':
-        sph(0.132, (-0.005, 0, 0.515), hc, body, scale=(1, 1, 0.62))
-        sph(0.055, (0.03, 0.03, 0.58), hc, body, seg=8)
+        sph(0.128, (-0.005, 0, 0.585), hc, body, scale=(1.05, 1.05, 0.62))
+        torus(0.1, 0.03, (0, 0, 0.565), hc, body, rot=(12, 0, 0))
+        torus(0.085, 0.03, (0, 0, 0.6), hc, body, rot=(-14, 8, 0))
+        sph(0.05, (0.02, 0.04, 0.655), hc, body, seg=8)
+        sph(0.018, (0.11, 0, 0.59), gold, body, seg=6)
     elif head == 'band':
-        sph(0.118, (-0.012, 0, 0.475), mat('#1b1512'), body, scale=(1, 1, 0.85))
-        torus(0.11, 0.022, (0, 0, 0.49), hc, body)
-        sph(0.05, (-0.08, 0, 0.55), mat('#1b1512'), body, seg=8)
-    elif head == 'helmet':
-        sph(0.125, (0, 0, 0.48), mat(C['brass'], 0.45, metal=0.7), body, scale=(1, 1, 0.9))
-        cyl(0.02, 0.07, (0, 0, 0.59), mat(C['brass'], 0.45, metal=0.7), body, r2=0.004, verts=8)
-    dm = team() if dhoti == 'team' else mat(C[dhoti] if dhoti in C else dhoti, noise=0.08, scale=40)
-    cyl(0.175, 0.27, (0, 0, -0.1), dm, body, r2=0.135, scale=(0.84, 1.08, 1))
-    for side, y in (('L', 0.062), ('R', -0.062)):
+        torus(0.1, 0.02, (0, 0, 0.545), hc, body)
+        sph(0.05, (-0.085, 0, 0.6), hair, body, seg=8)
+    # dhoti with a front pleat and a coloured waistband
+    dm = team() if dhoti == 'team' else mat(C[dhoti] if dhoti in C else dhoti, noise=0.18, scale=1.0, bump=0.5, grain=(60, 60, 3))
+    cyl(0.175, 0.31, (0, 0, -0.13), dm, body, r2=0.125, scale=(0.84, 1.08, 1), verts=16)
+    box(0.03, 0.1, 0.3, (0.135, 0, -0.14), dm, body, rot=(0, -6, 0))
+    torus(0.125, 0.026, (0, 0, 0.015), team() if dhoti != 'team' else gold, body, scale=(0.86, 1.1, 1))
+    box(0.03, 0.06, 0.16, (0.11, 0.07, -0.07), team() if dhoti != 'team' else gold, body)
+    for side, y in (('L', 0.065), ('R', -0.065)):
         hip = j['hip' + side] = empty((0, y, 0), body)
-        cyl(0.056, 0.5, (0, 0, -0.25), skin, hip, r2=0.07, verts=8)
-        box(0.14, 0.085, 0.04, (0.03, 0, -0.482), skin, hip)
+        cyl(0.058, 0.26, (0, 0, -0.13), skin, hip, r2=0.07, verts=10)
+        knee = j['knee' + side] = empty((0, 0, -0.26), hip)
+        sph(0.056, (0, 0, 0), skin, knee, seg=8)
+        cyl(0.04, 0.25, (0, 0, -0.125), skin, knee, r2=0.054, verts=10)
+        box(0.15, 0.08, 0.045, (0.035, 0, -0.245), skin, knee)
+        torus(0.043, 0.01, (0, 0, -0.21), gold, knee)
     for side, y in (('L', 0.185), ('R', -0.185)):
-        sh = j['sh' + side] = empty((0, y, 0.29), body)
-        cyl(0.042, 0.34, (0, 0, -0.17), skin, sh, r2=0.054, verts=8)
-        sph(0.05, (0, 0, -0.35), skin, sh, seg=8)
-        j['hand' + side] = empty((0, 0, -0.35), sh)
+        sh = j['sh' + side] = empty((0, y, 0.33), body)
+        sph(0.058, (0, 0, 0), tm if not bare else skin, sh, seg=10)
+        cyl(0.04, 0.17, (0, 0, -0.085), skin, sh, r2=0.048, verts=10)
+        torus(0.047, 0.012, (0, 0, -0.09), gold, sh)
+        el = j['el' + side] = empty((0, 0, -0.17), sh)
+        sph(0.04, (0, 0, 0), skin, el, seg=8)
+        cyl(0.032, 0.17, (0, 0, -0.085), skin, el, r2=0.04, verts=10)
+        torus(0.034, 0.009, (0, 0, -0.14), gold, el)
+        sph(0.04, (0, 0, -0.18), skin, el, seg=8)
+        j['hand' + side] = empty((0, 0, -0.18), el)
     return j
 
 
-def pose_human(j, aR=0, aL=0, wR=0, wL=0, legL=0, legR=0, lean=0, bob=0, xR=0, xL=0):
+def pose_human(j, aR=0, aL=0, wR=0, wL=0, legL=0, legR=0, lean=0, bob=0, xR=0, xL=0, eR=18, eL=18, kL=0, kR=0):
     j['shR'].rotation_euler = (R(-xR), R(aR), 0)
     j['shL'].rotation_euler = (R(xL), R(aL), 0)
-    j['handR'].rotation_euler = (0, R(wR), 0)
-    j['handL'].rotation_euler = (0, R(wL), 0)
+    j['elR'].rotation_euler = (0, R(-eR), 0)
+    j['elL'].rotation_euler = (0, R(-eL), 0)
+    j['handR'].rotation_euler = (0, R(wR + eR), 0)
+    j['handL'].rotation_euler = (0, R(wL + eL), 0)
     j['hipL'].rotation_euler = (0, R(legL), 0)
     j['hipR'].rotation_euler = (0, R(legR), 0)
+    j['kneeL'].rotation_euler = (0, R(kL), 0)
+    j['kneeR'].rotation_euler = (0, R(kR), 0)
     j['body'].rotation_euler = (0, R(lean), 0)
-    j['body'].location.z = 0.5 + bob
+    j['body'].location.z = 0.52 + bob
 
 
 def spear(hand, length=1.15, grip=0.42):
@@ -316,11 +395,13 @@ def bow(hand):
 
 def shield(sh, tall=False):
     if tall:
-        cyl(0.15, 0.03, (0.02, 0.07, -0.22), mat(C['hide'], noise=0.2, scale=20), sh, rot=(90, 0, 0), scale=(1, 1, 1.45))
-        cyl(0.05, 0.035, (0.02, 0.075, -0.22), team(), sh, rot=(90, 0, 0), scale=(1, 1, 2.6))
+        cyl(0.16, 0.03, (0.02, 0.07, -0.08), mat(C['hide'], noise=0.35, scale=25, bump=0.4), sh, rot=(90, 0, 0), scale=(1, 1, 1.5), verts=16)
+        torus(0.155, 0.012, (0.02, 0.085, -0.08), mat(C['brass'], 0.4, metal=0.8), sh, rot=(90, 0, 0), scale=(1, 1.5, 1))
+        cyl(0.05, 0.035, (0.02, 0.078, -0.08), team(), sh, rot=(90, 0, 0), scale=(1, 1, 2.6))
     else:
-        cyl(0.17, 0.03, (0.02, 0.07, -0.24), team(), sh, rot=(90, 0, 0), verts=16)
-        sph(0.05, (0.02, 0.09, -0.24), mat(C['brass'], 0.4, metal=0.8), sh, scale=(1, 0.5, 1), seg=8)
+        cyl(0.18, 0.03, (0.02, 0.07, -0.08), team(), sh, rot=(90, 0, 0), verts=18)
+        torus(0.175, 0.014, (0.02, 0.085, -0.08), mat(C['brass'], 0.4, metal=0.8), sh, rot=(90, 0, 0))
+        sph(0.055, (0.02, 0.09, -0.08), mat(C['brass'], 0.4, metal=0.8), sh, scale=(1, 0.5, 1), seg=8)
 
 
 def quiver(body):
@@ -420,23 +501,24 @@ FALL = [22, 52, 80, 88]
 
 
 def swing_attack(i):  # sword / axe
-    return [dict(aR=-40, wR=60, lean=0), dict(aR=-150, wR=110, lean=-7), dict(aR=-155, wR=125, lean=-7),
-            dict(aR=-80, wR=160, lean=9), dict(aR=-52, wR=167, lean=13)][i]
+    return [dict(aR=-40, wR=60, lean=0, eR=40), dict(aR=-130, wR=95, lean=-7, eR=75), dict(aR=-140, wR=110, lean=-8, eR=80),
+            dict(aR=-75, wR=150, lean=10, eR=25), dict(aR=-48, wR=162, lean=14, eR=8)][i]
 
 
 def thrust_attack(i):  # spear
-    return [dict(aR=-40, wR=100, lean=0), dict(aR=-18, wR=103, lean=-6), dict(aR=-60, wR=150, lean=3),
-            dict(aR=-102, wR=194, lean=15), dict(aR=-80, wR=168, lean=8)][i]
+    return [dict(aR=-30, wR=95, lean=0, eR=60), dict(aR=10, wR=85, lean=-6, eR=95), dict(aR=-40, wR=130, lean=4, eR=60),
+            dict(aR=-95, wR=186, lean=16, eR=6), dict(aR=-75, wR=165, lean=8, eR=25)][i]
 
 
 def bow_attack(i):
-    return [dict(aL=-60, wL=65, aR=-60), dict(aL=-90, wL=90, aR=-88), dict(aL=-90, wL=90, aR=-58, lean=-4),
-            dict(aL=-90, wL=90, aR=-46, lean=-5), dict(aL=-88, wL=90, aR=-75, lean=-2)][i]
+    return [dict(aL=-60, wL=65, aR=-60, eL=10, eR=40), dict(aL=-90, wL=90, aR=-85, eL=4, eR=30), dict(aL=-90, wL=90, aR=-72, lean=-4, eL=4, eR=85),
+            dict(aL=-90, wL=90, aR=-66, lean=-5, eL=4, eR=115), dict(aL=-88, wL=90, aR=-80, lean=-2, eL=4, eR=50)][i]
 
 
 def walk_legs(i, amp=30):
     ph = 2 * math.pi * i / N_WALK
-    return dict(legL=amp * math.sin(ph), legR=-amp * math.sin(ph), bob=0.018 * abs(math.cos(ph))), ph
+    return dict(legL=amp * math.sin(ph), legR=-amp * math.sin(ph), bob=0.018 * abs(math.cos(ph)),
+                kL=50 * max(0, -math.cos(ph)), kR=50 * max(0, math.cos(ph))), ph
 
 
 def make_foot(kind):
@@ -445,7 +527,7 @@ def make_foot(kind):
     opts = dict(
         villager=dict(torso='skin', dhoti='cloth', head='band', sash=True),
         spearman=dict(torso='skin', dhoti='team', head='turban', headcol=C['cloth'], sash=True),
-        swordsman=dict(torso='#c9b98f', dhoti='cloth', head='turban'),
+        swordsman=dict(torso='#c9b98f', dhoti='cloth', head='turban', beard=True),
         archer=dict(torso='skin', dhoti='#7d8a4a', head='turban', sash=True),
     )[kind]
     j = human(root, **opts)
@@ -453,10 +535,10 @@ def make_foot(kind):
     if kind == 'villager':
         axe(j['handR']); atk = swing_attack
     elif kind == 'spearman':
-        spear(j['handR']); shield(j['shL'], tall=True); atk = thrust_attack
+        spear(j['handR']); shield(j['elL'], tall=True); atk = thrust_attack
         idle = dict(aR=-14, wR=18, aL=-30)
     elif kind == 'swordsman':
-        sword(j['handR']); shield(j['shL']); atk = swing_attack
+        sword(j['handR']); shield(j['elL']); atk = swing_attack
         idle = dict(aR=-15, wR=70, aL=-32)
     else:
         bow(j['handL']); quiver(j['body']); atk = bow_attack
@@ -474,12 +556,12 @@ def make_foot(kind):
                 p['aL'] = 6 - 22 * math.sin(ph)
         elif anim == 'attack':
             p.update(atk(i))
-            p['legL'], p['legR'] = -14, 12
+            p['legL'], p['legR'], p['kL'], p['kR'] = -22, 16, 22, 8
         elif anim == 'die':
             a = FALL[i]
             root.rotation_euler = (0, R(-a), 0)
             root.location = (0.25 * math.sin(R(a)), 0, 0.09 * math.sin(R(a)))
-            p.update(aR=-30 - a * 0.6, aL=-20 - a * 0.5, legL=10, legR=-14)
+            p.update(aR=-30 - a * 0.6, aL=-20 - a * 0.5, legL=10, legR=-14, kL=30, kR=10)
         pose_human(j, **p)
     return root, set_pose
 
@@ -489,7 +571,7 @@ def make_horseman():
     h = horse(root)
     j = human(h['body'], torso='#c9b98f', dhoti='cloth', head='turban', scale=0.95, loc=(-0.02, 0, -0.33))
     spear(j['handR'], length=1.0, grip=0.4)
-    shield(j['shL'])
+    shield(j['elL'])
 
     def set_pose(anim, i):
         root.rotation_euler = (0, 0, 0); root.location = (0, 0, 0)
@@ -505,8 +587,7 @@ def make_horseman():
             a = FALL[i]
             root.rotation_euler = (R(a), 0, 0)
             root.location = (0, 0, 0.2 * math.sin(R(a)))
-        pose_human(j, **p)
-        j['body'].location.z = 0.5
+        pose_human(j, kL=70, kR=70, **p)
         j['hipL'].rotation_euler = (R(-22), R(-38), 0)
         j['hipR'].rotation_euler = (R(22), R(-38), 0)
         pose_horse(h, ph, pitch, bob)
@@ -516,7 +597,7 @@ def make_horseman():
 def make_chariot():
     root = empty()
     car = empty((-0.55, 0, 0), root)
-    wood = mat(C['timber'], noise=0.2)
+    wood = TIM()
     box(0.62, 0.5, 0.05, (0, 0, 0.3), wood, car)
     box(0.04, 0.5, 0.32, (0.3, 0, 0.47), team(), car)
     for s in (1, -1):
@@ -554,7 +635,7 @@ def make_chariot():
             root.rotation_euler = (R(a), 0, 0)
             root.location = (0, 0, 0.25 * math.sin(R(a)))
         pose_human(arch, **ap)
-        pose_human(driver, aR=-55, aL=-55)
+        pose_human(driver, aR=-45, aL=-45, eR=50, eL=50)
         pose_horse(h1, ph, 0, bob)
         pose_horse(h2, None if ph is None else ph + 1.3, 0, bob)
     return root, set_pose
@@ -583,7 +664,7 @@ def make_elephant():
             root.rotation_euler = (R(a), 0, 0)
             root.location = (0, 0, 0.36 * math.sin(R(a)))
         for hj in (mahout, rider):
-            pose_human(hj, **(rp if hj is rider else dict(aR=-35, wR=60, aL=-30)))
+            pose_human(hj, kL=80, kR=80, **(rp if hj is rider else dict(aR=-35, wR=60, aL=-30)))
             hj['hipL'].rotation_euler = (R(-30), R(-55), 0)
             hj['hipR'].rotation_euler = (R(30), R(-55), 0)
         pose_elephant(e, ph, lift, pitch)
@@ -622,10 +703,10 @@ def render_unit(name):
 # ---------------------------------------------------------------- buildings
 def b_town():
     yard(4)
-    th = mat(C['thatch'], noise=0.3, scale=45, bump=0.5)
+    th = TH()
     wh = mat(C['white'], noise=0.1, scale=20)
-    br = mat(C['brick'], noise=0.25, scale=30)
-    tim = mat(C['timber'], noise=0.2)
+    br = BR()
+    tim = TIM()
     box(3.0, 2.2, 0.22, (-0.35, 0.45, 0.13), br)
     box(0.5, 0.9, 0.08, (1.3, 0.05, 0.08), br); box(0.3, 0.9, 0.16, (1.2, 0.05, 0.1), br)
     box(2.5, 1.5, 0.75, (-0.4, 0.6, 0.6), wh)
@@ -665,7 +746,7 @@ def b_town():
 
 def b_house():
     yard(2)
-    th = mat(C['thatch'], noise=0.3, scale=45, bump=0.5)
+    th = TH()
     box(1.15, 1.0, 0.5, (-0.12, 0.12, 0.29), mat(C['mud'], noise=0.18, scale=18))
     prism(1.5, 1.4, 0.6, (-0.12, 0.12, 0.5), th)
     box(1.55, 0.06, 0.06, (-0.12, 0.12, 1.1), mat(C['thatch2']))
@@ -680,8 +761,8 @@ def b_house():
 
 def b_storehouse():
     yard(2)
-    th = mat(C['thatch'], noise=0.3, scale=45, bump=0.5)
-    tim = mat(C['timber'], noise=0.2)
+    th = TH()
+    tim = TIM()
     for px in (-0.55, 0.25):
         for py in (-0.25, 0.55):
             cyl(0.06, 0.3, (px, py, 0.17), tim, verts=8)
@@ -699,8 +780,8 @@ def b_storehouse():
 
 def b_barracks():
     yard(3)
-    th = mat(C['thatch'], noise=0.3, scale=45, bump=0.5)
-    tim = mat(C['timber'], noise=0.2)
+    th = TH()
+    tim = TIM()
     box(1.9, 1.05, 0.6, (-0.35, 0.72, 0.34), tim)
     prism(2.2, 1.45, 0.6, (-0.35, 0.72, 0.64), th)
     box(0.34, 0.02, 0.44, (-0.35, 0.19, 0.26), mat(C['dark']))
@@ -726,8 +807,8 @@ def b_barracks():
 
 def b_range():
     yard(3)
-    th = mat(C['thatch'], noise=0.3, scale=45, bump=0.5)
-    tim = mat(C['timber'], noise=0.2)
+    th = TH()
+    tim = TIM()
     for px in (-1.1, -0.1, 0.9):
         cyl(0.05, 0.75, (px, 0.5, 0.39), tim, verts=8)
         cyl(0.05, 0.5, (px, 1.25, 0.27), tim, verts=8)
@@ -754,8 +835,8 @@ def b_range():
 
 def b_stable():
     yard(3)
-    th = mat(C['thatch'], noise=0.3, scale=45, bump=0.5)
-    tim = mat(C['timber'], noise=0.2)
+    th = TH()
+    tim = TIM()
     for px in (-1.2, -0.4, 0.4, 1.2):
         for py in (0.15, 1.25):
             cyl(0.05, 0.75, (px, py, 0.4), tim, verts=8)
@@ -780,8 +861,8 @@ def b_stable():
 
 def b_elephantpen():
     yard(4)
-    th = mat(C['thatch'], noise=0.3, scale=45, bump=0.5)
-    tim = mat(C['timber'], noise=0.2)
+    th = TH()
+    tim = TIM()
     log = mat(C['dark'], noise=0.25)
     for a, b in (((-1.85, -1.85), (-1.85, 1.85)), ((-1.85, 1.85), (1.85, 1.85)), ((1.85, 1.85), (1.85, -0.2)), ((-1.85, -1.85), (0.2, -1.85))):
         palisade(*a, *b, 0.85, r=0.075, mt=log, step=0.19)
@@ -802,9 +883,9 @@ def b_elephantpen():
 
 def b_tower():
     yard(2)
-    th = mat(C['thatch'], noise=0.3, scale=45, bump=0.5)
-    tim = mat(C['timber'], noise=0.2)
-    box(1.1, 1.1, 0.55, (0, 0, 0.3), mat(C['stone'], noise=0.25, scale=25, bump=0.4))
+    th = TH()
+    tim = TIM()
+    box(1.1, 1.1, 0.55, (0, 0, 0.3), mat('#9a958a', 0.9, scale=5.0, brick='#7d7a72'))
     for px in (-0.4, 0.4):
         for py in (-0.4, 0.4):
             cyl(0.055, 1.5, (px * 0.9, py * 0.9, 1.3), tim, verts=8)
@@ -839,7 +920,7 @@ def b_farm():
 
 def b_foundation(n):
     yard(n)
-    tim = mat(C['timber'], noise=0.2)
+    tim = TIM()
     e = n / 2 - 0.25
     for px in (-e, e):
         for py in (-e, e):
