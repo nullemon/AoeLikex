@@ -5,6 +5,9 @@ import { GameMap, T_WATER, mulberry32 } from './map.js';
 const CELL = 3; // spatial hash cell size in tiles
 const QUEUE_MAX = 8;
 
+// which tree pictures a forest is made of: sal (0, 4), banyan (1, 5), palmyra palm (2), mango (3)
+const TREES = [0, 4, 1, 5, 2, 0, 4, 1, 5, 2, 3];
+
 export class Game {
   constructor({ seed = 1, difficulty = 'standard' } = {}) {
     this.seed = seed;
@@ -50,7 +53,7 @@ export class Game {
     const def = NODES[type], v = this.map.variant[this.map.idx(i, j)];
     const e = this.add({
       kind: 'node', type, def, res: def.res, amount: def.amount, owner: -1,
-      x: i + 0.5, y: j + 0.5, tx: i, ty: j, size: 1, variant: type === 'tree' ? (v % 9 === 0 ? 3 : v % 3) : 0,
+      x: i + 0.5, y: j + 0.5, tx: i, ty: j, size: 1, variant: type === 'tree' ? TREES[v % TREES.length] : 0,
     });
     this.map.setBlock(i, j, 1, e.id, true);
     return e;

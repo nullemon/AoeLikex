@@ -1,5 +1,6 @@
 """Pixel-style barracks, archery yard and storehouse. See kit.py for how to run."""
 from kit import *
+from mathutils import noise as mn
 
 pi = math.pi
 STRAW = ['#d9b25a', '#c99c45', '#e6c673', '#b98a3a', '#cfa650', '#a87a34']
@@ -34,41 +35,116 @@ def earth(hx, hy, col='#a8794a', cx=0, cy=0, corner=1.32):
         ball(r, stone(k), None, (cx + (x - cx) * q, cy + (y - cy) * q, .012), (1, rnd.uniform(.7, 1.2), .7), seg=6)
 
 
-def thatch(cx, cy, low, top, courses=None, core=True, sag=.09):
-    """Straw bundles in overlapping courses on the four faces between two rectangles, each (half x, half y, z). A zero half size at the top makes a ridge."""
-    (ex, ey, ez), (tx, ty, tz) = low, top; J = joint(None, (cx, cy, 0))
-    if core:
-        i = .05; v = [(sx * (x - i * w), sy * max(y - i * w, 0), z - .05 * (1 - w)) for x, y, z, w in ((ex, ey, ez, 1), (tx, ty, tz, 0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        mesh(v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (3, 2, 1, 0)], mat('#5b431f', 1), J, smooth=False)
-    slope = math.hypot(tz - ez, min(ex - tx, ey - ty)); courses = courses or max(3, round(slope / .098)); V, F, K = [], [], []
-    def edge(q, s):
-        x, y = ex + (tx - ex) * q, ey + (ty - ey) * q; z = ez + (tz - ez) * (q - sag * math.sin(pi * q))
-        return {'S': ((-x, -y, z), (x, -y, z)), 'E': ((x, -y, z), (x, y, z)), 'N': ((x, y, z), (-x, y, z)), 'W': ((-x, y, z), (-x, -y, z))}[s]
-    for s in 'NWSE':
-        for ci in range(courses):
-            q0, q1 = ci / courses, min(1, (ci + 1.9) / courses)
-            a0, b0 = map(Vector, edge(q0, s)); a1, b1 = map(Vector, edge(q1, s))
-            if (b0 - a0).length < .03: continue
-            nb = max(3, int((b0 - a0).length / .029)); layer = .046 + .016 * (ci % 2); nrm = (b0 - a0).cross(a1 - a0).normalized(); al = (b0 - a0).normalized()
-            for k in range(nb + 1):
-                t = min(1, max(0, (k + rnd.uniform(-.4, .4)) / nb)); lo, hi = a0.lerp(b0, t), a1.lerp(b1, t)
-                lo = lo + (lo - hi).normalized() * rnd.uniform(0, .065); sv = al * rnd.uniform(.0145, .0275); up = nrm * (layer + rnd.uniform(-.008, .016)); i0 = len(V)
-                V += [lo - sv + up * .75, lo + up * 1.35, lo + sv + up * .75, hi - sv * .8 + up * .1, hi + up * .5, hi + sv * .8 + up * .1]
-                F += [(i0, i0 + 1, i0 + 4, i0 + 3), (i0 + 1, i0 + 2, i0 + 5, i0 + 4), (i0, i0 + 2, i0 + 1)]
-                g = rnd.uniform(.8, 1.12); K += [[x * g for x in lin(rnd.choice(STRAW))]] * 6
-    mesh(V, F, mat('#ffffff', .95, vcol=True), J, cols=K, smooth=False)
+def nz(x, y, z=0.): return mn.noise(Vector((x + 7.3, y + 3.1, z + 1.7)))
+def step(a, b, x): t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
 
 
-def ridge(cx, cy, z, half, axis='x', r=.085, ties=7, horns=.26):
-    """Straw roll along the ridge, bound with rope, with crossed poles at both ends."""
-    J = turned((cx, cy, z), (0, 0, 0 if axis == 'x' else 90)); L = half + .12
-    tube([(-L + 2 * L * k / 14, 0, .02 + .02 * abs(k - 7) / 7) for k in range(15)], r, mat('#b88a3c', .95, noise=.35, scale=20, grain=(.4, 4, 4)), J)
+OLD, MID, NEW = lin('#7d6238'), lin('#cfa552'), lin('#f0d78f')
+
+
+def straw(at, courses=6, layer=.05, gap=.0145, seed=0., eave=True, fresh=0., wide=1.):
+    """Combed thatch over any roof surface. at(q, t) gives a point: q runs from eaves 0 to top 1, t from 0 to 1 anticlockwise seen from above.
+    Fine straws in thick courses; tufts of neighbouring straws share length and colour, and rain and sun leave broad patches."""
+    n = 60; V, F, C = [], [], []
+    P = [at(i / 10, k / n) - Vector((0, 0, .02)) for i in range(11) for k in range(n + 1)]
+    mesh(P, [(i * (n + 1) + k, i * (n + 1) + k + 1, i * (n + 1) + k + n + 2, i * (n + 1) + k + n + 1) for i in range(10) for k in range(n)], mat('#4a361a', 1), smooth=False)
+    for ci in range(-2 if eave else 0, courses):      # two extra layers make the thick cut edge at the eaves
+        c0 = max(ci, 0); q0, q1 = c0 / courses, min(1, (c0 + 1.7) / courses); low = min(ci, 0)
+        ln = sum((at(q0, (k + 1) / n) - at(q0, k / n)).length for k in range(n)); nb = max(5, int(ln / gap))
+        for k in range(nb + 1):
+            t = min(1, max(0, (k + rnd.uniform(-.45, .45)) / nb)); lo, hi = at(q0, t), at(q1, t); e = min(t, .995)
+            side = (at(q0, e + .005) - at(q0, max(0, e - .005))).normalized(); dn = (lo - hi).normalized(); nrm = side.cross(-dn).normalized()
+            tuft = nz(ln * t * 7, ci * 5.3, seed); old = nz(lo.x * 1.3 + ln * t * .4, lo.z * 1.6 + seed, lo.y * 1.3) * 1.8 + tuft * .7 + fresh
+            lo = lo + dn * (.030 + .055 * tuft + rnd.uniform(-.014, .036) + (.02 if ci <= 0 else 0) + low * -.012)
+            w = side * rnd.uniform(.007, .0125) * wide; up = nrm * (layer * (1 + .5 * low) + rnd.uniform(-.006, .008) + .018 * tuft); i0 = len(V)
+            V += [lo - w + up * .8, lo + up * 1.15, lo + w + up * .8, hi - w + up * .12, hi + up * .3, hi + w + up * .12, lo - dn * .02 - w + up * .1, lo - dn * .02 + w + up * .1]
+            F += [(i0, i0 + 1, i0 + 4, i0 + 3), (i0 + 1, i0 + 2, i0 + 5, i0 + 4), (i0, i0 + 6, i0 + 7, i0 + 2, i0 + 1)]
+            q = min(1, max(-1, old)); g = rnd.uniform(.86, 1.12) * (.62, .80, 1)[low + 2]; c = mixed(MID, NEW if q > 0 else OLD, abs(q)); c = [x * g for x in c]
+            C += [[x * 1.06 for x in c]] * 3 + [[x * .55 for x in c]] * 3 + [[x * .42 for x in c]] * 2
+    return mesh(V, F, mat('#ffffff', .95, vcol=True), cols=C, smooth=False)
+
+
+def hip(cx, cy, ex, ey, z0, rx, ry, z1, bulge=.05, droop=.10, hump=.05, rr=.16):
+    """Curved Indian hut roof: rounded corners, eaves bowed down at the corners, ridge highest in the middle."""
+    E = []
+    for sx, sy, a0 in ((-1, -1, 180), (1, -1, 270), (1, 1, 0), (-1, 1, 90)):
+        for k in range(9): a = R(a0 + 90 * k / 8); E.append(Vector((sx * (ex - rr) + rr * math.cos(a), sy * (ey - rr) + rr * math.sin(a), 0)))
+    E.append(E[0]); d = [0]
+    for p, q in zip(E, E[1:]): d.append(d[-1] + (q - p).length)
+    d = [x / d[-1] for x in d]
+    def at(q, t):
+        t = min(1, max(0, t)); i = next((i for i in range(len(d) - 2) if d[i + 1] >= t), len(d) - 2); p = E[i].lerp(E[i + 1], (t - d[i]) / max(1e-6, d[i + 1] - d[i]))
+        u, v = p.x / ex, p.y / ey; tx, ty = rx * u, ry * v; r = (u * u if rx > ry else v * v)
+        return Vector((cx + p.x + (tx - p.x) * q, cy + p.y + (ty - p.y) * q, z0 + (z1 - z0) * (q + bulge * math.sin(pi * q)) - droop * u * u * v * v * (1 - q) + hump * (1 - r) * q))
+    return at
+
+
+BAMB = lambda: mat('#a98445', .8, noise=.25, scale=16)
+
+
+def batten(at, q, out=.075, m=None, every=.17, r=.016, t0=0., t1=1.):
+    """Split bamboo laid across the straw and stitched down with dark cord."""
+    n = 60; P = [at(q, t0 + (t1 - t0) * k / n) for k in range(n + 1)]; T = []
+    for k, p in enumerate(P):
+        s = (P[min(n, k + 1)] - P[max(0, k - 1)]).normalized(); up = (at(min(1, q + .02), t0 + (t1 - t0) * k / n) - p).normalized(); T.append((p + s.cross(up).normalized() * out, up))
+    tube([a for a, _ in T], r, m or BAMB(), seg=6); acc = 0
+    for k in range(1, n):
+        acc += (P[k] - P[k - 1]).length
+        if acc > every: acc = 0; a, u = T[k]; o = (a - P[k]).normalized() * .012; rod(a - u * .036 + o, a + u * .036 + o, .013, mat('#4e3118', .9), seg=5)
+
+
+def crest(P, r=.055, ties=7, pots=(0, .5, 1)):
+    """Straw roll along the ridge line P, bound with cord, with fired clay pots on top to keep the rain out."""
+    n = len(P) - 1; tube(P, r, mat('#b8934e', .95, noise=.4, scale=22, grain=(.5, 3, 3)), seg=10); d = (P[-1] - P[0]).normalized(); s = d.cross(Vector((0, 0, 1)))
     for k in range(ties):
-        x = -half + 2 * half * k / (ties - 1); q = r * 1.09
-        tube([(x, q * math.cos(a), .025 + q * math.sin(a)) for a in (2 * pi * i / 14 for i in range(14))], .015, mat('#5e3b1d', .9), J, closed=True)
-    for x in (-L + .02, L - .02):
-        for s in (-1, 1):
-            rod((x, -s * .16, -.14), (x, s * .17, horns), .024, wood(2), J, r2=.016)
+        f = (.04 + .92 * k / (ties - 1)) * n; i = min(n - 1, int(f)); c = P[i].lerp(P[i + 1], f - i); tube([c + (s * math.cos(a) + Vector((0, 0, 1)) * math.sin(a)) * r * 1.08 for a in (2 * pi * j / 12 for j in range(12))], .013, mat('#4e3118', .9), closed=True)
+    for f in pots:
+        c = P[min(n, round(f * n))] + d * (.05 if f == 0 else -.05 if f == 1 else 0)
+        loft([(0, .05, .05), (.03, .075, .075), (.09, .085, .085), (.14, .045, .045), (.165, .055, .055), (.19, .03, .03), (.25, .008, .008)], mat('#a04a27', .75, noise=.15), None, c + Vector((0, 0, r * .6)), seg=14, sub=3)
+
+
+def wall(a, b, z0, z1, dado=.2, seed=0., bare=.30, gap=.021, tone='#e9d2a2'):
+    """Hand-smoothed mud plaster from a to b (outside on the right-hand side): damp foot, streaks under the eaves, hair cracks, and places where the coat has dropped off the mud brick."""
+    a, b = Vector((*a, 0)), Vector((*b, 0)); L = (b - a).length; d = (b - a) / L; out = Vector((d.y, -d.x, 0)); n, m = int(L / gap), int((z1 - z0) / gap); V, K = [], []
+    base, damp, dirt, red = lin(tone), lin('#a07c50'), lin('#c2a06c'), lin('#a95c38'); br = [lin(c) for c in ('#b08250', '#a07344', '#bd9260', '#94683c')]
+    for j in range(m + 1):
+        for i in range(n + 1):
+            s, h = L * i / n, (z1 - z0) * j / m; x = s + seed * 3.7; o = .008 * nz(x * 3, h * 3); w = nz(x * 1.4, h * 1.8, 2)
+            c = mixed(base, dirt, min(1, max(0, .22 + w * 1.1)))
+            if dado and h < dado + .012 * nz(x * 5, 1): c = mixed(red, dirt, step(.05, .5, nz(x * 5, h * 5, 4)) * .8)
+            c = mixed(c, damp, .75 * step(.20 + .16 * nz(x * 3.2, 5), .02, h)); c = mixed(c, dirt, .7 * step(.1, .5, nz(x * 8, h * .8, 9)) * step(.4, 1, h / (z1 - z0)))
+            f = nz(x * 1.9, h * 2.6, 11) + .25 * nz(x * 8, h * 8, 3)
+            if f > bare:      # fallen plaster: the brick shows, with a dark broken edge above it
+                r = int(h / .075); u = (s / .17 + .5 * (r % 2)) % 1; v = (h / .075) % 1; c = br[(int(s / .17 + .5 * (r % 2)) * 7 + r * 3) % 4]; o -= .011
+                if u < .13 or v < .24: c = [q * .55 for q in c]
+                if f < bare + .05: c = [q * .6 for q in c]
+            elif abs(nz(x * 2.6, h * 2.2, 21)) < .011 and nz(x * 1.3, h, 31) > .02: c = [q * .62 for q in c]
+            V.append(a + d * s + Vector((0, 0, z0 + h)) + out * o); K.append(c)
+    mesh(V, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m) for i in range(n)], mat('#ffffff', .95, vcol=True), cols=K)
+
+
+def pillar(x, y, z0, z1, r=.05, arms='x', foot=True):
+    """Squared timber post: stone foot, eight-sided shaft with a carved band, and a bracket spreading under the beam."""
+    m, m2, h = wood(), wood(3), z1 - z0
+    if foot: loft([(-.02, r * 1.9, r * 1.9), (.05, r * 1.8, r * 1.8), (.075, r * 1.3, r * 1.3)], stone(1), None, (x, y, z0), sq=5, seg=16, sub=1)
+    box(r * 2.3, r * 2.3, .16, (x, y, z0 + .13), m2); rod((x, y, z0 + .2), (x, y, z1), r, m, seg=8, r2=r * .88)
+    for q in (.60, .66): box(r * 2.25, r * 2.25, .025, (x, y, z0 + h * q), m2)
+    box(r * 2.4, r * 2.4, .05, (x, y, z1 - .13), m2); l = r * 5.6
+    s = lambda a, b, c: (a, b, c) if arms == 'x' else (b, a, c)
+    box(*s(l * .62, r * 1.7, .045), (x, y, z1 - .085), m); box(*s(l, r * 1.7, .045), (x, y, z1 - .04), m2)
+
+
+def jar(x, y, s=1., col='#a9502b'):
+    """Fired clay storage jar with a painted white line."""
+    loft([(0, .07, .07), (.07, .13, .13), (.17, .135, .135), (.24, .07, .07), (.265, .065, .065), (.29, .085, .085)], mat(col, .7, noise=.15), None, (x, y, .01), seg=18, sub=4).scale = (s, s, s)
+    ball(.06 * s, dark(), None, (x, y, .01 + .285 * s), (1, 1, .2), seg=12); tube(ringpts(.137 * s, .137 * s, .01 + .15 * s, n=18, cx=x, cy=y), .010, mat('#f0e2c4', .9), closed=True)
+
+
+def wisps(pts, n=5, spread=.12):
+    """A little fallen straw on the ground."""
+    for x, y in pts:
+        for k in range(n):
+            a = rnd.uniform(0, 3.1); p, q = x + rnd.gauss(0, spread), y + rnd.gauss(0, spread); l = rnd.uniform(.03, .07); rod((p - l * math.cos(a), q - l * math.sin(a), .02), (p + l * math.cos(a), q + l * math.sin(a), .022), .008, mat(rnd.choice(['#d9ba70', '#c4a052']), .95), seg=4)
 
 
 def banner(x, y, h=1.9, w=.44, drop=.84, rot=0, foot=True):
@@ -157,7 +233,7 @@ def fence(a, b, h=.35, gap=.52, caps=True):
 
 def weave(w, h, loc, rot=0, cell=.075, parent=None):
     """Woven bamboo mat standing upright, facing local -Y, its lower middle at loc."""
-    J = turned(loc, (0, 0, rot), parent); nx, nz = max(2, round(w / cell)), max(2, round(h / cell)); V, F, K = [], [], []; tone = [lin(c) for c in ('#d6ac60', '#b88d4a', '#8c632c')]
+    J = turned(loc, (0, 0, rot), parent); nx, nz = max(2, round(w / cell)), max(2, round(h / cell)); V, F, K = [], [], []; tone = [lin(c) for c in ('#c9a262', '#b08748', '#8c632c')]
     for i in range(nx):
         for j in range(nz):
             x0, x1, z0, z1 = -w / 2 + w * i / nx, -w / 2 + w * (i + 1) / nx, h * j / nz, h * (j + 1) / nz; k = (i + j) % 2; i0 = len(V); g = rnd.uniform(.88, 1.1)
@@ -231,82 +307,110 @@ def target(x, y, r=.38, h=.62, rot=0, hits=()):
 
 
 # ------------------------------------------------------------------ barracks
+ARCH = spline([(.92, -.04), (.83, .13), (.79, .34), (.70, .58), (.50, .80), (.24, .95), (0, 1.08)], 6)     # half section of the vaulted roof
+
+
+def vault(q):
+    f = min(1, max(0, q)) * (len(ARCH) - 1); i = min(len(ARCH) - 2, int(f)); return ARCH[i] + (ARCH[i + 1] - ARCH[i]) * (f - i)
+
+
 def barracks():
-    earth(1.5, 1.5); X, Y, cy, Z0, Zw = 1.32, .62, .77, .14, 1.44; f = cy - Y
-    loft([(0, X + .13, Y + .13), (.10, X + .11, Y + .11), (Z0, X + .08, Y + .08)], mat('#8d6b49', .95, noise=.25, scale=7, bump=.8), None, (0, cy, 0), sq=12, seg=64, sub=2)
-    loft([(Z0 - .01, X, Y), (Zw, X - .02, Y - .02)], mud(), None, (0, cy, 0), sq=20, seg=80, sub=2)
-    loft([(Z0, X + .012, Y + .012), (Z0 + .2, X + .006, Y + .006)], dado(), None, (0, cy, 0), sq=20, seg=80, sub=1)
-    # heavy posts and beams
-    xs = (-1.32, -.72, .08, .70, 1.32)
-    def post(x, y):
-        rod((x, y, 0), (x, y, Zw), .055, wood(), r2=.048, seg=12); loft([(0, .085, .085), (.10, .08, .08), (.12, .06, .06)], stone(1), None, (x, y, .02), sq=5, seg=16, sub=1)
-        for z in (.42, 1.12): tube(ringpts(.058, .058, z, n=14, cx=x, cy=y), .016, rope(), closed=True)
-    for x in xs: post(x, f - .06)
-    for q in (.33, .67, 1): post(X + .05, f - .06 + q * 2 * (Y + .04))
-    rod((-X - .16, f - .06, Zw - .03), (X + .16, f - .06, Zw - .03), .045, wood(2)); rod((X + .05, f - .2, Zw), (X + .05, cy + Y + .16, Zw), .045, wood(2))
-    # double door, one leaf ajar
-    dx = -.32; fy = f - .02; box(.58, .04, 1.12, (dx, fy, Z0 + .56), dark())
-    for s in (-1, 1): box(.06, .1, 1.16, (dx + s * .29, fy - .02, Z0 + .57), wood(2))
-    planks(.27, 1.08, turned((dx - .27, fy - .05, Z0), (0, 0, -66)), 4); planks(.27, 1.08, turned((dx, fy - .03, Z0)), 4)
-    for k in range(3): box(.74 - .02 * k, .13, .06, (dx, f - .32 + k * .1, .03 + k * .05), stone(2 - k % 2))
-    # barred windows and team shields hung between the posts
-    for x in (-1.02, .52, 1.14):
-        box(.15, .03, .30, (x, fy, Z0 + .68), dark())
-        for z in (.52, .85): box(.23, .06, .035, (x, fy - .01, Z0 + z), wood())
-        for q in (-.09, 0, .09): rod((x + q, fy - .025, Z0 + .53), (x + q, fy - .025, Z0 + .84), .012, wood(1), seg=6)
-    for x in (.27, .89): shield((x, f - .05, Z0 + .68), .15)
-    for y in (f + .24, f + 1.06):
-        box(.03, .16, .28, (X, y, Z0 + .70), dark())
-        for z in (.55, .86): box(.06, .24, .035, (X + .01, y, Z0 + z), wood())
-        for q in (-.05, .05): rod((X + .03, y + q, Z0 + .56), (X + .03, y + q, Z0 + .85), .012, wood(1), seg=6)
-    shield((X + .06, f + .65, Z0 + .68), .15, (0, 80, 0))
-    # two-stage thatched roof with a timber clerestory between
-    for k in range(17): x = -X - .1 + k * (2 * X + .2) / 16; rod((x, f, Zw + .06), (x, f - .22, Zw - .05), .022, wood(1), seg=6)
-    for k in range(9): y = f - .05 + k * (2 * Y + .1) / 8; rod((X, y, Zw + .06), (X + .22, y, Zw - .05), .022, wood(1), seg=6)
-    thatch(0, cy, (X + .22, Y + .24, Zw - .02), (.92, .24, Zw + .50))
-    box(1.86, .54, .30, (0, cy, Zw + .52), mud())
-    for k in range(8): box(.05, .05, .32, (-.93 + k * 1.86 / 7, cy - .27, Zw + .52), wood(2)); rod((-.93 + k * 1.86 / 7, cy - .27, Zw + .52), (-.93 + k * 1.86 / 7, cy - .42, Zw + .66), .024, wood())
-    for y in (-.27, 0, .27): box(.05, .05, .32, (.93, cy + y, Zw + .52), wood(2)); rod((.93, cy + y, Zw + .52), (1.08, cy + y, Zw + .66), .024, wood())
-    thatch(0, cy, (1.16, .50, Zw + .64), (.72, 0, Zw + 1.12)); ridge(0, cy, Zw + 1.14, .72)
+    """Long timber hall with a vaulted straw roof and a horseshoe-arched gable, as carved on the oldest Indian reliefs."""
+    earth(1.5, 1.5); x0, x1, cy, Y, Z0, Zw = -1.30, 1.00, .76, .60, .14, 1.34; cx = (x0 + x1) / 2; X = (x1 - x0) / 2; f = cy - Y
+    loft([(0, X + .20, Y + .25), (.10, X + .18, Y + .23), (Z0, X + .15, Y + .20)], mat('#8d6b49', .95, noise=.3, scale=7, bump=.8), None, (cx, cy, 0), sq=14, seg=64, sub=2)
+    box(2 * X - .04, 2 * Y - .04, Zw, (cx, cy, Zw / 2), mud()); wall((x0, f), (x1, f), Z0, Zw, seed=1); wall((x1, f), (x1, cy + Y), Z0, Zw, seed=6, bare=.36, tone='#f0cd90')
+    # long side: posts with brackets under the eaves beam, barred windows, shields
+    yp = f - .15; xs = [x0 + .02 + k * (2 * X + .04) / 4 for k in range(5)]
+    for x in xs: pillar(x, yp, Z0, Zw + .02)
+    rod((x0 - .14, yp, Zw + .05), (x1 + .20, yp, Zw + .05), .05, wood(2))
+    for k in range(15): x = x0 + .02 + k * 2 * X / 14; rod((x, f, Zw + .10), (x, yp - .12, Zw + .02), .022, wood(1), seg=6)
+    for k in range(4):
+        x = (xs[k] + xs[k + 1]) / 2
+        if k % 2 == 0:
+            box(.26, .04, .34, (x, f, Z0 + .66), dark())
+            for s in (-1, 1): box(.045, .08, .42, (x + s * .15, f - .01, Z0 + .66), wood(2)); box(.40, .09, .045, (x, f - .015, Z0 + .66 + s * .19), wood(3))
+            for q in (-.075, 0, .075): rod((x + q, f - .035, Z0 + .5), (x + q, f - .035, Z0 + .82), .014, wood(1), seg=6)
+        else: shield((x, f - .06, Z0 + .66), .18)
+    # gable end: door under a lintel, plank front, horseshoe window, timbered gable
+    g = x1; box(.06, .50, 1.0, (g, cy, Z0 + .5), dark())
+    for s in (-1, 1): box(.12, .075, 1.06, (g + .02, cy + s * .285, Z0 + .53), wood(2)); pillar(g + .10, cy + s * (Y - .02), Z0, Zw + .02, .05, 'y')
+    box(.14, .78, .075, (g + .03, cy, Z0 + 1.06), wood(3)); J = turned((g + .05, cy + .24, Z0), (0, 0, -34)); planks(.25, .98, J, 3); planks(.24, .98, turned((g + .04, cy - .245, Z0), (0, 0, 90)), 3)
+    box(.13, 2 * Y + .24, .09, (g + .06, cy, Zw + .04), wood(2))
+    for k in range(3): box(.12, .62 - .03 * k, .06, (g + .38 - k * .10, cy, .02 + k * .045), stone(2 - k % 2))
+    B = [(vault(q / 24)[0] * .90, vault(q / 24)[1] * .93) for q in range(25)]; prof = [(-y, z) for y, z in B] + [(y, z) for y, z in B[::-1][1:]]; gz = Zw + .07; n = len(prof)
+    V, F, K = [], [], []     # upright boards filling the arch
+    for k in range(14):
+        y = -.72 + k * 1.44 / 14; c = [q * (.94 + .1 * (k % 2)) for q in lin('#edca8c')]; i0 = len(V); hh = [np.interp(-abs(y + d), [-p[0] for p in B[6:]], [p[1] for p in B[6:]]) for d in (.006, 1.44 / 14 - .006)]
+        V += [(g + .01, cy + y + .006, gz), (g + .01, cy + y + 1.44 / 14 - .006, gz), (g + .01, cy + y + 1.44 / 14 - .006, gz + hh[1]), (g + .01, cy + y + .006, gz + hh[0])]; F.append((i0, i0 + 1, i0 + 2, i0 + 3)); K += [c] * 4
+    mesh(V, F, mat('#ffffff', .9, vcol=True, noise=.25, scale=12), cols=K, smooth=False); mesh([(g - .02, cy + y, gz + z) for y, z in prof], [tuple(range(n))], dark(), smooth=False)
+    c0 = gz + .33; hs = lambda r, o: [(g + o, cy + r * math.cos(a) * (1.02), c0 + r * math.sin(a) * (1 + .22 * max(0, math.sin(a)) ** 8)) for a in (R(-48 + k * 276 / 26) for k in range(27))]
+    mesh(hs(.27, .025), [tuple(range(27))], dark(), smooth=False); tube(hs(.29, .05), .042, mat('#a8703e', .8, noise=.2), seg=6)
+    for q in (-.16, -.055, .055, .16): rod((g + .04, cy + q, c0 - .18), (g + .04, cy + q, c0 + math.sqrt(.27 ** 2 - q * q)), .014, wood(3), seg=5)
+    for q in (-.06, .08): rod((g + .045, cy - .25, c0 + q), (g + .045, cy + .25, c0 + q), .014, wood(3), seg=5)
+    # arched bargeboard with pegs along it
+    lx = x1 + .26; V, F = [], []
+    for o in (-.03, .03):
+        for r in (1.0, .86):
+            V += [(lx + o, cy + y * r, gz - .06 + z * (r if z > 0 else 1) + (.0)) for y, z in prof]
+    for k in range(n - 1): F += [(2 * n + k, 3 * n + k, 3 * n + k + 1, 2 * n + k + 1), (3 * n + k, n + k, n + k + 1, 3 * n + k + 1), (2 * n + k, 2 * n + k + 1, k + 1, k)]
+    mesh(V, F, mat('#a06a3a', .8, noise=.3, scale=12), smooth=False)
+    for k in range(3, n - 3, 4): y, z = prof[k]; ball(.022, mat('#e2bd78', .8), None, (lx + .035, cy + y * .93, gz - .06 + z * .93), (.5, 1, 1), seg=8)
+    for s in (-1, 1): tube([(lx, cy + s * (B[0][0] * .93 + .10 * (1 - math.cos(a)) * .5 + .01), gz - .07 - .05 * math.sin(a)) for a in (R(k * 30) for k in range(7))], .032, wood(3), seg=6)
+    # the vaulted roof
+    a0, a1 = x0 - .18, x1 + .32; hump = lambda x: .06 * (1 - (2 * (x - a0) / (a1 - a0) - 1) ** 2)
+    def at(sg):
+        def p(q, t): y, z = vault(q); x = a0 + (a1 - a0) * (t if sg < 0 else 1 - t); return Vector((x, cy + sg * (y + .02), Zw + .04 + z + hump(x) * q))
+        return p
+    S, N = at(-1), at(1); straw(S, 8, seed=2); straw(N, 5, gap=.04, wide=2.6)
+    top = lambda q, t, S=S: S(.80 + .2 * q, t); straw(top, 1, .085, seed=8, eave=False, fresh=.25); straw(lambda q, t: N(.84 + .16 * q, t), 1, .085, gap=.02, eave=False, fresh=.25)
+    for q in (.36, .84): batten(S, q, .075 if q < .5 else .115)
+    for x in (a0, a1 - .01): tube([(x, cy + y * 1.02, Zw + .09 + z + (.02 if z > .5 else 0)) for y, z in [(-v[0], v[1]) for v in ARCH] + [(v[0], v[1]) for v in ARCH[::-1][1:]]], .062, mat('#c39d55', .95, noise=.45, scale=20, bump=.6), seg=8)
+    for k in range(4, 70, 6):
+        w = ([(-v[0], v[1]) for v in ARCH] + [(v[0], v[1]) for v in ARCH[::-1][1:]]); y, z = w[min(len(w) - 1, k)]; y2, z2 = w[min(len(w) - 1, k + 1)]; d = Vector((0, y2 - y, z2 - z)).normalized() if (y2, z2) != (y, z) else None
+        if d is None: continue
+        o = d.cross(Vector((1, 0, 0))); tube([Vector((a1 - .01, cy + y * 1.02, Zw + .09 + z + (.02 if z > .5 else 0))) + (o * math.cos(a) + Vector((1, 0, 0)) * math.sin(a)) * .067 for a in (2 * pi * i / 12 for i in range(12))], .012, mat('#4e3118', .9), closed=True)
+    crest([Vector((a0 + (a1 - a0) * k / 16, cy, Zw + 1.20 + hump(a0 + (a1 - a0) * k / 16))) for k in range(17)], .06, 9, (0, .25, .5, .75, 1))
     # the drill yard
-    banner(-.72, -.22, 2.0); banner(.56, -.22, 2.0)
-    palisade((-1.42, .0), (-1.42, -.62), .55); palisade((1.42, .0), (1.42, -.52), .55)
-    spear_rack(-1.0, -1.0, 0, 6); dummy(.86, -.98, 15)
-    # shield rail at the front
-    J = turned((-.08, -1.26, 0))
+    banner(-1.02, -.24, 1.95); banner(.72, -.24, 1.95)
+    palisade((-1.42, -.10), (-1.42, -.80), .55)
+    spear_rack(-.86, -.98, 0, 6); dummy(.84, -.96, 15)
+    J = turned((-.02, -1.26, 0))
     for s in (-1, 1): rod((s * .5, 0, 0), (s * .5, 0, .52), .045, wood(2), J); ball(.05, bronze(), J, (s * .5, 0, .55), seg=10)
     for z in (.12, .42): rod((-.5, 0, z), (.5, 0, z), .026, wood(1), J)
     for k in range(3): shield((-.31 + k * .31, -.06, .27), .15, (76, 0, 0), J)
+    wisps([(.84, -.98), (.7, -1.15), (-.4, -.6)])
 
 
 # ------------------------------------------------------------------ archery yard
 def archery():
     earth(1.5, 1.5, '#b07e4b')
-    # tall mat screen behind the butts
-    ys = 1.40
-    for x in (-.62, .06, .74, 1.42):
-        rod((x, ys, 0), (x, ys, 1.40), .055, wood(2), r2=.05, seg=12); ball(.065, bronze(), None, (x, ys, 1.42), (1, 1, .7), seg=12)
-        for z in (.2, 1.22): tube(ringpts(.06, .06, z, n=14, cx=x, cy=ys), .018, rope(), closed=True)
-    for x in (-.28, .40, 1.08): weave(.60, 1.12, (x, ys, .12))
-    for z in (.11, 1.26): rod((-.66, ys - .02, z), (1.46, ys - .02, z), .034, wood())
-    target(-.26, 1.02, .37, .62, 0, ((.1, .05, -.10, .06), (-.45, .2, -.16, .02), (.4, -.35, .02, .05)))
-    target(.46, 1.02, .37, .62, 0, ((-.05, 0, -.10, .02), (.3, .5, .02, .10)))
-    target(1.16, 1.02, .32, .54, 0, ((0, .1, -.12, .05), (-.3, -.3, -.12, 0), (.35, .1, .0, .08)))
+    # mud brick wall behind the butts, capped with straw to keep the rain off
+    wx0, wx1, ys, wt, wh = -.56, 1.42, 1.32, .10, 1.24
+    box(wx1 - wx0 - .04, 2 * wt - .04, wh, ((wx0 + wx1) / 2, ys + wt, wh / 2), mud()); wall((wx0, ys), (wx1, ys), 0, wh, 0, 3, -9); wall((wx1, ys), (wx1, ys + 2 * wt), 0, wh, 0, 5, -9)
+    for k in range(11): x = wx0 + .08 + k * (wx1 - wx0 - .16) / 10; rod((x, ys - .11, wh + .0), (x, ys + .1, wh + .05), .02, wood(1), seg=6)
+    cap = lambda sg: lambda q, t: Vector((wx0 - .04 + (wx1 - wx0 + .08) * (t if sg < 0 else 1 - t), ys + wt + sg * (.17 * (1 - q) + .01), wh + .03 + .15 * (q + .15 * math.sin(pi * q))))
+    straw(cap(-1), 2, .035, seed=4); straw(cap(1), 2, .04, gap=.04, wide=2.6); crest([Vector((wx0 - .05 + (wx1 - wx0 + .06) * k / 12, ys + wt, wh + .215)) for k in range(13)], .045, 11, ())
+    mesh([(wx1 + .035, ys + wt + y, wh + z) for y, z in ((-.17, .02), (.17, .02), (.10, .13), (0, .20), (-.10, .13))], [(0, 1, 2, 3, 4)], mat('#b08c4c', .95, noise=.4, scale=20), smooth=False)     # straw packed into the open end
+    target(-.24, .98, .37, .62, 0, ((.1, .05, -.10, .06), (-.45, .2, -.16, .02), (.4, -.35, .02, .05)))
+    target(.48, .98, .37, .62, 0, ((-.05, 0, -.10, .02), (.3, .5, .02, .10)))
+    target(1.14, .98, .32, .54, 0, ((0, .1, -.12, .05), (-.3, -.3, -.12, 0), (.35, .1, .0, .08)))
     # thatched shelter along the left side, open to the yard
     cx, cy, X, Y, Z0, Zw = -1.05, .10, .36, 1.0, .10, 1.22
     loft([(0, X + .10, Y + .10), (Z0, X + .06, Y + .06)], mat('#8d6b49', .95, noise=.25, scale=7, bump=.8), None, (cx, cy, 0), sq=12, seg=64, sub=2)
-    box(.06, 2 * Y, Zw - Z0, (cx - X + .06, cy, (Zw + Z0) / 2), mud()); box(.07, 2 * Y, .18, (cx - X + .065, cy, Z0 + .09), dado())
-    box(.34, .06, Zw - Z0, (cx - .17, cy - Y + .03, (Zw + Z0) / 2), mud()); box(.35, .07, .18, (cx - .17, cy - Y + .03, Z0 + .09), dado())
+    box(.06, 2 * Y, Zw - Z0, (cx - X + .06, cy, (Zw + Z0) / 2), mud()); wall((cx - X + .095, cy - Y), (cx - X + .095, cy + Y), Z0, Zw, .18, 2)
+    box(.36, .05, Zw - Z0, (cx - .17, cy - Y + .04, (Zw + Z0) / 2), mud()); wall((cx - X, cy - Y), (cx + .02, cy - Y), Z0, Zw, .18, 4.4, .2)
     for y in (-1, -.34, .33, 1):
-        rod((cx + X, cy + y * Y, Z0), (cx + X, cy + y * Y, Zw), .05, wood(), r2=.044, seg=12); loft([(0, .08, .08), (.08, .075, .075)], stone(1), None, (cx + X, cy + y * Y, Z0 - .01), sq=5, seg=16, sub=1)
-        for z in (.36, 1.02): tube(ringpts(.054, .054, z, n=14, cx=cx + X, cy=cy + y * Y), .016, rope(), closed=True)
+        pillar(cx + X, cy + y * Y, Z0, Zw + .02, .048, 'y')
     rod((cx - X, cy - Y, 0), (cx - X, cy - Y, Zw), .05, wood()); rod((cx, cy - Y - .02, Z0), (cx, cy - Y - .02, Zw), .04, wood(1))
     rod((cx + X, cy - Y - .16, Zw), (cx + X, cy + Y + .16, Zw), .042, wood(2)); rod((cx - X - .1, cy - Y, Zw), (cx + X + .14, cy - Y, Zw), .042, wood(2))
     for y in (-.42, .42):   # benches
         box(.18, .56, .04, (cx + .12, cy + y, Z0 + .30), wood(3))
         for q in (-.22, .22): box(.14, .05, .28, (cx + .12, cy + y + q, Z0 + .14), wood())
     for k in range(4): bow_y = cy - .7 + k * .46; shield((cx - X + .12, bow_y, .82), .13, (0, 82, 0))
-    thatch(cx, cy, (X + .2, Y + .2, Zw), (0, .72, Zw + .66)); ridge(cx, cy, Zw + .68, .72, 'y')
+    for k in range(11): y = cy - Y + k * 2 * Y / 10; rod((cx, y, Zw + .16), (cx + X + .17, y, Zw + .01), .02, wood(1), seg=6)
+    at = hip(cx, cy, X + .24, Y + .24, Zw + .05, .03, .74, Zw + .74); straw(at, 6, seed=3)
+    straw(lambda q, t: at(.80 + .2 * q, t), 1, .085, seed=8, eave=False, fresh=.25); batten(at, .80, .115); batten(at, .30)
+    crest([Vector((cx, cy + .80 * (k / 7 - 1), Zw + .78 + .05 * (1 - (k / 7 - 1) ** 2))) for k in range(15)], .055, 7)
     # bow rack and arrow baskets on the right
     J = turned((.94, -.66, 0), (0, 0, 45))   # square to the viewer, so the bows read
     for q in (-1, 1): rod((q * .42, 0, 0), (q * .42, 0, .88), .042, wood(2), J, r2=.036, seg=8); rod((q * .42, .26, 0), (q * .42, .02, .6), .024, wood(), J)
@@ -339,7 +443,7 @@ def storehouse():
     for y in (y0 + Y, y1): rod((cx + X + .02, y, F), (cx + X + .02, y, Zw), .05, wood(), r2=.045, seg=10)
     for z in (F + .05, Zw - .06): box(2 * X + .06, .06, .07, (cx, f - .01, z), wood(2)); box(.06, 2 * Y + .06, .07, (cx + X + .02, cy, z), wood(2))
     for a, b in ((-.80, -.44), (.12, .46), (.46, .80)): weave(b - a - .06, H - .16, (cx + (a + b) / 2, y0 + .01, F + .07))
-    for y in (y0 + Y / 2, y0 + 1.5 * Y): weave(Y - .06, H - .16, (cx + X - .01, y, F + .07), 90)
+    wall((cx + X - .005, y0), (cx + X - .005, y1), F, Zw, 0, 5.1, .10, tone='#f0c988')
     # door, one leaf ajar on a dark store
     dx = cx - .16; box(.46, .05, .94, (dx, y0 - .01, F + .47), dark()); box(.56, .09, .06, (dx, f - .03, F + .96), wood(2))
     planks(.23, .92, turned((dx - .23, f - .04, F + .01), (0, 0, -70)), 4); planks(.23, .92, turned((dx, f - .03, F + .01)), 4)
@@ -355,13 +459,14 @@ def storehouse():
     sack(cx - .64, -.42, F, 0, .85, False)
     # stores on the ground: logs, baskets, a fat sack
     logs(.80, .40, (6, 5, 4), .40); basket(.62, -.80, 0, .16, .19); basket(.90, -.62, 0, .12, .15, '#93a04c', .5); sack(.36, -.84, 0, 20, .9, False, 2); logs(-.74, -.80, (3, 2), .34, .05, 'y')
-    # roof in three stepped layers, bound at each step
-    for k in range(11): x = cx - X - .06 + k * (2 * X + .12) / 10; rod((x, y0, Zw + .05), (x, y0 - .24, Zw - .05), .02, wood(1), seg=6)
-    for k in range(7): y = y0 - .03 + k * (2 * Y + .06) / 6; rod((cx + X, y, Zw + .05), (cx + X + .22, y, Zw - .05), .02, wood(1), seg=6)
-    B = ((X + .22, Y + .26, Zw), (.40, 0, Zw + .86)); at_ = lambda q: tuple(p + (r - p) * q for p, r in zip(*B))
-    for a, b in ((0, .40), (.34, .74), (.68, 1)):
-        lo, hi = at_(a), at_(b); d = .10 * (a > 0); thatch(cx, cy, (lo[0], lo[1], lo[2] + d), (hi[0], hi[1], hi[2] + (.02 if b < 1 else 0)), sag=.03)
-    ridge(cx, cy, Zw + .87, .40, ties=5)
+    # one deep curved roof
+    for k in range(11): x = cx - X - .02 + k * (2 * X + .04) / 10; rod((x, y0, Zw + .10), (x, y0 - .24, Zw + .0), .02, wood(1), seg=6)
+    for k in range(7): y = y0 - .0 + k * 2 * Y / 6; rod((cx + X, y, Zw + .10), (cx + X + .22, y, Zw), .02, wood(1), seg=6)
+    at = hip(cx, cy, X + .26, Y + .30, Zw + .06, .42, .03, Zw + .98, bulge=.09, droop=.12); straw(at, 8, seed=6)
+    straw(lambda q, t: at(.82 + .18 * q, t), 1, .085, seed=8, eave=False, fresh=.25)
+    for q, o in ((.27, .075), (.54, .075), (.82, .115)): batten(at, q, o)
+    crest([Vector((cx + .47 * (k / 7 - 1), cy, Zw + 1.02 + .05 * (1 - (k / 7 - 1) ** 2))) for k in range(15)], .06, 6, (0, 1))
+    jar(.93, -.16, 1.1); jar(.97, .06, .8, '#9a4524')
     banner(cx - .66, yv - .08, 1.78, .44, .80)
 
 
