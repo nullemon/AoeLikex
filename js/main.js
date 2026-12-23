@@ -77,7 +77,7 @@ const app = {
         case 'shoot': if (seen) a.play('shoot'); break;
         case 'death': if (seen) a.play('death'); break;
         case 'collapse':
-          if (seen) { R.addEffect({ type: 'dust', x: ev.x, y: ev.y, life: 1.3, r: ev.size * 16, n: 6 + ev.size * 2 }); a.play('collapse'); }
+          if (seen) { R.addEffect({ type: 'dust', x: ev.x, y: ev.y, life: 2.6, r: ev.size * 24 }); a.play('collapse'); }
           break;
         case 'built': if (ev.owner === 0) { a.play('built'); this.ui.dirty = true; } break;
         case 'trained': if (ev.owner === 0) a.play('trained'); break;

@@ -2,7 +2,8 @@
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
 import { paintGround, wearGround, groundDensity } from './ground.js';
-import { BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
+import { fire, smoke, burst } from './fx.js';
+import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2;
@@ -145,10 +146,17 @@ export class Renderer {
       e.sx = sx; e.sy = sy;
       if (e.kind === 'building' && e.def.walkable) ground.push(e); else list.push(e);
     }
+    const heaps = [];
+    for (const r of game.ruins) {
+      const [sx, sy] = toScreen(r.x, r.y);
+      if (r.t >= RUIN_GONE || sx < left - mx * 2 || sx > right + mx * 2 || sy < top - 120 || sy > bottom + my * 1.5 || !game.visibleAt(r.x, r.y)) continue;
+      r.sx = sx; r.sy = sy; (r.t < COLLAPSE ? list : heaps).push(r);
+    }
     list.sort((a, b) => a.sy - b.sy);
 
     // ground layer: farms, corpses, selection rings, markers
     for (const e of ground) this.drawBuilding(ctx, e, view);
+    for (const r of heaps) this.drawRuin(ctx, r);
     this.drawBlood(ctx, game, dt, false);
     for (const c of game.corpses) {
       const bones = this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
@@ -200,7 +208,7 @@ export class Renderer {
     if (LOOK.shadow) {
       ctx.globalAlpha = LOOK.shadow;
       for (const e of list) {
-        if (e.kind === 'unit' || (e.kind === 'building' && !e.built)) continue;
+        if (e.kind === 'unit' || e.kind === 'ruin' || (e.kind === 'building' && !e.built)) continue;
         const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner, e.id) : this.sprites.node(e);
         if (f.pixel) continue; // its shadow is part of the sprite
         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
@@ -224,9 +232,11 @@ export class Renderer {
           ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.8; ctx.stroke();
         }
       } else if (e.kind === 'building') this.drawBuilding(ctx, e, view);
+      else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
     }
 
+    for (const r of heaps) this.drawEmbers(ctx, r);
     this.drawBlood(ctx, game, 0, true);
 
     // projectiles
@@ -250,11 +260,7 @@ export class Renderer {
       const [sx, sy] = toScreen(f.x, f.y), p = f.t / f.life;
       if (p >= 1) continue;
       if (f.type === 'dust') {
-        ctx.fillStyle = 'rgba(150,130,100,' + 0.55 * (1 - p) + ')';
-        for (let n = 0; n < f.n; n++) {
-          const a = n * 2.4, r = f.r * (0.3 + p) * (0.6 + ((n * 37) % 10) / 14);
-          ctx.beginPath(); ctx.arc(sx + Math.cos(a) * r, sy + Math.sin(a) * r * 0.5 - p * 26 - 6, 5 + p * 12, 0, 7); ctx.fill();
-        }
+        burst(ctx, sx, sy, f.r, p, f.x);
       } else if (f.type === 'spark') {
         ctx.strokeStyle = 'rgba(255,240,200,' + (1 - p) + ')'; ctx.lineWidth = 1.2;
         for (let n = 0; n < 5; n++) {
@@ -284,7 +290,7 @@ export class Renderer {
 
     // health bars over the fog
     for (const e of list) {
-      if (e.kind === 'node') continue;
+      if (e.kind === 'node' || e.kind === 'ruin') continue;
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
@@ -459,19 +465,31 @@ export class Renderer {
     }
     this.blit(ctx, sp.building(e.type, e.owner, e.id), e.sx, e.sy);
     const hurt = e.hp / e.maxHp;
-    if (hurt < 0.6 && !e.def.walkable) {
-      const fires = hurt < 0.3 ? 3 : hurt < 0.45 ? 2 : 1, t = performance.now() / 1000;
-      for (let n = 0; n < fires; n++) {
-        const fx = e.sx + Math.cos(e.id * 3 + n * 2.1) * e.size * 11, fy = e.sy - 14 - e.size * 9 + Math.sin(e.id + n * 4) * 8;
-        for (let m = 0; m < 4; m++) {
-          const ph = (t * 1.4 + m * 0.25 + n * 0.4) % 1;
-          ctx.fillStyle = 'rgba(60,55,50,' + 0.35 * (1 - ph) + ')';
-          ctx.beginPath(); ctx.arc(fx + Math.sin(ph * 5 + m) * 4, fy - 10 - ph * 40, 4 + ph * 9, 0, 7); ctx.fill();
-        }
-        const fl = 0.75 + 0.25 * Math.sin(t * 17 + n * 3);
-        ctx.fillStyle = '#e8622a'; ctx.beginPath(); ctx.ellipse(fx, fy - 5 * fl, 4.5, 8 * fl, 0, 0, 7); ctx.fill();
-        ctx.fillStyle = '#ffd35a'; ctx.beginPath(); ctx.ellipse(fx, fy - 3 * fl, 2.3, 4.5 * fl, 0, 0, 7); ctx.fill();
+    if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
+      const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
+      for (let k = 0; k < n; k++) {
+        const s = e.id * 7 + k * 3, x = e.sx + Math.sin(s * 2.4) * wide, y = e.sy - high * (0.62 - 0.3 * Math.abs(Math.sin(s * 1.7))) + 4, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1);
+        smoke(ctx, x, y - 8, big, t, s, hurt < 0.5 ? 1 : 0.65);
+        if (hurt < 0.55) fire(ctx, x, y, big, t, s);
       }
+    }
+  }
+
+  drawRuin(ctx, r) {
+    const f = this.sprites.ruin(r);
+    if (!f) return;
+    ctx.globalAlpha = r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1;
+    this.blit(ctx, f, r.sx, r.sy);
+    ctx.globalAlpha = 1;
+  }
+
+  // The heap burns out, then only smoulders.
+  drawEmbers(ctx, r) {
+    const t = performance.now() / 1000, n = 1 + r.size;
+    for (let k = 0; k < n; k++) {
+      const s = r.look * 5 + k * 3, x = r.sx + Math.sin(s * 2.4) * r.size * 17, y = r.sy + Math.sin(s * 1.3) * r.size * 7 - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
+      if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
+      if (left > 0) fire(ctx, x, y, 0.35 + 0.65 * left, t, s);
     }
   }
 

@@ -20,6 +20,7 @@ export class Game {
     this.nextId = 1;
     this.projectiles = [];
     this.corpses = [];
+    this.ruins = []; // what is left of destroyed buildings
     this.events = []; // consumed by UI / audio each frame
     this.time = 0;
     this.over = null;
@@ -59,7 +60,8 @@ export class Game {
     return e;
   }
   addBuilding(type, owner, tx, ty, built) {
-    const def = BUILDINGS[type];
+    const def = BUILDINGS[type], half = def.size / 2;
+    this.ruins = this.ruins.filter((r) => Math.abs(r.x - tx - half) >= half + r.size / 2 || Math.abs(r.y - ty - half) >= half + r.size / 2); // cleared for the new building
     const e = this.add({
       kind: 'building', type, def, owner, tx, ty, size: def.size, x: tx + def.size / 2, y: ty + def.size / 2,
       hp: built ? def.hp : 1, maxHp: def.hp, built: !!built, progress: built ? 1 : 0,
@@ -258,6 +260,8 @@ export class Game {
     this.updateProjectiles(dt);
     for (const c of this.corpses) c.t += dt;
     while (this.corpses.length && (this.corpses[0].t > 36 || this.corpses.length > 120)) this.corpses.shift();
+    for (const r of this.ruins) r.t += dt;
+    if (this.ruins.length && this.ruins[0].t > 50) this.ruins.shift();
     if (this.ents.some((e) => e.dead)) {
       this.ents = this.ents.filter((e) => { if (e.dead) this.byId.delete(e.id); return !e.dead; });
     }
@@ -594,6 +598,7 @@ export class Game {
       else this.map.setBlock(e.tx, e.ty, e.size, e.id, false);
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
       this.recomputePopCap(e.owner);
+      if (e.type !== 'farm' && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, look: e.id, t: 0 });
       if (e.type !== 'farm') this.events.push({ type: 'collapse', x: e.x, y: e.y, owner: e.owner, size: e.size });
     } else {
       this.map.setBlock(e.tx, e.ty, 1, e.id, false);

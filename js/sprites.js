@@ -11,6 +11,8 @@ const FALL = 0.8;
 const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
 export const BONES_FADE = 32, BONES_GONE = 36, OLD_FADE = 10, OLD_GONE = 14;
 
+export const COLLAPSE = 1.15, RUIN_FADE = 42, RUIN_GONE = 50; // seconds: the fall, then how long the ruin lies there
+
 function hexRgb(h) {
   const n = parseInt(h.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -40,6 +42,7 @@ export class Sprites {
       img.onerror = () => rej(new Error('Could not load ' + f));
       img.src = BASE + f;
     })));
+    for (const k in this.man.falls || {}) { const f = this.man.falls[k].file, img = new Image(); img.onload = () => { this.raw[f] = img; }; img.src = BASE + f; } // not needed at once, so do not wait
     setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
   }
 
@@ -76,7 +79,7 @@ export class Sprites {
   tintFrame(file, owner, sx, sy, sw, sh, pixel) {
     const key = file + '|' + owner + '|' + sx + ',' + sy;
     let c = this.frames.get(key);
-    if (c) { if (this.frames.size > 500) { this.frames.delete(key); this.frames.set(key, c); } return c; }
+    if (c) { if (this.frames.size > 400) { this.frames.delete(key); this.frames.set(key, c); } return c; }
     c = document.createElement('canvas');
     c.width = sw; c.height = sh;
     const ctx = c.getContext('2d', { willReadFrequently: true });
@@ -84,7 +87,7 @@ export class Sprites {
     this.recolour(ctx, sw, sh, owner);
     c = this.finish(c, 0.5 * pixel);
     this.frames.set(key, c);
-    if (this.frames.size > 900) this.frames.delete(this.frames.keys().next().value);
+    if (this.frames.size > 700) this.frames.delete(this.frames.keys().next().value);
     return c;
   }
 
@@ -164,6 +167,13 @@ export class Sprites {
     const looks = [type, type + 2, type + 3].filter((k) => this.man.buildings[k]); // e.g. house, house2, house3
     const m = this.man.buildings[looks[variant % looks.length]];
     return { img: this.tint(m.file, owner, m.pixel), file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+  }
+  // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
+  ruin(r) {
+    const looks = [r.type, r.type + 2, r.type + 3].filter((k) => this.man.buildings[k]), m = (this.man.falls || {})[looks[r.look % looks.length]];
+    if (!m || !this.raw[m.file]) return null;
+    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(m.frames.length - 1, Math.floor((r.t / COLLAPSE) * m.frames.length))];
+    return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw, sh, ax, ay, pixel: m.pixel };
   }
   node(e) {
     const m = this.man.nodes[e.type === 'tree' ? 'tree' + e.variant : e.type];
