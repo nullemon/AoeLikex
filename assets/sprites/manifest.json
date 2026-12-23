@@ -25,28 +25,28 @@
    "w": 192
   },
   "foundation2": {
-   "ax": 59,
-   "ay": 65,
+   "ax": 88,
+   "ay": 105,
    "file": "foundation2.png",
-   "h": 94,
-   "pixel": 1,
-   "w": 134
+   "h": 149,
+   "pixel": 1.5,
+   "w": 251
   },
   "foundation3": {
-   "ax": 91,
-   "ay": 85,
+   "ax": 136,
+   "ay": 135,
    "file": "foundation3.png",
-   "h": 130,
-   "pixel": 1,
-   "w": 201
+   "h": 203,
+   "pixel": 1.5,
+   "w": 353
   },
   "foundation4": {
-   "ax": 123,
-   "ay": 105,
+   "ax": 184,
+   "ay": 165,
    "file": "foundation4.png",
-   "h": 166,
-   "pixel": 1,
-   "w": 268
+   "h": 257,
+   "pixel": 1.5,
+   "w": 459
   },
   "house": {
    "ax": 116,
@@ -97,20 +97,20 @@
    "w": 254
   },
   "tower": {
-   "ax": 66,
-   "ay": 211,
+   "ax": 93,
+   "ay": 331,
    "file": "tower.png",
-   "h": 242,
-   "pixel": 1,
-   "w": 246
+   "h": 377,
+   "pixel": 1.5,
+   "w": 369
   },
   "town": {
-   "ax": 127,
-   "ay": 223,
+   "ax": 191,
+   "ay": 332,
    "file": "town.png",
-   "h": 287,
-   "pixel": 1,
-   "w": 320
+   "h": 428,
+   "pixel": 1.5,
+   "w": 495
   }
  },
  "decor": {
