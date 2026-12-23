@@ -23,7 +23,6 @@ Then open http://localhost:8000 in a browser. It works with mouse and keyboard o
 - `js/input.js`, `js/ui.js`, `js/audio.js`: controls, panels, sound
 - `assets/sprites/`: rendered sprite sheets and `manifest.json`
 - `tools/blender/pixel_art.py`: pixel-style models and sprites (the current art direction)
-- `tools/blender/render_sprites.py`: older models, being replaced
 - `docs/characters.md`: planned factions, heroes and units for all five ages
 
 ## Re-rendering the art
@@ -34,16 +33,22 @@ Sprites are rendered from 3D models with Blender. Parts painted magenta become t
 pip install bpy pillow numpy
 ```
 
-The pixel-style art (four foot units and the house) comes from `tools/blender/pixel_art.py`. All eight directions are rendered, so shadows always fall the same way. This rebuilds the named units and updates `manifest.json`:
+Units come from `tools/blender/pixel_art.py`. This rebuilds the named units (all seven if none are named) and updates `manifest.json`; allow about 45 minutes for all:
 
 ```bash
-tools/blender/render_all.sh /tmp/render swordsman spearman archer villager
+tools/blender/render_all.sh /tmp/render swordsman elephant
+```
+
+Buildings and scenery are in `bld_hall.py`, `bld_military.py`, `bld_animals.py`, `houses.py` and `scenery.py`, using the shared `kit.py`. Render one, look at its `_view.png`, then install everything in the folder:
+
+```bash
+python tools/blender/bld_military.py /tmp/buildings barracks
 ```
 
 ```bash
-python tools/blender/pixel_art.py /tmp/render house
+python tools/blender/kit.py /tmp/buildings install
 ```
 
-`python tools/pixel_demo.py` then refreshes the preview in `art/pixel`. Each foot unit's sheet ends with `die` (the fall) and `rot` (blood pool, decay, skeleton); the timing of the decay is at the top of `js/sprites.js`.
+`python tools/pixel_demo.py` refreshes the previews in `art/pixel`. Each unit's sheet ends with `die` (the fall) and `rot` (blood pool, decay, skeleton); the timing is at the top of `js/sprites.js`. A second or third look for a building is a sprite with 2 or 3 after its name, such as `house2`. The ground and water are painted by `js/ground.js`.
 
-Horseman, chariot, elephant, the other buildings and the scenery still use older art from `tools/blender/render_sprites.py` and `tools/import_art.py`. Do not run those for the units and building listed above: they would overwrite the new sprites.
+`render_sprites.py`, `art_units.py` and `tools/import_art.py` made the older art. Do not run them: they would overwrite the new sprites.
