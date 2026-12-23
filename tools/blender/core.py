@@ -29,7 +29,7 @@ def scene(w, h, ax, ay, ppu=PPU):
     MATS.clear()
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
-    s.cycles.samples = 12
+    s.cycles.samples = 8
     s.cycles.use_denoising = False
     s.cycles.max_bounces = 2
     s.cycles.diffuse_bounces = 1
