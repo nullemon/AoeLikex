@@ -16,6 +16,9 @@ function hexRgb(h) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+// walk frames per tile covered, so that feet do not slide over the ground
+const PACE = { elephant: 6.3, horseman: 4.2, chariot: 4.2 };
+
 export class Sprites {
   constructor() {
     this.man = null;
@@ -127,7 +130,7 @@ export class Sprites {
     let f = 0;
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
-    else if (anim === 'walk') f = Math.floor(t * speed * 4.2) % count;
+    else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 4.8)) % count;
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / 0.55) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel

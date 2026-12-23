@@ -47,7 +47,7 @@ def assemble(kind):
     fr = frames_of(kind); raw = {}
     for d in DIRS:
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d))); raw.update({(d, int(k)): z[k] for k in z.files})
-    raw = {k: (v[..., :3], v[..., 3] > .5, v[..., 4]) for k, v in raw.items()}
+    raw = {k: (unpink(v[..., :3]), v[..., 3] > .5, v[..., 4]) for k, v in raw.items()}
     pal = palette_of([v[:2] for v in raw.values()], 72); cut = {}
     for k, v in raw.items():
         im = sprite(*v, pal); b = im.getchannel('A').getbbox(); cut[k] = (im.crop(b), SAX - b[0], SAY - b[1])

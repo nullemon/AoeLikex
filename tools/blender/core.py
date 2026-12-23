@@ -271,6 +271,13 @@ def team_of(rgb):
     return (m > 20) & (g < m * .62) & (abs(r - b) < m * .45)
 
 
+def unpink(rgb):
+    """Pixels only partly covered by team cloth are not recoloured in the game, so take the magenta tinge out of them."""
+    x = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]; k = (x > 6) & ~team_of(rgb); out = rgb.copy()
+    m = rgb[k].max(-1); out[k] = rgb[k] - x[k][:, None] * np.array([1, 0, 1]); out[k] *= (m * .85 / np.maximum(out[k].max(-1), 1))[:, None]
+    return out
+
+
 def palette_of(samples, n):
     px = np.concatenate([x[s & ~team_of(x)] for x, s in samples]).astype(np.uint8)
     im = Image.fromarray(px.reshape(1, -1, 3)).quantize(n, method=Image.MEDIANCUT, kmeans=2)
