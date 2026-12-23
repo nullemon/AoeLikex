@@ -7,7 +7,7 @@ the withers; H is its real height on the map.
 from core import *
 
 H = 1.24           # height at the withers; a man is about 1.49
-WHITE = '#b5b0a4'
+WHITE, GREY = '#8c8984', '#716e6c'      # the chariot pair: two dapple greys, one a little darker
 VOX = .0125        # fineness of the skin
 SHAPE = {}         # finished skin shapes, so a second horse costs nothing
 
@@ -99,13 +99,80 @@ def skin_shape():
     SHAPE.update(v=v, f=f, hollow=hollow); return v, f, hollow
 
 
+C_ = lambda h, k=1: np.array(lin(h)) * k
+DYE = {k: C_(v) for k, v in dict(indigo='#20407c', deep='#142650', madder='#96301a', turmeric='#eba41c', saffron='#e8761a', leaf='#3f7a2c', teal='#12696a', cream='#f6e9c6', white='#fffaf0', gold='#e8ac34', bronze='#c98a30',
+       dark='#2a170d', leather='#6e3a1a', tan='#a8703a', wood='#7c4420', pale='#c08748', black='#191210', team=TEAM).items()}
+CLOTH, METAL, TIMBER = (('#ffffff', .9), ('#ffffff', .30, .55), ('#ffffff', .6))      # painted cloth, bronze, painted wood
+
+
+class Kit:
+    """Many small coloured parts gathered into one mesh, so rich detail stays cheap."""
+    def __init__(self): self.v, self.f, self.c = [], [], []
+
+    def rows(self, rows, cols, closed=True):
+        i0, n = len(self.v), len(rows[0])
+        for r, c in zip(rows, cols): self.v += list(r); self.c += list(c) if np.ndim(c[0]) else [c] * n
+        self.f += [(i0 + i * n + s, i0 + i * n + (s + 1) % n, i0 + (i + 1) * n + (s + 1) % n, i0 + (i + 1) * n + s) for i in range(len(rows) - 1) for s in range(n if closed else n - 1)]
+
+    def lathe(self, p, axis, prof, seg=10):
+        """Turned shape: (distance along the axis, radius, colour) from one end to the other."""
+        p = Vector(p); q = Vector(axis).to_track_quat('Z', 'Y').to_matrix()
+        self.rows([[p + q @ Vector((r * math.cos(g), r * math.sin(g), t)) for g in (2 * math.pi * s / seg for s in range(seg))] for t, r, _ in prof], [c for *_, c in prof])
+
+    def ball(self, p, r, c, seg=8): self.lathe(p, (0, 0, 1), [(-r * math.cos(a), r * math.sin(a) + 1e-4, c) for a in (math.pi * k / 5 for k in range(6))], seg)
+
+    def disc(self, p, out, r, rim=DYE['gold'], face=DYE['madder'], seg=12):
+        """Bronze disc with a raised rim, an enamelled ring and a boss."""
+        self.lathe(p, out, [(-.004, r, rim), (.010, r, rim), (.012, r * .78, rim), (.006, r * .74, face), (.006, r * .44, face), (.010, r * .42, rim), (.018, r * .22, rim), (.020, .0004, rim)], seg)
+
+    def bell(self, p, r): self.lathe(p, (0, 0, -1), [(-r * .6, r * .25, DYE['gold']), (0, r * .7, DYE['gold']), (r * 1.2, r * .95, DYE['gold']), (r * 1.5, r * 1.2, DYE['bronze']), (r * 1.5, r * .3, DYE['dark']), (r * 2.1, r * .25, DYE['dark'])], 8)
+
+    def tassel(self, p, L, r, c, tip=None, down=(0, 0, -1)):
+        self.lathe(p, down, [(-.004, r * .3, DYE['gold']), (r * .6, r * .85, DYE['gold']), (r * 1.3, r * .7, DYE['gold']), (r * 1.3, r * .6, c * .6), (L * .55, r * 1.05, c), (L * .8, r * 1.1, c if tip is None else tip), (L, r * .8, (c if tip is None else tip) * .7), (L, .0005, c * .4)], 7)
+
+    def tube(self, pts, r, col, seg=6, closed=False):
+        """col: a colour, or a function of how far along (0..1)."""
+        P = [Vector(p) for p in pts]; n = len(P); rows, cols = [], []
+        for i in range(n + (1 if closed else 0)):
+            p = P[i % n]; d = P[(i + 1) % n] - P[(i - 1) % n] if closed else P[min(i + 1, n - 1)] - P[max(i - 1, 0)]; q = d.to_track_quat('Z', 'Y').to_matrix(); rr = r[i % n] if isinstance(r, (list, tuple)) else r
+            rows.append([p + q @ Vector((rr * math.cos(g), rr * math.sin(g), 0)) for g in (2 * math.pi * s / seg for s in range(seg))]); cols.append(col(i / n) if callable(col) else col)
+        self.rows(rows, cols)
+
+    def make(self, look, parent):
+        o = mesh(self.v, self.f, mat(*look, vcol=True), parent, cols=self.c); return o
+
+
+def fine(pts, sub): return [Vector(p) for p in spline([tuple(p) for p in pts], sub)]
+
+
+def weave(e, t, seq, field):
+    """Cloth colours. e: distance to the edge, t: distance along it; seq: borders from the edge inwards as (width, pattern(t, depth))."""
+    out = np.array(field, float); a = 0
+    for w, pat in seq:
+        k = (e >= a) & (e < a + w); c = pat(t, (e - a) / w) if callable(pat) else np.repeat(pat[None], len(e), 0); out[k] = c[k]; a += w
+    return out
+
+
+pick = lambda k, a, b: np.where(np.asarray(k)[..., None], a, b)
+dots = lambda a, b, p: lambda t, d: pick(((t / p) % 1 - .5) ** 2 * p * p + (d - .5) ** 2 * .034 ** 2 < .0125 ** 2, a, b)
+zig = lambda a, b, p: lambda t, d: pick(d < 1 - 2 * abs((t / p) % 1 - .5), a, b)
+bars = lambda a, b, p: lambda t, d: pick((t / p) % 1 < .5, a, b)
+
+
+def lattice(x, h, p, ground, line, heart, r=.013, w=.09):
+    """Lozenge net with a dot in every mesh."""
+    a, b = (x + h * .8) / p, (x - h * .8) / p; fa, fb = abs(a % 1 - .5), abs(b % 1 - .5)
+    c = pick((fa > .5 - w) | (fb > .5 - w), line, ground); return pick(fa * fa + fb * fb < (r / p * 1.25) ** 2, heart, c)
+
+
 step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
 
 def paint(v, hollow, coat):
     """Coat colour for each point: dark points on a bay, grey ones on a white horse; hollows between muscles darker."""
-    p = v / H; p[:, 0] -= .05 * np.clip(-p[:, 0] / .20, 0, 1); x, y, z = p.T; white = coat == WHITE; base = np.array(lin(coat)); C = np.repeat(base[None], len(p), 0)
-    dark = np.array(lin('#5c5a5a' if white else '#1c130f')); lite = np.array(lin('#c4beb0' if white else '#c98548')); nose = np.array(lin('#4c4645' if white else '#2a1c17'))
+    from mathutils.kdtree import KDTree
+    p = v / H; p[:, 0] -= .05 * np.clip(-p[:, 0] / .20, 0, 1); x, y, z = p.T; white = coat in (WHITE, GREY); base = np.array(lin(coat)); C = np.repeat(base[None], len(p), 0)
+    dark = np.array(lin('#2b2a2e' if white else '#1c130f')); lite = np.array(lin('#d8d3c8' if white else '#d08a42')); nose = np.array(lin('#2c2728' if white else '#2a1c17'))
     mix = lambda t, c: C + (c - C) * t[:, None]
     def line(w, *q):         # a soft furrow along a side-view path
         d = np.full(len(p), 9.); q = np.array(spline(q, 5))
@@ -115,25 +182,45 @@ def paint(v, hollow, coat):
     furrow += .6 * line(.012, (-.375, .84), (-.385, .72), (-.375, .60), (-.385, .52)) + .5 * line(.012, (.47, .98), (.44, .86), (.455, .74)) + .35 * line(.02, (-.12, .66), (.02, .63), (.17, .62))
     grain = np.sin(x * 31 + 3 * np.sin(z * 23)) * np.sin(z * 37 + 2 * np.sin(y * 29 + x * 17))
     C = mix(step(z, .68, .54) * step(x, -.42, -.12) * step(x, .30, .16) * .32, lite)           # belly
-    C = mix(step(z, .90, 1.0) * (x < .32) * (.25 if white else .35), dark if not white else np.array(lin('#a19d94')))    # darker back
-    leg = np.where(x > 0, step(z + .02 * grain, .44, .30), step(z + .02 * grain, .50, .36)); C = mix(leg * (.80 if white else .96), dark)
-    s = (p - np.array((POLL[0], 0, POLL[1]))) @ np.array(HU); hd = (z > .85) & (x > .55); C = mix(hd * step(s, .25, .36) * (.8 if white else .92), nose)
-    if white:            # dapples over the quarters and shoulders
-        d = np.sin(x * 62 + 2.2 * np.sin(z * 41)) * np.sin(z * 58 + 2.2 * np.sin(x * 37 + 1)); C *= (1 + .05 * grain * (1 - leg) + .10 * d * step(z, .5, .62) * (step(-x, .05, .25) + .5 * step(x, .15, .3)))[:, None]
-    else: C *= (1 + .05 * grain)[:, None]
+    C = mix(step(z, .86, 1.0) * step(x, .40, .28) * (.30 if white else .55), dark)                          # darker back
+    if not white: C = mix(step(z, .90, .80) * step(z, .60, .74) * step(abs(y), .06, .12) * step(x, .30, .20) * .30, lite)     # golden flank
+    # dapples: pale rounds in a darker net
+    rn = random.Random(5 if coat == GREY else 2); some = np.array(rn.sample(range(len(p)), 6000)); far = []; near = KDTree(6000)
+    for i, k in enumerate(some): near.insert(p[k], i)
+    near.balance(); used = np.zeros(6000, bool)
+    for i, k in enumerate(some):
+        if used[i]: continue
+        far.append((p[k], rn.uniform(.55, 1.15)))
+        for _, j, _ in near.find_range(p[k], .036): used[j] = True
+    seeds = KDTree(len(far))
+    for i, (c, _) in enumerate(far): seeds.insert(c, i)
+    seeds.balance(); dd = np.empty(len(p))
+    for i, c in enumerate(p): _, j, q = seeds.find(c); dd[i] = q / far[j][1]
+    spot = step(dd, .021, .009); net = step(dd, .017, .027); on = step(z, .50, .68) * (1 - .8 * step(x, .30, .52)) * (.35 + .65 * step(-x, -.22, .10))      # strongest over the quarters
+    if white: C *= (1 - .34 * net * on)[:, None]; C = mix(spot * on * .50, np.array(lin('#dcd7cc' if coat == WHITE else '#bdb8b0')))
+    else: C *= (1 + .34 * spot * on * step(-x, -.1, .2) - .22 * net * on * step(-x, -.1, .2))[:, None]
+    leg = np.where(x > 0, step(z + .02 * grain, .44, .30), step(z + .02 * grain, .50, .36)); C = mix(leg * (.93 if white else .96), dark)
+    s = (p - np.array((POLL[0], 0, POLL[1]))) @ np.array(HU); hd = (z > .85) & (x > .55); C = mix(hd * step(s, .25, .36) * (.94 if white else .92), nose)
+    if not white:      # a blaze down the face, ending in a snip
+        f = (p - np.array((POLL[0], 0, POLL[1]))) @ np.array(HN); w = .010 + .016 * np.exp(-((s - .09) / .035) ** 2) + .006 * np.sin(s * 40); C = mix(hd * step(f, .035, .045) * step(abs(y), w + .006, w) * step(s, .035, .05) * step(s, .37, .33), DYE['white'])
+        sock = (x < 0) * (y < 0) * step(z + .012 * np.sin(x * 160), .17, .15); C = mix(sock * .92, DYE['cream'])
+    # veins on the shoulder, belly, forearm and gaskin
+    vein = sum(line(.0055, *q) for q in (((.30, .60), (.24, .655), (.12, .635), (-.02, .665), (-.10, .64)), ((.36, .74), (.37, .66), (.31, .58), (.29, .46), (.275, .36)), ((.31, .53), (.262, .47), (.255, .38)), ((-.24, .70), (-.27, .60), (-.36, .50), (-.43, .43)), ((-.10, .70), (-.06, .655), (.02, .70))))
+    C *= (1 + .24 * np.minimum(vein, 1))[:, None]
+    C *= (1 + .05 * grain * (1 - leg))[:, None]
     C *= (np.clip(1 - hollow / H * 90, .40, 1.40) * (1 - .42 * np.minimum(furrow, 1)))[:, None]
-    C[z < .052] = lin('#5a5048' if white else '#2f2620')      # hooves
+    C[z < .055] = lin('#4a4038' if white else '#3a2c22'); k = (x < 0) & (y < 0) & (z < .055) & (not white); C[k] = lin('#a88a5c'); C[(z < .055) & (z > .040)] *= 1.5      # hooves
     return np.clip(C, 0, 1)
 
 
 class Beast:
     """Flesh, bones, joints. Angles are degrees, forward positive. legs: 'FL', 'FR', 'RL', 'RR'."""
     def __init__(self, kind, coat, root=None, scale=1.):
-        before = set(bpy.data.objects); self.kind = kind; white = coat == WHITE; self.scale = scale
+        before = set(bpy.data.objects); self.kind = kind; white = coat in (WHITE, GREY); self.scale = scale
         self.zc = .74 * H; self.root = joint(root); self.body = joint(self.root, (0, 0, self.zc)); tr = self.tr = joint(self.body, (0, 0, -self.zc))
         self.trunk = [tuple(a * H for a in r) for r in TRUNK]; self.gear, self.keep, self.skins, self.legs = [], [], [], {}
         # joints: each entry is (parent, place in the parent, object). The skin follows the same table.
-        self.J = {'trunk': (None, Vector(), tr)}; self.bind = {}
+        self.white = white; self.J = {'trunk': (None, Vector(), tr)}; self.bind = {}
         self.add('neck', 'trunk', Vector((NECK[0], 0, NECK[1])) * H); self.add('head', 'neck', Vector((POLL[0] - NECK[0], 0, POLL[1] - NECK[1])) * H)
         self.add('tail', 'trunk', Vector((DOCK[0], 0, DOCK[1])) * H); self.add('tail1', 'tail', Vector((-.10, 0, -.10)) * H); self.add('tail2', 'tail1', Vector((-.03, 0, -.23)) * H)
         self.neck, self.head, self.tail = (self.J[k][2] for k in ('neck', 'head', 'tail'))
@@ -182,27 +269,39 @@ class Beast:
         W = np.array(W) + 1e-12; W /= W.sum(0); self.skins.append((o, np.c_[v, np.ones(len(v))], names, W)); return o
 
     def surface(self, coat, white):
-        v, f, hollow = skin_shape(); o = mesh(v, f, mat('#ffffff', .55, vcol=True, noise=.08, scale=9), self.tr, cols=paint(v, hollow, coat)); self.flesh = o
-        next(n for n in o.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .22
+        v, f, hollow = skin_shape(); o = mesh(v, f, mat('#ffffff', .42, vcol=True, noise=.08, scale=9), self.tr, cols=paint(v, hollow, coat)); self.flesh = o
+        next(n for n in o.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .34
         names = ['trunk', 'neck', 'head'] + [n + str(k) for n in PLACE for k in range(4)]; rad = lambda n: (.085, .055, .028, .030) if n[0] == 'F' else (.115, .062, .030, .030)
         self.attach(o, names, [.12 * H, .10 * H, .07 * H] + [r * H for n in PLACE for r in rad(n)])
 
     def hair(self, white):
         """Mane, forelock and tail, all made of separate locks."""
-        rn = random.Random(3); tones = [mat(c, .77) for c in (('#8f887c', '#6f6a62', '#aaa396') if white else ('#17110e', '#2b1f18', '#0e0a09'))]
+        rn = random.Random(3); tones = [mat(c, .77) for c in (('#2e2c30', '#48454a', '#6a666a') if white else ('#17110e', '#2b1f18', '#0e0a09'))]
         for m in tones: next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .2
         crest = spline([(.265, 1.000), (.335, 1.062), (.420, 1.150), (.505, 1.225), (.575, 1.272), (.625, 1.285)], 6); n = len(crest); locks = {m.name: [] for m in tones}
+
+        ties, ribbon = Kit(), (DYE['turmeric'], DYE['madder'])
 
         def lock(pts, r): locks[tones[rn.randrange(3)].name].append(([Vector(p) * H for p in pts], r))
         for k in range(46):          # falls mostly to the right, some to the left
             t = k / 45 * (n - 1); i = min(int(t), n - 2); x, z = crest[i] + (crest[i + 1] - crest[i]) * (t - i); s = -1 if k % 3 else 1; L = (.13 if s < 0 else .10) * (.75 + .5 * rn.random()) * (.6 + .4 * math.sin(math.pi * min(1, .15 + k / 50))); b = -.03 - .03 * rn.random()
             w = .022 + .045 * (1 - k / 45)
-            lock([(x + .008, -s * .006, z - .020), (x, s * .010, z + .010), (x + b * .4, s * (w + .012), z - L * .35), (x + b * .6 + .012, s * (w + .024), z - L * .75), (x + b + .016, s * (w + .022), z - L)], [.012, .016, .015, .011, .003])
+            if s < 0:      # gathered into tied tails
+                g = k // 6; m = (g * 6 + 2.5) / 45 * (n - 1); j = min(int(m), n - 2); X, Z = crest[j] + (crest[j + 1] - crest[j]) * (m - j); L = .150 - .012 * g + .006 * (k % 3); wt = .024 + .045 * (1 - (g * 6 + 2) / 45); o = (k % 6 - 2.5) * .004
+                lock([(x + .008, .006, z - .020), (x, -.012, z + .012), (x + (X - x) * .3 - .012, -(wt + .012), z - .035), (X - .022 + o * .5, -(wt + .030), Z - L * .55), (X - .030 + o * 2.4, -(wt + .034), Z - L * .8), (X - .034 + o * 1.5, -(wt + .030), Z - L)], [.012, .017, .015, .009, .012, .003])
+                if k % 6 == 4:
+                    a = Vector((X - .022, -(wt + .031), Z - L * .55)) * H
+                    for q in range(3): ties.ball(a + Vector((-.002, 0, .010 - .011 * q)), .0185, (DYE['gold'] if q == 1 else ribbon[g % 2]))
+            else: lock([(x + .008, -s * .006, z - .020), (x, s * .010, z + .010), (x + b * .4, s * (w + .012), z - L * .35), (x + b * .6 + .012, s * (w + .024), z - L * .75), (x + b + .016, s * (w + .022), z - L)], [.012, .016, .015, .011, .003])
         for y in (-.014, 0, .013): a, b, c, d = (onhead(s, f, y * q) for s, f, q in ((-.03, .045, 1), (0, .082, 1), (.05, .088, 1.5), (.10 + abs(y), .083, 1.8))); lock([a, b, c, d], [.010, .013, .010, .003])
         self.mane = self.fuse(locks, tones, ['trunk', 'neck', 'head'], [.12 * H, .10 * H, .07 * H]); locks = {m.name: [] for m in tones}
         for k in range(26):
             a = 2 * math.pi * k / 26 * 2.4; q = .35 + .65 * (k / 26); c, s = math.cos(a) * q, math.sin(a) * q; L = .50 + .10 * rn.random(); X, Z = DOCK
             lock([(X + .035, s * .014, Z + .006 + c * .012), (X - .045, s * .026, Z - .022 + c * .020), (X - .092 + c * .024, s * .036, Z - .115), (X - .108 + c * .042, s * .046, Z - .27), (X - .118 + c * .046, s * .046, Z - .40), (X - .128 + c * .026, s * .024, Z - L)], [.014, .017, .019, .019, .014, .003])
+        self.gear.append(self.attach(ties.make(CLOTH, self.tr), ['trunk', 'neck', 'head'], [.12 * H, .10 * H, .07 * H], 6)); knot = Kit()
+        for q in range(4): knot.lathe(Vector((X - .094 - .004 * q, 0, Z - .125 - .014 * q)) * H, (-.25, 0, -1), [(-.009, .050, DYE['gold']), (0, .056, (DYE['team'], DYE['gold'])[q % 2]), (.009, .052, (DYE['team'], DYE['gold'])[q % 2])], 12)
+        for s in (1, -1): knot.tube([Vector(q) * H for q in ((X - .11, s * .04, Z - .15), (X - .125, s * .058, Z - .20), (X - .118, s * .062, Z - .28), (X - .13, s * .058, Z - .33))], [.012, .014, .016, .004], lambda t: DYE['team'] if t < .7 else DYE['gold'], 6)
+        self.gear.append(self.attach(knot.make(CLOTH, self.tr), ['trunk', 'tail', 'tail1', 'tail2'], [.05 * H] * 4, 6))
         self.brush = self.fuse(locks, tones, ['trunk', 'tail', 'tail1', 'tail2'], [.05 * H, .05 * H, .05 * H, .05 * H])
 
     def fuse(self, locks, tones, names, radii):
@@ -219,8 +318,8 @@ class Beast:
 
     # -------------------------------------------------------------- parts fixed to the head, and the bones
     def tack(self):
-        hd = self.head; dark = mat('#0d0908', .35); leather = mat('#6a3f20', .7); gold = mat('#e0a838', .3, .75)
-        P0 = Vector((POLL[0], 0, POLL[1])); at = lambda s, f, y=0: (onhead(s, f, y) - P0) * H; G = lambda o: self.gear.append(o)
+        hd = self.head; dark = mat('#0d0908', .35)
+        P0 = Vector((POLL[0], 0, POLL[1])); at = lambda s, f, y=0: (onhead(s, f, y) - P0) * H
         C = self.flesh.data.color_attributes['col'].data; v = self.skins[0][1][:, :3] / H; k = int(np.argmin(((v - np.array(onhead(.02, .06, .02))) ** 2).sum(1))); c = C[k].color; m = bpy.data.materials.new('ear'); m.use_nodes = True
         b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = .7
         for y in (1, -1):
@@ -229,13 +328,23 @@ class Beast:
             mesh(vv, [(i * 8 + q, i * 8 + (q + 1) % 8, i * 8 + 8 + (q + 1) % 8, i * 8 + 8 + q) for i in range(4) for q in range(8)], m, hd)
             rod(a + (e - a) * .2 - s * .009 * H + HN * .008 * H, a + (e - a) * .75 + HN * .012 * H, .010 * H, dark, hd, .003, 6)
             ball(.0135 * H, dark, hd, at(.092, .036, y * .058), seg=10); ball(.0075 * H, dark, hd, at(.362, .020, y * .037), (1, .6, 1.3), seg=8)
-        rnd_ = lambda s, f, b, w, n=20: [at(s, (f + b) / 2 + (f - b) / 2 * math.sin(a), w * math.cos(a)) for a in (2 * math.pi * q / n for q in range(n))]
-        G(tube(rnd_(.262, .060, -.054, .046), .0085 * H, leather, hd, closed=True))                                # noseband
-        G(tube([at(.028, .072, y) for y in (-.052, -.02, .02, .052)], .0085 * H, leather, hd))   # browband
+        rnd_ = lambda s, f, b, w, n=24: [at(s, (f + b) / 2 + (f - b) / 2 * math.sin(a), w * math.cos(a)) for a in (2 * math.pi * q / n for q in range(n))]
+        T, B = Kit(), Kit(); D = DYE; band = lambda a, b, k: lambda t: a if int(t * k) % 2 else b; hue = D['saffron'] if self.white else D['madder']; alt = D['teal'] if self.white else D['turmeric']
+        T.tube(rnd_(.262, .064, -.058, .049), .0125 * H, band(hue, D['cream'], 12), closed=True); T.tube(rnd_(.240, .066, -.062, .049), .006 * H, D['gold'], closed=True)      # noseband
+        brow = fine([at(.030, .074, y) for y in (-.062, -.03, 0, .03, .062)], 4); T.tube(brow, .013 * H, band(D['team'], D['gold'], 8))
         self.bit = {}
         for y in (1, -1):
-            G(tube([at(-.015, .015, y * .046), at(.06, -.010, y * .070), at(.16, -.012, y * .066), at(.262, -.006, y * .048), at(.318, -.012, y * .041)], .0085 * H, leather, hd))
-            G(ball(.014 * H, gold, hd, at(.030, .050, y * .062), seg=8)); G(ball(.015 * H, gold, hd, at(.318, -.012, y * .043), seg=8)); self.bit[y] = at(.318, -.012, y * .048)
+            T.tube(fine([at(-.015, .015, y * .048), at(.06, -.010, y * .072), at(.16, -.012, y * .068), at(.262, -.006, y * .050), at(.318, -.012, y * .043)], 5), .0105 * H, band(D['leather'], hue, 14))
+            T.tube(fine([at(.0, .02, y * .050), at(.05, -.05, y * .064), at(.08, -.10, y * .040), at(.085, -.116, 0)], 3), .009 * H, D['leather'])
+            B.disc(at(.030, .046, y * .066), (0, y, 0), .029 * H, face=D['team'] if self.white else D['teal']); B.disc(at(.262, -.006, y * .054), (0, y, 0), .019 * H, face=alt); B.disc(at(.318, -.012, y * .047), (0, y, 0), .017 * H, face=D['dark']); self.bit[y] = at(.318, -.012, y * .050)
+            T.tassel(at(.040, .020, y * .076), .085 * H, .013 * H, D['team'], D['cream'])
+        B.disc(at(.085, .084), HN, .024 * H, face=hue); B.lathe(at(.12, .080), HU, [(0, .004, D['gold']), (.012, .013, D['gold']), (.045, .008, D['gold']), (.06, .001, D['gold'])], 8)     # frontlet
+        T.tassel(at(.085, -.116), .15 * H, .022 * H, D['white'] if not self.white else D['madder'], hue if not self.white else D['turmeric'])          # yak-hair tuft under the throat
+        root = at(-.028, .050); B.lathe(root - HN * .012, HN * .8 - HU * .6, [(0, .022, D['gold']), (.02, .026, D['gold']), (.035, .016, D['bronze']), (.055, .022, D['gold']), (.06, .010, D['gold'])], 10); root += (HN * .8 - HU * .6).normalized() * .055
+        for k, (a, L) in enumerate(((0, .20), (-.5, .185), (.5, .185), (-1, .15), (1, .15), (0, .13))):         # plume
+            up = (HN * .8 - HU * .6).normalized(); e = Vector((0, 1, 0)); q = [root, root + (up * .4 + e * .10 * a) * L, root + (up * .82 + e * .26 * a - Vector((.14, 0, 0))) * L, root + (up + e * .40 * a - Vector((.45, 0, 0))) * L]
+            T.tube(fine(q, 3), [.008, .012, .015, .017, .019, .020, .019, .016, .012, .002], lambda t, k=k: (D['team'] if t < .62 else D['cream'] if t < .8 else alt) if k < 5 else D['gold'], 6)
+        self.gear += [T.make(CLOTH, hd), B.make(METAL, hd)]
 
     def skeleton(self):
         tr = self.tr; bone = mat('#eadfc2', .8); hollow = mat('#2a1d12', 1); T = []; add = lambda o: T.append(o[0] if isinstance(o, tuple) else o); S = lambda q: [Vector(p) * H for p in q]
@@ -270,28 +379,61 @@ class Beast:
         for o in self.meshes:
             a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); self.co[o.name] = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)]
 
-    def strap(self, x, z, turn, r, m, grow=.004, n=30):
-        """A strap round the body, lying on the coat, in a plane leaning `turn` degrees forward at the top."""
+    def touch(self, c, d):
+        """Where a line from inside the body in direction d leaves the coat."""
         from mathutils.bvhtree import BVHTree
-        v, f, _ = skin_shape(); tree = BVHTree.FromPolygons([tuple(p) for p in v], f); c = Vector((x, 0, z)) * H; up = Vector((math.sin(R(turn)), 0, math.cos(R(turn)))); q = []
-        for k in range(n):
-            a = 2 * math.pi * k / n; d = Vector((0, math.cos(a), 0)) + up * math.sin(a); p = tree.ray_cast(c, d)[0] or c + d * .2; q.append(p + d * (grow + r * .4))
-        o = tube(q, r, m, self.tr, seg=6, closed=True); self.gear.append(o); return q
+        if 'tree' not in SHAPE: v, f, _ = skin_shape(); SHAPE['tree'] = BVHTree.FromPolygons([tuple(p) for p in v], f)
+        c, d = Vector(c), Vector(d).normalized(); return SHAPE['tree'].ray_cast(c + d * 2 * H, -d)[0] or c + d * .15 * H
 
-    def cloth(self, x0, x1, reach, m, trim, grow, flare=0):
-        """A cloth over the back between two stations, following the body down to `reach` degrees below level, with a trimmed edge."""
-        from mathutils.bvhtree import BVHTree
-        v, f, _ = skin_shape(); tree = BVHTree.FromPolygons([tuple(p) for p in v], f); A = np.array(self.trunk); rows = []; n = 26
-        for x in np.linspace(x0, x1, 10):
-            z, r, row = np.interp(x, A[:, 0], A[:, 1]), 2 * H, []
+    def strap(self, x, z, turn, wide, pattern, grow=.006, n=110):
+        """A flat strap round the body, in a plane leaning `turn` degrees forward at the top. pattern(distance along, across 0..1) gives colours. Returns the middle line and outward directions."""
+        t = R(turn); up, ax = Vector((math.sin(t), 0, math.cos(t))), Vector((math.cos(t), 0, -math.sin(t))); c = Vector((x, 0, z)) * H; K = Kit(); rows, mid, out = [], [], []
+        for k in range(n):
+            a = 2 * math.pi * k / n; d = Vector((0, math.cos(a), 0)) + up * math.sin(a); p = self.touch(c, d); m = p + d * (grow + .010); mid.append(m); out.append(d); rows.append([p + d * (grow + g) + ax * wide * s for s, g in ((-.5, -.012), (-.5, .008), (-.3, .011), (-.1, .011), (.1, .011), (.3, .011), (.5, .008), (.5, -.012))])
+        L = np.r_[0, np.cumsum([(mid[(k + 1) % n] - mid[k]).length for k in range(n)])]; w = np.array((.02, .02, .22, .42, .58, .78, .98, .98))
+        K.rows(rows + rows[:1], [pattern(np.full(8, s), w) for s in L]); self.gear.append(K.make(CLOTH, self.tr)); return mid, out
+
+    def cloth(self, x0, x1, reach, design, grow, flare=0, fold=.007, fringe=None, step_=.0125):
+        """A cloth over the back between two stations, following the body down to `reach` degrees below level.
+        design(x, h, e, t) gives its colours: along the back, up from the hem, to the nearest edge, along that edge."""
+        A = np.array(self.trunk); rows = []; n = 100; cols = int((x1 - x0) / step_) + 1
+        for x in np.linspace(x0, x1, cols):
+            z, row = np.interp(x, A[:, 0], A[:, 1]), []
             for s in range(n + 1):
-                a = R(-reach + (180 + 2 * reach) * s / n); d = Vector((0, math.cos(a), math.sin(a))); c = Vector((x, 0, z)); p = tree.ray_cast(c + d * r, -d)[0] or c + d * .15 * H; row.append(p + d * grow)
-            for q in (range(n // 2, -1, -1), range(n // 2, n + 1)):          # below the widest point it hangs straight
+                a = R(-reach + (180 + 2 * reach) * s / n); d = Vector((0, math.cos(a), math.sin(a))); row.append(self.touch((x, 0, z), d) + d * grow)
+            for q in (range(n // 2, -1, -1), range(n // 2, n + 1)):          # below the widest point it hangs straight, in soft folds
                 y = 0
-                for s in q: y = max(y, abs(row[s].y)); row[s].y = math.copysign(y + flare * max(0, z - row[s].z), row[s].y if abs(row[s].y) > 1e-4 else n / 2 - s)
+                for s in q: y = max(y, abs(row[s].y)); dn = max(0, z - row[s].z); row[s].y = math.copysign(y + flare * dn + fold * (1 + math.sin(x * 62 + (0 if s < n / 2 else 2))) * min(1, dn / .10), row[s].y if abs(row[s].y) > 1e-4 else n / 2 - s)
             rows.append(row)
-        w = n + 1; vv = [p for r in rows for p in r]; o = mesh(vv, [(i * w + s, i * w + s + 1, i * w + w + s + 1, i * w + w + s) for i in range(len(rows) - 1) for s in range(n)], m, self.tr)
-        edge = rows[0] + [r[-1] for r in rows[1:-1]] + rows[-1][::-1] + [r[0] for r in rows[1:-1]][::-1]; self.gear += [o, tube(edge, .015, trim, self.tr, seg=6, closed=True)]; return rows
+        P = np.array([[tuple(p) for p in r] for r in rows]); seg = np.linalg.norm(np.diff(P, axis=1), axis=2); L = np.c_[np.zeros(cols), np.cumsum(seg, 1)]; h = np.minimum(L, L[:, -1:] - L); X = P[..., 0]; ex = np.minimum(X - x0, x1 - X); e = np.minimum(ex, h)
+        c = design(X.ravel(), h.ravel(), e.ravel(), np.where(ex < h, h, X - x0).ravel()).reshape(cols, n + 1, 3); K = Kit(); K.rows([list(r) for r in rows], [list(q) for q in c], closed=False)
+        edge = [Vector(p) for p in list(P[0]) + list(P[1:-1, -1]) + list(P[-1][::-1]) + list(P[1:-1, 0][::-1])]; K.tube(edge, .009, DYE['gold'], 5, closed=True)
+        if fringe:
+            for k in range(0, cols, 2):
+                for p in (P[k, 0], P[k, -1]): K.tassel(p, .062, .0125, fringe[(k // 2) % len(fringe)])
+            for x in (0, cols - 1):
+                for p in (P[x, 0], P[x, -1]): K.tassel(p, .12, .024, DYE['team'], DYE['cream'])
+        self.gear.append(K.make(CLOTH, self.tr)); return rows
+
+    def crupper(self, x0, hue, alt):
+        """Straps from the cloth over the quarters to the tail, with hanging discs and tassels. They move with the skin."""
+        K, B = Kit(), Kit(); N = ['trunk'] + [n + '0' for n in ('RL', 'RR')] + ['tail']; rad = [.12 * H, .115 * H, .115 * H, .05 * H]; band = lambda t: hue if int(t * 26) % 3 else DYE['gold']
+        for s in (1, -1):
+            low = [self.touch((x * H, 0, z * H), (g, s, 0)) + Vector((0, s * .010, 0)) for x, z, g in ((x0, .77, 0), (x0 - .07, .755, 0), (x0 - .14, .745, 0), (-.40, .74, -.25), (-.43, .745, -.9))]; K.tube(fine(low, 6), .016, band)
+            top = [self.touch((x * H, 0, .78 * H), (0, s * y, 1)) + Vector((0, 0, .008)) for x, y in ((x0, .55), (x0 - .08, .45), (x0 - .16, .32), (-.44, .10))]; K.tube(fine(top, 6), .012, band)
+            drop = [self.touch((x * H, 0, .78 * H), (0, s, g)) + Vector((0, s * .010, 0)) for x, g in ((x0 - .10, .9), (x0 - .105, .5), (x0 - .11, .15), (x0 - .11, -.16))]; K.tube(fine(drop, 5), .013, band)
+            for p in (low[1], low[2], low[3]): B.disc(p + Vector((0, s * .012, 0)), (0, s, .1), .030, face=alt); K.tassel(p + Vector((0, s * .014, -.030)), .10, .017, DYE['team'], DYE['cream'])
+            B.disc(drop[1] + Vector((0, s * .012, .006)), (0, s, .5), .032, face=DYE['team'])
+        self.gear += [self.attach(K.make(CLOTH, self.tr), N, rad, 6), self.attach(B.make(METAL, self.tr), N, rad, 6)]
+
+    def collar(self, x, z, turn, wide, pattern, hue, alt, every=9):
+        """Breast strap hung with discs, bells and tassels."""
+        mid, out = self.strap(x, z, turn, wide, pattern); K, B = Kit(), Kit(); n = len(mid)
+        for k in range(n // 2 + 4, n - 3, every // 2):
+            p, d = mid[k], out[k]; q = (k - n // 2 - 4) // (every // 2)
+            if q % 2 == 0: B.disc(p + d * .006, d, wide * .62, face=(alt, DYE['team'])[(q // 2) % 2]); K.tassel(p + d * .012 + Vector((0, 0, -wide * .6)), .085, .016, hue if q % 4 else DYE['team'], DYE['cream'])
+            else: B.bell(p + d * .014 + Vector((0, 0, -wide * .75)), .018)
+        self.gear += [K.make(CLOTH, self.tr), B.make(METAL, self.tr)]
 
     def pose(self, legs, pitch=0, roll=0, neck=0, head=0, tail=0, y=0, z=0, spread=None, side=0):
         """spread: sideways lift of each leg; side: sideways bend of the neck."""
@@ -335,3 +477,22 @@ def collapse(kind, t, left=True):
         flip = lambda q, s: {n[0] + ('R' if n[1] == 'L' else 'L'): s(v) for n, v in q.items()}
         p.update(legs=flip(legs, tuple), spread=flip(p['spread'], lambda v: -v), roll=-p['roll'], side=-p['side'], y=-p['y'])
     return p
+
+
+# ------------------------------------------------------------------ cloth designs
+def riding_cloth(x, h, e, t):
+    D = DYE; net = lattice(x, h, .135, D['team'], D['team'] * .30, D['gold'], .019, .085)
+    return weave(e, t, ((.014, D['gold']), (.040, dots(D['cream'], D['indigo'], .046)), (.011, D['gold']), (.034, zig(D['turmeric'], D['madder'], .036)), (.011, D['cream'])), net)      # indigo with dots, then red and yellow points, round a team-coloured field
+
+
+def quilt(x, h, e, t):
+    D = DYE; k = (abs((x + h) / .034 % 1 - .5) > .36) | (abs((x - h) / .034 % 1 - .5) > .36); return weave(e, t, ((.012, D['madder']),), pick(k, D['tan'] * .6, D['cream']))
+
+
+def yoke_cloth(x, h, e, t):
+    D = DYE; w = (h - abs(((x + 9) / .12) % 1 - .5) * .10) / .135 % 1; field = pick(w < .58, D['team'], pick(w < .70, D['gold'], pick(w < .88, D['deep'], D['gold'])))
+    return weave(e, t, ((.014, D['gold']), (.040, zig(D['saffron'], D['teal'], .040)), (.011, D['gold']), (.026, bars(D['cream'], D['madder'], .030))), field)
+
+
+def strap_red(t, d): return pick(abs(d - .5) > .36, DYE['gold'], dots(DYE['gold'], DYE['madder'], .032)(t, d))
+def strap_teal(t, d): return pick(abs(d - .5) > .36, DYE['gold'], pick((t / .036) % 1 < abs(d - .5) * 2, DYE['saffron'], DYE['teal']))

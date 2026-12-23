@@ -312,7 +312,7 @@ def elephantpen():
     for x in (X0, X1): log((x, Y0 - .24, H + .05), (x, Y1 + .22, H + .05), .065)
     thatch(cx, cy, H + .06, 1.62, .88, H + .92, .98, bands=(.38,)); ridge(cx, cy, H + .90, .98)
     # the elephant, tethered
-    b = elephant.Beast('elephant', '#77736f'); b.show(-1); b.pose({'FL': (8, -4), 'RR': (-6, 0)}, neck=-4, tail=6, ear=10); b.root.rotation_euler = (0, 0, R(-112)); b.root.location = (.30, -.08, .01)
+    b = elephant.Beast('elephant', '#625a51'); b.show(-1); b.pose({'FL': (8, -4), 'RR': (-6, 0)}, neck=-4, tail=6, ear=10); b.root.rotation_euler = (0, 0, R(-112)); b.root.location = (.30, -.08, .01)
     # cut cane and leaves, feeding trough, water jar, team banners
     S = Strands(); green = ['#6d8f34', '#829f42', '#557629', '#98ad50']
     for i in range(15):

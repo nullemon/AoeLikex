@@ -21,7 +21,7 @@ def bury(kind, stage, ground):
     heap = np.array(Image.fromarray(np.clip(tall * 170, 0, 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(.10 / step)), float) / 170      # big carcasses gather more earth
     fat = lambda r: np.array(Image.fromarray(g.astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(r / step)), float) / 255
     near = np.minimum(1, fat(.05) * 1.6 + fat(.11) * 1.5); bump, patch = soft(n, 5 + stage), soft(n, 11)
-    h = D + (.012 + .045 * (1 + stage) * (1 if kind not in SINK else 1.7)) * near * bump ** 1.3 + (.30, .52)[stage] * np.maximum(0, heap - .16) * (.6 + .8 * bump); keep = near + .35 * fat(.2) > .20 + .55 * patch + .10 * (soft(n, 23) - .5)
+    h = D + (.012 + .045 * (1 + stage) * (1 if kind not in SINK else 1.7)) * near * bump ** 1.3 + (.30, .52)[stage] * np.clip(heap - .16, 0, .10 if kind == 'chariot' else .5) * (.6 + .8 * bump); keep = near + .35 * fat(.2) > .20 + .55 * patch + .10 * (soft(n, 23) - .5)
     r = np.random.default_rng(3); fine = r.random((n, n)); damp = np.clip(patch * 1.2 - .1, 0, 1)
     A, B, C = (np.array(lin(c)) for c in ('#3a2a1c', '#5f4730', '#85694a')); col = A + (B - A) * damp[..., None] + (C - B) * (np.clip(bump - .35, 0, 1) * 1.2 * fine)[..., None]
     v = [(lo[0] + x * step, lo[1] + y * step, h[y, x] + (fine[y, x] - .5) * step * .5) for y in range(n) for x in range(n)]
