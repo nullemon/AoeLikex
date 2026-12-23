@@ -35,14 +35,15 @@ def put(bg, unit, colour, d, anim, i, x, y, fade=1.):
     sx, sy, w, h, ax, ay = m['frames'][m['dirs'].index(d) * (len(m['frames']) // len(m['dirs'])) + s + min(i, n - 1)]
     im = SHEETS[unit, colour].crop((sx, sy, sx + w, sy + h))
     if fade < 1: im.putalpha(im.getchannel('A').point(lambda v: int(v * fade)))
-    bg.alpha_composite(im, (int(x) - ax, int(y) - ay))
+    bg.alpha_composite(im, (int(x * K) - ax, int(y * K) - ay))
 
 
-W, H = 440, 250
+K = MAN['units']['swordsman'].get('pixel', 1)      # sprite pixels per map pixel
+W, H = int(440 * K), int(250 * K)
 grass, frames, times = ground(W, H), [], []
 h = MAN['buildings']['house']
 for i in range(76):
-    bg = grass.copy(); bg.alpha_composite(house, (220 - h['ax'], 112 - h['ay']))
+    bg = grass.copy(); bg.alpha_composite(house, (int(220 * K) - h['ax'], int(112 * K) - h['ay']))
     # right is +x-y on the map, which is direction 7; left is 3
     j = i - 16; xa, xb = 70 + min(i, 16) * 7.5, 370 - min(i, 16) * 7.5; dead = j - 26
     if dead >= 0:      # the fall, then the stages of decay, then gone
@@ -62,14 +63,14 @@ frames[24].save(os.path.join(D, 'scene.png')); frames[60].save(os.path.join(D, '
 
 cols = [('idle', 0), ('walk', 1), ('walk', 5), ('attack', 2), ('attack', 4), ('attack', 5), ('die', 2), ('die', 4), ('die', 7), ('rot', 2), ('rot', 3), ('rot', 4)]
 units = ['swordsman', 'spearman', 'archer', 'villager']
-s = Image.new('RGBA', (len(cols) * 110, 8 * 104), (98, 128, 58, 255))
+s = Image.new('RGBA', (int(len(cols) * 110 * K), int(8 * 104 * K)), (98, 128, 58, 255))
 for y in range(8):
     for x, (a, f) in enumerate(cols): put(s, units[y // 2], RED if y % 2 == 0 else BLUE, (0, 3)[y % 2], a, f, x * 110 + 52, y * 104 + 76)
 s.resize((s.width * 2, s.height * 2), 0).convert('RGB').save(os.path.join(D, 'sheet.png'))
 
 # mounted units have a sheet of their own
 units = ['horseman', 'chariot', 'elephant']; cw, ch = 220, 190
-s = Image.new('RGBA', (len(cols) * cw, 6 * ch), (98, 128, 58, 255))
+s = Image.new('RGBA', (int(len(cols) * cw * K), int(6 * ch * K)), (98, 128, 58, 255))
 for y in range(6):
     for x, (a, f) in enumerate(cols): put(s, units[y // 2], RED if y % 2 == 0 else BLUE, (0, 3)[y % 2], a, f, x * cw + 105, y * ch + 125)
 s.convert('RGB').save(os.path.join(D, 'sheet_mounted.png'))

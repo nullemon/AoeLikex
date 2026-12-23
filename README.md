@@ -22,7 +22,7 @@ Then open http://localhost:8000 in a browser. It works with mouse and keyboard o
 - `js/render.js`, `js/sprites.js`: drawing
 - `js/input.js`, `js/ui.js`, `js/audio.js`: controls, panels, sound
 - `assets/sprites/`: rendered sprite sheets and `manifest.json`
-- `tools/blender/pixel_art.py`: pixel-style models and sprites (the current art direction)
+- `tools/blender/`: the 3D models and the scripts that turn them into pixel sprites
 - `docs/characters.md`: planned factions, heroes and units for all five ages
 
 ## Re-rendering the art
@@ -33,10 +33,22 @@ Sprites are rendered from 3D models with Blender. Parts painted magenta become t
 pip install bpy pillow numpy
 ```
 
-Units come from `tools/blender/pixel_art.py`. This rebuilds the named units (all seven if none are named) and updates `manifest.json`; allow about 45 minutes for all:
+The models are `people.py`, `horse.py` and `elephant.py`, with riders, chariot and mounted animation in `mounted.py`. `core.py` holds the shared scene, light and pixel steps; its `DENS` sets how fine the pixels are (sprite pixels per map pixel, 1.5 now). If you change it, redo all sprites and the ground so they match.
+
+`pixel_art.py` renders the units. This rebuilds the named units (all seven if none are named) and updates `manifest.json`; allow about 45 minutes for all:
 
 ```bash
 tools/blender/render_all.sh /tmp/render swordsman elephant
+```
+
+To check a change quickly, render a few frames of one direction, then put them side by side in `look.png`:
+
+```bash
+FR=0,3,12 python tools/blender/pixel_art.py /tmp/look swordsman:1
+```
+
+```bash
+python tools/blender/look.py /tmp/look swordsman:1
 ```
 
 Buildings and scenery are in `bld_hall.py`, `bld_military.py`, `bld_animals.py`, `houses.py` and `scenery.py`, using the shared `kit.py`. Render one, look at its `_view.png`, then install everything in the folder:
