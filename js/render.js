@@ -1,6 +1,7 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
-import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS } from './data.js';
+import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
+import { BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2;
@@ -26,6 +27,7 @@ export class Renderer {
     this.miniBase.width = this.miniBase.height = MAP_SIZE;
     this.miniT = 0;
     this.effects = [];
+    this.stains = []; // drops of blood left on the ground
     this.pings = [];
     this.resize();
   }
@@ -71,6 +73,13 @@ export class Renderer {
     this.cam.y = sy - (py - this.vh / 2) / z;
   }
 
+  // A wound: drops fly off, fall and stay on the ground for a while.
+  bleed(x, y, n) {
+    for (let k = 0; k < n && this.stains.length < 240; k++) {
+      const a = Math.random() * 7, r = 4 + Math.random() * 13;
+      this.stains.push({ x, y, dx: Math.cos(a) * r, dy: Math.sin(a) * r * 0.5, up: 10 + Math.random() * 12, s: Math.random() < 0.35 ? 2 : 1, t: 0 });
+    }
+  }
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
   ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
 
@@ -82,6 +91,7 @@ export class Renderer {
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     const ox = dpr * (this.vw / 2 - this.cam.x * z), oy = dpr * (this.vh / 2 - this.cam.y * z), k = dpr * z;
     ctx.setTransform(k, 0, 0, k, ox, oy);
+    this.k = k; this.ox = ox; this.oy = oy;
     ctx.imageSmoothingQuality = 'high';
     ctx.imageSmoothingEnabled = !LOOK.pixel;
 
@@ -125,11 +135,20 @@ export class Renderer {
 
     // ground layer: farms, corpses, selection rings, markers
     for (const e of ground) this.drawBuilding(ctx, e, view);
+    this.drawBlood(ctx, game, dt, false);
     for (const c of game.corpses) {
-      if (!game.visibleAt(c.x, c.y)) continue;
+      const bones = this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
+      if (c.t >= gone || !game.visibleAt(c.x, c.y)) continue;
       const f = this.sprites.unitFrame(c.type, c.owner, c.dir, 'die', c.t);
       const [sx, sy] = toScreen(c.x, c.y);
-      ctx.globalAlpha = c.t > 10 ? Math.max(0, 1 - (c.t - 10) / 4) : 1;
+      if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
+      ctx.globalAlpha = c.t > fade ? 1 - (c.t - fade) / (gone - fade) : 1;
+      if (!bones) {
+        const p = this.sprites.bloodPool(), g = Math.min(1, Math.max(0, c.t - 0.3) / 2) * UNITS[c.type].radius * 3.2;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(p, sx - 20 * g, sy - 10 * g, 40 * g, 20 * g);
+        ctx.imageSmoothingEnabled = !LOOK.pixel;
+      }
       this.blit(ctx, f, sx, sy);
       ctx.globalAlpha = 1;
     }
@@ -169,6 +188,7 @@ export class Renderer {
       for (const e of list) {
         if (e.kind === 'unit' || (e.kind === 'building' && !e.built)) continue;
         const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner) : this.sprites.node(e);
+        if (f.pixel) continue; // its shadow is part of the sprite
         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
         ctx.save();
         ctx.translate(e.sx, e.sy + (base - f.ay) / 2);
@@ -192,6 +212,8 @@ export class Renderer {
       } else if (e.kind === 'building') this.drawBuilding(ctx, e, view);
       else this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
     }
+
+    this.drawBlood(ctx, game, 0, true);
 
     // projectiles
     ctx.lineCap = 'round';
@@ -252,7 +274,7 @@ export class Renderer {
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
-      const h = e.kind === 'building' ? 44 + e.size * 24 : this.sprites.man.units[e.type].ay / 2 - 2;
+      const h = e.kind === 'building' ? 44 + e.size * 24 : this.sprites.unitTop(e.type);
       const x = e.sx - w / 2, y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
       ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 1, y - 1, w + 2, 5);
       ctx.fillStyle = p > 0.6 ? '#5fd04a' : p > 0.3 ? '#e6c229' : '#e0452f';
@@ -317,7 +339,30 @@ export class Renderer {
     }
   }
 
+  // Drops still in the air are drawn over the units, landed ones under them.
+  drawBlood(ctx, game, dt, air) {
+    for (const b of this.stains) {
+      b.t += dt;
+      const p = Math.min(1, b.t / 0.35);
+      if ((p < 1) !== air || !game.visibleAt(b.x, b.y)) continue;
+      const [sx, sy] = toScreen(b.x, b.y);
+      ctx.globalAlpha = b.t > 14 ? Math.max(0, 1 - (b.t - 14) / 6) : 1;
+      ctx.fillStyle = air ? '#b8160f' : b.t > 6 ? '#5a120c' : '#8c0f0b';
+      ctx.fillRect(Math.round(sx + b.dx * p), Math.round(sy + b.dy * p - (1 - p) * 26 - Math.sin(p * Math.PI) * b.up), air ? b.s : b.s * 2, b.s);
+    }
+    ctx.globalAlpha = 1;
+    if (!air) this.stains = this.stains.filter((b) => b.t < 20);
+  }
+
   blit(ctx, f, sx, sy) {
+    if (f.pixel) { // one sprite pixel per map pixel, kept sharp and on the screen's own grid
+      const x = (Math.round(sx * this.k + this.ox) - this.ox) / this.k, y = (Math.round(sy * this.k + this.oy) - this.oy) / this.k;
+      const was = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = this.k < 1;
+      ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.ax, y - f.ay, f.sw, f.sh);
+      ctx.imageSmoothingEnabled = was;
+      return;
+    }
     if (f.flip) {
       ctx.save();
       ctx.translate(sx, sy); ctx.scale(-1, 1);
@@ -346,8 +391,11 @@ export class Renderer {
       this.blit(ctx, sp.building('foundation' + e.size, e.owner), e.sx, e.sy);
       if (e.progress > 0.08 && !e.def.walkable) {
         const f = sp.building(e.type, e.owner), cut = Math.round(f.sh * (1 - e.progress));
+        const q = f.pixel ? 1 : 0.5;
         ctx.globalAlpha = 0.92;
-        ctx.drawImage(f.img, 0, cut, f.sw, f.sh - cut, e.sx - f.ax / 2, e.sy - f.ay / 2 + cut / 2, f.sw / 2, (f.sh - cut) / 2);
+        ctx.imageSmoothingEnabled = !f.pixel && !LOOK.pixel;
+        ctx.drawImage(f.img, 0, cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
+        ctx.imageSmoothingEnabled = !LOOK.pixel;
         ctx.globalAlpha = 1;
       }
       return;

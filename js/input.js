@@ -1,7 +1,7 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
 import { BUILDINGS } from './data.js';
 
-const UNIT_H = { villager: 44, spearman: 46, swordsman: 46, archer: 46, horseman: 58, chariot: 58, elephant: 84 };
+const UNIT_H = { villager: 60, spearman: 60, swordsman: 60, archer: 60, horseman: 58, chariot: 58, elephant: 84 };
 
 export class Input {
   constructor(app) {

@@ -31,7 +31,10 @@ const app = {
     $('hud').hidden = false;
     this.renderer.resize();
     this.lastAlarm = -99;
-    this.renderer.cam.zoom = Math.min(1.15, Math.max(0.7, this.renderer.vw / 1100));
+    // start at a zoom where sprite pixels land evenly on screen pixels
+    const R = this.renderer, z = Math.min(1.15, Math.max(0.7, R.vw / 1100)), d = Math.max(1, R.dpr);
+    R.cam.zoom = Math.round(z * d * 2) / 2 / d;
+    R.stains.length = 0;
     this.renderer.padBottom = $('panel').offsetHeight || 0;
     this.goHome();
     this.ui.dirty = true;
@@ -70,7 +73,8 @@ const app = {
     for (const ev of g.events) {
       const seen = ev.x === undefined || g.visibleAt(ev.x, ev.y);
       switch (ev.type) {
-        case 'hit': if (seen) { R.addEffect({ type: 'spark', x: ev.x, y: ev.y, life: 0.25 }); a.play(ev.heavy ? 'heavy' : 'hit'); } break;
+        case 'bleed': if (seen) R.bleed(ev.x, ev.y, ev.dead ? 14 : 5); break;
+        case 'hit': if (seen) { if (!ev.flesh) R.addEffect({ type: 'spark', x: ev.x, y: ev.y, life: 0.25 }); a.play(ev.heavy ? 'heavy' : 'hit'); } break;
         case 'shoot': if (seen) a.play('shoot'); break;
         case 'death': if (seen) a.play('death'); break;
         case 'collapse':

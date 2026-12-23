@@ -254,7 +254,7 @@ export class Game {
     this.separate();
     this.updateProjectiles(dt);
     for (const c of this.corpses) c.t += dt;
-    if (this.corpses.length && this.corpses[0].t > 14) this.corpses.shift();
+    while (this.corpses.length && (this.corpses[0].t > 36 || this.corpses.length > 120)) this.corpses.shift();
     if (this.ents.some((e) => e.dead)) {
       this.ents = this.ents.filter((e) => { if (e.dead) this.byId.delete(e.id); return !e.dead; });
     }
@@ -390,7 +390,7 @@ export class Game {
     if (reach) {
       u.path = null;
       this.face(u, t.x - u.x + 0.01, t.y - u.y);
-      this.setAnim(u, 'attack');
+      this.setAnim(u, { wood: 'chop', stone: 'mine', iron: 'mine', food: 'forage' }[o.res]);
       if (!u.carry || u.carry.res !== o.res) u.carry = { res: o.res, n: 0 };
       const take = Math.min(GATHER_RATE[o.res] * dt, t.amount);
       t.amount -= take; u.carry.n += take;
@@ -452,7 +452,7 @@ export class Game {
     if (this.dist(u, b) <= 0.5) {
       u.path = null;
       this.face(u, b.x - u.x + 0.01, b.y - u.y);
-      this.setAnim(u, 'attack');
+      this.setAnim(u, 'build');
       if (!b.built) {
         b.progress += dt / b.def.time;
         b.hp = Math.min(b.maxHp, Math.max(b.hp, b.progress * b.maxHp));
@@ -542,7 +542,7 @@ export class Game {
   }
   strike(u, t) {
     this.damage(u.def, u.owner, u, t);
-    this.events.push({ type: 'hit', x: t.x, y: t.y, heavy: u.def.cls === 'elephant' });
+    this.events.push({ type: 'hit', x: t.x, y: t.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' });
     if (u.def.splash) {
       this.forUnitsNear(t.x, t.y, u.def.splash + 1, (v) => {
         if (v !== t && !v.dead && v.owner !== u.owner && Math.hypot(v.x - t.x, v.y - t.y) <= u.def.splash) {
@@ -557,6 +557,7 @@ export class Game {
     const dmg = Math.max(1, def.atk * mult * scale - (t.def.armor || 0));
     t.hp -= dmg;
     t.lastHit = this.time;
+    if (t.kind === 'unit') this.events.push({ type: 'bleed', x: t.x, y: t.y, dead: t.hp <= 0 });
     if (!t.alertT || this.time - t.alertT > 12) {
       t.alertT = this.time;
       this.events.push({ type: 'attacked', owner: t.owner, x: t.x, y: t.y, building: t.kind === 'building' });

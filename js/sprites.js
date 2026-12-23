@@ -4,7 +4,12 @@ import { LOOK } from './looks.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
 
 const BASE = 'assets/sprites/';
-const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one
+const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
+const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build' }; // looping villager work -> frames in the sheet
+// A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
+const FALL = 0.8;
+const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
+export const BONES_FADE = 32, BONES_GONE = 36, OLD_FADE = 10, OLD_GONE = 14;
 
 function hexRgb(h) {
   const n = parseInt(h.slice(1), 16);
@@ -35,14 +40,14 @@ export class Sprites {
   }
 
   // Replace the magenta marker colour with the player's colour, keeping the shading.
-  tint(file, owner) {
+  tint(file, owner, pixel) {
     const key = file + '|' + owner;
     let c = this.tinted.get(key);
     if (c) return c;
     const img = this.raw[file];
     c = document.createElement('canvas');
     c.width = img.width; c.height = img.height;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const ctx = c.getContext('2d');
     ctx.drawImage(img, 0, 0);
     const [tr, tg, tb] = owner >= 0 ? hexRgb(PLAYERS[owner].color) : [150, 150, 150];
     const id = ctx.getImageData(0, 0, c.width, c.height), d = id.data;
@@ -56,18 +61,18 @@ export class Sprites {
       d[n + 2] = (tb * (1 - grey) + 255 * grey) * L;
     }
     ctx.putImageData(id, 0, 0);
-    c = this.finish(c);
+    c = this.finish(c, pixel ? 0.5 : 1);
     this.tinted.set(key, c);
     return c;
   }
 
   // Style pass: a dark outline around every sprite, for the looks that ask for one.
-  finish(src) {
+  finish(src, k = 1) {
     if (!LOOK.outline) return src;
     const c = document.createElement('canvas');
     c.width = src.width; c.height = src.height;
     const ctx = c.getContext('2d');
-    for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) ctx.drawImage(src, dx, dy);
+    for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) ctx.drawImage(src, dx * k, dy * k);
     ctx.globalCompositeOperation = 'source-in';
     ctx.fillStyle = LOOK.outline; ctx.fillRect(0, 0, c.width, c.height);
     ctx.globalCompositeOperation = 'source-over';
@@ -94,18 +99,43 @@ export class Sprites {
   unitFrame(type, owner, dir, anim, t, speed = 2.3) {
     const m = this.man.units[type];
     let flip = false, d = dir;
-    if (MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
+    if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
     const row = m.dirs.indexOf(d);
-    const [start, count] = m.anims[anim] || m.anims.idle;
+    let name = anim;
+    if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
+    else if (WORK[anim]) name = m.anims[WORK[anim]] ? WORK[anim] : 'attack';
+    const [start, count] = m.anims[name] || m.anims.idle;
     let f = 0;
-    if (anim === 'walk') f = Math.floor(t * speed * 4.2) % count;
+    if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
+    else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
+    else if (anim === 'walk') f = Math.floor(t * speed * 4.2) % count;
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / 0.55) * count));
-    else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / 0.5) * count));
+    else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
+    if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
+      const [sx, sy, sw, sh, ax, ay] = m.frames[row * (m.frames.length / m.dirs.length) + start + f];
+      return { img: this.tint(m.file, owner, true), sx, sy, sw, sh, ax, ay, flip, pixel: true };
+    }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
+  }
+  decays(type) { return !!this.man.units[type].anims.rot; }
+  // height of a unit above its feet, for health bars
+  unitTop(type) { const m = this.man.units[type]; return m.top || m.ay / 2 - 2; }
+  // Pool of blood for units whose sheets have none of their own.
+  bloodPool() {
+    if (this.pool) return this.pool;
+    const c = document.createElement('canvas');
+    c.width = 40; c.height = 20;
+    const ctx = c.getContext('2d');
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 40; x++) {
+      const dx = (x - 19.5) / 18, dy = (y - 9.5) / 8.5, a = Math.atan2(dy, dx);
+      const r = Math.hypot(dx, dy) / (0.82 + 0.12 * Math.sin(a * 3 + 1) + 0.09 * Math.sin(a * 7));
+      if (r < 1) { ctx.fillStyle = r > 0.86 ? '#5e0a08' : dy < -0.2 && dx < 0.1 ? '#a8140f' : '#8c0f0b'; ctx.fillRect(x, y, 1, 1); }
+    }
+    return (this.pool = c);
   }
   building(type, owner) {
     const m = this.man.buildings[type];
-    return { img: this.tint(m.file, owner), file: m.file, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    return { img: this.tint(m.file, owner, m.pixel), file: m.file, pixel: !!m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
   node(e) {
     const m = this.man.nodes[e.type === 'tree' ? 'tree' + e.variant : e.type];
@@ -136,6 +166,7 @@ export class Sprites {
       if (d[(y * s.sw + x) * 4 + 3] > 200) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     }
     const w = Math.max(8, x1 - x0), h = Math.max(8, y1 - y0), k = Math.min(88 / w, 88 / h);
+    ctx.imageSmoothingEnabled = !s.pixel;
     ctx.drawImage(tmp, x0, y0, w, h, 48 - (w * k) / 2, 48 - (h * k) / 2, w * k, h * k);
     const url = c.toDataURL();
     this.icons.set(key, url);
