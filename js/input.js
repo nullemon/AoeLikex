@@ -20,6 +20,7 @@ export class Input {
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
       const r = c.getBoundingClientRect();
+      app.renderer.zoomTo = null;
       app.renderer.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
     }, { passive: false });
     window.addEventListener('keydown', (e) => this.keydown(e));
@@ -134,6 +135,7 @@ export class Input {
       if (t.length >= 2) {
         const d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), mx = (t[0].x + t[1].x) / 2, my = (t[0].y + t[1].y) / 2;
         R.cam.x -= (mx - this.pinch.mx) / R.cam.zoom; R.cam.y -= (my - this.pinch.my) / R.cam.zoom;
+        R.zoomTo = null;
         if (this.pinch.d > 0) R.zoomAt(mx, my, d / this.pinch.d);
         this.pinch = { d, mx, my };
       }
@@ -285,6 +287,9 @@ export class Input {
     } else if (k === 'p') app.togglePause();
     else if (app.paused) return;
     else if (k === 'h') app.goHome();
+    else if (k === '+' || k === '=') app.renderer.zoomStep(1);
+    else if (k === '-' || k === '_') app.renderer.zoomStep(-1);
+    else if (k === '0' && !e.ctrlKey && !e.metaKey) app.renderer.zoomStep(0);
     else if (k === '.') app.nextIdle();
     else if (k === ',') app.selectArmy();
     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }

@@ -31,9 +31,8 @@ const app = {
     $('hud').hidden = false;
     this.renderer.resize();
     this.lastAlarm = -99;
-    // start at a zoom where sprite pixels land evenly on screen pixels
-    const R = this.renderer, z = Math.min(1.15, Math.max(0.7, R.vw / 1100)), d = Math.max(1, R.dpr);
-    R.cam.zoom = Math.round(z * d * 2) / 2 / d;
+    const R = this.renderer;
+    R.cam.zoom = R.homeZoom(); R.zoomTo = null;
     R.stains.length = 0;
     this.renderer.padBottom = $('panel').offsetHeight || 0;
     this.goHome();
@@ -151,8 +150,8 @@ $('btn-start').addEventListener('click', begin);
 for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
 $('look').addEventListener('change', (ev) => {
   setLook(ev.target.value);
-  app.sprites.tinted.clear(); app.sprites.icons.clear();
-  if (app.renderer.chunks) app.renderer.chunks.clear();
+  app.sprites.tinted.clear(); app.sprites.frames.clear(); app.sprites.icons.clear();
+  app.renderer.chunkMap = null;
   app.renderer.resize();
 });
 $('btn-again').addEventListener('click', begin);

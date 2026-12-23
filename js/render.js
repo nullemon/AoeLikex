@@ -1,7 +1,7 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
-import { paintGround, wearGround } from './ground.js';
+import { paintGround, wearGround, groundDensity } from './ground.js';
 import { BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -10,6 +10,8 @@ const UP = 39.2; // logical pixels per tile-unit of height
 
 export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
 export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }
+
+export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
 
 export class Renderer {
   constructor(canvas, minimap, sprites) {
@@ -68,10 +70,23 @@ export class Renderer {
   }
   zoomAt(px, py, factor) {
     const [wx, wy] = this.pick(px, py);
-    this.cam.zoom = Math.max(0.45, Math.min(2.2, this.cam.zoom * factor));
+    this.cam.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.cam.zoom * factor));
     const [sx, sy] = toScreen(wx, wy), z = this.cam.zoom;
     this.cam.x = sx - (px - this.vw / 2) / z;
     this.cam.y = sy - (py - this.vh / 2) / z;
+  }
+
+  homeZoom() { return Math.min(1.15, Math.max(0.7, this.vw / 1100)); }
+  // Glide to a closer or wider view, keeping the middle of the visible map in place. steps: +1 closer, -1 wider, 0 back to normal.
+  zoomStep(steps) {
+    const from = this.zoomTo || this.cam.zoom, to = steps ? from * 1.35 ** steps : this.homeZoom();
+    this.zoomTo = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, to));
+  }
+  glideZoom(dt) {
+    if (!this.zoomTo) return;
+    const f = this.zoomTo / this.cam.zoom, near = Math.abs(f - 1) < 0.004;
+    this.zoomAt(this.vw / 2, (this.vh - (this.padBottom || 0)) / 2, near ? f : f ** Math.min(1, dt * 11));
+    if (near) this.zoomTo = null;
   }
 
   // A wound: drops fly off, fall and stay on the ground for a while.
@@ -86,6 +101,7 @@ export class Renderer {
 
   draw(game, view, alpha, dt) {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map, N = map.size;
+    this.glideZoom(dt);
     this.clampCam();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(8,10,8)';
@@ -93,7 +109,7 @@ export class Renderer {
     const ox = dpr * (this.vw / 2 - this.cam.x * z), oy = dpr * (this.vh / 2 - this.cam.y * z), k = dpr * z;
     ctx.setTransform(k, 0, 0, k, ox, oy);
     this.k = k; this.ox = ox; this.oy = oy;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = 'medium';
     ctx.imageSmoothingEnabled = !LOOK.pixel;
 
     // visible tile range
@@ -292,12 +308,13 @@ export class Renderer {
     if (this.miniT <= 0) { this.miniT = 0.2; this.drawMinimap(game); }
   }
 
-  // A hard-edged mask: anti-aliased edges would leave faint lines between the pieces.
-  diamond(w, h) {
-    if (this.mask) return this.mask;
-    const c = this.mask = document.createElement('canvas'), x = c.getContext('2d');
+  // A hard-edged mask, one map pixel larger than the piece: anti-aliased edges would leave faint lines between the pieces.
+  diamond(H, m, low) {
+    const at = low ? 'maskLow' : 'mask', d = groundDensity(low), w = (H * 2 + m * 2) * d, h = (H + m * 2) * d;
+    if (this[at]) return this[at];
+    const c = this[at] = document.createElement('canvas'), x = c.getContext('2d');
     c.width = w; c.height = h;
-    for (let y = 0; y < h; y++) { const r = Math.min(w / 2, Math.max(0, (h / 2 - Math.abs(y + 0.5 - h / 2)) * 2)); x.fillRect(w / 2 - r, y, r * 2, 1); }
+    for (let y = 0; y < h; y++) { const r = Math.round(Math.max(0, (H / 2 + 1) * d - Math.abs(y + 0.5 - h / 2)) * 2); x.fillRect(w / 2 - r, y, r * 2, 1); }
     return c;
   }
 
@@ -315,9 +332,9 @@ export class Renderer {
     ctx.save();
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(N * HW, N * HH); ctx.lineTo(0, 2 * N * HH); ctx.lineTo(-N * HW, N * HH); ctx.closePath(); ctx.clip();
     for (const [vx, dy, a] of [[11, 0, 1], [-5, 97, 0.45]]) {
-      const x = Math.round(time * vx) % img.width, y = dy + Math.round(Math.sin(time * 0.7 + dy) * 1.5);
-      ctx.globalAlpha = a; ctx.fillStyle = this.waterFill; ctx.translate(x, y);
-      ctx.fillRect(left - x - 1, top - y - 1, right - left + 2, bottom - top + 2); ctx.translate(-x, -y);
+      const d = groundDensity(false), x = Math.round(time * vx * d) % img.width, y = Math.round((dy + Math.sin(time * 0.7 + dy) * 1.5) * d);
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = this.waterFill; ctx.scale(1 / d, 1 / d); ctx.translate(x, y);
+      ctx.fillRect(left * d - x - 1, top * d - y - 1, (right - left) * d + 2, (bottom - top) * d + 2); ctx.restore();
     }
     ctx.restore();
   }
@@ -328,45 +345,50 @@ export class Renderer {
     if (this.wornMap === game.map && this.wornKey === key) return;
     this.wornMap = game.map; this.wornKey = key;
     for (const [i, j] of wearGround(game.map, mine)) if (this.chunks && this.chunkMap === game.map) {
-      for (const a of [-1, 1]) for (const b of [-1, 1]) this.chunks.delete(((j + b) >> 3) * 64 + ((i + a) >> 3));
+      for (const a of [-1, 1]) for (const b of [-1, 1]) for (const m of [this.chunks, this.lows]) m.delete(((j + b) >> 3) * 64 + ((i + a) >> 3));
     }
   }
 
   // Land and water are painted once into 8x8-tile pieces and reused every frame.
   drawTerrain(ctx, map, left, right, top, bottom) {
     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
-    if (this.chunkMap !== map) { this.chunks = new Map(); this.chunkMap = map; }
+    if (this.chunkMap !== map) { this.chunks = new Map(); this.lows = new Map(); this.chunkMap = map; }
     this.chunkTick = (this.chunkTick || 0) + 1;
-    let painted = false;
-    const was = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = this.k < 1;
+    const fine = this.k >= 0.7, was = ctx.imageSmoothingEnabled, M = 4;
+    const paint = (ci, cj, low) => {
+      const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
+      c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
+      paintGround(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low);
+      x.globalCompositeOperation = 'destination-in';
+      x.drawImage(this.diamond(H, M, low), 0, 0);
+      const ch = { c, used: this.chunkTick };
+      (low ? this.lows : this.chunks).set(cj * 64 + ci, ch);
+      return ch;
+    };
+    // A coarse copy of the whole map is made bit by bit, so zooming out or jumping never has to wait.
+    // Full detail replaces it where the player looks closely, one piece per frame.
+    let spare = 1, seenN = 0, ahead = null, coarse = null;
+    ctx.imageSmoothingEnabled = this.smooth(groundDensity(!fine));
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
-      const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH;
-      const seen = !(cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom), key = cj * 64 + ci;
-      let ch = this.chunks.get(key);
-      if (!seen) { // paint one piece just outside the view when there is time, so scrolling stays smooth
-        if (ch || painted || this.chunkTick % 6 || cx + W < left || cx - W > right || cy + H * 1.5 < top || cy - H / 2 > bottom) continue;
+      const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
+      let ch = this.chunks.get(key), low = this.lows.get(key);
+      if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
+        if (!low) coarse = [ci, cj];
+        if (fine && !ch && cx + W > left && cx - W < right && cy + H * 1.5 > top && cy - H / 2 < bottom) ahead = [ci, cj];
+        continue;
       }
-      if (!ch) {
-        painted = true;
-        const c = document.createElement('canvas');
-        c.width = W + 2; c.height = H + 2;
-        const x = c.getContext('2d');
-        paintGround(x, map, cx - W / 2 - 1, cy - 1, W + 2, H + 2, this.sprites);
-        // keep only this piece's own diamond, plus a hair of overlap
-        x.globalCompositeOperation = 'destination-in';
-        x.drawImage(this.diamond(W + 2, H + 2), 0, 0);
-        ch = { c, used: 0 };
-        this.chunks.set(key, ch);
-        if (this.chunks.size > 48) {
-          let oldK = null, old = Infinity;
-          for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
-          this.chunks.delete(oldK);
-        }
-      }
-      ch.used = this.chunkTick;
-      if (!seen) continue;
-      ctx.drawImage(ch.c, cx - W / 2 - 1, cy - 1);
+      seenN++;
+      if (fine && !ch && (!low || spare)) { if (low) spare--; ch = paint(ci, cj, false); }
+      if (!fine && !low) low = paint(ci, cj, true);
+      const use = fine ? ch || low : low;
+      use.used = this.chunkTick;
+      ctx.drawImage(use.c, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M);
+    }
+    if (spare && this.chunkTick % 3 === 0) { if (ahead && this.chunkTick % 2) paint(...ahead, false); else if (coarse) paint(...coarse, true); }
+    while (this.chunks.size > Math.max(30, seenN + 14)) {
+      let oldK = null, old = Infinity;
+      for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
+      this.chunks.delete(oldK);
     }
     ctx.imageSmoothingEnabled = was;
   }
@@ -386,12 +408,15 @@ export class Renderer {
     if (!air) this.stains = this.stains.filter((b) => b.t < 20);
   }
 
+  // Blend pixels when they do not land evenly on the screen; keep them crisp when shown at their own size or much enlarged.
+  smooth(dens) { const r = this.k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }
+
   blit(ctx, f, sx, sy) {
-    if (f.pixel) { // one sprite pixel per map pixel, kept sharp and on the screen's own grid
+    if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
       const x = (Math.round(sx * this.k + this.ox) - this.ox) / this.k, y = (Math.round(sy * this.k + this.oy) - this.oy) / this.k;
       const was = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = this.k < 1;
-      ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.ax, y - f.ay, f.sw, f.sh);
+      ctx.imageSmoothingEnabled = this.smooth(f.pixel);
+      ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.ax / f.pixel, y - f.ay / f.pixel, f.sw / f.pixel, f.sh / f.pixel);
       ctx.imageSmoothingEnabled = was;
       return;
     }
@@ -423,9 +448,9 @@ export class Renderer {
       this.blit(ctx, sp.building('foundation' + e.size, e.owner), e.sx, e.sy);
       if (e.progress > 0.08 && !e.def.walkable) {
         const f = sp.building(e.type, e.owner, e.id), cut = Math.round(f.sh * (1 - e.progress));
-        const q = f.pixel ? 1 : 0.5;
+        const q = f.pixel ? 1 / f.pixel : 0.5;
         ctx.globalAlpha = 0.92;
-        ctx.imageSmoothingEnabled = !f.pixel && !LOOK.pixel;
+        ctx.imageSmoothingEnabled = f.pixel ? this.smooth(f.pixel) : !LOOK.pixel;
         ctx.drawImage(f.img, 0, cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
         ctx.imageSmoothingEnabled = !LOOK.pixel;
         ctx.globalAlpha = 1;

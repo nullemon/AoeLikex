@@ -5,9 +5,10 @@ import { TILE_W, TILE_H } from './data.js';
 import { LOOK, LOOKS } from './looks.js';
 import { T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
 
-const HW = TILE_W / 2, HH = TILE_H / 2, NS = 256, TW = 512, TH = 256;
+const HW = TILE_W / 2, HH = TILE_H / 2, NS = 256;
 export const GROUND_FILES = ['grass', 'drygrass', 'dirt', 'forest', 'sand', 'riverbed', 'water'];
-let noise = null, tex = null;
+let noise = null, tex = null; // tex: [full size, half size for the zoomed-out view]
+export const groundDensity = (low) => tex[low ? 1 : 0].dens; // texture pixels per map pixel
 
 function makeNoise() {
   const rnd = mulberry32(77), grain = new Float32Array(NS * NS);
@@ -26,13 +27,16 @@ function makeNoise() {
 }
 
 export function setGroundImages(imgs) {
-  tex = {};
-  for (const k of GROUND_FILES) {
-    const c = document.createElement('canvas'); c.width = TW; c.height = TH;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(imgs[k], 0, 0);
-    tex[k] = x.getImageData(0, 0, TW, TH).data;
-  }
+  tex = [1, 2].map((div) => {
+    const TW = imgs.grass.width / div, TH = imgs.grass.height / div, set = { TW, TH, dens: TW / 512 };
+    for (const k of GROUND_FILES) {
+      const c = document.createElement('canvas'); c.width = TW; c.height = TH;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(imgs[k], 0, 0, TW, TH);
+      set[k] = x.getImageData(0, 0, TW, TH).data;
+    }
+    return set;
+  });
 }
 
 // What each tile is like, spread a little into its neighbours. Kept with the map.
@@ -95,32 +99,35 @@ export function wearGround(map, buildings) {
 
 const lit = (now, base) => now.map((c, n) => c / base[n]);
 
-// Fill a w x h image whose top-left pixel is the map-screen point (x0, y0).
-export function paintGround(ctx, map, x0, y0, w, h, sprites) {
+// Fill a canvas with the part of the map (in map pixels) that starts at (x0, y0) and is w x h large, for the piece (ci, cj) of C x C tiles.
+// low: half the detail, for the zoomed-out view.
+export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
+  const S = tex[low ? 1 : 0], { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
+  const wrap = (v, n) => ((v % n) + n) % n;
   noise = noise || makeNoise();
   const F = groundFields(map), { broad, mid, fine, grain } = noise, N = map.size, { wet, ford, dirt, wood, worn } = F;
   const gTint = lit(LOOK.grass, LOOKS.classic.grass), dTint = lit(LOOK.dirt, LOOKS.classic.dirt), none = [1, 1, 1];
   // land overlaps the next piece by a pixel so no gap shows; water must not, or the overlap would look darker
-  const C = (h - 2) / TILE_H, ci = Math.round(((y0 + 1) / HH + (x0 + w / 2) / HW) / 2 / C), cj = Math.round(((y0 + 1) / HH - (x0 + w / 2) / HW) / 2 / C);
-  const id = ctx.createImageData(w, h), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2;
-  for (let y = 0; y < h; y++) {
-    const sy = y + y0, half = w / 2 * (1 - Math.abs(sy - midY) / (h / 2)) + 4;
-    for (let x = Math.max(0, Math.floor(midX - half - x0)), xe = Math.min(w, Math.ceil(midX + half - x0)); x < xe; x++) {
-      const sx = x + x0, wx = (sy / HH + sx / HW) / 2, wy = (sy / HH - sx / HW) / 2;
+  const id = ctx.createImageData(pw, ph), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2;
+  for (let y = 0; y < ph; y++) {
+    const fy = (y + 0.5) / dens + y0, sy = Math.floor(fy), half = w / 2 * (1 - Math.abs(fy - midY) / (h / 2)) + 2;
+    const ty = wrap(y + py0, TH) * TW, ty2 = wrap(y + py0 + Math.round(101 * dens), TH) * TW, gy = ((y + py0) & 255) * NS;
+    for (let x = Math.max(0, Math.floor((midX - half - x0) * dens)), xe = Math.min(pw, Math.ceil((midX + half - x0) * dens)); x < xe; x++) {
+      const fx = (x + 0.5) / dens + x0, sx = Math.floor(fx), wx = (fy / HH + fx / HW) / 2, wy = (fy / HH - fx / HW) / 2;
       const a = (sx & 255) + ((sy * 2) & 255) * NS, b = ((sx + 91) & 255) + ((sy * 2 + 37) & 255) * NS;
-      const big = broad[((sx >> 2) & 255) + ((sy >> 1) & 255) * NS], g = grain[(sx & 255) + (sy & 255) * NS];
+      const big = broad[((sx >> 2) & 255) + ((sy >> 1) & 255) * NS], g = grain[((x + px0) & 255) + gy];
       // the four nearest tiles, weighted
       const fi = wx - 0.5, fj = wy - 0.5, i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j;
       const i0 = i < 0 ? 0 : i >= N ? N - 1 : i, i1 = i + 1 < 0 ? 0 : i + 1 >= N ? N - 1 : i + 1, j0 = (j < 0 ? 0 : j >= N ? N - 1 : j) * N, j1 = (j + 1 < 0 ? 0 : j + 1 >= N ? N - 1 : j + 1) * N;
       const p = j0 + i0, q = j0 + i1, r = j1 + i0, s = j1 + i1, kp = (1 - u) * (1 - v), kq = u * (1 - v), kr = (1 - u) * v, ks = u * v;
       const W = wet[p] * kp + wet[q] * kq + wet[r] * kr + wet[s] * ks;
-      const wob = (mid[b] - 0.5) * 0.7 + (fine[b] - 0.5) * 0.3, t = ((sy & 255) * TW + (sx & 511)) * 4, n = (y * w + x) * 4;
+      const wob = (mid[b] - 0.5) * 0.7 + (fine[b] - 0.5) * 0.3, t = (ty + wrap(x + px0, TW)) * 4, n = (y * pw + x) * 4;
       const edge = W + wob * 0.5 + (g - 0.5) * 0.03;
       let src, o = t, k = 0.90 + big * 0.2, tint = none, alpha = 255;
       if (edge > 0.5) {
-        if (Math.floor((wx + 0.012) / C) !== ci || Math.floor((wy + 0.004) / C) !== cj) continue;
+        if (Math.floor(wx / C) !== ci || Math.floor(wy / C) !== cj) continue;
         const fo = ford[p] * kp + ford[q] * kq + ford[r] * kr + ford[s] * ks, dep = Math.min(1, (edge - 0.5) * 2.1), ff = Math.max(0, Math.min(1, (fo - wob * 0.4 - 0.25) * 2));
-        src = tex.riverbed;
+        src = S.riverbed;
         // the bed fades with depth; a ford stays shallow all the way across
         const clear = Math.max(1 - dep * 1.5, ff * (0.50 + mid[a] * 0.30), 0);
         const deep = 1 - clear, foam = edge < 0.525 + fine[a] * 0.03 && g > 0.3;
@@ -132,14 +139,14 @@ export function paintGround(ctx, map, x0, y0, w, h, sprites) {
       const D = Math.max(dirt[p] * kp + dirt[q] * kq + dirt[r] * kr + dirt[s] * ks, worn[p] * kp + worn[q] * kq + worn[r] * kr + worn[s] * ks);
       const V = wood[p] * kp + wood[q] * kq + wood[r] * kr + wood[s] * ks;
       // bright blades of grass reach over the edge of bare ground, dark gaps between them let it in
-      const o2 = mid[a] + (g - 0.5) * 0.25 > 0.5 ? ((((sy + 101) & 255) * TW + ((sx + 217) & 511)) * 4) : t;
-      const blade = (tex.grass[o2 + 1] - 118) / 255 * 0.55, bare = D + wob * 0.75 - blade;
+      const o2 = mid[a] + (g - 0.5) * 0.25 > 0.5 ? (ty2 + wrap(x + px0 + Math.round(217 * dens), TW)) * 4 : t;
+      const blade = (S.grass[o2 + 1] - 118) / 255 * 0.55, bare = D + wob * 0.75 - blade;
       if (W > 0.04 && edge - blade * 0.5 > 0.24) {
-        src = tex.sand; k *= edge > 0.42 ? 0.66 : edge > 0.38 ? 0.8 : 0.94; // wet sand by the water
-      } else if (V + wob * 0.7 - blade > 0.42) { src = tex.forest; k *= 1.05; }
-      else if (bare > 0.52) { src = tex.dirt; tint = dTint; if (bare < 0.57) k *= 0.82; }
-      else if (bare > 0.27 || big + wob * 0.35 - blade * 0.6 > 0.74) { src = tex.drygrass; tint = gTint; o = o2; }
-      else { src = tex.grass; tint = gTint; o = o2; k *= 1.08 - V * 0.25; }
+        src = S.sand; k *= edge > 0.42 ? 0.66 : edge > 0.38 ? 0.8 : 0.94; // wet sand by the water
+      } else if (V + wob * 0.7 - blade > 0.42) { src = S.forest; k *= 1.05; }
+      else if (bare > 0.52) { src = S.dirt; tint = dTint; if (bare < 0.57) k *= 0.82; }
+      else if (bare > 0.27 || big + wob * 0.35 - blade * 0.6 > 0.74) { src = S.drygrass; tint = gTint; o = o2; }
+      else { src = S.grass; tint = gTint; o = o2; k *= 1.08 - V * 0.25; }
       d[n] = src[o] * k * tint[0]; d[n + 1] = src[o + 1] * k * tint[1]; d[n + 2] = src[o + 2] * k * tint[2]; d[n + 3] = alpha;
     }
   }
@@ -147,6 +154,7 @@ export function paintGround(ctx, map, x0, y0, w, h, sprites) {
   for (const o of F.decor) {
     if (o.sy < y0 - 60 || o.sy > y0 + h + 60 || o.sx < x0 - 60 || o.sx > x0 + w + 60 || F.worn[o.j * N + o.i] > 0.9) continue;
     const m = sprites.man.decor[o.name];
-    ctx.drawImage(sprites.raw[m.file], o.sx - x0 - m.ax, o.sy - y0 - m.ay);
+    const k = dens / m.pixel;
+    ctx.drawImage(sprites.raw[m.file], Math.round((o.sx - x0) * dens - m.ax * k), Math.round((o.sy - y0) * dens - m.ay * k), m.w * k, m.h * k);
   }
 }

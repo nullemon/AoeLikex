@@ -21,6 +21,7 @@ export class Sprites {
     this.man = null;
     this.raw = {}; // file -> HTMLImageElement
     this.tinted = new Map(); // file|owner -> canvas
+    this.frames = new Map(); // file|owner|place in the sheet -> canvas
     this.icons = new Map();
   }
 
@@ -39,18 +40,9 @@ export class Sprites {
     setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
   }
 
-  // Replace the magenta marker colour with the player's colour, keeping the shading.
-  tint(file, owner, pixel) {
-    const key = file + '|' + owner;
-    let c = this.tinted.get(key);
-    if (c) return c;
-    const img = this.raw[file];
-    c = document.createElement('canvas');
-    c.width = img.width; c.height = img.height;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0);
+  recolour(ctx, w, h, owner) {
     const [tr, tg, tb] = owner >= 0 ? hexRgb(PLAYERS[owner].color) : [150, 150, 150];
-    const id = ctx.getImageData(0, 0, c.width, c.height), d = id.data;
+    const id = ctx.getImageData(0, 0, w, h), d = id.data;
     for (let n = 0; n < d.length; n += 4) {
       if (d[n + 3] < 8) continue;
       const r = d[n], g = d[n + 1], b = d[n + 2], m = r > b ? r : b;
@@ -61,8 +53,35 @@ export class Sprites {
       d[n + 2] = (tb * (1 - grey) + 255 * grey) * L;
     }
     ctx.putImageData(id, 0, 0);
-    c = this.finish(c, pixel ? 0.5 : 1);
+  }
+  // Replace the magenta marker colour with the player's colour, keeping the shading.
+  tint(file, owner, pixel) {
+    const key = file + '|' + owner;
+    let c = this.tinted.get(key);
+    if (c) return c;
+    const img = this.raw[file];
+    c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    this.recolour(ctx, c.width, c.height, owner);
+    c = this.finish(c, pixel ? 0.5 * pixel : 1);
     this.tinted.set(key, c);
+    return c;
+  }
+  // One frame of a unit in the player's colour. Only frames in use are kept, so big sheets do not fill a phone's memory.
+  tintFrame(file, owner, sx, sy, sw, sh, pixel) {
+    const key = file + '|' + owner + '|' + sx + ',' + sy;
+    let c = this.frames.get(key);
+    if (c) { if (this.frames.size > 500) { this.frames.delete(key); this.frames.set(key, c); } return c; }
+    c = document.createElement('canvas');
+    c.width = sw; c.height = sh;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(this.raw[file], sx, sy, sw, sh, 0, 0, sw, sh);
+    this.recolour(ctx, sw, sh, owner);
+    c = this.finish(c, 0.5 * pixel);
+    this.frames.set(key, c);
+    if (this.frames.size > 900) this.frames.delete(this.frames.keys().next().value);
     return c;
   }
 
@@ -113,7 +132,7 @@ export class Sprites {
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
       const [sx, sy, sw, sh, ax, ay] = m.frames[row * (m.frames.length / m.dirs.length) + start + f];
-      return { img: this.tint(m.file, owner, true), sx, sy, sw, sh, ax, ay, flip, pixel: true };
+      return { img: this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw, sh, ax, ay, flip, pixel: m.pixel };
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
   }
@@ -123,7 +142,7 @@ export class Sprites {
   // height of a building or resource above its centre
   tallness(e) {
     const f = e.kind === 'building' ? this.building(e.type, e.owner, e.id) : this.node(e);
-    return f.pixel ? f.ay : f.ay / 2;
+    return f.pixel ? f.ay / f.pixel : f.ay / 2;
   }
   // Pool of blood for units whose sheets have none of their own.
   bloodPool() {
@@ -141,13 +160,13 @@ export class Sprites {
   building(type, owner, variant = 0) {
     const looks = [type, type + 2, type + 3].filter((k) => this.man.buildings[k]); // e.g. house, house2, house3
     const m = this.man.buildings[looks[variant % looks.length]];
-    return { img: this.tint(m.file, owner, m.pixel), file: m.file, pixel: !!m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    return { img: this.tint(m.file, owner, m.pixel), file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
   node(e) {
     const m = this.man.nodes[e.type === 'tree' ? 'tree' + e.variant : e.type];
     let img = this.raw[m.file];
-    if (LOOK.outline) { img = this.tinted.get('o|' + m.file); if (!img) { img = this.finish(this.raw[m.file], m.pixel ? 0.5 : 1); this.tinted.set('o|' + m.file, img); } }
-    return { img, file: m.file, pixel: !!m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    if (LOOK.outline) { img = this.tinted.get('o|' + m.file); if (!img) { img = this.finish(this.raw[m.file], m.pixel ? 0.5 * m.pixel : 1); this.tinted.set('o|' + m.file, img); } }
+    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
 
   // Small square picture for buttons and the selection panel.

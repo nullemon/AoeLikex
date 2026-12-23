@@ -33,6 +33,10 @@
       <button id="btn-box" class="round" type="button" title="Drag a box to select several units"><span>Select area</span></button>
       <button id="btn-home" class="round" type="button" title="Go to the Royal Hall (H)"><span>Home</span></button>
     </nav>
+    <nav id="zoom" aria-label="Zoom">
+      <button id="btn-in" class="round" type="button" title="Zoom in (+ or mouse wheel)" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+      <button id="btn-out" class="round" type="button" title="Zoom out (- or mouse wheel)" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+    </nav>
 
     <footer id="panel">
       <div id="hint"></div>
@@ -66,7 +70,7 @@
           <ul>
             <li><b>Left click</b> or drag a box to select</li>
             <li><b>Right click</b> to move, gather, build or attack</li>
-            <li><b>Wheel</b> zooms, <b>WASD</b> or arrows scroll, right-drag pans</li>
+            <li><b>Wheel</b>, <b>+</b> and <b>-</b> zoom, <b>WASD</b> or arrows scroll, right-drag pans</li>
             <li><b>Q</b> attack-move, <b>X</b> stop, <b>H</b> home, <b>.</b> idle villager</li>
             <li><b>Ctrl+1–9</b> saves a group, <b>1–9</b> recalls it</li>
           </ul>
@@ -76,7 +80,7 @@
           <ul>
             <li><b>Tap</b> a unit or building to select it</li>
             <li>With units selected, <b>tap</b> the map to send them</li>
-            <li><b>Drag</b> to scroll, <b>pinch</b> to zoom</li>
+            <li><b>Drag</b> to scroll, <b>pinch</b> or the <b>+ -</b> buttons to zoom</li>
             <li><b>Select area</b>, then drag, to pick a group</li>
             <li><b>Double-tap</b> a unit to select all of its kind</li>
           </ul>

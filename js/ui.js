@@ -33,6 +33,8 @@ export class UI {
     $('btn-army').addEventListener('click', () => app.selectArmy());
     $('btn-box').addEventListener('click', () => { app.view.boxMode = !app.view.boxMode; this.dirty = true; });
     $('btn-home').addEventListener('click', () => app.goHome());
+    $('btn-in').addEventListener('click', () => app.renderer.zoomStep(1));
+    $('btn-out').addEventListener('click', () => app.renderer.zoomStep(-1));
     $('btn-menu').addEventListener('click', () => app.togglePause());
   }
 
