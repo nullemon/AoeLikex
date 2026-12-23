@@ -610,10 +610,10 @@ export class Game {
     for (const cell of this.grid) {
       for (let a = 0; a < cell.length; a++) {
         const u = cell[a];
-        this.forUnitsNear(u.x, u.y, 1.3, (v) => {
+        this.forUnitsNear(u.x, u.y, 1.6, (v) => {
           if (v.id <= u.id || v.dead || u.dead) return;
           let dx = v.x - u.x, dy = v.y - u.y, d = Math.hypot(dx, dy);
-          const min = (u.def.radius + v.def.radius) * 0.85;
+          const min = (u.def.space + v.def.space) * 0.85;
           if (d >= min) return;
           if (d < 0.001) { dx = Math.cos(u.id * 2.4); dy = Math.sin(u.id * 2.4); d = 1; }
           const push = (min - d) * 0.25;

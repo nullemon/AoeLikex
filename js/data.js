@@ -18,41 +18,41 @@ export const PLAYERS = [
 export const UNITS = {
   villager: {
     name: 'Villager', hp: 30, atk: 3, range: 0.5, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
-    cls: 'villager', cost: { food: 50 }, time: 12, radius: 0.28,
+    cls: 'villager', cost: { food: 50 }, time: 12, radius: 0.28, /* room it keeps from others */ space: 0.34,
     desc: 'Gathers food, wood, stone and iron. Builds and repairs.',
   },
   spearman: {
     name: 'Patti Spearman', hp: 55, atk: 5, range: 0.6, cooldown: 1.6, speed: 2.3, los: 5, pop: 1,
-    cls: 'inf', cost: { food: 40, wood: 20 }, time: 13, radius: 0.28,
+    cls: 'inf', cost: { food: 40, wood: 20 }, time: 13, radius: 0.28, space: 0.42,
     bonus: { cav: 2.5, chariot: 2.5, elephant: 2.2 },
     desc: 'Cheap infantry. Strong against horses, chariots and elephants.',
   },
   swordsman: {
     name: 'Swordsman', hp: 70, atk: 9, armor: 1, range: 0.5, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
-    cls: 'inf', cost: { food: 50, iron: 25 }, time: 15, radius: 0.28,
+    cls: 'inf', cost: { food: 50, iron: 25 }, time: 15, radius: 0.28, space: 0.42,
     bonus: { building: 1.5 },
     desc: 'Iron broadsword. Strong in close combat.',
   },
   archer: {
     name: 'Longbowman', hp: 35, atk: 6, range: 6, cooldown: 2.0, speed: 2.3, los: 7, pop: 1,
-    cls: 'archer', cost: { food: 30, wood: 40 }, time: 15, radius: 0.28, projectile: 'arrow',
+    cls: 'archer', cost: { food: 30, wood: 40 }, time: 15, radius: 0.28, space: 0.42, projectile: 'arrow',
     bonus: { inf: 1.3 },
     desc: 'Bamboo bow as tall as the archer. Long range, weak up close.',
   },
   horseman: {
     name: 'Horseman', hp: 75, atk: 8, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
-    cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.34,
+    cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.34, space: 0.56,
     bonus: { archer: 2, villager: 1.5 },
     desc: 'Fast raider. Runs down archers.',
   },
   chariot: {
     name: 'War Chariot', hp: 95, atk: 8, range: 4.5, cooldown: 1.8, speed: 3.4, los: 7, pop: 2,
-    cls: 'chariot', cost: { food: 60, wood: 70, iron: 30 }, time: 24, radius: 0.42, projectile: 'arrow',
+    cls: 'chariot', cost: { food: 60, wood: 70, iron: 30 }, time: 24, radius: 0.42, space: 0.80, projectile: 'arrow',
     desc: 'Two-horse chariot carrying an archer. Fast and ranged.',
   },
   elephant: {
     name: 'War Elephant', hp: 330, atk: 20, armor: 2, range: 0.8, cooldown: 2.2, speed: 1.7, los: 5, pop: 3,
-    cls: 'elephant', cost: { food: 180, iron: 80 }, time: 34, radius: 0.55, splash: 1.0,
+    cls: 'elephant', cost: { food: 180, iron: 80 }, time: 34, radius: 0.55, space: 0.88, splash: 1.0,
     bonus: { building: 2.5 },
     desc: 'Tramples infantry and batters walls. Slow and costly.',
   },
