@@ -154,6 +154,7 @@ h1 { font-family: var(--display); font-weight: 400; font-size: clamp(44px, 9vw, 
   .round { min-width: 56px; min-height: 40px; font-size: 12px; }
 }
 @media (max-height: 520px) {
+  #zoom { right: auto; left: 8px; }
   :root { --hud-h: 112px; }
   #panel { grid-template-columns: 170px minmax(0, 1fr) 150px; grid-template-rows: 18px minmax(0, 1fr); gap: 0 8px; padding: 0 6px 6px; }
   #hint { line-height: 18px; font-size: 12px; }
