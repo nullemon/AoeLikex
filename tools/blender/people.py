@@ -468,7 +468,7 @@ def pool():
 # A pose: body lean/turn plus joint angles in degrees. Arms: (swing forward, away from body, turn across body).
 # foot=1 plants the feet instead: gL/gR are ankle positions (ahead, left, lift), tL/tR toes-out, fL/fR heel raised (+) or toes raised (-).
 # armR/armL=1 put the fist on a point oR/oL (ahead, left, height) with the elbow towards vR/vL. pr/py tip and turn the pelvis.
-BASE = dict(pitch=0, roll=0, yaw=0, x=0, y=0, dz=0, sp=4, sy=0, sr=0, pr=0, py=0, head=0, hy=0, hr=0, aR=(14, 20, -30), eR=62, wR=-14, aL=(18, 14, -34), eL=74, wL=0, draw=0, ikR=0, ikL=0, ax=(0, 0, 0),
+BASE = dict(pitch=0, roll=0, yaw=0, x=0, y=0, dz=0, sp=4, sy=0, sr=0, pr=0, py=0, head=0, hy=0, hr=0, aR=(14, 20, -30), eR=62, wR=-14, aL=(18, 14, -34), eL=74, wL=0, draw=0, ikR=0, ikL=0, ax=(0, 0, 0), tw=(0, 0, 0, 0),
             hL=(4, 5), hR=(-4, 5), kL=4, kR=6, loose=0, foot=0, gL=(.02, .07, 0), gR=(-.02, -.07, 0), tL=6, tR=6, fL=0, fR=0,
             armR=0, armL=0, oR=(.2, -.2, .8), oL=(.2, .1, .8), vR=(-.5, -.5, -1), vL=(-.2, .5, -1))
 
@@ -509,12 +509,13 @@ ATTACK = [(0, P(**_G, **_U, sp=6, sy=-10, hy=8, dz=.03, gL=(.13, .07, 0), gR=(-.
           (.74, P(**_G, **_U, sp=24, sy=36, hy=-24, head=-12, x=.11, dz=.11, gL=(.30, .07, 0), gR=(-.13, -.08, 0), tL=2, tR=36, fR=30, oR=(.40, .03, .66), ax=(.84, .22, -.46), oL=(.02, .24, .72))),
           (1, P(**_G, **_U, sp=9, sy=4, hy=-2, x=.03, dz=.05, gL=(.18, .07, 0), gR=(-.13, -.08, 0), tL=4, tR=34, fR=6, oR=(.26, -.17, .74), ax=(.80, -.05, .55), oL=(.15, .04, .78)))]
 
+# tw turns each limb (right arm, left arm, right leg, left leg) about its own length, so that bent knees and elbows lie on the ground instead of pointing at the sky.
 DIE = [(0, P(sp=6)),
        (.16, P(sp=-22, pitch=-6, sy=14, head=-22, aR=(50, 60, 0), eR=40, aL=(30, 58, 0), eL=40, hL=(16, 8), kL=20, hR=(-12, 8), kR=30)),
-       (.36, P(sp=-14, pitch=-16, sy=18, roll=6, head=-26, aR=(70, 72, 0), eR=36, wR=30, aL=(44, 66, 0), eL=34, hL=(52, 12), kL=82, hR=(34, 14), kR=94)),
-       (.58, P(sp=-4, pitch=-58, sy=10, roll=8, x=.22, head=-10, aR=(96, 74, 0), eR=28, aL=(70, 70, 0), eL=30, hL=(56, 16), kL=78, hR=(26, 18), kR=64, loose=1)),
-       (.78, P(sp=4, pitch=-90, sy=0, roll=4, x=.42, head=-6, aR=(20, 84, 0), eR=16, aL=(14, 62, 0), eL=26, hL=(40, 18), kL=70, hR=(6, 20), kR=16, loose=1)),
-       (1, P(sp=2, pitch=-90, sy=4, roll=0, x=.46, head=4, hy=34, aR=(-4, 100, 0), eR=30, aL=(-4, 44, 0), eL=34, hL=(26, 22), kL=58, hR=(0, 12), kR=8, loose=1))]
+       (.36, P(sp=-14, pitch=-16, sy=18, roll=6, head=-26, aR=(70, 72, 0), eR=36, wR=30, aL=(44, 60, 0), eL=34, hL=(52, 12), kL=82, hR=(34, 14), kR=94, tw=(0, -10, 5, 10))),
+       (.58, P(sp=-4, pitch=-58, sy=10, roll=6, x=.22, head=-10, aR=(50, 96, 0), eR=34, aL=(36, 54, 0), eL=32, hL=(40, 16), kL=72, hR=(22, 12), kR=46, tw=(40, -50, 25, 45), loose=1)),
+       (.78, P(sp=1, pitch=-90, sy=0, roll=0, x=.42, head=-6, aR=(4, 116, -3), eR=40, aL=(3, 46, 3), eL=30, hL=(7, 20), kL=58, hR=(2, 10), kR=12, tw=(80, -80, 45, 80), loose=1)),
+       (1, P(sp=0, pitch=-90, sy=0, roll=0, x=.46, head=2, hy=34, aR=(0, 122, -9), eR=46, aL=(-4, 40, 5), eL=34, hL=(-2, 24), kL=62, hR=(-2, 9), kR=10, tw=(90, -90, 50, 88), loose=1))]
 
 
 def at(keys, t):
@@ -672,6 +673,8 @@ def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
         a = p['a' + sd]; e(J['arm' + sd], s * a[1], -a[0], s * a[2] if stand else a[2]); e(J['el' + sd], 0, -p['e' + sd], 0)
         h = p['h' + sd]; e(J['hip' + sd], s * h[1], -h[0], 0); e(J['kn' + sd], 0, p['k' + sd], 0)
         e(J['an' + sd], 0, max(-35, min(35, h[0] - p['k' + sd])) * (1 if p['pitch'] > -40 else .2), 0)
+    for k, (s, o) in enumerate(((-1, 'armR'), (1, 'armL'), (-1, 'hipR'), (1, 'hipL'))):
+        if p['tw'][k]: J[o].rotation_euler = (J[o].rotation_euler.to_matrix() @ Matrix.Rotation(R(s * p['tw'][k]), 3, 'Z')).to_euler()
     e(J['handR'], 0, p['wR'], 0); e(J['handL'], 0, p['wL'], 0)
     bpy.context.view_layer.update()
     ahead = plant(J, p) if stand else max(p['hL'][0], p['hR'][0]) if p['pitch'] > -40 else 4
@@ -711,6 +714,7 @@ def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
     J['loose'].location = off + q @ Vector((.20, -.58, .03)); J['loose'].rotation_euler = (R(88), 0, R(-45 * d + 28))
     bpy.context.view_layer.update()
     low = min((J['co'][o.name] @ np.array(o.matrix_world)[2]).min() for o in J['meshes'] if o.name not in J['skipz'] and not o.hide_render)
+    if not seat and p['pitch'] < -75: low = max(low, J['spine'].matrix_world.translation.z - .105)     # a fallen body lies on its back, not propped up on its quiver or pouch
     if not seat: J['root'].location.z += -low + (at[2] if at else 0)
     r = 0 if seat or at else POOL.get((anim, i), 0); pl = J['pool']
     bpy.context.view_layer.update()
