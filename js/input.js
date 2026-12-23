@@ -55,15 +55,15 @@ export class Input {
       if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + 8 * z + pad && sy > by) { by = sy; best = e; }
     }
     if (best) return best;
-    for (const dy of [88, 72, 56, 40, 24, 10, 0]) {
+    for (let dy = 240; dy >= 0; dy -= 12) { // roofs and treetops rise above the ground they stand on
       const [wx, wy] = R.pick(px, py + dy * z);
       const i = Math.floor(wx), j = Math.floor(wy);
       if (!g.map.inside(i, j)) continue;
       const e = g.byId.get(g.map.occ[g.map.idx(i, j)]);
       if (!e || e.dead || !g.shown(e)) continue;
       let tall = 8;
-      if (e.kind === 'node') tall = e.type === 'tree' ? 46 : 14;
-      else if (!e.def.walkable) tall = e.type === 'tower' ? 90 : e.size * 14 + 24;
+      if (e.kind === 'node') tall = this.app.sprites.tallness(e) * 0.8;
+      else if (e.built && !e.def.walkable) tall = this.app.sprites.tallness(e) - e.size * 9;
       if (dy <= tall) return e;
     }
     return null;

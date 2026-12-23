@@ -97,7 +97,8 @@ export class GameMap {
     }
     // Guaranteed starting resources around the base.
     const ring = (r, a) => [Math.round(base.x + Math.cos(a) * r), Math.round(base.y + Math.sin(a) * r)];
-    const a0 = rnd() * Math.PI * 2;
+    // turned so that fruit, stone and iron never stand straight behind the tall hall, where they would be hidden
+    const a0 = 5.12 + (rnd() - 0.5) * 1.2;
     blob('berry', ...ring(6.5, a0), 6);
     blob('berry', ...ring(10, a0 + 2.6), 5);
     blob('stone', ...ring(9, a0 + 1.3), 4);

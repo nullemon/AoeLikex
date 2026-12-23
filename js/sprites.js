@@ -117,6 +117,11 @@ export class Sprites {
   decays(type) { return !!this.man.units[type].anims.rot; }
   // height of a unit above its feet, for health bars
   unitTop(type) { const m = this.man.units[type]; return m.top || m.ay / 2 - 2; }
+  // height of a building or resource above its centre
+  tallness(e) {
+    const f = e.kind === 'building' ? this.building(e.type, e.owner, e.id) : this.node(e);
+    return f.pixel ? f.ay : f.ay / 2;
+  }
   // Pool of blood for units whose sheets have none of their own.
   bloodPool() {
     if (this.pool) return this.pool;

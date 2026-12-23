@@ -270,7 +270,7 @@ export class Renderer {
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
-      const h = e.kind === 'building' ? 44 + e.size * 24 : this.sprites.unitTop(e.type);
+      const h = e.kind === 'building' ? (e.built && !e.def.walkable ? this.sprites.tallness(e) + 6 : 20 + e.size * 20) : this.sprites.unitTop(e.type);
       const x = e.sx - w / 2, y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
       ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 1, y - 1, w + 2, 5);
       ctx.fillStyle = p > 0.6 ? '#5fd04a' : p > 0.3 ? '#e6c229' : '#e0452f';

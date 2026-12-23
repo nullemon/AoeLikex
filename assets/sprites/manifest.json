@@ -1,140 +1,174 @@
 {
  "buildings": {
   "barracks": {
-   "ax": 199,
-   "ay": 190,
+   "ax": 85,
+   "ay": 140,
    "file": "barracks.png",
-   "h": 270,
-   "w": 399
+   "h": 184,
+   "pixel": 1,
+   "w": 230
   },
   "elephantpen": {
-   "ax": 256,
-   "ay": 244,
+   "ax": 128,
+   "ay": 158,
    "file": "elephantpen.png",
-   "h": 348,
-   "w": 512
+   "h": 219,
+   "pixel": 1,
+   "w": 307
   },
   "farm": {
-   "ax": 192,
-   "ay": 138,
+   "ax": 93,
+   "ay": 55,
    "file": "farm.png",
-   "h": 241,
-   "w": 384
+   "h": 101,
+   "pixel": 1,
+   "w": 192
   },
   "foundation2": {
-   "ax": 160,
-   "ay": 350,
+   "ax": 59,
+   "ay": 65,
    "file": "foundation2.png",
-   "h": 430,
-   "w": 320
+   "h": 94,
+   "pixel": 1,
+   "w": 134
   },
   "foundation3": {
-   "ax": 224,
-   "ay": 422,
+   "ax": 91,
+   "ay": 85,
    "file": "foundation3.png",
-   "h": 534,
-   "w": 448
+   "h": 130,
+   "pixel": 1,
+   "w": 201
   },
   "foundation4": {
-   "ax": 288,
-   "ay": 494,
+   "ax": 123,
+   "ay": 105,
    "file": "foundation4.png",
-   "h": 638,
-   "w": 576
+   "h": 166,
+   "pixel": 1,
+   "w": 268
   },
   "house": {
-   "ax": 118,
-   "ay": 158,
+   "ax": 74,
+   "ay": 116,
    "file": "house.png",
-   "h": 228,
+   "h": 152,
    "pixel": 1,
-   "w": 240
+   "w": 188
+  },
+  "house2": {
+   "ax": 52,
+   "ay": 115,
+   "file": "house2.png",
+   "h": 143,
+   "pixel": 1,
+   "w": 141
+  },
+  "house3": {
+   "ax": 64,
+   "ay": 127,
+   "file": "house3.png",
+   "h": 158,
+   "pixel": 1,
+   "w": 184
   },
   "range": {
-   "ax": 199,
-   "ay": 165,
+   "ax": 93,
+   "ay": 119,
    "file": "range.png",
-   "h": 253,
-   "w": 399
+   "h": 166,
+   "pixel": 1,
+   "w": 226
   },
   "stable": {
-   "ax": 199,
-   "ay": 204,
+   "ax": 85,
+   "ay": 130,
    "file": "stable.png",
-   "h": 286,
-   "w": 399
+   "h": 176,
+   "pixel": 1,
+   "w": 223
   },
   "storehouse": {
-   "ax": 133,
-   "ay": 137,
+   "ax": 60,
+   "ay": 119,
    "file": "storehouse.png",
-   "h": 190,
-   "w": 266
+   "h": 149,
+   "pixel": 1,
+   "w": 171
   },
   "tower": {
-   "ax": 102,
-   "ay": 253,
+   "ax": 66,
+   "ay": 211,
    "file": "tower.png",
-   "h": 305,
-   "w": 205
+   "h": 242,
+   "pixel": 1,
+   "w": 246
   },
   "town": {
-   "ax": 256,
-   "ay": 242,
+   "ax": 127,
+   "ay": 223,
    "file": "town.png",
-   "h": 346,
-   "w": 512
+   "h": 287,
+   "pixel": 1,
+   "w": 320
   }
  },
  "nodes": {
   "berry": {
-   "ax": 114,
-   "ay": 127,
+   "ax": 27,
+   "ay": 50,
    "file": "berry.png",
-   "h": 168,
-   "w": 238
+   "h": 64,
+   "pixel": 1,
+   "w": 74
   },
   "iron": {
-   "ax": 109,
-   "ay": 107,
+   "ax": 31,
+   "ay": 40,
    "file": "iron.png",
-   "h": 158,
-   "w": 218
+   "h": 56,
+   "pixel": 1,
+   "w": 85
   },
   "stone": {
-   "ax": 109,
-   "ay": 96,
+   "ax": 31,
+   "ay": 40,
    "file": "stone.png",
-   "h": 144,
-   "w": 218
+   "h": 56,
+   "pixel": 1,
+   "w": 72
   },
   "tree0": {
-   "ax": 84,
-   "ay": 173,
+   "ax": 40,
+   "ay": 128,
    "file": "tree0.png",
-   "h": 202,
-   "w": 168
+   "h": 139,
+   "pixel": 1,
+   "w": 145
   },
   "tree1": {
-   "ax": 141,
-   "ay": 143,
+   "ax": 61,
+   "ay": 106,
    "file": "tree1.png",
-   "h": 173,
-   "w": 298
+   "h": 131,
+   "pixel": 1,
+   "w": 166
   },
   "tree2": {
-   "ax": 70,
-   "ay": 175,
+   "ax": 35,
+   "ay": 137,
    "file": "tree2.png",
-   "h": 204,
-   "w": 198
+   "h": 143,
+   "pixel": 1,
+   "w": 153
   },
   "tree3": {
-   "ax": 108,
-   "ay": 156,
+   "ax": 47,
+   "ay": 94,
    "file": "tree3.png",
-   "h": 186,
-   "w": 218
+   "h": 108,
+   "pixel": 1,
+   "w": 140
   }
  },
  "units": {
