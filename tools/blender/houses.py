@@ -2,6 +2,108 @@
 from kit import *
 
 
+def house():
+    mud = mat('#ecd09a', .95, noise=.16, scale=7, bump=.5); plinth = mat('#8d6b49', .95, noise=.25, scale=9, bump=.8)
+    wood = mat('#6d4526', .85, noise=.35, scale=14, bump=.5, grain=(3, 3, .5)); dark = mat('#1d120b', 1)
+    clay = mat('#b5562c', .7, noise=.1); X, Y, Z0, H = .60, .52, .12, .90
+    # trodden earth with an uneven edge
+    n = 44; v = [(0, 0, .012)]
+    for k in range(n):
+        a = 2 * math.pi * k / n; q = 1 / max(abs(math.cos(a)), abs(math.sin(a)))
+        r = min(q, 1.16) * (.86 + .06 * math.sin(a * 5) + rnd.uniform(-.03, .03)); v.append((r * math.cos(a), r * math.sin(a), .006))
+    mesh(v, [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], mat('#a37a4c', 1, noise=.22, scale=9), smooth=False)
+    # plinth, walls
+    loft([(0, X + .10, Y + .10), (.09, X + .08, Y + .08), (Z0, X + .06, Y + .06)], plinth, sq=9, seg=48, sub=2)
+    loft([(Z0 - .01, X, Y), (Z0 + H * .5, X - .012, Y - .012), (Z0 + H, X - .02, Y - .02)], mud, sq=14, seg=64, sub=3)
+    loft([(Z0, X + .008, Y + .008), (Z0 + .13, X + .002, Y + .002)], mat('#b0603a', .95, noise=.12, scale=9), sq=14, seg=64, sub=1)   # red earth dado
+    # posts and beams
+    for x in (-1, -.33, .33, 1):
+        for y in (-1, 1):
+            rod((x * X * 1.03, y * Y * 1.05, Z0 - .03), (x * X * 1.0, y * Y * 1.02, Z0 + H + .03), .034, wood, r2=.028)
+    for y in (0,):
+        rod((X * 1.05, y, Z0 - .03), (X * 1.0, y, Z0 + H + .03), .034, wood, r2=.028)
+    for y in (-1, 1): rod((-X - .10, y * Y * 1.03, Z0 + H), (X + .10, y * Y * 1.03, Z0 + H), .03, wood)
+    for x in (-1, 1): rod((x * X * 1.02, -Y - .10, Z0 + H + .02), (x * X * 1.02, Y + .10, Z0 + H + .02), .03, wood)
+    for k in range(9):   # rafter ends under the eaves
+        x = -X - .05 + k * (2 * X + .1) / 8
+        rod((x, -Y, Z0 + H + .05), (x, -Y - .20, Z0 + H - .03), .016, wood)
+    for k in range(8):
+        y = -Y - .05 + k * (2 * Y + .1) / 7
+        rod((X, y, Z0 + H + .05), (X + .20, y, Z0 + H - .03), .016, wood)
+    # door in the left-hand wall (-Y): dark opening, planks standing ajar, frame, step
+    fy = -Y - .005
+    box(.27, .03, .68, (0, fy, Z0 + .34), dark)
+    for x in (-.155, .155): box(.045, .07, .72, (x, fy - .01, Z0 + .36), wood)
+    box(.40, .08, .05, (0, fy - .01, Z0 + .72), wood)
+    dj = joint(None, (-.13, fy - .02, Z0 + .01)); dj.rotation_euler = (0, 0, R(-38))
+    for k in range(5): box(.046, .02, .66, (.026 + k * .049, 0, .33), mat(['#8a5a30', '#7a4d28', '#936236'][k % 3], .8, noise=.2, scale=18, grain=(3, 3, .4)), dj)
+    for z in (.12, .54): box(.24, .03, .03, (.125, -.008, z), wood, dj)
+    box(.42, .16, .06, (0, fy - .15, .05), mat('#a99a80', .9, noise=.2, scale=12)); box(.36, .10, .05, (0, fy - .08, .10), mat('#b8a98e', .9, noise=.2, scale=12))
+    # window in the right-hand wall (+X) with lattice and a propped mat
+    fx = X + .002
+    box(.03, .22, .19, (fx - .008, -.25, Z0 + .48), dark)
+    for y in (-.36, -.14): box(.05, .03, .24, (fx, y, Z0 + .48), wood)
+    for z in (.37, .59): box(.05, .26, .03, (fx, -.25, Z0 + z), wood)
+    for y in (-.30, -.25, -.20): rod((fx + .012, y, Z0 + .38), (fx + .012, y, Z0 + .58), .008, wood)
+    # rows of white dots painted on the wall
+    white = mat('#f6ecd6', .9)
+    for k in range(9): ball(.012, white, None, (fx - .006, .06 + k * .048, Z0 + .20 + .02 * math.sin(k * 1.6)), (.4, 1, 1), seg=8)
+    for k in range(4):
+        for s in (-1, 1): ball(.012, white, None, (s * (.25 + k * .055), fy + .006, Z0 + .20 + .02 * math.sin(k * 1.6)), (1, .4, 1), seg=8)
+    # thatch: straw bundles in overlapping courses over a hipped frame
+    ez, rz, ex, ey, rl = Z0 + H - .03, Z0 + H + .64, X + .20, Y + .20, .30     # eaves, ridge, half sizes, half ridge length
+    core = [(-ex + .05, -ey + .05, ez), (ex - .05, -ey + .05, ez), (ex - .05, ey - .05, ez), (-ex + .05, ey - .05, ez), (-rl, 0, rz - .05), (rl, 0, rz - .05)]
+    mesh(core, [(0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4), (3, 2, 1, 0)], mat('#5b431f', 1), smooth=False)
+    V, F, C = [], [], []
+    tones = ['#d9b25a', '#c99c45', '#e6c673', '#b98a3a', '#cfa650', '#a87a34']
+    def edge(q, side):   # two ends of a horizontal course at height fraction q on each roof face
+        x, y = ex + (rl - ex) * q, ey * (1 - q); z = ez + (rz - ez) * (q + .16 * math.sin(math.pi * q) * -.55)
+        return {'S': ((-x, -y, z), (x, -y, z)), 'E': ((x, -y, z), (x, y, z)), 'N': ((x, y, z), (-x, y, z)), 'W': ((-x, y, z), (-x, -y, z))}[side]
+    courses = 11
+    for side in 'NWSE':
+        for ci in range(courses):
+            q0, q1 = ci / courses, min(1, (ci + 1.9) / courses)
+            a0, b0 = map(Vector, edge(q0, side)); a1, b1 = map(Vector, edge(q1, side))
+            nb = max(3, int((b0 - a0).length / .020))
+            layer = .035 + .012 * (ci % 2)
+            nrm = (b0 - a0).cross(a1 - a0).normalized()
+            for k in range(nb + 1):
+                t = min(1, max(0, (k + rnd.uniform(-.4, .4)) / nb)); lo, hi = a0.lerp(b0, t), a1.lerp(b1, t)
+                dn = (lo - hi).normalized(); lo = lo + dn * rnd.uniform(0, .045); w = rnd.uniform(.010, .019)
+                sidev = (b0 - a0).normalized() * w; up = nrm * (layer + rnd.uniform(-.006, .012)); i0 = len(V)
+                V += [lo - sidev + up * .75, lo + up * 1.35, lo + sidev + up * .75, hi - sidev * .8 + up * .1, hi + up * .5, hi + sidev * .8 + up * .1]
+                F += [(i0, i0 + 1, i0 + 4, i0 + 3), (i0 + 1, i0 + 2, i0 + 5, i0 + 4), (i0, i0 + 2, i0 + 1)]
+                g = rnd.uniform(.8, 1.12); base = [x * g for x in lin(rnd.choice(tones))]
+                C += [[x * .62 for x in base]] * 3 + [base] * 3 if False else [base] * 6
+    mesh(V, F, mat('#ffffff', .95, vcol=True), cols=C, smooth=False)
+    # ridge roll bound with rope, crossed poles at each end
+    tube([(-rl - .10 + k * (2 * rl + .2) / 14, 0, rz + .015 + .012 * abs(k - 7) / 7) for k in range(15)], .062, mat('#b88a3c', .95, noise=.35, scale=30, grain=(.4, 4, 4)))
+    for k in range(6):
+        x = -rl - .04 + k * (2 * rl + .08) / 5
+        tube([(x, .068 * math.cos(a), rz + .018 + .068 * math.sin(a)) for a in (2 * math.pi * i / 14 for i in range(14))], .011, mat('#5e3b1d', .9), closed=True)
+    for x in (-rl - .09, rl + .09):
+        for s in (-1, 1): rod((x, -s * .11, rz - .10), (x, s * .12, rz + .17), .015, wood, r2=.010)
+    # team pennant on a pole by the door
+    team = mat(TEAM, .8)
+    rod((-.42, -Y - .24, 0), (-.42, -Y - .24, .98), .014, wood); ball(.026, mat('#e0a838', .3, .75), None, (-.42, -Y - .24, 1.0))
+    V = []; nn = 8
+    for i in range(nn + 1):
+        for z in (.94, .70): V.append((-.42 + .30 * i / nn, -Y - .24 + .03 * math.sin(i * 1.1), z - (z - .82) * (i / nn) * .8))
+    mesh(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(nn)], team)
+    # water pots, firewood, basket of grain
+    def pot(x, y, s, m=clay):
+        loft([(0, .045 * s, .045 * s), (.05 * s, .085 * s, .085 * s), (.11 * s, .078 * s, .078 * s), (.145 * s, .040 * s, .040 * s), (.175 * s, .055 * s, .055 * s)], m, None, (x, y, .01), sub=4)
+        ball(.040 * s, dark, None, (x, y, .01 + .172 * s), (1, 1, .2), seg=12)
+        tube([(x + .083 * s * math.cos(a), y + .083 * s * math.sin(a), .01 + .085 * s) for a in (2 * math.pi * i / 18 for i in range(18))], .006 * s, white, closed=True)
+    pot(.72, -.70, 1.15); pot(.88, -.58, .85, mat('#9a4524', .7)); pot(.56, -.80, .8)
+    for r, cnt in ((0, 5), (1, 4), (2, 3)):
+        for k in range(cnt):
+            y = .12 + (k + r * .5) * .088; z = .055 + r * .075
+            rod((.70, y, z), (.92 + rnd.uniform(-.03, .03), y, z), .042, mat(['#7a4d28', '#6a4122', '#8a5a32'][(k + r) % 3], .9, noise=.3, scale=14))
+            ball(.036, mat('#d8b27a', .9), None, (.925, y, z), (.25, 1, 1), seg=10)
+
+
+
 
 def grow(fn, k):
     """A model drawn in smaller units, enlarged k times."""

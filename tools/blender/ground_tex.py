@@ -5,7 +5,7 @@ Each picture is 512 x 256 pixels and repeats in both directions: everything is s
 """
 from kit import *
 import kit
-W, H = 512, 256
+W, H = fit(512, 256)
 LU, LV = W / PPU, H / (PPU * .5)        # the patch in map units: across the screen, and away from the viewer
 RT, FW = np.array([.70711, .70711, 0]), np.array([-.70711, .70711, 0])
 rng = np.random.default_rng(11)
@@ -183,7 +183,7 @@ def go(name):
     MAKE[name](); a = shot(W, H); rgb = a[..., :3].reshape(H, SS, W, SS, 3).mean((1, 3))
     print('covered', (a[..., 3] > 250).mean()); cov = np.ones((H, W), np.float32); m = float(os.environ.get('SHARP', .55))
     blur = sum(np.roll(rgb, (y, x), (0, 1)) for y in (-1, 0, 1) for x in (-1, 0, 1)) / 9; rgb = np.clip(rgb + m * (rgb - blur), 0, 255)
-    im = Image.fromarray(rgb.astype(np.uint8)).quantize(40, method=Image.MEDIANCUT, kmeans=2, dither=0); im.save(os.path.join(OUT, name + '.png'), optimize=True)
+    im = Image.fromarray(rgb.astype(np.uint8)).quantize(64, method=Image.MEDIANCUT, kmeans=2, dither=0); im.save(os.path.join(OUT, name + '.png'), optimize=True)
     if os.path.exists(TMP): os.remove(TMP)
     print('done', name, rgb.mean((0, 1)).round())
 

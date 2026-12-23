@@ -12,9 +12,9 @@ The camera looks from +X -Y, so the visible faces are +X (drawn on the right) an
 """
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
-from pixel_art import *
-from pixel_art import OUT, WHAT, SPR, TMP
-import pixel_art as pa, shutil, glob
+from core import *
+from core import OUT, WHAT, SPR, TMP
+import core as pa, shutil, glob
 
 
 def colours(im):
@@ -28,22 +28,23 @@ def run(things):
     if WHAT not in things: sys.exit('unknown: %s (have %s)' % (WHAT, ', '.join(things)))
     t = things[WHAT]; pa.rnd.seed(t.get('seed', 4)); n = t.get('size', 1)
     W = int(n * 64 + t.get('side', 90)); W += W % 2; up, down = t.get('up', 150), n * 16 + 40; H = int(up + down); H += H % 2; AX, AY = W // 2 - 14, int(up)   # room on the right for the shadow
+    W, H, AX, AY = fit(W, H, AX, AY)
     g = scene(W, H, AX, AY); s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 24)); s.render.threads_mode = 'FIXED'; s.render.threads = 1
     t['fn']()
     rgb, cov, sh = render_layers(g, W, H); rgb, s = crisp(rgb, cov)
-    im = sprite(rgb, s, sh, palette_of([(rgb, s)], t.get('colours', 56))); b = im.getchannel('A').getbbox()
+    im = sprite(rgb, s, sh, palette_of([(rgb, s)], t.get('colours', 72))); b = im.getchannel('A').getbbox()
     if b[0] == 0 or b[1] == 0 or b[2] == W or b[3] == H: print('CLIPPED at the frame edge', b, 'of', (W, H), '- raise side= or up=')
-    im = im.crop(b); im.save(os.path.join(OUT, WHAT + '.png'), optimize=True)
-    json.dump({'group': t.get('group') or ('nodes' if t.get('node') else 'buildings'), 'entry': {'file': WHAT + '.png', 'pixel': 1, 'w': im.width, 'h': im.height, 'ax': AX - b[0], 'ay': AY - b[1]}}, open(os.path.join(OUT, WHAT + '.json'), 'w'))
+    im = im.crop(b); save_png(im, os.path.join(OUT, WHAT + '.png'))
+    json.dump({'group': t.get('group') or ('nodes' if t.get('node') else 'buildings'), 'entry': {'file': WHAT + '.png', 'pixel': DENS, 'w': im.width, 'h': im.height, 'ax': AX - b[0], 'ay': AY - b[1]}}, open(os.path.join(OUT, WHAT + '.json'), 'w'))
     # preview: on grass with the plot outlined and a soldier for scale, three times enlarged
-    pw, ph = im.width + 130, im.height + 50; v = Image.new('RGBA', (pw, ph), (98, 128, 58, 255)); ax, ay = 40 + AX - b[0], 20 + AY - b[1]
+    n *= DENS; pw, ph = im.width + 160, im.height + 60; v = Image.new('RGBA', (pw, ph), (98, 128, 58, 255)); ax, ay = 40 + AX - b[0], 20 + AY - b[1]
     from PIL import ImageDraw
     ImageDraw.Draw(v).polygon([(ax, ay - 16 * n), (ax + 32 * n, ay), (ax, ay + 16 * n), (ax - 32 * n, ay)], outline=(170, 190, 110, 255))
     v.alpha_composite(colours(im), (40, 20))
-    man = Image.open(os.path.join(SPR, 'swordsman.png')); f = json.load(open(os.path.join(SPR, 'manifest.json')))['units']['swordsman']['frames'][30]
-    man = colours(man.crop((f[0], f[1], f[0] + f[2], f[1] + f[3]))); k = 1 if f[3] < 66 else .88
+    man = Image.open(os.path.join(SPR, 'swordsman.png')); f = json.load(open(os.path.join(SPR, 'manifest.json')))['units']['swordsman']; old = f['pixel']; f = f['frames'][30]
+    man = colours(man.crop((f[0], f[1], f[0] + f[2], f[1] + f[3]))); f = [round(x * DENS / old) for x in f]; man = man.resize((f[2], f[3]), 0)
     v.alpha_composite(man, (min(pw - f[2], int(ax + 20 * n)), min(ph - f[3], int(ay + 12 * n + 14 - f[5]))))
-    v.resize((pw * 3, ph * 3), 0).convert('RGB').save(os.path.join(OUT, WHAT + '_view.png')); print('done', WHAT, im.size)
+    v.resize((pw * 2, ph * 2), 0).convert('RGB').save(os.path.join(OUT, WHAT + '_view.png')); print('done', WHAT, im.size)
     if os.path.exists(TMP): os.remove(TMP)
 
 
