@@ -12,11 +12,12 @@ from core import *
 from core import OUT, WHAT, SPR, TMP
 from people import *
 from mounted import Mounted
+from bury import bury
 
 MOUNTED = ('horseman', 'chariot', 'elephant')
 SW, SH, SAX, SAY = fit(*((320, 280, 154, 184) if any(k in WHAT for k in MOUNTED) else (192, 168, 92, 108)))
 DIRS = list(range(8))
-AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.92, .88, .80), .25), 4: ((.96, .95, .92), .1)}   # rot frame: tint, greying
+AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.97, .91, .79), .12), 4: ((.90, .81, .65), .08)}   # rot frame: tint, greying
 
 
 def render_dir(kind, d):
@@ -27,7 +28,9 @@ def render_dir(kind, d):
         anim, i, n, item, keys = fr[f]
         if kind in MOUNTED: J.pose(anim, i, n, d)
         else: apply(J, frame_pose(kind, anim, i, n, keys), d, anim, i, item)
+        undo = bury(kind, i - 3, g) if anim == 'rot' and i >= 3 else None
         rgb, cov, sh = render_layers(g, SW, SH); rgb, s = crisp(rgb, cov)
+        if undo: undo()
         if anim == 'rot':
             t = team_of(rgb); blood = (rgb[..., 0] > 2.6 * rgb[..., 1]) & (rgb[..., 0] > 2.6 * rgb[..., 2])
             if i in AGE:

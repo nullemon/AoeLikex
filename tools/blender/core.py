@@ -8,10 +8,11 @@ OUT, WHAT = os.path.abspath(sys.argv[1]), sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
 TMP = os.path.join(OUT, '_px%d.png' % os.getpid())
 R = math.radians
-DENS = float(os.environ.get('DENS', 1.5))    # sprite pixels per map pixel: higher is finer, lower is chunkier
+DENS = float(os.environ.get('DENS', 2))    # sprite pixels per map pixel: higher is finer, lower is chunkier
 PPU = 45.2548 * DENS     # sprite pixels per tile side: the game's tile is 64x32 map pixels
 SS = 3             # render this many times larger, then reduce
 TEAM = '#ff00ff'
+INK = .62          # strength of the dark line where one part passes in front of another
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SPR = os.path.join(ROOT, 'assets', 'sprites')
 rnd = random.Random(4)
@@ -40,11 +41,12 @@ def scene(w, h, ax, ay, ppu=PPU):
     wd = bpy.data.worlds.new('w'); s.world = wd
     wd.use_nodes = True
     bg = next(n for n in wd.node_tree.nodes if n.type == 'BACKGROUND')
-    bg.inputs[0].default_value = (.92, .92, 1, 1); bg.inputs[1].default_value = .55
-    for d, e, col, sh in (((-.35, -.75, 1.25), 4.4, (1, .93, .8), True), ((1, .1, .5), .7, (.7, .8, 1), False)):
+    bg.inputs[0].default_value = (.92, .92, 1, 1); bg.inputs[1].default_value = .42
+    for d, e, col, sh in (((-.35, -.75, 1.25), 5.2, (1, .92, .76), True), ((1, .1, .5), .55, (.6, .75, 1), False), ((-.9, .9, .75), 2.6, (.85, .92, 1), True)):
         l = bpy.data.lights.new('sun', 'SUN'); l.energy, l.color, l.angle, l.use_shadow = e, col, R(3), sh
         o = bpy.data.objects.new('sun', l); s.collection.objects.link(o)
         o.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler()
+        if e == 2.6: o.name = 'rim'      # light from behind, only for the figure: it draws a bright edge along the top
     right, up, view = Vector((.7071, .7071, 0)), Vector((-.35355, .35355, .86603)), Vector((-.61237, .61237, -.5))
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = max(w, h) / ppu; cam.clip_end = 200
     co = bpy.data.objects.new('c', cam); s.collection.objects.link(co); s.camera = co
@@ -234,14 +236,53 @@ def shot(w, h):
     return np.array(Image.open(TMP).convert('RGBA')).astype(np.float32)
 
 
+def relief(w, h):
+    """How the model is shaped, seen from the camera: hollows (ambient occlusion), depth, and how far each surface turns away."""
+    s = bpy.context.scene; m = bpy.data.materials.get('relief')
+    if not m:
+        m = bpy.data.materials.new('relief'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+        o, e, c = N.new('ShaderNodeOutputMaterial'), N.new('ShaderNodeEmission'), N.new('ShaderNodeCombineColor')
+        ao, cam, geo, dot = N.new('ShaderNodeAmbientOcclusion'), N.new('ShaderNodeCameraData'), N.new('ShaderNodeNewGeometry'), N.new('ShaderNodeVectorMath')
+        ao.samples = 6; ao.inputs['Distance'].default_value = .22; dot.operation = 'DOT_PRODUCT'
+        L.new(geo.outputs['Normal'], dot.inputs[0]); L.new(geo.outputs['Incoming'], dot.inputs[1])
+        L.new(ao.outputs['AO'], c.inputs[0]); L.new(cam.outputs['View Z Depth'], c.inputs[1]); L.new(dot.outputs['Value'], c.inputs[2])
+        L.new(c.outputs[0], e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
+    vl, c, f = s.view_layers[0], s.cycles, s.render.image_settings; n = c.samples; p = TMP[:-3] + 'exr'
+    vl.material_override = m; c.samples = 5; f.file_format = 'OPEN_EXR'; f.color_depth = '32'; s.render.filepath = p
+    bpy.ops.render.render(write_still=True)
+    vl.material_override = None; c.samples = n; f.file_format = 'PNG'; f.color_depth = '8'
+    im = bpy.data.images.load(p); im.colorspace_settings.name = 'Non-Color'; a = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im)
+    a = a.reshape(h * SS, w * SS, 4)[::-1]; k = np.maximum(a[..., 3:], 1e-3)
+    return np.where(a[..., 3:] > .3, a[..., :3] / k, np.array([1, 999, 1])), a[..., 3]
+
+
+def deepen(a, w, h):
+    """Carve depth and colour into the flat render: dark hollows, an ink line behind every nearer part, rounded edges, rich colour."""
+    rgb = a[..., :3]; (g, cov) = relief(w, h); ao, z, face = g[..., 0], g[..., 1], np.abs(g[..., 2]); t = team_of(rgb)
+    line = np.zeros(z.shape, np.float32)
+    for k in range(1, SS + 1):
+        for dy, dx in ((0, k), (0, -k), (k, 0), (-k, 0)):
+            n = np.roll(z, (dy, dx), (0, 1)); line = np.maximum(line, np.clip((z - n - .035) / .05, 0, 1) * (n < 900) * (z < 900))
+    crease = np.zeros(z.shape, np.float32)
+    for dy, dx in ((0, 1), (1, 0)): crease = np.maximum(crease, np.clip((abs(np.roll(face, (dy, dx), (0, 1)) - face) - .12) / .3, 0, 1) * (cov > .5))
+    hollow = np.clip(ao, 0, 1) ** 1.35
+    light = (.30 + .70 * hollow) * (.74 + .26 * np.clip(face * 1.5, 0, 1)) * (1 - INK * line) * (1 - INK * .5 * crease)
+    L = rgb @ np.array([.3, .59, .11]); v = L / 255; c = v + .55 * v * (1 - v) * (2 * v - .72)       # more contrast around the middle
+    grade = rgb * (np.clip(c, 0, 1) / np.maximum(v, 1e-3))[..., None]; M = grade @ np.array([.3, .59, .11])
+    grade = M[..., None] + (grade - M[..., None]) * 1.32
+    dark = np.clip(1 - v * light * 2.4, 0, 1)[..., None]; grade = grade * (1 - dark * np.array([.03, .05, -.05]))                # shadows lean cool, light leans warm
+    out = np.where(t[..., None], rgb, grade) * light[..., None] * 1.16
+    return np.concatenate([np.clip(out, 0, 255), a[..., 3:]], -1)
+
+
 def render_layers(ground, w, h):
     """The model alone, then the shadow alone, each already reduced to sprite pixels."""
     ground.hide_render = True
-    a = shot(w, h)
-    ground.hide_render = False
+    a = deepen(shot(w, h), w, h)
+    ground.hide_render = False; rim = bpy.data.objects['rim']; rim.hide_render = True
     c = bpy.context.scene.cycles; n = c.samples; c.samples = 4   # a hard-edged shadow needs very few
     r_ = bpy.context.scene.render; r_.resolution_percentage = 50
-    b = shot(w, h); c.samples = n; r_.resolution_percentage = 100
+    b = shot(w, h); c.samples = n; r_.resolution_percentage = 100; rim.hide_render = False
     b = b.repeat(2, 0).repeat(2, 1)     # half size is plenty for a flat shadow, and four times quicker
     solid = a[..., 3:] / 255
     sh = np.where(a[..., 3] < 8, b[..., 3] / 255, 0)
