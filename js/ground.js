@@ -1,10 +1,13 @@
-// Paints the land and water as pixels: a few flat shades per surface, with natural, uneven edges between them.
+// Paints the land and water. Every surface is a repeating pixel texture (tools/blender/ground_tex.py); this file
+// decides which one shows at each pixel, with ragged edges where they meet, and scatters small plants and stones.
+// Water is left partly see-through: the renderer draws the moving water underneath, so the bed shows in the shallows.
 import { TILE_W, TILE_H } from './data.js';
-import { LOOK } from './looks.js';
+import { LOOK, LOOKS } from './looks.js';
 import { T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
 
-const HW = TILE_W / 2, HH = TILE_H / 2, NS = 256;
-let noise = null; // tiling textures: broad patches, small patches, single-pixel grain
+const HW = TILE_W / 2, HH = TILE_H / 2, NS = 256, TW = 512, TH = 256;
+export const GROUND_FILES = ['grass', 'drygrass', 'dirt', 'forest', 'sand', 'riverbed', 'water'];
+let noise = null, tex = null;
 
 function makeNoise() {
   const rnd = mulberry32(77), grain = new Float32Array(NS * NS);
@@ -19,50 +22,131 @@ function makeNoise() {
     }
     return out;
   };
-  return { broad: smooth(64), mid: smooth(16), fine: smooth(4), grain };
+  return { broad: smooth(32), mid: smooth(16), fine: smooth(4), grain };
 }
 
-const shades = (base, ks) => ks.map((k) => base.map((c) => Math.min(255, Math.round(c * k))));
+export function setGroundImages(imgs) {
+  tex = {};
+  for (const k of GROUND_FILES) {
+    const c = document.createElement('canvas'); c.width = TW; c.height = TH;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(imgs[k], 0, 0);
+    tex[k] = x.getImageData(0, 0, TW, TH).data;
+  }
+}
+
+// What each tile is like, spread a little into its neighbours. Kept with the map.
+export function groundFields(map) {
+  if (map.ground) return map.ground;
+  const N = map.size, T = map.terrain, n = N * N, F = { wet: new Float32Array(n), ford: new Float32Array(n), dirt: new Float32Array(n), wood: new Float32Array(n), worn: new Float32Array(n), decor: [] };
+  const trees = new Float32Array(n), taken = new Uint8Array(n);
+  for (const o of map.nodes) { taken[o.j * N + o.i] = 1; if (o.type === 'tree') trees[o.j * N + o.i] = 1; }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i, t = T[k];
+    F.wet[k] = t === T_WATER || t === T_FORD ? 1 : 0; F.ford[k] = t === T_FORD ? 1 : 0; F.dirt[k] = t === T_DIRT ? 1 : 0;
+    let s = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (map.inside(i + a, j + b)) s += trees[(j + b) * N + i + a] * (a || b ? 0.16 : 0.75);
+    F.wood[k] = Math.min(1, s);
+  }
+  map.ground = F;
+  scatter(map, F, taken);
+  return F;
+}
+
+// Small plants and stones, always in the same places for the same map.
+function scatter(map, F, taken) {
+  const N = map.size, rnd = mulberry32(N * 31 + map.nodes.length), one = (...a) => a[Math.floor(rnd() * a.length)];
+  const wetAt = (i, j) => (map.inside(i, j) ? F.wet[j * N + i] : 0);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i, r = rnd(), x = i + 0.2 + rnd() * 0.6, y = j + 0.2 + rnd() * 0.6;
+    const meadow = Math.sin(i * 0.55 + 2) * Math.sin(j * 0.6 + i * 0.2) > 0.45; // flowers keep together
+    let near = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) near += wetAt(i + a, j + b);
+    let name = null;
+    if (F.ford[k]) name = null;
+    else if (F.wet[k]) { if (near < 9 && r < 0.30) name = r < 0.17 ? one('reeds1', 'reeds2') : one('lotus', 'pads', 'pads'); }
+    else if (near && F.dirt[k]) { if (r < 0.16) name = one('reeds2', 'tuft2', 'tuft1'); else if (r < 0.20) name = 'rocks1'; }
+    else if (taken[k] && F.wood[k] < 0.5) name = null;
+    else if (F.wood[k] > 0.4) { if (r < 0.42) name = one('fern', 'fern', 'fern', 'shrub', 'tuft2'); else if (r < 0.47) name = 'log1'; }
+    else if (F.dirt[k]) { if (r < 0.10) name = one('dry1', 'dry2'); else if (r < 0.115) name = 'rocks1'; }
+    else if (meadow && r < 0.34) name = one('flowerA', 'flowerB', 'tuft1', 'tuft2');
+    else if (r < 0.15) name = one('tuft1', 'tuft2', 'tuft2', 'dry1', 'dry2');
+    else if (r < 0.165) name = 'shrub'; else if (r < 0.173) name = one('rocks1', 'rocks2'); else if (r < 0.177) name = 'mound';
+    if (name) F.decor.push({ name, i, j, sx: Math.round((x - y) * HW), sy: Math.round((x + y) * HH) });
+  }
+  F.decor.sort((a, b) => a.sy - b.sy);
+}
+
+// Earth is trodden bare around these buildings. Returns the tiles that changed, as [i, j] pairs.
+export function wearGround(map, buildings) {
+  const F = groundFields(map), N = map.size, w = new Float32Array(N * N), out = [];
+  for (const b of buildings) {
+    const h = b.size / 2, i0 = Math.round(b.x - h), j0 = Math.round(b.y - h);
+    for (let j = j0 - 1; j <= j0 + b.size; j++) for (let i = i0 - 1; i <= i0 + b.size; i++) {
+      if (!map.inside(i, j)) continue;
+      const rim = i < i0 || j < j0 || i >= i0 + b.size || j >= j0 + b.size, k = j * N + i;
+      w[k] = Math.max(w[k], rim ? 0.42 : 1);
+    }
+  }
+  for (let k = 0; k < w.length; k++) if (w[k] !== F.worn[k]) out.push([k % N, Math.floor(k / N)]);
+  F.worn = w;
+  return out;
+}
+
+const lit = (now, base) => now.map((c, n) => c / base[n]);
 
 // Fill a w x h image whose top-left pixel is the map-screen point (x0, y0).
-export function paintGround(ctx, map, x0, y0, w, h) {
+export function paintGround(ctx, map, x0, y0, w, h, sprites) {
   noise = noise || makeNoise();
-  const { broad, mid, fine, grain } = noise, N = map.size, T = map.terrain;
-  const pal = {
-    grass: shades(LOOK.grass, [0.80, 0.88, 0.95, 1.02, 1.10, 1.18]),
-    dirt: shades(LOOK.dirt, [0.80, 0.88, 0.95, 1.01, 1.07, 1.14]),
-    bank: shades([156, 132, 88], [0.72, 0.84, 0.94, 1.0, 1.06, 1.12]),
-    water: shades([50, 104, 140], [0.78, 0.86, 0.93, 1.0, 1.08, 1.18]),
-    ford: shades([112, 146, 142], [0.78, 0.87, 0.94, 1.0, 1.08, 1.18]),
-  };
-  const id = ctx.createImageData(w, h), d = id.data;
-  const at = (i, j) => T[Math.max(0, Math.min(N - 1, j)) * N + Math.max(0, Math.min(N - 1, i))];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const sx = x + x0, sy = y + y0, wx = (sy / HH + sx / HW) / 2, wy = (sy / HH - sx / HW) / 2;
-    if (wx < -0.05 || wy < -0.05 || wx > N + 0.05 || wy > N + 0.05) continue;
-    const a = (sx & 255) + ((sy * 2) & 255) * NS, b = ((sx + 91) & 255) + ((sy * 2 + 37) & 255) * NS, g = grain[(sx & 255) + (sy & 255) * NS];
-    // how much of the ground around this point is wet, deep or bare
-    const i = Math.floor(wx - 0.5), j = Math.floor(wy - 0.5), u = wx - 0.5 - i, v = wy - 0.5 - j;
-    let wet = 0, ford = 0, dirt = 0;
-    for (let q = 0; q < 4; q++) {
-      const t = at(i + (q & 1), j + (q >> 1)), k = (q & 1 ? u : 1 - u) * (q >> 1 ? v : 1 - v);
-      if (t === T_WATER) wet += k; else if (t === T_FORD) { wet += k; ford += k; } else if (t === T_DIRT) dirt += k;
+  const F = groundFields(map), { broad, mid, fine, grain } = noise, N = map.size, { wet, ford, dirt, wood, worn } = F;
+  const gTint = lit(LOOK.grass, LOOKS.classic.grass), dTint = lit(LOOK.dirt, LOOKS.classic.dirt), none = [1, 1, 1];
+  // land overlaps the next piece by a pixel so no gap shows; water must not, or the overlap would look darker
+  const C = (h - 2) / TILE_H, ci = Math.round(((y0 + 1) / HH + (x0 + w / 2) / HW) / 2 / C), cj = Math.round(((y0 + 1) / HH - (x0 + w / 2) / HW) / 2 / C);
+  const id = ctx.createImageData(w, h), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2;
+  for (let y = 0; y < h; y++) {
+    const sy = y + y0, half = w / 2 * (1 - Math.abs(sy - midY) / (h / 2)) + 4;
+    for (let x = Math.max(0, Math.floor(midX - half - x0)), xe = Math.min(w, Math.ceil(midX + half - x0)); x < xe; x++) {
+      const sx = x + x0, wx = (sy / HH + sx / HW) / 2, wy = (sy / HH - sx / HW) / 2;
+      const a = (sx & 255) + ((sy * 2) & 255) * NS, b = ((sx + 91) & 255) + ((sy * 2 + 37) & 255) * NS;
+      const big = broad[((sx >> 2) & 255) + ((sy >> 1) & 255) * NS], g = grain[(sx & 255) + (sy & 255) * NS];
+      // the four nearest tiles, weighted
+      const fi = wx - 0.5, fj = wy - 0.5, i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j;
+      const i0 = i < 0 ? 0 : i >= N ? N - 1 : i, i1 = i + 1 < 0 ? 0 : i + 1 >= N ? N - 1 : i + 1, j0 = (j < 0 ? 0 : j >= N ? N - 1 : j) * N, j1 = (j + 1 < 0 ? 0 : j + 1 >= N ? N - 1 : j + 1) * N;
+      const p = j0 + i0, q = j0 + i1, r = j1 + i0, s = j1 + i1, kp = (1 - u) * (1 - v), kq = u * (1 - v), kr = (1 - u) * v, ks = u * v;
+      const W = wet[p] * kp + wet[q] * kq + wet[r] * kr + wet[s] * ks;
+      const wob = (mid[b] - 0.5) * 0.7 + (fine[b] - 0.5) * 0.3, t = ((sy & 255) * TW + (sx & 511)) * 4, n = (y * w + x) * 4;
+      const edge = W + wob * 0.5 + (g - 0.5) * 0.03;
+      let src, o = t, k = 0.90 + big * 0.2, tint = none, alpha = 255;
+      if (edge > 0.5) {
+        if (Math.floor((wx + 0.012) / C) !== ci || Math.floor((wy + 0.004) / C) !== cj) continue;
+        const fo = ford[p] * kp + ford[q] * kq + ford[r] * kr + ford[s] * ks, dep = Math.min(1, (edge - 0.5) * 2.1), ff = Math.max(0, Math.min(1, (fo - wob * 0.4 - 0.25) * 2));
+        src = tex.riverbed;
+        // the bed fades with depth; a ford stays shallow all the way across
+        const clear = Math.max(1 - dep * 1.5, ff * (0.50 + mid[a] * 0.30), 0);
+        const deep = 1 - clear, foam = edge < 0.525 + fine[a] * 0.03 && g > 0.3;
+        d[n] = src[o] * 0.80 * clear + 8 * deep; d[n + 1] = src[o + 1] * 0.88 * clear + 38 * deep; d[n + 2] = src[o + 2] * 0.92 * clear + 62 * deep;
+        d[n + 3] = 255 * (clear * 0.80 + deep * (0.12 + 0.26 * dep));
+        if (foam) { d[n] = 214; d[n + 1] = 226; d[n + 2] = 216; d[n + 3] = 190; }
+        continue;
+      }
+      const D = Math.max(dirt[p] * kp + dirt[q] * kq + dirt[r] * kr + dirt[s] * ks, worn[p] * kp + worn[q] * kq + worn[r] * kr + worn[s] * ks);
+      const V = wood[p] * kp + wood[q] * kq + wood[r] * kr + wood[s] * ks;
+      // bright blades of grass reach over the edge of bare ground, dark gaps between them let it in
+      const o2 = mid[a] + (g - 0.5) * 0.25 > 0.5 ? ((((sy + 101) & 255) * TW + ((sx + 217) & 511)) * 4) : t;
+      const blade = (tex.grass[o2 + 1] - 118) / 255 * 0.55, bare = D + wob * 0.75 - blade;
+      if (W > 0.04 && edge - blade * 0.5 > 0.24) {
+        src = tex.sand; k *= edge > 0.42 ? 0.66 : edge > 0.38 ? 0.8 : 0.94; // wet sand by the water
+      } else if (V + wob * 0.7 - blade > 0.42) { src = tex.forest; k *= 1.05; }
+      else if (bare > 0.52) { src = tex.dirt; tint = dTint; if (bare < 0.57) k *= 0.82; }
+      else if (bare > 0.27 || big + wob * 0.35 - blade * 0.6 > 0.74) { src = tex.drygrass; tint = gTint; o = o2; }
+      else { src = tex.grass; tint = gTint; o = o2; k *= 1.08 - V * 0.25; }
+      d[n] = src[o] * k * tint[0]; d[n + 1] = src[o + 1] * k * tint[1]; d[n + 2] = src[o + 2] * k * tint[2]; d[n + 3] = alpha;
     }
-    const wob = (mid[b] - 0.5) * 0.7 + (fine[b] - 0.5) * 0.35;
-    let set = pal.grass, s = broad[a] * 0.5 + mid[a] * 0.3 + g * 0.3 - 0.05;
-    const edge = wet + wob * 0.55;
-    if (edge > 0.5) {
-      set = ford > wet * 0.5 + wob * 0.3 ? pal.ford : pal.water;
-      s = set === pal.ford ? mid[a] * 0.5 + fine[b] * 0.5 + (g - 0.5) * 0.2 : broad[a] * 0.35 + mid[b] * 0.45 + (g - 0.5) * 0.12 + 0.1;
-      if (edge < 0.60) s += 0.3; // pale shallows along the bank
-    } else if (wet > 0.05 && edge > 0.27) { set = pal.bank; s = edge > 0.44 ? 0.1 + g * 0.2 : s; }
-    else if (dirt + wob * 0.8 > 0.5) set = pal.dirt;
-    let lv = Math.floor((s - 0.18) / 0.64 * 6); lv = lv < 0 ? 0 : lv > 5 ? 5 : lv;
-    if (set === pal.grass && g > 0.985) lv = 5; else if (set === pal.dirt && g > 0.988) lv = 0;
-    const c = set[lv], n = (y * w + x) * 4;
-    d[n] = c[0]; d[n + 1] = c[1]; d[n + 2] = c[2]; d[n + 3] = 255;
-    // a tuft is two pixels tall
-    if (set === pal.grass && g > 0.985 && y > 0) { const m = n - w * 4; d[m] = c[0]; d[m + 1] = c[1]; d[m + 2] = c[2]; }
   }
   ctx.putImageData(id, 0, 0);
+  for (const o of F.decor) {
+    if (o.sy < y0 - 60 || o.sy > y0 + h + 60 || o.sx < x0 - 60 || o.sx > x0 + w + 60 || F.worn[o.j * N + o.i] > 0.9) continue;
+    const m = sprites.man.decor[o.name];
+    ctx.drawImage(sprites.raw[m.file], o.sx - x0 - m.ax, o.sy - y0 - m.ay);
+  }
 }

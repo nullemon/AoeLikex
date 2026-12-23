@@ -1,7 +1,7 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
-import { paintGround } from './ground.js';
+import { paintGround, wearGround } from './ground.js';
 import { BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -101,6 +101,8 @@ export class Renderer {
     const top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
     const sMin = Math.floor(top / HH) - 2, sMax = Math.ceil(bottom / HH) + 2;
     const dMin = Math.floor(left / HW) - 2, dMax = Math.ceil(right / HW) + 2;
+    this.drawWater(ctx, map, game.time, left, right, top, bottom);
+    this.wear(game);
     this.drawTerrain(ctx, map, left, right, top, bottom);
     // glints drift over open water
     const explored = game.players[0].explored;
@@ -109,7 +111,7 @@ export class Renderer {
       if (i < 0 || j < 0 || i >= N || j >= N) continue;
       const idx = j * N + i, h = (idx * 7919) % 997, ph = (game.time * 0.35 + h / 997) % 1;
       if (map.terrain[idx] < T_WATER || !explored[idx] || ph > 0.45) continue;
-      ctx.fillStyle = 'rgba(205,230,238,' + (0.55 * Math.sin((ph / 0.45) * Math.PI)).toFixed(2) + ')';
+      ctx.fillStyle = 'rgba(205,230,238,' + (0.4 * Math.sin((ph / 0.45) * Math.PI)).toFixed(2) + ')';
       const gx = Math.round((i - j) * HW - 14 + (h % 23) + ph * 5), gy = Math.round((i + j + 1) * HH - 6 + (h % 11));
       ctx.fillRect(gx, gy, 5 + (h % 5), 1); ctx.fillRect(gx + 3, gy + 1, 4, 1);
     }
@@ -290,29 +292,70 @@ export class Renderer {
     if (this.miniT <= 0) { this.miniT = 0.2; this.drawMinimap(game); }
   }
 
+  // A hard-edged mask: anti-aliased edges would leave faint lines between the pieces.
+  diamond(w, h) {
+    if (this.mask) return this.mask;
+    const c = this.mask = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = w; c.height = h;
+    for (let y = 0; y < h; y++) { const r = Math.min(w / 2, Math.max(0, (h / 2 - Math.abs(y + 0.5 - h / 2)) * 2)); x.fillRect(w / 2 - r, y, r * 2, 1); }
+    return c;
+  }
+
+  // Two layers of ripples slide along the river at different speeds, under the painted land.
+  drawWater(ctx, map, time, left, right, top, bottom) {
+    const N = map.size, img = this.sprites.raw['../ground/water.png'];
+    if (this.riverMap !== map) { // the river's strip of the map, so that nothing is drawn where there is no water
+      let lo = Infinity, hi = -Infinity;
+      for (let k = 0; k < N * N; k++) if (map.terrain[k] >= T_WATER) { const s = k % N + Math.floor(k / N); lo = Math.min(lo, s); hi = Math.max(hi, s); }
+      this.riverMap = map; this.river = [(lo - 1) * HH, (hi + 3) * HH];
+    }
+    top = Math.max(top, this.river[0]); bottom = Math.min(bottom, this.river[1]);
+    if (top >= bottom) return;
+    if (!this.waterFill) this.waterFill = ctx.createPattern(img, 'repeat');
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(N * HW, N * HH); ctx.lineTo(0, 2 * N * HH); ctx.lineTo(-N * HW, N * HH); ctx.closePath(); ctx.clip();
+    for (const [vx, dy, a] of [[11, 0, 1], [-5, 97, 0.45]]) {
+      const x = Math.round(time * vx) % img.width, y = dy + Math.round(Math.sin(time * 0.7 + dy) * 1.5);
+      ctx.globalAlpha = a; ctx.fillStyle = this.waterFill; ctx.translate(x, y);
+      ctx.fillRect(left - x - 1, top - y - 1, right - left + 2, bottom - top + 2); ctx.translate(-x, -y);
+    }
+    ctx.restore();
+  }
+
+  // Bare earth spreads around the player's buildings; only the pieces it touches are painted again.
+  wear(game) {
+    const mine = game.ents.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && !e.def.walkable), key = mine.map((e) => e.id).join();
+    if (this.wornMap === game.map && this.wornKey === key) return;
+    this.wornMap = game.map; this.wornKey = key;
+    for (const [i, j] of wearGround(game.map, mine)) if (this.chunks && this.chunkMap === game.map) {
+      for (const a of [-1, 1]) for (const b of [-1, 1]) this.chunks.delete(((j + b) >> 3) * 64 + ((i + a) >> 3));
+    }
+  }
+
   // Land and water are painted once into 8x8-tile pieces and reused every frame.
   drawTerrain(ctx, map, left, right, top, bottom) {
     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
     if (this.chunkMap !== map) { this.chunks = new Map(); this.chunkMap = map; }
     this.chunkTick = (this.chunkTick || 0) + 1;
+    let painted = false;
     const was = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = this.k < 1;
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH;
-      if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) continue;
-      const key = cj * 64 + ci;
+      const seen = !(cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom), key = cj * 64 + ci;
       let ch = this.chunks.get(key);
+      if (!seen) { // paint one piece just outside the view when there is time, so scrolling stays smooth
+        if (ch || painted || this.chunkTick % 6 || cx + W < left || cx - W > right || cy + H * 1.5 < top || cy - H / 2 > bottom) continue;
+      }
       if (!ch) {
+        painted = true;
         const c = document.createElement('canvas');
         c.width = W + 2; c.height = H + 2;
         const x = c.getContext('2d');
-        paintGround(x, map, cx - W / 2 - 1, cy - 1, W + 2, H + 2);
+        paintGround(x, map, cx - W / 2 - 1, cy - 1, W + 2, H + 2, this.sprites);
         // keep only this piece's own diamond, plus a hair of overlap
         x.globalCompositeOperation = 'destination-in';
-        x.translate(W / 2 + 1 - cx, 1 - cy);
-        x.beginPath();
-        x.moveTo(cx, cy - 1); x.lineTo(cx + W / 2 + 1, cy + H / 2); x.lineTo(cx, cy + H + 1); x.lineTo(cx - W / 2 - 1, cy + H / 2);
-        x.closePath(); x.fill();
+        x.drawImage(this.diamond(W + 2, H + 2), 0, 0);
         ch = { c, used: 0 };
         this.chunks.set(key, ch);
         if (this.chunks.size > 48) {
@@ -322,6 +365,7 @@ export class Renderer {
         }
       }
       ch.used = this.chunkTick;
+      if (!seen) continue;
       ctx.drawImage(ch.c, cx - W / 2 - 1, cy - 1);
     }
     ctx.imageSmoothingEnabled = was;

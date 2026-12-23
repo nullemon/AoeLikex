@@ -155,11 +155,14 @@ def pebbles(n, colour, r0=.42, r1=.60, s=(.035, .07)):
 def wave(p): return math.sin(p.x * 7.1 + p.z * 3) * .5 + math.sin(p.y * 9.3 - p.z * 5.2 + 1) * .3 + math.sin(p.x * 17 + p.y * 13 + p.z * 11) * .2
 
 
-def stone():
+def paint_stone(p, n):
     a, b, c = lin('#a9a8a4'), lin('#8b8d94'), lin('#c2bdb0')
-    def paint(p, n):
-        w = wave(p); crack = abs(math.sin(p.x * 5 - p.y * 4 + p.z * 6 + w * 1.6)) < .07; k = (.66 + .30 * max(0, n.z)) * (.62 if crack else 1) * (.8 + .2 * min(1, p.z / .15))
-        return shade(c if w > .35 else b if w < -.35 else a, k)
+    w = wave(p); crack = abs(math.sin(p.x * 5 - p.y * 4 + p.z * 6 + w * 1.6)) < .07; k = (.66 + .30 * max(0, n.z)) * (.62 if crack else 1) * (.8 + .2 * min(1, p.z / .15))
+    return shade(c if w > .35 else b if w < -.35 else a, k)
+
+
+def stone():
+    paint = paint_stone
     for size, at, cuts, turn, lean in (((.36, .30, .92), (-.12, .16), 11, .4, (.08, 0)), ((.28, .25, .60), (.27, .20), 10, 1.2, (.06, .05)), ((.26, .24, .56), (-.34, -.12), 10, 2.0, (-.05, 0)), ((.32, .25, .50), (.06, -.24), 10, .2, (.04, -.05)), ((.19, .18, .32), (.40, -.14), 9, .9, (0, 0))): rock(size, at, paint, cuts, turn, lean)
     pebbles(14, paint, .50, .66, (.045, .085))
 
@@ -174,4 +177,4 @@ def iron():
 
 
 T = dict(node=True, side=170, colours=48)
-run({'tree0': dict(T, fn=sal, up=200), 'tree1': dict(T, fn=banyan, up=190), 'tree2': dict(T, fn=palmyra, up=200), 'tree3': dict(T, fn=mango), 'berry': dict(T, fn=bush), 'stone': dict(T, fn=stone), 'iron': dict(T, fn=iron)})
+if __name__ == '__main__': run({'tree0': dict(T, fn=sal, up=200), 'tree1': dict(T, fn=banyan, up=190), 'tree2': dict(T, fn=palmyra, up=200), 'tree3': dict(T, fn=mango), 'berry': dict(T, fn=bush), 'stone': dict(T, fn=stone), 'iron': dict(T, fn=iron)})

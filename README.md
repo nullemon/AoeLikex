@@ -49,6 +49,12 @@ python tools/blender/bld_military.py /tmp/buildings barracks
 python tools/blender/kit.py /tmp/buildings install
 ```
 
-`python tools/pixel_demo.py` refreshes the previews in `art/pixel`. Each unit's sheet ends with `die` (the fall) and `rot` (blood pool, decay, skeleton); the timing is at the top of `js/sprites.js`. A second or third look for a building is a sprite with 2 or 3 after its name, such as `house2`. The ground and water are painted by `js/ground.js`.
+`python tools/pixel_demo.py` refreshes the previews in `art/pixel`. Each unit's sheet ends with `die` (the fall) and `rot` (blood pool, decay, skeleton); the timing is at the top of `js/sprites.js`. A second or third look for a building is a sprite with 2 or 3 after its name, such as `house2`. 
+
+The ground is painted by `js/ground.js` from the seamless textures in `assets/ground`, made by `ground_tex.py` (grass, dry grass, earth, forest floor, sand, riverbed, water). The small plants and stones on it come from `decor.py` and are installed like the buildings:
+
+```bash
+python tools/blender/ground_tex.py assets/ground grass
+```
 
 `render_sprites.py`, `art_units.py` and `tools/import_art.py` made the older art. Do not run them: they would overwrite the new sprites.

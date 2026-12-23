@@ -34,7 +34,7 @@ def run(things):
     im = sprite(rgb, s, sh, palette_of([(rgb, s)], t.get('colours', 56))); b = im.getchannel('A').getbbox()
     if b[0] == 0 or b[1] == 0 or b[2] == W or b[3] == H: print('CLIPPED at the frame edge', b, 'of', (W, H), '- raise side= or up=')
     im = im.crop(b); im.save(os.path.join(OUT, WHAT + '.png'), optimize=True)
-    json.dump({'group': 'nodes' if t.get('node') else 'buildings', 'entry': {'file': WHAT + '.png', 'pixel': 1, 'w': im.width, 'h': im.height, 'ax': AX - b[0], 'ay': AY - b[1]}}, open(os.path.join(OUT, WHAT + '.json'), 'w'))
+    json.dump({'group': t.get('group') or ('nodes' if t.get('node') else 'buildings'), 'entry': {'file': WHAT + '.png', 'pixel': 1, 'w': im.width, 'h': im.height, 'ax': AX - b[0], 'ay': AY - b[1]}}, open(os.path.join(OUT, WHAT + '.json'), 'w'))
     # preview: on grass with the plot outlined and a soldier for scale, three times enlarged
     pw, ph = im.width + 130, im.height + 50; v = Image.new('RGBA', (pw, ph), (98, 128, 58, 255)); ax, ay = 40 + AX - b[0], 20 + AY - b[1]
     from PIL import ImageDraw
@@ -51,7 +51,7 @@ def install():
     done = []
     def edit(m):
         for j in sorted(glob.glob(os.path.join(OUT, '*.json'))):
-            d = json.load(open(j)); n = os.path.basename(j)[:-5]; shutil.copy(os.path.join(OUT, n + '.png'), SPR); m[d['group']][n] = d['entry']; done.append(n)
+            d = json.load(open(j)); n = os.path.basename(j)[:-5]; shutil.copy(os.path.join(OUT, n + '.png'), SPR); m.setdefault(d['group'], {})[n] = d['entry']; done.append(n)
     manifest(edit); print('installed', *done)
 
 

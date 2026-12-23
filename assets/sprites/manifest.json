@@ -113,6 +113,136 @@
    "w": 320
   }
  },
+ "decor": {
+  "dry1": {
+   "ax": 14,
+   "ay": 18,
+   "file": "dry1.png",
+   "h": 24,
+   "pixel": 1,
+   "w": 32
+  },
+  "dry2": {
+   "ax": 17,
+   "ay": 15,
+   "file": "dry2.png",
+   "h": 24,
+   "pixel": 1,
+   "w": 34
+  },
+  "fern": {
+   "ax": 21,
+   "ay": 13,
+   "file": "fern.png",
+   "h": 23,
+   "pixel": 1,
+   "w": 39
+  },
+  "flowerA": {
+   "ax": 17,
+   "ay": 16,
+   "file": "flowerA.png",
+   "h": 25,
+   "pixel": 1,
+   "w": 39
+  },
+  "flowerB": {
+   "ax": 17,
+   "ay": 16,
+   "file": "flowerB.png",
+   "h": 25,
+   "pixel": 1,
+   "w": 39
+  },
+  "log1": {
+   "ax": 16,
+   "ay": 19,
+   "file": "log1.png",
+   "h": 32,
+   "pixel": 1,
+   "w": 37
+  },
+  "lotus": {
+   "ax": 19,
+   "ay": 11,
+   "file": "lotus.png",
+   "h": 24,
+   "pixel": 1,
+   "w": 39
+  },
+  "mound": {
+   "ax": 15,
+   "ay": 29,
+   "file": "mound.png",
+   "h": 38,
+   "pixel": 1,
+   "w": 37
+  },
+  "pads": {
+   "ax": 21,
+   "ay": 10,
+   "file": "pads.png",
+   "h": 19,
+   "pixel": 1,
+   "w": 43
+  },
+  "reeds1": {
+   "ax": 15,
+   "ay": 33,
+   "file": "reeds1.png",
+   "h": 40,
+   "pixel": 1,
+   "w": 46
+  },
+  "reeds2": {
+   "ax": 13,
+   "ay": 26,
+   "file": "reeds2.png",
+   "h": 28,
+   "pixel": 1,
+   "w": 39
+  },
+  "rocks1": {
+   "ax": 13,
+   "ay": 10,
+   "file": "rocks1.png",
+   "h": 17,
+   "pixel": 1,
+   "w": 24
+  },
+  "rocks2": {
+   "ax": 15,
+   "ay": 11,
+   "file": "rocks2.png",
+   "h": 19,
+   "pixel": 1,
+   "w": 29
+  },
+  "shrub": {
+   "ax": 19,
+   "ay": 21,
+   "file": "shrub.png",
+   "h": 30,
+   "pixel": 1,
+   "w": 41
+  },
+  "tuft1": {
+   "ax": 11,
+   "ay": 14,
+   "file": "tuft1.png",
+   "h": 19,
+   "pixel": 1,
+   "w": 28
+  },
+  "tuft2": {
+   "ax": 18,
+   "ay": 14,
+   "file": "tuft2.png",
+   "h": 23,
+   "pixel": 1,
+   "w": 34
+  }
+ },
  "nodes": {
   "berry": {
    "ax": 27,

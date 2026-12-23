@@ -1,4 +1,5 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
+import { GROUND_FILES, setGroundImages } from './ground.js';
 import { PLAYERS } from './data.js';
 import { LOOK } from './looks.js';
 
@@ -26,7 +27,8 @@ export class Sprites {
   async load(onProgress) {
     this.man = await (await fetch(BASE + 'manifest.json')).json();
     const files = new Set();
-    for (const group of ['units', 'buildings', 'nodes']) for (const k in this.man[group]) files.add(this.man[group][k].file);
+    for (const group of ['units', 'buildings', 'nodes', 'decor']) for (const k in this.man[group]) files.add(this.man[group][k].file);
+    for (const k of GROUND_FILES) files.add('../ground/' + k + '.png');
     let done = 0;
     await Promise.all([...files].map((f) => new Promise((res, rej) => {
       const img = new Image();
@@ -34,6 +36,7 @@ export class Sprites {
       img.onerror = () => rej(new Error('Could not load ' + f));
       img.src = BASE + f;
     })));
+    setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
   }
 
   // Replace the magenta marker colour with the player's colour, keeping the shading.
