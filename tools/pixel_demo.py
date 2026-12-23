@@ -18,7 +18,7 @@ def tint(name, colour):
     return Image.fromarray(a.astype(np.uint8))
 
 
-SHEETS = {(u, c): tint(u, c) for u in ('swordsman', 'spearman', 'archer', 'villager') for c in (RED, BLUE)}
+SHEETS = {(u, c): tint(u, c) for u in ('swordsman', 'spearman', 'archer', 'villager', 'horseman', 'chariot', 'elephant') for c in (RED, BLUE)}
 house = tint('house', RED)
 rng = np.random.default_rng(3)
 
@@ -66,3 +66,10 @@ s = Image.new('RGBA', (len(cols) * 110, 8 * 104), (98, 128, 58, 255))
 for y in range(8):
     for x, (a, f) in enumerate(cols): put(s, units[y // 2], RED if y % 2 == 0 else BLUE, (0, 3)[y % 2], a, f, x * 110 + 52, y * 104 + 76)
 s.resize((s.width * 2, s.height * 2), 0).convert('RGB').save(os.path.join(D, 'sheet.png'))
+
+# mounted units have a sheet of their own
+units = ['horseman', 'chariot', 'elephant']; cw, ch = 220, 190
+s = Image.new('RGBA', (len(cols) * cw, 6 * ch), (98, 128, 58, 255))
+for y in range(6):
+    for x, (a, f) in enumerate(cols): put(s, units[y // 2], RED if y % 2 == 0 else BLUE, (0, 3)[y % 2], a, f, x * cw + 105, y * ch + 125)
+s.convert('RGB').save(os.path.join(D, 'sheet_mounted.png'))
