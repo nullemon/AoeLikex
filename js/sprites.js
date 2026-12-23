@@ -1,4 +1,5 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
+import { loadEffects } from './fx.js';
 import { GROUND_FILES, setGroundImages } from './ground.js';
 import { PLAYERS } from './data.js';
 import { LOOK } from './looks.js';
@@ -43,6 +44,7 @@ export class Sprites {
       img.src = BASE + f;
     })));
     for (const k in this.man.falls || {}) { const f = this.man.falls[k].file, img = new Image(); img.onload = () => { this.raw[f] = img; }; img.src = BASE + f; } // not needed at once, so do not wait
+    loadEffects(BASE, this.man.effects);
     setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
   }
 

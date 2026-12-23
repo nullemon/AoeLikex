@@ -1,69 +1,54 @@
-// Fire, smoke and dust in chunky pixels. Everything is worked out from the time alone, so nothing has to be stored.
-const puffs = {};
-const SHADES = { smoke: ['#2b2725', '#413b38', '#5a534e', '#766e67'], ash: ['#4a4541', '#67605a', '#857d75', '#a39a90'], dust: ['#7d6646', '#99805a', '#b69c72', '#d0b88e'] };
-const FLAME = ['#fff3b0', '#ffd64a', '#ff9d25', '#ee5f18', '#b8300f', '#5b1a12'];
-const rnd = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+// Fire, smoke and dust from sprite sheets (tools/blender/flames.py: simulated burning gas). Each sheet is a loop of equal cells.
+let sheets = {};
+let halo = null;
 
-// One ragged cloud, lit from the upper left, in four flat shades.
-function puff(kind, n) {
-  const key = kind + n;
-  if (puffs[key]) return puffs[key];
-  const S = 26, c = puffs[key] = document.createElement('canvas'), x = c.getContext('2d');
-  c.width = c.height = S;
-  const lobes = Array.from({ length: 7 }, (_, k) => [S / 2 + (rnd(n * 9 + k) - 0.5) * 11, S / 2 + (rnd(n * 5 + k + 40) - 0.5) * 10, 4 + rnd(n + k * 3) * 4]);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-    let d = 9, light = 0;
-    for (const [a, b, r] of lobes) { const q = Math.hypot(i - a, j - b) / r; if (q < d) { d = q; light = ((a - i) + (b - j) * 1.4) / r; } }
-    if (d > 1 || (d > 0.8 && (i + j) % 2)) continue;
-    x.fillStyle = SHADES[kind][Math.max(0, Math.min(3, Math.floor(1.6 + light * 1.5)))];
-    x.fillRect(i, j, 1, 1);
-  }
-  return c;
+// effects: the `effects` part of the sprite manifest. The pictures arrive a little after the game starts; until then nothing is drawn.
+export function loadEffects(base, effects) {
+  for (const k in effects || {}) { const img = new Image(); img.onload = () => { sheets[k] = { ...effects[k], img }; }; img.src = base + effects[k].file; }
 }
 
-function cloud(ctx, kind, n, x, y, size, alpha) {
-  if (alpha <= 0.02) return;
+function frame(ctx, name, i, x, y, alpha, scale = 1) {
+  const s = sheets[name];
+  if (!s || alpha <= 0.02) return;
+  i = Math.floor(i) % s.n;
+  const q = scale / s.pixel;
   ctx.globalAlpha = Math.min(1, alpha);
-  ctx.drawImage(puff(kind, n % 4), Math.round((x - size / 2) * 2) / 2, Math.round((y - size / 2) * 2) / 2, size, size);
+  ctx.drawImage(s.img, (i % s.cols) * s.w, Math.floor(i / s.cols) * s.h, s.w, s.h, x - s.ax * q, y - s.ay * q, s.w * q, s.h * q);
+  ctx.globalAlpha = 1;
 }
 
 // A column of smoke rising from (x, y). strength 0..1
-export function smoke(ctx, x, y, size, t, seed, strength = 1, kind = 'smoke') {
-  const was = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  for (let k = 0; k < 7; k++) {
-    const p = (t * 0.32 + k / 7 + rnd(seed) * 3) % 1, n = Math.floor(t * 0.32 + k / 7 + rnd(seed) * 3);
-    cloud(ctx, kind, k + n, x + Math.sin(p * 4 + k * 1.7 + seed) * 3 * size + p * 16 * size, y - p * 74 * size, (13 + p * 34) * size, strength * 0.95 * Math.min(1, p * 7) * (1 - p) ** 0.6);
-  }
-  ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = was;
+export function smoke(ctx, x, y, size, t, seed, strength = 1) {
+  frame(ctx, 'smokeA', t * 11 + Math.abs(seed) * 17, x, y, strength, size);
 }
 
-// Licking flames: small squares that rise, shrink and cool from pale yellow to dark red.
+// Flames, and the light they throw on whatever is behind them.
 export function fire(ctx, x, y, size, t, seed) {
-  const flick = 0.85 + 0.15 * Math.sin(t * 13 + seed * 5);
-  ctx.globalAlpha = 0.22 * flick; ctx.fillStyle = '#ff9a30';
-  ctx.beginPath(); ctx.ellipse(x, y, 13 * size, 7 * size, 0, 0, 7); ctx.fill();
-  ctx.globalAlpha = 1;
-  for (let k = 0; k < 26; k++) {
-    const u = t * (1.5 + rnd(k + seed) * 0.9) + rnd(k * 3 + seed), p = u % 1, n = Math.floor(u), a = rnd(n * 7 + k * 13 + seed) - 0.5;
-    const w = (1 - p) * (1 - Math.abs(a) * 0.9), s = Math.max(1, Math.round((1 + 4.4 * w) * size * 2) / 2);
-    const px = x + a * 15 * size * (1 - p * 0.75) + Math.sin(t * 7 + k + p * 5) * p * 2.2 * size, py = y - p * (15 + 13 * (1 - Math.abs(a) * 2)) * size * flick;
-    ctx.fillStyle = FLAME[Math.min(5, Math.floor(p * 4.2 + Math.abs(a) * 3.4))];
-    ctx.fillRect(Math.round((px - s / 2) * 2) / 2, Math.round((py - s) * 2) / 2, s, s);
+  if (!halo) {
+    halo = document.createElement('canvas'); halo.width = halo.height = 64;
+    const h = halo.getContext('2d'), g = h.createRadialGradient(32, 32, 2, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,150,50,0.55)'); g.addColorStop(0.5, 'rgba(255,100,20,0.18)'); g.addColorStop(1, 'rgba(255,80,0,0)');
+    h.fillStyle = g; h.fillRect(0, 0, 64, 64);
   }
-  for (let k = 0; k < 4; k++) { // sparks
-    const u = t * 0.7 + rnd(k * 17 + seed), p = u % 1, n = Math.floor(u);
-    ctx.fillStyle = p < 0.5 ? '#ffd65a' : '#e8641c';
-    ctx.fillRect(Math.round(x + (rnd(n + k) - 0.5) * 22 * size + Math.sin(t * 3 + k) * 3), Math.round(y - 14 * size - p * 34 * size), 1, 1);
-  }
+  const small = size < 0.75, r = (small ? 26 : 46) * (0.94 + 0.06 * Math.sin(t * 11 + seed) + 0.04 * Math.sin(t * 23 + seed * 3)), was = ctx.globalCompositeOperation;
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6;
+  ctx.drawImage(halo, x - r, y - r * 0.75 - 6, r * 2, r * 1.5);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = was;
+  const n = t * 17 + Math.abs(seed) * 7;
+  if (small) frame(ctx, 'fireC', n, x, y, Math.min(1, size * 3));
+  else frame(ctx, Math.floor(Math.abs(seed)) % 2 ? 'fireA' : 'fireB', n, x, y, 1);
+  if (size > 1.25) frame(ctx, 'fireC', n + 9, x + (Math.sin(seed) > 0 ? 17 : -17), y + 5, 1);
 }
 
-// Dust thrown out when a building comes down. p runs from 0 to 1.
+// Dust thrown out when a building comes down. p runs from 0 to 1, r is about the building's half width.
 export function burst(ctx, x, y, r, p, seed) {
-  const was = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  const n = 12 + Math.round(r / 6), go = 1 - (1 - p) ** 2.4;
+  const s = sheets.dustA;
+  if (!s) return;
+  const n = Math.max(5, Math.round(r / 5));
   for (let k = 0; k < n; k++) {
-    const a = k * 2.4 + seed, q = 0.45 + rnd(k + seed) * 0.65;
-    cloud(ctx, k % 3 ? 'dust' : 'ash', k, x + Math.cos(a) * r * q * (0.35 + go), y + Math.sin(a) * r * 0.5 * q * (0.35 + go) - go * (8 + rnd(k * 5) * 26), (14 + 22 * go) * (0.7 + q * 0.5), 0.85 * Math.min(1, p * 9) * (1 - p) ** 0.9);
+    const a = k * 2.4 + seed, q = Math.sqrt((k + 0.5) / n), late = (k % 4) * 0.07, u = (p - late) / (1 - 0.21);
+    if (u < 0 || u >= 1) continue;
+    const go = r * q * (0.75 + 0.45 * u);
+    frame(ctx, 'dustA', 2 + u * (s.n - 3), x + Math.cos(a) * go, y + Math.sin(a) * go * 0.5 - (1 - q) * 14, 1);
   }
-  ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = was;
 }

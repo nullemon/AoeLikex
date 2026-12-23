@@ -468,7 +468,7 @@ export class Renderer {
     if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
       const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
       for (let k = 0; k < n; k++) {
-        const s = e.id * 7 + k * 3, x = e.sx + Math.sin(s * 2.4) * wide, y = e.sy - high * (0.62 - 0.3 * Math.abs(Math.sin(s * 1.7))) + 4, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1);
+        const s = e.id * 7 + k * 3, pen = e.type === 'elephantpen' || e.type === 'stable', x = e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = e.sy - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1);
         smoke(ctx, x, y - 8, big, t, s, hurt < 0.5 ? 1 : 0.65);
         if (hurt < 0.55) fire(ctx, x, y, big, t, s);
       }
