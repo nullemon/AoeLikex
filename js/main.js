@@ -151,7 +151,7 @@ $('btn-start').addEventListener('click', begin);
 for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
 $('look').addEventListener('change', (ev) => {
   setLook(ev.target.value);
-  app.sprites.tinted.clear(); app.sprites.icons.clear(); app.sprites.makeTiles();
+  app.sprites.tinted.clear(); app.sprites.icons.clear();
   if (app.renderer.chunks) app.renderer.chunks.clear();
   app.renderer.resize();
 });

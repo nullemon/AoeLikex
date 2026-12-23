@@ -1,7 +1,6 @@
-// Loads the Blender-rendered sprite sheets, recolours them per player, and paints terrain tiles.
+// Loads the Blender-rendered sprite sheets, recolours them per player.
 import { PLAYERS } from './data.js';
 import { LOOK } from './looks.js';
-import { T_GRASS, T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
 
 const BASE = 'assets/sprites/';
 const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
@@ -21,7 +20,6 @@ export class Sprites {
     this.man = null;
     this.raw = {}; // file -> HTMLImageElement
     this.tinted = new Map(); // file|owner -> canvas
-    this.tiles = {}; // terrain -> [canvas]
     this.icons = new Map();
   }
 
@@ -36,7 +34,6 @@ export class Sprites {
       img.onerror = () => rej(new Error('Could not load ' + f));
       img.src = BASE + f;
     })));
-    this.makeTiles();
   }
 
   // Replace the magenta marker colour with the player's colour, keeping the shading.
@@ -133,15 +130,16 @@ export class Sprites {
     }
     return (this.pool = c);
   }
-  building(type, owner) {
-    const m = this.man.buildings[type];
+  building(type, owner, variant = 0) {
+    const looks = [type, type + 2, type + 3].filter((k) => this.man.buildings[k]); // e.g. house, house2, house3
+    const m = this.man.buildings[looks[variant % looks.length]];
     return { img: this.tint(m.file, owner, m.pixel), file: m.file, pixel: !!m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
   node(e) {
     const m = this.man.nodes[e.type === 'tree' ? 'tree' + e.variant : e.type];
     let img = this.raw[m.file];
-    if (LOOK.outline) { img = this.tinted.get('o|' + m.file); if (!img) { img = this.finish(this.raw[m.file]); this.tinted.set('o|' + m.file, img); } }
-    return { img, file: m.file, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    if (LOOK.outline) { img = this.tinted.get('o|' + m.file); if (!img) { img = this.finish(this.raw[m.file], m.pixel ? 0.5 : 1); this.tinted.set('o|' + m.file, img); } }
+    return { img, file: m.file, pixel: !!m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
 
   // Small square picture for buttons and the selection panel.
@@ -171,80 +169,5 @@ export class Sprites {
     const url = c.toDataURL();
     this.icons.set(key, url);
     return url;
-  }
-
-  // ---------------------------------------------------------------- terrain
-  // Each tile picture is 1.5x the tile and fades out at its rim, so neighbours blend softly.
-  makeTiles() {
-    const W = 192, H = 96;
-    const rnd = mulberry32(99);
-    const paint = (base, vary, extra) => {
-      const c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      const ctx = c.getContext('2d');
-      const id = ctx.createImageData(W, H), d = id.data;
-      const gw = 13, gh = 8, grid = [];
-      for (let n = 0; n < gw * gh; n++) grid.push(rnd());
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const nx = Math.abs(x - W / 2 + 0.5) / (W / 2), ny = Math.abs(y - H / 2 + 0.5) / (H / 2), dd = nx + ny;
-        if (dd >= 1) continue;
-        const a = dd < 0.7 ? 1 : (1 - dd) / 0.3;
-        const fx = (x / W) * (gw - 1), fy = (y / H) * (gh - 1), ix = Math.floor(fx), iy = Math.floor(fy);
-        const tx = fx - ix, ty = fy - iy;
-        const g00 = grid[iy * gw + ix], g10 = grid[iy * gw + Math.min(gw - 1, ix + 1)];
-        const g01 = grid[Math.min(gh - 1, iy + 1) * gw + ix], g11 = grid[Math.min(gh - 1, iy + 1) * gw + Math.min(gw - 1, ix + 1)];
-        const blot = (g00 * (1 - tx) + g10 * tx) * (1 - ty) + (g01 * (1 - tx) + g11 * tx) * ty;
-        const v = 1 + (blot - 0.5) * vary + (rnd() - 0.5) * vary * (LOOK.flat ? 0.1 : 0.7);
-        const n = (y * W + x) * 4;
-        d[n] = base[0] * v; d[n + 1] = base[1] * v; d[n + 2] = base[2] * v; d[n + 3] = a * a * (3 - 2 * a) * 255;
-      }
-      ctx.putImageData(id, 0, 0);
-      if (extra) {
-        ctx.globalCompositeOperation = 'source-atop';
-        extra(ctx);
-      }
-      return c;
-    };
-    const many = (n, fn) => Array.from({ length: n }, (_, k) => fn(k));
-    this.tiles[T_GRASS] = many(6, () => paint(LOOK.grass, LOOK.vary || 0.2, (ctx) => {
-      for (let n = 0; n < (LOOK.flat ? 14 : 90); n++) {
-        const x = rnd() * W, y = rnd() * H, l = 3 + rnd() * 4;
-        ctx.strokeStyle = rnd() < 0.5 ? 'rgba(140,170,80,0.45)' : 'rgba(60,95,38,0.45)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 3, y - l); ctx.stroke();
-      }
-    }));
-    this.tiles[T_DIRT] = many(4, () => paint(LOOK.dirt, LOOK.vary || 0.2, (ctx) => {
-      for (let n = 0; n < (LOOK.flat ? 8 : 40); n++) {
-        ctx.fillStyle = rnd() < 0.5 ? 'rgba(110,88,58,0.5)' : 'rgba(185,165,125,0.5)';
-        ctx.beginPath(); ctx.ellipse(rnd() * W, rnd() * H, 1 + rnd() * 2.5, 0.8 + rnd() * 1.2, 0, 0, 7); ctx.fill();
-      }
-      for (let n = 0; n < 14; n++) {
-        const x = rnd() * W, y = rnd() * H;
-        ctx.strokeStyle = 'rgba(120,150,70,0.6)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 1, y - 4); ctx.stroke();
-      }
-    }));
-    const water = (base, k) => paint(base, 0.1, (ctx) => {
-      ctx.lineWidth = 1.6;
-      for (let n = 0; n < 9; n++) {
-        const x = 20 + ((n * 37 + k * 23) % 150), y = 12 + ((n * 19 + k * 11) % 72), l = 10 + ((n * 7) % 12);
-        ctx.strokeStyle = 'rgba(210,235,245,0.32)';
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + l / 2, y - 2.5, x + l, y); ctx.stroke();
-      }
-    });
-    this.tiles[T_WATER] = many(4, (k) => water([54, 108, 142], k));
-    this.tiles[T_FORD] = many(4, (k) => paint([104, 146, 150], 0.14, (ctx) => {
-      for (let n = 0; n < 26; n++) {
-        ctx.fillStyle = rnd() < 0.5 ? 'rgba(150,140,120,0.7)' : 'rgba(95,100,95,0.6)';
-        ctx.beginPath(); ctx.ellipse(rnd() * W, rnd() * H, 2 + rnd() * 4, 1.2 + rnd() * 2, 0, 0, 7); ctx.fill();
-      }
-      ctx.lineWidth = 1.4;
-      for (let n = 0; n < 5; n++) {
-        const x = 20 + ((n * 41 + k * 29) % 150), y = 12 + ((n * 23 + k * 13) % 72);
-        ctx.strokeStyle = 'rgba(225,240,245,0.4)';
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 6, y - 2, x + 12, y); ctx.stroke();
-      }
-    }));
   }
 }

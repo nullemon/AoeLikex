@@ -1,6 +1,7 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
+import { paintGround } from './ground.js';
 import { BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -100,22 +101,17 @@ export class Renderer {
     const top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
     const sMin = Math.floor(top / HH) - 2, sMax = Math.ceil(bottom / HH) + 2;
     const dMin = Math.floor(left / HW) - 2, dMax = Math.ceil(right / HW) + 2;
-    this.drawTerrain(ctx, map, left, right, top, bottom, k);
-    // water and fords are drawn live on top so they can shimmer
+    this.drawTerrain(ctx, map, left, right, top, bottom);
+    // glints drift over open water
     const explored = game.players[0].explored;
-    const frame = Math.floor(game.time * 2.2);
-    const tiles = this.sprites.tiles;
-    for (const layer of [T_FORD, T_WATER]) {
-      const set = tiles[layer];
-      for (let s = sMin; s <= sMax; s++) {
-        for (let d = dMin + ((dMin + s) & 1); d <= dMax; d += 2) {
-          const i = (s + d) >> 1, j = (s - d) >> 1;
-          if (i < 0 || j < 0 || i >= N || j >= N) continue;
-          const idx = j * N + i;
-          if (map.terrain[idx] !== layer || !explored[idx]) continue;
-          ctx.drawImage(set[(map.variant[idx] + frame) % set.length], (i - j) * HW - 48, (i + j + 1) * HH - 24, 96, 48);
-        }
-      }
+    for (let s = sMin; s <= sMax; s++) for (let d = dMin + ((dMin + s) & 1); d <= dMax; d += 2) {
+      const i = (s + d) >> 1, j = (s - d) >> 1;
+      if (i < 0 || j < 0 || i >= N || j >= N) continue;
+      const idx = j * N + i, h = (idx * 7919) % 997, ph = (game.time * 0.35 + h / 997) % 1;
+      if (map.terrain[idx] < T_WATER || !explored[idx] || ph > 0.45) continue;
+      ctx.fillStyle = 'rgba(205,230,238,' + (0.55 * Math.sin((ph / 0.45) * Math.PI)).toFixed(2) + ')';
+      const gx = Math.round((i - j) * HW - 14 + (h % 23) + ph * 5), gy = Math.round((i + j + 1) * HH - 6 + (h % 11));
+      ctx.fillRect(gx, gy, 5 + (h % 5), 1); ctx.fillRect(gx + 3, gy + 1, 4, 1);
     }
 
     // collect what is on screen
@@ -187,7 +183,7 @@ export class Renderer {
       ctx.globalAlpha = LOOK.shadow;
       for (const e of list) {
         if (e.kind === 'unit' || (e.kind === 'building' && !e.built)) continue;
-        const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner) : this.sprites.node(e);
+        const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner, e.id) : this.sprites.node(e);
         if (f.pixel) continue; // its shadow is part of the sprite
         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
         ctx.save();
@@ -294,49 +290,41 @@ export class Renderer {
     if (this.miniT <= 0) { this.miniT = 0.2; this.drawMinimap(game); }
   }
 
-  // Land is painted once into 8x8-tile pieces and reused every frame.
-  drawTerrain(ctx, map, left, right, top, bottom, k) {
-    const C = 8, N = map.size, S = k >= 1.4 ? 2 : 1, W = C * TILE_W, H = C * TILE_H;
-    if (this.chunkScale !== S) { this.chunks = new Map(); this.chunkScale = S; }
-    const tiles = this.sprites.tiles, max = S === 2 ? 40 : 72;
+  // Land and water are painted once into 8x8-tile pieces and reused every frame.
+  drawTerrain(ctx, map, left, right, top, bottom) {
+    const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
+    if (this.chunkMap !== map) { this.chunks = new Map(); this.chunkMap = map; }
     this.chunkTick = (this.chunkTick || 0) + 1;
+    const was = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = this.k < 1;
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
-      const i0 = ci * C, j0 = cj * C, cx = (i0 - j0) * HW, cy = (i0 + j0) * HH;
+      const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH;
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) continue;
       const key = cj * 64 + ci;
       let ch = this.chunks.get(key);
       if (!ch) {
         const c = document.createElement('canvas');
-        c.width = (W + 2) * S; c.height = (H + 2) * S;
+        c.width = W + 2; c.height = H + 2;
         const x = c.getContext('2d');
-        x.setTransform(S, 0, 0, S, (W / 2 + 1 - cx) * S, (1 - cy) * S);
-        for (const layer of [T_GRASS, T_DIRT]) {
-          for (let j = j0 - 1; j <= j0 + C; j++) for (let i = i0 - 1; i <= i0 + C; i++) {
-            if (i < 0 || j < 0 || i >= N || j >= N) continue;
-            const idx = j * N + i, t = map.terrain[idx];
-            // land under water tiles is dirt, so the banks fade into the river
-            if ((t === layer) || (layer === T_DIRT && t >= T_WATER)) {
-              const set = tiles[layer];
-              x.drawImage(set[map.variant[idx] % set.length], (i - j) * HW - 48, (i + j + 1) * HH - 24, 96, 48);
-            }
-          }
-        }
-        // keep only this piece's own diamond (plus a hair of overlap)
+        paintGround(x, map, cx - W / 2 - 1, cy - 1, W + 2, H + 2);
+        // keep only this piece's own diamond, plus a hair of overlap
         x.globalCompositeOperation = 'destination-in';
+        x.translate(W / 2 + 1 - cx, 1 - cy);
         x.beginPath();
         x.moveTo(cx, cy - 1); x.lineTo(cx + W / 2 + 1, cy + H / 2); x.lineTo(cx, cy + H + 1); x.lineTo(cx - W / 2 - 1, cy + H / 2);
         x.closePath(); x.fill();
         ch = { c, used: 0 };
         this.chunks.set(key, ch);
-        if (this.chunks.size > max) {
+        if (this.chunks.size > 48) {
           let oldK = null, old = Infinity;
           for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
           this.chunks.delete(oldK);
         }
       }
       ch.used = this.chunkTick;
-      ctx.drawImage(ch.c, cx - W / 2 - 1, cy - 1, W + 2, H + 2);
+      ctx.drawImage(ch.c, cx - W / 2 - 1, cy - 1);
     }
+    ctx.imageSmoothingEnabled = was;
   }
 
   // Drops still in the air are drawn over the units, landed ones under them.
@@ -390,7 +378,7 @@ export class Renderer {
     if (!e.built) {
       this.blit(ctx, sp.building('foundation' + e.size, e.owner), e.sx, e.sy);
       if (e.progress > 0.08 && !e.def.walkable) {
-        const f = sp.building(e.type, e.owner), cut = Math.round(f.sh * (1 - e.progress));
+        const f = sp.building(e.type, e.owner, e.id), cut = Math.round(f.sh * (1 - e.progress));
         const q = f.pixel ? 1 : 0.5;
         ctx.globalAlpha = 0.92;
         ctx.imageSmoothingEnabled = !f.pixel && !LOOK.pixel;
@@ -400,7 +388,7 @@ export class Renderer {
       }
       return;
     }
-    this.blit(ctx, sp.building(e.type, e.owner), e.sx, e.sy);
+    this.blit(ctx, sp.building(e.type, e.owner, e.id), e.sx, e.sy);
     const hurt = e.hp / e.maxHp;
     if (hurt < 0.6 && !e.def.walkable) {
       const fires = hurt < 0.3 ? 3 : hurt < 0.45 ? 2 : 1, t = performance.now() / 1000;

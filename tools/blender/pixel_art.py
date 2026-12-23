@@ -1,8 +1,8 @@
-"""Pixel sprites pre-rendered from Blender models: the four foot units and the house.
+"""Pixel sprites pre-rendered from Blender models: all seven Age 1 units and the house.
 
-    python tools/blender/pixel_art.py <outdir> <unit>:<dir>     render one direction (0-7) of swordsman | spearman | archer | villager
+    python tools/blender/pixel_art.py <outdir> <unit>:<dir>     render one direction (0-7) of a unit named in SETS
     python tools/blender/pixel_art.py <outdir> sheet:<unit>     pack all rendered directions into the game's sprite atlas
-    python tools/blender/pixel_art.py <outdir> house
+    (buildings and scenery: see kit.py)
     tools/blender/render_all.sh <outdir>                        everything, four jobs at a time
 Set FR=0,9,24 to render only some frames while testing. Needs bpy, pillow, numpy.
 Models are built at full detail, rendered several times larger than needed, then reduced to true sprite pixels
@@ -197,13 +197,18 @@ def box(sx, sy, sz, loc, m, parent=None, rot=(0, 0, 0), jitter=0.):
 
 
 # ------------------------------------------------------------------ the soldier (faces +X, stands 1.0 tall before scaling)
-def soldier(kind='swordsman'):
+SCALE = 1.10       # figure scale; a man stands about 53 pixels tall
+
+
+def soldier(kind='swordsman', crew=False):
+    """crew: a rider or driver in plain cream cotton, without shield or pouch."""
+    before = set(bpy.data.objects)
     armoured = kind == 'swordsman'
     skin = mat('#c98550', .6, noise=.06, scale=9)
     face = mat('#e29a62', .6)     # lighter, and faintly glowing, so the turban's shade does not swallow it
     fb = next(n for n in face.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     fb.inputs['Emission Color'].default_value = (*lin('#d98a52'), 1); fb.inputs['Emission Strength'].default_value = .16
-    cloth, clothd = (mat('#dc9a22', .95), mat('#b87a16', .95)) if kind == 'villager' else (mat('#ead9b0', .95), mat('#c9b283', .95))
+    cloth, clothd = (mat('#dc9a22', .95), mat('#b87a16', .95)) if kind == 'villager' and not crew else (mat('#ead9b0', .95), mat('#c9b283', .95))
     team = mat(TEAM, .8); gold = mat('#e0a838', .3, .75); steel = mat('#e6ebf0', .35, .3)
     leather = mat('#5b371d', .8); hair = mat('#1d1410', .7)
     J = {}
@@ -238,11 +243,11 @@ def soldier(kind='swordsman'):
             a = 2 * math.pi * k / 18
             box(.012, .034, .10, (.100 * math.cos(a), .132 * math.sin(a), -.075), leather if k % 2 else mat('#7a4d2a', .8), pel, (0, -8 * math.cos(a), math.degrees(a)))
     else:   # cloth tunic, flaring out below the belt
-        tun = mat({'spearman': '#cfa666', 'archer': '#2f6b34', 'villager': '#efe3c4'}[kind], .95, noise=.10, scale=14)
+        tun = mat({'spearman': '#cfa666', 'archer': '#2f6b34', 'villager': '#efe3c4'}[kind if not crew or kind == 'spearman' else 'villager'], .95, noise=.10, scale=14)
         if kind != 'spearman':
             loft([(-.03, .084, .110), (.05, .086, .114), (.14, .101, .145, .004), (.21, .099, .160, .002), (.255, .078, .135, -.004), (.285, .050, .070, -.004)], tun, sp)
         loft([(.05, .092, .122), (-.03, .110, .146), (-.12, .122, .158)], tun, pel, fold=.05, nfold=8, seg=40)
-    if kind in ('spearman', 'villager'):   # belt pouch
+    if kind in ('spearman', 'villager') and not crew:   # belt pouch
         box(.050, .060, .070, (.075, -.105, -.045), leather, pel, (0, 0, -40)); box(.056, .066, .024, (.078, -.108, -.018), mat('#7a4d2a', .8), pel, (0, 0, -40))
     if kind == 'archer':   # quiver on the back, strap across the chest
         a, b = Vector((-.115, .045, .02)), Vector((-.135, -.085, .30))
@@ -296,7 +301,7 @@ def soldier(kind='swordsman'):
         ball(.030, skin, ha, (0, 0, -.004), (1.05, .85, 1.1))
         ball(.013, skin, ha, (.018, -s * .018, .006))
     # shield on the left forearm, facing outwards
-    if kind in ('swordsman', 'spearman'):
+    if kind in ('swordsman', 'spearman') and not crew:
         sh = joint(J['elL'], (.0, .046, -.095)); sh.scale = (1 if armoured else .84,) * 3
         v, f = [(0, .045, 0)], []
         ns, nr = 28, 5
@@ -375,10 +380,11 @@ def soldier(kind='swordsman'):
         for x in (.0, .035, .058):
             tube([(x, y * .034, -.030 + .036 * (1 - abs(y)) * (1.2 - x * 9)) for y in (-1, -.5, 0, .5, 1)], .007, leather, an, seg=6)
     bones(J)
-    root.scale = (1.28,) * 3
-    J['loose'].scale = (1.28,) * 3
-    J['head'].scale = (1.26,) * 3
-    J['meshes'] = [o for o in bpy.data.objects if o.type == 'MESH' and not o.is_shadow_catcher]
+    slim(J)
+    root.scale = (SCALE,) * 3
+    J['loose'].scale = (SCALE,) * 3
+    J['head'].scale = (1.10,) * 3
+    J['meshes'] = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
     J['co'] = {}
     for o in J['meshes']:
         a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a)
@@ -395,6 +401,23 @@ def soldier(kind='swordsman'):
 
 
 NOCK = .30     # how far the bow string comes back at full draw
+
+
+def slim(J):
+    """Taller, leaner build: narrower trunk and limbs, longer arms and legs."""
+    how = {'pel': (.86, .84, 1), 'spine': (.86, .84, 1), 'hand': (.92, .92, .95), 'an': (.92, .90, .95), 'arm': (.84, .84, 1.12), 'el': (.84, .84, 1.12),
+           'hip': (.90, .90, 1.22), 'kn': (.96, .96, 1.21)}
+    by = {J[k + sd]: v for k, v in how.items() for sd in ('', 'L', 'R') if k + sd in J}
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH' and o.parent in by:
+            o.data.transform(Matrix.Diagonal((*by[o.parent], 1)) @ o.matrix_basis); o.matrix_basis = Matrix()
+    J['pel'].location.z = .605
+    for s, sd in ((1, 'L'), (-1, 'R')):
+        J['arm' + sd].location.y = s * .127; J['el' + sd].location.z = -UARM; J['hand' + sd].location.z = -FARM
+        J['hip' + sd].location.y = s * .057; J['kn' + sd].location.z = -.275; J['an' + sd].location.z = -.260
+
+
+UARM, FARM = .180, .185
 
 
 def bones(J):
@@ -548,6 +571,7 @@ SETS = {
     'archer': [('idle', 1, 'bow', None), ('walk', NW, 'bow', None), ('attack', NA, 'bow', ARCHER_ATTACK)],
     'villager': [('idle', 1, '', None), ('walk', NW, '', None), ('attack', NA, 'axe', CHOP), ('mine', NA, 'pick', CHOP), ('forage', 6, '', FORAGE), ('build', 6, 'hammer', BUILD)],
 }
+for _k, _n in (('horseman', NW), ('chariot', NW), ('elephant', NW)): SETS[_k] = [('idle', 1, '', None), ('walk', _n, '', None), ('attack', NA, '', None)]
 for _k in SETS: SETS[_k] += [('die', ND, None, DIE), ('rot', NR, None, None)]
 for _k in SETS: SETS[_k] = [(n, c, it if it is not None else SETS[_k][0][2], q) for n, c, it, q in SETS[_k]]
 
@@ -582,7 +606,7 @@ def reach(J, sd, target, pole):
     bpy.context.view_layer.update()
     up, el = J['arm' + sd], J['el' + sd]
     M = up.parent.matrix_world.inverted(); T = M @ target - up.location; pd = (M.to_3x3() @ pole).normalized()
-    a, b = .160, .170; d = min(max(T.length, .08), a + b - .004)
+    a, b = UARM, FARM + .005; d = min(max(T.length, .08), a + b - .004)
     e = math.pi - math.acos(max(-1, min(1, (a * a + b * b - d * d) / (2 * a * b))))
     h = Vector((b * math.sin(e), 0, -a - b * math.cos(e))).normalized(); x0 = Vector((0, 1, 0)); z0 = h.cross(x0)   # hand direction, bend axis; z0 points along the elbow side
     if Vector((0, 0, -a)).dot(z0) < 0: z0, x0 = -z0, -x0
@@ -595,9 +619,11 @@ def reach(J, sd, target, pole):
 POOL = {('die', 5): .16, ('die', 6): .26, ('die', 7): .34, ('rot', 0): .42, ('rot', 1): .46, ('rot', 2): .46, ('rot', 3): .44, ('rot', 4): .34}
 
 
-def apply(J, p, d, anim='idle', i=0, item=''):
+def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
+    """Pose a figure. seat: world matrix to ride on. at: (ahead, left, lift) when lying or falling away from the origin."""
     e = lambda o, x=0, y=0, z=0: setattr(o, 'rotation_euler', (R(x), R(y), R(z)))
-    J['root'].rotation_euler = (0, 0, R(-45 * d)); J['root'].location = (0, 0, 0)
+    J['root'].rotation_euler = (0, 0, R(-45 * d)); J['root'].location = (0, 0, 0); J['root'].scale = (SCALE,) * 3
+    if seat: J['root'].matrix_basis = seat @ Matrix.Diagonal((SCALE, SCALE, SCALE, 1))
     J['body'].location = (p['x'], 0, 0); e(J['body'], p['roll'], p['pitch'], p['yaw'])
     e(J['spine'], p['sr'], p['sp'], p['sy']); e(J['neck'], 0, p['head'] * .5, p['hy'] * .5); e(J['head'], 0, p['head'] * .5 - 12, p['hy'] * .5)
     for s, sd in ((1, 'L'), (-1, 'R')):
@@ -629,22 +655,338 @@ def apply(J, p, d, anim='idle', i=0, item=''):
             for o in st: o.hide_render = k != q
     for o in J['loose'].children: o.hide_render = not loose or rot == 4
     q = Matrix.Rotation(R(-45 * d), 4, 'Z')
-    J['loose'].location = q @ Vector((.20, -.58, .03)); J['loose'].rotation_euler = (R(88), 0, R(-45 * d + 28))
+    off = q @ Vector((*at[:2], 0)) if at else Vector()
+    if at: J['root'].location = off
+    J['loose'].location = off + q @ Vector((.20, -.58, .03)); J['loose'].rotation_euler = (R(88), 0, R(-45 * d + 28))
     bpy.context.view_layer.update()
     low = min((J['co'][o.name] @ np.array(o.matrix_world)[2]).min() for o in J['meshes'] if o.name not in J['skipz'] and not o.hide_render)
-    J['root'].location.z = -low
-    r = POOL.get((anim, i), 0); pl = J['pool']
+    if not seat: J['root'].location.z += -low + (at[2] if at else 0)
+    r = 0 if seat or at else POOL.get((anim, i), 0); pl = J['pool']
     bpy.context.view_layer.update()
     c = J['spine'].matrix_world @ Vector((0, 0, .10))
     pl.location = (c.x, c.y, .004); pl.rotation_euler = (0, 0, R(-45 * d)); pl.scale = (max(r, .01),) * 3
     for o in [pl, *pl.children]: o.hide_render = not r
 
 
+# ------------------------------------------------------------------ horse, chariot, elephant (they face +X like the soldier)
+def spline(A, sub):
+    A = np.array(A, float); n = len(A); out = []
+    for i in range(n - 1):
+        p0, p1, p2, p3 = A[max(i - 1, 0)], A[i], A[i + 1], A[min(i + 2, n - 1)]
+        for k in range(sub):
+            t = k / sub; out.append(.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+    return np.array(out + [A[-1]])
+
+
+def sweep(rings, m, parent=None, sub=5, seg=22, arc=None, grow=0.):
+    """Body part along a path in the XZ plane: rings of (x, z, half width, half depth). arc=(from, to) degrees leaves a cloth-like shell; 90 is the top."""
+    q = spline(rings, sub); v, f = [], []; full = arc is None; n = seg if full else seg + 1
+    for i, (x, z, w, h) in enumerate(q):
+        a, b = q[max(i - 1, 0)], q[min(i + 1, len(q) - 1)]; t = Vector((b[0] - a[0], 0, b[1] - a[1])).normalized(); up = t.cross(Vector((0, 1, 0)))
+        for s in range(n):
+            g = 2 * math.pi * s / seg if full else R(arc[0] + (arc[1] - arc[0]) * s / seg)
+            v.append(Vector((x, 0, z)) + Vector((0, 1, 0)) * (w + grow) * math.cos(g) + up * (h + grow) * math.sin(g))
+    for i in range(len(q) - 1):
+        for s in range(seg):
+            k = (s + 1) % n; f.append((i * n + s, i * n + k, i * n + n + k, i * n + n + s))
+    if full: f += [tuple(range(n))[::-1], tuple(range(len(v) - n, len(v)))]
+    return mesh(v, f, m, parent), [v[i * n:(i + 1) * n] for i in range(len(q))]
+
+
+class Beast:
+    """A four-legged animal: flesh, bones, joints. Angles are degrees, forward positive."""
+    def __init__(self, kind, coat, root=None, scale=1.):
+        before = set(bpy.data.objects); self.kind = kind; horse = kind == 'horse'
+        self.zc = .74 if horse else 1.15
+        self.root = joint(root); self.body = joint(self.root, (0, 0, self.zc)); tr = self.tr = joint(self.body, (0, 0, -self.zc)); self.scale = scale
+        self.gear, self.keep, bonesT = [], [], []
+        dark = mat('#17120e', .8); bone = mat('#f1e6c8', .8); hollow = mat('#2a1d12', 1); leather = mat('#5b371d', .8); gold = mat('#e0a838', .3, .75)
+        team = mat(TEAM, .85); ivory = mat('#fff3d6', .4)
+        skin = mat(coat, .65, noise=.10, scale=5) if horse else mat(coat, .9, noise=.18, scale=9, bump=.5)
+        G = lambda o: (self.gear.append(o), o)[1]
+        self.legs = {}
+        if horse:
+            trunk = [(-.52, .80, .05, .07), (-.46, .78, .13, .15), (-.33, .77, .165, .185), (-.08, .735, .165, .185), (.18, .73, .160, .20), (.36, .77, .135, .19), (.46, .80, .08, .12)]
+            mane, tail = (dark, dark) if coat != WHITE else (mat('#d8cdb4', .9), mat('#d8cdb4', .9))
+        else:
+            trunk = [(-.74, 1.16, .10, .16), (-.66, 1.16, .28, .38), (-.42, 1.19, .39, .48), (0, 1.17, .43, .52), (.36, 1.21, .39, .48), (.60, 1.28, .28, .38), (.74, 1.32, .18, .26)]
+        self.trunk = trunk
+        sweep(trunk, skin, tr, seg=28)
+        # neck and head
+        nk = self.neck = joint(tr, (.36, 0, .82) if horse else (.66, 0, 1.34))
+        if horse:
+            sweep([(-.10, -.06, .11, .17), (.06, .10, .085, .150), (.17, .26, .058, .105), (.24, .39, .048, .075)], skin, nk)
+            hd = self.head = joint(nk, (.22, 0, .39))
+            sweep([(-.07, .03, .045, .06), (.03, .01, .062, .085), (.14, -.055, .048, .062), (.25, -.125, .036, .043), (.31, -.165, .036, .040), (.335, -.18, .022, .026)], skin, hd, seg=16)
+            for y in (1, -1):
+                rod((-.03, y * .035, .07), (-.02, y * .045, .155), .022, skin, hd, .004); ball(.014, dark, hd, (.075, y * .056, .015), seg=8)
+                ball(.010, dark, hd, (.315, y * .026, -.150), seg=8)
+                G(rod((.03, y * .064, .06), (.215, y * .040, -.125), .009, leather, hd)); G(rod((.05, y * .066, .05), (.03, y * .055, -.08), .009, leather, hd)); G(ball(.015, gold, hd, (.05, y * .068, .045), seg=8))
+            G(tube(ringpts(.050, .050, 0), .009, leather, joint(hd, (.215, 0, -.10)), closed=True))
+            for k in range(9):    # mane
+                t = k / 8; x, z = -.13 + .29 * t, .12 + .36 * t
+                ball(.052, mane, nk, (x, .012 * (-1) ** k, z), (.8, .5, 1.1), seg=8)
+            ball(.035, mane, hd, (.02, 0, .085), (1.5, .8, .7), seg=8)
+        else:
+            hd = self.head = joint(nk, (.14, 0, .06))
+            ball(.27, skin, hd, (.02, 0, .0), (.92, .86, 1.12), seg=20)
+            for y in (1, -1): ball(.135, skin, hd, (.03, y * .09, .22), seg=14); ball(.10, skin, hd, (.17, y * .11, -.12), (1.2, .8, 1.3), seg=12)
+            self.ears = []
+            for y in (1, -1):
+                ej = joint(hd, (-.05, y * .21, .13)); self.ears.append((ej, y)); pts = [(0, .10), (-.13, .15), (-.27, .10), (-.31, -.05), (-.26, -.22), (-.15, -.34), (-.05, -.26), (0, -.10)]
+                v = [(-.12, y * .035, -.05)] + [(x, y * .02 * math.sin(k), z) for k, (x, z) in enumerate(pts)]; n = len(pts)
+                mesh(v + [(x - .004, yy - y * .022, z) for x, yy, z in v], [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)] + [(n + 1, n + 2 + (k + 1) % n, n + 2 + k) for k in range(n)] +
+                     [(1 + k, n + 2 + k, n + 2 + (k + 1) % n, 1 + (k + 1) % n) for k in range(n)], mat('#a8978d', .9), ej)
+                ball(.024, mat('#fff3d6', .3), hd, (.195, y * .165, .03), seg=8); ball(.017, dark, hd, (.212, y * .172, .03), seg=8)
+                self.keep.append(tube([(.17, y * .11, -.18), (.27, y * .145, -.30), (.40, y * .15, -.36), (.54, y * .13, -.33), (.63, y * .11, -.26)], [.042, .040, .034, .024, .006], ivory, hd))
+                for a, r in ((.24, .047), (.40, .040)): G(tube([(a, y * .145 + r * math.cos(q), -.28 - (a - .24) * .5 + r * math.sin(q)) for q in (2 * math.pi * k / 12 for k in range(12))], .011, gold, hd, closed=True))
+            # trunk: a chain so it can curl
+            self.nose = []; par, at = hd, (.20, 0, -.06); L, rr = .165, [.112, .098, .084, .070, .058, .047, .038]
+            for k in range(6):
+                j = joint(par, at); self.nose.append(j); loft([(.03, rr[k] * .97, rr[k]), (-L * .5, (rr[k] + rr[k + 1]) / 2, (rr[k] + rr[k + 1]) / 2), (-L - .02, rr[k + 1], rr[k + 1])], skin, j, seg=14, sub=3)
+                for q in (.3, .7): tube(ringpts((rr[k] * (1 - q) + rr[k + 1] * q) * 1.0, (rr[k] * (1 - q) + rr[k + 1] * q) * 1.0, -L * q, n=14), .006, mat('#5d5957', .9), j, closed=True)
+                par, at = j, (0, 0, -L)
+            # forehead cloth
+            v = []; nn = 9
+            for z, w in ((.33, .12), (.26, .15), (.16, .145), (.06, .11), (-.03, .055)):
+                for k in range(nn):
+                    y = w * (2 * k / (nn - 1) - 1); x = .03 + .262 * math.sqrt(max(.02, 1 - (y / .25) ** 2 - ((z - .04) / .34) ** 2)) if z < .30 else .10
+                    v.append((x + .02, y, z))
+            G(mesh(v, [(r * nn + k, r * nn + k + 1, r * nn + nn + k + 1, r * nn + nn + k) for r in range(4) for k in range(nn - 1)], team, hd))
+            G(tube([v[k] for k in (0, 9, 18, 27, 36, 40, 44, 35, 26, 17, 8)], .014, gold, hd)); G(ball(.032, gold, hd, (.30, 0, .14), seg=10))
+        # legs: (length, radius at top, at bottom), resting angles
+        if horse:
+            F = ((.27, .075, .044), (.24, .046, .035), (.075, .036, .040)); B_ = ((.23, .115, .070), (.25, .072, .042), (.23, .040, .035), (.07, .036, .040))
+            place = (('FL', .30, .095, .635, F, (4, -4, 12)), ('FR', .30, -.095, .635, F, (4, -4, 12)), ('RL', -.33, .100, .775, B_, (20, -44, 26, 12)), ('RR', -.33, -.100, .775, B_, (20, -44, 26, 12)))
+        else:
+            F = ((.46, .170, .128), (.42, .125, .120)); B_ = ((.46, .200, .135), (.42, .130, .125))
+            place = (('FL', .46, .22, .95, F, (2, -2)), ('FR', .46, -.22, .95, F, (2, -2)), ('RL', -.46, .22, .95, B_, (4, -8)), ('RR', -.46, -.22, .95, B_, (4, -8)))
+        for name, x, y, z, segs, rest in place:
+            par, at, js = tr, (x, y, z), []
+            for k, (L, r0, r1) in enumerate(segs):
+                j = joint(par, at); js.append(j)
+                loft([(r0 * .8 if k == 0 else .01, r0 * .75, r0 * .55), (0, r0, r0 * .78), (-L * .45, (r0 * .55 + r1 * .55), (r0 * .45 + r1 * .5)), (-L, r1, r1 * .92)], skin, j, seg=16, sub=3)
+                if k: ball(r0 * 1.12, skin, j, seg=10)
+                bonesT.append(rod((0, 0, 0), (0, 0, -L), .020 if horse else .042, bone, j)); bonesT.append(ball(.034 if horse else .070, bone, j, seg=10))
+                par, at = j, (0, 0, -L)
+            if horse: loft([(.012, .036, .034, .004), (-.050, .052, .044, .014)], mat('#3a2c22', .6), joint(par, at), sub=1)
+            else:
+                f = joint(par, at); loft([(.03, .124, .122), (-.05, .145, .140, .012), (-.062, .140, .136, .012)], skin, f, sub=2)
+                for a in (-50, -18, 18, 50): ball(.030, mat('#e8dcc4', .6), f, (.012 + .135 * math.cos(R(a)), .135 * math.sin(R(a)), -.040), (.7, 1, 1), seg=8)
+            self.legs[name] = (js, rest)
+        # tail
+        tl = self.tail = joint(tr, (-.51, 0, .87) if horse else (-.72, 0, 1.34))
+        if horse: sweep([(.02, 0, .03, .03), (-.08, -.04, .045, .045), (-.14, -.22, .058, .055), (-.14, -.42, .045, .040), (-.12, -.54, .010, .010)], tail, tl, seg=12)
+        else:
+            tube([(0, 0, 0), (-.09, 0, -.12), (-.11, 0, -.40), (-.10, 0, -.62)], [.040, .030, .020, .014], skin, tl); ball(.034, dark, tl, (-.10, 0, -.66), (.8, .8, 2), seg=8)
+        # skeleton: backbone, ribs, hips, neck, skull
+        A = np.array(trunk); at_x = lambda x: [np.interp(x, A[:, 0], A[:, c]) for c in (1, 2, 3)]
+        rb = .017 if horse else .032; L0, L1 = A[0, 0], A[-1, 0]
+        bonesT.append(tube([(x, 0, at_x(x)[0] + at_x(x)[2] * .80) for x in np.linspace(L0 + .06, L1 - .02, 9)], rb * 1.6, bone, tr))
+        sweep_in = [(x, z, w * .72, h * .72) for x, z, w, h in trunk[2:6]]; bonesT.append(sweep(sweep_in, hollow, tr)[0])
+        for x in np.linspace(L0 * .22, L1 * .72, 7):
+            z, w, h = at_x(x)
+            for y in (1, -1): bonesT.append(tube([(x - .05 * (1 - math.sin(R(a))), y * w * .86 * math.cos(R(a)), z + h * .86 * math.sin(R(a))) for a in (90, 60, 30, 0, -30, -58)], rb, bone, tr))
+        z, w, h = at_x(L0 * .68)
+        for y in (1, -1): bonesT.append(ball(w * .55, bone, tr, (L0 * .68, y * w * .42, z + h * .30), (1.3, .45, .8), (y * 30, 0, 0), seg=12))
+        if horse:
+            bonesT.append(tube([(-.06, 0, .06), (.07, 0, .16), (.17, 0, .29), (.22, 0, .39)], .034, bone, nk))
+            bonesT.append(sweep([(-.06, .03, .036, .045), (.04, .02, .056, .058), (.15, -.04, .036, .036), (.31, -.14, .026, .024)], bone, hd, seg=12)[0]); bonesT.append(sweep([(-.01, -.05, .044, .034), (.14, -.12, .024, .018), (.29, -.19, .020, .014)], bone, hd, seg=10)[0])
+            for y in (1, -1): bonesT.append(ball(.020, hollow, hd, (.075, y * .048, .025), seg=8))
+        else:
+            bonesT.append(tube([(-.08, 0, .06), (.12, 0, .06)], .070, bone, nk)); bonesT.append(ball(.23, bone, hd, (.02, 0, .04), (.90, .86, 1.15), seg=16)); bonesT.append(ball(.13, bone, hd, (.15, 0, -.16), (1.2, 1.0, .9), seg=12))
+            for y in (1, -1): bonesT.append(ball(.055, hollow, hd, (.17, y * .13, .02), seg=10))
+            bonesT.append(ball(.065, hollow, hd, (.225, 0, .10), (.6, 1.3, 1), seg=10))
+        self.bones = {o.name for o in bonesT}
+        self.new(before)
+
+    def new(self, before):
+        self.meshes = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']; self.co = {}
+        for o in self.meshes:
+            a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); self.co[o.name] = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)]
+
+    def cloth(self, x0, x1, reach, m, trim, grow):
+        """A cloth over the back between two stations, hanging down to `reach` degrees below level, with a trimmed edge."""
+        A = np.array(self.trunk); xs = np.linspace(x0, x1, 7); rings = [(x, *[np.interp(x, A[:, 0], A[:, c]) for c in (1, 2, 3)]) for x in xs]
+        o, rows = sweep(rings, m, self.tr, sub=2, seg=24, arc=(-reach, 180 + reach), grow=grow); t = .016 if self.kind == 'horse' else .024
+        edge = rows[0] + [r[-1] for r in rows[1:-1]] + rows[-1][::-1] + [r[0] for r in rows[1:-1]][::-1]
+        self.gear += [o, tube(edge, t, trim, self.tr, seg=6, closed=True)]; return rows
+
+    def pose(self, legs, pitch=0, roll=0, neck=0, head=0, tail=0, nose=None, ear=0, y=0, z=0):
+        turn = lambda o, a: setattr(o, 'rotation_euler', (0, R(-a), 0))
+        for n, (js, rest) in self.legs.items():
+            for j, a, r in zip(js, legs.get(n, (0,) * len(js)), rest): turn(j, a + r)
+        self.body.rotation_euler = (R(roll), R(pitch), 0); self.body.location = (0, y, self.zc + z)
+        turn(self.neck, neck); turn(self.head, head); turn(self.tail, -tail)
+        if self.kind != 'horse':
+            for j, a in zip(self.nose, nose or REST_NOSE): turn(j, a)
+            for j, y_ in self.ears: j.rotation_euler = (0, 0, R(-y_ * (40 + ear)))
+
+    def show(self, rot):
+        gear = {o.name for o in self.gear}; keep = {o.name for o in self.keep}
+        for o in self.meshes: o.hide_render = False if o.name in keep else rot == 4 if o.name in gear else (o.name in self.bones) != (rot >= 3)
+
+    def low(self): return min((self.co[o.name] @ np.array(o.matrix_world)[2]).min() for o in self.meshes if not o.hide_render)
+
+
+WHITE = '#efe6d2'
+REST_NOSE = (-14, 4, 6, 10, 26, 40)
+mixed = lambda a, b, t: tuple(p + (q - p) * t for p, q in zip(a, b))
+
+
+def stride(kind, q, amp):
+    """Leg angles at phase q: swinging forward while lifted, pushing back while planted."""
+    s, up = math.sin(q), max(0, math.cos(q)) ** 1.3
+    if kind == 'horse': return (amp * s + 12 * up, -78 * up, -30 * up), (amp * .9 * s + 14 * up, -44 * up, 26 * up, -20 * up)
+    return (amp * s + 8 * up, -34 * up), (amp * s + 12 * up, -36 * up)
+
+
+def gait(kind, t, amp, offs):
+    out = {}
+    for n, o in zip(('FL', 'FR', 'RL', 'RR'), offs): out[n] = stride(kind, 2 * math.pi * (t + o), amp)[n[0] == 'R']
+    return out
+
+
+def collapse(kind, t):
+    """Knees give way, then the animal rolls on to its side. t runs 0..1."""
+    a, b = min(1, t / .42), max(0, min(1, (t - .30) / .55)); b = b * b * (3 - 2 * b); k = 1 - .55 * b
+    if kind == 'horse':
+        legs = {'FL': mixed((0,) * 3, (62 * k, -120 * k, -20), a), 'FR': mixed((0,) * 3, (40 * k, -96 * k, -20), a), 'RL': mixed((0,) * 4, (34 * k, -38 * k, 20, 0), a), 'RR': mixed((0,) * 4, (14 * k, -24 * k, 10, 0), a)}
+        return dict(legs=legs, pitch=16 * a * (1 - b), roll=88 * b, neck=-38 * a, head=16 * a - 20 * b, y=.06 * b)
+    legs = {'FL': mixed((0, 0), (58 * k, -96 * k), a), 'FR': mixed((0, 0), (40 * k, -74 * k), a), 'RL': mixed((0, 0), (40 * k, -60 * k), a), 'RR': mixed((0, 0), (20 * k, -40 * k), a)}
+    return dict(legs=legs, pitch=10 * a * (1 - b), roll=80 * b, neck=-14 * a, head=8 * a - 10 * b, y=.10 * b, nose=mixed(REST_NOSE, (20, 14, 8, 4, 10, 14), a), ear=20 * a)
+
+
+ASTRIDE = dict(hL=(56, 38), hR=(56, 38), kL=78, kR=78)
+WIDE = dict(hL=(70, 58), hR=(70, 58), kL=84, kR=84)
+
+
+class Mounted:
+    """Animals, their riders and, for the chariot, the car. pose() sets everything for one frame."""
+    def __init__(self, kind):
+        self.kind = kind; gold = mat('#e0a838', .3, .75); team = mat(TEAM, .85); self.car = None; self.beasts = []; self.riders = []
+        if kind == 'horseman':
+            b = Beast('horse', '#a4561f'); self.beasts = [(b, (0, 0))];
+            b.cloth(-.24, .16, 6, team, gold, .018)
+            self.riders = [(soldier('spearman', True), 'spear', (-.04, 0, .30), (-.15, -.66))]
+        elif kind == 'elephant':
+            b = Beast('elephant', '#77736f'); self.beasts = [(b, (0, 0))]
+            rows = b.cloth(-.52, .36, 4, team, gold, .022); b.cloth(-.44, .28, -12, mat('#dc9a22', .9), gold, .034)
+            for r in rows[::2]:
+                for v in (r[0], r[-1]): b.gear.append(loft([(-.075, .034, .034), (-.02, .024, .024), (0, .010, .010)], gold, b.tr, loc=v + Vector((0, 0, -.02)), sub=2, seg=10))
+            q = [(.44 + .10 * math.sin(a), .40 * math.cos(a), 1.22 + .47 * math.sin(a)) for a in (2 * math.pi * k / 24 for k in range(24))]; b.gear.append(tube(q, .024, gold, b.tr, closed=True))
+            self.riders = [(soldier('spearman', True), 'spear', (-.10, 0, 1.06), (-.45, -1.00)), (soldier('villager', True), '', (.60, 0, 1.00), (.75, -.92))]
+        else:
+            self.beasts = [(Beast('horse', WHITE), (.62, .25)), (Beast('horse', WHITE), (.62, -.25))]
+            for b, _ in self.beasts: b.cloth(-.10, .02, 60, team, gold, .012)
+            self.car = self.chariot(); self.riders = [(soldier('villager', True), '', (-.62, .15, .50), (-.10, -.86)), (soldier('archer', True), 'bow', (-.92, -.13, .50), (-1.05, -.85))]
+        for b, _ in self.beasts:
+            known = {o.name for o in b.meshes}
+            for o in b.gear:
+                if o.name not in known:
+                    b.meshes.append(o); a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); b.co[o.name] = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)]
+        self.pool = pool()
+
+    def chariot(self):
+        before = set(bpy.data.objects); wood = mat('#7a4a24', .8, noise=.25, scale=12); gold = mat('#c9953a', .35, .7); team = mat(TEAM, .85); rope = mat('#5b371d', .8)
+        root = self.croot = joint(); c = self.cbody = joint(root, (-.80, 0, .44)); f = .06
+        path = [(-.34, -.33), (-.10, -.345), (.12, -.33), (.26, -.24), (.32, -.10), (.33, 0), (.32, .10), (.26, .24), (.12, .33), (-.10, .345), (-.34, .33)]
+        q = spline(path, 4); v, fc, col = [], [], []; nv = 6
+        for i in range(len(q) - 1):      # wicker, woven in two tones, with a team-coloured band
+            for k in range(nv):
+                z0, z1 = f + .40 * k / nv, f + .40 * (k + 1) / nv; i0 = len(v); v += [(*q[i], z0), (*q[i + 1], z0), (*q[i + 1], z1), (*q[i], z1)]; fc.append((i0, i0 + 1, i0 + 2, i0 + 3))
+                col += [lin('#d8aa5a' if (i + k) % 2 else '#a87832')] * 4
+        mesh(v, fc, mat('#ffffff', .9, vcol=True), c, cols=col, smooth=False)
+        o = 1.035; band = [(x * o, y * o) for x, y in q]
+        mesh([(x, y, z) for x, y in band for z in (f + .13, f + .30)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(q) - 1)], team, c)
+        for z, r in ((f + .41, .024), (f + .30, .010), (f + .13, .010), (f, .024)): tube([(x * 1.03, y * 1.03, z) for x, y in q], r, wood if r > .02 else gold, c)
+        for i in (0, 12, 28, 40): rod((q[i][0] * 1.03, q[i][1] * 1.03, f - .02), (q[i][0] * 1.03, q[i][1] * 1.03, f + .44), .022, wood, c); ball(.030, gold, c, (q[i][0] * 1.03, q[i][1] * 1.03, f + .45), seg=8)
+        box(.70, .66, .05, (-.02, 0, f - .01), wood, c); rod((-.08, -.46, 0), (-.08, .46, 0), .030, wood, c)
+        self.shaft = [tube([(.25, 0, .05), (.70, 0, .06), (1.20, 0, .28), (1.62, 0, .40)], .026, wood, c), rod((1.58, -.36, .42), (1.58, .36, .42), .024, wood, c)]
+        for y in (.25, -.25): self.shaft.append(tube([(1.58 + .02 * math.cos(a), y + .115 * math.cos(a), .32 + .115 * math.sin(a)) for a in (2 * math.pi * k / 16 for k in range(16))], .016, rope, c, closed=True))
+        self.reins = [tube([(.64, .15 + s * .10, .83), (1.3, (y + .15 + s * .10) / 2, .72), (2.12, y + s2 * .06, .72)], .012, rope, c) for s, y in ((1, .25), (-1, -.25)) for s2 in (1, -1)]
+        self.wheels = []
+        for y in (1, -1):
+            w = joint(c, (-.08, y * .45, 0)); self.wheels.append(w); r = .40
+            ring = lambda rr, t, m, dy=0: tube([(rr * math.cos(a), dy, rr * math.sin(a)) for a in (2 * math.pi * k / 32 for k in range(32))], t, m, w, closed=True)
+            ring(r, .034, wood); ring(r + .026, .016, gold)
+            for k in range(8): rod((0, 0, 0), (r * math.cos(k * math.pi / 4), 0, r * math.sin(k * math.pi / 4)), .019, wood, w)
+            rod((0, -.06, 0), (0, .06, 0), .062, gold, w)
+        return [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
+
+    def pose(self, anim, i, n, d):
+        kind = self.kind; F = Matrix.Rotation(R(-45 * d), 4, 'Z'); t = i / n; rot = i if anim == 'rot' else -1
+        fall = 1. if anim == 'rot' else i / (n - 1) if anim == 'die' else None; hit = i / (n - 1) if anim == 'attack' else 0
+        surge = math.sin(math.pi * max(0, min(1, (hit - .30) / .60))) if anim == 'attack' else 0       # peaks at the blow
+        wind = math.sin(math.pi * min(1, hit / .55)) if anim == 'attack' else 0
+        for k, (b, (x, y)) in enumerate(self.beasts):
+            b.root.matrix_basis = F @ Matrix.Translation((x, y, 0)) @ Matrix.Scale(b.scale, 4)
+            if fall is not None:
+                p = collapse(b.kind, min(1, fall * (1.0 if k == 0 else 1.15)))
+                if kind == 'chariot': p['y'] = -.12 if k else .38 * min(1, fall * 1.3); p['roll'] *= 1 if k else .94
+            elif kind == 'elephant':
+                p = dict(legs=gait('elephant', t, 17, (.25, .75, 0, .5)) if anim == 'walk' else {}, tail=8 * math.sin(2 * math.pi * t), ear=12 * math.sin(4 * math.pi * t) if anim == 'walk' else 0, z=0)
+                if anim == 'walk': p.update(nose=tuple(a + 5 * math.sin(2 * math.pi * t - q * .6) for q, a in enumerate(REST_NOSE)), neck=2 * math.sin(4 * math.pi * t))
+                if anim == 'attack':
+                    up = mixed(REST_NOSE, (54, 34, 26, 12, -20, -30), wind); p.update(nose=mixed(up, (22, 10, 4, -8, -18, -24), surge), head=16 * wind - 22 * surge, neck=8 * wind - 6 * surge, pitch=-6 * wind + 7 * surge, ear=30 * wind + 10 * surge,
+                             legs={'FR': (34 * wind, -58 * wind)})
+            else:
+                trot = kind == 'chariot'
+                if anim == 'walk':
+                    p = dict(legs=gait('horse', t + .08 * k, 30 if trot else 38, (0, .5, .5, 0) if trot else (.55, .68, 0, .12)), pitch=0 if trot else 5 * math.sin(2 * math.pi * t + 1), neck=(3 if trot else 8) * math.sin(2 * math.pi * t) - (4 if trot else 14), head=6, tail=26, z=.02 * abs(math.sin(2 * math.pi * t)))
+                else: p = dict(legs={}, neck=10, head=-22, tail=0)
+                if anim == 'attack' and kind == 'horseman': p = dict(legs={'FL': (26 * wind, -60 * wind, -20 * wind), 'FR': (10 * wind, -24 * wind, 0)}, pitch=-5 * wind + 4 * surge, neck=8 * wind - 8 * surge, tail=14 * wind)
+            b.show(rot); b.pose(**p); bpy.context.view_layer.update()
+            if fall is not None or anim == 'walk' or kind != 'chariot':
+                lift = p.get('z', 0); b.root.location.z -= b.low() - lift; bpy.context.view_layer.update()
+        if self.car:
+            q = 0 if fall is None else min(1, fall / .7); q = q * q * (3 - 2 * q)
+            self.croot.matrix_basis = F; self.cbody.rotation_euler = (R(-34 * q), R(16 * q), 0); self.cbody.location = (-.80 - .05 * q, .05 * q, .44 - .10 * q)
+            for w, y in zip(self.wheels, (1, -1)):
+                w.rotation_euler = (R(76 * q) if y > 0 else 0, R(45 * t) if anim == 'walk' else 0, 0); w.location = (-.08 - .30 * q * (y > 0), y * .45 + .10 * q * (y > 0), -.16 * q if y > 0 else 0)
+            for o in self.car: o.hide_render = False
+            for o in self.reins: o.hide_render = fall is not None
+            for o in self.shaft[2:]: o.hide_render = fall is not None
+            bpy.context.view_layer.update()
+            if fall is not None:
+                low = min(min((o.matrix_world @ v.co).z for v in o.data.vertices) for o in self.car if not o.hide_render); self.croot.location.z -= low * q; bpy.context.view_layer.update()
+        for k, (J, item, at, land) in enumerate(self.riders):
+            base = self.cbody if self.car else self.beasts[0][0].tr; off = Vector(at) - (Vector((-.80, 0, .44)) if self.car else Vector())
+            seat = base.matrix_world.copy() @ Matrix.Translation(off)
+            sit = {} if self.car else WIDE if kind == 'elephant' and k == 0 else ASTRIDE
+            if fall is not None:
+                u = max(0, min(1, (fall - .22) / .60)); e = at_die(u)
+                if u <= 0: apply(J, dict(P(sp=-14, head=-14), **sit), d, 'die', 0, item, seat=seat)
+                else:
+                    v = min(1, u / .7); high = (at[2] + .1) * (1 - v * v)
+                    apply(J, e, d, anim if rot >= 0 else 'die', i, item, at=(at[0] + (land[0] - at[0]) * v, at[1] + (land[1] - at[1]) * v, high))
+                continue
+            bob = 3 * math.sin(4 * math.pi * t) if anim == 'walk' else 0
+            if item == 'spear':
+                p = P(aR=(26, 24, -20), eR=66, ax=(.12, -.10, 1), aL=(34, 10, -30), eL=48, sp=4 + bob)
+                if anim == 'attack':
+                    p = dict(at_attack(SPEAR_ATTACK, hit)); p['x'] = 0; ax = p['ax']; p['ax'] = (ax[0], ax[1], ax[2] - (.45 if kind == 'elephant' else .22) * ax[0] * min(1, surge * 2)); p['sp'] += 8 * surge
+            elif item == 'bow':
+                p = frame_pose('archer', anim if anim == 'attack' else 'idle', i, n, ARCHER_ATTACK); p['x'] = 0
+                p.update(hL=(8, 6), hR=(-8, 6), kL=4, kR=4)
+            elif self.car: p = P(sp=8 + bob, aL=(58, 4, -14), eL=16, aR=(58, 4, -14), eR=16)
+            else: p = P(sp=10 + bob, aL=(48, 8, -14), eL=20, aR=(48 + 50 * wind, 8, -14), eR=20)
+            p.update(sit); apply(J, p, d, anim, i, item, seat=seat)
+        # one pool under the animals
+        big = {'horseman': 1.35, 'chariot': 1.7, 'elephant': 1.95}[kind]; r = POOL.get((anim, i), 0) * big; pl = self.pool
+        c = F @ Vector((.05 if not self.car else .45, -.25 if kind != 'elephant' else -.38, 0)); pl.location = (c.x, c.y, .004); pl.rotation_euler = (0, 0, R(-45 * d)); pl.scale = (max(r, .01),) * 3
+        for o in [pl, *pl.children]: o.hide_render = not r
+
+
+def at_die(u): return at(DIE, .16 + .84 * u)
+def at_attack(keys, t): return at(keys, t)
+
+
 # ------------------------------------------------------------------ the house
 def house():
     mud = mat('#ecd09a', .95, noise=.16, scale=7, bump=.5); plinth = mat('#8d6b49', .95, noise=.25, scale=9, bump=.8)
     wood = mat('#6d4526', .85, noise=.35, scale=14, bump=.5, grain=(3, 3, .5)); dark = mat('#1d120b', 1)
-    clay = mat('#b5562c', .7, noise=.1); X, Y, Z0, H = .60, .52, .12, .70
+    clay = mat('#b5562c', .7, noise=.1); X, Y, Z0, H = .60, .52, .12, .90
     # trodden earth with an uneven edge
     n = 44; v = [(0, 0, .012)]
     for k in range(n):
@@ -671,19 +1013,19 @@ def house():
         rod((X, y, Z0 + H + .05), (X + .20, y, Z0 + H - .03), .016, wood)
     # door in the left-hand wall (-Y): dark opening, planks standing ajar, frame, step
     fy = -Y - .005
-    box(.27, .03, .46, (0, fy, Z0 + .23), dark)
-    for x in (-.155, .155): box(.045, .07, .50, (x, fy - .01, Z0 + .25), wood)
-    box(.40, .08, .05, (0, fy - .01, Z0 + .50), wood)
+    box(.27, .03, .68, (0, fy, Z0 + .34), dark)
+    for x in (-.155, .155): box(.045, .07, .72, (x, fy - .01, Z0 + .36), wood)
+    box(.40, .08, .05, (0, fy - .01, Z0 + .72), wood)
     dj = joint(None, (-.13, fy - .02, Z0 + .01)); dj.rotation_euler = (0, 0, R(-38))
-    for k in range(5): box(.046, .02, .44, (.026 + k * .049, 0, .22), mat(['#8a5a30', '#7a4d28', '#936236'][k % 3], .8, noise=.2, scale=18, grain=(3, 3, .4)), dj)
-    for z in (.09, .34): box(.24, .03, .03, (.125, -.008, z), wood, dj)
+    for k in range(5): box(.046, .02, .66, (.026 + k * .049, 0, .33), mat(['#8a5a30', '#7a4d28', '#936236'][k % 3], .8, noise=.2, scale=18, grain=(3, 3, .4)), dj)
+    for z in (.12, .54): box(.24, .03, .03, (.125, -.008, z), wood, dj)
     box(.42, .16, .06, (0, fy - .15, .05), mat('#a99a80', .9, noise=.2, scale=12)); box(.36, .10, .05, (0, fy - .08, .10), mat('#b8a98e', .9, noise=.2, scale=12))
     # window in the right-hand wall (+X) with lattice and a propped mat
     fx = X + .002
-    box(.03, .22, .19, (fx - .008, -.25, Z0 + .33), dark)
-    for y in (-.36, -.14): box(.05, .03, .24, (fx, y, Z0 + .33), wood)
-    for z in (.22, .44): box(.05, .26, .03, (fx, -.25, Z0 + z), wood)
-    for y in (-.30, -.25, -.20): rod((fx + .012, y, Z0 + .23), (fx + .012, y, Z0 + .43), .008, wood)
+    box(.03, .22, .19, (fx - .008, -.25, Z0 + .48), dark)
+    for y in (-.36, -.14): box(.05, .03, .24, (fx, y, Z0 + .48), wood)
+    for z in (.37, .59): box(.05, .26, .03, (fx, -.25, Z0 + z), wood)
+    for y in (-.30, -.25, -.20): rod((fx + .012, y, Z0 + .38), (fx + .012, y, Z0 + .58), .008, wood)
     # rows of white dots painted on the wall
     white = mat('#f6ecd6', .9)
     for k in range(9): ball(.012, white, None, (fx - .006, .06 + k * .048, Z0 + .20 + .02 * math.sin(k * 1.6)), (.4, 1, 1), seg=8)
@@ -804,18 +1146,20 @@ def sprite(rgb, s, shadow, pal):
     return Image.fromarray(out)
 
 
-SW, SH, SAX, SAY = 192, 168, 92, 108
+MOUNTED = ('horseman', 'chariot', 'elephant')
+SW, SH, SAX, SAY = (320, 280, 154, 184) if any(k in WHAT for k in MOUNTED) else (192, 168, 92, 108)
 DIRS = list(range(8))
 AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.92, .88, .80), .25), 4: ((.96, .95, .92), .1)}   # rot frame: tint, greying
 
 
 def render_dir(kind, d):
     g = scene(SW, SH, SAX, SAY); bpy.context.scene.render.threads_mode = 'FIXED'; bpy.context.scene.render.threads = 1
-    J = soldier(kind); out = {}; fr = frames_of(kind)
+    J = Mounted(kind) if kind in MOUNTED else soldier(kind); out = {}; fr = frames_of(kind)
     pick = [int(x) for x in os.environ['FR'].split(',')] if os.environ.get('FR') else range(len(fr))
     for f in pick:
         anim, i, n, item, keys = fr[f]
-        apply(J, frame_pose(kind, anim, i, n, keys), d, anim, i, item)
+        if kind in MOUNTED: J.pose(anim, i, n, d)
+        else: apply(J, frame_pose(kind, anim, i, n, keys), d, anim, i, item)
         rgb, cov, sh = render_layers(g, SW, SH); rgb, s = crisp(rgb, cov)
         if anim == 'rot':
             t = team_of(rgb); blood = (rgb[..., 0] > 2.6 * rgb[..., 1]) & (rgb[..., 0] > 2.6 * rgb[..., 2])
@@ -846,7 +1190,8 @@ def assemble(kind):
     for k, v in raw.items():
         im = sprite(*v, pal); b = im.getchannel('A').getbbox(); cut[k] = (im.crop(b), SAX - b[0], SAY - b[1])
         if b[0] == 0 or b[1] == 0 or b[2] == SW or b[3] == SH: print('CLIPPED', kind, k, b)
-    W = 1024; x = y = row = 0; pos = {}
+    W = 2048 if kind in MOUNTED[1:] else 1024; x = y = row = 0; pos = {}
+    top = max(cut[d, 0][2] for d in DIRS) + 4
     for k in sorted(cut, key=lambda k: -cut[k][0].height):
         w, h = cut[k][0].size
         if x + w > W: x, y, row = 0, y + row + 1, 0
@@ -857,20 +1202,12 @@ def assemble(kind):
     anims, n0 = {}, 0
     for n, c, _, _ in SETS[kind]: anims[n] = [n0, c]; n0 += c
     cells = [[*pos[d, f], *cut[d, f][0].size, *cut[d, f][1:]] for d in DIRS for f in range(len(fr))]
-    manifest(lambda m: m['units'].__setitem__(kind, {'file': kind + '.png', 'pixel': 1, 'dirs': DIRS, 'anims': anims, 'top': 66, 'frames': cells}))
+    manifest(lambda m: m['units'].__setitem__(kind, {'file': kind + '.png', 'pixel': 1, 'dirs': DIRS, 'anims': anims, 'top': top, 'frames': cells}))
     print(kind, sheet.size)
 
 
-def do_house():
-    k = 1.28; W, H, AX, AY = 240, 228, 118, 158
-    g = scene(W, H, AX, AY, PPU * k); bpy.context.scene.cycles.samples = 40; house()
-    rgb, cov, sh = render_layers(g, W, H); rgb, s = crisp(rgb, cov)
-    im = sprite(rgb, s, sh, palette_of([(rgb, s)], 56)); print('house', im.getchannel('A').getbbox()); im.save(os.path.join(SPR, 'house.png'), optimize=True)
-    manifest(lambda m: m['buildings'].__setitem__('house', {'file': 'house.png', 'pixel': 1, 'w': W, 'h': H, 'ax': AX, 'ay': AY}))
-
-
-if WHAT == 'house': do_house()
-elif WHAT.startswith('sheet:'): assemble(WHAT[6:])
-else: render_dir(WHAT.split(':')[0], int(WHAT.split(':')[1]))
-if os.path.exists(TMP): os.remove(TMP)
-print('done', WHAT)
+if __name__ == '__main__':
+    if WHAT.startswith('sheet:'): assemble(WHAT[6:])
+    else: render_dir(WHAT.split(':')[0], int(WHAT.split(':')[1]))
+    if os.path.exists(TMP): os.remove(TMP)
+    print('done', WHAT)
