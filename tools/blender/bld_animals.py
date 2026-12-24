@@ -1,5 +1,6 @@
 """Pixel-style stable, elephant stockade and rice field. See kit.py for how to run."""
 from kit import *
+import os
 from mathutils import noise as mn
 import horse, elephant
 
@@ -222,6 +223,12 @@ MUD = lambda: mat('#ecd09a', .95, noise=.16, scale=5, bump=.5)
 
 
 # ------------------------------------------------------------------ stable
+def flee(b):
+    """When the building burns the animal is long gone."""
+    if os.environ.get('FALL'):
+        for o in b.root.children_recursive: o.hide_render = True
+
+
 def stable():
     earth(1.46, 1.46, wet=((-.38, -.62, .46), (.36, -.46, .2)))
     X0, X1, Y0, Y1, H, N = -1.38, 1.06, .14, 1.28, 1.52, 4; cx, cy, hx, hy = (X0 + X1) / 2, (Y0 + Y1) / 2, (X1 - X0) / 2, (Y1 - Y0) / 2; dark = mat('#1d120b', 1)
@@ -253,7 +260,7 @@ def stable():
         for z in (.17, .56): box(bw - .012, .035, .060, (x, y - .029, z), wood('x', 2))
         for s in (-1, 1): box(.050, .035, .44, (x + s * (bw / 2 - .022), y - .033, .362), wood('z', 2)); box(.045, .03, .50, (x, y - .028 - .004 * s, .365), wood('z', 2), rot=(0, s * 48, 0))
     hay(mid[1], Y0 + .55, .22, .34, .80, 460, .08); litter(X0 + .1, X1 - .1, Y0 + .1, Y1 - .3, 160, .095)
-    b = horse.Beast('horse', '#a4561f'); b.show(-1); b.pose({}, neck=2, head=-6); b.root.rotation_euler = (0, 0, R(-108)); b.root.location = (mid[2] + .06, Y0 + .16, .09)
+    b = horse.Beast('horse', '#a4561f'); b.show(-1); b.pose({}, neck=2, head=-6); b.root.rotation_euler = (0, 0, R(-108)); b.root.location = (mid[2] + .06, Y0 + .16, .09); flee(b)
     cloth(mid[0], Y0 - .10, .64, .32, .44, 0)   # saddle cloth airing on the left door
     thatch(cx, cy, H, hx + .24, hy + .28, H + .78, .86, bands=(.42,)); ridge(cx, cy, H + .76, .86)
     # yard: rail fence, hay heap, fork, bucket, trough, banner
@@ -312,7 +319,7 @@ def elephantpen():
     for x in (X0, X1): log((x, Y0 - .24, H + .05), (x, Y1 + .22, H + .05), .065)
     thatch(cx, cy, H + .06, 1.62, .88, H + .92, .98, bands=(.38,)); ridge(cx, cy, H + .90, .98)
     # the elephant, tethered
-    b = elephant.Beast('elephant', '#625a51'); b.show(-1); b.pose({'FL': (8, -4), 'RR': (-6, 0)}, neck=-4, tail=6, ear=10); b.root.rotation_euler = (0, 0, R(-112)); b.root.location = (.30, -.08, .01)
+    b = elephant.Beast('elephant', '#625a51'); b.show(-1); b.pose({'FL': (8, -4), 'RR': (-6, 0)}, neck=-4, tail=6, ear=10); b.root.rotation_euler = (0, 0, R(-112)); b.root.location = (.30, -.08, .01); flee(b)
     # cut cane and leaves, feeding trough, water jar, team banners
     S = Strands(); green = ['#6d8f34', '#829f42', '#557629', '#98ad50']
     for i in range(15):

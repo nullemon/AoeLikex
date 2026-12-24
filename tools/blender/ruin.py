@@ -1,6 +1,19 @@
 """How a building falls down. Every loose piece of the model (each straw, beam, brick, pot) drops, tumbles and comes to rest in a
 heap; big shells such as walls and the roof core sag and crumble. Works for any building, so nothing is animated by hand."""
 from core import *
+# What outlives the fire and tells you what stood here: boxes (x0, x1, y0, y1, top); every piece that fits inside one stays where it is.
+KEEP = {
+    'town': [(-1.3, 1.3, -2, -.95, 1.35), (-2, 2, -2, 2, .60)],                                        # stone elephants, steps, brick plinth
+    'barracks': [(-1.45, -.30, -1.3, -.75, 1.4), (-.6, .55, -1.5, -1.1, .75), (.5, 1.2, -1.3, -.7, 1.5)],     # spear rack, shields, straw man
+    'range': [(-.62, 1.5, .55, 1.15, 1.15), (.4, 1.45, -1.1, -.2, 1.3), (.1, 1.4, -1.0, .3, .7)],              # targets, bow rack, quivers
+    'tower': [(-1, 1, -1, 1, .47)],                                                                    # brick footing
+    'storehouse': [(-1, 1, -1, 1, .50), (-1, 1, -1.1, -.62, .75)],                                      # stilts with their stone rat guards, sacks, baskets
+    'stable': [(-.9, .6, -1.0, -.25, .5), (.1, 1.5, -1.5, 1.1, .56), (-1.5, 1.2, -.1, .22, .62)],              # trough, rails, half doors
+    'elephantpen': [(-.1, 2, -2, 2, .80), (.5, 1.5, -1.3, -.5, .7), (-1.7, 0, -2, -1.6, 2.3)],                # great rails, trough, gate posts
+    'house': [(.75, 1.2, -.3, .9, .7), (.2, .8, -1.4, -.95, .6), (-.9, -.4, -1.3, -.95, .5)],                   # cot, pots, basket
+    'house2': [(.3, 1.1, .25, 1.05, .95), (.2, 1.1, -1.05, .3, .52), (-.8, -.1, -1.3, -.85, .3)],              # clay grain bin, woven fence, pots
+    'house3': [(.25, .95, -.75, -.2, .75), (-1.1, 1.1, -1.3, -.15, .42)],                                      # water jar, yard wall, millstone
+}
 TIMES = (.16, .34, .52, .70, .86, 1.)        # moments of the fall that are drawn; the last one stays as the ruin
 
 
@@ -30,18 +43,24 @@ class Ruin:
         for o, v, lab, c, lo, hi, q, jit in self.parts:
             ext = hi - lo; wide = np.maximum(ext[:, 0], ext[:, 1]); tall = ext[:, 2]; still = hi[:, 2] < .13; big = (wide > .55) & ~((np.minimum(ext[:, 0], ext[:, 1]) < .2) & (tall < .2)) & ~still
             p = np.clip((t - q[:, 0] * .22) / .72, 0, 1) ** 1.9; p[still] = 0
+            keep = np.zeros(len(c), bool)
+            for x0, x1, y0, y1, zz in KEEP.get(WHAT, ()): keep |= (lo[:, 0] > x0) & (hi[:, 0] < x1) & (lo[:, 1] > y0) & (hi[:, 1] < y1) & (hi[:, 2] < zz)
+            p[keep] = 0; big &= ~keep
+            post = (lo[:, 2] < .3) & (tall > .7) & (tall > 3.5 * wide) & ~keep & (q[:, 6] < .62); stub = .26 + .5 * q[:, 7]         # posts that snap but stay upright
             # small pieces: drop, topple; the roof falls inwards, beams stay propped at odd angles, much of the straw burns away
             size = np.sort(ext, 1); length, thick = size[:, 2], size[:, 1]; beam = (length > .34) & (thick < .5 * length) & (np.minimum(size[:, 0], size[:, 1]) > .022) & ~big; high = c[:, 2] > .42 * self.top
-            straw = (thick < .10) & (size[:, 0] < .06) & ~beam & high; gone = straw & (q[:, 6] < np.clip((t - .30) * 1.3, 0, .87))
+            straw = (thick < .10) & (size[:, 0] < .06) & ~beam & high; gone = straw & ~keep & (q[:, 6] < np.clip((t - .30) * 1.4, 0, .93))
             rest = .03 + .13 * c[:, 2] * (.3 + q[:, 1]) * np.where(straw, .6, 1) + beam * .10 * q[:, 1]; z = c[:, 2] + (rest - c[:, 2]) * p
             pull = np.where(high, -.10 - .30 * q[:, 2], .04 + .24 * q[:, 2]); out = c[:, :2] * pull[:, None] * p[:, None] + (q[:, 3:5] - .5) * np.where(straw, .5, .30)[:, None] * p[:, None]
             long = tall > 1.2 * wide; ang = np.where(beam, np.sign(q[:, 5] - .5) * (.55 + .8 * q[:, 6]), np.where(long, np.sign(q[:, 5] - .5) * (1.25 + .4 * q[:, 6]), (q[:, 5] - .5) * 1.7)) * p; a = q[:, 7] * 2 * np.pi
             u = np.stack([np.cos(a), np.sin(a), 0 * a], 1)[lab]; d = v - c[lab]; ca, sa = np.cos(ang)[lab][:, None], np.sin(ang)[lab][:, None]
             w = d * ca + np.cross(u, d) * sa + u * (u * d).sum(1, keepdims=True) * (1 - ca) + np.concatenate([c[:, :2] + out, z[:, None]], 1)[lab]
+            if post.any():
+                n = post[lab]; pp = p[lab][n]; x = v[n].copy(); base = lo[lab][n][:, 2]; h = x[:, 2] - base; f = 1 - pp * (1 - stub[lab][n]); x[:, 2] = base + h * f + pp * (h > .6 * tall[lab][n]) * jit[n][:, 2] * .22; x[:, :2] += ((q[:, 3:5] - .5) * .5)[lab][n] * (h * f * pp)[:, None]; w[n] = x
             # big shells: sink to the ground, flatten and crumble
             b = big[lab]
             if b.any():
-                pb = p[lab][b][:, None]; x = v[b]; base = lo[lab][b][:, 2:]; low = base < .3; at = np.arctan2(x[:, 1], x[:, 0]); rag = (.5 + .5 * np.sin(at * 5 + 1) * np.sin(at * 11 + x[:, 0] * 7))[:, None] ** 1.4; h = x[:, 2:] - base; y = x.copy(); y[:, 2:] = base * (1 - pb) + .02 * pb + np.minimum(h * (1 - pb * .45), h * (1 - pb) + pb * np.where(low, .10 + .34 * rag, .04 + .05 * rag)); y[:, :2] *= np.where(low, 1, 1 - .22 * pb); w[b] = y + jit[b] * np.where(low, 1, 1.6) * np.array([.05, .05, .10]) * pb * np.minimum(1, h / .2)
+                pb = p[lab][b][:, None]; x = v[b]; base = lo[lab][b][:, 2:]; low = base < .3; at = np.arctan2(x[:, 1], x[:, 0]); rag = (.5 + .5 * np.sin(at * 5 + 1) * np.sin(at * 11 + x[:, 0] * 7))[:, None] ** 1.4; h = x[:, 2:] - base; y = x.copy(); y[:, 2:] = base * (1 - pb) + .02 * pb + np.minimum(h * (1 - pb * .45), h * (1 - pb) + pb * np.where(low, .16 + (.80 if len(v) > 60 else .42) * rag, .04 + .05 * rag)); y[:, :2] *= np.where(low, 1, 1 - .22 * pb); w[b] = y + jit[b] * np.where(low, 1, 1.6) * np.array([.05, .05, .10]) * pb * np.minimum(1, h / .2)
             w[gone[lab]] = (0, 0, -.5)
             w[:, 2] = np.where(still[lab] | gone[lab], w[:, 2], np.maximum(w[:, 2], .006 + .03 * np.abs(jit[:, 2]))); o.data.vertices.foreach_set('co', w.astype(np.float32).ravel()); o.data.update()
         bpy.context.view_layer.update()

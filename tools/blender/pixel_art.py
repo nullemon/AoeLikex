@@ -45,16 +45,31 @@ def render_dir(kind, d):
     np.savez_compressed(os.path.join(OUT, '%s_%d.npz' % (kind, d)), **out)
 
 
+SIZE = .84      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses
+
+
+def settle(rgb, s, sh, lying):
+    """Bring a frame to its final size and into the light of the map: calmer highlights, less orange, a little darker towards the feet."""
+    H, W = s.shape; w, h = round(W * SIZE), round(H * SIZE); a = s.astype(np.float32); t = team_of(rgb) & s
+    f = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.LANCZOS)); g = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.BOX))
+    al = f(a); tm = g(t) > .5 * np.maximum(g(a), .01); own = np.where(t, 0, a); wt = f(own); out = np.stack([f(rgb[..., i] * own) / np.maximum(wt, .15) for i in range(3)], -1); tw = f(t.astype(np.float32))
+    cloth = np.stack([f(rgb[..., i] * t) / np.maximum(tw, .15) for i in range(3)], -1); solid = al > .5; out = np.clip(out, 0, 255)
+    L = (out @ np.array([.3, .59, .11]))[..., None]; out = L + (out - L) * .80; out = out * np.array([.93, .98, 1.0]); k = L / 255; out *= 1.0 - .20 * np.clip((k - .35) / .5, 0, 1)      # soft shoulder instead of glare
+    out = np.where(tm[..., None], np.clip(cloth, 0, 255) * .88, out); ys = np.where(solid.any(1))[0]
+    if len(ys) and not lying: y = np.arange(h); u = np.clip((ys[-1] - y) / max(1, .45 * (ys[-1] - ys[0])), 0, 1); out *= (.80 + .20 * u)[:, None, None]
+    return np.clip(out, 0, 255), solid, f(sh.astype(np.float32))
+
+
 def assemble(kind):
     """Packs every frame, trimmed to its own size, into one atlas. All directions share one palette, so colours never flicker."""
     fr = frames_of(kind); raw = {}
     for d in DIRS:
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d))); raw.update({(d, int(k)): z[k] for k in z.files})
-    raw = {k: (unpink(v[..., :3]), v[..., 3] > .5, v[..., 4]) for k, v in raw.items()}
+    lie = {n for n, (a, i, *_) in enumerate(fr) if a in ('die', 'rot') and (a == 'rot' or i > 3)}; raw = {k: settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], k[1] in lie) for k, v in raw.items()}; ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
     pal = palette_of([v[:2] for v in raw.values()], 72); cut = {}
     for k, v in raw.items():
-        im = sprite(*v, pal); b = im.getchannel('A').getbbox(); cut[k] = (im.crop(b), SAX - b[0], SAY - b[1])
-        if b[0] == 0 or b[1] == 0 or b[2] == SW or b[3] == SH: print('CLIPPED', kind, k, b)
+        im = sprite(*v, pal); b = im.getchannel('A').getbbox(); cut[k] = (im.crop(b), ax - b[0], ay - b[1])
+        if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, k, b)
     W = 2048; x = y = row = 0; pos = {}
     top = max(cut[d, 0][2] for d in DIRS) / DENS + 4
     for k in sorted(cut, key=lambda k: -cut[k][0].height):
