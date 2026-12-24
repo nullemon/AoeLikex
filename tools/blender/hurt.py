@@ -83,7 +83,7 @@ class Thing:
     def cut_small(s, isl, step):
         """Cut the faces of these pieces smaller."""
         f0 = s.lab[[f[0] for f in s.F]]; pick = isl[f0]
-        if not pick.any(): return
+        if not pick.any() or 'rest' in s.o.data.attributes: return          # an animal's hide would lose its wrinkles
         T, src = [], []
         for i in np.where(pick)[0]:
             f = s.F[i]
