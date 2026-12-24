@@ -58,3 +58,4 @@ python3 tools/blender/stages.py render-out/st tree8
 python3 tools/blender/stages.py render-out/st tree14
 python3 tools/blender/beasts.py render-out/beasts/fin chital:7
 python3 tools/blender/beasts.py render-out/beasts/fin chital:4
+python3 tools/blender/beasts.py render-out/beasts/fin chital:1
