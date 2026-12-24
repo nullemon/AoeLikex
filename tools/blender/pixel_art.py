@@ -15,7 +15,7 @@ from mounted import Mounted
 from bury import bury
 
 MOUNTED = ('horseman', 'chariot', 'elephant', 'companion', 'alexander', 'ashoka', 'warelephant', *RIDERS3)
-SW, SH, SAX, SAY = fit(*((330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka', 'prithviraj')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (192, 168, 92, 108)))
+SW, SH, SAX, SAY = fit(*((330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka', 'prithviraj')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (232, 168, 112, 108) if 'cholaguard' in WHAT else (192, 168, 92, 108)))
 DIRS = list(range(8))
 AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.97, .91, .79), .12), 4: ((.90, .81, .65), .08)}   # rot frame: tint, greying
 

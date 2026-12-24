@@ -1,6 +1,6 @@
 # Age of India
 
-A real-time strategy game set in Indian history, starting with the rival kingdoms of c. 600 BCE. There is an open match, Magadha (you) against Kosala (computer), and two campaign battles: Porus against Alexander at the Hydaspes, 326 BCE, and Ashoka's conquest of Kalinga, about 261 BCE. In the open match a kingdom can advance from Age 1 to Age 2 (Great Empires) at its Royal Hall; its buildings are then shown in brick, tile and stone, and new units open up. Games are kept in the browser: every minute, when the page is left, and with Save in the menu.
+A real-time strategy game set in Indian history, starting with the rival kingdoms of c. 600 BCE. There is an open match, Magadha (you) against Kosala (computer), and three campaign battles: Porus against Alexander at the Hydaspes, 326 BCE, Ashoka's conquest of Kalinga, about 261 BCE, and Prithviraj Chauhan against the Ghurids at First Tarain, 1191 CE. An open match can start in Age 1, 2 or 3, and is won by destroying the enemy or by building a wonder (from Age 2) and holding the ground around it for 8 minutes. A kingdom advances at its Royal Hall from Age 1 to Age 2 (Great Empires) and Age 3 (Regional Powers); its buildings are then shown in brick and tile, then in granite and sandstone, and new units open up. Walls and gates can be built in every age. Games are kept in the browser: every minute, when the page is left, and with Save in the menu.
 
 ## Play
 
@@ -56,7 +56,7 @@ FR=0,3,12 python tools/blender/pixel_art.py /tmp/look swordsman:1
 python tools/blender/look.py /tmp/look swordsman:1
 ```
 
-Buildings and scenery are in `bld_hall.py`, `bld_military.py`, `bld_animals.py`, `houses.py` and `scenery.py` (Age 1) and `age2.py` (Age 2, names ending in `_a2`), using the shared `kit.py`. Render one, look at its `_view.png`, then install everything in the folder:
+Buildings and scenery are in `bld_hall.py`, `bld_military.py`, `bld_animals.py`, `houses.py` and `scenery.py` (Age 1) `age2.py` (names ending in `_a2`), `age3.py` (`_a3`), `walls.py`, `wonders.py` and `landmarks.py`, using the shared `kit.py`. Render one, look at its `_view.png`, then install everything in the folder:
 
 ```bash
 python tools/blender/bld_military.py /tmp/buildings barracks
