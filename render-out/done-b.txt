@@ -64,3 +64,4 @@ python3 tools/blender/flags.py render-out/flags/out vijayanagara,bahmani,ahmadna
 python3 tools/blender/flags.py render-out/flags/out calicut,portugal,peshwa,shinde,holkar
 python3 tools/blender/pratap.py render-out/pratap/fin supplycart:4
 python3 tools/blender/flags.py render-out/flags/out pandya,harsha,chalukya,pallava,rashtrakuta
+python3 tools/blender/flags.py render-out/flags/out yadava,kashmir,sindh,gahadavala,kamarupa
