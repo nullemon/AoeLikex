@@ -21,3 +21,4 @@ FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 t
 FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villager:6
 FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villagerw:1
 FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villagerw:4
+FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villagerw:7
