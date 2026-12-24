@@ -1,3 +1,22 @@
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land grass
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land drygrass
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land dirt
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land forest
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land sand
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land riverbed
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land fallow
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land paving
+DENS=2 THREADS=4 SAMPLES=5 python3 tools/blender/river.py render-out/land water 0 3
+DENS=2 THREADS=4 SAMPLES=5 python3 tools/blender/river.py render-out/land water 4 7
+DENS=2 THREADS=4 SAMPLES=5 python3 tools/blender/river.py render-out/land water 8 11
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land plants 0 1
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land plants 2 4
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land plants 5 8
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land bits
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 0 7
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 8 15
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 16 23
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 24 31
 python3 tools/blender/pixel_art.py render-out/r matchlockman:2
 python3 tools/blender/pixel_art.py render-out/r matchlockman:5
 python3 tools/blender/pixel_art.py render-out/r savar:0
