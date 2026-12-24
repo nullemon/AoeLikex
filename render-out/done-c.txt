@@ -25,3 +25,4 @@ FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 t
 python3 tools/blender/pixel_art.py render-out/r guardsman:3
 python3 tools/blender/pixel_art.py render-out/r spearman:4
 python3 tools/blender/pixel_art.py render-out/r guardsman:6
+python3 tools/blender/pixel_art.py render-out/r cholaguard:2
