@@ -254,7 +254,7 @@ if __name__ == '__main__':
     if what == 'heads': who = WHAT.split(':')[1]; h = measure(who); manifest(lambda m: m['units'][who].__setitem__('heads', h)); print(len(h), 'pictures')
     if what == 'bare':      # the loads cast no shadow of their own: the man's is there already
         for d in range(8):
-            p = os.path.join(OUT, 'villager_%d.npz' % d); z = dict(np.load(p))
+            p = os.path.join(OUT, '%s_%d.npz' % (WHAT.split(':')[1], d)); z = dict(np.load(p))
             for f, q in enumerate(people.frames_of('villager')):
                 if q[0] == 'load': z[str(f)][..., 4] = 0
             np.savez_compressed(p, **z)
