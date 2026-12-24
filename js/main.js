@@ -194,6 +194,7 @@ const WAKE = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], wake 
   const c = app.audio.ctx; if (!c || c.state === 'running') for (const ev of WAKE) window.removeEventListener(ev, wake, true);
 };
 for (const ev of WAKE) window.addEventListener(ev, wake, true);
+setTimeout(wake, 0); // back at the menu after a match the browser lets it play at once; if not, it waits for the first touch
 app.renderer = new Renderer($('view'), $('minimap'), app.sprites);
 app.ui = new UI(app);
 app.input = new Input(app);

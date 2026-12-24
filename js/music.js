@@ -1,8 +1,8 @@
 // Chooses the music by what happens in the game and lets one piece melt into the next. The pieces are made by tools/music/compose.py.
-// title: before a match, the next of the OPENINGS each time the game is opened; start: the first minutes; middle: once the kingdom stands; tension: the enemy is near or has struck;
+// title: before a match, the first of the OPENINGS every time the menu is reached, then the others in turn for whoever stays; start: the first minutes; middle: once the kingdom stands; tension: the enemy is near or has struck;
 // battle: blows are falling; last: a fight in which one side is nearly beaten, or a wonder's count is running out; victory and defeat: once.
 const DIR = 'assets/music/', ONCE = new Set(['victory', 'defeat']);
-const OPENINGS = ['banners', 'ganga', 'tuskers', 'evening', 'court', 'ages']; // a strong one, a gentle one, and so on
+const OPENINGS = ['banners', 'tuskers', 'court', 'ganga', 'evening', 'ages']; // the owner's favourite first
 const VOL = { title: 0.62, start: 0.42, middle: 0.42, tension: 0.46, battle: 0.44, last: 0.46, victory: 0.7, defeat: 0.66 };
 const STAY = { start: 20, middle: 20, tension: 12, battle: 16, last: 20 }; // seconds a piece is kept, so that the music does not jump about
 const WAR = new Set(['battle', 'last']);
@@ -11,9 +11,7 @@ export class Music {
   constructor(audio) {
     this.audio = audio; this.bufs = new Map(); this.now = null; this.want = null; this.heat = 0; this.t = 0; this.alarm = -99; this.peak = [0, 0]; this.muted = false;
     try { this.muted = localStorage.getItem('aoi-music') === '0'; } catch (e) { /* storage may be unavailable */ }
-    let turn = 0;
-    try { turn = (+localStorage.getItem('aoi-opening') || 0) % OPENINGS.length; } catch (e) { /* storage may be unavailable */ }
-    this.opening = OPENINGS[turn];
+    this.opening = OPENINGS[0];
     this.info = fetch(DIR + 'pieces.json').then((r) => r.json()).catch(() => ({}));
   }
   get ctx() { return this.audio.ctx; }
@@ -26,9 +24,6 @@ export class Music {
   refresh() { if (this.silent) this.stop(0.4); else if (this.want) this.play(this.want); }
 
   file(name) { return name === 'title' ? this.opening : name; }
-  // The turn passes on only when the opening has really been heard: browsers keep silent until the first touch.
-  heard() { try { localStorage.setItem('aoi-opening', (OPENINGS.indexOf(this.opening) + 1) % OPENINGS.length); } catch (e) { /* ignore */ } }
-
   // Only the last three pieces are kept unpacked: a minute of sound is large, and phones have little room.
   async load(name) {
     if (!this.bufs.has(name)) {
@@ -46,13 +41,16 @@ export class Music {
     this.stop(WAR.has(name) || ONCE.has(name) ? 1.2 : 3.5);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(VOL[name] ?? 0.4, t + (first || WAR.has(name) || ONCE.has(name) ? 0.25 : 3)); g.connect(c.destination);
     this.now = { name, g, buf, loop: (info[this.file(name)] && info[this.file(name)].loop) || buf.duration - 5, next: t, src: [], since: this.t };
-    if (name === 'title') this.heard();
     this.queue();
   }
   // Each round starts while the one before it rings out.
   queue() {
     const p = this.now; if (!p || !this.ctx) return;
     const c = this.ctx;
+    if (p.name === 'title' && p.src.length) { // the opening is over: the next one begins while it rings out
+      if (c.currentTime < p.next - 0.1) return;
+      this.opening = OPENINGS[(OPENINGS.indexOf(this.opening) + 1) % OPENINGS.length]; this.bufs.delete('title'); this.now = null; this.play('title'); return;
+    }
     while (p.next < c.currentTime + 4 && !(ONCE.has(p.name) && p.src.length)) {
       const s = c.createBufferSource(); s.buffer = p.buf; s.connect(p.g); s.start(Math.max(c.currentTime, p.next)); p.src.push(s); p.next = Math.max(c.currentTime, p.next) + p.loop;
     }

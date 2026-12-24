@@ -66,7 +66,7 @@ Notes for finishing these:
 
 ## Music (owner, 24 December)
 - The owner wants a nostalgic opening, heard before a match begins, that sounds like **ancient India**: one tune over a drone, slides, drum cycles, no chords and no film-score harmony.
-- The owner liked the first four and asked for them to take turns, plus two strong ones. `OPENINGS` in `js/music.js` gives the order: `banners` (strong), `ganga`, `tuskers` (strong), `evening`, `court`, `ages`. Each time the game is opened the next one plays.
+- `OPENINGS` in `js/music.js`: `banners` (the owner's favourite) starts every time the menu is reached; whoever stays hears `tuskers`, `court`, `ganga`, `evening`, `ages` after it.
 - The tune of `ganga` (`TUNE` and `REPLY`) returns in `start` and `victory`.
 - The owner found the first strong versions too heavy on drums: `Song.drum` holds the skins down, quiet passages have none, and the tune always stands in front.
 - Try a piece without touching the game: `MUSIC_OUT=<folder> python3 tools/music/compose.py evening`.
