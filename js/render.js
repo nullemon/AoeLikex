@@ -1,8 +1,9 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
-import { paintGround, wearGround, groundDensity } from './ground.js';
+import { paintGround, wearGround, groundDensity, FLAT } from './ground.js';
 import { drawSurface, drawShore } from './water.js';
+import { flora } from './flora.js';
 import { fire, smoke, burst } from './fx.js';
 import { Bits } from './bits.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
@@ -129,7 +130,8 @@ export class Renderer {
 
   draw(game, view, alpha, dt) {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
-    this.sprites.ages = game.players.map((p) => p.age);
+    this.game = game;
+    this.sprites.ages = game.players.map((p) => p.age); this.sprites.trees = flora(map).tree; this.sprites.across = map.size;
     this.glideZoom(dt);
     this.clampCam();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -159,16 +161,23 @@ export class Renderer {
       const sx = (x - y) * HW, sy = (x + y) * HH;
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
       if (!game.shown(e)) continue;
-      e.sx = sx; e.sy = sy;
+      e.sx = sx; e.sy = e.z = sy; // z: the order things are drawn in
       if (e.kind === 'building' && e.def.walkable) ground.push(e); else list.push(e);
+      if (e.kind === 'building' && e.def.door && e.built) { // a gate is long: it is drawn in strips, one for each tile
+        const open = this.gateOpen(game, e);
+        for (let n = 0; n < 4; n++) list.push({ kind: 'strip', e, n, open, sx, z: (e.tx + e.ty + n + 1) * HH });
+      } else if (e.kind === 'unit' && map.inside(Math.floor(x), Math.floor(y)) && map.side[map.idx(Math.floor(x), Math.floor(y))] > 4) { // in the gateway: behind the front of the gate
+        const g = game.byId.get(map.occ[map.idx(Math.floor(x), Math.floor(y))]);
+        if (g) e.z = (g.tx + g.ty + 1) * HH - 0.5;
+      }
     }
     const heaps = [];
     for (const r of game.ruins) {
       const [sx, sy] = toScreen(r.x, r.y);
       if (r.t >= RUIN_GONE || sx < left - mx * 2 || sx > right + mx * 2 || sy < top - 120 || sy > bottom + my * 1.5 || !game.visibleAt(r.x, r.y)) continue;
-      r.sx = sx; r.sy = sy; (r.t < COLLAPSE ? list : heaps).push(r);
+      r.sx = sx; r.sy = r.z = sy; (r.t < COLLAPSE ? list : heaps).push(r);
     }
-    list.sort((a, b) => a.sy - b.sy);
+    list.sort((a, b) => a.z - b.z);
 
     // ground layer: farms, corpses, selection rings, markers
     for (const e of ground) this.drawBuilding(ctx, e, view);
@@ -214,7 +223,7 @@ export class Renderer {
     if (LOOK.shadow) {
       ctx.globalAlpha = LOOK.shadow;
       for (const e of list) {
-        if (e.kind === 'unit' || e.kind === 'ruin' || (e.kind === 'building' && !e.built)) continue;
+        if (e.kind === 'unit' || e.kind === 'ruin' || e.kind === 'strip' || (e.kind === 'building' && !e.built)) continue;
         const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner, e.id) : this.sprites.node(e);
         if (f.pixel) continue; // its shadow is part of the sprite
         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
@@ -228,18 +237,22 @@ export class Renderer {
     }
 
     // sprites in depth order
+    const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0;
     for (const e of list) {
-      this.bits.upTo(ctx, e.sy);
+      while (seen < sights.length && sights[seen].sy <= e.z) this.sight(ctx, sights[seen++], game.time);
+      this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed);
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
         if (e.def.hero) this.pennant(ctx, e, game.time);
       } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); }
+      else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
     }
 
+    while (seen < sights.length) this.sight(ctx, sights[seen++], game.time);
     this.bits.upTo(ctx, Infinity);
     for (const r of heaps) this.drawEmbers(ctx, r);
 
@@ -278,7 +291,7 @@ export class Renderer {
 
     // health bars over the fog
     for (const e of list) {
-      if (e.kind === 'node' || e.kind === 'ruin') continue;
+      if (e.kind === 'node' || e.kind === 'ruin' || e.kind === 'strip') continue;
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
@@ -289,6 +302,7 @@ export class Renderer {
 
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
     if (view.box) {
       const b = view.box;
       this.bits.frame(ctx, Math.round(Math.min(b.x0, b.x1)), Math.round(Math.min(b.y0, b.y1)), Math.round(Math.abs(b.x1 - b.x0)), Math.round(Math.abs(b.y1 - b.y0)));
@@ -308,13 +322,29 @@ export class Renderer {
     return c;
   }
 
-  // Bare earth spreads around the player's buildings; only the pieces it touches are painted again.
+  // Wells, carts, resting cattle and the like on screen, and what people keep beside their houses. Nothing is drawn where something was built since.
+  sights(game, list, left, right, top, bottom) {
+    const map = game.map, N = map.size, out = [];
+    const add = (name, x, y, still) => {
+      const sx = (x - y) * HW, sy = (x + y) * HH, i = Math.floor(x), j = Math.floor(y);
+      if (sx > left && sx < right && sy > top && sy < bottom && map.inside(i, j) && !map.occ[j * N + i]) out.push({ name, sx, sy, still, own: x * 7.3 + y * 3.1 });
+    };
+    for (const m of flora(map).marks) if (!FLAT.has(m.name)) add(m.name, m.x, m.y, m.still);
+    for (const e of list) if (e.kind === 'building' && e.built && e.def.pop && e.type !== 'town' && e.id % 5 < 3 && map.terrain[Math.min(N - 1, e.ty + e.size) * N + Math.max(0, e.tx - 1)] < T_WATER) add('banana', e.tx - 0.12, e.ty + e.size + 0.05, true);
+    return out.sort((a, b) => a.sy - b.sy);
+  }
+  sight(ctx, s, time) {
+    const all = this.sprites.man.decor, turn = !s.still && Math.floor(time / 2.6 + s.own) % 4 === 0, m = (turn && all[s.name + '_b']) || all[s.name];
+    if (m) this.blit(ctx, { img: this.sprites.raw[m.file], pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, s.sx, s.sy);
+  }
+
+  // Bare earth, tracks and paving spread around the buildings the player knows of; only the pieces they touch are painted again.
   wear(game) {
-    const mine = game.ents.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && !e.def.walkable), key = mine.map((e) => e.id).join();
+    const known = game.ents.filter((e) => e.kind === 'building' && (e.owner === 0 || e.seen) && !e.dead && !e.def.walkable && !e.def.passive), key = known.map((e) => e.id + (e.type === 'town' && e.built ? 'a' + game.players[e.owner].age : '')).join();
     if (this.wornMap === game.map && this.wornKey === key) return;
     this.wornMap = game.map; this.wornKey = key;
-    for (const [i, j] of wearGround(game.map, mine)) if (this.chunks && this.chunkMap === game.map) {
-      for (const a of [-1, 1]) for (const b of [-1, 1]) for (const m of [this.chunks, this.lows]) m.delete(((j + b) >> 3) * 64 + ((i + a) >> 3));
+    for (const [i, j] of wearGround(game.map, known, (b) => game.players[b.owner].age)) if (this.chunks && this.chunkMap === game.map) {
+      for (const a of [-1, 1]) for (const b of [-1, 1]) for (const m of [this.chunks, this.lows]) { const ch = m.get(((j + b) >> 3) * 64 + ((i + a) >> 3)); if (ch) ch.old = true; }
     }
   }
 
@@ -343,13 +373,13 @@ export class Renderer {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
       let ch = this.chunks.get(key), low = this.lows.get(key);
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
-        if (!low) coarse = [ci, cj];
+        if (!low || low.old) coarse = [ci, cj];
         if (fine && !ch && cx + W > left && cx - W < right && cy + H * 1.5 > top && cy - H / 2 < bottom) ahead = [ci, cj];
         continue;
       }
       seenN++;
-      if (fine && !ch && (!low || spare)) { if (low) spare--; ch = paint(ci, cj, false); }
-      if (!fine && !low) low = paint(ci, cj, true);
+      if (fine && (ch ? ch.old && spare : !low || spare)) { if (ch || low) spare--; ch = paint(ci, cj, false); }
+      if (!fine && (low ? low.old && spare : true)) { if (low) spare--; low = paint(ci, cj, true); } // an outdated piece is shown until its turn comes
       const use = fine ? ch || low : low;
       use.used = this.chunkTick;
       ctx.drawImage(use.c, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M);
@@ -386,22 +416,46 @@ export class Renderer {
 
   ring(ctx, e, color, alpha) { this.bits.ring(ctx, e, color, alpha); }
 
+  // How the neighbours of a piece of wall stand, which decides its picture (see sprites.js).
+  joins(game, i, j, owner, more) {
+    let m = 0;
+    for (const [bit, x, y] of [[1, i - 1, j], [2, i + 1, j], [4, i, j - 1], [8, i, j + 1]]) if (game.wallAt(x, y, owner) || (more && more.has(y * MAP_SIZE + x))) m |= bit;
+    return m;
+  }
+  // The leaves stand open while somebody of its own side is near.
+  gateOpen(game, e) {
+    let near = false;
+    game.forUnitsNear(e.x, e.y, 2.6, (u) => { if (u.owner === e.owner && !u.dead && Math.abs(u.x - e.x) < 2.6 && Math.abs(u.y - e.y) < 2.6) near = true; });
+    return near;
+  }
+  drawStrip(ctx, s) {
+    const e = s.e, f = this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner), p = f.pixel, alongX = e.w > e.h, q = alongX ? s.n - 2.5 : 1.5 - s.n; // left edge, in half tiles from the middle
+    const first = alongX ? s.n === 0 : s.n === 3, last = alongX ? s.n === 3 : s.n === 0;
+    const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
+    if (x1 > x0) this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy);
+    if (s.n === 3) this.burn(ctx, e);
+  }
+
   drawBuilding(ctx, e, view) {
-    const sp = this.sprites;
+    const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.joins(this.game, e.tx, e.ty, e.owner)) : e.id;
+    if (e.def.door && e.built) return; // in strips
     if (!e.built) {
-      this.blit(ctx, sp.building('foundation' + e.size, e.owner), e.sx, e.sy);
+      this.blit(ctx, sp.building('foundation' + (e.w ? (e.w > e.h ? 'x' : 'y') : e.size), e.owner), e.sx, e.sy);
       if (e.progress > 0.08 && !e.def.walkable) {
-        const f = sp.building(e.type, e.owner, e.id), cut = Math.round(f.sh * (1 - e.progress));
+        const f = sp.building(e.type, e.owner, look, e.style), cut = Math.round(f.sh * (1 - e.progress));
         const q = f.pixel ? 1 / f.pixel : 0.5;
         ctx.globalAlpha = 0.92;
         ctx.imageSmoothingEnabled = f.pixel ? this.smooth(f.pixel) : !LOOK.pixel;
-        ctx.drawImage(f.img, 0, cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
+        ctx.drawImage(f.img, f.sx, f.sy + cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
         ctx.imageSmoothingEnabled = !LOOK.pixel;
         ctx.globalAlpha = 1;
       }
       return;
     }
-    this.blit(ctx, sp.building(e.type, e.owner, e.id), e.sx, e.sy);
+    this.blit(ctx, sp.building(e.type, e.owner, look, e.style), e.sx, e.sy);
+    this.burn(ctx, e);
+  }
+  burn(ctx, e) {
     const hurt = e.hp / e.maxHp;
     if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
       const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
@@ -411,6 +465,16 @@ export class Renderer {
         if (hurt < 0.55) fire(ctx, x, y, big, t, s);
       }
     }
+  }
+
+  // What the row of wall under the pointer would cost, beside its far end.
+  priceTag(ctx, game, pl) {
+    const { n, cost } = pl.plan, [x, y] = this.project(pl.b[0] + 0.5, pl.b[1] + 0.5), text = Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
+    const poor = !game.canAfford(0, cost), say = n ? `${n} × wall: ${text}` : 'Nothing to build here';
+    ctx.font = '600 14px Mukta, sans-serif'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(say).width + 18, px = Math.max(4, Math.min(this.vw - w - 4, x - w / 2)), py = Math.max(56, y - 66 * this.cam.zoom - 22);
+    ctx.fillStyle = 'rgba(26,15,7,0.88)'; ctx.fillRect(px, py, w, 24); ctx.strokeStyle = poor || !n ? '#e0503a' : '#c8973f'; ctx.lineWidth = 1; ctx.strokeRect(px + 0.5, py + 0.5, w - 1, 23);
+    ctx.fillStyle = poor || !n ? '#ffb3a3' : '#ffe9b8'; ctx.fillText(say, px + 9, py + 13);
   }
 
   drawRuin(ctx, r) {
@@ -482,9 +546,9 @@ export class Renderer {
     for (const pass of ['building', 'unit']) for (const e of game.ents) {
       if (e.kind !== pass || e.dead || e.owner < 0 || !game.shown(e)) continue;
       const own = PLAYERS[e.owner], r = pass === 'unit' ? Math.max(0.9, 1.1 / k) : 0;
-      const [x, y, w] = r ? [e.x - r, e.y - r, 2 * r] : [e.tx, e.ty, e.size];
-      ctx.fillStyle = '#160e08'; ctx.fillRect(x - edge, y - edge, w + 2 * edge, w + 2 * edge);
-      ctx.fillStyle = r ? own.light : own.color; ctx.fillRect(x, y, w, w);
+      const [x, y, w, h] = r ? [e.x - r, e.y - r, 2 * r, 2 * r] : [e.tx, e.ty, e.w || e.size, e.h || e.size];
+      ctx.fillStyle = '#160e08'; ctx.fillRect(x - edge, y - edge, w + 2 * edge, h + 2 * edge);
+      ctx.fillStyle = r ? own.light : own.color; ctx.fillRect(x, y, w, h);
     }
     // camera outline
     const c0 = this.pick(0, 0), c1 = this.pick(this.vw, 0), c2 = this.pick(this.vw, this.vh), c3 = this.pick(0, this.vh);

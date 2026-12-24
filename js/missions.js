@@ -42,7 +42,7 @@ const hydaspes = {
   title: 'The Hydaspes',
   eyebrow: 'Battle · Punjab · May 326 BCE',
   names: ['Paurava', 'Macedon'],
-  land: { fords: [-40, 0] },
+  land: { fords: [-40, 0], inland: true },
   brief: 'Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>Porus</b>, king of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river is high, a storm is breaking, and somewhere in the dark he is looking for a place to cross.',
   hint: 'Hold the camp and keep Porus alive.',
 

@@ -8,15 +8,16 @@ import bld_hall as H, bld_military as M, bld_animals as A, houses as D, age2 as 
 from bld_hall import finial, bud, curve, PI2
 from mathutils import noise as mn
 
-SAND = ['#d9a878', '#cd9a6c', '#e2b688', '#c48f66', '#d3a07c']       # warm sandstone of Badami and the west
+SAND = ['#cf9f6c', '#c29160', '#daac7a', '#b68557', '#c79566']       # warm sandstone of Badami and the west
 GRAN = ['#a59c90', '#978e83', '#b2a99c', '#8b8379', '#a39488']       # granite of the south
-SLAB = ['#b39c86', '#a48d78', '#c0aa94', '#97816e', '#ab9684']       # roof stone, darkened by rain
-PALE = ['#ead2a8', '#e0c69a', '#f0dcb6']
+SLAB = ['#8b7a6a', '#7c6c5d', '#978674', '#6f6052', '#837161']       # roof stone, darkened by rain
+PALE = ['#e2bd88', '#d8b17c', '#e9c896']
 LIME = lambda: mat('#f6e9cf', .95, noise=.08, scale=5)
 KAVI = lambda: mat('#a8462c', .95, noise=.12, scale=8)              # red ochre wash
 TEAK = lambda: mat('#6a3f27', .6, noise=.2, scale=14, grain=(3, 3, .5))
 DARK, GOLD = H.DARK, H.GOLD
-T2.TILE, T2.OLD = [lin(c) for c in ('#a2664a', '#94583f', '#ab7052')], [lin(c) for c in ('#75594a', '#665245', '#826a58')]      # flat, sun-browned tiles
+T2.TILE, T2.OLD = [lin(c) for c in ('#8d5a43', '#7f4e3a', '#97654c')], [lin(c) for c in ('#69523f', '#5b4a3e', '#755f4e')]      # flat, sun-browned tiles
+T2.mat = lambda c, *a, **k: mat({'#8f4f3a': '#6f4a39'}.get(c, c), *a, **k)        # and ridge tiles to match
 
 
 # ------------------------------------------------------------------ cut stone: every block is a piece of its own, so that a building falls block by block
@@ -120,7 +121,7 @@ def kudu(S, p, u, o, z, r, cols=PALE):
 def eave(S, cx, cy, X, Y, z, out=.20, h=.13, cols=SAND, kud=.44, ribs=True, r=.045, seg=.34):
     """The rolled stone eave: a thick quarter-round lip over ribs like rafter ends, with small horseshoe arches along it. X, Y: the wall below; z: underside."""
     prof = [(out - .015, z - .035), (out, z - .01), (out - .01, z + h * .28), (out * .78, z + h * .62), (out * .45, z + h * .88), (0, z + h)]
-    S.course(cx, cy, X, Y, prof, cols, seg, .06, k=1.04)
+    S.course(cx, cy, X, Y, prof[:3] + [(out * .86, z + h * .52)], PALE, seg, .08); S.course(cx, cy, X, Y, [(out * .84, z + h * .40)] + prof[3:], SLAB, seg, .06, k=1.12)
     for s, x, y, L in (('S', cx, cy - Y, X), ('E', cx + X, cy, Y)):
         p = P3(s, x, y)
         if ribs:
@@ -189,6 +190,7 @@ def door(S, x, y, z, s, w=.42, h=.98, leaf=True, cols=PALE, bands=2, sill=True):
 def slabs(S, cx, cy, ex, ey, rx, ry, z0, z1, rows=3, w=.24, cols=SLAB, log=.030, sides='SENW'):
     """Sloping roof of stone slabs with a stone log over every joint, as if it were timber. From eaves (half sizes ex, ey) up to rx, ry."""
     box(2 * rx + .1, 2 * ry + .1, z1 - z0, (cx, cy, (z0 + z1) / 2 - .06), mat('#5b4a3a', 1)) if rx > .1 and ry > .1 else None
+    S.add(cx, cy, z1 + .035, 2 * rx + .09, 2 * ry + .09, .07, cols)
     for s in sides:
         e, r, E, RR = (ex, rx, ey, ry) if s in 'SN' else (ey, ry, ex, rx); g = 1 if s in 'SE' else -1; run_ = E - RR; L = math.hypot(run_, z1 - z0); nz, no = run_ / L, (z1 - z0) / L
         def at(u, q, l=0.):
@@ -212,8 +214,9 @@ def slabs(S, cx, cy, ex, ey, rx, ry, z0, z1, rows=3, w=.24, cols=SLAB, log=.030,
 def tiers(S, cx, cy, X, Y, z, n=4, h=.15, last=.18, cols=SAND, kud=True, k0=1.):
     """Stepped roof: slabs with rolled edges, one on the other, each smaller than the last."""
     for i in range(n):
-        t = i / max(1, n - 1) * .999; x, y = X + (min(X, last) - X) * t, Y + (min(Y, last * Y / X if Y < X else last) - Y) * t; box(2 * x - .08, 2 * y - .08, h, (cx, cy, z + h / 2), mat('#5b4a3a', 1))
+        t = i / max(1, n - 1) * .999; x, y = X + (min(X, last) - X) * t, Y + (min(Y, last * Y / X if Y < X else last) - Y) * t; box(2 * x - .16, 2 * y - .16, h, (cx, cy, z + h / 2), mat('#5b4a3a', 1))
         S.course(cx, cy, x, y, [(-.05, z), (-.05, z + h * .32)], cols, .30, .08, k=.78); S.course(cx, cy, x, y, [(0, z + h * .32), (.035, z + h * .45), (.02, z + h * .72), (-.05, z + h)], cols, .30, .14, k=k0 * 1.04)
+        S.add(cx, cy, z + h - .02, 2 * x - .24, 2 * y - .24, .05, cols) if y > .14 else S.add(cx, cy, z + h - .02, 2 * x - .06, 2 * y - .06, .05, cols)
         if kud:
             for s, a, b, L in (('S', cx, cy - y, x), ('E', cx + x, cy, y)):
                 m = max(1, round(2 * L / .40)) if L > .16 else 1
@@ -240,7 +243,7 @@ def pavilion(S, x, y, z, r=.22, h=.56, top=.42, cols=SAND, seg=4, n=0):
         for b in (-1, 1): S.lathe(x + a * r, y + b * r, z, [(0, .050), (.05, .050), (.06, .034), (h - .07, .032), (h - .06, .055), (h, .060)], cols, 8)
     S.course(x, y, r + .03, r + .03, [(0, z + h), (.075, z + h + .015), (.06, z + h + .055), (-.03, z + h + .09)], cols, .3, .20); S.add(x, y, z + h + .06, 2 * r, 2 * r, .05, cols)
     if n: finial(x, y, tiers(S, x, y, r + .04, r + .04, z + h + .09, n, top / n, .09, cols), .05)
-    else: dome(S, x, y, z + h + .08, r * .98, top, seg, cols)
+    else: dome(S, x, y, z + h + .08, r * .98, top, seg, SLAB)
 
 
 BARREL = [(1.13, 0), (1.15, .06), (1.0, .17), (1.0, .34), (.93, .58), (.75, .80), (.46, .94), (.16, 1.0)]      # half section of a stone wagon roof with a flared foot
@@ -257,6 +260,8 @@ def barrel(S, cx, cy, z, L, W, T, axis='x', cols=SAND, pots=3, ps=.06, seg=.26, 
             S.f += [(i, i + 1, i + 2, i + 3), (i, i + 3, i + 7, i + 4), (i + 1, i + 5, i + 6, i + 2), (i, i + 4, i + 5, i + 1), (i + 3, i + 2, i + 6, i + 7)]
         if k:
             for p, q in zip(Q, Q[1:]): S.rod(at(a0, p[0] * 1.01, p[1] * 1.01), at(a0, q[0] * 1.01, q[1] * 1.01), .022, cols, 5, 1.1)
+    for j in (3, 5):       # rolls running along the roof
+        for q in (-1, 1): S.rod(at(-L, q * B[j][0] * 1.01, B[j][1] * 1.01), at(L, q * B[j][0] * 1.01, B[j][1] * 1.01), .026, cols, 6, .92)
     for k in range(max(2, round(2 * L / .11))): S.ball(*at(-L + .05 + k * .11, 0, T * 1.02), .05, .05, .035, PALE, 1, 6)
     for i in range(pots): finial(*at(-L + 2 * L * (i + .5) / pots, 0, T * 1.02), ps)
     if gable:
@@ -336,14 +341,15 @@ def house():
     z = eave(S, wx, wy, WX, WY, 1.0, .13, .10, kud=.34, r=.04); flat(S, wx - WX, wx + WX, wy - WY, wy + WY, z, SLAB, .24); merlons(S, (wx - WX, wy - WY + .03), (wx + WX, wy - WY + .03), z + .01, w=.17, h=.17, t=.07); merlons(S, (wx + WX - .03, wy - WY), (wx + WX - .03, wy + WY - .05), z + .01, w=.17, h=.17, t=.07)
     # upper storey
     band(S, x, y, X, Y, G, .09); z = G + .09; ux, uy = .80, .38; shell(x, y, ux, uy, z, z + U); box(2 * ux + .02, 2 * uy + .02, .12, (x, y, z + .06), KAVI()); box(2 * ux + .015, 2 * uy + .015, .035, (x, y, z + U - .12), KAVI())
-    for u in (-.50, 0, .50): screen(S, x + u, y - uy, z + .42, 'S', .24, .32)
+    for u in (-.50, .0, .50): screen(S, x + u, y - uy, z + .42, 'S', .22, .30, top=False)
     for u in (-.16, .20)[:1]: screen(S, x + ux, y + u + .16, z + .42, 'E', .24, .32)
-    for u in (-ux + .04, -.25, .25, ux - .04): pilaster(S, P3('S', x, y - uy), 'S', u, z, z + U, .06)
+    for u in (-ux + .04, ux - .04): pilaster(S, P3('S', x, y - uy), 'S', u, z, z + U, .06)
     for u in (-uy + .04, uy - .04): pilaster(S, P3('E', x + ux, y), 'E', u, z, z + U, .06)
     zz = eave(S, x, y, ux, uy, z + U, .17, .10, kud=.40, r=.042)
     T2.hip(x, y, ux + .10, uy + .10, .52, zz - .03, zz + .50, 5, small=True); [finial(x + u, y, zz + .52, .055) for u in (-.50, 0, .50)]
     # court: low wall, round well, pots, washing in the owner's colour
-    for a, b in (((.92, -.90), (.92, -.36)), ((.42, -.90), (.92, -.90))): H.bricks(S, *a, *b, .04, 2, .24, .13, .10, SAND); S.add((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .32, abs(b[0] - a[0]) + .13, abs(b[1] - a[1]) + .13, .045, PALE)
+    for a, b in (((.92, -.82), (.92, -.36)), ((.42, -.90), (.84, -.90))): H.bricks(S, *a, *b, .04, 2, .24, .13, .10, SAND); S.add((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .32, abs(b[0] - a[0]) + .13, abs(b[1] - a[1]) + .13, .045, PALE)
+    S.add(.92, -.90, .19, .17, .17, .34, SAND); S.lathe(.92, -.90, .36, [(0, .10), (.03, .11), (.06, .07), (.12, .08), (.18, .01)], PALE, 12)
     S.lathe(.40, -.60, .04, [(0, .17), (.05, .17), (.06, .15), (.18, .15), (.19, .18), (.23, .18)], GRAN, 14); S.rod((.40, -.60, .26), (.40, -.60, .275), .13, ['#22485a'], 14)
     D.pot(.70, -.66, .9, '#a8502c'); D.pot(.06, -.78, .75, '#8f4526'); lamp(.74, -.34, .20, .46); curtain(-.02 + .02, -.30, G - .10, .30, .46); D.flag(-.86, -.93, 2.1, .42, .28); S.done()
 
@@ -393,7 +399,7 @@ def house3():
     screen(S, x - .61, y - Y + .03, z + .46, 'S', .20, .34); screen(S, x + X - .03, y + .48, z + .46, 'E', .20, .34)
     zz = eave(S, x, y, X - .03, Y - .03, z + U, .15, .10, kud=.40, r=.04); flat(S, x - X, x + X, y - Y, y + Y, zz, SLAB, .28); X1, Y1 = X - .05, Y - .05
     merlons(S, (x - X1, y - Y1), (x + X1, y - Y1), zz + .01, w=.18, h=.20, t=.08); merlons(S, (x + X1, y - Y1), (x + X1, y + Y1), zz + .01, w=.18, h=.20, t=.08)
-    pavilion(S, x - .34, y + .24, zz, .24, .52, .42, SAND, n=4); D.pot(.10, .20, .9, '#a8502c', zz + .02); D.pot(-.84, -.72, .9, '#8f4526'); D.basket(.70, -.84, .11, .13, '#d8472e'); S.done()
+    pavilion(S, x - .34, y + .24, zz, .23, .44, .38, SAND); D.pot(.10, .20, .9, '#a8502c', zz + .02); D.pot(-.84, -.72, .9, '#8f4526'); D.basket(.70, -.84, .11, .13, '#d8472e'); S.done()
 
 
 # ------------------------------------------------------------------ the palace
@@ -417,18 +423,18 @@ def town():
     # parapet, corner turrets, upper storey
     tx, ty = X - .10, Y - .10; S.course(0, cy, tx, ty, [(0, T), (0, T + .05), (.03, T + .06), (.03, T + .09)], SAND, .34)
     merlons(S, (-tx + .5, cy - ty), (tx - .5, cy - ty), T + .08, w=.20, h=.20, t=.09); merlons(S, (tx, cy - ty + .5), (tx, cy + ty - .5), T + .08, w=.20, h=.20, t=.09)
-    for px, py in ((-tx + .24, cy - ty + .24), (tx - .24, cy - ty + .24), (tx - .24, cy + ty - .24)): S.course(px, py, .27, .27, [(0, T), (0, T + .10), (.02, T + .13)], PALE, .27); S.add(px, py, T + .10, .5, .5, .06, SAND); pavilion(S, px, py, T + .12, .21, .52, .48)
+    for px, py in ((-tx + .24, cy - ty + .24), (tx - .24, cy - ty + .24), (tx - .24, cy + ty - .24)): S.course(px, py, .27, .27, [(0, T), (0, T + .10), (.02, T + .13)], PALE, .27); S.add(px, py, T + .115, .56, .56, .04, SLAB); pavilion(S, px, py, T + .13, .21, .50, .48, SAND)
     rx, ry, U, uc = .98, .62, .86, cy + .20; plinth(S, 0, uc, rx + .02, ry + .02, T, .20, SAND, top=False); z = T + .18; shell(0, uc, rx, ry, z, z + U); box(2 * rx + .02, 2 * ry + .02, .10, (0, uc, z + .06), KAVI())
-    for u in (-.94, -.56, -.20, .20, .56, .94): pilaster(S, P3('S', 0, uc - ry), 'S', u, z, z + U, .075)
-    for u in (-.58, -.19, .19, .58): pilaster(S, P3('E', rx, uc), 'E', u, z, z + U, .075)
-    for u in (-.75, -.38, .38, .75): screen(S, u, uc - ry, z + .42, 'S', .20, .36)
-    for u in (-.385, 0, .385): screen(S, rx, uc + u, z + .42, 'E', .20, .36)
+    for u in (-.94, -.66, -.22, .22, .66, .94): pilaster(S, P3('S', 0, uc - ry), 'S', u, z, z + U, .075)
+    for u in (-.58, .0, .58): pilaster(S, P3('E', rx, uc), 'E', u, z, z + U, .075)
+    for u in (-.44, .44): screen(S, u, uc - ry, z + .42, 'S', .22, .36)
+    for u in (-.29, .29): screen(S, rx, uc + u, z + .42, 'E', .20, .36)
     box(.28, .05, .66, (0, uc - ry - .003, z + .33), DARK()); curtain(0, uc - ry - .05, z + .70, .28, .50)
     E_ = eave(S, 0, uc, rx, ry, z + U, .18, .12, kud=.40, r=.046); zz = E_
     for k, (a, b) in enumerate(((rx - .06, ry - .05), (rx - .20, ry - .15))): zz = tiers(S, 0, uc, a, b, zz, 1, .17, a)
-    barrel(S, 0, uc, zz, rx - .22, .43, .62, 'x', SAND, 5, .075)
+    barrel(S, 0, uc, zz, rx - .22, .43, .62, 'x', SLAB, 5, .075)
     # porch over the stairs, its arch facing the street
-    pz = T + .02; S.course(0, Y0 + .06, .44, .20, [(0, pz), (0, pz + .06), (.05, pz + .09), (.05, pz + .13)], PALE, .3); S.add(0, Y0 + .06, pz + .06, .86, .38, .12, SAND); barrel(S, 0, Y0 + .08, pz + .12, .24, .38, .48, 'y', SAND, 1, .06)
+    pz = T + .02; S.course(0, Y0 + .06, .44, .20, [(0, pz), (0, pz + .06), (.05, pz + .09), (.05, pz + .13)], PALE, .3); S.add(0, Y0 + .06, pz + .06, .86, .38, .12, SAND); barrel(S, 0, Y0 + .08, pz + .12, .24, .38, .48, 'y', SLAB, 1, .06)
     stairs(S, 0, -1.78, Y0 - .06, .92, F, 6)
     for q in (-1, 1):
         S.course(q * 1.18, -1.46, .24, .34, [(.04, .04), (.04, .12), (0, .15), (0, .24), (.05, .27), (.05, .32)], GRAN, .4); S.add(q * 1.18, -1.46, .20, .46, .66, .22, GRAN); H.elephant(q * 1.18, -1.44, .32, .62, mat('#b8aa98', .8, noise=.14, scale=8))
@@ -437,5 +443,161 @@ def town():
     S.done()
 
 
-THINGS = {'town_a3': dict(fn=town, size=4, up=330, side=250, colours=96), 'house_a3': dict(fn=house, size=2, up=200, side=130), 'house2_a3': dict(fn=house2, size=2, up=180, side=130), 'house3_a3': dict(fn=house3, size=2, up=230, side=130)}
+# ------------------------------------------------------------------ stores and defence
+def storehouse():
+    """Royal granary: thick stone walls raised on a vented plinth under a long wagon roof, with a small lime-washed bin in front."""
+    S = yard(.95, .95); flat(S, -.93, .93, -.93, -.06, .04, GRAN, .26); x, y, X, Y, F, G = -.02, .36, .82, .48, .30, 1.10; plinth(S, x, y, X + .04, Y + .04, .02, F, GRAN, teeth=False); S.wall(x, y, X, Y, F, G, SAND, .16, .34)
+    for s, a, b, L, us in (('S', x, y - Y - .02, X, (-.68, -.42, .42, .68)), ('E', x + X + .02, y, Y, (-.26, .26))):       # vents in the plinth keep the grain dry
+        for u in us: box(*T2.side(s, .14, .05, .06), P3(s, a, b)(u, .02, .19), DARK())
+    door(S, x, y - Y, F, 'S', .38, .66); stairs(S, x, -.52, y - Y - .08, .50, F, 3)
+    for u in (-X + .06, -.42, .42, X - .06): pilaster(S, P3('S', x, y - Y), 'S', u, F, G, .10)
+    for u in (-Y + .06, 0, Y - .06): pilaster(S, P3('E', x + X, y), 'E', u, F, G, .10)
+    for u in (-.60, .60):
+        for k in range(2): S.add(x + u, y - Y - .02, .72 + k * .12, .20, .07, .035, PALE); box(.18, .05, .05, (x + u, y - Y - .01, .78 + k * .12), DARK())
+    for u in (-.22, .22): box(.05, .18, .10, (x + X + .01, y + u, .82), DARK()); S.add(x + X + .02, y + u, .75, .07, .24, .035, PALE)
+    z = eave(S, x, y, X, Y, G, .15, .11, kud=.42, r=.042); barrel(S, x, y, z - .02, X - .02, Y - .02, .66, 'x', SLAB, 3, .06, .24)
+    loft([(0, .27, .27), (.06, .27, .27), (.08, .23, .23), (.46, .22, .22)], LIME(), None, (.62, -.60, .03), seg=24, sub=2); loft([(0, .28, .28), (.12, .275, .275)], KAVI(), None, (.62, -.60, .03), seg=24, sub=1); dome(S, .62, -.60, .47, .22, .30, 12, SLAB); box(.14, .06, .16, (.60, -.82, .30), TEAK())
+    for a, b, c, k in ((-.62, -.46, .05, 8), (-.62, -.66, .05, -6), (-.60, -.56, .165, 14)): M.sack(a, b, c, k, .95, tone=k % 3)
+    M.sack(-.26, -.78, .05, 0, .8, False, 1); D.basket(.10, -.84, .11, .13, '#e8c04c'); D.pot(.30, -.86, .7, '#8f4526'); D.flag(-.88, -.88, 1.8, .40, .28); S.done()
+
+
+def ring(S, z, r0, r1, h, cols=SAND, bl=.24, d=.10, seg=None, k=0):
+    """Course of blocks in a circle, r0 at the bottom and r1 at the top."""
+    n = seg or round(PI2 * r0 / bl)
+    for i in range(n):
+        a0, a1 = PI2 * (i + .5 * (k % 2) + .02) / n, PI2 * (i + .5 * (k % 2) + .98) / n; m = (a0 + a1) / 2; q, c = len(S.v), S.col(cols); S.v += [((r - e) * math.cos(a), (r - e) * math.sin(a), zz) for e in (0, d) for r, zz in ((r0, z), (r1, z + h - .008)) for a in (a0, m, a1)]; S.c += [c] * 12
+        S.f += [(q, q + 1, q + 4, q + 3), (q + 1, q + 2, q + 5, q + 4), (q + 3, q + 4, q + 10, q + 9), (q + 4, q + 5, q + 11, q + 10), (q, q + 3, q + 9, q + 6), (q + 2, q + 8, q + 11, q + 5), (q, q + 6, q + 7, q + 1), (q + 1, q + 7, q + 8, q + 2)]
+
+
+def tower():
+    """Round watch bastion of dressed stone: battered foot, a carved band, rounded battlements on brackets, and an open pavilion for the lookout."""
+    S = yard(.88, .88); T = 2.30; r = lambda z: .74 - .20 * min(1, z / 1.5) ** .7; n = 17; h = (T - .20) / n; loft([(0, .60, .60), (.8, .50, .50), (T, .45, .45)], mat('#5b4a3a', 1), None, (0, 0, .05), seg=20, sub=2)
+    ring(S, .05, .82, .82, .09, GRAN, .3); ring(S, .14, .78, .76, .07, GRAN, .3)
+    for k in range(n): z = .20 + k * h; ring(S, z, r(z) + .0, r(z + h), h, GRAN if k < 5 else SAND, .25, .09, 16, k)
+    for z, w in ((.20 + 5 * h, .035), (1.55, .03)): S.lathe(0, 0, z - .03, [(0, r(z) + w), (.03, r(z) + w + .02), (.07, r(z) + w)], PALE, 28)
+    for k in range(28): a = PI2 * k / 28; S.ball((r(1.6) + .02) * math.cos(a), (r(1.6) + .02) * math.sin(a), 1.66, .035, .035, .045, PALE, .95)
+    door(S, 0, -.66, .16, 'S', .34, .70)
+    for a, z in ((-90, 1.28), (0, 1.02), (-45, 1.20), (-90, 1.92), (0, 1.92), (-45, 1.92)):      # arrow slits
+        c, s_ = math.cos(R(a)), math.sin(R(a)); q = r(z); box(.06, .07, .24, (q * c, q * s_, z), DARK(), rot=(0, 0, a)); [S.add((q + .01) * c - e * s_ * .06, (q + .01) * s_ + e * c * .06, z, .06, .045, .30, PALE, a) for e in (-1, 1)]
+    for k in range(24):       # brackets under the gallery
+        a = PI2 * k / 24; c, s_ = math.cos(a), math.sin(a)
+        for j, q in enumerate((.56, .62, .69)): S.add(q * c, q * s_, T - .22 + j * .075, .14, .075, .07, SAND, math.degrees(a))
+    S.lathe(0, 0, T, [(0, .78), (.03, .82), (.08, .80)], PALE, 32); S.lathe(0, 0, T + .06, [(0, .76), (.03, .76)], SLAB, 28); z = T + .08; m = 18
+    P = [(.76 * math.cos(PI2 * k / m), .76 * math.sin(PI2 * k / m)) for k in range(m)]
+    for k in range(m): merlons(S, P[k], P[(k + 1) % m], z, w=.3, h=.30, t=.09)
+    for k in range(m): a = PI2 * (k + .5) / m; box(.03, .05, .09, (.795 * math.cos(a), .795 * math.sin(a), z + .12), DARK(), rot=(0, 0, math.degrees(a)))
+    # lookout pavilion
+    for a in (-1, 1):
+        for b in (-1, 1): column(S, a * .34, b * .34, z, z + .80, .046, 'xy')
+    S.add(0, 0, z + .82, .84, .84, .06, SAND); q = eave(S, 0, 0, .40, .40, z + .84, .20, .11, kud=.40, r=.042); q = tiers(S, 0, 0, .44, .44, q, 3, .13, .20, SLAB); dome(S, 0, 0, q, .20, .30, 8, SLAB)
+    M.shield((-.30, -.80, z + .02), .15); M.shield((.30, -.80, z + .02), .15); H.cloth(0, -.86, T - .02, .40, .92, tail=.18); H.cloth(.87, 0, T - .02, .40, .92, 'y', tail=.18)
+    for k in range(3): M.spear(.80, .30 - k * .11, .02, 1.05, None, (-.10, 0))
+    D.pot(-.76, -.74, .8, '#a8502c'); S.done()
+
+
+# ------------------------------------------------------------------ the army
+def club(S, x, y, z, h, r=.075):
+    """Stone-headed training club standing on its head."""
+    S.ball(x, y, z + r, r, r, r, GRAN); rod((x, y, z + r), (x, y, z + h), .018, TEAK(), seg=6); ball(.028, GOLD(), None, (x, y, z + h), seg=8)
+
+
+def barracks():
+    """Training hall: a long pillared hall under two steps of stone slab roof, open to a yard with a wrestling pit, clubs, lifting stones and spears."""
+    S = yard(1.45, 1.45); flat(S, -1.42, 1.42, -1.42, .02, .035, GRAN, .30); x, y, X, Y, F, G = 0, .68, 1.30, .66, .26, 1.24; plinth(S, x, y, X, Y, .02, F, GRAN); wy = .30
+    S.wall(x, y + wy / 2 + .05, X - .10, Y - wy / 2 - .08, F, F + .28, SAND); shell(x, y + wy / 2 + .05, X - .12, Y - wy / 2 - .10, F + .27, G + .02); box(2 * X - .23, 2 * (Y - wy / 2) - .19, .07, (x, y + wy / 2 + .05, F + .32), KAVI()); fy = y + wy / 2 + .05 - (Y - wy / 2 - .08)
+    door(S, x, fy, F, 'S', .50, .84, leaf=False); [screen(S, x + u, fy, F + .54, 'S', .30, .36) for u in (-.78, .78)]; [curtain(x + q * .13, fy - .06, F + .82, .20, .56) for q in (-1, 1)]
+    for u in (-.36, .02, .40): screen(S, x + X - .10, y + u + .10, F + .54, 'E', .22, .34, top=False)
+    for u in (-1.20, -.72, -.30, .30, .72, 1.20): column(S, x + u, y - Y + .08, F, G - .05, .058, 'x')
+    S.add(x, y - Y + .08, G, 2 * X - .06, .13, .10, SAND); S.add(x + X - .08, y, G, .12, 2 * Y - .1, .10, SAND)
+    slabs(S, x, y, X + .20, Y + .22, X - .34, Y - .32, G + .02, G + .40, 3, .24); z = G + .38; a, b, U = X - .36, Y - .34, .34
+    shell(x, y, a, b, z, z + U); S.course(x, y, a, b, [(.03, z), (.03, z + .07), (0, z + .10)], SAND, .3)
+    for k in range(6): u = -a + .16 + k * (2 * a - .32) / 5; screen(S, x + u, y - b, z + .21, 'S', .16, .13, top=False)
+    for u in (-.14, .14): screen(S, x + a, y + u, z + .21, 'E', .14, .13, top=False)
+    zz = eave(S, x, y, a, b, z + U, .13, .09, kud=.36, r=.036); slabs(S, x, y, a + .08, b + .08, a - .26, .05, zz - .03, zz + .26, 2, .22)
+    for k in range(3): finial(x + (k - 1) * (a - .28), y, zz + .28, .065)
+    stairs(S, x, y - Y - .34, y - Y - .06, .64, F, 3)
+    # wrestling pit of red earth with a stone rim, clubs and lifting stones
+    S.course(.72, -.78, .50, .42, [(.05, .03), (.05, .11), (0, .13)], PALE, .28, .10); box(.98, .82, .04, (.72, -.78, .075), mat('#7a4128', 1, noise=.35, scale=7, bump=.6))
+    for k in range(3): club(S, .02, -.46 - k * .20, .04, .54 - .05 * k)
+    S.lathe(-.02, -1.16, .04, [(0, .13), (.10, .13)], GRAN, 14); S.lathe(-.28, -1.24, .04, [(0, .09), (.12, .09)], GRAN, 14, .9)
+    M.spear_rack(-.86, -.66, 0, 7); M.banner(-1.24, -1.10, 1.9, .42, .80); M.dummy(.80, -.74, 10)
+    for u in (-.50, .50): M.shield((x + u, y - Y - .02, G - .30), .13)
+    for px, py in ((1.38, -1.38), (-1.38, -1.38)): S.lathe(px, py, .04, [(0, .10), (.30, .09), (.31, .12), (.37, .12), (.38, .06), (.44, .08), (.52, .01)], PALE, 8)
+    lamp(-.42, y - Y + .02, F, .5); S.done()
+
+
+def archery():
+    """Archery ground: a gallery of pillars with a turret at its end, bows on the wall, and butts of straw before a battlemented wall."""
+    S = yard(1.45, 1.45, .05); box(2.8, 2.8, .035, (0, 0, .02), mat('#b08a5c', 1, noise=.18, scale=5)); X0, X1, Y0, Y1, F, G = -1.36, .16, .30, 1.36, .22, 1.18; cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2; X, Y = (X1 - X0) / 2, (Y1 - Y0) / 2
+    plinth(S, cx, cy, X, Y, .02, F, GRAN); S.wall(cx, Y1 - .05, X, .08, F, G, SAND); [column(S, X0 + .08 + k * (2 * X - .16) / 3, Y0 + .06, F, G - .05, .056, 'x') for k in range(4)]; column(S, X1 - .08, cy + .06, F, G - .05, .056, 'y')
+    S.add(cx, Y0 + .06, G, 2 * X, .12, .10, SAND); S.add(X1 - .08, cy, G, .12, 2 * Y, .10, SAND); seat(S, X1 - .02, Y0 + .10, X1 - .02, Y1 - .1, F, .28)
+    z = eave(S, cx, cy, X, Y, G + .05, .20, .13, kud=.40, r=.045); slabs(S, cx, cy, X + .02, Y + .02, X - .42, Y - .42, z - .04, z + .20, 2, .22); pavilion(S, cx, cy, z + .18, .24, .42, .44); [M.bow(X0 + .28 + k * .24, F + .22, .72, None, Y1 - .16) for k in range(5)]
+    S.add(cx - .1, Y0 + .32, F + .30, 1.0, .28, .06, PALE); [S.add(cx - .1 + q * .38, Y0 + .32, F + .14, .10, .22, .26, SAND) for q in (-1, 1)]; [rod((cx - .5 + k * .16, Y0 + .20, F + .35), (cx - .42 + k * .16, Y0 + .44, F + .35), .012, mat('#c99b5e', .8), seg=5) for k in range(6)]
+    # battlemented wall that stops the arrows
+    S.wall(.80, 1.36, .56, .08, .04, .92, GRAN, .13, .28, 'S'); S.wall(1.38, .80, .08, .60, .04, .92, GRAN, .13, .28, 'SEW')
+    S.course(.80, 1.36, .56, .08, [(.03, .92), (.03, .97)], PALE, .3); S.course(1.38, .80, .08, .60, [(.03, .92), (.03, .97)], PALE, .3); merlons(S, (.26, 1.36), (1.30, 1.36), .97); merlons(S, (1.38, .22), (1.38, 1.40), .97)
+    M.target(.62, .90, .33, .60, 0, ((.1, .1, .1, .06), (-.3, -.1, -.05, .1), (.2, -.4, .08, .02))); M.target(1.08, .26, .33, .60, 12, ((0, .2, .1, .1), (.3, -.2, .1, 0)))
+    J = M.turned((-.70, -.56, 0), (0, 0, 0)); M.trestle(1.0, .70, J, (.22, .62)); [M.bow(-.38 + k * .14, .04, .92, J, -.14) for k in range(6)]
+    for q in (.30, .56):
+        S.lathe(q, -.76, .03, [(0, .10), (.05, .10), (.06, .075), (.26, .095), (.34, .10)], SAND, 12); [rod((q + .04 * math.cos(a), -.76 + .04 * math.sin(a), .3), (q + .07 * math.cos(a), -.76 + .07 * math.sin(a), .60), .012, mat('#f3ead4', .8), seg=5) for a in range(6)]
+    for k in range(5): S.add(-.9 + k * .45, -1.0 + .0 * k, .045, .36, .06, .02, PALE)       # the line the archers stand on
+    P = [(-1.36, -1.36), (-.46, -1.36), (.46, -1.36), (1.36, -1.36), (1.36, -.50)]; [S.lathe(px, py, .04, [(0, .09), (.32, .08), (.33, .11), (.39, .11), (.40, .055), (.46, .075), (.53, .01)], PALE, 8) for px, py in P]
+    for a, b in ((P[0], P[1]), (P[2], P[3]), (P[3], P[4])): S.rod((*a, .24), (*b, .24), .035, SAND, 8)
+    M.banner(-1.18, -1.00, 1.9, .42, .80); [curtain(X0 + .08 + (k + .5) * (2 * X - .16) / 3, Y0 + .02, G - .08, .28, .42) for k in (0, 2)]; S.done()
+
+
+def nag(col, x, y, turn, k=.88, head=0):
+    b = A.horse.Beast('horse', col); b.show(-1); b.pose({}, neck=2 + head, head=-6); b.root.rotation_euler = (0, 0, R(turn)); b.root.location = (x, y, .08); b.root.scale = (k,) * 3; A.flee(b)
+
+
+def stable():
+    """Horse lines: a long shed of stone pillars with two horses at their mangers, a flat slab roof, and a stepped watering place."""
+    S = yard(1.45, 1.45, .05); box(2.8, 2.8, .035, (0, 0, .02), mat('#b08a5c', 1, noise=.18, scale=5)); X0, X1, Y0, Y1, G = -1.36, 1.30, .22, 1.36, 1.38; cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2; X, Y = (X1 - X0) / 2, (Y1 - Y0) / 2
+    S.course(cx, cy, X, Y, [(.05, .02), (.05, .10), (0, .12)], GRAN, .36, .12); flat(S, X0, X1, Y0, Y1, .10, GRAN, .28); S.wall(cx, Y1 - .06, X, .08, .10, G, SAND, .14, .32); S.wall(X1 - .06, cy + .10, .08, Y - .10, .10, G, SAND, .14, .32, 'SE'); [screen(S, X1 + .02, cy + u, .86, 'E', .26, .34) for u in (-.18, .36)]; [pilaster(S, P3('E', X1 + .02, cy), 'E', u, .10, G, .09) for u in (-.42, .10, .60)[:2]]
+    n = 4; xs = [X0 + .08 + k * (2 * X - .16) / n for k in range(n + 1)]; mid = [(a + b) / 2 for a, b in zip(xs, xs[1:])]
+    for u in xs: column(S, u, Y0 + .06, .10, G - .05, .060, 'x')
+    for u in xs[1:-1]: S.add(u, cy + .16, .44, .08, .74, .66, SAND); S.add(u, cy + .16, .79, .12, .78, .05, PALE)
+    S.add(cx, Y0 + .06, G, 2 * X, .13, .10, SAND); S.add(X1 - .06, cy, G, .14, 2 * Y, .10, SAND)
+    for k in range(n): S.add(mid[k], Y1 - .28, .40, xs[1] - xs[0] - .10, .26, .10, PALE)
+    nag('#6b3519', mid[1] + .05, Y0 + .20, -106); nag('#d9d0c2', mid[3] - .02, Y0 + .16, -100, .86, 6); A.hay(mid[0], Y0 + .55, .24, .30, .66, 420, .10); curtain(mid[2], Y0 - .02, G - .10, .34, .44)
+    z = eave(S, cx, cy, X, Y, G + .05, .22, .14, kud=.42, r=.048); slabs(S, cx, cy, X + .02, Y + .02, X - .46, Y - .42, z - .05, z + .24, 2, .24)
+    a, b = X - .48, Y - .44; S.wall(cx, cy, a, b, z + .20, z + .38, SAND, .09, .22); [box(.14, .04, .10, (cx - a + .18 + k * (2 * a - .36) / 5, cy - b - .005, z + .32), DARK()) for k in range(6)]; q = tiers(S, cx, cy, a + .10, b + .08, z + .38, 2, .11, a - .14, SLAB); [finial(cx + u, cy, q, .06) for u in (-.6, 0, .6)]
+    # stepped watering place, hay, hitching stones
+    for k, (w, h) in enumerate(((.46, .16), (.36, .11))): S.course(-.50, -.62, w, w * .72, [(0, .02), (0, h), (-.02, h + .015)], PALE if k == 0 else GRAN, .26, .11)
+    box(.56, .36, .03, (-.50, -.62, .06), A.WATER()); A.hay(.92, -.98, .30, .32, .44, 700); A.litter(-1.0, 1.0, -1.2, 0, 160)
+    P = [(.36, -1.36), (1.36, -1.36), (1.36, -.62), (1.36, .0)]; [S.lathe(px, py, .04, [(0, .09), (.36, .08), (.37, .11), (.43, .11), (.44, .055), (.50, .075), (.57, .01)], PALE, 8) for px, py in P]
+    for a_, b_ in zip(P, P[1:]): S.rod((*a_, .28), (*b_, .28), .036, SAND, 8)
+    for u in (.10, .52): S.lathe(u, -.36, .03, [(0, .075), (.30, .065), (.38, .02)], GRAN, 10); H.ring(u, -.44, .24, .045, .010, GOLD(), 'y' if False else 'x')
+    D.pot(-1.12, -.30, .9, '#a8502c'); M.banner(-1.18, -1.04, 1.9, .42, .80); S.done()
+
+
+def elephantpen():
+    """Elephant hall: a stone roof of palace height on heavy granite pillars, a battlemented yard, a gate of two tall posts, and a stepped tank."""
+    S = yard(1.95, 1.95, .06); box(3.8, 3.8, .035, (0, 0, .02), mat('#b08a5c', 1, noise=.18, scale=5)); S.wall(0, 1.84, 1.90, .08, .04, 1.08, GRAN, .15, .34, 'S'); S.wall(-1.84, 0, .08, 1.84, .04, 1.08, GRAN, .15, .34, 'SE')
+    S.course(0, 1.84, 1.90, .08, [(.03, 1.08), (.03, 1.14)], PALE, .36); S.course(-1.84, 0, .08, 1.84, [(.03, 1.08), (.03, 1.14)], PALE, .36); merlons(S, (-1.84, 1.84), (1.90, 1.84), 1.14, w=.24, h=.26); merlons(S, (-1.84, 1.84), (-1.84, -1.80), 1.14, w=.24, h=.26)
+    X0, X1, Y0, Y1, G = -1.10, 1.58, .36, 1.64, 2.02; cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2; X, Y = (X1 - X0) / 2, (Y1 - Y0) / 2; S.course(cx, cy, X + .16, Y + .16, [(.04, .02), (.04, .09), (0, .11)], GRAN, .40, .14); flat(S, X0 - .16, X1 + .16, Y0 - .16, Y1 + .16, .09, GRAN, .32)
+    for x in (X0, cx, X1):
+        for y in (Y0, Y1): column(S, x, y, .10, G - .06, .105, 'xy', GRAN)
+    for y in (Y0, Y1): S.add(cx, y, G, 2 * X + .5, .18, .13, SAND)
+    for x in (X0, X1): S.add(x, cy, G, .18, 2 * Y + .4, .13, SAND)
+    band(S, cx, cy, X + .10, Y + .10, G + .06, .10); z = eave(S, cx, cy, X + .10, Y + .10, G + .14, .26, .17, kud=.44, r=.058); slabs(S, cx, cy, X + .08, Y + .08, X - .42, Y - .30, z - .05, z + .30, 2, .26)
+    a, b = X - .44, Y - .32; S.wall(cx, cy, a, b, z + .24, z + .46, SAND, .11, .24); [box(.16, .04, .12, (cx - a + .20 + k * (2 * a - .4) / 4, cy - b - .005, z + .38), DARK()) for k in range(5)]; [box(.04, .14, .12, (cx + a + .005, cy + u, z + .38), DARK()) for u in (-.15, .15)]
+    q = tiers(S, cx, cy, a + .12, b + .10, z + .46, 3, .14, a - .30, SLAB); [finial(cx + u, cy, q, .08) for u in (-.36, 0, .36)]; [pavilion(S, cx + sx * (X - .10), cy - Y + .10, z + .06, .15, .34, .32) for sx in (-1, 1)]
+    e = A.elephant.Beast('elephant', '#625a51'); e.show(-1); e.pose({'FL': (8, -4), 'RR': (-6, 0)}, neck=-4, tail=6, ear=10); e.root.rotation_euler = (0, 0, R(-112)); e.root.location = (.42, -.10, .01); A.flee(e)
+    # thick posts and stone rails; gate posts with banners
+    P = [(.10, -1.82), (.96, -1.82), (1.82, -1.82), (1.82, -.92), (1.82, 0), (1.82, .92), (1.82, 1.70)]; [S.lathe(*p, .04, [(0, .12), (.12, .12), (.13, .10), (.60, .095), (.61, .14), (.70, .14), (.71, .07), (.78, .10), (.88, .015)], GRAN, 8) for p in P]
+    for c, d in zip(P, P[1:]):
+        for z in (.26, .52): S.rod((*c, z), (*d, z), .055, SAND, 8)
+    for x in (-1.50, -.20): column(S, x, -1.82, .04, 1.86, .105, 'x', GRAN); dome(S, x, -1.82, 1.86, .16, .32, 4, SLAB); H.cloth(x, -1.98, 1.50, .36, .86, tail=.16)
+    S.add(-.85, -1.82, 1.60, 1.40, .14, .12, SAND); S.add(-.85, -1.82, 1.76, 1.56, .22, .06, PALE); [S.lathe(-1.15 + k * .30, -1.82, 1.79, [(0, .07), (.05, .08), (.10, .04), (.17, .01)], PALE, 10) for k in range(3)]; [kudu(S, P3('S', -.85, -1.90), -.36 + k * .36, .0, 1.60, .05) for k in range(3)]
+    # stepped tank, fodder, tethering stones
+    for k, (w, d, h) in enumerate(((.62, .46, .24), (.52, .36, .17))): S.course(1.04, -1.08, w, d, [(0, .02), (0, h), (-.015, h + .015)], (PALE, GRAN)[k], .28, .11)
+    box(.84, .52, .03, (1.04, -1.08, .12), A.WATER()); green = ['#6d8f34', '#829f42', '#557629', '#98ad50']; A.hay(1.42, -.30, .26, .32, .44, 600, .01, green + ['#c9b04e'], '#43581f'); A.litter(.3, 1.6, -1.4, .1, 120, .03, green + A.HAY); A.hay(-1.40, 1.26, .30, .34, .60, 600)
+    for u, v in ((-.92, -.50), (-1.32, -.06)): S.lathe(u, v, .03, [(0, .11), (.36, .10), (.37, .13), (.45, .13), (.50, .05)], GRAN, 8); tube(ringpts(.125, .125, .16, n=14, cx=u, cy=v), .018, mat('#4b4038', .5, .5), closed=True)
+    D.pot(-1.56, .62, 1.3, '#a8502c'); D.pot(-1.58, .30, 1.0, '#8f4526'); S.done()
+
+
+THINGS = {'town_a3': dict(fn=town, size=4, up=330, side=250, colours=96), 'house_a3': dict(fn=house, size=2, up=200, side=130), 'house2_a3': dict(fn=house2, size=2, up=180, side=130), 'house3_a3': dict(fn=house3, size=2, up=230, side=130),
+          'storehouse_a3': dict(fn=storehouse, size=2, up=180, side=130), 'tower_a3': dict(fn=tower, size=2, up=280, side=270), 'barracks_a3': dict(fn=barracks, size=3, up=230, side=150), 'range_a3': dict(fn=archery, size=3, up=200, side=130),
+          'stable_a3': dict(fn=stable, size=3, up=210, side=130), 'elephantpen_a3': dict(fn=elephantpen, size=4, up=290, side=170, colours=88)}
 if __name__ == '__main__': run(THINGS)

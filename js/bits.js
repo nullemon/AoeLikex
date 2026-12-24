@@ -1,13 +1,13 @@
 // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
 // Pictures come from tools/blender/bits.py. Only looks live here: nothing in this file changes the game.
-import { TILE_W, TILE_H } from './data.js';
+import { TILE_W, TILE_H, BUILDINGS } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 90, splats: 130, stuck: 70, flashes: 40 }; // so that big battles stay smooth
 const NH = 32, PITCH = [-60, -35, -12, 12, 35, 60], RINGS = [0.28, 0.34, 0.42, 0.55];
 const WORK = { chop: 0.63, mine: 0.63, build: 0.68, forage: 0.4 }; // moment of the 1.1 s work loop at which the tool lands
-const WALLS = { house: ['straw', 'brick', 'wood'], storehouse: ['straw', 'wood', 'bark'], tower: ['stone', 'stone', 'wood'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'] };
+const WALLS = { house: ['straw', 'brick', 'wood'], storehouse: ['straw', 'wood', 'bark'], tower: ['stone', 'stone', 'wood'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
 const TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
@@ -45,10 +45,10 @@ export class Bits {
   // ---------------------------------------------------------------- where things are
   // Is the building's picture solid at this offset (map pixels) from its centre?
   solid(e, dx, dy) {
-    const f = this.sprites.building(e.type, e.owner, e.id); let m = this.masks[f.file];
+    const f = this.sprites.building(e.type, e.owner, e.look ?? e.id, e.style), key = f.file + f.sx + ',' + f.sy; let m = this.masks[key];
     if (!m) {
       const c = document.createElement('canvas'), w = c.width = Math.ceil(f.sw / 4), h = c.height = Math.ceil(f.sh / 4), x = c.getContext('2d', { willReadFrequently: true });
-      x.drawImage(f.img, 0, 0, w, h); m = this.masks[f.file] = { w, h, d: x.getImageData(0, 0, w, h).data };
+      x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, w, h); m = this.masks[key] = { w, h, d: x.getImageData(0, 0, w, h).data };
     }
     const i = Math.round((dx * f.pixel + f.ax) / 4), j = Math.round((dy * f.pixel + f.ay) / 4);
     return i >= 0 && j >= 0 && i < m.w && j < m.h && m.d[(j * m.w + i) * 4 + 3] > 200;
@@ -254,6 +254,7 @@ export class Bits {
     if (!this.cells) return;
     let f;
     if (e.kind === 'unit') { let n = 0; for (let k = 1; k < 4; k++) if (Math.abs(RINGS[k] - e.def.radius) < Math.abs(RINGS[n] - e.def.radius)) n = k; f = this.metal('ring', n, color); }
+    else if (e.w || e.size > 4) { this.plot(ctx, e, color, alpha); return; }
     else f = this.metal('rail' + (e.size || 1), 0, color);
     ctx.globalAlpha = alpha; this.R.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1;
   }
@@ -290,22 +291,50 @@ export class Bits {
   }
   // The building about to be placed: its own picture, washed green or red, over the plot; blocked tiles are marked.
   ghost(ctx, game, pl, size) {
-    const sx = (pl.tx - pl.ty) * HW, sy = (pl.tx + pl.ty + size) * HH, seen = game.players[0].explored, map = game.map;
-    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
-      const x = pl.tx + i, y = pl.ty + j, ok = map.areaFree(x, y, 1) && seen[map.idx(x, y)], cx = (x - y) * HW, cy = (x + y) * HH;
+    if (pl.plan) { this.ghostLine(ctx, game, pl); return; }
+    const def = BUILDINGS[pl.type], w = def.w || size, h = def.h || size;
+    const sx = (pl.tx - pl.ty + (w - h) / 2) * HW, sy = (pl.tx + pl.ty + (w + h) / 2) * HH, seen = game.players[0].explored, map = game.map;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const x = pl.tx + i, y = pl.ty + j, ok = def.door ? game.tileFree(0, def, x, y) : map.areaFree(x, y, 1) && seen[map.idx(x, y)], cx = (x - y) * HW, cy = (x + y) * HH;
       ctx.fillStyle = ok ? pl.ok ? 'rgba(120,230,110,0.20)' : 'rgba(240,200,110,0.16)' : 'rgba(225,45,30,0.45)';
       ctx.beginPath(); ctx.moveTo(cx, cy + 1); ctx.lineTo(cx + HW - 2, cy + HH); ctx.lineTo(cx, cy + TILE_H - 1); ctx.lineTo(cx - HW + 2, cy + HH); ctx.fill();
     }
-    this.ring(ctx, { kind: 'building', size, sx, sy }, pl.ok ? '#8df07a' : '#ff6a55');
-    const key = 'ghost' + pl.type + pl.ok; let f = this.made.get(key);
+    this.ring(ctx, { kind: 'building', size, w: def.w, h: def.h, sx, sy }, pl.ok ? '#8df07a' : '#ff6a55');
+    ctx.globalAlpha = 0.88; this.R.blit(ctx, this.washed(pl.type, pl.ok, 0), sx, sy); ctx.globalAlpha = 1;
+  }
+  // a building's picture washed green (it can stand here) or red
+  washed(type, ok, look) {
+    const key = 'ghost' + type + ok + look + this.sprites.ages[0]; let f = this.made.get(key);
     if (!f) {
-      f = this.sprites.building(pl.type, 0);
+      f = this.sprites.building(type, 0, look);
       const c = document.createElement('canvas'), x = c.getContext('2d');
-      c.width = f.sw; c.height = f.sh; x.drawImage(f.img, 0, 0);
-      x.globalCompositeOperation = 'source-atop'; x.fillStyle = pl.ok ? 'rgba(90,235,80,0.24)' : 'rgba(235,40,25,0.42)'; x.fillRect(0, 0, f.sw, f.sh);
-      this.made.set(key, f = { ...f, img: c });
+      c.width = f.sw; c.height = f.sh; x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = ok ? 'rgba(90,235,80,0.24)' : 'rgba(235,40,25,0.42)'; x.fillRect(0, 0, f.sw, f.sh);
+      this.made.set(key, f = { ...f, img: c, sx: 0, sy: 0 });
     }
-    ctx.globalAlpha = 0.88; this.R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1;
+    return f;
+  }
+  // The row of wall about to be laid, piece by piece; where nothing can be built the ground shows red.
+  ghostLine(ctx, game, pl) {
+    const row = pl.plan.tiles, N = game.map.size, set = new Set(row.filter((t) => t.ok).map((t) => t.j * N + t.i)), good = game.canAfford(0, pl.plan.cost);
+    for (const t of row) if (!t.ok && !t.has) {
+      const cx = (t.i - t.j) * HW, cy = (t.i + t.j) * HH; ctx.fillStyle = 'rgba(225,45,30,0.45)';
+      ctx.beginPath(); ctx.moveTo(cx, cy + 1); ctx.lineTo(cx + HW - 2, cy + HH); ctx.lineTo(cx, cy + TILE_H - 1); ctx.lineTo(cx - HW + 2, cy + HH); ctx.fill();
+    }
+    ctx.globalAlpha = 0.88;
+    for (const t of row.filter((q) => q.ok).sort((a, b) => a.i + a.j - b.i - b.j)) this.R.blit(ctx, this.washed('wall', good, this.R.joins(game, t.i, t.j, 0, set)), (t.i - t.j) * HW, (t.i + t.j + 1) * HH);
+    ctx.globalAlpha = 1;
+    if (pl.a) for (const [i, j] of [pl.a, pl.b]) this.plot(ctx, { size: 1, sx: (i - j) * HW, sy: (i + j + 1) * HH }, good ? '#8df07a' : '#ff6a55', 1);
+  }
+  // outline of a plot that has no rail of its own
+  plot(ctx, e, color, alpha = 1) {
+    const w = (e.w || e.size) / 2 + 0.06, h = (e.h || e.size) / 2 + 0.06, p = (x, y) => [e.sx + (x - y) * HW, e.sy + (x + y) * HH];
+    ctx.globalAlpha = alpha; ctx.lineJoin = 'round';
+    for (const [dy, width, col] of [[1, 4, 'rgba(16,10,6,0.75)'], [0, 2, color]]) {
+      ctx.beginPath(); for (const [x, y] of [[-w, -h], [w, -h], [w, h], [-w, h]]) { const [a, b] = p(x, y); ctx.lineTo(a, b + dy); }
+      ctx.closePath(); ctx.strokeStyle = col; ctx.lineWidth = width; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
   frame(ctx, x, y, w, h) { // box selection: a fine gold line with a dark edge and little corner studs
     ctx.fillStyle = 'rgba(255,226,150,0.10)'; ctx.fillRect(x, y, w, h);

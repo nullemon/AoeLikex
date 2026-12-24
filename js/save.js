@@ -18,7 +18,7 @@ const unpack = (text, flags) => {
 };
 
 export function freeze(game, ai) {
-  const ents = game.ents.filter((e) => !e.dead).map(({ def, sx, sy, ...rest }) => rest);
+  const ents = game.ents.filter((e) => !e.dead).map(({ def, sx, sy, z, ...rest }) => rest);
   return JSON.stringify({
     v: VERSION, at: Date.now(), seed: game.seed, difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
     time: game.time, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,

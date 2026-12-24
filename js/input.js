@@ -105,7 +105,7 @@ export class Input {
     if (!this.game || this.app.paused) return;
     this.canvas.setPointerCapture(e.pointerId);
     const [x, y] = this.pos(e);
-    this.pointers.set(e.pointerId, { x, y, sx: x, sy: y, type: e.pointerType, button: e.button, moved: false });
+    this.pointers.set(e.pointerId, { x, y, sx: x, sy: y, type: e.pointerType, button: e.button, moved: false, end: this.grabLine(x, y, e) });
     this.shift = e.shiftKey;
     const touches = [...this.pointers.values()].filter((p) => p.type === 'touch');
     if (touches.length === 2) {
@@ -143,6 +143,7 @@ export class Input {
       return;
     }
     if (!p.moved) return;
+    if (p.end && v.placing && v.placing.plan) { v.placing[p.end] = this.tileAt(x, y); this.planLine(); return; }
     const panning = p.type === 'mouse' ? p.button !== 0 : !v.boxMode;
     if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; return; }
     if (v.placing && p.type === 'mouse') { this.updateGhost(x, y); return; }
@@ -171,11 +172,18 @@ export class Input {
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;
     }
+    if (p.end && v.placing && v.placing.plan) { this.dropLine(p); return; }
     if (p.moved) return;
     const touch = p.type !== 'mouse';
     if (!touch && p.button === 1) return;
     if (v.placing) {
-      if (!touch && p.button === 2) { this.stopPlacing(); return; }
+      if (!touch && p.button === 2) { if (v.placing.a) { v.placing.a = v.placing.b = null; this.planLine(); this.app.ui.dirty = true; } else this.stopPlacing(); return; }
+      if (v.placing.plan) { // touch: the first tap sets the beginning, the next one the end
+        const at = this.tileAt(p.x, p.y);
+        if (!v.placing.a) v.placing.a = at;
+        v.placing.b = at; this.planLine(); this.app.ui.dirty = true;
+        return;
+      }
       this.updateGhost(p.x, p.y);
       if (!touch) this.place();
       return;
@@ -253,19 +261,74 @@ export class Input {
   startPlacing(type) {
     const R = this.app.renderer;
     this.view.placing = { type, tx: 0, ty: 0, ok: false };
+    if (BUILDINGS[type].line) Object.assign(this.view.placing, { a: null, b: null, plan: { tiles: [], n: 0, cost: {} } });
     this.updateGhost(this.hoverX ?? R.vw / 2, this.hoverY ?? R.vh * 0.42);
     this.app.ui.dirty = true;
   }
   updateGhost(px, py) {
-    const pl = this.view.placing, size = BUILDINGS[pl.type].size;
-    const [wx, wy] = this.app.renderer.pick(px, py);
-    pl.tx = Math.round(wx - size / 2); pl.ty = Math.round(wy - size / 2);
+    const pl = this.view.placing, [wx, wy] = this.app.renderer.pick(px, py);
+    if (pl.plan) { this.hoverTile = [Math.floor(wx), Math.floor(wy)]; if (pl.a) pl.b = this.hoverTile; this.planLine(); return; }
+    if (BUILDINGS[pl.type].door && !pl.turned) { // lie along the wall it is put on
+      const walls = (di, dj) => [-2, -1, 1, 2].filter((n) => this.game.wallAt(Math.floor(wx) + di * n, Math.floor(wy) + dj * n, 0)).length, x = walls(1, 0), y = walls(0, 1);
+      if (x !== y) pl.type = x > y ? 'gate_x' : 'gate_y';
+    }
+    const def = BUILDINGS[pl.type];
+    pl.tx = Math.round(wx - (def.w || def.size) / 2); pl.ty = Math.round(wy - (def.h || def.size) / 2);
     pl.ok = this.game.canPlace(0, pl.type, pl.tx, pl.ty);
+  }
+  // Turn a gate the other way, about its middle.
+  turnPlacing() {
+    const pl = this.view.placing;
+    if (!pl || !BUILDINGS[pl.type].door) return;
+    const s = pl.type === 'gate_x' ? 1 : -1; // from lying along x to lying along y, or back
+    pl.type = s > 0 ? 'gate_y' : 'gate_x'; pl.tx += 2 * s; pl.ty -= 2 * s; pl.turned = true;
+    pl.ok = this.game.canPlace(0, pl.type, pl.tx, pl.ty);
+    this.app.ui.dirty = true;
+  }
+
+  // ---- a row of wall: from a to b
+  tileAt(px, py) {
+    const [wx, wy] = this.app.renderer.pick(px, py), n = this.game.map.size - 1, c = (v) => Math.max(0, Math.min(n, Math.floor(v)));
+    return [c(wx), c(wy)];
+  }
+  planLine() {
+    const pl = this.view.placing, one = pl.a || this.hoverTile, touch = matchMedia('(pointer: coarse)').matches;
+    pl.plan = one && (pl.a || !touch) ? this.game.wallLine(0, one, pl.b || one) : { tiles: [], n: 0, cost: {} };
+    pl.ok = !!pl.a && pl.plan.n > 0 && this.game.canAfford(0, pl.plan.cost);
+  }
+  // Which end of the row a press takes hold of. The mouse begins a row wherever it is pressed; a finger must be on one of its ends, or it moves the map.
+  grabLine(x, y, e) {
+    const pl = this.view.placing;
+    if (!pl || !pl.plan) return null;
+    if (e.pointerType === 'mouse') {
+      if (e.button !== 0) return null;
+      if (!pl.a) { pl.a = pl.b = this.tileAt(x, y); this.planLine(); this.app.ui.dirty = true; return 'b'; }
+      pl.second = true;
+      return 'b';
+    }
+    if (!pl.a) return null;
+    const R = this.app.renderer, near = (t) => { const [sx, sy] = R.project(t[0] + 0.5, t[1] + 0.5); return Math.hypot(sx - x, sy - y); }, da = near(pl.a), db = near(pl.b);
+    return Math.min(da, db) > 34 ? null : db <= da ? 'b' : 'a';
+  }
+  dropLine(p) {
+    const pl = this.view.placing;
+    if (p.type !== 'mouse') { this.app.ui.dirty = true; return; } // the Build button finishes it
+    pl.b = this.tileAt(p.x, p.y); this.planLine();
+    if (pl.second || pl.a[0] !== pl.b[0] || pl.a[1] !== pl.b[1]) this.place();
+    this.app.ui.dirty = true;
   }
   place() {
     const pl = this.view.placing;
     if (!pl) return;
     const builders = this.ownUnits().filter((u) => u.type === 'villager');
+    if (pl.plan) {
+      if (!pl.a) { this.app.ui.toast('First choose where the wall begins'); return; }
+      const row = this.game.placeLine(0, pl.a, pl.b, builders);
+      pl.second = false;
+      if (typeof row === 'string') { this.app.ui.toast(row); this.app.audio.play('error'); } else { this.app.audio.play('place'); pl.done = true; }
+      pl.a = pl.b = null; this.planLine(); this.app.ui.dirty = true; // ready for the next row
+      return;
+    }
     const res = this.game.placeBuilding(0, pl.type, pl.tx, pl.ty, builders);
     if (typeof res === 'string') { this.app.ui.toast(res); this.app.audio.play('error'); return; }
     this.app.audio.play('place');
@@ -295,6 +358,7 @@ export class Input {
     else if (k === '.') app.nextIdle();
     else if (k === ',') app.selectArmy();
     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
+    else if (k === 'r' && v.placing) this.turnPlacing();
     else if (k === 'x') { app.game.cmdStop(this.ownUnits()); }
     else if (k === 'delete') app.deleteSelected();
     else if (k === ' ') {
@@ -323,6 +387,7 @@ export class Input {
       const e = this.game.byId.get(id);
       if (!e || e.dead || (e.owner !== 0 && !this.game.shown(e))) { this.view.selected.delete(id); this.app.ui.dirty = true; }
     }
-    if (this.view.placing) this.view.placing.ok = this.game.canPlace(0, this.view.placing.type, this.view.placing.tx, this.view.placing.ty);
+    if (this.view.placing && this.view.placing.plan) this.planLine();
+    else if (this.view.placing) this.view.placing.ok = this.game.canPlace(0, this.view.placing.type, this.view.placing.tx, this.view.placing.ty);
   }
 }

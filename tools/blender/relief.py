@@ -18,7 +18,7 @@ class Slab:
         """tile: length after which the picture repeats sideways; margin: extra on both sides, cut away after the render."""
         s.w, s.h, s.tile, s.m = w + 2 * margin, h, tile, margin; s.nx, s.ny = s.w * K, h * K; s.g = np.random.default_rng(seed)
         s.y, s.x = np.mgrid[0:s.ny, 0:s.nx] / K; s.x = s.x - margin
-        s.H = np.full((s.ny, s.nx), float(z)); s.A = np.ones((s.ny, s.nx), bool); s.C = np.zeros((s.ny, s.nx, 3)); s.tint = []
+        s.H = np.full((s.ny, s.nx), float(z)); s.A = np.ones((s.ny, s.nx), bool); s.C = np.zeros((s.ny, s.nx, 3)); s.both = None; s.expo = 1.    # expo: how much of the light the stuff takes
 
     # ---- outlines
     def draw(s, fn):
@@ -56,7 +56,10 @@ class Slab:
     # ---- texture
     def noise(s, fx, fy=None, seed=0):
         """Smooth unevenness with features about fx by fy picture pixels; repeats with the tile."""
-        g = np.random.default_rng(seed + 77); L = (s.tile or s.w) * K; a = nd.gaussian_filter(g.standard_normal((s.ny, L)), ((fy or fx) * K / 2, fx * K / 2), mode='wrap'); a /= a.std()
+        g = np.random.default_rng(seed + 77)
+        if s.both:       # repeats both ways: for the middle of a plate
+            bx, by = s.both; a = nd.gaussian_filter(g.standard_normal((by * K, bx * K)), ((fy or fx) * K / 2, fx * K / 2), mode='wrap'); a /= a.std(); return a[np.ix_(np.arange(s.ny) % (by * K), np.arange(s.nx) % (bx * K))]
+        L = (s.tile or s.w) * K; a = nd.gaussian_filter(g.standard_normal((s.ny, L)), ((fy or fx) * K / 2, fx * K / 2), mode='wrap'); a /= a.std()
         return a if not s.tile else np.take(a, (np.arange(s.nx) - s.m * K) % L, 1)
     def rough(s, amp=.5, soft=.8):
         """Worn by weather and hands: edges rounded, faces uneven, a few chips and pits."""
@@ -72,7 +75,7 @@ class Slab:
         s.C = c if only is None else np.where(only[..., None], c, s.C)
     def dirty(s, dirt, amount=.6, reach=5.):
         """The same for a slab whose parts have colours of their own."""
-        rel = s.H - nd.gaussian_filter(s.H, 4 * K); d = (amount * smooth(-rel / reach))[..., None]
+        s.expo = .56; rel = s.H - nd.gaussian_filter(s.H, 4 * K); d = (amount * smooth(-rel / reach))[..., None]
         s.C = np.clip(s.C * (1 + .1 * s.noise(4, seed=6)[..., None] + .05 * s.noise(1.2, seed=7)[..., None] + .25 * smooth(rel / 5)[..., None]), 0, 1) * (1 - d) + np.array(lin(dirt)) * d
 
     # ---- ornament
@@ -91,7 +94,7 @@ class Slab:
             for i in range(m): a = 2 * math.pi * i / m; s.cut(s.disc(cx + r * q * math.cos(a), cy + r * q * math.sin(a), max(1.1, r * .04)) & keep, 2, 1)
     def leafy(s, x, y, ang, l, w, h=3., z=0., curl=0.):
         """A pointed leaf with a rib, its foot at x, y; ang in degrees, 0 to the right, 90 up."""
-        c, d = math.cos(R(ang)), math.sin(R(ang)); T = lambda u, v: (x + u * c + (v + curl * u * u / l) * d, y - u * d + (v + curl * u * u / l) * c)
+        c, d = math.cos(R(ang)), math.sin(R(ang)); T = lambda u, v: (x + u * c + (v + curl * (u / l) ** 2) * d, y - u * d + (v + curl * (u / l) ** 2) * c)
         side = [(l * t, w / 2 * math.sin(math.pi * t ** .75) ** .8) for t in np.linspace(0, 1, 9)]; M = s.poly([T(u, v) for u, v in side] + [T(u, -v) for u, v in side[::-1]])
         s.lay(M, h, w * .42, z); s.cut(s.line([T(l * t, 0) for t in np.linspace(.08, .8, 5)], 1.1, 3) & M, h * .4, .8)
 
@@ -101,6 +104,6 @@ class Slab:
         i = np.arange(n).reshape(s.ny, s.nx); ok = s.A[:-1, :-1] & s.A[1:, :-1] & s.A[:-1, 1:] & s.A[1:, 1:]; q = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1)[ok]
         me = bpy.data.meshes.new('slab'); me.vertices.add(n); me.vertices.foreach_set('co', v.ravel()); me.loops.add(q.size); me.loops.foreach_set('vertex_index', q.ravel().astype(np.int32))
         me.polygons.add(len(q)); me.polygons.foreach_set('loop_start', np.arange(0, q.size, 4, dtype=np.int32)); me.polygons.foreach_set('use_smooth', np.ones(len(q), bool)); me.update(calc_edges=True)
-        ca = me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.concatenate([np.clip(s.C, 0, 1) * light, np.ones((s.ny, s.nx, 1))], -1).astype(np.float32).ravel())
+        ca = me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.concatenate([np.clip(s.C, 0, 1) * light * s.expo, np.ones((s.ny, s.nx, 1))], -1).astype(np.float32).ravel())
         me.materials.append(mat('#ffffff', rough, metal, vcol=True)); link(bpy.data.objects.new('slab', me), b)
         return picture(name, s.w, s.h, colours, crop or ((s.m, 0, s.w - 2 * s.m, s.h) if s.m else None), solid=solid, shadow=shadow)

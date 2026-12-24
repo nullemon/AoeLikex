@@ -16,6 +16,14 @@
    "pixel": 2.0,
    "w": 533
   },
+  "barracks_a3": {
+   "ax": 188,
+   "ay": 242,
+   "file": "barracks_a3.png",
+   "h": 336,
+   "pixel": 2.0,
+   "w": 465
+  },
   "elephantpen": {
    "ax": 257,
    "ay": 306,
@@ -88,6 +96,14 @@
    "pixel": 2.0,
    "w": 318
   },
+  "house2_a3": {
+   "ax": 127,
+   "ay": 208,
+   "file": "house2_a3.png",
+   "h": 270,
+   "pixel": 2.0,
+   "w": 335
+  },
   "house3": {
    "ax": 126,
    "ay": 251,
@@ -104,6 +120,14 @@
    "pixel": 2.0,
    "w": 383
   },
+  "house3_a3": {
+   "ax": 124,
+   "ay": 289,
+   "file": "house3_a3.png",
+   "h": 351,
+   "pixel": 2.0,
+   "w": 368
+  },
   "house_a2": {
    "ax": 126,
    "ay": 270,
@@ -111,6 +135,14 @@
    "h": 333,
    "pixel": 2.0,
    "w": 399
+  },
+  "house_a3": {
+   "ax": 130,
+   "ay": 249,
+   "file": "house_a3.png",
+   "h": 313,
+   "pixel": 2.0,
+   "w": 369
   },
   "range": {
    "ax": 186,
@@ -128,6 +160,14 @@
    "pixel": 2.0,
    "w": 449
   },
+  "range_a3": {
+   "ax": 188,
+   "ay": 257,
+   "file": "range_a3.png",
+   "h": 351,
+   "pixel": 2.0,
+   "w": 432
+  },
   "stable": {
    "ax": 173,
    "ay": 251,
@@ -143,6 +183,14 @@
    "h": 348,
    "pixel": 2.0,
    "w": 471
+  },
+  "stable_a3": {
+   "ax": 188,
+   "ay": 230,
+   "file": "stable_a3.png",
+   "h": 324,
+   "pixel": 2.0,
+   "w": 467
   },
   "storehouse": {
    "ax": 119,
@@ -160,6 +208,14 @@
    "pixel": 2.0,
    "w": 343
   },
+  "storehouse_a3": {
+   "ax": 124,
+   "ay": 190,
+   "file": "storehouse_a3.png",
+   "h": 252,
+   "pixel": 2.0,
+   "w": 323
+  },
   "tower": {
    "ax": 124,
    "ay": 441,
@@ -175,6 +231,14 @@
    "h": 410,
    "pixel": 2.0,
    "w": 436
+  },
+  "tower_a3": {
+   "ax": 115,
+   "ay": 329,
+   "file": "tower_a3.png",
+   "h": 387,
+   "pixel": 2.0,
+   "w": 375
   },
   "town": {
    "ax": 254,
@@ -202,6 +266,70 @@
   }
  },
  "decor": {
+  "banana": {
+   "ax": 92,
+   "ay": 160,
+   "file": "banana.png",
+   "h": 192,
+   "pixel": 2.0,
+   "w": 242
+  },
+  "buffalo": {
+   "ax": 83,
+   "ay": 63,
+   "file": "buffalo.png",
+   "h": 95,
+   "pixel": 2.0,
+   "w": 168
+  },
+  "buffalo_b": {
+   "ax": 83,
+   "ay": 59,
+   "file": "buffalo_b.png",
+   "h": 91,
+   "pixel": 2.0,
+   "w": 168
+  },
+  "cart": {
+   "ax": 79,
+   "ay": 112,
+   "file": "cart.png",
+   "h": 171,
+   "pixel": 2.0,
+   "w": 222
+  },
+  "cow": {
+   "ax": 81,
+   "ay": 76,
+   "file": "cow.png",
+   "h": 120,
+   "pixel": 2.0,
+   "w": 211
+  },
+  "cow2": {
+   "ax": 86,
+   "ay": 77,
+   "file": "cow2.png",
+   "h": 110,
+   "pixel": 2.0,
+   "w": 179
+  },
+  "cow2_b": {
+   "ax": 78,
+   "ay": 70,
+   "file": "cow2_b.png",
+   "h": 103,
+   "pixel": 2.0,
+   "w": 171
+  },
+  "cow_b": {
+   "ax": 81,
+   "ay": 69,
+   "file": "cow_b.png",
+   "h": 113,
+   "pixel": 2.0,
+   "w": 205
+  },
   "dry1": {
    "ax": 34,
    "ay": 30,
@@ -242,6 +370,30 @@
    "pixel": 2.0,
    "w": 83
   },
+  "ghat": {
+   "ax": 153,
+   "ay": 71,
+   "file": "ghat.png",
+   "h": 121,
+   "pixel": 2.0,
+   "w": 331
+  },
+  "haystack": {
+   "ax": 76,
+   "ay": 109,
+   "file": "haystack.png",
+   "h": 146,
+   "pixel": 2.0,
+   "w": 161
+  },
+  "herostone": {
+   "ax": 55,
+   "ay": 87,
+   "file": "herostone.png",
+   "h": 113,
+   "pixel": 2.0,
+   "w": 140
+  },
   "log1": {
    "ax": 33,
    "ay": 34,
@@ -273,6 +425,30 @@
    "h": 44,
    "pixel": 2.0,
    "w": 82
+  },
+  "peacocks": {
+   "ax": 110,
+   "ay": 54,
+   "file": "peacocks.png",
+   "h": 85,
+   "pixel": 2.0,
+   "w": 176
+  },
+  "peacocks_b": {
+   "ax": 103,
+   "ay": 53,
+   "file": "peacocks_b.png",
+   "h": 84,
+   "pixel": 2.0,
+   "w": 168
+  },
+  "pond": {
+   "ax": 158,
+   "ay": 101,
+   "file": "pond.png",
+   "h": 180,
+   "pixel": 2.0,
+   "w": 330
   },
   "reeds1": {
    "ax": 36,
@@ -329,6 +505,14 @@
    "h": 43,
    "pixel": 2.0,
    "w": 68
+  },
+  "well": {
+   "ax": 73,
+   "ay": 121,
+   "file": "well.png",
+   "h": 161,
+   "pixel": 2.0,
+   "w": 183
   }
  },
  "effects": {
@@ -1560,6 +1744,46 @@
    "pixel": 2.0,
    "w": 334
   },
+  "tree10": {
+   "ax": 83,
+   "ay": 222,
+   "file": "tree10.png",
+   "h": 253,
+   "pixel": 2.0,
+   "w": 287
+  },
+  "tree11": {
+   "ax": 70,
+   "ay": 208,
+   "file": "tree11.png",
+   "h": 232,
+   "pixel": 2.0,
+   "w": 261
+  },
+  "tree12": {
+   "ax": 78,
+   "ay": 266,
+   "file": "tree12.png",
+   "h": 304,
+   "pixel": 2.0,
+   "w": 331
+  },
+  "tree13": {
+   "ax": 75,
+   "ay": 213,
+   "file": "tree13.png",
+   "h": 236,
+   "pixel": 2.0,
+   "w": 263
+  },
+  "tree14": {
+   "ax": 86,
+   "ay": 226,
+   "file": "tree14.png",
+   "h": 255,
+   "pixel": 2.0,
+   "w": 294
+  },
   "tree2": {
    "ax": 67,
    "ay": 280,
@@ -1591,6 +1815,38 @@
    "h": 260,
    "pixel": 2.0,
    "w": 327
+  },
+  "tree6": {
+   "ax": 132,
+   "ay": 246,
+   "file": "tree6.png",
+   "h": 283,
+   "pixel": 2.0,
+   "w": 351
+  },
+  "tree7": {
+   "ax": 110,
+   "ay": 197,
+   "file": "tree7.png",
+   "h": 238,
+   "pixel": 2.0,
+   "w": 304
+  },
+  "tree8": {
+   "ax": 107,
+   "ay": 265,
+   "file": "tree8.png",
+   "h": 302,
+   "pixel": 2.0,
+   "w": 351
+  },
+  "tree9": {
+   "ax": 97,
+   "ay": 242,
+   "file": "tree9.png",
+   "h": 267,
+   "pixel": 2.0,
+   "w": 304
   }
  },
  "units": {

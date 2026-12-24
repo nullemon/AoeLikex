@@ -70,17 +70,17 @@ class Pen:
     def s(g, nodes, a=None, b=None, w=None, closed=False, ten=1., cut=False):
         """A stroke. a, b: the slant of the cut at its start and end in degrees (0 level, 90 upright). w: fixed width instead of the reed's."""
         z, t, k = path(nodes, closed, ten); h = (g.nib(t) if w is None else np.full(len(z), float(w))) * k / 2
-        l, r = z + 1j * t * h, z - 1j * t * h; q = []
+        l, r = z + 1j * t * h, z - 1j * t * h; run = np.concatenate([[0], np.cumsum(abs(np.diff(z)))]); parts = [[], [], []]
+        def quad(*c): q = Polygon(XY(c)); return (q if q.is_valid else q.convex_hull).buffer(.02, join_style=2)
         for i in range(len(z) - 1):
-            p = Polygon(XY([l[i], l[i + 1], r[i + 1], r[i]])); q.append(p if p.is_valid else p.convex_hull)
-        for i, d, ang in ((0, -1, a), (-1, 1, b)):
+            k = 1 if a is not None and run[i] < h[0] * 1.6 else 2 if b is not None and run[-1] - run[i + 1] < h[-1] * 1.6 else 0
+            parts[k].append(quad(l[i], l[i + 1], r[i + 1], r[i]))
+        for part, i, d, ang in ((1, 0, -1, a), (2, -1, 1, b)):        # run the end on a little, then cut it off at the slant of the pen
             if closed or ang is None: continue
-            u, e = t[i] * d, h[i] * 2; q.append(Polygon(XY([l[i], l[i] + u * e, r[i] + u * e, r[i]])))
-        shape = unary_union([x.buffer(.02, join_style=2) for x in q])
-        for i, d, ang in ((0, -1, a), (-1, 1, b)):
-            if closed or ang is None: continue
-            c = np.exp(1j * R(ang)); u = 1j * c; u = u if (u * np.conj(t[i] * d)).real > 0 else -u; e = h[i] * 5
-            shape = shape.difference(Polygon(XY([z[i] - c * e, z[i] + c * e, z[i] + c * e + u * e, z[i] - c * e + u * e])))
+            u, e = t[i] * d, h[i] * 2.4; q = unary_union(parts[part] + [quad(l[i], l[i] + u * e, r[i] + u * e, r[i])])
+            c = np.exp(1j * R(ang)); n = 1j * c; n = n if (n * np.conj(u)).real > 0 else -n; m = h[i] * 6
+            parts[part] = [q.difference(Polygon(XY([z[i] - c * m, z[i] + c * m, z[i] + c * m + n * m, z[i] - c * m + n * m])))]
+        shape = unary_union(parts[0] + parts[1] + parts[2])
         (g.off if cut else g.add_).append(shape); return g
 
     def p(g, *pts, cut=False):
@@ -103,7 +103,7 @@ class Pen:
         q = unary_union(g.add_)
         if g.off: q = q.difference(unary_union(g.off))
         q = q.buffer(1.2, join_style=2, mitre_limit=8).buffer(-2.4, join_style=2, mitre_limit=8).buffer(1.2, join_style=2, mitre_limit=8)     # heal hairline gaps and slivers
-        return q.simplify(.12)
+        return q.simplify(.012)
 
 
 # ------------------------------------------------------------------ clean outlines
@@ -201,7 +201,7 @@ def build(family, style, weight, glyphs, chars, out, asc, desc, cap, xh, kern, l
     fb.setupGlyf(gl); gt = fb.font['glyf']
     fb.setupHorizontalMetrics({n: (mt[n][0], getattr(gt[n], 'xMin', 0) or 0) for n in names})
     fb.setupHorizontalHeader(ascent=asc, descent=desc); fb.setupOS2(version=4, sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=0, usWinAscent=asc, usWinDescent=-desc, sxHeight=xh, sCapHeight=cap, usWeightClass=weight, fsSelection=(1 << 7) | (32 if weight > 600 else 64), achVendID='AOI ')
-    fb.setupNameTable({'familyName': family, 'styleName': style, 'uniqueFontIdentifier': family + style + ' 1.0', 'fullName': family + ' ' + style, 'psName': family.replace(' ', '') + '-' + style, 'version': 'Version 1.000', 'description': 'Drawn for the game Age of India from its own strokes.'}); fb.setupPost()
+    fb.font['head'].macStyle = int(weight > 600); fb.setupNameTable({'familyName': family, 'styleName': style, 'uniqueFontIdentifier': family + style + ' 1.0', 'fullName': family + ' ' + style, 'psName': family.replace(' ', '') + '-' + style, 'version': 'Version 1.000', 'description': 'Drawn for the game Age of India from its own strokes.'}); fb.setupPost()
     if kern or liga:
         from fontTools.feaLib.builder import addOpenTypeFeaturesFromString as fea
         t = ''

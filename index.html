@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Age of India</title>
 <meta name="claude:search" content="Age of India is a real-time strategy game set among the rival kingdoms of ancient India around 600 BCE. You play Magadha: gather food, wood, stone and iron, build a town, train spearmen, archers, chariots and war elephants, and defeat the kingdom of Kosala across the river. Isometric view with rendered sprites, a minimap and a command panel; works with mouse and keyboard or touch. An RTS in the style of classic historical strategy games.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Yatra+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -15,11 +13,13 @@
 
   <div id="hud" hidden>
     <header id="top">
-      <div class="res" title="Food"><img src="assets/ui/i_food_s.png" alt=""><b id="res-food">0</b><span>Food</span></div>
-      <div class="res" title="Wood"><img src="assets/ui/i_wood_s.png" alt=""><b id="res-wood">0</b><span>Wood</span></div>
-      <div class="res" title="Stone"><img src="assets/ui/i_stone_s.png" alt=""><b id="res-stone">0</b><span>Stone</span></div>
-      <div class="res" title="Iron"><img src="assets/ui/i_iron_s.png" alt=""><b id="res-iron">0</b><span>Iron</span></div>
-      <div class="res" title="People / housing"><img src="assets/ui/i_people_s.png" alt=""><b id="pop">0/0</b><span>People</span></div>
+      <div id="goods">
+        <div class="res" data-res="food" title="Food: from groves and farms"><img src="assets/ui/i_food.png" alt="Food"><b id="res-food">0</b></div>
+        <div class="res" data-res="wood" title="Wood: from trees"><img src="assets/ui/i_wood.png" alt="Wood"><b id="res-wood">0</b></div>
+        <div class="res" data-res="stone" title="Stone: from pale rocks"><img src="assets/ui/i_stone.png" alt="Stone"><b id="res-stone">0</b></div>
+        <div class="res" data-res="iron" title="Iron: from dark rocks"><img src="assets/ui/i_iron.png" alt="Iron"><b id="res-iron">0</b></div>
+        <div class="res" data-res="people" title="People and the room you have for them. Houses make room."><img src="assets/ui/i_people.png" alt="People"><b id="pop">0/0</b></div>
+      </div>
       <div class="spacer"></div>
       <div class="clock" id="clock" title="Time played">0:00</div>
       <button id="btn-menu" class="tool" type="button">Menu</button>
@@ -28,97 +28,105 @@
     <div id="toasts" aria-live="polite"></div>
 
     <div id="tasks" hidden></div>
+    <div id="herald" hidden><img alt=""><p></p></div>
 
     <nav id="quick" aria-label="Shortcuts">
       <button id="btn-idle" class="quick" type="button" title="Next idle villager (.)"><img data-pic="unit:villager:0" alt=""><span>Idle</span><b id="idle-count">0</b></button>
       <button id="btn-army" class="quick" type="button" title="Select all soldiers (,)"><img data-pic="unit:swordsman:0" alt=""><span>Army</span><b id="army-count">0</b></button>
-      <button id="btn-box" class="quick" type="button" title="Drag a box to select several units"><img src="assets/ui/i_box.png" alt=""><span>Select area</span></button>
+      <button id="btn-box" class="quick" type="button" title="Drag a box to select several units"><img src="assets/ui/i_box.png" alt=""><span>Select</span></button>
       <button id="btn-home" class="quick" type="button" title="Go to the Royal Hall (H)"><img data-pic="building:town:0" alt=""><span>Home</span></button>
     </nav>
     <nav id="zoom" aria-label="Zoom">
-      <button id="btn-in" class="medal" type="button" title="Zoom in (+ or mouse wheel)" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
-      <button id="btn-out" class="medal" type="button" title="Zoom out (- or mouse wheel)" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+      <button id="btn-in" class="medal" type="button" title="Zoom in (+ or mouse wheel)" aria-label="Zoom in"></button>
+      <button id="btn-out" class="medal" type="button" title="Zoom out (- or mouse wheel)" aria-label="Zoom out"></button>
     </nav>
 
+    <div id="hint"></div>
     <footer id="panel">
-      <div id="hint"></div>
-      <div id="minibox"><canvas id="minimap" aria-label="Map overview"></canvas></div>
       <section id="info" aria-label="Selection"></section>
       <section id="cmds" aria-label="Commands"></section>
+      <div id="minibox"><canvas id="minimap" aria-label="Map overview"></canvas></div>
     </footer>
   </div>
 
   <div id="screen-start" class="screen">
-    <div class="sheet">
-      <p class="eyebrow" id="start-eyebrow">Age I · Rival Kingdoms · c. 600 BCE</p>
-      <h1>Age of India</h1>
-      <div class="crest" aria-hidden="true"></div>
-      <p class="lede" id="start-lede">Sixteen kingdoms contend for the Ganges plain. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is raising its spearmen. Build your capital, arm your people and take the plain.</p>
-      <button id="btn-continue" class="plain wide" type="button" hidden></button>
-      <div class="row">
-        <span class="label">Play</span>
-        <div class="seg" role="group" aria-label="What to play">
-          <button type="button" data-play="" aria-pressed="true">Open match</button>
-          <button type="button" data-play="hydaspes" aria-pressed="false">Battle: The Hydaspes</button>
-          <button type="button" data-play="kalinga" aria-pressed="false">Battle: Kalinga</button>
+    <div class="pillar" aria-hidden="true"></div><div class="pillar right" aria-hidden="true"></div>
+    <div class="lintel" aria-hidden="true"></div>
+    <h1><img src="assets/ui/title.png" alt="Age of India"></h1>
+    <div class="court">
+      <nav id="battles" aria-label="What to play">
+        <div class="era">
+          <button type="button" class="battle" data-play="" aria-pressed="true"><img data-pic="building:town:0:1" alt=""><span><b>Open match</b>Build up and conquer</span></button>
         </div>
-      </div>
-      <div class="row">
-        <span class="label">Opponent</span>
-        <div class="seg" role="group" aria-label="Difficulty">
+        <div class="era">
+          <h2>Age I</h2>
+          <button type="button" class="battle" data-play="hydaspes" aria-pressed="false"><img data-pic="unit:elephant:0" alt=""><span><b>The Hydaspes</b>326 BCE</span></button>
+        </div>
+        <div class="era">
+          <h2>Age II</h2>
+          <button type="button" class="battle" data-play="kalinga" aria-pressed="false"><img data-pic="unit:guardsman:0" alt=""><span><b>Kalinga</b>261 BCE</span></button>
+        </div>
+        <div class="era">
+          <h2>Age III</h2>
+          <button type="button" class="battle" data-play="tarain" aria-pressed="false"><img data-pic="unit:horseman:0" alt=""><span><b>First Tarain</b>1191 CE</span></button>
+        </div>
+      </nav>
+      <section class="order" aria-label="Chosen game">
+        <div class="tale">
+          <p class="when" id="start-eyebrow">Ganges plain, 600 BCE</p>
+          <p id="start-lede">Sixteen kingdoms want this plain. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is arming.</p>
+        </div>
+        <div class="row ages" role="group" aria-label="Age to start in">
+          <button type="button" data-age="1" aria-pressed="true">Age I</button>
+          <button type="button" data-age="2" aria-pressed="false">Age II</button>
+          <button type="button" data-age="3" aria-pressed="false">Age III</button>
+        </div>
+        <div class="row" role="group" aria-label="Strength of the enemy">
           <button type="button" data-diff="easy" aria-pressed="false">Easy</button>
           <button type="button" data-diff="standard" aria-pressed="true">Standard</button>
           <button type="button" data-diff="hard" aria-pressed="false">Hard</button>
         </div>
-      </div>
-      <div class="row">
-        <label class="lookpick">Look <select id="look"></select></label>
-        <button id="btn-start" class="primary" type="button" disabled>Loading artwork…</button>
+        <button id="btn-start" class="primary" type="button" disabled>Loading</button>
         <div id="loading"><div class="bar"><i id="load-bar"></i></div></div>
-      </div>
-      <div class="howto">
-        <div>
-          <h2>Mouse and keyboard</h2>
-          <ul>
-            <li><b>Left click</b> or drag a box to select</li>
-            <li><b>Right click</b> to move, gather, build or attack</li>
-            <li><b>Wheel</b>, <b>+</b> and <b>-</b> zoom, <b>WASD</b> or arrows scroll, right-drag pans</li>
-            <li><b>Q</b> attack-move, <b>X</b> stop, <b>H</b> home, <b>.</b> idle villager</li>
-            <li><b>Ctrl+1–9</b> saves a group, <b>1–9</b> recalls it</li>
-          </ul>
-        </div>
-        <div>
-          <h2>Touch</h2>
-          <ul>
-            <li><b>Tap</b> a unit or building to select it</li>
-            <li>With units selected, <b>tap</b> the map to send them</li>
-            <li><b>Drag</b> to scroll, <b>pinch</b> or the <b>+ -</b> buttons to zoom</li>
-            <li><b>Select area</b>, then drag, to pick a group</li>
-            <li><b>Double-tap</b> a unit to select all of its kind</li>
-          </ul>
-        </div>
-      </div>
+        <button id="btn-continue" class="plain" type="button" hidden></button>
+        <button id="btn-help" class="plain" type="button">Controls and look</button>
+      </section>
+      <section id="help" class="tale" aria-label="Controls and look" hidden>
+        <div class="lookpick"><button type="button" id="look-prev" class="arrow back" aria-label="Previous look"></button><span><small>Look of the land</small><output id="look-name">Classic</output></span><button type="button" id="look-next" class="arrow" aria-label="Next look"></button><select id="look" hidden></select></div>
+        <dl class="keys">
+          <dt>Left click, or drag a box</dt><dd>select</dd>
+          <dt>Right click</dt><dd>move, gather, build, attack</dd>
+          <dt>Wheel, W A S D</dt><dd>zoom, look around</dd>
+          <dt>Q, X, H</dt><dd>attack-move, stop, home</dd>
+          <dt>Ctrl+1 to 9, then 1 to 9</dt><dd>save and recall a group</dd>
+        </dl>
+        <dl class="taps">
+          <dt>Tap</dt><dd>select; tap the map to send them</dd>
+          <dt>Tap twice</dt><dd>select all of a kind</dd>
+          <dt>Drag, pinch</dt><dd>look around, zoom</dd>
+          <dt>Select, then drag</dt><dd>pick a group</dd>
+        </dl>
+        <button id="help-close" class="plain" type="button">Back</button>
+      </section>
     </div>
   </div>
 
   <div id="screen-menu" class="screen dim" hidden>
-    <div class="sheet small">
-      <h2 class="title">Paused</h2>
-      <div class="crest" aria-hidden="true"></div>
+    <div class="sheet closed">
+      <h2 class="title"><img src="assets/ui/t_paused.png" alt="Paused"></h2>
       <div class="stack">
         <button id="btn-resume" class="primary" type="button">Resume</button>
         <button id="btn-save" class="plain" type="button">Save game</button>
         <button id="btn-mute" class="plain" type="button">Sound: on</button>
-        <button id="btn-restart" class="plain" type="button">Start again from the beginning</button>
+        <button id="btn-restart" class="plain" type="button">Start again</button>
         <button id="btn-title" class="plain" type="button">Main screen</button>
       </div>
     </div>
   </div>
 
   <div id="screen-end" class="screen dim" hidden>
-    <div class="sheet small">
+    <div class="sheet letter">
       <h2 class="title" id="end-title">Victory</h2>
-      <div class="crest" aria-hidden="true"></div>
       <p class="lede" id="end-text"></p>
       <div class="stats" id="end-stats"></div>
       <p class="history" id="end-history" hidden></p>

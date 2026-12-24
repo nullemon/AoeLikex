@@ -20,7 +20,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, prince: 4.8 };
+const PACE = { elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, prince: 4.8, rajput: 4.8, ghuridarcher: 4.8, ghuridlancer: 4.8, prithviraj: 4.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -28,6 +28,7 @@ const CROPS = {
   horseman: [0, 4, 80, 58], chariot: [0, 8, 104, 106], elephant: [0, 7, 117, 105],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 7, 128, 114],
+  rajput: [0, 4, 84, 58], cholaguard: [0, 1, 54, 34], ghuridarcher: [0, 4, 84, 58], ghuridlancer: [0, 4, 84, 58], prithviraj: [0, 4, 88, 60],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 
@@ -177,7 +178,7 @@ export class Sprites {
   unitTop(type) { const m = this.man.units[type]; return m.top || m.ay / 2 - 2; }
   // height of a building or resource above its centre
   tallness(e) {
-    const f = e.kind === 'building' ? this.building(e.type, e.owner, e.id) : this.node(e);
+    const f = e.kind === 'building' ? this.building(e.type, e.owner, e.look ?? e.id, e.style) : this.node(e);
     return f.pixel ? f.ay / f.pixel : f.ay / 2;
   }
   // Pool of blood for units whose sheets have none of their own.
@@ -202,8 +203,12 @@ export class Sprites {
   }
   building(type, owner, variant = 0, age = this.ages[owner] || 1) {
     const looks = this.looks(type, age);
-    const m = this.man.buildings[looks[variant % looks.length]];
-    return { img: this.tint(m.file, owner, m.pixel), file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    const m = this.man.buildings[looks[variant % looks.length]], img = this.tint(m.file, owner, m.pixel);
+    if (m.frames) { // a wall: one picture for each way its neighbours can stand (1: west, 2: east, 4: north, 8: south, added up)
+      const [sx, sy, sw, sh, ax, ay] = m.frames[variant % m.frames.length];
+      return { img, file: m.file, pixel: m.pixel, sx, sy, sw, sh, ax, ay };
+    }
+    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
   ruin(r) {
@@ -212,8 +217,9 @@ export class Sprites {
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(m.frames.length - 1, Math.floor((r.t / COLLAPSE) * m.frames.length))];
     return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
+  treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.man.nodes['tree' + k] ? k : e.variant; } // js/flora.js
   node(e) {
-    const m = this.man.nodes[e.type === 'tree' ? 'tree' + e.variant : e.type];
+    const m = this.man.nodes[e.type === 'tree' ? 'tree' + this.treeKind(e) : e.type];
     let img = this.raw[m.file];
     if (LOOK.outline) { img = this.tinted.get('o|' + m.file); if (!img) { img = this.finish(this.raw[m.file], m.pixel ? 0.5 * m.pixel : 1); this.tinted.set('o|' + m.file, img); } }
     return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
@@ -228,8 +234,8 @@ export class Sprites {
     const ctx = c.getContext('2d'), crop = kind === 'unit' && (CROPS[type] || CROPS.villager);
     let s, x, y, w; // the part of the picture to show, in its own pixels
     if (kind === 'unit') s = this.unitFrame(type, owner, crop[0], 'idle', 0);
-    else if (kind === 'building') s = this.building(type, owner, 0, +age);
-    else s = this.node({ type, variant: 0 });
+    else if (kind === 'building') s = this.building(type, owner, type === 'wall' ? 3 : 0, +age);
+    else s = this.node({ type, variant: +owner || 0 }); // for a tree, owner is its kind
     const tmp = document.createElement('canvas');
     tmp.width = s.sw; tmp.height = s.sh;
     const tc = tmp.getContext('2d', { willReadFrequently: true });

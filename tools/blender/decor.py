@@ -121,4 +121,4 @@ def pads():
 
 
 T = dict(group='decor', side=70, up=80, colours=40)
-run({k: dict(T, fn=globals()[k]) for k in 'tuft1 tuft2 dry1 dry2 fern flowerA flowerB shrub rocks1 rocks2 log1 mound reeds1 reeds2 lotus pads'.split()})
+if __name__ == '__main__': run({k: dict(T, fn=globals()[k]) for k in 'tuft1 tuft2 dry1 dry2 fern flowerA flowerB shrub rocks1 rocks2 log1 mound reeds1 reeds2 lotus pads'.split()})

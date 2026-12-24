@@ -1,0 +1,102 @@
+// What grows and stands where: which kind of tree each one is, and the small sights of the countryside (wells, carts, cattle).
+// Only for the eye. The rules know trees as wood and nothing else, no way is blocked, and a map with the same seed always looks the same,
+// saved games included: nothing here draws from the map's own random numbers.
+import { T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
+
+// Pictures: tree0.png, tree1.png ... tools/blender/scenery.py makes them.
+const SAL = 0, BANYAN = 1, PALMYRA = 2, MANGO = 3, SAL2 = 4, BANYAN2 = 5, BAMBOO = 6, BAMBOO2 = 7, PEEPAL = 8, NEEM = 9, PALASH = 10, DATE = 11, COCONUT = 12, ASHOKA = 13, PALASH2 = 14;
+export const TREE_NAMES = ['Sal Tree', 'Banyan Tree', 'Palmyra Palm', 'Mango Tree', 'Sal Tree', 'Banyan Tree', 'Bamboo', 'Bamboo', 'Peepal Tree', 'Neem Tree', 'Palash Tree', 'Wild Date Palm', 'Coconut Palm', 'Ashoka Tree', 'Palash Tree'];
+// Each stand of trees has its own mix. The more often a kind is named, the more of it grows.
+const WOODS = {
+  sal: [SAL, SAL2, SAL, SAL2, SAL, SAL2, SAL, NEEM, PALASH],
+  mixed: [BANYAN, NEEM, SAL2, MANGO, NEEM, BANYAN2, ASHOKA, SAL],
+  dry: [NEEM, PALMYRA, DATE, NEEM, SAL2, PALASH2, PALMYRA, BANYAN],
+  grove: [MANGO, MANGO, NEEM, MANGO, ASHOKA, BANYAN2, MANGO],
+  river: [DATE, BANYAN, COCONUT, BAMBOO, DATE, NEEM, COCONUT, ASHOKA],
+};
+
+// Soft hills of chance, 0..1, about `wide` tiles across.
+function drift(seed, wide) {
+  const at = (i, j) => { let h = Math.imul(i * 374761393 + j * 668265263 + seed * 1442695041, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  return (x, y) => {
+    x /= wide; y /= wide; const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  };
+}
+
+// Kept with the map: { tree: kind of tree per tile, marks: [{ name, x, y, still }], fields: [{ x, y, w, h }] }
+export function flora(map) {
+  if (map.flora) return map.flora;
+  const N = map.size, T = map.terrain, tree = new Uint8Array(N * N), wood = new Uint8Array(N * N), full = new Uint8Array(N * N);
+  for (const o of map.nodes) { full[o.j * N + o.i] = 1; if (o.type === 'tree') wood[o.j * N + o.i] = 1; }
+  const seed = map.nodes.reduce((h, o) => (Math.imul(h, 31) + o.i * 64 + o.j) | 0, 7), rnd = mulberry32(seed ^ 0x51ed), kind = drift(seed, 6.5), clump = drift(seed + 9, 2.6);
+  const count = (f, i, j, r) => { let n = 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if ((a || b) && map.inside(i + a, j + b)) n += f[(j + b) * N + i + a]; return n; };
+  const wet = new Uint8Array(N * N); for (let k = 0; k < N * N; k++) wet[k] = T[k] === T_WATER || T[k] === T_FORD ? 1 : 0;
+
+  for (const o of map.nodes) {
+    if (o.type !== 'tree') continue;
+    const { i, j } = o, k = j * N + i, near = count(wood, i, j, 1), water = count(wet, i, j, 3), g = kind(i, j), c = clump(i, j);
+    // sal stands in the heart of a wood; bamboo closes in at its edge
+    const set = water ? 'river' : g < 0.40 ? 'sal' : g < 0.58 ? 'mixed' : g < 0.76 ? 'dry' : 'grove';
+    const list = WOODS[set]; let t = list[Math.floor(rnd() * list.length)];
+    if (near <= 5 && c > 0.60 && set !== 'dry') t = rnd() < 0.5 ? BAMBOO : BAMBOO2;
+    else if ((t === PALASH || t === PALASH2) && (near >= 7 || rnd() < 0.5)) t = SAL; // a flame here and there; deep in the wood it would hardly be seen
+    if (t === COCONUT && map.land.inland) t = PALMYRA; // none so far from the sea
+    tree[k] = t;
+  }
+  // Now and then an old peepal with a seat round it, where a wood opens to the road.
+  const old = [];
+  for (const o of map.nodes) {
+    if (o.type !== 'tree' || old.length > 6) continue;
+    const { i, j } = o;
+    if (count(full, i, j, 1) <= 2 && !count(wet, i, j, 2) && map.starts.every((s) => Math.hypot(s.x - i, s.y - j) > 6) && old.every((p) => Math.hypot(p.i - i, p.j - j) > 13)) { tree[j * N + i] = PEEPAL; old.push(o); }
+  }
+
+  // The sights. `open`: the ground there is free, dry and not under anything.
+  const marks = [], fields = [], taken = Uint8Array.from(full), open = (x, y, r) => {
+    for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const i = Math.floor(x) + a, j = Math.floor(y) + b; if (!map.inside(i, j) || taken[j * N + i] || wet[j * N + i]) return false; }
+    return true;
+  };
+  const put = (name, x, y, r, still) => { marks.push({ name, x, y, still }); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const i = Math.floor(x) + a, j = Math.floor(y) + b; if (map.inside(i, j)) taken[j * N + i] = 1; } };
+  const far = (x, y, d) => marks.every((m) => Math.hypot(m.x - x, m.y - y) > d), home = (x, y) => Math.min(...map.starts.map((s) => Math.hypot(s.x - x, s.y - y)));
+  // Tries places until `n` of them fit. from, to: how far from the nearer hall; gap: how far from the other sights.
+  const place = (name, n, r, from, to, gap, still, fit = () => true) => {
+    for (let t = 0; t < 700 && n > 0; t++) { const x = 3.5 + Math.floor(rnd() * (N - 6)), y = 3.5 + Math.floor(rnd() * (N - 6)), d = home(x, y); if (d > from && d < to && off(x, y) > (name === 'pond' ? 4 : 1.3) && open(x, y, r) && far(x, y, gap) && fit(x, y)) { put(name, x, y, r, still); n--; } }
+  };
+  const by = (f, r, lo, hi) => (x, y) => { const n = count(f, Math.floor(x), Math.floor(y), r); return n >= lo && n <= hi; }, edge = by(wood, 1, 0, 0), shade = by(wood, 2, 2, 9);
+  // How far from the straight ways between the halls and the fords, where most people walk.
+  const ways = map.starts.slice(0, 2).flatMap((s) => (map.land.fords || [-40, 0, 40]).map((f) => [s.x, s.y, (N + f) / 2, (N - f) / 2]));
+  const off = (x, y) => Math.min(...ways.map(([a, b, c, d]) => { const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t); }));
+  // Steps to the water, on the bank that faces us.
+  for (const w of [-22, 22, -58, 56]) {
+    for (let s = N - 12; s < N + 10; s++) { const i = Math.round((s + w) / 2), j = s - i; if (map.inside(i, j) && wet[j * N + i]) {
+      if (T[j * N + i] === T_WATER && !count(full, i, j, 2)) put('ghat', i + 0.05, j + 0.05, 1, true);
+      break;
+    } }
+  }
+  // Fields left to rest for a season, a short walk from each hall.
+  for (const s of map.starts) for (let t = 0, n = 0; t < 260 && n < 2; t++) {
+    const w = 5 - (t > 90) - (t > 170), h = 4 - (t > 130), a = rnd() * 6.283, d = 8 + rnd() * 7, x = Math.round(s.x + Math.cos(a) * d - w / 2), y = Math.round(s.y + Math.sin(a) * d - h / 2);
+    let ok = true;
+    for (let b = -1; b <= h && ok; b++) for (let c = -1; c <= w && ok; c++) ok = map.inside(x + c, y + b) && !taken[(y + b) * N + x + c] && !wet[(y + b) * N + x + c] && Math.max(Math.abs(x + c - s.x), Math.abs(y + b - s.y)) > 5;
+    if (!ok) continue;
+    fields.push({ x, y, w, h }); n++;
+    for (let b = 0; b < h; b++) for (let c = 0; c < w; c++) taken[(y + b) * N + x + c] = 1;
+    if (map.inside(x + w, y) && !taken[y * N + x + w]) put('haystack', x + w + 0.45, y + 0.5, 0, true);
+  }
+  place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
+  place('well', 4, 1, 8, 40, 12, true, edge);
+  place('herostone', 3, 0, 14, 99, 12, true);
+  place('cart', 3, 1, 8, 40, 9, true, edge);
+  for (const m of marks.filter((o) => o.name === 'cart')) if (open(m.x + 1, m.y + 2, 0)) put('cow2', m.x + 0.6, m.y + 2.1, 0); // the ox rests by his cart
+  place('cow', 4, 1, 7, 30, 7, false, shade); place('cow2', 3, 1, 9, 40, 7, false, shade);
+  place('peacocks', 5, 0, 9, 99, 11, false, shade);
+  // Buffalo lie in the river, near the bank and away from the fords.
+  for (let t = 0, n = 0; t < 900 && n < 6; t++) {
+    const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N), k = j * N + i, b = count(wet, i, j, 1);
+    if (T[k] === T_WATER && b >= 5 && b < 8 && !marks.some((m) => Math.hypot(m.x - i, m.y - j) < (n % 2 ? 1.6 : 5)) && !count(T.map((q) => (q === T_FORD ? 1 : 0)), i, j, 2)) { marks.push({ name: 'buffalo', x: i + 0.5, y: j + 0.5 }); n++; }
+  }
+  marks.sort((a, b) => a.x + a.y - b.x - b.y);
+  map.flora = { tree, marks, fields };
+  return map.flora;
+}

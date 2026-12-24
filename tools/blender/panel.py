@@ -1,10 +1,9 @@
-"""The game's panel: carved teak and bronze borders, buttons and icons, modelled and lit like the soldiers and buildings.
+"""Icons of the interface, modelled and lit like the soldiers and buildings, and the drawing board that ui_kit.py carves on.
 
-    python3 tools/blender/panel.py assets/ui all          every picture
-    python3 tools/blender/panel.py <outdir> frame         one of them (see PARTS and ICONS at the end)
+    python3 tools/blender/panel.py assets/ui all          every icon
+    python3 tools/blender/panel.py <outdir> food          one of them (see ICONS at the end)
 
-Everything is drawn at 2 picture pixels per screen pixel. Borders are cut in nine by css/game.css: their straight runs repeat,
-so each run holds a whole number of ornaments. Ornament of the period: lotus petals and rosettes, leaf vine, beads, cable, chequer.
+Everything is drawn at 2 picture pixels per screen pixel.
 """
 from core import *
 from core import OUT, WHAT, TMP
@@ -53,7 +52,6 @@ def picture(name, w, h, colours=72, crop=None, shadow=False, solid=False):
     return im
 
 
-# ------------------------------------------------------------------ carving
 def leaf(p, at, ang, l, w, m, h=2.5, z=0., rib=.35, tip=1.5, lift=0.):
     """A pointed, domed leaf or lotus petal lying on the board, its base at `at`."""
     n, k = 9, 6; v, f = [], []; c, s = math.cos(R(ang)), math.sin(R(ang))
@@ -66,196 +64,6 @@ def leaf(p, at, ang, l, w, m, h=2.5, z=0., rib=.35, tip=1.5, lift=0.):
     for i in range(n):
         for j in range(2 * k): f.append((i * r + j, (i + 1) * r + j, (i + 1) * r + j + 1, i * r + j + 1))
     return mesh(v, f, m, p)
-
-
-def slab(p, x0, y0, x1, y1, r, z, m, bev=3., bottom=-6., dish=0.):
-    """Raised plate with round corners and a sloped edge; dish>0 hollows the middle."""
-    def ringof(i, zz):
-        q = []; rr = max(.5, r - i)
-        for cx, cy, a in ((x1 - i - rr, y1 - i - rr, 0), (x0 + i + rr, y1 - i - rr, 90), (x0 + i + rr, y0 + i + rr, 180), (x1 - i - rr, y0 + i + rr, 270)):
-            q += [(cx + rr * math.cos(R(a + b)), cy + rr * math.sin(R(a + b)), zz) for b in range(0, 91, 15)]
-        return q
-    rings = [ringof(0, bottom), ringof(0, z - bev), ringof(bev * .3, z - bev * .3), ringof(bev, z)]
-    if dish: rings += [ringof(bev * 2, z), ringof(bev * 2.6, z - dish)]
-    n = len(rings[0]); v = [q for g in rings for q in g]; f = []
-    for i in range(len(rings) - 1):
-        for j in range(n): f.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
-    f.append(tuple(range(len(v) - n, len(v)))); return mesh(v, f, m, p, smooth=False)
-
-
-def rim(p, x0, y0, x1, y1, r, z, rad, m):
-    q = []
-    for cx, cy, a in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)):
-        q += [(cx + r * math.cos(R(a + b)), cy + r * math.sin(R(a + b)), z) for b in range(0, 91, 15)]
-    return tube(q, rad, m, p, 8, True)
-
-
-def beads(p, a, b, n, r, m, z=0., gap=0.):
-    """n beads filling the run from a to b exactly, so the run repeats."""
-    for i in range(n):
-        t = (i + .5) / n; ball(r, m, p, (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z), (1, 1, .8), seg=10)
-
-
-def rosette(p, x, y, r, z=0., n=8, m=None, m2=None, eye=None):
-    m, m2, eye = m or bronze(BRONZE_L), m2 or bronze(BRONZE_D), eye or lac()
-    for k in range(n): leaf(p, (x, y), 360 / n * (k + .5), r, r * 2.5 / n * 1.35, m2, r * .16, z)
-    for k in range(n): leaf(p, (x, y), 360 / n * k, r * .92, r * 2.3 / n * 1.3, m, r * .22, z + r * .1)
-    ball(r * .27, eye, p, (x, y, z + r * .28), (1, 1, .7)); tube(ringpts(r * .29, r * .29, z + r * .3, n=16, cx=x, cy=y), r * .055, m, p, 6, True)
-
-
-def vine(p, x0, x1, y, amp, waves, z, m, ml, r=1.5, size=1.):
-    """A creeper in waves with a leaf and a bud in each bend."""
-    L = (x1 - x0) / waves; N = waves * 16 + 1; pt = lambda i: (x0 + L * i / 16, y + amp * math.sin(2 * math.pi * i / 16), z)
-    tube([pt(i) for i in range(-2, N + 2)], r, m, p, 6)
-    for w in range(waves):
-        for half in (0, 1):
-            sg = 1 if half == 0 else -1; bx = x0 + L * (w + .25 + .5 * half)
-            q = [(bx - L * .16, y + sg * amp * .75, z), (bx - L * .02, y + sg * amp * .1, z + 1), (bx + L * .07, y - sg * amp * .45, z + 1)]
-            tube([V(a) for a in q], r * .7, m, p, 5)
-            leaf(p, q[2][:2], -sg * 70, amp * 1.25 * size, amp * .95 * size, ml, 2.6, z)
-            leaf(p, (bx + L * .02, y - sg * amp * .05), -sg * 5, amp * 1.15 * size, amp * .75 * size, ml, 2.2, z)
-            leaf(p, (bx - L * .03, y - sg * amp * .05), 180 + sg * 40, amp * 1.0 * size, amp * .7 * size, ml, 2.2, z)
-
-
-# ------------------------------------------------------------------ the pieces
-def teak():
-    """Dark planks for the background; they repeat both ways."""
-    W, H, PL, M = 512, 192, 64, 12; g = np.random.default_rng(5)
-    def noise(w, h, fx, fy):    # smooth noise that wraps round
-        a = np.fft.fft2(g.standard_normal((h, w))); x, y = np.abs(np.fft.fftfreq(w) * w), np.abs(np.fft.fftfreq(h) * h)
-        a *= np.exp(-(x[None] / fx) ** 2 - (y[:, None] / fy) ** 2); b = np.real(np.fft.ifft2(a)); return b / b.std()
-    hh, col = np.zeros((H, W)), np.zeros((H, W, 3))
-    for k in range(H // PL):
-        y = np.arange(PL)[:, None]; warp = noise(W, PL, 3, 2); ring = np.sin(y * .42 + warp * 2.6 + k * 2); fine = noise(W, PL, 9, 26); pore = np.clip(noise(W, PL, 26, 32) - 1.3, 0, 2)
-        edge = np.minimum(y, PL - 1 - y); groove = np.exp(-(edge / 1.6) ** 2)
-        hh[k * PL:(k + 1) * PL] = ring * .35 + fine * .28 - pore * .8 - groove * 5
-        t = np.clip(.5 + .2 * ring + .13 * fine + .06 * noise(W, PL, 2, 1) - .25 * pore, 0, 1)[..., None] * (1 - .75 * groove[..., None])
-        a, b = [np.array(lin(c)) for c in (('#24140b', '#4d2f1b'), ('#28170c', '#533420'), ('#21120a', '#48291a'))[k % 3]]; col[k * PL:(k + 1) * PL] = a + (b - a) * t
-    hh = np.pad(hh, M, 'wrap'); col = np.pad(col, ((M, M), (M, M), (0, 0)), 'wrap'); h, w = hh.shape
-    stage(w, h); b = board(w, h); yy, xx = np.mgrid[0:h, 0:w]
-    v = np.stack([xx + .5, h - yy - .5, hh], -1).reshape(-1, 3); i = (yy * w + xx)[:-1, :-1].ravel()
-    mesh(v.tolist(), [(int(q), int(q + w), int(q + w + 1), int(q + 1)) for q in i], mat('#ffffff', .6, vcol=True), b, cols=col.reshape(-1, 3).tolist())
-    picture('teak', w, h, 40, (M, M, W, H), solid=True)
-
-
-def run_of(p, L, T, kind):
-    """One straight run of a border, L long, its outer edge at y=T and its inner edge at y=0."""
-    if kind == 'frame':
-        box(L + 4, T - 4, 6, (L / 2, T / 2, -3), wood(), p)
-        rod((-1, T - 4, 1), (L + 1, T - 4, 1), 3.6, bronze(), p); rod((-1, T - 9.5, .5), (L + 1, T - 9.5, .5), 1.3, bronze(BRONZE_D), p)
-        rod((-1, 9.5, .5), (L + 1, 9.5, .5), 1.3, bronze(BRONZE_D), p); beads(p, (0, 5.5), (L, 5.5), int(L // 8), 3.4, bronze(BRONZE_L), 1); rod((-1, 1.4, 0), (L + 1, 1.4, 0), 1.6, bronze(BRONZE_D), p)
-        vine(p, 0, L, T / 2 + .2, 5.4, int(L // 48), .8, wood(TEAK_L), bronze(BRONZE_L))
-
-
-def frame():
-    """Border of the large sheets: 20 screen px wide, run of 48."""
-    C, L = 40, 96; W = 2 * C + L; stage(W, W); b = board(W, W)
-    for at, rot in (((C, W - C), 0), ((W - C, W - C), -90), ((W - C, C), 180), ((C, C), 90)):
-        run_of(link(bpy.data.objects.new('r', None), b, (*at, 0), (0, 0, rot)), L, C, 'frame')
-    for x in (0, W - C):
-        for y in (0, W - C):
-            slab(b, x + 1, y + 1, x + C - 1, y + C - 1, 5, 5, wood(TEAK_D), 3, -8); rim(b, x + 4, y + 4, x + C - 4, y + C - 4, 4, 5, 2.4, bronze()); rosette(b, x + C / 2, y + C / 2, 13.5, 5)
-    picture('frame', W, W, 80)
-
-
-def rail():
-    """Frieze of lotus petals along the top of the panel: 12 screen px high, repeats every 48."""
-    L, T, M = 96, 24, 24; W = L + 2 * M; stage(W, T); b = board(W, T); box(W + 9, T, 4, (W / 2, T / 2, -5), wood(TEAK_D), b)
-    rod((-9, 21.2, 0), (W + 9, 21.2, 0), 3, bronze(), b); rod((-9, 1.6, -1), (W + 9, 1.6, -1), 1.8, bronze(), b)
-    for i in range(-1, W // 16 + 2):
-        x = i * 16 + 8; leaf(b, (x + 8, 18.5), -90, 14, 11, wood(TEAK_L), 2, -3); leaf(b, (x, 18.8), -90, 15.5, 13.5, bronze(BRONZE_L), 3.4, -2); ball(1.9, lac(), b, (x + 8, 5.2, -1), seg=8)
-    picture('rail', W, T, 48, (M, 0, L, T), solid=True)
-
-
-def moulding():
-    """Beads between two rods, under the top bar: 7 screen px high, repeats every 32."""
-    L, T, M = 64, 14, 16; W = L + 2 * M; stage(W, T); b = board(W, T); box(W + 9, T, 4, (W / 2, T / 2, -5), wood(TEAK_D), b)
-    for y, r in ((12, 1.9), (1.8, 1.9)): rod((-9, y, 0), (W + 9, y, 0), r, bronze(), b)
-    beads(b, (0, 7), (W, 7), W // 8, 3.1, bronze(BRONZE_L)); picture('moulding', W, T, 32, (M, 0, L, T), solid=True)
-
-
-def slot():
-    """Sunk frame round a picture: 5 screen px of bronze with nails in the corners; the middle is open."""
-    W, C = 72, 14; stage(W, W); b = board(W, W)
-    for at, rot in (((0, W), 0), ((W, W), -90), ((W, 0), 180), ((0, 0), 90)):
-        p = link(bpy.data.objects.new('r', None), b, (*at, 0), (0, 0, rot)); box(W - 6, 8, 5, (W / 2, -5, -3), wood(TEAK_D), p)
-        rod((5, -3, 0), (W - 5, -3, 0), 2.6, bronze(), p); rod((8, -9, -1.5), (W - 8, -9, -1.5), 1.2, bronze(BRONZE_D), p)
-    for x in (6, W - 6):
-        for y in (6, W - 6): slab(b, x - 5.5, y - 5.5, x + 5.5, y + 5.5, 3, 2.2, bronze(), 2, -6); ball(2.7, bronze(BRONZE_L), b, (x, y, 2.5), seg=10)
-    picture('slot', W, W, 40)
-
-
-def niche():
-    """Frame of the large portrait: beads between two mouldings, small rosettes in the corners; 9 screen px."""
-    W, C = 18 * 2 + 64, 18; stage(W, W); b = board(W, W); L = W - 2 * C
-    for at, rot in (((C, W - C), 0), ((W - C, W - C), -90), ((W - C, C), 180), ((C, C), 90)):
-        p = link(bpy.data.objects.new('r', None), b, (*at, 0), (0, 0, rot)); box(L + 4, C - 2, 5, (L / 2, C / 2, -4), wood(TEAK_D), p)
-        rod((-1, C - 3.4, 0), (L + 1, C - 3.4, 0), 3.1, bronze(), p); beads(p, (0, 7.6), (L, 7.6), 8, 3.7, bronze(BRONZE_L), 0); rod((-1, 1.6, -1), (L + 1, 1.6, -1), 1.8, bronze(), p)
-    for x in (C / 2, W - C / 2):
-        for y in (C / 2, W - C / 2): slab(b, x - 8.6, y - 8.6, x + 8.6, y + 8.6, 4, 3, wood(TEAK_D), 2, -6); rosette(b, x, y, 8.3, 3, 8)
-    picture('niche', W, W, 56)
-
-
-def button(name, body, edge):
-    """Raised plate for words: corners of 8 screen px, plain middle that stretches."""
-    W = 64; stage(W, W); b = board(W, W); body, edge = body(), edge()
-    slab(b, 1, 1, W - 1, W - 1, 8, 2, edge, 3); slab(b, 5.5, 5.5, W - 5.5, W - 5.5, 5, 1, mat('#1a0e07', .9), .5); slab(b, 7, 7, W - 7, W - 7, 5, 5, body, 3.4)
-    picture(name, W, W, 40)
-
-
-def medal():
-    """Round button, 44 screen px."""
-    W = 88; stage(W, W); b = board(W, W); c = W / 2
-    loft([(-6, 42.5, 42.5, c, c), (0, 42.5, 42.5, c, c), (3, 40, 40, c, c)], bronze(BRONZE_D), b, seg=48, sub=3)
-    tube(ringpts(39.5, 39.5, 2, n=48, cx=c, cy=c), 3, bronze(), b, 8, True)
-    for k in range(28): a = 2 * math.pi * k / 28; ball(2.7, bronze(BRONZE_L), b, (c + 33.6 * math.cos(a), c + 33.6 * math.sin(a), 3), seg=8)
-    tube(ringpts(29, 29, 2.6, n=40, cx=c, cy=c), 1.8, bronze(), b, 8, True); loft([(0, 28, 28, c, c), (3, 28, 28, c, c), (4.2, 25, 25, c, c)], wood(TEAK_D), b, seg=40, sub=2)
-    picture('medal', W, W, 48)
-
-
-def cable():
-    """Twisted cord that parts the sections of the panel: 6 screen px wide, repeats every 16."""
-    W, H, M = 12, 32, 16; T = H + 2 * M; stage(W, T); b = board(W, T); rod((6, -20, -3), (6, T + 20, -3), 3, bronze(BRONZE_D), b)
-    for ph in (0, math.pi): tube([(6 + 2.7 * math.cos(ph + 2 * math.pi * y / 32), y, 2.4 * math.sin(ph + 2 * math.pi * y / 32)) for y in np.arange(-20, T + 20, 1.6)], 2.6, bronze(BRONZE_L if ph else BRONZE), b, 8)
-    picture('cable', W, T, 32, (0, M, W, H))
-
-
-def mini():
-    """Frame round the map: a diamond opening in a carved board, 252 x 130 screen px. The opening is 240 x 120."""
-    W, H = 504, 260; cx, cy, a, d = W / 2, H / 2, 240, 120; stage(W, H); b = board(W, H)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            P = lambda x, y: (cx + sx * x, cy + sy * y)
-            q = [P(cx - 1, 0), P(cx - 1, cy - 1), P(0, cy - 1), P(0, d), P(a, 0)]; q = q if sx * sy < 0 else q[::-1]
-            mesh([(*c, z) for z in (0, -8) for c in q], [tuple(range(5))] + [(i, i + 5, (i + 1) % 5 + 5, (i + 1) % 5) for i in range(5)], wood(TEAK_D), b, smooth=False)
-            e = V((a, -d)).normalized(); n = V((d, a)).normalized(); at = lambda t, o: P(*(V((0, d)) + e * t + n * o)); Lg = math.hypot(a, d)
-            tube([(*at(-4, 2.2), 1), (*at(Lg + 4, 2.2), 1)], 2.8, bronze(), b)
-            for i in range(27): ball(2.9, bronze(BRONZE_L), b, (*at((i + .5) * Lg / 27, 8.2), .6), (1, 1, .8), seg=10)
-            tube([(*at(6, 13), .4), (*at(Lg - 6, 13), .4)], 1.2, bronze(BRONZE_D), b)
-            X, Y = cx - 31, cy - 31; c0 = P(X, Y); rosette(b, *c0, 21, 1, 8); tube(ringpts(24, 24, 1, n=32, cx=c0[0], cy=c0[1]), 1.5, bronze(), b, 6, True)
-            f = lambda g: math.degrees(math.atan2(sy * math.sin(R(g)), sx * math.cos(R(g))))
-            for pts, lv in (([(X - 22, Y + 8), (X - 42, Y + 15), (X - 66, Y + 8), (X - 84, Y + 13), (X - 104, Y + 17), (X - 122, Y + 15)], ((0, 235, 20), (1, 210, 24), (1, 120, 15), (2, 230, 19), (3, 205, 17), (3, 130, 12), (4, 215, 13), (5, 180, 15))),
-                            ([(X + 8, Y - 22), (X + 15, Y - 38), (X + 9, Y - 54), (X + 15, Y - 66)], ((0, 215, 17), (1, 235, 16), (2, 215, 14), (3, 265, 13)))):
-                s = spline([(*P(*c), 1.2) for c in pts], 6); tube([V(c) for c in s], [1.9 - 1.1 * i / len(s) for i in range(len(s))], wood(TEAK_L), b, 6)
-                for i, g, l in lv: leaf(b, P(*pts[i]), f(g), l, l * .58, bronze(BRONZE_L if i % 2 else BRONZE), 2.8, .6)
-    for k in (0, 1):
-        for i in (0, 1): rod((-2, 3 + i * (H - 6), 1) if k == 0 else (3 + i * (W - 6), -2, 1), (W + 2, 3 + i * (H - 6), 1) if k == 0 else (3 + i * (W - 6), H + 2, 1), 3, bronze(), b)
-    picture('mini', W, H, 80)
-
-
-def crest():
-    """Lotus between two creepers, under the title of a sheet: 260 x 32 screen px."""
-    W, H = 520, 64; stage(W, H); b = board(W, H); cx = W / 2
-    for sx in (-1, 1):
-        pts = [(cx + sx * x, 16 + 9 * math.sin(x / 19) * (1 - x / 330), 0) for x in range(24, 246, 6)]; tube([V(p) for p in pts], [2.4 - 1.5 * i / len(pts) for i in range(len(pts))], bronze(), b, 7)
-        for i in range(2, len(pts) - 1, 3):
-            up = 1 if (i // 3) % 2 else -1; a = 90 - sx * (90 - up * 58); l = 23 - i * .3; leaf(b, pts[i][:2], a, l, l * .52, bronze(BRONZE_L), 3, 0)
-            if up > 0 and i < 26: q = pts[i]; e = (q[0] + sx * 5, q[1] + 15); tube([V(q), V((*e, 1))], 1.1, bronze(), b, 5); ball(3.2, lac(), b, (*e, 1), seg=10)
-        ball(3.4, bronze(BRONZE_L), b, (pts[-1][0] + sx * 3, pts[-1][1], 0), seg=10)
-    for r, l, m, z in ((84, 34, lac('#74201a'), 0), (62, 42, lac('#963227'), 2), (32, 47, lac('#b4543f'), 4), (0, 50, mat('#d49a76', .5), 6)):
-        for s in ((-1, 1) if r else (1,)): leaf(b, (cx, 7), 90 + s * r, l, 17, m, 4.5, z, .3)
-    for s in (-1, 1): leaf(b, (cx, 8), 90 + s * 104, 30, 13, bronze(JADE), 3, 1)
-    ball(6.5, bronze(BRONZE_L), b, (cx, 9, 6), (1.4, .8, .8)); picture('crest', W, H, 72)
 
 
 # ------------------------------------------------------------------ icons
@@ -308,9 +116,14 @@ def people_i():
 
 
 def stop_i():
-    p = flat((-14, 12, 0)); loft([(-.1, .84, .84), (.02, .84, .84), (.1, .72, .72), (.13, .3, .3)], lac('#922317'), p, seg=36); tube(ringpts(.82, .82, .04, n=36), .085, bronze(), p, 8, True)
-    for k in range(18): a = k * math.pi / 9; ball(.045, bronze(BRONZE_L), p, (.68 * math.cos(a), .68 * math.sin(a), .1), seg=8)
-    o = box(.98, .3, .16, (0, 0, .16), plain(IVORY, .5), p); m = o.modifiers.new('b', 'BEVEL'); m.width = .05; m.segments = 2
+    """A raised palm, fingertips and palm reddened with lac: halt."""
+    p = flat((-14, 14, 0)); sk, red = plain('#b87a48', .55), lac('#9c1f12'); rod((-.02, -.98, -.05), (0, -.5, 0), .21, sk, p, seg=14)
+    for y in (-.86, -.72): tube(ringpts(.24, .24, 0, n=18), .055, bronze(BRONZE_L), link(bpy.data.objects.new('r', None), p, (0, y, 0), (90, 0, 0)), 7, True)
+    ball(.46, sk, p, (0, -.18, 0), (.95, 1.02, .42), seg=22); ball(.21, red, p, (0, -.17, .15), (1, 1, .32), seg=16)
+    for k in range(8): a = k * math.pi / 4; ball(.045, red, p, (.29 * math.cos(a), -.17 + .29 * math.sin(a), .155), (1, 1, .5), seg=8)
+    for x0, y0, x1, y1, r in ((-.31, .1, -.43, .62, .1), (-.11, .2, -.15, .86, .112), (.1, .2, .13, .84, .11), (.3, .1, .4, .6, .098)):
+        m = V((x0, y0, .02)).lerp(V((x1, y1, .06)), .55); q = [V((x0, y0 - .1, 0)), V((x0, y0, .03)), m, V((x1, y1, .04))]; tube(q, [r * 1.05, r * 1.05, r, r * .9], sk, p, 12); ball(r * .95, red, p, (x1, y1, .04), (1, 1.5, 1), seg=12); tube([m + V((-r * .8, 0, r * .75)), m + V((r * .8, 0, r * .75))], .016, plain('#7a4826'), p, 5)
+    tube([V((.3, -.42, 0)), V((.5, -.18, .06)), V((.68, .06, .1))], [.15, .12, .095], sk, p, 12); ball(.09, red, p, (.71, .1, .1), (1, 1.4, 1), seg=12)
 
 
 def sword(p, s=1., rz=0, at=(0, 0, 0)):
@@ -321,11 +134,13 @@ def sword(p, s=1., rz=0, at=(0, 0, 0)):
 
 
 def amove_i():
-    p = flat((-10, 14, 0))
-    for k, c in ((0, '#a42a1a'), (1, '#c0562a')):
-        x = -.62 + k * .52; q = [(x, .72), (x + .3, .72), (x + .78, 0), (x + .3, -.72), (x, -.72), (x + .46, 0)]
-        mesh([(*a, z) for z in (-.02, -.16) for a in q], [(0, 5, 2, 1)[::1], (5, 4, 3, 2)] + [(i, (i + 1) % 6, (i + 1) % 6 + 6, i + 6) for i in range(6)], lac(c), p, smooth=False)
-    sword(p, .98, -45, (-.08, -.08, .16))
+    """A sword over the red pennant that leads the march."""
+    p = flat((-10, 14, 0)); rod((-.66, -.95, -.2), (-.5, .95, -.2), .05, plain('#a06a36'), p); ball(.1, bronze(BRONZE_L), p, (-.49, .98, -.2)); v, f = [], []
+    for i in range(15):
+        for j in range(7): t = i / 14; y = .82 - t * .34 - j / 6 * (1.02 * (1 - t) + .02); v.append((-.52 + t * 1.42, y, -.2 + .1 * math.sin(t * 8) * t ** .5))
+    for i in range(14):
+        for j in range(6): f.append((i * 7 + j, i * 7 + 1 + j, i * 7 + 8 + j, i * 7 + 7 + j))
+    mesh(v, f, mat('#b02414', .8, 0, .15, 6), p); mesh([(a, b, c + .012) for a, b, c in v[:]], [q for k, q in enumerate(f) if k % 6 in (0,)], bronze(BRONZE_L), p); sword(p, 1.06, -45, (.0, -.12, .14))
 
 
 def build_i():
@@ -347,11 +162,24 @@ def gather_i():
 
 
 def cross(p, s=1., m=None):
-    ball(.16 * s, bronze(BRONZE_L), p, (0, 0, .2), (1, 1, .6))
-    for a in (45, -45): o = box(.34 * s, 1.75 * s, .2, (0, 0, .1), m or lac('#a02818'), p, (0, 0, a)); q = o.modifiers.new('b', 'BEVEL'); q.width = .06; q.segments = 2
+    """Two bamboo sticks lashed across each other: no way through."""
+    for a, z in ((45, .04), (-45, .2)):
+        q = link(bpy.data.objects.new('s', None), p, (0, 0, z * s), (0, 0, a)); q.scale = (s,) * 3; c = m or plain('#a03418', .5); rod((0, -.92, 0), (0, .92, 0), .125, c, q, seg=12)
+        for y in (-.62, -.2, .3, .7): rod((0, y - .03, 0), (0, y + .03, 0), .15, plain('#6e1c0e', .5), q, seg=12)
+        for y in (-.925, .925): rod((0, y - .01, 0), (0, y + .01, 0), .1, plain('#e2b878'), q, seg=12)
+    for k in range(4): a = 45 + 90 * (k % 2); d = V((math.cos(R(a)), math.sin(R(a)), 0)) * .17 * s; n = V((-d.y, d.x, 0)) * (.35 if k < 2 else -.35); tube([-d + n + V((0, 0, .12 * s)), n + V((0, 0, .4 * s)), d + n + V((0, 0, .12 * s))], .045 * s, plain('#d8bd84'), p, 7)
 
 
 def cancel_i(): cross(flat((-14, 12, 0)))
+
+
+def turn_i():
+    """A gate leaf between two arrows that run round it."""
+    p = flat((-34, 0, 0)); w = plain('#8a5229')
+    for x in (-.3, -.1, .1, .3): box(.18, .14, .9, (x, 0, .3), w, p)
+    for z in (0, .6): box(.84, .2, .12, (0, 0, z), bronze(), p)
+    for k in (0, 1):
+        q = [(.86 * math.cos(a), .86 * math.sin(a), -.1) for a in np.linspace(.35 + k * math.pi, 2.55 + k * math.pi, 12)]; m = lac('#b8301a'); tube([V(a) for a in q], .085, m, p, 8); d = (V(q[-1]) - V(q[-2])).normalized(); rod(V(q[-1]) - d * .06, V(q[-1]) + d * .36, .24, m, p, r2=.01, seg=12)
 
 
 def dismiss_i():
@@ -378,8 +206,8 @@ def box_i():
 
 
 # name: (model, units across the cell, height of the ground in the cell)
-ICONS = {'food': (food, 1.8, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 1.95, .5), 'build': (build_i, 2.0, .5),
-         'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5)}
+ICONS = {'food': (food, 1.8, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 2.35, .5), 'build': (build_i, 2.0, .5),
+         'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'turn': (turn_i, 2.3, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5)}
 
 
 def icon(n):
@@ -388,10 +216,5 @@ def icon(n):
         stage(size, size, size / across, size * gy); fn(); picture('i_' + n + tag, size, size, 56, shadow=True)
 
 
-PARTS = {'teak': teak, 'frame': frame, 'rail': rail, 'moulding': moulding, 'slot': slot, 'niche': niche, 'medal': medal, 'cable': cable, 'mini': mini, 'crest': crest,
-         'btn': lambda: button('btn', lambda: wood('#54301a'), bronze), 'btn_on': lambda: button('btn_on', lambda: bronze('#b5822f'), lambda: bronze(BRONZE_L)), 'btn_red': lambda: button('btn_red', lambda: lac('#8e2416'), lambda: bronze(BRONZE_L))}
-
 if __name__ == '__main__':
-    todo = list(PARTS) + list(ICONS) if WHAT == 'all' else WHAT.split(',')
-    for n in todo:
-        PARTS[n]() if n in PARTS else icon(n)
+    for n in (list(ICONS) if WHAT == 'all' else WHAT.split(',')): icon(n)

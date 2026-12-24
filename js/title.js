@@ -4,12 +4,28 @@ import { Game } from './game.js';
 const HOMES = [['house', -7, -5], ['house', -4, -6], ['storehouse', 5, -4], ['farm', 4, 1], ['house', -6, 3], ['stable', 0, -7], ['tower', 6, 5], ['barracks', -2, 5]];
 const PEOPLE = [['spearman', 1.5, 4.2], ['spearman', 2.2, 3.6], ['swordsman', 2.4, 5], ['swordsman', 3.1, 4.4], ['archer', 0.6, 5.1], ['horseman', -3.4, 1.2], ['elephant', 3.4, 7]];
 
+// The pictures of the battles, the choice of look and the page of controls.
+function dressTitle(app) {
+  const $ = (id) => document.getElementById(id), look = $('look');
+  app.ui.fillPics($('battles'));
+  $('look-name').textContent = look.selectedOptions[0]?.text || '';
+  const turn = (d) => { look.selectedIndex = (look.selectedIndex + d + look.length) % look.length; look.dispatchEvent(new Event('change')); $('look-name').textContent = look.selectedOptions[0].text; app.ui.fillPics($('battles')); };
+  $('look-prev').onclick = () => turn(-1); $('look-next').onclick = () => turn(1);
+  const kept = $('btn-continue'), said = /^Continue: (.*), (\S+) played$/.exec(kept.textContent);
+  if (said) { const small = document.createElement('small'); small.textContent = `${said[1]}, ${said[2]}`; kept.replaceChildren('Continue', small); }
+  const page = (open) => { $('help').hidden = !open; $(open ? 'help-close' : 'btn-help').focus({ focusVisible: false }); };
+  $('btn-help').onclick = () => page(true); $('help-close').onclick = () => page(false);
+}
+
 export function titleScene(app) {
+  dressTitle(app);
   const g = new Game({ seed: 7, difficulty: 'easy' }), R = app.renderer;
-  const hall = g.ents.find((e) => e.owner === 0 && e.type === 'town');
-  if (!hall) return;
-  const { x, y } = hall, near = (e) => Math.max(Math.abs(e.x - x), Math.abs(e.y - y)) < 9;
-  for (const e of g.ents) if (e.kind === 'node' && near(e)) g.kill(e);
+  const old = g.ents.find((e) => e.owner === 0 && e.type === 'town');
+  if (!old) return;
+  const x = old.x - 6, y = old.y - 6, near = (e) => Math.max(Math.abs(e.x - x), Math.abs(e.y - y)) < 9;
+  for (const e of [...g.ents]) if (e === old || (e.owner !== 1 && near(e))) g.kill(e); // a clear site, away from the edge of the map
+  g.corpses.length = 0; g.events.length = 0; g.revealAll();
+  g.addBuilding('town', 0, Math.round(x - 2), Math.round(y - 2), true);
   for (const [t, dx, dy] of HOMES) if (g.canPlace(0, t, Math.round(x + dx), Math.round(y + dy)) !== false) g.addBuilding(t, 0, Math.round(x + dx), Math.round(y + dy), true);
   for (const [t, dx, dy] of PEOPLE) g.addUnit(t, 0, x + dx, y + dy);
   g.revealAll(); g.players[0].visible.fill(1); g.fogVersion++; g.updateFog = () => {};
@@ -26,8 +42,8 @@ export function titleScene(app) {
     const wide = R.vw > 900;
     R.cam.zoom = wide ? 1.25 : 0.9;
     R.padBottom = 0; R.centerOn(x, y);
-    R.cam.y -= 130 / R.cam.zoom; // away from the edge of the map
-    if (wide) R.cam.x -= 330 / R.cam.zoom; // the sheet stands on the left, the village on the right
+    R.cam.y -= 170 / R.cam.zoom; // away from the edge of the map
+    if (wide) R.cam.x -= 310 / R.cam.zoom; // the sheet stands on the left, the village on the right
     R.draw(g, view, 1, dt);
   };
   requestAnimationFrame(draw);

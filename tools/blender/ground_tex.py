@@ -162,12 +162,40 @@ def sand():
     stones(2600, .012, .060, ['#b9ab90', '#8f8674', '#a5785a', '#d8ccb2', '#6f6a60'], 64, .4, .6, smooth(N, 26, 65) ** 3 * 4); leaves(160, .02, .05, ['#8a7446', '#6f5a34'], 66, .02, thin=.12)
 
 
+def quad_mesh(P, c, m):
+    """Many separate four-sided faces: P is n x 4 x 3."""
+    return big_mesh(P.reshape(-1, 3), np.arange(len(P) * 4).reshape(-1, 4), np.repeat(c, 4, 0), m)
+
+
+def fallow():
+    """Old furrows along one side of the tiles, crumbling, with stubble and weeds."""
+    g = (np.arange(N) + .5) / N; U, V = np.meshgrid(g, g); f = 2 * math.pi * (U * 16 + V * 16); w = smooth(N, 30, 81); r = .5 + .5 * np.sin(f + (w - .5) * 1.6); r = r ** .8 * (.55 + .6 * smooth(N, 16, 82))      # 16 waves each way: the pattern closes, and lies along the tiles
+    soil(r * .085 + smooth(N, 4, 83) * .02, mix(['#4f3722', '#6b4b2e', '#84603c', '#9a744a'], r * .62 + smooth(N, 5, 84) * .30 + rng.random((N, N)) * .10))
+    stones(1500, .012, .040, ['#8f6c46', '#76552f', '#a5835a'], 85, .4, .7); blades(2600, .11, .015, ['#b5a052', '#cdb868', '#9a8a40'], w, .8, np.clip(r * 1.1 - .2, 0, 1) * .8, 86); blades(1500, .10, .016, ['#6f8a34', '#84a044'], w, .6, smooth(N, 14, 87) ** 3 * 2.6, 88); leaves(500, .02, .05, ['#c8b070', '#a08850'], 89, .03, thin=.10)
+
+
+def paving():
+    """Brick laid flat in rows along the tiles, worn round and sunken, earth in the joints."""
+    soil(smooth(N, 10, 91) * .012 - .02, mix(['#5a4530', '#6f563c'], smooth(N, 5, 92))); r = np.random.default_rng(93); P, C = [], []; n = 32; s = 4 * math.sqrt(2) * (LU / (4 * math.sqrt(2))) ; L = LU / math.sqrt(2) / n * 2; W_ = L / 2; sink = smooth(N, 36, 94); tones = mix(['#7b5140', '#8c6049', '#9a6d52', '#a47c60', '#75614f'], np.linspace(0, 1, 40))
+    m = 2 * n; a, b = np.meshgrid(np.arange(-m, m * 2), np.arange(-m * 2, m * 3))
+    a, b = a.ravel(), b.ravel(); x = (a + .5 * (b % 2)) * L; y = b * W_      # rows along one ground axis
+    u, v = (x + y) / math.sqrt(2), (y - x) / math.sqrt(2); k = (u > -.4) & (u < LU + .4) & (v > -.4) & (v < LV + .4); u, v, x, y = u[k], v[k], x[k], y[k]
+    iu, iv = np.round((u % LU) * 997).astype(np.int64), np.round((v % LV) * 991).astype(np.int64); h = ((iu * 7919 + iv * 104729) % 10007) / 10007; h2 = ((iu * 31337 + iv * 7727) % 10009) / 10009
+    keep = (h2 > .06 + .25 * (look(sink, u, v) < .34)); u, v, h, h2 = u[keep], v[keep], h[keep], h2[keep]; col = tones[(h * 39.9).astype(int)] * (.82 + .32 * h2)[:, None]
+    z = .012 + .016 * h2 - .012 * (look(sink, u, v) < .5); hx, hy = L * .47, W_ * .44; e = .012
+    def pt(dx, dy, dz): q = (dx + dy) / math.sqrt(2), (dy - dx) / math.sqrt(2); return world(u + q[0], v + q[1], z + dz)
+    A = [pt(sx * (hx - e), sy * (hy - e), 0) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; B = [pt(sx * hx, sy * hy, -.03) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; M = mat('#ffffff', .95, noise=.35, scale=26, bump=.5, vcol=True)
+    quad_mesh(np.stack(A, 1), col, M)
+    for i in range(4): quad_mesh(np.stack([A[i], B[i], B[(i + 1) % 4], A[(i + 1) % 4]], 1), col * .7, M)
+    stones(900, .010, .030, ['#8f7a5c', '#6f5a42'], 95, .3, .6, smooth(N, 20, 96) ** 2 * 2); blades(1300, .07, .014, ['#7f9040', '#6a8034'], sink, .6, smooth(N, 12, 97) ** 5 * 6, 98)
+
+
 def riverbed():
     soil(smooth(N, 14, 71) * .05, mix(['#5a5a48', '#746f56', '#8a8264'], smooth(N, 8, 72)))
     stones(5200, .030, .150, ['#8f9186', '#a9a898', '#7a7f7c', '#a8977a', '#c4beaa', '#68706e'], 73, .42, .55, apart=.82)
 
 
-MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand, riverbed=riverbed)
+MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand, riverbed=riverbed, fallow=fallow, paving=paving)
 
 
 def go(name):

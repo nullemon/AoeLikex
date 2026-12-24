@@ -20,6 +20,17 @@ DIRS = list(range(8))
 AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.97, .91, .79), .12), 4: ((.90, .81, .65), .08)}   # rot frame: tint, greying
 
 
+def trim(ground):
+    """Render only the part of the picture that the figure and its shadow cover: the same pixels in a fraction of the time."""
+    sc = bpy.context.scene; bpy.context.view_layer.update(); P = []
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and not o.hide_render and o != ground and o.data.materials[0].name != 'hole':
+            v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); m = np.array(o.matrix_world); P.append(v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])
+    P = np.concatenate(P); z = np.maximum(P[:, 2:] - ground.location.z, 0); Q = P + z * np.array([.28, .60, -1.]); m = np.array(sc.camera.matrix_world.inverted()); W, H = sc.render.resolution_x, sc.render.resolution_y; u = np.concatenate([P, Q]) @ m[:3, :3].T + m[:3, 3]
+    k = max(W, H) / sc.camera.data.ortho_scale; x, y = u[:, 0] * k + W / 2, u[:, 1] * k + H / 2; r, pad = sc.render, 8 * SS
+    r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x = max(0, (x.min() - pad) / W), min(1, (x.max() + pad) / W); r.border_min_y, r.border_max_y = max(0, (y.min() - pad) / H), min(1, (y.max() + pad) / H)
+
+
 def render_dir(kind, d):
     g = scene(SW, SH, SAX, SAY); bpy.context.scene.render.threads_mode = 'FIXED'; bpy.context.scene.render.threads = 1
     J = Mounted(kind) if kind in MOUNTED else soldier(kind); out = {}; fr = frames_of(kind)
@@ -29,7 +40,7 @@ def render_dir(kind, d):
         if kind in MOUNTED: J.pose(anim, i, n, d)
         else: apply(J, frame_pose(kind, anim, i, n, keys), d, anim, i, item)
         undo = bury(kind, i - 3, g) if anim == 'rot' and i >= 3 else None
-        rgb, cov, sh = render_layers(g, SW, SH); rgb, s = crisp(rgb, cov)
+        trim(g); rgb, cov, sh = render_layers(g, SW, SH); rgb, s = crisp(rgb, cov)
         if undo: undo()
         if anim == 'rot':
             t = team_of(rgb); blood = (rgb[..., 0] > 2.6 * rgb[..., 1]) & (rgb[..., 0] > 2.6 * rgb[..., 2])

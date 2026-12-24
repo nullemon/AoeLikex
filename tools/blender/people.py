@@ -148,13 +148,13 @@ def rings(a, b, n=30, h=.017):
     return f
 
 
-MAIL, MAILG = rings('#a9b3b8', '#3d4650'), rings('#c9b98a', '#4a4030')
+MAIL, MAILG = rings('#a9b3b8', '#3d4650'), rings('#d8b458', '#33302c')
 FLAP = lambda c, edge=GLD: edged(c, (.014, edge), (.008, '#5a1d12'))
 GEAR['rajput'] = dict(skin='#a86538', torso='mail', mail=MAIL, sleeve=edged(rings('#a9b3b8', '#3d4650', 12), (.014, GLD)), dhoti=edged('#f6ead0', (.012, GLD), (.024, SAF), (.008, GLD)), nopleat=True, hem=.268, beard='full', tache='up', hat='pagri', trim=GLD, shins='boot', boot=('#7a2a18', GLD, '#f6ead0'), torque=True, dagger=True, baldric=True)
 GEAR['cholaguard'] = dict(skin='#8f5630', torso='bare', dhoti=edged(TEAM, (.012, GLD), (.016, CRM), (.010, GLD)), ptrim=GLD, pleat=(TEAM, CRM), hem=.180, beard=None, tache='thin', hat='knot', trim=GLD, torque=True, beads=True, straps=True, belly=True, shins='anklet', barefoot=True)
 GEAR['ghuridarcher'] = dict(skin='#c48a5c', torso='tunic', coat=TEAM, skirt=FLAP(TEAM), sleeve=edged(TEAM, (.012, TEAM), (.026, GLD), (.006, '#5a1d12')), long=edged(TEAM, (.020, GLD), (.008, '#5a1d12')), dhoti=FLAP(TEAM), nopleat=True, lapel=True, hem=.272, beard='point', tache='droop', hat='furcap', trim=TUR, quiver=True, braids=True, shins='boot', boot=('#4a2514', '#c08a4a', '#cbb98f'), pouch=True)
-GEAR['ghuridlancer'] = dict(skin='#c48a5c', torso='lamellar', cols=('#76828a', '#a8b3b8'), sleeve=edged(rings('#a9b3b8', '#3d4650', 12), (.014, '#c98a3a')), dhoti=edged(TEAM, (.014, GLD), (.020, '#5a1d12'), (.008, GLD)), nopleat=True, hem=.275, beard='full', tache='droop', hat='helmet', metal='#aab4b8', spire=True, trim=TUR, shins='boot', boot=('#33201a', '#8f979c', '#8f979c'), baldric=True)
-GEAR['prithviraj'] = dict(skin='#b0703f', torso='mail', mail=MAILG, sleeve=edged(weave('dot', 8, .036, '#f6ead0', SAF), (.014, GLD), (.012, MAD)), dhoti=edged(weave('dot', 12, .044, '#f6ead0', SAF), (.014, GLD), (.024, MAD), (.010, GLD)), nopleat=True, hem=.268, beard='short', tache='up', hat='pagri', cloth=SAF, crown=True, trim=GLD, guards=True, shins='boot', boot=('#8c2b18', GLD, '#f6ead0'), cloak=True, torque=True, beads=True, quiver=True, dagger=True)
+GEAR['ghuridlancer'] = dict(skin='#c48a5c', torso='lamellar', cols=('#76828a', '#a8b3b8'), sleeve=edged(rings('#a9b3b8', '#3d4650', 12), (.014, '#c98a3a')), long='#5a4630', dhoti=edged(TEAM, (.014, GLD), (.020, '#5a1d12'), (.008, GLD)), nopleat=True, hem=.275, beard='full', tache='droop', hat='helmet', metal='#aab4b8', spire=True, trim=TUR, shins='boot', boot=('#33201a', '#8f979c', '#8f979c'), baldric=True)
+GEAR['prithviraj'] = dict(skin='#b0703f', torso='mail', mail=MAILG, sleeve=edged(weave('dot', 8, .036, '#f6ead0', SAF), (.014, GLD), (.012, MAD)), dhoti=edged(weave('dot', 10, .046, TEAM, GLD), (.014, GLD), (.024, CRM), (.010, GLD)), nopleat=True, hem=.268, beard=None, tache='up', hat='pagri', cloth=SAF, crown=True, trim=GLD, guards=True, shins='boot', boot=('#8c2b18', GLD, '#f6ead0'), cloak=True, torque=True, beads=True, quiver=True, dagger=True)
 RIDERS3 = ('rajput', 'ghuridarcher', 'ghuridlancer', 'prithviraj')
 GREEKS = ('phalangite', 'companion', 'alexander')
 OWN = (*GREEKS, 'guardsman', 'ashoka', 'cholaguard', *RIDERS3)      # units with an outfit of their own on borrowed movements
@@ -400,6 +400,7 @@ def soldier(kind='swordsman', crew=False):
         el = J['el' + sd] = joint(sh, (0, 0, -UARM))
         loft([(.022, .020, .020), (.006, .0265, .0265), (-.030, .0315, .030, .003), (-.065, .0295, .0275, .003), (-.115, .021, .020), (-.150, .0165, .016), (-.175, .016, .016)], skin, el, sub=4)
         if has('long'):      # a narrow sleeve down to the wrist
+            dyed([(-.070, .042, .039, .003), (-.135, .037, .034, .004), (-.190, .0325, .031, .002), (-.222, .031, .030)], G['long'] if not callable(G['long']) else TEAM, sh, n=5, amp=.04, dark=.45, seg=40)
             dyed([(.024, .026, .026), (.0, .0325, .0325, .001), (-.045, .0345, .0330, .003), (-.100, .0275, .0265, .002), (-.158, .0225, .0215)], G['long'], el, n=5, amp=.04, dark=.45, seg=44)
         elif role in ('villager', 'mahout', 'driver'):
             for k in range(3 if role != 'villager' else 1): tube(ringpts(.0205 + k * .001, .0195 + k * .001, -.140 + k * .013, n=12), .0050, (gold, red, gold)[k] if role != 'villager' else mat('#b8763a', .5, .3), el, closed=True, seg=5)
@@ -462,8 +463,8 @@ def soldier(kind='swordsman', crew=False):
     def khanda(par):   # straight and broad, widening to a blunt end; a wide guard and a flat disc on the grip
         g = joint(par, (0, 0, -.018)); bind(g, -.050, .036, .0115, ('#5a1d12', GLD, '#5a1d12'), 7); rod((-.066, 0, 0), (-.052, 0, 0), .026, gold, g, seg=12); ball(.010, gold, g, (-.074, 0, 0), seg=6)
         box(.016, .024, .100, (.044, 0, 0), gold, g); loft([(.0, .030, .010), (.05, .018, .009), (.07, .004, .006)], gold, g, loc=(.046, 0, 0), rot=(0, 90, 0), sub=2, seg=8); v = []
-        for x, w, t in ((.05, .025, .009), (.30, .029, .008), (.46, .038, .007), (.52, .036, .006), (.555, .018, .004)): v += [(x, 0, w), (x, t, 0), (x, 0, -w), (x, -t, 0)]
-        mesh(v, [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(4) for i in range(4)] + [(16, 17, 18, 19)], steel, g, smooth=False); box(.30, .0190, .008, (.21, 0, 0), mat('#76868c', .4, .3), g)
+        for x, w, t in ((.05, .022, .009), (.30, .024, .008), (.46, .030, .007), (.525, .031, .006), (.560, .010, .004)): v += [(x, 0, w), (x, t, 0), (x, 0, -w), (x, -t, 0)]
+        mesh(v, [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(4) for i in range(4)] + [(16, 17, 18, 19)], steel, g, smooth=False); box(.40, .0190, .013, (.26, 0, 0), mat('#5d6c74', .4, .3), g); box(.036, .0200, .040, (.072, 0, 0), gold, g)
         return g
     def sword(par):   # straight broad blade with a dark fuller and gold inlay, points forward from the fist
         g = joint(par, (0, 0, -.018))
