@@ -81,7 +81,7 @@ def assemble(kind):
     for k, v in raw.items():
         im = sprite(*v, pal); b = im.getchannel('A').getbbox(); cut[k] = (im.crop(b), ax - b[0], ay - b[1])
         if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, k, b)
-    W = 4096 if kind in ('elephant', 'warelephant') else 2048; x = y = row = 0; pos = {}      # no side longer than phones can hold
+    W = 4096 if sum((v[0].width + 1) * (v[0].height + 1) for v in cut.values()) > 2048 * 3700 else 2048; x = y = row = 0; pos = {}      # no side longer than phones can hold
     top = max(cut[d, 0][2] for d in DIRS) / DENS + 4
     for k in sorted(cut, key=lambda k: -cut[k][0].height):
         w, h = cut[k][0].size
