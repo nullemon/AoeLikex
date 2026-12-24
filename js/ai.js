@@ -89,7 +89,7 @@ export class AI {
       ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < 60],
       ['storehouse', n('storehouse') < 1 && vc >= 7],
       ['barracks', n('barracks') < 1 && vc >= 8],
-      ['farm', n('farm') < Math.min(9, Math.floor(vc / 2.5)) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
+      ['farm', n('farm') < (p.res.wood > 700 ? Math.min(14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
       ['range', n('range') < 1 && vc >= 11],
       ['storehouse', n('storehouse') < 2 && vc >= 12],
       ['stable', n('stable') < 1 && vc >= 14 && soldiers >= 4],
@@ -115,6 +115,8 @@ export class AI {
     for (const u of army) { have[u.type] = (have[u.type] || 0) + 1; total++; }
     for (const b of blds) for (const q of b.queue) if (mix[q.type]) { have[q.type] = (have[q.type] || 0) + 1; total++; }
     const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town'), can = new Set(makers.flatMap((b) => b.def.trains));
+    // no use saving for what can never be paid: late in the game the iron is all dug up
+    for (const k of can) for (const r in UNITS[k].cost) if (p.res[r] < UNITS[k].cost[r] && this.gone(r)) can.delete(k);
     let sum = 0;
     for (const k of can) sum += mix[k];
     const short = (k) => (mix[k] / sum) * total - (have[k] || 0);
@@ -129,6 +131,9 @@ export class AI {
       if (best && (short(best) > -1 || p.res.food > 500)) { g.cmdTrain(b, best); }
     }
   }
+
+  // nothing left of it on the whole map (farms always give food)
+  gone(r) { return r !== 'food' && !this.g.ents.some((e) => e.kind === 'node' && e.res === r && !e.dead); }
 
   power(list) { let s = 0; for (const u of list) s += Math.sqrt(u.hp * u.def.atk) * (u.def.cls === 'villager' ? 0.3 : 1); return s; }
 
