@@ -43,3 +43,4 @@ python3 tools/blender/rise.py render-out/rise barracks
 python3 tools/blender/rise.py render-out/rise range
 python3 tools/blender/rise.py render-out/rise stable
 python3 tools/blender/rise.py render-out/rise tower
+python3 tools/blender/rise.py render-out/rise house2
