@@ -61,10 +61,10 @@ def cartmaker():
         def __init__(self): self.root = joint(); self.oxen = None; self.build(); self.herd()
         def build(self):
             c = self.car = joint(self.root, (-.52, 0, .40)); W, K = Kit(), Kit(); wood = D['wood']; self.wheels = []
-            for y in (1, -1):      # tall spoked wheels, two of the spokes in the owner's colour so that they are seen to turn
+            for y in (1, -1):      # tall spoked wheels, half of the spokes in the owner's colour so that they are seen to turn
                 w = joint(c, (0, y * .40, 0)); self.wheels.append(w); G = Kit(); N, r = 48, .37; ang = [PI2 * k / N for k in range(N + 1)]; sec = ((-.04, -.03), (-.04, .03), (.04, .03), (.04, -.03), (-.04, -.03))
                 G.rows([[((r + a) * math.cos(q), b, (r + a) * math.sin(q)) for a, b in sec] for q in ang], [[wood * (1.1 if k % 12 else .5)] * 5 for k in range(N + 1)])
-                for k in range(8): q = PI2 * k / 8; G.lathe((0, 0, 0), (math.cos(q), 0, math.sin(q)), [(.05, .026, D['team'] if k % 4 == 0 else wood * 1.2), (r - .02, .022, D['team'] if k % 4 == 0 else wood * 1.2)], 7)
+                for k in range(8): q = PI2 * k / 8; G.lathe((0, 0, 0), (math.cos(q), 0, math.sin(q)), [(.05, .026, D['team'] if k % 2 == 0 else wood * 1.2), (r - .02, .022, D['team'] if k % 2 == 0 else wood * 1.2)], 7)
                 G.lathe((0, -y * .06, 0), (0, y, 0), [(0, .001, wood), (0, .07, wood), (.13, .06, wood), (.16, .03, D['bronze']), (.16, .001, D['bronze'])], 12); G.make(TIMBER, w)
             W.lathe((0, -.36, 0), (0, 1, 0), [(0, .035, wood), (.72, .035, wood)], 8)
             plank = [np.array(core.lin(h)[:3]) if not isinstance(wood, Vector) else Vector(core.lin(h)[:3]) for h in ('#a87242', '#95613a', '#b37d4a')]
@@ -87,7 +87,7 @@ def cartmaker():
         def pose(self, anim, i, n, d):
             self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); left = anim == 'left'; walk = anim == 'walk'; stride = .827 * .81 / .64      # what the oxen cover in one round of steps
             self.car.rotation_euler = (0, R(13 if left else (1.0 * math.sin(PI2 * 2 * i / 8) if walk else 0)), 0)      # left behind it rests on its pole
-            for w in self.wheels: w.rotation_euler = (0, R(90 * i / 8) if walk else R(8), 0)      # a quarter turn a round looks steady: every second spoke is alike
+            for w in self.wheels: w.rotation_euler = (0, R(90 * i / 8) if walk else R(8), 0)      # a quarter turn a round looks steady: every second spoke is in the owner's colour
             for o in self.oxen.children_recursive: o.hide_render = left
             if not left:
                 for b, (j, own) in enumerate(self.beasts):

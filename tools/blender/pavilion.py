@@ -369,7 +369,7 @@ def lamp(at, k=1.):
     for zz in (-.2, .14, .42): l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 12 * k; l.color = lin('#ffa448'); l.shadow_soft_size = .12; o = bpy.data.objects.new('lamp', l); o.location = (x, y - .42 * k, z + zz * k); bpy.context.scene.collection.objects.link(o)
 
 
-def lamps(): lamp((1.72, PY - .75, 1.84), .72) if not TALL else lamp((.86, PY - .9, 2.55), 1.1)
+def lamps(): lamp((1.93, PY - .75, 1.84), .72) if not TALL else lamp((.92, PY - .9, 2.78), .92)
 
 
 # ------------------------------------------------------------------ the table with the map
@@ -443,7 +443,7 @@ def token(at, name, k, col, turn): o = bake(name, at, k, turn); o.data = o.data.
 
 
 def table():
-    q = weathered('slab', '#7d6a5c', '#241711', '#c9b29a', .8, .42, .25, False, 0, .35, .15, .25); X, Y0, Y1, zt = (.62, 2.02, 3.42, .80) if not TALL else (.0, 1.75, 3.0, .62); wd = 3.7 if not TALL else 2.0; o = box(wd, Y1 - Y0, .12, (X, (Y0 + Y1) / 2, zt - .06), q); b = o.modifiers.new('b', 'BEVEL'); b.width = .02; b.segments = 4; o = box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
+    q = weathered('slab', '#66544a', '#241711', '#c9b29a', .8, .42, .25, False, 0, .35, .15, .25); X, Y0, Y1, zt = (.62, 2.02, 3.42, .80) if not TALL else (.0, 1.75, 3.0, .62); wd = 3.7 if not TALL else 2.0; o = box(wd, Y1 - Y0, .12, (X, (Y0 + Y1) / 2, zt - .06), q); b = o.modifiers.new('b', 'BEVEL'); b.width = .02; b.segments = 4; o = box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
     f = os.path.join(OUT, '_chart%d.png' % os.getpid()); asp = chart(f); m = picture_mat('chart', f); w = 1.42 if not TALL else 1.02; cx, cy = (X - .16, (Y0 + Y1) / 2 - .02) if not TALL else (-.05, (Y0 + Y1) / 2); sheet_on(cx, cy, w, w / asp, -4, zt, m); br, iv = bpy.data.materials.get('brass') or brass(), simple('ivory', '#e6d3a8', .35)
     L = lambda u, v: (cx + u * w / 2, cy + v * w / asp / 2, zt + .012)
     e = CASTS[1]
@@ -474,7 +474,7 @@ def view(only=None, build=None):
     t = __import__('time').time(); grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=float(os.environ.get('EXPOSE', 0)), clear=bool(os.environ.get('ALPHA'))); bpy.context.scene.cycles.max_bounces = int(os.environ.get('BOUNCES', 3)); bpy.context.scene.cycles.diffuse_bounces = 2; eye((0, 0, 1.75), HALF, RISE, W, H); sky(*SUN, 7.5, '#ffb870', '#2f6590', '#b7ab9c', '#f4c386', '#ff9d3c', .60, '#ffd9a6', '#7f7488', .95, 1.4, 3.)
     for k, f in ORDER.items():
         if not build or k in build: part(k, f); print(k, round(__import__('time').time() - t), 's', flush=True)
-    light(); haze(3000., '#8f9fb0', '#f4b36c', 60., RIVER, 22., .9, .75)
+    light(); haze(3000., '#8f9fb0', '#f4b36c', 60., RIVER, 22., .9, .60)
     for k, o in PARTS.items():
         if only and k not in only: [setattr(q, 'visible_camera', False) for q in o]
 
