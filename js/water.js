@@ -8,7 +8,7 @@ import { groundDensity, groundFields } from './ground.js';
 const HW = TILE_W / 2, HH = TILE_H / 2;
 const FRAMES = 16, FPS = 10, CURRENT = 15; // pictures of the surface; map pixels a second
 const RAPID_FRAMES = 8, RAPID_FPS = 9;
-const LAPS = 9, LAP_FPS = 4.5, CELL = 48; // pictures of the lapping foam, and the size of the pieces it is kept in
+const LAPS = 9, LAP_FPS = 4.5, CELL = 48, SPAN = CELL + 2; // pictures of the lapping foam, and the size of the pieces it is kept in (with a clear gap between them in the sheet)
 export const RAPID_KINDS = 4;
 
 let river = { map: null }, skins = null;
@@ -46,21 +46,21 @@ export function makeFoam(near, pw, ph) {
     if (at[b] < 0) { at[b] = cells.length; cells.push([(b % bw) * CELL, Math.floor(b / bw) * CELL]); }
   }
   const cols = Math.min(cells.length, 40), rows = Math.ceil(cells.length / cols), c = document.createElement('canvas');
-  c.width = cols * CELL; c.height = rows * LAPS * CELL;
+  c.width = cols * SPAN; c.height = rows * LAPS * SPAN;
   const ctx = c.getContext('2d'), id = ctx.createImageData(c.width, c.height), px = new Uint32Array(id.data.buffer);
   for (let n = 0; n < near.length; n += 4) {
     const p = near[n], s = near[n + 1], beat = near[n + 2], grain = near[n + 3], x = p % pw, y = Math.floor(p / pw);
-    const b = at[Math.floor(y / CELL) * bw + Math.floor(x / CELL)], o = (Math.floor(b / cols) * CELL + y % CELL) * c.width + (b % cols) * CELL + x % CELL;
+    const b = at[Math.floor(y / CELL) * bw + Math.floor(x / CELL)], o = (Math.floor(b / cols) * SPAN + y % CELL) * c.width + (b % cols) * SPAN + x % CELL;
     for (let f = 0; f < LAPS; f++) {
       const t = (f / LAPS + beat) % 1, front = 0.92 * (1 - t) ** 0.8, off = s - front; // the crest is sharp in front and trails lace behind
       const thick = off < 0 ? 0.07 : 0.10 + 0.22 * t, e = 1 - Math.abs(off) / thick;
       if (e <= 0) continue;
       const a = Math.min(1, t * 2.6) * (t > 0.86 ? (1 - t) / 0.14 : 1) * (0.35 + e) - grain * (off < 0 ? 0.5 : 0.95);
-      if (a > 0.08) px[o + f * rows * CELL * c.width] = ((a > 0.62 ? 225 : a > 0.34 ? 160 : 90) << 24) | (a > 0.5 ? 0xe2eee8 : 0xc4d6cc);
+      if (a > 0.08) px[o + f * rows * SPAN * c.width] = ((a > 0.62 ? 225 : a > 0.34 ? 160 : 90) << 24) | (a > 0.5 ? 0xe2eee8 : 0xc4d6cc);
     }
   }
   ctx.putImageData(id, 0, 0);
-  return { c, cells, cols, step: rows * CELL };
+  return { c, cells, cols, step: rows * SPAN };
 }
 
 // k, ox, oy: the view (map pixels to screen pixels). shores: [foam, map x, map y, density] of the pieces on screen.
@@ -70,7 +70,7 @@ export function drawShore(ctx, img, map, time, k, ox, oy, shores) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const [foam, x0, y0, d] of shores) foam.cells.forEach(([cx, cy], n) => {
     const x = Math.round(ox + k * (x0 + cx / d)), y = Math.round(oy + k * (y0 + cy / d)), x1 = Math.round(ox + k * (x0 + (cx + CELL) / d)), y1 = Math.round(oy + k * (y0 + (cy + CELL) / d));
-    if (x1 > 0 && y1 > 0 && x < vw && y < vh) ctx.drawImage(foam.c, (n % foam.cols) * CELL, lap * foam.step + Math.floor(n / foam.cols) * CELL, CELL, CELL, x, y, x1 - x, y1 - y);
+    if (x1 > 0 && y1 > 0 && x < vw && y < vh) ctx.drawImage(foam.c, (n % foam.cols) * SPAN, lap * foam.step + Math.floor(n / foam.cols) * SPAN, CELL, CELL, x, y, x1 - x, y1 - y);
   });
   ctx.setTransform(m);
   const d = groundDensity(false), w = img.width / RAPID_FRAMES, h = img.height / RAPID_KINDS, t = Math.floor(time * RAPID_FPS);
