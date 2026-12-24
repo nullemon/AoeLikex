@@ -1,0 +1,79 @@
+# Age of India: handoff
+
+Everything needed to continue this game with another tool, another AI assistant or a person. Written 24 December 2026.
+Give the new assistant this file first, then the repository.
+
+## Where everything is
+- Repository: `nullemon/AoeLikex` on GitHub. **Branch: `claude/adoring-ritchie-y7haud`** (all current work; the default branch does not have it).
+- Get it: `git clone -b claude/adoring-ritchie-y7haud https://github.com/nullemon/AoeLikex.git`
+- Play it: inside the folder run `python3 -m http.server 8123`, then open `http://localhost:8123`. No build step.
+- `README.md`: file by file guide. `docs/eras.md`: ages, buildings, battles and historical sources. `docs/characters.md`: planned factions, heroes, units. `docs/movements.md`: rules for animations.
+
+## What the game is
+An original real-time strategy game on Indian history, in plain HTML, CSS and JavaScript on a canvas. Gather, build, train, advance through ages, fight. Playable now:
+- Open match against the computer: Ages I (600 BCE), II (Mauryan) and III (regional powers); three difficulties; three land sizes; eight side colours.
+- Three battles: The Hydaspes (326 BCE), Kalinga (about 261 BCE), First Tarain (1191 CE).
+- Walls, gates, two wonders (hold one for 8 minutes to win), saving, zoom, fire and ruins, blood and decay.
+
+## The owner's rules (always keep)
+1. All in-game art is modelled in **Blender** and turned into pixelated 1990s-style sprites. Not smooth or realistic HD. No MakeHuman, no flat drawings stretched into 3D. Pictures from image generators only as story pictures or design references.
+2. The interface is Indian and every piece (letters, boxes, buttons, icons) is made in Blender one by one, with maximum effort. No ready-made fonts, no boxes drawn by code. It must not look AI-made, nor like a copy of Age of Empires. **Carved stone** is the chosen style, one stone for each age. The wide-screen layout is liked: do not redesign it. The phone screen needs more room for the land.
+3. Religious figures are never playable and never drawn, only mentioned in narration.
+4. Original art and names only. Check history, starting with Wikipedia, and note sources in `docs/eras.md`.
+5. Must run on most computers and phones. **Two versions will be published separately: mobile and Steam.** Keep one shared game with separate phone and desktop layouts.
+6. Each age has its own Indian building set. The game should come to cover all major battles of Indian history.
+7. Burnt buildings leave remains that show what they were. Bodies bleed, become skeletons, sink into the ground and disappear.
+8. Houses must look big beside people and elephants. People well proportioned, not doll-like. Units easy to tell from the ground. Colours, light and shadows must fit the map.
+9. Shadows must start right under the feet.
+10. The land and its small map are a rectangle, not a tilted square.
+11. Be self-critical: look for weak spots without being asked, and fix them.
+
+## How the code is laid out
+- `js/game.js`, `map.js`, `ai.js`, `missions.js`, `save.js`, `data.js`: the rules. No browser code in them, so they run in Node for tests.
+- `js/render.js`, `sprites.js`, `ground.js`, `water.js`, `flora.js`, `bits.js`, `fx.js`: drawing. `ui.js`, `input.js`, `audio.js`, `title.js`, `main.js`: interface, sound, start.
+- `assets/sprites/manifest.json`: where each frame lies. Magenta parts take the player's colour.
+- `tools/blender/`: models and render scripts (Python: `bpy`, `pillow`, `numpy`). `core.py` base, `people.py` foot, `horse.py`/`mounted.py` riders, `elephant.py`, `kit.py` buildings, `ruin.py` collapse, `pixel_art.py` makes unit sheets, `hall.py` the stone interface, `letters.py`/`glyphs*.py` the letters.
+- Make one unit: `python3 tools/blender/pixel_art.py <folder> spearman:0` for each direction 0 to 7, then `python3 tools/blender/pixel_art.py <folder> sheet:spearman`.
+- The land (`js/map.js`, `shape()`): a rectangle W tiles to each side and H up and down, lying slantwise in a square grid. Battle positions are written for an old 72-tile square and moved by `O` in `missions.js`. Always add `O` to a fixed position.
+
+## Tests
+From the project folder:
+- `node tools/tests/open_match.mjs 100 3 900` (land size, seed, seconds): computer against computer, also checks saving.
+- `node tools/tests/tarain.mjs standard hold 1 2 3` (also `wings`, `charge`), `node tools/tests/hydaspes.mjs standard 1`, `node tools/tests/kalinga.mjs standard 1`: a simple practice player fights the battles.
+- `SHOTS=./ node tools/tests/screenshot.cjs all 1440 810 "app.size=100"`: a picture of the running game; needs Playwright and the server on port 8123.
+- Results on 24 December: Hydaspes Easy 2 of 2 won, Standard 1 of 4, Hard 1 of 3. Kalinga Standard 8 of 9, Hard 1 of 3. Tarain Standard: charge 5 of 6, hold 3 of 6, wings 1 of 6; Easy hold 5 of 6. The practice player is simple, and these are small samples.
+
+## Being worked on when this was written (not finished)
+Parts of this may already be in the branch: look at the latest commits first.
+| Work | Aim | Main files |
+|---|---|---|
+| Foot soldiers | Two different attacks each, fighting stance, reaction when hit, living idle | `people.py`, `moves_foot.py` |
+| Villager | Separate chopping, digging, hoeing, reaping, building, carrying | `moves_villager.py` |
+| Horsemen | True gallop, two attacks, heavy falls | `horse.py`, `mounted.py`, `moves_horse.py` |
+| Elephants and chariots | Tusk and trunk attacks, heavy walk, turning wheels | `elephant.py`, `moves_elephant.py` |
+| Resources used up | Trees fall and leave stumps; stone, iron and fruit shrink; crops grow and are reaped | `stages.py`, `scenery.py` |
+| Buildings rising | True stages with bamboo scaffolding instead of a cut-off picture | `rise.py` |
+| Effects and sounds | Sparks, blood by weapon, chips, dust behind horses, a sound for each weapon and tool | `bits.py`, `js/bits.js`, `js/audio.js` |
+| Interface | More land visible on phones, small build buttons with a tooltip, rectangular carved map frame, buttons for land size and colour on the title | `hall.py`, `css/game.css`, `index.html`, `js/ui.js` |
+| Music | Ancient Indian instruments; changes for title, start, mid game, tension, battle, near the end, victory, defeat | `js/music.js`, `assets/music/`, `tools/music/` |
+
+Notes for finishing these:
+- The new shadows and smaller sizes are in `pixel_art.py`, but show in the game only for sheets rendered again after 24 December 14:45 UTC. **Every unit must be rendered again.**
+- After that, raise `PACE` in `js/sprites.js` so feet do not slide: default 5.7 to 6.6, horses 4.8 to 5.6, elephants 6.3 to 7.9.
+- The game already accepts the new animation names (`guard`, `attack2`, `hurt`, `hoe`, `fight`, longer `idle`); a missing one falls back to the old picture.
+- The title buttons need `data-size` = 72, 100 or 128 and `data-colour` = 0 to 7; `js/main.js` already listens for them.
+- The owner asked to be shown moving pictures (GIF) of the new attacks when ready, and to hear the music.
+
+## Known weak spots
+- The computer does not build walls or wonders, and the Easy computer did not stop a wonder.
+- People walk through wells and cattle. Gates have no shadow on the ground. Selection rings hide behind trees.
+- The Chola guard's spear vanishes in 3 frames seen head-on. Burnt farms leave no ruin.
+- On phones the build row must be scrolled.
+- Never tried in Safari, Firefox or on a real phone.
+- Saves made before the rectangular land do not load.
+
+## Next, after the table above
+1. More Age III battles.
+2. Age IV (sultanates, Vijayanagara, Mughals), then Age V (Marathas, Sikhs, British period), each with buildings, soldiers and battles. Check dates and facts before building.
+3. A market, and factions with their own bonuses.
+4. The separate mobile and Steam versions.
