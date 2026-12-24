@@ -43,7 +43,9 @@ ok('farm', rate('farm by the hall', 180, (g, v) => { const s = g.map.starts[0]; 
 
 // ---- saved in the middle of a hunt and loaded; a save from before there were herds
 {
-  const g = match(200, 3), t = freeze(g, null), b = thaw(t).game; ok('saved and loaded', strip(t) === strip(freeze(b, null)), `${beasts(b).length} animals, ${b.ents.filter((e) => e.order && e.order.beast).length} villagers at them`);
+  const g = match(200, 3); g.updateFog(); const t = freeze(g, null), b = thaw(t).game; const rest = (q) => strip(q).replace(/"explored":"[^"]*"/g, ''); // places are saved to a thousandth, so a tile at the very edge of sight may come in sight on loading
+  let lost = 0, more = 0; g.players.forEach((p, n) => p.explored.forEach((x, i) => { const y = b.players[n].explored[i]; if (x && !y) lost++; if (!x && y) more++; })); ok('what was explored stays so', !lost && more < 5, `${more} tiles more`);
+  ok('saved and loaded', rest(t) === rest(freeze(b, null)), `${beasts(b).length} animals, ${b.ents.filter((e) => e.order && e.order.beast).length} villagers at them`);
   run(b, 60); ok('goes on after loading', b.time > 259);
   const o = JSON.parse(t); o.ents = o.ents.filter((e) => e.kind !== 'beast'); for (const e of o.ents) if (e.order) { delete e.order.beast; if (e.order.then) delete e.order.then.beast; }
   const old = thaw(JSON.stringify(o)); run(old.game, 30); ok('a save without herds still loads', beasts(old.game).length === 0 && old.game.time > 229);
