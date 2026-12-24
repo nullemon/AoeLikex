@@ -76,6 +76,7 @@ class Damp:
         ok = e.on & e.hit & ~e.team
         if GATE: q = np.abs(p[..., 1 if '_y' in WHAT else 0]) < .80; ok &= ~(q & (z < 1.45))          # the way through and its leaves
         hsv = np.array(Image.fromarray(e.rgb.astype(np.uint8)).convert('HSV')).astype(float) / 255; gold = (hsv[..., 0] > .08) & (hsv[..., 0] < .17) & (hsv[..., 1] > .68) & (hsv[..., 2] > .6)
+        e.cloth = (nd.uniform_filter(e.team.astype(float), 13) > .22) & (s.L > .5) & (hsv[..., 1] < .22); e.cloth = nd.binary_dilation(e.cloth, np.ones((3, 3))) & (hsv[..., 1] < .4) & (s.L > .35); ok &= ~e.cloth          # the white stripes of an awning
         s.body, s.roof = body & ok & ~gold, roof & ok & ~gold; s.floor = (cl == 'floor') & ok; s.live = s.body | s.roof
         k = e.isl.max() + 1; lab = np.where(e.isl >= 0, e.isl, k); cnt = np.bincount(lab.ravel(), minlength=k + 1); mean = lambda a: (np.bincount(lab.ravel(), a.ravel(), k + 1) / np.maximum(cnt, 1))[lab]
         s.white = s.live & (AGEN in (2, 4)) & (mean(hsv[..., 1]) < np.where(s.roof, .45, .24)) & (mean(hsv[..., 2]) > .62)
@@ -96,7 +97,7 @@ class Damp:
         for j in range(H - 2, -1, -1):
             k = same[j + 1]; end = V[j] & ~k; low = end & (~e.on[j + 1] | (e.n[j + 1, :, 2] > .6)) & (p[j, :, 2] < .62); s.foot[j] = low
             s.run[j] = np.where(k, s.run[j + 1], d[j]); s.base[j] = np.where(k, s.base[j + 1] + p[j, :, 2] - p[j + 1, :, 2], np.where(low, 0, 9))
-        d = np.where(V, nd.maximum_filter(np.where(V, d, 0), (1, 5)), 0); s.top = p[..., 2] + d; s.d, s.V2 = d, V          # one tongue of water is wider than a joint
+        d = np.where(V, nd.maximum_filter(np.where(V, d, 0), (1, 5)), 0); s.top = p[..., 2] + d; s.base = np.where(V, nd.minimum_filter(np.where(V, s.base, 9.), (1, 5)), s.base); s.d, s.V2 = d, V          # one tongue of water is wider than a joint
         t = np.stack([-n[..., 1], n[..., 0]], -1); t = t / np.maximum(np.linalg.norm(t, axis=-1, keepdims=True), 1e-6); s.u = (p[..., :2] * t).sum(-1)          # place along the wall or the ridge
 
     def paint(s, g):
@@ -162,7 +163,7 @@ class Garden:
     def __init__(s, e, w, seed, creeper=None):
         s.e, s.w = e, w; rg = s.rg = np.random.default_rng(700 + seed); s.items = []
         # keep clear of doors, windows near the ground, things of the household
-        shut = nd.binary_dilation(np.isin(e.cl, ['dark']) & (e.p[..., 2] < .75) & e.hit, np.ones((9, 15))) | nd.binary_dilation((e.cl == 'late') | e.team, np.ones((3, 5)))
+        shut = nd.binary_dilation(np.isin(e.cl, ['dark']) & (e.p[..., 2] < .75) & e.hit, np.ones((9, 15))) | nd.binary_dilation((e.cl == 'late') | e.team | e.cloth, np.ones((3, 5)))
         def pick(mask, n, gap):
             P = np.argwhere(mask & ~shut); out = []
             if not len(P): return out
