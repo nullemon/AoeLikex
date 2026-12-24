@@ -76,3 +76,4 @@ python3 tools/blender/rise.py render-out/rise3 storehouse_a3
 python3 tools/blender/rise.py render-out/rise3 tower_a3
 python3 tools/blender/rise.py render-out/rise3 barracks_a3
 python3 tools/blender/rise.py render-out/rise3 range_a3
+python3 tools/blender/rise.py render-out/rise3 stable_a3
