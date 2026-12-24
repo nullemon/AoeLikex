@@ -68,3 +68,4 @@ python3 tools/blender/flags.py render-out/flags/out yadava,kashmir,sindh,gahadav
 python3 tools/blender/pratap.py render-out/pratap/fin supplycart:7
 python3 tools/blender/hurt.py render-out/hurt/out2 elephantpen
 python3 tools/blender/pratap.py render-out/pratap/fin2 camp
+python3 tools/blender/pratap.py render-out/pratap/fin2 trench_x
