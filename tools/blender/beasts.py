@@ -104,6 +104,13 @@ def kind(S, hump=0, more=(), fine=1., **k):
 SHORT = dict(CATTLE['antler'], size=.8, beam=[(0, 0, 0), (.002, .055, .012), (-.012, .105, .045), (.004, .125, .105), (.040, .110, .155)], thick=(.0360, .0330, .0270, .0190, .0060))
 KINDS = {'chital': CHITAL, 'cow_a': kind(CATTLE, .085, UDDER, .90), 'cow_b': kind(CATTLE, .075, UDDER, .92, tall=.73, antler=SHORT, coat='red'), 'cow_c': kind(CATTLE, .085, UDDER, .90, tall=.75, coat='pied'),
          'ox': kind(CATTLE, .195, tall=.90, px=(400, 340, 182, 222), antler=LYRE, coat='white')}
+# the hind: smaller and finer than the stag, no antlers, a slender neck, larger ears, a fuller belly
+HIND = kind(CHITAL, 0, (), .92, tall=.565, vox=.0070, px=(240, 220, 112, 128), coat='hind', antler=None, nr=(.090, .072, .060), hr_=.062, ear=dict(CHITAL['ear'], at=(-.004, .012, .043), to=(-.66, .30, .70), long=.262, wide=.068))
+HIND['throat'] = [(.150, .815, .070, .160), (.262, .888, .058, .134), (.362, 1.002, .046, .096), (.440, 1.112, .040, .076), (.500, 1.208, .038, .064), (.530, 1.262, .035, .054)]
+HIND['trunk'] = [(x, z - (.008 if -.30 < x < .15 else 0), w, d + (.010 if -.30 < x < .15 else 0)) for x, z, w, d in HIND['trunk']]
+HIND['skull'] = [(a, b * .94, c * .90, d * .94) for a, b, c, d in HIND['skull']]; HIND['eye'] = (.098, .021, .0520, .0185); HIND['nostril'] = (.334, .008, .020)
+HIND['muscles'] = [(.240, .064, .805, .150, .032, .052, -58), (.310, .056, .705, .056, .032, .042, -35), *HIND['muscles'][2:3], (.300, .032, .690, .080, .038, .050, 70), *HIND['muscles'][4:6], (-.250, .076, .715, .135, .044, .080, -56), *HIND['muscles'][7:]]
+KINDS['hind'] = HIND
 KINDS['oxteam'] = dict(KINDS['ox'], px=(470, 400, 215, 250), team='ox')
 
 
@@ -272,12 +279,13 @@ COLOURS = {'chital': dict(coat=C_('#6d3d22'), lite=C_('#8c5d36'), dark=C_('#2b19
     'white': dict(coat=C_('#968e81'), lite=C_('#b3ab9d'), dark=C_('#322d28'), shade=.72, face=C_('#8b8377'), nose=C_('#171210'), ring=C_('#bdb4a5'), leg=C_('#9c9486'), skin=C_('#8a7063')),
     'red': dict(coat=C_('#5c301c'), lite=C_('#7c4b2e'), dark=C_('#2a160e'), shade=.55, face=C_('#532b1a'), nose=C_('#241511'), ring=C_('#b98a62'), leg=C_('#66381f'), skin=C_('#8c5f4c')),
     'pied': dict(coat=C_('#979080'), lite=C_('#aaa292'), dark=C_('#8b8172'), shade=.35, face=C_('#4d2817'), nose=C_('#1d1411'), ring=C_('#b7ad9b'), leg=C_('#958d7e'), skin=C_('#94705f'), patch=C_('#522a17'))}
+COLOURS['hind'] = dict(COLOURS['chital'], coat=C_('#74442a'), lite=C_('#96673f'), dark=C_('#3a2215'), neck=C_('#6d4329'), face=C_('#6c4e35'), tail=C_('#7f4a28'))
 for k_ in ('grey', 'white', 'red', 'pied'): q = COLOURS[k_]; q.update(tail=q['coat'] * .92, brush=C_('#1a1411'), ear=q['face'] * 1.15, earin=C_('#c49a86'), horn=C_('#6a6052'), tip=C_('#231c17'))
 
 
 def paint_chital(B, v, nn, hollow):
     """Rufous, darker along the back; white spots in loose rows; white throat, belly, inner legs and rump; a dark band over the muzzle."""
-    S, K = B.S, COLOURS['chital']; x, y, z = v.T; n = len(v); C = np.repeat(K['coat'][None], n, 0); mix = lambda t, c: C + (np.asarray(c) - C) * np.clip(t, 0, 1)[:, None]; A = np.array(S['trunk']); xx = np.clip(x, A[0, 0], A[-1, 0])
+    S, K = B.S, COLOURS[B.S['coat']]; x, y, z = v.T; n = len(v); C = np.repeat(K['coat'][None], n, 0); mix = lambda t, c: C + (np.asarray(c) - C) * np.clip(t, 0, 1)[:, None]; A = np.array(S['trunk']); xx = np.clip(x, A[0, 0], A[-1, 0])
     zc, hw, hd = (np.interp(xx, A[:, 0], A[:, k]) for k in (1, 2, 3)); up = (z - zc) / hd; legs = step(z, .66, .58)
     s = (v - np.array(B.onhead(0, 0))) @ np.array(B.HU); f = (v - np.array(B.onhead(0, 0))) @ np.array(B.HN); a, b = np.array(S['neck'][0]), np.array(S['poll']); ax = (b - a) / np.linalg.norm(b - a); along = (v[:, ::2] - a) @ ax; across = (v[:, ::2] - a) @ np.array((-ax[1], ax[0]))      # up the neck; behind it
     head = step(s, -.03, .01) * step(z, .98, 1.02); neck = step(along, -.02, .14) * (1 - head) * step(z, .80, .90) * step(x, .20, .28); trunk = (1 - head) * (1 - neck) * (1 - legs)
@@ -338,7 +346,7 @@ def paint_cattle(B, v, nn, hollow):
     C *= (1 + .10 * hair)[:, None]; C *= np.clip(1 - hollow * 85, .42, 1.30)[:, None]; C = mix(step(z, S['hoof'][2] - .002, S['hoof'][2] - .010), K['nose'] * 1.3); return np.clip(C, 0, 1)
 
 
-PAINT = {'chital': paint_chital, **dict.fromkeys(('grey', 'white', 'red', 'pied'), paint_cattle)}
+PAINT = {'chital': paint_chital, 'hind': paint_chital, **dict.fromkeys(('grey', 'white', 'red', 'pied'), paint_cattle)}
 
 
 
