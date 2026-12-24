@@ -271,6 +271,8 @@ def procession(age=2):
     s.H[:top.ny] = np.maximum(s.H[:top.ny], top.H); yy = s.y + 1.5 * s.noise(24, seed=60); s.H = np.where(yy > G - 3, np.maximum(s.H, 2 - 10 * smoothstep(G + 5, G + 17, yy)), s.H)       # the ground they walk on
     o = (G - 11) * K; e = min(foot.ny, s.ny - o); s.H[o:o + e] = np.maximum(s.H[o:o + e], foot.H[:e])
     dress(s, age, deep=(-14., 20.)); s.render('march%d' % age, 120, solid=True)
+    if age == 2:      # the pale stone catches too much light in so deep a relief: toned down to the pillars beside it
+        f = os.path.join(OUT, 'march2.png'); a = np.array(Image.open(f).convert('RGBA')).astype(float); a[..., :3] = 255 * np.clip((a[..., :3] / 255) ** 1.12 * np.array([.82, .71, .58]), 0, 1); Image.fromarray(a.astype(np.uint8)).save(f)
 
 
 # ------------------------------------------------------------------ the wall and the lintel; sizes in screen px
