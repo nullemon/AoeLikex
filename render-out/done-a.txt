@@ -4,3 +4,4 @@ python3 tools/blender/pixel_art.py render-out/r matchlockman:0
 python3 tools/blender/pixel_art.py render-out/r savar:1
 python3 tools/blender/pixel_art.py render-out/r savar:4
 python3 tools/blender/pixel_art.py render-out/r savar:7
+FALL=1 python3 tools/blender/age4_war.py render-out/war4/out barracks_a4
