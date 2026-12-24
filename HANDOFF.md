@@ -64,6 +64,9 @@ Notes for finishing these:
 - The title buttons need `data-size` = 72, 100 or 128 and `data-colour` = 0 to 7; `js/main.js` already listens for them.
 - The owner asked to be shown moving pictures (GIF) of the new attacks when ready, and to hear the music.
 
+## Opening, start screen, credits (owner, 24 December)
+The owner wants an intro, a start screen and credits "in Blender to max quality", in the class of the great strategy games, but Indian and our own. Only here pictures are full-resolution renders; inside a match everything stays pixel sprites. This replaces the earlier wish to leave the start screen as it is; the set-up panel keeps its layout and buttons stay plain. Work goes scene by scene: drafts first, finals after they are approved. No personal name in the credits before the owner gives one.
+
 ## Campaigns (owner, 24 December)
 - **You always fight as Indians.** Against a force from outside, you are the Indian side. When both sides are Indian, you are the legend whose campaign it is.
 - **One campaign per legend, from his or her first battle to the last**, chapter after chapter: Maharana Pratap, Shivaji and all the others, from ancient India to the 18th century.
