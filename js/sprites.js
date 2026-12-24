@@ -20,7 +20,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, prince: 4.8, rajput: 4.8, ghuridarcher: 4.8, ghuridlancer: 4.8, prithviraj: 4.8 };
+const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, prince: 4.8, rajput: 4.8, ghuridarcher: 4.8, ghuridlancer: 4.8, prithviraj: 4.8, savar: 3.9, cannon: 10.05 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -244,7 +244,8 @@ export class Sprites {
   ruin(r) {
     const looks = this.looks(r.type, r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
     if (!m || !this.raw[m.file]) return null;
-    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(m.frames.length - 1, Math.floor((r.t / COLLAPSE) * m.frames.length))];
+    const n = m.frames.length, from = n === 6 && (this.man.hurts || {})[looks[r.look % looks.length]] ? 1 : 0; // the first picture shows it all but whole: it was already broken
+    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))];
     return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
@@ -322,6 +323,7 @@ export class Sprites {
   treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.man.nodes['tree' + k] ? k : e.variant; } // js/flora.js
   node(e) {
     const m = this.man.nodes[e.type === 'tree' ? 'tree' + this.treeKind(e) : e.type];
+    if (!m) return null; // no picture for it
     let img = this.raw[m.file];
     if (LOOK.outline) { img = this.tinted.get('o|' + m.file); if (!img) { img = this.finish(this.raw[m.file], m.pixel ? 0.5 * m.pixel : 1); this.tinted.set('o|' + m.file, img); } }
     return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
@@ -338,6 +340,7 @@ export class Sprites {
   }
 
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
+  beast() { return null; }
   icon(kind, type, owner = 0, age = this.ages[owner] || 1, wide = '') {
     const key = kind + type + owner + (kind === 'building' ? 'a' + age : '') + wide;
     if (this.icons.has(key)) return this.icons.get(key);
@@ -346,8 +349,10 @@ export class Sprites {
     const ctx = c.getContext('2d'), crop = kind === 'unit' && (CROPS[type] || CROPS.villager);
     let s, x, y, w; // the part of the picture to show, in its own pixels
     if (kind === 'unit') s = this.unitFrame(type, owner, crop[0], 'idle', 0);
+    else if (kind === 'beast') s = this.beast(type); // set by js/life.js
     else if (kind === 'building') s = this.building(type, owner, type === 'wall' ? 3 : 0, +age);
     else s = this.node({ type, variant: +owner || 0 }); // for a tree, owner is its kind
+    if (!s) return '';
     const tmp = document.createElement('canvas');
     tmp.width = s.sw; tmp.height = s.sh;
     const tc = tmp.getContext('2d', { willReadFrequently: true });

@@ -56,6 +56,12 @@ export class Input {
       if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + 8 * z + pad && sy > by) { by = sy; best = e; }
     }
     if (best) return best;
+    for (const e of g.ents) { // deer and sheep (js/herds.js). The other animals are only a picture: nobody can choose or harm them
+      if (e.kind !== 'beast' || e.dead || !g.shown(e)) continue;
+      const [sx, sy] = R.project(e.x, e.y), h = e.body ? 16 : e.def.family === 'deer' ? 46 : 32;
+      if (Math.abs(px - sx) <= 19 * z + pad && py >= sy - h * z - pad && py <= sy + 7 * z + pad && sy > by) { by = sy; best = e; }
+    }
+    if (best) return best;
     for (let dy = 240; dy >= 0; dy -= 12) { // roofs and treetops rise above the ground they stand on
       const [wx, wy] = R.pick(px, py + dy * z);
       const i = Math.floor(wx), j = Math.floor(wy);
@@ -227,16 +233,16 @@ export class Input {
     if (!units.length) {
       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
-      for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && ent.kind === 'node' ? ent : null);
+      for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast') ? ent : null);
       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
       this.app.ui.toast('Gathering point set');
       return;
     }
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
-    let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
+    let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
     if (ent && ent.owner > 0) {
       g.cmdAttack(units, ent); told = 'fight'; mark(ent.x, ent.y, '#ff5a4d');
-    } else if (ent && (ent.kind === 'node')) {
+    } else if (ent && (ent.kind === 'node' || ent.kind === 'beast')) {
       if (vills.length) g.cmdGather(vills, ent);
       if (army.length) g.cmdMove(army, wx, wy, false);
       mark(ent.x, ent.y, '#ffd35a');

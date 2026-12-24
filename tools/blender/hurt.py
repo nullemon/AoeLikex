@@ -30,10 +30,11 @@ for n_ in ('age4', 'age4_war') if AGEN == 4 else ():      # the fourth age is ma
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), n_ + '.py')):
         m_ = importlib.import_module(n_); THINGS.update(m_.THINGS); SHEETS.update(getattr(m_, 'SHEETS', {}))
         if hasattr(m_, 'wall4'): SHEETS['wall_a4'] = (m_.wall4, 80)
-        if hasattr(m_, 'calm') and WHAT in m_.THINGS: render_layers = m_.calm(render_layers)
+        if n_ == 'age4_war' and WHAT in m_.THINGS:          render_layers = m_.calm(render_layers)          # age4.calm works on a finished file; the shadow is calmed below for those
         if hasattr(m_, 'beside') and WHAT.startswith('gate_y'): render_layers = m_.beside(render_layers)
 Q.AGEN = min(AGEN, 3)
 RAWS = {1: Q.MUDB, 2: Q.FIREDB, 3: Q.STONEB, 4: ['#a9573f', '#b5644a', '#9c4c38', '#c07355', '#d9cfc0']}
+WOOD = WHAT.split('_a')[0] in ('gate_x', 'gate_y', 'tower', 'wall', 'elephantpen', 'storehouse', 'range', 'stable') and AGEN == 1      # built of poles and planks: no bricks to fall
 DUST = {1: '#8a6a45', 2: '#84503a', 3: '#8d7c66', 4: '#935943'}
 N = 24
 LAT = np.random.default_rng(11).random((N, N, N))
@@ -129,7 +130,7 @@ def sooty(age=1):
 RIGHT, UP, VIEW = np.array([.70711, .70711, 0]), np.array([-.35355, .35355, .86603]), np.array([-.61237, .61237, -.5])
 WALLY, ROOFY = {'body', 'skin', 'core', 'dark'}, {'roof'}
 # what the rules get wrong: box (x0, x1, y0, y1) the roofed part of the plot, corner (sign of x, sign of y), base (height the wall keeps there), r (reach), hole (x, y, z), size of the hole
-SPEC = {'elephantpen': dict(box=(-1.3, 1.52, .35, 1.7)), 'elephantpen_a2': dict(box=(-1.2, 1.66, .23, 1.73)), 'elephantpen_a3': dict(box=(-1.2, 1.66, .25, 1.75)), 'range': dict(box=(-1.45, .02, -.95, 1.15)), 'range_a3': dict(box=(-1.2, .55, .15, 1.2))}
+SPEC = {'market': dict(box=(-1.4, 1.2, .5, 1.35)), 'market_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'market_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'market_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'elephantpen': dict(box=(-1.3, 1.52, .35, 1.7)), 'elephantpen_a2': dict(box=(-1.2, 1.66, .23, 1.73)), 'elephantpen_a3': dict(box=(-1.2, 1.66, .25, 1.75)), 'elephantpen_a4': dict(box=(-1.2, 1.66, .25, 1.75)), 'range': dict(box=(-1.45, .02, -.95, 1.15)), 'range_a3': dict(box=(-1.2, .55, .15, 1.2))}
 
 
 def spec(k): return SPEC.get(WHAT.replace('_open', '').replace('gate_y', 'gate_x'), {}).get(k)
@@ -188,7 +189,9 @@ def plan(ts, eye, h):
         base = big[int(np.argmax([np.prod((c[1] - c[0])[:2]) for c in big]))]; X0, X1, Y0, Y1 = base[0][0], base[1][0], base[0][1], base[1][1]; skins = [t.hi[i, 2] for t in ts for i in np.where((t.cl == 'skin') & (np.minimum(*(t.hi - t.lo)[:, :2].T) > .5))[0]]; zt = max([c[1][2] for c in big] + skins); z0 = min(c[0][2] for c in big)
         if WHAT.startswith('gate'): X0, X1, Y0, Y1 = min(c[0][0] for c in big), max(c[1][0] for c in big), min(c[0][1] for c in big), max(c[1][1] for c in big)
     else:
-        r = [t for t in ts if (t.cl == 'roof').any()]; v = np.concatenate([t.v[(t.cl == 'roof')[t.lab]] for t in r]) if r else np.concatenate([t.v for t in ts]); X0, Y0 = np.percentile(v[:, :2], 3, 0) + .16; X1, Y1 = np.percentile(v[:, :2], 97, 0) - .16; zt = np.percentile(v[:, 2], 8); z0 = 0.
+        r = [t for t in ts if (t.cl == 'roof').any()]; v = np.concatenate([t.v[(t.cl == 'roof')[t.lab]] for t in r]) if r else np.concatenate([t.v for t in ts])
+        if spec('box'): b = spec('box'); v = v[(v[:, 0] > b[0]) & (v[:, 0] < b[1]) & (v[:, 1] > b[2]) & (v[:, 1] < b[3])]
+        X0, Y0 = np.percentile(v[:, :2], 3, 0) + .16; X1, Y1 = np.percentile(v[:, :2], 97, 0) - .16; zt = np.percentile(v[:, 2], 4 if spec('box') else 8); z0 = 0.
     if spec('box'): X0, X1, Y0, Y1 = spec('box')
     sg = spec('corner') or (1, -1); at = spec('at') or (X1 if sg[0] > 0 else X0, Y1 if sg[1] > 0 else Y0); base = spec('base') or z0 + .42 * (zt - z0); reach = spec('r') or float(np.clip(.36 * min(X1 - X0, Y1 - Y0) + .12, .3, .8))
     if WHAT in SHEETS: g = random.Random(int(abs(ts[0].v[:9].sum()) * 1e3)); top = max(t.hi[:, 2].max() for t in ts); return dict(at=(g.uniform(-.08, .08), g.uniform(-.08, .08)), sg=sg, base=.24 * top, r=.40, zt=top * .74, z0=0., box=(-.5, .5, -.5, .5), hole=None, h=.40)
@@ -263,6 +266,7 @@ def suffer(ts, eye, pl, k, rg):
         for lo, hi in banners: off |= (c > lo - .06).all(1) & (c < hi + .06).all(1) & (c[:, 2] < lo[2] + .4 * (hi - lo)[2]) & (t.cl == 'late') & ((t.hi - t.lo)[:, 2] < .7 * (hi - lo)[2])
         if (off & ~t.gone).any(): t.gone |= off; t.F and t.keep_faces(~t.gone[t.lab[[f[0] for f in t.F]]])
     merlons(ts, eye, k, rg, lost, br)
+    settle(ts, br, hole, lost)
     soot(ts, eye, pl, k, hole, scar, br)
     for t in ts: t.write()
     bpy.context.view_layer.update()
@@ -273,11 +277,34 @@ def suffer(ts, eye, pl, k, rg):
 
 def rags(t, k):
     """Torn and singed cloth: ragged from the free end, with a few burnt holes; most of it stays, it is the player's colour."""
-    e = t.hi - t.lo; big = (np.sort(e, 1)[:, 1] > .16) & ~t.gone
+    e = t.hi - t.lo; big = (np.sort(e, 1)[:, 1] > .16) & (e.min(1) < .13) & ~t.gone          # not what is laid over an elephant's back
     if not big.any(): return
     t.cut_small(big, .035); fc, fl = t.centres(); e = (t.hi - t.lo)[fl]; tall = e[:, 2] > .9 * np.hypot(e[:, 0], e[:, 1]); hor = np.where(e[:, 0] > e[:, 1], (fc[:, 0] - t.lo[fl, 0]) / np.maximum(e[:, 0], .01), (fc[:, 1] - t.lo[fl, 1]) / np.maximum(e[:, 1], .01)); down = (t.hi[fl, 2] - fc[:, 2]) / np.maximum(e[:, 2], .01)
     u, w = np.where(tall, hor * np.hypot(e[:, 0], e[:, 1]), down * e[:, 2]), np.where(tall, down, hor); tooth = noise(np.stack([u, 0 * u + fl, 0 * u + 2.5], 1), 13.); q = np.stack([u, w, fl * 1.7], 1); bite = .16 + .34 * tooth if k == 1 else .20 + .50 * tooth
     dead = big[fl] & ((w > 1 - bite * (tooth > .38)) | (noise(q, 9.) > (.86 if k == 1 else .80))); t.keep_faces(~dead)
+
+
+def settle(ts, br, hole, lost):
+    """Nothing hangs in the air: a piece near the damage that no longer touches anything that stands comes down too."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    P, I, own, base = [], [], [], 1; seeds = []
+    for t in ts:
+        if not t.F: continue
+        n = len(t.lo); used = np.zeros(len(t.v), bool); used[np.concatenate([np.array(f) for f in t.F])] = True; v = t.v
+        near = (br.d(v[:, 0], v[:, 1]) < br.r * 1.5 + .15) if br else np.zeros(len(v), bool)
+        if hole is not None: near |= np.linalg.norm(v - hole.p, axis=1) < hole.r * 1.7
+        i = np.where(used & near)[0]
+        if len(i):
+            P.append(v[i]); I.append(base + t.lab[i]); firm = np.zeros(n, bool); firm[t.lab[used & (~near | (v[:, 2] < .16))]] = True; seeds.append(base + np.where(firm)[0]); own += [(t, base, n)]
+        base += n
+    if not P: return
+    P, I = np.concatenate(P), np.concatenate(I); pr = cKDTree(P).query_pairs(.085, output_type='ndarray'); a, b = I[pr[:, 0]], I[pr[:, 1]]; sd = np.concatenate(seeds); a, b = np.concatenate([a, 0 * sd]), np.concatenate([b, sd])
+    lab = connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(base, base)), directed=False)[1]; here = np.zeros(base, bool); here[I] = True; n_ = 0
+    for t, b0, n in own:
+        loose = here[b0:b0 + n] & (lab[b0:b0 + n] != lab[0])
+        if loose.any(): n_ += int(loose.sum()); lost += [(t, i) for i in np.where(loose & ~t.gone & ((t.hi - t.lo).max(1) < .6))[0]]; t.gone |= loose; t.keep_faces(~t.gone[t.lab[[f[0] for f in t.F]]])
+    print('settled', n_)
 
 
 def merlons(ts, eye, k, rg, lost, br):
@@ -295,6 +322,7 @@ def soot(ts, eye, pl, k, hole, scar, br):
     S = []
     if scar: S.append((scar.p, scar.r * (1.5 if k == 2 else 1.25), .95 if k == 2 else .85))
     if br: S.append((np.array([*br.c, br.base + .3]), br.r * (1.5 if k == 2 else 1.3), .85 if k == 2 else .6))
+    if br and k == 2 and WHAT not in SHEETS: X0, X1, Y0, Y1 = pl['box']; S.append((np.array([(X0 + X1) / 2 * .5 + br.c[0] * .5, (Y0 + Y1) / 2 * .5 + br.c[1] * .5, br.base + (.75 if pl['hole'] is None else .5 * (pl['hole'][0][2] - br.base))]), 1.15 * max(X1 - X0, Y1 - Y0) * .6, 1.05))        # the rooms inside are burnt out
     dark = [(t.hi[i] + t.lo[i]) / 2 + np.array([0, 0, (t.hi[i] - t.lo[i])[2] / 2]) for t in ts for i in np.where(t.cl == 'dark')[0] if (t.hi[i] - t.lo[i]).max() < 1.4]; dark = [p for p in dark if (lambda e: e and np.linalg.norm(e[0] - p) < .3)(eye.near(p + np.array([.02, -.02, -.08])))]
     rs = np.random.default_rng(5); rs.shuffle(dark); S += [(p, .42 if k == 1 else .6, .75 if k == 1 else .95) for p in dark[:2 if k == 1 else 4]]
     p = eye.p[np.isin(eye.cl, list(WALLY | ROOFY))]; S += [(q, .34 + .3 * rs.random(), .6 if k == 1 else .8) for q in p[rs.integers(0, len(p), 2 if k == 1 else 5)]]
@@ -346,19 +374,20 @@ def turn(rg):
 def fallen(ts, pl, k, rg, lost, br, hole):
     """What came down lies at the foot: a heap before the broken corner, scattered pieces under the eaves."""
     h = pl['h'] + .10; at, sg = np.array(pl['at']), np.array(pl['sg'], float); heaps = []
-    if br: q = np.clip(at + sg * (.10 if k == 2 else .16), -h + .15, h - .15); heaps.append((q, (.62 if h > 1.3 else .48) if k == 2 else .30, float(np.clip(pl['base'] * .55, .2, .55)) if k == 2 else .06, 1.))
-    if hole is not None:
+    if br: q = np.clip(at + sg * (.10 if k == 2 else .16), -h + .15, h - .15); heaps.append((q, (.42 if WHAT.startswith('gate') else .62 if h > 1.3 else .48) if k == 2 else .30, float(np.clip(pl['base'] * .55, .2, .55)) * (.55 if WOOD or WHAT.startswith('gate') else 1) if k == 2 else .06, 1.))
+    if hole is not None and not WHAT.startswith('gate'):          # the way through a gate stays clear
         p = hole.p.copy(); side = 1 if abs(hole.n[1]) >= abs(hole.n[0]) else 0; X0, X1, Y0, Y1 = pl['box']; q = np.array([X1 + .22, p[1]]) if side == 0 and hole.n[0] > 0 else np.array([p[0], Y0 - .22]); heaps.append((np.clip(q, -h + .12, h - .12), .34 if k == 2 else .26, .10 if k == 2 else .04, .6))
     dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene
     def floor(x, y):
         ok, p, *_ = sc.ray_cast(dg, Vector((x, y, .8)), Vector((0, 0, -1))); return p.z if ok and p.z > .0 else 0.
     raw = [lin(c) for c in RAWS[min(AGEN, 4)]]; own = [t.cols[t.lab == i][0][:3] for t, i in lost if t.cols is not None and t.cl[i] in ('body', 'skin')]
     if len(own) > 8: raw = [own[i] for i in rg.integers(0, len(own), 24)]
+    if WOOD: raw = [lin(c) for c in ('#7d5230', '#8f6238', '#5e3d22', '#a57a45')]
     straw = [(t, i) for t, i in lost if t.cl[i] == 'roof' and t.cols is not None]; small = [(t, i) for t, i in lost if .05 < (t.hi[i] - t.lo[i]).max() < .5 and t.cl[i] != 'floor']; V, F, C, A = [], [], [], []
     def piece(v, f, c, soot): b = sum(map(len, V)); V.append(v); F.extend(tuple(a + b for a in q) for q in f); C.extend([c] * len(v)); A.extend([soot] * len(v))
     CUBE = np.array([(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)]); CF = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; inside = lambda x, y: abs(x) < h and abs(y) < h
     for (q, R_, top, much) in heaps:
-        if top > .08:       # the heap itself: earth and dust
+        if top > .08 and WHAT not in SHEETS:       # the heap itself: earth and dust
             n, rows = 22, 7; v = [(q[0], q[1], top)]; f = []
             for i in range(1, rows + 1):
                 for s in range(n):
@@ -366,13 +395,17 @@ def fallen(ts, pl, k, rg, lost, br, hole):
             f = [(0, 1 + s, 1 + (s + 1) % n) for s in range(n)] + [(1 + i * n + s, 1 + (i + 1) * n + s, 1 + (i + 1) * n + (s + 1) % n, 1 + i * n + (s + 1) % n) for i in range(rows - 1) for s in range(n)]
             mesh(v, f, mat(DUST[min(AGEN, 4)] if much == 1 else '#57442e' if AGEN == 1 else DUST[AGEN], 1, noise=.3, scale=14))
         def spot(spread=1.):
+            if WHAT in SHEETS:          # a town wall fills its tile: in the gap, or at the foot of a side where no wall joins it
+                free = [w for b, w in ((2, 0), (8, 1)) if not MASK[0] & b]
+                if free and rg.random() < .45: a, d = rg.uniform(-.46, .46), rg.uniform(.54, .64); return np.array([d, a, 0]) if free[rg.integers(len(free))] == 0 else np.array([a, -d, 0])
+                x, y = at + rg.uniform(-.26, .26, 2); ok, p, *_ = sc.ray_cast(dg, Vector((x, y, 9)), Vector((0, 0, -1))); return np.array([x, y, p.z if ok else 0])
             for _ in range(20):
                 a, r = rg.uniform(0, 2 * math.pi), R_ * spread * math.sqrt(rg.random()); x, y = q[0] + r * math.cos(a), q[1] + r * math.sin(a)
                 if inside(x, y): break
             z = max(top * max(0, 1 - (r / R_) ** 1.3), floor(x, y) if top < .08 or r > R_ * .8 else 0); return np.array([x, y, z])
         m = int((46 if k == 2 else 7) * much * (R_ / .5) ** 1.5) if much == 1 or AGEN > 2 else 4
         for i in range(m):           # blocks and bricks of the wall
-            s = {1: (.15, .10, .075), 2: (.15, .085, .06), 3: (.18, .13, .10), 4: (.17, .12, .09)}[min(AGEN, 4)]; g = rg.uniform(.5, 1.15) * (.75 if k == 1 else 1); p = spot(1.12); d = (CUBE + (rg.random((8, 3)) - .5) * .22) * np.array(s) * g @ turn(rg).T; d[:, 2] -= d[:, 2].min() * .8; piece(d + p, CF, np.array(raw[rg.integers(len(raw))]) * rg.uniform(.75, 1.1), rg.random() ** 2 * (.8 if k == 2 else .4))
+            s = {1: (.15, .10, .075), 2: (.15, .085, .06), 3: (.18, .13, .10), 4: (.17, .12, .09)}[min(AGEN, 4)] if not WOOD else (rg.uniform(.18, .42), .05, .045); g = rg.uniform(.5, 1.15) * (.75 if k == 1 else 1); p = spot(1.12); d = (CUBE + (rg.random((8, 3)) - .5) * .22) * np.array(s) * g @ turn(rg).T; d[:, 2] -= d[:, 2].min() * .8; piece(d + p, CF, np.array(raw[rg.integers(len(raw))]) * rg.uniform(.75, 1.1), rg.random() ** 2 * (.8 if k == 2 else .4))
         pool = straw if much < 1 and straw else small
         if pool:
             for t, i in [pool[a] for a in rg.integers(0, len(pool), min(len(pool), int((110 if k == 2 else 60) * (1 if AGEN == 1 else .42) * R_ / .45)))]:
@@ -421,7 +454,7 @@ def fires(pl, k, br):
 
 # ------------------------------------------------------------------ pictures
 def setup(W_, H0, AX, AY):
-    g = scene(W_, H0, AX, AY); s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 24)); s.render.threads_mode = 'FIXED'; s.render.threads = 1; return g
+    g = scene(W_, H0, AX, AY); s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 8)); s.render.threads_mode = 'FIXED'; s.render.threads = 1; return g
 
 
 def model(fn, g, seed):
@@ -432,13 +465,15 @@ def model(fn, g, seed):
     return ts
 
 
+MASK = [0]
 PL = {}      # one plan for all pictures of a building
 
 
 def draw(fn, seed, frame, k, h, flat, after=None):
     g = setup(*frame); ts = model(fn, g, seed); eye = Eye(ts, *frame); pl = PL.get(seed) or PL.setdefault(seed, plan(ts, eye, h)); sooty(); fl = suffer(ts, eye, pl, k, np.random.default_rng(seed + 31)); bpy.context.view_layer.update()
     if after: return after(g, frame[0], frame[1])
-    rgb, cov, sh = render_layers(g, *frame[:2]); rgb, s = crisp(rgb, cov); return (unpink(np.clip(rgb, 0, 255)), s, sh * 0 if flat else sh), fl
+    from stages import trim
+    trim(g); rgb, cov, sh = render_layers(g, *frame[:2]); rgb, s = crisp(rgb, cov); return (unpink(np.clip(rgb, 0, 255)), s, sh * 0 if flat else np.where(Q.calm(np.where(cov >= .5, 1, sh)) > 0, sh, 0)), fl          # no loose specks round the shadow
 
 
 def usual(name):
@@ -508,6 +543,7 @@ def run_hurt():
         f, up = SHEETS[WHAT]; frame = fit(84, up + 26, 42, up); u = usual(WHAT); masks = range(len(u) if u else 16)
         if os.environ.get('MASKS'): masks = [int(x) for x in os.environ['MASKS'].split(',')]
         for m in masks:
+            MASK[0] = m
             for k in states: a, _ = draw(lambda: f(m), 40 + m, frame, k, .5, True); fr.append(a); whole.append(u[m] if u else None)
         return pack(WHAT, fr, frame, whole=whole, more={'per': 2}, wide=1100)
     t = THINGS[WHAT]; n = t.get('size', 1); W_ = int(n * 64 + t.get('side', 90)); W_ += W_ % 2; up, down = t.get('up', 150), n * 16 + 40; H0 = int(up + down); H0 += H0 % 2; frame = fit(W_, H0, W_ // 2 - 14, int(up))

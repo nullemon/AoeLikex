@@ -20,7 +20,7 @@ export const AGES = {
     desc: 'Carved granite and sandstone: all buildings stand stronger again. Brings the Rajput Horseman and the Chola Guard.',
     news: 'Stonecutters raise the town again in carved granite.' },
   4: { name: 'Shahi Age', roman: 'IV', cost: { food: 1000, wood: 400, stone: 450, iron: 300 }, time: 90, sturdier: 1.9,
-    desc: 'Red sandstone and white marble: all buildings stand nearly twice as strong as at first.',
+    desc: 'Red sandstone and white marble: all buildings stand nearly twice as strong as at first. Brings the Matchlock Man, the Armoured Savar and the Bronze Cannon.',
     news: 'Domes and kiosks of red sandstone and marble rise over the town.' },
 };
 export const AGE_MAX = 3;
@@ -42,7 +42,7 @@ export function wear(mine, foe = mine === 1 || mine === 6 ? 0 : 1) {
   [mine, foe].forEach((c, n) => { PLAYERS[n].cloth = c; PLAYERS[n].color = COLOURS[c].color; });
 }
 
-// classes: inf, archer, cav, chariot, elephant, villager, building
+// classes: inf, archer, cav, chariot, elephant, gun, villager, building
 export const UNITS = {
   villager: {
     name: 'Villager', hp: 30, atk: 3, range: 0.5, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
@@ -105,6 +105,22 @@ export const UNITS = {
     name: 'Chola Guard', art: 'guardsman', age: 3, hp: 125, atk: 9, armor: 2, range: 0.7, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
     cls: 'inf', cost: { food: 70, wood: 20, iron: 30 }, time: 19, radius: 0.28, space: 0.44, bonus: { cav: 2.2, chariot: 2.2, elephant: 2 },
     desc: 'Foot soldier of the king’s own regiments. The best answer to horses and elephants.',
+  },
+  // ---- Age 4. projectile 'ball': flies flat and fast; sound: of the shot
+  matchlockman: {
+    name: 'Matchlock Man', art: 'archer', age: 4, hp: 50, atk: 17, armor: 0, range: 6.5, cooldown: 3.4, speed: 2.0, los: 8, pop: 1,
+    cls: 'archer', cost: { food: 50, iron: 45 }, time: 20, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { inf: 1.25 },
+    desc: 'Banduqchi with a long matchlock on a forked rest. One heavy shot that no mail stops, then a long time to load.',
+  },
+  savar: {
+    name: 'Armoured Savar', art: 'horseman', age: 4, hp: 170, atk: 15, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.3, los: 6, pop: 1,
+    cls: 'cav', cost: { food: 100, iron: 85 }, time: 26, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2, villager: 1.5 },
+    desc: 'Man and horse in plate and mail, with lance and sabre. Shrugs off arrows and rides down gunners.',
+  },
+  cannon: {
+    name: 'Bronze Cannon', art: 'chariot', age: 4, hp: 150, atk: 42, armor: 1, range: 8.5, cooldown: 6, speed: 1.1, los: 9, pop: 3,
+    cls: 'gun', cost: { food: 60, wood: 120, iron: 170 }, time: 42, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 1.1, bonus: { building: 6, elephant: 1.6 },
+    desc: 'Field gun drawn by oxen, with a crew of three. Breaks walls and crowds from afar; helpless once the enemy is upon it.',
   },
   // ---- found only in battles of the campaign. art: whose pictures to use; hero: carries a pennant, one of a kind
   phalangite: {
@@ -189,7 +205,7 @@ export const BUILDINGS = {
   },
   barracks: {
     name: 'Barracks', size: 3, hp: 700, cost: { wood: 150 }, time: 35, los: 5, armor: 2,
-    trains: ['spearman', 'swordsman', 'guardsman', 'cholaguard'],
+    trains: ['spearman', 'swordsman', 'guardsman', 'cholaguard', 'matchlockman'],
     desc: 'Trains the infantry.',
   },
   range: {
@@ -199,13 +215,17 @@ export const BUILDINGS = {
   },
   stable: {
     name: 'Stable', size: 3, hp: 700, cost: { wood: 180, stone: 50 }, time: 40, los: 5, armor: 2,
-    trains: ['horseman', 'chariot', 'rajput'],
+    trains: ['horseman', 'chariot', 'rajput', 'savar'],
     desc: 'Trains horsemen and war chariots.',
   },
   elephantpen: {
     name: 'Elephant Stockade', size: 4, hp: 900, cost: { wood: 200, stone: 100 }, time: 50, los: 5, armor: 2,
-    trains: ['elephant', 'warelephant'],
-    desc: 'Trains war elephants.',
+    trains: ['elephant', 'warelephant', 'cannon'],
+    desc: 'Trains war elephants; later its beasts and drivers also bring up the guns.',
+  },
+  market: {
+    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,
+    desc: 'Sell what you have too much of and buy what you lack.',
   },
   tower: {
     name: 'Watchtower', size: 2, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
@@ -238,11 +258,11 @@ export const costOf = (type, age) => (BUILDINGS[type].costs && BUILDINGS[type].c
 export const armorOf = (type, age) => (BUILDINGS[type].armors && BUILDINGS[type].armors[age]) || BUILDINGS[type].armor || 0;
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'storehouse', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;
-export const faceOf = (u) => (woman(u) ? 'villagerw' : u.type);
+export const faceOf = (u) => (u.type === 'villager' && u.order && u.order.bow ? 'archer' : woman(u) ? 'villagerw' : u.type);
 
 // Resource nodes placed on the map.
 export const NODES = {

@@ -2,6 +2,7 @@
 // wings (the centre stands, the wings ride round when the lancers have charged), early (the wings ride out at 45 s), charge (everybody, at once).
 // In all of them the king is led back when he is badly hurt, as the game tells the player to do.
 import { Game } from '../../js/game.js';
+import { summon } from '../../js/campaigns.js'; await summon('tarain');
 import { freeze, thaw } from '../../js/save.js';
 const [diff, mode, ...seeds] = process.argv.slice(2);
 for (const seed of seeds) {

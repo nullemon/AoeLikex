@@ -19,7 +19,7 @@ function dressTitle(app) {
 
 export function titleScene(app) {
   dressTitle(app);
-  const g = new Game({ seed: 7, difficulty: 'easy' }), R = app.renderer;
+  const g = new Game({ seed: 7, difficulty: 'easy', herds: false }), R = app.renderer;
   const old = g.ents.find((e) => e.owner === 0 && e.type === 'town');
   if (!old) return;
   const x = old.x - 6, y = old.y - 6, near = (e) => Math.max(Math.abs(e.x - x), Math.abs(e.y - y)) < 9;

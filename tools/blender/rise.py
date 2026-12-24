@@ -24,6 +24,9 @@ THINGS = {'house': dict(fn=D.house, size=2, up=170, side=120), 'house2': dict(fn
 if '_a4' in WHAT:
     import age4_war as T5
     THINGS.update(T5.THINGS)
+if WHAT.startswith('market'):
+    import bazaar as BZ
+    THINGS.update(BZ.THINGS)
 AGE_OF = lambda n: 3 if '_a3' in n or '_a4' in n else 2 if '_a2' in n else 1
 AGEN = AGE_OF(WHAT)
 
@@ -81,8 +84,9 @@ ROOFT = set('straw thatch tiles ridge crest batten hood tiers slabs dome barrel 
 FRAMET = set('vault canopy hip'.split())
 PLAST = set('plaster shell'.split())
 FLOOR = set('ground earth yard kerb pave flat pebbles'.split())
-if '_a4' in WHAT: LATE |= set('garden cypress basin channel chute hanging scales vat'.split()); ROOFT |= set('chhatri bangla parapet eaves8'.split())
-if '_a4' in WHAT: LATE |= set('drums howdah gunrack matchlock keg board nag spiked_leaf'.split()); ROOFT |= set('chhajja kangura roundmerl'.split())
+if '_a4' in WHAT: LATE |= set('garden cypress basin channel chute hanging scales vat wares wet_cloth grainbin'.split()); ROOFT |= set('chhatri bangla parapet eaves8'.split())
+if '_a4' in WHAT: LATE |= set('drums saddle howdah gunrack matchlock keg board nag spiked_leaf'.split()); ROOFT |= set('chhajja kangura roundmerl'.split())
+if WHAT.startswith('market'): LATE |= set('heap_of spices rolls folded vessel brassware crockery fruit bale scales changer rug sunshade leafshade shade cart dairy curtain basin'.split())
 DARKC = {'#1d120b', '#2a1c12', '#33241a', '#2a1d12'}
 
 
@@ -143,7 +147,7 @@ pole = lambda: mat(('#7d5230', '#6d4526', '#8a5a32')[rnd.randrange(3)], .9, nois
 cutw = lambda: mat('#e2bf86', .9)
 MUDB, FIREDB = H.BRICK, ['#a9573a', '#9b4c32', '#b5654a', '#8c4129', '#a85f42']
 STONEB = ['#cfa77a', '#c09868', '#d8b48a', '#b79a78', '#a99a86']
-if '_a4' in WHAT: STONEB = T4.RED
+if '_a4' in WHAT: STONEB = T4.RED; crisp = T5.tidy(crisp)      # shaded sandstone must not pass for the player's colour
 RAW = {1: MUDB, 2: FIREDB, 3: STONEB}
 jit = lambda a: rnd.uniform(-a, a)
 
@@ -356,8 +360,17 @@ def rafters(at, M_, closed=None, r=.021, gap=.21, back=True, small=False):
 # room: (x0, x1, y0, y1) the walls as scaffolding goes round them; sides: faces with scaffolding; wall: how raw walls are made
 # lv: for the stages 2, 3, 4 the height of (masonry, timber); put: function of the stage, placing heaps in the free part of the plot
 SPEC = {'house': dict(wall='wattle', sides='E', flag=(-1.12, -1.24), spots=[(-.78, -1.13), (.16, -1.12), (.80, -1.10)]),
-        'house2_a4': dict(roofcut=2.48),
+        'house_a4': dict(roofcut=2.3, keep=lambda k, p, s, *_: s & np.array([k > 3 or not {'jali', 'arch'} & set(t.split()) or (k == 3 and 'jali' not in t.split()) for t in p['tag']])),
+        'house2_a4': dict(roofcut=2.48, keep=lambda k, p, s, *_: s & np.array([k > 3 or not {'jali', 'arch'} & set(t.split()) or (k == 3 and 'jali' not in t.split()) for t in p['tag']])),
+        'house3_a4': dict(roofcut=2.15, keep=lambda k, p, s, *_: s & np.array([k > 3 or not {'jali', 'arch'} & set(t.split()) or (k == 3 and 'jali' not in t.split()) for t in p['tag']])),
+        'storehouse_a4': dict(roofcut=1.75, keep=lambda k, p, s, *_: s & np.array([k > 3 or not {'jali', 'arch'} & set(t.split()) or (k == 3 and 'jali' not in t.split()) for t in p['tag']])),
+        'town_a4': dict(roofcut=3.42, keep=lambda k, p, s, *_: s & np.array([k > 3 or not {'jali', 'arch'} & set(t.split()) or (k == 3 and 'jali' not in t.split()) for t in p['tag']])),
+        'wonder_a4': dict(roofcut=3.2, keep=lambda k, p, s, *_: s & np.array([k > 3 or not {'jali', 'arch'} & set(t.split()) or (k == 3 and 'jali' not in t.split()) for t in p['tag']])),
 }
+
+SPEC.update({'market': dict(room=(-1.20, 1.00, .52, 1.32)), 'market_a2': dict(room=(-1.40, 1.40, .55, 1.40)), 'market_a3': dict(room=(-1.36, 1.36, .52, 1.40), sides='E'), 'market_a4': dict(room=(-1.36, 1.36, .52, 1.40), sides='E', keep=SPEC['house_a4']['keep'])})
+for n_ in ('market', 'market_a2', 'market_a3', 'market_a4'): SPEC[n_]['spots'] = [(.45, -.95), (-.40, -1.15), (1.0, -.10)]      # in the open yard
+SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': dict(room=(-1.36, .10, .32, 1.36)), 'stable_a4': dict(room=(-1.36, 1.32, .20, 1.36))})
 
 
 def stages(name, ground, t):
@@ -513,9 +526,9 @@ def wall_piece(mask, k):
     def keep(p):
         lo, hi, cl = p['lo'], p['hi'], p['cl']; m = (lo + hi) / 2; e = hi - lo; drop = c * np.round(.75 + .75 * np.sin(m[:, 0] * 6.3 + 2 * mask + 1) * np.cos(m[:, 1] * 6.3 + mask)); small = e[:, 2] < .25
         return np.where(cl == 'core', True, np.where(small, hi[:, 2] < H_ + .03 - drop * (hi[:, 2] > H_ - 2.5 * c) + (0 if AGEN == 2 else .02), False))
-    P.show(keep, None, lambda p, lab, v: np.where(p['cl'][lab] == 'core', H_ - 1.6 * c - .012 * next(i for i, q in enumerate(P.P) if q is p), 99)); B = H.Blocks(); g = random.Random(mask * 3 + k)
+    P.show(keep, None, lambda p, lab, v: np.where(p['cl'][lab] == 'core', H_ - 1.6 * c - .012 * next(i for i, q in enumerate(P.P) if q is p), np.where((p['hi'] - p['lo'])[lab][:, 1] > (p['hi'] - p['lo'])[lab][:, 0], p['hi'][lab][:, 2] - .008, 99) if '_a4' in WHAT else 99)); B = H.Blocks(); g = random.Random(mask * 3 + k)
     for i in range(7 if AGEN == 2 else 3):
-        s_ = (.16, .10, .07) if AGEN == 2 else (.24, .17, .13); B.add(g.uniform(-.28, .28), g.uniform(-.28, .28), H_ - 1.6 * c + s_[2] / 2 + (.07 * (i % 2) if AGEN == 2 else 0), *s_, FIREDB if AGEN == 2 else STONEB if '_a4' in WHAT else T3.GRAN, g.uniform(0, 180))
+        s_ = (.16, .10, .07) if AGEN == 2 else (.24, .17, .13); B.add(g.uniform(-.28, .28), g.uniform(-.28, .28), H_ - 1.6 * c + s_[2] / 2 + (.07 * (i % 2) if AGEN == 2 else .014 * i if '_a4' in WHAT else 0), *s_, FIREDB if AGEN == 2 else STONEB if '_a4' in WHAT else T3.GRAN, g.uniform(0, 180))
     B.done(); k == 2 and basket(g.uniform(-.1, .2), g.uniform(-.2, .1), H_ - 1.6 * c, FIREDB if AGEN == 2 else None, .85)
 
 

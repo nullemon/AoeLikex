@@ -210,8 +210,8 @@ export class GameMap {
 
   // A* from world point (sx, sy). Goal is either a world point {x, y} or a rectangle
   // {tx, ty, size} (stop on any passable tile touching it). Returns a list of waypoints; this.reached tells whether they lead all the way.
-  // breach: may go through the other side's buildings; returns the id of the first one in the way instead, or 0.
-  findPath(sx, sy, goal, who = -1, breach = false) {
+  // breach: may go through the other side's buildings, each of which costs as many steps as breach(id) says; returns the id of the first one in the way instead, or 0.
+  findPath(sx, sy, goal, who = -1, breach = null) {
     const N = this.size, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 3) !== who + 1;
     const open = (i, j) => this.passable(i, j, who) || (breach && this.inside(i, j) && foe(j * N + i));
     let si = Math.floor(sx), sj = Math.floor(sy);
@@ -285,7 +285,7 @@ export class GameMap {
         if (di && dj && (!open(i + di, j) || !open(i, j + dj))) continue;
         const nk = nj * N + ni;
         if (closed[nk] === run) continue;
-        const ng = g[k] + (di && dj ? 1.414 : 1) + (breach && !this.passable(ni, nj, who) ? 8 : 0);
+        const ng = g[k] + (di && dj ? 1.414 : 1) + (breach && !this.passable(ni, nj, who) ? breach(this.occ[nk]) : 0);
         if (stamp[nk] !== run || ng < g[nk]) {
           g[nk] = ng; parent[nk] = k; stamp[nk] = run;
           push(nk, ng + h(ni, nj));

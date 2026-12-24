@@ -29,12 +29,12 @@ An original real-time strategy game on Indian history, in plain HTML, CSS and Ja
 11. Be self-critical: look for weak spots without being asked, and fix them.
 
 ## How the code is laid out
-- `js/game.js`, `map.js`, `ai.js`, `missions.js`, `save.js`, `data.js`: the rules. No browser code in them, so they run in Node for tests.
+- `js/game.js`, `map.js`, `ai.js`, `missions/`, `save.js`, `data.js`: the rules. No browser code in them, so they run in Node for tests.
 - `js/render.js`, `sprites.js`, `ground.js`, `water.js`, `flora.js`, `bits.js`, `fx.js`: drawing. `ui.js`, `input.js`, `audio.js`, `title.js`, `main.js`: interface, sound, start.
 - `assets/sprites/manifest.json`: where each frame lies. Magenta parts take the player's colour.
 - `tools/blender/`: models and render scripts (Python: `bpy`, `pillow`, `numpy`). `core.py` base, `people.py` foot, `horse.py`/`mounted.py` riders, `elephant.py`, `kit.py` buildings, `ruin.py` collapse, `pixel_art.py` makes unit sheets, `hall.py` the stone interface, `letters.py`/`glyphs*.py` the letters.
 - Make one unit: `python3 tools/blender/pixel_art.py <folder> spearman:0` for each direction 0 to 7, then `python3 tools/blender/pixel_art.py <folder> sheet:spearman`.
-- The land (`js/map.js`, `shape()`): a rectangle W tiles to each side and H up and down, lying slantwise in a square grid. Battle positions are written for an old 72-tile square and moved by `O` in `missions.js`. Always add `O` to a fixed position.
+- The land (`js/map.js`, `shape()`): a rectangle W tiles to each side and H up and down, lying slantwise in a square grid. Battle positions are written for an old 72-tile square and moved by `O` in `missions/`. Always add `O` to a fixed position.
 
 ## Tests
 From the project folder:
@@ -73,8 +73,8 @@ Notes for finishing these:
 - The plan of all campaigns: `docs/campaigns.md`.
 
 **How to add a chapter.** The list for the menu is `js/campaigns.js`; the battles of a legend are in `js/missions/<legend>.js`, fetched only when he or she is chosen.
-1. In `js/campaigns.js`, add `{ id, title, place, year }` to the legend's `chapters`, in the order of the life. Never change an `id` later: saved games and progress use it. For a new legend add an entry (`id` is the file name, `legend` the short name, `age`, `flag`, `face`). List only what can be played: whatever is listed is shown.
-2. In the legend's file, `export const <id> = { names, land, story, hint, setup(g), judge(g), tasks(g), truth, ending(g) }`. `story` is told before the battle; `truth`, what really happened, after it, won or lost; `ending` gives the heading and a sentence. Side 0 is the player, always the Indian side.
+1. In `js/campaigns.js`, add `{ id, title, place, year }` to the legend's `chapters`, in the order of the life. Never change an `id` later: saved games and progress use it. For a new legend add an entry (`id` is the file name, `legend` the short name, `age`, `flag`, `face`). List only what can be played: whatever is listed is shown. A chapter can later be put in front of others: whoever has won those keeps them open. Where a legend has several campaigns, give the first chapter of each `part: '<name>'`.
+2. In the legend's file, `export const <id> = { names, flags, land, story, hint, setup(g), judge(g), tasks(g), truth, ending(g) }`. `story` is told before the battle; `truth`, what really happened, after it, won or lost; `ending` gives the heading and a sentence. Side 0 is the player, always the Indian side.
 3. Build it from `js/missions/kit.js`: `put`, `raise`, `clear` for the field, `waves`, `ambush`, `hunt`, `station` and `guard` for the enemy, `hold`, `escort`, `fort` and `taken`, `retreat`, `hero` for the goals, and `night(g)` or `storm(g)` for the sky. Everything that changes lives in `g.task`, so it is saved. Add `O` to every fixed position.
 4. Run `node tools/tests/campaign.mjs` (list, progress, saving, blocks) and `SHOTS=./ node tools/tests/campaign_screens.cjs` (the pages at four sizes). For a battle test, `await summon('<id>')` before `new Game({ mission: '<id>' })`.
 

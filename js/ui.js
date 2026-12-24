@@ -1,5 +1,6 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
 import { LOOK } from './looks.js';
+import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf } from './data.js';
 import { TREE_NAMES } from './flora.js';
 
@@ -105,6 +106,10 @@ export class UI {
       blds.sort((a, b) => a.queue.length - b.queue.length);
       const err = g.cmdTrain(blds[0], arg);
       if (err) { const what = queued(arg); this.toast(this.lack(what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
+    } else if (act === 'sell' || act === 'buy') {
+      const err = g.cmdTrade(0, act, arg);
+      if (err) this.toast(err);
+      app.audio.play(err ? 'error' : 'click');
     } else if (act === 'cancel') {
       const b = sel[0];
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
@@ -143,7 +148,7 @@ export class UI {
     quarry(+trim); if (g.advancing(0)) quarry(p.age + 1);
     $('hud').classList.toggle('march', !g.ents.some((e) => e.owner === 0 && !e.dead && (e.kind === 'building' || e.type === 'villager'))); // an army without a town
     const v = app.view, over = v.hover, own = app.input.ownUnits();
-    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1) || v.amove) ? 'attack' : over && over.kind === 'node' && own.some((u) => u.type === 'villager') ? 'gather' : '';
+    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1) || v.amove) ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
     if (app.renderer.canvas.dataset.cur !== cur) app.renderer.canvas.dataset.cur = cur;
     this.el.pop.textContent = p.pop + '/' + p.popCap;
     this.el.pop.parentElement.classList.toggle('warn', p.pop >= p.popCap);
@@ -188,6 +193,7 @@ export class UI {
 
   renderPanels() {
     const app = this.app, g = app.game, v = app.view, inp = app.input;
+    BUILDINGS.market.unseen = !app.sprites.man.buildings.market; // nobody builds one before its picture is there
     const sel = inp.selectedEnts();
     const first = sel[0];
     const mine = first && first.owner === 0;
@@ -216,7 +222,7 @@ export class UI {
       if (units.some((u) => u.type === 'villager')) {
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
-          if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0)))) continue;
+          if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (t === 'market' && BUILDINGS.market.unseen)) continue;
           btn('build', t, Object.keys(cost).length > 2 ? broad(t, age) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);
         }
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
@@ -248,6 +254,18 @@ export class UI {
           if (first.popBlocked) hint = 'Build houses: no room for more people';
         }
         btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
+      }
+      if (first.built && first.def.trades) { // above what can be sold, below what can be bought; on a low screen side by side
+        const p = g.players[0], low = innerHeight < 521, say = (way) => `<div class="deal">${way === 'sell' ? 'Sell' : 'Buy'}<b>${LOT}</b></div>`;
+        const one = (way, r) => {
+          const n = priceOf(p, way, r), can = way === 'sell' ? p.res[r] >= LOT : p.market.purse >= n, name = RES_LABEL[r].toLowerCase(); vals[way + r] = n;
+          btns.push(`<button class="cmd plate trade${can ? '' : ' poor'}" type="button" data-act="${way}" data-arg="${r}" data-hint="${way === 'sell' ? `Sell ${LOT} ${name} for the panas shown. Each sale makes ${name} cheaper for a while.` : `Buy ${LOT} ${name} for the panas shown. Each purchase makes ${name} dearer for a while.`}" aria-label="${way === 'sell' ? 'Sell' : 'Buy'} ${LOT} ${name}">${ico(r)}<span data-v="${way + r}"></span></button>`);
+        };
+        if (low) for (const way of ['sell', 'buy']) { btns.push(say(way)); for (const r of RES) one(way, r); }
+        else { btns.push(say('sell'), say('buy')); for (const r of RES) { one('sell', r); one('buy', r); } }
+        vals.purse = p.market.purse;
+        btns.push('<div class="deal purse"><img src="assets/ui/i_pana.png" alt="">Panas<b data-v="purse"></b></div>');
+        hint = `Sell goods for panas, silver coins, and buy other goods with them. The dealers keep ${feeOf(p)} in a hundred.`;
       }
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
     }
@@ -288,7 +306,8 @@ export class UI {
       const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? e.style || g.players[e.owner].age : 1;
       html = `<div class="card"><div class="portrait">${pic(e.kind, bld || e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? nameOf(e.type, its) : TREE_NAMES[tree] || d.name)}</h3>`;
       if (owner) html += `<div class="owner p${e.owner}">${owner}</div>`;
-      if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${RES_LABEL[e.res].toLowerCase()} left`);
+      if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of === 1 ? `Follows ${PLAYERS[1].name}` : 'Stray');
+      else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${RES_LABEL[e.res].toLowerCase()} left`);
       else {
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`);
@@ -300,9 +319,10 @@ export class UI {
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your own people' : 'Shut to you until it is broken');
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
         else if (e.type === 'town' && e.owner === 0) html += stat('extra', `Age ${AGES[g.players[0].age].roman}: ${AGES[g.players[0].age].name}`);
+        else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
         else if (d.pop) html += stat('extra', `Supports ${d.pop} people`);
       }
-      if (d.desc && (e.owner === 0 || e.owner === 1)) html += `<p class="desc">${esc(d.desc)}</p>`;
+      if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc">${esc(d.desc)}</p>`;
       html += `</div></div>`;
     }
     this.setHtml(this.el.info, html, now);

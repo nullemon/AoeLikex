@@ -159,10 +159,12 @@ GEAR['prithviraj'] = dict(skin='#b0703f', torso='mail', mail=MAILG, sleeve=edged
 # The woman of the village: a breast cloth, a shawl over one shoulder, a pleated lower cloth drawn between the legs and reaching the calf, a girdle,
 # rows of bangles, great ear-rings and a knot of hair with flowers. What is known and what is ours: docs/eras.md.
 GEAR['villagerw'] = dict(skin='#b8774a', torso='bodice', coat=edged(weave('dot', 10, .040, '#a3271c', GLD), (.012, GLD), (.010, '#5a1d12')), hip=edged(weave('loz', 11, .046, '#e0a02c', '#a8481a', '#f6dc9a'), (.012, GLD), (.016, MAD), (.008, GLD)), dhoti='#e9d5a6', drape=edged('#e9d5a6', (.014, GLD), (.030, MAD), (.010, GLD)), ptrim=MAD, pleat=('#f3e3bc', '#c9a566'), hem=.285, beard=None, tache='none', hat='bun', trim='#f6e7bf', shawl=True, beads=True, torque=True, shins='drape', barefoot=True, girdle=True)
-RIDERS3 = ('rajput', 'ghuridarcher', 'ghuridlancer', 'prithviraj')
+RIDERS3 = ('rajput', 'ghuridarcher', 'ghuridlancer', 'prithviraj', 'savar')
 GREEKS = ('phalangite', 'companion', 'alexander')
 OWN = (*GREEKS, 'villagerw', 'guardsman', 'ashoka', 'cholaguard', *RIDERS3)      # units with an outfit of their own on borrowed movements
 KIN = {'villagerw': 'villager', 'phalangite': 'spearman', 'companion': 'horseman', 'alexander': 'horseman', 'guardsman': 'swordsman', 'ashoka': 'horseman', 'warelephant': 'elephant', 'cholaguard': 'spearman', **{k: 'horseman' for k in RIDERS3}}      # whose movements and weapon they share
+import gunpowder      # the soldiers of Age 4
+GEAR.update(gunpowder.OUTFITS); OWN = (*OWN, *gunpowder.FOLK)
 
 
 def soldier(kind='swordsman', crew=False):
@@ -552,7 +554,7 @@ def soldier(kind='swordsman', crew=False):
                       rod((0, 0, z - .01), (0, 0, z - .045), .012, mat('#f6efdc', .9), g, seg=5), rod((0, 0, z - .045), (0, 0, z - .08), .012, red, g, seg=5)]
             if held: J['strings'].append(o)
         return g
-    make = {'swordsman': {'sword': khanda if role == 'rajput' else sword}, 'spearman': {'spear': spear}, 'archer': {'bow': bow}, 'villager': {'axe': axe, 'pick': pick, 'hammer': hammer}}[kind]
+    make = gunpowder.ARMS.get(role) or {'swordsman': {'sword': khanda if role == 'rajput' else sword}, 'spearman': {'spear': spear}, 'archer': {'bow': bow}, 'villager': {'axe': axe, 'pick': pick, 'hammer': hammer}}[kind]
     J['items'] = {n: fn(J['handL' if n == 'bow' else 'handR']) for n, fn in make.items()}
     J['loose'] = joint() if kind == 'villager' else bow(None, False) if kind == 'archer' else list(make.values())[0](None)
     if kind == 'archer' and not crew:      # the next arrow, on its way from the quiver to the string
@@ -587,7 +589,7 @@ def soldier(kind='swordsman', crew=False):
         tube([(-.030, y * .024, -.030 + .026 * (1 - y * y)) if abs(y) < 1 else (.0, y * .027, -.040) for y in (-1, -.5, 0, .5, 1)], .005, leather, tq, seg=5); ball(.007, gold, tq, (.070, 0, -.008), seg=6)
         if sk: tube(ringpts(.025, .024, .004, n=14), .007, gold, tq, closed=True, seg=6)
         if sk == 'anklet': beads([(.027 * math.cos(R(q)), .026 * math.sin(R(q)), -.008) for q in range(0, 361, 45)], .006, (GLD, MAD), tq, .013)
-    bones(J)
+    gunpowder.dress(J, role, sp, pel, hd); bones(J)
     root.scale = (SCALE * (.95 if has('girdle') else 1),) * 3
     J['loose'].scale = (SCALE,) * 3
     J['meshes'] = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
@@ -925,3 +927,4 @@ def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
 # ------------------------------------------------------------------ movements of each unit's own
 import moves_foot
 import moves_villager
+import moves_gun

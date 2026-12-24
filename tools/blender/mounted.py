@@ -24,8 +24,9 @@ class Mounted:
     def __init__(self, kind):
         who = kind; kind = KIN.get(kind, kind); self.kind = kind; gold = mat('#e0a838', .3, .75); team = mat(TEAM, .85); self.car = self.extra = None; self.beasts = []; self.riders = []
         if kind == 'horseman':
-            b = horse.Beast('horse', {'companion': '#8a5a34', 'alexander': '#2b2422', 'ashoka': horse.WHITE, 'rajput': horse.GREY, 'ghuridarcher': '#7c4a2a', 'ghuridlancer': '#43331f', 'prithviraj': '#2b2422'}.get(who, '#7e3416')); self.beasts = [(b, (0, 0))]
-            if who in RIDERS3:
+            b = horse.Beast('horse', {'companion': '#8a5a34', 'alexander': '#2b2422', 'ashoka': horse.WHITE, 'rajput': horse.GREY, 'ghuridarcher': '#7c4a2a', 'ghuridlancer': '#43331f', 'prithviraj': '#2b2422', 'savar': '#4a2a1a'}.get(who, '#7e3416')); self.beasts = [(b, (0, 0))]
+            if who == 'savar': gunpowder.bard(b)
+            elif who in RIDERS3:
                 D = DYE; under, over, reach, fr, strap, h1, h2 = {'rajput': (horse.quilt, horse.rajput_cloth, 20, ('saffron', 'white'), horse.strap_saffron, 'saffron', 'deep'), 'ghuridarcher': (horse.quilt, horse.felt_cloth, 6, None, horse.strap_teal, 'teal', 'madder'),
                                                          'ghuridlancer': (None, horse.barding, 34, ('madder', 'cream'), horse.strap_red, 'madder', 'cream'), 'prithviraj': (horse.quilt, horse.king_cloth, 24, ('gold', 'white'), horse.strap_saffron, 'saffron', 'white')}[who]
                 if under: b.cloth(-.31, .30, reach + 3, under, .010, .12)

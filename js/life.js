@@ -4,6 +4,7 @@
 import { TILE_W, TILE_H } from './data.js';
 import { T_WATER, T_FORD, T_GRASS } from './map.js';
 import { flora } from './flora.js';
+import { BEASTS } from './herds.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', TALL = 39.2; // map pixels for one tile of height
 const any = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -33,9 +34,19 @@ const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide scree
 export class Life {
   constructor(renderer, audio) {
     this.R = renderer; this.audio = audio; this.man = null; this.raw = {}; this.dark = {}; this.groups = []; this.air = []; this.off = new WeakMap();
-    fetch(BASE + 'life.json').then((r) => r.json()).then((m) => Promise.all(Object.keys(m).map((n) => new Promise((ok) => { const i = new Image(); i.onload = () => { this.raw[n] = i; ok(); }; i.onerror = ok; i.src = BASE + 'life_' + n + '.png'; }))).then(() => { this.man = m; })).catch(() => { /* the land stays still without them */ });
+    fetch(BASE + 'life.json').then((r) => r.json()).then((m) => Promise.all(Object.keys(m).map((n) => new Promise((ok) => { const i = new Image(); i.onload = () => { this.raw[n] = i; ok(); }; i.onerror = ok; i.src = BASE + 'life_' + n + '.png'; }))).then(() => { this.man = m; renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; })).catch(() => { /* the land stays still without them */ });
   }
   get ready() { return !!this.man; }
+  // Deer and sheep are things of the match (js/herds.js); here they are only drawn. A new match has them as soon as all their sheets are there.
+  get herds() { return Object.values(BEASTS).every((b) => this.man && this.man[b.sheet] && this.raw[b.sheet]); }
+  // The bark of alarm when deer run, a bleat when a sheep is found or grazes in view.
+  voice(ev) { this.hear(ev.type === 'fell' ? (ev.family === 'deer' ? 'deer' : 'sheep') : 'sheep', ev.x, ev.y); }
+  picture(e) {
+    const s = e.def.sheet, m = this.man && this.man[s]; if (!m || !this.raw[s]) return null;
+    const an = e.body ? (e.t < 0.28 ? 'die' : 'dead') : e.an, n = (m.anims[an] || m.anims.stand)[1], t = this.game ? this.game.time : 0, own = e.id * 1.7;
+    const f = an === 'walk' ? e.walked / m.stride * n : an === 'run' ? e.walked / 2.1 * n : an === 'dead' || an === 'die' ? 0 : Math.abs(Math.floor(Math.sin(Math.floor(t / (an === 'graze' ? 1.1 : 2.3) + own) * 12.9898 + own) * 997));
+    return this.cell(s, an, Math.floor(f) % n, (8 - e.dir) % 8);
+  }
   takes(name) { const w = this.man && TAKES[name]; return w && this.has(w === 'peafowl' ? 'peacock' : w); } // without its sheet the still picture stays
   has(k) { return KINDS[k].sheets.some((n) => this.raw[n]); }
   // Animals whose sheet is not there stay away; peahens also while the old still peafowl are shown.
@@ -108,6 +119,13 @@ export class Life {
     if (K.fly) { const a = Math.atan2(c.y - y, c.x - x) + any(-0.6, 0.6); c.gone = any(35, 70); this.air.push({ kind: c.kind, x: c.x, y: c.y, vx: Math.cos(a), vy: Math.sin(a), h: c.rider ? 0.5 : 0.05, up: FLIERS[c.kind].high, t: any(0, 1), life: 14, sheet: c.sheet }); return; }
     const a0 = Math.atan2(c.y - y, c.x - x), long = hard ? any(5, 8) : c.kind === 'buck' || c.kind === 'doe' ? any(6, 9) : any(1.6, 3.2), in_ = !this.free(c.x, c.y, 0.1);
     for (let t = 0; t < 16; t++) { const a = a0 + (t % 2 ? 1 : -1) * t * 0.19 + any(-0.15, 0.15), d = long * (1 - t * 0.045), gx = c.x + Math.cos(a) * d, gy = c.y + Math.sin(a) * d; if (this.free(gx, gy) && (in_ || this.clear(c.x, c.y, gx, gy))) { this.go(c, gx, gy, true); c.g.calm = this.t + any(14, 26); return; } }
+  }
+  // The yoke of a gun is cut when it is lost on the road: its two oxen run off unharmed and stay on the land with the other cattle.
+  unhitch(x, y, dir) {
+    if (!this.map || !this.raw.cow_a) return;
+    const a = dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), g = { x: x + cx * 4, y: y + cy * 4, all: [], calm: this.t + 12, near: true, passed: this.t };
+    for (const s of [0.26, -0.26]) { const c = this.creature('cow', x + cx * 0.5 - cy * s, y + cy * 0.5 + cx * s, g, { sheet: 'cow_a', dir: (8 - dir) % 8 }); g.all.push(c); c.an = 'stand'; this.scare(c, x - cx - cy * s * -2, y - cy + cx * s * -2, true); }
+    this.groups.push(g); if (this.live) this.live.push(g);
   }
   // A blow, a shot or something falling down there (js/main.js tells of them).
   noise(x, y, weight = 1) { this.fights.push([x, y, this.t, weight]); if (this.fights.length > 40) this.fights.shift(); }
@@ -203,6 +221,7 @@ export class Life {
     if (!this.audio.ctx || this.audio.muted || this.heatView(w, h) > 5) return;
     const list = [], add = (often, f) => { if (often > 0) list.push([often, f]); };
     for (const g of this.live || []) for (const c of g.all) { const K = KINDS[c.kind]; if (K.call && !c.gone && this.inView(c.x, c.y, 110)) add(K.often / Math.sqrt(g.all.length), () => this.say(c)); }
+    for (const e of game.ents) if (e.kind === 'beast' && !e.body && this.inView(e.x, e.y, 60) && game.visibleAt(e.x, e.y)) { const n = e.def.family; if (n === 'sheep' ? this.t - (this.spoke.sheep ?? -99) > 8 : e.fast && this.t - (this.spoke.deer ?? -99) > 12) add(n === 'sheep' ? 0.5 : 3, () => this.hear(n, e.x, e.y)); }
     for (const b of this.air) if (this.inView(b.x, b.y, 60) && game.exploredAt(b.x, b.y) && this.t - (this.spoke[b.kind] ?? -99) > 25) add(b.kind === 'kite' ? 1 : 0.3, () => this.hear(FLIERS[b.kind].call, b.x, b.y, b.h));
     const m = this.much || {}, spot = (what) => { const s = (m.at || {})[what]; return s && s.length ? pick(s) : null; }, unseen = (name, what, often, still) => { const s = spot(what); if (s && game.exploredAt(s[0], s[1]) && this.t - (this.spoke[name] ?? -99) > still) add(often, () => this.hear(name, s[0] + any(-1, 1), s[1] + any(-1, 1))); };
     unseen('koel', 'wood', 0.8 * m.wood, 38); unseen('bulbul', 'wood', 2.2 * m.wood, 9); unseen('dove', 'wood', 1.4 * m.wood, 16); unseen('dove', 'open', 0.4, 22); unseen('frog', 'river', 2.4 * Math.min(1, (m.river || 0) * 3), 10);

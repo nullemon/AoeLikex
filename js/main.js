@@ -12,8 +12,9 @@ import { Music } from './music.js';
 import { Cries } from './cries.js';
 import { Life } from './life.js';
 import { titleScene } from './title.js';
-import { MISSIONS } from './missions.js';
-import { freeze, thaw, store, forget, newest } from './save.js';
+import { MISSIONS, summon, find } from './campaigns.js';
+import { chooser, comeBack, afterBattle } from './chapters.js';
+import { freeze, thaw, store, forget, newest, outdated } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const STEP = 1 / 30;
@@ -33,7 +34,7 @@ const app = {
       this.difficulty = this.game.difficulty; this.play = this.game.mission ? this.game.mission.id : null;
     } else {
       this.dress(this.cloth);
-      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge });
+      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds });
       this.ai = this.play ? null : new AI(this.game, 1); // the enemy of a battle follows the battle's own plan
     }
     const mission = this.game.mission;
@@ -44,7 +45,7 @@ const app = {
     this.groups = {};
     this.paused = false;
     this.acc = 0;
-    for (const id of ['screen-start', 'screen-end', 'screen-menu']) $(id).hidden = true;
+    for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true;
     $('hud').hidden = false;
     this.renderer.resize(); this.renderer.fit(this.game);
     this.lastAlarm = -99; this.music.begin();
@@ -113,8 +114,10 @@ const app = {
           if (seen && !ev.flesh) a.play(R.bits.strike(g, ev), ev.x, ev.y);
           if (seen && ev.heavy) R.bits.stamp((ev.x + ev.sx * 2) / 3, (ev.y + ev.sy * 2) / 3);
           break;
-        case 'shoot': if (seen) a.play('shoot', ev.x, ev.y); break;
-        case 'death': if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : 'death', ev.x, ev.y); break;
+        case 'shoot': if (seen) a.play(ev.sound || 'shoot', ev.x, ev.y); break;
+        case 'hunt': if (seen) a.play('shoot', ev.x, ev.y); break;
+        case 'found': case 'fell': if (seen) this.life.voice(ev); break;
+        case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' ? 'gunfall' : 'death', ev.x, ev.y); break;
         case 'collapse':
           if (seen) { R.addEffect({ type: 'dust', x: ev.x, y: ev.y, life: 2.6, r: ev.size * 24 }); a.play('collapse', ev.x, ev.y); }
           break;
@@ -155,9 +158,9 @@ const app = {
       $('end-text').textContent = won ? 'Eight minutes, and nobody could take the ground around it. Kosala lays down its arms before a work that will outlast you both.' : 'Its count ran out before you could take the ground around it. The plain belongs to Kosala.';
     }
     const told = g.mission && g.mission.ending(g);
-    if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1]; $('end-history').innerHTML = told[2]; }
+    if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1]; $('end-history').innerHTML = g.mission.truth; }
     $('end-history').hidden = !told;
-    forget('auto');
+    forget('auto'); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
     $('screen-end').hidden = false;
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else this.music.play(won ? 'victory' : 'defeat');
@@ -214,15 +217,6 @@ for (const b of document.querySelectorAll('[data-diff]')) {
     for (const o of document.querySelectorAll('[data-diff]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
   });
 }
-const lede = $('start-lede').innerHTML, eyebrow = $('start-eyebrow').textContent;
-for (const b of document.querySelectorAll('[data-play]')) {
-  b.addEventListener('click', () => {
-    const m = MISSIONS[b.dataset.play];
-    app.play = m ? m.id : null;
-    $('start-lede').innerHTML = m ? m.brief : lede; $('start-eyebrow').textContent = m ? m.eyebrow : eyebrow;
-    for (const o of document.querySelectorAll('[data-play]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
-  });
-}
 // open match: how wide the land is; colour: worn in battles too. Both are remembered for the next visit.
 const choice = (name, all, set) => {
   const buttons = [...document.querySelectorAll(`[data-${name}]`)], press = (v) => { set(v); for (const o of buttons) o.setAttribute('aria-pressed', +o.dataset[name] === v ? 'true' : 'false'); };
@@ -244,21 +238,30 @@ const begin = (saved) => {
     app.sprites.rest.then(() => { $('btn-start').textContent = 'Begin'; begin(saved); });
     return;
   }
+  const battle = saved && saved.text ? saved.mission : app.play;
+  if (battle && !MISSIONS[battle]) { // its campaign is fetched first
+    $('btn-start').textContent = 'Calling the army\u2026';
+    summon(battle).then(() => { $('btn-start').textContent = 'Begin'; begin(saved); }, () => { $('btn-start').textContent = 'Not found. Try again'; });
+    return;
+  }
   app.audio.start(); app.ended = false;
-  try { app.start(saved && saved.text ? saved : null); } catch (e) { if (!saved || !saved.text) throw e; forget(saved.slot); app.start(null); app.ui.toast('The saved game could not be read, so a new one has begun.', 'bad', 7000); }
+  try { app.start(saved && saved.text ? saved : null); } catch (e) { if (!saved || !saved.text) throw e; forget(saved.slot); app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000); }
   app.renderer.resize();
 };
 const kept = newest(), clockText = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 if (kept) {
-  $('btn-continue').textContent = `Continue: ${kept.mission && MISSIONS[kept.mission] ? MISSIONS[kept.mission].title : 'Magadha and Kosala'}, ${clockText(kept.time)} played`;
+  $('btn-continue').textContent = `Continue: ${kept.mission ? find(kept.mission)?.chapter.title || 'a battle' : 'Magadha and Kosala'}, ${clockText(kept.time)} played`;
   $('btn-continue').addEventListener('click', () => begin(kept));
+} else if (outdated()) { // no crash and no silence: say why there is nothing to go on with
+  $('btn-continue').textContent = 'Your last game is from an older version'; $('btn-continue').disabled = true;
+  $('btn-continue').title = 'The game has changed since you saved it, so that match can no longer be opened. Please begin a new one.';
 }
 $('btn-save').addEventListener('click', () => {
   const ok = store('mine', freeze(app.game, app.ai));
   $('btn-save').textContent = ok ? 'Saved' : 'This browser does not let games be saved';
   setTimeout(() => { $('btn-save').textContent = 'Save game'; }, 2500);
 });
-for (const id of ['btn-title', 'btn-leave']) $(id).addEventListener('click', () => { app.autosave(); location.reload(); });
+for (const id of ['btn-title', 'btn-leave', 'btn-home2']) $(id).addEventListener('click', () => { app.autosave(); comeBack(app.play); location.reload(); });
 $('btn-start').addEventListener('click', () => begin());
 for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
 $('look').addEventListener('change', (ev) => {
@@ -278,11 +281,12 @@ const tune = $('btn-music'), showTune = () => { tune.textContent = app.music.mut
 tune.addEventListener('click', () => { app.music.setMuted(!app.music.muted); showTune(); });
 showTune();
 
+chooser(app);
 app.sprites.load((p) => { $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
   $('loading').hidden = true;
   $('btn-start').disabled = false;
   $('btn-start').textContent = 'Begin';
-  $('btn-continue').hidden = !kept;
+  $('btn-continue').hidden = !kept && !$('btn-continue').textContent;
   requestAnimationFrame((t) => app.frame(t));
   titleScene(app);
 }).catch((err) => {

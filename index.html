@@ -56,18 +56,10 @@
     <h1><img src="assets/ui/title.png" alt="Age of India"></h1>
     <div class="court">
       <nav id="battles" aria-label="What to play">
-        <div class="era">
-          <button type="button" class="battle" data-play="" aria-pressed="true"><img data-pic="building:town:0:1" alt=""><span><b>Open match</b>Build up and conquer</span></button>
-        </div>
-        <div class="era">
-          <button type="button" class="battle" data-play="hydaspes" aria-pressed="false"><img data-pic="unit:elephant:0" alt=""><span><b>The Hydaspes</b>Age I, 326 BCE</span></button>
-        </div>
-        <div class="era">
-          <button type="button" class="battle" data-play="kalinga" aria-pressed="false"><img data-pic="unit:guardsman:0" alt=""><span><b>Kalinga</b>Age II, 261 BCE</span></button>
-        </div>
-        <div class="era">
-          <button type="button" class="battle" data-play="tarain" aria-pressed="false"><img data-pic="unit:horseman:0" alt=""><span><b>First Tarain</b>Age III, 1191 CE</span></button>
-        </div>
+        <button type="button" class="battle" data-play="" aria-pressed="true"><img data-pic="building:town:0:1" alt=""><span><b>Open match</b>Build up and conquer</span></button>
+        <div id="legend-head"></div>
+        <div id="legends"></div>
+        <div id="legend-turn" hidden><button type="button" id="legend-back" class="arrow back" aria-label="Earlier"></button><span id="legend-count"></span><button type="button" id="legend-on" class="arrow" aria-label="Later"></button></div>
       </nav>
       <section class="order" aria-label="Chosen game">
         <div class="tale">
@@ -147,8 +139,21 @@
       <div class="stats" id="end-stats"></div>
       <p class="history" id="end-history" hidden></p>
       <div class="stack">
-        <button id="btn-again" class="primary" type="button">Play again</button>
-        <button id="btn-leave" class="plain" type="button">Main screen</button>
+        <button id="btn-next" class="primary" type="button" hidden>Next chapter</button>
+        <button id="btn-again" class="primary" type="button">Again</button>
+        <button id="btn-leave" class="plain" type="button">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-next" class="screen dim" hidden>
+    <div class="sheet letter">
+      <h2 class="title" id="next-title"></h2>
+      <p class="when" id="next-when"></p>
+      <p class="lede" id="next-story"></p>
+      <div class="stack">
+        <button id="btn-march" class="primary" type="button">Begin</button>
+        <button id="btn-home2" class="plain" type="button">Menu</button>
       </div>
     </div>
   </div>

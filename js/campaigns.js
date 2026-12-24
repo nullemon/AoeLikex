@@ -1,0 +1,61 @@
+// The campaigns: one for each legend, from the first battle to the last. Here is only what the menu needs to know; the battles themselves, with the opening story and the
+// true story of each, are in js/missions/<id>.js and are fetched when a legend is chosen. How to add a chapter: HANDOFF.md, "Campaigns".
+// No browser code here except the guarded storage, so that tests can run it.
+//
+// id: also the name of the file. legend: as the player reads it. age: which age the pictures belong to. flag: key of the house's flag. face: the picture in the menu, kind:type.
+// chapters: in the order of the life. id: name of the battle in the file and in saved games (never change it). Only battles that can be played belong here.
+// part: only for a life told in several campaigns (docs/campaigns.md): the name of the campaign, on its first chapter. Then the menu says "Campaign 2, chapter 6".
+
+export const CAMPAIGNS = [
+  { id: 'porus', legend: 'Porus', house: 'Paurava', age: 1, flag: 'paurava', face: 'unit:elephant', chapters: [
+    { id: 'hydaspes', title: 'The Hydaspes', place: 'Punjab', year: 'May 326 BCE' },
+  ] },
+  { id: 'ashoka', legend: 'Ashoka', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:guardsman', chapters: [
+    { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
+  ] },
+  { id: 'prithviraj', legend: 'Prithviraj', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:horseman', chapters: [
+    { id: 'tarain', title: 'First Tarain', place: 'Haryana', year: '1191 CE' },
+  ] },
+];
+
+// where a battle stands: { campaign, n, chapter }, or null
+export function find(id) {
+  for (const campaign of CAMPAIGNS) { const n = campaign.chapters.findIndex((c) => c.id === id); if (n >= 0) return { campaign, n, chapter: campaign.chapters[n] }; }
+  return null;
+}
+
+// ---------------------------------------------------------------- the battles that have been fetched
+export const MISSIONS = {};
+// Fetches the battles of the campaign this one belongs to. The game itself (js/game.js) needs them to be here before it begins.
+export async function summon(id) {
+  if (MISSIONS[id]) return MISSIONS[id];
+  const at = find(id);
+  if (!at) throw new Error(`there is no battle called ${id}`);
+  const file = await import(`./missions/${at.campaign.id}.js`);
+  for (const c of at.campaign.chapters) if (file[c.id]) MISSIONS[c.id] = { id: c.id, title: c.title, ...file[c.id] };
+  if (!MISSIONS[id]) throw new Error(`${id} is missing from js/missions/${at.campaign.id}.js`);
+  return MISSIONS[id];
+}
+
+// ---------------------------------------------------------------- progress, kept on the device
+const KEY = 'age-of-india-campaigns', RANK = ['easy', 'standard', 'hard'];
+let kept = {}; // battle -> hardest level it was won at. Also serves when the browser keeps nothing: then it lasts until the page is closed.
+function read() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.won && typeof s.won === 'object') for (const id in s.won) if (RANK.indexOf(s.won[id]) > RANK.indexOf(kept[id])) kept[id] = s.won[id];
+  } catch (e) { /* storage unavailable or unreadable */ }
+  return kept;
+}
+export function win(id, level = 'standard') {
+  if (RANK.indexOf(level) > RANK.indexOf(read()[id])) kept[id] = level;
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 1, won: kept })); return true; } catch (e) { return false; }
+}
+export const won = (id) => read()[id] || null;
+export const winsOf = (campaign) => campaign.chapters.filter((c) => won(c.id)).length;
+// The first chapter is always open; each of the others when the one before it is won, or when it was itself won before.
+export const isOpen = (campaign, n) => n === 0 || !!won(campaign.chapters[n - 1].id) || !!won(campaign.chapters[n].id);
+// where to go on: the first chapter not yet won, or the first of all when everything is won
+export const current = (campaign) => campaign.chapters.find((c) => !won(c.id)) || campaign.chapters[0];
+// what follows this battle, if it is open
+export function following(id) { const at = find(id), n = at ? at.n + 1 : 0; return at && at.campaign.chapters[n] && isOpen(at.campaign, n) ? at.campaign.chapters[n] : null; }

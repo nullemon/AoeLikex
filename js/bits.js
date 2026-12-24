@@ -14,8 +14,10 @@ const ARMS = { spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', hors
 const SHIELDS = new Set(['spearman', 'swordsman', 'guardsman', 'cholaguard', 'phalangite', 'rajput']);
 const HARD = new Set(['stone', 'brick']); // walls that throw sparks
 const WAY = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 }; // directions drawn by tools/blender/bits.py; the others are mirrored ones
-const HOW = { water: [1.05, 1.3, 1.7], stone: [0.95, 1.08, 1.3], saw: [1.12, 1.04, 0.72], ore: [0.98, 0.7, 0.52], soil: [0.74, 0.68, 0.6] }; // colours of dust
+const HOW = { powder: [1.5, 1.62, 1.75], soot: [1.12, 1.2, 1.28], water: [1.05, 1.3, 1.7], stone: [0.95, 1.08, 1.3], saw: [1.12, 1.04, 0.72], ore: [0.98, 0.7, 0.52], soil: [0.74, 0.68, 0.6] }; // colours of dust
 const TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+// Guns: how far ahead of the man and how high the muzzle is, how long after the shot the rammer is heard, how many clouds of smoke.
+const GUNS = { matchlockman: { far: 0.82, up: 0.70, ram: 1.5, sound: 'ramrod', smoke: 3 }, cannon: { far: 0.66, up: 0.60, ram: 2.0, sound: 'ramming', smoke: 9, big: true } };
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
@@ -28,7 +30,7 @@ export class Bits {
     Promise.all([fetch(BASE + 'bits.json').then((r) => r.json()), fetch('assets/ui/field.json').then((r) => r.json()), load(img, BASE + 'bits.png'), load(marks, 'assets/ui/field.png')])
       .then(([cells, field]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ });
   }
-  clear() { this.chips = []; this.puffs = []; this.splats = []; this.stuck = []; this.flashes = []; this.tracks = []; this.shakes = []; this.stand = []; this.fly = new Map(); this.seen = new WeakMap(); }
+  clear() { this.chips = []; this.puffs = []; this.splats = []; this.stuck = []; this.flashes = []; this.tracks = []; this.shakes = []; this.stand = []; this.soon = []; this.fly = new Map(); this.seen = new WeakMap(); }
 
   // ---------------------------------------------------------------- pictures
   // A picture of the interface that is also drawn on the field; null until it has arrived.
@@ -112,7 +114,7 @@ export class Bits {
 
   // Somebody is struck. What is seen depends on the weapon and on what it meets: iron on iron, a shield, or flesh. Returns the sound of it.
   bleed(ev) {
-    const arms = ev.shot ? 'arrow' : ARMS[ev.by] || 'sword', known = ev.sx !== undefined;
+    const arms = ev.shot ? 'arrow' : ev.by === 'savar' ? ((ev.blow + ev.from) % 2 ? 'sword' : 'spear') : ARMS[ev.by] || 'sword', known = ev.sx !== undefined;
     const a = known ? Math.atan2(ev.y - ev.sy, ev.x - ev.sx) : rand(0, TWO), cx = Math.cos(a), cy = Math.sin(a);
     const tall = ev.big ? 0.6 : ev.high ? 0.78 : 0.58, near = ev.big ? 0.42 : ev.high ? 0.24 : 0.12;
     const x = ev.x - cx * near, y = ev.y - cy * near, z = tall + rand(-0.1, 0.12), luck = Math.random();
@@ -122,11 +124,15 @@ export class Bits {
     else if (!ev.dead && front && SHIELDS.has(ev.on) && luck < (arms === 'tusk' ? 0.3 : 0.5)) {
       this.flash('knock', Math.floor(Math.random() * 3) * 3, 3, x - cx * 0.06, y - cy * 0.06, z, 0.2);
       this.spray(['hide', 'splint'], arms === 'tusk' ? 4 : 2, x, y, z, a + Math.PI, 0.7, 1.4);
+      if (ev.ball) return 'ballhit';
       if (arms === 'arrow') { this.chip('shaft', x, y, z, a + Math.PI + rand(-1, 1), rand(0.4, 0.9), rand(0.8, 1.6), { spin: rand(-16, 16) }); return 'arrowshield'; }
       return 'shield';
     } else if (!ev.dead && front && (arms === 'sword' || arms === 'spear') && ['sword', 'spear'].includes(ARMS[ev.on] || 'sword') && luck < 0.78) {
       if (arms === 'sword') this.clash(x - cx * 0.08, y - cy * 0.08, z + 0.1); else this.spark(x - cx * 0.08, y - cy * 0.08, z);
       return arms;
+    }
+    if (ev.on === 'cannon') { // wood and bronze are hit, never the oxen: splinters and sparks, no blood
+      this.spray(['splint', 'splint', 'wood'], 3, x, y, z, a + Math.PI, 0.9, 1.2); if (luck < 0.5) this.spark(x, y, z); return ev.ball ? 'ricochet' : arms === 'arrow' ? 'arrowwall' : arms === 'tusk' ? 'ram' : 'axe';
     }
     const d = Math.round(a / TWO * 8);
     if (arms === 'arrow') this.flash('prick', 0, 3, x, y, z, 0.2, { d });
@@ -138,7 +144,7 @@ export class Bits {
       if (!ev.dead && arms !== 'arrow' && Math.random() < 0.6) this.splats.push({ x: ev.x + Math.cos(side) * r, y: ev.y + Math.sin(side) * r, d: Math.round(side / TWO * 8), t: -0.25 });
       else this.splats.push({ x: ev.x + cx * r, y: ev.y + cy * r, n: ev.dead ? 8 + Math.floor(Math.random() * 4) : Math.floor(Math.random() * 8), t: -0.25 });
     }
-    return arms === 'arrow' ? 'arrowhit' : arms === 'tusk' ? 'tusk' : arms === 'spear' ? 'stab' : 'cut';
+    return ev.ball ? 'ballhit' : ev.by === 'savar' && arms === 'sword' ? 'sabre' : arms === 'arrow' ? 'arrowhit' : arms === 'tusk' ? 'tusk' : arms === 'spear' ? 'stab' : 'cut';
   }
   // A horse that comes in at a run: the earth it brings with it goes on past the man it strikes.
   charge(ev, a) {
@@ -205,7 +211,37 @@ export class Bits {
   // Prints on bare ground and dents, oldest first.
   track(name, x, y, d, life = 13) { if (this.tracks.length >= MAX.tracks) this.tracks.shift(); this.tracks.push({ name, x, y, d, t: 0, life }); }
   stick(o) { if (this.stuck.length >= MAX.stuck) this.stuck.shift(); this.stuck.push({ t: 0, life: rand(6, 9), ...o }); }
+  // Powder smoke rolls from the muzzle, lies there and thins out; flame lights the ground before a cannon and the shot shakes it.
+  fired(p, u, g) {
+    const a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), x = u.x + cx * g.far, y = u.y + cy * g.far;
+    for (let k = 0; k < g.smoke; k++) {
+      const v = rand(0.3, 1) * (g.big ? 2.6 : 1.5), s = rand(-0.45, 0.45) * (g.big ? 1.3 : 0.8);
+      this.puff(x + cx * rand(0, 0.25), y + cy * rand(0, 0.25), g.big ? 0.92 : 0.85, k % 3 ? 'powder' : 'soot', g.big || k === 0, { z: g.up - 0.12, vz: rand(0.05, 0.22), vx: cx * v - cy * s, vy: cy * v + cx * s, life: rand(1.3, g.big ? 2.8 : 2.0) });
+    }
+    this.puff(u.x - cx * 0.1, u.y - cy * 0.1, 0.7, 'powder', false, { z: g.up + 0.1, vz: 0.35 }); // from the pan
+    if (g.big) { this.puff(x + cx * 0.4, y + cy * 0.4, 0.8, null, true); this.shakes.push({ x: u.x, y: u.y, t: 0, life: 0.24 }); }
+    this.soon.push({ t: g.ram, u, sound: g.sound });
+  }
+  // A ball strikes. A musket ball chips and whines, a cannon ball breaks masonry or ploughs up the field.
+  ball(game, p, f) {
+    const big = !!p.def.splash, a = f.a, map = game.map, S = big ? 3 : 1;
+    if (f.b && !f.b.dead) {
+      const what = this.stuff(f.b), e = f.end, hard = HARD.has(what[0]); this.spray(what, big ? 18 : 3, e.x, e.y, e.z, a + Math.PI, big ? 1.9 : 0.9, 1.2);
+      for (let k = 0; k < S; k++) this.puff(e.x - Math.cos(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), e.y - Math.sin(a) * 0.1 + rand(-0.2, 0.2) * (S - 1), big ? 0.9 : 0.6, hard ? 'stone' : 'saw', big, { z: Math.max(0, e.z - 0.2) });
+      if (hard) this.spark(e.x, e.y, e.z);
+      if (big && this.shakes.length < MAX.shakes) this.shakes.push({ x: e.x, y: e.y, t: 0, life: 0.22 });
+      this.hear(big ? 'ballstone' : hard ? 'ricochet' : 'arrowwall', e.x, e.y); return;
+    }
+    if (!big && !f.lost && Math.random() > 0.3) return; // it stays in its man
+    const x = p.tx + (big ? 0 : Math.cos(a) * 0.4 + rand(-0.2, 0.2)), y = p.ty + (big ? 0 : Math.sin(a) * 0.4 + rand(-0.2, 0.2)), i = Math.floor(x), j = Math.floor(y);
+    if (!map.inside(i, j)) return;
+    if (map.terrain[map.idx(i, j)] >= T_WATER) { for (let k = 0; k < S; k++) this.puff(x + rand(-0.15, 0.15), y + rand(-0.15, 0.15), 0.9, 'water', big && !k); this.hear('arrowground', x, y); return; }
+    this.spray(map.terrain[map.idx(i, j)] === T_DIRT ? ['clod', 'pebble'] : ['clod', 'turf', 'clod'], big ? 14 : 2, x, y, 0.05, a, big ? 1.5 : 0.6, big ? 1.3 : 0.6); this.puff(x, y, big ? 0.9 : 0.5, 'soil', big);
+    if (big) { this.puff(x + Math.cos(a) * 0.4, y + Math.sin(a) * 0.4, 0.8, 'soil', true); this.track('crack', x, y, Math.floor(rand(0, 2)), 12); this.shakes.push({ x, y, t: 0, life: 0.22 }); }
+    this.hear(big ? 'ballearth' : 'arrowground', x, y);
+  }
   land(game, p, f) {
+    if (p.def.projectile === 'ball') { this.ball(game, p, f); return; }
     const a = f.a, map = game.map;
     if (f.b && !f.b.dead) {
       if (this.stuck.filter((s) => s.b === f.b).length < 12) this.stick({ b: f.b, dx: f.end.dx, dy: f.end.dy, n: Math.round(a / TWO * 16 + 16) % 16 });
@@ -240,6 +276,8 @@ export class Bits {
     }
     this.chips = this.chips.filter((c) => c.rest < 2.6);
     for (const k of ['puffs', 'flashes', 'stuck']) { for (const o of this[k]) o.t += dt; this[k] = this[k].filter((o) => o.t < o.life && !(o.b && o.b.dead)); }
+    if (this.soon.length) { for (const s of this.soon) if ((s.t -= dt) <= 0 && !s.u.dead && s.u.anim !== 'walk') this.hear(s.sound, s.u.x, s.u.y); this.soon = this.soon.filter((s) => s.t > 0); }
+    for (const p of this.puffs) if (p.vz) p.z += p.vz * dt; // smoke rises
     for (const p of this.puffs) if (p.vx || p.vy) { const slow = Math.exp(-2.2 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= slow; p.vy *= slow; } // dust follows for a moment, then hangs
     for (const s of this.shakes) s.t += dt;
     if (this.shakes.length) { // the ground shudders: whoever stands close is jolted by a pixel or two
@@ -281,7 +319,7 @@ export class Bits {
     const go = Math.hypot(u.x - s.x, u.y - s.y); s.x = u.x; s.y = u.y;
     if (go > 1) return;
     s.d += go; s.w += go; s.run = (s.run || 0) + go;
-    const cls = u.def.cls, big = cls === 'elephant', wheels = cls === 'chariot', horse = cls === 'cav', step = big ? 0.42 : wheels ? 0.34 : horse ? 0.4 : 0.55, print = wheels ? 0.4 : 0.5;
+    const cls = u.def.cls, big = cls === 'elephant', wheels = cls === 'chariot' || cls === 'gun', horse = cls === 'cav', step = big ? 0.42 : wheels ? 0.34 : horse ? 0.4 : 0.55, print = wheels ? 0.4 : 0.5;
     if (s.w < print && s.d < step) return;
     const map = game.map, a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), spot = (back, side) => [u.x - cx * back - cy * side, u.y - cy * back + cx * side], on = (x, y) => (map.inside(Math.floor(x), Math.floor(y)) ? map.terrain[map.idx(Math.floor(x), Math.floor(y))] : -1);
     if (s.w >= print) {
@@ -308,11 +346,12 @@ export class Bits {
 
   arrows(game, alpha) {
     for (const p of game.projectiles) {
-      let f = this.fly.get(p);
+      let f = this.fly.get(p); const def = p.def;
       if (!f) {
         const src = game.byId.get(p.srcId), t = game.byId.get(p.id);
         f = { t, z0: src && src.kind === 'building' ? this.sprites.tallness(src) * 0.72 / UP : src && src.def.cls === 'chariot' ? 1.3 : 0.95, a: 0, bow: rand(0.9, 1.15) };
         if (t && t.kind === 'building') { f.b = t; f.end = this.spot(t, p.sx, p.sy, false); }
+        if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(p, src, g); }
         this.fly.set(p, f);
       }
       if (f.t && f.t.dead) f.lost = true;
@@ -326,7 +365,7 @@ export class Bits {
   }
   at(p, f, k) {
     const e = f.end, ex = e ? e.x : p.tx, ey = e ? e.y : p.ty, ez = e ? e.z : f.lost ? 0.05 : 0.6;
-    return [p.sx + (ex - p.sx) * k, p.sy + (ey - p.sy) * k, f.z0 * (1 - k) + ez * k + Math.sin(k * Math.PI) * Math.min(1.5, p.dur * 1.9) * f.bow];
+    return [p.sx + (ex - p.sx) * k, p.sy + (ey - p.sy) * k, f.z0 * (1 - k) + ez * k + Math.sin(k * Math.PI) * (p.def.projectile === 'ball' ? 0.12 : Math.min(1.5, p.dur * 1.9)) * f.bow];
   }
 
   // ---------------------------------------------------------------- drawing
@@ -349,7 +388,7 @@ export class Bits {
     }
     for (const c of this.chips) if (c.rest && inView(c)) { ctx.globalAlpha = c.rest > 2 ? (2.6 - c.rest) / 0.6 : 1; this.put(ctx, this.chipCell(c), c.x, c.y); }
     ctx.globalAlpha = 0.4;
-    for (const [, f] of this.fly) if (f.x !== undefined && game.visibleAt(f.x, f.y)) this.put(ctx, this.dyed('arrow', 2 * NH + this.way(f.a), 'shadow'), f.x + 0.28 * f.z, f.y - 0.6 * f.z);
+    for (const [p, f] of this.fly) if (f.x !== undefined && p.def.projectile !== 'ball' && game.visibleAt(f.x, f.y)) this.put(ctx, this.dyed('arrow', 2 * NH + this.way(f.a), 'shadow'), f.x + 0.28 * f.z, f.y - 0.6 * f.z);
     ctx.globalAlpha = 1;
   }
   // the part of the map on screen, with a margin
@@ -384,7 +423,7 @@ export class Bits {
       else if (kind === 'flag') this.put(ctx, this.dyed('flag', Math.floor(this.time * 9) % 8, 'team'), o.x, o.y);
       else {
         const n = o.v * 7 + Math.min(6, Math.floor(o.t / o.life * 7));
-        ctx.globalAlpha = o.alpha; const name = o.big ? 'gust' : 'puff'; this.put(ctx, o.how ? this.dyed(name, n, HOW[o.how] || HOW.stone) : this.cell(name, n), o.x, o.y); ctx.globalAlpha = 1;
+        ctx.globalAlpha = o.alpha; const name = o.big ? 'gust' : 'puff'; this.put(ctx, o.how ? this.dyed(name, n, HOW[o.how] || HOW.stone) : this.cell(name, n), o.x, o.y, o.z || 0); ctx.globalAlpha = 1;
       }
     }
   }
@@ -392,8 +431,9 @@ export class Bits {
     for (const s of this.stuck) if (s.b === e) { ctx.globalAlpha = Math.min(1, (s.life - s.t) / 1.2); this.R.blit(ctx, this.cell('wall', s.n), e.sx + s.dx, e.sy + s.dy); ctx.globalAlpha = 1; }
   }
   flying(ctx, game) {
-    for (const [, f] of this.fly) {
+    for (const [p, f] of this.fly) {
       if (f.x === undefined || !game.visibleAt(f.x, f.y)) continue;
+      if (p.def.projectile === 'ball') { if (Math.hypot(f.x - p.sx, f.y - p.sy) > f.from) this.put(ctx, this.dyed(p.def.splash ? 'stone' : 'pebble', 0, [0.26, 0.27, 0.3]), f.x, f.y, f.z); continue; }
       let best = 0; for (let k = 1; k < PITCH.length; k++) if (Math.abs(PITCH[k] - f.pitch) < Math.abs(PITCH[best] - f.pitch)) best = k;
       this.put(ctx, this.cell('arrow', best * NH + this.way(f.a)), f.x, f.y, f.z);
     }
@@ -419,7 +459,7 @@ export class Bits {
   ring(ctx, e, color, alpha = 1) {
     if (!this.cells) return;
     let f;
-    if (e.kind === 'unit') { let n = 0; for (let k = 1; k < 4; k++) if (Math.abs(RINGS[k] - e.def.radius) < Math.abs(RINGS[n] - e.def.radius)) n = k; f = this.metal('ring', n, color); }
+    if (e.kind === 'unit' || e.kind === 'beast') { let n = 0; for (let k = 1; k < 4; k++) if (Math.abs(RINGS[k] - e.def.radius) < Math.abs(RINGS[n] - e.def.radius)) n = k; f = this.metal('ring', n, color); }
     else if (e.w || e.size > 4) { this.plot(ctx, e, color, alpha); return; }
     else f = this.metal('rail' + (e.size || 1), 0, color);
     ctx.globalAlpha = alpha; this.R.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1;

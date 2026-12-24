@@ -7,6 +7,8 @@ import { flora } from './flora.js';
 import { fire, smoke, burst } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
+import { Behind } from './behind.js';
+import { atHall, atHero } from './flags.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -36,6 +38,7 @@ export class Renderer {
     this.miniT = 0;
     this.effects = [];
     this.using = new Using(this, sprites); // trees felled, rock broken, fields reaped
+    this.behind = new Behind(this); // the outline of chosen people behind trees and houses
     this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
     this.resize();
@@ -168,7 +171,7 @@ export class Renderer {
     for (const e of game.ents) {
       if (e.dead) continue;
       let x = e.x, y = e.y;
-      if (e.kind === 'unit') { x = e.px + (e.x - e.px) * alpha; y = e.py + (e.y - e.py) * alpha; }
+      if (e.kind === 'unit' || e.kind === 'beast') { x = e.px + (e.x - e.px) * alpha; y = e.py + (e.y - e.py) * alpha; }
       const sx = (x - y) * HW, sy = (x + y) * HH;
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
       if (!game.shown(e)) continue;
@@ -237,9 +240,9 @@ export class Renderer {
     if (LOOK.shadow) {
       ctx.globalAlpha = LOOK.shadow;
       for (const e of list) {
-        if (e.kind === 'unit' || e.kind === 'ruin' || e.kind === 'strip' || (e.kind === 'building' && !e.built)) continue;
+        if (e.kind === 'unit' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip' || (e.kind === 'building' && !e.built)) continue;
         const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner, e.id) : this.sprites.node(e);
-        if (f.pixel) continue; // its shadow is part of the sprite
+        if (!f || f.pixel) continue; // its shadow is part of the sprite
         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
         ctx.save();
         ctx.translate(e.sx, e.sy + (base - f.ay) / 2);
@@ -257,17 +260,19 @@ export class Renderer {
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, game.time);
-        if (e.def.hero && e.type !== 'prithviraj') this.pennant(ctx, e, game.time); // its foot is hidden behind him
+        if (e.def.hero && !atHero(this, ctx, game, e, game.time, this.sprites.unitTop(e.type)) && e.type !== 'prithviraj') this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
-      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); }
+      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.type === 'town' && e.built) atHall(this, ctx, game, e, game.time); }
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
+      else if (e.kind === 'beast') { const f = this.life && this.life.picture(e); if (f) this.blit(ctx, f, e.sx, e.sy); } // deer and sheep: js/herds.js
       else if (!this.using.draw(ctx, e, game.time)) this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
     }
 
     while (seen < sights.length) this.sight(ctx, sights[seen++], game.time);
     this.bits.upTo(ctx, Infinity);
+    this.behind.draw(ctx, list, view, game.time);
     for (const r of heaps) this.drawEmbers(ctx, r);
 
     this.bits.flying(ctx, game);
@@ -301,12 +306,14 @@ export class Renderer {
     ctx.drawImage(this.fog, -2, -2);
     ctx.restore();
 
+    const dark = game.mission && game.mission.night ? game.mission.night(game) : 0;
+    if (dark > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = dark * 0.72; ctx.fillStyle = '#36498c'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); ctx.restore(); }
     const wet = game.mission && game.mission.storm ? game.mission.storm(game) : 0;
     if (wet > 0) { ctx.save(); this.storm(ctx, wet, game.time); ctx.restore(); }
 
     // health bars over the fog
     for (const e of list) {
-      if (e.kind === 'node' || e.kind === 'ruin' || e.kind === 'strip') continue;
+      if (e.kind === 'node' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip') continue;
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
@@ -415,6 +422,7 @@ export class Renderer {
   smooth(dens) { const r = this.k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }
 
   blit(ctx, f, sx, sy) {
+    if (!f) return;
     if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
       const x = (Math.round(sx * this.k + this.ox) - this.ox) / this.k, y = (Math.round(sy * this.k + this.oy) - this.oy) / this.k;
       const was = ctx.imageSmoothingEnabled;
@@ -525,10 +533,10 @@ export class Renderer {
       return;
     }
     if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
-      const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
+      const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = e.def.line ? 1 /* one tile of wall */ : hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
       const spots = this.sprites.fires(e, e.def.line ? 0 : e.id, hurt < 0.33 ? 2 : 1); // in the holes it has
       for (let k = 0; k < n; k++) {
-        const s = e.id * 7 + k * 3, at = spots && spots[k % spots.length], far = k < (spots || []).length ? 0 : 9, pen = e.type === 'elephantpen' || e.type === 'stable', x = at ? e.sx + at[0] + Math.sin(s * 2.4) * far : e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = at ? e.sy + at[1] + 3 + Math.sin(s * 1.7) * far * 0.6 : e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1);
+        const s = e.id * 7 + k * 3, at = spots && spots[k % spots.length], far = k < (spots || []).length ? 0 : 9, pen = e.type === 'elephantpen' || e.type === 'stable', x = at ? e.sx + at[0] + Math.sin(s * 2.4) * far : e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = at ? e.sy + at[1] + 3 + Math.sin(s * 1.7) * far * 0.6 : e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1) * (e.def.line ? 0.5 : 1);
         smoke(ctx, x, y - 8, big, t, s, hurt < 0.5 ? 1 : 0.65);
         if (hurt < 0.55) fire(ctx, x, y, big, t, s);
       }
@@ -566,9 +574,9 @@ export class Renderer {
   drawEmbers(ctx, r) {
     const t = performance.now() / 1000, n = 1 + r.size;
     for (let k = 0; k < n; k++) {
-      const s = r.look * 5 + k * 3, long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * 17), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
+      const s = r.look * 5 + k * 3, long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
       if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
-      if (left > 0) fire(ctx, x, y, 0.35 + 0.65 * left, t, s);
+      if (left > 0) fire(ctx, x, y, (0.35 + 0.65 * left) * (r.type === 'farm' ? 0.55 : 1), t, s);
     }
   }
 
@@ -635,7 +643,7 @@ export class Renderer {
     for (const pass of ['building', 'unit']) for (const edge of [true, false]) for (const e of seen) { // the dark edge of all first, so that crowds stay one shape
       if (e.kind !== pass || e.def.sacred || (edge && e.def.line)) continue;
       const [x, y] = at(e), r = u * (pass === 'unit' ? e.def.hero ? 2.3 : 1.5 : e.type === 'town' ? 3.4 : e.def.line ? 0.9 : e.def.walkable ? 1.3 : 2.2) + (edge ? 0.8 : 0);
-      ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e) ? '#ffffff' : PLAYERS[e.owner].color;
+      ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e.id) ? '#ffffff' : PLAYERS[e.owner].color;
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     for (const e of seen) if (e.def.sacred) {

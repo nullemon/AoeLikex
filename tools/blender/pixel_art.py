@@ -14,8 +14,8 @@ from people import *
 from mounted import Mounted
 from bury import bury
 
-MOUNTED = ('horseman', 'chariot', 'elephant', 'companion', 'alexander', 'ashoka', 'warelephant', *RIDERS3)
-SW, SH, SAX, SAY = fit(*((330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka', 'prithviraj')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (232, 168, 112, 108) if 'cholaguard' in WHAT else (192, 168, 92, 108)))
+MOUNTED = ('horseman', 'chariot', 'elephant', 'companion', 'alexander', 'ashoka', 'warelephant', 'cannon', *RIDERS3)
+SW, SH, SAX, SAY = fit(*((420, 380, 200, 250) if 'cannon' in WHAT else (330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka', 'prithviraj')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (232, 168, 112, 108) if any(k in WHAT for k in ('cholaguard', 'matchlockman')) else (192, 168, 92, 108)))
 DIRS = list(range(8))
 AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.97, .91, .79), .12), 4: ((.90, .81, .65), .08)}   # rot frame: tint, greying
 
@@ -50,7 +50,7 @@ def touch(ground):
 
 def render_dir(kind, d):
     g = scene(SW, SH, SAX, SAY); bpy.context.scene.render.threads_mode = 'FIXED'; bpy.context.scene.render.threads = 1
-    J = Mounted(kind) if kind in MOUNTED else soldier(kind); out = {}; fr = frames_of(kind)
+    J = gunpowder.Cannon() if kind == 'cannon' else Mounted(kind) if kind in MOUNTED else soldier(kind); out = {}; fr = frames_of(kind)
     import people as pe; pe.CANT = {1: .55, 5: .55}.get(d, 0.) if kind == 'archer' else 0.
     pick = [int(x) for x in os.environ['FR'].split(',')] if os.environ.get('FR') else range(len(fr))
     for f in pick:
@@ -75,7 +75,7 @@ def render_dir(kind, d):
     np.savez_compressed(os.path.join(OUT, '%s_%d.npz' % (kind, d)), **out)
 
 
-SIZE = {'elephant': .80, 'warelephant': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74}.get(WHAT.split(':')[-1].split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
+SIZE = {'elephant': .80, 'warelephant': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74, 'matchlockman': .74, 'savar': .76, 'cannon': .76}.get(WHAT.split(':')[-1].split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
 
 
 def settle(rgb, s, sh, lying):

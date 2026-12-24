@@ -1,4 +1,5 @@
 import { Game } from '../../js/game.js';
+import { summon } from '../../js/campaigns.js'; await summon('hydaspes');
 import { AI } from '../../js/ai.js';
 import { freeze, thaw } from '../../js/save.js';
 const [diff, seed, smart] = process.argv.slice(2);

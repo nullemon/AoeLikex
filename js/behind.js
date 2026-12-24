@@ -1,0 +1,57 @@
+// What is chosen stays in sight: where a tree or a building covers a chosen (or pointed at) person, his outline and his ring are drawn over it.
+import { faceOf } from './data.js';
+
+const DARK = 200; // sprites: the body is solid, its shadow is not
+
+export class Behind {
+  constructor(renderer) { this.R = renderer; this.lines = new WeakMap(); this.sheets = [0, 1].map(() => document.createElement('canvas').getContext('2d')); }
+
+  // The rim of a figure, one pixel wide, and a faint body inside it.
+  line(f) {
+    let all = this.lines.get(f.img); if (!all) this.lines.set(f.img, (all = new Map()));
+    const key = f.sx + ',' + f.sy; let c = all.get(key); if (c) return c;
+    if (all.size > 400) all.clear();
+    const w = f.sw + 2, h = f.sh + 2; c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 1, 1, f.sw, f.sh);
+    const px = x.getImageData(0, 0, w, h), d = px.data, solid = new Uint8Array(w * h); for (let k = 0; k < w * h; k++) solid[k] = d[k * 4 + 3] > DARK ? 1 : 0;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const k = j * w + i, rim = !solid[k] && ((i && solid[k - 1]) || (i < w - 1 && solid[k + 1]) || (j && solid[k - w]) || (j < h - 1 && solid[k + w]));
+      d[k * 4] = 255; d[k * 4 + 1] = 250; d[k * 4 + 2] = 232; d[k * 4 + 3] = rim ? 235 : solid[k] ? 70 : 0;
+    }
+    x.putImageData(px, 0, 0); all.set(key, c); return c;
+  }
+  // The picture that may stand before somebody: trees and finished buildings.
+  cover(o) {
+    const S = this.R.sprites;
+    if (o.kind === 'node') return o.type === 'tree' ? S.node(o) : null;
+    if (o.kind === 'strip') return o.n === 3 ? S.building(o.e.type + (o.open ? '_open' : ''), o.e.owner) : null;
+    return o.kind === 'building' && o.built && !o.def.door && !o.def.walkable ? S.building(o.type, o.owner, o.look ?? o.id, o.style) : null;
+  }
+  // list: everything on screen, in the order it was drawn
+  draw(ctx, list, view, time) {
+    const who = list.filter((e) => e.kind === 'unit' && (view.selected.has(e.id) || e === view.hover)); if (!who.length) return;
+    const R = this.R, k = R.k, covers = [], hidden = [], needed = new Set();
+    for (const o of list) { const f = o.kind !== 'unit' && o.kind !== 'ruin' && this.cover(o); if (f && f.pixel) covers.push([o, f, (o.e || o).sx - f.ax / f.pixel, (o.e || o).sy - f.ay / f.pixel, f.sw / f.pixel, f.sh / f.pixel]); }
+    for (const e of who) {
+      let over = false;
+      for (const c of covers) { const [o, , x, y, w, h] = c; if (o.z > e.z && x < e.sx + 24 && x + w > e.sx - 24 && y < e.sy && y + h > e.sy - 40) { needed.add(c); over = true; } }
+      if (over) hidden.push(e);
+    }
+    if (!hidden.length) return;
+    // on a sheet of its own: first what covers them, then of their outlines and rings only what falls on that
+    const [at, up] = this.sheets, W = R.canvas.width, H = R.canvas.height;
+    for (const q of [at, up]) {
+      if (q.canvas.width !== W || q.canvas.height !== H) { q.canvas.width = W; q.canvas.height = H; }
+      q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, W, H); q.setTransform(k, 0, 0, k, R.ox, R.oy);
+    }
+    for (const [o, f] of needed) R.blit(at, f, (o.e || o).sx, (o.e || o).sy);
+    for (const e of hidden) {
+      const f = R.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, time); if (!f.pixel || f.flip) continue;
+      const c = this.line(f);
+      R.ring(up, e, e.owner === 0 ? '#ffffff' : '#ff5a4d', view.selected.has(e.id) ? 0.8 : 0.4);
+      R.blit(up, { img: c, pixel: f.pixel, sx: 0, sy: 0, sw: c.width, sh: c.height, ax: f.ax + 1, ay: f.ay + 1 }, e.sx, e.sy);
+    }
+    at.setTransform(1, 0, 0, 1, 0, 0); at.globalCompositeOperation = 'source-in'; at.drawImage(up.canvas, 0, 0); at.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.85; ctx.drawImage(at.canvas, 0, 0); ctx.restore();
+  }
+}

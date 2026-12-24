@@ -19,7 +19,8 @@ Then open http://localhost:8000 in a browser. It works with mouse and keyboard o
 - `js/game.js`: simulation (orders, combat, economy, fog of war)
 - `js/map.js`: map generation and pathfinding
 - `js/ai.js`: computer opponent: what to save for, which soldiers answer what it has seen, waves, retreats and raids
-- `js/missions.js`: the campaign battles, each with its own armies, landings, goals and closing words
+- `js/campaigns.js`: the list of legends and their chapters, and the progress kept on the device; `js/chapters.js`: choosing them on the start screen
+- `js/missions/`: the battles, a file for each legend, with armies, landings, goals, opening and true story; `kit.js` has what they are built from
 - `js/save.js`: saving and loading
 - `js/bits.js`, `js/fx.js`: small things such as arrows, chips and loads; fire and smoke
 - `js/render.js`, `js/sprites.js`: drawing
