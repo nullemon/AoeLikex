@@ -23,3 +23,80 @@ Buildings can differ inside an age as well. In Age 3 a Chola town should look so
 
 Starting source: Wikipedia, [Architecture of India](https://en.wikipedia.org/wiki/Architecture_of_India), [Mughal architecture](https://en.wikipedia.org/wiki/Mughal_architecture), [Rajput architecture](https://en.wikipedia.org/wiki/Rajput_architecture), [Architecture of Maharashtra](https://en.wikipedia.org/wiki/Architecture_of_Maharashtra). The table is a design plan: each building is checked against photographs and sources before it is modelled.
 
+## The battles
+
+The goal is to cover all major battles of Indian history, each as a playable campaign mission in the age it belongs to. This is the first list. Dates, sides and outcomes were checked on the linked Wikipedia pages; a second source is still needed before a mission is written. "Take care" says what the page itself calls doubtful, so that the narration does not present it as fact.
+
+### Prologue and Age 1: Rival Kingdoms
+
+| Battle | When and where | Sides | Outcome | Take care |
+|---|---|---|---|---|
+| [Ten Kings](https://en.wikipedia.org/wiki/Battle_of_the_Ten_Kings) | c. 14th century BCE, river Ravi | Sudas and the Bharatas against an alliance of tribes | Bharatas won | Known only from the Rigveda; dates and enemies are debated. Earlier than Age 1, so a prologue |
+| [Magadha against the Vajjis](https://en.wikipedia.org/wiki/Magadha%E2%80%93Vajji_war) | 484–468 BCE, Bihar | Ajatashatru of Magadha against the Vajji league | Magadha won | A long war, remembered in Buddhist and Jain traditions |
+| [Hydaspes](https://en.wikipedia.org/wiki/Battle_of_the_Hydaspes) | May 326 BCE, river Jhelum | Porus against Alexander | Alexander won | Numbers differ between ancient writers |
+
+### Age 2: Great Empires
+
+| Battle | When and where | Sides | Outcome | Take care |
+|---|---|---|---|---|
+| [Seleucid war](https://en.wikipedia.org/wiki/Seleucid%E2%80%93Mauryan_War) | 305–303 BCE, Indus valley | Chandragupta Maurya against Seleucus | Treaty; Seleucus gave up land | No ancient author names a clear winner, and there may have been no pitched battle |
+| [Kalinga](https://en.wikipedia.org/wiki/Kalinga_War) | c. 261 BCE, Odisha | Ashoka against Kalinga | Ashoka won | The site is presumed; the numbers of dead are disputed |
+| [Sondani](https://en.wikipedia.org/wiki/Battle_of_Sondani) | 528 CE, near Mandsaur | Yashodharman against Mihirakula of the Hunas | Yashodharman won | The claim comes from his own inscription |
+
+### Age 3: Regional Powers
+
+| Battle | When and where | Sides | Outcome | Take care |
+|---|---|---|---|---|
+| [Narmada](https://en.wikipedia.org/wiki/Battle_of_Narmada) | 618–619, river Narmada | Pulakeshin II against Harsha | Pulakeshin won | Rests mostly on one poetic inscription |
+| [Vatapi](https://en.wikipedia.org/wiki/Battle_of_Vatapi) | 642, Badami | Narasimhavarman I (Pallava) against Pulakeshin II | Pallavas won | Pulakeshin is presumed to have died there |
+| [Umayyad campaigns](https://en.wikipedia.org/wiki/Umayyad_campaigns_in_India) | 711–740, Rajasthan and Gujarat | Indian kingdoms against the Umayyads | Indian kingdoms won | Several battles, not one |
+| [Takkolam](https://en.wikipedia.org/wiki/Battle_of_Takkolam) | 948–949, Tamil Nadu | Rashtrakutas against Cholas | Rashtrakutas won | Accounts differ on details |
+| [Srivijaya expedition](https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya) | 1025–1026, Sumatra and Kedah | Rajendra Chola against Srivijaya | Cholas won | Needs ships in the game |
+| [Kasahrada (Kayadara)](https://en.wikipedia.org/wiki/Battle_of_Kasahrada) | 1178, near Mount Abu | Chaulukyas against Muhammad of Ghor | Chaulukyas won | Some later accounts are unreliable |
+| [First Tarain](https://en.wikipedia.org/wiki/First_Battle_of_Tarain) | 1191, Haryana | Prithviraj Chauhan against Muhammad of Ghor | Prithviraj won | Army sizes are estimates |
+| [Second Tarain](https://en.wikipedia.org/wiki/Second_Battle_of_Tarain) | 1192, Haryana | Muhammad of Ghor against Prithviraj Chauhan | Muhammad won | Army sizes are disputed |
+
+### Age 4: Sultanates and Mughals
+
+| Battle | When and where | Sides | Outcome | Take care |
+|---|---|---|---|---|
+| [Kili](https://en.wikipedia.org/wiki/Battle_of_Kili) | 1299, near Delhi | Alauddin Khalji against the Chagatai Mongols | Delhi won | Army sizes exaggerated in old accounts |
+| [Chittorgarh](https://en.wikipedia.org/wiki/Siege_of_Chittorgarh_(1303)) | 28 January–26 August 1303 | Alauddin Khalji against Ratnasimha | Khalji won | Most modern historians reject the Padmini legend |
+| [Raichur](https://en.wikipedia.org/wiki/Battle_of_Raichur) | 19 May 1520, Karnataka | Krishnadevaraya against Bijapur | Vijayanagara won | The page contradicts itself on the sack of Bijapur |
+| [First Panipat](https://en.wikipedia.org/wiki/First_Battle_of_Panipat) | 21 April 1526 | Babur against Ibrahim Lodi | Babur won | Lodi numbers are only reported |
+| [Khanwa](https://en.wikipedia.org/wiki/Battle_of_Khanwa) | 16 March 1527, Rajasthan | Babur against Rana Sanga | Babur won | Army sizes and the story of a betrayal are disputed |
+| [Second Panipat](https://en.wikipedia.org/wiki/Second_Battle_of_Panipat) | 5 November 1556 | Akbar and Bairam Khan against Hemu | Mughals won | Who killed Hemu is told differently |
+| [Talikota](https://en.wikipedia.org/wiki/Battle_of_Talikota) | 23 January 1565, Karnataka | Deccan sultanates against Vijayanagara | Sultanates won | Exact date and details are debated |
+| [Haldighati](https://en.wikipedia.org/wiki/Battle_of_Haldighati) | 18 June 1576, Rajasthan | Maharana Pratap against Man Singh for Akbar | Mughals won the field | One source gives 21 June; numbers differ |
+| [Pratapgad](https://en.wikipedia.org/wiki/Battle_of_Pratapgad) | 10 November 1659, Maharashtra | Shivaji against Afzal Khan of Bijapur | Marathas won | The page is thinly sourced |
+| [Pavan Khind](https://en.wikipedia.org/wiki/Battle_of_Pavan_Khind) | 1660, near Vishalgad | Baji Prabhu Deshpande against Bijapur | Bijapur won after a last stand | The page rests on one source |
+| [Sinhagad](https://en.wikipedia.org/wiki/Battle_of_Sinhagad) | 4 February 1670, near Pune | Tanaji Malusare against Udaybhan Rathod | Marathas won | Famous details come from a ballad |
+| [Saraighat](https://en.wikipedia.org/wiki/Battle_of_Saraighat) | March 1671, Guwahati | Lachit Borphukan of the Ahoms against the Mughals | Ahoms won | Exact day unknown; a river battle, needs boats |
+
+### Age 5: Company and Resistance
+
+| Battle | When and where | Sides | Outcome | Take care |
+|---|---|---|---|---|
+| [Colachel](https://en.wikipedia.org/wiki/Battle_of_Colachel) | 10 August 1741, far south | Marthanda Varma of Travancore against the Dutch | Travancore won | Sources give different days |
+| [Plassey](https://en.wikipedia.org/wiki/Battle_of_Plassey) | 23 June 1757, Bengal | Siraj-ud-Daulah against Robert Clive | Company won | Mir Jafar plotted with Clive |
+| [Third Panipat](https://en.wikipedia.org/wiki/Third_Battle_of_Panipat) | 14 January 1761 | Marathas against Ahmad Shah Durrani | Durrani won | The losses are heavily disputed |
+| [Buxar](https://en.wikipedia.org/wiki/Battle_of_Buxar) | 22–23 October 1764, Bihar | Mir Qasim, Shuja-ud-Daula and Shah Alam II against the Company | Company won | Casualties differ by source |
+| [Pollilur](https://en.wikipedia.org/wiki/Battle_of_Pollilur_(1780)) | 10 September 1780, Tamil Nadu | Hyder Ali and Tipu Sultan against the Company | Mysore won | None noted |
+| [Seringapatam](https://en.wikipedia.org/wiki/Siege_of_Seringapatam_(1799)) | 5 April–4 May 1799, Mysore | Tipu Sultan against the Company and Hyderabad | Company won | The story of Mir Sadiq being bribed is an allegation |
+| [Assaye](https://en.wikipedia.org/wiki/Battle_of_Assaye) | 23 September 1803, Maharashtra | Scindia and Raghuji II against Arthur Wellesley | Company won | Maratha losses are given as ranges |
+| [Chillianwala](https://en.wikipedia.org/wiki/Battle_of_Chillianwala) | 13 January 1849, Punjab | Sher Singh Attariwalla against Hugh Gough | Both sides claimed victory | Do not name a winner |
+| [Delhi](https://en.wikipedia.org/wiki/Siege_of_Delhi) | 8 June–21 September 1857 | Bahadur Shah II and Bakht Khan against the British | British won | More than 30,000 civilians died; tell it with care |
+| [Jhansi](https://en.wikipedia.org/wiki/Rani_of_Jhansi) | March–April 1858 | Rani Lakshmibai against Hugh Rose | British took the fort; the Rani escaped | Birth year and some stories are uncertain |
+
+### Not settled
+
+- **Bahraich, 1034:** the [page](https://en.wikipedia.org/wiki/Suhaldev) calls Suhaldev a legendary king and doubts that his opponent existed. Only as a told legend, or left out.
+- **Dewair, 1582:** no page of its own was found. It needs another source first.
+- **[Saragarhi](https://en.wikipedia.org/wiki/Battle_of_Saragarhi), 12 September 1897:** 21 Sikh soldiers held a post against thousands. It falls after 1858, where the current plan has narration without battles, so it would be an extra mission.
+- Still to look up: the Anglo-Mysore, Anglo-Maratha and Anglo-Sikh wars beyond the battles above, the campaigns of the Guptas, Rashtrakutas, Palas and Hoysalas, and the later Sikh, Rajput and Jat battles.
+
+### Order of work
+
+1. Finish Age 1: a stronger opponent, saving, and the Hydaspes as the first campaign mission, since Porus, elephants and chariots already fit the units in the game.
+2. Age 2 building set and units, with Kalinga as its first mission.
+3. Ages 3 to 5 in turn. Boats have to be added before Srivijaya and Saraighat.
