@@ -68,3 +68,4 @@ python3 tools/blender/flags.py render-out/flags/out umayyad,ghaznavid,srivijaya,
 python3 tools/blender/bazaar.py render-out/bazaar/out market_a4
 python3 tools/blender/grow.py render-out/moss/grow gate_y_a3
 python3 tools/blender/grow.py render-out/moss/grow gate_x_a2
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land dirt
