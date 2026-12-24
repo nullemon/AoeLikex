@@ -3,7 +3,7 @@
 A pose: x, z the trunk moved ahead and up; pitch (nose up +), roll, yaw; bend: the back rounded (+, hips tucked under) or stretched (-); chest: the chest alone;
   neck: the neck raised (+) or lowered; arch: its upper part curled down (+); head: tilt of the head against the ground, whatever the neck does (nose up +);
   side, tilt: neck turned to the left, head leaning; tail (lifted), swish, ears (left, right): laid back (+) or pricked (-), or a pair (back, turned);
-  long tails: swish at the root, flick at the brush, or tails: turn of every bone; jaw (sideways, open);
+  long tails: swish at the root, flick at the brush, or tails: turn of every bone; flap: the dewlap ahead and sideways; jaw (sideways, open);
   push: for each leg how far its shoulder blade or hip slides up; and for every leg either where its hoof is, counted from its resting place:
   (ahead, lift, toe tipped down, how far folded 0..1), or true directions of its bones (a list). A leg bends itself to reach its hoof, so a planted hoof stays put.
 """
@@ -11,8 +11,9 @@ import math
 import numpy as np
 from mathutils import Matrix, Euler, Vector
 R = math.radians
+import sys; LOOK = 'look' in sys.argv[3:]      # for the quick look also what only the team does
 LEGS = ('FL', 'FR', 'RL', 'RR'); PIVOT = (0., .80)
-_P = dict(x=0., y=0., z=0., pitch=0., roll=0., yaw=0., bend=0., chest=0., neck=0., arch=0., head=0., side=0., tilt=0., tail=0., swish=0., ears=(0., 0.), earturn=(0., 0.), push=(0., 0., 0., 0.), limp=0, spread=(0., 0., 0., 0.), flick=0., tails=None, jaw=(0., 0.), FL=(0, 0, 0, 0), FR=(0, 0, 0, 0), RL=(0, 0, 0, 0), RR=(0, 0, 0, 0))
+_P = dict(x=0., y=0., z=0., pitch=0., roll=0., yaw=0., bend=0., chest=0., neck=0., arch=0., head=0., side=0., tilt=0., tail=0., swish=0., ears=(0., 0.), earturn=(0., 0.), push=(0., 0., 0., 0.), limp=0, spread=(0., 0., 0., 0.), flick=0., tails=None, flap=(0., 0.), jaw=(0., 0.), FL=(0, 0, 0, 0), FR=(0, 0, 0, 0), RL=(0, 0, 0, 0), RR=(0, 0, 0, 0))
 def P(**k): return dict(_P, **k)
 smooth = lambda t: (lambda u: u * u * (3 - 2 * u))(min(1., max(0., t)))
 # folded leg: true directions of the bones when it is drawn up
@@ -68,6 +69,7 @@ def solve(B, p, log=None):
     T['head'] = (p['tilt'], p['head'] - (p['pitch'] + ch + sum(a)) * (1 - .0), sd * .30, None); T['tail0'] = (p['swish'] * .3, -p['tail'], -p['swish'] * .8, None); T['tail1'] = (0, -p['tail'] * .22, -p['swish'] * .4, None)
     if B.tail > 2:
         for i in range(B.tail): T['tail%d' % i] = (p['swish'] * (.55, .30, .10, .05)[i] + p['flick'] * (0, .15, .45, .40)[i], -p['tail'] * (.62, .30, -.30, -.40)[i], 0, None) if p['tails'] is None else (*p['tails'][i], None)
+    if any(p['flap']): T['_sway'] = p['flap']
     if 'jaw' in B.names: T['jaw'] = (p['jaw'][0] * .77, -p['jaw'][1], p['jaw'][0] * .64, None)
     for s, n, e, t in ((1, 'earL', p['ears'][0], p['earturn'][0]), (-1, 'earR', p['ears'][1], p['earturn'][1])): T[n] = (0, e * .55, s * (e * .55 + t), None)
     angles = {}
@@ -195,48 +197,51 @@ def fall(side):
 COW_WALK = {'F': ((41, -34, 22, 19, 44), (33, -48, 3, 1, 34), (25, -56, -21, -25, -8), (25, -54, -9, -56, -74), (32, -43, 17, -46, -60), (38, -34, 32, -10, -20), (41, -31, 31, 17, 20), (41, -32, 25, 22, 40)),
             'R': ((50, -36, 15, 40), (35, -47, 1, 34), (15, -55, -21, -2), (17, -59, -27, -38), (30, -61, -24, -48), (45, -55, -7, -26), (53, -43, 12, 10), (53, -36, 18, 36))}
 def cow_walk(t, pull=0):
-    return P(z=-.016 + .006 * c_(t, .18, 2) - .022 * pull, x=.015 * pull, pitch=.6 * c_(t, .05, 2) - 1.5 * pull, roll=1.3 * c_(t, .20), yaw=.8 * c_(t, .05), bend=1. * c_(t, .30, 2) + 2 * pull, neck=-7 - 13 * pull + (3.2 - pull) * c_(t, .02, 2), arch=3 + 8 * pull, head=-2 - 13 * pull - 2.6 * c_(t, .06, 2),
-             swish=9 * c_(t, .10), flick=-10 * c_(t, .28), ears=(6 + 5 * c_(t, .1, 2), 6 + 5 * c_(t, .15, 2)), side=1.5 * c_(t, .3), push=tuple(.012 * c_(t, a) for a in (.23 + .32, .73 + .32, .32, .82)))
+    # the heavy trunk rolls from side to side, the dewlap and the tail follow late
+    return P(z=-.018 + .006 * c_(t, .18, 2) - .026 * pull, x=.045 * pull, pitch=.6 * c_(t, .05, 2) - 2.6 * pull, roll=2.2 * c_(t, .20), yaw=.4 * c_(t, .05), bend=1. * c_(t, .30, 2) + 2 * pull, neck=-3 - 19 * pull + (3.4 - pull) * c_(t, .02, 2), arch=2 + 9 * pull, head=-2 - 17 * pull - 2.6 * c_(t, .06, 2),
+             swish=9 * c_(t, .10), flick=-10 * c_(t, .28), ears=(4 + 6 * c_(t, .1, 2), 4 + 6 * c_(t, .15, 2)), side=1.8 * c_(t, .3), flap=(.012 * c_(t, .16, 2), .034 * c_(t, .36)), push=tuple(.013 * c_(t, a) for a in (.23 + .32, .73 + .32, .32, .82)))
 TROT_KEYS = {'F': ((44, -28, 26, 24, 48), (34, -47, 3, 0, 50), (24, -58, -26, -30, -6), (22, -58, -18, -76, -98), (30, -46, 16, -90, -118), (40, -32, 42, -44, -62), (45, -24, 40, 12, 4), (45, -24, 32, 28, 34)),
              'R': ((56, -30, 18, 46), (37, -46, 0, 44), (8, -54, -28, -8), (6, -62, -42, -62), (24, -72, -44, -84), (48, -65, -20, -56), (61, -47, 6, -6), (60, -32, 22, 30))}
+TROT_KEYS = {k: tuple(tuple(.62 * a + .38 * b for a, b in zip(p, q)) for p, q in zip(TROT_KEYS[k], COW_WALK[k])) for k in 'FR'}      # low, heavy steps
 def cow_trot(t):
-    # two beats: right fore with left hind, left fore with right hind; between them it is just off the ground
-    return P(z=-.022 - .024 * c_(t, .20, 2), pitch=1.5 + 1. * c_(t, .1, 2), roll=1.2 * c_(t, .2), bend=2.5 * c_(t, .92, 2), neck=9 + 2.5 * c_(t, .30, 2), arch=-2, head=9 + 2 * c_(t, .3, 2), tail=118 + 8 * c_(t, .3, 2), swish=12 * c_(t, .4), flick=16 * c_(t, .6), ears=(30, 30), side=1.5 * c_(t, .3), push=(.010 * c_(t, .72), .010 * c_(t, .22), .01 * c_(t, .22), .01 * c_(t, .72)))
+    # two beats: right fore with left hind, left fore with right hind; it hardly leaves the ground
+    return P(z=-.030 - .017 * c_(t, .22, 2), pitch=.4 + 1. * c_(t, .1, 2), roll=3.2 * c_(t, .2), yaw=.5 * c_(t, .1), bend=2. * c_(t, .92, 2), neck=1 + 3.2 * c_(t, .30, 2), arch=2, head=-1 + 2.4 * c_(t, .34, 2), tail=78 + 8 * c_(t, .3, 2), swish=14 * c_(t, .4), flick=18 * c_(t, .6), ears=(26 + 8 * c_(t, .4, 2), 26 + 8 * c_(t, .4, 2)), side=2.5 * c_(t, .3),
+             flap=(.020 * c_(t, .30, 2), .050 * c_(t, .40)), push=(.012 * c_(t, .72), .012 * c_(t, .22), .012 * c_(t, .22), .012 * c_(t, .72)))
 def cattle_gait(name):
-    if name == 'walk': return Gait(1.02, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .65, 'R': .65}, {'F': -.02, 'R': .03}, COW_WALK, cow_walk, {'F': .040, 'R': .034}, 12)
-    if name == 'pull': return Gait(.88, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .68, 'R': .69}, {'F': -.045, 'R': .0}, COW_WALK, lambda t: cow_walk(t, 1), {'F': .036, 'R': .030}, 12)
-    if name == 'trot': return Gait(1.72, {'RL': 0., 'FR': .015, 'RR': .5, 'FL': .515}, {'F': .39, 'R': .42}, {'F': -.055, 'R': .02}, TROT_KEYS, cow_trot, {'F': .075, 'R': .065}, 12)
+    if name == 'walk': return Gait(.98, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .65, 'R': .65}, {'F': -.02, 'R': .03}, COW_WALK, cow_walk, {'F': .040, 'R': .034}, 12)
+    if name == 'pull': return Gait(.88, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .68, 'R': .69}, {'F': -.065, 'R': -.025}, COW_WALK, lambda t: cow_walk(t, 1), {'F': .036, 'R': .030}, 12)
+    if name == 'trot': return Gait(1.36, {'RL': 0., 'FR': .02, 'RR': .5, 'FL': .52}, {'F': .45, 'R': .47}, {'F': -.045, 'R': .02}, TROT_KEYS, cow_trot, {'F': .062, 'R': .052}, 12)
 
 
-CALM_COW = dict(FL=(.03, 0, 0, 0), FR=(-.04, 0, 0, 0), RL=(-.06, 0, 0, 0), RR=(.05, 0, 0, 0), z=-.006, neck=2, head=1, arch=2)
+CALM_COW = dict(FL=(.03, 0, 0, 0), FR=(-.04, 0, 0, 0), RL=(-.06, 0, 0, 0), RR=(.05, 0, 0, 0), z=-.006, neck=0, head=0, arch=2)
 def K_(**k): return P(**{**CALM_COW, **k})
 # 0 calm; 1, 2 chewing; 3, 4 the head goes round to the left, 5, 6 to the right; 7, 8 ears; 9-11 the tail swings; 12 the head lowered
-COW_STAND = [K_(), K_(jaw=(9, 5)), K_(jaw=(-8, 9)), K_(side=26, neck=3), K_(side=56, neck=4, tilt=3), K_(side=-24, neck=3), K_(side=-54, neck=4, tilt=-3), K_(ears=(48, 0), earturn=(20, 0), tilt=4), K_(ears=(0, 48), earturn=(0, 20), tilt=-4),
-             K_(swish=34, flick=30), K_(swish=-10, flick=-46), K_(swish=-38, flick=-24, tail=14), K_(neck=-14, head=-8, arch=6, ears=(16, 16))]
+COW_STAND = [K_(), K_(jaw=(9, 5)), K_(jaw=(-8, 9)), K_(side=26, neck=2), K_(side=56, neck=3, tilt=3), K_(side=-24, neck=2), K_(side=-54, neck=3, tilt=-3), K_(ears=(48, 0), earturn=(20, 0), tilt=4), K_(ears=(0, 48), earturn=(0, 20), tilt=-4),
+             K_(swish=34, flick=30), K_(swish=-10, flick=-46), K_(swish=-38, flick=-24, tail=14), K_(neck=-15, head=-8, arch=6, ears=(16, 16))]
 COW_STAND_PLAY = (0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 7, 2, 1, 0, 0,  0, 0, 3, 4, 4, 4, 4, 4, 4, 4, 3, 0, 0, 0, 0, 0,  0, 0, 5, 6, 6, 6, 6, 6, 6, 6, 5, 0, 0, 0, 0, 0,  0, 9, 10, 11, 10, 9, 0, 0, 0, 8, 0, 8, 0, 0, 0, 0,  0, 0, 12, 12, 12, 7, 12, 12, 12, 12, 0, 1, 2, 2, 1, 0)
-FEED_COW = dict(FL=(.150, 0, -3, 0), FR=(-.115, 0, 14, .10), RL=(-.06, 0, 0, 0), RR=(.05, 0, 0, 0), x=.01, z=-.050, pitch=-6, chest=-7, neck=-112, arch=-14, head=-24, push=(.040, .035, 0, 0), ears=(12, 12))
+FEED_COW = dict(FL=(.150, 0, -3, 0), FR=(-.115, 0, 14, .10), RL=(-.06, 0, 0, 0), RR=(.05, 0, 0, 0), x=.01, z=-.075, pitch=-7, chest=-8, neck=-88, arch=-14, head=-18, push=(.040, .035, 0, 0), ears=(12, 12))
 def F_(**k): return P(**{**FEED_COW, **k})
-COW_GRAZE = [F_(), F_(neck=-107, head=-12, side=6, jaw=(6, 8)), F_(neck=-109, head=-18, side=15, ears=(36, 6), jaw=(-5, 10)), F_(neck=-111, head=-21, side=-12, swish=34, flick=28), F_(neck=-110, head=-20, side=-9, swish=-30, flick=-44, jaw=(5, 8), ears=(6, 36)), blend(K_(), F_(), .30), blend(K_(), F_(), .68)]
+COW_GRAZE = [F_(), F_(neck=-83, head=-12, side=6, jaw=(6, 8)), F_(neck=-85, head=-18, side=15, ears=(36, 6), jaw=(-5, 10)), F_(neck=-87, head=-21, side=-12, swish=34, flick=28), F_(neck=-86, head=-20, side=-9, swish=-30, flick=-44, jaw=(5, 8), ears=(6, 36)), blend(K_(), F_(), .30), blend(K_(), F_(), .68)]
 # drinking: forelegs a little apart, muzzle stretched to the water, now and then lifted
-WATER = dict(FEED_COW, FL=(.10, 0, 0, 0), FR=(.05, 0, 0, 0), spread=(5, 5, 0, 0), z=-.060, x=.03, neck=-108, arch=-16, head=-8, ears=(4, 4))
+WATER = dict(FEED_COW, FL=(.10, 0, 0, 0), FR=(.05, 0, 0, 0), spread=(5, 5, 0, 0), z=-.085, x=.03, neck=-86, arch=-14, head=-6, ears=(4, 4))
 def W_(**k): return P(**{**WATER, **k})
-COW_DRINK = [W_(), W_(neck=-106.5, jaw=(0, 5), ears=(30, 30)), W_(swish=32, flick=28, jaw=(0, 3)), W_(neck=-78, arch=-14, head=-4, jaw=(6, 8)), blend(K_(), W_(), .30), blend(K_(), W_(), .66)]
+COW_DRINK = [W_(), W_(neck=-84.5, jaw=(0, 5), ears=(30, 30)), W_(swish=32, flick=28, jaw=(0, 3)), W_(neck=-55, arch=-10, head=-2, jaw=(6, 8)), blend(K_(), W_(), .30), blend(K_(), W_(), .66)]
 COW_DRINK_PLAY = (0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,  0, 0, 1, 0, 2, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0,  0, 0, 1, 0, 0, 1, 0, 3, 3, 3, 3, 3, 0, 0, 1, 0)
 # lying down: first the knees, then the quarters; then it rests on its breast and one hip, the forelegs folded under it, both hind legs out to one side, and chews.
 # Getting up is the same backwards, quarters first, as all cattle do.
 UNDER = dict(FL=[28, -62, 85, -96, -112], FR=[30, -58, 82, -94, -110], RL=[42, -68, 80, 74], RR=[56, -74, 84, 80])
-LAID = dict(z=-.46, pitch=1.5, roll=9, bend=5, neck=1, arch=4, head=1, push=(.075, .075, .02, .02), spread=(3, 5, 34, -26), limp=1, tails=[(4, 14, 0), (8, 10, 0), (28, -30, 0), (30, -40, 0)], **UNDER)
+LAID = dict(z=-.46, pitch=1.5, roll=9, bend=5, neck=16, arch=2, head=4, push=(.075, .075, .02, .02), spread=(3, 5, 34, -26), limp=1, tails=[(4, 14, 0), (8, 10, 0), (28, -30, 0), (30, -40, 0)], **UNDER)
 def L_(**k): return P(**{**LAID, **k})
 KNEEL = P(z=-.165, x=.0, pitch=-13, chest=-4, bend=5, neck=8, head=0, FL=[34, -34, 40, -84, -100], FR=[36, -40, 47, -80, -98], RL=(.03, 0, 0, 0), RR=(.10, 0, 0, 0), swish=8, push=(.03, .03, 0, 0), ears=(14, 14))
-SINK = P(z=-.385, x=.0, pitch=-4, roll=4, bend=9, neck=5, head=0, FL=[30, -58, 80, -94, -110], FR=[32, -55, 78, -92, -108], RL=(.17, 0, 4, .9), RR=(.25, 0, 4, .9), push=(.06, .06, 0, 0), spread=(3, 5, 12, -4), swish=8, ears=(16, 16))
+SINK = P(z=-.345, x=.0, pitch=-9, roll=4, bend=9, neck=5, head=0, FL=[30, -58, 80, -94, -110], FR=[32, -55, 78, -92, -108], RL=(.08, 0, 0, 1), RR=(.15, 0, 0, 1), push=(.06, .06, 0, 0), spread=(3, 5, 12, -4), swish=8, ears=(16, 16))
 # 0 at rest; 1, 2 chewing; 3, 4 looks round; 5 ear; 6 asleep with the head laid back along the flank; 7 half way there; 8, 9 going down
-COW_LIE = [L_(), L_(jaw=(9, 5)), L_(jaw=(-8, 9)), L_(side=26, neck=3), L_(side=-40, neck=3), L_(ears=(48, 0), earturn=(20, 0), tilt=4), L_(side=115, neck=-110, arch=0, head=-35, ears=(26, 26)), L_(side=66, neck=-45, arch=4, head=-12, ears=(16, 16)), KNEEL, SINK]
+COW_LIE = [L_(), L_(jaw=(9, 5)), L_(jaw=(-8, 9)), L_(side=26, neck=17), L_(side=-40, neck=17), L_(ears=(48, 0), earturn=(20, 0), tilt=4), L_(side=112, neck=-52, arch=0, head=-30, ears=(26, 26)), L_(side=66, neck=-22, arch=4, head=-12, ears=(16, 16)), KNEEL, SINK]
 COW_LIE_PLAY = (0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 5, 0,  0, 1, 2, 2, 1, 5, 2, 5, 1, 2, 2, 1, 2, 2, 1, 0,  0, 3, 3, 3, 3, 3, 3, 0, 0, 4, 4, 4, 4, 5, 0, 0,  0, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 0)
 
 
 def cattle_moves(name):
     M = dict(stand=COW_STAND, graze=COW_GRAZE, drink=COW_DRINK, lie=COW_LIE) if name != 'oxteam' else dict(stand=COW_STAND[:3])
-    for g in ('walk', 'trot') if name[:3] == 'cow' else ('walk', 'trot', 'pull') if name == 'ox' else ('pull',): G_ = cattle_gait(g); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
+    for g in ('walk', 'trot') if name[:3] == 'cow' else ('walk', 'trot', *(('pull',) if LOOK else ())) if name == 'ox' else ('pull',): G_ = cattle_gait(g); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
     return M, dict(stand=COW_STAND_PLAY, graze=GRAZE_PLAY, drink=COW_DRINK_PLAY, lie=COW_LIE_PLAY)
 
 
