@@ -12,3 +12,4 @@ python3 tools/blender/hurt.py render-out/hurt/out house2_a4
 python3 tools/blender/hurt.py render-out/hurt/out tower_a4
 python3 tools/blender/hurt.py render-out/hurt/out storehouse_a4
 python3 tools/blender/hurt.py render-out/hurt/out house2
+python3 tools/blender/hurt.py render-out/hurt/out elephantpen_a4
