@@ -119,7 +119,8 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - Headings and buttons use our stone-cut capitals (`glyphs_title.py`); the name of the game and the banners are solid ridged gold (`letters.py`), centred by eye, with a cast shadow.
 
 ## Animals (owner, 24 December)
-- **All animals of the land are friends.** Nobody can select, attack, hunt or eat them: not the player, not the computer. No meat, no hunting, no butcher, no selling of cattle or hides, no dead cow or peacock anywhere. Food comes from berries, fields and the market. Animals run from a fight and are never hit.
+- **Sacred animals are never harmed**: cow, ox, bull, buffalo, peacock and peahen, langur; and, to be on the safe side, blackbuck, dog and the wild birds. Nobody can select, attack, hunt or eat them, neither the player nor the computer. No beef, no cattle or cowhide for sale, no dead cow or peacock anywhere. They run from a fight and are never hit.
+- **Other animals may be food**, as the owner said: deer (chital, the spotted deer, not the blackbuck), sheep, goats, hens.
 - Oxen that draw a cannon or cart are never killed: they are led or run away. Horses and elephants of an army are soldiers and can fall in battle.
 - `tools/blender/life.py` makes the pictures (`assets/sprites/life.json`, `life_*.png`), `js/life.js` lets them graze, walk, fly and scatter. They are only for the eye and ear: rules and saves know nothing of them. An animal without pictures simply stays away.
 - Their calls are in `js/audio.js`: soft, only near the view, silent in a fight, quieter than voices.
