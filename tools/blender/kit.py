@@ -73,7 +73,7 @@ def install():
     done = []
     def edit(m):
         for j in sorted(glob.glob(os.path.join(OUT, '*.json'))):
-            d = json.load(open(j)); n = os.path.basename(j)[:-5]; shutil.copy(os.path.join(OUT, n + '.png'), SPR); m.setdefault(d['group'], {})[n[:-5] if d['group'] in ('falls', 'hurts', 'rises') else n] = d['entry']; done.append(n)
+            d = json.load(open(j)); n = os.path.basename(j)[:-5]; shutil.copy(os.path.join(OUT, n + '.png'), SPR); m.setdefault(d['group'], {})[n[:-5] if d['group'] in ('falls', 'hurts', 'rises', 'grows', 'wilds') else n] = d['entry']; done.append(n)
     manifest(edit); print('installed', *done)
 
 
