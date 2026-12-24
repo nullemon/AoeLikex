@@ -79,3 +79,4 @@ DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land 
 DENS=2 THREADS=4 SAMPLES=5 python3 tools/blender/river.py render-out/land water 0 3
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land plants 0 1
 DENS=2 THREADS=4 SAMPLES=5 python3 tools/blender/river.py render-out/land water 4 7
+DENS=2 THREADS=4 SAMPLES=5 python3 tools/blender/river.py render-out/land water 8 11
