@@ -108,3 +108,4 @@ python3 tools/blender/grow.py render-out/moss/wild tower_fall
 python3 tools/blender/grow.py render-out/moss/wild house2_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild house_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild house3_fall
+python3 tools/blender/grow.py render-out/moss/wild house2_a4_fall
