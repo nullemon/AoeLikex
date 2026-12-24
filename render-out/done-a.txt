@@ -72,3 +72,4 @@ python3 tools/blender/stages.py render-out/st tree3
 python3 tools/blender/rise.py render-out/rise3 house2_a3
 python3 tools/blender/rise.py render-out/rise3 house_a3
 python3 tools/blender/rise.py render-out/rise3 house3_a3
+python3 tools/blender/rise.py render-out/rise3 storehouse_a3
