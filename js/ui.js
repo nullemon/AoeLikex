@@ -1,7 +1,7 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { TREE_NAMES } from './flora.js';
 
 const $ = (id) => document.getElementById(id);
@@ -295,7 +295,7 @@ export class UI {
       const men = g.ents.filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
       const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; now.work = many(work, 'villager'); now.men = many(men.length - work, 'soldier');
       html = `<div class="card realm"><button class="portrait" type="button" data-act="${hall ? 'home' : 'folk'}" data-arg="${king ? king.type : ''}" aria-label="${hall ? 'Go to the Royal Hall' : 'Select the king'}">${hall || !king ? pic('building', 'town') : pic('unit', king.type)}</button>` +
-        `<div class="meta"><h3>${esc((g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[0])}</h3><div class="stat">Age ${a.roman}</div>${work ? '<div class="stat" data-v="work"></div>' : ''}<div class="stat" data-v="men"></div></div></div>`;
+        `<div class="meta"><h3>${esc((g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[0])}</h3><div class="stat">${a.name}</div>${work ? '<div class="stat" data-v="work"></div>' : ''}<div class="stat" data-v="men"></div></div></div>`;
     } else if (!first) {
       html = '';
     } else if (sel.length > 1) {
@@ -317,14 +317,14 @@ export class UI {
       else {
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`);
-        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', d.atk) : '') + num('Armour', bld ? armorOf(e.type, its) : d.armor || 0) + (d.range > 1 ? num('Range', d.range) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', d.atk) : '') + num('Armour', bld ? armorOf(e.type, its) : d.armor || 0) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + (bld && volleyOf(e.type, its) > 1 ? num('Arrows', volleyOf(e.type, its)) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
         else if (d.sacred) html += stat('extra', 'Keep enemies away. It cannot be harmed.');
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your own people' : 'Shut to you until it is broken');
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
-        else if (e.type === 'town' && e.owner === 0) html += stat('extra', `Age ${AGES[g.players[0].age].roman}: ${AGES[g.players[0].age].name}`);
+        else if (e.type === 'town' && e.owner === 0) html += stat('extra', AGES[g.players[0].age].name);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
         else if (d.pop) html += stat('extra', `Supports ${d.pop} people`);
       }

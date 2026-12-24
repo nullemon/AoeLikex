@@ -232,3 +232,13 @@ def jetty():
     for x in (.3, 1.9, 3.5, 5.0):
         for y in (-.68, .68): rod((x, y, -1.2), (x + rnd.uniform(-.05, .05), y, .62 + rnd.random() * .5), .055, W)
         rod((x, -.75, .42), (x, .75, .42), .05, W)
+
+
+def kiosk():
+    """A watch pavilion for a tower: eight pillars with brackets under two roofs of stone slabs and a gilded pot, 3 wide."""
+    S = Stone(); X = 1.45; S.course(0, 0, X + .2, X + .2, [(0, 0), (.08, .1), (0, .3)], GR, .6); flat(S, -X, X, -X, X, .3, GR, .6)
+    for x in (-1, 0, 1):
+        for y in (-1, 0, 1):
+            if x or y: a, b = x * (X - .15), y * (X - .15); S.lathe(a, b, .3, [(0, .17), (.2, .17)], GR, 4); S.lathe(a, b, .5, [(0, .11), (.7, .13), (1.2, .10)], GR, 8); S.lathe(a, b, 1.7, [(0, .13), (.14, .30), (.3, .34)], GR, 4)
+    S.course(0, 0, X, X, [(0, .3), (.06, .8), (.12, .8)], GR, .5, .1, 'SENW'); T3.slabs(S, 0, 0, X + .65, X + .65, .9, .9, 2.0, 2.6, 3, .5, GR); S.wall(0, 0, .8, .8, 2.55, 3.0, GR, .3, .5, 'SENW'); T3.slabs(S, 0, 0, 1.25, 1.25, .25, .25, 3.0, 3.7, 3, .4, GR)
+    S.lathe(0, 0, 3.65, [(0, .26), (.08, .34), (.24, .40), (.42, .30), (.5, .14), (.6, .18), (.72, .08), (1.0, .01)], ['#c8922e'], 16); S.done()
