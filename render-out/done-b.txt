@@ -66,3 +66,4 @@ python3 tools/blender/pratap.py render-out/pratap/fin supplycart:4
 python3 tools/blender/flags.py render-out/flags/out pandya,harsha,chalukya,pallava,rashtrakuta
 python3 tools/blender/flags.py render-out/flags/out yadava,kashmir,sindh,gahadavala,kamarupa
 python3 tools/blender/pratap.py render-out/pratap/fin supplycart:7
+python3 tools/blender/hurt.py render-out/hurt/out2 elephantpen
