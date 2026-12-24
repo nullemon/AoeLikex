@@ -16,7 +16,7 @@ import numpy as np
 SR, SA = 32000, 146.83                 # samples a second; the tonic
 OUT = os.environ.get('MUSIC_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'music')
 TAIL = 5.0
-MODES = {'home': (1, 9/8, 5/4, 4/3, 3/2, 5/3, 9/5), 'dawn': (1, 9/8, 5/4, 3/2, 5/3), 'plain': (1, 9/8, 6/5, 4/3, 3/2, 5/3, 9/5), 'dread': (1, 16/15, 6/5, 4/3, 3/2, 8/5, 9/5), 'war': (1, 6/5, 4/3, 3/2, 9/5)}
+MODES = {'royal': (1, 16/15, 5/4, 4/3, 3/2, 8/5, 15/8), 'home': (1, 9/8, 5/4, 4/3, 3/2, 5/3, 9/5), 'dawn': (1, 9/8, 5/4, 3/2, 5/3), 'plain': (1, 9/8, 6/5, 4/3, 3/2, 5/3, 9/5), 'dread': (1, 16/15, 6/5, 4/3, 3/2, 8/5, 9/5), 'war': (1, 6/5, 4/3, 3/2, 9/5)}
 
 
 class Piece:
@@ -168,6 +168,20 @@ class Song(Piece):
                 line = []; at += q[1]; b0 = at
             else: line.append((s.hz(q[0]) * 2. ** octave, q[1] * s.beat)); at += q[1]
 
+    def blow(s, notes, at, vol):
+        """Long trumpets on the tune, a second pair an octave below."""
+        for q in notes:
+            if q[0] is not None: f = s.hz(q[0]); s.put(s.horn(f, q[1] * s.beat + .12, .75, .35, .03), at, vol, -.3, 1.4); s.put(s.horn(f / 2 if q[0] > 3 else f, q[1] * s.beat + .12, .6, .35, .03), at, vol * .6, .35, 1.4)
+            at += q[1]
+
+    def pound(s, start, end, blows, vol=.6, every=4):
+        """The great drums: (beat within the round, loudness, deep or not)."""
+        b = start
+        while b < end - 1e-6:
+            for at, v, d in blows:
+                if b + at < end - 1e-6: s.put(s.war(1.12 if d else .84), b + at, vol * v, -.08 if d else .14, .9)
+            b += every
+
     def thrice(s, notes, at, vol=.5):
         """The closing phrase three times running, the last note falling on the first beat."""
         for k in range(3): s.sing(notes, at, vol, .15); s.follow(notes, at, vol * .8, busy=False); s.put(s.hand('X'), at, .5); at += sum(q[1] for q in notes)
@@ -212,16 +226,12 @@ def court():        # the king rides out
     A = [(0, 1), (0, .5), (1, .5), (2, 1), (4, 1), (5, 1.5, 'shake'), (4, .5), (2, 2), (3, 1, 'kan'), (2, .5), (1, .5), (2, 1), (4, 1), (1, 2, 'shake'), (0, 1.5), (_, .5)]
     B = [(7, 1.5), (6, .5), (5, 1), (4, 1), (6, 1.5, 'shake'), (5, .5), (4, 2, 'sway'), (3, .5), (4, .5), (5, 1), (4, .5), (3, .5), (2, 1), (1, 1, 'kan'), (2, .5), (1, .5), (0, 1.5, 'glide'), (_, .5)]
 
-    def blow(notes, at, vol):
-        for q in notes:
-            if q[0] is not None: f = s.hz(q[0]); s.put(s.horn(f, q[1] * s.beat + .12, .75, .35, .03), at, vol, -.3, 1.4); s.put(s.horn(f / 2 if q[0] > 3 else f, q[1] * s.beat + .12, .6, .35, .03), at, vol * .6, .35, 1.4)
-            at += q[1]
     s.put(s.horn(SA * 1.5, 3.6, .4, 1.4), 0, .30, -.4, 2); s.put(s.horn(SA * 2, 3.4, .4, 1.4), 3.5, .28, .4, 2)
-    s.beats('D...D...D.T.DTTT', 4, 8, .7, .4); blow(A, 8, .26); s.follow(A, 8, .34); s.sing(B, 24, .50, .2); s.follow(B, 24, .38)
-    s.sung(A, 40, .48, 'men', 'a', 0, 7); s.follow(A, 40, .34); s.sing(A, 40, .30, .3); blow(B, 56, .22); s.sing(B, 56, .42, .2); s.follow(B, 56, .34); s.sung(B, 56, .34, 'men', 'a', 0)
+    s.beats('D...D...D.T.DTTT', 4, 8, .7, .4); s.blow(A, 8, .26); s.follow(A, 8, .34); s.sing(B, 24, .50, .2); s.follow(B, 24, .38)
+    s.sung(A, 40, .48, 'men', 'a', 0, 7); s.follow(A, 40, .34); s.sing(A, 40, .30, .3); s.blow(B, 56, .22); s.sing(B, 56, .42, .2); s.follow(B, 56, .34); s.sung(B, 56, .34, 'men', 'a', 0)
     end = s.thrice([(4, .5), (5, .5), (4, .5), (3, .5), (2, .5), (1, .5), (0, 1), (_, 0)], 72, .5) + 0; assert end == 84
     s.beats('X.tTN.tT D.D.NtTt', 8, 72, .60); s.beats('X.X.X.TT X.TTXTXT', 72, 84, .6); s.beats('X.tTN.tT D.DTNtTT', 84, 100, .66)
-    blow(A, 84, .26); s.sing(A, 84, .44, .2); s.follow(A, 84, .34); s.sung(A, 84, .42, 'men', 'a', 0, 7); s.sung(A, 84, .30)
+    s.blow(A, 84, .26); s.sing(A, 84, .44, .2); s.follow(A, 84, .34); s.sung(A, 84, .42, 'men', 'a', 0, 7); s.sung(A, 84, .30)
     for b in range(8, 100, 2): s.put(s.war(), b, .50 if b % 8 == 0 else .28, -.05, .9); s.put(s.tala(b % 8 == 0), b, .55, .4)
     s.put(s.war(), 100, .8); s.put(s.tala(), 100, 1, .3); s.put(s.horn(SA * 1.5, 3.6, .4, 1.4), 100, .28, .3, 2); s.harp('0+4+7', 100, .5, dur=5); s.sing([(4, 1), (2, 1, 'kan'), (1, 1), (0, 4, 'meend')], 102, .30); return s
 
@@ -240,7 +250,50 @@ def ages():         # out of the far past: men on three tones, as the oldest rec
     s.sung([(0, 3), (-1, 1), (0, 4)], 72, .34, 'men', 'o', 0); s.harp('4 . 3 . 2 . 1 . 0', 73, .36, -.2, dur=4); s.sing([(4, 1, 'kan'), (2, 1), (0, 4, 'meend')], 77, .30, .3); return s
 
 
-title = ganga
+def banners():      # strong, the first: the host gathers under its banners. One bold tune, handed from harp to trumpets to everyone
+    s = Song('plain', .48, 160, 31, .32)
+    H = [(0, .75), (0, .25), (2, .5), (3, .5), (4, 1.5, 'shake'), (3, .5), (4, .5), (6, .5), (4, .5), (3, .5), (2, 1), (3, 1, 'kan'), (0, .75), (0, .25), (2, .5), (3, .5), (4, 1), (6, 1), (7, 2.5, 'shake'), (6, .5), (4, 1)]
+    K = [(7, .75), (7, .25), (8, .5), (7, .5), (6, 1.5, 'shake'), (4, .5), (6, .5), (4, .5), (3, .5), (2, .5), (3, 1), (4, 1, 'kan'), (2, .75), (3, .25), (4, .5), (3, .5), (2, .5), (1, .5), (-1, 1), (0, 3.5, 'glide'), (_, .5)]
+    C = [(4, 3, 'shake'), (6, 1), (7, 3, 'sway'), (8, 1), (9, 2, 'shake'), (8, 1), (7, 1), (6, 2), (7, 1.5), (_, .5), (9, 2.5, 'sway'), (8, .5), (7, 1), (8, 1.5), (7, .5), (6, 1), (4, 1), (6, 1), (4, 1), (3, 1), (2, 1), (4, 3.5, 'shake'), (_, .5)]
+    beat = ((0, 1, 1), (.75, .55, 0), (1.5, .7, 1), (2.5, .85, 1), (3, .5, 0), (3.5, .6, 0)); step = ((0, 1, 1), (1.5, .55, 0), (2, .8, 1), (3.5, .55, 0))
+    s.pound(0, 16, beat, .52); s.put(s.horn(SA * 1.5, 3.4, .42, 1.2), 4, .26, -.4, 2); s.put(s.horn(SA * 2, 3.4, .42, 1.2), 10, .26, .4, 2)
+    riff = '0 0 4 0 3 0 2 1'      # the harp's galloping ground, under almost everything
+    for b in [*range(8, 64, 4), *range(104, 148, 4)]: s.harp(riff if b % 8 == 0 else '0 0 4 0 6 4 3 2', b, .40, .28, SA / 2, 1.2)
+    for b in range(64, 96, 4): s.harp('0 4 7 4 0 4 6 4', b, .32, .28, SA / 2, 1.6)
+    s.follow(H, 16, .52, busy=False); s.sing(H, 16, .36, .2); s.pound(16, 32, step, .46); s.beats('D.tNN.tt G.tNN.tN', 16, 32, .60)
+    s.blow(H, 32, .27); s.sung(H, 32, .46, 'men', 'a', 0, 7); s.follow(H, 32, .30, busy=False); s.sing(K, 48, .50, .2); s.sung(K, 48, .44, 'men', 'a', 0, 7); s.follow(K, 48, .34, busy=False); s.blow(K[-9:], 56, .20)
+    s.pound(32, 64, beat, .58); s.beats('X.tTN.tT D.DTNtTt', 32, 64, .62)
+    s.sung(C, 64, .50, 'women', 'a', 1, 6); s.sing(C, 64, .44, .25); s.sung([(0, 7.5), (_, .5), (-1, 7.5), (_, .5), (0, 7.5), (_, .5), (4, 7.5), (_, .5)], 64, .34, 'men', 'o', 0); s.pound(64, 96, step, .46); s.beats('D.tNtNtt G.tNtNTT', 64, 96, .56)
+    call = [(0, .5), (2, .5), (3, .5), (4, 2, 'shake'), (_, .5)]; s.blow(call, 96, .28); s.blow([(4, .5), (6, .5), (7, .5), (7, 2, 'shake'), (_, .5)], 100, .28)      # trumpets call, all drums answer
+    for b in (98, 102): [s.put(s.war(1.1 if k % 2 else .86), b + k * .25, .34 + .05 * k, .1, .9) for k in range(8)]; s.beats('XTTTXTTT', b, b + 2, .8)
+    for q, b in ((H, 104), (K, 120)): s.blow(q, b, .28); s.sing(q, b, .50, .2); s.sung(q, b, .46, 'men', 'a', 0, 7); s.sung(q, b, .36, 'women', 'a', 1); s.follow(q, b, .32, busy=False)
+    s.pound(104, 136, beat, .66); s.beats('X.tTN.TT D.DTXtTT', 104, 136, .70)
+    fall = [(4, .5), (6, .5), (4, .5), (3, .5), (2, .5), (3, .5), (0, 1)]; end = s.thrice(fall, 136, .52)
+    for k in range(3): s.blow(fall, 136 + 4 * k, .20 + .04 * k); s.sung(fall, 136 + 4 * k, .40, 'men', 'a', 0, 7); s.pound(136 + 4 * k, 140 + 4 * k, ((0, 1, 1), (.5, .6, 0), (1, .8, 1), (1.5, .6, 0), (2, .8, 1), (3, 1.1, 1)), .60)
+    s.put(s.war(1.2), end, 1.); s.put(s.hand('X'), end, .7); s.put(s.tala(), end, 1.3, .3); s.blow([(0, 5)], end, .30); s.blow([(4, 5)], end, .20); s.harp('0+4+7', end, .5, dur=5); s.sung([(0, 5)], end, .5, 'men', 'a', 0, 7)
+    for b in range(16, 136, 2): s.put(s.tala(b % 8 == 0), b, .55, .42)
+    for b in np.arange(32, 136, 1.): s.put(s.rim(), b + .5, .26, .3, .4)
+    s.pound(end + 4, 160, ((0, .5, 1), (2, .4, 1)), .5); return s
+
+
+def tuskers():      # strong, the second: the king's elephants. Heavy and slow, in the scale with the half steps, then twice as fast
+    s = Song('royal', .60, 132, 37, .38); s.drone(0, 128, 4, .40)
+    E = [(0, 2), (1, .5, 'kan'), (0, .5), (2, 1), (3, 1.5, 'shake'), (2, .5), (1, 1, 'sway'), (0, 1), (2, 1), (3, 1), (4, 2, 'sway'), (5, 1.5, 'shake'), (4, .5), (3, .5), (2, .5), (1, .5), (0, .5)]
+    F = [(4, 2), (5, 1, 'sway'), (4, 1), (7, 2.5, 'meend'), (6, .5), (5, 1), (4, 1), (3, 1), (2, 1.5, 'shake'), (1, .5), (0, 3.5, 'meend'), (_, .5)]
+    tread = ((0, 1.1, 1), (1, .35, 0), (2, .85, 1), (3, .35, 0), (3.5, .45, 0)); run = ((0, 1.1, 1), (.5, .4, 0), (1, .6, 0), (1.5, .75, 1), (2, .9, 1), (2.75, .5, 0), (3, .7, 1), (3.5, .6, 0))
+    s.put(s.horn(SA * 1.5, 4.2, .42, 1.6), .5, .32, -.45, 2.2); s.put(s.horn(SA * 2, 4.4, .42, 1.6), 5, .30, .45, 2.2)
+    s.pound(0, 56, tread, .62); s.blow(E, 8, .28); s.sung(E, 8, .46, 'men', 'o', 0, 7); s.beats('D...N...G..tN...', 8, 24, .5)
+    s.blow(E, 24, .24); s.sung(E, 24, .50, 'men', 'a', 0, 7); s.sing(E, 24, .50, .2); s.follow(E, 24, .36); s.beats('D..tN.tt G.tTN.t.', 24, 40, .58)
+    s.sing(F, 40, .52, .2); s.sung(F, 40, .46, 'women', 'a', 1, 6); s.sung(F, 40, .40, 'men', 'a', 0); s.follow(F, 40, .34); s.blow([(0, 3.5), (_, .5), (3, 3.5), (_, .5), (4, 3.5), (_, .5), (0, 3.5)], 40, .20); s.beats('D.tDN.tt G.tTN.TT', 40, 56, .62)
+    # the dust settles: one flute, one harp; then the drums come back from far off
+    s.sing(F, 56, .50, .1); s.follow(F, 56, .32); s.pound(56, 68, ((0, .6, 1),), .4); [s.put(s.war(1.1 if k % 4 else .9), 68 + k * .25, .08 + .036 * k, .1, 1.) for k in range(16)]; s.beats('DtNtDtNtXTXTXXXX', 68, 72, .7, .4)
+    for q, b in ((E, 72), (F, 88)): s.blow(q, b, .28); s.sing(q, b, .50, .2); s.sung(q, b, .48, 'men', 'a', 0, 7); s.sung(q, b, .38, 'women', 'a', 1); s.follow(q, b, .34)
+    s.pound(72, 104, run, .66); s.beats('X.tTNtTT D.DTNtTT', 72, 104, .70)
+    fall = [(4, .5), (5, .5), (4, .5), (3, .5), (2, .5), (1, .5), (0, 1)]; end = s.thrice(fall, 104, .54)
+    for k in range(3): s.blow(fall, 104 + 4 * k, .20 + .04 * k); s.sung(fall, 104 + 4 * k, .42, 'men', 'a', 0, 7); s.pound(104 + 4 * k, 108 + 4 * k, run, .52 + .05 * k)
+    s.put(s.war(1.25), end, 1.1); s.put(s.hand('X'), end, .7); s.put(s.tala(), end, 1.3, .3); s.blow([(0, 5)], end, .32); s.blow([(4, 5)], end, .2); s.sung([(0, 5)], end, .5, 'men', 'a', 0, 7); s.put(s.horn(SA * 2, 5, .42, 1.6), end, .28, .4, 2.2)
+    for b in [*range(8, 56, 4), *range(72, 116, 2)]: s.put(s.tala(b % 8 == 0), b, .6, .42)
+    s.pound(end + 4, 132, tread, .4); return s
 
 
 def start():
@@ -317,14 +370,14 @@ def defeat():
     s.harp('7 . 5~ . 4 . 3 . 1~ . 0 . . .', 21, .40, .15); return s
 
 
-ALL = {'title': title, 'start': start, 'middle': middle, 'tension': tension, 'battle': battle, 'last': last, 'victory': victory, 'defeat': defeat}
-IDEAS = {'ganga': ganga, 'evening': evening, 'court': court, 'ages': ages}      # openings to choose from
-LOUD = {'title': -18.5, 'start': -21, 'middle': -20.5, 'tension': -21, 'battle': -17, 'last': -16.5, 'victory': -16.5, 'defeat': -19}
+OPENINGS = {'banners': banners, 'ganga': ganga, 'tuskers': tuskers, 'evening': evening, 'court': court, 'ages': ages}      # the start screen takes the next one each time the game is opened
+ALL = {**OPENINGS, 'start': start, 'middle': middle, 'tension': tension, 'battle': battle, 'last': last, 'victory': victory, 'defeat': defeat}
+LOUD = {'banners': -16.5, 'tuskers': -16.5, 'start': -21, 'middle': -20.5, 'tension': -21, 'battle': -17, 'last': -16.5, 'victory': -16.5, 'defeat': -19}
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, 'pieces.json'); info = json.load(open(p)) if os.path.exists(p) else {}
     for k in sys.argv[1:] or ALL:
-        s = {**ALL, **IDEAS}[k](); x = s.finish(); x -= x.mean(1, keepdims=True); m = x[:, :int(s.loop * SR)]; x *= 10 ** (LOUD.get(k, -18.5) / 20) / np.sqrt((m ** 2).mean()); hot = np.abs(x).max()
+        s = ALL[k](); x = s.finish(); x -= x.mean(1, keepdims=True); m = x[:, :int(s.loop * SR)]; x *= 10 ** (LOUD.get(k, -18.5) / 20) / np.sqrt((m ** 2).mean()); hot = np.abs(x).max()
         x = np.where(np.abs(x) > .6, np.sign(x) * (.6 + .36 * np.tanh((np.abs(x) - .6) / .36)), x)      # rounds off the loudest strokes
         raw = (x.T * 32767).astype('<i2').tobytes()
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k', os.path.join(OUT, k + '.mp3')], input=raw, check=True)

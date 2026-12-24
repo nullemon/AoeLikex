@@ -1,7 +1,4 @@
 {
- "title": {
-  "loop": 100.64
- },
  "start": {
   "loop": 63.36
  },
@@ -22,5 +19,23 @@
  },
  "defeat": {
   "loop": 30.0
+ },
+ "banners": {
+  "loop": 76.8
+ },
+ "ganga": {
+  "loop": 100.64
+ },
+ "tuskers": {
+  "loop": 79.2
+ },
+ "evening": {
+  "loop": 76.14
+ },
+ "court": {
+  "loop": 61.6
+ },
+ "ages": {
+  "loop": 70.4
  }
 }
