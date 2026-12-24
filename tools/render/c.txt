@@ -1,0 +1,58 @@
+python3 tools/blender/pixel_art.py render-out/r matchlockman:2
+python3 tools/blender/pixel_art.py render-out/r matchlockman:5
+python3 tools/blender/pixel_art.py render-out/r savar:0
+python3 tools/blender/pixel_art.py render-out/r savar:3
+python3 tools/blender/pixel_art.py render-out/r savar:6
+FALL=1 python3 tools/blender/age4_war.py render-out/war4/out gate_y_a4
+FALL=1 python3 tools/blender/age4_war.py render-out/war4/out wall_a4
+FALL=1 python3 tools/blender/age4_war.py render-out/war4/out stable_a4
+FALL=1 python3 tools/blender/bazaar.py render-out/bazaar/fall market_a3
+python3 tools/blender/hurt.py render-out/hurt/out tower_a2
+python3 tools/blender/hurt.py render-out/hurt/out gate_x_a2
+python3 tools/blender/hurt.py render-out/hurt/out barracks_a4
+python3 tools/blender/hurt.py render-out/hurt/out stable_a4
+python3 tools/blender/hurt.py render-out/hurt/out gate_y_a4
+python3 tools/blender/hurt.py render-out/hurt/out wall_a4
+python3 tools/blender/hurt.py render-out/hurt/out town_a3
+python3 tools/blender/hurt.py render-out/hurt/out storehouse
+python3 tools/blender/hurt.py render-out/hurt/out range
+python3 tools/blender/hurt.py render-out/bazaar/hurt market_a3
+FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villager:2
+FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villager:5
+FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villagerw:0
+FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villagerw:3
+FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villagerw:6
+python3 tools/blender/pixel_art.py render-out/r spearman:4
+python3 tools/blender/pixel_art.py render-out/r horseman:2
+python3 tools/blender/pixel_art.py render-out/r guardsman:3
+python3 tools/blender/pixel_art.py render-out/r guardsman:6
+python3 tools/blender/pixel_art.py render-out/r cholaguard:2
+python3 tools/blender/pixel_art.py render-out/r cholaguard:5
+python3 tools/blender/pixel_art.py render-out/r phalangite:0
+python3 tools/blender/pixel_art.py render-out/r phalangite:4
+python3 tools/blender/pixel_art.py render-out/r phalangite:7
+python3 tools/blender/pixel_art.py render-out/r elephant:1
+python3 tools/blender/rise.py render-out/rise barracks_a4
+python3 tools/blender/rise.py render-out/rise elephantpen_a4
+python3 tools/blender/rise.py render-out/rise wall_a4
+python3 tools/blender/rise.py render-out/rise house3_a4
+python3 tools/blender/rise.py render-out/rise wonder_a4
+python3 tools/blender/rise.py render-out/rise town_a2
+python3 tools/blender/rise.py render-out/rise storehouse_a2
+python3 tools/blender/rise.py render-out/rise barracks_a2
+python3 tools/blender/rise.py render-out/rise range_a2
+python3 tools/blender/rise.py render-out/rise stable_a2
+python3 tools/blender/rise.py render-out/rise elephantpen_a2
+python3 tools/blender/rise.py render-out/rise tower_a2
+python3 tools/blender/rise.py render-out/rise house2_a2
+python3 tools/blender/rise.py render-out/rise house3_a2
+python3 tools/blender/rise.py render-out/rise house_a3
+python3 tools/blender/rise.py render-out/rise gate_x
+python3 tools/blender/rise.py render-out/rise gate_y
+python3 tools/blender/rise.py render-out/rise wall
+python3 tools/blender/rise.py render-out/bazaar/rise market
+python3 tools/blender/stages.py render-out/st tree2
+python3 tools/blender/stages.py render-out/st tree5
+python3 tools/blender/stages.py render-out/st tree8
+python3 tools/blender/stages.py render-out/st tree11
+python3 tools/blender/stages.py render-out/st tree14
