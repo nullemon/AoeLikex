@@ -34,3 +34,4 @@ python3 tools/blender/pixel_art.py render-out/r ashoka:1
 python3 tools/blender/rise.py render-out/rise range_a4
 python3 tools/blender/rise.py render-out/rise house_a4
 python3 tools/blender/rise.py render-out/rise gate_x_a4
+python3 tools/blender/rise.py render-out/rise storehouse_a4
