@@ -109,6 +109,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 #panel { position: absolute; left: 0; right: 0; bottom: 0; height: var(--hud-h); display: grid; grid-template-columns: 426px minmax(0, 1fr) 344px; gap: 0 8px; padding: var(--coping-h) 4px 0 0;
   background: var(--coping) repeat-x 0 0 / calc(var(--coping-h) * 6) var(--coping-h), var(--railing) repeat-x 0 var(--coping-h) / 316px 158px, var(--night); }
 #hint { position: absolute; left: 50%; bottom: calc(var(--hud-h) + 8px); translate: -50% 0; width: max-content; max-width: min(560px, 94vw); font-size: 14px; line-height: 18px; pointer-events: none; z-index: 2; }
+#hint { text-wrap: balance; }
 #hint:empty { display: none; }
 #hint b { color: var(--madder); font-size: 16px; }
 #hint.warn-text { color: var(--madder); }
@@ -151,7 +152,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .cmd.plate > img { object-fit: contain; }
 .cmd span { position: absolute; left: -2px; right: -2px; top: 100%; height: 30px; display: flex; flex-direction: column; justify-content: center; gap: 1px; font-size: 12.5px; line-height: 12.5px; color: var(--ink); pointer-events: none; }
 .cmd span:has(.cost) { white-space: nowrap; }
-.cmd .cost { font-size: 12px; line-height: 13px; justify-content: center; gap: 2px; } .cmd:not(.wide) .cost i { padding-right: 11px; background-size: 11px 11px; letter-spacing: -.3px; }
+.cmd .cost { font-size: 12px; line-height: 13px; justify-content: center; gap: 2px; } .cmd.folk span { gap: 0; } .folk b { font-size: 14.5px; line-height: 14px; } .cmd:not(.wide) .cost i { padding-right: 11px; background-size: 11px 11px; letter-spacing: -.3px; }
 .cmd.poor > img { filter: grayscale(.75) brightness(.75); }
 .cmd.wide { grid-column: span 2; } .cmd.vast { grid-column: span 3; } .cmd.wide > img { object-position: 50% 32%; }
 .cmd.danger span { color: var(--madder); }
@@ -242,7 +243,7 @@ h1 img { display: block; height: 96px; }
   .tool { height: 44px; padding: 0 1px; font-size: 14px; margin-top: -4px; }
   .clock, #zoom { display: none; }
   .quick { width: 46px; height: 46px; border-width: 4px; border-image-width: 4px; }
-  .quick span { font-size: 11px; line-height: 10px; }
+  .quick span { font-size: 13px; line-height: 11px; letter-spacing: -.3px; }
   .toast { font-size: 13px; line-height: 15px; border-width: 6px 18px; border-image-width: 6px 18px; }
   #tasks { padding: 9px 3px 0; font-size: 13px; line-height: 16px; max-width: 176px; border-width: 6px; border-image-width: 6px; } #tasks b { font-size: 18px; line-height: 19px; }
   #tasks::after { height: 13px; background-size: 57px 13px; top: -8px; left: -7px; right: -7px; }
@@ -253,9 +254,9 @@ h1 img { display: block; height: 96px; }
   .meta h3 { font-size: 18px; line-height: 18px; white-space: normal; }
   .owner, .desc { display: none; }
   .hp { height: 12px; margin: 2px 0 1px; }
-  .stat, .nums, .stat.extra { font-size: 12.5px; line-height: 14px; } .nums { gap: 0 6px; } .nums b { font-size: 13px; }
+  .stat, .nums, .stat.extra { font-size: 13px; line-height: 14px; } .nums { gap: 0 6px; } .nums b { font-size: 13px; }
   #cmds { display: flex; gap: 3px; overflow-x: auto; overflow-y: hidden; padding: 0; }
-  .cmd { flex: 0 0 70px; height: 74px; } .cmd.wide { flex-basis: 152px; } .cmd.vast { flex-basis: 184px; }
+  .cmd { flex: 0 0 80px; height: 74px; } .cmd.wide { flex-basis: 166px; } .cmd.vast { flex-basis: 206px; } .cmd span { font-size: 13.5px; line-height: 13px; letter-spacing: -.2px; } .cmd .cost { font-size: 13px; }
 }
 /* upright */
 @media (max-width: 560px) {
@@ -302,7 +303,7 @@ h1 img { display: block; height: 96px; }
   .quick b { right: -6px; top: -5px; }
   #toasts { top: 58px; max-width: 50vw; } #tasks { top: 52px; } .march #tasks { top: 14px; }
   .extra { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
-  #hint { max-width: 60vw; bottom: calc(var(--hud-h) + 6px); } .cmd { flex-basis: 76px; }
+  #hint { max-width: 60vw; bottom: calc(var(--hud-h) + 6px); } .cmd { flex-basis: 92px; }
   #screen-start { --beam: 44px; --post: 40px; }
   .lintel { top: 3px; } .lintel::after { height: 25px; background-size: 57px 25px; }
   .pillar { left: 8px; background-position: 0 50px; } .pillar.right { right: 8px; } .pillar::before { width: 74px; height: 52px; left: -17px; } .pillar::after { width: 74px; height: 52px; left: -17px; bottom: 8px; } .step { height: 14px; background-size: 61px 14px; }

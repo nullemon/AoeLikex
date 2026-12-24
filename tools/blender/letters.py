@@ -95,7 +95,7 @@ def word(name, text, size, paint=None, colours=96, two=None, lotus=True, track=6
 GILT = dict(deep=8, bev=8.5, wear=.85, nicks=0)
 WORDS = {
     'title': lambda: word('title', 'Age of India', 250, INDIGO, 96, deep=9, bev=5.2, rim=7.4, sink=2.6, spread=5.5, bead=13, nicks=.012, gold='#c98d38'),
-    't_victory': lambda: word('t_victory', 'Victory', 220, MADDER, 80, deep=8, bev=5, rim=3, spread=4),
+    't_victory': lambda: word('t_victory', 'Victory', 220, None, 80, **{**GILT, 'spread': 5, 'gold': '#dca648'}),
     't_defeat': lambda: word('t_defeat', 'Defeat', 220, INDIGO, 80, gold='#8c7a5c', wear=1.35, deep=8, bev=5, rim=3, spread=4),
     't_paused': lambda: word('t_paused', 'Paused', 150, None, 64, **GILT),
 }

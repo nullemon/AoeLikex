@@ -6,7 +6,7 @@ import { TREE_NAMES } from './flora.js';
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { Storehouse: 'Stores', Watchtower: 'Tower', 'Elephant Stockade': 'Elephants', 'Archery Yard': 'Archery', 'Tower Elephant': 'Tower', 'Rajput Horseman': 'Rajput' };
+const BRIEF = { 'Tower Elephant': 'Tower Eleph.', 'Chola Guard': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', Watchtower: 'Tower', Longbowman: 'Longbow', 'Elephant Stockade': 'Elephants', 'Archery Yard': 'Archery', 'Tower Elephant': 'Tower', 'Rajput Horseman': 'Rajput' };
 const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name);
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -98,13 +98,23 @@ export class UI {
     } else if (act === 'stop') g.cmdStop(inp.ownUnits());
     else if (act === 'amove') app.view.amove = !app.view.amove;
     else if (act === 'gather') app.view.gather = !app.view.gather;
-    else if (act === 'delete') app.deleteSelected();
+    else if (act === 'delete') { if (performance.now() - (this.called || 0) > 700) app.deleteSelected(); } // a double tap that called people must not send them away
     else if (act === 'place') inp.place();
     else if (act === 'cancelPlace') inp.stopPlacing();
     else if (act === 'turn') inp.turnPlacing();
     else if (act === 'deselect') inp.setSelection([]);
+    else if (act === 'home') app.goHome();
+    else if (act === 'folk') { this.called = performance.now(); inp.setSelection(g.ents.filter((e) => this.folk(e) === arg)); }
     else if (act === 'only') inp.setSelection(sel.filter((e) => e.type === arg));
     this.dirty = true;
+  }
+
+  // What one of the player's people is counted as when nothing is selected: villagers by their work, soldiers by their kind.
+  folk(e) {
+    if (e.kind !== 'unit' || e.owner !== 0 || e.dead) return '';
+    if (e.type !== 'villager') return e.type;
+    let o = e.order; while (o && o.then) o = o.then;
+    return !o ? 'idle' : o.t === 'gather' ? o.res : o.t === 'build' ? 'build' : 'about';
   }
 
   update(dt) {
@@ -227,13 +237,28 @@ export class UI {
       }
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
     }
+    if (!first && !v.placing) { // nothing selected: the people at a glance, each a way to call them
+      const count = {}, jobs = { idle: ['Idle', 'without work'], food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Iron', 'digging iron'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
+      for (const e of g.ents) { const f = this.folk(e); if (f) count[f] = (count[f] || 0) + 1; }
+      for (const t of [...Object.keys(jobs), ...Object.keys(UNITS)]) {
+        if (!count[t]) continue;
+        const job = jobs[t]; vals['n' + t] = count[t];
+        btns.push(`<button class="cmd folk${job && t !== 'idle' && t !== 'about' ? ' plate' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}" aria-label="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}">` +
+          (job && t !== 'idle' && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
+      }
+    }
     if (hint !== this.defaultHint) { this.defaultHint = hint; this.tell(hint, null, v.placing || (first && first.popBlocked) ? 0 : 4500); this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }
     this.setHtml(this.el.cmds, btns.join(''), vals);
 
     // ---- selection info
     let html = '';
     const now = {};
-    if (!first) {
+    if (!first && !v.placing) {
+      const men = g.ents.filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
+      const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; now.work = many(work, 'villager'); now.men = many(men.length - work, 'soldier');
+      html = `<div class="card"><button class="portrait" type="button" data-act="${hall ? 'home' : 'folk'}" data-arg="${king ? king.type : ''}" aria-label="${hall ? 'Go to the Royal Hall' : 'Select the king'}">${hall || !king ? pic('building', 'town') : pic('unit', king.type)}</button>` +
+        `<div class="meta"><h3>${esc((g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[0])}</h3><div class="stat">Age ${a.roman}</div>${work ? '<div class="stat" data-v="work"></div>' : ''}<div class="stat" data-v="men"></div></div></div>`;
+    } else if (!first) {
       html = '';
     } else if (sel.length > 1) {
       const by = {};
@@ -257,7 +282,7 @@ export class UI {
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
-        else if (d.sacred) html += stat('extra', 'It cannot be harmed. Keep enemies away.');
+        else if (d.sacred) html += stat('extra', 'Keep enemies away. It cannot be harmed.');
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your own people' : 'Shut to you until it is broken');
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
         else if (e.type === 'town' && e.owner === 0) html += stat('extra', `Age ${AGES[g.players[0].age].roman}: ${AGES[g.players[0].age].name}`);

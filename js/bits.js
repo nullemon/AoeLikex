@@ -1,5 +1,5 @@
 // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
-// Pictures come from tools/blender/bits.py. Only looks live here: nothing in this file changes the game.
+// Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { TILE_W, TILE_H, BUILDINGS } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 
@@ -16,21 +16,28 @@ export class Bits {
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
     this.clear();
     const img = new Image();
-    Promise.all([fetch(BASE + 'bits.json').then((r) => r.json()), new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = BASE + 'bits.png'; })])
-      .then(([cells]) => { this.img = img; this.cells = cells; }).catch(() => { /* the game plays on without them */ });
+    const marks = new Image(), load = (i, src) => new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = src; });
+    Promise.all([fetch(BASE + 'bits.json').then((r) => r.json()), fetch('assets/ui/field.json').then((r) => r.json()), load(img, BASE + 'bits.png'), load(marks, 'assets/ui/field.png')])
+      .then(([cells, field]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ });
   }
   clear() { this.chips = []; this.puffs = []; this.splats = []; this.stuck = []; this.flashes = []; this.stand = []; this.fly = new Map(); this.seen = new WeakMap(); }
 
   // ---------------------------------------------------------------- pictures
-  cell(name, n) { const [sx, sy, sw, sh, ax, ay] = this.cells[name][n]; return { img: this.img, sx, sy, sw, sh, ax, ay, pixel: 2 }; }
-  // A copy of a picture in another colour: [r, g, b] multiplies, 'team' uses the player's colour, 'shadow' is a flat dark shape.
+  // A picture of the interface that is also drawn on the field; null until it has arrived.
+  art(name) {
+    const all = this.arts || (this.arts = {}); let i = all[name];
+    if (!i) { i = all[name] = new Image(); i.src = `assets/ui/${name}.png`; }
+    return i.complete && i.width ? i : null;
+  }
+  cell(name, n) { const [sx, sy, sw, sh, ax, ay] = this.cells[name][n]; return { img: this.field[name] ? this.marks : this.img, sx, sy, sw, sh, ax, ay, pixel: 2 }; }
+  // A copy of a picture in another colour: [r, g, b] multiplies, 'team' and 'foe' use a player's colour, 'shadow' is a flat dark shape.
   dyed(name, n, how) {
     const key = name + n + how; let f = this.made.get(key);
     if (f) return f;
     f = this.cell(name, n);
     const c = document.createElement('canvas'), x = c.getContext('2d');
-    c.width = f.sw; c.height = f.sh; x.drawImage(this.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
-    if (how === 'team') this.sprites.recolour(x, f.sw, f.sh, 0);
+    c.width = f.sw; c.height = f.sh; x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
+    if (how === 'team' || how === 'foe') this.sprites.recolour(x, f.sw, f.sh, how === 'foe' ? 1 : 0);
     else if (how === 'shadow') { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, f.sw, f.sh); }
     else {
       const id = x.getImageData(0, 0, f.sw, f.sh), d = id.data;
@@ -40,7 +47,7 @@ export class Bits {
     f = { ...f, img: c, sx: 0, sy: 0 }; this.made.set(key, f);
     return f;
   }
-  metal(name, n, color) { return this.dyed(name, n, hex(color).map((v) => +(v / 150).toFixed(3))); }
+  metal(name, n, color) { return this.dyed(name, n, hex(color).map((v) => +(v / (this.field[name] ? 215 : 150)).toFixed(3))); }
 
   // ---------------------------------------------------------------- where things are
   // Is the building's picture solid at this offset (map pixels) from its centre?
@@ -266,42 +273,40 @@ export class Bits {
     if (m.ent && !m.ent.dead) { if (p % 0.4 < 0.26) this.ring(ctx, m.ent, m.color); return; }
     ctx.globalAlpha = Math.min(1, (1 - p) * 4); this.put(ctx, this.metal('mark', Math.min(7, Math.floor(p * 9)), m.color), m.x, m.y); ctx.globalAlpha = 1;
   }
-  // Beads crawl from the building to its flag.
+  // Marigolds drift from the building to its flag.
   trail(ctx, x0, y0, x1, y1) {
-    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(d / 13), go = (this.time * 0.9) % 1;
+    if (!this.cells) return;
+    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(d / 15), go = (this.time * 0.9) % 1;
     for (let k = 0; k < n; k++) {
-      const p = (k + go) / n, x = Math.round((x0 + (x1 - x0) * p) * 2) / 2, y = Math.round((y0 + (y1 - y0) * p) * 2) / 2;
-      ctx.fillStyle = 'rgba(12,16,10,0.6)'; ctx.fillRect(x - 2, y, 6, 2);
-      ctx.fillStyle = '#c08c36'; ctx.fillRect(x - 2.5, y - 0.5, 5, 1); ctx.fillStyle = '#f6dc98'; ctx.fillRect(x - 2, y - 1.5, 4, 1.5); ctx.fillStyle = '#fffbe6'; ctx.fillRect(x - 1.5, y - 1.5, 1.5, 0.5);
+const p = (k + go) / n; this.R.blit(ctx, this.cell('marigold', 0), x0 + (x1 - x0) * p, y0 + (y1 - y0) * p);
     }
   }
-  // Health in a thin carved bronze frame, drawn on the screen's own pixels so that it stays sharp at every zoom.
+  // Health in a small copper trough, drawn on the screen's own pixels so that it stays sharp at every zoom. There is a picture for every size.
   bar(ctx, sx, sy, w, p) {
-    const { k, ox, oy, dpr } = this.R, u = Math.max(1, Math.round(dpr), Math.round(k * 0.85)), W = Math.max(10, Math.round(w * k / u)), X = Math.round(sx * k + ox - W * u / 2), Y = Math.round(sy * k + oy);
-    const r = (x, y, a, b, c) => { ctx.fillStyle = c; ctx.fillRect(X + x * u, Y + y * u, a * u, b * u); };
-    const [hi, mid, lo] = p > 0.6 ? ['#a6ec7c', '#4fb43a', '#2b7424'] : p > 0.3 ? ['#ffe88a', '#dca928', '#93660f'] : ['#ff9c82', '#cf3a26', '#7c1a12'];
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    r(-3, -1, W + 6, 5, '#150d06'); r(-2, -2, W + 4, 7, '#150d06');
-    r(-1, -1, W + 2, 1, '#e2bd72'); r(-1, 3, W + 2, 1, '#79521f'); r(-2, 0, 1, 3, '#d1a352'); r(W + 1, 0, 1, 3, '#8d6428'); r(-2, 1, 1, 1, '#fff0b8'); r(W + 1, 1, 1, 1, '#dcb260');
-    r(0, 0, W, 3, '#2c1a12'); r(0, 0, W, 1, '#1a0e08');
-    const n = p > 0 ? Math.max(1, Math.round(W * Math.min(1, p))) : 0;
-    r(0, 0, n, 1, hi); r(0, 1, n, 1, mid); r(0, 2, n, 1, lo);
-    for (let q = 1; q < 4; q++) r(Math.round(W * q / 4), 0, 1, 3, 'rgba(20,10,4,0.45)');
+    if (!this.cells) return;
+    const { k, ox, oy, dpr } = this.R, u = Math.min(5, Math.max(1, Math.round(dpr), Math.round(k * 0.85))), W = Math.max(10, Math.round(w * k / u)) * u, X = Math.round(sx * k + ox - W / 2), Y = Math.round(sy * k + oy);
+    const part = (name, n, x, y, wide) => { const [a, b, c, d] = this.cells[name + u][n]; ctx.drawImage(this.marks, a, b, c, d, x, y, wide || c, d); };
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+    part('bar', 0, X - 2 * u, Y - 2 * u); part('bar', 2, X + W - u, Y - 2 * u); part('bar', 1, X + u, Y - 2 * u, W - 2 * u);
+    if (p > 0) part(p > 0.6 ? 'good' : p > 0.3 ? 'mid' : 'low', 0, X, Y, Math.max(u, Math.round(W / u * Math.min(1, p)) * u));
     ctx.restore();
   }
   // The building about to be placed: its own picture, washed green or red, over the plot; blocked tiles are marked.
   ghost(ctx, game, pl, size) {
+    if (!this.cells) return;
     if (pl.plan) { this.ghostLine(ctx, game, pl); return; }
     const def = BUILDINGS[pl.type], w = def.w || size, h = def.h || size;
-    const sx = (pl.tx - pl.ty + (w - h) / 2) * HW, sy = (pl.tx + pl.ty + (w + h) / 2) * HH, seen = game.players[0].explored, map = game.map;
+    const sx = (pl.tx - pl.ty + (w - h) / 2) * HW, sy = (pl.tx + pl.ty + (w + h) / 2) * HH, seen = game.players[0].explored, map = game.map, bad = [];
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const x = pl.tx + i, y = pl.ty + j, ok = def.door ? game.tileFree(0, def, x, y) : map.areaFree(x, y, 1) && seen[map.idx(x, y)], cx = (x - y) * HW, cy = (x + y) * HH;
-      ctx.fillStyle = ok ? pl.ok ? 'rgba(120,230,110,0.20)' : 'rgba(240,200,110,0.16)' : 'rgba(225,45,30,0.45)';
-      ctx.beginPath(); ctx.moveTo(cx, cy + 1); ctx.lineTo(cx + HW - 2, cy + HH); ctx.lineTo(cx, cy + TILE_H - 1); ctx.lineTo(cx - HW + 2, cy + HH); ctx.fill();
+      const x = pl.tx + i, y = pl.ty + j, ok = def.door ? game.tileFree(0, def, x, y) : map.areaFree(x, y, 1) && seen[map.idx(x, y)];
+      if (ok) this.flour(ctx, pl.ok ? 'tile_ok' : 'tile_meh', x, y); else bad.push([x, y]);
     }
     this.ring(ctx, { kind: 'building', size, w: def.w, h: def.h, sx, sy }, pl.ok ? '#8df07a' : '#ff6a55');
     ctx.globalAlpha = 0.88; this.R.blit(ctx, this.washed(pl.type, pl.ok, 0), sx, sy); ctx.globalAlpha = 1;
+    for (const [x, y] of bad) this.flour(ctx, 'tile_no', x, y); // over the picture, so that it is seen what is in the way
   }
+  // The plot is drawn out on the ground in coloured flour, as thresholds are.
+  flour(ctx, name, i, j) { ctx.globalAlpha = 0.8; this.R.blit(ctx, this.cell(name, 0), (i - j) * HW, (i + j + 1) * HH); ctx.globalAlpha = 1; }
   // a building's picture washed green (it can stand here) or red
   washed(type, ok, look) {
     const key = 'ghost' + type + ok + look + this.sprites.ages[0]; let f = this.made.get(key);
@@ -317,28 +322,29 @@ export class Bits {
   // The row of wall about to be laid, piece by piece; where nothing can be built the ground shows red.
   ghostLine(ctx, game, pl) {
     const row = pl.plan.tiles, N = game.map.size, set = new Set(row.filter((t) => t.ok).map((t) => t.j * N + t.i)), good = game.canAfford(0, pl.plan.cost);
-    for (const t of row) if (!t.ok && !t.has) {
-      const cx = (t.i - t.j) * HW, cy = (t.i + t.j) * HH; ctx.fillStyle = 'rgba(225,45,30,0.45)';
-      ctx.beginPath(); ctx.moveTo(cx, cy + 1); ctx.lineTo(cx + HW - 2, cy + HH); ctx.lineTo(cx, cy + TILE_H - 1); ctx.lineTo(cx - HW + 2, cy + HH); ctx.fill();
-    }
+    for (const t of row) if (!t.ok && !t.has) this.flour(ctx, 'tile_no', t.i, t.j);
     ctx.globalAlpha = 0.88;
     for (const t of row.filter((q) => q.ok).sort((a, b) => a.i + a.j - b.i - b.j)) this.R.blit(ctx, this.washed('wall', good, this.R.joins(game, t.i, t.j, 0, set)), (t.i - t.j) * HW, (t.i + t.j + 1) * HH);
     ctx.globalAlpha = 1;
     if (pl.a) for (const [i, j] of [pl.a, pl.b]) this.plot(ctx, { size: 1, sx: (i - j) * HW, sy: (i + j + 1) * HH }, good ? '#8df07a' : '#ff6a55', 1);
   }
-  // outline of a plot that has no rail of its own
+  // A rope between four pegs, for plots that have no rail of their own.
   plot(ctx, e, color, alpha = 1) {
-    const w = (e.w || e.size) / 2 + 0.06, h = (e.h || e.size) / 2 + 0.06, p = (x, y) => [e.sx + (x - y) * HW, e.sy + (x + y) * HH];
-    ctx.globalAlpha = alpha; ctx.lineJoin = 'round';
-    for (const [dy, width, col] of [[1, 4, 'rgba(16,10,6,0.75)'], [0, 2, color]]) {
-      ctx.beginPath(); for (const [x, y] of [[-w, -h], [w, -h], [w, h], [-w, h]]) { const [a, b] = p(x, y); ctx.lineTo(a, b + dy); }
-      ctx.closePath(); ctx.strokeStyle = col; ctx.lineWidth = width; ctx.stroke();
-    }
+    if (!this.cells) return;
+    const W = e.w || e.size, H = e.h || e.size, at = (x, y) => [e.sx + (x - y - (W - H) / 2) * HW, e.sy + (x + y - (W + H) / 2) * HH], lay = (name, x, y) => this.R.blit(ctx, this.metal(name, 0, color), ...at(x, y));
+    ctx.globalAlpha = alpha; lay('peg', 0, 0);
+    for (let n = 0; n < W; n++) lay('rope_x', n + 0.5, 0);
+    for (let n = 0; n < H; n++) { lay('rope_y', 0, n + 0.5); lay('rope_y', W, n + 0.5); }
+    for (let n = 0; n < W; n++) lay('rope_x', n + 0.5, H);
+    lay('peg', W, 0); lay('peg', 0, H); lay('peg', W, H);
     ctx.globalAlpha = 1;
   }
-  frame(ctx, x, y, w, h) { // box selection: a fine gold line with a dark edge and little corner studs
-    ctx.fillStyle = 'rgba(255,226,150,0.10)'; ctx.fillRect(x, y, w, h);
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(18,10,4,0.75)'; ctx.strokeRect(x - 0.5, y - 0.5, w + 2, h + 2); ctx.strokeStyle = '#f3d68c'; ctx.strokeRect(x + 0.5, y + 0.5, w, h);
-    for (const [a, b] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) { ctx.fillStyle = '#150d06'; ctx.fillRect(a - 2, b - 2, 5, 5); ctx.fillStyle = '#ffe9ad'; ctx.fillRect(a - 1, b - 1, 3, 3); }
+  // A twisted cord with a stud at each corner, laid round a crowd. 'cord' on the field, 'wire' on the overview map. Screen pixels.
+  frame(ctx, x, y, w, h, name = 'cord') {
+    if (!this.cells) return;
+    const [ax, ay, aw, ah] = this.cells[name + '_h'][0], [bx, by, bw, bh] = this.cells[name + '_v'][0], T = aw / 2, d = bw / 4;
+    for (const Y of [y, y + h]) for (let q = 0; q < w; q += T) { const l = Math.min(T, w - q); ctx.drawImage(this.marks, ax, ay, l * 2, ah, x + q, Y - d, l, ah / 2); }
+    for (const X of [x, x + w]) for (let q = 0; q < h; q += T) { const l = Math.min(T, h - q); ctx.drawImage(this.marks, bx, by, bw, l * 2, X - d, y + q, bw / 2, l); }
+    if (name === 'cord') { const [sx, sy, sw, sh] = this.cells.stud[0]; for (const X of [x, x + w]) for (const Y of [y, y + h]) ctx.drawImage(this.marks, sx, sy, sw, sh, X - sw / 4, Y - sh / 4, sw / 2, sh / 2); }
   }
 }

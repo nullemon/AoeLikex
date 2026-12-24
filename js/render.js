@@ -26,7 +26,7 @@ export class Renderer {
     this.cam = { x: 0, y: 0, zoom: 1 };
     this.vw = 1; this.vh = 1; this.dpr = 1;
     this.fog = document.createElement('canvas');
-    this.fog.width = this.fog.height = MAP_SIZE;
+    this.fog.width = this.fog.height = MAP_SIZE + 4; // two tiles of black all round, so that no light line is left at the edge of the land
     this.fogCtx = this.fog.getContext('2d');
     this.fogVersion = -1;
     this.miniBase = document.createElement('canvas');
@@ -97,19 +97,7 @@ export class Renderer {
 
   // A royal streamer over the heads of kings and princes, so that they are found in a crowd.
   pennant(ctx, e, t) {
-    const x = Math.round(e.sx), y = Math.round(e.sy - this.sprites.unitTop(e.type) - 10), c = PLAYERS[e.owner].color;
-    ctx.fillStyle = '#100a08'; ctx.fillRect(x - 1.5, y - 17, 3, 25);
-    ctx.fillStyle = '#d9a441'; ctx.fillRect(x - 0.5, y - 16, 1, 23);
-    for (let n = 0; n < 18; n++) { // a swallowtail, column by column
-      const lift = Math.round(Math.sin(t * 5 - n * 0.45) * n * 0.1 * 2) / 2, h = 9 - n * 0.2, cut = n > 12 ? (n - 12) * 1.1 : 0;
-      for (const s of cut ? [-1, 1] : [0]) {
-        const top = y - 15 + lift + (s === 1 ? h / 2 + cut / 2 : 0), tall = s ? h / 2 - cut / 2 : h;
-        ctx.fillStyle = '#100a08'; ctx.fillRect(x + 1 + n, top - 1, 1, tall + 2);
-        ctx.fillStyle = c; ctx.fillRect(x + 1 + n, top, 1, tall);
-        if (!s) { ctx.fillStyle = '#f2c465'; ctx.fillRect(x + 1 + n, top, 1, 1); ctx.fillRect(x + 1 + n, top + tall - 1, 1, 1); }
-      }
-    }
-    ctx.fillStyle = '#100a08'; ctx.fillRect(x - 3, y - 21, 6, 5); ctx.fillStyle = '#ffd873'; ctx.fillRect(x - 2, y - 20, 4, 3);
+    if (this.bits.cells) this.blit(ctx, this.bits.dyed('streamer', Math.floor(t * 9) % 8, e.owner ? 'foe' : 'team'), e.sx, e.sy - this.sprites.unitTop(e.type) + 16);
   }
   // Night and rain over everything but the panels. k: how strong, 0 to 1.
   storm(ctx, k, t) {
@@ -243,9 +231,9 @@ export class Renderer {
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed);
+        if (e.def.hero) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
-        if (e.def.hero) this.pennant(ctx, e, game.time);
       } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); }
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
@@ -283,7 +271,7 @@ export class Renderer {
     ctx.save();
     ctx.transform(HW, HH, -HW, HH, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(this.fog, 0, 0);
+    ctx.drawImage(this.fog, -2, -2);
     ctx.restore();
 
     const wet = game.mission && game.mission.storm ? game.mission.storm(game) : 0;
@@ -469,12 +457,20 @@ export class Renderer {
 
   // What the row of wall under the pointer would cost, beside its far end.
   priceTag(ctx, game, pl) {
-    const { n, cost } = pl.plan, [x, y] = this.project(pl.b[0] + 0.5, pl.b[1] + 0.5), text = Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
-    const poor = !game.canAfford(0, cost), say = n ? `${n} × wall: ${text}` : 'Nothing to build here';
-    ctx.font = '600 14px Mukta, sans-serif'; ctx.textBaseline = 'middle';
-    const w = ctx.measureText(say).width + 18, px = Math.max(4, Math.min(this.vw - w - 4, x - w / 2)), py = Math.max(56, y - 66 * this.cam.zoom - 22);
-    ctx.fillStyle = 'rgba(26,15,7,0.88)'; ctx.fillRect(px, py, w, 24); ctx.strokeStyle = poor || !n ? '#e0503a' : '#c8973f'; ctx.lineWidth = 1; ctx.strokeRect(px + 0.5, py + 0.5, w - 1, 23);
-    ctx.fillStyle = poor || !n ? '#ffb3a3' : '#ffe9b8'; ctx.fillText(say, px + 9, py + 13);
+    const { n, cost } = pl.plan, [x, y] = this.project(pl.b[0] + 0.5, pl.b[1] + 0.5);
+    const poor = !game.canAfford(0, cost);
+    const slip = this.bits.art('slip');
+    if (!slip) return;
+    ctx.font = '600 15px "Bharat Text", sans-serif'; ctx.textBaseline = 'middle'; ctx.imageSmoothingEnabled = true;
+    const goods = Object.entries(cost), head = n ? n + (n > 1 ? ' pieces: ' : ' piece: ') : 'Nothing to build here', wide = (t) => ctx.measureText(t).width, w = Math.max(60, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + 20));
+    const px = Math.max(4, Math.min(this.vw - w - 4, x - w / 2)), py = Math.max(56, y - 66 * this.cam.zoom - 26);
+    for (const [sx, sw, dx, dw] of [[0, 16, 0, 8], [16, 208, 8, w - 16], [224, 16, w - 8, 8]]) for (const [sy, sh, dy, dh] of [[0, 16, 0, 8], [16, 48, 8, 14], [64, 16, 22, 8]]) ctx.drawImage(slip, sx, sy, sw, sh, px + dx, py + dy, dw, dh); // a strip of palm leaf
+    ctx.fillStyle = n ? '#2b1303' : '#a81408'; ctx.fillText(head, px + 10, py + 16);
+    let at = px + 10 + wide(head);
+    for (const [k, v] of n ? goods : []) {
+      const icon = this.bits.art(`i_${k}_s`); ctx.fillStyle = poor && game.players[0].res[k] < v ? '#a81408' : '#2b1303'; ctx.fillText(v, at, py + 16); at += wide(v) + 2;
+      if (icon) ctx.drawImage(icon, at, py + 5, 20, 20); at += 24;
+    }
   }
 
   drawRuin(ctx, r) {
@@ -513,7 +509,7 @@ export class Renderer {
       const n = (j * N + i) * 4;
       d[n] = 8; d[n + 1] = 10; d[n + 2] = 8; d[n + 3] = sum / cnt;
     }
-    this.fogCtx.putImageData(id, 0, 0);
+    this.fogCtx.fillStyle = 'rgb(8,10,8)'; this.fogCtx.fillRect(0, 0, N + 4, N + 4); this.fogCtx.putImageData(id, 2, 2);
   }
 
   // ---------------------------------------------------------------- minimap
@@ -523,43 +519,43 @@ export class Renderer {
     const bctx = this.miniBase.getContext('2d');
     const id = bctx.createImageData(N, N), d = id.data;
     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
-    const nodeCol = { tree: [42, 88, 36], berry: [240, 150, 40], stone: [226, 222, 210], iron: [94, 60, 78] };
+    const wood = [42, 88, 36], bits = this.bits;
     for (let n = 0; n < N * N; n++) {
       const t = map.terrain[n];
       let c = col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
-      if (!p.explored[n]) { c = [58, 46, 32]; f = (n + Math.floor(n / N)) % 2 ? 1 : 0.92; }
-      else {
+      if (!p.explored[n]) continue; // the bare cloth shows
+      {
         const occ = map.occ[n];
-        if (occ) { const e = game.byId.get(occ); if (e && e.kind === 'node') c = nodeCol[e.type]; }
+        if (occ) { const e = game.byId.get(occ); if (e && e.type === 'tree') c = wood; }
         if (!p.visible[n]) f *= 0.68;
       }
-      d[n * 4] = c[0] * f; d[n * 4 + 1] = c[1] * f; d[n * 4 + 2] = c[2] * f; d[n * 4 + 3] = 255;
+      d[n * 4] = c[0] * f; d[n * 4 + 1] = c[1] * f; d[n * 4 + 2] = c[2] * f; d[n * 4 + 3] = 235;
     }
     bctx.putImageData(id, 0, 0);
     const k = this.miniScale(), dpr = this.dpr, cx = this.mw / 2, top = (this.mh - N * k) / 2;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.mini.width, this.mini.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    const cloth = bits.art('cloth');
+    if (cloth) ctx.drawImage(cloth, cx - N * k, top, N * k * 2, N * k);
     ctx.setTransform(dpr * k, (dpr * k) / 2, -dpr * k, (dpr * k) / 2, dpr * cx, dpr * top);
-    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.miniBase, 0, 0);
-    const edge = 0.7 / k; // a dark edge parts the marks from the land
-    for (const pass of ['building', 'unit']) for (const e of game.ents) {
-      if (e.kind !== pass || e.dead || e.owner < 0 || !game.shown(e)) continue;
-      const own = PLAYERS[e.owner], r = pass === 'unit' ? Math.max(0.9, 1.1 / k) : 0;
-      const [x, y, w, h] = r ? [e.x - r, e.y - r, 2 * r, 2 * r] : [e.tx, e.ty, e.w || e.size, e.h || e.size];
-      ctx.fillStyle = '#160e08'; ctx.fillRect(x - edge, y - edge, w + 2 * edge, h + 2 * edge);
-      ctx.fillStyle = r ? own.light : own.color; ctx.fillRect(x, y, w, h);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!bits.cells) return;
+    // Little pictures for all that matters: mines and groves, then buildings, then people.
+    const size = Math.max(0.7, Math.min(1.15, k / 1.9)) / 2, put = (f, x, y, q = 1) => { const u = size * q; ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, cx + (x - y) * k - f.sw * u / 2, top + (x + y) * k / 2 - f.sh * u / 2, f.sw * u, f.sh * u); };
+    for (const pass of ['node', 'building', 'unit']) for (const e of game.ents) {
+      if (e.kind !== pass || e.dead || e.type === 'tree') continue;
+      if (pass === 'node') { if (p.explored[Math.floor(e.y) * N + Math.floor(e.x)] && bits.cells['m_' + e.type]) put(bits.cell('m_' + e.type, 0), e.x, e.y); continue; }
+      if (e.owner < 0 || !game.shown(e)) continue;
+      const small = e.def.line || e.def.door, name = pass === 'unit' ? e.def.hero ? 'm_king' : 'm_unit' : e.type === 'town' || e.def.sacred ? 'm_hall' : small ? 'm_unit' : 'm_house';
+      put(bits.dyed(name, 0, e.owner ? 'foe' : 'team'), e.x, e.y, small ? 0.6 : e.def.walkable ? 0.7 : 1);
     }
-    // camera outline
-    const c0 = this.pick(0, 0), c1 = this.pick(this.vw, 0), c2 = this.pick(this.vw, this.vh), c3 = this.pick(0, this.vh);
-    ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c3[0], c3[1]); ctx.closePath();
-    ctx.strokeStyle = 'rgba(20,12,6,0.7)'; ctx.lineWidth = 2.6 / k; ctx.stroke();
-    ctx.strokeStyle = '#fff3cf'; ctx.lineWidth = 1.2 / k; ctx.stroke();
-    for (const pg of this.pings) {
-      pg.t += 0.2;
-      ctx.strokeStyle = pg.color; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(pg.x, pg.y, 2 + ((pg.t * 4) % 6), 0, 7); ctx.stroke();
-    }
+    // what the player sees now, inside a gold wire
+    const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * k, fy = top + (ax + ay) * k / 2;
+    bits.frame(ctx, fx, fy, cx + (zx - zy) * k - fx, top + (zx + zy) * k / 2 - fy, 'wire');
+    for (const pg of this.pings) { pg.t += 0.2; put(bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), pg.x, pg.y); }
     this.pings = this.pings.filter((pg) => pg.t < 4);
   }
   // minimap CSS px -> world tile coordinates

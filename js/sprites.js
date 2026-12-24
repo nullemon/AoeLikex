@@ -28,7 +28,7 @@ const CROPS = {
   horseman: [0, 4, 80, 58], chariot: [0, 8, 104, 106], elephant: [0, 7, 117, 105],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 7, 128, 114],
-  rajput: [0, 4, 84, 58], cholaguard: [0, 1, 54, 34], ghuridarcher: [0, 4, 84, 58], ghuridlancer: [0, 4, 84, 58], prithviraj: [0, 4, 88, 60],
+  rajput: [2, 6, 82, 50], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 4, 84, 50], ghuridlancer: [2, 4, 84, 50], prithviraj: [2, 5, 88, 52],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 
