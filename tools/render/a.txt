@@ -1,3 +1,55 @@
+mkdir -p render-out/towermen && python3 tools/blender/bits.py render-out/towermen arrows
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:0
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:1
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_a:1
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:1
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:1
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_c:1
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_a:0
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:0
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:0
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_c:0
+SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve g_people,g_box,g_dismiss,arch,mapbay,pil,cornice,cornices,joint,joints,ring,rings,mapbays
+python3 tools/blender/rise.py render-out/rise3b house_a3
+python3 tools/blender/rise.py render-out/rise3b house2_a3
+python3 tools/blender/rise.py render-out/rise3b house3_a3
+python3 tools/blender/rise.py render-out/rise3b storehouse_a3
+python3 tools/blender/rise.py render-out/rise3b tower_a3
+python3 tools/blender/rise.py render-out/rise3b range_a3
+python3 tools/blender/rise.py render-out/rise3 town_a3
+python3 tools/blender/rise.py render-out/rise3 wonder_a3
+python3 tools/blender/rise.py render-out/rise3 wall_a3
+python3 tools/blender/pixel_art.py render-out/r horseman:0
+python3 tools/blender/pixel_art.py render-out/r horseman:4
+python3 tools/blender/pixel_art.py render-out/r horseman:7
+python3 tools/blender/pixel_art.py render-out/r elephant:3
+python3 tools/blender/pixel_art.py render-out/r elephant:6
+python3 tools/blender/pixel_art.py render-out/r chariot:1
+python3 tools/blender/pixel_art.py render-out/r chariot:4
+python3 tools/blender/pixel_art.py render-out/r chariot:7
+python3 tools/blender/pixel_art.py render-out/r savar:2
+python3 tools/blender/pixel_art.py render-out/r savar:5
+python3 tools/blender/pixel_art.py render-out/r rajput:0
+python3 tools/blender/pixel_art.py render-out/r rajput:3
+python3 tools/blender/pixel_art.py render-out/r rajput:6
+python3 tools/blender/pixel_art.py render-out/r warelephant:2
+python3 tools/blender/pixel_art.py render-out/r warelephant:5
+python3 tools/blender/pixel_art.py render-out/r companion:0
+python3 tools/blender/pixel_art.py render-out/r companion:3
+python3 tools/blender/pixel_art.py render-out/r companion:6
+python3 tools/blender/pixel_art.py render-out/r ghuridarcher:1
+python3 tools/blender/pixel_art.py render-out/r ghuridarcher:4
+python3 tools/blender/pixel_art.py render-out/r ghuridarcher:7
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:2
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
+python3 tools/blender/pixel_art.py render-out/r ashoka:0
+python3 tools/blender/pixel_art.py render-out/r ashoka:4
+python3 tools/blender/pixel_art.py render-out/r ashoka:7
+python3 tools/blender/pixel_art.py render-out/r prithviraj:3
+python3 tools/blender/pixel_art.py render-out/r prithviraj:6
+python3 tools/blender/pixel_art.py render-out/r alexander:1
+python3 tools/blender/pixel_art.py render-out/r alexander:4
+python3 tools/blender/pixel_art.py render-out/r alexander:7
 python3 tools/blender/rise.py render-out/rise3 house_a3
 python3 tools/blender/rise.py render-out/rise3 house2_a3
 python3 tools/blender/rise.py render-out/rise3 house3_a3
@@ -9,10 +61,7 @@ python3 tools/blender/rise.py render-out/rise3 stable_a3
 python3 tools/blender/rise.py render-out/rise3 elephantpen_a3
 python3 tools/blender/rise.py render-out/rise3 gate_x_a3
 python3 tools/blender/rise.py render-out/rise3 gate_y_a3
-python3 tools/blender/rise.py render-out/rise3 town_a3
-python3 tools/blender/rise.py render-out/rise3 wonder_a3
 python3 tools/blender/rise.py render-out/rise3 market_a3
-python3 tools/blender/rise.py render-out/rise3 wall_a3
 python3 tools/blender/pixel_art.py render-out/r matchlockman:0
 python3 tools/blender/pixel_art.py render-out/r matchlockman:3
 python3 tools/blender/pixel_art.py render-out/r matchlockman:6

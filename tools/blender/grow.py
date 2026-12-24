@@ -76,6 +76,7 @@ class Damp:
         ok = e.on & e.hit & ~e.team
         if GATE: q = np.abs(p[..., 1 if '_y' in WHAT else 0]) < .80; ok &= ~(q & (z < 1.45))          # the way through and its leaves
         hsv = np.array(Image.fromarray(e.rgb.astype(np.uint8)).convert('HSV')).astype(float) / 255; gold = (hsv[..., 0] > .08) & (hsv[..., 0] < .17) & (hsv[..., 1] > .68) & (hsv[..., 2] > .6)
+        e.cloth = (nd.uniform_filter(e.team.astype(float), 13) > .22) & (s.L > .5) & (hsv[..., 1] < .22); e.cloth = nd.binary_dilation(e.cloth, np.ones((3, 3))) & (hsv[..., 1] < .4) & (s.L > .35); ok &= ~e.cloth          # the white stripes of an awning
         s.body, s.roof = body & ok & ~gold, roof & ok & ~gold; s.floor = (cl == 'floor') & ok; s.live = s.body | s.roof
         k = e.isl.max() + 1; lab = np.where(e.isl >= 0, e.isl, k); cnt = np.bincount(lab.ravel(), minlength=k + 1); mean = lambda a: (np.bincount(lab.ravel(), a.ravel(), k + 1) / np.maximum(cnt, 1))[lab]
         s.white = s.live & (AGEN in (2, 4)) & (mean(hsv[..., 1]) < np.where(s.roof, .45, .24)) & (mean(hsv[..., 2]) > .62)
@@ -96,7 +97,7 @@ class Damp:
         for j in range(H - 2, -1, -1):
             k = same[j + 1]; end = V[j] & ~k; low = end & (~e.on[j + 1] | (e.n[j + 1, :, 2] > .6)) & (p[j, :, 2] < .62); s.foot[j] = low
             s.run[j] = np.where(k, s.run[j + 1], d[j]); s.base[j] = np.where(k, s.base[j + 1] + p[j, :, 2] - p[j + 1, :, 2], np.where(low, 0, 9))
-        d = np.where(V, nd.maximum_filter(np.where(V, d, 0), (1, 5)), 0); s.top = p[..., 2] + d; s.d, s.V2 = d, V          # one tongue of water is wider than a joint
+        d = np.where(V, nd.maximum_filter(np.where(V, d, 0), (1, 5)), 0); s.top = p[..., 2] + d; s.base = np.where(V, nd.minimum_filter(np.where(V, s.base, 9.), (1, 5)), s.base); s.d, s.V2 = d, V          # one tongue of water is wider than a joint
         t = np.stack([-n[..., 1], n[..., 0]], -1); t = t / np.maximum(np.linalg.norm(t, axis=-1, keepdims=True), 1e-6); s.u = (p[..., :2] * t).sum(-1)          # place along the wall or the ridge
 
     def paint(s, g):
@@ -111,19 +112,21 @@ class Damp:
         f = np.clip(1 - s.base / (((.09 + .55 * G) if FORT else (.05 + .34 * G)) * (.45 + 1.1 * s.n2) + .001), 0, 1) * (s.base < 5) * s.body; f = sm(f * 1.5) * sm((G + .24 * s.shade + .75 * (.6 * s.n1 + .4 * s.n2) - .62) / .3) * (.62 + .38 * (s.n3 > .45) + .3 * s.joint)
         # grey weather on roofs
         rt = np.stack([s.u * 9, s.z * 1.7, np.full((H, W), 3. + s.seed)], -1)
-        r = s.roof * sm((.40 * s.n1 + .40 * field(rt, 1.) + .20 * s.n3 + .10 * s.shade - ((.70 if AGEN == 1 else .74) - .30 * G)) / .10)
-        lev = lambda x: np.round(np.clip(x, 0, 1) * 3) / 3
+        r = s.roof * sm((.40 * s.n1 + .40 * field(rt, 1.) + .20 * s.n3 + .10 * s.shade - ((.70 if AGEN == 1 else .74) - .30 * G)) / .10); K = 1.
+        if AGEN > 2:          # smooth stone and plaster: thin runs of water down the slope, no patches
+            ft = np.stack([s.u * 21, s.z * 1.1, np.full((H, W), 8. + s.seed)], -1); r = s.roof * sm((.16 * s.n1 + .22 * field(rt, 1.) + .52 * field(ft, 1.) + .10 * s.n3 + .10 * s.shade + .16 * s.joint - (.76 - .27 * G)) / .22); K = .72
+        lev = lambda x, k=3: np.round(np.clip(x, 0, 1) * k) / k
         v = np.clip(L * 1.02, 0, .999)
-        def mix(m, cols, k, dark=1.):
-            nonlocal c; m = (lev(m) * k)[..., None]; t = ramp(cols, np.clip(v * dark, 0, .999)); c = c * (1 - m) + (.72 * t + .28 * c * t / 150) * m
+        def mix(m, cols, k, dark=1., steps=3):
+            nonlocal c; m = (lev(m, steps) * k)[..., None]; t = ramp(cols, np.clip(v * dark, 0, .999)); c = c * (1 - m) + (.72 * t + .28 * c * t / 150) * m
         mix(np.where(s.white, m, 0), GREY, .70, .62); mix(np.where(s.white, 0, m), ALGA, .74, .60); mix(np.where(s.white, f * .7, f), ALGA, .72, .78)
         mix(rain * (G > .3), SOOT, .88, .62)
-        mix(r * (AGEN == 1), GREY, .52, .92); mix(np.where(s.white, r, 0), GREY, .66, .62); mix(np.where(s.white, 0, r) * (AGEN != 1), ALGA, .60, .66)
+        mix(r * (AGEN == 1), GREY, .52, .92); mix(np.where(s.white, r, 0), GREY, .66 * K, .62, 3 if K == 1 else 6); mix(np.where(s.white, 0, r) * (AGEN != 1), ALGA if K == 1 else SOOT * .5 + ALGA * .5, .60 * K, .66 if K == 1 else .8, 3 if K == 1 else 6)
         # moss: in the joints first, then cushions on whatever lies flat, on the roof along its courses
         j_ = s.body & s.joint & (s.clump + .34 * np.exp(-np.minimum(s.base, 5) / .35) + .14 * s.shade - .10 * s.white + .10 * np.exp(-s.d / .12) * s.V > .93 - .46 * G)
         if g > .4: j_ |= np.roll(j_, 1, 0) & s.body & (s.n3 > .62 - .2 * G)
         t = (s.UPW & s.body | s.floor & (s.base > 5)) & (.45 * s.n2 + .35 * s.n3 + .20 * s.n1 + .12 * s.joint - .25 * s.floor - (0 if FORT else .30) * (s.z < .8) > .86 - .33 * G)
-        w = s.roof & (.42 * s.n1 + .30 * s.n2 + .28 * s.n3 + .16 * s.joint + .08 * s.shade > (.93 if AGEN == 1 else .97) - .32 * G)
+        w = s.roof & (.42 * s.n1 + .30 * s.n2 + .28 * s.n3 + (.16 if AGEN < 3 else .30) * s.joint + .08 * s.shade > (.93 if AGEN == 1 else .97 if AGEN == 2 else 1.07) - .32 * G)
         green = j_ | t | w; h = .5 * s.n2 + .5 * s.n3; bump = np.clip((h - np.roll(h, 2, 0)) * 2.2, -.2, .25)          # cushions catch the light above and are dark below
         edge = green & ~np.roll(green, 1, 0); under = green & ~np.roll(green, -1, 0)
         t_ = np.clip(.16 + .62 * L + bump + .10 * edge - .16 * under + .10 * (h - .5), 0, .999); brown = (field(e.p, 2.6, s.seed + 5) + .25 * (s.n3 - .5) > 1.02 - .52 * G) | (green & (s.n2 > .80) & (G > .45)); c = np.where(green[..., None], np.where(brown[..., None], ramp(DRYM, t_), ramp(MOSS, t_)) * .86 + c * .14, c); return c, green
@@ -162,7 +165,7 @@ class Garden:
     def __init__(s, e, w, seed, creeper=None):
         s.e, s.w = e, w; rg = s.rg = np.random.default_rng(700 + seed); s.items = []
         # keep clear of doors, windows near the ground, things of the household
-        shut = nd.binary_dilation(np.isin(e.cl, ['dark']) & (e.p[..., 2] < .75) & e.hit, np.ones((9, 15))) | nd.binary_dilation((e.cl == 'late') | e.team, np.ones((3, 5)))
+        shut = nd.binary_dilation(np.isin(e.cl, ['dark']) & (e.p[..., 2] < .75) & e.hit, np.ones((9, 15))) | nd.binary_dilation((e.cl == 'late') | e.team | e.cloth, np.ones((3, 5)))
         def pick(mask, n, gap):
             P = np.argwhere(mask & ~shut); out = []
             if not len(P): return out

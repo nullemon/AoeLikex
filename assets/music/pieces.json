@@ -1,41 +1,164 @@
 {
  "start": {
-  "loop": 63.36
+  "loop": 63.36,
+  "lufs": -19.2
  },
  "middle": {
-  "loop": 72.0
+  "loop": 72.0,
+  "lufs": -18.5
  },
  "tension": {
-  "loop": 51.2
+  "loop": 51.2,
+  "lufs": -19.6
  },
  "battle": {
-  "loop": 52.64
+  "loop": 52.64,
+  "lufs": -16.2
  },
  "last": {
-  "loop": 47.04
+  "loop": 47.04,
+  "lufs": -15.6
  },
  "victory": {
-  "loop": 22.0
+  "loop": 22.0,
+  "lufs": -15.0
  },
  "defeat": {
-  "loop": 30.0
+  "loop": 30.0,
+  "lufs": -17.0
  },
  "banners": {
-  "loop": 76.8
+  "loop": 76.8,
+  "lufs": -16.3
  },
  "ganga": {
-  "loop": 100.64
+  "loop": 100.64,
+  "lufs": -16.5
  },
  "tuskers": {
-  "loop": 79.2
+  "loop": 79.2,
+  "lufs": -16.0
  },
  "evening": {
-  "loop": 76.14
+  "loop": 76.14,
+  "lufs": -16.6
  },
  "court": {
-  "loop": 61.6
+  "loop": 61.6,
+  "lufs": -16.7
  },
  "ages": {
-  "loop": 70.4
+  "loop": 70.4,
+  "lufs": -16.5
+ },
+ "age_kila": {
+  "loop": 5.0,
+  "whole": true,
+  "lufs": -18.4
+ },
+ "age_nagar": {
+  "loop": 5.0,
+  "whole": true,
+  "lufs": -18.4
+ },
+ "age_shahi": {
+  "loop": 5.0,
+  "whole": true,
+  "lufs": -18.4
+ },
+ "battle_1": {
+  "loop": 60.0,
+  "whole": true,
+  "lufs": -18.2
+ },
+ "battle_2": {
+  "loop": 60.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "chapter_lost": {
+  "loop": 6.0,
+  "whole": true,
+  "lufs": -18.4
+ },
+ "chapter_won": {
+  "loop": 6.0,
+  "whole": true,
+  "lufs": -18.4
+ },
+ "credits": {
+  "loop": 150.0,
+  "whole": true,
+  "lufs": -18.4
+ },
+ "gram_1": {
+  "loop": 90.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "gram_2": {
+  "loop": 90.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "intro": {
+  "loop": 45.0,
+  "whole": true,
+  "lufs": -18.4
+ },
+ "kila_1": {
+  "loop": 90.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "kila_2": {
+  "loop": 90.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "maratha": {
+  "loop": 75.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "nagar_1": {
+  "loop": 90.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "nagar_2": {
+  "loop": 90.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "rajput": {
+  "loop": 75.0,
+  "whole": true,
+  "lufs": -18.3
+ },
+ "shahi_1": {
+  "loop": 90.0,
+  "whole": true,
+  "lufs": -18.2
+ },
+ "shahi_2": {
+  "loop": 90.0,
+  "whole": true,
+  "lufs": -18.4
+ },
+ "south": {
+  "loop": 75.0,
+  "whole": true,
+  "lufs": -18.2
+ },
+ "story_calm": {
+  "loop": 45.0,
+  "whole": true,
+  "lufs": -18.1
+ },
+ "story_sad": {
+  "loop": 45.0,
+  "whole": true,
+  "lufs": -18.3
  }
 }

@@ -63,14 +63,16 @@ export class GameMap {
   // A battle that has a land of its own (land.grow): no river, no ore; its forests, crags, bare earth and starts are laid out by the battle.
   // Every function gets places on the old 72-tile square, as everywhere in js/missions/, and may use nothing but them and rnd.
   // grow(x, y, rnd): 'tree', 'stone', 'berry' ... or null. earth(x, y): bare earth? keep(x, y): no wells, carts or cattle there. starts: two places. roads: rows of points, trodden paths.
+  // water(x, y): 1 deep water, 2 a ford. sights: [name, x, y], wells, carts, hay and cattle where the battle wants them (js/flora.js).
   // soil: [r, g, b], how the colour of bare earth differs from the usual one (js/ground.js).
   layOut(seed) {
-    const N = this.size, { grow, earth, starts } = this.land, rnd = mulberry32(seed), at = (v) => v + 0.5 - this.off;
+    const N = this.size, { grow, earth, starts, water } = this.land, rnd = mulberry32(seed), at = (v) => v + 0.5 - this.off;
     this.fords = []; this.starts = starts.map(([x, y]) => ({ x: x + this.off, y: y + this.off }));
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = this.idx(i, j); this.variant[k] = Math.floor(rnd() * 256);
       if (!this.inside(i, j)) continue;
       if (earth && earth(at(i), at(j))) this.terrain[k] = T_DIRT;
+      const w = water ? water(at(i), at(j)) : 0; if (w) { this.terrain[k] = w === 2 ? T_FORD : T_WATER; continue; }
       const type = grow(at(i), at(j), rnd);
       if (type) this.nodes.push({ type, i, j });
     }

@@ -10,7 +10,7 @@ const SALLY = 200; // seconds between the sallies of the garrison
 const SIEGE = { easy: 0.65, standard: 1, hard: 1.1 };
 
 export const kalinga = {
-  names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'],
+  names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', // the season is not known; armies marched after the rains
   story: 'The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Ashoka</b>, in the eighth year of your reign, and you have come to take it. The army is camped by the Daya river. Behind the rampart on the far bank, a whole people is waiting for you.',
   hint: 'Cross the river, break into the city and bring down the Royal Hall.',
 

@@ -382,7 +382,7 @@ def nagar(pick):
     # the way to the gate: elephants in file, soldiers, townsfolk on both sides
     way = lambda t: (-1.6 + (gx + 1.6) * (3 * t * t - 2 * t ** 3) + 2.6 * math.sin(math.pi * t), 6 + (gy - 7) * t)
     def step_on(t): a, b = way(t), way(t + .01); return (*a, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))
-    for i, (t, nme) in enumerate(((.17, 'warelephant_walk_2'), (.42, 'elephant_walk_6'), (.62, 'warelephant_walk_6'), (.80, 'elephant_walk_2'), (.965, 'warelephant_walk_2'))): x, y, a = step_on(t); l = near if y < 12.5 else crowd if y < 34 else wallL; put(l, nme, x, y, Z(x, y), a, 1.05, ('#a81c1a', '#d8641a', '#1b3768')[i % 3]); i in (0, 2, 4) and pole(l, x - .6 * math.cos(R(a)), y - .6 * math.sin(R(a)), 1.7, 2.6, ('maurya', 'magadha', 'kalinga')[i // 2], 1.1)
+    for i, (t, nme) in enumerate(((.17, 'warelephant_walk_2'), (.42, 'elephant_walk_6'), (.62, 'warelephant_walk_6'), (.80, 'elephant_walk_2'), (.965, 'warelephant_walk_2'))): x, y, a = step_on(t); l = near if y < 12.5 else crowd if y < 34 else wallL; put(l, nme, x, y, Z(x, y), a, 1.05, ('#a81c1a', '#d8641a', '#1b3768')[i % 3]); i in (0, 2, 4) and pole(l, x - .6 * math.cos(R(a)), y - .6 * math.sin(R(a)), 1.7, 2.6, ('maurya', 'magadha', 'maurya')[i // 2], 1.1)
     for k in range(64):
         t = .12 + .86 * k / 64; x, y, a = step_on(t)
         for e in (-1, 1):

@@ -9,7 +9,7 @@ let faults = 0; const check = (ok, what) => { console.log(ok ? '  ok   ' : '  FA
 console.log('the list'); // everything the menu shows can be played
 const ids = C.CAMPAIGNS.flatMap((c) => c.chapters.map((x) => x.id));
 check(new Set(ids).size === ids.length && new Set(C.CAMPAIGNS.map((c) => c.id)).size === C.CAMPAIGNS.length, 'every name is used once');
-for (const old of ['hydaspes', 'kalinga', 'tarain']) check(C.find(old)?.n === 0, `${old} is the first chapter of ${C.find(old)?.campaign.legend}`);
+for (const old of ['hydaspes', 'kalinga', 'gudapura']) check(C.find(old)?.n === 0, `${old} is the first chapter of ${C.find(old)?.campaign.legend}`);
 let early = null; try { new Game({ mission: ids[0] }); } catch (e) { early = e.message; } check(/fetched/.test(early || ''), 'a battle that was not fetched is refused with a clear word');
 for (const c of C.CAMPAIGNS) {
   check(c.legend && c.house && c.flag && [1, 2, 3, 4].includes(c.age) && UNITS[c.face.split(':')[1]] && existsSync(new URL(`../../js/missions/${c.id}.js`, import.meta.url)), `${c.legend}: entry complete`);

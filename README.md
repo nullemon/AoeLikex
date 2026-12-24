@@ -24,7 +24,8 @@ Then open http://localhost:8000 in a browser. It works with mouse and keyboard o
 - `js/save.js`: saving and loading
 - `js/bits.js`, `js/fx.js`: small things such as arrows, chips and loads; fire and smoke
 - `js/render.js`, `js/sprites.js`: drawing
-- `js/input.js`, `js/ui.js`, `js/audio.js`: controls, panels, sound
+- `js/input.js`, `js/ui.js`: controls, panels
+- `js/audio.js`, `js/takes.js`, `js/around.js`, `js/music.js`: sounds, the list of recorded takes, what is heard around the view, music (HANDOFF.md, "Sounds")
 - `assets/sprites/`: rendered sprite sheets and `manifest.json`
 - `assets/ui/`: the carved stone interface, one set for each age. Made by `tools/blender/hall.py` (lintel, procession, buttons, goods), `ui_kit.py` (title gate, small pieces), `panel.py` (icons), `field.py` (marks on the battlefield) and `letters.py` (carved words)
 - `assets/fonts/`: our own letters, drawn in `tools/blender/glyphs_text.py` and `glyphs_title.py`

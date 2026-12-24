@@ -18,7 +18,7 @@ OWNER = 'Juke'
 CREDITS = [('A game by', OWNER),
            ('Pictures', 'Modelled and lit', 'in Blender', '', 'Python', 'NumPy and SciPy', 'Pillow, Shapely'),
            ('Music and voices', 'All music written', 'for this game', 'and played by its code', '', 'Speech model Kokoro', 'ONNX Runtime', 'WORLD vocoder, FFmpeg'),
-           ('History', 'Wikipedia', 'and the works it cites', '', 'Reliefs of Sanchi', 'and Bharhut', 'Coins and inscriptions'),
+           ('History', 'Wikipedia', 'and the works it cites', '', 'Reliefs of Sanchi', 'and Bharhut', 'Old coins and seals'),
            ('Made with', 'JavaScript and canvas', 'without a game engine', '', 'Letters cut', 'for this game', '', 'Tested with Node', 'and Playwright')]
 HT, PIL, REL, TXT = 810, 58, 566, 452                 # screen pixels: height of the wall, width of a pilaster, of a relief, of a slab of words
 UP, LOW = 104, 648                                     # upper and lower edge of the panels
@@ -51,6 +51,22 @@ def hut(k, seed=0):
 
 def animal(k, kind, flip=False):
     s = Fig(int(170 * k), int(140 * k), 80 * k, 134 * k, k, flip, 3); UK.beast(s, kind, *s.P([(0, 0)])[0], k, 0, 10, flip); return s
+
+
+def ox(k, seed=0, flip=False):
+    """A humped plough ox, walking: deep chest, dewlap, lyre horns, legs with knee, hock and split hoof, beads round the neck."""
+    s = Fig(int(180 * k), int(130 * k), 84 * k, 124 * k, k, flip, 20 + seed); leg = lambda P, w, z: [s.limb(P[i:i + 2], a, 8, z, .12) for i, a in enumerate(w)]
+    def hoof(x, y, z): s.part([(x - 5, y), (x - 4, y + 6), (x + 3.5, y + 6), (x + 6, y)], 8, 2.4, z, 0, GILD); s.nick([(x + 2.4, y), (x + 1.4, y + 5)], .7, 1.4)
+    leg([(-40, 48), (-31, 29), (-37, 6)], (13, 6.6), -7); hoof(-36, 0, -6); leg([(34, 44), (44, 27), (40, 7)], (10, 6), -7); hoof(41, 1, -6)
+    b = s.part([(-57, 58), (-53, 74), (-38, 80), (-12, 77), (10, 78), (20, 95), (32, 91), (39, 79), (47, 66), (46, 50), (36, 37), (20, 35), (-8, 33), (-28, 38), (-48, 40)], 24, 17, -2, 5)
+    s.nick([(-36, 74), (-30, 56), (-34, 42)], 1.4, 2.4, b); s.nick([(26, 82), (22, 62), (28, 44)], 1.4, 2.4, b); [s.nick([(-14 + i * 8, 71 - i), (-17 + i * 8, 56), (-13 + i * 8, 43)], .8, 1.1, b) for i in range(4)]
+    leg([(-46, 56), (-42, 30), (-53, 6)], (19, 8), 5); hoof(-53, 0, 6); leg([(31, 52), (30, 27), (24, 6)], (14, 7), 5); hoof(25, 0, 6)
+    for x, y in ((-42, 29), (30, 27)): s.ball(x, y, 4.6, 6, 8)
+    s.part([(38, 74), (52, 70), (54, 50), (47, 36), (39, 34), (37, 50)], 13, 5, 3); [s.nick([(43 + i * 3.6, 66), (42 + i * 3, 42)], .7, 1.4) for i in range(3)]
+    s.limb([(56, 91), (54, 106), (62, 118)], 5, 7, 2, .6, 6); h = s.part([(44, 78), (47, 91), (58, 94), (66, 86), (78, 72), (76, 63), (68, 62), (58, 68), (48, 68)], 20, 8, 5); s.limb([(51, 92), (44, 108), (50, 122)], 5.6, 9, 14, .6, 6); s.part([(48, 87), (37, 90), (33, 84), (41, 81)], 8, 3, 13, 5)
+    s.nick([(60, 84), (63, 85.5), (66, 83.5)], 1.1, 2.6, h); s.ball(62.6, 82.4, 1.7, 4, 20); s.nick([(71, 67), (77, 67)], .8, 1.8, h); s.nick([(74, 72), (75.5, 71)], .9, 2, h)
+    for t in np.linspace(0, 1, 9): s.ball(39 + 9 * t - 6 * math.sin(t * 3.14), 84 - 38 * t, 2.7, 6, 17, tint=GILD if round(t * 8) % 2 else RED)
+    s.limb([(-55, 70), (-63, 54), (-60, 32)], 3.2, 6, 6, 0, 6); s.part([(-64, 34), (-57, 34), (-57, 20), (-61, 14), (-65, 21)], 9, 3, 6, 5); s.part([(10, 90), (22, 100), (40, 88), (38, 82), (22, 91)], 8, 3, 15, 5, RED); return s
 
 
 def scaffold(k):
@@ -100,7 +116,7 @@ def scene_of(name):
     w, h = REL * 2, (LOW - UP) * 2; s = Slab(w, h, seed=len(name) * 7, z=-37.); G = h - 74; put = lambda f, x, y, k, z=0., dig=12.: setin(s, deep(f, max(1., k / 2.1)), x, y, z, dig, 9)
     if name == 'gram':
         put(big(tree, 6.2, 0, 3), 230, G - 60, 4, -26, 0); put(big(tree, 5.2, 1, 8), 930, G - 90, 4, -28, 0); put(big(hut, 3.7, 1), 800, G - 120, 3.7, -16); put(big(hut, 3.0, 2), 430, G - 210, 3., -26); put(big(animal, 2.3, 'deer', True), 150, G - 270, 2.3, -26)
-        put(big(man, 3.7, 'pot', 1), 1030, G + 8, 3.4, 6); put(big(man, 3.6, 'pot', 2), 880, G, 3.4, 2); put(big(animal, 4.6, 'bull'), 500, G, 3.4, 0); put(big(animal, 4.4, 'bull'), 540, G - 26, 3.4, -14); put(big(man, 3.9, 'plough', 2), 168, G, 3.6, 4)
+        put(big(man, 3.7, 'pot', 1), 1030, G + 8, 3.4, 6); put(big(man, 3.6, 'pot', 2), 880, G, 3.4, 2); put(big(ox, 3.5, 1), 560, G - 30, 3.4, -13); put(big(ox, 3.6), 500, G + 4, 3.4, 2); put(big(man, 3.9, 'plough', 2), 168, G, 3.6, 4)
     if name == 'nagar':
         put(big(hall.tree, 6.0, 1, 5), 170, G - 110, 4, -30, 0); put(big(hall.tree, 6.0, 0, 6), 960, G - 120, 4, -30, 0); [put(big(hall.soldier, 3.0, i, ('banner', 'shield', 'horn', 'shield', 'banner')[i % 5]), 130 + i * 205, G - 170 - i % 2 * 16, 3., -26) for i in range(5)]
         put(big(hall.tusker, 4.1, 3, 'war', 'up'), 905, G - 74, 3.6, -14); put(big(hall.tusker, 5.3, 1, 'king', 'curl'), 395, G + 4, 4.2, 4); put(big(hall.soldier, 3.5, 2, 'drum'), 1010, G + 8, 3.4, 8)
@@ -115,7 +131,7 @@ def scene_of(name):
     e = np.minimum(np.minimum(s.x, w - s.x), np.minimum(s.y, h - s.y)); s.H = np.where(e < 26, 30 - 8 * np.abs(e - 13) / 13, s.H); s.H = np.where((e >= 26) & (e < 34), np.maximum(s.H, 12), s.H)
     for x in np.arange(13, w, 26.): [bead(s, x, y, 8, 9, 24) for y in (13, h - 13)]
     for y in np.arange(39, h - 26, 26.): [bead(s, x, y, 8, 9, 24) for x in (13, w - 13)]
-    chisel(s, .6); dress(s, 4, paint=.42, gild=.85, amp=.7, deep=(-24., 34.)); return s
+    chisel(s, .6); back = (s.H < -27)[..., None] * smoothstep(20, 60, e)[..., None]; dress(s, 4, paint=.95, gild=.95, amp=.7, deep=(-24., 34.)); s.C = s.C * (1 - .55 * back) + np.array(lin('#33506b')) * .55 * back; return s      # the ground was once painted blue
 
 
 # ------------------------------------------------------------------ words
@@ -164,7 +180,7 @@ def cornice_():
     w, h = 960, UP * 2; s = Slab(w, h, w, 0, 150, 0.); y = s.y; s.H = np.where(y < 40, 60, s.H); s.lay((y > 6) & (y < 34), 14, 10, 56); s.H = np.where((y >= 40) & (y < 128), 24., s.H)
     for i in range(-1, 11):
         x, j = (i + .5) * 96, i % 10; stamp(s, x, 84, 78, lambda q, a, b: hall.swan(q, a, b + 34, .72, 24, (0, 3, 1, 5, 4, 2, 0, 5, 3, 4)[j], (1, 0, 2, 0, 1, 2, 0, 1, 1, 2)[j], False))
-    s.lay((y > 128) & (y < 142), 12, 6, 34); drip(s, 144, 204, 40, 34); chisel(s, .5); dress(s, 4, paint=.25, gild=0, amp=.6); return s
+    s.lay((y > 128) & (y < 142), 12, 6, 34); drip(s, 144, 204, 40, 34); chisel(s, .5); H0 = s.H.copy(); dress(s, 4, paint=.25, gild=0, amp=.6); row = (y > 44) & (y < 126); k = (row * smoothstep(25.5, 28, H0))[..., None]; g = (row * smoothstep(27, 25, H0))[..., None]; s.C = s.C * (1 - .85 * k - .8 * g) + np.array(lin('#f2e2c4')) * .85 * k + np.array(lin('#4a1712')) * .8 * g; return s      # white geese on a red ground
 
 
 def base_():
@@ -180,7 +196,7 @@ def length(): return sum({'t': TXT}.get(p[0] if p[1:].isdigit() else '', REL) + 
 def wall_():
     m = weathered('near', '#ffffff', '#1c0c08', '#e0a57e', .9, .80, .35, True, 0, .28); pl = weathered('near_plain', '#8c4833', '#1f0e09', '#d89a74', .9, .82, .6, False, 0, .35, 0, .5); L = length(); U = 100.
     def on(s, x, y, step=2, flip=1):
-        X, Y, Z = s.x[::step, ::step] / 2, s.y[::step, ::step] / 2, s.H[::step, ::step] / 2; return surface((x + X) / U, -Z / U * 1.15, (HT - y - Y) / U, m, PV.sand(s.C[::step, ::step] * 1.6, .30))
+        X, Y, Z = s.x[::step, ::step] / 2, s.y[::step, ::step] / 2, s.H[::step, ::step] / 2; return surface((x + X) / U, -Z / U * 1.15, (HT - y - Y) / U, m, PV.sand(s.C[::step, ::step] * 1.6, .16))
     def seen(a, b): return b > RANGE[0] - 60 and a < RANGE[1] + 60
     x = 0; ledge = []; pi, co, ba = kept('pilaster', pilaster), kept('cornice', cornice_), kept('base', base_)
     for p in PLAN + ['end']:
@@ -192,11 +208,11 @@ def wall_():
         x += w
     for i in range(int(L / 480) + 1):
         if seen(i * 480, i * 480 + 480): on(co, i * 480, 0); on(ba, i * 480, LOW)
-    box(L / U + 6, 1, HT / U + 1, (L / U / 2, .72, HT / U / 2), pl); br = brass(); flame = simple('flame', '#ffb347'); n = Nodes(flame.node_tree); n.L.new(n.node('Emission', 0, None, Color=lin4('#ffb347'), Strength=30.), next(q for q in n.N if q.type == 'OUTPUT_MATERIAL').inputs[0])
+    box(L / U + 6, 1, HT / U + 1, (L / U / 2, .95, HT / U / 2), pl); br = brass(); flame = simple('flame', '#ffb347'); n = Nodes(flame.node_tree); n.L.new(n.node('Emission', 0, None, Color=lin4('#ffb347'), Strength=30.), next(q for q in n.N if q.type == 'OUTPUT_MATERIAL').inputs[0])
     for i, x in enumerate(ledge):              # an oil lamp at the foot of every pilaster
         if not seen(x - 700, x + 700): continue
         at = (x / U, -.46, (HT - LOW) / U); loft([(0, .16, .16), (.05, .17, .17), (.07, .06, .06), (.20, .045, .045), (.23, .16, .16), (.31, .25, .25), (.32, .24, .24), (.27, .1, .1)], br, loc=at, seg=36, sub=3); wick((at[0], at[1] - .16, at[2] + .32), .30, flame)
-        l = bpy.data.lights.new('l', 'POINT'); l.energy = 330 * (1, .8, 1.1, .9)[i % 4]; l.color = lin('#ffb669'); l.shadow_soft_size = .10; o = bpy.data.objects.new('l', l); o.location = (at[0], at[1] - 1.25, at[2] + 1.1); bpy.context.scene.collection.objects.link(o)
+        l = bpy.data.lights.new('l', 'POINT'); l.energy = 330 * (1, .8, 1.1, .9)[i % 4]; l.color = lin('#ffca94'); l.shadow_soft_size = .10; o = bpy.data.objects.new('l', l); o.location = (at[0], at[1] - 1.25, at[2] + 1.1); bpy.context.scene.collection.objects.link(o)
     return L
 
 
@@ -206,15 +222,25 @@ RANGE = [0, 1e9]
 def wall_picture(a, b):
     w = int(os.environ.get('W', 1440)) / 1440; RANGE[:] = [a, b]; grand(int(round((b - a) * w)), int(round(HT * w)), int(os.environ.get('SAMPLES', 24))); s = bpy.context.scene; s.cycles.max_bounces = 3; wall_()
     c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(b - a, HT) / 100; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; o.location = ((a + b) / 200, -20, HT / 200); o.rotation_euler = (R(90), 0, 0)
+    l = bpy.data.lights.new('row', 'AREA'); l.energy, l.color, l.shape, l.size, l.size_y = 34. * (b - a) / 100, lin('#ffd9ae'), 'RECTANGLE', (b - a) / 100 + 4, .3; o = bpy.data.objects.new('row', l); s.collection.objects.link(o); o.location = ((a + b) / 200, -2.4, HT / 100 + .2); o.rotation_euler = Vector((0, -2.4, .75)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False
     w_ = bpy.data.worlds.new('dark'); s.world = w_; w_.use_nodes = True; q = next(q for q in w_.node_tree.nodes if q.type == 'BACKGROUND'); q.inputs[0].default_value = lin4('#5a6c9c'); q.inputs[1].default_value = .22
     l = bpy.data.lights.new('moon', 'SUN'); l.energy, l.color, l.angle = 1.1, lin('#8fa8dc'), R(4); o = bpy.data.objects.new('moon', l); s.collection.objects.link(o); o.rotation_euler = Vector((-.7, -.8, 1.)).to_track_quat('Z', 'Y').to_euler()
 
 
 # ------------------------------------------------------------------ the river by night
+def crag():
+    """The bare rock below the fort, worked out finely: ledges, clefts and fallen blocks. Lies over the coarse land."""
+    a, q = np.meshgrid(np.linspace(PV.ROCK - .42, PV.ROCK + .42, 520), np.linspace(.40, .93, 460)); x, y = CITY[0] + PV.CR * 1.12 * q * np.cos(a), CITY[1] + PV.CR * .95 * q * np.sin(a); z = PV.height(x, y, False); N = PV.noisy; sm = PV.sm; u = (a - PV.ROCK) * PV.CR * .7
+    edge = sm(.42, .30, np.abs(a - PV.ROCK)) * sm(.40, .47, q) * sm(.93, .86, q); warp = 5 * N(u, z, 22, 71); bed = z + warp + .22 * u; step = 5.2; f = (bed / step) % 1; ledge = (sm(.0, .30, f) - f) * step * .75
+    cleft = -5.5 * np.exp(-(N(u, z * .35, 17, 72, 3) / .07) ** 2); rough = 2.6 * (1 - np.abs(N(u, z, 9, 73, 5)) * 2) + .9 * N(u, z, 2.2, 74, 3); z2 = z + edge * (1.6 + ledge + cleft + rough) - 2.5 * (1 - edge); out = edge * (ledge * .5 + rough * .4); d = np.stack([np.cos(a), np.sin(a)], -1)
+    t = np.clip(.5 + .5 * N(u, bed, 7, 75, 4), 0, 1)[..., None]; C = np.array(lin('#8a6b52')) * (1 - t) + np.array(lin('#b8997a')) * t; C = C * (1 - .55 * sm(-1., -4., cleft))[..., None]; g = (sm(.30, .55, N(x, y, 11, 76)) * sm(.35, .75, f))[..., None]; C = C * (1 - g) + np.array(lin('#4c5a30')) * g
+    surface(x + d[..., 0] * out, y + d[..., 1] * out, z2, weathered('crag', '#ffffff', '#2c1f18', '#cbb091', 5., .95, .8, True, 0, .3), C)
+
+
 def night():
     """The same river and city as on the start screen, seen from the water stairs: moon, stars, a thousand lamps and their light in the water."""
     grand(PV.W, PV.H, int(os.environ.get('SAMPLES', 24)), look='AgX - Medium High Contrast', exposure=1.0); s = bpy.context.scene; s.cycles.max_bounces = 3; s.cycles.sample_clamp_indirect = 8; tall = PV.H > PV.W; eye((-30, 262, -48), .80 if not tall else .36, .47 if not tall else .47, PV.W, PV.H); s.camera.rotation_euler = (R(90), 0, R(-26 if not tall else -31))
-    sky(-60, 34, .95, '#9fb6e6', '#070d20', '#16264a', '#33405e', '#5a6f9c', .55, '#4a5f8c', '#0c1428', .55, .8, 7., 3.); land(); city()
+    sky(-60, 34, .95, '#9fb6e6', '#070d20', '#16264a', '#33405e', '#5a6f9c', .55, '#4a5f8c', '#0c1428', .55, .8, 7., 3.); land(); city(); crag()
     for m in bpy.data.materials:
         if m.name == 'city_lamps': next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[1].default_value = 16.
         if m.name == 'smoke': next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[0].default_value = lin4('#2a2f42')
@@ -230,7 +256,7 @@ def night():
         if math.cos(a - PV.ROCK) > .93 and q < .86 * PV.CR: continue
         ball(g.uniform(.16, .34), me, None, (x, y, float(PV.height(np.array([x]), np.array([y]))[0]) + g.uniform(3, 11)), seg=5)
     for k in range(26): a = k / 26 * 6.283; ball(.6, f, None, (cx + 47 * math.cos(a) * 1.05, cy - 40 + 3 * math.sin(a * 3), RIVER + 78 + 3 * math.sin(a)), seg=6)
-    haze(1500., '#1b2742', '#3a4a6c', 60., RIVER, 16., 1.2, .8)
+    haze(1500., '#0f1a34', '#1c2a4a', 60., RIVER, 16., 1.2, .62)
 
 
 if __name__ == '__main__':

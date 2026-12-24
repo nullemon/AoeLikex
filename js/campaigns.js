@@ -14,14 +14,19 @@ export const CAMPAIGNS = [
     { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
   ] },
   { id: 'prithviraj', legend: 'Prithviraj', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:horseman', chapters: [
+    { id: 'gudapura', title: 'The Cousin', place: 'Haryana', year: 'about 1180 CE' },
+    { id: 'mahoba', title: 'Mahoba', place: 'Bundelkhand', year: 'about 1182 CE' },
     { id: 'tarain', title: 'First Tarain', place: 'Haryana', year: '1191 CE' },
+    { id: 'tarain2', title: 'Second Tarain', place: 'Haryana', year: '1192 CE' },
   ] },
-  // chapters 1 (Chittor), 5 (Kumbhalgarh) and 7 (The Last Hunt) of docs/campaigns.md are still to come
   { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 4, flag: 'mewar', face: 'unit:rajput', chapters: [
-    { id: 'haldighati', title: 'Haldighati', place: 'Rajasthan', year: '18 June 1576', part: 'The Pass' },
+    { id: 'chittor', title: 'Chittor', place: 'Rajasthan', year: 'winter 1567', part: 'The Pass' },
+    { id: 'haldighati', title: 'Haldighati', place: 'Rajasthan', year: '18 June 1576' },
     { id: 'gogunda', title: 'Gogunda', place: 'Rajasthan', year: 'summer 1576' },
     { id: 'mohi', title: 'Mohi', place: 'Rajasthan', year: '1577' },
-    { id: 'dewair', title: 'Dewair', place: 'Rajasthan', year: 'autumn 1582', part: 'The Hills' },
+    { id: 'kumbhalgarh', title: 'Kumbhalgarh', place: 'Rajasthan', year: 'spring 1578', part: 'The Hills' },
+    { id: 'dewair', title: 'Dewair', place: 'Rajasthan', year: 'autumn 1582' },
+    { id: 'lasthunt', title: 'The Last Hunt', place: 'Rajasthan', year: '1584 to 1586' },
   ] },
 ];
 

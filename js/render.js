@@ -8,7 +8,9 @@ import { fire, smoke, burst } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
+import { Weathering } from './weathering.js';
 import { atHall, atHero } from './flags.js';
+import { TowerMen } from './towermen.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -38,7 +40,9 @@ export class Renderer {
     this.miniT = 0;
     this.effects = [];
     this.using = new Using(this, sprites); // trees felled, rock broken, fields reaped
+    this.weathering = new Weathering(this, sprites); // moss and algae on what has stood a while
     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
+    this.men = new TowerMen(sprites); // the archers on the watchtowers
     this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
     this.resize();
@@ -131,23 +135,17 @@ export class Renderer {
   pennant(ctx, e, t) {
     if (this.bits.cells) this.blit(ctx, this.bits.dyed('streamer', Math.floor(t * 9) % 8, e.owner ? 'foe' : 'team'), e.sx, e.sy - this.sprites.unitTop(e.type) + 16);
   }
-  // Night and rain over everything but the panels. k: how strong, 0 to 1.
-  storm(ctx, k, t) {
-    const W = this.canvas.width, H = this.canvas.height, u = this.dpr, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k * 0.62; ctx.fillStyle = '#4a5f92'; ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = k * 0.34; ctx.strokeStyle = '#cfe0f5'; ctx.lineWidth = u; ctx.beginPath();
-    const n = Math.min(260, Math.round((W * H) / u / u / 5000)), time = still ? 0 : t;
-    for (let i = 0; i < n; i++) {
-      const speed = 620 + ((i * 53) % 260), x = ((i * 137.5 - time * 150) % (W / u + 40) + W / u + 40) % (W / u + 40), y = (i * 97.3 + time * speed) % (H / u + 40) - 20;
-      ctx.moveTo(x * u, y * u); ctx.lineTo((x - 3.5) * u, (y + 15) * u);
-    }
-    ctx.stroke();
-    const beat = t % 23, flash = still ? 0 : Math.max(0, 1 - beat * 4) + Math.max(0, 1 - Math.abs(beat - 0.45) * 7) * 0.6; // far lightning, faint
-    if (flash > 0) { ctx.globalAlpha = Math.min(0.16, flash * 0.16) * k; ctx.fillStyle = '#dfe8ff'; ctx.fillRect(0, 0, W, H); }
-    ctx.globalAlpha = 1;
+  // Torches, hearths and beacons in a dark battle: each lights a round of ground, a little unsteadily. all: [{ x, y, r }] in tiles
+  lights(ctx, all, dark, t) {
+    ctx.save(); ctx.globalCompositeOperation = 'overlay';
+    all.forEach((l, n) => {
+      const [x, y] = toScreen(l.x, l.y), r = 1.35 * l.r * HW * (1 + 0.04 * Math.sin(t * 9 + n * 2.3) + 0.03 * Math.sin(t * 17 + n));
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.6);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(255,190,90,${0.7 * dark})`); g.addColorStop(0.5, `rgba(255,160,70,${0.3 * dark})`); g.addColorStop(1, 'rgba(255,140,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.restore();
+    });
+    ctx.restore();
   }
-
   draw(game, view, alpha, dt) {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
     this.game = game; this.fit(game);
@@ -170,6 +168,9 @@ export class Renderer {
     this.wear(game);
     this.drawTerrain(ctx, map, left, right, top, bottom);
     drawShore(ctx, this.sprites.raw['../ground/rapids.png'], map, game.time, k, ox, oy, this.shores);
+    const weather = this.weather; if (weather) weather.under(ctx, game, left, right, top, bottom); // cloud shadows, wet earth, puddles, splashes
+
+    this.weathering.update(game);
 
     // collect what is on screen
     const list = [], ground = [];
@@ -231,11 +232,9 @@ export class Renderer {
     // how far the chosen towers shoot, and the one about to be placed
     for (const e of list) if (e.kind === 'building' && e.built && e.def.atk && !e.dead && view.selected.has(e.id)) this.bits.reach(ctx, e.x, e.y, reachOf(e.type, game.players[e.owner].age) + e.size / 2, e.owner !== 0);
     if (view.placing && BUILDINGS[view.placing.type].atk) { const p = view.placing, h = BUILDINGS[p.type].size / 2; this.bits.reach(ctx, p.tx + h, p.ty + h, reachOf(p.type, game.players[0].age) + h, !p.ok); }
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) this.bits.reach(ctx, q.x, q.y, q.r, q.bad); // a circle a battle wants seen, such as how far the voice of the king carries
     // the way to the rally flags of selected buildings
     for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.bits.trail(ctx, e.sx, e.sy, ...toScreen(e.rally.x, e.rally.y));
-
-    // placement ghost under sprites
-    if (view.placing) this.bits.ghost(ctx, game, view.placing, BUILDINGS[view.placing.type].size);
 
     // ground under buildings and cast shadows, for the looks that use them
     if (LOOK.apron) for (const e of list) {
@@ -263,27 +262,30 @@ export class Renderer {
     }
 
     // sprites in depth order
-    const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0;
+    const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0, burnt = 0;
+    heaps.sort((a, b) => a.z - b.z);
     for (const e of list) {
       while (seen < sights.length && sights[seen].sy <= e.z) this.sight(ctx, sights[seen++], game.time);
+      while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, game.time);
-        if (e.def.hero && !atHero(this, ctx, game, e, game.time, this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
+        if (e.def.hero && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
         if (e.umbrella) this.umbrella(ctx, e, game.time);
-      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.type === 'town' && e.built) atHall(this, ctx, game, e, game.time); }
+      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.type === 'town' && e.built) atHall(this, ctx, game, e, game.time + (weather ? weather.flap : 0)); }
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else if (e.kind === 'beast') { const f = this.life && this.life.picture(e); if (f) this.blit(ctx, f, e.sx, e.sy); } // deer and sheep: js/herds.js
-      else if (!this.using.draw(ctx, e, game.time)) this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
+      else if (!this.using.draw(ctx, e, game.time)) this.blit(ctx, weather ? weather.tree(this.sprites.node(e), e) : this.sprites.node(e), e.sx, e.sy);
     }
 
     while (seen < sights.length) this.sight(ctx, sights[seen++], game.time);
     this.bits.upTo(ctx, Infinity);
     this.behind.draw(ctx, list, view, game.time);
-    for (const r of heaps) this.drawEmbers(ctx, r);
+    while (burnt < heaps.length) this.drawEmbers(ctx, heaps[burnt++]);
+    if (view.placing) this.bits.ghost(ctx, game, view.placing, BUILDINGS[view.placing.type].size); // over trees and houses, so that one always sees what one is about to do
 
     this.bits.flying(ctx, game);
     if (this.life) this.life.flying(ctx, game);
@@ -298,6 +300,8 @@ export class Renderer {
       }
     }
     this.effects = this.effects.filter((f) => f.t < f.life);
+
+    if (weather) weather.over(ctx, game, list); // the rain, which keeps off the people
 
     // light and atmosphere of the chosen look
     if (LOOK.light) {
@@ -318,8 +322,7 @@ export class Renderer {
 
     const dark = game.mission && game.mission.night ? game.mission.night(game) : 0;
     if (dark > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = dark * 0.72; ctx.fillStyle = '#36498c'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); ctx.restore(); }
-    const wet = game.mission && game.mission.storm ? game.mission.storm(game) : 0;
-    if (wet > 0) { ctx.save(); this.storm(ctx, wet, game.time); ctx.restore(); }
+    if (dark > 0 && game.mission.lights) this.lights(ctx, game.mission.lights(game), dark, game.time);
 
     // health bars over the fog
     for (const e of list) {
@@ -330,6 +333,7 @@ export class Renderer {
       const h = e.kind === 'building' ? (e.built && !e.def.walkable ? this.sprites.tallness(e) + 6 : 20 + e.size * 20) : this.sprites.unitTop(e.type);
       const y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
       this.bits.bar(ctx, e.sx, y, w, p);
+      if (e.breath !== undefined && e.owner === 0) this.bits.bar(ctx, e.sx, y + 5, w * 0.7, e.breath / 100); // how fresh he still is, where a battle counts it
     }
 
     // screen-space overlays
@@ -369,7 +373,8 @@ export class Renderer {
   sight(ctx, s, time) {
     if (s.f) { this.blit(ctx, s.f, s.sx, s.sy - (s.up || 0)); return; } // an animal: js/life.js
     const all = this.sprites.man.decor, turn = !s.still && Math.floor(time / 2.6 + s.own) % 4 === 0, m = (turn && all[s.name + '_b']) || all[s.name];
-    if (m) this.blit(ctx, { img: this.sprites.raw[m.file], pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, s.sx, s.sy);
+    if (!m) return; const f = { img: this.sprites.raw[m.file], file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    this.blit(ctx, this.weather ? this.weather.tree(f, { type: s.name === 'banana' ? 'tree' : '', id: 0, x: s.own, y: 0 }) : f, s.sx, s.sy);
   }
 
   // Bare earth, tracks and paving spread around the buildings the player knows of; only the pieces they touch are painted again.
@@ -387,7 +392,7 @@ export class Renderer {
     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
     if (this.chunkMap !== map) { this.chunks = new Map(); this.lows = new Map(); this.chunkMap = map; }
     this.chunkTick = (this.chunkTick || 0) + 1;
-    const fine = this.k >= 0.7, was = ctx.imageSmoothingEnabled, M = 4;
+    const fine = this.k > 1.01, was = ctx.imageSmoothingEnabled, M = 4;
     const paint = (ci, cj, low) => {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
@@ -403,6 +408,7 @@ export class Renderer {
     let spare = 1, seenN = 0, ahead = null, coarse = null;
     this.shores = [];
     ctx.imageSmoothingEnabled = this.smooth(groundDensity(!fine));
+    ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, Math.round(this.ox), Math.round(this.oy)); // whole screen pixels, or blades and pebbles flicker while the view glides
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
       let ch = this.chunks.get(key), low = this.lows.get(key);
@@ -419,8 +425,9 @@ export class Renderer {
       ctx.drawImage(use.c, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M);
       if (use.foam && this.k > 0.4) this.shores.push([use.foam, cx - W / 2 - M, cy - M, groundDensity(use === low)]);
     }
+    ctx.restore();
     if (spare && this.chunkTick % 3 === 0) { if (ahead && this.chunkTick % 2) paint(...ahead, false); else if (coarse) paint(...coarse, true); }
-    while (this.chunks.size > Math.max(30, seenN + 14)) {
+    while (this.chunks.size > Math.max(20, seenN + 8)) {
       let oldK = null, old = Infinity;
       for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
       this.chunks.delete(oldK);
@@ -467,8 +474,9 @@ export class Renderer {
     const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner), p = f.pixel, alongX = e.w > e.h, q = alongX ? s.n - 2.5 : 1.5 - s.n; // left edge, in half tiles from the middle
     const first = alongX ? s.n === 0 : s.n === 3, last = alongX ? s.n === 3 : s.n === 0;
     const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
-    if (x1 > x0) this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy);
+    if (x1 > x0) { this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); this.weathering.draw(ctx, e, 0, f, s.open, [first ? 0 : x0, last ? Infinity : x1]); if (this.weather) this.weather.soak(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); }
     if (s.n !== 3) return;
+    if (this.weather) this.weather.shed(ctx, e, f);
     if (e.hp < e.maxHp) this.mending(ctx, e, performance.now() / 1000);
     this.burn(ctx, e);
   }
@@ -501,8 +509,11 @@ export class Renderer {
     }
     if (e.type === 'farm' && this.using.field(ctx, e)) { this.scorch(ctx, e); return; }
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
-    this.blit(ctx, (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.type, e.owner, look, e.style), e.sx, e.sy);
+    const pic = (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
+    this.blit(ctx, pic, e.sx, e.sy);
+    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } } // wet by the rain, which runs off the eaves
     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
+    if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
     if (e.type === 'farm') { this.scorch(ctx, e); return; }
     const f = this.changing(e, now) && sp.building(e.type, e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
     if (f) { ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, (was.was && sp.hurt(e, look, was.was)) || f, e.sx, e.sy); ctx.globalAlpha = 1; }
@@ -510,6 +521,7 @@ export class Renderer {
       const f = sp.rise(e, look, w.n);
       if (f) { ctx.globalAlpha = 1 - (now - w.done) / 0.45; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
     }
+    if (e.type === 'tower' && !e.lit && !e.dry) this.men.draw(this, ctx, this.game, e, pic);
     if (e.hp < e.maxHp) this.mending(ctx, e, now);
     this.burn(ctx, e);
   }
@@ -548,7 +560,7 @@ export class Renderer {
       const spots = this.sprites.fires(e, e.def.line ? 0 : e.id, hurt < 0.33 ? 2 : 1); // in the holes it has
       for (let k = 0; k < n; k++) {
         const s = e.id * 7 + k * 3, at = spots && spots[k % spots.length], far = k < (spots || []).length ? 0 : 9, pen = e.type === 'elephantpen' || e.type === 'stable', x = at ? e.sx + at[0] + Math.sin(s * 2.4) * far : e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = at ? e.sy + at[1] + 3 + Math.sin(s * 1.7) * far * 0.6 : e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1) * (e.def.line ? 0.5 : 1);
-        smoke(ctx, x, y - 8, big, t, s, hurt < 0.5 ? 1 : 0.65);
+        smoke(ctx, x, y - 8, big * (1 + 0.3 * (this.weather?.rain || 0)), t, s, hurt < 0.5 ? 1 : 0.65); // a fire in the rain smokes more
         if (hurt < 0.55) fire(ctx, x, y, big, t, s);
       }
     }
@@ -576,8 +588,9 @@ export class Renderer {
   drawRuin(ctx, r) {
     const f = this.sprites.ruin(r);
     if (!f) return;
-    ctx.globalAlpha = r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1;
+    const left = ctx.globalAlpha = r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1;
     this.blit(ctx, f, r.sx, r.sy);
+    this.weathering.ruin(ctx, r, left);
     ctx.globalAlpha = 1;
   }
 

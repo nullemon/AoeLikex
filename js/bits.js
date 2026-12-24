@@ -171,7 +171,6 @@ export class Bits {
     for (let k = 1; k <= 4; k++) { const q = len * k / 4, s = rand(-0.2, 0.2); this.puff(x + cx * q - cy * s, y + cy * q + cx * s, 0.85, null, k > 1); }
     for (let k = 0; k < 14; k++) { const q = len * rand(0.45, 1.15), s = rand(-0.5, 0.5); this.chip(k % 4 ? 'leaf' : k % 8 ? 'dry' : 'splint', x + cx * q - cy * s, y + cy * q + cx * s, rand(0.2, 0.8), rand(0, TWO), 0.4, rand(0.3, 1.2), k % 4 ? { drift: true, g: 1.8, spin: rand(-6, 6) } : {}); }
     this.shakes.push({ x: x + cx * len * 0.6, y: y + cy * len * 0.6, t: 0, life: 0.2 });
-    this.hear('treefall', x, y);
   }
   // A hand weapon, tusk or hammer strikes a building. Returns the sound of it.
   strike(game, ev) {
@@ -350,6 +349,7 @@ export class Bits {
       if (!f) {
         const src = game.byId.get(p.srcId), t = game.byId.get(p.id);
         f = { t, z0: src && src.kind === 'building' ? this.sprites.tallness(src) * 0.72 / UP : src && src.def.cls === 'chariot' ? 1.3 : 0.95, a: 0, bow: rand(0.9, 1.15) };
+        if (src && src.kind === 'building') f.s = this.R.men.start(game, src, p); // the archer's bow, or a window of the hall
         if (t && t.kind === 'building') { f.b = t; f.end = this.spot(t, p.sx, p.sy, false); }
         if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(p, src, g); }
         this.fly.set(p, f);
@@ -357,7 +357,7 @@ export class Bits {
       if (f.t && f.t.dead) f.lost = true;
       const k = Math.max(0, Math.min(1, (p.t + (alpha - 1) * STEP) / p.dur));
       const [x0, y0, z0] = this.at(p, f, k), q = k > 0.97 ? k - 0.03 : k, [xa, ya, za] = this.at(p, f, q), [xb, yb, zb] = this.at(p, f, q + 0.03);
-      const flat = Math.hypot(xb - xa, yb - ya); f.x = x0; f.y = y0; f.z = z0;
+      const flat = Math.hypot(xb - xa, yb - ya); f.x = x0; f.y = y0; f.z = z0; f.k = k;
       if (flat > 1e-4) f.a = Math.atan2(yb - ya, xb - xa);
       f.pitch = Math.atan2(zb - za, flat) * 180 / Math.PI;
     }
@@ -365,7 +365,8 @@ export class Bits {
   }
   at(p, f, k) {
     const e = f.end, ex = e ? e.x : p.tx, ey = e ? e.y : p.ty, ez = e ? e.z : f.lost ? 0.05 : 0.6;
-    return [p.sx + (ex - p.sx) * k, p.sy + (ey - p.sy) * k, f.z0 * (1 - k) + ez * k + Math.sin(k * Math.PI) * (p.def.projectile === 'ball' ? 0.12 : Math.min(1.5, p.dur * 1.9)) * f.bow];
+    const [x, y, z] = f.s || [p.sx, p.sy, f.z0]; // from above an arrow flies flatter
+    return [x + (ex - x) * k, y + (ey - y) * k, z * (1 - k) + ez * k + Math.sin(k * Math.PI) * (p.def.projectile === 'ball' ? 0.12 : f.s ? Math.min(0.6, p.dur * 0.8) : Math.min(1.5, p.dur * 1.9)) * f.bow];
   }
 
   // ---------------------------------------------------------------- drawing
@@ -435,8 +436,17 @@ export class Bits {
       if (f.x === undefined || p.t <= 0 || !game.visibleAt(f.x, f.y)) continue;
       if (p.def.projectile === 'ball') { if (Math.hypot(f.x - p.sx, f.y - p.sy) > f.from) this.put(ctx, this.dyed(p.def.splash ? 'stone' : 'pebble', 0, [0.26, 0.27, 0.3]), f.x, f.y, f.z); continue; }
       let best = 0; for (let k = 1; k < PITCH.length; k++) if (Math.abs(PITCH[k] - f.pitch) < Math.abs(PITCH[best] - f.pitch)) best = k;
+      this.wake(ctx, p, f);
       this.put(ctx, this.cell('arrow', best * NH + this.way(f.a)), f.x, f.y, f.z);
     }
+  }
+  // A short faint streak behind an arrow, in three steps of paleness, laid in whole pixels.
+  wake(ctx, p, f) {
+    const back = (s) => { const [x, y, z] = this.at(p, f, Math.max(0, f.k - s / p.dur)); return [(x - y) * HW, (x + y) * HH - z * UP]; };
+    const [x, y] = back(0.02), [a, b] = back(0.085), u = a - x, v = b - y, n = Math.min(40, Math.round(Math.max(Math.abs(u), Math.abs(v))));
+    ctx.fillStyle = '#fff6dc';
+    for (let i = 0; i < n; i++) { ctx.globalAlpha = i < n * 0.34 ? 0.6 : i < n * 0.67 ? 0.38 : 0.18; ctx.fillRect(Math.round(x + u * i / n), Math.round(y + v * i / n), 1, 1); }
+    ctx.globalAlpha = 1;
   }
   // What a villager has gathered: on his head as he walks home.
   load(ctx, u, f) {

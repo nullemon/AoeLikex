@@ -1,0 +1,28 @@
+# Licences
+
+For the makers of the game, not for the player: nothing of this is shown in the credits. Written on 24 December 2026 from what the repository uses.
+
+## Inside the game (what a player receives)
+| Part | Where it comes from | Terms |
+|---|---|---|
+| Program (`index.html`, `js`, `css`) | written for this game; no game engine and no library | ours |
+| Pictures (`assets`) | modelled and rendered for this game by `tools/blender` | ours; Blender lays no claim to what is made with it |
+| Lettering (`assets/fonts`, carved titles) | drawn for this game in `tools/blender/glyphs*.py` and `letters.py` | ours |
+| Music and sounds | see `docs/sound-sources.md`: our own tunes; recordings that are CC0 or in the public domain | no credit required; the check named there is still to be done |
+| Voices | spoken by the model Kokoro-82M, worked over by `tools/voice` | the model is under the Apache License 2.0 |
+| History | retold in our own words from the sources listed in `docs/eras.md`, `docs/campaigns.md`, `docs/flags.md` | facts are free. Wikipedia's text is under CC BY-SA 4.0: do not copy its sentences |
+
+## Used to make it, not delivered with the game
+| Tool | Licence |
+|---|---|
+| Blender as the Python module `bpy` | GPL 3 (binds the tool, not the pictures) |
+| NumPy, SciPy, Shapely | BSD 3-clause |
+| Pillow | MIT-CMU |
+| fontTools, ONNX Runtime, kokoro-onnx | MIT |
+| OpenEXR | BSD 3-clause |
+| pyworld | MIT; it holds the WORLD vocoder, BSD 3-clause |
+| FFmpeg | LGPL 2.1 or later, some builds GPL |
+| Node.js | MIT |
+| Playwright | Apache License 2.0 |
+
+The licences of bpy, fontTools, NumPy, SciPy, Shapely, Pillow and ONNX Runtime were read from the installed packages, those of Kokoro and kokoro-onnx from the note in `tools/voice/shout.py`; the rest are named from general knowledge. Before the game is sold, open each project's page once.

@@ -70,6 +70,7 @@
           <button type="button" class="cmd" data-age="1" aria-pressed="true"><img data-pic="building:town:0:1" alt=""><span>Gram</span></button>
           <button type="button" class="cmd" data-age="2" aria-pressed="false"><img data-pic="building:town:0:2" alt=""><span>Nagar</span></button>
           <button type="button" class="cmd" data-age="3" aria-pressed="false"><img data-pic="building:town:0:3" alt=""><span>Kila</span></button>
+          <button type="button" class="cmd" data-age="4" aria-pressed="false"><img data-pic="building:town:0:4" alt=""><span>Shahi</span></button>
         </div>
         <div class="lay">
           <div class="lands" role="group" aria-label="Size of the land">
@@ -103,15 +104,23 @@
         <dl class="keys">
           <dt>Left click, or drag a box</dt><dd>select</dd>
           <dt>Right click</dt><dd>move, gather, build, attack</dd>
-          <dt>Wheel, W A S D</dt><dd>zoom, look around</dd>
-          <dt>Q, X, H</dt><dd>attack-move, stop, home</dd>
-          <dt>Ctrl+1 to 9, then 1 to 9</dt><dd>save and recall a group</dd>
+          <dt>Wheel; W A S D or screen edge</dt><dd>zoom; look around</dd>
+          <dt>Click twice</dt><dd>select all of a kind</dd>
+          <dt>Shift</dt><dd>add to the chosen; build one after another; train five; go by several points</dd>
+          <dt>Q, X</dt><dd>attack-move, stop</dd>
+          <dt>H, full stop, comma</dt><dd>Royal Hall, next idle villager, all soldiers</dd>
+          <dt>Space</dt><dd>go to the chosen, or to the last alarm</dd>
+          <dt>Other letters</dt><dd>build and train: point at a button to see its key</dd>
+          <dt>Ctrl+1 to 9, then 1 to 9</dt><dd>save and recall a group; twice: go there</dd>
+          <dt>Small map</dt><dd>left click: look there; right click: send them there</dd>
+          <dt>P, Escape</dt><dd>pause</dd>
         </dl>
         <dl class="taps">
           <dt>Tap</dt><dd>select; tap the map to send them</dd>
           <dt>Tap twice</dt><dd>select all of a kind</dd>
           <dt>Drag, pinch</dt><dd>look around, zoom</dd>
-          <dt>Select, then drag</dt><dd>pick a group</dd>
+          <dt>Select button, then drag</dt><dd>pick a group</dd>
+          <dt>Small map</dt><dd>look there</dd>
         </dl>
         <button id="help-close" class="plain" type="button">Back</button>
       </section>
@@ -126,9 +135,17 @@
         <button id="btn-save" class="plain" type="button">Save game</button>
         <button id="btn-mute" class="plain" type="button">Sound: on</button>
         <button id="btn-music" class="plain" type="button">Music: on</button>
+        <button id="btn-weather" class="plain" type="button">Weather: on</button>
+        <button id="btn-speed" class="plain" type="button">Speed: normal</button>
+        <button id="btn-full" class="plain" type="button">Full screen</button>
+        <button id="btn-keys" class="plain" type="button">Controls</button>
         <button id="btn-restart" class="plain" type="button">Start again</button>
         <button id="btn-title" class="plain" type="button">Main screen</button>
       </div>
+    </div>
+    <div id="menu-keys" class="sheet closed" hidden>
+      <div class="tale"></div>
+      <button id="btn-keys-back" class="primary" type="button">Back</button>
     </div>
   </div>
 
@@ -137,6 +154,7 @@
       <h2 class="title" id="end-title">Victory</h2>
       <p class="lede" id="end-text"></p>
       <div class="stats" id="end-stats"></div>
+      <table class="ledger" id="end-ledger" hidden></table>
       <p class="history" id="end-history" hidden></p>
       <div class="stack">
         <button id="btn-next" class="primary" type="button" hidden>Next chapter</button>

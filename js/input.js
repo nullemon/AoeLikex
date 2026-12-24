@@ -25,14 +25,28 @@ export class Input {
     }, { passive: false });
     window.addEventListener('keydown', (e) => this.keydown(e));
     window.addEventListener('keyup', (e) => { this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; });
-    window.addEventListener('blur', () => this.keys.clear());
+    window.addEventListener('blur', () => { this.keys.clear(); this.edge = null; });
+    // the pointer at the edge of the window moves the view, as in every such game
+    window.addEventListener('pointermove', (e) => { this.edge = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; });
+    document.documentElement.addEventListener('pointerleave', () => { this.edge = null; });
     const mini = app.renderer.mini;
     const jump = (e) => {
       const r = mini.getBoundingClientRect();
       const [x, y] = app.renderer.miniPick(e.clientX - r.left, e.clientY - r.top);
       app.renderer.centerOn(x, y);
     };
-    mini.addEventListener('pointerdown', (e) => { mini.setPointerCapture(e.pointerId); this.miniDrag = true; jump(e); });
+    mini.addEventListener('contextmenu', (e) => e.preventDefault());
+    mini.addEventListener('pointerdown', (e) => { // the right button sends the chosen people there, and so does a click while a march or a gathering point is being chosen
+      const v = this.view, send = e.pointerType === 'mouse' && e.button === 2;
+      if (e.button > 0 && !send) return;
+      if (send || v.amove || v.gather) {
+        if (!this.game || app.paused) return;
+        const r = mini.getBoundingClientRect(), [x, y] = app.renderer.miniPick(e.clientX - r.left, e.clientY - r.top), i = Math.floor(x), j = Math.floor(y);
+        const e0 = this.game.map.inside(i, j) && this.game.byId.get(this.game.map.occ[this.game.map.idx(i, j)]), foe = e0 && e0.owner === 1 && this.game.shown(e0) ? e0 : null;
+        this.command(...app.renderer.project(x, y), foe); v.gather = false; app.ui.dirty = true;
+        return;
+      }
+      mini.setPointerCapture(e.pointerId); this.miniDrag = true; jump(e); });
     mini.addEventListener('pointermove', (e) => { if (this.miniDrag) jump(e); });
     mini.addEventListener('pointerup', () => { this.miniDrag = false; });
     mini.addEventListener('pointercancel', () => { this.miniDrag = false; });
@@ -203,6 +217,7 @@ export class Input {
   click(ent) {
     const now = performance.now();
     if (!ent) { if (!this.shift) this.setSelection([]); return; }
+    if (this.shift && ent.kind === 'unit' && this.view.selected.has(ent.id)) { this.view.selected.delete(ent.id); this.app.ui.dirty = true; return; } // Shift takes one out again
     if (ent.owner === 0 && this.lastTap.type === ent.type && now - this.lastTap.t < 350) { this.selectSameType(ent); return; }
     this.lastTap = { t: now, type: ent.type };
     if (this.view.amove && ent.owner !== 0) { this.command(this.hoverX, this.hoverY, ent); return; }
@@ -244,12 +259,16 @@ export class Input {
       g.cmdAttack(units, ent); told = 'fight'; mark(ent.x, ent.y, '#ff5a4d');
     } else if (ent && (ent.kind === 'node' || ent.kind === 'beast')) {
       if (vills.length) g.cmdGather(vills, ent);
-      if (army.length) g.cmdMove(army, wx, wy, false);
+      if (army.length) g.cmdMove(army, wx, wy, v.amove);
       mark(ent.x, ent.y, '#ffd35a');
     } else if (ent && ent.owner === 0 && ent.kind === 'building') {
       if (vills.length) {
         if (!ent.built || ent.hp < ent.maxHp) g.cmdBuild(vills, ent);
-        else if (ent.type === 'farm') g.cmdGather(vills, ent);
+        else if (ent.type === 'farm') {
+          const more = vills.length - g.ents.filter((e) => e.type === 'farm' && e.owner === 0 && e.built && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12 && !(g.farmBusy(e) && !vills.some((u) => u.id === e.worker))).length;
+          if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each farm. Build more farms for the others.', 'bad');
+          g.cmdGather(vills, ent);
+        }
         else if (ent.def.dropsite) { for (const u of vills) if (u.carry) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }
         else g.cmdMove(vills, wx, wy);
       }
@@ -257,10 +276,10 @@ export class Input {
       mark(ent.x, ent.y, '#7dff7d');
     } else {
       if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
-      g.cmdMove(units, wx, wy, v.amove);
+      g.cmdMove(units, wx, wy, v.amove, this.shift);
       mark(wx, wy, v.amove ? '#ff9a4d' : '#7dff7d');
     }
-    if (v.amove) { v.amove = false; this.app.ui.dirty = true; }
+    if (v.amove && !this.shift) { v.amove = false; this.app.ui.dirty = true; }
     this.app.audio.play('order'); this.app.cries.answer(g, units, told);
   }
 
@@ -352,13 +371,14 @@ export class Input {
     this.keys.add(k);
     const app = this.app, v = this.view;
     if (k === 'escape') {
-      if (v.placing) this.stopPlacing();
+      if (app.paused) app.togglePause();
+      else if (v.placing) this.stopPlacing();
       else if (v.amove || v.boxMode || v.gather) { v.amove = v.boxMode = v.gather = false; app.ui.dirty = true; }
       else if (v.selected.size) this.setSelection([]);
       else app.togglePause();
     } else if (k === 'p') app.togglePause();
     else if (app.paused) return;
-    else if (k === 'h') app.goHome();
+    else if (k === 'h') app.goHome(true);
     else if (k === '+' || k === '=') app.renderer.zoomStep(1);
     else if (k === '-' || k === '_') app.renderer.zoomStep(-1);
     else if (k === '0' && !e.ctrlKey && !e.metaKey) app.renderer.zoomStep(0);
@@ -370,14 +390,18 @@ export class Input {
     else if (k === 'delete') app.deleteSelected();
     else if (k === ' ') {
       const s = this.selectedEnts()[0];
-      if (s) app.renderer.centerOn(s.x, s.y);
+      if (s) app.renderer.centerOn(s.x, s.y); else if (app.trouble) app.renderer.centerOn(...app.trouble); // or to the place of the last alarm
       e.preventDefault();
-    } else if (/^[1-9]$/.test(k)) {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && app.ui.press(k)) e.preventDefault(); // a letter for each button of the panel
+    else if (/^[1-9]$/.test(k)) {
       app.groups = app.groups || {};
       if (e.ctrlKey || e.metaKey) { app.groups[k] = [...v.selected]; e.preventDefault(); }
       else if (app.groups[k]) {
         const list = app.groups[k].map((id) => app.game.byId.get(id)).filter((o) => o && !o.dead);
         if (list.length) this.setSelection(list);
+        const now = performance.now();
+        if (list.length && this.lastGroup && this.lastGroup.k === k && now - this.lastGroup.t < 450) app.renderer.centerOn(list.reduce((a, o) => a + o.x, 0) / list.length, list.reduce((a, o) => a + o.y, 0) / list.length); // twice: go to them
+        this.lastGroup = { k, t: now };
       }
     }
   }
@@ -387,6 +411,13 @@ export class Input {
     if (k.has('arrowright') || k.has('d')) R.cam.x += sp;
     if (k.has('arrowup') || k.has('w')) R.cam.y -= sp;
     if (k.has('arrowdown') || k.has('s')) R.cam.y += sp;
+    if (this.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
+      const [x, y] = this.edge, at = 5;
+      if (x < at) R.cam.x -= sp; else if (x >= innerWidth - at) R.cam.x += sp;
+      if (y < at) R.cam.y -= sp; else if (y >= innerHeight - at) R.cam.y += sp;
+    }
+    if (this.view.placing && !this.pointers.size && this.hoverX !== undefined && (this.camX !== R.cam.x || this.camY !== R.cam.y)) this.updateGhost(this.hoverX, this.hoverY); // the plan stays under the pointer while the view moves
+    this.camX = R.cam.x; this.camY = R.cam.y;
     for (const m of this.view.markers) m.t += dt;
     if (this.view.markers.length && this.view.markers[0].t > 0.6) this.view.markers.shift();
     // drop dead entities from the selection

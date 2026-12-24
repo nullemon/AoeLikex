@@ -63,7 +63,8 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 /* ---------- stone to read: smooth sunk slabs in the wall, tablets where they stand free */
 .meta, .group, .queue, .tale, .res b, .clock .face { border: 8px solid transparent; border-image: var(--sunk) 16 fill / 8px stretch; color: var(--light); }
 .toast, #hint, #tasks, .letter { border: 12px solid transparent; border-image: var(--tablet) 26 / 13px round; background: var(--face) 0 0 / 96px 48px padding-box; color: var(--light); }
-.toast.bad { color: var(--alarm); }
+.toast.bad { color: var(--alarm); } .toast.go { pointer-events: auto; } #hint small { color: var(--pale); font-size: 12px; margin-left: 4px; white-space: nowrap; }
+.ledger { width: 100%; margin: 0 0 12px; border-collapse: collapse; font-size: 14px; line-height: 19px; font-variant-numeric: tabular-nums; } .ledger th { text-align: left; font-weight: 400; color: var(--pale); } .ledger td { text-align: right; width: 30%; } .ledger tr:first-child td { color: var(--amber); } @media (max-height: 640px), (max-width: 560px) { .ledger { display: none; } }
 
 /* ---------- the lintel: goods, time and the way to the menu */
 #top { position: absolute; top: 0; left: 0; right: 0; height: var(--lin); display: flex; align-items: stretch; background: var(--lintel) repeat-x 50% 0 / auto var(--lin); font-variant-numeric: tabular-nums; }
@@ -143,8 +144,8 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .hp.mid i, .bar i { background-image: url(../assets/ui/fill_mid.png); } .hp.low i { background-image: url(../assets/ui/fill_low.png); }
 .stat { font-size: 15px; line-height: 18px; font-variant-numeric: tabular-nums; }
 .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0 0; font-size: 13px; line-height: 15px; color: var(--pale); } .extra ~ .desc { display: none; }
-.nums { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 14px; line-height: 19px; color: var(--pale); }
-.nums b { color: var(--light); font-size: 16px; }
+.nums { display: flex; flex-wrap: wrap; gap: 0 7px; font-size: 13px; line-height: 19px; color: var(--pale); }
+.nums b { color: var(--light); font-size: 15px; }
 button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portrait + .meta .stat { font-size: 17px; line-height: 26px; }
 .group { position: absolute; left: 6px; right: 0; top: 5px; bottom: 5px; padding: 2px 6px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-content: center; } .group ~ p { display: none; }
 .chip { width: 56px; height: 56px; flex: none; }
@@ -206,7 +207,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
 .tale .when { color: var(--amber); font-weight: 700; margin-bottom: 4px; }
 .row { display: flex; gap: 5px; }
 .row button { flex: 1; height: 46px; font-size: 16px; }
-.ages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .ages .cmd { height: 112px; } .ages .cmd span { font-family: var(--display); font-size: 18px; line-height: 20px; }
 .ages .cmd > img { object-position: 50% 30%; } .ages .cmd[aria-pressed="true"] { border-image-source: var(--tiles-on); } .ages .cmd[aria-pressed="true"] span { color: var(--amber); } .ages .cmd:not([aria-pressed="true"]) > img { filter: brightness(.84) saturate(.85); }
 .foes button { display: flex; align-items: center; justify-content: center; gap: 4px; height: 54px; padding: 0; font-size: 16px; }
@@ -235,7 +236,8 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
 /* ---------- paused: a tablet in the carved frame of a door. Over: an inscription under the banner */
 .sheet { position: relative; margin: auto; width: 100%; max-width: 420px; }
 .closed { border: 34px solid transparent; border-image: var(--gate) 68 / 34px round; background: var(--face) 0 0 / 96px 48px padding-box; padding: 16px 16px 18px; }
-.closed .stack { display: grid; grid-template-columns: 1fr 1fr; } .closed .primary { grid-column: 1 / -1; margin-bottom: 4px; } .closed .plain { padding: 0; }
+#menu-keys { max-width: 620px; } #menu-keys .tale { max-height: calc(100vh - 210px); overflow-y: auto; padding: 2px 8px; font-size: 15px; line-height: 20px; margin-bottom: 8px; } #menu-keys .primary { width: 100%; margin: 0; }
+.closed .stack { display: grid; grid-template-columns: 1fr 1fr; } .closed .primary { grid-column: 1 / -1; margin-bottom: 4px; } .closed .plain { padding: 0; } .closed .plain:last-child:nth-child(even) { grid-column: 1 / -1; }
 .title { margin: 0 0 10px; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 40px; text-align: center; text-wrap: balance; color: #f4cf86; text-shadow: var(--cut), 0 2px #1f0d05; }
 .stack { display: flex; flex-direction: column; gap: 7px; }
 .letter { max-width: 540px; padding: 0 22px 8px; }
@@ -301,7 +303,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
   .court { left: 26px; right: 26px; width: auto; top: 74px; max-height: calc(100% - 86px); padding: 3px; display: flex; flex-direction: column; gap: 5px; border-width: 9px; border-image-width: 10px; }
   .order { flex: 1 0 auto; } .order .tale { min-height: max-content; }
   #help { padding: 6px 4px; } .taps, .keys { grid-template-columns: 108px 1fr; }
-  .tale { font-size: 15px; line-height: 20px; padding: 2px 5px; } #start-lede { max-height: 200px; overflow-y: auto; scrollbar-width: none; }
+  .tale { font-size: 15px; line-height: 20px; padding: 2px 5px; } #start-lede { max-height: 240px; overflow-y: auto; scrollbar-width: none; }
   .court::after { content: ''; flex: 0 1 90px; min-height: 0; margin: 0 -3px -3px; background: var(--march) 100% 0 / auto 90px; }
   .lay { flex-wrap: wrap; gap: 3px; } .lands, .dyes { flex: 1 0 100%; gap: 3px; } .lands button { flex: 1; height: 40px; border-width: 4px; } .dyes button { flex: 1; height: 42px; } .dyes img { width: 32px; height: 32px; margin: 0 auto; }
   #battles { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; flex: none; } #battles > .battle { grid-column: 1 / -1; } #battles.inside > .battle { grid-column: 1; }
@@ -327,7 +329,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
   .pillar { left: 8px; background-position: 0 50px; } .pillar.right { right: 8px; } .pillar::before { width: 74px; height: 52px; left: -17px; } .pillar::after { width: 74px; height: 52px; left: -17px; bottom: 8px; } .step { height: 14px; background-size: 61px 14px; }
   h1 { min-width: 220px; height: 60px; top: 0; border-width: 9px; border-image-width: 9px; font-size: 32px; } h1 img { height: 55px; margin: -10px 0; }
   .court { left: 72px; right: 72px; width: auto; top: 58px; max-height: calc(100% - 70px); padding: 2px 3px; grid-template-columns: 216px minmax(0, 1fr); gap: 0 8px; border-width: 9px; border-image-width: 10px; }
-  .court:has(#legends > :nth-child(5)) { height: calc(100% - 70px); } .court:not(:has(#legends > :nth-child(5))) #legends { flex: none; } #battles { gap: 2px; } #battles.inside > .battle { display: none; } #legends { min-height: 0; gap: 2px; grid-auto-rows: 56px; } #legend-turn .arrow { width: 40px; height: 40px; } .battle i { display: none; }
+  .battle[data-legend] i { display: inline; } .court:has(#legends > :nth-child(5)) { height: calc(100% - 70px); } .court:not(:has(#legends > :nth-child(5))) #legends { flex: none; } #battles { gap: 2px; } #battles.inside > .battle { display: none; } #legends { min-height: 0; gap: 2px; grid-auto-rows: 56px; } #legend-turn .arrow { width: 40px; height: 40px; } .battle i { display: none; }
   .battle { min-height: 56px; } .battle img { width: 48px; height: 48px; border-width: 6px; border-image-width: 6px; } .battle b { font-size: 18px; line-height: 19px; } .battle span { font-size: 13px; line-height: 15px; }
   .order { gap: 4px; display: flex; flex-flow: row wrap; align-content: flex-start; }
   .order > * { flex: 1 0 100%; }
@@ -353,4 +355,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
 }
 @media (max-height: 400px) {
   .foes button { height: 32px; flex-direction: row; font-size: 14px; } .foes img { width: 30px; height: 30px; margin: -3px 0; } .ages .cmd { height: 60px; } .battle { min-height: 52px; } #legends { grid-auto-rows: 52px; }
+}
+@media (max-height: 480px) { /* a phone on its side: the pause menu in three columns, so that all of it fits */
+  #screen-menu .stack { grid-template-columns: 1fr 1fr 1fr; } #screen-menu .stack .plain:last-child:nth-child(even) { grid-column: auto; }
 }
