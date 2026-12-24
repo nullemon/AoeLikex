@@ -36,3 +36,4 @@ python3 tools/blender/rise.py render-out/rise house_a4
 python3 tools/blender/rise.py render-out/rise gate_x_a4
 python3 tools/blender/rise.py render-out/rise storehouse_a4
 python3 tools/blender/rise.py render-out/bazaar/rise market_a4
+python3 tools/blender/rise.py render-out/rise storehouse_a3
