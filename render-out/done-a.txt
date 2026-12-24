@@ -7,3 +7,4 @@ python3 tools/blender/pixel_art.py render-out/r savar:7
 FALL=1 python3 tools/blender/age4_war.py render-out/war4/out barracks_a4
 FALL=1 python3 tools/blender/bazaar.py render-out/bazaar/fall market
 python3 tools/blender/hurt.py render-out/hurt/out elephantpen_a2
+FALL=1 python3 tools/blender/age4_war.py render-out/war4/out elephantpen_a4
