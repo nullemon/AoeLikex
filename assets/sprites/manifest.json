@@ -32,6 +32,22 @@
    "pixel": 2.0,
    "w": 469
   },
+  "beacon": {
+   "ax": 52,
+   "ay": 88,
+   "file": "beacon.png",
+   "h": 126,
+   "pixel": 2.0,
+   "w": 130
+  },
+  "beacon_lit": {
+   "ax": 52,
+   "ay": 88,
+   "file": "beacon_lit.png",
+   "h": 126,
+   "pixel": 2.0,
+   "w": 122
+  },
   "elephantpen": {
    "ax": 257,
    "ay": 306,
@@ -1247,6 +1263,14 @@
    "h": 43,
    "pixel": 2.0,
    "w": 68
+  },
+  "umbrella": {
+   "ax": 43,
+   "ay": 107,
+   "file": "umbrella.png",
+   "h": 108,
+   "pixel": 2.0,
+   "w": 86
   },
   "well": {
    "ax": 73,
