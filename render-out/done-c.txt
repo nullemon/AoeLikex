@@ -50,3 +50,4 @@ python3 tools/blender/rise.py render-out/rise house_a3
 python3 tools/blender/rise.py render-out/rise wall
 python3 tools/blender/rise.py render-out/rise gate_x
 python3 tools/blender/rise.py render-out/rise gate_y
+python3 tools/blender/stages.py render-out/st tree2
