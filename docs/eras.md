@@ -130,7 +130,7 @@ Each people shouts in the tongue its own battle poems were written in. No cry na
 | Ghurids | *dih, dār, gīr* | Strike! Hold! Seize! | Shahnameh: "dih u dār u gīr" as the noise of battle ([text](https://ganjoor.net/ferdousi/shahname/mahmood/sh8)); Persian was the Ghurid court language ([Wikipedia](https://en.wikipedia.org/wiki/Ghurid_dynasty)) |
 | Macedonians | *alala, eleleu* | war cries without a meaning | [Alala](https://en.wikipedia.org/wiki/Alala), [Suda](https://www.cs.uky.edu/~raphael/sol/sol-entries/epsilon/786) |
 
-What they answer when they are chosen or sent, spoken and not shouted:
+What they answer when a group is chosen or anyone is sent, spoken and not shouted. The highest in rank speaks for all (kings first, then the strongest); one man clicked alone says nothing:
 
 | Who | Chosen | Sent |
 |---|---|---|

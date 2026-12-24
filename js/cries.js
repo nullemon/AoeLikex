@@ -10,6 +10,9 @@ const ANSWERS = {
 };
 const SPEAKS = { cholaguard: 'tamil', ghuridarcher: 'persian', ghuridlancer: 'persian', muizz: 'persian', phalangite: 'greek', companion: 'greek', alexander: 'greek' };
 const QUIET = 14, EACH = 11; // seconds without blows until the next clash opens with a roar; before one man shouts again
+const rank = (u) => (u.def.hero ? 1e6 : 0) + u.def.hp * (u.def.atk || 0); // kings first, then the strongest
+const first = (a) => a.reduce((m, u) => (!m || rank(u) > rank(m) ? u : m), null);
+const voiceOf = (u) => (u.def.hero && u.type !== 'prince' ? 0 : 1 + u.id % 3); // kings have a voice of their own
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export class Cries {
@@ -22,25 +25,26 @@ export class Cries {
   // A blow or a shot by the unit with this id. The first of a fight brings a roar from the whole line, later ones a voice here and there.
   blow(g, id) {
     const u = g.byId.get(id); if (!u || u.kind !== 'unit' || u.type === 'villager' || u.def.cls === 'elephant') return;
-    const s = this.side[u.owner] || (this.side[u.owner] = { blow: -99, cry: -99 }), t = g.time, first = t - s.blow > QUIET; s.blow = t;
-    if (first) { this.cry(g, u, g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === u.owner && e.type !== 'villager' && Math.hypot(e.x - u.x, e.y - u.y) < 7).length >= 5); return; }
+    const s = this.side[u.owner] || (this.side[u.owner] = { blow: -99, cry: -99 }), t = g.time, fresh = t - s.blow > QUIET; s.blow = t;
+    if (fresh) { this.cry(g, u, g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === u.owner && e.type !== 'villager' && Math.hypot(e.x - u.x, e.y - u.y) < 7).length >= 5); return; }
     if (t - s.cry < s.wait || t - (this.men.get(id) ?? -99) < EACH || Math.random() > 0.3) return;
     this.cry(g, u, false);
   }
-  // The player chose units ('ask') or sent them ('go', 'work', 'fight'): one of them answers. An order cuts short the answer to a click.
+  // The player chose a group ('ask') or sent units ('go', 'work', 'fight'): the highest in rank answers for all. One man chosen alone says
+  // nothing, and a king asks nobody for orders: his first man does. An order cuts short the answer to a choice.
   answer(g, units, what) {
-    const all = units.filter((u) => u.kind === 'unit' && u.owner === 0), hero = all.find((q) => q.def.hero), u = hero || pick(all), now = performance.now();
-    if (!u || (hero && what === 'ask')) return; // a king asks nobody for orders
+    const all = units.filter((u) => u.kind === 'unit' && u.owner === 0), ask = what === 'ask', u = first(ask ? all.filter((q) => !q.def.hero) : all), now = performance.now();
+    if (!u || (ask && all.length < 2)) return;
     if (what === 'fight' && u.type !== 'villager') { if (g.time - ((this.side[0] || {}).cry ?? -99) > 2.5) { this.hush(); this.cry(g, u, false); } return; }
-    if (now - this.told < (what === 'ask' ? 1300 : this.asked ? 0 : 700)) return; // an order always answers over a click
+    if (now - this.told < (ask ? 1300 : this.asked ? 0 : 700)) return; // an order always answers over a click
     const of = ANSWERS[SPEAKS[u.type] || 'north'], a = of[what] || of.go, some = a.filter((w) => w !== this.lastWord), w = this.lastWord = pick(some.length ? some : a);
-    this.told = now; this.asked = what === 'ask'; this.hush(); const turn = this.turn; this.voice(w + (1 + u.id % 3), undefined, 0, 0.5, 0.97 + (u.id * 7 % 10) / 150).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
+    this.told = now; this.asked = ask; this.hush(); const turn = this.turn; this.voice(w + voiceOf(u), undefined, 0, 0.5, 0.97 + (u.id * 7 % 10) / 150).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
   }
   hush() { this.turn++; if (this.talk) try { this.talk.stop(); } catch (e) { /* it has ended */ } this.talk = null; }
   cry(g, u, all) {
     const s = this.side[u.owner] || (this.side[u.owner] = { blow: -99 }), of = TONGUES[SPEAKS[u.type] || 'north'], some = of.filter((w) => w !== s.word), w = pick(some.length ? some : of);
     s.word = w; s.cry = g.time; s.wait = 1.8 + Math.random() * 2.4; this.men.set(u.id, g.time);
-    this.voice(all ? w + '_all' : w + (1 + u.id % 3), u.x, u.y, all ? 0.95 : 0.6, all ? 1 : 0.95 + (u.id * 7 % 10) / 90);
+    this.voice(all ? w + '_all' : w + voiceOf(u), u.x, u.y, all ? 0.95 : 0.6, all ? 1 : 0.95 + (u.id * 7 % 10) / 90);
   }
   async voice(name, x, y, vol, rate) {
     const a = this.audio; if (!a.ctx || a.muted) return;

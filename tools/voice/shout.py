@@ -3,7 +3,7 @@
     python3 tools/voice/shout.py <folder with kokoro-v1.0.onnx, voices-v1.0.bin and config.json> [word ...]
     needs numpy, onnxruntime, pyworld, scipy, ffmpeg. Model: Kokoro-82M (Apache licence), as packed by kokoro-onnx (MIT).
 
-Writes assets/voice/<word>1-3.mp3 (one man each) and <word>_all.mp3 (a line of men). The words, what they mean and where each
+Writes assets/voice/<word>0-3.mp3 (one man each, 0 a king) and <word>_all.mp3 (a line of men). The words, what they mean and where each
 is written down: docs/eras.md. The game's side of it: js/cries.js.
 """
 import json, os, subprocess, sys
@@ -21,18 +21,33 @@ ANSWERS = {  # spoken, not shouted: when a man is chosen, and when he is sent
     'farman': 'fɐɾmˈɑːn?', 'baram': 'fɐɾmˈɑːn bˈɐɾɐm.', 'ravim': 'ɾɐʋˈiːm!',
     'keleue': 'kˈɛlɛue!', 'tidei': 'tˈi dˈeːi?', 'iomen': 'ˈiːomɛn!', 'estai': 'ˈɛstaɪ tˈauta.'}
 HELD = {'alala': .68, 'eleleu': .72}  # long calls rather than words: spoken more slowly
-# voice, pitch of the shout in Hz, size of the throat (above 1: a smaller man), speed
-MEN = [('hm_omega', 215, 1.0, 1.12), ('hm_psi', 250, 1.05, 1.2), ('am_fenrir', 190, .95, 1.08)]
+# Each people has its own men: (voice or blend of two, pitch of the shout in Hz, size of the throat (above 1: a smaller man), speed). Number 0 is the king.
+INDIA = [('am_onyx+hm_omega', 172, .9, .95), ('hm_omega', 215, 1.0, 1.12), ('hm_psi', 250, 1.05, 1.2), ('hm_psi+am_fenrir', 196, .95, 1.08)]
+CAST = {'north': INDIA, 'tamil': [('hm_psi+am_onyx', 175, .92, 1.0), ('hm_psi+am_michael', 228, 1.03, 1.14), ('hm_omega+am_adam', 205, .97, 1.1), ('hm_psi', 262, 1.08, 1.2)],
+    'persian': [('bm_george+hm_omega', 168, .9, .95), ('bm_george+im_nicola', 205, .96, 1.08), ('im_nicola+hm_omega', 232, 1.03, 1.12), ('am_fenrir+hm_psi', 190, .93, 1.05)],
+    'greek': [('em_alex+am_onyx', 185, .94, 1.0), ('em_alex', 222, 1.0, 1.1), ('im_nicola', 240, 1.05, 1.14), ('em_alex+am_fenrir', 200, .95, 1.06)]}
+PEOPLE = {'edu': 'tamil', 'vidu': 'tamil', 'enna': 'tamil', 'celvom': 'tamil', 'nandru': 'tamil', 'gir': 'persian', 'farman': 'persian', 'baram': 'persian', 'ravim': 'persian',
+    'alala': 'greek', 'eleleu': 'greek', 'keleue': 'greek', 'tidei': 'greek', 'iomen': 'greek', 'estai': 'greek'}
 
 
 def say(net, vocab, voices, ipa, voice, speed):
     t = [vocab[c] for c in ipa]
-    a = net.run(None, {'tokens': np.array([[0, *t, 0]], np.int64), 'style': voices[voice][len(t)].astype(np.float32).reshape(1, -1), 'speed': np.array([speed], np.float32)})[0].ravel().astype(float)
+    a = net.run(None, {'tokens': np.array([[0, *t, 0]], np.int64), 'style': np.mean([voices[v][len(t)] for v in voice.split('+')], 0).astype(np.float32).reshape(1, -1), 'speed': np.array([speed], np.float32)})[0].ravel().astype(float)
     loud = np.sqrt(np.convolve(a * a, np.ones(480) / 480, 'same')); on = np.flatnonzero(loud > loud.max() * .05)
     return a[max(0, on[0] - 300):on[-1] + 900]
 
 
-def shout(a, hz, throat, calm=False):
+def speak(a, throat, king):
+    """An answer: the voice as it is, only the man's size changed (the tape run a little faster or slower), a chest behind it, a firm level."""
+    y = np.interp(np.arange(0, len(a) - 1, throat ** .7), np.arange(len(a)), a)
+    y = sosfilt(butter(2, 80, 'high', fs=SR, output='sos'), y); y /= np.abs(y).max()
+    y = y + (.35 if king else .15) * sosfilt(butter(1, 260, 'low', fs=SR, output='sos'), y) + .35 * sosfilt(butter(1, [1800, 5000], 'band', fs=SR, output='sos'), y)
+    env = np.sqrt(np.maximum(1e-6, sosfilt(butter(1, 12, fs=SR, output='sos'), y * y))); y = y * (env / env.max() + .15) ** -.35  # soft ends stay clear among blows
+    y = np.tanh(1.5 * y / np.abs(y).max()); k = 700; y[:120] *= np.linspace(0, 1, 120); y[-k:] *= np.linspace(1, 0, k)
+    return y
+
+
+def shout(a, hz, throat):
     """Shouting is higher, sings a wider curve, opens the mouth (more strength at 1 to 4 kHz) and roughens the voice."""
     f0, t = pw.dio(a, SR, f0_floor=60, f0_ceil=400); f0 = pw.stonemask(a, f0, t, SR); sp = pw.cheaptrick(a, f0, t, SR); ap = pw.d4c(a, f0, t, SR)
     n, k = len(f0), np.linspace(0, 1, len(f0)); mid = np.median(f0[f0 > 0]); r = np.random.default_rng(int(hz))
@@ -40,14 +55,17 @@ def shout(a, hz, throat, calm=False):
     f = np.where(f0 > 0, hz * (np.maximum(f0, 1) / mid) ** .7 * bend * (1 + .012 * r.standard_normal(n)), 0)
     hzs = np.linspace(0, SR / 2, sp.shape[1]); from_ = np.clip(hzs / (throat * 1.06), 0, SR / 2)
     lift = 10 ** (np.interp(hzs, [0, 400, 1000, 2600, 4200, 8000, 12000], [-7, -3, 4, 11, 8, 0, -4]) / 10)
-    if calm: lift = lift ** .35; bend = bend ** .3; f = np.where(f0 > 0, hz * np.maximum(f0, 1) / mid, 0)
     sp = np.array([np.interp(from_, hzs, s) for s in sp]) * lift
-    if not calm: ap = np.clip(ap + np.interp(hzs, [0, 1500, 5000], [0, .05, .18]), 0, 1)
+    ap = np.clip(ap + np.interp(hzs, [0, 1500, 5000], [0, .05, .18]), 0, 1)
     # the last vowel is held: its frames are used more slowly
-    where = np.interp(np.linspace(0, 1, int(n * (1 if calm else 1.12))), [0, .7, 1], [0, .7 if calm else .78, 1]) * (n - 1); i = np.round(where).astype(int)
+    where = np.interp(np.linspace(0, 1, int(n * 1.12)), [0, .7, 1], [0, .78, 1]) * (n - 1); i = np.round(where).astype(int)
     y = pw.synthesize(f[i], sp[i].copy(order='C'), ap[i].copy(order='C'), SR)
     y = sosfilt(butter(2, 160, 'high', fs=SR, output='sos'), y); y /= np.abs(y).max()
-    y = np.tanh(y * (1.2 if calm else 2.6)); y[-1200:] *= np.linspace(1, 0, 1200)
+    # the rasp of a strained throat: every other beat of the voice weaker, and breath torn along with it
+    q = np.interp(np.arange(len(y)) / SR, np.arange(len(i)) * .005, f[i]); beat = np.cumsum(q) / SR; edge = np.interp(np.linspace(0, 1, len(y)), [0, .25, .8, 1], [.12, .3, .38, .5])
+    y = y * (1 - edge * (.5 + .5 * np.cos(np.pi * beat * 1.0)))
+    b = sosfilt(butter(2, [1200, 6500], 'band', fs=SR, output='sos'), r.standard_normal(len(y))); y = y + b * np.abs(y) * .3
+    y = np.tanh(y * 2.6); y[-1200:] *= np.linspace(1, 0, 1200)
     return y / np.abs(y).max()
 
 
@@ -67,7 +85,8 @@ def crowd(men, seed):
 
 
 def save(name, y):
-    y = y / np.abs(y).max() * .9
+    loud = np.sqrt(np.convolve(y * y, np.ones(960) / 960, 'same')); y = y / loud[loud > loud.max() * .2].mean() * .27  # every man equally loud
+    y = np.where(np.abs(y) > .6, np.sign(y) * (.6 + .32 * np.tanh((np.abs(y) - .6) / .32)), y)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '56k', os.path.join(OUT, name + '.mp3')], input=y.astype('<f4').tobytes(), check=True)
 
 
@@ -75,9 +94,12 @@ if __name__ == '__main__':
     src = sys.argv[1]; vocab = json.load(open(os.path.join(src, 'config.json')))['vocab']; voices = np.load(os.path.join(src, 'voices-v1.0.bin'))
     o = ort.SessionOptions(); o.intra_op_num_threads = 1; net = ort.InferenceSession(os.path.join(src, 'kokoro-v1.0.onnx'), o); os.makedirs(OUT, exist_ok=True)
     for w in sys.argv[2:] or [*WORDS, *ANSWERS]:
-        if w in ANSWERS:
-            for i, (v, hz, th, sp) in enumerate(MEN): save(f'{w}{i + 1}', field(shout(say(net, vocab, voices, ANSWERS[w], v, sp), hz * .62, th, True), .08, .15))
-            print(w, flush=True); continue
-        men = [shout(say(net, vocab, voices, WORDS[w], v, sp * HELD.get(w, 1)), hz, th) for v, hz, th, sp in MEN]
-        for i, y in enumerate(men): save(f'{w}{i + 1}', field(y, .22, .25))
-        save(w + '_all', field(crowd(men, len(w)), .35, .5)); print(w, [round(len(y) / SR, 2) for y in men], flush=True)
+        for f in os.listdir(OUT):
+            if f.rstrip('.mp3').rstrip('0123') == w or f == w + '_all.mp3': os.remove(os.path.join(OUT, f))
+        men, cast = [], CAST[PEOPLE.get(w, 'north')]
+        for i, (v, hz, th, sp) in enumerate(cast):
+            a = say(net, vocab, voices, {**WORDS, **ANSWERS}[w], v, sp * HELD.get(w, 1))
+            y = shout(a, hz, th) if w in WORDS else speak(a, th, i == 0); men.append(y)
+            save(f'{w}{i}', field(y, *((.22, .25) if w in WORDS else (.06, .12))))
+        if w in WORDS: save(w + '_all', field(crowd(men, len(w)), .35, .5))
+        print(w, flush=True)

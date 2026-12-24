@@ -77,3 +77,9 @@ Notes for finishing these:
 2. Age IV (sultanates, Vijayanagara, Mughals), then Age V (Marathas, Sikhs, British period), each with buildings, soldiers and battles. Check dates and facts before building.
 3. A market, and factions with their own bonuses.
 4. The separate mobile and Steam versions.
+
+## Voices (added)
+
+- `js/cries.js`, `tools/voice/shout.py`, `assets/voice`: shouts in battle and answers to orders, in Sanskrit, Tamil, Persian or Greek. Sources in `docs/eras.md`.
+- The owner's wishes: no words on the screen; one unit clicked alone says nothing; of a chosen group one speaks; of units sent, one speaks: the highest in rank (kings first, then the strongest).
+- `tools/tests/tarain.mjs` plays nothing unless it is told how: `standard hold 1 2`.

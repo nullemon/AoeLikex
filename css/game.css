@@ -138,7 +138,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .hp i, .bar i { display: block; height: 100%; width: var(--v, 0); background: url(../assets/ui/fill_good.png) 0 0 / 16px 7px; }
 .hp.mid i, .bar i { background-image: url(../assets/ui/fill_mid.png); } .hp.low i { background-image: url(../assets/ui/fill_low.png); }
 .stat { font-size: 15px; line-height: 18px; font-variant-numeric: tabular-nums; }
-.desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 5px 0 0; font-size: 13.5px; line-height: 16px; color: var(--pale); } .extra ~ .desc { display: none; }
+.desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0 0; font-size: 13px; line-height: 15px; color: var(--pale); } .extra ~ .desc { display: none; }
 .nums { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 14px; line-height: 19px; color: var(--pale); }
 .nums b { color: var(--light); font-size: 16px; }
 button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portrait + .meta .stat { font-size: 17px; line-height: 26px; }
@@ -195,10 +195,10 @@ h1 img { display: block; height: 96px; }
 .foes img { width: 52px; height: 52px; margin: -8px 0 -8px -10px; } .foes button:not([aria-pressed="true"]):hover img { translate: 0 -2px; }
 /* how wide the land is, and the colour worn: pictures only */
 .lay { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-.lands, .dyes { display: flex; gap: 3px; } .lands button { width: 70px; height: 44px; border: 5px solid transparent; border-image: var(--tile) 14 / 6px stretch; } .lands img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
-.dyes button { width: 33px; height: 40px; } .dyes img { display: block; width: 32px; height: 32px; margin: 0 auto; filter: brightness(.86); }
+.lands, .dyes { display: flex; gap: 3px; } .lands button { width: 62px; height: 42px; border: 5px solid transparent; border-image: var(--tile) 14 / 6px stretch; } .lands img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+.dyes { flex: 1; gap: 0; min-width: 0; justify-content: space-between; } .dyes button { flex: 0 1 34px; min-width: 0; height: 40px; padding: 0; } .dyes img { display: block; width: 30px; height: 30px; margin: 0 -2px; filter: brightness(.86); }
 .lands button[aria-pressed="true"] { border-image-source: var(--tile-on); } .lands button[aria-pressed="true"] img, .dyes button[aria-pressed="true"] img { filter: none; }
-.dyes button[aria-pressed="true"]::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: 0; height: 7px; background: url(../assets/ui/focus.webp) 50% 0 / 56px 56px no-repeat; }
+.dyes button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: url(../assets/ui/focus.webp) 50% 0 / 56px 56px no-repeat; }
 @media (hover: hover) { .lands button:hover img, .dyes button:hover img { filter: brightness(1.12); } }
 #screen-start:has([data-play=""][aria-pressed="false"]) .lands { display: none; }
 .primary { height: 60px; font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 30px; }
@@ -278,16 +278,17 @@ h1 img { display: block; height: 96px; }
   .pillar { left: 2px; background-position: 0 0; } .pillar.right { right: 2px; } .pillar::before { display: none; } .pillar::after { width: 40px; height: 28px; left: -4px; }
   h1 { min-width: 230px; height: 62px; top: 0; border-width: 9px; border-image-width: 9px; font-size: 32px; } h1 img { height: 50px; }
   .court { left: 26px; right: 26px; width: auto; top: 74px; max-height: calc(100% - 86px); padding: 3px; display: flex; flex-direction: column; gap: 5px; border-width: 9px; border-image-width: 10px; }
-  #battles { flex: 0 1 auto; min-height: 130px; } .order { flex: 1 1 auto; }
+  .order { flex: 1 1 auto; }
   #help { padding: 6px 4px; } .taps, .keys { grid-template-columns: 108px 1fr; }
   .tale { font-size: 15px; line-height: 20px; padding: 2px 5px; } #start-lede { max-height: 200px; overflow-y: auto; scrollbar-width: none; }
   .court::after { content: ''; flex: 0 1 90px; min-height: 0; margin: 0 -3px -3px; background: var(--march) 100% 0 / auto 90px; }
-  .lay { gap: 2px; } .lands { gap: 1px; } .lands button { width: 50px; height: 40px; border-width: 4px; } .dyes { gap: 0; flex: 1; justify-content: space-between; } .dyes button { width: 21px; height: 40px; } .dyes img { width: 26px; height: 26px; margin-left: -2px; }
+  .lay { flex-wrap: wrap; gap: 3px; } .lands, .dyes { flex: 1 0 100%; gap: 3px; } .lands button { flex: 1; height: 40px; border-width: 4px; } .dyes button { flex: 1; height: 42px; } .dyes img { width: 32px; height: 32px; margin: 0 auto; }
+  #battles { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; flex: none; min-height: 0; } .battle { height: 100%; } .battle span { font-size: 12.5px; line-height: 14px; }
   .row button { height: 44px; font-size: 14.5px; } .primary { height: 54px; }
   .ages { gap: 3px; } .ages .cmd { height: 80px; } .foes button { height: 46px; font-size: 14.5px; gap: 1px; } .foes img { width: 38px; height: 38px; }
   #btn-start { height: 54px; font-size: 25px; } #btn-help { min-height: 44px; justify-self: end; }
   .order { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-content: start; } .order > * { grid-column: 1 / -1; } #btn-continue { grid-column: 1; font-size: 13.5px; line-height: 14px; } #btn-help { grid-column: 2; font-size: 13.5px; line-height: 16px; } #btn-continue[hidden] ~ #btn-help { grid-column: 1 / -1; }
-  .battle { min-height: 52px; margin-bottom: 2px; } .battle img { width: 48px; height: 48px; border-width: 6px; border-image-width: 6px; } .battle b { font-size: 18px; line-height: 20px; }
+  .battle { min-height: 50px; margin-bottom: 0; } .battle img { width: 42px; height: 42px; margin-right: 5px; border-width: 5px; border-image-width: 5px; } .battle b { font-size: 16px; line-height: 17px; }
   .closed { border-width: 26px; border-image-width: 26px; padding: 6px 8px 8px; }
   #herald img { height: auto; width: 68vw; }
   .letter { padding: 0 8px 6px; } .letter .title::before { margin: -20px -16px 40px; } .stats { grid-template-columns: 1fr 1fr; }
@@ -318,3 +319,15 @@ h1 img { display: block; height: 96px; }
     #herald { top: 15%; } #herald img { height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+/* the smallest phones: upright the march gives way to the words, on their side the strength of the enemy takes one line */
+@media (max-width: 560px) and (max-height: 720px) {
+  .court::after { display: none; } .court { top: 68px; max-height: calc(100% - 74px); gap: 3px; } .order { gap: 3px; }
+  .battle { min-height: 44px; } .battle img { width: 34px; height: 34px; margin-right: 3px; } .battle b { font-size: 14.5px; line-height: 15px; white-space: nowrap; } .battle span { font-size: 11.5px; line-height: 12px; white-space: nowrap; } .battle[data-play=""] span { white-space: normal; }
+  .order .tale { min-height: max-content; font-size: 13.5px; line-height: 17px; } .tale .when { margin: 0; } .ages .cmd { height: 66px; } .lands button { height: 34px; } .dyes button { height: 36px; } .foes button { height: 40px; } #btn-start { height: 48px; } #btn-help { min-height: 34px; }
+}
+@media (max-height: 520px) {
+  .lay { gap: 6px; } .lands { flex: none; } .lands button { width: 48px; height: 34px; border-width: 4px; } .dyes button { height: 34px; } .dyes img { width: 24px; height: 24px; margin: 0 auto; }
+}
+@media (max-height: 400px) {
+  .foes button { height: 32px; flex-direction: row; font-size: 14px; } .foes img { width: 30px; height: 30px; margin: -3px 0; } .ages .cmd { height: 60px; } .battle { min-height: 54px; }
+}

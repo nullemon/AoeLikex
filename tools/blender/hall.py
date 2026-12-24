@@ -546,8 +546,12 @@ def beads(_):
 
 def joint(age, small=False):
     """Block that ends a carved stretch of the lintel, 14 x 40, 11 x 30 on phones, with a lotus on it."""
-    W, H = (22, 60) if small else (28, 80); u = W / 28; h = 5 if small else 9; s = Slab(W, H, seed=75, z=-24); m = (H - 14) / 2; s.lay(s.rect(1, -9, W - 1, H - 12), h, 4, 0); s.lay(s.rect(3, H - 18, W - 3, H - 6), h - 1, 4, 0); s.cut(s.rect(4, 7, W - 4, H - 23) & ~s.rect(5.6, 8.6, W - 5.6, H - 24.6), 2, 1)
-    s.lotus(W / 2, m, 11 * u, h - 2, 10, 5); s.leafy(W / 2, m - 10 * u, 90, 12 * u, 8.4 * u, 4, h - 2); s.leafy(W / 2, m + 10 * u, -90, 12 * u, 8.4 * u, 4, h - 2); s.C[s.disc(W / 2, m, 3.5 * u), GILD] = 1; s.A = s.H > -20; dress(s, age, expo=HALL_LIGHT[age] * (.55 if small else 1)); s.render('joint%s%d' % ('s' if small else '', age), 48)
+    if small:  # the large block made smaller: cut this small, its flat relief turns pale
+        f = os.path.join(OUT, 'joint%d.png' % age)
+        if not os.path.exists(f): joint(age)
+        Image.open(f).convert('RGBA').resize((22, 60), Image.LANCZOS).save(os.path.join(OUT, 'joints%d.png' % age)); return
+    W, H = 28, 80; u = 1; h = 9; s = Slab(W, H, seed=75, z=-24); m = (H - 14) / 2; s.lay(s.rect(1, -9, W - 1, H - 12), h, 4, 0); s.lay(s.rect(3, H - 18, W - 3, H - 6), h - 1, 4, 0); s.cut(s.rect(4, 7, W - 4, H - 23) & ~s.rect(5.6, 8.6, W - 5.6, H - 24.6), 2, 1)
+    s.lotus(W / 2, m, 11 * u, h - 2, 10, 5); s.leafy(W / 2, m - 10 * u, 90, 12 * u, 8.4 * u, 4, h - 2); s.leafy(W / 2, m + 10 * u, -90, 12 * u, 8.4 * u, 4, h - 2); s.C[s.disc(W / 2, m, 3.5 * u), GILD] = 1; s.A = s.H > -20; dress(s, age, expo=HALL_LIGHT[age]); s.render('joint%d' % age, 48)
 
 
 def boss(age):
