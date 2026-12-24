@@ -39,7 +39,7 @@ def touch(ground):
     def dot(on, p):
         u = p @ m[:3, :3].T + m[:3, 3]; on[np.clip((SH / 2 - u[:, 1] * k).astype(int), 0, SH - 1), np.clip((u[:, 0] * k + SW / 2).astype(int), 0, SW - 1)] = 255
     for o in bpy.data.objects:
-        if o.type != 'MESH' or o.hide_render or o == ground or o.data.materials[0].name == 'hole': continue
+        if o.type != 'MESH' or o.hide_render or o == ground or o.get('earth'): continue
         v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); w = np.array(o.matrix_world); p = v.reshape(-1, 3) @ w[:3, :3].T + w[:3, 3]
         z = p[:, 2:] - z0; q = p[(z < .045)[:, 0]].copy(); q[:, 2] = z0; dot(near, q)
         i = ((z > -.01) & (z < .36))[:, 0]; dot(legs, p[i] + np.maximum(z[i], 0) * np.array([.28, .60, -1.]))

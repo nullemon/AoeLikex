@@ -8,6 +8,7 @@ import { Renderer, toScreen } from './render.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
 import { Audio } from './audio.js';
+import { Music } from './music.js';
 import { titleScene } from './title.js';
 import { MISSIONS } from './missions.js';
 import { freeze, thaw, store, forget, newest } from './save.js';
@@ -44,7 +45,7 @@ const app = {
     for (const id of ['screen-start', 'screen-end', 'screen-menu']) $(id).hidden = true;
     $('hud').hidden = false;
     this.renderer.resize(); this.renderer.fit(this.game);
-    this.lastAlarm = -99;
+    this.lastAlarm = -99; this.music.begin();
     const R = this.renderer;
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
     R.bits.hear = (name, x, y) => this.audio.play(name, x, y);
@@ -101,6 +102,7 @@ const app = {
     const g = this.game, R = this.renderer, a = this.audio;
     for (const ev of g.events) {
       const seen = ev.x === undefined || g.visibleAt(ev.x, ev.y);
+      if (seen && (ev.type === 'hit' || ev.type === 'shoot' || ev.type === 'death')) this.music.blow(ev.type === 'death' ? 2.5 : 1);
       switch (ev.type) {
         case 'bleed': if (seen) { const n = R.bits.bleed(ev); if (n) a.play(n, ev.x, ev.y); } break;
         case 'hit':
@@ -125,7 +127,7 @@ const app = {
         case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
         case 'attacked':
           if (ev.owner === 0 && g.time - this.lastAlarm > 10) {
-            this.lastAlarm = g.time;
+            this.lastAlarm = this.music.alarm = g.time;
             this.ui.toast(ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad');
             R.ping(ev.x, ev.y, '#ff5a4d');
             a.play('alarm');
@@ -154,7 +156,7 @@ const app = {
     forget('auto');
     $('screen-end').classList.toggle('lost', !won);
     $('screen-end').hidden = false;
-    this.audio.play(won ? 'victory' : 'defeat');
+    if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else this.music.play(won ? 'victory' : 'defeat');
     g.revealAll(); g.updateFog();
   },
   frame(now) {
@@ -162,6 +164,7 @@ const app = {
     const dt = Math.min(0.1, (now - (this.lastT || now)) / 1000);
     this.lastT = now;
     const g = this.game;
+    this.music.update(dt, g, this.paused);
     if (!g) return;
     if (!this.paused && !g.over) {
       this.acc += dt;
@@ -182,12 +185,16 @@ const app = {
   },
 };
 
+app.music = new Music(app.audio);
+// browsers allow sound only after the first touch or key
+const wake = () => { app.audio.start(); if (!app.game && !app.music.want) app.music.play('title'); };
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, wake, { once: true });
 app.renderer = new Renderer($('view'), $('minimap'), app.sprites);
 app.ui = new UI(app);
 app.input = new Input(app);
 window.addEventListener('resize', () => app.renderer.resize());
 new ResizeObserver(() => app.renderer.resize()).observe($('app'));
-document.addEventListener('visibilitychange', () => { app.lastT = 0; if (document.hidden) app.autosave(); });
+document.addEventListener('visibilitychange', () => { app.lastT = 0; if (document.hidden) app.autosave(); const c = app.audio.ctx; if (c) document.hidden ? c.suspend() : c.resume(); });
 window.addEventListener('pagehide', () => app.autosave());
 
 // ---- menus
@@ -255,8 +262,11 @@ $('btn-restart').addEventListener('click', () => begin());
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');
 const showMute = () => { mute.textContent = app.audio.muted ? 'Sound: off' : 'Sound: on'; };
-mute.addEventListener('click', () => { app.audio.setMuted(!app.audio.muted); showMute(); });
+mute.addEventListener('click', () => { app.audio.setMuted(!app.audio.muted); app.music.refresh(); showMute(); });
 showMute();
+const tune = $('btn-music'), showTune = () => { tune.textContent = app.music.muted ? 'Music: off' : 'Music: on'; };
+tune.addEventListener('click', () => { app.music.setMuted(!app.music.muted); showTune(); });
+showTune();
 
 app.sprites.load((p) => { $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
   $('loading').hidden = true;

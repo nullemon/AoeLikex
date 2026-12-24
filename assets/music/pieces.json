@@ -1,0 +1,26 @@
+{
+ "title": {
+  "loop": 66.24
+ },
+ "start": {
+  "loop": 63.36
+ },
+ "middle": {
+  "loop": 72.0
+ },
+ "tension": {
+  "loop": 51.2
+ },
+ "battle": {
+  "loop": 52.64
+ },
+ "last": {
+  "loop": 47.04
+ },
+ "victory": {
+  "loop": 22.0
+ },
+ "defeat": {
+  "loop": 30.0
+ }
+}

@@ -41,6 +41,7 @@ def bury(kind, stage, ground):
     if not m:
         m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
     new.append(mesh([(-9, -9, D - .004), (9, -9, D - .004), (9, 9, D - .004), (-9, 9, D - .004)], [(0, 1, 2, 3)], m)); new[-1].visible_shadow = new[-1].visible_diffuse = False       # hides all that lies below the earth
+    for o in new: o['earth'] = 1      # the heap casts no contact shadow of its own (pixel_art.touch)
     cam.location.z += D; ground.location.z = D
 
     def undo():
