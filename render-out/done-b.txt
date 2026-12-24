@@ -99,3 +99,4 @@ CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw 
 python3 tools/blender/grow.py render-out/moss/grow stable_a4
 python3 tools/blender/grow.py render-out/moss/grow market_a3
 python3 tools/blender/grow.py render-out/moss/grow elephantpen_a2
+python3 tools/blender/grow.py render-out/moss/grow market_a4
