@@ -37,3 +37,4 @@ python3 tools/blender/rise.py render-out/rise elephantpen_a4
 python3 tools/blender/rise.py render-out/rise house3_a4
 python3 tools/blender/pixel_art.py render-out/r elephant:1
 python3 tools/blender/rise.py render-out/rise storehouse_a2
+python3 tools/blender/rise.py render-out/rise town_a2
