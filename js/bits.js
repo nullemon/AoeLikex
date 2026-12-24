@@ -388,7 +388,7 @@ export class Bits {
     }
     for (const c of this.chips) if (c.rest && inView(c)) { ctx.globalAlpha = c.rest > 2 ? (2.6 - c.rest) / 0.6 : 1; this.put(ctx, this.chipCell(c), c.x, c.y); }
     ctx.globalAlpha = 0.4;
-    for (const [p, f] of this.fly) if (f.x !== undefined && p.def.projectile !== 'ball' && game.visibleAt(f.x, f.y)) this.put(ctx, this.dyed('arrow', 2 * NH + this.way(f.a), 'shadow'), f.x + 0.28 * f.z, f.y - 0.6 * f.z);
+    for (const [p, f] of this.fly) if (f.x !== undefined && p.t > 0 && p.def.projectile !== 'ball' && game.visibleAt(f.x, f.y)) this.put(ctx, this.dyed('arrow', 2 * NH + this.way(f.a), 'shadow'), f.x + 0.28 * f.z, f.y - 0.6 * f.z);
     ctx.globalAlpha = 1;
   }
   // the part of the map on screen, with a margin
@@ -432,7 +432,7 @@ export class Bits {
   }
   flying(ctx, game) {
     for (const [p, f] of this.fly) {
-      if (f.x === undefined || !game.visibleAt(f.x, f.y)) continue;
+      if (f.x === undefined || p.t <= 0 || !game.visibleAt(f.x, f.y)) continue;
       if (p.def.projectile === 'ball') { if (Math.hypot(f.x - p.sx, f.y - p.sy) > f.from) this.put(ctx, this.dyed(p.def.splash ? 'stone' : 'pebble', 0, [0.26, 0.27, 0.3]), f.x, f.y, f.z); continue; }
       let best = 0; for (let k = 1; k < PITCH.length; k++) if (Math.abs(PITCH[k] - f.pitch) < Math.abs(PITCH[best] - f.pitch)) best = k;
       this.put(ctx, this.cell('arrow', best * NH + this.way(f.a)), f.x, f.y, f.z);
@@ -471,6 +471,12 @@ export class Bits {
     const p = m.t / 0.6;
     if (m.ent && !m.ent.dead) { if (p % 0.4 < 0.26) this.ring(ctx, m.ent, m.color); return; }
     ctx.globalAlpha = Math.min(1, (1 - p) * 4); this.put(ctx, this.metal('mark', Math.min(7, Math.floor(p * 9)), m.color), m.x, m.y); ctx.globalAlpha = 1;
+  }
+  // How far a tower shoots: a garland laid round it on the ground. r in tiles from the middle; an enemy's is red.
+  reach(ctx, x, y, r, foe) {
+    if (!this.cells) return;
+    const n = Math.round(r * 11), go = this.time * 0.012, f = foe ? this.dyed('marigold', 0, [0.8, 0.12, 0.08]) : this.cell('marigold', 0);
+    for (let k = 0; k < n; k++) { const a = (k / n + go) * Math.PI * 2; this.put(ctx, f, x + Math.cos(a) * r, y + Math.sin(a) * r); }
   }
   // Marigolds drift from the building to its flag.
   trail(ctx, x0, y0, x1, y1) {

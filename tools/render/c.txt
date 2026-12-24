@@ -56,3 +56,14 @@ python3 tools/blender/stages.py render-out/st tree5
 python3 tools/blender/stages.py render-out/st tree8
 python3 tools/blender/stages.py render-out/st tree11
 python3 tools/blender/stages.py render-out/st tree14
+python3 tools/blender/beasts.py render-out/beasts/fin chital:1
+python3 tools/blender/beasts.py render-out/beasts/fin chital:4
+python3 tools/blender/beasts.py render-out/beasts/fin chital:7
+python3 tools/blender/flags.py render-out/flags/out gujarat,malwa,mewar,marwar,amber
+python3 tools/blender/flags.py render-out/flags/out sikh,bharatpur,bengal,awadh,hyderabad
+python3 tools/blender/flags.py render-out/flags/out pala,pratihara,paramara,chandela,chaulukya
+python3 tools/blender/flags.py render-out/flags/out umayyad,ghaznavid,srivijaya,mamluk,khalji
+python3 tools/blender/pratap.py render-out/pratap/fin supplycart:5
+python3 tools/blender/pratap.py render-out/pratap/fin supplycart:0
+python3 tools/blender/hurt.py render-out/hurt/out2 range
+python3 tools/blender/bazaar.py render-out/bazaar/out market_a4

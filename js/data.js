@@ -260,7 +260,7 @@ export const UNITS = {
 export const BUILDINGS = {
   town: {
     name: 'Royal Hall', size: 4, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
-    pop: 10, dropsite: true, trains: ['villager'], atk: 6, range: 6, cooldown: 2, armor: 3,
+    pop: 10, dropsite: true, trains: ['villager'], atk: 6, range: 6, cooldown: 2, armor: 3, reach: { 3: 6.5, 4: 7 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Heart of the kingdom. Trains villagers and stores all resources.',
   },
   house: {
@@ -301,8 +301,8 @@ export const BUILDINGS = {
   },
   tower: {
     name: 'Watchtower', size: 2, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
-    atk: 7, range: 7, cooldown: 1.8,
-    desc: 'Shoots arrows at enemies in range.',
+    atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
+    desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
   },
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
@@ -333,6 +333,9 @@ BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
 export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;
 export const costOf = (type, age) => (BUILDINGS[type].costs && BUILDINGS[type].costs[age]) || BUILDINGS[type].cost;
 export const armorOf = (type, age) => (BUILDINGS[type].armors && BUILDINGS[type].armors[age]) || BUILDINGS[type].armor || 0;
+// How far a building shoots, counted from its walls, and how many arrows it sends at once.
+export const reachOf = (type, age) => (BUILDINGS[type].reach && BUILDINGS[type].reach[age]) || BUILDINGS[type].range || 0;
+export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type].volley[age]) || 1;
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
 export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'wall', 'gate_x', 'town', 'wonder'];

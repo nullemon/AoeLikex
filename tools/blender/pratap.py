@@ -50,7 +50,7 @@ def umbrella():
     rows.append([p + Vector((0, 0, -.060)) for p in rows[-1]]); cols.append([D['team']] * n); rows.append([p + Vector((0, 0, -.055 if k % 6 in (1, 2, 3, 4) else -.015)) for k, p in enumerate(rows[-1])]); cols.append([D['gold']] * n)
     K.rows(rows, cols); B.tube([(0, 0, 0), (0, 0, H * .5), (0, 0, H + .06)], .019, D['gold'], 8); B.ball((0, 0, H + .07), .045, D['gold']); B.ball((0, 0, H + .14), .026, D['gold'])
     for k in range(8): a = PI2 * k / 8; T.tassel((r * math.cos(a), r * math.sin(a), H - .29), .075, .016, D['gold'], D['team']); B.tube([(0, 0, H - .30), (r * .5 * math.cos(a), r * .5 * math.sin(a), H - .16)], .008, D['gold'], 5)
-    K.make(CLOTH, j); B.make(METAL, j); T.make(CLOTH, j); j.scale = (.86,) * 3
+    K.make(CLOTH, j); B.make(METAL, j); T.make(CLOTH, j); j.scale = (1.15,) * 3
 
 
 # ------------------------------------------------------------------ the supply cart
@@ -61,10 +61,10 @@ def cartmaker():
         def __init__(self): self.root = joint(); self.oxen = None; self.build(); self.herd()
         def build(self):
             c = self.car = joint(self.root, (-.52, 0, .40)); W, K = Kit(), Kit(); wood = D['wood']; self.wheels = []
-            for y in (1, -1):      # tall spoked wheels, two of the spokes in the owner's colour so that they are seen to turn
+            for y in (1, -1):      # tall spoked wheels, half of the spokes in the owner's colour so that they are seen to turn
                 w = joint(c, (0, y * .40, 0)); self.wheels.append(w); G = Kit(); N, r = 48, .37; ang = [PI2 * k / N for k in range(N + 1)]; sec = ((-.04, -.03), (-.04, .03), (.04, .03), (.04, -.03), (-.04, -.03))
                 G.rows([[((r + a) * math.cos(q), b, (r + a) * math.sin(q)) for a, b in sec] for q in ang], [[wood * (1.1 if k % 12 else .5)] * 5 for k in range(N + 1)])
-                for k in range(8): q = PI2 * k / 8; G.lathe((0, 0, 0), (math.cos(q), 0, math.sin(q)), [(.05, .026, D['team'] if k % 4 == 0 else wood * 1.2), (r - .02, .022, D['team'] if k % 4 == 0 else wood * 1.2)], 7)
+                for k in range(8): q = PI2 * k / 8; G.lathe((0, 0, 0), (math.cos(q), 0, math.sin(q)), [(.05, .026, D['team'] if k % 2 == 0 else wood * 1.2), (r - .02, .022, D['team'] if k % 2 == 0 else wood * 1.2)], 7)
                 G.lathe((0, -y * .06, 0), (0, y, 0), [(0, .001, wood), (0, .07, wood), (.13, .06, wood), (.16, .03, D['bronze']), (.16, .001, D['bronze'])], 12); G.make(TIMBER, w)
             W.lathe((0, -.36, 0), (0, 1, 0), [(0, .035, wood), (.72, .035, wood)], 8)
             plank = [np.array(core.lin(h)[:3]) if not isinstance(wood, Vector) else Vector(core.lin(h)[:3]) for h in ('#a87242', '#95613a', '#b37d4a')]
@@ -87,7 +87,7 @@ def cartmaker():
         def pose(self, anim, i, n, d):
             self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); left = anim == 'left'; walk = anim == 'walk'; stride = .827 * .81 / .64      # what the oxen cover in one round of steps
             self.car.rotation_euler = (0, R(13 if left else (1.0 * math.sin(PI2 * 2 * i / 8) if walk else 0)), 0)      # left behind it rests on its pole
-            for w in self.wheels: w.rotation_euler = (0, R(90 * i / 8) if walk else R(8), 0)      # a quarter turn a round looks steady: every second spoke is alike
+            for w in self.wheels: w.rotation_euler = (0, R(90 * i / 8) if walk else R(8), 0)      # a quarter turn a round looks steady: every second spoke is in the owner's colour
             for o in self.oxen.children_recursive: o.hide_render = left
             if not left:
                 for b, (j, own) in enumerate(self.beasts):
@@ -108,7 +108,7 @@ def cart_job():
     else: px.render_dir('supplycart', int(WHAT.split(':')[1]))
 
 
-THINGS = {'beacon': dict(fn=beacon, size=1, up=150, side=70, colours=64), 'beacon_lit': dict(fn=lambda: beacon(True), size=1, up=150, side=70, colours=64), 'umbrella': dict(fn=umbrella, size=1, up=130, side=60, group='decor', flat=True, colours=40)}
+THINGS = {'beacon': dict(fn=beacon, size=1, up=150, side=70, colours=64), 'beacon_lit': dict(fn=lambda: beacon(True), size=1, up=150, side=70, colours=64), 'umbrella': dict(fn=umbrella, size=1, up=150, side=80, group='decor', flat=True, colours=40)}
 if __name__ == '__main__':
     if 'supplycart' in WHAT: cart_job()
     else: run(THINGS)

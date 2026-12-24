@@ -132,7 +132,7 @@ def sooty(age=1):
 RIGHT, UP, VIEW = np.array([.70711, .70711, 0]), np.array([-.35355, .35355, .86603]), np.array([-.61237, .61237, -.5])
 WALLY, ROOFY = {'body', 'skin', 'core', 'dark'}, {'roof'}
 # what the rules get wrong: box (x0, x1, y0, y1) the roofed part of the plot, corner (sign of x, sign of y), base (height the wall keeps there), r (reach), hole (x, y, z), size of the hole
-SPEC = {'tower_a2': dict(r=.36), 'market': dict(box=(-1.4, 1.2, .5, 1.35)), 'market_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'market_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'market_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'elephantpen': dict(box=(-1.3, 1.52, .35, 1.7)), 'elephantpen_a2': dict(box=(-1.2, 1.66, .23, 1.73)), 'elephantpen_a3': dict(box=(-1.2, 1.66, .25, 1.75)), 'elephantpen_a4': dict(box=(-1.2, 1.66, .25, 1.75)), 'range': dict(box=(-1.45, .02, -.95, 1.15)), 'range_a3': dict(box=(-1.2, .55, .15, 1.2))}
+SPEC = {'tower_a2': dict(r=.36), 'market': dict(box=(-1.4, 1.2, .5, 1.35)), 'market_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'market_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'market_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'elephantpen': dict(box=(-1.3, 1.52, .35, 1.7)), 'elephantpen_a2': dict(box=(-1.2, 1.66, .23, 1.73)), 'elephantpen_a3': dict(box=(-1.2, 1.66, .25, 1.75)), 'elephantpen_a4': dict(box=(-1.2, 1.66, .25, 1.75)), 'range': dict(r=.28, box=(-1.45, .02, -.95, 1.15)), 'range_a3': dict(box=(-1.2, .55, .15, 1.2))}
 
 
 def spec(k): return SPEC.get(WHAT.replace('_open', '').replace('gate_y', 'gate_x'), {}).get(k)

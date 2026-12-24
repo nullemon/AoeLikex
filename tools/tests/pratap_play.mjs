@@ -17,7 +17,7 @@ export const PLAY = {
     if (mode === 'field' && T.offer && !T.given && P.hp < P.maxHp * 0.3) file.haldighati.act(g, 'umbrella');
     const foes = men(g, 1), body = mode === 'rush' ? 3 : [0, 2, 1, 3].find((k) => T.bodies[k].state < 2 && foes.some((u) => u.body === k));
     const close = nearest(P, foes.filter((u) => far(u, nearest(u, me)) < 9)), aim = close || nearest(P, foes.filter((u) => u.body === body)) || nearest(P, foes);
-    if (mode !== 'rush' && (T.beat || T.drums) && (!T.total || g.time < T.drums + 200) && !close) { march(g, me, slant(86, 0)); return; } // the line forms again at the mouth of the pass, and rests
+    if (mode !== 'rush' && (T.beat || T.drums) && (!T.total || g.time < T.drums + 240) && !close) { march(g, me, slant(86, 0)); return; } // the line forms again at the mouth of the pass, and rests
     if (aim) march(g, me.filter((u) => !(hurt && u === P)), aim, 1);
   },
   gogunda(g, mode, me) {

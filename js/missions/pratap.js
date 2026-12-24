@@ -3,7 +3,7 @@
 // In all of them Rajputs stand on both sides, unarmed drivers and their oxen run off unharmed, and the horse Chetak carries his master home.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside } from './kit.js';
 
-const FORCE = { easy: 0.7, standard: 1, hard: 1.2 }, force = (g) => FORCE[g.difficulty] || 1;
+const FORCE = { easy: 0.7, standard: 1, hard: 1.12 }, force = (g) => FORCE[g.difficulty] || 1;
 const many = (g, n) => Math.max(1, Math.round(n * force(g)));
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), spot = (x, y) => ({ x: O + x, y: O + y });
 const slant = (s, d) => [(s + d) / 2, (s - d) / 2]; // s: down the screen, d: to the right
@@ -51,8 +51,8 @@ const BODIES = [
 // After the drums: seconds, men, words.
 const FRESH = [
   { t: 0, men: { mughalhorse: 9, mughalbow: 4 }, say: 'Kettle-drums! “The emperor himself is coming!” It is not true, but the broken men turn round, and the rear guard rides up.' },
-  { t: 95, men: { rajput: 9, mughalhorse: 5 }, say: 'Madho Singh brings up the reserve of Amber. Rajput rides against Rajput.' },
-  { t: 190, men: { rajput: 7, mughalhorse: 4, mughalbow: 4, matchlockman: 4 }, say: 'Now Man Singh himself comes forward on his elephant, with the whole centre.' },
+  { t: 110, men: { rajput: 9, mughalhorse: 5 }, say: 'Madho Singh brings up the reserve of Amber. Rajput rides against Rajput.' },
+  { t: 230, men: { rajput: 7, mughalhorse: 4, mughalbow: 4, matchlockman: 4 }, say: 'Now Man Singh himself comes forward on his elephant, with the whole centre.' },
 ];
 const plain = (x, y) => { const s = x + y, d = x - y; return (Math.hypot((s - 42) / 45, d / 50) - 1) * 28 + (bump(x, y, 7) - 0.5) * 7; }; // below 0: on the plain
 
@@ -61,7 +61,7 @@ export const haldighati = {
   land: {
     woods: 'hills', starts: [slant(128, 4), [9, 9]], soil: [1.12, 1.12, 0.52], // yellow as turmeric, haldi, from which the place has its name
     grow: (x, y, rnd) => hillside(Math.min(plain(x, y), off(x, y, PASS) - 3.4 - bump(x, y, 4)), rnd, 0.3) || (plain(x, y) < -5 && bump(x + 90, y, 5) > 0.83 && rnd() < 0.4 ? 'tree' : null),
-    earth: (x, y) => off(x, y, PASS) < 6 || bump(x, y + 50, 6) > 0.62 || (x + y > 66 && bump(x, y, 3) > 0.35),
+    earth: (x, y) => off(x, y, PASS) < 6 || bump(x, y + 50, 6) > 0.46 || (x + y > 66 && bump(x, y, 3) > 0.35),
     keep: () => true, roads: [[slant(142, 0), slant(122, 5), slant(108, -4), slant(94, 5), slant(80, 0), [30, 32], [16, 16], [4, 6]]],
   },
   story: 'You are <b>Pratap</b>, Rana of Mewar. Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne. Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you. Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers wait among the rocks. Man Singh has more men. You have the first charge.',
@@ -94,7 +94,7 @@ export const haldighati = {
         b.state = 2; const n = T.bodies.filter((q) => q.state === 2).length;
         say(g, `You have broken ${def.name}! ${men.length > 1 ? 'What is left of it runs.' : ''}`);
         for (const u of men) { u.rout = true; u.fled = true; } // nobody can catch them
-        if (n === 3) { T.beat = g.time + 25; say(g, 'Their whole front is running! Gather your men while there is time.'); }
+        if (n === 3) { T.beat = g.time + 40; say(g, 'Their whole front is running! Gather your men while there is time.'); }
       }
     });
     if (!T.drums && (T.beat ? g.time > T.beat : g.time > 480)) { // the rear guard comes up with drums, and a rumour runs along the lines
@@ -131,7 +131,7 @@ export const haldighati = {
 
     if (T.drums && !T.given && P && J && P.hp < P.maxHp * 0.5 && !T.offer) { T.offer = 1; say(g, 'Everybody hunts the umbrella. The Jhala chief asks for it: give it to him, and they will follow him instead of you.', true); }
     if (T.given && !T.shown && !J) { T.shown = 1; say(g, 'The Jhala chief has fallen under the umbrella. Do not waste it: ride for the pass!', true); }
-    if (T.fresh > 1 && !T.way && g.time > T.drums + 110) { T.way = 1; say(g, 'If the day is lost, Mewar still needs you. Bring Pratap back through the pass, behind you, and he lives to fight on.'); }
+    if (T.fresh > 1 && !T.way && g.time > T.drums + 125) { T.way = 1; say(g, 'If the day is lost, Mewar still needs you. Bring Pratap back through the pass, behind you, and he lives to fight on.'); }
     mend(g); wounded(g);
     if (!P) { T.end = 'fallen'; g.over = 'defeat'; }
     else if (T.won && g.time > T.won + 8) { T.end = 'field'; g.over = 'victory'; }
@@ -149,7 +149,7 @@ export const haldighati = {
   },
 
   tasks(g) {
-    const T = g.task, P = mine(g, 0, 'pratap')[0], man = mine(g, 1, 'mansingh')[0], left = man ? Math.max(0, (man.hp / man.maxHp - 0.25) / 0.75) : 0;
+    const T = g.task, P = mine(g, 0, 'pratap')[0], man = mine(g, 1, 'mansingh')[0], left = man && T.total ? Math.max(0, (man.hp / man.maxHp - 0.25) / 0.75) : T.won ? 0 : 1;
     const out = [T.won ? 'Man Singh is leaving the field' : { text: T.drums ? 'Drive Man Singh from the field' : `Break their front: ${T.bodies.filter((b) => b.state === 2).length} of 3 bodies`, bar: T.drums ? left : undefined, bad: true }];
     if (T.way && !T.won) out.push(`Or bring Pratap home through the pass${P ? `: ${Math.round(Math.max(0, far(P, HOME) - 5))} steps` : ''}`);
     out.push({ text: `Keep Pratap alive${health(P)}`, bar: P ? P.hp / P.maxHp : 0 });
@@ -173,8 +173,9 @@ const ROADS = [ // each from the edge of the land to the gate, and on into the t
   { name: 'southern', row: [slant(116, 24), [64, 46], [56, 44], [50, 38], [45, 36.5], [38, 36]], gate: ['e', 7] },
 ];
 const GLADE = [48, 62], RING = [GLADE, [38, 60], [24, 56], [14, 46], [13, 30], [16, 18], [28, 10], [42, 14], [54, 13], [62, 26], [60, 42], [56, 54], GLADE];
-const CLEAR = [[GLADE, 6], [[14, 31], 5.5], [[44, 14], 5.5], [[59, 45], 5.5], [[14, 47], 3.5], [[62, 28], 3.5], [[27, 10], 3.5]];
-const open3 = (x, y) => Math.min(...ROADS.map((r) => off(x, y, r.row) - 2.4), off(x, y, RING) - 2.3, ...CLEAR.map(([[a, b], r]) => Math.hypot(x - a, y - b) - r - (bump(x, y, 3) - 0.5) * 2), Math.max(TOWN.x0 - 4 - x, x - TOWN.x1 - 5, TOWN.y0 - 4 - y, y - TOWN.y1 - 5));
+const CLEAR = [[GLADE, 6.5], [[14, 31], 6.5], [[44, 14], 6.5], [[59, 45], 6.5], [[14, 47], 4], [[62, 28], 4], [[27, 10], 4]];
+// below 0: open ground. In front of a path (down the screen) the trees stand further off, or their crowns would hide who walks on it.
+const open3 = (x, y) => Math.min(...ROADS.map((r) => Math.min(off(x, y, r.row) - 3, off(x - 2.4, y - 2.4, r.row) - 2.2, off(x - 4, y - 4, r.row) - 1.6)), off(x, y, RING) - 2.6, off(x - 2, y - 2, RING) - 1.8, ...CLEAR.map(([[a, b], r]) => Math.hypot(x - a, y - b) - r - (bump(x, y, 3) - 0.5) * 2), Math.max(TOWN.x0 - 4 - x, x - TOWN.x1 - 5, TOWN.y0 - 4 - y, y - TOWN.y1 - 5));
 const ORDER = [2, 0, 1, 2, 1, 0], GRAIN = { easy: 0.23, standard: 0.20, hard: 0.185 }, THROUGH = 8; // part of the store eaten in a second, in hundredths
 
 export const gogunda = {
@@ -365,7 +366,7 @@ const VALLEY = [slant(108, -52), slant(112, -30), slant(117, 6), slant(114, 34),
 const POSTS = [slant(116, 14), slant(76, 32), slant(72, -28), slant(31, 14)], LINKS = [VALLEY.slice(3, 6), VALLEY.slice(6, 8), VALLEY.slice(8, 12)]; // the way from one to the next
 const HOLD = [{ swordsman: 5, mughalbow: 3, mughalhorse: 3 }, { swordsman: 6, mughalhorse: 5, matchlockman: 4 }, { swordsman: 7, mughalhorse: 7, matchlockman: 3, mughalbow: 3 }, { swordsman: 8, mughalhorse: 9, matchlockman: 6, elephant: 2 }];
 const gorge = (x, y) => Math.min(off(x, y, VALLEY) - 4.2 - bump(x, y, 6) * 2.2, ...POSTS.map(([a, b]) => Math.hypot(x - a, y - b) - 8.5));
-const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 250; // seconds to get a beacon to burn; seconds the last post must be held
+const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 360; // seconds to get a beacon to burn; seconds the last post must be held
 
 export const dewair = {
   names: NAMES, flags: FLAGS,
@@ -416,7 +417,7 @@ export const dewair = {
       }
       if (p.alert && !men.length) {
         p.taken = g.time; T.at = T.posts.filter((q) => q.taken).length; cheer(g, 0.5); if (T.at < 4) put(g, 'rajput', 0, at.x, at.y, 3); // men of the valley p.call = 0; if (!fire.lit) T.quiet = (T.quiet || 0) + 1;
-        for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, at) < 12) { g.stand(b, false); b.owner = 0; g.stand(b, true); } // its tower is yours now
+        for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, at) < 12) g.kill(b); // they pull the tower down
         if (T.at < 4) say(g, `Post ${k + 1} is yours${fire.lit ? '' : ', and no fire was lit'}. Your men rest, and three riders of the valley join you. On to the next!`);
       }
     });
@@ -432,16 +433,16 @@ export const dewair = {
     mend(g); wounded(g);
     // the last act: horsemen from the plain, the more of them the more fires they have seen
     if (T.at === 4 && !T.hold) { T.hold = g.time + DUSK; T.lit = T.posts.filter((p) => g.byId.get(p.fire).lit).length; T.wave = 0; say(g, T.lit ? `All four posts are yours. But ${T.lit === 1 ? 'one fire was' : `${T.lit} fires were`} seen on the plain, and horsemen are coming. Hold the last post until evening!` : 'All four posts are yours, and nobody has seen a fire. Only a small troop comes to look. Hold the last post until evening!'); }
-    if (T.hold && T.wave < 3 && g.time > T.hold - DUSK + 25 + T.wave * 70) {
-      const [x, y] = VALLEY[13], n = 5 + T.wave * 2 + T.lit * 3; T.wave++; ping(g, spot(x, y));
+    if (T.hold && T.wave < 4 && g.time > T.hold - DUSK + 25 + T.wave * 80) {
+      const [x, y] = VALLEY[13], n = 4 + T.wave * 2 + T.lit * 2; T.wave++; ping(g, spot(x, y));
       for (const [type, share] of [['mughalhorse', 0.6], ['mughalbow', 0.4]]) for (const u of put(g, type, 1, O + x, O + y, many(g, n * share), 3)) u.at = 4;
     }
-    if (!P || !A) { T.end = P ? 'prince' : 'fallen'; g.over = 'defeat'; } else if (T.hold && ((T.wave === 3 && !foes.some((u) => u.at === 4)) || (g.time > T.hold && near(g, 0, spot(...POSTS[3]), 14).length))) g.over = 'victory';
+    if (!P || !A) { T.end = P ? 'prince' : 'fallen'; g.over = 'defeat'; } else if (T.hold && ((T.wave === 4 && !foes.some((u) => u.at === 4)) || (g.time > T.hold && near(g, 0, spot(...POSTS[3]), 14).length))) g.over = 'victory';
   },
 
   tasks(g) {
     const T = g.task, k = T.posts.findIndex((p) => !p.taken), p = T.posts[k], foes = soldiers(g, 1), rider = foes.some((u) => u.news), out = [{ text: `Posts taken: ${T.at} of 4`, bar: T.at / 4 }];
-    if (T.hold) { out.length = 0; out.push({ text: `Hold the last post until evening: ${clock(Math.max(0, T.hold - g.time))}`, bar: 1 - (T.hold - g.time) / DUSK }, `Troops from the plain: ${T.wave} of 3 have come`); }
+    if (T.hold) { out.length = 0; out.push({ text: `Hold the last post until evening: ${clock(Math.max(0, T.hold - g.time))}`, bar: 1 - (T.hold - g.time) / DUSK }, `Troops from the plain: ${T.wave} of 4 have come`); }
     if (rider) out.unshift('Catch the rider before he warns the next post');
     const lit = T.posts.findIndex((q, n) => !q.taken && q.light > 0 && !g.byId.get(q.fire).lit);
     if (lit >= 0) out.unshift({ text: `They are lighting the beacon of post ${lit + 1}`, bar: T.posts[lit].light / (LIGHT[g.difficulty] || 10), bad: true });

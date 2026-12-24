@@ -158,3 +158,9 @@ Every piece is composed and played by `tools/music/compose.py`; nothing is recor
 - **Not used:** sitar, tabla and tanpura, which are later.
 
 No melody of the time survives in a form that we can simply play. The tunes are new, the scales are plain modes and not named ragas, and singing without words is our own choice. The low chant on three neighbouring notes in the piece "ages" only borrows the narrow range of old recitation; it quotes no text.
+
+## Shahi Age, military buildings
+
+Sources (Wikipedia): Golconda and Daulatabad Fort (iron spikes on gates against elephants, bastions); Purana Qila (gates between two half-round towers, marble inlay); Bijapur Fort (bastions, battlements); Hampi (domed elephant stables, Lotus Mahal); Red Fort, Agra Fort, Fatehpur Sikri (red sandstone, palace forms); Matchlock, Toradar, Army of the Mughal Empire (guns); Naqareh, Naubat Khana (kettle drums); Howdah, Indo-Islamic architecture, Mughal architecture.
+
+Our own invention, without a source: the ground plans of the barracks, shooting yard and horse stable, the drums in the barracks yard, the howdah stand and the painted target.
