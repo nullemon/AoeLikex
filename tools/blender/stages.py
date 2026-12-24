@@ -121,7 +121,7 @@ def lit(n):
 
 def tree():
     import scenery as sc
-    t = sc.KINDS[WHAT]; pa.rnd.seed(t.get('seed', 4)); left = WHAT in LEFT; up = t['up'] + 12
+    t = sc.KINDS[WHAT]; pa.rnd.seed(t.get('seed', 4)); left = WHAT in LEFT; up = t.get('up', 150) + 12
     g, W, H, AX, AY = setup(up, 130, *((230, 130) if left else (130, 260))); t['fn']()
     src = [o for o in bpy.data.objects if o.type == 'MESH' and o != g]; r = random.Random(t.get('seed', 4) + 77); U = r.uniform
     h = HIGH.get(WHAT, .28); a = R(243 if left else 27); D = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-D.y, D.x, 0)); cane = WHAT in ('tree6', 'tree7'); palm = WHAT in ('tree2', 'tree11', 'tree12')

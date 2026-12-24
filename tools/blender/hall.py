@@ -349,7 +349,7 @@ def cornice(age, small=False):
 
 def wall(age):
     """Dressed stone between the bays, 128 x 83, repeats both ways."""
-    L, T, M = 256, 166, 24; s = Slab(L, T + 2 * M, L, M, seed=65); s.both = (L, T); chisel(s, .3 if age == 2 else .7); s.H += (.15 if age == 2 else .4) * s.noise(9, seed=3); s.rough = lambda *a: None; dress(s, age, expo={1: .3, 2: .42, 3: .38}[age])
+    L, T, M = 256, 166, 24; s = Slab(L, T + 2 * M, L, M, seed=65); s.both = (L, T); chisel(s, .3 if age == 2 else .7); s.H += (.15 if age == 2 else .4) * s.noise(9, seed=3); s.rough = lambda *a: None; dress(s, age, expo={1: .3, 2: .42, 3: .38, 4: .42}[age])
     if age == 2: s.C = s.C * .4 + np.median(s.C, axis=(0, 1)) * .6      # polished sandstone, even in colour
     s.render('wall%d' % age, 40, crop=(M, M, L, T), solid=True)
 
@@ -646,7 +646,7 @@ def pack_up(src, dst):
     n = 0
     for f in sorted(os.listdir(src)):
         k, x = os.path.splitext(f)
-        if x != '.png' or k.startswith('_') or not (k.startswith(('g_', 'size', 'dye')) or k in ('focus', 'beam', 'post', 'capital') or k.split('_')[0][-1:] in '123' or k[-1:] in '123'): continue
+        if x != '.png' or k.startswith('_') or not (k.startswith(('g_', 'size', 'dye')) or k in ('focus', 'beam', 'post', 'capital') or k.split('_')[0][-1:] in '1234' or k[-1:] in '1234'): continue
         im = Image.open(os.path.join(src, f)).convert('RGBA'); o = os.path.join(dst, k + '.webp'); big = any(k.startswith(g) for g in ('lintel', 'arch', 'mapbay', 'march', 'gate', 'wall', 'face', 'beam', 'post', 'capital'))
         im.save(o, method=6, exact=False, **(dict(quality=72 if k.startswith('march') else 84, alpha_quality=100) if big else dict(lossless=True, quality=100))); n += os.path.getsize(o)
     print('packed', n)
