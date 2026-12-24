@@ -328,7 +328,9 @@ def palette_of(samples, n):
 def sprite(rgb, s, shadow, pal):
     d = ((rgb[:, :, None] - pal[None, None]) ** 2 * np.array([.9, 1.3, .8])).sum(-1)
     out = np.zeros((*s.shape, 4), np.uint8)
-    out[(shadow > .25) & ~s] = (12, 16, 10, 105)
+    out[(shadow > .09) & ~s] = (12, 16, 10, 60)         # the soft edge, and the thin shadows of legs and shafts
+    out[(shadow > .22) & ~s] = (12, 16, 10, 112)
+    out[(shadow > 1.3) & ~s] = (10, 12, 8, 165)         # where the figure touches the ground (see touch in pixel_art.py)
     col = pal[d.argmin(-1)]; t = team_of(rgb); m = np.maximum(rgb[..., 0], rgb[..., 2])
     lv = np.round(np.clip(m / 255, .2, 1) * 12) / 12 * 255        # team cloth: a few flat steps of magenta
     gr = np.where(rgb[..., 1] > m * .3, .28, 0) * lv
@@ -338,5 +340,6 @@ def sprite(rgb, s, shadow, pal):
 
 
 def manifest(edit):
-    p = os.path.join(SPR, 'manifest.json'); m = json.load(open(p)); edit(m)
-    json.dump(m, open(p, 'w'), indent=1, sort_keys=True)
+    import fcntl; k = os.open(SPR, os.O_RDONLY); fcntl.flock(k, fcntl.LOCK_EX)      # several units may be packed at the same time
+    p = os.path.join(SPR, 'manifest.json'); m = json.load(open(p)); edit(m); t = '%s.%d' % (p, os.getpid())
+    json.dump(m, open(t, 'w'), indent=1, sort_keys=True); os.replace(t, p); os.close(k)

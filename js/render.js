@@ -41,6 +41,7 @@ export class Renderer {
 
   // The land of another match can have another size.
   fit(game) {
+    this.land = game.map;
     if (this.N === game.map.size) return;
     this.N = game.map.size;
     this.fog.width = this.fog.height = this.N + 4;
@@ -67,10 +68,18 @@ export class Renderer {
     [this.cam.x, this.cam.y] = toScreen(x, y);
     this.cam.y += ((this.padBottom || 0) - (this.padTop || 0)) / 2 / this.cam.zoom;
   }
+  // The view stops at the edge of the land, which lies upright on the screen; nothing beyond it is ever shown.
   clampCam() {
-    const [wx, wy] = toWorld(this.cam.x, this.cam.y);
-    const cx = Math.max(0, Math.min(this.N, wx)), cy = Math.max(0, Math.min(this.N, wy));
-    if (cx !== wx || cy !== wy) [this.cam.x, this.cam.y] = toScreen(cx, cy);
+    if (!this.land) return;
+    const { W, H, size } = this.land, z = this.cam.zoom, x = W * HW - this.vw / 2 / z, up = (this.vh / 2 - (this.padTop || 0)) / z, down = (this.vh / 2 - (this.padBottom || 0)) / z;
+    const lo = (size - H) * HH + up, hi = (size + H) * HH - down;
+    this.cam.x = x > 0 ? Math.max(-x, Math.min(x, this.cam.x)) : 0;
+    this.cam.y = hi > lo ? Math.max(lo, Math.min(hi, this.cam.y)) : (lo + hi) / 2;
+  }
+  // Farthest zoom: the land always fills the window.
+  zoomMin() {
+    if (!this.land) return ZOOM_MIN;
+    return Math.max(ZOOM_MIN, this.vw / (2 * this.land.W * HW), (this.vh - (this.padTop || 0) - (this.padBottom || 0)) / (2 * this.land.H * HH));
   }
   // canvas (CSS px) -> world tile coordinates
   pick(px, py) {
@@ -83,7 +92,7 @@ export class Renderer {
   }
   zoomAt(px, py, factor) {
     const [wx, wy] = this.pick(px, py);
-    this.cam.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.cam.zoom * factor));
+    this.cam.zoom = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, this.cam.zoom * factor));
     const [sx, sy] = toScreen(wx, wy), z = this.cam.zoom;
     this.cam.x = sx - (px - this.vw / 2) / z;
     this.cam.y = sy - (py - this.vh / 2) / z;
@@ -93,7 +102,7 @@ export class Renderer {
   // Glide to a closer or wider view, keeping the middle of the visible map in place. steps: +1 closer, -1 wider, 0 back to normal.
   zoomStep(steps) {
     const from = this.zoomTo || this.cam.zoom, to = steps ? from * 1.35 ** steps : this.homeZoom();
-    this.zoomTo = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, to));
+    this.zoomTo = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, to));
   }
   glideZoom(dt) {
     if (!this.zoomTo) return;
@@ -102,6 +111,7 @@ export class Renderer {
     if (near) this.zoomTo = null;
   }
 
+  sites = new WeakMap(); // buildings on their way up or being mended: what was last drawn
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
   ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
 
@@ -431,13 +441,25 @@ export class Renderer {
     const first = alongX ? s.n === 0 : s.n === 3, last = alongX ? s.n === 3 : s.n === 0;
     const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
     if (x1 > x0) this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy);
-    if (s.n === 3) this.burn(ctx, e);
+    if (s.n !== 3) return;
+    if (e.hp < e.maxHp) this.mending(ctx, e, performance.now() / 1000);
+    this.burn(ctx, e);
   }
 
   drawBuilding(ctx, e, view) {
     const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.joins(this.game, e.tx, e.ty, e.owner)) : e.id;
     if (e.def.door && e.built) return; // in strips
+    const now = performance.now() / 1000; let w = this.sites.get(e);
     if (!e.built) {
+      const n = sp.riseStage(e, look);
+      if (n >= 0) { // the next stage comes up out of a puff of dust
+        if (!w) this.sites.set(e, (w = { n, was: n, t: 0 }));
+        if (n !== w.n) { w.was = w.n; w.n = n; w.t = now; this.puff(e); }
+        const p = Math.min(1, (now - w.t) / 0.4), f = sp.rise(e, look, n), old = p < 1 && sp.rise(e, look, w.was);
+        if (old) this.blit(ctx, old, e.sx, e.sy);
+        ctx.globalAlpha = p; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1;
+        return;
+      }
       this.blit(ctx, sp.building('foundation' + (e.w ? (e.w > e.h ? 'x' : 'y') : e.size), e.owner), e.sx, e.sy);
       if (e.progress > 0.08 && !e.def.walkable) {
         const f = sp.building(e.type, e.owner, look, e.style), cut = Math.round(f.sh * (1 - e.progress));
@@ -450,8 +472,25 @@ export class Renderer {
       }
       return;
     }
+    if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
     this.blit(ctx, sp.building(e.type, e.owner, look, e.style), e.sx, e.sy);
+    if (w && w.n >= 0 && now - w.done < 0.45) {
+      const f = sp.rise(e, look, w.n);
+      if (f) { ctx.globalAlpha = 1 - (now - w.done) / 0.45; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
+    }
+    if (e.hp < e.maxHp) this.mending(ctx, e, now);
     this.burn(ctx, e);
+  }
+  puff(e) { if (!e.def.line) this.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.1, r: e.size * 15 }); }
+  // A little scaffolding for as long as somebody works on the damage.
+  mending(ctx, e, now) {
+    let w = this.sites.get(e);
+    if (!w) this.sites.set(e, (w = { done: 1 }));
+    if (e.hp > w.hp) w.mend = now + 1.5;
+    w.hp = e.hp;
+    if (!(w.mend > now) || e.def.line || e.def.walkable) { w.mend = 0; return; }
+    const f = this.sprites.mend(e);
+    if (f) { ctx.globalAlpha = Math.min(1, (w.mend - now) / 0.4); this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
   }
   burn(ctx, e) {
     const hurt = e.hp / e.maxHp;
@@ -507,7 +546,7 @@ export class Renderer {
     const N = this.N, p = game.players[0];
     const id = this.fogCtx.createImageData(N, N), d = id.data;
     const a = new Float32Array(N * N);
-    for (let n = 0; n < N * N; n++) a[n] = p.visible[n] ? 0 : p.explored[n] ? 105 : 255;
+    for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] ? 105 : 255; } // beyond the edge as at the edge
     // soften the edge: average each tile with its neighbours
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       let sum = 0, cnt = 0;
@@ -524,15 +563,15 @@ export class Renderer {
   }
 
   // ---------------------------------------------------------------- minimap
-  miniScale() { return Math.min(this.mw / (2 * this.N), this.mh / this.N); }
+  miniScale() { const { W, H } = this.land; return [this.mw / (2 * W), this.mh / (2 * H)]; }
   drawMinimap(game, view) {
     const ctx = this.mctx, N = this.N, map = game.map, p = game.players[0];
     const bctx = this.miniBase.getContext('2d');
     const id = bctx.createImageData(N, N), d = id.data;
     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
     const wood = [42, 88, 36], bits = this.bits;
-    for (let n = 0; n < N * N; n++) {
-      const t = map.terrain[n];
+    for (let q = 0; q < N * N; q++) {
+      const n = map.near[q], t = map.terrain[n];
       let c = col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
       if (!p.explored[n]) continue; // the bare cloth shows
       {
@@ -540,22 +579,22 @@ export class Renderer {
         if (occ) { const e = game.byId.get(occ); if (e && e.type === 'tree') c = wood; }
         if (!p.visible[n]) f *= 0.68;
       }
-      d[n * 4] = c[0] * f; d[n * 4 + 1] = c[1] * f; d[n * 4 + 2] = c[2] * f; d[n * 4 + 3] = 235;
+      d[q * 4] = c[0] * f; d[q * 4 + 1] = c[1] * f; d[q * 4 + 2] = c[2] * f; d[q * 4 + 3] = 235;
     }
     bctx.putImageData(id, 0, 0);
-    const k = this.miniScale(), dpr = this.dpr, cx = this.mw / 2, top = (this.mh - N * k) / 2;
+    const [kx, ky] = this.miniScale(), dpr = this.dpr, cx = this.mw / 2, top = this.mh / 2 - N * ky, at = (e) => [cx + (e.x - e.y) * kx, top + (e.x + e.y) * ky];
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.mini.width, this.mini.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     const cloth = bits.art('cloth');
-    if (cloth) ctx.drawImage(cloth, cx - N * k, top, N * k * 2, N * k);
-    ctx.setTransform(dpr * k, (dpr * k) / 2, -dpr * k, (dpr * k) / 2, dpr * cx, dpr * top);
+    if (cloth) ctx.drawImage(cloth, 0, 0, this.mw, this.mh);
+    ctx.setTransform(dpr * kx, dpr * ky, -dpr * kx, dpr * ky, dpr * cx, dpr * top);
     ctx.drawImage(this.miniBase, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!bits.cells) return;
     // Plain marks, read at a glance: goods small, buildings square, people round, each side in its own colour, a star for a wonder.
-    const u = Math.max(0.8, Math.min(1.5, this.mw / 260)), at = (e) => [cx + (e.x - e.y) * k, top + (e.x + e.y) * k / 2];
+    const u = Math.max(0.8, Math.min(1.5, this.mw / 260));
     const goods = { berry: '#ff9a2e', stone: '#f4efe2', iron: '#5f7fa6' };
     for (const e of game.ents) {
       if (e.kind !== 'node' || !goods[e.type] || !p.explored[Math.floor(e.y) * N + Math.floor(e.x)]) continue;
@@ -574,14 +613,14 @@ export class Renderer {
       ctx.lineWidth = 2.4; ctx.strokeStyle = PLAYERS[e.owner].color; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fill();
     }
     // what the player sees now, inside a gold wire
-    const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * k, fy = top + (ax + ay) * k / 2;
-    bits.frame(ctx, fx, fy, cx + (zx - zy) * k - fx, top + (zx + zy) * k / 2 - fy, 'wire');
+    const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * kx, fy = top + (ax + ay) * ky;
+    bits.frame(ctx, fx, fy, cx + (zx - zy) * kx - fx, top + (zx + zy) * ky - fy, 'wire');
     for (const pg of this.pings) { pg.t += 0.2; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * 0.55; ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
     this.pings = this.pings.filter((pg) => pg.t < 4);
   }
   // minimap CSS px -> world tile coordinates
   miniPick(px, py) {
-    const k = this.miniScale(), u = (px - this.mw / 2) / k, v = (py - (this.mh - this.N * k) / 2) / (k / 2);
+    const [kx, ky] = this.miniScale(), u = (px - this.mw / 2) / kx, v = (py - this.mh / 2) / ky + this.N;
     return [(v + u) / 2, (v - u) / 2];
   }
 }

@@ -1,7 +1,7 @@
 """Riders and vehicles: horseman, two-horse chariot, war elephant. Puts people.py on horse.py and elephant.py."""
 from core import *
 from people import *
-import horse, elephant
+import horse, elephant, moves_elephant, moves_horse
 from horse import Kit, DYE, CLOTH, METAL, TIMBER, fine
 
 
@@ -114,20 +114,25 @@ class Mounted:
         for y in (1, -1):
             w = joint(c, (-.08, y * .45, 0)); self.wheels.append(w); r = .43; W, B = Kit(), Kit(); n = 80; ang = [2 * math.pi * k_ / n for k_ in range(n + 1)]
             # felloe: a squared rim, painted in panels, under a bronze tyre
-            sec = ((-.050, -.024), (-.050, .024), (-.020, .030), (.022, .030), (.022, -.030), (-.020, -.030)); paint = lambda k_: D['turmeric'] if k_ % 10 in (0, 9) else D['madder'] if (k_ // 10) % 2 else D['deep'] * 1.6
+            sec = ((-.050, -.024), (-.050, .024), (-.020, .030), (.022, .030), (.022, -.030), (-.020, -.030)); paint = lambda k_: D['turmeric'] if k_ % 8 in (0, 7) else D['madder'] if (k_ // 8) % 2 else D['cream']      # five times round, like the spokes, so that a turning wheel comes back to its first picture and is seen to roll forward
             W.rows([[((r + a) * math.cos(g), b, (r + a) * math.sin(g)) for a, b in sec] for g in ang], [[paint(k_ % n)] * 6 for k_ in range(n + 1)]); B.rows([[((r + a) * math.cos(g), b, (r + a) * math.sin(g)) for a, b in ((.018, -.034), (.040, -.030), (.040, .030), (.018, .034))] for g in ang[::2]], [D['bronze'] * .8] * len(ang[::2]))
-            for k_ in range(16): g = 2 * math.pi * (k_ + .5) / 16; [B.ball((r * .985 * math.cos(g), s_ * .031, r * .985 * math.sin(g)), .0125, D['gold'], 6) for s_ in (1, -1)]
+            for k_ in range(20): g = 2 * math.pi * (k_ + .5) / 20; [B.ball((r * .985 * math.cos(g), s_ * .031, r * .985 * math.sin(g)), .0125, D['gold'], 6) for s_ in (1, -1)]
             for k_ in range(10):
-                g = 2 * math.pi * k_ / 10; W.lathe((0, 0, 0), (math.cos(g), 0, math.sin(g)), [(.05, .024, D['pale']), (.12, .017, D['pale']), (.15, .020, D['wood']), (.16, .027, D['cream']), (.185, .027, D['cream']), (.195, .026, D['madder']), (.225, .026, D['madder']), (.235, .018, D['pale']), (.32, .015, D['pale']), (.385, .021, D['wood'])], 7)
+                g = 2 * math.pi * k_ / 10; a, b_ = (D['madder'], D['madder']) if k_ % 2 else (D['cream'], D['pale']); W.lathe((0, 0, 0), (math.cos(g), 0, math.sin(g)), [(.05, .024, b_), (.12, .018, b_), (.15, .020, D['wood']), (.16, .027, D['turmeric']), (.185, .027, D['turmeric']), (.195, .026, a), (.225, .026, a), (.235, .019, b_), (.32, .017, b_), (.385, .021, D['wood'])], 7)
             hub = [(-.075, .001, D['dark']), (-.075, .050, D['bronze']), (-.05, .066, D['gold']), (-.03, .078, D['gold']), (.03, .078, D['gold']), (.035, .060, D['madder']), (.055, .060, D['madder']), (.06, .070, D['gold']), (.075, .066, D['gold']), (.08, .040, D['bronze']), (.115, .036, D['gold']), (.13, .024, D['gold']), (.135, .001, D['gold'])]
             B.lathe((0, 0, 0), (0, y, 0), hub, 14); W.make(TIMBER, w); B.make(METAL, w)
         car = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']; self.carco = {}
         for o in car: a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); self.carco[o.name] = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)]
         return car
 
+    STIRRUPS = RIDERS3
+
     def pose(self, anim, i, n, d):
+        if self.kind != 'horseman': return moves_elephant.pose(self, anim, i, n, d)      # elephants and chariot
         for o in self.lines: bpy.data.objects.remove(o)
-        self.lines = []; kind = self.kind; F = Matrix.Rotation(R(-45 * d), 4, 'Z'); t = i / n; rot = i if anim == 'rot' else -1
+        self.lines = []
+        if self.who in moves_horse.WHO and anim != 'rot' and (anim, i) != ('die', n - 1): return moves_horse.pose(self, anim, i, n, d)      # the dead lie as below
+        kind = self.kind; F = Matrix.Rotation(R(-45 * d), 4, 'Z'); t = i / n; rot = i if anim == 'rot' else -1
         fall = 1. if anim == 'rot' else i / (n - 1) if anim == 'die' else None; hit = i / (n - 1) if anim == 'attack' else 0
         surge = math.sin(math.pi * max(0, min(1, (hit - .30) / .60))) if anim == 'attack' else 0       # peaks at the blow
         wind = math.sin(math.pi * min(1, hit / .55)) if anim == 'attack' else 0

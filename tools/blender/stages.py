@@ -1,0 +1,247 @@
+"""Resources being used up: every tree cut, falling and lying; rock broken down; fruit picked; the rice field through its season.
+
+    python3 tools/blender/stages.py <outdir> tree0        tree0 ... tree14, stone, iron, berry, farm
+    python3 tools/blender/kit.py <outdir> install         as for all other scenery
+Each makes one sheet <name>_s.png with an entry in the manifest's `stages` (frames: x, y, w, h, ax, ay). The order of the frames is what
+js/sprites.js counts on: see TREE below for trees; rock and fruit: `looks` rows of `n` stages, the last one being what is left at the end;
+farm: ploughed, sprouting, green, turning, ripe, seven steps of reaping, spent, burnt.
+ONLY=0,7 renders just some frames, for testing.
+"""
+from kit import *
+from core import OUT, WHAT, SPR, TMP
+import core as pa, bmesh
+UP = Vector((0, 0, 1)); NP = np.array
+ONLY = [int(x) for x in os.environ['ONLY'].split(',')] if os.environ.get('ONLY') else None
+
+
+def setup(up, down, left, right):
+    W, H, AX, AY = fit(left + right, up + down, left, up); g = scene(W, H, AX, AY); s = bpy.context.scene
+    s.cycles.samples = int(os.environ.get('SAMPLES', 24)); s.render.threads_mode = 'FIXED'; s.render.threads = 1
+    return g, W, H, AX, AY
+
+
+def trim(ground):
+    """Render only what the model and its shadow cover."""
+    sc = bpy.context.scene; bpy.context.view_layer.update(); P = []
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and not o.hide_render and o != ground and len(o.data.vertices):
+            v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); m = NP(o.matrix_world); P.append(v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])
+    P = np.concatenate(P); Q = P + np.maximum(P[:, 2:], 0) * NP([.28, .60, -1.]); m = NP(sc.camera.matrix_world.inverted()); W, H = sc.render.resolution_x, sc.render.resolution_y; u = np.concatenate([P, Q]) @ m[:3, :3].T + m[:3, 3]
+    k = max(W, H) / sc.camera.data.ortho_scale; x, y = u[:, 0] * k + W / 2, u[:, 1] * k + H / 2; r, pad = sc.render, 8 * SS
+    r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x = max(0, (x.min() - pad) / W), min(1, (x.max() + pad) / W); r.border_min_y, r.border_max_y = max(0, (y.min() - pad) / H), min(1, (y.max() + pad) / H)
+
+
+def take(ground, W, H): trim(ground); rgb, cov, sh = render_layers(ground, W, H); rgb, s = crisp(rgb, cov); return rgb, s, sh
+
+
+def base_colours(n):
+    """The colours of the picture that is in the game already, so that nothing changes its hue when a stage takes over."""
+    a = NP(Image.open(os.path.join(SPR, n + '.png')).convert('RGBA')).reshape(-1, 4); c, k = np.unique(a[a[:, 3] == 255][:, :3], axis=0, return_counts=True); return c.astype(np.float32)
+
+
+def pack(fr, AX, AY, pal, extra, cut={}, width=2048):
+    """cut: frame -> first row to keep. A frame of None is left empty."""
+    ims, pos, at = {}, {}, {}
+    for n, f in enumerate(fr):
+        if f is None: continue
+        im = sprite(*f, pal)
+        if n in cut: a = NP(im); a[:cut[n]] = 0; im = Image.fromarray(a)
+        b = im.getchannel('A').getbbox()
+        if b[0] == 0 or b[1] == 0 or b[2] == im.width or b[3] == im.height: print('CLIPPED', WHAT, n, b, im.size)
+        ims[n] = im.crop(b); at[n] = [AX - b[0], AY - b[1]]
+    x = y = row = 0
+    for n in sorted(ims, key=lambda n: -ims[n].height):
+        w, h = ims[n].size
+        if x + w > width: x, y, row = 0, y + row + 1, 0
+        pos[n] = [x, y, w, h]; x += w + 1; row = max(row, h)
+    sheet = Image.new('RGBA', (max(p[0] + p[2] for p in pos.values()), max(p[1] + p[3] for p in pos.values())))
+    for n, p in pos.items(): sheet.paste(ims[n], p[:2])
+    name = WHAT + '_s'; save_png(sheet, os.path.join(OUT, name + '.png'))
+    json.dump({'group': 'stages', 'entry': dict(extra, file=name + '.png', pixel=DENS, frames=[pos[n] + at[n] if n in pos else [0] * 6 for n in range(len(fr))])}, open(os.path.join(OUT, name + '.json'), 'w'))
+    # preview: every frame on one line of ground
+    v = Image.new('RGBA', (sum(i.width + 14 for i in ims.values()), max(a[1] for a in at.values()) + max(ims[n].height - at[n][1] for n in ims) + 10), (98, 128, 58, 255)); x = 0; top = max(a[1] for a in at.values())
+    for n in sorted(ims): v.alpha_composite(colours(ims[n]), (x, top - at[n][1])); x += ims[n].width + 14
+    v.convert('RGB').save(os.path.join(OUT, name + '_view.png')); print('done', name, sheet.size, os.path.getsize(os.path.join(OUT, name + '.png')))
+
+
+# ------------------------------------------------------------------ trees
+# frames of a tree: 0-1 the foot of the standing tree with a growing notch (drawn over the lower rows of the ordinary picture), 2-7 the fall,
+# 8 lying whole, 9 lopped, 10 half the trunk, 11 the last length, 12 fresh stump, 13 weathered stump
+LEAN = (5, 13, 27, 47, 71, 90)       # degrees, for each picture of the fall
+HIGH = {'tree1': .34, 'tree5': .34, 'tree8': .52, 'tree6': .24, 'tree7': .24, 'tree3': .30}      # where it is cut
+LONG = {'tree0': (2.15, 1.30, .62), 'tree4': (2.15, 1.30, .62), 'tree1': (1.45, 1.0, .55), 'tree5': (1.45, 1.0, .55), 'tree2': (2.45, 1.45, .68), 'tree12': (2.5, 1.5, .70), 'tree11': (1.75, 1.15, .58), 'tree6': (2.0, 1.25, .62), 'tree7': (1.75, 1.1, .58), 'tree8': (1.35, .95, .55)}
+LEFT = ('tree3', 'tree4', 'tree5', 'tree7', 'tree9', 'tree13', 'tree14')      # so that a wood does not fall all one way
+PALE = {'tree2': '#d0a068', 'tree12': '#dcb27c', 'tree11': '#d0a068', 'tree6': '#d8cf8e', 'tree7': '#d8cf8e', 'tree3': '#e8bd80', 'tree10': '#ecc89a', 'tree14': '#ecc89a'}
+
+
+def clipped(o, planes, cap, limit=None):
+    """A copy of the object, cut by planes (point, normal of the side taken away); the cuts show the wood inside."""
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.transform(bm, matrix=o.matrix_world, verts=bm.verts[:])
+    for co, no in planes:
+        no = Vector(no).normalized(); g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        if not g: break
+        e = [x for x in bmesh.ops.bisect_plane(bm, geom=g, plane_co=Vector(co), plane_no=no, clear_outer=True)['geom_cut'] if isinstance(x, bmesh.types.BMEdge)]
+        left = set(e)
+        while left:         # one lid for each stem
+            loop, todo = set(), [left.pop()]
+            while todo:
+                x = todo.pop(); loop.add(x)
+                for v in x.verts:
+                    for y in v.link_edges:
+                        if y in left: left.discard(y); todo.append(y)
+            for f in bmesh.ops.contextual_create(bm, geom=list(loop))['faces']: f.material_index = 1; f.smooth = False
+    if not bm.faces: bm.free(); return None
+    me = bpy.data.meshes.new('cut'); bm.to_mesh(me); bm.free(); me.materials.clear(); me.materials.append(o.data.materials[0]); me.materials.append(cap)
+    return link(bpy.data.objects.new('cut', me), None)
+
+
+class Piece:
+    """Something that moves with the falling tree: rests where it stood, posed for each picture."""
+    def __init__(self, o, leaf=False, normals=None):
+        self.o, self.leaf = o, leaf; n = len(o.data.vertices); v = np.empty(n * 3, np.float32); o.data.vertices.foreach_get('co', v); m = NP(o.matrix_world); self.v = v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]; o.matrix_world = Matrix()
+        self.n = None if normals is None else NP(normals, dtype=np.float32); self.c = None
+        if 'col' in o.data.color_attributes: c = np.empty(n * 4, np.float32); o.data.color_attributes['col'].data.foreach_get('color', c); self.c = c.reshape(-1, 4)
+        bm = bmesh.new(); bm.from_mesh(o.data); a = sum(f.calc_area() for f in bm.faces); self.thick = 2 * abs(bm.calc_volume()) / max(a, 1e-6); bm.free()
+
+    def put(self, v, n=None, c=None):
+        self.o.data.vertices.foreach_set('co', v.astype(np.float32).ravel())
+        if c is not None: self.o.data.color_attributes['col'].data.foreach_set('color', c.astype(np.float32).ravel())
+        self.o.data.update()
+        if n is not None: self.o.data.normals_split_custom_set_from_vertices(n.tolist())
+
+
+def glow(col):
+    """Fresh wood inside a notch: it would lie in its own shadow and look like a hole, so it gives a little light."""
+    m = mat(col, .71, noise=.22, scale=31); b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Emission Color'].default_value = (*lin(col), 1); b.inputs['Emission Strength'].default_value = .85; return m
+
+
+def lit(n):
+    s = NP((-.233, -.50, .833)); return .42 + .92 * np.maximum(0, .5 + .5 * n @ s) ** 1.7
+
+
+def tree():
+    import scenery as sc
+    t = sc.KINDS[WHAT]; pa.rnd.seed(t.get('seed', 4)); left = WHAT in LEFT; up = t['up'] + 12
+    g, W, H, AX, AY = setup(up, 130, *((230, 130) if left else (130, 260))); t['fn']()
+    src = [o for o in bpy.data.objects if o.type == 'MESH' and o != g]; r = random.Random(t.get('seed', 4) + 77); U = r.uniform
+    h = HIGH.get(WHAT, .28); a = R(243 if left else 27); D = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-D.y, D.x, 0)); cane = WHAT in ('tree6', 'tree7'); palm = WHAT in ('tree2', 'tree11', 'tree12')
+    pale = mat(PALE.get(WHAT, '#f0cc92'), .7, noise=.22, scale=30, grain=(1, 1, 1)); open_ = glow(PALE.get(WHAT, '#f0cc92')); grey = mat('#8f8472', .95, noise=.45, scale=24); hold = {}
+    zs = {o: [(o.matrix_world @ v.co) for v in o.data.vertices] for o in src}; low = {o: min(p.z for p in P) for o, P in zs.items()}; high = {o: max(p.z for p in P) for o, P in zs.items()}
+    bpy.context.view_layer.update()
+    trunk = [o for o in src if low[o] < h - .02 and high[o] > .62 and o.name not in sc.LEAVES]
+    mid = lambda o: sum((p for p in zs[o] if p.z < h + .12), Vector()) / max(1, sum(p.z < h + .12 for p in zs[o]))
+    hang = [o for o in trunk if Vector(mid(o)[:2]).length > .42 and WHAT in ('tree1', 'tree5')]; trunk = [o for o in trunk if o not in hang]
+    foot = [o for o in src if high[o] <= .62 and o not in trunk]; crown = [o for o in src if o not in trunk and o not in foot]
+    ring = [clipped(o, [((0, 0, h), UP), ((0, 0, h - .05), -UP)], pale) for o in trunk]; Q = [v.co.copy() for o in ring for v in o.data.vertices]
+    for o in ring: bpy.data.objects.remove(o)
+    C = sum(Q, Vector()) / len(Q); C.z = 0; rad = max((q - C).dot(D) for q in Q); wide = max(abs((q - C).dot(side)) for q in Q); P0 = Vector((C.x, C.y, h))
+    # chips of wood on the ground, more of them at every stage, and trodden leaves
+    litter = []
+    def strew(n, reach, stage, m=None, s=1., at=(0, 0)):
+        for _ in range(n):
+            b, q = U(0, 6.283), rad + U(.04, reach); p = C + Vector((q * math.cos(b) + at[0], q * math.sin(b) + at[1], 0)); o = box(U(.03, .075) * s, U(.02, .035) * s, .012 * s, (p.x, p.y, .012), m or r.choice(chips), rot=(U(-14, 14), U(-14, 14), U(0, 180))); litter.append((o, stage))
+    chips = [mat(c, .9) for c in ('#e3c494', '#cfa86f', '#b98f5c', '#8f7350')]; leafm = [mat(c, .9) for c in (('#c4602a', '#8a4420', '#96702e') if WHAT in ('tree10', 'tree14') else ('#b8ad5c', '#8d8a44', '#a39a56') if cane else ('#58702e', '#6f6c34', '#46602a', '#745c30'))]
+    strew(14, .20, 0); strew(20, .32, 1); strew(26, .42, 9); strew(22, .5, 10); strew(18, .5, 11)
+    for k in range(70): q = U(.35, 1.0) * LONG.get(WHAT, (1.7, 1, .5))[0]; w = r.gauss(0, .26); p = C + D * q + side * w; litter.append((box(U(.04, .07), U(.02, .035), .008, (p.x, p.y, .010), r.choice(leafm), rot=(U(-20, 20), U(-20, 20), U(0, 180))), 9))
+    old = []
+    for k in range(26 if WHAT != 'tree8' else 12):      # grass comes up round an old stump, and it sprouts again
+        b = U(0, 6.283); p = C + Vector((math.cos(b), math.sin(b), 0)) * (rad + U(.03, .16)); old.append(rod(p, p + Vector((U(-.05, .05), U(-.05, .05), U(.07, .17))), .012, mat(r.choice(('#6f8f3a', '#86a046', '#587a30')), .8), r2=.002, seg=4))
+    n0 = len(bpy.data.objects); V = P0 + (D * .4 + Vector((.7071, -.7071, 0))) * rad * 1.0
+    if not palm:
+        shoots = [(V.x + U(-.04, .04), V.y + U(-.04, .04), h * U(.35, .95), U(.035, .055), .8) for _ in range(5)]; f = sc.foliage(shoots, ['#7fa03c', '#93b048'], L=.055, wide=.6, blades=5, core=0, warm='#b4c050', cool='#2c5a20'); old.append(f)
+    ALL = lambda: [o for o in bpy.data.objects if o.type == 'MESH' and o != g]
+    def show(objs, stage, weathered=False):
+        S = set(objs) | {o for o, s in litter if s <= stage and not weathered} | (set(old) if weathered else set())
+        for o in ALL(): o.hide_render = o not in S
+    N = 14; fr = [None] * N; want = lambda n: ONLY is None or n in ONLY; cutrow = {}
+    nd = (D * .75 + Vector((.7071, -.7071, 0)) * .8).normalized()       # the notch opens towards the fall, turned a little to the viewer
+    for n, deep in ((0, .42), (1, .72)):
+        if not want(n): continue
+        co = P0 + nd * (rad - 2 * rad * deep); new = []; slope = 1.25 if n else 1.1
+        for o in trunk:
+            for q in ([(P0, UP)], [(P0, -UP), (co, Vector((nd.x, nd.y, -1 / slope * 1.0)))]):
+                x = clipped(o, q, open_)
+                if x: new.append(x)
+        if cane:            # some canes are through and gone, not one great notch
+            gone = {o for o in trunk if (mid(o) - C).dot(nd) > rad * (1 - 1.1 * deep)}
+            for o in new: bpy.data.objects.remove(o)
+            new = [o for o in trunk if o not in gone] + [x for x in (clipped(o, [((0, 0, h + U(-.05, .05)), UP)], pale) for o in gone) if x] + [x for x in (clipped(o, [((0, 0, .62), -UP)], pale) for o in gone) if x]
+        if WHAT in ('tree1', 'tree5'): new.append(rod(C + UP * .1, P0 + UP * -.01, rad * .62, mat('#8a6a40', 1), seg=14)); new[-1].data.materials[0] = open_
+        show(new + foot + crown + hang, n); fr[n] = take(g, W, H)
+        cutrow[n] = max(0, round(AY - (h + (.62 if cane else .60)) * .866 * PPU)); hold[n] = [o for o in new if o not in src]
+    for k in hold.values():
+        for o in k: bpy.data.objects.remove(o)
+    # what stays and what goes
+    stay = [x for x in (clipped(o, [(P0, UP)], pale) for o in trunk + foot) if x]; dead = [x for x in (clipped(o, [(P0, UP)], grey) for o in trunk + foot) if x]
+    if WHAT in ('tree1', 'tree5'):      # fused stems: solid wood between them; hanging roots snap and leave their feet standing
+        for x, m in ((stay, pale), (dead, grey)): x.append(rod(C + UP * .05, P0 - UP * .012, rad * .66, m, seg=16))
+        for o in hang: k = U(.12, .42); stay.append(clipped(o, [((0, 0, k), UP)], pale)); dead.append(clipped(o, [((0, 0, k * .7), UP)], grey))
+        hang = [x for x in (clipped(o, [((0, 0, U(.80, 1.05)), -UP)], pale) for o in hang) if x]
+    elif not cane:
+        for k in (.34, .66): stay.append(tube(ringpts(rad * k * 1.05, rad * k * 1.05, h + .002, cx=C.x, cy=C.y, n=14), .0045, mat('#a8763e', .9), seg=4, closed=True))
+    if not cane:
+        for _ in range(9): p = P0 + D * rad * U(.45, .85) + side * wide * U(-.6, .6); stay.append(rod(p - UP * .03, p + UP * U(.03, .10) + D * .02, U(.012, .022), pale, r2=.003, seg=5))     # the hinge tears
+    move = [Piece(x) for x in (clipped(o, [(P0, -UP)], pale) for o in trunk) if x]
+    core_ = set(id(p) for p in move)
+    for o in crown + hang: move.append(Piece(o, o.name in sc.LEAVES, sc.LEAVES.get(o.name)))
+    top = max(p.v[:, 2].max() for p in move) - h; d, s_ = NP(D), NP(side); hinge = NP(P0) + d * rad * .6; rng = np.random.default_rng(3)
+    def pose(p, deg, fast=0., squash=0., lie=0., wilt=0., thin=None):
+        """Tip over the hinge. fast: how far the crown trails behind; squash: the crown giving way on the ground; lie: slid off the stump."""
+        v = p.v - hinge; L = np.linalg.norm(v, axis=1); th = np.radians(deg - fast * (L / top) ** 1.5 * (1 if p.leaf or p.thick < .03 else .25)); x, z, y = v @ d, v[:, 2], v @ s_
+        ca, sa = np.cos(th), np.sin(th); X, Z = x * ca + z * sa, z * ca - x * sa; Z += hinge[2]; X += lie * .16; Z -= lie * max(0, h - rad * .95)
+        if squash and (p.leaf or p.thick < .035): Z = np.where(Z > .15, .15 + (Z - .15) * (1 - squash), Z)
+        c = .13; under = Z < c; dep = np.where(under, c - Z, 0); Z = np.where(under, c * np.exp(-dep / .20), Z); Z = np.maximum(Z, .012 + (.05 * rng.random(len(Z)) if p.leaf and len(Z) > 300 else 0))      # what would be under the ground is pressed flat and spread
+        y = y + np.sign(y) * np.minimum(dep, .8) * .30; w = hinge * (1, 1, 0) + np.outer(X, d) + np.outer(y, s_) + np.outer(Z, (0, 0, 1)); nn = cc = None
+        if p.n is not None:
+            a_, b_, z_ = p.n @ d, p.n @ s_, p.n[:, 2]; nn = np.outer(a_ * ca + z_ * sa, d) + np.outer(b_, s_) + np.outer(z_ * ca - a_ * sa, (0, 0, 1)); nn[:, 2] += .15; nn /= np.linalg.norm(nn, axis=1, keepdims=True)
+            cc = p.c.copy(); cc[:, :3] *= (np.clip(lit(nn) / lit(p.n), .72, 1.9) * (1 + .22 * min(1, deg / 90)))[:, None] * (.74 + .26 * np.clip(w[:, 2:] / .5, 0, 1))
+            q = w.reshape(-1, 4, 3); back = np.cross(q[:, 1] - q[:, 0], q[:, 3] - q[:, 0]) @ NP([.612, -.612, .5]) < 0; nn[np.repeat(back, 4)] *= -1      # a leaf seen from behind catches the same light
+        elif p.leaf and p.c is not None: cc = p.c.copy()
+        if cc is not None and wilt: L_ = cc[:, :3].mean(1, keepdims=True); cc[:, :3] = cc[:, :3] * (1 - wilt) + L_ * NP([1.45, 1.10, .50]) * wilt
+        if thin is not None and len(w) > 300:          # most leaves have gone with the branches
+            k = 4 if p.n is not None else 5; off = np.repeat(rng.random(len(w) // k + 1) > thin, k)[:len(w)]; w[off] = (0, 0, -.6)
+            if p.n is None and not palm: pass
+        p.put(w, nn, cc); return w
+    objs = [p.o for p in move]
+    rest = 90 + math.degrees(math.atan2(h * .9, top * .75))
+    for n, deg in enumerate(LEAN, 2):
+        if not want(n): continue
+        end = n == 7
+        for p in move: pose(p, rest if end else deg, (0, 1.5, 4, 7, 9, -6)[n - 2], 0 if end else .12 if n == 6 else 0)
+        show(objs + stay, 1); fr[n] = take(g, W, H)
+    if want(8):
+        for p in move: pose(p, rest, 0, .42)
+        show(objs + stay, 1); fr[8] = take(g, W, H)
+    # lopped, then shorter and shorter
+    J = LONG.get(WHAT, (1.65, 1.05, .55))
+    for n, ln in zip((9, 10, 11), J):
+        if not want(n): continue
+        logs = []; g_ = 1 if n > 9 else .6
+        for p in move:
+            main = id(p) in core_
+            if p.leaf:
+                if n == 9 and not palm:
+                    if len(p.v) > 300: w = pose(p, 90, 0, .72, g_, .45, .16); logs.append(p.o)
+                elif n == 9: w = pose(p, 90, 0, .7, g_, .55); logs.append(p.o) if WHAT != 'tree2' else None
+                continue
+            if not main and (p.thick < .032 or n > 9): continue
+            pose(p, 90, 0, 0, g_); q = P0 + D * (ln if main else ln * .8 + U(-.15, .1)); logs.append(clipped(p.o, [(q + D * (U(-.12, .12) if cane else 0), D + UP * (.12 if not cane else 0))], pale))
+        logs = [o for o in logs if o]
+        if palm and n == 9:         # only a few dead leaves of a palm stay
+            for o in [o for o in logs if o.name in sc.LEAVES]: logs.remove(o)
+        show(logs + stay, n); fr[n] = take(g, W, H)
+        for o in logs:
+            if o not in objs: bpy.data.objects.remove(o)
+    if want(12): show(stay, 11); fr[12] = take(g, W, H)
+    if want(13):
+        show(dead, 0, True); fr[13] = take(g, W, H); x = fr[13][0]; L = x.mean(-1, keepdims=True); k = L * NP([1.0, .97, .88]); fr[13] = (np.where(x[..., 1:2] > x[..., :1] * 1.03, x, x * .55 + k * .40), *fr[13][1:])      # rain and sun take the colour
+    have = [f for f in fr if f is not None]; pal = np.concatenate([base_colours(WHAT), palette_of([f[:2] for f in have], 60)])
+    pack(fr, AX, AY, pal, {'foot': {str(n): AY - c for n, c in cutrow.items()}}, cutrow)
+
+
+if __name__ == '__main__':
+    if WHAT.startswith('tree'): tree()
+    elif WHAT == 'farm': farm()
+    else: heaps()
+    for e in ('png', 'exr'):
+        if os.path.exists(TMP[:-3] + e): os.remove(TMP[:-3] + e)

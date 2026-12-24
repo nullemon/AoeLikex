@@ -2,6 +2,8 @@
 // Everything that changes during a battle lives in game.task, as plain data, so that it can be saved.
 // The facts and their sources are in docs/eras.md.
 
+import { shape } from './map.js';
+
 const put = (g, type, owner, x, y, n = 1, wide = 4) => {
   const out = [];
   for (let k = 0; k < n; k++) {
@@ -26,7 +28,8 @@ const mend = (g) => { // heroes of the player recover when left alone
 const mine = (g, o, type) => g.ents.filter((e) => !e.dead && e.kind === 'unit' && e.owner === o && (!type || e.type === type));
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-const UPSTREAM = { x: 14, y: 53 }, OPPOSITE = { x: 32, y: 32 };
+const O = (shape(72, true).N - 72) / 2; // the fields were laid out on a square of 72 tiles, which lies in the middle of the land
+const UPSTREAM = { x: O + 14, y: O + 53 }, OPPOSITE = { x: O + 32, y: O + 32 };
 // when, where, who, and what the player is told
 const LANDINGS = [
   { t: 95, at: UPSTREAM, men: { companion: 4 }, say: 'Horsemen on our bank! Alexander has crossed upstream in the storm. The prince and his chariots are nearest.' },
@@ -51,7 +54,7 @@ const hydaspes = {
     g.task = { next: 0, last: false, prince: true, met: false };
     // open ground to fight on: along the bank from the upper ford, and from the ford before the camp
     const off = (e, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((e.x - a.x) * dx + (e.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(e.x - a.x - dx * k, e.y - a.y - dy * k); };
-    const field = { x: s.x - 10, y: s.y - 8 }, bank = { x: 26, y: 56 };
+    const field = { x: s.x - 10, y: s.y - 8 }, bank = { x: O + 26, y: O + 56 };
     clear(g, (e) => (off(e, UPSTREAM, bank) < 5 || off(e, bank, field) < 5.5 || off(e, OPPOSITE, field) < 5 || Math.hypot(e.x - field.x, e.y - field.y) < 7.5) && Math.hypot(e.x - s.x, e.y - s.y) > 5);
     Object.assign(g.players[0].res, { food: 500, wood: 450, stone: 250, iron: 220 });
     g.addBuilding('town', 0, s.x - 2, s.y - 2, true);
@@ -62,7 +65,7 @@ const hydaspes = {
     put(g, 'elephant', 0, f.x - 2, f.y + 3, 2, 1); put(g, 'elephant', 0, f.x + 3, f.y - 2, 2, 2);
     put(g, 'spearman', 0, f.x + 1, f.y + 2, 8); put(g, 'archer', 0, f.x + 3, f.y + 5, 6);
     put(g, 'horseman', 0, f.x - 6, f.y + 6, 3);
-    put(g, 'prince', 0, 24, 58); put(g, 'chariot', 0, 25, 60, 2, 1);
+    put(g, 'prince', 0, O + 24, O + 58); put(g, 'chariot', 0, O + 25, O + 60, 2, 1);
     g.map.starts.length = 2;
   },
   // Called once a second.
@@ -130,7 +133,7 @@ const hydaspes = {
 
 // ---------------------------------------------------------------- Kalinga
 // The city lies behind a square rampart with two gates in each side, as at Sisupalgarh. It raises new men while the buildings that train them stand.
-const CITY = { lo: 3, hi: 26, gates: [9, 20] };
+const CITY = { lo: O + 3, hi: O + 26, gates: [O + 9, O + 20] };
 const MUSTER = { barracks: ['spearman', 'swordsman', 'spearman', 'guardsman'], range: ['archer'], stable: ['horseman', 'chariot'], elephantpen: ['elephant', 'warelephant'] };
 const SALLY = 200; // seconds between the sallies of the garrison
 
@@ -151,7 +154,7 @@ const kalinga = {
     g.players[0].age = g.players[1].age = 2;
     Object.assign(g.players[0].res, { food: 500, wood: 450, stone: 250, iron: 350 });
     // the city, with fields and people inside it
-    clear(g, (e) => (e.x < hi + 4 && e.y < hi + 4 && !(e.x < 7 && e.y < 7)) || (Math.hypot(e.x - s.x + 9, e.y - s.y + 9) < 7));
+    clear(g, (e) => (e.x < hi + 4 && e.y < hi + 4 && e.x > lo - 5 && e.y > lo - 5) || (Math.hypot(e.x - s.x + 9, e.y - s.y + 9) < 7));
     for (let k = lo; k <= hi; k++) for (const [x, y] of [[k, lo], [k, hi], [lo, k], [hi, k]]) {
       if (gates.some((q) => k === q || k === q + 1 || k === q + 2)) continue;
       if (g.canPlace(1, 'wall', x, y, true)) g.addBuilding('wall', 1, x, y, true);
@@ -163,7 +166,7 @@ const kalinga = {
     put(g, 'kalingaking', 1, c.x + 4, c.y + 4);
     const n = (k) => Math.max(1, Math.round(k * (SIEGE[g.difficulty] || 1)));
     for (const [x, y] of [[hi - 2, gates[0] + 1], [hi - 2, gates[1] + 1], [gates[0] + 1, hi - 2], [gates[1] + 1, hi - 2]]) { put(g, 'spearman', 1, x, y, n(4), 3); put(g, 'archer', 1, x - 2, y - 2, n(3), 3); }
-    put(g, 'swordsman', 1, 21, 21, n(6)); put(g, 'guardsman', 1, 19, 23, n(4)); put(g, 'elephant', 1, 18, 18, n(3), 3); put(g, 'chariot', 1, 17, 22, n(2), 2);
+    put(g, 'swordsman', 1, O + 21, O + 21, n(6)); put(g, 'guardsman', 1, O + 19, O + 23, n(4)); put(g, 'elephant', 1, O + 18, O + 18, n(3), 3); put(g, 'chariot', 1, O + 17, O + 22, n(2), 2);
     for (const u of mine(g, 1)) if (u.type !== 'villager') u.post = { x: u.x, y: u.y };
     // the camp of the emperor
     g.addBuilding('town', 0, s.x - 2, s.y - 2, true);
@@ -190,7 +193,7 @@ const kalinga = {
         const kinds = MUSTER[b.type];
         if (b.type !== 'barracks' && T.raised % 3 !== { range: 0, stable: 1, elephantpen: 2 }[b.type]) continue;
         const u = g.spawn(b, kinds[Math.floor(T.raised / (b.type === 'barracks' ? 1 : 3)) % kinds.length]);
-        u.post = { x: 15 + g.rnd() * 7, y: 15 + g.rnd() * 7 };
+        u.post = { x: O + 15 + g.rnd() * 7, y: O + 15 + g.rnd() * 7 };
       }
       T.raised++;
     }
@@ -240,7 +243,7 @@ const kalinga = {
 
 // ---------------------------------------------------------------- First Tarain
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
-const FIELD = { x: 47, y: 47 }, GHUR = { x: 21, y: 21 }, GHURIDS = { easy: 0.62, standard: 0.85, hard: 0.92 };
+const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.62, standard: 0.85, hard: 0.92 };
 const tarain = {
   id: 'tarain',
   title: 'First Tarain',
@@ -254,7 +257,7 @@ const tarain = {
     g.task = { stage: 0, said: 0, rai: true };
     g.players[0].age = g.players[1].age = 3; g.players[0].popCap = g.players[1].popCap = 60;
     for (const k in g.players[0].res) g.players[0].res[k] = 0;
-    clear(g, (e) => Math.abs(e.x - e.y) < 21 && e.x + e.y > 34 && e.x + e.y < 108);
+    clear(g, (e) => Math.abs(e.x - e.y) < 21 && e.x + e.y > 34 + 2 * O && e.x + e.y < 108 + 2 * O);
     const f = FIELD, k = GHUR, n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1)));
     put(g, 'prithviraj', 0, f.x + 1, f.y + 1); put(g, 'govindrai', 0, f.x - 3, f.y - 3);
     put(g, 'elephant', 0, f.x + 1, f.y - 6); put(g, 'elephant', 0, f.x - 6, f.y + 1); put(g, 'warelephant', 0, f.x + 4, f.y + 4);
@@ -276,11 +279,11 @@ const tarain = {
     const left = foes.length + (T.fresh ? 0 : reserve);
     // both sides hold something back: a second line of Ghurid horse, and the clans that come late to the king's side
     if (!T.fresh && !T.broken && (T.stage >= 3 || (T.stage && foes.length < (T.total - reserve) * 0.55))) {
-      T.fresh = g.time; for (const [type, q] of [['ghuridlancer', 10], ['ghuridarcher', 6]]) for (const u of put(g, type, 1, 10, 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 5)) u.line = 0;
-      say('A second line of Ghurid horse is coming down from the north!', true); g.events.push({ type: 'land', x: 12, y: 12 });
+      T.fresh = g.time; for (const [type, q] of [['ghuridlancer', 10], ['ghuridarcher', 6]]) for (const u of put(g, type, 1, O + 10, O + 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 5)) u.line = 0;
+      say('A second line of Ghurid horse is coming down from the north!', true); g.events.push({ type: 'land', x: O + 12, y: O + 12 });
     }
     if (T.fresh && !T.clans && g.time > T.fresh + 20) {
-      T.clans = true; const came = [...put(g, 'rajput', 0, 58, 58, 7, 4), ...put(g, 'spearman', 0, 60, 62, 6, 3), ...put(g, 'elephant', 0, 62, 58)];
+      T.clans = true; const came = [...put(g, 'rajput', 0, O + 58, O + 58, 7, 4), ...put(g, 'spearman', 0, O + 60, O + 62, 6, 3), ...put(g, 'elephant', 0, O + 62, O + 58)];
       g.cmdMove(came, FIELD.x + 3, FIELD.y + 3, true); say('Horns behind you: the last of the clans have reached the field.');
     }
     const near = (u, list) => { let b = null, bd = 1e9; for (const e of list) { const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < bd) { bd = d; b = e; } } return [b, bd]; };
@@ -306,7 +309,7 @@ const tarain = {
         if (u.away && g.time < u.away) continue;
         const [chaser, cd] = near(u, men.filter((m) => m.def.range < 2));
         if (chaser && cd < 2.6 && !(u.rest && g.time < u.rest)) {
-          const L = Math.max(0.1, cd), x = Math.max(5, Math.min(66, u.x + ((u.x - chaser.x) / L) * 6)), y = Math.max(5, Math.min(66, u.y + ((u.y - chaser.y) / L) * 6));
+          const L = Math.max(0.1, cd), x = Math.max(O + 5, Math.min(O + 66, u.x + ((u.x - chaser.x) / L) * 6)), y = Math.max(O + 5, Math.min(O + 66, u.y + ((u.y - chaser.y) / L) * 6));
           g.cmdMove([u], x, y, false); u.away = g.time + 2; u.rest = g.time + 6.5;
         } else if (!u.order || u.order.t === 'move') g.cmdAttack([u], foe);
       } else if (!u.order) {
@@ -319,14 +322,14 @@ const tarain = {
     const hurt = mine(g, 0, 'govindrai').find((u) => u.fled);
     if (hurt) {
       if (T.rai) { T.rai = false; hurt.gone = g.time + 16; say('Govind Rai is struck in the face by a lance! His driver turns the elephant away.', true); }
-      if (g.time > hurt.gone) { hurt.dead = true; g.players[0].pop -= hurt.def.pop; } else g.cmdMove([hurt], 66, 66, false);
+      if (g.time > hurt.gone) { hurt.dead = true; g.players[0].pop -= hurt.def.pop; } else g.cmdMove([hurt], O + 66, O + 66, false);
     }
     // the ruler is wounded, a young soldier takes his reins, and the army breaks
     if (sultan && sultan.fled && !T.broken) {
       T.broken = g.time; say('Muizz ad-Din is wounded in the arm! A young soldier leads his horse out of the fight. The Ghurids are breaking!');
-      for (const u of mine(g, 1)) { u.line = 9; g.cmdMove([u], 7 + g.rnd() * 5, 7 + g.rnd() * 5, false); }
+      for (const u of mine(g, 1)) { u.line = 9; g.cmdMove([u], O + 7 + g.rnd() * 5, O + 7 + g.rnd() * 5, false); }
     }
-    if (T.broken) for (const u of mine(g, 1)) if (!u.order || (u.x < 13 && u.y < 13)) { u.dead = true; g.players[1].pop -= u.def.pop; }
+    if (T.broken) for (const u of mine(g, 1)) if (!u.order || (u.x < O + 13 && u.y < O + 13)) { u.dead = true; g.players[1].pop -= u.def.pop; }
 
     mend(g);
     const weak = king && king.hp < king.maxHp * 0.4;

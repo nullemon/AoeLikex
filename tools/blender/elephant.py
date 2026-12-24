@@ -553,14 +553,14 @@ class Beast:
         while o.parent and o.parent != self.root: o = o.parent; m = o.matrix_basis @ m
         return m
 
-    def pose(self, legs, pitch=0, roll=0, neck=0, head=0, tail=0, nose=None, ear=0, y=0, z=0, turn_=0, swing=0, sag=0):
-        """legs: two or three angles each; without the third the sole stays level. turn_: head to the side; swing: trunk to the side; sag: the upper legs of a fallen animal sink."""
+    def pose(self, legs, pitch=0, roll=0, neck=0, head=0, tail=0, nose=None, ear=0, x=0, y=0, z=0, turn_=0, swing=0, sag=0):
+        """legs: two to four angles each; without the third the sole stays level, the fourth is a tilt to the side (see plant). turn_: head to the side; swing: trunk to the side; sag: the upper legs of a fallen animal sink."""
         turn = lambda o, a, s=0: setattr(o, 'rotation_euler', (R(s), R(-a), 0))
         for n, (js, rest) in self.legs.items():
-            a = tuple(legs.get(n, (0, 0))); b = a[0] + rest[0], a[1] + rest[1]; b += (a[2],) if len(a) > 2 else (max(-34, min(34, pitch - b[0] - b[1])),)
+            a = tuple(legs.get(n, (0, 0))); b = a[0] + rest[0], a[1] + rest[1]; b += a[2:] if len(a) > 2 else (max(-34, min(34, pitch - b[0] - b[1])),)
             for j, q in zip(js, b): turn(j, q)
-            js[0].rotation_euler[0] = R(-sag * (1 if n[1] == 'L' else .3))
-        self.body.rotation_euler = (R(roll), R(pitch), 0); self.body.location = (0, y, self.zc + z); turn(self.neck, neck); turn(self.head, head); self.head.rotation_euler[2] = R(turn_); turn(self.tail, -tail, .6 * swing)
+            js[0].rotation_mode = 'YXZ' if len(b) > 3 else 'XYZ'; js[0].rotation_euler[0] = R(b[3] if len(b) > 3 else -sag * (1 if n[1] == 'L' else .3))
+        self.body.rotation_euler = (R(roll), R(pitch), 0); self.body.location = (x, y, self.zc + z); turn(self.neck, neck); turn(self.head, head); self.head.rotation_euler[2] = R(turn_); turn(self.tail, -tail, .6 * swing)
         for j, a in zip(self.nose, nose or REST_NOSE): turn(j, a, swing / 6)
         for j, y_ in self.ears: j.rotation_euler = (0, 0, R(-y_ * (47 + ear)))
         # bend the hide over the joints
@@ -583,21 +583,42 @@ class Beast:
 
 
 # ------------------------------------------------------------------ movement
-def stride(kind, q, amp):
-    """Leg angles (fore, hind) at phase q: the foot travels back along the ground for two thirds of the step, then is lifted forward."""
-    t = (q / (2 * math.pi)) % 1; duty = .68; out = []
-    if t < duty: x, z = 1 - 2 * t / duty, 0.
-    else: u = (t - duty) / (1 - duty); x, z = -math.cos(math.pi * u), math.sin(math.pi * u) ** 1.0
-    for (a, b), rest, lift in ((FORE, REST['F'], .15), (HIND, REST['R'], .10)):
-        X, Zv = amp * x, -(a + b) * .980 + lift * z; d = min(math.hypot(X, Zv), (a + b) * .9995); aim_ = math.degrees(math.atan2(X, -Zv)); A = math.degrees(math.acos((a * a + d * d - b * b) / (2 * a * d))); B = math.degrees(math.acos((a * a + b * b - d * d) / (2 * a * b)))
-        h, k = aim_ + A, B - 180; out.append((h - rest[0], k - rest[1], -(h + k) * (1 - .6 * z) - 22 * z))
-    return out
+ANKLE = {'F': .130, 'R': .134}      # height of the last joint above the ground when the sole is flat
 
 
-def gait(kind, t, amp, offs):
-    out = {}
-    for n, o in zip(('FL', 'FR', 'RL', 'RR'), offs): out[n] = stride(kind, 2 * math.pi * (t + o), amp)[n[0] == 'R']
-    return out
+def plant(x=0, y=0, roll=0, pitch=0, crouch=.004, feet=None, up=()):
+    """Legs that reach their feet however the body leans: {leg: angles} and the height of the body.
+    feet: {leg: (ahead, left, lift, toes down)} measured from where it stands at rest; up: legs that carry no weight; crouch: how far the body sinks into bent knees."""
+    feet = feet or {}; M = Euler((R(roll), R(pitch), 0)).to_matrix(); zc = 1.22; hip, aim = {}, {}; tall = []
+    for n, f, s in LEGS:
+        J = Vector(SHOULDER if f else HIP); J.y *= s; k = 'F' if f else 'R'; L = sum(FORE if f else HIND); dx, dy, dz, toe = feet.get(n, (0, 0, 0, 0)); t = R(toe)
+        px, pz = (.140, -ANKLE[k]) if toe > 0 else (-.120, -ANKLE[k])      # the foot rolls over its toes, or lands on its heel
+        A = Vector((J.x + dx + px - px * math.cos(t) - pz * math.sin(t), J.y + dy, dz + ANKLE[k] + pz + px * math.sin(t) - pz * math.cos(t)))
+        h = M @ (J - Vector((0, 0, zc))) + Vector((x, y, zc)); hip[n], aim[n] = h, A
+        if n not in up: tall.append(A.z + math.sqrt(max(.01, (.9985 * L) ** 2 - (A - h).xy.length_squared)) - h.z)
+    z = min(tall) - crouch; legs = {}
+    for n, f, s in LEGS:
+        a, b = FORE if f else HIND; rest = REST['F' if f else 'R']; v = M.inverted() @ (aim[n] - hip[n] - Vector((0, 0, z))); d = max(abs(a - b) + .02, min(v.length, (a + b) * .9995))
+        A = math.degrees(math.acos(max(-1, min(1, (a * a + d * d - b * b) / (2 * a * d))))); B = math.degrees(math.acos(max(-1, min(1, (a * a + b * b - d * d) / (2 * a * b)))))
+        h, k = math.degrees(math.atan2(v.x, math.hypot(v.y, v.z))) + A, B - 180; toe = feet.get(n, (0,) * 4)[3]; legs[n] = (h - rest[0], k - rest[1], pitch - h - k - toe, math.degrees(math.atan2(v.y, -v.z)))
+    return legs, z
+
+
+DUTY, CYCLE = .70, 8 / 6.3      # part of a step that a foot is on the ground; ground covered in one round (PACE in js/sprites.js)
+
+
+def tread(front, t):
+    """One foot through a round of the walk, t = 0 as it lands: (ahead, left, lift, toes down). It lands on the heel, stands still on the ground and rolls off over the toes."""
+    t %= 1; A, B = DUTY * CYCLE / 2 - .065, -DUTY * CYCLE / 2 - .065
+    if t < DUTY: return A + (B - A) * t / DUTY, 0, 0, -12 * max(0, 1 - t / .10) + 30 * max(0, (t - .46) / (DUTY - .46)) ** 1.5
+    u = (t - DUTY) / (1 - DUTY); e = u * u * (3 - 2 * u); return B + (A - B) * e, 0, (.150 if front else .085) * math.sin(math.pi * u) ** 1.1, 30 + (30 if front else 14) * math.sin(math.pi * min(1, u * 1.5)) - 42 * e
+
+
+def walk(t):
+    """The four-beat walk that elephants keep at every speed: left hind, left fore, right hind, right fore. Never fewer than two feet on the ground."""
+    side = math.sin(2 * math.pi * (t - .12)); nod = math.sin(4 * math.pi * (t - .05)); feet = {n: tread(n[0] == 'F', t - o) for n, o in (('RL', 0), ('FL', .23), ('RR', .5), ('FR', .73))}
+    up = [n for n, f in feet.items() if f[2] > 0]; b = dict(y=.040 * side, roll=2.4 * side, pitch=1.0 * nod); legs, z = plant(feet=feet, up=up, **b); lag = math.sin(2 * math.pi * (t - .30))
+    return dict(legs=legs, z=z, **b, neck=-3 + 3.0 * nod, head=1 - 1.5 * nod, turn_=-3.5 * side, swing=26 * lag, tail=5 + 6 * nod, ear=9 + 11 * math.sin(4 * math.pi * (t - .20)), nose=tuple(a + 5 * math.sin(4 * math.pi * t - 1.2 - q * .7) for q, a in enumerate(REST_NOSE)))
 
 
 def collapse(kind, t):

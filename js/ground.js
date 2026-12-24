@@ -78,10 +78,11 @@ export function groundFields(map) {
 // Ways worn by feet and hooves between the two halls and the fords: a list of straight pieces. Only for the eye.
 function roads(map) {
   const N = map.size, [a, b] = map.starts, out = [], mids = [];
-  for (const f of [-40, 0, 40]) { // the middle of each ford
+  const near = map.fords.reduce((p, q) => (Math.hypot(q.x - a.x, q.y - a.y) < Math.hypot(p.x - a.x, p.y - a.y) ? q : p)), use = map.fords.filter((q) => Math.abs(q.f - near.f) < 45);
+  for (const { f } of use) { // the middle of each ford; the nearest one is used most
     let i = 0, j = 0, n = 0;
     for (let k = 0; k < N * N; k++) if (map.terrain[k] === T_FORD && Math.abs(k % N - Math.floor(k / N) - f) < 6) { i += k % N + 0.5; j += Math.floor(k / N) + 0.5; n++; }
-    if (n) mids.push({ x: i / n, y: j / n, main: f === 0 });
+    if (n) mids.push({ x: i / n, y: j / n, main: f === near.f });
   }
   for (const m of mids) for (const s of [a, b]) out.push(...way([s, ...map.findPath(s.x, s.y, { x: m.x, y: m.y })], m.main ? 1 : 0.86));
   return out;

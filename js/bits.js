@@ -4,23 +4,31 @@ import { TILE_W, TILE_H, BUILDINGS } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
-const MAX = { chips: 200, puffs: 90, splats: 130, stuck: 70, flashes: 40 }; // so that big battles stay smooth
+const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
 const NH = 32, PITCH = [-60, -35, -12, 12, 35, 60], RINGS = [0.28, 0.34, 0.42, 0.55];
-const WORK = { chop: 0.63, mine: 0.63, build: 0.68, forage: 0.4, hoe: 0.63 }; // moment of the 1.1 s work loop at which the tool lands
-const WALLS = { house: ['straw', 'brick', 'wood'], storehouse: ['straw', 'wood', 'bark'], tower: ['stone', 'stone', 'wood'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
+const WORK = { chop: 0.636, mine: 0.636, build: 0.636, forage: 0.37, hoe: 0.636, reap: 0.6 }; // moment of the 1.1 s work loop at which the tool lands
+const REACH = { chop: 0.62, mine: 0.56, build: 0.42, forage: 0.42, hoe: 0.55, reap: 0.36 }; // and how far in front of him, in tiles
+const WALLS = { house: ['straw', 'brick', 'splint'], storehouse: ['straw', 'wood', 'bark'], tower: ['stone', 'flake', 'pebble'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
+// What strikes the blow, and who carries a shield. Everyone not named here fights with a sword.
+const ARMS = { spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', horseman: 'spear', companion: 'spear', alexander: 'spear', ashoka: 'spear', ghuridlancer: 'spear', muizz: 'spear', elephant: 'tusk', porus: 'tusk', govindrai: 'tusk', warelephant: 'tusk', kalingaking: 'tusk', villager: 'tool', archer: 'bow', chariot: 'bow', prince: 'bow', ghuridarcher: 'bow', prithviraj: 'bow' };
+const SHIELDS = new Set(['spearman', 'swordsman', 'guardsman', 'cholaguard', 'phalangite', 'rajput']);
+const HARD = new Set(['stone', 'brick']); // walls that throw sparks
+const WAY = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 }; // directions drawn by tools/blender/bits.py; the others are mirrored ones
+const HOW = { water: [1.05, 1.3, 1.7], stone: [0.95, 1.08, 1.3], saw: [1.12, 1.04, 0.72], ore: [0.98, 0.7, 0.52], soil: [0.74, 0.68, 0.6] }; // colours of dust
 const TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
   constructor(renderer, sprites) {
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
+    this.hear = () => {}; // (name of a sound, x, y): js/main.js connects it to js/audio.js
     this.clear();
     const img = new Image();
     const marks = new Image(), load = (i, src) => new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = src; });
     Promise.all([fetch(BASE + 'bits.json').then((r) => r.json()), fetch('assets/ui/field.json').then((r) => r.json()), load(img, BASE + 'bits.png'), load(marks, 'assets/ui/field.png')])
       .then(([cells, field]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ });
   }
-  clear() { this.chips = []; this.puffs = []; this.splats = []; this.stuck = []; this.flashes = []; this.stand = []; this.fly = new Map(); this.seen = new WeakMap(); }
+  clear() { this.chips = []; this.puffs = []; this.splats = []; this.stuck = []; this.flashes = []; this.tracks = []; this.shakes = []; this.stand = []; this.fly = new Map(); this.seen = new WeakMap(); }
 
   // ---------------------------------------------------------------- pictures
   // A picture of the interface that is also drawn on the field; null until it has arrived.
@@ -30,6 +38,21 @@ export class Bits {
     return i.complete && i.width ? i : null;
   }
   cell(name, n) { const [sx, sy, sw, sh, ax, ay] = this.cells[name][n]; return { img: this.field[name] ? this.marks : this.img, sx, sy, sw, sh, ax, ay, pixel: 2 }; }
+  // Pictures that point along one of the eight directions of the map. count: frames of each.
+  facing(name, d, i = 0, count = 1) {
+    d = ((d % 8) + 8) % 8;
+    if (WAY[d] !== undefined) return this.cell(name, WAY[d] * count + i);
+    return this.mirrored(name, WAY[(10 - d) % 8] * count + i);
+  }
+  mirrored(name, n) {
+    const key = name + n + 'mirror'; let f = this.made.get(key);
+    if (f) return f;
+    f = this.cell(name, n);
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = f.sw; c.height = f.sh; x.translate(f.sw, 0); x.scale(-1, 1); x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
+    f = { ...f, img: c, sx: 0, sy: 0, ax: f.sw - f.ax }; this.made.set(key, f);
+    return f;
+  }
   // A copy of a picture in another colour: [r, g, b] multiplies, 'team' and 'foe' use a player's colour, 'shadow' is a flat dark shape.
   dyed(name, n, how) {
     const key = name + n + how; let f = this.made.get(key);
@@ -41,7 +64,7 @@ export class Bits {
     else if (how === 'shadow') { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, f.sw, f.sh); }
     else {
       const id = x.getImageData(0, 0, f.sw, f.sh), d = id.data;
-      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 || name === 'puff') for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] * how[k]);
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 || name === 'puff' || name === 'gust') for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] * how[k]);
       x.putImageData(id, 0, 0);
     }
     f = { ...f, img: c, sx: 0, sy: 0 }; this.made.set(key, f);
@@ -81,43 +104,123 @@ export class Bits {
     this.chips.push({ kind, x, y, z, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, vz: up, r: Math.random() * 8, spin: rand(-22, 22), t: 0, rest: 0, g: 6.5, ...more });
   }
   spray(kinds, n, x, y, z, a, speed = 1, wide = 0.9) { for (let k = 0; k < n; k++) this.chip(pickOne(kinds), x, y, z, a + rand(-wide, wide), rand(0.3, 1.1) * speed, rand(0.6, 2.4) * (0.5 + speed / 2)); }
-  puff(x, y, alpha, how) { if (this.puffs.length < MAX.puffs) this.puffs.push({ x, y, v: Math.floor(Math.random() * 3), t: 0, life: rand(0.8, 1.2), alpha, how }); }
-  flash(name, n, count, x, y, z, life) { if (this.flashes.length < MAX.flashes) this.flashes.push({ name, n, count, x, y, z, life, t: 0 }); }
-  spark(x, y, z) { this.flash('spark', Math.random() < 0.5 ? 1 : 6, 4, x, y, z, 0.24); }
+  // how: a colour named in HOW. big: a cloud as high as a man's waist instead of a wisp.
+  puff(x, y, alpha, how, big, more) { if (this.puffs.length < MAX.puffs) this.puffs.push({ x, y, v: Math.floor(Math.random() * (big ? 2 : 3)), t: 0, life: big ? rand(0.9, 1.3) : rand(0.8, 1.2), alpha, how, big, vx: 0, vy: 0, ...more }); }
+  flash(name, n, count, x, y, z, life, more) { if (this.flashes.length < MAX.flashes) this.flashes.push({ name, n, count, x, y, z, life, t: 0, ...more }); }
+  spark(x, y, z) { this.flash('spark', Math.random() < 0.5 ? 0 : 4, 4, x, y, z, 0.2); }
+  clash(x, y, z) { this.flash('clash', Math.floor(Math.random() * 3) * 5, 5, x, y, z, 0.26); }
 
-  // A wound: a short spurt away from the attacker, and a stain where it falls.
+  // Somebody is struck. What is seen depends on the weapon and on what it meets: iron on iron, a shield, or flesh. Returns the sound of it.
   bleed(ev) {
-    const a = ev.sx === undefined ? rand(0, TWO) : Math.atan2(ev.y - ev.sy, ev.x - ev.sx) + rand(-0.5, 0.5);
-    this.flash('spurt', ((Math.round((a - Math.PI / 4) / (Math.PI / 2)) % 4 + 4) % 4) * 6, 6, ev.x, ev.y, ev.big ? 0.25 : 0, 0.42);
-    const near = this.splats.filter((s) => Math.abs(s.x - ev.x) < 0.5 && Math.abs(s.y - ev.y) < 0.5).length;
-    if (this.splats.length >= MAX.splats || (!ev.dead && Math.random() < near * 0.16)) return;
-    const r = ev.dead ? 0.1 : rand(0.15, 0.5);
-    this.splats.push({ x: ev.x + Math.cos(a) * r, y: ev.y + Math.sin(a) * r, n: ev.dead ? 8 + Math.floor(Math.random() * 4) : Math.floor(Math.random() * 8), t: -0.3 });
+    const arms = ev.shot ? 'arrow' : ARMS[ev.by] || 'sword', known = ev.sx !== undefined;
+    const a = known ? Math.atan2(ev.y - ev.sy, ev.x - ev.sx) : rand(0, TWO), cx = Math.cos(a), cy = Math.sin(a);
+    const tall = ev.big ? 0.6 : ev.high ? 0.78 : 0.58, near = ev.big ? 0.42 : ev.high ? 0.24 : 0.12;
+    const x = ev.x - cx * near, y = ev.y - cy * near, z = tall + rand(-0.1, 0.12), luck = Math.random();
+    const front = known && Math.cos(ev.dir * Math.PI / 4 - a) < -0.3; // he faces the blow
+    if (arms !== 'arrow' && !ev.splash) this.charge(ev, a);
+    if (ev.splash) { if (luck < 0.5) this.puff(ev.x, ev.y, 0.7); if (luck > 0.35 && !ev.dead) return null; }
+    else if (!ev.dead && front && SHIELDS.has(ev.on) && luck < (arms === 'tusk' ? 0.3 : 0.5)) {
+      this.flash('knock', Math.floor(Math.random() * 3) * 3, 3, x - cx * 0.06, y - cy * 0.06, z, 0.2);
+      this.spray(['hide', 'splint'], arms === 'tusk' ? 4 : 2, x, y, z, a + Math.PI, 0.7, 1.4);
+      if (arms === 'arrow') { this.chip('shaft', x, y, z, a + Math.PI + rand(-1, 1), rand(0.4, 0.9), rand(0.8, 1.6), { spin: rand(-16, 16) }); return 'arrowshield'; }
+      return 'shield';
+    } else if (!ev.dead && front && (arms === 'sword' || arms === 'spear') && ['sword', 'spear'].includes(ARMS[ev.on] || 'sword') && luck < 0.78) {
+      if (arms === 'sword') this.clash(x - cx * 0.08, y - cy * 0.08, z + 0.1); else this.spark(x - cx * 0.08, y - cy * 0.08, z);
+      return arms;
+    }
+    const d = Math.round(a / TWO * 8);
+    if (arms === 'arrow') this.flash('prick', 0, 3, x, y, z, 0.2, { d });
+    else if (arms === 'sword' || arms === 'tool') this.flash('slash', 0, 5, x, y, z, 0.3, { d, left: (ev.blow || 0) % 2 });
+    else { this.flash('stab', 0, 5, x + cx * near, y + cy * near, z, 0.3, { d }); if (arms === 'tusk') { this.puff(ev.x, ev.y, 0.8); this.spray(['clod', 'pebble'], 3, ev.x, ev.y, 0.1, a, 1); } }
+    const spots = this.splats.filter((s) => Math.abs(s.x - ev.x) < 0.5 && Math.abs(s.y - ev.y) < 0.5).length;
+    if (this.splats.length < MAX.splats && (ev.dead || Math.random() > spots * 0.16)) {
+      const r = ev.dead ? 0.1 : rand(0.15, 0.4), side = arms === 'sword' ? a + ((ev.blow || 0) % 2 ? -0.9 : 0.9) : a;
+      if (!ev.dead && arms !== 'arrow' && Math.random() < 0.6) this.splats.push({ x: ev.x + Math.cos(side) * r, y: ev.y + Math.sin(side) * r, d: Math.round(side / TWO * 8), t: -0.25 });
+      else this.splats.push({ x: ev.x + cx * r, y: ev.y + cy * r, n: ev.dead ? 8 + Math.floor(Math.random() * 4) : Math.floor(Math.random() * 8), t: -0.25 });
+    }
+    return arms === 'arrow' ? 'arrowhit' : arms === 'tusk' ? 'tusk' : arms === 'spear' ? 'stab' : 'cut';
   }
-  // A hand weapon, tusk or hammer strikes a building.
+  // A horse that comes in at a run: the earth it brings with it goes on past the man it strikes.
+  charge(ev, a) {
+    const u = this.game && this.game.byId.get(ev.from), s = u && this.seen.get(u);
+    if (!s || !(s.run > 2.2) || u.def.cls !== 'cav') return;
+    s.run = 0;
+    const x = u.x + Math.cos(a) * 0.1, y = u.y + Math.sin(a) * 0.1;
+    this.puff(x, y, 0.85, null, true); this.puff(x + rand(-0.3, 0.3), y + rand(-0.3, 0.3), 0.8);
+    this.spray(['clod', 'turf', 'turf', 'pebble'], 7, x, y, 0.08, a, 1.6, 0.7);
+    this.hear('charge', x, y);
+  }
+  // The foot of an elephant comes down: a ring of dust, small stones that jump, a dent, and everybody close by feels it.
+  stamp(x, y) {
+    if (!this.cells) return;
+    this.flash('stamp', 0, 7, x, y, 0, 0.62, { alpha: 0.9, low: true });
+    for (let k = 0; k < 7; k++) { const a = k * 0.9 + rand(-0.3, 0.3), r = rand(0.25, 0.75); this.chip(k % 3 ? 'pebble' : 'clod', x + Math.cos(a) * r, y + Math.sin(a) * r, 0.02, a, rand(0.1, 0.4), rand(0.9, 1.7)); }
+    this.track('crack', x, y, Math.floor(rand(0, 2)), 9);
+    if (this.shakes.length < MAX.shakes) this.shakes.push({ x, y, t: 0, life: 0.26 });
+  }
+  // A tree (or something as long) comes down from (x, y) towards a: dust along its whole length, leaves that sail after it.
+  crash(x, y, a, len = 1.5) {
+    if (!this.cells) return;
+    const cx = Math.cos(a), cy = Math.sin(a);
+    for (let k = 1; k <= 4; k++) { const q = len * k / 4, s = rand(-0.2, 0.2); this.puff(x + cx * q - cy * s, y + cy * q + cx * s, 0.85, null, k > 1); }
+    for (let k = 0; k < 14; k++) { const q = len * rand(0.45, 1.15), s = rand(-0.5, 0.5); this.chip(k % 4 ? 'leaf' : k % 8 ? 'dry' : 'splint', x + cx * q - cy * s, y + cy * q + cx * s, rand(0.2, 0.8), rand(0, TWO), 0.4, rand(0.3, 1.2), k % 4 ? { drift: true, g: 1.8, spin: rand(-6, 6) } : {}); }
+    this.shakes.push({ x: x + cx * len * 0.6, y: y + cy * len * 0.6, t: 0, life: 0.2 });
+    this.hear('treefall', x, y);
+  }
+  // A hand weapon, tusk or hammer strikes a building. Returns the sound of it.
   strike(game, ev) {
     const b = game.byId.get(ev.id);
-    if (!this.cells || !b || b.kind !== 'building') return;
-    const p = this.spot(b, ev.sx, ev.sy, true), a = Math.atan2(ev.sy - ev.y, ev.sx - ev.x), what = WALLS[b.type] || ['wood', 'wood', 'straw', 'brick'];
-    this.spray(what, ev.heavy ? 9 : 4, p.x, p.y, Math.max(0.1, p.z), a, ev.heavy ? 1.6 : 1);
-    if (ev.heavy) this.puff(p.x + Math.cos(a) * 0.2, p.y + Math.sin(a) * 0.2, 0.8);
-    else if (Math.random() < 0.4) this.spark(p.x, p.y, Math.max(0.1, p.z));
+    if (!this.cells || !b || b.kind !== 'building') return ev.heavy ? 'ram' : 'axe';
+    const p = this.spot(b, ev.sx, ev.sy, true), a = Math.atan2(ev.sy - ev.y, ev.sx - ev.x), what = this.stuff(b), z = Math.max(0.1, p.z), hard = HARD.has(what[0]);
+    this.spray(what, ev.heavy ? 9 : 4, p.x, p.y, z, a, ev.heavy ? 1.6 : 1);
+    if (ev.heavy) this.puff(p.x + Math.cos(a) * 0.2, p.y + Math.sin(a) * 0.2, 0.8, hard ? 'stone' : undefined, true);
+    else if (hard ? Math.random() < 0.7 : Math.random() < 0.12) this.spark(p.x, p.y, z);
+    return ev.heavy ? 'ram' : hard ? 'pick' : 'axe';
   }
+  stuff(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 && !WALLS[b.type] ? ['stone', 'flake', 'pebble'] : WALLS[b.type] || ['wood', 'splint', 'straw', 'brick']; }
+  // A villager's tool lands at (x, y). back: the direction he stands in; t: what he works on.
+  stroke(kind, x, y, back, t) {
+    if (kind === 'chop') { // chips of three kinds fly back towards him, now and then a leaf comes down
+      this.spray(['wood', 'wood', 'splint', 'bark'], 4, x, y, 0.3, back, 0.9, 1.1);
+      if (t && Math.random() < 0.7) for (let k = 0; k < 2; k++) this.chip(Math.random() < 0.75 ? 'leaf' : 'dry', t.x + rand(-0.6, 0.6), t.y + rand(-0.6, 0.6), rand(1.2, 1.9), rand(0, TWO), 0.15, 0, { drift: true, g: 1.6, spin: rand(-6, 6) });
+      this.hear('chop', x, y);
+    } else if (kind === 'mine') {
+      const ore = t && t.type === 'iron';
+      this.spray(ore ? ['ore', 'rust', 'rust', 'pebble'] : ['stone', 'flake', 'flake', 'pebble'], 5, x, y, 0.22, back, 1, 1.2);
+      if (Math.random() < (ore ? 0.75 : 0.4)) this.spark(x, y, 0.22);
+      if (Math.random() < 0.55) this.puff(x, y, 0.5, ore ? 'ore' : 'stone');
+      this.hear(ore ? 'pickiron' : 'pick', x, y);
+    } else if (kind === 'build') {
+      this.spray(['shaving', 'splint', 'shaving', 'straw'], 3, x, y, 0.35, back, 0.6, 1.4);
+      if (Math.random() < 0.45) this.puff(x, y, 0.45, 'saw');
+      this.hear('hammer', x, y);
+    } else if (kind === 'forage') { this.spray(t && t.type !== 'berry' ? ['straw', 'ear', 'straw', 'seed'] : ['leaf', 'leaf', 'dry'], t && t.type !== 'berry' ? 2 : 1, x, y, 0.35, back, 0.4, 1.6); this.hear('pluck', x, y); }
+    else { // the hoe: clods roll back to his feet, seed falls behind, a wisp of dry earth
+      this.spray(['clod', 'clod', 'turf', 'straw'], 3, x, y, 0.08, back, 0.6, 0.8);
+      if (Math.random() < 0.5) this.chip('seed', x, y, 0.3, back + rand(-1, 1), 0.3, 0.6);
+      if (Math.random() < 0.3) this.puff(x, y, 0.35, 'soil');
+      this.hear('hoe', x, y);
+    }
+  }
+  // Prints on bare ground and dents, oldest first.
+  track(name, x, y, d, life = 13) { if (this.tracks.length >= MAX.tracks) this.tracks.shift(); this.tracks.push({ name, x, y, d, t: 0, life }); }
   stick(o) { if (this.stuck.length >= MAX.stuck) this.stuck.shift(); this.stuck.push({ t: 0, life: rand(6, 9), ...o }); }
   land(game, p, f) {
     const a = f.a, map = game.map;
     if (f.b && !f.b.dead) {
       if (this.stuck.filter((s) => s.b === f.b).length < 12) this.stick({ b: f.b, dx: f.end.dx, dy: f.end.dy, n: Math.round(a / TWO * 16 + 16) % 16 });
-      this.spray(WALLS[f.b.type] || ['wood', 'straw'], 2, f.end.x, f.end.y, f.end.z, a + Math.PI, 0.7);
+      const what = this.stuff(f.b); this.spray(what, 2, f.end.x, f.end.y, f.end.z, a + Math.PI, 0.7);
+      if (HARD.has(what[0])) this.puff(f.end.x, f.end.y, 0.3, 'stone');
+      this.hear('arrowwall', f.end.x, f.end.y);
       return;
     }
     const lost = f.b || f.lost;
     if (!lost && Math.random() > 0.25) return; // it hit its man; now and then one glances off and stays in the ground
     const x = p.tx + (lost ? rand(-0.25, 0.25) : Math.cos(a) * 0.5 + rand(-0.2, 0.2)), y = p.ty + (lost ? rand(-0.25, 0.25) : Math.sin(a) * 0.5 + rand(-0.2, 0.2)), i = Math.floor(x), j = Math.floor(y);
     if (!map.inside(i, j)) return;
-    if (map.terrain[map.idx(i, j)] >= T_WATER) { this.puff(x, y, 0.7, 'water'); return; }
+    if (map.terrain[map.idx(i, j)] >= T_WATER) { this.puff(x, y, 0.7, 'water'); this.hear('arrowground', x, y); return; }
     this.stick({ x, y, n: Math.round(a / TWO * 16 + 16 + rand(-0.6, 0.6)) % 16 });
-    this.spray(['clod'], 3, x, y, 0.05, a + Math.PI, 0.5);
+    this.spray(map.terrain[map.idx(i, j)] === T_DIRT ? ['clod', 'pebble'] : ['clod', 'turf', 'clod'], 3, x, y, 0.05, a + Math.PI, 0.5); this.hear('arrowground', x, y);
   }
 
   // ---------------------------------------------------------------- one frame
@@ -137,49 +240,70 @@ export class Bits {
     }
     this.chips = this.chips.filter((c) => c.rest < 2.6);
     for (const k of ['puffs', 'flashes', 'stuck']) { for (const o of this[k]) o.t += dt; this[k] = this[k].filter((o) => o.t < o.life && !(o.b && o.b.dead)); }
+    for (const p of this.puffs) if (p.vx || p.vy) { const slow = Math.exp(-2.2 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= slow; p.vy *= slow; } // dust follows for a moment, then hangs
+    for (const s of this.shakes) s.t += dt;
+    if (this.shakes.length) { // the ground shudders: whoever stands close is jolted by a pixel or two
+      this.shakes = this.shakes.filter((s) => s.t < s.life);
+      for (const s of this.shakes) for (const e of list) if (e.kind === 'unit' && e.def.cls !== 'elephant') {
+        const d = Math.abs(e.x - s.x) + Math.abs(e.y - s.y);
+        if (d < 2.4) e.sy -= Math.abs(Math.sin(s.t * 24 + d)) * (2.4 - d) * 1.3 * (1 - s.t / s.life);
+      }
+    }
+    for (const s of this.tracks) s.t += dt;
+    if (this.tracks.length && this.tracks[0].t > this.tracks[0].life) this.tracks = this.tracks.filter((s) => s.t < s.life);
     for (const s of this.splats) s.t += dt;
     this.splats = this.splats.filter((s) => s.t < 26);
     const add = (o, y, kind) => { if (game.visibleAt(o.x, o.y)) this.stand.push({ o, y, kind }); };
     for (const c of this.chips) if (!c.rest) add(c, (c.x + c.y) * HH, 'chip');
     for (const s of this.stuck) if (!s.b) add(s, (s.x + s.y) * HH, 'stuck');
     for (const p of this.puffs) add(p, (p.x + p.y) * HH + 1, 'puff');
-    for (const f of this.flashes) add(f, (f.x + f.y) * HH + 9, 'flash');
+    for (const f of this.flashes) add(f, (f.x + f.y) * HH + (f.low ? -6 : 9), 'flash');
     for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.stand.push({ o: e.rally, y: (e.rally.x + e.rally.y) * HH, kind: 'flag' });
     this.stand.sort((a, b) => a.y - b.y); this.next = 0; this.time = game.time;
   }
   // Tools at work and feet on the march.
   watch(game, u) {
-    const hit = WORK[u.anim], runs = u.anim === 'walk' && (u.def.cls === 'cav' || u.def.cls === 'chariot' || u.def.cls === 'elephant');
-    if (!hit && !runs) return;
+    const hit = WORK[u.anim], walks = u.anim === 'walk';
     let s = this.seen.get(u);
-    if (!s) this.seen.set(u, s = { n: 0, x: u.x, y: u.y, d: Math.random() * 0.4 });
-    const a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a);
-    if (hit) {
-      const n = Math.floor(u.animT / 1.1 + 1 - hit);
-      if (n === s.n) return;
-      const fresh = n > s.n; s.n = n;
-      if (!fresh || n < 1) return;
-      const x = u.x + cx * 0.42, y = u.y + cy * 0.42, back = a + Math.PI, t = u.order && game.byId.get(u.order.id);
-      if (u.anim === 'chop') {
-        this.spray(['wood', 'wood', 'wood', 'bark'], 4, x, y, 0.3, back, 0.9, 1.3);
-        if (t && Math.random() < 0.7) for (let k = 0; k < 2; k++) this.chip('leaf', t.x + rand(-0.6, 0.6), t.y + rand(-0.6, 0.6), rand(1.2, 1.9), rand(0, TWO), 0.15, 0, { drift: true, g: 1.6, spin: rand(-6, 6) });
-      } else if (u.anim === 'mine') {
-        this.spray([t && t.type === 'iron' ? 'ore' : 'stone'], 4, x, y, 0.2, back, 0.9, 1.3);
-        if (Math.random() < 0.55) this.spark(x, y, 0.2);
-        if (Math.random() < 0.4) this.puff(x, y, 0.45, 'stone');
-      } else if (u.anim === 'build') { this.spray(['wood', 'straw', 'clod'], 3, x, y, 0.3, back, 0.7, 1.4); if (Math.random() < 0.3) this.puff(x, y, 0.4); }
-      else if (t && t.type === 'berry') this.spray(['leaf'], 1, x, y, 0.4, back, 0.4, 1.6);
-      else this.spray(['clod', 'straw', 'leaf'], 2, x, y, 0.1, back, 0.5, 1.6);
+    if (!hit && !walks) { if (s && u.anim === 'idle') s.run = 0; return; }
+    if (!s) this.seen.set(u, s = { n: 0, x: u.x, y: u.y, d: Math.random() * 0.4, run: 0, w: 0 });
+    if (walks) { this.tread(game, u, s); return; }
+    const a = u.dir * Math.PI / 4, n = Math.floor(u.animT / 1.1 + 1 - hit);
+    if (n === s.n) return;
+    const fresh = n > s.n; s.n = n;
+    if (!fresh || n < 1) return;
+    const far = REACH[u.anim], x = u.x + Math.cos(a) * far, y = u.y + Math.sin(a) * far;
+    if (u.anim === 'build' && u.id % 2) { this.spray(['straw'], 1, x, y, 0.6, a + Math.PI, 0.4); return; } // he ties bamboo: no hammer
+    this.stroke(u.anim === 'reap' ? 'forage' : u.anim, x, y, a + Math.PI, u.order && game.byId.get(u.order.id));
+  }
+  // Feet, hooves and wheels: dust that trails behind them, thick on bare earth and thin on grass, prints where the ground is bare.
+  tread(game, u, s) {
+    const go = Math.hypot(u.x - s.x, u.y - s.y); s.x = u.x; s.y = u.y;
+    if (go > 1) return;
+    s.d += go; s.w += go; s.run = (s.run || 0) + go;
+    const cls = u.def.cls, big = cls === 'elephant', wheels = cls === 'chariot', horse = cls === 'cav', step = big ? 0.42 : wheels ? 0.34 : horse ? 0.4 : 0.55, print = wheels ? 0.4 : 0.5;
+    if (s.w < print && s.d < step) return;
+    const map = game.map, a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), spot = (back, side) => [u.x - cx * back - cy * side, u.y - cy * back + cx * side], on = (x, y) => (map.inside(Math.floor(x), Math.floor(y)) ? map.terrain[map.idx(Math.floor(x), Math.floor(y))] : -1);
+    if (s.w >= print) {
+      s.w = 0; const [x, y] = spot(wheels ? 0.35 : 0.1, big ? (s.left = -(s.left || 1)) * 0.15 : 0);
+      if (on(x, y) === T_DIRT) this.track(big ? 'pad' : wheels ? 'rut' : horse ? 'hoof' : 'foot', x, y, u.dir, wheels ? 16 : 12);
+    }
+    if (s.d < step) return;
+    s.d = 0;
+    const [x, y] = spot(big ? 0.2 : wheels ? rand(0.15, 0.6) : horse ? rand(0.15, 0.4) : 0.12, rand(-0.14, 0.14)), ground = on(x, y), bare = ground === T_DIRT;
+    if (ground < 0) return;
+    if (!big && !wheels && !horse) { // men on foot: a wisp round the ankles, and only where the earth is bare
+      if (ground >= T_WATER) this.puff(x, y, 0.4, 'water'); else if (bare) this.puff(x, y, 0.42, null, false, { vx: cx * 0.25, vy: cy * 0.25 });
       return;
     }
-    s.d += Math.hypot(u.x - s.x, u.y - s.y); s.x = u.x; s.y = u.y;
-    const big = u.def.cls === 'elephant';
-    if (s.d < (big ? 0.5 : 0.6)) return;
-    s.d = 0;
-    const back = big ? 0.25 : u.def.cls === 'chariot' ? rand(0.1, 0.7) : 0.4, side = rand(-0.2, 0.2), x = u.x - cx * back - cy * side, y = u.y - cy * back + cx * side, i = Math.floor(x), j = Math.floor(y);
-    if (!game.map.inside(i, j)) return;
-    const ground = game.map.terrain[game.map.idx(i, j)];
-    if (ground >= T_WATER) this.puff(x, y, 0.75, 'water'); else for (let k = 0; k < (big ? 3 : 2); k++) this.puff(x + rand(-0.18, 0.18), y + rand(-0.18, 0.18), ground === T_DIRT ? 1 : 0.8);
+    if (ground >= T_WATER) { this.puff(x, y, 0.8, 'water'); if (Math.random() < 0.5) this.puff(x + rand(-0.2, 0.2), y + rand(-0.2, 0.2), 0.6, 'water'); return; }
+    const pull = u.def.speed * 0.3, more = { vx: cx * pull, vy: cy * pull }, run = Math.min(1, 0.5 + s.run * 0.25); // it thickens as they gather speed
+    s.k = (s.k || 0) + 1;
+    if (bare) {
+      this.puff(x, y, 0.95 * run, null, s.k % 2 === 0 || big, more);
+      this.puff(x + rand(-0.18, 0.18), y + rand(-0.18, 0.18), 0.85 * run, null, false, more);
+    } else if (s.k % 2 || !horse) this.puff(x, y, (big ? 0.75 : 0.6) * run, null, false, more);
+    if (horse && s.run > 1.5 && Math.random() < 0.35) this.spray([bare ? 'clod' : 'turf'], 1, x, y, 0.05, a + Math.PI, 1.1, 0.5); // a divot
   }
 
   arrows(game, alpha) {
@@ -210,15 +334,43 @@ export class Bits {
   // Stains, chips at rest and arrow shadows: on the ground, under everything.
   ground(ctx, game) {
     if (!this.cells) return;
-    for (const s of this.splats) {
-      if (s.t < 0 || !game.visibleAt(s.x, s.y)) continue;
-      ctx.globalAlpha = s.t > 18 ? (26 - s.t) / 8 : 1; // it darkens, dries brown, then sinks into the soil
-      this.put(ctx, s.t < 4 ? this.cell('splat', s.n) : s.t < 10 ? this.dyed('splat', s.n, [0.74, 0.8, 0.8]) : this.dyed('splat', s.n, [0.55, 1.35, 1.1]), s.x, s.y);
+    const { left, right, top, bottom } = this.view(), inView = (o) => { const X = (o.x - o.y) * HW, Y = (o.x + o.y) * HH; return X > left && X < right && Y > top && Y < bottom && game.visibleAt(o.x, o.y); };
+    for (const s of this.tracks) {
+      if (!inView(s)) continue;
+      ctx.globalAlpha = 0.6 * Math.min(1, (1 - s.t / s.life) * 2);
+      this.put(ctx, s.name === 'crack' ? this.cell('crack', s.d) : s.name === 'rut' ? this.rut(s.d) : this.facing(s.name, s.d), s.x, s.y);
     }
-    for (const c of this.chips) if (c.rest && game.visibleAt(c.x, c.y)) { ctx.globalAlpha = c.rest > 2 ? (2.6 - c.rest) / 0.6 : 1; this.put(ctx, this.chipCell(c), c.x, c.y); }
+    for (const s of this.splats) {
+      if (s.t < 0 || !inView(s)) continue;
+      ctx.globalAlpha = s.t > 18 ? (26 - s.t) / 8 : 1; // it darkens, dries brown, then sinks into the soil
+      const old = s.t < 4 ? null : s.t < 10 ? [0.74, 0.8, 0.8] : [0.55, 1.35, 1.1];
+      if (s.d !== undefined) this.put(ctx, old ? this.dried(s.d, old) : this.facing('streak', s.d), s.x, s.y);
+      else this.put(ctx, old ? this.dyed('splat', s.n, old) : this.cell('splat', s.n), s.x, s.y);
+    }
+    for (const c of this.chips) if (c.rest && inView(c)) { ctx.globalAlpha = c.rest > 2 ? (2.6 - c.rest) / 0.6 : 1; this.put(ctx, this.chipCell(c), c.x, c.y); }
     ctx.globalAlpha = 0.4;
     for (const [, f] of this.fly) if (f.x !== undefined && game.visibleAt(f.x, f.y)) this.put(ctx, this.dyed('arrow', 2 * NH + this.way(f.a), 'shadow'), f.x + 0.28 * f.z, f.y - 0.6 * f.z);
     ctx.globalAlpha = 1;
+  }
+  // the part of the map on screen, with a margin
+  view() { const c = this.R.cam, w = this.R.vw / c.zoom / 2 + 60, h = this.R.vh / c.zoom / 2 + 60; return { left: c.x - w, right: c.x + w, top: c.y - h, bottom: c.y + h }; }
+  rut(d) { d = ((d % 4) + 4) % 4; return d === 2 ? this.mirrored('rut', 0) : this.cell('rut', d === 3 ? 2 : d); } // wheels leave the same mark both ways
+  dried(d, how) {
+    d = ((d % 8) + 8) % 8; const key = 'dried' + d + how; let f = this.made.get(key);
+    if (!f) {
+      const g = this.facing('streak', d), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = g.sw; c.height = g.sh; x.drawImage(g.img, g.sx, g.sy, g.sw, g.sh, 0, 0, g.sw, g.sh);
+      const id = x.getImageData(0, 0, g.sw, g.sh), p = id.data; for (let i = 0; i < p.length; i++) if (i % 4 < 3) p[i] = Math.min(255, p[i] * how[i % 4]);
+      x.putImageData(id, 0, 0); this.made.set(key, f = { ...g, img: c, sx: 0, sy: 0 });
+    }
+    return f;
+  }
+  // One frame of a flash: some point along the blow, a cut also goes from the left or from the right.
+  flashCell(o) {
+    const i = Math.min(o.count - 1, Math.floor(o.t / o.life * o.count));
+    if (o.d === undefined) return this.cell(o.name, o.n + i);
+    if (o.name !== 'slash') return this.facing(o.name, o.d, i, o.count);
+    const d = ((o.d % 8) + 8) % 8;
+    return o.left ? this.mirrored('slash', ((10 - d) % 8) * 5 + i) : this.cell('slash', d * 5 + i);
   }
   way(a) { return (Math.round(a / TWO * NH) + NH) % NH; }
   chipCell(c) { return this.cell(c.kind, ((Math.floor(c.r) % 8) + 8) % 8); }
@@ -228,11 +380,11 @@ export class Bits {
       const { o, kind } = this.stand[this.next];
       if (kind === 'chip') this.put(ctx, this.chipCell(o), o.x, o.y, o.z);
       else if (kind === 'stuck') { ctx.globalAlpha = Math.min(1, (o.life - o.t) / 1.2); this.put(ctx, this.cell('stuck', o.n), o.x, o.y); ctx.globalAlpha = 1; }
-      else if (kind === 'flash') this.put(ctx, this.cell(o.name, o.n + Math.min(o.count - 1, Math.floor(o.t / o.life * o.count))), o.x, o.y, o.z);
+      else if (kind === 'flash') { if (o.alpha) ctx.globalAlpha = o.alpha; this.put(ctx, this.flashCell(o), o.x, o.y, o.z); ctx.globalAlpha = 1; }
       else if (kind === 'flag') this.put(ctx, this.dyed('flag', Math.floor(this.time * 9) % 8, 'team'), o.x, o.y);
       else {
         const n = o.v * 7 + Math.min(6, Math.floor(o.t / o.life * 7));
-        ctx.globalAlpha = o.alpha; this.put(ctx, o.how ? this.dyed('puff', n, o.how === 'water' ? [1.05, 1.3, 1.7] : [0.95, 1.08, 1.3]) : this.cell('puff', n), o.x, o.y); ctx.globalAlpha = 1;
+        ctx.globalAlpha = o.alpha; const name = o.big ? 'gust' : 'puff'; this.put(ctx, o.how ? this.dyed(name, n, HOW[o.how] || HOW.stone) : this.cell(name, n), o.x, o.y); ctx.globalAlpha = 1;
       }
     }
   }
@@ -249,6 +401,13 @@ export class Bits {
   // What a villager has gathered: on his head as he walks home.
   load(ctx, u, f) {
     if (!this.cells || !u.carry || u.carry.n < 1 || (u.anim !== 'walk' && u.anim !== 'idle' && u.anim !== 'guard')) return;
+    if (f.row !== undefined && this.sprites.man.units[u.type].heads) { // the load was modelled with him: it lies on his crown, and his hand goes before or behind it
+      if (!f.head) return;
+      const [dx, dy, front] = f.head, p = f.pixel, l = this.sprites.headLoad(u, f.row), x = u.sx + dx / p, y = u.sy + dy / p;
+      this.R.blit(ctx, l, x, y);
+      if (front) { ctx.save(); ctx.beginPath(); ctx.rect(u.sx - 60, u.sy - 90, 120, 90 + (dy - l.ay + l.sh - 5) / p); ctx.clip(); this.R.blit(ctx, f, u.sx, u.sy); ctx.restore(); }
+      return;
+    }
     if (f.head === undefined) {
       const img = f.img; if (!this.heads) this.heads = new WeakMap(); let h = this.heads.get(img);
       if (h === undefined) { const d = img.getContext('2d').getImageData(0, 0, f.sw, 5).data; let a = 1e9, b = -1; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const x = (i >> 2) % f.sw; a = Math.min(a, x); b = Math.max(b, x); } h = b < 0 ? 0 : (a + b) / 2 - f.ax; this.heads.set(img, h); }

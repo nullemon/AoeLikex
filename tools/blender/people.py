@@ -413,7 +413,7 @@ def soldier(kind='swordsman', crew=False):
         for k in range(4): tube([(.020 - k * .013, s * .013, -.018), (.020 - k * .013, s * .004, -.043), (.020 - k * .013, -s * .012, -.040)], .0075, skin, ha, seg=6)
     # shield on the left forearm, facing outwards: round and bossed for the swordsman, long painted hide for the spearman
     if kind in ('swordsman', 'spearman') and (not crew or role == 'rajput'):
-        sh = joint(J['elL'], (.0, .038, -.105)); rnd_ = (kind == 'swordsman' or greek or role == 'cholaguard') and role != 'guardsman'; W, H = (.170, .170) if role == 'cholaguard' else (.265, .125) if role == 'guardsman' else (.140, .140) if greek else (.154, .154) if rnd_ else (.215, .112)       # x runs up the body when the arm is bent
+        sh = J['shield'] = joint(J['elL'], (.0, .038, -.105)); rnd_ = (kind == 'swordsman' or greek or role == 'cholaguard') and role != 'guardsman'; W, H = (.170, .170) if role == 'cholaguard' else (.265, .125) if role == 'guardsman' else (.140, .140) if greek else (.154, .154) if rnd_ else (.215, .112)       # x runs up the body when the arm is bent
         v, f, c = [(0, .045, 0)], [], [C(GLD)]; ns, nr = 72, 16
         def paint(q, k):
             a = k / ns
@@ -536,6 +536,9 @@ def soldier(kind='swordsman', crew=False):
     make = {'swordsman': {'sword': khanda if role == 'rajput' else sword}, 'spearman': {'spear': spear}, 'archer': {'bow': bow}, 'villager': {'axe': axe, 'pick': pick, 'hammer': hammer}}[kind]
     J['items'] = {n: fn(J['handL' if n == 'bow' else 'handR']) for n, fn in make.items()}
     J['loose'] = joint() if kind == 'villager' else bow(None, False) if kind == 'archer' else list(make.values())[0](None)
+    if kind == 'archer' and not crew:      # the next arrow, on its way from the quiver to the string
+        g = J['arrow'] = joint(J['handR'], (.012, 0, -.030)); rod((-.10, 0, 0), (.36, 0, 0), .0065, tan, g, seg=6); rod((.36, 0, 0), (.41, 0, 0), .013, steel, g, .001, seg=6); rod((-.09, 0, 0), (-.055, 0, 0), .012, mat('#f6efdc', .9), g, seg=5); rod((-.055, 0, 0), (-.02, 0, 0), .012, red, g, seg=5)
+    if kind == 'villager' and not crew: import moves_villager; moves_villager.tools(J)
     # legs: draped thigh, knee, calf, a foot of real length
     for s, sd in ((1, 'L'), (-1, 'R')):
         hp = J['hip' + sd] = joint(pel, (0, s * .054, -.03))
@@ -625,10 +628,12 @@ def pool():
 
 # A pose: body lean/turn plus joint angles in degrees. Arms: (swing forward, away from body, turn across body).
 # foot=1 plants the feet instead: gL/gR are ankle positions (ahead, left, lift), tL/tR toes-out, fL/fR heel raised (+) or toes raised (-).
+# sl: how far the right hand has slid up the handle of a villager's tool, ed: which way its edge faces.
+# sf: which way the shield on the left forearm faces (0,0,0: as strapped), su: where its upper end points (0,0,0: along the forearm). lh: how far along a two-handed thing the left hand holds it (ikL). vQ: where the elbow points while the right hand is on the bow string (ikR). lw: a dropped weapon on its way down: how far from its resting place, and tumble in degrees. aa: an arrow in the right hand, pointing this way.
 # armR/armL=1 put the fist on a point oR/oL (ahead, left, height) with the elbow towards vR/vL. pr/py tip and turn the pelvis.
 BASE = dict(pitch=0, roll=0, yaw=0, x=0, y=0, dz=0, sp=4, sy=0, sr=0, pr=0, py=0, head=0, hy=0, hr=0, aR=(14, 20, -30), eR=62, wR=-14, aL=(18, 14, -34), eL=74, wL=0, draw=0, ikR=0, ikL=0, ax=(0, 0, 0), tw=(0, 0, 0, 0),
             hL=(4, 5), hR=(-4, 5), kL=4, kR=6, loose=0, foot=0, gL=(.02, .07, 0), gR=(-.02, -.07, 0), tL=6, tR=6, fL=0, fR=0,
-            armR=0, armL=0, oR=(.2, -.2, .8), oL=(.2, .1, .8), vR=(-.5, -.5, -1), vL=(-.2, .5, -1))
+            sf=(0, 0, 0), su=(0, 0, 0), sl=0, ed=(0, 0, 0), lh=LHOLD, lw=(0, 0, 0, 0), vQ=(-1, -.8, .35), aa=(0, 0, 0), armR=0, armL=0, oR=(.2, -.2, .8), oL=(.2, .1, .8), vR=(-.5, -.5, -1), vL=(-.2, .5, -1))
 
 
 def P(**k):
@@ -763,12 +768,14 @@ for _k in SETS: SETS[_k] = [(n, c, it if it is not None else SETS[_k][0][2], q) 
 
 
 TIMES = {}      # unit: length in seconds of an animation that differs from the game's usual one, as {'attack': .8, 'guard': 1.2}
+TWIN = {}       # unit: {frame: an earlier frame with the very same picture}; it is rendered and stored once, so holds and back-and-forth loops cost nothing
 
 
 def frames_of(kind): return [(n, i, c, it, q) for n, c, it, q in SETS[kind] for i in range(c)]
 
 
 def frame_pose(kind, anim, i, n, keys):
+    if callable(keys): return keys(i, n)      # movements of the unit's own, see moves_*.py
     kind = KIN.get(kind, kind)
     if anim == 'idle':
         if kind == 'spearman': return P(**STAND, armR=1, oR=(.13, -.235, .655), vR=(-.5, -.5, -1), ax=SPEAR_UP, **SHIELD)
@@ -851,30 +858,39 @@ def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
         if J['kind'] == 'archer': z = Vector((-1, 0, 0))
         else: z = face.inverted() @ (ha.parent.matrix_world.to_3x3().normalized() @ Vector((0, 0, 1)))       # the fist stays in line with the forearm
         if abs(z.dot(x)) > .9: z = Vector((-x.z, 0, x.x)) if x.x > 0 else Vector((x.z, 0, -x.x))
-        if J['kind'] == 'villager': z = Vector((-x.z, 0, x.x))                   # the cutting edge leads the swing
+        if J['kind'] == 'villager': z = -Vector(p['ed']) if any(p['ed']) else Vector((-x.z, 0, x.x))                   # the cutting edge leads the swing
+        if J['kind'] == 'villager' and item: J['items'][item].location.x = -p['sl']
         y = z.cross(x).normalized(); z = x.cross(y)
         ha.rotation_euler = (ha.parent.matrix_world.to_3x3().normalized().inverted() @ face @ Matrix((x, y, z)).transposed()).to_euler()
     if p['ikR'] > .5:
         bpy.context.view_layer.update()
         z = NOCK if p['draw'] > .75 else .24
-        reach(J, 'R', J['items']['bow'].matrix_world @ Vector((0, 0, z)), face @ Vector((-1, -.8, .35)))
+        reach(J, 'R', J['items']['bow'].matrix_world @ Vector((0, 0, z)), face @ Vector(p['vQ']))
     if p['ikL'] > .5 and item:
         bpy.context.view_layer.update()
-        reach(J, 'L', J['items'][item].matrix_world @ Vector((LHOLD, 0, 0)), face @ Vector(p['vL']))
+        reach(J, 'L', J['items'][item].matrix_world @ Vector((p['lh'], 0, 0)), face @ Vector(p['vL']))
+    if J.get('shield'):      # the forearm turns under the shield, up to a point
+        bpy.context.view_layer.update(); q = Matrix.Identity(3)
+        if any(p['sf']): v = J['elL'].matrix_world.to_3x3().normalized().inverted() @ face @ Vector(p['sf']); q = Matrix.Rotation(max(-R(100), min(R(100), math.atan2(-v.x, v.y))), 3, 'Z')
+        if any(p['su']): y = Vector(p['sf']).normalized(); u = Vector(p['su']); x = (u - y * u.dot(y)).normalized(); q = J['elL'].matrix_world.to_3x3().normalized().inverted() @ face @ Matrix((x, y, x.cross(y))).transposed()
+        J['shield'].location = Vector((0, 0, -.105)) + q @ Vector((0, .038, 0)); J['shield'].rotation_euler = q.to_euler()
+    if J.get('arrow') and any(p['aa']): bpy.context.view_layer.update(); J['arrow'].rotation_euler = (J['handR'].matrix_world.to_3x3().normalized().inverted() @ face @ Vector(p['aa']).to_track_quat('X', 'Z').to_matrix()).to_euler()
     # what shows: flesh or bones, item in the hand or on the ground
     rot = i if anim == 'rot' else -1; loose = p['loose'] > .5
     for o in J['meshes']: o.hide_render = (o.name in J['bones']) != (rot >= 3) and not (rot == 3 and o.name in J['rags'])
+    for o in J['arrow'].children if J.get('arrow') else (): o.hide_render = not any(p['aa']) or rot >= 3
     for n, g in J['items'].items():
         for o in g.children: o.hide_render = loose or n != item or rot >= 3
     if J['strings'] and not loose:
         q = 0 if p['draw'] < .25 else 1 if p['draw'] < .75 else 2
         for k, st in enumerate(J['strings']):
             for o in st: o.hide_render = k != q
+    if J.get('after'): J['after'](J, p, d, anim, i, item)
     for o in J['loose'].children: o.hide_render = not loose or rot == 4
     q = Matrix.Rotation(R(-45 * d), 4, 'Z')
     off = q @ Vector((*at[:2], 0)) if at else Vector()
     if at: J['root'].location = off
-    J['loose'].location = off + q @ Vector((.20, -.58, .03)); J['loose'].rotation_euler = (R(88), 0, R(-45 * d + 28))
+    J['loose'].location = off + q @ (Vector((.20, -.58, .03)) + Vector(p['lw'][:3])); J['loose'].rotation_euler = (Matrix.Rotation(R(-45 * d + 28), 3, 'Z') @ Matrix.Rotation(R(p['lw'][3]), 3, 'Y') @ Matrix.Rotation(R(88), 3, 'X')).to_euler()
     bpy.context.view_layer.update()
     low = min((J['co'][o.name] @ np.array(o.matrix_world)[2]).min() for o in J['meshes'] if o.name not in J['skipz'] and not o.hide_render)
     if not seat and p['pitch'] < -75: low = max(low, J['spine'].matrix_world.translation.z - .105)     # a fallen body lies on its back, not propped up on its quiver or pouch
@@ -884,3 +900,8 @@ def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
     c = J['spine'].matrix_world @ Vector((0, 0, .10))
     pl.location = (c.x, c.y, .004); pl.rotation_euler = (0, 0, R(-45 * d)); pl.scale = (max(r, .01),) * 3
     for o in [pl, *pl.children]: o.hide_render = not r
+
+
+# ------------------------------------------------------------------ movements of each unit's own
+import moves_foot
+import moves_villager

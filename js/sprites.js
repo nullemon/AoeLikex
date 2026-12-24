@@ -6,7 +6,7 @@ import { LOOK } from './looks.js';
 
 const BASE = 'assets/sprites/';
 const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
-const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe' }; // looping villager work -> frames in the sheet
+const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap' }; // looping villager work -> frames in the sheet
 // A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
 const FALL = 0.8;
 const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
@@ -167,28 +167,38 @@ export class Sprites {
     const row = m.dirs.indexOf(d);
     let name = anim;
     if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
-    else if (WORK[anim]) name = m.anims[WORK[anim]] ? WORK[anim] : anim === 'hoe' && m.anims.forage ? 'forage' : 'attack';
+    else if (WORK[anim]) name = m.anims[WORK[anim]] ? WORK[anim] : (anim === 'hoe' || anim === 'reap') && m.anims.forage ? 'forage' : 'attack';
     const times = m.times || {}, id = u ? u.id : 0;
     if (anim === 'attack') {
       if (m.anims.fight) name = 'fight'; else if (m.anims.attack2 && u && (u.blow + id) % 2) name = 'attack2';
       if (t >= (times[name] || 0.55)) { name = m.anims.guard ? 'guard' : 'idle'; t -= times.attack || 0.55; }
     }
     if (anim === 'guard' && !m.anims.guard) name = 'idle';
-    if (u && m.anims.hurt && (name === 'guard' || name === 'idle') && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
+    const laden = u && u.carry && u.carry.n >= 1 && m.heads; // a load on his head
+    if (anim === 'build' && m.anims.build2 && id % 2) name = 'build2';
+    else if (laden && anim === 'walk') name = 'haul';
+    else if (name === 'idle' && m.anims.idle3 && !laden && id % 3 && (t > 2 || now < 9)) name = 'idle' + (id % 3 + 1); // men at rest do not all stand alike
+    if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const [start, count] = m.anims[name] || m.anims.idle;
     let f = 0;
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
-    else if (name === 'idle' || name === 'guard') f = Math.floor(((t + id * 0.37) / (times[name] || (name === 'idle' ? 2.8 : 1.2))) * count) % count;
+    else if (name.startsWith('idle') || name === 'guard') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / (times[name] || (name === 'guard' ? 1.2 : 2.8))) * count) % count;
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7)) % count;
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
       const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f];
-      return { img: this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot'), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel };
+      return { img: this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot'), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
+  }
+  // What a villager carries on his head, seen from the same side as he is.
+  headLoad(u, row) {
+    const m = this.man.units[u.type], k = ['food', 'wood', 'stone', 'iron'].indexOf(u.carry.res);
+    const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + m.anims.load[0] + k];
+    return { img: this.tintFrame(part ? m.files[part] : m.file, u.owner, sx, sy, sw, sh, m.pixel, true), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   decays(type) { return !!this.man.units[type].anims.rot; }
   // height of a unit above its feet, for health bars
@@ -219,6 +229,7 @@ export class Sprites {
     return l.length ? l : [Object.keys(this.man.buildings).find((k) => k.startsWith(type + '_a')) || 'tower'];
   }
   building(type, owner, variant = 0, age = this.ages[owner] || 1) {
+    if (owner === 0 && this.risen !== age && this.whole) this.fetchRises(age);
     const looks = this.looks(type, age);
     const m = this.man.buildings[looks[variant % looks.length]], img = this.tint(m.file, owner, m.pixel);
     if (m.frames) { // a wall: one picture for each way its neighbours can stand (1: west, 2: east, 4: north, 8: south, added up)
@@ -233,6 +244,41 @@ export class Sprites {
     if (!m || !this.raw[m.file]) return null;
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(m.frames.length - 1, Math.floor((r.t / COLLAPSE) * m.frames.length))];
     return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
+  }
+  // Pictures of the building site (tools/blender/rise.py) come when they are first needed, those of one age together.
+  fetchRises(age) {
+    this.risen = age;
+    const all = this.man.rises || {}, old = (k) => (k.match(/_a(\d)$/) || [0, 1])[1];
+    for (const k in all) if (+old(k) === age || k.startsWith('mend')) this.fetchRise(all[k]);
+  }
+  fetchRise(m) {
+    if (this.raw[m.file] || m.asked) return;
+    m.asked = true;
+    const img = new Image(); img.onload = () => { this.raw[m.file] = img; }; img.onerror = () => { m.asked = false; }; img.src = BASE + m.file;
+  }
+  // How far a building has come, as the number of a picture: -1 while its pictures are still loading.
+  riseStage(e, look) {
+    const age = e.style || this.ages[e.owner] || 1, looks = this.looks(e.type, age), m = (this.man.rises || {})[looks[look % looks.length]];
+    if (!m) return -1;
+    if (!this.raw[m.file]) { this.fetchRise(m); return -1; }
+    const n = m.per || m.frames.length, from = { 2: [0, 0.45], 4: [0, 0.1, 0.36, 0.68], 6: [0, 0.06, 0.24, 0.43, 0.62, 0.81] }[n];
+    let k = 0;
+    while (k < n - 1 && e.progress >= from[k + 1]) k++;
+    return k;
+  }
+  // per: a wall has its stages for each of the 16 ways its neighbours can stand, one after the other
+  rise(e, look, stage) {
+    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = this.man.rises[looks[look % looks.length]];
+    return m && this.raw[m.file] ? this.site(m, e.owner, m.per ? (look % 16) * m.per + stage : stage) : null;
+  }
+  // The bit of scaffolding that stands against a building while it is mended.
+  mend(e) {
+    const m = (this.man.rises || {})['mend' + (e.w && e.w !== e.h ? (e.w > e.h ? 'x' : 'y') : e.size)];
+    return m && this.raw[m.file] ? this.site(m, e.owner, 0) : null;
+  }
+  site(m, owner, n) {
+    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n, m.frames.length - 1)];
+    return { img: this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.man.nodes['tree' + k] ? k : e.variant; } // js/flora.js
   node(e) {

@@ -16,7 +16,8 @@ export class Game {
     this.difficulty = difficulty;
     this.rnd = mulberry32(saved ? saved.luck : seed * 7 + 3);
     if (this.mission) size = MAP_SIZE;
-    this.map = new GameMap(size, seed, this.mission && this.mission.land);
+    this.map = new GameMap(size, seed, this.mission && this.mission.land, !!this.mission);
+    size = this.map.size;
     const n = size * size;
     this.ents = [];
     this.byId = new Map();
@@ -41,7 +42,7 @@ export class Game {
     else this.map.starts.forEach((s, p) => {
       this.addBuilding('town', p, s.x - 2, s.y - 2, true);
       const spots = [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]];
-      for (let k = 0; k < 4; k++) this.addUnit('villager', p, s.x + spots[k][0] + 0.5, s.y + spots[k][1] + 0.5);
+      for (let k = 0; k < 4; k++) Object.assign(this.addUnit('villager', p, s.x + spots[k][0] + 0.5, s.y + spots[k][1] + 0.5), { dir: [0, 7, 3, 1][k] });
       this.addUnit('spearman', p, s.x + spots[4][0] + 0.5, s.y + spots[4][1] + 0.5);
     });
     this.updateFog();
@@ -523,7 +524,7 @@ export class Game {
     if (reach) {
       u.path = null;
       this.face(u, t.x - u.x + 0.01, t.y - u.y);
-      this.setAnim(u, farm ? 'hoe' : { wood: 'chop', stone: 'mine', iron: 'mine', food: 'forage' }[o.res]);
+      this.setAnim(u, farm ? (t.amount < t.def.food / 2 ? 'reap' : 'hoe') : { wood: 'chop', stone: 'mine', iron: 'mine', food: 'forage' }[o.res]);
       if (!u.carry || u.carry.res !== o.res) u.carry = { res: o.res, n: 0 };
       const take = Math.min(GATHER_RATE[o.res] * dt, t.amount);
       t.amount -= take; u.carry.n += take;
@@ -692,7 +693,7 @@ export class Game {
       sx: src.x, sy: src.y, sz: src.kind === 'building' ? 1.6 : 0.8, x: src.x, y: src.y, z: 1,
       tx: t.x, ty: t.y, id: t.id, t: 0, dur: Math.max(0.12, d / 13), def, owner: src.owner, srcId: src.id,
     });
-    this.events.push({ type: 'shoot', x: src.x, y: src.y });
+    this.events.push({ type: 'shoot', x: src.x, y: src.y, many: src.kind === 'building' });
   }
   updateProjectiles(dt) {
     for (const p of this.projectiles) {
@@ -725,7 +726,8 @@ export class Game {
     t.hp -= dmg;
     if (t.def.flees && t.hp < t.maxHp * 0.25) { t.hp = t.maxHp * 0.25; t.fled = true; t.order = null; t.path = null; } // a king who withdraws rather than die; see missions.js
     t.lastHit = this.time;
-    if (t.kind === 'unit') this.events.push({ type: 'bleed', x: t.x, y: t.y, sx: src?.x, sy: src?.y, big: t.def.cls === 'elephant', dead: t.hp <= 0 });
+    if (t.kind === 'unit') this.events.push({ type: 'bleed', x: t.x, y: t.y, sx: src?.x, sy: src?.y, big: t.def.cls === 'elephant', dead: t.hp <= 0,
+      by: src?.type, from: src?.id, blow: src?.blow, on: t.type, dir: t.dir, high: t.def.cls === 'cav' || t.def.cls === 'chariot', shot: !!(def.projectile || !def.cls), splash: scale < 1 });
     if (!t.alertT || this.time - t.alertT > 12) {
       t.alertT = this.time;
       this.events.push({ type: 'attacked', owner: t.owner, x: t.x, y: t.y, building: t.kind === 'building' });
@@ -754,7 +756,7 @@ export class Game {
       this.players[e.owner].pop -= e.def.pop;
       this.stats[e.owner].lost++;
       this.corpses.push({ type: e.type, owner: e.owner, x: e.x, y: e.y, dir: e.dir, t: 0 });
-      this.events.push({ type: 'death', x: e.x, y: e.y, owner: e.owner });
+      this.events.push({ type: 'death', x: e.x, y: e.y, owner: e.owner, cls: e.def.cls });
     } else if (e.kind === 'building') {
       this.stand(e, false);
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);

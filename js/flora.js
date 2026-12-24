@@ -65,11 +65,12 @@ export function flora(map) {
   };
   const by = (f, r, lo, hi) => (x, y) => { const n = count(f, Math.floor(x), Math.floor(y), r); return n >= lo && n <= hi; }, edge = by(wood, 1, 0, 0), seen = (x, y) => !count(wood, Math.floor(x) + 2, Math.floor(y) + 2, 1) && ![0, 1].some((q) => [1, 2, 3].some((p) => map.inside(x + p | 0, y + p + q | 0) && (wood[(y + p + q | 0) * N + (x + p | 0)] || wood[(y + p | 0) * N + Math.min(N - 1, x + p + q | 0)]))), shade = (x, y) => seen(x, y) && by(wood, 2, 1, 9)(x, y); // near a wood, but not hidden behind it
   // How far from the straight ways between the halls and the fords, where most people walk.
-  const ways = map.starts.slice(0, 2).flatMap((s) => (map.land.fords || [-40, 0, 40]).map((f) => [s.x, s.y, (N + f) / 2, (N - f) / 2]));
+  const ways = map.starts.slice(0, 2).flatMap((s) => map.fords.map((q) => [s.x, s.y, q.x, q.y]));
   const off = (x, y) => Math.min(...ways.map(([a, b, c, d]) => { const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t); }));
   // Steps to the water, on the bank that faces us.
   for (const w of [-22, 22, -58, 56]) {
-    for (let s = N - 12; s < N + 10; s++) { const i = Math.round((s + w) / 2), j = s - i; if (map.inside(i, j) && wet[j * N + i]) {
+    const at = map.fords.length && !map.battle ? Math.round(w * 0.34) : 0; // the river runs slantwise in an open match
+    for (let s = N - 12 + at; s < N + 10 + at; s++) { const i = Math.round((s + w) / 2), j = s - i; if (map.inside(i, j) && wet[j * N + i]) {
       if (T[j * N + i] === T_WATER && open(i - 1.5, j - 1.5, 1) && open(i - 2.5, j - 0.5, 0) && open(i - 0.5, j - 2.5, 0)) {
         const x = i + 0.05, y = j + 0.05; put('ghat', x, y, 2, true); // with a shelter and a lamp on its platform
         marks.push({ name: 'pavilion', x: x - 1.87, y: y - 0.83, still: true }, { name: 'lamp', x: x - 0.60, y: y - 1.94, still: true });

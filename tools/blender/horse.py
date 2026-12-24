@@ -1,4 +1,4 @@
-"""The horse: flesh, tack, skeleton and gaits. Faces +X.
+"""The horse: flesh, tack, skeleton and gaits. Faces +X. How ridden horses move is in moves_horse.py.
 
 The flesh is one seamless skin. Rough muscle shapes are fused into a single surface, painted, and bent by the joints
 like real skin, so shoulders, knees and hocks have no gaps or balls. All sizes below are for a horse one unit tall at
@@ -236,10 +236,10 @@ class Beast:
     # -------------------------------------------------------------- joints and skin
     def add(self, name, parent, at): self.J[name] = (parent, at, joint(self.J[parent][2], at))
 
-    def set_angles(self, legs, neck=0, head=0, tail=0, spread=None, side=0):
+    def set_angles(self, legs, neck=0, head=0, tail=0, spread=None, side=0, swish=0):
         """Every joint's turn as (sideways roll, forward pitch, sideways bend)."""
         a = self.ang = {k: (0, 0, 0) for k in self.J}; spread = spread or {}
-        a.update(neck=(0, neck, side), head=(0, head, side * .3), tail=(0, -tail, 0), tail1=(0, -tail * .15, 0), tail2=(0, -tail * .15, 0))
+        a.update(neck=(0, neck, side), head=(0, head, side * .3), tail=(swish * .5, -tail, 0), tail1=(swish * .7, -tail * .15, 0), tail2=(swish, -tail * .15, 0))
         for n, (js, rest) in self.legs.items():
             for k, (g, r) in enumerate(zip(tuple(legs.get(n, ())) + (0,) * 4, rest)): a[n + str(k)] = (spread.get(n, 0) if k == 0 else 0, g + r, 0)
         for k, (x, y, z) in a.items():
@@ -318,15 +318,16 @@ class Beast:
 
     # -------------------------------------------------------------- parts fixed to the head, and the bones
     def tack(self):
-        hd = self.head; dark = mat('#0d0908', .35)
+        hd = self.head; self.ears = {}; dark = mat('#0d0908', .35)
         P0 = Vector((POLL[0], 0, POLL[1])); at = lambda s, f, y=0: (onhead(s, f, y) - P0) * H
         C = self.flesh.data.color_attributes['col'].data; v = self.skins[0][1][:, :3] / H; k = int(np.argmin(((v - np.array(onhead(.02, .06, .02))) ** 2).sum(1))); c = C[k].color; m = bpy.data.materials.new('ear'); m.use_nodes = True
         b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = .7
         for y in (1, -1):
             a, e = at(-.012, .035, y * .030), at(-.085, .062, y * .042); u = (e - a).normalized(); s = u.cross(Vector((0, 1, 0))).normalized(); w = Vector((0, 1, 0)); vv = []
             for t, r in ((0, .017), (.25, .023), (.55, .021), (.82, .012), (1, .001)): vv += [a + (e - a) * t + (s * r * .75 * math.cos(g) + w * r * math.sin(g)) * H for g in (2 * math.pi * q / 8 for q in range(8))]
-            mesh(vv, [(i * 8 + q, i * 8 + (q + 1) % 8, i * 8 + 8 + (q + 1) % 8, i * 8 + 8 + q) for i in range(4) for q in range(8)], m, hd)
-            rod(a + (e - a) * .2 - s * .009 * H + HN * .008 * H, a + (e - a) * .75 + HN * .012 * H, .010 * H, dark, hd, .003, 6)
+            j = joint(hd, a); self.ears[y] = j; o = Vector(a)
+            mesh([q - o for q in vv], [(i * 8 + q, i * 8 + (q + 1) % 8, i * 8 + 8 + (q + 1) % 8, i * 8 + 8 + q) for i in range(4) for q in range(8)], m, j)
+            rod((e - a) * .2 - s * .009 * H + HN * .008 * H, (e - a) * .75 + HN * .012 * H, .010 * H, dark, j, .003, 6)
             ball(.0135 * H, dark, hd, at(.092, .036, y * .058), seg=10); ball(.0075 * H, dark, hd, at(.362, .020, y * .037), (1, .6, 1.3), seg=8)
         rnd_ = lambda s, f, b, w, n=24: [at(s, (f + b) / 2 + (f - b) / 2 * math.sin(a), w * math.cos(a)) for a in (2 * math.pi * q / n for q in range(n))]
         T, B = Kit(), Kit(); D = DYE; band = lambda a, b, k: lambda t: a if int(t * k) % 2 else b; hue = D['saffron'] if self.white else D['madder']; alt = D['teal'] if self.white else D['turmeric']
@@ -450,10 +451,11 @@ class Beast:
         for k in (0, 14): self.gear.append(tube([q[k] for q in r], .008, gold, self.head, seg=5))
         for q in (.13, .19, .25): self.gear.append(ball(.016, gold, self.head, (onhead(q, .072) - P0) * H, seg=8))
 
-    def pose(self, legs, pitch=0, roll=0, neck=0, head=0, tail=0, y=0, z=0, spread=None, side=0):
-        """spread: sideways lift of each leg; side: sideways bend of the neck."""
-        self.body.rotation_euler = (R(roll), R(pitch), 0); self.body.location = (0, y, self.zc + z)
-        self.set_angles(legs, neck, head, tail, spread, side); M = {k: m @ self.bind[k] for k, m in self.chain().items()}
+    def pose(self, legs, pitch=0, roll=0, neck=0, head=0, tail=0, y=0, z=0, spread=None, side=0, x=0, yaw=0, swish=0, ears=(0, 0)):
+        """spread: sideways lift of each leg; side: sideways bend of the neck; x, y, z: the body moved ahead, left, up; swish: tail to one side; ears: how far left and right lie back."""
+        self.body.rotation_euler = (R(roll), R(pitch), R(yaw)); self.body.location = (x, y, self.zc + z)
+        for s, e in zip((1, -1), ears): self.ears[s].rotation_euler = (0, R(-e), R(s * e * .35))
+        self.set_angles(legs, neck, head, tail, spread, side, swish); M = {k: m @ self.bind[k] for k, m in self.chain().items()}
         for o, v, names, W in self.skins:
             p = sum(w[:, None] * (v @ M[k][:3].T) for k, w in zip(names, W)); o.data.vertices.foreach_set('co', p.ravel()); o.data.update(); self.co[o.name] = np.c_[p, v[:, 3]]
 

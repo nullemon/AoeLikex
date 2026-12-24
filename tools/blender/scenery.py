@@ -11,6 +11,10 @@ pa.team_of = lambda rgb: np.zeros(rgb.shape[:-1], bool)      # nothing here wear
 def shade(c, k): return [x * k for x in c]
 
 
+LEAVES = {}      # name of a leaf mesh -> the normal its shading was worked out with (None: plain leaves); stages.py turns both when a tree falls
+FRUIT = []       # names of the fruit, so that stages.py can pick them
+
+
 SUN, EYE = Vector((-.233, -.50, .833)), Vector((.612, -.612, .5))
 
 
@@ -22,7 +26,7 @@ def foliage(clumps, greens, L=.075, wide=.5, blades=7, dens=1., droop=.35, floor
     ext = max(max(abs(c[0] - mid.x), abs(c[1] - mid.y)) + c[3] for c in clumps); base = tones[0]
     for x, y, z, r, *fl in clumps:
         fl = fl[0] if fl else .75; c = Vector((x, y, z))
-        if core and r > .2: ball(r * core, dark, None, c - UP * r * .06, (1, 1, fl), seg=12)
+        if core and r > .2: LEAVES[ball(r * core, dark, None, c - UP * r * .06, (1, 1, fl), seg=12).name] = None
         mass = rnd.uniform(.86, 1.14); hue = rnd.uniform(-1, 1); q1, q2, q3 = (rnd.uniform(0, 6.28) for _ in range(3))
         n = int(dens * 28 * (r / L) ** 2 / blades * (wide / .5) ** -.5) + 5
         for i in range(n):
@@ -42,7 +46,7 @@ def foliage(clumps, greens, L=.075, wide=.5, blades=7, dens=1., droop=.35, floor
                 if sd.length < .01: continue
                 sd = sd.normalized() * ln * wide * .5; i0 = len(V); w_ = .30 if heart else .45; V += [st + o * ln * (.10 if heart else 0), st + o * ln * w_ + sd, st + o * ln * (1.25 if heart else 1), st + o * ln * w_ - sd]; N += [nr] * 4
                 F.append((i0, i0 + 1, i0 + 2, i0 + 3) if sd.cross(o).dot(EYE) > 0 else (i0 + 3, i0 + 2, i0 + 1, i0)); g = lit * rnd.uniform(.86, 1.14); C += [shade(tone, g * .72), shade(tone, g), shade(tone, g * 1.18), shade(tone, g)]
-    ob = mesh(V, F, mat('#ffffff', .75, vcol=True), cols=C); ob.data.normals_split_custom_set_from_vertices(N); return ob
+    ob = mesh(V, F, mat('#ffffff', .75, vcol=True), cols=C); ob.data.normals_split_custom_set_from_vertices(N); LEAVES[ob.name] = N; return ob
 
 
 def bark(col, noise=.45): return mat(col, .95, noise=noise, scale=18, bump=1., grain=(1.8, 1.8, .22))
@@ -124,7 +128,7 @@ def palmyra():
             V += [b, b + u * r2 * .60 - w * hw + f * .6, b + u * r2 * .60 + nrm * .022 + f * .6, b + u * r2 * .60 + w * hw + f * .6, b + u * r2 + f * .7 - tip]
             F += [(i0, i0 + 1, i0 + 2), (i0, i0 + 2, i0 + 3), (i0 + 1, i0 + 4, i0 + 2), (i0 + 2, i0 + 4, i0 + 3)]
             lit = (.95 if old else .52 + .55 * max(0, math.sin(e) * .5 + .5)) * rnd.uniform(.80, 1.14); tn = mixed(tone, dry[0], .5) if not old and rnd.random() < .07 else tone; C += [shade(tn, lit * .5), shade(tn, lit * .75), shade(tn, lit * 1.15), shade(tn, lit * .62), shade(tn, lit * 1.35)]
-    mesh(V, F, mat('#ffffff', .6, vcol=True), cols=C, smooth=False)
+    LEAVES[mesh(V, F, mat('#ffffff', .6, vcol=True), cols=C, smooth=False).name] = None
     nut = mat('#40311c', .45)
     for k in range(12): a = k * .55; ball(.052, nut, None, top + Vector((.17 * math.cos(a), .17 * math.sin(a), -.08 - .09 * (k % 2))), seg=9)
 
@@ -134,7 +138,7 @@ def fruits(cl, col, r, n, face=60, long=1.25, stem=.03, low=-.5, high=.45, out=.
     ms = [mat(c, .4) for c in col]
     for x, y, z, q, *f in cl:
         for k in range(n):
-            a = R(-45 + rnd.uniform(-face, face)); h = rnd.uniform(low, high); s = math.sqrt(1 - h * h); w = q * 1.06 + r * out; ball(r * rnd.uniform(.88, 1.12), rnd.choice(ms), None, (x + math.cos(a) * s * w, y + math.sin(a) * s * w, z + h * w * .78 - stem), (1, 1, long), seg=9)
+            a = R(-45 + rnd.uniform(-face, face)); h = rnd.uniform(low, high); s = math.sqrt(1 - h * h); w = q * 1.06 + r * out; FRUIT.append(ball(r * rnd.uniform(.88, 1.12), rnd.choice(ms), None, (x + math.cos(a) * s * w, y + math.sin(a) * s * w, z + h * w * .78 - stem), (1, 1, long), seg=9).name)
 
 
 def mango():
@@ -232,7 +236,7 @@ def fronds(top, fans, ln, leaf, tones, dry, sag=.55, n=20, stalk='#8a8a4c', wide
             for s in (-1, 1):
                 d = (side * s * .80 + fw * .55 + up * vee - UP * (.35 * t + (.5 if old else 0))).normalized(); q = p + d * w - UP * w * .22; mid_ = p + d * w * .5 + up * .01; b = fw * wide; i0 = len(V); V += [p - b * .5, mid_ - b, q, mid_ + b, p + b * .5]; F.append((i0, i0 + 1, i0 + 2, i0 + 3, i0 + 4))
                 nr = up * .8 + side * s * -.3; lit = (.50 + .62 * max(0, nr.normalized().dot(SUN)) + .10 * t) * rnd.uniform(.80, 1.16) * (.85 if e < 0 else 1); C += [shade(tone, lit * k) for k in (.6, .85, 1.3, 1.05, .7)]
-    mesh(V, F, mat('#ffffff', .55, vcol=True), cols=C, smooth=False)
+    LEAVES[mesh(V, F, mat('#ffffff', .55, vcol=True), cols=C, smooth=False).name] = None
 
 
 def datepalm():
@@ -274,8 +278,9 @@ def ashoka():
 
 
 # ------------------------------------------------------------------ rock
-def rock(size, at, colour, cuts=13, turn=0., lean=(0, 0), rough=.012, fine=.034):
-    """A block split by random flat planes, then weathered: pitted faces, open cracks, worn pale edges. colour(p, n) gives the paint."""
+def rock(size, at, colour, cuts=13, turn=0., lean=(0, 0), rough=.012, fine=.034, broken=(), fresh=None):
+    """A block split by random flat planes, then weathered: pitted faces, open cracks, worn pale edges. colour(p, n) gives the paint.
+    broken: planes (point, normal) where pickaxes have taken a piece off; those faces are ragged and painted by `fresh`."""
     sx, sy, sz = size; bm = bmesh.new(); bmesh.ops.create_cube(bm, size=2)
     def cut(co, no):
         g = bm.verts[:] + bm.edges[:] + bm.faces[:]; e = bmesh.ops.bisect_plane(bm, geom=g, plane_co=co, plane_no=no, clear_outer=True)['geom_cut']
@@ -286,21 +291,28 @@ def rock(size, at, colour, cuts=13, turn=0., lean=(0, 0), rough=.012, fine=.034)
     c, s = math.cos(turn), math.sin(turn)
     for v in bm.verts:
         x, y, z = v.co.x * sx, v.co.y * sy, (v.co.z + .55) / 1.5 * sz; v.co = Vector((x * c - y * s + z * lean[0] + at[0], x * s + y * c + z * lean[1] + at[1], z))
-    cut(Vector((0, 0, .004)), Vector((0, 0, -1)))
+    cut(Vector((0, 0, .004)), Vector((0, 0, -1))); new = bm.faces.layers.int.new('new')
+    for co, no in broken:
+        old = set(bm.faces); cut(Vector(co), Vector(no).normalized())
+        for f in bm.faces:
+            if f not in old and f.normal.dot(Vector(no).normalized()) > .95: f[new] = 1
+    if not bm.faces: bm.free(); return None
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     for _ in range(7):
         e = [x for x in bm.edges if x.calc_length() > fine]
         if not e: break
         bmesh.ops.subdivide_edges(bm, edges=e, cuts=1); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
-    bm.normal_update(); big = max(size); tint = {}
+    bm.normal_update(); big = max(size); tint = {}; hit = {v: all(f[new] for f in v.link_faces) for v in bm.verts}
     for v in bm.verts:
         n = v.normal; q = v.co * (2.6 / big ** .5); bend = max([(f.normal - n).length for f in v.link_faces] or [0])
         joint = abs(pn.noise(Vector((q.x + q.z * .3, q.y - q.z * .3, q.z * .7)))); crack = max(0, 1 - joint / .045); pit = pn.fractal(v.co * 11, .8, 2.1, 3)
         tint[v] = (1 + min(.38, bend * .8)) * (1 - .62 * crack) * (1 + .10 * pit)
+        if hit[v]:      # a break is stepped, with sharp dark chinks
+            chip = pn.cell(v.co * 9) ; tint[v] = 1 + .20 * chip - .55 * crack; v.co = v.co + n * (.022 * chip - .02 * crack) * min(1, big * 3); continue
         if v.co.z > .01: v.co = v.co + n * (pit * rough - crack * .03 * min(1, big * 2) - bend * .012)
     bm.normal_update(); V, F, C = [], [], []
     for f in bm.faces:
-        i0 = len(V); V += [v.co.copy() for v in f.verts]; F.append((i0, i0 + 1, i0 + 2)); C += [shade(colour(v.co, f.normal), tint[v]) for v in f.verts]
+        i0 = len(V); V += [v.co.copy() for v in f.verts]; F.append((i0, i0 + 1, i0 + 2)); C += [shade((fresh if f[new] else colour)(v.co, f.normal), tint[v]) for v in f.verts]
     bm.free(); return mesh(V, F, mat('#ffffff', .9, noise=.18, scale=16, vcol=True), cols=C, smooth=False)
 
 
@@ -343,6 +355,7 @@ def iron():
 
 
 T = dict(node=True, side=170, colours=48)
-if __name__ == '__main__': run({'tree0': dict(T, fn=sal, up=200), 'tree1': dict(T, fn=banyan, up=190), 'tree2': dict(T, fn=palmyra, up=200), 'tree3': dict(T, fn=mango), 'tree4': dict(T, fn=sal, up=200, seed=21), 'tree5': dict(T, fn=banyan, up=190, seed=33), 'berry': dict(T, fn=bush),
-                            'tree6': dict(T, fn=bamboo, up=190), 'tree7': dict(T, fn=lambda: bamboo(20, 2.3), up=190, seed=9), 'tree8': dict(T, fn=peepal, up=200, side=190), 'tree9': dict(T, fn=neem, up=180), 'tree10': dict(T, fn=palash, up=170),
-                            'tree11': dict(T, fn=datepalm, up=190), 'tree12': dict(T, fn=coconut, up=220, side=200), 'tree13': dict(T, fn=ashoka, up=180), 'tree14': dict(T, fn=palash, up=170, seed=15), 'stone': dict(T, fn=stone), 'iron': dict(T, fn=iron)})
+KINDS = {'tree0': dict(T, fn=sal, up=200), 'tree1': dict(T, fn=banyan, up=190), 'tree2': dict(T, fn=palmyra, up=200), 'tree3': dict(T, fn=mango), 'tree4': dict(T, fn=sal, up=200, seed=21), 'tree5': dict(T, fn=banyan, up=190, seed=33), 'berry': dict(T, fn=bush),
+         'tree6': dict(T, fn=bamboo, up=190), 'tree7': dict(T, fn=lambda: bamboo(20, 2.3), up=190, seed=9), 'tree8': dict(T, fn=peepal, up=200, side=190), 'tree9': dict(T, fn=neem, up=180), 'tree10': dict(T, fn=palash, up=170),
+         'tree11': dict(T, fn=datepalm, up=190), 'tree12': dict(T, fn=coconut, up=220, side=200), 'tree13': dict(T, fn=ashoka, up=180), 'tree14': dict(T, fn=palash, up=170, seed=15), 'stone': dict(T, fn=stone), 'iron': dict(T, fn=iron)}
+if __name__ == '__main__': run(KINDS)

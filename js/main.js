@@ -4,7 +4,7 @@ import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
 import { AGES, PLAYERS, LANDS, wear } from './data.js';
 import { Sprites } from './sprites.js';
-import { Renderer } from './render.js';
+import { Renderer, toScreen } from './render.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
 import { Audio } from './audio.js';
@@ -47,6 +47,8 @@ const app = {
     this.lastAlarm = -99;
     const R = this.renderer;
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
+    R.bits.hear = (name, x, y) => this.audio.play(name, x, y);
+    this.audio.ear = (x, y) => { const [sx, sy] = toScreen(x, y), z = R.cam.zoom; return [(sx - R.cam.x) * z * 2 / R.vw, (sy - R.cam.y) * z * 2 / R.vh, Math.min(1, 0.45 + 0.55 * z)]; };
     R.bits.clear();
     this.renderer.padBottom = $('panel').offsetHeight || 0; this.renderer.padTop = $('top').offsetHeight || 0;
     const king = mission && this.game.ents.find((e) => e.owner === 0 && e.def.hero);
@@ -100,14 +102,17 @@ const app = {
     for (const ev of g.events) {
       const seen = ev.x === undefined || g.visibleAt(ev.x, ev.y);
       switch (ev.type) {
-        case 'bleed': if (seen) R.bits.bleed(ev); break;
-        case 'hit': if (seen) { if (!ev.flesh) R.bits.strike(g, ev); a.play(ev.heavy ? 'heavy' : 'hit'); } break;
-        case 'shoot': if (seen) a.play('shoot'); break;
-        case 'death': if (seen) a.play('death'); break;
-        case 'collapse':
-          if (seen) { R.addEffect({ type: 'dust', x: ev.x, y: ev.y, life: 2.6, r: ev.size * 24 }); a.play('collapse'); }
+        case 'bleed': if (seen) { const n = R.bits.bleed(ev); if (n) a.play(n, ev.x, ev.y); } break;
+        case 'hit':
+          if (seen && !ev.flesh) a.play(R.bits.strike(g, ev), ev.x, ev.y);
+          if (seen && ev.heavy) R.bits.stamp((ev.x + ev.sx * 2) / 3, (ev.y + ev.sy * 2) / 3);
           break;
-        case 'built': if (ev.owner === 0) { a.play('built'); this.ui.dirty = true; } break;
+        case 'shoot': if (seen) a.play('shoot', ev.x, ev.y); break;
+        case 'death': if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : 'death', ev.x, ev.y); break;
+        case 'collapse':
+          if (seen) { R.addEffect({ type: 'dust', x: ev.x, y: ev.y, life: 2.6, r: ev.size * 24 }); a.play('collapse', ev.x, ev.y); }
+          break;
+        case 'built': if (ev.owner === 0) { a.play('built', ev.x, ev.y); this.ui.dirty = true; } break;
         case 'trained': if (ev.owner === 0) a.play('trained'); break;
         case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('alarm'); break;
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;

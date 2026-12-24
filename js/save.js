@@ -3,7 +3,7 @@ import { UNITS, BUILDINGS, NODES, PLAYERS } from './data.js';
 import { Game } from './game.js';
 import { AI } from './ai.js';
 
-const VERSION = 1, KEY = 'age-of-india-save-';
+const VERSION = 2, KEY = 'age-of-india-save-';
 const DEFS = { unit: UNITS, building: BUILDINGS, node: NODES };
 
 const pack = (flags) => { // a map of yes and no, as text: lengths of the runs
@@ -20,7 +20,7 @@ const unpack = (text, flags) => {
 export function freeze(game, ai) {
   const ents = game.ents.filter((e) => !e.dead).map(({ def, sx, sy, z, ...rest }) => rest);
   return JSON.stringify({
-    v: VERSION, at: Date.now(), seed: game.seed, size: game.map.size, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
+    v: VERSION, at: Date.now(), seed: game.seed, size: game.map.area, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
     time: game.time, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v));

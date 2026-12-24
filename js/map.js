@@ -11,10 +11,19 @@ export function mulberry32(a) {
   };
 }
 
+// The land is an upright rectangle on the screen, W tiles to each side of the middle and H up and down, set slantwise into a square grid of W + H tiles.
+// size: tiles along the side of a square of the same area. A battle keeps the measures of its field, with more land around it.
+export function shape(size, battle) {
+  const H = battle ? 70 : Math.round(size * 0.7625), W = battle ? 60 : Math.round(size * 0.656);
+  return { W, H, N: W + H };
+}
+
 export class GameMap {
-  constructor(size, seed, land) {
-    this.land = land || {};
+  constructor(area, seed, land, battle = false) {
+    const { W, H, N: size } = shape(area, battle);
+    this.land = land || {}; this.area = area; this.battle = battle; this.W = W; this.H = H;
     this.size = size;
+    this.off = battle ? (size - area) / 2 : 0; // where the old corner of a battlefield lies in the grid
     const n = size * size;
     this.terrain = new Uint8Array(n);
     this.variant = new Uint8Array(n);
@@ -29,11 +38,20 @@ export class GameMap {
     this._run = 0;
     this.nodes = [];
     this.starts = [];
+    this.out = new Uint8Array(n); // 1 beyond the edge of the land
+    this.near = new Int32Array(n); // the tile itself, or the nearest one on the land
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+      const k = j * size + i, s = i + j + 1 - size, d = i - j;
+      if (Math.abs(s) <= H && Math.abs(d) <= W) { this.near[k] = k; continue; }
+      this.out[k] = 1; this.block[k] = 1;
+      const s2 = Math.max(1 - H, Math.min(H - 1, s)) + size - 1, d2 = Math.max(1 - W, Math.min(W - 1, d)), lim = (v) => Math.max(0, Math.min(size - 1, v >> 1));
+      this.near[k] = lim(s2 - d2) * size + lim(s2 + d2);
+    }
     this.generate(seed);
   }
 
   idx(i, j) { return j * this.size + i; }
-  inside(i, j) { return i >= 0 && j >= 0 && i < this.size && j < this.size; }
+  inside(i, j) { return i >= 0 && j >= 0 && i < this.size && j < this.size && !this.out[j * this.size + i]; }
   // who: the side that wants to pass; its own gates are open to it
   passable(i, j, who = -1) {
     if (i < 0 || j < 0 || i >= this.size || j >= this.size) return false;
@@ -45,12 +63,15 @@ export class GameMap {
   generate(seed) {
     const N = this.size, rnd = mulberry32(seed);
     const used = new Uint8Array(N * N);
-    const wide = N / 72, fords = this.land.fords || (N > 110 ? [-84, -42, 0, 42, 84] : N > 80 ? [-62, -31, 0, 31, 62] : [-40, 0, 40]);
+    const A = this.area, open = !this.battle, wide = N / 72;
+    const fords = this.land.fords || (!open ? [-40, 0, 40] : A > 110 ? [-66, -33, 0, 33, 66] : A > 80 ? [-42, -14, 14, 42] : [-30, 0, 30]);
+    // the middle of the river: in an open match it runs slantwise across the land, between the two kingdoms
+    const bed = (w) => 2.2 * Math.sin(w * 0.13) + 1.2 * Math.sin(w * 0.31 + 1) + (open ? w * 0.34 + 3.5 * Math.sin(w * 0.055) : 0);
+    this.fords = fords.map((f) => ({ f, x: (N + bed(f) + f) / 2, y: (N + bed(f) - f) / 2 })); // the middle of each
     // Terrain: a river across the middle with three fords.
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = this.idx(i, j), d = i + j - (N - 1), w = i - j;
-      const centre = 2.2 * Math.sin(w * 0.13) + 1.2 * Math.sin(w * 0.31 + 1) + (N > 80 ? 4 * Math.sin(w * 0.055 + seed % 6) : 0);
-      const off = Math.abs(d - centre);
+      const off = Math.abs(d - bed(w));
       this.variant[k] = Math.floor(rnd() * 256);
       if (this.land.dry && off <= 3.2) { // the bed of a stream that has no water in this season
         this.terrain[k] = T_DIRT;
@@ -64,12 +85,13 @@ export class GameMap {
         this.terrain[k] = T_GRASS;
       }
     }
-    const inset = N > 110 ? 24 : N > 80 ? 19 : 15, base = { x: N - inset, y: N - inset };
+    const { W, H } = this, u = (0.58 * H - 0.46 * W) / 2, v = (0.58 * H + 0.46 * W) / 2; // you at the lower left, the other kingdom at the upper right
+    const base = open ? { x: Math.round(N / 2 + u), y: Math.round(N / 2 + v) } : { x: A - 15 + this.off, y: A - 15 + this.off };
     this.starts = [base, { x: N - 1 - base.x, y: N - 1 - base.y }];
     const mirror = (i, j) => [N - 1 - i, N - 1 - j];
-    const free = (i, j) => this.inside(i, j) && !used[this.idx(i, j)];
+    const free = (i, j) => this.inside(i, j) && Math.abs(i - j) < this.W - 1 && Math.abs(i + j + 1 - N) < this.H - 1 && !used[this.idx(i, j)];
     const nearBase = (i, j, r) => Math.hypot(i - base.x, j - base.y) < r;
-    const nearFord = (i, j) => fords.some((f) => Math.abs(i - j - f) <= 5) && Math.abs(i + j - (N - 1)) < 12;
+    const nearFord = (i, j) => fords.some((f) => Math.abs(i - j - f) <= 5) && Math.abs(i + j - (N - 1) - bed(i - j)) < 12;
     const put = (type, i, j) => {
       if (!free(i, j)) return false;
       const [mi, mj] = mirror(i, j);
@@ -113,12 +135,12 @@ export class GameMap {
     // The wider map: forests, extra mines and groves on this side, mirrored to the other.
     for (let n = 0; n < Math.round(26 * wide * wide); n++) {
       const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N);
-      if (i + j < N + 3 || nearBase(i, j, 11)) continue;
+      if (i + j - bed(i - j) < N + 3 || nearBase(i, j, 11)) continue;
       blob('tree', i, j, 14 + Math.floor(rnd() * 26));
     }
     for (let n = 0; n < Math.round(7 * wide * wide); n++) {
       const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N);
-      if (i + j < N + 4 || nearBase(i, j, 13)) continue;
+      if (i + j - bed(i - j) < N + 4 || nearBase(i, j, 13)) continue;
       blob(['stone', 'iron', 'berry'][n % 3], i, j, 4 + Math.floor(rnd() * 2));
     }
     // Sprinkle dirt for variety.

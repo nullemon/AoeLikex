@@ -31,16 +31,34 @@ def trim(ground):
     r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x = max(0, (x.min() - pad) / W), min(1, (x.max() + pad) / W); r.border_min_y, r.border_max_y = max(0, (y.min() - pad) / H), min(1, (y.max() + pad) / H)
 
 
+def touch(ground):
+    """What ties a figure to the land. First 1 where some part of it rests on the ground, fading within a pixel or two: feet, hooves, wheels, a fallen body.
+    Then the shadow of its legs, worked out point by point, because so thin a shadow is lost in the small rendered one."""
+    from PIL import ImageFilter
+    sc = bpy.context.scene; m = np.array(sc.camera.matrix_world.inverted()); z0 = ground.location.z; k = max(SW, SH) / sc.camera.data.ortho_scale; near, legs = np.zeros((2, SH, SW), np.uint8)
+    def dot(on, p):
+        u = p @ m[:3, :3].T + m[:3, 3]; on[np.clip((SH / 2 - u[:, 1] * k).astype(int), 0, SH - 1), np.clip((u[:, 0] * k + SW / 2).astype(int), 0, SW - 1)] = 255
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o.hide_render or o == ground or o.data.materials[0].name == 'hole': continue
+        v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); w = np.array(o.matrix_world); p = v.reshape(-1, 3) @ w[:3, :3].T + w[:3, 3]
+        z = p[:, 2:] - z0; q = p[(z < .045)[:, 0]].copy(); q[:, 2] = z0; dot(near, q)
+        i = ((z > -.01) & (z < .36))[:, 0]; dot(legs, p[i] + np.maximum(z[i], 0) * np.array([.28, .60, -1.]))
+    a = np.array(Image.fromarray(near).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur((2.0, .9))), np.float32) / 255
+    b = np.array(Image.fromarray(legs).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.9)), np.float32) / 255
+    return np.clip(np.maximum(a, np.roll(a, 2, 1)) * 1.5, 0, 1), b
+
+
 def render_dir(kind, d):
     g = scene(SW, SH, SAX, SAY); bpy.context.scene.render.threads_mode = 'FIXED'; bpy.context.scene.render.threads = 1
     J = Mounted(kind) if kind in MOUNTED else soldier(kind); out = {}; fr = frames_of(kind)
     pick = [int(x) for x in os.environ['FR'].split(',')] if os.environ.get('FR') else range(len(fr))
     for f in pick:
+        if TWIN.get(kind, {}).get(f) in pick: continue
         anim, i, n, item, keys = fr[f]
         if kind in MOUNTED: J.pose(anim, i, n, d)
         else: apply(J, frame_pose(kind, anim, i, n, keys), d, anim, i, item)
         undo = bury(kind, i - 3, g) if anim == 'rot' and i >= 3 else None
-        trim(g); rgb, cov, sh = render_layers(g, SW, SH); rgb, s = crisp(rgb, cov)
+        trim(g); rgb, cov, sh = render_layers(g, SW, SH); rgb, s = crisp(rgb, cov); near, legs = touch(g); sh = np.maximum(sh, legs); sh = np.where(near > .15, np.maximum(sh, near * 2), sh)
         if undo: undo()
         if anim == 'rot':
             t = team_of(rgb); blood = (rgb[..., 0] > 2.6 * rgb[..., 1]) & (rgb[..., 0] > 2.6 * rgb[..., 2])
@@ -56,7 +74,7 @@ def render_dir(kind, d):
     np.savez_compressed(os.path.join(OUT, '%s_%d.npz' % (kind, d)), **out)
 
 
-SIZE = {'elephant': 1.0, 'horseman': .88, 'chariot': .88, 'companion': .88, 'alexander': .92, 'ashoka': .92, 'warelephant': 1.0, 'guardsman': .86, 'cholaguard': .86, 'rajput': .88, 'ghuridarcher': .88, 'ghuridlancer': .88, 'prithviraj': .92}.get(WHAT.split(':')[-1].split('_')[0], .84)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses
+SIZE = {'elephant': .80, 'warelephant': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74}.get(WHAT.split(':')[-1].split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
 
 
 def settle(rgb, s, sh, lying):
@@ -68,7 +86,8 @@ def settle(rgb, s, sh, lying):
     L = (out @ np.array([.3, .59, .11]))[..., None]; out = L + (out - L) * .90; out = out * np.array([1.0, 1.04, 1.05]); k = L / 255; out *= 1.0 - .18 * np.clip((k - .35) / .5, 0, 1)      # soft shoulder instead of glare
     out = np.where(tm[..., None], np.clip(cloth, 0, 255) * .94, out); ys = np.where(solid.any(1))[0]
     if len(ys) and not lying: y = np.arange(h); u = np.clip((ys[-1] - y) / max(1, .45 * (ys[-1] - ys[0])), 0, 1); out *= (.86 + .14 * u)[:, None, None]
-    return np.clip(out, 0, 255), solid, f(sh.astype(np.float32))
+    from PIL import ImageFilter; soft = np.array(Image.fromarray((np.clip(sh, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1))) / 255.; near = g(np.maximum(sh - 1, 0)); sh = f(soft)      # smooth, not ragged
+    return np.clip(out, 0, 255), solid, np.where(near > .3, 1 + near, np.maximum(sh, near))
 
 
 def assemble(kind):
@@ -76,6 +95,7 @@ def assemble(kind):
     fr = frames_of(kind); raw = {}
     for d in DIRS:
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d))); raw.update({(d, int(k)): z[k] for k in z.files})
+    same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
     lie = {n for n, (a, i, *_) in enumerate(fr) if a in ('die', 'rot') and (a == 'rot' or i > 3)}; raw = {k: settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], k[1] in lie) for k, v in raw.items()}; ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
     pal = palette_of([v[:2] for v in raw.values()], 72); cut = {}
     for k, v in raw.items():
@@ -92,7 +112,7 @@ def assemble(kind):
     save_png(sheet, os.path.join(SPR, kind + '.png'))
     anims, n0 = {}, 0
     for n, c, _, _ in SETS[kind]: anims[n] = [n0, c]; n0 += c
-    cells = [[*pos[d, f], *cut[d, f][0].size, *cut[d, f][1:]] for d in DIRS for f in range(len(fr))]
+    cells = [[*pos[q], *cut[q][0].size, *cut[q][1:]] for d in DIRS for f in range(len(fr)) for q in [same((d, f))]]
     manifest(lambda m: m['units'].__setitem__(kind, {'file': kind + '.png', 'pixel': DENS, 'dirs': DIRS, 'anims': anims, 'top': top, 'frames': cells, **({'times': TIMES[kind]} if TIMES.get(kind) else {})}))
     print(kind, sheet.size); from sheets import split; manifest(lambda m: split(kind, m['units'][kind]))
 
