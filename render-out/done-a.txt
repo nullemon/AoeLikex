@@ -64,3 +64,4 @@ python3 tools/blender/flags.py render-out/flags/out chola,wganga,ganga,hoysala,k
 python3 tools/blender/flags.py render-out/flags/out gupta,vakataka,huna,malava,chera
 python3 tools/blender/pratap.py render-out/pratap/fin supplycart:1
 python3 tools/blender/pratap.py render-out/pratap/fin supplycart:3
+python3 tools/blender/pratap.py render-out/pratap/fin supplycart:6
