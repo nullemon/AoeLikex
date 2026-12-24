@@ -51,6 +51,7 @@ def touch(ground):
 def render_dir(kind, d):
     g = scene(SW, SH, SAX, SAY); bpy.context.scene.render.threads_mode = 'FIXED'; bpy.context.scene.render.threads = 1
     J = Mounted(kind) if kind in MOUNTED else soldier(kind); out = {}; fr = frames_of(kind)
+    import people as pe; pe.CANT = {1: .55, 5: .55}.get(d, 0.) if kind == 'archer' else 0.
     pick = [int(x) for x in os.environ['FR'].split(',')] if os.environ.get('FR') else range(len(fr))
     for f in pick:
         if TWIN.get(kind, {}).get(f) in pick: continue

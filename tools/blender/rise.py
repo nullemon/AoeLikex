@@ -16,12 +16,15 @@ from kit import *
 from core import OUT, WHAT, SPR, TMP
 import core as pa, kit
 from ruin import islands
-import houses as D, bld_hall as H, bld_military as M, bld_animals as A, age2 as T2, age3 as T3, walls as W, wonders as O
+import houses as D, bld_hall as H, bld_military as M, bld_animals as A, age2 as T2, age3 as T3, walls as W, wonders as O, age4 as T4
 
 THINGS = {'house': dict(fn=D.house, size=2, up=170, side=120), 'house2': dict(fn=D.house2, size=2, up=170, side=110), 'house3': dict(fn=D.house3, size=2, up=170, side=130),
           'town': dict(fn=H.town, size=4, up=260, side=240, colours=88), 'tower': dict(fn=H.tower, size=2, up=240, side=230), 'barracks': dict(fn=M.barracks, size=3, up=200), 'range': dict(fn=M.archery, size=3, up=180),
-          'storehouse': dict(fn=M.storehouse, size=2, up=180), 'stable': dict(fn=A.stable, size=3, up=200), 'elephantpen': dict(fn=A.elephantpen, size=4, up=240), **T2.THINGS, **T3.THINGS, **W.THINGS, **O.THINGS}
-AGE_OF = lambda n: 3 if '_a3' in n else 2 if '_a2' in n else 1
+          'storehouse': dict(fn=M.storehouse, size=2, up=180), 'stable': dict(fn=A.stable, size=3, up=200), 'elephantpen': dict(fn=A.elephantpen, size=4, up=240), **T2.THINGS, **T3.THINGS, **W.THINGS, **O.THINGS, **T4.THINGS}
+if '_a4' in WHAT:
+    import age4_war as T5
+    THINGS.update(T5.THINGS)
+AGE_OF = lambda n: 3 if '_a3' in n or '_a4' in n else 2 if '_a2' in n else 1
 AGEN = AGE_OF(WHAT)
 
 # ------------------------------------------------------------------ who made which piece: the chain of helper functions, for every object and every block
@@ -78,6 +81,8 @@ ROOFT = set('straw thatch tiles ridge crest batten hood tiers slabs dome barrel 
 FRAMET = set('vault canopy hip'.split())
 PLAST = set('plaster shell'.split())
 FLOOR = set('ground earth yard kerb pave flat pebbles'.split())
+if '_a4' in WHAT: LATE |= set('garden cypress basin channel chute hanging scales vat'.split()); ROOFT |= set('chhatri bangla parapet eaves8'.split())
+if '_a4' in WHAT: LATE |= set('drums howdah gunrack matchlock keg board nag spiked_leaf'.split()); ROOFT |= set('chhajja kangura roundmerl'.split())
 DARKC = {'#1d120b', '#2a1c12', '#33241a', '#2a1d12'}
 
 
@@ -138,6 +143,7 @@ pole = lambda: mat(('#7d5230', '#6d4526', '#8a5a32')[rnd.randrange(3)], .9, nois
 cutw = lambda: mat('#e2bf86', .9)
 MUDB, FIREDB = H.BRICK, ['#a9573a', '#9b4c32', '#b5654a', '#8c4129', '#a85f42']
 STONEB = ['#cfa77a', '#c09868', '#d8b48a', '#b79a78', '#a99a86']
+if '_a4' in WHAT: STONEB = T4.RED
 RAW = {1: MUDB, 2: FIREDB, 3: STONEB}
 jit = lambda a: rnd.uniform(-a, a)
 
@@ -361,7 +367,7 @@ def stages(name, ground, t):
             if len(p['lo']) < 3 and p['cl'][0] in ('body', 'gable'): print(p['cl'][0], p['lo'][0].round(2), p['hi'][0].round(2), p['col'], p['tag'][0][:60])
         print('late', sorted({x for p in P.P for i, x in enumerate(p['tag']) if p['cl'][i] == 'late'})[:0]); print('ROOMS')
         print('roofs', [(np.array(r[0](0, 0)).round(2), np.array(r[0](1, 0)).round(2)) for r in P.roofs])
-    G = [(lo, hi, tag, col) for lo, hi, tag, col in P.cores if not set(tag.split()) & (ROOFT | FRAMET)]; rooms = [c for c in G if c[1][2] - c[0][2] > .45 and c[1][2] > .7]; base = [c for c in G if c not in rooms]
+    G = [(lo, hi, tag, col) for lo, hi, tag, col in P.cores if not set(tag.split()) & (ROOFT | FRAMET)]; rooms = [c for c in G if c[1][2] - c[0][2] > .45 and c[1][2] > .7]
     X0, X1, Y0, Y1 = sp.get('room') or ((min(c[0][0] for c in rooms), max(c[1][0] for c in rooms), min(c[0][1] for c in rooms), max(c[1][1] for c in rooms)) if rooms else (-h + .3, h - .3, -h + .3, h - .3))
     z0 = min(c[0][2] for c in rooms) if rooms else .1; g1 = min(c[1][2] for c in rooms if c[0][2] < z0 + .1) if rooms else 1.2; wt = max(c[1][2] for c in rooms) if rooms else g1
     two = wt > g1 + .3; lv = sp.get('lv') or {2: (z0 + .20, 1.75 if AGEN < 3 else z0 + .34), 3: ((g1 + .02 if two else z0 + .60 * (g1 - z0)), (g1 + (.45 if two else .35)) if AGEN < 3 else (g1 + .02 if two else z0 + .74 * (g1 - z0))), 4: (wt, 9 if AGEN < 3 else wt + .16)}
@@ -501,13 +507,14 @@ def wall_piece(mask, k):
             P.show(lambda p: np.array([c == 'body' and not (e[2] > .5 and max(abs(m[0]), abs(m[1])) > .06 and max(abs(m[0]), abs(m[1])) < .42 and int(max(abs(m[0]), abs(m[1])) / .125 + .5) % 2 == 0) or 'bank' in t.split() for c, e, m, t in zip(p['cl'], p['hi'] - p['lo'], (p['hi'] + p['lo']) / 2, p['tag'])]) | (p['hi'][:, 2] < .4))
             basket(.24, -.26, .06, None, .8)
         return
-    (T2.wall if AGEN == 2 else lambda: W.wall3(mask))(); P = Parts(GROUND[0]); H_, c = {2: (.26, .56), 3: (.27, .64)}[AGEN][k - 1], {2: .07, 3: .1275}[AGEN]
+    (T2.wall if AGEN == 2 else (lambda: T5.wall4(mask)) if '_a4' in WHAT else lambda: W.wall3(mask))(); P = Parts(GROUND[0]); H_, c = {2: (.26, .56), 3: (.27, .64)}[AGEN][k - 1], {2: .07, 3: .1275}[AGEN]
+    if '_a4' in WHAT: H_, c = (.36, .71)[k - 1], .1733
     def keep(p):
         lo, hi, cl = p['lo'], p['hi'], p['cl']; m = (lo + hi) / 2; e = hi - lo; drop = c * np.round(.75 + .75 * np.sin(m[:, 0] * 6.3 + 2 * mask + 1) * np.cos(m[:, 1] * 6.3 + mask)); small = e[:, 2] < .25
         return np.where(cl == 'core', True, np.where(small, hi[:, 2] < H_ + .03 - drop * (hi[:, 2] > H_ - 2.5 * c) + (0 if AGEN == 2 else .02), False))
-    P.show(keep, None, lambda p, lab, v: np.where(p['cl'][lab] == 'core', H_ - 1.6 * c, 99)); B = H.Blocks(); g = random.Random(mask * 3 + k)
+    P.show(keep, None, lambda p, lab, v: np.where(p['cl'][lab] == 'core', H_ - 1.6 * c + .5 * (p['hi'][lab][:, 2] - 1), 99)); B = H.Blocks(); g = random.Random(mask * 3 + k)
     for i in range(7 if AGEN == 2 else 3):
-        s_ = (.16, .10, .07) if AGEN == 2 else (.24, .17, .13); B.add(g.uniform(-.28, .28), g.uniform(-.28, .28), H_ - 1.6 * c + s_[2] / 2 + (.07 * (i % 2) if AGEN == 2 else 0), *s_, FIREDB if AGEN == 2 else T3.GRAN, g.uniform(0, 180))
+        s_ = (.16, .10, .07) if AGEN == 2 else (.24, .17, .13); B.add(g.uniform(-.28, .28), g.uniform(-.28, .28), H_ - 1.6 * c + s_[2] / 2 + (.07 * (i % 2) if AGEN == 2 else 0), *s_, FIREDB if AGEN == 2 else STONEB if '_a4' in WHAT else T3.GRAN, g.uniform(0, 180))
     B.done(); k == 2 and basket(g.uniform(-.1, .2), g.uniform(-.2, .1), H_ - 1.6 * c, FIREDB if AGEN == 2 else None, .85)
 
 

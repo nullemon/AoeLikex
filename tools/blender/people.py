@@ -8,6 +8,7 @@ SCALE = 1.10
 HIPZ, THIGH, SHIN, SOLE = .632, .285, .262, .055      # pelvis height, bone lengths, ankle above the ground
 UARM, FARM = .212, .200                                # shoulder to elbow, elbow to the middle of the fist
 SHY, SHZ = .121, .243                                  # shoulder joints, in the chest's own frame
+CANT = 0.                                              # how far the bow leans to the left: used where it would be seen edge-on
 NOCK = .42                                             # how far the bow string comes back at full draw
 LHOLD = -.125                                          # where the left hand holds a two-handed tool
 
@@ -873,7 +874,7 @@ def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
         if p['arm' + sd] > .5: bpy.context.view_layer.update(); reach(J, sd, J['body'].matrix_world @ Vector(p['o' + sd]), face @ Vector(p['v' + sd]))
     if p['ax'] != (0, 0, 0) and p['loose'] < .5:      # point the weapon or tool exactly, whatever the arm does
         bpy.context.view_layer.update()
-        ha = J['handL' if J['kind'] == 'archer' else 'handR']; x = Vector(p['ax']).normalized()
+        ha = J['handL' if J['kind'] == 'archer' else 'handR']; x = (Vector(p['ax']) + Vector((0, CANT if J['kind'] == 'archer' else 0, 0))).normalized()
         if J['kind'] == 'archer': z = Vector((-1, 0, 0))
         else: z = face.inverted() @ (ha.parent.matrix_world.to_3x3().normalized() @ Vector((0, 0, 1)))       # the fist stays in line with the forearm
         if abs(z.dot(x)) > .9: z = Vector((-x.z, 0, x.x)) if x.x > 0 else Vector((x.z, 0, -x.x))
