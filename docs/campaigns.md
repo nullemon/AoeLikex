@@ -1,0 +1,864 @@
+# Campaigns: the plan
+
+One campaign, or several, for each legend, from the first battle to the last. This file says which legends, which battles, what is known about them, and what makes each chapter a different game. How a chapter is built in code is in `HANDOFF.md`, "Campaigns".
+
+Contents: 1 Rules. 2 How sure we are. 3 Which first. 4 The legends in order of time. 5 Maharana Pratap. 6 Shivaji. 7 Prithviraj, Hammira, Rana Sanga, Durgavati, Chand Bibi, Lachit, Bajirao, Marthanda Varma. 8 All others in outline. 9 Added, dropped, for the owner. 10 Check for fairness. 11 All chapters on one page.
+
+The texts under **Opening** and **What happened** are meant for the game as they stand (`story` and `truth` in the code).
+
+## 1. Rules for every chapter
+
+1. **The side.** Against a force from outside India you are the Indian side. When both sides are Indian, you are the legend.
+2. **You fight to win.** Every chapter can be won, also the ones that were lost. After it, won or lost, the player reads "What happened in ...": who really won, who fell, what followed, what is doubtful. That text never changes with the result.
+3. **Three words for doubt.** "According to tradition" for ballads and late stories. "Reported" for numbers from one side. "Nobody knows" when nobody knows.
+4. **Not in the game:** attacks on temples, mosques, churches or monasteries; harm to unarmed people; the burning of the women at a fallen fort (told in one plain sentence, never shown); beheadings; religious teachers.
+5. **Unarmed people.** Where villagers or servants stand on the field they belong to nobody, the enemy does not hunt them, and the chapter is lost if your men kill one.
+6. **Nobody is simply the villain.** Each enemy commander gets one true sentence that shows a person.
+7. **Religion is not the cause** unless a source of the time says so, and then we say whose words they are. Rajputs fought for Akbar, Afghans for Pratap, Muslim officers for Shivaji. The player should meet them.
+8. **The Mughals after about 1560 are not "foreigners"** in our texts. Their armies, generals and officials were largely Indian. We call them the Mughal army or the emperor's army. Alexander, the Ghurids, Babur in 1526 to 1527, the Dutch and the East India Company are forces from outside.
+9. **Names of the ages:** Gram, Nagar, Kila, Shahi. Campaigns after 1707 use the Shahi buildings too, because the owner's list has four ages.
+
+## 2. How sure we are
+
+Read this before trusting a number.
+
+- **Wikipedia** was read as full pages, in December 2026, except where a line says otherwise.
+- **The second source** could in most cases only be seen as an extract in a web search, not as a full page, because most libraries and archives cannot be reached from here (archive.org, Gutenberg, Wikisource, JSTOR). Links marked **(x)** are of that kind. Someone should open them once before the texts are final.
+- "Sarkar" is Jadunath Sarkar, *Shivaji and His Times*, seen as (x) extracts of a copy of Wikisource. The number is the page of the scan. Sarkar is a hundred years old, and Marathi historians have corrected him in places.
+- These pages no longer exist on the English Wikipedia: battles of Salher, Umberkhind, Sangamner, Vani-Dindori; Siddi Jauhar; Chandrarao More; Jagannath Kachhwaha; Mughal conquest of Mewar. The battles of Kolhapur and Dewair (1582) only lead to a list or to a longer article.
+- Wikipedia stopped answering us near the end. The pages for Mysore, Velu Nachiyar, Malik Ambar, Banda Singh, Kili, Amroha, Rana Sanga, Khatoli and Palkhed were therefore seen only as extracts (x). A second look is needed before those chapters are built.
+- **(m)** means written from memory and not checked. **One source** and **ballad** mean what they say.
+
+## 3. Which first
+
+**The first new campaign should be Maharana Pratap.** The owner names him, he has only seven chapters, and Haldighati, Gogunda, Mohi and Dewair need just one new soldier, the matchlock man, who already has his numbers in `js/data.js`.
+
+| Step | What | Why now | New pictures or rules |
+|---|---|---|---|
+| 1 | Pratap 2, 3, 4, 6 | The owner's wish; mostly soldiers we have | Matchlock man, beacon, supply cart, "umbrella" rule |
+| 2 | Prithviraj 1, 2, 4 | Finishes a campaign that is begun, no new pictures at all | Tiredness bar |
+| 3 | Naiki Devi, Pulakeshin 1, 3 and 4, Samudragupta, Yashodharman | Also no new pictures. Good practice for short chapters | None |
+| 4 | Pratap 1, 5, 7; Hammira; Rana Sanga | Need sieges with guns or stone throwers | Cannon in battle, trench, breach that is repaired by night, stone thrower, ramp |
+| 5 | Shivaji, Campaigns 1 and 2 | The largest campaign, and the best known | Mavala foot, Maratha light horse, narrow pass, litter, mine |
+| 6 | Shivaji, Campaign 3; Durgavati; Chand Bibi | Same sets, more of them | Cliff with ropes, camel gun, pack oxen |
+| 7 | Lachit; Khanderi; Rajendra's fleet | All need boats, so build boats once | River boats, then sea boats |
+| 8 | Bajirao; Marthanda Varma; Hyder Ali and Tipu Sultan | 18th century | European foot soldier, sepoy, rockets, drilled fire |
+
+`js/campaigns.js` opens a chapter when the one before it is won, or when it was won itself. So Pratap 1 can be put in front later without locking anybody out.
+
+**Rules worth building once, because many chapters use them:** night with lamps; a store that runs empty (Gogunda, Kumbhalgarh, Bhopal, Colachel); a breach that can be repaired (Chittor, Ahmednagar, Chakan); a hero who gives up his umbrella (Haldighati, Khanwa); an enemy who asks for terms (Umberkhind, Umrani, Palkhed).
+
+## 4. The legends in order of time
+
+"Real end" tells how the campaign's last battle ended in history. Chapters in brackets are made already.
+
+| Legend | Age | Chapters | Why | Real end | New |
+|---|---|---|---|---|---|
+| Porus | Gram | 1 (1) | First great battle with an eyewitness report | Lost, kept his kingdom | None |
+| Chandragupta Maurya | Nagar | 3 | First empire; stood against Seleucus | Treaty in his favour | None |
+| Ashoka | Nagar | 1 (1) | Won, and was sorry for it | Won | None |
+| Samudragupta | Nagar | 3 | Greatest campaign of the Guptas, on one pillar | Won | Forest |
+| Skandagupta | Nagar | 2 | Held off the Hunas | Won, at great cost | Huna horse archer |
+| Yashodharman | Nagar | 2 | Broke Mihirakula | Won | Huna horse archer |
+| Pulakeshin II | Kila | 4 | Stopped Harsha; then lost his own capital | Lost | One chapter with boats |
+| Narasimhavarman | Kila | 3 | The other side of that same story | Won | One chapter with boats |
+| The Shield of the West | Kila | 3 | Four or five houses against the governors of Sindh | Won | Arab horseman |
+| Rajaraja Chola | Kila | 3 | The rise of the Cholas | Won | One chapter with boats |
+| Rajendra Chola | Kila | 3 | The Ganges and the sea | Won | Fleet |
+| Naiki Devi | Kila | 1 | A regent beats Muhammad of Ghor | Won | None |
+| Prithviraj | Kila | 4 (1) | Worked out below | Lost | Tiredness |
+| Rudrama Devi | Kila to Shahi | 3 | Ruled as a king in her own right | Killed in the war | None |
+| Hammira | Shahi | 4 | Died for his guests | Lost | Stone thrower, ramp |
+| *Delhi against the Mongols* | Shahi | 3 | **Added**, see section 9 | Won | Mongol horse archer |
+| Krishnadevaraya | Shahi | 4 | Height of Vijayanagara | Won | Cannon, matchlock |
+| Rana Sanga | Shahi | 5 | Worked out below | Lost | Matchlock, cannon, wagons |
+| Hemu | Shahi | 3 | From market to throne in a year | Lost | Cannon |
+| Rani Durgavati | Shahi | 3 | Worked out below | Lost | Cannon |
+| Maharana Pratap | Shahi | 7 | Worked out below | Won most of Mewar back | Beacon, matchlock, cannon |
+| Chand Bibi | Shahi | 2 | Worked out below | Lost three years later | Mine, breach |
+| *Malik Ambar* | Shahi | 2 | **Added**, see section 9 | Won | Dam and flood |
+| Lachit Borphukan | Shahi | 4 | Worked out below | Won | River boats |
+| Shivaji | Shahi | 18 | Four campaigns, worked out below | Won | See section 6 |
+| Sambhaji | Shahi | 3 | Nine years against the whole empire | Captured and put to death | Cannon, cliff |
+| Tarabai and the long war | Shahi | 5 | Rajaram's captains, then the queen | Outlasted Aurangzeb | Cannon |
+| Bajirao | Shahi, 18th century | 4 | Worked out below | Won | Light horse, cannon |
+| Marthanda Varma | Shahi, 18th century | 3 | Worked out below | Won | Musketeer |
+| Hyder Ali and Tipu Sultan | Shahi, 18th century | 6 | Rockets, and four wars with the Company | Lost | Rockets, sepoys |
+| *Velu Nachiyar* | Shahi, 18th century | 2 | **Added**, see section 9 | Won | Sepoys |
+
+That is 31 legends or groups and 114 chapters, 3 of them made. Nobody has to build them all.
+
+## 5. Maharana Pratap (Mewar, 1540 to 1597)
+
+**Life in five lines.** Born 1540 at Kumbhalgarh. Crowned at Gogunda in 1572. Refused to bow to Akbar at court, fought in 1576 at Haldighati, lost the field and nearly all his forts, lived in the hills, and won most of Mewar back after 1582. Died in January 1597 at Chavand, reportedly after a hunting injury. Chittor he never regained.
+
+**Early battles.** We searched for battles he fought as a prince and found none that we could check. The campaign therefore opens with the fall of Chittor, where he was not present, because everything after it follows from it.
+
+**Fairness.** The field commander against him was a Rajput, Man Singh of Amber. The leader of Pratap's own first line was an Afghan, Hakim Khan Sur. Both must be seen and named in Chapter 2.
+
+**Flag.** See the flag file of the project; Mewar's sun is well known, but we did not check its age.
+
+**Sources for the whole life:** [Maharana Pratap](https://en.wikipedia.org/wiki/Maharana_Pratap), [Mewar and other battles in Rajasthan](https://en.wikipedia.org/wiki/List_of_battles_in_Rajasthan).
+
+### Campaign 1: The Pass
+
+#### 1. Chittor (23 October 1567 to 23 February 1568)
+- **Known:** Akbar besieged the great fort. Udai Singh II, Pratap's father, had gone to the hills on the advice of his council. Jaimal Rathore and Patta Chundawat held it with 7,000 to 8,000 men; the besiegers are given as 80,000 or more, a reported number. Long steep hill, one wall around it. Mines, covered trenches and three batteries. The walls were mended by night. Akbar shot Jaimal from below on 22 February; the last sortie was next morning. Sources: [Siege of Chittorgarh](https://en.wikipedia.org/wiki/Siege_of_Chittorgarh_(1567–1568)), [Fall of Chitor, EBSCO](https://ebsco.com/research-starters/history/fall-chitor) (x).
+- **Game:** You have the walled hill, Jaimal, Patta, swordsmen, archers and a few masons (villagers). The enemy digs two covered trenches towards the wall. Every trench that arrives blows a breach; then foot soldiers come. Win: hold for five nights. Lose: both captains fall, or the enemy holds the inner gate.
+- **Idea: day and night.** By day the enemy breaks the wall. By night the guns rest and your masons repair it, by torchlight. Whoever shows himself on one stretch of wall by day is shot by a marksman whom you cannot reach.
+- **Heroes:** Jaimal, Patta. **Needs:** cannon, matchlocks, trench, breach that can be repaired.
+
+> **Opening.** It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army. Your prince, Pratap, is not here. His father the Rana has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.
+
+> **What happened.** Chittor fell on 23 February 1568. The evening before, Akbar himself had shot Jaimal, by the account of his own court. The women of the fort chose death by fire. Patta died in the last sortie. Then about 30,000 people were killed, most of them not soldiers. Akbar's letter of victory called the war a holy war; yet a Rajput prince, Bhagwant Das, stood beside him. Akbar later had statues of Jaimal and Patta set up at Agra. Four years later Pratap became Rana of a Mewar without Chittor.
+
+#### 2. Haldighati (18 June 1576)
+- **Known:** Narrow pass with yellow soil near Khamnor, then open ground. Numbers: Mewar 3,000 horse and about 400 Bhil archers; Man Singh about 10,000, of whom some 4,000 were his own Rajputs. Tradition says 20,000 against 80,000. Both sides had elephants. The Mughals had muskets but no wheeled guns; Mewar had no firearms. Pratap's charge broke both wings. Then the rear guard came up with drums, and the rumour ran that Akbar himself had arrived. Pratap was wounded. A Jhala chief took the royal emblems on himself and died, and Pratap got away. Badayuni, who was there, gives 21 June and about 500 dead; Abul Fazl gives 150 and 500; the Mewar side about 1,600. Sources: [Haldighati](https://en.wikipedia.org/wiki/Battle_of_Haldighati), [Hakim Khan Suri](https://en.wikipedia.org/wiki/Hakim_Khan_Suri), [Chronicles of Valour, Pragyata](https://pragyata.com/chronicles-of-valour-the-battle-of-haldighati/) (x, on Pratap's side).
+- **Game:** You come out of the pass with Pratap (centre), Hakim Khan Sur (van), Ramshah Tomar (right), the Jhala chief (left), Rajput horse, two elephants, and Rana Punja's Bhil archers on the slopes. The enemy stands in five bodies. At the moment when two of them have broken, the drums sound: the broken men turn round and a fresh reserve comes. Win: drive Man Singh from the field, before or after the drums. Lose: Pratap falls.
+- **Idea: the umbrella.** Pratap rides under the royal umbrella and the enemy goes for it. When he is badly hurt you can give it to the Jhala. From then on everyone hunts the Jhala, and Pratap must reach the pass alive. That is a win of the second rank: "Pratap lives".
+- **Heroes:** Pratap, Hakim Khan Sur, Ramshah Tomar, the Jhala chief (sources call him Bida or Man Singh), Rana Punja. Opponent: Man Singh on an elephant. **Needs:** matchlock man. Everything else exists.
+
+> **Opening.** You are Pratap, Rana of Mewar. Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne. Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you. Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers hold the slopes. Man Singh has more men. You have the first charge.
+
+> **What happened.** The first charge shook the Mughal army badly, but the field remained with Man Singh. Pratap was wounded and escaped because a Jhala chief drew the enemy upon himself. Hakim Khan Sur and Ramshah Tomar died there. The victory brought little: Man Singh did not pursue, Pratap was not caught, and Akbar kept Man Singh away from court for a time. The horse Chetak, who carried his wounded master away and died, belongs to popular tradition; the tale that he leapt upon Man Singh's elephant is exaggerated. Some writers today claim a victory for Pratap. Most historians do not accept it.
+
+#### 3. Gogunda (summer 1576)
+- **Known:** Man Singh took Gogunda, Pratap's seat, on about 23 June; some twenty guards died there. The army then sat in the town behind barricades, afraid of a night attack and short of grain, because the roads were cut. Pratap was back in Gogunda within months; the exact date rests on weak sources. Sources: [Haldighati](https://en.wikipedia.org/wiki/Battle_of_Haldighati), [Revisiting Haldighati](https://cshc.substack.com/p/revisiting-haldighati-examining-the) (x, on Pratap's side, quoting Badayuni). The meat and mangoes in the text below are Badayuni's, but written here from memory **(m)**.
+- **Game:** The enemy sits in the town, far too strong to storm. You have the forest, twelve riders, Bhil archers, and no town. Supply carts come along three roads. Win: the camp marches off when its store is empty. Lose: Pratap falls, or eight carts get through.
+- **Idea: hunger.** A bar shows the grain in the enemy's camp. You never need to touch the wall. Each cart you take feeds your own men. Cart drivers are unarmed: beat the escort and they run away.
+- **Heroes:** Pratap, Rana Punja. **Needs:** ox cart that walks a road; the picture of the trader's cart can serve.
+
+> **Opening.** The field is lost, and strangers sit in your house at Gogunda. They have put barricades across the streets, for fear that you will come by night. Let them wait. There is little grain in the town, and every sack must come over the hills. You know each path, and the Bhils know each tree. Do not attack the town. Take the roads away from it, and the army will have to leave.
+
+> **What happened.** The Mughal army did go hungry in Gogunda. Badayuni, who was with it, tells how the men lived on meat and on mangoes that made them ill. It left, and Pratap returned; the usual date is July 1576, but it is poorly recorded. In October Akbar came to Mewar himself with a much larger army. Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time. Pratap went deeper into the hills. From now on he avoided big battles, and that decided the war.
+
+#### 4. Mohi (winter 1576 to 1577)
+- **Known:** Akbar left Ajmer for Gogunda on 11 October 1576. On leaving he placed officers with 3,000 horse at Mohi. When the great army was gone, Pratap's men attacked and the commander Mujahid Beg was killed. **One source** for the fight: [List of battles in Rajasthan](https://en.wikipedia.org/wiki/List_of_battles_in_Rajasthan). The wider setting: [Maharana Pratap](https://en.wikipedia.org/wiki/Maharana_Pratap).
+- **Game:** You see the emperor's army on the plain: impossible. It leaves in four columns, one every ninety seconds. Behind it stays the post with a stockade, fields and patrols. Win: Mujahid Beg falls and the stockade is empty. Lose: Pratap falls, or the alarm fire burns for two minutes while a column is near, and it returns.
+- **Idea: patience.** The whole art is when to strike. Too early and the last column turns back. Too late and the post has finished its walls.
+- **Heroes:** Pratap. **Needs:** alarm fire. All soldiers exist.
+
+> **Opening.** The emperor himself has come to look for you, and he has not found you. Now he must go on, for his empire is large. Count the columns as they leave. At Mohi he leaves three thousand horsemen to guard the plain, under an officer named Mujahid Beg. If you strike while the great army is near, it will turn round. If you wait too long, Mohi will have walls. Choose your hour well.
+
+> **What happened.** Pratap's men attacked Mohi after the great army had gone, and Mujahid Beg was killed there. We know this from a single account, and it does not say how many fell. It did not free Mewar. The next year Akbar sent Shahbaz Khan, one of his most stubborn generals, with orders to finish the matter. But the pattern was now clear on both sides: the emperor's army could take any place in Mewar, and could not keep it once it left.
+
+### Campaign 2: The Hills
+
+#### 5. Kumbhalgarh (October 1577 to 3 April 1578)
+- **Known:** Shahbaz Khan besieged Pratap's birthplace for about six months. High ridge, very long wall. Drinking water ran short. The fort fell; Pratap had already gone. That a gun burst inside the fort, and that a chief named Bhan held it to the end, are told in Rajasthan **(m)**; we could not confirm them. Sources: [Kumbhalgarh](https://en.wikipedia.org/wiki/Kumbhalgarh), [Shahbaz Khan Kamboh](https://en.wikipedia.org/wiki/Shahbaz_Khan_Kamboh), [Kumbhalgarh, ancient-history-sites](https://www.ancient-history-sites.com/sites/kumbhalgarh/) (x).
+- **Game:** You hold the fort with a small garrison and one cistern. Win: Pratap reaches the western forest and at least ten men follow him. Lose: Pratap falls. If the wall falls before he is away, you must cut your way out.
+- **Idea: water.** The cistern sinks minute by minute, faster with more men inside. Wounds stop healing when it is dry. So you want few men on the wall and yet enough to hide that the king is leaving. If the enemy sees him go, riders set out after him.
+- **Heroes:** Pratap. **Needs:** cannon, cistern bar. Hill is drawn by walls and forest until slopes exist.
+
+> **Opening.** You were born behind these walls. Now Shahbaz Khan lies before them, and he does not go home when the season turns, as others did. The wall is good. The cistern is not. Every man you keep here drinks from it. Mewar can live without Kumbhalgarh; it cannot live without its Rana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take with you whom you can.
+
+> **What happened.** Kumbhalgarh fell on 3 April 1578, after about six months. A shortage of water is given as one reason. Shahbaz Khan found the fort, but not Pratap. He took Gogunda and Udaipur too, and came back to Mewar twice in the following years. Pratap was driven from refuge to refuge. Later Mewar told that he lived on grass bread; that is legend. It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time, and that Bhamashah himself could fight.
+
+#### 6. Dewair (autumn 1582)
+- **Known:** Pratap's men stormed a Mughal post at the pass of Dewair, about 40 km north-east of Kumbhalgarh, and many other posts were then given up. Dates range from September 1582 to 1583. **Very doubtful:** the officer Sultan Khan, killed by the spear of the young prince Amar Singh. The same story with the same names is told of another [battle of Dewair in 1606](https://en.wikipedia.org/wiki/Battle_of_Dewair_(1606)). "36,000 men surrendered" has no support. Sources: [Maharana Pratap](https://en.wikipedia.org/wiki/Maharana_Pratap), [Bharatpedia](https://en.bharatpedia.org/wiki/Battle_of_Dewair_(1582)) (x, itself marked as unproven), James Tod, who called it Mewar's Marathon, known to us only through others.
+- **Game:** A chain of four posts along a valley, each with a beacon. You have Pratap, Amar Singh, Bhamashah's new company, horse and Bhils. Win: all four posts taken. Lose: Pratap or Amar Singh falls.
+- **Idea: the chain.** A post whose beacon burns warns the next one, which then has twice the men. Take a post before its rider or its beacon gets away, and the next still sleeps. Men who lay down their arms are let go, and each group let go makes the next post more ready to leave without a fight.
+- **Heroes:** Pratap, Amar Singh, Bhamashah. **Needs:** beacon.
+
+> **Opening.** For four years you have been the hunted one. Now Akbar's eyes are on Bengal and the Punjab, and his posts in Mewar are far from help. Bhamashah has opened his treasure, and there is an army again. At Dewair the road runs through a narrow valley, with post after post and fire after fire to call for aid. Your son Amar Singh rides beside you for the first time. Go quickly from one to the next. Let nobody light the fires.
+
+> **What happened.** Pratap won at Dewair, and the Mughal posts in the hills were given up one after another. Kumbhalgarh was his again soon after. Beyond that we know little. Mewar's tradition gives Prince Amar Singh the deed of the day, a spear thrust that pinned the Mughal commander. But the same deed is told of a battle at the same place 24 years later, and one of the two stories has probably borrowed from the other. Tradition also gives numbers for the dead and the prisoners. They cannot be trusted.
+
+#### 7. The Last Hunt (1584 to 1586)
+- **Known:** In 1584 Akbar sent Jagannath Kachhwaha, another Rajput of Amber. He searched for Pratap and did not catch him. From 1585 Akbar lived in Lahore. Pratap regained Udaipur, Gogunda, Mohi, Mandal, Pandwara and more, and made Chavand his capital. Sources: [Maharana Pratap](https://en.wikipedia.org/wiki/Maharana_Pratap), [List of battles in Rajasthan](https://en.wikipedia.org/wiki/List_of_battles_in_Rajasthan). The two pages may go back to the same books, so count them as one.
+- **Game:** You have a small camp with a hall, villagers and a few men in wide forest. Three search columns sweep the land. Win: still have the hall or one villager with Pratap after fifteen minutes, then retake two posts. Lose: Pratap falls.
+- **Idea: a capital that moves.** You can pack up the hall into carts and set it up elsewhere. Smoke from a hall can be seen from afar. The longer it stays, the more it gathers, and the sooner it is found.
+- **Heroes:** Pratap, Amar Singh. **Needs:** hall that packs up.
+
+> **Opening.** Once more an army comes for you, and once more a Rajput leads it: Jagannath Kachhwaha of Amber. He has three columns and good guides. You have a camp in the forest, some families who trust you, and the art of not being there. Light your fires, gather your grain, and move before the smoke betrays you. If he goes home without you, nobody else will be sent. Then the plains of Mewar lie open.
+
+> **What happened.** Jagannath did not find Pratap, and no other great army came in Pratap's lifetime. He took back most of Mewar and ruled it from Chavand in peace for about ten years. Painters worked at his court, one of them called Nasiruddin. Chittor and Mandalgarh he never regained. He died on 19 January 1597. His son Amar Singh fought on against Akbar and Jahangir until 1615, and then made peace on terms that spared the Ranas from standing at court. So in the end Mewar did yield, but not in Pratap's time.
+
+**Told between chapters, not played.** Prince Amar Singh is said to have captured the women of Khan-i-Khanan Rahim's household, and Pratap to have sent them back with honour. An inscription of Mewar from the next century tells it. Date and place are unsure. It is a good short scene between Chapters 5 and 6, "according to Mewar's own tradition".
+
+## 6. Shivaji (Maratha, 1630 to 1680)
+
+**Life in five lines.** Took his first hill forts as a boy of about sixteen, against the Sultan of Bijapur. Beat Bijapur's armies in 1659, slipped out of Panhala in 1660, struck the Mughal governor in his own house in 1663. Forced to yield 23 forts in 1665, held at Agra in 1666, escaped. Took it all back from 1670 and was crowned at Raigad in 1674. Conquered in the far south, built a fleet, and died in April 1680.
+
+**Fairness.** Shivaji's admirals Darya Sarang and Daulat Khan were Muslims, and Siddi Hilal fought for him in 1660. Marathas served Bijapur and the Mughals, among them Shivaji's own father and, for a year, his own son. Jai Singh and Uday Bhan, who fought him, were Rajputs. The word "Maratha" should therefore never simply mean "Hindu", nor "Mughal" simply "Muslim".
+
+**Sources for the whole life:** [Shivaji](https://en.wikipedia.org/wiki/Shivaji), [Early life of Shivaji](https://en.wikipedia.org/wiki/Early_life_of_Shivaji), Sarkar.
+
+### Not played, but told honestly between chapters
+
+| Event | Why it is told and not played |
+|---|---|
+| First forts: Torna, Rajgad, Kondhana, 1645 to 1647 | Won by bribery, a trick or a treaty, not by battle |
+| Javli, 1656 | Its lord Chandrarao More was killed, by Sarkar's account through treachery. Then the fort was taken in some six hours. We do not make a game of that. Say it plainly before Chapter 2, because Pratapgad stands on that land |
+| Junnar and Ahmednagar, 1657 | Raids on Mughal towns; the second was beaten off |
+| **Surat, January 1664 and October 1670** | An open city was plundered, houses burnt, people tortured for their money, prisoners killed. Never playable. It is told before Chapters 9 and 11 |
+| Basrur, 1665 | A sea raid on a trading town |
+| Panhala and Ponda, 1666 | Two failures, the first of them in Mughal service |
+| Agra, May to August 1666 | No battle. The escape in baskets of sweets is not in the oldest reports; the historian Stewart Gordon thinks of bribed guards |
+| Fight with his half-brother's army, November 1677 | His captains won it after he had gone home |
+| Bhupalgarh, April 1679 | Dilir Khan took the fort with Shivaji's own son Sambhaji beside him. Hundreds of prisoners lost a hand |
+
+### Campaign 1: The Hills
+
+#### 1. Purandar (1648)
+- **Known:** While Shivaji's father sat in prison in Bijapur, the Sultan sent troops to win back Purandar. They could not. Details, such as the commander Fateh Khan and a camp near Belsar, come from Marathi tradition. Hill fort 20 miles or so from Pune. No numbers worth giving. Sources: [Early life of Shivaji](https://en.wikipedia.org/wiki/Early_life_of_Shivaji), [katha.vkendra.org](https://katha.vkendra.org/2019/03/) (x, a tale, not a history).
+- **Game:** The first lesson. A small fort, forty men, a path with three bends. Win: beat back three attacks and then burn the camp at the foot of the hill. Lose: the enemy holds the fort.
+- **Idea: stones.** You have no guns and few bows. Rock piles stand above each bend of the path; send a man to push one, once each.
+- **Heroes:** the young Shivaji. **Needs:** stone pile. Slope is suggested by walls and rock.
+
+> **Opening.** You are eighteen, and you have taken forts that belong to the Sultan of Bijapur. Now your father sits in his prison, and his soldiers climb towards you at Purandar. You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends. Above each lies a heap of stones. Do not go down to meet them. Let them come up tired.
+
+> **What happened.** The army of Bijapur failed to take Purandar. That much is recorded. How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check. It was not the end of the matter: Shivaji's father was still a prisoner. He was set free in the next year, and for some years afterwards the son kept quiet. The boy with a few forts had shown one thing. A small garrison on a good hill can wear out a larger army.
+
+#### 2. Pratapgad (10 November 1659)
+- **Known:** Forest valley below a new hill fort. Afzal Khan of Bijapur came with 10,000 to 12,000 horse, some infantry, guns and elephants; later books say 30,000. Marathas: about 6,000 horse under Netaji Palkar, 3,000 foot under Moropant Pingle, more under Kanhoji Jedhe. The two leaders met below the fort. Afzal Khan was killed. Who struck first is known mainly from the Maratha side. A gun was fired as a signal, and the men hidden in the forest fell on the waiting army. More than 3,000 of Bijapur died. Prisoners were given money and food and sent home. Marathas fought on both sides. Sources: [Battle of Pratapgad](https://en.wikipedia.org/wiki/Battle_of_Pratapgad), Sarkar [84](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/84), [86](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/86), [93](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/93) (x).
+- **Game:** Begins after the meeting. You stand with Shivaji and ten men halfway up the hill. The camp of Bijapur lies in the valley, unaware. Your men are hidden in five places in the forest. Win: the enemy army breaks and its elephants are taken. Lose: Shivaji falls.
+- **Idea: the signal gun.** You place your five hidden bands before the fight, on spots you choose. Then you fire the gun, once. After a minute the enemy forms up, and surprise is over. Enemies who throw down their arms are let through; each one counts for you.
+- **Heroes:** Shivaji, Netaji Palkar, Kanhoji Jedhe, Moropant Pingle. **Needs:** Mavala foot, light horse, gun.
+
+> **Opening.** Afzal Khan, the best general of Bijapur, came to these hills to end your small kingdom. You asked to meet him under the fort, and both of you brought hidden steel. Now he is dead, and you are not. Down in the valley his army is resting. It has heard nothing yet. Your men lie in the forest, so still that the birds sing over them. They wait for one gun from the fort. Choose your places, then give the sign.
+
+> **What happened.** The army of Bijapur was surprised and broken. More than 3,000 men died, and the Marathas took horses, elephants, guns and treasure. Those who gave up were fed, paid and sent home. What was done at the meeting itself is still argued about. The Maratha accounts say that Afzal Khan attacked first and that Shivaji wore hidden armour. Accounts from the other side differ. There were Marathas in both armies: one of the dead on Afzal Khan's side was Mambaji Bhonsle, of Shivaji's own family.
+
+#### 3. Kolhapur (28 December 1659)
+- **Known:** Open country. Rustam Zaman and Fazl Khan, Afzal's son, with about 10,000 men; Shivaji with 3,500 to 5,000 light horse. He struck the wings, and by afternoon the centre fled. Losses given are not sourced. Sources: [Shivaji](https://en.wikipedia.org/wiki/Shivaji), [Vajiram](https://vajiramandravi.com/current-affairs/battle-of-kolhapur/) (x, weak). We found no good second source.
+- **Game:** The first open battle. Enemy: slow, heavy, in three blocks with elephants in front. You: fast horse in four bands. Win: Rustam Zaman leaves the field. Lose: Shivaji falls or half your horse is gone.
+- **Idea: do not touch the middle.** The three blocks only stand firm while both wings stand. A wing that is hit from the side breaks quickly; from the front it does not.
+- **Heroes:** Shivaji, Netaji Palkar. **Needs:** light horse.
+
+> **Opening.** Eighteen days ago you had a few forts. Now the whole south of Bijapur's land lies open, and Panhala itself is yours. But here is a second army, in the open, with elephants in front. Fazl Khan rides in it; it was his father who died at Pratapgad. You have no forest and no wall today. You have horses that are faster than theirs. Leave the centre alone. Take the wings, and the centre will look behind it.
+
+> **What happened.** Shivaji won, and by the afternoon Rustam Zaman had left the field. Afterwards Maratha riders went deep into the land of Bijapur. Rustam Zaman and Shivaji are said to have been on good terms in secret, and some have doubted how hard he fought. We have no reliable count of the dead. The figures in modern books, 7,000 against 2,000, come without a source. The Sultan did not give in. In the next spring he sent a better general.
+
+#### 4. Out of Panhala (summer 1660)
+- **Known:** Siddi Jauhar shut Shivaji in at Panhala with 10,000 to 15,000 horse and much infantry. English gunners from Rajapur helped him under their company's flag. Netaji Palkar failed to break the ring; Siddi Hilal fought there for Shivaji. Then Shivaji came out by night. Tradition: 13 July, in the rain. Sarkar puts the loss of the fort before 25 August, Wikipedia on 22 September. Sarkar also reports that Jauhar had come to a private understanding with Shivaji. The barber Shiva Kashid, who went out in a second litter dressed as the king and was killed, is **tradition**. Sources: [Siege of Panhala](https://en.wikipedia.org/wiki/Siege_of_Panhala_(1660)), Sarkar [103](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/103), [104](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/104) (x).
+- **Game:** Night and storm. Shivaji and up to 600 men (about 25 in the game) must cross the ring. Win: Shivaji leaves the map in the west. Lose: he is caught.
+- **Idea: two litters.** You send out two. The enemy sees only a litter and a light. Whichever is found first draws all the riders for one minute. You decide which one carries the king.
+- **Heroes:** Shivaji, Baji Prabhu, Siddi Hilal, Shiva Kashid ("according to tradition"). **Needs:** litter; storm darkness exists.
+
+> **Opening.** For months Siddi Jauhar has sat around Panhala, and he is not a man who sleeps. The English have sent him gunners. Netaji tried to break in and could not. Tonight it rains so hard that a sentry cannot see his own spear. Two litters stand ready at the gate. One will carry you. In the other sits Shiva Kashid, a barber who looks like you and who has asked to go. Reach the road to Vishalgad before morning.
+
+> **What happened.** Shivaji got out of Panhala by night and left the fort to be given up later. He had about 600 men with him by the usual account, but Sarkar speaks of several thousand. Tradition remembers Shiva Kashid, who let himself be caught as Shivaji and was killed when the mistake was found. We cannot prove him from papers of the time, but his memorial stands at Panhala. Jauhar was suspected at Bijapur of having let the king go, and he fell from favour. The pursuit was already on the road.
+
+#### 5. The Pass (the next morning)
+- **Known:** Narrow pass on the way to Vishalgad, called Ghod Khind, later Pavan Khind; the Jedhe chronicle speaks of the pass of Gajapur. Baji Prabhu Deshpande held it with 300 men by tradition while Shivaji went on; Sarkar has about 700 dead. The enemy came three times. Cannon from the fort told them that the king was safe. Sources: [Pavan Khind](https://en.wikipedia.org/wiki/Battle_of_Pavan_Khind), [Baji Prabhu Deshpande](https://en.wikipedia.org/wiki/Baji_Prabhu_Deshpande), Sarkar [104](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/104) (x).
+- **Game:** You are Baji Prabhu. The pass is six tiles wide. Behind you, off the map, a line shows how far Shivaji still has to go. Win: the guns sound. Lose: ten enemies get past you.
+- **Idea: win by staying.** You cannot win by killing: there is always another wave. The clock runs only while the pass is yours. After the guns you may stay or go; Baji Prabhu stays until then, however badly he is hurt.
+- **Heroes:** Baji Prabhu. **Needs:** narrow pass (rock walls). All soldiers exist.
+
+> **Opening.** You are Baji Prabhu Deshpande. Your king has ridden all night, and the horsemen of Bijapur are an hour behind. Here the road goes between two walls of rock, so narrow that five men can close it. Shivaji did not want to leave you. You told him to go. When he is safe in Vishalgad, the guns of the fort will fire. Until then nobody passes. There will be more of them than you can count. You need not count them.
+
+> **What happened.** Baji Prabhu and most of his men died in the pass, and Shivaji reached Vishalgad. By tradition Baji Prabhu fell only when he had heard the guns. The number of 300 is traditional, and Sarkar gives a heavier loss. The day is usually given as 13 July 1660, though Sarkar's dates do not fit it well. In arms it was a victory for Bijapur, which gained the road and soon Panhala as well. What it wanted was the king, and he was gone. The pass was named Pavan Khind, the holy pass.
+
+#### 6. Chakan (23 June to 14 August 1660)
+- **Known:** At the same time a Mughal army of about 20,000 under Shaista Khan, the emperor's uncle, came to Pune. The small mud and stone fort of Chakan on the plain, held by Firangoji Narsala, kept it busy for some 55 days. Rain spoiled powder and trenches. A mine tore a tower open; the fight in the gap lasted two days. The Mughals lost 268 killed and 600 wounded. Sources: [Battle of Chakan](https://en.wikipedia.org/wiki/Battle_of_Chakan), Sarkar [109](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/109), [110](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/110) (x). The garrison is given as 320 or 600. The Wikipedia page speaks of four months, not two, and of a massacre of most of the garrison at the end; Sarkar has Firangoji leave with honour. This needs a third source.
+- **Game:** You are Firangoji. A small square fort with a wet ditch. Win: hold for twelve minutes, then march out with at least a third of your men. Lose: Firangoji falls.
+- **Idea: listen for the mine.** Dust rises from the ground where they dig. Send men to dig against them, or build a second wall behind the tower before it goes up. Heavy rain comes and goes: while it lasts, no gun fires on either side.
+- **Heroes:** Firangoji Narsala. Opponent: Shaista Khan. **Needs:** cannon, matchlock, mine.
+
+> **Opening.** While your king is shut in at Panhala, a second enemy has come from the north. The emperor's uncle, Shaista Khan, holds Pune, and on his way lies Chakan: a small fort on flat ground, with a ditch, a wall and you. You are Firangoji Narsala. You have a few hundred men, and he has twenty thousand. It is the rainy season, and wet powder does not burn. Nobody expects you to win. Make every day cost him something.
+
+> **What happened.** Chakan held for nearly two months. Then a mine opened a tower, and after two days of fighting in the gap Firangoji gave up the fort. Shaista Khan had lost almost nine hundred men killed and wounded before one small place on the plain. Many of the garrison died in the last assault. By Sarkar's account the Khan honoured Firangoji and offered him a post in the emperor's army; he declined and was let go. Shaista Khan took no more forts that way for a time, and settled in Pune, in the house where Shivaji had grown up.
+
+### Campaign 2: The Storm
+
+#### 7. Umberkhind (early February 1661)
+- **Known:** Kartalab Khan marched down to the coast through a forest pass with a column given as 20,000 men, a number to doubt. Shivaji had about 1,000 above and before him. No water in the pass. Rai Bagan, a noblewoman of Berar who commanded troops for the Mughals, advised Kartalab Khan to give up, and the column was let go against its baggage. Date 2 or 3 February in most accounts, mid-January in one chronicle. The Wikipedia page is gone; sources: [Shivaji](https://en.wikipedia.org/wiki/Shivaji), [Rai Bagan](https://en.wikipedia.org/wiki/Rai_Bagan), [Chanakya Forum](https://chanakyaforum.com/a-guerilla-victory-at-umberkhind) (x), [maayboli](https://www.maayboli.com/arch/1/shivaji/umberkhind.shtml) (x).
+- **Game:** A long column winds through the forest. You have few men and cannot beat it. Win: Kartalab Khan asks for terms. Lose: Shivaji falls, or the head of the column gets out at the far end.
+- **Idea: win without a massacre.** The enemy has a bar of courage. Blocking both ends, holding the only spring and striking from many sides lower it; dead men lower it only a little. At zero Rai Bagan rides out and asks for terms. If you accept, the chapter ends in your best result.
+- **Heroes:** Shivaji. Opponents: Kartalab Khan, Rai Bagan (never killed; she cannot be harmed). **Needs:** Mavala foot, spring.
+
+> **Opening.** Kartalab Khan wants to surprise you on the coast. So he has taken the short road, a path under old trees where two men can hardly walk side by side. He has many thousands in there, with carts and treasure, and no water. You have about a thousand, and you were here first. With him rides Rai Bagan, a lady who commands her own soldiers and who warned him. Close both ends of the path. Then wait until he listens to her.
+
+> **What happened.** Kartalab Khan was caught in the pass and could go neither on nor back. On the advice of Rai Bagan he asked for terms. Shivaji let the army go, against its goods and treasure. How many died is not known. The numbers in modern accounts, twenty or thirty thousand against one thousand, come from the winning side. A poem from Shivaji's own court praises Rai Bagan, his enemy, as a royal tigress. It was among the cheapest victories of his life, and one of the most complete.
+
+#### 8. The House in Pune (night of 5 April 1663)
+- **Known:** Shaista Khan lived in the Lal Mahal in Pune inside a great camp. Shivaji entered with a few hundred men, broke through a kitchen wall and reached his rooms. Shaista Khan lost fingers and escaped; his son Abul Fath was killed. **Women and servants of the house were killed too**, in the dark. Jaswant Singh of Marwar, a Rajput ally of the Mughals, lay nearby and was suspected. Sources: [Shivaji](https://en.wikipedia.org/wiki/Shivaji), Sarkar [112](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/112), [114](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/114), [115](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/115) (x).
+- **Game:** Twelve men, a dark town, no building. Win: reach Shaista Khan's room, drive him out, and leave by the south road with Shivaji and four men. Lose: Shivaji falls, or an unarmed person is killed.
+- **Idea: quiet.** Guards see in a circle of lamplight. Lamps can be put out. After the first shout the whole camp wakes in ninety seconds. On your way out, torches tied to the horns of oxen can lead the pursuit up the wrong hill; that trick is **tradition (m)**.
+- **Heroes:** Shivaji, Chimnaji Bapuji. **Needs:** lamp light; night exists. In our chapter the servants have left the rooms before the fight, and the ending says that the truth was worse.
+
+> **Opening.** For three years Shaista Khan has lived in your own house in Pune, with a great army around it. You know every door there. Tonight there is a feast, and people come and go. Four hundred of your men have walked into the town in small groups. You take a few of them to the kitchen wall. Look out for the lamps. Touch nobody who carries no weapon. Find the Khan, frighten him out of the Deccan, and be gone before the camp wakes.
+
+> **What happened.** Shivaji reached the Khan's rooms. Shaista Khan escaped through the dark with the loss of some fingers, but his son Abul Fath was killed. So were guards, and in the confusion also women and servants of the household. Our battle leaves them out; the real night did not. The Marathas got away with small losses. The emperor was ashamed and angry, and moved his uncle to Bengal. In January 1664 Shivaji plundered the port of Surat, where many townspeople suffered badly. Aurangzeb now sent his best general.
+
+#### 9. Purandar again (31 March to 11 June 1665)
+- **Known:** Jai Singh of Amber with 12,000 to 15,000 men, and Dilir Khan. They took the lower fort Vajragad first, then the outer towers of Purandar. Murar Baji went out with 700 men straight at Dilir Khan, who offered him his life; he refused and was killed. The garrison still held. Shivaji came to terms on 11 June: 23 forts given up, 12 kept. Sources: [Siege of Purandar](https://en.wikipedia.org/wiki/Battle_of_Purandar), [Treaty of Purandar](https://en.wikipedia.org/wiki/Treaty_of_Purandar_(1665)), Sarkar [155](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/155), [161](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/161) (x).
+- **Game:** You are Murar Baji. A twin fort: Vajragad below, Purandar above. If Vajragad falls, guns are brought up there. Win: the upper fort still stands after fifteen minutes. Lose: the upper fort falls.
+- **Idea: what is your sally worth?** Once, you can lead the great sortie. It stops all enemy work for three minutes, and Murar Baji will hardly come back. Too early, and the enemy recovers. Never, and the towers fall. The same hill as in Chapter 1, so that the player sees what guns have changed.
+- **Heroes:** Murar Baji. Opponents: Jai Singh, Dilir Khan. **Needs:** cannon, matchlocks, wooden siege tower.
+
+> **Opening.** This is the hill where it began. Then, a few stones were enough. Now Jai Singh of Amber has come, an old and clever Rajput who has never lost patience in his life, and beside him Dilir Khan with his Afghans and the heavy guns. They want the small fort first. From there they can reach the great one. You are Murar Baji, and the garrison is yours. Your king is talking to Jai Singh. Every day you hold makes his words weigh more.
+
+> **What happened.** This was a defeat. Vajragad fell, then the outer towers. Murar Baji led 700 men out against Dilir Khan's camp. Dilir Khan admired him and offered him his life. He went on and was killed by an arrow, and the garrison fought on without him. To save his people from more ruin Shivaji came to Jai Singh and gave up 23 forts. He went to Agra in 1666, was held there, and escaped. Jai Singh, who had promised his safety, lost the emperor's trust. He died in 1667.
+
+### Campaign 3: The Crown
+
+#### 10. Sinhagad (night of 4 February 1670)
+- **Known:** The fort Kondhana above a cliff, held for the Mughals by Uday Bhan, a Rajput. Tanaji Malusare climbed in by night with rope ladders and about 300 men **(m)**; others say 1,000. Both commanders were killed in the fight; Tanaji's brother Suryaji finished it. The best-known details come from a **ballad** of uncertain date. The climbing lizard is legend, and the name Sinhagad is older than the battle. Sources: [Battle of Sinhagad](https://en.wikipedia.org/wiki/Battle_of_Sinhagad), [Tanaji Malusare](https://en.wikipedia.org/wiki/Tanaji_Malusare), [index of Sarkar's book](https://ir.nbu.ac.in/bitstream/123456789/2357/1/24726.pdf) (x).
+- **Game:** Night. A cliff on the west side, gate on the east. Tanaji climbs with a dozen men; Suryaji waits outside with sixty. Win: the fort is yours. Lose: both brothers fall.
+- **Idea: open the gate from inside.** You begin with two forces that cannot reach each other. The ropes carry one man every few seconds and break once. If Tanaji falls, your men waver; bring Suryaji to them and they stand again.
+- **Heroes:** Tanaji, Suryaji. Opponent: Uday Bhan. **Needs:** cliff with ropes.
+
+> **Opening.** You are Tanaji Malusare, a friend of the king since you were boys. He has decided to take back what the treaty cost him, and he begins with Kondhana, the strongest. On three sides the rock falls straight down. That is why nobody watches it. Uday Bhan commands inside, a Rajput who has never been surprised. You will go up by rope in the dark. Your brother Suryaji waits below the gate with the rest. Get to the gate and let him in.
+
+> **What happened.** The fort was taken that night, and both commanders were killed. When the news came, Shivaji is said to have spoken of the fort that was won and the lion that was lost. That sentence and most of what everybody knows about the night come from a ballad sung later. That Tanaji and Uday Bhan both died there is not in doubt. In the months that followed, Shivaji's men won back most of the forts given up in 1665. In October he plundered Surat a second time.
+
+#### 11. The Road from Surat (October 1670)
+- **Known:** Shivaji came back with the loot of the second Surat raid. Daud Khan Qureshi barred the road between Vani and Dindori. He had fewer than 2,000 men with him, by the eyewitness Bhimsen, and the Marathas many more. His young officer Ikhlas Khan charged before the line was formed and was wounded. Mughal guns saved them. The Marathas got home with their goods. 17 October in most books, late October in Sarkar. The figure of 3,000 Mughal dead is unproven. Sources: [Shivaji](https://en.wikipedia.org/wiki/Shivaji), Sarkar [225](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/225), [227](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/227) (x).
+- **Game:** A train of thirty pack oxen must cross the map from north to south. Small enemy bodies come one after another as they arrive. Win: twenty oxen reach the pass. Lose: Shivaji falls, or eleven are lost.
+- **Idea: the slow train and the fast army.** Your riders can fight only within a short way of the oxen, or the train stops. The enemy has a small gun camp: leave it alone, and it will not move.
+- **Heroes:** Shivaji, Prataprao Gujar. **Needs:** light horse, pack oxen. Never show the loot as a joke: the opening says where it comes from.
+
+> **Opening.** You come from Surat. The merchants there will not forget it, and it is nothing to be proud of; but the treasure will pay for your forts. Now it moves on the backs of oxen, slowly, through open country. Daud Khan has marched all night and stands across your road near Dindori. He is brave, and he has guns, but his men are tired and strung out for miles. You do not have to destroy him. Keep him busy until the last ox is in the hills.
+
+> **What happened.** The convoy came home. Daud Khan's men fought hard, his guns kept the Marathas at a distance, and he drew back to Nasik the next day. The Mughal officer Bhimsen was there and wrote it down. By his account the emperor's side was badly outnumbered. Later Maratha accounts turn it round. It was one of Shivaji's few successes in open battle against a Mughal field army. The plunder that he protected had been taken from ordinary traders and townspeople, and that belongs to the story as well.
+
+#### 12. Salher (early 1672)
+- **Known:** A Mughal army under Ikhlas Khan and others besieged the fort of Salher in Baglan. Moropant Pingle came with infantry, Prataprao Gujar with horse. The besiegers' camp was overrun and commanders captured. Suryaji Kakde fell. Numbers from 12,000 to 40,000 on each side, and 10,000 dead on each side, are all doubtful. That the horse pretended to flee comes from Maratha accounts. The Wikipedia page is gone; sources: [Prataprao Gujar](https://en.wikipedia.org/wiki/Prataprao_Gujar), [Moropant Pingle](https://en.wikipedia.org/wiki/Moropant_Trimbak_Pingle), Sarkar [236](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/236), [237](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/237) (x), [Vajiram](https://vajiramandravi.com/current-affairs/battle-of-salher/) (x).
+- **Game:** The fort is yours and hungry. Two armies come to help from two sides: horse from the west, foot from the east. Win: the siege camp is taken. Lose: the fort falls, or either captain.
+- **Idea: two armies, one minute.** Let the horse ride up, fight and turn away, and the enemy's horse will follow. When it is gone, the foot must reach the camp before it returns. If both of your armies strike within one minute of each other, the enemy breaks.
+- **Heroes:** Moropant Pingle, Prataprao Gujar, Suryaji Kakde. **Needs:** cannon, camel gun, light horse.
+
+> **Opening.** Salher is the highest fort you own, and a large Mughal army lies around it. Your king has written to two men. Prataprao comes from the west with the horse. Moropant comes from the east with the foot, and he is a minister as well as a soldier. Neither is strong enough alone. The enemy has fine cavalry that cannot bear to see anyone run away. Let Prataprao run away. Then come together at the camp, both at the same moment.
+
+> **What happened.** The besieging army was beaten and several of its leaders were captured. Historians see in it a turning point: Shivaji's men had beaten a large Mughal army in the open field. Suryaji Kakde, one of his captains, was killed by the shot of a camel gun. How large the armies were, we do not know. The numbers given are round and large and come from the victors. Even the date shifts between January and February. Mulher, the neighbouring fort, fell soon after. The Mughals did not come back in such strength while Shivaji lived.
+
+#### 13. Sixty Men (night of 6 March 1673)
+- **Known:** Panhala, lost in 1660, was taken back by Kondaji Farzand with about sixty men, who climbed the rock and blew trumpets on all sides. The garrison thought an army was inside. Shivaji came on 9 March. Sources: [draft on the siege](https://wiki.riteme.site/wiki/Draft:Siege_of_Panhala_(1673)) (x), [Sahasa](https://sahasa.in/2021/07/09/on-the-history-trail-fort-of-panhala-retaken-by-chhatrapati-shivaji-maharaj) (x). No standing Wikipedia page. **Weak.**
+- **Game:** Very short, about six minutes. Night, a large fort, a garrison of a hundred, and your sixty (fifteen in the game). Win: the commander falls or the garrison runs. Lose: Kondaji falls.
+- **Idea: sound.** Four trumpeters. Each trumpet makes all guards in its circle believe that they are surrounded, so they run towards the gate. Two at the same spot do nothing. It is a puzzle of places, not of strength.
+- **Heroes:** Kondaji Farzand, Annaji Datto. **Needs:** trumpeter, cliff with ropes.
+
+> **Opening.** Panhala. You left it once by night, in the rain, with half an army behind you. Kondaji Farzand has asked for it. You offered him as many men as he liked. He said that sixty would do, and four trumpets. The garrison is much larger, but it is asleep, and in the dark no one can count. When the trumpets sound on every side at once, a man in his bed hears ten thousand soldiers. Go up by the steep side.
+
+> **What happened.** Kondaji Farzand took Panhala with a handful of men. The commander was killed in the fight, and the garrison fled or gave in. So the story is told in the Maratha accounts, and nothing in them is impossible, but no witness from the other side is known to us. Shivaji came a few days later to see his fort. Bijapur could not leave the matter there. It sent Bahlol Khan, a general of Afghan family, to win Panhala back. What came of that is the next chapter.
+
+#### 14. The Lake and the Seven (April 1673 and 24 February 1674)
+- **Known:** At Umrani, Prataprao Gujar with 10,000 to 15,000 horse cut Bahlol Khan's 12,000 off from the water in the April heat. He let him go against a promise. Shivaji reproached him sharply. In February 1674 at Nesari, Prataprao rode at the same enemy with six companions, and all seven died. Sarkar wonders whether the first fight was not later in 1673, and doubts the place of the second. That it was exactly seven has one letter of the time behind it, and tradition. Sources: [Battle of Umrani](https://en.wikipedia.org/wiki/Battle_of_Umrani), [Prataprao Gujar](https://en.wikipedia.org/wiki/Prataprao_Gujar), Sarkar [249](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/249), [250](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/250), [251](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/251) (x).
+- **Game:** Two parts. *The lake:* hold the only water for eight minutes; the enemy grows weaker and in the end offers a truce. You may take it or refuse. *The seven:* Prataprao rides out whatever you do. You take over his army as Hambirrao, with shaken men, and must keep it together. Win: Bahlol Khan's advance is stopped. Lose: your army runs.
+- **Idea: the choice does not save him.** Whether you took the truce changes how strong Bahlol Khan is in the second part. It does not change the ride. The player can only decide what follows from it.
+- **Heroes:** Prataprao, then Hambirrao Mohite. **Needs:** light horse; water that belongs to a side.
+
+> **Opening.** You are Prataprao Gujar, first general of the king. Bahlol Khan has marched all day in the April sun with twelve thousand men, and the only lake for miles lies behind your horses. You do not need to charge him. The sun will do it. Stand between him and the water. By evening he will send someone to talk. Think well about what you answer. Your king is not a gentle reader of letters, and you will have to write to him.
+
+> **What happened.** Prataprao let Bahlol Khan go, and Bahlol Khan came back. Shivaji's letter was so bitter that in February 1674 Prataprao charged the enemy with six horsemen, without waiting for his army. All seven were killed. The Marathas have remembered them ever since. As a soldier he had thrown away his own life and six others. Shivaji grieved, cared for the family and married his son to Prataprao's daughter. Hambirrao Mohite took over the army. On 6 June 1674 Shivaji was crowned at Raigad.
+
+### Campaign 4: The Far Roads
+
+#### 15. Ponda (April and May 1675)
+- **Known:** Bijapur's fort near Goa, held by Muhammad Khan. Shivaji came with 2,000 horse and 7,000 foot. 500 ladders, and gold bracelets for the first men up, are told as legend and partly by Sarkar. Trees were felled across the mountain road, so that Bahlol Khan's relief came no farther than Miraj. The fort fell on 6 or about 16 May. **Most of the garrison was killed.** Sources: [Siege of Ponda](https://en.wikipedia.org/wiki/Siege_of_Ponda_(1675)), Sarkar [308](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/308), [310](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/310) (x).
+- **Game:** For once you are the besieger. Win: take the fort within fifteen minutes. Lose: the relief army arrives, or Shivaji falls.
+- **Idea: two clocks.** Woodcutters fell trees across the road and buy time. Ladder makers cost the same wood. Every tree you put on the road is a ladder you do not have.
+- **Heroes:** Shivaji. Opponent: Muhammad Khan. **Needs:** ladders, felled trees on a road. Enemies who give up are spared in the game; the ending says that it was otherwise.
+
+> **Opening.** You are a crowned king now, and for the first time you come to a siege with everything a siege needs. Ponda guards the road to Goa. Muhammad Khan commands there and has food for months. You have ladders, miners, and a goldsmith's box: five hundred bracelets for the first men on the wall, so people say. Bahlol Khan is coming over the mountains to help the fort. There are many trees along his road, and you have axes. Do not run out of wood.
+
+> **What happened.** Ponda fell in May 1675 after about a month, and the coast down to the south became Shivaji's. The relief army never crossed the hills, because the road was blocked with felled trees. The end was ugly. When the walls were taken, most of the garrison was put to the sword. Only a few, among them Muhammad Khan, were spared. In our battle men who yielded lived. During the siege Maratha riders also robbed villages in Portuguese Goa, and the Portuguese quietly tried to supply the fort.
+
+#### 16. Vellore (May 1677 to August 1678)
+- **Known:** In 1677 Shivaji went far south, allied with Golconda, with perhaps 30,000 horse and 40,000 foot. Jinji opened its gates. Sher Khan Lodi was beaten. Vellore, with a deep wet ditch, was held by Abdullah Khan for 14 months; the Marathas built two small forts on a hill beside it and shot down into it. It gave up in August 1678, when Shivaji had long gone home. Sources: [Sajra and Gojra Forts](https://en.wikipedia.org/wiki/Sajra_and_Gojra_Forts) (x), Sarkar [360](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/360), [362](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/362), [368](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/368) (x).
+- **Game:** You command the siege for the absent king. The ditch cannot be crossed. Win: Abdullah Khan gives up. Lose: your camp is destroyed, or your food is gone.
+- **Idea: build your own fort against theirs.** You must feed an army for a long time in a strange land, with farms and carts, and raise two small forts on the hill, tower by tower, under fire. The real fight is to keep the camp alive.
+- **Heroes:** none famous; Shivaji appears in the first scene. **Needs:** cannon, hill, wet ditch.
+
+> **Opening.** You are a thousand kilometres from home. The great fort of Jinji has opened its gates, and the king rides on. He leaves you the hard one. Vellore stands in a ditch full of deep water, and Abdullah Khan does not mean to give it back. You cannot climb it. But there is a hill beside it, and from the hill one can look over the wall. Build there. Plant fields as well. This will take longer than one harvest.
+
+> **What happened.** Vellore held out for fourteen months. Abdullah Khan gave it up only in August 1678, when no help came from anywhere. Jinji and Vellore proved their worth twelve years later: when the Mughals had taken nearly all of Shivaji's country, his son Rajaram found shelter in Jinji and held out there for years. The southern war had cost the local people dearly, for the army lived on what it took from them. Shivaji himself had left in November 1677.
+
+#### 17. Khanderi (August 1679 to January 1680)
+- **Known:** Shivaji's men under Maynak Bhandari landed on the small island of Khanderi off Bombay and built a fort. The English sent ships; on 19 September they lost men in an attack, on 18 October their larger ships drove back the many small Maratha boats. The Siddi of Janjira came too and fortified the next island. The English gave up in January 1680. The admiral was Daulat Khan. Sources: [Khanderi](https://en.wikipedia.org/wiki/Khanderi), Sarkar [334](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/334), [336](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/336), [339](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/339) (x).
+- **Game:** An island with half a wall. Boats bring stone and food from the shore each night. Win: the wall is finished and stands for three minutes. Lose: the island is taken, or no boat can come any more.
+- **Idea: many small, few large.** English ships shoot far, but need wind and deep water. Your boats are weak, fast and can row in the calm. Each few minutes the wind falls: that is your time to cross.
+- **Heroes:** Maynak Bhandari, Daulat Khan. **Needs:** boats, sea, ships' guns. Last to be built.
+
+> **Opening.** Off Bombay lies a rock called Khanderi, with nothing on it but bushes. Whoever holds it can see every ship that goes in or out. The English say that it is theirs. You are Maynak Bhandari, and you have landed with a few hundred men, some small guns and a great deal of stone. By day the English ships lie around you. Daulat Khan's boats must reach you over a mile of water. Build the wall before they learn how to stop them.
+
+> **What happened.** The island stayed in Maratha hands. The English lost their first attack in September 1679. In October their ship Revenge and a few others scattered a far larger number of small boats, but they could not stop the supplies for long. The Siddi of Janjira, an old enemy of Shivaji, then came to besiege the island as well, and the English found him as awkward as the Marathas. In January 1680 they made peace over it. A fort still stands on Khanderi, with a lighthouse.
+
+#### 18. The Last Ride (November 1679)
+- **Known:** Coming back from a raid on Jalna with a large train, Shivaji was caught near Sangamner by Ranmast Khan. Sidhoji Nimbalkar held the rear with 5,000 men and died with some 2,000. More Mughals came. Shivaji got away by hill paths known to his chief scout Bahirji Naik, with about 500 men; most of the goods were lost. **Nearly one source:** Sarkar [398](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/398), [399](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/399) (x); short mention in [Shivaji](https://en.wikipedia.org/wiki/Shivaji). Bahirji's part is tradition.
+- **Game:** The map is dark except where your men stand. Win: Shivaji and ten men reach the fort of Pattagad. Lose: he falls.
+- **Idea: what can you leave behind?** The train slows you down. You can drop it piece by piece; each load holds up the pursuers for a while. Bahirji sees farther than all the others and finds the paths. The rear guard can win time, but it does not come back.
+- **Heroes:** Shivaji, Sidhoji Nimbalkar, Bahirji Naik. **Needs:** light horse, fog of night.
+
+> **Opening.** You are nearly fifty, and you have been in the saddle for thirty-five years. This time it has gone wrong. The oxen are too slow, and Ranmast Khan has come up with your rear. Sidhoji Nimbalkar has turned his men round to face him, without waiting to be asked. More horsemen are on their way from Aurangabad. Bahirji Naik, who has been your eyes since you were young, knows a path. It is not a path for oxen. Decide what you can do without.
+
+> **What happened.** Sidhoji Nimbalkar held for some days and was killed with about 2,000 men. Shivaji reached safety with a few hundred riders and lost most of what he had taken at Jalna. It was his last campaign. He died at Raigad in early April 1680, about fifty years old, of an illness; rumours of poison have never been proven. He left a kingdom, some hundreds of forts, a fleet, and two sons with quarrelling friends. In 1681 Aurangzeb came south with his whole army. He never went home.
+
+## 7. Other campaigns worked out chapter by chapter
+
+Shorter than the two above. Each chapter still has its idea, its opening and its true ending. The same source notes hold.
+
+### Prithviraj (Chauhan of Ajmer, died 1192). Kila Age
+
+First Tarain is made. The campaign needs an earlier chapter and a last one. Much of what India tells of him (the elopement with Samyogita, seventeen victories, the blind archer who shoots Ghori) comes from the *Prithviraj Raso*, a poem written down centuries later. None of that enters the game as fact. Sources: [Prithviraj Chauhan](https://en.wikipedia.org/wiki/Prithviraj_Chauhan), [Second Battle of Tarain](https://en.wikipedia.org/wiki/Second_Battle_of_Tarain), [eras.md](eras.md).
+
+Not played: the war with Gujarat before 1187, of which only a treaty is sure, and a night attack on Abu that failed by the account of his enemy's court.
+
+#### 1. The Cousin (about 1180)
+- **Known:** His cousin Nagarjuna rebelled and took the fort of Gudapura. Prithviraj besieged it with foot, camels, horse and elephants. Nagarjuna fled; Devabhata held on and lost. **One source**, a praise poem of his own court, which boasts of a garland of heads at the gate of Ajmer.
+- **Game:** You are a young king with an army you hardly know. Take the fort. Win: the hall falls. Lose: Prithviraj falls. **Idea:** Three chiefs, each with his own men, obey only when Prithviraj is near them. The player learns to lead from the front, and this is what goes wrong in Chapter 4.
+- **Needs:** nothing new; camels would be welcome.
+
+> **Opening.** You are not yet twenty, and you have been king since you were a boy. Your mother and her ministers ruled for you. Now you rule alone, and your cousin Nagarjuna wants to see whether you can. He has taken the fort of Gudapura and calls himself lord there. Three chiefs have come with their men. They look at you more than at the fort. Stay close to them, and they will fight. Take Gudapura back.
+
+> **What happened.** Prithviraj took the fort. His cousin escaped and is not heard of again; his cousin's family was captured. The only account is a poem written at Prithviraj's own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer. So the first deed that we know of him was a war inside his own family. His kingdom was one of several in the north, each of them ready to fight the next.
+
+#### 2. Mahoba (about 1182)
+- **Known:** He raided the land of the Chandela king Paramardi. His own inscriptions at Madanpur say he laid it waste. Paramardi went on ruling for years. The heroes Alha and Udal belong to a **ballad**.
+- **Game:** A raid with a way home. Win: beat the field army before Mahoba, then bring half your men back over the river. Lose: Prithviraj falls. **Idea:** You win quickly, and then every village that you leave alone lets you pass, and every one that you have robbed closes the road. Harming villagers ends the chapter.
+- **Heroes:** Prithviraj; against him Alha and Udal, "from the ballad". **Needs:** nothing new.
+
+> **Opening.** To the south-east lies the land of the Chandela kings, rich and old. Its king is Paramardi. You want him to know your name. This is not a war to keep land. It is a raid, and a raid is won only when you are home again. The singers of Mahoba will remember two brothers, Alha and Udal, who stood in your way. Beat their army. Then look behind you: the way back leads through every village that you met on the way in.
+
+> **What happened.** Prithviraj's inscriptions say that he laid the Chandela land waste in 1182 or 1183. He did not keep it. Paramardi was still king ten years after Prithviraj was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. What the raid certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.
+
+#### 3. First Tarain (1191). Made.
+
+#### 4. Second Tarain (1192)
+- **Known:** Same field. Prithviraj offered Muhammad of Ghor a free retreat; he answered that he must ask his brother, and attacked before sunrise. Four bodies of mounted archers, 10,000 in all, shot and gave way, shot and gave way, until the Indian army was tired. Then 12,000 fresh armoured horse charged. Numbers of 300,000 and 120,000 are not to be believed.
+- **Game:** Begins in the dark with your men asleep: they wake in groups, and food has not been eaten, so they tire. Win: hold until late afternoon with your elephants and centre unbroken, or wound Muhammad. Lose: Prithviraj falls. **Idea:** **Do not chase.** Whoever follows the archers comes back tired and slow. The player must hold his own chiefs back, who want to charge, by keeping Prithviraj near them.
+- **Heroes:** Prithviraj, Govind Rai; against them Muhammad of Ghor. **Needs:** a tiredness bar. Soldiers all exist.
+
+> **Opening.** Last year you broke him on this field, and he was carried away wounded. Now Muhammad of Ghor is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp slept well. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.
+
+> **What happened.** This battle was lost. The mounted archers wore the army out, and in the afternoon fresh armoured horsemen broke it. Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. That he shot Muhammad with an arrow, blind and guided by a poet's voice, is a legend; Muhammad lived until 1206. Delhi was soon in the hands of his general Aibak, and the Delhi Sultanate grew from that.
+
+### Hammira (Chauhan of Ranthambore, died 1301). Shahi Age (early)
+
+The best story of all for the rule "religion was not the cause": a Hindu king goes to war rather than give up Muslim refugees, and they die for him. Sources: [Hammiradeva](https://en.wikipedia.org/wiki/Hammiradeva), [Conquest of Ranthambore](https://en.wikipedia.org/wiki/Siege_of_Ranthambore_(1301)); second: [notesonindianhistory](https://notesonindianhistory.com/2018/04/hammira-warrior-king-of-ranthambore.html) (x). Most details come from the *Hammira Mahakavya*, a Jain poem written about a century later, and from Amir Khusrau, who was on the other side. The poem also tells of cruel punishments by Hammira and of captured women. The endings must not hide that.
+
+#### 1. The First Siege (1290 to 1291)
+- **Known:** Jalaluddin Khalji beat Hammira's general Gurdan Saini, who fell, took Jhain, and besieged Ranthambore with stone throwers. He gave up and went home. **Game:** Defence of a hill fort. Win: three stone throwers burnt. Lose: the hall falls. **Idea:** the only gate path is so steep that a stone thrower takes four minutes to come up; sallies must burn it on the way. **Needs:** stone thrower.
+
+> **Opening.** Your fort of Ranthambore stands on a rock in the middle of a forest full of tigers. The Sultan of Delhi, Jalaluddin, has beaten your general Gurdan Saini in the open and is coming up the path with wooden machines that throw stones as large as a man. The path is steep, and the machines are heavy. On the wall you can only wait for them. Outside the gate you can burn them. He is an old man, and he counts his dead. Make him count.
+
+> **What happened.** Jalaluddin gave up the siege and went back to Delhi. Hammira had held his rock, although he had lost a battle and the town of Jhain below it. A few years later the old Sultan was murdered by his nephew and son-in-law Alauddin, who took the throne. Alauddin was a far harder enemy. He had beaten off the Mongols and conquered Gujarat. It was from his army that some Mongol soldiers ran away in 1299, and looked for a king who would take them in.
+
+#### 2. The Guests (1300)
+- **Known:** Hammira refused to hand over the Mongol officers Muhammad Shah and Kabhru. At the pass of Hinduvat his generals and the Mongols together beat Ulugh Khan. **Game:** Hold a pass, then attack. Win: Ulugh Khan leaves. Lose: Muhammad Shah or Hammira's brother Virama falls. **Idea:** last time the general Bhimasimha left the height and died for it. On the height your men are strong, below it weak; and the enemy will run away on purpose to bring you down. **Needs:** Mongol horse archer (pictures of the Ghurid horse archer can serve).
+
+> **Opening.** Two men stand before you, Muhammad Shah and his brother. They are Mongols and Muslims, and they have run away from the Sultan of Delhi. The Sultan's brother Ulugh Khan asks you to kill them, as one friend asks another. Your ministers think that the kingdom is worth more than two strangers. You have said that they are your guests. So now there is war. Hold the pass of Hinduvat with them. Your last general left the height to chase the enemy, and he is dead.
+
+> **What happened.** Hammira's army and the Mongols won at the pass and took much of the enemy's gear. So says the poem written in Hammira's honour; the writers of Delhi pass over it quickly. The poem also says, with pride, that captured women were made to sell buttermilk in the villages. Hammira was no saint to his own side either: he had a minister blinded, then took him back, and let him squeeze the people with taxes. Next year two of the Sultan's generals came together.
+
+#### 3. The Stone (spring 1301)
+- **Known:** Nusrat Khan came too close and was struck by a stone from the fort; he died after two or three days. Hammira came out and drove Ulugh Khan back to Jhain. **Game:** You have stone throwers yourself now. Win: hit the commander, then attack in the hour of mourning. Lose: the hall falls. **Idea:** the commander rides his round of the camp on a fixed path; you must aim at the place where he will be. **Needs:** stone thrower.
+
+> **Opening.** Two armies lie before the walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offers you peace if you pay with gold, with elephants, with your daughter, or with your guests. You have sent him back with an answer that he will not forget. Now look down. Every morning Nusrat Khan rides along the ditch to see how the work goes on. He is a brave man, and he comes too close. Your stone throwers need a long time to load. Aim well.
+
+> **What happened.** Nusrat Khan was hit by a stone from the fort and died a few days later. While his army mourned, Hammira came out of the gates and drove the besiegers back to Jhain. The number of 200,000 men that one later writer gives him is impossible; another has fewer than 12,000 horsemen. It was his greatest success and it did not help him, for now Alauddin himself came. He was not a man who went home. When a nephew tried to murder him on the way, and Delhi rose behind him, he still stayed.
+
+#### 4. The Last Gate (July 1301)
+- **Known:** The besiegers sewed cloth bags, filled them with earth and built a ramp. The defenders burnt it more than once. Grain was sold for its weight in gold. Two generals went over to the enemy. Women burnt themselves. Hammira fell on about 10 July. **Game:** Win: destroy the ramp three times and hold until the rains. Lose: Hammira falls. **Idea:** two bars, the ramp outside and the grain inside. And two of your generals will change sides on the day when the grain is gone, with all the men you have given them. **Heroes:** Hammira, Muhammad Shah, Jaja, Virama. **Needs:** ramp.
+
+> **Opening.** The Sultan himself has come. His men are filling bags with earth and laying them one upon another, up and up, until they can walk to your wall. You have burnt the ramp, and they have begun again. Inside there is water but little grain. Some of your officers have begun to visit his camp. You have offered your Mongol guests an escort to a safe place. Muhammad Shah has refused. He eats what you eat. Hold until the great rains come.
+
+> **What happened.** Ranthambore fell in July 1301. Betrayed by two generals and without food, Hammira led the last men out and was killed. The women of the fort had chosen death by fire. Alauddin found Muhammad Shah wounded among the dead, and asked him what he would do if he were healed. He would kill you, he said, and make Hammira's son king. He was put to death, and then buried with honour. Later poets made Hammira a hero of faith. He died for two guests who did not share it.
+
+### Rana Sanga (Mewar, died 1528). Shahi Age
+
+Sources: [Rana Sanga](https://en.wikipedia.org/wiki/Rana_Sanga) (x), [Khatoli](https://en.wikipedia.org/wiki/Battle_of_Khatoli) (x), [Dholpur](https://en.wikipedia.org/wiki/Battle_of_Dholpur), [Gagron](https://en.wikipedia.org/wiki/Battle_of_Gagron), [Bayana](https://en.wikipedia.org/wiki/Battle_of_Bayana), [Khanwa](https://en.wikipedia.org/wiki/Battle_of_Khanwa); second for Khanwa: [historyofwar.org](https://www.historyofwar.org/articles/battles_khanua.html) (x). Against the Lodis and Malwa the enemy is Indian; against Babur he is from outside. **One rule for the whole campaign:** the wounds stay. What Sanga loses in one battle he is without in the next.
+
+#### 1. Khatoli (1517)
+- **Known:** Beat Ibrahim Lodi in about five hours, lost an arm by a sword and was lamed by an arrow. That Ibrahim himself, or a prince, was captured is told in different ways. Place disputed. **Game:** open battle, horse against horse. Win: Ibrahim leaves the field. Lose: Sanga falls. **Idea:** whenever Sanga is badly hurt he does not fall, but loses something for good (an arm: weaker blow; a leg: must stay mounted), and his men fight harder for a minute. **Needs:** nothing new.
+
+> **Opening.** Sultan Ibrahim Lodi has been on the throne of Delhi for a few months, and he wants to show his nobles what he is worth. You are Sanga, Rana of Mewar. You lost an eye long ago, in a quarrel with your own brothers. That was the price of the throne, and you have never been sorry for yourself. His horsemen are many, and they are Afghans, good riders. Meet them in the open. It will be over before noon, one way or the other.
+
+> **What happened.** Sanga won at Khatoli. He lost an arm there and limped for the rest of his life. The rest is uncertain: sources place the battle in different spots, and some say that the Sultan himself, or a prince, was captured and set free for money. We could not confirm that. A rule said that a maimed man could not be king. It is told that Sanga offered to step down and that his chiefs would not hear of it. That story is tradition.
+
+#### 2. Dholpur (1518 or 1519)
+- **Known:** Ibrahim's second army, divided by jealous commanders, was beaten and chased toward Bayana. Thin sources. **Game:** Win: break three enemy bodies one by one. Lose: Sanga falls. **Idea:** the enemy commanders distrust each other: attack one, and the next waits sixty seconds before he helps. **Needs:** nothing new.
+
+> **Opening.** The Sultan wants his revenge and has sent everybody he has. That is his mistake. His old nobles hate his new ones, and he has put both into the same army. Look at their camps: far apart, each with its own drum. When one is attacked, the other will first ask himself whether he is sorry. You have fewer men, one arm and one good leg. But all your men want the same thing. Strike the nearest camp, and be quick about it.
+
+> **What happened.** The army of Delhi was beaten again, and Mewar's border moved close to Agra. We know the battle mostly from the winning side and in few words, and even the year is given as 1518 or 1519. Ibrahim Lodi trusted his nobles still less after it. Several of them were put in prison or rebelled. One, Daulat Khan in the Punjab, looked for help outside India and wrote to the ruler of Kabul. His name was Babur.
+
+#### 3. Gagron (1519)
+- **Known:** Sanga beat Mahmud Khalji II of Malwa and his Gujarat allies. Mahmud was wounded and captured. Sanga had him nursed, kept him at Chittor for some months and sent him home. **Game:** Win: capture Mahmud alive. Lose: Mahmud dies, or Sanga falls. **Idea:** a chapter in which the enemy king must not be killed. Beat down his guard, then bring Sanga himself to him. **Heroes:** Sanga, Medini Rai, Viramdev of Merta. **Needs:** nothing new.
+
+> **Opening.** Mahmud, Sultan of Malwa, was saved from his enemies by the Rajput chief Medini Rai. Then he became afraid of him and drove him out, and Medini Rai has come to you. Now Mahmud marches against you both, with horsemen from Gujarat. They have ridden all day and mean to rest. Do not give them time. But remember: Mahmud fights in the front line, and he is braver than he is wise. A dead sultan is a feud for ever. A living one is a neighbour.
+
+> **What happened.** Sanga won, and Mahmud was taken with several wounds. The Rana had him cared for, held him at Chittor for about six months, and then let him go home with honour. He kept one of his sons as a hostage and a good part of his land as the price. Later writers on both sides praised him for it. In these years Sanga was the strongest king in northern India. In 1526 Babur came down from Kabul and killed Ibrahim Lodi at Panipat.
+
+#### 4. Bayana (February 1527)
+- **Known:** Sanga besieged Bayana, beat a sally and then a relief force sent by Babur under Abdul Aziz. **Game:** Win: the fort gives in and the relief is beaten. Lose: the relief joins the garrison. **Idea:** two enemies who must not meet. Four divisions, four roads; you see only dust from afar. **Needs:** nothing new.
+
+> **Opening.** Everyone expected that the man from Kabul would take his gold and go home, as others had done. Babur is staying. So the fight for Hindustan is between him and you. Hasan Khan of Mewat has come to you, and Prince Mahmud Lodi, brother of the dead Sultan: Afghans and Rajputs in one camp. Bayana guards the road to Agra. Babur has sent riders to save it. Keep them away from the walls, and the fort will open its gate.
+
+> **What happened.** Bayana fell, and the riders that Babur had sent were beaten badly. Those who came back to Agra talked of nothing but how the Rajputs fight. Babur writes in his own memoirs that fear went through his camp, and that an astrologer made it worse. He then broke his wine cups, gave up drinking, and spoke to his officers of holy war to give them heart. Sanga did not march on Agra at once. Babur used the weeks to chain his wagons together.
+
+#### 5. Khanwa (March 1527)
+- **Known:** 16 or 17 March. Babur: wagons chained in line, matchlocks, field guns, bodies of horse that swing round the wings. Sanga charged the wings for hours, was hit and carried off. The chief Silhadi is said to have changed sides; some historians doubt it. Numbers wide apart. **Game:** Win: break one wing and take the guns from behind, or make Babur leave. Lose: Sanga falls. **Idea:** the wagon line cannot be charged from the front. If Sanga is hit, a noble takes his umbrella and the fight goes on for five minutes. Silhadi's troop stands on your right and hesitates; the player reads in the text that nobody knows. **Heroes:** Sanga, Hasan Khan Mewati, Mahmud Lodi; against them Babur, Humayun. **Needs:** matchlock man, cannon, wagon line.
+
+> **Opening.** There they are, behind their wagons. Babur has tied carts together with iron chains, as he did at Panipat, and between the carts stand men with guns. You have never lost a great battle. You have one eye, one arm and eighty scars, and behind you stands the largest army that Rajasthan has ever sent out, with Hasan Khan's Mewatis and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break his wings, and come to the guns from behind.
+
+> **What happened.** Khanwa was lost. Guns and matchlocks shot down the charging horsemen for hours. Sanga was hit and carried away unconscious, Hasan Khan was killed, and the line broke. Babur took the title Ghazi and had a tower built from the skulls of the dead. Whether Silhadi changed sides in the battle is disputed. Sanga swore not to enter Chittor before he had beaten Babur. He died early in 1528, poisoned, it is said, by his own nobles, who wanted no more war. His grandson was Pratap.
+
+### Rani Durgavati (Garha, died 1564). Shahi Age
+
+Sources: [Rani Durgavati](https://en.wikipedia.org/wiki/Rani_Durgavati), [Mughal conquest of Garha](https://en.wikipedia.org/wiki/Mughal_conquest_of_Garha); second: [V&A, picture from the Akbarnama](https://collections.vam.ac.uk/item/O9723/rani-durgavati-painting-kesav) (x), [Encyclopedia.com](https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/durgawati-d-1564) (x). A Chandela princess by birth, regent of a Gond kingdom. Nearly all we know comes from Abul Fazl, the court writer of the emperor who conquered her, and he admired her.
+
+#### 1. Baz Bahadur (between 1555 and 1560)
+- **Known:** She beat back the attacks of Baz Bahadur of Malwa. No details. **Game:** forest defence. Win: three attacks beaten with less than half your men lost. **Idea:** gathering an army: villages send men only when you visit them on your elephant. **Needs:** heroine on elephant.
+
+> **Opening.** Your husband is dead, and your son is a small boy. You rule for him over forest, hills and many thousand villages, most of them Gond. Baz Bahadur, the new Sultan of Malwa, thinks that a widow will be easy. He is young and plays music very well. Your soldiers live in their villages and will not come because of a letter. They will come if they see you. Go to them on your elephant Sarman, and bring them to the border in time.
+
+> **What happened.** Durgavati beat Baz Bahadur back more than once. How and where, nobody wrote down. We know that she ruled for about fifteen years, moved her court to the strong fort of Chauragarh, and had great water tanks dug at Jabalpur, which are still there. She was a fine shot with bow and gun. Baz Bahadur lost Malwa to Akbar's army in 1561 and 1562. From then on the most powerful state in India was her neighbour, and she was rich.
+
+#### 2. Narrai (23 June 1564)
+- **Known:** Asaf Khan came with 10,000 horse (50,000 in some books) and guns. Abul Fazl gives her 20,000 horse and 1,000 elephants on paper. Many of her men had gone. She chose a valley between hills and the rivers Gaur and Narmada, and won the first day. The council on that evening is from Abul Fazl, here from memory **(m)**. **Game:** Win: throw the enemy out of the valley. Lose: she falls. **Idea:** two mouths of a valley, and the enemy's guns are still on the road. They arrive at a fixed time, whatever you do, and you can see their bullocks coming on the map. **Heroes:** Durgavati, Vir Narayan. **Needs:** cannon.
+
+> **Opening.** Asaf Khan, the emperor's governor, has come with ten thousand horsemen. Your minister says that you have too few men, and it is true. You have answered that it is better to die with honour than to live without it. Here at Narrai the hills stand on one side and two rivers on the other. The horsemen must come in through one narrow gap. His guns are still on the road behind him. Today he has none. Use today.
+
+> **What happened.** On the first day Durgavati threw the Mughal troops back out of the valley, by Abul Fazl's account riding her elephant into the pursuit. In the evening she wanted to attack their camp at once, before the guns arrived. Her officers would not agree. During the night the guns came up. That council of war is the point at which the battle was lost. It is told by a writer of the other side, who had no reason to make her look wiser than her captains.
+
+#### 3. The Second Day (24 June 1564)
+- **Known:** The guns held the pass. Her son was wounded and taken to safety, and many men went with him. She was hit by two arrows and killed herself with a dagger rather than be captured. Vir Narayan died later defending Chauragarh, where the women burnt themselves. **Game:** starts with an answer to the council. Attack by night, as she wished (hard, but no guns), or fight by day, as it was (guns). Win: Asaf Khan leaves. Lose: she falls. **Idea:** the real quarrel of that evening is the player's choice. **Needs:** cannon.
+
+> **Opening.** It is evening. Yesterday's friends of caution are speaking again: the men are tired, a night attack is not proper, let us wait for the morning. You know what the morning will bring. One can already hear the guns on the road. If you go now, you go in the dark, with those who will follow. If you wait, you will have all your men, and he will have his cannon at the mouth of the valley. You are the Rani. Decide.
+
+> **What happened.** They waited, and the guns closed the valley. The young king was wounded and led away. Durgavati fought on from her elephant with a few hundred men. Two arrows struck her. When she saw that she would be captured, she took a dagger and killed herself. Her son died soon after in the defence of Chauragarh. Asaf Khan kept most of the treasure for himself and had to answer to Akbar for it. The kingdom was later given back, smaller, to a prince of her husband's family.
+
+### Chand Bibi (Ahmednagar, died about 1600). Shahi Age
+
+Sources: [Chand Bibi](https://en.wikipedia.org/wiki/Chand_Bibi) (partly marked as unreliable); second: [Indian Antiquary](https://jainqq.org/pagetext/Indian_Antiquary_Vol_27/032519/293) (x). Regent, Muslim queen, with Deccani, African and Maratha soldiers.
+
+#### 1. The Breach (December 1595 to February 1596)
+- **Known:** Prince Murad's army, led in fact by several quarrelling commanders, dug mines. One blew down about 80 feet of wall, dated 17 or 20 February 1596. She stood in the gap, and by morning the wall was up again. That she wore a veil, a sword and armour, and that silver was shot when lead ran out, is **tradition**. Peace: Berar was given up. How she died in 1599 or 1600 is told in Chapter 2 from memory **(m)**. **Game:** Win: the breach is closed at dawn. Lose: the enemy holds it, or she falls. **Idea:** one long night in real time: a hole of eight tiles, builders behind, fighters in front, and the more fighters stand there, the less room there is to build. Earlier: find two of three mines before they go off. **Heroes:** Chand Bibi. **Needs:** mine, breach, matchlock, cannon.
+
+> **Opening.** Four parties in Ahmednagar have each chosen a different child to be king, and one of them has called in the Mughals. Now their army lies around the fort, and it is sorry that it was so easy. You are Chand Bibi. You were regent of Bijapur, you speak five languages, and you are the only one here to whom all of them listen. The miners are digging under your wall. Listen for them. When the wall falls, somebody must stand in the gap.
+
+> **What happened.** A mine blew a wide hole in the wall. Chand Bibi came to the gap herself, and the attacks failed. By next morning the wall was closed again, high enough to defend. Both armies were hungry. In the peace that followed she gave up the province of Berar and kept Ahmednagar. Writers of both sides admired her. Later tales gave her a veil and a drawn sword, and silver coins for bullets. They may be true. The fort was still hers, but only as long as the court stayed united.
+
+#### 2. Sonpet (8 and 9 February 1597)
+- **Known:** Suhail Khan led Bijapur, Golconda and Ahmednagar, up to 60,000 in Mughal books, against Khan-i-Khanan Rahim near the Godavari. First day even or better for the Deccan; in the dark both sides lost their way; next morning the Mughals won. The night and the numbers are from memory **(m)**. **Game:** Win: still hold the field at sunrise and break Rahim's centre. Lose: Suhail Khan falls. **Idea:** night between two halves: in the dark nobody knows whose drums are near; gather your scattered men by torch before the other side does. **Heroes:** Suhail Khan; against him Rahim, soldier and poet. **Needs:** cannon.
+
+> **Opening.** Chand Bibi has written to Bijapur and Golconda: today it is Ahmednagar, tomorrow it is you. For once they have listened. You are Suhail Khan, and three kingdoms have given you their armies. Across the river stands Rahim, the Khan-i-Khanan, who writes verses that every village in Hindustan sings, and who is a dangerous soldier. The battle will last longer than the light. When the sun goes down, do not let your men run after plunder. Whoever still has an army at dawn will have won.
+
+> **What happened.** By evening Suhail Khan seemed to have won, and many of the Mughals had fled. In the dark both armies broke up. In the morning Rahim attacked with those he had gathered, and Suhail Khan was wounded and driven off. Rahim was too weak to follow. Ahmednagar had three more years. In 1600 Chand Bibi wanted to make terms once more, and a crowd of soldiers, told that she was a traitor, killed her. Soon afterwards the fort was taken.
+
+### Lachit Borphukan (Ahom, died 1672). Shahi Age
+
+Sources: [Lachit Borphukan](https://en.wikipedia.org/wiki/Lachit_Borphukan), [Saraighat](https://en.wikipedia.org/wiki/Battle_of_Saraighat), [Alaboi](https://en.wikipedia.org/wiki/Battle_of_Alaboi) (its accuracy is disputed); second: [Kamrup district](https://kamrup.assam.gov.in/about-us/battle-alaboi-and-saraighat) (x), [Indian Culture](https://indianculture.gov.in/stories/battle-saraighat) (x). The Mughal general was the Rajput Ram Singh of Amber, son of the Jai Singh of Purandar. **Needs for the campaign:** river boats. Small touches in the openings (the sword, the father who rose from bondage, the princess sent to Delhi) are tradition or memory **(m)** and need one check.
+
+#### 1. Itakhuli (August to November 1667)
+- **Known:** Guwahati was retaken in a string of fights; the hill fort of Itakhuli fell in November. Bagh Hazarika, a Muslim officer, is said to have poured water on the guns by night. **Game:** Win: take the fort before the relief fleet. Lose: Lachit falls. **Idea:** a small band goes in by night and wets the powder; every gun you reach is silent next day. **Heroes:** Lachit, Bagh Hazarika ("according to tradition"). **Needs:** cannon.
+
+> **Opening.** Five years ago the Mughals took Guwahati and made your king send his own daughter to Delhi. He died of it, people say. The new king has made you Borphukan, his governor of the west, and has given you a sword with a golden hilt. You are the son of a man who began life as a bondsman. On the hill of Itakhuli stand the guns that rule the river. Bagh Hazarika knows a way up in the dark. All that he needs is water.
+
+> **What happened.** The Ahoms took Itakhuli in November 1667, and with it Guwahati. The Mughal commander Firuz Khan was captured. The story of Bagh Hazarika, a Muslim of Assam who climbed the wall by night and spoiled the powder, is told in Assam with pride. We could not find it in a source of the time. The emperor Aurangzeb heard the news in December and gave the task to Ram Singh of Amber, who was in disgrace, because Shivaji had escaped from Agra while in his care.
+
+#### 2. The Wall of Earth (1669)
+- **Known:** Lachit gave up the open country and made Guwahati one great line of earth banks between hills and river. He made sham talks to win time. That he killed his own uncle for neglecting the wall is **tradition**. **Game:** Build against the clock. Win: the line is closed when Ram Singh arrives, and holds two attacks. **Idea:** talks. Three times you may send a letter; each wins two minutes, and each is believed less. **Needs:** earth bank (picture of a low wall).
+
+> **Opening.** Ram Singh is coming up the river with horsemen, guns, and twenty-one Rajput chiefs. In the open his cavalry will ride over you. So there must be no open field. Between the hills and the Brahmaputra you will build a bank of earth so long that he finds no way round it. You need more days than you have. Write to him. Ask him politely what he wants, and whether he slept well. While he reads, your people carry baskets.
+
+> **What happened.** The bank was finished, and Ram Singh stood before it for more than a year. He complained that his enemies fought like thieves, always at night. There is a story that Lachit cut off his own uncle's head because the work had stopped, and said that his uncle was not greater than his country. Assam tells it to every child, but no paper of the time has it. What is recorded is an order that whoever neglected his duty would be beheaded.
+
+#### 3. Alaboi (5 August 1669)
+- **Known:** The king ordered a battle in the open against Lachit's advice. Rajput horse broke the Ahom army; 10,000 dead is the usual, unproven number. A woman or a man in woman's dress called Madanavati led the first Mughal charge, by the Assamese chronicles only. **Game:** Lachit knows that it will go wrong. Win: bring sixty men in a hundred back behind the bank, or beat the horse. Lose: fewer return. **Idea:** the best general is he who loses least. Trenches dug beforehand stop horses once. **Needs:** nothing new.
+
+> **Opening.** The king is far away and has lost patience. He has sent you an order: fight in the open, now, or your captains will be punished. You have told him what horsemen can do on a plain. He has read it and has repeated the order. So today you will fight at Alaboi, on ground that Ram Singh would have chosen for you. There are a few hours left to dig. Think of your trenches, and think of the road back.
+
+> **What happened.** Alaboi was a disaster. The first Mughal line was stopped at the trenches. Then Ram Singh let loose his Rajput horsemen, and thousands of Assamese were killed in an afternoon; most books say ten thousand. Lachit was not blamed, for he had warned the king. He kept the rest of the army together and went back behind his bank. Ram Singh wrote with respect of his enemies. He offered money for Guwahati, and some of the Assamese captains wanted to accept it.
+
+#### 4. Saraighat (March 1671)
+- **Known:** Ram Singh's fleet of about 40 large boats with up to 16 guns came up the Brahmaputra where it is only a kilometre wide. Lachit lay ill. His boats gave way. He had himself carried to a boat and rowed at the enemy with six others. Small boats swarmed around the big ones. The admiral Munnawar Khan was shot. The day in March is unknown; some give 5 April. **Game:** Win: the admiral's ship is taken. Lose: the enemy lands at Andharubali. **Idea:** Lachit lies ill and does nothing until your line breaks. Put him in a boat too soon and he cannot stand it for long. When he goes, every boat turns round. **Needs:** Ahom war boat, Mughal gunboat, river.
+
+> **Opening.** The Mughal ships have come to the narrow place. They are large and full of guns. Yours are small and quick, and there are many of them. You have a fever, and you cannot stand. From your bed you can hear that something is wrong: the oars are going the wrong way. Your boats are falling back. If the enemy lands at Andharubali, the bank that you built with so many hands is worth nothing. Seven boats lie at the steps. Somebody must carry you down.
+
+> **What happened.** Lachit was carried to his boat and told his men that they might run, but he would stay and do the king's work. They turned round. The big ships could not turn in the narrow river. Admiral Munnawar Khan was shot, and the fleet was driven away. Lachit forbade his men to fall upon the retreating army. In April Ram Singh left Assam. Lachit died a year later. In 1679 his own brother gave Guwahati to the Mughals; in 1682 the Ahoms took it back for good.
+
+### Bajirao (Peshwa of the Marathas, 1700 to 1740). Shahi buildings, 18th century
+
+A general who hardly ever stormed anything. His whole campaign can be a game of movement. Sources: [Bajirao I](https://en.wikipedia.org/wiki/Bajirao_I), [Bhopal](https://en.wikipedia.org/wiki/Battle_of_Bhopal), [Dabhoi](https://en.wikipedia.org/wiki/Battle_of_Dabhoi); second: [The Week on Palkhed](https://www.theweek.in/news/defence/2026/03/28/february-28-1728-the-battle-of-manoeuvre-the-battle-of-palkhed.amp.html) (x), [Indian Culture on Bhopal](https://indianculture.gov.in/iconic-battles-of-india/echoes-of-the-battlefield) (x). All his enemies here were Indian powers.
+
+Not played: Balapur 1720 (he was on the losing side), Janjira 1733 to 1736 (his captains), his last war with Nasir Jang in 1740 (sources contradict each other). Told honestly: his army lived by plunder, and the villages paid.
+
+#### 1. Palkhed (February 1728)
+- **Known:** The Nizam held Pune. Bajirao rode away from him, through Berar, Khandesh and Gujarat, and threatened Burhanpur. The Nizam followed, left his heavy guns behind, and was shut in near Palkhed without water on 25 February (28 in some books). Treaty of Mungi Shevgaon, 6 March. **Game:** Win: the Nizam's army sits in the dry valley for three minutes and asks for terms. Lose: Bajirao falls, or your army is caught by the guns. **Idea:** a chase in which you are the prey and the hunter: you lead the enemy from place to place, and each forced march leaves some of his guns behind. **Heroes:** Bajirao, Malhar Rao Holkar, Ranoji Shinde. **Needs:** light horse, cannon.
+
+> **Opening.** The Nizam sits in your own town, Pune, with the finest guns in India. You will not go there. You will go to all the places that he loves. Your men have no tents and no wagons: each has a horse, a spear, and some grain in a bag. When he hears where you are, he will come running, and guns do not run. Near Palkhed there is a valley with only one stream. Bring him there without his cannon, and be there first.
+
+> **What happened.** Bajirao drew the Nizam after him for months, until the old man hurried ahead of his artillery. At Palkhed the Marathas closed around him and cut him off from water and food. There was hardly a battle. On 6 March 1728 he signed a treaty and recognised Shahu as king of the Marathas, with the right to a part of the taxes of the Deccan. Soldiers still study the campaign. The villagers of Khandesh and Berar, whose fields had fed both armies, had no part in the treaty.
+
+#### 2. Bundelkhand (spring 1729)
+- **Known:** Chhatrasal, nearly eighty, was shut in by Muhammad Khan Bangash and wrote to Bajirao for help. Bajirao came through Gondwana and besieged the besieger at Jaitpur until he had to leave **(m)**. Chhatrasal gave him land and his daughter Mastani. **Game:** Win: Chhatrasal is freed. Lose: he falls before you come. **Idea:** besiege the besieger: a ring outside a ring. Bangash's son brings relief from outside at a fixed time. **Heroes:** Bajirao, Chhatrasal. **Needs:** light horse. **One source** at present.
+
+> **Opening.** An old man has written to you. Chhatrasal fought the emperors for fifty years and made Bundelkhand free. Now Muhammad Khan Bangash has shut him in with his family. He writes that he is like the elephant king whom the crocodile has caught by the leg, and that he has only you to call. It is far, and there is no road. You have told your men that they will need no road. Close a ring around Bangash, who is looking the other way.
+
+> **What happened.** Bajirao came so quickly that Bangash learnt of it too late, and the besieger was now besieged. After some months he was allowed to go, against a promise not to attack Bundelkhand again. Chhatrasal thanked Bajirao with a large part of his lands. Bajirao also married Mastani, by most accounts Chhatrasal's daughter by a Muslim wife. His family in Pune never accepted her. Their son Shamsher Bahadur and his line served the Marathas, and Shamsher died of his wounds after Panipat in 1761.
+
+#### 3. Delhi (28 March 1737)
+- **Known:** While three Mughal armies looked for him near Mathura, Bajirao rode round them and stood before Delhi. A force under Mir Hasan Koka came out and was beaten at Rikabganj. He did not enter the city. **Game:** Win: beat the force that comes out, frighten the court, be gone before the armies close. Lose: Bajirao is caught, or one of your men enters the city gate. **Idea:** the great prize is one that you must not take. **Needs:** light horse, cannon for the walls. The city and its people are never a target.
+
+> **Opening.** Three armies are looking for you, and their generals are sitting at a feast because they have heard that you ran away. You have ridden round them. In front of you, in the morning sun, lies Delhi. No army of the south has ever stood here like this. You could take the city. You will not: a burnt Delhi is worth nothing, and a frightened one is worth Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.
+
+> **What happened.** The force that came out against him was beaten, and the city was in panic. Bajirao did not go in, although he could have done so. He left after a few days and slipped past the returning armies. Delhi was not hurt by him. But everyone in Asia had now seen how weak the emperor was. Two years later Nader Shah came from Persia and did what Bajirao had left undone: he had the people of Delhi killed in the streets.
+
+#### 4. Bhopal (December 1737)
+- **Known:** The Nizam came with 30,000 men (70,000 in some lists) and strong guns, and went into Bhopal, with a lake at his back. Bajirao, with up to 80,000 horse, starved him; his brother Chimaji kept help away in the south. Wikipedia says that the Marathas poisoned the water; we would not put that into the game, but the ending may mention it. Treaty at Doraha, 7 January 1738. **Game:** Win: the Nizam asks for terms. Lose: the guns break out. **Idea:** the enemy moves in a square with guns on every side, too strong to touch, one step at a time. Take away the grass, the grain and the road. That slow march in a square is from memory **(m)**. **Needs:** cannon, camel gun.
+
+> **Opening.** The emperor has called the only man who has ever worried you. The old Nizam is back, with fresh troops and more guns than at any time before. He has learnt from Palkhed: he will not leave his cannon again. So let him keep them. He has gone behind the walls of Bhopal, with the lake behind him, and feels safe there. Your brother Chimaji stands in the south and lets nobody through. You have only to wait, and to keep every sack of grain out of that town.
+
+> **What happened.** Hunger decided it. The Nizam could neither fight nor be relieved, and gave up. On 7 January 1738 at Doraha he promised Malwa and a large sum of money. Some accounts say that the Marathas spoiled the wells. It was Bajirao's greatest success. He died in April 1740 on the Narmada, not yet forty, of a fever, on campaign. In twenty years he had made the Marathas the first power in India, and had left them deep in debt.
+
+### Marthanda Varma (Travancore, ruled 1729 to 1758). Shahi buildings, 18th century
+
+Sources: [Marthanda Varma](https://en.wikipedia.org/wiki/Marthanda_Varma), [Travancore-Dutch War](https://en.wikipedia.org/wiki/Travancore–Dutch_War), [Colachel](https://en.wikipedia.org/wiki/Battle_of_Colachel); second: [Open magazine](https://openthemagazine.com/cover-stories/the-heroes-of-colachel/) (x), [a Leiden thesis of 2023](https://studenttheses.universiteitleiden.nl/access/item%3A4010660/view) (x). The king conquered his neighbours, and the Dutch came to defend their pepper. **Needs for the campaign:** European soldier with musket, cannon, sailing ship as scenery, palms (exist).
+
+#### 1. The Lost Winter (November 1739 to February 1740)
+- **Known:** Dutch from Ceylon under Captain Hackert, with Kollam and Kayamkulam, pushed Travancore back from Kollam to Attingal; a grenade blew up its powder. Meanwhile Chanda Sahib came from the east. **Game:** Win: hold the stockade of Varkala with half your men while the other half goes and comes back. Lose: both fronts break. **Idea:** one army, two borders. **Needs:** musketeer.
+
+> **Opening.** The Dutch buy pepper on this coast, and they tell kings what it may cost. You have stopped listening to them, and you have taken the lands of three of their friends. Their governor has threatened you with invasion. You answered that you were thinking of invading Europe. Now they have landed, with Kollam and Kayamkulam beside them. On the same day word comes that Chanda Sahib's horsemen are at the eastern gate. You have one army. Divide it well.
+
+> **What happened.** It went badly at first. A grenade set fire to the powder store near Kollam, and the Travancore army fell back. Then the Dutch waited for more men from Ceylon, who came in small numbers and late, because the Company was fighting a war in Java. That pause saved Marthanda Varma. His own wars had been hard: he had broken the great Nair families of his country, executing their leaders, and had taken his neighbours' kingdoms one by one. Those neighbours stood on the Dutch side for good reasons.
+
+#### 2. Colachel (May to August 1741)
+- **Known:** The Dutch held a wooden fort on the beach. The fishermen of the coast, Mukkuvars, many of them Christians, refused their money, and upset a mail boat. On 5 August a shot set fire to a powder barrel, and the rice burnt. Surrender on 7 August by Dutch papers, 10 August (31 July old style) in most books. The Dutch had been promised a free march to Kanyakumari, and were imprisoned all the same. Oars set up on the beach to look like guns: **tradition**. **Game:** Win: the fort gives up. Lose: the Dutch reach Padmanabhapuram, or are supplied from the sea. **Idea:** the store. You need not storm. Find out from the fishermen which roof covers the rice. **Heroes:** Marthanda Varma, Ramayyan Dalawa; against them De Lannoy. **Needs:** as above, fishing boat. The church on the beach stays out of the field of fire.
+
+> **Opening.** At Colachel, where the fishing boats lie, stands a fort of tree trunks with a Dutch flag over it. Captain De Lannoy commands there. He needs hands to dig and has offered the fishermen pots of money, and not one of them has come. Ships from Ceylon bring him food when the sea allows it. Now the monsoon is on the sea, and no ship can land. Close the beach. Ask the fishermen what they have seen inside. One good shot can be worth a hundred soldiers.
+
+> **What happened.** The Dutch gave up on 7 August 1741 by their own papers; India remembers 10 August. They had been told that they could leave with their weapons, and that promise was broken. Among the prisoners was Eustachius De Lannoy. The king gave him his sword back and asked him to stay. He served Travancore for over thirty years, trained its army and built its forts, and lies buried at Udayagiri. The Dutch Company was not finished on this coast, but it never frightened anyone here again.
+
+#### 3. Kayamkulam (1742 to 1746)
+- **Known:** Failed siege of Kollam in 1742, treaty of Mannar, war again, victory near Purakkad in 1746. Achyuta Wariyar led the defenders. **Game:** You besiege Kollam and are thrown back (scripted), then win the open battle. Win: Kayamkulam yields. Lose: Marthanda Varma falls. **Idea:** De Lannoy, your former enemy, trains your men: each group that he drills for two minutes fires in volleys. **Needs:** musketeer in Indian dress. Thin sources.
+
+> **Opening.** The Dutch are quiet. The little kings to the north are not. Kayamkulam has signed a treaty and broken it, and its people fight for their house as yours fight for you. Your old way of war, sword and shield and each man for his own glory, will not be enough. In the yard a tall foreigner is shouting. It is De Lannoy, and he is teaching your Nairs to load on one word and to fire on the next. Give him time. Then go north.
+
+> **What happened.** Kayamkulam was beaten in 1746 and became part of Travancore, and others followed. In 1753 the Dutch promised to help none of the king's enemies any more, and to sell him weapons. By 1756 his land reached almost to Cochin. He had made one state out of many small ones. It was done with force, with bribes and with prisons, and the old families paid for it. In 1750 he laid his kingdom at the feet of the family god and ruled from then on as his servant.
+
+## 8. Campaigns in outline
+
+Enough to decide and to begin. Openings and endings are still to be written, in the form of sections 5 to 7. W, L and ? say how it really ended for the player's side.
+
+### Porus (Paurava). Made
+The Hydaspes, 326 BCE, L. Nothing else is recorded well enough for a battle. One chapter is honest. [Porus](https://en.wikipedia.org/wiki/Porus)
+
+### Chandragupta Maurya. Nagar Age
+Sources: [Conquest of the Nanda Empire](https://en.wikipedia.org/wiki/Conquest_of_the_Nanda_Empire), [Seleucid-Mauryan War](https://en.wikipedia.org/wiki/Seleucid–Mauryan_War), [Chandragupta Maurya](https://en.wikipedia.org/wiki/Chandragupta_Maurya). The Nanda war is known from legends and a much later play.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Straight at the heart (c. 322 BCE), L | Legend: he attacked the centre first and failed | You cannot win at Pataliputra yet: get away with your men. The lesson, eat from the edge of the hot dish, is told as legend |
+| 2. Pataliputra (c. 321 BCE), W | He overthrew the Nandas. A general Bhaddasala is named by one late text | Take the villages first; each one takes grain and men from the city |
+| 3. Seleucus (305 to 303 BCE), W by treaty | No battle is proven. Land against 500 elephants and a marriage | Show your strength on three river crossings until he prefers to talk |
+
+### Ashoka. Made
+Kalinga, about 261 BCE, W. Stories of a revolt at Taxila and of a war between brothers are legend; leave it at one chapter. [Ashoka](https://en.wikipedia.org/wiki/Ashoka)
+
+### Samudragupta. Nagar Age
+Nearly everything stands in one praise poem on the [Allahabad pillar](https://en.wikipedia.org/wiki/Allahabad_Pillar). **One source, his own.** [Samudragupta](https://en.wikipedia.org/wiki/Samudragupta)
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Three kings of the plain, W | Achyuta, Nagasena and Ganapatinaga "uprooted" | They come from three sides; beat each before they join |
+| 2. The forest kings, W | Made his servants | Win them: whoever loses to you once then fights for you |
+| 3. Kanchi, W | Twelve southern kings captured and set free, among them Vishnugopa | You must not keep what you win. Every king set free sends tribute, every one kept starts a revolt behind you |
+
+### Skandagupta. Nagar Age
+[Skandagupta](https://en.wikipedia.org/wiki/Skandagupta), from the Bhitari and Junagadh inscriptions. **His own words.** The name Pushyamitra is a disputed reading.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. A night on the bare earth, W | A dangerous enemy had shaken the dynasty; he slept on the ground | You begin with a beaten army at night, and must gather it by campfires |
+| 2. The Hunas (about 455), W | Victory claimed, place unknown | Horse archers that burn farms. Keep the empire's granaries, not the ground |
+
+### Yashodharman (Aulikara of Mandsaur). Nagar Age
+[Yashodharman](https://en.wikipedia.org/wiki/Yashodharman), [Battle of Sondani](https://en.wikipedia.org/wiki/Battle_of_Sondani). **His own pillars.** Whether Narasimhagupta took part is doubtful.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Risthal (before 515), W | Prakashadharma beat Toramana | Take the enemy king's elephants alive |
+| 2. Sondani (528), W | Mihirakula had to bow | An alliance: each ally has his own wish, and leaves if it is not kept |
+
+### Pulakeshin II (Chalukya). Kila Age
+[Pulakeshin II](https://en.wikipedia.org/wiki/Pulakeshin_II), [Narmada](https://en.wikipedia.org/wiki/Battle_of_Narmada), [Vatapi](https://en.wikipedia.org/wiki/Battle_of_Vatapi). From the Aihole poem of his own court, and from the traveller Xuanzang.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. The uncle (about 610), W | Civil war against Mangalesha | Two halls with the same flag; people choose the one that feeds them |
+| 2. Puri of the western sea, W | An island town of the Konkan Mauryas attacked by ships | First boats. Date unknown |
+| 3. Narmada (winter 618 to 619, or about 612), W | Harsha was turned back; elephants fell | Hold several passes with few men and move them faster than he moves |
+| 4. Vatapi (642), L | The Pallavas took the capital; he is presumed killed | Your last stand; the same map is Chapter 2 of the next campaign from the other side |
+
+### Narasimhavarman (Pallava). Kila Age
+[Narasimhavarman I](https://en.wikipedia.org/wiki/Narasimhavarman_I), [Manimangala](https://en.wikipedia.org/wiki/Battle_of_Manimangala). Pallava grants.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Manimangala, W | Pulakeshin beaten near Kanchi, also at Pariyala and Suramara | The enemy is already in your suburbs. Three small fights in one long day |
+| 2. Vatapi (642), W | Under the general Paranjothi | A long march: whoever you leave to guard the road is missing at the wall. **No temple is attacked** |
+| 3. Manavarman's ships, W on the second try | He helped a prince of Lanka to his throne | The first fleet fails. Know the wind. Needs boats |
+
+### The Shield of the West. Kila Age
+Not one hero but several: [Nagabhata I](https://en.wikipedia.org/wiki/Nagabhata_I), [Pulakeshin of Navsari](https://en.wikipedia.org/wiki/Avanijanashraya_Pulakeshin), [Umayyad campaigns](https://en.wikipedia.org/wiki/Umayyad_campaigns_in_India), [Navsari](https://en.wikipedia.org/wiki/Battle_of_Navsari). **Bappa Rawal** is half legend and stays out as a playable hero. The Arabs were governors at the edge of a far empire, with local soldiers beside them.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Ujjain (about 725 to 730), W | Nagabhata I turned an army back; dates uncertain | Fast raiders with full saddlebags: catch them on the way home |
+| 2. Valabhi (about 736), W | Jayabhata IV, by his own grant | You are the small ally who holds until the great one arrives |
+| 3. Navsari (738 or 739), W | Avanijanashraya Pulakeshin, by his own grant; the king gave him four titles | A foot army against horse in the open: find ground that they dislike |
+
+### Rajaraja Chola. Kila Age
+[Rajaraja I](https://en.wikipedia.org/wiki/Rajaraja_I). His own inscriptions. **Lanka in 993 is not played:** the old city of Anuradhapura was ruined in that war, monasteries included. Tell it.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Kandalur Salai (about 988), W | He "destroyed the ships" there; who was the enemy is uncertain | Burn the boats on the beach before they can put to sea |
+| 2. Vengi (about 1000), W | Against Jata Choda Bhima | Bring an exiled king home, alive |
+| 3. Satyashraya (about 1003 to 1008), W | War with the Western Chalukyas; their records speak of great cruelty by the Chola army | Elephants against spears, and a river to get back over |
+
+### Rajendra Chola. Kila Age
+[Rajendra I](https://en.wikipedia.org/wiki/Rajendra_I), [Ganges](https://en.wikipedia.org/wiki/Chola_Expedition_of_the_Ganges), [Srivijaya](https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya). The 900,000 men that Wikipedia gives him at Maski are impossible.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Maski (1020 or 1021), W | Jayasimha II "turned his back" | Two fronts: one general in the north-east, you in the west, and one reserve |
+| 2. To the Ganges (about 1022), W | Led by his generals, not by him. A raid, not a conquest | A line of march as long as India: bring one jar of water home |
+| 3. The ships (1025), W | Took the king of Srivijaya; a raid over the sea; why, is unclear | Sail with the wind and come from the side where nobody watches. **Here the Indian side is the attacker.** Say so. The player takes the war gate, not the monasteries |
+
+### Naiki Devi (Chaulukya of Gujarat). Kila Age
+- **Known:** 1178, near Mount Abu. Muhammad of Ghor's army, tired by the desert, was beaten. The king was the child Mularaja II. That his mother Naiki Devi led the army with the boy in her lap is told by Merutunga about 130 years later, an author whom modern scholars call unreliable; an older poem says that she gave her son the army. Persian writers name Bhima II. Kirtipala of Jalor and Kelhana of Nadol claim a share. Sources: [Kasahrada](https://en.wikipedia.org/wiki/Battle_of_Kasahrada), [Naiki Devi](https://en.wikipedia.org/wiki/Naiki_Devi).
+- **Game:** Win: Muhammad leaves the field. Lose: the queen or the boy falls. **Idea:** the enemy arrives thirsty, and the only water lies behind you. Your allies come one by one, but only as long as they can see the child king's elephant; so he must be seen, and must be safe. **Needs:** heroine on elephant. The Ghurids exist.
+
+> **Opening.** Your husband the king is dead, and the new king is a boy who cannot yet hold a sword. From Ghazni comes Muhammad of Ghor. He has crossed the desert, because he has heard that a child rules in Gujarat. You are Naiki Devi, the mother of that child. At the foot of Mount Abu there is a narrow way, and there is water, and you hold both. The lords of Jalor, Nadol and Abu are coming. Let them see their king.
+
+> **What happened.** The army of Ghor was beaten so badly that Muhammad never again came by this road. That is sure: the writers of his own side say it. It is also sure that the king was a boy. Whether his mother led the battle we do not know. The story of the queen with her son in her lap was written down more than a century later. But she was regent, and somebody made the decisions. Muhammad turned north instead, to the Punjab, and from there to Tarain.
+
+### Rudrama Devi (Kakatiya of Warangal). Kila to Shahi Age
+[Rudrama Devi](https://en.wikipedia.org/wiki/Rudrama_Devi). Inscriptions, and the *Pratapa-charitra*, a book of the 17th century.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. The lords who would not (1260s), W | A revolt; that two half-brothers took Warangal stands only in the late book | Loyal chiefs declare for you one by one as you show yourself before their halls |
+| 2. Mahadeva at Warangal (about 1268 to 1270), W | She beat off the Yadava king; both sides claim the victory | Fifteen days of siege, then a chase. Two walls and a wet ditch, which she built herself |
+| 3. Ambadeva (1289), L | She was killed, with her general Mallikarjuna, probably in the war against her vassal Ambadeva. She was about seventy **(m)** | An old queen: weak in body, but no man near her runs away |
+
+### Krishnadevaraya (Vijayanagara). Shahi Age
+[Krishnadevaraya](https://en.wikipedia.org/wiki/Krishnadevaraya), [Raichur](https://en.wikipedia.org/wiki/Battle_of_Raichur), [Eaton on Raichur](https://www.cambridge.org/core/journals/modern-asian-studies/article/kiss-my-foot-said-the-king-firearms-diplomacy-and-the-battle-for-raichur-1520/C1119D2078354BEEC93D5F35517A700F) (x). Muslims served in his army, Hindus in Bijapur's; historians reject the picture of a war of religions.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. The first year (1509), W | The Bahmani Sultan and his lords beaten; the wounded Sultan later put back on his throne | Win against five allies by making one of them your friend |
+| 2. Udayagiri (1512 or 1513 to 1514), W | A hill fort starved out after a year or more | Cut a road up the mountain, tile by tile |
+| 3. Kondavidu (1515), W | Hard siege; the minister Timmarasu; the Gajapati king later gave a daughter in marriage | Timmarasu buys knowledge: gold shows you the hidden gate |
+| 4. Raichur (May 1520), W | Bijapur had far better guns. The first line broke; the king rode in himself. Portuguese musketeers under Figueiredo shot the defenders off the wall. 16,000 of his own dead are reported | Guns fire one great volley and are then silent for long: whoever stands the first volley, wins |
+
+### Hemu. Shahi Age
+[Hemu](https://en.wikipedia.org/wiki/Hemu), [Tughlaqabad](https://en.wikipedia.org/wiki/Battle_of_Tughlaqabad), [Second Panipat](https://en.wikipedia.org/wiki/Second_Battle_of_Panipat), [panipat.gov.in](https://panipat.gov.in/second-battle/) (x). A Hindu merchant's son at the head of a mostly Afghan army. "22 victories" is a reported number.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Chunar and the east (1553 to 1555), W | Beat rebels for Adil Shah; thinly described | You are a minister: buy food and pay before you fight |
+| 2. Delhi (7 October 1556), W | The Mughal wings chased too far; he struck with 300 elephants held back | Hold a reserve that you may use once, at the right moment |
+| 3. Panipat (5 November 1556), L | His guns had been captured before the battle. A ditch stopped the elephants. An arrow hit his eye | First save your guns on the road. Then Hemu must stay visible high on his elephant, which makes him the easiest target. In the ending: he was beheaded as a prisoner. That young Akbar refused to strike is probably a later story |
+
+### Sambhaji. Shahi Age
+[Sambhaji](https://en.wikipedia.org/wiki/Sambhaji), [Wai](https://en.wikipedia.org/wiki/Battle_of_Wai), [Execution](https://en.wikipedia.org/wiki/Execution_of_Sambhaji). **Burhanpur 1681 is not played:** the city was plundered and its people were abused. The ending of Chapter 1 says so.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Ramsej (1682 onwards), W | A small fort held for years; from memory **(m)**, our Wikipedia page did not have it. A wooden cannon is tradition | Sham: painted guns and sham men on the wall keep the enemy away, until he sees through them |
+| 2. Wai (December 1687), W | Won, but the general Hambirrao was killed by a cannonball | You win only if you win early; every minute the guns come closer to Hambirrao |
+| 3. Sangameshwar (February 1689), L | Captured by Muqarrab Khan. Later tortured and put to death; how he bore it is told most fully in later books | Get the king out by the river with a handful of men. **The execution is told in one sentence, without pictures** |
+
+### Tarabai and the long war. Shahi Age
+[Rajaram I](https://en.wikipedia.org/wiki/Rajaram_I), [Santaji Ghorpade](https://en.wikipedia.org/wiki/Santaji_Ghorpade), [Siege of Jinji](https://en.wikipedia.org/wiki/Siege_of_Jinji), [Tarabai](https://en.wikipedia.org/wiki/Tarabai), [Satara](https://en.wikipedia.org/wiki/Battle_of_Satara) (x), [Panhala 1701](https://en.wikipedia.org/wiki/Siege_of_Panhala_(1701)) (x).
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. The way to Jinji (1689), W | Rajaram escaped in disguise; Queen Chennamma of Keladi let him through | Eight hundred kilometres in disguise: whoever draws his sword is recognised |
+| 2. Dodderi (November 1695), W | Santaji trapped Qasim Khan, who died there | Burn the baggage, shut the small fort, and let hunger do the rest |
+| 3. Satara (December 1699 to April 1700), L | Aurangzeb himself came. A mine buried many of his own men. The king died in March, and his widow took command | Hold until the message arrives that the king is dead; then the garrison must choose anew to fight |
+| 4. Panhala (1701), L | Given up for money in May | **Sell the fort.** You will lose it in any case: hold it so long that he pays the highest price, and get everybody out. This was her policy in many forts |
+| 5. Over the Narmada (1705 to 1706), W | Raids into Malwa and Gujarat; Dhanaji at Ratanpur | While he besieges your hills, you go to his provinces. Two maps, one army |
+
+### Hyder Ali and Tipu Sultan (Mysore). Shahi buildings, 18th century
+Seen only as extracts, because Wikipedia stopped answering us: [Anglo-Mysore Wars](https://en.wikipedia.org/wiki/Anglo-Mysore_Wars) (x), [Pollilur](https://en.wikipedia.org/wiki/Battle_of_Pollilur_(1780)) (x), [Seringapatam 1799](https://en.wikipedia.org/wiki/Siege_of_Seringapatam_(1799)) (x), [World History Encyclopedia](https://www.worldhistory.org/Anglo-Mysore_Wars) (x), [History Today](https://www.historytoday.com/archive/months-past/tipu-sultan-killed-seringapatam) (x). Outside force: the Company; but Hyderabad, the Marathas and Travancore often stood on its side. **Tipu is judged very differently in Karnataka, Kerala and Coorg**, because of forced removals and conversions there. The endings must say that these are recorded. His attack on Travancore in 1789 and 1790 is told, not played.
+
+| Chapter | Known | Idea |
+|---|---|---|
+| 1. Tiruvannamalai (1767), L | Hyder and the Nizam against Colonel Smith | Your ally may leave you; keep your guns moving backwards |
+| 2. Pollilur (10 September 1780), W | Baillie's 3,800 or so were destroyed; two ammunition carts blew up in their square | Rockets frighten more than they kill. Keep Munro, a day away, from coming |
+| 3. Porto Novo (1 July 1781), L | Coote beat Hyder by the sea | Break him before his ships come close enough to fire |
+| 4. Annagudi (18 February 1782), W | Tipu took Braithwaite's force; place also given as Kumbakonam | Three days round a square that must not break out |
+| 5. Mangalore (May 1783 to January 1784), W by treaty | A long siege; a peace on equal terms | Rain, hunger and a truce that both sides bend |
+| 6. Srirangapatna (April to 4 May 1799), L | Stormed. Tipu died at the gate, sword in hand. That Mir Sadiq was bribed is an accusation. The town was plundered by the victors | Last stand in rings: river, outer wall, inner wall. A part of the garrison is called away to be paid, on the worst day |
+
+## 9. Added, dropped, and left for the owner
+
+**Added**
+- **Delhi against the Mongols** (3 chapters: Kili 1299 W; Siri 1303 W **(m)**; Amroha 20 December 1305 W). By the owner's own rule the Indian side here is Alauddin Khalji's Delhi. It also shows the man who destroyed Hammira as a defender of the country. [Kili](https://en.wikipedia.org/wiki/Battle_of_Kili), [Amroha](https://en.wikipedia.org/wiki/Battle_of_Amroha) (x), [historyofwar.org](https://www.historyofwar.org/articles/battles_kili.html) (x). Idea for Kili: Zafar Khan charges too far, and you must choose between saving him and holding the line. In history nobody helped him.
+- **Malik Ambar** (2 chapters: the harassing of a Mughal army on the march, W **(m)**; Bhatvadi 1624, W). An Ethiopian who was sold as a slave and came to rule Ahmednagar. Shivaji's grandfather and father served him. At Bhatvadi he opened a dam and drowned the roads around the enemy camp: an idea that no other chapter has. [Bhatvadi](https://en.wikipedia.org/wiki/Battle_of_Bhatvadi) (x), [Sahapedia](https://www.sahapedia.org/looking-ambars-khadki-ethiopians-odyssey-deccan) (x).
+- **Velu Nachiyar** (2 chapters: Kalaiyarkoil 1772, L; Sivaganga 1780, W). Queen who took her land back with Hyder Ali's help. That Kuyili burnt herself in the powder store is **tradition**; do not turn it into something the player orders. [Velu Nachiyar](https://en.wikipedia.org/wiki/Velu_Nachiyar) (x), [Live History India](https://livehistoryindia.com/story/herstory/velu-nachiyar) (x).
+
+**Dropped or postponed**
+- **Lalitaditya of Kashmir.** Only his victory over Yashovarman of Kannauj, and fights beside the Tang against the Tibetans, are credible. The great conquests come from a book written 400 years later. Later, perhaps, as two chapters under the words "Kashmir tells". [Lalitaditya](https://en.wikipedia.org/wiki/Lalitaditya_Muktapida)
+- **Bappa Rawal, Suhaldev, Agnivansha heroes:** legend, or nearly so.
+- **Gautamiputra Satakarni, Kharavela, Harsha, Mihira Bhoja:** we know that they won, not how. Fine as opponents or free matches.
+- **Third Panipat (1761):** a single battle without a campaign, but a great one, Marathas under Sadashivrao with the Muslim gunner Ibrahim Khan Gardi against Ahmad Shah Durrani, from outside. Worth one chapter of its own after Bajirao.
+
+**Banda Singh Bahadur: not for now.** Reasons for him: he was a soldier and commander, not a Guru; he won at Chappar Chiri on 12 May 1710, gave land to those who tilled it, and held out for months at Gurdas Nangal in 1715. Reasons against: after Chappar Chiri the town of Sirhind was sacked, and sources quarrel about how its people were treated; his young son was killed before his eyes; and part of the Sikh community honours him almost as a religious figure. His campaign cannot be told without the killing of the young sons of Guru Gobind Singh. We could make it respectfully only with Sikh readers beside us. Ask them first. Until then he can be named in Bajirao's time, not drawn. [Chappar Chiri](https://en.wikipedia.org/wiki/Battle_of_Chappar_Chiri) (x), [Siege of Sirhind](https://en.wikipedia.org/wiki/Siege_of_Sirhind) (x).
+
+**For the owner to decide**
+1. Should an Indian ruler who fought other Indians, such as Akbar, Sher Shah or Raziya, have a campaign too? By the rule it would be allowed. `docs/characters.md` has them as heroes. It would be the clearest sign that nobody is the villain.
+2. Tipu Sultan: play him with an honest text, or play only Hyder Ali? Some players will object either way.
+3. Marathas after 1720 against Bengal and Rajasthan: we suggest no campaign, because those were mostly raids on villages.
+
+## 10. Check for fairness
+
+| Question | Answer |
+|---|---|
+| Does any chapter ask the player to attack a sacred building? | No. Places at risk: Vatapi, Kanchi, Srivijaya, Colachel (a church by the beach), Hampi and Goa. If such a building stands on the map it is a Wonder in the rules and cannot be harmed |
+| Does any chapter reward harm to unarmed people? | No. Surat, Burhanpur, Lanka 993 and Javli are told, not played. Pune 1663, Gogunda and Mahoba are lost if an unarmed person is killed by your side |
+| Where was the truth worse than our game? | Pune 1663, Ponda 1675, Chittor 1568, Mahoba 1182, Srirangapatna 1799. The ending says so each time |
+| Is anyone simply the villain? | No. Man Singh, Shaista Khan, Dilir Khan, Rahim, Rai Bagan, Ram Singh, De Lannoy and Alauddin each have a human sentence. Aurangzeb still needs one when Tarabai's texts are written |
+| Is religion made the cause? | Only as quoted: Akbar's letter after Chittor and Babur before Khanwa. Against that stand Hakim Khan Sur, Hasan Khan Mewati, Hammira's guests, Siddi Hilal, Daulat Khan, Bagh Hazarika, and the Rajputs with Akbar and Aurangzeb |
+| Are defeats told as defeats? | Yes: Chittor, Haldighati, Kumbhalgarh, Purandar, Second Tarain, Ranthambore, Khanwa, Narrai, Sonpet, Alaboi, Vatapi, Porto Novo, Srirangapatna |
+| Death by fire of the women | One plain sentence in the ending, with no praise and no picture |
+| Execution of prisoners | One sentence, no picture: Prithviraj, Hemu, Sambhaji, Muhammad Shah |
+
+## 11. All chapters on one page
+
+W won, L lost, T treaty or draw, in history, seen from the player's side. **Bold:** made. *Italic:* weak sources.
+
+| Legend | Chapters |
+|---|---|
+| Porus | **Hydaspes 326 BCE L** |
+| Chandragupta | *Pataliputra I L*, *Pataliputra II W*, Seleucus 305 BCE T |
+| Ashoka | **Kalinga c. 261 BCE W** |
+| Samudragupta | *Three kings W*, *Forest kings W*, *Kanchi W* |
+| Skandagupta | *Bare earth W*, *Hunas c. 455 W* |
+| Yashodharman | *Risthal W*, Sondani 528 W |
+| Pulakeshin II | The uncle c. 610 W, *Puri W*, Narmada c. 618 W, Vatapi 642 L |
+| Narasimhavarman | Manimangala W, Vatapi 642 W, *Lanka W* |
+| Shield of the West | *Ujjain c. 725 W*, *Valabhi 736 W*, Navsari 738 W |
+| Rajaraja | *Kandalur c. 988 W*, Vengi c. 1000 W, Satyashraya c. 1005 W |
+| Rajendra | Maski c. 1020 W, Ganges c. 1022 W, Srivijaya 1025 W |
+| Naiki Devi | Kasahrada 1178 W |
+| Prithviraj | *The Cousin c. 1180 W*, Mahoba 1182 W, **First Tarain 1191 W**, Second Tarain 1192 L |
+| Rudrama Devi | *Revolt W*, Warangal c. 1270 W, Ambadeva 1289 L |
+| Hammira | First siege 1291 W, *The Guests 1300 W*, The Stone 1301 W, Last Gate 1301 L |
+| Delhi against the Mongols | Kili 1299 W, Siri 1303 W, Amroha 1305 W |
+| Krishnadevaraya | 1509 W, Udayagiri 1514 W, Kondavidu 1515 W, Raichur 1520 W |
+| Rana Sanga | Khatoli 1517 W, *Dholpur 1518 W*, Gagron 1519 W, Bayana 1527 W, Khanwa 1527 L |
+| Hemu | *The east 1555 W*, Delhi 1556 W, Panipat 1556 L |
+| Durgavati | *Baz Bahadur W*, Narrai, first day 1564 W, second day L |
+| Pratap 1 | Chittor 1568 L, Haldighati 1576 L, *Gogunda 1576 W*, *Mohi 1576 W* |
+| Pratap 2 | Kumbhalgarh 1578 L, *Dewair 1582 W*, The Last Hunt 1585 W |
+| Chand Bibi | Ahmednagar 1596 T, Sonpet 1597 L |
+| Malik Ambar | *On the march W*, Bhatvadi 1624 W |
+| Lachit | Itakhuli 1667 W, Wall of Earth 1669 W, Alaboi 1669 L, Saraighat 1671 W |
+| Shivaji 1 | *Purandar 1648 W*, Pratapgad 1659 W, *Kolhapur 1659 W*, Panhala 1660 (fort L, escape W), The Pass 1660 (field L, king saved), Chakan 1660 L |
+| Shivaji 2 | *Umberkhind 1661 W*, Pune 1663 W, Purandar 1665 L |
+| Shivaji 3 | Sinhagad 1670 W, Vani-Dindori 1670 W, Salher 1672 W, *Panhala 1673 W*, Umrani and Nesari 1673 to 1674 W and L |
+| Shivaji 4 | Ponda 1675 W, Vellore 1678 W, Khanderi 1679 W, *Sangamner 1679 L, king saved* |
+| Sambhaji | *Ramsej 1682 W*, Wai 1687 W, Sangameshwar 1689 L |
+| Tarabai | Way to Jinji 1689 W, Dodderi 1695 W, Satara 1700 L, Panhala 1701 L, Over the Narmada 1706 W |
+| Bajirao | Palkhed 1728 W, *Bundelkhand 1729 W*, Delhi 1737 W, Bhopal 1737 W |
+| Marthanda Varma | Lost Winter 1740 L, Colachel 1741 W, *Kayamkulam 1746 W* |
+| Hyder and Tipu | Tiruvannamalai 1767 L, Pollilur 1780 W, Porto Novo 1781 L, Annagudi 1782 W, Mangalore 1784 T, Srirangapatna 1799 L |
+| Velu Nachiyar | Kalaiyarkoil 1772 L, Sivaganga 1780 W |
