@@ -85,3 +85,4 @@ DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 0 7
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 8 15
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 16 23
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 24 31
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land plants 2 4
