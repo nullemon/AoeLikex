@@ -1,3 +1,5 @@
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land2 rock
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land2 plants 7 7
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:1,march:3
 SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam,post,capital,base,step,volute,gate,plaque,tablet,sunk
 mkdir -p render-out/towermen && for d in 4 5 6 7; do python3 tools/blender/tower_men.py render-out/towermen men:2:$d || exit 1; done
