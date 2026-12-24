@@ -32,3 +32,4 @@ python3 tools/blender/pixel_art.py render-out/r phalangite:0
 python3 tools/blender/pixel_art.py render-out/r phalangite:4
 python3 tools/blender/pixel_art.py render-out/r phalangite:7
 python3 tools/blender/rise.py render-out/rise barracks_a4
+python3 tools/blender/rise.py render-out/rise wall_a4
