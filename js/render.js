@@ -3,6 +3,7 @@ import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
 import { paintGround, wearGround, groundDensity } from './ground.js';
 import { fire, smoke, burst } from './fx.js';
+import { Bits } from './bits.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -31,7 +32,7 @@ export class Renderer {
     this.miniBase.width = this.miniBase.height = MAP_SIZE;
     this.miniT = 0;
     this.effects = [];
-    this.stains = []; // drops of blood left on the ground
+    this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
     this.resize();
   }
@@ -90,13 +91,6 @@ export class Renderer {
     if (near) this.zoomTo = null;
   }
 
-  // A wound: drops fly off, fall and stay on the ground for a while.
-  bleed(x, y, n) {
-    for (let k = 0; k < n && this.stains.length < 240; k++) {
-      const a = Math.random() * 7, r = 4 + Math.random() * 13;
-      this.stains.push({ x, y, dx: Math.cos(a) * r, dy: Math.sin(a) * r * 0.5, up: 10 + Math.random() * 12, s: Math.random() < 0.35 ? 2 : 1, t: 0 });
-    }
-  }
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
   ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
 
@@ -157,7 +151,8 @@ export class Renderer {
     // ground layer: farms, corpses, selection rings, markers
     for (const e of ground) this.drawBuilding(ctx, e, view);
     for (const r of heaps) this.drawRuin(ctx, r);
-    this.drawBlood(ctx, game, dt, false);
+    this.bits.update(game, list, alpha, dt, view);
+    this.bits.ground(ctx, game);
     for (const c of game.corpses) {
       const bones = this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
       if (c.t >= gone || !game.visibleAt(c.x, c.y)) continue;
@@ -175,26 +170,15 @@ export class Renderer {
       ctx.globalAlpha = 1;
     }
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
-    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) this.ring(ctx, view.hover, 'rgba(255,255,255,0.45)');
+    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) this.ring(ctx, view.hover, '#ffffff', 0.45);
     for (const m of view.markers) {
-      const [sx, sy] = toScreen(m.x, m.y), p = m.t / 0.6;
-      ctx.strokeStyle = m.color; ctx.globalAlpha = 1 - p; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(sx, sy, 6 + 14 * (1 - p), 3 + 7 * (1 - p), 0, 0, 7); ctx.stroke();
-      ctx.globalAlpha = 1;
+      this.bits.mark(ctx, m, list);
     }
-    // rally flags of selected buildings
-    for (const e of list) {
-      if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) {
-        const [rx, ry] = toScreen(e.rally.x, e.rally.y);
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(e.sx, e.sy); ctx.lineTo(rx, ry); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = '#3b2a1a'; ctx.fillRect(rx - 1, ry - 26, 2, 26);
-        ctx.fillStyle = PLAYERS[0].color; ctx.beginPath(); ctx.moveTo(rx + 1, ry - 26); ctx.lineTo(rx + 15, ry - 21); ctx.lineTo(rx + 1, ry - 16); ctx.fill();
-      }
-    }
+    // the way to the rally flags of selected buildings
+    for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.bits.trail(ctx, e.sx, e.sy, ...toScreen(e.rally.x, e.rally.y));
 
     // placement ghost under sprites
-    if (view.placing) this.drawGhost(ctx, game, view.placing);
+    if (view.placing) this.bits.ghost(ctx, game, view.placing, BUILDINGS[view.placing.type].size);
 
     // ground under buildings and cast shadows, for the looks that use them
     if (LOOK.apron) for (const e of list) {
@@ -223,50 +207,28 @@ export class Renderer {
 
     // sprites in depth order
     for (const e of list) {
+      this.bits.upTo(ctx, e.sy);
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed);
         this.blit(ctx, f, e.sx, e.sy);
-        if (e.carry && e.carry.n >= 1) {
-          ctx.fillStyle = { food: '#e0902a', wood: '#7a5230', stone: '#a9a59c', iron: '#5d6670' }[e.carry.res];
-          ctx.beginPath(); ctx.arc(e.sx + 7, e.sy - 22, 3.5, 0, 7); ctx.fill();
-          ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.8; ctx.stroke();
-        }
-      } else if (e.kind === 'building') this.drawBuilding(ctx, e, view);
+        this.bits.load(ctx, e, f);
+      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); }
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
     }
 
+    this.bits.upTo(ctx, Infinity);
     for (const r of heaps) this.drawEmbers(ctx, r);
-    this.drawBlood(ctx, game, 0, true);
 
-    // projectiles
-    ctx.lineCap = 'round';
-    for (const p of game.projectiles) {
-      if (!game.visibleAt(p.x, p.y)) continue;
-      const [sx, sy] = toScreen(p.x, p.y);
-      const k2 = Math.min(1, p.t / p.dur + 0.06);
-      const bx = p.sx + (p.tx - p.sx) * k2, by = p.sy + (p.ty - p.sy) * k2;
-      const [ex, ey] = toScreen(bx, by);
-      const y0 = sy - p.z * UP, ang = Math.atan2(ey - sy - (Math.cos(Math.min(1, p.t / p.dur) * Math.PI) * 6), ex - sx);
-      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(sx - Math.cos(ang) * 9, y0 - Math.sin(ang) * 9); ctx.lineTo(sx, y0); ctx.stroke();
-      ctx.strokeStyle = '#d8d4c8'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(sx - Math.cos(ang) * 2, y0 - Math.sin(ang) * 2); ctx.lineTo(sx, y0); ctx.stroke();
-    }
+    this.bits.flying(ctx, game);
 
-    // effects: dust, sparks
+    // effects: dust
     for (const f of this.effects) {
       f.t += dt;
       const [sx, sy] = toScreen(f.x, f.y), p = f.t / f.life;
       if (p >= 1) continue;
       if (f.type === 'dust') {
         burst(ctx, sx, sy, f.r, p, f.x);
-      } else if (f.type === 'spark') {
-        ctx.strokeStyle = 'rgba(255,240,200,' + (1 - p) + ')'; ctx.lineWidth = 1.2;
-        for (let n = 0; n < 5; n++) {
-          const a = n * 1.3 + f.x, r0 = 2 + p * 5, r1 = 4 + p * 10;
-          ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * r0, sy - 18 + Math.sin(a) * r0); ctx.lineTo(sx + Math.cos(a) * r1, sy - 18 + Math.sin(a) * r1); ctx.stroke();
-        }
       }
     }
     this.effects = this.effects.filter((f) => f.t < f.life);
@@ -295,19 +257,15 @@ export class Renderer {
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
       const h = e.kind === 'building' ? (e.built && !e.def.walkable ? this.sprites.tallness(e) + 6 : 20 + e.size * 20) : this.sprites.unitTop(e.type);
-      const x = e.sx - w / 2, y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
-      ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(x - 1, y - 1, w + 2, 5);
-      ctx.fillStyle = p > 0.6 ? '#5fd04a' : p > 0.3 ? '#e6c229' : '#e0452f';
-      ctx.fillRect(x, y, w * p, 3);
+      const y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
+      this.bits.bar(ctx, e.sx, y, w, p);
     }
 
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (view.box) {
       const b = view.box;
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
-      ctx.strokeRect(b.x0 + 0.5, b.y0 + 0.5, b.x1 - b.x0, b.y1 - b.y0);
+      this.bits.frame(ctx, Math.round(Math.min(b.x0, b.x1)), Math.round(Math.min(b.y0, b.y1)), Math.round(Math.abs(b.x1 - b.x0)), Math.round(Math.abs(b.y1 - b.y0)));
     }
 
     this.miniT -= dt;
@@ -399,21 +357,6 @@ export class Renderer {
     ctx.imageSmoothingEnabled = was;
   }
 
-  // Drops still in the air are drawn over the units, landed ones under them.
-  drawBlood(ctx, game, dt, air) {
-    for (const b of this.stains) {
-      b.t += dt;
-      const p = Math.min(1, b.t / 0.35);
-      if ((p < 1) !== air || !game.visibleAt(b.x, b.y)) continue;
-      const [sx, sy] = toScreen(b.x, b.y);
-      ctx.globalAlpha = b.t > 14 ? Math.max(0, 1 - (b.t - 14) / 6) : 1;
-      ctx.fillStyle = air ? '#b8160f' : b.t > 6 ? '#5a120c' : '#8c0f0b';
-      ctx.fillRect(Math.round(sx + b.dx * p), Math.round(sy + b.dy * p - (1 - p) * 26 - Math.sin(p * Math.PI) * b.up), air ? b.s : b.s * 2, b.s);
-    }
-    ctx.globalAlpha = 1;
-    if (!air) this.stains = this.stains.filter((b) => b.t < 20);
-  }
-
   // Blend pixels when they do not land evenly on the screen; keep them crisp when shown at their own size or much enlarged.
   smooth(dens) { const r = this.k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }
 
@@ -434,19 +377,7 @@ export class Renderer {
     } else ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, sx - f.ax / 2, sy - f.ay / 2, f.sw / 2, f.sh / 2);
   }
 
-  ring(ctx, e, color) {
-    ctx.strokeStyle = color; ctx.lineWidth = 1.5;
-    if (e.kind === 'unit') {
-      const r = e.def.radius * 44;
-      ctx.beginPath(); ctx.ellipse(e.sx, e.sy, r, r / 2, 0, 0, 7); ctx.stroke();
-    } else {
-      const s = (e.size || 1) / 2;
-      ctx.beginPath();
-      ctx.moveTo(e.sx, e.sy - s * TILE_H); ctx.lineTo(e.sx + s * TILE_W, e.sy);
-      ctx.lineTo(e.sx, e.sy + s * TILE_H); ctx.lineTo(e.sx - s * TILE_W, e.sy);
-      ctx.closePath(); ctx.stroke();
-    }
-  }
+  ring(ctx, e, color, alpha) { this.bits.ring(ctx, e, color, alpha); }
 
   drawBuilding(ctx, e, view) {
     const sp = this.sprites;
@@ -491,20 +422,6 @@ export class Renderer {
       if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
       if (left > 0) fire(ctx, x, y, 0.35 + 0.65 * left, t, s);
     }
-  }
-
-  drawGhost(ctx, game, pl) {
-    const size = BUILDINGS[pl.type].size;
-    const [sx, sy] = toScreen(pl.tx + size / 2, pl.ty + size / 2);
-    const s = size / 2;
-    ctx.fillStyle = pl.ok ? 'rgba(90,220,90,0.28)' : 'rgba(230,60,50,0.38)';
-    ctx.strokeStyle = pl.ok ? '#7dff7d' : '#ff6a5a'; ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(sx, sy - s * TILE_H); ctx.lineTo(sx + s * TILE_W, sy); ctx.lineTo(sx, sy + s * TILE_H); ctx.lineTo(sx - s * TILE_W, sy);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.globalAlpha = 0.65;
-    this.blit(ctx, this.sprites.building(pl.type, 0), sx, sy);
-    ctx.globalAlpha = 1;
   }
 
   updateFog(game) {

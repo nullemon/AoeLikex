@@ -33,7 +33,7 @@ const app = {
     this.lastAlarm = -99;
     const R = this.renderer;
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
-    R.stains.length = 0;
+    R.bits.clear();
     this.renderer.padBottom = $('panel').offsetHeight || 0;
     this.goHome();
     this.ui.dirty = true;
@@ -72,8 +72,8 @@ const app = {
     for (const ev of g.events) {
       const seen = ev.x === undefined || g.visibleAt(ev.x, ev.y);
       switch (ev.type) {
-        case 'bleed': if (seen) R.bleed(ev.x, ev.y, ev.dead ? 14 : 5); break;
-        case 'hit': if (seen) { if (!ev.flesh) R.addEffect({ type: 'spark', x: ev.x, y: ev.y, life: 0.25 }); a.play(ev.heavy ? 'heavy' : 'hit'); } break;
+        case 'bleed': if (seen) R.bits.bleed(ev); break;
+        case 'hit': if (seen) { if (!ev.flesh) R.bits.strike(g, ev); a.play(ev.heavy ? 'heavy' : 'hit'); } break;
         case 'shoot': if (seen) a.play('shoot'); break;
         case 'death': if (seen) a.play('death'); break;
         case 'collapse':
@@ -150,7 +150,7 @@ $('btn-start').addEventListener('click', begin);
 for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
 $('look').addEventListener('change', (ev) => {
   setLook(ev.target.value);
-  app.sprites.tinted.clear(); app.sprites.frames.clear(); app.sprites.icons.clear();
+  app.sprites.tinted.clear(); app.sprites.frames.clear(); app.sprites.icons.clear(); app.renderer.bits.made.clear();
   app.renderer.chunkMap = null;
   app.renderer.resize();
 });
