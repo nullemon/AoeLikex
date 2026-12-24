@@ -122,6 +122,7 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - Headings and buttons use our stone-cut capitals (`glyphs_title.py`); the name of the game and the banners are solid ridged gold (`letters.py`), centred by eye, with a cast shadow.
 
 ## Animals (owner, 24 December)
+- **Quality (owner, 24 December): "they look fake, their legs look weird when they run".** The first animals (tubes and eggs, invented running poses) are rejected. Each is rebuilt one by one like the horse: a real skeleton, muscles fused into one skin that bends at the joints, footfalls from real gaits. An animal goes into the game only after its walk and run have been watched as a moving picture.
 - **Sacred animals are never harmed**: cow, ox, bull, buffalo, peacock and peahen, langur; and, to be on the safe side, blackbuck, dog and the wild birds. Nobody can select, attack, hunt or eat them, neither the player nor the computer. No beef, no cattle or cowhide for sale, no dead cow or peacock anywhere. They run from a fight and are never hit.
 - **Other animals may be food**, as the owner said: deer (chital, the spotted deer, not the blackbuck), sheep, goats, hens.
 - Oxen that draw a cannon or cart are never killed: they are led or run away. Horses and elephants of an army are soldiers and can fall in battle.
