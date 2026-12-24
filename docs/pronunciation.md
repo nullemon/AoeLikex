@@ -1,0 +1,82 @@
+# How the names are said
+
+For the narrator (`tools/voice/tell.py` reads this table: a changed or new line changes the voice) and for anyone who reads aloud.
+In the second column the stressed part is in capitals: *aa* as in "father", *u* as in "but", *ay* and *oh* as pure long vowels without a glide, *bh, dh, gh, jh, kh, th* with a breath after the sound.
+The third column is in the signs of the speech model (IPA; `I` is the vowel of "my", `ʤ` is j, `ʧ` is ch, `ʋ` lies between v and w, `ʈ ɖ ɳ ɽ` are said with the tongue bent back).
+
+**Written from general knowledge of Hindi and of the usual Indian forms; no speaker of the language has checked them yet.** The least certain: Dewair, Badayuni, Tabarhind, Daya, Amber.
+
+| Name | How to say it | Phonemes | Note |
+|---|---|---|---|
+| Pratap | pruh-TAAP | pɾətˈɑːp |  |
+| Rana | RAA-naa | ɾˈɑːɳɑː |  |
+| Ranas | RAA-naaz | ɾˈɑːɳɑːz |  |
+| Mewar | may-WAAR | meːʋˈɑːɾ | in Hindi the last sound is a flapped r (मेवाड़); a plain r is clearer in English |
+| Mewar’s | may-WAARS | meːʋˈɑːɾz |  |
+| Akbar | UK-bur | ˈʌkbəɾ |  |
+| Man Singh | MAAN SING | mˈɑːn sˈɪŋɡ | Man like "maan" (honour), not the English word |
+| Amar Singh | UH-mur SING | ˈʌməɾ sˈɪŋɡ |  |
+| Singh | SING | sˈɪŋɡ |  |
+| Amber | AAM-bayr | ˈɑːmbeːɾ | the old capital by Jaipur, today Amer; not the English "amber" |
+| Haldighati | hul-dee-GHAA-tee | hʌldiːɡʰˈɑːʈiː |  |
+| Rajput | RAAJ-poot | ɾˈɑːʤpuːt | long oo |
+| Rajputs | RAAJ-poots | ɾˈɑːʤpuːts |  |
+| Hakim | huh-KEEM | həkˈiːm |  |
+| Khan | KHAAN | kʰˈɑːn |  |
+| Sur | SOOR | sˈuːɾ | the Afghan house of Sher Shah |
+| Afghan | UF-gaan | ˈʌfɡɑːn |  |
+| Mughal | MOO-gul | mˈʊɡəl | short oo, as in "book" |
+| Mughals | MOO-gulz | mˈʊɡəlz |  |
+| Bhil | BHEEL | bʰˈiːl |  |
+| Bhils | BHEELZ | bʰˈiːlz |  |
+| Jhala | JHAA-laa | ʤʰˈɑːlɑː |  |
+| Ramshah | RAAM-shaah | ɾˈɑːmʃɑːh |  |
+| Tomar | TOH-mur | tˈoːməɾ |  |
+| Badayuni | buh-daa-yoo-NEE | bədˌɑːjuːnˈiː |  |
+| Chetak | CHAY-tuk | ʧˈeːtək |  |
+| Gogunda | goh-GOON-daa | ɡoːɡˈʊndɑː |  |
+| Udaipur | oo-dai-POOR | ʊdəjpˈʊɾ |  |
+| Kumbhalgarh | KOOM-bhul-gurh | kˈʊmbʰəlɡəɽʰ |  |
+| Mohi | MOH-hee | mˈoːhiː |  |
+| Mujahid | moo-JAA-hid | mʊʤˈɑːhɪd |  |
+| Beg | BAYG | bˈeːɡ |  |
+| Shahbaz | shaah-BAAZ | ʃɑːhbˈɑːz |  |
+| Dewair | di-VAYR | dɪʋˈeːɾ | written Diver in Hindi (दिवेर) |
+| Punjab | pun-JAAB | pʌnʤˈɑːb |  |
+| Bengal | ben-GAWL | bɛŋɡˈɔːl |  |
+| Bhamashah | BHAA-maa-shaah | bʰˈɑːmɑːʃɑːh |  |
+| Chittor | chit-TAWR | ʧɪttˈɔːɽ |  |
+| Mandalgarh | MAAN-dul-gurh | mˈɑːɳɖəlɡəɽʰ |  |
+| Mandal | MAAN-dul | mˈɑːɳɖəl |  |
+| Jaimal | JAI-mul | ʤˈəjməl |  |
+| Patta | PUT-taa | pˈʌttɑː |  |
+| Agra | AAG-raa | ˈɑːɡɾɑː |  |
+| Jagannath | jug-un-NAATH | ʤəɡənnˈɑːtʰ |  |
+| Kachhwaha | kuch-WAA-haa | kəʧʰʋˈɑːhɑː |  |
+| Lahore | laa-HAWR | lɑːhˈɔːɾ |  |
+| Chavand | CHAA-vund | ʧˈɑːʋəɳɖ |  |
+| Nasiruddin | nuh-seer-ood-DEEN | nəsiːɾʊddˈiːn |  |
+| Jain | JAIN | ʤˈɛːn | as in "jen", held longer |
+| Ashoka | uh-SHOH-kuh | əʃˈoːkə |  |
+| Mauryas | MAWR-yuz | mˈɔːɾjəz |  |
+| Kalinga | kuh-LING-guh | kəlˈɪŋɡə |  |
+| Kalingas | kuh-LING-guz | kəlˈɪŋɡəz |  |
+| Hindu Kush | HIN-doo KOOSH | hˈɪnduː kˈʊʃ |  |
+| Daya | duh-YAA | dəjˈɑː | the river |
+| Dhauli | DHOW-lee | dʰˈɔːliː |  |
+| Porus | POH-rus | pˈoːɾəs |  |
+| Pauravas | POW-ruh-vuz | pˈɔːɾəʋəz |  |
+| Hydaspes | hy-DAS-peez | hIdˈaspiːz | Greek name of the Jhelum |
+| Jhelum | JHAY-lum | ʤʰˈeːləm |  |
+| Macedon | MASS-i-don | mˈasɪdən |  |
+| Ghor | GOHR | ɡˈoːɾ |  |
+| Ghurid | GOO-rid | ɡˈuːɾɪd |  |
+| Tabarhind | tuh-bur-HIND | təbəɾhˈɪnd |  |
+| Muizz ad-Din | moo-IZ ood-DEEN | mʊˈɪz ʊddˈiːn |  |
+| Prithviraj | PRITH-vee-raaj | pɾˈɪtʰʋiːɾɑːʤ |  |
+| Chauhan | chow-HAAN | ʧɔːhˈɑːn |  |
+| Chauhans | chow-HAANZ | ʧɔːhˈɑːnz |  |
+| Tarain | tuh-RAA-in | təɾˈɑːɪn |  |
+| Minhaj | min-HAAJ | mɪnhˈɑːʤ |  |
+| Govind | goh-VIND | ɡoːʋˈɪnd |  |
+| Rai | RAAI | ɾˈɑːi |  |

@@ -1,4 +1,41 @@
 SAMPLES=24 THREADS=4 python3 tools/blender/frieze.py render-out/carve sample:2
+python3 tools/blender/rise.py render-out/rise3b gate_x_a3
+python3 tools/blender/rise.py render-out/rise3b gate_y_a3
+python3 tools/blender/rise.py render-out/rise3b elephantpen_a3
+python3 tools/blender/rise.py render-out/rise3b gate_x
+python3 tools/blender/rise.py render-out/rise3b gate_y
+python3 tools/blender/rise.py render-out/rise3b gate_x_a2
+python3 tools/blender/rise.py render-out/rise3b gate_y_a2
+python3 tools/blender/pixel_art.py render-out/r horseman:1
+python3 tools/blender/pixel_art.py render-out/r horseman:5
+python3 tools/blender/pixel_art.py render-out/r elephant:0
+python3 tools/blender/pixel_art.py render-out/r elephant:4
+python3 tools/blender/pixel_art.py render-out/r elephant:7
+python3 tools/blender/pixel_art.py render-out/r chariot:2
+python3 tools/blender/pixel_art.py render-out/r chariot:5
+python3 tools/blender/pixel_art.py render-out/r savar:0
+python3 tools/blender/pixel_art.py render-out/r savar:3
+python3 tools/blender/pixel_art.py render-out/r savar:6
+python3 tools/blender/pixel_art.py render-out/r rajput:1
+python3 tools/blender/pixel_art.py render-out/r rajput:4
+python3 tools/blender/pixel_art.py render-out/r rajput:7
+python3 tools/blender/pixel_art.py render-out/r warelephant:3
+python3 tools/blender/pixel_art.py render-out/r warelephant:6
+python3 tools/blender/pixel_art.py render-out/r companion:1
+python3 tools/blender/pixel_art.py render-out/r companion:4
+python3 tools/blender/pixel_art.py render-out/r companion:7
+python3 tools/blender/pixel_art.py render-out/r ghuridarcher:2
+python3 tools/blender/pixel_art.py render-out/r ghuridarcher:5
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:0
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:3
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:6
+python3 tools/blender/pixel_art.py render-out/r ashoka:2
+python3 tools/blender/pixel_art.py render-out/r ashoka:5
+python3 tools/blender/pixel_art.py render-out/r prithviraj:0
+python3 tools/blender/pixel_art.py render-out/r prithviraj:4
+python3 tools/blender/pixel_art.py render-out/r prithviraj:7
+python3 tools/blender/pixel_art.py render-out/r alexander:2
+python3 tools/blender/pixel_art.py render-out/r alexander:5
 CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm elephant 30-31
 CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm elephant 66
 CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm flag 20-22

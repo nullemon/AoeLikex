@@ -399,6 +399,8 @@ SPEC.update({'range_a3': dict(room=(-1.36, .16, .30, 1.36), spots=[(-.90, -.95),
              'elephantpen_a3': dict(room=(-1.26, 1.74, .20, 1.80), spots=[(-.85, -1.05), (-.20, -.62), (.10, -1.30)]), 'barracks_a3': dict(room=(-1.30, 1.30, .02, 1.34), spots=[(-.92, -.98), (-.42, -.62), (-.10, -1.05)]),
              'tower_a3': dict(up={4: 1.50}), 'wonder_a3': dict(up={4: 1.95})})
 
+for n_ in ('gate_x', 'gate_y', 'gate_x_a2', 'gate_y_a2', 'gate_x_a3', 'gate_y_a3'): SPEC.setdefault(n_, {})['flag'] = (-1.72, -1.72)      # further out, the picture's edge cuts the pole off
+
 
 def walls3():
     """All walls and plastered storeys: centre, half sizes, foot, top, colours, height and length of a block, faces."""

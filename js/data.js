@@ -23,7 +23,7 @@ export const AGES = {
     desc: 'Red sandstone and white marble: all buildings stand nearly twice as strong as at first. Brings the Matchlock Man, the Armoured Savar and the Bronze Cannon.',
     news: 'Domes and kiosks of red sandstone and marble rise over the town.' },
 };
-export const AGE_MAX = 3;
+export const AGE_MAX = 4;
 // whatever can stand in a building's queue: a unit, or the next age
 export const queued = (type) => UNITS[type] || { ...AGES[type.slice(3)], pop: 0 };
 
@@ -183,6 +183,41 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2.5 },
     desc: 'Leads your van from the back of his elephant.',
   },
+  kadambavasa: {
+    name: 'Kadambavasa', art: 'cholaguard', hp: 420, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.8, elephant: 1.6 },
+    desc: 'First minister of the realm. He led the armies while you were a boy, and the foot soldiers are used to his voice.',
+  },
+  skanda: {
+    name: 'Skanda', art: 'rajput', hp: 440, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'General of the horsemen. His family served your father before you.',
+  },
+  bhuvanaika: {
+    name: 'Bhuvanaikamalla', art: 'warelephant', hp: 700, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: 0.02,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3, building: 1.5 },
+    desc: 'Your mother’s uncle, famous for his skill with elephants. He has seen many young kings.',
+  },
+  nagarjuna: {
+    name: 'Nagarjuna', art: 'rajput', hp: 500, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.7, los: 7, pop: 1, hero: true, flees: 0.4,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Your cousin. His father was king before yours, and he thinks that the throne is his.',
+  },
+  devabhata: {
+    name: 'Devabhata', art: 'guardsman', hp: 720, atk: 17, armor: 4, range: 0.6, cooldown: 1.4, speed: 2.3, los: 7, pop: 1, hero: true, flees: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'He stays when others ride away. No source says more of him than that.',
+  },
+  alha: {
+    name: 'Alha of Mahoba', art: 'elephant', hp: 780, atk: 21, armor: 3, range: 0.8, cooldown: 2.0, speed: 1.9, los: 8, pop: 3, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0,
+    desc: 'Hero of the ballad of Bundelkhand, the calm one of two brothers. He holds what he is told to hold.',
+  },
+  udal: {
+    name: 'Udal of Mahoba', art: 'rajput', hp: 560, atk: 17, armor: 2, range: 0.7, cooldown: 1.3, speed: 3.8, los: 9, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'The younger brother in the ballad, always the first to ride out.',
+  },
   // ---- the campaign of Maharana Pratap (js/missions/pratap.js). The people wear the clothes of others until their own are drawn.
   pratap: {
     name: 'Maharana Pratap', art: 'rajput', hp: 820, atk: 19, armor: 4, range: 0.8, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: neither he nor his horse is seen dying
@@ -231,7 +266,7 @@ export const UNITS = {
   },
   bhil: {
     name: 'Bhil Archer', art: 'archer', hp: 42, atk: 7, range: 6.5, cooldown: 1.8, speed: 2.7, los: 9, pop: 1,
-    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.3 },
+    cls: 'archer', cost: { food: 40 }, time: 10, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'Man of the hills, quick on his feet. He knows every path and every tree.',
   },
   mughalhorse: {
@@ -243,6 +278,32 @@ export const UNITS = {
     name: 'Imperial Horse Archer', art: 'ghuridarcher', hp: 78, atk: 8, range: 5, cooldown: 1.8, speed: 3.5, los: 8, pop: 1,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
     desc: 'Shoots from the saddle. Ride him down.',
+  },
+  jaimal: {
+    name: 'Jaimal Rathore', art: 'guardsman', hp: 600, atk: 19, armor: 4, range: 0.6, cooldown: 1.4, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'Lord of Merta, sixty years old. He commands the fort, and by night he sees to the wall himself.',
+  },
+  patta: {
+    name: 'Patta Chundawat', art: 'swordsman', hp: 560, atk: 20, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'The young lord of Kelwa. He shares the command of Chittor with Jaimal.',
+  },
+  jagannath: {
+    name: 'Jagannath Kachhwaha', art: 'savar', hp: 760, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'A Rajput prince of Amber in the emperor’s service. He has orders to find Pratap.',
+  },
+  mewarhorse: {
+    name: 'Rider of Mewar', art: 'horseman', hp: 90, atk: 10, armor: 1, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
+    cls: 'cav', cost: { food: 80 }, time: 14, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
+    desc: 'He brings his own horse and sword. All he asks is grain.',
+  },
+  // sight: used until the sheet of the bronze cannon is there
+  siegegun: {
+    name: 'Siege Gun', art: 'cannon', sight: 'siegegun', hp: 240, atk: 24, armor: 2, range: 10.5, cooldown: 7, speed: 0.9, los: 9, pop: 3,
+    cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: { building: 5 },
+    desc: 'It opens walls by day. By night its crew sleeps: ride out and nail it up, if you dare.',
   },
   // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
   supplycart: {
@@ -322,6 +383,19 @@ export const BUILDINGS = {
     name: 'Beacon', sight: 'lamp', size: 1, hp: 200, cost: {}, time: 10, los: 2, armor: 9, passive: true,
     desc: 'Dry wood on a stone platform. Once it burns, everyone within a day’s ride knows.',
   },
+  camp: {
+    name: 'Camp', size: 3, hp: 500, cost: {}, time: 10, los: 8, pop: 45, armor: 1, dropsite: true, trains: ['villager', 'bhil', 'mewarhorse'],
+    desc: 'Tents, a hearth and the grain of the day. It can be struck in a moment and pitched again elsewhere.',
+  },
+  // a covered way of planks and earth, under which miners go forward to a wall: one piece of it. The two lie along the two sides of the map
+  trench_x: {
+    name: 'Covered Trench', size: 2, hp: 260, cost: {}, time: 10, los: 2, armor: 2, passive: true,
+    desc: 'Miners go forward under its roof, and no arrow reaches them. When it comes to the wall, they blow the wall up. Break its head by night.',
+  },
+  cistern: {
+    name: 'Cistern', size: 3, hp: 900, cost: {}, time: 10, los: 2, armor: 9, passive: true,
+    desc: 'All the water of the fort. Every man inside drinks from it.',
+  },
   // sacred: nobody can harm it. Finished, it must stand for count seconds, and its side wins. Enemy soldiers who hold the ground around it alone stop the count.
   wonder: {
     name: 'Great Stupa', names: { 3: 'Great Temple', 4: 'Garden Palace' }, age: 2, size: 6, hp: 4000, cost: { food: 1000, wood: 1000, stone: 900, iron: 300 }, time: 840, los: 9, armor: 9,
@@ -329,6 +403,7 @@ export const BUILDINGS = {
     desc: 'A wonder of its age. Once finished it must stand for eight minutes, and the match is yours. Nobody can harm it, but enemy soldiers holding the ground around it stop the count.',
   },
 };
+BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
 export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;
 export const costOf = (type, age) => (BUILDINGS[type].costs && BUILDINGS[type].costs[age]) || BUILDINGS[type].cost;

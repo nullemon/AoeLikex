@@ -41,6 +41,10 @@ def head(c, hat='turban', cloth=PALE, trim=COL, moustache=True, woman=False, sma
         c.disc(.8, 27.8, 3.6, 3, trim, 3, ink=.9)
     elif hat == 'jewel':                    # a prince: gold band, high front
         b = c.poly([(-9.4, 15), (-9.6, 21), (-4, 26), (1, 35), (6, 27), (9.4, 21), (9, 15.6), (0, 17.4)], trim, 3.6, 4, ink=.9); c.cut([(-8.6, 20.8), (0, 24.4), (8.4, 21)], .9, b); c.rib([(-8.6, 16.6), (0, 19.2), (8.6, 17)], 1.6, PALE, b); c.on(c.shape(('disc', 2, 27, 2.1, 3)), PALE, b, 1.2, 1, .6)
+    elif hat == 'bun':                      # own hair wound up in a knot, a band round it
+        c.poly([(-9.6, 13), (-9.8, 19), (-3, 23.6), (5, 21.6), (8.4, 16), (0, 17.4)], INK, 3.4, 4, ink=0); [c.cut([(-8 + 3.4 * i, 15 + i * .8), (-5.4 + 3 * i, 21.4)], .6, None, SHADE, .3) for i in range(4)]; c.disc(-1.4, 26, 5, 4.4, INK, 3.4); c.cut([(-4.4, 25), (-1.6, 28.4), (1.8, 26)], .6, None, SHADE, .3); c.limb([(-9.8, 15), (-1, 17.6), (8.6, 15.8)], [2.6], cloth, 2.2, ink=.8); c.disc(-1.4, 22, 3.4, 1.4, trim, 2, ink=.7)
+    elif hat == 'cap':                      # quilted cap of a foot soldier, flap over the neck
+        c.poly([(-8, 16, 1), (-4.6, 5), (-9, 2, 1), (-13.4, 4), (-12, 14)], cloth, 2.4, 2.4); b = c.poly([(-10.4, 14.6, 1), (-10, 21), (-3, 26.6), (5, 24), (9, 16, 1), (0, 17.6)], cloth, 4, 5); [c.cut([(x * 1.3, 17), (x, 25)], .7, b) for x in (-5, -1, 3)]; c.rib([(-10.4, 15.6), (0, 18.6), (9, 16.8)], 1.7, trim, b, 1.2, .5); c.limb([(-1.6, 26), (-1.6, 30)], [2.4, 1.4], trim, 2, ink=.7)
     elif hat == 'hair':
         c.disc(-11, 13, 6.4, 6.4, INK, 3.4); c.cut([(-15, 11), (-11, 16), (-7, 13)], .6, None, SHADE, .3)
         c.poly([(-9, 13), (-9.4, 19), (-2, 23.4), (6, 20.6), (8.2, 16), (2, 18.4), (-4, 16)], INK, 3, 3, ink=0); c.dots([(-8.4, 20), (-1, 22.6), (7, 18.6)], 1.15, 2.2, PALE, None, .5); c.flower(-11, 13, 4.4, 6, PALE, trim)
@@ -86,21 +90,23 @@ def arm(c, sh, el, ha, kind='fist', bangle=COL, turn=None, col=PALE):
     A = c.limb([sh, mix(sh, el, .5), el], [8.4, 8.2, 6.4], col, 4, soft=(*sh, 6.4)); B = c.limb([el, mix(el, ha, .35), ha], [6.4, 6.8, 4.6], col, 4, soft=(*el, 4.6)); n = unit(sh, el); q = (-n[1], n[0]); m = mix(sh, el, .42)
     c.rib([add(m, q, 5), add(m, q, -5)], 1.7, bangle, A, 1, .55); n = unit(el, ha); q = (-n[1], n[0])
     for t in (.74, .9): m = mix(el, ha, t); c.rib([add(m, q, 4), add(m, q, -4)], 1.1, bangle, B, 1, .4)
-    hand(c, add(ha, n, 2), ang(el, ha) if turn is None else turn, kind, col)
+    hand(c, add(ha, n, 2), ang(el, ha) if turn is None else turn, kind, PALE)
 
 
 def man(c, hip=(0, 52), neck=(0, 80), far=((21, 66), (24, 52)), near=((-20, 64), (-14, 50)), fl=((-6, 28), (-14, 6), 0), nl=((8, 29), (8, 6), 0), hat='turban', cloth=COL, trim=PALE, turban=PALE, kn=COL, tilt=0, nod=0,
-        ffront=False, hands=('fist', 'fist'), turns=(None, None), scarf=None, woman=False, moustache=True, small=False, mid=None, seat=False, looks=1, bare=PALE, beard=False):
+        ffront=False, hands=('fist', 'fist'), turns=(None, None), scarf=None, woman=False, moustache=True, small=False, mid=None, seat=False, looks=1, bare=PALE, beard=False, coat=None):
     """A man (or a woman) in the dress of the gateways: chest towards us, head in profile, cloth to the knees, heavy ornaments. mid: what is drawn between the chest and the arms."""
+    ac = coat or PALE; body_, bare = coat or bare, bare
     P = lambda u, t, *r: add(mix(hip, neck, t), (u, 0)) + r; sf, sn = P(12.6, .84), P(-12.6, .84)
-    if not ffront: arm(c, sf, *far, hands[0], kn, turns[0])
+    if not ffront: arm(c, sf, *far, hands[0], PALE if coat else kn, turns[0], col=ac)
     if seat is False:
         leg(c, add(hip, (-4, -2)), fl[0], fl[1], fl[2], bare); drape(c, add(hip, (-4, 1)), fl[0], 7, (16, 17), cloth, trim, 3, 1); leg(c, add(hip, (4, -2)), nl[0], nl[1], nl[2], bare); drape(c, add(hip, (4, 1)), nl[0], 7, (17, 18), cloth, trim, 3, -1); fall(c, hip[0] + 1, hip[1] - 1, 19, 9, trim, cloth, 2.4)
-    B = c.poly([P(-5, 1.02), P(-12.6, .95), P(-15.4, .80), P(-12.4, .5), P(-8.8, .2), P(-10.6, -.1), P(10.6, -.1), P(8.8, .2), P(12.4, .5), P(15.4, .80), P(12.6, .95), P(5, 1.02)], bare, 5, 7)
-    c.limb([P(0, .9), P(1.4 * looks, 1.18)], [9, 8], bare, 3.4, soft=(*P(0, .94), 8)); c.cut([P(-4.4, 1.0), P(-1, .92)], .55, B, SHADE); c.cut([P(4.6, 1.0), P(1.4, .92)], .55, B, SHADE)
+    B = c.poly([P(-5, 1.02), P(-12.6, .95), P(-15.4, .80), P(-12.4, .5), P(-8.8, .2), P(-10.6, -.1), P(10.6, -.1), P(8.8, .2), P(12.4, .5), P(15.4, .80), P(12.6, .95), P(5, 1.02)], body_, 6, 8)
+    c.limb([P(0, .9), P(1.4 * looks, 1.18)], [9, 8], bare, 3.4, soft=None if coat else (*P(0, .94), 8)); c.cut([P(-4.4, 1.0), P(-1, .92)], .55, B, SHADE); c.cut([P(4.6, 1.0), P(1.4, .92)], .55, B, SHADE)
     if woman: [c.disc(*P(u, .62), 5.6, 5.2, bare, 3, ink=.6) for u in (-5.6, 5.6)]; b = c.lay(c.shape(('line', [P(-13, .56), P(-5.6, .62), P(0, .58), P(5.6, .62), P(13, .56)], [8.4, 10, 8.4, 10, 8.4])), cloth, 2.4, 3, clip=B, ink=.8); c.rib([P(-13, .44), P(-5.6, .46), P(0, .44), P(5.6, .46), P(13, .44)], 1.1, trim, b, 1, .4)
     else: c.cut([P(-10.4, .62), P(-5.4, .54), P(0, .60), P(5.4, .54), P(10.4, .62)], .7, B, SHADE); c.cut([P(0, .56), P(.3, .3)], .6, B, SHADE)
-    c.pit(*P(.4, .13), .7, B)
+    if coat: c.rib([P(-.6, .98), P(0, .5), P(.4, 0)], 1.3, trim if trim != coat else PALE, B, 1, .4); [c.on(c.shape(('disc', *P(3.2, t), .8)), PALE, B, 1, .8) for t in (.62, .42, .22)]
+    else: c.pit(*P(.4, .13), .7, B)
     if scarf is not None: S = c.lay(c.shape(('line', [P(-12, .98), P(-3, .55), P(9.6, .1)], [6.6, 6, 5.4])), scarf, 1.8, 2, clip=B, ink=.8); [c.cut([P(-12 + q, .98 + q * .01), P(-3 + q, .55 + q * .01), P(9.6 + q, .1)], .6, S) for q in (-1.4, 1.6)]
     if not small: c.on(c.shape(('line', [P(-7.4, .99), P(-3.6, .80), P(0, .75), P(3.6, .80), P(7.4, .99)], [3.4])), kn, B, 1.4, 1.4, .7)
     c.dots([P(-6.4, 1.0), P(-3, .87), P(0, .84), P(3, .87), P(6.4, 1.0)], .95 if not small else 1., 2.1, PALE if not small else kn, B, .5)
@@ -111,8 +117,8 @@ def man(c, hip=(0, 52), neck=(0, 80), far=((21, 66), (24, 52)), near=((-20, 64),
         c.disc(*P(-10, -.06), 3.6, 3, trim, 3)
     if mid: mid(c)
     with c.at(*add(neck, (1.2, 4.2)), tilt): head(c, hat, turban, kn, moustache and not woman, woman, small, beard)
-    if ffront: arm(c, sf, *far, hands[0], kn, turns[0])
-    arm(c, sn, *near, hands[1], kn, turns[1])
+    if ffront: arm(c, sf, *far, hands[0], PALE if coat else kn, turns[0], col=ac)
+    arm(c, sn, *near, hands[1], PALE if coat else kn, turns[1], col=ac)
 
 
 def drummer(c, seed=0):
@@ -226,7 +232,7 @@ def royal(c):
 
 # ------------------------------------------------------------------ horses: 100 units from the tail to the chest
 def hoof(c, p, rot=0): 
-    with c.at(*p, rot): c.poly([(-2.6, 1.4, 1), (2.8, 1.4, 1), (5, -4.6, 1), (-3.6, -4.6, 1)], SHADE, 2.4, 2, ink=.7); c.rib([(-3, 2), (3, 2)], 1.3, COL, None, 1, .3)
+    with c.at(*p, rot): c.poly([(-3.1, 1.6, 1), (3.3, 1.6, 1), (5.6, -4.6, 1), (-4, -4.6, 1)], SHADE, 2.4, 2, ink=.7); c.rib([(-3, 2), (3, 2)], 1.3, COL, None, 1, .3)
 
 
 def shank(c, pts, w, col, rot=0, near=True): L = c.limb(pts, w, col, 4, soft=(*pts[0], w[0] * .62) if near else None); hoof(c, (pts[-1][0], pts[-1][1]), rot); return L
@@ -237,17 +243,17 @@ def horse(c, col=PALE, cloth=COL, trim=PALE, gait=0, saddle=True, rider=None, pl
     G = [dict(fh=([(24, 52), (34, 40), (28, 26), (35, 9)], 8), ff=([(70, 50), (69, 29), (66, 17), (64, 6)], 0), nh=([(20, 54), (25, 42), (13, 27), (11, 6)], 0), nf=([(74, 53), (90, 45), (88, 32), (82, 24)], -40)),
          dict(fh=([(26, 52), (33, 40), (27, 26), (29, 6)], 0), ff=([(70, 50), (88, 45), (92, 32), (85, 24)], -40), nh=([(20, 54), (24, 42), (14, 27), (16, 6)], 0), nf=([(74, 53), (74, 30), (73, 17), (74, 6)], 0)),
          dict(fh=([(24, 52), (36, 41), (33, 26), (42, 10)], 14), ff=([(70, 50), (86, 47), (93, 35), (89, 25)], -28), nh=([(20, 54), (28, 41), (18, 27), (24, 6)], 0), nf=([(74, 53), (92, 53), (99, 40), (94, 30)], -30))][gait]
-    c.z = -2; shank(c, G['fh'][0], [15, 10, 6.4, 4.6], col, G['fh'][1], False); shank(c, G['ff'][0], [11, 7, 5, 4.4], col, G['ff'][1], False)
+    c.z = -2; shank(c, G['fh'][0], [15, 10.6, 7.8, 5.8], col, G['fh'][1], False); shank(c, G['ff'][0], [11, 8.6, 6.6, 5.6], col, G['ff'][1], False)
     c.z = 0; tail = [[(11, 63), (2, 62), (-4, 50), (-2, 34), (-6, 22)], [(11, 61), (4, 57), (1, 46), (4, 32), (1, 19)], [(11, 62), (3, 60), (-1, 48), (1, 33), (-2, 19)]]
     for q in tail: c.limb(q, [4.6, 5.6, 5.4, 4.6, 1.6], BODY if col != BODY else PALE, 2.6, ink=.8)
-    c.z = 3; B = c.lay(c.shape(('poly', [(9.4, 58), (14, 65.6), (26, 67.4), (40, 63.6), (53, 64), (61, 68), (68, 79), (75, 89), (81.6, 95), (86.6, 93.4), (92.4, 84.6), (97.6, 76), (99.4, 71.4), (96.4, 67.6), (91.6, 69), (86.4, 74.6), (81.4, 77), (80.4, 69), (81.4, 58), (78.6, 48), (66, 42.4), (50, 40.4), (35, 42.6), (24, 47), (12, 47)])), col, 8, 11)
-    c.z = 5; shank(c, G['nh'][0], [19, 13, 6.8, 4.8], col, G['nh'][1]); shank(c, G['nf'][0], [14, 8, 5.4, 4.4], col, G['nf'][1]); c.cut([(31, 44), (27, 50), (28, 58)], .7, B, SHADE); c.cut([(68, 62), (73, 56), (72, 48)], .7, B, SHADE)
+    c.z = 3; B = c.lay(c.shape(('poly', [(9.4, 58), (14, 65.6), (26, 67.4), (40, 63.6), (53, 63.6), (60, 67.4), (66.4, 79), (73.4, 89.6), (80.6, 95.4), (86.2, 93.6), (92, 84.6), (97.4, 76), (99.2, 71.4), (96.2, 67.8), (91.6, 69.4), (86, 75.4), (80, 78.6), (76.4, 71), (77.4, 61), (76.4, 50), (66, 43.6), (50, 41.6), (35, 43.4), (24, 47), (12, 47)])), col, 8, 11)
+    c.z = 5; shank(c, G['nh'][0], [19, 13.4, 8.4, 6.2], col, G['nh'][1]); shank(c, G['nf'][0], [13.4, 9.2, 7, 5.8], col, G['nf'][1]); c.cut([(31, 44), (27, 50), (28, 58)], .7, B, SHADE); c.cut([(68, 62), (73, 56), (72, 48)], .7, B, SHADE)
     # head
     for p in ([(79.6, 93), (78.4, 101), (81, 104.6, 1), (83.6, 100), (83.8, 94)],): c.poly(p, col, 2.6, 2)
     c.on(c.shape(('poly', [(84.4, 88), (87, 89.6), (89.8, 87), (87, 86.2)])), INK, B, 0, 1, 0, -.2); c.pit(87.2, 87.9, .5, B, PALE, -.2); c.cut([(83.6, 90.6), (87.4, 91.6), (90.4, 88.4)], .6, B, SHADE); c.pit(96.6, 74, .75, B); c.cut([(94.4, 69.4), (97.6, 71.2)], .7, B); c.cut([(81.6, 79.4), (86, 79.6), (88.6, 83)], .6, B, SHADE)
     # mane in plaits
     for i, (x, y, t) in enumerate(along([(80, 95), (73, 88), (66.4, 78), (60.4, 69)], n=9)): t = math.degrees(t); c.limb([(x + 1, y + 1), (x + 1 + 5.4 * cos(rad(t + 74)), y + 1 + 5.4 * sin(rad(t + 74))), (x + 9 * cos(rad(t + 58)), y + 9 * sin(rad(t + 58)))], [4.4, 4.2, 2.2], BODY if col != BODY else PALE, 2.6, ink=.8)
-    if plume: c.limb([(82, 98), (82.6, 106)], [2], PALE, 2); [c.leaf(82.6, 104, a, 11, 4.6, COL, None, 2.4, ink=.8) for a in (118, 62, 90)]
+    if plume: c.limb([(82, 98), (82.6, 106)], [2], PALE, 2); [c.limb([(82.6, 104), (82.6 + q * .5, 111), (82.6 + q, 113 - abs(q) * .3), (82.6 + q * 1.5, 110)], [2, 4.4, 4.8, 1.6], (COL, PALE)[q == -5], 2.4, ink=.8) for q in (-10, 5, -5)]
     for q in ([(97.6, 77.6), (93.4, 74.6), (90.4, 71)], [(93.4, 83.6), (87, 80.6), (82.6, 79)], [(83.6, 95), (84.6, 87), (92, 75.4)]): c.rib(q, 1.5, COL, B, 1, .5, .6)
     c.disc(92, 75.2, 1.6, 1.6, trim if col != PALE else COL, 1.6, ink=.6)
     c.rib([(62.6, 66), (69, 56), (80.6, 55.6)], 2.6, COL, B, 1.3, .7, .7); c.dots([(64.4, 63), (69.4, 56.6), (79.4, 55.6)], 1., 2.9, trim, B)
@@ -256,7 +262,7 @@ def horse(c, col=PALE, cloth=COL, trim=PALE, gait=0, saddle=True, rider=None, pl
         c.rib(e(1), 1.5, trim, C, 1.2, .5); c.rib(e(5), 1., trim, C, 1, .5); [c.limb([(33.6 + 24.6 * t, 41.6 - 2.8 * sin(pi * t)), (33.6 + 24.6 * t, 37 - 2.8 * sin(pi * t))], [1.2, 2.4], trim, 1.8, 1, ink=.7) for t in np.linspace(.02, .98, 7)]; c.flower(40, 49.6, 4.4, 6, trim, None, C, .5)
         c.rib([(31, 62), (22, 60), (12, 62)], 1.8, COL, B, 1.2, .6, .7)
     if rider: rider(c)
-    if reins: c.limb([(91, 73.4), (82, 71) if reins[0] > 40 else (62, 74), reins], [1.7], COL, 1.8, ink=.7)
+    if reins: c.limb([(91, 73.4), (82, 71) if reins[0] > 40 else (62, 72), reins], [1.7], COL, 1.8, ink=.7)
 
 
 def horseman(c, kind='lance', col=PALE, gait=0, cloth=COL, trim=PALE):
@@ -339,6 +345,51 @@ def standard(c, seed=0):
     """Bearer of the long pennant."""
     c.limb([(20, 14), (23, 142)], [2.7], PALE, 2.6); c.disc(23, 143, 3, 3, COL, 2.6); pennant(c, 23, 140, 44, 22)
     man(c, far=((23, 66), (22, 84)), near=((-20, 62), (10, 60)), hat='wide', turban=PALE, cloth=PALE, trim=COL, scarf=COL, beard=True, turns=(90, 0), **STEP[seed % 3]); hand(c, (22.4, 85), 170); hand(c, (13, 60), 10)
+
+
+def swordsman(c, seed=0):
+    """Broad straight sword over the shoulder, round shield of hide with bosses."""
+    man(c, far=((23, 66), (26, 80)), near=((-22, 63), (-6, 56)), hat=('cap', 'bun')[seed % 2], turban=(COL, PALE)[seed % 2], cloth=PALE, trim=COL, beard=seed % 2 == 0, coat=(COL, None)[seed % 2], turns=(80, 0), **STEP[seed % 3])
+    c.poly([(23, 86, 1), (30, 86, 1), (31, 116), (27, 123, 1), (22.4, 116)], PALE, 3, 2.4); c.cut([(26.6, 89), (26.8, 114)], .8); c.limb([(20.6, 85), (32.6, 85.4)], [2.8], COL, 2.4); hand(c, (26, 80.6), 174)
+    c.z = 8; S = c.disc(-3, 50, 16.5, 16.5, COL, 4, 6, ink=1.2); q = lambda r: [(-3 + r * cos(t), 50 + r * sin(t)) for t in np.linspace(0, 2 * pi, 20, endpoint=False)]; c.rib(q(15) + q(15)[:1], 1.8, PALE, S, 1.3, .5); c.rib(q(9.4) + q(9.4)[:1], 1.2, PALE, S, 1, .4)
+    for i in range(4): a = pi / 4 + i * pi / 2; c.on(c.shape(('disc', -3 + 5 * cos(a), 50 + 5 * sin(a), 2)), PALE, S, 1.8, 1.4, .6)
+    c.dots(q(12.2), .8, 3.4, PALE, S, 0, closed=True)
+
+
+def spearman(c, seed=0):
+    """Spear on the shoulder, coat with sleeves, hand on the hip."""
+    c.limb([(-26, 62), (34, 118)], [2.7], BODY, 2.6); c.poly([(31, 118.6, 1), (35.6, 113.6, 1), (47, 129.6, 1)], PALE, 3, 2.2)
+    man(c, far=((23, 66), (15, 84)), near=((-25, 68), (-13, 54)), hat=('cap', 'wide', 'bun')[seed % 3], turban=(PALE, COL, PALE)[seed % 3], cloth=PALE, trim=COL, coat=(COL, None, None)[seed % 3], beard=seed % 3 == 1, turns=(130, -20), **STEP[(seed + 1) % 3]); hand(c, (11, 93), 140)
+
+
+def yoke(c, seed=0):
+    """A man with two pots hanging from a pole over his shoulder."""
+    for x in (-32, 36):
+        for d in (-5, 5): c.limb([(x, 80), (x + d, 57)], [1.4], PALE, 1.6, ink=.7)
+        P = c.poly([(x - 4, 58, 1), (x - 6, 60.6, 1), (x + 6, 60.6, 1), (x + 4, 58, 1), (x + 10.4, 51), (x + 9, 43), (x, 38.6), (x - 9, 43), (x - 10.4, 51)], (COL, PALE)[x > 0], 5, 7); c.rib([(x - 11, 49.4), (x, 47), (x + 11, 49.4)], 1.5, (PALE, COL)[x > 0], P, 1.2, .5)
+    man(c, far=((22, 64), (18, 78)), near=((-21, 66), (-13, 78)), hat='bun', turban=COL, cloth=COL, trim=PALE, moustache=True, turns=(90, 80), **STEP[seed % 3])
+    c.limb([(-37, 79), (0, 85), (41, 79)], [3, 3.8, 3], BODY, 3); hand(c, (-13, 81), 90); hand(c, (18, 81), 95)
+
+
+def fluter(c, seed=0):
+    """Transverse flute, held out to the side."""
+    man(c, far=((23, 72), (24, 86)), near=((-15, 70), (5, 84)), hat='bun', turban=COL, cloth=PALE, trim=COL, scarf=COL, moustache=False, turns=(100, 60), **STEP[(seed + 2) % 3])
+    c.limb([(6, 88.4), (42, 91)], [3], COL, 2.6); [c.pit(x, 88.6 + (x - 6) * .07, .5) for x in (17, 29, 34, 38)]; hand(c, (9, 86), 80); hand(c, (25, 88), 90)
+
+
+def dog(c, seed=0):
+    """The lean hound of the villages, its tail in a ring."""
+    c.z = -1; c.limb([(-13, 12), (-17, 7), (-14, 0.6)], [5, 3, 2.4], BODY, 2); c.limb([(13, 14), (18, 7), (16, .6)], [4, 3, 2.4], BODY, 2)
+    c.z = 0; c.limb([(-15, 20), (-21, 25), (-19, 31), (-14, 30), (-15, 26)], [3.2, 3, 2.8, 2.2], PALE, 2.4); c.poly([(-16, 19), (-10, 22.6), (4, 22), (14, 23), (18, 17), (14, 11), (6, 12), (-4, 15.4), (-12, 12)], PALE, 4, 5); c.limb([(-12, 16), (-9, 8), (-13, 6), (-11, .6)], [8, 4, 2.8, 2.4], PALE, 3, soft=(-12, 16, 5)); c.limb([(13, 16), (12, 7), (12.6, .6)], [6, 3.2, 2.4], PALE, 3, soft=(13, 16, 4))
+    for x in (-14, -10.6, 12.8, 16): c.limb([(x, .4), (x + 3, .2)], [1.8], PALE, 1.4, ink=.6) if x in (-10.6, 12.8) else None
+    c.limb([(14, 19), (19, 26)], [8, 6], PALE, 3.4, soft=(14, 19, 5)); c.poly([(16, 30), (20, 33), (25, 31), (33, 27, 1), (32, 24.4, 1), (24, 24), (18, 25)], PALE, 3.6, 3); c.leaf(19.6, 31.6, 128, 8, 4.6, PALE, None, 2, ink=.8); c.pit(24.4, 28.8, .7); c.pit(32, 26.4, .6); c.cut([(27, 25.4), (31.6, 25.6)], .6); c.rib([(15, 27.6), (18.6, 24.4), (22.6, 22.6)], 2, COL, None, 1.4, .5)
+
+
+def parrot(c, up=True):
+    """Ring-necked parakeet on the wing."""
+    c.leaf(-3, 0, 188, 15, 4.4, COL, PALE, 2, ink=.8); c.leaf(-3, .6, 176, 13, 3.6, PALE, None, 2, ink=.8)
+    for i, a in enumerate((132, 114, 97) if up else (-150, -130, -112)): c.leaf(2 - i, 1, a, 13.4 - i, 5.4, (PALE, COL, PALE)[i], None, 2.2, ink=.8)
+    c.poly([(-6, 0), (-1, 3.4), (6, 3), (9, .4), (5, -3), (-1, -3)], PALE, 3.4, 3.4); c.disc(9, 2, 3.2, 3, PALE, 3); c.poly([(11.4, 3.6, 1), (15, 1.4), (12.4, -1.4, 1), (11, .4, 1)], COL, 2.4, 1.6, ink=.7); c.pit(9.8, 2.6, .6); c.rib([(6, 4), (6.6, 1), (6, -2)], 1.2, COL, None, 1, .4)
 
 
 def calf(c): elephant(c, 'up', None, 1, COL, True, bell=False)
@@ -469,6 +520,7 @@ def tuft(c, seed=0):
 
 FIG = {'drummer': (drummer, 90, 112, 40, 104, .8), 'royal': (royal, 124, 138, 12, 130, .87),
        'tree0': (tree, 100, 130, 50, 126, 1.), 'tree1': (lambda c: tree(c, 38, 60, 116, 1, 4), 100, 130, 50, 126, 1.), 'shield': (shieldman, 72, 124, 32, 116, .8), 'archer': (archer, 80, 110, 34, 104, .8), 'horn': (horn, 84, 116, 34, 108, .8), 'cymbals': (cymbals, 72, 106, 34, 100, .8), 'bearer': (bearer, 72, 122, 34, 116, .8), 'standard': (standard, 72, 126, 36, 118, .8),
+       'swords': (swordsman, 72, 134, 34, 126, .8), 'spear': (spearman, 92, 134, 36, 126, .8), 'yoke': (yoke, 104, 108, 50, 100, .8), 'flute': (fluter, 84, 108, 34, 100, .8), 'dog': (dog, 62, 38, 25, 34, .8), 'parrot': (parrot, 44, 30, 22, 16, 1.),
        'calf': (calf, 60, 52, 8, 46, .42), 'war': (war, 124, 138, 12, 130, .87), 'lance': (horseman, 112, 124, 18, 116, .84), 'banner': (lambda c: horseman(c, 'banner', BODY, 2), 112, 134, 18, 126, .84), 'sword': (lambda c: horseman(c, 'sword', PALE, 1, PALE, COL), 112, 134, 18, 126, .84),
        'horse': (lambda c, **k: horse(c, **k), 112, 104, 18, 96, .84), 'chariot': (chariot, 120, 124, 48, 118, .92), 'gate': (towngate, 126, 132, 62, 128, 1.), 'palm': (palm, 80, 130, 38, 126, 1.)}
 
@@ -479,8 +531,10 @@ def block(name, k=None, **kw): f, w, h, ox, oy, k0 = FIG[name]; q = (k or k0) / 
 GY = 131          # where the feet stand, px from the top
 
 
-def stand(wall, name, x, dy=0., z=0., k=1., gap=2.4, flip=False, **kw):
-    f, w, h, ox, oy, k0 = FIG[name] if isinstance(name, str) else name; c = Cut(math.ceil(w * k), math.ceil(h * k), (w - ox) * k if flip else ox * k, oy * k, k0 * k, flip); f(c, **kw); put(wall, c, x, GY + dy, z, gap)
+def stand(wall, name, x, dy=0., z=0., k=1., gap=2.4, flip=False, back=False, **kw):
+    f, w, h, ox, oy, k0 = FIG[name] if isinstance(name, str) else name; c = Cut(math.ceil(w * k), math.ceil(h * k), (w - ox) * k if flip else ox * k, oy * k, k0 * k, flip); f(c, **kw)
+    if back: c.P = np.array([0, 1, BODY, FAR, FAR, FAR, SHADE, 7, 8, 9], np.uint8)[c.P]; c.H = np.where(c.M, c.H * .7, c.H)          # those behind: the same stone, not so high, less light
+    put(wall, c, x, GY + dy, z, gap)
 
 
 def bare(W, H=144): w = Cut(W, H); w.H[:] = -9; return w
@@ -493,16 +547,18 @@ def finish(wall, age, name, out):
 
 def march():
     """1100 px, going right; nobody in it twice. Narrow windows show its right end."""
-    W = 1100; w = bare(W)
-    for n, x, k in (('tree1', 163, 1.), ('palm', 262, 1.), ('tree0', 389, 1.), ('palm', 508, .97), ('tree1', 640, 1.), ('tree0', 812, 1.), ('palm', 905, 1.), ('tree1', 1060, 1.)): stand(w, n, x, -3, -5, k, 2.)
+    W = 1100; w = bare(W); B = lambda n, x, dy=-3, k=.98, **kw: stand(w, n, x, dy, -7, k, 1.8, back=True, **kw)
+    for n, x, k in (('tree1', 163, 1.), ('palm', 248, 1.), ('tree0', 389, 1.), ('tree1', 640, 1.), ('tree0', 806, 1.), ('tree1', 872, .94), ('tree0', 1052, 1.)): stand(w, n, x, -4, -6, k, 2.)
+    for x, y, up, f in ((424, 36, True, False), (964, 40, False, False)): stand(w, 'parrot', x, y - GY, -6, .92, 1.8, up=up, flip=f)
     ground(w, W, 144, GY); garland(w, W)
+    B('spear', 206, seed=1); B('swords', 306, seed=1); B('spear', 443, seed=2); B('archer', 478, seed=2); B('shield', 560, seed=2); B('spear', 919, seed=1)
     stand(w, 'gate', 52, -1, -2)
-    stand(w, 'bearer', 140, 1, 0, seed=0); stand(w, 'bearer', 184, 2, 0, seed=1); stand(w, 'drummer', 230, 1); stand(w, 'horn', 280, 2, 0, seed=0)
-    stand(w, 'war', 326, 0); stand(w, 'calf', 430, 1, 2)
-    stand(w, 'banner', 493, -1, -2); stand(w, 'lance', 582, 1)
-    stand(w, 'standard', 703, 0); stand(w, 'shield', 742, 2, seed=0)
-    stand(w, 'chariot', 803, 0, -2); stand(w, 'horse', 859, -2, -3, col=BODY, saddle=False, gait=1, reins=(-12, 76)); stand(w, 'horse', 843, 1, 0, saddle=False, gait=0, reins=(7, 75))
-    stand(w, 'royal', 962, 0); stand(w, 'shield', 1072, 1, 0, seed=1)
+    stand(w, 'bearer', 140, 1, 0, seed=0); stand(w, 'bearer', 180, 2, 0, .97, seed=1); stand(w, 'drummer', 228, 1); stand(w, 'horn', 276, 2, 0, 1.02, seed=0)
+    stand(w, 'war', 322, 0); stand(w, 'calf', 426, 2, 2)
+    stand(w, 'banner', 490, -1, -2); stand(w, 'lance', 578, 1); stand(w, 'dog', 652, 3, 2)
+    stand(w, 'standard', 694, 0, 0, 1.); stand(w, 'shield', 732, 2, seed=0)
+    stand(w, 'chariot', 791, 0, -2); stand(w, 'horse', 847, -2, -3, col=BODY, saddle=False, gait=1, reins=(-12, 76)); stand(w, 'horse', 831, 1, 0, saddle=False, gait=0, reins=(7, 75))
+    stand(w, 'cymbals', 950, 2, 0, 1.); stand(w, 'swords', 1070, 0, -3, 1., seed=0); stand(w, 'royal', 976, 0)
     return w
 
 
