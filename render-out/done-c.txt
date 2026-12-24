@@ -63,3 +63,4 @@ python3 tools/blender/flags.py render-out/flags/out gujarat,malwa,mewar,marwar,a
 python3 tools/blender/flags.py render-out/flags/out sikh,bharatpur,bengal,awadh,hyderabad
 python3 tools/blender/flags.py render-out/flags/out pala,pratihara,paramara,chandela,chaulukya
 python3 tools/blender/pratap.py render-out/pratap/fin supplycart:5
+python3 tools/blender/pratap.py render-out/pratap/fin supplycart:0
