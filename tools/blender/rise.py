@@ -28,8 +28,9 @@ if WHAT.startswith('market'):
     import bazaar as BZ
     THINGS.update(BZ.THINGS)
 AGE_OF = lambda n: 3 if '_a3' in n or '_a4' in n else 2 if '_a2' in n else 1
-AGEN = AGE_OF(WHAT)
+AGEN = AGE_OF(WHAT); A3 = '_a3' in WHAT
 
+CUR, INST = [None], []      # Age III: which single wall, roof, dome ... a piece belongs to, and how that one was called
 # ------------------------------------------------------------------ who made which piece: the chain of helper functions, for every object and every block
 CHAIN = {}
 def chain():
@@ -37,7 +38,7 @@ def chain():
     while f and f.f_code.co_name != 'build_model': k.append(f.f_code); f = f.f_back
     k = tuple(k)
     if k not in CHAIN: CHAIN[k] = ' '.join(c.co_name for c in k if c.co_name[0] != '<') + ' ' + ' '.join({os.path.basename(c.co_filename)[:-3] for c in k} & {'horse', 'elephant'})
-    return CHAIN[k]
+    return CHAIN[k] + (' @%d' % CUR[0] if CUR[0] is not None else '')
 
 
 class Noted(list):
@@ -72,6 +73,21 @@ def spy():
     def g(cx, cy, z0, ex, ey, z1, tx, ty=0., *a, **k):
         r = th(cx, cy, z0, ex, ey, z1, tx, ty, *a, **k); at = D.hip(cx, cy, ex, ey, tx, z0, z1, .05, 5); ROOFS.append([at, None, r, True]); return r
     A.thatch = g
+    if WHAT in L3: spy3()
+
+
+def spy3():
+    """Age III is built wall by wall and roof by roof, so every one of these gets a number and its measures are kept."""
+    import inspect
+    def wrap(own, name):
+        f = getattr(own, name); sig = inspect.signature(f)
+        def g(*a, **k):
+            if CUR[0] is not None: return f(*a, **k)
+            b = sig.bind(*a, **k); b.apply_defaults(); CUR[0] = len(INST); INST.append((name, dict(b.arguments)))
+            try: return f(*a, **k)
+            finally: CUR[0] = None
+        g.__name__ = name; setattr(own, name, g)
+    wrap(T3.Stone, 'wall'); [wrap(T3, n) for n in 'shell slabs barrel tiers dome pavilion'.split()]
 
 
 def build_model(t): t['fn']()
@@ -134,6 +150,7 @@ class Parts:
             if not fm.any(): continue
             F = [f for f, q in zip(p['F'], fm) if q]; u = np.unique(np.concatenate([np.array(f) for f in F])); new = np.full(len(p['v']), -1); new[u] = np.arange(len(u)); v = p['v'][u].copy()
             if top is not None: v[:, 2] = np.minimum(v[:, 2], np.maximum(top(p, p['lab'][u], v), p['lo'][p['lab'][u], 2]))
+            if A3: v[:, 2] -= .007 * (p['lab'][u] * .618 % 1)      # no two stones at exactly one height: where they overlap, that would come out black
             o = mesh(v, [tuple(new[list(f)]) for f in F], p['mat'], smooth=p['smooth'], cols=p['cols'][u, :3] if p['cols'] is not None else None); out.append(o)
         return out
 
@@ -373,6 +390,105 @@ for n_ in ('market', 'market_a2', 'market_a3', 'market_a4'): SPEC[n_]['spots'] =
 SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': dict(room=(-1.36, .10, .32, 1.36)), 'stable_a4': dict(room=(-1.36, 1.32, .20, 1.36))})
 
 
+# Age III. For each building: the height of the stonework in stage 2, in stage 3, the height below which everything is finished in stage 4,
+# and how high the next storey has been raised by then (0: no next storey).
+L3 = {'house_a3': (.46, .86, 1.42, 1.72), 'house2_a3': (.50, .92, 1.70, 1.84), 'house3_a3': (.44, .88, 1.31, 1.86), 'storehouse_a3': (.56, .86, 1.24, 0), 'tower_a3': (.60, 1.35, 2.42, 0),
+      'barracks_a3': (.50, .92, 1.76, 1.82), 'range_a3': (.46, .84, 1.41, 0), 'stable_a3': (.46, .98, 1.63, 0), 'elephantpen_a3': (.50, 1.10, 2.39, 0), 'gate_x_a3': (.72, 1.12, 1.72, 1.98), 'gate_y_a3': (.72, 1.12, 1.72, 1.98),
+      'town_a3': (.90, 1.36, 2.32, 2.72), 'wonder_a3': (.80, 1.15, 2.88, 3.02), 'market_a3': (.50, .88, 1.49, 1.80)}
+SPEC.update({'range_a3': dict(room=(-1.36, .16, .30, 1.36), spots=[(-.90, -.95), (-.15, -.40), (.95, -.45)]), 'stable_a3': dict(room=(-1.36, 1.30, .22, 1.36), spots=[(-1.05, -1.16), (.05, -1.10), (.88, -.72)]),
+             'elephantpen_a3': dict(room=(-1.26, 1.74, .20, 1.80), spots=[(-.85, -1.05), (-.20, -.62), (.10, -1.30)]), 'barracks_a3': dict(room=(-1.30, 1.30, .02, 1.34), spots=[(-.92, -.98), (-.42, -.62), (-.10, -1.05)]),
+             'tower_a3': dict(up={4: 1.50}), 'wonder_a3': dict(up={4: 1.95})})
+
+
+def walls3():
+    """All walls and plastered storeys: centre, half sizes, foot, top, colours, height and length of a block, faces."""
+    out = {}
+    for i, (n, a) in enumerate(INST):
+        if n not in ('wall', 'shell'): continue
+        cx, cy, X, Y = a['cx'], a['cy'], a['X'], a['Y']
+        if '_y' in WHAT: cx, cy, X, Y = -cy, -cx, Y, X
+        out[i] = (cx, cy, X, Y, a['z0'], a['z1'], a.get('cols', T3.SAND), a.get('bh', .13), a.get('bl', .30))
+    return out
+
+
+def raw3(B, w, h, dark):
+    """One wall that is being laid: level courses, the corners first, open where a door or window will be. A thin wall is one block thick."""
+    cx, cy, X, Y, z0, z1, cols, bh, bl = w; n = max(1, round((z1 - z0) / bh)); bh = (z1 - z0) / n; t = .13; thin = min(X, Y) < .15
+    hole = lambda x, y, z: any(a[0] - .07 < x < b[0] + .07 and a[1] - .12 < y < b[1] + .12 and a[2] - .03 < z < b[2] + .01 for a, b in dark)
+    if thin: L = [((cx - X, cy, cx + X, cy) if X > Y else (cx, cy - Y, cx, cy + Y), 2 * min(X, Y), 0)]
+    else:
+        box(2 * X - .1, 2 * Y - .1, .03, (cx, cy, z0 + .012), mat('#a5855c' if z0 < .7 else '#8d7c6a', 1, noise=.16, scale=6))
+        L = [((cx - X, cy - Y + t / 2, cx + X, cy - Y + t / 2), t, 0), ((cx + X - t / 2, cy - Y + t, cx + X - t / 2, cy + Y - t), t, 0), ((cx + X, cy + Y - t / 2, cx - X, cy + Y - t / 2), t, 2), ((cx - X + t / 2, cy + Y - t, cx - X + t / 2, cy - Y + t), t, 2)]
+    for (ax, ay, bx, by), t_, up in L:
+        l = math.hypot(bx - ax, by - ay); m = max(1, round(l / bl)); w_ = l / m; an = math.degrees(math.atan2(by - ay, bx - ax)); stop = None
+        for c in range(n):
+            for k in range(m + c % 2):
+                p, q = max(0, (k - .5 * (c % 2)) * w_), min(l, (k + 1 - .5 * (c % 2)) * w_); u = (p + q) / 2; x, y, z = ax + (bx - ax) * u / l, ay + (by - ay) * u / l, z0 + (c + .5) * bh
+                if c == 0 or z < min(leads(u, l, h, bh), h + 2.2 * bh) + up * bh * (h < z1 - .3): hole(x, y, z) or B.add(x, y, z, q - p - .010, t_, bh - .008, cols, an, .003)
+
+
+def held(boxes, extra, e=.022):
+    """Which pieces are held up: joined, piece by piece, to something that stands on the ground."""
+    lo, hi = boxes; a, b = np.array([e[0] for e in extra]).reshape(-1, 3), np.array([e[1] for e in extra]).reshape(-1, 3); L, H_ = np.concatenate([lo, a]), np.concatenate([hi, b]); ok = L[:, 2] < .06; new = list(np.where(ok)[0])
+    while new:
+        i = new.pop(); t = ~ok & (L <= H_[i] + e).all(1) & (H_ >= L[i] - e).all(1); ok |= t; new += list(np.where(t)[0])
+    return ok[:len(lo)]
+
+
+def show3(k, P):
+    """Age III in stage k. A wall is either finished, or being laid, or not begun; a roof is finished, or its timber frame stands with the lowest stones on it,
+    or it is not there; carved work and windows come only with the finished wall; and nothing stays that is not held up."""
+    Z = L3[WHAT][k - 2]; R_ = L3[WHAT][3] if k == 4 else Z; W_ = walls3(); num = lambda t: next((int(q[1:]) for q in t.split() if q[0] == '@'), -1); top_ = {}
+    for p in P.P:
+        p['no'] = np.array([num(t) for t in p['tag']])
+        for i in np.unique(p['no']): m = p['no'] == i; top_.setdefault(i, []).append((p['lo'][m, 2].min(), p['hi'][m & (p['cl'] != 'late'), 2].max(initial=-9)))
+    top_ = {i: (min(a for a, _ in v), max(b for _, b in v)) for i, v in top_.items()}; going, frames, state = {}, [], {}
+    for i, (n, a) in enumerate(INST):
+        lo, hi = top_.get(i, (9, 9))
+        if n in ('wall', 'shell'): state[i] = 'done' if W_[i][5] <= Z + .01 else 'raw' if W_[i][4] < (Z + .02 if k == 4 and R_ else Z - .06) and (k < 4 or R_) else 'no'; state[i] == 'raw' and going.update({i: W_[i]})
+        else: state[i] = 'done' if hi <= Z + .03 else 'frame' if k == 4 and n in ('slabs', 'barrel') and lo < Z else 'no'
+        if state[i] == 'frame': frames.append((i, n, a, lo, hi))
+    laid = {i: (lo, hi) for i, n, a, lo, hi in frames}
+    def keep(p):
+        lo, hi, cl = p['lo'], p['hi'], p['cl']; e = hi - lo; mid = (lo + hi) / 2; words = [set(t.split()) for t in p['tag']]; few = np.bincount(p['lab'], minlength=len(lo)) <= 34; early = k < 4 and p['col'] in ('#6a3f27', '#f6e9cf', '#a8462c')
+        s = (hi[:, 2] <= Z + .02) & (cl != 'late') & (cl != 'dark' if k < 4 else True); s |= (k < 4) & few & (e[:, 2] > .16) & (np.maximum(e[:, 0], e[:, 1]) < .9) & (lo[:, 2] < Z - .08) & (cl == 'body')
+        if early: s[:] = False
+        fine = np.array([bool(w & {'screen', 'pilaster', 'band', 'kudu', 'eave', 'leaf', 'plank_leaf'}) for w in words]); s &= ~(fine & (hi[:, 2] > Z - .10) & (k < 4)); s &= ~((cl == 'dark') & (lo[:, 2] > Z - .12))
+        if k < 4: s &= ~np.array([bool(w & {'leaf', 'plank_leaf', 'merlons'}) for w in words])
+        if k == 4: mer = np.array(['merlons' in w for w in words]); s |= mer & (lo[:, 2] < Z) & (mid[:, 0] + mid[:, 1] < .25)
+        for i in np.unique(p['no']):
+            if i < 0: continue
+            m = p['no'] == i; q = state[i]
+            if q == 'done': s[m] = cl[m] != 'late'
+            elif q == 'frame':
+                a, b = laid[i]; u = (mid[:, 2] - a) / (b - a); g = .30 + .22 * (mid[:, 0] - mid[:, 1] < .1) + .05 * np.sin(mid[:, 0] * 9 + mid[:, 1] * 7); s[m] = ((u < g) & (e[:, 2] < .45 * (b - a) + .12) & few & (np.minimum(e[:, 0], e[:, 1]) < .5))[m] & (p['cols'] is not None)
+            else: s[m] = False
+        return s
+    K = [keep(p) for p in P.P]; dark = [d for d in P.dark if max(d[1][:2] - d[0][:2]) < 1.2]; ex = []
+    for cx, cy, X, Y, z0, z1, *_ in going.values(): a, b = [(-X, -Y, X, -Y + .13), (X - .13, -Y, X, Y), (-X, Y - .13, X, Y), (-X, -Y, -X + .13, Y)], min(z1, R_) - .05; ex += [((cx + q[0], cy + q[1], z0 - .03), (cx + q[2], cy + q[3], b)) for q in a]
+    hi = [np.minimum(p['hi'], [9, 9, Z if k < 4 else 9]) for p in P.P]; ok = held((np.concatenate([p['lo'][q] for p, q in zip(P.P, K)]), np.concatenate([h_[q] for h_, q in zip(hi, K)])), ex, .022 if k < 4 else np.array([.06, .06, .16])); n = 0
+    for p, q in zip(P.P, K): c = int(q.sum()); q[np.where(q)[0][~ok[n:n + c]]] = False; n += c
+    if os.environ.get('DUMP'): print('stage', k, 'not held', int((~ok).sum()), 'raw', len(going), 'frames', [f[1] for f in frames])
+    by = {id(p): q for p, q in zip(P.P, K)}; P.show(lambda p: by[id(p)], None, lambda p, lab, v: np.where(p['cl'][lab] == 'body', Z - (.10 if 'loft' in p['tag'][0] and WHAT == 'tower_a3' else 0) + .02 * np.sin(p['lo'][lab][:, 0] * 31), 99) if k < 4 else 99)
+    if WHAT == 'tower_a3' and k < 4: r = .74 - .20 * min(1, Z / 1.5) ** .7; loft([(0, r - .05, r - .05), (Z - .19, r - .05, r - .05)], mat('#8f7a62', 1, noise=.3, scale=16), None, (0, 0, .05), seg=24, sub=1)
+    B = T3.Stone(); [raw3(B, w, R_, dark) for w in going.values()]; B.done(); wood = lambda i: mat(('#8f5a36', '#7d4c2c', '#9c6842')[i % 3], .85, noise=.2, scale=12)
+    for i, n, a, lo, hi in frames:
+        cx, cy = a['cx'], a['cy']
+        if n == 'slabs':
+            ex_, ey, rx, ry, z0, z1 = [a[q] for q in ('ex', 'ey', 'rx', 'ry', 'z0', 'z1')]; f = lambda x, y, q: (cx + x, cy + y, z0 + (z1 - z0) * q + .03)
+            for q in (.45, .72, 1): X, Y = ex_ + (rx - ex_) * q, ey + (ry - ey) * q; [rod(f(*c, q), f(*d, q), .034 if q == 1 else .022, wood(j), seg=7) for j, (c, d) in enumerate((((-X, -Y), (X, -Y)), ((X, -Y), (X, Y)), ((X, Y), (-X, Y)), ((-X, Y), (-X, -Y))))]
+            for w, r, g in ((ex_, rx, 0), (ey, ry, 1)):
+                m = max(3, round(2 * w / .22))
+                for j in range(m + 1):
+                    u = -w + 2 * w * j / m; v = max(-r, min(r, u)); q = 1 if abs(u) <= r else (w - abs(u)) / (w - r); E, Rr = (ey, ry) if g == 0 else (ex_, rx); o = E + (Rr - E) * q
+                    if q > .1: [rod(f(*((u, sg * E * .97) if g == 0 else (sg * E * .97, u)), .02), f(*((u, sg * o) if g == 0 else (sg * o, u)), q), .026, wood(j), seg=7) for sg in (-1, 1)]
+            [rod(f(sx * ex_ * .97, sy * ey * .97, .02), f(sx * rx, sy * ry, 1), .032, wood(1), seg=7) for sx in (-1, 1) for sy in (-1, 1)]
+        else:
+            L, W, T, z = a['L'], a['W'], a['T'], a['z']; at = (lambda u, b, v: (cx + u, cy + b, z + v)) if a['axis'] == 'x' else (lambda u, b, v: (cx - b, cy - u, z + v)); Q = [(b * W * .90, v * T * .93) for b, v in T3.BARREL]; Q += [(-b, v) for b, v in Q[::-1]]; m = max(3, round(2 * L / .24))
+            for j in range(m + 1): u = -L + .04 + (2 * L - .08) * j / m; tube([at(u, *q) for q in Q], .026, wood(j), seg=6); rod(at(u, Q[0][0], .03), at(u, -Q[0][0], .03), .024, wood(j + 1), seg=6)
+            for q in Q[2:-2]: rod(at(-L, *q), at(L, *q), .018, wood(2), seg=6)
+
+
 def stages(name, ground, t):
     n = t.get('size', 1); h = n / 2; P = Parts(ground); sp = SPEC.get(name, {}); st = rnd.getstate(); objs = []
     if os.environ.get('DUMP'):
@@ -414,8 +530,9 @@ def stages(name, ground, t):
                 return q
             def top(p, lab, v): cl = p['cl'][lab]; e = (p['hi'] - p['lo'])[lab]; pst = (np.maximum(e[:, 0], e[:, 1]) < .30) & (AGEN < 3); lie = p['lo'][lab][:, 2] > hw - .1; return np.where((cl == 'body') & ~pst & ~lie & (k < 4), hw + .02, np.where((cl == 'body') & pst, hf, 99))
             raw4 = AGEN == 1 and wall in ('wattle', 'mud') and not sp.get('done4')
-            soil(h, X0, X1, Y0, Y1, False); P.show(keep, face, top)
-            if k < 4 or raw4:
+            soil(h, X0, X1, Y0, Y1, False); show3(k, P) if name in L3 else P.show(keep, face, top)
+            if name in L3: hw = L3[name][k - 2]
+            elif k < 4 or raw4:
                 B = H.Blocks()
                 for lo, hi, tag, col in rooms:
                     if lo[2] > hw - .05 and k < 4: continue
@@ -423,12 +540,12 @@ def stages(name, ground, t):
                     if wall == 'wattle' and 'box' in tag: k > 2 and wattle(lo, hi, lo[2], min(hw, cap), P.dark, lo[2] + (.42 if k == 3 else .80) * (hw - lo[2]))
                     else: courses(B, lo, hi, lo[2], min(hw, cap), cap, P.dark, cols, bl, bh, th, rnd_='loft' in tag)
                 B.done()
-            if k == 4 and not raw4:
+            if k == 4 and not raw4 and name not in L3:
                 for lo, hi, tag, col in rooms: box(*(hi - lo), (lo + hi) / 2, mat(col if col[0] == '#' else '#8d6a50', 1))
             if k == 4 and AGEN < 3:
                 for r in P.roofs: rafters(r[0], r[1], r[2])
             sides = sp.get('sides', 'SE')
-            if k > 2 and sides: scaffold(X0, X1, Y0, Y1, sp.get('up', {}).get(k, (hw + .30) if k == 3 else wt + .12), sides, load=lambda x, y, z: basket(x, y, z, cols if AGEN < 3 else None, .75), **sp.get('scaf', {}))
+            if k > 2 and sides: scaffold(X0, X1, Y0, Y1, sp.get('up', {}).get(k, (hw + .30) if k == 3 else (L3[name][3] or hw) - .04 if name in L3 else wt + .12), sides, load=lambda x, y, z: basket(x, y, z, cols if AGEN < 3 else None, .75), **sp.get('scaf', {}))
         put = sp.get('put') or put_default; put(k, ctx)
         return [o for o in bpy.data.objects if o not in before]
     return [(k, one) for k in range(1, sp.get('stages', 4) + 1)]
@@ -528,7 +645,7 @@ def wall_piece(mask, k):
         return np.where(cl == 'core', True, np.where(small, hi[:, 2] < H_ + .03 - drop * (hi[:, 2] > H_ - 2.5 * c) + (0 if AGEN == 2 else .02), False))
     P.show(keep, None, lambda p, lab, v: np.where(p['cl'][lab] == 'core', H_ - 1.6 * c - .012 * next(i for i, q in enumerate(P.P) if q is p), np.where((p['hi'] - p['lo'])[lab][:, 1] > (p['hi'] - p['lo'])[lab][:, 0], p['hi'][lab][:, 2] - .008, 99) if '_a4' in WHAT else 99)); B = H.Blocks(); g = random.Random(mask * 3 + k)
     for i in range(7 if AGEN == 2 else 3):
-        s_ = (.16, .10, .07) if AGEN == 2 else (.24, .17, .13); B.add(g.uniform(-.28, .28), g.uniform(-.28, .28), H_ - 1.6 * c + s_[2] / 2 + (.07 * (i % 2) if AGEN == 2 else .014 * i if '_a4' in WHAT else 0), *s_, FIREDB if AGEN == 2 else STONEB if '_a4' in WHAT else T3.GRAN, g.uniform(0, 180))
+        s_ = (.16, .10, .07) if AGEN == 2 else (.24, .17, .13); B.add(g.uniform(-.28, .28), g.uniform(-.28, .28), H_ - 1.6 * c + s_[2] / 2 + (.07 * (i % 2) if AGEN == 2 else .014 * i if AGEN == 3 else 0), *s_, FIREDB if AGEN == 2 else STONEB if '_a4' in WHAT else T3.GRAN, g.uniform(0, 180))
     B.done(); k == 2 and basket(g.uniform(-.1, .2), g.uniform(-.2, .1), H_ - 1.6 * c, FIREDB if AGEN == 2 else None, .85)
 
 
