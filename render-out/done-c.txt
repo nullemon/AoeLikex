@@ -45,3 +45,4 @@ python3 tools/blender/rise.py render-out/rise stable_a2
 python3 tools/blender/rise.py render-out/rise house2_a2
 python3 tools/blender/rise.py render-out/rise tower_a2
 python3 tools/blender/rise.py render-out/rise elephantpen_a2
+python3 tools/blender/rise.py render-out/rise house3_a2
