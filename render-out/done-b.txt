@@ -9,3 +9,4 @@ FALL=1 python3 tools/blender/age4_war.py render-out/war4/out range_a4
 FALL=1 python3 tools/blender/bazaar.py render-out/bazaar/fall market_a2
 python3 tools/blender/hurt.py render-out/hurt/out house3_a4
 python3 tools/blender/hurt.py render-out/hurt/out gate_x_a3
+python3 tools/blender/hurt.py render-out/hurt/out range_a4
