@@ -1,1 +1,2 @@
 python3 tools/blender/pixel_art.py render-out/r matchlockman:6
+python3 tools/blender/pixel_art.py render-out/r matchlockman:3
