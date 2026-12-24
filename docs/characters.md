@@ -15,7 +15,7 @@ This file lists every faction, hero and unit planned for the game, age by age. T
 ## Portrayal rules
 
 - Religious teachers and founders are never playable units and are never drawn: this covers the Buddha, Mahavira, the Sikh Gurus and the Prophet. They may be mentioned in narration.
-- Every faction is playable with its own strengths. No faction is written as simply the villain.
+- In campaigns the player always fights on the Indian side, and between Indian kingdoms as the legend of that campaign. Powers from outside are opponents only. No faction is written as simply the villain.
 - Campaign text sticks to what sources support and says "according to tradition" where the story is legend.
 
 ## Art prompt template
@@ -290,9 +290,9 @@ The Mughal empire fragments. Marathas, Mysore, the Sikhs and others build modern
 | Bahadur Shah Zafar | 1857 alliance | Last Mughal emperor, a poet, made figurehead of the uprising. | Symbol: rallies nearby troops, cannot fight | Frail old emperor with a pen and paper |
 | Mangal Pandey | 1857 alliance | Sepoy whose mutiny in March 1857 came just before the uprising. | Opening-mission character | Sepoy in a red coat holding a musket |
 | Nader Shah | Persia | Sacked Delhi in 1739. | Opponent | Tall shah in a four-pointed hat |
-| Ahmad Shah Durrani | Durrani | Won at Panipat in 1761. | Opponent or playable | Afghan king in a fur-lined coat on horseback |
-| Robert Clive | East India Company | Won at Plassey in 1757. | Opponent or playable | Company officer in a red coat and tricorn hat |
-| Arthur Wellesley | East India Company | Won at Assaye in 1803. | Opponent or playable | Officer in a plain blue coat on horseback |
+| Ahmad Shah Durrani | Durrani | Won at Panipat in 1761. | Opponent | Afghan king in a fur-lined coat on horseback |
+| Robert Clive | East India Company | Won at Plassey in 1757. | Opponent | Company officer in a red coat and tricorn hat |
+| Arthur Wellesley | East India Company | Won at Assaye in 1803. | Opponent | Officer in a plain blue coat on horseback |
 
 ### Units
 

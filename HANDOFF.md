@@ -64,6 +64,14 @@ Notes for finishing these:
 - The title buttons need `data-size` = 72, 100 or 128 and `data-colour` = 0 to 7; `js/main.js` already listens for them.
 - The owner asked to be shown moving pictures (GIF) of the new attacks when ready, and to hear the music.
 
+## Campaigns (owner, 24 December)
+- **You always fight as Indians.** Against a force from outside, you are the Indian side. When both sides are Indian, you are the legend whose campaign it is.
+- **One campaign per legend, from his or her first battle to the last**, chapter after chapter: Maharana Pratap, Shivaji and all the others, from ancient India to the 18th century.
+- **You fight to win.** You can win a battle that was lost in history. Afterwards the game always tells what really happened: who won, who fell, what followed, and what is doubtful.
+- Every royal house and every enemy has its own flag. Where no flag is known for certain, ours is a design made from the coins, seals or emblems of that house, and the notes say so.
+- Nobody is written as simply the villain. Religious teachers are never playable or drawn.
+- The plan of all campaigns: `docs/campaigns.md`.
+
 ## The four ages (owner, 24 December)
 A match climbs through four ages, as in the great strategy games. The owner chose short names that everyone can say:
 
