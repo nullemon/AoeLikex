@@ -105,9 +105,9 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - **Villagers' sheets:** never run `pixel_art.py ... sheet:villager` or `sheet:villagerw` again: it would drop the hunting movements. Use `moves_villager.py <folder r> add:<who>:<folder with the bow frames>`.
 
 ## Known weak spots
-- The computer does not build walls or wonders, and the Easy computer did not stop a wonder.
-- People walk through wells and cattle. Gates have no shadow on the ground. Selection rings hide behind trees.
-- The Chola guard's spear vanishes in 3 frames seen head-on. Burnt farms leave no ruin.
+- The computer walls its town on Standard and Hard (`js/rampart.js`), builds wonders and marches on the player's. In about a quarter of computer-against-computer matches one side is still wiped out before 1300 s. Easy sends bigger waves than before: somebody should feel whether it is still easy.
+- People walk through cattle in the rules; only the drawing steps round them. Gates of the first three ages have no shadow on the ground.
+- The Chola guard's spear vanishes in 3 frames seen head-on.
 - On phones the build row must be scrolled.
 - Never tried in Safari, Firefox or on a real phone.
 - Saves made before the rectangular land do not load.

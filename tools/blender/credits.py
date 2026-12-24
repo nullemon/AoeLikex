@@ -16,7 +16,7 @@ OWNER = 'Juke'
 # (heading, lines, lines ...): what the repository shows to have been used. An empty string leaves a gap.
 CREDITS = [('A game by', OWNER),
            ('Pictures', 'Modelled and lit', 'in Blender', '', 'Python', 'NumPy and SciPy', 'Pillow, Shapely'),
-           ('Music and voices', 'All music written', 'for this game', 'and played by its code', '', 'Speech model Kokoro', 'ONNX Runtime', 'World, FFmpeg'),
+           ('Music and voices', 'All music written', 'for this game', 'and played by its code', '', 'Speech model Kokoro', 'ONNX Runtime', 'WORLD vocoder, FFmpeg'),
            ('History', 'Wikipedia', 'and the works it cites', '', 'Reliefs of Sanchi', 'and Bharhut', 'Coins and inscriptions'),
            ('Made with', 'JavaScript and canvas', 'without a game engine', '', 'Letters cut', 'for this game', '', 'Tested with Node', 'and Playwright')]
 HT, PIL, REL, TXT = 810, 58, 566, 452                 # screen pixels: height of the wall, width of a pilaster, of a relief, of a slab of words
@@ -48,7 +48,7 @@ def hut(k, seed=0):
     s.ball(-34, 9, 9, 10, 4); s.limb([(-39, 19), (-29, 19)], 3, 4, 8, 0, 0); return s
 
 
-def animal(kind, k, flip=False):
+def animal(k, kind, flip=False):
     s = Fig(int(170 * k), int(140 * k), 80 * k, 134 * k, k, flip, 3); UK.beast(s, kind, *s.P([(0, 0)])[0], k, 0, 10, flip); return s
 
 
@@ -65,21 +65,48 @@ def scaffold(k):
     return s
 
 
+def big(make, k, *a):
+    """A figure cut at half size and then enlarged, for the large ones: four times quicker, and still finer than the picture."""
+    f = make(k / 2, *a); f.H, f.A = f.H.repeat(2, 0).repeat(2, 1), f.A.repeat(2, 0).repeat(2, 1); f.C = f.C.repeat(2, 0).repeat(2, 1); M = f.H > -90; q = nd.gaussian_filter(np.where(M, f.H, 0), .9); n = nd.gaussian_filter(M.astype(float), .9); f.H = np.where(M, q / np.maximum(n, 1e-3), -99.)
+    f.ny, f.nx = f.H.shape; f.o = (f.o[0] * 2, f.o[1] * 2, k, f.o[3]); return f
+
+
+def castle(k):
+    """A fort of the last age: merlons, round towers, a tall gate with a cusped arch, open kiosks on top."""
+    s = Fig(int(220 * k), int(176 * k), 110 * k, 170 * k, k, False, 6); w = s.part([(-108, 0), (-108, 78), (108, 78), (108, 0)], 8, 3, -12, 0); [s.nick([(-108, y), (108, y)], 1., 1.6, w, 0) for y in range(12, 78, 13)]
+    mer = lambda x, y, z: s.part([(x - 5, y), (x - 5, y + 9), (x, y + 15), (x + 5, y + 9), (x + 5, y)], 9, 3, z, 0)
+    for i in range(16): mer(-101 + i * 13.5, 78, -10)
+    for a in (-1, 1):
+        t = s.part([(a * 78 - 17, 0), (a * 78 - 14, 96), (a * 78 + 14, 96), (a * 78 + 17, 0)], 22, 14, -8, 0); [s.nick([(a * 78 - 17, y), (a * 78, y - 3), (a * 78 + 17, y)], 1.2, 2.2, t, 0) for y in (30, 62)]; [mer(a * 78 + d, 96, -2) for d in (-10, 0, 10)]
+    g = s.part([(-40, 0), (-40, 112), (40, 112), (40, 0)], 18, 4, -4, 0); s.limb([(-42, 112), (42, 112)], 5, 9, 4, 0, 0); arch_ = lambda f: [(-22 * f, 0)] + [(22 * f * math.cos(math.pi - t) * (1 - .10 * abs(math.sin(4.5 * t))), 46 * f + 34 * f * math.sin(t) ** .8 * (1 - .10 * abs(math.sin(4.5 * t)))) for t in np.linspace(0, math.pi, 50)] + [(22 * f, 0)]
+    s.limb(arch_(1.22), 3, 5, 10, 0, 0, GILD); d = s.poly(s.P(arch_(1.)), 0); s.flat(d, -22); [s.lotus(*s.P([(a * 32, 92)])[0], 5 * k, 14, 8, 4) for a in (-1, 1)]
+    for x, y, q in ((-28, 114, .8), (28, 114, .8), (0, 114, 1.25)):      # kiosks: slim posts, a wide eave, a ribbed dome with a finial
+        [s.limb([(x + e * 9 * q, y), (x + e * 9 * q, y + 15 * q)], 2, 4, 2, 0, 0) for e in (-1, 0, 1)]; s.part([(x - 16 * q, y + 14 * q), (x - 11 * q, y + 20 * q), (x + 11 * q, y + 20 * q), (x + 16 * q, y + 14 * q)], 8, 3, 4, 0); m = s.part([(x - 11 * q, y + 20 * q), (x - 12 * q, y + 27 * q), (x - 7 * q, y + 34 * q), (x, y + 38 * q), (x + 7 * q, y + 34 * q), (x + 12 * q, y + 27 * q), (x + 11 * q, y + 20 * q)], 14, 8, 2, 2); [s.nick([(x + e * 6 * q, y + 21 * q), (x + e * 6 * q, y + 29 * q), (x, y + 37 * q)], .8, 1.6, m) for e in (-1, 0, 1)]; s.limb([(x, y + 37 * q), (x, y + 44 * q)], 1.6, 4, 8, 0, 0, GILD)
+    return s
+
+
+def cannon(k):
+    """A bronze gun with ring bands on a carriage with a spoked wheel."""
+    s = Fig(int(150 * k), int(100 * k), 70 * k, 94 * k, k, False, 8); s.limb([(-62, 6), (-30, 26), (6, 34)], 7, 8, -4, 0, 0); b = s.part([(-44, 28), (-46, 40), (-42, 50), (56, 66), (62, 66), (64, 50), (58, 48)], 22, 12, 0, 1)
+    for x in (-34, -8, 20, 54): y = 41 + (x + 44) * .155; s.limb([(x + 2, y - 11), (x - 2, y + 11)], 3, 6, 14, 0, 0, GILD)
+    s.ball(-50, 39, 5, 8, 6, tint=GILD); cx, cy, r = 2, 22, 22; s.limb([(cx + r * math.cos(t), cy + r * math.sin(t)) for t in np.linspace(0, 6.283, 40)], 4, 7, 16, 0, 0); [s.limb([(cx, cy), (cx + r * math.cos(t), cy + r * math.sin(t))], 2, 4, 15, 0, 0) for t in np.arange(0, 6.2, 6.2832 / 8)]; s.ball(cx, cy, 6, 8, 20, tint=GILD); return s
+
+
 def scene_of(name):
     """One relief, REL x (LOW - UP) screen pixels."""
-    w, h = REL * 2, (LOW - UP) * 2; s = Slab(w, h, seed=len(name) * 7, z=-46.); G = h - 74; put = lambda f, x, y, k, z=0., dig=12.: setin(s, deep(f, max(1., k / 2.1)), x, y, z, dig, 9)
+    w, h = REL * 2, (LOW - UP) * 2; s = Slab(w, h, seed=len(name) * 7, z=-37.); G = h - 74; put = lambda f, x, y, k, z=0., dig=12.: setin(s, deep(f, max(1., k / 2.1)), x, y, z, dig, 9)
     if name == 'gram':
-        put(tree(6.2, 0, 3), 230, G - 60, 4, -26, 0); put(tree(5.2, 1, 8), 930, G - 90, 4, -28, 0); put(hut(3.7, 1), 800, G - 120, 3.7, -16); put(hut(3.0, 2), 430, G - 210, 3., -26); put(animal('deer', 2.3, True), 150, G - 270, 2.3, -26)
-        put(man(3.0, 'pot', 1), 1010, G - 80, 3., -4); put(man(2.8, 'pot', 2), 930, G - 100, 3., -10); put(animal('bull', 4.6), 500, G, 3.4, 0); put(animal('bull', 4.4), 540, G - 26, 3.4, -14); put(man(3.9, 'plough', 2), 168, G, 3.6, 4); put(man(3.7, 'hoe', 4), 890, G + 6, 3.6, 6)
+        put(big(tree, 6.2, 0, 3), 230, G - 60, 4, -26, 0); put(big(tree, 5.2, 1, 8), 930, G - 90, 4, -28, 0); put(big(hut, 3.7, 1), 800, G - 120, 3.7, -16); put(big(hut, 3.0, 2), 430, G - 210, 3., -26); put(big(animal, 2.3, 'deer', True), 150, G - 270, 2.3, -26)
+        put(big(man, 3.7, 'pot', 1), 1030, G + 8, 3.4, 6); put(big(man, 3.6, 'pot', 2), 880, G, 3.4, 2); put(big(animal, 4.6, 'bull'), 500, G, 3.4, 0); put(big(animal, 4.4, 'bull'), 540, G - 26, 3.4, -14); put(big(man, 3.9, 'plough', 2), 168, G, 3.6, 4)
     if name == 'nagar':
-        put(hall.tree(6.0, 1, 5), 170, G - 110, 4, -30, 0); put(hall.tree(6.0, 0, 6), 960, G - 120, 4, -30, 0); [put(hall.soldier(3.0, i, ('banner', 'shield', 'horn', 'shield', 'banner')[i % 5]), 130 + i * 205, G - 170 - i % 2 * 16, 3., -26) for i in range(5)]
-        put(hall.tusker(4.1, 3, 'war', 'up'), 905, G - 74, 3.6, -14); put(hall.tusker(5.3, 1, 'king', 'curl'), 395, G + 4, 4.2, 4); put(hall.soldier(3.5, 2, 'drum'), 1010, G + 8, 3.4, 8); put(hall.soldier(3.4, 5, 'gift'), 870, G + 10, 3.4, 8)
+        put(big(hall.tree, 6.0, 1, 5), 170, G - 110, 4, -30, 0); put(big(hall.tree, 6.0, 0, 6), 960, G - 120, 4, -30, 0); [put(big(hall.soldier, 3.0, i, ('banner', 'shield', 'horn', 'shield', 'banner')[i % 5]), 130 + i * 205, G - 170 - i % 2 * 16, 3., -26) for i in range(5)]
+        put(big(hall.tusker, 4.1, 3, 'war', 'up'), 905, G - 74, 3.6, -14); put(big(hall.tusker, 5.3, 1, 'king', 'curl'), 395, G + 4, 4.2, 4); put(big(hall.soldier, 3.5, 2, 'drum'), 1010, G + 8, 3.4, 8)
     if name == 'kila':
-        put(scaffold(4.3), 620, G - 60, 4., -22); put(man(2.5, 'mallet', 1), 800, G - 60 - 4.3 * 62, 2.6, 6); put(man(2.4, 'mallet', 3, True), 960, G - 60 - 4.3 * 122, 2.6, 6); put(man(2.4, 'block', 2), 250, G - 60 - 4.3 * 190, 2.6, -8)
-        put(hall.tusker(3.9, 4, 'one', 'up'), 250, G + 4, 3.6, 6); put(man(3.5, 'rope', 5), 640, G + 6, 3.4, 8); put(man(3.5, 'rope', 6), 780, G + 8, 3.4, 8); put(man(3.6, 'block', 3), 960, G + 6, 3.4, 8); put(man(3.4, 'mallet', 7), 500, G + 8, 3.4, 9)
+        put(big(scaffold, 4.3), 620, G - 60, 4., -22); put(big(man, 2.5, 'mallet', 1), 800, G - 60 - 4.3 * 62, 2.6, 6); put(big(man, 2.4, 'mallet', 3, True), 960, G - 60 - 4.3 * 122, 2.6, 6)
+        put(big(hall.tusker, 3.9, 4, 'one', 'up'), 250, G + 4, 3.6, 6); put(big(man, 3.5, 'rope', 5), 640, G + 6, 3.4, 8); put(big(man, 3.5, 'rope', 6), 780, G + 8, 3.4, 8); put(big(man, 3.6, 'block', 3), 960, G + 6, 3.4, 8)
     if name == 'shahi':
-        put(hall.towngate(5.4), 560, G - 120, 4.4, -26, 0); [put(hall.soldier(2.9, i, ('archer', 'shield', 'banner', 'archer', 'shield', 'banner', 'horn')[i]), 80 + i * 160, G - 170 - i % 2 * 22, 3., -22) for i in range(7)]
-        put(hall.horseman(4.0, 1, 'banner'), 860, G - 60, 3.6, -8); put(hall.horseman(4.5, 2, 'lance'), 640, G + 4, 4., 6); put(hall.soldier(3.7, 4, 'shield'), 330, G + 8, 3.6, 6); put(hall.soldier(3.7, 7, 'shield'), 170, G + 8, 3.6, 8); put(hall.soldier(3.7, 9, 'archer'), 1010, G + 10, 3.6, 8)
+        put(big(castle, 5.6), 566, G - 150, 4.4, -22, 0); [put(big(hall.soldier, 2.9, i, ('archer', 'shield', 'banner', 'archer', 'shield', 'banner', 'horn')[i]), 80 + i * 160, G - 170 - i % 2 * 22, 3., -22) for i in range(7)]
+        put(big(hall.horseman, 4.0, 1, 'banner'), 860, G - 60, 3.6, -8); put(big(hall.horseman, 4.5, 2, 'lance'), 640, G + 4, 4., 6); put(big(cannon, 3.6), 190, G + 8, 3.6, 8); put(big(man, 3.6, 'rope', 8), 420, G + 8, 3.6, 7); put(big(hall.soldier, 3.7, 9, 'shield'), 1020, G + 10, 3.6, 8)
     g = random.Random(name); foot = G + 10 + 3 * s.noise(24, seed=60); s.H = np.where(s.y > foot, np.maximum(s.H, 10 - 34 * smoothstep(G + 14, G + 60, s.y)), s.H)
     for i in range(w // 26): leafy(s, i * 26 + g.uniform(-8, 8), G + 34, 90 + g.uniform(-34, 34), g.uniform(20, 40), 10, 8, 2)
     e = np.minimum(np.minimum(s.x, w - s.x), np.minimum(s.y, h - s.y)); s.H = np.where(e < 26, 30 - 8 * np.abs(e - 13) / 13, s.H); s.H = np.where((e >= 26) & (e < 34), np.maximum(s.H, 12), s.H)
@@ -91,19 +118,21 @@ def scene_of(name):
 # ------------------------------------------------------------------ words
 def words(n):
     """A slab of words: smooth dark stone, letters standing off it with a ridge along every stroke."""
-    w, h = TXT * 2, (LOW - UP) * 2; s = Slab(w, h, seed=120 + n, z=0.); head, *rest = CREDITS[n]; first = n == 0; rows = [(head, 62 if not first else 74)] + ([(rest[0], 190)] if first else [(t, 40) for t in rest]); gap = lambda t, z: z * (.62 if not t else 1.42)
-    face = s.rect(34, 34, w - 34, h - 34); lines = []; total = sum(gap(t, z) for t, z in rows) + 40; y = (h - total) / 2 + rows[0][1] * .9; mask, ridge = np.zeros(s.A.shape, bool), []
+    w, h = TXT * 2, (LOW - UP) * 2; s = Slab(w, h, seed=120 + n, z=0.); head, *rest = CREDITS[n]; first = n == 0; rows = [(head, 96 if not first else 92)] + ([(rest[0], 330)] if first else [(t, 64) for t in rest]); gap = lambda t, z: z * (.55 if not t else 1.36 if z < 300 else 1.)
+    face = s.rect(34, 34, w - 34, h - 34); lines = []; total = sum(gap(t, z) for t, z in rows) + (40 if not first else 0); y = (h - total) / 2 + rows[0][1] * .9; mask, ridge = np.zeros(s.A.shape, bool), []
     for i, (t, z) in enumerate(rows):
         if t:
-            L = letters.lay(t, z, 16); x0, x1 = min(q.bounds[0] for _, q in L), max(q.bounds[2] for _, q in L); f = min(1., (w - 130) / (x1 - x0)); lines.append(y)
+            L = letters.lay(t, z, 16); x0, x1 = min(q.bounds[0] for _, q in L), max(q.bounds[2] for _, q in L); f = min(1., (w - 120) / (x1 - x0)); lines.append(y)
             for ch, q in L:
                 q = affinity.scale(affinity.translate(q, w / 2 - (x0 + x1) / 2, 0), f, -f, origin=(w / 2, 0)); q = affinity.translate(q, 0, y); q = (q.buffer(z * .10).buffer(-z * .10) if ch in 'Jj' else q).buffer(z * .012); a, b, c, d = q.bounds
                 sl = (slice(max(0, int((b - 4) * K)), int((d + 4) * K)), slice(max(0, int((a - 4) * K)), int((c + 4) * K))); m = contains_xy(q, s.x[sl], s.y[sl]); e = nd.gaussian_filter(nd.distance_transform_edt(m), 1.) / K; bev = z * .075; s.H[sl] = np.where(m, np.maximum(s.H[sl], z * .10 * np.clip(e / bev, 0, 1) + 1.), s.H[sl]); s.C[sl][m] = 0; s.C[sl][m, GILD] = 1; mask[sl] |= m
-        y += gap(t, z) + (40 if i == 0 else 0)
+        y += gap(t, z) + (40 if i == 0 and not first else 170 if first else 0)
         if i == 0 and not first:                    # a short line of leaves under the heading
             yy = y - 40 - z * .55; [leafy(s, w / 2 + e * 14, yy, 90 - e * 90, 92, 13, 6, 1) for e in (-1, 1)]; lotus(s, w / 2, yy, 13, 0, 8, 7)
-    dark = face & ~mask; e = np.minimum(np.minimum(s.x, w - s.x), np.minimum(s.y, h - s.y)); s.H = np.where(e < 30, 26 - 6 * np.abs(e - 15) / 15, s.H); s.H = np.where((e >= 30) & (e < 34), 12, s.H); C0 = s.C.copy(); dress(s, 4, face=dark, paint=.3, gild=1.5, amp=.4, deep=(-24., 34.))
-    n1 = .5 + .5 * np.clip(s.noise(3, seed=9), -1, 1); gold = np.array(lin('#d9a441'))[None] * (.72 + .4 * n1[mask])[:, None]; s.C[mask] = gold; s.C[dark] *= .62; return s
+    if first:                                       # a lotus above the name and one below, with leaves to both sides
+        for yy, k in ((lines[0] - 215, 1.), (lines[1] + 190, .8)): lotus(s, w / 2, yy, 74 * k, 2, 16, 12); lotus(s, w / 2, yy, 34 * k, 10, 8, 8); [leafy(s, w / 2 + e * (92 + 78 * j) * k, yy + (14 + 7 * j) * k, 90 - e * (78 - 8 * j), (104 - 16 * j) * k, 30 * k, 11, 2, e * -10) for e in (-1, 1) for j in range(3)]
+    dark = face & ~mask & (s.H < 1.5); e = np.minimum(np.minimum(s.x, w - s.x), np.minimum(s.y, h - s.y)); s.H = np.where(e < 30, 26 - 6 * np.abs(e - 15) / 15, s.H); s.H = np.where((e >= 30) & (e < 34), 12, s.H); C0 = s.C.copy(); dress(s, 4, face=dark, paint=.3, gild=1.5, amp=.4, deep=(-24., 34.))
+    n1 = .5 + .5 * np.clip(s.noise(3, seed=9), -1, 1); gold = np.array(lin('#d9a441'))[None] * (.72 + .4 * n1[mask])[:, None]; s.C[mask] = gold; s.C[dark] *= 1.25; return s
 
 
 # ------------------------------------------------------------------ the wall
@@ -174,11 +203,11 @@ def night():
         if m.name == 'city_lamps': next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[1].default_value = 16.
         if m.name == 'smoke': next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[0].default_value = lin4('#2a2f42')
     g = random.Random(4); f = simple('spark', '#ffb050'); n = Nodes(f.node_tree); n.L.new(n.node('Emission', 0, None, Color=lin4('#ffa038'), Strength=55.), next(q for q in n.N if q.type == 'OUTPUT_MATERIAL').inputs[0])
-    S_ = COURSE[(COURSE[:, 1] > 330) & (COURSE[:, 1] < 720)]
+    S_ = COURSE[(COURSE[:, 1] > 330) & (COURSE[:, 1] < 560)]
     for i in range(0, len(S_) - 1, 2):                    # lamps along the water stairs, and small lights set afloat
         p, q = S_[i], S_[i + 1]; d = np.array(q[:2] - p[:2]); d /= np.hypot(*d); e = np.array((d[1], -d[0])); ball(.42, f, None, (*(p[:2] + e * 45), RIVER + 3.4), seg=6)
         if g.random() < .8: u = g.uniform(-30, 34); ball(.17, f, None, (*(p[:2] + e * u + d * g.uniform(-6, 6)), RIVER + .3), seg=6)
-    for x, y in ((-44, 352), (-84, 470), (-62, 560), (-20, 318), (-150, 742)): ball(.3, f, None, (x, y, RIVER + 2.2), seg=6)
+    for x, y in ((-52, 356), (-138, 456), (-232, 520), (-20, 318), (-330, 640)): ball(.3, f, None, (x, y, RIVER + 2.2), seg=6)
     cx, cy = CITY
     for k in range(26): a = k / 26 * 6.283; ball(.6, f, None, (cx + 47 * math.cos(a) * 1.05, cy - 40 + 3 * math.sin(a * 3), RIVER + 78 + 3 * math.sin(a)), seg=6)
     haze(1500., '#1b2742', '#3a4a6c', 60., RIVER, 16., 1.2, .8)

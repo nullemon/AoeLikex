@@ -34,7 +34,7 @@ export class AI {
   // everything needed to carry on after loading a saved game
   save() {
     const o = {};
-    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT']) o[k] = this[k];
+    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed']) o[k] = this[k];
     return { ...o, attackers: [...this.attackers], raiders: [...this.raiders], walls: this.walls && this.walls.save() };
   }
   restore({ walls, ...o }) {
@@ -235,12 +235,13 @@ export class AI {
     const full = p.pop >= POP_CAP - 3 ? Math.ceil(this.wave * 0.5) : this.wave;
     const mark = this.target(), own = g.wonderOf(me), many = cfg.nerve ? 12 : 8;
     const late = mark && mark.built && mark.count < 100; // the last moment: whoever there is
-    const need = mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving ? Math.min(6, this.wave) : full; // its own wonder is not left alone
+    const need = mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving && !this.rebuffed ? Math.min(6, this.wave) : full; // its own wonder is not left alone
     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : 60)) {
       this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
       this.wave = Math.min(cfg.waveMax, this.wave + cfg.waveGrow);
       const stay = mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), go = [...home].sort((a, b) => a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
       this.sent = go.length;
+      this.rebuffed = !mark && go.length < full; // a small raid is tried once; if its men do not come back, the next one waits for the whole wave
       for (const u of go) this.attackers.add(u.id);
       const at = toward(0.36); // on its own side of the river, so that the slow ones catch up
       g.cmdMove(go, at.x, at.y, true);

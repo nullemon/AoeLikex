@@ -460,6 +460,7 @@ export class Game {
         u.scanT -= dt;
         if (u.scanT <= 0) {
           u.scanT = 0.5;
+          if (this.outside(u)) return; // he had stopped where something is being built
           const t = this.findEnemyNear(u, u.def.los);
           if (t) { u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; }
         }

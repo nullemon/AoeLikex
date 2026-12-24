@@ -125,7 +125,7 @@ export class Renderer {
   umbrella(ctx, e, t) {
     const m = this.sprites.man.decor.umbrella, img = m && this.sprites.raw[m.file], y = e.sy - this.sprites.unitTop(e.type);
     if (!img) { this.pennant(ctx, e, t); return; }
-    this.blit(ctx, { img: this.sprites.tint(m.file, e.owner, m.pixel), pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, e.sx + (e.anim === 'walk' ? Math.round(Math.sin(t * 7 + e.id)) : 0), y + 22);
+    this.blit(ctx, { img: this.sprites.tint(m.file, e.owner, m.pixel), pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, e.sx + (e.anim === 'walk' ? Math.round(Math.sin(t * 7 + e.id)) : 0), y + 12);
   }
   // A royal streamer over the heads of kings and princes, so that they are found in a crowd.
   pennant(ctx, e, t) {
@@ -266,7 +266,7 @@ export class Renderer {
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, game.time);
-        if (e.def.hero && !atHero(this, ctx, game, e, game.time, this.sprites.unitTop(e.type)) && e.type !== 'prithviraj') this.pennant(ctx, e, game.time); // its foot is hidden behind him
+        if (e.def.hero && !atHero(this, ctx, game, e, game.time, this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
         if (e.umbrella) this.umbrella(ctx, e, game.time);

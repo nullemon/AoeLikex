@@ -53,6 +53,7 @@ def reach(B, n, p, goal, hint, last=None):
         back = (h - a) * (1 if it < 40 else 0); back[-1] = 0 if last is not None else back[-2]; g = np.radians(back); G = J * w; d = g + w * (J.T @ np.linalg.solve(G @ J.T + np.eye(2) * 1e-5, e - J @ g)) ; d = np.clip(np.degrees(d), -16, 16) * .8
         if last is None: d[-1] = d[-2]
         a = limits(k, h + np.clip(a + d - h, -34, 34))
+        if last is None: a[-1] = a[-2] + h[-1] - h[-2]
     r = np.radians(a); miss = np.linalg.norm(goal - S - np.array(((L * np.sin(r)).sum(), -(L * np.cos(r)).sum()))); return a, miss
 
 
@@ -128,11 +129,11 @@ def walk_body(t, neck=-16, nod=1.):
 # --- the gallop: hind, hind, the long stretched flight, fore, fore, and the short gathered flight, when the hind legs swing past the forelegs
 RUN_KEYS = {'F': ((44, -20, 26, 24, 46), (34, -48, 2, -3, 52), (22, -60, -34, -38, -8), (20, -64, -34, -104, -128), (26, -54, 2, -118, -165), (36, -30, 48, -72, -112), (45, -10, 58, 14, -14), (46, -10, 40, 38, 34)),
             'R': ((62, -16, 24, 48), (38, -42, -2, 46), (-6, -50, -36, -14), (-10, -62, -62, -88), (8, -86, -64, -114), (46, -80, -30, -88), (74, -44, 4, -26), (74, -20, 26, 28))}
-RUN_LAND = {'RL': 0., 'RR': .09, 'FR': .43, 'FL': .53}
+RUN_LAND = {'RL': 0., 'RR': .09, 'FR': .445, 'FL': .545}
 def run_body(t):
     # two flights: stretched about .37, gathered about .87. The back is roundest just before the hind hooves land and straight in the stretched flight.
     b = 15 * c_(t, .93) + 3 * c_(t, .90, 2)
-    return P(z=-.040 + .040 * c_(t, .37, 2) + .012 * c_(t, .40), pitch=5.0 * c_(t, .24), bend=b, neck=-20 + 7 * c_(t, .56), arch=2 - 6 * c_(t, .45), head=6 + 4 * c_(t, .50), tail=118 + 14 * c_(t, .15), swish=5 * c_(t, .4), ears=(52, 52), roll=1.4 * c_(t, .5), side=1.5 * c_(t, .3), push=(.012 * c_(t, .60), .012 * c_(t, .50), .01 * c_(t, .10), .01 * c_(t, .16)))
+    return P(z=-.044 + .037 * c_(t, .325, 2) + .012 * c_(t, .33), pitch=5.0 * c_(t, .24), bend=b, neck=-20 + 7 * c_(t, .56), arch=2 - 6 * c_(t, .45), head=6 + 4 * c_(t, .50), tail=118 + 14 * c_(t, .15), swish=5 * c_(t, .4), ears=(52, 52), roll=1.4 * c_(t, .5), side=1.5 * c_(t, .3), push=(.012 * c_(t, .60), .012 * c_(t, .50), .01 * c_(t, .10), .01 * c_(t, .16)))
 
 
 # --- the high bound: all four gathered, thrown up by the hind legs, the forelegs tucked under, down on the forelegs
@@ -146,9 +147,9 @@ def bound_body(t):
 
 
 def gait(kind, name):
-    if name == 'walk': return Gait(1.04, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': .0, 'R': .035}, WALK_KEYS, walk_body, {'F': .050, 'R': .045}, 12)
-    if name == 'run': return Gait(2.90, RUN_LAND, {'F': .20, 'R': .21}, {'F': -.02, 'R': .10}, RUN_KEYS, run_body, {'F': .10, 'R': .10}, 12)
-    if name == 'bound': return Gait(4.20, BOUND_LAND, {'F': .15, 'R': .17}, {'F': .0, 'R': .08}, BOUND_KEYS, bound_body, {'F': .10, 'R': .10}, 16)
+    if name == 'walk': return Gait(1.04, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': -.025, 'R': .025}, WALK_KEYS, walk_body, {'F': .050, 'R': .045}, 12)
+    if name == 'run': return Gait(2.90, RUN_LAND, {'F': .20, 'R': .21}, {'F': -.075, 'R': .0}, RUN_KEYS, run_body, {'F': .10, 'R': .10}, 12)
+    if name == 'bound': return Gait(4.20, BOUND_LAND, {'F': .15, 'R': .17}, {'F': -.03, 'R': .02}, BOUND_KEYS, bound_body, {'F': .10, 'R': .10}, 16)
 
 
 # ------------------------------------------------------------------ on the spot

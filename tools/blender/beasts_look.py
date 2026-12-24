@@ -94,5 +94,5 @@ def look(name, OUT, what=None):
             im = [splat(B, B.v, q, 330, 620, 640, 290, 600) for q in ('side', 'front', 1, 7)]; o = Image.new('RGB', (620 * 4, 640), (108, 134, 78))
             for i, q in enumerate(im): o.paste(q, (620 * i, 0), q)
             o.save(os.path.join(OUT, name + '_rest.png')); continue
-        strip(B, M[w]).save(os.path.join(OUT, '%s_%s.png' % (name, w)))
+        for q in os.environ.get('VIEW', 'side').split(','): strip(B, M[w], int(q) if q.isdigit() else q).save(os.path.join(OUT, '%s_%s%s.png' % (name, w, '' if q == 'side' else '_' + q)))      # VIEW=0,3,7: as the game sees that direction
         if w in ('walk', 'run', 'bound'): measure(B, w, M[w][0][0], px)
