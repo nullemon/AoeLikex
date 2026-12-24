@@ -54,9 +54,9 @@ def settle(rgb, s, sh, lying):
     f = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.LANCZOS)); g = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.BOX))
     al = f(a); tm = g(t) > .5 * np.maximum(g(a), .01); own = np.where(t, 0, a); wt = f(own); out = np.stack([f(rgb[..., i] * own) / np.maximum(wt, .15) for i in range(3)], -1); tw = f(t.astype(np.float32))
     cloth = np.stack([f(rgb[..., i] * t) / np.maximum(tw, .15) for i in range(3)], -1); solid = al > .5; out = np.clip(out, 0, 255)
-    L = (out @ np.array([.3, .59, .11]))[..., None]; out = L + (out - L) * .80; out = out * np.array([.93, .98, 1.0]); k = L / 255; out *= 1.0 - .20 * np.clip((k - .35) / .5, 0, 1)      # soft shoulder instead of glare
-    out = np.where(tm[..., None], np.clip(cloth, 0, 255) * .88, out); ys = np.where(solid.any(1))[0]
-    if len(ys) and not lying: y = np.arange(h); u = np.clip((ys[-1] - y) / max(1, .45 * (ys[-1] - ys[0])), 0, 1); out *= (.80 + .20 * u)[:, None, None]
+    L = (out @ np.array([.3, .59, .11]))[..., None]; out = L + (out - L) * .90; out = out * np.array([1.0, 1.04, 1.05]); k = L / 255; out *= 1.0 - .18 * np.clip((k - .35) / .5, 0, 1)      # soft shoulder instead of glare
+    out = np.where(tm[..., None], np.clip(cloth, 0, 255) * .94, out); ys = np.where(solid.any(1))[0]
+    if len(ys) and not lying: y = np.arange(h); u = np.clip((ys[-1] - y) / max(1, .45 * (ys[-1] - ys[0])), 0, 1); out *= (.86 + .14 * u)[:, None, None]
     return np.clip(out, 0, 255), solid, f(sh.astype(np.float32))
 
 
