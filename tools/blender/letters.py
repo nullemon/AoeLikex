@@ -99,7 +99,7 @@ WORDS = {
     't_defeat': lambda: word('t_defeat', 'Defeat', 220, None, 80, lotus=False, track=10, **{**GILT, 'spread': 3, 'gold': '#9c9486', 'wear': 1.0}),
     't_paused': lambda: word('t_paused', 'Paused', 150, None, 64, lotus=False, **GILT),
 }
-for i, t in enumerate(('Janapada Age', 'Chakravartin Age', 'Samanta Age', 'Padshah Age')): WORDS['t_age%d' % (i + 1)] = lambda i=i, t=t: word('t_age%d' % (i + 1), t, 120, None, 64, lotus=False, track=8, **GILT)
+for i, t in enumerate(('Gram Age', 'Nagar Age', 'Kila Age', 'Shahi Age')): WORDS['t_age%d' % (i + 1)] = lambda i=i, t=t: word('t_age%d' % (i + 1), t, 120, None, 64, lotus=False, track=8, **GILT)
 
 
 def stand(n, reach):

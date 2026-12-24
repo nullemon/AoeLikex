@@ -6,7 +6,7 @@ Each age of the game gets its own set of buildings, drawn from what stood in Ind
 
 Every age needs the same working buildings, so the game plays the same way. What changes is how they look. As in Age 1, each one is modelled in Blender, rendered as pixel art, and gets its own collapse with remains that show what it was.
 
-| | Age 1: Rival Kingdoms | Age 2: Great Empires | Age 3: Regional Powers | Age 4: Sultanates and Mughals | Age 5: Company and Resistance |
+| | Age 1: Gram (Rival Kingdoms) | Age 2: Nagar (Great Empires) | Age 3: Kila (Regional Powers) | Age 4: Shahi (Sultanates and Mughals) | Age 5: Company and Resistance |
 |---|---|---|---|---|---|
 | Period | c. 600–320 BCE | c. 320 BCE–550 CE | c. 550–1200 | 1206–1707 | 1707–1857 |
 | Main materials | Mud, bamboo, timber, thatch | Heavy timber, fired brick, polished sandstone, tiles | Carved granite and sandstone, brick, clay tiles | Red sandstone, white marble inlay, lime plaster, glazed tile | Basalt and brick forts, carved teak, lime-washed walls, tiled verandas |

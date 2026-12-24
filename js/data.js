@@ -1,5 +1,5 @@
 // Game data: every number that defines units, buildings and resources lives here.
-// Four ages: Janapada (the clans settle), Chakravartin (the wheel-turning emperors), Samanta (the lords of the regions), Padshah (the great courts).
+// Four ages: Gram (village), Nagar (city), Kila (fort) and Shahi (royal).
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -12,14 +12,14 @@ export const RES_LABEL = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Ir
 
 // The ages, and what it takes to reach each. An advance stands in the Royal Hall's queue like a unit, under the key 'age2'.
 export const AGES = {
-  1: { name: 'Janapada Age', roman: 'I' },
-  2: { name: 'Chakravartin Age', roman: 'II', cost: { food: 400, wood: 300, stone: 100, iron: 100 }, time: 60, sturdier: 1.25,
+  1: { name: 'Gram Age', roman: 'I' },
+  2: { name: 'Nagar Age', roman: 'II', cost: { food: 400, wood: 300, stone: 100, iron: 100 }, time: 60, sturdier: 1.25,
     desc: 'Brick, tile and polished stone: all buildings stand a quarter stronger. Brings the Guardsman and the Tower Elephant.',
     news: 'The town is built anew in brick, tile and stone.' },
-  3: { name: 'Samanta Age', roman: 'III', cost: { food: 700, wood: 350, stone: 250, iron: 150 }, time: 75, sturdier: 1.55,
+  3: { name: 'Kila Age', roman: 'III', cost: { food: 700, wood: 350, stone: 250, iron: 150 }, time: 75, sturdier: 1.55,
     desc: 'Carved granite and sandstone: all buildings stand stronger again. Brings the Rajput Horseman and the Chola Guard.',
     news: 'Stonecutters raise the town again in carved granite.' },
-  4: { name: 'Padshah Age', roman: 'IV', cost: { food: 1000, wood: 400, stone: 450, iron: 300 }, time: 90, sturdier: 1.9,
+  4: { name: 'Shahi Age', roman: 'IV', cost: { food: 1000, wood: 400, stone: 450, iron: 300 }, time: 90, sturdier: 1.9,
     desc: 'Red sandstone and white marble: all buildings stand nearly twice as strong as at first.',
     news: 'Domes and kiosks of red sandstone and marble rise over the town.' },
 };

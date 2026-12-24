@@ -4,8 +4,8 @@ Everything needed to continue this game with another tool, another AI assistant 
 Give the new assistant this file first, then the repository.
 
 ## Where everything is
-- Repository: `nullemon/AoeLikex` on GitHub. **Branch: `claude/adoring-ritchie-y7haud`** (all current work; the default branch does not have it).
-- Get it: `git clone -b claude/adoring-ritchie-y7haud https://github.com/nullemon/AoeLikex.git`
+- Repository: `nullemon/AoeLikex` on GitHub. **Branch: `claude/wizardly-curie-rkbddg`** (all current work; the default branch does not have it).
+- Get it: `git clone -b claude/wizardly-curie-rkbddg https://github.com/nullemon/AoeLikex.git`
 - Play it: inside the folder run `python3 -m http.server 8123`, then open `http://localhost:8123`. No build step.
 - `README.md`: file by file guide. `docs/eras.md`: ages, buildings, battles and historical sources. `docs/characters.md`: planned factions, heroes, units. `docs/movements.md`: rules for animations.
 
@@ -63,6 +63,20 @@ Notes for finishing these:
 - The game already accepts the new animation names (`guard`, `attack2`, `hurt`, `hoe`, `fight`, longer `idle`); a missing one falls back to the old picture.
 - The title buttons need `data-size` = 72, 100 or 128 and `data-colour` = 0 to 7; `js/main.js` already listens for them.
 - The owner asked to be shown moving pictures (GIF) of the new attacks when ready, and to hear the music.
+
+## The four ages (owner, 24 December)
+A match climbs through four ages, as in the great strategy games. The owner chose short names that everyone can say:
+
+| Age | Name | Meaning | Look | Files |
+|---|---|---|---|---|
+| I | Gram Age | village | mud, bamboo, thatch (c. 600-320 BCE) | no ending |
+| II | Nagar Age | city | timber, brick, tile (320 BCE-550 CE) | `_a2` |
+| III | Kila Age | fort | carved stone (550-1200) | `_a3` |
+| IV | Shahi Age | royal | red sandstone, white marble (1200-1707) | `_a4` |
+
+- Every building needs, in every age: its own look, building stages (`rise.py`), two damaged states (`hurt.py`), collapse and ruin (`ruin.py`).
+- Age IV is in the rules, but closed until its buildings are ready: then set `AGE_MAX = 4` in `js/data.js` and add its picture to the start screen.
+- *Kila* and *Shahi* came into Indian languages through Persian, so *Kila* is younger than the start of its age. It is a name, not a claim about the time.
 
 ## Music (owner, 24 December)
 - The owner wants a nostalgic opening, heard before a match begins, that sounds like **ancient India**: one tune over a drone, slides, drum cycles, no chords and no film-score harmony.
