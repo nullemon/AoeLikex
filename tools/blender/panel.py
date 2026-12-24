@@ -264,12 +264,12 @@ def flat(tilt=(0, 0, 0)):
 
 
 def food():
-    p = flat((-12, 10, 0)); g = random.Random(3); st, ear, leafm = plain('#b8902f'), plain('#f0bd3a', .5), plain('#8f9a3a')
+    p = flat((-12, 10, 0)); g = random.Random(3); st, ear, leafm = plain('#b8902f'), plain('#ffca45', .5), plain('#8f9a3a')
     for i in range(26):
         t = (i / 25 - .5) * 2; z = g.uniform(-.12, .16); top = (t * .62, .42 - abs(t) * .16 + g.uniform(-.05, .05), z); bot = (t * -.26, -.78, z * .7); mid = (t * .07, -.22, z * .5)
         s = spline([bot, mid, (t * .36, .15, z), top, (top[0] + t * .22 + .02, top[1] + .02 - abs(t) * .16, z)], 4); tube([V(q) for q in s], .024, st if i % 4 else leafm, p, 5)
         for k in range(9):
-            q = s[-1 - k]; ball(.055, ear, p, (q[0] + g.uniform(-.04, .04), q[1] + g.uniform(-.03, .03), q[2] + g.uniform(-.02, .05)), (.8, 1.2, .8), seg=6)
+            q = s[-1 - k]; ball(.075, ear, p, (q[0] + g.uniform(-.04, .04), q[1] + g.uniform(-.03, .03), q[2] + g.uniform(-.02, .05)), (.8, 1.2, .8), seg=6)
     for k in (-.05, .03): tube(ringpts(.17, .17, 0, n=14), .05, lac('#b03a24'), link(bpy.data.objects.new('r', None), p, (0, -.24 + k, 0), (90, 0, 0)), 6, True)
 
 
@@ -378,7 +378,7 @@ def box_i():
 
 
 # name: (model, units across the cell, height of the ground in the cell)
-ICONS = {'food': (food, 1.9, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 1.95, .5), 'build': (build_i, 2.0, .5),
+ICONS = {'food': (food, 1.8, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 1.95, .5), 'build': (build_i, 2.0, .5),
          'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5)}
 
 

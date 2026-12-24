@@ -29,9 +29,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid #ffe9a8; outline
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: default; background: var(--ink); }
 
 /* ---------- carved pieces: plates for words, sunk frames for pictures */
-.tool, .quick, .cmd.plate, .plain, .primary, .seg button { border: 8px solid transparent; border-image: url(../assets/ui/btn.png) 16 fill / 8px stretch; background: none; text-shadow: 0 1px 2px #000; }
-.cmd, .chip { border: 5px solid transparent; border-image: url(../assets/ui/slot.png) 14 / 7px stretch; background: #1a0f07; }
-.quick.on, .cmd.on, .seg button[aria-pressed="true"] { border-image-source: url(../assets/ui/btn_on.png); color: #1f1104; text-shadow: 0 1px 0 #ffe2a0; font-weight: 700; }
+.tool, .cmd.plate, .plain, .primary, .seg button { border: 8px solid transparent; border-image: url(../assets/ui/btn.png) 16 fill / 8px stretch; background: none; text-shadow: 0 1px 2px #000; }
+.cmd, .chip, .quick { border: 5px solid transparent; border-image: url(../assets/ui/slot.png) 14 / 7px stretch; background: #1a0f07; }
+.cmd.on, .seg button[aria-pressed="true"] { border-image-source: url(../assets/ui/btn_on.png); color: #1f1104; text-shadow: 0 1px 0 #ffe2a0; font-weight: 700; }
 .primary { border-image-source: url(../assets/ui/btn_red.png); color: #fff6e0; }
 @media (hover: hover) { .tool:hover, .quick:hover, .medal:hover, .cmd:hover, .chip:hover, .plain:hover, .primary:hover:not(:disabled), .seg button:hover { filter: brightness(1.22); } }
 .tool:active, .quick:active, .medal:active, .cmd:active, .chip:active, .plain:active, .primary:active:not(:disabled) { transform: translateY(1px); filter: brightness(.88); }
@@ -57,10 +57,12 @@ button:focus-visible, select:focus-visible { outline: 2px solid #ffe9a8; outline
 
 /* ---------- shortcut buttons */
 #quick { position: absolute; left: 8px; bottom: calc(var(--hud-h) + 8px); display: flex; flex-direction: column; gap: 3px; }
-.quick { position: relative; width: 64px; height: 46px; padding: 0; border-width: 5px; font-size: 11px; line-height: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-.quick img { width: 30px; height: 26px; object-fit: cover; border-radius: 2px; margin-bottom: 0; }
-.quick span { white-space: nowrap; }
-.quick b { position: absolute; right: -2px; top: -2px; min-width: 18px; background: #120a05; border: 1px solid var(--edge); border-radius: 9px; padding: 2px 4px; font-size: 12px; line-height: 12px; color: var(--text); text-shadow: none; font-variant-numeric: tabular-nums; }
+.quick { position: relative; width: 62px; height: 46px; padding: 0; }
+.quick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.quick#btn-box img { object-fit: contain; height: 30px; }
+.quick span { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 0 1px; font-size: 11px; line-height: 11px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 1px #000, 0 0 3px #000; background: linear-gradient(#0a050000, #0a0500d0 50%); }
+.quick.on { box-shadow: 0 0 0 2px #ffd977; background: #7a5416; }
+.quick b { position: absolute; right: -4px; top: -4px; min-width: 18px; background: #120a05; border: 1px solid var(--edge); border-radius: 9px; padding: 2px 4px; font-size: 12px; line-height: 12px; color: var(--text); text-shadow: none; font-variant-numeric: tabular-nums; }
 .quick.alert b { background: #b3281b; border-color: #f0b070; }
 #zoom { position: absolute; right: 10px; bottom: calc(var(--hud-h) + 10px); display: flex; flex-direction: column; gap: 8px; }
 .medal { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: url(../assets/ui/medal.png) 0 0 / 44px 44px; display: grid; place-items: center; }
@@ -182,10 +184,15 @@ h1 { font-family: var(--display); font-weight: 400; font-size: clamp(42px, 9vw, 
   .chip { width: 46px; height: 46px; border-width: 4px; }
   #cmds { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; gap: 4px; padding: 3px 0 0; background: none; scrollbar-width: none; }
   .cmd { flex: 0 0 66px; height: 68px; }
+  .cmd span { font-size: 11px; letter-spacing: -.01em; padding: 8px 0 1px; }
   #quick { left: auto; right: 6px; }
   .quick { width: 60px; height: 45px; }
   #zoom { right: auto; left: 8px; }
-  .sheet { padding: 10px 12px 12px; }
+  .sheet { padding: 8px 12px 10px; }
+  .lede { font-size: 15.5px; margin-bottom: 8px; }
+  .label { width: 100%; margin-bottom: -6px; }
+  #screen-start .row { gap: 8px 10px; margin-bottom: 8px; }
+  .primary { padding: 0 18px; }
   .crest { background-size: 227px 28px; height: 28px; }
 }
 /* ---------- phones, on their side */
@@ -207,10 +214,12 @@ h1 { font-family: var(--display); font-weight: 400; font-size: clamp(42px, 9vw, 
   .stat, .nums { font-size: 12.5px; line-height: 15px; }
   .nums { gap: 0 8px; } .nums b { font-size: 13px; }
   .nums ~ .extra { display: none; }
-  .group { gap: 2px; max-height: 84px; overflow-y: auto; margin: 0; }
+  #panel:has(.group) { grid-template-columns: 290px minmax(0, 1fr) 150px; }
+  .group { gap: 2px; margin: 0; }
   .chip { width: 46px; height: 46px; border-width: 4px; }
   #cmds { grid-column: 2; grid-row: 2; display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden; gap: 4px; padding: 0 0 2px; background: none; scrollbar-width: none; }
   .cmd { flex: 0 0 66px; height: auto; }
+  .cmd span { font-size: 11px; letter-spacing: -.01em; padding: 8px 0 1px; }
   .cmd > img { height: 62px; }
   #minibox { grid-column: 3; grid-row: 2; }
   #quick { flex-direction: row; left: auto; right: 6px; }
