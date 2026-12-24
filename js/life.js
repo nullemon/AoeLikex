@@ -38,8 +38,8 @@ export class Life {
   get ready() { return !!this.man; }
   takes(name) { const w = this.man && TAKES[name]; return w && this.has(w === 'peafowl' ? 'peacock' : w); } // without its sheet the still picture stays
   has(k) { return KINDS[k].sheets.some((n) => this.raw[n]); }
-  // Animals whose sheet is not there stay away.
-  only(g) { for (const c of g.all) if (!this.raw[c.sheet]) c.sheet = KINDS[c.kind].sheets.find((n) => this.raw[n]); g.all = g.all.filter((c) => c.sheet); g.sure = true; }
+  // Animals whose sheet is not there stay away; peahens also while the old still peafowl are shown.
+  only(g) { for (const c of g.all) if (!this.raw[c.sheet]) c.sheet = KINDS[c.kind].sheets.find((n) => this.raw[n]); g.all = g.all.filter((c) => c.sheet && (c.kind !== 'peahen' || this.has('peacock'))); g.sure = true; }
 
   // ---------------------------------------------------------------- where they live
   begin(game) {
