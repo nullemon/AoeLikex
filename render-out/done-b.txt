@@ -75,3 +75,4 @@ python3 tools/blender/pratap.py render-out/pratap/fin2 cistern_dry
 python3 tools/blender/pratap.py render-out/pratap/fin2 siegegun
 python3 tools/blender/stages.py render-out/st tree3 
 python3 tools/blender/hall.py render-out/ui4 march:4
+python3 tools/blender/rise.py render-out/rise2 wall_a3
