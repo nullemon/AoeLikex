@@ -109,6 +109,18 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 
 - **Owner's wish, 24 December:** the town ages. Algae and moss grow on walls minute by minute, a little on houses too (`js/weathering.js`); weather with rain and storm (`js/weather.js`): water runs off roofs, small puddles one can walk through, seen on land and buildings but never hiding the people. Only looks, no influence on play.
 
+## Sounds (recorded, December 2026)
+- `python3 tools/sound/install.py <folder with effects/ and music/>` puts recorded takes into `assets/sound` and pieces into `assets/music`, measures them and writes `js/takes.js` and `pieces.json`. Sources and licences: `docs/sound-sources.md`. Only public domain or CC0.
+- `js/audio.js`: `LEVEL` says how loud each sound is in the game, whatever the file's own loudness; `BEDS` the soft backgrounds, which come and go. The sounds made in code stand in until a file is there; `death`, `ballhit`, `egret` and `kite` are always made in code.
+- `js/around.js`: what is heard around the things in view (village, market, fire, rain, thunder, horses, elephants, gates). `js/life.js`: wind, river, crickets, wild animals.
+- Effects are fetched when a match begins, animals when the first of their kind calls. Nothing of it on the start screen but the first piece of music.
+- Music (`js/music.js`): calm pieces by the age of the realm, in a campaign with the tune of its legend first (`TUNE`: a new campaign needs a line there, or its house); battle pieces take turns; `sign('age_kila')` plays a short signal over the music; after a chapter `chapter_won` or `chapter_lost`, then `story_calm` or `story_sad` (`SAD`).
+- **For the opening film and the credits:** `await app.music.film('intro', 'title')` plays the piece once and gives back the moment it begins on the clock `app.audio.ctx.currentTime` (null if sound or music is off); `'title'` is what follows. `app.music.film(null)` ends it and goes to the menu's music.
+- Nobody has judged these sounds by ear yet; levels were set by measuring.
+- Check: `node tools/tests/sound.cjs` (or `sound.cjs phone`) with the server running.
+
+- **Owner's verdict on the drafts, 24 December.** Start screen: composition good, but the graphics must be a lot better, "many aspects look very AI". Credits: no words about tools, sources or technique, only "A game by Juke"; the night city must be as realistic as Blender allows. Intro: no slideshow of moving layers; true animation frame by frame, simulated flags, animals that walk with weight. One scene at a time, each shown and approved before the next. Licence notes go into `docs/licences.md`, not on the screen.
+
 ## Known weak spots
 - The computer walls its town on Standard and Hard (`js/rampart.js`), builds wonders and marches on the player's. In about a quarter of computer-against-computer matches one side is still wiped out before 1300 s. Easy sends bigger waves than before: somebody should feel whether it is still easy.
 - People walk through cattle in the rules; only the drawing steps round them. Gates of the first three ages have no shadow on the ground.
