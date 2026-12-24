@@ -8,3 +8,4 @@ FALL=1 python3 tools/blender/age4_war.py render-out/war4/out gate_y_a4
 python3 tools/blender/hurt.py render-out/hurt/out tower_a2
 python3 tools/blender/hurt.py render-out/hurt/out gate_x_a2
 FALL=1 python3 tools/blender/age4_war.py render-out/war4/out stable_a4
+FALL=1 python3 tools/blender/bazaar.py render-out/bazaar/fall market_a3
