@@ -504,7 +504,7 @@ export class Renderer {
     const ctx = this.mctx, N = MAP_SIZE, map = game.map, p = game.players[0];
     const bctx = this.miniBase.getContext('2d');
     const id = bctx.createImageData(N, N), d = id.data;
-    const col = { [T_GRASS]: [88, 122, 52], [T_DIRT]: [140, 118, 82], [T_WATER]: [50, 100, 138], [T_FORD]: [104, 146, 150] };
+    const col = { [T_GRASS]: [88, 122, 52], [T_DIRT]: [140, 118, 82], [T_WATER]: [38, 98, 118], [T_FORD]: [128, 146, 132] };
     const nodeCol = { tree: [44, 82, 34], berry: [214, 132, 40], stone: [170, 168, 160], iron: [70, 60, 62] };
     for (let n = 0; n < N * N; n++) {
       let c = col[map.terrain[n]];

@@ -89,7 +89,7 @@ def bits(kind):
     blob = 1 - np.hypot((x + .1 * np.sin(y * 4 + cell)) / sq, (y + .12) / tall); m = np.clip(blob * 1.9 + (smooth(N, 7, 44 + kind) - .5) * 2.2, 0, 1)
     c = smooth(N, 30, 1)
     if BITS[kind] == 'grass': blades(26000, .125, .017, ['#4c7a26', '#5c8f2c', '#6fa135', '#86b342', '#a3c258'], c, .6, m, 7)
-    elif BITS[kind] == 'dry': blades(20000, .125, .016, ['#7f8a38', '#9a9c44', '#b5aa52', '#cdbd68', '#dccb84'], c, .7, m, 8)
+    elif BITS[kind] == 'dry': blades(20000, .125, .016, ['#6d7a36', '#828a42', '#978f4c', '#a89c5c', '#b5a872'], c, .7, m, 8)
     elif BITS[kind] == 'leaf': leaves(2600, .030, .058, ['#7a5426', '#94682e', '#6a4a22', '#a97c3a', '#b5762f', '#86602c', '#6d7a34'], 9, .05, m * .8)
     else: stones(1100, .014, .060, ['#968970', '#6f6858', '#80604a', '#a3967c', '#565249'], 10, .4, .62, m * .8, apart=.7)
     rgb, cov = reduced(w, BH); return np.concatenate([sharpen(rgb, .55), np.where(cov > .42, 255, 0)], -1)
@@ -104,7 +104,10 @@ def flat(im, n):
 
 
 def pack():
-    cell = lambda n: np.load(os.path.join(OUT, n + '.npy')).astype(np.uint8); to = os.path.join(ROOT, 'assets', 'ground')
+    def seam(a):         # the very edge of the patch catches a stray light: blend it away where the water repeats
+        if a.shape[-1] == 3: a[0] = (a[1] + a[-2]) / 2; a[-1] = (a[0] + a[-2]) / 2
+        return a
+    cell = lambda n: seam(np.load(os.path.join(OUT, n + '.npy'))).astype(np.uint8); to = os.path.join(ROOT, 'assets', 'ground')
     have = lambda n: os.path.exists(os.path.join(OUT, n + '.npy'))
     if have('water_%d' % (FRAMES - 1)): flat(Image.fromarray(np.concatenate([cell('water_%d' % f) for f in range(FRAMES)])), 40).save(os.path.join(to, 'water.png'), optimize=True)
     if have('rapids_%d' % (RN * RF - 1)): save_png(flat(Image.fromarray(np.concatenate([np.concatenate([cell('rapids_%d' % (k * RF + f)) for f in range(RF)], 1) for k in range(RN)])), 48), os.path.join(to, 'rapids.png'))

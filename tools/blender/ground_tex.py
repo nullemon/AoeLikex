@@ -1,4 +1,4 @@
-"""Seamless ground textures, modelled in Blender and reduced to pixels: grass, dry grass, earth, forest floor, sand, river stones, water.
+"""Seamless ground textures, modelled in Blender and reduced to pixels: grass, dry grass, earth, forest floor, sand, river stones. The water is in river.py.
 
     python3 tools/blender/ground_tex.py assets/ground <name>        one of the names in MAKE
 Each picture is 512 x 256 pixels and repeats in both directions: everything is scattered on a patch that wraps round.
@@ -167,15 +167,7 @@ def riverbed():
     stones(5200, .030, .150, ['#8f9186', '#a9a898', '#7a7f7c', '#a8977a', '#c4beaa', '#68706e'], 73, .42, .55, apart=.82)
 
 
-def water():
-    """Low ripples under an open sky."""
-    g = (np.arange(N) + .5) / N; U, V = np.meshgrid(g, g); w = smooth(N, 40, 81); w2 = smooth(N, 26, 82); h = np.zeros((N, N))
-    for fu, fv, am, ph in ((2, 9, .8, 0), (-3, 14, .6, 1), (4, 19, .5, 2), (-5, 27, .35, 3), (7, 34, .22, 4)): h += am * np.sin(2 * math.pi * (U * fu + V * fv) + ph + w * 9 + w2 * 5)
-    h = h / 2.4; crest = np.clip((h - .42) * 2.2, 0, 1) * np.clip(smooth(N, 30, 83) * 2.6 - .9, 0, 1)
-    soil(h * .035, mix(['#17486a', '#1f5c80', '#2a7096', '#3f8bab'], .5 + h * .34 + (w - .5) * .5) * (1 + crest[..., None] * np.array([1.6, 1.3, 1.1])), .35)
-
-
-MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand, riverbed=riverbed, water=water)
+MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand, riverbed=riverbed)
 
 
 def go(name):
