@@ -1,11 +1,12 @@
 // Computer opponent. Plays by the same rules as the player (same costs, same build times).
 import { UNITS, BUILDINGS } from './data.js';
 
+// spare: soldiers it keeps beyond the size of its next wave.
 // raid: how many horsemen go after villagers, and from when. nerve: a wave turns back when fewer than this part of it is left.
 const LEVELS = {
-  easy: { think: 2.2, villagers: 14, firstAttack: 480, wave: 5, waveGrow: 2, waveMax: 14, raid: 0, raidAt: 0, nerve: 0 },
-  standard: { think: 1.2, villagers: 22, firstAttack: 360, wave: 8, waveGrow: 3, waveMax: 24, raid: 3, raidAt: 540, nerve: 0.3 },
-  hard: { think: 0.7, villagers: 32, firstAttack: 330, wave: 14, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45 },
+  easy: { think: 2.2, villagers: 14, firstAttack: 480, wave: 5, waveGrow: 2, waveMax: 14, raid: 0, raidAt: 0, nerve: 0, spare: 2 },
+  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14 },
+  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99 },
 };
 // what an army is made of when nothing is known about the enemy
 const MIX = { spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55 };
@@ -104,7 +105,7 @@ export class AI {
 
   // Soldiers in the proportions that answer what the enemy has been seen to field.
   train(blds, army, keep, p) {
-    if (p.pop >= p.popCap) return;
+    if (p.pop >= p.popCap || army.length >= this.wave + this.cfg.spare) return;
     const g = this.g, seen = { inf: 0, archer: 0, cav: 0, chariot: 0, elephant: 0 };
     let all = 0;
     for (const id in this.known) { const c = UNITS[this.known[id]].cls; if (c in seen) { seen[c]++; all++; } }

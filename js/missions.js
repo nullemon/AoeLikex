@@ -72,20 +72,19 @@ const hydaspes = {
         let n = type === 'alexander' ? 1 : Math.max(1, Math.round(w.men[type] * (HARD[g.difficulty] || 1)));
         put(g, type, 1, w.at.x, w.at.y + (type === 'phalangite' ? 2 : 0), n, 5);
       }
+      if (T.away) { put(g, 'alexander', 1, w.at.x, w.at.y - 1); T.away = false; }
       say(w.say, true);
       g.events.push({ type: 'land', x: w.at.x + 3, y: w.at.y + 3 });
     }
 
-    // Alexander does not die here: when badly pressed he rides back to the ford, has his wounds bound and returns.
+    // Alexander does not die here: when badly pressed he rides back over the ford, and comes again with the next landing.
     for (const a of mine(g, 1, 'alexander')) {
-      if (a.fled && Math.hypot(a.x - UPSTREAM.x, a.y - UPSTREAM.y) < 4) {
-        if (T.last && g.time > LANDINGS[4].t + 60) continue;
-        a.hp = Math.min(a.maxHp, a.hp + 9);
-        if (a.hp >= a.maxHp) { a.fled = false; say('Alexander is back in the saddle and riding against you again.', true); }
-      } else if (a.fled) {
-        if (!a.told) { a.told = true; say('Alexander is wounded! His Companions close around him and pull him back to the ford.'); }
-        if (!a.order || a.order.t !== 'move' || a.order.am) g.cmdMove([a], UPSTREAM.x, UPSTREAM.y, false);
-      } else a.told = false;
+      if (!a.fled) continue;
+      if (!a.told) { a.told = g.time; say('Alexander is wounded! His Companions close around him and pull him back to the ford.'); }
+      if (Math.hypot(a.x - UPSTREAM.x, a.y - UPSTREAM.y) < 4 || g.time - a.told > 25) {
+        a.dead = true; g.players[1].pop -= a.def.pop; T.away = true;
+        say(LANDINGS[T.next] ? 'Alexander is back across the river. He will come again with the next crossing.' : 'Alexander has been carried back across the river.');
+      } else if (!a.order || a.order.t !== 'move' || a.order.am) g.cmdMove([a], UPSTREAM.x, UPSTREAM.y, false);
     }
     for (const u of g.ents) if (u.def.hero && !u.dead && u.owner === 0 && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + 2);
 

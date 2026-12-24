@@ -112,7 +112,7 @@ export class Game {
     let best = null, bd = 1e9;
     const cx = e.x, cy = e.y;
     this.forUnitsNear(cx, cy, range + 1, (v) => {
-      if (v.owner === e.owner || v.dead) return;
+      if (v.owner === e.owner || v.dead || v.fled) return;
       const d = Math.hypot(v.x - cx, v.y - cy);
       if (d <= range && d < bd) { bd = d; best = v; }
     });
@@ -330,7 +330,7 @@ export class Game {
     const o = u.order;
     if (!o) {
       this.setAnim(u, 'idle');
-      if (u.def.cls !== 'villager') {
+      if (u.def.cls !== 'villager' && !u.fled) {
         u.scanT -= dt;
         if (u.scanT <= 0) {
           u.scanT = 0.5;
@@ -364,7 +364,7 @@ export class Game {
 
   doAttack(u, o, dt) {
     const t = this.byId.get(o.id);
-    if (!t || t.dead || t.owner === u.owner) {
+    if (!t || t.dead || t.fled || t.owner === u.owner) {
       u.order = o.resume || null; u.path = null;
       return;
     }
@@ -587,7 +587,7 @@ export class Game {
     if (!src || src.dead) return;
     // fight back, and call idle friends nearby
     const respond = (v) => {
-      if (v.dead || v.owner !== t.owner || v.def.cls === 'villager') return;
+      if (v.dead || v.fled || v.owner !== t.owner || v.def.cls === 'villager') return;
       if (!v.order || (v.order.t === 'attack' && v.order.auto && this.byId.get(v.order.id)?.kind === 'building')) {
         v.order = { t: 'attack', id: src.id, auto: true }; v.path = null;
       }

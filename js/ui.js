@@ -46,7 +46,7 @@ export class UI {
     d.className = 'toast ' + kind;
     d.textContent = text;
     box.appendChild(d);
-    while (box.children.length > 3) box.firstChild.remove();
+    while (box.children.length > (innerHeight < 520 ? 1 : 2)) box.firstChild.remove();
     setTimeout(() => d.remove(), stay);
   }
 
