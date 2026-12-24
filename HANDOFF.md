@@ -123,6 +123,8 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 
 - **Trees:** the owner decided on 24 December that peepal and banyan can be cut like all other trees. Do not protect them.
 
+- **Wishes of 24 December, evening:** rain lasts 15 to 30 minutes, puddles reflect the cloudy sky, soft rain sound, gentle lightning about every 1 to 2 minutes in storms with thunder after it. Everything pixelated but sharp, not blurry (carvings: `tools/blender/crisp.py`, originals in git before 129fb8a). After every chapter an illustrated story with a narrator, pictures made in Blender, historically accurate. The owner's other account writes the texts (two work packs: `writing/*.json`, `writing/endings/*.json`); do not write those here.
+
 ## Known weak spots
 - The computer walls its town on Standard and Hard (`js/rampart.js`), builds wonders and marches on the player's. In about a quarter of computer-against-computer matches one side is still wiped out before 1300 s. Easy sends bigger waves than before: somebody should feel whether it is still easy.
 - People walk through cattle in the rules; only the drawing steps round them. Gates of the first three ages have no shadow on the ground.
