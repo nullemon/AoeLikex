@@ -83,3 +83,4 @@ DENS=2 THREADS=4 SAMPLES=5 python3 tools/blender/river.py render-out/land water 
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land bits
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 0 7
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 8 15
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 16 23
