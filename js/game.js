@@ -549,7 +549,7 @@ export class Game {
   }
   strike(u, t) {
     this.damage(u.def, u.owner, u, t);
-    this.events.push({ type: 'hit', x: t.x, y: t.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' });
+    this.events.push({ type: 'hit', x: t.x, y: t.y, id: t.id, sx: u.x, sy: u.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' });
     if (u.def.splash) {
       this.forUnitsNear(t.x, t.y, u.def.splash + 1, (v) => {
         if (v !== t && !v.dead && v.owner !== u.owner && Math.hypot(v.x - t.x, v.y - t.y) <= u.def.splash) {
@@ -564,7 +564,7 @@ export class Game {
     const dmg = Math.max(1, def.atk * mult * scale - (t.def.armor || 0));
     t.hp -= dmg;
     t.lastHit = this.time;
-    if (t.kind === 'unit') this.events.push({ type: 'bleed', x: t.x, y: t.y, dead: t.hp <= 0 });
+    if (t.kind === 'unit') this.events.push({ type: 'bleed', x: t.x, y: t.y, sx: src?.x, sy: src?.y, big: t.def.cls === 'elephant', dead: t.hp <= 0 });
     if (!t.alertT || this.time - t.alertT > 12) {
       t.alertT = this.time;
       this.events.push({ type: 'attacked', owner: t.owner, x: t.x, y: t.y, building: t.kind === 'building' });
