@@ -46,7 +46,7 @@ export class UI {
     this.el.cmds.addEventListener('wheel', (e) => { this.el.cmds.scrollLeft += e.deltaY; }, { passive: true });
     this.el.cmds.addEventListener('pointerout', () => this.tell(''));
     this.el.cmds.addEventListener('focusout', () => this.tell(''));
-    $('tasks').addEventListener('click', () => { this.brief = !this.brief; this.dirty = true; });
+    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over) g.mission.act(g, b.dataset.do); this.dirty = true; return; } this.brief = !this.brief; this.dirty = true; });
     this.el.info.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b) this.act(b.dataset.act, b.dataset.arg);
@@ -164,7 +164,7 @@ export class UI {
     $('army-count').textContent = army;
     $('btn-box').classList.toggle('on', app.view.boxMode);
     if (this.brief === undefined) this.brief = innerHeight < 520 || innerWidth < 560; // on a phone the first task only; a tap opens the rest
-    if (g.mission) this.setHtml($('tasks'), `<b>${g.mission.title}</b>` + g.mission.tasks(g).slice(0, this.brief ? 1 : 9).map((t) => esc(t)).join('<br>'), {});
+    if (g.mission) this.setHtml($('tasks'), `<b>${g.mission.title}</b>` + g.mission.tasks(g).slice(0, this.brief ? 1 : 9).map((t) => this.taskLine(t)).join('') + ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
     else { // a finished wonder: its clock is on the screen for both sides
       const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
       $('tasks').hidden = !all.length;
@@ -173,6 +173,12 @@ export class UI {
     }
     this.renderPanels();
     this.dirty = false;
+  }
+
+  // One task of a battle: words, or { text, bar: 0 to 1, bad } with a bar under them (bad: it is the enemy's, or a danger).
+  taskLine(t) {
+    if (typeof t === 'string') return `<p>${esc(t)}</p>`;
+    return `<p>${esc(t.text)}</p>` + (t.bar === undefined ? '' : `<div class="gauge${t.bad ? ' bad' : ''}"><i style="width:${Math.round(Math.max(0, Math.min(1, t.bar)) * 50) * 2}%"></i></div>`);
   }
 
   // Portraits are cut from the sprite sheets, so they are filled in after the markup is on the page.

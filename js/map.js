@@ -60,7 +60,24 @@ export class GameMap {
   }
   passableAt(x, y, who) { return this.passable(Math.floor(x), Math.floor(y), who); }
 
+  // A battle that has a land of its own (land.grow): no river, no ore; its forests, crags, bare earth and starts are laid out by the battle.
+  // Every function gets places on the old 72-tile square, as everywhere in js/missions/, and may use nothing but them and rnd.
+  // grow(x, y, rnd): 'tree', 'stone', 'berry' ... or null. earth(x, y): bare earth? keep(x, y): no wells, carts or cattle there. starts: two places. roads: rows of points, trodden paths.
+  // soil: [r, g, b], how the colour of bare earth differs from the usual one (js/ground.js).
+  layOut(seed) {
+    const N = this.size, { grow, earth, starts } = this.land, rnd = mulberry32(seed), at = (v) => v + 0.5 - this.off;
+    this.fords = []; this.starts = starts.map(([x, y]) => ({ x: x + this.off, y: y + this.off }));
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = this.idx(i, j); this.variant[k] = Math.floor(rnd() * 256);
+      if (!this.inside(i, j)) continue;
+      if (earth && earth(at(i), at(j))) this.terrain[k] = T_DIRT;
+      const type = grow(at(i), at(j), rnd);
+      if (type) this.nodes.push({ type, i, j });
+    }
+  }
+
   generate(seed) {
+    if (this.land.grow) { this.layOut(seed); return; }
     const N = this.size, rnd = mulberry32(seed);
     const used = new Uint8Array(N * N);
     const A = this.area, open = !this.battle, wide = N / 72;

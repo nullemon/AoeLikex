@@ -43,9 +43,20 @@ export class Life {
   voice(ev) { this.hear(ev.type === 'fell' ? (ev.family === 'deer' ? 'deer' : 'sheep') : 'sheep', ev.x, ev.y); }
   picture(e) {
     const s = e.def.sheet, m = this.man && this.man[s]; if (!m || !this.raw[s]) return null;
-    const an = e.body ? (e.t < 0.28 ? 'die' : 'dead') : e.an, n = (m.anims[an] || m.anims.stand)[1], t = this.game ? this.game.time : 0, own = e.id * 1.7;
-    const f = an === 'walk' ? e.walked / m.stride * n : an === 'run' ? e.walked / 2.1 * n : an === 'dead' || an === 'die' ? 0 : Math.abs(Math.floor(Math.sin(Math.floor(t / (an === 'graze' ? 1.1 : 2.3) + own) * 12.9898 + own) * 997));
-    return this.cell(s, an, Math.floor(f) % n, (8 - e.dir) % 8);
+    const t = this.game ? this.game.time : 0, dir = (8 - e.dir) % 8, own = e.id * 1.7, A = m.anims, wild = (k) => Math.abs(Math.floor(Math.sin(k * 12.9898 + own) * 997));
+    if (e.body) { const n = A.die ? A.die[1] : 1; return A.dead && !(e.t < 0.28) ? this.cell(s, 'dead', 0, dir) : this.cell(s, 'die', Math.min(n - 1, Math.floor(e.t / 0.11)), dir); }
+    if (e.an === 'walk') return this.cell(s, 'walk', Math.floor(e.walked / m.stride * A.walk[1]), dir);
+    if (e.an === 'run') { // so many tiles to a stride, so that no hoof slides; where the sheet has a high bound, every fourth stride is one
+      const run = m.run || 2.1, u = m.bound ? (e.walked + own) % (run * 3 + m.bound) : 0;
+      return m.bound && u >= run * 3 ? this.cell(s, 'bound', Math.floor((u - run * 3) / m.bound * A.bound[1]), dir) : this.cell(s, 'run', Math.floor((m.bound ? u : e.walked) / run * A.run[1]), dir);
+    }
+    const an = e.an === 'stand' && A.alert && e.calm > t ? 'alert' : e.an, play = m.play && m.play[an], step = Math.floor(e.t * 8); // eighths of a second
+    if (!play) { const n = (A[an] || A.stand)[1]; return this.cell(s, an, wild(Math.floor(t / (an === 'graze' ? 1.1 : 2.3) + own)) % n, dir); }
+    if (an === 'alert') return this.cell(s, an, play[step % play.length], dir);
+    const end = Math.floor((e.left - e.t) * 8), low = A.graze[1] - 2; // the head goes down to the grass and comes up again: the last two pictures
+    if (an === 'graze' && (step < 2 || end < 2)) return this.cell(s, an, low + Math.max(0, Math.min(1, step < 2 ? step : end)), dir);
+    const from = an === 'graze' ? 2 : 0, k = Math.floor((step - from) / 16), whole = (k + 1) * 16 + from <= Math.floor(e.left * 8) - from; // a clip of 16 steps begins only if there is time for all of it
+    return this.cell(s, an, whole ? play[wild(k + 1) % (play.length / 16) * 16 + (step - from) % 16] : play[0], dir);
   }
   takes(name) { const w = this.man && TAKES[name]; return w && this.has(w === 'peafowl' ? 'peacock' : w); } // without its sheet the still picture stays
   has(k) { return KINDS[k].sheets.some((n) => this.raw[n]); }

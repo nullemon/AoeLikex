@@ -10,7 +10,7 @@ const ANSWERS = {
   north: { ask: ['kim', 'ajna'], go: ['gacchami', 'tatha'], work: ['karomi', 'tatha'] }, tamil: { ask: ['enna'], go: ['celvom', 'nandru'] },
   persian: { ask: ['farman'], go: ['baram', 'ravim'] }, greek: { ask: ['keleue', 'tidei'], go: ['iomen', 'estai'] },
 };
-const SPEAKS = { cholaguard: 'tamil', ghuridarcher: 'persian', ghuridlancer: 'persian', muizz: 'persian', phalangite: 'greek', companion: 'greek', alexander: 'greek' };
+const SPEAKS = { cholaguard: 'tamil', ghuridarcher: 'persian', ghuridlancer: 'persian', muizz: 'persian', mughalhorse: 'persian', mughalbow: 'persian', mujahidbeg: 'persian', hakimkhan: 'persian', phalangite: 'greek', companion: 'greek', alexander: 'greek' };
 const QUIET = 14, EACH = 11; // seconds without blows until the next clash opens with a roar; before one man shouts again
 const rank = (u) => (u.def.hero ? 1e6 : 0) + u.def.hp * (u.def.atk || 0); // kings first, then the strongest; among equals anyone
 const first = (a) => a.map((u) => [rank(u) + Math.random(), u]).reduce((m, q) => (!m || q[0] > m[0] ? q : m), null)?.[1] || null;

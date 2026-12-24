@@ -12,6 +12,7 @@ const WOODS = {
   mixed: [BANYAN, NEEM, SAL2, MANGO, NEEM, BANYAN2, ASHOKA, SAL],
   dry: [NEEM, PALMYRA, DATE, NEEM, SAL2, PALASH2, PALMYRA, BANYAN],
   grove: [MANGO, MANGO, NEEM, MANGO, ASHOKA, BANYAN2, MANGO],
+  hills: [NEEM, SAL2, PALASH2, NEEM, SAL, BANYAN2, SAL2, NEEM], // the dry hills of Rajasthan
   river: [DATE, BANYAN, COCONUT, BAMBOO, DATE, NEEM, COCONUT, ASHOKA],
 };
 
@@ -37,9 +38,9 @@ export function flora(map) {
     if (o.type !== 'tree') continue;
     const { i, j } = o, k = j * N + i, near = count(wood, i, j, 1), water = count(wet, i, j, 3), g = kind(i, j), c = clump(i, j);
     // sal stands in the heart of a wood; bamboo closes in at its edge
-    const set = water ? 'river' : g < 0.40 ? 'sal' : g < 0.58 ? 'mixed' : g < 0.76 ? 'dry' : 'grove';
+    const set = map.land.woods || (water ? 'river' : g < 0.40 ? 'sal' : g < 0.58 ? 'mixed' : g < 0.76 ? 'dry' : 'grove');
     const list = WOODS[set]; let t = list[Math.floor(rnd() * list.length)];
-    if (near <= 5 && c > 0.60 && set !== 'dry') t = rnd() < 0.5 ? BAMBOO : BAMBOO2;
+    if (near <= 5 && c > (map.land.woods ? 0.80 : 0.60) && set !== 'dry') t = rnd() < 0.5 ? BAMBOO : BAMBOO2;
     else if ((t === PALASH || t === PALASH2) && (near >= 7 || rnd() < 0.5)) t = SAL; // a flame here and there; deep in the wood it would hardly be seen
     if (t === COCONUT && map.land.inland) t = PALMYRA; // none so far from the sea
     tree[k] = t;
@@ -54,6 +55,7 @@ export function flora(map) {
 
   // The sights. `open`: the ground there is free, dry and not under anything.
   const marks = [], fields = [], taken = Uint8Array.from(full), open = (x, y, r) => {
+    if (map.land.keep && map.land.keep(x - map.off, y - map.off)) return false; // the battle wants this ground for itself
     for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const i = Math.floor(x) + a, j = Math.floor(y) + b; if (!map.inside(i, j) || taken[j * N + i] || wet[j * N + i]) return false; }
     return true;
   };
@@ -82,7 +84,7 @@ export function flora(map) {
   for (const s of map.starts) for (let t = 0, n = 0; t < 260 && n < 2; t++) {
     const w = 5 - (t > 90) - (t > 170), h = 4 - (t > 130), a = rnd() * 6.283, d = 8 + rnd() * 7, x = Math.round(s.x + Math.cos(a) * d - w / 2), y = Math.round(s.y + Math.sin(a) * d - h / 2);
     let ok = true;
-    for (let b = -1; b <= h && ok; b++) for (let c = -1; c <= w && ok; c++) ok = map.inside(x + c, y + b) && !taken[(y + b) * N + x + c] && !wet[(y + b) * N + x + c] && Math.max(Math.abs(x + c - s.x), Math.abs(y + b - s.y)) > 5;
+    for (let b = -1; b <= h && ok; b++) for (let c = -1; c <= w && ok; c++) ok = map.inside(x + c, y + b) && !(map.land.keep && map.land.keep(x + c - map.off, y + b - map.off)) && !taken[(y + b) * N + x + c] && !wet[(y + b) * N + x + c] && Math.max(Math.abs(x + c - s.x), Math.abs(y + b - s.y)) > 5;
     if (!ok) continue;
     fields.push({ x, y, w, h }); n++;
     for (let b = 0; b < h; b++) for (let c = 0; c < w; c++) taken[(y + b) * N + x + c] = 1;

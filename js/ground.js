@@ -78,6 +78,8 @@ export function groundFields(map) {
 // Ways worn by feet and hooves between the two halls and the fords: a list of straight pieces. Only for the eye.
 function roads(map) {
   const N = map.size, [a, b] = map.starts, out = [], mids = [];
+  if (map.land.roads) return map.land.roads.flatMap((r) => way(r.map(([x, y]) => ({ x: x + map.off, y: y + map.off })), 1));
+  if (!map.fords.length) return out;
   const near = map.fords.reduce((p, q) => (Math.hypot(q.x - a.x, q.y - a.y) < Math.hypot(p.x - a.x, p.y - a.y) ? q : p)), use = map.fords.filter((q) => Math.abs(q.f - near.f) < 45);
   for (const { f } of use) { // the middle of each ford; the nearest one is used most
     let i = 0, j = 0, n = 0;
@@ -223,7 +225,7 @@ const CALM = [[1, 100, 0], [0.42, 88, 0.27], [0.45, 102, 0.22], [0.8, 134, 0.12]
 export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
   const S = tex[low ? 1 : 0], { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
   const wrap = (v, n) => ((v % n) + n) % n, F = groundFields(map), { mid, fine, grain } = noise, N = map.size, { G, gw } = survey(map, x0, y0, w, h);
-  const gTint = lit(LOOK.grass, LOOKS.classic.grass), dTint = lit(LOOK.dirt, LOOKS.classic.dirt), sTint = dTint.map((c, n) => c * [1.0, 1.03, 1.07][n]), none = [1, 1, 1], clay = [1.05, 1, 0.88], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
+  const gTint = lit(LOOK.grass, LOOKS.classic.grass), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] : 1)), sTint = dTint.map((c, n) => c * [1.0, 1.03, 1.07][n]), none = [1, 1, 1], clay = [1.05, 1, 0.88], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
   const id = ctx.createImageData(pw, ph), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2, kinds = new Uint8Array(pw * ph), near = [];
   const row = new Float32Array(WAYS * gw), cell = STEP * dens;
   for (let y = 0; y < ph; y++) {

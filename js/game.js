@@ -273,7 +273,7 @@ export class Game {
   }
   cmdAttack(units, target) {
     if (target.kind !== 'unit' && target.kind !== 'building') return; // no animal is ever attacked by an army
-    if (target.def.sacred) { this.cmdMove(units, target.x, target.y, true); return; } // it cannot be harmed, only surrounded
+    if (target.def.sacred || target.def.unarmed) { this.cmdMove(units, target.x, target.y, true); return; } // it cannot be harmed, only surrounded
     for (const u of units) { u.order = { t: 'attack', id: target.id }; u.path = null; u.repathT = 0; }
   }
   cmdGather(units, node) {
@@ -408,7 +408,7 @@ export class Game {
       const nx = u.x + (dx / d) * rem, ny = u.y + (dy / d) * rem;
       if (!this.map.passableAt(nx, ny, u.owner) && this.map.passableAt(u.x, u.y, u.owner)) {
         // past a corner he was pushed against he slips along its side
-        const gx = Math.abs(nx - u.x) > rem * 0.35 && this.map.passableAt(nx, u.y, u.owner), gy = Math.abs(ny - u.y) > rem * 0.35 && this.map.passableAt(u.x, ny, u.owner);
+        const work = u.def.cls === 'villager', gx = work && Math.abs(nx - u.x) > rem * 0.35 && this.map.passableAt(nx, u.y, u.owner), gy = work && Math.abs(ny - u.y) > rem * 0.35 && this.map.passableAt(u.x, ny, u.owner);
         if ((gx || gy) && (u.slip = (u.slip || 0) + 1) < 12) { if (gx) u.x = nx; else u.y = ny; this.face(u, dx, dy); return false; }
         u.slip = 0; // something was built in the way
         this.pathTo(u, u.goal); u.aimI = -1;
@@ -767,7 +767,8 @@ export class Game {
     const dmg = Math.max(1, def.atk * mult * scale - (t.kind === 'building' ? armorOf(t.type, this.players[t.owner].age) : t.def.armor || 0));
     if (t.fled || t.def.sacred) return;
     t.hp -= dmg;
-    if (t.def.flees && t.hp < t.maxHp * 0.25) { t.hp = t.maxHp * 0.25; t.fled = true; t.order = null; t.path = null; } // a king who withdraws rather than die; see js/missions/porus.js
+    const low = t.def.flees === true ? 0.25 : t.def.flees || 0;
+    if (low && t.hp < t.maxHp * low) { t.hp = t.maxHp * low; t.fled = true; t.order = null; t.path = null; } // a king who withdraws rather than die; see js/missions/porus.js
     t.lastHit = this.time;
     if (t.kind === 'unit') this.events.push({ type: 'bleed', x: t.x, y: t.y, sx: src?.x, sy: src?.y, big: t.def.cls === 'elephant', dead: t.hp <= 0,
       by: src?.type, from: src?.id, blow: src?.blow, on: t.type, dir: t.dir, high: t.def.cls === 'cav' || t.def.cls === 'chariot', shot: !!(def.projectile || !def.cls), ball: def.projectile === 'ball', splash: scale < 1 });
@@ -824,8 +825,8 @@ export class Game {
           if (d < 0.001) { dx = Math.cos(u.id * 2.4); dy = Math.sin(u.id * 2.4); d = 1; }
           const push = (min - d) * 0.25;
           let ux = (dx / d) * push, uy = (dy / d) * push;
-          // two of one side who walk into each other step round: in a narrow lane they would push for ever
-          if (u.owner === v.owner && ((u.x - u.px - v.x + v.px) * dx + (u.y - u.py - v.y + v.py) * dy) / d > 0.05) { const w = ux; ux -= uy; uy += w; }
+          // two of one side who walk into each other and are stuck step round: in a narrow lane they would push for ever
+          if (u.owner === v.owner && (u.aimT > 0.3 || v.aimT > 0.3) && ((u.x - u.px - v.x + v.px) * dx + (u.y - u.py - v.y + v.py) * dy) / d > 0.05) { const w = ux; ux -= uy; uy += w; }
           if (map.passableAt(u.x - ux, u.y - uy, u.owner)) { u.x -= ux; u.y -= uy; }
           if (map.passableAt(v.x + ux, v.y + uy, v.owner)) { v.x += ux; v.y += uy; }
         });

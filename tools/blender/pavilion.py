@@ -1,0 +1,478 @@
+"""The start screen: seen from a carved stone pavilion above a river at the golden hour, with a fort city on the far bank. A full-resolution picture, not a sprite.
+
+    W=640 H=360 SAMPLES=24 python3 tools/blender/pavilion.py <outdir> wide          the whole picture; W taller than H makes the upright one for phones
+    ... <outdir> far:land,city,road                     only these parts are built
+    ALPHA=1 ONLY=cloth ... <outdir> cloth:frame,cloth   a layer on a clear ground: ONLY is seen, the other parts built still give light and shade
+The whole at once needs 6 GB of memory; far and near are made one after the other and laid together: near = frame,cloth,lamp,table with ALPHA=1.
+Parts: sky, land, city, road, frame (pillars, arch, beam, balustrade), cloth, lamp, table. CAST and CAST2: folders written by opening_cast.py.
+All ground here is measured in metres from a point on the floor under the eye; +Y is the view, the river lies 62 m below.
+"""
+import sys, os
+if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
+from hall import *
+from core import joint, mesh, ball, rod, tube, box, loft, spline, lin      # hall.py has pieces of the same names
+import scenery as S
+from scenery import grand, eye, sky, haze, weathered, surface, water, crown, grove, Town, leafage, Nodes, lin4, snap
+import opening_cast as cast
+from scipy.spatial import cKDTree
+import age4
+
+W, H = int(os.environ.get('W', 640)), int(os.environ.get('H', 360)); TALL = H > W
+SCR = '/tmp/claude-0/s/147468862314/scratchpad'
+CASTS = [os.environ.get('CAST', os.path.join(os.path.dirname(OUT), 'cast')), os.environ.get('CAST2', os.path.join(os.path.dirname(OUT), '..', 'opening', 'cast'))]
+SUN = (-32, 9)                                   # low, ahead and to the left, outside the picture
+RIVER = -62.
+# half the width at distance 1, share of the picture above the horizon, half the distance between the pillars, underside of the beam, distance of the frame
+HALF, RISE, PX, ZB, PY = (.70, .40, 2.86, 2.62, 5.0) if not TALL else (.42, .37, 1.86, 4.05, 5.0)
+g_ = np.random.default_rng(3)
+PARTS = {}
+WIDE = 66.                                        # half the width of the river
+FINE = int(os.environ.get('STEP', 3))         # carvings: every how many points of the slab become a point of the mesh; 2 for finals
+
+
+def part(name, fn):
+    """Builds one part and remembers which objects belong to it."""
+    a = set(bpy.data.objects); fn(); PARTS.setdefault(name, []).extend(o for o in bpy.data.objects if o not in a and o.type in ('MESH', 'CURVE'))
+
+
+def simple(name, col, rough=.6, metal=0., **k):
+    m = bpy.data.materials.new(name); m.use_nodes = True; b = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = lin4(col); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
+    for a, v in k.items(): b.inputs[a.replace('_', ' ')].default_value = v
+    return m
+
+
+def brass(name='brass', col='#b98336', worn=.28):
+    """Old cast metal: polished where hands touch it, brown in the hollows."""
+    m = simple(name, col, worn, .95); n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); at = n.node('NewGeometry', 0); a, f = n.noise(at, 9, 5, .6), n.noise(at, 60, 4, .6); geo = n.N.new('ShaderNodeNewGeometry')
+    d = n.math('MULTIPLY', n.step(.50, .46, geo.outputs['Pointiness']), .8); n.put(b.inputs['Base Color'], n.mix(n.math('MAXIMUM', d, n.math('MULTIPLY', n.step(.5, .72, a), .55)), col, '#2c1709')); n.put(b.inputs['Roughness'], n.math('ADD', worn, n.math('MULTIPLY', a, .3)))
+    bp = n.N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = .004; n.put(bp.inputs['Height'], n.math('ADD', a, n.math('MULTIPLY', f, .4))); n.L.new(bp.outputs[0], b.inputs['Normal']); return m
+
+
+# ------------------------------------------------------------------ the land
+COURSE = spline([(560, -60), (330, 110), (170, 235), (20, 315), (-88, 420), (-128, 560), (-270, 760), (-520, 960), (-830, 1330), (-900, 1900), (-700, 2600), (-1300, 3600), (-2500, 5200)], 40)      # middle of the river
+KT = cKDTree(COURSE[:, :2] if COURSE.shape[1] > 2 else COURSE)
+CITY = np.array((150., 545.)); CR = 175.; ROCK = 3.75          # middle and reach of the city hill; the side where its bare rock shows
+
+
+def noisy(x, y, s, seed=0, oct=4):
+    """Smooth random hills by layered value noise, -1..1."""
+    out, amp, tot = 0., 1., 0.; g = np.random.default_rng(seed); T = g.uniform(-1, 1, (256, 256))
+    for o in range(oct):
+        u, v = x / s * 2 ** o + o * 17.3, y / s * 2 ** o + o * 9.1; i, j = np.floor(u).astype(int), np.floor(v).astype(int); a, b = u - i, v - j; a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b); q = lambda m, n: T[(i + m) & 255, (j + n) & 255]
+        out = out + amp * ((q(0, 0) * (1 - a) + q(1, 0) * a) * (1 - b) + (q(0, 1) * (1 - a) + q(1, 1) * a) * b); tot += amp; amp *= .5
+    return out / tot * 1.6
+
+
+sm = lambda a, b, t: (lambda q: q * q * (3 - 2 * q))(np.clip((t - a) / (b - a), 0, 1))
+ROAD = spline([(150, 128, -14), (92, 122, -15.5), (48, 112, -17), (8, 118, -20.5), (-34, 142, -31), (-66, 180, -46), (-84, 222, -59)], 30)      # comes round our hill and goes down to the ferry
+RT = cKDTree(ROAD[:, :2])
+
+
+def height(x, y, detail=True):
+    x, y = np.asarray(x, float), np.asarray(y, float); sh = x.shape; p = np.stack([x.ravel(), y.ravel()], 1); d, _ = KT.query(p); d = d.reshape(sh); r = np.hypot(x, y)
+    half = WIDE + 40 * sm(500, 2500, y); z = RIVER - 4 + 6.2 * sm(half - 14, half + 26, d) + (2.2 * noisy(x, y, 160, 1) + 1.) * sm(half + 10, half + 120, d)
+    far = sm(1500, 5200, r); z = z + far * (190 + 330 * np.abs(noisy(x + 900, y, 1700, 5, 6)) ** .8) * (.55 + .45 * sm(-2600, 1200, -x + y * .2)); z = z + sm(1100, 2100, r) * sm(half + 60, half + 700, d) * 60 * np.maximum(0, noisy(x, y, 700, 6, 5) + .25)
+    q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; hill = 64 * sm(1.12, .30, q) + 5 * sm(.46, .40, q); hill = hill * (1 + .10 * noisy(x, y, 40, 8)); a = np.arctan2(y - CITY[1], x - CITY[0])
+    hill = hill + 16 * sm(.93, .97, np.cos(a - ROCK)) * sm(.84, .74, q) * sm(.42, .5, q) * (.8 + .5 * noisy(x, y, 13, 23)); z = z + hill * sm(half - 6, half + 30, d)
+    own = -2.5 - .34 * np.maximum(0, y - 7) - .0011 * np.maximum(0, y - 7) ** 2 - .10 * np.maximum(0, -x - 10) + 2.5 * noisy(x, y, 26, 9); z = np.maximum(z, own * sm(300, 60, r) + -90 * sm(60, 300, r))
+    e, i = RT.query(p); e, i = e.reshape(sh), i.reshape(sh); rz = ROAD[i, 2]; z = np.maximum(z, rz - np.maximum(0, e - 3.6) * .62 - .012 * np.maximum(0, e - 3.6) ** 2 + .7 * noisy(x, y, 9, 10) * sm(3, 8, e)); z = np.where(e < 3.6, rz, z)
+    return z if not detail else z + .5 * noisy(x, y, 14, 11) * sm(4, 9, e) * sm(half - 5, half + 20, d)
+
+
+def land():
+    na, nr = (1100, 760) if W * H > 400000 else (760, 560); lim = math.atan(HALF) * 1.15; A, B = np.meshgrid(np.linspace(-lim, lim, na), np.exp(np.linspace(math.log(9), math.log(11000), nr))); X, Y = B * np.sin(A), B * np.cos(A); Z = height(X, Y); r = B
+    gx = np.gradient(Z, axis=1) / np.maximum(np.hypot(np.gradient(X, axis=1), np.gradient(Y, axis=1)), 1e-6); gy = np.gradient(Z, axis=0) / np.maximum(np.gradient(B, axis=0), 1e-6); steep = np.hypot(gx, gy); d = KT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); half = WIDE + 40 * sm(500, 2500, Y)
+    # fields in strips: each about 40 x 90 m, turned a little here and there
+    t = .4 + .5 * np.round(noisy(X, Y, 500, 12, 1) * 2) / 2; u, v = X * np.cos(t) + Y * np.sin(t), -X * np.sin(t) + Y * np.cos(t); cell = (np.floor(u / 46).astype(int) * 73 + np.floor(v / 92).astype(int) * 151 + np.round(t * 8).astype(int) * 31) & 255; P = np.array([lin(c) for c in ('#7d8a36', '#a59a44', '#547434', '#b8a24e', '#456a2c', '#6f7c34', '#8f983c', '#7a6a38')]); pick = np.random.default_rng(4).integers(0, 8, 256)
+    c = P[pick[cell]]; edge = np.minimum(np.abs((u / 46) % 1 - .5), np.abs((v / 92) % 1 - .5) * 2); c = np.where((edge > .46)[..., None], np.array(lin('#3f4a22')), c); n1 = noisy(X, Y, 60, 13)[..., None]; L = lambda h: np.array(lin(h))
+    wild = L('#5c6e30') * (1 + .35 * n1); k = (sm(half + 60, half + 110, d) * sm(.10, .05, steep) * sm(230, 300, r))[..., None]; c = wild * (1 - k) + c * k; k = (sm(half + 34, half + 8, d + 10 * noisy(X, Y, 45, 14)))[..., None]; c = c * (1 - k) + L('#c9ae84') * k
+    k = sm(.42, .75, steep + .12 * n1[..., 0])[..., None]; c = c * (1 - k) + L('#8c6a4e') * (1 + .4 * n1) * k; k = sm(1500, 3000, r)[..., None]; c = c * (1 - k) + L('#5d6438') * (1 + .3 * n1) * k; e = RT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); k = sm(3.9, 3.0, e)[..., None]; c = c * (1 - k) + L('#b98f62') * (1 + .2 * n1) * k
+    surface(X, Y, Z, weathered('earth', '#ffffff', '#4a3a22', None, 9., .95, .6, True, 0, .25), np.clip(c, 0, 1)); water(RIVER, '#16302c', 2.6, .05, long=1.8)
+    # trees: thick along the foot of our hill and the banks, groves between the fields, single ones far off
+    lf = leafage('leaf', '#47702c', '#9fb23a'); T_ = [crown('round', i, 2600 if i < 2 else 1700, .46, lf) for i in range(3)] + [crown('wide', 5, 3200, .5, lf)]; pa_ = [crown('palm', i, m=lf) for i in range(2)]; g = np.random.default_rng(8); spots = []; palms = []; inner = []; low = []
+    def scatter(n, x0, x1, y0, y1, fn, out, mind=4.5):
+        x, y = g.uniform(x0, x1, n), g.uniform(y0, y1, n); z = height(x, y, False); d = KT.query(np.stack([x, y], 1))[0] - (WIDE + 40 * sm(500, 2500, y)); e = RT.query(np.stack([x, y], 1))[0]; q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; ok = fn(x, y, z, d, e, q) & (d > 14) & (e > mind); out.extend(zip(x[ok], y[ok], z[ok] - .3))
+    clump = lambda x, y, s, t: noisy(x, y, s, 21, 3) > t
+    scatter(420, -190, 190, 42, 230, lambda x, y, z, d, e, q: (z < -16) & clump(x, y, 38, -.15) & ((e > 13) | (y > 128)) & (z + 9 < -.17 * np.hypot(x, y) + 3), spots); scatter(2600, -900, 900, 230, 1300, lambda x, y, z, d, e, q: clump(x, y, 130, .22) & (q > 1.05), spots); scatter(3000, -1900, 1600, 1200, 3400, lambda x, y, z, d, e, q: clump(x, y, 260, .15), spots)
+    scatter(500, -500, 500, 180, 1000, lambda x, y, z, d, e, q: (d < 60) & (q > 1.1) & clump(x, y, 60, .1), palms); scatter(160, 40, 420, 380, 720, lambda x, y, z, d, e, q: (q > .75) & (q < 1.15), palms)
+    scatter(900, -20, 330, 390, 640, lambda x, y, z, d, e, q: (q > .5) & (q < 1.25) & clump(x, y, 26, .28), inner); scatter(700, -120, 150, 84, 170, lambda x, y, z, d, e, q: (e > 4.5) & (e < 34) & (y < 150), low); grove(T_, spots, 2, (.75, 1.3)); grove(T_, inner, 5, (.5, .85)); grove(T_[:3], low, 6, (.10, .30)); grove(pa_, palms, 3, (1., 1.5))
+
+
+# ------------------------------------------------------------------ the city
+def bake(name, at, k, turn, colour='#b3221a'):
+    a = next(cast.load(c, name) for c in CASTS if os.path.exists(os.path.join(c, name + '.blend'))); o = a.copy(); bpy.context.scene.collection.objects.link(o); o.location = at; o.scale = (k,) * 3; o.rotation_euler = (0, 0, R(turn)); o.color = (*lin(colour), 1); return o
+
+
+def city():
+    t = Town(5); g = random.Random(7); cx, cy = CITY; pt = lambda a, q: (cx + CR * 1.12 * q * math.cos(a), cy + CR * .95 * q * math.sin(a)); hz = lambda x, y: float(height(np.array([x]), np.array([y]), False)[0]); RS_, LIME_ = ('#b0694c', '#a85f45', '#ba7658'), ('#e2c7a0', '#d3a57c', '#efe0c4', '#c98660', '#e6d3b2', '#b46a4c', '#ece2cf', '#a9bdb4')
+    # upper fort: a ring of wall with round towers on the edge of the plateau
+    n = 13; ring = [pt(2 * math.pi * k / n + .1, .47 + .03 * math.sin(k * 2.1)) for k in range(n)]; z0 = min(hz(*p) for p in ring) - 1
+    t.wall([(*p, z0) for p in ring + ring[:1]], z0, 13, 3, RS_, 1.5); [t.tower(*p, z0 - 4, 6.2 if k % 3 else 7.6, 20 if k % 3 else 26, RS_, k % 3 == 0) for k, p in enumerate(ring)]
+    # lower wall half way down, with its gate towards the river
+    n = 24; low = [pt(2 * math.pi * k / n, .93 + .04 * math.sin(k * 1.7)) for k in range(n)]; low = [(*p, max(RIVER + 3.5, hz(*p))) for p in low]; t.wall(low + low[:1], 0, 8, 2.4, ('#b98a66', '#ad7d5b', '#c29673'), 1.2); [t.tower(*p, 4, 12, ('#b98a66', '#ad7d5b'), k % 4 == 0) for k, p in enumerate(low) if k % 2 == 0]
+    # houses: closer and taller towards the fort, along lanes that run round the hill
+    for q in np.arange(.55, 1.22, .047):
+        m = int(2 * math.pi * CR * q / 11.5)
+        for k in range(m):
+            a = 2 * math.pi * (k + g.uniform(-.2, .2)) / m + q * 9; x, y = pt(a, q + g.uniform(-.012, .012))
+            if y > cy + 60 or KT.query((x, y))[0] < WIDE + 17 or .895 < q < .965 or g.random() < .10 + .3 * (q > 1) or (math.cos(a - ROCK) > .945 and q < .86): continue
+            t.house(x, y, hz(x, y), g.uniform(6.5, 10), g.uniform(6, 9), g.choice((5.5, 6.5, 8.5, 9.5, 12)) * (1.1 if q < .8 else .8), a + math.pi / 2 + g.uniform(-.12, .12), LIME_, .022)
+    # steps down to the water, broken by bastions with kiosks
+    S_ = COURSE[(COURSE[:, 1] > 330) & (COURSE[:, 1] < 720)]
+    for i in range(0, len(S_) - 3, 3):
+        p, q = S_[i], S_[i + 3]; d = np.array((q[0] - p[0], q[1] - p[1])); L = np.hypot(*d); nx, ny = d[1] / L, -d[0] / L; an = math.atan2(d[1], d[0]); hw = WIDE + 40 * sm(500, 2500, p[1])
+        for j in range(9): o = hw - 6 + j * 1.7; x, y = (p + q)[:2] / 2 + np.array((nx, ny)) * o; t.box(x, y, RIVER - 3, L * 1.03, 1.9, 3.2 + j * .62, tuple(c * (1 - .03 * (j % 2)) for c in t.tone(('#c2a07c', '#b8946f'))), an)
+        if i % 12 == 0: x, y = p[:2] + np.array((nx, ny)) * (hw + 2); t.lathe(x, y, RIVER - 3, [(0, 5), (9.5, 4.4), (10, 4.8), (10.6, 4.8)], t.tone(RS_), 16); t.kiosk(x, y, RIVER + 7.6, 2.6)
+    # the palace crowning it all
+    top = hz(cx, cy) + 1; t.box(cx, cy, top - 12, 92, 74, 20, lin('#a8614a')); t.box(cx, cy, top + 8, 95, 77, .8, lin('#d8b79a'))
+    for u in np.arange(-44, 45, 5.5): t.box(cx + u, cy - 37.6, top - 6, 2.8, 1, 9, lin('#3a1d16')); t.box(cx + u - 2.75, cy - 37.9, top - 7, .8, 1.2, 15, lin('#c98a6c'))
+    for u in np.arange(-34, 35, 5.5): t.box(cx - 46.4, cy + u, top - 6, 1, 2.8, 9, lin('#3a1d16'))
+    for a in (-1, 1):
+        for b in (-1, 1): t.tower(cx + a * 46, cy + b * 37, top - 12, 5.4, 30, RS_)
+    t.done('city', 5.); bake('age4_wonder', (cx - 6, cy - 6, top + 8.6), 7.2, -30); bake('age4_town', (cx + 34, cy + 6, top + 8.6), 5.2, -20); bake('age4_town', (cx - 40, cy + 14, top + 8.6), 4.2, 0); bake('age4_house2', (cx + 20, cy + 26, top + 8.6), 6.5, 10); bake('age4_house2', (cx - 26, cy + 30, top + 8.6), 6.5, 0)
+    boats(); smoke()
+
+
+def boats():
+    """River boats with a high stern and a square sail; a ferry; small dugouts."""
+    wood, sail = simple('hull', '#4a2e1c', .8), leafage('sail', '#d9c39a', '#f0cf90'); g = random.Random(3)
+    for x, y, L, turn, sl in ((-44, 352, 16, 60, 1), (-84, 470, 15, 95, 1), (-20, 318, 10, 30, 0), (-62, 560, 16, 80, 1), (-96, 402, 10, 120, 0), (-150, 742, 20, 110, 1), (-330, 985, 24, 130, 1), (48, 300, 12, 20, 0), (-60, 415, 8, 60, 0), (-205, 850, 18, 100, 1)):
+        j = joint(None, (x, y, RIVER)); j.rotation_euler = (0, 0, R(turn)); P = np.linspace(-1, 1, 13); rows = []
+        for u in P: w = L * .13 * (1 - abs(u) ** 2.6) + .05; z = L * (.055 + .10 * abs(u) ** 3 + (.05 * max(0, -u) ** 3)); rows.append([(u * L / 2, -w, z), (u * L / 2, -w * .7, -.25), (u * L / 2, w * .7, -.25), (u * L / 2, w, z)])
+        mesh([p for r in rows for p in r], [(i * 4 + a, i * 4 + a + 1, i * 4 + 5 + a, i * 4 + 4 + a) for i in range(12) for a in range(3)], wood, j)
+        for u in (-.1, .25, -.45): ball(.32, simple('man', '#5a3a28'), j, (u * L / 2, g.uniform(-.3, .3), L * .06 + .7), (1, 1, 2.2), seg=8)
+        if sl:
+            h = L * .78; rod((.05 * L, 0, 0), (.05 * L, 0, h * 1.08), .12, wood, j); V = [((.05 + .10 * math.sin(math.pi * v) * (1 - (2 * u - 1) ** 2 * .6)) * L, (u - .5) * L * (.40 + .16 * (1 - v)), h * (.18 + .82 * v)) for v in np.linspace(0, 1, 8) for u in np.linspace(0, 1, 9)]
+            mesh(V, [(i * 9 + k, i * 9 + k + 1, i * 9 + k + 10, i * 9 + k + 9) for i in range(7) for k in range(8)], sail, j, cols=[(1, .95, .85) if (i // 9) % 3 else (.8, .28, .16) for i in range(72)]); rod((.05 * L, -L * .23, h), (.05 * L, L * .23, h), .09, wood, j)
+        else: ribs = [(u * L / 2, 0, L * .19) for u in (-.5, -.25, 0)]; mesh([(x_ + a, y_, z_) for a in (0, L * .24) for x_, y_, z_ in [(-L * .22, L * .11 * math.cos(q), L * .05 + L * .13 * math.sin(q)) for q in np.linspace(0, math.pi, 9)]], [(k, k + 1, k + 10, k + 9) for k in range(8)], simple('mat', '#a88250', .9), j)
+
+
+def veil(name, col, dens, scale=3., strength=1., soft=.5):
+    """Flat card of smoke or dust: noise fading to nothing at its edges."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); uv = n.node('TexCoord', 'Generated'); x, y, z = n.xyz(uv); e = n.math('MULTIPLY', n.math('MULTIPLY', n.math('MULTIPLY', x, n.math('SUBTRACT', 1., x)), 4.), n.math('MULTIPLY', n.math('MULTIPLY', z, n.math('SUBTRACT', 1., z)), 4.))
+    a = n.math('MULTIPLY', n.math('MULTIPLY', n.math('POWER', e, soft + .6), n.step(.28, .72, n.noise(n.vec('MULTIPLY', n.node('NewGeometry', 0), (1. / scale,) * 3), 1., 5, .55, .6))), dens); mx = n.N.new('ShaderNodeMixShader'); n.put(mx.inputs[0], a); n.L.new(n.node('BsdfTransparent', 0), mx.inputs[1]); n.L.new(n.node('Emission', 0, None, Color=lin4(col), Strength=strength), mx.inputs[2]); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(mx.outputs[0], o.inputs[0]); m['aired'] = 1; return m
+
+
+def card(x, y, z, w, h, m):
+    a = math.atan2(-x, y); c, s = math.cos(a), math.sin(a); o = mesh([(-w / 2 * c, -w / 2 * s, 0), (w / 2 * c, w / 2 * s, 0), (w / 2 * c, w / 2 * s, h), (-w / 2 * c, -w / 2 * s, h)], [(0, 1, 2, 3)], m, None, (x, y, z)); o.visible_shadow = False; o.visible_diffuse = False; return o
+
+
+def smoke():
+    m = veil('smoke', '#c7b0a6', .34, 14., 1.); g = random.Random(5)
+    for x, y, z, h in ((60, 470, -40, 60), (180, 440, -36, 70), (250, 500, -36, 55), (-330, 640, -60, 60), (-120, 980, -60, 80), (-420, 860, -60, 80)):
+        for k in range(5): card(x + k * 5 + k * k * 1.6, y - k, z + h * .16 * k, 9 + k * 7, h * .36, m)
+
+
+# ------------------------------------------------------------------ the march on the road below
+def road():
+    at = lambda s: (lambda i, f: (ROAD[i] * (1 - f) + ROAD[i + 1] * f, math.degrees(math.atan2(*(ROAD[i + 1] - ROAD[i])[[1, 0]]))))(int(s), s % 1); k = 1.35
+    def put(name, s, side=0., size=1., col='#a81f16'): p, a = at(s); q = R(a + 90); bake(name, (p[0] + side * math.cos(q), p[1] + side * math.sin(q), p[2] - .05), k * size, a, col)
+    # ROAD has 30 steps between its points: number 60 is at x 48
+    for i, s in enumerate((52, 66, 81)): put(('warelephant_walk_2', 'warelephant_walk_6', 'elephant_walk_2')[i % 3], s, (.3, -.3, 0)[i], 1.32, ('#a81f16', '#c8791c', '#a81f16')[i])
+    for i, s in enumerate((57.5, 59.6, 72.2, 74.4, 87.5, 90, 45, 42.4)): put(('rajput_walk_2', 'rajput_walk_5')[i % 2], s, (1.2, -1.1)[i % 2], 1.05)
+    F_ = ('spearman_walk_0', 'spearman_walk_2', 'spearman_walk_4', 'spearman_walk_6', 'guardsman_walk_2', 'guardsman_walk_6', 'swordsman_walk_3'); g = random.Random(2)
+    for i, s in enumerate(np.arange(20, 132, 1.15)):
+        if any(abs(s - q) < 2.2 for q in (52, 66, 81)) or any(abs(s - q) < 1. for q in (57.5, 59.6, 72.2, 74.4, 87.5, 90, 45, 42.4)): continue
+        for sd in (-1.7, 1.7): put(g.choice(F_), s + g.uniform(-.2, .2), sd + g.uniform(-.3, .3), 1.12)
+    for s, f in ((49, 'mewar'), (63.5, 'chauhan'), (77, 'mewar'), (94, 'maratha'), (106, 'mewar')):
+        p, a = at(s); o = bake('flag_' + f, (p[0], p[1] + 1.2, p[2] + 5.2), 1.55, 205, '#b3221a'); rod((p[0], p[1] + 1.2, p[2]), (p[0], p[1] + 1.2, p[2] + 6.4), .06, simple('pole', '#4a2e1c'))
+    m = veil('dust', '#e8b27a', .42, 5., 1.15)
+    for s in range(24, 128, 5): p, a = at(s); card(p[0] + 2, p[1] + 3.5, p[2] - .6, 15, 5.5 + 2.4 * math.sin(s), m)
+
+
+# ------------------------------------------------------------------ carved stone near the eye
+def stamp(s, x, y, r, fn):
+    """Cuts one ornament on a small piece of the slab, so that a large slab stays quick: fn(piece, x, y) with the place inside the piece."""
+    i0, i1, j0, j1 = max(0, int((x + s.m - r) * K)), min(s.nx, int((x + s.m + r) * K) + 1), max(0, int((y - r) * K)), min(s.ny, int((y + r) * K) + 1)
+    if i1 <= i0 or j1 <= j0: return
+    q = (slice(j0, j1), slice(i0, i1)); w = Slab.__new__(Slab); w.m = w.tile = 0; w.nx, w.ny = i1 - i0, j1 - j0; w.y, w.x = np.mgrid[0:w.ny, 0:w.nx] / K; w.H, w.C, w.A = s.H[q].copy(), s.C[q].copy(), s.A[q]; fn(w, x + s.m - i0 / K, y - j0 / K); s.H[q], s.C[q] = w.H, w.C
+
+
+def lotus(s, x, y, r, z=0., n=12, h=6.): stamp(s, x, y, r * 1.06, lambda w, a, b: w.lotus(a, b, r, z, n, h))
+def leafy(s, x, y, ang, l, w, h=3., z=0., curl=0.): stamp(s, x, y, l * 1.15 + abs(curl), lambda q, a, b: q.leafy(a, b, ang, l, w, h, z, curl))
+def bead(s, x, y, r, h, z=0.): stamp(s, x, y, r * 1.2, lambda w, a, b: w.lay(w.disc(a, b, r), h, r, z))
+
+
+def pack(s, free, z, rmax=15, rmin=4.5, seed=1, tile=0):
+    """hall.pack for large slabs: lotuses where there is room, buds and leaves in what is left."""
+    k = 4; f = np.pad(free, 1)[1:-1, 1:-1][::k, ::k]; X, Y = s.x[::k, ::k], s.y[::k, ::k]; d = nd.distance_transform_edt(np.pad(f, 1))[1:-1, 1:-1] / K * k; g = random.Random(seed)
+    for n in range(1, 1500):
+        j, i = np.unravel_index(np.argmax(d), d.shape); r = min(float(d[j, i]), rmax)
+        if r < rmin: break
+        x, y, q = X[j, i], Y[j, i], g.random(); a = g.uniform(0, 360); c = g.uniform(-3, 3)
+        for ox in ((-tile, 0, tile) if tile else (0,)):
+            u = x + ox
+            if r > 8 and q < .6: lotus(s, u, y, r * .98, z, 9 + n % 4, 7)
+            elif r > 6.5 and q < .85: [leafy(s, u, y + r * .8, 90 + b, r * 1.9, r * .9, 5, z + e, .1 * b) for b, e in ((52, 0), (-52, 0), (26, 1), (-26, 1), (0, 2))]
+            else: leafy(s, u - math.cos(R(a)) * r * 1.25, y + math.sin(R(a)) * r * 1.25, a, r * 2.5, r * 1.25, 5, z, c)
+            d = np.minimum(d, np.maximum(0, np.hypot(X - u, Y - y) - r * .97))
+
+
+def drip(s, y0, y1, step=16, z=0.):
+    """Row of petals hanging with their tips down, a smaller one between each pair."""
+    for i in range(-1, int(s.w / step) + 2): x = (i + .5) * step; leafy(s, x + step / 2, y0 - 2, -90, (y1 - y0) * .92, step * .7, 3, z - 3)
+    for i in range(-1, int(s.w / step) + 2):
+        x = (i + .5) * step; L = y1 - y0
+        def one(w, a, b): b -= L / 2; P = w.poly([(a - step * .46, b - 3), (a + step * .46, b - 3), (a + step * .47, b + L * .5), (a + step * .2, b + L - 3), (a, b + L), (a - step * .2, b + L - 3), (a - step * .47, b + L * .5)]); w.lay(P, 5, 5, z - 1); w.cut(w.poly([(a - step * .22, b), (a + step * .22, b), (a + step * .2, b + L * .42), (a, b + L - 6), (a - step * .2, b + L * .42)]), 2, 2)
+        stamp(s, x, y0 + L / 2, max(step, L) * .75, one)
+
+
+class Kept: pass
+def kept(name, make):
+    """Carvings take a while: each is worked out once and kept in <outdir>/keep. FRESH=1 cuts them anew."""
+    d = os.path.join(OUT, 'keep'); os.makedirs(d, exist_ok=True); f = os.path.join(d, name + ('_tall' if TALL else '') + '.npz')
+    if not os.path.exists(f) or os.environ.get('FRESH'):
+        s = make(); extra = None
+        if isinstance(s, tuple): s, extra = s
+        np.savez(f, x=s.x[0].astype(np.float32), y=s.y[:, 0].astype(np.float32), H=s.H.astype(np.float32), C=(np.clip(s.C, 0, 1) * s.expo).astype(np.float16), A=s.A, extra=np.array([]) if extra is None else extra, wh=(s.w, s.h))
+    z = np.load(f); k = Kept(); k.H, k.C, k.A, k.extra, k.expo = z['H'], z['C'], z['A'], z['extra'], 1.; k.x, k.y = np.meshgrid(z['x'], z['y']); k.w, k.h = (int(q) for q in z['wh']); return k
+
+
+def carve_on(s, place, m, step=FINE, back=0.):
+    """A slab from relief.py as a mesh in the world: place(u, v, h) takes picture pixels (v down) and height and returns X, Y, Z."""
+    X, Y, Z = place(s.x[::step, ::step], s.y[::step, ::step], s.H[::step, ::step]); return surface(X, Y, Z, m, np.clip(s.C[::step, ::step] * s.expo * 1.5, 0, 1), keep=s.A[::step, ::step])
+
+
+def pillar_slab(h, w=768):
+    """The skin of a pillar unrolled, h by w picture pixels: capital with hanging petals, plain fluted shaft between two carved bands, a bulb of tall petals, a square foot."""
+    s = Slab(w, h, w, 0, 61, 0.); y = s.y; pr = np.zeros(h * K)          # pr: how far each height stands out from the shaft
+    Y = np.arange(h * K) / K; b = h - 250.
+    pr += 46 * smooth((70 - Y) / 70.) ** 1.2 + 10 * ((Y > 84) & (Y < 100)); bulb = np.clip((Y - (b + 6)) / 150., 0, 1); pr += 40 * np.sin(np.pi * bulb ** .8) * (Y > b) * (Y < b + 160); pr += 40 * (Y >= b + 160); pr -= 6 * (Y - 100).clip(0) / h * -1
+    drip(s, 8, 74, 48, 0); s.lay((y > 84) & (y < 99), 7, 7, 2)
+    for i in range(-1, 33): bead(s, i * 24 + 12, 112, 9.5, 8, 1)
+    s.lay((y > 124) & (y < 134), 5, 5, 1); band = (y > 138) & (y < 214); s.flat(band, -5)
+    for i in range(8): lotus(s, (i + .5) * 96, 176, 34, -5, 12, 9); [leafy(s, (i + 1) * 96, 176, a, 30, 13, 5, -4) for a in (90, -90)]
+    s.lay((y > 216) & (y < 226), 5, 5, 1); fl = (y > 236) & (y < b - 100); u = (s.x / 48.) % 1; s.H = np.where(fl, 7 * np.sqrt(np.clip(1 - (2 * u - 1) ** 2, 0, 1)) - 3, s.H)
+    s.lay((y > b - 94) & (y < b - 84), 5, 5, 1); s.flat((y > b - 82) & (y < b - 14), -5)
+    for i in range(-1, 9):
+        X = i * 96
+        for a, q in ((-1, 0), (1, 0)): leafy(s, X + 48, b - 20, 90 + a * 34, 58, 20, 6, -5, a * 6)
+        leafy(s, X + 48, b - 18, 90, 62, 22, 8, -4); lotus(s, X, b - 46, 19, -5, 10, 7)
+    s.lay((y > b - 12) & (y < b), 7, 6, 2)
+    for i in range(-1, 17): leafy(s, i * 48 + 24, b + 158, 90, 150, 46, 9, -2)
+    for i in range(-1, 17): leafy(s, i * 48, b + 160, 90, 128, 50, 10, 2)
+    s.lay((y > b + 158) & (y < b + 176), 9, 8, 4); s.lay((y > b + 182) & (y < b + 194), 6, 6, 4); pack(s, (y > b + 200) & (y < h - 14), 0, 24, 6, 7, w)
+    chisel(s, .4); dress(s, 4, paint=.0, gild=.0, amp=.4); return s, pr
+
+
+def pillar_pair(m):
+    top = ZB + .10; px = 300.; h = int(top * px); s = kept('pillar', lambda: pillar_slab(h)); pr = s.extra; r0 = .335
+    def place(u, v, hh):
+        a = u / 768 * 2 * math.pi + .2; q = pr[np.clip((v[:, :1] * K).astype(int), 0, len(pr) - 1)]; r = r0 + (hh + q) / px; foot = v > h - 90; c, d = np.cos(a), np.sin(a); sq = np.where(foot, .92 / np.maximum(np.abs(c), np.abs(d)), 1.); sq = np.minimum(sq, 1.24); return r * c * sq, r * d * sq, top - v / px
+    x, y, z = place(s.x[::FINE, ::FINE], s.y[::FINE, ::FINE], s.H[::FINE, ::FINE])
+    # close the seam
+    x, y, z, c = (np.concatenate([q, q[:, :1]], 1) for q in (x, y, z, np.clip(s.C[::FINE, ::FINE] * s.expo * 1.5, 0, 1))); o = surface(x, y, z, m, c); o.location = (-PX, PY, 0); q = o.copy(); q.location = (PX, PY, 0); q.rotation_euler = (0, 0, 2.2); bpy.context.scene.collection.objects.link(q)
+
+
+def foil(half, z0, z1, n=9):
+    """Edge of a cusped arch from left to right: half its width, springing height, crown height, number of lobes."""
+    P = []; C = [];
+    for k in range(n + 1): a = math.pi * (1 - k / n); e = .62; C.append((half * math.copysign(abs(math.cos(a)) ** .80, math.cos(a)), z0 + (z1 - z0) * abs(math.sin(a)) ** e))
+    for (x0, y0), (x1, y1) in zip(C, C[1:]):
+        L = math.hypot(x1 - x0, y1 - y0); nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+        for t in np.linspace(0, 1, 15)[:-1]: b = math.sin(math.pi * t) ** .8 * L * .30; P.append((x0 + (x1 - x0) * t + nx * b, y0 + (y1 - y0) * t + ny * b))
+    return P + [C[-1]]
+
+
+def arch(m):
+    """The screen between the pillars: one wide cusped arch, its shoulders filled with lotus scrolls, a raised rib along the edge."""
+    px = 260.; half = PX - .22; low = ZB - (1.12 if not TALL else 1.05); w, h = int(2 * PX * px), int((ZB - low + .05) * px); E = foil(half, low + .10, ZB - .30, 9 if not TALL else 7); q = [((x + PX) * px, (ZB + .05 - z) * px) for x, z in E]
+    def make():
+        s = Slab(w, h, seed=71, z=0.); hole = s.poly([(q[0][0], h + 9), *q, (q[-1][0], h + 9)]); s.A = ~hole; d = nd.distance_transform_edt(~hole) / K; s.lay((d < 15) & ~hole, 9, 6, 0); s.lay((d > 19) & (d < 25), 4, 3, 0)
+        fr = (s.y < 12) & ~hole; s.lay(fr, 6, 5, 2); free = (d > 30) & ~hole & (s.y > 17) & (s.x > 24) & (s.x < w - 24); s.flat(free, -7); pack(s, free, -7, 44, 5, 5); chisel(s, .4); dress(s, 4, paint=.25, gild=0., amp=.4); return s
+    s = kept('arch', make); y0 = PY - .16
+    carve_on(s, lambda u, v, H_: (u / px - PX, y0 - H_ / px, ZB + .05 - v / px), m); T_ = np.array(E); n = len(T_); X = np.stack([T_[:, 0]] * 3); Z = np.stack([T_[:, 1]] * 3); Y = np.stack([np.full(n, y0 + e) for e in (-.015, .16, .34)]); surface(X, Y, Z, bpy.data.materials['near_plain'], np.full((3, n, 3), .8) * np.array(lin('#b4694c')) * 1.5)
+    for a in (-1, 1): box(.42, .30, ZB - low + .05, (a * (PX + .10), PY, (ZB + low) / 2), bpy.data.materials['near_plain'])
+
+
+def beam(m):
+    """The lintel that carries the name of the game: plain in the middle, mouldings along its edges, hanging petals below."""
+    px = 260.; hb = 1.0 if not TALL else 1.35; L = PX + 2.2; w, h = int(2 * L * px), int(hb * px); 
+    def make():
+        s = Slab(w, h, seed=75, z=0.); y = s.y; drip(s, h - 44, h - 4, 34, 0); s.lay((y > h - 60) & (y < h - 46), 9, 6, 2)
+        for i in range(int(w / 26) + 1): bead(s, i * 26 + 13, h - 72, 9, 8, 1)
+        s.lay((y > h - 92) & (y < h - 84), 5, 4, 1); chisel(s, .7); dress(s, 4, paint=0, gild=0, amp=.6); return s
+    s = kept('beam', make); y0 = PY - .40; carve_on(s, lambda u, v, H_: (u / px - L, y0 - H_ / px, ZB + hb - v / px), m, FINE * 2 if FINE > 2 else FINE)
+    box(2 * L, .75, .02, (0, PY - .02, ZB + .005), bpy.data.materials['near_plain']); box(2 * L + 6, 9, .3, (0, PY - 4.4, ZB + hb + .3), bpy.data.materials['near_plain'])
+
+
+def jali(w, h, px, seed=0):
+    """Pierced stone lattice of eight-pointed stars in a plain frame."""
+    s = Slab(w, h, seed=90 + seed, z=0.); f = 26; cell = 44; inn = s.rect(f, f, w - f, h - f); n, m = max(1, round((w - 2 * f) / cell)), max(1, round((h - 2 * f) / cell)); cx, cy = (w - 2 * f) / n, (h - 2 * f) / m; u, v = ((s.x - f) / cx) % 1 - .5, ((s.y - f) / cy) % 1 - .5
+    r1, r2 = np.maximum(np.abs(u), np.abs(v)), (np.abs(u) + np.abs(v)) / 1.414; star = np.minimum(r1, r2); hole = inn & ((star < .27) | ((np.hypot(np.abs(u) - .5, np.abs(v) - .5) < .17))); s.A = ~hole; d = nd.distance_transform_edt(~hole) / K; s.lay(~hole & inn, 5, 3.2, -4); s.lay(~inn & s.rect(3, 3, w - 3, h - 3), 6, 5, 1); chisel(s, .3); dress(s, 4, paint=0, gild=0, amp=.3); return s
+
+
+def rail(m):
+    """Balustrade between the pillars: lattice panels, posts with bud finials."""
+    px = 300.; h = .46; n = 5 if not TALL else 3; span = 2 * (PX - .36); wp = span / n - .16; s = kept('jali', lambda: jali(int(wp * px), int(h * px), px))
+    for k in range(n):
+        x0 = -span / 2 + span * (k + .5) / n - wp / 2; carve_on(s, lambda u, v, H_: (u / px + x0, PY + .10 - H_ / px, h + .06 - v / px), m); carve_on(s, lambda u, v, H_: (u / px + x0, PY + .17 + H_ / px, h + .06 - v / px), m)
+    q = bpy.data.materials['near_plain']; bv = lambda o, w: (setattr(o.modifiers.new('b', 'BEVEL'), 'width', w), setattr(o.modifiers[-1], 'segments', 3))
+    for k in range(n + 1): x = -span / 2 + span * k / n; bv(box(.15, .19, h + .10, (x, PY + .13, (h + .10) / 2), q), .015); loft([(0, .06, .06), (.03, .085, .085), (.06, .05, .05), (.12, .095, .095), (.19, .075, .075), (.26, .012, .012)], q, loc=(x, PY + .13, h + .10), seg=20)
+    bv(box(span, .26, .07, (0, PY + .13, h + .10), q), .02); bv(box(span + 1, .5, .10, (0, PY + .13, .03), q), .02)
+
+
+def floor(m):
+    for j in range(9):
+        for i in range(-7, 8): o = box(.99, .99, .1, (i + (j % 2) * .5, PY + .2 - j - .5, -.05 + g_.uniform(-.004, .004)), m); b = o.modifiers.new('b', 'BEVEL'); b.width = .012; b.segments = 2
+
+
+def frame():
+    m = weathered('near', '#ffffff', '#1c0c08', '#e0a57e', .9, .82, .45, True, 0, .30); weathered('near_plain', '#9c5138', '#1f0e09', '#d89a74', .9, .82, .6, False, 0, .35, 0, .5); f = weathered('near_floor', '#8a5b45', '#24130d', '#c79a80', 1.4, .55, .35, False, 0, .3, .25)
+    pillar_pair(m); arch(m); beam(m); rail(m); floor(f)
+
+
+# ------------------------------------------------------------------ cloth, lamp
+def silk(name, col, glow, edge='#d8a23c', width=1., band=.07):
+    """Heavy red cloth with a woven golden border; the sun comes through it. Attribute 'col' x: place across, y: place down."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); a = n.node('Attribute', 0, dict(attribute_name='col')); u, v, _ = n.xyz(a); bd = n.math('MAXIMUM', n.math('GREATER_THAN', u, 1 - band), n.math('MAXIMUM', n.math('LESS_THAN', u, band), n.math('GREATER_THAN', v, .955)))
+    q = n.math('ABSOLUTE', n.math('SUBTRACT', n.math('MULTIPLY', n.math('MINIMUM', u, n.math('SUBTRACT', 1., u)), 2. / band), 1.)); w_ = n.math('ABSOLUTE', n.math('SUBTRACT', n.math('MULTIPLY', n.math('FRACT', n.math('MULTIPLY', v, 26.)), 2.), 1.)); loz = n.math('ADD', q, w_); fig = n.math('MAXIMUM', n.math('GREATER_THAN', q, .84), n.math('MAXIMUM', n.math('LESS_THAN', loz, .34), n.math('MULTIPLY', n.math('GREATER_THAN', loz, .56), n.math('LESS_THAN', loz, .74)))); gold = n.math('MULTIPLY', bd, fig); p = n.node('NewGeometry', 0); w = n.noise(p, 260, 2, .5); cl = n.noise(p, 3, 4, .6); k = n.math('ADD', .65, n.math('ADD', n.math('MULTIPLY', w, .3), n.math('MULTIPLY', cl, .4)))
+    c = n.vec('SCALE', n.mix(gold, col, edge), k=k); t = n.vec('SCALE', n.mix(gold, glow, '#7a4a10'), k=k); b = n.N.new('ShaderNodeBsdfPrincipled'); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Roughness'], n.math('SUBTRACT', .62, n.math('MULTIPLY', gold, .25))); n.put(b.inputs['Sheen Weight'], .35); n.put(b.inputs['Metallic'], n.math('MULTIPLY', gold, .5))
+    mx = n.N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .34; n.L.new(b.outputs[0], mx.inputs[1]); n.L.new(n.node('BsdfTranslucent', 0, None, Color=t), mx.inputs[2]); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(mx.outputs[0], o.inputs[0]); return m
+
+
+def curtain(side=1, wide=1.25, m=None, blow=1., tie=.40, phase=0., yo=.55):
+    """A hanging gathered to the pillar by a cord: falls from the beam, narrows to the tie, spreads below."""
+    nu, nv = 420, 300; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv)); top = ZB + .02; zt = top * (1 - tie * (1 if not TALL else .9)); z = top - v * (top - .05); g = np.exp(-((z - zt) / .34) ** 2); above = z > zt; x_out = PX + .30; w = np.where(above, wide * (.22 + .78 * sm(zt, top, z) ** 1.5), wide * (.22 + .36 * sm(zt, 0, z))); f = u + .02 * np.sin(9 * u + 3 * v + phase)
+    x = x_out - w * (1 - f); belly = .16 * np.sin(math.pi * sm(zt, top, z)) * (1 - f); amp = (.030 + .055 * (1 - g)) * (.5 + .5 * (w / wide)); y = np.sin(f * 2 * math.pi * 8.5 + .8 * np.sin(v * 5 + phase)) * amp + np.sin(f * 2 * math.pi * 3.3 + 2 * v + 1) * amp * .8 + .02 * np.sin(f * 2 * math.pi * 19 + v * 9)
+    y = PY - yo - y - blow * .30 * np.sin(math.pi * sm(top, 0, z)) * np.clip(1 - f, 0, 1) ** 1.5; z = z - .20 * np.sin(math.pi * f) * sm(top, zt, z) * above - (.30 * (1 - f) * np.sin(math.pi * np.clip((top - z) / (top - zt), 0, 1))) * above; x = x - belly * .4
+    o = surface(side * x, y, z, m, np.stack([u, v, 0 * u], -1)); o.modifiers.new('s', 'SOLIDIFY').thickness = .004; cord = brass('cord', '#c8963c', .5); c = x_out - wide * .11
+    for k in range(3): tube([(side * (c + wide * .155 * math.cos(a)), PY - yo + .13 * math.sin(a), zt - .02 + .035 * k + .05 * math.cos(a)) for a in np.linspace(0, 6.283, 40)[:-1]], .016, cord, closed=True, seg=10)
+    for k in (0, 1): q = Vector((side * (c - .04 - .07 * k), PY - yo - .15, zt - .06 - .10 * k)); tube([q + Vector((0, 0, .10)), q], .009, cord); loft([(0, .012, .012), (-.03, .034, .034), (-.06, .028, .028), (-.24, .045, .045)], cord, loc=q, seg=24, fold=.12, nfold=12)
+
+
+def drapes():
+    m = silk('silk', '#8e1410', '#d8321a'); curtain(1, 1.45 if not TALL else .95, m); curtain(-1, .80 if not TALL else .62, m, .4, phase=2.)
+
+
+def wick(at, h, flame):
+    v = []; [v.append((at[0] + math.cos(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[1] + math.sin(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[2] + h * t)) for t in np.linspace(0, 1, 12) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]; o = mesh(v, [(i * 12 + k, i * 12 + (k + 1) % 12, i * 12 + 12 + (k + 1) % 12, i * 12 + 12 + k) for i in range(11) for k in range(12)], flame); o.visible_shadow = False; return o
+
+
+def lamp(at, k=1.):
+    """Hanging brass lamp: chain, bell-shaped cover, three trays of oil with wicks, a bud below."""
+    m = brass(); x, y, z = at; q = lambda r: [(a * k, b * k, b * k) for a, b in r]; flame = bpy.data.materials.new('flame'); flame.use_nodes = True; n = Nodes(flame.node_tree); n.N.clear(); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(n.node('Emission', 0, None, Color=lin4('#ffb347'), Strength=26.), o.inputs[0]); flame['aired'] = 1
+    loft(q([(-.42, .004), (-.39, .02), (-.35, .04), (-.31, .018), (-.29, .05), (-.27, .03), (-.10, .022), (-.06, .05), (-.04, .022), (.10, .020), (.14, .045), (.16, .02), (.30, .018), (.34, .05), (.37, .022), (.50, .02), (.52, .10), (.535, .11), (.60, .085), (.67, .04), (.71, .02), (.74, .035), (.77, .012)]), m, loc=at, seg=32, sub=4)
+    for zz, r, w in ((-.27, .27, 7), (.05, .20, 6), (.32, .13, 5)):
+        loft(q([(zz - .035, .03), (zz - .03, r * .7), (zz, r), (zz + .035, r * 1.06), (zz + .038, r * 1.03), (zz + .008, r * .92), (zz - .010, r * .5), (zz - .010, .02)]), m, loc=at, seg=48, sub=3)
+        for i in range(w):
+            a = 2 * math.pi * i / w + zz * 5; c, s_ = math.cos(a), math.sin(a); p = Vector((x + c * r * 1.13 * k, y + s_ * r * 1.13 * k, z + (zz + .035) * k)); ball(.030 * k, m, None, p, (1.3, 1.3, .6), seg=12); wick(p + Vector((0, 0, .008)), .085 * k, flame)
+        for i in range(24): a = 2 * math.pi * i / 24; ball(.010 * k, m, None, (x + math.cos(a) * r * k * .98, y + math.sin(a) * r * k * .98, z + (zz - .02) * k), seg=8)
+    top = ZB + .02; n_ = int((top - z - .77 * k) / (.062 * k))
+    for i in range(n_): c = Vector((x, y, z + .77 * k + (i + .5) * .062 * k)); tube([c + (Vector((math.cos(a) * .022, 0, math.sin(a) * .040)) if i % 2 else Vector((0, math.cos(a) * .022, math.sin(a) * .040))) * k for a in np.linspace(0, 2 * math.pi, 15)[:-1]], .0065 * k, m, closed=True, seg=8)
+    for zz in (-.2, .14, .42): l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 20 * k; l.color = lin('#ffa448'); l.shadow_soft_size = .12; o = bpy.data.objects.new('lamp', l); o.location = (x, y - .42 * k, z + zz * k); bpy.context.scene.collection.objects.link(o)
+
+
+def lamps(): lamp((1.72, PY - .75, 1.84), .72) if not TALL else lamp((.86, PY - .9, 2.55), 1.1)
+
+
+# ------------------------------------------------------------------ the table with the map
+COAST = [(56, 27), (58.5, 25.6), (61, 25.1), (64, 25.3), (66.6, 25.0), (67.3, 24.3), (68.2, 23.6), (70.2, 22.9), (69, 22.35), (69.6, 21.6), (70.9, 20.75), (72.1, 21.2), (72.4, 22.2), (72.7, 21.3), (72.8, 19.0), (73.3, 17.0), (73.8, 15.4), (74.4, 14.2), (74.8, 12.9), (75.6, 11.5), (76.2, 9.9), (76.9, 8.6), (77.55, 8.08), (78.1, 8.8), (79, 9.3), (79.2, 10.25), (79.85, 10.35), (79.8, 11.9), (80.3, 13.2), (80.1, 15), (80.8, 15.8), (81.8, 16.3), (82.4, 16.8), (83.4, 17.8), (85, 19.3), (86.6, 20.2), (87, 21.4), (88.2, 21.7), (89.5, 21.8), (90.6, 22.4), (91.8, 22.4), (92.3, 20.8), (93.5, 19.6), (94.4, 18), (94.3, 16), (95.5, 15.8), (97, 16.8), (98, 14), (99, 11)]
+LANKA = [(80, 9.7), (81.3, 8.5), (81.85, 7.2), (81.2, 6.2), (80.3, 5.95), (79.85, 7.4)]
+STREAMS = [[(79, 30.8), (78.2, 29.9), (78.2, 28), (80.3, 26.5), (82, 25.4), (83, 25.3), (85.1, 25.6), (87, 25.3), (88, 24.6), (89.4, 23.8), (90.5, 22.6)], [(78.4, 31), (77.2, 28.8), (78, 27.2), (79.5, 26.2), (81.9, 25.4)], [(79.5, 32.5), (76, 34.5), (74, 35.2), (72.4, 34), (71.4, 32.5), (70.6, 29.4), (68.6, 27.2), (68.3, 25.3), (67.5, 24.1)], [(81.7, 22.7), (79, 23), (76, 22.2), (72.8, 21.7)], [(73.6, 19.9), (76, 19.2), (79.5, 18.8), (81.8, 16.5)], [(73.8, 17.9), (76, 16.4), (78.5, 16.1), (80.9, 15.9)], [(75.5, 12.4), (77.5, 12.2), (79.8, 11.2)], [(94, 28.2), (91.2, 26.2), (89.8, 25.6), (89.8, 23.9)], [(76, 32.2), (74, 31), (71, 29.3)]]
+
+
+def chart(path, n=1700):
+    """The land as a painter of the court might draw it: coast, rivers, hills. No names and no borders."""
+    lo0, lo1, la0, la1 = 60.5, 98.5, 4.2, 37.5; w, h = n, int(n * (la1 - la0) / (lo1 - lo0) * 1.02); P = lambda q: [((a - lo0) / (lo1 - lo0) * w, (la1 - b) / (la1 - la0) * h) for a, b in q]; im = Image.new('RGB', (w, h), '#8fa79a'); d = ImageDraw.Draw(im); g = random.Random(4)
+    c = P(spline(COAST, 8).tolist()); lk = P(spline(LANKA + LANKA[:1], 8).tolist()); land_ = Image.new('L', (w, h)); q = ImageDraw.Draw(land_); q.polygon([(-9, c[0][1]), *c, (w + 9, c[-1][1]), (w + 9, -9), (-9, -9)], fill=255); q.polygon(lk, fill=255); L = np.array(land_) > 0; e = nd.distance_transform_edt(~L); a = np.array(im).astype(float)
+    a[L] = (214, 184, 128)
+    for r, k in ((9, .80), (22, .88), (38, .94), (56, .97)): a[(np.abs(e - r) < 1.6) & ~L] *= k - .12
+    y = np.arange(h)[:, None] * np.ones(w); wave = (np.sin(np.arange(w) / 9.) * 3 + y) % 26 < 1.8; a[wave & ~L & (e > 70)] *= .86; ins = nd.distance_transform_edt(L); a = a * (1 - .30 * np.exp(-ins / 16)[..., None] * L[..., None]); im = Image.fromarray(a.clip(0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    for l in (c, lk): d.line(l, fill='#4a2a18', width=5)
+    for s in STREAMS: l = P(spline(s, 8).tolist()); [d.line(l[i:i + 2], fill='#2f5f74', width=int(2 + 6 * i / len(l))) for i in range(len(l) - 1)]
+    def hill(x, y, s, col): t = g.uniform(.85, 1.15) * s; d.polygon([(x - t, y), (x - t * .25, y - t * 1.2), (x + t * .15, y - t * 1.25), (x + t, y)], fill=col, outline='#4a2a18'); d.polygon([(x + t * .15, y - t * 1.25), (x + t, y), (x + t * .2, y)], fill='#7a5a3e')
+    for s, n_, z, col in (([(72, 36.4), (75, 34.6), (78, 32), (81, 30), (84.5, 28.5), (88, 27.9), (92, 28.1), (95.5, 28.6)], 64, 40, '#e6ddcb'), ([(73, 24.4), (75, 26.4), (76.6, 28)], 12, 17, '#b98a58'), ([(74, 22.6), (77.5, 22.9), (81, 23.4)], 17, 17, '#b98a58'), ([(73.6, 20), (74.1, 16.5), (75.3, 13), (77, 9.4)], 24, 18, '#8f8a4c'), ([(84.5, 20.2), (81.5, 18), (79, 14.5)], 14, 15, '#b98a58'), ([(94.4, 26.4), (93.6, 23.4), (94, 20)], 15, 18, '#8f8a4c'), ([(66.6, 32), (67.6, 28.5), (66.8, 26.6)], 14, 18, '#b98a58')):
+        l = P(spline(s, 12).tolist()); pts = [l[int(i * (len(l) - 1) / (n_ - 1))] for i in range(n_)]; [hill(x + g.uniform(-9, 9), y + g.uniform(-14, 14) * (z / 20), z, col) for x, y in sorted(pts, key=lambda q: q[1])]
+    for _ in range(420):
+        x, y = g.uniform(0, w), g.uniform(h * .15, h)
+        if L[int(min(h - 1, y)), int(min(w - 1, x))] and ins[int(min(h - 1, y)), int(min(w - 1, x))] > 24: s = g.uniform(5, 9); d.ellipse((x - s, y - s * 1.3, x + s, y + s * .4), fill=g.choice(('#5f7038', '#74803f', '#6a6a34'))); d.line((x, y, x, y + s), fill='#4a2a18', width=2)
+    for x, y in ((77.2, 28.6), (85.1, 25.5), (74.6, 24.8), (76.4, 15.3), (79.1, 10.9), (75.9, 22.9), (80.3, 16.5), (73.9, 18.5), (82.4, 21.5), (74.3, 31.5), (91.7, 26.0), (72.6, 23.)):
+        (x, y), = P([(x, y)]); s = 15; d.rectangle((x - s, y - s * .7, x + s, y + s * .7), fill='#a8261a', outline='#3a1a10', width=3); [d.rectangle((x + k * s - 5, y - s * 1.4, x + k * s + 5, y - s * .7), fill='#c8963c', outline='#3a1a10', width=2) for k in (-.8, 0, .8)]
+    for r, col, wd in ((14, '#7a1f14', 14), (34, '#b98a34', 5), (44, '#2c4a5c', 9), (58, '#b98a34', 3)): d.rectangle((r, r, w - r, h - r), outline=col, width=wd)
+    a = np.array(im).astype(float); r = np.random.default_rng(6); st = nd.gaussian_filter(r.standard_normal((h // 8, w // 8)), 9); st = np.array(Image.fromarray(st / st.std()).resize((w, h), Image.BICUBIC)); fb = nd.gaussian_filter(r.standard_normal((h, w)), (.6, 5)); a = a * (1 + .07 * st + .035 * fb / fb.std())[..., None] * np.array([1, .96, .86]); yy, xx = np.mgrid[0:h, 0:w]; ed = np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)); a *= (1 - .35 * np.exp(-ed / 45.))[..., None]
+    for t in (.25, .5, .75): a *= (1 - .16 * np.exp(-((xx / w - t) * w / 5) ** 2))[..., None]
+    a *= (1 - .16 * np.exp(-((yy / h - .5) * h / 5) ** 2))[..., None]; Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(path); return w / h
+
+
+def picture_mat(name, path, rough=.85):
+    m = simple(name, '#ffffff', rough); n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); i = n.N.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(path); n.L.new(n.node('Attribute', 1, dict(attribute_name='at')), i.inputs[0]); n.L.new(i.outputs[0], b.inputs['Base Color']); return m
+
+
+def sheet_on(x0, y0, w, h, turn, z, m, curl=.03):
+    """Thick painted cloth lying on the table: creases stand up a little, its near and far ends roll."""
+    n, k = 110, 90; u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k)); X, Y = (u - .5) * w, (v - .5) * h; Z = .006 + .010 * np.exp(-((np.abs(u - .5) - .25) / .012) ** 2) + .008 * np.exp(-((u - .5) / .012) ** 2) + .008 * np.exp(-((v - .5) / .014) ** 2) + .006 * (noisy(X * 9, Y * 9, 2., 31, 3)) + curl * sm(.93, 1, u) ** 2 + curl * 1.3 * sm(.07, 0, u) ** 2
+    c, s = math.cos(R(turn)), math.sin(R(turn)); o = surface(x0 + X * c - Y * s, y0 + X * s + Y * c, z + np.maximum(Z, .003), m); o.data.attributes.new('at', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.stack([u, v, 0 * u], -1).astype(np.float32).ravel()); return o
+
+
+def helmet(at, k=1., turn=0.):
+    """Steel helmet of a Rajput horseman: fluted bowl, gilt bands, spike, sliding nose guard, two plume tubes, a skirt of mail."""
+    st, gd = brass('steel', '#a9b0b6', .22), brass('gilt', '#d29a3a', .25); j = joint(None, at); j.rotation_euler = (0, 0, R(turn)); j.scale = (k,) * 3; r = .125
+    v, nu, nv = [], 96, 26
+    prof = lambda t: (r * math.cos(t * math.pi / 2) ** .72, r * 1.28 * math.sin(t * math.pi / 2) ** 1.05)
+    for i in range(nv): t = i / (nv - 1) * .985; q, z = prof(t); v += [((q * (1 + .022 * abs(math.sin(8 * a)) * (1 - t) * min(1, t * 6))) * math.cos(a), q * (1 + .022 * abs(math.sin(8 * a)) * (1 - t) * min(1, t * 6)) * .93 * math.sin(a), .17 + z) for a in np.linspace(0, 2 * math.pi, nu + 1)[:-1]]
+    mesh(v, [(i * nu + a, i * nu + (a + 1) % nu, i * nu + nu + (a + 1) % nu, i * nu + nu + a) for i in range(nv - 1) for a in range(nu)], st, j)
+    for z, w, t in ((.176, .010, .0), (.205, .006, .10)): q, _ = prof(t); tube([(q * 1.02 * math.cos(a), q * .95 * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 60)[:-1]], w, gd, j, closed=True, seg=10)
+    loft([(0, .036, .036), (.012, .040, .040), (.02, .018, .018), (.034, .024, .024), (.045, .010, .010), (.13, .0065, .0065), (.15, .002, .002)], gd, j, (0, 0, .17 + r * 1.26), seg=20)
+    rod((r * 1.03, 0, .33), (r * 1.13, 0, .06), .007, gd, j); loft([(0, .004, .010), (.02, .005, .022), (.06, .005, .012), (.09, .005, .02), (.11, .003, .003)], gd, j, (r * 1.12, 0, .02), seg=16); loft([(0, .004, .006), (.02, .006, .022), (.05, .004, .003)], gd, j, (r * 1.02, 0, .32), seg=16)
+    for a in (.55, -.55): c, s = math.cos(a) * r * 1.0, math.sin(a) * r * .95; rod((c, s, .22), (c * 1.06, s * 1.06, .34), .009, gd, j, .011); f = simple('plume', '#efe4cf', .9) if a > 0 else bpy.data.materials['plume']; [tube([(c * 1.06, s * 1.06, .34), (c * 1.1 - .012 * q, s * 1.1, .42), (c * .9 - .02 * q, s * 1.1 + .008 * q, .47)], [.004, .009, .002], f, j) for q in range(-3, 4)]
+    # the mail falls round the brim and spreads on the table, open at the face
+    nu, nv = 260, 90; a, t = np.meshgrid(np.linspace(.62, 2 * math.pi - .62, nu), np.linspace(0, 1, nv)); q = r * (1.0 + .16 * t + .75 * sm(.72, 1, t) ** 1.4) * (1 + (.05 + .10 * t) * np.sin(a * 9 + 1) * sm(.05, .6, t)); z = np.maximum(.004 + .010 * (1 + np.sin(a * 9 + 1)), .172 - .20 * t + .02 * np.sin(a * 9 + 1) * t); ml = simple('mail', '#5d6166', .42, .9); n = Nodes(ml.node_tree); b = next(o for o in n.N if o.type == 'BSDF_PRINCIPLED'); w = n.node('TexVoronoi', 0, None, Vector=n.node('TexCoord', 'Object'), Scale=150.); bp = n.N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.; bp.inputs['Distance'].default_value = .004; n.put(bp.inputs['Height'], w); n.L.new(bp.outputs[0], b.inputs['Normal']); n.put(b.inputs['Base Color'], n.mix(n.step(.2, .6, w), '#9a9ea2', '#0c0c0d'))
+    o = surface(q * np.cos(a), q * .93 * np.sin(a), z, ml); o.parent = j
+
+
+def talwar(at, turn=0., L=.80):
+    """Curved sword with a disc-shaped pommel, out of its scabbard, lying flat; the red scabbard lies beside it."""
+    j = joint(None, at); j.rotation_euler = (0, 0, R(turn)); st, gd = brass('blade', '#c4cbd0', .16), bpy.data.materials.get('gilt') or brass('gilt', '#d29a3a', .25); n = 40; cur = lambda t: (.09 + t * L, .11 * (t ** 2) * L / .8)
+    v = []
+    for i in range(n + 1): t = i / n; x, y = cur(t); w = .019 * (1 - .15 * t) * (1 if t < .86 else math.sqrt(max(0, 1 - ((t - .86) / .14) ** 2))) + .0004; v += [(x + .2 * w * t, y - w, .012), (x, y - w * .1, .0165), (x, y + w * .55, .0155), (x, y + w, .013), (x, y, .009)]
+    mesh(v, [(i * 5 + a, i * 5 + (a + 1) % 5, i * 5 + 5 + (a + 1) % 5, i * 5 + 5 + a) for i in range(n) for a in range(5)], st, j, smooth=False)
+    loft([(-.075, .010, .012), (-.045, .013, .017), (-.01, .017, .020), (.03, .012, .015), (.07, .010, .013), (.09, .012, .02), (.13, .004, .013)], gd, j, (0, 0, .018), (0, 90, 0), seg=18); rod((.075, -.055, .018), (.075, .055, .018), .0075, gd, j); [ball(.012, gd, j, (.075, e * .058, .018), seg=12) for e in (-1, 1)]
+    rod((-.082, 0, .035), (-.072, 0, .035), .036, gd, j, seg=32); ball(.012, gd, j, (-.09, 0, .035), seg=12); tube([(.075, .05, .018), (.05, .062, .018), (-.02, .056, .02), (-.068, .02, .03)], .005, gd, j)
+    s = simple('velvet', '#5c0f12', .9, 0, Sheen_Weight=.6); P = [(*cur(t), .02) for t in np.linspace(0, 1, 24)]; tube([(x - .02, y - .085 - .03 * i / 24, z) for i, (x, y, z) in enumerate(P)], [.020] * 22 + [.017, .010], s, j, seg=16)
+    for t in (0, 9, 22): x, y, z = P[t]; q = P[t + 1]; tube([(x - .02, y - .085 - .03 * t / 24, z), (q[0] - .02, q[1] - .085 - .03 * (t + 1) / 24, z)], .0225, gd, j, seg=16)
+
+
+def token(at, name, k, col, turn): o = bake(name, at, k, turn); o.data = o.data.copy(); [setattr(s, 'material', col) for s in o.material_slots]; return o
+
+
+def table():
+    q = weathered('slab', '#7d6a5c', '#241711', '#c9b29a', .8, .42, .25, False, 0, .35, .15, .25); X, Y0, Y1, zt = (.62, 2.02, 3.42, .80) if not TALL else (.0, 1.75, 3.0, .62); wd = 3.7 if not TALL else 2.0; o = box(wd, Y1 - Y0, .12, (X, (Y0 + Y1) / 2, zt - .06), q); b = o.modifiers.new('b', 'BEVEL'); b.width = .02; b.segments = 4; o = box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
+    f = os.path.join(OUT, '_chart%d.png' % os.getpid()); asp = chart(f); m = picture_mat('chart', f); w = 1.42 if not TALL else 1.02; cx, cy = (X - .16, (Y0 + Y1) / 2 - .02) if not TALL else (-.05, (Y0 + Y1) / 2); sheet_on(cx, cy, w, w / asp, -4, zt, m); br, iv = bpy.data.materials.get('brass') or brass(), simple('ivory', '#e6d3a8', .35)
+    L = lambda u, v: (cx + u * w / 2, cy + v * w / asp / 2, zt + .012)
+    e = CASTS[1]
+    for n, u, v, k, c, t in (('elephant_walk_2', -.34, .34, .062, br, -30), ('elephant_walk_6', .10, .20, .062, br, 200), ('rajput_guard_0', -.42, -.05, .058, iv, 20), ('rajput_guard_0', -.18, -.38, .058, br, 60), ('rajput_guard_0', .26, .46, .058, iv, 190)):
+        if os.path.exists(os.path.join(e, n + '.blend')): token(L(u, v), n, k, c, t)
+    for u, v in ((-.92, -.9), (.93, .88), (-.94, .86)): x, y, z = L(u, v); loft([(0, .040, .040), (.012, .043, .043), (.03, .030, .030), (.045, .034, .034), (.06, .018, .018), (.075, .022, .022), (.09, .003, .003)], br, loc=(x, y, z), seg=28)
+    if not TALL: helmet((X + .98, Y0 + .86, zt), 1.15, -118); talwar((X + .30, Y0 + .17, zt + .012), 7, .80)
+    else: helmet((.60, Y0 + .92, zt), 1.05, -120); talwar((-.30, Y0 + .16, zt + .012), 12, .72)
+    # a rug's edge and a small oil lamp at the left
+    cl = silk('rug', '#7a1512', '#7a1512', band=.05); n, k = 90, 200; x0 = X - wd / 2 + (.28 if not TALL else .12); u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k)); ln = v * (Y1 - Y0 + .9); y = np.where(ln < Y1 - Y0 + .02, Y1 + .01 - ln, Y0 - .012); z = np.where(ln < Y1 - Y0 + .02, zt + .006, zt - (ln - (Y1 - Y0)) + .02); surface(x0 + u * .46 + .006 * np.sin(v * 9), y - .012 * np.sin(u * 30) * (ln > Y1 - Y0), z + .0015 * np.sin(u * 5 + v * 7), cl, np.stack([u, v, 0 * u], -1))
+    dx, dy = (x0 + .23, Y0 + .95) if not TALL else (x0 + .2, Y0 + .30); loft([(0, .05, .05), (.02, .055, .055), (.03, .02, .02), (.09, .016, .016), (.10, .06, .06), (.13, .085, .085), (.128, .078, .078), (.11, .04, .04)], br, loc=(dx, dy, zt + .008), seg=32); fl = bpy.data.materials.get('flame')
+    if fl: wick((dx - .01, dy - .07, zt + .135), .075, fl)
+    l = bpy.data.lights.new('diya', 'POINT'); l.energy = 6; l.color = lin('#ffa448'); l.shadow_soft_size = .05; o = bpy.data.objects.new('diya', l); o.location = (dx - .01, dy - .12, zt + .24); bpy.context.scene.collection.objects.link(o)
+
+
+# ------------------------------------------------------------------ light, and all together
+def light():
+    """What the open side of the pavilion behind us gives: a little cool sky, a little warmth from lamps out of sight."""
+    s = bpy.context.scene
+    for at, to, size, e, c in (((-2.2, -1.2, 3.0), (.6, 5, 1.4), 2.4, 150, '#ffb878'), ((3.4, .4, 2.6), (0, 5, 2.4), 2., 120, '#8fa6d8')):
+        l = bpy.data.lights.new('fill', 'AREA'); l.energy, l.size, l.color = e, size, lin(c); o = bpy.data.objects.new('fill', l); s.collection.objects.link(o); o.location = at; o.rotation_euler = (Vector(at) - Vector(to)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False
+
+
+ORDER = dict(land=land, city=city, road=road, frame=frame, cloth=drapes, lamp=lamps, table=table)
+
+
+def view(only=None, build=None):
+    t = __import__('time').time(); grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=float(os.environ.get('EXPOSE', 0)), clear=bool(os.environ.get('ALPHA'))); bpy.context.scene.cycles.max_bounces = int(os.environ.get('BOUNCES', 3)); bpy.context.scene.cycles.diffuse_bounces = 2; eye((0, 0, 1.75), HALF, RISE, W, H); sky(*SUN, 7.5, '#ffb870', '#2f6590', '#b7ab9c', '#f4c386', '#ff9d3c', .60, '#ffd9a6', '#7f7488', .95, 1.4, 3.)
+    for k, f in ORDER.items():
+        if not build or k in build: part(k, f); print(k, round(__import__('time').time() - t), 's', flush=True)
+    light(); haze(2400., '#94a0ac', '#efb478', 60., RIVER, 22., 1.0, .75)
+    for k, o in PARTS.items():
+        if only and k not in only: [setattr(q, 'visible_camera', False) for q in o]
+
+
+if __name__ == '__main__':
+    n, _, p = WHAT.partition(':'); o = os.environ.get('ONLY'); view(o and o.split(','), p and p.split(',')); snap(os.path.join(OUT, n + '.png'))
+    f = os.path.join(OUT, '_chart%d.png' % os.getpid()); os.path.exists(f) and os.remove(f)

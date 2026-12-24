@@ -67,9 +67,16 @@ export function ambush(g, key, { spot, r = 6, from = [spot], men, say: words, ow
 
 // ---------------------------------------------------------------- what the enemy does
 // Those without an order go for whatever is nearest: soldiers first, then people, then buildings.
-export function hunt(g, units) {
+// want: somebody they would rather have than the nearest, as long as he is within so many tiles; for him they even leave the man they are fighting, if he is not at arm's length.
+export function hunt(g, units, want = null, within = 16) {
   for (const u of units) {
-    if (u.order || u.fled || u.dead) continue;
+    if (u.fled || u.dead) continue;
+    if (want && !want.dead && far(u, want) < within) {
+      const o = u.order;
+      if (!o || (o.t === 'attack' && o.id !== want.id && g.byId.get(o.id) && far(u, g.byId.get(o.id)) > 2.2) || o.t === 'amove') g.cmdAttack([u], want);
+      continue;
+    }
+    if (u.order) continue;
     let best = null, bd = 1e9;
     for (const e of g.ents) if (!e.dead && e.owner === 1 - u.owner && e.type !== 'farm' && !e.fled) { const d = far(e, u) + (e.kind === 'unit' ? (e.type === 'villager' ? 5 : 0) : 7); if (d < bd) { bd = d; best = e; } }
     if (best) { if (bd > 14) g.cmdMove([u], best.x, best.y, true); else g.cmdAttack([u], best); }
@@ -84,6 +91,9 @@ export function guard(g, units, reach = 9) {
     if (d > (u.order && u.order.t === 'attack' ? reach : 3) && (!u.order || u.order.t === 'attack')) g.cmdMove([u], u.post.x, u.post.y, !u.order);
   }
 }
+
+// Off the field without a count of the dead: they withdrew, ran off or went home.
+export const leave = (g, u) => { u.dead = true; g.players[u.owner].pop -= u.def.pop; };
 
 // ---------------------------------------------------------------- goals
 // HOLD OUT for secs seconds. With a spot the clock runs only while your men stand within r of it, and the place is lost when the enemy has had it alone for grace seconds.

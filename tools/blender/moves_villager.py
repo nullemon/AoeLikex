@@ -6,9 +6,10 @@ pauses with the axe behind his shoulder and strikes fast, and pictures shown twi
     python tools/blender/moves_villager.py <outdir> check:villager     how high the tools hang in every frame (nothing may go through the ground)
     python tools/blender/moves_villager.py <outdir> heads:villager     where the load sits on his head, written to the manifest
 """
+import json
 from core import *
 import people
-from people import P, SETS, TIMES, TWIN, STAND, NW, ND, NR, DIE, SHIN, SCALE, lin, C, dyed, on, weave, MAD, CRM, TUR, walk, at
+from people import NOCK, P, SETS, TIMES, TWIN, STAND, NW, ND, NR, DIE, SHIN, SCALE, lin, C, dyed, on, weave, MAD, CRM, TUR, walk, at
 
 V = {}      # movement: (pictures, order in which they are shown)
 
@@ -149,16 +150,39 @@ def haul(i, n):
     return p
 
 
-KEEP = {'walk': (NW, None), 'haul': (NW, haul), 'die': (ND, FALL), 'load': (4, lambda i, n: haul(0, 8)), 'rot': (NR, None)}
+
+# ------------------------------------------------------------------ hunting: a short bow of bamboo, arrows in a tube at his right hip. He goes softly, bent a little, and looks ahead
+def stalk(i, n):
+    p = walk(NW)[i]; s = math.cos(2 * math.pi * i / NW)
+    p.update(sp=13, head=-9, dz=.022, sy=p['sy'] * .5, armL=1, oL=(.20 - .04 * s, .195, .70), vL=(-.7, .7, -.7), ax=(.55, .02, .84)); p['aR'] = (4 + 14 * s, 13, -12); p['eR'] = 34 + 6 * s
+    return p
+
+
+N = of(dict(foot=1, armL=1, armR=1, gL=(.17, .055, 0), gR=(-.16, -.06, 0), tL=12, tR=66, py=-28, dz=.055, sp=9, sy=-22, hy=38, head=-4, oL=(.37, .06, .80), vL=(-.1, .5, -1), oR=(.10, -.10, .80), vR=(-1, -.8, .1), ax=(.26, .08, 1), draw=.5, ikR=1, vQ=(-.9, -1, -.7)))
+free = dict(draw=0, ikR=0)
+mv('shoot', 'bow', [      # the arrow leaves between the third picture and the fourth
+    N(sp=4, sy=-34, hy=54, dz=.05, oL=(.46, .03, .90), ax=(.10, .09, 1), vQ=(-1, -.9, -.2)),
+    N(sp=1, sy=-46, hy=66, x=-.01, oL=(.52, -.01, .955), ax=(.02, .10, 1), draw=1, vQ=(-1, -.8, .2)),
+    N(sp=0, sy=-48, hy=68, x=-.018, oL=(.52, -.01, .965), ax=(.00, .10, 1), draw=1, vQ=(-1, -.8, .2)),
+    N(**free, sp=3, sy=-50, hy=70, x=-.004, oL=(.53, -.01, .945), oR=(-.055, -.155, .93), vR=(-1, -.7, .0), ax=(.20, .10, 1)),
+    N(**free, sp=8, sy=-36, hy=52, dz=.05, oL=(.44, .05, .82), oR=(-.09, -.225, .70), vR=(-1, -.8, .1), ax=(.32, .10, 1), aa=(.25, .02, -1)),
+    N(**free, sp=9, sy=-28, hy=42, dz=.05, oL=(.38, .07, .78), oR=(.06, -.23, .82), vR=(-.8, -1, -.2), ax=(.34, .08, 1), aa=(.55, .05, -.84)),
+    N(**free, sp=12, sy=-18, hy=30, head=6, oL=(.35, .07, .77), oR=(.17, -.10, .85), vR=(-.4, -1, -.2), ax=(.28, .08, 1), aa=(.95, .22, -.10)),
+    N(),
+], list(range(8)))
+mv('aim', 'bow', [N(), N(sp=10, hy=46, dz=.063, x=.006, oL=(.375, .055, .815))], [0, 0, 1, 1])
+
+KEEP = {'stalk': (NW, stalk), 'walk': (NW, None), 'haul': (NW, haul), 'die': (ND, FALL), 'load': (4, lambda i, n: haul(0, 8)), 'rot': (NR, None)}
 SETS['villager'], TWIN['villager'], n0 = [], {}, 0
 LOADS = ('food', 'wood', 'stone', 'iron')
-for k in ('idle', 'idle2', 'idle3', 'walk', 'haul', 'attack', 'mine', 'hoe', 'reap', 'forage', 'build', 'build2', 'guard', 'fight', 'hurt', 'load', 'die', 'rot'):
-    if k in KEEP: c, q = KEEP[k]; SETS['villager'].append((k, c, '', q)); n0 += c; continue
+for k in ('idle', 'idle2', 'idle3', 'walk', 'haul', 'attack', 'mine', 'hoe', 'reap', 'forage', 'build', 'build2', 'guard', 'fight', 'hurt', 'load', 'die', 'rot', 'stalk', 'shoot', 'aim'):      # new ones go to the end, so that pictures already rendered keep their numbers
+    if k in KEEP: c, q = KEEP[k]; SETS['villager'].append((k, c, 'bow' if k == 'stalk' else '', q)); n0 += c; continue
     it, poses, order = V[k]; SETS['villager'].append((k, len(order), it, (lambda ps, od: lambda i, n: ps[od[i]])(poses, order)))
     for i, o in enumerate(order):
         if order.index(o) != i: TWIN['villager'][n0 + i] = n0 + order.index(o)
     n0 += len(order)
-TIMES['villager'] = {**{k: len(V[k][2]) * .17 for k in ('idle', 'idle2', 'idle3')}, 'fight': .75, 'guard': 1.2}
+for k in (4, 3): TWIN['villager'][n0 - k] = n0 - 5      # he waits as the shot ends
+TIMES['villager'] = {**{k: len(V[k][2]) * .17 for k in ('idle', 'idle2', 'idle3')}, 'fight': .75, 'guard': 1.2, 'shoot': .85, 'aim': 1.4}
 
 
 # ------------------------------------------------------------------ his tools and what he works on
@@ -178,6 +202,18 @@ def tools(J):
     g = T['sickle'] = held()      # hansiya: the blade springs from the handle in a half circle
     rod((-.055, 0, 0), (.060, 0, 0), .0125, wood, g); tube([(.060 + .098 * math.sin(R(q)), .078 - .082 * math.cos(R(q)), 0) for q in range(0, 200, 22)], [.009, .012, .013, .0135, .013, .012, .010, .008, .006, .003], edge, g, seg=6)
     g = T['lathi'] = held(); cane(g, -.34, .62, .0140, 7); rod((-.36, 0, 0), (-.31, 0, 0), .017, iron, g); rod((.59, 0, 0), (.635, 0, 0), .018, iron, g); rings(g, -.06, .06, .0165, ('#6b3c1c', '#a56a35'), 6)
+    g = T['bow'] = joint(J['handL'], (0, 0, -.018)); L, Z0 = .43, .085; q = [Vector((x * L, 0, .092 * abs(x) ** 1.7 - .004)) for x in [k / 12 for k in range(-12, 13)]]      # a split bamboo, bent and strung, its grip wound with cord
+    tube([tuple(p) for p in q], [.0165 - .0065 * abs(k / 12 - 1) for k in range(25)], bam, g, seg=8)
+    for k in (2, 7, 17, 22): rod(q[k] - (q[k + 1] - q[k]) * .16, q[k] + (q[k + 1] - q[k]) * .16, .0175, knot, g, seg=8)
+    rings(g, -.045, .045, .0195, ('#6b3c1c', '#a56a35'), 5); J['strings'] = []; fl, shaft = mat('#e9dfc6', .9), mat('#c79a54', .8)
+    for k, z in enumerate((Z0, .24, NOCK)):
+        o = [rod((e * L * .99, 0, Z0), (0, 0, z), .0070, cord, g, seg=5) for e in (-1, 1)]
+        if k: o += [rod((0, 0, z), (0, 0, z - .43), .0062, shaft, g, seg=6), rod((0, 0, z - .43), (0, 0, z - .475), .011, iron, g, .001, seg=6), rod((0, 0, z - .012), (0, 0, z - .062), .0115, fl, g, seg=5)]
+        J['strings'].append(o)
+    g = J['arrow'] = joint(J['handR'], (.012, 0, -.030)); rod((-.10, 0, 0), (.33, 0, 0), .0062, shaft, g, seg=6); rod((.33, 0, 0), (.375, 0, 0), .011, iron, g, .001, seg=6); rod((-.09, 0, 0), (-.035, 0, 0), .0115, fl, g, seg=5)
+    g = T['+quiver'] = joint(J['pel'], (-.050, -.150, -.060)); g.rotation_euler = (R(6), R(-24), 0); rod((0, 0, -.12), (0, 0, .13), .031, bam, g, .034, seg=12)      # one length of thick bamboo at the hip, four arrows in it
+    for z in (-.118, .012, .126): tube(ringpts(.034, .034, z, n=14), .006, knot, g, closed=True, seg=6)
+    for k in range(4): x, y = .016 * math.cos(k * 1.7), .016 * math.sin(k * 1.7); rod((x, y, .10), (x * 1.6, y * 1.6, .235 + .012 * (k % 2)), .0055, shaft, g, seg=5); rod((x * 1.4, y * 1.4, .180), (x * 1.6, y * 1.6, .228), .012, fl, g, seg=5)
     g = T['+sheaf'] = joint(J['body'])      # a bunch of ripe stalks, held a third of the way up
     for k in range(15):
         a = k * 2.4; r = .010 + .0028 * k; x, y = r * math.cos(a), r * math.sin(a); t = 1.75 + .25 * math.sin(k * 5); q = Vector((x * t, y * t, .20 + .03 * math.sin(k * 3)))
@@ -214,7 +250,7 @@ def crown(J): return J['head'].matrix_world @ Vector((-.006, 0, .122))
 def after(J, p, d, anim, i, item):
     """Puts the things that he works on where they belong in this picture."""
     T, face = J['items'], Matrix.Rotation(R(-45 * d), 3, 'Z'); k = V[anim][2][i] if anim in V else -1
-    show = {'reap': ['+sheaf'] if k in SHEAF else [], 'forage': ['+basket'] + ['+fruit'] * (k in FRUIT), 'build': ['+peg'], 'build2': ['+post', '+ropeR', '+ropeL']}.get(anim, [])
+    show = {'reap': ['+sheaf'] if k in SHEAF else [], 'forage': ['+basket'] + ['+fruit'] * (k in FRUIT), 'build': ['+peg'], 'build2': ['+post', '+ropeR', '+ropeL'], 'stalk': ['+quiver'], 'shoot': ['+quiver'], 'aim': ['+quiver']}.get(anim, [])
     only = anim == 'load'
     for o in J['wood']: o.hide_render = True
     for o in J['meshes']: o.visible_camera = not only
@@ -258,10 +294,16 @@ if __name__ == '__main__':
             for f, q in enumerate(people.frames_of('villager')):
                 if q[0] == 'load': z[str(f)][..., 4] = 0
             np.savez_compressed(p, **z)
+    if what == 'add':      # add:<who>:<folder>  <folder> has pictures rendered with FR=; they join those of the whole figure in <outdir>, and the sheet is packed again
+        import pixel_art, shutil
+        who, new = WHAT.split(':')[1:3]; old = json.load(open(os.path.join(pixel_art.SPR, 'manifest.json')))['units'][who].get('heads'); full = os.path.join(new, 'full'); os.makedirs(full, exist_ok=True)
+        for d in range(8):
+            n = '%s_%d.npz' % (who, d); z = dict(np.load(os.path.join(OUT, n))); z.update(np.load(os.path.join(new, n))); lack = [f for f in range(len(people.frames_of(who))) if str(f) not in z and f not in TWIN[who]]; assert not lack, (n, 'has no pictures', lack); np.savez(os.path.join(full, n), **z)
+        pixel_art.OUT = full; pixel_art.assemble(who); manifest(lambda m: m['units'][who].__setitem__('heads', old)); shutil.rmtree(full)
     if what == 'check':
         J = people.soldier('villager')
         for f, (anim, i, n, item, keys) in enumerate(people.frames_of('villager')):
-            if not item or f in TWIN['villager']: continue
+            if not item or item == 'bow' or f in TWIN['villager']: continue
             p = people.frame_pose('villager', anim, i, n, keys); people.apply(J, p, 0, anim, i, item)
             P_ = np.concatenate([J['co'][o.name] @ np.array(o.matrix_world).T for o in J['items'][item].children]); a, b = P_[:, 2].argmin(), P_[:, 0].argmax(); gap = (J['handL'].matrix_world.translation - J['items'][item].matrix_world @ Vector((p['lh'], 0, 0))).length
             print('%-7s %2d low %+.3f at %.2f | reach %.2f at height %.2f | left hand off by %.3f' % (anim, V[anim][2][i], P_[a, 2], P_[a, 0], P_[b, 0], P_[b, 2], gap * p['ikL']))

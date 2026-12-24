@@ -121,6 +121,12 @@ export class Renderer {
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
   ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
 
+  // The royal umbrella over whoever carries it now (js/missions/pratap.js), swaying a little as he rides.
+  umbrella(ctx, e, t) {
+    const m = this.sprites.man.decor.umbrella, img = m && this.sprites.raw[m.file], y = e.sy - this.sprites.unitTop(e.type);
+    if (!img) { this.pennant(ctx, e, t); return; }
+    this.blit(ctx, { img: this.sprites.tint(m.file, e.owner, m.pixel), pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, e.sx + (e.anim === 'walk' ? Math.round(Math.sin(t * 7 + e.id)) : 0), y + 22);
+  }
   // A royal streamer over the heads of kings and princes, so that they are found in a crowd.
   pennant(ctx, e, t) {
     if (this.bits.cells) this.blit(ctx, this.bits.dyed('streamer', Math.floor(t * 9) % 8, e.owner ? 'foe' : 'team'), e.sx, e.sy - this.sprites.unitTop(e.type) + 16);
@@ -263,6 +269,7 @@ export class Renderer {
         if (e.def.hero && !atHero(this, ctx, game, e, game.time, this.sprites.unitTop(e.type)) && e.type !== 'prithviraj') this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
+        if (e.umbrella) this.umbrella(ctx, e, game.time);
       } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.type === 'town' && e.built) atHall(this, ctx, game, e, game.time); }
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
@@ -491,7 +498,8 @@ export class Renderer {
     }
     if (e.type === 'farm' && this.using.field(ctx, e)) { this.scorch(ctx, e); return; }
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
-    this.blit(ctx, (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.type, e.owner, look, e.style), e.sx, e.sy);
+    this.blit(ctx, (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.type, e.owner, look, e.style), e.sx, e.sy);
+    if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
     if (e.type === 'farm') { this.scorch(ctx, e); return; }
     const f = this.changing(e, now) && sp.building(e.type, e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
     if (f) { ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, (was.was && sp.hurt(e, look, was.was)) || f, e.sx, e.sy); ctx.globalAlpha = 1; }
@@ -611,7 +619,7 @@ export class Renderer {
     const wood = [42, 88, 36], bits = this.bits;
     for (let q = 0; q < N * N; q++) {
       const n = map.near[q], t = map.terrain[n];
-      let c = col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
+      let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
       if (!p.explored[n]) continue; // the bare cloth shows
       {
         const occ = map.occ[n];

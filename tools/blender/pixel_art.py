@@ -15,7 +15,7 @@ from mounted import Mounted
 from bury import bury
 
 MOUNTED = ('horseman', 'chariot', 'elephant', 'companion', 'alexander', 'ashoka', 'warelephant', 'cannon', *RIDERS3)
-SW, SH, SAX, SAY = fit(*((420, 380, 200, 250) if 'cannon' in WHAT else (330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka', 'prithviraj')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (232, 168, 112, 108) if any(k in WHAT for k in ('cholaguard', 'matchlockman')) else (192, 168, 92, 108)))
+SW, SH, SAX, SAY = fit(*((330, 300, 158, 196) if 'cannon' in WHAT else (330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka', 'prithviraj')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (232, 168, 112, 108) if any(k in WHAT for k in ('cholaguard', 'matchlockman')) else (192, 168, 92, 108)))
 DIRS = list(range(8))
 AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.97, .91, .79), .12), 4: ((.90, .81, .65), .08)}   # rot frame: tint, greying
 
@@ -93,14 +93,17 @@ def settle(rgb, s, sh, lying):
 
 def assemble(kind):
     """Packs every frame, trimmed to its own size, into one atlas. All directions share one palette, so colours never flicker."""
-    fr = frames_of(kind); raw = {}
-    for d in DIRS:
-        z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d))); raw.update({(d, int(k)): z[k] for k in z.files})
+    fr = frames_of(kind); raw, off = {}, {}; lie = {n for n, (a, i, *_) in enumerate(fr) if a in ('die', 'rot') and (a == 'rot' or i > 3)}
+    for d in DIRS:      # brought to size and trimmed as they are read: whole, all of them would not fit in memory
+        z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d)))
+        for k in z.files:
+            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], int(k) in lie); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
+            raw[d, int(k)] = [c[y:ys.max() + 1, x:xs.max() + 1].copy() for c in v]; off[d, int(k)] = (int(x), int(y))
     same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
-    lie = {n for n, (a, i, *_) in enumerate(fr) if a in ('die', 'rot') and (a == 'rot' or i > 3)}; raw = {k: settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], k[1] in lie) for k, v in raw.items()}; ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
+    ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
     pal = palette_of([v[:2] for v in raw.values()], 72); cut = {}
     for k, v in raw.items():
-        im = sprite(*v, pal); b = im.getchannel('A').getbbox(); cut[k] = (im.crop(b), ax - b[0], ay - b[1])
+        im = sprite(*v, pal); b = im.getchannel('A').getbbox(); x, y = off[k]; im = im.crop(b); b = (b[0] + x, b[1] + y, b[2] + x, b[3] + y); cut[k] = (im, ax - b[0], ay - b[1])
         if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, k, b)
     W = 4096 if sum((v[0].width + 1) * (v[0].height + 1) for v in cut.values()) > 2048 * 3700 else 2048; x = y = row = 0; pos = {}      # no side longer than phones can hold
     top = max(cut[d, 0][2] for d in DIRS) / DENS + 4

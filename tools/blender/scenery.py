@@ -363,6 +363,330 @@ def iron(left=None):
     pebbles(22, paint_iron, .46, .68, (.022, .072))
 
 
+# ------------------------------------------------------------------ wide pictures: the opening, the start screen, the credits
+# Shared by opening.py and pavilion.py. Full-resolution pictures with a true camera, not sprites. Order of use: wide(), camera(), sunlight(), dusk_sky(), models, shoot() for every layer, finish().
+class Net:
+    """Writes shader nodes as formulas: n = Net(tree); a = n.noise(n.pos(), 4); n.mix(a > .5, '#aa0000', '#0000aa'). Numbers, colours (hex) and other nodes may be mixed freely."""
+    def __init__(s, tree): s.t, s.N, s.L = tree, tree.nodes, tree.links
+    def put(s, q, i):
+        if isinstance(q, Sk): s.L.new(q.o, i)
+        elif isinstance(q, str): i.default_value = (*lin(q), 1) if len(i.default_value) == 4 else lin(q)
+        elif isinstance(q, (tuple, list)) and hasattr(i.default_value, '__len__') and len(i.default_value) == 4 and len(q) == 3: i.default_value = (*q, 1)
+        else: i.default_value = q
+    def node(s, kind, out=0, props=None, **inp):
+        n = s.N.new('ShaderNode' + kind)
+        for k, v in (props or {}).items(): setattr(n, k, v)
+        for k, v in inp.items(): s.put(v, n.inputs[int(k[1:])] if k[0] == '_' and k[1:].isdigit() else n.inputs[k.replace('_', ' ')])
+        return Sk(s, n.outputs[out])
+    def m(s, op, *a): return s.node('Math', props={'operation': op}, **{'_%d' % i: q for i, q in enumerate(a)})
+    def v(s, op, *a, out=0):
+        n = s.N.new('ShaderNodeVectorMath'); n.operation = op
+        for i, q in enumerate(a): s.put(q, n.inputs['Scale'] if op == 'SCALE' and i == 1 else n.inputs[i])
+        return Sk(s, n.outputs[1 if op in ('DOT_PRODUCT', 'LENGTH', 'DISTANCE') else 0])
+    def pos(s, kind='Object'): return s.node('TexCoord', kind)      # Object, Generated, Window; in a world Generated is the direction of view
+    def world(s): return s.node('NewGeometry', 'Position')
+    def normal(s): return s.node('NewGeometry', 'Normal')
+    def split(s, p): n = s.N.new('ShaderNodeSeparateXYZ'); s.L.new(p.o, n.inputs[0]); return [Sk(s, o) for o in n.outputs]
+    def vec(s, x, y, z): return s.node('CombineXYZ', _0=x, _1=y, _2=z)
+    def noise(s, p, scale=5., detail=4., rough=.5, twist=0., kind='FBM'):
+        n = s.N.new('ShaderNodeTexNoise'); n.noise_type = kind; s.L.new(p.o, n.inputs['Vector'])
+        for k, q in (('Scale', scale), ('Detail', detail), ('Roughness', rough), ('Distortion', twist)): s.put(q, n.inputs[k])
+        return Sk(s, n.outputs[0])
+    def cells(s, p, scale=5., feature='F1', out='Distance', smooth=1.): n = s.N.new('ShaderNodeTexVoronoi'); n.feature = feature; s.L.new(p.o, n.inputs['Vector']); n.inputs['Scale'].default_value = scale; return Sk(s, n.outputs[out])
+    def step(s, x, a, b, lo=0., hi=1.): return s.node('MapRange', props={'interpolation_type': 'SMOOTHSTEP'}, _0=x, _1=a, _2=b, _3=lo, _4=hi)
+    def mix(s, f, a, b, how='MIX'):
+        n = s.N.new('ShaderNodeMix'); n.data_type = 'RGBA'; n.blend_type = how; s.put(f, n.inputs[0]); c = [i for i in n.inputs if i.type == 'RGBA']; s.put(a, c[0]); s.put(b, c[1]); return Sk(s, next(o for o in n.outputs if o.type == 'RGBA'))
+    def ramp(s, x, *stops):
+        """stops: (place 0 to 1, colour hex or grey number)"""
+        n = s.N.new('ShaderNodeValToRGB'); s.put(x, n.inputs[0]); e = n.color_ramp.elements
+        for i, (p, c) in enumerate(stops): q = e[i] if i < 2 else e.new(p); q.position = p; q.color = (*lin(c), 1) if isinstance(c, str) else (c, c, c, 1)
+        return Sk(s, n.outputs[0])
+    def bump(s, h, dist=.02, strength=1.): return s.node('Bump', _0=strength, Distance=dist, Height=h)
+
+
+class Sk:
+    """One output of a node, with arithmetic."""
+    def __init__(s, n, o): s.n, s.o = n, o
+    def __add__(s, q): return s.n.m('ADD', s, q)
+    def __sub__(s, q): return s.n.m('SUBTRACT', s, q)
+    def __mul__(s, q): return s.n.m('MULTIPLY', s, q)
+    def __truediv__(s, q): return s.n.m('DIVIDE', s, q)
+    def __pow__(s, q): return s.n.m('POWER', s, q)
+    def __gt__(s, q): return s.n.m('GREATER_THAN', s, q)
+    def __lt__(s, q): return s.n.m('LESS_THAN', s, q)
+    def __rsub__(s, q): return s.n.m('SUBTRACT', q, s)
+    __radd__, __rmul__ = __add__, __mul__
+
+
+def paint_of(name, fn, rough=.85, metal=0., spec=.3):
+    """A new surface. fn(net) gives its colour, or a dict of inputs of the Principled shader: {'Base Color': .., 'Roughness': .., 'Normal': ..}."""
+    m = bpy.data.materials.new(name); b = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); n = Net(m.node_tree); r = fn(n); r = r if isinstance(r, dict) else {'Base Color': r}
+    for k, q in {'Roughness': rough, 'Metallic': metal, 'Specular IOR Level': spec, **r}.items(): n.put(q, b.inputs[k])
+    return m
+
+
+def wide(w, h, samples=24):
+    """An empty scene for a full-resolution picture; colours leave it linear (finish() does the rest)."""
+    bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear(); s = bpy.context.scene; r, c = s.render, s.cycles; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = w, h; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces, c.volume_bounces = 5, 2, 2, 3, 24, 0; c.sample_clamp_indirect = 3; c.use_denoising = True; c.use_light_tree = True; r.use_persistent_data = True; r.film_transparent = True
+    s.view_settings.view_transform = 'Standard'; s.world = bpy.data.worlds.new('w'); vl = s.view_layers[0]; vl.use_pass_mist = True; m = s.world.mist_settings; m.use_mist = True; m.start, m.depth, m.falloff = 0, 2000, 'LINEAR'; return s
+
+
+def camera(at, to, lens=35., shift=(0, 0), focus=None, fstop=4.):
+    s = bpy.context.scene; c = bpy.data.cameras.new('c'); c.lens = lens; c.clip_end = 5000; c.clip_start = .05; c.shift_x, c.shift_y = shift; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; o.location = at; o.rotation_euler = (Vector(to) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
+    if focus: c.dof.use_dof = True; c.dof.focus_distance = focus; c.dof.aperture_fstop = fstop
+    bpy.context.view_layer.update(); return o
+
+
+def sunlight(towards, colour='#ffb060', power=5., soft=1.):
+    """towards: from the scene to the sun; colour is light, not paint."""
+    l = bpy.data.lights.new('sun', 'SUN'); l.energy, l.color, l.angle = power, lin(colour), R(soft); o = bpy.data.objects.new('sun', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = Vector(towards).to_track_quat('Z', 'Y').to_euler(); return o
+
+
+def shoot(path, shown, sky=False, samples=None):
+    """Renders only `shown` (objects); everything else stays invisible but still casts its shadow and light. Returns light (h, w, 4), premultiplied and linear, and the distance from the camera (h, w)."""
+    import OpenEXR
+    s = bpy.context.scene; on = {o.name for o in shown}; n = s.cycles.samples
+    for o in s.objects:
+        if o.type == 'MESH': o.visible_camera = o.name in on
+    s.render.film_transparent = not sky; s.cycles.samples = samples or n; f = s.render.image_settings; f.media_type = 'MULTI_LAYER_IMAGE'; f.file_format = 'OPEN_EXR_MULTILAYER'; f.color_depth = '16'; s.render.filepath = path; bpy.ops.render.render(write_still=True); s.cycles.samples = n
+    ch = {k: c for p in OpenEXR.File(path, separate_channels=True).parts for k, c in p.channels.items()}; g = lambda e: next(np.asarray(c.pixels, np.float32) for k, c in ch.items() if k.endswith(e)); a, m = np.dstack([g('Combined.' + k) for k in 'RGBA']), g('Mist.Z'); k = a[..., 3]; return a, np.where(k > .004, np.clip((m - (1 - k)) / np.maximum(k, .004), 0, 1), 1) * 2000      # at an edge the empty part counts as endlessly far: taken out
+
+
+def rays(w, h):
+    """Direction of view of every pixel, in the world, unit length; and where the camera stands."""
+    c = bpy.context.scene.camera; m = np.array(c.matrix_world); f = c.data.view_frame(scene=bpy.context.scene); (x1, y1, z), (x0, y0, _) = f[0], f[2]; X, Y = np.meshgrid(x0 + (x1 - x0) * (np.arange(w) + .5) / w, y1 + (y0 - y1) * (np.arange(h) + .5) / h); d = np.stack([X, Y, np.full_like(X, z)], -1); d /= np.linalg.norm(d, axis=-1, keepdims=True); return d @ m[:3, :3].T, m[:3, 3]
+
+
+def air(a, dist, sun, near, away, thick=.012, low=0., fall=6., start=0., most=1., glow=5.):
+    """Haze over a picture from shoot(). thick: how fast it closes with distance; low: extra haze lying on the ground, thinning out over `fall` units of height; near / away: its colour towards the sun and away from it (linear)."""
+    h, w = dist.shape; d, eye = rays(w, h); t = np.maximum(dist - start, 0); z = d[..., 2] * dist / fall; z0 = max(0, eye[2]) / fall; e = np.where(np.abs(z) < 1e-3, 1, -np.expm1(-np.clip(z, -8, 40)) / np.where(np.abs(z) < 1e-3, 1, z)) * math.exp(-z0); k = np.minimum(1 - np.exp(-t * (thick + low * e)), most)[..., None]
+    s = np.clip(d @ np.array(Vector(sun).normalized()), 0, 1)[..., None]; g = s ** glow; c = np.array(near) * g + np.array(away) * (1 - g); out = a.copy(); out[..., :3] = a[..., :3] * (1 - k) + c * k * a[..., 3:]; return out
+
+
+def over(back, front): return np.concatenate([front[..., :3] + back[..., :3] * (1 - front[..., 3:]), front[..., 3:] + back[..., 3:] * (1 - front[..., 3:])], -1)
+
+
+def finish(rgb, expose=1., bloom=.10, warm=0., vivid=1.06, fade=.0, edge=.25, grain=.006, blackpoint=.004):
+    """From linear light to the finished picture (h, w, 3) 0 to 255: glow round the bright parts, a film-like curve, a little grain, darker corners."""
+    from scipy.ndimage import gaussian_filter as G
+    h, w = rgb.shape[:2]; x = np.maximum(rgb[..., :3] * expose - blackpoint, 0); hot = np.minimum(x, 12.)
+    if bloom: x = x * (1 - bloom) + bloom * sum(np.dstack([G(hot[..., i], w * q) for i in range(3)]) * k for q, k in ((.004, .35), (.018, .35), (.07, .30)))
+    M = np.array([[.59719, .35458, .04823], [.07600, .90834, .01566], [.02840, .13383, .83777]]); M2 = np.array([[1.60475, -.53108, -.07367], [-.10208, 1.10813, -.00605], [-.00327, -.07276, 1.07602]])      # the usual fitted film curve
+    y = x @ M.T; y = (y * (y + .0245786) - .000090537) / (y * (.983729 * y + .4329510) + .238081); y = np.clip(y @ M2.T, 0, 1); L = y @ np.array([.2126, .7152, .0722]); y = np.clip(L[..., None] + (y - L[..., None]) * vivid, 0, 1); y = y * (1 + np.array([.06, 0, -.08]) * warm)
+    Y, X = np.mgrid[0:h, 0:w]; r = np.hypot((X / w - .5) * 1.0, (Y / h - .5) * .8); y = y * (1 - edge * np.clip((r - .25) / .45, 0, 1) ** 1.6)[..., None]; s = np.where(y <= .0031308, y * 12.92, 1.055 * np.maximum(y, 1e-6) ** (1 / 2.4) - .055); s = fade + s * (1 - fade); return np.clip(s + np.random.default_rng(1).normal(0, grain, (h, w, 1)), 0, 1) * 255
+
+
+# ================================================================== the big pictures: intro, start screen, credits (opening.py, pavilion.py, credits.py)
+# Full-resolution scenes, not sprites. Here 1 unit = 1 metre, +Y is away from the eye, Z up. In order: grand(), eye(), sky(), then models, then haze() last.
+class Nodes:
+    """Short hand for shader graphs. n = Nodes(tree); n.math('MULTIPLY', a, b); every call returns the output socket; a, b may be sockets or numbers."""
+    def __init__(s, tree): s.t = tree; s.N, s.L = tree.nodes, tree.links
+    def node(s, kind, out=0, props=None, **ins):
+        o = s.N.new('ShaderNode' + kind); [setattr(o, k, v) for k, v in (props or {}).items()]
+        for k, v in ins.items(): s.put(o.inputs[int(k[1:])] if k[0] == '_' else o.inputs[k], v)
+        return o.outputs[out]
+    def put(s, sock, v):
+        if hasattr(v, 'links'): s.L.new(v, sock)
+        else: sock.default_value = v
+    def math(s, op, a, b=0., c=0., clamp=False): return s.node('Math', 0, dict(operation=op, use_clamp=clamp), _0=a, _1=b, _2=c)
+    def vec(s, op, a, b=(0, 0, 0), k=None):
+        o = s.N.new('ShaderNodeVectorMath'); o.operation = op; s.put(o.inputs[0], a); s.put(o.inputs[1], b)
+        if k is not None: s.put(o.inputs['Scale'], k)
+        return o.outputs['Value' if op in ('DOT_PRODUCT', 'LENGTH', 'DISTANCE') else 'Vector']
+    def mix(s, f, a, b):
+        o = s.N.new('ShaderNodeMix'); o.data_type = 'RGBA'; c = lambda v: lin4(v) if isinstance(v, (str, tuple, list)) else v
+        s.put(o.inputs[0], f); s.put(o.inputs[6], c(a)); s.put(o.inputs[7], c(b)); return o.outputs[2]
+    def ramp(s, f, stops):
+        """stops: (place 0..1, '#colour' or grey value), ..."""
+        o = s.N.new('ShaderNodeValToRGB'); s.put(o.inputs[0], f); e = o.color_ramp.elements
+        while len(e) < len(stops): e.new(.5)
+        for q, (p, c) in zip(e, stops): q.position = p; q.color = lin4(c)
+        return o.outputs[0]
+    def noise(s, at, scale, detail=5, rough=.55, warp=0.): return s.node('TexNoise', 0, None, Vector=at, Scale=scale, Detail=detail, Roughness=rough, Distortion=warp)
+    def xyz(s, v): o = s.N.new('ShaderNodeSeparateXYZ'); s.put(o.inputs[0], v); return o.outputs
+    def comb(s, x, y, z): return s.node('CombineXYZ', 0, None, X=x, Y=y, Z=z)
+    def step(s, a, b, v): return s.node('MapRange', 0, dict(interpolation_type='SMOOTHSTEP'), _0=v, _1=a, _2=b)
+
+
+def lin4(c, k=1.): return (*[q * k for q in (lin(c) if isinstance(c, str) else (c,) * 3 if isinstance(c, (int, float)) else c)][:3], 1)
+
+
+VIEW = {}      # what sky() and haze() must agree on: sun direction, colours, place of the eye
+
+
+def grand(w, h, samples=24, look='AgX - Medium High Contrast', exposure=0., clear=False):
+    """Empty scene for a full-resolution picture: Cycles, denoised. clear=True leaves the background transparent, for a layer."""
+    bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear(); s = bpy.context.scene; r, c = s.render, s.cycles; r.engine = 'CYCLES'
+    c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 2; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False; c.debug_use_compact_bvh = True
+    r.film_transparent = clear; r.resolution_x, r.resolution_y = w, h; r.image_settings.color_mode = 'RGBA' if clear else 'RGB'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('THREADS', 2))
+    s.view_settings.view_transform = 'AgX'; s.view_settings.look = look; s.view_settings.exposure = exposure; return s
+
+
+def eye(at, half, rise, w, h, near=.05):
+    """Camera that looks level along +Y, so that upright things stay upright. half: how far one sees to each side at distance 1; rise: share of the picture above the horizon."""
+    cam = bpy.data.cameras.new('eye'); o = bpy.data.objects.new('eye', cam); s = bpy.context.scene; s.collection.objects.link(o); s.camera = o; o.location = at; o.rotation_euler = (R(90), 0, 0)
+    cam.sensor_fit = 'HORIZONTAL'; cam.sensor_width = 36; cam.lens = 18 / half; cam.shift_y = (rise - .5) * h / w; cam.clip_start, cam.clip_end = near, 60000; VIEW['eye'] = Vector(at); return o
+
+
+def sky(az, el, power=5., colour='#ffd09a', zenith='#4a5f8c', middle='#c3a59a', low='#f6c27c', glow='#ffb04a', cloud=.5, lit='#ffd9a0', shade_='#8a6f86', strength=1., soft=1.2, seed=0., stars=0.):
+    """Sun and painted sky. az: degrees to the right of straight ahead (90 = from the right, 180 = from behind); el: height of the sun. cloud 0..1. Returns the sun lamp."""
+    d = Vector((math.sin(R(az)) * math.cos(R(el)), math.cos(R(az)) * math.cos(R(el)), math.sin(R(el)))); VIEW.update(sun=d, glow=glow, low=low); s = bpy.context.scene
+    l = bpy.data.lights.new('sun', 'SUN'); l.energy, l.color, l.angle = power, lin(colour), R(soft); o = bpy.data.objects.new('sun', l); s.collection.objects.link(o); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    w = bpy.data.worlds.new('sky'); s.world = w; w.use_nodes = True; w.node_tree.nodes.clear(); n = Nodes(w.node_tree); v = n.vec('NORMALIZE', n.node('TexCoord', 0)); x, y, z = n.xyz(v); up = n.math('MAXIMUM', z, 0.)
+    base = n.ramp(up, [(0, low), (.10, n and middle), (.42, zenith), (1, shade_hex(zenith, .55))]); c = n.math('MAXIMUM', n.vec('DOT_PRODUCT', v, tuple(d)), 0.)
+    g = n.math('ADD', n.math('MULTIPLY', n.math('POWER', c, 7.), .55), n.math('MULTIPLY', n.math('POWER', c, 120.), 1.6)); g = n.math('ADD', g, n.math('MULTIPLY', n.math('POWER', c, 2500.), 14.))
+    if cloud:
+        k = n.math('DIVIDE', 1., n.math('ADD', up, .16)); at = n.comb(n.math('ADD', n.math('MULTIPLY', x, k), seed), n.math('MULTIPLY', n.math('MULTIPLY', y, k), 1.7), seed)
+        a = n.noise(at, 1.15, 8, .58, .5); b = n.noise(n.vec('ADD', at, tuple(q * .16 for q in (d.x, d.y, 0))), 1.15, 8, .58, .5); m = n.step(.62 - .30 * cloud, .86 - .30 * cloud, a); m = n.math('MULTIPLY', m, n.step(0., .07, up))
+        side = n.math('ADD', n.math('MULTIPLY', n.math('SUBTRACT', a, b), 3.2), .45, clamp=True); side = n.math('ADD', side, n.math('MULTIPLY', n.math('POWER', c, 3.), .45), clamp=True); base = n.mix(n.math('MULTIPLY', m, .92), base, n.mix(side, shade_, lit))
+    col = n.vec('ADD', base, n.vec('SCALE', lin4(glow)[:3], k=g))
+    if stars: q = n.node('TexVoronoi', 0, None, Vector=v, Scale=160.); col = n.vec('ADD', col, n.vec('SCALE', (1, 1, 1), k=n.math('MULTIPLY', n.math('LESS_THAN', q, .045), n.math('MULTIPLY', n.noise(v, 60), stars))))
+    b = n.node('Background', 0, None, Color=col, Strength=strength); out = n.N.new('ShaderNodeOutputWorld'); n.L.new(b, out.inputs[0]); return o
+
+
+def shade_hex(c, k): return tuple(q * k for q in (lin(c) if isinstance(c, str) else c))
+
+
+def haze(reach=900., colour='#b9a7a6', sunny='#ffc987', start=20., low=0., tall=60., thick=2.5, strength=1., only=None, skip=()):
+    """Air between the eye and the far things, put into every material: call it last. reach: distance at which about two thirds of a thing are lost;
+    low, tall, thick: mist lying on the valley floor (height of the floor, how high it reaches, how much denser it is there). skip: names of materials left clear."""
+    d = VIEW['sun']
+    for m in list(bpy.data.materials):
+        if not m.use_nodes or m.get('aired') or (only and m not in only) or m.name in skip: continue
+        n = Nodes(m.node_tree); out = next((q for q in n.N if q.type == 'OUTPUT_MATERIAL' and q.is_active_output), None)
+        if not out or not out.inputs[0].links: continue
+        m['aired'] = 1; S = out.inputs[0].links[0].from_socket; p = n.node('NewGeometry', 0); away = n.vec('SUBTRACT', p, tuple(VIEW['eye'])); L = n.vec('LENGTH', away); z = n.xyz(p)[2]
+        dens = n.math('ADD', 1., n.math('MULTIPLY', thick, n.math('EXPONENT', n.math('MULTIPLY', n.math('MAXIMUM', n.math('SUBTRACT', z, low), 0.), -1. / tall))))
+        f = n.math('SUBTRACT', 1., n.math('EXPONENT', n.math('MULTIPLY', n.math('MULTIPLY', n.math('MAXIMUM', n.math('SUBTRACT', L, start), 0.), -1. / reach), dens)))
+        lp = n.N.new('ShaderNodeLightPath'); f = n.math('MULTIPLY', f, n.math('SUBTRACT', 1., lp.outputs['Is Diffuse Ray'])); c = n.math('POWER', n.math('MAXIMUM', n.vec('DOT_PRODUCT', n.vec('NORMALIZE', away), tuple(d)), 0.), 3.)
+        e = n.node('Emission', 0, None, Color=n.mix(c, colour, sunny), Strength=strength); mx = n.N.new('ShaderNodeMixShader'); n.L.new(f, mx.inputs[0]); n.L.new(S, mx.inputs[1]); n.L.new(e, mx.inputs[2]); n.L.new(mx.outputs[0], out.inputs[0])
+
+
+def weathered(name, col, dark='#2a1a12', pale=None, size=1., rough=.85, bump=.5, vcol=False, moss=0., spots=.35, wet=0., crack=.0):
+    """Old stone, plaster or earth for things near the eye: cloudy colour, grain, dirt in hollows, rubbed edges (needs a fine mesh), stains, moss on top. size: metres of one large blotch. vcol: colour from the mesh attribute 'col', col then tints it."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); at = n.node('NewGeometry', 0); k = 1. / size; geo = n.N.new('ShaderNodeNewGeometry')
+    a, f, g = n.noise(at, 1.4 * k, 6, .6, .3), n.noise(at, 9 * k, 6, .65), n.noise(at, 70 * k, 4, .7); base = n.node('Attribute', 0, dict(attribute_name='col')) if vcol else None
+    c = n.vec('SCALE', n.vec('MULTIPLY', base, lin4(col)[:3]) if vcol else lin4(col)[:3], k=n.math('ADD', .55, n.math('ADD', n.math('MULTIPLY', a, .55), n.math('MULTIPLY', g, .35))))
+    c = n.mix(n.math('MULTIPLY', n.step(.52, .72, f), spots), c, dark); pt = geo.outputs['Pointiness']; c = n.mix(n.math('MULTIPLY', n.step(.50, .42, pt), .75), c, dark)
+    if pale: c = n.mix(n.math('MULTIPLY', n.step(.52, .60, n.math('ADD', pt, n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .08))), .7), c, pale)
+    if moss: c = n.mix(n.math('MULTIPLY', n.math('MULTIPLY', n.step(.2, .8, n.xyz(geo.outputs['Normal'])[2]), n.step(.45, .62, a)), moss), c, '#4a5426')
+    h = n.math('ADD', n.math('MULTIPLY', f, .7), n.math('MULTIPLY', g, .35))
+    if crack: v = n.node('TexVoronoi', 0, dict(feature='DISTANCE_TO_EDGE'), Vector=n.vec('ADD', at, n.vec('SCALE', n.node('TexNoise', 1, None, Vector=at, Scale=3 * k), k=.35 * size)), Scale=1.1 * k); e = n.step(.0, .012, v); h = n.math('ADD', h, n.math('MULTIPLY', e, crack)); c = n.mix(n.math('MULTIPLY', n.math('SUBTRACT', 1., e), .6 * min(1, crack)), c, dark)
+    n.put(b.inputs['Base Color'], c); n.put(b.inputs['Roughness'], n.math('SUBTRACT', rough, n.math('MULTIPLY', n.step(.4, .7, a), wet))); bp = n.N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .02 * size; n.put(bp.inputs['Height'], h); n.L.new(bp.outputs[0], b.inputs['Normal']); return m
+
+
+def surface(X, Y, Z, m, col=None, closed=False, keep=None, smooth=True):
+    """Fast mesh from grids of points (rows, columns); col: rows x columns x 3 linear colours; closed: the last column joins the first; keep: which points exist."""
+    r, c = X.shape; v = np.stack([X, Y, Z], -1).reshape(-1, 3).astype(np.float32); i = np.arange(r * c).reshape(r, c); j = np.concatenate([i, i[:, :1]], 1) if closed else i; q = np.stack([j[:-1, :-1], j[:-1, 1:], j[1:, 1:], j[1:, :-1]], -1).reshape(-1, 4)
+    if keep is not None: k = keep.ravel(); q = q[k[q].all(1)]
+    me = bpy.data.meshes.new('surface'); me.vertices.add(len(v)); me.vertices.foreach_set('co', v.ravel()); me.loops.add(q.size); me.loops.foreach_set('vertex_index', q.ravel().astype(np.int32)); me.polygons.add(len(q)); me.polygons.foreach_set('loop_start', np.arange(0, q.size, 4, dtype=np.int32)); me.polygons.foreach_set('use_smooth', np.full(len(q), smooth)); me.update(calc_edges=True)
+    if col is not None: me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.concatenate([col, np.ones((r, c, 1))], -1).astype(np.float32).ravel())
+    me.materials.append(m); o = bpy.data.objects.new('surface', me); bpy.context.scene.collection.objects.link(o); return o
+
+
+def water(z, m_deep='#12302f', wave=1., calm=.06, size=20000., long=1., at=(0, 0)):
+    """River or tank: a mirror broken by two sizes of ripples. wave: metres of the longer ripple; long: how far they are drawn out sideways."""
+    m = bpy.data.materials.new('water'); m.use_nodes = True; n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); p = n.vec('MULTIPLY', n.node('NewGeometry', 0), (1. / wave / long, 1. / wave, 0))
+    h = n.math('ADD', n.noise(p, .8, 3, .5, .4), n.math('MULTIPLY', n.noise(p, 3.1, 4, .6), .35)); patch = n.step(.42, .62, n.noise(n.vec('MULTIPLY', p, (.035, .06, 1)), 1., 3))
+    n.put(b.inputs['Base Color'], lin4(m_deep)); n.put(b.inputs['Roughness'], n.math('ADD', calm, n.math('MULTIPLY', patch, .10))); b.inputs['IOR'].default_value = 1.33; bp = n.N.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = .10 * wave; n.put(bp.inputs['Strength'], n.math('ADD', .25, n.math('MULTIPLY', patch, .5))); n.put(bp.inputs['Height'], h); n.L.new(bp.outputs[0], b.inputs['Normal'])
+    s = size; return mesh([(at[0] - s, at[1] - s, z), (at[0] + s, at[1] - s, z), (at[0] + s, at[1] + s, z), (at[0] - s, at[1] + s, z)], [(0, 1, 2, 3)], m)
+
+
+def leafage(name='leaf', col='#4d6a24', glow='#a8b040'):
+    """Leaves that let the light through; the colour is multiplied by the attribute 'col'."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); a = n.node('Attribute', 0, dict(attribute_name='col')); r = n.node('ObjectInfo', 'Random'); k = n.math('ADD', .7, n.math('MULTIPLY', r, .6)); q = lambda c: n.vec('SCALE', n.vec('MULTIPLY', a, lin4(c)[:3]), k=k)
+    mx = n.N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .38; n.L.new(n.node('BsdfDiffuse', 0, None, Color=q(col)), mx.inputs[1]); n.L.new(n.node('BsdfTranslucent', 0, None, Color=q(glow)), mx.inputs[2]); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(mx.outputs[0], o.inputs[0]); return m
+
+
+def crown(kind='round', seed=0, leaves=2600, leaf=.34, m=None, wood='#3d2c20'):
+    """One tree about 10 m high as a mesh to be set many times with grove(). kind: round (mango, neem), wide (banyan), tall (ashoka), palm."""
+    g = np.random.default_rng(seed); m = m or bpy.data.materials.get('leaf') or leafage(); v, f, c = [], [], []
+    def card(p, d, side, l, w, k):
+        i = len(v); a, b, e = p, p + d * l * .5, p + d * l; v.extend([a, b + side * w, e, b - side * w]); f.append((i, i + 1, i + 2, i + 3)); c.extend([(k,) * 3] * 4)
+    if kind == 'palm':
+        top = Vector((g.uniform(-.6, .6), g.uniform(-.6, .6), 9.6)); trunk = [Vector((top.x * (t ** 2), top.y * (t ** 2), top.z * t)) for t in np.linspace(0, 1, 8)]
+        for i in range(17):
+            az, el = i * 2.4, R(70 - i * 6.4); P = [top]; dd = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
+            for q in range(9): dd = (dd + Vector((0, 0, -.16))).normalized(); P.append(P[-1] + dd * .42)
+            sd = Vector((-math.sin(az), math.cos(az), 0))
+            for q in range(1, 9):
+                for e in (-1, 1):
+                    for h in (0, .5): p = P[q].lerp(P[q - 1], h); card(p, (sd * e + (P[q] - P[q - 1]).normalized() * .7 + Vector((0, 0, -.35))).normalized(), (P[q] - P[q - 1]).normalized(), 1.05 * math.sin(math.pi * (q + 1) / 11) + .2, .07, .7 + .5 * g.random())
+        r = .17
+    else:
+        W, H0, H1, nb = dict(round=(3.6, 3.0, 9.0, 15), wide=(5.8, 3.4, 9.0, 22), tall=(1.7, 1.4, 11.0, 13))[kind]; blobs = []
+        for i in range(nb): a, t = i * 2.4, (i + .5) / nb; rad = W * math.sin(math.pi * (.16 + .74 * t)) * g.uniform(.45, .85); blobs.append((Vector((rad * math.cos(a), rad * math.sin(a), H0 + (H1 - H0) * t)), W * g.uniform(.30, .46)))
+        for i in range(leaves):
+            q, rr = blobs[i % nb]; d = Vector(g.standard_normal(3)).normalized(); p = q + Vector((d.x, d.y, d.z * .72)) * rr * g.uniform(.72, 1.05); l = (d + Vector(g.standard_normal(3)) * .55 + Vector((0, 0, -.35))).normalized(); card(p, l, l.cross(Vector(g.standard_normal(3))).normalized(), leaf * g.uniform(.8, 1.6), leaf * .36, (.55 + .45 * max(0, d.z * .5 + .5)) * g.uniform(.75, 1.25))
+        trunk = [Vector((0, 0, 0)), Vector((.1, 0, H0 * .6)), Vector((.0, .1, H0 * 1.25)), Vector((0, 0, (H0 + H1) / 2))]; r = W * .085
+    n = len(f); T_ = trunk
+    for i, p in enumerate(T_): v.extend([p + Vector((math.cos(a), math.sin(a), 0)) * r * (1.25 - .7 * i / len(T_)) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]); c.extend([(1, 1, 1)] * 8)
+    s = len(v) - 8 * len(T_); f += [(s + i * 8 + k, s + i * 8 + (k + 1) % 8, s + i * 8 + 8 + (k + 1) % 8, s + i * 8 + 8 + k) for i in range(len(T_) - 1) for k in range(8)]
+    o = mesh(v, f, m, cols=c, smooth=False); o.data.materials.append(mat(wood, .95)); [setattr(p, 'material_index', 1) for p in list(o.data.polygons)[n:]]; me = o.data; bpy.data.objects.remove(o); return me
+
+
+def grove(kinds, spots, seed=1, size=(.8, 1.25)):
+    """Sets trees from crown() at spots (x, y, z), each turned and sized its own way."""
+    g = random.Random(seed); C = bpy.context.scene.collection
+    for p in spots: o = bpy.data.objects.new('tree', g.choice(kinds)); o.location = p; k = g.uniform(*size); o.scale = (k * g.uniform(.9, 1.1), k * g.uniform(.9, 1.1), k); o.rotation_euler = (0, 0, g.uniform(0, 6.28)); C.objects.link(o)
+
+
+class Town:
+    """Far houses, walls and towers gathered in one mesh: t = Town(); t.house(...); t.wall(...); t.tower(...); t.done(). Sizes in metres, plain enough for a distance of 150 m and more."""
+    def __init__(s, seed=1): s.v, s.f, s.c, s.k = [], [], [], []; s.g = random.Random(seed)
+    def add(s, pts, faces, col, kind=0): i = len(s.v); s.v += [tuple(p) for p in pts]; s.c += [col] * len(pts); s.f += [tuple(i + q for q in f) for f in faces]; s.k += [kind] * len(faces)
+    def box(s, x, y, z, w, d, h, col, turn=0., kind=0, taper=1.):
+        c, q = math.cos(turn), math.sin(turn); P = [(x + (a * w * c - b * d * q) / 2 * k, y + (a * w * q + b * d * c) / 2 * k, z + e * h) for e, k in ((0, 1.), (1, taper)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; s.add(P, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], col, kind)
+    def lathe(s, x, y, z, rings, col, seg=12, kind=0):
+        P = [(x + r * math.cos(2 * math.pi * k / seg), y + r * math.sin(2 * math.pi * k / seg), z + h) for h, r in rings for k in range(seg)]; s.add(P, [(i * seg + k, i * seg + (k + 1) % seg, i * seg + seg + (k + 1) % seg, i * seg + seg + k) for i in range(len(rings) - 1) for k in range(seg)] + [tuple(range(len(P) - seg, len(P)))], col, kind)
+    def tone(s, cols): c, k = lin(s.g.choice(cols)), s.g.uniform(.82, 1.12); return tuple(q * k for q in c)
+    def kiosk(s, x, y, z, r, cols=('#c9a184',), top=('#e8dccb',)):
+        """Chhatri: four posts, a broad eave, a ribbed cap."""
+        c = s.tone(cols); [s.box(x + a * r * .8, y + b * r * .8, z, r * .22, r * .22, r * 1.7, c) for a in (-1, 1) for b in (-1, 1)]; s.box(x, y, z + r * 1.7, r * 2.9, r * 2.9, r * .16, c); s.lathe(x, y, z + r * 1.86, [(0, r * .95), (r * .35, r * 1.02), (r * .8, r * .78), (r * 1.1, r * .36), (r * 1.3, r * .06), (r * 1.7, r * .03)], s.tone(top), 12)
+    def house(s, x, y, z, w, d, h, turn=0., cols=('#c98f68', '#d6a67c', '#b87a58', '#e0bf98', '#cda488'), lamps=.05, roof=True):
+        """Flat-roofed town house: parapet, rows of windows on the four sides, a room or kiosk on the roof, now and then an awning. lamps: share of lit windows."""
+        g = s.g; c = s.tone(cols); dk = tuple(q * .10 for q in c); s.box(x, y, z - 6, w, d, h + 6, c, turn); ca, sa = math.cos(turn), math.sin(turn); T = lambda u, v: (x + u * ca - v * sa, y + u * sa + v * ca); rim = tuple(min(1, q * 1.2) for q in c)
+        s.box(x, y, z + h, w * 1.05, d * 1.05, .35, rim, turn); s.box(x, y, z + h + .35, w * .98, d * .98, .75, c, turn); fl = max(1, int(h / 3.1))
+        for side in range(4):
+            L, o = ((w, d) if side % 2 == 0 else (d, w)); n = max(1, int(L / 2.3)); a = turn + side * math.pi / 2; cu, su = math.cos(a), math.sin(a)
+            for i in range(fl):
+                for j in range(n):
+                    if g.random() < .14: continue
+                    u = (j + .5) / n * L - L / 2; on = g.random() < lamps; ww, hh = .85, (1.5 if i else 1.9); px, py = x + u * cu + (o / 2 + .03) * su, y + u * su - (o / 2 + .03) * cu; zz = z + i * 3.1 + (.9 if i else .1)
+                    s.add([(px + e * ww / 2 * cu, py + e * ww / 2 * su, zz + f) for e, f in ((-1, 0), (1, 0), (1, hh), (0, hh + .35), (-1, hh))], [(0, 1, 2, 3, 4)], lin('#ffb25a') if on else dk, 1 if on else 0)
+                    if g.random() < .13: s.box(px + .5 * su, py - .5 * cu, zz + hh + .25, 1.9, 1.1, .12, lin(g.choice(('#a5261c', '#c98a2a', '#2f5d6a', '#a5261c', '#d8c49a'))), a)
+                if i: s.box(x + (o / 2 + .12) * su, y - (o / 2 + .12) * cu, z + i * 3.1 + .25, L, .3, .16, rim, a)
+        if roof:
+            q = g.random(); u, v = g.uniform(-.2, .2) * w, g.uniform(-.2, .2) * d
+            if q < .45: s.box(*T(u, v), z + h + .3, w * .45, d * .45, 2.8, c, turn); s.box(*T(u, v), z + h + 3.1, w * .52, d * .52, .3, rim, turn)
+            elif q < .72: s.kiosk(*T(u, v), z + h + .4, min(w, d) * .2)
+    def wall(s, P, z, h, t=2.2, cols=('#b0694c', '#a85f45', '#ba7658'), merlon=1.1):
+        """Battlemented wall along the points P (x, y) or (x, y, foot)."""
+        for a, b in zip(P, P[1:]):
+            za, zb = (a[2] if len(a) > 2 else z), (b[2] if len(b) > 2 else z); L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(1, round(L / (merlon * 1.6))); an = math.atan2(b[1] - a[1], b[0] - a[0])
+            for i in range(n): u = (i + .5) / n; x, y, f = a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, za + (zb - za) * u; c = s.tone(cols); s.box(x, y, f - 10, L / n * 1.04, t, h + 10, tuple(q * .97 for q in c), an); s.box(x, y, f + h, L / n * 1.04, t * 1.2, .35, tuple(q * 1.15 for q in c), an); s.box(x, y, f + h + .3, merlon, t * .4, merlon * 1.35, c, an, taper=.72)
+    def tower(s, x, y, z, r, h, cols=('#b0694c', '#a85f45'), kiosk=True):
+        c = s.tone(cols); s.lathe(x, y, z - 10, [(0, r * 1.2), (10, r * 1.16), (10 + h * .7, r), (10 + h * .72, r * 1.08), (10 + h * .76, r * 1.08), (10 + h * .8, r), (10 + h * .9, r * 1.12), (10 + h, r * 1.12)], c, 18); n = 14
+        for k in range(n): a = 2 * math.pi * k / n; s.box(x + r * 1.05 * math.cos(a), y + r * 1.05 * math.sin(a), z + h, r * .30, r * .16, r * .42, c, a + math.pi / 2, taper=.7)
+        if kiosk: s.lathe(x, y, z + h, [(0, r * .8), (r * .25, r * .8)], c, 12); s.kiosk(x, y, z + h + r * .25, r * .55)
+    def done(s, name='town', lamp=6.):
+        me = bpy.data.meshes.new(name); me.from_pydata(s.v, [], s.f); me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.array([(*c, 1) for c in s.c], np.float32).ravel()); me.materials.append(weathered(name + '_wall', '#ffffff', '#4a3226', None, 7., .92, .25, True, 0, .22)); m = bpy.data.materials.new(name + '_lamps'); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(n.node('Emission', 0, None, Color=n.node('Attribute', 0, dict(attribute_name='col')), Strength=lamp), o.inputs[0]); me.materials.append(m)
+        me.polygons.foreach_set('material_index', s.k); me.update(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+
+
+def red_cloth(col='#b3221a'):
+    """The player's magenta becomes a dyed cloth in everything built so far."""
+    c = lin4(col)
+    for k, m in list(MATS.items()):
+        if k[0] == TEAM: next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = c; [setattr(q.inputs[0], 'default_value', c[:3]) for q in m.node_tree.nodes if q.type == 'VECT_MATH']
+
+
+def snap(path):
+    """Renders the scene to a png and says how long it took."""
+    import time, resource; t = time.time(); s = bpy.context.scene; print('memory', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB', flush=True); s.render.filepath = path; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('snap', os.path.basename(path), round(time.time() - t), 's', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB')
+
+
 T = dict(node=True, side=170, colours=48)
 KINDS = {'tree0': dict(T, fn=sal, up=200), 'tree1': dict(T, fn=banyan, up=190), 'tree2': dict(T, fn=palmyra, up=200), 'tree3': dict(T, fn=mango), 'tree4': dict(T, fn=sal, up=200, seed=21), 'tree5': dict(T, fn=banyan, up=190, seed=33), 'berry': dict(T, fn=bush),
          'tree6': dict(T, fn=bamboo, up=190), 'tree7': dict(T, fn=lambda: bamboo(20, 2.3), up=190, seed=9), 'tree8': dict(T, fn=peepal, up=200, side=190), 'tree9': dict(T, fn=neem, up=180), 'tree10': dict(T, fn=palash, up=170),

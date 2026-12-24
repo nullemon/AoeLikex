@@ -29,6 +29,8 @@ const CROPS = {
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 7, 128, 114],
   rajput: [2, 0, 82, 52], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, 0, 84, 52], prithviraj: [2, 0, 88, 54],
+  supplycart: [0, 0, 74, 100],
+  matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 
@@ -44,6 +46,10 @@ export class Sprites {
 
   async load(onProgress) {
     this.man = await (await fetch(BASE + 'manifest.json')).json();
+    // things of the battles whose own pictures are not there yet borrow a still one from the sights of the land
+    const D = this.man.decor, still = (m) => ({ file: m.file, pixel: m.pixel, dirs: [0, 1, 2, 3, 4, 5, 6, 7], anims: { idle: [0, 1] }, frames: Array(8).fill([0, 0, m.w, m.h, m.ax, m.ay]), top: 40 });
+    for (const k in UNITS) if (!this.man.units[k] && D[UNITS[k].sight]) this.man.units[k] = still(D[UNITS[k].sight]);
+    for (const k in BUILDINGS) if (!this.man.buildings[k] && D[BUILDINGS[k].sight]) this.man.buildings[k] = D[BUILDINGS[k].sight];
     for (let n = 0; n < 2; n++) for (const k in UNITS) if (!this.man.units[k]) this.man.units[k] = this.man.units[UNITS[k].art || (UNITS[k].cls === 'cav' ? 'horseman' : 'spearman')];
     if (!this.man.units.villagerw) this.man.units.villagerw = this.man.units.villager;
     const files = new Set(), later = new Set(), sheets = (k) => this.man.units[k].files || [this.man.units[k].file];
@@ -163,17 +169,20 @@ export class Sprites {
   // several idle frames, and for villagers hoe and fight. "times" in the manifest gives an animation's length in seconds.
   unitFrame(type, owner, dir, anim, t, speed = 2.3, u = null, now = 0) {
     let m = this.man.units[type];
+    const bow = u && u.type === 'villager' && u.order && u.order.bow && anim !== 'die'; // out hunting with his bow
+    if (bow && !m.anims.shoot) m = this.man.units.archer; // until the villagers' own pictures of it are there
     if (!(m.files || [m.file]).every((f) => this.raw[f])) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // still loading
     let flip = false, d = dir;
     if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
     const row = m.dirs.indexOf(d);
-    let name = anim;
+    let name = u && u.left && m.anims.left ? 'left' : anim; // a cart whose oxen have run off
     if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
     else if (WORK[anim]) name = m.anims[WORK[anim]] ? WORK[anim] : (anim === 'hoe' || anim === 'reap') && m.anims.forage ? 'forage' : 'attack';
     const times = m.times || {}, id = u ? u.id : 0;
     if (anim === 'attack') {
       if (m.anims.fight) name = 'fight'; else if (m.anims.attack2 && u && (u.blow + id) % 2) name = 'attack2';
-      if (t >= (times[name] || 0.55)) { name = m.anims.guard ? 'guard' : 'idle'; t -= times.attack || 0.55; }
+      const long = times[bow && m.anims.shoot ? 'shoot' : name];
+      if (t >= (long || 0.55)) { name = m.anims.guard ? 'guard' : 'idle'; t -= times.attack || 0.55; }
     }
     if (anim === 'guard' && !m.anims.guard) name = 'idle';
     const laden = u && u.carry && u.carry.n >= 1 && m.heads; // a load on his head
@@ -181,11 +190,12 @@ export class Sprites {
     else if (laden && anim === 'walk') name = 'haul';
     else if (name === 'idle' && m.anims.idle3 && !laden && id % 3 && (t > 2 || now < 9)) name = 'idle' + (id % 3 + 1); // men at rest do not all stand alike
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
+    const own = bow && m.anims.shoot && { fight: 'shoot', guard: 'aim', walk: 'stalk', haul: 'stalk' }[name]; if (own) name = own;
     const [start, count] = m.anims[name] || m.anims.idle;
     let f = 0;
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
-    else if (name.startsWith('idle') || name === 'guard') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / (times[name] || (name === 'guard' ? 1.2 : 2.8))) * count) % count;
+    else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / (times[name] || (name === 'guard' ? 1.2 : 2.8))) * count) % count;
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7)) % count;
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));

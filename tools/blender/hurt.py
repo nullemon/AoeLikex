@@ -124,13 +124,15 @@ def sooty(age=1):
         if i.links: nt.links.new(i.links[0].from_socket, A)
         else: A.default_value = i.default_value
         nt.links.new(a.outputs['Fac'], mx.inputs[0]); nt.links.new([q for q in mx.outputs if q.type == 'RGBA'][0], i)
+        ro = b.inputs['Roughness']          # burnt stone is dull: polished, it would mirror the sun as a white patch
+        if not ro.links and ro.default_value < .9: v = nt.nodes.new('ShaderNodeMapRange'); v.inputs[3].default_value = ro.default_value; v.inputs[4].default_value = .95; nt.links.new(a.outputs['Fac'], v.inputs[0]); nt.links.new(v.outputs[0], ro)
 
 
 # ------------------------------------------------------------------ where the damage is
 RIGHT, UP, VIEW = np.array([.70711, .70711, 0]), np.array([-.35355, .35355, .86603]), np.array([-.61237, .61237, -.5])
 WALLY, ROOFY = {'body', 'skin', 'core', 'dark'}, {'roof'}
 # what the rules get wrong: box (x0, x1, y0, y1) the roofed part of the plot, corner (sign of x, sign of y), base (height the wall keeps there), r (reach), hole (x, y, z), size of the hole
-SPEC = {'market': dict(box=(-1.4, 1.2, .5, 1.35)), 'market_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'market_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'market_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'elephantpen': dict(box=(-1.3, 1.52, .35, 1.7)), 'elephantpen_a2': dict(box=(-1.2, 1.66, .23, 1.73)), 'elephantpen_a3': dict(box=(-1.2, 1.66, .25, 1.75)), 'elephantpen_a4': dict(box=(-1.2, 1.66, .25, 1.75)), 'range': dict(box=(-1.45, .02, -.95, 1.15)), 'range_a3': dict(box=(-1.2, .55, .15, 1.2))}
+SPEC = {'tower_a2': dict(r=.36), 'market': dict(box=(-1.4, 1.2, .5, 1.35)), 'market_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'market_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'market_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'elephantpen': dict(box=(-1.3, 1.52, .35, 1.7)), 'elephantpen_a2': dict(box=(-1.2, 1.66, .23, 1.73)), 'elephantpen_a3': dict(box=(-1.2, 1.66, .25, 1.75)), 'elephantpen_a4': dict(box=(-1.2, 1.66, .25, 1.75)), 'range': dict(box=(-1.45, .02, -.95, 1.15)), 'range_a3': dict(box=(-1.2, .55, .15, 1.2))}
 
 
 def spec(k): return SPEC.get(WHAT.replace('_open', '').replace('gate_y', 'gate_x'), {}).get(k)
@@ -223,6 +225,7 @@ def suffer(ts, eye, pl, k, rg):
         ext = t.hi - t.lo; c = (t.hi + t.lo) / 2; big = ext.max(1) > .34; late = t.cl == 'late'; roof = np.isin(t.cl, ['roof', 'gable']); drop = np.zeros(len(c), bool); Hc = br.H(c[:, 0], c[:, 1]) if br else np.full(len(c), 99.); X0, X1, Y0, Y1 = box
         yard = np.maximum(np.maximum(X0 - c[:, 0], c[:, 0] - X1), np.maximum(Y0 - c[:, 1], c[:, 1] - Y1)) > .27; yard &= ~roof & (t.cl != 'skin') & (ext.max(1) < 1.4); Hc[yard] = 99.           # what stands before the house is not under the falling corner
         if k == 2 and WHAT.startswith(('stable', 'elephantpen')) and flown & set(' '.join(t.tag[:1]).split()): drop[:] = True         # the animals have been let go
+        if not drop.any() and WHAT.startswith(('stable', 'elephantpen')) and flown & set(' '.join(t.tag[:1]).split()): continue          # a living animal is not cut like a wall
         drop |= ~big & (c[:, 2] > Hc)
         drop |= np.array(['creeper' in q for q in t.tag])         # burnt or torn off with what it held to
         if br: # hanging things whose wall is gone
@@ -296,10 +299,12 @@ def settle(ts, br, hole, lost):
         if hole is not None: near |= np.linalg.norm(v - hole.p, axis=1) < hole.r * 1.7
         i = np.where(used & near)[0]
         if len(i):
-            P.append(v[i]); I.append(base + t.lab[i]); firm = np.zeros(n, bool); firm[t.lab[used & (~near | (v[:, 2] < .16))]] = True; seeds.append(base + np.where(firm)[0]); own += [(t, base, n)]
+            P.append(v[i]); I.append(base + t.lab[i]); firm = np.zeros(n, bool); firm[t.lab[used & (~near | (v[:, 2] < .16))]] = True; firm |= (t.cl != 'roof') & (t.lo[:, 2] < .34) & (t.hi[:, 2] < .5);          # low things, such as water in a basin, lie on something
+            seeds.append(base + np.where(firm)[0]); own += [(t, base, n)]
         base += n
     if not P: return
-    P, I = np.concatenate(P), np.concatenate(I); pr = cKDTree(P).query_pairs(.085, output_type='ndarray'); a, b = I[pr[:, 0]], I[pr[:, 1]]; sd = np.concatenate(seeds); a, b = np.concatenate([a, 0 * sd]), np.concatenate([b, sd])
+    P, I = np.concatenate(P), np.concatenate(I); q = np.unique(np.concatenate([np.floor(P / .025).astype(int), I[:, None]], 1), axis=0, return_index=True)[1]; P, I = P[q], I[q]          # one point of a piece in each small cell: all pairs would fill the memory
+    pr = cKDTree(P).query_pairs(.085, output_type='ndarray'); a, b = I[pr[:, 0]], I[pr[:, 1]]; sd = np.concatenate(seeds); a, b = np.concatenate([a, 0 * sd]), np.concatenate([b, sd])
     lab = connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(base, base)), directed=False)[1]; here = np.zeros(base, bool); here[I] = True; n_ = 0
     for t, b0, n in own:
         loose = here[b0:b0 + n] & (lab[b0:b0 + n] != lab[0])
@@ -322,7 +327,7 @@ def soot(ts, eye, pl, k, hole, scar, br):
     S = []
     if scar: S.append((scar.p, scar.r * (1.5 if k == 2 else 1.25), .95 if k == 2 else .85))
     if br: S.append((np.array([*br.c, br.base + .3]), br.r * (1.5 if k == 2 else 1.3), .85 if k == 2 else .6))
-    if br and k == 2 and WHAT not in SHEETS: X0, X1, Y0, Y1 = pl['box']; S.append((np.array([(X0 + X1) / 2 * .5 + br.c[0] * .5, (Y0 + Y1) / 2 * .5 + br.c[1] * .5, br.base + (.75 if pl['hole'] is None else .5 * (pl['hole'][0][2] - br.base))]), 1.15 * max(X1 - X0, Y1 - Y0) * .6, 1.05))        # the rooms inside are burnt out
+    if br and k == 2 and WHAT not in SHEETS and not WHAT.startswith('gate'): X0, X1, Y0, Y1 = pl['box']; S.append((np.array([(X0 + X1) / 2 * .5 + br.c[0] * .5, (Y0 + Y1) / 2 * .5 + br.c[1] * .5, br.base + (.75 if pl['hole'] is None else .5 * (pl['hole'][0][2] - br.base))]), 1.15 * max(X1 - X0, Y1 - Y0) * .6, 1.05))        # the rooms inside are burnt out
     dark = [(t.hi[i] + t.lo[i]) / 2 + np.array([0, 0, (t.hi[i] - t.lo[i])[2] / 2]) for t in ts for i in np.where(t.cl == 'dark')[0] if (t.hi[i] - t.lo[i]).max() < 1.4]; dark = [p for p in dark if (lambda e: e and np.linalg.norm(e[0] - p) < .3)(eye.near(p + np.array([.02, -.02, -.08])))]
     rs = np.random.default_rng(5); rs.shuffle(dark); S += [(p, .42 if k == 1 else .6, .75 if k == 1 else .95) for p in dark[:2 if k == 1 else 4]]
     p = eye.p[np.isin(eye.cl, list(WALLY | ROOFY))]; S += [(q, .34 + .3 * rs.random(), .6 if k == 1 else .8) for q in p[rs.integers(0, len(p), 2 if k == 1 else 5)]]

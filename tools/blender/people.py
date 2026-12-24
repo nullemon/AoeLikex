@@ -876,11 +876,12 @@ def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
         if p['arm' + sd] > .5: bpy.context.view_layer.update(); reach(J, sd, J['body'].matrix_world @ Vector(p['o' + sd]), face @ Vector(p['v' + sd]))
     if p['ax'] != (0, 0, 0) and p['loose'] < .5:      # point the weapon or tool exactly, whatever the arm does
         bpy.context.view_layer.update()
-        ha = J['handL' if J['kind'] == 'archer' else 'handR']; x = (Vector(p['ax']) + Vector((0, CANT if J['kind'] == 'archer' else 0, 0))).normalized()
-        if J['kind'] == 'archer': z = Vector((-1, 0, 0))
+        hunter = J['kind'] == 'villager' and item == 'bow'; bowman = J['kind'] == 'archer' or hunter
+        ha = J['handL' if bowman else 'handR']; x = (Vector(p['ax']) + Vector((0, (.55 if d in (1, 5) else 0) if hunter else CANT if bowman else 0, 0))).normalized()
+        if bowman: z = Vector((-1, 0, 0))
         else: z = face.inverted() @ (ha.parent.matrix_world.to_3x3().normalized() @ Vector((0, 0, 1)))       # the fist stays in line with the forearm
         if abs(z.dot(x)) > .9: z = Vector((-x.z, 0, x.x)) if x.x > 0 else Vector((x.z, 0, -x.x))
-        if J['kind'] == 'villager': z = -Vector(p['ed']) if any(p['ed']) else Vector((-x.z, 0, x.x))                   # the cutting edge leads the swing
+        if J['kind'] == 'villager' and not hunter: z = -Vector(p['ed']) if any(p['ed']) else Vector((-x.z, 0, x.x))                   # the cutting edge leads the swing
         if J['kind'] == 'villager' and item: J['items'][item].location.x = -p['sl']
         y = z.cross(x).normalized(); z = x.cross(y)
         ha.rotation_euler = (ha.parent.matrix_world.to_3x3().normalized().inverted() @ face @ Matrix((x, y, z)).transposed()).to_euler()
@@ -903,7 +904,7 @@ def apply(J, p, d, anim='idle', i=0, item='', seat=None, at=None):
     for o in J['arrow'].children if J.get('arrow') else (): o.hide_render = not any(p['aa']) or rot >= 3
     for n, g in J['items'].items():
         for o in g.children: o.hide_render = loose or n != item or rot >= 3
-    if J['strings'] and not loose:
+    if J['strings'] and not loose and (J['kind'] != 'villager' or item == 'bow'):
         q = 0 if p['draw'] < .25 else 1 if p['draw'] < .75 else 2
         for k, st in enumerate(J['strings']):
             for o in st: o.hide_render = k != q

@@ -61,11 +61,12 @@ export class AI {
     const threat = this.threat(blds, vills);
     const goal = this.goal(town, blds, pending, vills.length, army.length);
     // a wonder is paid from plenty: while the army is thin, or the enemy's own wonder stands, soldiers come first
-    const keep = goal && !threat && army.length >= (goal === 'wonder' ? 12 : 3) && !this.target() ? { ...price(goal) } : {};
+    const keep = goal && !threat && army.length >= (goal === 'wonder' ? this.host() : 3) && !this.target() ? { ...price(goal) } : {};
     if (!g.mission && p.age >= 2 && g.time > this.cfg.wonder * 0.6 && !g.wonderOf(me) && army.length >= 6) keep.iron = Math.max(keep.iron || 0, price('wonder').iron); // the ore runs out: the wonder's part is laid by in time
 
     if (vills.length < this.cfg.villagers && town.type === 'town' && town.queue.length < 2) g.cmdTrain(town, 'villager');
     this.assign(vills, blds, town, pending, goal);
+    this.saving = goal === 'wonder'; // then it stays at home and does not wear itself out in small raids
     this.trade(goal, p);
     if (goal && g.canAfford(me, price(goal))) {
       if (goal === 'storehouse') this.buildStore(town, vills, blds.some((b) => b.type === 'storehouse') ? 'iron' : 'wood', blds.filter((b) => b.type === 'storehouse').length > 1 ? this.farOre(town, blds) : null);
@@ -140,8 +141,10 @@ export class AI {
     if (g.mission || p.age < BUILDINGS.wonder.age || g.time < this.cfg.wonder || vc < this.cfg.villagers * 0.7 || g.wonderOf(me) || g.advancing(me)) return false;
     if (Object.keys(price('wonder')).some((r) => p.res[r] < price('wonder')[r] && this.lost(r))) return false;
     const army = g.ents.filter((e) => e.owner === me && e.kind === 'unit' && !e.dead && e.type !== 'villager'), foes = Object.values(this.known).filter((k) => k !== 'villager').length;
-    return army.length >= 10 && army.length >= foes;
+    return army.length >= this.host() && army.length >= foes;
   }
+  // the army it wants to have before it thinks of a wonder
+  host() { return Math.min(10, Math.ceil(this.cfg.waveMax * 0.45)); }
   // Damaged buildings are mended once the fighting is over, the hall and the wonder's guards first.
   mend(blds, vills) {
     const g = this.g, hurt = blds.filter((b) => b.built && !b.def.passive && b.type !== 'farm' && b.hp < b.maxHp * 0.75 && g.time - (b.lastHit || -99) > 10).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
@@ -232,7 +235,7 @@ export class AI {
     const full = p.pop >= POP_CAP - 3 ? Math.ceil(this.wave * 0.5) : this.wave;
     const mark = this.target(), own = g.wonderOf(me), many = cfg.nerve ? 12 : 8;
     const late = mark && mark.built && mark.count < 100; // the last moment: whoever there is
-    const need = mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten ? Math.min(6, this.wave) : full; // its own wonder is not left alone
+    const need = mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving ? Math.min(6, this.wave) : full; // its own wonder is not left alone
     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : 60)) {
       this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
       this.wave = Math.min(cfg.waveMax, this.wave + cfg.waveGrow);

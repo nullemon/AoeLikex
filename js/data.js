@@ -183,6 +183,78 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2.5 },
     desc: 'Leads your van from the back of his elephant.',
   },
+  // ---- the campaign of Maharana Pratap (js/missions/pratap.js). The people wear the clothes of others until their own are drawn.
+  pratap: {
+    name: 'Maharana Pratap', art: 'rajput', hp: 820, atk: 19, armor: 4, range: 0.8, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: neither he nor his horse is seen dying
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'You, Rana of Mewar, lance in hand. If you fall, all is lost. Wounds heal slowly away from the fight.',
+  },
+  hakimkhan: {
+    name: 'Hakim Khan Sur', art: 'ghuridlancer', hp: 400, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'An Afghan of the house of Sur. He leads your first line against the Mughals.',
+  },
+  ramshah: {
+    name: 'Ramshah Tomar', art: 'rajput', hp: 380, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 7, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Heir to the lost throne of Gwalior, long a guest of Mewar. He leads the right wing, with his three sons.',
+  },
+  jhala: {
+    name: 'The Jhala Chief', art: 'rajput', hp: 440, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Leads the left wing. Some books call him Bida, others Man Singh.',
+  },
+  ranapunja: {
+    name: 'Rana Punja', art: 'archer', hp: 260, atk: 13, armor: 1, range: 6.5, cooldown: 1.6, speed: 2.6, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.44, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'Chief of Panarwa in the hills. The Bhil bowmen follow him.',
+  },
+  amarsingh: {
+    name: 'Prince Amar Singh', art: 'horseman', hp: 640, atk: 17, armor: 3, range: 0.8, cooldown: 1.4, speed: 3.7, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Eldest son of Pratap. If he falls, the battle is lost.',
+  },
+  bhamashah: {
+    name: 'Bhamashah', art: 'horseman', hp: 340, atk: 14, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Minister of Mewar, a Jain. He gave his fortune for a new army, and he fights in it.',
+  },
+  mansingh: {
+    name: 'Man Singh of Amber', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'A Rajput prince and Akbar’s general, 25 years old. He knows how you fight.',
+  },
+  mujahidbeg: {
+    name: 'Mujahid Beg', art: 'ghuridlancer', hp: 480, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 7, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Officer of the post at Mohi. The emperor trusted him with the plain.',
+  },
+  bhil: {
+    name: 'Bhil Archer', art: 'archer', hp: 42, atk: 7, range: 6.5, cooldown: 1.8, speed: 2.7, los: 9, pop: 1,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'Man of the hills, quick on his feet. He knows every path and every tree.',
+  },
+  mughalhorse: {
+    name: 'Imperial Horseman', art: 'ghuridlancer', hp: 120, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.4, los: 6, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.7 },
+    desc: 'Horseman of the emperor’s army, well armed and well paid.',
+  },
+  mughalbow: {
+    name: 'Imperial Horse Archer', art: 'ghuridarcher', hp: 78, atk: 8, range: 5, cooldown: 1.8, speed: 3.5, los: 8, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'Shoots from the saddle. Ride him down.',
+  },
+  // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
+  supplycart: {
+    name: 'Supply Cart', sight: 'cart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 0.8, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1,
+    desc: 'Grain for the camp. Beat its guards and ride up to it: the driver runs, the oxen run off, and the sacks are yours.',
+  },
+  carter: {
+    name: 'Cart Driver', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 2.4, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+    desc: 'Unarmed. He is paid to drive, not to die. Let him run.',
+  },
 };
 
 export const BUILDINGS = {
@@ -245,6 +317,11 @@ export const BUILDINGS = {
     cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
     desc: 'Opens for your own people and stays shut for the enemy until it is broken. Can take the place of a stretch of wall.',
   },
+  // only in battles: a fire to call for help. lit is set on it by the battle, and nobody can break it
+  beacon: {
+    name: 'Beacon', sight: 'lamp', size: 1, hp: 200, cost: {}, time: 10, los: 2, armor: 9, passive: true,
+    desc: 'Dry wood on a stone platform. Once it burns, everyone within a day’s ride knows.',
+  },
   // sacred: nobody can harm it. Finished, it must stand for count seconds, and its side wins. Enemy soldiers who hold the ground around it alone stop the count.
   wonder: {
     name: 'Great Stupa', names: { 3: 'Great Temple', 4: 'Garden Palace' }, age: 2, size: 6, hp: 4000, cost: { food: 1000, wood: 1000, stone: 900, iron: 300 }, time: 840, los: 9, armor: 9,
@@ -262,7 +339,7 @@ export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;
-export const faceOf = (u) => (u.type === 'villager' && u.order && u.order.bow ? 'archer' : woman(u) ? 'villagerw' : u.type);
+export const faceOf = (u) => (woman(u) ? 'villagerw' : u.type);
 
 // Resource nodes placed on the map.
 export const NODES = {
