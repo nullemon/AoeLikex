@@ -115,3 +115,4 @@ python3 tools/blender/grow.py render-out/moss/wild town_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild barracks_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild stable_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild range_fall
+python3 tools/blender/grow.py render-out/moss/wild storehouse_a3_fall
