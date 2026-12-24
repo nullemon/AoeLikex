@@ -238,3 +238,5 @@ h1 { font-family: var(--display); font-weight: 400; font-size: clamp(42px, 9vw, 
   .sheet.small { padding: 6px 20px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .bar i { transition: none; } }
+/* ---------- a battle's goals and the messages share a narrow screen */
+@media (max-width: 860px) { #tasks { font-size: 12.5px; padding: 3px 8px 4px; } #hud:has(#tasks:not([hidden])) #toasts { top: 142px; } }
