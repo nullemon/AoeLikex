@@ -120,3 +120,4 @@ python3 tools/blender/grow.py render-out/moss/wild storehouse_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a2_fall
 python3 tools/blender/grow.py render-out/moss/grow wonder_a4
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_fall
+python3 tools/blender/rise.py render-out/rise3b gate_x_a3
