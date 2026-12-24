@@ -2,7 +2,7 @@
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
-import { AGES, PLAYERS } from './data.js';
+import { AGES, PLAYERS, LANDS, wear } from './data.js';
 import { Sprites } from './sprites.js';
 import { Renderer } from './render.js';
 import { Input } from './input.js';
@@ -16,7 +16,7 @@ const $ = (id) => document.getElementById(id);
 const STEP = 1 / 30;
 
 const app = {
-  game: null, ai: null, paused: true, difficulty: 'standard', play: null, startAge: 1,
+  game: null, ai: null, paused: true, difficulty: 'standard', play: null, startAge: 1, size: 100, cloth: 0,
   view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false },
   sprites: new Sprites(),
   audio: new Audio(),
@@ -25,10 +25,12 @@ const app = {
   start(saved) {
     const seed = +new URLSearchParams(location.search).get('seed') || Math.floor(Math.random() * 1e6) + 1;
     if (saved) {
-      ({ game: this.game, ai: this.ai } = thaw(saved.text));
+      const back = thaw(saved.text);
+      this.game = back.game; this.ai = back.ai; this.dress(...back.cloth);
       this.difficulty = this.game.difficulty; this.play = this.game.mission ? this.game.mission.id : null;
     } else {
-      this.game = new Game({ seed, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge });
+      this.dress(this.cloth);
+      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge });
       this.ai = this.play ? null : new AI(this.game, 1); // the enemy of a battle follows the battle's own plan
     }
     const mission = this.game.mission;
@@ -41,7 +43,7 @@ const app = {
     this.acc = 0;
     for (const id of ['screen-start', 'screen-end', 'screen-menu']) $(id).hidden = true;
     $('hud').hidden = false;
-    this.renderer.resize();
+    this.renderer.resize(); this.renderer.fit(this.game);
     this.lastAlarm = -99;
     const R = this.renderer;
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
@@ -52,6 +54,13 @@ const app = {
     this.ui.dirty = true;
 
     this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : 'Gather food and wood, build houses, then raise an army. Kosala lies across the river.');
+  },
+  // The two sides put on their colours; pictures dyed in other ones are thrown away.
+  dress(mine, foe) {
+    const was = PLAYERS.map((p) => p.color).join();
+    wear(mine, foe);
+    if (was === PLAYERS.map((p) => p.color).join()) return;
+    this.sprites.tinted.clear(); this.sprites.frames.clear(); this.sprites.icons.clear(); this.renderer.bits.made.clear();
   },
   // Kept by itself every minute and whenever the page is left; a finished match is not kept.
   autosave() {
@@ -192,6 +201,15 @@ for (const b of document.querySelectorAll('[data-play]')) {
     for (const o of document.querySelectorAll('[data-play]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
   });
 }
+// open match: how wide the land is; colour: worn in battles too. Both are remembered for the next visit.
+const choice = (name, all, set) => {
+  const buttons = [...document.querySelectorAll(`[data-${name}]`)], press = (v) => { set(v); for (const o of buttons) o.setAttribute('aria-pressed', +o.dataset[name] === v ? 'true' : 'false'); };
+  let v = NaN; try { v = parseInt(localStorage.getItem('age-of-india-' + name), 10); } catch (e) { /* storage unavailable */ }
+  if (all.includes(v)) press(v);
+  for (const b of buttons) b.addEventListener('click', () => { press(+b.dataset[name]); try { localStorage.setItem('age-of-india-' + name, b.dataset[name]); } catch (e) { /* storage unavailable */ } });
+};
+choice('size', LANDS, (v) => { app.size = v; });
+choice('colour', [0, 1, 2, 3, 4, 5, 6, 7], (v) => { app.cloth = v; if (!app.game) app.dress(v); });
 for (const b of document.querySelectorAll('[data-age]')) { // open match: the age both kingdoms start in
   b.addEventListener('click', () => {
     app.startAge = +b.dataset.age;

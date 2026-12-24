@@ -45,11 +45,11 @@ export class GameMap {
   generate(seed) {
     const N = this.size, rnd = mulberry32(seed);
     const used = new Uint8Array(N * N);
-    const fords = this.land.fords || [-40, 0, 40];
+    const wide = N / 72, fords = this.land.fords || (N > 110 ? [-84, -42, 0, 42, 84] : N > 80 ? [-62, -31, 0, 31, 62] : [-40, 0, 40]);
     // Terrain: a river across the middle with three fords.
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = this.idx(i, j), d = i + j - (N - 1), w = i - j;
-      const centre = 2.2 * Math.sin(w * 0.13) + 1.2 * Math.sin(w * 0.31 + 1);
+      const centre = 2.2 * Math.sin(w * 0.13) + 1.2 * Math.sin(w * 0.31 + 1) + (N > 80 ? 4 * Math.sin(w * 0.055 + seed % 6) : 0);
       const off = Math.abs(d - centre);
       this.variant[k] = Math.floor(rnd() * 256);
       if (this.land.dry && off <= 3.2) { // the bed of a stream that has no water in this season
@@ -64,7 +64,7 @@ export class GameMap {
         this.terrain[k] = T_GRASS;
       }
     }
-    const base = { x: N - 15, y: N - 15 };
+    const inset = N > 110 ? 24 : N > 80 ? 19 : 15, base = { x: N - inset, y: N - inset };
     this.starts = [base, { x: N - 1 - base.x, y: N - 1 - base.y }];
     const mirror = (i, j) => [N - 1 - i, N - 1 - j];
     const free = (i, j) => this.inside(i, j) && !used[this.idx(i, j)];
@@ -111,18 +111,18 @@ export class GameMap {
     blob('tree', ...ring(9.5, a0 + 5.1), 28);
     blob('tree', ...ring(10.5, a0 + 2.0), 22);
     // The wider map: forests, extra mines and groves on this side, mirrored to the other.
-    for (let n = 0; n < 26; n++) {
+    for (let n = 0; n < Math.round(26 * wide * wide); n++) {
       const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N);
       if (i + j < N + 3 || nearBase(i, j, 11)) continue;
       blob('tree', i, j, 14 + Math.floor(rnd() * 26));
     }
-    for (let n = 0; n < 7; n++) {
+    for (let n = 0; n < Math.round(7 * wide * wide); n++) {
       const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N);
       if (i + j < N + 4 || nearBase(i, j, 13)) continue;
       blob(['stone', 'iron', 'berry'][n % 3], i, j, 4 + Math.floor(rnd() * 2));
     }
     // Sprinkle dirt for variety.
-    for (let n = 0; n < 60; n++) {
+    for (let n = 0; n < Math.round(60 * wide * wide); n++) {
       const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N), r = 1 + rnd() * 2.5;
       for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
         if (Math.hypot(x, y) < r && this.inside(i + x, j + y) && this.terrain[this.idx(i + x, j + y)] === T_GRASS) {

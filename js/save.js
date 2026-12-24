@@ -1,5 +1,5 @@
 // Saving and loading. A saved game is plain text in the browser's own storage; nothing leaves the device.
-import { UNITS, BUILDINGS, NODES } from './data.js';
+import { UNITS, BUILDINGS, NODES, PLAYERS } from './data.js';
 import { Game } from './game.js';
 import { AI } from './ai.js';
 
@@ -20,7 +20,7 @@ const unpack = (text, flags) => {
 export function freeze(game, ai) {
   const ents = game.ents.filter((e) => !e.dead).map(({ def, sx, sy, z, ...rest }) => rest);
   return JSON.stringify({
-    v: VERSION, at: Date.now(), seed: game.seed, difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
+    v: VERSION, at: Date.now(), seed: game.seed, size: game.map.size, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
     time: game.time, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v));
@@ -29,7 +29,7 @@ export function freeze(game, ai) {
 export function thaw(text) {
   const s = JSON.parse(text);
   if (s.v !== VERSION) throw new Error('made by another version of the game');
-  const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s });
+  const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s, size: s.size });
   for (const e of s.ents) {
     e.def = DEFS[e.kind][e.type]; e.dead = false;
     game.ents.push(e); game.byId.set(e.id, e);
@@ -42,7 +42,7 @@ export function thaw(text) {
   game.updateFog();
   let ai = null;
   if (s.ai) { ai = new AI(game, 1); ai.restore(s.ai); }
-  return { game, ai };
+  return { game, ai, cloth: s.cloth || [0, 1] };
 }
 
 // slots: 'auto' is written by itself every minute and when the page is left, 'mine' by the Save button

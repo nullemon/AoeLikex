@@ -23,6 +23,7 @@ export class Renderer {
     this.mini = minimap;
     this.mctx = minimap.getContext('2d');
     this.sprites = sprites;
+    this.N = MAP_SIZE; // tiles along one side of the land being drawn
     this.cam = { x: 0, y: 0, zoom: 1 };
     this.vw = 1; this.vh = 1; this.dpr = 1;
     this.fog = document.createElement('canvas');
@@ -36,6 +37,15 @@ export class Renderer {
     this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
     this.resize();
+  }
+
+  // The land of another match can have another size.
+  fit(game) {
+    if (this.N === game.map.size) return;
+    this.N = game.map.size;
+    this.fog.width = this.fog.height = this.N + 4;
+    this.miniBase.width = this.miniBase.height = this.N;
+    this.fogVersion = -1; this.miniT = 0;
   }
 
   resize() {
@@ -59,7 +69,7 @@ export class Renderer {
   }
   clampCam() {
     const [wx, wy] = toWorld(this.cam.x, this.cam.y);
-    const cx = Math.max(0, Math.min(MAP_SIZE, wx)), cy = Math.max(0, Math.min(MAP_SIZE, wy));
+    const cx = Math.max(0, Math.min(this.N, wx)), cy = Math.max(0, Math.min(this.N, wy));
     if (cx !== wx || cy !== wy) [this.cam.x, this.cam.y] = toScreen(cx, cy);
   }
   // canvas (CSS px) -> world tile coordinates
@@ -118,7 +128,7 @@ export class Renderer {
 
   draw(game, view, alpha, dt) {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
-    this.game = game;
+    this.game = game; this.fit(game);
     this.sprites.ages = game.players.map((p) => p.age); this.sprites.trees = flora(map).tree; this.sprites.across = map.size;
     this.glideZoom(dt);
     this.clampCam();
@@ -230,7 +240,7 @@ export class Renderer {
       while (seen < sights.length && sights[seen].sy <= e.z) this.sight(ctx, sights[seen++], game.time);
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
-        const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed);
+        const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed, e, game.time);
         if (e.def.hero && e.type !== 'prithviraj') this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
@@ -297,7 +307,7 @@ export class Renderer {
     }
 
     this.miniT -= dt;
-    if (this.miniT <= 0) { this.miniT = 0.2; this.drawMinimap(game); }
+    if (this.miniT <= 0) { this.miniT = 0.2; this.drawMinimap(game, view); }
   }
 
   // A hard-edged mask, one map pixel larger than the piece: anti-aliased edges would leave faint lines between the pieces.
@@ -407,7 +417,7 @@ export class Renderer {
   // How the neighbours of a piece of wall stand, which decides its picture (see sprites.js).
   joins(game, i, j, owner, more) {
     let m = 0;
-    for (const [bit, x, y] of [[1, i - 1, j], [2, i + 1, j], [4, i, j - 1], [8, i, j + 1]]) if (game.wallAt(x, y, owner) || (more && more.has(y * MAP_SIZE + x))) m |= bit;
+    for (const [bit, x, y] of [[1, i - 1, j], [2, i + 1, j], [4, i, j - 1], [8, i, j + 1]]) if (game.wallAt(x, y, owner) || (more && more.has(y * this.N + x))) m |= bit;
     return m;
   }
   // The leaves stand open while somebody of its own side is near.
@@ -494,7 +504,7 @@ export class Renderer {
 
   updateFog(game) {
     this.fogVersion = game.fogVersion;
-    const N = MAP_SIZE, p = game.players[0];
+    const N = this.N, p = game.players[0];
     const id = this.fogCtx.createImageData(N, N), d = id.data;
     const a = new Float32Array(N * N);
     for (let n = 0; n < N * N; n++) a[n] = p.visible[n] ? 0 : p.explored[n] ? 105 : 255;
@@ -514,9 +524,9 @@ export class Renderer {
   }
 
   // ---------------------------------------------------------------- minimap
-  miniScale() { return Math.min(this.mw / (2 * MAP_SIZE), this.mh / MAP_SIZE); }
-  drawMinimap(game) {
-    const ctx = this.mctx, N = MAP_SIZE, map = game.map, p = game.players[0];
+  miniScale() { return Math.min(this.mw / (2 * this.N), this.mh / this.N); }
+  drawMinimap(game, view) {
+    const ctx = this.mctx, N = this.N, map = game.map, p = game.players[0];
     const bctx = this.miniBase.getContext('2d');
     const id = bctx.createImageData(N, N), d = id.data;
     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
@@ -544,24 +554,34 @@ export class Renderer {
     ctx.drawImage(this.miniBase, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!bits.cells) return;
-    // Little pictures for all that matters: mines and groves, then buildings, then people.
-    const size = Math.max(0.7, Math.min(1.15, k / 1.9)) / 2, put = (f, x, y, q = 1) => { const u = size * q; ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, cx + (x - y) * k - f.sw * u / 2, top + (x + y) * k / 2 - f.sh * u / 2, f.sw * u, f.sh * u); };
-    for (const pass of ['node', 'building', 'unit']) for (const e of game.ents) {
-      if (e.kind !== pass || e.dead || e.type === 'tree') continue;
-      if (pass === 'node') { if (p.explored[Math.floor(e.y) * N + Math.floor(e.x)] && bits.cells['m_' + e.type]) put(bits.cell('m_' + e.type, 0), e.x, e.y); continue; }
-      if (e.owner < 0 || !game.shown(e)) continue;
-      const small = e.def.line || e.def.door, name = pass === 'unit' ? e.def.hero ? 'm_king' : 'm_unit' : e.type === 'town' || e.def.sacred ? 'm_hall' : small ? 'm_unit' : 'm_house';
-      put(bits.dyed(name, 0, e.owner ? 'foe' : 'team'), e.x, e.y, small ? 0.6 : e.def.walkable ? 0.7 : 1);
+    // Plain marks, read at a glance: goods small, buildings square, people round, each side in its own colour, a star for a wonder.
+    const u = Math.max(0.8, Math.min(1.5, this.mw / 260)), at = (e) => [cx + (e.x - e.y) * k, top + (e.x + e.y) * k / 2];
+    const goods = { berry: '#ff9a2e', stone: '#f4efe2', iron: '#5f7fa6' };
+    for (const e of game.ents) {
+      if (e.kind !== 'node' || !goods[e.type] || !p.explored[Math.floor(e.y) * N + Math.floor(e.x)]) continue;
+      const [x, y] = at(e); ctx.fillStyle = goods[e.type]; ctx.fillRect(x - u * 0.6, y - u * 0.6, u * 1.2, u * 1.2);
+    }
+    const seen = game.ents.filter((e) => e.owner >= 0 && !e.dead && (e.kind === 'unit' || e.kind === 'building') && game.shown(e));
+    for (const pass of ['building', 'unit']) for (const edge of [true, false]) for (const e of seen) { // the dark edge of all first, so that crowds stay one shape
+      if (e.kind !== pass || e.def.sacred || (edge && e.def.line)) continue;
+      const [x, y] = at(e), r = u * (pass === 'unit' ? e.def.hero ? 2.3 : 1.5 : e.type === 'town' ? 3.4 : e.def.line ? 0.9 : e.def.walkable ? 1.3 : 2.2) + (edge ? 0.8 : 0);
+      ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e) ? '#ffffff' : PLAYERS[e.owner].color;
+      if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    for (const e of seen) if (e.def.sacred) {
+      const [x, y] = at(e);
+      ctx.beginPath(); for (let n = 0; n < 10; n++) { const r = u * (n % 2 ? 2.7 : 6.2), a = (n * Math.PI) / 5; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); } ctx.closePath();
+      ctx.lineWidth = 2.4; ctx.strokeStyle = PLAYERS[e.owner].color; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fill();
     }
     // what the player sees now, inside a gold wire
     const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * k, fy = top + (ax + ay) * k / 2;
     bits.frame(ctx, fx, fy, cx + (zx - zy) * k - fx, top + (zx + zy) * k / 2 - fy, 'wire');
-    for (const pg of this.pings) { pg.t += 0.2; put(bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), pg.x, pg.y); }
+    for (const pg of this.pings) { pg.t += 0.2; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * 0.55; ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
     this.pings = this.pings.filter((pg) => pg.t < 4);
   }
   // minimap CSS px -> world tile coordinates
   miniPick(px, py) {
-    const k = this.miniScale(), u = (px - this.mw / 2) / k, v = (py - (this.mh - MAP_SIZE * k) / 2) / (k / 2);
+    const k = this.miniScale(), u = (px - this.mw / 2) / k, v = (py - (this.mh - this.N * k) / 2) / (k / 2);
     return [(v + u) / 2, (v - u) / 2];
   }
 }

@@ -6,7 +6,7 @@ import { T_DIRT, T_WATER } from './map.js';
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 90, splats: 130, stuck: 70, flashes: 40 }; // so that big battles stay smooth
 const NH = 32, PITCH = [-60, -35, -12, 12, 35, 60], RINGS = [0.28, 0.34, 0.42, 0.55];
-const WORK = { chop: 0.63, mine: 0.63, build: 0.68, forage: 0.4 }; // moment of the 1.1 s work loop at which the tool lands
+const WORK = { chop: 0.63, mine: 0.63, build: 0.68, forage: 0.4, hoe: 0.63 }; // moment of the 1.1 s work loop at which the tool lands
 const WALLS = { house: ['straw', 'brick', 'wood'], storehouse: ['straw', 'wood', 'bark'], tower: ['stone', 'stone', 'wood'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
 const TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -248,7 +248,7 @@ export class Bits {
   }
   // What a villager has gathered: on his head as he walks home.
   load(ctx, u, f) {
-    if (!this.cells || !u.carry || u.carry.n < 1 || (u.anim !== 'walk' && u.anim !== 'idle')) return;
+    if (!this.cells || !u.carry || u.carry.n < 1 || (u.anim !== 'walk' && u.anim !== 'idle' && u.anim !== 'guard')) return;
     if (f.head === undefined) {
       const img = f.img; if (!this.heads) this.heads = new WeakMap(); let h = this.heads.get(img);
       if (h === undefined) { const d = img.getContext('2d').getImageData(0, 0, f.sw, 5).data; let a = 1e9, b = -1; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const x = (i >> 2) % f.sw; a = Math.min(a, x); b = Math.max(b, x); } h = b < 0 ? 0 : (a + b) / 2 - f.ax; this.heads.set(img, h); }

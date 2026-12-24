@@ -6,7 +6,7 @@ import { LOOK } from './looks.js';
 
 const BASE = 'assets/sprites/';
 const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
-const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build' }; // looping villager work -> frames in the sheet
+const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe' }; // looping villager work -> frames in the sheet
 // A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
 const FALL = 0.8;
 const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
@@ -156,8 +156,10 @@ export class Sprites {
     return c;
   }
 
-  // Frame of a unit animation. t is seconds since the animation started.
-  unitFrame(type, owner, dir, anim, t, speed = 2.3) {
+  // Frame of a unit animation. t is seconds since the animation started. u: the unit itself, for what differs from one to the next.
+  // Besides idle, walk, attack, die and rot a sheet can have: guard (between blows), attack2 (every other blow), hurt (struck while on guard),
+  // several idle frames, and for villagers hoe and fight. "times" in the manifest gives an animation's length in seconds.
+  unitFrame(type, owner, dir, anim, t, speed = 2.3, u = null, now = 0) {
     let m = this.man.units[type];
     if (!(m.files || [m.file]).every((f) => this.raw[f])) m = this.man.units[UNITS[type].cls === 'cav' ? 'horseman' : 'spearman']; // still loading
     let flip = false, d = dir;
@@ -165,13 +167,22 @@ export class Sprites {
     const row = m.dirs.indexOf(d);
     let name = anim;
     if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
-    else if (WORK[anim]) name = m.anims[WORK[anim]] ? WORK[anim] : 'attack';
+    else if (WORK[anim]) name = m.anims[WORK[anim]] ? WORK[anim] : anim === 'hoe' && m.anims.forage ? 'forage' : 'attack';
+    const times = m.times || {}, id = u ? u.id : 0;
+    if (anim === 'attack') {
+      if (m.anims.fight) name = 'fight'; else if (m.anims.attack2 && u && (u.blow + id) % 2) name = 'attack2';
+      if (t >= (times[name] || 0.55)) { name = m.anims.guard ? 'guard' : 'idle'; t -= times.attack || 0.55; }
+    }
+    if (anim === 'guard' && !m.anims.guard) name = 'idle';
+    if (u && m.anims.hurt && (name === 'guard' || name === 'idle') && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const [start, count] = m.anims[name] || m.anims.idle;
     let f = 0;
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
+    else if (name === 'idle' || name === 'guard') f = Math.floor(((t + id * 0.37) / (times[name] || (name === 'idle' ? 2.8 : 1.2))) * count) % count;
+    else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7)) % count;
-    else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / 0.55) * count));
+    else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
       const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f];

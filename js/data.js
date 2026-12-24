@@ -3,7 +3,8 @@
 
 export const TILE_W = 64;
 export const TILE_H = 32;
-export const MAP_SIZE = 72;
+export const MAP_SIZE = 72; // of the battles; an open match can be on wider land
+export const LANDS = [72, 100, 128]; // small, medium, large
 export const POP_CAP = 60;
 
 export const RES = ['food', 'wood', 'stone', 'iron'];
@@ -24,9 +25,19 @@ export const AGE_MAX = 3;
 export const queued = (type) => UNITS[type] || { ...AGES[type.slice(3)], name: 'Age of ' + AGES[type.slice(3)].name, pop: 0 };
 
 export const PLAYERS = [
-  { id: 0, name: 'Magadha', color: '#c8372d', dark: '#7d1f18', light: '#f0a49c' },
-  { id: 1, name: 'Kosala', color: '#2f6fb5', dark: '#1b4272', light: '#a5c8ee' },
+  { id: 0, cloth: 0, name: 'Magadha', color: '#c8372d', dark: '#7d1f18', light: '#f0a49c' },
+  { id: 1, cloth: 1, name: 'Kosala', color: '#2f6fb5', dark: '#1b4272', light: '#a5c8ee' },
 ];
+
+// the cloth a side can wear
+export const COLOURS = [
+  { name: 'Vermilion', color: '#c8372d' }, { name: 'Indigo', color: '#2f6fb5' }, { name: 'Turmeric', color: '#e8b21c' }, { name: 'Leaf', color: '#3f9a3c' },
+  { name: 'Jasmine', color: '#ece6d8' }, { name: 'Plum', color: '#8a3f9c' }, { name: 'Peacock', color: '#17a3a0' }, { name: 'Marigold', color: '#ee7a1c' },
+];
+// mine: number of the player's colour. The other side wears indigo, or vermilion against indigo and peacock.
+export function wear(mine, foe = mine === 1 || mine === 6 ? 0 : 1) {
+  [mine, foe].forEach((c, n) => { PLAYERS[n].cloth = c; PLAYERS[n].color = COLOURS[c].color; });
+}
 
 // classes: inf, archer, cav, chariot, elephant, villager, building
 export const UNITS = {

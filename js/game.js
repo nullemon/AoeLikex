@@ -10,13 +10,14 @@ const QUEUE_MAX = 8;
 const TREES = [0, 4, 1, 5, 2, 0, 4, 1, 5, 2, 3];
 
 export class Game {
-  constructor({ seed = 1, difficulty = 'standard', mission = null, saved = null, age = 1 } = {}) {
+  constructor({ seed = 1, difficulty = 'standard', mission = null, saved = null, age = 1, size = MAP_SIZE } = {}) {
     this.mission = mission ? MISSIONS[mission] : null; // null: an open match
     this.seed = seed;
     this.difficulty = difficulty;
     this.rnd = mulberry32(saved ? saved.luck : seed * 7 + 3);
-    this.map = new GameMap(MAP_SIZE, seed, this.mission && this.mission.land);
-    const n = MAP_SIZE * MAP_SIZE;
+    if (this.mission) size = MAP_SIZE;
+    this.map = new GameMap(size, seed, this.mission && this.mission.land);
+    const n = size * size;
     this.ents = [];
     this.byId = new Map();
     this.nextId = 1;
@@ -31,7 +32,7 @@ export class Game {
       id, age, res: Object.fromEntries(Object.entries(START_RES).map(([r, v]) => [r, v + (age - 1) * 150])), pop: 0, popCap: 0,
       explored: new Uint8Array(n), visible: new Uint8Array(n),
     }));
-    this.gridW = Math.ceil(MAP_SIZE / CELL);
+    this.gridW = Math.ceil(size / CELL);
     this.grid = Array.from({ length: this.gridW * this.gridW }, () => []);
     this.fogT = 0; this.checkT = 0;
     if (saved) return; // js/save.js puts everything back
@@ -473,9 +474,9 @@ export class Game {
       this.face(u, t.x - u.x, t.y - u.y);
       if (u.cooldown <= 0) {
         u.cooldown = u.def.cooldown;
-        u.anim = 'attack'; u.animT = 0;
+        u.anim = 'attack'; u.animT = 0; u.blow = (u.blow || 0) + 1;
         u.swing = { id: t.id, t: 0.32 };
-      } else if (u.anim !== 'attack' || u.animT > 0.55) this.setAnim(u, 'idle');
+      } else if (u.anim !== 'attack') this.setAnim(u, 'guard'); // after a blow the picture goes over to the guard by itself
       return;
     }
     if (o.auto && u.def.cls !== 'villager' && d > u.def.los + 5) { u.order = null; u.path = null; return; }
@@ -522,7 +523,7 @@ export class Game {
     if (reach) {
       u.path = null;
       this.face(u, t.x - u.x + 0.01, t.y - u.y);
-      this.setAnim(u, { wood: 'chop', stone: 'mine', iron: 'mine', food: 'forage' }[o.res]);
+      this.setAnim(u, farm ? 'hoe' : { wood: 'chop', stone: 'mine', iron: 'mine', food: 'forage' }[o.res]);
       if (!u.carry || u.carry.res !== o.res) u.carry = { res: o.res, n: 0 };
       const take = Math.min(GATHER_RATE[o.res] * dt, t.amount);
       t.amount -= take; u.carry.n += take;

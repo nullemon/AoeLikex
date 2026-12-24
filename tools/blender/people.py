@@ -762,6 +762,9 @@ for _k in SETS: SETS[_k] += [('die', ND, None, DIE), ('rot', NR, None, None)]
 for _k in SETS: SETS[_k] = [(n, c, it if it is not None else SETS[_k][0][2], q) for n, c, it, q in SETS[_k]]
 
 
+TIMES = {}      # unit: length in seconds of an animation that differs from the game's usual one, as {'attack': .8, 'guard': 1.2}
+
+
 def frames_of(kind): return [(n, i, c, it, q) for n, c, it, q in SETS[kind] for i in range(c)]
 
 
