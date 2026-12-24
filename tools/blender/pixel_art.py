@@ -14,8 +14,8 @@ from people import *
 from mounted import Mounted
 from bury import bury
 
-MOUNTED = ('horseman', 'chariot', 'elephant', 'companion', 'alexander')
-SW, SH, SAX, SAY = fit(*((320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (192, 168, 92, 108)))
+MOUNTED = ('horseman', 'chariot', 'elephant', 'companion', 'alexander', 'ashoka', 'warelephant')
+SW, SH, SAX, SAY = fit(*((330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (192, 168, 92, 108)))
 DIRS = list(range(8))
 AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.97, .91, .79), .12), 4: ((.90, .81, .65), .08)}   # rot frame: tint, greying
 
@@ -45,7 +45,7 @@ def render_dir(kind, d):
     np.savez_compressed(os.path.join(OUT, '%s_%d.npz' % (kind, d)), **out)
 
 
-SIZE = {'elephant': 1.0, 'horseman': .88, 'chariot': .88, 'companion': .88, 'alexander': .92}.get(WHAT.split(':')[-1].split('_')[0], .84)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses
+SIZE = {'elephant': 1.0, 'horseman': .88, 'chariot': .88, 'companion': .88, 'alexander': .92, 'ashoka': .92, 'warelephant': 1.0, 'guardsman': .86}.get(WHAT.split(':')[-1].split('_')[0], .84)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses
 
 
 def settle(rgb, s, sh, lying):
@@ -70,7 +70,7 @@ def assemble(kind):
     for k, v in raw.items():
         im = sprite(*v, pal); b = im.getchannel('A').getbbox(); cut[k] = (im.crop(b), ax - b[0], ay - b[1])
         if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, k, b)
-    W = 4096 if kind == 'elephant' else 2048; x = y = row = 0; pos = {}      # no side longer than phones can hold
+    W = 4096 if kind in ('elephant', 'warelephant') else 2048; x = y = row = 0; pos = {}      # no side longer than phones can hold
     top = max(cut[d, 0][2] for d in DIRS) / DENS + 4
     for k in sorted(cut, key=lambda k: -cut[k][0].height):
         w, h = cut[k][0].size

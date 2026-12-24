@@ -470,4 +470,4 @@ def storehouse():
     banner(cx - .66, yv - .08, 1.78, .44, .80)
 
 
-run({'barracks': dict(fn=barracks, size=3, up=200), 'range': dict(fn=archery, size=3, up=180), 'storehouse': dict(fn=storehouse, size=2, up=180)})
+if __name__ == '__main__': run({'barracks': dict(fn=barracks, size=3, up=200), 'range': dict(fn=archery, size=3, up=180), 'storehouse': dict(fn=storehouse, size=2, up=180)})

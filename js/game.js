@@ -1,5 +1,5 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
-import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MAP_SIZE } from './data.js';
+import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MAP_SIZE, AGES, AGE_MAX, queued } from './data.js';
 import { MISSIONS } from './missions.js';
 import { GameMap, T_WATER, mulberry32 } from './map.js';
 
@@ -28,7 +28,7 @@ export class Game {
     this.over = null;
     this.stats = [{ killed: 0, lost: 0, razed: 0 }, { killed: 0, lost: 0, razed: 0 }];
     this.players = [0, 1].map((id) => ({
-      id, res: { ...START_RES }, pop: 0, popCap: 0,
+      id, age: 1, res: { ...START_RES }, pop: 0, popCap: 0,
       explored: new Uint8Array(n), visible: new Uint8Array(n),
     }));
     this.gridW = Math.ceil(MAP_SIZE / CELL);
@@ -64,11 +64,11 @@ export class Game {
     return e;
   }
   addBuilding(type, owner, tx, ty, built) {
-    const def = BUILDINGS[type], half = def.size / 2;
+    const def = BUILDINGS[type], half = def.size / 2, hp = Math.round(def.hp * (AGES[this.players[owner].age].sturdier || 1));
     this.ruins = this.ruins.filter((r) => Math.abs(r.x - tx - half) >= half + r.size / 2 || Math.abs(r.y - ty - half) >= half + r.size / 2); // cleared for the new building
     const e = this.add({
       kind: 'building', type, def, owner, tx, ty, size: def.size, x: tx + def.size / 2, y: ty + def.size / 2,
-      hp: built ? def.hp : 1, maxHp: def.hp, built: !!built, progress: built ? 1 : 0,
+      hp: built ? hp : 1, maxHp: hp, built: !!built, progress: built ? 1 : 0,
       queue: [], rally: null, cooldown: 0, amount: def.food || 0, res: def.food ? 'food' : null, worker: 0, seen: owner === 0,
     });
     if (def.walkable) this.map.setOcc(tx, ty, def.size, e.id, true);
@@ -118,7 +118,7 @@ export class Game {
     });
     if (best || unitsOnly) return best;
     for (const b of this.ents) {
-      if (b.kind !== 'building' || b.dead || b.owner === e.owner) continue;
+      if (b.kind !== 'building' || b.dead || b.owner === e.owner || b.def.passive) continue;
       const d = Math.hypot(b.x - cx, b.y - cy) - b.size / 2;
       if (d <= range && d < bd) { bd = d; best = b; }
     }
@@ -215,19 +215,37 @@ export class Game {
   }
   cmdStop(units) { for (const u of units) { u.order = null; u.path = null; } }
   cmdTrain(b, type) {
-    const def = UNITS[type];
+    const def = queued(type), p = this.players[b.owner];
     if (!b.built) return 'Not built yet';
     if (b.queue.length >= QUEUE_MAX) return 'Queue is full';
+    if (UNITS[type]) { if ((def.age || 1) > p.age) return 'Only from the age of the ' + AGES[def.age].name; }
+    else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
+    else if (this.advancing(b.owner)) return 'The new age is already on its way';
+    else if (!this.readyToAdvance(b.owner)) return 'First build a Barracks and one more building that trains soldiers';
     const miss = this.missing(b.owner, def.cost);
     if (miss) return 'Not enough ' + miss;
     this.pay(b.owner, def.cost);
     b.queue.push({ type, t: 0 });
     return null;
   }
+  // what this building can train in its owner's age
+  trains(b) { return (b.def.trains || []).filter((t) => (UNITS[t].age || 1) <= this.players[b.owner].age); }
+  advancing(owner) { return this.ents.some((e) => e.kind === 'building' && e.owner === owner && !e.dead && e.queue.some((q) => !UNITS[q.type])); }
+  readyToAdvance(owner) {
+    if (this.players[owner].age >= AGE_MAX) return false;
+    const has = new Set(this.ents.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town').map((e) => e.type));
+    return has.has('barracks') && has.size >= 2;
+  }
+  enterAge(owner, age) {
+    const p = this.players[owner], up = (AGES[age].sturdier || 1) / (AGES[p.age].sturdier || 1);
+    p.age = age;
+    for (const e of this.ents) if (e.kind === 'building' && e.owner === owner && !e.dead) { e.maxHp = Math.round(e.maxHp * up); e.hp *= up; }
+    this.events.push({ type: 'age', owner, age });
+  }
   cmdCancel(b, idx) {
     const q = b.queue[idx];
     if (!q) return;
-    this.pay(b.owner, UNITS[q.type].cost, 1);
+    this.pay(b.owner, queued(q.type).cost, 1);
     b.queue.splice(idx, 1);
   }
   placeBuilding(owner, type, tx, ty, builders) {
@@ -494,11 +512,12 @@ export class Game {
   updateBuilding(b, dt) {
     if (!b.built) return;
     if (b.queue.length) {
-      const q = b.queue[0], def = UNITS[q.type], p = this.players[b.owner];
+      const q = b.queue[0], def = queued(q.type), p = this.players[b.owner];
       if (q.t < def.time) q.t += dt;
       b.popBlocked = false;
       if (q.t >= def.time) {
-        if (p.pop + def.pop <= p.popCap) { b.queue.shift(); this.spawn(b, q.type); }
+        if (!UNITS[q.type]) { b.queue.shift(); this.enterAge(b.owner, +q.type.slice(3)); }
+        else if (p.pop + def.pop <= p.popCap) { b.queue.shift(); this.spawn(b, q.type); }
         else b.popBlocked = true;
       }
     }
@@ -608,7 +627,7 @@ export class Game {
       else this.map.setBlock(e.tx, e.ty, e.size, e.id, false);
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
       this.recomputePopCap(e.owner);
-      if (e.type !== 'farm' && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, look: e.id, t: 0 });
+      if (e.type !== 'farm' && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, look: e.id, age: this.players[e.owner].age, t: 0 });
       if (e.type !== 'farm') this.events.push({ type: 'collapse', x: e.x, y: e.y, owner: e.owner, size: e.size });
     } else {
       this.map.setBlock(e.tx, e.ty, 1, e.id, false);

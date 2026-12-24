@@ -129,6 +129,7 @@ export class Renderer {
 
   draw(game, view, alpha, dt) {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
+    this.sprites.ages = game.players.map((p) => p.age);
     this.glideZoom(dt);
     this.clampCam();
     ctx.setTransform(1, 0, 0, 1, 0, 0);

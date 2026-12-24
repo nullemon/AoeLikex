@@ -138,14 +138,17 @@ GEAR = {
     'companion': dict(skin='#d39a6c', torso='cuirass', sleeve=edged('#e6dcc4', (.012, MAD)), dhoti=edged('#e6dcc4', (.016, MAD)), hem=.185, beard=None, tache='thin', hat='brim', trim=GLD, shins='greave', cloak=True, dagger=True),
     'alexander': dict(skin='#dda479', torso='cuirass', rich=True, sleeve=edged('#7a2a6a', (.014, GLD)), dhoti=edged('#7a2a6a', (.018, GLD)), hem=.185, beard=None, tache='none', hat='helmet', crest=True, plumes=True, trim=GLD, shins='greave', cloak=True, dagger=True),
 }
+GEAR['guardsman'] = dict(skin='#a86538', torso='lamellar', cols=('#8f979c', '#b4bbbd'), sleeve=edged('#efe2c0', (.012, GLD), (.016, MAD)), dhoti=edged('#f3e8cc', (.012, GLD), (.030, TEAM), (.010, GLD)), pleat=('#f3e8cc', MAD), hem=.225, beard='full', tache='up', hat='helmet', metal='#aeb6ba', knob=True, trim=GLD, shins='greave', baldric=True, dagger=True, torque=True)
+GEAR['ashoka'] = dict(skin='#a86538', torso='scale', sleeve=edged(weave('dot', 8, .036, '#f3e4bc', GLD), (.014, GLD)), dhoti=edged(weave('dot', 12, .044, '#f6ead0', GLD), (.016, GLD), (.030, MAD), (.012, GLD)), pleat=('#f6ead0', GLD), hem=.262, beard='full', tache='up', hat='turban', trim=GLD, plume=True, guards=True, shins='greave', cloak=True, torque=True, dagger=True)      # the emperor before his change of heart; his looks are not recorded
 GREEKS = ('phalangite', 'companion', 'alexander')
-KIN = {'phalangite': 'spearman', 'companion': 'horseman', 'alexander': 'horseman'}      # whose movements and weapon they share
+OWN = (*GREEKS, 'guardsman', 'ashoka')      # units with an outfit of their own on borrowed movements
+KIN = {'phalangite': 'spearman', 'companion': 'horseman', 'alexander': 'horseman', 'guardsman': 'swordsman', 'ashoka': 'horseman', 'warelephant': 'elephant'}      # whose movements and weapon they share
 
 
 def soldier(kind='swordsman', crew=False):
     """crew: a rider or driver, without shield; what he wears depends on the mount he belongs to."""
     before = set(bpy.data.objects); mount = WHAT.split(':')[0]; who = kind; kind = KIN.get(kind, kind)
-    role = who if who in GREEKS else mount if crew and mount in GREEKS else kind if not crew else {'spearman': 'elephant' if mount == 'elephant' else 'horseman', 'villager': 'mahout' if mount == 'elephant' else 'driver', 'archer': 'bowman'}.get(kind, kind)
+    role = who if who in OWN else mount if crew and mount in OWN else kind if not crew else {'spearman': 'elephant' if KIN.get(mount, mount) == 'elephant' else 'horseman', 'villager': 'mahout' if KIN.get(mount, mount) == 'elephant' else 'driver', 'archer': 'bowman'}.get(kind, kind)
     G = GEAR[role]; has = G.get; torso = G['torso']; bare = torso == 'bare'; armoured = torso in ('scale', 'lamellar', 'linen', 'cuirass'); greek = role in GREEKS; slim_ = bare or torso == 'tunic'
     skin = mat(G['skin'], .55, noise=.07, scale=9); face = mat('#%02x%02x%02x' % tuple(min(255, int(int(G['skin'][i:i + 2], 16) * k)) for i, k in ((1, 1.12), (3, 1.13), (5, 1.14))), .55)     # faintly glowing, so the turban's shade does not swallow it
     fb = next(n for n in face.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
@@ -291,7 +294,7 @@ def soldier(kind='swordsman', crew=False):
         ball(.031, hair, hd, (-.042, 0, .110), (1.05, 1, .95)); tube(ringpts(.022, .022, .094, .010, n=12, cx=-.038), .008, gold, hd, closed=True); ball(.007, red, hd, (-.012, 0, .110), seg=6); tail(.016, .085, .012); tail(-.012, .06, .010)
         ball(.011, gold, hd, (.071, 0, .055), (.6, 1, 1), seg=8); ball(.007, gem, hd, (.077, 0, .055), seg=6)
     elif G['hat'] in ('helmet', 'brim'):      # bronze: a tall cap with cheek pieces and horsehair, or the horseman's wide folded brim
-        m = mat('#f4c456' if has('rich') else '#cf923f', .3, .55)
+        m = mat('#f4c456' if has('rich') else G.get('metal', '#cf923f'), .3, .55)
         loft([(.030, .076, .063, -.006), (.058, .073, .061, -.008), (.086, .058, .049, -.008), (.106, .034, .029, .000), (.118, .012, .012, .010)], m, hd, sub=4, seg=24)
         if G['hat'] == 'brim':
             n = 24; ring = [(-.010 + (.112 + .012 * math.cos(a)) * math.cos(a), .092 * math.sin(a), .026 - .020 * math.sin(a) ** 2 + .006 * math.cos(a)) for a in (2 * math.pi * i / n for i in range(n))]; inner = [(-.006 + .070 * math.cos(a), .058 * math.sin(a), .042) for a in (2 * math.pi * i / n for i in range(n))]
@@ -299,6 +302,9 @@ def soldier(kind='swordsman', crew=False):
         else:
             tube(ringpts(.077, .064, .032, n=20, cx=-.006), .006, gold, hd, closed=True, seg=6); tube([(-.058, y * .052, .030 - .036 * (1 - abs(y))) for y in (-1, -.5, 0, .5, 1)], .018, m, hd)
             for y in (1, -1): loft([(.034, .022, .006, .030, y * .058), (-.010, .020, .006, .034, y * .055), (-.042, .009, .005, .044, y * .044)], m, hd, sub=3, seg=10)
+        if has('knob'):      # wound with the owner's cloth, a gilded knob and a short tassel on top
+            for q in (.036, .049): tube(ringpts(.079 - (q - .036) * .3, .066 - (q - .036) * .3, q, n=22, cx=-.006), .010, team, hd, closed=True)
+            ball(.016, gold, hd, (.010, 0, .124), (1, 1, 1.4), seg=10); tube([(.010, 0, .138), (-.012, 0, .160), (-.045, 0, .150), (-.062, 0, .118)], [.007, .015, .017, .005], team, hd, seg=8)
         if has('crest'):      # a ridge of horsehair from brow to nape
             q = [(.066, 0, .088), (.040, 0, .118), (.004, 0, .134), (-.036, 0, .126), (-.074, 0, .096), (-.098, 0, .050), (-.104, 0, .004)]; tube(q, .009, gold, hd, seg=6)
             for k in range(26):
@@ -341,7 +347,7 @@ def soldier(kind='swordsman', crew=False):
         for k in range(4): tube([(.020 - k * .013, s * .013, -.018), (.020 - k * .013, s * .004, -.043), (.020 - k * .013, -s * .012, -.040)], .0075, skin, ha, seg=6)
     # shield on the left forearm, facing outwards: round and bossed for the swordsman, long painted hide for the spearman
     if kind in ('swordsman', 'spearman') and not crew:
-        sh = joint(J['elL'], (.0, .038, -.105)); rnd_ = kind == 'swordsman' or greek; W, H = (.140, .140) if greek else (.154, .154) if rnd_ else (.215, .112)       # x runs up the body when the arm is bent
+        sh = joint(J['elL'], (.0, .038, -.105)); rnd_ = (kind == 'swordsman' or greek) and role != 'guardsman'; W, H = (.265, .125) if role == 'guardsman' else (.140, .140) if greek else (.154, .154) if rnd_ else (.215, .112)       # x runs up the body when the arm is bent
         v, f, c = [(0, .045, 0)], [], [C(GLD)]; ns, nr = 72, 16
         def paint(q, k):
             a = k / ns
@@ -355,6 +361,11 @@ def soldier(kind='swordsman', crew=False):
                 if q > .70: return C(GLD)
                 return C(TUR) if q < .60 * (1 - 2.6 * abs((a * 8) % 1 - .5)) else C(T)
             x, z = q * math.cos(2 * math.pi * a), q * math.sin(2 * math.pi * a)
+            if role == 'guardsman':      # ox hide, narrow and nearly as tall as the man, with a painted field
+                if q > .88: return C('#f0dcae') if (a * 30) % 1 < .5 else C('#3a1c10')
+                if q > .80: return C(GLD)
+                if abs(x) + abs(z) * .9 < .30: return C(GLD) if abs(x) + abs(z) * .9 > .22 else C(MAD)
+                return C(T) if abs(x) < .56 else C('#6b4024') if math.sin(x * 21 + 3 * math.sin(z * 9)) + math.sin(z * 17) > .3 else C('#ecdcb8')
             if q > .87: return C('#e8d3a0') if (a * 24) % 1 < .5 else C('#4a2410')
             if abs(z) < .16: return C('#e8d3a0') if abs(z) > .09 else C('#4a2410')
             k_ = (abs(x) * 2.1 + abs(z) * .9) % 1; return C(TUR) if k_ < .20 and abs(x) > .2 else C(IND) if .20 <= k_ < .32 and abs(x) > .2 else C(T)

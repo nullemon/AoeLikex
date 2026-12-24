@@ -22,16 +22,19 @@ def sit_astride(J, thighs=((.150, .190, -.195),) * 2, shins=((-.075, -.030, -.28
 class Mounted:
     """Animals, their riders and, for the chariot, the car. pose() sets everything for one frame."""
     def __init__(self, kind):
-        who = kind; kind = KIN.get(kind, kind); self.kind = kind; gold = mat('#e0a838', .3, .75); team = mat(TEAM, .85); self.car = None; self.beasts = []; self.riders = []
+        who = kind; kind = KIN.get(kind, kind); self.kind = kind; gold = mat('#e0a838', .3, .75); team = mat(TEAM, .85); self.car = self.extra = None; self.beasts = []; self.riders = []
         if kind == 'horseman':
-            b = horse.Beast('horse', {'companion': '#8a5a34', 'alexander': '#2b2422'}.get(who, '#7e3416')); self.beasts = [(b, (0, 0))]
+            b = horse.Beast('horse', {'companion': '#8a5a34', 'alexander': '#2b2422', 'ashoka': horse.WHITE}.get(who, '#7e3416')); self.beasts = [(b, (0, 0))]
             b.cloth(-.31, .30, 11, horse.quilt, .010, .12); b.cloth(-.26, .25, 8, horse.leopard if who in GREEKS else horse.riding_cloth, .026, .12, fringe=(DYE['turmeric'], DYE['madder']))
             b.collar(.385, .80, -48, .050, horse.strap_red, DYE['madder'], DYE['teal']); b.crupper(-.22, DYE['madder'], DYE['teal'])
             self.riders = [(soldier('spearman', True), 'spear', (.02, 0, 1.262 - (HIPZ - .03) * SCALE), (-.15, -.80))]
         elif kind == 'elephant':
             b = elephant.Beast('elephant', '#7a7168'); self.beasts = [(b, (0, 0))]
-            b.trappings()
-            self.riders = [(soldier('spearman', True), 'spear', (-.14, 0, 1.38), (-.50, -1.22)), (soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12))]
+            b.trappings(); self.sits = (WIDE, NECK)
+            if who != 'warelephant': self.riders = [(soldier('spearman', True), 'spear', (-.14, 0, 1.38), (-.50, -1.22)), (soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12))]
+            else:      # driver and two archers behind a parapet
+                self.riders = [(soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12)), (soldier('archer', True), 'bow', (.02, .02, FLOOR), (-.10, -1.40)), (soldier('archer', True), 'bow', (-.44, -.02, FLOOR), (-.85, -1.12))]
+                self.sits = (NECK, {}, {}); self.extra = (tower(), Vector((-.20, 0, FLOOR)), Vector((-1.45, .10, .12)), (8, -24, 30))
         else:
             self.beasts = [(horse.Beast('horse', horse.GREY), (.66, .275)), (horse.Beast('horse', horse.WHITE), (.66, -.275))]
             for b, _ in self.beasts:
@@ -42,6 +45,7 @@ class Mounted:
             for o in b.gear:
                 if o.name not in known:
                     b.meshes.append(o); a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); b.co[o.name] = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)]
+        if who == 'ashoka': self.extra = (parasol(), Vector((-.22, 0, .98)), Vector((-.55, .95, .30)), (74, 10, 20))
         self.pool = pool(); self.lines = []
 
     def chariot(self):
@@ -156,7 +160,7 @@ class Mounted:
         for k, (J, item, at, land) in enumerate(self.riders):
             base = self.cbody if self.car else self.beasts[0][0].tr; off = Vector(at) - (Vector((-.80, 0, .47)) if self.car else Vector())
             seat = base.matrix_world.copy() @ Matrix.Translation(off)
-            sit = {} if self.car else (WIDE, NECK)[k] if kind == 'elephant' else ASTRIDE
+            sit = {} if self.car else self.sits[k] if kind == 'elephant' else ASTRIDE
             if fall is not None:
                 u = max(0, min(1, (fall - .22) / .60)); e = at_die(u)
                 if u <= 0: apply(J, dict(P(sp=-14, head=-14), **sit), d, 'die', 0, item, seat=seat)
@@ -177,6 +181,14 @@ class Mounted:
             p.update(sit); apply(J, p, d, anim, i, item, seat=seat)
             if kind == 'horseman': sit_astride(J)
             if kind != 'elephant' and k == 0: self.rein(J)
+        if self.extra:      # parapet or parasol: rides along, then drops beside the fallen animal and rots away with the cloth
+            j, up, down, tilt = self.extra; m = self.beasts[0][0].tr.matrix_world @ Matrix.Translation(up)
+            if fall is not None:
+                v = min(1, fall / .8); a, b_ = m.translation, F @ down; m = Matrix.Translation(a.lerp(b_, v) if v < 1 else b_) @ (F.to_3x3() @ Matrix.Rotation(R(tilt[2] * v), 3, 'Z') @ Matrix.Rotation(R(tilt[0] * v), 3, 'X') @ Matrix.Rotation(R(tilt[1] * v), 3, 'Y')).to_4x4()
+                if v < 1: m.translation.z = max(b_.z, a.z * (1 - v * v))
+            j.matrix_world = m
+            for o in j.children_recursive: o.hide_render = rot >= 3
+            bpy.context.view_layer.update()
         # one pool under the animals
         big = {'horseman': 1.35, 'chariot': 1.7, 'elephant': 1.95}[kind]; r = POOL.get((anim, i), 0) * big; pl = self.pool
         c = F @ Vector((.05 if not self.car else .45, -.25 if kind != 'elephant' else -.38, 0)); pl.location = (c.x, c.y, .004); pl.rotation_euler = (0, 0, R(-45 * d)); pl.scale = (max(r, .01),) * 3
@@ -201,6 +213,42 @@ class Mounted:
             for y, at in b.bit.items():
                 a, e = T(b.head, at), T(J['handL' if not self.car or k == 0 else 'handR']); q = [a.lerp(e, u) - Vector((0, 0, .10 * 4 * u * (1 - u))) for u in (x / 8 for x in range(9))]
                 side = b.tr.matrix_world.to_3x3() @ Vector((0, y, 0)); q = [p + side * (.10 if not self.car else .03) * math.sin(math.pi * x / 8) for x, p in enumerate(q)]; self.lines.append(tube(q, .007, leather, seg=5))
+
+
+FLOOR = 1.67
+
+
+def tower():
+    """Fighting platform on the elephant's back: a planked floor with a painted, hide-covered parapet on four posts."""
+    D = DYE; j = joint(); K, B = Kit(), Kit(); X, Y, h = .47, .31, .42; n = 40
+    pts = [(-X, -Y), (X, -Y), (X, Y), (-X, Y)]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+        L = math.hypot(x1 - x0, y1 - y0); m = int(L / .018); rows, cols = [], []
+        for i in range(m + 1):
+            t = i / m; x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t; r, c = [], []
+            for k in range(21):
+                z = h * k / 20; u = (t * L / .23) % 1 - .5; w = (z - h * .5) / .23; q = abs(u) + abs(w); r.append(Vector((x, y, z)))
+                c.append(D['gold'] if z < .03 or z > h - .035 else D['cream'] if z < .05 or z > h - .055 else D['gold'] if q < .16 else D['deep'] if q < .24 else D['team'] if q < .48 else D['madder'])
+            rows.append(r); cols.append(c)
+        K.rows(rows, cols, closed=False); K.rows([[Vector((p.x * .95, p.y * .93, p.z)) for p in r] for r in rows], [[D['wood'] * .7] * 21 for _ in rows], closed=False)
+        for z in (0, h): B.tube([(x0, y0, z), ((x0 + x1) / 2, (y0 + y1) / 2, z), (x1, y1, z)], .022, D['pale'], 7)
+    for x, y in pts: B.tube([(x, y, -.05), (x, y, h * .6), (x, y, h + .05)], .030, D['wood'], 8); B.ball((x, y, h + .08), .036, D['gold'])
+    K.rows([[Vector((x, y, .01)) for y in (-Y, 0, Y)] for x in np.linspace(-X, X, 12)], [[D['wood'] * (1.2 if i % 2 else .8)] * 3 for i in range(12)], closed=False)
+    for y in (-Y - .02, Y + .02): B.tube(fine([(0, y, .02), (0, y * 1.35, -.20), (0, y * 1.45, -.46)], 6), .020, D['leather'], 6)
+    K.make(CLOTH, j); B.make(TIMBER, j)
+    return j
+
+
+def parasol():
+    """The white umbrella that marks a king, on a gilded pole behind his saddle."""
+    j = joint(); D = DYE; K, B = Kit(), Kit(); H, r = 1.18, .40; n = 48; rows, cols = [], []
+    for q in np.linspace(0, 1, 12):
+        rows.append([Vector((r * q * math.cos(a), r * q * math.sin(a), H - .20 * q ** 1.9 + (.012 * math.cos(a * 12) if q > .9 else 0))) for a in (2 * math.pi * k / n for k in range(n))]); cols.append([D['gold'] if q > .93 or q < .12 else D['team'] if .74 < q < .86 else D['white'] * (.62 if (k // 4) % 2 else .50) for k in range(n)])
+    rows.append([p + Vector((0, 0, -.075 if k % 4 < 3 else -.03)) for k, p in enumerate(rows[-1])]); cols.append([D['team'] if k % 4 < 3 else D['gold'] for k in range(n)])
+    K.rows(rows, cols); B.tube([(0, 0, 0), (0, 0, H * .5), (0, 0, H + .05)], .017, D['gold'], 8); B.ball((0, 0, H + .08), .040, D['gold'])
+    for k in range(8): a = 2 * math.pi * k / 8; B.tube([(0, 0, H - .24), (r * .4 * math.cos(a), r * .4 * math.sin(a), H - .13), (r * .8 * math.cos(a), r * .8 * math.sin(a), H - .16)], .007, D['wood'], 5)
+    K.make(CLOTH, j); B.make(METAL, j)
+    return j
 
 
 def at_die(u): return at(DIE, .16 + .84 * u)

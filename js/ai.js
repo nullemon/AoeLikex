@@ -1,15 +1,16 @@
 // Computer opponent. Plays by the same rules as the player (same costs, same build times).
-import { UNITS, BUILDINGS } from './data.js';
+import { UNITS, BUILDINGS, AGES } from './data.js';
 
 // spare: soldiers it keeps beyond the size of its next wave.
 // raid: how many horsemen go after villagers, and from when. nerve: a wave turns back when fewer than this part of it is left.
 const LEVELS = {
-  easy: { think: 2.2, villagers: 14, firstAttack: 480, wave: 5, waveGrow: 2, waveMax: 14, raid: 0, raidAt: 0, nerve: 0, spare: 2 },
-  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14 },
-  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99 },
+  easy: { think: 2.2, villagers: 14, firstAttack: 480, wave: 5, waveGrow: 2, waveMax: 14, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960 },
+  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600 },
+  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480 },
 };
 // what an army is made of when nothing is known about the enemy
-const MIX = { spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55 };
+const MIX = { spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5 };
+const price = (goal) => (BUILDINGS[goal] || AGES[goal.slice(3)]).cost;
 
 export class AI {
   constructor(game, owner) {
@@ -51,12 +52,13 @@ export class AI {
     // --- one thing to save for at a time; soldiers are paid from what is left over
     const threat = this.threat(blds, vills);
     const goal = this.goal(town, blds, pending, vills.length, army.length);
-    const keep = goal && !threat && army.length >= 3 ? BUILDINGS[goal].cost : {};
+    const keep = goal && !threat && army.length >= 3 ? price(goal) : {};
 
     if (vills.length < this.cfg.villagers && town.type === 'town' && town.queue.length < 2) g.cmdTrain(town, 'villager');
     this.assign(vills, blds, town, pending, goal);
-    if (goal && g.canAfford(me, BUILDINGS[goal].cost)) {
+    if (goal && g.canAfford(me, price(goal))) {
       if (goal === 'storehouse') this.buildStore(town, vills, blds.some((b) => b.type === 'storehouse') ? 'iron' : 'wood');
+      else if (!BUILDINGS[goal]) g.cmdTrain(town, goal);
       else this.build(goal, town, vills);
     }
     this.train(blds, army, keep, p);
@@ -94,6 +96,7 @@ export class AI {
       ['range', n('range') < 1 && vc >= 11],
       ['storehouse', n('storehouse') < 2 && vc >= 12],
       ['stable', n('stable') < 1 && vc >= 14 && soldiers >= 4],
+      ['age2', p.age < 2 && t > this.cfg.age2 && g.readyToAdvance(this.owner) && !g.advancing(this.owner) && !['stone', 'iron'].some((r) => p.res[r] < AGES[2].cost[r] && this.gone(r))],
       ['tower', n('tower') < 1 && t > 420],
       ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > 420],
       ['barracks', n('barracks') < 2 && t > 660 && vc >= 16],
@@ -111,11 +114,12 @@ export class AI {
     for (const id in this.known) { const c = UNITS[this.known[id]].cls; if (c in seen) { seen[c]++; all++; } }
     const part = (c) => (all ? seen[c] / all : 0) * Math.min(1, all / 5), mix = { ...MIX };
     mix.spearman += 2.4 * (part('cav') + part('chariot')) + 3 * part('elephant');
-    mix.archer += 1.6 * part('inf'); mix.swordsman += 0.8 * part('inf'); mix.horseman += 2.2 * part('archer'); mix.elephant += 0.4 * part('inf');
+    mix.archer += 1.6 * part('inf'); mix.swordsman += 0.8 * part('inf'); mix.guardsman += 0.8 * part('inf'); mix.warelephant += 0.4 * part('inf'); mix.horseman += 2.2 * part('archer'); mix.elephant += 0.4 * part('inf');
     const have = {}; let total = 1;
     for (const u of army) { have[u.type] = (have[u.type] || 0) + 1; total++; }
     for (const b of blds) for (const q of b.queue) if (mix[q.type]) { have[q.type] = (have[q.type] || 0) + 1; total++; }
-    const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town'), can = new Set(makers.flatMap((b) => b.def.trains));
+    const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town'), can = new Set(makers.flatMap((b) => g.trains(b)));
+    if (can.has('guardsman')) mix.swordsman = 0.3; // the better man for the same iron
     // no use saving for what can never be paid: late in the game the iron is all dug up
     for (const k of can) for (const r in UNITS[k].cost) if (p.res[r] < UNITS[k].cost[r] && this.gone(r)) can.delete(k);
     let sum = 0;
@@ -127,7 +131,7 @@ export class AI {
     if (lack && total > 7 && !pays(UNITS[lack].cost)) { keep = { ...keep }; for (const r in UNITS[lack].cost) keep[r] = (keep[r] || 0) + UNITS[lack].cost[r]; }
     for (const b of makers) {
       if (b.queue.length >= 2) continue;
-      const best = b.def.trains.filter((k) => pays(UNITS[k].cost)).sort((x, y) => short(y) - short(x))[0];
+      const best = g.trains(b).filter((k) => pays(UNITS[k].cost)).sort((x, y) => short(y) - short(x))[0];
       // rather save for what is missing than take whatever is cheap
       if (best && (short(best) > -1 || p.res.food > 500)) { g.cmdTrain(b, best); }
     }
@@ -204,8 +208,8 @@ export class AI {
   press(idle) {
     if (!idle.length) return;
     const g = this.g, rams = idle.filter((u) => u.def.bonus?.building), rest = idle.filter((u) => !u.def.bonus?.building);
-    if (rams.length) { const b = this.nearest(rams[0], (e) => e.kind === 'building' && e.type !== 'farm'); if (b) g.cmdAttack(rams, b); }
-    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm', (e) => (e.kind === 'unit' ? 0 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); }
+    if (rams.length) { const b = this.nearest(rams[0], (e) => e.kind === 'building' && e.type !== 'farm' && !e.def.passive); if (b) g.cmdAttack(rams, b); }
+    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm' && !e.def.passive, (e) => (e.kind === 'unit' ? 0 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); }
   }
 
   threat(blds, vills) {
@@ -236,7 +240,7 @@ export class AI {
     const total = vills.length;
     const share = g.time < 150 ? { food: 0.6, wood: 0.4, stone: 0, iron: 0 } : { food: 0.41, wood: 0.36, stone: 0.07, iron: 0.16 };
     const stock = g.players[this.owner].res;
-    if (goal) for (const r in BUILDINGS[goal].cost) if (stock[r] < BUILDINGS[goal].cost[r]) share[r] = Math.max(0.1, share[r]) * 1.5;
+    if (goal) for (const r in price(goal)) if (stock[r] < price(goal)[r]) share[r] = Math.max(0.1, share[r]) * 1.5;
     for (const r in share) if (stock[r] > 450) share[r] *= 0.25;
     // move a couple of workers off whatever is piling up
     if (g.time - (this.rebalanceT || 0) > 20) {

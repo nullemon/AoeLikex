@@ -22,7 +22,7 @@ export function freeze(game, ai) {
   return JSON.stringify({
     v: VERSION, at: Date.now(), seed: game.seed, difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
     time: game.time, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
-    players: game.players.map((p) => ({ res: p.res, pop: p.pop, popCap: p.popCap, explored: pack(p.explored) })), ai: ai && ai.save(),
+    players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v));
 }
 
@@ -38,7 +38,7 @@ export function thaw(text) {
   }
   for (const k of ['time', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
   game.task = s.task;
-  s.players.forEach((p, n) => { const q = game.players[n]; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; unpack(p.explored, q.explored); });
+  s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; unpack(p.explored, q.explored); });
   game.updateFog();
   let ai = null;
   if (s.ai) { ai = new AI(game, 1); ai.restore(s.ai); }

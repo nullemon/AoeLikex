@@ -1,6 +1,6 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
 import { LOOK } from './looks.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, queued } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
@@ -58,7 +58,7 @@ export class UI {
       if (miss) { this.toast('Not enough ' + miss + ' for a ' + BUILDINGS[arg].name); app.audio.play('error'); return; }
       inp.startPlacing(arg);
     } else if (act === 'train') {
-      const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && b.def.trains && b.def.trains.includes(arg));
+      const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && (g.trains(b).includes(arg) || (b.type === 'town' && arg.startsWith('age'))));
       if (!blds.length) return;
       blds.sort((a, b) => a.queue.length - b.queue.length);
       const err = g.cmdTrain(blds[0], arg);
@@ -107,7 +107,7 @@ export class UI {
   }
   // Put markup on the page only when it changed; numbers that change all the time are set apart, so buttons are not replaced under a finger.
   setHtml(el, html, values) {
-    const sig = LOOK.key + html;
+    const sig = LOOK.key + this.app.sprites.ages + html;
     if (el.sig !== sig) { el.sig = sig; el.innerHTML = html; this.fillPics(el); el.vals = {}; }
     for (const k in values) {
       if (el.vals[k] === values[k]) continue;
@@ -122,7 +122,8 @@ export class UI {
     const sel = inp.selectedEnts();
     const first = sel[0];
     const mine = first && first.owner === 0;
-    if (this.look !== LOOK.key) { this.look = LOOK.key; this.fillPics($('quick')); }
+    const look = LOOK.key + app.sprites.ages;
+    if (this.look !== look) { this.look = look; this.fillPics($('quick')); }
     const pic = (kind, type, owner = 0) => `<img data-pic="${kind}:${type}:${owner}" alt="">`;
     const ico = (name) => `<img src="assets/ui/i_${name}.png" alt="">`;
     // ---- command buttons
@@ -153,16 +154,21 @@ export class UI {
       btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
     } else if (mine && first.kind === 'building') {
       if (first.built && first.def.trains) {
-        for (const t of first.def.trains) {
+        for (const t of g.trains(first)) {
           const d = UNITS[t];
           btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor');
+        }
+        const next = g.players[0].age + 1, a = AGES[next];
+        if (first.type === 'town' && a && !g.advancing(0)) {
+          const ready = g.readyToAdvance(0);
+          btn('train', 'age' + next, `<img data-pic="building:town:0:${next}" alt="">`, a.name, `Enter Age ${a.roman}, ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor');
         }
         hint = 'Point at the map to set where new units gather.';
         if (first.queue.length && sel.length === 1) {
           btns.push(`<div class="queue">` + first.queue.map((q, n) => {
-            const name = esc(UNITS[q.type].name);
-            vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / UNITS[q.type].time) * 100)) : 100;
-            return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="Cancel ${name}" title="Cancel ${name}">${pic('unit', q.type)}<i data-v="q${n}"></i></button>`;
+            const what = queued(q.type), name = esc(what.name);
+            vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100;
+            return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="Cancel ${name}" title="Cancel ${name}">${UNITS[q.type] ? pic('unit', q.type) : `<img data-pic="building:town:0:${q.type.slice(3)}" alt="">`}<i data-v="q${n}"></i></button>`;
           }).join('') + `</div>`);
           if (first.popBlocked) hint = 'Build houses: no room for more people';
         }
@@ -200,6 +206,7 @@ export class UI {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
+        else if (e.type === 'town' && e.owner === 0) html += stat('extra', `Age ${AGES[g.players[0].age].roman}: ${AGES[g.players[0].age].name}`);
         else if (d.pop) html += stat('extra', `Supports ${d.pop} people`);
       }
       html += `</div></div>`;

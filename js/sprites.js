@@ -20,15 +20,16 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexander: 4.8, porus: 6.3, prince: 4.8 };
+const PACE = { elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, prince: 4.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
   villager: [0, 1, 47, 28], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
   horseman: [0, 4, 80, 58], chariot: [0, 8, 104, 106], elephant: [0, 7, 117, 105],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
+  guardsman: [0, 1, 50, 32], ashoka: [0, 4, 96, 70], warelephant: [0, 7, 128, 114],
 };
-for (const k in UNITS) if (UNITS[k].art) CROPS[k] = CROPS[UNITS[k].art];
+for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 
 export class Sprites {
   constructor() {
@@ -37,11 +38,12 @@ export class Sprites {
     this.tinted = new Map(); // file|owner -> canvas
     this.frames = new Map(); // file|owner|place in the sheet -> canvas
     this.icons = new Map();
+    this.ages = [1, 1]; // the age each side has reached decides how its buildings look
   }
 
   async load(onProgress) {
     this.man = await (await fetch(BASE + 'manifest.json')).json();
-    for (const k in UNITS) if (!this.man.units[k]) this.man.units[k] = this.man.units[UNITS[k].art || (UNITS[k].cls === 'cav' ? 'horseman' : 'spearman')];
+    for (let n = 0; n < 2; n++) for (const k in UNITS) if (!this.man.units[k]) this.man.units[k] = this.man.units[UNITS[k].art || (UNITS[k].cls === 'cav' ? 'horseman' : 'spearman')];
     const files = new Set();
     for (const group of ['units', 'buildings', 'nodes', 'decor']) for (const k in this.man[group]) files.add(this.man[group][k].file);
     for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) files.add('../ground/' + k + '.png');
@@ -191,14 +193,21 @@ export class Sprites {
     }
     return (this.pool = c);
   }
-  building(type, owner, variant = 0) {
-    const looks = [type, type + 2, type + 3].filter((k) => this.man.buildings[k]); // e.g. house, house2, house3
+  // The pictures a building can have: its several looks (house, house2, house3) in the style of the age (house_a2), or the older style if there is none.
+  looks(type, age) {
+    const all = [type, type + 2, type + 3];
+    for (let a = age; a > 1; a--) { const l = all.map((k) => k + '_a' + a).filter((k) => this.man.buildings[k]); if (l.length) return l; }
+    const l = all.filter((k) => this.man.buildings[k]);
+    return l.length ? l : [Object.keys(this.man.buildings).find((k) => k.startsWith(type + '_a')) || 'tower'];
+  }
+  building(type, owner, variant = 0, age = this.ages[owner] || 1) {
+    const looks = this.looks(type, age);
     const m = this.man.buildings[looks[variant % looks.length]];
     return { img: this.tint(m.file, owner, m.pixel), file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
   ruin(r) {
-    const looks = [r.type, r.type + 2, r.type + 3].filter((k) => this.man.buildings[k]), m = (this.man.falls || {})[looks[r.look % looks.length]];
+    const looks = this.looks(r.type, r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
     if (!m || !this.raw[m.file]) return null;
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(m.frames.length - 1, Math.floor((r.t / COLLAPSE) * m.frames.length))];
     return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
@@ -211,15 +220,15 @@ export class Sprites {
   }
 
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
-  icon(kind, type, owner = 0) {
-    const key = kind + type + owner;
+  icon(kind, type, owner = 0, age = this.ages[owner] || 1) {
+    const key = kind + type + owner + (kind === 'building' ? 'a' + age : '');
     if (this.icons.has(key)) return this.icons.get(key);
     const S = 120, c = document.createElement('canvas');
     c.width = c.height = S;
     const ctx = c.getContext('2d'), crop = kind === 'unit' && (CROPS[type] || CROPS.villager);
     let s, x, y, w; // the part of the picture to show, in its own pixels
     if (kind === 'unit') s = this.unitFrame(type, owner, crop[0], 'idle', 0);
-    else if (kind === 'building') s = this.building(type, owner);
+    else if (kind === 'building') s = this.building(type, owner, 0, +age);
     else s = this.node({ type, variant: 0 });
     const tmp = document.createElement('canvas');
     tmp.width = s.sw; tmp.height = s.sh;

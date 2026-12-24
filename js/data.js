@@ -1,5 +1,5 @@
 // Game data: every number that defines units, buildings and resources lives here.
-// Age 1 (Rival Kingdoms) only for now.
+// Ages 1 (Rival Kingdoms) and 2 (Great Empires) so far.
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -8,6 +8,16 @@ export const POP_CAP = 60;
 
 export const RES = ['food', 'wood', 'stone', 'iron'];
 export const RES_LABEL = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron' };
+
+// The ages, and what it takes to reach each. An advance stands in the Royal Hall's queue like a unit, under the key 'age2'.
+export const AGES = {
+  1: { name: 'Rival Kingdoms', roman: 'I' },
+  2: { name: 'Great Empires', roman: 'II', cost: { food: 400, wood: 300, stone: 100, iron: 100 }, time: 60, sturdier: 1.25,
+    desc: 'Brick, tile and polished stone: all buildings stand a quarter stronger. Brings the Guardsman and the Tower Elephant.' },
+};
+export const AGE_MAX = 2;
+// whatever can stand in a building's queue: a unit, or the next age
+export const queued = (type) => UNITS[type] || { ...AGES[type.slice(3)], name: 'Age of ' + AGES[type.slice(3)].name, pop: 0 };
 
 export const PLAYERS = [
   { id: 0, name: 'Magadha', color: '#c8372d', dark: '#7d1f18', light: '#f0a49c' },
@@ -56,6 +66,17 @@ export const UNITS = {
     bonus: { building: 2.5 },
     desc: 'Tramples infantry and batters walls. Slow and costly.',
   },
+  // ---- Age 2
+  guardsman: {
+    name: 'Royal Guardsman', art: 'swordsman', age: 2, hp: 115, atk: 11, armor: 2, range: 0.5, cooldown: 1.5, speed: 2.1, los: 5, pop: 1,
+    cls: 'inf', cost: { food: 65, iron: 40 }, time: 19, radius: 0.28, space: 0.44, bonus: { building: 1.5 },
+    desc: 'The empire’s standing army: iron helmet, laced armour, broadsword and a shield nearly as tall as he is.',
+  },
+  warelephant: {
+    name: 'Tower Elephant', art: 'elephant', age: 2, hp: 390, atk: 13, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.7, los: 8, pop: 3,
+    cls: 'elephant', cost: { food: 180, wood: 60, iron: 90 }, time: 36, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'Archers behind a parapet on the elephant’s back. Hard to stop, best kept behind a line of infantry.',
+  },
   // ---- found only in battles of the campaign. art: whose pictures to use; hero: carries a pennant, one of a kind
   phalangite: {
     name: 'Pikeman of the Phalanx', hp: 75, atk: 6, armor: 1, range: 1.2, cooldown: 1.7, speed: 1.9, los: 5, pop: 1,
@@ -82,6 +103,16 @@ export const UNITS = {
     cls: 'chariot', cost: {}, time: 1, radius: 0.46, space: 0.95, projectile: 'arrow',
     desc: 'Leads the chariots that watch the upper ford. His name is not recorded.',
   },
+  ashoka: {
+    name: 'Ashoka', art: 'horseman', hp: 480, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'You, in the eighth year of your reign. If you fall, the war is lost. Wounds heal slowly away from the fight.',
+  },
+  kalingaking: {
+    name: 'King of Kalinga', art: 'warelephant', hp: 760, atk: 16, armor: 3, range: 5.5, cooldown: 1.4, speed: 1.7, los: 8, pop: 3, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'He defends his own city. No source has kept his name.',
+  },
 };
 
 export const BUILDINGS = {
@@ -104,8 +135,8 @@ export const BUILDINGS = {
   },
   barracks: {
     name: 'Barracks', size: 3, hp: 700, cost: { wood: 150 }, time: 35, los: 5, armor: 2,
-    trains: ['spearman', 'swordsman'],
-    desc: 'Trains spearmen and swordsmen.',
+    trains: ['spearman', 'swordsman', 'guardsman'],
+    desc: 'Trains the infantry.',
   },
   range: {
     name: 'Archery Yard', size: 3, hp: 650, cost: { wood: 150, stone: 30 }, time: 35, los: 5, armor: 2,
@@ -119,13 +150,18 @@ export const BUILDINGS = {
   },
   elephantpen: {
     name: 'Elephant Stockade', size: 4, hp: 900, cost: { wood: 200, stone: 100 }, time: 50, los: 5, armor: 2,
-    trains: ['elephant'],
+    trains: ['elephant', 'warelephant'],
     desc: 'Trains war elephants.',
   },
   tower: {
     name: 'Watchtower', size: 2, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
     atk: 7, range: 7, cooldown: 1.8,
     desc: 'Shoots arrows at enemies in range.',
+  },
+  // passive: soldiers do not attack it of their own accord. Stands in battles only, so far.
+  wall: {
+    name: 'Rampart', size: 1, hp: 420, cost: { stone: 15 }, time: 10, los: 1, armor: 4, passive: true,
+    desc: 'Earth faced with brick, with a timber fence on top. Elephants and swords can break it.',
   },
 };
 

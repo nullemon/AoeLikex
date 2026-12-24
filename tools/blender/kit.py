@@ -36,6 +36,7 @@ def run(things):
     t['fn']()
     if os.environ.get('FALL'): return fall(t, g, W, H, AX, AY)
     rgb, cov, sh = render_layers(g, W, H); rgb, s = crisp(rgb, cov)
+    if t.get('flat'): sh = sh * 0      # stands in rows: a shadow would fall on the next one
     im = sprite(rgb, s, sh, palette_of([(rgb, s)], t.get('colours', 72))); b = im.getchannel('A').getbbox()
     if b[0] == 0 or b[1] == 0 or b[2] == W or b[3] == H: print('CLIPPED at the frame edge', b, 'of', (W, H), '- raise side= or up=')
     im = im.crop(b); save_png(im, os.path.join(OUT, WHAT + '.png'))
@@ -45,7 +46,7 @@ def run(things):
     from PIL import ImageDraw
     ImageDraw.Draw(v).polygon([(ax, ay - 16 * n), (ax + 32 * n, ay), (ax, ay + 16 * n), (ax - 32 * n, ay)], outline=(170, 190, 110, 255))
     v.alpha_composite(colours(im), (40, 20))
-    man = Image.open(os.path.join(SPR, 'swordsman.png')); f = json.load(open(os.path.join(SPR, 'manifest.json')))['units']['swordsman']; old = f['pixel']; f = f['frames'][30]
+    man = Image.open(os.path.join(SPR, 'swordsman.png')).convert('RGBA'); f = json.load(open(os.path.join(SPR, 'manifest.json')))['units']['swordsman']; old = f['pixel']; f = f['frames'][30]
     man = colours(man.crop((f[0], f[1], f[0] + f[2], f[1] + f[3]))); f = [round(x * DENS / old) for x in f]; man = man.resize((f[2], f[3]), 0)
     v.alpha_composite(man, (min(pw - f[2], int(ax + 20 * n)), min(ph - f[3], int(ay + 12 * n + 14 - f[5]))))
     v.resize((pw * 2, ph * 2), 0).convert('RGB').save(os.path.join(OUT, WHAT + '_view.png')); print('done', WHAT, im.size)

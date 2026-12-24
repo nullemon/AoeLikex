@@ -450,4 +450,4 @@ def house3():
     pot(.34, -.62, .95, RUST); quern(-.34, -1.10); logs(1.0, .80 - .02, .26, (3, 2), 0)
 
 
-run({'house': dict(fn=house, size=2, up=170, side=120), 'house2': dict(fn=house2, size=2, up=170, side=110), 'house3': dict(fn=house3, size=2, up=170, side=130)})
+if __name__ == '__main__': run({'house': dict(fn=house, size=2, up=170, side=120), 'house2': dict(fn=house2, size=2, up=170, side=110), 'house3': dict(fn=house3, size=2, up=170, side=130)})

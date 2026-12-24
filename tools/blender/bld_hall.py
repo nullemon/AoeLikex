@@ -422,5 +422,5 @@ def foundation(n):
     return go
 
 
-run({'town': dict(fn=town, size=4, up=260, side=240, colours=88), 'tower': dict(fn=tower, size=2, up=240, side=230, colours=72),
+if __name__ == '__main__': run({'town': dict(fn=town, size=4, up=260, side=240, colours=88), 'tower': dict(fn=tower, size=2, up=240, side=230, colours=72),
      **{'foundation%d' % n: dict(fn=foundation(n), size=n, up=84 + 24 * n) for n in (2, 3, 4)}})

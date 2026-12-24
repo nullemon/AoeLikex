@@ -2,6 +2,7 @@
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
+import { AGES, PLAYERS } from './data.js';
 import { Sprites } from './sprites.js';
 import { Renderer } from './render.js';
 import { Input } from './input.js';
@@ -101,6 +102,12 @@ const app = {
         case 'trained': if (ev.owner === 0) a.play('trained'); break;
         case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('alarm'); break;
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
+        case 'age': {
+          const who = (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[ev.owner];
+          this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. The town is built anew in brick, tile and stone.` : `${who} has entered the age of the ${AGES[ev.age].name}.`, ev.owner === 0 ? '' : 'bad', 7000);
+          if (ev.owner === 0) { a.play('victory'); for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
+          break;
+        }
         case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
         case 'attacked':
           if (ev.owner === 0 && g.time - this.lastAlarm > 10) {

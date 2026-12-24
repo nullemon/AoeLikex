@@ -415,4 +415,4 @@ def farm():
     mesh(v, [(3 * i + k, 3 * i + k + 1, 3 * i + k + 4, 3 * i + k + 3) for i in range(n) for k in (0, 1)], mat('#ffffff', .8, vcol=True), cols=c)
 
 
-run({'stable': dict(fn=stable, size=3, up=200), 'elephantpen': dict(fn=elephantpen, size=4, up=240, colours=72), 'farm': dict(fn=farm, size=3)})
+if __name__ == '__main__': run({'stable': dict(fn=stable, size=3, up=200), 'elephantpen': dict(fn=elephantpen, size=4, up=240, colours=72), 'farm': dict(fn=farm, size=3)})
