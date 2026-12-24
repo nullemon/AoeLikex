@@ -243,7 +243,7 @@ const kalinga = {
 
 // ---------------------------------------------------------------- First Tarain
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
-const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.62, standard: 0.85, hard: 0.92 };
+const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.6, standard: 0.72, hard: 0.82 };
 const tarain = {
   id: 'tarain',
   title: 'First Tarain',
@@ -274,15 +274,19 @@ const tarain = {
     const T = g.task, say = (text, bad) => g.events.push({ type: 'say', text, bad });
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled), men = mine(g, 0).filter((u) => !u.fled);
     const n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1))), reserve = n(10) + n(6);
-    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are, beyond the dry stream bed. Hold the centre with spears and elephants, and send the wings round them.'); }
+    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are, beyond the dry stream bed. Hold your ground with spears and elephants. When their lancers charge, send your wings round them.'); }
     if (!T.total) T.total = foes.length + reserve;
     const left = foes.length + (T.fresh ? 0 : reserve);
     // both sides hold something back: a second line of Ghurid horse, and the clans that come late to the king's side
-    if (!T.fresh && !T.broken && (T.stage >= 3 || (T.stage && foes.length < (T.total - reserve) * 0.55))) {
+    if (!T.fresh && !T.broken && (T.rush || T.stage >= 3 || (T.stage && foes.length < (T.total - reserve) * 0.55))) {
       T.fresh = g.time; for (const [type, q] of [['ghuridlancer', 10], ['ghuridarcher', 6]]) for (const u of put(g, type, 1, O + 10, O + 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 5)) u.line = 0;
       say('A second line of Ghurid horse is coming down from the north!', true); g.events.push({ type: 'land', x: O + 12, y: O + 12 });
     }
-    if (T.fresh && !T.clans && g.time > T.fresh + 20) {
+    // most of the king's men are over the stream bed before the Ghurids have charged: they do not wait their turn, but close in from all sides
+    if (!T.rush && T.stage < 3 && g.time < 110 && men.filter((u) => u.x + u.y < FIELD.x + FIELD.y - 20).length > men.length * 0.4) {
+      T.rush = true; T.stage = 4; say('You have left your ground, and your clans are not here yet! Both their wings close in at once.', true);
+    }
+    if (T.fresh && !T.clans && g.time > Math.max(T.fresh + 20, 150)) {
       T.clans = true; const came = [...put(g, 'rajput', 0, O + 58, O + 58, 7, 4), ...put(g, 'spearman', 0, O + 60, O + 62, 6, 3), ...put(g, 'elephant', 0, O + 62, O + 58)];
       g.cmdMove(came, FIELD.x + 3, FIELD.y + 3, true); say('Horns behind you: the last of the clans have reached the field.');
     }
