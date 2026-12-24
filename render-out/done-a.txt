@@ -46,3 +46,4 @@ python3 tools/blender/rise.py render-out/rise house2_a3
 python3 tools/blender/rise.py render-out/rise tower_a3
 python3 tools/blender/rise.py render-out/rise elephantpen_a3
 python3 tools/blender/rise.py render-out/rise house3_a3
+python3 tools/blender/rise.py render-out/rise gate_x_a2
