@@ -121,6 +121,8 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 
 - **Owner's verdict on the drafts, 24 December.** Start screen: composition good, but the graphics must be a lot better, "many aspects look very AI". Credits: no words about tools, sources or technique, only "A game by Juke"; the night city must be as realistic as Blender allows. Intro: no slideshow of moving layers; true animation frame by frame, simulated flags, animals that walk with weight. One scene at a time, each shown and approved before the next. Licence notes go into `docs/licences.md`, not on the screen.
 
+- **Trees:** the owner decided on 24 December that peepal and banyan can be cut like all other trees. Do not protect them.
+
 ## Known weak spots
 - The computer walls its town on Standard and Hard (`js/rampart.js`), builds wonders and marches on the player's. In about a quarter of computer-against-computer matches one side is still wiped out before 1300 s. Easy sends bigger waves than before: somebody should feel whether it is still easy.
 - People walk through cattle in the rules; only the drawing steps round them. Gates of the first three ages have no shadow on the ground.
