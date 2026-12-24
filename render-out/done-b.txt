@@ -3,3 +3,4 @@ python3 tools/blender/pixel_art.py render-out/r matchlockman:4
 python3 tools/blender/pixel_art.py render-out/r matchlockman:7
 python3 tools/blender/pixel_art.py render-out/r savar:5
 python3 tools/blender/pixel_art.py render-out/r savar:2
+FALL=1 python3 tools/blender/age4_war.py render-out/war4/out gate_x_a4
