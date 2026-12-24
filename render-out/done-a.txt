@@ -68,3 +68,4 @@ python3 tools/blender/pratap.py render-out/pratap/fin supplycart:6
 python3 tools/blender/bazaar.py render-out/bazaar/out market_a3
 python3 tools/blender/grow.py render-out/moss/grow wall_a3
 python3 tools/blender/grow.py render-out/moss/grow wall_a4
+python3 tools/blender/stages.py render-out/st tree3
