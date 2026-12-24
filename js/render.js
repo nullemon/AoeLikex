@@ -113,6 +113,7 @@ export class Renderer {
     if (near) this.zoomTo = null;
   }
 
+  harm = new WeakMap(); // damaged buildings: how each looked when last drawn
   sites = new WeakMap(); // buildings on their way up or being mended: what was last drawn
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
   ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
@@ -172,6 +173,7 @@ export class Renderer {
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
       if (!game.shown(e)) continue;
       e.sx = sx; e.sy = e.z = sy; // z: the order things are drawn in
+      const o = e.kind === 'unit' && this.life && this.life.aside(e, x, y, dt); if (o) { e.sx += (o.x - o.y) * HW; e.sy = e.z = sy + (o.x + o.y) * HH; } // round a well, a cart, a cow
       if (e.kind === 'building' && e.def.walkable) ground.push(e); else list.push(e);
       if (e.kind === 'building' && e.def.door && e.built) { // a gate is long: it is drawn in strips, one for each tile
         const open = this.gateOpen(game, e);
@@ -195,6 +197,7 @@ export class Renderer {
     this.bits.update(game, list, alpha, dt, view);
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
+    if (this.life) this.life.shadows(ctx, game);
     for (const c of game.corpses) {
       const bones = this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
       if (c.t >= gone || !game.visibleAt(c.x, c.y)) continue;
@@ -268,6 +271,7 @@ export class Renderer {
     for (const r of heaps) this.drawEmbers(ctx, r);
 
     this.bits.flying(ctx, game);
+    if (this.life) this.life.flying(ctx, game);
 
     // effects: dust
     for (const f of this.effects) {
@@ -340,11 +344,13 @@ export class Renderer {
       const sx = (x - y) * HW, sy = (x + y) * HH, i = Math.floor(x), j = Math.floor(y);
       if (sx > left && sx < right && sy > top && sy < bottom && map.inside(i, j) && !map.occ[j * N + i]) out.push({ name, sx, sy, still, own: x * 7.3 + y * 3.1 });
     };
-    for (const m of flora(map).marks) if (!FLAT.has(m.name)) add(m.name, m.x, m.y, m.still);
+    for (const m of flora(map).marks) if (!FLAT.has(m.name) && !(this.life && this.life.takes(m.name))) add(m.name, m.x, m.y, m.still);
     for (const e of list) if (e.kind === 'building' && e.built && e.def.pop && e.type !== 'town' && e.id % 5 < 3 && map.terrain[Math.min(N - 1, e.ty + e.size) * N + Math.max(0, e.tx - 1)] < T_WATER) add('banana', e.tx - 0.12, e.ty + e.size + 0.05, true);
+    if (this.life) this.life.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
   }
   sight(ctx, s, time) {
+    if (s.f) { this.blit(ctx, s.f, s.sx, s.sy - (s.up || 0)); return; } // an animal: js/life.js
     const all = this.sprites.man.decor, turn = !s.still && Math.floor(time / 2.6 + s.own) % 4 === 0, m = (turn && all[s.name + '_b']) || all[s.name];
     if (m) this.blit(ctx, { img: this.sprites.raw[m.file], pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay }, s.sx, s.sy);
   }
@@ -440,7 +446,7 @@ export class Renderer {
     return near;
   }
   drawStrip(ctx, s) {
-    const e = s.e, f = this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner), p = f.pixel, alongX = e.w > e.h, q = alongX ? s.n - 2.5 : 1.5 - s.n; // left edge, in half tiles from the middle
+    const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner), p = f.pixel, alongX = e.w > e.h, q = alongX ? s.n - 2.5 : 1.5 - s.n; // left edge, in half tiles from the middle
     const first = alongX ? s.n === 0 : s.n === 3, last = alongX ? s.n === 3 : s.n === 0;
     const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
     if (x1 > x0) this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy);
@@ -475,9 +481,12 @@ export class Renderer {
       }
       return;
     }
-    if (e.type === 'farm' && this.using.field(ctx, e)) { this.burn(ctx, e); return; }
+    if (e.type === 'farm' && this.using.field(ctx, e)) { this.scorch(ctx, e); return; }
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
-    this.blit(ctx, sp.building(e.type, e.owner, look, e.style), e.sx, e.sy);
+    this.blit(ctx, (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.type, e.owner, look, e.style), e.sx, e.sy);
+    if (e.type === 'farm') { this.scorch(ctx, e); return; }
+    const f = this.changing(e, now) && sp.building(e.type, e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
+    if (f) { ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, (was.was && sp.hurt(e, look, was.was)) || f, e.sx, e.sy); ctx.globalAlpha = 1; }
     if (w && w.n >= 0 && now - w.done < 0.45) {
       const f = sp.rise(e, look, w.n);
       if (f) { ctx.globalAlpha = 1 - (now - w.done) / 0.45; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
@@ -485,6 +494,19 @@ export class Renderer {
     if (e.hp < e.maxHp) this.mending(ctx, e, now);
     this.burn(ctx, e);
   }
+  // The picture of a building that has lost much of its health, or null: under two thirds battered, under one third broken.
+  suffered(e, look, open) {
+    const part = e.hp / e.maxHp, bad = part < 0.33 ? 2 : part < 0.66 ? 1 : 0, key = part < 0.9 && !bad;
+    if (key) this.sprites.hurt(e, look, 1, open); // have it ready
+    const f = bad ? this.sprites.hurt(e, look, bad, open) : null, now = performance.now() / 1000, h = this.harm.get(e);
+    if (bad && !f) return null; // still loading
+    if (!h) this.harm.set(e, { bad, was: bad, at: -9 });
+    else if (h.bad !== bad) { if (bad > h.bad) this.puff(e); h.was = h.bad; h.bad = bad; h.at = now; }
+    return f;
+  }
+  // Trampled and burnt patches lie over the crop, whatever its season.
+  scorch(ctx, e) { const f = this.suffered(e, e.id); if (f) this.blit(ctx, f, e.sx, e.sy); this.burn(ctx, e); }
+  changing(e, now) { const h = this.harm.get(e); return !!h && now - h.at < 0.35; }
   puff(e) { if (!e.def.line) this.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.1, r: e.size * 15 }); }
   // A little scaffolding for as long as somebody works on the damage.
   mending(ctx, e, now) {
@@ -498,10 +520,15 @@ export class Renderer {
   }
   burn(ctx, e) {
     const hurt = e.hp / e.maxHp;
+    if (e.type === 'farm') { // low flames in the crop
+      if (hurt < 0.5) for (let k = 0, t = performance.now() / 1000; k < (hurt < 0.33 ? 4 : 2); k++) { const s = e.id * 5 + k * 3, x = e.sx + Math.sin(s * 2.4) * 44, y = e.sy + Math.sin(s * 1.3) * 18; smoke(ctx, x, y - 4, 0.7, t, s, 0.6); fire(ctx, x, y, 0.55, t, s); }
+      return;
+    }
     if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
       const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
+      const spots = this.sprites.fires(e, e.def.line ? 0 : e.id, hurt < 0.33 ? 2 : 1); // in the holes it has
       for (let k = 0; k < n; k++) {
-        const s = e.id * 7 + k * 3, pen = e.type === 'elephantpen' || e.type === 'stable', x = e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1);
+        const s = e.id * 7 + k * 3, at = spots && spots[k % spots.length], far = k < (spots || []).length ? 0 : 9, pen = e.type === 'elephantpen' || e.type === 'stable', x = at ? e.sx + at[0] + Math.sin(s * 2.4) * far : e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = at ? e.sy + at[1] + 3 + Math.sin(s * 1.7) * far * 0.6 : e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1);
         smoke(ctx, x, y - 8, big, t, s, hurt < 0.5 ? 1 : 0.65);
         if (hurt < 0.55) fire(ctx, x, y, big, t, s);
       }

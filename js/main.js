@@ -10,6 +10,7 @@ import { UI } from './ui.js';
 import { Audio } from './audio.js';
 import { Music } from './music.js';
 import { Cries } from './cries.js';
+import { Life } from './life.js';
 import { titleScene } from './title.js';
 import { MISSIONS } from './missions.js';
 import { freeze, thaw, store, forget, newest } from './save.js';
@@ -51,7 +52,7 @@ const app = {
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
     R.bits.hear = (name, x, y) => this.audio.play(name, x, y);
     this.audio.ear = (x, y) => { const [sx, sy] = toScreen(x, y), z = R.cam.zoom; return [(sx - R.cam.x) * z * 2 / R.vw, (sy - R.cam.y) * z * 2 / R.vh, Math.min(1, 0.45 + 0.55 * z)]; };
-    R.bits.clear(); this.cries.begin();
+    R.bits.clear(); this.cries.begin(); this.life.begin(this.game);
     this.renderer.padBottom = $('panel').offsetHeight || 0; this.renderer.padTop = $('top').offsetHeight || 0;
     const king = mission && this.game.ents.find((e) => e.owner === 0 && e.def.hero);
     if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
@@ -104,6 +105,7 @@ const app = {
     for (const ev of g.events) {
       const seen = ev.x === undefined || g.visibleAt(ev.x, ev.y);
       if (seen && (ev.type === 'hit' || ev.type === 'shoot' || ev.type === 'death')) this.music.blow(ev.type === 'death' ? 2.5 : 1);
+      if (ev.x !== undefined && (ev.type === 'hit' || ev.type === 'shoot' || ev.type === 'collapse')) this.life.noise(ev.x, ev.y, ev.type === 'collapse' ? 4 : 1);
       if (seen && (ev.type === 'hit' || ev.type === 'shoot')) this.cries.blow(g, ev.type === 'hit' ? ev.from : ev.by);
       switch (ev.type) {
         case 'bleed': if (seen) { const n = R.bits.bleed(ev); if (n) a.play(n, ev.x, ev.y); } break;
@@ -178,6 +180,7 @@ const app = {
       }
       if (steps >= 4) this.acc = 0;
       this.handleEvents();
+      this.life.update(dt, g);
       if (now - this.savedAt > 60000) this.autosave();
       if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }
@@ -196,6 +199,7 @@ const WAKE = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], wake 
 for (const ev of WAKE) window.addEventListener(ev, wake, true);
 setTimeout(wake, 0); // back at the menu after a match the browser lets it play at once; if not, it waits for the first touch
 app.renderer = new Renderer($('view'), $('minimap'), app.sprites);
+app.life = app.renderer.life = new Life(app.renderer, app.audio);
 app.ui = new UI(app);
 app.input = new Input(app);
 window.addEventListener('resize', () => app.renderer.resize());

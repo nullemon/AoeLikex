@@ -356,6 +356,7 @@ def rafters(at, M_, closed=None, r=.021, gap=.21, back=True, small=False):
 # room: (x0, x1, y0, y1) the walls as scaffolding goes round them; sides: faces with scaffolding; wall: how raw walls are made
 # lv: for the stages 2, 3, 4 the height of (masonry, timber); put: function of the stage, placing heaps in the free part of the plot
 SPEC = {'house': dict(wall='wattle', sides='E', flag=(-1.12, -1.24), spots=[(-.78, -1.13), (.16, -1.12), (.80, -1.10)]),
+        'house2_a4': dict(roofcut=2.48),
 }
 
 
@@ -512,7 +513,7 @@ def wall_piece(mask, k):
     def keep(p):
         lo, hi, cl = p['lo'], p['hi'], p['cl']; m = (lo + hi) / 2; e = hi - lo; drop = c * np.round(.75 + .75 * np.sin(m[:, 0] * 6.3 + 2 * mask + 1) * np.cos(m[:, 1] * 6.3 + mask)); small = e[:, 2] < .25
         return np.where(cl == 'core', True, np.where(small, hi[:, 2] < H_ + .03 - drop * (hi[:, 2] > H_ - 2.5 * c) + (0 if AGEN == 2 else .02), False))
-    P.show(keep, None, lambda p, lab, v: np.where(p['cl'][lab] == 'core', H_ - 1.6 * c + .5 * (p['hi'][lab][:, 2] - 1), 99)); B = H.Blocks(); g = random.Random(mask * 3 + k)
+    P.show(keep, None, lambda p, lab, v: np.where(p['cl'][lab] == 'core', H_ - 1.6 * c - .012 * next(i for i, q in enumerate(P.P) if q is p), 99)); B = H.Blocks(); g = random.Random(mask * 3 + k)
     for i in range(7 if AGEN == 2 else 3):
         s_ = (.16, .10, .07) if AGEN == 2 else (.24, .17, .13); B.add(g.uniform(-.28, .28), g.uniform(-.28, .28), H_ - 1.6 * c + s_[2] / 2 + (.07 * (i % 2) if AGEN == 2 else 0), *s_, FIREDB if AGEN == 2 else STONEB if '_a4' in WHAT else T3.GRAN, g.uniform(0, 180))
     B.done(); k == 2 and basket(g.uniform(-.1, .2), g.uniform(-.2, .1), H_ - 1.6 * c, FIREDB if AGEN == 2 else None, .85)

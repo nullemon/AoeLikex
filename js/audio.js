@@ -37,6 +37,21 @@ function voice(d, r, t, dur, f, mouth, amp, rough = 0.2) {
     d[i] += y * e * amp;
   }
 }
+// An animal's call. tune: [[moment 0..1, pitch], ...]; own: how loud each overtone of the throat is, or how fast they fade (a number);
+// mouth: what is let through ([pitch, width, loudness]), none for a plain whistle; hoarse: breath and roughness; beat: [times a second, depth] of a bleat or trill; swell: [[moment, loudness], ...]
+const along = (list, s) => { let k = 0; while (k < list.length - 2 && s > list[k + 1][0]) k++; const [a, p] = list[k], [b, q] = list[k + 1], u = Math.max(0, Math.min(1, (s - a) / (b - a))); return p + (q - p) * u * u * (3 - 2 * u); };
+function call(d, r, t, dur, { tune, own = 1, mouth = null, hoarse = 0.05, beat = null, swell = [[0, 0], [0.08, 1], [0.7, 0.8], [1, 0]], shake = 0.01 }, amp) {
+  const n0 = Math.floor(t * SR), n = Math.min(d.length, n0 + Math.floor(dur * SR)), st = mouth ? mouth.map(() => [0, 0]) : null, top = Math.max(...tune.map((q) => q[1])), many = Math.max(1, Math.min(Array.isArray(own) ? own.length : 26, Math.floor(SR * 0.44 / top)));
+  const part = Array.from({ length: many }, (_, k) => (Array.isArray(own) ? own[k] : (k + 1) ** -own)); let p = r(), w = 0, f = 0, e = 0, c = 0; const ph = r() * 6.28;
+  for (let i = n0; i < n; i++) {
+    const s = (i - n0) / (n - n0);
+    if (!((i - n0) & 7)) { w += (r() - 0.5 - w * 0.02) * 0.35; f = along(tune, s) * (1 + shake * w) / SR; e = along(swell, s); if (beat) { const b = Math.sin(TWO * beat[0] * s * dur + ph); e *= 1 - beat[1] * (0.5 + 0.5 * b); f *= 1 + 0.05 * beat[1] * b; } c = hoarse * (0.6 + 0.4 * r()); }
+    p += f; let x = 0; for (let k = 0; k < many; k++) x += part[k] * Math.sin(TWO * p * (k + 1));
+    x = x * (1 - c) + (r() * 2 - 1) * c * 1.6; let y = x;
+    if (mouth) { y = 0; for (let j = 0; j < mouth.length; j++) { const [m, q, a] = mouth[j], z = st[j], k = Math.exp(-TWO * q / SR), v = x * (1 - k) * 2 * Math.sin(TWO * m / SR) + 2 * k * Math.cos(TWO * m / SR) * z[0] - k * k * z[1]; z[1] = z[0]; z[0] = v; y += v * a; } }
+    d[i] += y * e * amp;
+  }
+}
 const bar = (f, dec, a = 1) => [[f, a, dec], [f * 2.76, a * 0.8, dec * 0.7], [f * 5.4, a * 0.5, dec * 0.42], [f * 8.93, a * 0.25, dec * 0.25]]; // a bar of iron
 const wood = (f, dec, a = 1) => [[f, a, dec], [f * 1.63, a * 0.7, dec * 0.8], [f * 2.71, a * 0.45, dec * 0.6], [f * 4.2, a * 0.2, dec * 0.4]];
 
@@ -69,8 +84,38 @@ export const SOUNDS = {
   treefall: { len: 1.2, vol: 0.6, gap: 200, kind: 'big', make(d, r) { rush(d, r, 0, 0.5, 0.45, 900, 5000, 0.05); thud(d, 0.03, 85, 40, 0.32, 0.9); rush(d, r, 0.03, 0.16, 0.7, 90, 800); crackle(d, r, 0.02, 0.5, 26, 0.3, 500, 2600); thud(d, 0.24, 75, 45, 0.16, 0.35); } },
   collapse: { len: 1.9, vol: 0.8, gap: 300, kind: 'big', make(d, r) { rush(d, r, 0, 1.4, 1.1, 50, 420, 0.08); rush(d, r, 0.1, 1.1, 0.25, 700, 3500, 0.2); for (let k = 0; k < 9; k++) thud(d, 0.9 * r() ** 1.3, between(r, 60, 120), 38, between(r, 0.12, 0.35), between(r, 0.25, 0.7)); crackle(d, r, 0, 1.1, 46, 0.3, 300, 1900); } },
   built: { len: 2.0, vol: 0.5, gap: 300, kind: 'big', make(d, r) { ring(d, 0, wood(520, 0.06), 0.4); const f = 587; ring(d, 0.14, [[f * 0.5, 0.35, 1.3], [f, 1, 1.5], [f * 1.19, 0.45, 1.0], [f * 1.5, 0.3, 0.8], [f * 2, 0.55, 0.9], [f * 2.74, 0.25, 0.5], [f * 4.1, 0.15, 0.3]], 0.26); rush(d, r, 0.14, 0.02, 0.2, 2000, 7000); } }, // the last peg, then a brass temple bell
+  // ---- the animals. Pitches, lengths and rhythm follow published descriptions of the real calls; js/life.js decides who calls and when
+  goat: { len: 1.0, vol: 0.13, gap: 900, kind: 'wild', make(d, r) { const f = between(r, 235, 300), n = between(r, 0.62, 0.9); call(d, r, 0.02, n, { tune: [[0, f * 0.86], [0.18, f * 1.06], [0.7, f], [1, f * 0.8]], own: 0.7, mouth: [[640, 150, 1], [1500, 190, 1], [2550, 260, 0.75], [3500, 300, 0.4]], hoarse: 0.13, beat: [between(r, 9, 12), 0.62], swell: [[0, 0], [0.09, 0.8], [0.3, 1], [0.8, 0.7], [1, 0]] }, 1); } },
+  cow: { len: 1.75, vol: 0.17, gap: 1800, kind: 'wild', make(d, r) { const f = between(r, 88, 112), n = between(r, 1.25, 1.6); call(d, r, 0.02, n, { tune: [[0, f * 0.82], [0.35, f * 1.05], [0.62, f * 1.42], [0.8, f * 1.3], [1, f * 0.95]], own: 0.85, mouth: [[240, 90, 1.25], [560, 140, 0.8], [1150, 220, 0.34], [2300, 300, 0.12]], hoarse: 0.07, swell: [[0, 0], [0.12, 0.45], [0.6, 1], [0.82, 0.8], [1, 0]], shake: 0.018 }, 1); } },
+  buffalo: { len: 0.9, vol: 0.17, gap: 1500, kind: 'wild', make(d, r) { const f = between(r, 66, 80); call(d, r, 0.02, between(r, 0.4, 0.6), { tune: [[0, f], [0.3, f * 1.2], [1, f * 0.82]], own: 0.6, mouth: [[230, 110, 1.2], [520, 160, 0.8], [1000, 240, 0.35]], hoarse: 0.34, beat: [27, 0.4], shake: 0.05 }, 1); if (r() < 0.6) rush(d, r, 0.58, 0.18, 0.5, 250, 1500, 0.05); } },
+  peacock: { len: 2.3, vol: 0.12, gap: 5000, kind: 'wild', make(d, r) { const f = between(r, 640, 720), n = r() < 0.5 ? 2 : 3; for (let k = 0, t = 0.02; k < n; k++) { const q = f * (1 - 0.02 * k), l = between(r, 0.52, 0.62); call(d, r, t, l, { tune: [[0, q * 0.72], [0.2, q * 1.42], [0.42, q * 1.36], [0.6, q * 1.02], [1, q * 0.74]], own: [0.55, 1, 0.8, 0.5, 0.35, 0.25, 0.15, 0.1], mouth: [[1250, 420, 1], [2500, 600, 0.7], [700, 260, 0.7]], hoarse: 0.05, swell: [[0, 0], [0.12, 0.7], [0.32, 1], [0.7, 0.75], [1, 0]] }, 1 - 0.12 * k); t += l + between(r, 0.12, 0.2); } } },
+  hen: { len: 1.5, vol: 0.075, gap: 700, kind: 'wild', make(d, r) { let t = 0.01; const f = between(r, 420, 500), one = (u, l, q, a) => call(d, r, u, l, { tune: [[0, q * 0.9], [0.3, q * 1.15], [1, q * 0.75]], own: 0.6, mouth: [[950, 260, 1], [2100, 420, 0.7], [3300, 500, 0.3]], hoarse: 0.2, swell: [[0, 0], [0.12, 1], [0.5, 0.45], [1, 0]] }, a); while (t < 0.95) { one(t, between(r, 0.055, 0.085), f * between(r, 0.9, 1.1), between(r, 0.5, 0.9)); t += between(r, 0.16, 0.34); } if (r() < 0.45) one(t, 0.30, f * 1.75, 1); } },
+  cock: { len: 2.4, vol: 0.12, gap: 9000, kind: 'wild', make(d, r) { const f = between(r, 560, 640), part = (t, l, tune, a) => call(d, r, t, l, { tune: tune.map(([s, k]) => [s, f * k]), own: [0.7, 1, 0.75, 0.55, 0.4, 0.3, 0.2], mouth: [[1100, 380, 1], [2200, 520, 0.8], [3400, 600, 0.35]], hoarse: 0.07, swell: [[0, 0], [0.12, 1], [0.8, 0.85], [1, 0]] }, a); part(0.02, 0.20, [[0, 0.72], [0.5, 1.0], [1, 0.9]], 0.65); part(0.27, 0.13, [[0, 1.0], [1, 1.12]], 0.7); part(0.45, 0.36, [[0, 1.12], [0.4, 1.5], [1, 1.36]], 1); part(0.84, between(r, 1.0, 1.3), [[0, 1.2], [0.15, 1.46], [0.5, 1.34], [0.8, 1.04], [1, 0.66]], 0.95); } }, // four parts, the last one long and sinking
+  bark: { len: 1.1, vol: 0.15, gap: 1200, kind: 'wild', make(d, r) { const f = between(r, 430, 560); let t = 0.01; for (let k = 0, n = 1 + Math.floor(r() * 3); k < n; k++) { call(d, r, t, between(r, 0.13, 0.18), { tune: [[0, f * 0.7], [0.25, f * 1.15], [1, f * 0.62]], own: 0.5, mouth: [[680, 200, 1], [1350, 300, 0.9], [2600, 450, 0.45]], hoarse: 0.34, swell: [[0, 0], [0.07, 1], [0.45, 0.7], [1, 0]], shake: 0.03 }, between(r, 0.75, 1)); t += between(r, 0.26, 0.42); } } },
+  langur: { len: 2.1, vol: 0.12, gap: 6000, kind: 'wild', make(d, r) { const f = between(r, 235, 285); let t = 0.02; for (let k = 0, n = 3 + Math.floor(r() * 2); k < n; k++) { call(d, r, t, 0.26, { tune: [[0, f * 0.8], [0.45, f * 1.45], [1, f * 1.1]], own: [1, 0.35, 0.16, 0.08], mouth: [[430, 180, 1], [900, 260, 0.4]], hoarse: 0.05, swell: [[0, 0], [0.25, 1], [0.6, 0.8], [1, 0]] }, 0.7 + 0.3 * Math.min(1, k)); rush(d, r, t + 0.27, 0.09, 0.12, 400, 1800, 0.03); t += between(r, 0.42, 0.50); } } }, // the leader's deep whoops, with a breath drawn between
+  parakeet: { len: 1.2, vol: 0.06, gap: 350, kind: 'wild', make(d, r) { let t = 0.01; const f = between(r, 2500, 3000); for (let k = 0, n = 2 + Math.floor(r() * 3); k < n; k++) { const l = between(r, 0.11, 0.18); call(d, r, t, l, { tune: [[0, f * 0.82], [0.25, f * 1.18], [0.6, f], [1, f * 0.72]], own: [1, 0.5, 0.3], hoarse: 0.16, beat: [between(r, 70, 110), 0.45], swell: [[0, 0], [0.15, 1], [0.7, 0.7], [1, 0]] }, between(r, 0.6, 1)); t += l + between(r, 0.05, 0.16); } } },
+  crow: { len: 1.5, vol: 0.10, gap: 900, kind: 'wild', make(d, r) { const f = between(r, 400, 480); let t = 0.01; for (let k = 0, n = 1 + Math.floor(r() * 3); k < n; k++) { const l = between(r, 0.26, 0.34); call(d, r, t, l, { tune: [[0, f * 0.92], [0.25, f * 1.06], [1, f * 0.82]], own: 0.35, mouth: [[1250, 280, 1], [1850, 320, 0.8], [3300, 600, 0.3]], hoarse: 0.22, beat: [between(r, 48, 62), 0.4], swell: [[0, 0], [0.1, 0.9], [0.5, 1], [1, 0]], shake: 0.03 }, 1 - 0.1 * k); t += l + between(r, 0.12, 0.2); } } },
+  koel: { len: 3.4, vol: 0.075, gap: 9000, kind: 'wild', make(d, r) { const f = between(r, 950, 1010), n = 4 + Math.floor(r() * 2); for (let k = 0, t = 0.02; k < n; k++) { const q = f * (1 + 0.045 * k); call(d, r, t, 0.15, { tune: [[0, q], [1, q * 1.08]], own: [1, 0.10, 0.04], hoarse: 0.015, swell: [[0, 0], [0.25, 1], [0.7, 0.8], [1, 0]], shake: 0.003 }, 0.4 + 0.12 * k); call(d, r, t + 0.11, 0.34, { tune: [[0, q * 1.08], [0.35, q * 1.42], [0.75, q * 1.47], [1, q * 1.3]], own: [1, 0.12, 0.05], hoarse: 0.015, swell: [[0, 0], [0.3, 1], [0.7, 0.9], [1, 0]], shake: 0.003 }, 0.5 + 0.12 * k); t += 0.63 - 0.02 * k; } } }, // koo-Ooo, each time a little higher and louder
+  bulbul: { len: 1.0, vol: 0.05, gap: 1500, kind: 'wild', make(d, r) { const f = between(r, 1750, 2050); let t = 0.02; for (const [a, b, c, l] of [[1, 1.32, 1.1, 0.13], [1.18, 0.96, 1.05, 0.12], [1.3, 1.52, 1.0, 0.22]]) { call(d, r, t, l, { tune: [[0, f * a], [0.5, f * b], [1, f * c]], own: [1, 0.22, 0.08], hoarse: 0.03, swell: [[0, 0], [0.2, 1], [0.6, 0.8], [1, 0]], shake: 0.004 }, 1); t += l + between(r, 0.02, 0.05); } } }, // "ginger beer"
+  dove: { len: 1.7, vol: 0.065, gap: 5000, kind: 'wild', make(d, r) { const f = between(r, 520, 600); let t = 0.02; [[0.24, 1.0, 0.7], [0.13, 1.12, 1], [0.13, 1.1, 0.95], [0.12, 1.02, 0.75], [0.14, 0.94, 0.5]].forEach(([l, q, a]) => { call(d, r, t, l, { tune: [[0, f * q * 0.94], [0.4, f * q], [1, f * q * 0.95]], own: [1, 0.06, 0.03], hoarse: 0.02, swell: [[0, 0], [0.3, 1], [0.7, 0.8], [1, 0]], beat: [26, 0.25], shake: 0.004 }, a); t += l + between(r, 0.05, 0.09); }); } }, // croo-doo-doo-doo-doo
+  egret: { len: 0.6, vol: 0.075, gap: 1500, kind: 'wild', make(d, r) { const f = between(r, 150, 190), one = (t, l, a) => call(d, r, t, l, { tune: [[0, f], [0.3, f * 1.1], [1, f * 0.85]], own: 0.2, mouth: [[850, 260, 1], [1500, 340, 0.8], [2500, 500, 0.35]], hoarse: 0.3, beat: [38, 0.6], shake: 0.06 }, a); one(0.01, 0.19, 0.8); one(0.25, 0.26, 1); } }, // rick-rack
+  kite: { len: 2.0, vol: 0.07, gap: 8000, kind: 'wild', make(d, r) { const f = between(r, 2350, 2650), l = between(r, 0.9, 1.15); call(d, r, 0.02, 0.44, { tune: [[0, f * 0.92], [0.35, f * 1.16], [1, f * 1.02]], own: [1, 0.12], hoarse: 0.03, swell: [[0, 0], [0.2, 0.9], [0.85, 0.8], [1, 0]], shake: 0.004 }, 0.9); call(d, r, 0.42, l, { tune: [[0, f * 1.1], [0.3, f * 1.04], [1, f * 0.84]], own: [1, 0.14], hoarse: 0.03, beat: [between(r, 11, 13), 0.85], swell: [[0, 0], [0.08, 1], [0.6, 0.7], [1, 0]], shake: 0.005 }, 1); } }, // a shrill whistle, then a quick whinny
+  frog: { len: 1.5, vol: 0.06, gap: 1500, kind: 'wild', make(d, r) { const f = between(r, 118, 145); let t = 0.01; for (let k = 0, n = 2 + Math.floor(r() * 3); k < n; k++) { const l = between(r, 0.14, 0.19); call(d, r, t, l, { tune: [[0, f * 0.9], [0.5, f * 1.12], [1, f]], own: 0.15, mouth: [[480, 120, 1], [1450, 260, 0.55]], hoarse: 0.1, beat: [44, 0.5], swell: [[0, 0], [0.4, 1], [0.8, 0.8], [1, 0]] }, 1); t += l + between(r, 0.12, 0.2); } } },
 };
-const VARIANTS = { built: 1, collapse: 2, treefall: 2, creak: 2, elephantfall: 1, horsefall: 2 };
+// The breath of a place, a few seconds that run on without a seam: wind over open land, the river, crickets by the water. Very quiet; js/life.js says how much of each.
+export const PLACES = {
+  wind: { len: 9, vol: 0.030, make(d, r) { let a = 0, b = 0, c = 0; const g = [1, 2, 3, 5].map((k) => [k, r() * 6.28, 1 / k ** 0.5]); for (let i = 0; i < d.length; i++) { const s = i / d.length, e = 0.5 + 0.22 * g.reduce((q, [k, h, w]) => q + Math.sin(TWO * k * s + h) * w, 0), k = 1 - Math.exp(-TWO * (260 + 420 * Math.max(0, e)) / SR); a += k * (r() * 2 - 1 - a); b += k * (a - b); c += 0.03 * (b - c); d[i] = (b - c) * Math.max(0.12, e); } } },
+  river: { len: 8, vol: 0.034, make(d, r) { let a = 0, b = 0; for (let i = 0; i < d.length; i++) { a += 0.22 * (r() * 2 - 1 - a); b += 0.05 * (a - b); d[i] = (a - b) * 0.16 * (1 + 0.25 * Math.sin(TWO * 3 * i / d.length)); } const drops = new Float32Array(d.length); for (let k = 0; k < 210; k++) { const f = between(r, 380, 1500), t = r() * 7.7, l = between(r, 0.03, 0.09); call(drops, r, t, l, { tune: [[0, f], [1, f * between(r, 1.15, 1.7)]], own: [1], hoarse: 0, swell: [[0, 0], [0.15, 1], [1, 0]], shake: 0 }, between(r, 0.01, 0.07)); } for (let i = 0; i < d.length; i++) d[i] += drops[i]; } }, // the rush, and small bubbles that ring as they close
+  crickets: { len: 7, vol: 0.010, make(d, r) { for (const [f, gap, a] of [[4250, 0.62, 1], [4600, 0.87, 0.55], [3900, 1.13, 0.4]]) for (let t = r() * gap; t < 6.8; t += gap * between(r, 0.92, 1.08)) for (let k = 0; k < 3; k++) call(d, r, t + k * 0.036, 0.024, { tune: [[0, f], [1, f * 0.985]], own: [1], hoarse: 0, swell: [[0, 0], [0.3, 1], [1, 0]], shake: 0 }, a * (0.7 + 0.15 * k)); } },
+};
+// The end of the piece is laid over its beginning, so that it can go round for ever.
+export function placeTape(name) {
+  const p = PLACES[name], lap = Math.floor(SR * 0.8), n = Math.floor(p.len * SR), d = new Float32Array(n + (name === 'crickets' ? 0 : lap)); let a = name.length * 9176 + 11;
+  const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  p.make(d, r); if (d.length > n) for (let i = 0; i < lap; i++) { const u = i / lap; d[i] = d[i] * Math.sqrt(u) + d[n + i] * Math.sqrt(1 - u); }
+  const o = d.slice(0, n); let e = 0; for (const x of o) e += x * x; e = Math.sqrt(e / n) || 1; const k = (name === 'crickets' ? 0.12 : 0.2) / e; for (let i = 0; i < n; i++) o[i] = Math.max(-1, Math.min(1, o[i] * k)); return o;
+}
+const VARIANTS = { koel: 2, cock: 2, built: 1, collapse: 2, treefall: 2, creak: 2, elephantfall: 1, horsefall: 2 };
 export function record(name, v) {
   let a = (name.length * 7919 + name.charCodeAt(0) * 104729 + v * 1299709) >>> 0; const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const s = SOUNDS[name], d = new Float32Array(Math.ceil(s.len * SR)); s.make(d, r);
@@ -78,12 +123,12 @@ export function record(name, v) {
   const tail = Math.floor(SR * 0.02); for (let i = 0; i < d.length; i++) d[i] *= (0.9 / (m || 1)) * Math.min(1, (d.length - i) / tail); // no click at the end
   return d;
 }
-const MOST = { fight: 8, work: 5, big: 6 }; // heard at the same time, so that a great battle is never a wall of noise
+const MOST = { fight: 8, work: 5, big: 6, wild: 3 }; // heard at the same time, so that a great battle is never a wall of noise
 
 // Starts on the first click, as browsers require.
 export class Audio {
   constructor() {
-    this.ctx = null; this.muted = false; this.last = {}; this.tapes = {}; this.on = { fight: [], work: [], big: [] };
+    this.ctx = null; this.muted = false; this.last = {}; this.tapes = {}; this.on = { fight: [], work: [], big: [], wild: [] }; this.beds = {};
     this.ear = null; // (x, y) => where that place lies on the screen (-1..1 across and down) and how close the view is (0..1)
     try { this.muted = localStorage.getItem('aoi-muted') === '1'; } catch (e) { /* storage may be unavailable */ }
   }
@@ -93,19 +138,24 @@ export class Audio {
       const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.out = c.createGain(); this.out.gain.value = 0.42;
       const press = c.createDynamicsCompressor(); press.threshold.value = -16; press.ratio.value = 5; press.attack.value = 0.004; press.release.value = 0.16;
+      this.wild = c.createGain(); this.wild.gain.value = 0.8; this.wild.connect(this.out); // animals and the sounds of a place have a volume of their own
       this.out.connect(press); press.connect(c.destination);
       if (c.state === 'suspended') c.resume();
-      const todo = Object.keys(SOUNDS), next = () => { const n = todo.shift(); if (n) { this.tape(n); setTimeout(next, 40); } }; setTimeout(next, 300); // a little at a time
+      const wild = [], todo = Object.keys(SOUNDS).filter((n) => SOUNDS[n].kind !== 'wild' || !wild.push(n)); // a little at a time; the animals last, one call after another
+      const next = () => { const n = todo.shift(); if (n) this.tape(n); else if (wild.length) { if (this.learn(wild[0])) wild.shift(); } else return; setTimeout(next, n ? 40 : 120); }; setTimeout(next, 300);
     } catch (e) { this.ctx = null; }
   }
   setMuted(m) {
     this.muted = m;
     try { localStorage.setItem('aoi-muted', m ? '1' : '0'); } catch (e) { /* ignore */ }
   }
+  take(name, v) { const d = record(name, v), b = this.ctx.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); return b; }
   tape(name) {
-    if (!this.tapes[name]) this.tapes[name] = Array.from({ length: VARIANTS[name] || 3 }, (_, v) => { const d = record(name, v), b = this.ctx.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); return b; });
+    if (!this.tapes[name]) this.tapes[name] = Array.from({ length: VARIANTS[name] || 3 }, (_, v) => this.take(name, v));
     return this.tapes[name];
   }
+  // One more way of calling for an animal; true when it knows them all. It stays silent until it has its first, so nothing halts for it.
+  learn(name) { const all = this.tapes[name] ||= []; all.push(this.take(name, all.length)); return all.length >= (VARIANTS[name] || 3); }
   tone(freq, dur, type = 'sine', vol = 0.5, slide = 0, delay = 0) {
     const c = this.ctx, t = c.currentTime + delay;
     const o = c.createOscillator(), g = c.createGain();
@@ -121,20 +171,30 @@ export class Audio {
   // Something heard on the map at (x, y). Things off the screen are faint, those far away silent; the more there is to hear, the quieter each.
   sound(name, x, y) {
     const s = SOUNDS[name], c = this.ctx, now = c.currentTime; let vol = s.vol, pan = 0;
+    if (s.kind === 'wild' && !this.tapes[name]) return;
     if (now - (this.last[name] ?? -9) < s.gap / 1000 * (0.7 + Math.random() * 0.6)) return;
     if (x !== undefined && this.ear) {
       const [h, v, near] = this.ear(x, y), far = Math.max(0, Math.hypot(h, v) - 0.75);
-      vol *= Math.exp(-far * 1.9) * near; pan = Math.max(-0.7, Math.min(0.7, h * 0.6));
-      if (vol < 0.025) return;
+      vol *= Math.exp(-far * (s.kind === 'wild' ? 3 : 1.9)) * (s.kind === 'wild' ? near * near : near); pan = Math.max(-0.7, Math.min(0.7, h * 0.6));
+      if (vol < (s.kind === 'wild' ? 0.008 : 0.025)) return;
     }
     const live = (k) => { this.on[k] = this.on[k].filter((e) => e > now); return this.on[k]; }, on = live(s.kind);
     if (on.length >= MOST[s.kind]) return;
-    vol *= (0.75 + Math.random() * 0.4) / Math.sqrt(1 + on.length * 0.45 + (s.kind === 'work' ? live('fight').length * 0.8 : 0));
+    vol *= (0.75 + Math.random() * 0.4) / Math.sqrt(1 + on.length * 0.45 + (s.kind === 'work' || s.kind === 'wild' ? live('fight').length * 0.8 : 0));
     this.last[name] = now;
-    const all = this.tape(name), b = c.createBufferSource(), g = c.createGain(), rate = name === 'built' ? 1 : 0.9 + Math.random() * 0.22;
+    const all = this.tape(name), b = c.createBufferSource(), g = c.createGain(), rate = name === 'built' ? 1 : s.kind === 'wild' ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22, out = s.kind === 'wild' ? this.wild : this.out;
     b.buffer = all[Math.floor(Math.random() * all.length)]; b.playbackRate.value = rate; g.gain.value = vol; b.connect(g);
-    if (c.createStereoPanner && pan) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.out); } else g.connect(this.out);
-    on.push(now + Math.min(s.len, 0.45) / rate); b.start();
+    if (c.createStereoPanner && pan) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
+    on.push(now + Math.min(s.len, s.kind === 'wild' ? 9 : 0.45) / rate); b.start(); if (this.heard) this.heard(name, vol, pan);
+  }
+  // How much of each place is in view, 0 to 1; they come and go within a few seconds.
+  place(much) {
+    const c = this.ctx; if (!c || c.state !== 'running') return;
+    for (const name in PLACES) {
+      const want = this.muted ? 0 : (much[name] || 0) * PLACES[name].vol; let b = this.beds[name];
+      if (!b) { if (want < 0.002) continue; const d = placeTape(name), buf = c.createBuffer(1, d.length, SR), s = c.createBufferSource(), g = c.createGain(); buf.getChannelData(0).set(d); s.buffer = buf; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(this.wild); s.start(); b = this.beds[name] = { g, want: 0 }; }
+      if (Math.abs(b.want - want) > 0.0008) { b.want = want; b.g.gain.setTargetAtTime(want, c.currentTime, this.muted ? 0.1 : 1.4); }
+    }
   }
   play(name, x, y) {
     if (!this.ctx || this.muted) return;

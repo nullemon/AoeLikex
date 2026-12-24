@@ -247,6 +247,43 @@ export class Sprites {
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(m.frames.length - 1, Math.floor((r.t / COLLAPSE) * m.frames.length))];
     return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
+  // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
+  // Null while the picture is loading or when there is none: then the whole building is shown.
+  hurt(e, variant, bad, open = false) {
+    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], m = this.hurtSheet(key);
+    if (!m) return null;
+    const n = m.frames.length;
+    return this.site(m, e.owner, e.type === 'farm' ? bad - 1 : m.per ? (variant % (n / m.per)) * m.per + bad - 1 : bad - 1 + (open && n > 2 ? 2 : 0));
+  }
+  hurtSheet(key) {
+    const m = (this.man.hurts || {})[key];
+    if (!m || this.raw[m.file]) return m || null;
+    if (m.asked) return null;
+    m.asked = true;
+    const img = new Image(); img.onload = () => { this.raw[m.file] = this.fillIn(m, key, img); }; img.onerror = () => { m.asked = false; }; img.src = BASE + m.file;
+    return null;
+  }
+  // Where the hurt building looks like the whole one its sheet only holds a mark (alpha 2): fetch those pixels from the whole picture.
+  fillIn(m, key, img) {
+    const c = document.createElement('canvas'), o = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+    c.width = img.width; c.height = img.height; ctx.drawImage(img, 0, 0);
+    m.frames.forEach(([sx, sy, sw, sh, ax, ay], n) => {
+      const b = this.man.buildings[key.startsWith('gate') && n > 1 ? key.replace(/^gate_./, '$&_open') : key], raw = b && this.raw[b.file];
+      if (!raw) return;
+      const f = b.frames ? b.frames[Math.floor(n / (m.per || 1)) % b.frames.length] : [0, 0, b.w, b.h, b.ax, b.ay];
+      o.width = sw; o.height = sh;
+      const q = o.getContext('2d', { willReadFrequently: true }); q.drawImage(raw, f[0], f[1], f[2], f[3], ax - f[4], ay - f[5], f[2], f[3]);
+      const from = new Uint32Array(q.getImageData(0, 0, sw, sh).data.buffer), id = ctx.getImageData(sx, sy, sw, sh), to = new Uint32Array(id.data.buffer);
+      for (let i = 0; i < to.length; i++) if (to[i] >>> 24 === 2) to[i] = from[i];
+      ctx.putImageData(id, sx, sy);
+    });
+    return c;
+  }
+  // Where flames belong on a hurt building, in map pixels from its foot; null when nothing is known.
+  fires(e, variant, bad) {
+    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
+    return (m && m.fires && m.fires[bad - 1]) || null;
+  }
   // Pictures of the building site (tools/blender/rise.py) come when they are first needed, those of one age together.
   fetchRises(age) {
     this.risen = age;

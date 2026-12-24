@@ -1,0 +1,268 @@
+// The living land: cattle, goats, hens, dogs, langurs, blackbuck, peafowl, egrets, crows, parakeets and kites, what they do and when they call.
+// Only for the eye and the ear. The rules never hear of it: nothing here writes to the game, is saved, or draws from the game's random numbers,
+// so a match runs the same with or without it. Pictures and the names of the movements: tools/blender/life.py. Sounds: js/audio.js.
+import { TILE_W, TILE_H } from './data.js';
+import { T_WATER, T_FORD, T_GRASS } from './map.js';
+import { flora } from './flora.js';
+
+const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', TALL = 39.2; // map pixels for one tile of height
+const any = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+// pace: tiles a second, walking and in flight from danger. roam: how far from the middle of its group. shy: how near soldiers may come. call: its sounds,
+// how often it is picked against the others, and how long it is then silent (seconds). fly: takes to the air when frightened. herd: how far apart they stand.
+const KINDS = {
+  cow: { sheets: ['cow_a', 'cow_b', 'cow_c'], pace: 0.32, flee: 1.3, roam: 2.2, shy: 1.6, herd: 1.5, call: ['cow'], often: 1, still: 14, girth: 0.52, doing: { graze: 5, stand: 2, lie: 4, walk: 1.2 } },
+  buffalo: { sheets: ['buffalo'], pace: 0, roam: 0, shy: 0, herd: 1.6, call: ['buffalo'], often: 1, still: 16, doing: { lie: 1 } },
+  goat: { sheets: ['goat_a', 'goat_b', 'goat_c'], pace: 0.45, flee: 2.2, roam: 2.4, shy: 2.2, herd: 0.62, call: ['goat'], often: 2, still: 7, doing: { graze: 6, stand: 2, walk: 2.4 } },
+  hen: { sheets: ['hen'], pace: 0.42, flee: 1.9, roam: 1.5, shy: 1.3, herd: 0.4, call: ['hen'], often: 1, still: 8, doing: { peck: 5, stand: 2, walk: 4 } },
+  cock: { sheets: ['cock'], pace: 0.42, flee: 1.9, roam: 1.6, shy: 1.3, herd: 0.45, call: ['cock'], often: 0.7, still: 45, doing: { peck: 3, stand: 3, walk: 4 } },
+  dog: { sheets: ['dog'], pace: 1.15, flee: 2.4, roam: 3.4, shy: 1.5, herd: 1, call: ['bark'], often: 0.5, still: 22, doing: { lie: 5, stand: 2, scratch: 1.2, walk: 3 } },
+  langur: { sheets: ['langur'], pace: 0.7, flee: 2.8, roam: 2, shy: 2.6, herd: 0.8, call: ['langur'], often: 1, still: 28, doing: { sit: 7, stand: 1.4, walk: 2.4 } },
+  buck: { sheets: ['buck'], pace: 0.5, flee: 3.6, roam: 3, shy: 5.5, herd: 1, doing: { graze: 5, stand: 4, walk: 2 } },
+  doe: { sheets: ['doe'], pace: 0.5, flee: 3.6, roam: 3, shy: 5.5, herd: 0.9, doing: { graze: 7, stand: 2.4, walk: 2 } },
+  peacock: { sheets: ['peacock'], pace: 0.45, flee: 1.8, roam: 2, shy: 3, herd: 1.1, call: ['peacock'], often: 1.3, still: 24, doing: { stand: 3, peck: 3, walk: 4, fan: 2.4 } },
+  peahen: { sheets: ['peahen'], pace: 0.45, flee: 1.8, roam: 2, shy: 3, herd: 0.8, doing: { stand: 2, peck: 5, walk: 3 } },
+  egret: { sheets: ['egret'], pace: 0.35, flee: 2.6, roam: 1.6, shy: 2.4, herd: 0.8, call: ['egret'], often: 0.6, still: 25, fly: 1, wet: 1, doing: { stand: 5, peck: 1.6, walk: 3 } },
+  crow: { sheets: ['crow'], pace: 0.4, flee: 2.9, roam: 1.8, shy: 1.5, herd: 0.6, call: ['crow'], often: 1.2, still: 13, fly: 1, doing: { stand: 4, peck: 3, walk: 2.4 } },
+};
+const FLIERS = { parakeet: { pace: 5.2, high: 2.7, call: 'parakeet' }, kite: { pace: 1.7, high: 5.2, call: 'kite' }, egret: { pace: 2.7, high: 2.6, call: 'egret' }, crow: { pace: 2.9, high: 2.2, call: 'crow' } };
+const TAKES = { cow: 'cow', cow2: 'cow', cow3: 'cow', buffalo: 'buffalo', peafan: 'peafowl', peacocks: 'peafowl' }; // the sights of js/flora.js that come alive here
+const GIRTH = { well: 0.80, cart: 0.86, haystack: 0.78, herostone: 0.42 }; // what people walk round, as far as the eye can tell
+const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide screen and on a phone
+
+export class Life {
+  constructor(renderer, audio) {
+    this.R = renderer; this.audio = audio; this.man = null; this.raw = {}; this.dark = {}; this.groups = []; this.air = []; this.off = new WeakMap();
+    fetch(BASE + 'life.json').then((r) => r.json()).then((m) => Promise.all(Object.keys(m).map((n) => new Promise((ok) => { const i = new Image(); i.onload = () => { this.raw[n] = i; ok(); }; i.onerror = ok; i.src = BASE + 'life_' + n + '.png'; }))).then(() => { this.man = m; })).catch(() => { /* the land stays still without them */ });
+  }
+  get ready() { return !!this.man; }
+  takes(name) { const w = this.man && TAKES[name]; return w && this.has(w === 'peafowl' ? 'peacock' : w); } // without its sheet the still picture stays
+  has(k) { return KINDS[k].sheets.some((n) => this.raw[n]); }
+  // Animals whose sheet is not there stay away.
+  only(g) { for (const c of g.all) if (!this.raw[c.sheet]) c.sheet = KINDS[c.kind].sheets.find((n) => this.raw[n]); g.all = g.all.filter((c) => c.sheet); g.sure = true; }
+
+  // ---------------------------------------------------------------- where they live
+  begin(game) {
+    this.game = game; this.map = game.map; this.groups = []; this.air = []; this.off = new WeakMap(); this.t = 0; this.fights = []; this.tick = 0; this.flock = any(8, 25); this.nextCall = any(3, 7); this.nextPlace = 0; this.spoke = {}; this.homes = new Map(); this.lookHomes = 0;
+    const map = this.map, N = map.size, marks = flora(map).marks, k = (N / 141) ** 2, T = map.terrain; let seat = 0;
+    this.solid = marks.filter((m) => GIRTH[m.name]).map((m) => ({ x: m.x, y: m.y, r: GIRTH[m.name], m }));
+    for (const m of marks) {
+      const what = TAKES[m.name]; if (!what) continue;
+      if (what === 'peafowl') this.group(m.x, m.y, m.name === 'peafan' ? ['peacock', 'peahen'] : ['peacock', 'peahen', 'peahen']);
+      else if (what === 'buffalo') { const g = this.group(m.x, m.y, ['buffalo']); if (g && seat++ % 2 === 0) { const c = g.all[0]; g.all.push(this.creature('egret', c.x + 0.02, c.y - 0.02, g, { rider: c })); } }
+      else { const g = this.group(m.x, m.y, m.name === 'cow2' ? ['cow'] : ['cow', 'cow'], m.name === 'cow2' ? 0.8 : undefined); if (g && m.name === 'cow2') { g.all[0].lazy = true; g.all[0].sheet = 'cow_b'; } }
+    }
+    const wood = new Uint8Array(N * N); for (const o of map.nodes) if (o.type === 'tree') wood[o.j * N + o.i] = 1; this.wood = wood;
+    const near = (x, y, r, f) => { let n = 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const i = Math.floor(x) + a, j = Math.floor(y) + b; if (map.inside(i, j) && f(j * N + i)) n++; } return n; };
+    const home = (x, y) => Math.min(...map.starts.map((s) => Math.hypot(s.x - x, s.y - y))), wet = (q) => T[q] === T_WATER || T[q] === T_FORD;
+    const spread = (n, kinds, from, to, apart, fit) => {
+      for (let t = 0; t < 500 && n > 0; t++) {
+        const x = any(2, N - 2), y = any(2, N - 2), d = home(x, y);
+        if (d < from || d > to || !this.free(x, y) || !fit(x, y) || this.groups.some((g) => Math.hypot(g.x - x, g.y - y) < apart)) continue;
+        this.group(x, y, kinds()); n--;
+      }
+    };
+    const many = (what, lo, hi) => Array.from({ length: Math.round(any(lo, hi)) }, () => what), size = (n) => Math.max(1, Math.round(n * k));
+    for (const s of map.starts) this.village(s.x, s.y, 4.4, ['hen', 'hen', 'cock', 'hen'], ['dog']);
+    spread(size(6), () => many('goat', 3, 6), 6, 24, 6, (x, y) => near(x, y, 2, (q) => map.block[q]) < 5);
+    spread(size(4), () => ['buck', ...many('doe', 2, 4)], 15, 99, 8, (x, y) => near(x, y, 3, (q) => map.block[q] || wet(q)) < 2);
+    spread(size(5), () => many('langur', 2, 4), 9, 99, 7, (x, y) => { const n = near(x, y, 2, (q) => wood[q]); return n > 3 && n < 13; });
+    spread(size(6), () => many('egret', 1, 3), 6, 99, 6, (x, y) => near(x, y, 1, wet) > 0 && near(x, y, 2, (q) => T[q] === T_WATER) > 2);
+    spread(size(6), () => many('crow', 1, 3), 4, 40, 6, (x, y) => near(x, y, 1, (q) => map.block[q]) < 2);
+    for (let n = 0; n < Math.max(1, Math.round(1.6 * k)); n++) this.air.push(this.kite(any(N * 0.3, N * 0.7), any(N * 0.3, N * 0.7)));
+  }
+  kite(x, y) { return { kind: 'kite', x, y, cx: x, cy: y, r: any(3, 5), a: any(0, 6.28), way: Math.random() < 0.5 ? 1 : -1, h: FLIERS.kite.high, t: any(0, 9), flap: 0 }; }
+  // The fowl and the dog that live by a hall or a house.
+  village(x, y, r, ...sets) { const made = []; for (const kinds of sets) for (let t = 0; t < 30; t++) { const a = any(0, 6.28), d = r + any(0, 1.6), gx = x + Math.cos(a) * d, gy = y + Math.sin(a) * d; if (!this.free(gx, gy, 0.3)) continue; made.push(this.group(gx, gy, kinds)); break; } return made; }
+  group(x, y, kinds, roam) {
+    const g = { x, y, all: [], roam, calm: 0, near: false, passed: 0 };
+    for (const kind of kinds) { let p = null; for (let t = 0; t < 24 && !p; t++) { const a = any(0, 6.28), d = g.all.length ? any(0.5, 1) * (KINDS[kind].herd + 0.35 * t / 6 + 0.3 * g.all.length) : 0, q = [x + Math.cos(a) * d, y + Math.sin(a) * d]; if ((kind === 'buffalo' || this.free(...q)) && g.all.every((c) => Math.hypot(c.x - q[0], c.y - q[1]) > KINDS[kind].herd * 0.8)) p = q; } if (p) g.all.push(this.creature(kind, ...p, g)); }
+    if (!g.all.length) return null;
+    this.groups.push(g); return g;
+  }
+  creature(kind, x, y, g, more) { const c = { kind, x, y, g, sheet: pick(KINDS[kind].sheets), dir: Math.floor(any(0, 8)), an: 'stand', f: 0, t: any(0, 4), left: any(0, 5), walked: 0, goal: null, h: 0, ...more }; this.rest(c); return c; }
+
+  // Free ground: dry, on the land, nothing built, growing or lying there.
+  free(x, y, edge = 0.22) {
+    const map = this.map, N = map.size;
+    for (const [a, b] of [[0, 0], [edge, 0], [-edge, 0], [0, edge], [0, -edge]]) { const i = Math.floor(x + a), j = Math.floor(y + b); if (!map.inside(i, j)) return false; const k = j * N + i; if (map.block[k] || map.occ[k] || map.terrain[k] === T_WATER || map.terrain[k] === T_FORD) return false; }
+    return !this.solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.y - y) < s.r);
+  }
+  clear(x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.3); for (let k = 1; k <= n; k++) if (!this.free(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 0.15)) return false; return true; }
+
+  // ---------------------------------------------------------------- what they do
+  rest(c) { // chooses the next thing to do on the spot
+    const K = KINDS[c.kind], man = this.man && this.man[c.sheet], list = Object.entries(K.doing).filter(([k]) => !c.rider ? !(c.lazy && k === 'walk') : k === 'stand'); let r = Math.random() * list.reduce((n, [, w]) => n + w, 0), what = list[0][0];
+    for (const [k, w] of list) { r -= w; if (r <= 0) { what = k; break; } }
+    if (what === c.an && (what === 'lie' || what === 'fan')) what = 'stand' in K.doing ? 'stand' : what;
+    if (what === 'walk') { const g = c.g, roam = g.roam || K.roam; for (let t = 0; t < 8; t++) { const a = any(0, 6.28), d = any(0.2, 1) * roam, x = g.x + Math.cos(a) * d, y = g.y + Math.sin(a) * d; if (Math.hypot(x - c.x, y - c.y) > 0.5 && this.clear(c.x, c.y, x, y) && g.all.every((o) => o === c || Math.hypot(o.x - x, o.y - y) > K.herd)) { this.go(c, x, y, false); return; } } what = 'stand' in K.doing ? 'stand' : what; }
+    if (man && !man.anims[what]) what = 'stand';
+    c.an = what; c.goal = null; c.t = 0; c.turn = 0; c.f = 0; c.left = what === 'lie' ? any(14, 40) : what === 'fan' ? any(9, 18) : what === 'sit' || what === 'graze' ? any(6, 14) : what === 'scratch' ? any(2, 4) : any(2, 6);
+  }
+  go(c, x, y, fast) { c.goal = [x, y]; c.fast = fast; c.an = fast && c.kind === 'hen' ? 'scare' : fast && (c.kind === 'buck' || c.kind === 'doe') ? 'leap' : 'walk'; c.t = 0; c.f = 0; c.walked = any(0, 0.3); }
+  face(c, dx, dy) { c.dir = ((Math.round(-Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; }
+  // Away from (x, y): birds of the air rise and are gone for a while, the others run to where it is quiet.
+  scare(c, x, y, hard) {
+    if (c.gone || c.h || c.kind === 'buffalo' || (c.fast && c.goal)) return;
+    const K = KINDS[c.kind];
+    if (K.fly) { const a = Math.atan2(c.y - y, c.x - x) + any(-0.6, 0.6); c.gone = any(35, 70); this.air.push({ kind: c.kind, x: c.x, y: c.y, vx: Math.cos(a), vy: Math.sin(a), h: c.rider ? 0.5 : 0.05, up: FLIERS[c.kind].high, t: any(0, 1), life: 14, sheet: c.sheet }); return; }
+    const a0 = Math.atan2(c.y - y, c.x - x), long = hard ? any(5, 8) : c.kind === 'buck' || c.kind === 'doe' ? any(6, 9) : any(1.6, 3.2), in_ = !this.free(c.x, c.y, 0.1);
+    for (let t = 0; t < 16; t++) { const a = a0 + (t % 2 ? 1 : -1) * t * 0.19 + any(-0.15, 0.15), d = long * (1 - t * 0.045), gx = c.x + Math.cos(a) * d, gy = c.y + Math.sin(a) * d; if (this.free(gx, gy) && (in_ || this.clear(c.x, c.y, gx, gy))) { this.go(c, gx, gy, true); c.g.calm = this.t + any(14, 26); return; } }
+  }
+  // A blow, a shot or something falling down there (js/main.js tells of them).
+  noise(x, y, weight = 1) { this.fights.push([x, y, this.t, weight]); if (this.fights.length > 40) this.fights.shift(); }
+  heat(x, y, r) { let n = 0; for (const [a, b, t, w] of this.fights) if (this.t - t < 7 && Math.abs(a - x) < r && Math.abs(b - y) < r) n += w; return n; }
+
+  // Once for each picture while the game runs. Only the groups near the view live; the others wait.
+  update(dt, game) {
+    if (!this.man || game !== this.game) return;
+    this.t += dt; this.tick -= dt;
+    const R = this.R, z = R.cam.zoom, w = R.vw / 2 / z, h = R.vh / 2 / z, most = R.vw < 900 || R.vh < 480 ? FEWER : FEW; let alive = 0;
+    const seen = (x, y, more) => Math.abs((x - y) * HW - R.cam.x) < w + more && Math.abs((x + y) * HH - R.cam.y) < h + more; this.inView = seen;
+    if (this.tick <= 0) {
+      this.tick = 0.3; this.fights = this.fights.filter((f) => this.t - f[2] < 8); this.live = [];
+      if (this.air.length) this.air = this.air.filter((b) => this.raw[b.sheet || b.kind]);
+      const cost = []; for (const g of this.groups) { if (!g.sure) this.only(g); const near = g.all.length && seen(g.x, g.y, 170); if (near && !g.near) this.arrive(g); g.near = near; if (near) cost.push([Math.hypot((g.x - g.y) * HW - R.cam.x, (g.x + g.y) * HH - R.cam.y), g]); }
+      cost.sort((a, b) => a[0] - b[0]); for (const [, g] of cost) { if (alive + g.all.length > most) continue; alive += g.all.length; this.live.push(g); }
+      for (const g of this.live) this.alarm(g, game);
+      if (this.t > this.lookHomes) { this.lookHomes = this.t + 5; this.houses(game); }
+    }
+    for (const g of this.live || []) for (const c of g.all) this.move(c, dt, seen);
+    this.fly(dt, seen, w, h); this.speak(dt, game, w, h);
+  }
+  // Coming into view again: they have gone about their day meanwhile.
+  arrive(g) { for (const c of g.all) { if (c.gone && c.gone < 25) c.gone = 0; if (!c.rider && c.kind !== 'buffalo') { if (c.fast || Math.hypot(c.x - g.x, c.y - g.y) > 4 || !this.free(c.x, c.y, 0.1)) for (let t = 0; t < 20; t++) { const a = any(0, 6.28), d = any(0, 1) * (g.roam || KINDS[c.kind].roam), x = g.x + Math.cos(a) * d, y = g.y + Math.sin(a) * d; if (this.free(x, y)) { c.x = x; c.y = y; break; } } this.rest(c); c.left *= Math.random(); } } }
+  houses(game) {
+    const alive = new Set();
+    for (const e of game.ents) { if (e.kind !== 'building' || !e.built || e.dead || !e.def.pop || e.type === 'town') continue; alive.add(e.id); if (this.homes.has(e.id)) continue; this.homes.set(e.id, e.id % 3 === 0 ? this.village(e.x, e.y, 1.9, ['hen', 'hen']) : e.id % 5 === 1 ? this.village(e.x, e.y, 2.1, ['dog']) : []); }
+    for (const [id, made] of this.homes) if (!alive.has(id)) { for (const g of made) for (const c of g.all) { this.scare(c, g.x, g.y, true); } this.homes.set(id, made); if (made.every((g) => !g.near)) { this.groups = this.groups.filter((g) => !made.includes(g)); this.homes.delete(id); } }
+  }
+  alarm(g, game) {
+    const war = this.heat(g.x, g.y, 8), first = g.all[0], K = KINDS[first.kind]; if (war > 1) g.calm = Math.max(g.calm, this.t + 12);
+    let worst = null;
+    for (const c of g.all) {
+      if (c.gone || c.kind === 'buffalo') continue; const shy = KINDS[c.kind].shy; let foe = null, fd = 99, own = false;
+      if (war > 1) { const f = this.fights[this.fights.length - 1]; if (Math.hypot(f[0] - c.x, f[1] - c.y) < 9) this.scare(c, f[0], f[1], true); continue; }
+      game.forUnitsNear(c.x, c.y, shy, (u) => { if (u.dead) return; const d = Math.hypot(u.x - c.x, u.y - c.y), moving = Math.abs(u.x - u.px) + Math.abs(u.y - u.py) > 1e-4, soft = u.type === 'villager'; if (d < (soft ? Math.min(shy * 0.45, 1.3) : moving ? shy : shy * 0.6) && d < fd) { fd = d; foe = u; own = soft; } });
+      if (foe) { worst = c; if (c.kind === 'cow') { if (!own && fd < 1.1 && c.an !== 'lie') this.scare(c, foe.x, foe.y, false); } else if (c.kind === 'dog' && c.an === 'lie' && own) { /* he knows them */ } else this.scare(c, foe.x, foe.y, false); }
+      else if (!c.rider && !this.free(c.x, c.y, 0.05) && !c.goal) this.scare(c, c.x + any(-1, 1), c.y + any(-1, 1), true); // something was built here
+      else if (!c.goal && !c.rider && this.t > g.calm && Math.hypot(c.x - g.x, c.y - g.y) > (g.roam || K.roam) + 1.2) { for (let t = 0; t < 6; t++) { const x = g.x + any(-1, 1), y = g.y + any(-1, 1); if (this.clear(c.x, c.y, x, y)) { this.go(c, x, y, false); break; } } }
+    }
+    if (worst && this.t - g.passed > 9) { g.passed = this.t; if (Math.random() < 0.55) this.say(worst, true); } // someone passes by
+  }
+  move(c, dt, seen) {
+    if (c.gone) { c.gone -= dt; if (c.gone <= 0) { c.gone = 0; const f = FLIERS[c.kind]; if (seen(c.x, c.y, 60) && !c.rider) { const a = any(0, 6.28), d = 13; if (this.t < c.g.calm || !this.free(c.g.x, c.g.y)) { c.gone = 15; return; } c.x = c.g.x + any(-0.6, 0.6); c.y = c.g.y + any(-0.6, 0.6); c.gone = 99; this.air.push({ kind: c.kind, x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, vx: -Math.cos(a), vy: -Math.sin(a), h: f.high, up: f.high, t: 0, life: 20, sheet: c.sheet, land: c }); } } return; }
+    c.t += dt;
+    const K = KINDS[c.kind], m = this.man[c.sheet], an = m.anims[c.an] || m.anims.stand || m.anims.lie, n = an[1];
+    if (c.rider) { c.x = c.rider.x; c.y = c.rider.y; }
+    if (c.goal) {
+      const dx = c.goal[0] - c.x, dy = c.goal[1] - c.y, d = Math.hypot(dx, dy), v = (c.fast ? K.flee : K.pace) * dt;
+      if (d <= v || (!c.fast && c.t > 14)) { c.x += d <= v ? dx : 0; c.y += d <= v ? dy : 0; if (c.fast && c.kind === 'hen') { c.fast = false; } c.goal = null; c.fast = false; this.rest(c); if (c.an === 'lie') { c.an = 'stand'; c.left = 3; } return; }
+      const nx = c.x + dx / d * v, ny = c.y + dy / d * v; if (!this.free(nx, ny, 0.02) && this.free(c.x, c.y, 0.02)) { c.goal = null; c.fast = false; this.rest(c); return; }
+      this.face(c, dx, dy); c.x = nx; c.y = ny; c.walked += v; if (c.an === 'scare' && c.t > 0.9) c.an = 'walk';
+      c.f = c.an === 'leap' ? Math.floor(c.walked / 1.9 * n) % n : c.an === 'scare' ? Math.floor(c.t * 11) % n : Math.floor(c.walked / m.stride * n) % n; return;
+    }
+    if (c.t > c.left) { this.rest(c); return; }
+    if (c.an === 'fan') { const e = c.left - c.t; c.f = c.t < 0.35 ? 0 : c.t < 0.7 ? 1 : e < 0.3 ? 0 : e < 0.6 ? 1 : 2 + (Math.floor(c.t * (Math.floor(c.t / 3) % 2 ? 9 : 1.2)) % 3); } // now and then he makes it tremble
+    else if (c.an === 'scratch') c.f = Math.floor(c.t * 9) % 2;
+    else if (c.an === 'crow') c.f = 0;
+    else if (c.t > c.turn) { c.turn = c.t + (c.an === 'peck' ? any(0.18, 0.6) : c.an === 'graze' ? any(0.6, 2) : any(1, 3.4)); c.f = Math.floor(Math.random() * n); if (c.an === 'stand' && Math.random() < 0.12) c.dir = (c.dir + (Math.random() < 0.5 ? 1 : 7)) % 8; }
+  }
+  fly(dt, seen, w, h) {
+    const N = this.map.size, R = this.R; this.flock -= dt;
+    if (this.flock < 0) { // a flight of parakeets, or two or three egrets or crows on their way somewhere
+      this.flock = any(35, 80); const kind = Math.random() < 0.6 ? 'parakeet' : pick(['egret', 'crow']), n = kind === 'parakeet' ? Math.round(any(4, 8)) : Math.round(any(1, 3)), side = Math.random() < 0.5 ? 1 : -1, slope = any(-0.45, 0.45), sx = R.cam.x - side * (w + 90), sy = R.cam.y - slope * w * side + any(-0.4, 0.4) * h + FLIERS[kind].high * TALL, x = (sx / HW + sy / HH) / 2, y = (sy / HH - sx / HW) / 2, dx = side / HW, dy = side * slope / HH, vx = (dx + dy) / 2, vy = (dy - dx) / 2, l = Math.hypot(vx, vy);
+      const flock = []; for (let k = 0; k < n; k++) { const b = { kind, x: x - vx / l * any(0, 1) * n * 0.32 - vy / l * any(-1, 1) * 0.9, y: y - vy / l * any(0, 1) * n * 0.32 + vx / l * any(-1, 1) * 0.9, vx: vx / l, vy: vy / l, h: FLIERS[kind].high + any(-0.4, 0.4), up: FLIERS[kind].high, t: any(0, 1), life: 40, sheet: kind, lead: k === 0 }; flock.push(b); this.air.push(b); }
+      flock.at(0).cry = any(1, 2.4);
+    }
+    for (const b of this.air) {
+      b.t += dt; const F = FLIERS[b.kind];
+      if (b.kind === 'kite') { // round and round on spread wings, drifting slowly; a few beats now and then
+        b.a += b.way * F.pace / b.r * dt; b.cx += Math.sin(b.t * 0.05) * 0.12 * dt * 3; b.cy += Math.cos(b.t * 0.043) * 0.12 * dt * 3; if (b.cx < N * 0.2 || b.cx > N * 0.8) b.cx += (N / 2 - b.cx) * 0.02 * dt; if (b.cy < N * 0.2 || b.cy > N * 0.8) b.cy += (N / 2 - b.cy) * 0.02 * dt;
+        b.x = b.cx + Math.cos(b.a) * b.r; b.y = b.cy + Math.sin(b.a) * b.r; this.face(b, -Math.sin(b.a) * b.way, Math.cos(b.a) * b.way); b.flap = b.flap > 0 ? b.flap - dt : Math.random() < dt * 0.09 ? 1.2 : 0; continue;
+      }
+      b.life -= dt; let v = F.pace * (b.h < 0.6 ? 0.6 : 1);
+      if (b.land) { const dx = b.land.x - b.x, dy = b.land.y - b.y, d = Math.hypot(dx, dy); b.vx = dx / (d || 1); b.vy = dy / (d || 1); if (d < 4) { b.h = Math.max(0.05, b.up * d / 4); v *= 0.45 + 0.55 * d / 4; } if (d < 0.12) { b.life = 0; b.land.gone = 0; b.land.h = 0; this.rest(b.land); } } else if (b.h < b.up) b.h = Math.min(b.up, b.h + dt * 1.25);
+      b.x += b.vx * v * dt; b.y += b.vy * v * dt + (b.kind === 'parakeet' ? Math.sin(b.t * 2 + b.up) * 0.12 * dt : 0); this.face(b, b.vx, b.vy); if (b.cry !== undefined && (b.cry -= dt) < 0) { b.cry = any(1.2, 3); if (this.game.exploredAt(b.x, b.y)) this.hear(F.call, b.x, b.y, b.h); }
+      if (b.life < 34 && !b.land && !seen(b.x, b.y, 260)) b.life = 0; if (b.life <= 0 && b.land && b.land.gone) b.land.gone = 5;
+    }
+    this.air = this.air.filter((b) => b.kind === 'kite' || b.life > 0);
+  }
+
+  // ---------------------------------------------------------------- what is heard
+  hear(name, x, y, h = 0) { if (this.audio.ctx && !this.audio.muted && this.heat(x, y, 11) < 3) { this.audio.play(name, x - h * TALL / TILE_H, y - h * TALL / TILE_H); this.spoke[name] = this.t; return true; } return false; }
+  say(c, close) {
+    const K = KINDS[c.kind]; if (!K.call || c.gone || !this.game.visibleAt(c.x, c.y) || this.t - (this.spoke[K.call[0]] ?? -99) < K.still * (close ? 0.35 : 1)) return false;
+    if (c.kind === 'cock' && !c.goal) { c.an = 'crow'; c.t = 0; c.left = 2.2; }
+    return this.hear(K.call[0], c.x, c.y);
+  }
+  // Every few seconds one voice, somewhere in view or just outside it; now and then a bird that is only heard.
+  speak(dt, game, w, h) {
+    const R = this.R; if ((this.nextPlace -= dt) < 0) { this.nextPlace = 0.6; this.place(game, w, h); }
+    if ((this.nextCall -= dt) > 0) return; this.nextCall = any(2.4, 7.5) * (R.vw < 900 ? 1.25 : 1);
+    if (!this.audio.ctx || this.audio.muted || this.heatView(w, h) > 5) return;
+    const list = [], add = (often, f) => { if (often > 0) list.push([often, f]); };
+    for (const g of this.live || []) for (const c of g.all) { const K = KINDS[c.kind]; if (K.call && !c.gone && this.inView(c.x, c.y, 110)) add(K.often / Math.sqrt(g.all.length), () => this.say(c)); }
+    for (const b of this.air) if (this.inView(b.x, b.y, 60) && game.exploredAt(b.x, b.y) && this.t - (this.spoke[b.kind] ?? -99) > 25) add(b.kind === 'kite' ? 1 : 0.3, () => this.hear(FLIERS[b.kind].call, b.x, b.y, b.h));
+    const m = this.much || {}, spot = (what) => { const s = (m.at || {})[what]; return s && s.length ? pick(s) : null; }, unseen = (name, what, often, still) => { const s = spot(what); if (s && game.exploredAt(s[0], s[1]) && this.t - (this.spoke[name] ?? -99) > still) add(often, () => this.hear(name, s[0] + any(-1, 1), s[1] + any(-1, 1))); };
+    unseen('koel', 'wood', 0.8 * m.wood, 38); unseen('bulbul', 'wood', 2.2 * m.wood, 9); unseen('dove', 'wood', 1.4 * m.wood, 16); unseen('dove', 'open', 0.4, 22); unseen('frog', 'river', 2.4 * Math.min(1, (m.river || 0) * 3), 10);
+    for (let t = 0; t < 5 && list.length; t++) { let r = Math.random() * list.reduce((n, q) => n + q[0], 0), k = 0; while (k < list.length - 1 && (r -= list[k][0]) > 0) k++; if (list.splice(k, 1)[0][1]()) break; } // one that has just called lets another go first
+  }
+  heatView(w, h) { const c = this.R.cam, x = (c.x / HW + c.y / HH) / 2, y = (c.y / HH - c.x / HW) / 2; return this.heat(x, y, (w / HW + h / HH) / 3); }
+  // Looks at the land in view: how much of it is wood, river and open country.
+  place(game, w, h) {
+    const map = this.map, N = map.size, at = { wood: [], river: [], open: [] }, c = this.R.cam; let n = 0;
+    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const sx = c.x + a * w / 3, sy = c.y + b * h / 3, x = (sx / HW + sy / HH) / 2, y = (sy / HH - sx / HW) / 2, i = Math.floor(x), j = Math.floor(y); if (!map.inside(i, j) || !game.exploredAt(x, y)) continue; n++; const k = j * N + i, T = map.terrain[k]; if (T === T_WATER || T === T_FORD) at.river.push([x, y]); else if (this.tree(i, j)) at.wood.push([x, y]); else if (T === T_GRASS) at.open.push([x, y]); }
+    const z = Math.min(1, 0.35 + 0.65 * c.zoom), all = 49, quiet = 1 / (1 + this.heatView(w, h) * 0.25), m = this.much = { wood: Math.min(1, at.wood.length * 2.5 / all), river: Math.min(1, at.river.length * 3 / all), open: at.open.length / all, at };
+    this.audio.place({ wind: z * quiet * Math.min(1, 0.15 + m.open) * (n ? 1 : 0), river: z * quiet * m.river, crickets: z * quiet * Math.min(1, m.river * 0.8 + m.wood * 0.35) });
+  }
+  tree(i, j) { const N = this.map.size; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (this.map.inside(i + a, j + b) && this.wood[(j + b) * N + i + a] && this.map.occ[(j + b) * N + i + a]) return true; return false; }
+
+  // ---------------------------------------------------------------- pictures
+  cell(sheet, an, f, dir) { const m = this.man[sheet], a = m.anims[an] || m.anims.stand || m.anims.lie, n = m.frames.length / 8, q = m.frames[dir * n + a[0] + f % a[1]]; return { img: this.raw[sheet], pixel: m.pixel, sx: q[0], sy: q[1], sw: q[2], sh: q[3], ax: q[4], ay: q[5] }; }
+  // Those that stand on the ground, to be drawn among the people and trees. Nobody sees them where the land lies in the dark.
+  sights(game, left, right, top, bottom, out) {
+    if (!this.man || game !== this.game) return;
+    for (const g of this.live || []) for (const c of g.all) {
+      if (c.gone || !this.raw[c.sheet]) continue;
+      const sx = (c.x - c.y) * HW, sy = (c.x + c.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !game.visibleAt(c.x, c.y)) continue;
+      out.push({ sx, sy: c.rider ? sy + 0.5 : sy, f: this.cell(c.sheet, c.an, c.f, c.dir), up: c.rider ? 17 : 0 });
+    }
+  }
+  wing(b) { return b.kind === 'kite' ? (b.flap > 0 ? ['fly', Math.floor(b.t * 6)] : ['glide', Math.floor(b.t / 2.3)]) : ['fly', Math.floor(b.t * (b.kind === 'parakeet' ? 17 : b.kind === 'crow' ? 9 : 7.5))]; }
+  // The shadows of the birds pass over the ground far below them.
+  shadows(ctx, game) {
+    if (!this.man || game !== this.game) return;
+    for (const b of this.air) {
+      const s = b.sheet || b.kind; if (!this.raw[s] || !this.inView || !this.inView(b.x, b.y, 200) || !game.visibleAt(b.x, b.y)) continue;
+      if (!this.dark[s]) { const i = this.raw[s], c = this.dark[s] = document.createElement('canvas'), x = c.getContext('2d'); c.width = i.width; c.height = i.height; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, c.width, c.height); }
+      const [an, f] = this.wing(b), q = this.cell(s, an, f, b.dir); if (!q) continue; const sx = (b.x - b.y) * HW + b.h * 28, sy = (b.x + b.y) * HH - b.h * 5; // to the right, as all shadows here
+     
+      ctx.globalAlpha = Math.max(0.12, 0.34 - b.h * 0.03); ctx.drawImage(this.dark[s], q.sx, q.sy, q.sw, q.sh, sx - q.ax / q.pixel, sy - q.ay / q.pixel * 0.7, q.sw / q.pixel, q.sh / q.pixel * 0.7); ctx.globalAlpha = 1;
+    }
+  }
+  flying(ctx, game) {
+    if (!this.man || game !== this.game) return;
+    for (const b of this.air) { const s = b.sheet || b.kind; if (!this.raw[s] || !this.inView || !this.inView(b.x, b.y, 300) || !game.visibleAt(b.x, b.y)) continue; const [an, f] = this.wing(b); this.R.blit(ctx, this.cell(s, an, f, b.dir), (b.x - b.y) * HW, (b.x + b.y) * HH - b.h * TALL); }
+  }
+
+  // People, as they are drawn, step round wells, carts and cattle: how far beside its true place this one is shown, in tiles. The rules still think he walks straight.
+  aside(e, x, y, dt) {
+    let o = this.off.get(e); const mx = e.x - e.px, my = e.y - e.py, l = Math.hypot(mx, my), big = Math.min(0.3, (e.def.radius || 0.3) * 0.5); let tx = 0, ty = 0;
+    const by = (cx, cy, r) => {
+      const dx = x - cx, dy = y - cy, R = r + big, far = R + 0.9; if (Math.abs(dx) > far || Math.abs(dy) > far) return;
+      if (l > 1e-4) { // on the way: a smooth bow to the side he is already on
+        const ux = mx / l, uy = my / l, along_ = dx * ux + dy * uy, side = -dx * uy + dy * ux, u = along_ / far; if (Math.abs(u) >= 1) return;
+        const need = R * (1 - u * u) ** 0.8; if (Math.abs(side) >= need) { if (o) o.s = 0; return; }
+        if (!o) this.off.set(e, (o = { x: 0, y: 0, s: 0 })); if (!o.s) o.s = side >= 0 ? 1 : -1; const k = o.s * need - side; tx += -uy * k; ty += ux * k;
+      } else { const d = Math.hypot(dx, dy); if (d >= R * 0.8) return; const a = d > 0.02 ? Math.atan2(dy, dx) : e.id; tx += Math.cos(a) * (R * 0.8 - d); ty += Math.sin(a) * (R * 0.8 - d); }
+    };
+    for (const s of this.solid || []) if (!this.map.occ[Math.floor(s.y) * this.map.size + Math.floor(s.x)]) by(s.x, s.y, s.r);
+    if (this.man) for (const g of this.live || []) if (Math.abs(g.x - x) < 7 && Math.abs(g.y - y) < 7) for (const c of g.all) if (KINDS[c.kind].girth && !c.goal) by(c.x, c.y, KINDS[c.kind].girth);
+    if (!o && !tx && !ty) return null;
+    if (!o) this.off.set(e, (o = { x: 0, y: 0, s: 0 }));
+    if ((tx || ty) && !this.map.passableAt(x + tx, y + ty, e.owner)) tx = ty = 0;
+    const k = Math.min(1, dt * 7); o.x += (tx - o.x) * k; o.y += (ty - o.y) * k; if (!tx && !ty && Math.abs(o.x) + Math.abs(o.y) < 0.005) { this.off.delete(e); return null; }
+    return o;
+  }
+}

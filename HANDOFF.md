@@ -104,6 +104,10 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - The first screen and Age II are light sandstone. Words stand on dark slabs, never on the light stone.
 - Headings and buttons use our stone-cut capitals (`glyphs_title.py`); the name of the game and the banners are solid ridged gold (`letters.py`), centred by eye, with a cast shadow.
 
+## Animals (owner, 24 December)
+- `tools/blender/life.py` makes the pictures (`assets/sprites/life.json`, `life_*.png`), `js/life.js` lets them graze, walk, fly and scatter. They are only for the eye and ear: rules and saves know nothing of them. An animal without pictures simply stays away.
+- Their calls are in `js/audio.js`: soft, only near the view, silent in a fight, quieter than voices.
+
 ## Voices (added)
 - Half of the villagers are women (`woman()` in `js/data.js`: odd id). They have their own sheet, `villagerw`, and their own voices, files 4 to 6. A voice must always fit the person who is seen.
 
