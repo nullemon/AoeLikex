@@ -11,3 +11,4 @@ FALL=1 python3 tools/blender/age4_war.py render-out/war4/out elephantpen_a4
 python3 tools/blender/hurt.py render-out/hurt/out house2_a4
 python3 tools/blender/hurt.py render-out/hurt/out tower_a4
 python3 tools/blender/hurt.py render-out/hurt/out storehouse_a4
+python3 tools/blender/hurt.py render-out/hurt/out house2
