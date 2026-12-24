@@ -16,3 +16,4 @@ python3 tools/blender/hurt.py render-out/hurt/out elephantpen_a4
 FALL=1 python3 tools/blender/bazaar.py render-out/bazaar/fall market_a4
 python3 tools/blender/hurt.py render-out/hurt/out tower
 python3 tools/blender/hurt.py render-out/bazaar/hurt market
+FR=252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,270 python3 tools/blender/pixel_art.py render-out/bow/out villager:0
