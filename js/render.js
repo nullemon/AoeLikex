@@ -6,6 +6,7 @@ import { drawSurface, drawShore } from './water.js';
 import { flora } from './flora.js';
 import { fire, smoke, burst } from './fx.js';
 import { Bits } from './bits.js';
+import { Using } from './using.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -34,6 +35,7 @@ export class Renderer {
     this.miniBase.width = this.miniBase.height = MAP_SIZE;
     this.miniT = 0;
     this.effects = [];
+    this.using = new Using(this, sprites); // trees felled, rock broken, fields reaped
     this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
     this.resize();
@@ -192,6 +194,7 @@ export class Renderer {
     for (const r of heaps) this.drawRuin(ctx, r);
     this.bits.update(game, list, alpha, dt, view);
     this.bits.ground(ctx, game);
+    this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     for (const c of game.corpses) {
       const bones = this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
       if (c.t >= gone || !game.visibleAt(c.x, c.y)) continue;
@@ -257,7 +260,7 @@ export class Renderer {
       } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); }
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
-      else this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
+      else if (!this.using.draw(ctx, e, game.time)) this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
     }
 
     while (seen < sights.length) this.sight(ctx, sights[seen++], game.time);
@@ -472,6 +475,7 @@ export class Renderer {
       }
       return;
     }
+    if (e.type === 'farm' && this.using.field(ctx, e)) { this.burn(ctx, e); return; }
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
     this.blit(ctx, sp.building(e.type, e.owner, look, e.style), e.sx, e.sy);
     if (w && w.n >= 0 && now - w.done < 0.45) {

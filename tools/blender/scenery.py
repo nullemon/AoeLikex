@@ -321,6 +321,13 @@ def pebbles(n, colour, r0=.42, r1=.60, s=(.035, .07)):
         a = 6.283 * k / n + rnd.uniform(-.35, .35); q = rnd.uniform(r0, r1); z = s[0] + (s[1] - s[0]) * rnd.random() ** 2; rock((z, z * rnd.uniform(.6, .95), z * rnd.uniform(.8, 1.4)), (q * math.cos(a), q * math.sin(a)), colour, 7, a)
 
 
+def hew(left, i, size, at, colour, cuts, turn, lean, fresh):
+    """A rock from which pieces have been broken: the same block as in the whole outcrop, cut by ragged slanting planes."""
+    k = 1 if left is None else left[i]; z = size[2] * k; a = i * 2.1 + k * 5; planes = [] if k >= 1 else [((at[0] + lean[0] * z, at[1] + lean[1] * z, z), (.30 + .25 * math.cos(a), -.30 + .25 * math.sin(a), 1)), ((at[0] + lean[0] * z + size[0] * .45, at[1] - size[1] * .45, z * .6), (.9, -.9, .55 + .3 * math.sin(a * 2)))]
+    o = rock(size, at, colour, cuts, turn, lean, broken=planes, fresh=fresh)
+    if k <= 0.02 and o: bpy.data.objects.remove(o)
+
+
 def ground_shade(p): return .62 + .38 * min(1, p.z / .14)
 
 
@@ -334,9 +341,10 @@ def paint_stone(p, n):
     return shade(c, (.60 + .26 * max(0, n.z)) * ground_shade(p))
 
 
-def stone():
-    for size, at, cuts, turn, lean in (((.34, .28, .90), (-.14, .18), 10, .4, (.07, 0)), ((.27, .23, .64), (.27, .22), 9, 1.2, (.06, .05)), ((.24, .22, .60), (-.36, -.10), 9, 2.0, (-.05, 0)), ((.30, .23, .44), (.04, -.24), 9, .2, (.04, -.05)), ((.19, .17, .34), (.38, -.12), 8, .9, (0, 0)),
-                                       ((.13, .11, .20), (-.26, -.38), 8, 1.9, (0, 0)), ((.11, .10, .15), (.30, -.36), 8, 2.7, (0, 0))): rock(size, at, paint_stone, cuts, turn, lean)
+def stone(left=None):
+    """left: what the pickaxes have spared, as a share of each rock's height; 1 is untouched, 0 gone (stages.py)."""
+    for i, (size, at, cuts, turn, lean) in enumerate((((.34, .28, .90), (-.14, .18), 10, .4, (.07, 0)), ((.27, .23, .64), (.27, .22), 9, 1.2, (.06, .05)), ((.24, .22, .60), (-.36, -.10), 9, 2.0, (-.05, 0)), ((.30, .23, .44), (.04, -.24), 9, .2, (.04, -.05)), ((.19, .17, .34), (.38, -.12), 8, .9, (0, 0)),
+                                       ((.13, .11, .20), (-.26, -.38), 8, 1.9, (0, 0)), ((.11, .10, .15), (.30, -.36), 8, 2.7, (0, 0)))): hew(left, i, size, at, paint_stone, cuts, turn, lean, lambda p, n: shade(mixed(lin('#e2d8c0'), lin('#c3b490'), .5 + .5 * pn.noise(p * 5)), (.66 + .24 * max(0, n.z)) * ground_shade(p)))
     pebbles(24, paint_stone, .46, .68, (.022, .075))
 
 
@@ -348,9 +356,10 @@ def paint_iron(p, n):
     return shade(c, (.82 + .30 * max(0, n.z)) * ground_shade(p))
 
 
-def iron():
-    for size, at, cuts, turn, lean in (((.30, .20, .98), (-.16, .18), 8, .5, (.26, .10)), ((.24, .17, .78), (.22, .22), 8, 1.0, (.24, .12)), ((.22, .20, .58), (-.42, -.06), 8, .3, (.18, .10)), ((.28, .17, .52), (-.02, -.22), 8, .7, (.26, .10)), ((.19, .15, .40), (.34, -.12), 8, .9, (.18, .12)),
-                                       ((.13, .10, .18), (-.30, -.36), 8, 1.9, (0, 0)), ((.12, .10, .15), (.26, -.38), 8, 2.7, (0, 0))): rock(size, at, paint_iron, cuts, turn, lean)
+def iron(left=None):
+    """left: what the pickaxes have spared, as a share of each rock's height; 1 is untouched, 0 gone (stages.py)."""
+    for i, (size, at, cuts, turn, lean) in enumerate((((.30, .20, .98), (-.16, .18), 8, .5, (.26, .10)), ((.24, .17, .78), (.22, .22), 8, 1.0, (.24, .12)), ((.22, .20, .58), (-.42, -.06), 8, .3, (.18, .10)), ((.28, .17, .52), (-.02, -.22), 8, .7, (.26, .10)), ((.19, .15, .40), (.34, -.12), 8, .9, (.18, .12)),
+                                       ((.13, .10, .18), (-.30, -.36), 8, 1.9, (0, 0)), ((.12, .10, .15), (.26, -.38), 8, 2.7, (0, 0)))): hew(left, i, size, at, paint_iron, cuts, turn, lean, lambda p, n: shade(mixed(lin('#5b5a60'), lin('#7c4426'), .5 + .5 * math.sin((p.z - (p.x + p.y) * .62) * 34)), (.70 + .26 * max(0, n.z)) * ground_shade(p)))
     pebbles(22, paint_iron, .46, .68, (.022, .072))
 
 

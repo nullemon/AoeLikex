@@ -288,6 +288,16 @@ export class Sprites {
     return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
 
+  // Pictures of things being used up (tools/blender/stages.py): one frame of a tree, rock, fruit bush or rice field. Null while it is still loading.
+  stage(name, n, owner = -1) {
+    const m = (this.man.stages || {})[name];
+    if (!m) return null;
+    if (!this.raw[m.file]) { this.fetchRise(m); return null; }
+    const [sx, sy, sw, sh, ax, ay] = m.frames[n];
+    if (owner >= 0) return { img: this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
+    return { img: this.raw[m.file], pixel: m.pixel, sx, sy, sw, sh, ax, ay };
+  }
+
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
   icon(kind, type, owner = 0, age = this.ages[owner] || 1, wide = '') {
     const key = kind + type + owner + (kind === 'building' ? 'a' + age : '') + wide;

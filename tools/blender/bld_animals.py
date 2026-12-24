@@ -348,48 +348,88 @@ def bund(pts, w, h, z0=0., z1=None, step=.05):
     mesh(V, F, mat('#ffffff', 1, noise=.18, scale=30, bump=.6, vcol=True), cols=C)
 
 
+WORKED = [0]      # 1: fields being worked: wet mud in ridges with a little water between; 2: burnt
+
 def paddy(x0, x1, y0, y1, z, inside, muddy=0., lim=.56):
     """Standing water: deep green-blue with mud showing through and flat streaks of reflected sky."""
     st = .022; nx, ny = int((x1 - x0) / st), int((y1 - y0) / st); deep, mud, sky = lin('#2f6a70'), lin('#5d4a30'), lin('#a9d6da'); v, c, f = [], [], []
     for j in range(ny + 1):
         for i in range(nx + 1):
             x, y = x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny; a, b = (x + y), (x - y); g = blend(deep, mud, clamp(muddy + .45 * fbm(x, y, f=3))); k = fbm(a * 1.5, b * 6.5, f=1) + .45 * fbm(x, y, 8, f=1.4)
-            v.append((x, y, z)); c.append(blend(g, sky, .9 if k > lim else .32 if k > lim - .16 else 0))
+            if WORKED[0]:
+                ridge = .5 + .5 * math.sin((x + 1.31) / .173 * 6.2832 + 1.57); w = clamp((k - .25) * 2 - ridge * 1.2); mudc = blend(lin('#402c1a'), lin('#6c4e30'), clamp(ridge * .8 + .35 * fbm(x, y, 3, f=5))) if WORKED[0] == 1 else blend(lin('#1e1813'), lin('#4a3c30'), clamp(ridge * .6 + .4 * fbm(x, y, 3, f=6)))
+                v.append((x, y, z - .012 + .022 * ridge)); c.append(blend(mudc, lin('#4f7f84'), w * .8 if WORKED[0] == 1 else 0))
+            else: v.append((x, y, z)); c.append(blend(g, sky, .9 if k > lim else .32 if k > lim - .16 else 0))
             if i < nx and j < ny and inside(x, y): q = j * (nx + 1) + i; f.append((q, q + 1, q + nx + 2, q + nx + 1))
-    mesh(v, f, mat('#ffffff', .35, vcol=True), cols=c, smooth=False)
+    mesh(v, f, mat('#ffffff', .92 if WORKED[0] else .35, vcol=True), cols=c, smooth=False)
 
 
-def farm():
-    """Three rice paddies stepping down towards the viewer: tillering green behind, fresh seedlings in front, ripe gold on the right."""
+def season(S, grow, cut, burnt, mx, my, E, CX, Z):
+    """The whole farm at one time of the year. grow 0 to 1: bare mud, sprouts, green, turning, ripe; cut 0 to 1: how much has been reaped, from the front."""
+    side = Vector((.7071, .7071, 0)); up = Vector((0, 0, 1)); young, green, gold, pale, straw = (lin(c) for c in ('#a6cf4a', '#4f9426', '#d99c2a', '#f3cd62', '#c9a95c')); r = random.Random(5); V = r.uniform; rows = []
+    for i in range(15): rows += [(-1.31 + i * .173, -1.32 + k * .048) for k in range(55)]
+    for x, y in rows:
+        x += V(-.012, .012); y += V(-.013, .013); f = fbm(x, y, 4, f=1.7); w = fbm(x, y, 6, f=1.1); big = V(.86, 1.12); keys = [V(0, 1) for _ in range(40)]
+        if x < mx(y) - .07: z = Z[0] if y > my(x) + .08 else Z[1] if y < my(x) - .09 else None
+        else: z = Z[2] if mx(y) + .08 < x < CX - .07 else None
+        if z is None or grow <= 0: continue
+        gone = ((x - y) / 2.84 * -1 + .5) < cut * 1.12 - .06 + .02 * f if cut else False      # they begin at the back and work towards the viewer
+        q = iter(keys * 4); U_ = lambda a, b: a + (b - a) * next(q)
+        if burnt or gone:
+            for n in range(5):
+                a = U_(0, 6.283); p = Vector((x, y, z)); d = Vector((math.cos(a), math.sin(a), 0)) * .02; S.blade([p, p + d + up * U_(.025, .045) * big], [.007, .005], [c * U_(.8, 1.1) for c in (lin('#1c1712') if burnt else straw)], side, .5)
+            continue
+        h = (.035 + .125 * min(1, grow * 1.7)) * big * (1 + .12 * f); ripe = clamp((grow - .55) / .4 + .25 * f); col = blend(blend(young, green, clamp(grow * 2.4 - .2)), blend(lin('#8c9a38'), gold, .5), ripe)
+        for n in range(4 + int(6 * min(1, grow * 1.8))):
+            a = U_(0, 6.283); d = Vector((math.cos(a), math.sin(a), 0)); p = Vector((x, y, z)) + d * .012; k = h * U_(.72, 1.05); o = k * U_(.12, .42); S.blade([p, p + d * o * .3 + up * k * .6, p + d * o * .8 + up * k, p + d * o * 1.45 + up * k * .9], [.0062, .0088, .0072, .002], [c * U_(.88, 1.1) for c in col], side, .38)
+        if grow > .6:
+            for n in range(6):      # ears, nodding more the riper they are
+                a = U_(0, 6.283); d = Vector((math.cos(a), math.sin(a), 0)) * .6 + Vector((.15, -.8 + w * .6, 0)); p = Vector((x, y, z)); k = U_(.150, .200) * big; c = [i * U_(.86, 1.12) for i in blend(lin('#9db548'), blend(gold, pale, clamp(.45 + f * .8)), ripe)]; t = p + d * .030 + up * k; b = .4 + .6 * ripe
+                S.blade([p, p + d * .012 + up * k * .7, t], [.004, .004, .005], blend(lin('#8c9a38'), c, .5), side, .4); S.blade([t - d * .008, t + d * .022 + up * .004, t + d * .048 - up * .020 * b, t + d * .058 - up * .050 * b], [.006, .0125, .0115, .004], c, side)
+    if cut and not burnt:       # sheaves stand where the reapers have passed
+        for i in range(16):
+            x, y = V(-1.2, 1.05), V(-1.2, 1.25); z = Z[0] if x < mx(y) - .1 and y > my(x) + .12 else Z[1] if x < mx(y) - .1 and y < my(x) - .12 else Z[2] if x > mx(y) + .12 else None
+            if z is None or ((x - y) / 2.84 * -1 + .5) > cut * 1.12 - .16: continue
+            for n in range(46):
+                a = V(0, 6.283); d = Vector((math.cos(a), math.sin(a), 0)); p = Vector((x, y, z)) + d * V(.02, .055); m = Vector((x, y, z + .10)) + d * .018; t = Vector((x, y, z + V(.19, .24))) + d * V(.04, .085); S.blade([p, m, t], [.006, .006, .011], [c * V(.85, 1.1) for c in blend(straw, pale, .5)], side, .4)
+            rod((x, y, z + .085), (x, y, z + .112), .030, mat('#8a6a30', .9), seg=9)
+
+
+def farm(crop=None):
+    """Three rice paddies stepping down towards the viewer: tillering green behind, fresh seedlings in front, ripe gold on the right.
+    crop: (grow, cut, burnt) for a farm in use, all three fields alike (stages.py)."""
     E = 1.42; earth(1.50, 1.50, .02, '#94683a'); CX = 1.19; ZA, ZB, ZC = .115, .055, .035     # water levels
     mx = lambda y: -.12 + .055 * math.sin(y * 2.3 + .4); my = lambda x: .06 + .05 * math.sin(x * 3.1)     # winding banks between the fields
+    WORKED[0] = 0 if not crop else 2 if crop[2] else 1
     paddy(-E, .0, -.1, E, ZA, lambda x, y: x < mx(y) and y > my(x)); paddy(-E, .0, -E, .2, ZB, lambda x, y: x < mx(y) and y < my(x) + .03); paddy(-.2, CX, -E, E, ZC, lambda x, y: x > mx(y), .55)
+    WORKED[0] = 0
     paddy(CX, E, -E, E, .045, lambda x, y: True)     # the ditch that feeds them
     S = Strands(); side = Vector((.7071, .7071, 0)); up = Vector((0, 0, 1))
     def leaf(x, y, z, h, cols, wide, lean=0., n=1):
         for k in range(n):
             a = U(0, 6.283); d = Vector((math.cos(a), math.sin(a), 0)); d = (d + Vector((.5, -.5, 0)) * lean); p = Vector((x, y, z)) + d * U(0, .014); q = h * U(.70, 1.05); o = h * U(.12, .42); c = [i * U(.88, 1.1) for i in cols]
             S.blade([p, p + d * o * .3 + up * q * .6, p + d * o * .8 + up * q, p + d * o * 1.45 + up * q * .90], [.0062 * wide, .0085 * wide, .0070 * wide, .002], c, side, .38)
+    if crop: season(S, *crop, mx, my, E, CX, (ZA, ZB, ZC))
     g0, g1, y0, y1, r0, r1, st = (lin(c) for c in ('#4f9426', '#8cc044', '#a6cf4a', '#cfe272', '#d99c2a', '#f3cd62', '#8c9a38'))
-    # tillering rice: close rows that almost hide the water
-    for i in range(7):
-        for k in range(26):
-            x, y = -1.29 + i * .178, .10 + k * .050; f = fbm(x, y, f=2.2)
-            if x < mx(y) - .075 and y > my(x) + .085: leaf(x + U(-.012, .012), y + U(-.012, .012), ZA, .135 * (1 + .14 * f), blend(g0, g1, clamp(.45 + f * .8)), 1.05, .12, 9)
-    # seedlings: small bright tufts standing in open water
-    for i in range(8):
-        for k in range(19):
-            x, y = -1.30 + i * .155, -1.31 + k * .074; f = fbm(x, y, 2, f=2.2)
-            if x < mx(y) - .075 and y < my(x) - .10: leaf(x + U(-.008, .008), y + U(-.008, .008), ZB, .080, blend(y0, y1, clamp(.4 + f)), 1.15, 0, 6)
-    # ripe rice: straw-green below, heads of grain bowed over by the wind
-    for i in range(7):
-        for k in range(62):
-            x, y = -.03 + i * .182, -1.32 + k * .0435; f = fbm(x, y, 4, f=1.7); w = fbm(x, y, 6, f=1.1)
-            if not mx(y) + .085 < x < CX - .075: continue
-            x += U(-.012, .012); y += U(-.014, .014); leaf(x, y, ZC, .150, blend(st, r0, clamp(.3 + f * .6)), 1.0, .2, 4)
-            for n in range(7):
-                a = U(0, 6.283); d = Vector((math.cos(a), math.sin(a), 0)) * .6 + Vector((.15, -.8 + w * .6, 0)); p = Vector((x, y, ZC)); h = U(.165, .205) * (1 + .10 * f); c = [i_ * U(.86, 1.12) for i_ in blend(r0, r1, clamp(.45 + f * .8))]; t = p + d * .030 + up * h
-                S.blade([p, p + d * .012 + up * h * .7, t], [.004, .004, .005], blend(st, c, .5), side, .4); S.blade([t - d * .008, t + d * .022 + up * .004, t + d * .048 - up * .020, t + d * .058 - up * .050], [.006, .0125, .0115, .004], c, side)
+    if not crop:      # tillering rice: close rows that almost hide the water
+        for i in range(7):
+            for k in range(26):
+                x, y = -1.29 + i * .178, .10 + k * .050; f = fbm(x, y, f=2.2)
+                if x < mx(y) - .075 and y > my(x) + .085: leaf(x + U(-.012, .012), y + U(-.012, .012), ZA, .135 * (1 + .14 * f), blend(g0, g1, clamp(.45 + f * .8)), 1.05, .12, 9)
+        # seedlings: small bright tufts standing in open water
+        for i in range(8):
+            for k in range(19):
+                x, y = -1.30 + i * .155, -1.31 + k * .074; f = fbm(x, y, 2, f=2.2)
+                if x < mx(y) - .075 and y < my(x) - .10: leaf(x + U(-.008, .008), y + U(-.008, .008), ZB, .080, blend(y0, y1, clamp(.4 + f)), 1.15, 0, 6)
+        # ripe rice: straw-green below, heads of grain bowed over by the wind
+        for i in range(7):
+            for k in range(62):
+                x, y = -.03 + i * .182, -1.32 + k * .0435; f = fbm(x, y, 4, f=1.7); w = fbm(x, y, 6, f=1.1)
+                if not mx(y) + .085 < x < CX - .075: continue
+                x += U(-.012, .012); y += U(-.014, .014); leaf(x, y, ZC, .150, blend(st, r0, clamp(.3 + f * .6)), 1.0, .2, 4)
+                for n in range(7):
+                    a = U(0, 6.283); d = Vector((math.cos(a), math.sin(a), 0)) * .6 + Vector((.15, -.8 + w * .6, 0)); p = Vector((x, y, ZC)); h = U(.165, .205) * (1 + .10 * f); c = [i_ * U(.86, 1.12) for i_ in blend(r0, r1, clamp(.45 + f * .8))]; t = p + d * .030 + up * h
+                    S.blade([p, p + d * .012 + up * h * .7, t], [.004, .004, .005], blend(st, c, .5), side, .4); S.blade([t - d * .008, t + d * .022 + up * .004, t + d * .048 - up * .020, t + d * .058 - up * .050], [.006, .0125, .0115, .004], c, side)
     S.make()
     # banks: outer square, winding inner ones; the ditch bank is cut by the sluice
     q = lambda f, a, b, n=16: [f(a + (b - a) * k / n) for k in range(n + 1)]; SY = .30

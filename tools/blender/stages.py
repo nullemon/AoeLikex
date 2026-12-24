@@ -239,6 +239,49 @@ def tree():
     pack(fr, AX, AY, pal, {'foot': {str(n): AY - c for n, c in cutrow.items()}}, cutrow)
 
 
+# ------------------------------------------------------------------ rock, ore and fruit
+# five pictures: four of less and less, then what is left on the ground when all is gone
+SPARED = {'stone': ((.66, 1, 1, .8, 1, 1, 1), (.42, .55, .9, .55, .8, 1, 1), (.20, .34, .40, .34, .5, .7, .6), (.09, .16, .10, .16, .22, .3, 0), (0, 0, .05, 0, .07, .16, 0)),
+          'iron': ((.66, 1, 1, .8, 1, 1, 1), (.42, .56, .9, .55, .8, 1, 1), (.20, .32, .40, .36, .5, .7, .6), (.09, .14, .12, .16, .22, .3, 0), (0, 0, .05, 0, .07, .16, 0))}
+
+
+def heaps():
+    import scenery as sc
+    fr = []; up = 110
+    for n in range(5):
+        if ONLY is not None and n not in ONLY: fr.append(None); continue
+        pa.rnd.seed(sc.KINDS[WHAT].get('seed', 4)); sc.FRUIT.clear(); sc.LEAVES.clear() if hasattr(sc.LEAVES, 'clear') else None; g, W, H, AX, AY = setup(up, 70, 100, 110); r = random.Random(9)
+        if WHAT == 'berry':
+            sc.bush(); keep = (.62, .32, .12, 0, 0)[n]
+            for i, f in enumerate(list(sc.FRUIT)):
+                if r.random() > keep: bpy.data.objects.remove(bpy.data.objects[f])
+            if n == 4:       # stripped: most leaves gone, twigs bare
+                for o in [o for o in bpy.data.objects if o.name in sc.LEAVES]:
+                    k = 4 if len(o.data.vertices) % 4 == 0 else 5; v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); off = np.repeat(np.random.default_rng(2).random(len(v) // k + 1) > .22, k)[:len(v)]; v[off] = (0, 0, -.6); o.data.vertices.foreach_set('co', v.ravel()); o.data.update()
+        else:
+            getattr(sc, WHAT)(SPARED[WHAT][n]); fresh = {'stone': ('#d9cfb6', '#c8bb9c', '#e6dec9'), 'iron': ('#77747a', '#9a5630', '#565860')}[WHAT]
+            for i in range((14, 26, 36, 40, 34)[n]):       # broken pieces round about
+                b, q = r.uniform(0, 6.283), r.uniform(.12 if n > 2 else .40, .72); s = r.uniform(.022, .060) * (1 if n < 4 else .75); c = lin(r.choice(fresh)); sc.rock((s, s * r.uniform(.6, .95), s * r.uniform(.7, 1.1)), (q * math.cos(b), q * math.sin(b)), lambda p, nn, c=c: sc.shade(c, .66 + .28 * max(0, nn.z)), 6, b)
+        fr.append(take(g, W, H))
+    have = [f for f in fr if f is not None]; pal = np.concatenate([base_colours(WHAT), palette_of([f[:2] for f in have], 40)]); pack(fr, AX, AY, pal, {})
+
+
+# ------------------------------------------------------------------ the rice field through its season
+# mud, sprouting, green, turning, ripe, reaped by a quarter, half, three quarters, stubble, burnt
+SEASON = ((0, 0, 0), (.16, 0, 0), (.42, 0, 0), (.72, 0, 0), (1, 0, 0), (1, .25, 0), (1, .50, 0), (1, .75, 0), (1, 1, 0), (1, 1, 1))
+
+
+def farm():
+    import bld_animals as A
+    fr = []; n_ = 3; pa.INK = .34
+    for n, crop in enumerate(SEASON):
+        if ONLY is not None and n not in ONLY: fr.append(None); continue
+        pa.rnd.seed(4); g, W, H, AX, AY = setup(110, 88, 126, 150); A.farm(crop); f = take(g, W, H)
+        if crop[2]: x = f[0]; k = ~team_of(x); L = x.mean(-1, keepdims=True); x[k] = (x * .30 + L * NP([.30, .26, .22]))[k]
+        fr.append(f)
+    have = [f for f in fr if f is not None]; pack(fr, AX, AY, palette_of([f[:2] for f in have], 96), {})
+
+
 if __name__ == '__main__':
     if WHAT.startswith('tree'): tree()
     elif WHAT == 'farm': farm()

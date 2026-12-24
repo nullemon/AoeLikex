@@ -17,7 +17,7 @@ const fetched = {};
 function quarry(age) {
   if (fetched[age] || !(age < 4)) return;
   const small = matchMedia('(max-width: 560px), (max-height: 520px)').matches;
-  fetched[age] = STONE.map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = `assets/ui/${n}${small && n === 'mapbay' ? 's' : ''}${age}${state ? '_' + state : ''}.webp`; return i; });
+  fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = `assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}.webp`; return i; });
 }
 
 export class UI {
@@ -35,7 +35,10 @@ export class UI {
     });
     const showHint = (e) => {
       const b = e.target.closest('button[data-hint]');
-      if (b) this.tell(b.dataset.hint, b.querySelector('.cost'), matchMedia('(hover: none)').matches ? 5000 : 0);
+      if (!b) return;
+      this.tell(b.dataset.hint, b.querySelector('.cost'), matchMedia('(hover: none)').matches ? 5000 : 0);
+      const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(); // over the button it speaks of
+      h.style.left = Math.max(half, Math.min(innerWidth - half, at.left + at.width / 2)) + 'px';
     };
     this.el.cmds.addEventListener('pointerover', showHint);
     this.el.cmds.addEventListener('focusin', showHint);
@@ -60,7 +63,7 @@ export class UI {
   // The slip above the panel. What a button does stays while the pointer is on it; advice goes away by itself.
   tell(text, cost = null, stay = 0) {
     const h = this.el.hint, [, name, rest] = /^([^(.:]+)\(.*?\)\. ?(.*)$/.exec(cost ? text : '') || [, '', text];
-    clearTimeout(this.quiet);
+    clearTimeout(this.quiet); h.style.left = '';
     h.textContent = rest;
     if (name) { const b = document.createElement('b'); b.textContent = name; h.prepend(b, cost.cloneNode(true)); }
     if (stay) this.quiet = setTimeout(() => { h.textContent = ''; }, stay);
@@ -267,7 +270,7 @@ export class UI {
     if (!first && !v.placing) {
       const men = g.ents.filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
       const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; now.work = many(work, 'villager'); now.men = many(men.length - work, 'soldier');
-      html = `<div class="card"><button class="portrait" type="button" data-act="${hall ? 'home' : 'folk'}" data-arg="${king ? king.type : ''}" aria-label="${hall ? 'Go to the Royal Hall' : 'Select the king'}">${hall || !king ? pic('building', 'town') : pic('unit', king.type)}</button>` +
+      html = `<div class="card realm"><button class="portrait" type="button" data-act="${hall ? 'home' : 'folk'}" data-arg="${king ? king.type : ''}" aria-label="${hall ? 'Go to the Royal Hall' : 'Select the king'}">${hall || !king ? pic('building', 'town') : pic('unit', king.type)}</button>` +
         `<div class="meta"><h3>${esc((g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[0])}</h3><div class="stat">Age ${a.roman}</div>${work ? '<div class="stat" data-v="work"></div>' : ''}<div class="stat" data-v="men"></div></div></div>`;
     } else if (!first) {
       html = '';
