@@ -50,3 +50,4 @@ python3 tools/blender/rise.py render-out/rise gate_x_a2
 python3 tools/blender/rise.py render-out/rise wall_a2
 python3 tools/blender/rise.py render-out/rise gate_y_a2
 python3 tools/blender/rise.py render-out/rise wonder_a2
+python3 tools/blender/rise.py render-out/bazaar/rise market_a2
