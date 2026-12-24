@@ -1,7 +1,7 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
 import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
-import { PLAYERS, UNITS, BUILDINGS } from './data.js';
+import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
 
 const BASE = 'assets/sprites/';
@@ -24,7 +24,7 @@ const PACE = { elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexa
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
-  villager: [0, 1, 47, 28], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
+  villager: [0, 1, 47, 28], villagerw: [0, 1, 45, 27], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
   horseman: [0, 4, 80, 58], chariot: [0, 8, 104, 106], elephant: [0, 7, 117, 105],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 7, 128, 114],
@@ -45,9 +45,11 @@ export class Sprites {
   async load(onProgress) {
     this.man = await (await fetch(BASE + 'manifest.json')).json();
     for (let n = 0; n < 2; n++) for (const k in UNITS) if (!this.man.units[k]) this.man.units[k] = this.man.units[UNITS[k].art || (UNITS[k].cls === 'cav' ? 'horseman' : 'spearman')];
+    if (!this.man.units.villagerw) this.man.units.villagerw = this.man.units.villager;
     const files = new Set(), later = new Set(), sheets = (k) => this.man.units[k].files || [this.man.units[k].file];
     const trained = new Set(Object.values(BUILDINGS).flatMap((b) => b.trains || [])), early = (k) => trained.has(k) && !(UNITS[k].age > 1); // what an open match can show in its first minutes
     for (const k in UNITS) if (early(k)) for (const f of sheets(k)) files.add(f);
+    for (const f of sheets('villagerw')) files.add(f);
     for (const k in UNITS) for (const f of sheets(k)) if (!files.has(f)) later.add(f);
     for (const group of ['buildings', 'nodes', 'decor']) for (const k in this.man[group]) files.add(this.man[group][k].file);
     for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) files.add('../ground/' + k + '.png');
@@ -161,7 +163,7 @@ export class Sprites {
   // several idle frames, and for villagers hoe and fight. "times" in the manifest gives an animation's length in seconds.
   unitFrame(type, owner, dir, anim, t, speed = 2.3, u = null, now = 0) {
     let m = this.man.units[type];
-    if (!(m.files || [m.file]).every((f) => this.raw[f])) m = this.man.units[UNITS[type].cls === 'cav' ? 'horseman' : 'spearman']; // still loading
+    if (!(m.files || [m.file]).every((f) => this.raw[f])) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // still loading
     let flip = false, d = dir;
     if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
     const row = m.dirs.indexOf(d);
@@ -175,7 +177,7 @@ export class Sprites {
     }
     if (anim === 'guard' && !m.anims.guard) name = 'idle';
     const laden = u && u.carry && u.carry.n >= 1 && m.heads; // a load on his head
-    if (anim === 'build' && m.anims.build2 && id % 2) name = 'build2';
+    if (anim === 'build' && m.anims.build2 && (id >> 1) % 2) name = 'build2';
     else if (laden && anim === 'walk') name = 'haul';
     else if (name === 'idle' && m.anims.idle3 && !laden && id % 3 && (t > 2 || now < 9)) name = 'idle' + (id % 3 + 1); // men at rest do not all stand alike
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
@@ -196,7 +198,7 @@ export class Sprites {
   }
   // What a villager carries on his head, seen from the same side as he is.
   headLoad(u, row) {
-    const m = this.man.units[u.type], k = ['food', 'wood', 'stone', 'iron'].indexOf(u.carry.res);
+    const m = this.man.units[faceOf(u)], k = ['food', 'wood', 'stone', 'iron'].indexOf(u.carry.res);
     const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + m.anims.load[0] + k];
     return { img: this.tintFrame(part ? m.files[part] : m.file, u.owner, sx, sy, sw, sh, m.pixel, true), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }

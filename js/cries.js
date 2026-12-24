@@ -2,6 +2,8 @@
 // of the north, Tamil for the Cholas, Persian for the Ghurids, Greek for the Macedonians. Words, meanings and sources: docs/eras.md.
 // The voices are made by tools/voice/shout.py. No cry names a god.
 // They are only heard, never written on the screen (the owner's wish).
+import { woman } from './data.js';
+
 const TONGUES = { north: ['abhidravata', 'tishtha', 'hata', 'grihnita'], tamil: ['edu', 'vidu'], persian: ['gir'], greek: ['alala', 'eleleu'] };
 // What they answer, speaking: when they are chosen, when they are sent somewhere, when they are given work.
 const ANSWERS = {
@@ -10,9 +12,9 @@ const ANSWERS = {
 };
 const SPEAKS = { cholaguard: 'tamil', ghuridarcher: 'persian', ghuridlancer: 'persian', muizz: 'persian', phalangite: 'greek', companion: 'greek', alexander: 'greek' };
 const QUIET = 14, EACH = 11; // seconds without blows until the next clash opens with a roar; before one man shouts again
-const rank = (u) => (u.def.hero ? 1e6 : 0) + u.def.hp * (u.def.atk || 0); // kings first, then the strongest
-const first = (a) => a.reduce((m, u) => (!m || rank(u) > rank(m) ? u : m), null);
-const voiceOf = (u) => (u.def.hero && u.type !== 'prince' ? 0 : 1 + u.id % 3); // kings have a voice of their own
+const rank = (u) => (u.def.hero ? 1e6 : 0) + u.def.hp * (u.def.atk || 0); // kings first, then the strongest; among equals anyone
+const first = (a) => a.map((u) => [rank(u) + Math.random(), u]).reduce((m, q) => (!m || q[0] > m[0] ? q : m), null)?.[1] || null;
+const voiceOf = (u) => (woman(u) ? 4 + (u.id >> 1) % 3 : u.def.hero && u.type !== 'prince' ? 0 : 1 + u.id % 3); // kings have a voice of their own
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export class Cries {

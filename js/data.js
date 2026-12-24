@@ -237,6 +237,10 @@ export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[t
 
 export const BUILD_MENU = ['house', 'farm', 'storehouse', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'wall', 'gate_x', 'town', 'wonder'];
 
+// Half of the villagers are women. Which picture and which voices one of the people has.
+export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;
+export const faceOf = (u) => (woman(u) ? 'villagerw' : u.type);
+
 // Resource nodes placed on the map.
 export const NODES = {
   tree: { name: 'Sal Tree', res: 'wood', amount: 100, blocks: true },

@@ -755,7 +755,7 @@ export class Game {
     if (e.kind === 'unit') {
       this.players[e.owner].pop -= e.def.pop;
       this.stats[e.owner].lost++;
-      this.corpses.push({ type: e.type, owner: e.owner, x: e.x, y: e.y, dir: e.dir, t: 0 });
+      this.corpses.push({ type: e.type, id: e.id, owner: e.owner, x: e.x, y: e.y, dir: e.dir, t: 0 });
       this.events.push({ type: 'death', x: e.x, y: e.y, owner: e.owner, cls: e.def.cls });
     } else if (e.kind === 'building') {
       this.stand(e, false);

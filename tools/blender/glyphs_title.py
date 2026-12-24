@@ -1,245 +1,212 @@
-"""Bharat Title: the display face for names, headings and big numbers, drawn letter by letter.
+"""The display face, for the game's name, headings and the names of battles: letters as a mason cuts them.
 
-Letters as a mason cuts them: a deep triangular nail head on every upright, a drawn-in waist, a foot cut on the slant of the reed,
-and round letters made of two crescents that meet in points at the upper right and lower left, where the Nagari reed is thinnest.
-Contrast follows that reed too, so nothing hangs from a bar and every letter stays a plain Roman one.
+Capitals only; the small letters are smaller capitals. Every stem swells towards its ends and stands on a drawn-out foot, round letters are
+heavy at the sides and thin at top and bottom, and no edge is dead straight. The letters are our own drawing, not a copy of any font.
 
-    python3 tools/blender/glyphs_title.py         writes assets/fonts/bharat-title.woff2
+    python3 tools/blender/glyphs_title.py        writes assets/fonts/bharat-title.woff2
 """
 import math, os
-from glyphs import Pen, build, optical
+import numpy as np
+from shapely.geometry import Polygon, LineString, Point, box
+from shapely.ops import unary_union
+from shapely import affinity
+from glyphs import build, optical, path
 import glyphs_text as gt
 
-XH, CH, AS, DS, O = 488, 700, 760, -214, 12
-CUT = -26                                            # the slant of the reed's edge, seen at feet and stroke ends
+CH, SC, O = 700, .775, 11                                # capitals, small capitals against them, overshoot of round letters
 
 
-class Title(Pen):
-    def __init__(g): Pen.__init__(g, 122, 44, 60); g.x = 1.; g.v = g.cv = 104; g.h = 68; g.B = 0; g.top, g.bot, g.ctop = XH + O - 34, -O + 34, CH + O - 34
+class Cap:
+    """One letter. All measures are in units of a full capital; k makes the small capital, whose strokes stay nearly as heavy."""
+    def __init__(g, k=1.):
+        g.k, g.q, g.lsb, g.rsb, g.adv = k, [], 22, 22, None; f = k ** -.42
+        g.v, g.h, g.t = 106 * f, 47 * f, 60 * f          # heavy stroke, thin stroke, light stem
+        g.s, g.b = 40, 92                                # how far a foot reaches out, how far up the stem it starts
 
-    def stem(g, x, y0, y1, l=1., r=.42, w=None, foot=1, waist=.80):
-        """An upright: nail head reaching l to the left and r to the right, waist, and slanting foot."""
-        w = w or g.v; a = w / 2; m = a * waist; H = y1 - y0; L, Q = 82 * l, 74 * r; k = 104; ym = y0 + H * .42; s = 34 * foot; b = a * .98 if foot else m
-        lx = [(x - a - L, y1 - 13, -20), (x - a * .90, y1 - k, -72), (x - m, ym, -90)] if l else [(x - a, y1), (x - m, ym, -90)]
-        rx = [(x + m, ym, 90), (x + a * .92, y1 - 34 - 76 * r, 80), (x + a + Q, y1 - 13, 40)] if r else [(x + m, ym, 90), (x + a, y1)]
-        g.f([(x + a + Q, y1), (x - a - L, y1)], [(x - a - L, y1), lx[0][:2]], lx, [(x - m, ym, -90), (x - b, y0 + s)], [(x - b, y0 + s), (x + b, y0 - 7 * foot)], [(x + b, y0 - 7 * foot), (x + m, ym, 90)], rx, [rx[-1][:2], (x + a + Q, y1)]); return g
+    def add(g, *q): g.q += q
+    def cut(g, q): g.q = [unary_union(g.q).difference(q)]
+    def shape(g): return affinity.scale(unary_union(g.q).buffer(3, join_style=1).buffer(-3, join_style=1), g.k, g.k, origin=(0, 0))
 
-    bar = gt.Text.bar
+    def limb(g, a, b, w, s0=(1, 1), s1=(1, 1), lo=0, hi=CH):
+        """A straight stroke from a (below) to b, width w measured level, with feet reaching (left, right) at either end; None: no foot, runs on."""
+        (x0, y0), (x1, y1) = a, b; n = 46; L, R_ = [], []
+        for i in range(n + 1):
+            y = y0 + (y1 - y0) * i / n; x = x0 + (x1 - x0) * i / n; half = w / 2 * (1 - .075 * math.sin(math.pi * i / n)); l = r = half
+            for s, d in ((s0, y - y0), (s1, y1 - y)):
+                if s and d < g.b: e = (1 - d / g.b) ** 2.7; l += g.s * s[0] * e; r += g.s * s[1] * e
+            L.append((x - l, y)); R_.append((x + r, y))
+        q = Polygon(L + R_[::-1])
+        for s, x, y, up in ((s0, x0, y0, 1), (s1, x1, y1, -1)):      # the foot is very slightly hollow underneath
+            if s and (s[0] + s[1]) > .8 and up * (y - (lo if up == 1 else hi)) < 1: q = q.difference(affinity.scale(Point(x + (s[1] - s[0]) * g.s / 2, y).buffer(1, 48), w / 2 + g.s * (s[0] + s[1]) / 2 - 6, 5))
+        g.add(q)
 
-    def arm(g, x0, x1, y, up=0, t=None, k=1.):
-        """A level stroke from a stem, ending in a chiselled wedge that drops below it (up=0) or rises above it (up=1). y is its outer edge."""
-        t = t or g.h; s = 1 if up else -1; e = 44 * k
-        g.f([(x0, y), (x1, y)], [(x1, y), (x1 - 16, y + s * (t + e))], [(x1 - 16, y + s * (t + e), 90 + s * 62 if 0 else (s * -128 if up else 128)), (x1 - 92, y + s * t, 180), (x0, y + s * t, 180)], [(x0, y + s * t), (x0, y)]); return g
+    def stem(g, x, w=None, s0=(1, 1), s1=(1, 1), y0=0, y1=CH): g.limb((x, y0), (x, y1), w or g.v, s0, s1)
 
-    def bowl(g, cx, cy, rx, ry, k=1.):
-        """A round letter: an even outside, and inside it a leaf whose points lie where the reed is thinnest, upper right and lower left."""
-        g.s([(cx, cy + ry - 20, 180), (cx - rx + 20, cy, -90), (cx, cy - ry + 20, 0), (cx + rx - 20, cy, 90)], closed=True, w=40, ten=1.03)
-        g.f([(cx, cy + ry - 20, 180), (cx - rx + 20, cy, -90), (cx, cy - ry + 20, 0), (cx + rx - 20, cy, 90), (cx, cy + ry - 20, 180)])
-        iw, ih = rx - 106 * k, ry - 66 * k; A, B = (cx + iw * .80, cy + ih * .85), (cx - iw * .80, cy - ih * .85)
-        g.f([(*A, 156), (cx + iw * .08, cy + ih, 182), (cx - iw, cy - ih * .12, -90), (*B, -62)], [(*B, -24), (cx - iw * .08, cy - ih, 2), (cx + iw, cy + ih * .12, 90), (*A, 118)], cut=True); return g
+    def arm(g, x0, x1, y, up=0, down=0, h=None, side=1):
+        """A thin level stroke that ends in a wedge reaching up and down. side -1: it runs to the left."""
+        h = h or g.h; n = 30; T, B = [], []
+        for i in range(n + 1):
+            x = x0 + (x1 - x0) * i / n; d = abs(x1 - x); e = max(0, 1 - d / 78) ** 1.7; T.append((x + side * 10 * e * (up > 0), y + h / 2 + up * e)); B.append((x + side * 10 * e * (down > 0), y - h / 2 - down * e))
+        g.add(Polygon(T + B[::-1]))
 
+    def ring(g, cx, cy, rx, ry, v=None, h=None, sq=2.12, x0=None, tilt=0):
+        """A round, heavy at the sides. x0: only what lies right of it (bowls)."""
+        v, h = v or g.v * 1.06, h or g.h
+        def oval(a, b, n):
+            p = []
+            for i in range(160): t = 2 * math.pi * i / 160; c, s = math.cos(t), math.sin(t); p.append((cx + a * math.copysign(abs(c) ** (2 / n), c), cy + b * math.copysign(abs(s) ** (2 / n), s)))
+            return Polygon(p)
+        q = oval(rx, ry, sq).difference(affinity.rotate(oval(rx - v, ry - h, sq), tilt)); g.add(q if x0 is None else q.intersection(box(x0, -200, 2000, 1000)))
 
-def dot(g, x, y, r=62): gt.dot(g, x, y, r)
+    def bowl(g, x, y0, y1, right, v=None, h=None):
+        """The round of B, D, P, R: level at the stem, then turning."""
+        v, h = v or g.v * 1.04, h or g.h; r = (y1 - y0) / 2; cy = (y0 + y1) / 2; cx = right - r * (.94 if right - x > r * 1.0 else (right - x) / r * .9)
+        def half(rx, ry, n=2.1): return [(cx + rx * math.sin(t) ** (2 / n) if t < math.pi else cx, cy + ry * math.copysign(abs(math.cos(t)) ** (2 / n), math.cos(t))) for t in np.linspace(1e-6, math.pi - 1e-6, 90)]
+        out = Polygon([(x, y1)] + half(right - cx, r) + [(x, y0)]); g.add(out.difference(Polygon([(x, y1 - h)] + half(right - cx - v, r - h) + [(x, y0 + h)])))
 
+    def swath(g, pts):
+        """A bent stroke through (x, y, width[, direction])."""
+        z, t, w = path([(p[0], p[1], p[3] if len(p) > 3 else None, p[2]) for p in pts]); a, b = z + 1j * t * w / 2, z - 1j * t * w / 2
+        g.add(*[Polygon([(c.real, c.imag) for c in (a[i], a[i + 1], b[i + 1], b[i])]).buffer(.4) for i in range(len(z) - 1) if abs(z[i + 1] - z[i]) > .01])
 
-# ------------------------------------------------------------------ small letters
-def a(g):
-    s = 312; g.s([(42, 400, 40, .86), (172, g.top, 0, 1), (s, 330, -90, .98), (s, 150, -90, .92), (s, 12, -90, .98)], a=-52, b=CUT)
-    g.s([(s, 296, 196, 1.0), (150, 238, 212, .70), (50, 122, -90, .96), (140, g.bot, 0, 1), (s, 126, 48, .5)]); g.sb(34, 42)
-
-def b(g): g.stem(0, 60, AS, 1, .0, foot=0, waist=.86); g.s([(0, 372, 42, .5), (192, g.top, 0, 1), (366, 256, -90, 1.02), (170, g.bot, 180, 1), (0, 84, 146, .8)]); g.p((-44.5, 100), (44.5, 100), (40, 40), (-44.5, 58)); g.sb(20, 34)
-
-def c(g): g.s([(366, 398, 140, .9), (218, g.top, 180, 1), (52, 250, -90, 1.03), (228, g.bot, 0, 1), (382, 100, 44, .54)], a=70, b=100); g.sb(34, 18)
-
-def d(g):
-    s = 366; g.stem(s, 0, AS, 1, .0); g.s([(s, 372, 142, .74), (190, g.top, 180, 1), (0, 238, -90, 1.02), (170, g.bot, 0, 1), (s, 128, 44, .5)]); g.sb(34, 46)
-
-def e(g): g.s([(48, 210, 9), (200, 238, 11), (346, 268, 12)], w=48); g.s([(388, 252, 98, .80), (214, g.top, 180, 1), (52, 240, -90, 1.03), (232, g.bot, 0, 1), (390, 98, 44, .54)], a=12, b=104); g.sb(34, 22)
-
-def f(g): g.s([(88, 12, 90, .96), (88, 300, 90, .88), (88, 560, 90, 1), (206, AS - 30, 0, .98), (304, 694, -44, .9)], a=CUT, b=74); g.f([(-14, XH), (244, XH)], [(244, XH), (226, XH - 64)], [(226, XH - 64), (4, XH - 60)], [(4, XH - 60), (-14, XH)]); g.sb(14, -10)
-
-def g_(g):
-    s = 366; g.f([(s - 52, XH - 18), (s - 40, XH)], [(s - 40, XH), (s + 92, XH)], [(s + 92, XH), (s + 88, XH - 14)], [(s + 88, XH - 14, 208), (s + 48, XH - 96, -96)], [(s + 48, XH - 96), (s + 48, 200)], [(s + 48, 200), (s - 48, 200)], [(s - 48, 200), (s - 52, XH - 18)])
-    g.s([(s, 380, -90, .94), (s, 160, -90, .9), (s, -20, -90, .96), (184, DS + 34, 180, 1), (24, -116, 122, 1.05)], b=14); g.s([(s, 388, 146, .74), (190, g.top, 180, 1), (0, 246, -90, 1.02), (172, 52, 0, 1), (s, 150, 44, .5)]); g.sb(34, 16)
-
-def h(g): s = 344; g.stem(0, 0, AS, 1, 0); g.s([(0, 350, 50, .5), (192, g.top, 0, 1), (s, 312, -90, .96), (s, 150, -90, .90), (s, 12, -90, .98)], b=CUT); g.sb(20, 42)
-
-def i(g): g.stem(0, 0, XH); dot(g, -4, 644, 66); g.sb(20, 36)
-
-def j(g): g.s([(0, 300, -90, .867), (0, 160, -90, .867), (0, -20, -90, .94), (-84, -166, 214, .9), (-170, -200, 188, .5)], b=66); g.stem(0, 160, XH, foot=0, waist=.9); dot(g, -4, 644, 66); g.sb(-86, 36)
-
-def k(g):
-    g.stem(0, 0, AS, 1, .0); g.s([(10, 196, 40, .9), (150, 312, 48, 1), (256, 440, 54, 1.15)], w=58); g.f([(196, XH), (362, XH)], [(362, XH), (354, XH - 15)], [(354, XH - 15, 206), (276, 420, 228)], [(276, 420), (230, 458)], [(230, 458, 66), (202, XH - 14, 140)], [(202, XH - 14), (196, XH)])
-    g.f([(92, 270), (176, 344)], [(176, 344, -56), (290, 126, -58), (412, 20, -28)], [(412, 20), (346, -10)], [(346, -10, 176), (212, 62, 126), (92, 270, 118)]); g.sb(20, 4)
-
-def l(g): g.stem(0, 0, AS); g.sb(20, 36)
-
-def m(g):
-    s = 300; g.stem(0, 0, XH, 1, 0)
-    for q in (0, s): g.s([(q, 350, 50, .5), (q + 168, g.top, 0, 1), (q + s, 312, -90, .92), (q + s, 150, -90, .86), (q + s, 12, -90, .94)], b=CUT)
-    g.sb(20, 42)
-
-def n(g): s = 344; g.stem(0, 0, XH, 1, 0); g.s([(0, 350, 50, .5), (192, g.top, 0, 1), (s, 312, -90, .96), (s, 150, -90, .90), (s, 12, -90, .98)], b=CUT); g.sb(20, 42)
-
-def o(g): g.bowl(222, 244, 222, 256); g.sb(34, 34)
-
-def p(g): g.stem(0, DS, XH, 1, 0); g.s([(0, 372, 42, .5), (192, g.top, 0, 1), (366, 256, -90, 1.02), (176, g.bot, 180, 1), (0, 112, 146, .7)]); g.sb(20, 34)
-
-def q(g): s = 366; g.stem(s, DS, XH - 4, 0, .3); g.s([(s, 392, 146, .74), (190, g.top, 180, 1), (0, 238, -90, 1.02), (170, g.bot, 0, 1), (s, 128, 44, .5)]); g.sb(34, 26)
-
-def r(g): g.stem(0, 0, XH, 1, 0); g.s([(0, 340, 54, .52), (128, 446, 26, .86), (212, 452, -12, 1.35), (262, 430, -30, 1.7)], b=84); g.sb(20, 2)
-
-def s(g): g.s([(312, 398, 140, 1.0), (182, g.top, 180, 1), (56, 364, -90, .92), (178, 254, -28, 2.1), (322, 122, -90, .92), (176, g.bot, 180, 1), (30, 96, 140, 1.0)], a=74, b=74); g.sb(32, 28)
-
-def t(g): g.s([(0, 420, -90, .94), (0, 160, -90, .90), (112, g.bot, 0, 1), (216, 78, 40, .56)], b=92); g.p((-49, 400), (-49, 566), (49, 648), (49, 400)); g.f([(-92, XH), (200, XH)], [(200, XH), (182, XH - 64)], [(182, XH - 64), (-74, XH - 60)], [(-74, XH - 60), (-92, XH)]); g.sb(14, 14)
-
-def u(g): s = 340; g.stem(0, 250, XH, 1, 0, foot=0, waist=.93); g.s([(0, 330, -90, .896), (0, 180, -90, .896), (146, g.bot, 0, 1), (s, 134, 46, .5)]); g.stem(s, 0, XH, .9, 0); g.sb(20, 44)
-
-def _arm(g, x0, x1, y1, w, thinner=1., hl=1, hr=None, y0=0, foot=0, waist=.86):
-    """One slanting stroke of A, V, W, X, Y and their small letters, from (x0, y1) down to (x1, y0): waisted, nail head hl to the left and hr to the right."""
-    hr = hl if hr is None else hr; d = (x1 - x0) / (y1 - y0); a = w / 2 * thinner; m = a * waist; ym = y0 + (y1 - y0) * .42; X = lambda y: x0 + d * (y1 - y)
-    ang = -math.degrees(math.atan2(1, d)); up = ang + 180; kl, kr = 30 + 62 * hl, 30 + 48 * hr; L, Q = 66 * hl, 36 * hr
-    lx = [(x0 - a - L, y1 - 12, -20), (X(y1 - kl) - a * .94, y1 - kl, ang + 4), (X(ym) - m, ym, ang)] if hl else [(x0 - a, y1, ang), (X(ym) - m, ym, ang)]
-    rx = [(X(ym) + m, ym, up), (X(y1 - kr) + a * .94, y1 - kr, up - 4), (x0 + a + Q, y1 - 12, 24)] if hr else [(X(ym) + m, ym, up), (x0 + a, y1, up)]
-    if foot:
-        F, G = 56 * foot, 40 * foot; bl = [(X(ym) - m, ym, ang), (X(y0 + 76) - a * .92, y0 + 76, ang), (x1 - a - F, y0 + 12, 202)]; br = [(x1 + a + G, y0 + 12, 158), (X(y0 + 68) + a * .92, y0 + 68, up), (X(ym) + m, ym, up)]
-        low = [[(x1 - a - F, y0 + 12), (x1 - a - F, y0)], [(x1 - a - F, y0), (x1 + a + G, y0)], [(x1 + a + G, y0), (x1 + a + G, y0 + 12)]]
-    else: bl, br, low = [(X(ym) - m, ym, ang), (x1 - a * .9, y0, ang)], [(x1 + a * .9, y0, up), (X(ym) + m, ym, up)], [[(x1 - a * .9, y0), (x1 + a * .9, y0)]]
-    g.f([rx[-1][:2], (x0 + a + Q, y1 + .01), (x0 - a - L, y1), lx[0][:2]] if 0 else [(x0 + a + Q, y1), (x0 - a - L, y1)], [(x0 - a - L, y1), lx[0][:2]], lx, bl, *low, br, rx, [rx[-1][:2], (x0 + a + Q, y1)])
-
-def v(g): _arm(g, 0, 180, XH, 104, y0=-6); _arm(g, 374, 192, XH, 92, .88, y0=-6); g.sb(4, 2)
-
-def w(g): _arm(g, 0, 152, XH, 104, y0=-6); _arm(g, 298, 166, XH, 88, .86, 0, y0=-6); _arm(g, 292, 444, XH, 104, 1, .8, y0=-6); _arm(g, 616, 458, XH, 92, .88, y0=-6); g.sb(4, 2)
-
-def x_(g): _arm(g, 26, 336, XH, 114, 1, 1, .9, 0, .9); _arm(g, 340, 30, XH, 72, 1, .9, 1, 0, .9); g.sb(6, 4)
-
-def y(g): _arm(g, 0, 194, XH, 104, y0=20); _arm(g, 374, 206, XH, 92, .88, y0=40); g.s([(251, 160, -110.6, 1), (206, 40, -110.6, 1), (112, -132, -128, 1.12), (0, -186, 184, 1)], w=68, b=66); g.sb(4, 2)
-
-def z(g): g.arm(6, 340, XH, 0, 62, 0); g.arm(0, 362, 0, 1, 62, 1.); g.p((218, XH - 60), (340, XH), (340, XH - 40), (136, 60), (0, 0), (0, 30)); g.p((6, XH), (6, XH - 108), (28, XH - 108), (70, XH - 60)); g.sb(28, 24)
+    def bead(g, x, y, r): g.add(Polygon([(x + r * 1.18 * math.copysign(abs(math.cos(t)) ** 1.25, math.cos(t)), y + r * 1.18 * math.copysign(abs(math.sin(t)) ** 1.25, math.sin(t))) for t in np.linspace(0, 2 * math.pi, 60, endpoint=False)]))
+    def sb(g, l, r): g.lsb, g.rsb = l, r
 
 
-# ------------------------------------------------------------------ capitals
+FREE, ROUND = 28, 46                                     # white beside a foot, beside a round
+
 def A(g):
-    _arm(g, 298, 82, CH + 6, 106, 1, 0, 0, 0, 1); _arm(g, 290, 520, CH + 6, 112, 1, .8, 0, 0, 1); g.f([(128, 266), (470, 266)], [(470, 266), (490, 202)], [(490, 202), (108, 202)], [(108, 202), (128, 266)]); g.sb(10, 8)
-
-def B(g): g.stem(0, 26, CH, 1, 0, 112, 0); g.s([(0, CH - 34, 0, .98), (150, CH - 34, 0, .98), (302, 542, -90, .98), (150, 384, 180, .9), (40, 384, 180, .8)]); g.s([(40, 384, 0, .8), (170, 384, 0, .9), (354, 200, -90, 1.04), (166, 34, 180, 1), (0, 34, 180, 1)]); g.p((-86, 0), (60, 0), (60, 60), (-48, 60), (-60, 26)); g.sb(20, 32)
-
-def C(g): g.s([(506, 556, 136, .9), (300, g.ctop, 180, 1), (56, 356, -90, 1.06), (310, g.bot, 0, 1), (530, 140, 48, .56)], a=74, b=102); g.sb(34, 18)
-
-def D(g): g.stem(0, 26, CH, 1, 0, 112, 0); g.s([(0, CH - 34, 0), (150, CH - 34, 0), (464, 346, -90, 1.06), (156, 34, 180), (0, 34, 180)]); g.p((-86, 0), (60, 0), (60, 60), (-48, 60), (-60, 26)); g.sb(20, 34)
-
-def E(g): g.stem(0, 26, CH, 1, 0, 112, 0); g.arm(0, 344, CH, 0); g.arm(0, 368, 0, 1, None, 1.3); g.f([(0, 390), (254, 390)], [(254, 390), (292, 430)], [(292, 430), (274, 292)], [(274, 292), (240, 332)], [(240, 332), (0, 332)], [(0, 332), (0, 390)]); g.p((-86, 0), (60, 0), (60, 60), (-48, 60), (-60, 26)); g.sb(20, 22)
-
-def F(g): g.stem(0, 0, CH, 1, 0, 112); g.arm(0, 344, CH, 0, None, 1.2); g.f([(0, 378), (246, 378)], [(246, 378), (284, 418)], [(284, 418), (266, 280)], [(266, 280), (232, 320)], [(232, 320), (0, 320)], [(0, 320), (0, 378)]); g.sb(20, 8)
-
-def G(g): g.s([(506, 562, 138, .9), (300, g.ctop, 180, 1), (56, 356, -90, 1.06), (300, g.bot, 0, 1), (506, 112, 40, .6)], a=74); g.stem(506, 0, 340, .9, .6, 108, 1, .92); g.sb(34, 18)
-
-def H(g): s = 446; g.stem(0, 0, CH, 1, .3, 112); g.stem(s, 0, CH, .7, .42, 112); g.p((0, 392), (s, 392), (s, 332), (0, 332)); g.sb(20, 36)
-
-def I(g): g.stem(0, 0, CH, .86, .62, 114); g.f([(-74, 4), (76, -7)], [(76, -7), (74, 8)], [(74, 8, 160), (44, 70, 96)], [(44, 70), (-44, 70)], [(-44, 70, -96), (-72, 18, -160)], [(-72, 18), (-74, 4)]); g.sb(30, 30)
-
-def J(g): g.stem(180, 300, CH, 1, .42, 112, 0, .9); g.s([(180, 420, -90, .933), (180, 180, -90, .933), (74, -26, 210, .92), (-44, -66, 182, .44)], b=66); g.sb(6, 36)
-
+    w = 640; ap = w * .5 - 6; f = lambda y: 66 + (ap - 58) * y / CH; r = lambda y: w - 88 - (w - 88 - ap) * y / CH
+    g.limb((w - 88, 0), (ap - 14, CH + 22), g.v * 1.06, (.85, 1), None); g.q = [g.q[0].intersection(Polygon([(f(0), -20), (f(CH) - g.t * .5, CH + 30), (2000, CH + 30), (2000, -20)]))]
+    g.limb((66, 0), (ap + 8, CH + 22), g.t, (1.05, .8), None); g.q = [unary_union(g.q).intersection(box(-200, -10, 1000, CH + 4))]
+    g.add(Polygon([(f(222), 222), (r(222), 222), (r(222), 222 + g.h), (f(222), 222 + g.h)])); g.sb(10, 10)
+def B(g): g.stem(96, s0=(1, 0), s1=(1, 0)); g.bowl(100, 366 - g.h / 2, CH, 438, g.v * .96); g.bowl(100, 0, 366 + g.h / 2, 486); g.sb(FREE, ROUND)
+def C(g, low=1):
+    rx, ry, cx, cy = 320, CH / 2 + O, 320, CH / 2; xe = cx + 212; g.ring(cx, cy, rx, ry); g.cut(box(xe, -200, 900, 900).union(box(cx + 90, cy - 120, 900, cy + 120)))
+    g.beak(xe, cy + ry - 74, 1)
+    if low: g.beak(xe + 8, cy - ry + 78, -1, 150, .5)
+    g.sb(ROUND, 18)
+def D(g): g.stem(96, s0=(1, 0), s1=(1, 0)); g.bowl(100, 0, CH, 630, g.v * 1.06); g.sb(FREE, ROUND)
+def E(g, foot=1):
+    g.stem(96, s0=(1, .2 if foot else 1), s1=(1, .2)); g.arm(100, 424, CH - g.h / 2, 0, 88); g.arm(100, 366, 364, 48, 48)
+    if foot: g.arm(100, 452, g.h / 2, 108, 0)
+    g.sb(FREE, 22)
+def F(g): E(g, 0); g.sb(FREE, 6)
+def G(g): C(g, 0); g.q = [unary_union(g.q)]; g.stem(500, s0=(0, 0), s1=(1, .8), y0=44, y1=318); g.sb(ROUND, 14)
+def H(g): g.stem(96); g.stem(574); g.arm(100, 570, 362); g.sb(FREE, FREE)
+def I(g): g.stem(96); g.sb(FREE + 2, FREE + 2)
+def J(g): g.stem(170, s0=(0, 0), y0=70); g.swath([(170, 130, g.v * .95, -90), (120, 0, g.v * .72, -125), (14, -78, 26, 200)]); g.bead(26, -62, 30); g.sb(-6, FREE)
 def K(g):
-    g.stem(0, 0, CH, 1, .3, 112); g.s([(20, 296, 36, .9), (190, 428, 46, 1), (372, 640, 56, 1)], w=60); g.f([(292, CH), (478, CH)], [(478, CH), (470, CH - 16)], [(470, CH - 16, 206), (344, 570, 226)], [(344, 570), (300, 606)], [(300, 606, 66), (298, CH - 16, 120)], [(298, CH - 16), (292, CH)])
-    g.f([(136, 404), (232, 480)], [(232, 480, -58), (406, 140, -58), (552, 20, -28)], [(552, 20), (476, -12)], [(476, -12, 176), (320, 70, 126), (136, 404, 118)]); g.sb(20, 2)
-
-def L(g): g.stem(0, 26, CH, 1, .42, 112, 0); g.arm(0, 356, 0, 1, None, 1.6); g.p((-86, 0), (60, 0), (60, 60), (-48, 60), (-60, 26)); g.sb(20, 14)
-
+    g.stem(96); g.limb((150, 292), (496, CH), g.t, None, (1.1, .9)); g.limb((566, 0), (250, 406), g.v * 1.04, (.8, 1), None); g.q = [unary_union(g.q[:2] + [g.q[2].intersection(Polygon([(150 - g.t / 2, 292), (496 - g.t / 2, CH), (900, CH), (900, -20), (150 - g.t / 2, -20)]))])]; g.sb(FREE, 0)
+def L(g): g.stem(96, s0=(1, .2)); g.arm(100, 448, g.h / 2, 122, 0); g.sb(FREE, 8)
 def M(g):
-    s = 584; g.stem(0, 0, CH, 1, 0, 96); g.stem(s, 0, CH, 0, .5, 114); g.p((-40, CH), (62, CH), (s / 2 + 40, 150), (s / 2, 74), (s / 2 - 36, 132)); g.p((s + 40, CH), (s - 40, CH), (s / 2 - 20, 132), (s / 2, 74), (s / 2 + 30, 110)); g.sb(20, 34)
+    g.limb((84, 0), (118, CH), g.t, (1, 1), (.9, 0)); g.limb((704, 0), (670, CH), g.v, (1, 1), (0, .9)); g.limb((394, 40), (130, CH), g.v * 1.04, None, (.8, 0)); g.limb((394, 40), (656, CH), g.t, None, (0, .6))
+    g.add(Polygon([(394 - g.v * .52, 40), (394 + g.v * .5, 40), (396, -6)])); g.sb(FREE, FREE)
+def N(g):
+    g.stem(88, g.t); g.stem(590, g.t, s0=(0, 0)); g.limb((590, 0), (94, CH), g.v * 1.12, None, (1, 0)); q = unary_union(g.q); g.q = [q.intersection(box(-200, -10, 590 + g.t / 2, 390).union(box(-200, 390, 900, 900)))]; g.sb(FREE, FREE)
+def O_(g): g.ring(350, CH / 2, 350, CH / 2 + O, g.v * 1.1); g.sb(ROUND, ROUND)
+def P(g): g.stem(96, s1=(1, 0)); g.bowl(100, 300, CH, 466); g.sb(FREE, 22)
+def Q(g): O_(g); g.swath([(330, 40, 60, -30), (520, -84, g.v * .86, -28), (720, -128, 22, 8)]); g.sb(ROUND, -20)
+def R_(g): g.stem(96, s1=(1, 0)); g.bowl(100, 322, CH, 462); g.limb((562, 0), (292, 350), g.v * 1.04, (.6, 1), None); g.sb(FREE, 0)
+def S(g):
+    g.swath([(388, 640, g.h * 1.1, 158), (232, CH + O - g.h / 2, g.h, 180), (78, 532, g.v * .90, -90), (232, 362, g.v * 1.14, -28), (404, 176, g.v * .95, -90), (222, -O + g.h / 2, g.h, 180), (44, 66, g.h * 1.1, 156)])
+    g.beak(394, 664, 1, 172); g.beak(36, 38, -1, 172, side=-1); g.sb(ROUND - 4, ROUND - 4)
+def T(g): g.stem(290, s1=(0, 0)); g.arm(290, 566, CH - g.h / 2, 0, 116); g.arm(290, 14, CH - g.h / 2, 0, 116, side=-1); g.sb(8, 8)
+def U(g):
+    g.stem(96, s0=None, y0=230); g.stem(556, g.t, s0=None, y0=230); cx = (96 - g.v / 2 + 556 + g.t / 2) / 2; rx = cx - 96 + g.v / 2; a = [(cx - rx * math.cos(t), 240 - (240 + O) * math.sin(t)) for t in np.linspace(0, math.pi, 90)]
+    b = [(cx + (g.v - g.t) / 2 * 1 - (rx - (g.v + g.t) / 2) * math.cos(t), 240 - (240 + O - g.h * 1.1) * math.sin(t)) for t in np.linspace(0, math.pi, 90)]; g.add(Polygon(a + b[::-1])); g.sb(FREE, FREE)
+def V(g): vee(g, 76, 322, 556); g.sb(8, 8)
+def vee(g, x0, m, x1):
+    q0 = g.q; g.q = []; g.limb((m + 8, -16), (x0, CH), g.v * 1.06, None, (1, .85)); g.limb((m - 10, -16), (x1, CH), g.t, None, (.8, 1)); g.q = q0 + [unary_union(g.q).intersection(box(-300, -10, 1500, 900))]
+def W(g): vee(g, 76, 290, 480); vee(g, 480, 694, 900); g.sb(8, 8)
+def X(g): g.limb((548, 0), (92, CH), g.v * 1.06, (.85, 1), (1, .85)); g.limb((72, 0), (534, CH), g.t, (1, .9), (.9, 1)); g.sb(10, 10)
+def Y(g): g.stem(306, s1=(0, 0), y1=330); g.limb((306, 290), (76, CH), g.v * 1.02, None, (1, .85)); g.limb((306, 290), (532, CH), g.t, None, (.85, 1)); g.sb(0, 0)
+def Z(g):
+    q = Polygon([(20, 0), (20 + g.v * 1.16, 0), (524, CH), (524 - g.v * 1.16, CH)]); g.add(q); g.arm(300, 26, CH - g.h / 2, 0, 104, side=-1); g.arm(300, 552, g.h / 2, 112, 0); g.arm(300, 524, CH - g.h / 2); g.arm(200, 20, g.h / 2, side=-1); g.sb(20, 20)
 
-def N(g): s = 464; g.stem(0, 0, CH, 1, 0, 92); g.stem(s, 0, CH, .7, .5, 92); g.p((-44, CH), (66, CH), (s + 40, 70), (s + 44, -7), (s - 24, 6)); g.sb(20, 28)
-
-def O_(g): g.bowl(306, 350, 306, 362, 1.04); g.sb(34, 34)
-
-def P(g): g.stem(0, 0, CH, 1, 0, 112); g.s([(0, CH - 34, 0), (156, CH - 34, 0), (344, 498, -90, 1.03), (170, 286, 182, .96), (30, 300, 172, .5)]); g.sb(20, 16)
-
-def Q(g): O_(g); g.f([(330, 176), (404, 150)], [(404, 150, -52), (500, -10, -50), (660, -96, 6)], [(660, -96), (588, -160)], [(588, -160, 178), (420, -60, 128), (330, 176, 100)]); g.sb(34, 6)
-
-def R_(g):
-    g.stem(0, 0, CH, 1, 0, 112); g.s([(0, CH - 34, 0), (150, CH - 34, 0), (326, 516, -90, 1.02), (160, 336, 182, .92), (30, 344, 172, .5)])
-    g.f([(136, 330), (244, 350)], [(244, 350, -54), (374, 130, -58), (506, 20, -28)], [(506, 20), (432, -12)], [(432, -12, 176), (290, 72, 122), (136, 330, 124)]); g.sb(20, 4)
-
-def S(g): g.s([(410, 566, 138, 1.0), (236, g.ctop, 180, 1), (60, 522, -90, .96), (228, 360, -28, 2.0), (430, 180, -90, .96), (226, g.bot, 180, 1), (36, 128, 136, 1.0)], a=74, b=74); g.sb(32, 30)
-
-def T(g):
-    k = 254; g.stem(k, 0, CH - 20, 0, 0, 114); g.arm(k, 2 * k + 6, CH, 0, None, 1.2); g.f([(k, CH), (-6, CH)], [(-6, CH), (10, CH - 114)], [(10, CH - 114, 52), (92, CH - 62, 0), (k, CH - 62, 0)], [(k, CH - 62), (k, CH)]); g.sb(12, 12)
-
-def U(g): s = 430; g.stem(0, 330, CH, 1, .3, 112, 0, .93); g.stem(s, 330, CH, .8, .42, 80, 0, .96); g.s([(0, 440, -90, .965), (0, 226, -90, .965), (206, g.bot, 0, 1), (s, 236, 90, .72), (s, 440, 90, .72)]); g.sb(20, 34)
-
-def V(g): _arm(g, 0, 256, CH, 116, y0=-8); _arm(g, 514, 266, CH, 100, .88, y0=-8); g.sb(2, 0)
-
-def W(g): _arm(g, 0, 208, CH, 114, y0=-8); _arm(g, 392, 218, CH, 94, .88, 0, y0=-8); _arm(g, 384, 592, CH, 114, 1, .8, y0=-8); _arm(g, 804, 602, CH, 100, .88, y0=-8); g.sb(2, 0)
-
-def X(g): _arm(g, 26, 464, CH, 124, foot=1); _arm(g, 456, 38, CH, 80, foot=1); g.sb(4, 2)
-
-def Y(g): g.stem(250, 0, 330, 0, 0, 108, waist=.94); _arm(g, 0, 250, CH, 114, y0=270); _arm(g, 488, 262, CH, 96, .88, y0=270); g.sb(0, -2)
-
-def Z(g): g.arm(10, 440, CH, 0, None, 0); g.arm(0, 462, 0, 1, None, 1.4); g.p((300, CH - 60), (440, CH), (440, CH - 40), (150, 60), (0, 0), (0, 34)); g.p((10, CH), (10, CH - 120), (32, CH - 120), (80, CH - 60)); g.sb(28, 22)
-
-
-# ------------------------------------------------------------------ numbers
-def fig(g, w=520): g.adv = w; g.lsb = 0
-
-def zero(g): g.bowl(196, 350, 196, 362, 1.); fig(g)
-
-def one(g): g.stem(0, 0, CH, 0, 0, 112); g.f([(-54, CH), (0, CH)], [(0, CH), (0, CH - 120)], [(0, CH - 120), (-50, CH - 120)], [(-50, CH - 120, 205), (-150, CH - 156, 186)], [(-150, CH - 156), (-150, CH - 112)], [(-150, CH - 112, 14), (-54, CH, 52)]); g.f([(-118, 4), (124, -7)], [(124, -7), (120, 10)], [(120, 10, 166), (44, 76, 100)], [(44, 76), (-44, 76)], [(-44, 76, -100), (-114, 20, -166)], [(-114, 20), (-118, 4)]); fig(g)
-
-def two(g): g.s([(22, 552, 56, .86), (180, g.ctop, 0, 1), (326, 520, -90, .98), (238, 306, -128, .84), (44, 0, -128, .84)], a=CUT, b=0); g.f([(20, 0), (366, 0)], [(366, 0), (382, 132)], [(382, 132, -122), (290, 76, 180), (120, 76, 180)], [(120, 76), (60, 60)], [(60, 60), (20, 0)]); fig(g)
-
-def three(g): g.s([(24, 584, 50, .8), (168, g.ctop, 0, 1), (300, 542, -90, .96), (120, 388, 184, .6)], a=CUT); g.s([(110, 384, 4, .7), (170, 384, 0, .94), (338, 200, -90, 1.0), (170, g.bot, 180, 1), (10, 112, 138, .8)], b=70); fig(g)
-
-def four(g): g.stem(306, 0, CH, 0, 0, 106); g.f([(250, CH), (330, CH)], [(330, CH), (330, 560)], [(330, 560), (262, 560)], [(262, 560), (86, 230)], [(86, 230), (0, 230)], [(0, 230), (0, 214)], [(0, 214), (250, CH)]); g.f([(0, 230), (404, 230)], [(404, 230), (430, 262)], [(430, 262), (412, 140)], [(412, 140), (386, 164)], [(386, 164), (0, 164)], [(0, 164), (0, 230)]); fig(g)
-
-def five(g): g.f([(52, CH), (324, CH)], [(324, CH), (350, CH + 28)], [(350, CH + 28), (326, CH - 92)], [(326, CH - 92, 160), (240, CH - 74, 180), (100, CH - 74, 180)], [(100, CH - 74), (90, 420)], [(90, 420), (34, 372)], [(34, 372), (52, CH)]); g.s([(52, 386, 30, .5), (190, 420, 0, .96), (346, 222, -90, 1.02), (170, g.bot, 180, 1), (6, 112, 138, .8)], b=70); fig(g)
-
-def six(g): g.s([(330, 660, 205, .7), (130, 520, -124, .82), (8, 250, -90, .98), (186, g.bot, 0, 1), (358, 226, 90, .98), (206, 414, 180, .96), (30, 300, 222, .5)], a=84); fig(g)
-
-def seven(g): g.f([(0, CH), (384, CH)], [(384, CH), (384, CH - 50)], [(384, CH - 50, -122), (232, 300, -104), (218, 14, -94)], [(218, 14), (112, -8)], [(112, -8, 84), (168, 320, 66), (290, CH - 74, 52)], [(290, CH - 74), (96, CH - 74)], [(96, CH - 74, 180), (10, CH - 140, -116)], [(10, CH - 140), (0, CH)]); fig(g)
-
-def eight(g):
-    m = 184; g.s([(m, g.ctop + 2, 180, 1), (m - 134, 548, -90, .84), (m, 376, -32, .1), (m, 376, -32, .1)]) if 0 else None
-    g.f([(m, CH + O, 180), (m - 168, 540, -90), (m - 60, 372, -30), (m + 60, 372, 30), (m + 162, 548, 90), (m, CH + O, 180)]); g.f([(m, -O, 0), (m + 196, 190, 90), (m, 420, 180), (m - 190, 180, -90), (m, -O, 0)])
-    g.f([(m + 92, 622, 140), (m + 2, 646, 186), (m - 70, 566, -90), (m - 6, 440, -44)], [(m - 6, 440, 20), (m + 86, 536, 80), (m + 92, 622, 104)], cut=True); g.f([(m + 40, 342, 200), (m - 78, 256, 236), (m - 100, 100, -70)], [(m - 100, 100, -44), (m + 12, 54, 8), (m + 98, 176, 90), (m + 40, 342, 124)], cut=True); fig(g)
-
-def nine(g): six(g); g.flip(184, CH / 2); fig(g)
+def beak(g, x, y, up, l=176, out=1., side=1):
+    """The drawn-down end of C, G and S: an upright edge at x, starting at y, hollowed out towards the stroke. up 1 hangs from the top, -1 rises from below."""
+    c = np.linspace(0, 1, 30); q = [(x, y + up * 6), (x + side * 9 * out, y - up * l * .5), (x + side * 12 * out, y - up * l)] + [(x + side * (4 * out - 128 * t ** 1.9), y - up * (l - (l - g.h * .4) * t ** .62)) for t in c] + [(x - side * 128, y + up * 26)]
+    g.add(Polygon(q).buffer(0)); g.q = [unary_union(g.q).buffer(24, 24).buffer(-24, 24)]
+Cap.beak = beak
 
 
-# ------------------------------------------------------------------ marks that differ from the reading face
-def exclam(g): dot(g, 0, 54, 64); g.f([(-58, CH), (60, CH)], [(60, CH), (20, 184)], [(20, 184), (-18, 200)], [(-18, 200), (-58, CH)]); g.sb(50, 50)
-def question(g): g.s([(18, 560, 60, .72), (154, g.ctop, 0, 1), (296, 536, -90, 1), (206, 380, -136, .96), (146, 200, -84, .5)], a=108); dot(g, 148, 54, 64); g.sb(22, 24)
-def ampersand(g): g.s([(512, 396, -104, .6), (400, 130, -134, .72), (190, g.bot, 180, 1), (6, 172, 90, 1.02), (150, 366, 36, .9), (286, 548, 90, .94), (190, g.ctop, 180, 1), (88, 552, -90, .92), (230, 316, -54, 2.1), (380, 116, -50, 2.3), (540, 24, -20, 1.6)], a=0, b=60); g.sb(34, 14)
+# ------------------------------------------------------------------ numbers, as tall as the capitals and all of one width
+def fig(g, w=500): g.adv = w; g.lsb = 0
+def zero(g): g.ring(220, CH / 2, 220, CH / 2 + O, g.v); fig(g)
+def one(g): g.stem(150, s1=(0, 0)); g.swath([(140, CH - 26, 52, 205), (20, CH - 122, 22, 214)]); g.add(box(150 - g.v * .5, CH - 60, 150 + g.v * .5, CH)); fig(g, 420)
+def two(g): g.swath([(30, 520, 40, 80), (204, CH + O - g.h * .55, g.h * 1.1, 0), (362, 510, g.v, -90), (238, 256, g.v * .8, -126), (56, 30, 58, -132)]); g.arm(34, 424, g.h * .72, 120, 0, g.h * 1.44); g.bead(44, 536, 36); fig(g)
+def three(g):
+    g.swath([(36, 576, 40, 70), (190, CH + O - g.h * .5, g.h, 0), (336, 538, g.v * .94, -90), (150, 374, g.h, 184)]); g.swath([(150, 374, g.h, 0), (376, 192, g.v, -90), (180, -O + g.h * .5, g.h, 180), (20, 112, 40, 116)]); g.bead(50, 588, 34); g.bead(38, 112, 36); fig(g)
+def four(g): g.stem(322, s1=(0, 0)); g.limb((36, 176), (322 - 8, CH), g.t, None, None); g.arm(18, 468, 178, h=g.h * 1.1); g.cut(box(-100, -50, 200, 178 - g.h * .55)); g.cut(box(322 + g.v * .5, 400, 500, 800)); fig(g)
+def five(g):
+    g.arm(88, 388, CH - g.h * .75, 18, 0, g.h * 1.5); g.limb((66, 380), (94, CH - 8), g.t * .9, None, None); g.swath([(62, 392, 44, 30), (196, 432, g.h * 1.1, 0), (382, 218, g.v, -90), (190, -O + g.h * .5, g.h, 180), (18, 104, 40, 118)]); g.bead(36, 104, 36); fig(g)
+def six(g): g.ring(224, 214, 214, 214 + O, g.v * .98); g.swath([(392, CH - 14, 30, 196), (150, 540, g.v * .8, -128), (10 + g.v * .5, 220, g.v * .98, -90)]); fig(g)
+def nine(g): six(g); g.q = [affinity.rotate(unary_union(g.q), 180, origin=(216, CH / 2))]; fig(g)
+def seven(g): g.arm(410, 24, CH - g.h * .75, 0, 110, g.h * 1.5, -1); g.swath([(392, CH - 20, 58, -118), (252, 340, g.v * .84, -112), (178, 0, g.v * 1.08, -92)]); g.cut(box(-50, -80, 500, 0)); fig(g, 470)
+def eight(g): g.ring(218, 528, 176, 172 + O, g.v * .86); g.ring(218, 196, 214, 196 + O, g.v * 1.0); fig(g)
 
 
-def l_short(g): g.stem(0, 0, XH); g.sb(4, 20)
-def eacute(g): e(g); g.f([(180, 556), (232, 548)], [(232, 548), (384, 690)], [(384, 690, 130), (300, 726, 170)], [(300, 726), (180, 556)])
+# ------------------------------------------------------------------ marks
+def period(g): g.bead(50, 54, 54); g.sb(34, 34)
+def tail_(g, x, y): g.bead(x, y, 52); g.swath([(x + 34, y - 4, 50, -84), (x - 26, y - 128, 12, -140)])
+def comma(g): tail_(g, 50, 54); g.sb(34, 34)
+def colon(g): g.bead(50, 54, 54); g.bead(50, 420, 54); g.sb(46, 46)
+def semicolon(g): tail_(g, 50, 54); g.bead(50, 420, 54); g.sb(46, 46)
+def quote(g): tail_(g, 50, CH - 40); g.sb(26, 26)
+def quotes(g): tail_(g, 50, CH - 40); tail_(g, 212, CH - 40); g.sb(26, 26)
+def unquote(g): quote(g); g.q = [affinity.rotate(unary_union(g.q), 180, origin=(40, CH - 90))]
+def unquotes(g): quotes(g); g.q = [affinity.rotate(unary_union(g.q), 180, origin=(120, CH - 90))]
+def exclam(g): g.bead(60, 54, 56); g.add(Polygon([(6, CH), (114, CH), (76, 190), (44, 190)])); g.sb(44, 44)
+def question(g): g.swath([(26, 560, 40, 76), (176, CH + O - g.h * .5, g.h, 0), (326, 530, g.v * .96, -90), (186, 330, g.h * 1.2, -122), (166, 190, 34, -90)]); g.bead(166, 54, 56); g.bead(38, 566, 34); g.sb(24, 26)
+def bars(g, w, *y):
+    for v in y: g.add(box(0, v - g.h * .6, w, v + g.h * .6))
+def hyphen(g): bars(g, 220, 300); g.sb(34, 34)
+def endash(g): bars(g, 440, 300); g.sb(26, 26)
+def emdash(g): bars(g, 760, 300); g.sb(26, 26)
+def slash(g): g.add(Polygon([(0, -90), (66, -90), (336, 780), (270, 780)])); g.sb(10, 10)
+def plus(g): bars(g, 400, 340); g.add(box(200 - g.h * .6, 140, 200 + g.h * .6, 540)); fig(g)
+def equal(g): bars(g, 400, 260, 420); fig(g)
+def multiply(g): plus(g); g.q = [affinity.rotate(unary_union(g.q), 45, origin=(200, 340))]; fig(g)
+def percent(g): g.ring(120, 556, 120, 150, 62, 40); g.ring(560, 144, 120, 150, 62, 40); g.add(Polygon([(120, 0), (176, 0), (566, CH), (510, CH)])); g.sb(26, 26)
+def paren(g): g.swath([(170, 800, 24, 232), (44, 320, g.v * .8, -90), (170, -160, 24, -52)]); g.sb(30, 10)
+def unparen(g): paren(g); g.q = [affinity.scale(unary_union(g.q), -1, 1, origin=(100, 0))]; g.sb(10, 30)
+def dot(g): g.bead(50, 320, 50); g.sb(50, 50)
+def ellipsis(g):
+    for i in range(3): g.bead(50 + 190 * i, 54, 52)
+    g.sb(34, 34)
+def ampersand(g): g.swath([(600, 400, 26, -104), (470, 130, g.t, -128), (230, -O + g.h * .5, g.h * 1.1, 180), (56, 180, g.v * .94, 90), (216, 390, g.h * 1.3, 32), (366, 560, g.v * .7, 90), (258, CH + O - g.h * .5, g.h, 180), (150, 546, g.v * .8, -90), (300, 300, g.v * 1.0, -52), (640, 4, 40, -34)]); g.arm(500, 700, 400); g.sb(30, 12)
 
 
-SAME = "'\"’‘“”().,:;-–—/+=×·…%*<>"
-OWN = {'g': g_, 'x': x_, 'O': O_, 'R': R_, '!': exclam, '?': question, '&': ampersand, **dict(zip('0123456789', (zero, one, two, three, four, five, six, seven, eight, nine)))}
+MARKS = {'.': period, ',': comma, ':': colon, ';': semicolon, '!': exclam, '?': question, "'": quote, '’': quote, '‘': unquote, '"': quotes, '”': quotes, '“': unquotes, '-': hyphen, '–': endash, '—': emdash,
+         '/': slash, '+': plus, '=': equal, '×': multiply, '%': percent, '(': paren, ')': unparen, '·': dot, '…': ellipsis, '&': ampersand}
+FIGS = dict(zip('0123456789', (zero, one, two, three, four, five, six, seven, eight, nine)))
+
+
+def over(fn, what):
+    def f(g):
+        fn(g); b = unary_union(g.q).bounds; m = (b[0] + b[2]) / 2
+        g.add(box(m - 130, CH + 74, m + 130, CH + 74 + g.h * 1.25) if what == 'bar' else Polygon([(m - 34, CH + 50), (m + 26, CH + 50), (m + 136, CH + 186), (m + 14, CH + 186)]))
+    return f
 
 
 def letters():
-    d = {c: globals()[c] for c in 'abcdefhijklmnopqrstuvwyzABCDEFGHIJKLMNPQSTUVWXYZ'}; d.update(OWN)
-    def soft(fn):                                   # the small marks are those of the reading face, set down with this pen
-        def f(g): k = g.v, g.h; g.v, g.h, g.thick, g.thin = 96, 66, 104, 62; fn(g); g.v, g.h = k
-        return f
-    d.update({c: soft(gt.MARKS[c]) for c in SAME})
-    d.update({'ā': gt.macron(a, 120, 640), 'ī': gt.macron(l_short, 104, 640), 'ū': gt.macron(u, 120, 640), 'é': eacute, 'Ā': gt.macron(A, 130, 842), 'Ī': gt.macron(I, 100, 842), 'Ū': gt.macron(U, 130, 842)}); return d
+    d = {c: globals()[c + '_' if c in 'OR' else c] for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'}; d.update({'Ā': over(A, 'bar'), 'Ī': over(I, 'bar'), 'Ū': over(U, 'bar'), 'É': over(E, 'acute')})
+    return {**{c: (f, 1.) for c, f in d.items()}, **{c.lower(): (f, SC) for c, f in d.items()}, **{c: (f, 1.) for c, f in {**FIGS, **MARKS}.items()}}
 
 
 def design():
     """Every letter drawn, with its place on the line and the kerning."""
-    glyphs, chars = gt.make(Title, letters()); sh = {}
+    glyphs, chars, sh = {}, {}, {}
+    for c, (fn, k) in letters().items(): n = c if c.isascii() and c.isalpha() else 'u%04X' % ord(c); g = Cap(k); fn(g); glyphs[n] = g; chars[c] = n
     for n, g in glyphs.items(): q = g.shape(); x0, _, x1, _ = q.bounds; sh[n] = (q, g.lsb - x0 if g.adv is None else (g.adv - x1 + x0) / 2 - x0 + g.lsb, g.adv or x1 - x0 + g.lsb + g.rsb)
-    return glyphs, chars, sh, optical(sh, gt.pairs(chars), -200, 760, 164)
+    return glyphs, chars, sh, optical(sh, gt.pairs(chars), -60, 720, 150, most=-110)
 
 
 def write():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); out = os.path.join(root, 'assets', 'fonts'); os.makedirs(out, exist_ok=True)
-    glyphs, chars, _, kern = design(); glyphs['_space'] = 220
-    build('Bharat Title', 'Regular', 400, glyphs, chars, os.path.join(out, 'bharat-title.woff2'), 900, -240, CH, XH, kern, hint=False)
+    glyphs, chars, _, kern = design(); glyphs['_space'] = 250
+    build('Bharat Title', 'Regular', 400, glyphs, chars, os.path.join(out, 'bharat-title.woff2'), 900, -240, CH, int(CH * SC), kern, hint=False)
 
 
 if __name__ == '__main__': write()

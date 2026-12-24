@@ -9,7 +9,7 @@ beam, post and capital are packed by hall.py ("pack"); plaque and gate are cut a
 from relief import *
 
 # ground colour, dirt, rubbed edges, specks
-STONE = {1: ('#4e2f1b', '#140904', '#825a36', None), 2: ('#5c2c1e', '#170806', '#92583f', '#8e6a4e'), 3: ('#5f5a55', '#131216', '#8d867c', '#7b7268')}
+STONE = {1: ('#4e2f1b', '#140904', '#825a36', None), 2: ('#937c60', '#2e1f14', '#dcc8a6', '#b69e7c'), 3: ('#5f5a55', '#131216', '#8d867c', '#7b7268')}
 COPPER, COPPER_L, VERD, LEAF = '#6f3a20', '#c98450', '#3d6152', '#b99a6c'
 
 

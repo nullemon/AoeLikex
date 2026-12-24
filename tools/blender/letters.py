@@ -1,4 +1,4 @@
-"""The game's name and headings, carved letter by letter: gilded wood over red clay ground, chisel facets, painted channels, wear.
+"""The game's name and headings, carved letter by letter: solid gilt letters whose two faces meet in a ridge along the middle of every stroke, as masons raise them.
 
     python3 tools/blender/letters.py assets/ui all            every picture
     python3 tools/blender/letters.py <outdir> title           one of them (see WORDS at the end)
@@ -23,7 +23,7 @@ def smooth(g, shape, f):
     a = nd.gaussian_filter(g.standard_normal(shape), f, mode='wrap'); return a / a.std()
 
 
-def carve(p, q, seed, deep=9., bev=5., rim=3.4, paint=None, sink=3., gold=GOLD, wear=1., tilt=(0, 0), spread=0., bead=0, nicks=.035):
+def carve(p, q, seed, deep=9., bev=5., rim=3.4, paint=None, sink=3., gold=GOLD, wear=1., tilt=(0, 0), spread=0., bead=0, nicks=.035, ridge=0):
     """One letter. q: its outline in picture pixels. bev: width of the chiselled edge, rim: flat gold beside the channel, paint: colour of the channel."""
     g = np.random.default_rng(seed); q = q.buffer(spread, join_style=2, mitre_limit=3); x0, y0, x1, y1 = q.bounds; x0 -= 2; y0 -= 2; w, h = int((x1 - x0 + 2) / STEP) + 1, int((y1 - y0 + 2) / STEP) + 1
     xx, yy = np.meshgrid(x0 + np.arange(w) * STEP, y0 + np.arange(h) * STEP); m = contains_xy(q, xx, yy); d = nd.gaussian_filter(nd.distance_transform_edt(m), 1.3) * STEP
@@ -31,7 +31,7 @@ def carve(p, q, seed, deep=9., bev=5., rim=3.4, paint=None, sink=3., gold=GOLD, 
     # chisel strokes: the edge is cut in short flats, each a little deeper or shallower than its neighbour
     pts = g.uniform((0, 0), (h, w), (max(6, int(w * h * STEP * STEP / 170)), 2)); grid = np.full(m.shape, 0); grid[pts[:, 0].astype(int), pts[:, 1].astype(int)] = np.arange(1, len(pts) + 1)
     near = nd.distance_transform_edt(grid == 0, return_distances=False, return_indices=True); cell = grid[near[0], near[1]]; cut = g.uniform(-1, 1, len(pts) + 1)[cell]; nick = g.uniform(0, 1, len(pts) + 1)[cell]
-    b = bev * (1 + .16 * cut); z = deep * np.clip(d / b, 0, 1) ** .9; top = d >= b
+    cut = cut * (1 - .8 * ridge); b = bev * (1 + .16 * cut); z = deep * np.clip(d / b, 0, 1) ** (1 if ridge else .9); top = d >= b
     z += np.where(top, (.35 * np.clip((d - b) / 3, 0, 1) + .07 * n2 + .28 * n1 * (d < b + rim) + .10 * n1), .12 * n2 * np.clip(d / 2, 0, 1))
     col = np.ones((*m.shape, 3)) * C(gold); col *= (1 + .09 * n1 + .05 * n2)[..., None]; col = np.where((~top)[..., None], col * (.86 + .10 * cut)[..., None], col); kind = np.zeros(m.shape, int)
     if paint:
@@ -92,14 +92,27 @@ def word(name, text, size, paint=None, colours=96, two=None, lotus=True, track=6
     return picture(name, W, H, colours, shadow=True)
 
 
-GILT = dict(deep=8, bev=8.5, wear=.85, nicks=0)
+GILT = dict(deep=13, bev=17, wear=.55, nicks=0, gold='#e2a53e', ridge=1)
 WORDS = {
-    'title': lambda: word('title', 'Age of India', 250, INDIGO, 96, deep=9, bev=5.2, rim=7.4, sink=2.6, spread=5.5, bead=13, nicks=.012, gold='#c98d38'),
-    't_victory': lambda: word('t_victory', 'Victory', 220, None, 80, **{**GILT, 'spread': 5, 'gold': '#dca648'}),
-    't_defeat': lambda: word('t_defeat', 'Defeat', 220, INDIGO, 80, gold='#8c7a5c', wear=1.35, deep=8, bev=5, rim=3, spread=4),
-    't_paused': lambda: word('t_paused', 'Paused', 150, None, 64, **GILT),
+    'title': lambda: word('title', 'Age of India', 300, None, 128, lotus=False, track=16, **{**GILT, 'spread': 4.5, 'deep': 17, 'bev': 24}),
+    't_victory': lambda: word('t_victory', 'Victory', 220, None, 96, lotus=False, track=10, **{**GILT, 'spread': 3}),
+    't_defeat': lambda: word('t_defeat', 'Defeat', 220, None, 80, lotus=False, track=10, **{**GILT, 'spread': 3, 'gold': '#9c9486', 'wear': 1.0}),
+    't_paused': lambda: word('t_paused', 'Paused', 150, None, 64, lotus=False, **GILT),
 }
-for i, t in enumerate(('Rival Kingdoms', 'Great Empires', 'Regional Powers', 'Sultanates and Mughals', 'Company and Resistance')): WORDS['t_age%d' % (i + 1)] = lambda i=i, t=t: word('t_age%d' % (i + 1), t, 120, None, 64, **GILT)
+for i, t in enumerate(('Rival Kingdoms', 'Great Empires', 'Regional Powers', 'Sultanates and Mughals', 'Company and Resistance')): WORDS['t_age%d' % (i + 1)] = lambda i=i, t=t: word('t_age%d' % (i + 1), t, 120, None, 64, lotus=False, track=8, **GILT)
+
+
+def stand(n, reach):
+    """Lets a word stand off its slab: a long soft shadow down to the right and a tight one at the foot, with room round it so that the middle the eye sees is the picture's middle (small letters weigh low)."""
+    from PIL import Image
+    f = os.path.join(OUT, n + '.png'); a = np.array(Image.open(f).convert('RGBA')).astype(float); al = a[..., 3] / 255; solid = al * (a[..., :3].max(-1) > 60); ys, xs = np.nonzero(solid > .5); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    mid = .72 * (y0 + y1) / 2 + .28 * (solid.sum(1) * np.arange(len(solid))).sum() / solid.sum(); p = reach * 2; h, w = int(2 * (max(mid - y0, y1 - mid) + p)), int(x1 - x0 + 2 * p); ox, oy = int(p - x0), int(h / 2 - mid)
+    big, base, far = np.zeros((h, w, 4)), np.zeros((h, w)), np.zeros((h, w)); sy, sx, Y, X = max(0, -oy), max(0, -ox), max(0, oy), max(0, ox); q = a[sy:sy + min(len(a) - sy, h - Y), sx:sx + min(a.shape[1] - sx, w - X)]
+    here = (slice(Y, Y + q.shape[0]), slice(X, X + q.shape[1])); big[here] = q; base[here] = q[..., 3] / 255 * (q[..., :3].max(-1) > 60)
+    for i in range(1, reach + 1): far = np.maximum(far, nd.shift(base, (i, i * .62), order=1) * (1 - .45 * i / reach))
+    sh = np.maximum(nd.gaussian_filter(far, reach * .22) * .85, nd.gaussian_filter(nd.grey_dilation(base, 3), 1.2) * .8); A = big[..., 3] / 255; out = A + sh * (1 - A)
+    rgb = (big[..., :3] * A[..., None] + np.array([14, 7, 4]) * (sh * (1 - A))[..., None]) / np.maximum(out, 1e-6)[..., None]
+    Image.fromarray(np.dstack([rgb, out * 255]).clip(0, 255).astype(np.uint8)).quantize(192, method=Image.FASTOCTREE).save(f, optimize=True)
 
 
 def digits():
@@ -114,4 +127,6 @@ def digits():
 WORDS['digits'] = digits
 
 if __name__ == '__main__':
-    for n in list(WORDS) if WHAT == 'all' else WHAT.split(','): WORDS[n]()
+    for n in list(WORDS) if WHAT == 'all' else WHAT.split(','):
+        WORDS[n]()
+        if n in ('title', 't_victory', 't_defeat'): stand(n, 13 if n == 'title' else 10)

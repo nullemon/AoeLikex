@@ -1,5 +1,5 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
-import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
+import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
 import { paintGround, wearGround, groundDensity, FLAT } from './ground.js';
 import { drawSurface, drawShore } from './water.js';
@@ -198,7 +198,7 @@ export class Renderer {
     for (const c of game.corpses) {
       const bones = this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
       if (c.t >= gone || !game.visibleAt(c.x, c.y)) continue;
-      const f = this.sprites.unitFrame(c.type, c.owner, c.dir, 'die', c.t);
+      const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', c.t);
       const [sx, sy] = toScreen(c.x, c.y);
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
       ctx.globalAlpha = c.t > fade ? 1 - (c.t - fade) / (gone - fade) : 1;
@@ -253,7 +253,7 @@ export class Renderer {
       while (seen < sights.length && sights[seen].sy <= e.z) this.sight(ctx, sights[seen++], game.time);
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
-        const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed, e, game.time);
+        const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, game.time);
         if (e.def.hero && e.type !== 'prithviraj') this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);

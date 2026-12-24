@@ -235,10 +235,10 @@ def after(J, p, d, anim, i, item):
     bpy.context.view_layer.update()
 
 
-def measure():
+def measure(who='villager'):
     """Where the load is drawn in every picture in which he can carry one: so many sprite pixels from where it is in its own picture, and whether his hand is in front of it."""
     from pixel_art import SIZE
-    J = people.soldier('villager'); fr = people.frames_of('villager'); k = PPU * SIZE; right, up, view = Vector((.7071, .7071, 0)), Vector((-.35355, .35355, .86603)), Vector((-.61237, .61237, -.5)); out, first = {}, [f for f, q in enumerate(fr) if q[0] == 'load'][0]
+    J = people.soldier(who); fr = people.frames_of('villager'); k = PPU * SIZE; right, up, view = Vector((.7071, .7071, 0)), Vector((-.35355, .35355, .86603)), Vector((-.61237, .61237, -.5)); out, first = {}, [f for f, q in enumerate(fr) if q[0] == 'load'][0]
     for f, (anim, i, n, item, keys) in enumerate(fr):
         if f != first and (anim not in ('idle', 'walk', 'haul') or f in TWIN['villager']): continue
         for d in range(8):
@@ -246,9 +246,12 @@ def measure():
     return {str(f): [[round(x - a), round(y - b), w] for (x, y, w), (a, b, _) in zip(q, out[first])] for f, q in out.items() if f != first}
 
 
+for m in (SETS, TWIN, TIMES): m['villagerw'] = m['villager']      # the woman does the same work
+
+
 if __name__ == '__main__':
     what = WHAT.split(':')[0]
-    if what == 'heads': h = measure(); manifest(lambda m: m['units']['villager'].__setitem__('heads', h)); print(len(h), 'pictures')
+    if what == 'heads': who = WHAT.split(':')[1]; h = measure(who); manifest(lambda m: m['units'][who].__setitem__('heads', h)); print(len(h), 'pictures')
     if what == 'bare':      # the loads cast no shadow of their own: the man's is there already
         for d in range(8):
             p = os.path.join(OUT, 'villager_%d.npz' % d); z = dict(np.load(p))

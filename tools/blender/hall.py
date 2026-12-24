@@ -11,14 +11,14 @@ import ui_kit as UK
 from ui_kit import *
 
 # stone, its dirt, its rubbed edges, its specks, the smooth dark face that carries words
-HALL = {1: ('#8a6a3e', '#1a1407', '#e0bd80', '#a08250', '#2a2212'), 2: ('#652a1c', '#130404', '#c07a58', '#8a6048', '#2a0f0a'), 3: ('#46494f', '#06080e', '#a9aaa8', '#74736e', '#141a20')}
+HALL = {1: ('#8a6a3e', '#1a1407', '#e0bd80', '#a08250', '#2a2212'), 2: ('#bca181', '#3d2a1c', '#f6e6cb', '#a88d6c', '#2e1a12'), 3: ('#46494f', '#06080e', '#a9aaa8', '#74736e', '#141a20')}
 GILD, RED, BLUE = 0, 1, 2
 GOLD = {1: ('#4f2a12', '#a4683a'), 2: ('#6b4216', '#bd8a3c'), 3: ('#4d4a2c', '#b9ac6a')}          # copper leaf, old gold, pale gold gone green in the folds
 PAINT = {1: ('#8e3a14', '#4a5230'), 2: ('#a3281a', '#2c4a63'), 3: ('#7a1f1c', '#1d5058')}      # red ochre and green earth; madder and indigo; lac and verdigris
 GROUND = {1: '#7a4a24', 2: '#5a3a2c', 3: '#3c4650'}
 
 
-HALL_LIGHT = {1: .7, 2: .76, 3: .85}
+HALL_LIGHT = {1: .7, 2: .92, 3: .85}
 
 
 def smoothstep(a, b, v): return smooth((v - a) / (b - a))
@@ -347,7 +347,9 @@ def cornice(age, small=False):
 
 def wall(age):
     """Dressed stone between the bays, 128 x 83, repeats both ways."""
-    L, T, M = 256, 166, 24; s = Slab(L, T + 2 * M, L, M, seed=65); s.both = (L, T); chisel(s, .7); s.H += .4 * s.noise(9, seed=3); s.rough = lambda *a: None; dress(s, age, expo={1: .3, 2: .34, 3: .38}[age]); s.render('wall%d' % age, 40, crop=(M, M, L, T), solid=True)
+    L, T, M = 256, 166, 24; s = Slab(L, T + 2 * M, L, M, seed=65); s.both = (L, T); chisel(s, .3 if age == 2 else .7); s.H += (.15 if age == 2 else .4) * s.noise(9, seed=3); s.rough = lambda *a: None; dress(s, age, expo={1: .3, 2: .42, 3: .38}[age])
+    if age == 2: s.C = s.C * .4 + np.median(s.C, axis=(0, 1)) * .6      # polished sandstone, even in colour
+    s.render('wall%d' % age, 40, crop=(M, M, L, T), solid=True)
 
 
 def pilaster(age):
@@ -463,50 +465,29 @@ def beadline(s, a, b, n, z, r=2.7):
 
 
 HOT = {'': 1, '_h': 1.2, '_p': .62, '_on': 1.1, '_x': .8}
-def tile(age, foot=0):
-    """Frame of a picture to press, 50 x 50 screen px, border 6: bead and reel, a flower at each corner, and the picture fills all the rest. For
-    phones and the first screen there is one with a smooth slab below for a short name, foot 26 high. Under the pointer the beads turn to gold,
-    pressed it sinks, chosen the whole frame is gilded, too dear it goes grey."""
-    W, H = (108, 144) if foot else (100, 100); foot = 52 if foot else 0; b = 11.
+def frame(age, name, W, H, b, foot=0, field=None):
+    """What everything that can be pressed is made of: a plain rounded rim of stone, b wide, with one fine line cut along its inner side, nothing more.
+    The middle is open for a picture, or (field) a smooth slab for a word; foot: a smooth slab below the picture for a short name.
+    Under the pointer the line shows gold, pressed it sinks, chosen the whole rim is gilded, too dear it goes grey."""
     for st in HOT:
-        s = Slab(W, H, seed=71, z=0); d = -4 if st == '_p' else 0; e = edge(s) + .3 * np.sin(s.x / 6.3 + 2) + .3 * np.sin(s.y / 7.7); B = (e > 1.2) & (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + H - s.y, W + H - s.x - s.y)) > 7)
-        h = H - foot; hole = s.rect(b, b, W - b, h - (4 if foot else b), 2); s.flat(e > -9, -11); s.lay(B, 7, 2.6, -6 + d); s.cut(s.rect(3.6, 3.6, W - 3.6, H - 3.6, 3) & ~s.rect(b - 1.6, b - 1.6, W - b + 1.6, H - b + 1.6, 2), 3, 1.2); f = s.rect(7, h + 9, W - 7, H - 6, 2) if foot else np.zeros(s.A.shape, bool)
-        G = s.H.copy(); z = -2.6 + d; v = h - (3 if foot else 14)
-        for p, q in (((14, 6.6), (W - 14, 6.6)), ((14, H - 6.6), (W - 14, H - 6.6)), ((6.6, 14), (6.6, v)), ((W - 6.6, 14), (W - 6.6, v))):
-            if not (foot and p[1] > H / 2): beadline(s, p, q, 12, z, 2.1)
-        bead = s.H > G + .4
-        if foot:
-            s.H = np.where(s.rect(4, h - 4, W - 4, H - 4, 3), -3 + d, s.H); s.H = np.where(f, -2 + d, s.H); n = 12; u = (W - 14) / n
-            for i in range(n): c = 7 + (i + .5) * u; s.lay(s.poly([(c - u * .47, h - 3), (c + u * .47, h - 3), (c + u * .44, h + 2), (c, h + 7), (c - u * .44, h + 2)]), 4, 3, -2 + d)
-        k = h - (2 if foot else 7)
-        for x, y in ((7, 7), (W - 7, 7), (7, k), (W - 7, k)): s.lay(s.disc(x, y, 5.8), 4, 2.4, -1.4 + d); s.petals(x, y, 1.2, 5.6, 6, 3.2, .8 + d, 0, .95); s.lay(s.disc(x, y, 1.9), 4, 1.7, 1.6 + d); bead |= s.disc(x, y, 5.4)
-        s.A = ~hole
-        if st == '_h': s.C[bead, GILD] = 1
+        s = Slab(W, H, seed=71, z=0); d = -4 if st == '_p' else 0; wob = .22 * np.sin(s.x / 9.3 + 2) + .22 * np.sin(s.y / 11.7)                        # cut by hand: not quite straight
+        B = (edge(s) + wob > 1.4) & s.rect(1, 1, W - 1, H - 1, 7); h = H - foot; inner = s.rect(b, b, W - b, h - (3 if foot else b), 3); f = s.rect(b - 1, h + 3, W - b + 1, H - b + 1, 2) if foot else inner if field else np.zeros(s.A.shape, bool)
+        s.H[:] = -20; s.lay(B, 8, b * .52, -6 + d); line = s.rect(b - 3.4, b - 3.4, W - b + 3.4, H - b + 3.4, 5) & ~s.rect(b - 1.8, b - 1.8, W - b + 1.8, H - b + 1.8, 4); s.cut(line, 2, .9)
+        s.H = np.where(f, -5 + d, s.H); s.A = B if field else B & ~inner
+        if st == '_h': s.C[B & ~f & s.rect(b - 5, b - 5, W - b + 5, H - b + 5, 5), GILD] = 1
         if st == '_on': s.C[B & ~f, GILD] = 1
-        face = nd.binary_erosion(f, iterations=2); dress(s, age, face=face, deep=(-90., 1.), gild={'_h': .9, '_on': 1.9}.get(st, .8)); s.C[~B] *= .2
-        if st == '_x': g = s.C @ np.array([.3, .59, .11]); s.C = s.C * .3 + g[..., None] * .55
-        if st == '_on': s.C[face] = lin('#4a2f0e')
-        s.C = np.clip(s.C * HOT[st] * (1.15 if foot else 1.35), 0, 1); s.render('tile%s%d%s' % ('s' if foot else '', age, st), 64)
+        face = nd.binary_erosion(f, iterations=2) if f.any() else f; dress(s, age, face=face, deep=(-90., 1.), gild={'_h': 1.5, '_on': 2.}.get(st, .8), amp=.18)
+        rim = B & ~f; s.C[rim] *= .80
+        if st == '_on': g = s.C[rim].mean(-1, keepdims=True); s.C[rim] = np.array(lin('#c4801f')) * (.45 + 1.1 * g / g.mean())      # leaf gold
+        if st == '_x': g = s.C @ np.array([.3, .59, .11]); s.C = s.C * .3 + g[..., None] * .5
+        if field and st != '': s.C[face] *= {'_h': 1.35, '_p': .8, '_on': 1.25, '_x': .8}[st]
+        if field == 'red': M = nd.binary_erosion(f, iterations=1); s.C[M] = np.array(lin({'': '#5a130b', '_h': '#701c12', '_p': '#3f0c06', '_on': '#5a130b', '_x': '#3a332d'}[st])) * (1 + .05 * s.noise(2, seed=6))[M][:, None]
+        s.C = np.clip(s.C * HOT[st], 0, 1); s.render('%s%d%s' % (name, age, st), 64)
 
 
-def quick(age, W=126, H=138, foot=46, name='qtile'):
-    """Stone tile set in a socket of its own: the picture fills the window behind bead and reel, name and price stand on the slab below a row of
-    petals. The four shortcuts of the wide screen, 62 x 68, borders 9 9 23 9 screen px. Under the pointer the beads show gold, pressed it sinks, chosen it is gilded, too dear it goes grey."""
-    for st in HOT:
-        s = Slab(W, H, seed=71, z=0); d = -5 if st == '_p' else 0; wob = .45 * np.sin(s.x / 6.3 + 2) + .45 * np.sin(s.y / 7.7); e = edge(s) + wob
-        s.flat(e > 2.5, -11); B = (e > 4.5) & (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + H - s.y, W + H - s.x - s.y)) > 14); hole = s.rect(18, 18, W - 18, H - foot, 2); f = s.rect(10, H - foot + 12, W - 10, H - 8, 3)
-        s.lay(B, 7, 3.5, -6 + d); s.cut(s.rect(7.5, 7.5, W - 7.5, H - foot + 9, 3) & ~s.rect(16, 16, W - 16, H - foot, 2), 4, 1.5); s.H = np.where(f, -2 + d, s.H); G = s.H.copy(); zz = -2 + d; nx, ny = 3 * round((W - 40) / 19), 3 * round((H - foot - 40) / 19)
-        beadline(s, (20, 12), (W - 20, 12), nx, zz); beadline(s, (12, 20), (12, H - foot - 5), ny, zz); beadline(s, (W - 12, 20), (W - 12, H - foot - 5), ny, zz); bead = s.H > G + .4
-        n = round((W - 30) / 9); u = (W - 30) / n
-        for i in range(n): c = 15 + (i + .5) * u; s.lay(s.poly([(c - u * .47, H - foot + 1), (c + u * .47, H - foot + 1), (c + u * .44, H - foot + 6), (c, H - foot + 11), (c - u * .44, H - foot + 6)]), 4, 3, -1 + d); s.cut(s.disc(c, H - foot + 4, 1, 3), 1.5, .7)
-        for x, y in ((12, 12), (W - 12, 12), (12, H - foot + 5), (W - 12, H - foot + 5)): s.lay(s.disc(x, y, 7.6), 4, 3, -1 + d); s.petals(x, y, 1.5, 7.2, 8, 3.5, 1.5 + d, 0, .95); s.lay(s.disc(x, y, 2.3), 4, 2, 2 + d); bead |= s.disc(x, y, 7)
-        s.A = ~hole
-        if st == '_h': s.C[bead, GILD] = 1
-        if st == '_on': s.C[B & ~f, GILD] = 1
-        face = nd.binary_erosion(f, iterations=2); dress(s, age, face=face, deep=(-90., 1.), gild={'_h': .75, '_on': 1.6}.get(st, .8)); s.C[~B & (s.H < -4)] *= .22
-        if st == '_x': g = s.C @ np.array([.3, .59, .11]); s.C = s.C * .3 + g[..., None] * .7
-        if st == '_on': s.C[face] = lin('#4a2f0e')
-        s.C = np.clip(s.C * HOT[st], 0, 1); s.render(name + str(age) + st, 64)
+def tile(age, foot=0): frame(age, 'tiles', 108, 144, 9, 50) if foot else frame(age, 'tile', 100, 100, 9)
+def chip(age): frame(age, 'chip', 112, 112, 12)
+def quick(age): frame(age, 'qtile', 126, 138, 11, 46)
 
 
 def face(age):
@@ -514,19 +495,8 @@ def face(age):
     L, T, M = 192, 96, 24; s = Slab(L, T + 2 * M, L, M, seed=77); s.both = (L, T); s.rough = lambda *a: None; dress(s, age, face=np.ones(s.A.shape, bool), deep=(-90., 1.)); s.render('face%d' % age, 32, crop=(M, M, L, T), solid=True)
 
 
-def plate(age, name='plate', red=False):
-    """Raised plate for a word to press, 9-slice, border 9."""
-    W, H = 108, 76
-    for st in HOT:
-        s = Slab(W, H, seed=74, z=0); down = -4 if st == '_p' else 0; B = np.minimum(edge(s), (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + H - s.y, W + H - s.x - s.y)) - 9) * .75) > 2; f = s.rect(13, 13, W - 13, H - 13, 3); s.H[:] = -20
-        s.lay(B, 8, 5, -5 + down); s.cut(s.rect(6, 6, W - 6, H - 6, 6) & ~s.rect(10, 10, W - 10, H - 10, 4), 3, 1.4); beadline(s, (18, 8), (W - 18, 8), 12, down - 1, 1.9); beadline(s, (18, H - 8), (W - 18, H - 8), 12, down - 1, 1.9); beadline(s, (8, 18), (8, H - 18), 6, down - 1, 1.9); beadline(s, (W - 8, 18), (W - 8, H - 18), 6, down - 1, 1.9); s.H = np.where(f, .5 + down, s.H); lip = s.rect(10, 10, W - 10, H - 10, 4) & ~f; s.lay(lip, 2.4, 1.4, 2.4 + down); s.A = B
-        if st in ('_h', '_on'): s.C[lip, GILD] = 1
-        dress(s, age, face=nd.binary_erosion(f, iterations=2), deep=(-90., 1.), gild=1.5); s.C = np.clip(s.C * HOT[st], 0, 1); 
-        if red: M = nd.binary_erosion(f, iterations=1) & (s.H > -2 + down - 1); s.C[M] = np.array(lin({'': '#66140a', '_h': '#7e1d0d', '_p': '#470d06', '_on': '#66140a', '_x': '#3a332d'}[st])) * (1 + .06 * s.noise(2, seed=6))[M][:, None]
-        s.render('%s%d%s' % (name, age, st), 40)
-
-
-def prime(age): plate(age, 'prime', True)
+def plate(age): frame(age, 'plate', 108, 76, 11, field='dark')
+def prime(age): frame(age, 'prime', 108, 76, 11, field='red')
 
 
 def old(fn):
@@ -555,12 +525,13 @@ def joint(age, small=False):
 
 
 def boss(age):
-    """Zoom: a stone boss in its seat, 33 across."""
+    """Zoom: a plain round stone with its sign, 33 across."""
     W = 66; c = 33
     for sign in ('in', 'out'):
         for st in ('', '_h', '_p'):
-            s = Slab(W, W, seed=72, z=-12); r = np.hypot(s.x - c, s.y - c); M = r < 30.5; z = -3 if st == '_p' else 0; s.lay(M, 5, 4.6, z); s.petals(c, c, 16, 30.5, 14, 5.6, z + 2.4, .5, .98, keep=M); s.petals(c, c, 16, 27, 14, 5.6, z + 5, 0, .85, keep=M); s.H = np.where(r < 18.5, z + 2, s.H); s.lay((r > 16.6) & (r < 20), 4, 1.8, z + 5)
-            b = s.rect(c - 10, c - 3.1, c + 10, c + 3.1, 2) | (s.rect(c - 3.1, c - 10, c + 3.1, c + 10, 2) if sign == 'in' else False); s.lay(b, 5, 2.4, z + 3); s.A = M; s.C[b, GILD] = 1; dress(s, age, face=(r < 16) & ~nd.binary_dilation(b, iterations=2), gild=1.6); s.C = np.clip(s.C * HOT[st], 0, 1); s.render('z%s%d%s' % (sign, age, st), 40)
+            s = Slab(W, W, seed=72, z=-12); r = np.hypot(s.x - c, s.y - c); M = r < 30.5; z = -3 if st == '_p' else 0; s.lay(M, 7, 6, z); s.cut((r > 21) & (r < 23), 2, .9); s.H = np.where(r < 20, z + 1, s.H)
+            b = s.rect(c - 11, c - 3.2, c + 11, c + 3.2, 2) | (s.rect(c - 3.2, c - 11, c + 3.2, c + 11, 2) if sign == 'in' else False); s.lay(b, 5, 2.4, z + 2); s.A = M; s.C[b, GILD] = 1; dress(s, age, face=(r < 19) & ~nd.binary_dilation(b, iterations=2), gild=1.6, amp=.18); s.C[r > 20] *= .8
+            s.C = np.clip(s.C * HOT[st], 0, 1); s.render('z%s%d%s' % (sign, age, st), 40)
 
 
 def ring(age, small=False):
@@ -664,7 +635,7 @@ def pennant(_):
 
 
 S_ = lambda f, *a: lambda age: f(age, *a)
-HP = {'march': procession, 'lintels': S_(lintel, True, True), 'lintelps': S_(lintel, False, True), 'cornices': S_(cornice, True), 'joints': S_(joint, True), 'rings': S_(ring, True), 'tiles': S_(tile, 1), 'size': land, 'pennant': pennant, 'cloth': unknown, 'lintel': lintel, 'lintelp': lambda a: lintel(a, False), 'cornice': cornice, 'wall': wall, 'pil': pilaster, 'arch': arch, 'mapbay': mapbay, 'sunk': sunk, 'tile': tile, 'qtile': quick, 'face': face, 'boss': boss, 'plate': plate, 'prime': prime, 'gate': old('gate'), 'plaque': old('plaque'), 'focus': beads, 'mapbays': mapbay_s, 'joint': joint, 'ring': ring}
+HP = {'march': procession, 'lintels': S_(lintel, True, True), 'lintelps': S_(lintel, False, True), 'cornices': S_(cornice, True), 'joints': S_(joint, True), 'rings': S_(ring, True), 'tiles': S_(tile, 1), 'size': land, 'pennant': pennant, 'cloth': unknown, 'lintel': lintel, 'lintelp': lambda a: lintel(a, False), 'cornice': cornice, 'chip': chip, 'wall': wall, 'pil': pilaster, 'arch': arch, 'mapbay': mapbay, 'sunk': sunk, 'tile': tile, 'qtile': quick, 'face': face, 'boss': boss, 'plate': plate, 'prime': prime, 'gate': old('gate'), 'plaque': old('plaque'), 'focus': beads, 'mapbays': mapbay_s, 'joint': joint, 'ring': ring}
 HP.update({n: good(n) for n in GOODS}); HP.update(people=folk, pick=pick)
 
 

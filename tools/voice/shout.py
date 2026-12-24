@@ -29,6 +29,10 @@ CAST = {'north': INDIA, 'tamil': [('hm_psi+am_onyx', 175, .92, 1.0), ('hm_psi+am
 PEOPLE = {'edu': 'tamil', 'vidu': 'tamil', 'enna': 'tamil', 'celvom': 'tamil', 'nandru': 'tamil', 'gir': 'persian', 'farman': 'persian', 'baram': 'persian', 'ravim': 'persian',
     'alala': 'greek', 'eleleu': 'greek', 'keleue': 'greek', 'tidei': 'greek', 'iomen': 'greek', 'estai': 'greek'}
 
+# women of the village: files 4 to 6 of the words that villagers use
+WOMEN = [('hf_alpha', 0, 1.0, 1.02), ('hf_beta', 0, 1.0, 1.10), ('hf_alpha+hf_beta', 0, 1.05, 1.0)]
+HERS = ('kim', 'ajna', 'gacchami', 'tatha', 'karomi')
+
 
 def say(net, vocab, voices, ipa, voice, speed):
     t = [vocab[c] for c in ipa]
@@ -95,11 +99,12 @@ if __name__ == '__main__':
     o = ort.SessionOptions(); o.intra_op_num_threads = 1; net = ort.InferenceSession(os.path.join(src, 'kokoro-v1.0.onnx'), o); os.makedirs(OUT, exist_ok=True)
     for w in sys.argv[2:] or [*WORDS, *ANSWERS]:
         for f in os.listdir(OUT):
-            if f.rstrip('.mp3').rstrip('0123') == w or f == w + '_all.mp3': os.remove(os.path.join(OUT, f))
+            if f.rstrip('.mp3').rstrip('0123456') == w or f == w + '_all.mp3': os.remove(os.path.join(OUT, f))
         men, cast = [], CAST[PEOPLE.get(w, 'north')]
         for i, (v, hz, th, sp) in enumerate(cast):
             a = say(net, vocab, voices, {**WORDS, **ANSWERS}[w], v, sp * HELD.get(w, 1))
             y = shout(a, hz, th) if w in WORDS else speak(a, th, i == 0); men.append(y)
             save(f'{w}{i}', field(y, *((.22, .25) if w in WORDS else (.06, .12))))
+        for i, (v, _, th, sp) in enumerate(WOMEN if w in HERS else ()): save(f'{w}{4 + i}', field(speak(say(net, vocab, voices, ANSWERS[w], v, sp * HELD.get(w, 1)), th, False), .06, .12))
         if w in WORDS: save(w + '_all', field(crowd(men, len(w)), .35, .5))
         print(w, flush=True)

@@ -1,6 +1,6 @@
 // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
-import { TILE_W, TILE_H, BUILDINGS } from './data.js';
+import { TILE_W, TILE_H, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
@@ -401,7 +401,7 @@ export class Bits {
   // What a villager has gathered: on his head as he walks home.
   load(ctx, u, f) {
     if (!this.cells || !u.carry || u.carry.n < 1 || (u.anim !== 'walk' && u.anim !== 'idle' && u.anim !== 'guard')) return;
-    if (f.row !== undefined && this.sprites.man.units[u.type].heads) { // the load was modelled with him: it lies on his crown, and his hand goes before or behind it
+    if (f.row !== undefined && this.sprites.man.units[faceOf(u)].heads) { // the load was modelled with him: it lies on his crown, and his hand goes before or behind it
       if (!f.head) return;
       const [dx, dy, front] = f.head, p = f.pixel, l = this.sprites.headLoad(u, f.row), x = u.sx + dx / p, y = u.sy + dy / p;
       this.R.blit(ctx, l, x, y);
