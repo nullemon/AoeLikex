@@ -21,6 +21,12 @@ function hexRgb(h) {
 // walk frames per tile covered, so that feet do not slide over the ground
 const PACE = { elephant: 6.3, horseman: 4.2, chariot: 4.2 };
 
+// Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
+const CROPS = {
+  villager: [0, 1, 54, 32], spearman: [0, 1, 55, 34], swordsman: [0, 1, 54, 34], archer: [0, 1, 55, 34],
+  horseman: [0, 5, 69, 58], chariot: [0, 2, 90, 104], elephant: [0, 8, 99, 92],
+};
+
 export class Sprites {
   constructor() {
     this.man = null;
@@ -182,30 +188,42 @@ export class Sprites {
     return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
 
-  // Small square picture for buttons and the selection panel.
+  // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
   icon(kind, type, owner = 0) {
     const key = kind + type + owner;
     if (this.icons.has(key)) return this.icons.get(key);
-    const c = document.createElement('canvas');
-    c.width = c.height = 96;
-    const ctx = c.getContext('2d');
-    let s;
-    if (kind === 'unit') s = this.unitFrame(type, owner, 1, 'idle', 0);
+    const S = 120, c = document.createElement('canvas');
+    c.width = c.height = S;
+    const ctx = c.getContext('2d'), crop = kind === 'unit' && (CROPS[type] || CROPS.villager);
+    let s, x, y, w; // the part of the picture to show, in its own pixels
+    if (kind === 'unit') s = this.unitFrame(type, owner, crop[0], 'idle', 0);
     else if (kind === 'building') s = this.building(type, owner);
-    else s = this.node({ type: type === 'tree' ? 'tree' : type, variant: 0 });
-    // find the opaque bounds so the picture fills the button
+    else s = this.node({ type, variant: 0 });
     const tmp = document.createElement('canvas');
     tmp.width = s.sw; tmp.height = s.sh;
     const tc = tmp.getContext('2d', { willReadFrequently: true });
+    if (s.flip) { tc.translate(s.sw, 0); tc.scale(-1, 1); }
     tc.drawImage(s.img, s.sx, s.sy, s.sw, s.sh, 0, 0, s.sw, s.sh);
-    const d = tc.getImageData(0, 0, s.sw, s.sh).data;
-    let x0 = s.sw, y0 = s.sh, x1 = 0, y1 = 0;
-    for (let y = 0; y < s.sh; y += 2) for (let x = 0; x < s.sw; x += 2) {
-      if (d[(y * s.sw + x) * 4 + 3] > 200) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const px = s.pixel || 2;
+    if (crop) { w = crop[3] * px; x = (s.flip ? s.sw - s.ax : s.ax) + crop[1] * px - w / 2; y = s.ay - crop[2] * px; }
+    else { // all of it, without the shadow, a little above the middle where the name does not cover it
+      const d = tc.getImageData(0, 0, s.sw, s.sh).data;
+      let x0 = s.sw, y0 = s.sh, x1 = 0, y1 = 0;
+      for (let j = 0; j < s.sh; j += 2) for (let i = 0; i < s.sw; i += 2) if (d[(j * s.sw + i) * 4 + 3] > 200) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+      w = Math.max((x1 - x0) * 1.06, (y1 - y0) * 1.18); x = (x0 + x1 - w) / 2; y = (y0 + y1) / 2 - w * 0.47;
     }
-    const w = Math.max(8, x1 - x0), h = Math.max(8, y1 - y0), k = Math.min(88 / w, 88 / h);
-    ctx.imageSmoothingEnabled = !s.pixel;
-    ctx.drawImage(tmp, x0, y0, w, h, 48 - (w * k) / 2, 48 - (h * k) / 2, w * k, h * k);
+    const k = S / w, ground = this.raw['../ground/' + (kind === 'unit' ? 'drygrass' : 'grass') + '.png'];
+    if (ground) ctx.drawImage(ground, 40, 40, S * 1.6, S * 1.6, 0, 0, S, S);
+    let g = ctx.createRadialGradient(S * 0.42, S * 0.4, S * 0.1, S * 0.5, S * 0.5, S * 0.78);
+    if (kind === 'unit') { g.addColorStop(0, 'rgba(206,188,128,0.94)'); g.addColorStop(0.55, 'rgba(120,112,62,0.92)'); g.addColorStop(1, 'rgba(38,34,18,0.95)'); }
+    else { g.addColorStop(0, 'rgba(255,236,170,0.28)'); g.addColorStop(0.5, 'rgba(90,80,30,0.12)'); g.addColorStop(1, 'rgba(16,14,6,0.72)'); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    // enlarge by a whole number first, then reduce, so that every pixel of the sprite stays the same size
+    const n = Math.max(1, Math.ceil(k)), big = document.createElement('canvas');
+    big.width = big.height = Math.round(w * n);
+    const bc = big.getContext('2d');
+    bc.imageSmoothingEnabled = false; bc.drawImage(tmp, -x * n, -y * n, s.sw * n, s.sh * n);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(big, 0, 0, S, S);
     const url = c.toDataURL();
     this.icons.set(key, url);
     return url;

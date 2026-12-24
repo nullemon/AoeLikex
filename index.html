@@ -15,11 +15,11 @@
 
   <div id="hud" hidden>
     <header id="top">
-      <div class="res" title="Food"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V7M10 9c-3 0-4-2-4-4 3 0 4 2 4 4zm0 0c3 0 4-2 4-4-3 0-4 2-4 4zm0 4c-3 0-4-2-4-4 3 0 4 2 4 4zm0 0c3 0 4-2 4-4-3 0-4 2-4 4z" fill="none" stroke="#e7b84a" stroke-width="1.6" stroke-linecap="round"/></svg><b id="res-food">0</b><span>Food</span></div>
-      <div class="res" title="Wood"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="7" width="14" height="6" rx="3" fill="#8a5a33"/><ellipse cx="16" cy="10" rx="2.2" ry="3" fill="#c79a66"/></svg><b id="res-wood">0</b><span>Wood</span></div>
-      <div class="res" title="Stone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14l2-6 5-3 6 3 1 6-5 2z" fill="#a9a59c"/><path d="M5 8l5 3 6-3M10 11v5" stroke="#6f6c66" stroke-width="1" fill="none"/></svg><b id="res-stone">0</b><span>Stone</span></div>
-      <div class="res" title="Iron"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l2-5h8l2 5z" fill="#6c7680"/><path d="M6 8l1-2h6l1 2z" fill="#98a2ad"/></svg><b id="res-iron">0</b><span>Iron</span></div>
-      <div class="res" title="People / housing"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6" r="3" fill="#efe6cf"/><path d="M4 17c0-4 3-6 6-6s6 2 6 6z" fill="#efe6cf"/></svg><b id="pop">0/0</b><span>People</span></div>
+      <div class="res" title="Food"><img src="assets/ui/i_food_s.png" alt=""><b id="res-food">0</b><span>Food</span></div>
+      <div class="res" title="Wood"><img src="assets/ui/i_wood_s.png" alt=""><b id="res-wood">0</b><span>Wood</span></div>
+      <div class="res" title="Stone"><img src="assets/ui/i_stone_s.png" alt=""><b id="res-stone">0</b><span>Stone</span></div>
+      <div class="res" title="Iron"><img src="assets/ui/i_iron_s.png" alt=""><b id="res-iron">0</b><span>Iron</span></div>
+      <div class="res" title="People / housing"><img src="assets/ui/i_people_s.png" alt=""><b id="pop">0/0</b><span>People</span></div>
       <div class="spacer"></div>
       <div class="clock" id="clock" title="Time played">0:00</div>
       <button id="btn-menu" class="tool" type="button">Menu</button>
@@ -28,14 +28,14 @@
     <div id="toasts" aria-live="polite"></div>
 
     <nav id="quick" aria-label="Shortcuts">
-      <button id="btn-idle" class="round" type="button" title="Next idle villager (.)"><span>Idle</span><b id="idle-count">0</b></button>
-      <button id="btn-army" class="round" type="button" title="Select all soldiers (,)"><span>Army</span><b id="army-count">0</b></button>
-      <button id="btn-box" class="round" type="button" title="Drag a box to select several units"><span>Select area</span></button>
-      <button id="btn-home" class="round" type="button" title="Go to the Royal Hall (H)"><span>Home</span></button>
+      <button id="btn-idle" class="quick" type="button" title="Next idle villager (.)"><img data-pic="unit:villager:0" alt=""><span>Idle</span><b id="idle-count">0</b></button>
+      <button id="btn-army" class="quick" type="button" title="Select all soldiers (,)"><img data-pic="unit:swordsman:0" alt=""><span>Army</span><b id="army-count">0</b></button>
+      <button id="btn-box" class="quick" type="button" title="Drag a box to select several units"><img src="assets/ui/i_box.png" alt=""><span>Select area</span></button>
+      <button id="btn-home" class="quick" type="button" title="Go to the Royal Hall (H)"><img data-pic="building:town:0" alt=""><span>Home</span></button>
     </nav>
     <nav id="zoom" aria-label="Zoom">
-      <button id="btn-in" class="round" type="button" title="Zoom in (+ or mouse wheel)" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
-      <button id="btn-out" class="round" type="button" title="Zoom out (- or mouse wheel)" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+      <button id="btn-in" class="medal" type="button" title="Zoom in (+ or mouse wheel)" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+      <button id="btn-out" class="medal" type="button" title="Zoom out (- or mouse wheel)" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
     </nav>
 
     <footer id="panel">
@@ -50,6 +50,7 @@
     <div class="sheet">
       <p class="eyebrow">Age I · Rival Kingdoms · c. 600 BCE</p>
       <h1>Age of India</h1>
+      <div class="crest" aria-hidden="true"></div>
       <p class="lede">Sixteen kingdoms contend for the Ganges plain. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is raising its spearmen. Build your capital, arm your people and take the plain.</p>
       <div class="row">
         <span class="label">Opponent</span>
@@ -92,6 +93,7 @@
   <div id="screen-menu" class="screen dim" hidden>
     <div class="sheet small">
       <h2 class="title">Paused</h2>
+      <div class="crest" aria-hidden="true"></div>
       <div class="stack">
         <button id="btn-resume" class="primary" type="button">Resume</button>
         <button id="btn-mute" class="plain" type="button">Sound: on</button>
@@ -103,6 +105,7 @@
   <div id="screen-end" class="screen dim" hidden>
     <div class="sheet small">
       <h2 class="title" id="end-title">Victory</h2>
+      <div class="crest" aria-hidden="true"></div>
       <p class="lede" id="end-text"></p>
       <div class="stats" id="end-stats"></div>
       <button id="btn-again" class="primary" type="button">Play again</button>

@@ -7,13 +7,14 @@ import { Renderer } from './render.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
 import { Audio } from './audio.js';
+import { titleScene } from './title.js';
 
 const $ = (id) => document.getElementById(id);
 const STEP = 1 / 30;
 
 const app = {
   game: null, ai: null, paused: true, difficulty: 'standard',
-  view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false },
+  view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false },
   sprites: new Sprites(),
   audio: new Audio(),
   idleIndex: 0,
@@ -103,6 +104,7 @@ const app = {
     const m = Math.floor(g.time / 60), sec = String(Math.floor(g.time % 60)).padStart(2, '0');
     $('end-stats').innerHTML = `<div><b>${m}:${sec}</b><span>Time played</span></div><div><b>${s[0].killed}</b><span>Enemies defeated</span></div>` +
       `<div><b>${s[0].lost}</b><span>Units lost</span></div><div><b>${s[0].razed}</b><span>Buildings destroyed</span></div>`;
+    $('screen-end').classList.toggle('lost', !won);
     $('screen-end').hidden = false;
     this.audio.play(won ? 'victory' : 'defeat');
     g.revealAll(); g.updateFog();
@@ -167,6 +169,7 @@ app.sprites.load((p) => { $('load-bar').style.width = Math.round(p * 100) + '%';
   $('btn-start').disabled = false;
   $('btn-start').textContent = 'Begin';
   requestAnimationFrame((t) => app.frame(t));
+  titleScene(app);
 }).catch((err) => {
   $('loading').textContent = 'The artwork could not be loaded (' + err.message + '). Reload the page to try again.';
 });
