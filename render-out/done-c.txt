@@ -53,3 +53,4 @@ python3 tools/blender/rise.py render-out/rise gate_y
 python3 tools/blender/stages.py render-out/st tree2
 python3 tools/blender/rise.py render-out/bazaar/rise market
 python3 tools/blender/stages.py render-out/st tree5
+python3 tools/blender/stages.py render-out/st tree11
