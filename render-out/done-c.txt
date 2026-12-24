@@ -64,3 +64,4 @@ python3 tools/blender/flags.py render-out/flags/out sikh,bharatpur,bengal,awadh,
 python3 tools/blender/flags.py render-out/flags/out pala,pratihara,paramara,chandela,chaulukya
 python3 tools/blender/pratap.py render-out/pratap/fin supplycart:5
 python3 tools/blender/pratap.py render-out/pratap/fin supplycart:0
+python3 tools/blender/flags.py render-out/flags/out umayyad,ghaznavid,srivijaya,mamluk,khalji
