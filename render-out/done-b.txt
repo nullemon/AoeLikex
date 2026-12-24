@@ -70,3 +70,4 @@ python3 tools/blender/hurt.py render-out/hurt/out2 elephantpen
 python3 tools/blender/pratap.py render-out/pratap/fin2 camp
 python3 tools/blender/pratap.py render-out/pratap/fin2 trench_x
 python3 tools/blender/pratap.py render-out/pratap/fin2 trench_y
+python3 tools/blender/pratap.py render-out/pratap/fin2 cistern
