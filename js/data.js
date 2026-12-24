@@ -47,7 +47,7 @@ export const UNITS = {
   },
   chariot: {
     name: 'War Chariot', hp: 95, atk: 8, range: 4.5, cooldown: 1.8, speed: 3.4, los: 7, pop: 2,
-    cls: 'chariot', cost: { food: 60, wood: 70, iron: 30 }, time: 24, radius: 0.42, space: 0.80, projectile: 'arrow',
+    cls: 'chariot', cost: { food: 60, wood: 70, iron: 30 }, time: 24, radius: 0.46, space: 0.95, projectile: 'arrow',
     desc: 'Two-horse chariot carrying an archer. Fast and ranged.',
   },
   elephant: {

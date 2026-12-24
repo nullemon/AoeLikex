@@ -25,7 +25,7 @@ const PACE = { elephant: 6.3, horseman: 4.8, chariot: 4.8 };
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
   villager: [0, 1, 47, 28], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
-  horseman: [0, 4, 80, 58], chariot: [0, 2, 90, 104], elephant: [0, 7, 117, 105],
+  horseman: [0, 4, 80, 58], chariot: [0, 8, 104, 106], elephant: [0, 7, 117, 105],
 };
 
 export class Sprites {
