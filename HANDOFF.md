@@ -72,6 +72,12 @@ Notes for finishing these:
 - Nobody is written as simply the villain. Religious teachers are never playable or drawn.
 - The plan of all campaigns: `docs/campaigns.md`.
 
+**How to add a chapter.** The list for the menu is `js/campaigns.js`; the battles of a legend are in `js/missions/<legend>.js`, fetched only when he or she is chosen.
+1. In `js/campaigns.js`, add `{ id, title, place, year }` to the legend's `chapters`, in the order of the life. Never change an `id` later: saved games and progress use it. For a new legend add an entry (`id` is the file name, `legend` the short name, `age`, `flag`, `face`). List only what can be played: whatever is listed is shown.
+2. In the legend's file, `export const <id> = { names, land, story, hint, setup(g), judge(g), tasks(g), truth, ending(g) }`. `story` is told before the battle; `truth`, what really happened, after it, won or lost; `ending` gives the heading and a sentence. Side 0 is the player, always the Indian side.
+3. Build it from `js/missions/kit.js`: `put`, `raise`, `clear` for the field, `waves`, `ambush`, `hunt`, `station` and `guard` for the enemy, `hold`, `escort`, `fort` and `taken`, `retreat`, `hero` for the goals, and `night(g)` or `storm(g)` for the sky. Everything that changes lives in `g.task`, so it is saved. Add `O` to every fixed position.
+4. Run `node tools/tests/campaign.mjs` (list, progress, saving, blocks) and `SHOTS=./ node tools/tests/campaign_screens.cjs` (the pages at four sizes). For a battle test, `await summon('<id>')` before `new Game({ mission: '<id>' })`.
+
 ## The four ages (owner, 24 December)
 A match climbs through four ages, as in the great strategy games. The owner chose short names that everyone can say:
 
@@ -113,6 +119,8 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - Headings and buttons use our stone-cut capitals (`glyphs_title.py`); the name of the game and the banners are solid ridged gold (`letters.py`), centred by eye, with a cast shadow.
 
 ## Animals (owner, 24 December)
+- **All animals of the land are friends.** Nobody can select, attack, hunt or eat them: not the player, not the computer. No meat, no hunting, no butcher, no selling of cattle or hides, no dead cow or peacock anywhere. Food comes from berries, fields and the market. Animals run from a fight and are never hit.
+- Oxen that draw a cannon or cart are never killed: they are led or run away. Horses and elephants of an army are soldiers and can fall in battle.
 - `tools/blender/life.py` makes the pictures (`assets/sprites/life.json`, `life_*.png`), `js/life.js` lets them graze, walk, fly and scatter. They are only for the eye and ear: rules and saves know nothing of them. An animal without pictures simply stays away.
 - Their calls are in `js/audio.js`: soft, only near the view, silent in a fight, quieter than voices.
 
