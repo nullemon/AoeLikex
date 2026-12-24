@@ -88,3 +88,4 @@ DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land rapids 24 31
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land plants 2 4
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land plants 5 8
 python3 tools/blender/grow.py render-out/moss/grow gate_y_a4
+python3 tools/blender/grow.py render-out/moss/grow tower
