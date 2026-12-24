@@ -486,7 +486,7 @@ def soldier(kind='swordsman', crew=False):
             v = [(1.42, 0, .012), (1.42, .010, 0), (1.42, 0, -.012), (1.42, -.010, 0), (1.47, 0, .034), (1.47, .012, 0), (1.47, 0, -.034), (1.47, -.012, 0), (1.62, 0, 0)]
             mesh(v, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], steel, g, smooth=False); return g
         if role == 'ghuridlancer':     # a long lance with a small forked flag
-            rod((-.62, 0, 0), (1.02, 0, 0), .0125, mat('#a8743a', .7), g, seg=8); rod((-.68, 0, 0), (-.60, 0, 0), .006, bronze, g, .016); bind(g, -.07, .07, .0155, (LEA, '#a56a35'), 6); bind(g, .55, 1.0, .0140, ('#7a2a18', '#e8d3a0'), 9); rod((.98, 0, 0), (1.04, 0, 0), .018, steel, g, .012)
+            rod((-.62, 0, 0), (1.02, 0, 0), .0155, mat('#a8743a', .7), g, seg=8); rod((-.68, 0, 0), (-.60, 0, 0), .006, bronze, g, .018); bind(g, -.07, .07, .0180, (LEA, '#a56a35'), 6); bind(g, .55, 1.0, .0165, ('#7a2a18', '#e8d3a0'), 9); rod((.98, 0, 0), (1.04, 0, 0), .018, steel, g, .012)
             v = [(1.02, 0, .010), (1.02, .009, 0), (1.02, 0, -.010), (1.02, -.009, 0), (1.07, 0, .026), (1.07, .012, 0), (1.07, 0, -.026), (1.07, -.012, 0), (1.24, 0, 0)]
             mesh(v, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], steel, g, smooth=False); v, c = [], []
             for i in range(15):
@@ -494,7 +494,7 @@ def soldier(kind='swordsman', crew=False):
                 for j in range(9): w = j / 8 - .5; L = .26 * (1 - .40 * (1 - 2 * abs(w))); v.append((.90 + w * .15 * (1 - .25 * u) - .10 * u * u, .022 * math.sin(u * 7) * u, -.010 - L * u)); c.append(C(GLD) if abs(w) > .40 or u > .93 else C(T))
             mesh(v, [(i * 9 + j, i * 9 + j + 1, i * 9 + 10 + j, i * 9 + 9 + j) for i in range(14) for j in range(8)], mat('#ffffff', .9, vcol=True), g, cols=c); return g
         if role == 'cholaguard':     # taller than the man, with a broad leaf blade
-            rod((-.66, 0, 0), (.70, 0, 0), .0125, mat('#7a4420', .7), g, seg=8); rod((-.72, 0, 0), (-.65, 0, 0), .006, bronze, g, .016); bind(g, -.06, .06, .0155, (LEA, '#c08a4a'), 6); bind(g, .52, .68, .0150, (GLD, MAD), 6); rod((.68, 0, 0), (.74, 0, 0), .020, gold, g, .014); v = []
+            rod((-.66, 0, 0), (.70, 0, 0), .0155, mat('#8a5028', .7), g, seg=8); rod((-.72, 0, 0), (-.65, 0, 0), .006, bronze, g, .016); bind(g, -.06, .06, .0180, (LEA, '#c08a4a'), 6); bind(g, .52, .68, .0170, (GLD, MAD), 6); rod((.68, 0, 0), (.74, 0, 0), .020, gold, g, .014); v = []
             for x, w, t in ((.73, .010, .009), (.79, .040, .011), (.84, .044, .010), (.91, .028, .007), (1.0, .002, .001)): v += [(x, 0, w), (x, t, 0), (x, 0, -w), (x, -t, 0)]
             mesh(v, [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(4) for i in range(4)], steel, g, smooth=False); return g
         pole(g, -.60, .58, .0115); rod((-.63, 0, 0), (-.57, 0, 0), .010, bronze, g, .016); bind(g, -.05, .05, .0145, (LEA, '#a56a35'), 6)
