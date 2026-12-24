@@ -35,7 +35,7 @@ const LANDINGS = [
   { t: 480, at: UPSTREAM, men: { phalangite: 12, archer: 4 }, say: 'The phalanx is coming along the bank. Do not meet the pikes head on with elephants alone.' },
   { t: 640, at: OPPOSITE, men: { phalangite: 12, companion: 9 }, last: true, say: 'Craterus is crossing with everything they held back. This is their last throw.' },
 ];
-const HARD = { easy: 0.65, standard: 1, hard: 1.35 };
+const HARD = { easy: 0.65, standard: 1, hard: 1.2 };
 
 const hydaspes = {
   id: 'hydaspes',
@@ -240,7 +240,7 @@ const kalinga = {
 
 // ---------------------------------------------------------------- First Tarain
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
-const FIELD = { x: 47, y: 47 }, GHUR = { x: 21, y: 21 }, GHURIDS = { easy: 0.62, standard: 0.85, hard: 0.9 };
+const FIELD = { x: 47, y: 47 }, GHUR = { x: 21, y: 21 }, GHURIDS = { easy: 0.62, standard: 0.85, hard: 0.92 };
 const tarain = {
   id: 'tarain',
   title: 'First Tarain',
