@@ -118,3 +118,4 @@ python3 tools/blender/grow.py render-out/moss/wild range_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a2_fall
+python3 tools/blender/grow.py render-out/moss/grow wonder_a4
