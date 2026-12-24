@@ -25,6 +25,15 @@ class Stone(H.Blocks):
     def col(self, cols, dirt=0.):
         g = rnd.uniform(.88, 1.10) * (1 - dirt); return [q * g for q in lin(rnd.choice(cols))]
 
+    def add(self, x, y, z, sx, sy, sz, cols, rot=0., j=0.):
+        """A block; a long beam is made of several stones, so that it breaks when it falls."""
+        super().add(x, y, z, sx, sy, sz, cols, rot, j); L = max(sx, sy); n = round(L / .55)
+        if L < .9 or rot or sz > .2 or min(sx, sy) > .3: return
+        c, k = self.c[-1], 0 if sx > sy else 1; del self.v[-8:], self.c[-8:], self.f[-6:]
+        for q in range(n):
+            i, m = len(self.v), [x, y]; m[k] += L * ((q + .5) / n - .5); h = [sx / 2, sy / 2]; h[k] = L / n / 2
+            self.v += [(m[0] + a * h[0], m[1] + b * h[1], z + d * sz / 2) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)]; self.c += [c] * 8; self.f += [(i + a, i + b, i + e, i + d) for a, b, e, d in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))]
+
     def lathe(self, x, y, z, rings, cols, seg=16, k=1.):
         """Turned or facetted piece from (z, r) rings; seg 4 makes a square block with half side r."""
         i, c = len(self.v), self.col(cols); a0, f = (math.pi / 4, 2 ** .5) if seg == 4 else (math.pi / seg, 1); n = len(rings); c = [q * k for q in c]

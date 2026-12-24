@@ -38,12 +38,13 @@ KEEP = {
     'house3_a3': [(-1, 1, -1, 1, .56), (-.62, .05, -.68, -.35, 1.2), (.6, .95, -.6, -.3, .85)],
     'storehouse_a3': [(-1, 1, -1, 1, .55), (-.4, .35, -.3, .05, 1.15), (.3, .95, -.95, -.3, .62)],
     'tower_a3': [(-1, 1, -1, 1, .82), (-.35, .35, -.9, -.5, 1.12), (-1, .1, -.1, 1, 1.2)],
-    'barracks_a3': [(-1.5, 1.5, -1.5, 1.5, .62), (-1.4, -.3, -.95, -.4, 1.4), (-1.35, -.6, -.1, .2, 1.2), (.2, .5, -.1, .2, 1.0), (1.1, 1.4, -.1, .2, 1.2)],
-    'range_a3': [(-1.5, 1.5, -1.5, 1.5, .60), (.2, 1.5, -.1, 1.5, 1.25), (-1.4, .3, .2, .5, 1.15), (-1.3, -.1, -.95, -.3, 1.1)],
+    'barracks_a3': [(-1.5, 1.5, -1.5, 1.5, .50), (-1.5, 1.5, -1.5, -1.2, .7), (-1.4, -.3, -.95, -.4, 1.4), (-1.35, -.6, -.1, .2, 1.2), (.2, .5, -.1, .2, 1.0), (1.1, 1.4, -.1, .2, 1.2)],
+    'range_a3': [(-1.5, 1.5, -1.5, 1.5, .62), (.2, 1.28, -.1, 1.27, 1.25), (.2, .75, 1.2, 1.5, 1.0), (-1.4, .3, .2, .5, 1.15), (-1.3, -.1, -.95, -.3, 1.1)],
     'stable_a3': [(-1.5, 1.5, -1.5, 1.5, .62), (-1.4, .1, .1, .42, 1.3), (1.1, 1.4, .1, .42, 1.3), (-1.3, 1.2, .1, 1.3, .85)],
     'elephantpen_a3': [(-2, 2, -2, 2, .98), (-2.1, 0, -2.1, -1.6, 2.6), (-1.35, 1.8, .15, .6, 1.95), (1.3, 1.8, 1.4, 1.9, 1.6)],
 }
 for _n in ('gate_x', 'gate_x_a2', 'gate_x_a3'): KEEP[_n.replace('_x', '_y')] = [(-y1, -y0, -x1, -x0, z) for x0, x1, y0, y1, z in KEEP[_n]]      # mirrored
+FLOOR = {'town_a3': (-1.25, 1.25, -.55, 1.45, .60)}       # a high plinth that stays: what stood on it comes to rest there (x0, x1, y0, y1, height)
 TIMES = (.16, .34, .52, .70, .86, 1.)        # moments of the fall that are drawn; the last one stays as the ruin
 
 
@@ -80,7 +81,9 @@ class Ruin:
             # small pieces: drop, topple; the roof falls inwards, beams stay propped at odd angles, much of the straw burns away
             size = np.sort(ext, 1); length, thick = size[:, 2], size[:, 1]; beam = (length > .34) & (thick < .5 * length) & (np.minimum(size[:, 0], size[:, 1]) > .022) & ~big & (cnt[:, 0] > 7); high = c[:, 2] > .42 * self.top
             straw = (cnt[:, 0] < 8) & (length < .9) & ~big & (hi[:, 2] > .5); gone = straw & ~keep & (q[:, 6] < np.clip((t - .30) * 1.4, 0, .955))
-            rest = .03 + .13 * c[:, 2] * (.3 + q[:, 1]) * np.where(straw, .6, 1) + beam * .10 * q[:, 1]; z = c[:, 2] + (rest - c[:, 2]) * p
+            fl = np.zeros(len(c))
+            if WHAT in FLOOR: x0, x1, y0, y1, zz = FLOOR[WHAT]; fl[(c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (lo[:, 2] > zz - .05)] = zz
+            rest = fl + .03 + .13 * c[:, 2] * (.3 + q[:, 1]) * np.where(straw, .6, 1) + beam * .10 * q[:, 1]; z = c[:, 2] + (rest - c[:, 2]) * p
             pull = np.where(high, -.10 - .30 * q[:, 2], .04 + .24 * q[:, 2]); out = c[:, :2] * pull[:, None] * p[:, None] + (q[:, 3:5] - .5) * np.where(straw, .5, .30)[:, None] * p[:, None]
             long = tall > 1.2 * wide; ang = np.where(beam, np.sign(q[:, 5] - .5) * (.55 + .8 * q[:, 6]), np.where(long, np.sign(q[:, 5] - .5) * (1.25 + .4 * q[:, 6]), (q[:, 5] - .5) * 1.7)) * p; a = q[:, 7] * 2 * np.pi
             u = np.stack([np.cos(a), np.sin(a), 0 * a], 1)[lab]; d = v - c[lab]; ca, sa = np.cos(ang)[lab][:, None], np.sin(ang)[lab][:, None]
@@ -90,7 +93,7 @@ class Ruin:
             # big shells: sink to the ground, flatten and crumble
             b = big[lab]
             if b.any():
-                pb = p[lab][b][:, None]; x = v[b]; base = lo[lab][b][:, 2:]; low = base < .3; X_, Y_ = x[:, 0], x[:, 1]; rag = np.clip(.5 + .42 * np.sin(X_ * 3.3 + Y_ * 2.1 + 1) * np.cos(Y_ * 3.9 - X_ * 1.3) + .13 * np.sin(X_ * 11 + Y_ * 9), 0, 1)[:, None]; h = x[:, 2:] - base; y = x.copy(); y[:, 2:] = base * (1 - pb) + .02 * pb + np.minimum(h * (1 - pb * .45), h * (1 - pb) + pb * np.where(low, .10 if len(v) < 400 else .34 + .74 * rag, .04 + .05 * rag)); y[:, :2] *= np.where(low, 1, 1 - .22 * pb); w[b] = y + jit[b] * np.where(low, 1 if len(v) < 400 else .04, 1.6) * np.array([.05, .05, .10]) * pb * np.minimum(1, h / .2)
+                pb = p[lab][b][:, None]; x = v[b]; base = lo[lab][b][:, 2:]; low = base < .3; X_, Y_ = x[:, 0], x[:, 1]; rag = np.clip(.5 + .42 * np.sin(X_ * 3.3 + Y_ * 2.1 + 1) * np.cos(Y_ * 3.9 - X_ * 1.3) + .13 * np.sin(X_ * 11 + Y_ * 9), 0, 1)[:, None]; h = x[:, 2:] - base; y = x.copy(); y[:, 2:] = base * (1 - pb) + (.02 + fl[lab][b][:, None]) * pb + np.minimum(h * (1 - pb * .45), h * (1 - pb) + pb * np.where(low, .10 if len(v) < 400 else .34 + .74 * rag, .04 + .05 * rag)); y[:, :2] *= np.where(low, 1, 1 - .22 * pb); w[b] = y + jit[b] * np.where(low, 1 if len(v) < 400 else .04, 1.6) * np.array([.05, .05, .10]) * pb * np.minimum(1, h / .2)
             w[gone[lab]] = (0, 0, -.5)
             w[:, 2] = np.where(still[lab] | gone[lab], w[:, 2], np.maximum(w[:, 2], .006 + .03 * np.abs(jit[:, 2]))); o.data.vertices.foreach_set('co', w.astype(np.float32).ravel()); o.data.update()
         bpy.context.view_layer.update()

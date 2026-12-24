@@ -7,9 +7,9 @@ const PEOPLE = [['spearman', 1.5, 4.2], ['spearman', 2.2, 3.6], ['swordsman', 2.
 // The pictures of the battles, the choice of look and the page of controls.
 function dressTitle(app) {
   const $ = (id) => document.getElementById(id), look = $('look');
-  app.ui.fillPics($('battles'));
+  app.ui.fillPics($('screen-start'));
   $('look-name').textContent = look.selectedOptions[0]?.text || '';
-  const turn = (d) => { look.selectedIndex = (look.selectedIndex + d + look.length) % look.length; look.dispatchEvent(new Event('change')); $('look-name').textContent = look.selectedOptions[0].text; app.ui.fillPics($('battles')); };
+  const turn = (d) => { look.selectedIndex = (look.selectedIndex + d + look.length) % look.length; look.dispatchEvent(new Event('change')); $('look-name').textContent = look.selectedOptions[0].text; app.ui.fillPics($('screen-start')); };
   $('look-prev').onclick = () => turn(-1); $('look-next').onclick = () => turn(1);
   const kept = $('btn-continue'), said = /^Continue: (.*), (\S+) played$/.exec(kept.textContent);
   if (said) { const small = document.createElement('small'); small.textContent = `${said[1]}, ${said[2]}`; kept.replaceChildren('Continue', small); }

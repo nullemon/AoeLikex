@@ -5,6 +5,7 @@ from kit import *
 from scenery import foliage, limb, bark, shade, jit, roots, fronds, SUN
 from decor import tufts, pad, GREEN, DRY
 import bld_animals as A
+import kit
 
 Z = Vector((0, 0, 1))
 STONE = ['#7f7464', '#746957', '#8a7e6a', '#6a5f50', '#786c5a']; BRICK = ['#8f5f48', '#9c6d50', '#80503a', '#a07c60', '#77604c']
@@ -41,18 +42,60 @@ def well():
 def quads(V, F, C, p, c): i = len(V); V += p; F.append((i, i + 1, i + 2, i + 3)); C += [c] * 4
 
 
+def tone(c, k): return '#%02x%02x%02x' % tuple(int(max(0, min(255, int(c[i:i + 2], 16) * k))) for i in (1, 3, 5))
+
+
+AL, DN = Vector((.70711, .70711, 0)), Vector((.70711, -.70711, 0))      # across the screen, and towards the viewer
+RUN, DROP, TOP, EDGE = .27, .075, .30, -1.43      # depth and height of a step, height of the platform, where the platform ends
+def block(u, d, w, dep, z0, z1, col, rough=.92): p = AL * u + DN * d; return box(w, dep, z1 - z0, (p.x, p.y, (z0 + z1) / 2), mat(col, rough, noise=.30, scale=9, bump=.6), rot=(0, 0, 45), jitter=.004)
+
+
 def ghat():
-    """Steps of worn stone down to the water. They run across the screen and go down towards the viewer."""
-    al, dn = Vector((.70711, .70711, 0)), Vector((.70711, -.70711, 0)); L, n, run_, drop = 1.45, 6, .17, .075
-    for k in range(-2, n):
-        z1 = .20 - max(0, k) * drop; z0 = -.30; y0 = (k - 2.6) * run_; u = -L + (U(0, .2)); wet = k >= n - 2
-        while u < L - .06:
-            w = min(U(.24, .42), L - u); c = '#%02x%02x%02x' % tuple(int(int(h, 16) * (.62 if wet else 1)) for h in (lambda s: (s[1:3], s[3:5], s[5:7]))(rnd.choice(STONE))); p = al * (u + w / 2) + dn * (y0 + run_ / 2); box(w * .965, run_ * 1.02, z1 - z0, (p.x, p.y, (z0 + z1) / 2 + U(-.008, .008)), mat(c, .5 if wet else .92, noise=.32, scale=9, bump=.6), rot=(0, 0, 45), jitter=.006); u += w
-    for s in (-1, 1):           # low walls with a plain round post at both ends
-        p = al * (s * (L + .10)) + dn * (-.02); box(.20, 1.10, .42, (p.x, p.y, .08), mat('#7d705c', .92, noise=.3, scale=8, bump=.6), rot=(0, 0, 45 - 0)); q = al * (s * (L + .10)) + dn * .46; box(.27, .27, .50, (q.x, q.y, .10), mat('#86795f', .9, noise=.25, scale=8, bump=.5), rot=(0, 0, 45)); ball(.13, mat('#8c7f69', .85, noise=.25, scale=9), None, (q.x, q.y, .42), (1, 1, .85), seg=16)
-    p = al * -.55 + dn * -.62; jar(p.x, p.y, 1.1, z=.2); p = al * -.25 + dn * -.66; jar(p.x, p.y, .85, '#8c4a2c', z=.2)
-    moss = mat('#5d7038', 1, noise=.4, scale=20)
-    for k in range(16): p = al * U(-L, L) + dn * U(-.40, .42); q = (p.dot(dn) / run_ + 2.6); ball(U(.02, .045), moss, None, (p.x, p.y, .20 - max(0, math.floor(q)) * drop + .002), (1.5, 1.1, .2), seg=7)
+    """Broad steps down into the river: pale worn treads, dark risers, wider towards the water, a platform on top.
+    The last steps lie under water: that part of the picture is left partly see-through."""
+    tread = ['#857862', '#776a56', '#8f826b', '#7e715c']; riser = ['#4d4438', '#443b31', '#564c3f']
+    def course(d, dep, L, z, lo, n, wet=0., seed=0):
+        u = -L; k = 0
+        while u < L - .02:
+            w = min(U(.34, .56), L - u); w = L - u if L - u - w < .16 else w; g = 1 - .42 * wet
+            block(u + w / 2, d + dep / 2 + .012, w * .982, dep + .024, z - .034, z + U(-.004, .004), tone(rnd.choice(tread), g), .92 - .45 * wet); block(u + w / 2, d + dep / 2 - .02, w * .99, dep, lo, z - .034, tone(rnd.choice(riser), g), .95); u += w; k += 1
+    L = 1.42
+    for r in range(3): course(EDGE - .34 * (r + 1), .34, L, TOP, -.05, r)                     # paving of the platform
+    for k in range(8): course(EDGE + RUN * k, RUN, L + .02 + .085 * (k + 1), TOP - DROP * (k + 1), TOP - DROP * (k + 1) - .30, k, (0, 0, .25, .8, 1, 1, 1, 1)[k])
+    for x in (-1, 1): block(x * (L + .04), EDGE - .50, .20, 1.06, -.05, TOP + .13, '#74684f'); block(x * (L + .04), EDGE + .02, .27, .27, -.05, TOP + .22, '#95886f'); q = AL * x * (L + .04) + DN * (EDGE + .02); ball(.12, mat('#9f9279', .85, noise=.25, scale=9), None, (q.x, q.y, TOP + .27), (1, 1, .8), seg=16)
+    for u, d, z, a, c in ((.62, EDGE + .10, TOP - DROP, 1.1, '#9a5030'), (.86, EDGE + .14, TOP - DROP, .85, '#84452a'), (-.72, EDGE + RUN * 2.4, TOP - 3 * DROP, .95, '#a55a34')): p = AL * u + DN * d; jar(p.x, p.y, a, c, z=z)
+    moss = mat('#55683a', 1, noise=.4, scale=20)
+    for j in range(20): k = rnd.choice((2, 3, 3)); p = AL * U(-L, L) + DN * (EDGE + RUN * k + U(.0, .05)); ball(U(.018, .040), moss, None, (p.x, p.y, TOP - DROP * (k + 1) + .004), (1.6, 1.1, .2), seg=7)
+    zw = TOP - 4 * DROP - .035; line = DN * (EDGE + 4 * RUN) + Vector((0, 0, zw)); real = kit.sprite
+    def drowned(rgb, s, shadow, pal):
+        a = np.array(real(rgb, s, shadow, pal)); H = a.shape[0]; row = int(KIND_UP * DENS + ((EDGE + 4 * RUN) * .5 - zw * .866) * PPU); y, x = np.mgrid[:H, :a.shape[1]]; edge = row + np.round(1.3 * np.sin(x * .11) + .9 * np.sin(x * .29 + 1)); d = y - edge; on = a[..., 3] > 0
+        low = on & (d >= 0); t = np.clip(np.floor(d / 9) / 6, 0, 1)[..., None]; c = a[..., :3].astype(float); a[..., :3] = np.where(low[..., None], c * (.62 - .22 * t) + np.array((24, 62, 66)) * (.5 + .3 * t), c); a[..., 3] = np.where(low, np.clip(205 - 34 * np.floor(d / 9), 24, 205), a[..., 3])
+        foam = on & (d >= -1) & (d < 1) & (np.sin(x * .37) + np.sin(x * .83 + 2) > -.7); a[foam] = (206, 218, 206, 235); wet = on & (d < -1) & (d > -7); a[wet, :3] = (a[wet, :3] * .72).astype(np.uint8)
+        im = Image.fromarray(a[..., :3]).quantize(56, method=Image.MEDIANCUT, dither=0).convert('RGB'); out = np.dstack([np.array(im), a[..., 3]]); return Image.fromarray(out.astype(np.uint8), 'RGBA')
+    kit.sprite = drowned
+KIND_UP = 130
+
+
+def pavilion():
+    """What stands on the platform: an open stone shelter on four posts, and a lamp pillar. Raised to the height of the platform."""
+    z = TOP; st, sh_, dk = '#8d8069', '#706451', '#5d5344'
+    def at(u, d): return (AL * u + DN * d)
+    block(0, 0, .98, .74, z, z + .07, sh_); block(0, 0, .90, .66, z + .07, z + .12, st)
+    for u in (-.36, .36):
+        for d in (-.25, .25):
+            p = at(u, d); block(u, d, .15, .15, z + .12, z + .22, st); rod((p.x, p.y, z + .22), (p.x, p.y, z + 1.02), .052, mat(st, .9, noise=.25, scale=8, bump=.4), r2=.045, seg=8); block(u, d, .17, .17, z + 1.02, z + 1.10, sh_); tube([(p.x + .062 * math.cos(a), p.y + .062 * math.sin(a), z + .62) for a in (.524 * i for i in range(12))], .014, mat(sh_, .9), closed=True, seg=5)
+    block(0, 0, .92, .68, z + 1.10, z + 1.18, sh_); block(0, 0, 1.16, .90, z + 1.18, z + 1.23, st)      # beam and wide eave
+    for k, q in enumerate((.92, .72, .52, .32)): block(0, 0, q, q * .74, z + 1.23 + .065 * k, z + 1.29 + .065 * k, (st, sh_)[k % 2])
+    p = at(0, 0); ball(.13, mat(st, .85, noise=.2, scale=9), None, (0, 0, z + 1.50), (1, 1, .75), seg=16); rod((0, 0, z + 1.58), (0, 0, z + 1.74), .024, mat('#b98a34', .4, .6), r2=.004); ball(.036, mat('#b98a34', .4, .6), None, (0, 0, z + 1.62), seg=9)
+    cl = mat('#b5482c', .9); mg = mat('#c98a28', .9)      # a marigold string along the beam
+    for k in range(27): u = -.42 + .84 * k / 26; p = at(u, .37); ball(.020, (mg, cl)[(k // 2) % 2], None, (p.x, p.y, z + 1.12 - .07 * abs(math.sin(k * math.pi / 6.5))), seg=6)
+
+
+def lamp():
+    """A stone lamp pillar with a bowl of oil burning on top."""
+    z = TOP; m = mat('#8d8069', .9, noise=.25, scale=8, bump=.4); block(0, 0, .30, .30, z, z + .10, '#857861'); block(0, 0, .22, .22, z + .10, z + .18, '#a3957c'); rod((0, 0, z + .18), (0, 0, z + .82), .052, m, r2=.040, seg=8)
+    for q in (.36, .64): tube([(.060 * math.cos(a), .060 * math.sin(a), z + q) for a in (.524 * i for i in range(12))], .015, m, closed=True, seg=5)
+    loft([(0, .04, .04), (.05, .10, .10), (.09, .125, .125), (.10, .10, .10)], m, None, (0, 0, z + .82), sub=3); ball(.030, mat('#e8a83a', .6), None, (0, 0, z + .96), (1, 1, 1.9), seg=8); ball(.016, mat('#fff0b0', .6), None, (.01, -.01, z + .95), (1, 1, 1.9), seg=7)
 
 
 def pond():
@@ -151,34 +194,56 @@ def fuse(before, paint, voxel=.021, smooth=5):
 def bend(rings, y=0., m=None, par=None, seg=16): return sweep([(x, z, w, h) for x, z, w, h in rings], m, par, 4, seg)
 
 
-def beast(face, skin, dark, pale, horn, hump=True, turn=-35, look=0, s=1., low=0.):
-    """A cow or buffalo at rest with its legs folded under it, along +X. look turns the head."""
-    j = joint(None, (0, 0, -low)); j.rotation_euler = (0, 0, R(turn)); j.scale = (s, s, s); before = set(bpy.data.objects); m = mat(skin); hoof = mat('#2a211a', .6); feet = []
-    bend([(-.70, .24, .03, .04), (-.66, .25, .13, .14), (-.50, .29, .20, .22), (-.25, .27, .25, .235), (.02, .27, .25, .24), (.26, .31, .20, .24), (.42, .36, .14, .20), (.50, .40, .10, .13)], m=m, par=j)
+def contour():
+    """A dark line round an animal, so that it stands out from the grass at the size of the game."""
+    pa.INK = .80; real = kit.crisp
+    def dark(rgb, cov):
+        out, s = real(rgb, cov); rim = s & (~np.roll(s, -1, 0) | ~np.roll(s, -1, 1) | ~np.roll(s, 1, 1) | ~np.roll(s, 1, 0)); out[rim] = out[rim] * .34; return out, s
+    kit.crisp = dark
+
+
+def beast(coat, horn, hump=True, turn=30, look=0, s=1., low=0., stand=False, graze=False, rope='#b5472c', tips='#a8402a'):
+    """A cow, ox or buffalo along +X, lying with folded legs or standing. coat: skin, shade, pale, muzzle and, if spotted, the colour of the spots."""
+    contour(); up = .52 if stand else 0; j = joint(None, (0, 0, -low)); j.rotation_euler = (0, 0, R(turn)); j.scale = (s, s, s); before = set(bpy.data.objects); m = mat(coat[0]); hoof = mat('#1d1612', .6); feet = []
+    bend([(x, z + up, w, h) for x, z, w, h in ((-.64, .30, .03, .05), (-.60, .31, .12, .13), (-.46, .32, .175, .195), (-.24, .29, .205, .215), (.0, .28, .21, .225), (.22, .33, .175, .235), (.38, .39, .12, .19), (.46, .43, .09, .13))], m=m, par=j)
     for y in (-1, 1):
-        ball(.10, m, j, (-.44, y * .11, .47), (1.1, .7, .6), seg=12); ball(.06, m, j, (-.66, y * .07, .38), (1, .8, .9), seg=10)       # hip and pin bones
-        ball(.17, m, j, (-.42, y * .21, .19), (1.45, .55, .95), (0, -20, 0), seg=14); ball(.12, m, j, (.27, y * .15, .36), (.75, .55, 1.6), (0, 18, 0), seg=12)      # thigh and shoulder blade
-        limb_(j, [(-.30, y * .27, .10), (-.10, y * .32, .07), (-.26, y * .36, .05)], .066, .052, m); feet.append((-.31, y * .37, .035))
-        limb_(j, [(.32, y * .15, .22), (.54, y * .19, .09), (.34, y * .25, .05)], .080, .052, m); feet.append((.30, y * .26, .035))
-        for k in range(5): x = -.20 + k * .085; tube([(x + .03 * q, y * (.238 * math.sin(.5 + q * .42)), .28 + .235 * math.cos(.5 + q * .42)) for q in range(5)], .011, m, j, seg=5)      # ribs
-    tube([(-.60 + .1 * k, 0, .505 + (.0 if k < 7 else .03)) for k in range(9)], .024, m, j, seg=6)                    # the line of the back
-    if hump: ball(.12, m, j, (.27, 0, .60), (1.15, .60, 1.0), (0, 24, 0), seg=14); ball(.07, m, j, (.22, 0, .69), (1, .6, .8), seg=10)
-    h = joint(j, (.40, 0, .40)); h.rotation_euler = (0, R(-6 if look else 0), R(look))
-    bend([(-.12, -.05, .12, .17), (.06, .05, .085, .14), (.18, .15, .070, .105), (.26, .23, .068, .085)], m=m, par=h)
-    if hump:      # the dewlap, in folds
-        for q in (-.02, .0, .02): bend([(-.06, -.20, .012, .05), (.06, -.13 + q, .014, .085), (.17, .00, .012, .05)], m=m, par=h, seg=8)
-    hd = joint(h, (.27, 0, .25)); hd.rotation_euler = (0, R(38), 0); bend([(-.09, .02, .05, .05), (-.03, .03, .082, .080), (.06, .01, .074, .080), (.16, -.02, .048, .062), (.27, -.025, .045, .050), (.31, -.03, .03, .035)], m=m, par=hd)
-    for y in (-1, 1): ball(.022, m, hd, (.055, y * .068, .05), (1.3, .8, .8), seg=8); ball(.052, m, hd, (-.03, y * .14, .015), (.55, 1.6, .30), (0, 0, y * -16), seg=9); ball(.03, m, hd, (.13, y * .040, -.045), (1.7, .7, 1), seg=8)
-    S, D, P = lin(skin), lin(dark), lin(pale); inv = None; bpy.context.view_layer.update(); back = j.matrix_world.inverted(); hm = hd.matrix_world.inverted(); fc = lin(face)
+        ball(.07, m, j, (-.44, y * .10, .49 + up), (1.2, .8, .6), seg=10); ball(.11, m, j, (.24, y * .13, .40 + up), (.75, .5, 1.6), (0, 18, 0), seg=12)
+        if stand:
+            q = .05 * y; ball(.15, m, j, (-.45, y * .11, .24 + up), (1.0, .62, 1.35), seg=12); limb_(j, [(-.46, y * .12, .60), (-.50, y * .12, .40), (-.57 + q, y * .12, .27), (-.53 + q, y * .12, .04)], .085, .036, m); feet.append((-.515 + q, y * .12, .035))
+            limb_(j, [(.26, y * .12, .62), (.28 - q, y * .12, .32), (.27 - q, y * .12, .04)], .078, .036, m); feet.append((.285 - q, y * .12, .035)); ball(.050, m, j, (.28 - q, y * .12, .30), seg=8)
+        else:
+            ball(.16, m, j, (-.44, y * .20, .20), (1.25, .62, 1.05), (0, -20, 0), seg=14); limb_(j, [(-.56, y * .27, .10), (-.38, y * .33, .07), (-.10, y * .36, .055)], .066, .040, m); feet.append((-.055, y * .365, .045))
+            limb_(j, [(.28, y * .15, .24), (.50, y * .20, .12), (.60, y * .22, .10)], .080, .056, m); limb_(j, [(.60, y * .225, .085), (.40, y * .29, .055)], .052, .038, m); feet.append((.36, y * .30, .045))
+        for k in range(4): x = -.16 + k * .085; tube([(x + .03 * q, y * (.200 * math.sin(.5 + q * .42)), .29 + up + .210 * math.cos(.5 + q * .42)) for q in range(5)], .010, m, j, seg=5)
+    if hump: ball(.125, m, j, (.23, 0, .63 + up), (1.05, .62, 1.05), (0, 28, 0), seg=14); ball(.075, m, j, (.17, 0, .74 + up), (1, .6, .9), seg=10)
+    down = graze and stand; h = joint(j, (.38, 0, .44 + up)); h.rotation_euler = (0, R(58 if down else -10), R(look))
+    bend([(-.12, -.05, .10, .16), (.05, .06, .078, .125), (.17, .18, .064, .092), (.25, .30, .060, .075)], m=m, par=h)
+    if hump:
+        for q in (-.015, .015): bend([(-.10, -.24, .012, .06), (.04, -.15 + q, .015, .095), (.16, .02, .012, .05)], m=m, par=h, seg=8)      # the dewlap, in folds
+    hd = joint(h, (.27, 0, .33)); hd.rotation_euler = (0, R(20 if down else 42), 0); hd.scale = (1.18,) * 3; bend([(-.09, .02, .05, .05), (-.03, .03, .080, .080), (.06, .01, .072, .078), (.16, -.02, .046, .058), (.27, -.025, .045, .048), (.31, -.03, .03, .035)], m=m, par=hd)
+    for y in (-1, 1): ball(.022, m, hd, (.055, y * .068, .05), (1.3, .8, .8), seg=8); ball(.056, m, hd, (-.045, y * .145, -.01), (.5, 1.7, .32), (y * 18, 0, y * -16), seg=9); ball(.03, m, hd, (.13, y * .040, -.045), (1.7, .7, 1), seg=8)
+    S, D, P, M = (lin(c) for c in coat[:4]); spots = lin(coat[4]) if len(coat) > 4 else None; bpy.context.view_layer.update(); back = j.matrix_world.inverted(); hm = hd.matrix_world.inverted(); from mathutils import noise as pn
     def paint(p, n, f):
-        q = back @ p; e = hm @ p; k = max(0, min(1, .45 + f * .9 + (.55 if q.x > .22 else 0) * (q.z > .30) - .5 * max(0, n.z) + (.4 if q.z < .10 else 0))); c = mixed(S, D, k * .85); c = mixed(c, P, max(0, min(.7, .30 - f * 1.1 - .9 * abs(n.z) * .3 - (q.x > .2) * .4)))
-        if -.05 < e.x < .4 and abs(e.y) < .12 and abs(e.z) < .14: c = mixed(c, fc, max(0, min(.95, (e.x - .20) * 14)))
+        q = back @ p; e = hm @ p; z = q.z - up; inhead = -.12 < e.x < .4 and abs(e.y) < .22 and abs(e.z) < .16
+        c = mixed(S, P, max(0, min(1, .5 * n.z + f * .5))); k = .10 + f * .4 + (.75 if hump and q.x > .10 and z > .42 and not inhead else 0) + max(0, -n.z) * .8      # dark hump and neck, dark belly
+        if spots and pn.noise(Vector((q.x * 3.6 + 3, q.y * 3.2, z * 3.6 + 7))) > .02 and not inhead: c = mixed(c, spots, .95); k *= .5
+        if spots and inhead and e.y > 0: c = mixed(c, spots, .9)
+        if not stand and abs(q.y) < .25 and z < .14: k += .9                       # deep shade between body and legs
+        if stand and z < -.02: k += .25 + .5 * (z < -.36)
+        c = mixed(c, D, max(0, min(.95, k)))
+        if inhead: c = mixed(c, M, max(0, min(.95, (e.x - .19) * 12))); c = mixed(c, D, .55 * max(0, 1 - abs(e.x - .06) * 14) * (e.z > .0) * (abs(e.y) > .045))
         return c
-    fuse(before, paint)
-    ball(.036, mat('#1d1512', .5), hd, (.312, 0, -.018), (.5, 1.1, .8), seg=9)
-    for f in feet: ball(.036, hoof, j, f, (1.4, .9, .8), seg=8)
-    limb_(j, [(-.71, 0, .36), (-.82, .02, .22), (-.76, .14, .06), (-.62, .28, .03)], .020, .011, mat(dark, .9)); ball(.034, mat('#231b16', 1), j, (-.58, .30, .035), (1.8, 1, .8), seg=7)
-    for y in (-1, 1): ball(.014, mat('#0c0806', .2), hd, (.062, y * .082, .046), seg=7); limb_(hd, horn(y), .025, .006, mat('#5a5046' if hump else '#4a4340', .5))
+    fuse(before, paint, .019, 4)
+    ball(.030, mat('#120c0a', .5), hd, (.318, 0, -.012), (.5, 1.15, .7), seg=9)
+    for f in feet: ball(.040, hoof, j, f, (1.35, .9, .8), seg=8)
+    zt = .36 + up; limb_(j, [(-.62, 0, zt), (-.71, .02, zt - .12), (-.70, .04 if stand else .14, .16 if stand else .06), (-.69 if stand else -.56, .05 if stand else .28, .30 if stand else .03)][:3] if stand else [(-.62, 0, zt), (-.72, .02, .22), (-.66, .16, .06), (-.52, .32, .03)], .022, .013, mat(coat[1], .9)); ball(.042, mat('#1a1310', 1), j, (-.70, .04, .14) if stand else (-.49, .335, .035), (.8, .8, 2.) if stand else (1.8, 1, .8), seg=8)
+    for y in (-1, 1):
+        ball(.017, mat('#080504', .2), hd, (.062, y * .080, .046), seg=7); P_ = [tuple(q) for q in spline(horn(y), 4)]; n_ = len(P_) - 1; hc = mat('#7d705c' if hump else '#6a6258', .5)
+        tube(P_, [.036 - .026 * i / n_ for i in range(n_ + 1)], hc, hd, seg=8)
+        if tips: t = P_[-5:]; tube(t, [.021 - .012 * i / 4 for i in range(5)], mat(tips, .5), hd, seg=8)      # painted for a feast day
+    if rope:
+        d = Vector((.20, 0, .24)).normalized(); w = Vector((0, 1, 0)); v = d.cross(w); c = Vector((.10, 0, .115)); tube([tuple(c + w * .088 * math.cos(a) + v * .128 * math.sin(a)) for a in (.349 * i for i in range(18))], .017, mat(rope, .8), h, closed=True, seg=6); b = c + v * .150 * (1 if v.z < 0 else -1); ball(.034, mat('#c49a3c', .35, .6), h, tuple(b), (1, 1, 1.2), seg=8)
+        tube([(.24, y_, z_) for y_, z_ in ((-.05, .025), (0, .040), (.05, .025), (.052, -.05), (0, -.078), (-.052, -.05))], .008, mat('#a98a50', .9), hd, closed=True, seg=5)
     return j
 
 
@@ -187,20 +252,33 @@ def limb_(par, pts, r0, r1, m): q = [tuple(p) for p in spline(pts, 4)]; n = len(
 
 UPH = lambda y: [(-.05, y * .05, .06), (-.075, y * .11, .12), (-.085, y * .14, .19), (-.075, y * .13, .26)]
 BACK = lambda y: [(-.05, y * .06, .06), (-.08, y * .16, .06), (-.16, y * .22, .08), (-.24, y * .20, .13), (-.27, y * .14, .17)]
-def cow(b=False): beast('#4e443c', '#867b6a', '#5a5148', '#9a8f7c', UPH, True, 28, -30 if b else -8, 1.0); tufts(GREEN, (16, .15, .13, (.55, -.62)), (14, .13, .12, (-.62, -.30)))
-def cow2(b=False): beast('#2f211a', '#6b4630', '#452c1f', '#855c40', UPH, True, 235, 28 if b else 6, .97); tufts(GREEN, (16, .15, .13, (.2, -.62)), (12, .13, .12, (.60, .10)))
+GREY = ('#5d574e', '#2a2622', '#70685c', '#2f2823'); BROWN = ('#6a3f27', '#2f1a11', '#824f32', '#24150f'); PIED = ('#83796a', '#3a322a', '#958b7b', '#2f2621', '#54301d')
+def cow(b=False): beast(GREY, UPH, True, 26, -34 if b else -14, .98); tufts(GREEN, (16, .15, .13, (.55, -.62)), (14, .13, .12, (-.62, -.30)))
+def cow2(b=False): beast(BROWN, UPH, True, 236, 34 if b else 14, .98, tips='#c08a30'); tufts(GREEN, (16, .15, .13, (.2, -.62)), (12, .13, .12, (.60, .10)))
+def cow3(b=False): beast(PIED, UPH, True, 232, 12, .98, stand=True, graze=not b, rope='#c08a30'); tufts(GREEN, (16, .15, .13, (-.62, -.52)), (12, .13, .12, (.40, .10)))
 def buffalo(b=False):
     """Up to the back in the river; the cut edge below is the waterline."""
-    beast('#2b2826', '#3d3936', '#2a2725', '#4c4744', BACK, False, 12, -28 if b else -4, 1.08, .22)
+    beast(('#4a4541', '#1f1c1a', '#645e58', '#151211'), BACK, False, 20, -34 if b else -14, 1.06, .29, rope=None, tips=None)
     for o in list(bpy.context.scene.collection.objects):      # nothing under the water
         if o.type != 'MESH' or o.is_shadow_catcher: continue
         bpy.context.view_layer.update(); import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, 0, -1), clear_outer=True); o.parent = None; o.matrix_world = Matrix(); bm.to_mesh(o.data); bm.free()
-    w = mat('#8fa8a0', .9); q = R(12)
-    for r in (1.0, 1.16): tube([(math.cos(q) * x - math.sin(q) * y + .02, math.sin(q) * x + math.cos(q) * y, .004) for x, y in ((.84 * r * math.cos(k * .2244), .34 * r * math.sin(k * .2244)) for k in range(28)) ], .010 if r == 1 else .006, w, closed=True, seg=4)
+    real = kit.sprite
+    def afloat(rgb, s, shadow, pal):      # a ring of light where the hide meets the water, and a broken dark picture of him below it
+        a = np.array(real(rgb, s, shadow, pal)); H, W = s.shape
+        for x in range(W):
+            ys = np.nonzero(s[:, x])[0]
+            if not len(ys) or ys[-1] < KIND_UP * DENS - 26: continue
+            y = ys[-1]; a[y - 3:y, x, :3] = a[y - 3:y, x, :3] * .6; a[y, x] = (40, 60, 62, 220)
+            if math.sin(x * .33) + math.sin(x * .71 + 1) > -1.1: a[y + 1, x] = (196, 212, 202, 225)
+            for q in range(2, 11):
+                if math.sin(q * 1.9 + math.sin(x * .2)) > -.3 + q * .07: a[y + q, x] = (22, 32, 36, 120)
+        return Image.fromarray(a)
+    kit.sprite = afloat
 
 
-def peacocks(b=False):
-    """A cock with his train folded, and a hen pecking by him."""
+def peacocks(b=False, fan=False):
+    """A cock with his train folded or spread, and a hen pecking by him."""
+    contour()
     blue, green, brown_ = mat('#1b3f7c', .5), mat('#24684e', .5), mat('#7a6248', .8, noise=.4, scale=20); leg = mat('#8c8070', .8)
     def bird(x, y, turn, s, cock, down):
         j = joint(None, (x, y, 0)); j.rotation_euler = (0, 0, R(turn)); j.scale = (s, s, s); body = blue if cock else brown_; before = set(bpy.data.objects)
@@ -211,14 +289,21 @@ def peacocks(b=False):
         fuse(before, paint, .016, 3); rod(e + Vector((.04, 0, 0)), e + Vector((.10, 0, -.04 if down else -.012)), .015, mat('#c9bda6', .5), j, r2=.004, seg=6); ball(.016, mat('#efe6d6', .6), j, tuple(e + Vector((.02, -.036, .008))), seg=6)
         for k in range(5): d = Vector((-.05 + .024 * k, 0, .10)); rod(e + Vector((0, 0, .03)), e + d, .004, green, j, seg=4); ball(.012, blue, j, tuple(e + d), seg=5)
         for q in (-.05, .05): rod((0, q, .24), (.03, q, 0), .012, leg, j, seg=5); rod((-.02, q, .008), (.09, q, .008), .008, leg, j, seg=4)
-        if cock:      # the train: long feathers lying one over another, each with its eye
+        if cock and fan:      # spread like a wheel behind him, leaning back a little; every feather ends in an eye
+            V, F, C = [], [], []; T = [lin(c) for c in ('#2f6b34', '#3f7f3c', '#2a5f4a', '#57803a')]; o = Vector((-.10, 0, .36)); lean = -.16 if b else -.24
+            for ring, (n_, L, w_) in enumerate(((23, .92, .058), (21, .74, .056), (17, .55, .052), (13, .37, .048))):
+                for k in range(n_):
+                    a = R(-14 + 208 * (k + .5 * (ring % 2) * .8) / (n_ - 1)); d = Vector((lean, math.cos(a), math.sin(a))).normalized(); sd = Vector((0, -math.sin(a), math.cos(a))); L_ = L * U(.97, 1.03); f = Vector((.018 * ring, 0, 0)); p0 = o + f; c = shade(T[(k + ring) % 4], U(.7, 1.1)); i = len(V); V += [p0, p0 + d * L_ * .55 - sd * w_ * .55, p0 + d * L_ - sd * w_, p0 + d * (L_ + .05), p0 + d * L_ + sd * w_, p0 + d * L_ * .55 + sd * w_ * .55]; F.append((i, i + 1, i + 2, i + 3, i + 4, i + 5)); C += [shade(c, .35), shade(c, .6), shade(c, 1.1), shade(c, 1.3), shade(c, 1.1), shade(c, .6)]
+                    e = p0 + d * (L_ - .02) + Vector((.012, 0, 0)); r_ = R(0); ball(.040, mat('#b88a34', .5), j, tuple(e), (.25, 1, 1), seg=9); ball(.026, mat('#2a8f8a', .4), j, tuple(e + Vector((.007, 0, 0))), (.3, 1, 1), seg=8); ball(.015, mat('#14246a', .3), j, tuple(e + Vector((.013, 0, 0))), (.4, 1, 1), seg=7)
+            mesh(V, F, mat('#ffffff', .5, vcol=True), j, cols=C, smooth=False)
+        elif cock:      # the train: long feathers lying one over another, each with its eye
             V, F, C = [], [], []; T = [lin(c) for c in ('#2c7a4e', '#3c8e54', '#26695c', '#6a8a3c')]
             for k in range(46):
                 u = (k + .5) / 46; w = U(-1, 1); L = .42 + .92 * (1 - u) + U(-.05, .05); p0 = Vector((-.12, w * .07, .40 + .04 * u)); p1 = Vector((-.12 - L, w * (.09 + .15 * L), max(.03, .40 - .27 * L ** 1.1) + .05 * u * (1 - abs(w)))); md = (p0 + p1) / 2 + Z * .05; sd = Vector((0, .024, 0)); c = shade(rnd.choice(T), U(.7, 1.2)); i = len(V); V += [p0 - sd, p0 + sd, md + sd * 1.2, p1 + sd * .8, p1 - sd * .8, md - sd * 1.2]; F.append((i, i + 1, i + 2, i + 3, i + 4, i + 5)); C += [shade(c, .7)] * 2 + [c] + [shade(c, 1.2)] * 2 + [c]
                 e = p1 + (p0 - p1) * .06 + Z * .014; ball(.030, mat('#c08a3c', .5), j, tuple(e), (1.25, .85, .25), seg=8); ball(.018, mat('#1f3f9c', .3), j, tuple(e + Z * .006), (1.1, .9, .4), seg=6)
             mesh(V, F, mat('#ffffff', .4, vcol=True), j, cols=C, smooth=False)
         else: rod((-.12, 0, .36), (-.42, 0, .24), .07, brown_, j, r2=.05, seg=7)
-    bird(.10, -.06, 18 if not b else 8, .92, True, False); bird(.30, -.60, 220, .80, False, not b); tufts(GREEN, (14, .13, .12, (-.1, .42)))
+    bird(.0, .06, (-45 if fan else 18) if not b else (-52 if fan else 8), .86 if fan else 1.0, True, False); bird(.52 if fan else .30, -.72 if fan else -.60, 220, .84, False, not b); tufts(GREEN, (14, .13, .12, (-.1, .42)))
 
 
 def banana():
@@ -243,6 +328,7 @@ def banana():
 
 
 T = dict(group='decor', side=110, up=130, colours=48)
-KIND = dict(well=dict(fn=well), ghat=dict(fn=ghat, side=220), pond=dict(fn=pond, side=170), cart=dict(fn=cart, side=170), haystack=dict(fn=haystack), herostone=dict(fn=herostone), cow=dict(fn=cow), cow_b=dict(fn=lambda: cow(True)), cow2=dict(fn=cow2), cow2_b=dict(fn=lambda: cow2(True)),
+KIND = dict(well=dict(fn=well), ghat=dict(fn=ghat, side=260, up=KIND_UP, colours=64), pavilion=dict(fn=pavilion, up=170), lamp=dict(fn=lamp), pond=dict(fn=pond, side=170), cart=dict(fn=cart, side=170), haystack=dict(fn=haystack), herostone=dict(fn=herostone), cow=dict(fn=cow), cow_b=dict(fn=lambda: cow(True)), cow2=dict(fn=cow2), cow2_b=dict(fn=lambda: cow2(True)), cow3=dict(fn=cow3), cow3_b=dict(fn=lambda: cow3(True)),
+            peafan=dict(fn=lambda: peacocks(False, True), up=150), peafan_b=dict(fn=lambda: peacocks(True, True), up=150),
             buffalo=dict(fn=buffalo, flat=True), buffalo_b=dict(fn=lambda: buffalo(True), flat=True), peacocks=dict(fn=peacocks, side=200), peacocks_b=dict(fn=lambda: peacocks(True), side=200), banana=dict(fn=banana, up=170))
 if __name__ == '__main__': run({k: dict(T, **v) for k, v in KIND.items()})

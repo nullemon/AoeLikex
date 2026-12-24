@@ -45,6 +45,9 @@ def bank(cx, cy, mask, top=.34, n=30):
             if q < .30 and rnd.random() < .62: c = [v * rnd.uniform(.8, 1.1) for v in rnd.choice(gr)]
             C.append(c)
     F = [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(n) for j in range(n)]; F = [f for f in F if max(V[k][2] for k in f) > 0]
+    for E in ([j for j in range(n + 1)], [n * (n + 1) + j for j in range(n + 1)], [i * (n + 1) for i in range(n + 1)], [i * (n + 1) + n for i in range(n + 1)]):      # the cut ends
+        for p, q in zip(E, E[1:]):
+            if max(V[p][2], V[q][2]) > .02: k = len(V); V += [(V[p][0], V[p][1], -.03), (V[q][0], V[q][1], -.03)]; C += [[v * .8 for v in e1]] * 2; F.append((p, q, k + 1, k))
     mesh(V, F, mat('#ffffff', 1, vcol=True, noise=.28, scale=9, bump=.5), cols=C)
     for _ in range(46):       # tufts of grass at the foot, clods higher up
         x, y = rnd.uniform(-.5, .5), rnd.uniform(-.5, .5); d = min([math.hypot(x, y)] + [math.hypot(x - a * max(0, x * a + y * b), y - b * max(0, x * a + y * b)) for a, b in W])

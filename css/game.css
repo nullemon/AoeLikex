@@ -82,7 +82,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 /* ---------- what a battle asks of you */
 #tasks { position: absolute; left: 10px; top: 66px; max-width: 236px; padding: 12px 6px 2px; font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
 .march #tasks { top: 20px; }
-#tasks::after, .tale::after, .letter::after { content: ''; position: absolute; left: -10px; right: -10px; top: -12px; height: 19px; background: url(../assets/ui/cover.png) 50% 0 / 83px 19px repeat-x; pointer-events: none; }
+#tasks::after, .tale::after { content: ''; position: absolute; left: -10px; right: -10px; top: -12px; height: 19px; background: url(../assets/ui/cover.png) 50% 0 / 83px 19px repeat-x; pointer-events: none; }
 #tasks b { display: block; color: var(--madder); font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 22px; }
 
 /* ---------- the name of a new age */
@@ -151,7 +151,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .cmd.plate > img { object-fit: contain; }
 .cmd span { position: absolute; left: -2px; right: -2px; top: 100%; height: 30px; display: flex; flex-direction: column; justify-content: center; gap: 1px; font-size: 12.5px; line-height: 12.5px; color: var(--ink); pointer-events: none; }
 .cmd span:has(.cost) { white-space: nowrap; }
-.cmd .cost { font-size: 12px; line-height: 13px; justify-content: center; gap: 3px; }
+.cmd .cost { font-size: 12px; line-height: 13px; justify-content: center; gap: 2px; } .cmd:not(.wide) .cost i { padding-right: 11px; background-size: 11px 11px; letter-spacing: -.3px; }
 .cmd.poor > img { filter: grayscale(.75) brightness(.75); }
 .cmd.wide { grid-column: span 2; } .cmd.vast { grid-column: span 3; } .cmd.wide > img { object-position: 50% 32%; }
 .cmd.danger span { color: var(--madder); }
@@ -164,6 +164,8 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .lintel::after { content: ''; position: absolute; left: var(--post); right: var(--post); top: 100%; height: 42px; background: url(../assets/ui/garland.png) 50% 0 / 96px 42px repeat-x; }
 .pillar { position: absolute; left: 26px; top: calc(var(--beam) + 6px); bottom: 0; width: var(--post); background: url(../assets/ui/post.png) 0 88px / 100% auto repeat-y; }
 .pillar::before { content: ''; position: absolute; left: -30px; width: 132px; top: 0; height: 92px; background: url(../assets/ui/capital.png) 0 0 / 100% 100%; }
+.pillar::after { content: ''; position: absolute; left: -30px; width: 132px; bottom: 14px; height: 92px; background: url(../assets/ui/base.png) 0 0 / 100% 100%; }
+.step { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: url(../assets/ui/step.png) 50% 0 / 96px 22px repeat-x; }
 .pillar.right { left: auto; right: 26px; }
 h1 { position: absolute; left: 50%; top: 2px; translate: -50% 0; margin: 0; min-width: 420px; height: 122px; border: 14px solid transparent; border-image: url(../assets/ui/plaque.png) 28 fill / 14px stretch; display: grid; place-items: center; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1; color: #f0c878; white-space: nowrap; z-index: 1; }
 h1 img { display: block; height: 96px; }
@@ -184,7 +186,14 @@ h1 img { display: block; height: 96px; }
 .tale .when { color: var(--madder); font-weight: 700; margin-bottom: 4px; }
 .row { display: flex; gap: 5px; }
 .row button { flex: 1; height: 46px; font-size: 16px; }
+.ages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ages .cmd { height: 112px; } .ages .cmd span { font-family: var(--display); font-size: 18px; line-height: 20px; }
+.ages .cmd > img { object-position: 50% 30%; } .ages .cmd[aria-pressed="true"] { border-image-source: url(../assets/ui/seal_on.png); } .ages .cmd:not([aria-pressed="true"]) > img { filter: brightness(.84) saturate(.85); }
+.foes button, .foes button:is(:hover, :active) { display: flex; align-items: center; justify-content: center; gap: 4px; height: 54px; padding: 0; border-width: 8px; border-image: url(../assets/ui/slip.png) 16 fill / 8px stretch !important; font-size: 16px; color: var(--ink); text-shadow: none; }
+.foes button[aria-pressed="true"] { border-image-source: url(../assets/ui/leaf_on.png) !important; color: #fff0cf; }
+.foes img { width: 52px; height: 52px; margin: -8px 0 -8px -10px; } .foes button:not([aria-pressed="true"]):hover img { translate: 0 -2px; }
 .primary { height: 60px; font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 30px; }
+#btn-start { height: 68px; font-size: 30px; } #btn-help { align-self: flex-end; min-height: 36px; padding: 0 10px; font-size: 14px; }
 .plain small { display: block; font-weight: 400; font-size: 13px; line-height: 14px; }
 .plain { min-height: 46px; padding: 0 8px; font-size: 16px; }
 #screen-start:has([data-play=""][aria-pressed="false"]) .ages { display: none; }
@@ -201,12 +210,13 @@ h1 img { display: block; height: 96px; }
 .closed .stack { display: grid; grid-template-columns: 1fr 1fr; } .closed .primary { grid-column: 1 / -1; margin-bottom: 4px; } .closed .plain { padding: 0; }
 .title { margin: 0 0 10px; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 40px; text-align: center; text-wrap: balance; color: #f4cf86; text-shadow: var(--cut), 0 2px #1f0d05; }
 .stack { display: flex; flex-direction: column; gap: 7px; }
-.letter { max-width: 520px; padding: 46px 22px 12px; }
-.letter::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 42px; background: url(../assets/ui/garland.png) 50% 0 / 96px 42px repeat-x; }
-.lost .letter::before { display: none; } .lost .letter { padding-top: 24px; }
+.letter { max-width: 520px; padding: 0 22px 12px; }
+.letter .title::after { content: ''; position: absolute; left: -8px; right: -8px; top: 84px; height: 42px; background: url(../assets/ui/garland.png) 50% 0 / 96px 42px repeat-x; }
+.lost .letter .title::after { display: none; }
 .letter .title { color: var(--madder); text-shadow: none; margin-bottom: 4px; }
 .title img { display: block; height: 58px; margin: 0 auto; }
-.letter .title::before { content: ''; display: block; height: 74px; margin-bottom: 6px; background: url(../assets/ui/t_victory.png) 50% 50% / auto 100% no-repeat; } .lost .letter .title::before { background-image: url(../assets/ui/t_defeat.png); }
+#screen-end { padding-top: 26px; }
+.letter .title::before { content: image-set(url(../assets/ui/t_victory.png) 3x); display: block; padding: 2px 0; line-height: 0; margin: -20px -48px 44px; border: 14px solid transparent; border-image: url(../assets/ui/plaque.png) 28 fill / 14px stretch; } .lost .letter .title::before { margin-bottom: 12px; } .lost .letter .title::before { content: image-set(url(../assets/ui/t_defeat.png) 3x); }
 .lede { font-size: 17px; line-height: 23px; margin: 0 0 10px; text-align: center; text-wrap: pretty; }
 .history { font-size: 15px; line-height: 20px; margin: 0 0 12px; color: var(--soft); } .history b { color: var(--madder); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 0 10px; text-align: center; }
@@ -215,7 +225,8 @@ h1 img { display: block; height: 96px; }
 
 /* ---------- middling windows */
 @media (max-width: 1240px) {
-  #panel { grid-template-columns: 378px minmax(0, 1fr) 270px; }
+  #panel { grid-template-columns: 378px minmax(0, 1fr) 270px; } #hint { bottom: calc(var(--hud-h) + 64px); }
+  #cmds { grid-template-columns: none; grid-template-rows: 75px 75px; grid-auto-flow: column; grid-auto-columns: 76px; overflow: auto hidden; overscroll-behavior: contain; } #cmds > .queue { grid-column: 1 / span 4; }
   #minibox { width: 270px; } .meta { width: 194px; } .group { width: 360px; } #zoom { bottom: calc(var(--hud-h) - 34px); }
 }
 @media (max-width: 900px) and (min-height: 521px) and (min-width: 561px) { .res { min-width: 84px; } .clock { display: none; } #panel { grid-template-columns: 178px minmax(0, 1fr) 236px; } #minibox { width: 236px; } .meta { display: none; } }
@@ -261,18 +272,20 @@ h1 img { display: block; height: 96px; }
   #hint { bottom: calc(var(--hud-h) + 56px); }
   #screen-start { --beam: 46px; --post: 26px; }
   .lintel { top: 4px; } .lintel::after { height: 30px; background-size: 68px 30px; }
-  .pillar { left: 2px; background-position: 0 0; } .pillar.right { right: 2px; } .pillar::before { display: none; }
+  .pillar { left: 2px; background-position: 0 0; } .pillar.right { right: 2px; } .pillar::before { display: none; } .pillar::after { width: 40px; height: 28px; left: -4px; }
   h1 { min-width: 230px; height: 62px; top: 0; border-width: 9px; border-image-width: 9px; font-size: 32px; } h1 img { height: 50px; }
   .court { left: 32px; right: 32px; width: auto; top: 88px; bottom: 6px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; }
   #battles { flex: 0 1 auto; min-height: 150px; width: 100%; } .order { width: 100%; flex: none; max-height: 72%; }
   #help { width: 100%; margin: 12px 0 auto; padding: 14px 4px 6px; } .taps, .keys { grid-template-columns: 108px 1fr; }
   .tale { font-size: 15px; line-height: 20px; } #start-lede { max-height: 160px; overflow-y: auto; scrollbar-width: none; }
   .row button { height: 44px; font-size: 14.5px; } .primary { height: 54px; }
+  .ages .cmd { height: 80px; } .foes button { height: 48px; font-size: 14.5px; gap: 1px; } .foes img { width: 42px; height: 42px; }
+  #btn-start { height: 56px; font-size: 25px; } #btn-help { min-height: 44px; justify-self: end; }
   .order { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .order > * { grid-column: 1 / -1; } #btn-continue { grid-column: 1; font-size: 13.5px; line-height: 16px; } #btn-help { grid-column: 2; font-size: 13.5px; line-height: 16px; } #btn-continue[hidden] ~ #btn-help { grid-column: 1 / -1; }
   .battle { min-height: 52px; } .battle img { width: 48px; height: 48px; } .battle b { font-size: 18px; line-height: 20px; }
   .closed { border-width: 26px; border-image-width: 26px; }
   #herald img { height: auto; width: 68vw; }
-  .letter { padding: 42px 8px 6px; } .stats { grid-template-columns: 1fr 1fr; }
+  .letter { padding: 0 8px 6px; } .letter .title::before { margin: -20px -16px 40px; } .stats { grid-template-columns: 1fr 1fr; }
 }
 /* on their side */
 @media (max-height: 520px) {
@@ -288,10 +301,10 @@ h1 img { display: block; height: 96px; }
   #quick { left: auto; right: 76px; top: 5px; bottom: auto; gap: 8px; }
   .quick b { right: -6px; top: -5px; }
   #toasts { top: 58px; max-width: 50vw; } #tasks { top: 52px; } .march #tasks { top: 14px; }
-  #hint { max-width: 60vw; }
+  #hint { max-width: 60vw; bottom: calc(var(--hud-h) + 6px); } .cmd { flex-basis: 76px; }
   #screen-start { --beam: 44px; --post: 40px; }
   .lintel { top: 3px; } .lintel::after { height: 25px; background-size: 57px 25px; }
-  .pillar { left: 8px; background-position: 0 50px; } .pillar.right { right: 8px; } .pillar::before { width: 74px; height: 52px; left: -17px; }
+  .pillar { left: 8px; background-position: 0 50px; } .pillar.right { right: 8px; } .pillar::before { width: 74px; height: 52px; left: -17px; } .pillar::after { width: 74px; height: 52px; left: -17px; bottom: 8px; } .step { height: 14px; background-size: 61px 14px; }
   h1 { min-width: 220px; height: 60px; top: 0; border-width: 9px; border-image-width: 9px; font-size: 32px; } h1 img { height: 48px; }
   .court { left: 88px; right: 88px; width: auto; top: 66px; bottom: 6px; grid-template-columns: 220px minmax(0, 1fr); gap: 10px; }
   #battles { margin-top: -10px; padding-top: 10px; max-height: calc(100% + 10px); }
@@ -299,12 +312,13 @@ h1 img { display: block; height: 96px; }
   .era h2 { margin: 2px 0 1px; font-size: 18px; line-height: 18px; }
   .order { gap: 5px; height: 100%; max-height: 100%; margin: 0; padding: 8px 0 0; display: flex; flex-flow: row wrap; align-content: flex-start; }
   .order > * { flex: 1 0 100%; }
-  .order .tale { display: flex; flex-direction: column; flex-shrink: 1; padding: 8px 6px 0; font-size: 14.5px; line-height: 18px; max-height: calc(100% - 107px); } #screen-start:has([data-play=""][aria-pressed="true"]) .order .tale { max-height: calc(100% - 156px); }
+  .order .tale { display: flex; flex-direction: column; flex-shrink: 1; padding: 8px 6px 0; font-size: 14.5px; line-height: 18px; max-height: calc(100% - 135px); } #screen-start:has([data-play=""][aria-pressed="true"]) .order .tale { max-height: calc(100% - 135px); }
   .tale .when { margin: 0; } #start-lede { overflow-y: auto; scrollbar-width: none; } .tale::after { height: 14px; background-size: 61px 14px; }
   .row button { height: 44px; font-size: 14px; } .primary { height: 46px; font-size: 21px; line-height: 24px; }
-  #btn-start { flex: 1.3 0 28%; } #btn-help, #btn-continue { flex: 1 0 28%; height: 46px; min-height: 0; padding: 0; font-size: 13.5px; line-height: 14px; } .plain small { font-size: 12px; line-height: 12px; } #loading { order: 9; }
+  .ages { flex: 1 0 48% !important; gap: 4px; } .ages .cmd { height: 72px; } .ages .cmd span { font-size: 15px; } .foes { flex: 1 0 48% !important; } .foes button { flex-direction: column; gap: 0; height: 72px; font-size: 13.5px; line-height: 14px; } .foes img { width: 48px; height: 48px; margin: -6px 0 0; }
+  #btn-start { flex: 2 0 40%; height: 48px; font-size: 24px; } #btn-continue { flex: 1 0 24%; } #btn-help { flex: 0 0 88px; } #btn-help, #btn-continue { height: 48px; min-height: 0; padding: 0; font-size: 13.5px; line-height: 14px; } .plain small { font-size: 12px; line-height: 12px; } #loading { order: 9; }
   .closed { max-width: 500px; border-width: 24px; border-image-width: 24px; padding: 4px 10px 6px; } .title { font-size: 26px; line-height: 30px; margin-bottom: 5px; }
-  .letter { max-width: 700px; padding: 34px 14px 6px; } .letter .title::before { height: 46px; margin: 0; } .title img { height: 38px; } .letter .lede { font-size: 15px; line-height: 19px; margin-bottom: 4px; } .history { font-size: 13.5px; line-height: 17px; margin-bottom: 6px; } .stats { margin-bottom: 4px; } .stats b { font-size: 19px; line-height: 21px; }
+  .letter { max-width: 700px; padding: 0 14px 4px; } .letter .title::before { content: image-set(url(../assets/ui/t_victory.png) 5x); margin: -14px 170px 4px; border-width: 8px; } .lost .letter .title::before { content: image-set(url(../assets/ui/t_defeat.png) 5x); } .lost .letter .title::before { margin-bottom: 4px; } .letter .title::after { display: none; } .title img { height: 38px; } .letter .lede { font-size: 15px; line-height: 19px; margin-bottom: 4px; } .history { font-size: 13.5px; line-height: 17px; margin-bottom: 6px; } .stats { margin-bottom: 4px; } .stats b { font-size: 19px; line-height: 21px; }
   #herald { top: 15%; } #herald img { height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

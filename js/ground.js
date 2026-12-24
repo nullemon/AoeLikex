@@ -123,7 +123,7 @@ function scatter(map, F, taken) {
     if (name) F.decor.push({ name, i, j, sx: Math.round((x - y) * HW), sy: Math.round((x + y) * HH) });
   }
   const steps = flora(map).marks.filter((m) => m.name === 'ghat'); // kept clear of reeds and lilies
-  F.decor = F.decor.filter((o) => !steps.some((m) => Math.abs(o.sx - (m.x - m.y) * HW) < 100 && Math.abs(o.sy - (m.x + m.y) * HH) < 42));
+  F.decor = F.decor.filter((o) => !steps.some((m) => Math.abs(o.sx - (m.x - m.y) * HW) < 108 && Math.abs(o.sy - (m.x + m.y) * HH + 14) < 62));
   for (const m of flora(map).marks) if (FLAT.has(m.name)) F.decor.push({ name: m.name, big: true, i: Math.floor(m.x), j: Math.floor(m.y), sx: Math.round((m.x - m.y) * HW), sy: Math.round((m.x + m.y) * HH) });
   F.decor.sort((a, b) => a.sy - b.sy); F.rapids.sort((a, b) => a.sy - b.sy);
 }
@@ -299,7 +299,12 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
     }
     ctx.drawImage(img, x, Math.round(y - m.ay * k), m.w * k, m.h * k);
   }
-  return makeFoam(near, pw, ph);
+  // no foam along the old bank where steps cover it: the steps have a waterline of their own
+  const steps = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h).map((o) => [(o.sx - x0 - 92) * dens, (o.sx - x0 + 92) * dens, (o.sy - y0 - 60) * dens, (o.sy - y0 + 26) * dens]);
+  if (!steps.length) return makeFoam(near, pw, ph);
+  const kept = [];
+  for (let n = 0; n < near.length; n += 4) { const x = near[n] % pw, y = Math.floor(near[n] / pw); if (!steps.some(([a, b, c, e]) => x > a && x < b && y > c && y < e)) kept.push(near[n], near[n + 1], near[n + 2], near[n + 3]); }
+  return makeFoam(kept, pw, ph);
 }
 
 // Loose tufts, leaves and pebbles, thickest where one kind of ground meets another: they break the edge up. The same for every piece they touch.

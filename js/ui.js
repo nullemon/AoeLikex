@@ -6,7 +6,7 @@ import { TREE_NAMES } from './flora.js';
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Elephant Stockade': 'Elephants', 'Archery Yard': 'Archery', 'Tower Elephant': 'Tower', 'Rajput Horseman': 'Rajput' };
+const BRIEF = { Storehouse: 'Stores', Watchtower: 'Tower', 'Elephant Stockade': 'Elephants', 'Archery Yard': 'Archery', 'Tower Elephant': 'Tower', 'Rajput Horseman': 'Rajput' };
 const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name);
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,6 +30,7 @@ export class UI {
     };
     this.el.cmds.addEventListener('pointerover', showHint);
     this.el.cmds.addEventListener('focusin', showHint);
+    this.el.cmds.addEventListener('wheel', (e) => { this.el.cmds.scrollLeft += e.deltaY; }, { passive: true });
     this.el.cmds.addEventListener('pointerout', () => this.tell(''));
     this.el.cmds.addEventListener('focusout', () => this.tell(''));
     $('tasks').addEventListener('click', () => { this.brief = !this.brief; this.dirty = true; });

@@ -50,6 +50,7 @@
   </div>
 
   <div id="screen-start" class="screen">
+    <div class="step" aria-hidden="true"></div>
     <div class="pillar" aria-hidden="true"></div><div class="pillar right" aria-hidden="true"></div>
     <div class="lintel" aria-hidden="true"></div>
     <h1><img src="assets/ui/title.png" alt="Age of India"></h1>
@@ -59,16 +60,13 @@
           <button type="button" class="battle" data-play="" aria-pressed="true"><img data-pic="building:town:0:1" alt=""><span><b>Open match</b>Build up and conquer</span></button>
         </div>
         <div class="era">
-          <h2>Age I</h2>
-          <button type="button" class="battle" data-play="hydaspes" aria-pressed="false"><img data-pic="unit:elephant:0" alt=""><span><b>The Hydaspes</b>326 BCE</span></button>
+          <button type="button" class="battle" data-play="hydaspes" aria-pressed="false"><img data-pic="unit:elephant:0" alt=""><span><b>The Hydaspes</b>Age I, 326 BCE</span></button>
         </div>
         <div class="era">
-          <h2>Age II</h2>
-          <button type="button" class="battle" data-play="kalinga" aria-pressed="false"><img data-pic="unit:guardsman:0" alt=""><span><b>Kalinga</b>261 BCE</span></button>
+          <button type="button" class="battle" data-play="kalinga" aria-pressed="false"><img data-pic="unit:guardsman:0" alt=""><span><b>Kalinga</b>Age II, 261 BCE</span></button>
         </div>
         <div class="era">
-          <h2>Age III</h2>
-          <button type="button" class="battle" data-play="tarain" aria-pressed="false"><img data-pic="unit:horseman:0" alt=""><span><b>First Tarain</b>1191 CE</span></button>
+          <button type="button" class="battle" data-play="tarain" aria-pressed="false"><img data-pic="unit:horseman:0" alt=""><span><b>First Tarain</b>Age III, 1191 CE</span></button>
         </div>
       </nav>
       <section class="order" aria-label="Chosen game">
@@ -76,20 +74,20 @@
           <p class="when" id="start-eyebrow">Ganges plain, 600 BCE</p>
           <p id="start-lede">Sixteen kingdoms want this plain. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is arming.</p>
         </div>
-        <div class="row ages" role="group" aria-label="Age to start in">
-          <button type="button" data-age="1" aria-pressed="true">Age I</button>
-          <button type="button" data-age="2" aria-pressed="false">Age II</button>
-          <button type="button" data-age="3" aria-pressed="false">Age III</button>
+        <div class="ages" role="group" aria-label="Age to start in">
+          <button type="button" class="cmd" data-age="1" aria-pressed="true"><img data-pic="building:town:0:1" alt=""><span>Age I</span></button>
+          <button type="button" class="cmd" data-age="2" aria-pressed="false"><img data-pic="building:town:0:2" alt=""><span>Age II</span></button>
+          <button type="button" class="cmd" data-age="3" aria-pressed="false"><img data-pic="building:town:0:3" alt=""><span>Age III</span></button>
         </div>
-        <div class="row" role="group" aria-label="Strength of the enemy">
-          <button type="button" data-diff="easy" aria-pressed="false">Easy</button>
-          <button type="button" data-diff="standard" aria-pressed="true">Standard</button>
-          <button type="button" data-diff="hard" aria-pressed="false">Hard</button>
+        <div class="row foes" role="group" aria-label="Strength of the enemy">
+          <button type="button" data-diff="easy" aria-pressed="false"><img src="assets/ui/i_foe1.png" alt=""><span>Easy</span></button>
+          <button type="button" data-diff="standard" aria-pressed="true"><img src="assets/ui/i_foe2.png" alt=""><span>Standard</span></button>
+          <button type="button" data-diff="hard" aria-pressed="false"><img src="assets/ui/i_foe3.png" alt=""><span>Hard</span></button>
         </div>
         <button id="btn-start" class="primary" type="button" disabled>Loading</button>
         <div id="loading"><div class="bar"><i id="load-bar"></i></div></div>
         <button id="btn-continue" class="plain" type="button" hidden></button>
-        <button id="btn-help" class="plain" type="button">Controls and look</button>
+        <button id="btn-help" class="plain" type="button">Controls</button>
       </section>
       <section id="help" class="tale" aria-label="Controls and look" hidden>
         <div class="lookpick"><button type="button" id="look-prev" class="arrow back" aria-label="Previous look"></button><span><small>Look of the land</small><output id="look-name">Classic</output></span><button type="button" id="look-next" class="arrow" aria-label="Next look"></button><select id="look" hidden></select></div>

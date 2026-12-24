@@ -173,7 +173,7 @@ def temple():
         for a, b in (((-L, holes[0]), (holes[1], L)) if holes else ((-L, L),)):
             c, hl = (a + b) / 2, (b - a) / 2; at = T3.P3(s, x, y)(c, 0, 0); X, Y = (hl, .10) if s == 'S' else (.10, hl)
             S.wall(at[0], at[1], X, Y, .05, hw, GR, .10, .26); S.course(at[0], at[1], X, Y, [(.04, hw), (.05, hw + .03), (.03, hw + .06)], PA, .30, .1); S.course(at[0], at[1], X, Y, [(.01, hw + .06), (.0, hw + .10), (-.05, hw + .135)], GR, .24, .12); p = T3.P3(s, at[0], at[1]); m = max(1, round(2 * hl / .52))
-            box(2 * X - .04, 2 * Y - .04, hw + .10, (at[0], at[1], (hw + .12) / 2), mat('#8f8575', 1, noise=.2, scale=8))
+            box(2 * X - .08, 2 * Y - .08, hw + .14, (at[0], at[1], (hw + .14) / 2 + .003), mat('#a89c88', 1, noise=.25, scale=8))
             for k in (range(m + 1) if s == 'S' else range(1, m)): S.lathe(*p(-hl + 2 * hl * k / m, 0, hw + .12), [(0, .07), (.03, .085), (.09, .07), (.13, .03), (.18, .005)], SA, 8)
             for k in range(m): S.add(*p(-hl + 2 * hl * (k + .5) / m, .11, .24), *T2.side(s, .07, .04, .38), GR)
     # gate in the front wall: low storeys under a wagon roof

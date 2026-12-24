@@ -182,6 +182,17 @@ def turn_i():
         q = [(.86 * math.cos(a), .86 * math.sin(a), -.1) for a in np.linspace(.35 + k * math.pi, 2.55 + k * math.pi, 12)]; m = lac('#b8301a'); tube([V(a) for a in q], .085, m, p, 8); d = (V(q[-1]) - V(q[-2])).normalized(); rod(V(q[-1]) - d * .06, V(q[-1]) + d * .36, .24, m, p, r2=.01, seg=12)
 
 
+def foe_i(n):
+    """One, two or three warriors' shields with their spears: how strong the enemy is."""
+    p = flat((-10, 10, 0)); st = mat('#c9d3dc', .25, .3, .08, 6); at = {1: ((0, 0, 1.),), 2: ((-.36, .1, .82), (.36, -.12, .82)), 3: ((0, .3, .72), (-.46, -.26, .72), (.46, -.26, .72))}[n]
+    for i, (x, y, k) in enumerate(at):
+        q = link(bpy.data.objects.new('f', None), p, (x, y, i * .22)); q.scale = (k,) * 3
+        for a in (28, -28)[:2 if n == 1 else 1 + (i == 0)]:
+            w = link(bpy.data.objects.new('w', None), q, (0, 0, -.2), (0, 0, a)); rod((0, -1.0, 0), (0, .86, 0), .05, plain('#b07a42'), w); mesh([(-.13, .86, 0), (0, .86, .06), (.13, .86, 0), (0, 1.26, 0), (0, .86, -.05)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, w, smooth=False)
+        c = ('#9c2014', '#b06a1c', '#7c1a12')[i]; loft([(-.08, .66, .66), (.04, .62, .62), (.16, .4, .4), (.2, .12, .12)], lac(c), q, seg=32); tube(ringpts(.65, .65, 0, n=32), .07, bronze(BRONZE_L), q, 8, True); ball(.15, bronze(BRONZE_L), q, (0, 0, .2), (1, 1, .8))
+        for j in range(8): a = j * math.pi / 4; ball(.05, bronze(BRONZE_L), q, (.4 * math.cos(a), .4 * math.sin(a), .17), seg=8)
+
+
 def dismiss_i():
     p = flat((-8, 8, 0)); head(p, -.12, .06, 1.02, '#8a6a52', '#8d8371', '#c9bfa8'); cross(link(bpy.data.objects.new('x', None), p, (.42, -.42, .6)), .56)
 
@@ -207,12 +218,12 @@ def box_i():
 
 # name: (model, units across the cell, height of the ground in the cell)
 ICONS = {'food': (food, 1.8, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 2.35, .5), 'build': (build_i, 2.0, .5),
-         'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'turn': (turn_i, 2.3, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5)}
+         'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'turn': (turn_i, 2.3, .5), 'foe1': (lambda: foe_i(1), 2.7, .5), 'foe2': (lambda: foe_i(2), 2.5, .5), 'foe3': (lambda: foe_i(3), 2.4, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5)}
 
 
 def icon(n):
     fn, across, gy = ICONS[n]; pa.INK = .4
-    for size, tag in ((88, ''), (48, '_s')) if n in ('food', 'wood', 'stone', 'iron', 'people') else ((88, ''),):
+    for size, tag in ((88, ''), (48, '_s')) if n in ('food', 'wood', 'stone', 'iron') else ((88, ''),):
         stage(size, size, size / across, size * gy); fn(); picture('i_' + n + tag, size, size, 56, shadow=True)
 
 

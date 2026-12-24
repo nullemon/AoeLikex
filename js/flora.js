@@ -63,14 +63,17 @@ export function flora(map) {
   const place = (name, n, r, from, to, gap, still, fit = () => true) => {
     for (let t = 0; t < 700 && n > 0; t++) { const x = 3.5 + Math.floor(rnd() * (N - 6)), y = 3.5 + Math.floor(rnd() * (N - 6)), d = home(x, y); if (d > from && d < to && off(x, y) > (name === 'pond' ? 4 : 1.3) && open(x, y, r) && far(x, y, gap) && fit(x, y)) { put(name, x, y, r, still); n--; } }
   };
-  const by = (f, r, lo, hi) => (x, y) => { const n = count(f, Math.floor(x), Math.floor(y), r); return n >= lo && n <= hi; }, edge = by(wood, 1, 0, 0), shade = by(wood, 2, 2, 9);
+  const by = (f, r, lo, hi) => (x, y) => { const n = count(f, Math.floor(x), Math.floor(y), r); return n >= lo && n <= hi; }, edge = by(wood, 1, 0, 0), seen = (x, y) => !count(wood, Math.floor(x) + 2, Math.floor(y) + 2, 1) && ![0, 1].some((q) => [1, 2, 3].some((p) => map.inside(x + p | 0, y + p + q | 0) && (wood[(y + p + q | 0) * N + (x + p | 0)] || wood[(y + p | 0) * N + Math.min(N - 1, x + p + q | 0)]))), shade = (x, y) => seen(x, y) && by(wood, 2, 1, 9)(x, y); // near a wood, but not hidden behind it
   // How far from the straight ways between the halls and the fords, where most people walk.
   const ways = map.starts.slice(0, 2).flatMap((s) => (map.land.fords || [-40, 0, 40]).map((f) => [s.x, s.y, (N + f) / 2, (N - f) / 2]));
   const off = (x, y) => Math.min(...ways.map(([a, b, c, d]) => { const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t); }));
   // Steps to the water, on the bank that faces us.
   for (const w of [-22, 22, -58, 56]) {
     for (let s = N - 12; s < N + 10; s++) { const i = Math.round((s + w) / 2), j = s - i; if (map.inside(i, j) && wet[j * N + i]) {
-      if (T[j * N + i] === T_WATER && !count(full, i, j, 2)) put('ghat', i + 0.05, j + 0.05, 1, true);
+      if (T[j * N + i] === T_WATER && open(i - 1.5, j - 1.5, 1) && open(i - 2.5, j - 0.5, 0) && open(i - 0.5, j - 2.5, 0)) {
+        const x = i + 0.05, y = j + 0.05; put('ghat', x, y, 2, true); // with a shelter and a lamp on its platform
+        marks.push({ name: 'pavilion', x: x - 1.87, y: y - 0.83, still: true }, { name: 'lamp', x: x - 0.60, y: y - 1.94, still: true });
+      }
       break;
     } }
   }
@@ -85,16 +88,20 @@ export function flora(map) {
     if (map.inside(x + w, y) && !taken[y * N + x + w]) put('haystack', x + w + 0.45, y + 0.5, 0, true);
   }
   place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
+  place('peafan', 4, 1, 8, 45, 9, false, shade);
   place('well', 4, 1, 8, 40, 12, true, edge);
   place('herostone', 3, 0, 14, 99, 12, true);
   place('cart', 3, 1, 8, 40, 9, true, edge);
   for (const m of marks.filter((o) => o.name === 'cart')) if (open(m.x + 1, m.y + 2, 0)) put('cow2', m.x + 0.6, m.y + 2.1, 0); // the ox rests by his cart
-  place('cow', 4, 1, 7, 30, 7, false, shade); place('cow2', 3, 1, 9, 40, 7, false, shade);
-  place('peacocks', 5, 0, 9, 99, 11, false, shade);
+  place('cow', 4, 1, 7, 30, 7, false, shade); place('cow2', 2, 1, 9, 40, 7, false, shade); place('cow3', 4, 1, 7, 40, 6, false, seen);
+  place('peacocks', 3, 0, 9, 99, 10, false, shade);
   // Buffalo lie in the river, near the bank and away from the fords.
   for (let t = 0, n = 0; t < 900 && n < 6; t++) {
     const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N), k = j * N + i, b = count(wet, i, j, 1);
-    if (T[k] === T_WATER && b >= 5 && b < 8 && !marks.some((m) => Math.hypot(m.x - i, m.y - j) < (n % 2 ? 1.6 : 5)) && !count(T.map((q) => (q === T_FORD ? 1 : 0)), i, j, 2)) { marks.push({ name: 'buffalo', x: i + 0.5, y: j + 0.5 }); n++; }
+    if (T[k] !== T_WATER || b < 6 || count(T.map((q) => (q === T_FORD ? 1 : 0)), i, j, 3)) continue;
+    let x = 0, y = 0, c = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) if (map.inside(i + p, j + q) && wet[(j + q) * N + i + p]) { x += i + p + 0.5; y += j + q + 0.5; c++; }
+    x /= c; y /= c; // well out in the stream
+    if (Math.min(x, y) > 3 && Math.max(x, y) < N - 3 && !marks.some((m) => Math.hypot(m.x - x, m.y - y) < (m.name === 'buffalo' && n % 2 ? 1.7 : 4))) { marks.push({ name: 'buffalo', x, y }); n++; }
   }
   marks.sort((a, b) => a.x + a.y - b.x - b.y);
   map.flora = { tree, marks, fields };

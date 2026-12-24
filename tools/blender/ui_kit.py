@@ -57,6 +57,38 @@ def goose(s, x, y, k, z=0., h=6., flip=False):
     for i in range(4): s.lay(s.poly(P([(60 - i * 3, 46 - i * 4), (40, 47 - i * 4), (10 + i * 3, 50 - i * 5), (34, 40 - i * 4), (56 - i * 3, 34 - i * 2)]), 4), 2.4, 4 * k, z + h * .82 - i * .5)
 
 
+def beast(s, kind, x, y, k, z=0., h=9., flip=False):
+    """Humped bull, trotting horse, deer or peacock in relief; x, y is the ground under its middle, k picture pixels per hundredth of its length."""
+    f = -1 if flip else 1; P = lambda pts: [(x + f * (a - 50) * k, y - b * k) for a, b in pts]
+    part = lambda pts, hh, r, zz, sub=5: s.lay(s.poly(P(pts), sub), h * hh, r * k, z + zz)
+    limb = lambda pts, w, zz, hh=.5, taper=.45: s.lay(s.line(P(pts), w * k, taper=taper), h * hh, w * k * .5, z + zz)
+    dot = lambda a, b, r: s.cut(s.disc(*P([(a, b)])[0], r * k), 1.8, 1)
+    if kind == 'bull':
+        for q in ([(24, 40), (22, 22), (25, 2)], [(68, 40), (72, 22), (70, 2)]): limb(q, 11, 0, .4, .35)
+        part([(13, 38), (12, 56), (22, 63), (40, 60), (54, 63), (61, 77), (69, 66), (79, 60), (78, 44), (64, 31), (40, 30), (22, 32)], 1, 17, .5); limb([(18, 46), (17, 24), (15, 2)], 13, 2.4, .6, .4); limb([(61, 42), (60, 22), (61, 2)], 12, 2.4, .6, .4)
+        part([(72, 50), (81, 46), (82, 32), (75, 25), (68, 36)], .5, 5, 2); part([(74, 62), (84, 68), (92, 62), (101, 49), (97, 43), (87, 47), (77, 45)], .95, 9, 2.6); limb([(84, 66), (80, 76), (86, 88)], 5, 5, .5, .7); limb([(88, 65), (91, 76), (98, 84)], 5, 4, .5, .7); limb([(80, 62), (72, 60), (67, 56)], 6, 6, .4, .3)
+        limb([(13, 58), (7, 46), (8, 26)], 3, 1, .3, 0); part([(5, 27), (11, 27), (10, 13), (7, 13)], .4, 3, 1); dot(89, 60, 1.7)
+        for a in (66, 70, 74, 78): s.lay(s.disc(*P([(a, 60 - (a - 66) * 1.5)])[0], 2.2 * k), 2, 1.5, z + h + 1)
+    elif kind == 'horse':
+        limb([(28, 46), (34, 28), (26, 14), (24, 2)], 9, 0, .4); limb([(66, 48), (74, 30), (70, 16), (72, 2)], 9, 0, .4)
+        part([(15, 44), (14, 58), (26, 66), (44, 61), (60, 63), (72, 61), (74, 46), (62, 37), (42, 36), (26, 37)], 1, 14, .5); limb([(22, 50), (16, 30), (8, 18), (12, 3)], 11, 2.4, .6); limb([(66, 48), (84, 44), (84, 26)], 10, 2.4, .6)
+        part([(60, 60), (72, 86), (81, 93), (90, 84), (84, 70), (75, 47)], .85, 10, 1.6); part([(78, 90), (83, 97), (91, 89), (101, 74), (96, 68), (87, 74), (80, 78)], .9, 7, 3.2); limb([(82, 95), (83, 103)], 4.5, 4, .4)
+        for i in range(6): limb([(80 - i * 3.6, 95 - i * 6), (73 - i * 3.6, 90 - i * 6), (69 - i * 3.2, 82 - i * 6)], 5, 5, .4)
+        for i in range(3): limb([(16, 60 - i * 2), (4 - i * 2, 56 - i * 3), (0 + i * 3, 34 - i * 3)], 6, 1 + i, .4, .5)
+        part([(38, 64), (56, 65), (57, 44), (40, 42)], .3, 3, h * .85, 0); dot(89, 84, 1.7); s.cut(s.line(P([(98, 71), (84, 77), (80, 88)]), 1.2 * k, 0), 1.4, .7)
+    elif kind == 'deer':
+        for q in ([(26, 48), (32, 28), (28, 2)], [(62, 50), (68, 28), (64, 2)]): limb(q, 7, 0, .4, .55)
+        part([(16, 46), (15, 58), (26, 65), (44, 62), (60, 65), (69, 60), (68, 50), (56, 44), (36, 42)], 1, 12, .5); limb([(21, 50), (14, 30), (18, 2)], 8, 2.2, .55, .6); limb([(63, 52), (60, 28), (58, 2)], 8, 2.2, .55, .6)
+        limb([(63, 57), (71, 70), (75, 82)], 13, 1.6, .7, .4); part([(70, 82), (76, 90), (84, 88), (95, 79), (92, 75), (80, 76)], .8, 6, 3); limb([(75, 86), (65, 88)], 5, 4, .4, .5)
+        for q in ([(77, 88), (70, 100), (74, 114)], [(80, 88), (84, 102), (80, 116)], [(72, 100), (64, 107)], [(84, 102), (92, 108)]): limb(q, 3.4, 3, .4, .5)
+        part([(15, 60), (8, 62), (10, 52)], .4, 3, 1); dot(82, 84, 1.6); [s.cut(s.disc(*P([q])[0], 1.7 * k), 1.6, 1) for q in ((26, 57), (34, 54), (42, 57), (50, 54), (57, 57), (30, 49), (46, 49))]
+    else:                 # peacock with its train down
+        for i in range(7): t = i / 6; limb([(46, 42 - t * 8), (10, 40 - t * 22), (-30 - 8 * t, 26 - t * 24)], 7, .3 * i, .4, .1); s.lay(s.disc(*P([(-30 - 8 * t, 26 - t * 24)])[0], 5 * k), 4, 4 * k, z + 2); dot(-30 - 8 * t, 26 - t * 24, 2)
+        for q in ([(56, 32), (54, 14), (56, 2), (66, 1)], [(62, 32), (66, 14), (66, 2), (76, 1)]): limb(q, 4, 0, .4, .2)
+        part([(34, 46), (48, 26), (62, 24), (74, 38), (74, 52), (62, 56)], 1, 13, 1); limb([(68, 44), (80, 62), (77, 82), (82, 95)], 13, 1.6, .8, .5); s.lay(s.disc(*P([(83, 96)])[0], 7 * k, 6 * k), h * .7, 5 * k, z + 2.4); part([(88, 100), (100, 94), (89, 92)], .35, 2, 2, 0); dot(85, 97, 1.7)
+        for a in (72, 80, 88): limb([(82, 100), (a, 116)], 1.8, 2, .3, 0); s.lay(s.disc(*P([(a, 117)])[0], 2.6 * k), 3, 2, z + 2)
+
+
 # ------------------------------------------------------------------ the railing
 def coping(age):
     """Top beam of the railing: merlons, a creeper whose bends hold different things, and the net of bells. 32 screen px high, 192 long."""
@@ -217,13 +249,13 @@ def badge():
 
 
 # ------------------------------------------------------------------ palm leaf: what is read
-def fibre(s): s.expo = .56; return 1 + .035 * s.noise(90, 1.1, seed=3) + .03 * s.noise(140, 3, seed=9) + .06 * s.noise(26, 14, seed=4)
+def fibre(s): s.expo = .56; return 1 + .02 * s.noise(90, 1.6, seed=3) + .03 * s.noise(140, 3, seed=9) + .06 * s.noise(26, 14, seed=4)
 
 
 def leaf_ground():
     """Surface of the leaf, 256 x 96 screen px, repeats both ways."""
-    L, T, M = 512, 192, 24; s = Slab(L, T + 2 * M, L, M, seed=2); s.H = .35 * s.noise(110, 1.4, seed=3)
-    a = np.array(lin(LEAF)) * fibre(s)[..., None]; spot = smooth((s.noise(3, seed=20) - 2.4) * 2)[..., None]; a = a * (1 - .5 * spot); s.H -= 1.2 * np.exp(-((s.y - M - 96) / 1.3) ** 2)
+    L, T, M = 512, 192, 24; s = Slab(L, T + 2 * M, L, M, seed=2); s.H = .1 * s.noise(110, 2.2, seed=3)
+    a = np.array(lin(LEAF)) * fibre(s)[..., None]; spot = smooth((s.noise(3, seed=20) - 2.4) * 2)[..., None]; a = a * (1 - .5 * spot); s.H -= .5 * np.exp(-((s.y - M - 96) / 1.6) ** 2)
     b = np.roll(a, -T * K, 0); f = np.clip((s.y - T) / (2 * M), 0, 1)[..., None]; s.C = a * (1 - f) + np.roll(a, T * K, 0) * f * 0 + a * f; s.render('leafbg', 32, .75, crop=(M, M, L, T), solid=True)
 
 
@@ -231,7 +263,7 @@ def leaf(name, c, ends, cord='#8a2418', hole=True):
     """A strip cut from the leaf: torn, darkened edge, and at each end a hole with its cord. 120 x 40 screen px, borders 8, 22."""
     W, H = 240, 80; s = Slab(W, H, seed=12, z=-8); x, y = s.x, s.y; t = lambda v, k: .9 * np.sin(v / 13 + k) + .6 * np.sin(v / 5.1 + 2.3 * k); g = s.noise(2.4, seed=21) * .55
     ed = np.minimum(np.minimum(x - 3 + g + t(y, 1), W - 3 - x + g + t(y, 2)), np.minimum(y - 2.5 + g * .7 + t(x, 3) * .7, H - 2.5 - y + g * .7 + t(x, 4) * .7)); ed = np.minimum(ed, (np.minimum(np.minimum(x + y, W - x + y), np.minimum(x + H - y, W - x + H - y)) - 9) * .8); s.A = ed > 0
-    s.H = np.where(s.A, 2.4 * smooth(ed / 3) + .35 * s.noise(110, 1.4, seed=3), s.H); s.C = np.array(lin(c)) * fibre(s)[..., None]; burn = np.clip(1 - ed / 7, 0, 1)[..., None] ** 1.6; s.C = s.C * (1 - .7 * burn) + np.array(lin('#3d200c')) * .7 * burn
+    s.H = np.where(s.A, 2.4 * smooth(ed / 3) + .16 * s.noise(110, 1.8, seed=3), s.H); s.C = np.array(lin(c)) * fibre(s)[..., None]; burn = np.clip(1 - ed / 7, 0, 1)[..., None] ** 1.6; s.C = s.C * (1 - .7 * burn) + np.array(lin('#3d200c')) * .7 * burn
     if ends: q = smooth((26 + g * 2 - np.minimum(x, W - x)) / 2)[..., None]; s.C = s.C * (1 - q) + np.array(lin(ends)) * fibre(s)[..., None] * q
     if hole:
         for px in (24, W - 24):
@@ -293,8 +325,8 @@ def garland():
 
 # ------------------------------------------------------------------ the gate on the title screen
 def beam():
-    """Cross-beam of the gate: a royal march, elephants and geese between trees in railings. 384 screen px a repeat, 76 high."""
-    L, T, M = 768, 152, 30; s = Slab(L, T, L, M, seed=21); y = s.y; s.H[:] = 3; s.flat((y > 14) & (y < 122), -7)
+    """Cross-beam of the gate: a walk through the royal park, every animal with its own gait, between trees in their railings. 768 screen px a repeat, 76 high."""
+    L, T, M = 1536, 152, 30; s = Slab(L, T, L, M, seed=21); y = s.y; s.H[:] = 3; s.flat((y > 14) & (y < 122), -7)
     s.lay((y > -9) & (y < 13), 5, 6, 2); s.lay((y > 122) & (y < 134), 5, 6, 2); s.lay((y > 136) & (y < 170), 3, 4, 0)
     for i in range(-3, L // 24 + 4): x = i * 24; s.leafy(x, 135, -90, 17, 19, 4, 2); s.leafy(x + 12, 136, -90, 12, 10, 3, 0); s.lay(s.disc(x, 6.5, 3.6), 4, 3.5, 5)
     def tree(x, kind):
@@ -308,10 +340,10 @@ def beam():
         for q in (-15, 0, 15): s.lay(s.rect(x + q - 3, 92, x + q + 3, 121), 3, 2.5, 0)
         for q in (98, 109): s.lay(s.rect(x - 20, q - 3, x + 20, q + 3), 2.5, 2.5, -1)
     for o in (-L, 0, L):
-        tree(o + 26, 1); elephant(s, o + 134, 120, 1.18, -7, 13, trunk='down'); tree(o + 222, 2); elephant(s, o + 322, 120, 1.05, -7, 12, trunk='up'); tree(o + 414, 1)
-        for i in range(3): goose(s, o + 474 + i * 45, 120, .56, -7, 9)
-        tree(o + 606, 2); elephant(s, o + 698, 120, .98, -7, 12, trunk='curl')
-    stone(s, 2); s.C[s.H < -6.2] *= .5; s.render('beam', 96, solid=True)
+        tree(o + 26, 1); elephant(s, o + 132, 120, 1.2, -7, 13, trunk='down'); elephant(s, o + 236, 120, .62, -7, 9, trunk='up'); tree(o + 306, 2); beast(s, 'bull', o + 394, 120, .98, -7, 11); tree(o + 480, 1)
+        beast(s, 'deer', o + 552, 120, .78, -7, 9, True); beast(s, 'deer', o + 636, 120, .84, -7, 9); tree(o + 712, 2); beast(s, 'horse', o + 806, 120, .94, -7, 11); tree(o + 900, 1); beast(s, 'peacock', o + 1010, 120, .84, -7, 9)
+        elephant(s, o + 1150, 120, 1.12, -7, 13, trunk='up'); tree(o + 1246, 2); [goose(s, o + 1306 + i * 47, 120, (.6, .52, .56)[i], -7, 9) for i in range(3)]; tree(o + 1466, 1)
+    stone(s, 2); s.C[s.H < -6.2] *= .5; s.render('beam', 64, solid=True)
 
 
 def volute():
@@ -342,6 +374,26 @@ def capital():
     for i in range(10): s.leafy(44 + i * 19.6, 182, 90, 22, 20, 4, 0)
     z0 = s.H.copy(); bell = s.poly([(70, 20), (194, 20), (186, 160), (78, 160)]); s.lay(bell, 8, 12, -16); elephant(s, 90, 158, 1.72, -14, 19, True, 'curl'); elephant(s, 174, 158, 1.72, -14, 19, False, 'curl'); s.lay(s.rect(122, 20, 142, 158), 5, 6, -2)
     s.A = nd.binary_opening(s.H > -23, iterations=2); stone(s, 2); s.render('capital', 92)
+
+
+def base():
+    """Foot of the pillar: a full pot with leaves over its rim, on a stepped slab. 132 x 92 screen px."""
+    W, H = 264, 184; s = Slab(W, H, seed=26, z=-24); c = 132
+    for i, (w, y0, y1) in enumerate(((262, 154, 184), (222, 128, 156), (182, 108, 130))): M = s.rect(c - w / 2, y0, c + w / 2, y1, 4); s.lay(M, 7, 6, -4 - i * 3)
+    for i in range(12): s.lotus(11 + i * 22, 169, 9.5, 2, 8, 4) if i % 2 else s.lay(s.poly([(11 + i * 22 - 9, 169), (11 + i * 22, 160), (11 + i * 22 + 9, 169), (11 + i * 22, 178)]), 4, 4, 2)
+    s.lay(s.poly([(c - 34, 34), (c + 34, 34), (c + 58, 50), (c + 80, 72), (c + 70, 98), (c + 44, 112), (c - 44, 112), (c - 70, 98), (c - 80, 72), (c - 58, 50)], 5), 24, 46, -10)
+    s.lay(s.rect(c - 50, 26, c + 50, 40, 6), 9, 6, 2); s.lay(s.rect(c - 72, 0, c + 72, 28), 5, 5, -12)
+    for i in range(16): s.lay(s.disc(c - 71 + i * 9.5, 73 + 5 * math.sin(math.pi * i / 15), 4), 5, 4, 8 if 2 < i < 13 else 1)
+    for q in (-1, 1): s.leafy(c + q * 44, 36, -90 - q * -38, 52, 26, 6, 4, q * 5); s.leafy(c + q * 22, 38, -90 - q * -14, 32, 20, 5, 9, q * 2)
+    s.leafy(c, 38, -90, 34, 20, 5, 11)
+    s.A = nd.binary_opening(s.H > -23, iterations=2); stone(s, 2); s.render('base', 80)
+
+
+def step():
+    """Doorstep the gate stands on. 96 screen px a repeat, 22 high."""
+    L, T, M = 192, 44, 24; s = Slab(L, T, L, M, seed=29); s.H = 5 - 8 * smooth((s.y - 12) / 3) ; s.lay(s.y < 13, 3, 4, 4)
+    for i in range(-2, 11): s.leafy(i * 24, 42, 90, 26, 20, 5, -3); s.leafy(i * 24 + 12, 44, 90, 20, 12, 3, -4)
+    stone(s, 2); s.render('step', 48, solid=True)
 
 
 def plaque():
@@ -420,7 +472,7 @@ def arrow():
 
 PARTS = {'chosen': lambda: leaf('leaf_on', '#8a2012', None, hole=False), 'cord': cord, 'cordv': cord_down, 'cursors': lambda: [cursor(n) for n in ('arrow', 'attack', 'gather', 'build')], 'next': arrow, 'plate': lambda: plate('btn', COPPER, COPPER_L), 'prime': lambda: plate('prime', '#96190c', COPPER_L), 'seal': seal, 'slot': slot, 'medal': medal, 'badge': badge, 'leafbg': leaf_ground,
          'leaf': lambda: leaf('leaf', LEAF, None), 'alarm': lambda: leaf('leaf_red', LEAF, '#8e1f12'), 'slip': lambda: leaf('slip', LEAF, None, hole=False), 'cover': cover, 'bars': bars, 'focus': focus, 'garland': garland,
-         'beam': beam, 'volute': volute, 'post': post, 'capital': capital, 'plaque': plaque, 'door': door, 'gate': gate, 'sheet': tablet, 'shade': shade}
+         'beam': beam, 'volute': volute, 'post': post, 'capital': capital, 'base': base, 'step': step, 'plaque': plaque, 'door': door, 'gate': gate, 'sheet': tablet, 'shade': shade}
 for a_ in (1, 2, 3):
     for n_, f_ in (('coping', coping), ('railing', railing), ('niche', niche), ('mini', mapframe)): PARTS['%s%d' % (n_, a_)] = lambda a=a_, f=f_: f(a)
 
