@@ -73,3 +73,4 @@ DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land 
 DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land grass
 DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land forest
 DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land sand
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land riverbed
