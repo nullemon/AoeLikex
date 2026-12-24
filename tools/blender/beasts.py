@@ -67,7 +67,7 @@ CATTLE = dict(
     fr=(.120, .100, .068, .042, .042), hr=(.165, .080, .048, .044),
     spine=((.0, .80), (.03, .84), (-.22, .85)), waist=(.02, .17, -.10, -.29),
     neck=((.290, .830), (.405, .880), (.510, .930)), poll=(.612, .978), dock=(-.548, .892), taill=.62, tailn=4,
-    trunk=[(-.560, .835, .040, .050), (-.538, .840, .105, .098), (-.470, .838, .165, .140), (-.360, .832, .200, .164), (-.220, .786, .212, .206), (-.040, .738, .234, .258),
+    trunk=[(-.560, .835, .040, .050), (-.538, .840, .105, .098), (-.470, .838, .165, .140), (-.360, .818, .200, .180), (-.220, .772, .214, .226), (-.040, .738, .234, .258),
            (.130, .720, .224, .272), (.260, .722, .190, .264), (.350, .725, .150, .225), (.425, .715, .104, .165), (.462, .705, .048, .085)],
     throat=[(.170, .850, .100, .165), (.300, .850, .112, .192), (.410, .888, .100, .170), (.510, .932, .087, .144), (.585, .962, .077, .118), (.622, .990, .064, .082)],
     folds=[[(.612, .812, .015, .042), (.585, .755, .019, .090), (.545, .680, .022, .140), (.492, .592, .024, .152), (.425, .512, .026, .125), (.335, .445, .026, .080), (.225, .430, .022, .032)]],      # the dewlap, from the chin to between the forelegs
@@ -92,7 +92,9 @@ UDDER = [(-.250, .490, .095, .092, .074, 8)]
 
 def kind(S, hump=0, more=(), fine=1., **k):
     """Another animal of the same build. hump: how high it stands over the back; fine: how thick legs, barrel and head are."""
-    T = {**S, **k}; h = hump; T['ridge'] = S['ridge'] + list(more) + ([(.215, .985 + .20 * h, .205, .060 + .12 * h, .055 + .26 * h, -16), (.175, .990 + .46 * h, .155, .058 + .13 * h, .050 + .46 * h, -20), (.140, .995 + .70 * h, .105, .048 + .12 * h, .040 + .32 * h, -24), (.030, .965 + .10 * h, .150, .050, .045 + .12 * h, 12)] if h else [])
+    T = {**S, **k}; h = hump; T['ridge'] = S['ridge'] + list(more); w = .058 + .27 * h
+    # it grows out of the shoulders: broad below, rising slowly from the neck, steeper behind
+    if h: T['folds'] = S['folds'] + [[(x, .900, w * a, b + c * h) for x, a, b, c in ((.470, .55, .070, .0), (.390, .80, .098, .24), (.310, .98, .110, .58), (.230, 1.08, .115, .90), (.155, 1.10, .115, 1.10), (.092, 1.05, .114, 1.14), (.040, .97, .110, .88), (-.008, .90, .104, .38), (-.060, .80, .098, .08), (-.150, .60, .085, .0))]]
     if fine != 1:
         for q in ('trunk', 'throat', 'foreleg', 'hindleg'): T[q] = [(a, b, c * fine, d * (fine if 'leg' in q else 1)) for a, b, c, d in S[q]]
         T['muscles'] = [(a, b * (.4 + .6 * fine), c, d, e * fine, g, h_) for a, b, c, d, e, g, h_ in S['muscles']]; T['skull'] = [(a, b, c, d * (.5 + .5 * fine)) for a, b, c, d in S['skull']]
@@ -102,6 +104,13 @@ def kind(S, hump=0, more=(), fine=1., **k):
 SHORT = dict(CATTLE['antler'], size=.8, beam=[(0, 0, 0), (.002, .055, .012), (-.012, .105, .045), (.004, .125, .105), (.040, .110, .155)], thick=(.0360, .0330, .0270, .0190, .0060))
 KINDS = {'chital': CHITAL, 'cow_a': kind(CATTLE, .085, UDDER, .90), 'cow_b': kind(CATTLE, .075, UDDER, .92, tall=.73, antler=SHORT, coat='red'), 'cow_c': kind(CATTLE, .085, UDDER, .90, tall=.75, coat='pied'),
          'ox': kind(CATTLE, .195, tall=.90, px=(400, 340, 182, 222), antler=LYRE, coat='white')}
+# the hind: smaller and finer than the stag, no antlers, a slender neck, larger ears, a fuller belly
+HIND = kind(CHITAL, 0, (), .92, tall=.565, vox=.0070, px=(240, 220, 112, 128), coat='hind', antler=None, nr=(.090, .072, .060), hr_=.062, ear=dict(CHITAL['ear'], at=(-.004, .012, .043), to=(-.66, .30, .70), long=.262, wide=.068))
+HIND['throat'] = [(.150, .815, .070, .160), (.262, .888, .058, .134), (.362, 1.002, .046, .096), (.440, 1.112, .040, .076), (.500, 1.208, .038, .064), (.530, 1.262, .035, .054)]
+HIND['trunk'] = [(x, z - (.008 if -.30 < x < .15 else 0), w, d + (.010 if -.30 < x < .15 else 0)) for x, z, w, d in HIND['trunk']]
+HIND['skull'] = [(a, b * .94, c * .90, d * .94) for a, b, c, d in HIND['skull']]; HIND['eye'] = (.098, .021, .0520, .0185); HIND['nostril'] = (.334, .008, .020)
+HIND['muscles'] = [(.240, .064, .805, .150, .032, .052, -58), (.310, .056, .705, .056, .032, .042, -35), *HIND['muscles'][2:3], (.300, .032, .690, .080, .038, .050, 70), *HIND['muscles'][4:6], (-.250, .076, .715, .135, .044, .080, -56), *HIND['muscles'][7:]]
+KINDS['hind'] = HIND
 KINDS['oxteam'] = dict(KINDS['ox'], px=(470, 400, 215, 250), team='ox')
 
 
@@ -270,12 +279,13 @@ COLOURS = {'chital': dict(coat=C_('#6d3d22'), lite=C_('#8c5d36'), dark=C_('#2b19
     'white': dict(coat=C_('#968e81'), lite=C_('#b3ab9d'), dark=C_('#322d28'), shade=.72, face=C_('#8b8377'), nose=C_('#171210'), ring=C_('#bdb4a5'), leg=C_('#9c9486'), skin=C_('#8a7063')),
     'red': dict(coat=C_('#5c301c'), lite=C_('#7c4b2e'), dark=C_('#2a160e'), shade=.55, face=C_('#532b1a'), nose=C_('#241511'), ring=C_('#b98a62'), leg=C_('#66381f'), skin=C_('#8c5f4c')),
     'pied': dict(coat=C_('#979080'), lite=C_('#aaa292'), dark=C_('#8b8172'), shade=.35, face=C_('#4d2817'), nose=C_('#1d1411'), ring=C_('#b7ad9b'), leg=C_('#958d7e'), skin=C_('#94705f'), patch=C_('#522a17'))}
+COLOURS['hind'] = dict(COLOURS['chital'], coat=C_('#74442a'), lite=C_('#96673f'), dark=C_('#3a2215'), neck=C_('#6d4329'), face=C_('#6c4e35'), tail=C_('#7f4a28'))
 for k_ in ('grey', 'white', 'red', 'pied'): q = COLOURS[k_]; q.update(tail=q['coat'] * .92, brush=C_('#1a1411'), ear=q['face'] * 1.15, earin=C_('#c49a86'), horn=C_('#6a6052'), tip=C_('#231c17'))
 
 
 def paint_chital(B, v, nn, hollow):
     """Rufous, darker along the back; white spots in loose rows; white throat, belly, inner legs and rump; a dark band over the muzzle."""
-    S, K = B.S, COLOURS['chital']; x, y, z = v.T; n = len(v); C = np.repeat(K['coat'][None], n, 0); mix = lambda t, c: C + (np.asarray(c) - C) * np.clip(t, 0, 1)[:, None]; A = np.array(S['trunk']); xx = np.clip(x, A[0, 0], A[-1, 0])
+    S, K = B.S, COLOURS[B.S['coat']]; x, y, z = v.T; n = len(v); C = np.repeat(K['coat'][None], n, 0); mix = lambda t, c: C + (np.asarray(c) - C) * np.clip(t, 0, 1)[:, None]; A = np.array(S['trunk']); xx = np.clip(x, A[0, 0], A[-1, 0])
     zc, hw, hd = (np.interp(xx, A[:, 0], A[:, k]) for k in (1, 2, 3)); up = (z - zc) / hd; legs = step(z, .66, .58)
     s = (v - np.array(B.onhead(0, 0))) @ np.array(B.HU); f = (v - np.array(B.onhead(0, 0))) @ np.array(B.HN); a, b = np.array(S['neck'][0]), np.array(S['poll']); ax = (b - a) / np.linalg.norm(b - a); along = (v[:, ::2] - a) @ ax; across = (v[:, ::2] - a) @ np.array((-ax[1], ax[0]))      # up the neck; behind it
     head = step(s, -.03, .01) * step(z, .98, 1.02); neck = step(along, -.02, .14) * (1 - head) * step(z, .80, .90) * step(x, .20, .28); trunk = (1 - head) * (1 - neck) * (1 - legs)
@@ -321,7 +331,7 @@ def paint_cattle(B, v, nn, hollow):
     C = mix(trunk * step(up, .10, -.75) * .75, K['lite']); C = mix(.16 * cloud + .06, K['lite'])
     if 'patch' in K:      # large clouds of colour with ragged edges; the head whole, with a blaze
         q = np.array([pn.noise(Vector((p[0] * 3.1 + 5.3, (p[1] + .4) * 2.6, p[2] * 3.0 + 2.1))) for p in v]) + .05 * hair; pat = np.maximum(step(q, .06, .10), step(along, .19, .23)) * (1 - legs * .8); C = mix(pat * (1 - head), K['patch'])
-    sh = K['shade']; hump = step(np.hypot((x - .17) / .24, (z - 1.10) / .19), 1.15, .60); quarter = step(np.hypot((x + .43) / .20, (z - .78) / .26), 1.15, .45); fore_ = step(np.hypot((x - .31) / .17, (z - .74) / .24), 1.2, .5)
+    sh = K['shade']; hump = step(np.hypot((x - .13) / .24, (z - 1.10) / .19), 1.15, .60); quarter = step(np.hypot((x + .43) / .20, (z - .78) / .26), 1.15, .45); fore_ = step(np.hypot((x - .31) / .17, (z - .74) / .24), 1.2, .5)
     dew = step(B.loose, .10, .55) * (1 - head)
     C = mix(sh * np.clip(neck * (.80 + .3 * cloud) * (1 - .6 * dew) + hump * 1.0 + quarter * (.42 + .4 * cloud) + fore_ * (.34 + .4 * cloud), 0, .95), K['dark']); C = mix(trunk * step(up, .82, 1.0) * step(abs(y), .06, .02) * .35 * sh / .6, K['dark'])
     C = mix(legs * .8, K['leg']); inner = np.where(y > 0, -nn[:, 1], nn[:, 1]); C = mix(legs * step(inner, .2, .8) * .55, K['lite'])
@@ -336,7 +346,7 @@ def paint_cattle(B, v, nn, hollow):
     C *= (1 + .10 * hair)[:, None]; C *= np.clip(1 - hollow * 85, .42, 1.30)[:, None]; C = mix(step(z, S['hoof'][2] - .002, S['hoof'][2] - .010), K['nose'] * 1.3); return np.clip(C, 0, 1)
 
 
-PAINT = {'chital': paint_chital, **dict.fromkeys(('grey', 'white', 'red', 'pied'), paint_cattle)}
+PAINT = {'chital': paint_chital, 'hind': paint_chital, **dict.fromkeys(('grey', 'white', 'red', 'pied'), paint_cattle)}
 
 
 
