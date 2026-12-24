@@ -104,10 +104,27 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 
 - **Villagers' sheets:** never run `pixel_art.py ... sheet:villager` or `sheet:villagerw` again: it would drop the hunting movements. Use `moves_villager.py <folder r> add:<who>:<folder with the bow frames>`.
 
+- **Towers and halls** (`reach`, `volley` in `js/data.js`): range from the walls 7, 7.5, 8, 9 tiles for a tower by age, arrows 1, 2, 2, 3. The ring of marigolds (`reach()` in `js/bits.js`) shows it when a tower is chosen or about to be placed.
+- **Battles of a campaign** (as in `js/missions/pratap.js`): land options `grow, earth, keep, starts, roads, soil, woods`; tasks `{text, bar, bad}`; buttons through `acts`/`act`; `hunt(want, within)` and `leave` in `js/missions/kit.js`; `flees` as a number, `unarmed`, and `sight` for stand-in pictures. Tests `tools/tests/pratap*.`
+
+- **Owner's wish, 24 December:** the town ages. Algae and moss grow on walls minute by minute, a little on houses too (`js/weathering.js`); weather with rain and storm (`js/weather.js`): water runs off roofs, small puddles one can walk through, seen on land and buildings but never hiding the people. Only looks, no influence on play.
+
+## Sounds (recorded, December 2026)
+- `python3 tools/sound/install.py <folder with effects/ and music/>` puts recorded takes into `assets/sound` and pieces into `assets/music`, measures them and writes `js/takes.js` and `pieces.json`. Sources and licences: `docs/sound-sources.md`. Only public domain or CC0.
+- `js/audio.js`: `LEVEL` says how loud each sound is in the game, whatever the file's own loudness; `BEDS` the soft backgrounds, which come and go. The sounds made in code stand in until a file is there; `death`, `ballhit`, `egret` and `kite` are always made in code.
+- `js/around.js`: what is heard around the things in view (village, market, fire, rain, thunder, horses, elephants, gates). `js/life.js`: wind, river, crickets, wild animals.
+- Effects are fetched when a match begins, animals when the first of their kind calls. Nothing of it on the start screen but the first piece of music.
+- Music (`js/music.js`): calm pieces by the age of the realm, in a campaign with the tune of its legend first (`TUNE`: a new campaign needs a line there, or its house); battle pieces take turns; `sign('age_kila')` plays a short signal over the music; after a chapter `chapter_won` or `chapter_lost`, then `story_calm` or `story_sad` (`SAD`).
+- **For the opening film and the credits:** `await app.music.film('intro', 'title')` plays the piece once and gives back the moment it begins on the clock `app.audio.ctx.currentTime` (null if sound or music is off); `'title'` is what follows. `app.music.film(null)` ends it and goes to the menu's music.
+- Nobody has judged these sounds by ear yet; levels were set by measuring.
+- Check: `node tools/tests/sound.cjs` (or `sound.cjs phone`) with the server running.
+
+- **Owner's verdict on the drafts, 24 December.** Start screen: composition good, but the graphics must be a lot better, "many aspects look very AI". Credits: no words about tools, sources or technique, only "A game by Juke"; the night city must be as realistic as Blender allows. Intro: no slideshow of moving layers; true animation frame by frame, simulated flags, animals that walk with weight. One scene at a time, each shown and approved before the next. Licence notes go into `docs/licences.md`, not on the screen.
+
 ## Known weak spots
-- The computer does not build walls or wonders, and the Easy computer did not stop a wonder.
-- People walk through wells and cattle. Gates have no shadow on the ground. Selection rings hide behind trees.
-- The Chola guard's spear vanishes in 3 frames seen head-on. Burnt farms leave no ruin.
+- The computer walls its town on Standard and Hard (`js/rampart.js`), builds wonders and marches on the player's. In about a quarter of computer-against-computer matches one side is still wiped out before 1300 s. Easy sends bigger waves than before: somebody should feel whether it is still easy.
+- People walk through cattle in the rules; only the drawing steps round them. Gates of the first three ages have no shadow on the ground.
+- The Chola guard's spear vanishes in 3 frames seen head-on.
 - On phones the build row must be scrolled.
 - Never tried in Safari, Firefox or on a real phone.
 - Saves made before the rectangular land do not load.
@@ -125,6 +142,7 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 
 ## Animals (owner, 24 December)
 - **Quality (owner, 24 December): "they look fake, their legs look weird when they run".** The first animals (tubes and eggs, invented running poses) are rejected. Each is rebuilt one by one like the horse: a real skeleton, muscles fused into one skin that bends at the joints, footfalls from real gaits. An animal goes into the game only after its walk and run have been watched as a moving picture.
+- **The new chital stag is approved (owner: "Stag is good")** and is the model for all others: `tools/blender/beasts.py`, `moves_beasts.py`, `beasts_look.py`. One by one, each shown as a moving picture before the next is begun. Order: cow and ox, hind, buffalo, goat, sheep, dog, langur, blackbuck, birds.
 - **Sacred animals are never harmed**: cow, ox, bull, buffalo, peacock and peahen, langur; and, to be on the safe side, blackbuck, dog and the wild birds. Nobody can select, attack, hunt or eat them, neither the player nor the computer. No beef, no cattle or cowhide for sale, no dead cow or peacock anywhere. They run from a fight and are never hit.
 - **Other animals may be food**, as the owner said: deer (chital, the spotted deer, not the blackbuck), sheep, goats, hens.
 - Oxen that draw a cannon or cart are never killed: they are led or run away. Horses and elephants of an army are soldiers and can fall in battle.

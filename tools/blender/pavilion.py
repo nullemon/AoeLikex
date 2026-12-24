@@ -2,6 +2,7 @@
 
     W=640 H=360 SAMPLES=24 python3 tools/blender/pavilion.py <outdir> wide          the whole picture; W taller than H makes the upright one for phones
     ... <outdir> far:land,city,road                     only these parts are built
+    W=560 H=120 ... <outdir> tablet                     a plain stone tablet for the menu
     ALPHA=1 ONLY=cloth ... <outdir> cloth:frame,cloth   a layer on a clear ground: ONLY is seen, the other parts built still give light and shade
 The whole at once needs 6 GB of memory; far and near are made one after the other and laid together: near = frame,cloth,lamp,table with ALPHA=1.
 Parts: sky, land, city, road, frame (pillars, arch, beam, balustrade), cloth, lamp, table. CAST and CAST2: folders written by opening_cast.py.
@@ -20,7 +21,7 @@ import age4
 W, H = int(os.environ.get('W', 640)), int(os.environ.get('H', 360)); TALL = H > W
 SCR = '/tmp/claude-0/s/147468862314/scratchpad'
 CASTS = [os.environ.get('CAST', os.path.join(os.path.dirname(OUT), 'cast')), os.environ.get('CAST2', os.path.join(os.path.dirname(OUT), '..', 'opening', 'cast'))]
-SUN = (-32, 9)                                   # low, ahead and to the left, outside the picture
+SUN = (-12., 5.8) if W >= H else (-9.5, 6.5)     # low over the river, in the second opening of the arch, clear of the menu
 RIVER = -62.
 # half the width at distance 1, share of the picture above the horizon, half the distance between the pillars, underside of the beam, distance of the frame
 HALF, RISE, PX, ZB, PY = (.70, .40, 2.86, 2.62, 5.0) if not TALL else (.42, .37, 1.86, 4.05, 5.0)
@@ -49,7 +50,7 @@ def brass(name='brass', col='#b98336', worn=.28):
 
 
 # ------------------------------------------------------------------ the land
-COURSE = spline([(560, -60), (330, 110), (170, 235), (20, 315), (-88, 420), (-128, 560), (-270, 760), (-520, 960), (-830, 1330), (-900, 1900), (-700, 2600), (-1300, 3600), (-2500, 5200)], 40)      # middle of the river
+COURSE = spline([(560, -60), (330, 110), (170, 235), (25, 315), (-105, 415), (-250, 550), (-440, 720), (-660, 960), (-900, 1330), (-900, 1900), (-700, 2600), (-1300, 3600), (-2500, 5200)], 40)      # middle of the river
 KT = cKDTree(COURSE[:, :2] if COURSE.shape[1] > 2 else COURSE)
 CITY = np.array((150., 545.)); CR = 175.; ROCK = 3.75          # middle and reach of the city hill; the side where its bare rock shows
 
@@ -118,7 +119,7 @@ def city():
             if y > cy + 60 or KT.query((x, y))[0] < WIDE + 17 or .895 < q < .965 or g.random() < .10 + .3 * (q > 1) or (math.cos(a - ROCK) > .945 and q < .86): continue
             t.house(x, y, hz(x, y), g.uniform(6.5, 10), g.uniform(6, 9), g.choice((5.5, 6.5, 8.5, 9.5, 12)) * (1.1 if q < .8 else .8), a + math.pi / 2 + g.uniform(-.12, .12), LIME_, .022)
     # steps down to the water, broken by bastions with kiosks
-    S_ = COURSE[(COURSE[:, 1] > 330) & (COURSE[:, 1] < 720)]
+    S_ = COURSE[(COURSE[:, 1] > 330) & (COURSE[:, 1] < 520)]
     for i in range(0, len(S_) - 3, 3):
         p, q = S_[i], S_[i + 3]; d = np.array((q[0] - p[0], q[1] - p[1])); L = np.hypot(*d); nx, ny = d[1] / L, -d[0] / L; an = math.atan2(d[1], d[0]); hw = WIDE + 40 * sm(500, 2500, p[1])
         for j in range(9): o = hw - 6 + j * 1.7; x, y = (p + q)[:2] / 2 + np.array((nx, ny)) * o; t.box(x, y, RIVER - 3, L * 1.03, 1.9, 3.2 + j * .62, tuple(c * (1 - .03 * (j % 2)) for c in t.tone(('#c2a07c', '#b8946f'))), an)
@@ -136,7 +137,7 @@ def city():
 def boats():
     """River boats with a high stern and a square sail; a ferry; small dugouts."""
     wood, sail = simple('hull', '#4a2e1c', .8), leafage('sail', '#d9c39a', '#f0cf90'); g = random.Random(3)
-    for x, y, L, turn, sl in ((-44, 352, 16, 60, 1), (-84, 470, 15, 95, 1), (-20, 318, 10, 30, 0), (-62, 560, 16, 80, 1), (-96, 402, 10, 120, 0), (-150, 742, 20, 110, 1), (-330, 985, 24, 130, 1), (48, 300, 12, 20, 0), (-60, 415, 8, 60, 0), (-205, 850, 18, 100, 1)):
+    for x, y, L, turn, sl in ((-52, 356, 16, 140, 1), (-138, 456, 15, 120, 1), (-20, 318, 10, 30, 0), (-232, 520, 16, 135, 1), (-96, 402, 10, 120, 0), (-330, 640, 20, 110, 1), (-560, 860, 24, 130, 1), (48, 300, 12, 20, 0), (-190, 500, 9, 60, 0), (-405, 700, 18, 100, 1)):
         j = joint(None, (x, y, RIVER)); j.rotation_euler = (0, 0, R(turn)); P = np.linspace(-1, 1, 13); rows = []
         for u in P: w = L * .13 * (1 - abs(u) ** 2.6) + .05; z = L * (.055 + .10 * abs(u) ** 3 + (.05 * max(0, -u) ** 3)); rows.append([(u * L / 2, -w, z), (u * L / 2, -w * .7, -.25), (u * L / 2, w * .7, -.25), (u * L / 2, w, z)])
         mesh([p for r in rows for p in r], [(i * 4 + a, i * 4 + a + 1, i * 4 + 5 + a, i * 4 + 4 + a) for i in range(12) for a in range(3)], wood, j)
@@ -228,9 +229,14 @@ def kept(name, make):
     z = np.load(f); k = Kept(); k.H, k.C, k.A, k.extra, k.expo = z['H'], z['C'], z['A'], z['extra'], 1.; k.x, k.y = np.meshgrid(z['x'], z['y']); k.w, k.h = (int(q) for q in z['wh']); return k
 
 
+def sand(C, k=.34):
+    """The red of the game's carved wall drawn a little towards warm buff sandstone."""
+    L_ = C @ np.array((.35, .5, .15)); return np.clip(C * (1 - k) + L_[..., None] * np.array((1.38, .98, .66)) * k, 0, 1)
+
+
 def carve_on(s, place, m, step=FINE, back=0.):
     """A slab from relief.py as a mesh in the world: place(u, v, h) takes picture pixels (v down) and height and returns X, Y, Z."""
-    X, Y, Z = place(s.x[::step, ::step], s.y[::step, ::step], s.H[::step, ::step]); return surface(X, Y, Z, m, np.clip(s.C[::step, ::step] * s.expo * 1.5, 0, 1), keep=s.A[::step, ::step])
+    X, Y, Z = place(s.x[::step, ::step], s.y[::step, ::step], s.H[::step, ::step]); return surface(X, Y, Z, m, sand(s.C[::step, ::step] * s.expo * 1.5), keep=s.A[::step, ::step])
 
 
 def pillar_slab(h, w=768):
@@ -318,7 +324,7 @@ def floor(m):
 
 
 def frame():
-    m = weathered('near', '#ffffff', '#1c0c08', '#e0a57e', .9, .82, .45, True, 0, .30); weathered('near_plain', '#9c5138', '#1f0e09', '#d89a74', .9, .82, .6, False, 0, .35, 0, .5); f = weathered('near_floor', '#8a5b45', '#24130d', '#c79a80', 1.4, .55, .35, False, 0, .3, .25)
+    m = weathered('near', '#ffffff', '#1c0c08', '#e0a57e', .9, .82, .45, True, 0, .30); weathered('near_plain', '#94583c', '#1f0e09', '#d89a74', .9, .82, .6, False, 0, .35, 0, .5); f = weathered('near_floor', '#8a5b45', '#24130d', '#c79a80', 1.4, .55, .35, False, 0, .3, .25)
     pillar_pair(m); arch(m); beam(m); rail(m); floor(f)
 
 
@@ -360,10 +366,10 @@ def lamp(at, k=1.):
         for i in range(24): a = 2 * math.pi * i / 24; ball(.010 * k, m, None, (x + math.cos(a) * r * k * .98, y + math.sin(a) * r * k * .98, z + (zz - .02) * k), seg=8)
     top = ZB + .02; n_ = int((top - z - .77 * k) / (.062 * k))
     for i in range(n_): c = Vector((x, y, z + .77 * k + (i + .5) * .062 * k)); tube([c + (Vector((math.cos(a) * .022, 0, math.sin(a) * .040)) if i % 2 else Vector((0, math.cos(a) * .022, math.sin(a) * .040))) * k for a in np.linspace(0, 2 * math.pi, 15)[:-1]], .0065 * k, m, closed=True, seg=8)
-    for zz in (-.2, .14, .42): l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 20 * k; l.color = lin('#ffa448'); l.shadow_soft_size = .12; o = bpy.data.objects.new('lamp', l); o.location = (x, y - .42 * k, z + zz * k); bpy.context.scene.collection.objects.link(o)
+    for zz in (-.2, .14, .42): l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 12 * k; l.color = lin('#ffa448'); l.shadow_soft_size = .12; o = bpy.data.objects.new('lamp', l); o.location = (x, y - .42 * k, z + zz * k); bpy.context.scene.collection.objects.link(o)
 
 
-def lamps(): lamp((1.72, PY - .75, 1.84), .72) if not TALL else lamp((.86, PY - .9, 2.55), 1.1)
+def lamps(): lamp((1.93, PY - .75, 1.84), .72) if not TALL else lamp((.92, PY - .9, 2.78), .92)
 
 
 # ------------------------------------------------------------------ the table with the map
@@ -437,7 +443,7 @@ def token(at, name, k, col, turn): o = bake(name, at, k, turn); o.data = o.data.
 
 
 def table():
-    q = weathered('slab', '#7d6a5c', '#241711', '#c9b29a', .8, .42, .25, False, 0, .35, .15, .25); X, Y0, Y1, zt = (.62, 2.02, 3.42, .80) if not TALL else (.0, 1.75, 3.0, .62); wd = 3.7 if not TALL else 2.0; o = box(wd, Y1 - Y0, .12, (X, (Y0 + Y1) / 2, zt - .06), q); b = o.modifiers.new('b', 'BEVEL'); b.width = .02; b.segments = 4; o = box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
+    q = weathered('slab', '#66544a', '#241711', '#c9b29a', .8, .42, .25, False, 0, .35, .15, .25); X, Y0, Y1, zt = (.62, 2.02, 3.42, .80) if not TALL else (.0, 1.75, 3.0, .62); wd = 3.7 if not TALL else 2.0; o = box(wd, Y1 - Y0, .12, (X, (Y0 + Y1) / 2, zt - .06), q); b = o.modifiers.new('b', 'BEVEL'); b.width = .02; b.segments = 4; o = box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
     f = os.path.join(OUT, '_chart%d.png' % os.getpid()); asp = chart(f); m = picture_mat('chart', f); w = 1.42 if not TALL else 1.02; cx, cy = (X - .16, (Y0 + Y1) / 2 - .02) if not TALL else (-.05, (Y0 + Y1) / 2); sheet_on(cx, cy, w, w / asp, -4, zt, m); br, iv = bpy.data.materials.get('brass') or brass(), simple('ivory', '#e6d3a8', .35)
     L = lambda u, v: (cx + u * w / 2, cy + v * w / asp / 2, zt + .012)
     e = CASTS[1]
@@ -457,7 +463,7 @@ def table():
 def light():
     """What the open side of the pavilion behind us gives: a little cool sky, a little warmth from lamps out of sight."""
     s = bpy.context.scene
-    for at, to, size, e, c in (((-2.2, -1.2, 3.0), (.6, 5, 1.4), 2.4, 150, '#ffb878'), ((3.4, .4, 2.6), (0, 5, 2.4), 2., 120, '#8fa6d8')):
+    for at, to, size, e, c in (((-2.2, -1.2, 3.0), (.6, 5, 1.4), 2.4, 75, '#ffc890'), ((3.4, .4, 2.6), (0, 5, 2.4), 2., 95, '#8fa6d8')):
         l = bpy.data.lights.new('fill', 'AREA'); l.energy, l.size, l.color = e, size, lin(c); o = bpy.data.objects.new('fill', l); s.collection.objects.link(o); o.location = at; o.rotation_euler = (Vector(at) - Vector(to)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False
 
 
@@ -468,11 +474,23 @@ def view(only=None, build=None):
     t = __import__('time').time(); grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=float(os.environ.get('EXPOSE', 0)), clear=bool(os.environ.get('ALPHA'))); bpy.context.scene.cycles.max_bounces = int(os.environ.get('BOUNCES', 3)); bpy.context.scene.cycles.diffuse_bounces = 2; eye((0, 0, 1.75), HALF, RISE, W, H); sky(*SUN, 7.5, '#ffb870', '#2f6590', '#b7ab9c', '#f4c386', '#ff9d3c', .60, '#ffd9a6', '#7f7488', .95, 1.4, 3.)
     for k, f in ORDER.items():
         if not build or k in build: part(k, f); print(k, round(__import__('time').time() - t), 's', flush=True)
-    light(); haze(2400., '#94a0ac', '#efb478', 60., RIVER, 22., 1.0, .75)
+    light(); haze(3000., '#8f9fb0', '#f4b36c', 60., RIVER, 22., .9, .60)
     for k, o in PARTS.items():
         if only and k not in only: [setattr(q, 'visible_camera', False) for q in o]
 
 
-if __name__ == '__main__':
+def tablet(w, h):
+    """One plain stone tablet of the menu, w x h picture pixels: a round moulding and two eyes for the chain, nothing on its face."""
+    grand(w, h, int(os.environ.get('SAMPLES', 32)), clear=True); s = bpy.context.scene; a, b = w / 2, h / 2; d = Slab(int(a), int(b), seed=77); M = d.rect(3, 3, a - 3, b - 3); e = np.minimum(np.minimum(d.x - 3, a - 3 - d.x), np.minimum(d.y - 3, b - 3 - d.y))
+    d.H = 7 * np.sqrt(np.clip(1 - ((e - 4.2) / 4.2) ** 2, 0, 1)) * (e < 8.4) - 1.2 * ((e >= 8.4) & (e < 10)); d.H = np.where(e >= 10, 1.6 * np.clip((e - 10) / 1.5, 0, 1), d.H); d.H = np.where(e >= 10, 3.4 * np.clip((e - 10) / 1.6, 0, 1), d.H) + .30 * d.noise(16, seed=3) - 1.3 * np.clip(d.noise(4, seed=6) - 1.9, 0, 1)
+    chisel(d, .4); face = (e >= 10); dress(d, 4, face=face, paint=0, gild=0, amp=.35, deep=(-24., 34.)); q = d.C[face]; d.C[face] = np.clip(q * 1.9 + np.array(lin('#3a1a12')) * .55, 0, 1); d.C[~face] = d.C[~face] * .8 + np.array(lin('#b98a5a')) * .2
+    U = 100.; surface(d.x / U, -d.H / U * 1.3, (b - d.y) / U, weathered('tab', '#ffffff', '#1c0c08', '#e0a57e', 1.4, .7, .10, True, 0, .3), np.clip(d.C * 1.4, 0, 1), keep=M)
+    c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(a, b) / U; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; o.location = (a / 2 / U, -5, b / 2 / U); o.rotation_euler = (R(90), 0, 0)
+    l = bpy.data.lights.new('key', 'SUN'); l.energy, l.color, l.angle = 3.6, lin('#ffd3a0'), R(6); o = bpy.data.objects.new('key', l); s.collection.objects.link(o); o.rotation_euler = Vector((-.8, -1., 1.3)).to_track_quat('Z', 'Y').to_euler()
+    q = bpy.data.worlds.new('q'); s.world = q; q.use_nodes = True; g = next(g for g in q.node_tree.nodes if g.type == 'BACKGROUND'); g.inputs[0].default_value = lin4('#b9a6a0'); g.inputs[1].default_value = .5
+
+
+if __name__ == '__main__' and WHAT == 'tablet': tablet(W, H); snap(os.path.join(OUT, 'tablet.png'))
+elif __name__ == '__main__':
     n, _, p = WHAT.partition(':'); o = os.environ.get('ONLY'); view(o and o.split(','), p and p.split(',')); snap(os.path.join(OUT, n + '.png'))
     f = os.path.join(OUT, '_chart%d.png' % os.getpid()); os.path.exists(f) and os.remove(f)

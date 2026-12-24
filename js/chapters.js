@@ -59,7 +59,7 @@ export function chooser(app) {
     legend = null; $('legend-head').replaceChildren();
     $('battles').classList.remove('inside');
     list.replaceChildren(...CAMPAIGNS.map((c) => {
-      const n = c.chapters.length, w = winsOf(c), b = plate(c.face, c.legend, `Age ${AGES[c.age].roman}, ${w ? `${w} of ${n} won` : n === 1 ? '1 battle' : `${n} battles`}`, { onclick: () => { chapters(c); tell(current(c).id); $('legend-head').firstChild.focus({ focusVisible: false }); } });
+      const n = c.chapters.length, w = winsOf(c), b = plate(c.face, c.legend, `${AGES[c.age].name}, ${w ? `${w} of ${n} won` : n === 1 ? '1 battle' : `${n} battles`}`, { onclick: () => { chapters(c); tell(current(c).id); $('legend-head').firstChild.focus({ focusVisible: false }); } });
       b.dataset.legend = c.id; return b;
     }));
     finish();

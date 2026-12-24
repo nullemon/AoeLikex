@@ -55,6 +55,9 @@ def picture(name, layers, sun, haze, finish_kw, pick=None):
     t0 = time.time(); back = None; keep = []
     for l in layers:
         if pick and l.name not in pick: continue
+        for q in layers:      # the grounds of the layers overlap: only one of them is there at a time, or they would darken each other
+            for o in q.o:
+                if o.get('land'): o.hide_render = q is not l
         f = os.path.join(OUT, name + '_' + l.name); a, d = shoot(f + '.exr', l.o, sky=l.kind == 'sky', samples=l.k.get('samples', 8 if l.kind != 'solid' else None))
         if l.kind == 'solid': a = air(a, d, sun, **{**haze, **l.k.get('haze', {})})
         if l.k.get('blur'):
@@ -82,6 +85,7 @@ def cloud_sky(sun, zenith, middle, low, glow, lit, dark, amount=.5, scale=1.6, g
     cov, edge = sheet(.13, scale, .60 - .2 * amount, .78 - .2 * amount, 1.2, .35); near = c ** 3.; litc = n.mix(near, n.mix(.55, lit, middle), lit); body = n.mix(edge, n.mix(near * .5, dark, lit), litc)
     fade = n.step(e, haze_line, haze_line + .16); col = n.mix(cov * fade * .92, base, body)
     cov2, e2 = sheet(.05, scale * .42, .52 - .1 * amount, .70 - .1 * amount, 1.0, .6); col = n.mix(cov2 * n.step(e, .015, .07) * (1 - n.step(e, .14, .30)) * .7, col, n.mix(e2, n.mix(near * .7, dark, glow), litc))
+    if disc_size > 1: n.put(n.v('SCALE', col, power), bg.inputs[0]); bg.inputs[1].default_value = strength; return       # no sun in sight
     sunny = n.step(c, disc_size, disc_size + (1 - disc_size) * .25); lp = nt.nodes.new('ShaderNodeLightPath'); col = n.mix(sunny * Sk(n, lp.outputs[0]), col, tuple(q * disc for q in lin(glow)))
     n.put(n.v('SCALE', col, power), bg.inputs[0]); bg.inputs[1].default_value = strength
 
@@ -95,11 +99,20 @@ def dust_card(layer, x, y, w, h, colour, shade_, thick=.8, scale=1.4, seed=0., z
     o = mesh([(-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, 0, h), (-w / 2, 0, h)], [(0, 1, 2, 3)], m, None, (x, y, z)); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; layer.o.append(o); return o
 
 
+def birds(layer, at, spread, n, size, seed=1, colour='#1a1210'):
+    """A loose flock far off, each bird caught at its own moment of the wing beat."""
+    g = random.Random(seed); m = mat(colour, .9)
+    for k in range(n):
+        s = size * g.uniform(.7, 1.2); f = g.uniform(-.35, .75); c = Vector(at) + Vector((g.gauss(0, spread[0]), g.gauss(0, spread[1]), g.gauss(0, spread[2]))); t = g.uniform(-.25, .25); V = [(0, .30, 0), (-.05, 0, .02), (.05, 0, .02), (0, -.34, 0)]
+        for e in (-1, 1): V += [(e * .5, .06, .32 * f + .05), (e * .48, -.12, .30 * f + .05), (e * 1.05, -.16, .12 * f + .02)]
+        layer.o.append(mesh([(v[0] * s, v[1] * s, v[2] * s) for v in V], [(0, 1, 3), (0, 3, 2), (1, 0, 4, 5), (4, 6, 5), (2, 8, 7, 0), (7, 8, 9)], m, None, c, (g.uniform(-20, 20), g.uniform(-25, 25), g.uniform(50, 130)), smooth=False))
+
+
 # ------------------------------------------------------------------ land
-def land(layer, x0, x1, y0, y1, height, m, nx=160, ny=160, near=2.):
-    """A stretch of ground, finer towards the camera. height(x, y) -> z, for whole arrays."""
+def land(layer, x0, x1, y0, y1, height, m, nx=160, ny=160, near=2., dry=None):
+    """A stretch of ground, finer towards the camera. height(x, y) -> z, for whole arrays. dry: leave out what lies deeper than this, under water."""
     t = np.linspace(0, 1, ny); ys = y0 + (y1 - y0) * (np.exp(near * t) - 1) / (math.exp(near) - 1); k = np.linspace(0, 1, nx); X = x0 + (x1 - x0) * k; X, Y = np.meshgrid(X, ys); Z = height(X, Y); i = np.arange(nx * ny).reshape(ny, nx)
-    F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); o = mesh(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), F.tolist(), m); layer.o.append(o); return o
+    F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); F = F if dry is None else F[Z.ravel()[F].max(1) > dry]; o = mesh(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), F.tolist(), m); o['land'] = 1; layer.o.append(o); return o
 
 
 def fbm(x, y, f=1., oct=4, seed=0):
@@ -146,7 +159,7 @@ def pole(layer, x, y, z, tall, name, size=1., lean_=(0, 0), turn=0.):
 def war(pick):
     s = wide(W, H, SAMPLES); g = random.Random(11); sun = Vector((-.30, 1, .080)).normalized()
     camera((0, 0, 2.35), (0, 10, 3.35), 30)
-    sunlight(sun, '#ffb060', 15, .8)
+    sunlight(sun, '#ffb060', 21, .8)
     cloud_sky(sun, zenith='#2c4478', middle='#b87f95', low='#f3a070', glow='#ffb052', lit='#ffb084', dark='#6a567e', amount=.62, scale=1.3, disc=30, glow_pow=12, strength=1.0, seed=3.3)
     hgt = lambda x, y: .16 * fbm(x, y, .22, 3, 2) + .05 * fbm(x, y, 1.4, 3, 5) + .012 * np.maximum(y - 30, 0)
     def soil(n): p = n.world(); a = n.noise(p, .5, 8, .62); b = n.noise(p, 5, 6, .6); c = n.mix(n.step(a, .4, .62), '#5b4327', '#8a6a3e'); return {'Base Color': n.mix(n.step(b, .45, .7) * .6, c, '#3f3a1e'), 'Normal': n.bump(b, .10, .8)}
@@ -176,9 +189,10 @@ def war(pick):
     # the one who rides before the line, against the sun
     put(line, 'rajput_guard_0', -4.4, 14.4, Z(-4.4, 14.4), 170, 1.1, '#d8641a'); put(line, 'rajput_idle_0', -2.9, 15.6, Z(-2.9, 15.6), 176, 1.0, '#a81c1a'); pole(line, -2.6, 15.7, Z(-2.6, 15.7) + .7, 3.0, 'mewar', 1.2)
     for q, (x, y) in enumerate(((-2.75, 4.3), (-1.95, 4.6), (-3.4, 4.9), (-2.45, 3.7))): put(front, foot['spear'][q], x, y, Z(x, y) + .42, 172 + 6 * q, 1.05, '#a01818')
+    birds(far, (-16, 90, 21), (7, 8, 2.6), 13, .75, 3)
     # grass before us
     ks = [tuft(70, .34, .2, .6, q) for q in range(4)] + [tuft(40, .55, .12, .4, 9, heads=True)]
-    sow(front, ks, 420, lambda r: (lambda y: (r.uniform(-.7, .7) * (y + 1.5), y))(1.6 + 3.6 * r.random() ** 1.3), hgt, (.5, 1.1)); sow(hero, ks, 170, lambda r: (r.uniform(-8, 8), r.uniform(5.4, 9.5)), hgt, (.6, 1.2), 15); sow(line, ks, 300, lambda r: (r.uniform(-13, 13), r.uniform(10.5, 17)), hgt, (.6, 1.2), 5); sow(mid, ks[:3], 500, lambda r: (r.uniform(-22, 8), r.uniform(17, 34)), hgt, (.8, 1.6), 6)
+    sow(front, ks, 420, lambda r: (lambda y: (r.uniform(-.7, .7) * (y + 1.5), y))(1.6 + 3.6 * r.random() ** 1.3), hgt, (.5, 1.1)); sow(hero, ks, 170, lambda r: (r.uniform(-8, 8), r.uniform(5.4, 9.5)), hgt, (.6, 1.2), 15); [put(line, foot['horse'][q % 3], x, y, Z(x, y), 174 + 4 * q, 1.02, '#a81c1a') for q, (x, y) in enumerate(((-7.2, 16.2), (-6.3, 16.9)))]; sow(line, ks, 300, lambda r: (r.uniform(-13, 13), r.uniform(10.5, 17)), hgt, (.6, 1.2), 5); sow(mid, ks[:3], 500, lambda r: (r.uniform(-22, 8), r.uniform(17, 34)), hgt, (.8, 1.6), 6)
     # dust
     warm, cool = L3('#ffc98a', 1.5), L3('#a2768a', .75); A = lambda l, x, y, w, h, t, sd, sc=1.4, **k: dust_card(l, x, y, w, h, tuple(warm), tuple(cool), t, sc, sd, Z(x, y) - .6, **k)
     A(d1, -10, 62, 150, 13, .70, 1.2, 1.2, sun_at=(.45, .3)); A(d2, 3, 18.5, 52, 3.2, .42, 4.7, 1.3, sun_at=(.32, .4)); A(d4, 2.4, 10.3, 24, 2.1, .42, 2.9, 1.1, sun_at=(.22, .5), soft=.7); A(d3, 1, 6.0, 16, .8, .16, 7.9, 1.0, sun_at=(.25, .5), soft=.8)
@@ -196,11 +210,11 @@ def water(name, deep='#0c2a30', shallow='#2f5a58', ripple=.05, scale=6., rough=.
 
 
 def shahi(pick):
-    s = wide(W, H, SAMPLES); g = random.Random(5); sun = Vector((-.86, -.34, .24)).normalized(); T = 3.6
-    camera((1.6, -9.2, T + 2.75), (3.2, 50, 3.2), 29); sunlight(sun, '#ffb468', 11, .7)
-    cloud_sky(sun, zenith='#2f64a6', middle='#d6b0a4', low='#ffd9a0', glow='#ffc060', lit='#ffd2a0', dark='#a8809a', amount=.50, scale=1.0, disc_size=2, disc=1, glow_pow=3, strength=1.0, seed=2.4)
+    s = wide(W, H, SAMPLES); g = random.Random(5); sun = Vector((-.88, -.34, .21)).normalized(); T = 3.6
+    camera((1.6, -9.2, T + 2.75), (3.2, 50, 3.2), 29); sunlight(sun, '#ffb060', 13, .7)
+    cloud_sky(sun, zenith='#2c5f9e', middle='#8fa6bc', low='#ffc083', glow='#ffba70', lit='#ffd4a4', dark='#a07a90', amount=.80, scale=.85, disc_size=2, disc=1, glow_pow=7, strength=1.0, seed=6.4, stretch=(1, 1.3))
     sky, hills, far, palace, garden, near = Layer('sky', 'sky'), Layer('hills'), Layer('far'), Layer('palace'), Layer('garden'), Layer('near'); d1 = Layer('dust1', 'dust')
-    def lawn(n): p = n.world(); a = n.noise(p, .8, 7, .6); return {'Base Color': n.mix(n.step(a, .38, .62), '#5a5a2a', '#7f6a3a'), 'Normal': n.bump(n.noise(p, 9, 4, .6), .05)}
+    def lawn(n): p = n.world(); a = n.noise(p, .8, 7, .6); return {'Base Color': n.mix(n.step(a, .38, .62), '#6f7434', '#a08a4c'), 'Normal': n.bump(n.noise(p, 9, 4, .6), .05)}
     earth = paint_of('lawn', lawn, .95); flat0 = lambda x, y: 0 * x
     land(hills, -900, 900, 330, 1100, lambda x, y: np.clip((y - 420) / 300, 0, 1) * (22 + 30 * fbm(x, y, .006, 5, 4)) + np.clip((y - 760) / 250, 0, 1) * (30 + 46 * fbm(x, y, .004, 5, 12)), earth, 240, 90)
     land(far, -500, 500, 70, 420, lambda x, y: -.6 + .3 * fbm(x, y, .05, 3, 3), earth, 80, 40); far.o.append(mesh([(-600, 150, -.35), (600, 175, -.35), (600, 250, -.35), (-600, 235, -.35)], [(0, 1, 2, 3)], water('river', ripple=.12, scale=.8)))
@@ -212,18 +226,20 @@ def shahi(pick):
         y = g.uniform(255, 330); x = g.uniform(-.2, .75) * y; put(far, g.choice(['age4_house', 'age4_house2', 'age4_house2']), x, y, -.4 + g.uniform(0, 2), g.choice((0, 0, 90, 20)), g.uniform(1.8, 3.0), g.choice([c for _, c in HOUSES]))
     put(palace, 'opening_places_palace', 0, 56, 0, 0, 1., '#a81c1a')
     for k in range(26): x = g.choice((-1, 1)) * g.uniform(24, 60); put(palace, g.choice(['scenery_neem', 'scenery_mango', 'scenery_coconut', 'scenery_datepalm']), x, g.uniform(52, 72), 0, g.uniform(0, 360), g.uniform(2.0, 3.0))
-    for x, n_ in ((-21.2, 'mewar'), (21.2, 'mewar'), (-9, 'maratha'), (9, 'mewar')): pole(palace, x, 56 + (0 if abs(x) > 20 else 3), 8, 9.5 if abs(x) < 20 else 6.5, n_, 2.0)
+    for x, n_ in ((-21.2, 'mewar'), (21.2, 'mewar'), (-9, 'mewar'), (9, 'mewar')): pole(palace, x, 56 + (0 if abs(x) > 20 else 3), 8, 9.5 if abs(x) < 20 else 6.5, n_, 2.0)
     land(garden, -90, 90, -1, 80, flat0, earth, 40, 40); put(garden, 'opening_places_pool', 0, 2.5); garden.o.append(mesh([(-2.45, 2.5, .13), (2.45, 2.5, .13), (2.45, 50.5, .13), (-2.45, 50.5, .13)], [(0, 1, 2, 3)], water('poolw', ripple=.012, scale=2.2, rough=.02)))
     for e in (-1, 1):
         for j in (0, 1):
             for i in (0, 1): put(garden, 'opening_places_beds', e * (3.1 + i * 12.6) + (0 if e > 0 else -12), 3.0 + j * 23.2)
     for k in range(34):
         a = g.choice(((3.5, 1), (-3.5, 1), (0, 0))); y = g.uniform(6, 50) if a[1] else g.uniform(47.5, 50.5); x = a[0] + g.uniform(-.35, .35) if a[1] else g.uniform(-9, 9); put(garden, g.choice(['villagerw_walk_2', 'villagerw_walk_6', 'villagerw_idle_0', 'matchlockman_idle_0', 'villager_idle_0']), x, y, .05, g.uniform(0, 360) if a[1] else g.choice((80, 270)), 1, g.choice([c for _, c in HOUSES]))
+    for k in range(46): put(garden, g.choice(['villagerw_walk_2', 'villagerw_walk_6', 'matchlockman_idle_0', 'villager_walk_1', 'savar_guard_0'] if k % 5 else ['savar_walk_3', 'savar_guard_0']), g.uniform(-19, 19), g.uniform(49, 52.6), .05, g.choice((0, 180)) + g.uniform(-30, 30), 1.05, g.choice([c for _, c in HOUSES]))
+    for x, a in ((-12.5, 12), (12.8, 172)): put(garden, 'elephant_walk_2', x, 50.8, .05, a, 1.15, '#a81c1a')
     # the terrace before us
     near.o.append(box(30, 8, T, (0, -4.02, T / 2 - .02), mat('#8f4432', .9, 0, .2, 4))); put(near, 'opening_places_terrace', 0, 0, T)
-    put(near, 'cannon_idle_0', 6.6, -3.0, T, 100, 1.1, '#a81c1a'); put(near, 'matchlockman_guard_0', -3.2, -1.3, T, 82, 1.04, '#a81c1a'); put(near, 'matchlockman_idle_0', -2.2, -1.6, T, 60, 1.04, '#a81c1a'); put(near, 'matchlockman_idle_0', -6.5, -2.4, T, -100, 1.04, '#a81c1a')
-    pole(near, -5.4, -1.6, T, 5.0, 'mewar', 1.7); pole(near, 9.4, -.9, T, 4.6, 'maratha', 1.3)
-    for k in range(6): near.o.append(rod((-20 + k * 4.2, -12.5 - k * .6, T), (-20 + k * 4.2, -12.5 - k * .6, T + 8), .42, mat('#8f4432', .9)))
+    put(near, 'cannon_idle_0', 3.9, -3.5, T, 96, 1.0, '#a81c1a'); put(near, 'matchlockman_guard_0', -3.2, -1.3, T, 82, 1.04, '#a81c1a'); put(near, 'matchlockman_idle_0', -2.2, -1.6, T, 60, 1.04, '#a81c1a'); put(near, 'matchlockman_idle_0', 6.3, -1.4, T, 100, 1.04, '#a81c1a')
+    pole(near, -2.75, -1.3, T, 4.7, 'mewar', 1.35); pole(near, 6.9, -.9, T, 4.2, 'mewar', 1.1)
+    for k in range(6): near.o.append(rod((-34 + k * 4.2, -12.5 - k * .6, T), (-34 + k * 4.2, -12.5 - k * .6, T + 9), .55, mat('#8f4432', .9)))
     warm, cool = L3('#ffcfa0', .9), L3('#b79ab0', .7); dust_card(d1, 0, 52, 120, 9, tuple(warm), tuple(cool), .28, 1.0, 3.3, -.5, sun_at=(.1, .8))
     picture('shahi', [sky, hills, far, palace, d1, garden, near], sun, dict(near=L3('#ffd09a', 1.1), away=L3('#c9a0a8', .62), thick=.0016, low=.0022, fall=8, glow=3, most=.9), dict(expose=1.05, bloom=.10, warm=.2, vivid=1.12), pick)
 
@@ -282,8 +298,8 @@ def lightning(layer, a, b, seed=1, r=.35, power=60, colour='#d8e6ff'):
 
 def kila(pick):
     s = wide(W, H, SAMPLES); g = random.Random(9); key = Vector((-.62, .42, .58)).normalized()
-    camera((0, 0, 2.6), (3.2, 40, 13.6), 27); sunlight(key, '#a4c2f0', 6.5, 5)
-    cloud_sky((-.34, 1, .30), zenith='#2b3a54', middle='#42566e', low='#8399a8', glow='#d6e6f2', lit='#b4c8d8', dark='#1d2838', amount=.95, scale=1.25, disc=0, disc_size=2, glow_pow=16, strength=.95, seed=5.2, stretch=(1, 1.7), haze_line=-.1)
+    camera((0, 0, 2.6), (3.2, 40, 13.6), 27); sunlight(key, '#b4c6e4', 5.0, 5)
+    cloud_sky((-.34, 1, .30), zenith='#2b3a54', middle='#42566e', low='#8399a8', glow='#d6e6f2', lit='#b4c8d8', dark='#141d2b', amount=1.0, scale=1.25, disc=0, disc_size=2, glow_pow=13, strength=.52, seed=5.2, stretch=(1, 1.7), haze_line=-.1)
     sky, bolt, hills, fort, mid, road, near = Layer('sky', 'sky'), Layer('bolt', haze=dict(most=0)), Layer('hills'), Layer('fort'), Layer('mid'), Layer('road'), Layer('near'); fog1, fog2, rain1, rain2 = Layer('fog1', 'dust'), Layer('fog2', 'dust'), Layer('rain1', 'dust'), Layer('rain2', 'dust')
     lightning(bolt, (-215, 620, 430), (-168, 640, 60), 7, .62, 34)
     PATH = [(-3.5, -4, .2), (-2.6, 5, .5), (-.4, 13, 1.3), (5.5, 21, 3.2), (13, 28, 6.0), (17, 35, 9.0), (13.5, 42, 12.5), (8.4, 47.5, 16.6), (7.2, 53, 19.4)]; q = spline(PATH, 6); PATH = [tuple(p) for p in q]
@@ -292,7 +308,7 @@ def kila(pick):
         X, Y = np.asarray(X, float), np.asarray(Y, float); r = np.hypot((X - cx) / 1.55, Y - cy) + 1.6 * fbm(X, Y, .10, 3, 8); t = np.clip((r - 13.5) / 26, 0, 1); Z = top * (1 - t) ** 1.55 * (1 + .10 * fbm(X, Y, .16, 3, 3)) ; cliff = 2.6 * np.clip((r - 13) / 3, 0, 1) * np.clip(1 - (r - 16) / 14, 0, 1) * (.5 + .5 * np.tanh(3 * fbm(X, Y, .30, 3, 14)))
         Z = Z - cliff + .35 * fbm(X, Y, .45, 4, 6) * np.clip(t * 3, 0, 1) + .10 * fbm(X, Y, 1.6, 3, 7); d, zp = to_path(X, Y, PATH); k = np.clip((d - 1.5) / 3.2, 0, 1); k = k * k * (3 - 2 * k); return Z * k + zp * (1 - k) - .10 * np.clip(1 - d / 1.5, 0, 1) + .03 * fbm(X, Y, 2.6, 2, 4) * (1 - k)
     def granite(n):
-        p = n.world(); a = n.noise(p, .35, 8, .62); b = n.noise(p, 3.2, 8, .66); st = n.noise(n.v('MULTIPLY', p, (1.4, 1.4, .10)), 1.2, 5, .6); c = n.mix(n.step(a, .36, .64), '#3c3d40', '#77756f'); c = n.mix(n.step(st, .50, .68) * .75, c, '#1c1e20'); nz = n.split(n.normal())[2]; moss = n.step(nz, .72, .93) * n.step(n.noise(p, .8, 6, .6), .42, .58); c = n.mix(moss * .85, c, '#2c3a1a')
+        p = n.world(); a = n.noise(p, .35, 8, .62); b = n.noise(p, 3.2, 8, .66); st = n.noise(n.v('MULTIPLY', p, (1.4, 1.4, .10)), 1.2, 5, .6); c = n.mix(n.step(a, .36, .64), '#2f2f2e', '#5f5a50'); c = n.mix(n.step(st, .50, .68) * .75, c, '#1c1e20'); nz = n.split(n.normal())[2]; moss = n.step(nz, .72, .93) * n.step(n.noise(p, .8, 6, .6), .42, .58); c = n.mix(moss * .9, c, '#2a3d14')
         return {'Base Color': c, 'Normal': n.bump(b * .7 + n.cells(p, 1.1, 'DISTANCE_TO_EDGE') ** .5 * .25, .22, 1.), 'Roughness': n.mix(n.step(b, .4, .6), (.28,) * 3, (.62,) * 3), 'Specular IOR Level': .55}
     def mud(n):
         p = n.world(); a = n.noise(p, .9, 7, .6); wet = n.step(a, .50, .60); return {'Base Color': n.mix(wet, '#4c3a28', '#1f1812'), 'Roughness': n.mix(wet, (.75,) * 3, (.06,) * 3), 'Normal': n.bump(n.noise(p, 5, 6, .6) * (1.05 - wet), .16, 1.), 'Specular IOR Level': .7}
@@ -319,10 +335,11 @@ def kila(pick):
         if abs(mx - gx) < 5.2: continue
         put(fort, 'opening_places_rampart', mx, my, 18.6 + .5 * math.sin(i * 1.7), math.degrees(math.atan2(y1 - y0, x1 - x0)), (L / 8 * 1.03, 1, 1.05))
     for i in range(0, N + 1, 3):
-        if abs(ring_[i][0] - gx) > 6.5: put(fort, 'opening_places_bastion', *ring_[i], 18.8 + .4 * math.sin(i), 20 * i, 1.12)
+        if abs(ring_[i][0] - gx) > 6.5: put(fort, 'opening_places_bastion', *ring_[i], 18.8 + .4 * math.sin(i), 20 * i, 1.12); i in (0, 3, 9, 12, 15) and put(fort, 'opening_places_kiosk', *ring_[i], 23.5 + .4 * math.sin(i), 20 * i, 1.12)
     put(fort, 'opening_places_keep', 13.5, 72, 25.5, -8, 1.55)
     for n_, x, y, a, k in (('age3_house2', -2, 66, 8, 1.7), ('age3_house', 3.5, 68, -10, 1.7), ('age3_tower', 22.5, 67, 0, 1.8), ('age3_house', 25, 70, 5, 1.6), ('age3_house2', -7, 68, 0, 1.6)): put(fort, n_, x, y, 22.4, a, k * 1.25, '#a81c1a')
-    pole(fort, 13.5, 72, 40.6, 5.4, 'hoysala', 2.8); pole(fort, gx, gy + 2, gz + 8.2, 4.2, 'chola', 2.2); pole(fort, *ring_[3], 23, 4.2, 'chola', 2.0)
+    pole(fort, 13.5, 72, 40.6, 5.4, 'chola', 2.8)      # one house holds this fort: the Cholas
+    pole(fort, gx, gy + 2, gz + 8.2, 4.2, 'chola', 2.2); pole(fort, *ring_[3], 23, 4.2, 'chola', 2.0)
     for x, y, z in ((gx - 1.9, gy + .3, gz + 2.6), (gx + 1.9, gy + .3, gz + 2.6)): torch(fort, x, y - 1.6, z, 1.9, 1500)
     for i in (1, 4, 7, 12, 14, 16): torch(fort, ring_[i][0], ring_[i][1] - .4, 22.7, 1.5, 200)
     for x in (9.5, 13.5, 17.5): torch(fort, x, 65.4, 30.0, 1.5, 420)
@@ -332,7 +349,7 @@ def kila(pick):
     for i, (d, off, lay_) in enumerate(((13.2, .45, road), (15.4, -.55, road), (18.3, .35, mid), (21.5, -.4, mid), (24.5, .4, mid), (28, -.3, mid), (31.5, .3, mid), (36, -.3, mid), (41, .3, mid), (46, -.2, fort), (51, .3, fort), (57, 0, fort))):
         x, y, z = on_path(d); x2, y2, _ = on_path(d + .6); a = math.degrees(math.atan2(y2 - y, x2 - x)); nx, ny = -math.sin(R(a)), math.cos(R(a)); x += nx * off; y += ny * off; z = Z(x, y); put(lay_, ('rajput_walk_0', 'rajput_walk_2', 'horseman_walk_2', 'rajput_walk_6', 'rajput_walk_3', 'horseman_walk_5')[i % 6], x, y, z, a, 1.05, ('#8a1a16', '#1b3768', '#c8641a')[i % 3], (0, -math.degrees(math.atan2(on_path(d + 1)[2] - on_path(d)[2], 1)) * .8))
         if i % 2 == 0 or i > 7: h = 2.55; m = mat('#3a2414', .9); lay_.o.append(rod((x - nx * .45, y - ny * .45, z + 1.2), (x - nx * .6, y - ny * .6, z + h), .035, m, None, .05)); torch(lay_, x - nx * .6, y - ny * .6, z + h, .95, 95)
-        elif i in (1, 5): pole(lay_, x, y, z + .8, 3.0, 'chola' if i == 1 else 'hoysala', 1.0)
+        elif i in (1, 5): pole(lay_, x, y, z + .8, 3.0, 'chola', 1.0)
     ks = [tuft(60, .5, .22, .8, q, colours=('#26331a', '#334022', '#1e2a16', '#4a4a28')) for q in range(4)]; far_ = lambda x, y: float(to_path(np.array(x), np.array(y), PATH)[0]) > 1.7
     def grass(x0, x1, y0, y1): return lambda r: (lambda p: p if far_(*p) else None)((r.uniform(x0, x1), r.uniform(y0, y1)))
     sow(near, ks, 260, grass(-4.5, 4.5, 1.6, 5.6), hgt, (.6, 1.3), 3); sow(road, ks, 330, grass(-9, 10, 5.5, 14), hgt, (.7, 1.5), 4); sow(mid, ks, 380, grass(-16, 26, 14, 34), hgt, (1., 2.2), 5)
@@ -344,12 +361,12 @@ def kila(pick):
 
 # ------------------------------------------------------------------ b. Nagar: the city of timber and brick at noon
 def nagar(pick):
-    s = wide(W, H, SAMPLES); g = random.Random(21); sun = Vector((-.52, -.50, .78)).normalized(); camera((.6, -3.0, 4.6), (1.6, 40, 5.6), 29); sunlight(sun, '#ffedcf', 6.2, .6)
-    cloud_sky(sun, zenith='#2368b8', middle='#6fa8d8', low='#dfe8e4', glow='#fff2d8', lit='#fffaf0', dark='#8fa3bd', amount=.62, scale=1.05, disc=1, disc_size=2, glow_pow=8, strength=.62, seed=12.4, stretch=(1, 1.25))
+    s = wide(W, H, SAMPLES); g = random.Random(21); sun = Vector((-.52, -.50, .78)).normalized(); camera((.6, -3.0, 4.6), (1.6, 40, 5.6), 29); sunlight(sun, '#fff4e2', 8.5, .6)
+    cloud_sky(sun, zenith='#1a5fb4', middle='#4a93d6', low='#b4d8ec', glow='#fff2d8', lit='#ffffff', dark='#9fb4cc', amount=.78, scale=.80, disc=1, disc_size=2, glow_pow=20, strength=.95, seed=12.4, stretch=(1, 1.25))
     sky, hills, city, wallL, crowd, near, front = Layer('sky', 'sky'), Layer('hills'), Layer('city'), Layer('wall'), Layer('crowd'), Layer('near'), Layer('front'); smoke, dust = Layer('smoke', 'dust'), Layer('dust', 'dust')
     road = lambda x, y: np.exp(-((x - 3.4 - 3.0 * np.sin(np.clip((40 - y) / 40, 0, 1.2) * 1.5) * -1.0) / 3.4) ** 2)
     def soil(n): p = n.world(); a = n.noise(p, .22, 8, .62); b = n.noise(p, 2.2, 6, .6); return {'Base Color': n.mix(n.step(b, .45, .72) * .4, n.mix(n.step(a, .36, .62), '#b98d5a', '#8d7440'), '#6f6a34'), 'Normal': n.bump(b + n.noise(p, 9, 4, .6) * .3, .07, 1.)}
-    earth = paint_of('street', soil, .95); hgt = lambda x, y: .05 * fbm(x, y, .5, 3, 2); up = lambda x, y: np.clip((y - 48) / 60, 0, 1) * 9 + .3 * fbm(x, y, .1, 3, 6); Z = lambda x, y: float(hgt(np.array(float(x)), np.array(float(y))))
+    earth = paint_of('street', soil, .95); hgt = lambda x, y: .05 * fbm(x, y, .5, 3, 2); up = lambda x, y: np.clip((y - 48) / 60, 0, 1) ** .8 * 17 + .3 * fbm(x, y, .1, 3, 6); Z = lambda x, y: float(hgt(np.array(float(x)), np.array(float(y))))
     land(hills, -900, 900, 240, 1100, lambda x, y: -2 + np.clip((y - 420) / 300, 0, 1) * (20 + 30 * fbm(x, y, .006, 5, 14)) + np.clip((y - 760) / 250, 0, 1) * (30 + 44 * fbm(x, y, .004, 5, 6)), earth, 220, 80)
     land(city, -160, 160, 46, 260, up, earth, 80, 60); land(wallL, -80, 80, 30, 48, hgt, earth, 60, 30); land(crowd, -50, 50, 9, 36, hgt, earth, 160, 100); land(near, -20, 20, 2, 14, hgt, earth, 120, 80)
     gx, gy = 4.2, 41; put(wallL, 'opening_places_citygate', gx, gy, 0, 0, 1.12, '#a81c1a')
@@ -357,11 +374,11 @@ def nagar(pick):
         for k in range(8): put(wallL, 'opening_places_citywall', gx + e * (7.4 + 4 + 8 * k), gy + .4 + .02 * k * k, 0, e * .6 * k, 1.)
         for k in (1, 3): put(wallL, 'age2_tower', gx + e * (7.4 + 16 * k), gy + .6, 0, 0, 1.9, '#a81c1a')
     kinds = ['age2_house', 'age2_house2', 'age2_house3', 'age2_house', 'age2_house2']
-    for r_ in range(9):
-        y = 50 + r_ * 7.5
-        for k in range(-9, 10): x = gx + k * 6.4 + g.uniform(-1.4, 1.4) + (3 if r_ % 2 else 0); abs(x) < .8 * y and put(city, g.choice(kinds) if g.random() < .8 else 'scenery_mango', x, y + g.uniform(-1.5, 1.5), float(up(np.array(x), np.array(y))) - .1, g.choice((0, 0, 90, 180, 270)) + g.uniform(-6, 6), g.uniform(1.35, 1.75), g.choice([c for _, c in HOUSES]))
-    put(city, 'age2_town', gx + 9, 74, 4.4, 8, 3.0, '#a81c1a'); put(city, 'age2_town', gx - 22, 88, 6, -10, 2.7, '#1b3768')
-    put(crowd, 'opening_places_tall_pillar', -6.4, 19.5, 0, 24, 1.0)
+    for r_ in range(12):
+        y = 50 + r_ * 6.0
+        for k in range(-13, 14): x = gx + k * 5.0 + g.uniform(-1.4, 1.4) + (3 if r_ % 2 else 0); abs(x) < .8 * y and put(city, g.choice(kinds) if g.random() < .74 else g.choice(('scenery_mango', 'scenery_neem', 'scenery_palmyra')), x, y + g.uniform(-1.5, 1.5), float(up(np.array(x), np.array(y))) - .1, g.choice((0, 0, 90, 180, 270)) + g.uniform(-6, 6), g.uniform(1.35, 1.75), g.choice([c for _, c in HOUSES]))
+    put(city, 'age2_town', gx + 12, 78, 10.0, 8, 3.2, '#a81c1a'); put(city, 'age2_town', gx - 22, 92, 12.6, -10, 3.0, '#1b3768')
+    put(crowd, 'opening_places_tall_pillar', -8.6, 23.5, 0, 24, .93)
     # the way to the gate: elephants in file, soldiers, townsfolk on both sides
     way = lambda t: (-1.6 + (gx + 1.6) * (3 * t * t - 2 * t ** 3) + 2.6 * math.sin(math.pi * t), 6 + (gy - 7) * t)
     def step_on(t): a, b = way(t), way(t + .01); return (*a, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))
@@ -374,16 +391,27 @@ def nagar(pick):
     folk = ['villagerw_walk_2', 'villagerw_walk_6', 'villagerw_idle_0', 'villager_walk_1', 'villager_walk_5', 'villager_idle_0']
     for k in range(330):
         t = g.uniform(.05, .97); x, y, a = step_on(t); o = g.choice((-1, 1)) * (2.4 + abs(g.gauss(0, 2.6))); X_, Y_ = x + o, y + g.uniform(-1, 1)
-        if math.hypot(X_ + 6.4, Y_ - 19.5) < 2.2 or (Y_ < 9 and abs(X_) < 1.2): continue
+        if math.hypot(X_ + 8.6, Y_ - 23.5) < 2.2 or (Y_ < 9 and abs(X_) < 1.2): continue
         put(near if Y_ < 12.5 else crowd if Y_ < 34 else wallL, g.choice(folk), X_, Y_, Z(X_, Y_), math.degrees(math.atan2(y - Y_, x - X_)) + g.uniform(-50, 50), g.uniform(.94, 1.04), g.choice([c for _, c in HOUSES]))
     # stalls and trees by the road
-    for x, y, a, c in ((13.5, 24, -10, '#c8641a'), (16.5, 30, -6, '#177a74'), (12.2, 18, -16, '#a81c1a'), (-13.5, 27, 8, '#dca51c'), (-16.5, 33, 5, '#a81c1a')): stall(crowd, x, y, a, c, g)
+    for x, y, a, c in ((13.5, 24, -10, '#c8641a'), (16.5, 30, -6, '#177a74'), (12.2, 18, -16, '#a81c1a'), (-14.5, 28, 8, '#dca51c'), (-16.5, 33, 5, '#a81c1a')): stall(crowd, x, y, a, c, g)
     for n_, x, y, k in (('scenery_mango', -14.5, 22, 2.6), ('scenery_neem', 19.5, 27, 3.0), ('scenery_palmyra', -19, 30, 3.0), ('scenery_palmyra', 23, 33, 3.2), ('scenery_mango', 25, 22, 2.8), ('scenery_banyan', -23, 25, 3.0)): put(crowd, n_, x, y, 0, 60 * k, k)
     for x, y, n_, a in ((6.6, 8.4, 'villagerw_walk_2', 120), (7.5, 9.2, 'villager_idle_0', 170), (5.8, 7.0, 'villagerw_idle_0', 150), (-5.2, 8.2, 'villager_walk_1', 40), (-6.0, 9.6, 'villagerw_walk_6', 60)): put(near, n_, x, y, Z(x, y), a, 1.02, '#177a74')
-    # a tiled roof and its flags close by, in shade
-    put(front, 'age2_house2', 8.4, 5.0, -1.2, 20, 1.9, '#a81c1a'); put(front, 'age2_house', -7.6, 5.4, -.6, -12, 1.7, '#1b3768')
+    # a festoon of marigolds and mango leaves hung across the street before us
+    for a, b, sag in (((-5.4, 3.0, 7.15), (-.6, 3.2, 7.2), .62), ((-.6, 3.2, 7.2), (5.6, 3.0, 7.05), .80)): garland(front, a, b, sag, g)
     dust_card(smoke, -14, 60, 26, 26, tuple(L3('#fff4e4', .8)), tuple(L3('#a8b4c4', .6)), .30, 1.6, 3.1, 7, sun_at=(.2, .9), soft=.7); dust_card(dust, 4, 35.5, 40, 4.5, tuple(L3('#ffe6c0', .95)), tuple(L3('#d8b890', .7)), .38, 1.2, 9.1, -.3, sun_at=(.3, .8), soft=.6)
-    picture('nagar', [sky, hills, city, smoke, wallL, dust, crowd, near, front], sun, dict(near=L3('#fff0d8', .85), away=L3('#b9d0e2', .66), thick=.0022, low=.003, fall=9, glow=3, most=.9), dict(expose=1.0, bloom=.08, warm=.3, vivid=1.12, edge=.3), pick)
+    picture('nagar', [sky, hills, city, smoke, wallL, dust, crowd, near, front], sun, dict(near=L3('#fff0d8', .85), away=L3('#b4d2ea', .80), thick=.0020, low=.002, fall=9, glow=3, most=.9), dict(expose=1.05, bloom=.08, warm=.1, vivid=1.22, edge=.25), pick)
+
+
+def garland(layer, a, b, sag, g):
+    a, b = Vector(a), Vector(b); n = int((b - a).length / .062); L = [mat(c, .7, 0, .3, 40, .5) for c in ('#f0941a', '#e8b41e', '#d9601a')]; V, F, C = [], [], []; b4 = here()
+    for i in range(n + 1):
+        t = i / n; p = a.lerp(b, t) - Vector((0, 0, sag * 4 * t * (1 - t))); ball(.05 * g.uniform(.85, 1.15), L[i // 5 % 3], None, p + Vector((g.uniform(-.008, .008),) * 3), (1, 1, .82), seg=8)
+        if i % 4 == 0:
+            for q in (-1, 0, 1): d = Vector((q * .25 + g.uniform(-.1, .1), g.uniform(-.3, .3), -1)).normalized(); l = g.uniform(.24, .34); w = Vector((.038, 0, 0)); k = len(V); V += [p, p + d * l * .4 - w, p + d * l, p + d * l * .4 + w]; F.append((k, k + 1, k + 2, k + 3)); C += [[e * g.uniform(.7, 1.2) for e in lin('#3f6a22')]] * 4
+        if i % 15 == 7:
+            for q in range(1, 7): ball(.044, L[q // 2 % 3], None, p - Vector((0, 0, .075 * q)), (1, 1, .85), seg=8)
+    mesh(V, F, mat('#ffffff', .6, vcol=True), cols=C); layer.grab(b4)
 
 
 def stall(layer, x, y, turn, colour, g):
@@ -401,39 +429,41 @@ def stall(layer, x, y, turn, colour, g):
 
 # ------------------------------------------------------------------ a. Gram: dawn on the great river
 def gram(pick):
-    s = wide(W, H, SAMPLES); g = random.Random(31); sun = Vector((-.36, 1, .105)).normalized(); camera((-1.0, -2.0, 2.7), (1.6, 40, 3.9), 30); sunlight(sun, '#ffc88e', 6.5, 1.2)
-    cloud_sky(sun, zenith='#4a7f9e', middle='#a9c2bf', low='#ffd9b0', glow='#fff0c4', lit='#ffd8b4', dark='#8ba0ac', amount=.45, scale=1.2, disc=18, glow_pow=16, strength=.9, seed=21.7)
+    s = wide(W, H, SAMPLES); g = random.Random(31); sun = Vector((-.27, 1, .078)).normalized(); camera((-.6, -2.0, 2.9), (4.2, 40, 3.9), 29); sunlight(sun, '#ffbe84', 9, 1.0)
+    cloud_sky(sun, zenith='#2f7090', middle='#86b8bc', low='#ffc4a0', glow='#ffdf9c', lit='#ffc8a8', dark='#7f94ae', amount=.62, scale=1.1, disc=22, disc_size=.9995, glow_pow=22, strength=1.0, seed=21.7)
     sky, hills, shore, village, ferry_, bank, near = Layer('sky', 'sky'), Layer('hills'), Layer('shore'), Layer('village'), Layer('ferry'), Layer('bank'), Layer('near'); m1, m2, smoke = Layer('mist1', 'dust'), Layer('mist2', 'dust'), Layer('smoke', 'dust'); riverL = Layer('river')
     def soil(n): p = n.world(); a = n.noise(p, .5, 8, .62); nz = n.split(p)[2]; b = n.noise(p, 4, 6, .6); return {'Base Color': n.mix(1 - n.step(nz, .0, .35), n.mix(n.step(a, .40, .60), '#7a6238', '#4f5a2a'), '#4a3a24'), 'Normal': n.bump(b, .08, 1.)}
-    earth = paint_of('bankside', soil, .9); wat = water('ganga', deep='#123c40', shallow='#4c7f7c', ripple=.07, scale=1.6, rough=.06, stretch=(1, .55, 1))
+    earth = paint_of('bankside', soil, .9); wat = water('ganga', deep='#123c40', shallow='#4c7f7c', ripple=.05, scale=1.5, rough=.05, stretch=(.6, 1.2, 1))
     edge_ = lambda y: 3.0 + .20 * y + 2.4 * np.sin(y * .10 + .6) - 26 * np.clip((y - 62) / 40, 0, 1) ** 2      # where the right bank begins; far away it bends across
     hgt = lambda x, y: np.clip((x - edge_(y)) * .34, -1.2, 1.5 + np.clip((x - edge_(y) - 6) * .06, 0, 2.0)) + .10 * fbm(x, y, .5, 4, 4) + .03 * fbm(x, y, 2., 2, 5); Z = lambda x, y: float(hgt(np.array(float(x)), np.array(float(y))))
     riverL.o.append(mesh([(-700, -3, 0), (700, -3, 0), (700, 460, 0), (-700, 460, 0)], [(0, 1, 2, 3)], wat))
     land(hills, -900, 900, 430, 1100, lambda x, y: -1 + np.clip((y - 520) / 300, 0, 1) * (16 + 26 * fbm(x, y, .006, 5, 19)) + np.clip((y - 800) / 250, 0, 1) * (22 + 40 * fbm(x, y, .004, 5, 3)), earth, 220, 80)
     land(shore, -500, 500, 210, 460, lambda x, y: np.clip((y - 222 - 10 * np.sin(x * .02)) * .06, -1, 2.2) + .3 * fbm(x, y, .08, 3, 2), earth, 100, 40)
     for k in range(210): y = g.uniform(236, 330); x = g.uniform(-.75, .75) * y; put(shore, g.choice(['scenery_neem', 'scenery_mango', 'scenery_palmyra', 'scenery_coconut', 'scenery_banyan']), x, y, 1.2, g.uniform(0, 360), g.uniform(3, 5.2))
-    land(village, -30, 110, 15, 120, hgt, earth, 200, 140); land(bank, -2, 30, 3.5, 17, hgt, earth, 160, 90)
-    homes = [('houses_house', 11.5, 21, -35, 1.75), ('houses_house2', 16.4, 25.5, -20, 1.8), ('houses_house3', 13.8, 30, -40, 1.8), ('houses_house', 20.5, 33, 10, 1.8), ('houses_house2', 16.6, 37.5, -30, 1.8), ('houses_house', 21, 43, -60, 1.8), ('houses_house3', 26.5, 39, 0, 1.8), ('houses_house', 18.6, 50, -20, 1.8), ('houses_house2', 25.5, 54, 0, 1.8), ('houses_house', 16.5, 60, 0, 1.8), ('houses_house3', 24, 66, 0, 1.8)]
+    land(village, -30, 110, 15, 120, hgt, earth, 240, 170, dry=-.06); land(bank, -2, 30, 3.5, 17, hgt, earth, 180, 110, dry=-.06)
+    homes = [('houses_house', 11.5, 21, -35, 1.75), ('houses_house2', 16.4, 25.5, -20, 1.8), ('houses_house3', 11.6, 28.5, -50, 1.7), ('houses_house', 11.2, 35.5, -40, 1.7), ('houses_house2', 12.8, 44, -40, 1.7), ('houses_house', 9.5, 52, -30, 1.7), ('houses_house', 20.5, 33, 10, 1.8), ('houses_house2', 16.6, 37.5, -30, 1.8), ('houses_house', 21, 43, -60, 1.8), ('houses_house3', 26.5, 39, 0, 1.8), ('houses_house', 18.6, 50, -20, 1.8), ('houses_house2', 25.5, 54, 0, 1.8), ('houses_house', 16.5, 60, 0, 1.8), ('houses_house3', 24, 66, 0, 1.8)]
     for n_, x, y, a, k in homes: put(village, n_, x, y, Z(x, y) - .08, a, k, '#c8641a')
-    for n_, x, y, k in (('scenery_palmyra', 9.6, 25.5, 3.1), ('scenery_palmyra', 11.0, 27, 2.6), ('scenery_coconut', 14.2, 20.5, 2.8), ('scenery_mango', 20.5, 27.5, 3.2), ('scenery_banyan', 26, 32, 3.8), ('scenery_palmyra', 15.6, 42.5, 3.2), ('scenery_palmyra', 17.2, 45.5, 2.8), ('scenery_neem', 24, 48, 3.4), ('scenery_mango', 29, 45, 3.4), ('scenery_bamboo', 19, 21.5, 2.4), ('scenery_coconut', 14.4, 54, 3.2), ('scenery_mango', 22, 60, 3.6), ('scenery_neem', 13, 68, 3.4), ('scenery_palmyra', 8, 74, 3.2), ('scenery_mango', 2, 84, 3.8), ('scenery_neem', -6, 92, 3.8), ('scenery_palmyra', -1, 90, 3.2), ('landmarks_banana', 13.2, 24.2, 2.0), ('landmarks_banana', 17.5, 30.2, 2.0), ('landmarks_haystack', 18.8, 23.5, 1.8)): put(village, n_, x, y, Z(x, y) - .05, 70 * k, k)
+    for n_, x, y, k in (('scenery_palmyra', 8.4, 40, 3.3), ('scenery_palmyra', 9.8, 41.5, 2.8), ('scenery_coconut', 14.2, 20.5, 2.8), ('scenery_mango', 20.5, 27.5, 3.2), ('scenery_banyan', 26, 32, 3.8), ('scenery_palmyra', 15.6, 42.5, 3.2), ('scenery_palmyra', 17.2, 45.5, 2.8), ('scenery_neem', 24, 48, 3.4), ('scenery_mango', 29, 45, 3.4), ('scenery_bamboo', 19, 21.5, 2.4), ('scenery_coconut', 14.4, 54, 3.2), ('scenery_mango', 22, 60, 3.6), ('scenery_neem', 13, 68, 3.4), ('scenery_palmyra', 8, 74, 3.2), ('scenery_mango', 2, 84, 3.8), ('scenery_neem', -6, 92, 3.8), ('scenery_palmyra', -1, 90, 3.2), ('landmarks_banana', 13.2, 24.2, 2.0), ('landmarks_banana', 17.5, 30.2, 2.0), ('landmarks_haystack', 18.8, 23.5, 1.8)): put(village, n_, x, y, Z(x, y) - .05, 70 * k, k)
     put(village, 'opening_places_jetty', float(edge_(np.array(19.))) + 1.0, 19.0, .15, 184, 1.35)
     for n_, x, y, a in (('villagerw_walk_2', 8.9, 19.6, 200), ('villagerw_idle_0', 9.8, 21.2, 170), ('villager_idle_0', 6.6, 19.2, 180), ('villagerw_walk_6', 11.8, 24.3, 210), ('villager_walk_1', 13.4, 26.8, 180), ('villager_walk_5', 10.7, 29.5, 160), ('villagerw_walk_2', 12.2, 33.5, 190)): put(village, n_, x, y, max(.72 if x < 7.5 else 0, Z(x, y)), a, 1.05, '#a81c1a')
     put(ferry_, 'opening_places_ferry', -3.9, 14.2, .02, 14, 1.12)
     for n_, x, y, a in (('villager_idle_0', -6.4, 13.6, 14), ('villagerw_idle_0', -2.6, 14.55, 20), ('villager_idle_0', -1.9, 14.7, 30), ('villagerw_idle_0', -1.3, 14.9, 200)): put(ferry_, n_, x, y, .36, a, 1.02, '#a81c1a')
     for x, y, a, k in ((-13, 38, 20, 1.2), (-4, 60, 170, 1.25), (6.6, 27.5, 75, 1.0), (-26, 74, 10, 1.3)): put(village, 'opening_places_ferry', x, y, .02, a, k); y > 30 and put(village, 'villager_idle_0', x + .4, y, .36, a, 1.05)
+    for x, y in ((9.2, 24.6), (10.3, 32.2)): torch(village, x, y, Z(x, y) + .02, 1.5, 60)
     ks = [tuft(70, 1.25, .30, .45, q, colours=('#3f4d22', '#566028', '#2f3c1a', '#7a7038'), heads=True) for q in range(4)]; short = [tuft(60, .4, .22, .6, 10 + q, colours=('#4a5a26', '#5f6a2c', '#38481e')) for q in range(3)]
     sow(bank, short, 420, lambda r: (lambda y: (float(edge_(np.array(y))) + r.uniform(.8, 9), y))(r.uniform(5, 16)), hgt, (.7, 1.5), 3); sow(bank, ks, 80, lambda r: (lambda y: (float(edge_(np.array(y))) + r.uniform(-.2, .7), y))(r.uniform(6, 16)), hgt, (.6, 1.1), 4); sow(village, short, 420, lambda r: (lambda y: (float(edge_(np.array(y))) + r.uniform(.8, 16), y))(r.uniform(17, 48)), hgt, (1, 2.2), 6)
     sow(near, ks, 46, lambda r: (r.choice((r.uniform(-4.6, -2.6), r.uniform(2.6, 5.0), r.uniform(-4.4, -3.0))), r.uniform(1.6, 3.8)), lambda x, y: -.25 + 0 * x, (.9, 1.45), 8)
     put(bank, 'landmarks_banana', 10.4, 13.2, Z(10.4, 13.2), 30, 2.1); put(bank, 'scenery_mango', 13.6, 12.6, Z(13.6, 12.6), 200, 3.1)
+    birds(shore, (-26, 210, 44), (17, 10, 6), 11, 1.9, 5, '#3a3a40'); birds(village, (-1.5, 55, 11.5), (3.4, 4, .9), 6, .55, 8, '#e8e2d4')
     white, blue = tuple(L3('#ffe6c4', 1.05)), tuple(L3('#a4bcbc', .62)); D = lambda l, x, y, w, h, z, t, sd, sc, **k: dust_card(l, x, y, w, h, white, blue, t, sc, sd, z, sun_at=(.3, .7), **k)
-    D(m1, 0, 100, 260, 13, -.6, .78, 1.3, .9, soft=.7, ragged=.3); D(m2, -4, 24, 60, 2.4, -.1, .48, 5.5, .9, soft=.8, ragged=.3)
+    D(m1, 0, 100, 260, 13, -.6, .78, 1.3, .9, soft=.7, ragged=.3); D(m2, -8, 24, 60, 2.0, -.1, .34, 5.5, .6, soft=.9, ragged=.2)
     for x, y, h, sd in ((13.2, 28, 11, 2.2), (18.6, 41, 13, 7.4), (18, 57, 14, 4.8)): plume(smoke, x, y, 4.0, h, tuple(L3('#ffe9d0', .95)), tuple(L3('#8fa4ae', .6)), sd)
-    picture('gram', [sky, hills, shore, m1, riverL, village, smoke, m2, ferry_, bank, near], sun, dict(near=L3('#ffe3b4', 1.25), away=L3('#a9c0c0', .60), thick=.0042, low=.0075, fall=5, glow=6, most=.95), dict(expose=1.0, bloom=.14, warm=.1, vivid=1.10), pick)
+    picture('gram', [sky, hills, shore, m1, riverL, village, smoke, m2, ferry_, bank, near], sun, dict(near=L3('#ffe3b4', 1.25), away=L3('#9fc4c8', .60), thick=.0036, low=.0060, fall=4, glow=6, most=.95), dict(expose=1.0, bloom=.14, warm=.1, vivid=1.28), pick)
 
 
 def plume(layer, x, y, w, h, colour, shade_, seed):
     """Smoke that rises thin, drifts to the right and spreads."""
-    m = bpy.data.materials.new('plume'); nt = m.node_tree; nt.nodes.clear(); n = Net(nt); u, _, v = n.split(n.pos('Generated')); mid = n.noise(n.vec(seed, v * 2.2, 0.), 1, 2, .5) * .5 - .12 + v * .34 + .06; wd = v * .15 + .022; a = n.noise(n.vec(u * 3 + seed, v * 5 - seed, seed), 1.4, 7, .6, .6); d = n.m('ABSOLUTE', u - mid + (a - .5) * .22 * v) / wd
+    m = bpy.data.materials.new('plume'); nt = m.node_tree; nt.nodes.clear(); n = Net(nt); u, _, v = n.split(n.pos('Generated')); mid = n.noise(n.vec(seed, v * 2.2, 0.), 1, 2, .5) * .5 - .12 + v * .34 + .06; wd = v * .17 + .035; a = n.noise(n.vec(u * 3 + seed, v * 5 - seed, seed), 1.4, 7, .6, .6); d = n.m('ABSOLUTE', u - mid + (a - .5) * .22 * v) / wd
     al = (1 - n.step(d, .1, 1.)) * n.step(a, .22, .60) * (1 - n.step(v, .55, 1.)) * n.step(v, 0, .03) * .62; c = n.mix(n.step(a, .4, .65), shade_, colour); em = n.node('Emission', Color=c, Strength=.9); tr = n.node('BsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); n.put(al, mx.inputs[0]); nt.links.new(tr.o, mx.inputs[1]); nt.links.new(em.o, mx.inputs[2]); out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(mx.outputs[0], out.inputs[0])
     o = mesh([(-w / 2, 0, 0), (w, 0, 0), (w, 0, h), (-w / 2, 0, h)], [(0, 1, 2, 3)], m, None, (x, y, 2.6)); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; layer.o.append(o)
 

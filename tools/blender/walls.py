@@ -87,7 +87,7 @@ def wall3(mask):
     """Granite blocks laid without mortar on a sloping foot, a rounded string course, and a parapet of merlons with rounded tops round the wall walk."""
     S = T3.Stone(); a, G = .43, 1.02; W = {b: bool(mask & b) for b in (1, 2, 4, 8)}; x0, x1, y0, y1 = (-.5 if W[1] else -a), (.5 if W[2] else a), (-.5 if W[8] else -a), (.5 if W[4] else a)
     dark = mat('#5e574e', 1)
-    box(x1 - x0 - .06, 2 * a - .06, G - .02, ((x0 + x1) / 2, 0, G / 2), dark); box(2 * a - .06, y1 - y0 - .06, G - .02, (0, (y0 + y1) / 2, G / 2), dark)
+    box(x1 - x0 - .06, 2 * a - .06, G - .02, ((x0 + x1) / 2, 0, G / 2), dark); box(2 * a - .06, y1 - y0 - .06, G - .03, (0, (y0 + y1) / 2, G / 2 - .005), dark)      # a hair lower: two tops at one height flicker black
     def face(p, q, out):       # one stretch of outer face from p to q, seen from outside
         p, q = Vector(p), Vector(q); o = Vector(out); n = 8; h = G / n; L = (q - p).length; an = math.degrees(math.atan2(q.y - p.y, q.x - p.x)); d = (q - p) / L; bl = .25
         for c in range(n):

@@ -16,6 +16,13 @@ export const CAMPAIGNS = [
   { id: 'prithviraj', legend: 'Prithviraj', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:horseman', chapters: [
     { id: 'tarain', title: 'First Tarain', place: 'Haryana', year: '1191 CE' },
   ] },
+  // chapters 1 (Chittor), 5 (Kumbhalgarh) and 7 (The Last Hunt) of docs/campaigns.md are still to come
+  { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 4, flag: 'mewar', face: 'unit:rajput', chapters: [
+    { id: 'haldighati', title: 'Haldighati', place: 'Rajasthan', year: '18 June 1576', part: 'The Pass' },
+    { id: 'gogunda', title: 'Gogunda', place: 'Rajasthan', year: 'summer 1576' },
+    { id: 'mohi', title: 'Mohi', place: 'Rajasthan', year: '1577' },
+    { id: 'dewair', title: 'Dewair', place: 'Rajasthan', year: 'autumn 1582', part: 'The Hills' },
+  ] },
 ];
 
 // where a battle stands: { campaign, n, chapter }, or null
