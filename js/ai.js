@@ -1,11 +1,14 @@
 // Computer opponent. Plays by the same rules as the player (same costs, same build times).
 import { UNITS, BUILDINGS } from './data.js';
 
+// raid: how many horsemen go after villagers, and from when. nerve: a wave turns back when fewer than this part of it is left.
 const LEVELS = {
-  easy: { think: 2.2, villagers: 14, firstAttack: 480, wave: 5, waveGrow: 2, waveMax: 14 },
-  standard: { think: 1.2, villagers: 20, firstAttack: 330, wave: 7, waveGrow: 3, waveMax: 24 },
-  hard: { think: 0.8, villagers: 26, firstAttack: 240, wave: 9, waveGrow: 4, waveMax: 34 },
+  easy: { think: 2.2, villagers: 14, firstAttack: 480, wave: 5, waveGrow: 2, waveMax: 14, raid: 0, raidAt: 0, nerve: 0 },
+  standard: { think: 1.2, villagers: 22, firstAttack: 360, wave: 8, waveGrow: 3, waveMax: 24, raid: 3, raidAt: 540, nerve: 0.3 },
+  hard: { think: 0.7, villagers: 32, firstAttack: 330, wave: 14, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45 },
 };
+// what an army is made of when nothing is known about the enemy
+const MIX = { spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55 };
 
 export class AI {
   constructor(game, owner) {
@@ -15,8 +18,19 @@ export class AI {
     this.t = 2;
     this.wave = this.cfg.wave;
     this.attackers = new Set();
-    this.lastAttack = 0;
+    this.raiders = new Set();
+    this.known = {}; // enemy units it has seen: id -> kind
+    this.phase = null; // of the wave under way: 'gather' then 'assault'
+    this.phaseT = 0; this.sent = 0;
+    this.lastAttack = 0; this.lastRaid = 0; this.rebalanceT = 0;
   }
+  // everything needed to carry on after loading a saved game
+  save() {
+    const o = {};
+    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT']) o[k] = this[k];
+    return { ...o, attackers: [...this.attackers], raiders: [...this.raiders] };
+  }
+  restore(o) { Object.assign(this, o); this.attackers = new Set(o.attackers); this.raiders = new Set(o.raiders); }
 
   update(dt) {
     this.t -= dt;
@@ -28,74 +42,164 @@ export class AI {
     const vills = units.filter((u) => u.type === 'villager');
     const army = units.filter((u) => u.type !== 'villager');
     const blds = mine.filter((e) => e.kind === 'building');
-    const count = (t) => blds.filter((b) => b.type === t).length;
     const town = blds.find((b) => b.type === 'town' && b.built) || blds.find((b) => b.built);
     if (!town) return;
     const pending = blds.filter((b) => !b.built);
+    this.look(mine);
 
-    // --- economy: villagers
+    // --- one thing to save for at a time; soldiers are paid from what is left over
+    const threat = this.threat(blds, vills);
+    const goal = this.goal(town, blds, pending, vills.length, army.length);
+    const keep = goal && !threat && army.length >= 3 ? BUILDINGS[goal].cost : {};
+
     if (vills.length < this.cfg.villagers && town.type === 'town' && town.queue.length < 2) g.cmdTrain(town, 'villager');
-    this.assign(vills, blds, town, pending);
-
-    // --- construction
-    const building = (t) => pending.some((b) => b.type === t);
-    const want = (t, cond) => cond && !building(t) && g.canAfford(me, BUILDINGS[t].cost);
-    const vc = vills.length;
-    if (want('house', p.popCap - p.pop < 4 && p.popCap < 60)) this.build('house', town, vills);
-    else if (want('barracks', count('barracks') < 1 && vc >= 7)) this.build('barracks', town, vills);
-    else if (want('range', count('range') < 1 && vc >= 10)) this.build('range', town, vills);
-    else if (want('storehouse', count('storehouse') < 2 && vc >= 8)) this.buildStore(town, vills, count('storehouse') === 0 ? 'wood' : 'iron');
-    else if (want('farm', count('farm') < Math.min(9, Math.floor(vc / 2.5)) && (p.res.food < 60 || !g.findNode(town.x, town.y, 'food', 12, null)) && g.time > 100)) this.build('farm', town, vills);
-    else if (want('stable', count('stable') < 1 && vc >= 14)) this.build('stable', town, vills);
-    else if (want('elephantpen', count('elephantpen') < 1 && g.time > 600)) this.build('elephantpen', town, vills);
-    else if (want('tower', count('tower') < 2 && g.time > 420)) this.build('tower', town, vills);
-    else if (want('barracks', count('barracks') < 2 && g.time > 540)) this.build('barracks', town, vills);
-
-    // --- army production
-    if (p.pop < p.popCap) {
-      for (const b of blds) {
-        if (!b.built || !b.def.trains || b.type === 'town' || b.queue.length >= 2) continue;
-        const opts = b.def.trains.filter((t) => g.canAfford(me, UNITS[t].cost));
-        if (opts.length) g.cmdTrain(b, opts[Math.floor(g.rnd() * opts.length)]);
-      }
+    this.assign(vills, blds, town, pending, goal);
+    if (goal && g.canAfford(me, BUILDINGS[goal].cost)) {
+      if (goal === 'storehouse') this.buildStore(town, vills, blds.some((b) => b.type === 'storehouse') ? 'iron' : 'wood');
+      else this.build(goal, town, vills);
     }
+    this.train(blds, army, keep, p);
 
     // --- defence: everyone at home responds to an attack on the base
-    const threat = this.threat(blds, vills);
     if (threat) {
       for (const u of army) {
         if (this.attackers.has(u.id)) continue;
         if (!u.order || u.order.t === 'move') { u.order = { t: 'attack', id: threat.id, auto: true }; u.path = null; }
       }
     }
+    this.command(army, town);
+  }
 
-    // --- attack waves
-    for (const id of this.attackers) { const u = g.byId.get(id); if (!u || u.dead) this.attackers.delete(id); }
-    const home = army.filter((u) => !this.attackers.has(u.id));
-    if (g.time > this.cfg.firstAttack && home.length >= this.wave && g.time - this.lastAttack > 60) {
-      this.lastAttack = g.time;
-      this.wave = Math.min(this.cfg.waveMax, this.wave + this.cfg.waveGrow);
+  // Remember which enemies its own people have come across. It knows no more than they do.
+  look(mine) {
+    const g = this.g;
+    for (const id in this.known) if (!g.byId.has(+id)) delete this.known[id];
+    for (const e of mine) {
+      const r = e.def.los;
+      g.forUnitsNear(e.x, e.y, r, (v) => { if (v.owner !== this.owner && !v.dead && Math.hypot(v.x - e.x, v.y - e.y) <= r) this.known[v.id] = v.type; });
+    }
+  }
+
+  // The next building worth having, or null.
+  goal(town, blds, pending, vc, soldiers) {
+    const g = this.g, p = g.players[this.owner], t = g.time;
+    const n = (k) => blds.filter((b) => b.type === k).length, busy = (k) => pending.some((b) => b.type === k);
+    const want = [
+      ['town', !blds.some((b) => b.type === 'town')],
+      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < 60],
+      ['storehouse', n('storehouse') < 1 && vc >= 7],
+      ['barracks', n('barracks') < 1 && vc >= 8],
+      ['farm', n('farm') < Math.min(9, Math.floor(vc / 2.5)) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
+      ['range', n('range') < 1 && vc >= 11],
+      ['storehouse', n('storehouse') < 2 && vc >= 12],
+      ['stable', n('stable') < 1 && vc >= 14 && soldiers >= 4],
+      ['tower', n('tower') < 1 && t > 420],
+      ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > 420],
+      ['barracks', n('barracks') < 2 && t > 660 && vc >= 16],
+      ['tower', n('tower') < 3 && t > 780],
+    ];
+    const w = want.find(([k, yes]) => yes && !busy(k));
+    return w ? w[0] : null;
+  }
+
+  // Soldiers in the proportions that answer what the enemy has been seen to field.
+  train(blds, army, keep, p) {
+    if (p.pop >= p.popCap) return;
+    const g = this.g, seen = { inf: 0, archer: 0, cav: 0, chariot: 0, elephant: 0 };
+    let all = 0;
+    for (const id in this.known) { const c = UNITS[this.known[id]].cls; if (c in seen) { seen[c]++; all++; } }
+    const part = (c) => (all ? seen[c] / all : 0) * Math.min(1, all / 5), mix = { ...MIX };
+    mix.spearman += 2.4 * (part('cav') + part('chariot')) + 3 * part('elephant');
+    mix.archer += 1.6 * part('inf'); mix.swordsman += 0.8 * part('inf'); mix.horseman += 2.2 * part('archer'); mix.elephant += 0.4 * part('inf');
+    const have = {}; let total = 1;
+    for (const u of army) { have[u.type] = (have[u.type] || 0) + 1; total++; }
+    for (const b of blds) for (const q of b.queue) if (mix[q.type]) { have[q.type] = (have[q.type] || 0) + 1; total++; }
+    const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town'), can = new Set(makers.flatMap((b) => b.def.trains));
+    let sum = 0;
+    for (const k of can) sum += mix[k];
+    const short = (k) => (mix[k] / sum) * total - (have[k] || 0);
+    const pays = (cost) => Object.keys(cost).every((r) => p.res[r] - (keep[r] || 0) >= cost[r]);
+    // put money aside for the kind it lacks most, so that elephants and chariots are not crowded out by cheap spearmen
+    const lack = [...can].sort((x, y) => short(y) - short(x))[0];
+    if (lack && total > 7 && !pays(UNITS[lack].cost)) { keep = { ...keep }; for (const r in UNITS[lack].cost) keep[r] = (keep[r] || 0) + UNITS[lack].cost[r]; }
+    for (const b of makers) {
+      if (b.queue.length >= 2) continue;
+      const best = b.def.trains.filter((k) => pays(UNITS[k].cost)).sort((x, y) => short(y) - short(x))[0];
+      // rather save for what is missing than take whatever is cheap
+      if (best && (short(best) > -1 || p.res.food > 500)) { g.cmdTrain(b, best); }
+    }
+  }
+
+  power(list) { let s = 0; for (const u of list) s += Math.sqrt(u.hp * u.def.atk) * (u.def.cls === 'villager' ? 0.3 : 1); return s; }
+
+  // Waves, raids and the army at home.
+  command(army, town) {
+    const g = this.g, cfg = this.cfg, me = this.owner, s = g.map.starts[me], o = g.map.starts[1 - me];
+    for (const set of [this.attackers, this.raiders]) for (const id of set) { const u = g.byId.get(id); if (!u || u.dead) set.delete(id); }
+    const home = army.filter((u) => !this.attackers.has(u.id) && !this.raiders.has(u.id));
+    const toward = (k) => ({ x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k });
+
+    // a few stragglers do not hold up the next wave, and an enemy without soldiers is not given time to recover
+    const beaten = g.time > 700 && !Object.values(this.known).some((k) => k !== 'villager'), need = beaten ? Math.min(6, this.wave) : this.wave;
+    if (this.attackers.size < Math.max(1, this.sent * 0.35) && g.time > cfg.firstAttack && home.length >= need && g.time - this.lastAttack > 60) {
+      this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
+      this.wave = Math.min(cfg.waveMax, this.wave + cfg.waveGrow);
       for (const u of home) this.attackers.add(u.id);
+      const at = toward(0.36); // on its own side of the river, so that the slow ones catch up
+      g.cmdMove(home, at.x, at.y, true);
     }
-    // keep the attackers moving toward the nearest enemy building
-    const idle = [...this.attackers].map((id) => g.byId.get(id)).filter((u) => u && !u.dead && !u.order);
-    if (idle.length) {
-      const lead = idle[0];
-      let target = null, bd = 1e9;
-      for (const e of g.ents) {
-        if (e.dead || e.owner < 0 || e.owner === me) continue;
-        const d = Math.hypot(e.x - lead.x, e.y - lead.y) + (e.kind === 'unit' ? 6 : 0);
-        if (d < bd) { bd = d; target = e; }
+    const wave = [...this.attackers].map((id) => g.byId.get(id));
+    if (wave.length) {
+      if (this.phase === 'gather') {
+        const at = toward(0.36), there = wave.filter((u) => Math.hypot(u.x - at.x, u.y - at.y) < 7).length;
+        if (there >= wave.length * 0.8 || g.time - this.phaseT > 50) { this.phase = 'assault'; for (const u of wave) if (!u.order || u.order.t !== 'attack') u.order = null; }
+      } else {
+        const cx = wave.reduce((a, u) => a + u.x, 0) / wave.length, cy = wave.reduce((a, u) => a + u.y, 0) / wave.length, foes = [];
+        g.forUnitsNear(cx, cy, 10, (v) => { if (v.owner === 1 - me && !v.dead) foes.push(v); });
+        if (wave.length < this.sent * cfg.nerve && this.power(foes) > this.power(wave) * 1.3) {
+          g.cmdMove(wave, toward(0.12).x, toward(0.12).y, false); // beaten: save the rest for the next wave
+          this.attackers.clear(); this.lastAttack = g.time;
+        } else this.press(wave.filter((u) => !u.order));
       }
-      if (target) g.cmdMove(idle, target.x, target.y, true);
-    } else if (!this.attackers.size) {
-      // gather the home army in front of the base
-      const s = g.map.starts[me], o = g.map.starts[1 - me];
-      const dx = o.x - s.x, dy = o.y - s.y, d = Math.hypot(dx, dy);
-      const rx = s.x + (dx / d) * 7, ry = s.y + (dy / d) * 7;
-      const stray = home.filter((u) => !u.order && Math.hypot(u.x - rx, u.y - ry) > 5);
-      if (stray.length) g.cmdMove(stray, rx, ry, true);
     }
+
+    // horsemen slip round the fighting and hunt villagers at work
+    const riders = home.filter((u) => u.type === 'horseman');
+    if (cfg.raid && !this.raiders.size && g.time > cfg.raidAt && riders.length >= cfg.raid && g.time - this.lastRaid > 150) {
+      this.lastRaid = g.time;
+      for (const u of riders.slice(0, cfg.raid + 1)) this.raiders.add(u.id);
+    }
+    const raid = [...this.raiders].map((id) => g.byId.get(id));
+    if (raid.length) {
+      const free = raid.filter((u) => !u.order || (u.order.t === 'attack' && g.byId.get(u.order.id)?.kind === 'building'));
+      if (raid.length < 2) { g.cmdMove(raid, s.x, s.y, false); this.raiders.clear(); }
+      else if (free.length) {
+        const prey = this.nearest(free[0], (e) => e.type === 'villager', (e) => -0.7 * Math.hypot(e.x - o.x, e.y - o.y)); // best those far from their hall
+        if (prey) g.cmdAttack(free, prey); else this.raiders.clear();
+      }
+    }
+
+    if (!this.attackers.size) { // gather the home army in front of the base
+      const d = Math.hypot(o.x - s.x, o.y - s.y), at = toward(7 / d);
+      const stray = army.filter((u) => !this.raiders.has(u.id) && !u.order && Math.hypot(u.x - at.x, u.y - at.y) > 5);
+      if (stray.length) g.cmdMove(stray, at.x, at.y, true);
+    }
+  }
+  nearest(from, test, extra = () => 0) {
+    let best = null, bd = 1e9;
+    for (const e of this.g.ents) {
+      if (e.dead || e.owner !== 1 - this.owner || !test(e)) continue;
+      const d = Math.hypot(e.x - from.x, e.y - from.y) + extra(e);
+      if (d < bd) { bd = d; best = e; }
+    }
+    return best;
+  }
+  // Elephants and swordsmen break buildings; the others go for people first.
+  press(idle) {
+    if (!idle.length) return;
+    const g = this.g, rams = idle.filter((u) => u.def.bonus?.building), rest = idle.filter((u) => !u.def.bonus?.building);
+    if (rams.length) { const b = this.nearest(rams[0], (e) => e.kind === 'building' && e.type !== 'farm'); if (b) g.cmdAttack(rams, b); }
+    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm', (e) => (e.kind === 'unit' ? 0 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); }
   }
 
   threat(blds, vills) {
@@ -109,7 +213,7 @@ export class AI {
     return null;
   }
 
-  assign(vills, blds, town, pending) {
+  assign(vills, blds, town, pending, goal) {
     const g = this.g;
     const idle = vills.filter((v) => !v.order);
     if (!idle.length) return;
@@ -124,8 +228,9 @@ export class AI {
       if (o && o.res) tally[o.res]++;
     }
     const total = vills.length;
-    const share = g.time < 150 ? { food: 0.6, wood: 0.4, stone: 0, iron: 0 } : { food: 0.42, wood: 0.34, stone: 0.08, iron: 0.16 };
+    const share = g.time < 150 ? { food: 0.6, wood: 0.4, stone: 0, iron: 0 } : { food: 0.41, wood: 0.36, stone: 0.07, iron: 0.16 };
     const stock = g.players[this.owner].res;
+    if (goal) for (const r in BUILDINGS[goal].cost) if (stock[r] < BUILDINGS[goal].cost[r]) share[r] = Math.max(0.1, share[r]) * 1.5;
     for (const r in share) if (stock[r] > 450) share[r] *= 0.25;
     // move a couple of workers off whatever is piling up
     if (g.time - (this.rebalanceT || 0) > 20) {
