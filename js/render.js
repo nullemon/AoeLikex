@@ -231,7 +231,7 @@ export class Renderer {
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed);
-        if (e.def.hero) this.pennant(ctx, e, game.time); // its foot is hidden behind him
+        if (e.def.hero && e.type !== 'prithviraj') this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
       } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); }

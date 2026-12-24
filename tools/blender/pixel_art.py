@@ -94,7 +94,7 @@ def assemble(kind):
     for n, c, _, _ in SETS[kind]: anims[n] = [n0, c]; n0 += c
     cells = [[*pos[d, f], *cut[d, f][0].size, *cut[d, f][1:]] for d in DIRS for f in range(len(fr))]
     manifest(lambda m: m['units'].__setitem__(kind, {'file': kind + '.png', 'pixel': DENS, 'dirs': DIRS, 'anims': anims, 'top': top, 'frames': cells}))
-    print(kind, sheet.size)
+    print(kind, sheet.size); from sheets import split; manifest(lambda m: split(kind, m['units'][kind]))
 
 
 if __name__ == '__main__':

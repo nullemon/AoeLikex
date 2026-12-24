@@ -1,7 +1,7 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
 import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
-import { PLAYERS, UNITS } from './data.js';
+import { PLAYERS, UNITS, BUILDINGS } from './data.js';
 import { LOOK } from './looks.js';
 
 const BASE = 'assets/sprites/';
@@ -45,8 +45,11 @@ export class Sprites {
   async load(onProgress) {
     this.man = await (await fetch(BASE + 'manifest.json')).json();
     for (let n = 0; n < 2; n++) for (const k in UNITS) if (!this.man.units[k]) this.man.units[k] = this.man.units[UNITS[k].art || (UNITS[k].cls === 'cav' ? 'horseman' : 'spearman')];
-    const files = new Set();
-    for (const group of ['units', 'buildings', 'nodes', 'decor']) for (const k in this.man[group]) files.add(this.man[group][k].file);
+    const files = new Set(), later = new Set(), sheets = (k) => this.man.units[k].files || [this.man.units[k].file];
+    const trained = new Set(Object.values(BUILDINGS).flatMap((b) => b.trains || [])), early = (k) => trained.has(k) && !(UNITS[k].age > 1); // what an open match can show in its first minutes
+    for (const k in UNITS) if (early(k)) for (const f of sheets(k)) files.add(f);
+    for (const k in UNITS) for (const f of sheets(k)) if (!files.has(f)) later.add(f);
+    for (const group of ['buildings', 'nodes', 'decor']) for (const k in this.man[group]) files.add(this.man[group][k].file);
     for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) files.add('../ground/' + k + '.png');
     let done = 0;
     await Promise.all([...files].map((f) => new Promise((res, rej) => {
@@ -56,6 +59,8 @@ export class Sprites {
       img.src = BASE + f;
     })));
     for (const k in this.man.falls || {}) { const f = this.man.falls[k].file, img = new Image(); img.onload = () => { this.raw[f] = img; }; img.src = BASE + f; } // not needed at once, so do not wait
+    // soldiers of later ages and of the battles follow while the title screen is up
+    this.rest = Promise.all([...later].map((f) => new Promise((res) => { const img = new Image(); img.onload = () => { this.raw[f] = img; res(); }; img.onerror = res; img.src = BASE + f; }))).then(() => { this.whole = true; });
     loadEffects(BASE, this.man.effects);
     setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
   }
@@ -153,7 +158,8 @@ export class Sprites {
 
   // Frame of a unit animation. t is seconds since the animation started.
   unitFrame(type, owner, dir, anim, t, speed = 2.3) {
-    const m = this.man.units[type];
+    let m = this.man.units[type];
+    if (!(m.files || [m.file]).every((f) => this.raw[f])) m = this.man.units[UNITS[type].cls === 'cav' ? 'horseman' : 'spearman']; // still loading
     let flip = false, d = dir;
     if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
     const row = m.dirs.indexOf(d);
@@ -168,8 +174,8 @@ export class Sprites {
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / 0.55) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
-      const [sx, sy, sw, sh, ax, ay] = m.frames[row * (m.frames.length / m.dirs.length) + start + f];
-      return { img: this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot'), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel };
+      const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f];
+      return { img: this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot'), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel };
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
   }
@@ -262,7 +268,7 @@ export class Sprites {
     bc.imageSmoothingEnabled = false; bc.drawImage(tmp, -x * n, -y * n, s.sw * n, s.sh * n);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(big, 0, 0, S, S);
     const url = c.toDataURL();
-    this.icons.set(key, url);
+    if (this.whole || kind !== 'unit') this.icons.set(key, url);
     return url;
   }
 }

@@ -199,6 +199,11 @@ for (const b of document.querySelectorAll('[data-age]')) { // open match: the ag
   });
 }
 const begin = (saved) => {
+  if (!app.sprites.whole && (app.play || app.startAge > 1 || (saved && saved.text))) { // the soldiers it needs are still on their way
+    $('btn-start').textContent = 'Calling the army\u2026';
+    app.sprites.rest.then(() => { $('btn-start').textContent = 'Begin'; begin(saved); });
+    return;
+  }
   app.audio.start(); app.ended = false;
   try { app.start(saved && saved.text ? saved : null); } catch (e) { if (!saved || !saved.text) throw e; forget(saved.slot); app.start(null); app.ui.toast('The saved game could not be read, so a new one has begun.', 'bad', 7000); }
   app.renderer.resize();

@@ -93,8 +93,9 @@ def soldier(k, seed=0, kind='shield', flip=False):
     s = Fig(int(100 * k), int(160 * k), 48 * k, 156 * k, k, flip, seed)
     if kind == 'shield':
         spear(s, 27, -9, 0, 128, -2); body(s, legs='walk' if seed % 2 else 'step', far=(26, 78), near=(10, 60), seed=seed, cloth=(RED, BLUE)[seed % 2])
-        M = s.part([(-15, 26), (-16, 60), (-10, 71), (1, 74), (12, 71), (18, 60), (17, 26), (1, 20)], 7, 5, 13); s.nick([(-12, 29), (-13, 59), (-8, 67), (1, 70), (10, 67), (15, 59), (14, 29), (1, 24), (-12, 29)], 1.4, 2.2, M)      # tall shield with a moon and a cross
-        s.part([(-6, 58), (1, 52), (8, 58), (7, 62), (1, 57), (-5, 62)], 3, 2, 19, tint=GILD); s.limb([(-7, 40), (9, 40)], 3, 3, 19, 0, 0, GILD); s.limb([(1, 48), (1, 32)], 3, 3, 19, 0, 0, GILD)
+        M = s.part([(-15, 26), (-16, 60), (-10, 71), (1, 74), (12, 71), (18, 60), (17, 26), (1, 20)], 7, 5, 13); s.nick([(-12, 29), (-13, 59), (-8, 67), (1, 70), (10, 67), (15, 59), (14, 29), (1, 24), (-12, 29)], 1.4, 2.2, M)      # tall shield with a lotus
+        X, Y = s.P([(1, 47)])[0]; s.lay(s.disc(X, Y, 13.5 * k), 3, 2.4, 17); s.petals(X, Y, 2 * k, 13 * k, 10, 4, 18, 0, .95); s.lay(s.disc(X, Y, 4 * k), 5, 3, 20); s.tint(s.disc(X, Y, 4 * k), GILD)
+        for i in range(8): a = i * math.pi / 4 + .4; s.ball(1 + 14.5 * math.cos(a) * .95, 47 + 21 * math.sin(a), 1.7, 3, 17, tint=GILD)
     elif kind == 'archer':
         body(s, legs='step' if seed % 2 else 'walk', far=(27, 80), near=(8, 76), seed=seed, cloth=BLUE); s.limb([(24, 122), (36, 104), (31, 82), (36, 58), (22, 40)], 3.4, 5, 5, 0, 8, GILD); s.limb([(24, 122), (22, 40)], 1, 2, 3, 0, 0); s.limb([(-26, 64), (-12, 96)], 8, 8, -4, 0, 0); [s.limb([(-14 + i * 3, 92), (-11 + i * 3, 103)], 2, 4, -3, 0, 0) for i in range(3)]
     elif kind == 'drum':
@@ -228,7 +229,7 @@ def dress(s, age, face=None, paint=.55, gild=.8, expo=None, amp=None, deep=(-6.,
     for ch, col, amt in ((RED, '#a3281a', paint), (BLUE, '#2c4a63', paint)):
         if age == 3: col = {'#a3281a': '#6e2a20', '#2c4a63': '#2c3c4c'}[col]
         w = (mark[..., ch] * np.clip(amt * (.55 + .7 * hollow) + .22 * n, 0, .85))[..., None]; s.C = s.C * (1 - w) + np.array(lin(col)) * w
-    w = (mark[..., GILD] * smooth((gild - .42 + .5 * n) * 1.5))[..., None]; s.C = s.C * (1 - w * .8) + np.array(lin('#a8712a')) * w * .8
+    w = (mark[..., GILD] * smooth((gild - .42 + .5 * n) * 1.5))[..., None]; rub = smooth((s.H - nd.gaussian_filter(s.H, 2.5 * K) - .2) / 2.2)[..., None]; s.C = s.C * (1 - w * .85) + (np.array(lin('#6b4216')) * (1 - rub) + np.array(lin('#bd8a3c')) * rub) * w * .85
     s.C *= (1 - .82 * smooth(far))[..., None]
     if f.any(): s.C = np.where(f[..., None], np.array(lin(dark)) * (1 + .10 * s.noise(30, 9, seed=45) + .05 * s.noise(2, seed=46))[..., None], s.C)
     s.C = np.clip(s.C, 0, 1); s.expo = expo or {1: .7, 2: .76, 3: .85}[age]
@@ -252,12 +253,16 @@ def procession(age=2, cutout=None):
     put(lambda: horseman(1.58, 4, 'lance'), 712, G, 0); put(lambda: tusker(1.9, 9, 'war', 'down'), 520, G, -2); put(lambda: tusker(.95, 10, 'one', 'up'), 400, G + 4, 6)
     for i, (x, t) in enumerate(((330, 'horn'), (272, 'drum'), (222, 'gift'))): put(lambda: soldier(1.6, i + 20, t), x, G + (i % 2) * 2, i % 2 * 3)
     put(lambda: towngate(1.75), 96, G, -6)
-    for i in range(-1, int((x1 - x0) / 92) + 2):      # lotus rope hung along the top in uneven swags
-        a = i * 92 - x0 % 92; q = [(a, 3), (a + 22, 17), (a + 46, 22 + (i % 3) * 3), (a + 70, 17), (a + 92, 3)]; s.lay(s.line(q, 7, 6), 6, 3.5, -20)
-        for u in range(1, 5): x, y = spline(q, 6)[u * 4 + 2]; s.lotus(x, y, 7, -17, 7, 4)
-        s.leafy(a + 46, 24 + (i % 3) * 3, -90, 16, 9, 5, -18); s.lotus(a, 6, 11, -16, 9, 5)
-    yy = s.y + 1.6 * s.noise(24, seed=60); s.H = np.where(yy > G - 3, np.maximum(s.H, 2 - 10 * smoothstep(G + 6, G + 20, yy)), s.H)       # the ground they walk on
-    for i in range(int((x1 - x0) / 13)): s.leafy(i * 13 + g.uniform(-3, 3), G + 12, 90 + g.uniform(-28, 28), g.uniform(8, 15), 5, 4, -2) if g.random() < .5 else None
+    # rope of lotuses along the top in uneven swags, and the grass at their feet: cut on narrow strips, laid on afterwards
+    top = Slab(x1 - x0, 56, z=-99); foot = Slab(x1 - x0, 40, z=-99)
+    for i in range(-1, int((x1 - x0) / 92) + 2):
+        a = i * 92 - x0 % 92; q = [(a, 3), (a + 22, 17), (a + 46, 22 + (i % 3) * 3), (a + 70, 17), (a + 92, 3)]; top.lay(top.line(q, 7, 6), 6, 3.5, -20)
+        for u in range(1, 5): x, y = spline(q, 6)[u * 4 + 2]; top.petals(x, y, 1, 7, 7, 4, -17, 0, .95); top.lay(top.disc(x, y, 2.2), 4, 2, -15)
+        top.leafy(a + 46, 24 + (i % 3) * 3, -90, 16, 9, 5, -18); top.petals(a, 6, 2, 11, 9, 5, -16, 0, .95); top.lay(top.disc(a, 6, 3.4), 5, 3, -13)
+    for i in range(int((x1 - x0) / 13)):
+        if g.random() < .5: foot.leafy(i * 13 + g.uniform(-3, 3), 24, 90 + g.uniform(-28, 28), g.uniform(8, 15), 5, 4, -2)
+    s.H[:top.ny] = np.maximum(s.H[:top.ny], top.H); yy = s.y + 1.6 * s.noise(24, seed=60); s.H = np.where(yy > G - 3, np.maximum(s.H, 2 - 10 * smoothstep(G + 6, G + 20, yy)), s.H)       # the ground they walk on
+    o = (G - 12) * K; s.H[o:o + foot.ny] = np.maximum(s.H[o:o + foot.ny], foot.H)
     dress(s, age, deep=(-14., 20.)); s.render('march%d' % age if not cutout else 'march_t', 120, solid=True)
 
 
@@ -276,19 +281,44 @@ def drip(s, y0, y1, step=16, z=0.):
         s.lay(P, 5, 5, z - 1); s.cut(s.poly([(x - step * .22, y0), (x + step * .22, y0), (x + step * .2, y0 + (y1 - y0) * .42), (x, y1 - 6), (x - step * .2, y0 + (y1 - y0) * .42)]), 2, 2)
 
 
+def pack(s, free, z, rmax=15, rmin=4.5, seed=1, tile=0):
+    """Leave no bare ground: lotuses where there is room, buds and leaves in what is left, as on every good gate."""
+    g = random.Random(seed); d = nd.distance_transform_edt(np.pad(free, 1))[1:-1, 1:-1] / K; n = 0
+    while n < 900:
+        j, i = np.unravel_index(np.argmax(d), d.shape); r = min(float(d[j, i]), rmax)
+        if r < rmin: break
+        x, y = s.x[j, i], s.y[j, i]; f = g.random(); n += 1
+        for ox in ((-tile, 0, tile) if tile else (0,)):
+            X = x + ox; k = random.Random(n)
+            if r > 8 and f < .6: s.lotus(X, y, r * .98, z, 9 + n % 4, 6)
+            elif r > 6.5 and f < .85: [s.leafy(X, y + r * .8, 90 + a, r * 1.9, r * .9, 4.5, z + q, .1 * a) for a, q in ((52, 0), (-52, 0), (26, 1), (-26, 1), (0, 2))]
+            else: a = k.uniform(0, 360); L_ = r * 2.5; s.leafy(X - math.cos(R(a)) * L_ / 2, y + math.sin(R(a)) * L_ / 2, a, L_, r * 1.25, 4.5, z, k.uniform(-3, 3))
+            d = np.minimum(d, np.maximum(0, np.hypot(s.x - X, s.y - y) - r * .97))
+
+
+def swan(s, x, y, k, z, seed, flip):
+    """The wild goose of the friezes: wings half lifted, its tail turning into a scroll of leaves."""
+    f = -1 if flip else 1; g = random.Random(seed); P = lambda pts: [(x + f * (a - 50) * k, y - b * k) for a, b in pts]; L = lambda pts, w, h, zz, tp=.4: s.lay(s.line(P(pts), w * k, 6, tp), h, w * k * .5, z + zz)
+    for q in ([(46, 24), (44, 10), (40, 2), (52, 1)], [(56, 24), (62, 12), (64, 2), (75, 1)]): L(q, 5, 4, 0, .1)
+    up = g.uniform(-6, 12)
+    for i, (a, b) in enumerate(((-10, 66 + up), (-26, 50 + up), (-24, 28), (-6, 16))): q = [(24, 40), (6, 44 + i * -4 + up * .5), (a, b), (a + 12, b + (12 if i < 2 else -8))]; L(q, 12, 6, 1 + i % 2, .5)
+    s.lay(s.poly(P([(14, 44), (24, 26), (46, 18), (68, 24), (82, 38), (76, 52), (56, 54), (34, 50)]), 5), 11, 15 * k, z + 1)
+    w = g.uniform(66, 88)
+    for i in range(5): L([(66 - i * 2, 40 - i * 2), (46 - i * 4, 54 - i * 3), (26 - i * 6, w - i * 11)], 10, 5, 9 - i * .8, .3)
+    c = g.choice(([(72, 40), (86, 52), (82, 68), (76, 82), (86, 92)], [(72, 40), (90, 48), (94, 64), (88, 76), (98, 84)], [(72, 40), (84, 54), (74, 66), (62, 78), (56, 90)])); L(c, 14, 9, 3, .35); hx, hy = c[-1]; b = -1 if hx < 60 else 1
+    s.lay(s.disc(*P([(hx, hy)])[0], 9 * k, 7.6 * k), 9, 6 * k, z + 5); s.lay(s.poly(P([(hx + b * 5, hy + 6), (hx + b * 22, hy - 4), (hx + b * 6, hy - 5)])), 5, 2.5 * k, z + 4); s.cut(s.disc(*P([(hx + b * 2, hy + 1)])[0], 2 * k), 3, 1)
+    if seed % 3 == 0: s.lay(s.line(P([(hx + b * 18, hy - 3), (hx + b * 24, hy - 14), (hx + b * 20, hy - 26)]), 3 * k), 4, 2, z + 4); s.lotus(*P([(hx + b * 20, hy - 30)])[0], 9 * k, z + 4, 7, 4)      # a bud in its beak
+
+
 def lintel(age, geese=True):
     """The beam along the top edge, 46 high. Plain stretch: 96 long. Carved stretch: wild geese among lotuses, 768 long, every bird doing something else."""
     L, T, M = (1536 if geese else 192), 92, 40; s = Slab(L, T, L, M, seed=60 + geese, z=-24); y = s.y; s.H = np.where(y < 72, 0., s.H); s.lay((y > -9) & (y < 7), 5, 4, 0); s.lay((y > 61) & (y < 70), 5, 4, 1); s.cut((y > 7) & (y < 9), 2.4, 1); s.cut((y > 58.6) & (y < 61), 2.4, 1); drip(s, 70, 92, 16)
     if geese:
-        s.flat((y > 9) & (y < 59), -9); g = random.Random(2)
-        for i in range(-1, 14):          # lotus stems rise from a pond line and bend over
-            j = i % 12; q = random.Random(j); x = 64 + i * 128 + q.uniform(-7, 7); d = q.choice((-1, 1)); s.lay(s.line([(x - 6 * d, 59), (x - 11 * d, 44), (x - 3 * d, 30), (x + 3 * d, 25)], 3.6), 4, 2, -8)
-            (s.lotus(x + 2 * d, 27, 15.5, -6, 11, 6) if j % 3 else [s.leafy(x + 2 * d, 38, a, 26, 11, 5, -7 + z_) for a, z_ in ((150, 0), (30, 0), (120, 1), (60, 1), (90, 2))])
-            for a in (205, 335): s.leafy(x - 4 * d, 50, 28 if a > 300 else 152, 24, 12, 4, -8, 2)
-        for i in range(-1, 14):
-            j = i % 12; q = random.Random(50 + j); x = i * 128 + q.uniform(-6, 6); goose(s, x, 59 if j % 4 != 2 else 56, .5 + q.uniform(-.03, .03), -8, 9, flip=j in (3, 8, 11))
-        for i in range(-1, int(L / 9) + 5): s.leafy(i * 9, 60, 90 + 25 * math.sin(i * 2.1), 7 + 3 * math.sin(i * 1.7), 4, 3, -8)
-    s.A = s.H > -20; chisel(s, .35); dress(s, age, deep=(-4., 18.), gild=.5); s.render('lintel%s%d' % ('' if geese else 'p', age), 72, crop=(M, 0, L, T))
+        F = (y > 9) & (y < 59); s.flat(F, -11)
+        for i in range(-1, 13):
+            j = i % 12; q = random.Random(50 + j); swan(s, 62 + i * 128 + q.uniform(-9, 9), 58, .52 + q.uniform(-.02, .02), -11, j, j in (3, 7, 8))
+        pack(s, F & (s.H < -10.5) & s.rect(0, 10, L, 58), -11, 14, 3.6, 5, L)
+    s.A = s.H > -20; chisel(s, .35); dress(s, age, deep=(-9., 6.) if geese else (-4., 18.), gild=.5); s.render('lintel%s%d' % ('' if geese else 'p', age), 72, crop=(M, 0, L, T))
 
 
 def cornice(age):
@@ -321,16 +351,16 @@ def arch(age):
         q = [(cx + r * math.sin(a), cy - r * math.cos(a)) for a in np.linspace(R(26), R(180 - foot), 30)]; L_ = [(2 * cx - x, y) for x, y in q[::-1]]
         return [(cx, cy - r - tip)] + [(cx + r * .2, cy - r - tip * .28)] + q + [(cx + r * .82, H + 9), (cx - r * .82, H + 9)] + L_ + [(cx - r * .2, cy - r - tip * .28)]
     s.flat(s.rect(6, 6, W - 6, H), -9); s.lay(~s.rect(6, 6, W - 6, H + 9), 5, 3, 0)
-    for sg in (-1, 1):       # corners: a big lotus, buds and leaves
-        x = cx + sg * 103; s.lotus(x, 34, 23, -8, 13, 8); [s.leafy(x - sg * 8, 38, (90 + sg * (90 - a)), l, 13, 5, -9 + z_, 3 * sg) for a, l, z_ in ((168, 44, 1), (205, 36, 0), (140, 34, 0))]; s.leafy(x + sg * 8, 58, -90 + sg * 8, 46, 14, 5, -9); s.leafy(x + sg * 14, 230, -90, 42, 14, 5, -9); s.lotus(x + sg * 12, 214, 12, -8, 8, 5)
+    F = s.rect(8, 8, W - 8, 290); s.flat(F, -12)
     Z = s.poly(out(123, 24, 36)); hole = s.poly(out(93, 9, 36)); s.lay(Z, 8, 6, 0); s.lay(s.poly(out(107, 14, 36)) & ~s.poly(out(99, 11, 36)), 5, 3.5, 6)
     for i in range(29):
         a = R(-142 + 284 * i / 28); x, y = cx + 115.5 * math.sin(a), cy - 115.5 * math.cos(a)
         if abs(math.degrees(a)) > 9: s.lay(s.disc(x, y, 5.6), 5, 5, 6); s.cut(s.disc(x, y, 2), 2.4, 1.5)
+    pack(s, F & ~nd.binary_dilation(Z, iterations=3), -12, 24, 4, 8)
     s.lay(s.poly([(cx, 6), (cx + 10, 17), (cx + 6, 30), (cx - 6, 30), (cx - 10, 17)], 4), 8, 7, 8)
     B = s.rect(5, 292, W - 5, H); s.flat(B, 7); s.lay(s.rect(3, 288, W - 3, 299), 6, 4, 7)
     for i in range(9): x = 18 + i * 29; s.lotus(x, 316, 12.5, 7, 9, 5) if i % 2 == 0 else s.lay(s.rect(x - 7, 301, x + 7, 331), 4, 4, 7)
-    s.C[s.poly(out(107, 14, 36)) & ~s.poly(out(99, 11, 36)), GILD] = 1; s.A = ~(hole & ~B); chisel(s, .25); dress(s, age, deep=(-3., 16.)); s.render('arch%d' % age, 88)
+    s.C[s.poly(out(107, 14, 36)) & ~s.poly(out(99, 11, 36)), GILD] = 1; s.A = ~(hole & ~B); chisel(s, .25); dress(s, age, deep=(-9., 6.), gild=.6); s.render('arch%d' % age, 88)
 
 
 def mapbay(age):
@@ -342,45 +372,66 @@ def mapbay(age):
         for sy in (-1, 1):
             for i in range(27):
                 t = (i + .5) / 27; x, y = cx + sx * a * t, cy + sy * b * (1 - t); x += sx * b / q * 6; y += sy * a / q * 6; s.lay(s.disc(x, y, 3.2), 3, 3, 5)
-    keep = d > 21
-    beast(s, 'bull', 62, 82, .74, -8, 11); elephant(s, 62, 316, .76, -8, 11, trunk='up'); s.lay(s.line([(14, 84), (112, 84)], 3, 0) & keep, 4, 2, -7); s.lay(s.line([(14, 318), (120, 318)], 3, 0) & keep, 4, 2, -7)
-    for x, y, r in ((160, 34, 14), (196, 22, 9), (164, 298, 14), (200, 312, 9)): s.lotus(x, y, r, -8, 10, 6)
-    for x, y, an, l in ((146, 52, 200, 26), (178, 40, 330, 22), (150, 280, 160, 26), (182, 292, 30, 20), (22, 108, 270, 30), (22, 224, 90, 30)): s.leafy(x, y, an, l, 12, 4, -9)
-    for y in (46, H - 46):
-        x = W - 46; s.lay(s.disc(x, y, 43), 7, 5, -6); s.flat(s.disc(x, y, 36), -7); sg = 1 if y < cy else -1
-        s.lotus(x - 82, y - sg * 20, 15, -8, 11, 6); s.leafy(x - 66, y - sg * 26, 20 * sg, 22, 10, 4, -9); s.leafy(x - 98, y - sg * 24, 180 - 12 * sg, 34, 11, 4, -9); s.leafy(x + 20, y + sg * 48, -90 * sg, 34, 13, 4, -9); s.leafy(x + 4, y + sg * 48, -120 * sg, 18, 10, 4, -9)
-    s.A = d > -.5; chisel(s, .25); dress(s, age, deep=(-3., 16.)); s.render('mapbay%d' % age, 88)
+    ok = (d > 20) & s.rect(8, 8, W - 8, H - 8); s.flat(ok, -13); F0 = s.H.copy()
+    for y in (46, H - 46): s.lay(s.disc(W - 46, y, 43), 9, 5, -8)
+    seat = s.disc(W - 46, 46, 44) | s.disc(W - 46, H - 46, 44)
+    for f, x, y in ((tree(.56, 0, 4), 128, 84), (horseman(.68, 2, 'lance'), 62, 122), (tree(.5, 1, 7), 150, 322), (tusker(.72, 6, 'one', 'up'), 66, 322)):
+        setin(s, f, x, y, 0, 0)
+    s.H = np.where(ok | (d <= 20) | ~s.rect(8, 8, W - 8, H - 8), s.H, F0); s.H = np.where((d <= 20) | ~s.rect(8, 8, W - 8, H - 8), F0, s.H)
+    pack(s, ok & (s.H < -12.5) & ~seat, -13, 17, 4, 3)
+    for y in (46, H - 46): s.flat(s.disc(W - 46, y, 36), -9)
+    s.A = d > -.5; chisel(s, .25); dress(s, age, deep=(-10., 6.)); s.render('mapbay%d' % age, 88)
 
 
 def sunk(age):
     """Smooth sunk slab for words, 9-slice, border 8. As a tablet it has a raised frame with cut corners, border 11."""
     W = 112; s = Slab(W, W, seed=69); f = s.rect(11, 11, W - 11, W - 11, 4); s.H = np.where(f, -7, 0) + 0.; s.lay(s.rect(3, 3, W - 3, W - 3, 5) & ~s.rect(9, 9, W - 9, W - 9, 4), 4, 3, 0); dress(s, age, face=nd.binary_erosion(f, iterations=2), deep=(-90., 1.)); s.render('sunk%d' % age, 40, solid=True)
-    W = 144; s = Slab(W, W, seed=70, z=-20); ed = np.minimum(edge(s), (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + W - s.y, 2 * W - s.x - s.y)) - 13) * .75); M = ed > 1.5; f = s.rect(20, 20, W - 20, W - 20, 3)
-    s.lay(M, 7, 5, 0); s.cut(s.rect(13, 13, W - 13, W - 13, 4) & ~s.rect(16, 16, W - 16, W - 16, 4), 2.4, 1.2); s.H = np.where(f, 1, s.H); s.A = M
-    for x in (13.5, W - 13.5):
-        for y in (13.5, W - 13.5): s.lay(s.disc(x, y, 8), 5, 4, 5); s.petals(x, y, 1, 7.4, 8, 4, 8, 0, .95)
-    dress(s, age, face=nd.binary_erosion(f, iterations=2), deep=(-90., 1.)); s.render('tablet%d' % age, 48)
+    W = 152; s = Slab(W, W, seed=70, z=-20); wob = .5 * np.sin(s.x / 7.3 + 1) + .5 * np.sin(s.y / 6.1); ed = np.minimum(edge(s) + wob * .8, (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + W - s.y, 2 * W - s.x - s.y)) - 13) * .75); M = ed > 1.5; f = s.rect(26, 26, W - 26, W - 26, 2)
+    s.lay(M, 6, 4, 0); e = edge(s); s.cut((e > 5.5) & (e < 19), 5, 2); petalframe(s, W, W, 26, 19, 5.5, 10, 1.5); s.H = np.where(f, 1, s.H); s.lay((e > 20) & (e < 25), 4, 2, 2.5); s.A = M
+    for x in (14, W - 14):
+        for y in (14, W - 14): s.lay(s.disc(x, y, 12), 5, 4, 3); s.lotus(x, y, 11, 6, 9, 5); s.C[s.disc(x, y, 3), GILD] = 1
+    dress(s, age, face=nd.binary_erosion(f, iterations=2), deep=(-90., 1.)); s.render('tablet%d' % age, 56)
+
+
+def petalframe(s, W, H, m, y0, y1, step, z):
+    """Lotus petals round a frame, tips outward: from y0 in to y1 at the rim, between the corners m."""
+    for L, at in ((W, lambda a, b: (a, b)), (W, lambda a, b: (a, H - b)), (H, lambda a, b: (b, a)), (H, lambda a, b: (W - b, a))):
+        n = max(1, round((L - 2 * m) / step)); d = (L - 2 * m) / n
+        for i in range(n):
+            c = m + (i + .5) * d; M = s.poly([at(c - d * .47, y0), at(c + d * .47, y0), at(c + d * .45, y0 + (y1 - y0) * .55), at(c, y1), at(c - d * .45, y0 + (y1 - y0) * .55)]); s.lay(M, 4.5, d * .42, z)
+            s.cut(s.line([at(c, y0 + (y1 - y0) * .15), at(c, y0 + (y1 - y0) * .7)], 1.2, 0), 1.6, .7)
+
+
+def beadline(s, a, b, n, z, r=2.7):
+    """Bead and reel from a to b."""
+    for i in range(n):
+        t_ = (i + .5) / n; x, y = a[0] + (b[0] - a[0]) * t_, a[1] + (b[1] - a[1]) * t_; u, v = (b[0] - a[0]) / n, (b[1] - a[1]) / n
+        if i % 3 == 1: [s.lay(s.disc(x + u * q, y + v * q, 1.1 if u else r, r if u else 1.1), 3, 1.1, z) for q in (-.28, .28)]
+        else: s.lay(s.disc(x, y, r + (.5 if u else 0), r + (0 if u else .5)), 4, r, z)
 
 
 HOT = {'': 1, '_h': 1.35, '_p': .62, '_on': 1.1, '_x': .8}
-def tile(age, W=154, H=158, foot=62, name='tile'):
-    """Stone tile set in a socket of its own: the picture fills the window, name and price stand on the slab below. Borders 7 7 foot/2 7 screen px.
-    Under the pointer the frame warms and its inner edge shows gold, pressed it sinks, chosen it is gilded, too dear it goes grey."""
+def tile(age, W=156, H=160, foot=62, name='tile'):
+    """Stone tile set in a socket of its own: the picture fills the window behind bead and reel, name and price stand on the slab below a row of
+    petals. Borders 9 9 foot/2 9 screen px. Under the pointer the beads show gold, pressed it sinks, chosen it is gilded, too dear it goes grey."""
     for st in HOT:
-        s = Slab(W, H, seed=71, z=0); down = -5 if st == '_p' else 0; s.flat(s.rect(3, 3, W - 3, H - 3, 4), -11); B = s.rect(5, 5, W - 5, H - 5, 5); hole = s.rect(14, 14, W - 14, H - foot, 3); f = s.rect(12, H - foot + 7, W - 12, H - 12, 3)
-        s.lay(B, 8, 4.5, -6 + down); s.H = np.where(f, -1.5 + down, s.H); s.cut(s.rect(9, H - foot + 2, W - 9, H - foot + 4), 2, 1)
-        lip = s.rect(10.5, 10.5, W - 10.5, H - foot + 3.5, 4) & ~hole; s.lay(lip, 3, 2, 1 + down)
-        for x in (12, W - 12): s.lay(s.disc(x, H - foot + 4, 5), 4, 4, 1 + down); s.petals(x, H - foot + 4, .5, 4.8, 6, 3, 3 + down, 0, .95)
+        s = Slab(W, H, seed=71, z=0); d = -5 if st == '_p' else 0; wob = .45 * np.sin(s.x / 6.3 + 2) + .45 * np.sin(s.y / 7.7); e = edge(s) + wob
+        s.flat(e > 2.5, -11); B = (e > 4.5) & (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + H - s.y, W + H - s.x - s.y)) > 14); hole = s.rect(18, 18, W - 18, H - foot, 2); f = s.rect(11, H - foot + 13, W - 11, H - 10, 3)
+        s.lay(B, 7, 3.5, -6 + d); s.cut(s.rect(7.5, 7.5, W - 7.5, H - foot + 9, 3) & ~s.rect(16, 16, W - 16, H - foot, 2), 4, 1.5); s.H = np.where(f, -2 + d, s.H); G = s.H.copy(); zz = -2 + d; nx, ny = 3 * round((W - 40) / 19), 3 * round((H - foot - 40) / 19)
+        beadline(s, (20, 12), (W - 20, 12), nx, zz); beadline(s, (12, 20), (12, H - foot - 5), ny, zz); beadline(s, (W - 12, 20), (W - 12, H - foot - 5), ny, zz); bead = s.H > G + .4
+        n = round((W - 30) / 9); u = (W - 30) / n
+        for i in range(n): c = 15 + (i + .5) * u; s.lay(s.poly([(c - u * .47, H - foot + 1), (c + u * .47, H - foot + 1), (c + u * .44, H - foot + 6), (c, H - foot + 12), (c - u * .44, H - foot + 6)]), 4, 3, -1 + d); s.cut(s.disc(c, H - foot + 4, 1, 3), 1.5, .7)
+        for x, y in ((12, 12), (W - 12, 12), (12, H - foot + 5), (W - 12, H - foot + 5)): s.lay(s.disc(x, y, 7.6), 4, 3, -1 + d); s.petals(x, y, 1.5, 7.2, 8, 3.5, 1.5 + d, 0, .95); s.lay(s.disc(x, y, 2.3), 4, 2, 2 + d); bead |= s.disc(x, y, 7)
         s.A = ~hole
-        if st in ('_h', '_on'): s.C[lip, GILD] = 1
+        if st == '_h': s.C[bead, GILD] = 1
         if st == '_on': s.C[B & ~f, GILD] = 1
-        sock = ~B; dress(s, age, face=nd.binary_erosion(f, iterations=2), deep=(-90., 1.), gild=1.5 if st in ('_h', '_on') else .8); s.C[sock & (s.H < -4)] *= .22
+        face = nd.binary_erosion(f, iterations=2); dress(s, age, face=face, deep=(-90., 1.), gild=1.6 if st in ('_h', '_on') else .8); s.C[~B & (s.H < -4)] *= .22
         if st == '_x': g = s.C @ np.array([.3, .59, .11]); s.C = s.C * .3 + g[..., None] * .7
-        if st == '_on': s.C[nd.binary_erosion(f, iterations=2)] = lin('#4a2f0e')
-        s.C *= HOT[st]; s.C = np.clip(s.C, 0, 1); s.render(name + str(age) + st, 56)
+        if st == '_on': s.C[face] = lin('#4a2f0e')
+        s.C = np.clip(s.C * HOT[st], 0, 1); s.render(name + str(age) + st, 64)
 
 
-def small(age): tile(age, 124, 156, 40, 'qtile')
+def small(age): tile(age, 126, 156, 46, 'qtile')
 
 
 def plate(age):
@@ -388,7 +439,7 @@ def plate(age):
     W, H = 108, 76
     for st in HOT:
         s = Slab(W, H, seed=74, z=0); down = -4 if st == '_p' else 0; B = np.minimum(edge(s), (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + H - s.y, W + H - s.x - s.y)) - 9) * .75) > 2; f = s.rect(13, 13, W - 13, H - 13, 3); s.H[:] = -20
-        s.lay(B, 8, 5, -5 + down); s.H = np.where(f, .5 + down, s.H); lip = s.rect(10, 10, W - 10, H - 10, 4) & ~f; s.lay(lip, 2.4, 1.4, 2.4 + down); s.A = B
+        s.lay(B, 8, 5, -5 + down); s.cut(s.rect(6, 6, W - 6, H - 6, 6) & ~s.rect(10, 10, W - 10, H - 10, 4), 3, 1.4); beadline(s, (18, 8), (W - 18, 8), 12, down - 1, 1.9); beadline(s, (18, H - 8), (W - 18, H - 8), 12, down - 1, 1.9); beadline(s, (8, 18), (8, H - 18), 6, down - 1, 1.9); beadline(s, (W - 8, 18), (W - 8, H - 18), 6, down - 1, 1.9); s.H = np.where(f, .5 + down, s.H); lip = s.rect(10, 10, W - 10, H - 10, 4) & ~f; s.lay(lip, 2.4, 1.4, 2.4 + down); s.A = B
         if st in ('_h', '_on'): s.C[lip, GILD] = 1
         dress(s, age, face=nd.binary_erosion(f, iterations=2), deep=(-90., 1.), gild=1.5); s.C = np.clip(s.C * HOT[st], 0, 1); s.render('plate%d%s' % (age, st), 40)
 
@@ -404,14 +455,15 @@ def boss(age):
     W = 76; c = 38
     for sign in ('in', 'out'):
         for st in ('', '_h', '_p'):
-            s = Slab(W, W, seed=72, z=-12); r = np.hypot(s.x - c, s.y - c); M = r < 35; z = -3 if st == '_p' else 0; s.lay(M, 9, 12, z); s.petals(c, c, 21, 33, 18, 4, z + 5, 0, .96, keep=M); s.H = np.where(r < 21, z + 2, s.H); s.lay((r > 19) & (r < 23), 4, 2, z + 5)
+            s = Slab(W, W, seed=72, z=-12); r = np.hypot(s.x - c, s.y - c); M = r < 35; z = -3 if st == '_p' else 0; s.lay(M, 5, 5, z); s.petals(c, c, 18, 35, 14, 6, z + 2.4, .5, .98, keep=M); s.petals(c, c, 18, 31, 14, 6, z + 5, 0, .85, keep=M); s.H = np.where(r < 21, z + 2, s.H); s.lay((r > 19) & (r < 23), 4, 2, z + 5)
             b = s.rect(c - 11, c - 3.4, c + 11, c + 3.4, 2) | (s.rect(c - 3.4, c - 11, c + 3.4, c + 11, 2) if sign == 'in' else False); s.lay(b, 5, 2.5, z + 3); s.A = M; s.C[b, GILD] = 1; dress(s, age, face=(r < 18.5) & ~nd.binary_dilation(b, iterations=2), gild=1.6); s.C = np.clip(s.C * HOT[st], 0, 1); s.render('z%s%d%s' % (sign, age, st), 40)
 
 
 def ring(age):
-    """Seat of a goods picture on the lintel, 42 across: a rope of petals round a dark hollow."""
-    W = 84; c = 42; s = Slab(W, W, seed=73, z=-20); r = np.hypot(s.x - c, s.y - c); s.lay(r < 41, 6, 4, 0); s.petals(c, c, 32, 41, 24, 4, 4, 0, .95); s.H = np.where(r < 32, -10 + 6 * np.clip((r - 20) / 12, 0, 1) ** 2, s.H); s.lay((r > 30) & (r < 34), 5, 2, 2); s.A = r < 41
-    s.C[(r > 30) & (r < 34), GILD] = 1; dress(s, age, face=r < 30, deep=(-90., 1.), gild=1.1); s.render('ring%d' % age, 40)
+    """Seat of a goods picture on the lintel, 42 across: an open lotus whose heart is hollowed out, a rope of beads round the hollow."""
+    W = 84; c = 42; s = Slab(W, W, seed=73, z=-20); r = np.hypot(s.x - c, s.y - c); s.lay(r < 38, 5, 4, -3); s.petals(c, c, 26, 41.5, 18, 6, -1, .5, .98); s.petals(c, c, 26, 38, 18, 7, 1.5, 0, .9); s.lay((r > 26) & (r < 32.5), 6, 3, 3); s.H = np.where(r < 28.5, -9 + 5 * np.clip((r - 16) / 12, 0, 1) ** 2, s.H)
+    for i in range(32): a = 2 * math.pi * i / 32; s.lay(s.disc(c + 30 * math.cos(a), c + 30 * math.sin(a), 2.5), 4, 2.4, 6)
+    s.C[(r > 27) & (r < 33), GILD] = 1; s.A = s.H > -19; dress(s, age, face=r < 27, deep=(-90., 1.), gild=1.0); s.render('ring%d' % age, 48)
 
 
 # ------------------------------------------------------------------ goods: carved and painted, 34 screen px, made for that size
@@ -430,23 +482,24 @@ def good(name):
                 M = s.ball(x, y, r + 1.5, 10, 0); P(M, '#4a2c18'); M = s.ball(x, y, r - 3.4, 4, 9); P(M, '#c08a4c'); X, Y = s.P([(x, y)])[0]
                 for k in (15, 10.6, 6.4, 2.6): d = np.hypot(s.x - X - q * .5, s.y - Y + q * .4) / .66; m = np.abs(d - k) < .9; s.H[m & M] -= 1.6; s.paint(m & M, '#7a4a22')
                 for a in (.4 + q, 2.6 + q, 4.4 + q): s.nick([(x + 3 * math.cos(a), y + 3 * math.sin(a)), (x + 17 * math.cos(a), y + 17 * math.sin(a))], 1.6, 2.6, M, 0)
-        elif name == 'stone':       # dressed blocks, one on two
-            for x0, x1, y0, y1, c in ((-47, 1, 3, 40, '#a79c88'), (4, 47, 3, 40, '#94897a'), (-26, 24, 43, 80, '#b8ad97')):
-                M = s.part([(x0, y0), (x0, y1), (x1, y1), (x1, y0)], 10, 5, 0, 0); P(M, c); M = s.part([(x0 + 6, y0 + 6), (x0 + 6, y1 - 6), (x1 - 6, y1 - 6), (x1 - 6, y0 + 6)], 5, 3, 7, 0); P(M, c)
-                for i in range(5): u = x0 + 11 + i * (x1 - x0 - 18) / 5; s.nick([(u, y0 + 11), (u + 6, y1 - 11)], 1.6, 2, M, 0)
-        elif name == 'iron':        # four bars of iron laid crosswise, and a lump from the furnace still glowing on top
-            for x0, y, w, c in ((-46, 4, 92, '#2f3944'), (-40, 26, 80, '#3d4854')):
-                M = s.part([(x0, y), (x0 + 6, y + 20), (x0 + w - 6, y + 20), (x0 + w, y)], 11, 6, 0, 0); P(M, c); M = s.part([(x0 + 9, y + 11), (x0 + 10, y + 17), (x0 + w - 10, y + 17), (x0 + w - 9, y + 11)], 3, 2, 10, 0); P(M, '#7d8d9c')
-                for u in (.3, .7): s.nick([(x0 + w * u, y + 2), (x0 + w * u, y + 18)], 2, 3, None, 0)
-            for x, c in ((-24, '#465260'), (24, '#343f4a')): M = s.part([(x - 17, 48), (x - 13, 66), (x + 13, 66), (x + 17, 48)], 14, 6, 0, 0); P(M, c); M = s.part([(x - 9, 52), (x - 8, 62), (x + 8, 62), (x + 9, 52)], 3, 2, 13, 0); P(M, '#93a3b2')
-            M = s.part([(-22, 66), (-25, 78), (-14, 92), (3, 95), (18, 89), (24, 76), (19, 66)], 15, 12, 6); P(M, '#7a2412')
-            for x, y, q in ((-9, 78, 7), (6, 84, 6), (12, 74, 5), (-2, 71, 4)): M = s.ball(x, y, q, 3, 18); P(M, '#ee7a1c')
-        else:                       # three of your people: elder, woman, young man
-            for x, y, k, hd, seed, cl, skin in ((-25, -118, 1.55, 'hair', 1, '#c98d2a', '#8a4f2c'), (24, -124, 1.55, 'turban', 2, '#2f5c78', '#74401f'), (-3, -142, 1.75, 'turban', 3, '#a82c1a', '#9a5a34')):
-                f = Fig(int(90 * k * .6), int(134 * k * .6), 45 * k * .6, 130 * k * .6, k * .6); body(f, legs='', near=(6, 56), far=(20, 56), head=hd, seed=seed); m = f.C.copy(); up = f.H > -90; f.C[up] = lin(skin); hair = hd == 'hair'
-                f.C[m[..., RED] > 0] = lin('#c8402a' if hair else cl); f.C[m[..., GILD] > 0] = lin('#dba53a')
-                if hair: zz = (f.y < f.P([(0, 98)])[0][1]) & up & (m.sum(2) == 0); f.C[zz] = lin('#2a1a14')
-                setin(s, f, *s.P([(x, y)])[0], 6 if seed == 3 else 0, 0)
+        elif name == 'stone':       # quarried boulder, split: broken faces, one of them freshly cut, a chip lying before it
+            def rock(pts, faces, z):
+                M = s.part(pts, 12, 9, z, 0); P(M, '#6f675b')
+                for q, h, tx, ty, c in faces:      # each face a plane of its own tilt
+                    F = s.poly(s.P(q)) & M; x0, y0 = s.P([(sum(a for a, b in q) / len(q), sum(b for a, b in q) / len(q))])[0]; s.H = np.where(F, z + h + tx * (s.x - x0) + ty * (s.y - y0) + .5 * s.noise(3, seed=9), s.H); P(F, c)
+            rock([(-50, 8), (-46, 46), (-26, 78), (6, 90), (34, 74), (50, 40), (46, 6), (0, -2)], [([(-46, 46), (-26, 78), (6, 90), (0, 56), (-20, 40)], 15, .25, .35, '#cfc5b2'), ([(6, 90), (34, 74), (50, 40), (24, 44), (0, 56)], 15, -.35, .3, '#a59a88'), ([(-50, 8), (-46, 46), (-20, 40), (-12, 0)], 14, .5, -.1, '#8d8373'), ([(-20, 40), (0, 56), (24, 44), (20, -1), (-12, 0)], 19, 0, -.2, '#b9ae9a'), ([(24, 44), (50, 40), (46, 6), (20, -1)], 14, -.5, -.15, '#6c6456')], 0)
+            rock([(8, -3), (12, 18), (28, 27), (46, 16), (50, -3)], [([(12, 18), (28, 27), (46, 16), (30, 10)], 14, 0, .4, '#d6ccb9'), ([(8, -3), (12, 18), (30, 10), (30, -3)], 14, .3, 0, '#a0957f'), ([(30, 10), (46, 16), (50, -3), (30, -3)], 13, -.3, 0, '#6e6557')], 12)
+            for q in ([(-9, 38), (-6, 24), (-10, 8)], [(6, 46), (9, 30)], [(-34, 34), (-31, 18)]): s.nick(q, 2.2, 3.4, None, 3)
+        elif name == 'iron':        # forged bars bound together, their ends towards us, and a bloom glowing before them
+            for x, y, c in ((-20, 74, '#3a4652'), (12, 80, '#46535f'), (-34, 50, '#46535f'), (0, 54, '#34404b'), (32, 58, '#3a4652')):
+                M = s.limb([(x - 14, y - 34), (x + 14, y + 6)], 22, 13, 0, 0, 0); P(M, c); M = s.limb([(x - 17, y - 30), (x + 8, y + 6)], 4, 3, 12, 0, 0); P(M, '#8fa1b0'); M = s.part([(x + 4, y + 2), (x + 8, y + 16), (x + 24, y + 13), (x + 20, y - 2)], 5, 3, 10, 0); P(M, '#74879a')
+            M = s.part([(-48, 10), (-44, 32), (-28, 46), (-4, 50), (20, 46), (42, 34), (48, 14), (36, -1), (0, -4), (-36, -1)], 18, 16, 10); P(M, '#33201c')
+            g = random.Random(6)
+            for _ in range(17): x, y = g.uniform(-34, 34), g.uniform(5, 38); q = g.uniform(5, 9.5); M = s.ball(x, y, q, 4, 25 - abs(x) * .12, q * .8); P(M, g.choice(('#54301f', '#c2481a', '#ec7a20', '#432a24')))
+            for q in ([(-30, 24), (-14, 30), (0, 22), (16, 28), (30, 18)], [(-20, 10), (-4, 14), (12, 8)]): M = s.line(s.P(q), 3.4, 4); s.cut(M, 2, 1.4); P(M, '#ffb347')
+        else:                       # one of your people: a head in profile with the knotted turban, like the figures of the march
+            k = 1.72; f = Fig(int(60 * k), int(90 * k), 26 * k, 20 * k + 70 * k, k); body(f, 0, -62, legs='', near=(6, 56), far=(20, 56), seed=3); m = f.C.copy(); up = f.H > -90; f.C[up] = lin('#96552f'); f.C[m[..., RED] > 0] = lin('#b8301c'); f.C[m[..., GILD] > 0] = lin('#dba53a'); z0 = f.H[up].max(); f.H[up] = (f.H[up] - z0) * 1.6 + 20
+            y0 = int((f.o[1] - 12 * k) * K); s.H[:] = -99; h_, w_ = min(s.ny, f.ny), min(s.nx, f.nx); top = np.where(up.any(1))[0][0]; lef = np.where(up[top:top + s.ny].any(0))[0]; c0 = max(0, (lef[0] + lef[-1]) // 2 - s.nx // 2); s.H = f.H[top:top + s.ny, c0:c0 + s.nx].copy(); s.C = f.C[top:top + s.ny, c0:c0 + s.nx].copy(); s.H[(np.hypot(s.x - 36, s.y - 36) > 35)] = -99
         s.A = s.H > -90; s.H = np.where(s.A, s.H, -30); s.H = nd.gaussian_filter(s.H, .5) ; s.dirty('#120904', .8, 4); s.expo = .72; s.C = np.clip(s.C, 0, 1); s.render('g_' + name, 64, .6)
     return make
 
