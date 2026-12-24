@@ -87,3 +87,4 @@ python3 tools/blender/grow.py render-out/moss/grow house_a4
 python3 tools/blender/grow.py render-out/moss/grow house2
 python3 tools/blender/grow.py render-out/moss/grow barracks
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house3_a2
+python3 tools/blender/grow.py render-out/moss/grow town_a3
