@@ -80,3 +80,4 @@ python3 tools/blender/rise.py render-out/rise3 stable_a3
 python3 tools/blender/rise.py render-out/rise3 gate_x_a3
 python3 tools/blender/rise.py render-out/rise3 elephantpen_a3
 python3 tools/blender/rise.py render-out/rise3 gate_y_a3
+python3 tools/blender/rise.py render-out/rise3 market_a3
