@@ -97,3 +97,4 @@ python3 tools/blender/grow.py render-out/moss/grow house2_a4
 python3 tools/blender/grow.py render-out/moss/grow town_a2
 python3 tools/blender/grow.py render-out/moss/grow barracks_a3
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:0
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:1
