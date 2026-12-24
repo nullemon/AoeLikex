@@ -64,6 +64,11 @@ Notes for finishing these:
 - The title buttons need `data-size` = 72, 100 or 128 and `data-colour` = 0 to 7; `js/main.js` already listens for them.
 - The owner asked to be shown moving pictures (GIF) of the new attacks when ready, and to hear the music.
 
+## Music (owner, 24 December)
+- The owner wants a nostalgic opening, heard before a match begins, that sounds like **ancient India**: one tune over a drone, slides, drum cycles, no chords and no film-score harmony.
+- Four openings are in `tools/music/compose.py` (`ganga`, `evening`, `court`, `ages`) and were sent to the owner to choose from. `ganga` is at the title until they choose (`title = ganga`). Its tune, `TUNE` and `REPLY`, returns in `start` and `victory`.
+- Try one without touching the game: `MUSIC_OUT=<folder> python3 tools/music/compose.py evening`. If another is chosen, set `title`, bring its tune into `start` and `victory`, and render all three again.
+
 ## Known weak spots
 - The computer does not build walls or wonders, and the Easy computer did not stop a wonder.
 - People walk through wells and cattle. Gates have no shadow on the ground. Selection rings hide behind trees.

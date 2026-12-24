@@ -57,7 +57,7 @@ export class Music {
     setTimeout(() => p.g.disconnect(), (fade + 0.3) * 1000);
   }
 
-  begin() { this.heat = 0; this.alarm = -99; this.peak = [0, 0]; this.want = null; }
+  begin() { this.heat = 0; this.alarm = -99; this.peak = [0, 0]; this.want = null; this.bufs.delete('title'); }
   // Something of a fight that the player can see or hear.
   blow(weight = 1) { this.heat = Math.min(30, this.heat + weight); }
 

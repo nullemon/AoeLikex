@@ -188,9 +188,12 @@ const app = {
 };
 
 app.music = new Music(app.audio); app.cries = new Cries(app.audio);
-// browsers allow sound only after the first touch or key
-const wake = () => { app.audio.start(); if (!app.game && !app.music.want) app.music.play('title'); };
-for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, wake, { once: true });
+// Browsers allow sound only after a click, a key or a finger lifted again (a finger set down is not enough), so every one of them is tried until the sound runs.
+const WAKE = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'], wake = () => {
+  app.audio.start(); if (!app.game && !app.music.want) app.music.play('title');
+  const c = app.audio.ctx; if (!c || c.state === 'running') for (const ev of WAKE) window.removeEventListener(ev, wake, true);
+};
+for (const ev of WAKE) window.addEventListener(ev, wake, true);
 app.renderer = new Renderer($('view'), $('minimap'), app.sprites);
 app.ui = new UI(app);
 app.input = new Input(app);

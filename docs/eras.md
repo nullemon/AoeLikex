@@ -146,3 +146,15 @@ What they answer when a group is chosen or anyone is sent, spoken and not shoute
 Those without a link are plain sentences of the language, not quotations; someone who knows Old Tamil and Greek should look them over.
 
 Take care: the cries are words from poems, not records of what a real soldier said. Ordinary men of Magadha, Kosala and Kalinga spoke Prakrits, not Sanskrit, and the Chauhans' men an early form of Rajasthani; no battle cry in those tongues has been found yet, so Sanskrit stands in for them.
+
+## The music
+
+Every piece is composed and played by `tools/music/compose.py`; nothing is recorded or taken from elsewhere. It follows Indian practice: one melody over an unmoving drone, with slides and shaken notes, drum cycles, and a closing phrase played three times. There are no chords.
+
+- **Harp.** The veena of the early texts was an arched harp, not the lute of today ([Ancient veena](https://en.wikipedia.org/wiki/Ancient_veena)).
+- **Flute.** Discussed in the Natya Shastra (about 200 BCE to 200 CE) and called *venu* in the texts after the Vedas ([Bansuri](https://en.wikipedia.org/wiki/Bansuri)).
+- **Conch.** Long used in battle ([Shankha](https://en.wikipedia.org/wiki/Shankha)).
+- **Hand drum.** The mridangam is named in the Natya Shastra and in old Tamil works, where it also sounds the start of war ([Mridangam](https://en.wikipedia.org/wiki/Mridangam)).
+- **Not used:** sitar, tabla and tanpura, which are later.
+
+No melody of the time survives in a form that we can simply play. The tunes are new, the scales are plain modes and not named ragas, and singing without words is our own choice. The low chant on three neighbouring notes in the piece "ages" only borrows the narrow range of old recitation; it quotes no text.

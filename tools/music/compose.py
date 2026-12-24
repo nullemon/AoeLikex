@@ -14,9 +14,9 @@ import json, os, subprocess, sys
 import numpy as np
 
 SR, SA = 32000, 146.83                 # samples a second; the tonic
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'music')
+OUT = os.environ.get('MUSIC_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'music')
 TAIL = 5.0
-MODES = {'dawn': (1, 9/8, 5/4, 3/2, 5/3), 'plain': (1, 9/8, 6/5, 4/3, 3/2, 5/3, 9/5), 'dread': (1, 16/15, 6/5, 4/3, 3/2, 8/5, 9/5), 'war': (1, 6/5, 4/3, 3/2, 9/5)}
+MODES = {'home': (1, 9/8, 5/4, 4/3, 3/2, 5/3, 9/5), 'dawn': (1, 9/8, 5/4, 3/2, 5/3), 'plain': (1, 9/8, 6/5, 4/3, 3/2, 5/3, 9/5), 'dread': (1, 16/15, 6/5, 4/3, 3/2, 8/5, 9/5), 'war': (1, 6/5, 4/3, 3/2, 9/5)}
 
 
 class Piece:
@@ -49,7 +49,9 @@ class Piece:
             d, b = q[0], q[1]; orn = q[2] if len(q) > 2 else ''; n = min(int(b * s.beat * SR), total - i); t = np.arange(n) / SR; L = n / SR
             if d is None: f[i:i + n] = last or SA * 2; last = None; i += n; continue
             g = s.hz(d); c = np.full(n, g); frm = last if last else g * 2 ** (-.9 / 12)
-            c *= (frm / g) ** np.exp(-t / (.10 if orn == 'glide' else .035))
+            slow = {'glide': .10, 'meend': .30}.get(orn, .035); c *= (frm / g) ** (1 / (1 + np.exp((t - slow * 1.6) / (slow * .34))) if orn == 'meend' else np.exp(-t / slow))      # meend: the long slide
+            if orn == 'sway': c *= 1 + (s.hz(d + 1) / g - 1) * .30 * (1 - np.cos(2 * np.pi * 2.6 * t)) * np.clip(t / .5, 0, 1) * np.clip((L - t) / .3, 0, 1)      # leans slowly towards the note above and back
+            if orn == 'kan': c *= np.where(t < .075, s.hz(d + 1) / g, 1.)      # a grace note from above
             if orn == 'shake': c *= 1 + (s.hz(d + 1) / g - 1) * .5 * (1 - np.cos(2 * np.pi * 6.2 * t)) * np.clip(1 - t / (.55 * L), 0, 1) ** .4      # touches the next note above
             if orn == 'turn': c *= np.where(t < .11, s.hz(d + 1) / g, np.where(t < .20, 1., np.where(t < .29, s.hz(d - 1) / g, 1.)))
             c *= 1 + .0075 * np.sin(2 * np.pi * (4.9 + .25 * np.sin(1.3 * t)) * t) * np.clip((t - .28) / .5, 0, 1)
@@ -69,6 +71,24 @@ class Piece:
         ph = 2 * np.pi * np.cumsum(w * (1 + grit * .06 * np.convolve(s.r.normal(0, 1, n), np.ones(500) / 22, 'same'))) / SR; x = np.zeros(n)
         for k in range(1, int(min(22, SR * .4 / f)) + 1): x += np.exp(-(k - 1) / (1.1 + 6 * bright * a)) * (1 + .8 * np.exp(-((k * f - 700) / 260) ** 2)) * np.sin(k * ph + .3 * k * k)
         return x * a * .20
+
+    # ---- people singing without words
+    def choir(s, f, dur, who='men', vowel='a', n_=5, rise=.5):
+        """Several throats on one note, each a little off the others in pitch, time and waver. f may be a list: (Hz, seconds) sung in one breath."""
+        line = f if isinstance(f, list) else [(f, dur)]; n = int(dur * SR); t = np.arange(n) / SR; out = np.zeros((2, n))
+        form = {'a': ((700, 110, 1), (1150, 130, .55), (2600, 220, .16)), 'o': ((430, 90, 1), (820, 110, .40), (2500, 220, .07))}[vowel]; lift = 1.15 if who == 'women' else 1.
+        path = np.concatenate([np.full(int(d * SR) + 1, h) for h, d in line] + [np.full(n, line[-1][0])])[:n]
+        for v in range(n_):
+            late = int(s.r.uniform(0, .07) * SR); g = np.log2(np.concatenate([np.full(late, path[0]), path])[:n]); k = int(.09 * SR); g = np.convolve(np.pad(g, (k // 2, k - k // 2), mode='edge'), np.ones(k) / k, 'same')[k // 2:k // 2 + n]
+            w = 2. ** (g + s.r.normal(0, 5) / 1200 + (.0055 * np.sin(2 * np.pi * s.r.uniform(4.6, 5.8) * t + s.r.uniform(0, 6)) + .0035 * np.sin(2 * np.pi * s.r.uniform(.4, .9) * t + s.r.uniform(0, 6))) * np.clip(t / .6, .15, 1))
+            ph = 2 * np.pi * np.cumsum(w) / SR + s.r.uniform(0, 6); x = np.zeros(n); top = float(path.max())
+            for h in range(1, int(4200 / top) + 1):
+                fk = h * path; e = sum(a * np.exp(-.5 * ((fk - c * lift) / b) ** 2) for c, b, a in form) + .10 / h + (.5 if h == 1 else 0); x += e / h ** .55 * np.sin(h * ph + h * h)
+            pan = (v / max(1, n_ - 1) - .5) * 1.3; a = (pan + 1) * np.pi / 4; out[0] += x * np.cos(a); out[1] += x * np.sin(a)
+        env = np.clip(t / rise, 0, 1) ** 1.3 * np.clip((dur - t) / .55, 0, 1) ** 1.2; return out * env * .34 / n_ ** .6
+
+    def voices(s, x, beat, vol, wet=1.2):
+        i = int(beat * s.beat * SR); m = min(x.shape[1], s.n - i); s.dry[:, i:i + m] += x[:, :m] * vol; s.send[:, i:i + m] += x[:, :m] * vol * wet
 
     # ---- skins and bronze
     def skin(s, f, modes, bend=.0, slap=.2, tone=3000, dur=1.2):
@@ -123,19 +143,104 @@ class Piece:
 
 # ------------------------------------------------------------------ the pieces
 _ = None
-# The tune of Magadha: heard whole at the title, in fragments at the start, in the minor mode in mid game, on the trumpets at the victory.
-TUNE = [(0, 1.5), (1, .5), (2, 2, 'shake'), (3, 1), (2, .5), (1, .5), (0, 2), (_, .5), (1, .5), (2, 1), (3, 1), (4, 2, 'shake'), (3, 2, 'glide'), (_, 1)]                 # 16
-REPLY = [(5, 1.5), (4, .5), (3, 1), (4, 1), (3, .5), (2, .5), (1, 1), (2, 1.5, 'turn'), (_, .5), (0, 1), (1, .5), (2, .5), (1, 1, 'shake'), (0, 3, 'glide'), (_, 1)]         # 15
+# The tune of the game, five notes to the octave so that it fits every mode. Heard whole at the title, again in the first minutes of a match and,
+# on the trumpets, at the victory: a tune becomes dear by coming back.
+TUNE = [(3, 1.5), (4, .5), (5, 2, 'shake'), (4, 1.5), (3, .5), (4, 2), (3, 1), (2, 1), (1, .5), (2, .5), (3, 1), (1, 3, 'glide'), (_, 1)]                                 # 16
+REPLY = [(2, 1.5), (3, .5), (5, 2), (7, 1, 'turn'), (6, .5), (5, .5), (4, 2, 'shake'), (4, 1), (3, .5), (2, .5), (1, 2, 'shake'), (0, 3, 'glide'), (_, 1)]                   # 16
 
 
-def title():
-    s = Piece('dawn', .92, 72, 3, .42); s.drone(0, 72, 4, .40)
-    s.put(s.horn(SA * 1.5, 5.2, .34, 2.4), 1, .34, -.35, 2); s.put(s.horn(SA * 2, 5.6, .34, 2.6), 5.5, .30, .35, 2)      # conches greet the day
-    s.harp('0 2 3 5 . 3 2 . 1 2 3~ . 2 1 0 .', 8, .46); s.sing(TUNE, 16, .50); s.harp('0+5 . 2 . 3 . 2 1 0 . 3 . 4 . 2 .', 16, .34, step=1)
-    s.sing(REPLY, 32, .52); s.harp('5+0 . 3 . 4 . 2 . 2 . 0 . 1 . 0+3 .', 32, .34, step=1); s.beats('D...N...G.t.N.t.', 32, 64, .55, .3)
-    s.harp('5 7 6 5 3 5 4~ 3 2 3 5 3 2 1 0 .', 48, .44, .1); s.sing([(3, 1), (5, 2, 'shake'), (4, 1), (3, 2, 'glide'), (_, 2), (2, 1), (3, 1), (1, 1), (0, 4, 'glide')], 56, .46)
-    for b in range(32, 64, 4): s.put(s.tala(b % 8 == 0), b, .8, .4)
-    s.put(s.horn(SA * 1.5, 4.8, .34, 2.4), 65, .24, .3, 2); return s
+class Song(Piece):
+    """One melody over one unmoving drone, as Indian music has it: no chords. The harp and the singers follow the same line, each in its own way."""
+    def follow(s, notes, at, vol=.36, pan=-.3, octave=0, busy=True):
+        """The harp shadows the tune: slides into the notes and strikes the long ones again."""
+        for q in notes:
+            if q[0] is not None:
+                f = s.hz(q[0]) * 2. ** octave; orn = q[2] if len(q) > 2 else ''; s.put(s.pluck(f, 3, 1.05, slide=-2. if orn in ('meend', 'glide') else 1.6 if orn in ('shake', 'kan') else 0), at, vol * s.r.uniform(.88, 1.08), pan)
+                if busy and q[1] >= 1.5:
+                    for k in np.arange(1, q[1] - .4, .5): s.put(s.pluck(f if k % 1 == 0 else f / 2, 1.8, .9), at + k, vol * .42, pan + .12)
+            at += q[1]
+
+    def sung(s, notes, at, vol=.4, who='women', vowel='a', octave=1, n_=5):
+        line, b0 = [], at
+        for q in [*notes, (None, 0)]:
+            if q[0] is None:
+                if line: L = sum(d for _, d in line); s.voices(s.choir(line, L + .25, who, vowel, n_, .28), b0, vol)
+                line = []; at += q[1]; b0 = at
+            else: line.append((s.hz(q[0]) * 2. ** octave, q[1] * s.beat)); at += q[1]
+
+    def thrice(s, notes, at, vol=.5):
+        """The closing phrase three times running, the last note falling on the first beat."""
+        for k in range(3): s.sing(notes, at, vol, .15); s.follow(notes, at, vol * .8, busy=False); s.put(s.hand('X'), at, .5); at += sum(q[1] for q in notes)
+        return at
+
+
+def ganga():        # daybreak on the river
+    s = Song('dawn', .74, 136, 7, .44); s.drone(0, 132, 4, .38)
+    s.put(s.horn(SA * 1.5, 4.8, .32, 2.3), .5, .20, -.5, 2.4); s.put(s.horn(SA * 2, 5.2, .30, 2.5), 5.5, .16, .5, 2.4)
+    s.sing([(-2, 1), (0, 4, 'meend'), (_, 1), (0, .5), (1, .5), (2, 3, 'sway'), (1, 1, 'kan'), (0, 2.5, 'meend'), (_, 1.5)], 3, .42, .1); s.harp('0 2 3 5', 17, .3, dur=3.5, step=.25)
+    s.follow(TUNE, 20, .46); s.sing(REPLY, 36, .50, .15); s.follow(REPLY, 36, .24); s.beats('D..tN...G.t.N..t', 36, 52, .42, .3)
+    # flute asks, harp answers
+    ask = [[(5, .5), (6, .5), (7, 2, 'sway'), (6, .5, 'kan'), (5, .5)], [(7, 1.5, 'shake'), (6, .5), (5, 1, 'meend'), (4, 1)], [(5, .5), (4, .5), (3, 1, 'kan'), (4, .5), (5, 1.5, 'meend')], [(4, 1, 'shake'), (3, .5), (2, .5), (3, 2, 'sway')]]
+    back = ['5 6 7 6 5 6 5~ .', '7 6 5 6 5 4 5~ .', '5 4 3 4 5 4 3~ .', '4 3 2 3 2 1 3~ .']
+    for i, (q, h) in enumerate(zip(ask, back)): s.sing(q, 52 + 8 * i, .48, .2); s.harp(h, 56 + 8 * i, .46, -.3)
+    s.beats('D.t.N.t.G.t.NtN.', 52, 80, .46); s.beats('DtNtDtNtGtTNtTNT', 80, 84, .6, .3)
+    for b in (52, 68): s.sung([(0, 7), (_, 1), (0, 7)], b, .22, 'women', 'o'); s.sung([(3, 7), (_, 1), (3, 7)], b, .14, 'women', 'o', 0)
+    # everyone on the one tune
+    for q, b in ((TUNE, 84), (REPLY, 100)): s.sing(q, b, .50, .2); s.follow(q, b, .34); s.sung(q, b, .34); s.sung(q, b, .32, 'men', 'a', 0)
+    s.beats('X.tDN.tt G.tTN.TT', 84, 116, .60)
+    for b in range(84, 116, 4): s.put(s.war(), b, .40 if b % 8 == 4 else .26, 0, 1.2); s.put(s.tala(b % 8 == 4), b, .7, .4)
+    end = s.thrice([(3, .5), (4, .5), (3, .5), (2, .5), (1, .5), (0, 1.5, 'glide')], 116); s.put(s.war(), end, .6); s.put(s.tala(), end, .9, .3); s.put(s.hand('X'), end, .6); s.harp('0+5', end, .5, dur=5)
+    s.sing([(0, 2), (_, 1), (2, 1), (1, .5), (0, 3.5, 'meend')], end, .40, .1); return s
+
+
+def evening():      # home from the fields: a swaying six, in the scale with the soft third
+    s = Song('plain', .47, 162, 11, .40)
+    for b in range(0, 156, 6): s.put(s.pluck(SA / 2, 4.5, .8), b, .40, -.1); s.put(s.pluck(SA * .75, 3.5, .8), b + 3, .24, .1); s.put(s.pluck(SA, 3, .8), b + 5, .18, .2)
+    A = [(4, 2, 'kan'), (3, 1), (2, 3, 'sway'), (1, 1), (2, 1), (3, 1), (4, 3, 'shake'), (6, 2, 'glide'), (4, 1), (3, 2, 'kan'), (4, 1), (2, 1), (3, 1), (1, 1), (0, 2.5, 'meend'), (_, .5)]
+    B = [(4, 1), (6, 1), (7, 1), (7, 3, 'sway'), (8, 2, 'glide'), (7, 1), (6, 2, 'kan'), (4, 1), (5, 2, 'shake'), (4, 1), (3, 2, 'kan'), (4, 1), (2, 1), (1, 1), (2, 1), (0, 2.5, 'meend'), (_, .5)]
+    s.sing([(4, 5, 'sway'), (3, 1), (2, 1), (0, 4, 'meend')], 1, .34, .3); s.follow(A, 12, .46, busy=False); s.sing(A, 36, .48, .15); s.follow(A, 36, .26)
+    s.sung(B, 60, .46); s.follow(B, 60, .30); s.sing([(_, 21), (4, 1), (2, 1), (0, 1)], 60, .3)
+    s.sing(A, 84, .46, .2); s.sung(A, 84, .30); s.follow(A, 84, .30); s.sung(B, 108, .44); s.sung(B, 108, .30, 'men', 'a', 0); s.sing(B, 108, .40, .25); s.follow(B, 108, .30)
+    s.beats('D.tN.tG.tN.t'.replace('.', '.'), 36, 84, .46, 0, .5); s.beats('D.tNtNG.tNTN', 84, 132, .54, 0, .5)
+    for b in range(36, 132, 12): s.put(s.tala(b >= 84), b, .5, .4)
+    for k, v in enumerate((.42, .36, .30)): s.follow([(3, 1), (2, 1), (1, 1), (0, 3, 'meend')], 132 + 6 * k, v, busy=False)
+    s.sung([(0, 8)], 148, .26, 'women', 'o'); s.sing([(4, 2, 'kan'), (2, 1), (0, 5, 'meend')], 150, .30, .2); return s
+
+
+def court():        # the king rides out
+    s = Song('home', .55, 112, 17, .34); s.drone(0, 108, 4, .30)
+    A = [(0, 1), (0, .5), (1, .5), (2, 1), (4, 1), (5, 1.5, 'shake'), (4, .5), (2, 2), (3, 1, 'kan'), (2, .5), (1, .5), (2, 1), (4, 1), (1, 2, 'shake'), (0, 1.5), (_, .5)]
+    B = [(7, 1.5), (6, .5), (5, 1), (4, 1), (6, 1.5, 'shake'), (5, .5), (4, 2, 'sway'), (3, .5), (4, .5), (5, 1), (4, .5), (3, .5), (2, 1), (1, 1, 'kan'), (2, .5), (1, .5), (0, 1.5, 'glide'), (_, .5)]
+
+    def blow(notes, at, vol):
+        for q in notes:
+            if q[0] is not None: f = s.hz(q[0]); s.put(s.horn(f, q[1] * s.beat + .12, .75, .35, .03), at, vol, -.3, 1.4); s.put(s.horn(f / 2 if q[0] > 3 else f, q[1] * s.beat + .12, .6, .35, .03), at, vol * .6, .35, 1.4)
+            at += q[1]
+    s.put(s.horn(SA * 1.5, 3.6, .4, 1.4), 0, .30, -.4, 2); s.put(s.horn(SA * 2, 3.4, .4, 1.4), 3.5, .28, .4, 2)
+    s.beats('D...D...D.T.DTTT', 4, 8, .7, .4); blow(A, 8, .26); s.follow(A, 8, .34); s.sing(B, 24, .50, .2); s.follow(B, 24, .38)
+    s.sung(A, 40, .48, 'men', 'a', 0, 7); s.follow(A, 40, .34); s.sing(A, 40, .30, .3); blow(B, 56, .22); s.sing(B, 56, .42, .2); s.follow(B, 56, .34); s.sung(B, 56, .34, 'men', 'a', 0)
+    end = s.thrice([(4, .5), (5, .5), (4, .5), (3, .5), (2, .5), (1, .5), (0, 1), (_, 0)], 72, .5) + 0; assert end == 84
+    s.beats('X.tTN.tT D.D.NtTt', 8, 72, .60); s.beats('X.X.X.TT X.TTXTXT', 72, 84, .6); s.beats('X.tTN.tT D.DTNtTT', 84, 100, .66)
+    blow(A, 84, .26); s.sing(A, 84, .44, .2); s.follow(A, 84, .34); s.sung(A, 84, .42, 'men', 'a', 0, 7); s.sung(A, 84, .30)
+    for b in range(8, 100, 2): s.put(s.war(), b, .50 if b % 8 == 0 else .28, -.05, .9); s.put(s.tala(b % 8 == 0), b, .55, .4)
+    s.put(s.war(), 100, .8); s.put(s.tala(), 100, 1, .3); s.put(s.horn(SA * 1.5, 3.6, .4, 1.4), 100, .28, .3, 2); s.harp('0+4+7', 100, .5, dur=5); s.sing([(4, 1), (2, 1, 'kan'), (1, 1), (0, 4, 'meend')], 102, .30); return s
+
+
+def ages():         # out of the far past: men on three tones, as the oldest recitation moves, and slowly a world around them
+    s = Song('plain', .80, 88, 23, .50); s.drone(0, 84, 4, .36)
+    V = [(0, 1), (0, 1), (-1, 1), (0, 2), (1, 1.5), (0, 1.5), (_, 0), (0, 1), (0, .5), (0, .5), (-1, 1), (0, 1), (1, 1), (0, 2.5), (_, .5)]      # 16
+    for b, v, n_ in ((4, .34, 4), (20, .40, 6), (52, .46, 7)): s.sung(V, b, v, 'men', 'o' if b < 52 else 'a', 0, n_)
+    s.sung(V, 52, .26, 'women', 'a', 1)
+    for b in range(0, 84, 8): s.put(s.war(1.2), b, .36, 0, 1.6); b >= 20 and s.put(s.war(1.1), b + 3.5, .18, .1, 1.6); b >= 36 and s.put(s.tala(), b, .6, .4, 1.5)
+    s.put(s.horn(SA, 5.5, .32, 2.6), 0, .20, -.5, 2.4)
+    s.harp('0 . . 4 . 2 . . 3 . 2 1 0 . . .', 12, .34, -.3, dur=3.4); s.harp('0 4 7 4 6 4 3 4 2 3 4 3 2 1 0 . 0 4 7 4 8 7 6 4 3 4 2 1 0 . . .', 20, .34, -.3, dur=3)
+    s.sing([(4, 2, 'kan'), (6, 1), (7, 3, 'sway'), (8, .5), (7, .5), (6, 1, 'glide'), (4, 3, 'shake'), (_, 1), (3, 1), (4, 1), (6, 1, 'kan'), (4, 1), (3, 1), (2, 1, 'shake'), (1, 1), (0, 4, 'meend'), (_, 1)], 36, .46, .2); s.follow([(4, 2), (6, 1), (7, 5), (4, 4), (3, 1), (4, 1), (6, 1), (4, 1), (3, 1), (2, 1), (1, 1), (0, 4)], 36, .26, busy=True)
+    s.sing([(7, 3, 'sway'), (8, 1, 'glide'), (9, 2, 'shake'), (8, 1), (7, 1, 'kan'), (6, 1), (4, 1), (6, 1.5, 'shake'), (4, .5), (3, 1), (4, 1), (2, 1), (1, 1), (0, 3, 'meend')], 52, .42, .25)
+    s.beats('D...N..tG...N.t.', 28, 52, .42, .3); s.beats('D.t.N.tt G.tTN.t.', 52, 70, .54)
+    s.sung([(0, 3), (-1, 1), (0, 4)], 72, .34, 'men', 'o', 0); s.harp('4 . 3 . 2 . 1 . 0', 73, .36, -.2, dur=4); s.sing([(4, 1, 'kan'), (2, 1), (0, 4, 'meend')], 77, .30, .3); return s
+
+
+title = ganga
 
 
 def start():
@@ -143,7 +248,7 @@ def start():
     s.beats('D..tN...G.t.N..t', 8, 92, .42, thin=.15)
     h = '0 2 3 . 2 3 5 . 3 2 1 2 0 . . .'; k = '3 5 6 5 3 . 2 3 1 2 3~ . 2 . 0 .'
     for b, x, p in ((0, h, -.25), (8, k, -.25), (16, h, -.25), (40, k, -.25), (48, h, -.25), (56, '5 . 3 5 6 5 3 2 3 . 1 2 0 . . .', -.1), (72, h, -.25), (80, k, -.25)): s.harp(x, b, .46, p)
-    s.sing(TUNE[:8] + [(1, .5), (2, 2.5, 'turn'), (_, 1)], 24, .42); s.sing(REPLY, 64, .42)
+    s.sing(TUNE, 24, .42); s.sing(REPLY, 64, .42)
     s.sing([(5, 1, 'shake'), (3, 1), (4, .5), (3, .5), (2, 1), (1, 1), (2, 1), (0, 2, 'glide')], 86, .34)
     for b in range(24, 88, 8): s.put(s.tala(), b, .5, .4)
     return s
@@ -197,9 +302,9 @@ def last():
 def victory():
     s = Piece('dawn', .55, 40, 40, .40)
     for b, f in ((0, 1.5), (1, 2.)): s.put(s.horn(SA * f, 3.4, .4, 1.2), b, .34, -.3 if f < 2 else .3, 2)
-    for d, b, L in ((0, 6, 1), (2, 7, 1), (3, 8, 2), (5, 10, 1.6), (3, 12, 1), (5, 13, 5)):      # the tune's first steps, on the long trumpets
+    for d, b, L in ((3, 6, 1.5), (4, 7.5, .5), (5, 8, 2), (4, 10, 1.5), (3, 11.5, .5), (5, 12, 5)):      # the tune's first steps, on the long trumpets
         s.put(s.horn(s.hz(d), L * s.beat + .15, .8, .5, .04), b, .32, -.25, 1.4); s.put(s.horn(s.hz(d - 2), L * s.beat + .15, .7, .5, .04), b, .22, .3, 1.4)
-    s.beats('X.TTN.TT D.tTNtNt', 6, 32, .75); s.sing([(5, 1), (4, .5), (3, .5), (4, 1), (2, 1), (3, 1.5, 'shake'), (1, .5), (2, 1), (0, 1), (1, 1), (2, 1), (3, 2, 'shake'), (5, 4, 'glide')], 18, .50); s.harp('0+5 2 3 5 . 3 2 1 2 3 5 6 5 . 3 .', 18, .44)
+    s.beats('X.TTN.TT D.tTNtNt', 6, 32, .75); s.sing([*REPLY[:11], (3, 1), (5, 4, 'glide')], 17.5, .50); s.harp('0+5 2 3 5 . 3 2 1 2 3 5 6 5 . 3 .', 17.5, .44)
     for b in range(6, 32, 2): s.put(s.war(), b, .55, 0, 1); s.put(s.tala(b % 4 == 2), b, .8, .4)
     for k in range(8): s.put(s.war(), 32 + k * .125, .3 + .04 * k)
     s.put(s.war(), 33.5, .9); s.put(s.tala(), 33.5, 1.2, .3); s.harp('0+2+3+5', 33.5, .6, 0, dur=5); s.put(s.horn(SA * 2, 3.6, .5, 1), 33.5, .30, 0, 2); return s
@@ -213,12 +318,13 @@ def defeat():
 
 
 ALL = {'title': title, 'start': start, 'middle': middle, 'tension': tension, 'battle': battle, 'last': last, 'victory': victory, 'defeat': defeat}
-LOUD = {'title': -19, 'start': -21, 'middle': -20.5, 'tension': -21, 'battle': -17, 'last': -16.5, 'victory': -16.5, 'defeat': -19}
+IDEAS = {'ganga': ganga, 'evening': evening, 'court': court, 'ages': ages}      # openings to choose from
+LOUD = {'title': -18.5, 'start': -21, 'middle': -20.5, 'tension': -21, 'battle': -17, 'last': -16.5, 'victory': -16.5, 'defeat': -19}
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, 'pieces.json'); info = json.load(open(p)) if os.path.exists(p) else {}
     for k in sys.argv[1:] or ALL:
-        s = ALL[k](); x = s.finish(); x -= x.mean(1, keepdims=True); m = x[:, :int(s.loop * SR)]; x *= 10 ** (LOUD[k] / 20) / np.sqrt((m ** 2).mean()); hot = np.abs(x).max()
+        s = {**ALL, **IDEAS}[k](); x = s.finish(); x -= x.mean(1, keepdims=True); m = x[:, :int(s.loop * SR)]; x *= 10 ** (LOUD.get(k, -18.5) / 20) / np.sqrt((m ** 2).mean()); hot = np.abs(x).max()
         x = np.where(np.abs(x) > .6, np.sign(x) * (.6 + .36 * np.tanh((np.abs(x) - .6) / .36)), x)      # rounds off the loudest strokes
         raw = (x.T * 32767).astype('<i2').tobytes()
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k', os.path.join(OUT, k + '.mp3')], input=raw, check=True)
