@@ -52,3 +52,6 @@ export function burst(ctx, x, y, r, p, seed) {
     frame(ctx, 'dustA', 2 + u * (s.n - 3), x + Math.cos(a) * go, y + Math.sin(a) * go * 0.5 - (1 - q) * 14, 1);
   }
 }
+
+// One puff of dust carried along by the wind (js/weather.js). i: which picture of its life.
+export function dust(ctx, x, y, i, alpha, size) { frame(ctx, 'dustA', i, x, y, alpha, size); }

@@ -1,43 +1,9 @@
 // The campaign of Maharana Pratap of Mewar. Facts and sources: docs/campaigns.md, section 5.
-// Made: chapters 2, 3, 4 and 6 of the plan. Chittor (1), Kumbhalgarh (5) and The Last Hunt (7) need siege guns and a hall that moves; they come in between later.
+// Here: Haldighati, Gogunda, Mohi, Dewair (chapters 2, 3, 4 and 6). Chittor, Kumbhalgarh and The Last Hunt (1, 5 and 7) are in pratap_sieges.js.
 // In all of them Rajputs stand on both sides, unarmed drivers and their oxen run off unharmed, and the horse Chetak carries his master home.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside } from './kit.js';
-
-const FORCE = { easy: 0.7, standard: 1, hard: 1.12 }, force = (g) => FORCE[g.difficulty] || 1;
-const many = (g, n) => Math.max(1, Math.round(n * force(g)));
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), spot = (x, y) => ({ x: O + x, y: O + y });
-const slant = (s, d) => [(s + d) / 2, (s - d) / 2]; // s: down the screen, d: to the right
-const NAMES = ['Mewar', 'Mughals'], FLAGS = ['mewar', 'mughal'];
-
-// ---------------------------------------------------------------- the land. Places are those of the 72-tile square, without O
-const hash = (i, j) => { let h = Math.imul(i * 374761393 + j * 668265263, 1274126177); h ^= h >>> 15; return ((Math.imul(h, 1103515245) ^ (h >>> 13)) >>> 0) / 4294967296; };
-const bump = (x, y, wide) => { // soft hills of chance, 0 to 1
-  x /= wide; y /= wide; const i = Math.floor(x), j = Math.floor(y), u = (x - i) ** 2 * (3 - 2 * (x - i)), v = (y - j) ** 2 * (3 - 2 * (y - j));
-  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
-};
-const off = (x, y, row) => { // how far from a row of points joined by straight lines
-  let best = 1e9;
-  for (let k = 1; k < row.length; k++) { const [a, b] = row[k - 1], [c, d] = row[k], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); best = Math.min(best, Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t)); }
-  return best;
-};
-// A hillside: out is how many tiles one is beyond the open ground. Its foot is a closed edge of trees and crags; higher up it is thinner, and nobody gets there.
-const hillside = (out, rnd, crags = 0.12) => (out <= 0 ? null : out < 2.3 ? (rnd() < crags ? 'stone' : 'tree') : rnd() < (out < 7 ? 0.46 : 0.2) ? 'tree' : rnd() < 0.03 ? 'stone' : null);
-
-const begin = (g, task) => {
-  g.task = task;
-  for (const p of g.players) { p.age = 3; p.popCap = 60; for (const k in p.res) p.res[k] = 0; }
-};
-// Land the men of Mewar have known since they were children: it is on the map from the start, though not who stands on it now.
-const know = (g, open) => { const N = g.map.size, seen = g.players[0].explored; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (g.map.inside(i, j) && open(i + 0.5 - O, j + 0.5 - O) < 3.5) seen[j * N + i] = 1; };
-const mapped = (g) => { for (const b of g.ents) if (b.kind === 'building') b.seen = true; }; // where their houses and walls are, any herdsman can tell
-const cheer = (g, part) => { for (const u of soldiers(g, 0)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * part); }; // rest and food
-const wounded = (g) => { // those who outlived the battle in truth do not die in it here: they are led away
-  for (const u of mine(g, 0)) if (u.fled && u.def.hero && u.type !== 'pratap' && u.type !== 'amarsingh') { if (!u.gone) { u.gone = g.time + 4; say(g, `${u.def.name} is wounded and is led away.`); } else if (g.time > u.gone) leave(g, u); }
-};
-const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
-const near = (g, o, at, r) => soldiers(g, o).filter((u) => far(u, at) < r);
-const beacon = (g, x, y) => { const b = raise(g, 'beacon', 1, Math.floor(O + x), Math.floor(O + y)); b.fled = true; return b; }; // fled: nobody can harm it
-const go = (g, units, at) => { for (const u of units) if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - at.x, u.order.y - at.y) > 4) g.cmdMove([u], at.x, at.y, false); };
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort } from './kit.js';
+import { many, far, slant, NAMES, bump, off, hillside, begin, know, mapped, cheer, wounded, ping, near, beacon, go, force, spot, FLAGS } from './pratap_land.js';
+export { chittor, kumbhalgarh, lasthunt } from './pratap_sieges.js';
 
 // ================================================================ Haldighati, 18 June 1576
 const PASS = [slant(80, 0), slant(94, 5), slant(108, -4), slant(122, 5), slant(142, 0)], MOUTH = spot(...slant(86, 1)), HOME = spot(...slant(133, 2)), CAMP = spot(8, 8);
@@ -57,7 +23,7 @@ const FRESH = [
 const plain = (x, y) => { const s = x + y, d = x - y; return (Math.hypot((s - 42) / 45, d / 50) - 1) * 28 + (bump(x, y, 7) - 0.5) * 7; }; // below 0: on the plain
 
 export const haldighati = {
-  names: NAMES, flags: FLAGS,
+  names: NAMES, flags: FLAGS, weather: 'hot',
   land: {
     woods: 'hills', starts: [slant(128, 4), [9, 9]], soil: [1.12, 1.12, 0.52], // yellow as turmeric, haldi, from which the place has its name
     grow: (x, y, rnd) => hillside(Math.min(plain(x, y), off(x, y, PASS) - 3.4 - bump(x, y, 4)), rnd, 0.3) || (plain(x, y) < -5 && bump(x + 90, y, 5) > 0.83 && rnd() < 0.4 ? 'tree' : null),
@@ -179,7 +145,7 @@ const open3 = (x, y) => Math.min(...ROADS.map((r) => Math.min(off(x, y, r.row) -
 const ORDER = [2, 0, 1, 2, 1, 0], GRAIN = { easy: 0.23, standard: 0.20, hard: 0.185 }, THROUGH = 8; // part of the store eaten in a second, in hundredths
 
 export const gogunda = {
-  names: NAMES, flags: FLAGS,
+  names: NAMES, flags: FLAGS, weather: 'monsoon',
   land: {
     woods: 'hills', starts: [GLADE, [36, 36]],
     grow: (x, y, rnd) => hillside(open3(x, y), rnd, 0.06), earth: (x, y) => ROADS.some((r) => off(x, y, r.row) < 1.5) || (x > TOWN.x0 && x < TOWN.x1 && y > TOWN.y0 && y < TOWN.y1) || Math.hypot(x - 48, y - 62) < 3,
@@ -276,7 +242,7 @@ const RIDES = [[[24, 46], [36, 54], [50, 54], [36, 50]], [[18, 30], [26, 16], [2
 const moor = (x, y) => { const s = x + y, d = x - y; return Math.min((Math.hypot((s - 70) / 58, d / 53) - 1) * 30 + (bump(x, y, 8) - 0.5) * 9, Math.hypot(x - LAIR[0], y - LAIR[1]) - 5, off(x, y, [LAIR, [28, 54]]) - 2.5, off(x, y, EXIT) - 3); };
 
 export const mohi = {
-  names: NAMES, flags: FLAGS,
+  names: NAMES, flags: FLAGS, weather: 'fair',
   land: {
     woods: 'hills', starts: [[30, 24], [46, 50]],
     grow: (x, y, rnd) => { const m = moor(x, y); return hillside(m, rnd, 0.05) || (m < -2 && Math.hypot(x - 36, y - 36) > 15 && off(x, y, EXIT) > 4 && bump(x, y + 40, 4.5) > 0.76 && rnd() < 0.62 ? 'tree' : null); },
@@ -369,7 +335,7 @@ const gorge = (x, y) => Math.min(off(x, y, VALLEY) - 4.2 - bump(x, y, 6) * 2.2, 
 const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 360; // seconds to get a beacon to burn; seconds the last post must be held
 
 export const dewair = {
-  names: NAMES, flags: FLAGS,
+  names: NAMES, flags: FLAGS, weather: 'haze',
   land: {
     woods: 'hills', starts: [VALLEY[0], VALLEY[13]], grow: (x, y, rnd) => hillside(gorge(x, y), rnd, 0.2), earth: (x, y) => off(x, y, VALLEY) < 1.6 || POSTS.some(([a, b]) => Math.hypot(x - a, y - b) < 5) || bump(x, y, 5) > 0.74,
     keep: () => true, roads: [VALLEY],

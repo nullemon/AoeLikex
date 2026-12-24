@@ -2,6 +2,8 @@
 // Modes. haldighati: field (one body after another, then Man Singh), pass (the umbrella to the Jhala, and home), rush (everybody at the centre at once), idle.
 // gogunda: roads (from one road to the next), town (straight at the wall), idle. mohi: wait (strike when the columns have gone), early (strike at once).
 // dewair: fires (riders to the beacon first), crowd (everybody at the nearest enemy, no beacon held), alone (the Rana rides ahead by himself).
+// chittor: hold (gaps by day, captains away from the torches), sally (and break the trenches by night), torch (captains at the gap by night), out (at the guns by day), idle.
+// kumbhalgarh: wait (until no picket is left), soon (at one), run (at once), stay. lasthunt: move (before the smoke is full), stay, charge (at the posts at once).
 // good: the modes that should win. bad: those that should lose. Prints the result, the length, the dead, and DIFF when a saved game does not come back as it was.
 import { Game } from '../../js/game.js';
 import { MISSIONS } from '../../js/campaigns.js';

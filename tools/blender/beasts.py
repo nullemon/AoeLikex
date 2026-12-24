@@ -71,7 +71,7 @@ CATTLE = dict(
            (.130, .720, .224, .272), (.260, .722, .190, .264), (.350, .725, .150, .225), (.425, .715, .104, .165), (.462, .705, .048, .085)],
     throat=[(.170, .850, .100, .165), (.300, .850, .112, .192), (.410, .888, .100, .170), (.510, .932, .087, .144), (.585, .962, .077, .118), (.622, .990, .064, .082)],
     folds=[[(.612, .812, .015, .042), (.585, .755, .019, .090), (.545, .680, .022, .140), (.492, .592, .024, .152), (.425, .512, .026, .125), (.335, .445, .026, .080), (.225, .430, .022, .032)]],      # the dewlap, from the chin to between the forelegs
-    dewlap=((.300, .500), (.620, .840)), hollows=[(-.165, .200, .885, .085, .034), (-.400, .160, .905, .060, .014)],              # it swings beyond this line; the hollow of the flank before the hip bone
+    dewlap=((.300, .500), (.620, .840)), hollows=[(-.170, .200, .870, .125, .016)],              # it swings beyond this line; the hollow of the flank before the hip bone
     face=(.60, -.80), skull=[(-.050, .030, -.036, .060), (.010, .058, -.076, .092), (.070, .062, -.108, .099), (.140, .054, -.118, .088), (.210, .045, -.098, .070), (.280, .038, -.076, .061),
                              (.332, .036, -.068, .066), (.370, .030, -.064, .066), (.390, .012, -.048, .050)],
     eye=(.124, .020, .0885, .0205), nostril=(.374, .008, .040), headlen=.392, mouth=(-.040, .20), ear=dict(at=(.016, -.004, .086), to=(-.12, -.66, .74), long=.305, wide=.062, droop=.24, face=(.80, .25, .10)),
@@ -81,7 +81,7 @@ CATTLE = dict(
              (-.460, .340, .036, .046), (-.458, .270, .030, .039), (-.457, .180, .031, .039), (-.456, .118, .042, .048), (-.440, .085, .035, .038), (-.424, .052, .040, .042)],
     hoof=(.0275, .056, .072), dew=.0165,
     muscles=[(.285, .112, .790, .175, .054, .084, -57), (.392, .092, .680, .070, .048, .054, -35), (.312, .118, .630, .122, .056, .076, 42), (.385, .050, .620, .095, .056, .080, 60),
-             (-.300, .120, .905, .110, .046, .050, -22), (-.385, .098, .855, .155, .078, .086, -12), (-.462, .094, .755, .150, .056, .084, 80), (-.300, .112, .695, .155, .062, .098, -55), (-.02, .118, .700, .225, .106, .165, 4),
+             (-.310, .112, .884, .125, .048, .050, -18), (-.385, .098, .855, .155, .078, .086, -12), (-.462, .094, .755, .150, .056, .084, 80), (-.300, .112, .695, .155, .062, .098, -55), (-.02, .118, .700, .225, .106, .165, 4),
              (-.482, .124, .402, .038, .0225, .0270, 66), (-.225, .120, .598, .050, .042, .056, 60), (-.530, .062, .870, .042, .028, .030, 0)],
     ridge=[(.205, .985, .130, .062, .070, -14), (-.18, .950, .260, .044, .040, 2)],
     antler=dict(size=.74, burr=.8, at=(-.022, .034, .062), beam=[(0, 0, 0), (.004, .070, .018), (-.035, .150, .070), (-.105, .200, .165), (-.150, .200, .280), (-.125, .172, .385), (-.070, .150, .450)], thick=(.0390, .0370, .0345, .0300, .0240, .0160, .0060), tines=[]),
@@ -111,6 +111,13 @@ HIND['trunk'] = [(x, z - (.008 if -.30 < x < .15 else 0), w, d + (.010 if -.30 <
 HIND['skull'] = [(a, b * .94, c * .90, d * .94) for a, b, c, d in HIND['skull']]; HIND['eye'] = (.098, .021, .0520, .0185); HIND['nostril'] = (.334, .008, .020)
 HIND['muscles'] = [(.240, .064, .805, .150, .032, .052, -58), (.310, .056, .705, .056, .032, .042, -35), *HIND['muscles'][2:3], (.300, .032, .690, .080, .038, .050, 70), *HIND['muscles'][4:6], (-.250, .076, .715, .135, .044, .080, -56), *HIND['muscles'][7:]]
 KINDS['hind'] = HIND
+# the water buffalo: a barrel on short legs, no hump, no dewlap, a long low head, sickle horns that sweep back and up. He lies in the river: only what is above the water is seen
+SICKLE = dict(size=1.05, burr=.9, at=(-.010, .020, .070), beam=[(.66 * x + .75 * z, y, .66 * z - .75 * x) for x, y, z in ((0, 0, 0), (-.045, .095, -.012), (-.130, .180, -.010), (-.235, .215, .035), (-.315, .190, .110), (-.335, .135, .190), (-.305, .085, .245))], thick=(.0480, .0470, .0430, .0370, .0290, .0190, .0070), tines=[])
+BUFFALO = kind(CATTLE, 0, (), 1.10, tall=.80, px=(330, 260, 150, 150), moves='buffalo', coat='black', colours=40, antler=SICKLE, sunk=.665, face=(.66, -.75),
+               folds=[[(.590, .850, .020, .040), (.500, .740, .030, .070), (.400, .640, .040, .080), (.300, .560, .040, .060)],
+                      [(.480, .900, .060, .080), (.380, .915, .078, .098), (.270, .920, .085, .106), (.150, .920, .085, .104), (.030, .918, .082, .094), (-.100, .915, .080, .086), (-.200, .910, .075, .080)]], ridge=[(-.18, .950, .300, .046, .044, 1), (-.400, .925, .130, .055, .045, -12)],
+               ear=dict(at=(.030, -.022, .092), to=(-.20, -.30, .93), long=.255, wide=.066, droop=.12, face=(.80, .25, .10)))
+BUFFALO['throat'] = [(.120, .840, .095, .120), (.300, .850, .118, .160), *BUFFALO['throat'][2:]]; KINDS['buffalo'] = BUFFALO
 KINDS['oxteam'] = dict(KINDS['ox'], px=(470, 400, 215, 250), team='ox')
 
 
@@ -280,7 +287,8 @@ COLOURS = {'chital': dict(coat=C_('#6d3d22'), lite=C_('#8c5d36'), dark=C_('#2b19
     'red': dict(coat=C_('#5c301c'), lite=C_('#7c4b2e'), dark=C_('#2a160e'), shade=.55, face=C_('#532b1a'), nose=C_('#241511'), ring=C_('#b98a62'), leg=C_('#66381f'), skin=C_('#8c5f4c')),
     'pied': dict(coat=C_('#979080'), lite=C_('#aaa292'), dark=C_('#8b8172'), shade=.35, face=C_('#4d2817'), nose=C_('#1d1411'), ring=C_('#b7ad9b'), leg=C_('#958d7e'), skin=C_('#94705f'), patch=C_('#522a17'))}
 COLOURS['hind'] = dict(COLOURS['chital'], coat=C_('#74442a'), lite=C_('#96673f'), dark=C_('#3a2215'), neck=C_('#6d4329'), face=C_('#6c4e35'), tail=C_('#7f4a28'))
-for k_ in ('grey', 'white', 'red', 'pied'): q = COLOURS[k_]; q.update(tail=q['coat'] * .92, brush=C_('#1a1411'), ear=q['face'] * 1.15, earin=C_('#c49a86'), horn=C_('#6a6052'), tip=C_('#231c17'))
+COLOURS['black'] = dict(coat=C_('#403b38'), lite=C_('#5d5650'), dark=C_('#1d1918'), shade=.45, face=C_('#36312e'), nose=C_('#141110'), ring=C_('#5a524b'), leg=C_('#3c3734'), skin=C_('#3c3432'))
+for k_ in ('grey', 'white', 'red', 'pied', 'black'): q = COLOURS[k_]; q.update(tail=q['coat'] * .92, brush=C_('#1a1411'), ear=q['face'] * 1.15, earin=C_('#c49a86'), horn=C_('#6a6052'), tip=C_('#231c17'))
 
 
 def paint_chital(B, v, nn, hollow):
@@ -346,7 +354,7 @@ def paint_cattle(B, v, nn, hollow):
     C *= (1 + .10 * hair)[:, None]; C *= np.clip(1 - hollow * 85, .42, 1.30)[:, None]; C = mix(step(z, S['hoof'][2] - .002, S['hoof'][2] - .010), K['nose'] * 1.3); return np.clip(C, 0, 1)
 
 
-PAINT = {'chital': paint_chital, 'hind': paint_chital, **dict.fromkeys(('grey', 'white', 'red', 'pied'), paint_cattle)}
+PAINT = {'chital': paint_chital, 'hind': paint_chital, **dict.fromkeys(('grey', 'white', 'red', 'pied', 'black'), paint_cattle)}
 
 
 
@@ -360,7 +368,7 @@ class Beast:
             f = B.f[a:b]; lo, hi = min(min(q) for q in f), max(max(q) for q in f) + 1; o = mesh(B.v[lo:hi], [tuple(i - lo for i in q) for q in f], mat(*look, vcol=True), self.root, cols=B.c[lo:hi]); gl(o, shine); self.parts.append((o, lo, hi))
 
     def pose(self, p, d, scale):
-        T, M, _ = moves_beasts.solve(self.B, p); v, _ = self.B.posed(T, M); v = ground(self.B, v, p.get('limp'))
+        T, M, _ = moves_beasts.solve(self.B, p); v, _ = self.B.posed(T, M); v = ground(self.B, v, p.get('limp')) - (0, 0, self.S.get('sunk', 0))
         self.shape = v
         for o, a, b in self.parts: o.data.vertices.foreach_set('co', v[a:b].ravel()); o.data.update()
         self.root.rotation_euler = (0, 0, R(45 * d)); self.root.scale = (scale,) * 3; bpy.context.view_layer.update()
@@ -399,6 +407,23 @@ def picture(ground):
     import pixel_art as pa; pa.trim(ground); rgb, cov, sh = render_layers(ground, pa.SW, pa.SH); rgb, s = crisp(rgb, cov); near, legs = pa.touch(ground); sh = np.maximum(sh, legs); return rgb, s, np.where(near > .15, np.maximum(sh, near * 2), sh)
 
 
+def surface():
+    """The water: hides all that is below it."""
+    m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+    o = mesh([(-9, -9, 0), (9, -9, 0), (9, 9, 0), (-9, 9, 0)], [(0, 1, 2, 3)], m); o.visible_shadow = o.visible_diffuse = False; o['earth'] = 1
+
+
+def afloat(rgb, s, sh, v, d, U, ax, ay, n):
+    """In the water, at sprite size: the mirror image, worked out from the skin itself and broken by small waves, and light where the hide parts the water. n: which picture, so that the waves differ."""
+    from beasts_look import game_view; r, u = (np.array(q) for q in game_view(d)); H, W = s.shape; f = np.random.default_rng(1).random((len(v), 2)) - .5
+    def dots(p, wide=0): on = np.zeros((H, W), bool); x, y = (p @ r * U + ax).astype(int), (ay - p @ u * U).astype(int); ok = (x >= 0) & (x < W) & (y >= 0) & (y < H); on[y[ok], x[ok]] = True; return on
+    near = lambda q: q | np.roll(q, 1, 0) | np.roll(q, -1, 0) | np.roll(q, 1, 1) | np.roll(q, -1, 1)
+    up = v[v[:, 2] > 0]; m = near(dots(up * (1, 1, -1))); m = ~near(~m); Y, X = np.mgrid[:H, :W]; far = np.maximum(0, Y - ay - 6) / 26
+    wave = np.sin(Y * 2.1 + .7 * np.sin(X * .16 + n * 1.3) + n); m = np.stack([np.roll(m[y], int(round(1.3 * math.sin(y * 1.25 + n * .9)))) for y in range(H)]) & (wave > -.75 + .8 * np.clip(far, 0, 1)); sh = np.where(m & ~s, .30, 0)
+    at = v[abs(v[:, 2]) < .016] * (1, 1, 0); line = near(dots(at)) & ~s; ring = line & (np.sin(X * .45 + n * 1.7) + np.sin(X * .19 + Y * .5) > -.55)
+    c = rgb.copy(); c[ring] = (150, 172, 160); s2 = s | ring; edge = s & near(dots(at)); c[edge] *= .62; return c, s2, sh
+
+
 def picked(name):
     """The movements to render, all or those asked for by ANIM and FR."""
     M, play = moves_beasts.moves(name); only, few = os.environ.get('ANIM'), os.environ.get('FR'); return {an: [v[int(i)] for i in few.split(',') if int(i) < len(v)] if few else v for an, v in M.items() if not only or an in only.split(',')}, play
@@ -411,10 +436,10 @@ def frame_size(name):
 def render(name, dirs):
     """(direction, frame) -> colour, outline, shadow."""
     import pixel_art as pa; frame_size(name); S = KINDS[name]; M, _ = picked(name); g = scene(pa.SW, pa.SH, pa.SAX, pa.SAY); sc = bpy.context.scene; sc.cycles.samples = int(os.environ.get('SAMPLES', 8)); sc.render.threads_mode = 'FIXED'; sc.render.threads = 1
-    b = Team(S['team']) if 'team' in S else Beast(name); raw, n = {}, 0
+    b = Team(S['team']) if 'team' in S else Beast(name); raw, n = {}, 0; 'sunk' in S and surface()
     for an, items in M.items():
         for it in items:
-            for d in dirs: b.pose(it if 'team' in S else pose_of(b.B, it, d), d, S['tall'] / SIZE); raw[d, n] = pa.settle(*picture(g), an == 'die')
+            for d in dirs: b.pose(it if 'team' in S else pose_of(b.B, it, d), d, S['tall'] / SIZE); raw[d, n] = pa.settle(*picture(g), an == 'die'); raw[d, n] = afloat(*raw[d, n], b.shape, d, S['tall'] * 90.51, round(pa.SAX * SIZE), round(pa.SAY * SIZE), n) if 'sunk' in S else raw[d, n]
             n += 1
         print(name, *dirs, an, n, flush=True)
     if os.path.exists(TMP): os.remove(TMP)
@@ -441,7 +466,7 @@ def finish(name, raw=None, dirs=range(8)):
     for k, (v, (x, y)) in raw.items():
         im = sprite(*v, pal); q = im.getchannel('A').getbbox(); im = im.crop(q); q = (q[0] + x, q[1] + y, q[2] + x, q[3] + y); cut[k] = (im, ax - q[0], ay - q[1])
         if q[0] == 0 or q[1] == 0 or q[2] == W or q[3] == H: print('CLIPPED', name, k, q)
-    pack(name, cut, dirs, n, dict(pixel=DENS, dirs=len(dirs), anims=anims, play={k: v for k, v in play.items() if k in anims}, **{k: round(v[0][0].stride * S['tall'], 3) for k, v in moves_beasts.moves(name)[0].items() if k in ('run', 'bound', 'trot')}, stride=round((moves_beasts.moves(name)[0].get('walk') or moves_beasts.moves(name)[0]['pull'])[0][0].stride * S['tall'], 3)))
+    pack(name, cut, dirs, n, dict(pixel=DENS, dirs=len(dirs), anims=anims, play={k: v for k, v in play.items() if k in anims}, **{k: round(v[0][0].stride * S['tall'], 3) for k, v in moves_beasts.moves(name)[0].items() if k in ('run', 'bound', 'trot')}, stride=round((moves_beasts.moves(name)[0].get('walk') or moves_beasts.moves(name)[0]['pull'])[0][0].stride * S['tall'], 3) if 'sunk' not in S else 1))
 
 
 def pack(name, cut, dirs, n, info):

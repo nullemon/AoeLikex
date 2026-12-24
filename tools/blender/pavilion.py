@@ -4,6 +4,8 @@
     ... <outdir> far:land,city,road                     only these parts are built
     W=560 H=120 ... <outdir> tablet                     a plain stone tablet for the menu
     ALPHA=1 ONLY=cloth ... <outdir> cloth:frame,cloth   a layer on a clear ground: ONLY is seen, the other parts built still give light and shade
+    STILL=1                                             without flames and smoke, which the game moves itself
+    TILE=4x2:3                                          only tile 3 of 4 columns and 2 rows (see snap() in scenery.py)
 The whole at once needs 6 GB of memory; far and near are made one after the other and laid together: near = frame,cloth,lamp,table with ALPHA=1.
 Parts: sky, land, city, road, frame (pillars, arch, beam, balustrade), cloth, lamp, table. CAST and CAST2: folders written by opening_cast.py.
 All ground here is measured in metres from a point on the floor under the eye; +Y is the view, the river lies 62 m below.
@@ -27,6 +29,7 @@ RIVER = -62.
 HALF, RISE, PX, ZB, PY = (.70, .40, 2.86, 2.62, 5.0) if not TALL else (.42, .37, 1.86, 4.05, 5.0)
 g_ = np.random.default_rng(3)
 PARTS = {}
+ANCHOR = dict(flames=[], pennants=[], smoke=[])          # places in the scene where something moves on the screen
 WIDE = 66.                                        # half the width of the river
 FINE = int(os.environ.get('STEP', 3))         # carvings: every how many points of the slab become a point of the mesh; 2 for finals
 
@@ -69,12 +72,16 @@ ROAD = spline([(150, 128, -14), (92, 122, -15.5), (48, 112, -17), (8, 118, -20.5
 RT = cKDTree(ROAD[:, :2])
 
 
+def edge_of(a):
+    """Where the plateau of the fort breaks off, as a share of CR, for the direction a from the middle of the hill."""
+    return .50 + .040 * np.sin(2 * a + 1.) + .028 * np.sin(5 * a + 2.) + .014 * np.sin(11 * a) + .006 * np.sin(27 * a + 1)
+
+
 def height(x, y, detail=True):
     x, y = np.asarray(x, float), np.asarray(y, float); sh = x.shape; p = np.stack([x.ravel(), y.ravel()], 1); d, _ = KT.query(p); d = d.reshape(sh); r = np.hypot(x, y)
     half = WIDE + 40 * sm(500, 2500, y); z = RIVER - 4 + 6.2 * sm(half - 14, half + 26, d) + (2.2 * noisy(x, y, 160, 1) + 1.) * sm(half + 10, half + 120, d)
     far = sm(1500, 5200, r); z = z + far * (190 + 330 * np.abs(noisy(x + 900, y, 1700, 5, 6)) ** .8) * (.55 + .45 * sm(-2600, 1200, -x + y * .2)); z = z + sm(1100, 2100, r) * sm(half + 60, half + 700, d) * 60 * np.maximum(0, noisy(x, y, 700, 6, 5) + .25)
-    q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; hill = 64 * sm(1.12, .30, q) + 5 * sm(.46, .40, q); hill = hill * (1 + .10 * noisy(x, y, 40, 8)); a = np.arctan2(y - CITY[1], x - CITY[0])
-    hill = hill + 16 * sm(.93, .97, np.cos(a - ROCK)) * sm(.84, .74, q) * sm(.42, .5, q) * (.8 + .5 * noisy(x, y, 13, 23)); z = z + hill * sm(half - 6, half + 30, d)
+    q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; a = np.arctan2(y - CITY[1], x - CITY[0]); c = edge_of(a); hill = (39 + 4 * noisy(x, y, 48, 8)) * sm(1.17, .52, q) ** 1.15 + 23 * sm(c + .045, c, q) + 1.2 * noisy(x, y, 17, 23) * sm(1.1, .9, q) * sm(c, c + .08, q); z = z + hill * sm(half - 6, half + 30, d)
     own = -2.5 - .34 * np.maximum(0, y - 7) - .0011 * np.maximum(0, y - 7) ** 2 - .10 * np.maximum(0, -x - 10) + 2.5 * noisy(x, y, 26, 9); z = np.maximum(z, own * sm(300, 60, r) + -90 * sm(60, 300, r))
     e, i = RT.query(p); e, i = e.reshape(sh), i.reshape(sh); rz = ROAD[i, 2]; z = np.maximum(z, rz - np.maximum(0, e - 3.6) * .62 - .012 * np.maximum(0, e - 3.6) ** 2 + .7 * noisy(x, y, 9, 10) * sm(3, 8, e)); z = np.where(e < 3.6, rz, z)
     return z if not detail else z + .5 * noisy(x, y, 14, 11) * sm(4, 9, e) * sm(half - 5, half + 20, d)
@@ -82,13 +89,14 @@ def height(x, y, detail=True):
 
 def land():
     na, nr = (1100, 760) if W * H > 400000 else (760, 560); lim = math.atan(HALF) * 1.15; A, B = np.meshgrid(np.linspace(-lim, lim, na), np.exp(np.linspace(math.log(9), math.log(11000), nr))); X, Y = B * np.sin(A), B * np.cos(A); Z = height(X, Y); r = B
+    a_ = np.arctan2(Y - CITY[1], X - CITY[0]); q_ = np.hypot((X - CITY[0]) / 1.12, (Y - CITY[1]) / .95) / CR; e_ = edge_of(a_); Z = Z - 7 * sm(e_ - .05, e_ - .01, q_) * sm(e_ + .17, e_ + .10, q_)      # room for the finely worked cliff
     gx = np.gradient(Z, axis=1) / np.maximum(np.hypot(np.gradient(X, axis=1), np.gradient(Y, axis=1)), 1e-6); gy = np.gradient(Z, axis=0) / np.maximum(np.gradient(B, axis=0), 1e-6); steep = np.hypot(gx, gy); d = KT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); half = WIDE + 40 * sm(500, 2500, Y)
     # fields in strips: each about 40 x 90 m, turned a little here and there
     t = .4 + .5 * np.round(noisy(X, Y, 500, 12, 1) * 2) / 2; u, v = X * np.cos(t) + Y * np.sin(t), -X * np.sin(t) + Y * np.cos(t); cell = (np.floor(u / 46).astype(int) * 73 + np.floor(v / 92).astype(int) * 151 + np.round(t * 8).astype(int) * 31) & 255; P = np.array([lin(c) for c in ('#7d8a36', '#a59a44', '#547434', '#b8a24e', '#456a2c', '#6f7c34', '#8f983c', '#7a6a38')]); pick = np.random.default_rng(4).integers(0, 8, 256)
     c = P[pick[cell]]; edge = np.minimum(np.abs((u / 46) % 1 - .5), np.abs((v / 92) % 1 - .5) * 2); c = np.where((edge > .46)[..., None], np.array(lin('#3f4a22')), c); n1 = noisy(X, Y, 60, 13)[..., None]; L = lambda h: np.array(lin(h))
     wild = L('#5c6e30') * (1 + .35 * n1); k = (sm(half + 60, half + 110, d) * sm(.10, .05, steep) * sm(230, 300, r))[..., None]; c = wild * (1 - k) + c * k; k = (sm(half + 34, half + 8, d + 10 * noisy(X, Y, 45, 14)))[..., None]; c = c * (1 - k) + L('#c9ae84') * k
     k = sm(.42, .75, steep + .12 * n1[..., 0])[..., None]; c = c * (1 - k) + L('#8c6a4e') * (1 + .4 * n1) * k; k = sm(1500, 3000, r)[..., None]; c = c * (1 - k) + L('#5d6438') * (1 + .3 * n1) * k; e = RT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); k = sm(3.9, 3.0, e)[..., None]; c = c * (1 - k) + L('#b98f62') * (1 + .2 * n1) * k
-    surface(X, Y, Z, weathered('earth', '#ffffff', '#4a3a22', None, 9., .95, .6, True, 0, .25), np.clip(c, 0, 1)); water(RIVER, '#16302c', 2.6, .05, long=1.8)
+    surface(X, Y, Z, weathered('earth', '#ffffff', '#4a3a22', None, 9., .95, .6, True, 0, .25), np.clip(c, 0, 1)); water(RIVER, '#1d5450', 2.6, .05, long=1.8, body=.42)
     # trees: thick along the foot of our hill and the banks, groves between the fields, single ones far off
     lf = leafage('leaf', '#47702c', '#9fb23a'); T_ = [crown('round', i, 2600 if i < 2 else 1700, .46, lf) for i in range(3)] + [crown('wide', 5, 3200, .5, lf)]; pa_ = [crown('palm', i, m=lf) for i in range(2)]; g = np.random.default_rng(8); spots = []; palms = []; inner = []; low = []
     def scatter(n, x0, x1, y0, y1, fn, out, mind=4.5):
@@ -100,52 +108,85 @@ def land():
 
 
 # ------------------------------------------------------------------ the city
+def fetch(name):
+    """Folder that holds this figure of opening_cast.py; one that is nowhere is made now, in a process of its own."""
+    c = next((c for c in CASTS if os.path.exists(os.path.join(c, name + '.blend'))), None)
+    if not c:                                              # made aside and moved into place, so that several processes may want it at once
+        import subprocess, shutil; c = CASTS[0]; aside = os.path.join(c, 'p%d' % os.getpid()); os.makedirs(aside, exist_ok=True); a, _, b = name.partition('_'); subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'opening_cast.py'), aside, 'flag:' + b if a == 'flag' else a + ':' + b.replace('_', ':')], check=True, stdout=subprocess.DEVNULL); os.replace(os.path.join(aside, name + '.blend'), os.path.join(c, name + '.blend')); shutil.rmtree(aside)
+    return c
+
+
 def bake(name, at, k, turn, colour='#b3221a'):
-    a = next(cast.load(c, name) for c in CASTS if os.path.exists(os.path.join(c, name + '.blend'))); o = a.copy(); bpy.context.scene.collection.objects.link(o); o.location = at; o.scale = (k,) * 3; o.rotation_euler = (0, 0, R(turn)); o.color = (*lin(colour), 1); return o
+    a = cast.load(fetch(name), name); o = a.copy(); bpy.context.scene.collection.objects.link(o); o.location = at; o.scale = (k,) * 3; o.rotation_euler = (0, 0, R(turn)); o.color = (*lin(colour), 1); return o
 
 
-def city():
-    t = Town(5); g = random.Random(7); cx, cy = CITY; pt = lambda a, q: (cx + CR * 1.12 * q * math.cos(a), cy + CR * .95 * q * math.sin(a)); hz = lambda x, y: float(height(np.array([x]), np.array([y]), False)[0]); RS_, LIME_ = ('#b0694c', '#a85f45', '#ba7658'), ('#e2c7a0', '#d3a57c', '#efe0c4', '#c98660', '#e6d3b2', '#b46a4c', '#ece2cf', '#a9bdb4')
-    # upper fort: a ring of wall with round towers on the edge of the plateau
-    n = 13; ring = [pt(2 * math.pi * k / n + .1, .47 + .03 * math.sin(k * 2.1)) for k in range(n)]; z0 = min(hz(*p) for p in ring) - 1
-    t.wall([(*p, z0) for p in ring + ring[:1]], z0, 13, 3, RS_, 1.5); [t.tower(*p, z0 - 4, 6.2 if k % 3 else 7.6, 20 if k % 3 else 26, RS_, k % 3 == 0) for k, p in enumerate(ring)]
-    # lower wall half way down, with its gate towards the river
-    n = 24; low = [pt(2 * math.pi * k / n, .93 + .04 * math.sin(k * 1.7)) for k in range(n)]; low = [(*p, max(RIVER + 3.5, hz(*p))) for p in low]; t.wall(low + low[:1], 0, 8, 2.4, ('#b98a66', '#ad7d5b', '#c29673'), 1.2); [t.tower(*p, 4, 12, ('#b98a66', '#ad7d5b'), k % 4 == 0) for k, p in enumerate(low) if k % 2 == 0]
-    # houses: closer and taller towards the fort, along lanes that run round the hill
-    for q in np.arange(.55, 1.22, .047):
-        m = int(2 * math.pi * CR * q / 11.5)
-        for k in range(m):
-            a = 2 * math.pi * (k + g.uniform(-.2, .2)) / m + q * 9; x, y = pt(a, q + g.uniform(-.012, .012))
-            if y > cy + 60 or KT.query((x, y))[0] < WIDE + 17 or .895 < q < .965 or g.random() < .10 + .3 * (q > 1) or (math.cos(a - ROCK) > .945 and q < .86): continue
-            t.house(x, y, hz(x, y), g.uniform(6.5, 10), g.uniform(6, 9), g.choice((5.5, 6.5, 8.5, 9.5, 12)) * (1.1 if q < .8 else .8), a + math.pi / 2 + g.uniform(-.12, .12), LIME_, .022)
-    # steps down to the water, broken by bastions with kiosks
-    S_ = COURSE[(COURSE[:, 1] > 330) & (COURSE[:, 1] < 520)]
-    for i in range(0, len(S_) - 3, 3):
-        p, q = S_[i], S_[i + 3]; d = np.array((q[0] - p[0], q[1] - p[1])); L = np.hypot(*d); nx, ny = d[1] / L, -d[0] / L; an = math.atan2(d[1], d[0]); hw = WIDE + 40 * sm(500, 2500, p[1])
-        for j in range(9): o = hw - 6 + j * 1.7; x, y = (p + q)[:2] / 2 + np.array((nx, ny)) * o; t.box(x, y, RIVER - 3, L * 1.03, 1.9, 3.2 + j * .62, tuple(c * (1 - .03 * (j % 2)) for c in t.tone(('#c2a07c', '#b8946f'))), an)
-        if i % 12 == 0: x, y = p[:2] + np.array((nx, ny)) * (hw + 2); t.lathe(x, y, RIVER - 3, [(0, 5), (9.5, 4.4), (10, 4.8), (10.6, 4.8)], t.tone(RS_), 16); t.kiosk(x, y, RIVER + 7.6, 2.6)
-    # the palace crowning it all
-    top = hz(cx, cy) + 1; t.box(cx, cy, top - 12, 92, 74, 20, lin('#a8614a')); t.box(cx, cy, top + 8, 95, 77, .8, lin('#d8b79a'))
-    for u in np.arange(-44, 45, 5.5): t.box(cx + u, cy - 37.6, top - 6, 2.8, 1, 9, lin('#3a1d16')); t.box(cx + u - 2.75, cy - 37.9, top - 7, .8, 1.2, 15, lin('#c98a6c'))
-    for u in np.arange(-34, 35, 5.5): t.box(cx - 46.4, cy + u, top - 6, 1, 2.8, 9, lin('#3a1d16'))
-    for a in (-1, 1):
-        for b in (-1, 1): t.tower(cx + a * 46, cy + b * 37, top - 12, 5.4, 30, RS_)
-    t.done('city', 5.); bake('age4_wonder', (cx - 6, cy - 6, top + 8.6), 7.2, -30); bake('age4_town', (cx + 34, cy + 6, top + 8.6), 5.2, -20); bake('age4_town', (cx - 40, cy + 14, top + 8.6), 4.2, 0); bake('age4_house2', (cx + 20, cy + 26, top + 8.6), 6.5, 10); bake('age4_house2', (cx - 26, cy + 30, top + 8.6), 6.5, 0)
+def city(night=0.):
+    """The town, the fort and the river front (city.py), people on roofs and steps, trees in the yards, boats, smoke."""
+    import city as TOWN; ppl, trees = TOWN.build(height, CITY, CR, RIVER, COURSE, WIDE, edge_of, noisy, sm, night, float(os.environ.get('LOD', 1))); g = random.Random(9); lf = bpy.data.materials.get('leaf') or leafage('leaf', '#3f5a2a', '#8a9a3a'); K_ = [crown('round', 11 + i, 4200, .40, lf) for i in range(2)] + [crown('wide', 15, 4600, .42, lf), crown('tall', 16, 2600, .36, lf)]
+    for x, y, z, k in trees: grove(K_, [(x, y, z)], g.randrange(10 ** 6), (k * .9, k * 1.1))
+    for x, y, z in ppl: bake(g.choice(FOLK), (x, y, z + .02), g.uniform(.98, 1.12) * MAN, g.uniform(0, 360), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678', '#7a5a3a', '#d2c8b2')))
     boats(); smoke()
 
 
+FOLK = ('villager_idle_0', 'villager_walk_1', 'villager_walk_5', 'villagerw_idle_0', 'villagerw_walk_2', 'villagerw_walk_6')
+MAN = 1.33                                         # scale that makes a figure of the game 1.7 m tall
+
+
+def boat(x, y, L, turn, seed, sail=False, tent=False, crew=2, rope=None):
+    """A planked river boat: strakes that overlap, ribs, thwarts, a deck of bamboo, oars, jars and bales; a furled or set sail; a rope to the shore."""
+    g = random.Random(seed); j = joint(None, (x, y, RIVER + g.uniform(-.05, .05))); j.rotation_euler = (R(g.uniform(-2, 2)), R(g.uniform(-1, 1)), R(turn)); wood, cloth_, straw, ropem = surf_wood(), leafage('sail', '#a89a80', '#a08a68'), simple('straw', '#8f7a4c', .95), simple('rope', '#8a7452', .95); U = np.linspace(-1, 1, 29); B = L * g.uniform(.10, .13)
+    half = lambda u: B * (1 - abs(u) ** 2.4) ** .8 + .04; keel = lambda u: -.30 + .22 * L * .10 * abs(u) ** 3 * 4; rim = lambda u: .38 + .055 * L * abs(u) ** 2.6 + .05 * L * max(0, -u) ** 4; n = 6; V, F, C = [], [], []; tone_ = g.choice(((.20, .13, .085), (.27, .18, .115), (.13, .15, .15), (.24, .13, .09)))
+    for side in (-1, 1):
+        for k in range(n):                                             # one strake after the other, each a little proud of the one below
+            c = tuple(q * g.uniform(.75, 1.2) for q in tone_) if k < n - 1 else tuple(q * 1.5 for q in tone_); b = len(V)
+            for u in U:
+                for e, o in ((k / n, .035), ((k + 1.08) / n, 0.)): a = min(e, 1.) * math.pi / 2; V.append((u * L / 2 * (1 + .04 * e), side * (half(u) * math.sin(a) ** .8 + o), keel(u) + (rim(u) - keel(u)) * (1 - math.cos(a)))); C.append(c)
+            F += [(b + 2 * i, b + 2 * i + 2, b + 2 * i + 3, b + 2 * i + 1) if side < 0 else (b + 2 * i + 1, b + 2 * i + 3, b + 2 * i + 2, b + 2 * i) for i in range(len(U) - 1)]
+        b = len(V)                                                     # gunwale
+        for u in U: w = half(u); z = rim(u); V += [(u * L / 2 * 1.04, side * (w + .05), z), (u * L / 2 * 1.04, side * (w + .05), z + .07), (u * L / 2 * 1.04, side * (w - .07), z + .07), (u * L / 2 * 1.04, side * (w - .07), z)]; C += [tuple(q * 1.35 for q in tone_)] * 4
+        F += [(b + 4 * i + a, b + 4 * i + a + 1, b + 4 * i + a + 5, b + 4 * i + a + 4) for i in range(len(U) - 1) for a in range(3)]
+    mesh(V, F, wood, j, cols=C)
+    for u in np.arange(-.75, .8, g.uniform(.2, .3)): w = half(u); bar_((u * L / 2, 0, rim(u) - .10), (.22, 2 * w, .05), wood, j, tone_)
+    if g.random() < .8: bar_((-.62 * L / 2, 0, rim(-.62) - .02), (L * .17, 2 * half(-.62) * .9, .05), straw, j, None)
+    for _ in range(g.randint(1, 3)): s_ = g.choice((-1, 1)); a = g.uniform(-.3, .4) * L; z = rim(.3); rod((a, s_ * half(2 * a / L) * .6, z), (a + g.uniform(1.8, 3.), s_ * (half(2 * a / L) + g.uniform(-.1, .9)), z + g.uniform(-.25, .25)), .035, wood, j)
+    rod((-L * .46, 0, rim(-.92) + .9), (-L * .60, .25, -.5), .055, wood, j)
+    for _ in range(g.randint(2, 7)): u = g.uniform(-.55, .6); r = g.uniform(.13, .26); ball(r, simple('jar%d' % g.randrange(3), g.choice(('#7d4329', '#96583a', '#5d3a2a')), .75), j, (u * L / 2, g.uniform(-.6, .6) * half(u), rim(u) - .12 + r), (1, 1, g.uniform(.8, 1.2)), seg=12)
+    for _ in range(g.randint(0, 3)): u = g.uniform(-.4, .4); ball(.34, simple('bale', '#8b7a58', 1.), j, (u * L / 2, 0, rim(u) + .14), (1.3, .9, .62), seg=12)
+    if tent:                                                           # a mat roof on bent hoops
+        a0, a1 = -.22 * L, .20 * L; N_, M_ = 14, 12; P = [((a0 + (a1 - a0) * i / N_) , (half(0) + .06) * math.cos(math.pi * k / M_), rim(0) + (1.25 + .05 * math.sin(i * 2.1)) * math.sin(math.pi * k / M_) ** .8) for i in range(N_ + 1) for k in range(M_ + 1)]; mesh(P, [(i * 13 + k, i * 13 + k + 1, i * 13 + k + 14, i * 13 + k + 13) for i in range(N_) for k in range(M_)], straw, j)
+        for i in range(0, N_ + 1, 3): tube([(q[0], q[1] * 1.02, q[2] + .02) for q in P[i * 13:i * 13 + 13]], [.03] * 13, wood, j)
+    if sail is not False:
+        h = L * .72; m = L * .06; rod((m, 0, 0), (m, 0, h * 1.06), .085, wood, j); [rod((m, 0, h), (u * L, v * half(2 * u), rim(2 * u)), .014, ropem, j) for u, v in ((-.46, 0), (.47, 0), (-.05, 1), (-.05, -1), (.16, 1), (.16, -1))]; rod((m + .12, -L * .24, h * .95), (m + .12, L * .24, h * .95), .06, wood, j)
+        if sail:                                                       # patched cloth, bellied, with seams
+            NU, NV = 24, 20; P, K = [], []
+            for v in np.linspace(0, 1, NV + 1):
+                for u in np.linspace(0, 1, NU + 1): P.append((m + .12 + L * (.13 * math.sin(math.pi * min(1, v * 1.02)) * (1 - (2 * u - 1) ** 2 * .7) + .006 * math.sin(u * 40 + v * 3) * (1 - v)), (u - .5) * L * (.44 + .10 * (1 - v)), h * (.16 + .79 * v) + .02 * L * (2 * u - 1) ** 2 * (1 - v))); K.append((int(u * 7.99), int(v * 4.99)))
+            tones = {}; mesh(P, [(i * (NU + 1) + k, i * (NU + 1) + k + 1, i * (NU + 1) + k + NU + 2, i * (NU + 1) + k + NU + 1) for i in range(NV) for k in range(NU)], cloth_, j, cols=[tuple(q * tones.setdefault(k, g.uniform(.62, 1.02)) for q in (1, .96, .88)) for k in K])
+        else: tube([(m + .15, L * (.24 - .48 * i / 16), h * .95 - .16 - .05 * math.sin(i * 1.9)) for i in range(17)], [.05 + .11 * math.sin(math.pi * i / 16) * (1 + .25 * math.sin(i * 2.7)) for i in range(17)], cloth_, j)
+    for i in range(crew): u = (-.72, .3, .05, -.35)[i % 4]; q = Vector((u * L / 2, g.uniform(-.2, .2), rim(u) - .1)); q.rotate(j.rotation_euler); bake(g.choice(FOLK), tuple(q + j.location), g.uniform(.98, 1.1) * MAN, g.uniform(0, 360), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678')))
+    if rope:
+        q = Vector((L / 2, 0, rim(1))); q.rotate(j.rotation_euler); a, b = q + j.location, Vector(rope); tube([tuple(a.lerp(b, t) - Vector((0, 0, .5 * math.sin(math.pi * t)))) for t in np.linspace(0, 1, 9)], [.02] * 9, ropem)
+
+
+def bar_(at, size, m, j, tone_=None):
+    x, y, z = at; a, b, c = (q / 2 for q in size); mesh([(x + i * a, y + k * b, z + l * c) for l in (-1, 1) for i, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m, j, cols=[tuple(q * .9 for q in tone_)] * 8 if tone_ else None)
+
+
+def surf_wood():
+    m = bpy.data.materials.get('boatwood')
+    if m: return m
+    m = bpy.data.materials.new('boatwood'); m.use_nodes = True; n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); o = n.node('TexCoord', 3); x, y, z = n.xyz(o); f = n.noise(n.comb(n.math('MULTIPLY', x, .5), n.math('MULTIPLY', y, 7.), n.math('MULTIPLY', z, 7.)), 2.2, 6, .65); wet = n.step(.55, .02, z)
+    c = n.vec('SCALE', n.node('Attribute', 0, dict(attribute_name='col')), k=n.math('ADD', .45, n.math('MULTIPLY', f, 1.15))); n.put(b.inputs['Base Color'], n.mix(n.math('MULTIPLY', wet, .7), c, '#120f0b')); n.put(b.inputs['Roughness'], n.math('SUBTRACT', .82, n.math('MULTIPLY', wet, .45))); return m
+
+
 def boats():
-    """River boats with a high stern and a square sail; a ferry; small dugouts."""
-    wood, sail = simple('hull', '#4a2e1c', .8), leafage('sail', '#d9c39a', '#f0cf90'); g = random.Random(3)
-    for x, y, L, turn, sl in ((-52, 356, 16, 140, 1), (-138, 456, 15, 120, 1), (-20, 318, 10, 30, 0), (-232, 520, 16, 135, 1), (-96, 402, 10, 120, 0), (-330, 640, 20, 110, 1), (-560, 860, 24, 130, 1), (48, 300, 12, 20, 0), (-190, 500, 9, 60, 0), (-405, 700, 18, 100, 1)):
-        j = joint(None, (x, y, RIVER)); j.rotation_euler = (0, 0, R(turn)); P = np.linspace(-1, 1, 13); rows = []
-        for u in P: w = L * .13 * (1 - abs(u) ** 2.6) + .05; z = L * (.055 + .10 * abs(u) ** 3 + (.05 * max(0, -u) ** 3)); rows.append([(u * L / 2, -w, z), (u * L / 2, -w * .7, -.25), (u * L / 2, w * .7, -.25), (u * L / 2, w, z)])
-        mesh([p for r in rows for p in r], [(i * 4 + a, i * 4 + a + 1, i * 4 + 5 + a, i * 4 + 4 + a) for i in range(12) for a in range(3)], wood, j)
-        for u in (-.1, .25, -.45): ball(.32, simple('man', '#5a3a28'), j, (u * L / 2, g.uniform(-.3, .3), L * .06 + .7), (1, 1, 2.2), seg=8)
-        if sl:
-            h = L * .78; rod((.05 * L, 0, 0), (.05 * L, 0, h * 1.08), .12, wood, j); V = [((.05 + .10 * math.sin(math.pi * v) * (1 - (2 * u - 1) ** 2 * .6)) * L, (u - .5) * L * (.40 + .16 * (1 - v)), h * (.18 + .82 * v)) for v in np.linspace(0, 1, 8) for u in np.linspace(0, 1, 9)]
-            mesh(V, [(i * 9 + k, i * 9 + k + 1, i * 9 + k + 10, i * 9 + k + 9) for i in range(7) for k in range(8)], sail, j, cols=[(1, .95, .85) if (i // 9) % 3 else (.8, .28, .16) for i in range(72)]); rod((.05 * L, -L * .23, h), (.05 * L, L * .23, h), .09, wood, j)
-        else: ribs = [(u * L / 2, 0, L * .19) for u in (-.5, -.25, 0)]; mesh([(x_ + a, y_, z_) for a in (0, L * .24) for x_, y_, z_ in [(-L * .22, L * .11 * math.cos(q), L * .05 + L * .13 * math.sin(q)) for q in np.linspace(0, math.pi, 9)]], [(k, k + 1, k + 10, k + 9) for k in range(8)], simple('mat', '#a88250', .9), j)
+    """Boats lying with their bows on the water stairs, some in twos and threes, and a few under way."""
+    g = random.Random(3); T = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(COURSE[:, :2], axis=0).T))]); at = lambda t: np.array([np.interp(t, T, COURSE[:, 0]), np.interp(t, T, COURSE[:, 1])]); t = T[np.argmin(np.abs(COURSE[:, 1] - 300) + 1e3 * (COURSE[:, 0] > 120))] + 5; end = t + 320; k = 0
+    while t < end:
+        for _ in range(g.choice((1, 1, 2, 3))):
+            p, q = at(t), at(t + 1); d = (q - p) / np.hypot(*(q - p)); nrm = np.array((d[1], -d[0])); L = g.uniform(6.5, 13); a = p + nrm * (WIDE - 3.4 - L * .5 + g.uniform(-1, .6)); boat(a[0], a[1], L, math.degrees(math.atan2(nrm[1], nrm[0])) + g.uniform(-22, 22), 50 + k, None if L > 9 and g.random() < .5 else False, g.random() < .35, g.choice((0, 1, 1, 2)), (*(p + nrm * (WIDE + 1.) + d * g.uniform(-2, 2)), RIVER + 1.)); t += g.uniform(2.6, 4.2); k += 1
+        t += g.uniform(5, 26)
+    for i, (x, y, L, turn, sl, tn, cr) in enumerate(((-52, 356, 15, 140, True, False, 3), (-138, 456, 14, 120, True, False, 2), (-8, 326, 9, 25, False, False, 2), (-232, 520, 15, 135, True, True, 2), (-96, 402, 9, 118, False, True, 2), (-330, 640, 17, 110, True, False, 0), (-560, 860, 20, 130, True, False, 0), (52, 296, 10, 200, None, True, 2), (-190, 500, 9, 60, False, False, 0), (-405, 700, 16, 100, True, False, 0))): boat(x, y, L, turn, 20 + i, sl, tn, cr)
 
 
 def veil(name, col, dens, scale=3., strength=1., soft=.5):
@@ -159,8 +200,9 @@ def card(x, y, z, w, h, m):
 
 
 def smoke():
-    m = veil('smoke', '#c7b0a6', .34, 14., 1.); g = random.Random(5)
-    for x, y, z, h in ((60, 470, -40, 60), (180, 440, -36, 70), (250, 500, -36, 55), (-330, 640, -60, 60), (-120, 980, -60, 80), (-420, 860, -60, 80)):
+    m = veil('smoke', '#b9b8ba', .13, 9., 1.); g = random.Random(5); P = ((66, 462, -40, 30), (118, 430, -44, 26), (180, 440, -36, 34), (232, 452, -40, 26), (275, 500, -40, 30), (-330, 640, -60, 60), (-120, 980, -60, 80), (-420, 860, -60, 80)); ANCHOR['smoke'] += P
+    if os.environ.get('STILL'): return                  # the game draws the smoke itself
+    for x, y, z, h in P:
         for k in range(5): card(x + k * 5 + k * k * 1.6, y - k, z + h * .16 * k, 9 + k * 7, h * .36, m)
 
 
@@ -225,7 +267,7 @@ def kept(name, make):
     if not os.path.exists(f) or os.environ.get('FRESH'):
         s = make(); extra = None
         if isinstance(s, tuple): s, extra = s
-        np.savez(f, x=s.x[0].astype(np.float32), y=s.y[:, 0].astype(np.float32), H=s.H.astype(np.float32), C=(np.clip(s.C, 0, 1) * s.expo).astype(np.float16), A=s.A, extra=np.array([]) if extra is None else extra, wh=(s.w, s.h))
+        np.savez(f + '.%d.npz' % os.getpid(), x=s.x[0].astype(np.float32), y=s.y[:, 0].astype(np.float32), H=s.H.astype(np.float32), C=(np.clip(s.C, 0, 1) * s.expo).astype(np.float16), A=s.A, extra=np.array([]) if extra is None else extra, wh=(s.w, s.h)); os.replace(f + '.%d.npz' % os.getpid(), f)
     z = np.load(f); k = Kept(); k.H, k.C, k.A, k.extra, k.expo = z['H'], z['C'], z['A'], z['extra'], 1.; k.x, k.y = np.meshgrid(z['x'], z['y']); k.w, k.h = (int(q) for q in z['wh']); return k
 
 
@@ -352,7 +394,7 @@ def drapes():
 
 
 def wick(at, h, flame):
-    v = []; [v.append((at[0] + math.cos(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[1] + math.sin(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[2] + h * t)) for t in np.linspace(0, 1, 12) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]; o = mesh(v, [(i * 12 + k, i * 12 + (k + 1) % 12, i * 12 + 12 + (k + 1) % 12, i * 12 + 12 + k) for i in range(11) for k in range(12)], flame); o.visible_shadow = False; return o
+    v = []; [v.append((at[0] + math.cos(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[1] + math.sin(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[2] + h * t)) for t in np.linspace(0, 1, 12) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]; o = mesh(v, [(i * 12 + k, i * 12 + (k + 1) % 12, i * 12 + 12 + (k + 1) % 12, i * 12 + 12 + k) for i in range(11) for k in range(12)], flame); o.visible_shadow = False; ANCHOR['flames'].append((*at, h)); return o
 
 
 def lamp(at, k=1.):
@@ -442,18 +484,26 @@ def talwar(at, turn=0., L=.80):
 def token(at, name, k, col, turn): o = bake(name, at, k, turn); o.data = o.data.copy(); [setattr(s, 'material', col) for s in o.material_slots]; return o
 
 
+def apron(w, h):
+    """Front of the stone table in the upright picture: hanging leaves, lotus medallions in square frames, a moulded foot."""
+    s = Slab(w, h, seed=61, z=0.); y = s.y; s.H = np.where(y < 16, 30., s.H); s.lay((y > 18) & (y < 30), 10, 6, 14); n = max(3, round(w / (h * .62))); p = w / n; drip(s, 32, 62, p / 4, 10); a, b = 74, h - 46
+    for i in range(n):
+        x = (i + .5) * p; e = np.minimum(p / 2 - 8 - np.abs(s.x - x), np.minimum(y - a, b - y)); s.H = np.where((e > 0) & (e < 12), 14 + 5 * np.sqrt(np.clip(1 - ((e - 6) / 6) ** 2, 0, 1)), s.H); s.H = np.where(e >= 12, -9., s.H); c = (a + b) / 2; q = min(p / 2 - 26, (b - a) / 2 - 18); lotus(s, x, c, q, -6, 16, 13); lotus(s, x, c, q * .45, 4, 8, 9); [leafy(s, x + u * (p / 2 - 22), c + v * ((b - a) / 2 - 14), math.degrees(math.atan2(v, -u)), 26, 14, 8, -6) for u in (-1, 1) for v in (-1, 1)]
+    s.lay((y > h - 42) & (y < h - 22), 16, 10, 8); s.H = np.where(y > h - 20, 28., s.H); chisel(s, .6); dress(s, 4, paint=.2, gild=0, amp=.7); return s
+
+
 def table():
-    q = weathered('slab', '#66544a', '#241711', '#c9b29a', .8, .42, .25, False, 0, .35, .15, .25); X, Y0, Y1, zt = (.62, 2.02, 3.42, .80) if not TALL else (.0, 1.75, 3.0, .62); wd = 3.7 if not TALL else 2.0; o = box(wd, Y1 - Y0, .12, (X, (Y0 + Y1) / 2, zt - .06), q); b = o.modifiers.new('b', 'BEVEL'); b.width = .02; b.segments = 4; o = box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
+    q = weathered('slab', '#54433a', '#1e130e', '#a98f78', .8, .66, .25, False, 0, .35, .05, .25); X, Y0, Y1, zt = (.62, 2.02, 3.42, .80) if not TALL else (.0, 1.75, 3.0, .62); wd = 3.7 if not TALL else 2.0; o = box(wd, Y1 - Y0, .12, (X, (Y0 + Y1) / 2, zt - .06), q); b = o.modifiers.new('b', 'BEVEL'); b.width = .02; b.segments = 4; o = box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
+    if TALL: px = 420.; hp = zt - .14; s = kept('apron', lambda: apron(int((wd - .5) * px), int(hp * px))); carve_on(s, lambda u, v, H_: (X - (wd - .5) / 2 + u / px, Y0 + .185 - H_ / px, zt - .13 - v / px), bpy.data.materials['near'])
     f = os.path.join(OUT, '_chart%d.png' % os.getpid()); asp = chart(f); m = picture_mat('chart', f); w = 1.42 if not TALL else 1.02; cx, cy = (X - .16, (Y0 + Y1) / 2 - .02) if not TALL else (-.05, (Y0 + Y1) / 2); sheet_on(cx, cy, w, w / asp, -4, zt, m); br, iv = bpy.data.materials.get('brass') or brass(), simple('ivory', '#e6d3a8', .35)
     L = lambda u, v: (cx + u * w / 2, cy + v * w / asp / 2, zt + .012)
-    e = CASTS[1]
     for n, u, v, k, c, t in (('elephant_walk_2', -.34, .34, .062, br, -30), ('elephant_walk_6', .10, .20, .062, br, 200), ('rajput_guard_0', -.42, -.05, .058, iv, 20), ('rajput_guard_0', -.18, -.38, .058, br, 60), ('rajput_guard_0', .26, .46, .058, iv, 190)):
-        if os.path.exists(os.path.join(e, n + '.blend')): token(L(u, v), n, k, c, t)
+        token(L(u, v), n, k, c, t)
     for u, v in ((-.92, -.9), (.93, .88), (-.94, .86)): x, y, z = L(u, v); loft([(0, .040, .040), (.012, .043, .043), (.03, .030, .030), (.045, .034, .034), (.06, .018, .018), (.075, .022, .022), (.09, .003, .003)], br, loc=(x, y, z), seg=28)
     if not TALL: helmet((X + .98, Y0 + .86, zt), 1.15, -118); talwar((X + .30, Y0 + .17, zt + .012), 7, .80)
     else: helmet((.60, Y0 + .92, zt), 1.05, -120); talwar((-.30, Y0 + .16, zt + .012), 12, .72)
     # a rug's edge and a small oil lamp at the left
-    cl = silk('rug', '#7a1512', '#7a1512', band=.05); n, k = 90, 200; x0 = X - wd / 2 + (.28 if not TALL else .12); u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k)); ln = v * (Y1 - Y0 + .9); y = np.where(ln < Y1 - Y0 + .02, Y1 + .01 - ln, Y0 - .012); z = np.where(ln < Y1 - Y0 + .02, zt + .006, zt - (ln - (Y1 - Y0)) + .02); surface(x0 + u * .46 + .006 * np.sin(v * 9), y - .012 * np.sin(u * 30) * (ln > Y1 - Y0), z + .0015 * np.sin(u * 5 + v * 7), cl, np.stack([u, v, 0 * u], -1))
+    cl = silk('rug', '#4c0d0c', '#4c0d0c', band=.05); n, k = 90, 200; x0 = X - wd / 2 + (.28 if not TALL else .12); u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k)); ln = v * (Y1 - Y0 + .9); y = np.where(ln < Y1 - Y0 + .02, Y1 + .01 - ln, Y0 - .012); z = np.where(ln < Y1 - Y0 + .02, zt + .006, zt - (ln - (Y1 - Y0)) + .02); surface(x0 + u * .46 + .006 * np.sin(v * 9), y - .012 * np.sin(u * 30) * (ln > Y1 - Y0), z + .0015 * np.sin(u * 5 + v * 7), cl, np.stack([u, v, 0 * u], -1))
     dx, dy = (x0 + .23, Y0 + .95) if not TALL else (x0 + .2, Y0 + .30); loft([(0, .05, .05), (.02, .055, .055), (.03, .02, .02), (.09, .016, .016), (.10, .06, .06), (.13, .085, .085), (.128, .078, .078), (.11, .04, .04)], br, loc=(dx, dy, zt + .008), seg=32); fl = bpy.data.materials.get('flame')
     if fl: wick((dx - .01, dy - .07, zt + .135), .075, fl)
     l = bpy.data.lights.new('diya', 'POINT'); l.energy = 6; l.color = lin('#ffa448'); l.shadow_soft_size = .05; o = bpy.data.objects.new('diya', l); o.location = (dx - .01, dy - .12, zt + .24); bpy.context.scene.collection.objects.link(o)
@@ -471,12 +521,55 @@ ORDER = dict(land=land, city=city, road=road, frame=frame, cloth=drapes, lamp=la
 
 
 def view(only=None, build=None):
-    t = __import__('time').time(); grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=float(os.environ.get('EXPOSE', 0)), clear=bool(os.environ.get('ALPHA'))); bpy.context.scene.cycles.max_bounces = int(os.environ.get('BOUNCES', 3)); bpy.context.scene.cycles.diffuse_bounces = 2; eye((0, 0, 1.75), HALF, RISE, W, H); sky(*SUN, 7.5, '#ffb870', '#2f6590', '#b7ab9c', '#f4c386', '#ff9d3c', .60, '#ffd9a6', '#7f7488', .95, 1.4, 3.)
+    t = __import__('time').time(); grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=float(os.environ.get('EXPOSE', 0)), clear=bool(os.environ.get('ALPHA'))); bpy.context.scene.cycles.max_bounces = int(os.environ.get('BOUNCES', 3)); bpy.context.scene.cycles.diffuse_bounces = 2; eye((0, 0, 1.75), HALF, RISE, W, H); sky(*SUN, 7.5, '#ffb870', '#33508f', '#a88fb2', '#f3bd90', '#ff9d3c', .60, '#ffd2a8', '#6c6296', .95, 1.4, 3.)
     for k, f in ORDER.items():
         if not build or k in build: part(k, f); print(k, round(__import__('time').time() - t), 's', flush=True)
-    light(); haze(3000., '#8f9fb0', '#f4b36c', 60., RIVER, 22., .9, .60)
+    light(); haze(3000., '#8a8cb6', '#f6b676', 60., RIVER, 18., .5, .60, focus=6.)
+    if os.environ.get('STILL'): [setattr(o, 'visible_camera', False) for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name == 'flame']      # flames are drawn by the game
     for k, o in PARTS.items():
         if only and k not in only: [setattr(q, 'visible_camera', False) for q in o]
+
+
+def anchors(path):
+    """Writes where on the picture things move, as shares of its width and height: flames (x, y, height), pennants, smoke (x, y, height), the sun and the places where its light lies on the river."""
+    import json; asp = W / H; at = lambda x, y, z: (round(.5 + x / y / 2 / HALF, 4), round(RISE - (z - 1.75) / y / 2 / HALF * asp, 4)); a = math.tan(R(SUN[0])); G = []
+    for y in np.geomspace(150, 1500, 90):
+        d = float(KT.query((a * y, y))[0]); w = WIDE - 6 + 40 * sm(500, 2500, y)
+        if d < w: G.append((*at(a * y, y, RIVER), round(math.sqrt(w * w - d * d) / y / 2 / HALF, 4)))
+    json.dump(dict(flames=[(*at(*q[:3]), round(q[3] / q[1] / 2 / HALF * asp, 4)) for q in ANCHOR['flames']], pennants=[at(*q) for q in ANCHOR['pennants']], smoke=[(*at(*q[:3]), round(q[3] / q[1] / 2 / HALF * asp, 4)) for q in ANCHOR['smoke']], glitter=G, sun=(round(.5 + a / 2 / HALF, 4), round(RISE - math.tan(R(SUN[1])) / math.cos(R(SUN[0])) / 2 / HALF * asp, 4))), open(path, 'w'))
+
+
+def chain(w=36):
+    """Four links of the brass chain that carries the tablets; repeats from top to bottom. w: picture pixels across."""
+    h = w * 2; grand(w, h, 64, clear=True); s = bpy.context.scene; m = brass('brass', '#c8923e', .24)
+    for i in range(-1, 6): c = Vector((0, 0, .25 + i * .5)); tube([c + (Vector((math.cos(a) * .27, 0, math.sin(a) * .36)) if i % 2 else Vector((math.cos(a) * .07, math.cos(a) * .25, math.sin(a) * .36))) for a in np.linspace(0, 2 * math.pi, 25)[:-1]], .085, m, closed=True, seg=14)
+    front(1., 2., h / 100. * 0 + 2.); return h
+
+
+def front(w, h, span):
+    """Level camera from the front on a flat piece w x h, with the warm key light of the menu pieces."""
+    s = bpy.context.scene; c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = span; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; o.location = (0, -5, h / 2); o.rotation_euler = (R(90), 0, 0)
+    for at, e, col in (((-.8, -1., 1.3), 4., '#ffd3a0'), ((.9, -.6, .2), 1., '#a9bce4')): l = bpy.data.lights.new('key', 'SUN'); l.energy, l.color, l.angle = e, lin(col), R(6); o = bpy.data.objects.new('key', l); s.collection.objects.link(o); o.rotation_euler = Vector(at).to_track_quat('Z', 'Y').to_euler()
+    q = bpy.data.worlds.new('q'); s.world = q; q.use_nodes = True; g = next(g for g in q.node_tree.nodes if g.type == 'BACKGROUND'); g.inputs[0].default_value = lin4('#b9a6a0'); g.inputs[1].default_value = .6
+
+
+DAY = dict(sun=(-84., 15.), power=7., warm='#ffd0a0', sky=('#4f79a8', '#a9bccb', '#dcd3c4', '#ffcf9a', .50, '#f3e6d6', '#8f97a6', .85, 1., 3.), haze=(5200., '#a4b0be', '#e2cdb0', 60., 18., .35, .72))
+
+
+DUSK = dict(sun=(-62., 1.5), power=.16, warm='#ffb48a', sky=('#1c2b49', '#56627c', '#b9917c', '#ff9a5c', .55, '#c79c92', '#474d62', .20, 5., 9., .25), haze=(3600., '#5b6478', '#a08478', 60., 14., .6, .20))      # a quarter of an hour after the sun has gone; the eye has opened (exposure)
+
+
+def moon(az, el, power, colour='#a9bedd'):
+    d = Vector((math.sin(R(az)) * math.cos(R(el)), math.cos(R(az)) * math.cos(R(el)), math.sin(R(el)))); l = bpy.data.lights.new('moon', 'SUN'); l.energy, l.color, l.angle = power, lin(colour), R(.6); o = bpy.data.objects.new('moon', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+
+
+def look(name, when, at=None):
+    """The city alone, for study: from the place of the start screen with a longer lens, or from (x, y, z, half, rise, turn)."""
+    x, y, z, half, rise, turn = at or (0, 0, 1.75, .30, .56, 13.); D = DAY if when == 'day' else DUSK; grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=0. if when == 'day' else 3.5); s = bpy.context.scene; s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 2; eye((x, y, z), half, rise, W, H); s.camera.rotation_euler = (R(90), 0, R(-turn))
+    sky(*D['sun'], D['power'], D['warm'], *D['sky']); when == 'day' or moon(118, 38, .05); land(); city(0. if when == 'day' else .13)
+    for m in bpy.data.materials:
+        if when != 'day' and m.name.startswith('smoke'): next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[1].default_value = .035
+    q = D['haze']; haze(q[0], q[1], q[2], q[3], RIVER, q[4], q[5], q[6], focus=4.); snap(os.path.join(OUT, name + '.png'))
 
 
 def tablet(w, h):
@@ -491,6 +584,7 @@ def tablet(w, h):
 
 
 if __name__ == '__main__' and WHAT == 'tablet': tablet(W, H); snap(os.path.join(OUT, 'tablet.png'))
+elif __name__ == '__main__' and WHAT == 'chain': chain(); snap(os.path.join(OUT, 'chain.png'))
 elif __name__ == '__main__':
-    n, _, p = WHAT.partition(':'); o = os.environ.get('ONLY'); view(o and o.split(','), p and p.split(',')); snap(os.path.join(OUT, n + '.png'))
+    n, _, p = WHAT.partition(':'); o = os.environ.get('ONLY'); view(o and o.split(','), p and p.split(',')); anchors(os.path.join(OUT, 'anchors_%s%s.json' % (n, '_tall' if TALL else ''))); snap(os.path.join(OUT, n + '.png'))
     f = os.path.join(OUT, '_chart%d.png' % os.getpid()); os.path.exists(f) and os.remove(f)

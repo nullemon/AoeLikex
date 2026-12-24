@@ -117,8 +117,14 @@ export class Life {
   clear(x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.3); for (let k = 1; k <= n; k++) if (!this.free(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 0.15)) return false; return true; }
 
   // ---------------------------------------------------------------- what they do
+  // The weather in their bones: peacocks dance when the clouds gather, the sign of the monsoon; in the rain fowl, goats and dogs stand about.
+  mood(kind, doing) {
+    const W = this.weather; if (!W) return 1;
+    if (kind === 'peacock' && W.cloud > 0.65 && W.rain < 0.55) return doing === 'fan' ? 9 : 1;
+    return W.rain > 0.35 && ['hen', 'cock', 'goat', 'dog', 'peahen', 'peacock', 'langur'].includes(kind) ? (doing === 'stand' || doing === 'sit' || doing === 'lie' ? 3 : doing === 'fan' ? 0.3 : 0.4) : 1;
+  }
   rest(c) { // chooses the next thing to do on the spot
-    const K = KINDS[c.kind], man = this.man && this.man[c.sheet], list = Object.entries(K.doing).filter(([k]) => !c.rider ? !(c.lazy && k === 'walk') : k === 'stand'); let r = Math.random() * list.reduce((n, [, w]) => n + w, 0), what = list[0][0];
+    const K = KINDS[c.kind], man = this.man && this.man[c.sheet], list = Object.entries(K.doing).filter(([k]) => !c.rider ? !(c.lazy && k === 'walk') : k === 'stand').map(([k, w]) => [k, w * this.mood(c.kind, k)]); let r = Math.random() * list.reduce((n, [, w]) => n + w, 0), what = list[0][0];
     for (const [k, w] of list) { r -= w; if (r <= 0) { what = k; break; } }
     if (what === c.an && (what === 'lie' || what === 'fan')) what = 'stand' in K.doing ? 'stand' : what;
     if (what === 'walk') { const g = c.g, roam = g.roam || K.roam; for (let t = 0; t < 8; t++) { const a = any(0, 6.28), d = any(0.2, 1) * roam, x = g.x + Math.cos(a) * d, y = g.y + Math.sin(a) * d; if (Math.hypot(x - c.x, y - c.y) > 0.5 && this.clear(c.x, c.y, x, y) && g.all.every((o) => o === c || Math.hypot(o.x - x, o.y - y) > K.herd)) { this.go(c, x, y, false); return; } } what = 'stand' in K.doing ? 'stand' : what; }
@@ -175,6 +181,7 @@ export class Life {
   }
   alarm(g, game) {
     const war = this.heat(g.x, g.y, 8), first = g.all[0], K = KINDS[first.kind]; if (war > 1) g.calm = Math.max(g.calm, this.t + 12);
+    if (first.kind === 'crow' && this.weather && this.weather.rain > 0.3) { g.calm = this.t + 20; for (const c of g.all) this.scare(c, c.x + any(-1, 1), c.y + any(-1, 1), false); return; } // crows go to the trees until it is over
     let worst = null;
     for (const c of g.all) {
       if (c.gone || c.kind === 'buffalo') continue; const shy = KINDS[c.kind].shy; let foe = null, fd = 99, own = false;
@@ -207,6 +214,7 @@ export class Life {
   }
   fly(dt, seen, w, h) {
     const N = this.map.size, R = this.R; this.flock -= dt;
+    const rains = this.weather && this.weather.rain > 0.25; if (this.flock < 0 && rains) this.flock = any(8, 25); // no bird sets out in the rain
     if (this.flock < 0) { // a flight of parakeets, or two or three egrets or crows on their way somewhere
       this.flock = any(35, 80); const kind = Math.random() < 0.6 ? 'parakeet' : pick(['egret', 'crow']), n = kind === 'parakeet' ? Math.round(any(4, 8)) : Math.round(any(1, 3)), side = Math.random() < 0.5 ? 1 : -1, slope = any(-0.45, 0.45), sx = R.cam.x - side * (w + 90), sy = R.cam.y - slope * w * side + any(-0.4, 0.4) * h + FLIERS[kind].high * TALL, x = (sx / HW + sy / HH) / 2, y = (sy / HH - sx / HW) / 2, dx = side / HW, dy = side * slope / HH, vx = (dx + dy) / 2, vy = (dy - dx) / 2, l = Math.hypot(vx, vy);
       const flock = []; for (let k = 0; k < n; k++) { const b = { kind, x: x - vx / l * any(0, 1) * n * 0.32 - vy / l * any(-1, 1) * 0.9, y: y - vy / l * any(0, 1) * n * 0.32 + vx / l * any(-1, 1) * 0.9, vx: vx / l, vy: vy / l, h: FLIERS[kind].high + any(-0.4, 0.4), up: FLIERS[kind].high, t: any(0, 1), life: 40, sheet: kind, lead: k === 0 }; flock.push(b); this.air.push(b); }
@@ -214,6 +222,7 @@ export class Life {
     }
     for (const b of this.air) {
       b.t += dt; const F = FLIERS[b.kind];
+      if (b.kind === 'kite') b.away = Math.max(0, Math.min(1, (b.away || 0) + (rains ? dt : -dt) / 6));
       if (b.kind === 'kite') { // round and round on spread wings, drifting slowly; a few beats now and then
         b.a += b.way * F.pace / b.r * dt; b.cx += Math.sin(b.t * 0.05) * 0.12 * dt * 3; b.cy += Math.cos(b.t * 0.043) * 0.12 * dt * 3; if (b.cx < N * 0.2 || b.cx > N * 0.8) b.cx += (N / 2 - b.cx) * 0.02 * dt; if (b.cy < N * 0.2 || b.cy > N * 0.8) b.cy += (N / 2 - b.cy) * 0.02 * dt;
         b.x = b.cx + Math.cos(b.a) * b.r; b.y = b.cy + Math.sin(b.a) * b.r; this.face(b, -Math.sin(b.a) * b.way, Math.cos(b.a) * b.way); b.flap = b.flap > 0 ? b.flap - dt : Math.random() < dt * 0.09 ? 1.2 : 0; continue;
@@ -227,7 +236,7 @@ export class Life {
   }
 
   // ---------------------------------------------------------------- what is heard
-  hear(name, x, y, h = 0) { if (this.audio.ctx && !this.audio.muted && this.heat(x, y, 11) < 3) { this.audio.play(name, x - h * TALL / TILE_H, y - h * TALL / TILE_H); this.spoke[name] = this.t; return true; } return false; }
+  hear(name, x, y, h = 0) { if (this.pour > 0.35 && name !== 'deer' && name !== 'sheep') return false; /* birds and cattle are quiet while it pours; pour, gale and after come from js/around.js */ if (this.audio.ctx && !this.audio.muted && this.heat(x, y, 11) < 3) { this.audio.play(name, x - h * TALL / TILE_H, y - h * TALL / TILE_H); this.spoke[name] = this.t; return true; } return false; }
   say(c, close) {
     const K = KINDS[c.kind]; if (!K.call || c.gone || !this.game.visibleAt(c.x, c.y) || this.t - (this.spoke[K.call[0]] ?? -99) < K.still * (close ? 0.35 : 1)) return false;
     if (c.kind === 'cock' && !c.goal) { c.an = 'crow'; c.t = 0; c.left = 2.2; }
@@ -252,7 +261,7 @@ export class Life {
     const map = this.map, N = map.size, at = { wood: [], river: [], open: [] }, c = this.R.cam; let n = 0;
     for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const sx = c.x + a * w / 3, sy = c.y + b * h / 3, x = (sx / HW + sy / HH) / 2, y = (sy / HH - sx / HW) / 2, i = Math.floor(x), j = Math.floor(y); if (!map.inside(i, j) || !game.exploredAt(x, y)) continue; n++; const k = j * N + i, T = map.terrain[k]; if (T === T_WATER || T === T_FORD) at.river.push([x, y]); else if (this.tree(i, j)) at.wood.push([x, y]); else if (T === T_GRASS) at.open.push([x, y]); }
     const z = Math.min(1, 0.35 + 0.65 * c.zoom), all = 49, quiet = 1 / (1 + this.heatView(w, h) * 0.25), m = this.much = { wood: Math.min(1, at.wood.length * 2.5 / all), river: Math.min(1, at.river.length * 3 / all), open: at.open.length / all, at };
-    this.audio.place({ wind: z * quiet * Math.min(1, 0.15 + m.open) * (n ? 1 : 0), river: z * quiet * m.river, crickets: z * quiet * Math.min(1, m.river * 0.8 + m.wood * 0.35) });
+    this.audio.place({ wind: z * quiet * Math.min(1, 0.15 + m.open) * (n ? 1 : 0) + 1.5 * (this.gale || 0), river: z * quiet * m.river, crickets: z * quiet * Math.min(1, m.river * 0.8 + m.wood * 0.35 + (this.after || 0)) * (1 - (this.pour || 0)) });
   }
   tree(i, j) { const N = this.map.size; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (this.map.inside(i + a, j + b) && this.wood[(j + b) * N + i + a] && this.map.occ[(j + b) * N + i + a]) return true; return false; }
 
@@ -276,12 +285,12 @@ export class Life {
       if (!this.dark[s]) { const i = this.raw[s], c = this.dark[s] = document.createElement('canvas'), x = c.getContext('2d'); c.width = i.width; c.height = i.height; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, c.width, c.height); }
       const [an, f] = this.wing(b), q = this.cell(s, an, f, b.dir); if (!q) continue; const sx = (b.x - b.y) * HW + b.h * 28, sy = (b.x + b.y) * HH - b.h * 5; // to the right, as all shadows here
      
-      ctx.globalAlpha = Math.max(0.12, 0.34 - b.h * 0.03); ctx.drawImage(this.dark[s], q.sx, q.sy, q.sw, q.sh, sx - q.ax / q.pixel, sy - q.ay / q.pixel * 0.7, q.sw / q.pixel, q.sh / q.pixel * 0.7); ctx.globalAlpha = 1;
+      ctx.globalAlpha = Math.max(0.12, 0.34 - b.h * 0.03) * (1 - (b.away || 0)); ctx.drawImage(this.dark[s], q.sx, q.sy, q.sw, q.sh, sx - q.ax / q.pixel, sy - q.ay / q.pixel * 0.7, q.sw / q.pixel, q.sh / q.pixel * 0.7); ctx.globalAlpha = 1;
     }
   }
   flying(ctx, game) {
     if (!this.man || game !== this.game) return;
-    for (const b of this.air) { const s = b.sheet || b.kind; if (!this.raw[s] || !this.inView || !this.inView(b.x, b.y, 300) || !game.visibleAt(b.x, b.y)) continue; const [an, f] = this.wing(b); this.R.blit(ctx, this.cell(s, an, f, b.dir), (b.x - b.y) * HW, (b.x + b.y) * HH - b.h * TALL); }
+    for (const b of this.air) { const s = b.sheet || b.kind; if (!this.raw[s] || !this.inView || !this.inView(b.x, b.y, 300) || !game.visibleAt(b.x, b.y)) continue; if (b.away >= 1) continue; const [an, f] = this.wing(b); ctx.globalAlpha = 1 - (b.away || 0); this.R.blit(ctx, this.cell(s, an, f, b.dir), (b.x - b.y) * HW, (b.x + b.y) * HH - (b.h + (b.away || 0) * 3) * TALL); ctx.globalAlpha = 1; } // kites rise out of sight before the rain
   }
 
   // People, as they are drawn, step round wells, carts and cattle: how far beside its true place this one is shown, in tiles. The rules still think he walks straight.

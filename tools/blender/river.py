@@ -173,7 +173,7 @@ def plants(kind):
                 u, v = spot(.20, .24); s = r.uniform(.028, .072)
                 if any(math.hypot(u - a, v - b) < (s + c) * .93 for a, b, c in R0): continue
                 R0.append((u, v, s)); a0 = r.uniform(0, 6.28); a = a0 + np.linspace(.18, 6.10, 18); c = np.array(lin(scale_(['#5a7442', '#4d683a', '#6d7a42', '#7c7340'], .72)[int(r.choice(4, p=[.4, .35, .17, .08]))])); P = np.concatenate([world(u, v, .008)[None], world(u + np.cos(a) * s * .9, v + np.sin(a) * s * .9, .008), world(u + np.cos(a) * s, v + np.sin(a) * s, .017)]); f = [(0, i + 1, i + 2) for i in range(17)]
-                big_mesh(P[:19], f, np.concatenate([c[None] * .7, np.tile(c, (18, 1)) * np.where(np.arange(18) % 3, 1, 1.16)[:, None]]), mat('#ffffff', .4, vcol=True)); quad_mesh(np.stack([P[1:18], P[2:19], P[20:37], P[19:36]], 1), np.tile(c * 1.3, (17, 1)), mat('#ffffff', .4, vcol=True))
+                big_mesh(P[:19], f, np.concatenate([c[None] * .7, np.tile(c, (18, 1)) * np.where(np.arange(18) % 3, 1, 1.16)[:, None]]), mat('#ffffff', .95, vcol=True)); quad_mesh(np.stack([P[1:18], P[2:19], P[20:37], P[19:36]], 1), np.tile(c * 1.3, (17, 1)), mat('#ffffff', .95, vcol=True))
             if k % 4 == 1:
                 for a, b, c in R0[:2]:
                     for j in range(14): e = j * 2.4; t = .35 + .8 * (j / 14); ball(.018, mat(['#d2cbb8', '#c9b3ae'][j % 5 == 0], .6), None, tuple(world(a + math.cos(e) * .03 * (1.2 - t), b + math.sin(e) * .03 * (1.2 - t), .02 + .030 * t)), (.5, .5, 1.1), seg=6)
@@ -199,12 +199,15 @@ def pack():
         if a.shape[-1] == 3: a[0] = (a[1] + a[-2]) / 2; a[-1] = (a[0] + a[-2]) / 2
         return a
     cell = lambda n: seam(np.load(os.path.join(OUT, n + '.npy'))).clip(0, 255).astype(np.uint8); to = os.environ.get('TO') or os.path.join(ROOT, 'assets', 'ground')
-    def silver(a): m = a.mean((0, 1)); d = (a - m) * 1.35; L = a.mean(-1, keepdims=True) - m.mean(); return np.clip(m * (1., 1., .95) + d + np.clip(L - 6, 0, 60) * (1.6, 1.9, 1.9), 0, 255)      # the sky on the waves a little stronger
+    def silver(a):       # the sky glints in drifting patches, elsewhere the water stays dark and calm
+        h, w = a.shape[1] if a.ndim == 4 else a.shape[0] // FRAMES, a.shape[-2]; z = np.random.default_rng(12).normal(size=(h, w)); fy, fx = np.fft.fftfreq(h)[:, None] * h, np.fft.fftfreq(w)[None] * w
+        g = np.real(np.fft.ifft2(np.fft.fft2(z) * np.exp(-(fx / 9) ** 2 - (fy / 7) ** 2))); g = np.clip(g / g.std() - .15, 0, 1.6); g = np.tile(g, (FRAMES, 1))[..., None]
+        m = a.mean((0, 1)); d = (a - m) * 1.35; L = a.mean(-1, keepdims=True) - m.mean(); return np.clip(m * (.90, 1.02, 1.03) + d + np.clip(L - 3, 0, 60) * (1.7, 2.1, 2.2) * (.5 + 1.35 * g), 0, 255)
     have = lambda n: os.path.exists(os.path.join(OUT, n + '.npy'))
-    if have('water_%d' % (FRAMES - 1)): flat(Image.fromarray(silver(np.concatenate([cell('water_%d' % f) for f in range(FRAMES)]).astype(np.float32)).astype(np.uint8)), 40).save(os.path.join(to, 'water.png'), optimize=True)
+    if have('water_%d' % (FRAMES - 1)): flat(Image.fromarray(silver(np.concatenate([cell('water_%d' % f) for f in range(FRAMES)]).astype(np.float32)).astype(np.uint8)), 28).save(os.path.join(to, 'water.png'), optimize=True)
     if have('rapids_%d' % (RN * RF - 1)): save_png(flat(Image.fromarray(np.concatenate([np.concatenate([cell('rapids_%d' % (k * RF + f)) for f in range(RF)], 1) for k in range(RN)])), 48), os.path.join(to, 'rapids.png'))
     if have('bits_%d' % (len(BITS) - 1)): save_png(flat(Image.fromarray(np.concatenate([cell('bits_%d' % k) for k in range(len(BITS))])), 90), os.path.join(to, 'bits.png'))
-    if have('plants_%d' % (len(PLANTS) - 1)): save_png(flat(Image.fromarray(np.concatenate([np.load(os.path.join(OUT, 'plants_%d.npy' % k)).clip(0, 255).astype(np.uint8) for k in range(len(PLANTS))])), 120), os.path.join(to, 'plants.png'))
+    if have('plants_%d' % (len(PLANTS) - 1)): save_png(flat(Image.fromarray(np.concatenate([(np.load(os.path.join(OUT, 'plants_%d.npy' % k)) * ((.95, .95, .76, 1) if k == 1 else 1)).clip(0, 255).astype(np.uint8) for k in range(len(PLANTS))])), 120), os.path.join(to, 'plants.png'))
 
 
 if __name__ == '__main__':

@@ -1,5 +1,7 @@
-// All sounds are made here in code; nothing is downloaded. A blow, a tool or a falling tree is worked out once as a short recording
-// (what rings, what thuds, what scrapes), in a few variants, and then only played back: many at a time cost next to nothing.
+// Every sound of the game but the music and the voices. Two sources: recorded takes (assets/sound, further down in this file), which are what is normally heard, and a workshop that
+// works sounds out in code (what rings, what thuds, what scrapes). The workshop stands in while a recording is not there yet, and makes the few that have none (death, ballhit, egret, kite).
+import { TAKES } from './takes.js';
+
 const SR = 22050, TWO = Math.PI * 2;
 
 // ---------------------------------------------------------------- the workshop. d: samples, t: seconds, r: () => 0..1
@@ -138,39 +140,95 @@ export function record(name, v) {
   const tail = Math.floor(SR * 0.02); for (let i = 0; i < d.length; i++) d[i] *= (0.9 / (m || 1)) * Math.min(1, (d.length - i) / tail); // no click at the end
   return d;
 }
-const MOST = { fight: 8, work: 5, big: 6, wild: 3 }; // heard at the same time, so that a great battle is never a wall of noise
+// ---------------------------------------------------------------- the recorded takes (assets/sound, js/takes.js; put there by tools/sound/install.py)
+// How loud each sound is in the game: dB, its loudest twentieth of a second as the ear hears it. Every take is turned up or down to this. On the same scale a shout is about -18
+// (a whole line -14), calm music -24, music of battle -23. gap: the same again not sooner (ms); same: so many of it at once at most. What stands in SOUNDS keeps its gap and kind from there.
+const LEVEL = {
+  sword: { db: -20.5 }, spear: { db: -23 }, sabre: { db: -21.5 }, cut: { db: -24 }, stab: { db: -25 }, shield: { db: -22.5 }, axe: { db: -24, of: 'chop' }, shoot: { db: -27, gap: 70 },
+  arrowhit: { db: -26 }, arrowshield: { db: -26.5 }, arrowwall: { db: -28 }, arrowground: { db: -35, same: 2 }, ricochet: { db: -28, same: 2 }, ramrod: { db: -32, same: 2 },
+  matchlock: { db: -17, same: 4 }, cannon: { db: -12.5 }, ballstone: { db: -17 }, ballearth: { db: -21 }, ramming: { db: -26 }, gunfall: { db: -18, same: 2 },
+  tusk: { db: -20 }, ram: { db: -20 }, charge: { db: -25, gap: 900, same: 2 }, horsefall: { db: -21, same: 2 }, elephantfall: { db: -16, same: 2 }, collapse: { db: -15, same: 2 }, treefall: { db: -20, same: 2 }, creak: { db: -32, gap: 1500, same: 1 },
+  chop: { db: -29 }, pick: { db: -31 }, pickiron: { db: -30.5 }, hoe: { db: -36 }, hammer: { db: -31 }, pluck: { db: -39 }, built: { db: -21, same: 1 }, death: { db: -24 }, ballhit: { db: -26 },
+  // more: a call is given again this many times (least, most) with so many seconds from one to the next
+  cow: { db: -31 }, buffalo: { db: -32 }, goat: { db: -31 }, sheep: { db: -31 }, deer: { db: -29 }, hen: { db: -35 }, cock: { db: -30 }, langur: { db: -31 }, egret: { db: -35 }, kite: { db: -31 }, bulbul: { db: -32 },
+  peacock: { db: -30, more: [0, 2, 1.1] }, bark: { db: -30, more: [0, 2, 0.5] }, parakeet: { db: -33, more: [0, 1, 0.9] }, crow: { db: -32, more: [0, 2, 0.95] }, koel: { db: -30, more: [1, 2, 1.7] }, dove: { db: -33, more: [1, 2, 1.25] }, frog: { db: -36, more: [1, 3, 0.8] },
+  horse_snort: { db: -32, gap: 1500, kind: 'beast' }, horse_neigh: { db: -25, gap: 3000, kind: 'beast' }, elephant_trumpet: { db: -22, gap: 5000, kind: 'beast' }, elephant_rumble: { db: -30, gap: 6000, kind: 'beast' },
+  click: { db: -33, gap: 40, kind: 'sign' }, select: { db: -37, gap: 40, kind: 'sign', of: 'click' }, order: { db: -34, gap: 60, kind: 'sign', of: 'click' }, place: { db: -28, gap: 60, kind: 'sign', of: 'hammer' },
+  error: { db: -30, gap: 200, kind: 'sign' }, trained: { db: -25, gap: 900, kind: 'sign', same: 1 }, alarm: { db: -20, gap: 4000, kind: 'sign', same: 1 }, coins: { db: -28, gap: 80, kind: 'sign' },
+  gate_open: { db: -29, gap: 700, kind: 'sign', same: 2 }, gate_close: { db: -27, gap: 700, kind: 'sign', same: 2 }, thunder: { db: -22, gap: 2500, kind: 'sign', same: 2 }, thunder_near: { db: -21, gap: 2500, kind: 'sign', same: 1 },
+};
+// The background of a place, rounds of 20 s or more. db: how loud when the view is full of it (mean, on the same scale); dull: nothing above this pitch (Hz), so that voices stay a murmur without words;
+// rest: how much is left while it rests, for none of them runs on for ever: each comes for half a minute or so and goes again.
+const BEDS = {
+  wind: { db: -44, rest: 0.25 }, river: { db: -42, rest: 0.5 }, crickets: { db: -50, rest: 0 }, village: { db: -41, rest: 0, dull: 1100 }, market: { db: -39, rest: 0.2, dull: 1000 },
+  fire: { db: -34 },
+  // rain: four layers (tools/sound/rain.py), each played twice from different places and at slightly different speeds, to the left and to the right, so that it is wide and never comes round.
+  rain_hush: { db: -29, slow: 7, wide: 0.015 }, rain_patter: { db: -33, slow: 6, wide: 0.02 }, rain_drops: { db: -35, slow: 5, wide: 0.002 }, rain_gust: { db: -35, slow: 4, wide: 0.03 },
+  night_forest: { db: -45, rest: 0.4 },
+};
+// the mean loudness of the beds that are not recorded at -32 (LUFS)
+const MEAN = { rain_hush: -22.7, rain_patter: -22.7, rain_drops: -26.6, rain_gust: -24 };
+const MOST = { fight: 8, work: 5, big: 6, wild: 3, beast: 2, sign: 5 }; // heard at the same time, so that a great battle is never a wall of noise
+const ALL = 26; // sources at once, whatever they are
+const FILES = 'assets/sound/', gainOf = (db) => 10 ** (db / 20);
 
-// Starts on the first click, as browsers require.
+// Starts on the first click, as browsers require. The recordings are fetched when a match begins (prepare), animals when the first of their kind calls.
+// Until a recording is there, or if it cannot be fetched, the sound made in code above takes its place.
 export class Audio {
   constructor() {
-    this.ctx = null; this.muted = false; this.last = {}; this.tapes = {}; this.on = { fight: [], work: [], big: [], wild: [] }; this.beds = {};
+    this.ctx = null; this.muted = false; this.last = {}; this.tapes = {}; this.on = {}; this.beds = {}; this.takes = {}; this.asked = {}; this.before = {}; this.queue = []; this.busy = 0;
     this.ear = null; // (x, y) => where that place lies on the screen (-1..1 across and down) and how close the view is (0..1)
     try { this.muted = localStorage.getItem('aoi-muted') === '1'; } catch (e) { /* storage may be unavailable */ }
   }
   start() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
-    try {
-      const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      this.out = c.createGain(); this.out.gain.value = 0.42;
-      const press = c.createDynamicsCompressor(); press.threshold.value = -16; press.ratio.value = 5; press.attack.value = 0.004; press.release.value = 0.16;
-      this.wild = c.createGain(); this.wild.gain.value = 0.8; this.wild.connect(this.out); // animals and the sounds of a place have a volume of their own
-      this.out.connect(press); press.connect(c.destination);
-      if (c.state === 'suspended') c.resume();
-      const wild = [], todo = Object.keys(SOUNDS).filter((n) => SOUNDS[n].kind !== 'wild' || !wild.push(n)); // a little at a time; the animals last, one call after another
-      const next = () => { const n = todo.shift(); if (n) this.tape(n); else if (wild.length) { if (this.learn(wild[0])) wild.shift(); } else return; setTimeout(next, n ? 40 : 120); }; setTimeout(next, 300);
-    } catch (e) { this.ctx = null; }
+    try { this.wire(new (window.AudioContext || window.webkitAudioContext)()); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { this.ctx = null; }
+  }
+  // The mixing desk. Blows, tools and signals: fx, pressed together when there are many (so a hundred men are not louder than ten). Animals and places: wild. Both, and the
+  // voices of js/cries.js, which come in after that press and so always stand in front: out. At the end, with the music: roof, which lets nothing through that would clip.
+  wire(c) {
+    this.ctx = c; const gain = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; };
+    const press = (to, threshold, ratio, knee, attack, release) => { const p = c.createDynamicsCompressor(); p.threshold.value = threshold; p.ratio.value = ratio; p.knee.value = knee; p.attack.value = attack; p.release.value = release; p.connect(to); return p; };
+    // a press turns everything up by itself (by the share 0.6 of what it takes from the loudest); the gain after it takes that back
+    const back = (threshold, ratio) => gainOf(0.6 * threshold * (1 - 1 / ratio));
+    this.roof = press(gain(back(-3, 20), c.destination), -3, 20, 0, 0.001, 0.09);
+    this.out = gain(0.42, press(this.roof, -16, 5, 30, 0.004, 0.16));
+    this.fx = press(gain(back(-10, 3) * gainOf(4.6), this.out), -10, 3, 0, 0.003, 0.15); // so that a sound leaves the desk 2 dB below what LEVEL says; animals and places 7 dB
+    this.sky = gain(0.79, this.roof); // thunder: past the presses, which would follow every single wave of so deep a sound and make the rain tremble with it
+    this.wild = gain(1, this.out);
   }
   setMuted(m) {
-    this.muted = m;
+    this.muted = m; if (!m && this.wanted) this.prepare();
     try { localStorage.setItem('aoi-muted', m ? '1' : '0'); } catch (e) { /* ignore */ }
   }
-  take(name, v) { const d = record(name, v), b = this.ctx.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); return b; }
-  tape(name) {
-    if (!this.tapes[name]) this.tapes[name] = Array.from({ length: VARIANTS[name] || 3 }, (_, v) => this.take(name, v));
-    return this.tapes[name];
+
+  // ---- fetching. Everything of a match but the animals; those in a fight first.
+  prepare() {
+    this.wanted = true; if (!this.ctx || this.muted) return;
+    const order = ['sign', 'work', 'fight', 'big', 'beast'], kind = (n) => LEVEL[n].kind || SOUNDS[n].kind;
+    for (const k of order) for (const n in LEVEL) if (kind(n) === k && !n.startsWith('thunder')) this.want(n);
+    if (!this.spun) { this.spun = true; const todo = Object.keys(LEVEL).filter((n) => !TAKES[LEVEL[n].of || n] && kind(n) !== 'wild'), next = () => { const n = todo.shift(); if (!n) return; this.tape(n); setTimeout(next, 150); }; setTimeout(next, 1500); } // what exists only in code
   }
-  // One more way of calling for an animal; true when it knows them all. It stays silent until it has its first, so nothing halts for it.
-  learn(name) { const all = this.tapes[name] ||= []; all.push(this.take(name, all.length)); return all.length >= (VARIANTS[name] || 3); }
+  want(name) { const n = (LEVEL[name] && LEVEL[name].of) || name; if (this.asked[n] || !TAKES[n] || !this.ctx) return; this.asked[n] = 1; this.takes[n] = []; this.queue.push(...TAKES[n].map((_, k) => [n, k])); this.queue.sort((p, q) => p[1] - q[1]); /* one take of everything, then the second of everything */ Promise.resolve().then(() => this.pump()); }
+  pump() {
+    while (this.busy < 4 && this.queue.length) {
+      const [n, k] = this.queue.shift(); this.busy++;
+      this.get(n, k).then((b) => { this.takes[n][k] = b; }, () => { this.asked[n] = 2; /* missing: the others, or the one made in code, stand in */ }).then(() => { this.busy--; this.pump(); });
+    }
+  }
+  async get(n, k) {
+    const r = await fetch(`${FILES}${n}_${k + 1}.mp3`); if (!r.ok) throw new Error(n); const b = await r.arrayBuffer();
+    return new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no));
+  }
+  // One of the takes, never the same twice running: { b, gain }. null: there is none yet.
+  pick(name) {
+    const n = LEVEL[name].of || name, all = this.takes[n] || [], some = all.map((_, k) => k).filter((k) => all[k] && (k !== this.before[n] || all.filter(Boolean).length < 2)); if (!some.length) return null;
+    const k = this.before[n] = some[Math.floor(Math.random() * some.length)], [db, peak] = TAKES[n][k]; return { b: all[k], gain: Math.min(gainOf(LEVEL[name].db - db), gainOf(-1 - peak)) };
+  }
+
+  // ---- what is made in code
+  take(name, v) { const d = record(name, v), b = this.ctx.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); return b; }
+  tape(name) { return this.tapes[name] ||= Array.from({ length: Math.min(TAKES[name] ? 1 : 3, VARIANTS[name] || 3) }, (_, v) => this.take(name, v)); }
   tone(freq, dur, type = 'sine', vol = 0.5, slide = 0, delay = 0) {
     const c = this.ctx, t = c.currentTime + delay;
     const o = c.createOscillator(), g = c.createGain();
@@ -183,45 +241,69 @@ export class Audio {
     o.connect(g); g.connect(this.out);
     o.start(t); o.stop(t + dur + 0.02);
   }
-  // Something heard on the map at (x, y). Things off the screen are faint, those far away silent; the more there is to hear, the quieter each.
-  sound(name, x, y) {
-    const s = SOUNDS[name], c = this.ctx, now = c.currentTime; let vol = s.vol, pan = 0;
-    if (s.kind === 'wild' && !this.tapes[name]) return;
-    if (now - (this.last[name] ?? -9) < s.gap / 1000 * (0.7 + Math.random() * 0.6)) return;
+
+  // Something heard on the map at (x, y), or a signal without a place. Things off the screen are faint, those far away silent; the more there is to hear, the quieter each.
+  sound(name, x, y, soft = 1) {
+    const s = SOUNDS[name] || {}, L = LEVEL[name], kind = L.kind || s.kind, wild = kind === 'wild', c = this.ctx, now = c.currentTime; let vol = soft, pan = 0;
+    this.want(name);
+    if (now - (this.last[name] ?? -9) < (L.gap || s.gap) / 1000 * (0.7 + Math.random() * 0.6)) return;
     if (x !== undefined && this.ear) {
       const [h, v, near] = this.ear(x, y), far = Math.max(0, Math.hypot(h, v) - 0.75);
-      vol *= Math.exp(-far * (s.kind === 'wild' ? 3 : 1.9)) * (s.kind === 'wild' ? near * near : near); pan = Math.max(-0.7, Math.min(0.7, h * 0.6));
-      if (vol < (s.kind === 'wild' ? 0.008 : 0.025)) return;
+      vol *= Math.exp(-far * (wild ? 3 : 1.9)) * (wild ? near * near : near); pan = Math.max(-0.7, Math.min(0.7, h * 0.6));
+      if (L.db + 20 * Math.log10(vol) < (wild ? -54 : -48)) return;
     }
-    const live = (k) => { this.on[k] = this.on[k].filter((e) => e > now); return this.on[k]; }, on = live(s.kind);
-    if (on.length >= MOST[s.kind]) return;
-    vol *= (0.75 + Math.random() * 0.4) / Math.sqrt(1 + on.length * 0.45 + (s.kind === 'work' || s.kind === 'wild' ? live('fight').length * 0.8 : 0));
+    const live = (k) => (this.on[k] = (this.on[k] || []).filter((e) => e > now)), on = live(kind), same = live('=' + name), all = live('*');
+    if (on.length >= MOST[kind] || same.length >= (L.same || 3) || all.length >= ALL) return;
+    let t = this.pick(name); const real = !!t;
+    if (!t) { if (!s.make || (wild && TAKES[name] && this.asked[name] !== 2)) return; const m = this.tape(name); t = { b: m[Math.floor(Math.random() * m.length)], gain: s.vol }; } // an animal keeps silent until it has its voice
+    vol *= (0.86 + Math.random() * 0.26) / Math.sqrt(1 + on.length * 0.45 + (kind === 'work' || wild ? live('fight').length * 0.8 : 0));
     this.last[name] = now;
-    const all = this.tape(name), b = c.createBufferSource(), g = c.createGain(), rate = name === 'built' ? 1 : s.kind === 'wild' ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22, out = s.kind === 'wild' ? this.wild : this.out;
-    b.buffer = all[Math.floor(Math.random() * all.length)]; b.playbackRate.value = rate; g.gain.value = vol; b.connect(g);
-    if (c.createStereoPanner && pan) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
-    on.push(now + Math.min(s.len, s.kind === 'wild' ? 9 : 0.45) / rate); b.start(); if (this.heard) this.heard(name, vol, pan);
+    const rate = () => (!real ? (name === 'built' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
+    const to = wild ? this.wild : this.fx; let out = to; if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(this.sky); out = f; } /* the farther, the duller */ else if (c.createStereoPanner && pan) { out = c.createStereoPanner(); out.pan.value = pan; out.connect(to); }
+    const again = L.more && real ? L.more[0] + Math.floor(Math.random() * (L.more[1] - L.more[0] + 1)) : 0, tone = rate(); let at = now, end = now;
+    for (let i = 0; i <= again; i++) {
+      if (i) { t = this.pick(name); at += L.more[2] * (0.9 + Math.random() * 0.25); }
+      const b = c.createBufferSource(), g = c.createGain(), r = i ? tone * (0.99 + Math.random() * 0.02) : tone; b.buffer = t.b; b.playbackRate.value = r; g.gain.value = t.gain * vol * (i ? 0.9 : 1); b.connect(g); g.connect(out); b.start(at); end = at + t.b.duration / r;
+    }
+    on.push(wild ? end : now + Math.min(t.b.duration, 0.45)); same.push(end); all.push(end); if (this.heard) this.heard(name, vol, pan, real);
   }
-  // How much of each place is in view, 0 to 1; they come and go within a few seconds.
+
+  // How much of each place is in view, 0 to 1 (only those named are changed). Called about twice a second. They come and go within a few seconds.
   place(much) {
-    const c = this.ctx; if (!c || c.state !== 'running') return;
-    for (const name in PLACES) {
-      const want = this.muted ? 0 : (much[name] || 0) * PLACES[name].vol; let b = this.beds[name];
-      if (!b) { if (want < 0.002) continue; const d = placeTape(name), buf = c.createBuffer(1, d.length, SR), s = c.createBufferSource(), g = c.createGain(); buf.getChannelData(0).set(d); s.buffer = buf; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(this.wild); s.start(); b = this.beds[name] = { g, want: 0 }; }
-      if (Math.abs(b.want - want) > 0.0008) { b.want = want; b.g.gain.setTargetAtTime(want, c.currentTime, this.muted ? 0.1 : 1.4); }
+    const c = this.ctx; if (!c || c.state !== 'running') return; const now = c.currentTime;
+    for (const name in much) {
+      const B = BEDS[name], full = this.muted ? 0 : much[name] || 0; let b = this.beds[name];
+      if (!b) { if (full < 0.05) continue; b = this.beds[name] = { want: 0, on: true, turn: now + 25 + Math.random() * 30, idle: now }; this.bed(name, b); }
+      if (B.rest !== undefined && now > b.turn) { b.on = !b.on; b.turn = now + (b.on ? 25 + Math.random() * 35 : 12 + Math.random() * 25); }
+      const want = full * (b.on || full > 1 ? 1 : B.rest) * gainOf(B.db - (MEAN[name] ?? -32)); if (want > 0.001) b.idle = now;
+      if (b.g && Math.abs(b.want - want) > 0.004 + want * 0.04) { b.want = want; b.g.gain.setTargetAtTime(want, now, this.muted ? 0.1 : name === 'fire' ? 0.8 : B.slow || 2.2); }
+      if (now - b.idle > 12 + 5 * (B.slow || 0)) { delete this.beds[name]; b.gone = true; if (b.s) { for (const s of b.s) s.stop(); b.g.disconnect(); } } // nothing is kept of a place that has been left; the next time it is another take
     }
   }
-  play(name, x, y) {
+  async bed(name, b) {
+    const c = this.ctx, k = Math.floor(Math.random() * TAKES[name].length); let buf, own = 1;
+    try { buf = await this.get(name, k); } catch (e) { if (!PLACES[name]) return; const d = placeTape(name); buf = c.createBuffer(1, d.length, SR); buf.getChannelData(0).set(d); own = PLACES[name].vol / gainOf(BEDS[name].db + 32); }
+    if (b.gone) return;
+    const g = c.createGain(), level = c.createGain(), { dull, wide } = BEDS[name], long = TAKES[name][k][2], pad = buf.duration > long + 0.01 ? 1105 / 44100 : 0; g.gain.value = 0; level.gain.value = own * (wide ? 0.71 : 1); b.s = [];
+    const run = (side) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; if (pad) { s.loopStart = pad; s.loopEnd = pad + long; } s.playbackRate.value = 1 + side * (wide || 0); s.start(c.currentTime, pad + Math.random() * (long - 0.1)); b.s.push(s); if (!side || !c.createStereoPanner) return s; const p = c.createStereoPanner(); p.pan.value = side * 0.6; s.connect(p); return p; };
+    if (wide) for (const side of [-1, 1]) run(side).connect(level); let end = wide ? null : run(0);
+    if (dull) for (const q of [0.54, 1.31]) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = dull; f.Q.value = 20 * Math.log10(q); end.connect(f); end = f; } // 24 dB an octave
+    if (end) end.connect(level); level.connect(g); g.connect(this.wild); b.g = g;
+  }
+  hush() { this.place(Object.fromEntries(Object.keys(this.beds).map((n) => [n, 0]))); } // the match is over
+
+  play(name, x, y, soft) { // soft: 0 to 1, for something that is far away without having a place
     if (!this.ctx || this.muted) return;
-    if (SOUNDS[name]) { this.sound(name, x, y); return; }
+    const L = LEVEL[name]; if (L && ((SOUNDS[name] && SOUNDS[name].make) || (this.takes[L.of || name] || []).some(Boolean))) { this.sound(name, x, y, soft); return; }
+    if (L) this.want(name);
     const now = performance.now();
-    if (name === 'select' && now - (this.last[name] || 0) < 40) return;
-    this.last[name] = now;
-    switch (name) {
+    if (name === 'select' && now - (this.last.blip || 0) < 40) return;
+    this.last.blip = now;
+    switch (name) { // plain tones, until the recordings are there
       case 'select': this.tone(520, 0.07, 'triangle', 0.25); break;
-      case 'click': this.tone(440, 0.06, 'square', 0.12); break;
+      case 'click': case 'coins': this.tone(440, 0.06, 'triangle', 0.12); break;
       case 'order': this.tone(330, 0.08, 'triangle', 0.3); this.tone(440, 0.1, 'triangle', 0.3, 0, 0.07); break;
-      case 'place': this.sound('hammer'); this.tone(160, 0.12, 'sine', 0.35, -60); break;
+      case 'place': this.sound('hammer'); break;
       case 'error': this.tone(180, 0.16, 'sawtooth', 0.18, -50); break;
       case 'trained': this.tone(587, 0.1, 'triangle', 0.22); this.tone(784, 0.14, 'triangle', 0.22, 0, 0.09); break;
       case 'alarm': [0, 0.28].forEach((d) => { this.tone(196, 0.24, 'sawtooth', 0.22, 0, d); this.tone(294, 0.24, 'sawtooth', 0.16, 0, d); }); break;

@@ -53,26 +53,27 @@ def save(name, items, im, cw, ch, cols, ax, ay):
 # ------------------------------------------------------------------ arrows
 MAN = .86          # people were drawn smaller later on; what they carry, shoot and shed follows them
 LEN = .56 * MAN
-def arrow(par, a, pitch, tip=0., head=True, spin=.5, bury=0.):
-    """Bamboo shaft, leaf-shaped iron point, three barred feathers. tip: where along the arrow the parent's origin lies, measured from the point."""
+def arrow(par, a, pitch, tip=0., head=True, spin=.5, bury=0., pale=False):
+    """Bamboo shaft, leaf-shaped iron point, three barred feathers. tip: where along the arrow the parent's origin lies, measured from the point.
+    pale: for the arrow in flight, lighter and a little thicker, so that one can follow it with the eye."""
     d = heading(a) * math.cos(pitch) + Vector((0, 0, math.sin(pitch))); up = Vector((0, 0, 1)); sd = d.cross(up).normalized() if abs(d.z) < .99 else Vector((0, 1, 0)); up = sd.cross(d)
     P = lambda t, u=0., v=0.: d * (tip - t) + sd * u + up * v          # t: distance back from the point
-    sh = mat('#c89a58', .7); dark = mat('#4a2c18', .8); iron = mat('#a9b0ba', .35, .55); top = .11 if head else bury
-    rod(P(top), P(LEN), .0122, sh, par, seg=8)
-    for t in (top + .025, LEN - .205, LEN - .02): rod(P(t), P(t + .022), .0150, dark, par, seg=8)
+    f = 1.25 if pale else 1.; sh = mat('#ffe0a0' if pale else '#c89a58', .7); dark = mat('#a86a34' if pale else '#4a2c18', .8); iron = mat('#a9b0ba', .35, .55); top = .11 if head else bury
+    rod(P(top), P(LEN), .0122 * f, sh, par, seg=8)
+    for t in (top + .025, LEN - .205, LEN - .02): rod(P(t), P(t + .022), .0150 * f, dark, par, seg=8)
     if head:
         w = .030; v = [P(0), P(.060, w), P(.060, -w), P(.115, .010), P(.115, -.010), P(.055, 0, .014), P(.055, 0, -.014)]
         mesh(v, [(0, 1, 5), (1, 3, 5), (3, 4, 5), (4, 2, 5), (2, 0, 5), (1, 0, 6), (3, 1, 6), (4, 3, 6), (2, 4, 6), (0, 2, 6)], iron, par, smooth=False); rod(P(.10), P(.14), .013, iron, par, seg=8)
     for k in range(3):
         b = spin + k * 2.094; V = []; C = []; n = 6
         for i in range(n + 1):
-            t = LEN - .185 + .165 * i / n; h = .013 + .036 * math.sin(math.pi * min(1, .12 + i / n * .80)) ** .8; V += [P(t, .008 * math.cos(b), .008 * math.sin(b)), P(t + .012, h * math.cos(b), h * math.sin(b))]; c = lin('#5a4030') if i % 3 == 1 else lin('#f1e8d2'); C += [tuple(x * .8 for x in c), c]
+            t = LEN - .185 + .165 * i / n; h = .013 + .036 * math.sin(math.pi * min(1, .12 + i / n * .80)) ** .8; V += [P(t, .008 * math.cos(b), .008 * math.sin(b)), P(t + .012, h * math.cos(b), h * math.sin(b))]; c = lin('#c9a98a' if pale else '#5a4030') if i % 3 == 1 else lin('#fffaf0' if pale else '#f1e8d2'); C += [tuple(x * .8 for x in c), c]
         mesh(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)], mat('#ffffff', .8, vcol=True), par, cols=C, smooth=False)
 
 
 NH, PITCH = 32, (-60, -35, -12, 12, 35, 60)
 # the arrow's middle is its anchor
-def arrows(): batch('arrows', [('arrow', lambda p, h=h, q=q: arrow(p, 2 * math.pi * h / NH, R(q), tip=LEN / 2)) for q in PITCH for h in range(NH)], 58, 58, 16, shadow=False, samples=8, cut=.36)
+def arrows(): batch('arrows', [('arrow', lambda p, h=h, q=q: arrow(p, 2 * math.pi * h / NH, R(q), tip=LEN / 2, pale=True)) for q in PITCH for h in range(NH)], 58, 58, 16, shadow=False, samples=8, cut=.36)
 
 
 def stuck():

@@ -385,5 +385,5 @@ if __name__ == '__main__':
         x = np.where(np.abs(x) > .6, np.sign(x) * (.6 + .36 * np.tanh((np.abs(x) - .6) / .36)), x)      # rounds off the loudest strokes
         raw = (x.T * 32767).astype('<i2').tobytes()
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k', os.path.join(OUT, k + '.mp3')], input=raw, check=True)
-        info[k] = {'loop': round(s.loop, 3)}; print(k, 'loop %.1f s' % s.loop, 'peak before rounding %.2f' % hot, os.path.getsize(os.path.join(OUT, k + '.mp3')) // 1024, 'kB')
+        info[k] = {**info.get(k, {}), 'loop': round(s.loop, 3)}; print(k, 'loop %.1f s' % s.loop, 'peak before rounding %.2f' % hot, os.path.getsize(os.path.join(OUT, k + '.mp3')) // 1024, 'kB')
     json.dump(info, open(p, 'w'), indent=1)

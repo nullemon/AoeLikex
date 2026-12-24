@@ -168,7 +168,7 @@ def trench(turn=0):
             for k in range(ny + 1):
                 x, w = -1 + 2 * i / nx, k / ny; end = min(1, (1 - abs(x)) / .16) ** .5; h = .34 * math.sin(math.pi * w) ** .8 * end * (1 + .28 * soft(10 * i / nx, 4 * w)); V.append((x, y * (.42 + .62 * w + .05 * soft(9.9 * i / nx, 3.9 * w) * math.sin(math.pi * w)), h - .01))
         F = [(i * (ny + 1) + k, (i + 1) * (ny + 1) + k, (i + 1) * (ny + 1) + k + 1, i * (ny + 1) + k + 1) for i in range(nx) for k in range(ny)]; mesh(V, F if y < 0 else [f[::-1] for f in F], mat(earth[0], .98, noise=.45, scale=9, bump=.3), j)
-        for k in range(22): r = rn.uniform(.025, .055); ball(r, mat(('#7d5636', '#94683f', '#6d4a2e')[k % 3], .98, noise=.3, scale=9), j, (rn.uniform(-.95, .95), y * (.70 + rn.uniform(-.08, .22)), rn.uniform(.02, .22)), (1, 1, .7), seg=7)
+        for k in range(22): r = rn.uniform(.025, .055); ball(r, mat(('#7d5636', '#94683f', '#6d4a2e')[k % 3], .98, noise=.3, scale=9), j, (rn.uniform(-.95, .95), y * (.98 + rn.uniform(-.04, .08)), rn.uniform(.0, .03)), (1, 1, .7), seg=7)
         for k in range(5):      # gabions: baskets filled with earth
             x = -.80 + .40 * k; rod((x, y * .44, 0), (x, y * .44, .44), .155, mat('#a98a52', .95, noise=.4, scale=26), j, .165, 14); [tube([(x + .168 * math.cos(a), y * .44 + .168 * math.sin(a), z) for a in np.linspace(0, PI2, 15)], .012, mat('#7d6236', .95), j, seg=5) for z in (.10, .22, .34)]; ball(.145, mat(earth[k % 3], .98, noise=.3, scale=9), j, (x, y * .44, .44), (1, 1, .4), seg=10)
     plank = ('#8f6540', '#7a5232', '#a0764c', '#69452b')
@@ -194,9 +194,9 @@ def cistern(dry=False):
     box(2 * X, 2 * X, .02, (0, 0, .06), mat('#8c7350' if dry else '#1e5a5c', .95, noise=.3, scale=5))
     if dry:
         for k in range(26): x, y, r = rn.uniform(-.9, .9), rn.uniform(-.9, .9), rn.uniform(.06, .16); ball(r, mat(('#7b6446', '#9a8059', '#6c573c')[k % 3], .98, noise=.3, scale=9), None, (x, y, .07), (1.5, 1, .12), seg=9)      # cracked mud
-        ball(.30, mat('#1d5254', .7), None, (.25, .30, .08), (1.4, 1, .03), seg=20)
+        ball(.30, mat('#143f43', .7), None, (.25, .30, .08), (1.4, 1, .03), seg=20)
     else:
-        box(2 * X - .16, 2 * X - .16, .02, (0, 0, H - .11), mat('#1b6468', .75, noise=.18, scale=4))
+        box(2 * X - .16, 2 * X - .16, .02, (0, 0, H - .11), mat('#124b52', .75, noise=.18, scale=4))
         for k in range(9): x, y = rn.uniform(-.8, .8), rn.uniform(-.8, .8); box(rn.uniform(.18, .42), .022, .006, (x, y, H - .095), mat('#2f7a7c', .8), None, (0, 0, 28))
     for x, y in ((X + .22, -.55), (X + .20, -.80)): loft([(0, .05, .05), (.07, .105, .105), (.15, .095, .095), (.20, .045, .045), (.225, .062, .062)], mat('#b8863c', .35, .6), None, (x, y, .05), seg=16, sub=3)      # brass jars by the steps
 

@@ -239,6 +239,15 @@ COW_LIE = [L_(), L_(jaw=(9, 5)), L_(jaw=(-8, 9)), L_(side=26, neck=17), L_(side=
 COW_LIE_PLAY = (0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 5, 0,  0, 1, 2, 2, 1, 5, 2, 5, 1, 2, 2, 1, 2, 2, 1, 0,  0, 3, 3, 3, 3, 3, 3, 0, 0, 4, 4, 4, 4, 5, 0, 0,  0, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 0)
 
 
+# the buffalo in the river, up to the shoulders: the head low, the muzzle just over the water; chews, looks round, flaps the ears, dips the nose, dozes with the chin on the water, tosses the head at the flies
+def B_(**k): return P(**{**CALM_COW, **dict(neck=-14, head=33, arch=4), **k})
+# 0 at rest; 1, 2 chewing; 3, 4 looks left; 5, 6 right; 7, 8, 9 ears; 10 nose in the water, 11 on the way; 12 dozing; 13 the head thrown up, 14 back over the flank; 15 a breath deeper
+RIVER = [B_(), B_(jaw=(9, 5)), B_(jaw=(-8, 9)), B_(side=28), B_(side=58, tilt=4), B_(side=-26), B_(side=-54, tilt=-4), B_(ears=(46, 0), earturn=(22, 0), tilt=5), B_(ears=(0, 46), earturn=(0, 22), tilt=-5), B_(ears=(34, 34), neck=-12),
+         B_(neck=-26, head=24), B_(neck=-20, head=28), B_(neck=-20, head=36, ears=(20, 20), z=-.016), B_(neck=4, head=46, ears=(30, 30)), B_(side=74, neck=-4, head=34, tilt=16, ears=(40, 10)), B_(z=-.020)]
+RIVER_PLAY = (0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 7, 2, 1, 15, 15,  0, 3, 4, 4, 4, 4, 4, 4, 9, 4, 4, 3, 0, 0, 15, 15,  0, 5, 6, 6, 6, 6, 8, 6, 6, 5, 0, 1, 2, 2, 1, 0,  0, 11, 10, 10, 10, 10, 10, 11, 13, 13, 9, 0, 0, 15, 15, 0,
+              0, 12, 12, 12, 12, 12, 7, 12, 12, 12, 12, 12, 12, 12, 12, 0,  0, 3, 14, 14, 3, 14, 14, 3, 0, 9, 0, 9, 0, 0, 15, 15)
+
+
 def cattle_moves(name):
     M = dict(stand=COW_STAND, graze=COW_GRAZE, drink=COW_DRINK, lie=COW_LIE) if name != 'oxteam' else dict(stand=COW_STAND[:3])
     for g in ('walk', 'trot') if name[:3] == 'cow' else ('walk', 'trot', *(('pull',) if LOOK else ())) if name == 'ox' else ('pull',): G_ = cattle_gait(g); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
@@ -247,6 +256,7 @@ def cattle_moves(name):
 
 def moves(kind):
     """name -> list of (pose or (gait, moment)); and how the still ones are played, in eighths of a second."""
+    if kind == 'buffalo': return dict(lie=RIVER), dict(lie=RIVER_PLAY)
     if kind[:2] in ('co', 'ox'): return cattle_moves(kind)
     M = dict(stand=STAND, graze=GRAZE, alert=ALERT)
     for g in ('walk', 'run', 'bound'): G_ = gait(kind, g); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
