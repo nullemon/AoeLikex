@@ -83,3 +83,4 @@ python3 tools/blender/rise.py render-out/rise3 gate_y_a3
 python3 tools/blender/rise.py render-out/rise3 market_a3
 python3 tools/blender/rise.py render-out/rise3 town_a3
 python3 tools/blender/rise.py render-out/rise3 wall_a3
+python3 tools/blender/rise.py render-out/rise3 wonder_a3
