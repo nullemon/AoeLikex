@@ -25,7 +25,8 @@ Then open http://localhost:8000 in a browser. It works with mouse and keyboard o
 - `js/render.js`, `js/sprites.js`: drawing
 - `js/input.js`, `js/ui.js`, `js/audio.js`: controls, panels, sound
 - `assets/sprites/`: rendered sprite sheets and `manifest.json`
-- `assets/ui/`: carved borders, buttons and icons of the panel, made by `python3 tools/blender/panel.py assets/ui all`
+- `assets/ui/`: the carved stone interface, one set for each age. Made by `tools/blender/hall.py` (lintel, procession, buttons, goods), `ui_kit.py` (title gate, small pieces), `panel.py` (icons), `field.py` (marks on the battlefield) and `letters.py` (carved words)
+- `assets/fonts/`: our own letters, drawn in `tools/blender/glyphs_text.py` and `glyphs_title.py`
 - `tools/blender/`: the 3D models and the scripts that turn them into pixel sprites
 - `docs/characters.md`: planned factions, heroes and units for all five ages
 - `docs/eras.md`: the building set of each age and the list of battles, with sources

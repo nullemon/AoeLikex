@@ -232,11 +232,11 @@ export class Sprites {
   }
 
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
-  icon(kind, type, owner = 0, age = this.ages[owner] || 1) {
-    const key = kind + type + owner + (kind === 'building' ? 'a' + age : '');
+  icon(kind, type, owner = 0, age = this.ages[owner] || 1, wide = '') {
+    const key = kind + type + owner + (kind === 'building' ? 'a' + age : '') + wide;
     if (this.icons.has(key)) return this.icons.get(key);
-    const S = 120, c = document.createElement('canvas');
-    c.width = c.height = S;
+    const S = wide ? 272 : 120, T = wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long
+    c.width = S; c.height = T;
     const ctx = c.getContext('2d'), crop = kind === 'unit' && (CROPS[type] || CROPS.villager);
     let s, x, y, w; // the part of the picture to show, in its own pixels
     if (kind === 'unit') s = this.unitFrame(type, owner, crop[0], 'idle', 0);
@@ -254,13 +254,14 @@ export class Sprites {
       let x0 = s.sw, y0 = s.sh, x1 = 0, y1 = 0;
       for (let j = 0; j < s.sh; j += 2) for (let i = 0; i < s.sw; i += 2) if (d[(j * s.sw + i) * 4 + 3] > 200) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
       w = Math.max((x1 - x0) * 1.06, (y1 - y0) * 1.18); x = (x0 + x1 - w) / 2; y = (y0 + y1) / 2 - w * 0.47;
+      if (wide) { w = (y1 - y0) * 0.98 * S / T; x = (x0 + x1 - w) / 2; y = y0 - 4; }
     }
     const k = S / w, ground = this.raw['../ground/' + (kind === 'unit' ? 'drygrass' : 'grass') + '.png'];
     if (ground) ctx.drawImage(ground, 40, 40, S * 1.6, S * 1.6, 0, 0, S, S);
     let g = ctx.createRadialGradient(S * 0.42, S * 0.4, S * 0.1, S * 0.5, S * 0.5, S * 0.78);
     if (kind === 'unit') { g.addColorStop(0, 'rgba(206,188,128,0.94)'); g.addColorStop(0.55, 'rgba(120,112,62,0.92)'); g.addColorStop(1, 'rgba(38,34,18,0.95)'); }
     else { g.addColorStop(0, 'rgba(255,236,170,0.28)'); g.addColorStop(0.5, 'rgba(90,80,30,0.12)'); g.addColorStop(1, 'rgba(16,14,6,0.72)'); }
-    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, T);
     // enlarge by a whole number first, then reduce, so that every pixel of the sprite stays the same size
     const n = Math.max(1, Math.ceil(k)), big = document.createElement('canvas');
     big.width = big.height = Math.round(w * n);

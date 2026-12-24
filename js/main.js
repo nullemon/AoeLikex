@@ -46,7 +46,7 @@ const app = {
     const R = this.renderer;
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
     R.bits.clear();
-    this.renderer.padBottom = $('panel').offsetHeight || 0;
+    this.renderer.padBottom = $('panel').offsetHeight || 0; this.renderer.padTop = $('top').offsetHeight || 0;
     const king = mission && this.game.ents.find((e) => e.owner === 0 && e.def.hero);
     if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     this.ui.dirty = true;

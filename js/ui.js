@@ -11,6 +11,15 @@ const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop()
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// The stone of an age, fetched before it is needed.
+const STONE = 'ring sunk tablet face tile tile_h tile_p tile_on tile_x qtile qtile_h qtile_p qtile_on chip chip_h chip_p plate plate_h plate_p prime prime_h prime_p zin zin_h zin_p zout zout_h zout_p joint lintelp lintel cornice wall pil arch mapbay march plaque gate'.split(' ');
+const fetched = {};
+function quarry(age) {
+  if (fetched[age] || !(age < 4)) return;
+  const small = matchMedia('(max-width: 560px), (max-height: 520px)').matches;
+  fetched[age] = STONE.map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = `assets/ui/${n}${small && n === 'mapbay' ? 's' : ''}${age}${state ? '_' + state : ''}.webp`; return i; });
+}
+
 export class UI {
   constructor(app) {
     this.app = app;
@@ -38,6 +47,7 @@ export class UI {
       const b = e.target.closest('[data-act]');
       if (b) this.act(b.dataset.act, b.dataset.arg);
     });
+    $('goods').addEventListener('click', (e) => { const r = e.target.closest('.res'); if (r) this.tell(r.title, null, 4000); });
     $('btn-idle').addEventListener('click', () => app.nextIdle());
     $('btn-army').addEventListener('click', () => app.selectArmy());
     $('btn-box').addEventListener('click', () => { app.view.boxMode = !app.view.boxMode; this.dirty = true; });
@@ -125,8 +135,9 @@ export class UI {
     for (const r of RES) this.resEl[r].textContent = Math.floor(p.res[r]);
     if (this.of !== g) { this.of = g; this.age = p.age; $('herald').hidden = true; }
     if (p.age > this.age) { this.age = p.age; this.herald(p.age); }
-    const trim = String(app.sprites.ages[0] || 1);
+    const trim = String(p.age);
     if (document.body.dataset.trim !== trim) document.body.dataset.trim = trim;
+    quarry(+trim); if (g.advancing(0)) quarry(p.age + 1);
     $('hud').classList.toggle('march', !g.ents.some((e) => e.owner === 0 && !e.dead && (e.kind === 'building' || e.type === 'villager'))); // an army without a town
     const v = app.view, over = v.hover, own = app.input.ownUnits();
     const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1) || v.amove) ? 'attack' : over && over.kind === 'node' && own.some((u) => u.type === 'villager') ? 'gather' : '';
@@ -134,7 +145,7 @@ export class UI {
     this.el.pop.textContent = p.pop + '/' + p.popCap;
     this.el.pop.parentElement.classList.toggle('warn', p.pop >= p.popCap);
     const m = Math.floor(g.time / 60), s = Math.floor(g.time % 60);
-    this.el.clock.textContent = m + ':' + String(s).padStart(2, '0');
+    this.el.clock.firstChild.textContent = m + ':' + String(s).padStart(2, '0');
     let idle = 0, army = 0;
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
@@ -179,8 +190,8 @@ export class UI {
     const mine = first && first.owner === 0;
     const look = LOOK.key + app.sprites.ages;
     if (this.look !== look) { this.look = look; this.fillPics($('quick')); }
-    const pic = (kind, type, owner = 0) => `<img data-pic="${kind}:${type}:${owner}" alt="">`;
-    const ico = (name) => `<img src="assets/ui/i_${name}.png" alt="">`;
+    const pic = (kind, type, owner = 0) => `<img data-pic="${kind}:${type}:${owner}" alt="">`, broad = (type, at) => `<img data-pic="building:${type}:0:${at}:wide" alt="">`;
+    const ico = (name) => `<img src="assets/ui/${/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`}" alt="">`;
     // ---- command buttons
     const btns = [], vals = {};
     const btn = (act, arg, img, label, hint, cls = '', cost = null) =>
@@ -203,7 +214,7 @@ export class UI {
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
           if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0)))) continue;
-          btn('build', t, pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);
+          btn('build', t, Object.keys(cost).length > 2 ? broad(t, age) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);
         }
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
       }
@@ -222,7 +233,7 @@ export class UI {
         const next = g.players[0].age + 1, a = AGES[next];
         if (first.type === 'town' && a && !g.advancing(0)) {
           const ready = g.readyToAdvance(0);
-          btn('train', 'age' + next, `<img data-pic="building:town:0:${next}" alt="">`, a.name, `Enter Age ${a.roman}, ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
+          btn('train', 'age' + next, broad('town', next), a.name, `Enter Age ${a.roman}, ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
         }
         hint = 'Point at the map to set where new units gather.';
         if (first.queue.length && sel.length === 1) {
@@ -238,13 +249,13 @@ export class UI {
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
     }
     if (!first && !v.placing) { // nothing selected: the people at a glance, each a way to call them
-      const count = {}, jobs = { idle: ['Idle', 'without work'], food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Iron', 'digging iron'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
+      const count = {}, jobs = { food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Iron', 'digging iron'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
       for (const e of g.ents) { const f = this.folk(e); if (f) count[f] = (count[f] || 0) + 1; }
-      for (const t of [...Object.keys(jobs), ...Object.keys(UNITS)]) {
+      for (const t of [...(innerHeight < 521 || innerWidth < 561 ? [] : Object.keys(jobs)), ...Object.keys(UNITS)]) { // on a phone only the soldiers; those without work have a button of their own
         if (!count[t]) continue;
         const job = jobs[t]; vals['n' + t] = count[t];
-        btns.push(`<button class="cmd folk${job && t !== 'idle' && t !== 'about' ? ' plate' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}" aria-label="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}">` +
-          (job && t !== 'idle' && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
+        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}" aria-label="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}">` +
+          (job && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
       }
     }
     if (hint !== this.defaultHint) { this.defaultHint = hint; this.tell(hint, null, v.placing || (first && first.popBlocked) ? 0 : 4500); this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }

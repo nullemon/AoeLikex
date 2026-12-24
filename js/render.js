@@ -52,10 +52,10 @@ export class Renderer {
     this.mini.height = Math.round(this.mh * this.dpr);
   }
 
-  // Centre the visible part of the map (above the bottom panel) on a tile.
+  // Centre the visible part of the map (between the lintel and the panel) on a tile.
   centerOn(x, y) {
     [this.cam.x, this.cam.y] = toScreen(x, y);
-    this.cam.y += (this.padBottom || 0) / 2 / this.cam.zoom;
+    this.cam.y += ((this.padBottom || 0) - (this.padTop || 0)) / 2 / this.cam.zoom;
   }
   clampCam() {
     const [wx, wy] = toWorld(this.cam.x, this.cam.y);
@@ -88,7 +88,7 @@ export class Renderer {
   glideZoom(dt) {
     if (!this.zoomTo) return;
     const f = this.zoomTo / this.cam.zoom, near = Math.abs(f - 1) < 0.004;
-    this.zoomAt(this.vw / 2, (this.vh - (this.padBottom || 0)) / 2, near ? f : f ** Math.min(1, dt * 11));
+    this.zoomAt(this.vw / 2, (this.vh - (this.padBottom || 0) + (this.padTop || 0)) / 2, near ? f : f ** Math.min(1, dt * 11));
     if (near) this.zoomTo = null;
   }
 
@@ -459,17 +459,18 @@ export class Renderer {
   priceTag(ctx, game, pl) {
     const { n, cost } = pl.plan, [x, y] = this.project(pl.b[0] + 0.5, pl.b[1] + 0.5);
     const poor = !game.canAfford(0, cost);
-    const slip = this.bits.art('slip');
-    if (!slip) return;
+    const slab = this.bits.art('tablet' + (this.sprites.ages[0] || 1) + '.webp');
+    if (!slab) return;
     ctx.font = '600 15px "Bharat Text", sans-serif'; ctx.textBaseline = 'middle'; ctx.imageSmoothingEnabled = true;
-    const goods = Object.entries(cost), head = n ? n + (n > 1 ? ' pieces: ' : ' piece: ') : 'Nothing to build here', wide = (t) => ctx.measureText(t).width, w = Math.max(60, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + 20));
-    const px = Math.max(4, Math.min(this.vw - w - 4, x - w / 2)), py = Math.max(56, y - 66 * this.cam.zoom - 26);
-    for (const [sx, sw, dx, dw] of [[0, 16, 0, 8], [16, 208, 8, w - 16], [224, 16, w - 8, 8]]) for (const [sy, sh, dy, dh] of [[0, 16, 0, 8], [16, 48, 8, 14], [64, 16, 22, 8]]) ctx.drawImage(slip, sx, sy, sw, sh, px + dx, py + dy, dw, dh); // a strip of palm leaf
-    ctx.fillStyle = n ? '#2b1303' : '#a81408'; ctx.fillText(head, px + 10, py + 16);
-    let at = px + 10 + wide(head);
+    const goods = Object.entries(cost), head = n ? n + (n > 1 ? ' pieces: ' : ' piece: ') : 'Nothing to build here', wide = (t) => ctx.measureText(t).width, w = Math.max(70, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + 28));
+    const px = Math.max(4, Math.min(this.vw - w - 4, x - w / 2)), py = Math.max((this.padTop || 0) + 10, Math.min(this.vh - (this.padBottom || 0) - 96, y - 66 * this.cam.zoom - 36));
+    for (let at = 13; at < w - 13; at += 50) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) { const n = Math.min(50, w - 13 - at); ctx.drawImage(slab, 26, sy, n * 2, sh, px + at, py + dy, n, dh); }
+    for (const [sx, dx] of [[0, 0], [126, w - 13]]) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) ctx.drawImage(slab, sx, sy, 26, sh, px + dx, py + dy, 13, dh); // a small tablet
+    ctx.fillStyle = n ? '#f6dfb8' : '#ff9d78'; ctx.fillText(head, px + 15, py + 21.5);
+    let at = px + 15 + wide(head);
     for (const [k, v] of n ? goods : []) {
-      const icon = this.bits.art(`i_${k}_s`); ctx.fillStyle = poor && game.players[0].res[k] < v ? '#a81408' : '#2b1303'; ctx.fillText(v, at, py + 16); at += wide(v) + 2;
-      if (icon) ctx.drawImage(icon, at, py + 5, 20, 20); at += 24;
+      const icon = this.bits.art(`g_${k}_s.webp`); ctx.fillStyle = poor && game.players[0].res[k] < v ? '#ff9d78' : '#f6dfb8'; ctx.fillText(v, at, py + 21.5); at += wide(v) + 2;
+      if (icon) ctx.drawImage(icon, at, py + 11, 20, 20); at += 24;
     }
   }
 

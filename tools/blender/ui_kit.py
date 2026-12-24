@@ -1,13 +1,9 @@
-"""Every box, button, bar and border of the interface, each carved for its own place.
+"""The gate of the first screen, and small pieces every age shares. The stone of the play screen is in hall.py.
 
     python3 tools/blender/ui_kit.py <outdir> all          everything
-    python3 tools/blender/ui_kit.py <outdir> rail1,leaf   some of it (see PARTS at the end)
+    python3 tools/blender/ui_kit.py <outdir> beam,badge   some of it (see PARTS at the end)
 
-The idea: you sit on the palace terrace behind a carved railing. Stone holds things, copper is pressed, palm leaf is read.
-- The railing (vedika) is the one round the great mounds of Bharhut and Sanchi: uprights with lotus discs, three lens-shaped cross-bars, and a
-  coping with a creeper above a net of bells. In the first age it is timber, in the second red sandstone, in the third granite.
-- Copper plates are cut and hammered like the plates of royal grants; the one that starts a match is lacquered red.
-- Palm-leaf strips with cord holes carry the words.
+beam, post and capital are packed by hall.py ("pack"); plaque and gate are cut again there in the stone of each age.
 2 picture pixels per screen pixel. Borders are cut in nine by css/game.css.
 """
 from relief import *
@@ -90,96 +86,6 @@ def beast(s, kind, x, y, k, z=0., h=9., flip=False):
 
 
 # ------------------------------------------------------------------ the railing
-def coping(age):
-    """Top beam of the railing: merlons, a creeper whose bends hold different things, and the net of bells. 32 screen px high, 192 long."""
-    L, T, M = 384, 64, 24; s = Slab(L, T, L, M, seed=age); s.flat(s.rect(-99, 0, 999, T), 0)
-    s.H = 5.5 - 3.2 * smooth((s.y - 7) / 3) * (1 - smooth((s.y - 39) / 3)); s.flat(s.y > 45, -5); s.flat(s.y > 43, 1); s.flat((s.y > 43) & (s.y < 46.5), 4.5); s.flat(s.y > 46.5, -5)
-    mid, amp, wl = 24.5, 7.5, 128
-    pts = [(x, mid + amp * math.sin(2 * math.pi * x / wl)) for x in range(-48, L + 49, 6)]; s.lay(s.line(pts, 4.6, 2), 4.4, 2.4, 2.4)
-    for i in range(-1, L * 2 // wl + 2):
-        x = (i + .5) * wl / 2; up = 1 if i % 2 == 0 else -1; cy = mid - up * 3.6; k = i % 6
-        # a side shoot leaves the stem and holds something new in every bend
-        s.lay(s.line([(x - 27, mid + up * 6.5), (x - 14, mid + up * 1), (x - 6, cy + up * 3)], 2.6), 3, 1.4, 2.4)
-        for a, l, w, dx in ((68, 17, 9, -25), (112, 13, 7, -30), (35, 15, 8, 17), (150, 14, 7, 27)): s.leafy(x + dx, mid + up * (5.5 if dx < 0 else 3), a * up, l, w, 3.2, 2.3, 1.5 * up)
-        if k == 0: s.lotus(x, cy, 12.5, 2.2, 10, 4)
-        elif k == 1: [s.lay(s.disc(x + dx, cy + dy, 5.2, 6), 5, 5, 2.4) for dx, dy in ((-7, 1), (0, -3), (7, 1), (-3.5, 5), (4, 5.5))]
-        elif k == 2: goose(s, x, cy + 11, .235, 2.4, 5)
-        elif k == 3:      # a lotus bud from the side
-            for a, z in ((150, 0), (30, 0), (122, 1), (58, 1), (90, 2)): s.leafy(x, cy - 8 * up, -a * up, 20, 10, 4, 2.2 + z)
-        elif k == 4: elephant(s, x + 1, cy + 11, .25, 2.4, 5, trunk='curl')
-        else:             # mango with its two leaves
-            s.lay(s.poly([(x - 9, cy + 2), (x - 6, cy - 8), (x + 3, cy - 9), (x + 9, cy - 1), (x + 5, cy + 8), (x - 4, cy + 9)], 5), 6, 8, 2.4); s.cut(s.line([(x - 5, cy - 4), (x + 1, cy - 1), (x + 1, cy + 5)], 1.2), 1.5, .8)
-    s.flat(s.y < 7, -4)
-    for i in range(-2, L // 8 + 3):      # stepped merlons along the top edge
-        x = i * 16
-        for j, w in enumerate((15, 9.5, 4.5)): s.flat(s.rect(x - w / 2, 5.4 - 2.7 * j, x + w / 2, 9), 6.6)
-    s.cut((s.y > 9) & (s.y < 10.6), 1.5, .7)
-    for i in range(-2, L // 16 + 3):     # bells on their net
-        x = i * 16
-        s.lay(s.line([(x - 8, 47), (x - 4, 51), (x, 52.5), (x + 4, 51), (x + 8, 47)], 1.8, 3), 2.4, 1, -4.4); s.lay(s.poly([(x - 1.8, 51), (x + 1.8, 51), (x + 4.4, 60), (x - 4.4, 60)]), 5.5, 3.6, -4.4); s.lay(s.disc(x, 61.2, 2), 3, 1.6, -4)
-        s.lay(s.disc(x + 8, 48, 2.6), 3.5, 2.4, -3)
-    stone(s, age); s.C[((s.y > 47) & (s.H < -3)) | ((s.y < 7) & (s.H < 0))] *= .3; s.render('coping%d' % age, 88, solid=True, crop=(M, 0, L, T))
-
-
-def railing(age):
-    """Uprights and cross-bars. One repeat is 288 x 144 screen px and holds two uprights, no two discs alike."""
-    L, T, M = 576, 288, 30; s = Slab(L, T, L, M, seed=10 + age, z=-34); PO = 74; up = np.zeros(s.A.shape, bool)
-    for x in range(-L // 2, 2 * L, L // 2):      # lens-shaped bars behind the uprights
-        n = (x // (L // 2)) % 2
-        for j, y in enumerate((52, 144, 236)):
-            u = (s.y - y) / 37; D = (np.abs(u) < 1) & (s.x > x) & (s.x < x + L // 2); s.H = np.where(D, np.maximum(s.H, -30 + 19 * np.sqrt(np.clip(1 - u * u, 0, 1))), s.H); cx = x + L // 4
-            if (j + n) % 2 == 0: s.lay(s.disc(cx, y, 29), 3, 3, -12); s.lotus(cx, y, 26, -10, 12, 6)
-            else: s.lay(s.disc(cx, y, 27), 3, 3, -12.5); s.petals(cx, y, 9, 25, 8, 6, -10, .2, .95); s.lay(s.disc(cx, y, 9), 5, 6, -9)
-            for sg in (-1, 1):
-                s.cut(np.abs(s.x - (cx + sg * 44)) < 1.4, 2 * (np.abs(u) < .9), 1)
-                s.leafy(cx + sg * 36, y, 90 - sg * 90, 12, 12, 3, -12.6)
-    for x in (-L // 2, 0, L // 2, L, 3 * L // 2):
-        n = (x // (L // 2)) % 2; B = np.abs(s.x - x) < PO / 2; e = np.clip((PO / 2 - np.abs(s.x - x)) / 9, 0, 1); s.H = np.where(B, -7 + 9 * e, s.H); s.cut(B & (np.abs(np.abs(s.x - x) - 25) < 1), 1.4, .9)
-        up |= B; cy = 146; r = 49; s.lay(s.disc(x, cy, r), 6, 5, 0); s.cut(s.disc(x, cy, r - 5) & ~s.disc(x, cy, r - 8), 2.6, 1.2)
-        for i in range(30): a = 2 * math.pi * i / 30; s.lay(s.disc(x + (r - 11) * math.cos(a), cy + (r - 11) * math.sin(a), 2.5), 2.6, 2.4, 4.8)
-        if n == 0: s.lotus(x, cy, r - 15, 4.5, 16, 7)
-        else: D = s.disc(x, cy, r - 15); s.H = np.where(D, .5, s.H); elephant(s, x - 2, cy + 23, .56, .8, 9, trunk='curl', keep=D); s.lay(s.line([(x - 30, cy + 24), (x + 30, cy + 24)], 3, 0) & D, 3, 1.5, 1)
-        for top, sg in ((12, 1), (280, -1)):     # half discs at head and foot
-            D = (s.disc(x, top, 33)) & B & ((s.y - top) * sg > 0); s.lay(D | (s.disc(x, top, 33) & B), 4, 4, 0); s.petals(x, top, 12, 30, 16 if n else 12, 5, 3, .5 * n, .95); s.lay(s.disc(x, top, 12), 5, 7, 3)
-        for y in (72, 220): [s.leafy(x + q * 2, y, a if q > 0 else 180 - a, 21, 12, 3.6, 1.4, q * 3) for q in (-1, 1) for a in ((62, 12) if y < 100 else (-62, -12))]; s.lay(s.disc(x, y, 5.5), 4.5, 4, 2.6)
-    s.H = np.where(s.H < -32, -34, s.H); gap = nd.gaussian_filter((s.H < -30).astype(float), K); stone(s, age, up=up); s.C *= (1 - .88 * smooth(gap * 1.2))[..., None]; deep = np.clip((-9 - s.H) / 22, 0, 1); s.C *= (1 - .45 * deep)[..., None]
-    s.expo = .74; s.render('railing%d' % age, 56, solid=True)     # it lies in the shade of the coping
-
-
-def niche(age):
-    """Window for the portrait: the horseshoe arch of the period with its rafter ends, on a railing sill. 124 x 150 screen px."""
-    W, H = 248, 300; s = Slab(W, H, seed=30 + age, z=-30); cx, cy = 124, 156
-    def arch(r, tip, foot):      # outline: circle that draws in at the foot and runs to a point at the top
-        q = [(cx + r * math.sin(a), cy - r * math.cos(a)) for a in np.linspace(R(26), R(180 - foot), 30)]; L_ = [(2 * cx - x, y) for x, y in q[::-1]]
-        return [(cx, cy - r - tip)] + [(cx + r * .2, cy - r - tip * .28)] + q + [(cx + r * .8, H + 9), (cx - r * .8, H + 9)] + L_ + [(cx - r * .2, cy - r - tip * .28)]
-    Z = s.poly(arch(120, 26, 38)); hole = s.poly(arch(91, 10, 38)); s.lay(Z, 6, 6, 0); s.flat(s.poly(arch(110, 18, 38)), 2.4); s.lay(s.poly(arch(105, 15, 38)) & ~s.poly(arch(98, 12, 38)), 6, 3.5, 3)
-    for i in range(27):
-        a = R(-140 + 280 * i / 26); x, y = cx + 113.5 * math.sin(a), cy - 113.5 * math.cos(a)
-        if abs(math.degrees(a)) > 9: s.lay(s.disc(x, y, 5.6), 5, 5, 3); s.cut(s.disc(x, y, 2), 2, 1.5)
-    for sg in (-1, 1): s.leafy(cx, 26, 90 - sg * 58, 26, 12, 4, 5, sg * 3)
-    s.lay(s.poly([(cx, 0), (cx + 9, 11), (cx + 5, 22), (cx - 5, 22), (cx - 9, 11)], 4), 8, 7, 4)
-    B = s.rect(4, 262, W - 4, H); s.flat(B, 4); s.lay(s.rect(2, 260, W - 2, 270), 5, 4, 4)
-    for i in range(9): x = 16 + i * 27; s.lotus(x, 284, 11.5, 4, 8, 4.5) if i % 2 == 0 else s.lay(s.rect(x - 7, 272, x + 7, 298), 4, 4, 4)
-    s.A = (Z | B | s.disc(cx, 12, 10, 13)) & ~(hole & ~B); s.A[:2] = False; stone(s, age); s.render('niche%d' % age, 88)
-
-
-def mapframe(age):
-    """Diamond of stone round the map: 296 x 150 screen px, opening 240 x 120."""
-    W, H = 592, 300; s = Slab(W, H, seed=40 + age, z=-20); cx, cy, a, b = W / 2, H / 2, 240, 120; d = (np.abs(s.x - cx) / a + np.abs(s.y - cy) / b - 1) * a * b / math.hypot(a, b); ring = (d > 0) & (d < 23)
-    s.H = np.where(ring, 1.5, s.H); s.lay((d > -1) & (d < 5), 6, 2.6, 0); s.lay((d > 18) & (d < 23.5), 5, 2.6, 1)
-    e = V((a, -b)).normalized(); n = V((b, a)).normalized(); Lg = math.hypot(a, b)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            P = lambda t, o: (cx + sx * (t * e.x + o * n.x), cy + sy * (b + t * e.y + o * n.y)); N = 11
-            for i in range(N):
-                t = 24 + (i + .5) * (Lg - 48) / N; x, y = P(t, 11.5)
-                if i % 2 == 0: s.lotus(x, y, 7.6, 1.5, 8, 4)
-                else: q = [P(t - 9, 11.5), P(t, 6), P(t + 9, 11.5), P(t, 17)]; s.lay(s.poly(q), 4, 4, 1.5)
-    ok = ring | (d <= 0) & (d > -1)
-    for x, y, r in ((cx, 18, 17.5), (cx, H - 18, 17.5), (24, cy, 23.5), (W - 24, cy, 23.5)): D = s.disc(x, y, r); ok |= D; s.H = np.where(D, 1, s.H); s.lay(D, 6, 4, 1); s.lotus(x, y, r - 4, 6, 12 if r > 20 else 10, 5)
-    s.A = ok & (d > -.5); stone(s, age); s.render('mini%d' % age, 88)
-
-
 # ------------------------------------------------------------------ copper: what can be pressed
 STATES = ('', '_h', '_p', '_on', '_x')
 def metal(s, c, l, d='#1d0d06', dent=.8, hollow=.7):
@@ -189,48 +95,6 @@ def metal(s, c, l, d='#1d0d06', dent=.8, hollow=.7):
     from_ = __import__('scipy.spatial', fromlist=['cKDTree']).cKDTree(p)
     r = from_.query(np.stack([s.x + s.m, s.y], -1))[0]; s.expo = .5; s.H += dent * np.clip(r / 5, 0, 1.4) ** 2 - dent * .5; s.H = nd.gaussian_filter(s.H, .7 * K) + .12 * s.noise(2, seed=2); s.grade(c, d, l, .2, hollow, .5)
     v = smooth((s.noise(10, 7, seed=15) - .9) * 1.3) * .35; low = smooth((nd.gaussian_filter(s.H, 3 * K) - s.H) * .7); s.C = s.C * (1 - (v * low)[..., None]) + np.array(lin(VERD)) * (v * low)[..., None]
-
-
-def plate(name, body, edge, w=112, h=88):
-    """Copper plate for words. Cut a little out of true, a raised rim, punched dots, a rivet at each end; it sinks when pressed."""
-    for st in STATES:
-        s = Slab(w, h, seed=5, z=-9); s.both = (w - 44, h - 44); wob = lambda v, k: .5 * np.sin(2 * math.pi * (v - 22) / (w - 44) + k) + .4 * np.sin(4 * math.pi * (v - 22) / (h - 44) + 2 * k); x, y = s.x, s.y; z = {'_p': -3.5, '_on': 1.5}.get(st, 0)
-        ed = np.minimum(np.minimum(x - 2 + wob(y, 1), w - 2 - x + wob(y, 2)), np.minimum(y - 2 + wob(x, 3), h - 2 - y + wob(x, 4))); cut = np.minimum(np.minimum(x + y, w - x + y), np.minimum(x + h - y, w - x + h - y)) - 13; ed = np.minimum(ed, cut * .75); M = ed > 0
-        s.H = np.where(M, z + 4 * np.sqrt(1 - (1 - np.clip(ed / 4, 0, 1)) ** 2) - 2.6 * smooth((ed - 5) / 2.4) * (1 if st != '_on' else -.3), s.H); s.A = M
-        for i in range(-20, 21):
-            for px, py in ((w / 2 + i * 7, 11), (w / 2 + i * 7, h - 11), (11, h / 2 + i * 7), (w - 11, h / 2 + i * 7)):
-                if 13 < px < w - 13 or 13 < py < h - 13: s.lay(s.disc(px, py, 1.9) & (ed > 8), 1.7, 1.6, z + 1.2)
-        for px in (17, w - 17):
-            for py in (17, h - 17): s.lay(s.disc(px, py, 4.6), 4, 4, z + 1)
-        c, l, f = {'': (body, edge, 1), '_h': (body, edge, 1.45), '_p': (body, edge, .62), '_on': ('#a87428', '#ffdc92', 1.2), '_x': ('#5b5a48', '#7f8a74', .72)}[st]
-        metal(s, c, l, dent=.55); rim = (1 - smooth((ed - 5) / 2))[..., None] * M[..., None]
-        if body != COPPER and st != '_x': s.C = s.C * (1 - rim) + np.array(lin(COPPER_L if st != '_on' else '#ffd98c')) * .55 * rim
-        s.render(name + st, 56, .5, .25, light=f)
-
-
-def seal():
-    """Frame of a picture button: copper bezel, picture open in the middle, a slip of palm leaf below for name and price. 76 x 76 screen px; borders 6, 6, 32, 6."""
-    W, H, LB = 152, 152, 64
-    for st in STATES:
-        s = Slab(W, H, seed=8, z=-10); x, y = s.x, s.y; ed = np.minimum(np.minimum(x - 1, W - 1 - x), np.minimum(y - 1, H - 1 - y)); ed = np.minimum(ed, (np.minimum(np.minimum(x + y, W - x + y), np.minimum(x + H - y, W - x + H - y)) - 9) * .75); hole = s.rect(12, 12, W - 12, H - LB, 5)
-        z = -2.5 if st == '_p' else 0; dist = nd.distance_transform_edt(~hole) / K; M = (ed > 0) & ~hole; s.H = np.where(M, z + 4.5 * np.sqrt(1 - (1 - np.clip(np.minimum(ed, dist) / 4, 0, 1)) ** 2), s.H)
-        for px in (7, W - 7):
-            for py in (7, H - LB + 2): s.lay(s.disc(px, py, 4.4), 4, 4, z + 3.5)
-        LF = s.rect(8, H - LB + 5, W - 8, H - 8, 3); s.flat(LF, z + 1.2); s.cut(s.rect(6, H - LB + 3, W - 6, H - 6, 4) & ~LF, 2.5, 1.2)
-        c, l, f = {'': (COPPER, COPPER_L, 1), '_h': ('#8a4c26', '#f0b478', 1.3), '_p': (COPPER, COPPER_L, .6), '_on': ('#c08a34', '#ffe09a', 1.3), '_x': ('#4d4a3e', '#747a68', .75)}[st]
-        s.A = M; metal(s, c, l, dent=.4); fib = 1 + .06 * s.noise(60, 1.2, seed=3) + .05 * s.noise(12, seed=4); leafc = {'_x': '#8f836c', '_on': '#d3b577', '_h': '#cdae7c', '_p': '#9c8258'}.get(st, LEAF)
-        s.C = np.where(nd.binary_erosion(LF, iterations=K)[..., None], np.array(lin(leafc)) / f * fib[..., None] * .8, s.C); s.render('seal' + st, 72, .55, .2, light=f)
-
-
-def slot():
-    """Small copper bezel, open in the middle: 48 screen px, borders 5."""
-    W = 72
-    for st in ('', '_h', '_p'):
-        s = Slab(W, W, seed=9, z=-10); ed = np.minimum(np.minimum(s.x - 1, W - 1 - s.x), np.minimum(s.y - 1, W - 1 - s.y)); hole = s.rect(10, 10, W - 10, W - 10, 3); dist = nd.distance_transform_edt(~hole) / K; M = (ed > 0) & ~hole
-        s.H = np.where(M, 4 * np.sqrt(1 - (1 - np.clip(np.minimum(ed, dist) / 3.6, 0, 1)) ** 2), s.H)
-        for px in (7, W - 7):
-            for py in (7, W - 7): s.lay(s.disc(px, py, 4.4), 4, 4, 3)
-        s.A = M; metal(s, COPPER if not st else '#96552a' if st == '_h' else '#532b17', COPPER_L, dent=.4); s.render('slot' + st, 48, .55, .2)
 
 
 def medal():
@@ -249,64 +113,12 @@ def badge():
 
 
 # ------------------------------------------------------------------ palm leaf: what is read
-def fibre(s): s.expo = .56; return 1 + .02 * s.noise(90, 1.6, seed=3) + .03 * s.noise(140, 3, seed=9) + .06 * s.noise(26, 14, seed=4)
-
-
-def leaf_ground():
-    """Surface of the leaf, 256 x 96 screen px, repeats both ways."""
-    L, T, M = 512, 192, 24; s = Slab(L, T + 2 * M, L, M, seed=2); s.H = .1 * s.noise(110, 2.2, seed=3)
-    a = np.array(lin(LEAF)) * fibre(s)[..., None]; spot = smooth((s.noise(3, seed=20) - 2.4) * 2)[..., None]; a = a * (1 - .5 * spot); s.H -= .5 * np.exp(-((s.y - M - 96) / 1.6) ** 2)
-    b = np.roll(a, -T * K, 0); f = np.clip((s.y - T) / (2 * M), 0, 1)[..., None]; s.C = a * (1 - f) + np.roll(a, T * K, 0) * f * 0 + a * f; s.render('leafbg', 32, .75, crop=(M, M, L, T), solid=True)
-
-
-def leaf(name, c, ends, cord='#8a2418', hole=True):
-    """A strip cut from the leaf: torn, darkened edge, and at each end a hole with its cord. 120 x 40 screen px, borders 8, 22."""
-    W, H = 240, 80; s = Slab(W, H, seed=12, z=-8); x, y = s.x, s.y; t = lambda v, k: .9 * np.sin(v / 13 + k) + .6 * np.sin(v / 5.1 + 2.3 * k); g = s.noise(2.4, seed=21) * .55
-    ed = np.minimum(np.minimum(x - 3 + g + t(y, 1), W - 3 - x + g + t(y, 2)), np.minimum(y - 2.5 + g * .7 + t(x, 3) * .7, H - 2.5 - y + g * .7 + t(x, 4) * .7)); ed = np.minimum(ed, (np.minimum(np.minimum(x + y, W - x + y), np.minimum(x + H - y, W - x + H - y)) - 9) * .8); s.A = ed > 0
-    s.H = np.where(s.A, 2.4 * smooth(ed / 3) + .16 * s.noise(110, 1.8, seed=3), s.H); s.C = np.array(lin(c)) * fibre(s)[..., None]; burn = np.clip(1 - ed / 7, 0, 1)[..., None] ** 1.6; s.C = s.C * (1 - .7 * burn) + np.array(lin('#3d200c')) * .7 * burn
-    if ends: q = smooth((26 + g * 2 - np.minimum(x, W - x)) / 2)[..., None]; s.C = s.C * (1 - q) + np.array(lin(ends)) * fibre(s)[..., None] * q
-    if hole:
-        for px in (24, W - 24):
-            s.flat(s.disc(px, 40, 7.5), 3, '#7d5426'); s.lay(s.disc(px, 40, 8) & ~s.disc(px, 40, 5.2), 2, 1.3, 2.4, '#8d6230'); s.flat(s.disc(px, 40, 5.2), -2, '#160a04'); sg = -1 if px < W / 2 else 1
-            M = s.line([(px, 40), (px + sg * 9, 39), (px + sg * 26, 41)], 4.4); s.lay(M, 4.4, 2.2, 1.6, cord); s.A |= M
-            for i in range(9): s.cut(s.line([(px + sg * (i * 3 + 1), 36), (px + sg * (i * 3 + 3), 44)], .9, 0) & M, 1.4, .6)
-    s.render(name, 56, .75)
-
-
-def cover(name='cover'):
-    """Painted board that covers a bundle of leaves: lotus creeper in lampblack, red and yellow on wood. 96 screen px a repeat, 22 high."""
-    L, T, M = 192, 44, 20; s = Slab(L, T, L, M, seed=3); s.H = 6 * np.sqrt(np.clip(1 - ((s.y - T / 2) / (T / 2 + .5)) ** 4, 0, 1)) + .3 * s.noise(60, 1.5, seed=1); s.C = np.array(lin('#7e1f14')) * (1 + .12 * s.noise(50, 1.6, seed=2))[..., None]
-    s.paint((s.y < 6) | (s.y > T - 6), '#c98d2a'); s.paint(((s.y > 6) & (s.y < 7.6)) | ((s.y < T - 6) & (s.y > T - 7.6)), '#1a0d08'); y0 = T / 2
-    s.paint(s.line([(x, y0 + 6 * math.sin(x * 2 * math.pi / 96)) for x in range(-48, L + 49, 4)], 2.4, 2), '#d9b45a')
-    for i in range(-1, 6):
-        x = 24 + i * 48; up = 1 if i % 2 else -1; h0 = s.H.copy(); s.H[:] = 0
-        m = s.petals(x, y0 - up * 3, 2, 10.5, 8, 1, 1, .5); s.paint(m, '#e8d3a0' if i % 2 else '#d9762a'); s.paint(s.disc(x, y0 - up * 3, 3), '#1f3f3a')
-        for a, dx in ((60, -20), (120, 20), (-60, -13), (-120, 13)):
-            k = s.H.copy(); s.H[:] = 0; s.leafy(x + dx, y0 + up * 4, a, 10, 7, 2, 1); s.paint(s.H > .5, '#2f6a4c'); s.H = k
-        s.H = h0
-    worn = smooth((s.noise(6, seed=30) - 1.5) * 2)[..., None]; s.C = s.C * (1 - worn * .7) + np.array(lin('#4a2a16')) * worn * .7; s.H = nd.gaussian_filter(s.H, K); s.dirty('#160a05', .4); s.render(name, 64, .5, solid=True)
-
-
 # ------------------------------------------------------------------ bars, focus, small things
 def bars():
     """Trough of bronze, and what fills it: twisted silk in three colours. 12 screen px high."""
     W, H = 64, 24; s = Slab(W, H, seed=3, z=0); M = s.rect(0, 0, W, H, 8); s.A = M; s.lay(M, 5, 4, 0); s.cut(s.rect(4, 4, W - 4, H - 4, 5), 9, 3); s.C[:] = lin(COPPER); s.C[s.rect(5, 5, W - 5, H - 5, 5)] = lin('#120a06'); s.dirty('#120805'); s.render('trough', 32, .5, .3)
     for n, c in (('good', '#5f8f2c'), ('mid', '#d08a1e'), ('low', '#b02a18')):
         L, T, M = 32, 14, 16; s = Slab(L, T, L, M, seed=4); s.H = 6 * np.sqrt(np.clip(1 - ((s.y - T / 2) / (T / 2 + .3)) ** 2, 0, 1)) + 1.7 * np.abs(np.sin(math.pi * (s.x + s.y * .8) / 8)); s.C[:] = lin(c); s.dirty('#160a05', .55, 3); s.render('fill_' + n, 20, .5, solid=True)
-
-
-def focus():
-    """Marigolds strung round the button the keyboard is on: 7 screen px, middle open."""
-    W = 112; s = Slab(W, W, seed=2, z=-9); s.A[:] = False; n = 7; g = np.random.default_rng(5)
-    for i in range(n + 1):
-        for x, y in ((7 + i * 14, 7), (7 + i * 14, W - 7), (7, 7 + i * 14), (W - 7, 7 + i * 14)):
-            D = s.disc(x, y, 6.7); s.A |= D; s.H = np.where(D, -4, s.H); s.petals(x, y, .5, 6.7, 9, 3, 0, g.uniform(), .95); s.petals(x, y, 0, 4.2, 6, 3, 2, g.uniform(), .95); s.paint(D, ('#e8820e', '#f2b41c')[(i + (x > y)) % 2])
-    s.dirty('#6a2405', .7, 3); s.render('focus', 32, .8)
-
-
-def cord_down():
-    """Two-ply cord by which a bundle of leaves hangs from the beam. 6 screen px wide."""
-    T, W = 48, 12; s = Slab(T, W, T, 16, seed=2, z=-6); s.A = np.abs(s.y - 6) < 4.6; s.H = 4.6 * np.sqrt(np.clip(1 - ((s.y - 6) / 4.8) ** 2, 0, 1)) + 1.6 * np.abs(np.sin(math.pi * (s.x + s.y * 1.1) / 8)); s.C[:] = lin('#8a6a3c'); s.dirty('#1a0e05', .7, 3); s.render('cordv', 24, .8, crop=(16, 0, T, W)); p = os.path.join(OUT, 'cordv.png'); save_png(Image.open(p).convert('RGBA').transpose(Image.ROTATE_270), p)
 
 
 def garland():
@@ -406,16 +218,6 @@ def plaque():
 
 
 # ------------------------------------------------------------------ the closed door of the pause screen
-def door():
-    """Teak planks with bronze bosses, 192 x 96 screen px, repeats both ways."""
-    L, T, M = 384, 192, 24; s = Slab(L, T + 2 * M, L, M, seed=27); Y = s.y - M; p = s.x % 96; e = np.minimum(p, 96 - p); s.H = 4 * smooth(e / 5) + .7 * s.noise(1.4, 90, seed=1) + .4 * s.noise(3, 60, seed=2)
-    k = (s.x // 96).astype(int) % 4; s.C = np.array(lin('#4a2a17')) * ((1 + np.array([0, .16, -.1, .06])[k]) * (1 + .22 * s.noise(1.5, 100, seed=3) + .1 * s.noise(8, 60, seed=4)))[..., None]; s.C *= (.25 + .75 * smooth(e / 3))[..., None]; H0 = s.H.copy(); s.H = nd.gaussian_filter(s.H, .5 * K); BR = np.zeros(s.A.shape, bool)
-    for yy in (M + 48 - T, M + 48, M + 48 + T):
-        b = np.abs(s.y - yy) < 13; s.H = np.where(b, 6, s.H); s.lay(b, 3, 3, 5); BR |= b
-        for i in range(-1, 9): x = 48 * i + 24; s.lay(s.disc(x, yy, 11), 9, 10, 7); s.petals(x, yy, 10.5, 15, 10, 2, 7, 0, .9); BR |= s.disc(x, yy, 15)
-    s.C[BR] = np.array(lin('#6b4422')); s.H += BR * .3 * s.noise(3, seed=5); s.dirty('#0d0603', .75, 6); s.render('door', 64, .6, crop=(M, M, L, T), solid=True)
-
-
 def gate():
     """Carved jamb round the door: 34 screen px of red stone. 9-slice, borders 34, runs of 96."""
     C, L = 68, 192; W = 2 * C + L; s = Slab(W, W, seed=28, z=-14); x, y = s.x, s.y; ed = np.minimum(np.minimum(x, W - x), np.minimum(y, W - y)); hole = s.rect(C, C, W - C, W - C); M = ~hole; s.A = M; s.H = np.where(M, 0, s.H)
@@ -434,19 +236,9 @@ def gate():
     stone(s, 2); s.render('gate', 96)
 
 
-def tablet():
-    """Recess in the timber of an empty slot: dark, for pictures without a ground of their own. 64 screen px, repeats."""
-    W = 128; s = Slab(W, W, seed=2); s.H = .7 * s.noise(3, seed=1); s.C = np.array(lin('#3b2114')) * (1 + .2 * s.noise(20, seed=2) + .1 * s.noise(2, seed=3))[..., None]; metal(s, '#5a3018', '#8a5228', dent=1.1); s.render('sheet', 32, .6, .2, solid=True)
-
-
 def shade():
     """The part of an order still to be done: every other point dark, as old screens did it."""
     a = np.zeros((4, 4, 4), np.uint8); a[..., :3] = (18, 9, 4); y, x = np.mgrid[0:4, 0:4]; a[..., 3] = np.where((x // 1 + y // 1) % 2, 235, 95); Image.fromarray(a).save(os.path.join(OUT, 'shade.png'))
-
-
-def cord():
-    """Twisted madder cord on which the goods hang. 24 x 6 screen px a repeat."""
-    L, T, M = 48, 12, 16; s = Slab(L, T, L, M, seed=2, z=-6); s.A = np.abs(s.y - 6) < 4.6; s.H = 4.6 * np.sqrt(np.clip(1 - ((s.y - 6) / 4.8) ** 2, 0, 1)) + 1.6 * np.abs(np.sin(math.pi * (s.x + s.y * 1.1) / 8)); s.C[:] = lin('#7c2014'); s.dirty('#160505', .7, 3); s.render('cord', 24, .8, crop=(M, 0, L, T))
 
 
 def cursor(name):
@@ -470,11 +262,7 @@ def arrow():
     W = 92; s = Slab(W, W, seed=6, z=-10); c = 46; r = np.hypot(s.x - c, s.y - c); M = r < 44; s.H = np.where(M, 5 * np.sqrt(np.clip(1 - (np.abs(r - 38.5) / 5.5) ** 2, 0, 1)), s.H); s.A = M; h0 = s.H.copy(); B = s.poly([(26, c), (22, c - 9), (25, c - 18), (33, c - 21), (44, c - 17), (54, c - 8), (62, c - 3), (77, c), (62, c + 3), (54, c + 8), (44, c + 17), (33, c + 21), (25, c + 18), (22, c + 9)], 5); s.lay(B, 8, 9, 1); s.cut(s.line([(26, c), (70, c)], 1.6, 0) & B, 2.4, .9); [s.cut(s.line([(30 + i * 9, c), (36 + i * 9, c + q * (13 - i * 3))], 1.1, 0) & B, 1.6, .7) for i in range(3) for q in (-1, 1)]; b = (s.H > h0 + .4) & (r < 34); metal(s, COPPER, COPPER_L, dent=.3); s.C[b] = np.array(lin('#e0b060')); s.render('i_next', 56, .5, .25)
 
 
-PARTS = {'chosen': lambda: leaf('leaf_on', '#8a2012', None, hole=False), 'cord': cord, 'cordv': cord_down, 'cursors': lambda: [cursor(n) for n in ('arrow', 'attack', 'gather', 'build')], 'next': arrow, 'plate': lambda: plate('btn', COPPER, COPPER_L), 'prime': lambda: plate('prime', '#96190c', COPPER_L), 'seal': seal, 'slot': slot, 'medal': medal, 'badge': badge, 'leafbg': leaf_ground,
-         'leaf': lambda: leaf('leaf', LEAF, None), 'alarm': lambda: leaf('leaf_red', LEAF, '#8e1f12'), 'slip': lambda: leaf('slip', LEAF, None, hole=False), 'cover': cover, 'bars': bars, 'focus': focus, 'garland': garland,
-         'beam': beam, 'volute': volute, 'post': post, 'capital': capital, 'base': base, 'step': step, 'plaque': plaque, 'door': door, 'gate': gate, 'sheet': tablet, 'shade': shade}
-for a_ in (1, 2, 3):
-    for n_, f_ in (('coping', coping), ('railing', railing), ('niche', niche), ('mini', mapframe)): PARTS['%s%d' % (n_, a_)] = lambda a=a_, f=f_: f(a)
+PARTS = {'cursors': lambda: [cursor(n) for n in ('arrow', 'attack', 'gather', 'build')], 'next': arrow, 'medal': medal, 'badge': badge, 'bars': bars, 'garland': garland, 'beam': beam, 'volute': volute, 'post': post, 'capital': capital, 'base': base, 'step': step, 'plaque': plaque, 'gate': gate, 'shade': shade}
 
 if __name__ == '__main__':
     for n in (list(PARTS) if WHAT == 'all' else WHAT.split(',')): PARTS[n]()

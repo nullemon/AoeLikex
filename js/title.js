@@ -41,7 +41,7 @@ export function titleScene(app) {
     if (!still) { g.tick(dt); g.events.length = 0; }
     const wide = R.vw > 900;
     R.cam.zoom = wide ? 1.25 : 0.9;
-    R.padBottom = 0; R.centerOn(x, y);
+    R.padBottom = R.padTop = 0; R.centerOn(x, y);
     R.cam.y -= 170 / R.cam.zoom; // away from the edge of the map
     if (wide) R.cam.x -= 310 / R.cam.zoom; // the sheet stands on the left, the village on the right
     R.draw(g, view, 1, dt);

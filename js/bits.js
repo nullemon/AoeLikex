@@ -26,7 +26,7 @@ export class Bits {
   // A picture of the interface that is also drawn on the field; null until it has arrived.
   art(name) {
     const all = this.arts || (this.arts = {}); let i = all[name];
-    if (!i) { i = all[name] = new Image(); i.src = `assets/ui/${name}.png`; }
+    if (!i) { i = all[name] = new Image(); i.src = 'assets/ui/' + name + (name.includes('.') ? '' : '.png'); }
     return i.complete && i.width ? i : null;
   }
   cell(name, n) { const [sx, sy, sw, sh, ax, ay] = this.cells[name][n]; return { img: this.field[name] ? this.marks : this.img, sx, sy, sw, sh, ax, ay, pixel: 2 }; }

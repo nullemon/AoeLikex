@@ -14,15 +14,15 @@
   <div id="hud" hidden>
     <header id="top">
       <div id="goods">
-        <div class="res" data-res="food" title="Food: from groves and farms"><img src="assets/ui/i_food.png" alt="Food"><b id="res-food">0</b></div>
-        <div class="res" data-res="wood" title="Wood: from trees"><img src="assets/ui/i_wood.png" alt="Wood"><b id="res-wood">0</b></div>
-        <div class="res" data-res="stone" title="Stone: from pale rocks"><img src="assets/ui/i_stone.png" alt="Stone"><b id="res-stone">0</b></div>
-        <div class="res" data-res="iron" title="Iron: from dark rocks"><img src="assets/ui/i_iron.png" alt="Iron"><b id="res-iron">0</b></div>
-        <div class="res" data-res="people" title="People and the room you have for them. Houses make room."><img src="assets/ui/i_people.png" alt="People"><b id="pop">0/0</b></div>
+        <div class="res" data-res="food" title="Food: from groves and farms"><img src="assets/ui/g_food.webp" alt="Food"><b id="res-food">0</b></div>
+        <div class="res" data-res="wood" title="Wood: from trees"><img src="assets/ui/g_wood.webp" alt="Wood"><b id="res-wood">0</b></div>
+        <div class="res" data-res="stone" title="Stone: from pale rocks"><img src="assets/ui/g_stone.webp" alt="Stone"><b id="res-stone">0</b></div>
+        <div class="res" data-res="iron" title="Iron: from dark rocks"><img src="assets/ui/g_iron.webp" alt="Iron"><b id="res-iron">0</b></div>
+        <div class="res" data-res="people" title="People and the room you have for them. Houses make room."><img src="assets/ui/g_people.webp" alt="People"><b id="pop">0/0</b></div>
       </div>
       <div class="spacer"></div>
-      <div class="clock" id="clock" title="Time played">0:00</div>
-      <button id="btn-menu" class="tool" type="button">Menu</button>
+      <div class="clock" id="clock" title="Time played"><span class="face">0:00</span></div>
+      <button id="btn-menu" type="button"><span class="face">Menu</span></button>
     </header>
 
     <div id="toasts" aria-live="polite"></div>
@@ -30,22 +30,22 @@
     <div id="tasks" hidden></div>
     <div id="herald" hidden><img alt=""><p></p></div>
 
-    <nav id="quick" aria-label="Shortcuts">
-      <button id="btn-idle" class="quick" type="button" title="Next idle villager (.)"><img data-pic="unit:villager:0" alt=""><span>Idle</span><b id="idle-count">0</b></button>
-      <button id="btn-army" class="quick" type="button" title="Select all soldiers (,)"><img data-pic="unit:swordsman:0" alt=""><span>Army</span><b id="army-count">0</b></button>
-      <button id="btn-box" class="quick" type="button" title="Drag a box to select several units"><img src="assets/ui/i_box.png" alt=""><span>Select</span></button>
-      <button id="btn-home" class="quick" type="button" title="Go to the Royal Hall (H)"><img data-pic="building:town:0" alt=""><span>Home</span></button>
-    </nav>
-    <nav id="zoom" aria-label="Zoom">
-      <button id="btn-in" class="medal" type="button" title="Zoom in (+ or mouse wheel)" aria-label="Zoom in"></button>
-      <button id="btn-out" class="medal" type="button" title="Zoom out (- or mouse wheel)" aria-label="Zoom out"></button>
-    </nav>
-
     <div id="hint"></div>
     <footer id="panel">
       <section id="info" aria-label="Selection"></section>
+      <nav id="quick" aria-label="Shortcuts">
+        <button id="btn-idle" class="quick" type="button" title="Next idle villager (.)"><img data-pic="unit:villager:0" alt=""><span>Idle</span><b id="idle-count">0</b></button>
+        <button id="btn-army" class="quick" type="button" title="Select all soldiers (,)"><img data-pic="unit:swordsman:0" alt=""><span>Army</span><b id="army-count">0</b></button>
+        <button id="btn-box" class="quick" type="button" title="Drag a box to select several units"><img src="assets/ui/g_box.webp" alt=""><span>Select</span></button>
+        <button id="btn-home" class="quick" type="button" title="Go to the Royal Hall (H)"><img data-pic="building:town:0" alt=""><span>Home</span></button>
+      </nav>
       <section id="cmds" aria-label="Commands"></section>
-      <div id="minibox"><canvas id="minimap" aria-label="Map overview"></canvas></div>
+      <div id="minibox"><canvas id="minimap" aria-label="Map overview"></canvas>
+        <nav id="zoom" aria-label="Zoom">
+          <button id="btn-in" class="medal" type="button" title="Zoom in (+ or mouse wheel)" aria-label="Zoom in"></button>
+          <button id="btn-out" class="medal" type="button" title="Zoom out (- or mouse wheel)" aria-label="Zoom out"></button>
+        </nav>
+      </div>
     </footer>
   </div>
 
