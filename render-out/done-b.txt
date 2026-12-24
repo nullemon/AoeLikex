@@ -95,3 +95,4 @@ python3 tools/blender/grow.py render-out/moss/grow stable_a3
 python3 tools/blender/grow.py render-out/moss/grow storehouse
 CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm flag 20-22
 CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm elephant 66
+CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm elephant 30-31
