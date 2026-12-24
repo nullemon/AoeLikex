@@ -301,6 +301,7 @@ h1 img { display: block; height: 96px; }
   #quick { left: auto; right: 76px; top: 5px; bottom: auto; gap: 8px; }
   .quick b { right: -6px; top: -5px; }
   #toasts { top: 58px; max-width: 50vw; } #tasks { top: 52px; } .march #tasks { top: 14px; }
+  .extra { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
   #hint { max-width: 60vw; bottom: calc(var(--hud-h) + 6px); } .cmd { flex-basis: 76px; }
   #screen-start { --beam: 44px; --post: 40px; }
   .lintel { top: 3px; } .lintel::after { height: 25px; background-size: 57px 25px; }
