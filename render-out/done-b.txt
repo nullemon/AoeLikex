@@ -16,3 +16,4 @@ python3 tools/blender/hurt.py render-out/hurt/out gate_x_a4
 python3 tools/blender/hurt.py render-out/hurt/out house3
 python3 tools/blender/hurt.py render-out/hurt/out barracks
 python3 tools/blender/hurt.py render-out/hurt/out town_a4
+python3 tools/blender/hurt.py render-out/bazaar/hurt market_a2
