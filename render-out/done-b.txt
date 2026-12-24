@@ -62,3 +62,4 @@ python3 tools/blender/beasts.py render-out/beasts/fin chital:0
 python3 tools/blender/flags.py render-out/flags/out durrani,dutch,french,company
 python3 tools/blender/flags.py render-out/flags/out vijayanagara,bahmani,ahmadnagar,bijapur,golconda
 python3 tools/blender/flags.py render-out/flags/out calicut,portugal,peshwa,shinde,holkar
+python3 tools/blender/pratap.py render-out/pratap/fin supplycart:4
