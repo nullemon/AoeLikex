@@ -1,7 +1,7 @@
 """Seamless ground textures, modelled in Blender and reduced to pixels: grass, dry grass, earth, forest floor, sand, river stones. The water is in river.py.
 
     python3 tools/blender/ground_tex.py assets/ground <name>        one of the names in MAKE
-Each picture is 512 x 256 pixels and repeats in both directions: everything is scattered on a patch that wraps round.
+Each picture covers 512 x 256 map pixels, twice as many of its own (DENS=2, like the people and houses), and repeats in both directions: everything is scattered on a patch that wraps round.
 """
 from kit import *
 import kit
@@ -18,13 +18,14 @@ def world(u, v, z=0.):
 
 
 def smooth(n, size, seed=0):
-    """Wrapping noise, 0..1, on an n x n grid; size = typical feature width in grid cells."""
+    """Wrapping noise, 0..1, on an n x n grid; size = typical feature width in 384ths of the patch."""
+    size = size * n / 384
     r = np.random.default_rng(seed); f = np.fft.fftfreq(n) * n; k = np.hypot(*np.meshgrid(f, f)); s = n / size
     a = np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n))) * np.exp(-(k / s) ** 2)).real
     a = (a - a.mean()) / a.std(); return np.clip(.5 + a * .22, 0, 1)
 
 
-N = 384
+N = 768
 def look(f, u, v): return f[(np.floor(v / LV * N).astype(int)) % N, (np.floor(u / LU * N).astype(int)) % N]
 
 
@@ -40,7 +41,7 @@ def big_mesh(v, f, c, m, flat=True):
 def soil(height, col, rough=.95, metal=0.):
     """The bare surface: height field and colour field, laid out with a wrapped margin."""
     height = height - np.percentile(height, 80)      # so that scattered things lie on it, not under it
-    M = 40; i = np.arange(-M, N + M + 1); U, V = np.meshgrid(i / N * LU, i / N * LV); q = i % N
+    M = 80; i = np.arange(-M, N + M + 1); U, V = np.meshgrid(i / N * LU, i / N * LV); q = i % N
     p = world(U, V, height[np.ix_(q, q)]).reshape(-1, 3); c = col[np.ix_(q, q)].reshape(-1, 3); n = len(i)
     a = (np.arange(n - 1)[:, None] * n + np.arange(n - 1)).ravel()
     return big_mesh(p, np.c_[a, a + 1, a + n + 1, a + n], c, mat('#ffffff', rough, metal, vcol=True), flat=False)
@@ -70,7 +71,7 @@ def blades(n, tall, wide, cols, clump, lean=.5, where=None, seed=1, z=0.):
     u, v, k = wrap(u, v, .4); h, a, w, b, col, face = h[k], a[k], w[k], b[k], col[k], face[k]
     du, dv = np.cos(face) * w, np.sin(face) * w; bu, bv = np.cos(a) * b, np.sin(a) * b
     P = np.stack([world(u - du, v - dv, z), world(u + du, v + dv, z), world(u - du * .8 + bu * .35, v - dv * .8 + bv * .35, h * .6), world(u + du * .8 + bu * .35, v + dv * .8 + bv * .35, h * .6), world(u + bu, v + bv, h)], 1)
-    C = np.stack([col * .40, col * .40, col * .9, col * .9, col * 1.25], 1); o = np.arange(len(u)) * 5
+    C = np.stack([col * .30, col * .30, col * .88, col * .88, col * 1.34], 1); o = np.arange(len(u)) * 5
     F = np.concatenate([np.c_[o, o + 1, o + 3], np.c_[o, o + 3, o + 2], np.c_[o + 2, o + 3, o + 4]])
     return big_mesh(P.reshape(-1, 3), F, C.reshape(-1, 3), mat('#ffffff', .8, vcol=True))
 
@@ -142,9 +143,10 @@ def drygrass():
 
 
 def dirt():
-    g = smooth(N, 40, 31); k = cells(230, 32); crack = np.clip(1 - k / .035, 0, 1) * np.clip((smooth(N, 46, 33) - .50) * 6, 0, 1)
-    h = smooth(N, 26, 34) * .10 + smooth(N, 7, 35) * .035 + smooth(N, 3, 40) * .012 - crack * .045
-    soil(h, mix(['#6f5232', '#80623e', '#8f7049', '#9f8158'], g * .5 + smooth(N, 5, 36) * .4 + rng.random((N, N)) * .12) * (1 - .55 * crack[..., None]))
+    g = smooth(N, 40, 31); k = cells(230, 32); crack = np.clip(1 - k / .028, 0, 1) * np.clip((smooth(N, 46, 33) - .46) * 6, 0, 1)
+    h = smooth(N, 26, 34) * .10 + smooth(N, 7, 35) * .035 + smooth(N, 3, 40) * .014 + smooth(N, 1.1, 140) * .010 - crack * .065
+    soil(h, mix(['#6f5232', '#80623e', '#8f7049', '#9f8158'], g * .5 + smooth(N, 5, 36) * .28 + smooth(N, 1.2, 141) * .16 + rng.random((N, N)) * .14) * (1 - .68 * crack[..., None]))
+    stones(5200, .007, .017, ['#9b7a50', '#7d5f3c', '#8a6a44', '#6b4f32'], 137, .3, .7, np.clip(smooth(N, 22, 138) * 1.4 - .15, .1, 1))      # crumbs of the same earth
     stones(2600, .010, .050, ['#a8977a', '#83735a', '#8f7c62', '#6a5a46'], 37, .4, .6, smooth(N, 30, 38) ** 2 * 2 + .1); leaves(420, .02, .05, ['#d8bf80', '#b89a5c', '#8d7038'], 39, .02, thin=.10)
     blades(1500, .09, .015, ['#8a9440', '#a7a850', '#6f8a34'], g, .6, smooth(N, 14, 41) ** 5 * 5, 42)
 
@@ -158,7 +160,7 @@ def forest():
 
 def sand():
     a = smooth(N, 40, 61); g = (np.arange(N) + .5) / N; U, V = np.meshgrid(g, g); rip = .5 + .5 * np.sin(2 * math.pi * (V * 34 + a * 3.2))
-    soil(rip * .006 + smooth(N, 24, 62) * .05 + smooth(N, 5, 67) * .02, mix(['#84694a', '#967b58', '#a68c66', '#b59c76'], a * .45 + rip * .08 + smooth(N, 4, 63) * .35 + rng.random((N, N)) * .14))
+    soil(rip * .009 + smooth(N, 24, 62) * .05 + smooth(N, 5, 67) * .02 + smooth(N, 1.1, 160) * .007, mix(['#84694a', '#967b58', '#a68c66', '#b59c76'], a * .45 + rip * .10 + smooth(N, 4, 63) * .22 + smooth(N, 1.2, 161) * .13 + rng.random((N, N)) * .16))
     stones(2600, .012, .060, ['#b9ab90', '#8f8674', '#a5785a', '#d8ccb2', '#6f6a60'], 64, .4, .6, smooth(N, 26, 65) ** 3 * 4); leaves(160, .02, .05, ['#8a7446', '#6f5a34'], 66, .02, thin=.12)
 
 
@@ -170,7 +172,7 @@ def quad_mesh(P, c, m):
 def fallow():
     """Old furrows along one side of the tiles, crumbling, with stubble and weeds."""
     g = (np.arange(N) + .5) / N; U, V = np.meshgrid(g, g); f = 2 * math.pi * (U * 16 + V * 16); w = smooth(N, 30, 81); r = .5 + .5 * np.sin(f + (w - .5) * 1.6); r = r ** .8 * (.55 + .6 * smooth(N, 16, 82))      # 16 waves each way: the pattern closes, and lies along the tiles
-    soil(r * .085 + smooth(N, 4, 83) * .02, mix(['#4f3722', '#6b4b2e', '#84603c', '#9a744a'], r * .62 + smooth(N, 5, 84) * .30 + rng.random((N, N)) * .10))
+    soil(r * .085 + smooth(N, 4, 83) * .02 + smooth(N, 1.2, 180) * .012, mix(['#4f3722', '#6b4b2e', '#84603c', '#9a744a'], r * .62 + smooth(N, 5, 84) * .30 + rng.random((N, N)) * .10))
     stones(1500, .012, .040, ['#8f6c46', '#76552f', '#a5835a'], 85, .4, .7); blades(2600, .11, .015, ['#b5a052', '#cdb868', '#9a8a40'], w, .8, np.clip(r * 1.1 - .2, 0, 1) * .8, 86); blades(1500, .10, .016, ['#6f8a34', '#84a044'], w, .6, smooth(N, 14, 87) ** 3 * 2.6, 88); leaves(500, .02, .05, ['#c8b070', '#a08850'], 89, .03, thin=.10)
 
 
@@ -199,11 +201,11 @@ MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand,
 
 
 def go(name):
-    g = scene(W, H, 0, H); g.hide_render = True; s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 16)); s.render.threads_mode = 'FIXED'; s.render.threads = 1
+    g = scene(W, H, 0, H); g.hide_render = True; s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 16)); s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('THREADS', 1))
     MAKE[name](); a = shot(W, H); rgb = a[..., :3].reshape(H, SS, W, SS, 3).mean((1, 3))
-    print('covered', (a[..., 3] > 250).mean()); cov = np.ones((H, W), np.float32); m = float(os.environ.get('SHARP', .55))
+    print('covered', (a[..., 3] > 250).mean()); cov = np.ones((H, W), np.float32); m = float(os.environ.get('SHARP', .85))
     blur = sum(np.roll(rgb, (y, x), (0, 1)) for y in (-1, 0, 1) for x in (-1, 0, 1)) / 9; rgb = np.clip(rgb + m * (rgb - blur), 0, 255)
-    im = Image.fromarray(rgb.astype(np.uint8)).quantize(64, method=Image.MEDIANCUT, kmeans=2, dither=0); im.save(os.path.join(OUT, name + '.png'), optimize=True)
+    im = Image.fromarray(rgb.astype(np.uint8)).quantize(56, method=Image.MEDIANCUT, kmeans=2, dither=0); im.save(os.path.join(OUT, name + '.png'), optimize=True)
     if os.path.exists(TMP): os.remove(TMP)
     print('done', name, rgb.mean((0, 1)).round())
 

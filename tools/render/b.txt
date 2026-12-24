@@ -1,3 +1,5 @@
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow wall_a4
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow house3_a2
 python3 tools/blender/pixel_art.py render-out/r matchlockman:1
 python3 tools/blender/pixel_art.py render-out/r matchlockman:4
 python3 tools/blender/pixel_art.py render-out/r matchlockman:7
