@@ -102,6 +102,8 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - The owner found the first strong versions too heavy on drums: `Song.drum` holds the skins down, quiet passages have none, and the tune always stands in front.
 - Try a piece without touching the game: `MUSIC_OUT=<folder> python3 tools/music/compose.py evening`.
 
+- **Villagers' sheets:** never run `pixel_art.py ... sheet:villager` or `sheet:villagerw` again: it would drop the hunting movements. Use `moves_villager.py <folder r> add:<who>:<folder with the bow frames>`.
+
 ## Known weak spots
 - The computer does not build walls or wonders, and the Easy computer did not stop a wonder.
 - People walk through wells and cattle. Gates have no shadow on the ground. Selection rings hide behind trees.
