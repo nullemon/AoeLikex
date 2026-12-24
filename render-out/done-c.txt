@@ -71,3 +71,4 @@ python3 tools/blender/grow.py render-out/moss/grow gate_x_a2
 DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land dirt
 DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land drygrass
 DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land grass
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land forest
