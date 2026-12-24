@@ -1,6 +1,7 @@
 // The campaign of Prithviraj Chauhan. Facts and sources: docs/eras.md and docs/campaigns.md.
 import { O, put, clear, mend, mine } from './kit.js';
-export { gudapura } from './prithviraj_early.js';
+export { gudapura, mahoba } from './prithviraj_early.js';
+export { tarain2 } from './prithviraj_last.js';
 
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
 const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.6, standard: 0.72, hard: 0.82 };

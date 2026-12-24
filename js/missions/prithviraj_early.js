@@ -169,3 +169,159 @@ export const gudapura = {
     return g.task.end === 'alone' ? ['You are alone', 'One after another they have gone home. A king whom nobody follows is only a boy on a horse.'] : ['Prithviraj has fallen', 'Your cousin has the throne that he wanted, and the three commanders bow to the new king.'];
   },
 };
+
+// ================================================================ Mahoba, about 1182
+// The river runs down the screen on the left, home lies beyond it. Two roads lead from two fords to the plain between the lakes, each through two villages.
+const FORDS = [44, 102], bed = (s) => -36 + 3.5 * Math.sin(s * 0.055 + 1) + 1.5 * Math.sin(s * 0.17), beyond = (x, y) => (x - y - bed(x + y)) / 1.414; // tiles from the middle of the river; below 0: on the side of home
+const VILLAGES = [ // names from the king's own inscriptions of the years before; where they lay on this road is our guess
+  { name: 'Semra', at: [42, -15], road: 0, post: [40, -9] }, { name: 'Ichhawar', at: [104, -15], road: 1, post: [103, -9] },
+  { name: 'Pachar', at: [34, 9], road: 0, post: [40, 8] }, { name: 'Charkhari', at: [110, 9], road: 1, post: [103, 8] },
+];
+const MH = { x0: 45, y0: 3, x1: 60, y1: 19 }, GATE2 = spot(...slant(75, 32)), FIELD2 = slant(74, 14), LAKES = [[slant(50, 19), 9, 9], [slant(99, 31), 12, 12]], START2 = slant(73, -50);
+const WAYS = [
+  [START2, slant(56, -49), slant(44, -44), slant(44, -30), slant(42, -15), slant(38, -3), slant(35, 8), slant(48, 4), slant(62, 7), slant(74, 14), slant(75, 32)],
+  [START2, slant(90, -49), slant(102, -44), slant(102, -30), slant(104, -15), slant(107, -3), slant(109, 8), slant(94, 5), slant(84, 8), slant(74, 14)],
+  [slant(43, -14), slant(58, -19), slant(74, -20), slant(90, -19), slant(104, -14)],
+  [slant(35, 9), slant(33, 24), slant(44, 33), slant(57, 30), slant(67, 22), slant(74, 14)],
+];
+const inLake = (x, y) => Math.min(...LAKES.map(([[a, b], h, w]) => Math.hypot((x + y - a - b) / h, (x - y - a + b) / w))) - 1 + (bump(x, y, 4) - 0.5) * 0.24;
+const walls2 = (x, y) => Math.max(MH.x0 - x, x - MH.x1, MH.y0 - y, y - MH.y1);
+const open2 = (x, y) => {
+  const s = x + y, d = x - y, k = (bump(x, y, 5) - 0.5) * 2.4;
+  return Math.min(...WAYS.map((w) => Math.min(off(x, y, w) - 2.8, off(x - 2, y - 2, w) - 2.2) + k * 0.5), ...VILLAGES.map((v) => Math.hypot(x - slant(...v.at)[0], y - slant(...v.at)[1]) - 7.6 + k), (Math.hypot((s - 74) / 21, (d - 13) / 14) - 1) * 12 + k,
+    s > 26 && s < 122 ? Math.abs(beyond(x, y)) - 5.2 + k : 9, s > 40 && s < 108 && d < -38 ? -(d + 40) - 6 : 9, inLake(x, y) * 8 - 1.6, walls2(x, y) - 3);
+};
+const FOOD = 0.4, SILVER = { easy: 2, standard: 1, hard: 1 }, TRIBUTE = { easy: 2, standard: 1, hard: 1 };
+const vspot = (k) => spot(...slant(...VILLAGES[k].at));
+
+export const mahoba = {
+  names: ['Chauhans', 'Chandelas'], flags: ['chauhan', 'chandela'], weather: 'fair', nobuild: true, notrain: true, aged: 90,
+  land: {
+    woods: 'hills', starts: [START2, slant(66, 42)], soil: [1.02, 0.94, 0.84], inland: true,
+    water: (x, y) => { const s = x + y, o = Math.abs(beyond(x, y)); return o < 3 ? (FORDS.some((f) => Math.abs(s - f) < 5) ? 2 : 1) : inLake(x, y) < 0 ? 1 : 0; },
+    grow: (x, y, rnd) => (Math.abs(beyond(x, y)) < 3.9 || inLake(x, y) < 0.12 || walls2(x, y) < 1.5 ? null : hillside(open2(x, y), rnd, 0.16)),
+    earth: (x, y) => Math.abs(beyond(x, y)) < 3.9 || inLake(x, y) < 0.14 || WAYS.some((w) => off(x, y, w) < 1.2) || walls2(x, y) < 1 || VILLAGES.some((v) => Math.hypot(x - slant(...v.at)[0], y - slant(...v.at)[1]) < 4) || bump(x + 9, y, 6) > 0.7,
+    keep: () => true, roads: WAYS,
+    sights: VILLAGES.flatMap((v) => { const [x, y] = slant(...v.at); return [['well', Math.floor(x) + 1.5, Math.floor(y) - 1.5], ['haystack', Math.floor(x) - 5.5, Math.floor(y) + 1.5], ['cow', x + 3.2, y + 4.6], ['cow3', x - 2.8, y + 5.6]]; })
+      .concat([['cart', 23.5, 37.5], ['cow2', 25.1, 38.6], ['cart', 57.5, 48.5], ['cow2', 59.1, 49.6], ['peafan', ...slant(66, 4)], ['peacocks', ...slant(86, 20)], ['herostone', ...slant(64, 12)], ['buffalo', ...slant(54, 20)], ['buffalo', ...slant(52, 23)], ['buffalo', ...slant(98, 27)], ['buffalo', ...slant(102, 30)], ['cow2', ...slant(82, -21)]]),
+  },
+  story: 'To the south-east lies the land of the Chandela kings, rich and old. Its king is Paramardi. You want him to know your name. This is not a war to keep land. It is a raid, and a raid is won only when you are home again. The singers of Mahoba will remember two brothers, Alha and Udal, who stood in your way. Your men are tired and hungry from the march. There are two roads, with two villages on each. What you do to them on the way in, they will remember on the way back.',
+  hint: 'Beat Alha and Udal before Mahoba, then bring half your men home over the river. A village that you have robbed closes its road.',
+
+  setup(g) {
+    begin(g, { v: VILLAGES.map(() => 0), silver: SILVER[g.difficulty] ?? 1, tribute: 0, safe: 0, said: 0, wave: 0, udal: 0, alha: 0 }); // v: 0 passed by, 1 robbed, 2 paid, 3 given back
+    fort(g, { x0: O + MH.x0, y0: O + MH.y0, x1: O + MH.x1, y1: O + MH.y1, gates: [['s', 7]] });
+    calm(raise(g, 'town', 1, O + 50, O + 7)); for (const [x, y] of [[49, 16], [57, 16]]) raise(g, 'tower', 1, O + x, O + y);
+    for (const [k, x, y] of [['house', 47, 5], ['house', 47, 9], ['house', 56, 6], ['house', 57, 10], ['house', 47, 13], ['storehouse', 53, 13], ['market', 55, 13]]) calm(raise(g, k, 1, O + x, O + y));
+    VILLAGES.forEach((v, k) => {
+      const [x, y] = slant(...v.at).map(Math.floor);
+      for (const [type, i, j] of [['house', -4, -4], ['house', 0, -5], ['house', -5, 0], ['house', 3, -4], ['storehouse', -4, 3], ['farm', 4, 0], ['farm', 0, 4]]) calm(raise(g, type, 1, O + x + i, O + y + j));
+      const b = beacon(g, ...slant(v.post[0] - 5, v.post[1])); b.village = k;
+      for (const u of put(g, 'villager', 1, O + x + 2, O + y + 2, 4, 2)) { u.fled = true; u.village = k; work(g, u); }
+    });
+    const [a, b] = START2; put(g, 'prithviraj', 0, O + a, O + b);
+    put(g, 'skanda', 0, O + a + 3, O + b - 3); put(g, 'rajput', 0, O + a + 4, O + b - 4, 8, 4);
+    put(g, 'kadambavasa', 0, O + a - 1, O + b + 3); put(g, 'spearman', 0, O + a - 2, O + b + 5, 8, 4); put(g, 'swordsman', 0, O + a + 2, O + b + 3, 5, 3); put(g, 'archer', 0, O + a - 3, O + b + 1, 8, 2);
+    put(g, 'elephant', 0, O + a + 2, O + b + 1); put(g, 'warelephant', 0, O + a, O + b - 2);
+    for (const u of mine(g, 0)) { u.dir = 7; u.hp = Math.round(u.maxHp * (u.type === 'prithviraj' ? 0.8 : 0.58)); } g.task.all = mine(g, 0).length;
+    const at = (type, s, d, n, w, line) => { const [x, y] = slant(s, d); for (const u of station(put(g, type, 1, O + x, O + y, n > 1 ? many(g, n) : 1, w))) u.line = line; };
+    at('udal', 68, 9, 1, 1, 0); at('horseman', 64, 9, 9, 3, 0); at('rajput', 74, 8, 4, 2, 0);
+    at('alha', 76, 21, 1, 1, 1); at('spearman', 80, 18, 9, 3, 1); at('swordsman', 72, 18, 8, 2, 1); at('archer', 76, 24, 9, 3, 1); at('elephant', 82, 22, 1, 1, 1);
+    know(g, (x, y) => (beyond(x, y) < 6 || WAYS.some((w) => off(x, y, w) < 3) ? open2(x, y) : 9)); mapped(g);
+  },
+  night: (g) => { const t = g.task && g.task.won; return t ? Math.max(0, Math.min(0.85, (g.time - t - 12) / 90)) : 0; },
+  lights: (g) => [...g.ents.filter((b) => b.type === 'beacon' && b.lit).map((b) => ({ x: b.x, y: b.y, r: 4.5 })), ...VILLAGES.flatMap((v, k) => (g.task.v[k] === 1 ? [] : [{ x: vspot(k).x - 3, y: vspot(k).y - 2, r: 3.2 }])), { x: GATE2.x + 1, y: GATE2.y, r: 4 }, ...FORDS.map((f) => ({ ...spot(...slant(f, bed(f) - 9)), r: 3.4 }))],
+
+  judge(g) {
+    const T = g.task, P = T.king ? null : hero(g, 'prithviraj', 'Prithviraj'), foes = soldiers(g, 1), own = soldiers(g, 0), U = mine(g, 1, 'udal')[0], A = mine(g, 1, 'alha')[0], town = spot(53, 21);
+    if (!T.said && g.time > 4) { T.said = 1; say(g, 'Your men are worn out and hungry. The villages have grain. You have silver for only a little of it.'); }
+    VILLAGES.forEach((v, k) => { // what can be done there is told once, at the first village
+      if (T.said === 1 && !T.won && P && far(P, vspot(k)) < 9) { T.said = 2; say(g, `This is ${v.name}. Buy its grain, take it, or ride on: choose under the tasks. A robbed village will close this road behind you.`); }
+      if (T.won && !T.water?.[k] && T.v[k] !== 1 && own.some((u) => far(u, vspot(k)) < 7)) {
+        (T.water ||= {})[k] = 1; const paid = T.v[k] === 2; for (const u of own) if (far(u, vspot(k)) < 16) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (paid ? 0.25 : 0.12));
+        T.next += paid ? 22 : 8; say(g, paid ? `${v.name} has not forgotten that you paid. There is water for your men, and the riders behind you are sent down the wrong path.` : `The people of ${v.name} stand at their doors and let you pass. There is water in the well.`);
+      }
+    });
+    for (const u of mine(g, 1, 'villager')) if (u.run) { if (g.time > u.run) leave(g, u); } else if (!u.order && T.v[u.village] !== 1) work(g, u);
+
+    // the two brothers: Udal rides out as soon as he sees somebody, Alha holds the ground between the lakes
+    const line = (n) => foes.filter((u) => u.line === n), seen = own.some((u) => u.x - u.y > -1 && far(u, spot(...FIELD2)) < 25);
+    if (!T.udal && (seen || g.time > 330 || line(0).some((u) => u.lastHit))) { T.udal = g.time; say(g, 'Udal has seen your flags. He does not wait for his brother: here he comes!', true); if (U) ping(g, U); }
+    if (T.udal && !T.alha && (g.time > T.udal + 75 || line(1).some((u) => u.lastHit) || own.some((u) => A && far(u, A) < 9))) { T.alha = g.time; say(g, 'Now Alha comes forward between the lakes, step by step.', true); }
+    if (!T.won) { if (T.udal) hunt(g, line(0)); if (T.alha) hunt(g, line(1)); }
+    if (A && !A.fled && line(1).length > 9 && A.hp < A.maxHp * 0.5) { A.hp = A.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'Alha’s men stand like a wall round his elephant. Thin them out first.'); } }
+    for (const [u, key, text] of [[U, 'u', 'Udal is wounded, and his horse carries him back to the town.'], [A, 'a', 'Alha turns his elephant, slowly, and leads it off the field.']]) if (u && u.fled) { if (!T[key]) { T[key] = 1; say(g, text); } u.gone ||= g.time + 60; if (far(u, town) < 6 || g.time > u.gone) leave(g, u); else go(g, [u], town); }
+    if (!T.won && (!U || U.fled) && (!A || A.fled)) {
+      T.won = g.time; T.next = g.time + by(0, g, { easy: 60, standard: 46, hard: 38 }); T.tribute = TRIBUTE[g.difficulty] ?? 1; T.need = Math.ceil(T.all / 2);
+      say(g, 'The field is yours! Paramardi shuts his gates and sends out silver, so that you go. The sun is low. Now home: half your men must cross the river, and you with them.');
+      for (const u of foes) { u.fled = true; u.home = 1; }
+      const shut = []; VILLAGES.forEach((v, k) => { if (T.v[k] === 1) { shut.push(v.name); block(g, k); } });
+      if (shut.length) say(g, `The people of ${names(shut)} have not forgotten. They have closed the road and lit ${shut.length > 1 ? 'the beacons' : 'the beacon'}.`, true);
+    }
+    for (const u of mine(g, 1)) if (u.home) { if (far(u, town) < 5 || g.time > T.won + 40) leave(g, u); else go(g, [u], town); }
+    guard(g, foes.filter((u) => u.village !== undefined), 11);
+    for (const u of mine(g, 1)) if (u.away && g.time > u.away) leave(g, u);
+
+    if (T.won) {
+      if (g.time > T.next) { // the pursuit
+        T.wave++; T.next = g.time + by(0, g, { easy: 52, standard: 42, hard: 36 }); const more = put(g, 'horseman', 1, GATE2.x, GATE2.y, many(g, 4 + T.wave * 1.3), 4); if (T.wave > 1) more.push(...put(g, 'rajput', 1, GATE2.x + 2, GATE2.y + 2, many(g, T.wave * 0.9), 3));
+        if (T.wave === 3) { const [u] = put(g, 'udal', 1, GATE2.x, GATE2.y + 3); u.hp = u.maxHp * 0.7; more.push(u); T.u = 0; }
+        for (const u of more) u.line = 3; if (T.wave < 5) say(g, T.wave === 1 ? 'The gate of Mahoba opens again. Riders are after you!' : T.wave === 3 ? 'Udal has had his wound bound. He rides at the head of them himself!' : 'More riders from Mahoba. They ride faster than your elephants walk.', true); ping(g, GATE2);
+      }
+      FORDS.forEach((f, k) => {
+        const at = spot(...slant(f, bed(f) + 2)); if (T['ford' + k] || !VILLAGES.some((v, n) => v.road === k && T.v[n] === 1) || own.filter((u) => far(u, at) < 13).length < 3) return;
+        T['ford' + k] = 1; const from = spot(...slant(73, bed(73) + 9)), more = [...put(g, 'horseman', 1, from.x, from.y, many(g, 6), 3), ...put(g, 'archer', 1, at.x, at.y + 1, many(g, 4), 4)]; for (const u of more) u.line = 3; say(g, 'The beacon has called riders to the ford!', true); ping(g, at);
+      });
+      hunt(g, foes.filter((u) => u.line === 3));
+      for (const u of own) if (beyond(u.x - O, u.y - O) < -4.6) { if (u.type === 'prithviraj') T.king = g.time; T.safe++; leave(g, u); }
+    }
+    mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 4; say(g, `${u.def.name} is wounded. Two riders lead him home.`); if (T.won) T.safe++; } else if (g.time > u.gone) leave(g, u); }
+    const left = mine(g, 0).length;
+    if (!P && !T.king) { T.end = 'fallen'; g.over = 'defeat'; }
+    else if (T.won && T.safe + left < T.need) { T.end = 'few'; g.over = 'defeat'; }
+    else if (T.king && T.safe >= T.need && (!left || g.time > (T.wait ||= g.time + 25))) g.over = 'victory';
+  },
+  acts(g) {
+    const T = g.task, P = mine(g, 0, 'prithviraj')[0], out = []; if (!P) return out;
+    VILLAGES.forEach((v, k) => {
+      const d = far(P, vspot(k));
+      if (!T.won && T.v[k] === 0 && d < 9) { if (T.silver) out.push({ key: 'buy' + k, label: `Buy grain in ${v.name} (silver: ${T.silver})` }); out.push({ key: 'take' + k, label: `Take the grain of ${v.name}` }); }
+      if (T.won && T.v[k] === 1 && d < 17 && T.tribute) out.push({ key: 'back' + k, label: `Pay ${v.name} for its grain (silver: ${T.tribute})` });
+    });
+    return out;
+  },
+  act(g, key) {
+    const T = g.task, k = +key.slice(-1), what = key.slice(0, -1), v = VILLAGES[k]; if (!v || !mahoba.acts(g).some((a) => a.key === key)) return;
+    if (what === 'back') {
+      T.tribute--; T.v[k] = 3; for (const u of mine(g, 1)) if (u.village === k && u.type !== 'villager') { u.fled = true; u.away = g.time + 14; g.cmdMove([u], vspot(k).x - 3, vspot(k).y - 3, false); }
+      for (const b of g.ents) if (b.type === 'beacon' && b.village === k) b.lit = false; say(g, `The headman of ${v.name} counts the silver twice. Then he has the road opened.`); return;
+    }
+    T.v[k] = what === 'buy' ? 2 : 1; if (what === 'buy') T.silver--;
+    for (const u of soldiers(g, 0)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * FOOD);
+    if (what === 'take') for (const u of mine(g, 1, 'villager')) if (u.village === k) { u.run = g.time + 11; u.order = null; g.cmdMove([u], u.x * 2 - vspot(k).x + (u.id % 5) - 2, u.y * 2 - vspot(k).y - 7, false); }
+    say(g, what === 'buy' ? `You pay ${v.name} what the grain is worth. Your men cook and eat, and the people wave when you ride on.` : `Your men carry the sacks out of ${v.name}. They eat well. Nobody is hurt, but the people stand at the edge of the wood and look at you.`, what === 'take');
+  },
+
+  tasks(g) {
+    const T = g.task, P = mine(g, 0, 'prithviraj')[0], U = mine(g, 1, 'udal')[0], A = mine(g, 1, 'alha')[0], men = soldiers(g, 0), part = (u) => (u && !u.fled ? Math.max(0, (u.hp / u.maxHp - 0.25) / 0.75) : 0);
+    const shut = VILLAGES.filter((v, k) => T.v[k] === 1).map((v) => v.name);
+    if (!T.won) return [
+      { text: 'Drive Udal from the field', bar: T.u ? 0 : part(U), bad: true }, { text: 'Drive Alha from the field', bar: T.a ? 0 : part(A), bad: true },
+      { text: 'The strength of your men', bar: men.reduce((s, u) => s + u.hp, 0) / Math.max(1, men.reduce((s, u) => s + u.maxHp, 0)) },
+      ...(shut.length ? [`Robbed: ${names(shut)}`] : []), `Keep Prithviraj alive${health(P)}`];
+    return [{ text: `Home over the river: ${T.safe} of ${T.need} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj is safe' : `Bring Prithviraj home${health(P)}`, shut.length ? `Closed: ${names(shut)}` : 'Every village lets you pass', `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
+  },
+
+  truth: '<b>What happened in 1182 or 1183:</b> Prithviraj’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game. He did not keep the land. Paramardi was still king ten years after Prithviraj was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. In the ballad Udal dies in this war. The villages here carry names from Paramardi’s inscriptions; how the raid went, road by road, nobody knows. What it certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.',
+  ending(g) {
+    const T = g.task, robbed = T.v.filter((q) => q === 1 || q === 3).length;
+    if (g.over === 'victory') return ['Home over the river', `${T.safe} of your ${T.all} men came back. Paramardi knows your name now. ${robbed ? 'So do the villages, and they will not sing about you.' : 'You took nothing from the villages without paying, and that is told as well.'}`];
+    return T.end === 'few' ? ['Too few came home', 'A raid is won only when you are home again. More than half of your men stay behind in Bundelkhand.'] : ['Prithviraj has fallen', 'He wanted the Chandela king to know his name. Now the singers of Mahoba have it.'];
+  },
+};
+function work(g, u) { const f = g.findNode(u.x, u.y, 'food', 9, u); if (f) g.cmdGather([u], f); }
+function block(g, k) { // the road through a robbed village is closed: its men stand across it, and a beacon burns
+  const v = VILLAGES[k], at = spot(...slant(...v.post));
+  for (const u of station([...put(g, 'spearman', 1, at.x, at.y, many(g, 8), 4), ...put(g, 'archer', 1, at.x - 2, at.y + 2, many(g, 8), 4)])) u.village = k;
+  for (const b of g.ents) if (b.type === 'beacon' && b.village === k) b.lit = true; ping(g, at);
+}

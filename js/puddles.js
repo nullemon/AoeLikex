@@ -51,13 +51,13 @@ export class Puddles {
     x.putImageData(id, 0, 0); this.skies.set(sun, (t = this.pen.createPattern(c, 'repeat'))); return t;
   }
   // One piece for one state of the land. base: soaked earth, mud and the bottom of the water; mask: how much of the sky is seen in it; dark: what stands on the bank, upside down.
-  *paint(p, key, wet, pool, sun, stands) {
+  *paint(p, key, wet, pool, sun, blue, stands) {
     if (!p.base) { p.base = canvas(); p.mask = canvas(); } const x = p.base.getContext('2d'), id = x.createImageData(C, C), d = id.data, id2 = x.createImageData(C, C), z = id2.data, { H } = p, L = this.level(pool), D = this.damp, ox = ((p.i * C) % 512 + 512) % 512;
     let any = false;
     for (let y = 0, n = 0; y < C; y++) {
       for (let q = 0; q < C; q++, n++) {
         const low = D[y * 512 + ((q + ox) & 511)] / 255, e = ((q * 7 + y * 5) & 3) / 4 - 0.375, i = n * 4; // e: evens out the few steps of tone
-        let a = wet ? clamp((wet * 1.55 - low) * 2.4 + e * 0.35) * (0.17 + 0.23 * wet + 0.05 * (0.5 - low)) : 0, r = 26, g = 23, b = 31;
+        let a = wet ? clamp((wet * 1.55 - low) * 2.4 + e * 0.35) * (0.17 + 0.23 * wet + 0.05 * (0.5 - low) + 0.07 * blue) : 0, r = 26 - 6 * blue, g = 23 + 3 * blue, b = 31 + 25 * blue; // blue: the dark of a storm
         if (pool > 0) {
           const dep = (H[n] - L) / UNIT;
           if (dep > 0) { const k = clamp(dep * 3.2), s = dep < 0.012 ? 0 : clamp(Math.round((0.30 + k * 0.95 + e * 0.12) * 8) / 8); r = 33; g = 27; b = 23; a = Math.max(a, 0.36) + 0.16 * k; z[i + 3] = 222 * s; any = true; }
@@ -88,9 +88,9 @@ export class Puddles {
   }
 
   // Draws what is in view and works on what is not ready, for some milliseconds. wet, pool, sun: 0 to 1.
-  draw(ctx, map, view, { wet, pool, sun, light, drift, plain, stands, ms = 2.5 }) {
+  draw(ctx, map, view, { wet, pool, sun, storm, light, drift, plain, stands, ms = 2.5 }) {
     this.drift = drift; const F = groundFields(map); if (this.map !== map) { this.map = map; this.pieces.clear(); this.work = null; }
-    const [left, right, top, bottom] = view, w = Math.round(wet * 7) / 7, l = Math.round(pool * 18) / 18, s = Math.round(sun * 3) / 3, key = w + ' ' + l + ' ' + s; let want = null; this.count = (this.count || 0) + 1; this.L = this.level(l);
+    const [left, right, top, bottom] = view, w = Math.round(wet * 7) / 7, l = Math.round(pool * 18) / 18, s = Math.round(sun * 3) / 3, z = Math.round(storm * 3) / 3, key = w + ' ' + l + ' ' + s + ' ' + z; let want = null; this.count = (this.count || 0) + 1; this.L = this.level(l);
     for (let j = Math.floor(top / C); j * C < bottom; j++) for (let i = Math.floor(left / C); i * C < right; i++) {
       const id = i + ',' + j; let p = this.pieces.get(id); if (!p) this.pieces.set(id, (p = { i, j, key: '' })); p.seen = this.count;
       if (p.c) {
@@ -101,7 +101,7 @@ export class Puddles {
     }
     const end = performance.now() + ms;
     do {
-      if (!this.work) { if (!want) break; const p = want.p, anew = want.rank === 3 || want.rank === 1; if (anew) p.worn = F.worn; this.work = anew ? this.lie(p, map) : this.paint(p, key, w, l, s, stands); want = null; }
+      if (!this.work) { if (!want) break; const p = want.p, anew = want.rank === 3 || want.rank === 1; if (anew) p.worn = F.worn; this.work = anew ? this.lie(p, map) : this.paint(p, key, w, l, s, z, stands); want = null; }
       if (this.work.next().done) this.work = null;
     } while (performance.now() < end);
     if (this.pieces.size > KEEP) for (const [id, p] of this.pieces) if (p.seen < this.count - 60) this.pieces.delete(id);

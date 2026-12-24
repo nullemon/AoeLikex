@@ -1,4 +1,4 @@
-"""Seamless ground textures, modelled in Blender and reduced to pixels: grass, dry grass, earth, forest floor, sand, river stones. The water is in river.py.
+"""Seamless ground textures, modelled in Blender and reduced to pixels: grass, dry grass, earth, forest floor, sand, river stones, rock. The water is in river.py.
 
     python3 tools/blender/ground_tex.py assets/ground <name>        one of the names in MAKE
 Each picture covers 512 x 256 map pixels, twice as many of its own (DENS=2, like the people and houses), and repeats in both directions: everything is scattered on a patch that wraps round.
@@ -151,6 +151,19 @@ def dirt():
     blades(1500, .09, .015, ['#8a9440', '#a7a850', '#6f8a34'], g, .6, smooth(N, 14, 41) ** 5 * 5, 42)
 
 
+def rock():
+    """Bare rock of the Aravalli hills: grey and buff quartzite in tilted beds that break into steps and blocks, earth and dry grass in the joints."""
+    i = np.arange(N) / N; U, V = np.meshgrid(i, i); bend = (smooth(N, 60, 201) - .5) * 1.5 + (smooth(N, 16, 202) - .5) * .28
+    bed = (U * 3 + V * 5 + bend) * 1.0; t = bed % 1; n = np.floor(bed) % 97; fine = (bed * 4 + smooth(N, 9, 203) * .5) % 1
+    k = cells(300, 204); joint = np.clip(1 - k / .040, 0, 1); step = np.where(t < .90, t / .90, (1 - t) / .10)      # each bed rises slowly and breaks off short
+    cover = np.clip((smooth(N, 34, 205) - .56) * 7, 0, 1)      # here earth lies over it
+    h = step * .20 + np.where(fine < .85, fine, (1 - fine) * 5) * .030 + smooth(N, 8, 206) * .05 + smooth(N, 1.2, 207) * .014 - joint * .09
+    tone = .36 + .25 * np.modf(np.sin(n * 12.9898) * 43758.5)[0] + (smooth(N, 14, 208) - .5) * .7 + (rng.random((N, N)) - .5) * .16
+    c = mix(['#5c574e', '#7a7365', '#93897a', '#a99a84', '#8f7d6c'], tone) * (1 - .55 * joint[..., None]) * (1 - .30 * (fine > .9))[..., None]; e = mix(['#6f5232', '#80623e', '#8f7049'], smooth(N, 7, 209))
+    soil(h * (1 - cover) + cover * (.13 + smooth(N, 6, 210) * .03), c * (1 - cover[..., None]) + e * cover[..., None], .9)
+    stones(1500, .010, .055, ['#8d8474', '#6f695d', '#a3967f'], 211, .3, .65, np.clip(cover + smooth(N, 20, 212) ** 3 * 2, .05, 1)); blades(5200, .11, .015, ['#8a8a3c', '#a79f50', '#6f8034', '#b3a25a'], smooth(N, 20, 213), .7, np.clip(cover * .8 + joint * .7, 0, 1), 214)
+
+
 def forest():
     soil(smooth(N, 18, 51) * .09, mix(['#3b2a18', '#4d3820', '#5e4628'], smooth(N, 10, 52)))
     leaves(15000, .030, .065, ['#7a5426', '#94682e', '#6a4a22', '#a97c3a', '#5d5a26', '#86602c'], 53, .06); leaves(1600, .035, .065, ['#c28c3c', '#d3a24c', '#b5662c'], 54, .075); leaves(1500, .03, .055, ['#56782e', '#6d8c38'], 55, .075)
@@ -197,7 +210,7 @@ def riverbed():
     stones(5200, .030, .150, ['#8f9186', '#a9a898', '#7a7f7c', '#a8977a', '#c4beaa', '#68706e'], 73, .42, .55, apart=.82)
 
 
-MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand, riverbed=riverbed, fallow=fallow, paving=paving)
+MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand, riverbed=riverbed, fallow=fallow, paving=paving, rock=rock)
 
 
 def go(name):
