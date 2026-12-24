@@ -1,3 +1,6 @@
+CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm elephant 30-31
+CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm elephant 66
+CAST=/tmp/introcast W=960 SAMPLES=64 python3 tools/blender/opening_film.py draw render-out/introfilm flag 20-22
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow wall_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house3_a2
 python3 tools/blender/pixel_art.py render-out/r matchlockman:1
