@@ -165,12 +165,12 @@ def char_aina(sp, pel, hd, J):
     # dhal: hide shield with four bosses, on his back
     g = joint(sp, (-.108, .010, .120)); g.rotation_euler = (0, R(-4), 0); n, m = 36, 8; v, f, c = [(-.050, 0, 0)], [], [C(TEAM)]
     for r in range(1, m + 1):
-        for k in range(n): a, q = 2 * math.pi * k / n, r / m; v.append((-.050 * (1 - q * q), .150 * q * math.cos(a), .150 * q * math.sin(a))); c.append(C(GLD) if q > .92 or .60 < q < .66 else C('#1d1512') if q > .66 else C(TEAM))
+        for k in range(n): a, q = 2 * math.pi * k / n, r / m; v.append((-.050 * (1 - q * q), .150 * q * math.cos(a), .150 * q * math.sin(a))); c.append(C(GLD) if q > .92 else C(TEAM) if q > .66 else C('#241812'))      # the owner's ring outside, dark hide within: a coloured field between four bosses would read as a cross
     for k in range(n):
         f.append((0, 1 + k, 1 + (k + 1) % n))
         for r in range(m - 1): a, b = 1 + r * n + k, 1 + r * n + (k + 1) % n; f.append((a, a + n, b + n, b))
     mesh(v, f, mat('#ffffff', .45, vcol=True), g, cols=c)
-    for k in range(4): a = R(45 + 90 * k); ball(.019, gold, g, (-.040, .056 * math.cos(a), .056 * math.sin(a)), (.7, 1, 1), seg=8)
+    for k in range(4): a = R(45 + 90 * k); ball(.017, gold, g, (-.036, .066 * math.cos(a), .066 * math.sin(a)), (.7, 1, 1), seg=8)
     # sabre in its scabbard at the left hip
     g = J['scabbard'] = joint(pel, (.050, .128, .010)); g.rotation_euler = (0, R(-32), R(6)); sheath = mat('#7a1c14', .5)
     tube([tuple(p) for p in _curve(-.02, .43, -1)], [.0165] * 12 + [.012], sheath, g, seg=7)
