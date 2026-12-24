@@ -62,3 +62,4 @@ python3 tools/blender/beasts.py render-out/beasts/fin chital:1
 python3 tools/blender/flags.py render-out/flags/out gujarat,malwa,mewar,marwar,amber
 python3 tools/blender/flags.py render-out/flags/out sikh,bharatpur,bengal,awadh,hyderabad
 python3 tools/blender/flags.py render-out/flags/out pala,pratihara,paramara,chandela,chaulukya
+python3 tools/blender/pratap.py render-out/pratap/fin supplycart:5
