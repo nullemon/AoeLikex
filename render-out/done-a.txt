@@ -61,3 +61,4 @@ python3 tools/blender/beasts.py render-out/beasts/fin chital:5
 python3 tools/blender/flags.py render-out/flags/out bundela,mughal,ahom,gondwana,maratha
 python3 tools/blender/flags.py render-out/flags/out carnatic,mysore,travancore,sivaganga,persia
 python3 tools/blender/flags.py render-out/flags/out chola,wganga,ganga,hoysala,kakatiya
+python3 tools/blender/flags.py render-out/flags/out gupta,vakataka,huna,malava,chera
