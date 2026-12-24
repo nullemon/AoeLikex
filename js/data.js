@@ -1,5 +1,5 @@
 // Game data: every number that defines units, buildings and resources lives here.
-// Ages 1 (Rival Kingdoms), 2 (Great Empires) and 3 (Regional Powers) so far.
+// Four ages: Janapada (the clans settle), Chakravartin (the wheel-turning emperors), Samanta (the lords of the regions), Padshah (the great courts).
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -12,17 +12,20 @@ export const RES_LABEL = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Ir
 
 // The ages, and what it takes to reach each. An advance stands in the Royal Hall's queue like a unit, under the key 'age2'.
 export const AGES = {
-  1: { name: 'Rival Kingdoms', roman: 'I' },
-  2: { name: 'Great Empires', roman: 'II', cost: { food: 400, wood: 300, stone: 100, iron: 100 }, time: 60, sturdier: 1.25,
+  1: { name: 'Janapada Age', roman: 'I' },
+  2: { name: 'Chakravartin Age', roman: 'II', cost: { food: 400, wood: 300, stone: 100, iron: 100 }, time: 60, sturdier: 1.25,
     desc: 'Brick, tile and polished stone: all buildings stand a quarter stronger. Brings the Guardsman and the Tower Elephant.',
     news: 'The town is built anew in brick, tile and stone.' },
-  3: { name: 'Regional Powers', roman: 'III', cost: { food: 700, wood: 350, stone: 250, iron: 150 }, time: 75, sturdier: 1.55,
+  3: { name: 'Samanta Age', roman: 'III', cost: { food: 700, wood: 350, stone: 250, iron: 150 }, time: 75, sturdier: 1.55,
     desc: 'Carved granite and sandstone: all buildings stand stronger again. Brings the Rajput Horseman and the Chola Guard.',
     news: 'Stonecutters raise the town again in carved granite.' },
+  4: { name: 'Padshah Age', roman: 'IV', cost: { food: 1000, wood: 400, stone: 450, iron: 300 }, time: 90, sturdier: 1.9,
+    desc: 'Red sandstone and white marble: all buildings stand nearly twice as strong as at first.',
+    news: 'Domes and kiosks of red sandstone and marble rise over the town.' },
 };
 export const AGE_MAX = 3;
 // whatever can stand in a building's queue: a unit, or the next age
-export const queued = (type) => UNITS[type] || { ...AGES[type.slice(3)], name: 'Age of ' + AGES[type.slice(3)].name, pop: 0 };
+export const queued = (type) => UNITS[type] || { ...AGES[type.slice(3)], pop: 0 };
 
 export const PLAYERS = [
   { id: 0, cloth: 0, name: 'Magadha', color: '#c8372d', dark: '#7d1f18', light: '#f0a49c' },
@@ -212,19 +215,19 @@ export const BUILDINGS = {
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
   wall: {
-    name: 'Rampart', names: { 1: 'Palisade', 3: 'Granite Rampart' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9 },
-    cost: { wood: 4, stone: 8 }, costs: { 1: { wood: 8 }, 3: { stone: 14 } }, time: 7, los: 1, armor: 4, armors: { 1: 2 }, passive: true, line: true,
+    name: 'Rampart', names: { 1: 'Palisade', 3: 'Granite Rampart', 4: 'Red Fort Wall' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
+    cost: { wood: 4, stone: 8 }, costs: { 1: { wood: 8 }, 3: { stone: 14 }, 4: { stone: 18 } }, time: 7, los: 1, armor: 4, armors: { 1: 2 }, passive: true, line: true,
     desc: 'Choose where it begins and where it ends, and your villagers build it piece by piece. Elephants and swords can break it.',
   },
   // w, h: tiles along the two sides of the map, where a building is not square. door: which of them the owner's people can walk through
   gate_x: {
-    name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate' }, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9 },
-    cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
+    name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate', 4: 'Red Fort Gate' }, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
+    cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
     desc: 'Opens for your own people and stays shut for the enemy until it is broken. Can take the place of a stretch of wall.',
   },
   // sacred: nobody can harm it. Finished, it must stand for count seconds, and its side wins. Enemy soldiers who hold the ground around it alone stop the count.
   wonder: {
-    name: 'Great Stupa', names: { 3: 'Great Temple' }, age: 2, size: 6, hp: 4000, cost: { food: 1000, wood: 1000, stone: 900, iron: 300 }, time: 840, los: 9, armor: 9,
+    name: 'Great Stupa', names: { 3: 'Great Temple', 4: 'Garden Palace' }, age: 2, size: 6, hp: 4000, cost: { food: 1000, wood: 1000, stone: 900, iron: 300 }, time: 840, los: 9, armor: 9,
     passive: true, sacred: true, count: 480,
     desc: 'A wonder of its age. Once finished it must stand for eight minutes, and the match is yours. Nobody can harm it, but enemy soldiers holding the ground around it stop the count.',
   },

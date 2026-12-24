@@ -1,6 +1,6 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
 import { LOOK } from './looks.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, queued, nameOf, costOf, armorOf, faceOf } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf } from './data.js';
 import { TREE_NAMES } from './flora.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,7 +15,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const STONE = 'ring sunk tablet face tile tile_h tile_p tile_on tile_x qtile qtile_h qtile_p qtile_on chip chip_h chip_p plate plate_h plate_p prime prime_h prime_p zin zin_h zin_p zout zout_h zout_p joint lintelp lintel cornice wall pil arch mapbay march plaque gate'.split(' ');
 const fetched = {};
 function quarry(age) {
-  if (fetched[age] || !(age < 4)) return;
+  if (fetched[age] || !(age <= AGE_MAX)) return;
   const small = matchMedia('(max-width: 560px), (max-height: 520px)').matches;
   fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = `assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}.webp`; return i; });
 }
@@ -233,10 +233,10 @@ export class UI {
           const d = UNITS[t];
           btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor', d.cost);
         }
-        const next = g.players[0].age + 1, a = AGES[next];
+        const next = g.players[0].age + 1, a = next <= AGE_MAX && AGES[next];
         if (first.type === 'town' && a && !g.advancing(0)) {
           const ready = g.readyToAdvance(0);
-          btn('train', 'age' + next, broad('town', next), a.name, `Enter Age ${a.roman}, ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
+          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
         }
         hint = 'Point at the map to set where new units gather.';
         if (first.queue.length && sel.length === 1) {

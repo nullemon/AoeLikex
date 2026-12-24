@@ -11,14 +11,14 @@ import ui_kit as UK
 from ui_kit import *
 
 # stone, its dirt, its rubbed edges, its specks, the smooth dark face that carries words
-HALL = {1: ('#8a6a3e', '#1a1407', '#e0bd80', '#a08250', '#2a2212'), 2: ('#bca181', '#3d2a1c', '#f6e6cb', '#a88d6c', '#2e1a12'), 3: ('#46494f', '#06080e', '#a9aaa8', '#74736e', '#141a20')}
+HALL = {1: ('#8a6a3e', '#1a1407', '#e0bd80', '#a08250', '#2a2212'), 2: ('#bca181', '#3d2a1c', '#f6e6cb', '#a88d6c', '#2e1a12'), 3: ('#46494f', '#06080e', '#a9aaa8', '#74736e', '#141a20'), 4: ('#8f4432', '#1f0a07', '#ecd3bd', '#b4694c', '#260d09')}      # 4: red sandstone, its worn edges pale as marble
 GILD, RED, BLUE = 0, 1, 2
-GOLD = {1: ('#4f2a12', '#a4683a'), 2: ('#6b4216', '#bd8a3c'), 3: ('#4d4a2c', '#b9ac6a')}          # copper leaf, old gold, pale gold gone green in the folds
-PAINT = {1: ('#8e3a14', '#4a5230'), 2: ('#a3281a', '#2c4a63'), 3: ('#7a1f1c', '#1d5058')}      # red ochre and green earth; madder and indigo; lac and verdigris
-GROUND = {1: '#7a4a24', 2: '#5a3a2c', 3: '#3c4650'}
+GOLD = {1: ('#4f2a12', '#a4683a'), 2: ('#6b4216', '#bd8a3c'), 3: ('#4d4a2c', '#b9ac6a'), 4: ('#7a4a14', '#e0b04a')}          # copper leaf, old gold, pale gold gone green in the folds
+PAINT = {1: ('#8e3a14', '#4a5230'), 2: ('#a3281a', '#2c4a63'), 3: ('#7a1f1c', '#1d5058'), 4: ('#e9dfd0', '#2b5670')}      # red ochre and green earth; madder and indigo; lac and verdigris
+GROUND = {1: '#7a4a24', 2: '#5a3a2c', 3: '#3c4650', 4: '#4a2018'}
 
 
-HALL_LIGHT = {1: .7, 2: .92, 3: .85}
+HALL_LIGHT = {1: .7, 2: .92, 3: .85, 4: .8}
 
 
 def smoothstep(a, b, v): return smooth((v - a) / (b - a))

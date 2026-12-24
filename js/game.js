@@ -278,7 +278,7 @@ export class Game {
     const def = queued(type), p = this.players[b.owner];
     if (!b.built) return 'Not built yet';
     if (b.queue.length >= QUEUE_MAX) return 'Queue is full';
-    if (UNITS[type]) { if ((def.age || 1) > p.age) return 'Only from the age of the ' + AGES[def.age].name; }
+    if (UNITS[type]) { if ((def.age || 1) > p.age) return 'Only from the ' + AGES[def.age].name + ' on'; }
     else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
     else if (!this.readyToAdvance(b.owner)) return 'First build a Barracks and one more building that trains soldiers';
@@ -310,7 +310,7 @@ export class Game {
   }
   placeBuilding(owner, type, tx, ty, builders) {
     const def = BUILDINGS[type], cost = costOf(type, this.players[owner].age);
-    if ((def.age || 1) > this.players[owner].age) return 'Only from the age of the ' + AGES[def.age].name;
+    if ((def.age || 1) > this.players[owner].age) return 'Only from the ' + AGES[def.age].name + ' on';
     if (def.sacred && this.mission) return 'Not in this battle';
     if (def.sacred && this.wonderOf(owner)) return 'You already have a wonder';
     if (!this.canPlace(owner, type, tx, ty)) return 'Cannot build there';
