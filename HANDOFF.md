@@ -104,6 +104,9 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 
 - **Villagers' sheets:** never run `pixel_art.py ... sheet:villager` or `sheet:villagerw` again: it would drop the hunting movements. Use `moves_villager.py <folder r> add:<who>:<folder with the bow frames>`.
 
+- **Towers and halls** (`reach`, `volley` in `js/data.js`): range from the walls 7, 7.5, 8, 9 tiles for a tower by age, arrows 1, 2, 2, 3. The ring of marigolds (`reach()` in `js/bits.js`) shows it when a tower is chosen or about to be placed.
+- **Battles of a campaign** (as in `js/missions/pratap.js`): land options `grow, earth, keep, starts, roads, soil, woods`; tasks `{text, bar, bad}`; buttons through `acts`/`act`; `hunt(want, within)` and `leave` in `js/missions/kit.js`; `flees` as a number, `unarmed`, and `sight` for stand-in pictures. Tests `tools/tests/pratap*.`
+
 ## Known weak spots
 - The computer walls its town on Standard and Hard (`js/rampart.js`), builds wonders and marches on the player's. In about a quarter of computer-against-computer matches one side is still wiped out before 1300 s. Easy sends bigger waves than before: somebody should feel whether it is still easy.
 - People walk through cattle in the rules; only the drawing steps round them. Gates of the first three ages have no shadow on the ground.

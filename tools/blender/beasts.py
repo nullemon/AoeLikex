@@ -62,15 +62,15 @@ CHITAL = dict(
 # A deep narrow body on dry legs, sloping rump, a fold of skin from throat to breast, hanging ears, a long straight face; the hump sits on the withers.
 CATTLE = dict(
     tall=.75, vox=.0098, px=(330, 290, 150, 190), colours=56, moves='cattle', nr=(.150, .128, .108), hr_=.092,
-    fore=((.200, .945), (.392, .660), (.258, .535), (.270, .298), (.272, .106), (.318, .018)), fy=.098,
-    hind=((-.365, .800), (-.225, .600), (-.455, .385), (-.456, .116), (-.408, .018)), hy=.108,
+    fore=((.200, .945), (.392, .660), (.258, .535), (.270, .298), (.272, .106), (.318, .018)), fy=.106,
+    hind=((-.365, .800), (-.225, .600), (-.455, .385), (-.456, .116), (-.408, .018)), hy=.118,
     fr=(.120, .100, .064, .040, .040), hr=(.165, .078, .046, .042),
     spine=((.0, .80), (.03, .84), (-.22, .85)), waist=(.02, .17, -.10, -.29),
     neck=((.285, .850), (.400, .935), (.510, 1.035)), poll=(.615, 1.135), dock=(-.545, .940), taill=.66, tailn=4,
-    trunk=[(-.562, .880, .035, .050), (-.538, .878, .095, .095), (-.470, .862, .148, .130), (-.360, .842, .178, .158), (-.220, .800, .184, .194), (-.040, .752, .200, .238),
-           (.130, .732, .194, .254), (.260, .738, .164, .246), (.350, .745, .126, .205), (.420, .740, .082, .140), (.450, .735, .036, .070)],
+    trunk=[(-.562, .880, 0.039, .050), (-.538, .878, 0.105, .095), (-.470, .862, 0.163, .130), (-.360, .842, 0.196, .158), (-.220, .800, 0.202, .194), (-.040, .752, 0.220, .238),
+           (.130, .732, 0.213, .254), (.260, .738, 0.180, .246), (.350, .745, 0.139, .205), (.420, .740, 0.090, .140), (.450, .735, 0.040, .070)],
     throat=[(.170, .860, .090, .150), (.300, .880, .098, .175), (.405, .945, .084, .150), (.500, 1.025, .070, .120), (.578, 1.095, .062, .098), (.618, 1.148, .056, .070)],
-    folds=[[(.560, 1.010, .012, .036), (.528, .930, .015, .062), (.497, .835, .017, .082), (.462, .735, .019, .092), (.412, .635, .021, .084), (.335, .555, .022, .062), (.235, .508, .021, .036)]],      # the dewlap
+    folds=[[(.560, 1.010, .012, .036), (.528, .930, .015, .062), (.505, .825, .018, .092), (.476, .720, .020, .104), (.425, .615, .022, .096), (.340, .535, .022, .070), (.235, .508, .021, .036)]],      # the dewlap
     face=(.64, -.768), skull=[(-.046, .028, -.036, .046), (.010, .054, -.074, .074), (.070, .058, -.104, .082), (.140, .052, -.112, .074), (.210, .044, -.088, .058), (.285, .037, -.062, .047),
                               (.340, .034, -.054, .0475), (.380, .026, -.049, .0465), (.406, .004, -.030, .028)],
     eye=(.122, .022, .0745, .0190), nostril=(.388, .010, .030), headlen=.408, mouth=(-.030, .20), ear=dict(at=(.012, .004, .070), to=(-.16, -.34, .92), long=.235, wide=.056, droop=.30, face=(.72, .10, -.10)),
@@ -249,11 +249,11 @@ def normals(v, f):
 
 # ------------------------------------------------------------------ coats, painted on the standing skin so that the pattern moves with it
 COLOURS = {'chital': dict(coat=C_('#6d3d22'), lite=C_('#8c5d36'), dark=C_('#2b1910'), neck=C_('#4a3224'), face=C_('#654b34'), white=C_('#d6cab4'), sock=C_('#826243'), black=C_('#21140d'), earin=C_('#d9c3a4'), ear=C_('#7d5230'), tail=C_('#7a4420'), horn=C_('#745a3e'), tip=C_('#d2c19c')),
-    'grey': dict(coat=C_('#9d9486'), lite=C_('#c2b8a6'), dark=C_('#514a42'), shade=.62, face=C_('#887f72'), nose=C_('#171210'), ring=C_('#c4baa8'), leg=C_('#aca291'), skin=C_('#7d6256')),
-    'white': dict(coat=C_('#b9b1a2'), lite=C_('#cfc7b7'), dark=C_('#6b6359'), shade=.60, face=C_('#aea596'), nose=C_('#171210'), ring=C_('#cfc6b6'), leg=C_('#bdb4a4'), skin=C_('#8a7063')),
-    'red': dict(coat=C_('#7e4224'), lite=C_('#a5683f'), dark=C_('#3d1f13'), shade=.55, face=C_('#753d22'), nose=C_('#241511'), ring=C_('#b98a62'), leg=C_('#8c4f2e'), skin=C_('#8c5f4c')),
-    'pied': dict(coat=C_('#b7ad9b'), lite=C_('#c9c0af'), dark=C_('#8b8172'), shade=.35, face=C_('#6a3a22'), nose=C_('#1d1411'), ring=C_('#b7ad9b'), leg=C_('#b3a997'), skin=C_('#94705f'), patch=C_('#70391f'))}
-for k_ in ('grey', 'white', 'red', 'pied'): q = COLOURS[k_]; q.update(tail=q['coat'] * .92, brush=C_('#1a1411'), ear=q['face'] * .9, earin=q['skin'] * .9 + q['lite'] * .1, horn=C_('#6a6052'), tip=C_('#231c17'))
+    'grey': dict(coat=C_('#756d62'), lite=C_('#978e80'), dark=C_('#37322d'), shade=.66, face=C_('#665e54'), nose=C_('#171210'), ring=C_('#b0a695'), leg=C_('#80776a'), skin=C_('#7d6256')),
+    'white': dict(coat=C_('#968e81'), lite=C_('#b3ab9d'), dark=C_('#4a443d'), shade=.72, face=C_('#8b8377'), nose=C_('#171210'), ring=C_('#bdb4a5'), leg=C_('#9c9486'), skin=C_('#8a7063')),
+    'red': dict(coat=C_('#5c301c'), lite=C_('#7c4b2e'), dark=C_('#2a160e'), shade=.55, face=C_('#532b1a'), nose=C_('#241511'), ring=C_('#b98a62'), leg=C_('#66381f'), skin=C_('#8c5f4c')),
+    'pied': dict(coat=C_('#b7ad9b'), lite=C_('#c9c0af'), dark=C_('#8b8172'), shade=.35, face=C_('#4d2817'), nose=C_('#1d1411'), ring=C_('#b7ad9b'), leg=C_('#b3a997'), skin=C_('#94705f'), patch=C_('#522a17'))}
+for k_ in ('grey', 'white', 'red', 'pied'): q = COLOURS[k_]; q.update(tail=q['coat'] * .92, brush=C_('#1a1411'), ear=q['face'] * 1.15, earin=C_('#c49a86'), horn=C_('#6a6052'), tip=C_('#231c17'))
 
 
 def paint_chital(B, v, nn, hollow):
@@ -340,11 +340,11 @@ class Beast:
 
 def yoke(parent, gap, back=-1.05, low=.62):
     """The wooden beam over two necks, its pins, and the pole that runs back between them; the beam's middle is the origin, sizes in withers."""
-    from horse import DYE as D, Kit, TIMBER, fine; K = Kit(); g = gap; K.tube(fine([(0, -g - .27, -.012), (0, -g, .022), (0, 0, -.018), (0, g, .022), (0, g + .27, -.012)], 6), .036, lambda t: D['madder'] if .46 < t < .54 else D['wood'], 8)
+    from horse import DYE as D, Kit, TIMBER, fine; K = Kit(); g = gap; D = dict(D, wood=C_('#5f422a')); K.tube(fine([(0, -g - .27, -.012), (0, -g, .022), (0, 0, -.018), (0, g, .022), (0, g + .27, -.012)], 6), .036, lambda t: D['wood'], 8)
     for y in (g, -g):
         for q in (.155, -.155): K.tube([(0, y + q, .075), (.012, y + q * 1.02, -.27)], .015, D['wood'], 6)
         K.tube(fine([(.012, y - .155, -.24), (.03, y - .09, -.34), (.035, y, -.37), (.03, y + .09, -.34), (.012, y + .155, -.24)], 5), .011, D['cream'], 6)
-    K.tube(fine([(.10, 0, -.045), (-.30, 0, -.09), (back * .6, 0, -low * .55), (back, 0, -low)], 6), .030, D['wood'], 8); K.tube([(-.02, -.045, -.05), (.0, 0, .03), (.02, .045, -.05)], .016, D['cream'], 6); K.make(TIMBER, parent)
+    K.tube(fine([(.10, 0, -.030), (-.20, 0, -.11), (back * .6, 0, -low * .62), (back, 0, -low)], 6), .030, D['wood'], 8); K.tube([(-.02, -.045, -.05), (.0, 0, .03), (.02, .045, -.05)], .016, D['cream'], 6); K.make(TIMBER, parent)
 
 
 class Team:

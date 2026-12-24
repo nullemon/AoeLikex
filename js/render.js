@@ -1,5 +1,5 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
-import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf } from './data.js';
+import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf } from './data.js';
 import { LOOK } from './looks.js';
 import { paintGround, wearGround, groundDensity, FLAT } from './ground.js';
 import { drawSurface, drawShore } from './water.js';
@@ -228,6 +228,9 @@ export class Renderer {
     for (const m of view.markers) {
       this.bits.mark(ctx, m, list);
     }
+    // how far the chosen towers shoot, and the one about to be placed
+    for (const e of list) if (e.kind === 'building' && e.built && e.def.atk && !e.dead && view.selected.has(e.id)) this.bits.reach(ctx, e.x, e.y, reachOf(e.type, game.players[e.owner].age) + e.size / 2, e.owner !== 0);
+    if (view.placing && BUILDINGS[view.placing.type].atk) { const p = view.placing, h = BUILDINGS[p.type].size / 2; this.bits.reach(ctx, p.tx + h, p.ty + h, reachOf(p.type, game.players[0].age) + h, !p.ok); }
     // the way to the rally flags of selected buildings
     for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.bits.trail(ctx, e.sx, e.sy, ...toScreen(e.rally.x, e.rally.y));
 

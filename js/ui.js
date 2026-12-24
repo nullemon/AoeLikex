@@ -1,7 +1,7 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { TREE_NAMES } from './flora.js';
 
 const $ = (id) => document.getElementById(id);
@@ -317,7 +317,7 @@ export class UI {
       else {
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`);
-        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', d.atk) : '') + num('Armour', bld ? armorOf(e.type, its) : d.armor || 0) + (d.range > 1 ? num('Range', d.range) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', d.atk) : '') + num('Armour', bld ? armorOf(e.type, its) : d.armor || 0) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + (bld && volleyOf(e.type, its) > 1 ? num('Arrows', volleyOf(e.type, its)) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);

@@ -55,6 +55,9 @@ def picture(name, layers, sun, haze, finish_kw, pick=None):
     t0 = time.time(); back = None; keep = []
     for l in layers:
         if pick and l.name not in pick: continue
+        for q in layers:      # the grounds of the layers overlap: only one of them is there at a time, or they would darken each other
+            for o in q.o:
+                if o.get('land'): o.hide_render = q is not l
         f = os.path.join(OUT, name + '_' + l.name); a, d = shoot(f + '.exr', l.o, sky=l.kind == 'sky', samples=l.k.get('samples', 8 if l.kind != 'solid' else None))
         if l.kind == 'solid': a = air(a, d, sun, **{**haze, **l.k.get('haze', {})})
         if l.k.get('blur'):
@@ -109,7 +112,7 @@ def birds(layer, at, spread, n, size, seed=1, colour='#1a1210'):
 def land(layer, x0, x1, y0, y1, height, m, nx=160, ny=160, near=2., dry=None):
     """A stretch of ground, finer towards the camera. height(x, y) -> z, for whole arrays. dry: leave out what lies deeper than this, under water."""
     t = np.linspace(0, 1, ny); ys = y0 + (y1 - y0) * (np.exp(near * t) - 1) / (math.exp(near) - 1); k = np.linspace(0, 1, nx); X = x0 + (x1 - x0) * k; X, Y = np.meshgrid(X, ys); Z = height(X, Y); i = np.arange(nx * ny).reshape(ny, nx)
-    F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); F = F if dry is None else F[Z.ravel()[F].max(1) > dry]; o = mesh(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), F.tolist(), m); layer.o.append(o); return o
+    F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); F = F if dry is None else F[Z.ravel()[F].max(1) > dry]; o = mesh(np.stack([X, Y, Z], -1).reshape(-1, 3).tolist(), F.tolist(), m); o['land'] = 1; layer.o.append(o); return o
 
 
 def fbm(x, y, f=1., oct=4, seed=0):
@@ -223,7 +226,7 @@ def shahi(pick):
         y = g.uniform(255, 330); x = g.uniform(-.2, .75) * y; put(far, g.choice(['age4_house', 'age4_house2', 'age4_house2']), x, y, -.4 + g.uniform(0, 2), g.choice((0, 0, 90, 20)), g.uniform(1.8, 3.0), g.choice([c for _, c in HOUSES]))
     put(palace, 'opening_places_palace', 0, 56, 0, 0, 1., '#a81c1a')
     for k in range(26): x = g.choice((-1, 1)) * g.uniform(24, 60); put(palace, g.choice(['scenery_neem', 'scenery_mango', 'scenery_coconut', 'scenery_datepalm']), x, g.uniform(52, 72), 0, g.uniform(0, 360), g.uniform(2.0, 3.0))
-    for x, n_ in ((-21.2, 'mewar'), (21.2, 'mewar'), (-9, 'maratha'), (9, 'mewar')): pole(palace, x, 56 + (0 if abs(x) > 20 else 3), 8, 9.5 if abs(x) < 20 else 6.5, n_, 2.0)
+    for x, n_ in ((-21.2, 'mewar'), (21.2, 'mewar'), (-9, 'mewar'), (9, 'mewar')): pole(palace, x, 56 + (0 if abs(x) > 20 else 3), 8, 9.5 if abs(x) < 20 else 6.5, n_, 2.0)
     land(garden, -90, 90, -1, 80, flat0, earth, 40, 40); put(garden, 'opening_places_pool', 0, 2.5); garden.o.append(mesh([(-2.45, 2.5, .13), (2.45, 2.5, .13), (2.45, 50.5, .13), (-2.45, 50.5, .13)], [(0, 1, 2, 3)], water('poolw', ripple=.012, scale=2.2, rough=.02)))
     for e in (-1, 1):
         for j in (0, 1):
@@ -235,7 +238,7 @@ def shahi(pick):
     # the terrace before us
     near.o.append(box(30, 8, T, (0, -4.02, T / 2 - .02), mat('#8f4432', .9, 0, .2, 4))); put(near, 'opening_places_terrace', 0, 0, T)
     put(near, 'cannon_idle_0', 3.9, -3.5, T, 96, 1.0, '#a81c1a'); put(near, 'matchlockman_guard_0', -3.2, -1.3, T, 82, 1.04, '#a81c1a'); put(near, 'matchlockman_idle_0', -2.2, -1.6, T, 60, 1.04, '#a81c1a'); put(near, 'matchlockman_idle_0', 6.3, -1.4, T, 100, 1.04, '#a81c1a')
-    pole(near, -2.75, -1.3, T, 4.7, 'mewar', 1.35); pole(near, 6.9, -.9, T, 4.2, 'maratha', 1.1)
+    pole(near, -2.75, -1.3, T, 4.7, 'mewar', 1.35); pole(near, 6.9, -.9, T, 4.2, 'mewar', 1.1)
     for k in range(6): near.o.append(rod((-34 + k * 4.2, -12.5 - k * .6, T), (-34 + k * 4.2, -12.5 - k * .6, T + 9), .55, mat('#8f4432', .9)))
     warm, cool = L3('#ffcfa0', .9), L3('#b79ab0', .7); dust_card(d1, 0, 52, 120, 9, tuple(warm), tuple(cool), .28, 1.0, 3.3, -.5, sun_at=(.1, .8))
     picture('shahi', [sky, hills, far, palace, d1, garden, near], sun, dict(near=L3('#ffd09a', 1.1), away=L3('#c9a0a8', .62), thick=.0016, low=.0022, fall=8, glow=3, most=.9), dict(expose=1.05, bloom=.10, warm=.2, vivid=1.12), pick)

@@ -1,5 +1,5 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
-import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MAP_SIZE, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, armorOf } from './data.js';
+import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MAP_SIZE, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, armorOf, reachOf, volleyOf } from './data.js';
 import { MISSIONS } from './campaigns.js';
 import { LOT, stall, deal, settle, priceOf } from './market.js';
 import { GameMap, T_WATER, mulberry32 } from './map.js';
@@ -666,8 +666,14 @@ export class Game {
     if (b.def.atk) {
       b.cooldown -= dt;
       if (b.cooldown <= 0) {
-        const t = this.findEnemyNear(b, b.def.range + b.size / 2, true);
-        if (t) { this.shoot(b, t, b.def); b.cooldown = b.def.cooldown; }
+        const age = this.players[b.owner].age, far = reachOf(b.type, age) + b.size / 2, t = this.findEnemyNear(b, far, true);
+        if (t) { // the archers share the enemies among them, the nearest first
+          const n = volleyOf(b.type, age), foes = [];
+          if (n > 1) { this.forUnitsNear(b.x, b.y, far + 1, (v) => { if (v !== t && v.owner !== b.owner && !v.dead && !v.fled && Math.hypot(v.x - b.x, v.y - b.y) <= far) foes.push(v); }); foes.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y) || p.id - q.id); }
+          foes.unshift(t);
+          for (let k = 0; k < n; k++) this.shoot(b, foes[k % foes.length], b.def, k * 0.16);
+          b.cooldown = b.def.cooldown;
+        }
         else b.cooldown = 0.4;
       }
     }
@@ -725,20 +731,20 @@ export class Game {
   }
 
   // ------------------------------------------------------------ combat
-  shoot(src, t, def) {
+  shoot(src, t, def, wait = 0) { // wait: seconds until this arrow leaves
     const d = Math.hypot(t.x - src.x, t.y - src.y);
     this.projectiles.push({
       sx: src.x, sy: src.y, sz: src.kind === 'building' ? 1.6 : 0.8, x: src.x, y: src.y, z: 1,
-      tx: t.x, ty: t.y, id: t.id, t: 0, dur: Math.max(0.12, d / (def.projectile === 'ball' ? 24 : 13)), def, owner: src.owner, srcId: src.id,
+      tx: t.x, ty: t.y, id: t.id, t: -wait, dur: Math.max(0.12, d / (def.projectile === 'ball' ? 24 : 13)), def, owner: src.owner, srcId: src.id,
     });
-    this.events.push({ type: 'shoot', by: src.id, sound: def.sound, x: src.x, y: src.y, many: src.kind === 'building' });
+    if (!wait) this.events.push({ type: 'shoot', by: src.id, sound: def.sound, x: src.x, y: src.y, many: src.kind === 'building' });
   }
   updateProjectiles(dt) {
     for (const p of this.projectiles) {
       const t = this.byId.get(p.id);
       if (t && !t.dead) { p.tx = t.x; p.ty = t.y; }
       p.t += dt;
-      const k = Math.min(1, p.t / p.dur);
+      const k = Math.max(0, Math.min(1, p.t / p.dur));
       p.x = p.sx + (p.tx - p.sx) * k; p.y = p.sy + (p.ty - p.sy) * k;
       p.z = p.sz * (1 - k) + 0.5 * k + Math.sin(k * Math.PI) * Math.min(1.6, p.dur * 2.2);
       if (k < 1) continue;

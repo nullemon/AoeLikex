@@ -3,7 +3,7 @@
 // In all of them Rajputs stand on both sides, unarmed drivers and their oxen run off unharmed, and the horse Chetak carries his master home.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside } from './kit.js';
 
-const FORCE = { easy: 0.7, standard: 1, hard: 1.2 }, force = (g) => FORCE[g.difficulty] || 1;
+const FORCE = { easy: 0.7, standard: 1, hard: 1.12 }, force = (g) => FORCE[g.difficulty] || 1;
 const many = (g, n) => Math.max(1, Math.round(n * force(g)));
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), spot = (x, y) => ({ x: O + x, y: O + y });
 const slant = (s, d) => [(s + d) / 2, (s - d) / 2]; // s: down the screen, d: to the right
@@ -61,7 +61,7 @@ export const haldighati = {
   land: {
     woods: 'hills', starts: [slant(128, 4), [9, 9]], soil: [1.12, 1.12, 0.52], // yellow as turmeric, haldi, from which the place has its name
     grow: (x, y, rnd) => hillside(Math.min(plain(x, y), off(x, y, PASS) - 3.4 - bump(x, y, 4)), rnd, 0.3) || (plain(x, y) < -5 && bump(x + 90, y, 5) > 0.83 && rnd() < 0.4 ? 'tree' : null),
-    earth: (x, y) => off(x, y, PASS) < 6 || bump(x, y + 50, 6) > 0.62 || (x + y > 66 && bump(x, y, 3) > 0.35),
+    earth: (x, y) => off(x, y, PASS) < 6 || bump(x, y + 50, 6) > 0.46 || (x + y > 66 && bump(x, y, 3) > 0.35),
     keep: () => true, roads: [[slant(142, 0), slant(122, 5), slant(108, -4), slant(94, 5), slant(80, 0), [30, 32], [16, 16], [4, 6]]],
   },
   story: 'You are <b>Pratap</b>, Rana of Mewar. Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne. Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you. Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers wait among the rocks. Man Singh has more men. You have the first charge.',
@@ -174,7 +174,8 @@ const ROADS = [ // each from the edge of the land to the gate, and on into the t
 ];
 const GLADE = [48, 62], RING = [GLADE, [38, 60], [24, 56], [14, 46], [13, 30], [16, 18], [28, 10], [42, 14], [54, 13], [62, 26], [60, 42], [56, 54], GLADE];
 const CLEAR = [[GLADE, 6.5], [[14, 31], 6.5], [[44, 14], 6.5], [[59, 45], 6.5], [[14, 47], 4], [[62, 28], 4], [[27, 10], 4]];
-const open3 = (x, y) => Math.min(...ROADS.map((r) => off(x, y, r.row) - 3.3), off(x, y, RING) - 2.9, ...CLEAR.map(([[a, b], r]) => Math.hypot(x - a, y - b) - r - (bump(x, y, 3) - 0.5) * 2), Math.max(TOWN.x0 - 4 - x, x - TOWN.x1 - 5, TOWN.y0 - 4 - y, y - TOWN.y1 - 5));
+// below 0: open ground. In front of a path (down the screen) the trees stand further off, or their crowns would hide who walks on it.
+const open3 = (x, y) => Math.min(...ROADS.map((r) => Math.min(off(x, y, r.row) - 3, off(x - 2.4, y - 2.4, r.row) - 2.2, off(x - 4, y - 4, r.row) - 1.6)), off(x, y, RING) - 2.6, off(x - 2, y - 2, RING) - 1.8, ...CLEAR.map(([[a, b], r]) => Math.hypot(x - a, y - b) - r - (bump(x, y, 3) - 0.5) * 2), Math.max(TOWN.x0 - 4 - x, x - TOWN.x1 - 5, TOWN.y0 - 4 - y, y - TOWN.y1 - 5));
 const ORDER = [2, 0, 1, 2, 1, 0], GRAIN = { easy: 0.23, standard: 0.20, hard: 0.185 }, THROUGH = 8; // part of the store eaten in a second, in hundredths
 
 export const gogunda = {
@@ -433,7 +434,7 @@ export const dewair = {
     // the last act: horsemen from the plain, the more of them the more fires they have seen
     if (T.at === 4 && !T.hold) { T.hold = g.time + DUSK; T.lit = T.posts.filter((p) => g.byId.get(p.fire).lit).length; T.wave = 0; say(g, T.lit ? `All four posts are yours. But ${T.lit === 1 ? 'one fire was' : `${T.lit} fires were`} seen on the plain, and horsemen are coming. Hold the last post until evening!` : 'All four posts are yours, and nobody has seen a fire. Only a small troop comes to look. Hold the last post until evening!'); }
     if (T.hold && T.wave < 4 && g.time > T.hold - DUSK + 25 + T.wave * 80) {
-      const [x, y] = VALLEY[13], n = 5 + T.wave * 2 + T.lit * 2; T.wave++; ping(g, spot(x, y));
+      const [x, y] = VALLEY[13], n = 4 + T.wave * 2 + T.lit * 2; T.wave++; ping(g, spot(x, y));
       for (const [type, share] of [['mughalhorse', 0.6], ['mughalbow', 0.4]]) for (const u of put(g, type, 1, O + x, O + y, many(g, n * share), 3)) u.at = 4;
     }
     if (!P || !A) { T.end = P ? 'prince' : 'fallen'; g.over = 'defeat'; } else if (T.hold && ((T.wave === 4 && !foes.some((u) => u.at === 4)) || (g.time > T.hold && near(g, 0, spot(...POSTS[3]), 14).length))) g.over = 'victory';

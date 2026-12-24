@@ -225,12 +225,12 @@ COW_DRINK_PLAY = (0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,  0, 0, 1, 0, 2
 # lying down: first the knees, then the quarters; then it rests on its breast and one hip, the forelegs folded under it, both hind legs out to one side, and chews.
 # Getting up is the same backwards, quarters first, as all cattle do.
 UNDER = dict(FL=[28, -62, 85, -96, -112], FR=[30, -58, 82, -94, -110], RL=[42, -68, 80, 74], RR=[56, -74, 84, 80])
-LAID = dict(z=-.46, pitch=1.5, roll=9, bend=5, neck=1, arch=4, head=1, push=(.075, .075, .02, .02), spread=(3, 5, 42, -26), limp=1, tails=[(4, 14, 0), (8, 10, 0), (28, -30, 0), (30, -40, 0)], **UNDER)
+LAID = dict(z=-.46, pitch=1.5, roll=9, bend=5, neck=1, arch=4, head=1, push=(.075, .075, .02, .02), spread=(3, 5, 34, -26), limp=1, tails=[(4, 14, 0), (8, 10, 0), (28, -30, 0), (30, -40, 0)], **UNDER)
 def L_(**k): return P(**{**LAID, **k})
 KNEEL = P(z=-.165, x=.0, pitch=-13, chest=-4, bend=5, neck=8, head=0, FL=[34, -34, 40, -84, -100], FR=[36, -40, 47, -80, -98], RL=(.03, 0, 0, 0), RR=(.10, 0, 0, 0), swish=8, push=(.03, .03, 0, 0), ears=(14, 14))
 SINK = P(z=-.385, x=.0, pitch=-4, roll=4, bend=9, neck=5, head=0, FL=[30, -58, 80, -94, -110], FR=[32, -55, 78, -92, -108], RL=(.17, 0, 4, .9), RR=(.25, 0, 4, .9), push=(.06, .06, 0, 0), spread=(3, 5, 12, -4), swish=8, ears=(16, 16))
 # 0 at rest; 1, 2 chewing; 3, 4 looks round; 5 ear; 6 asleep with the head laid back along the flank; 7 half way there; 8, 9 going down
-COW_LIE = [L_(), L_(jaw=(9, 5)), L_(jaw=(-8, 9)), L_(side=26, neck=3), L_(side=-40, neck=3), L_(ears=(48, 0), earturn=(20, 0), tilt=4), L_(side=128, neck=-52, arch=14, head=-26, ears=(26, 26)), L_(side=70, neck=-18, arch=8, head=-10, ears=(16, 16)), KNEEL, SINK]
+COW_LIE = [L_(), L_(jaw=(9, 5)), L_(jaw=(-8, 9)), L_(side=26, neck=3), L_(side=-40, neck=3), L_(ears=(48, 0), earturn=(20, 0), tilt=4), L_(side=115, neck=-110, arch=0, head=-35, ears=(26, 26)), L_(side=66, neck=-45, arch=4, head=-12, ears=(16, 16)), KNEEL, SINK]
 COW_LIE_PLAY = (0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 5, 0,  0, 1, 2, 2, 1, 5, 2, 5, 1, 2, 2, 1, 2, 2, 1, 0,  0, 3, 3, 3, 3, 3, 3, 0, 0, 4, 4, 4, 4, 5, 0, 0,  0, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 0)
 
 

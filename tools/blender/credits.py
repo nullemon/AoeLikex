@@ -78,11 +78,13 @@ def castle(k):
     mer = lambda x, y, z: s.part([(x - 5, y), (x - 5, y + 9), (x, y + 15), (x + 5, y + 9), (x + 5, y)], 9, 3, z, 0)
     for i in range(16): mer(-101 + i * 13.5, 78, -10)
     for a in (-1, 1):
-        t = s.part([(a * 78 - 17, 0), (a * 78 - 14, 96), (a * 78 + 14, 96), (a * 78 + 17, 0)], 22, 14, -8, 0); [s.nick([(a * 78 - 17, y), (a * 78, y - 3), (a * 78 + 17, y)], 1.2, 2.2, t, 0) for y in (30, 62)]; [mer(a * 78 + d, 96, -2) for d in (-10, 0, 10)]
+        t = s.part([(a * 78 - 17, 0), (a * 78 - 14, 96), (a * 78 + 14, 96), (a * 78 + 17, 0)], 22, 14, -8, 0); [s.nick([(a * 78 - 17, y), (a * 78, y - 3), (a * 78 + 17, y)], 1.2, 2.2, t, 0) for y in (30, 62)]; s.limb([(a * 78 - 17, 97), (a * 78 + 17, 97)], 3, 6, 6, 0, 0)
     g = s.part([(-40, 0), (-40, 112), (40, 112), (40, 0)], 18, 4, -4, 0); s.limb([(-42, 112), (42, 112)], 5, 9, 4, 0, 0); arch_ = lambda f: [(-24 * f, 0)] + [(q * -24 * f * math.cos(t), 44 * f + q * 36 * f * math.sin(t)) for t in np.linspace(0, math.pi, 61) for q in [.86 + .14 * abs(math.sin(2.5 * t)) ** .7]] + [(24 * f, 0)]
     s.limb(arch_(1.22), 3, 5, 10, 0, 0, GILD); d = s.poly(s.P(arch_(1.)), 0); s.flat(d, -22); [s.lotus(*s.P([(a * 32, 92)])[0], 5 * k, 14, 8, 4) for a in (-1, 1)]
-    for x, y, q in ((-28, 114, .8), (28, 114, .8), (0, 114, 1.25)):      # kiosks: slim posts, a wide eave, a ribbed dome with a finial
+    for x, y, q in ((-78, 98, .95), (78, 98, .95)):      # a kiosk on each tower: slim posts, a wide eave, a ribbed dome with a finial
         [s.limb([(x + e * 9 * q, y), (x + e * 9 * q, y + 15 * q)], 2, 4, 2, 0, 0) for e in (-1, 0, 1)]; s.part([(x - 16 * q, y + 14 * q), (x - 11 * q, y + 20 * q), (x + 11 * q, y + 20 * q), (x + 16 * q, y + 14 * q)], 8, 3, 4, 0); m = s.part([(x - 11 * q, y + 20 * q), (x - 12 * q, y + 27 * q), (x - 7 * q, y + 34 * q), (x, y + 38 * q), (x + 7 * q, y + 34 * q), (x + 12 * q, y + 27 * q), (x + 11 * q, y + 20 * q)], 14, 8, 2, 2); [s.nick([(x + e * 6 * q, y + 21 * q), (x + e * 6 * q, y + 29 * q), (x, y + 37 * q)], .8, 1.6, m) for e in (-1, 0, 1)]; s.limb([(x, y + 37 * q), (x, y + 44 * q)], 1.6, 4, 8, 0, 0, GILD)
+    [s.limb([(x, 114), (x, 131)], 2.2, 5, 2, 0, 0) for x in (-34, -20, -7, 7, 20, 34)]; top = lambda x: 146 - 14 * (x / 42) ** 2; xs = np.linspace(-42, 42, 25)      # over the gate a pillared hall under a long curved roof, as on the palaces of the time
+    m = s.part([(x, top(x) - 13) for x in xs] + [(x * .8, top(x) + 4) for x in xs[::-1]], 13, 6, 2, 0); [s.nick([(x, top(x) - 12), (x * .82, top(x) + 3)], .8, 1.8, m) for x in np.linspace(-37, 37, 14)]; s.limb([(x * .8, top(x) + 5) for x in xs], 2.4, 6, 9, 0, 0, GILD); [s.ball(x, top(x * 1.25) + 9, 2.6, 6, 9, 3.6, GILD) for x in (-18, 0, 18)]
     return s
 
 
@@ -128,9 +130,9 @@ def line(s, t, z, y):
 
 def name(w):
     """The owner's name in gilt stone letters on a clear ground, to be laid over the river by night; w picture pixels wide."""
-    h = w * 44 // 100; grand(w, h, int(os.environ.get('SAMPLES', 32)), clear=True); s = bpy.context.scene; d = Slab(900, 396, seed=9); m = line(d, OWNER, 400, 300); n1 = .5 + .5 * np.clip(d.noise(4, seed=9), -1, 1); d.H = d.H + .5 * d.noise(2.4, seed=5) * m; g = np.zeros(m.shape + (3,)) + np.array(lin('#e6ae45')) * (.72 + .4 * n1)[..., None]
+    h = w * 44 // 100; grand(w, h, int(os.environ.get('SAMPLES', 32)), clear=True); s = bpy.context.scene; d = Slab(900, 396, seed=9); m = line(d, OWNER, 400, 300); n1 = .5 + .5 * np.clip(d.noise(4, seed=9), -1, 1); d.H = d.H + .15 * d.noise(4, seed=5) * m; g = np.zeros(m.shape + (3,)) + np.array(lin('#e6ae45')) * (.72 + .4 * n1)[..., None]
     surface(d.x / 100, -d.H / 100, (396 - d.y) / 100, weathered('gilt', '#ffffff', '#3a1c0c', '#ffe0a0', 1.2, .42, .2, True, 0, .2), g, keep=m); c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = 9; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; o.location = (4.5, -9, 1.98); o.rotation_euler = (R(90), 0, 0)
-    for at, e, col in (((-.7, -.8, 1.1), 3.6, '#ffc98a'), ((.9, -.6, .5), .8, '#8fa8dc')): l = bpy.data.lights.new('k', 'SUN'); l.energy, l.color, l.angle = e, lin(col), R(5); o = bpy.data.objects.new('k', l); s.collection.objects.link(o); o.rotation_euler = Vector(at).to_track_quat('Z', 'Y').to_euler()
+    for at, e, col in (((-.5, -1., 1.), 5.5, '#ffd9a0'), ((.9, -.6, .3), 1.5, '#a9bce4')): l = bpy.data.lights.new('k', 'SUN'); l.energy, l.color, l.angle = e, lin(col), R(5); o = bpy.data.objects.new('k', l); s.collection.objects.link(o); o.rotation_euler = Vector(at).to_track_quat('Z', 'Y').to_euler()
 
 
 def words(n):
@@ -146,7 +148,7 @@ def words(n):
     if first:                                       # a lotus above the name and one below, with leaves to both sides
         for yy, k in ((lines[0] - 215, 1.), (lines[1] + 190, .8)): lotus(s, w / 2, yy, 74 * k, 2, 16, 12); lotus(s, w / 2, yy, 34 * k, 10, 8, 8); [leafy(s, w / 2 + e * (92 + 78 * j) * k, yy + (14 + 7 * j) * k, 90 - e * (78 - 8 * j), (104 - 16 * j) * k, 30 * k, 11, 2, e * -10) for e in (-1, 1) for j in range(3)]
     dark = face & ~mask & (s.H < 1.5); e = np.minimum(np.minimum(s.x, w - s.x), np.minimum(s.y, h - s.y)); s.H = np.where(e < 30, 26 - 6 * np.abs(e - 15) / 15, s.H); s.H = np.where((e >= 30) & (e < 34), 12, s.H); C0 = s.C.copy(); dress(s, 4, face=dark, paint=.3, gild=1.5, amp=.4, deep=(-24., 34.))
-    n1 = .5 + .5 * np.clip(s.noise(3, seed=9), -1, 1); low_ = s.y[mask] > lines[0] + 30; gold = np.where((low_ & (not first))[:, None], np.array(lin('#e9d3a8'))[None], np.array(lin('#e6ae45'))[None]) * (.72 + .4 * n1[mask])[:, None]; s.C[mask] = gold; s.C[dark] *= 1.25; return s
+    n1 = .5 + .5 * np.clip(s.noise(3, seed=9), -1, 1); low_ = s.y[mask] > lines[0] + 30; gold = np.where((low_ & (not first))[:, None], np.array(lin('#e9d3a8'))[None], np.array(lin('#ffc65c'))[None]) * (.72 + .4 * n1[mask])[:, None]; s.C[mask] = gold; s.C[dark] *= 1.25; return s
 
 
 # ------------------------------------------------------------------ the wall
