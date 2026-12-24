@@ -1,3 +1,4 @@
+mkdir -p render-out/towermen && for d in 4 5 6 7; do python3 tools/blender/tower_men.py render-out/towermen men:2:$d || exit 1; done
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:0
 python3 tools/blender/pixel_art.py render-out/r horseman:3
