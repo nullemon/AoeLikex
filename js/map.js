@@ -20,6 +20,7 @@ export class GameMap {
     this.variant = new Uint8Array(n);
     this.block = new Uint8Array(n); // number of blockers on the tile
     this.occ = new Int32Array(n); // entity id standing on the tile (building or node), 0 if none
+    this.side = new Uint8Array(n); // whose building blocks the tile: owner + 1, and 4 more where it is a gate its owner can walk through
     // A* scratch
     this._g = new Float32Array(n);
     this._parent = new Int32Array(n);
@@ -33,12 +34,13 @@ export class GameMap {
 
   idx(i, j) { return j * this.size + i; }
   inside(i, j) { return i >= 0 && j >= 0 && i < this.size && j < this.size; }
-  passable(i, j) {
+  // who: the side that wants to pass; its own gates are open to it
+  passable(i, j, who = -1) {
     if (i < 0 || j < 0 || i >= this.size || j >= this.size) return false;
     const k = j * this.size + i;
-    return this.terrain[k] !== T_WATER && this.block[k] === 0;
+    return this.terrain[k] !== T_WATER && (this.block[k] === 0 || this.side[k] === who + 5);
   }
-  passableAt(x, y) { return this.passable(Math.floor(x), Math.floor(y)); }
+  passableAt(x, y, who) { return this.passable(Math.floor(x), Math.floor(y), who); }
 
   generate(seed) {
     const N = this.size, rnd = mulberry32(seed);
@@ -50,7 +52,9 @@ export class GameMap {
       const centre = 2.2 * Math.sin(w * 0.13) + 1.2 * Math.sin(w * 0.31 + 1);
       const off = Math.abs(d - centre);
       this.variant[k] = Math.floor(rnd() * 256);
-      if (off <= 2.1) {
+      if (this.land.dry && off <= 3.2) { // the bed of a stream that has no water in this season
+        this.terrain[k] = T_DIRT;
+      } else if (off <= 2.1) {
         const nearFord = fords.some((f) => Math.abs(w - f) <= 3);
         this.terrain[k] = nearFord ? T_FORD : T_WATER;
         used[k] = 1;
@@ -154,8 +158,8 @@ export class GameMap {
   }
 
   // Nearest passable tile to (i, j), searching outward in rings.
-  nearestPassable(i, j, maxR = 12) {
-    if (this.passable(i, j)) return [i, j];
+  nearestPassable(i, j, maxR = 12, who = -1) {
+    if (this.passable(i, j, who)) return [i, j];
     for (let r = 1; r <= maxR; r++) {
       let best = null, bd = 1e9;
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
@@ -170,37 +174,40 @@ export class GameMap {
     return null;
   }
 
-  lineClear(x0, y0, x1, y1) {
+  lineClear(x0, y0, x1, y1, who) {
     const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
     const steps = Math.ceil(len / 0.2);
     for (let s = 1; s < steps; s++) {
       const t = s / steps, x = x0 + dx * t, y = y0 + dy * t;
       // check a small cross so paths do not shave building corners
-      if (!this.passableAt(x, y) || !this.passableAt(x + 0.22, y) || !this.passableAt(x - 0.22, y) ||
-          !this.passableAt(x, y + 0.22) || !this.passableAt(x, y - 0.22)) return false;
+      if (!this.passableAt(x, y, who) || !this.passableAt(x + 0.22, y, who) || !this.passableAt(x - 0.22, y, who) ||
+          !this.passableAt(x, y + 0.22, who) || !this.passableAt(x, y - 0.22, who)) return false;
     }
     return true;
   }
 
   // A* from world point (sx, sy). Goal is either a world point {x, y} or a rectangle
-  // {tx, ty, size} (stop on any passable tile touching it). Returns a list of waypoints.
-  findPath(sx, sy, goal) {
-    const N = this.size;
+  // {tx, ty, size} (stop on any passable tile touching it). Returns a list of waypoints; this.reached tells whether they lead all the way.
+  // breach: may go through the other side's buildings; returns the id of the first one in the way instead, or 0.
+  findPath(sx, sy, goal, who = -1, breach = false) {
+    const N = this.size, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 3) !== who + 1;
+    const open = (i, j) => this.passable(i, j, who) || (breach && this.inside(i, j) && foe(j * N + i));
     let si = Math.floor(sx), sj = Math.floor(sy);
-    if (!this.passable(si, sj)) {
-      const p = this.nearestPassable(si, sj, 4);
+    this.reached = false;
+    if (!this.passable(si, sj, who)) {
+      const p = this.nearestPassable(si, sj, 4, who);
       if (!p) return [];
       [si, sj] = p;
     }
     let rx0, ry0, rx1, ry1, exact = null;
     if (goal.size !== undefined) {
-      rx0 = goal.tx - 1; ry0 = goal.ty - 1; rx1 = goal.tx + goal.size; ry1 = goal.ty + goal.size;
+      rx0 = goal.tx - 1; ry0 = goal.ty - 1; rx1 = goal.tx + (goal.w || goal.size); ry1 = goal.ty + (goal.h || goal.size);
       if (goal.walkable) { rx0 = rx1 = Math.floor(goal.tx + goal.size / 2); ry0 = ry1 = Math.floor(goal.ty + goal.size / 2); }
     } else {
       let gi = Math.floor(goal.x), gj = Math.floor(goal.y);
       exact = { x: goal.x, y: goal.y };
-      if (!this.passable(gi, gj)) {
-        const p = this.nearestPassable(gi, gj);
+      if (!this.passable(gi, gj, who)) {
+        const p = this.nearestPassable(gi, gj, 12, who);
         if (!p) return [];
         [gi, gj] = p; exact = { x: gi + 0.5, y: gj + 0.5 };
       }
@@ -252,16 +259,22 @@ export class GameMap {
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         if (!di && !dj) continue;
         const ni = i + di, nj = j + dj;
-        if (!this.passable(ni, nj)) continue;
-        if (di && dj && (!this.passable(i + di, j) || !this.passable(i, j + dj))) continue;
+        if (!open(ni, nj)) continue;
+        if (di && dj && (!open(i + di, j) || !open(i, j + dj))) continue;
         const nk = nj * N + ni;
         if (closed[nk] === run) continue;
-        const ng = g[k] + (di && dj ? 1.414 : 1);
+        const ng = g[k] + (di && dj ? 1.414 : 1) + (breach && !this.passable(ni, nj, who) ? 8 : 0);
         if (stamp[nk] !== run || ng < g[nk]) {
           g[nk] = ng; parent[nk] = k; stamp[nk] = run;
           push(nk, ng + h(ni, nj));
         }
       }
+    }
+    this.reached = found >= 0;
+    if (breach) {
+      let first = 0;
+      if (found >= 0) for (let k = found; k !== -1; k = parent[k]) if (!this.passable(k % N, Math.floor(k / N), who)) first = this.occ[k];
+      return first;
     }
     const end = found >= 0 ? found : bestK;
     const pts = [];
@@ -274,7 +287,7 @@ export class GameMap {
     while (n < pts.length) {
       let far = n;
       for (let m = Math.min(pts.length - 1, n + 14); m > n; m--) {
-        if (this.lineClear(ax, ay, pts[m].x, pts[m].y)) { far = m; break; }
+        if (this.lineClear(ax, ay, pts[m].x, pts[m].y, who)) { far = m; break; }
       }
       out.push(pts[far]); ax = pts[far].x; ay = pts[far].y; n = far + 1;
     }

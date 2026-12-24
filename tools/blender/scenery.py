@@ -14,7 +14,7 @@ def shade(c, k): return [x * k for x in c]
 SUN, EYE = Vector((-.233, -.50, .833)), Vector((.612, -.612, .5))
 
 
-def foliage(clumps, greens, L=.075, wide=.5, blades=7, dens=1., droop=.35, floor=-.75, tint=1., core=.50, ragged=.16, warm='#a8b83a', cool='#1f4a1c', under='#1c3010', hang=0.):
+def foliage(clumps, greens, L=.075, wide=.5, blades=7, dens=1., droop=.35, floor=-.75, tint=1., core=.50, ragged=.16, warm='#a8b83a', cool='#1f4a1c', under='#1c3010', hang=0., heart=False):
     """Loose sprigs of small leaves around a set of balls (x, y, z, r[, flatness]).
     Every leaf is shaded as part of its leaf mass and of the whole crown, so the masses read as light tops and dark hollows."""
     V, F, C, N = [], [], [], []; tones = [lin(g) for g in greens]; warm, cool = lin(warm), lin(cool); dark = mat(under, 1, noise=.6, scale=9)
@@ -40,7 +40,7 @@ def foliage(clumps, greens, L=.075, wide=.5, blades=7, dens=1., droop=.35, floor
                 b0 = 6.283 * k / blades + rnd.uniform(-.4, .4); o = (out * rnd.uniform(.1, .9) + t1 * math.cos(b0) + t2 * math.sin(b0) - UP * droop).normalized(); ln = L * rnd.uniform(.75, 1.25); st = p + out * ln * rnd.uniform(-.7, .5) + o * ln * .12
                 fc = nr * .7 + EYE * .5 + SUN * .7 + Vector([rnd.uniform(-.5, .5) for _ in range(3)]); sd = o.cross(fc)
                 if sd.length < .01: continue
-                sd = sd.normalized() * ln * wide * .5; i0 = len(V); V += [st, st + o * ln * .45 + sd, st + o * ln, st + o * ln * .45 - sd]; N += [nr] * 4
+                sd = sd.normalized() * ln * wide * .5; i0 = len(V); w_ = .30 if heart else .45; V += [st + o * ln * (.10 if heart else 0), st + o * ln * w_ + sd, st + o * ln * (1.25 if heart else 1), st + o * ln * w_ - sd]; N += [nr] * 4
                 F.append((i0, i0 + 1, i0 + 2, i0 + 3) if sd.cross(o).dot(EYE) > 0 else (i0 + 3, i0 + 2, i0 + 1, i0)); g = lit * rnd.uniform(.86, 1.14); C += [shade(tone, g * .72), shade(tone, g), shade(tone, g * 1.18), shade(tone, g)]
     ob = mesh(V, F, mat('#ffffff', .75, vcol=True), cols=C); ob.data.normals_split_custom_set_from_vertices(N); return ob
 
@@ -160,6 +160,119 @@ def bush():
     for k in range(3): fruits(ripe, ['#f07a18', '#f49a22', '#e25a14'], .040, 3, 70, 1.05, 0, -.35, .75, .6)
 
 
+# ------------------------------------------------------------------ more trees of India
+def bamboo(n=30, tall=2.75):
+    """A dense clump of thorny bamboo: many jointed canes from one foot, bending outwards under feathery leaves."""
+    canes = [mat(c, .5, noise=.25, scale=14, grain=(1, 1, .4)) for c in ('#93a248', '#a5a950', '#7c9040', '#b5a655')]; knot = mat('#5b5a2c', .8); cl = []
+    for k in range(n):
+        q = math.sqrt((k + .5) / n); a = k * 2.39996 + rnd.uniform(-.2, .2); c, s = math.cos(a), math.sin(a); h = tall * (1.06 - .36 * q * q) * rnd.uniform(.86, 1.05); r0 = .27 * q; o = (.16 + .62 * q) * rnd.uniform(.8, 1.2)
+        P = [Vector((c * (r0 + o * t ** 2.2), s * (r0 + o * t ** 2.2), h * (t - .13 * q * t ** 4))) for t in [i / 11 for i in range(12)]]
+        w = rnd.uniform(.026, .036); m = canes[k % 4]; tube([tuple(p) for p in P], [w * (1 - .75 * i / 11) for i in range(12)], m, seg=6)
+        for i in range(1, 8): d = (P[i + 1] - P[i]).normalized() * .010; rod(P[i] - d, P[i] + d, w * (1 - .75 * i / 11) * 1.28, knot, seg=6)
+        for i in (6, 8, 9, 10, 11):
+            if rnd.random() < .84: p = P[i]; cl.append((p.x + c * .05 + rnd.uniform(-.08, .08), p.y + s * .05 + rnd.uniform(-.08, .08), p.z - .03, rnd.uniform(.13, .20), .75))
+    foliage(cl, ['#7d9c3c', '#8eac48', '#6a8a34', '#a0b454'], L=.115, wide=.17, blades=6, dens=.62, droop=.85, floor=-.9, tint=1.02, core=0, ragged=.3, warm='#c2bc5c', cool='#38602a', under='#3a5220', hang=.4)
+    for k in range(9): a = k * .7; q = rnd.uniform(.28, .42); rod((q * math.cos(a), q * math.sin(a), 0), (q * 1.1 * math.cos(a), q * 1.1 * math.sin(a), rnd.uniform(.12, .5)), .03, mat('#a48b58', .8), r2=.012, seg=6)      # young shoots
+
+
+def plinth(r=.62, h=.20):
+    """The brick seat that villages build around an old tree: worn courses, trodden earth on top."""
+    cols = [mat(c, .95, noise=.3, scale=14, bump=.6) for c in ('#8f5f48', '#9c6d50', '#80503a', '#a07c60', '#77604c')]; core = mat('#4a3626', 1); n = 26
+    V = [(r * .95 * math.cos(6.2832 * k / 40), r * .95 * math.sin(6.2832 * k / 40), z) for z in (0, h - .02) for k in range(40)]; mesh(V, [(k, (k + 1) % 40, 40 + (k + 1) % 40, 40 + k) for k in range(40)] + [tuple(range(40, 80))], core)
+    for c in range(3):
+        for k in range(n):
+            if c == 2 and rnd.random() < .05: continue
+            a = 6.2832 * (k + .5 * (c % 2)) / n; box(.13, 6.2832 * r / n * .93, h / 3 * .90, ((r - .05) * math.cos(a), (r - .05) * math.sin(a), h * (c + .5) / 3), rnd.choice(cols), rot=(0, 0, math.degrees(a)), jitter=.006)
+    ball(r * .90, mat('#8d6c48', 1, noise=.4, scale=9, bump=.8), None, (0, 0, h - .02), (1, 1, .07), seg=30)
+
+
+def peepal():
+    """An old sacred fig on its brick seat: pale fluted trunk, open crown, heart leaves with a light flutter."""
+    plinth(); m = bark('#a89a82', .4)
+    for k in range(7): a = k * .9; limb([(.17 * math.cos(a), .17 * math.sin(a), .16), (.10 * math.cos(a), .10 * math.sin(a), .55), (.07 * math.cos(a + .5), .07 * math.sin(a + .5), 1.0), (.10 * math.cos(a + .8), .10 * math.sin(a + .8), 1.4)], .10, .06, m)
+    roots(m, .2, 8, .40, .34)
+    cl = jit([(0, 0, 2.86, .36, .85), (.36, -.30, 2.60, .34, .8), (-.40, -.24, 2.66, .35, .8), (.32, .38, 2.62, .34, .8), (-.36, .36, 2.62, .34, .8), (.04, -.66, 2.22, .31, .75), (.72, .04, 2.20, .32, .75), (-.76, .02, 2.24, .32, .75), (.04, .70, 2.22, .31, .75),
+              (.60, -.54, 1.88, .27, .7), (-.60, -.56, 1.86, .27, .7), (.62, .58, 1.86, .26, .7), (-.62, .58, 1.86, .26, .7), (.14, -.86, 1.66, .18, .7), (-.92, -.18, 1.72, .19, .7), (.92, .20, 1.70, .19, .7)], .04)
+    for x, y, z, r, f in cl: limb([(x * .06, y * .06, 1.05), (x * .45, y * .45, z - .5), (x * .92, y * .92, z - .06)], .075, .022, m, 4)
+    foliage(cl, ['#66893a', '#749642', '#557632', '#84a24c'], L=.085, wide=.80, blades=5, dens=1.15, droop=.9, tint=.98, warm='#aab45a', cool='#28502c', hang=.4, heart=True)
+    new = mat('#b5653c', .7)      # a few copper-red young leaves at the tips
+    for k in range(20): x, y, z, r, f = rnd.choice(cl); a = R(-45 + rnd.uniform(-70, 70)); ball(.030, new, None, (x + r * 1.04 * math.cos(a), y + r * 1.04 * math.sin(a), z + r * rnd.uniform(-.1, .6)), (1, 1, .5), seg=6)
+
+
+def neem():
+    """Round airy crown of feathery narrow leaves on a short dark trunk that forks early."""
+    m = bark('#6e5f50', .55); limb([(0, 0, 0), (.02, .01, .4), (0, 0, .85)], .125, .10, m); roots(m, .13, 7, .30, .13)
+    cl = jit([(0, 0, 2.52, .33, .9), (.32, -.28, 2.34, .30, .85), (-.36, -.22, 2.38, .31, .85), (.30, .34, 2.34, .30, .85), (-.32, .34, 2.36, .30, .85), (.02, -.56, 2.00, .28, .8), (.60, .02, 1.98, .29, .8), (-.64, .02, 2.02, .29, .8), (.02, .60, 2.00, .28, .8),
+              (.46, -.44, 1.66, .24, .75), (-.48, -.46, 1.64, .24, .75), (.48, .48, 1.64, .23, .75), (-.48, .48, 1.64, .23, .75), (.0, 0, 2.1, .3, .8), (.68, -.18, 1.58, .15, .75), (-.70, -.16, 1.60, .15, .75)])
+    for x, y, z, r, f in cl: limb([(0, 0, .72), (x * .42, y * .42, z - .55), (x * .92, y * .92, z - .05)], .060, .018, m, 4)
+    foliage(cl, ['#5d8a3a', '#6d9a44', '#4d7a34', '#80a84e'], L=.100, wide=.20, blades=9, dens=.80, droop=.55, tint=1.05, core=.3, ragged=.24, warm='#aab85a', cool='#24502c')
+    fruits(cl[1:11], ['#c9c25a', '#b5b84c'], .020, 4, 70, 1.3, .03, -.5, .3, .4)
+
+
+def palash():
+    """Flame of the forest: a small crooked tree, nearly leafless, on fire with orange claw-shaped flowers."""
+    m = bark('#7d6d5c', .55); limb([(0, 0, 0), (.05, -.03, .3), (-.02, .03, .65), (.03, 0, 1.0)], .115, .08, m); roots(m, .12, 6, .27, .12); tips = []
+    for k in range(12):
+        a = k * 2.4; q = .74 * math.sqrt((k + .4) / 12); h = 1.62 + .80 * (1 - q) + rnd.uniform(-.12, .18); c, s = math.cos(a), math.sin(a); p = (c * q * .5 + rnd.uniform(-.06, .06), s * q * .5 + rnd.uniform(-.06, .06), .62 + h * .36); limb([(0, 0, .72 + .03 * k), p, (c * q * .86, s * q * .86, h - .14), (c * q, s * q, h)], .048, .014, m, 4)
+        for j in range(4): b = a + (j - 1.5) * .7; e = (c * q + math.cos(b) * .20, s * q + math.sin(b) * .20, h + rnd.uniform(-.08, .20)); limb([(c * q * .8, s * q * .8, h - .18), (c * q + math.cos(b) * .08, s * q + math.sin(b) * .08, h), e], .018, .008, m, 3, 6); tips.append(e)
+    cl = [(x, y, z, rnd.uniform(.115, .165), .8) for x, y, z in tips]
+    foliage(cl, ['#d8662a', '#e27a34', '#c4501e', '#e89048'], L=.062, wide=.62, blades=6, dens=.95, droop=.1, tint=1.0, core=0, ragged=.3, warm='#f0b060', cool='#8a3014', under='#7a2c14')
+    foliage([(x * .92, y * .92, z - .10, .11, .7) for x, y, z in tips[::4]], ['#7f8c44', '#909a50'], L=.09, wide=.8, blades=4, dens=.7, core=0, warm='#b0a858', cool='#4a5a2c')
+    for k in range(24): a, q = rnd.uniform(0, 6.28), rnd.uniform(.12, .74); ball(.024, mat(('#cf6428', '#b8501e')[k % 2], .8), None, (q * math.cos(a), q * math.sin(a), .010), (1.3, .8, .4), seg=6)      # fallen flowers
+
+
+def fronds(top, fans, ln, leaf, tones, dry, sag=.55, n=20, stalk='#8a8a4c', wide=.028, vee=.35):
+    """Feather leaves of a palm: arching stalks with a comb of narrow leaflets on both sides."""
+    V, F, C = [], [], []; tones = [lin(c) for c in tones]; dry = [lin(c) for c in dry]; st, sd_ = mat(stalk, .7), mat('#94744a', .9)
+    for a, e in fans:
+        old = e < -25; e = R(e + rnd.uniform(-5, 5)); a += rnd.uniform(-.15, .15); H = Vector((math.cos(a), math.sin(a), 0)); L = ln * rnd.uniform(.88, 1.1) * (.72 if old else 1); g = sag * rnd.uniform(.8, 1.2) * (.4 if old else 1); side = Vector((-H.y, H.x, 0))
+        P = lambda t: top + H * (L * math.cos(e) * t) + UP * (L * (math.sin(e) * t - g * t * t)); pts = [P(i / 8) for i in range(9)]; tube([tuple(p) for p in pts], [.019 * (1 - .8 * i / 8) for i in range(9)], sd_ if old else st, seg=5); tone = rnd.choice(dry if old else tones)
+        for i in range(n):
+            t = .16 + .84 * (i + .5) / n; p = P(t); fw = (P(min(1, t + .04)) - P(t - .04)).normalized(); up = side.cross(fw).normalized(); up = up if up.z > 0 else -up; w = leaf * math.sin(math.pi * min(1, .18 + t * .80)) ** .7 * rnd.uniform(.85, 1.12)
+            for s in (-1, 1):
+                d = (side * s * .80 + fw * .55 + up * vee - UP * (.35 * t + (.5 if old else 0))).normalized(); q = p + d * w - UP * w * .22; mid_ = p + d * w * .5 + up * .01; b = fw * wide; i0 = len(V); V += [p - b * .5, mid_ - b, q, mid_ + b, p + b * .5]; F.append((i0, i0 + 1, i0 + 2, i0 + 3, i0 + 4))
+                nr = up * .8 + side * s * -.3; lit = (.50 + .62 * max(0, nr.normalized().dot(SUN)) + .10 * t) * rnd.uniform(.80, 1.16) * (.85 if e < 0 else 1); C += [shade(tone, lit * k) for k in (.6, .85, 1.3, 1.05, .7)]
+    mesh(V, F, mat('#ffffff', .55, vcol=True), cols=C, smooth=False)
+
+
+def datepalm():
+    """Wild date palm: rough trunk studded with old leaf bases, a dense grey-green ball of a crown, strings of orange fruit."""
+    q = spline([(0, 0, 0), (-.02, .01, .6), (.03, 0, 1.3), (.06, .01, 1.9)], 10); m = mat('#6f5c44', .95, noise=.4, scale=16, bump=.8); base = [mat(c, .95) for c in ('#8d7452', '#7b6446', '#5f4b34')]; roots(m, .13, 9, .22, .07)
+    tube([tuple(p) for p in q], .105, m, seg=12); z = .10; k = 0
+    while z < 1.86:           # the stumps of old leaves wind up the trunk
+        a = k * 2.39996; t = z / 1.9 * (len(q) - 1); c = q[int(t)]; d = Vector((math.cos(a), math.sin(a), 0)); p = Vector((c[0], c[1], z)); rod(p + d * .085, p + d * .155 + UP * .075, .034, base[k % 3], r2=.022, seg=5); z += .0165; k += 1
+    top = Vector((.06, .01, 1.94)); fans = [(k * 2.39996, e) for k, e in enumerate((84, 74, 70, 64, 60, 54, 50, 46, 44, 40, 36, 32, 30, 26, 24, 20, 16, 14, 10, 6, 4, 0, -4, -8, -10, -14, -18, -40, -52, -46, -60, -56))]
+    fronds(top, fans, .92, .20, ('#6c8a52', '#7b9860', '#5d7a48', '#8aa268'), ('#b09058', '#9a7c4a', '#c0a26a'), sag=.42, n=22, wide=.016, vee=.55); ball(.13, mat('#6a5232', 1), None, top)
+    nut = [mat(c, .5) for c in ('#d08a30', '#c07428', '#dda244')]
+    for a in (-70, -30, 15, -115):
+        d = Vector((math.cos(R(a)), math.sin(R(a)), 0)); e = top + d * .30 - UP * .16; limb([top + d * .06, top + d * .20 + UP * .04, e], .014, .010, mat('#c98f3c', .7), 4, 5)
+        for j in range(26): ball(.021, nut[j % 3], None, e + Vector((rnd.uniform(-.075, .075), rnd.uniform(-.075, .075), -rnd.uniform(0, .26))), (1, 1, 1.4), seg=6)
+
+
+def coconut():
+    """Slender leaning ringed trunk, long drooping feather leaves, green and gold nuts."""
+    q = spline([(-.16, .05, 0), (-.10, .03, .4), (.02, 0, 1.2), (.14, -.03, 2.1), (.18, -.04, 2.85)], 10); m = mat('#94866f', .95, noise=.35, scale=14, bump=.6, grain=(1, 1, 3)); d = mat('#65594a', .95)
+    tube([tuple(p) for p in q], [.105 - .045 * min(1, i / 14) for i in range(len(q))], m, seg=12); roots(m, .10, 10, .20, .06, at=(-.16, .05))
+    for i in range(2, len(q) - 1, 2): p, r = q[i], .105 - .045 * min(1, i / 14); tube([(p[0] + r * 1.03 * math.cos(a), p[1] + r * 1.03 * math.sin(a), p[2]) for a in (.5236 * j for j in range(12))], .005, d, closed=True, seg=4)
+    top = Vector((.18, -.04, 2.86)); fans = [(k * 2.39996, e) for k, e in enumerate((88, 78, 74, 66, 60, 54, 48, 42, 38, 34, 28, 24, 18, 14, 8, 4, 0, -6, -12, -18, -48, -58))]
+    fronds(top, fans, 1.12, .27, ('#5f8436', '#6d9240', '#50762e', '#7e9c4a'), ('#b8964e', '#a4803e'), sag=.62, n=24, wide=.019, vee=.05, stalk='#a3a250')
+    nut = [mat(c, .45) for c in ('#8a9a3a', '#b08c38', '#7a8c34')]
+    for k in range(11): a = k * .62; ball(.066, nut[k % 3], None, top + Vector((.15 * math.cos(a), .15 * math.sin(a), -.09 - .09 * (k % 2))), (1, 1, 1.2), seg=10)
+
+
+def ashoka():
+    """The ashoka of old poems: a small, dense, dark tree with hanging leaves and flat heads of orange-red flowers."""
+    m = bark('#6b5a4a', .5); limb([(0, 0, 0), (.01, 0, .4), (0, .01, .9)], .105, .08, m); roots(m, .11, 7, .26, .12)
+    cl = jit([(0, 0, 2.26, .30, .95), (.26, -.24, 2.02, .29, .9), (-.30, -.20, 2.06, .29, .9), (.26, .28, 2.04, .28, .9), (-.28, .28, 2.04, .28, .9), (.0, -.46, 1.64, .28, .9), (.50, .0, 1.62, .28, .9), (-.52, .02, 1.66, .28, .9), (.02, .50, 1.64, .27, .9), (.36, -.36, 1.28, .22, .85), (-.38, -.36, 1.28, .22, .85), (.38, .38, 1.28, .21, .85), (0, 0, 1.7, .36, .9)])
+    for x, y, z, r, f in cl[:-1]: limb([(0, 0, .55), (x * .45, y * .45, z - .4), (x * .92, y * .92, z - .06)], .050, .018, m, 4)
+    foliage(cl, ['#35702f', '#407c36', '#2c602a', '#4f8a40'], L=.105, wide=.26, blades=8, droop=1.0, tint=1.0, warm='#84a040', cool='#123a22', core=.42, hang=.3)
+    col = [mat(c, .7) for c in ('#e08a34', '#d8662a', '#c84824', '#eaa648')]
+    for x, y, z, r, f in cl[1:12]:
+        for k in range(4):
+            a = R(-45 + rnd.uniform(-85, 85)); h = rnd.uniform(-.2, .8); s = math.sqrt(1 - h * h); p = Vector((x + math.cos(a) * s * r * 1.04, y + math.sin(a) * s * r * 1.04, z + h * r * f * 1.05))
+            for j in range(20): ball(rnd.uniform(.010, .017), col[(j + k) % 4], None, p + Vector((rnd.uniform(-.075, .075), rnd.uniform(-.075, .075), rnd.uniform(-.025, .025))), seg=5)
+
+
 # ------------------------------------------------------------------ rock
 def rock(size, at, colour, cuts=13, turn=0., lean=(0, 0), rough=.012, fine=.034):
     """A block split by random flat planes, then weathered: pitted faces, open cracks, worn pale edges. colour(p, n) gives the paint."""
@@ -230,4 +343,6 @@ def iron():
 
 
 T = dict(node=True, side=170, colours=48)
-if __name__ == '__main__': run({'tree0': dict(T, fn=sal, up=200), 'tree1': dict(T, fn=banyan, up=190), 'tree2': dict(T, fn=palmyra, up=200), 'tree3': dict(T, fn=mango), 'tree4': dict(T, fn=sal, up=200, seed=21), 'tree5': dict(T, fn=banyan, up=190, seed=33), 'berry': dict(T, fn=bush), 'stone': dict(T, fn=stone), 'iron': dict(T, fn=iron)})
+if __name__ == '__main__': run({'tree0': dict(T, fn=sal, up=200), 'tree1': dict(T, fn=banyan, up=190), 'tree2': dict(T, fn=palmyra, up=200), 'tree3': dict(T, fn=mango), 'tree4': dict(T, fn=sal, up=200, seed=21), 'tree5': dict(T, fn=banyan, up=190, seed=33), 'berry': dict(T, fn=bush),
+                            'tree6': dict(T, fn=bamboo, up=190), 'tree7': dict(T, fn=lambda: bamboo(20, 2.3), up=190, seed=9), 'tree8': dict(T, fn=peepal, up=200, side=190), 'tree9': dict(T, fn=neem, up=180), 'tree10': dict(T, fn=palash, up=170),
+                            'tree11': dict(T, fn=datepalm, up=190), 'tree12': dict(T, fn=coconut, up=220, side=200), 'tree13': dict(T, fn=ashoka, up=180), 'tree14': dict(T, fn=palash, up=170, seed=15), 'stone': dict(T, fn=stone), 'iron': dict(T, fn=iron)})

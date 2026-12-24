@@ -238,4 +238,117 @@ const kalinga = {
   },
 };
 
-export const MISSIONS = { hydaspes, kalinga };
+// ---------------------------------------------------------------- First Tarain
+// Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
+const FIELD = { x: 47, y: 47 }, GHUR = { x: 21, y: 21 }, GHURIDS = { easy: 0.62, standard: 0.85, hard: 0.9 };
+const tarain = {
+  id: 'tarain',
+  title: 'First Tarain',
+  eyebrow: 'Battle · Age III · Haryana · 1191 CE',
+  names: ['Chauhans', 'Ghurids'],
+  land: { dry: true },
+  brief: 'Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muizz ad-Din, asked for submission and was refused. You are <b>Prithviraj</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on.',
+  hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj alive.',
+
+  setup(g) {
+    g.task = { stage: 0, said: 0, rai: true };
+    g.players[0].age = g.players[1].age = 3; g.players[0].popCap = g.players[1].popCap = 60;
+    for (const k in g.players[0].res) g.players[0].res[k] = 0;
+    clear(g, (e) => Math.abs(e.x - e.y) < 21 && e.x + e.y > 34 && e.x + e.y < 108);
+    const f = FIELD, k = GHUR, n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1)));
+    put(g, 'prithviraj', 0, f.x + 1, f.y + 1); put(g, 'govindrai', 0, f.x - 3, f.y - 3);
+    put(g, 'elephant', 0, f.x + 1, f.y - 6); put(g, 'elephant', 0, f.x - 6, f.y + 1); put(g, 'warelephant', 0, f.x + 4, f.y + 4);
+    put(g, 'spearman', 0, f.x + 2, f.y - 3, 6); put(g, 'spearman', 0, f.x - 3, f.y + 2, 6); put(g, 'swordsman', 0, f.x, f.y, 6, 3);
+    put(g, 'archer', 0, f.x + 4, f.y, 6, 3); put(g, 'archer', 0, f.x, f.y + 4, 6, 3);
+    put(g, 'rajput', 0, f.x + 9, f.y - 9, 6, 3); put(g, 'rajput', 0, f.x - 9, f.y + 9, 6, 3); // the wings
+    const e = (type, x, y, q, wide, line) => { for (const u of put(g, type, 1, k.x + x, k.y + y, n(q), wide)) u.line = line; };
+    e('ghuridarcher', 7, 2, 6, 3, 0); e('ghuridarcher', 2, 7, 6, 3, 0);
+    e('ghuridlancer', 4, -4, 7, 4, 1); e('ghuridlancer', -4, 4, 7, 4, 2);
+    e('ghuridlancer', -3, -3, 8, 4, 3); for (const u of put(g, 'muizz', 1, k.x - 1, k.y - 1)) u.line = 3;
+  },
+
+  judge(g) {
+    const T = g.task, say = (text, bad) => g.events.push({ type: 'say', text, bad });
+    const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled), men = mine(g, 0).filter((u) => !u.fled);
+    const n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1))), reserve = n(10) + n(6);
+    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are, beyond the dry stream bed. Hold the centre with spears and elephants, and send the wings round them.'); }
+    if (!T.total) T.total = foes.length + reserve;
+    const left = foes.length + (T.fresh ? 0 : reserve);
+    // both sides hold something back: a second line of Ghurid horse, and the clans that come late to the king's side
+    if (!T.fresh && !T.broken && (T.stage >= 3 || (T.stage && foes.length < (T.total - reserve) * 0.55))) {
+      T.fresh = g.time; for (const [type, q] of [['ghuridlancer', 10], ['ghuridarcher', 6]]) for (const u of put(g, type, 1, 10, 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 5)) u.line = 0;
+      say('A second line of Ghurid horse is coming down from the north!', true); g.events.push({ type: 'land', x: 12, y: 12 });
+    }
+    if (T.fresh && !T.clans && g.time > T.fresh + 20) {
+      T.clans = true; const came = [...put(g, 'rajput', 0, 58, 58, 7, 4), ...put(g, 'spearman', 0, 60, 62, 6, 3), ...put(g, 'elephant', 0, 62, 58)];
+      g.cmdMove(came, FIELD.x + 3, FIELD.y + 3, true); say('Horns behind you: the last of the clans have reached the field.');
+    }
+    const near = (u, list) => { let b = null, bd = 1e9; for (const e of list) { const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < bd) { bd = d; b = e; } } return [b, bd]; };
+
+    // who has been let loose: the archers, the lancers of one wing, then the other, then the ruler with his guard; whoever is attacked fights back
+    const met = foes.some((u) => u.lastHit && u.line);
+    if (T.stage === 0 && g.time > 14) { T.stage = 1; say('Their horse archers are coming. They will not wait for your swords.', true); }
+    if (T.stage === 1 && (g.time > 85 || met)) { T.stage = 2; T.next = g.time + 45; say('Now the lancers of their left wing charge!', true); }
+    if (T.stage === 2 && g.time > T.next) { T.stage = 3; T.next = g.time + 60; say('And here comes the other wing.', true); }
+    if (T.stage === 3 && (g.time > T.next || left < T.total * 0.45 || (sultan && sultan.lastHit))) { T.stage = 4; say(T.rai ? 'Muizz ad-Din himself rides at Govind Rai. Wound him, and his army will break.' : 'Muizz ad-Din himself is charging. Wound him, and his army will break.', true); }
+
+    // his guard keeps the worst from him until most of his men are down
+    const guarded = left > T.total * 0.4;
+    if (sultan && guarded && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (!T.shield) { T.shield = true; say('His guard closes around Muizz ad-Din. Thin out his army first.'); } }
+    if (T.shield === true && !guarded) { T.shield = 2; say('His guard is spent. Now go for Muizz ad-Din!'); }
+
+    const rai = mine(g, 0, 'govindrai').filter((u) => !u.fled)[0];
+    if (!T.broken) for (const u of foes) {
+      if (u.line >= T.stage && !u.lastHit) continue;
+      const [foe, d] = near(u, men);
+      if (!foe) continue;
+      if (u.type === 'ghuridarcher') { // shoot, and ride off when anyone comes close
+        if (u.away && g.time < u.away) continue;
+        const [chaser, cd] = near(u, men.filter((m) => m.def.range < 2));
+        if (chaser && cd < 2.6 && !(u.rest && g.time < u.rest)) {
+          const L = Math.max(0.1, cd), x = Math.max(5, Math.min(66, u.x + ((u.x - chaser.x) / L) * 6)), y = Math.max(5, Math.min(66, u.y + ((u.y - chaser.y) / L) * 6));
+          g.cmdMove([u], x, y, false); u.away = g.time + 2; u.rest = g.time + 6.5;
+        } else if (!u.order || u.order.t === 'move') g.cmdAttack([u], foe);
+      } else if (!u.order) {
+        const aim = u.type === 'muizz' && rai ? rai : foe;
+        if (d > 13) g.cmdMove([u], aim.x, aim.y, true); else g.cmdAttack([u], u.type === 'muizz' && rai && Math.hypot(rai.x - u.x, rai.y - u.y) < 9 ? rai : foe);
+      }
+    }
+
+    // Govind Rai was wounded here but lived
+    const hurt = mine(g, 0, 'govindrai').find((u) => u.fled);
+    if (hurt) {
+      if (T.rai) { T.rai = false; hurt.gone = g.time + 16; say('Govind Rai is struck in the face by a lance! His driver turns the elephant away.', true); }
+      if (g.time > hurt.gone) { hurt.dead = true; g.players[0].pop -= hurt.def.pop; } else g.cmdMove([hurt], 66, 66, false);
+    }
+    // the ruler is wounded, a young soldier takes his reins, and the army breaks
+    if (sultan && sultan.fled && !T.broken) {
+      T.broken = g.time; say('Muizz ad-Din is wounded in the arm! A young soldier leads his horse out of the fight. The Ghurids are breaking!');
+      for (const u of mine(g, 1)) { u.line = 9; g.cmdMove([u], 7 + g.rnd() * 5, 7 + g.rnd() * 5, false); }
+    }
+    if (T.broken) for (const u of mine(g, 1)) if (!u.order || (u.x < 13 && u.y < 13)) { u.dead = true; g.players[1].pop -= u.def.pop; }
+
+    mend(g);
+    const weak = king && king.hp < king.maxHp * 0.4;
+    if (weak && !T.weak) say('Prithviraj is badly wounded. Pull him out of the fight!', true);
+    T.weak = !!weak;
+    if (!king) g.over = 'defeat';
+    else if ((T.broken && g.time > T.broken + 9) || (!foes.length && T.fresh)) g.over = 'victory';
+  },
+
+  tasks(g) {
+    const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled).length;
+    return [
+      g.task.broken ? 'The Ghurids are fleeing' : `Wound Muizz ad-Din${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
+      `Keep Prithviraj alive${king ? ` (${Math.round((king.hp / king.maxHp) * 100)}%)` : ''}`,
+      `Ghurids left on the field: ${foes}`,
+    ];
+  },
+
+  ending(g) {
+    const history = '<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj did not pursue. He turned to win back the fort of Tabarhind instead. A year later Muizz ad-Din came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.';
+    return g.over === 'victory' ? ['The field is yours', `The Ghurids ride for the hills. ${g.stats[0].lost} of your men and ${g.stats[1].lost} of theirs stay behind on the plain.`, history] : ['Prithviraj has fallen', 'Without its king the Rajput line comes apart, clan by clan.', history];
+  },
+};
+
+export const MISSIONS = { hydaspes, kalinga, tarain };

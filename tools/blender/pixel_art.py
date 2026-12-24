@@ -14,8 +14,8 @@ from people import *
 from mounted import Mounted
 from bury import bury
 
-MOUNTED = ('horseman', 'chariot', 'elephant', 'companion', 'alexander', 'ashoka', 'warelephant')
-SW, SH, SAX, SAY = fit(*((330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (192, 168, 92, 108)))
+MOUNTED = ('horseman', 'chariot', 'elephant', 'companion', 'alexander', 'ashoka', 'warelephant', *RIDERS3)
+SW, SH, SAX, SAY = fit(*((330, 340, 158, 244) if any(k in WHAT for k in ('warelephant', 'ashoka', 'prithviraj')) else (320, 280, 154, 184) if any(k in WHAT for k in (*MOUNTED, 'phalangite')) else (192, 168, 92, 108)))
 DIRS = list(range(8))
 AGE = {1: ((1, 1, 1), .0), 2: ((.62, .60, .48), .45), 3: ((.97, .91, .79), .12), 4: ((.90, .81, .65), .08)}   # rot frame: tint, greying
 
@@ -45,7 +45,7 @@ def render_dir(kind, d):
     np.savez_compressed(os.path.join(OUT, '%s_%d.npz' % (kind, d)), **out)
 
 
-SIZE = {'elephant': 1.0, 'horseman': .88, 'chariot': .88, 'companion': .88, 'alexander': .92, 'ashoka': .92, 'warelephant': 1.0, 'guardsman': .86}.get(WHAT.split(':')[-1].split('_')[0], .84)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses
+SIZE = {'elephant': 1.0, 'horseman': .88, 'chariot': .88, 'companion': .88, 'alexander': .92, 'ashoka': .92, 'warelephant': 1.0, 'guardsman': .86, 'cholaguard': .86, 'rajput': .88, 'ghuridarcher': .88, 'ghuridlancer': .88, 'prithviraj': .92}.get(WHAT.split(':')[-1].split('_')[0], .84)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses
 
 
 def settle(rgb, s, sh, lying):

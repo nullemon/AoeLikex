@@ -1,5 +1,5 @@
 // Game data: every number that defines units, buildings and resources lives here.
-// Ages 1 (Rival Kingdoms) and 2 (Great Empires) so far.
+// Ages 1 (Rival Kingdoms), 2 (Great Empires) and 3 (Regional Powers) so far.
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -13,9 +13,13 @@ export const RES_LABEL = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Ir
 export const AGES = {
   1: { name: 'Rival Kingdoms', roman: 'I' },
   2: { name: 'Great Empires', roman: 'II', cost: { food: 400, wood: 300, stone: 100, iron: 100 }, time: 60, sturdier: 1.25,
-    desc: 'Brick, tile and polished stone: all buildings stand a quarter stronger. Brings the Guardsman and the Tower Elephant.' },
+    desc: 'Brick, tile and polished stone: all buildings stand a quarter stronger. Brings the Guardsman and the Tower Elephant.',
+    news: 'The town is built anew in brick, tile and stone.' },
+  3: { name: 'Regional Powers', roman: 'III', cost: { food: 700, wood: 350, stone: 250, iron: 150 }, time: 75, sturdier: 1.55,
+    desc: 'Carved granite and sandstone: all buildings stand stronger again. Brings the Rajput Horseman and the Chola Guard.',
+    news: 'Stonecutters raise the town again in carved granite.' },
 };
-export const AGE_MAX = 2;
+export const AGE_MAX = 3;
 // whatever can stand in a building's queue: a unit, or the next age
 export const queued = (type) => UNITS[type] || { ...AGES[type.slice(3)], name: 'Age of ' + AGES[type.slice(3)].name, pop: 0 };
 
@@ -77,6 +81,17 @@ export const UNITS = {
     cls: 'elephant', cost: { food: 180, wood: 60, iron: 90 }, time: 36, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'Archers behind a parapet on the elephant’s back. Hard to stop, best kept behind a line of infantry.',
   },
+  // ---- Age 3
+  rajput: {
+    name: 'Rajput Horseman', art: 'horseman', age: 3, hp: 135, atk: 13, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.5, los: 6, pop: 1,
+    cls: 'cav', cost: { food: 90, iron: 60 }, time: 23, radius: 0.36, space: 0.60, bonus: { archer: 1.8, villager: 1.5 },
+    desc: 'Mail coat, straight sword and a horse trained for the charge. Breaks archers and swordsmen, fears spears.',
+  },
+  cholaguard: {
+    name: 'Chola Guard', art: 'guardsman', age: 3, hp: 125, atk: 9, armor: 2, range: 0.7, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
+    cls: 'inf', cost: { food: 70, wood: 20, iron: 30 }, time: 19, radius: 0.28, space: 0.44, bonus: { cav: 2.2, chariot: 2.2, elephant: 2 },
+    desc: 'Foot soldier of the king’s own regiments. The best answer to horses and elephants.',
+  },
   // ---- found only in battles of the campaign. art: whose pictures to use; hero: carries a pennant, one of a kind
   phalangite: {
     name: 'Pikeman of the Phalanx', hp: 75, atk: 6, armor: 1, range: 1.2, cooldown: 1.7, speed: 1.9, los: 5, pop: 1,
@@ -113,6 +128,31 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'He defends his own city. No source has kept his name.',
   },
+  ghuridarcher: {
+    name: 'Ghurid Horse Archer', art: 'horseman', hp: 80, atk: 8, range: 5, cooldown: 1.7, speed: 3.8, los: 8, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'Shoots from the saddle and rides off before you reach him. Corner him, or answer with your own archers.',
+  },
+  ghuridlancer: {
+    name: 'Ghurid Lancer', art: 'companion', hp: 135, atk: 13, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.5, los: 6, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
+    desc: 'Armoured horseman from the hills of Ghor. Meet him with spears.',
+  },
+  muizz: {
+    name: 'Muizz ad-Din of Ghor', art: 'ghuridlancer', hp: 820, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Ruler of the Ghurids at Ghazni. When he is wounded, his army will break.',
+  },
+  prithviraj: {
+    name: 'Prithviraj Chauhan', art: 'ashoka', hp: 620, atk: 17, armor: 2, range: 5.5, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { archer: 1.4 },
+    desc: 'You, king of the Chauhans, bow in hand. If you fall, the battle is lost. Wounds heal slowly away from the fight.',
+  },
+  govindrai: {
+    name: 'Govind Rai of Delhi', art: 'elephant', hp: 680, atk: 22, armor: 3, range: 0.8, cooldown: 2.0, speed: 1.9, los: 7, pop: 3, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2.5 },
+    desc: 'Leads your van from the back of his elephant.',
+  },
 };
 
 export const BUILDINGS = {
@@ -135,7 +175,7 @@ export const BUILDINGS = {
   },
   barracks: {
     name: 'Barracks', size: 3, hp: 700, cost: { wood: 150 }, time: 35, los: 5, armor: 2,
-    trains: ['spearman', 'swordsman', 'guardsman'],
+    trains: ['spearman', 'swordsman', 'guardsman', 'cholaguard'],
     desc: 'Trains the infantry.',
   },
   range: {
@@ -145,7 +185,7 @@ export const BUILDINGS = {
   },
   stable: {
     name: 'Stable', size: 3, hp: 700, cost: { wood: 180, stone: 50 }, time: 40, los: 5, armor: 2,
-    trains: ['horseman', 'chariot'],
+    trains: ['horseman', 'chariot', 'rajput'],
     desc: 'Trains horsemen and war chariots.',
   },
   elephantpen: {
@@ -158,21 +198,40 @@ export const BUILDINGS = {
     atk: 7, range: 7, cooldown: 1.8,
     desc: 'Shoots arrows at enemies in range.',
   },
-  // passive: soldiers do not attack it of their own accord. Stands in battles only, so far.
+  // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
+  // names, costs, sturdy (times hp): for each age.
   wall: {
-    name: 'Rampart', size: 1, hp: 420, cost: { stone: 15 }, time: 10, los: 1, armor: 4, passive: true,
-    desc: 'Earth faced with brick, with a timber fence on top. Elephants and swords can break it.',
+    name: 'Rampart', names: { 1: 'Palisade', 3: 'Granite Rampart' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9 },
+    cost: { wood: 4, stone: 8 }, costs: { 1: { wood: 8 }, 3: { stone: 14 } }, time: 7, los: 1, armor: 4, armors: { 1: 2 }, passive: true, line: true,
+    desc: 'Choose where it begins and where it ends, and your villagers build it piece by piece. Elephants and swords can break it.',
+  },
+  // w, h: tiles along the two sides of the map, where a building is not square. door: which of them the owner's people can walk through
+  gate_x: {
+    name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate' }, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9 },
+    cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
+    desc: 'Opens for your own people and stays shut for the enemy until it is broken. Can take the place of a stretch of wall.',
+  },
+  // sacred: nobody can harm it. Finished, it must stand for count seconds, and its side wins. Enemy soldiers who hold the ground around it alone stop the count.
+  wonder: {
+    name: 'Great Stupa', names: { 3: 'Great Temple' }, age: 2, size: 6, hp: 4000, cost: { food: 1000, wood: 1000, stone: 900, iron: 300 }, time: 840, los: 9, armor: 9,
+    passive: true, sacred: true, count: 480,
+    desc: 'A wonder of its age. Once finished it must stand for eight minutes, and the match is yours. Nobody can harm it, but enemy soldiers holding the ground around it stop the count.',
   },
 };
+BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
+export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;
+export const costOf = (type, age) => (BUILDINGS[type].costs && BUILDINGS[type].costs[age]) || BUILDINGS[type].cost;
+export const armorOf = (type, age) => (BUILDINGS[type].armors && BUILDINGS[type].armors[age]) || BUILDINGS[type].armor || 0;
+export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'storehouse', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'town'];
+export const BUILD_MENU = ['house', 'farm', 'storehouse', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Resource nodes placed on the map.
 export const NODES = {
   tree: { name: 'Sal Tree', res: 'wood', amount: 100, blocks: true },
   berry: { name: 'Fruit Grove', res: 'food', amount: 200, blocks: true },
   stone: { name: 'Stone Quarry', res: 'stone', amount: 350, blocks: true },
-  iron: { name: 'Iron Ore', res: 'iron', amount: 350, blocks: true },
+  iron: { name: 'Iron Ore', res: 'iron', amount: 600, blocks: true },
 };
 
 export const GATHER_RATE = { food: 0.85, wood: 0.75, stone: 0.65, iron: 0.65 };

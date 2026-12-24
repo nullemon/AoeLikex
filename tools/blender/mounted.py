@@ -24,10 +24,19 @@ class Mounted:
     def __init__(self, kind):
         who = kind; kind = KIN.get(kind, kind); self.kind = kind; gold = mat('#e0a838', .3, .75); team = mat(TEAM, .85); self.car = self.extra = None; self.beasts = []; self.riders = []
         if kind == 'horseman':
-            b = horse.Beast('horse', {'companion': '#8a5a34', 'alexander': '#2b2422', 'ashoka': horse.WHITE}.get(who, '#7e3416')); self.beasts = [(b, (0, 0))]
-            b.cloth(-.31, .30, 11, horse.quilt, .010, .12); b.cloth(-.26, .25, 8, horse.leopard if who in GREEKS else horse.riding_cloth, .026, .12, fringe=(DYE['turmeric'], DYE['madder']))
-            b.collar(.385, .80, -48, .050, horse.strap_red, DYE['madder'], DYE['teal']); b.crupper(-.22, DYE['madder'], DYE['teal'])
-            self.riders = [(soldier('spearman', True), 'spear', (.02, 0, 1.262 - (HIPZ - .03) * SCALE), (-.15, -.80))]
+            b = horse.Beast('horse', {'companion': '#8a5a34', 'alexander': '#2b2422', 'ashoka': horse.WHITE, 'rajput': horse.GREY, 'ghuridarcher': '#9a5a2c', 'ghuridlancer': '#45241a', 'prithviraj': '#2b2422'}.get(who, '#7e3416')); self.beasts = [(b, (0, 0))]
+            if who in RIDERS3:
+                D = DYE; under, over, reach, fr, strap, h1, h2 = {'rajput': (horse.quilt, horse.rajput_cloth, 20, ('saffron', 'white'), horse.strap_saffron, 'saffron', 'deep'), 'ghuridarcher': (horse.quilt, horse.felt_cloth, 6, None, horse.strap_teal, 'teal', 'madder'),
+                                                         'ghuridlancer': (None, horse.barding, 34, ('madder', 'cream'), horse.strap_red, 'madder', 'cream'), 'prithviraj': (horse.quilt, horse.king_cloth, 24, ('gold', 'white'), horse.strap_saffron, 'saffron', 'white')}[who]
+                if under: b.cloth(-.31, .30, reach + 3, under, .010, .12)
+                b.cloth(*((-.40, .31) if who == 'ghuridlancer' else (-.28, .26)), reach, over, .026, .12, fringe=fr and tuple(D[k] for k in fr)); b.collar(.385, .80, -48, .055, strap, D[h1], D[h2]); b.saddle(D['madder'] if who != 'prithviraj' else D['white'])
+                if who == 'ghuridlancer': b.chamfron()
+                else: b.crupper(-.24, D[h1], D[h2])
+            else:
+                b.cloth(-.31, .30, 11, horse.quilt, .010, .12); b.cloth(-.26, .25, 8, horse.leopard if who in GREEKS else horse.riding_cloth, .026, .12, fringe=(DYE['turmeric'], DYE['madder']))
+                b.collar(.385, .80, -48, .050, horse.strap_red, DYE['madder'], DYE['teal']); b.crupper(-.22, DYE['madder'], DYE['teal'])
+            arms = {'rajput': ('swordsman', 'sword'), 'ghuridarcher': ('archer', 'bow'), 'prithviraj': ('archer', 'bow')}.get(who, ('spearman', 'spear'))
+            self.riders = [(soldier(arms[0], True), arms[1], (.02, 0, 1.262 - (HIPZ - .03) * SCALE), (-.15, -.80))]
         elif kind == 'elephant':
             b = elephant.Beast('elephant', '#7a7168'); self.beasts = [(b, (0, 0))]
             b.trappings(); self.sits = (WIDE, NECK)
@@ -46,7 +55,8 @@ class Mounted:
                 if o.name not in known:
                     b.meshes.append(o); a = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); b.co[o.name] = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)]
         if who == 'ashoka': self.extra = (parasol(), Vector((-.22, 0, .98)), Vector((-.55, .95, .30)), (74, 10, 20))
-        self.pool = pool(); self.lines = []
+        if who == 'prithviraj': self.extra = (banner(), Vector((-.30, .10, .98)), Vector((-1.02, .72, .05)), (89, 0, 14)); self.staff = (0, 0, 1.46)
+        self.who = who; self.pool = pool(); self.lines = []
 
     def chariot(self):
         """The car: painted and carved wooden body with hide panels, spoked wheels, wrapped pole, yoke, standard, quivers and javelins."""
@@ -140,7 +150,8 @@ class Mounted:
                     if trot: p = dict(legs=horse.gait('horse', q, .66, (0, .5, .5, 0)), neck=-3 + 2 * math.sin(4 * math.pi * q), head=2, tail=22, z=.02 * (1 + math.sin(4 * math.pi * q)))
                     else: p = dict(legs=horse.gait('horse', q, 1, (.30, .42, 0, .10)), pitch=3.5 * math.sin(2 * math.pi * (q - .22)), neck=-15 + 6 * math.sin(2 * math.pi * (q - .15)), head=8, tail=34 + 6 * math.sin(2 * math.pi * q), z=.05 * max(0, math.sin(2 * math.pi * (q - .60))))
                 else: p = dict(legs={'RR' if k else 'RL': (12, -20, 12, -18)}, neck=-2 if k else 3, head=-5, tail=0)
-                if anim == 'attack' and kind == 'horseman':      # half rears, then drops on to its forehand as the lance goes in
+                if self.riders[0][1] == 'bow' and kind == 'horseman' and anim == 'attack': p.update(neck=-12 * math.sin(math.pi * hit), tail=14 * math.sin(math.pi * hit))      # an archer's horse stands still and lowers its head
+                elif anim == 'attack' and kind == 'horseman':      # half rears, then drops on to its forehand as the lance goes in
                     up = max(0, wind - surge); p = dict(legs={'FL': (30 * up, 34 * up, -104 * up, -40 * up), 'FR': (16 * up + 10 * surge, 22 * up, -76 * up, -34 * up), 'RL': (12 * up - 6 * surge, -14 * up, 14 * up, -12 * up), 'RR': (2 * up - 10 * surge, -8 * up, 14 * up, -10 * up)},
                                                         pitch=-15 * up + .5 * surge, neck=6 * up - 16 * surge, head=-14 * up + 8 * surge, tail=20 * wind)
             b.show(rot); b.pose(**p); bpy.context.view_layer.update()
@@ -173,6 +184,12 @@ class Mounted:
                 p = P(aR=(26, 24, -20), eR=66, ax=(.12, -.10, 1), aL=(34, 10, -30), eL=48, sp=4 + bob)
                 if anim == 'attack':
                     p = dict(at_attack(SPEAR_ATTACK, hit)); p['x'] = 0; ax = p['ax']; p['ax'] = (ax[0], ax[1], ax[2] - (.45 if kind == 'elephant' else .22) * ax[0] * min(1, surge * 2)); p['sp'] += 8 * surge
+            elif item == 'sword':      # carried upright; the blow falls on the right of the horse
+                p = P(armR=1, oR=(.20, -.27, .76 + .004 * bob), vR=(-.7, -.6, -.8), ax=(.30, -.16, .94), sp=4 + bob, aL=(30, 16, -30), eL=66)
+                if anim == 'attack': p = dict(at_attack(ATTACK, hit)); q = p['oR']; p.update(x=0, armL=0, aL=(30, 16, -30), eL=66, sy=p['sy'] * .8, oR=(q[0], q[1] - .16, q[2] + .06)); p['sp'] += 6 * surge
+            elif item == 'bow' and kind == 'horseman':      # held low at the left; shoots past the left of the horse's neck
+                p = P(armL=1, oL=(.27, .27, .80 + .004 * bob), vL=(-.6, .8, -.8), ax=(.42, -.20, .88), sp=4 + bob, aR=(34, 8, -30), eR=52)
+                if anim == 'attack': p = frame_pose('archer', anim, i, n, ARCHER_ATTACK); u = min(1, hit / .2) * min(1, (1 - hit) / .2); q, r = p['oL'], p['oR']; p.update(x=0, py=-14, sp=p['sp'] + 2, oL=(q[0], q[1] + .19, q[2] + .02), oR=(r[0], r[1] + .10, r[2]), ax=(p['ax'][0], -.05, 1))
             elif item == 'bow':
                 p = frame_pose('archer', anim if anim == 'attack' else 'idle', i, n, ARCHER_ATTACK); p['x'] = 0
                 p.update(hL=(8, 6), hR=(-8, 6), kL=4, kR=4)
@@ -180,7 +197,8 @@ class Mounted:
             else: p = P(sp=10 + bob, aL=(48, 8, -14), eL=20, aR=(48 + 50 * wind, 8, -14), eR=20)
             p.update(sit); apply(J, p, d, anim, i, item, seat=seat)
             if kind == 'horseman': sit_astride(J)
-            if kind != 'elephant' and k == 0: self.rein(J)
+            if kind == 'horseman' and self.who in RIDERS3: self.stirrups(J)
+            if kind != 'elephant' and k == 0: self.rein(J, None if item != 'bow' or kind == 'chariot' else 'rest' if anim == 'attack' else 'handR')
         if self.extra:      # parapet or parasol: rides along, then drops beside the fallen animal and rots away with the cloth
             j, up, down, tilt = self.extra; m = self.beasts[0][0].tr.matrix_world @ Matrix.Translation(up)
             if fall is not None:
@@ -188,6 +206,7 @@ class Mounted:
                 if v < 1: m.translation.z = max(b_.z, a.z * (1 - v * v))
             j.matrix_world = m
             for o in j.children_recursive: o.hide_render = rot >= 3
+            if self.who == 'prithviraj' and rot < 3: self.lines.append(self.pennant(t if anim in ('walk', 'idle') else hit * 2 if anim == 'attack' else .3, 1 if fall is None else 1 - .9 * min(1, fall / .8), j, 1.5, 1.6))
             bpy.context.view_layer.update()
         # one pool under the animals
         big = {'horseman': 1.35, 'chariot': 1.7, 'elephant': 1.95}[kind]; r = POOL.get((anim, i), 0) * big; pl = self.pool
@@ -195,23 +214,29 @@ class Mounted:
         for o in [pl, *pl.children]: o.hide_render = not r
 
 
-    def pennant(self, t, blow):
+    def pennant(self, t, blow, par=None, long=1., deep=1.):
         """Swallow-tailed flag streaming back from the standard, in a rolling wave; it droops when the car is still or wrecked."""
         K = Kit(); x0, y0, z1 = self.staff; rows, cols = [], []; n, m = 34, 17; D = DYE
         for i in range(n + 1):
             u = i / n; r, c = [], []
             for j in range(m + 1):
-                w = j / m; L = .50 * (1 - .34 * (1 - abs(2 * w - 1))); s = u * L; ph = 2 * math.pi * (t - s * 2.4); r.append(Vector((x0 - .012 - s * (.90 if blow > .5 else .55), y0 + .055 * math.sin(ph) * u ** .7 * blow, z1 - w * .21 * (1 - .15 * u) - s * (.22 + (1 - blow) * .8) + .018 * math.cos(ph) * u)))
+                w = j / m; L = .50 * long * (1 - .34 * (1 - abs(2 * w - 1))); s = u * L; ph = 2 * math.pi * (t - s * 2.4); r.append(Vector((x0 - .012 - s * (.90 if blow > .5 else .55), y0 + .055 * math.sin(ph) * u ** .7 * blow, z1 - w * .21 * deep * (1 - .15 * u) - s * (.22 + (1 - blow) * (.8 if par is None else -.1)) + .018 * math.cos(ph) * u)))
                 e = min(w, 1 - w, (1 - u) * L / .21 * 1.0); d = abs((s / .11) % 1 - .5) + abs(w - .5) * 1.6; c.append(D['gold'] if e < .07 else D['cream'] if e < .14 else D['gold'] if d < .17 else D['deep'] if d < .27 else D['team'])
             rows.append(r); cols.append(c)
-        K.rows(rows, cols, closed=False); return K.make(CLOTH, self.cbody)
+        K.rows(rows, cols, closed=False); return K.make(CLOTH, par or self.cbody)
 
-    def rein(self, J):
+    def stirrups(self, J):
+        """Iron stirrups on leather straps from the saddle."""
+        iron, leather = mat('#b9c2c4', .4, .5), mat('#4a2412', .8); tr = self.beasts[0][0].tr
+        for y, sd in ((1, 'L'), (-1, 'R')):
+            m = J['an' + sd].matrix_world; f = lambda *p: m @ Vector(p); self.lines.append(tube([f(.050, .046 * math.cos(a), -.012 + (.046 if math.sin(a) > 0 else .042) * math.sin(a)) for a in (2 * math.pi * k / 14 for k in range(14))], .0075, iron, closed=True, seg=5)); top = f(.050, 0, .036); a = tr.matrix_world @ Vector((.10, y * .205, 1.02)); self.lines.append(tube([a, a.lerp(top, .5) + tr.matrix_world.to_3x3() @ Vector((0, y * .035, 0)), top], .009, leather, seg=5))
+
+    def rein(self, J, to=None):
         """Reins from every bit to the hands that hold them, slack in the middle."""
         leather = mat('#5b371d', .8); T = lambda o, v=(0, 0, 0): o.matrix_world @ Vector(v)
         for k, (b, _) in enumerate(self.beasts):
             for y, at in b.bit.items():
-                a, e = T(b.head, at), T(J['handL' if not self.car or k == 0 else 'handR']); q = [a.lerp(e, u) - Vector((0, 0, .10 * 4 * u * (1 - u))) for u in (x / 8 for x in range(9))]
+                a, e = T(b.head, at), T(b.tr, (.33, y * .03, 1.30)) if to == 'rest' else T(J[to or ('handL' if not self.car or k == 0 else 'handR')]); q = [a.lerp(e, u) - Vector((0, 0, .10 * 4 * u * (1 - u))) for u in (x / 8 for x in range(9))]
                 side = b.tr.matrix_world.to_3x3() @ Vector((0, y, 0)); q = [p + side * (.10 if not self.car else .03) * math.sin(math.pi * x / 8) for x, p in enumerate(q)]; self.lines.append(tube(q, .007, leather, seg=5))
 
 
@@ -249,6 +274,15 @@ def parasol():
     for k in range(8): a = 2 * math.pi * k / 8; B.tube([(0, 0, H - .24), (r * .4 * math.cos(a), r * .4 * math.sin(a), H - .13), (r * .8 * math.cos(a), r * .8 * math.sin(a), H - .16)], .007, D['wood'], 5)
     K.make(CLOTH, j); B.make(METAL, j)
     return j
+
+
+def banner():
+    """Staff of the king's standard, set behind his saddle. The flag itself is made anew for every frame."""
+    j = joint(); D = DYE; W, B, T = Kit(), Kit(), Kit()
+    W.tube(fine([(0, 0, 0), (0, 0, .7), (0, 0, 1.50)], 12), .0165, lambda t: (D['madder'], D['turmeric'], D['wood'], D['wood'])[int(t * 16) % 4], 7)
+    B.lathe((0, 0, 1.48), (0, 0, 1), [(0, .020, D['gold']), (.02, .034, D['gold']), (.035, .016, D['bronze']), (.06, .036, D['gold']), (.085, .036, D['gold']), (.105, .014, D['gold']), (.20, .001, D['gold'])], 10)
+    for s in (1, -1): T.tassel((0, s * .026, 1.48), .13, .019, D['saffron'], D['white'])
+    W.make(TIMBER, j); B.make(METAL, j); T.make(CLOTH, j); return j
 
 
 def at_die(u): return at(DIE, .16 + .84 * u)

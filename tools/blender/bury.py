@@ -1,6 +1,6 @@
 """Old bones settle into the ground: the figure sinks, loose earth heaps over it and grass starts to grow through."""
 from core import *
-SINK = {'elephant': (.07, .12), 'horseman': (.05, .085), 'chariot': (.05, .085), 'warelephant': (.07, .12), 'ashoka': (.05, .085)}      # how deep, for the last two stages; people: below
+SINK = {'elephant': (.07, .12), 'horseman': (.05, .085), 'chariot': (.05, .085), 'warelephant': (.07, .12), 'ashoka': (.05, .085), **{k: (.05, .085) for k in ('rajput', 'ghuridarcher', 'ghuridlancer', 'prithviraj')}}      # how deep, for the last two stages; people: below
 
 
 def soft(n, seed):

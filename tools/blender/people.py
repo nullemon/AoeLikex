@@ -140,20 +140,36 @@ GEAR = {
 }
 GEAR['guardsman'] = dict(skin='#a86538', torso='lamellar', cols=('#8f979c', '#b4bbbd'), sleeve=edged('#efe2c0', (.012, GLD), (.016, MAD)), dhoti=edged('#f3e8cc', (.012, GLD), (.030, TEAM), (.010, GLD)), pleat=('#f3e8cc', MAD), hem=.225, beard='full', tache='up', hat='helmet', metal='#aeb6ba', knob=True, trim=GLD, shins='greave', baldric=True, dagger=True, torque=True)
 GEAR['ashoka'] = dict(skin='#a86538', torso='scale', sleeve=edged(weave('dot', 8, .036, '#f3e4bc', GLD), (.014, GLD)), dhoti=edged(weave('dot', 12, .044, '#f6ead0', GLD), (.016, GLD), (.030, MAD), (.012, GLD)), pleat=('#f6ead0', GLD), hem=.262, beard='full', tache='up', hat='turban', trim=GLD, plume=True, guards=True, shins='greave', cloak=True, torque=True, dagger=True)      # the emperor before his change of heart; his looks are not recorded
+# Age 3. The horsemen of Rajasthan and Ghor and a foot soldier of the Chola royal regiments. What is known of their dress and what is our own: docs/eras.md.
+def rings(a, b, n=30, h=.017):
+    """Riveted mail seen from a distance: rows of small rings, each row half a ring aside."""
+    def f(u, d):
+        k = int(d / h); x = (u * n + .5 * (k % 2)) % 1 - .5; y = (d / h) % 1 - .5; r = math.hypot(x, y); return C(a) * (1.25 if y > 0 else 1.0) if .20 < r < .50 else C(b)
+    return f
+
+
+MAIL, MAILG = rings('#a9b3b8', '#3d4650'), rings('#c9b98a', '#4a4030')
+FLAP = lambda c, edge=GLD: edged(c, (.014, edge), (.008, '#5a1d12'))
+GEAR['rajput'] = dict(skin='#a86538', torso='mail', mail=MAIL, sleeve=edged(rings('#a9b3b8', '#3d4650', 12), (.014, GLD)), dhoti=edged('#f6ead0', (.012, GLD), (.024, SAF), (.008, GLD)), nopleat=True, hem=.268, beard='full', tache='up', hat='pagri', trim=GLD, shins='boot', boot=('#7a2a18', GLD, '#f6ead0'), torque=True, dagger=True, baldric=True)
+GEAR['cholaguard'] = dict(skin='#8f5630', torso='bare', dhoti=edged(TEAM, (.012, GLD), (.016, CRM), (.010, GLD)), ptrim=GLD, pleat=(TEAM, CRM), hem=.180, beard=None, tache='thin', hat='knot', trim=GLD, torque=True, beads=True, straps=True, belly=True, shins='anklet', barefoot=True)
+GEAR['ghuridarcher'] = dict(skin='#c48a5c', torso='tunic', coat=TEAM, skirt=FLAP(TEAM), sleeve=edged(TEAM, (.012, TEAM), (.026, GLD), (.006, '#5a1d12')), long=edged(TEAM, (.020, GLD), (.008, '#5a1d12')), dhoti=FLAP(TEAM), nopleat=True, lapel=True, hem=.272, beard='point', tache='droop', hat='furcap', trim=TUR, quiver=True, braids=True, shins='boot', boot=('#4a2514', '#c08a4a', '#cbb98f'), pouch=True)
+GEAR['ghuridlancer'] = dict(skin='#c48a5c', torso='lamellar', cols=('#76828a', '#a8b3b8'), sleeve=edged(rings('#a9b3b8', '#3d4650', 12), (.014, '#c98a3a')), dhoti=edged(TEAM, (.014, GLD), (.020, '#5a1d12'), (.008, GLD)), nopleat=True, hem=.275, beard='full', tache='droop', hat='helmet', metal='#aab4b8', spire=True, trim=TUR, shins='boot', boot=('#33201a', '#8f979c', '#8f979c'), baldric=True)
+GEAR['prithviraj'] = dict(skin='#b0703f', torso='mail', mail=MAILG, sleeve=edged(weave('dot', 8, .036, '#f6ead0', SAF), (.014, GLD), (.012, MAD)), dhoti=edged(weave('dot', 12, .044, '#f6ead0', SAF), (.014, GLD), (.024, MAD), (.010, GLD)), nopleat=True, hem=.268, beard='short', tache='up', hat='pagri', cloth=SAF, crown=True, trim=GLD, guards=True, shins='boot', boot=('#8c2b18', GLD, '#f6ead0'), cloak=True, torque=True, beads=True, quiver=True, dagger=True)
+RIDERS3 = ('rajput', 'ghuridarcher', 'ghuridlancer', 'prithviraj')
 GREEKS = ('phalangite', 'companion', 'alexander')
-OWN = (*GREEKS, 'guardsman', 'ashoka')      # units with an outfit of their own on borrowed movements
-KIN = {'phalangite': 'spearman', 'companion': 'horseman', 'alexander': 'horseman', 'guardsman': 'swordsman', 'ashoka': 'horseman', 'warelephant': 'elephant'}      # whose movements and weapon they share
+OWN = (*GREEKS, 'guardsman', 'ashoka', 'cholaguard', *RIDERS3)      # units with an outfit of their own on borrowed movements
+KIN = {'phalangite': 'spearman', 'companion': 'horseman', 'alexander': 'horseman', 'guardsman': 'swordsman', 'ashoka': 'horseman', 'warelephant': 'elephant', 'cholaguard': 'spearman', **{k: 'horseman' for k in RIDERS3}}      # whose movements and weapon they share
 
 
 def soldier(kind='swordsman', crew=False):
     """crew: a rider or driver, without shield; what he wears depends on the mount he belongs to."""
     before = set(bpy.data.objects); mount = WHAT.split(':')[0]; who = kind; kind = KIN.get(kind, kind)
     role = who if who in OWN else mount if crew and mount in OWN else kind if not crew else {'spearman': 'elephant' if KIN.get(mount, mount) == 'elephant' else 'horseman', 'villager': 'mahout' if KIN.get(mount, mount) == 'elephant' else 'driver', 'archer': 'bowman'}.get(kind, kind)
-    G = GEAR[role]; has = G.get; torso = G['torso']; bare = torso == 'bare'; armoured = torso in ('scale', 'lamellar', 'linen', 'cuirass'); greek = role in GREEKS; slim_ = bare or torso == 'tunic'
+    G = GEAR[role]; has = G.get; torso = G['torso']; bare = torso == 'bare'; armoured = torso in ('scale', 'lamellar', 'linen', 'cuirass', 'mail'); greek = role in GREEKS; slim_ = bare or torso == 'tunic'
     skin = mat(G['skin'], .55, noise=.07, scale=9); face = mat('#%02x%02x%02x' % tuple(min(255, int(int(G['skin'][i:i + 2], 16) * k)) for i, k in ((1, 1.12), (3, 1.13), (5, 1.14))), .55)     # faintly glowing, so the turban's shade does not swallow it
     fb = next(n for n in face.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     fb.inputs['Emission Color'].default_value = (*lin('#d08550'), 1); fb.inputs['Emission Strength'].default_value = .12
-    foot = mat('#%02x%02x%02x' % tuple(int(int(G['skin'][i:i + 2], 16) * .80) for i in (1, 3, 5)), .8)
+    foot = mat(G['boot'][0], .6) if has('boot') else mat('#%02x%02x%02x' % tuple(int(int(G['skin'][i:i + 2], 16) * .80) for i in (1, 3, 5)), .8)
     shade = mat('#7c4526', .8); T = TEAM; TD = TEAM + '*.45'
     team = mat(TEAM, .8); teamd = mat('#9c009c', .9); gold = mat('#f0b030', .3, .6); bronze = mat('#c4843a', .35, .5); steel = mat('#d2e4cc', .4, .15); red = mat('#a5281a', .4); gem = mat('#1fa39a', .2)
     leather = mat(LEA, .7); tan = mat('#a56a35', .7); dark = mat('#32190c', .8); hair = mat('#8d867c' if has('grey') else '#1a110d', .6); cream = mat(CRM, .85); trim = mat(G['trim'], .7)
@@ -181,6 +197,10 @@ def soldier(kind='swordsman', crew=False):
         a, b = G['cols']; pat = lambda u, d: C('#2c1208') if (u * 18) % 1 < .16 else C(TUR) if (d / .036) % 1 < .22 and .40 < (u * 18) % 1 < .76 else C(a if int(d / .036) % 2 else b) * (1.25 - .5 * ((u * 18) % 1))
         dyed(grow(TRUNK[:-1], .012)[::-1], pat, sp, n=1, amp=0, dark=0, seg=108, material=mat('#ffffff', .45, .15, vcol=True)); dyed(grow(coat[::-1], .006), pat, pel, n=9, amp=.02, dark=.35, seg=108)
         for z in (.055, .125, .195): tube([on(a, z, .015) for a in range(0, 360, 15)], .0055, bronze, sp, closed=True, seg=6)
+    elif torso == 'mail':     # an iron shirt to the thigh, slit for riding, with gilt discs on the breast
+        dyed(grow(TRUNK[:-1], .010)[::-1], G['mail'], sp, n=1, amp=0, dark=0, seg=150, material=mat('#ffffff', .4, .3, vcol=True)); dyed(grow(coat[::-1], .007), edged(G['mail'], (.012, GLD)), pel, n=8, amp=.04, dark=.45, seg=150, material=mat('#ffffff', .4, .3, vcol=True))
+        tube(ringpts(.054, .068, .270, .010, cx=-.004), .010, gold, sp, closed=True, seg=6)
+        for a, z in ((-27, .165), (27, .165), (0, .105)): p = on(a, z, .016); ball(.026, gold, sp, p, (.45, 1, 1), (0, 0, a), seg=12); ball(.010, red, sp, on(a, z, .028), (.6, 1, 1), seg=8)
     elif torso in ('linen', 'cuirass'):      # glued linen with tied shoulder flaps, or bronze shaped like the chest beneath; hanging strips below both
         if torso == 'linen':
             pat = lambda u, d: C(GLD) if .118 < d < .126 or .158 < d < .166 else C(T) if .126 < d < .158 else C(MAD) if d < .010 else C('#efe6d0')
@@ -218,6 +238,13 @@ def soldier(kind='swordsman', crew=False):
         rags.append(dyed([(.272, .020, .070, -.050), (.225, .022, .118, -.088), (.10, .024, .138, -.118), (-.06, .026, .160, -.150), (-.20, .028, .180, -.175)], edge, sp, n=7, amp=.16, dark=.55, seg=60))
         tube([on(a, z, .024) for a, z in ((-120, .245), (-70, .262), (-30, .235), (20, .238), (70, .262), (120, .245))], .016, team, sp); ball(.016, gold, sp, on(-42, .238, .036), (.7, 1, 1), seg=10)
     if has('baldric'): ribbon([on(-a, z, lift + .006) for a, z in ((-62, .035), (-28, .085), (10, .140), (40, .200), (68, .245), (92, .266), (122, .240), (152, .180), (190, .105), (232, .040))], .026, lambda x, d: C('#d8923c') if abs(x - .5) < .17 and (d / .030) % 1 < .5 else C('#4a1408') if x < .16 or x > .84 else C('#a5301a'), sp, .005, 0, nx=9)
+    if has('straps'):     # two leather bands crossed over the chest, a gilt disc where they meet
+        for m in (1, -1): ribbon([on(-a * m, z, .014) for a, z in ((-62, .050), (-28, .100), (0, .140), (30, .185), (62, .235), (92, .262), (122, .240), (150, .190), (180, .140), (212, .095), (250, .060))], .024, lambda x, d: C(GLD) if abs(x - .5) < .18 and (d / .034) % 1 < .35 else C('#3a1a0e') if .12 < x < .88 else C('#8a4a24'), sp, .005, 0, nx=7)
+        ball(.022, gold, sp, on(0, .140, .022), (.5, 1, 1), seg=10); ball(.010, red, sp, on(0, .140, .034), (.5, 1, 1), seg=8)
+    if has('belly'): ribbon([on(a, .050, .008) for a in range(0, 360, 20)], .020, lambda x, d: C('#8a2412') if (d / .030) % 1 < .3 else C(GLD), sp, .005, 0, closed=True)      # the stomach band of Chola bronzes
+    if has('lapel'):     # the coat crosses over the breast, one side on the other
+        ribbon([on(a, z, .016) for a, z in ((112, .268), (72, .262), (38, .225), (12, .160), (-14, .100), (-34, .040), (-44, -.010))], .034, lambda x, d: C(GLD) if .22 < x < .78 and (d / .030) % 1 > .22 else C('#5a1d12'), sp, .005, 0, nx=9)
+        ribbon([on(-a, z, .013) for a, z in ((112, .268), (72, .262), (42, .230), (22, .185))], .030, lambda x, d: C(GLD) if .22 < x < .78 else C('#5a1d12'), sp, .004, 0, nx=9)
     if has('beads'):
         beads(loop(.070 if bare else .055, .015), .0085, ('#b5301c', GLD, '#b5301c', '#f3ead0'), sp)
         if bare: ball(.013, gold, sp, on(0, .190, .018), (.7, 1, 1.2), seg=8)
@@ -258,7 +285,7 @@ def soldier(kind='swordsman', crew=False):
             z = math.cos(j * math.pi); v.append((fx - .022 + .004 * t + .009 * z * t, u * (.020 + .026 * t) - .012, .01 - hh * t - .012 * abs(u) * t))
             c.append((C(G.get('ptrim', G['trim'])) if i == 12 or i == 9 else C(c2) if i > 9 or j % 4 == 0 else C(c1)) * (1.12 if j % 2 == 0 else .62))
             if i and j: k = len(v) - 1; f.append((k - 16, k - 15, k, k - 1))
-    if not greek: rags.append(mesh(v, f, mat('#ffffff', .95, vcol=True), fl, cols=c, smooth=False))
+    if not greek and not has('nopleat'): rags.append(mesh(v, f, mat('#ffffff', .95, vcol=True), fl, cols=c, smooth=False))
     # neck and head: brow, nose, cheekbones, eyes, jaw, ears
     nk = J['neck'] = joint(sp, (-.006, 0, .292))
     loft([(-.040, .044, .050), (-.012, .036, .037), (.030, .033, .034, .004), (.070, .034, .034, .006)], skin, nk)
@@ -288,7 +315,34 @@ def soldier(kind='swordsman', crew=False):
     # headgear in team cloth: low wraps wound with a band of a second colour, each unit with its own shape
     n = 28; wrap = lambda z, rx, ry, r, tl, sd, m=team: tube([(-.004 + rx * math.cos(a), ry * math.sin(a), z + tl * math.cos(a) + sd * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))], r, m, hd, closed=True)
     tail = lambda y, l, w: dyed([(.055, .008, w * .7, -.072, y), (.0, .008, w, -.088, y), (-l, .007, w * 1.25, -.094, y * 1.3)], edged(T, (.008, G['trim']), (.010, T), (.007, G['trim'])), hd, n=3, amp=.12, dark=.45, seg=24)
-    if G['hat'] == 'band':     # headband with a jewel, and a hair knot bound with gold
+    if has('braids'):      # the long plaits of the steppe
+        for y in (1, -1): tube([(-.020, y * .058, -.010), (-.016, y * .078, -.060), (-.024, y * .092, -.115), (-.030, y * .094, -.175), (-.034, y * .092, -.225)], [.012, .013, .012, .011, .005], hair, hd, seg=6); ball(.010, gold, hd, (-.033, y * .093, -.215), seg=6)
+    if G['hat'] == 'knot':     # oiled hair drawn up into a high side knot, tied with the owner's cloth
+        jet = mat('#120c0a', .95); ball(.066, jet, hd, (-.008, 0, .046), (1.06, .93, .92)); wrap(.034, .071, .059, .0065, .020, 0, trim)
+        for y in (-.034, -.012, .012, .034): tube([(.054, y, .066), (.014, y * .9 + .006, .106), (-.022, .014, .122)], .0045, mat('#33221a', .9), hd, seg=5)
+        ball(.047, jet, hd, (-.030, .022, .152), (1.05, 1.1, .95)); ball(.030, jet, hd, (-.052, .044, .176), (1, 1.1, .8)); tube(ringpts(.034, .034, .112, .008, n=16, cx=-.022, cy=.014), .0125, team, hd, closed=True)
+        tube([(-.030 + .047 * math.cos(a), .022 + .050 * math.sin(a), .150 + .020 * math.cos(a)) for a in (R(q) for q in range(120, 300, 20))], .0085, mat('#fbf4e2', .8), hd, seg=6)      # a string of jasmine behind
+    elif G['hat'] == 'pagri':     # a big turban wound in many turns, a loose end down the back
+        cl = mat(G['cloth'], .8) if has('cloth') else team; tl = G.get('cloth', T); ball(.066, mat(G['cloth'] , .9) if has('cloth') else teamd, hd, (-.010, 0, .068), (1.08, .98, .78))
+        for z, rx, ry, r, t, sd, *m in ((.040, .074, .064, .0165, .016, .010), (.056, .079, .069, .0170, .012, -.014), (.073, .078, .068, .0070, .020, .012, trim), (.074, .076, .066, .0170, -.004, .018), (.090, .066, .056, .0165, .006, -.018), (.104, .050, .042, .0070, .004, .014, trim), (.106, .046, .038, .0160, -.004, .010), (.118, .024, .020, .0140, 0, 0)): wrap(z, rx, ry, r, t, sd, *(m or [cl]))
+        ball(.030, cl, hd, (-.004, .052, .100), (1.1, .9, .9)); w = .017
+        rags.append(dyed([(.070, .009, .013, -.080, -.020), (.0, .009, w, -.102, -.022), (-.09, .008, w * 1.3, -.118, -.026), (-.160, .007, w * 1.5, -.120, -.030)], edged(tl, (.012, GLD), (.008, tl), (.006, GLD)), hd, n=3, amp=.12, dark=.45, seg=26))
+        if has('crown'):      # a gold circlet with leaf-shaped points and pearls
+            tube(ringpts(.084, .074, .046, .014, n=26, cx=-.004), .0085, gold, hd, closed=True, seg=6)
+            for k in range(-3, 4):
+                a = R(k * 24); x, y = .088 * math.cos(a) - .004, .078 * math.sin(a); h = .056 - .008 * abs(k)
+                loft([(0, .004, .013), (h * .5, .004, .014), (h, .002, .002)], gold, hd, loc=(x, y, .054 + .014 * math.cos(a)), rot=(0, 0, k * 24), sub=3, seg=10); ball(.0065, gem if k % 2 else red, hd, (x + .006 * math.cos(a), y + .006 * math.sin(a), .070 + .014 * math.cos(a)), seg=6)
+            for k, (dy, h) in enumerate(((-.014, .060), (.014, .060), (0, .085))): loft([(0, .004, .004, .062), (h * .45, .007, .010, .062, dy * .6), (h * .8, .009, .015, .050, dy), (h + .010, .003, .003, .030, dy * 1.2)], mat('#fdf8ea', .7), hd, loc=(0, 0, .108), sub=3, seg=8)
+        else:
+            ball(.015, gold, hd, (.082, 0, .076), (.55, 1, 1.15), seg=10); ball(.009, gem, hd, (.090, 0, .076), (.7, 1, 1.1), seg=8)
+            for k, (dy, h) in enumerate(((-.010, .040), (.010, .040), (0, .060))): loft([(0, .003, .003, .078), (h * .5, .005, .008, .076, dy), (h, .003, .003, .058, dy * 1.4)], mat('#fdf8ea', .7), hd, loc=(0, 0, .088), sub=3, seg=8)
+    elif G['hat'] == 'furcap':     # pointed felt cap with a broad band of fur
+        fur = mat('#4a2c18', 1, noise=.5, scale=60); felt = mat('#efe2c4', .9)
+        loft([(.040, .066, .056, -.006), (.075, .060, .051, -.008), (.110, .042, .036, -.010), (.145, .020, .018, -.014), (.168, .006, .006, -.018)], felt, hd, sub=4, seg=22)
+        for k in range(4): a = R(45 + 90 * k); tube([(-.006 + .066 * math.cos(a), .056 * math.sin(a), .062), (-.009 + .052 * math.cos(a), .044 * math.sin(a), .100), (-.016, 0, .164)], .0045, mat('#a5281a', .8), hd, seg=5)
+        for z, r in ((.036, .020), (.054, .017)): tube(ringpts(.074, .063, z, .012, n=24, cx=-.004), r, fur, hd, closed=True)
+        ball(.012, team, hd, (-.018, 0, .172), seg=8); tail(.0, .045, .012)
+    elif G['hat'] == 'band':     # headband with a jewel, and a hair knot bound with gold
         wrap(.044, .069, .057, .0125, .012, 0); wrap(.057, .068, .055, .0075, .006, .002, trim); ball(.060, hair, hd, (-.008, 0, .050), (1.10, .95, .95))
         for y in (-.028, 0, .028): tube([(.048, y, .080), (.010, y * 1.1, .108), (-.034, y * .4, .112)], .004, mat('#3d2a20', .5), hd, seg=5)     # combed strands
         ball(.031, hair, hd, (-.042, 0, .110), (1.05, 1, .95)); tube(ringpts(.022, .022, .094, .010, n=12, cx=-.038), .008, gold, hd, closed=True); ball(.007, red, hd, (-.012, 0, .110), seg=6); tail(.016, .085, .012); tail(-.012, .06, .010)
@@ -301,7 +355,16 @@ def soldier(kind='swordsman', crew=False):
             mesh(ring + inner, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], m, hd); tube(ring, .0055, gold, hd, closed=True, seg=6); tube(ringpts(.074, .062, .050, n=20, cx=-.007), .010, team, hd, closed=True)
         else:
             tube(ringpts(.077, .064, .032, n=20, cx=-.006), .006, gold, hd, closed=True, seg=6); tube([(-.058, y * .052, .030 - .036 * (1 - abs(y))) for y in (-1, -.5, 0, .5, 1)], .018, m, hd)
-            for y in (1, -1): loft([(.034, .022, .006, .030, y * .058), (-.010, .020, .006, .034, y * .055), (-.042, .009, .005, .044, y * .044)], m, hd, sub=3, seg=10)
+            if has('spire'):      # drawn up to a point; mail hangs from the rim round neck and cheeks, the face stays open
+                loft([(.076, .064, .053, -.008), (.106, .048, .041, -.008), (.136, .026, .023, -.006), (.162, .012, .011, -.004), (.200, .003, .003, -.004)], m, hd, sub=4, seg=22); ball(.012, gold, hd, (-.004, 0, .166), seg=8)
+                for q in (.040, .054): tube(ringpts(.080 - (q - .036) * .3, .067 - (q - .036) * .3, q, .006, n=22, cx=-.006), .0105, team, hd, closed=True)
+                v, f, c = [], [], []; na, nz = 60, 20; pat = rings('#a9b3b8', '#3d4650', 26, .016)
+                for i in range(nz + 1):
+                    t = i / nz
+                    for k in range(na + 1): a = R(52 + 256 * k / na); g = 1 + .32 * t ** 1.5; v.append((-.008 + .076 * g * math.cos(a), .066 * g * math.sin(a), .030 - .135 * t)); c.append(C('#c98a3a') if i > nz - 2 else pat(k / na * .71, .135 * t))
+                f = [(i * (na + 1) + k, i * (na + 1) + k + 1, (i + 1) * (na + 1) + k + 1, (i + 1) * (na + 1) + k) for i in range(nz) for k in range(na)]; mesh(v, f, mat('#ffffff', .45, .2, vcol=True), hd, cols=c); tail(.0, .07, .015)
+            else:
+              for y in (1, -1): loft([(.034, .022, .006, .030, y * .058), (-.010, .020, .006, .034, y * .055), (-.042, .009, .005, .044, y * .044)], m, hd, sub=3, seg=10)
         if has('knob'):      # wound with the owner's cloth, a gilded knob and a short tassel on top
             for q in (.036, .049): tube(ringpts(.079 - (q - .036) * .3, .066 - (q - .036) * .3, q, n=22, cx=-.006), .010, team, hd, closed=True)
             ball(.016, gold, hd, (.010, 0, .124), (1, 1, 1.4), seg=10); tube([(.010, 0, .138), (-.012, 0, .160), (-.045, 0, .150), (-.062, 0, .118)], [.007, .015, .017, .005], team, hd, seg=8)
@@ -336,7 +399,9 @@ def soldier(kind='swordsman', crew=False):
             z = -.105 if has('guards') else -.085; tube(ringpts(.038, .035, z, n=16, cx=.003), .0075, gold, sh, closed=True, seg=6); ball(.011, gold, sh, (.034, s * .022, z), seg=8); ball(.007, red, sh, (.040, s * .026, z), seg=6); tube(ringpts(.036, .033, z - .018, n=14, cx=.004), .0045, mat(MAD, .8), sh, closed=True, seg=5)
         el = J['el' + sd] = joint(sh, (0, 0, -UARM))
         loft([(.022, .020, .020), (.006, .0265, .0265), (-.030, .0315, .030, .003), (-.065, .0295, .0275, .003), (-.115, .021, .020), (-.150, .0165, .016), (-.175, .016, .016)], skin, el, sub=4)
-        if role in ('villager', 'mahout', 'driver'):
+        if has('long'):      # a narrow sleeve down to the wrist
+            dyed([(.024, .026, .026), (.0, .0325, .0325, .001), (-.045, .0345, .0330, .003), (-.100, .0275, .0265, .002), (-.158, .0225, .0215)], G['long'], el, n=5, amp=.04, dark=.45, seg=44)
+        elif role in ('villager', 'mahout', 'driver'):
             for k in range(3 if role != 'villager' else 1): tube(ringpts(.0205 + k * .001, .0195 + k * .001, -.140 + k * .013, n=12), .0050, (gold, red, gold)[k] if role != 'villager' else mat('#b8763a', .5, .3), el, closed=True, seg=5)
         else:      # bracers, laced and rimmed
             dyed([(-.076, .0325, .0305, .002), (-.115, .0285, .0270, .001), (-.150, .0240, .0230)], weave('loz', 5, .036, '#7a4420', '#32190c', '#d8923c'), el, n=1, amp=0, dark=0, seg=40)
@@ -346,8 +411,8 @@ def soldier(kind='swordsman', crew=False):
         tube([(.014, -s * .012, .024), (.028, -s * .018, .006), (.026, -s * .014, -.014)], [.009, .010, .008], skin, ha, seg=6)
         for k in range(4): tube([(.020 - k * .013, s * .013, -.018), (.020 - k * .013, s * .004, -.043), (.020 - k * .013, -s * .012, -.040)], .0075, skin, ha, seg=6)
     # shield on the left forearm, facing outwards: round and bossed for the swordsman, long painted hide for the spearman
-    if kind in ('swordsman', 'spearman') and not crew:
-        sh = joint(J['elL'], (.0, .038, -.105)); rnd_ = (kind == 'swordsman' or greek) and role != 'guardsman'; W, H = (.265, .125) if role == 'guardsman' else (.140, .140) if greek else (.154, .154) if rnd_ else (.215, .112)       # x runs up the body when the arm is bent
+    if kind in ('swordsman', 'spearman') and (not crew or role == 'rajput'):
+        sh = joint(J['elL'], (.0, .038, -.105)); rnd_ = (kind == 'swordsman' or greek or role == 'cholaguard') and role != 'guardsman'; W, H = (.170, .170) if role == 'cholaguard' else (.265, .125) if role == 'guardsman' else (.140, .140) if greek else (.154, .154) if rnd_ else (.215, .112)       # x runs up the body when the arm is bent
         v, f, c = [(0, .045, 0)], [], [C(GLD)]; ns, nr = 72, 16
         def paint(q, k):
             a = k / ns
@@ -355,6 +420,14 @@ def soldier(kind='swordsman', crew=False):
                 if q > .84: return C(T)
                 if q > .78: return C('#5a1d12')
                 return C('#fff0b8') if q < .72 * (1 - 1.7 * abs((a * 16) % 1 - .5)) or q < .2 else C('#b9772f')
+            if role == 'cholaguard':      # coiled cane, with a painted ring and a zigzag
+                if q > .93: return C('#3a1a0e')
+                if q > .52: return C(CRM) if abs((q - .72) / .13 - (2 * abs((a * 14) % 1 - .5) - .5) * 1.1) < .28 else C(T)
+                return C(GLD) if q > .46 else C('#c08a4a') if (q * 9 + a) % 1 < .55 else C('#6a3a1c')
+            if role == 'rajput':      # black hide, gilt rim, a ring in the owner's colour
+                if q > .90: return C(GLD)
+                if q > .50: return C(T)
+                return C(GLD) if q > .44 or q < .34 * (1 - 1.6 * abs((a * 12) % 1 - .5)) else C('#241510')
             if rnd_:      # rays out of the boss, a dark ring, a border of points
                 if q > .90: return C('#5a1d12')
                 if q > .76: return C(CRM) if (q - .76) / .14 < 1 - abs((a * 16) % 1 - .5) * 2 else C(IND)
@@ -386,6 +459,12 @@ def soldier(kind='swordsman', crew=False):
             for k in range(10): a = R(k * 36 + 18); ball(.008, gold, sh, (W * .80 * math.cos(a), .022, H * .80 * math.sin(a)), seg=6)
     def bind(g, a, b, r, cols, n):      # cord or painted rings along a shaft
         for k in range(n): x = a + (b - a) * k / n; rod((x, 0, 0), (x + (b - a) / n, 0, 0), r, mat(cols[k % len(cols)], .7), g, seg=8)
+    def khanda(par):   # straight and broad, widening to a blunt end; a wide guard and a flat disc on the grip
+        g = joint(par, (0, 0, -.018)); bind(g, -.050, .036, .0115, ('#5a1d12', GLD, '#5a1d12'), 7); rod((-.066, 0, 0), (-.052, 0, 0), .026, gold, g, seg=12); ball(.010, gold, g, (-.074, 0, 0), seg=6)
+        box(.016, .024, .100, (.044, 0, 0), gold, g); loft([(.0, .030, .010), (.05, .018, .009), (.07, .004, .006)], gold, g, loc=(.046, 0, 0), rot=(0, 90, 0), sub=2, seg=8); v = []
+        for x, w, t in ((.05, .025, .009), (.30, .029, .008), (.46, .038, .007), (.52, .036, .006), (.555, .018, .004)): v += [(x, 0, w), (x, t, 0), (x, 0, -w), (x, -t, 0)]
+        mesh(v, [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(4) for i in range(4)] + [(16, 17, 18, 19)], steel, g, smooth=False); box(.30, .0190, .008, (.21, 0, 0), mat('#76868c', .4, .3), g)
+        return g
     def sword(par):   # straight broad blade with a dark fuller and gold inlay, points forward from the fist
         g = joint(par, (0, 0, -.018))
         bind(g, -.055, .036, .0115, ('#5a1d12', GLD, '#5a1d12'), 7); ball(.019, gold, g, (-.064, 0, 0)); ball(.009, red, g, (-.082, 0, 0), seg=6); box(.017, .022, .092, (.044, 0, 0), gold, g)
@@ -405,6 +484,18 @@ def soldier(kind='swordsman', crew=False):
             rod((-.54, 0, 0), (1.42, 0, 0), .0125, mat('#a8743a', .7), g, seg=8); rod((-.61, 0, 0), (-.52, 0, 0), .006, bronze, g, .018); rod((.40, 0, 0), (.47, 0, 0), .019, bronze, g, seg=8); bind(g, -.07, .07, .0155, (LEA, '#a56a35'), 6); rod((1.36, 0, 0), (1.44, 0, 0), .018, bronze, g, .014)
             v = [(1.42, 0, .012), (1.42, .010, 0), (1.42, 0, -.012), (1.42, -.010, 0), (1.47, 0, .034), (1.47, .012, 0), (1.47, 0, -.034), (1.47, -.012, 0), (1.62, 0, 0)]
             mesh(v, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], steel, g, smooth=False); return g
+        if role == 'ghuridlancer':     # a long lance with a small forked flag
+            rod((-.62, 0, 0), (1.02, 0, 0), .0125, mat('#a8743a', .7), g, seg=8); rod((-.68, 0, 0), (-.60, 0, 0), .006, bronze, g, .016); bind(g, -.07, .07, .0155, (LEA, '#a56a35'), 6); bind(g, .55, 1.0, .0140, ('#7a2a18', '#e8d3a0'), 9); rod((.98, 0, 0), (1.04, 0, 0), .018, steel, g, .012)
+            v = [(1.02, 0, .010), (1.02, .009, 0), (1.02, 0, -.010), (1.02, -.009, 0), (1.07, 0, .026), (1.07, .012, 0), (1.07, 0, -.026), (1.07, -.012, 0), (1.24, 0, 0)]
+            mesh(v, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], steel, g, smooth=False); v, c = [], []
+            for i in range(15):
+                u = i / 14
+                for j in range(9): w = j / 8 - .5; L = .26 * (1 - .40 * (1 - 2 * abs(w))); v.append((.90 + w * .15 * (1 - .25 * u) - .10 * u * u, .022 * math.sin(u * 7) * u, -.010 - L * u)); c.append(C(GLD) if abs(w) > .40 or u > .93 else C(T))
+            mesh(v, [(i * 9 + j, i * 9 + j + 1, i * 9 + 10 + j, i * 9 + 9 + j) for i in range(14) for j in range(8)], mat('#ffffff', .9, vcol=True), g, cols=c); return g
+        if role == 'cholaguard':     # taller than the man, with a broad leaf blade
+            rod((-.66, 0, 0), (.70, 0, 0), .0125, mat('#7a4420', .7), g, seg=8); rod((-.72, 0, 0), (-.65, 0, 0), .006, bronze, g, .016); bind(g, -.06, .06, .0155, (LEA, '#c08a4a'), 6); bind(g, .52, .68, .0150, (GLD, MAD), 6); rod((.68, 0, 0), (.74, 0, 0), .020, gold, g, .014); v = []
+            for x, w, t in ((.73, .010, .009), (.79, .040, .011), (.84, .044, .010), (.91, .028, .007), (1.0, .002, .001)): v += [(x, 0, w), (x, t, 0), (x, 0, -w), (x, -t, 0)]
+            mesh(v, [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(4) for i in range(4)], steel, g, smooth=False); return g
         pole(g, -.60, .58, .0115); rod((-.63, 0, 0), (-.57, 0, 0), .010, bronze, g, .016); bind(g, -.05, .05, .0145, (LEA, '#a56a35'), 6)
         bind(g, .47, .56, .0155, (MAD, GLD), 6); rod((.56, 0, 0), (.61, 0, 0), .020, gold, g, .015)
         for k in range(9): a = k * 40; rod((.555, .014 * math.cos(R(a)), .014 * math.sin(R(a))), (.475 - .012 * (k % 2), .040 * math.cos(R(a)), .040 * math.sin(R(a))), .0085, team if k % 3 else trim, g, .005, seg=5)      # tassel
@@ -423,25 +514,25 @@ def soldier(kind='swordsman', crew=False):
         for z in (-.050, .050): box(.076, .071, .016, (.235, 0, z), mat('#5b371d', .7), g)
         return g
     J['strings'] = []
-    def bow(par, held=True):      # painted limbs, wrapped grip, horn tips
-        g = joint(par, (0, 0, -.018)); xs = [k / 24 for k in range(-24, 25)]; q = [Vector((x * .54, 0, .13 * abs(x) ** 1.8 - .004)) for x in xs]
+    def bow(par, held=True):      # painted limbs, wrapped grip, horn tips; the horsemen of Age 3 have the short one of horn and sinew, its ends bent forward
+        horn_ = role in RIDERS3; BL, BZ = (.43, .100) if horn_ else (.54, .126); g = joint(par, (0, 0, -.018)); xs = [k / 24 for k in range(-24, 25)]; q = [Vector((x * BL, 0, (.150 * math.sin(math.pi * min(1, abs(x) * .77)) ** 1.3 if horn_ else .13 * abs(x) ** 1.8) - .004)) for x in xs]
         cols = {0: '#8c2b18', 1: '#8c2b18', 2: GLD, 3: '#8c2b18'}
         v, f, c = [], [], []
         for i, (x, p) in enumerate(zip(xs, q)):
-            d = (q[min(i + 1, 48)] - q[max(i - 1, 0)]).normalized(); m = Vector((-d.z, 0, d.x)); r = .0165 - .008 * abs(x); k = int(abs(x) * 24)
+            d = (q[min(i + 1, 48)] - q[max(i - 1, 0)]).normalized(); m = Vector((-d.z, 0, d.x)); r = (.0200 if horn_ else .0165) - .008 * abs(x); k = int(abs(x) * 24)
             c += [C('#2a160c') if k > 22 else C(GLD) if k in (4, 9, 10, 15, 20) else C('#8c2b18') if k in (5, 8, 16, 19) else C(GRN) if 5 < k < 8 or 16 < k < 19 else C('#dfa035')] * 8
             v += [p + m * r * math.cos(R(45 * j)) + Vector((0, 1, 0)) * r * math.sin(R(45 * j)) for j in range(8)]
         for i in range(48): f += [(i * 8 + j, i * 8 + (j + 1) % 8, i * 8 + 8 + (j + 1) % 8, i * 8 + 8 + j) for j in range(8)]
         mesh(v, f, mat('#ffffff', .5, vcol=True), g, cols=c); bind(g, -.055, .055, .0205, (LEA, TUR, LEA), 7)
         cord = mat('#f3ead2', .9)
-        for q, z in enumerate((.126, .24, NOCK) if held else (.126,)):
-            o = [rod((e * .54, 0, .126), (0, 0, z), .0055, cord, g, seg=5) for e in (-1, 1)]
+        for q, z in enumerate((BZ, .24, NOCK) if held else (BZ,)):
+            o = [rod((e * BL, 0, BZ), (0, 0, z), .0055, cord, g, seg=5) for e in (-1, 1)]
             if q:
                 o += [rod((0, 0, z), (0, 0, z - .46), .0065, tan, g, seg=6), rod((0, 0, z - .46), (0, 0, z - .51), .013, steel, g, .001, seg=6),
                       rod((0, 0, z - .01), (0, 0, z - .045), .012, mat('#f6efdc', .9), g, seg=5), rod((0, 0, z - .045), (0, 0, z - .08), .012, red, g, seg=5)]
             if held: J['strings'].append(o)
         return g
-    make = {'swordsman': {'sword': sword}, 'spearman': {'spear': spear}, 'archer': {'bow': bow}, 'villager': {'axe': axe, 'pick': pick, 'hammer': hammer}}[kind]
+    make = {'swordsman': {'sword': khanda if role == 'rajput' else sword}, 'spearman': {'spear': spear}, 'archer': {'bow': bow}, 'villager': {'axe': axe, 'pick': pick, 'hammer': hammer}}[kind]
     J['items'] = {n: fn(J['handL' if n == 'bow' else 'handR']) for n, fn in make.items()}
     J['loose'] = joint() if kind == 'villager' else bow(None, False) if kind == 'archer' else list(make.values())[0](None)
     # legs: draped thigh, knee, calf, a foot of real length
@@ -452,6 +543,9 @@ def soldier(kind='swordsman', crew=False):
         ball(.021, skin, J.setdefault('kn' + sd, joint(hp, (0, 0, -THIGH))), (.020, 0, .002), (.8, 1, 1.1), seg=10); kn = J['kn' + sd]
         loft([(.026, .030, .030), (.006, .0355, .034, .001), (-.025, .034, .032, .000), (-.070, .042, .037, -.009), (-.110, .038, .034, -.009), (-.165, .026, .025, -.004), (-.215, .0195, .019, -.001), (-.245, .0195, .019), (-.268, .022, .021)], skin, kn, sub=4)
         sk = has('shins')
+        if sk == 'boot':      # trousers at the knee, a soft boot below it
+            a, b, c_ = G['boot']; dyed([(.035, .044, .043), (.0, .046, .044, .001), (-.050, .042, .040, -.002)], c_, kn, n=6, amp=.05, dark=.45, seg=30)
+            dyed([(-.034, .046, .042, -.003), (-.072, .048, .043, -.009), (-.115, .043, .039, -.009), (-.165, .032, .030, -.004), (-.215, .027, .026, -.001), (-.262, .030, .028)], a, kn, n=4, amp=.03, dark=.40, seg=30); tube(ringpts(.047, .043, -.036, n=16, cx=-.003), .0065, mat(b, .4, .3), kn, closed=True, seg=6)
         if sk == 'greave':      # bronze, engraved, strapped behind
             zz = weave('zig', 4, .052, '#d39a48', '#8a4f1c'); dyed([(-.022, .040, .038, .001), (-.070, .047, .042, -.008), (-.110, .043, .039, -.008), (-.165, .031, .030, -.003), (-.208, .0255, .025, -.001)], zz, kn, n=1, amp=0, dark=0, seg=44, material=mat('#ffffff', .35, .4, vcol=True))
             for z, r, x in ((-.022, .040, .001), (-.120, .043, -.007), (-.208, .0255, -.001)): tube(ringpts(r, r - .002, z, n=18, cx=x), .0055, gold if z != -.120 else leather, kn, closed=True, seg=6)
@@ -460,6 +554,10 @@ def soldier(kind='swordsman', crew=False):
             tube(ringpts(.043, .039, -.050, n=16, cx=-.004), .006, mat(MAD, .8), kn, closed=True, seg=5); rod((.036, s * .02, -.050), (.040, s * .026, -.085), .006, mat(MAD, .8), kn, seg=5)
         an = J['an' + sd] = joint(kn, (0, 0, -SHIN)); tq = joint(an); tq.rotation_euler = (0, 0, R(s * 5)); tq.scale = (.93, .95, 1)
         sweep([(-.046, -.030, .012, .011), (-.036, -.026, .022, .020), (-.008, -.014, .023, .029), (.030, -.020, .026, .022), (.072, -.031, .032, .014), (.104, -.036, .032, .0095), (.128, -.038, .024, .007), (.136, -.039, .012, .004)], foot, tq, sub=3, seg=14)
+        if sk == 'boot': tube(ringpts(.031, .028, -.236, n=14), .0055, mat(G['boot'][1], .4, .3), kn, closed=True, seg=6)
+        if has('barefoot') or sk == 'boot':
+            if sk == 'anklet': tube(ringpts(.025, .024, .004, n=14), .008, gold, tq, closed=True, seg=6); tube(ringpts(.026, .025, .018, n=14), .006, gold, tq, closed=True, seg=6)
+            continue
         sweep([(-.050, -.047, .014, .006), (-.036, -.047, .025, .008), (.030, -.047, .029, .008), (.090, -.047, .037, .008), (.130, -.047, .028, .008), (.144, -.047, .014, .006)], leather, tq, sub=2, seg=10)
         tube([(.070, y * .034, -.044 + .032 * (1 - y * y)) for y in (-1, -.5, 0, .5, 1)], .0065, leather, tq, seg=6); tube([(.070, 0, -.014), (.104, 0, -.030)], .0055, leather, tq, seg=6)
         tube([(-.030, y * .024, -.030 + .026 * (1 - y * y)) if abs(y) < 1 else (.0, y * .027, -.040) for y in (-1, -.5, 0, .5, 1)], .005, leather, tq, seg=5); ball(.007, gold, tq, (.070, 0, -.008), seg=6)

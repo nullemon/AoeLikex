@@ -29,12 +29,12 @@ export function freeze(game, ai) {
 export function thaw(text) {
   const s = JSON.parse(text);
   if (s.v !== VERSION) throw new Error('made by another version of the game');
-  const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s }), map = game.map;
+  const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s });
   for (const e of s.ents) {
     e.def = DEFS[e.kind][e.type]; e.dead = false;
     game.ents.push(e); game.byId.set(e.id, e);
     if (e.kind === 'unit') continue;
-    if (e.def.walkable) map.setOcc(e.tx, e.ty, e.size, e.id, true); else map.setBlock(e.tx, e.ty, e.size, e.id, true);
+    game.stand(e, true);
   }
   for (const k of ['time', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
   game.task = s.task;

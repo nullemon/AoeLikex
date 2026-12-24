@@ -435,6 +435,21 @@ class Beast:
             else: B.bell(p + d * .014 + Vector((0, 0, -wide * .75)), .018)
         self.gear += [K.make(CLOTH, self.tr), B.make(METAL, self.tr)]
 
+    def saddle(self, hue, x0=-.20, x1=.23):
+        """Raised bows of a wooden saddle, before and behind the rider."""
+        K = Kit()
+        for x, up, lean_ in ((x0, .075, -.03), (x1, .060, .02)):
+            pts = [self.touch((x, 0, .78 * H), (0, math.cos(a), math.sin(a))) + Vector((lean_ * math.sin(a), 0, .030 + up * max(0, math.sin(a)) ** 6)) for a in (R(q) for q in range(28, 153, 8))]
+            K.tube(pts, .024, lambda t: DYE['gold'] if abs(t - .5) < .06 or t < .07 or t > .92 else hue, 7)
+        self.gear.append(K.make(CLOTH, self.tr))
+
+    def chamfron(self):
+        """Iron plate over the face, open round the eyes."""
+        P0 = Vector((POLL[0], 0, POLL[1])); f = lambda s, a, b, w: ((onhead(s, (a + b) / 2) - P0).x * H, (onhead(s, (a + b) / 2) - P0).z * H, w * H, (a - b) / 2 * H); m = mat('#a8b3b8', .4, .4); gold = mat('#e0a838', .3, .75)
+        o, r = sweep([f(*q) for q in SKULL[1:7]], m, self.head, seg=14, arc=(38, 142), grow=.012); self.gear.append(o)
+        for k in (0, 14): self.gear.append(tube([q[k] for q in r], .008, gold, self.head, seg=5))
+        for q in (.13, .19, .25): self.gear.append(ball(.016, gold, self.head, (onhead(q, .072) - P0) * H, seg=8))
+
     def pose(self, legs, pitch=0, roll=0, neck=0, head=0, tail=0, y=0, z=0, spread=None, side=0):
         """spread: sideways lift of each leg; side: sideways bend of the neck."""
         self.body.rotation_euler = (R(roll), R(pitch), 0); self.body.location = (0, y, self.zc + z)
@@ -498,5 +513,25 @@ def yoke_cloth(x, h, e, t):
     return weave(e, t, ((.014, D['gold']), (.040, zig(D['saffron'], D['teal'], .040)), (.011, D['gold']), (.026, bars(D['cream'], D['madder'], .030))), field)
 
 
+def rajput_cloth(x, h, e, t):      # gold flowers on the owner's colour, inside saffron points
+    D = DYE; u, v = (x / .10 + .5 * (np.floor(h / .085) % 2)) % 1 - .5, (h / .085) % 1 - .5; r = np.hypot(u, v); k = r < .30 * (.72 + .28 * np.cos(np.arctan2(v, u) * 5))
+    return weave(e, t, ((.014, D['gold']), (.042, zig(D['saffron'], D['white'], .040)), (.012, D['gold']), (.016, D['deep'])), pick(k, pick(r < .09, D['madder'], D['gold']), D['team']))
+
+
+def felt_cloth(x, h, e, t):      # appliqued felt: cream horn shapes on red, a broad edge in the owner's colour
+    D = DYE; u, v = (x / .16) % 1 - .5, (h / .15) % 1 - .5; r = np.hypot(u, v); g = np.arctan2(v, u); k = (abs(r - .20 - .09 * np.cos(4 * g)) < .055) | (r < .07)
+    return weave(e, t, ((.012, D['cream']), (.052, D['team']), (.012, D['cream'])), pick(k, D['cream'], D['madder']))
+
+
+def barding(x, h, e, t):      # thick quilted horse coat, stitched in lozenges with a stud at every crossing
+    D = DYE; a, b = (x + h * .8) / .085, (x - h * .8) / .085; fa, fb = abs(a % 1 - .5), abs(b % 1 - .5); c = pick((np.floor(a) + np.floor(b)) % 2 == 0, D['team'], D['team'] * .50)
+    c = pick((fa > .44) | (fb > .44), D['deep'] * .6, c); return weave(e, t, ((.014, D['gold']), (.030, bars(D['cream'], D['madder'], .045)), (.010, D['gold'])), pick((fa > .36) & (fb > .36), D['gold'], c))
+
+
+def king_cloth(x, h, e, t):
+    D = DYE; return weave(e, t, ((.014, D['gold']), (.036, dots(D['gold'], D['madder'], .040)), (.010, D['gold']), (.030, zig(D['white'], D['deep'], .040)), (.012, D['gold'])), lattice(x, h, .115, D['team'], D['gold'], D['white'], .022, .06))
+
+
+def strap_saffron(t, d): return pick(abs(d - .5) > .36, DYE['gold'], pick((t / .040) % 1 < .5, DYE['saffron'], DYE['white']))
 def strap_red(t, d): return pick(abs(d - .5) > .36, DYE['gold'], dots(DYE['gold'], DYE['madder'], .032)(t, d))
 def strap_teal(t, d): return pick(abs(d - .5) > .36, DYE['gold'], pick((t / .036) % 1 < abs(d - .5) * 2, DYE['saffron'], DYE['teal']))

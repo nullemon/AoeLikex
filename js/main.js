@@ -16,7 +16,7 @@ const $ = (id) => document.getElementById(id);
 const STEP = 1 / 30;
 
 const app = {
-  game: null, ai: null, paused: true, difficulty: 'standard', play: null,
+  game: null, ai: null, paused: true, difficulty: 'standard', play: null, startAge: 1,
   view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false },
   sprites: new Sprites(),
   audio: new Audio(),
@@ -28,7 +28,7 @@ const app = {
       ({ game: this.game, ai: this.ai } = thaw(saved.text));
       this.difficulty = this.game.difficulty; this.play = this.game.mission ? this.game.mission.id : null;
     } else {
-      this.game = new Game({ seed, difficulty: this.difficulty, mission: this.play });
+      this.game = new Game({ seed, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge });
       this.ai = this.play ? null : new AI(this.game, 1); // the enemy of a battle follows the battle's own plan
     }
     const mission = this.game.mission;
@@ -77,7 +77,7 @@ const app = {
     this.input.setSelection(army);
   },
   deleteSelected() {
-    for (const e of this.input.selectedEnts()) if (e.owner === 0 && !e.def.hero) this.game.kill(e);
+    for (const e of this.input.selectedEnts()) if (e.owner === 0 && !e.def.hero && !(e.def.sacred && e.built)) this.game.kill(e);
     this.view.selected.clear();
     this.ui.dirty = true;
   },
@@ -104,7 +104,7 @@ const app = {
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
         case 'age': {
           const who = (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[ev.owner];
-          this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. The town is built anew in brick, tile and stone.` : `${who} has entered the age of the ${AGES[ev.age].name}.`, ev.owner === 0 ? '' : 'bad', 7000);
+          this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. ${AGES[ev.age].news}` : `${who} has entered the age of the ${AGES[ev.age].name}.`, ev.owner === 0 ? '' : 'bad', 7000);
           if (ev.owner === 0) { a.play('victory'); for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
           break;
         }
@@ -130,6 +130,10 @@ const app = {
     const m = Math.floor(g.time / 60), sec = String(Math.floor(g.time % 60)).padStart(2, '0');
     $('end-stats').innerHTML = `<div><b>${m}:${sec}</b><span>Time played</span></div><div><b>${s[0].killed}</b><span>Enemies defeated</span></div>` +
       `<div><b>${s[0].lost}</b><span>Units lost</span></div><div><b>${s[0].razed}</b><span>Buildings destroyed</span></div>`;
+    if (g.wonderWon) {
+      $('end-title').textContent = won ? 'Your wonder stands' : 'The wonder of Kosala stands';
+      $('end-text').textContent = won ? 'Eight minutes, and nobody could take the ground around it. Kosala lays down its arms before a work that will outlast you both.' : 'Its count ran out before you could take the ground around it. The plain belongs to Kosala.';
+    }
     const told = g.mission && g.mission.ending(g);
     if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1]; $('end-history').innerHTML = told[2]; }
     $('end-history').hidden = !told;
@@ -186,6 +190,12 @@ for (const b of document.querySelectorAll('[data-play]')) {
     app.play = m ? m.id : null;
     $('start-lede').innerHTML = m ? m.brief : lede; $('start-eyebrow').textContent = m ? m.eyebrow : eyebrow;
     for (const o of document.querySelectorAll('[data-play]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+  });
+}
+for (const b of document.querySelectorAll('[data-age]')) { // open match: the age both kingdoms start in
+  b.addEventListener('click', () => {
+    app.startAge = +b.dataset.age;
+    for (const o of document.querySelectorAll('[data-age]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
   });
 }
 const begin = (saved) => {
