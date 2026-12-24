@@ -6,7 +6,7 @@ import { TREE_NAMES } from './flora.js';
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Tower Elephant': 'Tower Eleph.', 'Chola Guard': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', Watchtower: 'Tower', Longbowman: 'Longbow', 'Elephant Stockade': 'Elephants', 'Archery Yard': 'Archery', 'Tower Elephant': 'Tower', 'Rajput Horseman': 'Rajput' };
+const BRIEF = { 'Chola Guard': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', Watchtower: 'Tower', Longbowman: 'Longbow', 'Elephant Stockade': 'Elephants', 'Archery Yard': 'Archery', 'Tower Elephant': 'War Eleph.', 'Rajput Horseman': 'Rajput' };
 const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name);
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
