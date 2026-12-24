@@ -23,6 +23,8 @@ def shape(B, item, side=1, log=None):
     elif isinstance(item, str): p = mb.fall(side)[int(item[4:])]
     else: p = item
     l = []; T, M, a = mb.solve(B, p, l); v, _ = B.posed(T, M)
+    from beasts import ground
+    v = ground(B, v, p.get('limp')) if B.S.get('moves') else v
     if log is not None: log.append((down, l, a, p))
     return v, down, p, a
 
