@@ -49,3 +49,4 @@ python3 tools/blender/rise.py render-out/rise house3
 python3 tools/blender/rise.py render-out/rise house_a2
 python3 tools/blender/rise.py render-out/rise gate_x_a3
 python3 tools/blender/rise.py render-out/rise gate_y_a3
+python3 tools/blender/rise.py render-out/rise wall_a3
