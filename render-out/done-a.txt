@@ -62,3 +62,4 @@ python3 tools/blender/flags.py render-out/flags/out bundela,mughal,ahom,gondwana
 python3 tools/blender/flags.py render-out/flags/out carnatic,mysore,travancore,sivaganga,persia
 python3 tools/blender/flags.py render-out/flags/out chola,wganga,ganga,hoysala,kakatiya
 python3 tools/blender/flags.py render-out/flags/out gupta,vakataka,huna,malava,chera
+python3 tools/blender/pratap.py render-out/pratap/fin supplycart:1
