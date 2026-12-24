@@ -67,7 +67,7 @@ CATTLE = dict(
     fr=(.120, .100, .068, .042, .042), hr=(.165, .080, .048, .044),
     spine=((.0, .80), (.03, .84), (-.22, .85)), waist=(.02, .17, -.10, -.29),
     neck=((.290, .830), (.405, .880), (.510, .930)), poll=(.612, .978), dock=(-.548, .892), taill=.62, tailn=4,
-    trunk=[(-.560, .835, .040, .050), (-.538, .840, .105, .098), (-.470, .838, .165, .140), (-.360, .832, .200, .164), (-.220, .786, .212, .206), (-.040, .738, .234, .258),
+    trunk=[(-.560, .835, .040, .050), (-.538, .840, .105, .098), (-.470, .838, .165, .140), (-.360, .818, .200, .180), (-.220, .772, .214, .226), (-.040, .738, .234, .258),
            (.130, .720, .224, .272), (.260, .722, .190, .264), (.350, .725, .150, .225), (.425, .715, .104, .165), (.462, .705, .048, .085)],
     throat=[(.170, .850, .100, .165), (.300, .850, .112, .192), (.410, .888, .100, .170), (.510, .932, .087, .144), (.585, .962, .077, .118), (.622, .990, .064, .082)],
     folds=[[(.612, .812, .015, .042), (.585, .755, .019, .090), (.545, .680, .022, .140), (.492, .592, .024, .152), (.425, .512, .026, .125), (.335, .445, .026, .080), (.225, .430, .022, .032)]],      # the dewlap, from the chin to between the forelegs
@@ -92,7 +92,9 @@ UDDER = [(-.250, .490, .095, .092, .074, 8)]
 
 def kind(S, hump=0, more=(), fine=1., **k):
     """Another animal of the same build. hump: how high it stands over the back; fine: how thick legs, barrel and head are."""
-    T = {**S, **k}; h = hump; T['ridge'] = S['ridge'] + list(more) + ([(.215, .985 + .20 * h, .205, .060 + .12 * h, .055 + .26 * h, -16), (.175, .990 + .46 * h, .155, .058 + .13 * h, .050 + .46 * h, -20), (.140, .995 + .70 * h, .105, .048 + .12 * h, .040 + .32 * h, -24), (.030, .965 + .10 * h, .150, .050, .045 + .12 * h, 12)] if h else [])
+    T = {**S, **k}; h = hump; T['ridge'] = S['ridge'] + list(more); w = .058 + .27 * h
+    # it grows out of the shoulders: broad below, rising slowly from the neck, steeper behind
+    if h: T['folds'] = S['folds'] + [[(x, .900, w * a, b + c * h) for x, a, b, c in ((.470, .55, .070, .0), (.390, .80, .098, .24), (.310, .98, .110, .58), (.230, 1.08, .115, .90), (.155, 1.10, .115, 1.10), (.092, 1.05, .114, 1.14), (.040, .97, .110, .88), (-.008, .90, .104, .38), (-.060, .80, .098, .08), (-.150, .60, .085, .0))]]
     if fine != 1:
         for q in ('trunk', 'throat', 'foreleg', 'hindleg'): T[q] = [(a, b, c * fine, d * (fine if 'leg' in q else 1)) for a, b, c, d in S[q]]
         T['muscles'] = [(a, b * (.4 + .6 * fine), c, d, e * fine, g, h_) for a, b, c, d, e, g, h_ in S['muscles']]; T['skull'] = [(a, b, c, d * (.5 + .5 * fine)) for a, b, c, d in S['skull']]
@@ -321,7 +323,7 @@ def paint_cattle(B, v, nn, hollow):
     C = mix(trunk * step(up, .10, -.75) * .75, K['lite']); C = mix(.16 * cloud + .06, K['lite'])
     if 'patch' in K:      # large clouds of colour with ragged edges; the head whole, with a blaze
         q = np.array([pn.noise(Vector((p[0] * 3.1 + 5.3, (p[1] + .4) * 2.6, p[2] * 3.0 + 2.1))) for p in v]) + .05 * hair; pat = np.maximum(step(q, .06, .10), step(along, .19, .23)) * (1 - legs * .8); C = mix(pat * (1 - head), K['patch'])
-    sh = K['shade']; hump = step(np.hypot((x - .17) / .24, (z - 1.10) / .19), 1.15, .60); quarter = step(np.hypot((x + .43) / .20, (z - .78) / .26), 1.15, .45); fore_ = step(np.hypot((x - .31) / .17, (z - .74) / .24), 1.2, .5)
+    sh = K['shade']; hump = step(np.hypot((x - .13) / .24, (z - 1.10) / .19), 1.15, .60); quarter = step(np.hypot((x + .43) / .20, (z - .78) / .26), 1.15, .45); fore_ = step(np.hypot((x - .31) / .17, (z - .74) / .24), 1.2, .5)
     dew = step(B.loose, .10, .55) * (1 - head)
     C = mix(sh * np.clip(neck * (.80 + .3 * cloud) * (1 - .6 * dew) + hump * 1.0 + quarter * (.42 + .4 * cloud) + fore_ * (.34 + .4 * cloud), 0, .95), K['dark']); C = mix(trunk * step(up, .82, 1.0) * step(abs(y), .06, .02) * .35 * sh / .6, K['dark'])
     C = mix(legs * .8, K['leg']); inner = np.where(y > 0, -nn[:, 1], nn[:, 1]); C = mix(legs * step(inner, .2, .8) * .55, K['lite'])
