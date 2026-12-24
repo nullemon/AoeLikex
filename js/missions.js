@@ -134,6 +134,9 @@ const CITY = { lo: 3, hi: 26, gates: [9, 20] };
 const MUSTER = { barracks: ['spearman', 'swordsman', 'spearman', 'guardsman'], range: ['archer'], stable: ['horseman', 'chariot'], elephantpen: ['elephant', 'warelephant'] };
 const SALLY = 200; // seconds between the sallies of the garrison
 
+// how strong the city is. A siege is hard enough by itself, so Hard adds less here, and its sallies are no bigger than on Standard
+const SIEGE = { easy: 0.65, standard: 1, hard: 1.1 };
+
 const kalinga = {
   id: 'kalinga',
   title: 'Kalinga',
@@ -158,7 +161,7 @@ const kalinga = {
     for (const [type, x, y] of [['barracks', 6, -7], ['range', -7, 6], ['stable', 6, 4], ['elephantpen', 1, 6], ['storehouse', -6, -1], ['house', -7, -7], ['house', -4, -7], ['house', -1, -7], ['house', 2, -7], ['house', -8, -4], ['house', -8, 2], ['house', -3, 5], ['house', 5, -2], ['house', 5, 1], ['farm', -6, -4], ['farm', 0, -5]]) raise(g, type, 1, c.x + x, c.y + y);
     put(g, 'villager', 1, c.x - 4, c.y + 3, 9);
     put(g, 'kalingaking', 1, c.x + 4, c.y + 4);
-    const n = (k) => Math.max(1, Math.round(k * (HARD[g.difficulty] || 1)));
+    const n = (k) => Math.max(1, Math.round(k * (SIEGE[g.difficulty] || 1)));
     for (const [x, y] of [[hi - 2, gates[0] + 1], [hi - 2, gates[1] + 1], [gates[0] + 1, hi - 2], [gates[1] + 1, hi - 2]]) { put(g, 'spearman', 1, x, y, n(4), 3); put(g, 'archer', 1, x - 2, y - 2, n(3), 3); }
     put(g, 'swordsman', 1, 21, 21, n(6)); put(g, 'guardsman', 1, 19, 23, n(4)); put(g, 'elephant', 1, 18, 18, n(3), 3); put(g, 'chariot', 1, 17, 22, n(2), 2);
     for (const u of mine(g, 1)) if (u.type !== 'villager') u.post = { x: u.x, y: u.y };
@@ -173,7 +176,7 @@ const kalinga = {
   },
 
   judge(g) {
-    const T = g.task, hard = HARD[g.difficulty] || 1, say = (text, bad) => g.events.push({ type: 'say', text, bad });
+    const T = g.task, hard = SIEGE[g.difficulty] || 1, say = (text, bad) => g.events.push({ type: 'say', text, bad });
     const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town');
     const garrison = mine(g, 1).filter((u) => u.type !== 'villager' && !u.fled), c = g.map.starts[1];
     if (!T.met && g.time > 4) { T.met = 1; say('Kalinga lies across the river, to the north. Its rampart has two gates in every side.'); }
@@ -194,7 +197,7 @@ const kalinga = {
     // a sally against the camp
     if (g.time > T.sallyAt && camp) {
       T.sallyAt = g.time + SALLY; T.sallies++;
-      const go = garrison.filter((u) => u.post && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies)) * hard));
+      const go = garrison.filter((u) => u.post && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies)) * Math.min(1, hard)));
       if (go.length > 3) { for (const u of go) u.post = null; g.cmdMove(go, camp.x - 7, camp.y - 7, true); say('The men of Kalinga are coming out against your camp!', true); }
     }
     for (const u of garrison) {
