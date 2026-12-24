@@ -54,12 +54,14 @@ export class Sprites {
     setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
   }
 
-  recolour(ctx, w, h, owner) {
+  // coat: also dye the turquoise coat of the spearmen, or both sides would look alike
+  recolour(ctx, w, h, owner, coat) {
     const [tr, tg, tb] = owner >= 0 ? hexRgb(PLAYERS[owner].color) : [150, 150, 150];
     const id = ctx.getImageData(0, 0, w, h), d = id.data;
     for (let n = 0; n < d.length; n += 4) {
       if (d[n + 3] < 8) continue;
       const r = d[n], g = d[n + 1], b = d[n + 2], m = r > b ? r : b;
+      if (coat && g > r * 1.35 && b > r * 1.25 && g > 24) { const L = Math.min(1, g / 150); d[n] = tr * L; d[n + 1] = tg * L; d[n + 2] = tb * L; continue; }
       if (m < 24 || g > m * 0.62 || Math.abs(r - b) > m * 0.45) continue;
       const L = Math.min(1, (m / 255) * 1.12), grey = g / m;
       d[n] = (tr * (1 - grey) + 255 * grey) * L;
@@ -84,19 +86,34 @@ export class Sprites {
     return c;
   }
   // One frame of a unit in the player's colour. Only frames in use are kept, so big sheets do not fill a phone's memory.
-  tintFrame(file, owner, sx, sy, sw, sh, pixel) {
+  tintFrame(file, owner, sx, sy, sw, sh, pixel, edge) {
     const key = file + '|' + owner + '|' + sx + ',' + sy;
     let c = this.frames.get(key);
     if (c) { if (this.frames.size > 400) { this.frames.delete(key); this.frames.set(key, c); } return c; }
     c = document.createElement('canvas');
-    c.width = sw; c.height = sh;
+    c.width = sw + 2; c.height = sh + 2; // room for the dark edge
     const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(this.raw[file], sx, sy, sw, sh, 0, 0, sw, sh);
-    this.recolour(ctx, sw, sh, owner);
+    ctx.drawImage(this.raw[file], sx, sy, sw, sh, 1, 1, sw, sh);
+    this.recolour(ctx, sw + 2, sh + 2, owner, file === 'spearman.png');
+    if (edge) this.standOut(ctx, sw + 2, sh + 2);
     c = this.finish(c, 0.5 * pixel);
     this.frames.set(key, c);
     if (this.frames.size > 700) this.frames.delete(this.frames.keys().next().value);
     return c;
+  }
+
+  // Lift a figure off the ground: a little more light, a lit upper edge, and a dark line around it.
+  standOut(ctx, w, h) {
+    const id = ctx.getImageData(0, 0, w, h), d = id.data, solid = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) solid[i] = d[i * 4 + 3] > 200 ? 1 : 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, n = i * 4, up = y > 0 && solid[i - w];
+      if (solid[i]) {
+        const lit = up ? 1.14 : 1.34, L = d[n] * 0.3 + d[n + 1] * 0.59 + d[n + 2] * 0.11;
+        for (let c = 0; c < 3; c++) d[n + c] = (L + (d[n + c] - L) * 1.12) * lit + (up ? 3 : 14);
+      } else if (up || (y < h - 1 && solid[i + w]) || (x > 0 && solid[i - 1]) || (x < w - 1 && solid[i + 1])) { d[n] = 16; d[n + 1] = 10; d[n + 2] = 8; d[n + 3] = 235; }
+    }
+    ctx.putImageData(id, 0, 0);
   }
 
   // Style pass: a dark outline around every sprite, for the looks that ask for one.
@@ -146,7 +163,7 @@ export class Sprites {
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
       const [sx, sy, sw, sh, ax, ay] = m.frames[row * (m.frames.length / m.dirs.length) + start + f];
-      return { img: this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw, sh, ax, ay, flip, pixel: m.pixel };
+      return { img: this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot'), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel };
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
   }
@@ -181,7 +198,7 @@ export class Sprites {
     const looks = [r.type, r.type + 2, r.type + 3].filter((k) => this.man.buildings[k]), m = (this.man.falls || {})[looks[r.look % looks.length]];
     if (!m || !this.raw[m.file]) return null;
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(m.frames.length - 1, Math.floor((r.t / COLLAPSE) * m.frames.length))];
-    return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw, sh, ax, ay, pixel: m.pixel };
+    return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   node(e) {
     const m = this.man.nodes[e.type === 'tree' ? 'tree' + e.variant : e.type];

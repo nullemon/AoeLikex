@@ -175,6 +175,8 @@ function survey(map, x0, y0, w, h) {
 }
 
 const GRASS = 1, DRYGRASS = 2, DIRT = 3, FOREST = 4, SAND = 5, WATER = 6;
+// for each kind of ground: how much of its contrast is left, its middle brightness, how much of its colour turns grey
+const CALM = [[1, 100, 0], [0.42, 88, 0.27], [0.45, 102, 0.22], [0.8, 134, 0.12], [0.6, 88, 0.1], [0.85, 168, 0.08]];
 
 // Fill a canvas with the part of the map (in map pixels) that starts at (x0, y0) and is w x h large, for the piece (ci, cj) of C x C tiles.
 // low: half the detail, for the zoomed-out view. Returns the foam along its shores, if it has any.
@@ -232,7 +234,9 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
       else { kind = GRASS; src = S.grass; tint = gTint; o = o2; k *= 1.06 - wood * 0.25; }
       kinds[i] = kind;
       const warm = kind === GRASS ? 1 + (dry - 0.42) * 0.55 : 1; // the green leans to straw or to deep green from place to place
-      d[n] = src[o] * k * tint[0] * warm; d[n + 1] = src[o + 1] * k * tint[1]; d[n + 2] = src[o + 2] * k * tint[2]; d[n + 3] = 255;
+      // the ground keeps its texture but stays quiet, so that people and animals stand out from it
+      const [soft, level, grey] = CALM[kind], L = src[o] * 0.3 + src[o + 1] * 0.59 + src[o + 2] * 0.11, L2 = (level + (L - level) * soft) * 0.92, f = L2 / Math.max(L, 24) * (1 - grey), add = L2 * grey;
+      d[n] = (src[o] * f + add) * k * tint[0] * warm; d[n + 1] = (src[o + 1] * f + add) * k * tint[1]; d[n + 2] = (src[o + 2] * f + add) * k * tint[2]; d[n + 3] = 255;
     }
   }
   ctx.putImageData(id, 0, 0);
@@ -264,6 +268,8 @@ function strew(ctx, img, kinds, pw, ph, x0, y0, dens) {
     else if (me === DIRT && r < 0.02) what = 1;
     if (what < 0) continue;
     const v = Math.floor(s * 997) % BITS;
+    ctx.globalAlpha = what < 2 ? 0.55 : 0.8;
     ctx.drawImage(img, v * bw, what * bh, bw, bh, Math.round((x - x0) * dens - bw * z / 2), Math.round((y - y0) * dens - bh * z * 0.62), bw * z, bh * z);
   }
+  ctx.globalAlpha = 1;
 }
