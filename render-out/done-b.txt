@@ -36,3 +36,4 @@ python3 tools/blender/rise.py render-out/rise stable_a4
 python3 tools/blender/pixel_art.py render-out/r prithviraj:1
 python3 tools/blender/rise.py render-out/rise house2_a4
 python3 tools/blender/rise.py render-out/rise gate_y_a4
+python3 tools/blender/rise.py render-out/rise storehouse
