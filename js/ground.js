@@ -1,12 +1,16 @@
 // Paints the land and water. Every surface is a repeating pixel texture (tools/blender/ground_tex.py); this file
 // decides which one shows at each pixel, with ragged edges where they meet, and scatters small plants and stones.
-// Water is left partly see-through: the renderer draws the moving water underneath, so the bed shows in the shallows.
+// Water is left partly see-through: the renderer draws the moving water underneath (js/water.js), so the bed shows in the shallows.
+// Slow changes (how near the river, how worn, how the land rises) are worked out on a coarse grid and blended in between.
 import { TILE_W, TILE_H } from './data.js';
 import { LOOK, LOOKS } from './looks.js';
 import { T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
+import { makeFoam, RAPID_KINDS } from './water.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, NS = 256;
-export const GROUND_FILES = ['grass', 'drygrass', 'dirt', 'forest', 'sand', 'riverbed', 'water'];
+export const GROUND_FILES = ['grass', 'drygrass', 'dirt', 'forest', 'sand', 'riverbed'];
+export const GROUND_SHEETS = ['water', 'rapids', 'bits']; // used as they are
+const BITS = 8; // loose bits: this many of each kind in a row; rows: green grass, dry grass, leaves, pebbles
 let noise = null, tex = null; // tex: [full size, half size for the zoomed-out view]
 export const groundDensity = (low) => tex[low ? 1 : 0].dens; // texture pixels per map pixel
 
@@ -23,7 +27,13 @@ function makeNoise() {
     }
     return out;
   };
-  return { broad: smooth(32), mid: smooth(16), fine: smooth(4), grain };
+  return { mid: smooth(16), fine: smooth(4), grain };
+}
+// Soft noise, 0..1, that does not repeat within a map. One bump per unit.
+function bumps(x, y) {
+  const g = noise.grain, i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+  const i0 = i & 255, i1 = (i + 1) & 255, j0 = (j & 255) * NS, j1 = ((j + 1) & 255) * NS;
+  return (g[j0 + i0] * (1 - u) + g[j0 + i1] * u) * (1 - v) + (g[j1 + i0] * (1 - u) + g[j1 + i1] * u) * v;
 }
 
 export function setGroundImages(imgs) {
@@ -42,43 +52,72 @@ export function setGroundImages(imgs) {
 // What each tile is like, spread a little into its neighbours. Kept with the map.
 export function groundFields(map) {
   if (map.ground) return map.ground;
-  const N = map.size, T = map.terrain, n = N * N, F = { wet: new Float32Array(n), ford: new Float32Array(n), dirt: new Float32Array(n), wood: new Float32Array(n), worn: new Float32Array(n), decor: [] };
-  const trees = new Float32Array(n), taken = new Uint8Array(n);
+  noise = noise || makeNoise();
+  const N = map.size, T = map.terrain, n = N * N, field = () => new Float32Array(n), F = { wet: field(), ford: field(), dirt: field(), wood: field(), worn: field(), shore: field(), decor: [], rapids: [] };
+  const trees = field(), taken = new Uint8Array(n);
   for (const o of map.nodes) { taken[o.j * N + o.i] = 1; if (o.type === 'tree') trees[o.j * N + o.i] = 1; }
+  for (let k = 0; k < n; k++) { F.wet[k] = T[k] === T_WATER || T[k] === T_FORD ? 1 : 0; F.ford[k] = T[k] === T_FORD ? 1 : 0; }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const k = j * N + i, t = T[k];
-    F.wet[k] = t === T_WATER || t === T_FORD ? 1 : 0; F.ford[k] = t === T_FORD ? 1 : 0; F.dirt[k] = t === T_DIRT ? 1 : 0;
-    let s = 0;
-    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (map.inside(i + a, j + b)) s += trees[(j + b) * N + i + a] * (a || b ? 0.16 : 0.75);
-    F.wood[k] = Math.min(1, s);
+    const k = j * N + i; let s = 0, w = 0;
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
+      const p = Math.min(N - 1, Math.max(0, j + b)) * N + Math.min(N - 1, Math.max(0, i + a)), near = Math.abs(a) < 2 && Math.abs(b) < 2;
+      if (near && map.inside(i + a, j + b)) s += trees[p] * (a || b ? 0.16 : 0.75);
+      w += F.wet[p] * (3 - Math.abs(a)) * (3 - Math.abs(b)) / 81 * (1 + 0.35 * F.ford[p]); // beaches are wide where the river is crossed
+    }
+    F.wood[k] = Math.min(1, s); F.shore[k] = w; F.dirt[k] = T[k] === T_DIRT && w < 0.2 ? 1 : 0;
   }
   map.ground = F;
+  F.roads = roads(map);
   scatter(map, F, taken);
   return F;
 }
 
+// Ways worn by feet and hooves between the two halls and the fords: a list of straight pieces. Only for the eye.
+function roads(map) {
+  const N = map.size, [a, b] = map.starts, out = [], mids = [];
+  for (const f of [-40, 0, 40]) { // the middle of each ford
+    let i = 0, j = 0, n = 0;
+    for (let k = 0; k < N * N; k++) if (map.terrain[k] === T_FORD && Math.abs(k % N - Math.floor(k / N) - f) < 6) { i += k % N + 0.5; j += Math.floor(k / N) + 0.5; n++; }
+    if (n) mids.push({ x: i / n, y: j / n, main: f === 0 });
+  }
+  for (const m of mids) for (const s of [a, b]) {
+    let x = s.x, y = s.y;
+    for (const p of map.findPath(s.x, s.y, { x: m.x, y: m.y })) { out.push([x, y, p.x, p.y, m.main ? 1 : 0.82]); x = p.x; y = p.y; }
+  }
+  return out;
+}
+
 // Small plants and stones, always in the same places for the same map.
 function scatter(map, F, taken) {
-  const N = map.size, rnd = mulberry32(N * 31 + map.nodes.length), one = (...a) => a[Math.floor(rnd() * a.length)];
+  const N = map.size, rnd = mulberry32(N * 31 + map.nodes.length), onRoad = (x, y) => F.roads.some((q) => apart(x, y, q) < 0.7), one = (...a) => a[Math.floor(rnd() * a.length)];
   const wetAt = (i, j) => (map.inside(i, j) ? F.wet[j * N + i] : 0);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const k = j * N + i, r = rnd(), x = i + 0.2 + rnd() * 0.6, y = j + 0.2 + rnd() * 0.6;
+    const k = j * N + i, r = rnd(), h = rnd(), x = i + 0.2 + rnd() * 0.6, y = j + 0.2 + rnd() * 0.6;
     const meadow = Math.sin(i * 0.55 + 2) * Math.sin(j * 0.6 + i * 0.2) > 0.45; // flowers keep together
     let near = 0;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) near += wetAt(i + a, j + b);
     let name = null;
-    if (F.ford[k]) name = null;
-    else if (F.wet[k]) { if (near < 9 && r < 0.30) name = r < 0.17 ? one('reeds1', 'reeds2') : one('lotus', 'pads', 'pads'); }
-    else if (near && F.dirt[k]) { if (r < 0.16) name = one('reeds2', 'tuft2', 'tuft1'); else if (r < 0.20) name = 'rocks1'; }
+    if (F.ford[k]) {
+      if (near >= 6 && h < 0.6 && !F.rapids.some((o) => Math.hypot(o.sx - (x - y) * HW, (o.sy - (x + y) * HH) * 2) < 62)) F.rapids.push({ sx: Math.round((x - y) * HW), sy: Math.round((x + y) * HH), kind: Math.floor(h / 0.6 * RAPID_KINDS), beat: Math.floor(r * 8) });
+    }
+    else if (F.wet[k]) { const ford = [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => map.inside(i + a, j + b) && F.ford[(j + b) * N + i + a])); if (near < 9 && r < (ford ? 0.1 : 0.30)) name = r < 0.17 ? one('reeds1', 'reeds2') : one('lotus', 'pads', 'pads'); }
+    else if (near) { if (r < 0.16) name = one('reeds2', 'tuft2', 'tuft1'); else if (r < 0.20) name = 'rocks1'; }
     else if (taken[k] && F.wood[k] < 0.5) name = null;
     else if (F.wood[k] > 0.4) { if (r < 0.42) name = one('fern', 'fern', 'fern', 'shrub', 'tuft2'); else if (r < 0.47) name = 'log1'; }
     else if (F.dirt[k]) { if (r < 0.10) name = one('dry1', 'dry2'); else if (r < 0.115) name = 'rocks1'; }
     else if (meadow && r < 0.34) name = one('flowerA', 'flowerB', 'tuft1', 'tuft2');
     else if (r < 0.15) name = one('tuft1', 'tuft2', 'tuft2', 'dry1', 'dry2');
     else if (r < 0.165) name = 'shrub'; else if (r < 0.173) name = one('rocks1', 'rocks2'); else if (r < 0.177) name = 'mound';
+    if (name && !F.wet[k] && onRoad(x, y)) name = null;
     if (name) F.decor.push({ name, i, j, sx: Math.round((x - y) * HW), sy: Math.round((x + y) * HH) });
   }
-  F.decor.sort((a, b) => a.sy - b.sy);
+  F.decor.sort((a, b) => a.sy - b.sy); F.rapids.sort((a, b) => a.sy - b.sy);
+}
+
+// Distance from a point to a straight piece of road, in tiles.
+function apart(x, y, [x0, y0, x1, y1]) {
+  const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - x0 - dx * t, y - y0 - dy * t);
 }
 
 // Earth is trodden bare around these buildings. Returns the tiles that changed, as [i, j] pairs.
@@ -99,62 +138,132 @@ export function wearGround(map, buildings) {
 
 const lit = (now, base) => now.map((c, n) => c / base[n]);
 
+const STEP = 8; // map pixels between the points of the coarse grid
+const WET = 0, SHORE = 1, FORD = 2, BARE = 3, WOOD = 4, LIGHT = 5, DRY = 6, DOWN = 7, POOL = 8, BEAT = 9, WAYS = 10;
+
+// The coarse grid for one piece: a list of [value at every point] in the order named above.
+function survey(map, x0, y0, w, h) {
+  const F = groundFields(map), N = map.size, gw = Math.ceil(w / STEP) + 2, gh = Math.ceil(h / STEP) + 2, G = Array.from({ length: WAYS }, () => new Float32Array(gw * gh));
+  let I, J, a0, a1, a2, b0, b1, b2; // a soft patch of 3 x 3 tiles around a point
+  const aim = (x, y) => {
+    x = Math.max(0, Math.min(N - 1, x - 0.5)); y = Math.max(0, Math.min(N - 1, y - 0.5)); I = Math.round(x); J = Math.round(y); const u = x - I, v = y - J;
+    a0 = 0.5 * (0.5 - u) ** 2; a1 = 0.75 - u * u; a2 = 0.5 * (0.5 + u) ** 2; b0 = 0.5 * (0.5 - v) ** 2; b1 = 0.75 - v * v; b2 = 0.5 * (0.5 + v) ** 2;
+  };
+  const see = (f) => {
+    const l = I > 0 ? I - 1 : 0, r = I < N - 1 ? I + 1 : I, t = (J > 0 ? J - 1 : 0) * N, m = J * N, b = (J < N - 1 ? J + 1 : J) * N;
+    return (f[t + l] * a0 + f[t + I] * a1 + f[t + r] * a2) * b0 + (f[m + l] * a0 + f[m + I] * a1 + f[m + r] * a2) * b1 + (f[b + l] * a0 + f[b + I] * a1 + f[b + r] * a2) * b2;
+  };
+  const cx = x0 + w / 2, cy = y0 + h / 2, mx = (cy / HH + cx / HW) / 2, my = (cy / HH - cx / HW) / 2, close = F.roads.filter((q) => apart(mx, my, q) < 8);
+  const hill = (x, y) => bumps(x / 210, y / 105 + 9) + bumps(x / 74 + 50, y / 37) * 0.42;
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const n = j * gw + i, x = x0 + i * STEP, y = y0 + j * STEP, tx = (y / HH + x / HW) / 2, ty = (y / HH - x / HW) / 2;
+    const p = bumps(x / 70, y / 35 + 31) - 0.5, q = bumps(x / 70 + 77, y / 35) - 0.5, s = bumps(x / 27 + 13, y / 13.5) - 0.5, t = bumps(x / 27, y / 13.5 + 71) - 0.5;
+    aim(tx + p * 0.55 + s * 0.22, ty + q * 0.55 + t * 0.22); // the river keeps to its tiles, nearly
+    G[WET][n] = see(F.wet); G[SHORE][n] = see(F.shore) + p * 0.16 + s * 0.07; G[FORD][n] = see(F.ford) + s * 0.55 + p * 0.5;
+    aim(tx + p * 1.7 + s * 0.8, ty + q * 1.7 + t * 0.8); // bare patches and woods need not
+    let bare = see(F.dirt); G[WOOD][n] = see(F.wood);
+    aim(tx + p * 0.5 + s * 0.4, ty + q * 0.5 + t * 0.4); bare = Math.max(bare, see(F.worn));
+    for (const r of close) { const d = apart(tx + p * 1.3 + s * 0.35, ty + q * 1.3 + t * 0.35, r); if (d < 1.2) bare = Math.max(bare, (1 - d / 1.2) * 1.12 * r[4] + s * 0.25); }
+    G[BARE][n] = bare;
+    const H = hill(x, y);
+    G[LIGHT][n] = 0.985 + Math.max(-0.17, Math.min(0.15, (H - hill(x - 15, y - 9)) * 0.85)) + (H - 0.71) * 0.10;
+    G[DRY][n] = bumps(x / 190 + 7, y / 95) * 0.72 + bumps(x / 48, y / 24 + 40) * 0.28;
+    G[POOL][n] = bumps(x / 120 + 19, y / 42) - 0.5; G[BEAT][n] = bumps(x / 52, y / 40 + 5) * 3.2 + x / 260;
+  }
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) G[DOWN][j * gw + i] = (G[WET][Math.min(gh - 1, j + 1) * gw + i] - G[WET][Math.max(0, j - 1) * gw + i]) * 3.2; // above 0 where the water lies lower on the screen
+  return { G, gw };
+}
+
+const GRASS = 1, DRYGRASS = 2, DIRT = 3, FOREST = 4, SAND = 5, WATER = 6;
+
 // Fill a canvas with the part of the map (in map pixels) that starts at (x0, y0) and is w x h large, for the piece (ci, cj) of C x C tiles.
-// low: half the detail, for the zoomed-out view.
+// low: half the detail, for the zoomed-out view. Returns the foam along its shores, if it has any.
 export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
   const S = tex[low ? 1 : 0], { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
-  const wrap = (v, n) => ((v % n) + n) % n;
-  noise = noise || makeNoise();
-  const F = groundFields(map), { broad, mid, fine, grain } = noise, N = map.size, { wet, ford, dirt, wood, worn } = F;
-  const gTint = lit(LOOK.grass, LOOKS.classic.grass), dTint = lit(LOOK.dirt, LOOKS.classic.dirt), none = [1, 1, 1];
-  // land overlaps the next piece by a pixel so no gap shows; water must not, or the overlap would look darker
-  const id = ctx.createImageData(pw, ph), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2;
+  const wrap = (v, n) => ((v % n) + n) % n, F = groundFields(map), { mid, fine, grain } = noise, N = map.size, { G, gw } = survey(map, x0, y0, w, h);
+  const gTint = lit(LOOK.grass, LOOKS.classic.grass), dTint = lit(LOOK.dirt, LOOKS.classic.dirt), sTint = dTint.map((c, n) => c * [1.0, 1.03, 1.07][n]), none = [1, 1, 1], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
+  const id = ctx.createImageData(pw, ph), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2, kinds = new Uint8Array(pw * ph), near = [];
+  const row = new Float32Array(WAYS * gw), cell = STEP * dens;
   for (let y = 0; y < ph; y++) {
-    const fy = (y + 0.5) / dens + y0, sy = Math.floor(fy), half = w / 2 * (1 - Math.abs(fy - midY) / (h / 2)) + 2;
+    const fy = (y + 0.5) / dens + y0, sy = Math.floor(fy), half = w / 2 * (1 - Math.abs(fy - midY) / (h / 2)) + 14; // a rim to see what lies next door
     const ty = wrap(y + py0, TH) * TW, ty2 = wrap(y + py0 + Math.round(101 * dens), TH) * TW, gy = ((y + py0) & 255) * NS;
-    for (let x = Math.max(0, Math.floor((midX - half - x0) * dens)), xe = Math.min(pw, Math.ceil((midX + half - x0) * dens)); x < xe; x++) {
-      const fx = (x + 0.5) / dens + x0, sx = Math.floor(fx), wx = (fy / HH + fx / HW) / 2, wy = (fy / HH - fx / HW) / 2;
-      const a = (sx & 255) + ((sy * 2) & 255) * NS, b = ((sx + 91) & 255) + ((sy * 2 + 37) & 255) * NS;
-      const big = broad[((sx >> 2) & 255) + ((sy >> 1) & 255) * NS], g = grain[((x + px0) & 255) + gy];
-      // the four nearest tiles, weighted
-      const fi = wx - 0.5, fj = wy - 0.5, i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j;
-      const i0 = i < 0 ? 0 : i >= N ? N - 1 : i, i1 = i + 1 < 0 ? 0 : i + 1 >= N ? N - 1 : i + 1, j0 = (j < 0 ? 0 : j >= N ? N - 1 : j) * N, j1 = (j + 1 < 0 ? 0 : j + 1 >= N ? N - 1 : j + 1) * N;
-      const p = j0 + i0, q = j0 + i1, r = j1 + i0, s = j1 + i1, kp = (1 - u) * (1 - v), kq = u * (1 - v), kr = (1 - u) * v, ks = u * v;
-      const W = wet[p] * kp + wet[q] * kq + wet[r] * kr + wet[s] * ks;
-      const wob = (mid[b] - 0.5) * 0.7 + (fine[b] - 0.5) * 0.3, t = (ty + wrap(x + px0, TW)) * 4, n = (y * pw + x) * 4;
-      const edge = W + wob * 0.5 + (g - 0.5) * 0.03;
-      let src, o = t, k = 0.90 + big * 0.2, tint = none, alpha = 255;
+    const gj = Math.floor((y + 0.5) / cell), gv = (y + 0.5) / cell - gj, g0 = gj * gw;
+    for (let c = 0; c < WAYS; c++) for (let i = 0; i < gw; i++) row[c * gw + i] = G[c][g0 + i] * (1 - gv) + G[c][g0 + gw + i] * gv;
+    let wet = 0, wetUp = 0, shore = 0, shoreUp = 0, ford = 0, fordUp = 0, worn = 0, wornUp = 0, wood = 0, woodUp = 0, light = 0, lightUp = 0, dry = 0, dryUp = 0, down = 0, downUp = 0, pool = 0, poolUp = 0, beat = 0, beatUp = 0; // the slow changes at this pixel, and how they grow to the right
+    let was = -1, x = Math.max(0, Math.floor((midX - half - x0) * dens)), tx = wrap(x + px0 - 1, TW), tx2 = wrap(tx + Math.round(217 * dens), TW);
+    for (let xe = Math.min(pw, Math.ceil((midX + half - x0) * dens)); x < xe; x++) {
+      if (++tx === TW) tx = 0; if (++tx2 === TW) tx2 = 0;
+      const gi = Math.floor((x + 0.5) / cell);
+      if (gi !== was) {
+        was = gi; const u = (x + 0.5) / cell - gi, read = (c) => row[c * gw + gi] + (row[c * gw + gi + 1] - row[c * gw + gi]) * u, rise = (c) => (row[c * gw + gi + 1] - row[c * gw + gi]) / cell;
+        wet = read(WET); wetUp = rise(WET); shore = read(SHORE); shoreUp = rise(SHORE); ford = read(FORD); fordUp = rise(FORD); worn = read(BARE); wornUp = rise(BARE); wood = read(WOOD); woodUp = rise(WOOD); light = read(LIGHT); lightUp = rise(LIGHT); dry = read(DRY); dryUp = rise(DRY); down = read(DOWN); downUp = rise(DOWN); pool = read(POOL); poolUp = rise(POOL); beat = read(BEAT); beatUp = rise(BEAT);
+      } else { wet += wetUp; shore += shoreUp; ford += fordUp; worn += wornUp; wood += woodUp; light += lightUp; dry += dryUp; down += downUp; pool += poolUp; beat += beatUp; }
+      const fx = (x + 0.5) / dens + x0, sx = Math.floor(fx), a = (sx & 255) + ((sy * 2) & 255) * NS, b = ((sx + 91) & 255) + ((sy * 2 + 37) & 255) * NS;
+      const g = grain[((x + px0) & 255) + gy], wob = (mid[b] - 0.5) * 0.7 + (fine[b] - 0.5) * 0.3, t = (ty + tx) * 4, i = y * pw + x, n = i * 4;
+      const edge = wet + wob * 0.13 + (g - 0.5) * 0.012, lip = down + (mid[a] - 0.66) * 2; // lip: how much of a broken bank stands here
       if (edge > 0.5) {
+        kinds[i] = WATER;
+        // water must not overlap the next piece, or the overlap would look darker
+        const wx = (fy / HH + fx / HW) / 2, wy = (fy / HH - fx / HW) / 2;
         if (Math.floor(wx / C) !== ci || Math.floor(wy / C) !== cj) continue;
-        const fo = ford[p] * kp + ford[q] * kq + ford[r] * kr + ford[s] * ks, dep = Math.min(1, (edge - 0.5) * 2.1), ff = Math.max(0, Math.min(1, (fo - wob * 0.4 - 0.25) * 2));
-        src = S.riverbed;
-        // the bed fades with depth; a ford stays shallow all the way across
-        const clear = Math.max(1 - dep * 1.5, ff * (0.50 + mid[a] * 0.30), 0);
-        const deep = 1 - clear, foam = edge < 0.525 + fine[a] * 0.03 && g > 0.3;
-        d[n] = src[o] * 0.80 * clear + 8 * deep; d[n + 1] = src[o + 1] * 0.88 * clear + 38 * deep; d[n + 2] = src[o + 2] * 0.92 * clear + 62 * deep;
-        d[n + 3] = 255 * (clear * 0.80 + deep * (0.12 + 0.26 * dep));
-        if (foam) { d[n] = 214; d[n + 1] = 226; d[n + 2] = 216; d[n + 3] = 190; }
+        let dep = Math.min(1, (edge - 0.5) * 2.2); dep = dep ** 1.35; dep = Math.max(0, Math.min(1, dep + pool * 0.9 * dep));
+        const ff = Math.max(0, Math.min(1, (ford + wob * 0.5 - 0.16) * 1.35)), run = mid[a]; // a ford stays shallow all the way across
+        dep *= 1 - 0.80 * ff;
+        const src = dep + wob * 0.5 < 0.17 + ff * 0.12 ? S.sand : S.riverbed, bed = Math.max(0, 1 - dep * 1.45) * 0.80, deep = (0.04 + 0.40 * dep) * (1 - bed) + (lip > 0.1 && edge < 0.55 ? 0.3 : 0), al = bed + deep;
+        const q = bed / al, z = 1 - q, l = 0.92 + run * 0.12 - dep * 0.35;
+        d[n] = src[t] * 0.74 * l * q + 8 * z; d[n + 1] = src[t + 1] * 0.82 * l * q + 46 * z; d[n + 2] = src[t + 2] * 0.76 * l * q + 44 * z; d[n + 3] = 255 * Math.min(1, al);
+        if (edge < 0.506 + fine[a] * 0.016 && g > 0.35) { d[n] = 206; d[n + 1] = 216; d[n + 2] = 200; d[n + 3] = 170; }
+        const out = (edge - 0.5) / 0.15;
+        if (out < 1.1) near.push(i, out, beat + 8, fine[b] * 0.75 + g * 0.25);
         continue;
       }
-      const D = Math.max(dirt[p] * kp + dirt[q] * kq + dirt[r] * kr + dirt[s] * ks, worn[p] * kp + worn[q] * kq + worn[r] * kr + worn[s] * ks);
-      const V = wood[p] * kp + wood[q] * kq + wood[r] * kr + wood[s] * ks;
       // bright blades of grass reach over the edge of bare ground, dark gaps between them let it in
-      const o2 = mid[a] + (g - 0.5) * 0.25 > 0.5 ? (ty2 + wrap(x + px0 + Math.round(217 * dens), TW)) * 4 : t;
-      const blade = (S.grass[o2 + 1] - 118) / 255 * 0.55, bare = D + wob * 0.75 - blade;
-      if (W > 0.04 && edge - blade * 0.5 > 0.24) {
-        src = S.sand; k *= edge > 0.42 ? 0.66 : edge > 0.38 ? 0.8 : 0.94; // wet sand by the water
-      } else if (V + wob * 0.7 - blade > 0.42) { src = S.forest; k *= 1.05; }
-      else if (bare > 0.52) { src = S.dirt; tint = dTint; if (bare < 0.57) k *= 0.82; }
-      else if (bare > 0.27 || big + wob * 0.35 - blade * 0.6 > 0.74) { src = S.drygrass; tint = gTint; o = o2; }
-      else { src = S.grass; tint = gTint; o = o2; k *= 1.08 - V * 0.25; }
-      d[n] = src[o] * k * tint[0]; d[n + 1] = src[o + 1] * k * tint[1]; d[n + 2] = src[o + 2] * k * tint[2]; d[n + 3] = alpha;
+      const o2 = mid[a] + (g - 0.5) * 0.25 > 0.5 ? (ty2 + tx2) * 4 : t;
+      const blade = (S.grass[o2 + 1] - 118) / 255 * 0.55, bare = worn + wob * 0.75 - blade, sandy = shore + wob * 0.13 - blade * 0.20;
+      let src, o = t, k = light, tint = none, kind;
+      if (sandy > 0.27 || edge > 0.44) {
+        kind = SAND; src = S.sand; tint = sTint;
+        if (edge > 0.36) k *= Math.max(0.62, 1 - (edge - 0.36 + (g - 0.5) * 0.04) * 3); // wet by the water
+        else if (sandy < 0.295) k *= 0.84;
+        if (lip > 0.12 && edge > 0.40) { src = S.dirt; k = edge > 0.425 ? 0.42 + fine[a] * 0.22 : 1.02; } // a low broken bank facing us
+      } else if (wood + wob * 0.7 - blade > 0.42) { kind = FOREST; src = S.forest; k *= 1.05; }
+      else if (bare > 0.52) { kind = DIRT; src = S.dirt; tint = dTint; if (bare < 0.57) k *= 0.80; }
+      else if (bare > 0.36 || dry + wob * 0.35 - blade * 0.7 > 0.77) { kind = DRYGRASS; src = S.drygrass; tint = hay; o = o2; }
+      else { kind = GRASS; src = S.grass; tint = gTint; o = o2; k *= 1.06 - wood * 0.25; }
+      kinds[i] = kind;
+      const warm = kind === GRASS ? 1 + (dry - 0.42) * 0.55 : 1; // the green leans to straw or to deep green from place to place
+      d[n] = src[o] * k * tint[0] * warm; d[n + 1] = src[o + 1] * k * tint[1]; d[n + 2] = src[o + 2] * k * tint[2]; d[n + 3] = 255;
     }
   }
   ctx.putImageData(id, 0, 0);
+  strew(ctx, sprites.raw['../ground/bits.png'], kinds, pw, ph, x0, y0, dens);
   for (const o of F.decor) {
     if (o.sy < y0 - 60 || o.sy > y0 + h + 60 || o.sx < x0 - 60 || o.sx > x0 + w + 60 || F.worn[o.j * N + o.i] > 0.9) continue;
-    const m = sprites.man.decor[o.name];
-    const k = dens / m.pixel;
-    ctx.drawImage(sprites.raw[m.file], Math.round((o.sx - x0) * dens - m.ax * k), Math.round((o.sy - y0) * dens - m.ay * k), m.w * k, m.h * k);
+    const m = sprites.man.decor[o.name], k = dens / m.pixel, img = sprites.raw[m.file], x = Math.round((o.sx - x0) * dens - m.ax * k), y = Math.round((o.sy - y0) * dens);
+    if (F.wet[o.j * N + o.i] && o.name.startsWith('reeds')) { // their picture in the water
+      ctx.save(); ctx.globalAlpha = 0.30; ctx.translate(x, y); ctx.scale(1, -0.62); ctx.drawImage(img, 0, 0, m.w, m.ay, 0, -m.ay * k, m.w * k, m.ay * k); ctx.restore();
+    }
+    ctx.drawImage(img, x, Math.round(y - m.ay * k), m.w * k, m.h * k);
+  }
+  return makeFoam(near, pw, ph);
+}
+
+// Loose tufts, leaves and pebbles, thickest where one kind of ground meets another: they break the edge up. The same for every piece they touch.
+function strew(ctx, img, kinds, pw, ph, x0, y0, dens) {
+  const DX = 13, DY = 8, bw = img.width / BITS, bh = img.height / 4, z = dens / 1.5, { grain } = noise;
+  const kindAt = (x, y) => { x = Math.round((x - x0) * dens); y = Math.round((y - y0) * dens); return x < 0 || y < 0 || x >= pw || y >= ph ? 0 : kinds[y * pw + x]; };
+  for (let j = Math.floor(y0 / DY) - 1; j * DY < y0 + ph / dens + 12; j++) for (let i = Math.floor(x0 / DX) - 1; i * DX < x0 + pw / dens + 12; i++) {
+    const n = ((j * 57) & 255) * NS + ((i * 31 + j * 7) & 255), r = grain[n], s = grain[(n + 3301) & 65535], x = (i + s) * DX, y = (j + grain[(n + 977) & 65535]) * DY, me = kindAt(x, y);
+    if (!me || me === WATER) continue;
+    const a = kindAt(x - 10, y), b = kindAt(x + 10, y), c = kindAt(x, y - 6), e = kindAt(x, y + 6), by = (k) => a === k || b === k || c === k || e === k, bare = by(DIRT) || by(SAND) || by(FOREST), green = by(GRASS);
+    let what = -1;
+    if (me === GRASS || me === DRYGRASS) { if (by(FOREST) && r > 0.7) what = 2; else if (bare && r < 0.62) what = me === DRYGRASS && r > 0.3 ? 0 : me - 1; else if (me === GRASS && by(DRYGRASS) && r < 0.3) what = 0; else if (r > 0.985) what = 3; }
+    else if ((green || by(DRYGRASS)) && r < 0.28) what = green ? 0 : 1;
+    else if (me === FOREST) { if (r > 0.86) what = 2; }
+    else if (r > (me === SAND ? by(WATER) ? 0.80 : 0.92 : 0.955)) what = 3;
+    else if (me === DIRT && r < 0.02) what = 1;
+    if (what < 0) continue;
+    const v = Math.floor(s * 997) % BITS;
+    ctx.drawImage(img, v * bw, what * bh, bw, bh, Math.round((x - x0) * dens - bw * z / 2), Math.round((y - y0) * dens - bh * z * 0.62), bw * z, bh * z);
   }
 }

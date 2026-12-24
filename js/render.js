@@ -2,6 +2,7 @@
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
 import { paintGround, wearGround, groundDensity } from './ground.js';
+import { drawSurface, drawShore } from './water.js';
 import { fire, smoke, burst } from './fx.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
@@ -101,7 +102,7 @@ export class Renderer {
   ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
 
   draw(game, view, alpha, dt) {
-    const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map, N = map.size;
+    const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
     this.glideZoom(dt);
     this.clampCam();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -113,25 +114,13 @@ export class Renderer {
     ctx.imageSmoothingQuality = 'medium';
     ctx.imageSmoothingEnabled = !LOOK.pixel;
 
-    // visible tile range
+    // visible part of the map
     const left = this.cam.x - this.vw / 2 / z, right = this.cam.x + this.vw / 2 / z;
     const top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
-    const sMin = Math.floor(top / HH) - 2, sMax = Math.ceil(bottom / HH) + 2;
-    const dMin = Math.floor(left / HW) - 2, dMax = Math.ceil(right / HW) + 2;
-    this.drawWater(ctx, map, game.time, left, right, top, bottom);
+    drawSurface(ctx, this.sprites.raw['../ground/water.png'], map, game.time, left, right, top, bottom);
     this.wear(game);
     this.drawTerrain(ctx, map, left, right, top, bottom);
-    // glints drift over open water
-    const explored = game.players[0].explored;
-    for (let s = sMin; s <= sMax; s++) for (let d = dMin + ((dMin + s) & 1); d <= dMax; d += 2) {
-      const i = (s + d) >> 1, j = (s - d) >> 1;
-      if (i < 0 || j < 0 || i >= N || j >= N) continue;
-      const idx = j * N + i, h = (idx * 7919) % 997, ph = (game.time * 0.35 + h / 997) % 1;
-      if (map.terrain[idx] < T_WATER || !explored[idx] || ph > 0.45) continue;
-      ctx.fillStyle = 'rgba(205,230,238,' + (0.4 * Math.sin((ph / 0.45) * Math.PI)).toFixed(2) + ')';
-      const gx = Math.round((i - j) * HW - 14 + (h % 23) + ph * 5), gy = Math.round((i + j + 1) * HH - 6 + (h % 11));
-      ctx.fillRect(gx, gy, 5 + (h % 5), 1); ctx.fillRect(gx + 3, gy + 1, 4, 1);
-    }
+    drawShore(ctx, this.sprites.raw['../ground/rapids.png'], map, game.time, k, ox, oy, this.shores);
 
     // collect what is on screen
     const list = [], ground = [];
@@ -324,27 +313,6 @@ export class Renderer {
     return c;
   }
 
-  // Two layers of ripples slide along the river at different speeds, under the painted land.
-  drawWater(ctx, map, time, left, right, top, bottom) {
-    const N = map.size, img = this.sprites.raw['../ground/water.png'];
-    if (this.riverMap !== map) { // the river's strip of the map, so that nothing is drawn where there is no water
-      let lo = Infinity, hi = -Infinity;
-      for (let k = 0; k < N * N; k++) if (map.terrain[k] >= T_WATER) { const s = k % N + Math.floor(k / N); lo = Math.min(lo, s); hi = Math.max(hi, s); }
-      this.riverMap = map; this.river = [(lo - 1) * HH, (hi + 3) * HH];
-    }
-    top = Math.max(top, this.river[0]); bottom = Math.min(bottom, this.river[1]);
-    if (top >= bottom) return;
-    if (!this.waterFill) this.waterFill = ctx.createPattern(img, 'repeat');
-    ctx.save();
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(N * HW, N * HH); ctx.lineTo(0, 2 * N * HH); ctx.lineTo(-N * HW, N * HH); ctx.closePath(); ctx.clip();
-    for (const [vx, dy, a] of [[11, 0, 1], [-5, 97, 0.45]]) {
-      const d = groundDensity(false), x = Math.round(time * vx * d) % img.width, y = Math.round((dy + Math.sin(time * 0.7 + dy) * 1.5) * d);
-      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = this.waterFill; ctx.scale(1 / d, 1 / d); ctx.translate(x, y);
-      ctx.fillRect(left * d - x - 1, top * d - y - 1, (right - left) * d + 2, (bottom - top) * d + 2); ctx.restore();
-    }
-    ctx.restore();
-  }
-
   // Bare earth spreads around the player's buildings; only the pieces it touches are painted again.
   wear(game) {
     const mine = game.ents.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && !e.def.walkable), key = mine.map((e) => e.id).join();
@@ -364,16 +332,17 @@ export class Renderer {
     const paint = (ci, cj, low) => {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
-      paintGround(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low);
+      const foam = paintGround(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low);
       x.globalCompositeOperation = 'destination-in';
       x.drawImage(this.diamond(H, M, low), 0, 0);
-      const ch = { c, used: this.chunkTick };
+      const ch = { c, foam, used: this.chunkTick };
       (low ? this.lows : this.chunks).set(cj * 64 + ci, ch);
       return ch;
     };
     // A coarse copy of the whole map is made bit by bit, so zooming out or jumping never has to wait.
     // Full detail replaces it where the player looks closely, one piece per frame.
     let spare = 1, seenN = 0, ahead = null, coarse = null;
+    this.shores = [];
     ctx.imageSmoothingEnabled = this.smooth(groundDensity(!fine));
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
@@ -389,6 +358,7 @@ export class Renderer {
       const use = fine ? ch || low : low;
       use.used = this.chunkTick;
       ctx.drawImage(use.c, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M);
+      if (use.foam && this.k > 0.4) this.shores.push([use.foam, cx - W / 2 - M, cy - M, groundDensity(use === low)]);
     }
     if (spare && this.chunkTick % 3 === 0) { if (ahead && this.chunkTick % 2) paint(...ahead, false); else if (coarse) paint(...coarse, true); }
     while (this.chunks.size > Math.max(30, seenN + 14)) {
@@ -534,7 +504,7 @@ export class Renderer {
     const ctx = this.mctx, N = MAP_SIZE, map = game.map, p = game.players[0];
     const bctx = this.miniBase.getContext('2d');
     const id = bctx.createImageData(N, N), d = id.data;
-    const col = { [T_GRASS]: [88, 122, 52], [T_DIRT]: [140, 118, 82], [T_WATER]: [50, 100, 138], [T_FORD]: [104, 146, 150] };
+    const col = { [T_GRASS]: [88, 122, 52], [T_DIRT]: [140, 118, 82], [T_WATER]: [38, 98, 118], [T_FORD]: [128, 146, 132] };
     const nodeCol = { tree: [44, 82, 34], berry: [214, 132, 40], stone: [170, 168, 160], iron: [70, 60, 62] };
     for (let n = 0; n < N * N; n++) {
       let c = col[map.terrain[n]];

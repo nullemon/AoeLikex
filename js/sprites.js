@@ -1,6 +1,6 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
 import { loadEffects } from './fx.js';
-import { GROUND_FILES, setGroundImages } from './ground.js';
+import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
 import { PLAYERS } from './data.js';
 import { LOOK } from './looks.js';
 
@@ -35,7 +35,7 @@ export class Sprites {
     this.man = await (await fetch(BASE + 'manifest.json')).json();
     const files = new Set();
     for (const group of ['units', 'buildings', 'nodes', 'decor']) for (const k in this.man[group]) files.add(this.man[group][k].file);
-    for (const k of GROUND_FILES) files.add('../ground/' + k + '.png');
+    for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) files.add('../ground/' + k + '.png');
     let done = 0;
     await Promise.all([...files].map((f) => new Promise((res, rej) => {
       const img = new Image();
