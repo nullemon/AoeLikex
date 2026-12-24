@@ -448,7 +448,7 @@ export class Renderer {
     if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
       const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
       for (let k = 0; k < n; k++) {
-        const s = e.id * 7 + k * 3, pen = e.type === 'elephantpen' || e.type === 'stable', x = e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = e.sy - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1);
+        const s = e.id * 7 + k * 3, pen = e.type === 'elephantpen' || e.type === 'stable', x = e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1);
         smoke(ctx, x, y - 8, big, t, s, hurt < 0.5 ? 1 : 0.65);
         if (hurt < 0.55) fire(ctx, x, y, big, t, s);
       }
@@ -485,7 +485,7 @@ export class Renderer {
   drawEmbers(ctx, r) {
     const t = performance.now() / 1000, n = 1 + r.size;
     for (let k = 0; k < n; k++) {
-      const s = r.look * 5 + k * 3, x = r.sx + Math.sin(s * 2.4) * r.size * 17, y = r.sy + Math.sin(s * 1.3) * r.size * 7 - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
+      const s = r.look * 5 + k * 3, long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * 17), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
       if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
       if (left > 0) fire(ctx, x, y, 0.35 + 0.65 * left, t, s);
     }
