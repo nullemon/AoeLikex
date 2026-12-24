@@ -14,6 +14,9 @@ HALL = {1: ('#7a5a33', '#1d1108', '#c09a62', '#8d7046', '#2b1c0e'), 2: ('#6b2d1e
 GILD, RED, BLUE = 0, 1, 2
 
 
+HALL_LIGHT = {1: .7, 2: .76, 3: .85}
+
+
 def smoothstep(a, b, v): return smooth((v - a) / (b - a))
 
 
@@ -232,7 +235,7 @@ def dress(s, age, face=None, paint=.55, gild=.8, expo=None, amp=None, deep=(-6.,
     w = (mark[..., GILD] * smooth((gild - .42 + .5 * n) * 1.5))[..., None]; rub = smooth((s.H - nd.gaussian_filter(s.H, 2.5 * K) - .2) / 2.2)[..., None]; s.C = s.C * (1 - w * .85) + (np.array(lin('#6b4216')) * (1 - rub) + np.array(lin('#bd8a3c')) * rub) * w * .85
     s.C *= (1 - .82 * smooth(far))[..., None]
     if f.any(): s.C = np.where(f[..., None], np.array(lin(dark)) * (1 + .10 * s.noise(30, 9, seed=45) + .05 * s.noise(2, seed=46))[..., None], s.C)
-    s.C = np.clip(s.C, 0, 1); s.expo = expo or {1: .7, 2: .76, 3: .85}[age]
+    s.C = np.clip(s.C, 0, 1); s.expo = expo or HALL_LIGHT[age]
 
 
 def procession(age=2, cutout=None):
@@ -314,11 +317,11 @@ def lintel(age, geese=True):
     """The beam along the top edge, 46 high. Plain stretch: 96 long. Carved stretch: wild geese among lotuses, 768 long, every bird doing something else."""
     L, T, M = (1536 if geese else 192), 92, 40; s = Slab(L, T, L, M, seed=60 + geese, z=-24); y = s.y; s.H = np.where(y < 72, 0., s.H); s.lay((y > -9) & (y < 7), 5, 4, 0); s.lay((y > 61) & (y < 70), 5, 4, 1); s.cut((y > 7) & (y < 9), 2.4, 1); s.cut((y > 58.6) & (y < 61), 2.4, 1); drip(s, 70, 92, 16)
     if geese:
-        F = (y > 9) & (y < 59); s.flat(F, -11)
+        F = (y > 9) & (y < 59); s.flat(F, -13)
         for i in range(-1, 13):
-            j = i % 12; q = random.Random(50 + j); swan(s, 62 + i * 128 + q.uniform(-9, 9), 58, .52 + q.uniform(-.02, .02), -11, j, j in (3, 7, 8))
-        pack(s, F & (s.H < -10.5) & s.rect(0, 10, L, 58), -11, 14, 3.6, 5, L)
-    s.A = s.H > -20; chisel(s, .35); dress(s, age, deep=(-9., 6.) if geese else (-4., 18.), gild=.5); s.render('lintel%s%d' % ('' if geese else 'p', age), 72, crop=(M, 0, L, T))
+            j = i % 12; q = random.Random(50 + j); swan(s, 62 + i * 128 + q.uniform(-9, 9), 58, .52 + q.uniform(-.02, .02), -7, j, j in (3, 7, 8))
+        pack(s, ~nd.binary_dilation(s.H > -12.5, iterations=3) & s.rect(0, 10, L, 58), -14, 13, 3.6, 5, L)
+    s.A = s.H > -20; chisel(s, .35); dress(s, age, deep=(-8., 7.) if geese else (-4., 18.), gild=.5, expo=(HALL_LIGHT[age] * 1.25) if geese else None); s.render('lintel%s%d' % ('' if geese else 'p', age), 72, crop=(M, 0, L, T))
 
 
 def cornice(age):
@@ -411,16 +414,16 @@ def beadline(s, a, b, n, z, r=2.7):
 
 
 HOT = {'': 1, '_h': 1.35, '_p': .62, '_on': 1.1, '_x': .8}
-def tile(age, W=156, H=160, foot=62, name='tile'):
+def tile(age, W=156, H=160, foot=68, name='tile'):
     """Stone tile set in a socket of its own: the picture fills the window behind bead and reel, name and price stand on the slab below a row of
     petals. Borders 9 9 foot/2 9 screen px. Under the pointer the beads show gold, pressed it sinks, chosen it is gilded, too dear it goes grey."""
     for st in HOT:
         s = Slab(W, H, seed=71, z=0); d = -5 if st == '_p' else 0; wob = .45 * np.sin(s.x / 6.3 + 2) + .45 * np.sin(s.y / 7.7); e = edge(s) + wob
-        s.flat(e > 2.5, -11); B = (e > 4.5) & (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + H - s.y, W + H - s.x - s.y)) > 14); hole = s.rect(18, 18, W - 18, H - foot, 2); f = s.rect(11, H - foot + 13, W - 11, H - 10, 3)
+        s.flat(e > 2.5, -11); B = (e > 4.5) & (np.minimum(np.minimum(s.x + s.y, W - s.x + s.y), np.minimum(s.x + H - s.y, W + H - s.x - s.y)) > 14); hole = s.rect(18, 18, W - 18, H - foot, 2); f = s.rect(10, H - foot + 12, W - 10, H - 8, 3)
         s.lay(B, 7, 3.5, -6 + d); s.cut(s.rect(7.5, 7.5, W - 7.5, H - foot + 9, 3) & ~s.rect(16, 16, W - 16, H - foot, 2), 4, 1.5); s.H = np.where(f, -2 + d, s.H); G = s.H.copy(); zz = -2 + d; nx, ny = 3 * round((W - 40) / 19), 3 * round((H - foot - 40) / 19)
         beadline(s, (20, 12), (W - 20, 12), nx, zz); beadline(s, (12, 20), (12, H - foot - 5), ny, zz); beadline(s, (W - 12, 20), (W - 12, H - foot - 5), ny, zz); bead = s.H > G + .4
         n = round((W - 30) / 9); u = (W - 30) / n
-        for i in range(n): c = 15 + (i + .5) * u; s.lay(s.poly([(c - u * .47, H - foot + 1), (c + u * .47, H - foot + 1), (c + u * .44, H - foot + 6), (c, H - foot + 12), (c - u * .44, H - foot + 6)]), 4, 3, -1 + d); s.cut(s.disc(c, H - foot + 4, 1, 3), 1.5, .7)
+        for i in range(n): c = 15 + (i + .5) * u; s.lay(s.poly([(c - u * .47, H - foot + 1), (c + u * .47, H - foot + 1), (c + u * .44, H - foot + 6), (c, H - foot + 11), (c - u * .44, H - foot + 6)]), 4, 3, -1 + d); s.cut(s.disc(c, H - foot + 4, 1, 3), 1.5, .7)
         for x, y in ((12, 12), (W - 12, 12), (12, H - foot + 5), (W - 12, H - foot + 5)): s.lay(s.disc(x, y, 7.6), 4, 3, -1 + d); s.petals(x, y, 1.5, 7.2, 8, 3.5, 1.5 + d, 0, .95); s.lay(s.disc(x, y, 2.3), 4, 2, 2 + d); bead |= s.disc(x, y, 7)
         s.A = ~hole
         if st == '_h': s.C[bead, GILD] = 1
@@ -431,7 +434,26 @@ def tile(age, W=156, H=160, foot=62, name='tile'):
         s.C = np.clip(s.C * HOT[st], 0, 1); s.render(name + str(age) + st, 64)
 
 
-def small(age): tile(age, 126, 156, 46, 'qtile')
+def chip(age):
+    """Small frame for one kind of unit, 60 square, border 9: bead and reel, a flower at each corner."""
+    W = 120
+    for st in ('', '_h', '_p'):
+        s = Slab(W, W, seed=76, z=0); d = -4 if st == '_p' else 0; e = edge(s) + .4 * np.sin(s.x / 6.3) + .4 * np.sin(s.y / 7.7); s.flat(e > 0, -11); B = e > 2.5; hole = s.rect(18, 18, W - 18, W - 18, 2); s.lay(B, 7, 3.5, -6 + d); s.cut(s.rect(6.5, 6.5, W - 6.5, W - 6.5, 3) & ~s.rect(16, 16, W - 16, W - 16, 2), 4, 1.5); G = s.H.copy()
+        for a, b in (((20, 11), (W - 20, 11)), ((20, W - 11), (W - 20, W - 11)), ((11, 20), (11, W - 20)), ((W - 11, 20), (W - 11, W - 20))): beadline(s, a, b, 12, -2 + d)
+        bead = s.H > G + .4
+        for x in (11, W - 11):
+            for y in (11, W - 11): s.lay(s.disc(x, y, 7.6), 4, 3, -1 + d); s.petals(x, y, 1.5, 7.2, 8, 3.5, 1.5 + d, 0, .95); s.lay(s.disc(x, y, 2.3), 4, 2, 2 + d); bead |= s.disc(x, y, 7)
+        s.A = ~hole & B
+        if st == '_h': s.C[bead, GILD] = 1
+        dress(s, age, deep=(-90., 1.), gild=1.6 if st else .8); s.C = np.clip(s.C * HOT[st], 0, 1); s.render('chip%d%s' % (age, st), 56)
+
+
+def face(age):
+    """The smooth dark stone words stand on, 96 x 48, repeats both ways."""
+    L, T, M = 192, 96, 24; s = Slab(L, T + 2 * M, L, M, seed=77); s.both = (L, T); s.rough = lambda *a: None; dress(s, age, face=np.ones(s.A.shape, bool), deep=(-90., 1.)); s.render('face%d' % age, 32, crop=(M, M, L, T), solid=True)
+
+
+def small(age): tile(age, 126, 156, 48, 'qtile')
 
 
 def plate(age):
@@ -504,7 +526,7 @@ def good(name):
     return make
 
 
-HP = {'march': procession, 'test': lambda a: procession(a, (1300, 2200)), 'lintel': lintel, 'lintelp': lambda a: lintel(a, False), 'cornice': cornice, 'wall': wall, 'pil': pilaster, 'arch': arch, 'mapbay': mapbay, 'sunk': sunk, 'tile': tile, 'qtile': small, 'boss': boss, 'plate': plate, 'joint': joint, 'ring': ring}
+HP = {'march': procession, 'test': lambda a: procession(a, (1300, 2200)), 'lintel': lintel, 'lintelp': lambda a: lintel(a, False), 'cornice': cornice, 'wall': wall, 'pil': pilaster, 'arch': arch, 'mapbay': mapbay, 'sunk': sunk, 'tile': tile, 'qtile': small, 'chip': chip, 'face': face, 'boss': boss, 'plate': plate, 'joint': joint, 'ring': ring}
 HP.update({n: good(n) for n in ('food', 'wood', 'stone', 'iron', 'people')})
 if __name__ == '__main__':
     for q in WHAT.split(','): n, _, a = q.partition(':'); HP[n](int(a or 2))
