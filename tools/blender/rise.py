@@ -411,7 +411,7 @@ def walls3():
     return out
 
 
-def raw3(B, w, h, dark):
+def raw3(B, w, h, dark, down=0.):
     """One wall that is being laid: level courses, the corners first, open where a door or window will be. A thin wall is one block thick."""
     cx, cy, X, Y, z0, z1, cols, bh, bl = w; n = max(1, round((z1 - z0) / bh)); bh = (z1 - z0) / n; t = .13; thin = min(X, Y) < .15
     hole = lambda x, y, z: any(a[0] - .07 < x < b[0] + .07 and a[1] - .12 < y < b[1] + .12 and a[2] - .03 < z < b[2] + .01 for a, b in dark)
@@ -424,7 +424,7 @@ def raw3(B, w, h, dark):
         for c in range(n):
             for k in range(m + c % 2):
                 p, q = max(0, (k - .5 * (c % 2)) * w_), min(l, (k + 1 - .5 * (c % 2)) * w_); u = (p + q) / 2; x, y, z = ax + (bx - ax) * u / l, ay + (by - ay) * u / l, z0 + (c + .5) * bh
-                if c == 0 or z < min(leads(u, l, h, bh), h + 2.2 * bh) + up * bh * (h < z1 - .3): hole(x, y, z) or B.add(x, y, z, q - p - .010, t_, bh - .008, cols, an, .003)
+                if c == 0 or z < min(leads(u, l, h, bh), h + 2.2 * bh) + up * bh * (h < z1 - .3): hole(x, y, z) or B.add(x, y, z - down, q - p - .010, t_, bh - .008, cols, an, .003)
 
 
 def held(boxes, extra, e=.022):
@@ -442,17 +442,20 @@ def show3(k, P):
     for p in P.P:
         p['no'] = np.array([num(t) for t in p['tag']])
         for i in np.unique(p['no']): m = p['no'] == i; top_.setdefault(i, []).append((p['lo'][m, 2].min(), p['hi'][m & (p['cl'] != 'late'), 2].max(initial=-9)))
-    top_ = {i: (min(a for a, _ in v), max(b for _, b in v)) for i, v in top_.items()}; going, frames, state = {}, [], {}
+    top_ = {i: (min(a for a, _ in v), max(b for _, b in v)) for i, v in top_.items()}; going, frames, state = {}, [], {}; GOLD_ = H.GOLD()
     for i, (n, a) in enumerate(INST):
         lo, hi = top_.get(i, (9, 9))
         if n in ('wall', 'shell'): state[i] = 'done' if W_[i][5] <= Z + .01 else 'raw' if W_[i][4] < (Z + .02 if k == 4 and R_ else Z - .06) and (k < 4 or R_) else 'no'; state[i] == 'raw' and going.update({i: W_[i]})
         else: state[i] = 'done' if hi <= Z + .03 else 'frame' if k == 4 and n in ('slabs', 'barrel') and lo < Z else 'no'
         if state[i] == 'frame': frames.append((i, n, a, lo, hi))
     laid = {i: (lo, hi) for i, n, a, lo, hi in frames}
+    gold = next(c[0] for c, m in list(pa.MATS.items()) if m == GOLD_)
     def keep(p):
-        lo, hi, cl = p['lo'], p['hi'], p['cl']; e = hi - lo; mid = (lo + hi) / 2; words = [set(t.split()) for t in p['tag']]; few = np.bincount(p['lab'], minlength=len(lo)) <= 34; early = k < 4 and p['col'] in ('#6a3f27', '#f6e9cf', '#a8462c')
+        lo, hi, cl = p['lo'], p['hi'], p['cl']; e = hi - lo; mid = (lo + hi) / 2; words = [set(t.split()) for t in p['tag']]; few = np.bincount(p['lab'], minlength=len(lo)) <= 34; early = k < 4 and p['col'] in ('#6a3f27', '#f6e9cf', '#a8462c', gold) or WHAT == 'house3_a3' and p['col'] in (TEAM, '#e4d3a8', '#3d7f86')      # door leaves, plaster, brass and goods come last
         s = (hi[:, 2] <= Z + .02) & (cl != 'late') & (cl != 'dark' if k < 4 else True); s |= (k < 4) & few & (e[:, 2] > .16) & (np.maximum(e[:, 0], e[:, 1]) < .9) & (lo[:, 2] < Z - .08) & (cl == 'body')
         if early: s[:] = False
+        if WHAT == 'range_a3' and k < 4: s &= ~((abs(mid[:, 0] - .43) < .28) & (abs(mid[:, 1] + .76) < .16) & (hi[:, 2] > .06))      # quivers
+        if p['col'] == '#a8462c': s &= lo[:, 2] < Z - .35      # the painted foot of a storey that is still bare
         fine = np.array([bool(w & {'screen', 'pilaster', 'band', 'kudu', 'eave', 'leaf', 'plank_leaf'}) for w in words]); s &= ~(fine & (hi[:, 2] > Z - .10) & (k < 4)); s &= ~((cl == 'dark') & (lo[:, 2] > Z - .12))
         if k < 4: s &= ~np.array([bool(w & {'leaf', 'plank_leaf', 'merlons'}) for w in words])
         if k == 4: mer = np.array(['merlons' in w for w in words]); s |= mer & (lo[:, 2] < Z) & (mid[:, 0] + mid[:, 1] < .25)
@@ -471,7 +474,11 @@ def show3(k, P):
     if os.environ.get('DUMP'): print('stage', k, 'not held', int((~ok).sum()), 'raw', len(going), 'frames', [f[1] for f in frames])
     by = {id(p): q for p, q in zip(P.P, K)}; P.show(lambda p: by[id(p)], None, lambda p, lab, v: np.where(p['cl'][lab] == 'body', Z - (.10 if 'loft' in p['tag'][0] and WHAT == 'tower_a3' else 0) + .02 * np.sin(p['lo'][lab][:, 0] * 31), 99) if k < 4 else 99)
     if WHAT == 'tower_a3' and k < 4: r = .74 - .20 * min(1, Z / 1.5) ** .7; loft([(0, r - .05, r - .05), (Z - .19, r - .05, r - .05)], mat('#8f7a62', 1, noise=.3, scale=16), None, (0, 0, .05), seg=24, sub=1)
-    B = T3.Stone(); [raw3(B, w, R_, dark) for w in going.values()]; B.done(); wood = lambda i: mat(('#8f5a36', '#7d4c2c', '#9c6842')[i % 3], .85, noise=.2, scale=12)
+    if WHAT == 'tower_a3' and k == 4:      # the platform is paved in rings, stones for the battlements lie ready on it
+        B = T3.Stone(); [T3.ring(B, 2.385, q, q, .022, T3.GRAN, .24, d, k=j) for j, (q, d) in enumerate(((.70, .19), (.50, .19), (.30, .28)))]
+        for x, y, z, a in ((.34, -.02, 0, 12), (.40, .22, 0, 70), (.36, .08, .11, 35), (.08, -.44, 0, -20)): B.add(x, y, 2.46 + z, .24, .15, .11, T3.SAND, a)
+        B.done(); basket(-.05, .12, 2.41, None, .8)
+    B = T3.Stone(); [raw3(B, w, R_, dark, .007 * j) for j, w in enumerate(going.values())]; B.done(); wood = lambda i: mat(('#8f5a36', '#7d4c2c', '#9c6842')[i % 3], .85, noise=.2, scale=12)
     for i, n, a, lo, hi in frames:
         cx, cy = a['cx'], a['cy']
         if n == 'slabs':
