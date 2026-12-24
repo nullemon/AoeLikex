@@ -41,7 +41,7 @@ From the project folder:
 - `node tools/tests/open_match.mjs 100 3 900` (land size, seed, seconds): computer against computer, also checks saving.
 - `node tools/tests/tarain.mjs standard hold 1 2 3` (also `wings`, `charge`), `node tools/tests/hydaspes.mjs standard 1`, `node tools/tests/kalinga.mjs standard 1`: a simple practice player fights the battles.
 - `SHOTS=./ node tools/tests/screenshot.cjs all 1440 810 "app.size=100"`: a picture of the running game; needs Playwright and the server on port 8123.
-- Results on 24 December: Hydaspes Easy 2 of 2 won, Standard 1 of 4, Hard 1 of 3. Kalinga Standard 8 of 9, Hard 1 of 3. Tarain Standard: charge 5 of 6, hold 3 of 6, wings 1 of 6; Easy hold 5 of 6. The practice player is simple, and these are small samples.
+- Results on 24 December: Hydaspes Easy 2 of 2 won, Standard 1 of 4, Hard 1 of 3. Kalinga Standard 8 of 9, Hard 1 of 3. Tarain, after the fix (a rush off your ground brings the whole Ghurid army on you before the clans arrive): Standard charge 0 of 6, hold 3 of 6, hold and then ride round them with the wings 5 of 6; Easy wings 6 of 6; Hard wings 3 of 6. The practice player is simple, and these are small samples.
 
 ## Being worked on when this was written (not finished)
 Parts of this may already be in the branch: look at the latest commits first.
@@ -78,7 +78,13 @@ Notes for finishing these:
 3. A market, and factions with their own bonuses.
 4. The separate mobile and Steam versions.
 
+## Look (owner, 24 December)
+- "Some stuff often looks better when it's simple": ornament belongs to the great frames (beam, pillars, procession). Everything that is pressed is a plain stone rim round a dark slab, gold when chosen (`frame()` in `hall.py`).
+- The first screen and Age II are light sandstone. Words stand on dark slabs, never on the light stone.
+- Headings and buttons use our stone-cut capitals (`glyphs_title.py`); the name of the game and the banners are solid ridged gold (`letters.py`), centred by eye, with a cast shadow.
+
 ## Voices (added)
+- Half of the villagers are women (`woman()` in `js/data.js`: odd id). They have their own sheet, `villagerw`, and their own voices, files 4 to 6. A voice must always fit the person who is seen.
 
 - `js/cries.js`, `tools/voice/shout.py`, `assets/voice`: shouts in battle and answers to orders, in Sanskrit, Tamil, Persian or Greek. Sources in `docs/eras.md`.
 - The owner's wishes: no words on the screen; one unit clicked alone says nothing; of a chosen group one speaks; of units sent, one speaks: the highest in rank (kings first, then the strongest).

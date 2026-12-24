@@ -116,6 +116,10 @@ The goal is to cover all major battles of Indian history, each as a playable cam
    *The interface.* The procession is our own composition in the manner of the royal marches carved at [Sanchi](https://en.wikipedia.org/wiki/Sanchi), and the row of geese follows the [pillars of Ashoka](https://en.wikipedia.org/wiki/Pillars_of_Ashoka). Both belong to the 3rd to 1st century BCE; using them in Age 1 and Age 3 as well is a choice of design.
 4. Ages 4 and 5 in turn. Boats have to be added before Srivijaya and Saraighat.
 
+## The people of the village
+
+Half of the villagers are women. They wear the three pieces named in Sanskrit and Prakrit writings of the 6th century BCE: *antarīya*, a lower cloth passed between the legs with long pleats in front; *uttarīya*, a cloth over the shoulder; *stanapaṭṭa*, a chest band ([Wikipedia](https://en.wikipedia.org/wiki/Sari)). Madder, indigo and turmeric are dyes of that time (same page). Made up: the colours of each piece, her jewellery, the jasmine in her hair, and that she does every kind of work the men do. In the First Tarain, that a rush off the player's ground brings both Ghurid wings in at once is a rule of the game, not a record.
+
 ## What soldiers shout
 
 Each people shouts in the tongue its own battle poems were written in. No cry names a god. They are only heard, never written on the screen. Code: `js/cries.js`; voices (made by a speech model, then turned into shouting): `tools/voice/shout.py`.
@@ -134,7 +138,7 @@ What they answer when a group is chosen or anyone is sent, spoken and not shoute
 
 | Who | Chosen | Sent |
 |---|---|---|
-| North, villagers | *kiṃ karavāṇi* What shall I do? ([Ramayana 2.52.12](https://vedapath.app/en/ramayana/ayodhya-kanda/52/12), a charioteer to his lord); *ājñāpaya* Command me ([Ramayana, Yuddha Kanda 106.23](https://vedapath.app/ja/ramayana/yuddha-kanda/106/23)) | *gacchāmi* I go; *tathā* So be it; at work *karomi* I am doing it |
+| North, villagers (women with women's voices) | *kiṃ karavāṇi* What shall I do? ([Ramayana 2.52.12](https://vedapath.app/en/ramayana/ayodhya-kanda/52/12), a charioteer to his lord); *ājñāpaya* Command me ([Ramayana, Yuddha Kanda 106.23](https://vedapath.app/ja/ramayana/yuddha-kanda/106/23)) | *gacchāmi* I go; *tathā* So be it; at work *karomi* I am doing it |
 | Cholas | *eṉṉa paṇi* What task? | *celvōm* Let us go; *naṉṟu* Good |
 | Ghurids | *farmān* Your order? | *farmān baram* I obey ([Shahnameh, the king of Yemen to Fereydun](https://fa.wikisource.org/wiki/شاهنامه)); *ravīm* We go |
 | Macedonians | *keleue* Command; *ti dei* What is needed? | *iōmen* Let us go; *estai tauta* It shall be done |
