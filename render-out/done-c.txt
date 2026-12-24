@@ -40,3 +40,4 @@ python3 tools/blender/rise.py render-out/rise storehouse_a2
 python3 tools/blender/rise.py render-out/rise town_a2
 python3 tools/blender/rise.py render-out/rise barracks_a2
 python3 tools/blender/rise.py render-out/rise wonder_a4
+python3 tools/blender/rise.py render-out/rise range_a2
