@@ -97,6 +97,6 @@ The goal is to cover all major battles of Indian history, each as a playable cam
 
 ### Order of work
 
-1. Finish Age 1: a stronger opponent, saving, and the Hydaspes as the first campaign mission, since Porus, elephants and chariots already fit the units in the game.
+1. Age 1 is finished with a stronger opponent, saving, and the Hydaspes as the first campaign mission. Its story follows Arrian, *Anabasis* V.14-19 ([Wikisource](https://en.wikisource.org/wiki/The_Anabasis_of_Alexander/Book_V/Chapter_XIX)): the stormy night crossing, the prince whose chariots failed on clayey ground and who was killed, Porus wounded in the right shoulder on his elephant, his answer "in a kingly way", and the larger country Alexander gave him. Arrian puts 200 elephants, 300 chariots, 4,000 horse and 30,000 foot on Porus's side; other writers differ. The game bends history where a player must be able to win: Alexander's army lands in five waves, and holding the bank counts as a victory. Taxila's men taking part is known, but their arms and numbers here are made up.
 2. Age 2 building set and units, with Kalinga as its first mission.
 3. Ages 3 to 5 in turn. Boats have to be added before Srivijaya and Saraighat.

@@ -22,10 +22,10 @@ def sit_astride(J, thighs=((.150, .190, -.195),) * 2, shins=((-.075, -.030, -.28
 class Mounted:
     """Animals, their riders and, for the chariot, the car. pose() sets everything for one frame."""
     def __init__(self, kind):
-        self.kind = kind; gold = mat('#e0a838', .3, .75); team = mat(TEAM, .85); self.car = None; self.beasts = []; self.riders = []
+        who = kind; kind = KIN.get(kind, kind); self.kind = kind; gold = mat('#e0a838', .3, .75); team = mat(TEAM, .85); self.car = None; self.beasts = []; self.riders = []
         if kind == 'horseman':
-            b = horse.Beast('horse', '#7e3416'); self.beasts = [(b, (0, 0))]
-            b.cloth(-.31, .30, 11, horse.quilt, .010, .12); b.cloth(-.26, .25, 8, horse.riding_cloth, .026, .12, fringe=(DYE['turmeric'], DYE['madder']))
+            b = horse.Beast('horse', {'companion': '#8a5a34', 'alexander': '#2b2422'}.get(who, '#7e3416')); self.beasts = [(b, (0, 0))]
+            b.cloth(-.31, .30, 11, horse.quilt, .010, .12); b.cloth(-.26, .25, 8, horse.leopard if who in GREEKS else horse.riding_cloth, .026, .12, fringe=(DYE['turmeric'], DYE['madder']))
             b.collar(.385, .80, -48, .050, horse.strap_red, DYE['madder'], DYE['teal']); b.crupper(-.22, DYE['madder'], DYE['teal'])
             self.riders = [(soldier('spearman', True), 'spear', (.02, 0, 1.262 - (HIPZ - .03) * SCALE), (-.15, -.80))]
         elif kind == 'elephant':

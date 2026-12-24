@@ -8,21 +8,31 @@ import { Input } from './input.js';
 import { UI } from './ui.js';
 import { Audio } from './audio.js';
 import { titleScene } from './title.js';
+import { MISSIONS } from './missions.js';
+import { freeze, thaw, store, forget, newest } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const STEP = 1 / 30;
 
 const app = {
-  game: null, ai: null, paused: true, difficulty: 'standard',
+  game: null, ai: null, paused: true, difficulty: 'standard', play: null,
   view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false },
   sprites: new Sprites(),
   audio: new Audio(),
   idleIndex: 0,
 
-  start() {
+  start(saved) {
     const seed = +new URLSearchParams(location.search).get('seed') || Math.floor(Math.random() * 1e6) + 1;
-    this.game = new Game({ seed, difficulty: this.difficulty });
-    this.ai = new AI(this.game, 1);
+    if (saved) {
+      ({ game: this.game, ai: this.ai } = thaw(saved.text));
+      this.difficulty = this.game.difficulty; this.play = this.game.mission ? this.game.mission.id : null;
+    } else {
+      this.game = new Game({ seed, difficulty: this.difficulty, mission: this.play });
+      this.ai = this.play ? null : new AI(this.game, 1); // the enemy of a battle follows the battle's own plan
+    }
+    const mission = this.game.mission;
+    this.savedAt = performance.now();
+    $('tasks').hidden = !mission;
     this.view.selected.clear();
     this.view.placing = null; this.view.box = null; this.view.markers.length = 0;
     this.groups = {};
@@ -36,10 +46,17 @@ const app = {
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
     R.bits.clear();
     this.renderer.padBottom = $('panel').offsetHeight || 0;
-    this.goHome();
+    const king = mission && this.game.ents.find((e) => e.owner === 0 && e.def.hero);
+    if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     this.ui.dirty = true;
 
-    this.ui.toast('Gather food and wood, build houses, then raise an army. Kosala lies across the river.');
+    this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : 'Gather food and wood, build houses, then raise an army. Kosala lies across the river.');
+  },
+  // Kept by itself every minute and whenever the page is left; a finished match is not kept.
+  autosave() {
+    if (!this.game || this.game.over) return;
+    this.savedAt = performance.now();
+    store('auto', freeze(this.game, this.ai));
   },
   goHome() {
     const g = this.game;
@@ -59,7 +76,7 @@ const app = {
     this.input.setSelection(army);
   },
   deleteSelected() {
-    for (const e of this.input.selectedEnts()) if (e.owner === 0) this.game.kill(e);
+    for (const e of this.input.selectedEnts()) if (e.owner === 0 && !e.def.hero) this.game.kill(e);
     this.view.selected.clear();
     this.ui.dirty = true;
   },
@@ -82,6 +99,8 @@ const app = {
           break;
         case 'built': if (ev.owner === 0) { a.play('built'); this.ui.dirty = true; } break;
         case 'trained': if (ev.owner === 0) a.play('trained'); break;
+        case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('alarm'); break;
+        case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
         case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
         case 'attacked':
           if (ev.owner === 0 && g.time - this.lastAlarm > 10) {
@@ -104,6 +123,10 @@ const app = {
     const m = Math.floor(g.time / 60), sec = String(Math.floor(g.time % 60)).padStart(2, '0');
     $('end-stats').innerHTML = `<div><b>${m}:${sec}</b><span>Time played</span></div><div><b>${s[0].killed}</b><span>Enemies defeated</span></div>` +
       `<div><b>${s[0].lost}</b><span>Units lost</span></div><div><b>${s[0].razed}</b><span>Buildings destroyed</span></div>`;
+    const told = g.mission && g.mission.ending(g);
+    if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1]; $('end-history').innerHTML = told[2]; }
+    $('end-history').hidden = !told;
+    forget('auto');
     $('screen-end').classList.toggle('lost', !won);
     $('screen-end').hidden = false;
     this.audio.play(won ? 'victory' : 'defeat');
@@ -120,11 +143,12 @@ const app = {
       let steps = 0;
       while (this.acc >= STEP && steps++ < 4) {
         g.tick(STEP);
-        this.ai.update(STEP);
+        if (this.ai) this.ai.update(STEP);
         this.acc -= STEP;
       }
       if (steps >= 4) this.acc = 0;
       this.handleEvents();
+      if (now - this.savedAt > 60000) this.autosave();
       if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }
     this.input.update(dt);
@@ -138,7 +162,8 @@ app.ui = new UI(app);
 app.input = new Input(app);
 window.addEventListener('resize', () => app.renderer.resize());
 new ResizeObserver(() => app.renderer.resize()).observe($('app'));
-document.addEventListener('visibilitychange', () => { app.lastT = 0; });
+document.addEventListener('visibilitychange', () => { app.lastT = 0; if (document.hidden) app.autosave(); });
+window.addEventListener('pagehide', () => app.autosave());
 
 // ---- menus
 for (const b of document.querySelectorAll('[data-diff]')) {
@@ -147,8 +172,32 @@ for (const b of document.querySelectorAll('[data-diff]')) {
     for (const o of document.querySelectorAll('[data-diff]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
   });
 }
-const begin = () => { app.audio.start(); app.ended = false; app.start(); app.renderer.resize(); };
-$('btn-start').addEventListener('click', begin);
+const lede = $('start-lede').innerHTML, eyebrow = $('start-eyebrow').textContent;
+for (const b of document.querySelectorAll('[data-play]')) {
+  b.addEventListener('click', () => {
+    const m = MISSIONS[b.dataset.play];
+    app.play = m ? m.id : null;
+    $('start-lede').innerHTML = m ? m.brief : lede; $('start-eyebrow').textContent = m ? m.eyebrow : eyebrow;
+    for (const o of document.querySelectorAll('[data-play]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+  });
+}
+const begin = (saved) => {
+  app.audio.start(); app.ended = false;
+  try { app.start(saved && saved.text ? saved : null); } catch (e) { if (!saved || !saved.text) throw e; forget(saved.slot); app.start(null); app.ui.toast('The saved game could not be read, so a new one has begun.', 'bad', 7000); }
+  app.renderer.resize();
+};
+const kept = newest(), clockText = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+if (kept) {
+  $('btn-continue').textContent = `Continue: ${kept.mission && MISSIONS[kept.mission] ? MISSIONS[kept.mission].title : 'Magadha and Kosala'}, ${clockText(kept.time)} played`;
+  $('btn-continue').addEventListener('click', () => begin(kept));
+}
+$('btn-save').addEventListener('click', () => {
+  const ok = store('mine', freeze(app.game, app.ai));
+  $('btn-save').textContent = ok ? 'Saved' : 'This browser does not let games be saved';
+  setTimeout(() => { $('btn-save').textContent = 'Save game'; }, 2500);
+});
+for (const id of ['btn-title', 'btn-leave']) $(id).addEventListener('click', () => { app.autosave(); location.reload(); });
+$('btn-start').addEventListener('click', () => begin());
 for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
 $('look').addEventListener('change', (ev) => {
   setLook(ev.target.value);
@@ -156,8 +205,8 @@ $('look').addEventListener('change', (ev) => {
   app.renderer.chunkMap = null;
   app.renderer.resize();
 });
-$('btn-again').addEventListener('click', begin);
-$('btn-restart').addEventListener('click', begin);
+$('btn-again').addEventListener('click', () => begin());
+$('btn-restart').addEventListener('click', () => begin());
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');
 const showMute = () => { mute.textContent = app.audio.muted ? 'Sound: off' : 'Sound: on'; };
@@ -168,6 +217,7 @@ app.sprites.load((p) => { $('load-bar').style.width = Math.round(p * 100) + '%';
   $('loading').hidden = true;
   $('btn-start').disabled = false;
   $('btn-start').textContent = 'Begin';
+  $('btn-continue').hidden = !kept;
   requestAnimationFrame((t) => app.frame(t));
   titleScene(app);
 }).catch((err) => {

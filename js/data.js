@@ -56,6 +56,32 @@ export const UNITS = {
     bonus: { building: 2.5 },
     desc: 'Tramples infantry and batters walls. Slow and costly.',
   },
+  // ---- found only in battles of the campaign. art: whose pictures to use; hero: carries a pennant, one of a kind
+  phalangite: {
+    name: 'Pikeman of the Phalanx', hp: 75, atk: 6, armor: 1, range: 1.2, cooldown: 1.7, speed: 1.9, los: 5, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { cav: 2.2, chariot: 2.2, elephant: 1.9 },
+    desc: 'Macedonian infantry with a pike several times a man’s height. Deadly from the front, slow, helpless against arrows.',
+  },
+  companion: {
+    name: 'Companion Horseman', hp: 105, atk: 10, armor: 1, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8, villager: 1.5 },
+    desc: 'Alexander’s best riders. Meet them with spears and elephants.',
+  },
+  alexander: {
+    name: 'Alexander', hp: 420, atk: 17, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.6, los: 7, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'King of Macedon, on his black horse Bucephalas.',
+  },
+  porus: {
+    name: 'King Porus', art: 'elephant', hp: 720, atk: 24, armor: 3, range: 0.8, cooldown: 2.1, speed: 1.8, los: 7, pop: 3, hero: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2.5 },
+    desc: 'You. If he falls, the battle is lost. His wounds heal slowly when he is out of the fight.',
+  },
+  prince: {
+    name: 'Son of Porus', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
+    cls: 'chariot', cost: {}, time: 1, radius: 0.46, space: 0.95, projectile: 'arrow',
+    desc: 'Leads the chariots that watch the upper ford. His name is not recorded.',
+  },
 };
 
 export const BUILDINGS = {

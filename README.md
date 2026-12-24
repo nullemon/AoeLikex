@@ -1,6 +1,6 @@
 # Age of India
 
-A real-time strategy game set in Indian history, starting with the rival kingdoms of c. 600 BCE. This first version is one skirmish map: Magadha (you) against Kosala (computer).
+A real-time strategy game set in Indian history, starting with the rival kingdoms of c. 600 BCE. There is an open match, Magadha (you) against Kosala (computer), and a first campaign battle: Porus against Alexander at the Hydaspes, 326 BCE. Games are kept in the browser: every minute, when the page is left, and with Save in the menu.
 
 ## Play
 
@@ -18,7 +18,10 @@ Then open http://localhost:8000 in a browser. It works with mouse and keyboard o
 - `js/data.js`: every unit, building and cost
 - `js/game.js`: simulation (orders, combat, economy, fog of war)
 - `js/map.js`: map generation and pathfinding
-- `js/ai.js`: computer opponent
+- `js/ai.js`: computer opponent: what to save for, which soldiers answer what it has seen, waves, retreats and raids
+- `js/missions.js`: the campaign battles, each with its own armies, landings, goals and closing words
+- `js/save.js`: saving and loading
+- `js/bits.js`, `js/fx.js`: small things such as arrows, chips and loads; fire and smoke
 - `js/render.js`, `js/sprites.js`: drawing
 - `js/input.js`, `js/ui.js`, `js/audio.js`: controls, panels, sound
 - `assets/sprites/`: rendered sprite sheets and `manifest.json`
@@ -35,9 +38,9 @@ Sprites are rendered from 3D models with Blender. Parts painted magenta become t
 pip install bpy pillow numpy
 ```
 
-The models are `people.py`, `horse.py` and `elephant.py`, with riders, chariot and mounted animation in `mounted.py`. `core.py` holds the shared scene, light and pixel steps; its `DENS` sets how fine the pixels are (sprite pixels per map pixel, 1.5 now). If you change it, redo all sprites and the ground so they match.
+The models are `people.py`, `horse.py` and `elephant.py`, with riders, chariot and mounted animation in `mounted.py`. `core.py` holds the shared scene, light and pixel steps; its `DENS` sets how fine the pixels are (sprite pixels per map pixel, 2 now). If you change it, redo all sprites and the ground so they match.
 
-`pixel_art.py` renders the units. This rebuilds the named units (all seven if none are named) and updates `manifest.json`; allow about 45 minutes for all:
+`pixel_art.py` renders the units. This rebuilds the named units (the seven of an open match if none are named; `phalangite`, `companion` and `alexander` are the Macedonians) and updates `manifest.json`; allow about 45 minutes for all:
 
 ```bash
 tools/blender/render_all.sh /tmp/render swordsman elephant
@@ -63,7 +66,7 @@ python tools/blender/bld_military.py /tmp/buildings barracks
 python tools/blender/kit.py /tmp/buildings install
 ```
 
-`python tools/pixel_demo.py` refreshes the previews in `art/pixel`. Each unit's sheet ends with `die` (the fall) and `rot` (blood pool, decay, skeleton); the timing is at the top of `js/sprites.js`. A second or third look for a building is a sprite with 2 or 3 after its name, such as `house2`. 
+`python tools/pixel_demo.py` refreshes the previews in `art/pixel`. Each unit's sheet ends with `die` (the fall) and `rot` (blood pool, decay, skeleton); the timing is at the top of `js/sprites.js`. How large each unit stands beside the houses is `SIZE` in `pixel_art.py`. The collapse of a building and the remains it leaves are made by `ruin.py`; the flames by `flames.py`. A second or third look for a building is a sprite with 2 or 3 after its name, such as `house2`. 
 
 The ground is painted by `js/ground.js` from the seamless textures in `assets/ground`, made by `ground_tex.py` (grass, dry grass, earth, forest floor, sand, riverbed). The moving river (`js/water.js`), the stones in the fords and the loose tufts, leaves and pebbles along the edges come from `river.py`; its first lines say how to run it. The small plants and stones on it come from `decor.py` and are installed like the buildings:
 

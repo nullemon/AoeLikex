@@ -27,6 +27,8 @@
 
     <div id="toasts" aria-live="polite"></div>
 
+    <div id="tasks" hidden></div>
+
     <nav id="quick" aria-label="Shortcuts">
       <button id="btn-idle" class="quick" type="button" title="Next idle villager (.)"><img data-pic="unit:villager:0" alt=""><span>Idle</span><b id="idle-count">0</b></button>
       <button id="btn-army" class="quick" type="button" title="Select all soldiers (,)"><img data-pic="unit:swordsman:0" alt=""><span>Army</span><b id="army-count">0</b></button>
@@ -48,10 +50,18 @@
 
   <div id="screen-start" class="screen">
     <div class="sheet">
-      <p class="eyebrow">Age I · Rival Kingdoms · c. 600 BCE</p>
+      <p class="eyebrow" id="start-eyebrow">Age I · Rival Kingdoms · c. 600 BCE</p>
       <h1>Age of India</h1>
       <div class="crest" aria-hidden="true"></div>
-      <p class="lede">Sixteen kingdoms contend for the Ganges plain. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is raising its spearmen. Build your capital, arm your people and take the plain.</p>
+      <p class="lede" id="start-lede">Sixteen kingdoms contend for the Ganges plain. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is raising its spearmen. Build your capital, arm your people and take the plain.</p>
+      <button id="btn-continue" class="plain wide" type="button" hidden></button>
+      <div class="row">
+        <span class="label">Play</span>
+        <div class="seg" role="group" aria-label="What to play">
+          <button type="button" data-play="" aria-pressed="true">Open match</button>
+          <button type="button" data-play="hydaspes" aria-pressed="false">Battle: The Hydaspes</button>
+        </div>
+      </div>
       <div class="row">
         <span class="label">Opponent</span>
         <div class="seg" role="group" aria-label="Difficulty">
@@ -96,8 +106,10 @@
       <div class="crest" aria-hidden="true"></div>
       <div class="stack">
         <button id="btn-resume" class="primary" type="button">Resume</button>
+        <button id="btn-save" class="plain" type="button">Save game</button>
         <button id="btn-mute" class="plain" type="button">Sound: on</button>
-        <button id="btn-restart" class="plain" type="button">Start a new match</button>
+        <button id="btn-restart" class="plain" type="button">Start again from the beginning</button>
+        <button id="btn-title" class="plain" type="button">Main screen</button>
       </div>
     </div>
   </div>
@@ -108,7 +120,11 @@
       <div class="crest" aria-hidden="true"></div>
       <p class="lede" id="end-text"></p>
       <div class="stats" id="end-stats"></div>
-      <button id="btn-again" class="primary" type="button">Play again</button>
+      <p class="history" id="end-history" hidden></p>
+      <div class="stack">
+        <button id="btn-again" class="primary" type="button">Play again</button>
+        <button id="btn-leave" class="plain" type="button">Main screen</button>
+      </div>
     </div>
   </div>
 </div>

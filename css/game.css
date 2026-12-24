@@ -55,6 +55,13 @@ button:focus-visible, select:focus-visible { outline: 2px solid #ffe9a8; outline
 .toast.bad { border-image-source: url(../assets/ui/btn_red.png); font-weight: 600; }
 @keyframes rise { from { transform: translateY(6px); opacity: .3; } to { transform: none; opacity: 1; } }
 
+/* ---------- what a battle asks of you */
+#tasks { position: absolute; left: 8px; top: 52px; max-width: 250px; padding: 6px 12px 7px; background: #1a0f07d0; border: 1px solid var(--edge); border-radius: 5px; font-size: 14px; line-height: 1.4; pointer-events: none; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
+#tasks b { display: block; color: var(--gold); font-weight: 700; }
+.wide { width: 100%; margin-bottom: 12px; }
+.history { text-align: left; font-size: 15px; line-height: 1.45; background: var(--well); border-radius: 4px; padding: 8px 12px; margin: 0 0 14px; }
+.history b { color: var(--gold); }
+
 /* ---------- shortcut buttons */
 #quick { position: absolute; left: 8px; bottom: calc(var(--hud-h) + 8px); display: flex; flex-direction: column; gap: 3px; }
 .quick { position: relative; width: 62px; height: 46px; padding: 0; }
@@ -226,6 +233,7 @@ h1 { font-family: var(--display); font-weight: 400; font-size: clamp(42px, 9vw, 
   .quick { width: 60px; height: 45px; }
   #zoom { right: auto; left: 8px; }
   #toasts { top: 48px; }
+  #tasks { top: 48px; font-size: 12.5px; max-width: 190px; padding: 3px 8px 4px; }
   .toast { font-size: 13px; line-height: 16px; border-width: 6px; }
   .sheet.small { padding: 6px 20px 8px; }
 }

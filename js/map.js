@@ -12,7 +12,8 @@ export function mulberry32(a) {
 }
 
 export class GameMap {
-  constructor(size, seed) {
+  constructor(size, seed, land) {
+    this.land = land || {};
     this.size = size;
     const n = size * size;
     this.terrain = new Uint8Array(n);
@@ -42,7 +43,7 @@ export class GameMap {
   generate(seed) {
     const N = this.size, rnd = mulberry32(seed);
     const used = new Uint8Array(N * N);
-    const fords = [-40, 0, 40];
+    const fords = this.land.fords || [-40, 0, 40];
     // Terrain: a river across the middle with three fords.
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = this.idx(i, j), d = i + j - (N - 1), w = i - j;

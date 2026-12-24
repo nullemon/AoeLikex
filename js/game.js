@@ -1,5 +1,6 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
 import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MAP_SIZE } from './data.js';
+import { MISSIONS } from './missions.js';
 import { GameMap, T_WATER, mulberry32 } from './map.js';
 
 const CELL = 3; // spatial hash cell size in tiles
@@ -9,11 +10,12 @@ const QUEUE_MAX = 8;
 const TREES = [0, 4, 1, 5, 2, 0, 4, 1, 5, 2, 3];
 
 export class Game {
-  constructor({ seed = 1, difficulty = 'standard' } = {}) {
+  constructor({ seed = 1, difficulty = 'standard', mission = null, saved = null } = {}) {
+    this.mission = mission ? MISSIONS[mission] : null; // null: an open match
     this.seed = seed;
     this.difficulty = difficulty;
-    this.rnd = mulberry32(seed * 7 + 3);
-    this.map = new GameMap(MAP_SIZE, seed);
+    this.rnd = mulberry32(saved ? saved.luck : seed * 7 + 3);
+    this.map = new GameMap(MAP_SIZE, seed, this.mission && this.mission.land);
     const n = MAP_SIZE * MAP_SIZE;
     this.ents = [];
     this.byId = new Map();
@@ -31,14 +33,16 @@ export class Game {
     }));
     this.gridW = Math.ceil(MAP_SIZE / CELL);
     this.grid = Array.from({ length: this.gridW * this.gridW }, () => []);
+    this.fogT = 0; this.checkT = 0;
+    if (saved) return; // js/save.js puts everything back
     for (const nd of this.map.nodes) this.addNode(nd.type, nd.i, nd.j);
-    this.map.starts.forEach((s, p) => {
+    if (this.mission) this.mission.setup(this);
+    else this.map.starts.forEach((s, p) => {
       this.addBuilding('town', p, s.x - 2, s.y - 2, true);
       const spots = [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]];
       for (let k = 0; k < 4; k++) this.addUnit('villager', p, s.x + spots[k][0] + 0.5, s.y + spots[k][1] + 0.5);
       this.addUnit('spearman', p, s.x + spots[4][0] + 0.5, s.y + spots[4][1] + 0.5);
     });
-    this.fogT = 0; this.checkT = 0;
     this.updateFog();
   }
 
@@ -160,10 +164,10 @@ export class Game {
     const r = this.players[owner].res;
     for (const k in cost) r[k] += sign * cost[k];
   }
-  canPlace(owner, type, tx, ty) {
+  canPlace(owner, type, tx, ty, unseen = false) {
     const def = BUILDINGS[type];
     if (!this.map.areaFree(tx, ty, def.size)) return false;
-    if (owner === 0) {
+    if (owner === 0 && !unseen) {
       const ex = this.players[0].explored;
       for (let j = ty; j < ty + def.size; j++) for (let i = tx; i < tx + def.size; i++) if (!ex[this.map.idx(i, j)]) return false;
     }
@@ -284,6 +288,10 @@ export class Game {
   // Moves along the path. Returns true when the path is finished.
   follow(u, dt) {
     if (!u.path || u.pathI >= u.path.length) return true;
+    // In a crowd that all wants the same spot nobody would ever reach it: whoever gets no closer for a while takes it as reached.
+    const aim = u.path[u.pathI], far = Math.hypot(aim.x - u.x, aim.y - u.y);
+    if (u.aimI !== u.pathI || u.aimX !== aim.x || u.aimY !== aim.y || far < u.aimD - 0.04) { u.aimI = u.pathI; u.aimX = aim.x; u.aimY = aim.y; u.aimD = far; u.aimT = 0; }
+    else if ((u.aimT += dt) > 0.7 && far < 2.6) { u.aimT = 0; if (++u.pathI >= u.path.length) return true; }
     let rem = u.def.speed * dt;
     while (rem > 0 && u.pathI < u.path.length) {
       const w = u.path[u.pathI], dx = w.x - u.x, dy = w.y - u.y, d = Math.hypot(dx, dy);
@@ -291,7 +299,7 @@ export class Game {
       const nx = u.x + (dx / d) * rem, ny = u.y + (dy / d) * rem;
       if (!this.map.passableAt(nx, ny) && this.map.passableAt(u.x, u.y)) {
         // something was built in the way
-        this.pathTo(u, u.goal);
+        this.pathTo(u, u.goal); u.aimI = -1;
         return !u.path.length;
       }
       u.x = nx; u.y = ny; this.face(u, dx, dy); rem = 0;
@@ -562,7 +570,9 @@ export class Game {
     const cls = t.kind === 'building' ? 'building' : t.def.cls;
     const mult = (def.bonus && def.bonus[cls]) || 1;
     const dmg = Math.max(1, def.atk * mult * scale - (t.def.armor || 0));
+    if (t.fled) return;
     t.hp -= dmg;
+    if (t.def.flees && t.hp < t.maxHp * 0.25) { t.hp = t.maxHp * 0.25; t.fled = true; t.order = null; t.path = null; } // a king who withdraws rather than die; see missions.js
     t.lastHit = this.time;
     if (t.kind === 'unit') this.events.push({ type: 'bleed', x: t.x, y: t.y, sx: src?.x, sy: src?.y, big: t.def.cls === 'elephant', dead: t.hp <= 0 });
     if (!t.alertT || this.time - t.alertT > 12) {
@@ -665,6 +675,7 @@ export class Game {
     return this.exploredAt(e.x, e.y);
   }
   checkVictory() {
+    if (this.mission) { this.mission.judge(this); return; }
     const alive = [false, false];
     for (const e of this.ents) {
       if (e.dead || e.owner < 0) continue;

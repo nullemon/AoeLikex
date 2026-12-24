@@ -39,7 +39,7 @@ export class UI {
     $('btn-menu').addEventListener('click', () => app.togglePause());
   }
 
-  toast(text, kind = '') {
+  toast(text, kind = '', stay = 3200) {
     const box = this.el.toasts;
     if (box.lastChild && box.lastChild.textContent === text) return;
     const d = document.createElement('div');
@@ -47,7 +47,7 @@ export class UI {
     d.textContent = text;
     box.appendChild(d);
     while (box.children.length > 3) box.firstChild.remove();
-    setTimeout(() => d.remove(), 3200);
+    setTimeout(() => d.remove(), stay);
   }
 
   act(act, arg) {
@@ -96,6 +96,7 @@ export class UI {
     $('btn-idle').classList.toggle('alert', idle > 0);
     $('army-count').textContent = army;
     $('btn-box').classList.toggle('on', app.view.boxMode);
+    if (g.mission) this.setHtml($('tasks'), `<b>${g.mission.title}</b>` + g.mission.tasks(g).map((t) => esc(t)).join('<br>'), {});
     this.renderPanels();
     this.dirty = false;
   }
@@ -185,7 +186,7 @@ export class UI {
         `</div><p class="muted">${sel.length} selected</p>`;
     } else {
       const e = first, d = e.def;
-      const owner = e.owner >= 0 ? PLAYERS[e.owner].name : '';
+      const owner = e.owner >= 0 ? (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[e.owner] : '';
       const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
       const num = (label, n) => `<span class="num">${label} <b>${n}</b></span>`;
       html = `<div class="card"><div class="portrait">${pic(e.kind, e.type, Math.max(0, e.owner))}</div><div class="meta"><h3>${esc(d.name)}</h3>`;

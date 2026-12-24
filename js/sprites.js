@@ -1,7 +1,7 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
 import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
-import { PLAYERS } from './data.js';
+import { PLAYERS, UNITS } from './data.js';
 import { LOOK } from './looks.js';
 
 const BASE = 'assets/sprites/';
@@ -20,13 +20,15 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { elephant: 6.3, horseman: 4.8, chariot: 4.8 };
+const PACE = { elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexander: 4.8, porus: 6.3, prince: 4.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
   villager: [0, 1, 47, 28], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
   horseman: [0, 4, 80, 58], chariot: [0, 8, 104, 106], elephant: [0, 7, 117, 105],
+  phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
 };
+for (const k in UNITS) if (UNITS[k].art) CROPS[k] = CROPS[UNITS[k].art];
 
 export class Sprites {
   constructor() {
@@ -39,6 +41,7 @@ export class Sprites {
 
   async load(onProgress) {
     this.man = await (await fetch(BASE + 'manifest.json')).json();
+    for (const k in UNITS) if (!this.man.units[k]) this.man.units[k] = this.man.units[UNITS[k].art || (UNITS[k].cls === 'cav' ? 'horseman' : 'spearman')];
     const files = new Set();
     for (const group of ['units', 'buildings', 'nodes', 'decor']) for (const k in this.man[group]) files.add(this.man[group][k].file);
     for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) files.add('../ground/' + k + '.png');

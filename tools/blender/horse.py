@@ -485,6 +485,10 @@ def riding_cloth(x, h, e, t):
     return weave(e, t, ((.014, D['gold']), (.040, dots(D['cream'], D['indigo'], .046)), (.011, D['gold']), (.034, zig(D['turmeric'], D['madder'], .036)), (.011, D['cream'])), net)      # indigo with dots, then red and yellow points, round a team-coloured field
 
 
+def leopard(x, h, e, t):      # the skin that Alexander's horsemen sat on
+    D = DYE; r = ((x / .052 + .5 * (np.floor(h / .046) % 2)) % 1 - .5) ** 2 + ((h / .046) % 1 - .5) ** 2; return weave(e, t, ((.016, D['team']), (.010, D['gold'])), pick((r < .13) & (r > .02), D['tan'] * .16, pick(r <= .02, D['tan'] * .7, D['turmeric'] * .9)))
+
+
 def quilt(x, h, e, t):
     D = DYE; k = (abs((x + h) / .034 % 1 - .5) > .36) | (abs((x - h) / .034 % 1 - .5) > .36); return weave(e, t, ((.012, D['madder']),), pick(k, D['tan'] * .6, D['cream']))
 

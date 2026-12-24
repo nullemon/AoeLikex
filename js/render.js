@@ -94,6 +94,39 @@ export class Renderer {
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
   ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
 
+  // A royal streamer over the heads of kings and princes, so that they are found in a crowd.
+  pennant(ctx, e, t) {
+    const x = Math.round(e.sx), y = Math.round(e.sy - this.sprites.unitTop(e.type) - 10), c = PLAYERS[e.owner].color;
+    ctx.fillStyle = '#100a08'; ctx.fillRect(x - 1.5, y - 17, 3, 25);
+    ctx.fillStyle = '#d9a441'; ctx.fillRect(x - 0.5, y - 16, 1, 23);
+    for (let n = 0; n < 18; n++) { // a swallowtail, column by column
+      const lift = Math.round(Math.sin(t * 5 - n * 0.45) * n * 0.1 * 2) / 2, h = 9 - n * 0.2, cut = n > 12 ? (n - 12) * 1.1 : 0;
+      for (const s of cut ? [-1, 1] : [0]) {
+        const top = y - 15 + lift + (s === 1 ? h / 2 + cut / 2 : 0), tall = s ? h / 2 - cut / 2 : h;
+        ctx.fillStyle = '#100a08'; ctx.fillRect(x + 1 + n, top - 1, 1, tall + 2);
+        ctx.fillStyle = c; ctx.fillRect(x + 1 + n, top, 1, tall);
+        if (!s) { ctx.fillStyle = '#f2c465'; ctx.fillRect(x + 1 + n, top, 1, 1); ctx.fillRect(x + 1 + n, top + tall - 1, 1, 1); }
+      }
+    }
+    ctx.fillStyle = '#100a08'; ctx.fillRect(x - 3, y - 21, 6, 5); ctx.fillStyle = '#ffd873'; ctx.fillRect(x - 2, y - 20, 4, 3);
+  }
+  // Night and rain over everything but the panels. k: how strong, 0 to 1.
+  storm(ctx, k, t) {
+    const W = this.canvas.width, H = this.canvas.height, u = this.dpr, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k * 0.62; ctx.fillStyle = '#4a5f92'; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = k * 0.34; ctx.strokeStyle = '#cfe0f5'; ctx.lineWidth = u; ctx.beginPath();
+    const n = Math.min(260, Math.round((W * H) / u / u / 5000)), time = still ? 0 : t;
+    for (let i = 0; i < n; i++) {
+      const speed = 620 + ((i * 53) % 260), x = ((i * 137.5 - time * 150) % (W / u + 40) + W / u + 40) % (W / u + 40), y = (i * 97.3 + time * speed) % (H / u + 40) - 20;
+      ctx.moveTo(x * u, y * u); ctx.lineTo((x - 3.5) * u, (y + 15) * u);
+    }
+    ctx.stroke();
+    const beat = t % 23, flash = still ? 0 : Math.max(0, 1 - beat * 4) + Math.max(0, 1 - Math.abs(beat - 0.45) * 7) * 0.6; // far lightning, faint
+    if (flash > 0) { ctx.globalAlpha = Math.min(0.16, flash * 0.16) * k; ctx.fillStyle = '#dfe8ff'; ctx.fillRect(0, 0, W, H); }
+    ctx.globalAlpha = 1;
+  }
+
   draw(game, view, alpha, dt) {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
     this.glideZoom(dt);
@@ -200,6 +233,7 @@ export class Renderer {
         const f = this.sprites.unitFrame(e.type, e.owner, e.dir, e.anim, e.animT, e.def.speed);
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
+        if (e.def.hero) this.pennant(ctx, e, game.time);
       } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); }
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else this.blit(ctx, this.sprites.node(e), e.sx, e.sy);
@@ -237,6 +271,9 @@ export class Renderer {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.fog, 0, 0);
     ctx.restore();
+
+    const wet = game.mission && game.mission.storm ? game.mission.storm(game) : 0;
+    if (wet > 0) { ctx.save(); this.storm(ctx, wet, game.time); ctx.restore(); }
 
     // health bars over the fog
     for (const e of list) {
