@@ -1,4 +1,5 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
+import { LOOK } from './looks.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS } from './data.js';
 
 const $ = (id) => document.getElementById(id);
@@ -67,6 +68,7 @@ export class UI {
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
     } else if (act === 'stop') g.cmdStop(inp.ownUnits());
     else if (act === 'amove') app.view.amove = !app.view.amove;
+    else if (act === 'gather') app.view.gather = !app.view.gather;
     else if (act === 'delete') app.deleteSelected();
     else if (act === 'place') inp.place();
     else if (act === 'cancelPlace') inp.stopPlacing();
@@ -98,87 +100,109 @@ export class UI {
     this.dirty = false;
   }
 
+  // Portraits are cut from the sprite sheets, so they are filled in after the markup is on the page.
+  fillPics(root) {
+    for (const i of root.querySelectorAll('img[data-pic]')) i.src = this.app.sprites.icon(...i.dataset.pic.split(':'));
+  }
+  // Put markup on the page only when it changed; numbers that change all the time are set apart, so buttons are not replaced under a finger.
+  setHtml(el, html, values) {
+    const sig = LOOK.key + html;
+    if (el.sig !== sig) { el.sig = sig; el.innerHTML = html; this.fillPics(el); el.vals = {}; }
+    for (const k in values) {
+      if (el.vals[k] === values[k]) continue;
+      el.vals[k] = values[k];
+      const t = el.querySelector(`[data-v="${k}"]`);
+      if (t) { if (t.tagName === 'I') t.style.setProperty('--v', values[k] + '%'); else t.textContent = values[k]; }
+    }
+  }
+
   renderPanels() {
     const app = this.app, g = app.game, v = app.view, inp = app.input;
     const sel = inp.selectedEnts();
     const first = sel[0];
     const mine = first && first.owner === 0;
+    if (this.look !== LOOK.key) { this.look = LOOK.key; this.fillPics($('quick')); }
+    const pic = (kind, type, owner = 0) => `<img data-pic="${kind}:${type}:${owner}" alt="">`;
+    const ico = (name) => `<img src="assets/ui/i_${name}.png" alt="">`;
     // ---- command buttons
-    const btns = [];
-    const sp = app.sprites;
+    const btns = [], vals = {};
     const btn = (act, arg, img, label, hint, cls = '') =>
-      btns.push(`<button class="cmd ${cls}" data-act="${act}" data-arg="${arg || ''}" data-hint="${esc(hint)}" title="${esc(hint)}">` +
-        (img ? `<img src="${img}" alt="">` : '') + `<span>${esc(label)}</span></button>`);
+      btns.push(`<button class="cmd ${cls}" type="button" data-act="${act}" data-arg="${arg || ''}" data-hint="${esc(hint)}" title="${esc(hint)}">` +
+        img + `<span>${esc(label)}</span></button>`);
     let hint = '';
     if (v.placing) {
       const d = BUILDINGS[v.placing.type];
       hint = 'Choose where to build the ' + d.name + (matchMedia('(pointer: coarse)').matches ? ': tap the map, then Build here.' : ': click the map. Right-click cancels.');
-      btn('place', '', sp.icon('building', v.placing.type), 'Build here', 'Build the ' + d.name + ' at the marked spot', v.placing.ok ? 'go' : 'poor');
-      btn('cancelPlace', '', '', 'Cancel', 'Stop placing this building', 'text');
+      btn('place', '', ico('build'), 'Build here', 'Build the ' + d.name + ' at the marked spot', v.placing.ok ? 'plate go' : 'plate poor');
+      btn('cancelPlace', '', ico('cancel'), 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');
       if (units.some((u) => u.type === 'villager')) {
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t];
-          btn('build', t, sp.icon('building', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor');
+          btn('build', t, pic('building', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor');
         }
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
       }
       if (units.some((u) => u.type !== 'villager')) {
-        btn('amove', '', '', 'Attack-move', 'March to a point and fight everything on the way (Q)', 'text' + (v.amove ? ' on' : ''));
+        btn('amove', '', ico('amove'), 'Attack-move', 'March to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
         hint = hint || (v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: point at the ground to move, at an enemy to attack.');
       }
-      btn('stop', '', '', 'Stop', 'Stop what they are doing (X)', 'text');
-      btn('delete', '', '', 'Dismiss', 'Remove the selected units (Delete)', 'text danger');
+      btn('stop', '', ico('stop'), 'Stop', 'Stop what they are doing (X)', 'plate');
+      btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
     } else if (mine && first.kind === 'building') {
       if (first.built && first.def.trains) {
         for (const t of first.def.trains) {
           const d = UNITS[t];
-          btn('train', t, sp.icon('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor');
+          btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor');
         }
         hint = 'Point at the map to set where new units gather.';
+        if (first.queue.length && sel.length === 1) {
+          btns.push(`<div class="queue">` + first.queue.map((q, n) => {
+            const name = esc(UNITS[q.type].name);
+            vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / UNITS[q.type].time) * 100)) : 100;
+            return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="Cancel ${name}" title="Cancel ${name}">${pic('unit', q.type)}<i data-v="q${n}"></i></button>`;
+          }).join('') + `</div>`);
+          if (first.popBlocked) hint = 'Build houses: no room for more people';
+        }
+        btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
       }
-      btn('delete', '', '', 'Demolish', 'Tear down this building (Delete)', 'text danger');
+      btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
     }
-    this.defaultHint = hint;
-    const cmdSig = btns.join('');
-    if (cmdSig !== this.cmdSig) { this.cmdSig = cmdSig; this.el.cmds.innerHTML = cmdSig; this.el.hint.textContent = hint; }
+    if (hint !== this.defaultHint) { this.defaultHint = hint; this.el.hint.textContent = hint; this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }
+    this.setHtml(this.el.cmds, btns.join(''), vals);
 
     // ---- selection info
     let html = '';
+    const now = {};
     if (!first) {
       html = `<p class="muted">Nothing selected. Pick a villager to build, or the Royal Hall to train more villagers.</p>`;
     } else if (sel.length > 1) {
       const by = {};
       for (const e of sel) by[e.type] = (by[e.type] || 0) + 1;
       html = `<div class="group">` + Object.entries(by).map(([t, n]) =>
-        `<button class="chip" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || t)}"><img src="${sp.icon('unit', t)}" alt=""><b>${n}</b></button>`).join('') +
+        `<button class="chip" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc((UNITS[t] || BUILDINGS[t])?.name || t)}">${pic(first.kind, t)}<b>${n}</b></button>`).join('') +
         `</div><p class="muted">${sel.length} selected</p>`;
     } else {
       const e = first, d = e.def;
       const owner = e.owner >= 0 ? PLAYERS[e.owner].name : '';
-      const icon = e.kind === 'unit' ? sp.icon('unit', e.type, e.owner) : e.kind === 'building' ? sp.icon('building', e.type, e.owner) : sp.icon('node', e.type);
-      html = `<div class="card"><img class="portrait" src="${icon}" alt=""><div class="meta"><h3>${esc(d.name)}</h3>`;
+      const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
+      const num = (label, n) => `<span class="num">${label} <b>${n}</b></span>`;
+      html = `<div class="card"><div class="portrait">${pic(e.kind, e.type, Math.max(0, e.owner))}</div><div class="meta"><h3>${esc(d.name)}</h3>`;
       if (owner) html += `<div class="owner p${e.owner}">${owner}</div>`;
-      if (e.kind === 'node') html += `<div class="stat">${Math.ceil(e.amount)} ${RES_LABEL[e.res].toLowerCase()} left</div>`;
+      if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${RES_LABEL[e.res].toLowerCase()} left`);
       else {
-        const pc = Math.max(0, (e.hp / e.maxHp) * 100);
-        html += `<div class="hp"><i style="width:${pc}%"></i></div><div class="stat">${Math.ceil(e.hp)} / ${e.maxHp} health</div>`;
+        now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
+        html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`);
+        if (d.atk || d.armor) html += `<div class="nums">` + (d.atk ? num('Attack', d.atk) : '') + num('Armour', d.armor || 0) + (d.range > 1 ? num('Range', d.range) : '') + `</div>`;
         if (e.kind === 'unit') {
-          html += `<div class="stat">Attack ${d.atk}` + (d.armor ? ` · Armour ${d.armor}` : '') + (d.range > 1 ? ` · Range ${d.range}` : '') + `</div>`;
-          if (e.carry && e.carry.n >= 1) html += `<div class="stat">Carrying ${Math.round(e.carry.n)} ${e.carry.res}</div>`;
-        } else if (!e.built) html += `<div class="stat">Under construction: ${Math.floor(e.progress * 100)}%</div>`;
-        else if (e.type === 'farm') html += `<div class="stat">${Math.ceil(e.amount)} food left before reseeding</div>`;
-        else if (d.pop) html += `<div class="stat">Supports ${d.pop} people</div>`;
+          if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
+        } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
+        else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
+        else if (d.pop) html += stat('extra', `Supports ${d.pop} people`);
       }
       html += `</div></div>`;
-      if (e.kind === 'building' && e.owner === 0 && e.queue.length) {
-        html += `<div class="queue">` + e.queue.map((q, n) => {
-          const pc = n === 0 ? Math.min(100, (q.t / UNITS[q.type].time) * 100) : 0;
-          return `<button class="chip q" data-act="cancel" data-arg="${n}" title="Cancel ${esc(UNITS[q.type].name)}"><img src="${sp.icon('unit', q.type)}" alt=""><i style="height:${100 - pc}%"></i></button>`;
-        }).join('') + (e.popBlocked ? `<span class="warn-text">Build houses: no room for more people</span>` : '') + `</div>`;
-      }
     }
-    if (html !== this.infoSig) { this.infoSig = html; this.el.info.innerHTML = html; }
+    this.setHtml(this.el.info, html, now);
   }
 }

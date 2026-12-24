@@ -504,17 +504,18 @@ export class Renderer {
     const ctx = this.mctx, N = MAP_SIZE, map = game.map, p = game.players[0];
     const bctx = this.miniBase.getContext('2d');
     const id = bctx.createImageData(N, N), d = id.data;
-    const col = { [T_GRASS]: [88, 122, 52], [T_DIRT]: [140, 118, 82], [T_WATER]: [38, 98, 118], [T_FORD]: [128, 146, 132] };
-    const nodeCol = { tree: [44, 82, 34], berry: [214, 132, 40], stone: [170, 168, 160], iron: [70, 60, 62] };
+    const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
+    const nodeCol = { tree: [42, 88, 36], berry: [240, 150, 40], stone: [226, 222, 210], iron: [94, 60, 78] };
     for (let n = 0; n < N * N; n++) {
-      let c = col[map.terrain[n]];
-      if (!p.explored[n]) c = [30, 33, 27];
+      const t = map.terrain[n];
+      let c = col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
+      if (!p.explored[n]) { c = [58, 46, 32]; f = (n + Math.floor(n / N)) % 2 ? 1 : 0.92; }
       else {
         const occ = map.occ[n];
         if (occ) { const e = game.byId.get(occ); if (e && e.kind === 'node') c = nodeCol[e.type]; }
-        if (!p.visible[n]) c = [c[0] * 0.6, c[1] * 0.6, c[2] * 0.6];
+        if (!p.visible[n]) f *= 0.68;
       }
-      d[n * 4] = c[0]; d[n * 4 + 1] = c[1]; d[n * 4 + 2] = c[2]; d[n * 4 + 3] = 255;
+      d[n * 4] = c[0] * f; d[n * 4 + 1] = c[1] * f; d[n * 4 + 2] = c[2] * f; d[n * 4 + 3] = 255;
     }
     bctx.putImageData(id, 0, 0);
     const k = this.miniScale(), dpr = this.dpr, cx = this.mw / 2, top = (this.mh - N * k) / 2;
@@ -523,17 +524,19 @@ export class Renderer {
     ctx.setTransform(dpr * k, (dpr * k) / 2, -dpr * k, (dpr * k) / 2, dpr * cx, dpr * top);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.miniBase, 0, 0);
-    for (const e of game.ents) {
-      if (e.dead || e.owner < 0 || !game.shown(e)) continue;
-      ctx.fillStyle = e.owner === 0 ? '#ffffff' : PLAYERS[e.owner].color;
-      if (e.owner === 0) ctx.fillStyle = PLAYERS[0].light;
-      if (e.kind === 'building') { ctx.fillStyle = PLAYERS[e.owner].color; ctx.fillRect(e.tx, e.ty, e.size, e.size); }
-      else ctx.fillRect(e.x - 0.9, e.y - 0.9, 1.8, 1.8);
+    const edge = 0.7 / k; // a dark edge parts the marks from the land
+    for (const pass of ['building', 'unit']) for (const e of game.ents) {
+      if (e.kind !== pass || e.dead || e.owner < 0 || !game.shown(e)) continue;
+      const own = PLAYERS[e.owner], r = pass === 'unit' ? Math.max(0.9, 1.1 / k) : 0;
+      const [x, y, w] = r ? [e.x - r, e.y - r, 2 * r] : [e.tx, e.ty, e.size];
+      ctx.fillStyle = '#160e08'; ctx.fillRect(x - edge, y - edge, w + 2 * edge, w + 2 * edge);
+      ctx.fillStyle = r ? own.light : own.color; ctx.fillRect(x, y, w, w);
     }
     // camera outline
     const c0 = this.pick(0, 0), c1 = this.pick(this.vw, 0), c2 = this.pick(this.vw, this.vh), c3 = this.pick(0, this.vh);
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c3[0], c3[1]); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c3[0], c3[1]); ctx.closePath();
+    ctx.strokeStyle = 'rgba(20,12,6,0.7)'; ctx.lineWidth = 2.6 / k; ctx.stroke();
+    ctx.strokeStyle = '#fff3cf'; ctx.lineWidth = 1.2 / k; ctx.stroke();
     for (const pg of this.pings) {
       pg.t += 0.2;
       ctx.strokeStyle = pg.color; ctx.lineWidth = 1.5;

@@ -84,6 +84,7 @@ export class Input {
   }
   setSelection(list, add) {
     const s = this.view.selected;
+    this.view.gather = false;
     if (!add) s.clear();
     for (const e of list) s.add(e.id);
     this.app.ui.dirty = true;
@@ -180,6 +181,7 @@ export class Input {
       return;
     }
     const ent = this.entityAt(p.x, p.y, touch);
+    if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
     if (touch) this.tap(p.x, p.y, ent); else this.click(ent);
   }
@@ -281,7 +283,7 @@ export class Input {
     const app = this.app, v = this.view;
     if (k === 'escape') {
       if (v.placing) this.stopPlacing();
-      else if (v.amove || v.boxMode) { v.amove = v.boxMode = false; app.ui.dirty = true; }
+      else if (v.amove || v.boxMode || v.gather) { v.amove = v.boxMode = v.gather = false; app.ui.dirty = true; }
       else if (v.selected.size) this.setSelection([]);
       else app.togglePause();
     } else if (k === 'p') app.togglePause();

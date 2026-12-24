@@ -60,7 +60,7 @@ class Ruin:
             # big shells: sink to the ground, flatten and crumble
             b = big[lab]
             if b.any():
-                pb = p[lab][b][:, None]; x = v[b]; base = lo[lab][b][:, 2:]; low = base < .3; at = np.arctan2(x[:, 1], x[:, 0]); rag = (.5 + .5 * np.sin(at * 5 + 1) * np.sin(at * 11 + x[:, 0] * 7))[:, None] ** 1.4; h = x[:, 2:] - base; y = x.copy(); y[:, 2:] = base * (1 - pb) + .02 * pb + np.minimum(h * (1 - pb * .45), h * (1 - pb) + pb * np.where(low, .12 if len(v) < 60 else .30 + .85 * rag, .04 + .05 * rag)); y[:, :2] *= np.where(low, 1, 1 - .22 * pb); w[b] = y + jit[b] * np.where(low, 1, 1.6) * np.array([.05, .05, .10]) * pb * np.minimum(1, h / .2)
+                pb = p[lab][b][:, None]; x = v[b]; base = lo[lab][b][:, 2:]; low = base < .3; X_, Y_ = x[:, 0], x[:, 1]; rag = np.clip(.5 + .42 * np.sin(X_ * 3.3 + Y_ * 2.1 + 1) * np.cos(Y_ * 3.9 - X_ * 1.3) + .13 * np.sin(X_ * 11 + Y_ * 9), 0, 1)[:, None]; h = x[:, 2:] - base; y = x.copy(); y[:, 2:] = base * (1 - pb) + .02 * pb + np.minimum(h * (1 - pb * .45), h * (1 - pb) + pb * np.where(low, .10 if len(v) < 400 else .20 + .80 * rag, .04 + .05 * rag)); y[:, :2] *= np.where(low, 1, 1 - .22 * pb); w[b] = y + jit[b] * np.where(low, 1 if len(v) < 400 else .04, 1.6) * np.array([.05, .05, .10]) * pb * np.minimum(1, h / .2)
             w[gone[lab]] = (0, 0, -.5)
             w[:, 2] = np.where(still[lab] | gone[lab], w[:, 2], np.maximum(w[:, 2], .006 + .03 * np.abs(jit[:, 2]))); o.data.vertices.foreach_set('co', w.astype(np.float32).ravel()); o.data.update()
         bpy.context.view_layer.update()
