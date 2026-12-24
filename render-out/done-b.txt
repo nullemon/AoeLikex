@@ -73,3 +73,4 @@ python3 tools/blender/pratap.py render-out/pratap/fin2 trench_y
 python3 tools/blender/pratap.py render-out/pratap/fin2 cistern
 python3 tools/blender/pratap.py render-out/pratap/fin2 cistern_dry
 python3 tools/blender/pratap.py render-out/pratap/fin2 siegegun
+python3 tools/blender/stages.py render-out/st tree3 
