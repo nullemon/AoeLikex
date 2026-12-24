@@ -260,7 +260,7 @@ def stable():
         for z in (.17, .56): box(bw - .012, .035, .060, (x, y - .029, z), wood('x', 2))
         for s in (-1, 1): box(.050, .035, .44, (x + s * (bw / 2 - .022), y - .033, .362), wood('z', 2)); box(.045, .03, .50, (x, y - .028 - .004 * s, .365), wood('z', 2), rot=(0, s * 48, 0))
     hay(mid[1], Y0 + .55, .22, .34, .80, 460, .08); litter(X0 + .1, X1 - .1, Y0 + .1, Y1 - .3, 160, .095)
-    b = horse.Beast('horse', '#a4561f'); b.show(-1); b.pose({}, neck=2, head=-6); b.root.rotation_euler = (0, 0, R(-108)); b.root.location = (mid[2] + .06, Y0 + .16, .09); flee(b)
+    b = horse.Beast('horse', '#7e3f1c'); b.show(-1); b.pose({}, neck=2, head=-6); b.root.rotation_euler = (0, 0, R(-108)); b.root.location = (mid[2] + .06, Y0 + .16, .09); b.root.scale = (.88,) * 3; flee(b)
     cloth(mid[0], Y0 - .10, .64, .32, .44, 0)   # saddle cloth airing on the left door
     thatch(cx, cy, H, hx + .24, hy + .28, H + .78, .86, bands=(.42,)); ridge(cx, cy, H + .76, .86)
     # yard: rail fence, hay heap, fork, bucket, trough, banner

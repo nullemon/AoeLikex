@@ -41,7 +41,7 @@ export const UNITS = {
   },
   horseman: {
     name: 'Horseman', hp: 75, atk: 8, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
-    cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.34, space: 0.56,
+    cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.36, space: 0.60,
     bonus: { archer: 2, villager: 1.5 },
     desc: 'Fast raider. Runs down archers.',
   },
@@ -52,7 +52,7 @@ export const UNITS = {
   },
   elephant: {
     name: 'War Elephant', hp: 330, atk: 20, armor: 2, range: 0.8, cooldown: 2.2, speed: 1.7, los: 5, pop: 3,
-    cls: 'elephant', cost: { food: 180, iron: 80 }, time: 34, radius: 0.55, space: 0.88, splash: 1.0,
+    cls: 'elephant', cost: { food: 180, iron: 80 }, time: 34, radius: 0.62, space: 1.05, splash: 1.0,
     bonus: { building: 2.5 },
     desc: 'Tramples infantry and batters walls. Slow and costly.',
   },
