@@ -78,3 +78,4 @@ python3 tools/blender/hall.py render-out/ui4 march:4
 python3 tools/blender/rise.py render-out/rise2 wall_a3
 python3 tools/blender/grow.py render-out/moss/grow wall_a2
 python3 tools/blender/grow.py render-out/moss/grow gate_x_a3
+python3 tools/blender/grow.py render-out/moss/grow gate_x_a4
