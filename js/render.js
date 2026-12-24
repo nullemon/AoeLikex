@@ -8,7 +8,6 @@ import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_G
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2;
-const UP = 39.2; // logical pixels per tile-unit of height
 
 export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
 export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }

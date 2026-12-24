@@ -257,7 +257,7 @@ BATCHES = dict(arrows=arrows, stuck=stuck, wall=wall, chips=chips, sparks=sparks
 def grade(mul, fill=1):
     def f(im): a = np.array(im).astype(float); a[..., :3] *= mul; a[..., 3] = np.minimum(a[..., 3] * fill, np.maximum(a[..., 3], 225)); return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
     return f
-GRADE = dict(puff=grade((.98, .86, .66), 2.1), splat=grade((.80, .42, .40)))      # last touch of colour
+GRADE = dict(puff=grade((.97, .87, .73), 2.1), splat=grade((.80, .42, .40)))      # last touch of colour
 
 
 def pack():

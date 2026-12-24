@@ -4,7 +4,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
-const MAX = { chips: 200, puffs: 60, splats: 130, stuck: 70, flashes: 40 }; // so that big battles stay smooth
+const MAX = { chips: 200, puffs: 90, splats: 130, stuck: 70, flashes: 40 }; // so that big battles stay smooth
 const NH = 32, PITCH = [-60, -35, -12, 12, 35, 60], RINGS = [0.28, 0.34, 0.42, 0.55];
 const WORK = { chop: 0.63, mine: 0.63, build: 0.68, forage: 0.4 }; // moment of the 1.1 s work loop at which the tool lands
 const WALLS = { house: ['straw', 'brick', 'wood'], storehouse: ['straw', 'wood', 'bark'], tower: ['stone', 'stone', 'wood'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'] };
@@ -40,7 +40,7 @@ export class Bits {
     f = { ...f, img: c, sx: 0, sy: 0 }; this.made.set(key, f);
     return f;
   }
-  metal(name, n, color) { return this.dyed(name, n, hex(color).map((v) => +(v / 175).toFixed(3))); }
+  metal(name, n, color) { return this.dyed(name, n, hex(color).map((v) => +(v / 150).toFixed(3))); }
 
   // ---------------------------------------------------------------- where things are
   // Is the building's picture solid at this offset (map pixels) from its centre?
@@ -57,7 +57,10 @@ export class Bits {
   spot(e, sx, sy, low) {
     const h = e.size / 2, tall = this.sprites.tallness(e) / UP; let ux = sx - e.x, uy = sy - e.y, x, y, z;
     const d = Math.max(Math.abs(ux), Math.abs(uy), 0.01); ux /= d; uy /= d;
-    if (Math.max(ux, uy) > 0.35 || low) { x = ux * h * 0.8 + rand(-0.2, 0.2); y = uy * h * 0.8 + rand(-0.2, 0.2); z = low ? rand(0.2, 0.7) : rand(0.35, Math.min(1.5, tall * 0.5)); }
+    if (Math.max(ux, uy) > 0.35 || low) { // the wall that faces the shooter
+      const c = (v) => Math.max(-0.4, Math.min(0.4, v * 0.5)) * h + rand(-0.3, 0.3) * h, onX = low ? Math.abs(ux) > Math.abs(uy) : ux > uy;
+      x = onX ? Math.sign(ux) * h * 0.7 : c(ux); y = onX ? c(uy) : Math.sign(uy) * h * 0.7;
+      z = low ? rand(0.2, 0.7) : rand(0.35, Math.min(1.5, tall * 0.5)); }
     else { x = rand(-0.4, 0.4) * h; y = rand(-0.4, 0.4) * h; z = tall * rand(0.4, 0.6); }
     let dx = (x - y) * HW, dy = (x + y) * HH - z * UP;
     for (let k = 0; k < 8 && !this.solid(e, dx, dy); k++) { dx *= 0.86; dy += (-tall * UP * 0.3 - dy) * 0.16; }
@@ -71,9 +74,9 @@ export class Bits {
     this.chips.push({ kind, x, y, z, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, vz: up, r: Math.random() * 8, spin: rand(-22, 22), t: 0, rest: 0, g: 6.5, ...more });
   }
   spray(kinds, n, x, y, z, a, speed = 1, wide = 0.9) { for (let k = 0; k < n; k++) this.chip(pickOne(kinds), x, y, z, a + rand(-wide, wide), rand(0.3, 1.1) * speed, rand(0.6, 2.4) * (0.5 + speed / 2)); }
-  puff(x, y, alpha, how) { if (this.puffs.length < MAX.puffs) this.puffs.push({ x, y, v: Math.floor(Math.random() * 3), t: 0, life: rand(0.65, 0.95), alpha, how }); }
+  puff(x, y, alpha, how) { if (this.puffs.length < MAX.puffs) this.puffs.push({ x, y, v: Math.floor(Math.random() * 3), t: 0, life: rand(0.8, 1.2), alpha, how }); }
   flash(name, n, count, x, y, z, life) { if (this.flashes.length < MAX.flashes) this.flashes.push({ name, n, count, x, y, z, life, t: 0 }); }
-  spark(x, y, z) { this.flash('spark', Math.random() < 0.5 ? 0 : 5, 5, x, y, z, 0.26); }
+  spark(x, y, z) { this.flash('spark', Math.random() < 0.5 ? 1 : 6, 4, x, y, z, 0.24); }
 
   // A wound: a short spurt away from the attacker, and a stain where it falls.
   bleed(ev) {
@@ -169,7 +172,7 @@ export class Bits {
     const back = big ? 0.25 : u.def.cls === 'chariot' ? rand(0.1, 0.7) : 0.4, side = rand(-0.2, 0.2), x = u.x - cx * back - cy * side, y = u.y - cy * back + cx * side, i = Math.floor(x), j = Math.floor(y);
     if (!game.map.inside(i, j)) return;
     const ground = game.map.terrain[game.map.idx(i, j)];
-    if (ground >= T_WATER) this.puff(x, y, 0.75, 'water'); else this.puff(x, y, (ground === T_DIRT ? 0.85 : 0.5) + (big ? 0.12 : 0));
+    if (ground >= T_WATER) this.puff(x, y, 0.75, 'water'); else for (let k = 0; k < (big ? 3 : 2); k++) this.puff(x + rand(-0.18, 0.18), y + rand(-0.18, 0.18), ground === T_DIRT ? 1 : 0.8);
   }
 
   arrows(game, alpha) {
@@ -267,8 +270,8 @@ export class Bits {
     const d = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(d / 13), go = (this.time * 0.9) % 1;
     for (let k = 0; k < n; k++) {
       const p = (k + go) / n, x = Math.round((x0 + (x1 - x0) * p) * 2) / 2, y = Math.round((y0 + (y1 - y0) * p) * 2) / 2;
-      ctx.fillStyle = 'rgba(12,16,10,0.55)'; ctx.fillRect(x - 1, y, 4, 1.5);
-      ctx.fillStyle = '#a9782c'; ctx.fillRect(x - 1.5, y - 1, 3, 1.5); ctx.fillStyle = '#ffe7a0'; ctx.fillRect(x - 1, y - 1, 1.5, 0.5);
+      ctx.fillStyle = 'rgba(12,16,10,0.6)'; ctx.fillRect(x - 2, y, 6, 2);
+      ctx.fillStyle = '#c08c36'; ctx.fillRect(x - 2.5, y - 0.5, 5, 1); ctx.fillStyle = '#f6dc98'; ctx.fillRect(x - 2, y - 1.5, 4, 1.5); ctx.fillStyle = '#fffbe6'; ctx.fillRect(x - 1.5, y - 1.5, 1.5, 0.5);
     }
   }
   // Health in a thin carved bronze frame, drawn on the screen's own pixels so that it stays sharp at every zoom.
@@ -299,10 +302,10 @@ export class Bits {
       f = this.sprites.building(pl.type, 0);
       const c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = f.sw; c.height = f.sh; x.drawImage(f.img, 0, 0);
-      x.globalCompositeOperation = 'source-atop'; x.fillStyle = pl.ok ? 'rgba(96,235,90,0.30)' : 'rgba(235,40,25,0.44)'; x.fillRect(0, 0, f.sw, f.sh);
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = pl.ok ? 'rgba(90,235,80,0.24)' : 'rgba(235,40,25,0.42)'; x.fillRect(0, 0, f.sw, f.sh);
       this.made.set(key, f = { ...f, img: c });
     }
-    ctx.globalAlpha = 0.78; this.R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.88; this.R.blit(ctx, f, sx, sy); ctx.globalAlpha = 1;
   }
   frame(ctx, x, y, w, h) { // box selection: a fine gold line with a dark edge and little corner studs
     ctx.fillStyle = 'rgba(255,226,150,0.10)'; ctx.fillRect(x, y, w, h);
