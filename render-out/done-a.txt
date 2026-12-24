@@ -27,3 +27,4 @@ python3 tools/blender/pixel_art.py render-out/r guardsman:0
 python3 tools/blender/pixel_art.py render-out/r guardsman:4
 python3 tools/blender/pixel_art.py render-out/r guardsman:7
 python3 tools/blender/pixel_art.py render-out/r cholaguard:3
+python3 tools/blender/pixel_art.py render-out/r cholaguard:6
