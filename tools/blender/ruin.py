@@ -35,12 +35,12 @@ class Ruin:
             done.add(o.data.name); me = o.data; v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); m = worlds[o]; v = v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
             lab = islands(len(v), [tuple(f.vertices) for f in me.polygons]); k = lab.max() + 1; cnt = np.bincount(lab, minlength=k)[:, None]
             c = np.stack([np.bincount(lab, v[:, i], k) for i in range(3)], 1) / cnt; lo, hi = np.full((k, 3), 9e9), np.full((k, 3), -9e9); np.minimum.at(lo, lab, v); np.maximum.at(hi, lab, v)
-            self.parts.append((o, v, lab, c, lo, hi, r.random((k, 8)), r.random((len(v), 3)) - .5))
+            self.parts.append((o, v, lab, cnt, c, lo, hi, r.random((k, 8)), r.random((len(v), 3)) - .5))
         for o in obs: o.parent = None; o.matrix_world = Matrix()
-        self.top = max(p[5][:, 2].max() for p in self.parts)
+        self.top = max(p[6][:, 2].max() for p in self.parts)
 
     def pose(self, t):
-        for o, v, lab, c, lo, hi, q, jit in self.parts:
+        for o, v, lab, cnt, c, lo, hi, q, jit in self.parts:
             ext = hi - lo; wide = np.maximum(ext[:, 0], ext[:, 1]); tall = ext[:, 2]; still = hi[:, 2] < .13; big = (wide > .55) & ~((np.minimum(ext[:, 0], ext[:, 1]) < .2) & (tall < .2)) & ~still
             p = np.clip((t - q[:, 0] * .22) / .72, 0, 1) ** 1.9; p[still] = 0
             keep = np.zeros(len(c), bool)
@@ -48,8 +48,8 @@ class Ruin:
             p[keep] = 0; big &= ~keep
             post = (lo[:, 2] < .3) & (tall > .7) & (tall > 3.5 * wide) & ~keep & (q[:, 6] < .62); stub = .26 + .5 * q[:, 7]         # posts that snap but stay upright
             # small pieces: drop, topple; the roof falls inwards, beams stay propped at odd angles, much of the straw burns away
-            size = np.sort(ext, 1); length, thick = size[:, 2], size[:, 1]; beam = (length > .34) & (thick < .5 * length) & (np.minimum(size[:, 0], size[:, 1]) > .022) & ~big; high = c[:, 2] > .42 * self.top
-            straw = (thick < .10) & (size[:, 0] < .06) & ~beam & high; gone = straw & ~keep & (q[:, 6] < np.clip((t - .30) * 1.4, 0, .93))
+            size = np.sort(ext, 1); length, thick = size[:, 2], size[:, 1]; beam = (length > .34) & (thick < .5 * length) & (np.minimum(size[:, 0], size[:, 1]) > .022) & ~big & (cnt[:, 0] > 7); high = c[:, 2] > .42 * self.top
+            straw = (cnt[:, 0] < 8) & (length < .9) & ~big & (hi[:, 2] > .5); gone = straw & ~keep & (q[:, 6] < np.clip((t - .30) * 1.4, 0, .955))
             rest = .03 + .13 * c[:, 2] * (.3 + q[:, 1]) * np.where(straw, .6, 1) + beam * .10 * q[:, 1]; z = c[:, 2] + (rest - c[:, 2]) * p
             pull = np.where(high, -.10 - .30 * q[:, 2], .04 + .24 * q[:, 2]); out = c[:, :2] * pull[:, None] * p[:, None] + (q[:, 3:5] - .5) * np.where(straw, .5, .30)[:, None] * p[:, None]
             long = tall > 1.2 * wide; ang = np.where(beam, np.sign(q[:, 5] - .5) * (.55 + .8 * q[:, 6]), np.where(long, np.sign(q[:, 5] - .5) * (1.25 + .4 * q[:, 6]), (q[:, 5] - .5) * 1.7)) * p; a = q[:, 7] * 2 * np.pi
@@ -60,7 +60,7 @@ class Ruin:
             # big shells: sink to the ground, flatten and crumble
             b = big[lab]
             if b.any():
-                pb = p[lab][b][:, None]; x = v[b]; base = lo[lab][b][:, 2:]; low = base < .3; at = np.arctan2(x[:, 1], x[:, 0]); rag = (.5 + .5 * np.sin(at * 5 + 1) * np.sin(at * 11 + x[:, 0] * 7))[:, None] ** 1.4; h = x[:, 2:] - base; y = x.copy(); y[:, 2:] = base * (1 - pb) + .02 * pb + np.minimum(h * (1 - pb * .45), h * (1 - pb) + pb * np.where(low, .16 + (.80 if len(v) > 60 else .42) * rag, .04 + .05 * rag)); y[:, :2] *= np.where(low, 1, 1 - .22 * pb); w[b] = y + jit[b] * np.where(low, 1, 1.6) * np.array([.05, .05, .10]) * pb * np.minimum(1, h / .2)
+                pb = p[lab][b][:, None]; x = v[b]; base = lo[lab][b][:, 2:]; low = base < .3; at = np.arctan2(x[:, 1], x[:, 0]); rag = (.5 + .5 * np.sin(at * 5 + 1) * np.sin(at * 11 + x[:, 0] * 7))[:, None] ** 1.4; h = x[:, 2:] - base; y = x.copy(); y[:, 2:] = base * (1 - pb) + .02 * pb + np.minimum(h * (1 - pb * .45), h * (1 - pb) + pb * np.where(low, .12 if len(v) < 60 else .30 + .85 * rag, .04 + .05 * rag)); y[:, :2] *= np.where(low, 1, 1 - .22 * pb); w[b] = y + jit[b] * np.where(low, 1, 1.6) * np.array([.05, .05, .10]) * pb * np.minimum(1, h / .2)
             w[gone[lab]] = (0, 0, -.5)
             w[:, 2] = np.where(still[lab] | gone[lab], w[:, 2], np.maximum(w[:, 2], .006 + .03 * np.abs(jit[:, 2]))); o.data.vertices.foreach_set('co', w.astype(np.float32).ravel()); o.data.update()
         bpy.context.view_layer.update()
