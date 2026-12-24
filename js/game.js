@@ -693,7 +693,7 @@ export class Game {
       sx: src.x, sy: src.y, sz: src.kind === 'building' ? 1.6 : 0.8, x: src.x, y: src.y, z: 1,
       tx: t.x, ty: t.y, id: t.id, t: 0, dur: Math.max(0.12, d / 13), def, owner: src.owner, srcId: src.id,
     });
-    this.events.push({ type: 'shoot', x: src.x, y: src.y, many: src.kind === 'building' });
+    this.events.push({ type: 'shoot', by: src.id, x: src.x, y: src.y, many: src.kind === 'building' });
   }
   updateProjectiles(dt) {
     for (const p of this.projectiles) {
@@ -709,7 +709,7 @@ export class Game {
   }
   strike(u, t) {
     this.damage(u.def, u.owner, u, t);
-    this.events.push({ type: 'hit', x: t.x, y: t.y, id: t.id, sx: u.x, sy: u.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' });
+    this.events.push({ type: 'hit', x: t.x, y: t.y, id: t.id, from: u.id, sx: u.x, sy: u.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' });
     if (u.def.splash) {
       this.forUnitsNear(t.x, t.y, u.def.splash + 1, (v) => {
         if (v !== t && !v.dead && v.owner !== u.owner && Math.hypot(v.x - t.x, v.y - t.y) <= u.def.splash) {

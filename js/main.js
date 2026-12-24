@@ -9,6 +9,7 @@ import { Input } from './input.js';
 import { UI } from './ui.js';
 import { Audio } from './audio.js';
 import { Music } from './music.js';
+import { Cries } from './cries.js';
 import { titleScene } from './title.js';
 import { MISSIONS } from './missions.js';
 import { freeze, thaw, store, forget, newest } from './save.js';
@@ -50,7 +51,7 @@ const app = {
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
     R.bits.hear = (name, x, y) => this.audio.play(name, x, y);
     this.audio.ear = (x, y) => { const [sx, sy] = toScreen(x, y), z = R.cam.zoom; return [(sx - R.cam.x) * z * 2 / R.vw, (sy - R.cam.y) * z * 2 / R.vh, Math.min(1, 0.45 + 0.55 * z)]; };
-    R.bits.clear();
+    R.bits.clear(); this.cries.begin();
     this.renderer.padBottom = $('panel').offsetHeight || 0; this.renderer.padTop = $('top').offsetHeight || 0;
     const king = mission && this.game.ents.find((e) => e.owner === 0 && e.def.hero);
     if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
@@ -103,6 +104,7 @@ const app = {
     for (const ev of g.events) {
       const seen = ev.x === undefined || g.visibleAt(ev.x, ev.y);
       if (seen && (ev.type === 'hit' || ev.type === 'shoot' || ev.type === 'death')) this.music.blow(ev.type === 'death' ? 2.5 : 1);
+      if (seen && (ev.type === 'hit' || ev.type === 'shoot')) this.cries.blow(g, ev.type === 'hit' ? ev.from : ev.by);
       switch (ev.type) {
         case 'bleed': if (seen) { const n = R.bits.bleed(ev); if (n) a.play(n, ev.x, ev.y); } break;
         case 'hit':
@@ -185,7 +187,7 @@ const app = {
   },
 };
 
-app.music = new Music(app.audio);
+app.music = new Music(app.audio); app.cries = new Cries(app.audio);
 // browsers allow sound only after the first touch or key
 const wake = () => { app.audio.start(); if (!app.game && !app.music.want) app.music.play('title'); };
 for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, wake, { once: true });

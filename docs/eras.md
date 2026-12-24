@@ -115,3 +115,30 @@ The goal is to cover all major battles of Indian history, each as a playable cam
    *Age 3 soldiers.* Known: Tamil soldiers wore little and fought with lance and shield (Marco Polo, about a century later); Prithviraj was known as an archer ([Wikipedia](https://en.wikipedia.org/wiki/Prithviraj_Chauhan)); mounted archers and armoured men on the Ghurid side ([Second Tarain](https://en.wikipedia.org/wiki/Second_Battle_of_Tarain)); fur-trimmed cap, fitted coat, boots and plaits as Turkic dress ([Sharbush](https://en.wikipedia.org/wiki/Sharbush), mostly 13th-century pictures from further west). Made up: all colours and patterns, the Rajput's mail and turban shape, the Chola topknot and chest straps, the lancer's exact armour, and Prithviraj's whole outfit and banner, which carries no religious sign.
    *The interface.* The procession is our own composition in the manner of the royal marches carved at [Sanchi](https://en.wikipedia.org/wiki/Sanchi), and the row of geese follows the [pillars of Ashoka](https://en.wikipedia.org/wiki/Pillars_of_Ashoka). Both belong to the 3rd to 1st century BCE; using them in Age 1 and Age 3 as well is a choice of design.
 4. Ages 4 and 5 in turn. Boats have to be added before Srivijaya and Saraighat.
+
+## What soldiers shout
+
+Each people shouts in the tongue its own battle poems were written in. No cry names a god. They are only heard, never written on the screen. Code: `js/cries.js`; voices (made by a speech model, then turned into shouting): `tools/voice/shout.py`.
+
+| Who | Cry | Meaning | Where it is written |
+|---|---|---|---|
+| Kingdoms of the north, all ages so far | *abhidravata* | Charge! | Mahabharata, Drona Parva 7.93.30: the princes shout "abhidravata, gṛhṇīta" ([text](http://www.indika.pl/tlumaczenia/mahabharata/7-ksiega-drony-dro%E1%B9%87a/7-77-121-smierc-dzajadrathy/x-18/)) |
+| | *gṛhṇīta* | Seize them! | the same verse |
+| | *tiṣṭha tiṣṭha* | Stand (and fight)! | Mahabharata 9.8.44 ([text](https://enjoylearningsanskrit.com/scriptures/mahabharata/book-9/chapter-8/verse-44)) |
+| | *hata hata* | Strike down! | Drona Parva: "hata droṇaṃ hata droṇam" ([text](https://texts.wara.in/itihasa/mahabharata/dronaparva/)) |
+| Cholas | *eṭu eṭu, viṭu viṭu* | Up and at them! Let loose! | Kalingattupparani, song 404, on the Chola war of about 1110 ([text](https://www.projectmadurai.org/pm_etexts/utf8/pmuni0123.html)) |
+| Ghurids | *dih, dār, gīr* | Strike! Hold! Seize! | Shahnameh: "dih u dār u gīr" as the noise of battle ([text](https://ganjoor.net/ferdousi/shahname/mahmood/sh8)); Persian was the Ghurid court language ([Wikipedia](https://en.wikipedia.org/wiki/Ghurid_dynasty)) |
+| Macedonians | *alala, eleleu* | war cries without a meaning | [Alala](https://en.wikipedia.org/wiki/Alala), [Suda](https://www.cs.uky.edu/~raphael/sol/sol-entries/epsilon/786) |
+
+What they answer when they are chosen or sent, spoken and not shouted:
+
+| Who | Chosen | Sent |
+|---|---|---|
+| North, villagers | *kiṃ karavāṇi* What shall I do? ([Ramayana 2.52.12](https://vedapath.app/en/ramayana/ayodhya-kanda/52/12), a charioteer to his lord); *ājñāpaya* Command me ([Ramayana, Yuddha Kanda 106.23](https://vedapath.app/ja/ramayana/yuddha-kanda/106/23)) | *gacchāmi* I go; *tathā* So be it; at work *karomi* I am doing it |
+| Cholas | *eṉṉa paṇi* What task? | *celvōm* Let us go; *naṉṟu* Good |
+| Ghurids | *farmān* Your order? | *farmān baram* I obey ([Shahnameh, the king of Yemen to Fereydun](https://fa.wikisource.org/wiki/شاهنامه)); *ravīm* We go |
+| Macedonians | *keleue* Command; *ti dei* What is needed? | *iōmen* Let us go; *estai tauta* It shall be done |
+
+Those without a link are plain sentences of the language, not quotations; someone who knows Old Tamil and Greek should look them over.
+
+Take care: the cries are words from poems, not records of what a real soldier said. Ordinary men of Magadha, Kosala and Kalinga spoke Prakrits, not Sanskrit, and the Chauhans' men an early form of Rajasthani; no battle cry in those tongues has been found yet, so Sanskrit stands in for them.

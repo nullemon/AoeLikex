@@ -88,7 +88,7 @@ export class Input {
     if (!add) s.clear();
     for (const e of list) s.add(e.id);
     this.app.ui.dirty = true;
-    if (list.length && list[0].owner === 0) this.app.audio.play('select');
+    if (list.length && list[0].owner === 0) { this.app.audio.play('select'); this.app.cries.answer(this.game, list, 'ask'); }
   }
   selectSameType(e) {
     const R = this.app.renderer, list = [];
@@ -233,8 +233,9 @@ export class Input {
       return;
     }
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
+    let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
     if (ent && ent.owner > 0) {
-      g.cmdAttack(units, ent); mark(ent.x, ent.y, '#ff5a4d');
+      g.cmdAttack(units, ent); told = 'fight'; mark(ent.x, ent.y, '#ff5a4d');
     } else if (ent && (ent.kind === 'node')) {
       if (vills.length) g.cmdGather(vills, ent);
       if (army.length) g.cmdMove(army, wx, wy, false);
@@ -254,7 +255,7 @@ export class Input {
       mark(wx, wy, v.amove ? '#ff9a4d' : '#7dff7d');
     }
     if (v.amove) { v.amove = false; this.app.ui.dirty = true; }
-    this.app.audio.play('order');
+    this.app.audio.play('order'); this.app.cries.answer(g, units, told);
   }
 
   // ---------------------------------------------------------------- building placement
@@ -331,7 +332,7 @@ export class Input {
     }
     const res = this.game.placeBuilding(0, pl.type, pl.tx, pl.ty, builders);
     if (typeof res === 'string') { this.app.ui.toast(res); this.app.audio.play('error'); return; }
-    this.app.audio.play('place');
+    this.app.audio.play('place'); this.app.cries.answer(this.game, builders || [], 'work');
     if (!this.shift) this.stopPlacing();
     else pl.ok = false;
   }
