@@ -423,6 +423,8 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/busts10 && for w in mahdi mujahidbeg kartalabkhan abdulaziz; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/busts10 && for w in malharrao ranojishinde netaji tanaji; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_story_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:4
