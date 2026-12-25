@@ -256,3 +256,4 @@ mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shiva
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:tusk2:0-2
 mkdir -p render-out/story3 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 boards
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:0
+mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:6
