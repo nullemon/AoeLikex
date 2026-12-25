@@ -3,7 +3,8 @@
 import * as file from '../../js/missions/akbar.js';
 // gogunda_amber: guard (half goes out to each cart, the rest stays, all out together at the end), all (everybody goes to each cart, nobody stays), sit (all stay in the town), chase (the party follows the raiders into the hills), linger (as guard, but nobody leaves at the end), idle.
 // ahmednagar_murad: strike (dig three tunnels under cover, storm, go back when the storm is spent, again, accept), stay (once in the gap they stay there), greedy (as strike, but never accepts), camp (digs, then stays in the camp), nodig (all stand before the wall), idle.
-export const GOOD = { haldighati_amber: ['plain'], gogunda_amber: ['guard'], ahmednagar_murad: ['strike'] }, BAD = { haldighati_amber: ['stand', 'early', 'chase', 'idle'], gogunda_amber: ['all', 'sit', 'chase', 'linger', 'idle'], ahmednagar_murad: ['stay', 'greedy', 'camp', 'nodig', 'idle'] };
+// ranthambore_akbar: road (foot clears the way, riders and guns guard, later all stand back from the edge and drive off the sallies, receive the sons), edge (all stand between the guns), refuse (never receives them), bare (twelve men work, the rest stays in the valley), idle.
+export const GOOD = { haldighati_amber: ['plain'], gogunda_amber: ['guard'], ahmednagar_murad: ['strike'], ranthambore_akbar: ['road'] }, BAD = { haldighati_amber: ['stand', 'early', 'chase', 'idle'], gogunda_amber: ['all', 'sit', 'chase', 'linger', 'idle'], ahmednagar_murad: ['stay', 'greedy', 'camp', 'nodig', 'idle'], ranthambore_akbar: ['edge', 'refuse', 'bare', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3)) g.cmdMove([u], to.x, to.y, false); };
@@ -46,5 +47,17 @@ export const PLAY = {
     if (mode === 'stay') T_.on = 1; else if (T.men && T.dash > 23) T_.on = 0; else if (!T.men && T.off > 9 && (hp > 0.86 || T.off > 26)) T_.on = 1;
     if (!T_.on) { for (const u of army) flee(g, u, { x: file.TENTS.x + (u.id % 5) - 2, y: file.TENTS.y + (u.id % 9) - 4 }, 3); return; }
     for (const u of army) { const f = foes.filter((q) => far(q, u) < 7).sort((a, b) => far(a, u) - far(b, u))[0]; if (f) { if (!u.order || u.order.t === 'move') march(g, [u], f, 1); } else march(g, [u], { x: file.BREACH.x - 2, y: file.BREACH.y + (u.id % 5) - 2 }, 2.5); }
+  },
+  ranthambore_akbar(g, mode, me) {
+    const T = g.task, A = me.find((u) => u.type === 'akbar'), army = me.filter((u) => u !== A && u.type !== 'cannon'), foes = men(g, 1); if (mode === 'idle' || !A) return;
+    if (T.here && mode !== 'refuse') { g.mission.act(g, 'guests'); return; }
+    const k = T.blocks.findIndex((b) => b < 1), B = k >= 0 ? file.BLOCKS[k] : { x: file.BATTERY[1].x, y: file.BATTERY[1].y + (mode === 'edge' ? 0.5 : 5.5) };
+    flee(g, A, k >= 0 ? { x: B.x - 6, y: B.y - 1 } : file.HILL, 3);
+    army.forEach((u, n) => {
+      if (mode === 'bare' && n >= 12) return;
+      if (T.mark && far(u, T.mark) < 3.6 && mode !== 'edge') { flee(g, u, { x: u.x + (u.x < T.mark.x ? -4 : 4), y: u.y + 3 }, 1); return; }
+      const works = k >= 0 && u.def.cls !== 'cav' && n % 4 !== 0, f = foes.filter((q) => far(q, u) < (works ? 6 : 12)).sort((a, b) => far(a, u) - far(b, u))[0];
+      if (f) { if (!u.order || u.order.t === 'move') march(g, [u], f, 1); } else march(g, [u], works ? { x: B.x + (n % 4) - 1.5, y: B.y + (n % 3) - 1 } : { x: B.x + 2 + (n % 3), y: B.y - (k >= 0 ? 2 : 0) + (n % 4) }, works ? 2.4 : 3.5);
+    });
   },
 };

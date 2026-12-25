@@ -85,6 +85,7 @@ if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ 
 
 // The other side of battles we already have (docs/campaigns.md, section 4a). Shown only at the address ?akbar, until its figures exist.
 if (/[?&]akbar\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'akbar', legend: 'Padshah Akbar', house: 'Mughals', age: 4, flag: 'mughal', face: 'unit:mughalhorse', chapters: [
+  { id: 'ranthambore_akbar', title: 'Ranthambore: The Guns of Ran', place: 'Rajasthan', year: 'February to March 1569' },
   { id: 'haldighati_amber', title: 'Haldighati: Man Singh', place: 'Rajasthan', year: '18 June 1576' },
   { id: 'gogunda_amber', title: 'Gogunda: The Hungry Winner', place: 'Rajasthan', year: 'Summer 1576' },
   { id: 'ahmednagar_murad', title: 'Ahmadnagar: Prince Murad', place: 'Maharashtra', year: 'Winter 1595–1596' },
