@@ -58,3 +58,8 @@ moment 52 270 s
 32:32.812  render           | Saved: '/home/user/AoeLikex/render-out/start2/steps-0053.png'
 moment 53 350 s
 Killed
+exit 143  python3 tools/blender/portrait.py test render-out/portrait_test pratap front
+   turban 34.4 s
+   dress 41.1 s
+built 43 s
+Terminated
