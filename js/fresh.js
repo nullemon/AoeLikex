@@ -1,11 +1,14 @@
-// Files as they are on the server now. The server need not say how long a copy may be kept, so a browser may hold on to an old one after an
-// update, and an old picture beside a new list of its frames is a jumble. The first time in a visit a file is asked for, the browser must
-// ask whether its copy is still good (a few bytes, nothing is sent twice); after that the copy is used. The scripts are seen to in index.html.
+// Every file carries a version mark (?v=...), so that a browser can never put an old picture beside a new list of its frames. The marks stand in
+// index.html (window.MARK, one for each folder in assets/, in sprites/ one for each file) and are written there by tools/stamp.py before each release. stamped() puts one on an address.
+// A file without a mark, or a game played from this very computer, where files change without a release: the first time in a visit the browser
+// asks whether its copy is still good (a few bytes, nothing is sent twice).
+const MARK = globalThis.MARK || {}, HOME = globalThis.location ? /^(localhost|127\.|\[::1\]|$)/.test(location.hostname) : true;
+export const stamped = (url) => { const m = /(?:^|\/)(?:assets\/(?:\w+\/\.\.\/)?(\w+)|css)\/([^?]*)$/.exec(url), k = m && MARK[m[1] || 'css'], v = k && (k[m[2]] || (typeof k === 'string' && k)); return v ? url + '?v=' + v : url; };
 const sure = new Set();
 export async function fresh(url) {
-  const r = await fetch(url, { cache: sure.has(url) ? 'force-cache' : 'no-cache' });
+  const u = stamped(url), r = await fetch(u, { cache: sure.has(u) ? 'force-cache' : u === url || HOME ? 'no-cache' : 'default' });
   if (!r.ok) throw new Error('Could not load ' + url);
-  sure.add(url);
+  sure.add(u);
   return r;
 }
 export const freshJson = (url) => fresh(url).then((r) => r.json());
