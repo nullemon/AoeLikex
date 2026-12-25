@@ -97,6 +97,17 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house_a2
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 market_a2
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house2_a4
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 range_a4
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wall_a4
+mkdir -p render-out/beasts/draft/goat_c && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_c goat_c
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_y_a3
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow town_a4
+python3 tools/blender/grow.py render-out/moss/grow range_a4
+python3 tools/blender/grow.py render-out/moss/grow storehouse_a2
+python3 tools/blender/grow.py render-out/moss/grow elephantpen_a4
+python3 tools/blender/grow.py render-out/moss/wild gate_x_a3_fall
+python3 tools/blender/grow.py render-out/moss/wild gate_y_fall
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 64-71
 TILE=3x2:5 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 72-79
@@ -136,18 +147,7 @@ mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibr
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:7
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:5
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:3
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house2_a4
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 range_a4
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wall_a4
-mkdir -p render-out/beasts/draft/goat_c && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_c goat_c
-REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_y_a3
-REDO=1 python3 tools/blender/grow.py render-out/moss/grow town_a4
-python3 tools/blender/grow.py render-out/moss/grow range_a4
-python3 tools/blender/grow.py render-out/moss/grow storehouse_a2
-python3 tools/blender/grow.py render-out/moss/grow elephantpen_a4
 python3 tools/blender/grow.py render-out/moss/grow wonder_a2
-python3 tools/blender/grow.py render-out/moss/wild gate_x_a3_fall
-python3 tools/blender/grow.py render-out/moss/wild gate_y_fall
 python3 tools/blender/grow.py render-out/moss/wild house_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild house2_fall
 python3 tools/blender/grow.py render-out/moss/wild market_fall
