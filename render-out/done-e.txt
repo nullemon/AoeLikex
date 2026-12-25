@@ -375,3 +375,4 @@ mkdir -p render-out/udaybhan && python3 tools/blender/footheroes.py render-out/u
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:1
 mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/kanhoji kanhoji:1
 mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/kanhoji kanhoji:7
+mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:5
