@@ -23,7 +23,7 @@ export function freeze(game, ai) {
   return JSON.stringify({
     v: VERSION, at: Date.now(), seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null,
     time: game.time, damp: game.damp, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
-    players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, explored: pack(p.explored) })), ai: ai && ai.save(),
+    players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v));
 }
 
@@ -41,37 +41,70 @@ export function thaw(text) {
   }
   for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
   game.task = s.task;
-  s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; unpack(p.explored, q.explored); });
+  s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; if (p.known) q.known = p.known; unpack(p.explored, q.explored); });
+  if (!game.mission) for (const o of [0, 1]) game.recomputePopCap(o); // houses of an older save may have had less room
   game.updateFog();
   let ai = null;
   if (s.ai) { ai = new AI(game, 1); ai.restore(s.ai); }
   return { game, ai, cloth: s.cloth || [0, 1] };
 }
 
-// slots: 'auto' is written by itself every minute and when the page is left, 'mine' by the Save button
-export function store(slot, text) { try { localStorage.setItem(KEY + slot, text); return true; } catch (e) { return false; } }
+// A game kept by hand is packed (LZW): about a tenth of the letters, so that all the places fit into the little a phone allows. Only plain signs go in, and each step
+// of the packing gives one letter below the surrogates, which every browser keeps faithfully.
+const FIRST = 32, WORDS = 50000;
+function squeeze(text) {
+  const plain = text.replace(/[^\x00-\x7e]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')), seen = new Map(), out = [];
+  let w = plain.charCodeAt(0), n = 128;
+  for (let i = 1; i < plain.length; i++) {
+    const c = plain.charCodeAt(i), k = w * 128 + c, at = seen.get(k);
+    if (at !== undefined) { w = at; continue; }
+    out.push(String.fromCharCode(w + FIRST)); if (n < WORDS) seen.set(k, n++); w = c;
+  }
+  out.push(String.fromCharCode(w + FIRST));
+  return out.join('');
+}
+function unsqueeze(text) {
+  const words = Array.from({ length: 128 }, (_, i) => String.fromCharCode(i)), out = [];
+  let was = words[text.charCodeAt(0) - FIRST]; out.push(was);
+  for (let i = 1; i < text.length; i++) {
+    const k = text.charCodeAt(i) - FIRST, now = k < words.length ? words[k] : was + was[0];
+    if (words.length < WORDS) words.push(was + now[0]);
+    out.push(now); was = now;
+  }
+  return out.join('');
+}
+
+// Slots: 'auto' is written by itself every minute and when the page is left; the five places are for the player. The first is called 'mine' because it was once
+// the only one. In 'auto' lies the plain text; in a place first a line that says what it is (headOf), then the packed text. Plain text is read everywhere.
+export const PLACES = ['mine', 'two', 'three', 'four', 'five'];
+const headOf = (s) => ({ v: s.v, at: s.at, time: s.time, mission: s.mission || null, place: s.place || null, age: (s.players && s.players[0] && s.players[0].age) || 1 });
+// null when it is kept, otherwise why not: 'full' or 'closed' (the browser keeps nothing at all). What was there before stays then.
+export function store(slot, text) {
+  const packed = () => JSON.stringify(headOf(JSON.parse(text))) + '\n' + squeeze(text);
+  for (const make of slot === 'auto' ? [() => text, packed] : [packed]) {
+    try { localStorage.setItem(KEY + slot, make()); return null; } catch (e) { /* the packed one may still fit */ }
+  }
+  try { return localStorage.length ? 'full' : 'closed'; } catch (e) { return 'closed'; }
+}
 export function forget(slot) { try { localStorage.removeItem(KEY + slot); } catch (e) { /* storage unavailable */ } }
 // A game that could not be opened is put aside, not thrown away: a later version, or one whole again after a half-finished update, may read it.
 export function aside(slot) { try { const text = localStorage.getItem(KEY + slot); localStorage.removeItem(KEY + slot); if (text) localStorage.setItem(KEY + 'aside', text); } catch (e) { /* storage unavailable or full */ } }
-// Is there a game that this version cannot open any more? Then the player is told so.
-export function outdated() {
-  for (const slot of ['auto', 'mine']) {
-    try { const text = localStorage.getItem(KEY + slot); if (text && JSON.parse(text).v !== VERSION) return true; } catch (e) { return true; }
-  }
-  return false;
+// What lies in a slot, without the game itself: null when it is empty; fits: this version can open it.
+export function look(slot) {
+  let text = null; try { text = localStorage.getItem(KEY + slot); } catch (e) { /* storage unavailable */ }
+  if (!text) return null;
+  try { const cut = text.indexOf('\n'), head = cut < 0 ? headOf(JSON.parse(text)) : JSON.parse(text.slice(0, cut)); return { ...head, slot, fits: head.v === VERSION }; } catch (e) { return { slot, fits: false }; }
 }
+// The same with the text of the game, for thaw; null when it cannot be read.
+export function fetchSlot(slot) {
+  const head = look(slot); if (!head || !head.fits) return null;
+  try { const text = localStorage.getItem(KEY + slot), cut = text.indexOf('\n'); return { ...head, text: cut < 0 ? text : unsqueeze(text.slice(cut + 1)) }; } catch (e) { return null; }
+}
+// Is there a game that this version cannot open any more? Then the player is told so.
+export function outdated() { return ['auto', ...PLACES].some((slot) => { const s = look(slot); return s && !s.fits; }); }
 export function newest() {
-  let best = null;
-  for (const slot of ['auto', 'mine', 'aside']) {
-    if (slot === 'aside' && best) break;
-    try {
-      const text = localStorage.getItem(KEY + slot);
-      if (!text) continue;
-      const s = JSON.parse(text);
-      if (s.v === VERSION && (!best || s.at > best.at)) best = { slot, text, at: s.at, time: s.time, mission: s.mission };
-    } catch (e) { /* unreadable: as if it were not there */ }
-  }
-  return best;
+  const all = ['auto', ...PLACES].map(look).filter((s) => s && s.fits).sort((a, b) => b.at - a.at), best = all[0] || look('aside');
+  return best && best.fits ? fetchSlot(best.slot) : null;
 }
 
 // Three digits are enough, but rounding must never carry anybody over into the next tile: 71.9995 stays on tile 71.

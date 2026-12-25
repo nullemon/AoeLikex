@@ -1,7 +1,7 @@
 // Shivaji, chapters 4 to 6: Out of Panhala, The Pass and Chakan, all in the rains of 1660. Facts and sources: docs/campaigns.md, section 6.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
-import { NAMES, FLAGS, begin, tiles, ramparts, march } from './shivaji_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter } from './shivaji_land.js';
 import table from '../lands/panhala.js';
 import gorge from '../lands/pavankhind.js';
 import plain from '../lands/chakan.js';
@@ -9,8 +9,8 @@ import plain from '../lands/chakan.js';
 // ================================================================ Out of Panhala, summer 1660
 // The real table mountain and the ridge to the west: docs/places/panhala.md. The posts of the ring are guessed.
 const A = table.marks, EXIT = tiles(A.Exit), RIDERS = tiles(A.Ring3), POSTS = ['Ring1', 'Ring2', 'Ring4', 'Ring5', 'Ring6'].map((k) => tiles(A[k]));
-const LONG = 28, SHORT = 14, DAWN = 420, LOOK = 60; // seconds of heavy rain and of the lull after it; until morning; how long the riders keep to the litter they have found
-const FOOLED = { easy: 120, standard: 112, hard: 108 }; // seconds until they see that they have caught the wrong man
+const LONG = 28, SHORT = 14, DAWN = 540, LOOK = 75; // seconds of heavy rain and of the lull after it; until morning; how long the riders keep to the litter they have found
+const FOOLED = { easy: 155, standard: 145, hard: 140 }; // seconds until they see that they have caught the wrong man
 const pour = (g) => { if (g.time < 6) return 1; const t = g.time % (LONG + SHORT), k = Math.min(1, t / 4, Math.max(0, (LONG + 3 - t) / 4)); return 0.45 + 0.55 * k; }; // how hard it rains
 const sees = (g) => (pour(g) > 0.85 ? 3 : 5.5); // how far a sentry sees a litter
 const CARRY = ['Shiva Kashid', 'Shivaji'];
@@ -28,7 +28,7 @@ export const panhala = {
     POSTS.forEach((p, k) => { const b = calm(raise(g, k ? 'camp' : 'beacon', 1, Math.round(p.x) + (k === 1 ? -5 : k ? 1 : 3), Math.round(p.y) - (k === 1 ? 4 : k ? 3 : 0))); if (b && !k) b.lit = true; // the ridge is too narrow for a tent
       for (const u of station([...put(g, 'spearman', 1, p.x, p.y, many(g, k ? 4 : 8), 3), ...put(g, 'swordsman', 1, p.x, p.y + 1, many(g, 2), 2)])) u.ring = k; });
     calm(raise(g, 'camp', 1, Math.round(RIDERS.x) + 2, Math.round(RIDERS.y) - 3)); for (const u of station(put(g, 'bijapurhorse', 1, RIDERS.x, RIDERS.y, many(g, 20), 5))) u.rider = 1;
-    const west = { x: O + 47, y: O + 26 }, north = { x: O + 47, y: O + 21 };
+    const west = { x: O + 69, y: O + 42 }, north = { x: O + 69, y: O + 36 };
     for (const [n, at] of [west, north].entries()) { const [u] = put(g, 'litter', 0, at.x, at.y); u.litter = n; u.fled = true; g.task.litters[n] = u.id; }
     put(g, 'mavala', 0, west.x + 2, west.y + 1, 5, 3); put(g, 'bajiprabhu', 0, north.x + 1, north.y + 1); put(g, 'mavala', 0, north.x + 2, north.y + 1, 20, 5); mapped(g);
   },
@@ -40,7 +40,7 @@ export const panhala = {
     const box = T.litters.map((id) => { const u = g.byId.get(id); return u && !u.dead ? u : null; }), king = box[T.king], R = sees(g), riders = foes.filter((u) => u.rider);
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'Heavy rain hides you, and in a lull they see further. The riders wait on the ridge in the west. Whoever is found first has them all behind him.'); }
     if (!T.lull && pour(g) < 0.6) { T.lull = 1; say(g, 'The rain slackens for a moment. Keep away from their lamps until it pours again.'); }
-    if (!T.left && box.some((u) => u && !T.taken && Math.min(far(u, tiles(A.Fort)), 99) > 15)) T.left = 1; // now nobody can change places any more
+    if (!T.left && box.some((u) => u && !T.taken && Math.min(far(u, tiles(A.Fort)), 99) > 19)) T.left = 1; // now nobody can change places any more
 
     // whom do they see?
     box.forEach((u, n) => {
@@ -81,7 +81,7 @@ export const panhala = {
   tasks(g) {
     const T = g.task, box = T.litters.map((id) => g.byId.get(id)), king = box[T.king], out = [];
     out.push(`Bring Shivaji to the road in the west. He sits in the litter from the ${T.king ? 'northern' : 'western'} gate`);
-    if (king) out.push({ text: `Way still to go: ${Math.max(0, Math.round((far(king, EXIT) - 5) * 0.059 * 10) / 10)} km as the crow flies`, bar: 1 - Math.min(1, far(king, EXIT) / 75) });
+    if (king) out.push({ text: `Way still to go: ${Math.max(0, Math.round((far(king, EXIT) - 5) * 0.045 * 10) / 10)} km as the crow flies`, bar: 1 - Math.min(1, far(king, EXIT) / 98) });
     out.push(pour(g) > 0.85 ? 'It pours: the sentries see three steps far' : { text: 'The rain slackens: they see further', bar: 1, bad: true });
     out.push(T.taken && !T.known ? 'They believe that they have caught Shivaji' : T.found >= 0 ? { text: `The riders follow ${T.found === T.king ? 'Shivaji' : 'Shiva Kashid'}`, bar: Math.max(0, (T.until - g.time) / LOOK), bad: T.found === T.king } : T.known ? 'The riders search for Shivaji' : 'The riders wait on the ridge');
     T.grip.forEach((q, n) => { if (q > 0.5 && box[n]) out.push({ text: `${CARRY[n === T.king ? 1 : 0]} is surrounded!`, bar: q / 3, bad: true }); });
@@ -103,7 +103,7 @@ const RIDE = 300, SLIP = 10, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR
 const STORMS = [ // the three assaults: when they begin, and their ranks, one after another
   { t: 18, ranks: [{ swordsman: 9 }, { swordsman: 8, spearman: 4 }], say: 'Drums in the valley. Siddi Masud’s first men come up the road on foot: no horse can charge in here.' },
   { t: 112, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 5, archer: 5 }], say: 'They come again, spears in front.' },
-  { t: 205, ranks: [{ swordsman: 11 }, { swordsman: 9, matchlockman: 6 }, { swordsman: 8 }, { swordsman: 8, spearman: 3 }], say: 'The third assault. Now they send the best they have.' },
+  { t: 205, ranks: [{ swordsman: 10 }, { swordsman: 8, matchlockman: 6 }, { swordsman: 7 }, { swordsman: 7, spearman: 3 }], say: 'The third assault. Now they send the best they have.' },
 ];
 
 export const pavankhind = {
@@ -114,7 +114,7 @@ export const pavankhind = {
 
   setup(g) {
     begin(g, { ride: 0, wave: 0, rank: 0, next: 0, past: 0, said: 0, open: 0 }); know(g, (x, y) => gorge.open(x, y) / 1.5); clear(g, (e) => gorge.open(e.x - O, e.y - O) <= 0 && far(e, PASS) < 26);
-    put(g, 'bajiprabhu', 0, PASS.x + 4, PASS.y); put(g, 'mavala', 0, PASS.x + 3, PASS.y, 21, 4); put(g, 'mavala', 0, REST.x, REST.y, 10, 4); put(g, 'archer', 0, PASS.x - 4, PASS.y, 7, 2);
+    put(g, 'bajiprabhu', 0, PASS.x + 4, PASS.y); put(g, 'mavala', 0, PASS.x + 3, PASS.y, 24, 4); put(g, 'mavala', 0, REST.x, REST.y, 12, 4); put(g, 'archer', 0, PASS.x - 4, PASS.y, 7, 2);
   },
   storm: (g) => 0.35 + 0.25 * Math.sin(g.time / 37),
 
@@ -135,7 +135,7 @@ export const pavankhind = {
 
     const west = ROAD.filter(([x]) => x < AFAR); march(g, foes, west);
     for (const u of foes) if (far(u, BEYOND) < 4 || u.x < O + Q.Shelf[0] - 3) { leave(g, u); T.past++; ping(g, u); if (T.past < SLIP) say(g, `Somebody is through! ${SLIP - T.past} more, and they are enough to catch Shivaji.`, true); }
-    for (const u of us) if (far(u, REST) < 5 && g.time - (u.lastHit || -99) > 4) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.04 * dt); // water and a moment’s breath
+    for (const u of us) if (far(u, REST) < 6.5 && g.time - (u.lastHit || -99) > 4) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.04 * dt); // water and a moment’s breath
     if (B && g.time - (B.lastHit || -99) > 8) mend(g);
 
     if (T.ride >= RIDE && !T.guns) { T.guns = g.time; say(g, 'There! One gun, a second, a third. Shivaji is in Vishalgad!'); }
@@ -158,9 +158,12 @@ export const pavankhind = {
 
 // ================================================================ Chakan, 23 June to 14 August 1660
 // The small fort on the plain, its true size: docs/places/chakan.md. That the mine lay under the north-eastern tower is from memory; the ground there is filled in for the storm.
-const K = plain.marks, HEART = tiles(K.Fort), TOWER = tiles(K.Tower), DOOR = tiles([45, 24]), SHAFT = tiles([53, 6]), LAGER = tiles(K.Camp);
+const C = O + 19, cell = ([x, y]) => ({ x: C + x, y: C + y }); // the land is larger than the usual field: the places are counted from its old corner, 19 tiles further in
+const K = plain.marks, HEART = tiles(K.Fort), TOWER = tiles(K.Tower), DOOR = cell([45, 24]), SHAFT = cell([53, 6]), LAGER = tiles(K.Camp);
 const END = 480, DRY = 58, WET = 40, DIG = { easy: 150, standard: 125, hard: 110 }; // seconds to hold out; of dry weather and of rain; for one gallery
 const GUNS = [[50, 8], [55, 19], [55, 29]], NEAR = [[44, 15], [44, 24]]; // where the guns stand, and the pieces of wall they aim at
+// A small market town beside the fort, on the side where nobody storms. That there was one is guessed: docs/places/chakan.md
+const BAZAR = [[8, 13, 2, 1], [17, 13, 2, 1], [13, 9, 1, 1], [4, 17, 1, 2], [4, 25, 1, 1], [20, 19, 1, 1], [20, 26, 1, 1], [4, 31, 1, 1], [8, 32, 2, 1], [16, 32, 2, 1], [12, 36, 2, 1]];
 const INNER = [[39, 16], [39, 17], [39, 18], [39, 19], [39, 20], [40, 20], [41, 20], [42, 20], [43, 20]]; // the second wall behind the tower
 const wet = (g) => { const t = (g.time + 20) % (DRY + WET) - DRY; return Math.max(0, Math.min(1, t / 5, (WET - t) / 5)); };
 
@@ -172,9 +175,9 @@ export const chakan = {
 
   setup(g) {
     begin(g, { dig: 0, foiled: 0, meet: 0, inner: 0, blown: 0, wave: 0, next: 50, said: 0, lost: 0, n: 0, wet: -1 }); know(g, () => 0); mapped(g);
-    clear(g, (e) => far(e, HEART) < 15 || GUNS.some(([x, y]) => far(e, tiles([x, y])) < 3) || far(e, LAGER) < 5 || far(e, SHAFT) < 4); ramparts(g, plain);
+    clear(g, (e) => far(e, HEART) < 15 || GUNS.some(([x, y]) => far(e, cell([x, y])) < 3) || far(e, LAGER) < 5 || far(e, SHAFT) < 4); ramparts(g, plain); quarter(g, BAZAR, [[12, 17]], 19);
     calm(raise(g, 'town', 0, Math.round(HEART.x) - 6, Math.round(HEART.y) - 1)); calm(raise(g, 'storehouse', 0, Math.round(HEART.x) - 5, Math.round(HEART.y) + 5)); calm(raise(g, 'house', 0, Math.round(HEART.x) - 6, Math.round(HEART.y) - 6));
-    GUNS.forEach(([x, y], k) => { const all = [...put(g, 'siegegun', 1, O + x, O + y), ...put(g, 'swordsman', 1, O + x + 2, O + y + 1, many(g, 3), 2), ...put(g, 'matchlockman', 1, O + x + 2, O + y - 1, many(g, 2), 2)]; station(all); all[0].dir = 4; });
+    GUNS.forEach(([x, y], k) => { const all = [...put(g, 'siegegun', 1, C + x, C + y), ...put(g, 'swordsman', 1, C + x + 2, C + y + 1, many(g, 3), 2), ...put(g, 'matchlockman', 1, C + x + 2, C + y - 1, many(g, 2), 2)]; station(all); all[0].dir = 4; });
     for (const [x, y] of [[-3, -2], [2, -3], [4, 2], [-5, 3]]) calm(raise(g, 'camp', 1, Math.round(LAGER.x) + x, Math.round(LAGER.y) + y));
     put(g, 'firangoji', 0, HEART.x + 3, HEART.y); put(g, 'mavala', 0, DOOR.x - 4, DOOR.y - 1, 14, 3); put(g, 'mavala', 0, TOWER.x - 5, TOWER.y + 6, 10, 3); put(g, 'matchlockman', 0, DOOR.x - 3, DOOR.y - 5, 10, 2); put(g, 'archer', 0, DOOR.x - 3, DOOR.y + 4, 8, 2);
     g.task.n = soldiers(g, 0).length; for (const b of g.ents) if (b.kind === 'building') b.seen = true;
@@ -189,7 +192,7 @@ export const chakan = {
 
     for (const u of foes) if (u.type === 'siegegun') { // each works at one piece of wall until it falls
       if (rain) { u.order = null; continue; } const t = u.order && u.order.t === 'attack' && g.byId.get(u.order.id); if (t && !t.dead && t.kind === 'building') continue;
-      let best = null, bd = u.def.range; for (const w of g.ents) if (w.owner === 0 && !w.dead && w.kind === 'building' && (w.type === 'wall' || w.def.door) && NEAR.some((p) => far(w, tiles(p)) < 5)) { const d = g.dist(u, w); if (d < bd) { bd = d; best = w; } }
+      let best = null, bd = u.def.range; for (const w of g.ents) if (w.owner === 0 && !w.dead && w.kind === 'building' && (w.type === 'wall' || w.def.door) && NEAR.some((p) => far(w, cell(p)) < 5)) { const d = g.dist(u, w); if (d < bd) { bd = d; best = w; } }
       if (best) g.cmdAttack([u], best); else g.cmdStop([u]);
     }
 
@@ -203,21 +206,21 @@ export const chakan = {
       if (T.dig > 0.86 && !T.fuse) { T.fuse = 1; say(g, 'It is quiet under the ground. They have stopped digging. Away from the tower!', true); ping(g, TOWER); }
       if (T.dig < 0.5) T.fuse = 0;
       if (T.dig >= 1) {
-        T.blown = g.time; for (const w of g.ents) if (w.owner === 0 && !w.dead && w.type === 'wall' && far(w, TOWER) < 3.6 && !INNER.some(([x, y]) => Math.floor(w.x) === O + x && Math.floor(w.y) === O + y)) g.kill(w);
+        T.blown = g.time; for (const w of g.ents) if (w.owner === 0 && !w.dead && w.type === 'wall' && far(w, TOWER) < 3.6 && !INNER.some(([x, y]) => Math.floor(w.x) === C + x && Math.floor(w.y) === C + y)) g.kill(w);
         for (const u of us) if (far(u, TOWER) < 4) g.damage({ atk: 85, cls: 'gun' }, 1, null, u); g.events.push({ type: 'collapse', x: TOWER.x, y: TOWER.y, owner: 0, size: 4 }); ping(g, TOWER); say(g, 'The earth rises, and the tower with it! The corner of the fort lies open. Into the gap!', true); T.next = g.time + 4;
       }
     }
     // the second wall
-    if (T.inner && T.inner !== 'up') { if (by + near(g, 0, tiles([40, 21]), 4.5).length < 4) { T.inner = 0; say(g, 'Nobody is working at the second wall any more.', true); } else if ((T.work = (T.work || 0) + dt) > 16) { T.inner = 'up'; for (const [x, y] of INNER) if (g.canPlace(0, 'wall', O + x, O + y, true)) g.addBuilding('wall', 0, O + x, O + y, true); say(g, 'The second wall stands: earth, beams and doors from the houses. If the tower goes, they will find themselves in a trap.'); } }
+    if (T.inner && T.inner !== 'up') { if (by + near(g, 0, cell([40, 21]), 4.5).length < 4) { T.inner = 0; say(g, 'Nobody is working at the second wall any more.', true); } else if ((T.work = (T.work || 0) + dt) > 16) { T.inner = 'up'; for (const [x, y] of INNER) if (g.canPlace(0, 'wall', C + x, C + y, true)) g.addBuilding('wall', 0, C + x, C + y, true); say(g, 'The second wall stands: earth, beams and doors from the houses. If the tower goes, they will find themselves in a trap.'); } }
 
-    for (const u of us) if (u.order?.auto && !u.def.projectile && (u.x > O + 48 || u.y < O + 12)) g.cmdMove([u], DOOR.x - 3 - u.id % 3, DOOR.y - 2 + u.id % 5, false); // nobody runs after them of his own accord
+    for (const u of us) if (u.order?.auto && !u.def.projectile && (u.x > C + 48 || u.y < C + 12)) g.cmdMove([u], DOOR.x - 3 - u.id % 3, DOOR.y - 2 + u.id % 5, false); // nobody runs after them of his own accord
     // whoever goes out meets the horsemen of the great camp
-    const bold = us.filter((u) => u.x > O + 53 || u.y < O + 8 || u.y > O + 36 || u.x < O + 24);
-    T.bold = bold.length > 5 ? (T.bold || 0) + dt : 0; if (T.bold > 4 && g.time > (T.ride || 0)) { T.ride = g.time + 35; for (const u of put(g, 'mughalhorse', 1, O + 60, O + 8, many(g, 14), 5)) u.storm = 1; ping(g, { x: O + 60, y: O + 8 }); say(g, 'Horsemen ride out of the camp! The open ground is theirs. Back behind the wall!', true); }
+    const bold = us.filter((u) => u.x > C + 53 || u.y < C + 8 || u.y > C + 36 || u.x < C + 24);
+    T.bold = bold.length > 5 ? (T.bold || 0) + dt : 0; if (T.bold > 4 && g.time > (T.ride || 0)) { T.ride = g.time + 35; for (const u of put(g, 'mughalhorse', 1, C + 60, C + 8, many(g, 14), 5)) u.storm = 1; ping(g, { x: C + 60, y: C + 8 }); say(g, 'Horsemen ride out of the camp! The open ground is theirs. Back behind the wall!', true); }
 
     // the storming parties
     if (g.time > T.next && g.time < END - 25) {
-      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = 6 + T.wave * 0.75 + (T.blown ? 1 : 0), at = tiles(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
+      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = 6 + T.wave * 0.75 + (T.blown ? 1 : 0), at = cell(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
       for (const [type, share] of [['swordsman', 0.62], ['spearman', 0.2], ['matchlockman', 0.18]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, T.blown ? 'They come into the gap!' : gap ? 'A storming party runs for the broken wall.' : 'A storming party comes for the gate, with axes and beams.', true);
     }

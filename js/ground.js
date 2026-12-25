@@ -308,6 +308,7 @@ export function survey(map, x0, y0, w, h) {
     G[FIELD][n] = plot + p * 0.16 + s * 0.10;
     let brick = 0;
     for (const o of halls) { const d = Math.max(Math.abs(tx - o.x), Math.abs(ty - o.y)) - o.r; brick = Math.max(brick, d < 1.1 ? 1 : 1.9 - d * 0.8, Math.max(0, Math.min(1, (6.5 - d) * 0.5)) * (1.12 - track)); }
+    for (const [x0, y0, x1, y1] of map.land.paved || []) { const e = Math.min(tx - map.off - x0, ty - map.off - y0, x1 - tx + map.off, y1 - ty + map.off); brick = Math.max(brick, e < 0 ? 0.9 + e : 0.9 - Math.max(0, e - 0.9) * 0.22); } // the worn paving along the edges of a square
     G[PAVE][n] = brick;
     G[RED][n] = Math.max(0, Math.min(1, (bumps(x / 330 + 31, y / 165 + 3) - 0.44) * 4)); // laterite: whole stretches of country are red
     G[BARE][n] = bare;

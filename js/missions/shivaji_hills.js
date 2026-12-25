@@ -1,14 +1,14 @@
 // Shivaji, chapters 1 and 3: Purandar (1648) and Kolhapur (1659). Facts and sources: docs/campaigns.md, section 6.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
-import { NAMES, FLAGS, begin, tiles, ramparts, march } from './shivaji_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter } from './shivaji_land.js';
 import hill from '../lands/purandar.js';
 import plain from '../lands/kolhapur.js';
 
 const M = hill.marks, FORT = tiles(M.Fort), CAMP = tiles(M.Camp), PATH = hill.road('path');
 const HEAPS = [['Stones1', 'Bend1', 'first'], ['Stones2', 'Bend2', 'second'], ['Stones3', 'Bend3', 'third']].map(([a, b, name]) => ({ at: tiles(M[a]), bend: tiles(M[b]), name }));
 const WAVES = [{ swordsman: 15, spearman: 6 }, { swordsman: 20, spearman: 6, archer: 6 }, { swordsman: 22, spearman: 7, matchlockman: 5 }], WAIT = [45, 32, 38]; // the attacks, and how long each lets you wait
-const TENTS = [[-2, -2], [3, -3], [-3, 4]];
+const TENTS = [[-4, -3], [4, -4], [-4, 5]];
 
 export const purandar = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
@@ -18,12 +18,12 @@ export const purandar = {
 
   setup(g) {
     begin(g, { heaps: [0, 0, 0], wave: 0, next: WAIT[0], said: 0, held: 0, burnt: 0 }); know(g, (x, y) => hill.open(x, y) / 3);
-    clear(g, (e) => far(e, CAMP) < 7 || HEAPS.some((h) => far(e, h.at) < 4.6 || (Math.abs((e.x - h.at.x) - (e.y - h.at.y)) < 4 && Math.abs(e.x + e.y - h.at.x - h.at.y - 6) < 7) || far(e, h.bend) < 3.5) || far(e, FORT) < 5 || hill.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2)); ramparts(g, hill);
+    clear(g, (e) => far(e, CAMP) < 9 || HEAPS.some((h) => far(e, h.at) < 4.6 || (Math.abs((e.x - h.at.x) - (e.y - h.at.y)) < 4 && Math.abs(e.x + e.y - h.at.x - h.at.y - 6) < 7) || far(e, h.bend) < 3.5) || far(e, FORT) < 5 || hill.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2)); ramparts(g, hill);
     calm(raise(g, 'town', 0, Math.round(FORT.x) - 2, Math.round(FORT.y) - 1));
     HEAPS.forEach((h, k) => { const b = raise(g, 'stoneheap', 0, Math.floor(h.at.x), Math.floor(h.at.y)); if (b) { b.fled = true; g.task.heaps[k] = b.id; } });
     for (const [x, y] of TENTS) { const b = raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y); calm(b); }
     station(put(g, 'spearman', 1, CAMP.x, CAMP.y + 1, many(g, 8), 4)).forEach((u) => { u.watch = 1; });
-    put(g, 'shivaji', 0, HEAPS[2].bend.x - 3, HEAPS[2].bend.y + 1); put(g, 'mavala', 0, HEAPS[2].bend.x - 4, HEAPS[2].bend.y + 2, 24, 6); put(g, 'archer', 0, HEAPS[2].bend.x - 5, HEAPS[2].bend.y + 1, 8, 2);
+    put(g, 'shivaji', 0, HEAPS[2].bend.x - 3, HEAPS[2].bend.y + 1); put(g, 'mavala', 0, HEAPS[2].bend.x - 4, HEAPS[2].bend.y + 2, 26, 6); put(g, 'archer', 0, HEAPS[2].bend.x - 5, HEAPS[2].bend.y + 1, 8, 2);
     HEAPS.forEach((h) => put(g, 'mavala', 0, h.at.x, h.at.y + 1, 1)); mapped(g);
   },
 
@@ -66,7 +66,7 @@ export const purandar = {
   act(g, key) {
     const T = g.task, k = +key.slice(4), h = HEAPS[k], b = h && g.byId.get(T.heaps[k]); if (!b || !near(g, 0, h.at, 3).length) return;
     T.heaps[k] = 0; const [x, y] = [Math.floor(b.x), Math.floor(b.y)]; g.stand(b, false); b.dead = true; calm(raise(g, 'stoneheap_rolled', 0, x, y)); let n = 0;
-    for (const u of soldiers(g, 1)) if (far(u, h.bend) < 5.6) { n++; g.damage({ atk: 95, cls: 'gun' }, 0, null, u); if (!u.dead) { u.path = null; u.order = { t: 'wait', left: 2.5 }; } }
+    for (const u of soldiers(g, 1)) if (far(u, h.bend) < 6.6) { n++; g.damage({ atk: 95, cls: 'gun' }, 0, null, u); if (!u.dead) { u.path = null; u.order = { t: 'wait', left: 2.5 }; } }
     g.events.push({ type: 'collapse', x: (h.at.x + h.bend.x) / 2, y: (h.at.y + h.bend.y) / 2, owner: 0, size: 2 }, { type: 'collapse', x: h.bend.x, y: h.bend.y, owner: 0, size: 3 });
     say(g, n > 7 ? 'The stones leap down the slope and sweep the bend clean!' : n ? `The stones go down. ${n === 1 ? 'One man was' : n + ' men were'} on the bend.` : 'The stones roll over an empty path.', !n);
   },
@@ -96,6 +96,8 @@ const BLOCKS = [
   { name: 'The centre', side: 0, men: { elephant: 5, swordsman: 18, matchlockman: 7 }, wide: 7 },
   { name: 'The last squadron', side: 10, men: { bijapurhorse: 14 }, wide: 4 }, // kept behind; it takes the place of the first wing that breaks
 ];
+// Kolhapur itself, a town for more than seven hundred years by then, south of the river and far from the field; its lanes are guessed, its great temple is not shown
+const KARVIR = [[76, 37, 2, 1], [83, 36, 2, 1], [90, 34, 2, 1], [98, 36, 2, 1], [104, 40, 1, 2], [76, 50, 2, 1], [83, 53, 2, 1], [90, 55, 2, 1], [98, 53, 2, 1], [104, 48, 1, 1], [78, 31, 1, 1], [86, 29, 2, 1], [95, 29, 1, 1], [80, 58, 1, 1], [88, 60, 2, 1], [82, 41, 1, 1], [82, 48, 1, 1]];
 const REST = 62; // seconds a beaten wing needs to form again
 const turn = (a, b, most) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + Math.max(-most, Math.min(most, d)); };
 const place = (L, side, i, j) => { const c = Math.cos(L.a), s = Math.sin(L.a); return { x: L.x + (side + i) * -s - j * c, y: L.y + (side + i) * c - j * s }; }; // i along the line, j behind it; L.a: where it looks
@@ -108,12 +110,12 @@ export const kolhapur = {
 
   setup(g) {
     begin(g, { line: { x: EAST.x, y: EAST.y, a: Math.atan2(WEST.y - EAST.y, WEST.x - EAST.x) }, blocks: BLOCKS.map((b) => ({ n: 0, heart: 100, broken: 0, side: b.side })), said: 0, n: 0, breath: 100 }); know(g, plain.open);
-    clear(g, (e) => far(e, tiles(F.Field)) < 20); const L = g.task.line;
+    clear(g, (e) => far(e, tiles(F.Field)) < 20); quarter(g, KARVIR, [[91, 38]], 19); const L = g.task.line;
     BLOCKS.slice(0, 3).forEach((b, k) => { let n = 0; for (const [type, many_] of Object.entries(b.men)) for (let q = 0, m = type === 'elephant' ? many_ : many(g, many_); q < m; q++) {
       const el = type === 'elephant', i = el ? (q - (m - 1) / 2) * 2.2 : ((n % b.wide) - (b.wide - 1) / 2) * 1.1, j = el ? -1.6 : Math.floor(n++ / b.wide) * 1.1, at = place(L, b.side, i, j), [u] = put(g, type, 1, at.x, at.y); if (u) { Object.assign(u, { block: k, i, j }); g.task.blocks[k].n++; }
     } });
     for (const [type, k, j] of [['fazlkhan', 0, -1.4], ['rustamzaman', 2, 5]]) { const at = place(L, BLOCKS[k].side, 0, j), [u] = put(g, type, 1, at.x, at.y); Object.assign(u, { block: k, i: 0, j }); }
-    [[-5, -5], [-2, -2], [2, 2], [5, 5]].forEach(([x, y], k) => { for (const u of put(g, 'marathahorse', 0, WEST.x + x, WEST.y + y, 12, 4)) u.band = k; });
+    [[-5, -5], [-2, -2], [2, 2], [5, 5]].forEach(([x, y], k) => { for (const u of put(g, 'marathahorse', 0, WEST.x + x, WEST.y + y, 13, 4)) u.band = k; });
     put(g, 'shivajirides', 0, WEST.x - 2, WEST.y + 2); put(g, 'netaji', 0, WEST.x + 4, WEST.y + 3); g.task.n = soldiers(g, 0).length;
   },
 
@@ -121,8 +123,8 @@ export const kolhapur = {
     const T = g.task, L = T.line, S = hero(g, 'shivajirides', 'Shivaji'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'There they stand: elephants in the middle, heavy horse on both wings. They turn slowly. Ride round them.'); }
     const mid = us.length ? { x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length } : WEST, both = T.blocks[0].broken && T.blocks[1].broken && T.blocks[3].broken, gone = T.blocks.findIndex((b, k) => k < 2 && b.broken);
-    if (gone >= 0 && !T.last && g.time > T.blocks[gone].broken + 8) {
-      T.last = 1; const b = T.blocks[3], at = place(L, 0, 0, 12); b.side = T.blocks[gone].side; b.from = g.time; let q = 0; for (const u of put(g, 'bijapurhorse', 1, at.x, at.y, Math.min(10, many(g, 10)), 4)) { Object.assign(u, { block: 3, i: (q % 4 - 1.5) * 1.1, j: Math.floor(q / 4) * 1.1 }); q++; b.n++; } b.from = g.time;
+    if (gone >= 0 && !T.last && g.time > T.blocks[gone].broken + 28) {
+      T.last = 1; const b = T.blocks[3], at = place(L, 0, 0, 12); b.side = T.blocks[gone].side; b.from = g.time; let q = 0; for (const u of put(g, 'bijapurhorse', 1, at.x, at.y, Math.min(8, many(g, 8)), 4)) { Object.assign(u, { block: 3, i: (q % 4 - 1.5) * 1.1, j: Math.floor(q / 4) * 1.1 }); q++; b.n++; } b.from = g.time;
       ping(g, at); say(g, 'Rustam Zaman sends his last squadron out against you. It does not wait in the line: it rides at you!', true);
     }
     // the line turns after you and comes on, both slowly
@@ -139,11 +141,11 @@ export const kolhapur = {
       } const def = BLOCKS[k], men = foes.filter((u) => u.block === k && !u.def.hero), wing = k !== 2; let flank = 0, front = 0;
       for (const u of foes) if (u.block === k) u.post = place(L, b.side, u.i, u.j);
       const c = men.length ? { x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length } : L;
-      for (const u of us) { const d = far(u, c); if (d < 5.5) { if (((u.x - c.x) * ax + (u.y - c.y) * ay) / (d || 1) < 0.45) flank++; else front++; } }
+      for (const u of us) { const d = far(u, c); if (d < 6.8) { if (((u.x - c.x) * ax + (u.y - c.y) * ay) / (d || 1) < 0.45) flank++; else front++; } }
       if (wing && flank > 3 && flank > front) for (const u of men) u.cooldown = Math.min(1.5, Math.max(0, u.cooldown) + dt * 0.75); // struck from the side they get in each other’s way
-      if (wing) { b.heart -= dt * (Math.min(12, flank) * 0.24 + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
+      if (wing) { b.heart -= dt * (Math.min(12, flank) * 0.36 + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
       else if (!both) for (const u of men) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // it stands firm, the tired men change places
-      else b.heart = (men.length / b.n - 0.4) * 166;
+      else b.heart = (men.length / b.n - 0.55) * 222;
       if (b.heart > 0 && (men.length > b.n * (k < 2 && !b.fell ? 0.5 : 0.25) || (!wing && !both))) return;
       if (k < 2 && !b.fell) { b.fell = 1; b.away = g.time; for (const u of mine(g, 1)) if (u.block === k) { u.fled = true; u.back = 1; u.order = null; } ping(g, c); say(g, `${def.name} gives way and falls back behind the centre. Do not follow it into the matchlocks! Ride clear, let the horses breathe, and gather.`); return; }
       b.broken = g.time; for (const u of foes) if (u.block === k) { u.fled = true; u.off = 1; u.order = null; u.post = null; }
@@ -153,16 +155,16 @@ export const kolhapur = {
     guard(g, foes.filter((u) => u.post && !u.off && u.block !== 3), 6); hunt(g, foes.filter((u) => u.block === 3), S, 3); // the last squadron does not stand in line, it rides at the riders
     // a small horse is fast, but not for long
     const busy = us.filter((u) => foes.some((v) => far(u, v) < 4)).length / (us.length || 1), clear_ = us.filter((u) => far(u, L) > 13).length / (us.length || 1);
-    T.breath = Math.max(0, Math.min(100, T.breath + dt * (clear_ * 4.5 - busy * 2.6))); if (T.breath < 25) { for (const u of us) if (u.cooldown > 0) u.cooldown += dt * 0.45; if (!T.tired) { T.tired = 1; say(g, 'The horses are blown. Away from the line, and let them breathe!', true); } } else if (T.breath > 60) T.tired = 0;
+    T.breath = Math.max(0, Math.min(100, T.breath + dt * (clear_ * 4.5 - busy * 2.2))); if (T.breath < 25) { for (const u of us) if (u.cooldown > 0) u.cooldown += dt * 0.45; if (!T.tired) { T.tired = 1; say(g, 'The horses are blown. Away from the line, and let them breathe!', true); } } else if (T.breath > 60) T.tired = 0;
     for (const u of mine(g, 1)) if (u.off || (u.fled && !u.back)) { if (far(u, BACK) < 5 || (T.won && g.time > T.won + 60)) leave(g, u); else go(g, [u], BACK); }
-    if ((T.blocks[0].broken || T.blocks[1].broken || (T.blocks[0].fell && T.blocks[1].fell)) && !T.more) { T.more = 1; const more = put(g, 'marathahorse', 0, WEST.x - 6, WEST.y + 2, 20, 5); ping(g, WEST); say(g, 'Twenty more of your riders have come down from Panhala.'); for (const u of more) u.band = 4; }
+    if ((T.blocks[0].broken || T.blocks[1].broken || (T.blocks[0].fell && T.blocks[1].fell)) && !T.more) { T.more = 1; const more = put(g, 'marathahorse', 0, WEST.x - 6, WEST.y + 2, 28, 7); ping(g, WEST); say(g, 'More of your riders have come down from Panhala.'); for (const u of more) u.band = 4; }
     mend(g); for (const u of us) if (!u.def.hero && far(u, L) > 14 && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // out of the fight the horses get their breath back
 
-    if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (us.length < T.n * 0.4) { T.end = 'spent'; g.over = 'defeat'; } else if (T.won && g.time > T.won + 6) { T.end = 'broken'; g.over = 'victory'; }
+    if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (us.length < T.n * 0.34) { T.end = 'spent'; g.over = 'defeat'; } else if (T.won && g.time > T.won + 6) { T.end = 'broken'; g.over = 'victory'; }
   },
 
   tasks(g) {
-    const T = g.task, S = mine(g, 0, 'shivajirides')[0], out = [], w = [0, 1, 3].map((k) => ({ ...T.blocks[k], name: ['Fazl Khan’s wing', 'the other wing', '', 'the last squadron'][k] })), left = w.filter((b) => !b.broken).length, us = soldiers(g, 0).length, least = Math.ceil(T.n * 0.4);
+    const T = g.task, S = mine(g, 0, 'shivajirides')[0], out = [], w = [0, 1, 3].map((k) => ({ ...T.blocks[k], name: ['Fazl Khan’s wing', 'the other wing', '', 'the last squadron'][k] })), left = w.filter((b) => !b.broken).length, us = soldiers(g, 0).length, least = Math.ceil(T.n * 0.34);
     out.push(left ? 'Strike the wings from the side or from behind' : 'Both wings are gone. Break the centre!');
     w.forEach((b) => { if (!b.broken && b.n && !b.away) out.push({ text: `Courage of ${b.name}`, bar: b.heart / 100, bad: true }); });
     w.forEach((b) => { if (b.away) out.push({ text: `${b.name[0].toUpperCase()}${b.name.slice(1)} forms again in ${clock(Math.max(0, b.away + REST - g.time))}`, bar: (g.time - b.away) / REST, bad: true }); });

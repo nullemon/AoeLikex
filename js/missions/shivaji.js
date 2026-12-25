@@ -8,6 +8,7 @@ import javli from '../lands/pratapgad.js';
 export { purandar, kolhapur } from './shivaji_hills.js';
 export { purandar1665 } from './shivaji_storm.js';
 export { pune } from './shivaji_pune.js';
+export { umberkhind } from './shivaji_umber.js';
 export { panhala, pavankhind, chakan } from './shivaji_rain.js';
 
 // ================================================================ Pratapgad, 10 November 1659
@@ -16,16 +17,16 @@ const P = javli.marks, CAMP = tiles(P.Camp), HALF = tiles(P.Halfway || P.Meeting
 const edge = [OUT[0], OUT[OUT.length - 1]].sort((a, b) => Math.hypot(b[0] - P.Camp[0], b[1] - P.Camp[1]) - Math.hypot(a[0] - P.Camp[0], a[1] - P.Camp[1]))[0], AWAY = tiles(edge); // the road back to Wai
 // The four quarters of the camp, counted from its middle. need: a quarter gives up when no more than this part of it is left.
 const QUARTERS = [
-  { name: 'the horse lines', x: -4, y: 2, men: { bijapurhorse: 18 } },
-  { name: 'the foot', x: 4, y: 3, men: { swordsman: 12, spearman: 9 } },
-  { name: 'the guns', x: 3, y: -4, men: { matchlockman: 13, cannon: 2 } },
-  { name: 'the elephants', x: -2, y: -4, men: { elephant: 4, spearman: 8 } },
+  { name: 'the horse lines', x: -5.5, y: 3, men: { bijapurhorse: 18 } },
+  { name: 'the foot', x: 5.5, y: 4, men: { swordsman: 12, spearman: 9 } },
+  { name: 'the guns', x: 4.5, y: -5.5, men: { matchlockman: 13, cannon: 2 } },
+  { name: 'the elephants', x: -3.5, y: -5.5, men: { elephant: 4, spearman: 8 } },
   { name: 'Afzal Khan’s escort', men: { matchlockman: 5, swordsman: 7 } }, // it waited below the meeting place, awake
   { name: 'the reserve from Wai', men: { bijapurhorse: 14, matchlockman: 5 } }, // known to have lain at Wai; that it came up is free (docs/places/pratapgad.md)
 ];
-const ESCORT = tiles([43, 44]), RESERVE = 130; // where the escort waits; seconds after the gun until the reserve is in the valley
-const WATCH = [[-5, 1], [8, 0], [2, -7], [-1, 6]]; // pairs of sentries round the camp: awake
-const SLEEP = { easy: 60, standard: 42, hard: 36 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
+const ESCORT = tiles([64, 65.4]), RESERVE = 145; // where the escort waits; seconds after the gun until the reserve is in the valley
+const WATCH = [[-8, 1], [10, 0], [2, -9], [-1, 8]]; // pairs of sentries round the camp: awake
+const SLEEP = { easy: 66, standard: 48, hard: 41 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
 const sides = (at, men) => { // are they pressed from two sides? the widest gap between the directions their enemies come from is then less than 220 degrees
   const a = men.map((u) => Math.atan2(u.y - at.y, u.x - at.x)).sort((p, q) => p - q); if (a.length < 4) return false;
   return Math.max(...a.map((v, k) => (k + 1 < a.length ? a[k + 1] - v : a[0] + Math.PI * 2 - v))) < 3.85;
@@ -39,8 +40,8 @@ export const pratapgad = {
 
   setup(g) {
     begin(g, { gun: 0, woke: 0, quarters: QUARTERS.map(() => ({ n: 0, broken: 0 })), seen: 0, spared: 0, said: 0 });
-    know(g, javli.open); clear(g, (e) => far(e, CAMP) < 8 || far(e, HALF) < 3 || WOODS.some((w) => far(e, w) < 2.2));
-    for (const [x, y] of [[-1, -1], [-7, -1], [5, -1], [-2, 5], [0, -7]]) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
+    know(g, javli.open); clear(g, (e) => far(e, CAMP) < 11 || far(e, HALF) < 3 || WOODS.some((w) => far(e, w) < 2.2));
+    for (const [x, y] of [[-1, -1], [-10, -2], [8, -1], [-2, 7], [0, -10]]) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     clear(g, (e) => javli.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2) || far(e, tiles(P.Fort)) < 4); ramparts(g, javli);
     calm(raise(g, 'town', 0, O + Math.round(P.Fort[0]) - 2, O + Math.round(P.Fort[1]) - 2)); mapped(g);
     QUARTERS.slice(0, 5).forEach((q, k) => { const at = k < 4 ? { x: CAMP.x + q.x, y: CAMP.y + q.y } : ESCORT; for (const [type, n] of Object.entries(q.men)) for (const u of station(put(g, type, 1, at.x, at.y + (type === 'spearman' ? 2 : 0), type === 'elephant' || type === 'cannon' ? n : many(g, n), 6))) { u.quarter = k; g.task.quarters[k].n++; } });
@@ -77,7 +78,7 @@ export const pratapgad = {
     if (T.gun && !asleep && !T.up) { T.up = 1; if (T.quarters.some((q) => !q.broken)) say(g, 'The surprise is over. Those who still stand have formed up under Fazl Khan.', true); }
     T.quarters.forEach((q, k) => {
       if (q.broken || !T.gun || !q.n || (k === 5 && g.time < T.reserve + 3)) return;
-      const men = foes.filter((u) => u.quarter === k && u.type !== 'fazlkhan'), def = QUARTERS[k], at = k < 4 ? { x: CAMP.x + def.x, y: CAMP.y + def.y } : men[0] || CAMP, ring = us.filter((u) => far(u, at) < 6.5);
+      const men = foes.filter((u) => u.quarter === k && u.type !== 'fazlkhan'), def = QUARTERS[k], at = k < 4 ? { x: CAMP.x + def.x, y: CAMP.y + def.y } : men[0] || CAMP, ring = us.filter((u) => far(u, at) < 7.5);
       if (sides(at, ring)) q.ring = g.time;
       const need = k > 3 ? (q.ring && g.time - q.ring < 12 ? 0.4 : 0.25) : asleep ? (q.ring && g.time - q.ring < 12 ? 0.55 : 0.4) : (q.ring && g.time - q.ring < 12 ? 0.28 : 0.18);
       if (men.length > q.n * need) return;
