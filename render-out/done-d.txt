@@ -20,3 +20,4 @@ python3 tools/blender/pixel_art.py render-out/r naiki:4
 mkdir -p render-out/story3 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 boards
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:7
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:1
+mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:4
