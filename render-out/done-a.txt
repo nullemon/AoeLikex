@@ -129,3 +129,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 48 63
 python3 tools/blender/rise.py render-out/rise3b house2_a3
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb0 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 0-5
+mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=32 THREADS=2 python3 tools/blender/credits.py render-out/startdraft steps
