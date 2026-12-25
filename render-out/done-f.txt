@@ -259,3 +259,4 @@ for w in chandbibi naiki raibagan durgavati; do python3 tools/blender/busts.py r
 for w in dilerkhan shaistakhan udaybhan kartalabkhan; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
 CAST=/tmp/gate25g_00 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 0-5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:7
