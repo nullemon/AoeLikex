@@ -39,3 +39,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_1 actor:akbar:0-3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buffalo:4
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 actor:haul2:0-3
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 actor:mason:8-10
