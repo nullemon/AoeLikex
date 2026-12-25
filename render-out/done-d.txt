@@ -269,3 +269,4 @@ AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbha
 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_1
 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_story_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes maruf:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:0
