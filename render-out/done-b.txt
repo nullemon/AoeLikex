@@ -618,3 +618,4 @@ mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jai
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:2
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:0
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:6
+mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/suryaji suryaji:1
