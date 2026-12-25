@@ -57,9 +57,11 @@ def hill(b, z, name, base, seed, cols=ROCK, scrub=.30, woods=WOODS):
 
 
 def carved_smoke(b, x, y, h, w, z, c=('#cfc3b4', '#6f6a70'), seed=1):
-    """A column of smoke, scrolls one above the other, bending in the wind."""
-    n = 9
-    for k in range(n): t = k / (n - 1); b.cloud(x + 1.6 * w * t * t + .10 * w * math.sin(k * 2.1), y - h * t, w * (.35 + .95 * t), h * .20 * (1 + .3 * t), 3, c, z + .015 * k, seed + k)
+    """A thin plume of smoke: three bands side by side that rise, widen and bend with the wind, each ending in a curl, as the painters of Mewar draw it."""
+    for q in range(3):
+        n = 26; T = np.linspace(0, 1, n); H = h * (1 - .20 * q); cx = lambda t: x + w * (.75 * t ** 1.6 + .26 * math.sin(t * 7.5 + seed + q * .35) * (.3 + t) + (q - 1) * .24 * t); wd = lambda t: w * (.10 + .15 * t); L, R_ = [(cx(t) - wd(t), y - H * t) for t in T], [(cx(t) + wd(t), y - H * t) for t in T]
+        b.form(L + R_[::-1], lambda X, Y, d: lin(c[1]) * (.75 + .25 * smooth((Y - y + H) / H))[..., None] + (lin(c[0]) - lin(c[1])) * smooth((y - Y) / H)[..., None], .05, w * .12, z + .03 * q, line=.010); b.cut([(cx(t), y - H * t) for t in T[3:-2]], .010, .010, c[1], sub=0)
+        r = w * .27; X, Y = cx(1) + w * .12, y - H - r * .45; b.blob(X, Y, r, c[0], .06, z=z + .03 * q + .05, line=.010); b.cut([(X + r * .80 * (1 - k / 26) * math.cos(-k * .42 + 2.6), Y + r * .80 * (1 - k / 26) * math.sin(-k * .42 + 2.6)) for k in range(25)], .014, .014, c[1], sub=0)
 
 
 def walker(kind, anim, x, y, k, gear=None, team='#a5241a', flip=False, i0=0, z_=0., load=None, **q):
@@ -190,7 +192,7 @@ def c3_trench(res):      # in front, in the dark: the head of the covered way, b
 # ------------------------------------------------------------------ 4. The hill seen from the west, beyond the Gambhiri. One looks east, so the red sky is a sunrise: the first morning after the fall
 def c4_hill(res):
     z = 8.6; b = full(z, res, 33, -3.8, 3.0); s = 1 + z / D; f = crest(z, horizon('chittor_4', .98), 0.)
-    for x, w, h, k in ((2.6, .34, 1.9, 3), (-1.9, .24, 1.3, 11)): carved_smoke(b, x * s, f(x * s) + .1, h * s, w * s, .0, ('#b49a98', '#5a4658'), k)
+    for x, w, h, k in ((2.5, .72, 2.0, 3), (-2.4, .55, 1.25, 11)): carved_smoke(b, x * s, f(x * s) + .1, h * s, w * s, .0, ('#a58890', '#3e2f42'), k)
     halls(b, -.55 * s, f(-.55 * s) + .02, .95 * s, .05, 2, ('#a07a6c', '#b48c78', '#8c6a64')); cols = [('#2a2038', '#9a7480', '#604a62'), ('#2c2238', '#a87e80', '#6c5062')]
     hill(b, z, 'chittor_4', .98, 8, cols, .26, ('#1c2830', '#465a50', '#7c7c5c')); st = ('#c89a84', '#8c6a68', '#40283a'); rampart(b, lambda x: f(x) + .05 * s, -4.75 * s, 7.9 * s, .30 * s, .34, .15 * s, st, [(x * s, .34 * s, 1.35) for x in (-4.4, -3.1, -1.7, .9, 2.4, 3.9, 5.4, 6.8)])
     y0 = lambda x: f(x * s) + .34 * s      # the road with its bends; the gate at its upper end is Ram Pol
@@ -230,7 +232,7 @@ SCENES = {
         cam=[[0, .7, 0, 0], [.6, .25, .05, .6], [1, -.45, .1, .5]], dust=dict(n=40, y=[-1, 3], z=[1, 5], go=[.02, -.12], r=.018, a=.8, c='#ffb050')),
     'chittor_4': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **DAWN, clouds=((-4.8, -2.5, 3.0, .52, 7), (5.0, -2.8, 2.6, .46, 6)))), ('hill', 8.6, c4_hill), ('plain', 6.6, c4_plain), ('ground', 2.9, c4_ground), ('front', .5, c4_front)],
-        actors=[('birds', 7.5, person('bird', 4.4, -1.75, .50, flip=True)), ('friend', 2.5, walker('villager', 'walk', -4.75, 2.85, 1.58, 'bearer', flip=True, i0=3)), ('man', 2.3, walker('villager', 'haul', -2.85, 2.95, 1.62, flip=True, load='food')), ('woman', 2.1, walker('villagerw', 'idle', -.70, 3.05, 1.62))],
+        actors=[('birds', 7.5, person('bird', 4.4, -1.75, .50, flip=True)), ('friend', 2.5, walker('villager', 'walk', -5.15, 3.05, 2.05, 'bearer', flip=True, i0=3)), ('man', 2.3, walker('villager', 'haul', -2.85, 3.15, 2.10, flip=True, load='food')), ('woman', 2.1, walker('villagerw', 'idle', -.35, 3.25, 2.10))],
         frames=dict(birds=8), move=dict(birds=dict(fps=7, go=[-.16, -.02])),
         cam=[[0, .7, 0, 0], [1, -.6, 0, .9]], dust=dict(n=26, y=[-1, 3.2], z=[2, 7], go=[.05, -.04], r=.022, a=.5, c='#ffbf80')),
 }
