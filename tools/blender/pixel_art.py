@@ -78,32 +78,35 @@ def render_dir(kind, d):
 SIZE = {'elephant': .80, 'warelephant': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74, 'matchlockman': .74, 'savar': .76, 'cannon': .76}.get(WHAT.split(':')[-1].split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
 
 
-def settle(rgb, s, sh, lying):
+def settle(rgb, s, sh, lying, bay=0):
     """Bring a frame to its final size and into the light of the map: calmer highlights, less orange, a little darker towards the feet."""
     H, W = s.shape; w, h = round(W * SIZE), round(H * SIZE); a = s.astype(np.float32); t = team_of(rgb) & s
     f = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.LANCZOS)); g = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.BOX))
     al = f(a); tm = g(t) > .5 * np.maximum(g(a), .01); own = np.where(t, 0, a); wt = f(own); out = np.stack([f(rgb[..., i] * own) / np.maximum(wt, .15) for i in range(3)], -1); tw = f(t.astype(np.float32))
     cloth = np.stack([f(rgb[..., i] * t) / np.maximum(tw, .15) for i in range(3)], -1); solid = al > .5; out = np.clip(out, 0, 255)
     L = (out @ np.array([.3, .59, .11]))[..., None]; out = L + (out - L) * .90; out = out * np.array([1.0, 1.04, 1.05]); k = L / 255; out *= 1.0 - .18 * np.clip((k - .35) / .5, 0, 1)      # soft shoulder instead of glare
-    if lying == 'horse':      # its flank now lies flat under the sun: without this a bay horse turns orange as it falls
-        r, gr, b = [out[..., i] for i in range(3)]; q = np.clip((r - b - 45) / 60, 0, 1) * np.clip((r - gr - 12) / 25, 0, 1) * np.clip((r - 95) / 90, 0, 1); q = q[..., None]; L = (out @ np.array([.3, .59, .11]))[..., None]
+    bay = 1 if lying == 'horse' else bay
+    if bay:      # a bay horse turns orange where its flank faces the sun: half of this while it stands, all of it when it lies flat
+        r, gr, b = [out[..., i] for i in range(3)]; q = np.clip((r - b - 45) / 60, 0, 1) * np.clip((r - gr - 12) / 25, 0, 1) * np.clip((r - 95) / 90, 0, 1) * bay; q = q[..., None]; L = (out @ np.array([.3, .59, .11]))[..., None]
         out = out * (1 - .30 * q); out = out + (L * (1 - .30 * q) - out) * .22 * q
+    if lying: wet = (out[..., 0] > 110) & (out[..., 1:].max(-1) < .12 * out[..., 0]); out[wet] = out[wet] * .58 + np.array([0, 7, 6])      # blood is dark, not signal red
     out = np.where(tm[..., None], np.clip(cloth, 0, 255) * .94, out); ys = np.where(solid.any(1))[0]
     if len(ys) and not lying: y = np.arange(h); u = np.clip((ys[-1] - y) / max(1, .45 * (ys[-1] - ys[0])), 0, 1); out *= (.86 + .14 * u)[:, None, None]
     from PIL import ImageFilter; soft = np.array(Image.fromarray((np.clip(sh, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1))) / 255.; near = g(np.maximum(sh - 1, 0)); sh = f(soft)      # smooth, not ragged
     return np.clip(out, 0, 255), solid, np.where(near > .3, 1 + near, np.maximum(sh, near))
 
 
-RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split()
+RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
 
 
 def assemble(kind):
     """Packs every frame, trimmed to its own size, into one atlas. All directions share one palette, so colours never flicker."""
     fr = frames_of(kind); raw, off = {}, {}; lie = {n for n, (a, i, *_) in enumerate(fr) if a in ('die', 'rot') and (a == 'rot' or i > 3)}
+    calm = lambda n: 0 if kind not in BAY else {1: .62, 2: .75, 3: .88}.get(fr[n][1], .5) if fr[n][0] == 'die' else .5      # grows as it falls, so that the colour does not jump
     for d in DIRS:      # brought to size and trimmed as they are read: whole, all of them would not fit in memory
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d)))
         for k in z.files:
-            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True)); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
+            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True), calm(int(k))); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
             raw[d, int(k)] = [c[y:ys.max() + 1, x:xs.max() + 1].copy() for c in v]; off[d, int(k)] = (int(x), int(y))
     same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
     ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)

@@ -197,11 +197,11 @@ export class Weather {
     if (!img) { img = this.plain(f); if (!img) return; }
     ctx.globalAlpha = Math.min(1, this.dim); this.R.blit(ctx, { img, pixel: f.pixel, sx: x, sy: y, sw: f.sw, sh: f.sh, ax: f.ax, ay: f.ay }, sx, sy); ctx.globalAlpha = 1;
   }
-  // The same for what has no film of its own (walls, broken houses, ruins): dark, with a gleam where it is light. One picture is made in a frame at most.
+  // The same for what has no film of its own (walls, broken houses, ruins): only darker, most on what is light, with a rare dull glint and never paler than dry (that looks like frost). One such picture is made in a frame at most, whatever the trees ask for.
   plain(f) {
-    const src = f.img; let c = this.soft.get(src); if (c) return c; if (this.made === this.last) return null; this.made = this.last;
+    const src = f.img; let c = this.soft.get(src); if (c) return c; if (this.laid === this.last) return null; this.laid = this.last;
     c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0); const id = x.getImageData(0, 0, c.width, c.height), d = id.data, w = c.width;
-    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 250) { d[i + 3] = 0; continue; } const L = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, p = i / 4, up = p >= w && (d[i - w * 4 + 3] < 40), g = L > 0.66 && (p + Math.floor(p / w)) % 2 || up; d[i] = g ? 170 : 20; d[i + 1] = g ? 186 : 24; d[i + 2] = g ? 200 : 34; d[i + 3] = g ? 96 : 96; }
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 250) { d[i + 3] = 0; continue; } const L = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, p = i / 4, g = L > 0.45 && (p * 7919 + Math.floor(p / w) * 104729) % 97 === 0; d[i] = g ? L * 200 : 18; d[i + 1] = g ? L * 218 : 22; d[i + 2] = g ? L * 240 : 32; d[i + 3] = L < 0.1 ? 0 : g ? 150 : L > 0.5 ? 128 : 104; }
     x.putImageData(id, 0, 0); this.soft.set(src, c); return c;
   }
   // Water that runs off a building e: threads and drips from eaves, thicker from the spouts of stone roofs, splashing where it lands.
