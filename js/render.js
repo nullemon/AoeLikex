@@ -9,6 +9,7 @@ import { drawTide } from './tide.js';
 import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
+import { engines, doused, tremble, hangs } from './fortworks.js';
 import { fire, smoke, burst, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
@@ -179,7 +180,7 @@ export class Renderer {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(8,10,8)';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    const ox = dpr * (this.vw / 2 - this.cam.x * z), oy = dpr * (this.vh / 2 - this.cam.y * z), k = dpr * z;
+    const [jx, jy] = tremble(), ox = dpr * (this.vw / 2 - this.cam.x * z) + Math.round(jx * dpr), oy = dpr * (this.vh / 2 - this.cam.y * z) + Math.round(jy * dpr), k = dpr * z;
     ctx.setTransform(k, 0, 0, k, ox, oy);
     this.k = k; this.ox = ox; this.oy = oy;
     ctx.imageSmoothingQuality = 'medium';
@@ -415,10 +416,12 @@ export class Renderer {
       const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
       const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[PICS[u.k]] || {}).cut } });
     }
+    engines(this, game, list, out, CATCH);
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
   }
   sight(ctx, s, time) {
+    if (s.paint) { s.paint(ctx); return; } // js/fortworks.js
     if (s.f) { this.blit(ctx, s.f, s.sx, s.sy - (s.up || 0)); return; } // an animal: js/life.js
     const all = this.sprites.man.decor, turn = !s.still && Math.floor(time / 2.6 + s.own) % 4 === 0, m = (turn && all[s.name + '_b']) || all[s.name] || this.sprites.man.nodes[s.name];
     if (!m || !this.sprites.raw[m.file]) return; const f = { img: this.sprites.raw[m.file], file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[s.name] || {}).cut };
@@ -535,6 +538,7 @@ export class Renderer {
     const first = alongX ? s.n === 0 : s.n === 3, last = alongX ? s.n === 3 : s.n === 0;
     const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
     if (x1 > x0) { this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); this.weathering.draw(ctx, e, 0, f, s.open, [first ? 0 : x0, last ? Infinity : x1]); if (this.weather) this.weather.soak(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); }
+    hangs(this, ctx, e, f, x0, x1, first, last);
     if (s.n !== 3) return;
     if (this.weather) this.weather.shed(ctx, e, f);
     if (e.hp < e.maxHp) this.mending(ctx, e, performance.now() / 1000);
@@ -542,7 +546,7 @@ export class Renderer {
   }
 
   drawBuilding(ctx, e, view) {
-    const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.joins(this.game, e.tx, e.ty, e.owner)) : e.id;
+    const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.joins(this.game, e.tx, e.ty, e.owner)) : e.def.turns ? (e.look = e.dir ?? 1) : e.id;
     if (e.def.door && e.built) return; // in strips
     const now = performance.now() / 1000; let w = this.sites.get(e);
     if (!e.built) {
@@ -616,8 +620,8 @@ export class Renderer {
       return;
     }
     if (hurt < 0.66 && !e.def.walkable) { // smoke first, then one fire after the other; each stays where it has caught and grows there
-      const t = performance.now() / 1000, spots = this.sprites.fires(e, e.def.line ? 0 : e.id) || [[0, -this.sprites.tallness(e) * 0.6, 0.8]], wet = 1 + 0.3 * (this.weather?.rain || 0); // a fire in the rain smokes more
-      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size, s: e.id * 7 + k * 3, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
+      const t = performance.now() / 1000, spots = this.sprites.fires(e, e.def.line ? 0 : e.look ?? e.id) || [[0, -this.sprites.tallness(e) * 0.6, 0.8]], wet = 1 + 0.3 * (this.weather?.rain || 0); // a fire in the rain smokes more
+      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size: size * doused(e, k), s: e.id * 7 + k * 3, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
       if (!e.def.line) this.burning.set(e.x + ',' + e.y, { spots, n: on.length }); // its ruin burns on below the same places
       if (!on.length) smoke(ctx, e.sx + spots[0][0], e.sy + spots[0][1], 0.7 * wet, t, e.id * 7, 0.65);
       for (const f of on.sort((a, b) => a.y - b.y)) { const g = Math.min(1, f.grow); smoke(ctx, f.x, f.y - 12 - 10 * g, (0.75 + 0.55 * g) * f.size * wet, t, f.s, 0.7 + 0.3 * g); holeFire(ctx, f.x, f.y, f.size, g, t, f.s); }

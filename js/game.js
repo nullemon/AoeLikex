@@ -1,7 +1,8 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
 import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MAP_SIZE, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, popOf, armorOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
-import { realmsOf, mayTrain } from './kingdoms.js';
+import { realmsOf, mayTrain, barred } from './kingdoms.js';
+import { serve } from './fortworks.js';
 import { MISSIONS } from './campaigns.js';
 import { LOT, stall, deal, settle, priceOf } from './market.js';
 import { GameMap, T_WATER, T_FORD, mulberry32 } from './map.js';
@@ -538,6 +539,7 @@ export class Game {
   placeBuilding(owner, type, tx, ty, builders) {
     const def = BUILDINGS[type], cost = costOf(type, this.players[owner].age);
     if ((def.age || 1) > this.players[owner].age) return 'Only from the ' + AGES[def.age].name + ' on';
+    const bar = barred(this, owner, type); if (bar) return bar;
     if (def.sacred && this.mission) return 'Not in this battle';
     if (def.sacred && this.wonderOf(owner)) return 'You already have a wonder';
     if (!this.canPlace(owner, type, tx, ty)) return this.whyNot(owner, type, tx, ty);
@@ -914,7 +916,8 @@ export class Game {
         else { b.popBlocked = true; if (!full) this.events.push({ type: 'full', owner: b.owner }); }
       }
     }
-    if (b.def.atk) {
+    if (b.def.turns) serve(this, b, dt);
+    else if (b.def.atk) {
       b.cooldown -= dt;
       if (b.cooldown <= 0) {
         const age = this.players[b.owner].age, far = reachOf(b.type, age) + b.size / 2, n = volleyOf(b.type, age) + this.aid(b), foes = this.foesOf(b, far, n);
@@ -1146,7 +1149,7 @@ export class Game {
       this.stand(e, false); if (e.guests) this.cmdOut(e);
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
       this.recomputePopCap(e.owner);
-      if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.id, age: this.players[e.owner].age, t: 0 });
+      if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.id, age: this.players[e.owner].age, t: 0 });
       if (e.type !== 'farm') this.events.push({ type: 'collapse', x: e.x, y: e.y, owner: e.owner, size: e.w ? 2 : e.size });
     } else {
       this.stand(e, false);

@@ -298,11 +298,15 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:3
+mkdir -p render-out/busts10 && for w in akbar akbarboy; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes malharrao:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagarjuna:3
 mkdir -p render-out/surjanhada && python3 tools/blender/footheroes.py render-out/surjanhada surjanhada:0
+mkdir -p render-out/busts10 && for w in suhail rustamzaman fazlkhan nizam; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/busts10 && for w in kelhana udal nagarjuna kirtipala; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/busts10 && for w in firangoji moropant jagannath mansingh; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/surjanhada && python3 tools/blender/footheroes.py render-out/surjanhada surjanhada:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:7
