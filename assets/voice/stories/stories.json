@@ -1699,6 +1699,58 @@
   ],
   "key": "f70bfa6b4dca"
  },
+ "kolhapur_story": {
+  "s": 40.78,
+  "at": [
+   0.04,
+   4.38,
+   10.91,
+   14.28,
+   23.67,
+   27.18,
+   30.84,
+   34.76
+  ],
+  "say": [
+   "Seven weeks ago Afzal Khan stood at your door.",
+   "Eighteen days later Panhala was yours, and the land of Bijapur lay open.",
+   "But here comes a second army.",
+   "Rustam Zaman leads it, and Fazl Khan rides with him; it was his father who died at Pratapgad.",
+   "Today you have no forest and no wall.",
+   "You have horses that are faster than theirs.",
+   "Leave the centre with its elephants alone.",
+   "Ride round the wings and strike them from the side, and the centre will look behind it."
+  ],
+  "key": "2dd77de26674"
+ },
+ "kolhapur_truth": {
+  "s": 67.33,
+  "at": [
+   0.04,
+   5.6,
+   12.96,
+   17.66,
+   32.16,
+   42.88,
+   46.61,
+   54.8,
+   60.69,
+   63.91
+  ],
+  "say": [
+   "What happened on the twenty-eighth of December sixteen fifty-nine.",
+   "only weeks after Pratapgad, Shivaji beat a second army of Bijapur near Kolhapur.",
+   "Rustam Zaman led it, and Fazl Khan was with him.",
+   "Modern books give about ten thousand men on their side and three thousand five hundred to five thousand riders on Shivaji's, and say that he struck the wings and that the centre then left the field.",
+   "We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from two thousand to seven thousand men.",
+   "The exact field is not known either.",
+   "That the wings break from the side, form again once, and that the centre waits for them is our way of showing it.",
+   "Afterwards Maratha riders went deep into the land of Bijapur.",
+   "The Sultan did not give in.",
+   "In the next spring he sent a better general."
+  ],
+  "key": "bb3fec6f0196"
+ },
  "kumbhalgarh_1": {
   "s": 29.86,
   "at": [
@@ -2344,6 +2396,74 @@
    "Bajirao's riders lived by plunder, and the Nizam's army laid waste the country around Pune."
   ],
   "key": "282a0b010578"
+ },
+ "pratapgad_story": {
+  "s": 46.2,
+  "at": [
+   0.04,
+   2.42,
+   11.79,
+   16.4,
+   20.19,
+   24.55,
+   28.26,
+   31.2,
+   40.14,
+   43.28
+  ],
+  "say": [
+   "You are Shivaji.",
+   "Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom.",
+   "You asked for a meeting under the fort of Pratapgad.",
+   "Now he is dead, and you are not.",
+   "Who struck first will be argued about for centuries.",
+   "Down in the valley his army is resting.",
+   "It has heard nothing yet.",
+   "Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side.",
+   "They wait for one gun from the fort.",
+   "Place them well, then give the sign."
+  ],
+  "key": "e0d2843d5f7e"
+ },
+ "pratapgad_truth": {
+  "s": 100.24,
+  "at": [
+   0.04,
+   5.32,
+   13.05,
+   16.04,
+   25.54,
+   33.21,
+   36.34,
+   46.22,
+   52.38,
+   56.3,
+   60.79,
+   65.23,
+   71.21,
+   75.03,
+   80.49,
+   94.91
+  ],
+  "say": [
+   "What happened on the tenth of November sixteen fifty-nine.",
+   "Shivaji and Afzal Khan met below Pratapgad, and Afzal Khan was killed.",
+   "There are two versions of how.",
+   "The Maratha accounts say that he embraced Shivaji and stabbed him, and that Shivaji, who wore mail under his coat, struck back.",
+   "The Mughal historian Khafi Khan says that Shivaji came with false humility and struck first.",
+   "Neither account is neutral.",
+   "Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par.",
+   "An English letter of the time speaks of about three thousand dead.",
+   "Later books give higher numbers for both sides.",
+   "Elephants, horses, guns and treasure were taken.",
+   "Fazl Khan, the son of Afzal Khan, escaped.",
+   "Those who gave up are reported to have been fed, given money and sent home.",
+   "Marathas fought on both sides that day.",
+   "Afzal Khan is buried near the fort, and his tomb still stands there.",
+   "The ground itself had been won in a darker way: Shivaji had taken this valley, Javli, in sixteen fifty-six from its lord Chandrarao More, who was killed.",
+   "The historian Jadunath Sarkar writes that it was done by treachery."
+  ],
+  "key": "1d1faff323e2"
  },
  "purandar_truth": {
   "s": 66.01,
