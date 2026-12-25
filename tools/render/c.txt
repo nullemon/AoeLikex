@@ -505,6 +505,18 @@ mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/kha
 mkdir -p render-out/busts10 && for w in duda bhoj murad; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_3
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_5
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_truth_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_truth_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_truth_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_story_2
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_story_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_4
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_truth_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_3
 mkdir -p render-out/busts10 && for w in farmuli makhan dilerkhan babur; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/busts10 && for w in amarsingh bhamashah ramshah jhala; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done

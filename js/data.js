@@ -281,12 +281,12 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.2 },
     desc: 'A Pallava. He holds Kanchi for his young nephew. When he is wounded, he gives himself up.',
   },
+  // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   puriking: {
     name: 'Lord of Puri', art: 'swordsman', hp: 900, atk: 17, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.3, los: 8, pop: 1, hero: true, flees: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.44,
     desc: 'A Maurya of the Konkan. His name is not written anywhere. When he is wounded, he gives himself up.',
   },
-  // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   pulakeshin: {
     name: 'Pulakeshin II', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
@@ -858,6 +858,16 @@ export const UNITS = {
     name: 'Akbar, thirteen years old', art: 'ghuridlancer', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     desc: 'Emperor for nine months. He comes when the battle is over.',
+  },
+  duda: {
+    name: 'Kunwar Duda', art: 'horseman', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    desc: 'Elder son of Rao Surjan Hada of Bundi. He has come without weapons, and nobody harms him.',
+  },
+  bhoj: {
+    name: 'Kunwar Bhoj', art: 'horseman', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    desc: 'Younger son of Rao Surjan Hada of Bundi. He has come without weapons, and nobody harms him.',
   },
   // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
   supplycart: {
