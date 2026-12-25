@@ -30,7 +30,7 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 };
 
 export const pratapgad = {
-  names: NAMES, flags: FLAGS, weather: 'fair',
+  names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
   land: javli.with({ woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
   story: 'You are <b>Shivaji</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for one gun from the fort. Place them well, then give the sign.',
   hint: 'Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',

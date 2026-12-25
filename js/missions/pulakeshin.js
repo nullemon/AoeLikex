@@ -3,7 +3,8 @@
 // Elephants on a steep path are clumsy: in the passes they strike weakly and can be brought down.
 import { UNITS } from '../data.js';
 import country from '../lands/narmada.js';
-import { O, put, raise, mend, mine, clock, say, soldiers, lives, health, hero, hunt, leave } from './kit.js';
+import ravine from '../lands/vatapi.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, lives, health, hero, hunt, leave } from './kit.js';
 import { many, far, begin, know, mapped, ping, near, go, spot, calm, cheer, groves } from './pratap_land.js';
 
 const M = country.marks, at = (name, dx = 0, dy = 0) => spot(M[name][0] + dx, M[name][1] + dy);
@@ -101,5 +102,122 @@ export const narmada = {
     const e = g.task.end;
     if (g.over === 'victory') return ['Harsha turns back', 'His elephants lie on the steep paths, and the greatest king of the north goes home. This river is the border.'];
     return e === 'over' ? ['They are in the south', 'Too many have crossed the river. The villages of the Deccan have nobody left to protect them.'] : e === 'king' ? ['Pulakeshin has fallen', 'Without him every lord of the Deccan makes his own peace with Harsha.'] : ['The passes are open', 'There is nobody left to guard them.'];
+  },
+};
+
+// ================================================================ Vatapi, 642
+// The real ground, docs/places/vatapi.md: the town at the mouth of a ravine between two rocky hills, the lake behind it. What is new here: whoever stands on a hill shoots further, down into the streets;
+// each hill has a way up from the town and another from behind. By day they come, by night you go: a fire on the road sees far, but none burns below the southern hill.
+const V = ravine.marks, here = (name, dx = 0, dy = 0) => spot(V[name][0] + dx, V[name][1] + dy);
+export const HILLS = [{ name: 'the northern hill', top: spot(30.5, 27), back: spot(32, 22.5), foot: here('NorthBack'), r: 6 }, { name: 'the southern hill', top: spot(50, 33.5), back: spot(52, 39), foot: here('SouthFoot'), r: 6 }];
+export const TOWN = spot(32.5, 40), CAMP = here('Camp'), FIRES = [spot(29, 55), spot(33, 64)];
+const DUSK = 350, NIGHT = 150, GRACE = 16, STREETS = 26, FIRESEES = 10;
+// By day. to: 0 the northern hill, 1 the southern hill, 2 the town
+const BLOWS = [
+  { t: 40, send: [[2, { spearman: 10, archer: 5 }]], say: 'The first Pallavas come up the road to the town.' },
+  { t: 112, send: [[1, { swordsman: 9, archer: 4 }], [2, { horseman: 4 }]], say: 'They are going round! Men climb the southern hill from behind.' },
+  { t: 190, send: [[0, { swordsman: 9, archer: 5 }], [2, { horseman: 5 }]], say: 'They marched round by the north, and are climbing the northern hill from behind.' },
+  { t: 268, send: [[2, { elephant: 2, spearman: 6 }], [1, { swordsman: 7, archer: 3 }], [0, { swordsman: 5, archer: 3 }]], say: 'Now they come from all sides at once!' },
+];
+const high = {}, lofty = (type) => (high[type] ||= { ...UNITS[type], name: `${UNITS[type].name}, on the hill`, range: UNITS[type].range * 1.7, los: UNITS[type].los + 4, atk: UNITS[type].atk * 1.4 });
+const sleep = {}, drowsy = (type) => (sleep[type] ||= { ...UNITS[type], name: UNITS[type].hero ? UNITS[type].name : `${UNITS[type].name}, asleep`, los: 1.5, atk: UNITS[type].atk * 0.3, armor: -2 });
+const swift = { ...UNITS.paranjothi, speed: 4.4 }; // warned in time, he is brought behind his army
+const night = (g) => g.time > DUSK;
+
+export const vatapi = {
+  names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', nobuild: true, notrain: true,
+  land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['cart', 29.5, 37.5], ['cow2', 27.5, 35.5], ['haystack', 26.5, 38.5], ['peafan', 39.5, 33.5]] }),
+  story: 'You are <b>Pulakeshin</b>, and you have been king for more than thirty years. You once humbled the Pallavas before Kanchi. Then you marched there again, and three times they threw you back. Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a ravine between two rocky hills, and behind it is the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.',
+  hint: 'Archers on a hill shoot much further. Keep some men on each, and the rest in the town, where they can reach both. After dark, go down from the southern hill to his camp.',
+
+  setup(g) {
+    begin(g, { blow: 0, lost: [0, 0, 0], held: [0, 0], woke: 0, said: 0 });
+    clear(g, (e) => HILLS.some((h) => far(e, h.top) < 4 || far(e, h.back) < 2.5) || far(e, TOWN) < 5 || far(e, CAMP) < 6 || FIRES.some((f) => far(e, f) < 3));
+    for (const [k, x, y] of [['barracks', 28, 35], ['house', 33, 34], ['house', 36, 37], ['storehouse', 27, 40], ['house', 36, 41], ['house', 30, 43], ['house', 34, 44]]) calm(raise(g, k, 0, O + x, O + y));
+    for (const [x, y] of [[29, 22], [30, 22], [33, 22], [34, 22], [49, 39], [50, 39], [53, 39], [54, 39]]) if (g.canPlace(0, 'wall', O + x, O + y, true)) calm(g.addBuilding('wall', 0, O + x, O + y, true)); // the fort on the hills: a wall across each way up from behind, with a gap in it
+    for (const [dx, dy] of [[-3, 1], [2, -3], [3, 2], [-1, 5], [-5, -3]]) { const b = calm(raise(g, 'camp', 1, Math.floor(CAMP.x + dx), Math.floor(CAMP.y + dy))); if (b) b.seen = true; }
+    for (const h of HILLS) { put(g, 'spearman', 0, h.top.x, h.top.y - 2, 7, 4); put(g, 'archer', 0, h.top.x, h.top.y + 1, 7, 4); }
+    const P = put(g, 'pulakeshin', 0, TOWN.x, TOWN.y)[0]; P.umbrella = true;
+    put(g, 'swordsman', 0, TOWN.x - 1, TOWN.y + 3, 12, 6); put(g, 'spearman', 0, TOWN.x - 4, TOWN.y, 6, 3); put(g, 'horseman', 0, TOWN.x + 3, TOWN.y, 6, 3); put(g, 'elephant', 0, TOWN.x - 1, TOWN.y - 3, 2, 2);
+    for (const u of [...put(g, 'guardsman', 1, CAMP.x, CAMP.y - 2, many(g, 6), 3), ...put(g, 'spearman', 1, CAMP.x - 3, CAMP.y + 3, many(g, 8), 4), ...put(g, 'archer', 1, CAMP.x + 2, CAMP.y + 2, many(g, 6), 3)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; }
+    know(g, ravine.open); mapped(g); for (const p of g.players) p.popCap = 90;
+  },
+
+  judge(g) {
+    const T = g.task, P = hero(g, 'pulakeshin', 'Pulakeshin'), dt = g.time - (T.now ?? g.time), dark = night(g); T.now = g.time; mend(g);
+    const foes = soldiers(g, 1), own = soldiers(g, 0), G = foes.find((u) => u.type === 'paranjothi');
+    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'From the hills your archers reach far. Do not go down to the plain by day.'); }
+
+    // whoever is on a hill shoots further; a hill is lost when they have had it alone for a while, and yours again when they are gone from it
+    const spots = [...HILLS, { top: TOWN, r: 7 }];
+    spots.forEach((h, k) => {
+      const we = own.some((u) => far(u, h.top) < h.r), they = foes.some((u) => far(u, h.top) < h.r);
+      T.lost[k] = they && !we ? T.lost[k] + dt : we && !they ? 0 : T.lost[k];
+      if (k < 2) { const h2 = T.lost[k] >= GRACE ? 1 : 0; if (h2 !== T.held[k]) { T.held[k] = h2; say(g, h2 ? `They hold ${h.name}, and shoot down into the streets!` : `${h.name[0].toUpperCase() + h.name.slice(1)} is yours again.`, !!h2); ping(g, h.top); } }
+    });
+    for (const u of g.ents) if (u.type === 'archer' && !u.dead) { const def = HILLS.some((h) => far(u, h.top) < h.r) ? lofty('archer') : UNITS.archer; if (u.def !== def && !(u.def === sleep.archer)) u.def = def; }
+
+    // by day: one blow after another
+    const d = BLOWS[T.blow];
+    if (d && g.time > d.t) {
+      T.blow++; say(g, d.say, true);
+      for (const [to, men] of d.send) { const from = to === 0 ? here('NorthRoad', -4, 0) : to === 1 ? here('SouthFoot', 6, 10) : here('Plain', 0, 6); ping(g, to < 2 ? HILLS[to].foot : from); for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, from.x, from.y, many(g, n), 4)) { u.to = to; u.leg = 0; } }
+    }
+    // the camp by day: the whole army lies behind it, and Paranjothi with it. He comes to the tents after dark
+    const more = (n) => { for (const u of [...put(g, 'swordsman', 1, CAMP.x, CAMP.y + 7, many(g, n), 6), ...put(g, 'archer', 1, CAMP.x, CAMP.y + 10, many(g, 7), 7)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; } };
+    const close = !dark && own.some((u) => far(u, CAMP) < 13);
+    if (close && !T.roused) { T.roused = 1; more(20); say(g, 'By day the whole army stands behind these tents. Back to the hills!', true); }
+    if (close) hunt(g, foes.filter((u) => u.camp));
+    for (const u of foes) {
+      if (u.camp && close) continue;
+      if (u.camp) { if (!dark && far(u, u.post) > 9) g.cmdMove([u], u.post.x, u.post.y, false); else if (!dark && !u.order && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, true); continue; }
+      if (dark) continue;
+      const h = HILLS[u.to]; if (h && !u.leg && far(u, h.foot) < 5) { u.leg = 1; u.order = null; }
+      if (u.order) continue;
+      const to = !h ? TOWN : u.leg ? h.top : h.foot; if (far(u, to) > 3) g.cmdMove([u], to.x, to.y, true); else if (!h) hunt(g, [u]);
+    }
+
+    // night: they go back to their fires, and sleep
+    if (dark && T.said < 2) {
+      T.said = 2; cheer(g, 0.35); if (!T.came) { T.came = 1; for (const u of put(g, 'paranjothi', 1, CAMP.x, CAMP.y)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } } say(g, 'It is dark. The Pallavas go back to their camp. Your men drink from the lake.');
+      for (const f of FIRES) for (const u of [...put(g, 'spearman', 1, f.x, f.y, many(g, 4), 2), ...put(g, 'archer', 1, f.x + 1, f.y + 1, 2, 2)]) { u.watch = 1; u.post = { x: u.x, y: u.y }; }
+      foes.filter((u) => !u.camp).forEach((u, k) => { u.camp = 1; u.post = { x: CAMP.x - 4 + (k % 7) * 1.4, y: CAMP.y - 5 + Math.floor(k / 7) * 1.4 }; u.order = null; g.cmdMove([u], u.post.x, u.post.y, false); });
+    }
+    if (dark && T.said < 3 && g.time > DUSK + 9) { T.said = 3; say(g, 'Two fires watch the road. None burns below the southern hill. Go that way, before it gets light!'); ping(g, HILLS[1].foot); }
+    if (dark && !T.woke) {
+      for (const u of foes) if (u.camp && far(u, u.post) < 3) { if (u.def !== drowsy(u.type)) u.def = drowsy(u.type); } else if (u.camp && !u.order) g.cmdMove([u], u.post.x, u.post.y, false);
+      const seen = g.time > DUSK + 7 && own.some((u) => FIRES.some((f) => far(u, f) < FIRESEES)), hit = own.some((u) => far(u, CAMP) < 9);
+      if (seen) { T.woke = g.time; T.seen = 1; say(g, 'The men at the fire have seen you! The horns wake the whole army, and Paranjothi is brought behind it.', true); more(26); if (G) { G.def = swift; G.post = { x: CAMP.x - 5, y: CAMP.y + 17 }; g.cmdMove([G], G.post.x, G.post.y, false); } } else if (hit) T.woke = g.time + 32;
+      if (hit && !seen) say(g, 'You are among the tents, and nobody is awake!');
+    }
+    if (T.woke && g.time >= T.woke && !T.up) { T.up = 1; if (!T.seen) say(g, 'The camp wakes.', true); for (const u of foes) if (u.def === sleep[u.type]) u.def = UNITS[u.type]; }
+    if (G && G.def === swift && far(G, G.post) < 3) G.def = UNITS.paranjothi;
+    if (T.up) hunt(g, foes.filter((u) => u !== G || !T.seen || (u.def === swift ? far(u, u.post) < 3 : own.some((o) => far(o, u) < 7))));
+
+    const done = (end, over) => { T.end = end; g.over = over; };
+    if (!P) return done('king', 'defeat');
+    if (T.came && T.said > 1 && g.time > DUSK + 2 && (!G || G.fled)) return done('night', 'victory');
+    if (T.lost[2] >= STREETS) return done('town', 'defeat');
+    if (T.held[0] && T.held[1]) return done('hills', 'defeat');
+    if (g.time > DUSK + NIGHT) return done('dawn', 'defeat');
+  },
+
+  night: (g) => Math.max(0, Math.min(1, (g.time - DUSK + 25) / 30, (DUSK + NIGHT + 12 - g.time) / 30)),
+  lights: (g) => (g.time > DUSK - 20 ? [...FIRES.map((f) => ({ x: f.x, y: f.y, r: 4 })), ...g.ents.filter((e) => e.type === 'camp' && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 2.6 })), { x: TOWN.x, y: TOWN.y, r: 4 }] : []),
+  rings: (g) => (night(g) ? (g.task.up ? [] : FIRES.map((f) => ({ x: f.x, y: f.y, r: FIRESEES, bad: true }))) : [...HILLS, { top: TOWN, r: 7 }].map((h, k) => ({ x: h.top.x, y: h.top.y, r: h.r, bad: g.task.lost[k] > 0 }))),
+
+  tasks(g) {
+    const T = g.task, P = mine(g, 0, 'pulakeshin')[0], G = mine(g, 1, 'paranjothi')[0], out = [], left = (k) => clock(Math.max(0, (k > 1 ? STREETS : GRACE) - T.lost[k]));
+    if (T.lost[2] > 0) out.push({ text: `They are in the town: ${left(2)}`, bad: true });
+    if (!night(g)) out.push(`Hold out until dark: ${clock(DUSK - g.time)}`); else out.push(`Drive Paranjothi from his camp${health(G)}`, { text: `Until it gets light: ${clock(DUSK + NIGHT - g.time)}`, bad: true });
+    HILLS.forEach((h, k) => { const name = h.name[0].toUpperCase() + h.name.slice(1); if (T.held[k]) out.push({ text: `${name} is lost. Take it back`, bad: true }); else if (T.lost[k] > 0) out.push({ text: `${name}: nobody of yours is there. ${left(k)}`, bad: true }); else if (!night(g)) out.push(`${name} is yours`); });
+    out.push(`Keep Pulakeshin alive${health(P)}`); return out;
+  },
+
+  truth: '<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how. Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753. Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.',
+  ending(g) {
+    const e = g.task.end;
+    if (g.over === 'victory') return ['Vatapi stands', 'Paranjothi is driven from his own camp in the dark, and his army goes back to the south without him to lead it.'];
+    return e === 'king' ? ['Pulakeshin has fallen', 'More than thirty years he was king. Without him the town cannot hold.'] : e === 'town' ? ['They are in the town', 'The hills still stand, but there is nothing left to guard between them.'] : e === 'hills' ? ['Both hills are lost', 'Their arrows fall into every street. Vatapi cannot be held.'] : ['It gets light', 'In the night new men have come up from the south. The plain is full of them, and the town is shut in.'];
   },
 };
