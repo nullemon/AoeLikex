@@ -97,3 +97,4 @@ CAST=/tmp/introel1 W=960 SAMPLES=40 python3 tools/blender/opening_film.py draw r
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:2
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:1
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:1
+mkdir -p render-out/beasts/draft/buck && SAMPLES=8 DIRS=1,0,7  FR=0,5,9 python3 tools/blender/beasts.py render-out/beasts/draft/buck buck
