@@ -339,6 +339,16 @@ def sprite(rgb, s, shadow, pal):
     return Image.fromarray(out)
 
 
+def plant_file(m, group, name):
+    """The file name of a plant's picture. A plant called like a person (ashoka) gets tree_ before it. Stops when anything else in the manifest already uses the file."""
+    f = ('tree_' if name.split('_')[0] == 'ashoka' else '') + name + '.png'
+    for g, all_ in m.items():
+        for k, e in (all_.items() if isinstance(all_, dict) else ()):
+            if (g, k) == (group, name) or not isinstance(e, dict): continue
+            if f in [e.get('file'), *(e.get('files') or [])]: raise SystemExit(f'{f} belongs to {g}/{k}: nothing installed')
+    return f
+
+
 def manifest(edit):
     import fcntl; k = os.open(SPR, os.O_RDONLY); fcntl.flock(k, fcntl.LOCK_EX)      # several units may be packed at the same time
     p = os.path.join(SPR, 'manifest.json'); m = json.load(open(p)); edit(m); t = '%s.%d' % (p, os.getpid())
