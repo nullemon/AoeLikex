@@ -152,3 +152,4 @@ mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/h
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=408-431@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 W=1200 H=860 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings paper
 mkdir -p render-out/khandait/draft && python3 tools/blender/soldiers.py render-out/khandait/draft khandait:1:test && python3 tools/blender/soldiers.py render-out/khandait/draft khandait:7:test && python3 tools/blender/soldiers.py render-out/khandait/draft look:khandait
+mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:1
