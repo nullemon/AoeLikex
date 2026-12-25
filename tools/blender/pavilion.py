@@ -242,6 +242,7 @@ FOLK = ('villager_idle_0', 'villager_walk_1', 'villager_walk_5', 'villagerw_idle
 MAN = 1.33                                         # scale that makes a figure of the game 1.7 m tall
 
 
+LOWERED = __name__ == '__main__' or bool(os.environ.get('LOWERED'))      # a furled sail lies with its yard along the boat: up on the mast the two make a cross. The film imports this file: LOWERED=1 there, when its river is drawn anew
 def boat(x, y, L, turn, seed, sail=False, tent=False, crew=2, rope=None):
     """A planked river boat: strakes that overlap, ribs, thwarts, a deck of bamboo, oars, jars and bales; a furled or set sail; a rope to the shore."""
     g = random.Random(seed); j = joint(None, (x, y, RIVER + g.uniform(-.05, .05))); j.rotation_euler = (R(g.uniform(-2, 2)), R(g.uniform(-1, 1)), R(turn)); BOATS.append(j); wood, cloth_, straw, ropem = surf_wood(), leafage('sail', '#a89a80', '#a08a68'), simple('straw', '#8f7a4c', .95), simple('rope', '#8a7452', .95); U = np.linspace(-1, 1, 29); B = L * g.uniform(.10, .13)
@@ -266,12 +267,14 @@ def boat(x, y, L, turn, seed, sail=False, tent=False, crew=2, rope=None):
         a0, a1 = -.22 * L, .20 * L; N_, M_ = 14, 12; P = [((a0 + (a1 - a0) * i / N_) , (half(0) + .06) * math.cos(math.pi * k / M_), rim(0) + (1.25 + .05 * math.sin(i * 2.1)) * math.sin(math.pi * k / M_) ** .8) for i in range(N_ + 1) for k in range(M_ + 1)]; mesh(P, [(i * 13 + k, i * 13 + k + 1, i * 13 + k + 14, i * 13 + k + 13) for i in range(N_) for k in range(M_)], straw, j)
         for i in range(0, N_ + 1, 3): tube([(q[0], q[1] * 1.02, q[2] + .02) for q in P[i * 13:i * 13 + 13]], [.03] * 13, wood, j)
     if sail is not False:
-        h = L * .72; m = L * .06; rod((m, 0, 0), (m, 0, h * 1.06), .085, wood, j); [rod((m, 0, h), (u * L, v * half(2 * u), rim(2 * u)), .014, ropem, j) for u, v in ((-.46, 0), (.47, 0), (-.05, 1), (-.05, -1), (.16, 1), (.16, -1))]; rod((m + .12, -L * .24, h * .95), (m + .12, L * .24, h * .95), .06, wood, j)
+        h = L * .72; m = L * .06; rod((m, 0, 0), (m, 0, h * 1.06), .085, wood, j); [rod((m, 0, h), (u * L, v * half(2 * u), rim(2 * u)), .014, ropem, j) for u, v in ((-.46, 0), (.47, 0), (-.05, 1), (-.05, -1), (.16, 1), (.16, -1))]
+        low = LOWERED and not sail; ya, yb = ((m + .12, -L * .24, h * .95), (m + .12, L * .24, h * .95)) if not low else ((-L * .33, .10, rim(-.66) + (.55 if not tent else 1.15)), (L * .15, .22, rim(.30) + (.95 if not tent else 1.45))); rod(ya, yb, .06, wood, j)
         if sail:                                                       # patched cloth, bellied, with seams
             NU, NV = 24, 20; P, K = [], []
             for v in np.linspace(0, 1, NV + 1):
                 for u in np.linspace(0, 1, NU + 1): P.append((m + .12 + L * (.13 * math.sin(math.pi * min(1, v * 1.02)) * (1 - (2 * u - 1) ** 2 * .7) + .006 * math.sin(u * 40 + v * 3) * (1 - v)), (u - .5) * L * (.44 + .10 * (1 - v)), h * (.16 + .79 * v) + .02 * L * (2 * u - 1) ** 2 * (1 - v))); K.append((int(u * 7.99), int(v * 4.99)))
             tones = {}; mesh(P, [(i * (NU + 1) + k, i * (NU + 1) + k + 1, i * (NU + 1) + k + NU + 2, i * (NU + 1) + k + NU + 1) for i in range(NV) for k in range(NU)], cloth_, j, cols=[tuple(q * tones.setdefault(k, g.uniform(.62, 1.02)) for q in (1, .96, .88)) for k in K])
+        elif low: tube([tuple(Vector(yb).lerp(Vector(ya), i / 16) + Vector((0, 0, .10 + .03 * math.sin(i * 1.9)))) for i in range(17)], [.05 + .11 * math.sin(math.pi * i / 16) * (1 + .25 * math.sin(i * 2.7)) for i in range(17)], cloth_, j)
         else: tube([(m + .15, L * (.24 - .48 * i / 16), h * .95 - .16 - .05 * math.sin(i * 1.9)) for i in range(17)], [.05 + .11 * math.sin(math.pi * i / 16) * (1 + .25 * math.sin(i * 2.7)) for i in range(17)], cloth_, j)
     for i in range(crew): u = (-.72, .3, .05, -.35)[i % 4]; q = Vector((u * L / 2, g.uniform(-.2, .2), rim(u) - .1)); q.rotate(j.rotation_euler); bake(g.choice(FOLK), tuple(q + j.location), g.uniform(.98, 1.1) * MAN, g.uniform(-60, 90), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678')))
     if rope:
