@@ -294,3 +294,4 @@ mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pat
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:2
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:1
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:7
+mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:5
