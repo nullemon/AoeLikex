@@ -495,3 +495,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:2
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:5
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:1
+mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:3
