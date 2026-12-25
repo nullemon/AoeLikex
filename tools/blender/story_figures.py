@@ -135,7 +135,7 @@ def canopy(at, H=1.30, r=.62, slant=.10):
     K.make(horse.CLOTH, j); B.make(horse.METAL, j); T.make(horse.CLOTH, j); j.location = at; j.rotation_euler = (0, slant, 0); return j
 
 
-def bearer(i=0, slant=.16, H=1.62, reach_=(.20, -.12, 1.02)):
+def bearer(i=0, slant=.16, H=1.52, reach_=(.20, -.12, 1.02)):
     """The man who walks beside the Rana's horse and holds the umbrella over it."""
     pose = P(foot=1, sp=2, gL=(.13, .06, 0), gR=(-.13, -.06, 0), fR=24, tL=5, tR=8, head=6, armR=1, oR=reach_, vR=(-.4, -.6, -1), armL=1, oL=(reach_[0] - .02, reach_[1] + .05, reach_[2] - .30), vL=(-.3, .4, -1))
     return man('villager', pose, gear='bearer', also=lambda J: canopy((J['handR'].matrix_world @ Vector((0, 0, -.03))), H, slant=slant))

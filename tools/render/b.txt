@@ -1,4 +1,9 @@
-SAMPLES=24 THREADS=4 python3 tools/blender/frieze.py render-out/carve sample:2
+SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:2,march:4
+SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve lintel,lintels,lintelp,lintelps
+mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_2 whole
+mkdir -p render-out/story/box && W=2080 SAMPLES=40 RES=80 THREADS=4 python3 tools/blender/story_box.py render-out/story box frame
+mkdir -p render-out/towermen && for d in 0 1 2 3; do python3 tools/blender/tower_men.py render-out/towermen men:2:$d || exit 1; done
+mkdir -p render-out/towermen && for d in 4 5 6 7; do python3 tools/blender/tower_men.py render-out/towermen men:3:$d || exit 1; done
 python3 tools/blender/rise.py render-out/rise3b gate_x_a3
 python3 tools/blender/rise.py render-out/rise3b gate_y_a3
 python3 tools/blender/rise.py render-out/rise3b elephantpen_a3
@@ -6,6 +11,8 @@ python3 tools/blender/rise.py render-out/rise3b gate_x
 python3 tools/blender/rise.py render-out/rise3b gate_y
 python3 tools/blender/rise.py render-out/rise3b gate_x_a2
 python3 tools/blender/rise.py render-out/rise3b gate_y_a2
+python3 tools/blender/rise.py render-out/rise3b town_a3
+python3 tools/blender/rise.py render-out/rise3b wonder_a3
 python3 tools/blender/pixel_art.py render-out/r horseman:1
 python3 tools/blender/pixel_art.py render-out/r horseman:5
 python3 tools/blender/pixel_art.py render-out/r elephant:0

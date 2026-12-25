@@ -194,7 +194,8 @@ const app = {
     forget('auto'); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
     const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story box first, then the sheet with the numbers
-    after.then(() => { $('screen-end').hidden = this.game !== g; });
+    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; };
+    after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
     this.audio.hush();
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
     g.revealAll(); g.updateFog();

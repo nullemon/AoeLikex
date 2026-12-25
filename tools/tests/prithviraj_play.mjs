@@ -1,7 +1,7 @@
 // The practice players for the campaign of Prithviraj Chauhan, used by prithviraj.mjs and prithviraj_screens.cjs. PLAY[chapter](g, mode, own men) gives orders; ask it every second or so.
 import * as file from '../../js/missions/prithviraj.js';
 const O = 29;
-export const GOOD = { gudapura: ['trust'] }, BAD = { gudapura: ['order', 'alone', 'idle'] };
+export const GOOD = { gudapura: ['trust'], mahoba: ['plan'], tarain2: ['hold'] }, BAD = { gudapura: ['order', 'alone', 'idle'], mahoba: ['greedy', 'proud', 'stay'], tarain2: ['chase', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O }), slant = (s, d) => S((s + d) / 2, (s - d) / 2);
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -34,5 +34,38 @@ export const PLAY = {
     const ele = of(2); if (live.includes(2) && !T.g[2].loyal && far(P, T.g[2]) > 8) { if (!hurt) flee(g, P, T.g[2]); for (const k of live) if (T.g[k].loyal) storm(of(k).filter((u) => u.def.cls !== 'elephant')); return; }
     if (!hurt && live.includes(2) && !T.g[2].loyal) flee(g, P, { x: T.g[2].x + 2, y: T.g[2].y + 2 }); else if (!hurt) { const to = nearest(P, foes); if (to && far(to, P) < 9) march(g, [P], to, 5); else flee(g, P, S(33, 50)); }
     storm([...own, ...all.flatMap(of)]);
+  },
+  mahoba(g, mode, me) {
+    const T = g.task, P = one(g, 'prithviraj'), foes = men(g, 1), acts = file.mahoba.acts(g).map((a) => a.key), act = (k) => acts.includes(k) && file.mahoba.act(g, k);
+    const IN = [[44, -30], [42, -15], [35, 6], [50, 4], [62, 7]], BACK = [[74, 14], [90, 6], [109, 8], [104, -15], [102, -30], [99, -49]];
+    const flock = (row, hit) => { // the whole army from point to point; nobody goes on before most are there
+      const n = T.bot || 0, to = slant(...row[Math.min(n, row.length - 1)]); let here = 0; for (const u of me) if (far(u, to) < 9) here++;
+      if (here > me.length * 0.7 && n < row.length - 1) T.bot = n + 1;
+      for (const u of me) { const f = nearest(u, foes), d = f ? far(f, u) : 99; if (u === P && P.hp < P.maxHp * 0.4 && d < 7) { flee(g, u, { x: u.x * 2 - f.x, y: u.y * 2 - f.y }); continue; } if (d < 8) { if (!u.order || u.order.t === 'move') g.cmdMove([u], f.x, f.y, true); } else if (far(u, to) > 5) send(g, [u], to, hit); }
+    };
+    if (!T.won) {
+      if (mode === 'plan') { act('buy0'); act('take2'); if (T.silver) act('buy2'); } else if (mode === 'greedy') { act('take0'); act('take2'); act('take1'); act('take3'); }
+      if ((T.bot || 0) < 4) { flock(IN, true); return; }
+      // at the edge of the plain: Udal comes by himself; then everybody at Alha
+      const f = nearest(P || me[0] || S(0, 0), foes.filter((u) => u.line === 0 || u.line === 1)); if (P && P.hp < P.maxHp * 0.45) { flee(g, P, slant(48, 4)); }
+      const edge = slant(60, 6); if (!T.u && foes.some((u) => u.line === 0)) { for (const u of me) { const e = nearest(u, foes); if (e && far(e, u) < 9) { if (!u.order || u.order.t === 'move') g.cmdMove([u], e.x, e.y, true); } else send(g, [u], edge); } return; }
+      if (f) march(g, me.filter((u) => !(u === P && P.hp < P.maxHp * 0.45)), f, 1); return;
+    }
+    if (mode === 'stay') return; if (!T.turn) { T.turn = 1; T.bot = 0; }
+    act('back2'); act('back0');
+    flock(mode === 'plan' ? BACK : [[62, 7], [40, 4], [35, 6], [42, -15], [44, -30], [50, -49]], false);
+  },
+  tarain2(g, mode, me) {
+    const T = g.task, P = one(g, 'prithviraj'), foes = men(g, 1), H = slant(105, 0); if (mode === 'idle' || !P) return;
+    if (mode === 'chase') { for (const u of me) { const f = nearest(u, foes); if (f && (!u.order || u.order.t === 'move')) g.cmdMove([u], f.x, f.y, true); } return; }
+    const TENT = [[89, -11], [89, 11], [103, 21], [97, 40], [121, -3], [97, -40], [103, -21]], ID = [0, 1, 3, 5, 6, 4, 2];
+    const next = TENT.findIndex((t, k) => !T.woke[ID[k]]); if (next >= 0 && g.time > 12 && g.time < 60) { flee(g, P, slant(...TENT[next])); for (const u of me) if (u !== P && far(u, H) > 8 && (!u.order || u.order.auto)) flee(g, u, H); return; }
+    if (file.tarain2.acts(g).length && (T.mean < 0.85)) file.tarain2.act(g, 'eat');
+    const M = foes.find((u) => u.type === 'muizz'), weak = P.hp < P.maxHp * 0.5, close = foes.filter((u) => u.fresh && far(u, H) < 17);
+    if (far(P, H) > 4) flee(g, P, H);
+    for (const u of me) { if (u === P) continue;
+      const f = nearest(u, close.length ? close : foes.filter((q) => far(q, H) < 9)); if (f && far(f, u) < 12) { if (!u.order || u.order.t === 'move') g.cmdMove([u], f.x, f.y, true); }
+      else if (T.second && T.mean > 0.4 && M && foes.filter((q) => q.fresh).length < 5) { if (!u.order) g.cmdMove([u], M.x, M.y, true); }
+      else if (far(u, H) > 7 && (!u.order || u.order.t === 'attack' && far(u, H) > 10)) flee(g, u, H); }
   },
 };

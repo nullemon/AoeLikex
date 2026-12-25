@@ -1,3 +1,4 @@
+mkdir -p render-out/towermen && python3 tools/blender/bits.py render-out/towermen arrows
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:0
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_a:1
@@ -8,6 +9,10 @@ mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts 
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:0
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:0
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_c:0
+SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve g_people,g_box,g_dismiss,arch,mapbay,pil,cornice,cornices,joint,joints,ring,rings,mapbays
+mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_1 whole
+mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_4 whole
+mkdir -p render-out/story/box && W=720 SAMPLES=40 RES=90 THREADS=4 python3 tools/blender/story_box.py render-out/story box right
 python3 tools/blender/rise.py render-out/rise3b house_a3
 python3 tools/blender/rise.py render-out/rise3b house2_a3
 python3 tools/blender/rise.py render-out/rise3b house3_a3

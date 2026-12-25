@@ -166,12 +166,13 @@ STONE = {
     2: ('#472d16', '#29170b', '#f3d9a8', '#ae4a22', '#d3a55f', '#35607c', '#86582e', '#bd9150', '#2e1a12', '#8a6434'),       # Nagar: golden sandstone, madder
     3: ('#2b3037', '#131519', '#cfcdc0', '#7c3a38', '#878f95', '#2f6d6c', '#4b545e', '#5a646d', '#141a20', '#525b64'),       # Kila: grey granite, lac
     4: ('#521c12', '#2a0f0a', '#f6dfc0', '#b5452b', '#cf8560', '#2e6474', '#83402a', '#a2442f', '#260d09', '#8a3c28')}       # Shahi: red sandstone, cream
+STONE[5] = ('#3a1c0e', '#2a1007', '#c47f4a', '#c42a18', '#f3e4bd', '#efb43a', '#7a3f1e', '#a87038', '#2a120a', '#8a5a30')      # not stone but life, for the small pictures: skin, red cotton, white cotton, gold
 
 
 def noise(shape, f, seed):
     """Soft unevenness, features about f px; it closes on itself both ways, so that repeating pieces have no seam. pad: see TILE."""
-    ny, nx = shape; px, py = TILE; core = (ny - 2 * py * K, nx - 2 * px * K); g = np.random.default_rng(seed); n = [max(4, int(round(q / (f * K / 4)))) for q in core]
-    a = nd.gaussian_filter(g.standard_normal(n), 2, mode='wrap'); a /= a.std(); y, x = [((np.arange(-p * K, q + p * K) + .5) / q * m - .5) for q, m, p in zip(core, n, (py, px))]
+    ny, nx = shape; px, py = TILE; core = (ny - 2 * py * K, nx - 2 * px * K); g = np.random.default_rng(seed); n = [max(12, int(round(q / (f * K / 4)))) for q in core]
+    a = nd.gaussian_filter(g.standard_normal(n), 2, mode='wrap'); a = (a - a.mean()) / a.std(); y, x = [((np.arange(-p * K, q + p * K) + .5) / q * m - .5) for q, m, p in zip(core, n, (py, px))]
     y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int); v, u = (y - y0)[:, None].astype(np.float32), (x - x0)[None].astype(np.float32); A = a.astype(np.float32); r = lambda j, i: A[np.ix_((y0 + j) % n[0], (x0 + i) % n[1])]
     return (r(0, 0) * (1 - u) + r(0, 1) * u) * (1 - v) + (r(1, 0) * (1 - u) + r(1, 1) * u) * v
 
@@ -186,13 +187,13 @@ def weather(H, wear=1.):
     return H + wear * (.13 * noise(H.shape, .9, 5) + .15 * noise(H.shape, 3.4, 6) + .35 * noise(H.shape, 12, 7) - chip - .7 * pit)
 
 
-def colours(H, P, age, wear=1.):
+def colours(H, P, age, wear=None):
     """Stone and what is left of its paint: worn from the high places, kept in the folds; dust in the hollows, blotches in the stone itself."""
-    pal = np.array([lin(c) for c in STONE[age]], np.float32); C = pal[P]; rel = H - nd.gaussian_filter(H, 2.2 * K); hi = np.clip((rel - .4) / 2.6, 0, 1); lo = np.clip(-rel / 3.5, 0, 1); word = P == WORD
+    wear = (.25 if age == 5 else 1.) if wear is None else wear; pal = np.array([lin(c) for c in STONE[age]], np.float32); C = pal[P]; rel = H - nd.gaussian_filter(H, 2.2 * K); hi = np.clip((rel - .4) / 2.6, 0, 1); lo = np.clip(-rel / 3.5, 0, 1); word = P == WORD
     n1, n2, n3 = noise(H.shape, 9, 21), noise(H.shape, 2.4, 22), noise(H.shape, 1., 23); mix = lambda C, w, to: C * (1 - w[..., None]) + pal[to] * w[..., None]
     paint = (P == COL) | (P == SEC); C = mix(C, wear * paint * np.clip(.55 * hi + .22 * n2 + .13 * n1 - .28, 0, .55), BODY)                       # paint rubbed off
     pale = P == PALE; C = mix(C, wear * pale * np.clip(.20 + .13 * n1 + .09 * n2 - .22 * hi + .5 * lo, 0, .7), BODY)                                  # cream stone, darker in its hollows
-    C = mix(C, ((P == BODY) | (P == ROCK) | (P == FAR)) * np.clip(.38 * hi + .05 * n2, 0, .5), PALE); C = mix(C, (P != INK) * ~word * lo * .42, INK); C = mix(C, (P == INK) * np.clip(.16 + .1 * n2, 0, .4), SHADE)
+    C = mix(C, ((P == BODY) | (P == ROCK) | (P == FAR)) * np.clip(.38 * hi + .05 * n2, 0, .5) * (age != 5), PALE); C = mix(C, (P != INK) * ~word * lo * .42, INK); C = mix(C, (P == INK) * np.clip(.16 + .1 * n2, 0, .4), SHADE)
     return np.clip(C * (1 + wear * np.where(word, .3, 1.) * (.06 * noise(H.shape, 26, 1) + .05 * n2 + .05 * n3))[..., None], 0, 1)
 
 

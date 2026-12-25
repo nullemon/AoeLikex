@@ -112,19 +112,21 @@ class Damp:
         f = np.clip(1 - s.base / (((.09 + .55 * G) if FORT else (.05 + .34 * G)) * (.45 + 1.1 * s.n2) + .001), 0, 1) * (s.base < 5) * s.body; f = sm(f * 1.5) * sm((G + .24 * s.shade + .75 * (.6 * s.n1 + .4 * s.n2) - .62) / .3) * (.62 + .38 * (s.n3 > .45) + .3 * s.joint)
         # grey weather on roofs
         rt = np.stack([s.u * 9, s.z * 1.7, np.full((H, W), 3. + s.seed)], -1)
-        r = s.roof * sm((.40 * s.n1 + .40 * field(rt, 1.) + .20 * s.n3 + .10 * s.shade - ((.70 if AGEN == 1 else .74) - .30 * G)) / .10)
-        lev = lambda x: np.round(np.clip(x, 0, 1) * 3) / 3
+        r = s.roof * sm((.40 * s.n1 + .40 * field(rt, 1.) + .20 * s.n3 + .10 * s.shade - ((.70 if AGEN == 1 else .74) - .30 * G)) / .10); K = 1.
+        if AGEN > 2:          # smooth stone and plaster: thin runs of water down the slope, no patches
+            ft = np.stack([s.u * 21, s.z * 1.1, np.full((H, W), 8. + s.seed)], -1); r = s.roof * sm((.16 * s.n1 + .22 * field(rt, 1.) + .52 * field(ft, 1.) + .10 * s.n3 + .10 * s.shade + .16 * s.joint - (.76 - .27 * G)) / .22); K = .72
+        lev = lambda x, k=3: np.round(np.clip(x, 0, 1) * k) / k
         v = np.clip(L * 1.02, 0, .999)
-        def mix(m, cols, k, dark=1.):
-            nonlocal c; m = (lev(m) * k)[..., None]; t = ramp(cols, np.clip(v * dark, 0, .999)); c = c * (1 - m) + (.72 * t + .28 * c * t / 150) * m
+        def mix(m, cols, k, dark=1., steps=3):
+            nonlocal c; m = (lev(m, steps) * k)[..., None]; t = ramp(cols, np.clip(v * dark, 0, .999)); c = c * (1 - m) + (.72 * t + .28 * c * t / 150) * m
         mix(np.where(s.white, m, 0), GREY, .70, .62); mix(np.where(s.white, 0, m), ALGA, .74, .60); mix(np.where(s.white, f * .7, f), ALGA, .72, .78)
         mix(rain * (G > .3), SOOT, .88, .62)
-        mix(r * (AGEN == 1), GREY, .52, .92); mix(np.where(s.white, r, 0), GREY, .66, .62); mix(np.where(s.white, 0, r) * (AGEN != 1), ALGA, .60, .66)
+        mix(r * (AGEN == 1), GREY, .52, .92); mix(np.where(s.white, r, 0), GREY, .66 * K, .62, 3 if K == 1 else 6); mix(np.where(s.white, 0, r) * (AGEN != 1), ALGA if K == 1 else SOOT * .5 + ALGA * .5, .60 * K, .66 if K == 1 else .8, 3 if K == 1 else 6)
         # moss: in the joints first, then cushions on whatever lies flat, on the roof along its courses
         j_ = s.body & s.joint & (s.clump + .34 * np.exp(-np.minimum(s.base, 5) / .35) + .14 * s.shade - .10 * s.white + .10 * np.exp(-s.d / .12) * s.V > .93 - .46 * G)
         if g > .4: j_ |= np.roll(j_, 1, 0) & s.body & (s.n3 > .62 - .2 * G)
         t = (s.UPW & s.body | s.floor & (s.base > 5)) & (.45 * s.n2 + .35 * s.n3 + .20 * s.n1 + .12 * s.joint - .25 * s.floor - (0 if FORT else .30) * (s.z < .8) > .86 - .33 * G)
-        w = s.roof & (.42 * s.n1 + .30 * s.n2 + .28 * s.n3 + .16 * s.joint + .08 * s.shade > (.93 if AGEN == 1 else .97) - .32 * G)
+        w = s.roof & (.42 * s.n1 + .30 * s.n2 + .28 * s.n3 + (.16 if AGEN < 3 else .30) * s.joint + .08 * s.shade > (.93 if AGEN == 1 else .97 if AGEN == 2 else 1.07) - .32 * G)
         green = j_ | t | w; h = .5 * s.n2 + .5 * s.n3; bump = np.clip((h - np.roll(h, 2, 0)) * 2.2, -.2, .25)          # cushions catch the light above and are dark below
         edge = green & ~np.roll(green, 1, 0); under = green & ~np.roll(green, -1, 0)
         t_ = np.clip(.16 + .62 * L + bump + .10 * edge - .16 * under + .10 * (h - .5), 0, .999); brown = (field(e.p, 2.6, s.seed + 5) + .25 * (s.n3 - .5) > 1.02 - .52 * G) | (green & (s.n2 > .80) & (G > .45)); c = np.where(green[..., None], np.where(brown[..., None], ramp(DRYM, t_), ramp(MOSS, t_)) * .86 + c * .14, c); return c, green
