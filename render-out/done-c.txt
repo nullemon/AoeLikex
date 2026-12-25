@@ -116,3 +116,4 @@ mkdir -p render-out/beasts/draft/sheep_a && SAMPLES=8 DIRS=1,0,7 ANIM=stand,graz
 SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam
 CAST=/tmp/introel3 W=960 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm3 elephant 70
 mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_3 whole
+CAST=/tmp/introflag12 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 12-17
