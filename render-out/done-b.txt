@@ -184,3 +184,4 @@ mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py rende
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust40 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 40-49
 REDO=4 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
 mkdir -p render-out/story2/box && W=2340 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story2 box frame
+python3 tools/blender/pixel_art.py render-out/r warelephant:7
