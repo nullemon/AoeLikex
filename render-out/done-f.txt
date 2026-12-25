@@ -225,3 +225,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms pal
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:5
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bush_1
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms chir_1
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms sapling_3
