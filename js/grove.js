@@ -1,6 +1,6 @@
 // Which picture each tree has, so that a wood looks grown: old trees and thickets inside, young ones and bamboo at the edge, one kind standing together here and another there,
 // and by houses, roads, fields and water the trees that people keep there. Only for the eye: the rules, the tiles and the saves know nothing of it.
-// Pictures: js/trees.js, { name: { kind, size: 'tall'|'mid'|'young'|'low'|'dead'|'log', where: [...], block, left } }; until a kind has one, another stands in for it.
+// Pictures: js/trees.js, { name: { kind, size: 'tall'|'mid'|'young'|'low'|'dead'|'log', where: [...], block, left, rare } }; until a kind has one, another stands in for it.
 import { TREES } from './trees.js';
 
 const OLD = [['sal', 'tall'], ['banyan', 'tall'], ['palmyra', 'tall'], ['mango', 'mid'], ['sal', 'mid'], ['banyan', 'tall'], ['bamboo', 'mid'], ['bamboo', 'young'], ['peepal', 'tall'], ['neem', 'mid'], ['palash', 'mid'], ['date', 'mid'], ['coconut', 'tall'], ['ashoka', 'mid'], ['palash', 'mid']];
@@ -77,7 +77,7 @@ export function grow(map, was, squares, seed) {
   for (const [{ i, j }, wish, zone] of plan) {
     const kind = pool[wish] ? wish : kinds[Math.floor(mix(i, j, seed + 6) * Math.min(4, kinds.length))], p = pool[kind], pics = p.all.slice(0, p.n), S = SIZES[zone] || ANY; let best = pics[0], top = -1;
     for (const k of pics) { // not the same one beside itself, nor right behind itself on the screen
-      let v = (S[FACTS[k].size] ?? 1) * (0.4 + mix(i * 31 + k, j, seed + 7));
+      let v = (S[FACTS[k].size] ?? 1) * (0.4 + mix(i * 31 + k, j, seed + 7)) * (FACTS[k].rare ? 0.45 : 1);
       for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if ((a || b) && map.inside(i + a, j + b) && set[(j + b) * N + i + a] === k + 1) v *= Math.max(Math.abs(a), Math.abs(b)) === 1 ? 0.12 : 0.5;
       if (v > top) { top = v; best = k; }
     }
