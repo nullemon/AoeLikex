@@ -595,3 +595,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:7
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:0
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:6
+mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:4
