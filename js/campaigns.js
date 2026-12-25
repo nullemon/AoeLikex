@@ -79,8 +79,7 @@ CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age:
     { id: 'delhi', title: 'Before Delhi', place: 'Delhi', year: '1737' },
     { id: 'bhopal', title: 'Bhopal', place: 'Madhya Pradesh', year: '1737' },
   ] });
-// Not in the menu yet: shown only at the address ?chandbibi, until she has a figure of her own.
-if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
+CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
   { id: 'ahmednagar', title: 'The Breach', place: 'Maharashtra', year: 'February 1596' },
   { id: 'sonpet', title: 'Sonpet', place: 'Maharashtra', year: 'February 1597' },
 ] });
