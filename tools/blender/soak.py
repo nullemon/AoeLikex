@@ -3,7 +3,7 @@
     python3 tools/blender/soak.py <outdir> <name>       writes <name>_wet.png (laid over the dry picture of the same size), <name>_wet.json, a view
     python3 tools/blender/soak.py <outdir> pack         all of <outdir> -> assets/sprites/wet_<name>.png and assets/sprites/wet.json
 
-The film: dark where stone, thatch and earth have soaked, darkest on what faces the sky; pale where the wet surface mirrors the sky.
+The film: dark where stone, thatch and earth have soaked, darkest on what faces the sky; on thatch pale where the wet surface mirrors the sky, on stone never paler than dry.
 wet.json: name -> { w, h, runs: [[x, y, long, much]...] } in sprite pixels from the foot: where water leaves an edge, how far it falls, how much comes there
 (1 drops, 2 a thread, 3 a spout). js/weather.js draws all this. Run it again for a building whose picture has changed.
 """
@@ -70,6 +70,24 @@ def runs(pz, nz, hit, stone):
     return [(x, y, long, (3 if long > 60 else 2) if stone else (2 if rng.random() < .55 else 1)) for x, y, long, _ in out]
 
 
+def tone(dry, dark, gl, age):
+    """The colour and strength of the film. Thatch takes a pale shine; stone, tile and plaster only get darker: a dull blue sheen where the sky lies on them, and a few glints no lighter than the dry stone (a pale shine there looks like frost)."""
+    h, w = dark.shape; d2 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[np.indices((h, w))[0] % 4, np.indices((h, w))[1] % 4] / 16 - .47
+    if age == 1:
+        dark = np.round(dark * 10 + d2 * .3) / 10; gl = np.clip(np.round(gl * 1.6 * 6 + d2 * .55), 0, 4) / 6      # a few flat steps, as in the sprites
+        al = 1 - (1 - dark) * (1 - gl); return (np.array([20, 24, 34]) * (dark * (1 - gl))[..., None] + np.array([204, 220, 236]) * gl[..., None]) / np.maximum(al, .01)[..., None], al
+    L = dry[..., :3] @ np.array([.3, .59, .11]); al = np.round(np.clip(dark + .06, 0, .58) * 10) / 10; g = gl * 1.6; soft = g.copy()
+    for ax in (0, 1) * 4: soft = (np.roll(soft, 1, ax) + 2 * soft + np.roll(soft, -1, ax)) / 4
+    step = np.clip(np.round(soft * 5), 0, 2) / 2; col = np.array([21, 22, 30]) + np.array([42, 45, 50]) * step[..., None]
+    pale = L * (1 - al) + col @ np.array([.3, .59, .11]) * al > .80 * L; col[pale] = (21, 22, 30); al[L < 26] = 0      # joints and shadows stay as they are
+    rng = np.random.default_rng(h * 7 + w); soft = soft + rng.random((h, w)) * .02; near = soft.copy()      # one highest place even where the shine is level
+    for dy in range(-4, 5):
+        for dx in range(-5, 6): near = np.maximum(near, np.roll(soft, (dy, dx), (0, 1)))
+    spot = (soft >= near) & (soft > .26) & (L > 70) & (rng.random((h, w)) < .40); spot |= np.roll(spot, 1, 1) & (L > 70)      # two pixels side by side, few and unevenly strewn
+    col[spot] = np.minimum(L * .86, 180)[spot, None] * np.array([.96, 1., 1.10]); al[spot] = .7
+    return col, al
+
+
 def make():
     import walls, wonders, houses, bld_hall, bld_military, bld_animals, age2, age3
     T = {'house': dict(fn=houses.house, size=2, up=170, side=120), 'house2': dict(fn=houses.house2, size=2, up=170, side=110), 'house3': dict(fn=houses.house3, size=2, up=170, side=130), 'town': dict(fn=bld_hall.town, size=4, up=260, side=240), 'tower': dict(fn=bld_hall.tower, size=2, up=240, side=230),
@@ -89,9 +107,7 @@ def make():
     m = film(); s.cycles.max_bounces = 1; s.cycles.glossy_bounces = 1; G = cut(expose(m, W, H, int(os.environ.get('SAMPLES', 12)))); shine = G[..., 0]
     solid = dry[..., 3] > 250; L = dry[..., :3] @ np.array([.3, .59, .11]) / 255
     sky = np.clip((nz - .15) / .6, 0, 1); dark = .30 + .20 * sky; gl = (.62 if age == 1 else .85 if age == 2 else 1) * np.clip(shine - .36, 0, 1) * (.35 + .65 * sky) * (.40 + 1.5 * L)      # what is dark in the picture lies in a hollow
-    d2 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[np.indices((h, w))[0] % 4, np.indices((h, w))[1] % 4] / 16 - .47
-    dark = np.round(dark * 10 + d2 * .3) / 10; gl = np.clip(np.round(gl * 1.6 * 6 + d2 * .55), 0, 4) / 6      # a few flat steps, as in the sprites
-    al = 1 - (1 - dark) * (1 - gl); col = (np.array([20, 24, 34]) * (dark * (1 - gl))[..., None] + np.array([204, 220, 236]) * gl[..., None]) / np.maximum(al, .01)[..., None]
+    col, al = tone(dry, dark, gl, 2 if WHAT.startswith('gate') else age)
     out = np.zeros((h, w, 4), np.uint8); out[solid, :3] = np.round(col[solid] / 8) * 8; out[solid, 3] = np.round(al[solid] * 255); team = team_of(dry[..., :3].astype(float)) & solid; out[team] = (20, 24, 34, 56)
     im = Image.fromarray(out); save_png(im, os.path.join(OUT, WHAT + '_wet.png'))
     R_ = runs(pz, nz, hit & ~team_of(dry[..., :3].astype(float)), age > 2 or WHAT.startswith(('gate', 'wonder'))) if match > .6 else []
