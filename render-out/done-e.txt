@@ -167,3 +167,4 @@ mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur bab
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:7
 mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:1
