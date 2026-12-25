@@ -32,3 +32,4 @@ mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/r
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:5
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:1
 mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:3
+mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:0
