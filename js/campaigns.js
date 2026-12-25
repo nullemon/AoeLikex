@@ -19,7 +19,7 @@ export const CAMPAIGNS = [
     { id: 'tarain', title: 'First Tarain', place: 'Haryana', year: '1191 CE' },
     { id: 'tarain2', title: 'Second Tarain', place: 'Haryana', year: '1192 CE' },
   ] },
-  { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 4, flag: 'mewar', face: 'unit:rajput', chapters: [
+  { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'chittor', title: 'Chittor', place: 'Rajasthan', year: 'winter 1567', part: 'The Pass' },
     { id: 'haldighati', title: 'Haldighati', place: 'Rajasthan', year: '18 June 1576' },
     { id: 'gogunda', title: 'Gogunda', place: 'Rajasthan', year: 'summer 1576' },
