@@ -158,14 +158,20 @@ mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py rend
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:2
 mkdir -p render-out/story5 && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story5 chittor_2 whole
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 actor:birds:0-7
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust60 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 60-69
 mkdir -p render-out/story3/box && W=2340 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story3 box frame
 mkdir -p render-out/story3/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story3 box inner
-mkdir -p render-out/introfilm12 && CAST=/tmp/introdust60 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 60-69
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:1
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:3
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:6
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_b:0
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_b:4
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_b:2
 mkdir -p render-out/story4 && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story4 chittor_1 whole
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust90 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 90-99
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:0
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 boards
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:0
@@ -221,17 +227,11 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 python3 tools/blender/pixel_art.py render-out/r companion:3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_c:5
 python3 tools/blender/pixel_art.py render-out/r companion:6
-mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:1
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:1
-mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:3
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:4
-mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:6
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:7
-mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_b:0
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:2
-mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_b:4
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
-mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_b:2
 python3 tools/blender/pixel_art.py render-out/r prithviraj:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 dog:7
 python3 tools/blender/pixel_art.py render-out/r prithviraj:4
