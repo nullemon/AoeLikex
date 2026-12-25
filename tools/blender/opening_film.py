@@ -145,7 +145,7 @@ def hide_mat(paint=None):
     d = n.f('MULTIPLY', dust, n.map(n.noise(r, 4.5, 5, .68), .30, .66)); base = n.mix(d, base, '#a48661'); base = n.mix(n.f('MULTIPLY', mud, n.map(fine, .35, .6, .3, .9)), base, '#8c7050'); wet = n.f('MULTIPLY', n.attr('wet', False), n.map(n.noise(n.v('MULTIPLY', r, (30., 30., 5.)), 1., 4), .30, .55)); base = n.mix(n.f('MULTIPLY', wet, .82), base, '#1f1814')
     if paint:      # chalk and earth colours, put on by hand, worn on the creases
         x = n.node('SeparateXYZ', r).node.outputs; q = n.N.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(paint, check_existing=True); q.image.alpha_mode = 'CHANNEL_PACKED'; q.extension = 'CLIP'; q.interpolation = 'Cubic'; n.L.new(n.node('CombineXYZ', n.map(x[0], PAINT[0], PAINT[1]), n.map(x[2], PAINT[2], PAINT[3])), q.inputs[0]); worn = n.f('MULTIPLY', n.f('MULTIPLY', q.outputs[1], n.attr('head', False)), n.f('MULTIPLY', n.map(B, 0, .8, .35, 1.), n.map(n.noise(r, 26., 5, .7), .38, .58, .05, .88))); base = n.mix(worn, base, q.outputs[0])
-    return n.set(Base_Color=base, Roughness=n.f('SUBTRACT', n.map(d, 0, 1, .62, .95), n.f('MULTIPLY', wet, .28)), Normal=bump, Sheen_Weight=.10, Sheen_Roughness=.5, Specular_IOR_Level=.35)
+    return n.set(Base_Color=base, Roughness=n.f('SUBTRACT', n.map(d, 0, 1, .62, .95), n.f('MULTIPLY', wet, .40)), Coat_Weight=n.f('MULTIPLY', wet, .75), Coat_Roughness=.14, Normal=bump, Sheen_Weight=.10, Sheen_Roughness=.5, Specular_IOR_Level=.35)
 
 
 def brow_art(path, d=1100, seed=9):
@@ -172,7 +172,7 @@ def brow_art(path, d=1100, seed=9):
 def ear_mat():
     """Thin skin: the sun shines through its edge, veins and torn places show."""
     n = Mat('ear'); r = n.attr('rest'); e = n.attr('edge', False); fine = n.noise(r, 14., 5, .62); b = n.cracks(n.v('ADD', r, n.v('SCALE', n.noise(r, 9., 2, out=1), .05)), 34.); base = n.mix(n.map(fine, .35, .7), '#554a42', '#76695e'); base = n.mix(n.f('MULTIPLY', n.map(e, .45, 1.), n.map(n.noise(r, 11., 5, .7), .44, .62, 0, .8)), base, '#a98577'); base = n.v('SCALE', base, n.map(b, 0, .10, .65, 1)); vn = n.v('MULTIPLY', n.v('ADD', n.attr('sheet'), n.v('SCALE', n.noise(r, 7., 3, out=1), .16)), (9., 2.2, 1.)); ve = n.map(n.f('ABSOLUTE', n.f('SUBTRACT', n.noise(vn, 1.5, 2, .5), .5)), 0, .055, 1, 0, 'SMOOTHSTEP'); ve = n.f('MULTIPLY', ve, n.map(e, .05, .9, 1., .25)); fre = n.f('MULTIPLY', n.map(e, .30, .85), n.map(n.noise(r, 38., 4, .62), .50, .62)); base = n.mix(n.f('MULTIPLY', fre, .50), base, '#c0958a'); bump = n.bump(n.f('ADD', n.f('MULTIPLY', ve, .006), n.f('ADD', n.f('MULTIPLY', n.map(b, 0, .12), .003), n.f('MULTIPLY', fine, .010))), 1., .8)
-    p = n.set(Base_Color=base, Roughness=.7, Normal=bump, Specular_IOR_Level=.3); t = n.node('BsdfTranslucent', n.mix(ve, '#a8452a', '#5a1c12'), bump); m = n.N.new('ShaderNodeMixShader'); n.put(n.map(e, 0, 1, .10, .42), m.inputs[0]); n.L.new(n.b.outputs[0], m.inputs[1]); n.L.new(t, m.inputs[2]); n.L.new(m.outputs[0], n.o.inputs[0]); return p
+    p = n.set(Base_Color=base, Roughness=.7, Normal=bump, Specular_IOR_Level=.3); t = n.node('BsdfTranslucent', n.mix(ve, '#c0603c', '#6a2416'), bump); m = n.N.new('ShaderNodeMixShader'); n.put(n.map(e, 0, 1, .26, .62), m.inputs[0]); n.L.new(n.b.outputs[0], m.inputs[1]); n.L.new(t, m.inputs[2]); n.L.new(m.outputs[0], n.o.inputs[0]); return p
 
 
 def ivory_mat():
@@ -276,7 +276,7 @@ class Tusker:
         from scipy.interpolate import LinearNDInterpolator
         S = s.bull.S; V = S['V']; e = hp(EYE[0], EYE[1] * sd, EYE[2]); i = (np.hypot(V[:, 0] - e[0], V[:, 2] - e[2]) < .24) & (V[:, 1] * sd > .10) & (S['N'][:, 1] * sd > .05); f = LinearNDInterpolator(V[i][:, [0, 2]], V[i][:, 1] * sd); y0 = float(f(e[0], e[2])); R0 = .043; c = V3(e[0], sd * (y0 - .029), e[2]); P, F = ball((0, 0, 0), R0, 40); s.rigid(flat_mesh('eye', P + c, F, eye_mat(), dict(ir=np.arccos(np.clip((P @ V3(.16, sd * .97, -.10)) / R0 / 1.0, -1, 1)), rest=P)), 'head'); n, m = 26, 72; P = np.zeros((n, m, 3)); fo = np.zeros((n, m))
         for j in range(m):
-            a = 2 * math.pi * j / m; ca, sa = math.cos(a), math.sin(a); ri = np.array((.0385 * ca, (.0185 if sa > 0 else .0125) * np.sign(sa) * abs(sa) ** 1.25 - .004 * ca)); ro = np.array((.150 * ca, .125 * sa))
+            a = 2 * math.pi * j / m; ca, sa = math.cos(a), math.sin(a); ri = np.array((.0385 * ca, (.0225 if sa > 0 else .0135) * np.sign(sa) * abs(sa) ** 1.25 - .004 * ca)); ro = np.array((.150 * ca, .125 * sa))
             for k in range(n):
                 u = k / (n - 1); p = ri + (ro - ri) * u ** 1.25; d = np.hypot(*p); ys = f(e[0] + p[0], e[2] + p[1]); ys = y0 if np.isnan(ys) else float(ys); on = (y0 - .029) + math.sqrt(max((R0 + .0035) ** 2 - min(d, R0) ** 2, 0)); rim = .0055 * math.sin(math.pi * min(u / .13, 1)); w = float(smooth((u - .10) / .42)); wr = math.cos(2 * math.pi * (u * 6.5 + .35 * math.sin(3 * a) + .5 * speck(np.array([[ca * 1.2, sa * 1.2, u]]), 3.)[0])); am = .0042 * math.sin(math.pi * min(max(u - .10, 0) / .9, 1)); P[k, j] = (e[0] + p[0], sd * (max(on, ys + .002) * (1 - w) + (ys + .0035 - .011 * float(smooth((u - .82) / .18))) * w + rim + am * wr + .005 * math.exp(-((u - .32) / .14) ** 2) * (1 if sa > .2 else .4)), e[2] + p[1]); fo[k, j] = max(0, -wr) * am / .0042
         q = np.arange(n * m).reshape(n, m); F = np.stack([q[:-1], q[1:], np.roll(q, -1, 1)[1:], np.roll(q, -1, 1)[:-1]], -1).reshape(-1, 4); F = F if sd < 0 else F[:, ::-1]; P = P.reshape(-1, 3); u = np.repeat(np.linspace(0, 1, n), m); z = 0 * u; o = flat_mesh('lids', P, F, art, dict(rest=P, fold=fo.ravel() * .8 + .8 * np.exp(-u / .03), dust=.10 + .1 * u, pale=.25 * (1 - u), mud=z, head=z + 1, wet=.55 * np.exp(-(u / .05)))); s.sub(o, 1, 1); s.rigid(o, 'head'); g = np.random.RandomState(5 + (sd > 0)); L = []
@@ -357,7 +357,7 @@ def pipe(c, r, seg):
 def ball(c, r, seg):
     m = seg // 2; t, a = np.meshgrid(np.linspace(.02, math.pi - .02, m + 1), np.arange(seg) * 2 * math.pi / seg, indexing='ij'); P = np.stack([np.sin(t) * np.cos(a), np.sin(t) * np.sin(a), np.cos(t)], -1) * r + np.asarray(c); i, j = np.meshgrid(np.arange(m), np.arange(seg), indexing='ij'); k = (j + 1) % seg; return P.reshape(-1, 3), np.stack([i * seg + j, (i + 1) * seg + j, (i + 1) * seg + k, i * seg + k], -1).reshape(-1, 4)
 def eye_mat():
-    n = Mat('eye'); a = n.attr('ir', False); r = n.attr('rest'); g = n.noise(n.v('MULTIPLY', r, (260., 60., 260.)), 1., 3); iris = n.mix(n.map(g, .35, .65), '#8a4a14', '#c07a28'); iris = n.mix(n.map(a, .50, .66), iris, '#2a1408'); c = n.mix(n.map(a, .25, .29), '#030202', iris); c = n.mix(n.map(a, .66, .74), c, '#4a382c'); return n.set(Base_Color=c, Roughness=.12, Coat_Weight=1., Coat_Roughness=.015)
+    n = Mat('eye'); a = n.attr('ir', False); r = n.attr('rest'); g = n.noise(n.v('MULTIPLY', r, (260., 60., 260.)), 1., 3); iris = n.mix(n.map(g, .35, .65), '#8a4a14', '#c07a28'); iris = n.mix(n.map(a, .50, .66), iris, '#2a1408'); c = n.mix(n.map(a, .25, .29), '#030202', iris); c = n.mix(n.map(a, .66, .74), c, '#4a382c'); return n.set(Base_Color=c, Roughness=.06, Coat_Weight=1., Coat_Roughness=.01)
 def rope_mat():
     n = Mat('rope'); r = n.attr('rest'); x = n.node('SeparateXYZ', r); y = x.node.outputs[1]; t = n.f('ABSOLUTE', n.f('SINE', n.f('ADD', n.f('MULTIPLY', x, 62.), n.f('MULTIPLY', y, 2 * math.pi)))); g = n.noise(r, 40., 3); return n.set(Base_Color=n.mix(n.map(t, 0, .7), '#3a2a18', n.mix(g, '#94774a', '#6f5534')), Roughness=.95, Normal=n.bump(t, .006, 1.))
 def pad_mat():
@@ -716,10 +716,34 @@ def draw_horses(frames):
         t0 = time.time(); t = f / FPS; [o.to(f) for o in T]; [m.to(q[f] + r.tip(f) - [0, 0, r.pole], q[f + 1] + r.tip(f + 1) - [0, 0, r.pole]) for r, m, q in fl]; gr.to(t); q = os.path.join(tmp, 'h%d.vdb' % f); du.to(t, q); a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = 9.2; s.frame_set(1); s.cycles.seed = f; s.render.filepath = p + '.part.png'; shoot(p); os.remove(q); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
 
 
+def draw_title(frames):
+    """The carved wall: a cloud's shadow leaves it, the morning sun runs over the relief, dust drifts by, the camera comes to rest."""
+    import bpy, time, tempfile, opening_wall as WA
+    tmp = tempfile.mkdtemp(); s, cam = scene(sun=(212., 34.), exposure=float(os.environ.get('EXPOSURE', -.35)), power=9.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, True, 1.6; sun = bpy.data.objects['sun']; sun.data.angle = R(1.6)
+    h, c = WA.heights(); ny, nx = h.shape; u = WA.W / 100 / nx; yy, xx = np.mgrid[0:ny, 0:nx]; V = np.stack([(xx + .5) * u - WA.W / 200, -h * 1.15, (ny - yy - .5) * u], -1).reshape(-1, 3); i = np.arange(ny * nx).reshape(ny, nx); F = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4)
+    m = Mat('stone'); r = m.attr('rest'); g_ = m.noise(r, 90., 4, .6); flat_mesh('wall', V, F, m.set(Base_Color=m.attr('col'), Roughness=.86, Specular_IOR_Level=.22, Normal=m.bump(g_, .35, .004)), {'rest': V}, {'col': c.reshape(-1, 3)}); del V, F, xx, yy, h, c
+    # the edge of the shadow: as uneven as the edge of a cloud
+    g = np.random.RandomState(4); v = np.linspace(-9, 9, 240); e = sum(a * np.sin(f * v + p) for a, f, p in ((.35, .7, 1), (.20, 1.9, 2), (.10, 4.3, 5), (.05, 9.7, 3))); curtain = flat_mesh('shade', np.r_[np.stack([e, v, 0 * v], 1), np.stack([0 * v + 40, v, 0 * v], 1)], [(k, k + 240, k + 241, k + 1) for k in range(239)], Mat('shade').m); curtain.visible_camera = False
+    ease = lambda t, a, b: (lambda q: q * q * q * (q * (6 * q - 15) + 10))(min(1, max(0, (t - a) / (b - a))))
+    def light(t):
+        q = ease(t, -.6, 3.4); az, el = R(190 + 34 * q), R(24 + 12 * q); d = V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)); x = np.cross((0, 0, 1), d); x /= np.linalg.norm(x); x = x if x[0] > 0 else -x; y = np.cross(d, x); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x, y, d, V3(-4.6 + 10.5 * ease(t, -.75, 2.5), 0, 2.0) + 30 * d; return look(d, (0, 0, 0)), M
+    def eye(t): q = ease(t, -2.6, 3.5); return look(V3(-.22 * (1 - q), -10.6 + .75 * q, 1.86 + .13 * q) + by_hand(t, 21, .012) * (1 - ease(t, 1.5, 3.5)), V3(-.08 * (1 - q), 0, 2.025))
+    wind = OC.Wind((1.9, .05, .42), .5, 9); P = [(g.uniform(-3.5, 1.6), g.uniform(-6.5, 1.5), g.uniform(-2.2, -.5), g.uniform(.5, 1.2), 1.4) for _ in range(46)]; du = Dust(P, wind, ((-5.5, -3.4, -.3), (5.5, .1, 4.6)), cell=.07, seed=12, grains=420, dens=.34, grow=1.7, tint='#d8b48c'); cam.data.lens = 52.5; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 9.8
+    # single grains that catch the sun
+    n = 420; Q = np.stack([g.uniform(-5.5, 4.5, n), -g.uniform(.25, 6.5, n) ** 1., g.uniform(-.4, 4.4, n)], 1); sp = g.uniform(.10, .55, n); ph = g.uniform(0, 6.28, (n, 3)); rad = .0022 * g.gamma(4., .25, n)[:, None, None]; O = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float); OF = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
+    def motes(t): x = Q + sp[:, None] * t * [1, .04, .16] * (.35 + .65 * math.exp(-max(t, 0) / 3.)) + .10 * np.sin(ph + t * V3(.9, .7, 1.1)); return (x[:, None] + O * rad).reshape(-1, 3)
+    mm = Mat('mote'); mv = Mover(flat_mesh('motes', motes(0), np.concatenate([np.array(OF) + 6 * k for k in range(n)]), mm.set(Base_Color=(.9, .74, .52, 1), Roughness=.6))); d = os.path.join(OUT, 'title'); os.makedirs(d, exist_ok=True)
+    for f in frames:
+        p = os.path.join(d, '%04d.png' % f)
+        if os.path.exists(p): continue
+        t0 = time.time(); t = f / FPS; a, b = light(t), light(t + 1 / FPS); rail(sun, (a[0], b[0])); rail(curtain, (a[1], b[1])); mv.to(motes(t), motes(t + 1 / FPS)); q = os.path.join(tmp, 't%d.vdb' % f); du.to(t, q); rail(cam, (eye(t), eye(t + 1 / FPS))); s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); os.remove(q); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
+
+
 def draw(what, frames):
     import bpy, time, tempfile
     if what == 'flag': return draw_flag(frames)
     if what == 'horses': return draw_horses(frames)
+    if what == 'title': return draw_title(frames)
     import opening_army as OA, opening_land as LA
     tmp = tempfile.mkdtemp(); rec = unpack_bull(what); rug, art = os.path.join(CAST, 'rug.png'), os.path.join(CAST, 'brow.png'); sun = (64., 10.); rich = not os.environ.get('LEAN')
     if not os.path.exists(rug): rug_art(rug)
