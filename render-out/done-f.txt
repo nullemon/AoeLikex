@@ -190,3 +190,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 CAST=/tmp/gate25b_a W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 130,60
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 64-71
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:5
+CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 46-49
