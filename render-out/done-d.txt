@@ -282,3 +282,4 @@ mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pat
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:7
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:4
