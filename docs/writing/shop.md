@@ -10,11 +10,11 @@ Lead the kings, queens and captains of Indian history. Raise a village, gather r
 
 It is night on the river Jhelum, and Alexander is on the other bank. You are King Porus. Your elephants are waiting.
 
-**Age of India** is a real-time strategy game about the history of India. You begin with a few villagers and a hall of timber and thatch. They plant rice, cut wood, break stone and dig iron. You build houses, storehouses, a market and a rampart, and you train an army.
+**Age of India** is a real-time strategy game about the history of India. You begin with a few villagers and a hall of timber and thatch. They plant rice, cut wood, break stone and dig iron. You build houses, storehouses, a market and a strong wall, and you train an army.
 
 Your realm grows through four ages. In the **Gram Age** you build with mud, bamboo and timber. The **Nagar Age** brings brick, pillared halls and great towns. The **Kila Age** raises walls of granite and sandstone. The **Shahi Age** has domes, arches and the first cannon. Each age has its own buildings and its own soldiers.
 
-In the campaigns you stand where the people of history stood. Hold the river as Porus. March on Kalinga as Ashoka, and learn what the victory cost. Face the horsemen of Ghor as Prithviraj. Follow Maharana Pratap of Mewar from the siege of Chittor, over the pass of Haldighati, to the last hunt in the hills.
+In the campaigns you stand where the people of history stood. Hold the river as King Porus. March on Kalinga as Samrat Ashoka, and learn what the victory cost. Face the horsemen of Ghor as Prithviraj Chauhan. Follow Maharana Pratap of Mewar from the siege of Chittor, over the pass of Haldighati, to the last hunt in the hills.
 
 No two chapters play alike. In one you close a broken wall by night. In another you starve an army out of a town without a single attack on it. In a third you must reach every beacon before it burns.
 
@@ -25,7 +25,7 @@ Build with care. Choose your ground. Then read the true story, and see how it co
 ## Ten feature lines
 
 1. Four ages, from villages of mud and bamboo to palaces of red sandstone, each with its own set of buildings.
-2. Four legends to play: Porus, Ashoka, Prithviraj Chauhan and Maharana Pratap.
+2. Legends to play: King Porus, Samrat Ashoka, Prithviraj Chauhan, Maharana Pratap and many more.
 3. The complete campaign of Maharana Pratap in seven chapters, from Chittor to the last hunt.
 4. After every chapter, an honest account of what really happened and of what is still in doubt.
 5. Chapters with their own ideas: repair a wall by night, cut off supply carts, move a hidden camp, silence the beacons.
@@ -37,9 +37,9 @@ Build with care. Choose your ground. Then read the true story, and see how it co
 
 ## Lines for later
 
-- **[not finished]** The campaign of Shivaji in eighteen chapters, from Purandar to the last ride.
-- **[not finished]** More legends: Hammira, Rana Sanga, Rani Durgavati, Chand Bibi, Lachit Borphukan, Bajirao and Marthanda Varma.
-- **[not finished]** The full campaign of Prithviraj. Only the First Battle of Tarain is made; three more chapters are planned.
+- **[not finished]** The campaign of Chhatrapati Shivaji Maharaj in eighteen chapters, from Purandar to the last ride.
+- **[not finished]** More legends: Hammir Dev Chauhan, Maharana Sanga, Rani Durgavati, Sultana Chand Bibi, Lachit Borphukan, Peshwa Bajirao and Maharaja Marthanda Varma.
+- **[not finished]** The full campaign of Prithviraj Chauhan. Only the First Battle of Tarain is made; three more chapters are planned.
 - **[not finished]** River and sea battles. Boats are not in the game yet.
 - **[not finished]** The Chronicle, a small reference book inside the game with a page for every soldier, building and hero.
 - **[not finished]** The game in Hindi. A list of the texts exists; it is not built in and no Hindi speaker has checked it.
