@@ -242,3 +242,4 @@ CAST=/tmp/introrivf07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py d
 mkdir -p render-out/story_small2 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small2 kalinga_3 whole
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:2 python3 tools/blender/pavilion.py render-out/start2 near:frame,cloth,lamp,table
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:0-1/192 python3 tools/blender/credits.py render-out/start2 steps
+CAST=/tmp/introrivf13 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 104-111
