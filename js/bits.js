@@ -38,6 +38,17 @@ export class Bits {
     if (!i) { i = all[name] = new Image(); i.src = 'assets/ui/' + name + (name.includes('.') ? '' : '.png'); }
     return i.complete && i.width ? i : null;
   }
+  // A small picture that stands over a place of a battle, such as the sheaf over a village. grey: the same without its colour.
+  sign(ctx, name, x, y, size, grey) {
+    const key = name + '|grey'; let img = this.art(name); if (!img) return;
+    if (grey && !this.arts[key]) {
+      const c = (this.arts[key] = document.createElement('canvas')), w = (c.width = img.width), h = (c.height = img.height), k = c.getContext('2d'); k.drawImage(img, 0, 0); const d = k.getImageData(0, 0, w, h), q = d.data;
+      for (let i = 0; i < q.length; i += 4) q[i] = q[i + 1] = q[i + 2] = (q[i] * 0.3 + q[i + 1] * 0.5 + q[i + 2] * 0.1) * 0.62;
+      k.putImageData(d, 0, 0);
+    }
+    if (grey) img = this.arts[key];
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(img, x - size / 2, y - size, size, size); ctx.restore();
+  }
   cell(name, n) { const [sx, sy, sw, sh, ax, ay] = this.cells[name][n]; return { img: this.field[name] ? this.marks : this.img, sx, sy, sw, sh, ax, ay, pixel: 2 }; }
   // Pictures that point along one of the eight directions of the map. count: frames of each.
   facing(name, d, i = 0, count = 1) {
