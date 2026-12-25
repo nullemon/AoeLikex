@@ -264,19 +264,19 @@
   "key": "fa6a75fc74c9"
  },
  "chakan_story": {
-  "s": 39.71,
+  "s": 39.19,
   "at": [
    0.04,
-   6.27,
-   15.38,
-   22.68,
-   25.96,
-   28.52,
-   33.36,
-   36.52
+   6.63,
+   14.89,
+   22.14,
+   25.45,
+   28.39,
+   33.22,
+   36.35
   ],
   "say": [
-   "While Shivaji is shut in at Panhala, a second enemy has come from the north.",
+   "While Shivaji Maharaj is shut in at Panhala, a second enemy has come from the north.",
    "Shaista Khan, the uncle of the emperor Aurangzeb and an experienced governor, holds Pune with a great army.",
    "On his road lies Chakan: a small fort on flat ground, with a ditch, a wall and you.",
    "You are Firangoji Narsala.",
@@ -285,21 +285,21 @@
    "Nobody expects you to win.",
    "Hold out for as many days as you can."
   ],
-  "key": "4b01c9d7de4e"
+  "key": "4c8d7552c75f"
  },
  "chakan_truth": {
-  "s": 72.54,
+  "s": 65.33,
   "at": [
    0.04,
-   4.23,
-   12.26,
-   15.68,
-   21.8,
-   34.55,
-   43.24,
-   52.47,
-   59.93,
-   65.76
+   3.71,
+   10.78,
+   14.03,
+   19.4,
+   29.68,
+   36.97,
+   45.83,
+   52.86,
+   58.14
   ],
   "say": [
    "What happened at Chakan in sixteen sixty.",
@@ -311,9 +311,9 @@
    "Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined.",
    "Digging against the mine and the second wall are ours, taken from other sieges of those centuries.",
    "Rajput princes such as Bhao Singh Hada fought on the Mughal side.",
-   "Shaista Khan settled in Pune after that, in the house where Shivaji had grown up."
+   "Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up."
   ],
-  "key": "c171be16ae10"
+  "key": "352c7d1acdea"
  },
  "chittor_1": {
   "s": 31.2,
@@ -1752,16 +1752,16 @@
   "key": "f70bfa6b4dca"
  },
  "kolhapur_story": {
-  "s": 40.78,
+  "s": 38.33,
   "at": [
    0.04,
-   4.38,
-   10.91,
-   14.28,
-   23.67,
-   27.18,
-   30.84,
-   34.76
+   4.21,
+   10.43,
+   13.74,
+   21.83,
+   25.59,
+   29.38,
+   33.12
   ],
   "say": [
    "Seven weeks ago Afzal Khan stood at your door.",
@@ -1773,27 +1773,27 @@
    "Leave the centre with its elephants alone.",
    "Ride round the wings and strike them from the side, and the centre will look behind it."
   ],
-  "key": "2dd77de26674"
+  "key": "f5af7391d3bf"
  },
  "kolhapur_truth": {
-  "s": 67.33,
+  "s": 62.36,
   "at": [
    0.04,
-   5.6,
-   12.96,
-   17.66,
-   32.16,
-   42.88,
-   46.61,
-   54.8,
-   60.69,
-   63.91
+   4.67,
+   12.89,
+   17.52,
+   29.95,
+   39.9,
+   43.43,
+   50.84,
+   56.2,
+   59.39
   ],
   "say": [
    "What happened on the twenty-eighth of December sixteen fifty-nine.",
-   "only weeks after Pratapgad, Shivaji beat a second army of Bijapur near Kolhapur.",
+   "only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur.",
    "Rustam Zaman led it, and Fazl Khan was with him.",
-   "Modern books give about ten thousand men on their side and three thousand five hundred to five thousand riders on Shivaji's, and say that he struck the wings and that the centre then left the field.",
+   "Modern books give about ten thousand men on their side and three thousand five hundred to five thousand riders on his, and say that he struck the wings and that the centre then left the field.",
    "We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from two thousand to seven thousand men.",
    "The exact field is not known either.",
    "That the wings break from the side, form again once, and that the centre waits for them is our way of showing it.",
@@ -1801,7 +1801,7 @@
    "The Sultan did not give in.",
    "In the next spring he sent a better general."
   ],
-  "key": "bb3fec6f0196"
+  "key": "e0a7480b312a"
  },
  "kumbhalgarh_1": {
   "s": 28.4,
@@ -2450,135 +2450,135 @@
   "key": "282a0b010578"
  },
  "panhala_story": {
-  "s": 47.01,
+  "s": 47.03,
   "at": [
    0.04,
-   9.56,
-   14.83,
-   20.56,
+   9.05,
+   14.79,
+   20.08,
    23.82,
-   26.88,
-   35.53,
-   40.07,
-   43.41
+   27.46,
+   35.08,
+   40.03,
+   43.92
   ],
   "say": [
    "For months the army of Bijapur has lain around Panhala, and Siddi Jauhar, who leads it, is not a man who sleeps.",
-   "Netaji has struck at the ring night after night and could not break it.",
+   "Netaji Palkar has struck at the ring night after night and could not break it.",
    "Tonight it rains so hard that a sentry can hardly see his own spear.",
-   "Two litters stand ready at two gates.",
-   "One will carry Shivaji.",
+   "Two palanquins stand ready at two gates.",
+   "One will carry Shivaji Maharaj.",
    "In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go.",
-   "Whichever litter they find first, they will take for the king's.",
-   "Baji Prabhu walks beside you.",
+   "Whichever palanquin they find first, they will take for the king's.",
+   "Bajiprabhu Deshpande walks beside you.",
    "Reach the road to Vishalgad before morning."
   ],
-  "key": "a0f6eef5f2d9"
+  "key": "887d61c45e49"
  },
  "panhala_truth": {
-  "s": 81.53,
+  "s": 76.64,
   "at": [
    0.04,
-   4.28,
-   10.73,
-   14.98,
-   23.96,
-   31.12,
-   39.71,
-   50.25,
-   54.27,
-   65.15,
-   70.4
+   3.68,
+   11.41,
+   15.62,
+   23.99,
+   30.58,
+   38.37,
+   47.23,
+   51.14,
+   61.16,
+   66.08
   ],
   "say": [
    "What happened in the summer of sixteen sixty.",
-   "Siddi Jauhar, lord of Kurnool, had shut Shivaji in at Panhala since March.",
-   "Shivaji got out by night and reached Vishalgad.",
+   "Siddi Jauhar, lord of Kurnool, had shut Chhatrapati Shivaji Maharaj in at Panhala since March.",
+   "The Maharaj got out by night and reached Vishalgad.",
    "On what night is disputed: tradition says the thirteenth of July, some modern books late August or September.",
    "Soon afterwards, in August or September, Panhala was handed over to Bijapur.",
    "How many went with him is disputed too: six hundred by the usual account, several thousand by others.",
-   "That Shiva Kashid let himself be caught in Shivaji's place, and was killed when they saw their mistake, is tradition.",
+   "That Shiva Kashid let himself be caught in the Maharaj's place, and was killed when they saw their mistake, is tradition.",
    "We found no paper of the time that names him.",
-   "One modern account tells it quite differently: Shivaji and Siddi Jauhar had secretly come to terms, and the siege was partly for show.",
+   "One modern account tells it quite differently: the Maharaj and Siddi Jauhar had secretly come to terms, and the siege was partly for show.",
    "The two gates, the posts and the two roads of our battle are guessed.",
-   "Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with Shivaji."
+   "Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with the Maharaj."
   ],
-  "key": "7976087be39d"
+  "key": "f030fcb0836d"
  },
  "pavankhind_story": {
-  "s": 37.27,
+  "s": 36.71,
   "at": [
    0.04,
-   3.35,
-   9.86,
-   17.84,
-   21.34,
-   23.91,
-   28.05,
-   31.36,
-   35.04
+   3.51,
+   10.34,
+   17.63,
+   21.57,
+   23.89,
+   27.95,
+   31.21,
+   34.75
   ],
   "say": [
-   "You are Baji Prabhu Deshpande.",
-   "Shivaji has been on the road all night, and the men of Bijapur are close behind.",
+   "You are Bajiprabhu Deshpande.",
+   "Shivaji Maharaj has been on the road all night, and the men of Bijapur are close behind.",
    "Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it.",
-   "Shivaji did not want to leave you.",
+   "Shivaji Maharaj did not want to leave you.",
    "You told him to go.",
    "When he is safe in the fort, its guns will fire.",
    "Until then nobody passes.",
    "There will be more of them than you can count.",
    "You need not count them."
   ],
-  "key": "ccdd90dedb87"
+  "key": "0c0439b1a21f"
  },
  "pavankhind_truth": {
-  "s": 77.62,
+  "s": 72.75,
   "at": [
    0.04,
-   3.2,
-   10.95,
-   13.96,
-   17.65,
-   31.28,
-   40.53,
-   47.94,
-   55.15,
-   59.15,
-   62.84,
-   71.02
+   2.74,
+   11.34,
+   13.98,
+   17.7,
+   29.35,
+   37.93,
+   44.76,
+   51.52,
+   55.43,
+   58.87,
+   67.33
   ],
   "say": [
    "What happened in the pass.",
-   "Baji Prabhu held it, Shivaji reached Vishalgad, and Baji Prabhu was killed.",
+   "Bajiprabhu Deshpande held it, Chhatrapati Shivaji Maharaj reached Vishalgad, and Bajiprabhu was killed.",
    "That much is on record.",
    "The rest is part record, part song.",
    "That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July sixteen sixty, is tradition.",
-   "Modern books put it as late as September, and speak of about seven hundred dead on Shivaji's side.",
+   "Modern books put it as late as September, and speak of about seven hundred dead on Shivaji Maharaj's side.",
    "The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers.",
    "In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala.",
    "What it had wanted was the king, and he was gone.",
-   "Baji Prabhu was about forty-five.",
-   "He had once served another lord of these valleys, and came to Shivaji when Shivaji took that lord's fort.",
-   "Tradition says that Shivaji gave the pass its new name, Pavan Khind, the holy pass."
+   "Bajiprabhu was about forty-five.",
+   "He had once served another lord of these valleys, and came to Shivaji Maharaj when the Maharaj took that lord's fort.",
+   "Tradition says that he gave the pass its new name, Pavan Khind, the holy pass."
   ],
-  "key": "1e57a7c79ba6"
+  "key": "592c6301aeb4"
  },
  "pratapgad_story": {
-  "s": 46.2,
+  "s": 43.4,
   "at": [
    0.04,
-   2.42,
-   11.79,
-   16.4,
-   20.19,
-   24.55,
-   28.26,
-   31.2,
-   40.14,
-   43.28
+   3.01,
+   11.02,
+   15.09,
+   19.0,
+   23.09,
+   26.71,
+   29.57,
+   37.63,
+   40.9
   ],
   "say": [
-   "You are Shivaji.",
+   "You are Shivaji Maharaj.",
    "Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom.",
    "You asked for a meeting under the fort of Pratapgad.",
    "Now he is dead, and you are not.",
@@ -2589,34 +2589,34 @@
    "They wait for one gun from the fort.",
    "Place them well, then give the sign."
   ],
-  "key": "e0d2843d5f7e"
+  "key": "bdac61cf9540"
  },
  "pratapgad_truth": {
-  "s": 100.24,
+  "s": 93.87,
   "at": [
    0.04,
-   5.32,
-   13.05,
-   16.04,
-   25.54,
-   33.21,
-   36.34,
-   46.22,
-   52.38,
-   56.3,
-   60.79,
-   65.23,
-   71.21,
-   75.03,
-   80.49,
-   94.91
+   4.33,
+   12.59,
+   15.64,
+   25.2,
+   32.43,
+   35.55,
+   43.97,
+   49.22,
+   53.29,
+   57.63,
+   62.1,
+   67.59,
+   71.35,
+   76.65,
+   89.24
   ],
   "say": [
    "What happened on the tenth of November sixteen fifty-nine.",
-   "Shivaji and Afzal Khan met below Pratapgad, and Afzal Khan was killed.",
+   "Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed.",
    "There are two versions of how.",
-   "The Maratha accounts say that he embraced Shivaji and stabbed him, and that Shivaji, who wore mail under his coat, struck back.",
-   "The Mughal historian Khafi Khan says that Shivaji came with false humility and struck first.",
+   "The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back.",
+   "The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first.",
    "Neither account is neutral.",
    "Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par.",
    "An English letter of the time speaks of about three thousand dead.",
@@ -2626,56 +2626,56 @@
    "Those who gave up are reported to have been fed, given money and sent home.",
    "Marathas fought on both sides that day.",
    "Afzal Khan is buried near the fort, and his tomb still stands there.",
-   "The ground itself had been won in a darker way: Shivaji had taken this valley, Javli, in sixteen fifty-six from its lord Chandrarao More, who was killed.",
+   "The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in sixteen fifty-six from its lord Chandrarao More, who was killed.",
    "The historian Jadunath Sarkar writes that it was done by treachery."
   ],
-  "key": "1d1faff323e2"
+  "key": "47810f3eff80"
  },
  "pune_story": {
-  "s": 48.17,
+  "s": 45.91,
   "at": [
    0.04,
-   3.2,
-   13.66,
-   23.09,
-   26.71,
-   34.38,
-   38.11,
-   45.18
+   3.42,
+   13.58,
+   22.04,
+   25.71,
+   32.39,
+   36.67,
+   43.4
   ],
   "say": [
    "You know every lane of this town.",
-   "An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother.",
+   "An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother Jijabai.",
    "Now Shaista Khan, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town.",
    "Nobody can beat that army in the field.",
    "But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums.",
-   "You are Shivaji, and you walk among them.",
+   "You are Shivaji Maharaj, and you walk among them.",
    "Two more bands have come in, some as labourers, some in the dress of the Khan's own soldiers.",
    "You want the Khan, not his household."
   ],
-  "key": "0a7f25059d6f"
+  "key": "5c9d6c6d8d66"
  },
  "pune_truth": {
-  "s": 88.22,
+  "s": 84.01,
   "at": [
    0.04,
-   4.64,
-   12.51,
-   22.03,
-   27.75,
-   36.1,
-   39.52,
-   46.83,
-   55.74,
-   61.51,
-   66.12,
-   75.66,
-   80.5
+   4.03,
+   12.97,
+   23.12,
+   28.48,
+   36.32,
+   39.78,
+   46.28,
+   54.34,
+   59.35,
+   63.95,
+   72.3,
+   77.08
   ],
   "say": [
    "What happened in Pune in sixteen sixty-three.",
-   "Shaista Khan had taken the town in sixteen sixty and lived in the house of Shivaji's childhood.",
-   "In the night of the fifth of April sixteen sixty-three Shivaji went in with about four hundred men; some books give other numbers.",
+   "Shaista Khan had taken the town in sixteen sixty and lived in the house of Chhatrapati Shivaji Maharaj's childhood.",
+   "In the night of the fifth of April sixteen sixty-three Shivaji Maharaj went in with about four hundred men; some books give other numbers.",
    "A wedding party had leave to pass, and part of his men came in with it.",
    "Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan's own army.",
    "After midnight they broke into the house.",
@@ -2687,84 +2687,84 @@
    "The house is gone, and nobody knows exactly where it stood.",
    "That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours."
   ],
-  "key": "9dacf543eeca"
+  "key": "7bfd3ed44ab5"
  },
  "purandar1665_story": {
-  "s": 44.19,
+  "s": 43.33,
   "at": [
    0.04,
-   3.56,
-   6.96,
-   18.49,
-   23.32,
-   28.43,
-   32.62,
-   36.36,
-   40.05
+   3.18,
+   6.52,
+   18.4,
+   23.04,
+   28.18,
+   32.34,
+   36.14,
+   40.12
   ],
   "say": [
    "This is the hill where it began.",
    "Then a few heaps of stones were enough.",
-   "Now Jai Singh of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience.",
+   "Now Mirza Raja Jai Singh of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience.",
    "With him are the Afghan Diler Khan and heavy guns.",
-   "You are Murar Baji Deshpande, and the fort is in your hands.",
+   "You are Murarbaji Deshpande, and the fort is in your hands.",
    "They will take the small fort, Vajragad, first.",
    "From there they can bring the guns to your wall.",
-   "Shivaji is writing to Jai Singh.",
+   "Shivaji Maharaj is writing to Jai Singh.",
    "Every day that you hold gives his words more weight."
   ],
-  "key": "e11a418e1a83"
+  "key": "cd4d1954f07d"
  },
  "purandar1665_truth": {
-  "s": 107.95,
+  "s": 101.16,
   "at": [
    0.04,
-   4.61,
-   13.9,
-   18.16,
-   22.3,
-   26.38,
-   43.02,
-   49.1,
-   53.36,
-   69.59,
-   77.48,
-   86.85,
-   90.25,
-   102.25
+   4.0,
+   13.02,
+   16.9,
+   20.92,
+   24.97,
+   39.22,
+   45.13,
+   50.7,
+   65.86,
+   73.36,
+   81.74,
+   85.26,
+   96.23
   ],
   "say": [
    "What happened at Purandar in sixteen sixty-five.",
-   "Jai Singh began the siege on the thirty-first of March with an army of twelve thousand to fourteen thousand men.",
+   "Mirza Raja Jai Singh began the siege on the thirty-first of March with an army of twelve thousand to fourteen thousand men.",
    "Vajragad fell in the middle of April.",
    "Then the guns were turned on the walls of Purandar.",
    "Every attempt to relieve the fort was beaten off.",
-   "Murar Baji led seven hundred men out against Diler Khan and was killed; one account gives the day as the sixteenth of May, and says that it was an arrow of Diler Khan himself.",
+   "Murarbaji Deshpande led seven hundred men out against Diler Khan and was killed; one account gives the day as the sixteenth of May, and says that it was an arrow of Diler Khan himself.",
    "The garrison did not give up, but its losses were heavy, and no help could reach it.",
-   "To save it, Shivaji went to Jai Singh's camp.",
-   "By the treaty of the eleventh of June sixteen sixty-five he gave up twenty-three forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji to the Mughal army.",
+   "To save it, Chhatrapati Shivaji Maharaj went to Jai Singh's camp.",
+   "By the treaty of the eleventh of June sixteen sixty-five he gave up twenty-three forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji Maharaj to the Mughal army.",
    "Then the siege was lifted, and seven thousand people walked out of the fort, four thousand of them soldiers.",
    "The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely.",
    "It was a defeat, and a hard peace.",
    "It was not a war of one faith against another: a Rajput prince commanded the emperor's army, an Afghan led its attack, and Marathas had joined them.",
    "That the sortie went for the guns, and where the guns stood, is our way of showing it."
   ],
-  "key": "c4752118c464"
+  "key": "c4d8cd55ef31"
  },
  "purandar_story": {
-  "s": 35.58,
+  "s": 33.88,
   "at": [
    0.04,
-   2.42,
-   9.34,
-   16.47,
-   18.5,
-   24.76,
-   30.24,
-   33.29
+   3.01,
+   9.27,
+   15.87,
+   18.1,
+   24.09,
+   29.02,
+   31.91
   ],
   "say": [
-   "You are Shivaji.",
+   "You are Shivaji Maharaj.",
    "You are about eighteen, and you hold forts that belong to the Sultan of Bijapur.",
    "Now your father sits in the Sultan's prison, and an army climbs towards you at Purandar.",
    "You have few men.",
@@ -2773,35 +2773,35 @@
    "Do not go down to meet them.",
    "Let them come up tired."
   ],
-  "key": "1c3c2367ce04"
+  "key": "637f91246ef3"
  },
  "purandar_truth": {
-  "s": 66.01,
+  "s": 64.57,
   "at": [
    0.04,
-   4.41,
-   12.04,
-   15.23,
-   18.2,
-   31.28,
-   42.94,
-   48.7,
+   3.78,
+   12.82,
+   16.55,
+   19.18,
+   31.24,
+   42.9,
+   48.8,
    52.79,
-   58.45
+   58.28
   ],
   "say": [
    "What happened at Purandar in sixteen forty-eight.",
-   "while Shivaji's father Shahaji was a prisoner, Bijapur sent an army to win back Purandar.",
-   "It could not drive Shivaji out.",
+   "while Chhatrapati Shivaji Maharaj's father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar.",
+   "It could not drive Shivaji Maharaj out.",
    "That much is recorded.",
    "How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours.",
-   "How Shivaji had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself.",
+   "How Shivaji Maharaj had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself.",
    "Two later chronicles say that he gave the younger brothers land elsewhere.",
    "Why his father was arrested is disputed.",
    "The chronicles of Bijapur say that he had disobeyed orders in the south.",
    "A Maratha book written more than a hundred and fifty years later says that it was because of his son."
   ],
-  "key": "28ed94480f37"
+  "key": "e5c375d0e2fd"
  },
  "ranthambore_story": {
   "s": 39.28,
@@ -2910,16 +2910,16 @@
   "key": "744c32d3b00e"
  },
  "sinhagad_story": {
-  "s": 37.81,
+  "s": 35.93,
   "at": [
    0.04,
-   6.34,
-   11.8,
-   17.79,
-   21.79,
-   27.56,
-   30.67,
-   35.22
+   5.88,
+   10.89,
+   16.58,
+   20.42,
+   26.0,
+   29.29,
+   33.76
   ],
   "say": [
    "You are Tanaji Malusare, a companion of the king since your young days.",
@@ -2931,31 +2931,31 @@
    "Your brother Suryaji waits below the gate with the rest.",
    "Reach the gate and let him in."
   ],
-  "key": "2a1b69032529"
+  "key": "a4dbbfa1103a"
  },
  "sinhagad_truth": {
-  "s": 75.08,
+  "s": 70.92,
   "at": [
    0.04,
-   2.86,
-   9.18,
-   14.36,
-   20.03,
-   28.29,
-   34.64,
-   39.82,
-   51.42,
-   57.23,
-   62.15,
-   68.32
+   2.62,
+   9.35,
+   13.87,
+   19.32,
+   26.41,
+   34.21,
+   38.99,
+   48.42,
+   54.08,
+   59.05,
+   64.89
   ],
   "say": [
    "What happened that night.",
-   "about three hundred men climbed in with Tanaji; some books say one thousand.",
+   "about three hundred men climbed in with Tanaji Malusare; some books say one thousand.",
    "He and Uday Bhan met in the fight, and both died.",
    "Tanaji's brother Suryaji rallied the men, and the gate was opened.",
    "The oldest Maratha chronicle reports one thousand two hundred dead in the garrison.",
-   "In it Shivaji says: \"One fort has been taken, but another fort is gone.\"",
+   "In it Chhatrapati Shivaji Maharaj says: \"One fort has been taken, but another fort is gone.\"",
    "Later this became the famous saying about the fort and the lion.",
    "Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend.",
    "The name Sinhagad, the lion's fort, is probably older than the battle.",
@@ -2963,7 +2963,7 @@
    "That Suryaji waited before the gate, the breaking rope and the lamps are ours.",
    "Most of the forts given up in sixteen sixty-five were won back by sixteen seventy-one."
   ],
-  "key": "3ac8e6ea49a3"
+  "key": "14891c93bf9e"
  },
  "sonpet_story": {
   "s": 38.02,
@@ -3366,17 +3366,17 @@
   "key": "94d0bc38c354"
  },
  "umberkhind_story": {
-  "s": 41.95,
+  "s": 40.66,
   "at": [
    0.04,
-   9.55,
-   11.4,
-   14.38,
-   24.15,
-   27.16,
-   32.92,
-   35.29,
-   38.19
+   8.95,
+   11.05,
+   13.85,
+   22.98,
+   26.18,
+   31.7,
+   34.66,
+   37.65
   ],
   "say": [
    "Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it.",
@@ -3385,33 +3385,33 @@
    "With him rides Rai Bagan, the Royal Tigress, a widow who commands her family's troops and who has warned him about these woods.",
    "They are many times more than you.",
    "But the gorge is narrow, the stream is dry, and there is only one pool.",
-   "You are Shivaji.",
+   "You are Shivaji Maharaj.",
    "You need not kill this army.",
    "You only have to make it understand where it is."
   ],
-  "key": "beb5f313d038"
+  "key": "3fba26d92591"
  },
  "umberkhind_truth": {
-  "s": 77.25,
+  "s": 72.8,
   "at": [
    0.04,
-   3.25,
-   9.04,
-   18.27,
-   31.56,
-   37.48,
-   47.6,
-   53.79,
-   57.67,
-   67.69,
-   73.43
+   2.93,
+   8.49,
+   18.45,
+   30.42,
+   36.33,
+   45.34,
+   51.0,
+   55.02,
+   63.97,
+   69.33
   ],
   "say": [
    "What happened at Umberkhind.",
    "Kartalab Khan was caught on the forest path between the hills and the coast.",
-   "On the advice of Rai Bagan, it is told, he asked for terms, and Shivaji let the army go and kept its goods.",
+   "On the advice of Rai Bagan, it is told, he asked for terms, and Chhatrapati Shivaji Maharaj let the army go and kept its goods.",
    "Most accounts name two or the third of February sixteen sixty-one, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later.",
-   "The story rests above all on a poem written at Shivaji's own court.",
+   "The story rests above all on a poem written at Shivaji Maharaj's own court.",
    "The numbers differ widely: about twenty thousand against a thousand or fewer is what the winning side and later writers say.",
    "The historian Jadunath Sarkar's great book does not mention the battle.",
    "How many died, nobody knows.",
@@ -3419,7 +3419,7 @@
    "That she and Kartalab Khan spoke of a lion's forest is in the poem.",
    "The barrier, the one pool and the drums are ours."
   ],
-  "key": "478acb4c726e"
+  "key": "ae10f2518589"
  },
  "uncle_story": {
   "s": 39.49,
