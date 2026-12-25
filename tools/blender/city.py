@@ -18,6 +18,9 @@ L = lin
 WASH = [('#cdbfa6', 3), ('#c2ae8e', 5), ('#c9a878', 4), ('#b98c62', 4), ('#b08a74', 2), ('#a3aeb0', 1), ('#8a9ea8', 1), ('#bfa28c', 3), ('#aa8e70', 4), ('#977760', 3)]      # old limewash, ochre, rose, indigo white, bare stone
 
 
+NIGHT = [False]                                        # set by build(): is the town seen after dark
+
+
 class Pile:
     """Quads by the hundred thousand: corners, a colour, a place on the wall (metres along, metres above its foot, metres below its top) and a material for each."""
     def __init__(s): s.P, s.C, s.U, s.M = [], [], [], []
@@ -73,9 +76,19 @@ class House:
         elif fill == 'jali': s.flat(f, a, b, z, t, -k + .12, s.tone(c, .08), JALI)
         elif fill == 'lit' and w > 1.15:                                   # a wide opening shows a dim room behind, with its lamp out of sight
             D_ = 1.9; c_ = tuple(q * .5 for q in c); [s.quad(q_, c_, s.wm) for q_ in ([A(a, z, -k), A(a, z, -D_), A(a, t, -D_), A(a, t, -k)], [A(b, z, -D_), A(b, z, -k), A(b, t, -k), A(b, t, -D_)], [A(a, t, -k), A(a, t, -D_), A(b, t, -D_), A(b, t, -k)], [A(a, z, -k), A(b, z, -k), A(b, z, -D_), A(a, z, -D_)])]
-            for i in range(5):
-                for j in range(4): u0, u1, v0, v1 = a + w * i / 5, a + w * (i + 1) / 5, z + h * j / 4, z + h * (j + 1) / 4; e = .05 + .55 * math.exp(-((i - 1.2) ** 2 + (j - 1.) ** 2) / 2.2); s.flat(f, u0, u1, v0, v1, -D_, tuple(q * e for q in L('#ff9a48')), LAMP)
+            nx, nz = 26, 18; warm = L('#ff9a48'); edge = lambda q: min(1., q / .16) ** .6
+            for i in range(nx):                                        # the far wall, brightest round a lamp that stands low on the left, darker into the corners
+                for j in range(nz): x_, y_ = (i + .5) / nx, (j + .5) / nz; e = (.05 + .52 * math.exp(-((x_ - .32) ** 2 / .055 + (y_ - .30) ** 2 / .085))) * (.45 + .55 * edge(min(x_, 1 - x_, 1 - y_))); s.flat(f, a + w * i / nx, a + w * (i + 1) / nx, z + h * j / nz, z + h * (j + 1) / nz, -D_, tuple(q * e for q in warm), LAMP)
+            q_ = -k * .45; wd = L('#5a3f2b'); r_ = .035                 # a wooden frame with a post and a rail, and a cotton curtain drawn half aside
+            for a0, a1, z0, z1 in ((a, b, z, z + .07), (a, b, t - .08, t), (a, a + .07, z, t), (b - .07, b, z, t), (a + w * .5 - r_, a + w * .5 + r_, z, t), (a, b, z + h * .70 - r_, z + h * .70 + r_)): s.slab(f, a0, a1, z0, z1, q_ - .07, q_, wd, WOOD)
+            cl = L(('#a8763a', '#8c4a34', '#b7a27c')[int(a * 7 + z * 3) % 3]); n_ = 22; cw_ = w * .40; F_ = lambda i: q_ - .16 - .035 * math.sin(i * 1.9) - .015 * math.sin(i * .8)
+            for i in range(n_): u0, u1 = b - .05 - cw_ * i / n_, b - .05 - cw_ * (i + 1) / n_; s.quad([A(u1, z + .05, F_(i + 1)), A(u0, z + .05, F_(i)), A(u0, t - .06, F_(i)), A(u1, t - .06, F_(i + 1))], tuple(q * (.75 + .25 * math.sin(i * 1.9 + 1)) for q in cl), CLOTH)
         elif fill == 'lit': e = g.uniform(.12, 1.) ** 2; s.flat(f, a, b, z, t, -k - .5, tuple(q * e for q in L(g.choice(('#ff9a48', '#ffb060', '#ff8a3a', '#ffc27c')))), LAMP); s.quad([A(a, z, -k), A(b, z, -k), A(b, z, -k - .5), A(a, z, -k - .5)], c, s.wm)
+        elif NIGHT[0] and w > 1.15:                                      # after dark the eye still finds a trace of brown room in a wide opening: back wall, a post, a jar. No light of its own that would reach outside
+            D_ = 1.7; nx, nz = 12, 9; br = L('#b07a4c'); p_ = .30 + .4 * ((a * 3.7 + z) % 1); cd = tuple(q * .3 for q in c); [s.quad(q_, cd, s.wm) for q_ in ([A(a, z, -k), A(a, z, -D_), A(a, t, -D_), A(a, t, -k)], [A(b, z, -D_), A(b, z, -k), A(b, t, -k), A(b, t, -D_)], [A(a, t, -k), A(a, t, -D_), A(b, t, -D_), A(b, t, -k)], [A(a, z, -k), A(b, z, -k), A(b, z, -D_), A(a, z, -D_)])]
+            for i in range(nx):
+                for j in range(nz): x_, y_ = (i + .5) / nx, (j + .5) / nz; e = .006 + .030 * math.exp(-((x_ - p_) ** 2 / .16 + (y_ - .25) ** 2 / .22)); s.flat(f, a + w * i / nx, a + w * (i + 1) / nx, z + h * j / nz, z + h * (j + 1) / nz, -D_, tuple(q * e for q in br), LAMP)
+            u = a + w * (1 - p_); s.slab(f, u - .06, u + .06, z, t, -D_ + .35, -D_ + .47, tuple(q * .006 for q in br), LAMP); q_ = A(a + w * p_, z, -D_ + .5); s.lathe(q_[0], q_[1], q_[2], [(0, .09), (.12, .19), (.26, .20), (.36, .10), (.40, .12), (.40, 0)], tuple(q * .017 for q in L('#a8583a')), LAMP, 10)
         else: s.flat(f, a, b, z, t, -k - .02, (.006, .005, .004), DARK)
         if fill in ('open', 'lit', 'dark') and g.random() < .55:                       # leaves of a shutter standing open
             for u, e in ((a, -1), (b, 1)): o_ = g.uniform(.25, .95) * w / 2; q = g.uniform(.1, .9); v = [A(u, z + .03, .02), A(u + e * o_ * q, z + .03, o_ * (1 - q) + .03), A(u + e * o_ * q, t - rise * .5, o_ * (1 - q) + .03), A(u, t - rise * .5, .02)]; s.quad(v if e > 0 else v[::-1], wood, WOOD)
@@ -293,6 +306,7 @@ def fort(pile, height, C, CR, qc, seed=3, night=0.):
 
 def build(height, C, CR, RIVER, COURSE, WIDE, qc, noisy, sm, night=0., lod=1.):
     """Everything between the water and the top of the hill. Returns places for people (x, y, z) and trees."""
+    NIGHT[0] = night > 0
     from scipy.spatial import cKDTree
     pile = Pile(); g = random.Random(11); KT = cKDTree(COURSE[:, :2]); ppl, trees = [], []; Q = np.linspace(.40, 1.45, 420); eye_a = math.atan2(-C[1], -C[0]); AA = np.linspace(eye_a - 1.9, eye_a + 1.9, 900); X = C[0] + CR * 1.12 * Q[:, None] * np.cos(AA), C[1] + CR * .95 * Q[:, None] * np.sin(AA); Zg = height(X[0], X[1], False); Dg = KT.query(np.stack([X[0].ravel(), X[1].ravel()], 1))[0].reshape(Zg.shape); qcl = qc(AA); n = 0
     lanes = sorted(g.uniform(AA[0], AA[-1]) for _ in range(17)); lvl = RIVER + 5.2; row = 0

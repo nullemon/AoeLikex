@@ -683,6 +683,14 @@ Nearly everything stands in one praise poem on the [Allahabad pillar](https://en
 | 2. The forest kings, W | Made his servants | Win them: whoever loses to you once then fights for you |
 | 3. Kanchi, W | Twelve southern kings captured and set free, among them Vishnugopa | You must not keep what you win. Every king set free sends tribute, every one kept starts a revolt behind you |
 
+**Chapter 1 is built** as `threekings` in `js/missions/samudragupta.js`; the ground: [places/kaushambi.md](places/kaushambi.md). Rules: three armies come one after another by three roads and want to join on a field west of the city; whoever is beaten alone goes home; when all who are left stand on the field, they storm the city. With each army a band of riders tries a gate, so the watch must stay. Inside the walls the wounded recover. Practice players: `tools/tests/pulakeshin.mjs threekings`.
+
+> **Opening.** You are Samudragupta. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati. Each has an army about half as large as yours, or larger. Together they are too many. They come to Kaushambi by three roads, and not on the same day. Meet the first before the second is there.
+
+> **What happened.** What happened about 340: A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment. It was written by Harishena, a man of his own court, so it praises him. It does not say where they fought. That it was Kaushambi, and that they came by three roads, is a guess. The size of the armies is ours too. The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician. The pillar is Ashoka’s, six centuries older than the poem. Most think that it first stood in Kaushambi. Today it stands at Prayagraj.
+
+Sources: [Allahabad pillar](https://en.wikipedia.org/wiki/Allahabad_Pillar), Bhandarkar's translation: verse 4 (his father embraced him; "looked up with sad faces by others of equal birth"), verse 7 ("having singly and in a moment uprooted Achyuta and Nāgāsēna and Gaṇapati"), lines 17 to 18 (the scars), lines 27 to 28 (music, "King of Poets"). [Samudragupta](https://en.wikipedia.org/wiki/Samudragupta): the third name is restored, the stone is broken there; his reign begins between about 319 and 350. Kaushambi as the field was K. P. Jayaswal's idea; later historians reject much of what he wrote on the Nagas. We know him and his critics only from extracts in a search engine. Our own: the year 340, the armies, the roads, the riders.
+
 ### Skandagupta. Nagar Age
 [Skandagupta](https://en.wikipedia.org/wiki/Skandagupta), from the Bhitari and Junagadh inscriptions. **His own words.** The name Pushyamitra is a disputed reading.
 
