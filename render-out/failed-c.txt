@@ -3,3 +3,8 @@ exit 137  mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 pytho
 /home/user/AoeLikex/tools/blender/story_box.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; t = N.new('ShaderNodeTexImage'); t.image = im; t.extension = 'EXTEND'; p = next(k for k in N if k.type == 'BSDF_PRINCIPLED'); L.new(t.outputs[0], p.inputs['Base Color']); wood_nodes(m, wear, .8, .50)
 Killed
+exit 137  mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:friend:0-7
+/home/user/AoeLikex/tools/blender/story_box.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; t = N.new('ShaderNodeTexImage'); t.image = im; t.extension = 'EXTEND'; p = next(k for k in N if k.type == 'BSDF_PRINCIPLED'); L.new(t.outputs[0], p.inputs['Base Color']); wood_nodes(m, wear, .8, .50)
+01:36.123  render           | Saved: '/home/user/AoeLikex/render-out/story3/haldighati_3/act_friend_0.png'
+Killed
