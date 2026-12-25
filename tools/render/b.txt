@@ -178,7 +178,6 @@ mkdir -p render-out/story2/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 too
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust70 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 70-79
 mkdir -p render-out/introfilm13 && CAST=/tmp/introhog0 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 0-5
 mkdir -p render-out/story4 && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story4 chittor_2 whole
-mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:2
 python3 tools/blender/pixel_art.py render-out/r rajput:2
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust100 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 100-109
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:1
