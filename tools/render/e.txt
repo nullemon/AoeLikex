@@ -5,6 +5,9 @@ CAST=/tmp/intropalf03 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py 
 CAST=/tmp/intropalf14 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 126-134
 CAST=/tmp/intropalf12 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 108-116
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small gudapura_3 whole
+CAST=/tmp/introrivf03 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 24-31
+CAST=/tmp/introrivf09 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 72-79
+CAST=/tmp/introrivf15 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 120-127
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small tarain2_3 whole
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small kalinga_1 whole
 CAST=/tmp/intropalf07 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 63-71
