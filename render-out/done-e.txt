@@ -113,3 +113,4 @@ python3 tools/blender/grow.py render-out/moss/grow storehouse_a2
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow town_a4
 python3 tools/blender/grow.py render-out/moss/wild gate_x_a3_fall
 python3 tools/blender/grow.py render-out/moss/grow elephantpen_a4
+python3 tools/blender/grow.py render-out/moss/wild gate_y_fall
