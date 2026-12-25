@@ -26,8 +26,9 @@ const { marks: AT } = khamnor, MOUTH = spot(...AT.Mouth), HOME = spot(...AT.Bali
 export const PLAIN = spot(35, 16), FRONT = spot(35.5, 33), REAR = spot(29, 5), ROUGH = 25, over = (u) => { const x = u.x - O, y = u.y - O; return y > 12 ? x > 28 : y > -2 ? x > 27.5 : x > 47 || y > 4 - (x - 27) * 0.75; }; // whether somebody is across the river; ROUGH: below this line the ground is broken
 export const STAND = spot(36.5, 40);
 const CROSS = 170, READY = 20, SCOUTS = 22, AGAIN = 76, HOLDOUT = 100, BREATH = 122, TIRED = 30, LATE = 270; // the crossing may last so long; from the end of the skirmish to the charge; when their scouts come, and when they come again; how long the last stand waits; how long the breath lasts in seconds; below this the drums are believed; when the rear guard comes by itself
-const FURY = { easy: 0.7, standard: 1, hard: 1.6 }, MAIL = { easy: 1.6, standard: 2, hard: 2.36 }; // how much more his men can bear
+const FURY = { easy: 0.7, standard: 1, hard: 1.4 }, MAIL = { easy: 1.6, standard: 2, hard: 2.36 }; // how much more his men can bear
 const tough = (u, k) => { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; };
+const HOMELY = 1.4; // how much harder they hit on the broken ground
 const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent
 
 export const haldighati_amber = {
@@ -80,11 +81,11 @@ export const haldighati_amber = {
     if (T.go && !T.two && g.time > T.go + 46) { T.two = g.time; say(g, 'The royal umbrella! Now Maharana Pratap himself rides out of the pass.', true); ping(g, MOUTH); }
     if (T.go && !T.turn) {
       const at = riders.filter((u) => own.some((o) => far(o, u) < 4)), rough = at.filter((u) => u.y - O > ROUGH).length > at.length * 0.5; // on ground they know they do not tire so fast
-      T.breath = Math.max(0, T.breath - (dt * 100) / BREATH * (rough ? 0.7 : 1.5));
+      T.breath = Math.max(0, T.breath - (dt * 100) / BREATH * (rough ? 0.7 : 1.5)); T.rough = rough; if (rough && T.breath > TIRED && !T.warned) { T.warned = 1; say(g, 'On the broken ground their horses stay fresh, and yours stumble. Back to the open plain!', true); ping(g, PLAIN); }
       if (T.breath < TIRED && !T.ripe) { T.ripe = g.time; say(g, T.beat ? 'Their horses are tired now, but the drums will not be believed a second time.' : 'Their horses are wet and slow. Now is the time for the drums!'); }
     }
     const f = FURY[g.difficulty] || 1, k = T.turn ? -1 : step(T);
-    for (const u of riders) if (u.type !== 'elephant') wear(u, like(u.type, `${g.difficulty}/${k}`, (d) => ({ atk: Math.round(d.atk * (k < 0 ? (T.stand ? 1.3 : 0.78) : 1 + 0.1 * k * f)), armor: (d.armor || 0) + (k > 2 ? 1 : 0), speed: d.speed * (k > 2 ? 1.12 : k > 0 ? 1 : 0.9), ...(u.type === 'pratap' ? { flees: 0.3 } : {}) })));
+    for (const u of riders) if (u.type !== 'elephant') { const home = k > 0 && u.y - O > ROUGH; /* below the plain they know every hole */ wear(u, like(u.type, `${g.difficulty}/${k}${home ? '/home' : ''}`, (d) => ({ atk: Math.round((home ? HOMELY : 1) * d.atk * (k < 0 ? (T.stand ? 1.3 : 0.78) : 1 + 0.1 * k * f)), armor: (d.armor || 0) + (k > 2 ? 1 : 0), speed: d.speed * (k > 2 ? 1.12 : k > 0 ? 1 : 0.9), ...(u.type === 'pratap' ? { flees: 0.3 } : {}) }))); }
     for (const u of mine(g, 0, 'mansingh')) wear(u, like('mansingh', 'amber', () => ({ flees: 0.02, desc: 'You: Rajput prince and Akbar’s general, 25 years old. If you fall, the army breaks.' })));
 
     // whoever is badly hurt while the charge is fresh runs for the river, as the wings did. Only drums that are believed bring him back
@@ -139,14 +140,14 @@ export const haldighati_amber = {
     } else say(g, 'The drums roll, but the charge is still fresh. They laugh at the noise and ride on.', true);
   },
 
-  rings: (g) => (g.task.go ? [] : [{ x: PLAIN.x, y: PLAIN.y + 1, r: 5 }]),
+  rings: (g) => (g.task.go && !(g.task.rough && !g.task.turn) ? [] : [{ x: PLAIN.x, y: PLAIN.y + 1, r: 5 }]),
 
   tasks(g) {
     const T = g.task, M = mine(g, 0, 'mansingh')[0], out = [], left = soldiers(g, 1).filter((u) => u.body < 4).length;
     if (T.won) out.push('Mewar is leaving the field');
     else if (!T.go) out.push({ text: `Across the Banas: ${T.here || 0} of ${T.men || 0}`, bar: (T.here || 0) / (T.men || 1) }, T.all_over ? 'Stand together on the plain' : `At the latest they charge in ${clock(Math.max(0, CROSS - g.time))}`);
     else if (T.stand) out.push({ text: 'Break the stand of the Jhala chief', bar: Math.min(1, left / T.all), bad: true });
-    else if (!T.turn && !T.ripe) out.push({ text: 'The strength of their charge', bar: T.breath / 100, bad: true }, T.beat ? 'The drums are used up' : 'Give ground, and wait with the drums');
+    else if (!T.turn && !T.ripe) out.push({ text: 'The strength of their charge', bar: T.breath / 100, bad: true }, T.beat ? 'The drums are used up' : T.rough ? { text: 'Back to the open plain!', bad: true } : 'Give ground, and wait with the drums');
     else out.push(T.beat ? { text: 'Break the riders of Mewar', bar: Math.min(1, left / T.all), bad: true } : 'They are tired: beat the drums!');
     if (T.gone && !T.won) out.push('Maharana Pratap is getting away. Let him go');
     { const n = mine(g, 0).filter((u) => u.ran).length; if (n && !T.beat) out.push({ text: `${n} men have run`, bad: true }); }
@@ -402,7 +403,7 @@ export const ahmednagar_murad = {
   truth: '<b>What happened at Ahmadnagar:</b> the army of Prince Murad reached the fort in December 1595. Five mines were dug, and the defenders emptied two. On 20 February 1596 the third blew down about 25 metres of wall. The prince had not waited for his other generals. The storm failed, and by morning the wall stood two metres high again, because Sultana Chand Bibi stood in the gap. Both sides were hungry. In the peace the emperor received Berar, and she kept Ahmadnagar. A writer of the Deccan tells that men of the general Shahbaz Khan had robbed the people of the town, and that the prince had some of them hanged for it. Historians differ about the exact day.',
   ending(g) {
     const T = g.task, n = soldiers(g, 0).length;
-    if (g.over === 'victory') return ['Peace', 'You take Berar home to the emperor, a whole country. The fort you do not take. When you ride away, somebody on the wall is still laying stones.'];
+    if (g.over === 'victory') return ['Peace, and Berar', 'You take Berar home to the emperor, a whole country. The fort you do not take. When you ride away, somebody on the wall is still laying stones.'];
     return { hero: ['Prince Murad is struck down', 'Without him the generals agree on nothing at all. The tents are taken down the same night.'], dig: ['The wall still stands', 'The powder is wet, the grain is eaten, and her allies are on the way.'], late: ['Three kingdoms have come', 'You could have had Berar without another shot. Now you have to fight for the road home.'] }[T.end] || ['The army is spent', `Only ${n} men still answer when they are called. The gap is behind them, and it is closing.`];
   },
 };
@@ -440,7 +441,7 @@ export const ranthambore_akbar = {
   judge(g) {
     const T = g.task, A = hero(g, 'akbar', 'Padshah Akbar'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0).filter((u) => u.type !== 'cannon'), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; }, words = (t, bad) => say(g, t, bad);
-    if (T.peace) { if (g.time > T.peace + 8) done('peace', 'victory'); return; }
+    if (T.peace) { if (A) for (const u of mine(g, 1)) if (u.son) { const at = { x: A.x + (u.son > 1 ? 1.3 : -1.3), y: A.y + 0.5 }; if (far(u, at) > 0.7) go(g, [u], at); else u.dir = A.dir; } if (g.time > T.peace + 10) done('peace', 'victory'); return; } // the two stand at his side
     if (!A) return done('hero', 'defeat');
     if (own.length < T.all * 0.35) return done('broken', 'defeat');
     if (g.time > HEAT && !T.offer) return done('heat', 'defeat');
@@ -490,7 +491,7 @@ export const ranthambore_akbar = {
     for (const u of mine(g, 1)) if (u.away) { if (far(u, GORGE) < 3.5) leave(g, u); else go(g, [u], GORGE); }
 
     // ---- his sons
-    if (T.heart <= 0 && !T.offer) { T.offer = g.time; T.mark = null; words('The guns of the fort are silent. A small door opens in the gorge, and two young men ride out without weapons: Duda and Bhoj, the sons of Rao Surjan.'); for (const [i, name] of ['Duda, son of Rao Surjan', 'Bhoj, son of Rao Surjan'].entries()) lord(g, name, GORGE.x + i * 1.4, GORGE.y).son = 1; ping(g, GORGE); }
+    if (T.heart <= 0 && !T.offer) { T.offer = g.time; T.mark = null; words('The guns of the fort are silent. The great gate opens, and two young men ride out without weapons: Kunwar Duda and Kunwar Bhoj, the sons of Rao Surjan.'); for (const [i, type] of ['duda', 'bhoj'].entries()) for (const u of put(g, type, 1, FORT4.gate.x + i * 1.4, FORT4.gate.y)) { u.son = i + 1; u.fled = true; } ping(g, FORT4.gate); }
     const sons = mine(g, 1).filter((u) => u.son), tent = { x: A.x + 2, y: A.y + 1 };
     if (T.offer && !T.gone) { for (const u of sons) if (far(u, tent) > 3) go(g, [u], tent); if (!T.here && sons.some((u) => far(u, tent) < 4.5)) { T.here = g.time; words('They stand before you. They are very young, and they have heard about Chittor.'); } }
     if (T.here && !T.gone && g.time > T.here + 45) { T.gone = 1; words('They have waited in vain, and ride back to their father. The gates of the rock stay shut.', true); }
