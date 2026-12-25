@@ -499,3 +499,18 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Megasthenes | muh-GAS-thuh-neez | məɡˈæsθəniːz | the English way; in Hindi मेगस्थनीज़ |
 | Indus | IN-dus | ˈɪndəs | the English word; in Hindi सिंधु |
 | salai | SAA-lI | sˈɑːlI | शालै; the word in the text of Kandalur |
+| Skandagupta | skun-duh-GOOP-tuh | skˌəndəɡˈʊptə | स्कंदगुप्त |
+| Guptas | GOOP-tuhz | ɡˈʊptəz | गुप्त |
+| Gupta | GOOP-tuh | ɡˈʊptə | गुप्त |
+| Bhitari | BHEE-tuh-ree | bˈiːtəɾˌiː | भीतरी |
+| Pushyamitras | poosh-yuh-MIT-ruhz | pˌʊʃjəmˈɪtɾəz | पुष्यमित्र |
+| Hunas | HOO-nuhz | hˈuːnəz | हूण |
+| Yashodharman | yuh-shoh-DHUR-mun | jəʃˌoːdˈəɾmən | यशोधर्मन् |
+| Prakashadharma | pruh-KAA-shuh-DHUR-muh | pɾəkˌɑːʃədˈəɾmə | प्रकाशधर्म |
+| Toramana | TOH-ruh-MAA-nuh | tˌoːɾəmˈɑːnə | तोरमाण |
+| Mihirakula | mi-HI-ruh-KOO-luh | mɪhˌɪɾəkˈʊlə | मिहिरकुल |
+| Dashapura | duh-shuh-POO-ruh | dˌəʃəpˈʊɾə | दशपुर |
+| Mandsaur | mund-SOWR | məndsˈaʊɾ | मंदसौर |
+| Risthal | RIS-thul | ɾˈɪstəl | रिस्थल |
+| Sondani | sohn-DUH-nee | soːndˈəniː | सोंदनी |
+| Baladitya | baa-LAA-dit-yuh | bɑːlˈɑːdɪtjə | बालादित्य |
