@@ -369,3 +369,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ar
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees babul_2
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 28-31
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palmyra_3
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees areca_1
