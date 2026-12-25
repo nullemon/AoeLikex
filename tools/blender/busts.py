@@ -255,13 +255,13 @@ def who(hat, face, beard_, skin, age, cloth, body='plain', two=None, robe=None, 
         for q, c in (('fur', '#5a3c24'), ('mane', '#7a4a1e')): n = P.Mat(q); n.set(Base_Color=c, Roughness=.7); m[q] = n.m
         base(f, m)
         if hat in ('helm', 'steel'): soft_steel(f, m, k.get('metal', '#5a6068'))
-        if hat == 'steel': f.solid.pop('cloth_turban', None)
+        if hat == 'steel': f.solid.pop('cloth_turban', None); wider(f)
     D.update({q: v for q, v in k.items() if q != 'metal'}, extra=go); return D
 
 
 GOLDS, STEELS = ('#f0c25c', '#a86a22'), ('#a9b4bb', '#5b6871'); tq = does(torque, .6); tr = does(torque, .7, stones='ruby'); one = does(pearls, 1)
 CAST.update(
-    alexander=who('bare', 'proud', 'none', '#cf9468', 30, '#c9a24a', 'plates', '#8a5a24', '#5a2a6a', parts=(bare_head, short_curls, does(lathe, 'band_white', 'white', [(11.4, 6.2), (12.7, 6.5), (12.7, 8.1), (11.4, 8.4)], tilt=2.8), cloak), beard=0., tache=0., full=0., dark=.5, redness=.6),      # clean shaven, hair rising over the brow, royal band: coins of his generals, from memory
+    alexander=who('bare', 'proud', 'none', '#cf9468', 30, '#c9a24a', 'plates', '#8a5a24', '#5a2a6a', parts=(bare_head, short_curls, does(lathe, 'band_white', 'white', [(11.2, 6.2), (12.1, 6.5), (12.1, 7.9), (11.2, 8.2)], tilt=2.8), cloak), beard=0., tache=0., full=0., dark=.5, redness=.6),      # clean shaven, hair rising over the brow, royal band: coins of his generals, from memory
     prince=who('turban', 'young', 'none', '#91582f', 24, GOLDS[0], 'scale', GOLDS[1], '#1f5a5e', red='#1f6a6e', curl=.2, parts=(front_knot, tr, rings)),
     kalingaking=who('turban', 'broad', 'full', '#84502e', 48, STEELS[0], 'plates', STEELS[1], '#1f5a4a', red='#1f6a4a', curl=.3, parts=(does(leaves, 5.4, 4.6, 13, 11.6), tr, rings, cloak), z=1.643, high=.388),
     muizz=who('helm', 'lean', 'point', '#c08c62', 38, '#c99a3a', 'plates', '#7a5a24', '#1c2630', red='#e4d8bc', metal='#c9962e', parts=(cloak, does(plumes, 'ink', ((-3, -1., 10.), (-4, 1., 10.)), high=8.))),
