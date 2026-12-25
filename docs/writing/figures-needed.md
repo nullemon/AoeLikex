@@ -1,4 +1,4 @@
-# Who has to be modelled: the seven coming legends
+# Who has to be modelled: the twelve coming legends
 
 Taken from `docs/writing/<legend>.json` and the descriptions in `docs/writing/pages/<id>.json`; the full sources stand there. Most important first.
 
@@ -86,6 +86,59 @@ Taken from `docs/writing/<legend>.json` and the descriptions in `docs/writing/pa
 | Fisher and fishing boat | `colachel` | foot and boat | Men and women in short checked or white cloths; long planked boat, nets. | guessed after the coast of today | `villager`; boat: new model |
 | Commander Rijtel | `colachel` | foot | Officer of middle age, tired. Blue coat with a sash, hat, short sword. | name and death from Dutch papers; look guessed | `matchlockman` |
 
+# The five newest legends: texts only so far
+There are no picture pages for them yet, so nearly every look here is our own design. Before modelling look at the pictures named.
+
+## Krishnadevaraya (1509 to 1520)
+| Name | Chapters | Moves | Look | Source or guessed | Stand-in |
+|---|---|---|---|---|---|
+| Krishnadevaraya | all four | horse; on foot in stories | About 40 to 50, strong, moustache. Tall pointed cloth cap, white cotton garment with gold edge, sash; coat of mail or padded coat in battle, straight sword. | bronze figure at Tirumala that bears his name (cap and dress, from memory); battle dress guessed | `prince` |
+| Timmarasu, his minister | `diwani`, `kondavidu` | foot | Old, white moustache. Plain white cloth and shawl, tall cap, a purse and no weapon. | guessed | `bhamashah` |
+| Soldier of Vijayanagara: spear, bow, sword | all four | foot | Hip cloth or short trousers, padded coat or bare chest, small turban, round shield. | reliefs at Hampi show such soldiers (from memory); details guessed | `spearman`, `archer` |
+| Gunner of Bijapur with cannon | `raichur` | on foot | Long cotton coat, turban; bronze cannon behind an earth bank. | the guns: Nuniz; look guessed | `cannon` |
+| Portuguese with matchlock | `raichur` | foot | Short jacket, breeches, flat cap or steel helmet, matchlock. | Portuguese in India on tapestries for João de Castro, 16th century; details guessed | `matchlockman` |
+| Ismail Adil Shah | `raichur` | elephant or horse | Young, short beard. Long coat, turban with a tall cap inside, mail. Stays behind his army. | guessed | `rustamzaman` |
+
+## Rajendra Chola (about 1021 to 1025)
+| Name | Chapters | Moves | Look | Source or guessed | Stand-in |
+|---|---|---|---|---|---|
+| Rajendra | `maski`; camp scene in `ganges` | foot or elephant | About 50 or older, strong. Bare chest, white hip cloth with gold edge, hair tied up high, few jewels, sword. | relief at Gangaikonda Cholapuram often taken for him (from memory); face guessed | `prince` |
+| Chola sea ship | `srivijaya` | ship | Broad wooden sailing ship, planks sewn or nailed, two masts, soldiers on deck. | nobody knows how they looked; guessed | none; new model |
+| Chola soldier: spear, sword, bow | all three | foot | Bare chest, short hip cloth, hair in a knot, round or long shield. | the game's Chola guard; details guessed | `cholaguard` |
+| Araiyan Rajarajan, the general | `maski`, `ganges` | horse or elephant | About 45, moustache. As the soldiers, with a gold band on the arm and a shoulder cloth. | guessed | `guardsman` |
+| Carrier with the water jar | `ganges` | foot | Young man, hip cloth, round metal jar carried on the head. | jars of water: the Thiruvalangadu plates; look guessed | `villager` |
+| King Sangrama and his palace guard | `srivijaya` | foot | Patterned wrapped cloth to the ankle, bare chest, gold crown; guards with spears. | guessed; look first at sculpture from Sumatra and Java | `prince`, `spearman` |
+
+## Rudrama Devi (about 1262 to 1289)
+| Name | Chapters | Moves | Look | Source or guessed | Stand-in |
+|---|---|---|---|---|---|
+| Rudrama Devi | all three | horse or elephant; on foot in stories | About 50 in the first two chapters, very old in the last. Man's royal dress: hip cloth, short coat, sash, dagger, sword and round shield; in the last chapter white hair and a shawl. | two sculptures at Bollikunta said to show her (from memory); age and colours guessed | `naiki` |
+| Mallikarjuna, her general | `chandupatla` | foot | Older man, strong, grey moustache. Padded coat, sword and shield. | guessed | `bajiprabhu` |
+| Kakatiya soldier: spear and bow | all three | foot | Hip cloth, bare chest or padded coat, small head cloth, round shield. | reliefs of the Kakatiya time (from memory); details guessed | `spearman`, `archer` |
+| Lord with riders | `orugallu` | horse | Four lords with one body and different colours: moustache, turban, shawl, sword. | guessed | `horseman` |
+| Mahadeva of Devagiri | `warangal` | elephant | Middle age, moustache. Crown or high cap, gold edged cloth, umbrella over the seat. | guessed | `elephant` |
+| Ambadeva | `chandupatla` | horse | About 45, hard face, black moustache. Padded coat, turban, spear. | guessed | `rajput` |
+
+## Rajaraja Chola (about 988 to 1008)
+| Name | Chapters | Moves | Look | Source or guessed | Stand-in |
+|---|---|---|---|---|---|
+| Rajaraja | all three | foot or elephant | About 40 to 55. Like Rajendra: bare chest, white hip cloth with gold edge, hair tied up high, sword. One model may serve both, with another face. | painting in the great temple at Thanjavur often taken for him (from memory); face guessed | `prince` |
+| Warship on the beach | `kandalur` | stands; two go to sea | Long wooden boat with mast and oars, lying on sand; must be able to burn. | guessed | none; new model |
+| Saktivarman | `saktivarman` | horse | About 35, slim, friendly. White cloth, shawl, small crown only at the end. | guessed | `amarsingh` |
+| Jata Choda Bhima | `saktivarman` | elephant | About 50, broad, black beard. Mail or padded coat, spear. | guessed | `warelephant` |
+| Chalukya spearman | `satyashraya` | foot | Hip cloth, padded coat, long spear, large round shield. | guessed | `spearman` |
+| Satyashraya | `satyashraya` | horse | About 45, moustache. Gold edged cloth over a padded coat, high cap, sword. | guessed | `pulakeshin` |
+
+## Chandragupta Maurya (about 322 to 303 BCE)
+| Name | Chapters | Moves | Look | Source or guessed | Stand-in |
+|---|---|---|---|---|---|
+| Chandragupta | all three | foot, horse; elephant in `seleucus` | About 20, later 40. White hip cloth and shoulder cloth, turban with a knot in front, large earrings, bow and broad sword. | no picture of his time; dress after figures of the 2nd and 1st centuries BCE (from memory) | `prince` |
+| Chanakya | `hotdish`, `pataliputra` | foot | Older, thin, shaved head with one lock of hair, plain cloth, no weapon. | legend; look guessed | `bhamashah` |
+| Nanda and Maurya soldier, chariot and elephant | all three | foot, chariot, elephant | Archer with a bow as long as a man, spearman with a tall shield of hide, chariot with two horses. | Greek writers on Alexander's war (from memory) | `archer`, `chariot`, `warelephant` |
+| Soldier of Seleucus with long pike | `seleucus` | foot | Greek helmet, linen or bronze armour, very long pike, small round shield. | Alexander's soldiers, already in the game | `phalangite` |
+| Seleucus | `seleucus` | horse | About 53, broad, clean shaven, headband. Bronze armour, purple cloak. | coins and a bronze head said to be his (from memory) | `alexander` |
+| Bhaddasala | `pataliputra` | elephant | About 50, black moustache, turban, broad belt. | name only, in the Milindapanha; look guessed | `warelephant` |
+
 ## Shared soldiers: make once, use often
 | Figure | Serves |
 |---|---|
@@ -94,5 +147,8 @@ Taken from `docs/writing/<legend>.json` and the descriptions in `docs/writing/pa
 | Mughal rider, matchlock man and gunner | `khanwa` (older dress), Durgavati, Chand Bibi, Lachit, Bajirao |
 | Soldier and rider of the Deccan | Chand Bibi, `palkhed` |
 | Maratha rider | Shivaji's chapters, Bajirao |
+| Chola soldier, foot | Rajaraja, Rajendra |
+| Rider and foot of the Deccan sultans | `diwani`, `raichur`, with those of Chand Bibi |
+| Soldiers of Alexander | `seleucus`, with the chapter of Porus |
 
-**New models with no stand-in at all:** Ahom war boat, Mughal gunboat, fishing boat, camel gun. A stone thrower has only the siege gun as a stand-in.
+**New models with no stand-in at all:** Ahom war boat, Mughal gunboat, fishing boat, camel gun, Chola sea ship, warship on the beach (one ship may serve both). A stone thrower has only the siege gun as a stand-in.

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "bareearth",
+  "nr": 1,
+  "title": "A Night on the Bare Earth",
+  "when": "Somewhere in the Gupta empire, about 455",
+  "story": "You are <b>Skandagupta</b>, a prince of the Guptas. Your father the emperor is dead or dying, and today his army was beaten. The enemy has gold, many soldiers and good reason to be cheerful. Your men are scattered over the dark fields. Some sit by small fires, some have thrown their shields away, and nobody knows who is still alive. Your tent is lost. A servant looks for a bed for you. Tell him to stop looking. Tonight you sleep on the ground, like everyone else.",
+  "hint": "Go from fire to fire in the dark, gather your men, and attack at first light while the enemy still feasts.",
+  "goals": [
+   "Gather your men from eight campfires",
+   "Beat the enemy camp at sunrise",
+   "Keep Skandagupta alive"
+  ],
+  "messages": [
+   "A small fire. Four men, two shields. Sit down with them.",
+   "“We thought that you were dead,” says one of them.",
+   "Careful, that fire is not ours!",
+   "The elephants are standing by the river. Their drivers are asleep.",
+   "Eight fires. That is an army again, a tired one.",
+   "It is getting light. They have been feasting all night. Now!",
+   "They are leaving their gold behind. Do not stop for it!"
+  ],
+  "won": "The sun is up, and you still have earth on your clothes. Somewhere your mother is waiting for news.",
+  "lost": "The morning came, and you had too few men. Light more fires, and look for the ones who have none.",
+  "truth": "<b>What happened about 455:</b> a stone pillar at Bhitari tells it in Skandagupta’s own words. The fortune of his family had fallen. He spent a night on the bare earth, and then he beat enemies who had grown rich and strong. Afterwards he went to his mother, and she had tears of joy in her eyes. Who the enemies were nobody can say. Some read the name of a people, the Pushyamitras. Others read only a word for enemies, and think that he fought his own relatives for the throne. Later kings of his house left his name out of their family list.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Skandagupta"
+  ],
+  "unsure": [
+   "Who the enemies were, and where they fought. The name Pushyamitra is a disputed reading.",
+   "Whether his father was already dead.",
+   "Whether this was a war against his own family.",
+   "The later lists may leave him out simply because those kings came from his half brother.",
+   "The scattered army and the campfires are invented for the game; the pillar speaks only of the night on the ground.",
+   "The pillar is praise that the king himself ordered."
+  ]
+ },
+ {
+  "id": "granaries",
+  "nr": 2,
+  "title": "The Grain of the Empire",
+  "when": "The north-west, about 455 to 457",
+  "story": "Out of the north-west come the Hunas. They fight on horseback, they shoot while they ride, and they are gone before your foot soldiers have turned round. They do not want your fields. They want what lies in your storehouses, and what they cannot carry they burn. You are Skandagupta, and you are emperor now. If you chase them, they will laugh at you. But riders with thousands of horses need fodder every single day. Guard the grain, give up the land, and wait for them where they must come.",
+  "hint": "Do not chase the riders, but bring the grain behind walls and wait for them there with archers.",
+  "goals": [
+   "Save four of six storehouses",
+   "Beat the Hunas when they come for the grain",
+   "Keep Skandagupta alive"
+  ],
+  "messages": [
+   "Smoke in the north-west. The first farm is burning.",
+   "Load the carts! The people come first, then the grain.",
+   "They are riding away. No, they want you to follow. Stay!",
+   "The land here is empty now. Their horses find nothing.",
+   "They are coming to the storehouse, all of them at once.",
+   "Archers on the wall! Wait until they are close.",
+   "They are turning back towards the river."
+  ],
+  "won": "The Hunas are riding home hungry. The farmers are coming back, and they are looking for their doors.",
+  "lost": "The storehouses are burning, and in winter the empire will be hungry. Leave the riders alone and guard the grain.",
+  "truth": "<b>What happened in the north-west:</b> Skandagupta’s pillar says that he met the Hunas in close battle and that the earth shook. Another stone says that even his enemies admitted it. Where it was, and in which year, we do not know. The Hunas left no word about it. They came back some fifty years later, and then the empire was too weak. His gold coins held less gold for a time; perhaps the wars had cost too much. About 456 a great dam in Gujarat broke. His governor’s son had it built up again. That is written on the same rock as the victory.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Skandagupta"
+  ],
+  "unsure": [
+   "Place, year and course of the war. It may have been before he became emperor.",
+   "Which Hunas they were: Kidarites or others.",
+   "The storehouses and the empty land are invented for the game.",
+   "That the coins held less gold because of the wars is a guess of historians.",
+   "Fifty years later: Toramana, about 500; told from memory.",
+   "The rock is at Junagadh; the lake was called Sudarshana."
+  ]
+ }
+]

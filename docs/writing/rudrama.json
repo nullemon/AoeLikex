@@ -5,7 +5,7 @@
   "title": "The Lords Who Would Not",
   "when": "Warangal, about 1262",
   "story": "You are <b>Rudrama Devi</b>. Your father Ganapati had no son, so he taught you what a king must know, and he gave you a king’s name: Rudradeva Maharaja. Now he is old, and you rule. Some of the great lords cannot bear it. While you were on the road, they shut the gates of Warangal, your own city, behind you. Other lords have not decided yet. They sit in their halls and wait to see what you will do. Ride to them. Let them look at you.",
-  "hint": "Ride from hall to hall, help each lord who hesitates, and go to the city only when enough of them ride with you.",
+  "hint": "Ride from hall to hall, help the lords who hesitate, and go to the city when enough of them are with you.",
   "goals": [
    "Win four lords to your side",
    "Take back the gate of Warangal",
@@ -16,7 +16,7 @@
    "The first lord has come out of his hall. He looks at you for a long time.",
    "“Your father kept his word to us,” he says. “Do you keep yours?”",
    "Riders of the rebels are burning a loyal village. Help them first!",
-   "Prasaditya is with you, and he brings his whole house.",
+   "Prasaditya is with you, and he brings his whole family.",
    "Somebody inside has lifted the bar. To the gate!"
   ],
   "won": "The gate is open, and the lords who shut it are gone. Tomorrow you will have to rule those who only watched.",
