@@ -44,6 +44,7 @@ if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id
   { id: 'panhala', title: 'Out of Panhala', place: 'Maharashtra', year: 'summer 1660' },
   { id: 'pavankhind', title: 'The Pass', place: 'Maharashtra', year: 'summer 1660' },
   { id: 'chakan', title: 'Chakan', place: 'Maharashtra', year: 'June to August 1660' },
+  { id: 'purandar1665', title: 'Purandar Again', place: 'Maharashtra', year: '31 March to 11 June 1665', part: 'The Storm' },
 ] });
 
 // where a battle stands: { campaign, n, chapter }, or null

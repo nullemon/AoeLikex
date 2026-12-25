@@ -115,7 +115,7 @@ export class Music {
   async sign(file) {
     if (!this.ctx || this.silent) return false;
     const c = this.ctx, [buf, info] = await Promise.all([this.fetch(file).then((b) => unpack(c, b)).catch(() => null), this.info]); if (!buf || this.silent) return false;
-    const t = c.currentTime + 0.05, s = c.createBufferSource(), g = c.createGain(), p = this.now; s.buffer = buf; g.gain.value = 10 ** ((LOUD.sign - ((info[file] || {}).lufs ?? -18)) / 20); s.connect(g); g.connect(this.audio.roof || c.destination); s.start(t);
+    const t = c.currentTime + 0.05, s = c.createBufferSource(), g = c.createGain(), p = this.now; s.buffer = buf; g.gain.value = 10 ** ((LOUD.sign - ((info[file] || {}).lufs ?? -18)) / 20); s.connect(g); g.connect((this.audio.parts && this.audio.parts.music) || this.audio.roof || c.destination); s.start(t);
     if (p && t > p.start + 4.2) { p.back = t + buf.duration - 0.3; p.g.gain.setTargetAtTime(p.vol * 0.12, t, 0.12); p.g.gain.setTargetAtTime(p.vol, t + buf.duration - 0.6, 0.7); }
     return true;
   }
@@ -124,7 +124,7 @@ export class Music {
   async film(name, then = null) { if (!name) { this.play('title'); return null; } this.audio.start(); return this.play(name, then); }
 
   // All pieces run through one tap, so that they can step back while somebody tells a story: under(0.3, 1) turns them down to 0.3 within a second, under(1) up again.
-  bus() { const c = this.ctx; if (!this.tap || this.tap.context !== c) { this.tap = c.createGain(); this.tap.connect(this.audio.roof || c.destination); } return this.tap; }
+  bus() { const c = this.ctx; if (!this.tap || this.tap.context !== c) { this.tap = c.createGain(); this.tap.connect((this.audio.parts && this.audio.parts.music) || this.audio.roof || c.destination); } return this.tap; }
   under(k = 1, s = 1) { if (this.ctx) this.bus().gain.setTargetAtTime(k, this.ctx.currentTime, s / 3); }
 
   // A match begins.
