@@ -276,3 +276,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:3
+mkdir -p render-out/busts10 && for w in samrathemu bairamkhan; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
