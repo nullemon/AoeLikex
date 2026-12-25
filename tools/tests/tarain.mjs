@@ -4,7 +4,8 @@
 import { Game } from '../../js/game.js';
 import { summon } from '../../js/campaigns.js'; await summon('tarain');
 import { freeze, thaw } from '../../js/save.js';
-const [diff, mode, ...seeds] = process.argv.slice(2);
+const [diff = 'standard', mode = 'wings', ...seeds] = process.argv.slice(2);
+if (!seeds.length) seeds.push('1'); // without words it still plays one battle
 for (const seed of seeds) {
 let g = new Game({ seed: +seed, difficulty: diff, mission: 'tarain' }), n=0, S1; const log=[];
 const T0=Date.now();
