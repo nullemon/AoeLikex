@@ -63,3 +63,8 @@ exit 143  python3 tools/blender/portrait.py test render-out/portrait_test pratap
    dress 41.1 s
 built 43 s
 Terminated
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 36-39
+  s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.N, s.L = s.t.nodes, s.t.links; s.b = next(k for k in s.N if k.type == 'BSDF_PRINCIPLED'); s.o = next(k for k in s.N if k.type == 'OUTPUT_MATERIAL')
+/home/user/AoeLikex/tools/blender/opening_film.py:29: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.N, s.L = s.t.nodes, s.t.links; s.b = next(k for k in s.N if k.type == 'BSDF_PRINCIPLED'); s.o = next(k for k in s.N if k.type == 'OUTPUT_MATERIAL')
+Killed
