@@ -13,7 +13,7 @@ Made in Blender by our own scripts (tools/blender/portrait.py for the heads, too
 | Hammir Dev Chauhan | None of his own time known to us | Face and dress ours |
 | Maharana Sanga | None of his own time known to us | Strong, fair, large eyes, one eye lost: Sarda 1918 and Tod. Which eye is not told; dress ours |
 | Rani Durgavati | None of her own time known to us | Helmet and mail: Akbarnama; face ours |
-| Sultana Chand Bibi | Later court pictures carry her name; none is known to us as a true portrait | She fought veiled, in armour: Ferishta. Colours ours, eyes ours |
+| Sultana Chand Bibi | Later court pictures carry her name; none is known to us as a true portrait | Face open, a veil over the hair, as later Deccan paintings show her riding, from memory. That she fought veiled and in armour is told by Ferishta; a face cloth looked like a beard at this size, so it is left out. Face and colours ours |
 | Chhatrapati Shivaji Maharaj | Yes, portraits of the 17th century | Long curved nose, large eyes, side whiskers, pointed beard, turban with a plume, from memory; no single picture was copied |
 
 ## Companions and opponents
