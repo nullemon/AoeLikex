@@ -265,3 +265,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr6_truth_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:4
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_3
