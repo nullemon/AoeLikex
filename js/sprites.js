@@ -5,7 +5,7 @@ import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
 import { openSheet, LEAN } from './sheets.js';
 import { flora } from './flora.js';
-import { PICS, aside } from './grove.js';
+import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
 import { freshJson, freshImage, fresh, stamped } from './fresh.js';
 
@@ -44,7 +44,7 @@ const CROPS = {
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
-const BUSTS = new Set(['ashoka', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
+const BUSTS = new Set(['ashoka', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
   'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
 export class Sprites {
   constructor() {
@@ -138,6 +138,7 @@ export class Sprites {
   // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
   prepare(game) {
     const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
+    if (game.time < 1) clearView(flora(game.map), game.map, game.ents.filter((e) => e.kind === 'unit'));
     const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
   }
   // The trees of this land (js/grove.js): only their pictures are fetched, and those of the land before are let go. Null when all are at hand.

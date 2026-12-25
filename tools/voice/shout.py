@@ -8,7 +8,7 @@ Writes assets/voice/<word>_<person><take>.mp3 and <word>_all<take>.mp3 (a line o
 who says what. takes.json holds which attempt was kept for each file: the model says a word differently each time it is asked in another
 way, and only attempts that a speech recogniser understood best were kept. Words, meanings, sources: docs/eras.md. Player: js/cries.js.
 """
-import json, os, subprocess, sys, zlib
+import json, os, subprocess, sys, unicodedata, zlib
 import numpy as np, onnxruntime as ort, pyworld as pw
 from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
@@ -26,17 +26,45 @@ ANSWERS = {
     # Persian as it was spoken in the east: the old e and o kept
     'farman': ['fɐɾmˈɑːn?', 'faɾmˈɑːn?'], 'amade': ['ˌɑːmɑːdˈa ˈam.', 'ɑːmɑːdˈaam!'], 'baram': ['fɐɾmˈɑːn bˈɐɾɐm.', 'faɾmˈɑːn bˈaɾam.'], 'ravim': ['ɾɐʋˈeːm!', 'ɾawˈiːm!', 'ɾavˈiːm.'], 'kunam': ['ʧʊnˈiːn kˈʊnɐm.', 'ʧunˈin kˈunam!'],
     # Greek of Alexander's century
-    'keleue': ['kˈɛlɛue!', 'kˈelewe!'], 'tidei': ['tˈi dˈeːi?', 'tˈi dˈeː?'], 'iomen': ['ˈiːomɛn!', 'ˈiɔːmen!', 'ˈiːomen.'], 'estai': ['ˈɛstaɪ tˈauta.', 'ˈestai tˈauta!'], 'poiesomen': ['pojˈɛːsomɛn.', 'poiˈeːsomen!'],
-    # Hindavi of the last age
-    'hukm': ['hˈʊkəm?', 'hˈoːp| hˈʊkəm?|', 'hˈʊkm?', 'hˈoːp, | hˈʊkəm?|'], 'hazir': ['hˈaːzɪɾ!', 'hˈaːzɪɾ.'], 'chalo': ['ʧəlˈoː!', 'hˈoːp| ʧəlˈoː!|', 'hˈoːp, | ʧʌlˈoː!|', 'ʧˈʌloː!', 'ʧˈʌlˌoː.', 'hˈoːp| ʧˈʌlˌoː!|'], 'johukm': ['ʤˈoː hˈʊkəm.', 'ʤˈoː hˈʊkm!'], 'abhi': ['əbʰˈiː!', 'ˈʌbʰiː.', 'əbʰˈiː.'], 'hojaega': ['hˈoː ʤˈaːeːɡˌaː!| kˈoː.', 'hˈoː ʤˈaːjeːɡˌaː.| kˈoː.']}
+    'keleue': ['kˈɛlɛue!', 'kˈelewe!'], 'tidei': ['tˈi dˈeːi?', 'tˈi dˈeː?'], 'iomen': ['ˈiːomɛn!', 'ˈiɔːmen!', 'ˈiːomen.'], 'estai': ['ˈɛstaɪ tˈauta.', 'ˈestai tˈauta!'], 'poiesomen': ['pojˈɛːsomɛn.', 'poiˈeːsomen!']}
 CRIES = {
     'tishtha': ['tˈɪʂʈʰə tˈɪʂʈʰə!', 'tˈiʂʈʰʌ tˈiʂʈʰʌ!| kˈoː.'], 'abhidravata': ['ɐbʰɪdɾˈʌʋətə!', 'ˈʌbʰɪdɾˌʌʋʌtʌ!', 'ˌʌbʰɪdɾˈʌʋətə!| kˈoː.'], 'grihnita': ['ɡɾɪhɳˈiːtə!', 'ɡɾˈɪhɳˈiːtʌ!', 'ɡɾɪhɳˈiːtʌ!| kˈoː.'], 'hata': ['hˈʌtə hˈʌtə!| kˈoː.', 'hˈʌtʌ hˈʌtʌ!| kˈoː.', 'hˈʌtˌʌ, hˈʌtˌʌ!| kˈoː.'], 'jahi': ['ʤəhˈi ʤəhˈi!', 'ʤˈʌhi ʤˈʌhi!'],
     'edu': ['ˈeɖu ˈeɖu!', 'ˈɛɖu ˈɛɖu!', 'ˈeɖɯ, ˈeɖɯ!'], 'vidu': ['ʋˈɪɖu ʋˈɪɖu!', 'vˈiɖɯ vˈiɖɯ!'],
-    'gir': ['dˈɪh dˈɑːr ɡˈiːr!', 'dˈeh, dˈɑːɾ, ɡˈiːɾ!'], 'bikoshid': ['bɪkoːʃˈeːd!', 'bekuːʃˈiːd!'], 'alala': ['ɑlɑlˈɑː!', 'alalˈaːː!', 'alalˈaːː!| kˈoː.', 'ˈalalˈaː!| kˈoː.', 'ˌɑlɑlˈɑːː!| kˈoː.'], 'eleleu': ['ɛlɛlˈɛuː!', 'elelˈeuː!', 'ˈɛlɛlˌɛu!'],
-    'maru': ['mˈaːɾu mˈaːɾu!', 'mˈaːɾʊ mˈaːɾuː!'], 'dharu': ['dʰəɾˈu dʰəɾˈu!', 'dʰˈʌɾu dʰˈʌɾu!']}
-WORDS = {**ANSWERS, **CRIES}
-HELD = {'alala': .72, 'eleleu': .75, 'hata': .92, 'badham': .86, 'hukm': .85, 'chalo': .92}  # long calls, and words so short that they would be gone before they are heard
-LONGER = {'tatha': 1.22, 'hukm': 1.1}  # spoken slowly the model puts a vowel before these; so they are spoken quickly and drawn out afterwards
+    'gir': ['dˈɪh dˈɑːr ɡˈiːr!', 'dˈeh, dˈɑːɾ, ɡˈiːɾ!'], 'bikoshid': ['bɪkoːʃˈeːd!', 'bekuːʃˈiːd!'], 'alala': ['ɑlɑlˈɑː!', 'alalˈaːː!', 'alalˈaːː!| kˈoː.', 'ˈalalˈaː!| kˈoː.', 'ˌɑlɑlˈɑːː!| kˈoː.'], 'eleleu': ['ɛlɛlˈɛuː!', 'elelˈeuː!', 'ˈɛlɛlˌɛu!']}
+# Hindavi of the last age, as people who speak Hindi today still say and understand it, and four Sanskrit lines that their ears know. The first way of asking is written as
+# the model learned Hindi (espeak-ng: c for ch, ɟ for j, r. for the flapped r), the others by hand. The script and the meaning of each word: docs/eras.md. -hun: 'taa' is said by a man, 'tee' by a woman.
+HINDI = {
+    'hukm': ['hˈʊkʊm?| pˈoː.', 'hˈʊkəm?| pˈaː.', 'hˈoːp| hˈʊkʊm?| pˈoː.', 'hˈoːp| hˈʊkəm?| pˈaː.'],
+    'kyahukm': ['kːjaː hˈʊkʊm hɛː?', 'kjˌaː hˈʊkəm hɛː?'],
+    'hazirhun': ['hˈaːzɪɾ hũ.', 'hˈaːzɪɾ hũː!', 'hˈaːzɪɾ hˈũː.', 'hˈaːzɪɾ hˈuːŋ.', 'hˈaːzɪɾ hˈuːŋ!'],
+    'johukm': ['ɟˈoː hˈʊkʊm.', 'ʤˈoː hˈʊkəm.', 'ɟˈoː hˈʊkʊm.| pˈoː.', 'ʤˈoː hˈʊkəm.| pˈaː.', 'hˈoːp| ʤˈoː hˈʊkəm.| pˈaː.', 'hˈoːp| ɟˈoː hˈʊkʊm.| pˈoː.'],
+    'chaltehain': ['cˈʌltˌeː hɛ̃.', 'ʧˈʌlteː hɛ̃ː.', 'hˈoːp| cˈʌlteː hɛ̃.', 'hˈoːp| ʧˈʌlteː hɛ̃ː.'],
+    'abhichale': ['ˈʌbʰi cˈʌleː!', 'əbʰˈiː ʧˈʌleː!'],
+    'thikhai': ['ʈʰˈiːk hɛː.', 'ʈʰˈiːk hˈɛː!', 'hˈoːp| ʈʰˈiːk hɛː.', 'hˈoːp| ʈʰˈiːk hˈɛː!'],
+    'jiabhi': ['ɟˈi, ˈʌbʰi.', 'ʤˈiː əbʰˈiː!'],
+    'kahiye': ['kˈʌhɪˌeː.', 'kˈʌhɪˌeː?', 'kəhˈɪeː?'],
+    'kyakarna': ['kːjaː kˈʌɾnˌaː hɛː?', 'kjˌaː kˈʌɾnaː hɛː?'],
+    'jatahun': ['əbʰˈiː ʤˈaːtaː hˈuːŋ.', 'əbʰˈiː ʤˈaːtaː hˈũː.', 'ˈʌbʰi ɟˈaːtaː hˈuːŋ.', 'ˈʌbʰi ɟˈaːtaː hˈũː.'],
+    'jatihun': ['əbʰˈiː ʤˈaːtiː hˈuːŋ.', 'əbʰˈiː ʤˈaːtiː hˈũː.', 'ˈʌbʰi ɟˈaːti hˈuːŋ.', 'ˈʌbʰi ɟˈaːti hˈũː.'],
+    'latahun': ['əbʰˈiː lˈaːtaː hˈuːŋ.', 'əbʰˈiː lˈaːtaː hˈũː.', 'ˈʌbʰi lˈaːtaː hˈuːŋ.', 'ˈʌbʰi lˈaːtaː hˈũː.'],
+    'latihun': ['əbʰˈiː lˈaːtiː hˈuːŋ.', 'əbʰˈiː lˈaːtiː hˈũː.', 'ˈʌbʰi lˈaːti hˈuːŋ.', 'ˈʌbʰi lˈaːti hˈũː.'],
+    'kartahun': ['əbʰˈiː kˈʌɾtaː hˈuːŋ.', 'əbʰˈiː kˈʌɾtaː hˈũː.', 'ˈʌbʰi kˈʌɾtˌaː hˈuːŋ.', 'ˈʌbʰi kˈʌɾtˌaː hˈũː.'],
+    'kartihun': ['əbʰˈiː kˈʌɾtiː hˈuːŋ.', 'əbʰˈiː kˈʌɾtiː hˈũː.', 'ˈʌbʰi kˈʌɾtˌi hˈuːŋ.', 'ˈʌbʰi kˈʌɾtˌi hˈũː.'],
+    'banate': ['ˈʌbʰi bənˈaːteː hɛ̃.', 'əbʰˈiː bənˈaːteː hɛ̃ː.'],
+    'banjaega': ['bˈʌn ɟaːˈeːɡaː.', 'bˈʌn ʤˈaːeːɡaː.'],
+    'chalo': ['cˈʌloː!', 'ʧˈʌloː!', 'ʧəlˈoː!'],
+    'taiyar': ['tɛːjˈaːɾ ɾˈʌhoː!', 'tˌɛːjˈaːɾ ɾəhˈoː!', 'tɛjˈaːɾ ɾˈʌhoː!', 'hˈoːp| tɛːjˈaːɾ ɾˈʌhoː!'],
+    'meresath': ['mˌeːɾeː sˈaːtʰ cˈʌloː!', 'mˈeːɾeː sˈaːtʰ ʧˈʌloː!'],
+    'astu': ['ˈʌstu.', 'ˈəstʊ.', 'ˈʌstuː.', 'ˈʌstu!'],
+    'yathajna': ['jətʰˈaːɡjaːpˌəjsˌɪ.', 'jətʰˈaːɡjˈaːpəjəsˌɪ.', 'jətʰˌaːɡjˈaːpʌjˌʌsi!']}
+HINDI_CRIES = {
+    'maro': ['mˈaːɾoː! mˈaːɾoː!', 'mˈaːɾˈɔ mˈaːɾˈo!', 'mˈaːɾo mˈaːɾo!', 'mˈaːɾˈɔ! mˈaːɾˈoː!', 'mˈaːːɾoː! mˈaːːɾoː!', 'mˈaːːɾo mˈaːːɾo!', 'mˈɑːɾoː! mˈɑːɾoː!'],
+    'aagebadho': ['ˈaːɡeː bˈʌr.hoː!', 'ˈaːɡeː bˈʌɽʰoː!', 'ˈaːɡeː bˈʌɖʰoː!'],
+    'hamla': ['hˈʌmlaː kˈʌɾoː!', 'hˈʌmlaː kˈʌɾˈɔ!', 'hˈʌmlaː kəɾˈoː!'],
+    'praharata': ['pɾˈʌhəɾˌʌtə!', 'pɾˈʌhʌɾˌʌtʌ!', 'pɾəhˈʌɾətə!']}
+CRIES.update(HINDI_CRIES); WORDS = {**ANSWERS, **HINDI, **CRIES}
+HELD = {'alala': .72, 'eleleu': .75, 'hata': .92, 'badham': .86, 'hukm': .88, 'chalo': .92}  # long calls, and words so short that they would be gone before they are heard
+LONGER = {'tatha': 1.22}  # spoken slowly the model puts a vowel before these; so they are spoken quickly and drawn out afterwards
 # the people. mix: voices of the model blended; body: size of the throat and chest (above 1: smaller); pace; lift: how far the shout climbs above speech; rough; breath; old: the slow shake of an old voice
 P = lambda mix, body=1, pace=1, lift=1.65, rough=.1, breath=.02, old=0, grave=0: dict(mix=mix, body=body, pace=pace, lift=lift, rough=rough, breath=breath, old=old, grave=grave)
 PERSONS = {
@@ -51,14 +79,17 @@ PERSONS = {
     'alexander': P({'em_alex': .6, 'am_michael': .4}, .97, .97, 1.65, .06, .01, grave=.2), 'companion': P({'em_alex': .8, 'am_fenrir': .2}, 1.03, 1.12, 1.71, .15), 'phalanx': P({'em_alex': .5, 'am_onyx': .5}, .90, 1.02, 1.68, .28, .04),
     'savar': P({'hm_psi': .5, 'bm_george': .5}, .98, 1.12, 1.71, .14), 'matchlock': P({'hm_psi': .5, 'am_adam': .5}, 1.0, 1.02, 1.68, .32, .05), 'gunner': P({'hm_omega': .6, 'bm_daniel': .4}, .91, .95, 1.71, .22, .04, .3)}
 NORTH, VILLAGE = ['guard', 'spear', 'sword', 'archer', 'rider', 'mahout'], ['boy', 'man', 'elder', 'girl', 'wife', 'granny']
+SOLDIER = ['hukm', 'kyahukm', 'hazirhun', 'johukm', 'chaltehain', 'abhichale', 'maro', 'aagebadho', 'hamla']
 SPEAK = [  # who, says what, how many takes of each
-    (NORTH, ['kim', 'ajna', 'karyam', 'gacchami', 'tatha', 'badham', 'tishtha', 'abhidravata', 'grihnita', 'hata', 'jahi'], 2), (['king'], ['gacchami', 'tatha', 'badham', 'tishtha', 'abhidravata', 'grihnita', 'hata', 'jahi'], 2),
-    (VILLAGE, ['kim', 'ajna', 'karyam', 'gacchami', 'tatha', 'badham', 'karomi', 'anayami', 'racayami', 'karishyami'], 1),
+    (NORTH, ['kim', 'ajna', 'karyam', 'gacchami', 'tishtha', 'abhidravata', 'grihnita', 'jahi'], 2), (['king'], ['gacchami', 'tishtha', 'abhidravata', 'grihnita', 'jahi'], 2),
+    (VILLAGE, ['kim', 'ajna', 'karyam', 'gacchami', 'karomi', 'anayami', 'racayami', 'karishyami'], 1),
     (['chola', 'cholab'], ['enna', 'anai', 'celvom', 'nandru', 'avvare', 'edu', 'vidu'], 2),
     (['lancer', 'bowman', 'savar'], ['farman', 'amade', 'baram', 'ravim', 'kunam', 'gir', 'bikoshid'], 2), (['ghor'], ['baram', 'ravim', 'kunam', 'gir', 'bikoshid'], 2),
     (['companion', 'phalanx'], ['keleue', 'tidei', 'iomen', 'estai', 'poiesomen', 'alala', 'eleleu'], 2), (['alexander'], ['iomen', 'estai', 'poiesomen', 'alala', 'eleleu'], 2),
-    (['king'], ['chalo', 'abhi', 'maru', 'dharu'], 2), (['matchlock', 'gunner'], ['hukm', 'hazir', 'chalo', 'johukm', 'maru', 'dharu'], 2), (NORTH, ['hukm', 'hazir', 'chalo', 'johukm', 'maru', 'dharu'], 1), (VILLAGE, ['hukm', 'hazir', 'chalo', 'johukm', 'abhi', 'hojaega'], 1)]
-CROWD = {w: NORTH for w in ('tishtha', 'abhidravata', 'grihnita', 'hata', 'jahi')} | {w: ['matchlock', 'gunner', 'spear', 'sword', 'guard', 'archer'] for w in ('maru', 'dharu')} \
+    (NORTH, ['astu', 'yathajna', 'praharata'], 2), (['king'], ['astu', 'yathajna', 'praharata'], 2), (VILLAGE, ['astu', 'yathajna'], 1),
+    (NORTH, SOLDIER, 1), (['matchlock', 'gunner'], SOLDIER, 2), (['king'], ['chalo', 'taiyar', 'meresath', 'maro', 'aagebadho', 'hamla'], 2),
+    (VILLAGE, ['hukm', 'kahiye', 'kyakarna', 'johukm', 'thikhai', 'chaltehain', 'jiabhi', 'banate', 'banjaega'], 1), (['boy', 'man', 'elder'], ['jatahun', 'latahun', 'kartahun'], 1), (['girl', 'wife', 'granny'], ['jatihun', 'latihun', 'kartihun'], 1)]
+CROWD = {w: NORTH for w in ('tishtha', 'abhidravata', 'grihnita', 'praharata', 'jahi')} | {w: ['matchlock', 'gunner', 'spear', 'sword', 'guard', 'archer'] for w in ('maro', 'aagebadho', 'hamla')} \
     | {w: ['chola', 'cholab'] for w in ('edu', 'vidu')} | {w: ['lancer', 'bowman', 'ghor', 'savar'] for w in ('gir', 'bikoshid')} | {w: ['companion', 'phalanx', 'alexander'] for w in ('alala', 'eleleu')}
 SHAPES = [0, 14, 28, 45]  # the model keeps one manner of speaking for each length of text; asking for a longer one gives another melody
 low = lambda f, k=2: butter(k, f, fs=SR, output='sos')
@@ -72,11 +103,14 @@ class Mouth:
         self.vocab = json.load(open(os.path.join(src, 'config.json')))['vocab']; self.voices = np.load(os.path.join(src, 'voices-v1.0.bin'))
         o = ort.SessionOptions(); o.intra_op_num_threads = 1; self.net = ort.InferenceSession(os.path.join(src, 'kokoro-v1.0.onnx'), o)
 
-    def say(self, ipa, mix, pace, shape=0):
+    def say(self, ipa, mix, pace, shape=0, native=False):
+        """native: the throat stays that of the mixed voice (first half of the style), but melody and timing (second half) come from its Hindi speaker alone, so that no foreign accent is left."""
+        ipa = unicodedata.normalize('NFD', ipa)  # the model knows a nasal vowel as the vowel and a tilde
         bars = ipa.count('|'); t = [self.vocab[c] for c in ipa.replace('|', '')]; style = sum(k * self.voices[v][min(len(t) + shape, 500)] for v, k in mix.items()).astype(np.float32).reshape(1, -1)
+        if native: h = {v: k for v, k in mix.items() if v[0] == 'h'} or {'hm_psi': 1}; style[0, 128:] = sum(k * self.voices[v][min(len(t) + shape, 500)].ravel()[128:] for v, k in h.items()) / sum(h.values())
         a = self.net.run(None, {'tokens': np.array([[0, *t, 0]], np.int64), 'style': style, 'speed': np.array([pace], np.float32)})[0].ravel().astype(float)
         first = ipa.split('|')[bars > 1].strip('ˈˌ ')[0]  # the model hums a little before a t or k
-        return trim(alone(a, bars > 1, not ipa.endswith('|')) if bars else a, start=.035 if first in 'tdkɡbpʧʤ' else .02 if first in 'hʋvɾmns' else .012)
+        return trim(alone(a, bars > 1, not ipa.endswith('|')) if bars else a, start=.035 if first in 'tdkɡbpʧʤʈcɟ' else .02 if first in 'hʋvɾmns' else .012)
 
 
 def alone(a, lead, tail):
@@ -184,6 +218,7 @@ def shout(a, p, r):
     last = np.flatnonzero(f0 > 0)[-1] / n; y = sing(a, f0, f, ([0, .62, .9, 1], [0, .70, last * .97, 1], 1.14))
     y = sosfilt(high(140), person(y, dict(p, body=p['body'] * tape, grave=0), r, .008)); y /= np.abs(y).max()
     y = y + 1.1 * sosfilt(band(900, 3600), y) + .5 * sosfilt(band(2200, 5000), y) - .25 * sosfilt(low(350, 1), y)
+    if p.get('open'): y = y + p['open'] * sosfilt(band(480, 900), y) - .3 * sosfilt(low(330, 1), y)  # who shouts opens the mouth; without this 'maaro' was heard as 'maaru'
     y = level(rasp(y, r, .08 + p['rough'], .01 + p['breath'] * .6), .22)
     return np.tanh(1.5 * y / np.abs(y).max())
 
@@ -225,8 +260,9 @@ def save(name, y, out=OUT):
 def make(mouth, word, who, take, dry=False):
     """take: [which spelling, which manner, pace]"""
     p, (ipa, shape, pace) = PERSONS[who], take; r = np.random.default_rng(zlib.crc32(f'{word}{who}{ipa}{shape}{pace}'.encode()))
-    a = mouth.say(WORDS[word][ipa % len(WORDS[word])], p['mix'], p['pace'] * pace * HELD.get(word, 1) / p['body'] ** .8, SHAPES[shape])
+    a = mouth.say(WORDS[word][ipa % len(WORDS[word])], p['mix'], p['pace'] * pace * HELD.get(word, 1) / p['body'] ** .8, SHAPES[shape], word in HINDI or word in HINDI_CRIES)
     if word in LONGER: f0, _ = pw.harvest(a, SR, f0_floor=60, f0_ceil=420); a = sing(a, f0, f0, ([0, 1], [0, 1], LONGER[word]))
+    if word in HINDI_CRIES: p = dict(p, lift=p['lift'] * .84, open=.8)  # a little lower, or the o turns into u
     y = (shout if word in CRIES else speak)(a, p, r)
     return y if dry else finish(ground(y, r, .045 if word in CRIES else .02))
 

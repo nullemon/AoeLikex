@@ -20,7 +20,7 @@ export function volumePanel(app, box) {
     v = Math.round(Math.max(0, Math.min(1, v)) * 10) / 10; if (v === app.audio.vol[k]) return;
     app.audio.setVolume(k, v); if (k === 'music') app.music.setMuted(!v); show[k]();
     if (TRY[k] && v) app.audio.play(TRY[k]);
-    if ((k === 'cries' || k === 'answer') && v && app.cries) app.cries.voice(k === 'cries' ? 'dharu_matchlock0' : 'chalo_sword0', undefined, 0, 1, 1, false, k);
+    if ((k === 'cries' || k === 'answer') && v && app.cries) app.cries.voice(k === 'cries' ? 'maro_matchlock0' : 'johukm_sword0', undefined, 0, 1, 1, false, k);
   };
   for (const [k, name] of PARTS) {
     const row = document.createElement('div'); row.className = 'loud';
