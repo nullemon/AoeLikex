@@ -63,3 +63,8 @@ scrub 7315
 houses 748
 town 822638 faces
 Killed
+exit 1  mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr6_truth_1
+  File "/home/user/AoeLikex/tools/blender/hand.py", line 23, in to
+    def to(s, p): return s.o + np.asarray(p, float) @ s.M.T * s.k
+                               ~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 3)
