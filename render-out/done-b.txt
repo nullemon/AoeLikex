@@ -290,3 +290,4 @@ mkdir -p render-out/story_small4 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 t
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:2
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:0
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:5
+mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:6
