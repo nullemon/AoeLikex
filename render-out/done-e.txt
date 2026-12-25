@@ -102,3 +102,4 @@ python3 tools/blender/pixel_art.py render-out/r prithviraj:5
 python3 tools/blender/pixel_art.py render-out/r prithviraj:2
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house_a2
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 market_a2
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable
