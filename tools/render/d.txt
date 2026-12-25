@@ -62,31 +62,19 @@ mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplyca
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:6
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:2
 mkdir -p render-out/story8 && ONLY=trunks W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_3 boards
-CAST=/tmp/gatecast_09 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 54-59
-mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:0
 CAST=/tmp/gatecast_15 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 90-95
+mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:0
 CAST=/tmp/gatecast_21 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 126-131
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=48-71@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=144-167@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/gatecast_09 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 54-59
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:3
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:1
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:7
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=240-263@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=336-359@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:0-95/192 BOX=.04,.155,.235,.34 python3 tools/blender/pavilion.py render-out/start3 diya_tall:frame,cloth,lamp,table
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:2 python3 tools/blender/pavilion.py render-out/start3 far:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3 far:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 TILE=2x3:2 python3 tools/blender/pavilion.py render-out/start3 far_tall:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 TILE=2x3:5 python3 tools/blender/pavilion.py render-out/start3 far_tall:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:96-119/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3 river:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3b far:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:120-143/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=240-319/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=720-799/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
+mkdir -p render-out/ibrahimlodi/draft && python3 tools/blender/mewar.py render-out/ibrahimlodi/draft ibrahimlodi:1:test && python3 tools/blender/mewar.py render-out/ibrahimlodi/draft ibrahimlodi:7:test && python3 tools/blender/mewar.py render-out/ibrahimlodi/draft ibrahimlodi:3:test && python3 tools/blender/mewar.py render-out/ibrahimlodi/draft look:ibrahimlodi
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.285,.36,.18,.32 python3 tools/blender/pavilion.py render-out/start3 diya:frame,cloth,lamp,table
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=400-479/960@24 python3 tools/blender/pavilion.py render-out/start3 glide:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=880-959/960@24 python3 tools/blender/pavilion.py render-out/start3 glide:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:144-167/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3 river_tall:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=720-799/960@24 python3 tools/blender/pavilion.py render-out/start3 glide_tall:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=432-455@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=528-551@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:156-167/192 python3 tools/blender/credits.py render-out/start2 steps
-mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:6
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:4
@@ -120,3 +108,14 @@ python3 tools/blender/grow.py render-out/moss/grow house3_a4
 python3 tools/blender/grow.py render-out/moss/grow barracks_a2
 python3 tools/blender/grow.py render-out/moss/wild town_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild stable_a3_fall
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=48-71@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=144-167@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=240-263@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=336-359@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=432-455@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=528-551@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:156-167/192 python3 tools/blender/credits.py render-out/start2 steps
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:0-95/192 BOX=.04,.155,.235,.34 python3 tools/blender/pavilion.py render-out/start3 diya_tall:frame,cloth,lamp,table
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 TILE=2x3:4 python3 tools/blender/pavilion.py render-out/start3b far_tall:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:96-119/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=640-719/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
