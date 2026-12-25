@@ -80,7 +80,13 @@ SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
 # single places that the recogniser misheard: sentence with these words, sounds in it, better sounds
 MEND = [('master to safety', 'ʈə sˈeːfti', 'tuː sˈeːfti'), ('At Khamnor', 'at kʰ', 'ˈat, kʰ'),
     ('tells of tens', 'ʈˈɛlz', 'tˈɛlz'), ('tells of tens', 'ʈˈɛnz', 'tˈɛnz'),
-    ('only tired his horse', 'ʈˈIəd', 'tˈIəd'), ('Beside their town', 'ʈˈWn', 'tˈWn'), ('you hold forts', 'fˈɔːts', 'fˈɔːɾts')]
+    ('only tired his horse', 'ʈˈIəd', 'tˈIəd'), ('Beside their town', 'ʈˈWn', 'tˈWn'), ('you hold forts', 'fˈɔːts', 'fˈɔːɾts'),
+    ('Govind Rai threw', 'ɾˈI θɾˈuː', 'ɾˈI, θɾˈuː'), ('In truth Muizz', 'ʈɾˈuːθ', 'tɾˈuːθ,'), ('Pulakeshin then tried', 'ʈ', 't'), ('later Marathi tales', 'ʈ', 't'),
+    ('done by treachery', 'ʈ', 't'), ('form again once', 'fˈɔːm', 'fˈɔːɾm'), ('late August', 'lˈeːt', 'lˈeːtʰ'), ('told as three', 'ʈ', 't'), ('You told him to go', 'ʈ', 't'),
+    ('Taker of Vatapi', 'ʈ', 't'), ('Later tales', 'ʈ', 't'), ('at Peddavaduguru tells', 'ʈ', 't'), ('to Jai Singh', 'ʈə ʤ', 'tuː ʤ'),
+    ('carts tied together', 'ʈ', 't'), ('it is told, set free', 'ʈ', 't'), ('In local tales', 'ʈ', 't'), ('the trick worked', 'ʈ', 't'), ("ten days' road in two", 'ʈ', 't'), ('Two months later her son', 'ʈ', 't'),
+    ('called it treason', 'ʈ', 't'), ('burned the stores', 'stˈɔːz', 'stˈɔːɾz'), ('the powder store', 'stˈɔː', 'stˈɔːɾ'),
+    ('deserted at Kanyakumari', 'at k', 'ˈat k'), ('at Doraha', 'at d', 'ˈat d'), ('temple at Trivandrum', 'at t', 'ˈat t'), ('fell at Chauragarh', 'at ʧ', 'ˈat ʧ')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 

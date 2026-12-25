@@ -21,8 +21,8 @@ const LANDINGS = [
   { t: 95, at: UPSTREAM, men: { companion: 4 }, say: 'Horsemen on our bank! Alexander has crossed upstream in the storm. The prince and his chariots are nearest.' },
   { t: 170, at: UPSTREAM, men: { alexander: 1, companion: 4, phalangite: 6 }, say: 'Alexander himself is ashore with his Companions and the long pikes. Draw up the elephants.' },
   { t: 330, at: MIDDLE, men: { phalangite: 7, companion: 3, archer: 4 }, say: 'Meleager is crossing in the middle, between the island and the camp, with the hired Greeks.' },
-  { t: 480, at: UPSTREAM, men: { phalangite: 10, archer: 5 }, say: 'The rest of the phalanx is coming down along the bank. Do not meet the pikes head on with elephants alone.' },
-  { t: 640, at: OPPOSITE, men: { phalangite: 6, companion: 8, spearman: 7, archer: 5 }, last: true, say: 'Craterus is crossing before your camp with everything they held back, and Ambhi of Taxila with him. This is their last throw.' },
+  { t: 480, at: UPSTREAM, men: { phalangite: 8, archer: 4 }, say: 'The rest of the phalanx is coming down along the bank. Do not meet the pikes head on with elephants alone.' },
+  { t: 640, at: OPPOSITE, men: { phalangite: 5, companion: 6, spearman: 5, archer: 4 }, last: true, say: 'Craterus is crossing before your camp with everything they held back, and Ambhi of Taxila with him. This is their last throw.' },
 ];
 // Craterus had his orders: if Porus takes all his elephants away from the bank, cross at once. Then these come early, and are missing from the last landing.
 const EARLY = { phalangite: 4, companion: 3 };
@@ -32,7 +32,7 @@ const SCOUTS = [
   { t: 32, say: 'Fires and trumpets across from your camp: Craterus makes a great show of crossing. He has done so every night.' },
   { t: 62, say: 'Scouts from upstream: men and horses are moving behind the wooded headland, and there are boats by the island. How many will you send there, and how many stay at the ford?', look: UPSTREAM },
 ];
-const HARD = { easy: 0.65, standard: 1, hard: 1.2 };
+const HARD = { easy: 0.6, standard: 0.8, hard: 1 };
 
 export const hydaspes = {
   names: ['Paurava', 'Macedon'], flags: ['paurava', 'macedon'],
@@ -51,7 +51,7 @@ export const hydaspes = {
     const f = LINE, son = at('Prince');
     put(g, 'porus', 0, f.x, f.y);
     put(g, 'elephant', 0, f.x - 2, f.y + 3, 2, 1); put(g, 'elephant', 0, f.x + 3, f.y - 2, 2, 2);
-    put(g, 'spearman', 0, f.x + 1, f.y + 2, 8); put(g, 'archer', 0, f.x + 3, f.y + 5, 6);
+    put(g, 'spearman', 0, f.x + 1, f.y + 2, 14); put(g, 'archer', 0, f.x + 3, f.y + 5, 12);
     put(g, 'horseman', 0, f.x - 6, f.y + 6, 3);
     put(g, 'prince', 0, son.x, son.y); put(g, 'chariot', 0, son.x + 1, son.y + 2, 2, 1);
     for (const [x, y] of [[12, 53], [16, 49], [8, 57]]) { const b = raise(g, 'camp', 1, O + x, O + y); if (b) b.fled = true; } // the camp of Craterus, out of reach
