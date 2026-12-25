@@ -218,6 +218,27 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'The younger brother in the ballad, always the first to ride out.',
   },
+  // ---- Naiki Devi (js/missions/naiki.js). Everybody wears the clothes of others.
+  naiki: {
+    name: 'Naiki Devi and the child king', art: 'warelephant', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'You, with your son Mularaja beside you. Whoever can see him fights better. If the elephant is driven off, all is lost.',
+  },
+  kelhana: {
+    name: 'Kelhana of Nadol', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
+    desc: 'A Chauhan lord. The enemy has just taken his town.',
+  },
+  kirtipala: {
+    name: 'Kirtipala of Jalor', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
+    desc: 'Kelhana’s younger brother. An inscription praises him for this day.',
+  },
+  dharavarsha: {
+    name: 'Dharavarsha of Abu', art: 'archer', hp: 420, atk: 16, armor: 2, range: 6.5, cooldown: 1.5, speed: 2.7, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.44, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'The Paramara lord of the mountain, famous for his bow.',
+  },
   // ---- the campaign of Maharana Pratap (js/missions/pratap.js). The people wear the clothes of others until their own are drawn.
   pratap: {
     name: 'Maharana Pratap', art: 'rajput', hp: 820, atk: 19, armor: 4, range: 0.8, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: neither he nor his horse is seen dying
