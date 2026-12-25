@@ -125,4 +125,4 @@ export function newest() {
 }
 
 // Three digits are enough, but rounding must never carry anybody over into the next tile: 71.9995 stays on tile 71.
-function short(v) { const r = Math.round(v * 1000) / 1000, t = Math.floor(v); return Math.floor(r) === t ? r : t + 0.999; }
+function short(v) { const r = Math.round(v * 1000) / 1000, t = Math.floor(v); return Math.floor(r) === t ? r : Math.round((t + 0.999) * 1000) / 1000; }

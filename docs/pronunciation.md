@@ -74,6 +74,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Ghor | GOHR | ɡˈoːɾ |  |
 | Ghurid | GOO-rid | ɡˈuːɾɪd |  |
 | Tabarhind | tuh-bur-HIND | təbəɾhˈɪnd |  |
+| Muhammad of Ghor | moo-HUM-mud of GOHR | mʊhˈʌmməd ɒv ɡˈoːɾ | the name in all shown and spoken texts |
 | Muizz ad-Din | moo-IZ ood-DEEN | mʊˈɪz ʊddˈiːn |  |
 | Prithviraj | PRITH-vee-raaj | pɾˈɪtʰʋiːɾɑːʤ |  |
 | Chauhan | chow-HAAN | ʧɔːhˈɑːn |  |
@@ -160,6 +161,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Maharashtra | muh-haa-RAASH-truh | məhɑːɾˈɑːʃʈɾə |  |
 | Rajasthan | RAA-juh-staan | ɾˈɑːʤəstʰɑːn |  |
 | Gujarat | goo-juh-RAAT | ɡʊʤɾˈɑːt |  |
+| Abu | AA-boo | ˈɑːbuː | आबू |
 | Mount Abu | mount AA-boo | mˈWnt ˈɑːbuː |  |
 | Pulakeshin | poo-luh-KAY-shin | pˌʊləkˈeːʃɪn |  |
 | Chalukyas | chuh-LOOK-yuz | ʧəlˈʊkjəz |  |
@@ -527,3 +529,6 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Sondani | sohn-DUH-nee | soːndˈʌniː |  |
 | Guptas | GOOP-tuhz | ɡˈʊptəz | गुप्त |
 | Gupta | GOOP-tuh | ɡˈʊptə | गुप्त |
+| Madho | MAA-dhoh | mˈɑːdʰoː | माधो, as in Madho Singh |
+| Mihtar | MIH-tur | mˈɪhtəɾ | मिहतर, Mihtar Khan of the Mughal rear guard |
+| Raje | RAA-jay | ɾˈɑːʤeː | राजे, as in Shahaji Raje |

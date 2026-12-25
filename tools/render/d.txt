@@ -96,9 +96,17 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_y_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow barracks_a4
+python3 tools/blender/grow.py render-out/moss/grow gate_y_a2
+python3 tools/blender/grow.py render-out/moss/grow house
+python3 tools/blender/grow.py render-out/moss/grow house3_a4
+python3 tools/blender/grow.py render-out/moss/grow barracks_a2
+python3 tools/blender/grow.py render-out/moss/wild town_a3_fall
+python3 tools/blender/grow.py render-out/moss/wild stable_a3_fall
+CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 54-57
+W=900 H=1200 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings lamp
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:1
 mkdir -p render-out/rocketman/draft && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:1:test && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:7:test && python3 tools/blender/soldiers.py render-out/rocketman/draft look:rocketman
 W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings dhal
-mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft porus:4:test
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:4:test
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:4
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3b far:land,city,road
@@ -107,7 +115,6 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=720-799/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.285,.36,.18,.32 python3 tools/blender/pavilion.py render-out/start3 diya:frame,cloth,lamp,table
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wonder_a4
-python3 tools/blender/grow.py render-out/moss/grow gate_y_a2
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:4
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:2
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:0
@@ -118,11 +125,6 @@ mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibr
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:6
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:4
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:2
-python3 tools/blender/grow.py render-out/moss/grow house
-python3 tools/blender/grow.py render-out/moss/grow house3_a4
-python3 tools/blender/grow.py render-out/moss/grow barracks_a2
-python3 tools/blender/grow.py render-out/moss/wild town_a3_fall
-python3 tools/blender/grow.py render-out/moss/wild stable_a3_fall
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=144-167@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=240-263@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=336-359@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk

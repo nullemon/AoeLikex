@@ -316,32 +316,32 @@
   "key": "c171be16ae10"
  },
  "chittor_1": {
-  "s": 33.21,
+  "s": 31.2,
   "at": [
    0.04,
-   9.22,
-   15.61,
-   21.28,
-   28.91
+   8.41,
+   14.68,
+   20.43,
+   27.48
   ],
   "say": [
    "In October fifteen sixty-seven the emperor Akbar came to Chittor with a very large army and heavy guns.",
    "The hill is more than five kilometres long, and a wall ran round all of its edge.",
-   "Rana Udai Singh had gone to the mountains, as his council advised.",
+   "Maharana Udai Singh had gone to the mountains, as his council advised.",
    "He left the fort to two captains, Jaimal and Patta, with seven or eight thousand fighting men.",
    "Thousands of country people had come in behind the walls."
   ],
-  "key": "257464942e93"
+  "key": "38bbafcfd4fe"
  },
  "chittor_2": {
-  "s": 31.26,
+  "s": 28.95,
   "at": [
    0.04,
-   2.97,
-   8.57,
-   16.3,
-   22.31,
-   28.1
+   3.22,
+   8.5,
+   15.49,
+   21.13,
+   26.26
   ],
   "say": [
    "No charge could take that hill.",
@@ -351,17 +351,17 @@
    "The storming party died in the gap, about two hundred men.",
    "And the defenders closed the wall again."
   ],
-  "key": "88ca5968054d"
+  "key": "3522b69a7385"
  },
  "chittor_3": {
-  "s": 31.23,
+  "s": 28.95,
   "at": [
    0.04,
-   8.61,
-   12.19,
-   18.77,
-   20.81,
-   24.85
+   7.99,
+   11.58,
+   17.52,
+   19.73,
+   23.62
   ],
   "say": [
    "On the night of the twenty-second of February, Jaimal stood at the broken wall and directed the masons by torchlight.",
@@ -371,18 +371,18 @@
    "The court says that he died at once.",
    "In Rajasthan they tell that a kinsman carried him on his shoulders into the last fight."
   ],
-  "key": "c2faf701a70f"
+  "key": "5d5b19571bb2"
  },
  "chittor_4": {
-  "s": 40.61,
+  "s": 37.13,
   "at": [
    0.04,
-   5.36,
-   11.78,
-   18.43,
-   25.09,
-   30.86,
-   35.33
+   4.61,
+   10.29,
+   16.49,
+   22.46,
+   27.9,
+   32.36
   ],
   "say": [
    "That night the women of the fort chose death by fire.",
@@ -391,50 +391,50 @@
    "Later it was told that Akbar set up statues of Jaimal and Patta at Agra.",
    "Some call that an honour, others an insult, and some doubt the story.",
    "Where Prince Pratap was in those months, we do not know.",
-   "Four years later he became Rana of a Mewar without Chittor."
+   "Four years later he became Maharana of a Mewar without Chittor."
   ],
-  "key": "5b93660ca99d"
+  "key": "2491d4ffe1ae"
  },
  "chittor_story": {
-  "s": 35.78,
+  "s": 35.07,
   "at": [
    0.04,
-   4.1,
-   11.33,
-   14.91,
-   22.59,
-   27.34,
-   30.69,
-   33.86
+   3.98,
+   10.38,
+   14.85,
+   22.36,
+   26.89,
+   30.11,
+   33.37
   ],
   "say": [
    "It is the winter of fifteen sixty-seven.",
    "The emperor Akbar has come to Chittor with guns, miners and a very large army.",
-   "Your prince, Pratap, is not here.",
-   "His father the Rana has gone to the hills, so that Mewar will still have a king if the fort falls.",
+   "Prince Pratap, the future Maharana, is not here.",
+   "His father the Maharana has gone to the hills, so that Mewar will still have a king if the fort falls.",
    "The fort is left to two captains, Jaimal and Patta.",
    "By day the guns open the wall.",
    "By night you can close it again.",
    "Hold Chittor."
   ],
-  "key": "047788d51894"
+  "key": "290d810a367b"
  },
  "chittor_truth": {
-  "s": 81.66,
+  "s": 75.68,
   "at": [
    0.04,
-   3.21,
-   10.91,
-   15.97,
-   28.66,
-   36.54,
-   41.12,
-   48.21,
-   51.06,
-   57.71,
-   64.36,
-   71.58,
-   76.39
+   2.89,
+   10.29,
+   15.07,
+   26.9,
+   34.13,
+   38.3,
+   44.61,
+   47.46,
+   53.65,
+   59.48,
+   66.16,
+   70.91
   ],
   "say": [
    "What happened at Chittor.",
@@ -449,9 +449,9 @@
    "It was told later that Akbar set up statues of Jaimal and Patta at Agra.",
    "Some call this an honour, others an insult, and some doubt that the statues showed these two.",
    "Where Prince Pratap was during the siege, we could not find out.",
-   "Four years later he became Rana of a Mewar without Chittor."
+   "Four years later he became Maharana of a Mewar without Chittor."
   ],
-  "key": "7eaa6948dc2a"
+  "key": "790135ecdbfa"
  },
  "colachel_story": {
   "s": 41.81,
@@ -562,31 +562,31 @@
   "key": "cf6accb4fc94"
  },
  "dewair_1": {
-  "s": 28.72,
+  "s": 27.59,
   "at": [
    0.04,
-   6.41,
-   11.33,
-   17.69,
-   21.86
+   6.07,
+   10.59,
+   16.89,
+   20.96
   ],
   "say": [
    "By fifteen eighty-two the emperor's eyes were on other lands, far from Mewar.",
    "But his soldiers still sat in small forts along the roads.",
    "One of them stood at Dewair, where a long valley climbs up between two walls of hills.",
    "Whoever held that place held the way through the hills.",
-   "Pratap had an army again, and in the autumn, some say a year later, he came up the valley."
+   "Maharana Pratap had an army again, and in the autumn, some say a year later, he came up the valley."
   ],
-  "key": "7b91940af271"
+  "key": "e6c49f063b58"
  },
  "dewair_2": {
-  "s": 29.48,
+  "s": 27.63,
   "at": [
    0.04,
-   3.66,
-   11.33,
-   20.96,
-   26.92
+   3.53,
+   11.14,
+   19.5,
+   25.24
   ],
   "say": [
    "The men of Mewar stormed the post.",
@@ -595,17 +595,17 @@
    "But the same story is told of another battle here, twenty-four years later.",
    "One has borrowed it from the other."
   ],
-  "key": "bffe9dccab82"
+  "key": "6bc5c5b19dcb"
  },
  "dewair_3": {
-  "s": 30.24,
+  "s": 29.41,
   "at": [
    0.04,
-   4.96,
-   8.41,
-   11.47,
-   19.84,
-   27.66
+   4.99,
+   8.4,
+   11.7,
+   19.7,
+   27.21
   ],
   "say": [
    "After Dewair, other garrisons saw that no help was coming.",
@@ -615,36 +615,36 @@
    "They were soldiers far from home, in small forts, among hills where the other side knew every path.",
    "And now the road was open."
   ],
-  "key": "8c6100c2ff48"
+  "key": "e51dcc7a05d1"
  },
  "dewair_4": {
-  "s": 31.71,
+  "s": 29.78,
   "at": [
    0.04,
-   7.05,
-   13.71,
-   21.47,
-   26.1
+   6.61,
+   12.79,
+   20.3,
+   24.95
   ],
   "say": [
    "In the years that followed, Kumbhalgarh came back to Mewar, and Udaipur, and Gogunda.",
    "People returned to their villages, and fields were ploughed that had long lain empty.",
-   "When Pratap died, in January fifteen ninety-seven, most of his land was free.",
+   "When Maharana Pratap died, in January fifteen ninety-seven, most of his land was free.",
    "But not Mandalgarh, and not Chittor on its long hill.",
    "He had never bowed before the emperor, and he never won Chittor back."
   ],
-  "key": "1279cdc7e2e9"
+  "key": "c8f98fe7b130"
  },
  "dewair_story": {
-  "s": 35.34,
+  "s": 32.9,
   "at": [
    0.04,
-   3.74,
-   11.74,
-   17.06,
-   25.88,
-   29.63,
-   32.81
+   3.64,
+   10.89,
+   15.87,
+   23.7,
+   27.54,
+   30.6
   ],
   "say": [
    "For four years you have been the hunted one.",
@@ -655,33 +655,33 @@
    "Go quickly from one to the next.",
    "Let nobody light the fires."
   ],
-  "key": "0db31e7162ac"
+  "key": "f3397262835c"
  },
  "dewair_truth": {
-  "s": 62.43,
+  "s": 56.26,
   "at": [
    0.04,
-   3.2,
-   4.93,
-   19.67,
-   22.68,
-   31.14,
-   41.73,
-   47.5,
-   49.95
+   2.82,
+   4.84,
+   18.65,
+   21.47,
+   29.02,
+   38.26,
+   43.46,
+   46.07
   ],
   "say": [
    "What happened at Dewair.",
    "we know little.",
-   "By the accounts we have, all from Mewar's side or later, Pratap's men stormed the Mughal post at the pass of Dewair in the autumn of fifteen eighty-two, and many other posts were then given up.",
+   "By the accounts we have, all from Mewar's side or later, Maharana Pratap's men stormed the Mughal post at the pass of Dewair in the autumn of fifteen eighty-two, and many other posts were then given up.",
    "Some put it a year later.",
    "Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander.",
    "But the same deed is told of a battle at the same place in sixteen oh six, and one of the two stories has probably borrowed from the other.",
    "Tradition also gives great numbers of dead and prisoners.",
    "They cannot be trusted.",
-   "What is certain is the end: by the time he died in fifteen ninety-seven, Pratap had most of Mewar back, but neither Chittor nor Mandalgarh."
+   "What is certain is the end: by the time he died in fifteen ninety-seven, the Maharana had most of Mewar back, but neither Chittor nor Mandalgarh."
   ],
-  "key": "c0a169691ccd"
+  "key": "222040eb7b3f"
  },
  "dholpur_story": {
   "s": 40.93,
@@ -840,15 +840,15 @@
   "key": "e941e1028a79"
  },
  "gogunda_story": {
-  "s": 30.53,
+  "s": 29.18,
   "at": [
    0.04,
-   6.2,
-   11.74,
-   13.74,
-   19.36,
-   23.54,
-   26.11
+   5.48,
+   11.09,
+   13.2,
+   18.67,
+   22.79,
+   25.52
   ],
   "say": [
    "The field is lost, and strangers sit in your house at Gogunda.",
@@ -859,31 +859,31 @@
    "Do not attack the town.",
    "Take the roads away from it, and the army will have to leave."
   ],
-  "key": "232ce2796d74"
+  "key": "2d463e60863f"
  },
  "gogunda_truth": {
-  "s": 52.99,
+  "s": 49.73,
   "at": [
    0.04,
-   4.72,
-   10.85,
-   19.6,
-   25.79,
-   34.89,
-   41.1,
-   49.73
+   3.99,
+   9.33,
+   17.42,
+   23.43,
+   32.71,
+   38.39,
+   46.88
   ],
   "say": [
    "What happened in the summer of fifteen seventy-six.",
    "Man Singh took Gogunda within a week of the battle at Haldighati.",
    "His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe.",
    "So we are told by later writers, who quote Badayuni, a man of that army.",
-   "It soon left, and Pratap returned; the usual date is July fifteen seventy-six, but it is poorly recorded.",
+   "It soon left, and Maharana Pratap returned; the usual date is July fifteen seventy-six, but it is poorly recorded.",
    "In October Akbar set out for Mewar himself with a much larger army.",
-   "Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and Pratap went deeper into the hills.",
+   "Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and the Maharana went deeper into the hills.",
    "From now on he avoided big battles."
   ],
-  "key": "537f7a1ba545"
+  "key": "d73f524b38eb"
  },
  "gudapura_1": {
   "s": 29.04,
@@ -1014,34 +1014,34 @@
   "key": "885044fc1c83"
  },
  "haldighati_1": {
-  "s": 38.4,
+  "s": 35.73,
   "at": [
    0.04,
-   4.86,
-   11.34,
-   20.56,
-   25.24,
-   31.68
+   4.57,
+   10.57,
+   19.0,
+   23.43,
+   29.55
   ],
   "say": [
    "Four times the emperor Akbar sent envoys to Mewar.",
-   "Four times Rana Pratap refused to stand before his throne.",
+   "Four times Maharana Pratap refused to stand before his throne.",
    "On the eighteenth of June fifteen seventy-six, three hours after sunrise, he waited at the pass of Haldighati.",
    "The rock there, when you crush it, is as yellow as turmeric.",
    "With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur.",
    "On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor."
   ],
-  "key": "777724bbebda"
+  "key": "c1329a521a96"
  },
  "haldighati_2": {
-  "s": 30.01,
+  "s": 28.63,
   "at": [
    0.04,
-   4.61,
-   10.04,
-   13.74,
-   20.97,
-   23.1
+   4.32,
+   9.74,
+   13.29,
+   20.21,
+   22.55
   ],
   "say": [
    "The first charge broke both wings of the larger army.",
@@ -1051,62 +1051,62 @@
    "It was not true.",
    "But men who had been running turned round, and now the riders of Mewar were few, and tired."
   ],
-  "key": "018deb23406e"
+  "key": "6d603ee3a8c0"
  },
  "haldighati_3": {
-  "s": 32.4,
+  "s": 29.78,
   "at": [
    0.04,
-   7.05,
-   18.24,
-   21.36,
-   27.7
+   6.75,
+   16.04,
+   19.99,
+   26.16
   ],
   "say": [
-   "The Rana was wounded, and everybody looked for the man with the signs of a king.",
+   "The Maharana was wounded, and everybody looked for the man with the signs of a king.",
    "Mewar tells that a chief of the Jhala clan took them upon himself, that the enemy followed him, and that he died there.",
-   "Pratap came away through the hills.",
+   "Maharana Pratap came away through the hills.",
    "Later poems say that his horse Chetak, though badly hurt, carried him to safety.",
    "No one who wrote at the time tells us the name of the horse."
   ],
-  "key": "4582d1cdc249"
+  "key": "c7fe2286873c"
  },
  "haldighati_4": {
-  "s": 36.45,
+  "s": 35.73,
   "at": [
    0.04,
-   4.38,
-   9.54,
-   16.24,
-   19.0,
-   27.26,
-   32.88
+   4.29,
+   9.86,
+   15.86,
+   18.85,
+   26.38,
+   31.64
   ],
   "say": [
    "The field belonged to Man Singh, and little else.",
-   "He did not hunt the Rana, and Akbar kept him from court for a time.",
+   "He did not hunt the Maharana, and Akbar kept him from court for a time.",
    "A writer who fought on the emperor's side counted about five hundred dead.",
    "Others give other numbers.",
    "Ramshah Tomar was among them with his sons, and, it is said, the Jhala chief and Hakim Khan Sur.",
    "At Khamnor two stone pavilions still remember Ramshah's house.",
-   "But Pratap lived, and Mewar had not bowed."
+   "But Maharana Pratap lived, and Mewar had not bowed."
   ],
-  "key": "fd7538330d41"
+  "key": "d2fe9059f72a"
  },
  "haldighati_story": {
-  "s": 38.22,
+  "s": 35.76,
   "at": [
    0.04,
-   3.49,
-   12.97,
-   19.55,
-   22.27,
-   29.13,
-   32.89,
-   35.85
+   3.68,
+   11.88,
+   17.89,
+   20.7,
+   27.24,
+   30.89,
+   33.7
   ],
   "say": [
-   "You are Pratap, Rana of Mewar.",
+   "You are Maharana Pratap of Mewar.",
    "Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne.",
    "Now his general Man Singh of Amber waits beyond the pass of Haldighati.",
    "He is a Rajput like you.",
@@ -1115,39 +1115,39 @@
    "Man Singh has more men.",
    "You have the first charge."
   ],
-  "key": "ea196895e4b9"
+  "key": "a4c63737d803"
  },
  "haldighati_truth": {
-  "s": 81.14,
+  "s": 75.47,
   "at": [
    0.04,
-   5.21,
-   11.84,
-   18.42,
-   22.53,
-   33.09,
-   39.79,
-   48.49,
-   60.24,
-   64.18,
-   74.09,
-   78.25
+   4.57,
+   10.97,
+   17.43,
+   22.12,
+   30.97,
+   36.84,
+   44.7,
+   55.3,
+   59.78,
+   68.36,
+   72.86
   ],
   "say": [
    "What happened on the eighteenth of June fifteen seventy-six.",
    "the first charge shook the Mughal army badly, but the field remained with Man Singh.",
    "When his rear guard came up with drums, the rumour ran that Akbar himself had arrived.",
-   "Pratap was wounded, and got away.",
+   "Maharana Pratap was wounded, and got away.",
    "Mewar tells that a Jhala chief took the royal emblems, drew the enemy upon himself and died in his place.",
    "Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too.",
    "Badayuni, who fought on the Mughal side, counts about five hundred dead; other numbers differ.",
-   "The victory brought little: Man Singh did not pursue, Pratap was not caught, and Akbar kept Man Singh away from court for a time.",
-   "No writer of the time names Pratap's horse.",
+   "The victory brought little: Man Singh did not pursue, the Maharana was not caught, and Akbar kept Man Singh away from court for a time.",
+   "No writer of the time names the Maharana's horse.",
    "That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar.",
-   "Some people today claim a victory for Pratap.",
+   "Some people today claim a victory for the Maharana.",
    "Most historians do not accept it."
   ],
-  "key": "3b0236adae0f"
+  "key": "baf408319b79"
  },
  "hinduvat_story": {
   "s": 41.74,
@@ -1804,29 +1804,29 @@
   "key": "bb3fec6f0196"
  },
  "kumbhalgarh_1": {
-  "s": 29.86,
+  "s": 28.4,
   "at": [
    0.04,
-   12.21,
-   20.01,
-   23.81
+   10.78,
+   18.09,
+   22.72
   ],
   "say": [
    "In October fifteen seventy-seven the general Shahbaz Khan led an imperial army into the hills of Mewar, up to the great fort of Kumbhalgarh.",
    "The fort stands on a high ridge, and its wall runs from hill to hill, farther than the eye can follow.",
-   "Mewar tells that Pratap was born there.",
-   "Now he was Rana, he was inside, and the wall had held against others before."
+   "Mewar tells that Maharana Pratap was born there.",
+   "Now he was Maharana, he was inside, and the wall had held against others before."
   ],
-  "key": "441db19a4029"
+  "key": "8b32160aa665"
  },
  "kumbhalgarh_2": {
-  "s": 25.55,
+  "s": 23.5,
   "at": [
    0.04,
-   3.61,
-   9.2,
-   13.01,
-   20.8
+   3.46,
+   8.71,
+   12.41,
+   19.35
   ],
   "say": [
    "A wall does not help against thirst.",
@@ -1835,21 +1835,21 @@
    "Akbar's own chronicle tells of a large gun that burst inside the fort and burned the stores.",
    "And every day there were the same people at the tanks, and less water."
   ],
-  "key": "447a308c2365"
+  "key": "7ca9c7257bea"
  },
  "kumbhalgarh_3": {
-  "s": 30.48,
+  "s": 29.76,
   "at": [
    0.04,
-   3.33,
-   6.97,
-   13.08,
-   16.19,
-   21.66,
-   27.32
+   3.96,
+   7.66,
+   13.23,
+   16.38,
+   21.64,
+   26.89
   ],
   "say": [
-   "Before the end, Pratap left.",
+   "Before the end, Maharana Pratap left.",
    "How he did it, nobody knows for certain.",
    "A Mughal book written much later says that he went dressed as a holy man.",
    "We only know that he was gone.",
@@ -1857,41 +1857,41 @@
    "Shahbaz Khan had the gates, the walls and the palace on the summit.",
    "The man for whom he had come was not there."
   ],
-  "key": "ed7af90d4a60"
+  "key": "fb12779e07f0"
  },
  "kumbhalgarh_4": {
-  "s": 33.41,
+  "s": 31.32,
   "at": [
    0.04,
-   3.16,
-   10.26,
-   15.57,
-   18.33,
-   21.89,
-   30.23
+   3.11,
+   9.96,
+   14.58,
+   17.23,
+   20.93,
+   28.41
   ],
   "say": [
    "Then came the hard years.",
-   "Shahbaz Khan returned more than once, and the Rana went from one refuge to the next.",
+   "Shahbaz Khan returned more than once, and the Maharana went from one refuge to the next.",
    "Later they told that his family ate bread made of grass seed.",
    "That is a legend.",
    "Another story stands on firmer ground.",
    "At some time in these years his minister Bhamashah, a Jain, came to him with money for a new army.",
    "And with that, Mewar could begin again."
   ],
-  "key": "04d56763e70f"
+  "key": "b2400b59c15a"
  },
  "kumbhalgarh_story": {
-  "s": 34.3,
+  "s": 33.24,
   "at": [
    0.04,
-   3.15,
-   11.15,
-   13.52,
-   16.12,
-   19.33,
-   25.14,
-   28.82
+   3.3,
+   10.89,
+   13.26,
+   15.62,
+   18.98,
+   24.99,
+   28.45
   ],
   "say": [
    "You were born behind these walls.",
@@ -1899,43 +1899,43 @@
    "The wall is good.",
    "The cistern is not.",
    "Every man you keep here drinks from it.",
-   "Mewar can live without Kumbhalgarh; it cannot live without its Rana.",
+   "Mewar can live without Kumbhalgarh; it cannot live without its Maharana.",
    "Hold the wall long enough to be believed.",
    "Then take the forest path in the west by night, and take with you whom you can."
   ],
-  "key": "bb8d03d7416e"
+  "key": "2f8654e4404a"
  },
  "kumbhalgarh_truth": {
-  "s": 79.87,
+  "s": 74.05,
   "at": [
    0.04,
-   3.2,
-   9.23,
-   16.85,
-   26.56,
-   32.56,
-   40.96,
-   44.67,
-   53.92,
-   58.0,
-   65.94,
-   73.64
+   2.87,
+   8.55,
+   15.35,
+   23.85,
+   30.54,
+   38.08,
+   41.68,
+   49.91,
+   54.36,
+   61.04,
+   68.16
   ],
   "say": [
    "What happened at Kumbhalgarh.",
    "Shahbaz Khan laid siege to it in October fifteen seventy-seven.",
    "The fort fell on the third of April fifteen seventy-eight, after about six months.",
    "A shortage of water is given as one reason; Akbar's chronicle tells of a large gun that burst inside the fort.",
-   "Shahbaz Khan found the fort, but not Pratap: he had already got away.",
+   "Shahbaz Khan found the fort, but not Maharana Pratap: he had already got away.",
    "A Mughal book written much later says that he went dressed as a holy man, but nobody knows for certain.",
    "The fires on the wall are our invention.",
    "Gogunda and Udaipur were taken too, and Shahbaz Khan came back to Mewar more than once in the following years.",
-   "Pratap was driven from refuge to refuge.",
+   "The Maharana was driven from refuge to refuge.",
    "Later Mewar told that he lived on bread made of grass seed; that is legend.",
    "It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time.",
-   "Some years later, most say in fifteen eighty-three, Kumbhalgarh was Pratap's again."
+   "Some years later, most say in fifteen eighty-three, Kumbhalgarh was the Maharana's again."
   ],
-  "key": "b239c0cb6872"
+  "key": "6daef110dca0"
  },
  "lastgate_story": {
   "s": 43.27,
@@ -1996,14 +1996,14 @@
   "key": "fc77253bdb76"
  },
  "lasthunt_story": {
-  "s": 36.5,
+  "s": 34.7,
   "at": [
    0.04,
-   8.16,
-   14.83,
-   22.93,
-   28.94,
-   33.33
+   7.89,
+   14.34,
+   22.11,
+   27.59,
+   31.98
   ],
   "say": [
    "Once more an army comes for you, and once more a Rajput leads it: Jagannath Kachhwaha of Amber.",
@@ -2013,39 +2013,39 @@
    "If he goes home without you, nobody else will be sent.",
    "Then both towns can be yours again."
   ],
-  "key": "6924d8e7db0d"
+  "key": "5b4f3311576f"
  },
  "lasthunt_truth": {
-  "s": 92.33,
+  "s": 86.64,
   "at": [
    0.04,
-   5.25,
-   15.54,
-   18.24,
-   28.75,
-   34.25,
-   44.49,
-   54.49,
-   62.07,
-   66.85,
-   76.95,
-   87.5
+   4.55,
+   13.93,
+   17.58,
+   27.9,
+   33.07,
+   42.67,
+   52.25,
+   59.49,
+   64.03,
+   72.42,
+   82.02
   ],
   "say": [
    "What happened from fifteen eighty-four to fifteen eighty-six.",
    "Akbar sent Jagannath Kachhwaha of Amber against Mewar; most books say in fifteen eighty-four, some in fifteen eighty-five.",
-   "He did not catch Pratap.",
-   "Akbar's chronicle has only a few lines on it: the army marched on Pratap's home, he came out by another valley, and there was no victory.",
+   "He did not catch Maharana Pratap.",
+   "Akbar's chronicle has only a few lines on it: the army marched on the Maharana's home, he came out by another valley, and there was no victory.",
    "Later writers of Mewar even speak of a victory of their own.",
-   "From fifteen eighty-five Akbar lived in Lahore and looked to the north-west, and no other great army came in Pratap's lifetime.",
+   "From fifteen eighty-five Akbar lived in Lahore and looked to the north-west, and no other great army came in the Maharana's lifetime.",
    "He took back Udaipur, Gogunda, Mohi, Mandal and many smaller posts; one count is thirty-six, another eighty-six.",
    "He ruled from Chavand in the southern hills, and painters worked there, one of them called Nasiruddin.",
    "Chittor and Mandalgarh he never regained.",
    "He died on the nineteenth of January fifteen ninety-seven, as is reported after an injury while hunting.",
-   "His son Amar Singh fought on until sixteen fifteen and then made peace, on terms that spared the Ranas from standing at court.",
-   "So in the end Mewar did yield, but not in Pratap's time."
+   "His son Amar Singh fought on until sixteen fifteen and then made peace, on terms that spared the Maharanas from standing at court.",
+   "So in the end Mewar did yield, but not in the Maharana's time."
   ],
-  "key": "4d1b3ea210bf"
+  "key": "c30c42a3e9f9"
  },
  "mahoba_1": {
   "s": 29.26,
@@ -2180,15 +2180,15 @@
   "key": "5acfc4333c59"
  },
  "mohi_story": {
-  "s": 35.26,
+  "s": 33.48,
   "at": [
    0.04,
-   5.1,
-   8.86,
-   15.74,
-   24.16,
-   28.81,
-   32.77
+   4.91,
+   8.97,
+   15.34,
+   22.93,
+   27.7,
+   31.61
   ],
   "say": [
    "The emperor himself came to look for you, and he did not find you.",
@@ -2199,33 +2199,33 @@
    "If you wait too long, Mohi will have walls.",
    "Choose your hour well."
   ],
-  "key": "a947f3bcbd18"
+  "key": "99bf821b0cb3"
  },
  "mohi_truth": {
-  "s": 59.4,
+  "s": 55.35,
   "at": [
    0.04,
-   3.22,
-   14.32,
-   18.18,
-   27.68,
-   35.18,
-   40.95,
-   49.15,
-   53.16
+   2.75,
+   12.6,
+   16.64,
+   25.76,
+   32.6,
+   37.85,
+   45.92,
+   49.85
   ],
   "say": [
    "What happened at Mohi.",
    "in October fifteen seventy-six Akbar came to Mewar himself, and on his way he left officers with three thousand horsemen at Mohi.",
    "While other armies stood near, nothing happened.",
-   "When Man Singh and his colleagues had been withdrawn, Pratap's men attacked, and Mujahid Beg was killed.",
+   "When Man Singh and his colleagues had been withdrawn, Maharana Pratap's men attacked, and Mujahid Beg was killed.",
    "One history of Mewar says that the place was taken in September fifteen seventy-seven.",
    "We found no second account, and nobody tells how many fell.",
    "It did not free Mewar: that same autumn Akbar sent Shahbaz Khan, one of his most stubborn generals.",
    "But the pattern was now clear to both sides.",
    "The emperor's army could take any place in Mewar, and could not keep it once it left."
   ],
-  "key": "275a376b839e"
+  "key": "9ff48ae8871f"
  },
  "narmada_story": {
   "s": 43.9,
