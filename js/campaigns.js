@@ -58,13 +58,6 @@ export const CAMPAIGNS = [
     { id: 'lasthunt', title: 'The Last Hunt', place: 'Rajasthan', year: '1584 to 1586' },
   ] },
 ];
-// Not in the menu until all his battles are made: shown at the address ?bajirao
-if (/[?&]bajirao\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:marathahorse', chapters: [
-    { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
-    { id: 'jaitpur', title: 'The Ring Around the Ring', place: 'Uttar Pradesh', year: '1729' },
-    { id: 'delhi', title: 'Before Delhi', place: 'Delhi', year: '1737' },
-    { id: 'bhopal', title: 'Bhopal', place: 'Madhya Pradesh', year: '1737' },
-  ] });
 CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:shivaji', chapters: [
   { id: 'purandar', title: 'Purandar', place: 'Maharashtra', year: '1648', part: 'The Hills' },
   { id: 'pratapgad', title: 'Pratapgad', place: 'Maharashtra', year: '10 November 1659' },
@@ -77,6 +70,12 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'purandar1665', title: 'Purandar Again', place: 'Maharashtra', year: '31 March to 11 June 1665' },
   { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670' },
 ] });
+CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:bajirao', chapters: [
+    { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
+    { id: 'jaitpur', title: 'The Ring Around the Ring', place: 'Uttar Pradesh', year: '1729' },
+    { id: 'delhi', title: 'Before Delhi', place: 'Delhi', year: '1737' },
+    { id: 'bhopal', title: 'Bhopal', place: 'Madhya Pradesh', year: '1737' },
+  ] });
 // Not in the menu yet: shown only at the address ?chandbibi, until she has a figure of her own.
 if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
   { id: 'ahmednagar', title: 'The Breach', place: 'Maharashtra', year: 'February 1596' },

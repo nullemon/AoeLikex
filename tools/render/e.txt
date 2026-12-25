@@ -168,27 +168,41 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms are
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms datepalm_1
 mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees semal_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees mango_1
-CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 8-11
-CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 32-35
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees tamarind_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees kadamba_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees palash_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees babul_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees sal_4
+CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 8-11
+CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 32-35
 CAST=/tmp/gate25g_01 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 6-11
-CAST=/tmp/gate25g_07 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 42-47
-CAST=/tmp/gate25g_13 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 78-83
-CAST=/tmp/gate25g_19 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 114-119
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees peepal_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees neem_2
+for w in ashoka prithviraj hammira sanga; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
+for w in rustamzaman nusratkhan jaja ranamalla; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees jamun_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees shisham_2
-mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees amaltas_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees khejri_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees amaltas_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees datepalm_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees areca_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees bananas_3
+CAST=/tmp/gate25g_07 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 42-47
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees deodar_3
+CAST=/tmp/gate25g_13 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 78-83
+CAST=/tmp/gate25g_19 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 114-119
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 4-7
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 4-7
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 28-31
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 6-11
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 42-47
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 78-83
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 114-119
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 52-55
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 76-79
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 28-31
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 52-55
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 76-79
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 8-11
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 32-35
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 56-59
@@ -235,7 +249,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:1
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:4
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:2
-AGAIN=1 python3 tools/blender/busts.py render-out/busts2 porus
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:1
