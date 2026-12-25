@@ -468,3 +468,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story hydaspes_truth_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:6
 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_truth_3
+OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_truth_3
