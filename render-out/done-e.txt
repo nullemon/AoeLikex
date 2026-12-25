@@ -273,3 +273,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:7
