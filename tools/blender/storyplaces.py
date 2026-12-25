@@ -268,7 +268,7 @@ def tableland(s, top, base, y0, y1, steps=((0, .30), (.52, .20)), tone=.10, line
     K = mask(s, M) & m; fade = np.zeros_like(s.B.A); px = np.arange(s.B.W) / s.u
     for i, q in enumerate(M):          # the wash of each band goes to the very edge of the hill and dries out below
         a_, b_ = np.interp(px, q[:200, 0], q[:200, 1]), np.interp(px, q[:199:-1, 0], q[:199:-1, 1]); a_ = np.full_like(a_, y0 - H * .1) if steps[i][0] == 0 else a_; f = (s.y - np.maximum(a_, y0)[None]) / np.maximum(b_ - np.maximum(a_, y0), 1)[None]; z = m & (s.y >= a_[None]) & (s.y <= b_[None]); K |= z; np.maximum(fade, np.where(z, soft(np.clip((1.02 - f) / .42 + .22 * s.N[1], 0, 1)), 0), out=fade)
-    s.B.ink((0, s.B.H, 0, s.B.W), np.clip(K * fade * cliff * (1.05 + .35 * s.N[0]), 0, 1).astype(f4), .7); s.wash(K & (fade > .6), .5 + .45 * s.N[0], .62, cliff * .55, .75, soften=9, rim=.1); s.wash(m & ~K, T, .35, .13 * s.pale, .7, wet=.25); D = s.dark(m, H * .12); s.wash(m & (s.y < y1 - H * .06), D, .42, .13 * s.pale, .72, wet=.2); lay(s); e = soft(np.clip((y1 - s.y) / (H * .34) + .10 * s.N[2], 0, 1)); s.B.A[:] = A0 + (s.B.A - A0) * e; s.done(m & (s.y < y1 - H * .30)); return at          # the foot of the hill goes off in mist
+    D_ = soft(np.clip((s.x - xl(y0)) / max(xr(y0) - xl(y0), 1) - .45, 0, 1)); s.B.ink((0, s.B.H, 0, s.B.W), np.clip(K * fade * cliff * (1.15 + .10 * s.N[2] + .5 * D_), 0, 1).astype(f4), .7);  s.wash(m & ~K, T, .35, .13 * s.pale, .7, wet=.25); D = s.dark(m, H * .12); s.wash(m & (s.y < y1 - H * .06), D, .42, .13 * s.pale, .72, wet=.2); lay(s); e = soft(np.clip((y1 - s.y) / (H * .34) + .10 * s.N[2], 0, 1)); s.B.A[:] = A0 + (s.B.A - A0) * e; s.done(m & (s.y < y1 - H * .30)); return at          # the foot of the hill goes off in mist
 def mask_at(ms, x, y):
     for m in ms:
         a, c = m, np.roll(m, -1, 0); k = (a[:, 1] > y) != (c[:, 1] > y); z = a[k, 0] + (y - a[k, 1]) * (c[k, 0] - a[k, 0]) / (c[k, 1] - a[k, 1])
@@ -470,8 +470,13 @@ def camp(s, y, x0, x1, n, h=60, tone=.10, seed=0, smoke=2, flags=2):
     for i in range(flags): x = g.uniform(x0, x1); s.P.b([(x, y - h * .5), (x, y - h * 1.9)], 1.2, tone=.7 * s.pale); s.P.b([(x, y - h * 1.85), (x + h * .3, y - h * 1.75), (x + h * .55, y - h * 1.72)], np.array([.12, .10, .02]) * h, tone=.6 * s.pale, dry=.5)
     for i in range(smoke): smoke_(s, (g.uniform(x0, x1), y - h * .8), h * 2.6, seed + i)
 def smoke_(s, at, h, seed=0, tone=.20, w=.16):
-    """Smoke that rises and leans, in soft washes."""
-    g = np.random.RandomState(seed + 5); x, y = at; v = np.clip((y - s.y) / h, 0, 1); c = x + h * (.12 * np.sin(v * 5 + g.uniform(0, 6)) + .28 * v ** 1.6); r = h * (.02 + w * v ** .8); a = np.exp(-((s.x - c) / r) ** 2) * (s.y < y) * (1 - v) ** .8 * tone * (1 + .8 * s.N[0] * .5 + .5 * s.N[2] * .6); s.B.ink((0, s.B.H, 0, s.B.W), np.clip(a * s.pale, 0, .8).astype(f4), .93)
+    """Smoke that rises and leans: a few long strokes of a broad pale brush that run dry. Wide (w from .4): dust, level strokes heaped one over the other."""
+    g = np.random.RandomState(seed + 5); x, y = at; q = np.linspace(0, 1, 9); T = min(tone, .30) * s.pale
+    if w >= .4:
+        for i in range(max(3, int(h / 34))): v = (i + .5) / max(3, int(h / 34)); L = h * w * (1.5 - .9 * v) * g.uniform(.7, 1.1); c = x + g.normal() * h * .10 + h * .16 * v; s.B.stroke(np.stack([c - L + 2 * L * q, y - h * .72 * v - h * .05 * np.sin(q * 3.1) + g.normal(size=9) * 1.2], 1)[::g.choice((-1, 1))] * s.u, h * .030 * np.interp(q, (0, .3, .7, 1), (.6, 1., .9, .4)), T * (.75 - .45 * v), dry=.75, wet=.12, ends=(.12, .5))
+        return
+    for i in range(4):
+        o = (i - 1.5) / 1.5; top = h * g.uniform(.72, 1.); f = g.uniform(0, 1.5); c = x + h * (.05 * np.sin(q * 5 + f) + .24 * q ** 1.6) + o * h * w * .62 * q ** .8; s.B.stroke(np.stack([c, y - top * q], 1) * s.u, h * w * np.interp(q, (0, .35, .8, 1), (.05, .16, .22, .12)), T * g.uniform(.6, .95), dry=.72, wet=.12, ends=(.08, .6))
 
 
 # ---------------------------------------------------------------- water, boats, the sea
@@ -829,14 +834,10 @@ def rain(s, n=260, slant=.24, y0=20, y1=1380, tone=.5, l=70):
     s.B.cover[:] = keep
 def splashes(s, y, x0, x1, n=26, tone=.7):
     for _ in range(n): x = s.g.uniform(x0, x1); Y = y + s.g.uniform(-14, 22); [s.P.b([(x + d * 3, Y), (x + d * 9, Y - 8), (x + d * 14, Y - 5)], [.4, 1.1, .3], tone=tone * s.pale, dry=.3, n=6, dt=.0002) for d in (-1, 1)]; s.P.b([(x - 12, Y + 3), (x, Y + 5), (x + 12, Y + 3)], [.3, 1., .3], tone=tone * .7 * s.pale, dry=.4, n=8, dt=.0002)
-def night(s, tone=.42, y1=1100, moon=None, stars=40, light=(), clouds=True):
-    """The sky of the night behind everything: a dark uneven wash with paper left for moon and stars, thinner at the edges and near a light. light: ((x, y, radius), ...). Call it last."""
-    g = s.g; e = soft(np.clip(np.minimum(s.x - 20, s.W - 20 - s.x) / 150 + .35 * s.N[1], 0, 1)) * soft(np.clip((s.y - 20) / 130 + .35 * s.N[1], 0, 1)) * soft(np.clip((y1 - s.y) / 330 + .22 * s.N[1], 0, 1)); a = e * (tone * (1 + .20 * s.N[1] + .10 * s.N[2] + .05 * s.N[0])); keep = np.ones_like(a)
-    if moon: d = np.hypot(s.x - moon[0], s.y - moon[1]); r = moon[2]; keep *= np.clip((d - r) * s.u + .5, 0, 1) * (1 - .55 * np.exp(-np.maximum(d - r, 0) / (r * 1.6))); q = np.linspace(0, 6.3, 60); b(s, np.stack([moon[0] + r * np.cos(q), moon[1] + r * np.sin(q)], 1)[::3], [.6, 1.6, .8, 1.8, .6], tone=.5, dry=.6)
-    for x, y, r in light: keep *= 1 - .75 * np.exp(-(np.hypot(s.x - x, s.y - y) / r) ** 2)
-    for _ in range(stars): x, y = g.uniform(60, s.W - 60), g.uniform(40, y1 * .55); r = g.uniform(1.2, 2.8); keep *= 1 - .95 * np.clip(r + .5 - np.hypot(s.x - x, s.y - y), 0, 1)
-    if clouds: keep *= 1 - .35 * soft(np.clip(s.N[1] * .8 - .3, 0, 1)) * np.exp(-((s.y - y1 * .45) / 160) ** 2)
-    s.B.ink((0, s.B.H, 0, s.B.W), np.clip(a * keep, 0, .9).astype(f4), .96)
+def night(s, tone=.42, y1=1100, moon=None, stars=40, light=(), clouds=False):
+    """The sky of the night, call it last: the level strokes of storykit's night, and the rim of the moon."""
+    if moon: q = np.linspace(0, 6.3, 60); r = moon[2]; b(s, np.stack([moon[0] + r * np.cos(q), moon[1] + r * np.sin(q)], 1)[::3], [.6, 1.6, .8, 1.8, .6], tone=.5, dry=.6)
+    s.night(tone, y1, moon, stars, light)
 def sun(s, x, y, r=60, a=.45):
     """The sun, the only colour in the sky."""
     e = np.linspace(0, 6.3, 60); b(s, np.stack([x + r * np.cos(e), y + r * np.sin(e)], 1), [1., 2.2, 1.2, 2.6, 1.], tone=.5, dry=.7, n=120); s.wash(np.hypot(s.x - x, s.y - y) < r - 2, None, .1, a, .92, colour=True)
