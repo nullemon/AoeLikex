@@ -458,5 +458,103 @@
    "Some years later, most say in fifteen eighty-three, Kumbhalgarh was Pratap's again."
   ],
   "key": "fa6287b45d0b"
+ },
+ "lasthunt_story": {
+  "s": 36.5,
+  "at": [
+   0.04,
+   8.16,
+   14.83,
+   22.93,
+   28.94,
+   33.33
+  ],
+  "say": [
+   "Once more an army comes for you, and once more a Rajput leads it: Jagannath Kachhwaha of Amber.",
+   "He has three columns and good guides, and Udaipur and Gogunda are in Mughal hands.",
+   "You have a camp in the hills between there and Chavand, some families who trust you, and the art of not being there.",
+   "Light your fires, gather your grain, and move before the smoke betrays you.",
+   "If he goes home without you, nobody else will be sent.",
+   "Then both towns can be yours again."
+  ],
+  "key": "6924d8e7db0d"
+ },
+ "lasthunt_truth": {
+  "s": 84.95,
+  "at": [
+   0.04,
+   5.25,
+   15.54,
+   18.24,
+   26.88,
+   37.11,
+   47.11,
+   54.7,
+   59.48,
+   69.57,
+   80.12
+  ],
+  "say": [
+   "What happened from fifteen eighty-four to fifteen eighty-six.",
+   "Akbar sent Jagannath Kachhwaha of Amber against Mewar; most books say in fifteen eighty-four, some in fifteen eighty-five.",
+   "He did not catch Pratap.",
+   "Later writers of Mewar even speak of a victory, but we found no account from the time of how the search went.",
+   "From fifteen eighty-five Akbar lived in Lahore and looked to the north-west, and no other great army came in Pratap's lifetime.",
+   "He took back Udaipur, Gogunda, Mohi, Mandal and many smaller posts; one count is thirty-six, another eighty-six.",
+   "He ruled from Chavand in the southern hills, and painters worked there, one of them called Nasiruddin.",
+   "Chittor and Mandalgarh he never regained.",
+   "He died on the nineteenth of January fifteen ninety-seven, as is reported after an injury while hunting.",
+   "His son Amar Singh fought on until sixteen fifteen and then made peace, on terms that spared the Ranas from standing at court.",
+   "So in the end Mewar did yield, but not in Pratap's time."
+  ],
+  "key": "ee435b03ef10"
+ },
+ "mohi_story": {
+  "s": 35.26,
+  "at": [
+   0.04,
+   5.1,
+   8.86,
+   15.74,
+   24.16,
+   28.81,
+   32.77
+  ],
+  "say": [
+   "The emperor himself came to look for you, and he did not find you.",
+   "He has gone on, for his empire is large.",
+   "Now the armies that he left in Mewar are called away too, one column after another.",
+   "Three thousand horsemen stay behind at Mohi to guard the plain, under an officer named Mujahid Beg.",
+   "If you strike while the columns are near, they will turn round.",
+   "If you wait too long, Mohi will have walls.",
+   "Choose your hour well."
+  ],
+  "key": "a947f3bcbd18"
+ },
+ "mohi_truth": {
+  "s": 59.4,
+  "at": [
+   0.04,
+   3.22,
+   14.32,
+   18.18,
+   27.68,
+   35.18,
+   40.95,
+   49.15,
+   53.16
+  ],
+  "say": [
+   "What happened at Mohi.",
+   "in October fifteen seventy-six Akbar came to Mewar himself, and on his way he left officers with three thousand horsemen at Mohi.",
+   "While other armies stood near, nothing happened.",
+   "When Man Singh and his colleagues had been withdrawn, Pratap's men attacked, and Mujahid Beg was killed.",
+   "One history of Mewar says that the place was taken in September fifteen seventy-seven.",
+   "We found no second account, and nobody tells how many fell.",
+   "It did not free Mewar: that same autumn Akbar sent Shahbaz Khan, one of his most stubborn generals.",
+   "But the pattern was now clear to both sides.",
+   "The emperor's army could take any place in Mewar, and could not keep it once it left."
+  ],
+  "key": "275a376b839e"
  }
 }
