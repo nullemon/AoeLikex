@@ -152,6 +152,8 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ta
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees kadamba_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees semal_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ashoka_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palmyra_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees coconut_2
 CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 16-19
 CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 40-43
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 44-47
@@ -160,9 +162,8 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 CAST=/tmp/gate25g_05 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 30-35
 CAST=/tmp/gate25g_11 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 66-71
 CAST=/tmp/gate25g_17 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 102-107
+for w in kanhoji bajiprabhu firangoji fazlkhan; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
 CAST=/tmp/gate25g_23 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 138-143
-mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palmyra_1
-mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees coconut_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees bamboo_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees chir_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees deadtree_2
