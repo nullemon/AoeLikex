@@ -1,40 +1,65 @@
 #!/usr/bin/env python3
-"""Writes the story files of a chapter: which drawing stands beside which words, and which recording speaks them.
+"""Writes the story files of a battle: which drawing stands beside which words, and which recording speaks them.
 
-    python3 tools/story/chapters.py <chapter> [more chapters] [--out assets/story]
+    python3 tools/story/chapters.py <battle, its name in the game> [more battles] [--out assets/story]
+    python3 tools/story/chapters.py --check        compares every chapter of docs/writing/drawings.json with the recording of its battle; writes nothing
 
-before_<chapter>.json    the story before the battle: the paragraphs of docs/writing/drawings.json, one drawing each, read by <chapter>_story.mp3
-<chapter>.json           after the battle: the longer telling where there is one (LONG: its words and recordings stay as they are, it only gets drawings), else the paragraphs of the truth, read by <chapter>_truth.mp3
+before_<battle>.json    the story before the battle: its paragraphs in docs/writing/drawings.json, one drawing each, read by <battle>_story.mp3
+<battle>.json           after the battle: the longer telling where there is one (LONG: its words and recordings stay as they are, it only gets drawings; "text" stays in it for tools/voice/tell.py and may be newer than the recording), else the paragraphs of the truth, read by <battle>_truth.mp3
+The words are always those of the recording in assets/voice/stories (assets/story/voice/<voice>.json): a text that was changed later comes in when it has been recorded again and this has run again.
 A side is written only when all its drawings are there (tools/story/still.py) and all its recordings; then its number of recordings goes into index.json, and the game shows it."""
-import json, os, re, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); cut = re.compile(r'[^.!?]+[.!?]+["\u2019\u201d)]*\s*|[^.!?]+$')
-# the longer tellings: for every recording the drawings in turn, and how many sentences each stands for
+import difflib, json, os, re, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); at = lambda *p: os.path.join(ROOT, *p); read = lambda *p: json.load(open(at(*p))); cut = re.compile(r'[^.!?]+[.!?]+["\u2019\u201d)]*\s*|[^.!?]+$')
+# battle: the chapter in drawings.json, where that has another name. Chapters nr11 to nr18 (The Road from Surat, Salher, Sixty Men, The Lake and the Seven, Ponda, Vellore, Khanderi, The Last Ride) are not in the game yet and have no recording: they get their battle's name here when they have one.
+NAMES = {'purandar': 'nr1', 'pratapgad': 'nr2', 'kolhapur': 'nr3', 'panhala': 'nr4', 'pavankhind': 'nr5', 'chakan': 'nr6', 'umberkhind': 'nr7', 'pune': 'nr8', 'purandar1665': 'nr9', 'sinhagad': 'nr10'}
+# the longer tellings: for every recording the drawings in turn, and the words with which the first sentence of each paragraph begins
 LONG = {
-    'haldighati': [[('story_1', 2), ('story_4', 2), ('story_3', 1), ('story_2', 1)], [('amber_truth_1', 2), ('truth_1', 4)], [('truth_2', 2), ('truth_5', 3)], [('truth_4', 2), ('truth_3', 4), ('story_4', 1)]],
-    'chittor': [[('story_1', 2), ('story_2', 1), ('story_3', 2)], [('truth_1', 6)], [('truth_2', 6)], [('truth_3', 3), ('truth_4', 2), ('truth_5', 2)]],
-    'dewair': [[('truth_1', 4), ('story_1', 1)], [('story_3', 2), ('truth_2', 3)], [('truth_1', 6)], [('truth_3', 5)]],
-    'kumbhalgarh': [[('story_1', 4)], [('story_2', 3), ('truth_1', 2)], [('story_3', 4), ('truth_2', 3)], [('truth_3', 4), ('truth_4', 3)]],
+    'haldighati': [[('story_1', 'Four times'), ('story_4', 'On the eighteenth of'), ('story_3', 'With him rode Rajputs'), ('story_2', 'On the plain stood')], [('amber_truth_1', 'The first charge'), ('truth_1', 'Then kettledrums were heard')], [('truth_2', 'The Maharana was wounded,'), ('truth_5', 'Maharana Pratap came away')], [('truth_4', 'The field belonged to'), ('truth_3', 'A writer who fought'), ('story_4', 'But Maharana Pratap lived,')]],
+    'chittor': [[('story_1', 'In October 1567'), ('story_2', 'Maharana Udai Singh had'), ('story_3', 'He left the fort')], [('truth_1', 'No charge could take')], [('truth_2', 'On the night of')], [('truth_3', 'That night the women'), ('truth_4', 'Later it was told'), ('truth_5', 'Where Prince Pratap was')]],
+    'dewair': [[('truth_1', 'By 1582'), ('story_1', 'Maharana Pratap had an')], [('story_3', 'The men of Mewar'), ('truth_2', 'The favourite story is')], [('truth_1', 'After Dewair,')], [('truth_3', 'In the years that')]],
+    'kumbhalgarh': [[('story_1', 'In October 1577')], [('story_2', 'A wall does not'), ('truth_1', 'own chronicle tells of')], [('story_3', 'Before the end,'), ('truth_2', 'On the third of')], [('truth_3', 'Then came the hard'), ('truth_4', 'Later they told that')]],
 }
+bare = lambda t: re.sub(r'\W+', ' ', re.sub(r'<[^>]*>', '', t)).lower().split(); same = lambda a, b: difflib.SequenceMatcher(None, bare(a), bare(b), False).ratio()
 
 
-def main(ids, out):
-    at = lambda *p: os.path.join(ROOT, *p); draw = {c['id']: c for l in json.load(open(at('docs/writing/drawings.json')))['legends'] for c in l['chapters']}; told = json.load(open(at('assets/voice/stories/stories.json'))); p = os.path.join(out, 'index.json'); index = json.load(open(p)); made = set(index.get('_pictures', []))
+def spoken(voice, paragraphs):
+    """The paragraphs in the words of the recording: its sentences are dealt out so that every paragraph gets those most like it. Gives back [(text, likeness)]."""
+    t = read('assets/story/voice', voice + '.json')['t']; n, m = len(t), len(paragraphs); assert n >= m, voice; best = {(0, 0): (0., [])}
+    for j in range(1, m + 1):
+        for e in range(j, n - m + j + 1):
+            best[j, e] = max(((best[j - 1, b][0] + same(' '.join(t[b:e]), paragraphs[j - 1]) * len(paragraphs[j - 1]), best[j - 1, b][1] + [(b, e)]) for b in range(j - 1, e) if (j - 1, b) in best), key=lambda q: q[0])
+    out = []
+    for (b, e), p in zip(best[m, n][1], paragraphs):
+        q = ' '.join(t[b:e])
+        for x in re.findall(r'<b>(.*?)</b>', p): q = q.replace(x, '<b>%s</b>' % x, 1)          # what stands out in the text stands out here
+        out.append((q, same(q, p)))
+    return out
+
+
+def main(ids, out, check=False):
+    books = [read('docs/writing/drawings.json')]; old = subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:docs/writing/drawings.json'], capture_output=True); old.returncode or books.append(json.loads(old.stdout)); draw, draw0 = ({c['id']: c for l in b['legends'] for c in l['chapters']} for b in (books[0], books[-1])); told = read('assets/voice/stories/stories.json'); p = os.path.join(out, 'index.json'); index = json.load(open(p)); made = set(index.get('_pictures', []))
+    if check: back = {b: a for a, b in NAMES.items()}; ids = [back.get(c, c) for c in draw]
     for c in ids:
-        parts = lambda q: [{'picture': x['picture'], 'text': x['text']} for x in q]; sides = {'before_' + c: [{'voice': c + '_story', 'parts': parts(draw[c]['story'])}]}
+        d = draw[NAMES.get(c, c)]; sides = {}
+        for name, part, voice in (('before_' + c, 'story', c + '_story'), (c, 'truth', c + '_truth')):
+            if voice not in told or not os.path.exists(at('assets/story/voice', voice + '.json')): print(name, 'has no recording', voice, '(%s)' % d['title']); continue
+            q = max((spoken(voice, [x['text'] for x in b[NAMES.get(c, c)][part]]) for b in (draw, draw0) if NAMES.get(c, c) in b), key=lambda q: min(r for _, r in q));          # the text now, or as it was committed: the one that the recording follows
+            low = min(r for _, r in q); (check or low < .999) and print('%-26s %-24s likeness %.2f%s' % (name, d['title'], low, '' if low > .999 else '   the recording has other words: they are used' if low > .6 else '   IS THIS THE RIGHT CHAPTER?')); assert check or low > .4, name; sides[name] = [{'voice': voice, 'parts': [{'picture': x['picture'], 'text': t} for x, (t, _) in zip(d[part], q)]}]
+        if check: continue
         if c in LONG:
-            pages = json.load(open(at('assets/story', c + '.json')))['pages']; assert len(pages) == len(LONG[c]), c; sides[c] = []
-            for n, (page, want) in enumerate(zip(pages, LONG[c])):
-                text = ' '.join(x['text'] for x in page.get('parts', [page])); s = [x.strip() for x in cut.findall(text)]; assert sum(k for _, k in want) == len(s), (c, n + 1, len(s)); q, i = [], 0
-                for name, k in want: q.append({'picture': c + '_' + name, 'text': ' '.join(s[i:i + k])}); i += k
-                assert ' '.join(x['text'] for x in q) == text, (c, n + 1); sides[c].append({'voice': '%s_%d' % (c, n + 1), 'parts': q})
-        else: sides[c] = [{'voice': c + '_truth', 'parts': parts(draw[c]['truth'])}]
+            pages = read('assets/story', c + '.json')['pages']; assert len(pages) == len(LONG[c]), c; sides[c] = []
+            for n, (page, want) in enumerate(zip(pages, LONG[c]), 1):
+                voice = '%s_%d' % (c, n); t = read('assets/story/voice', voice + '.json')['t']; first = [max(range(len(t)), key=lambda i: (len(set(bare(o)) & set(bare(t[i])[:len(bare(o)) + 2])) / len(bare(o)), -i)) for _, o in want]; assert first == sorted(set(first)) and first[0] == 0, (voice, first)
+                if page.get('text') and bare(page['text']) != bare(' '.join(t)): print(voice, 'its text was changed after the recording: the recorded words are shown until it is spoken again')
+                sides[c].append({'voice': voice, **({'text': page['text']} if 'text' in page else {}), 'parts': [{'picture': c + '_' + name, 'text': ' '.join(t[i:e])} for (name, _), i, e in zip(want, first, first[1:] + [len(t)])]})
         for name, pages in sides.items():
             gone = sorted({x['picture'] for q in pages for x in q['parts']} - made); dumb = [q['voice'] for q in pages if q['voice'] not in told]
             if gone or dumb: print(name, 'waits for', gone, dumb); continue
-            json.dump({'pages': pages}, open(os.path.join(out, name + '.json'), 'w'), ensure_ascii=False, indent=1); open(os.path.join(out, name + '.json'), 'a').write('\n'); index[name] = len(pages); print(name, len(pages), 'recordings,', sum(len(q['parts']) for q in pages), 'paragraphs')
-    names = index.pop('_pictures', []); open(p, 'w').write(json.dumps({**dict(sorted(index.items())), '_pictures': names}) + '\n')
+            f = os.path.join(out, name + '.json'); open(f, 'w').write(json.dumps({'pages': pages}, ensure_ascii=False, indent=1) + '\n'); index[name] = len(pages); print(name, len(pages), 'recordings,', sum(len(q['parts']) for q in pages), 'paragraphs')
+    if check: return
+    names = json.load(open(p)).get('_pictures', []); index.pop('_pictures', None); open(p, 'w').write(json.dumps({**dict(sorted(index.items())), '_pictures': names}) + '\n')
 
 
-a = sys.argv[1:]; out = os.path.join(ROOT, 'assets', 'story')
+a = sys.argv[1:]; out = at('assets', 'story')
 if '--out' in a: i = a.index('--out'); out = a[i + 1]; del a[i:i + 2]
-main(a, out) if a else sys.exit(__doc__)
+main([x for x in a if x != '--check'], out, '--check' in a) if a else sys.exit(__doc__)

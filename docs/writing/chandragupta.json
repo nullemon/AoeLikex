@@ -40,7 +40,7 @@
   "nr": 2,
   "title": "From the Edge",
   "when": "Pataliputra, about 321 BCE",
-  "story": "This time you begin at the edge. You are Chandragupta Maurya, and you do not even look at the great city. You take a village, and leave people there who hold it. Then you take the next one. Every village that turns to you sends its grain to your camp and not to King Dhana Nanda. His taxes were high, and few people are sorry. In Pataliputra his general Bhaddasala still has the bigger army. But an army has to eat, every day.",
+  "story": "This time you begin at the edge. You are Chandragupta Maurya, and you do not even look at the great city. You take a village, and leave people there who hold it. Then you take the next one. Every village that turns to you sends its grain to your camp and not to King Dhana Nanda. His taxes were high, and few people, we are told, are sorry. In Pataliputra his general Bhaddasala still has the bigger army. But an army has to eat, every day.",
   "hint": "Take the villages round the city one after another and leave guards in each, before you go near the walls.",
   "goals": [
    "Win six villages round Pataliputra",
@@ -54,11 +54,11 @@
    "Six villages. In the city bread is getting expensive.",
    "Soldiers are leaving the city by night. They are hungry.",
    "Bhaddasala is coming out with all that he has.",
-   "The gate of the palace is open. No plunder!"
+   "The gate of the palace is open. Nobody is to take anything!"
   ],
-  "won": "The palace is yours, and so is everything that people hated about it. Rule better.",
+  "won": "The palace is yours, and now the people will look at you as they once looked at him. Rule well.",
   "lost": "The villages were left without guards, and the Nanda king took them back one by one. Hold what you have before you take more.",
-  "truth": "<b>What happened at Pataliputra:</b> Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not. A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since. Greek writers say that the last Nanda was hated and thought to be of low birth. We hear that only from people who had no reason to speak for him.",
+  "truth": "<b>What happened at Pataliputra:</b> Samrat Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not. A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since. Greek writers say that the last Nanda was not loved, and that people spoke badly of his family. We hear that only from people who had no reason to speak for him.",
   "sources": [
    "https://en.wikipedia.org/wiki/Nanda–Mauryan_War",
    "https://en.wikipedia.org/wiki/Chandragupta_Maurya"
@@ -77,7 +77,7 @@
   "nr": 3,
   "title": "Five Hundred Elephants",
   "when": "On the Indus, about 305 to 303 BCE",
-  "story": "Seleucus was one of Alexander’s generals. Now he calls himself king, and he wants back what Alexander once held on the Indus. You are Chandragupta Maurya, and now it is yours. He has crossed the river with soldiers who have marched through half the world. But he has another enemy at home in the west, and he cannot stay long. Every week costs him more than it costs you. Do not destroy him. Show him at three crossings that you are too strong, and then have a tent put up.",
+  "story": "Seleucus was one of Alexander’s generals. Now he calls himself king, and he wants back what Alexander once held on the Indus. You are Samrat Chandragupta Maurya, and now it is yours. He has crossed the river with soldiers who have marched through half the world. But he has another enemy at home in the west, and he cannot stay long. Every week costs him more than it costs you. Do not destroy him. Show him at three crossings that you are too strong, and then have a tent put up.",
   "hint": "Hold the three crossings with elephants, let his army live, and wait until he sends a messenger.",
   "goals": [
    "Hold three crossings of the Indus",
