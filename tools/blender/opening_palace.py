@@ -220,10 +220,20 @@ def greens(seed=3):
             for _ in range(flowers): r = g.uniform(.022, .038); z = tall * g.uniform(.8, 1.2); Vs.append(u * [r, r, r * .7] * (1 + .12 * g.normal(size=(len(u), 1))) + [g.uniform(-.5, .5), g.uniform(-.5, .5), z]); Fs.append(np.asarray(f) + q); q += len(u); Cs.append(np.tile(lin(('#e08a1a', '#d8641a', '#e6a824')[g.randint(3)]) * g.uniform(.8, 1.1), (len(u), 1)))
             V, F, C = map(np.concatenate, (Vs, Fs, Cs))
         o = flat_mesh('tile', V, F, n.m, cols=dict(c=C), smooth=False); d = o.data; bpy.data.objects.remove(o); return d
-    def lay(d, x, y, z=-.05): o = bpy.data.objects.new('t', d); bpy.context.scene.collection.objects.link(o); o.location = (x, y, z); o.rotation_euler = (0, 0, g.randint(4) * math.pi / 2)
+    def lay(d, x, y, z=-.05): o = bpy.data.objects.new('t', d); bpy.context.scene.collection.objects.link(o); o.location = (x, y, z); o.rotation_euler = (0, 0, g.randint(4) * math.pi / 2); return o
     lawn, bed = [tile(5200, .085) for _ in range(3)], [tile(900, .30, 34) for _ in range(3)]
     for s in (1, -1):
         for x in np.arange(4.4, FRONT - 3, 1.): lay(bed[g.randint(3)], x, s * 6.15); [lay(lawn[g.randint(3)], x, s * y) for y in np.arange(7.15, 14.4, 1.)]
+    # not a carpet: longer blades along the kerb, clover and dry places, petals blown from the beds
+    tuft, dry, petals_ = [tile(260, .20) for _ in range(3)], [tile(2600, .11) for _ in range(2)], []
+    for d in dry: a = d.color_attributes['c']; q = np.empty(len(d.vertices) * 4, np.float32); a.data.foreach_get('color', q); q = q.reshape(-1, 4); q[:, :3] = q[:, :3] * [1.9, 1.45, 1.2]; a.data.foreach_set('color', q.ravel())
+    for s in (1, -1):
+        for x in np.arange(4.4, FRONT - 3, .5):
+            for y in (5.72, 6.72): o = lay(tuft[g.randint(3)], x + g.normal() * .1, s * (y + g.normal() * .03)); o.scale = (.5, .16, g.uniform(.7, 1.3)); o.rotation_euler = (0, 0, g.choice((0, math.pi)))
+        for x, y in g.uniform((4.4, 7.3), (FRONT - 4, 14.), (150, 2)):
+            if noisy(np.array([x]), np.array([y]), 3.4, 12, 3)[0] > .06: o = lay(dry[g.randint(2)], x, s * y, -.04); k = g.uniform(.7, 1.5); o.scale = (k, k * g.uniform(.6, 1.), g.uniform(.8, 1.2))
+        for _ in range(170): petals_.append((g.uniform(5, FRONT - 4), s * (6.5 + abs(g.normal()) * 1.3 * g.choice((1, 1, 1, -.9)))))
+    P = np.array(petals_); a = g.uniform(0, 6.28, len(P)); k = g.uniform(.012, .022, len(P)); V = np.stack([np.c_[P[:, 0] + k * np.cos(a + i * math.pi / 2) * (1, .6)[i % 2], P[:, 1] + k * np.sin(a + i * math.pi / 2) * (1, .6)[i % 2], np.where(abs(P[:, 1]) < 5.7, .012, .055) + .012 * (i % 2)] for i in range(4)], 1).reshape(-1, 3); flat_mesh('petals', V, np.arange(len(V)).reshape(-1, 4), n.m, cols=dict(c=np.repeat(np.array([lin('#e08a1a'), lin('#c8551a')])[g.randint(2, size=len(P))], 4, 0)), smooth=False)
     G = LA.Grove(9)
     for s in (1, -1):
         for x, y, k, z in ((14., 10.8, 'neem', .62), (24., 11.2, 'neem', .70), (35., 10.6, 'neem', .62), (30., 21., 'neem', 1.3), (18., 22., 'neem', 1.2), (44., 22., 'date', 1.2), (8., 20., 'date', 1.1), (60., 24., 'neem', 1.5)): G.put(k, x + g.normal() * .4, s * (y + g.normal() * .4), z, g.uniform(0, 6), g.randint(4), 0.)
@@ -266,6 +276,25 @@ class Walkers:
         rail(s.f, K); s.l.location = L[0] + Vector((0, 0, .05)); s.l.data.energy = 9 * g
 
 
+class House:
+    """Quiet people about the palace: a woman walks along the arcade with a tray of flowers, one stands at the balcony, a gardener sits at the marigolds."""
+    def __init__(s):
+        import opening_army as OA, opening_land as LA, opening_women as OW; from mathutils import Matrix; M = LA.stuffs(); s.L = []
+        class One:
+            def __init__(q, m, f, th=None, at=None): q.m, q.f, q.th, q.g = m, f, th, at
+            def static(q): return [dict(name=n, F=F, mat=m, rest=V, col=c) for n, V, F, W, m, c in q.m.parts] + (q.th.static() if q.th else [])
+            def at(q, k): B = q.f(k / FPS); return q.m.mesh(B) + (q.th.at({'tray': B['chest'] @ OW.move(V3(*q.g) * q.m.size)}) if q.th else [])
+        def tray(kind):
+            th = OA.Things(); g = np.random.RandomState(4); th.add('dish', *OA.turned([(0, .0), (.0, .15), (.03, .20), (.07, .23), (.062, .22), (.012, .14), (.012, 0)], 26), 'brass', '#a07a35', 'tray')
+            for i in range(26): r_, a_ = .17 * math.sqrt(g.rand()), g.uniform(0, 6.28); u, f = ball((0, 0, 0), 1., 8); th.add('fl%d' % i, u * [.034, .034, .026] + [r_ * math.cos(a_), r_ * math.sin(a_), .05 + .05 * g.rand()], f, 'cloth', ('#e08a1a', '#d8641a', '#e6a824', '#d9cdb8')[g.randint(4)], 'tray')
+            return th
+        hold = {sd: ((.27, .17 * sd, 1.10), (-.5, .7, -.7)) for sd in (1, -1)}; a, b, c = OW.Woman(1), OW.Woman(2), OW.Man('mahout', 12, .013, coat='#b9a882'); sill = {1: ((.30, .20, 1.08), (-.4, .8, -.5)), -1: ((.30, -.14, 1.06), (-.4, .8, -.5))}
+        for e, x, y, z, turn in ((One(a, lambda t: a.march(t, 0, 0, .78, 1.16, carry=hold), tray(0), (.30, 0, 1.07)), FRONT + 1.25, 12.6, 1.2, -90), (One(b, lambda t: OW.stand(b, t, 6., -14., 8., sill, 2)), FRONT - .62, -8.52, 6.80, 180), (One(c, lambda t: OW.squat(c, t)), 17.6, -5.45, .0, -75)):
+            q = LA.Troupe(e, M, 'house'); s.L.append(q); m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(R(turn), 4, 'Z')
+            for o in q.ob: o.matrix_world = m
+    def to(s, k): [q.to(k) for q in s.L]
+
+
 # ------------------------------------------------------------------ the picture
 def eye_at(t): q = ease(t, -2.2, 7.4); return look(V3(-3.6 + 6.1 * q, -.55 + .50 * q, 1.62 - .20 * q) + by_hand(t, 41, .022), V3(30., .55 - .50 * q, 4.1 - .3 * q) + by_hand(t, 42, .12))
 def draw_palace(frames):
@@ -276,11 +305,11 @@ def draw_palace(frames):
     K = unpack('palace'); cm = curtain_mat(); C_ = []
     for i in range(2):
         q = K['curtain%d' % i].astype(float); u, v = np.meshgrid(np.linspace(0, 1, 2 * NU - 1), np.linspace(0, 1, 2 * NV - 1), indexing='ij'); C_.append((Mover(flat_mesh('curtain', OC.finer(q[0], NU, NV, 2).reshape(-1, 3), OC.grid_faces(2 * NU - 1, 2 * NV - 1), cm, dict(at=np.stack([u.ravel() * (1 if i == 0 else .7), v.ravel(), 0 * u.ravel()], 1)))), q))
-    pool, jets, birds, folk = Pool(), Jets(), Parakeets(), Walkers(); d = os.path.join(OUT, 'palace'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
+    pool, jets, birds, folk = Pool(), Jets(), Parakeets(), Walkers(); house = House(); d = os.path.join(OUT, 'palace'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
-        t0 = time.time(); t = f / FPS; a, b = eye_at(t), eye_at(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = 14.; pool.to(t); jets.to(t); birds.to(t); folk.to(f); [o.to(*(OC.finer(q[f + j], NU, NV, 2) for j in (0, 1))) for o, q in C_]; s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
+        t0 = time.time(); t = f / FPS; a, b = eye_at(t), eye_at(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = 14.; pool.to(t); jets.to(t); birds.to(t); folk.to(f); house.to(f); [o.to(*(OC.finer(q[f + j], NU, NV, 2) for j in (0, 1))) for o, q in C_]; s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
 
 
 if __name__ == '__main__':

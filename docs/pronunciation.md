@@ -105,3 +105,95 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Jalalpur | juh-LAAL-poor | ʤəlˈɑːlpʊɾ |  |
 | Sisupalgarh | shi-shoo-PAAL-gurh | ʃɪʃʊpˈɑːlɡˌʌɾ | शिशुपालगढ़ |
 | Udai | OO-duy | ˈʊdəj | उदय |
+| Naiki Devi | NAA-i-kee DAY-vee | nˈɑːɪkiː dˈeːʋiː | नाइकी देवी |
+| Mularaja | MOO-luh-raa-juh | mˈuːləɾɑːʤə |  |
+| Kirtipala | KEER-tee-paa-luh | kˈiːɾtɪpɑːlə |  |
+| Kasahrada | KAA-suh-hruh-duh | kˈɑːsəhɾədə |  |
+| Nadol | naa-DOHL | nɑːɖˈoːl | नाडोल |
+| Jalor | jaa-LOHR | ʤɑːlˈoːɾ | जालोर |
+| Aybak | AI-buk | ˈIbək |  |
+| Ghazni | GHUZ-nee | ɡˈʌzniː |  |
+| Karpuradevi | kur-poo-ruh-DAY-vee | kəɾpuːɾədˈeːʋiː |  |
+| Sursuti | SUR-soo-tee | sˈʌɾsʊtiː |  |
+| Maurya | MAWR-yuh | mˈɔːɾɪjə |  |
+| Shivaji | shi-VAA-jee | ʃɪʋˈɑːʤiː | शिवाजी |
+| Shahaji | shuh-HAA-jee | ʃəhˈɑːʤiː | शहाजी |
+| Aurangzeb | AW-rung-zayb | ˈɔːɾəŋzeːb |  |
+| Afzal | UF-zul | ˈʌfzəl |  |
+| Bijapur | bee-JAA-poor | biːʤˈɑːpʊɾ |  |
+| Rustam | ROOS-tum | ɾˈʊstəm |  |
+| Zaman | zuh-MAAN | zəmˈɑːn |  |
+| Fazl | FUZ-l | fˈʌzəl |  |
+| Pratapgad | pruh-TAAP-gud | pɾətˈɑːpɡˌʌɖ | Marathi: gad, fort |
+| Vishalgad | vi-SHAAL-gud | ʋɪʃˈɑːlɡəɖ |  |
+| Panhala | pun-HAA-laa | pənhˈɑːlɑː | पन्हाळा |
+| Kolhapur | KOHL-haa-poor | kˈoːlhɑːpʊɾ |  |
+| Purandar | poo-RUN-dur | pʊɾˈʌndəɾ |  |
+| Chakan | CHAA-kun | ʧˈɑːkən |  |
+| Pune | POO-nay | pˈuːɳeː |  |
+| Firangoji | fi-RUN-goh-jee | fɪɾˈʌŋɡoːʤiː |  |
+| Narsala | NUR-saa-laa | nˈʌɾsɑːlɑː |  |
+| Shaista | shaa-IS-taa | ʃɑːˈɪstɑː |  |
+| Bhao | BHAAW | bʰˈɑːʊ |  |
+| Hada | HAA-daa | hˈɑːɖɑː |  |
+| Siddi | SID-dee | sˈɪddiː |  |
+| Siddis | SID-deez | sˈɪddiːz |  |
+| Jauhar | JOW-hur | ʤˈɔːhəɾ |  |
+| Kashid | KAA-shid | kˈɑːʃɪd |  |
+| Hilal | hi-LAAL | hɪlˈɑːl |  |
+| Baji | BAA-jee | bˈɑːʤiː |  |
+| Prabhu | PRUB-hoo | pɾˈʌbʰuː |  |
+| Deshpande | daysh-PAAN-day | deːʃpˈɑːɳɖeː |  |
+| Masud | muh-SOOD | məsˈuːd |  |
+| Pavan | PAA-vun | pˈɑːʋən | पावन, "made pure" |
+| Khind | KHIND | kʰˈɪɳɖ | Marathi: a pass |
+| Kanhoji | kaan-HOH-jee | kɑːnhˈoːʤiː |  |
+| Jedhe | JAY-dhay | ʤˈeːdʰeː |  |
+| Khafi | KHAA-fee | kʰˈɑːfiː |  |
+| Netaji | nay-TAA-jee | neːtˈɑːʤiː |  |
+| Mavale | MAA-vuh-lay | mˈɑːʋleː | the hill men of Pune |
+| Par | PAAR | pˈɑːɾ | a village; the capital letter tells it from the English word |
+| Bhima | BHEE-maa | bʰˈiːmɑː |  |
+| Maratha | muh-RAA-thaa | məɾˈɑːʈʰɑː |  |
+| Marathas | muh-RAA-thaaz | məɾˈɑːʈʰɑːz |  |
+| Marathi | muh-RAA-thee | məɾˈɑːʈʰiː |  |
+| Maharashtra | muh-haa-RAASH-truh | məhɑːɾˈɑːʃʈɾə |  |
+| Rajasthan | RAA-juh-staan | ɾˈɑːʤəstʰɑːn |  |
+| Gujarat | goo-juh-RAAT | ɡʊʤɾˈɑːt |  |
+| Mount Abu | mount AA-boo | mˈWnt ˈɑːbuː |  |
+| Pulakeshin | poo-luh-KAY-shin | pˌʊləkˈeːʃɪn |  |
+| Chalukyas | chuh-LOOK-yuz | ʧəlˈʊkjəz |  |
+| Harsha | HUR-shuh | hˈʌɾʃə |  |
+| Vindhya | VIN-dhyuh | ʋˈɪndʰjə |  |
+| Narmada | NUR-muh-daa | nˈʌɾmədɑː |  |
+| Ravikirti | RUH-vi-keer-tee | ɾˈʌʋɪkiːɾtɪ |  |
+| Aihole | AI-ho-lay | ˈəɪholeː |  |
+| Xuanzang | shwen-DZAANG | ʃwˌɛndzˈɑːŋ | Chinese pilgrim |
+| Kurnool | kur-NOOL | kəɾnˈuːl |  |
+| Karnal | kur-NAAL | kəɾnˈɑːl |  |
+| Ghurids | GOO-ridz | ɡˈuːɾɪdz |  |
+| Maheshwar | muh-HAYSH-wur | məhˈeːʃʋəɾ | the town on the Narmada |
+| Chalukya | chuh-LOOK-yuh | ʧəlˈʊkjə |  |
+| Javli | JAAV-lee | ʤˈɑːʋliː | जावळी, also Jaoli |
+| Badami | baa-DAA-mee | bɑːdˈɑːmiː |  |
+| Vatapi | vaa-TAA-pee | ʋɑːtˈɑːpiː | the old name of Badami |
+| Kanchi | KAAN-chee | kˈɑːnʧiː |  |
+| Mamallapuram | maa-mul-luh-POO-rum | mɑːmˌʌlləpˈʊɾəm |  |
+| Narasimha | nuh-ruh-SIM-huh | nəɾəsˈɪmhə | the Pallava king |
+| Pallava | PUL-luh-vuh | pˈʌlləʋə |  |
+| Pallavas | PUL-luh-vuz | pˈʌlləʋəz |  |
+| Paranjothi | puh-run-JOH-thee | pəɾənʤˈoːtiː |  |
+| Vikramaditya | vik-ruh-MAA-dit-yuh | ʋɪkɾəmˈɑːdɪtjə |  |
+| Mangalesha | mung-guh-LAY-shuh | məŋɡəlˈeːʃə |  |
+| Peddavaduguru | ped-duh-vuh-DOO-goo-roo | pɛddəʋˈʌɖʊɡʊɾuː |  |
+| Ranavikrama | ruh-nuh-VIK-ruh-muh | ɾəɳəʋˈɪkɾəmə |  |
+| Appayika | up-PAA-yi-kuh | əppˈɑːjɪkə |  |
+| Govinda | goh-VIN-duh | ɡoːʋˈɪndə | a lord of the seventh century, not the god |
+| Chandrarao | chun-druh-RAAW | ʧəndɾəɾˈɑːʋ |  |
+| Chandrarao More | chun-druh-RAAW MOH-ray | ʧəndɾəɾˈɑːʋ mˈoːɾeː | of the family that held Javli |
+| Jadunath | JUH-doo-naath | ʤˈʌdʊnɑːtʰ |  |
+| Sarkar | sur-KAAR | səɾkˈɑːɾ |  |
+| Diler | di-LAYR | dɪlˈeːɾ |  |
+| Murar | moo-RAAR | mʊɾˈɑːɾ |  |
+| Sambhaji | sum-BHAA-jee | səmbʰˈɑːʤiː |  |
+| Vajragad | VUJ-ruh-gud | ʋˈʌʤɾəɡˌʌɖ |  |
