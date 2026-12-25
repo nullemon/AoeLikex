@@ -148,3 +148,4 @@ mkdir -p render-out/introfilm12 && CAST=/tmp/introwall0 K=5 W=2560 SAMPLES=48 py
 mkdir -p render-out/story2/box && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story2 haldighati_4 whole
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust30 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 30-39
 REDO=3 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town_a2
+python3 tools/blender/pixel_art.py render-out/r rajput:1
