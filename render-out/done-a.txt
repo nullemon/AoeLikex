@@ -216,3 +216,4 @@ CAST=/tmp/introrivf00 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py d
 CAST=/tmp/introfort212 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 122,123,124,125,126,127,128,129,130,131
 CAST=/tmp/introrivf06 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 48-55
 python3 tools/blender/pixel_art.py render-out/r naiki:1
+mkdir -p render-out/story3 && ONLY=dust2 W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
