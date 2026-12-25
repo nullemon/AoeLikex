@@ -12,7 +12,8 @@ from scenery import rock, paint_stone
 
 FRAMES = 12                      # the water repeats after this many pictures
 WW, WH = fit(512, 128)           # one picture of water
-RW, RH, RN, RF = *fit(108, 64), 4, 8        # stones: cell size, kinds, pictures of each
+RW, RH, RN, RF = *fit(108, 64), 12, 8        # stones: cell size, kinds, pictures of each. 0-3: the stream runs to the right; then two each with it turned (TURN, degrees on the ground, down the screen first)
+TURN = (45, 90, -45, -90)
 BW, BH, BN = *fit(64, 36), 8                # bits: cell size, how many of each kind
 BITS = 'grass dry leaf pebble'.split()
 
@@ -75,6 +76,7 @@ STONES = {}
 def rapid(kind, f):
     """Foam in torn patches: it gathers where the stream strikes a stone, slips round both shoulders and is carried off, spreading and thinning until nothing is left."""
     import core
+    turn = math.radians(TURN[(kind - 4) // 2]) if kind > 3 else 0; kind = kind if kind < 4 else kind % 2
     if kind not in STONES:                       # the stones themselves never change
         begin(RW, RH, 16); core.rnd.seed(8 + kind)
         for i, (u, v, s) in enumerate(KINDS[kind]): x, y, _ = world(u, v); rock((s, s * .8, s * .95), (x, y), wet, 9, i * 1.3 + kind)
@@ -82,10 +84,10 @@ def rapid(kind, f):
     begin(RW, RH, 10); t = f / RF; P = []
     for i, (u, v, s) in enumerate(KINDS[kind]):
         m, k = int(84 * s ** .6), 15; q = np.random.default_rng(int(1e4 * (u + v)) + kind); side = np.sign(q.random(m) - .5); born, off, far, drift = q.random(m), q.beta(1.6, 1.8, m), q.uniform(.55, 1.25, m), q.normal(0, .05, m); gu, gv, size, last = q.normal(0, 1, (m, k)), q.normal(0, 1, (m, k)), q.uniform(.5, 1.35, (m, k)), q.random((m, k))
-        for turn in (0, 1):                      # every patch lives for two rounds of the loop
-            age = ((born + t + turn) % 2 / 2); near = np.clip(age * 4.2, 0, 1); go = np.clip(age - .14, 0, 1)
+        for lap in (0, 1):                      # every patch lives for two rounds of the loop
+            age = ((born + t + lap) % 2 / 2); near = np.clip(age * 4.2, 0, 1); go = np.clip(age - .14, 0, 1)
             uu = u - s * 1.06 * np.cos(near * 1.75) + go * (2.4 * s + .50) * far; vv = v + side * (s * 1.0 * np.sin(np.clip(near * 1.75, .10, 1.57)) * (.72 + .42 * off) + go * .55 * (off - .55) * (s * 3 + .4)) + drift * go + .025 * np.sin(uu * 11 + 2 * math.pi * t + i)
-            fu = uu[:, None] + gu * (.022 + .085 * age[:, None]); fv = vv[:, None] + gv * (.020 + .040 * age[:, None]); r = (.0150 * (1 - age[:, None]) + .0045) * size * (.75 + 1.3 * s); keep = last < (1 - age[:, None]) ** 1.5
+            fu = uu[:, None] + gu * (.022 + .085 * age[:, None]); fv = vv[:, None] + gv * (.020 + .040 * age[:, None]); du, dv = fu - u, fv - v; fu, fv = u + du * math.cos(turn) + dv * math.sin(turn), v - du * math.sin(turn) + dv * math.cos(turn); r = (.0150 * (1 - age[:, None]) + .0045) * size * (.75 + 1.3 * s); keep = last < (1 - age[:, None]) ** 1.5
             P.append(np.c_[fu[keep], fv[keep], r[keep], (.010 + .020 * (1 - age[:, None]) * size)[keep]])
     P = np.concatenate(P); a = np.linspace(0, 2 * math.pi, 7)[:-1]; n = len(P); q = np.random.default_rng(3)
     ring = np.stack([np.cos(a), np.sin(a)], -1); w = q.uniform(.7, 1.3, (n, 6)); uv = P[:, None, :2] + ring[None] * P[:, None, 2:3] * w[..., None] * (1.4, 1.)

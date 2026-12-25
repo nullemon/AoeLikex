@@ -57,9 +57,38 @@ def foot(res):
     b = Board(-8.1, 3.8, 8.1, 6.75, res); band(b, -7.75, 3.9, 7.75, 6.7, lambda X, Y, d: lin('#6e170c') * (1 - .25 * smooth((Y - 4.4) / 2.2))[..., None], .08, .05, 0, rim=(.05, YEL)); band(b, -7.85, 3.86, 7.85, 3.98, YEL, .13, .05, .12, gold=.5); band(b, -7.8, 3.98, 7.8, 4.16, GRN, .05, .04, .10)
     for k in range(52): x = -7.65 + 15.3 * (k + .5) / 52; b.form([(x - .10, 4.07), (x, 4.005), (x + .10, 4.07), (x, 4.135)], YEL if k % 2 else CRE, .03, .04, line=.007)
     band(b, -7.5, 4.36, 7.5, 6.46, lambda X, Y, d: lin('#54110a') * (1.05 - .3 * smooth((Y - 4.6) / 1.8))[..., None], -.03, .06, .10, line=.018, rim=(.022, '#b8801f'))
-    for sx in (-1, 1):
-        for y in (4.55, 6.27): rosette(b, sx * 7.28, y, .13, 8, z=.12)
+    for sx in (-1, 1):      # at both ends a painted field for the marching figures (figures of the game in half relief are set on it); the middle stays plain for the words
+        x0, x1 = sorted((sx * 5.42, sx * 7.36)); band(b, x0 - .07, 4.46, x1 + .07, 6.38, YEL, .05, .03, .12, gold=.4); band(b, x0, 4.53, x1, 6.31, BLU if sx < 0 else GRN, -.02, .05, .12, rim=(.02, INK)); band(b, x0, 6.06, x1, 6.31, '#a8641c', .03, .04, .12, rim=(.018, CRE))
+        for q in range(5): x = x0 + (q + .5) * (x1 - x0) / 5; [b.leaf(x, 4.60, math.pi / 2 + a, .20 - .05 * abs(a), .075, YEL, CRE, .03, .13) for a in (-.7, 0, .7)]
+        for q in range(4): x = x0 + (q + .5) * (x1 - x0) / 4; [b.leaf(x, 6.27, -math.pi / 2 + a, .17, .05, GRN, '#8fae4e', .03, .15) for a in (-.6, 0, .6)]
+    for x, y in ((-5.08, 4.62), (5.08, 4.62), (-5.08, 6.22), (5.08, 6.22)): rosette(b, x, y, .13, 8, z=.12)
     return b
+
+
+def post(side):
+    """One of the two posts beside the opening: lacquer with a flower that climbs up."""
+    def f(res):
+        x = side * 7.38; b = Board(x - .24, -4.1, x + .24, 4.1, res); band(b, x - .19, -4.05, x + .19, 4.05, RED, .07, .06, 0, rim=(.028, YEL)); n = 9; ys = np.linspace(-3.7, 3.85, n * 12 + 1); g = lambda y: x + .055 * math.sin((y + 3.7) / 7.55 * n * math.pi)
+        b.cord([(g(y), y) for y in ys], .022, '#d8a83a', .02, sub=0)
+        for k in range(n):
+            y = -3.7 + (k + .5) * 7.55 / n; q = 1 if k % 2 == 0 else -1; X = x - q * .035
+            for a in range(6): t = 6.2832 * a / 6; b.leaf(X + .02 * math.cos(t), y + .02 * math.sin(t), t, .10, .07, YEL if k % 2 else '#c8452a', CRE, .025)
+            b.blob(X, y, .028, YEL, .04, gold=.5)
+            for d, t in ((-.30, .9), (-.20, 2.2), (.22, -.9), (.30, -2.2)): b.leaf(g(y + d), y + d, t, .13, .06, GRN, '#8fae4e', .025)
+        return b
+    return f
+
+
+def peacock(b, x, y, k=1., flip=1, z=.10):
+    """A peacock standing with its long train behind it, in the clear lines of the painters."""
+    P = lambda q: [(x + flip * k * a, y + k * c) for a, c in q]; blue, green = '#1f4f8a', '#1f6a48'
+    b.form(P(curve([(.10, -.42), (-.20, -.46), (-.75, -.20), (-1.30, .16), (-1.62, .40), (-1.52, .52), (-1.05, .46), (-.50, .20), (-.05, -.10)], 5)), green, .05, .12, z, line=.014, rim=(.018, YEL))
+    for a, c, r in ((-.52, -.10, .075), (-.80, .06, .085), (-1.08, .20, .095), (-1.36, .36, .095), (-.88, .24, .075), (-.60, .10, .065), (-1.14, .37, .070)): X, Y = P([(a, c)])[0]; b.blob(X, Y, r * k, YEL, .03, z=z + .05, line=.008); b.blob(X, Y, r * .66 * k, '#2f8a6a', .02, z=z + .07, line=.004); b.blob(X, Y, r * .34 * k, blue, .02, z=z + .08, line=.003)
+    for a in (-.02, .10): b.cord(P([(a, -.12), (a + .02, .24), (a + .13, .26)]), .028 * k, YEL, .03, z=z, sub=0)
+    b.form(P(curve([(-.22, -.34), (.02, -.50), (.22, -.62), (.27, -.86), (.25, -1.04), (.33, -1.15), (.44, -1.10), (.45, -1.00), (.40, -.84), (.42, -.58), (.36, -.30), (.18, -.08), (-.06, -.06)], 5)), blue, .08, .14, z + .06, line=.014)
+    b.form(P(curve([(-.30, -.36), (.02, -.44), (.16, -.30), (-.02, -.12), (-.34, -.10), (-.56, -.02)], 4)), '#c98a3a', .04, .08, z + .13, line=.012); [b.cord(P([(-.40 + .13 * q, -.12 - .02 * q), (-.22 + .11 * q, -.32)]), .012 * k, INK, .01, z=z + .18, sub=0, line=0) for q in range(4)]
+    b.form(P([(.44, -1.08), (.58, -1.02), (.44, -1.00)]), YEL, .03, .03, z + .10, line=.008); X, Y = P([(.37, -1.06)])[0]; b.blob(X, Y, .035 * k, CRE, .02, z=z + .15, line=.004); b.blob(X, Y, .016 * k, INK, .02, z=z + .17, line=0)
+    for t in (-.5, -.2, .1): X, Y = P([(.33 + .20 * math.sin(t), -1.14 - .20 * math.cos(t))])[0]; b.cord([P([(.33, -1.13)])[0], (X, Y)], .010 * k, INK, .02, z=z + .08, sub=0, line=0); b.blob(X, Y, .028 * k, '#2f8a6a', .02, z=z + .10, line=.004)
 
 
 def leaf_out(side):
@@ -69,6 +98,7 @@ def leaf_out(side):
         band(b, -3.40, -3.70, 3.40, 3.70, GRN, .015, .03, .05); vine_box(b, 3.18, 3.48, .40)
         band(b, -2.95, -3.25, 2.95, 3.25, YEL, .06, .04, .07, gold=.4); band(b, -2.86, -3.16, 2.86, 3.16, '#7e1a0e', -.02, .05, .07, rim=(.02, INK))
         rosette(b, 0, -.0, 1.30, 16, z=.07); b.form(curve([(1.5 * math.cos(a) * (1 + .05 * math.cos(8 * a)), 1.5 * math.sin(a) * (1 + .05 * math.cos(8 * a))) for a in np.linspace(0, 6.2832, 65)[:-1]], 1, True), YEL, .02, .03, .05, line=.012) if False else None
+        peacock(b, -side * 1.45, 2.52, 1.12, -side)
         for sx in (-1, 1):
             for sy in (-1, 1):
                 x, y = sx * 2.72, sy * 3.02      # a quarter of a flower in every corner
@@ -118,17 +148,27 @@ def oil_lamp(B, x, y, k=1.):
     brass = mat('#c8912e', .28, .9); S = B.bpy.context.scene
     prof = [(0, .62), (.05, .64), (.10, .60), (.16, .42), (.24, .24), (.34, .16), (.42, .20), (.48, .27), (.54, .20), (.60, .11), (.95, .10), (1.02, .17), (1.09, .19), (1.16, .12), (1.24, .09), (1.70, .085), (1.76, .15), (1.84, .18), (1.92, .12), (1.98, .10), (2.06, .20), (2.14, .46), (2.22, .60), (2.30, .64), (2.33, .60), (2.28, .52), (2.24, .30), (2.30, .10), (2.44, .07), (2.52, .12), (2.60, .13), (2.68, .07), (2.78, .02)]
     o = loft([(z * k, r * k, r * k) for z, r in prof], brass, None, (x, 0, -y), seg=40, sub=3); fl = []
-    glow = B.bpy.data.materials.new('flame'); glow.use_nodes = True; N, L = glow.node_tree.nodes, glow.node_tree.links; N.clear(); e, out = N.new('ShaderNodeEmission'), N.new('ShaderNodeOutputMaterial'); e.inputs[0].default_value = (1, .42, .09, 1); e.inputs[1].default_value = 16; L.new(e.outputs[0], out.inputs[0])
+    glow = B.bpy.data.materials.new('flame'); glow.use_nodes = True; N, L = glow.node_tree.nodes, glow.node_tree.links; N.clear(); e, out = N.new('ShaderNodeEmission'), N.new('ShaderNodeOutputMaterial'); e.inputs[0].default_value = (1, .36, .06, 1); e.inputs[1].default_value = 3.2; L.new(e.outputs[0], out.inputs[0])
     for a in (-90, -162, -18, 126, 54):
         c, s_ = m.cos(m.radians(a)), m.sin(m.radians(a)); X, Y = x + .60 * k * c, .60 * k * s_; loft([(2.18 * k, .07 * k, .07 * k), (2.26 * k, .11 * k, .11 * k), (2.31 * k, .10 * k, .10 * k)], brass, None, (X, Y, -y), seg=14, sub=3)
-        loft([(2.29 * k, .012 * k, .012 * k), (2.35 * k, .046 * k, .046 * k), (2.42 * k, .044 * k, .044 * k), (2.54 * k, .020 * k, .020 * k), (2.66 * k, .003 * k, .003 * k)], glow, None, (X, Y, -y), seg=12, sub=3)
+        loft([(2.29 * k, .010 * k, .010 * k), (2.32 * k, .034 * k, .034 * k), (2.37 * k, .038 * k, .038 * k), (2.44 * k, .020 * k, .020 * k), (2.52 * k, .002 * k, .002 * k)], glow, None, (X, Y, -y), seg=12, sub=3)
     l = B.bpy.data.lights.new('wick', 'POINT'); l.energy = 120 * k; l.color = (1, .55, .22); l.shadow_soft_size = .18; q = B.bpy.data.objects.new('wick', l); S.collection.objects.link(q); q.location = (x, -.45, -y + 2.55 * k)
 
 
 def room(B):
-    """What stands round the box: a table of dark wood under a dyed cloth, and the plain wall of a house."""
-    from core import mat, box
-    box(40, 14, .4, (0, 4.2, -6.42), B.wood_nodes(mat('#4a2412', .5, noise=.14, scale=1.2, grain=(.2, 3, 3)), .10, .35)); box(44, .3, 26, (0, 5.5, 2), mat('#59402c', .95, noise=.22, scale=.9, bump=.5))
+    """What stands round the box: a floor of worn stone slabs with a striped mat, and a limewashed wall with a small arched niche on either side."""
+    from core import mat, box, loft
+    lime, stone = mat('#cdbb98', .95, noise=.05, scale=.5, bump=.10), mat('#8d8069', .8, noise=.10, scale=.8, bump=.12); D = B.D
+    for x in range(-9, 9):
+        for y in range(5): box(2.35, 2.35, .3, (x * 2.4 + (y % 2) * 1.2, -1.6 + y * 2.4, -6.62), stone)
+    cols = ('#8f2a18', '#d8b878', '#24405e', '#d8b878', '#8f2a18', '#d9992e')
+    for q in range(12): box(23., .30, .05, (0, -1.35 + q * .31, -6.45), mat(cols[q % 6], .95, noise=.12, scale=9))
+    X, W2, y0, y1, yw = 12.1, 1.05, -.6, 2.6, 5.0      # the wall in pieces, so that the niches are true hollows
+    box(40, .3, 12, (0, yw, y1 + 6.9), lime); box(40, .3, 7, (0, yw, y0 - 3.5), lime); box(2 * (X - W2), .3, y1 - y0 + 2, (0, yw, (y0 + y1) / 2), lime)
+    for s in (-1, 1):
+        box(8, .3, y1 - y0 + 2, (s * (X + W2 + 4), yw, (y0 + y1) / 2), lime); box(2.6, .1, 5, (s * X, yw + .9, 1.4), lime); box(2 * W2, 1., .1, (s * X, yw + .4, y0 - .05), lime); [box(.1, 1., 4.4, (s * X + t * (W2 + .05), yw + .4, 1.5), lime) for t in (-1, 1)]
+        n = 16; v = [(s * X + W2 * math.cos(a), yw - .15, y1 + W2 * .86 * math.sin(a) ** .85) for a in np.linspace(0, math.pi, n + 1)]; w = [(p[0], p[1], y1 + 1.0) for p in v]; V = v + w + [(p[0], p[1] + 1., p[2]) for p in v]; B.mesh(V, [(k, k + 1, n + 2 + k, n + 1 + k) for k in range(n)] + [(k + 1, k, 2 * n + 2 + k, 2 * n + 3 + k) for k in range(n)], lime, smooth=False)
+        loft([(0, .16, .16), (.05, .20, .20), (.12, .14, .14), (.30, .34, .34), (.55, .40, .40), (.78, .28, .28), (.92, .15, .15), (1.02, .17, .17), (1.08, .26, .26), (1.10, .24, .24)], mat('#b8842e', .3, .9), None, (s * X, yw + .35, y0), seg=36, sub=3)
 
 
 def figures(B, place_on):
@@ -151,11 +191,12 @@ def build(B):
             im = Image.open(f'{out}/{n}.png').convert('RGBA'); im = im if n == 'frame' else im.convert('RGB'); [q.save(f'{dst}/{d}{n}.webp', quality=82, method=6) for d, q in (('', im), ('s/', im.resize((im.width // 2, im.height // 2), Image.LANCZOS)))]
         json.dump(dict(D=B.D, open=list(B.OPEN), keep=[-8.2, -5.35, 8.2, 6.6], frameAt=list(FRAME), swing=172, room='#0b0705', lamps=[[-9.05, 4.15, 3.6, 0], [9.05, 4.15, 3.6, 0]]), open(dst + '/scene.json', 'w')); print('box', sum(os.path.getsize(f'{dst}/{n}.webp') for n in ('frame', 'left', 'right', 'inner')) // 1024, 'KB'); return
     view = FRAME if job == 'frame' else DOOR; w = B.W; h = int(round(w * (view[3] - view[1]) / (view[2] - view[0])))
-    s = B.studio(w, h, view, key=.8 if job == 'frame' else .85, fill=.35 if job == 'frame' else .8, foot=0 if job == 'frame' else .5)
+    s = B.studio(w, h, view, key=.75 if job == 'frame' else .85, fill=.35 if job == 'frame' else .8, foot=0 if job == 'frame' else .5)
     if job == 'frame':
         B.board_mesh(lintel(res), 0, 'lintel', half=70); B.board_mesh(foot(res), -.12, 'foot', half=60); room(B); [oil_lamp(B, x, 6.3, .86) for x in (-9.05, 9.05)]
         from core import mat, box
-        for sx in (-1, 1): box(.30, 4.2, 7.9, (sx * 7.36, 2.1, 0), B.wood_nodes(mat('#8a1c0e', .5), .12, .5))
+        for sx in (-1, 1): box(.30, 4.2, 7.9, (sx * 7.38, 2.16, 0), mat('#6e170c', .45)); B.board_mesh(post(sx)(res), .02, 'post', half=70, wear=.25)
+        B.place(B.cast('elephant', 'walk', 3, 8, '#a8301c', None, .25), -6.42, 6.10, -.20, .60, press=.5); B.place(B.cast('rajput', 'idle', 0, 8, '#c4391e', None, .25, also=lambda M: None), 6.40, 6.10, -.20, .76, press=.5, flip=True)
         hold = box(14.42, .1, 7.9, (0, .35, 0), mat('#000000', 1)); hold.is_holdout = True      # the opening stays clear: the stage is drawn behind it
     else: B.board_mesh(leaf_in(res) if job == 'inner' else leaf_out(-1 if job == 'left' else 1)(res), 0, job)
     if job == 'inner': figures(B, None)

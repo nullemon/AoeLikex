@@ -318,34 +318,26 @@ class Cannon:
         self.carmesh = [o for o in self.car.children_recursive if o.type == 'MESH' and o.parent not in (self.fire, self.jet)]
 
     def herd(self):
-        """The oxen, one skin for each picture of their walk, and what they wear and pull. Built only when they are first needed."""
-        import core, life, horse; core.INK = .62; from horse import DYE as D, Kit, CLOTH, TIMBER, fine; from moves_gun import OX; S = life.GREYCOW; k = OX['size']; self.oxen = joint(self.root); self.steps = []
-        S = {**S, 'coat': '#beb5a7', 'neckcol': '#887e73', 'face': '#b0a799', 'sock': '#b5ab9c'}
-        for i in range(8):
-            before = set(bpy.data.objects); life.PARTS.clear(); life.EYES.clear(); t = i / 8; life.beast(S, dict(feet=life.gait('walk', t, OX['stride'], .13), up=.012 * math.cos(4 * math.pi * t), neck=30 + 3 * math.sin(4 * math.pi * t), head=-60, swish=.4 * math.sin(2 * math.pi * t))); life.melt(S['voxel'], life.p_cow('grey')); life.plume(); self.steps.append([o for o in bpy.data.objects if o not in before and o.type == 'MESH'])
-        self.beasts = []
-        for y in (OX['y'], -OX['y']):
-            j = joint(self.oxen, (OX['x'], y, 0)); own = []
-            for step in self.steps:
-                objs = []
-                for o in step:
-                    q = o if y > 0 else o.copy()
-                    if y < 0: bpy.context.scene.collection.objects.link(q)
-                    m = o.matrix_basis.copy() if y > 0 else o['m0']; q.parent = j; q.matrix_basis = Matrix.Scale(k, 4) @ Matrix(m)
-                    if y > 0: o['m0'] = [list(r) for r in m]
-                    objs.append(q)
-                own.append(objs)
-            K = Kit(); rows, cols = [], []      # a cloth over the back, with a border and tassels
-            for a in range(17):
-                x = -.62 + 1.0 * a / 16; hw, hd, zc = [np.interp(x, [-.74, -.56, -.25, .08, .36], v) for v in ((.15, .235, .275, .285, .235), (.20, .27, .32, .335, .315), (1.05, 1.0, .92, .90, .94))]; r_, c_ = [], []
-                for b in range(23): q = R(-118 + 236 * b / 22); e = min(a, 16 - a, b, 22 - b); r_.append(Vector((x, (hw + .022) * math.sin(q), zc + (hd + .022) * math.cos(q))) * k); c_.append(D['gold'] if e == 0 or e == 3 else D['cream'] if e == 1 and (a + b) % 2 else D['madder'] if e < 3 else D['team'])
-                rows.append(r_); cols.append(c_)
-            K.rows(rows, cols, closed=False); K.make(CLOTH, j); self.beasts.append((j, own))
-        K = Kit(); x, z = OX['x'] + .50 * k, 1.37 * k; y = OX['y']; K.tube(fine([(x, -y - .20, z - .02), (x, -y, z + .02), (x, 0, z - .02), (x, y, z + .02), (x, y + .20, z - .02)], 6), .036, lambda t: D['team'] if int(t * 15) % 3 == 0 else D['wood'], 8)
-        for s in (y, -y):
-            for q in (.17, -.17): K.tube([(x, s + q, z + .06), (x + .02, s + q * .95, z - .22)], .016, D['wood'], 6)
-            K.tassel((x + .02, s, z - .33), .12, .028, D['team'], D['gold'])
-        K.tube(fine([OX['hitch'], (OX['hitch'][0] + .45, 0, OX['hitch'][2] + .08), (x - .3, 0, z - .22), (x + .06, 0, z - .03)], 6), .030, lambda t: D['madder'] if int(t * 20) % 4 == 0 else D['wood'], 8); K.make(TIMBER, self.oxen)
+        """The pair of oxen under their yoke, from beasts.py; pull() sets their steps. Built only when they are first needed."""
+        import core, beasts; core.INK = .62; from horse import DYE as D, Kit, CLOTH; from moves_gun import OX; k = OX['size']; self.oxen = joint(self.root); self.team = [beasts.Beast('ox'), beasts.Beast('ox')]
+        self.gait = beasts.moves_beasts.cattle_gait('pull'); self.gait.stride = OX['stride'] / k; self.yoke = joint(self.oxen); beasts.yoke(self.yoke, OX['y'] / k, back=(OX['hitch'][0] - OX['x']) / k - beasts.NAPE, low=.99 - OX['hitch'][2] / k)
+        for b in self.team: b.root.parent = self.oxen
+        self.pull(0); skins = []
+        for i in range(8): b = self.team[0]; b.pose(beasts.pose_of(b.B, (self.gait, i / 8), 0), 0, k); skins.append(b.shape)
+        v = np.vstack(skins); v = v[(v[:, 2] > .5) & (abs(v[:, 1]) < .34)]; turn = np.arctan2(v[:, 1], v[:, 2] - .72); far = np.hypot(v[:, 1], v[:, 2] - .72); rows, cols = [], []      # a cloth laid over the back behind the hump, with a border: as wide as the ox is at each place, whatever his step
+        for a in range(17):
+            x = -.40 + .44 * a / 16; r_ = []; near = abs(v[:, 0] - x) < .035
+            for b in range(23): q = R(-100 + 200 * b / 22); m = far[near & (abs(turn - q) < .10)]; m = (m.max() if len(m) else .24) + .020; r_.append((x, m * math.sin(q), .72 + m * math.cos(q)))
+            r_ = np.array(r_); r_[1:-1] = (r_[:-2] + 2 * r_[1:-1] + r_[2:]) / 4; rows.append(r_)
+        rows = np.array(rows); rows[1:-1] = (rows[:-2] + 2 * rows[1:-1] + rows[2:]) / 4
+        for a in range(17): cols.append([(lambda e: D['gold'] if e == 0 or e == 3 else D['cream'] if e == 1 and (a + b) % 2 else D['madder'] if e < 3 else D['team'])(min(a, 16 - a, b, 22 - b)) for b in range(23)])
+        for b in self.team: K = Kit(); K.rows([[Vector(p) for p in r] for r in rows], cols, closed=False); K.make(CLOTH, b.root)
+
+    def pull(self, i):
+        """Picture i of 8 of their walk: the two do not keep step."""
+        import beasts; from moves_gun import OX; k = OX['size']; z = []
+        for b, y, late in zip(self.team, (1, -1), (0, .40)): b.pose(beasts.pose_of(b.B, (self.gait, (i / 8 + late) % 1), 0), 0, k); b.root.location = (OX['x'], y * OX['y'], 0); v = b.shape; z.append(v[(abs(v[:, 0] - beasts.NAPE) < .035) & (abs(v[:, 1]) < .05), 2].max())
+        self.yoke.scale = (k,) * 3; self.yoke.location = (OX['x'] + beasts.NAPE * k, 0, (sum(z) / 2 + .022) * k)
 
     def pose(self, anim, i, n, d):
         from people import apply, reach, P
@@ -356,10 +348,7 @@ class Cannon:
         if march and not self.oxen: self.herd()
         if self.oxen:
             show(self.oxen, march)
-            if march:
-                for b, (j, own) in enumerate(self.beasts):
-                    for k, objs in enumerate(own):
-                        for o in objs: o.hide_render = k != (i + 3 * b) % 8
+            if march: self.pull(i)
         bpy.context.view_layer.update()
         if anim in ('die', 'rot'):      # whatever is lowest rests on the ground
             low = min((np.c_[self._co(o), np.ones(len(o.data.vertices))] @ np.array(o.matrix_world)[2]).min() for o in self.carmesh); self.car.location.z -= low; bpy.context.view_layer.update()

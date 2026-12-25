@@ -126,7 +126,7 @@ export class Weather {
     if (this.pools && (lvl > 0 || this.pool > 0.03)) { ctx.globalAlpha = 1; this.pools.draw(ctx, game.map, this.view, { wet: this.wet, pool: this.pool > 0.03 ? this.pool : 0, sun: this.low, storm: this.storm, light: this.light, drift: this.drift * 0.3, plain: lvl > 0 ? this.damp(ctx, lvl) : null, stands: this.stood || [], ms: this.ms }); }
     this.stood = this.stands; this.stands = [];
     if (this.haze) { ctx.globalAlpha = 0.13; ctx.fillStyle = '#d8d4c8'; ctx.fillRect(left, top, w, h); }
-    if (this.light > 0.01) { ctx.globalAlpha = 0.17 * this.light; ctx.fillStyle = '#c8d6f0'; ctx.fillRect(left, top, w, h); }
+    if (this.light > 0.01) { ctx.globalAlpha = 0.10 * this.light; ctx.fillStyle = '#c8d6f0'; ctx.fillRect(left, top, w, h); }
     ctx.globalAlpha = 1;
     if (this.cells) {
       for (const [x, y, id] of this.steps || []) this.put(ctx, 'ring', Math.floor((this.t * 2.2 + id * 0.37) % 1 * 7), x, y, 0.6, 1.1); this.steps = []; // rings about the feet of whoever walks through
@@ -166,9 +166,9 @@ export class Weather {
     return (all[key] = c);
   }
   veil(ctx, w, h) {
-    const [left, , top] = this.view, S = this.far = this.far || [], most = Math.round(Math.min(210, w * h / 5200) * (0.32 + 0.68 * this.rain) * this.q * (this.still() ? 0.1 : 1)), c = this.flight(this.slant, this.rain < 0.35 ? 0 : this.rain < 0.75 ? 1 : 2), tan = TAN[this.slant];
+    const [left, , top] = this.view, S = this.far = this.far || [], most = Math.round(Math.min(260, w * h / 4200) * (0.32 + 0.68 * this.rain) * this.q * (this.still() ? 0.1 : 1)), c = this.flight(this.slant, this.rain < 0.35 ? 0 : this.rain < 0.75 ? 1 : 2), tan = TAN[this.slant];
     while (S.length < most) S.push({ x: Math.random(), y: Math.random(), t: Math.random() * 0.3, v: Math.floor(Math.random() * 3) }); S.length = most;
-    const base = 0.34 + 0.22 * this.rain;
+    const base = 0.50 + 0.25 * this.rain;
     for (const d of S) {
       d.t += this.step || 0; if (d.t > 0.3) { d.t %= 0.3; d.x = Math.random(); d.y = Math.random(); } const fall = (d.t / 0.3 - 0.5) * 125, x = left + d.x * w, y = top + d.y * h; // map pixels
       ctx.globalAlpha = base * this.gust(x, y) * Math.min(1, 4 * Math.min(d.t, 0.3 - d.t) / 0.3 + 0.2); ctx.drawImage(c, d.v * 110, 0, 110, 130, x + fall * tan - 27, y + fall - 32, 55, 65);
@@ -239,7 +239,7 @@ export class Weather {
     const dt = this.step || 0; this.step = 0;
     this.shedN = 0; if (this.off || !this.view || game !== this.game) return;
     const [left, right, top, bottom] = this.view, R = this.R, z = R.cam.zoom, w = right - left, h = bottom - top;
-    const most = this.rain && this.cells ? Math.round(Math.min(760, 80 + R.vw * R.vh / 1500) * (0.28 + 0.72 * this.rain) * this.q * (this.still() ? 0.15 : 1)) : 0, D = this.drops;
+    const most = this.rain && this.cells ? Math.round(Math.min(1000, 90 + R.vw * R.vh / 1150) * (0.28 + 0.72 * this.rain) * this.q * (this.still() ? 0.15 : 1)) : 0, D = this.drops;
     if (D.length || most || this.pool > 0.03) {
       const cols = Math.ceil(w / CELL) + 1, rows = Math.ceil(h / CELL) + 1; if (!this.grid || this.grid.length < cols * rows) this.grid = new Uint8Array(cols * rows); const G = this.grid; G.fill(0, 0, cols * rows);
       const mark = (x0, y0, x1, y1, v) => { x0 = Math.max(0, Math.floor((x0 - left) / CELL)); y0 = Math.max(0, Math.floor((y0 - top) / CELL)); x1 = Math.min(cols - 1, Math.floor((x1 - left) / CELL)); y1 = Math.min(rows - 1, Math.floor((y1 - top) / CELL)); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (G[y * cols + x] < v) G[y * cols + x] = v; };
@@ -266,7 +266,7 @@ export class Weather {
       }
       ctx.imageSmoothingEnabled = was; ctx.globalAlpha = 1;
     }
-    if (this.light > 0.01) { ctx.globalAlpha = 0.10 * this.light; ctx.fillStyle = '#cfdcf4'; ctx.fillRect(left, top, w, h); ctx.globalAlpha = 1; } // far lightning, over everything, never hard
+    if (this.light > 0.01) { ctx.globalAlpha = 0.09 * this.light; ctx.fillStyle = '#cfdcf4'; ctx.fillRect(left, top, w, h); ctx.globalAlpha = 1; } // far lightning, over everything, never hard
     // the dark of a battle that begins in a stormy night
     const m = game.mission, k = m && m.storm ? clamp(m.storm(game)) : 0; if (k > 0) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k * 0.5; ctx.fillStyle = '#566a9a'; ctx.fillRect(left, top, w, h); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   }

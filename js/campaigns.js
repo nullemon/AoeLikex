@@ -46,6 +46,7 @@ export async function summon(id) {
   if (globalThis.freshScript) await globalThis.freshScript(new URL(`./missions/${at.campaign.id}.js`, import.meta.url).href).catch(() => {}); // never an outdated copy: index.html
   const file = await import(`./missions/${at.campaign.id}.js`);
   for (const c of at.campaign.chapters) if (file[c.id]) MISSIONS[c.id] = { id: c.id, title: c.title, ...file[c.id] };
+  for (const c of at.campaign.chapters) if (MISSIONS[c.id] && typeof MISSIONS[c.id].land === 'string') await import(`./lands/${MISSIONS[c.id].land}.js`);
   if (!MISSIONS[id]) throw new Error(`${id} is missing from js/missions/${at.campaign.id}.js`);
   return MISSIONS[id];
 }

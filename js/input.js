@@ -259,7 +259,7 @@ export class Input {
       g.cmdAttack(units, ent); told = 'fight'; mark(ent.x, ent.y, '#ff5a4d');
     } else if (ent && (ent.kind === 'node' || ent.kind === 'beast')) {
       if (vills.length) g.cmdGather(vills, ent);
-      if (army.length) g.cmdMove(army, wx, wy, v.amove);
+      if (army.length) g.cmdMove(army, wx, wy, v.amove, false, v.amove);
       mark(ent.x, ent.y, '#ffd35a');
     } else if (ent && ent.owner === 0 && ent.kind === 'building') {
       if (vills.length) {
@@ -276,7 +276,7 @@ export class Input {
       mark(ent.x, ent.y, '#7dff7d');
     } else {
       if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
-      g.cmdMove(units, wx, wy, v.amove, this.shift);
+      g.cmdMove(units, wx, wy, v.amove, this.shift, v.amove);
       mark(wx, wy, v.amove ? '#ff9a4d' : '#7dff7d');
     }
     if (v.amove && !this.shift) { v.amove = false; this.app.ui.dirty = true; }
@@ -399,7 +399,7 @@ export class Input {
       else if (app.groups[k]) {
         const list = app.groups[k].map((id) => app.game.byId.get(id)).filter((o) => o && !o.dead);
         if (list.length) this.setSelection(list);
-        const now = performance.now();
+        const now = e.timeStamp;
         if (list.length && this.lastGroup && this.lastGroup.k === k && now - this.lastGroup.t < 450) app.renderer.centerOn(list.reduce((a, o) => a + o.x, 0) / list.length, list.reduce((a, o) => a + o.y, 0) / list.length); // twice: go to them
         this.lastGroup = { k, t: now };
       }

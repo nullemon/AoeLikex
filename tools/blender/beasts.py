@@ -345,7 +345,9 @@ def ground(B, v, limp=0):
     """Set it down on the ground; a loose dewlap does not carry it, but spreads where it touches."""
     k = np.zeros(len(v)); k[:B.nskin] = B.loose
     for a, b in getattr(B, 'alt', ()): k[a:b] = 1      # the langur's tail lies along the ground
-    low = v[k < .3, 2].min(); v = v - (0, 0, low if limp or low < 0 else 0); d = np.maximum(0, .012 - v[:, 2]) * (k > 0); v[:, 2] += d * .97; v[:, 1] += d * .5 * np.sign(v[:, 1] + 1e-6); return v
+    low = v[k < .3, 2].min(); v = v - (0, 0, low if limp or low < 0 else 0); d = np.maximum(0, .012 - v[:, 2]) * (k > 0); v[:, 2] += d * .97; broad = np.ones(len(v))
+    for i, j in getattr(B, 'alt', ()): broad[i:j] = 0
+    v[:, 1] += d * .5 * np.sign(v[:, 1] + 1e-6) * broad; return v
 
 
 def eased(B, v, k=24):
@@ -437,7 +439,7 @@ def paint_chital(B, v, nn, hollow):
 
 
 COLOURS.update(goat_black=dict(coat=C_('#2b2522'), lite=C_('#4a3e36'), dark=C_('#141010'), neck=C_('#2b2522'), face=C_('#2e2723'), leg=C_('#3a302a'), nose=C_('#15100e'), white=C_('#b9ad98'), patch=(.24, 11.3), blaze=1, earin=C_('#8a6f60')),
-    goat_brown=dict(coat=C_('#64432b'), lite=C_('#9a6c45'), dark=C_('#2a1810'), neck=C_('#62391f'), face=C_('#6a4022'), leg=C_('#3a2418'), nose=C_('#241610'), white=C_('#b89a78'), stripe=1, cheek=1, earin=C_('#b98d74')),
+    goat_brown=dict(coat=C_('#4c392c'), lite=C_('#735c48'), dark=C_('#231914'), neck=C_('#453226'), face=C_('#4e382a'), leg=C_('#3a2418'), nose=C_('#241610'), white=C_('#b89a78'), stripe=1, cheek=1, earin=C_('#b98d74')),
     goat_white=dict(coat=C_('#b3a78f'), lite=C_('#c6bca6'), dark=C_('#8d7f69'), neck=C_('#5e3a25'), face=C_('#5e3a25'), leg=C_('#b0a48c'), nose=C_('#3a241c'), white=C_('#c2b7a0'), patch=(.22, 9.6), tan=C_('#5c3a25'), blaze=1, earin=C_('#c0937c')),
     wool_pale=dict(coat=C_('#a8977a'), lite=C_('#bfb092'), dark=C_('#75654e'), neck=C_('#9c8a6c'), face=C_('#33251d'), leg=C_('#6a5340'), nose=C_('#17100d'), white=C_('#bfb092'), earin=C_('#a07a68')),
     wool_dark=dict(coat=C_('#5c4638'), lite=C_('#806450'), dark=C_('#1f1512'), neck=C_('#38281f'), face=C_('#2a1d18'), leg=C_('#33251e'), nose=C_('#120c0a'), white=C_('#8a7058'), earin=C_('#7c5a4c')))

@@ -1,7 +1,7 @@
 // The archers in the open top of the watchtowers: how they stand, draw and let go, and from where the arrows of a building leave.
-// Pictures: tools/blender/tower_men.py. The men are drawn over the tower, and then once more what of the tower stands before them.
+// Pictures: tools/blender/tower_men.py. The men are drawn over the tower, each without what the tower hides of him.
 // Nothing here changes the game: when they draw is read from the tower's own cooldown.
-import { TILE_W, TILE_H, volleyOf, reachOf } from './data.js';
+import { TILE_W, TILE_H, PLAYERS, volleyOf, reachOf } from './data.js';
 import { freshJson, freshImage } from './fresh.js';
 
 const BASE = 'assets/sprites/', HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2;
@@ -18,7 +18,7 @@ const HALL = {
 
 export class TowerMen {
   constructor(sprites) {
-    this.sprites = sprites; this.m = null; this.state = new WeakMap(); this.fronts = new WeakMap();
+    this.sprites = sprites; this.m = null; this.state = new WeakMap(); this.made = new Map();
     if (typeof Image === 'undefined') return;
     Promise.all([freshJson(BASE + 'towermen.json'), freshImage(BASE + 'towerfront.png'), sprites.open('towermen.png', true)])
       .then(([m, front]) => { this.front = front; this.m = m; }).catch(() => { /* the towers shoot on without them */ });
@@ -56,20 +56,19 @@ export class TowerMen {
     const n = Math.min(m.stand.length, volleyOf(e.type, game.players[e.owner].age)), s = this.watch(game, e, n), bad = f.file ? 0 : this.harm(e);
     for (const k of m.order) {
       if (k >= n || (bad === 2 && GONE[age] === k)) continue;
-      const [x, y] = m.spot[k], c = m.frames[s.dir[k] * m.count + this.pose(game, e, k, s.near)];
-      R.blit(ctx, { img: this.sprites.tintFrame('towermen.png', e.owner, c[0], c[1], c[2], c[3], 2, true), sx: 0, sy: 0, sw: c[2] + 2, sh: c[3] + 2, ax: c[4] + 1 - x, ay: c[5] + 1 - y, pixel: 2 }, e.sx, e.sy);
-      R.blit(ctx, this.before(f, age, bad, k), e.sx, e.sy);
+      R.blit(ctx, this.man(e.owner, age, bad, k, s.dir[k] * m.count + this.pose(game, e, k, s.near)), e.sx, e.sy);
     }
   }
-  // What of this picture of the tower stands before man k: cut out once and kept as long as the picture itself.
-  before(f, age, bad, k) {
-    let all = this.fronts.get(f.img); if (!all) this.fronts.set(f.img, (all = {}));
-    const key = age + '|' + bad + '|' + k; if (all[key] !== undefined) return all[key];
-    const [sx, sy, w, h, ox, oy] = this.m.ages[age].front[bad][k];
-    if (!w) return (all[key] = null);
-    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h;
-    x.drawImage(f.img, f.sx + f.ax + ox, f.sy + f.ay + oy, w, h, 0, 0, w, h); x.globalCompositeOperation = 'destination-in'; x.drawImage(this.front, sx, sy, w, h, 0, 0, w, h);
-    return (all[key] = { img: c, sx: 0, sy: 0, sw: w, sh: h, ax: -ox, ay: -oy, pixel: 2 });
+  // One picture of man k, without what the tower hides of him. Made once for each pose and place.
+  man(owner, age, bad, k, n) {
+    const key = owner + '|' + PLAYERS[owner].cloth + '|' + age + '|' + bad + '|' + k + '|' + n; let f = this.made.get(key); if (f) return f;
+    const m = this.m.ages[age], [x, y] = m.spot[k], [sx, sy, w, h, ax, ay] = m.frames[n], [fx, fy, fw, fh, ox, oy] = m.front[bad][k];
+    const from = this.sprites.tintFrame('towermen.png', owner, sx, sy, w, h, 2, true); if (!from) return null; // the sheet is still on its way
+    const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = w + 2; c.height = h + 2; f = { img: c, sx: 0, sy: 0, sw: w + 2, sh: h + 2, ax: ax + 1 - x, ay: ay + 1 - y, pixel: 2 };
+    q.drawImage(from, 0, 0);
+    if (fw) { q.globalCompositeOperation = 'destination-out'; q.drawImage(this.front, fx, fy, fw, fh, f.ax + ox, f.ay + oy, fw, fh); }
+    if (this.made.size > 240) this.made.clear();
+    this.made.set(key, f); return f;
   }
 
   // Where an arrow of this building starts, [x, y, z] in tiles: at the bow of the man who shot it, or at a window of the hall. Null: no better place known.

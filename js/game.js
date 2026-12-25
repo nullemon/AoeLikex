@@ -262,17 +262,20 @@ export class Game {
 
   // ------------------------------------------------------------ commands
   // add: only after what they are told already has been done (a way in several stages)
-  cmdMove(units, x, y, attackMove, add) {
+  // together: nobody runs ahead, all march at the pace of the slowest
+  cmdMove(units, x, y, attackMove, add, together) {
+    const pace = together && units.length > 1 ? Math.min(...units.map((u) => u.def.speed)) : undefined;
     const spots = this.formation(x, y, units.length);
     units.forEach((u, n) => {
       const s = spots[n] || { x, y };
       let last = add && u.order; if (last && last.t === 'attack' && last.resume) last = last.resume;
       while (last && last.then) last = last.then;
-      if (last && (last.t === 'move' || last.t === 'amove')) { last.then = { t: attackMove ? 'amove' : 'move', x: s.x, y: s.y }; return; }
-      u.order = { t: attackMove ? 'amove' : 'move', x: s.x, y: s.y };
+      if (last && (last.t === 'move' || last.t === 'amove')) { last.then = { t: attackMove ? 'amove' : 'move', x: s.x, y: s.y, pace }; return; }
+      u.order = { t: attackMove ? 'amove' : 'move', x: s.x, y: s.y }; if (pace) u.order.pace = pace;
       this.pathTo(u, { x: s.x, y: s.y });
     });
   }
+  speedOf(u) { return (u.order && u.order.pace) || u.def.speed; }
   formation(x, y, count) {
     const out = [{ x, y }];
     if (count === 1) return out;
@@ -417,7 +420,7 @@ export class Game {
     const aim = u.path[u.pathI], far = Math.hypot(aim.x - u.x, aim.y - u.y);
     if (u.aimI !== u.pathI || u.aimX !== aim.x || u.aimY !== aim.y || far < u.aimD - 0.04) { u.aimI = u.pathI; u.aimX = aim.x; u.aimY = aim.y; u.aimD = far; u.aimT = 0; }
     else if ((u.aimT += dt) > 0.7 && far < 2.6) { u.aimT = 0; if (++u.pathI >= u.path.length) return true; }
-    let rem = u.def.speed * dt;
+    let rem = this.speedOf(u) * dt;
     while (rem > 0 && u.pathI < u.path.length) {
       const w = u.path[u.pathI], dx = w.x - u.x, dy = w.y - u.y, d = Math.hypot(dx, dy);
       if (d <= rem) { u.x = w.x; u.y = w.y; rem -= d; u.pathI++; continue; }
