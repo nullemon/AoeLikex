@@ -279,3 +279,4 @@ mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:1
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:4
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:3
+mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:2
