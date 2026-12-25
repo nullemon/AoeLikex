@@ -230,7 +230,7 @@ export class Weather {
     if (this.off || !f || !f.file) return f; if (this.stands && e.sx && e.type === 'tree' && this.cloud > 0.3) this.stands.push([f, e.sx, e.sy]); const force = e.type !== 'tree' || this.wind < 0.32 ? 0 : this.wind < 0.55 ? 1 : this.wind < 0.8 ? 2 : 3, d = Math.round(this.dim * 3); if (!force && !d) return f;
     const s = this.t * (1.1 + this.wind * 1.5) + e.x * 0.9 + e.y * 0.35, lean = this.still() ? 0 : Math.max(0, Math.round(force * (0.5 + 0.38 * Math.sin(s) + 0.22 * Math.sin(s * 2.3 + e.id)))), key = f.file + lean; let c = this.trees.get(key);
     if (!c || c.d !== d) { if (this.made === this.last && c) return { ...f, img: c.img, sw: f.sw + 8 }; if (this.made === this.last) return f; this.made = this.last; c = this.bend(f, lean, d, c && c.img); this.trees.set(key, c); }
-    return { ...f, img: c.img, sw: f.sw + 8 };
+    return { ...f, img: c.img, sw: f.sw + 8, cut: f.cut && [f.cut[0], f.cut[1], f.cut[2] + 8, f.cut[3], f.cut[4] + 8] };
   }
   bend(f, lean, d, c = document.createElement('canvas')) {
     c.width = f.sw + 8; c.height = f.sh; const x = c.getContext('2d'), S = 5; for (let y = 0; y < f.sh; y += S) { const up = Math.max(0, (f.ay - y) / f.ay); x.drawImage(f.img, f.sx, f.sy + y, f.sw, Math.min(S, f.sh - y), Math.round(lean * 1.7 * up ** 1.4), y, f.sw, Math.min(S, f.sh - y)); }

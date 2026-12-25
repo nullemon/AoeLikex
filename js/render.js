@@ -5,6 +5,8 @@ import { paintGround, wearGround, groundDensity, raised, rockOf, FLAT } from './
 import { freshImage } from './fresh.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
+import { drawTide } from './tide.js';
+import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { fire, smoke, burst, plume, holeFire } from './fx.js';
@@ -190,6 +192,7 @@ export class Renderer {
     this.wear(game);
     this.drawTerrain(ctx, map, left, right, top, bottom);
     drawShore(ctx, this.sprites.raw['../ground/rapids.png'], map, game.time, k, ox, oy, this.shores);
+    drawTide(ctx, this.sprites.raw['../ground/water.png'], game, k, ox, oy);
     const weather = this.weather; if (weather) weather.under(ctx, game, left, right, top, bottom); // cloud shadows, wet earth, puddles, splashes
 
     this.weathering.update(game);
@@ -288,7 +291,7 @@ export class Renderer {
     }
 
     // sprites in depth order
-    const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0, burnt = 0; const wait = []; // heroes with people in front of them
+    this.old = []; const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0, burnt = 0; const wait = []; // heroes with people in front of them
     heaps.sort((a, b) => a.z - b.z);
     for (const e of list) {
       while (seen < sights.length && sights[seen].sy <= e.z) this.sight(ctx, sights[seen++], game.time);
@@ -410,16 +413,17 @@ export class Renderer {
     for (const e of list) if (e.kind === 'building' && e.built && e.def.pop && e.type !== 'town' && e.id % 5 < 3 && map.terrain[Math.min(N - 1, e.ty + e.size) * N + Math.max(0, e.tx - 1)] < T_WATER) add('banana', e.tx - 0.12, e.ty + e.size + 0.05, true);
     for (const u of flora(map).under) { // at the feet of a tree, as long as it stands
       const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
-      const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay } });
+      const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[PICS[u.k]] || {}).cut } });
     }
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
   }
   sight(ctx, s, time) {
     if (s.f) { this.blit(ctx, s.f, s.sx, s.sy - (s.up || 0)); return; } // an animal: js/life.js
-    const all = this.sprites.man.decor, turn = !s.still && Math.floor(time / 2.6 + s.own) % 4 === 0, m = (turn && all[s.name + '_b']) || all[s.name];
-    if (!m) return; const f = { img: this.sprites.raw[m.file], file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
-    this.blit(ctx, this.weather ? this.weather.tree(f, { type: s.name === 'banana' ? 'tree' : '', id: 0, x: s.own, y: 0 }) : f, s.sx, s.sy);
+    const all = this.sprites.man.decor, turn = !s.still && Math.floor(time / 2.6 + s.own) % 4 === 0, m = (turn && all[s.name + '_b']) || all[s.name] || this.sprites.man.nodes[s.name];
+    if (!m || !this.sprites.raw[m.file]) return; const f = { img: this.sprites.raw[m.file], file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[s.name] || {}).cut };
+    const tree = m === this.sprites.man.nodes[s.name]; if (tree) this.old.push({ kind: 'sight', f, sx: s.sx, sy: s.sy, z: s.sy }); // js/behind.js
+    this.blit(ctx, this.weather ? this.weather.tree(f, { type: tree || s.name === 'banana' ? 'tree' : '', id: 0, x: s.own, y: 0, sx: tree ? s.sx : 0, sy: s.sy }) : f, s.sx, s.sy);
   }
 
   // Bare earth, tracks and paving spread around the buildings the player knows of; only the pieces they touch are painted again.
@@ -496,7 +500,11 @@ export class Renderer {
       const x = (Math.round(sx * this.k + this.ox) - this.ox) / this.k, y = (Math.round(sy * this.k + this.oy) - this.oy) / this.k;
       const was = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = this.smooth(f.pixel);
-      ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.ax / f.pixel, y - f.ay / f.pixel, f.sw / f.pixel, f.sh / f.pixel);
+      const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p;
+      if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
+        const [at, a, b, c, d] = f.cut, m = (Math.round((t + at / p) * this.k + this.oy) - this.oy) / this.k, h = (m - t) * p;
+        ctx.drawImage(f.img, a, 0, b - a, h, l + a / p, t, (b - a) / p, m - t); ctx.drawImage(f.img, c, h, d - c, f.sh - h, l + c / p, m, (d - c) / p, (f.sh - h) / p);
+      } else ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, l, t, f.sw / p, f.sh / p);
       ctx.imageSmoothingEnabled = was;
       return;
     }
