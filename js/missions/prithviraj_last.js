@@ -6,7 +6,7 @@ import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, le
 import { many, far, slant, begin, know, mapped, ping, near, go, spot, beacon } from './pratap_land.js';
 
 const TENTS = [ // where they sleep, who comes out, and their words when they do
-  { at: [89, -11], men: { spearman: 9 }, name: 'the spearmen' }, { at: [89, 11], men: { swordsman: 8 }, name: 'the swordsmen' },
+  { at: [89, -11], men: { spearman: 14 }, name: 'the spearmen' }, { at: [89, 11], men: { swordsman: 10 }, name: 'the swordsmen' },
   { at: [103, -21], men: { archer: 8 }, name: 'the archers' }, { at: [103, 21], men: { archer: 8 }, name: 'the archers' },
   { at: [97, -40], men: { rajput: 8 }, name: 'the left wing', wing: true }, { at: [97, 40], men: { rajput: 8 }, name: 'the right wing', wing: true },
   { at: [121, -3], men: { govindrai: 1, elephant: 2, warelephant: 1 }, name: 'Govind Rai with the elephants' },
@@ -102,10 +102,10 @@ export const tarain2 = {
     });
 
     // breath
-    const most = Math.max(48, 100 - Math.max(0, g.time - T.meal - 45) * 0.24), eating = T.eat && g.time < T.eat;
+    const most = Math.max(48, 100 - Math.max(0, g.time - T.meal - 45) * 0.2), eating = T.eat && g.time < T.eat;
     for (const u of own) {
       if (u.breath === undefined) u.breath = 90;
-      const horse = u.def.cls === 'cav', busy = u.anim === 'walk' ? (horse ? 1.15 : 0.9) : u.anim === 'attack' || u.anim === 'guard' ? 0.25 : 0, rest = busy ? 0 : eating && far(u, HEARTH) < 13 ? 5 : far(u, HEARTH) < 13 ? 1.1 : 0.6;
+      const horse = u.def.cls === 'cav', busy = u.anim === 'walk' ? (horse ? 0.95 : 0.72) : u.anim === 'attack' || u.anim === 'guard' ? 0.25 : 0, rest = busy ? 0 : eating && far(u, HEARTH) < 13 ? 5 : far(u, HEARTH) < 13 ? 1.1 : 0.6;
       const b = u.breath - busy * (u === P ? 0.4 : !T.charge && P && far(u, P) > CIRCLE ? 1.8 : 1) * dt; u.breath = Math.max(0, b < most ? Math.min(most, b + rest * dt) : b - 0.1 * dt);
       const def = numbers(u.type, state(u), !!P && far(u, P) < CIRCLE && u.anim !== 'walk' && u.breath > 28); if (u.def !== def) u.def = def;
     }
@@ -116,12 +116,12 @@ export const tarain2 = {
     const line = foes.filter((u) => u.fresh);
     if (!T.charge && g.time > CHARGE) {
       T.charge = g.time; const at = spot(...slant(33, 0)), [m] = put(g, 'muizz', 1, at.x, at.y); m.fresh = 1;
-      for (const u of put(g, 'ghuridlancer', 1, at.x + 2, at.y + 2, g.difficulty === 'hard' ? 9 : many(g, 9), 6)) u.fresh = 1;
+      for (const u of put(g, 'ghuridlancer', 1, at.x + 2, at.y + 2, g.difficulty === 'hard' ? 7 : many(g, 7), 6)) u.fresh = 1;
       BODIES.forEach((q, k) => { if (k === 3) return; const to = spot(...slant(...q)); for (const u of put(g, 'ghuridarcher', 1, to.x, to.y, Math.max(0, (g.difficulty === 'hard' ? 2 : many(g, 2.4)) - foes.filter((f) => f.body === k).length), 3)) u.body = k; });
       ping(g, at); say(g, 'The ground shakes. Muizz ad-Din has kept his best riders back all day, on fresh horses. Spears and elephants to the front!', true);
     }
     if (T.charge && !T.second && g.time > SECOND) {
-      T.second = 1; for (const d of [-44, 44]) { const at = spot(...slant(66, d)); for (const u of put(g, 'ghuridlancer', 1, at.x, at.y, many(g, 3), 3)) u.fresh = 1; ping(g, at); }
+      T.second = 1; for (const d of [-44, 44]) { const at = spot(...slant(66, d)); for (const u of put(g, 'ghuridlancer', 1, at.x, at.y, g.difficulty === 'hard' ? 2 : many(g, 2), 3)) u.fresh = 1; ping(g, at); }
       say(g, 'More of them, on both sides! This is the last he has.', true);
     }
     if (!T.broken) hunt(g, line, null, 7);

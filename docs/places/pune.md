@@ -12,8 +12,11 @@ Cut by `tools/geo/places/pune.json`; the houses, lamps and lanes are set in `js/
 ## Real
 The valley of the Mutha and its bend, the hollow of the Nagzhari stream in the east, the slight rise on which the old quarter stands, the house at the western edge of that quarter near the river, the potters' lane towards the water. River, stream and hollow were taken from the measured ground.
 
+## The house
+No picture and no plan of the Lal Mahal of 1640 is known to us. It is shown as a large house of two storeys, brick and red tiles, inside a red wall (the hall of the second age, `style: 2`). To be made in Blender, if wanted: a Deccan mansion, brick below, timber above, tiled roofs round an inner court, no domes.
+
 ## Squeezed
-Very little: the town is about 800 m across, as Kasba Peth is. The houses are bigger than they were, and so there are fewer of them (91).
+Very little: the town is about 800 m across, as Kasba Peth is. The houses are bigger than they were, and so there are far fewer of them (46). The main street is six tiles wide, the square ten by ten, the court of the Khan sixteen by fifteen, so that eighty men can stand there and be seen; that is a rule of the game, the real lanes were narrower.
 
 ## Guessed
 Every single lane, the square, the court of the house and its walls, the hall, the kitchen, the gate. Where the camp lay (here beyond the stream in the east) and which way the raiders left (here to the south-west, towards the hills). The remains of the old wall: that it was in ruins in 1663 follows from the destruction of 1630 but is not written in what we read.

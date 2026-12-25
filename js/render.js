@@ -280,7 +280,8 @@ export class Renderer {
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
         if (e.umbrella) this.umbrella(ctx, e, game.time);
-      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.type === 'town' && e.built) atHall(this, ctx, game, e, game.time + (weather ? weather.flap : 0)); }
+        if (e.blaze) this.ablaze(ctx, e); // a machine of wood that has been set on fire
+      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.blaze) this.ablaze(ctx, e); if (e.type === 'town' && e.built) atHall(this, ctx, game, e, game.time + (weather ? weather.flap : 0)); }
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else if (e.kind === 'beast') { const f = this.life && this.life.picture(e); if (f) this.blit(ctx, f, e.sx, e.sy); } // deer and sheep: js/herds.js
@@ -604,6 +605,12 @@ export class Renderer {
       const icon = this.bits.art(`g_${k}_s.webp`); ctx.fillStyle = poor && game.players[0].res[k] < v ? '#ff9d78' : '#f6dfb8'; ctx.fillText(v, at, py + 21.5); at += wide(v) + 2;
       if (icon) ctx.drawImage(icon, at, py + 11, 20, 20); at += 24;
     }
+  }
+
+  ablaze(ctx, e) { // blaze: 0 to 1
+    const t = performance.now() / 1000;
+    for (let k = 0; k < 1 + e.blaze * 3; k++) { const x = e.sx + [0, -20, 17, -4][k], y = e.sy + [-16, -4, 2, -34][k]; smoke(ctx, x, y - 14, 0.8 + e.blaze, t, e.id + k * 5, 0.5 + e.blaze / 2); fire(ctx, x, y, 0.45 + 0.6 * e.blaze, t, e.id + k * 3); }
+    ctx.globalAlpha = 1;
   }
 
   drawRuin(ctx, r) {

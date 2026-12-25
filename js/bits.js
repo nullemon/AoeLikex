@@ -141,7 +141,7 @@ export class Bits {
       if (arms === 'sword') this.clash(x - cx * 0.08, y - cy * 0.08, z + 0.1); else this.spark(x - cx * 0.08, y - cy * 0.08, z);
       return arms;
     }
-    if (ev.on === 'cannon') { // wood and bronze are hit, never the oxen: splinters and sparks, no blood
+    if (ev.on === 'cannon' || ev.on === 'stonethrower') { // wood and bronze are hit, never the oxen: splinters and sparks, no blood
       this.spray(['splint', 'splint', 'wood'], 3, x, y, z, a + Math.PI, 0.9, 1.2); if (luck < 0.5) this.spark(x, y, z); return ev.ball ? 'ricochet' : arms === 'arrow' ? 'arrowwall' : arms === 'tusk' ? 'ram' : 'axe';
     }
     const d = Math.round(a / TWO * 8);
@@ -361,7 +361,7 @@ export class Bits {
         f = { t, z0: src && src.kind === 'building' ? this.sprites.tallness(src) * 0.72 / UP : src && src.def.cls === 'chariot' ? 1.3 : src && src.def.cls === 'elephant' ? 2.1 : 0.95, a: 0, bow: rand(0.9, 1.15) };
         if (src && src.kind === 'building') f.s = this.R.men.start(game, src, p); // the archer's bow, or a window of the hall
         if (t && t.kind === 'building') { f.b = t; f.end = this.spot(t, p.sx, p.sy, false); }
-        if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(p, src, g); }
+        if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = def.lob ? 3 : g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(p, src, g); }
         this.fly.set(p, f);
       }
       if (f.t && f.t.dead) f.lost = true;
@@ -376,7 +376,7 @@ export class Bits {
   at(p, f, k) {
     const e = f.end, ex = e ? e.x : p.tx, ey = e ? e.y : p.ty, ez = e ? e.z : f.lost ? 0.05 : 0.6;
     const [x, y, z] = f.s || [p.sx, p.sy, f.z0]; // from above an arrow flies flatter
-    return [x + (ex - x) * k, y + (ey - y) * k, z * (1 - k) + ez * k + Math.sin(k * Math.PI) * (p.def.projectile === 'ball' ? 0.12 : f.s ? Math.min(0.6, p.dur * 0.8) : Math.min(1.5, p.dur * 1.9)) * f.bow];
+    return [x + (ex - x) * k, y + (ey - y) * k, z * (1 - k) + ez * k + Math.sin(k * Math.PI) * (p.def.lob ? Math.min(4.5, p.dur * 2.6) : p.def.projectile === 'ball' ? 0.12 : f.s ? Math.min(0.6, p.dur * 0.8) : Math.min(1.5, p.dur * 1.9)) * f.bow];
   }
 
   // ---------------------------------------------------------------- drawing
@@ -444,7 +444,7 @@ export class Bits {
   flying(ctx, game) {
     for (const [p, f] of this.fly) {
       if (f.x === undefined || p.t <= 0 || !game.visibleAt(f.x, f.y)) continue;
-      if (p.def.projectile === 'ball') { if (Math.hypot(f.x - p.sx, f.y - p.sy) > f.from) this.put(ctx, this.dyed(p.def.splash ? 'stone' : 'pebble', 0, [0.26, 0.27, 0.3]), f.x, f.y, f.z); continue; }
+      if (p.def.projectile === 'ball') { if (Math.hypot(f.x - p.sx, f.y - p.sy) > f.from) this.put(ctx, this.dyed(p.def.splash ? 'stone' : 'pebble', 0, p.def.lob ? [0.72, 0.68, 0.6] : [0.26, 0.27, 0.3]), f.x, f.y, f.z); continue; }
       let best = 0; for (let k = 1; k < PITCH.length; k++) if (Math.abs(PITCH[k] - f.pitch) < Math.abs(PITCH[best] - f.pitch)) best = k;
       this.wake(ctx, p, f);
       this.put(ctx, this.cell('arrow', best * NH + this.way(f.a)), f.x, f.y, f.z);

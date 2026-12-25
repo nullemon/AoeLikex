@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/chakan.json`. Sketch plan with north, scale and tile numbers: [chakan.jpg](chakan.jpg) (left: the measured ground; right: the land of the game).
 
-The grid runs with the compass here: north is at the upper right, along -y. One tile is about 32 m, which gives the fort its true size.
+The grid runs with the compass here: north is at the upper right, along -y. The land is 110 by 127 tiles. One tile is about 32 m, which gives the fort its true size.
 
 ## Sources
 - [Chakan fort](https://en.wikipedia.org/wiki/Chakan_fort): a square fort with towers at the corners, a ditch 15 feet wide and 30 feet deep, once 65 acres, in flat country. That the ditch held water is only in a [travel blog](https://itsmytravelogue.blogspot.com/2013/02), which also counts two gates.
@@ -12,15 +12,17 @@ The grid runs with the compass here: north is at the upper right, along -y. One 
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Fort | 18.7646, 73.8625 | 36, 24 | form and size from Wikipedia, exact plot from memory |
-| North | 18.7701, 73.8625 | 36, 5 | guessed |
-| East | 18.7646, 73.8682 | 55, 24 | guessed |
-| South | 18.7598, 73.8625 | 36, 41 | guessed |
-| West | 18.7646, 73.8568 | 17, 24 | guessed |
-| Camp | 18.7732, 73.8625 | 36, -6 | guessed |
-| Tower | 18.7672, 73.8649 | 44, 15 | the north-east corner is from memory of Sarkar and not checked |
-| Ditch | 18.7646, 73.8592 | 25, 24 | Wikipedia |
-| Gate | 18.7646, 73.8664 | 49, 24 | guessed |
+| Fort | 18.7646, 73.8625 | 55, 43 | form and size from Wikipedia, exact plot from memory |
+| North | 18.7701, 73.8625 | 55, 24 | guessed |
+| East | 18.7646, 73.8682 | 74, 43 | guessed |
+| South | 18.7598, 73.8625 | 55, 60 | guessed |
+| West | 18.7646, 73.8568 | 36, 43 | guessed |
+| Camp | 18.7732, 73.8625 | 55, 13 | guessed |
+| Tower | 18.7672, 73.8649 | 63, 34 | the north-east corner is from memory of Sarkar and not checked |
+| Ditch | 18.7646, 73.8592 | 44, 43 | Wikipedia |
+| Gate | 18.7646, 73.8664 | 68, 43 | guessed |
+
+- [Chakan](https://en.wikipedia.org/wiki/Chakan,_Pune): long a trading place for farm produce, with a quarter called Bazar Peth. It does not say how old the market is, nor describe a town outside the fort in 1660.
 
 ## Real
 The flat plain with a small stream south of the fort, the square of about 540 m, the wet ditch, the towers at the corners.
@@ -30,6 +32,8 @@ The ditch was 15 feet wide; here it is two tiles, or it would not be seen.
 
 ## Guessed
 The plot itself: Wikipedia gives no coordinates, we know it to about half a kilometre. Its distance to the stream. How the square is turned. The gate in the east. The four posts of the besiegers and the camp in the north. At the tower the ditch can be crossed, as if filled in: that belongs to the storm.
+
+**The market town west of the fort is guessed**, all of it: that it stood there in 1660, its side, its lanes, its size (17 houses and a market round an open square). It lies where nobody storms, and nobody can harm it.
 
 ## Left out
 The town and the factories of today.

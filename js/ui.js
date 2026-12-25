@@ -2,8 +2,12 @@
 import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
+import { IMPROVEMENTS, offers } from './improve.js';
 import { TREE_NAMES } from './flora.js';
+import { PLACES, look, store, forget, fetchSlot } from './save.js';
+import { find } from './campaigns.js';
+import { LINES } from './regions.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
@@ -119,7 +123,7 @@ export class UI {
       if (miss) { this.toast(this.lack(costOf(arg, age), nameOf(arg, age))); app.audio.play('error'); return; }
       inp.startPlacing(arg);
     } else if (act === 'train') {
-      const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && (g.trains(b).includes(arg) || (b.type === 'town' && arg.startsWith('age'))));
+      const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && (g.trains(b).includes(arg) || (b.type === 'town' && arg.startsWith('age')) || offers(g, b).includes(arg)));
       if (!blds.length) return;
       blds.sort((a, b) => a.queue.length - b.queue.length);
       let err = g.cmdTrain(blds[0], arg);
@@ -133,6 +137,7 @@ export class UI {
       const b = sel[0];
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
     } else if (act === 'stop') g.cmdStop(inp.ownUnits());
+    else if (act === 'stance') { g.cmdStance(inp.ownUnits(), !+arg); app.audio.play('click'); }
     else if (act === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } }
     else if (act === 'out') { for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
     else if (act === 'bell') { if (g.ring(0)) app.audio.play('bell'); else { this.toast('No more room inside'); app.audio.play('error'); } }
@@ -213,6 +218,23 @@ export class UI {
     for (const i of root.querySelectorAll('img[data-pic]')) i.src = this.app.sprites.icon(...i.dataset.pic.split(':'));
   }
   // Put markup on the page only when it changed; numbers that change all the time are set apart, so buttons are not replaced under a finger.
+  // What can be bought here once for the whole side (js/improve.js): picture, and in words what it does.
+  improvements(g, b, btns) {
+    for (const k of offers(g, b)) {
+      const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
+      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}</b></button>`);
+    }
+  }
+  // What stands in the queue of a building; a touch on it takes it back.
+  queue(first, sel, btns, vals) {
+    if (!first.queue.length || sel.length > 1) return;
+    btns.push('<div class="queue">' + first.queue.map((q, n) => {
+      const what = queued(q.type), name = esc(what.name), kind = q.type;
+      vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100;
+      const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${stamped(`assets/ui/i_${kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
+      return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="Cancel ${name}" title="Cancel ${name}">${img}<i data-v="q${n}"></i></button>`;
+    }).join('') + '</div>');
+  }
   setHtml(el, html, values) {
     const sig = LOOK.key + this.app.sprites.ages + html;
     if (el.sig !== sig && this.held && el !== $('tasks') && el.className !== 'asks') return;
@@ -253,6 +275,8 @@ export class UI {
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');
+      const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall or tower. There they get well, and more arrows fly.', 'plate'); };
+      const narrow = innerWidth < 561; if (narrow) shelter(); // on an upright phone it is seen without a swipe
       if (units.some((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) {
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
@@ -263,9 +287,11 @@ export class UI {
       }
       if (units.some((u) => u.type !== 'villager')) {
         btn('amove', '', ico('amove'), 'Attack-move', 'March to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
+        const firm = units.every((u) => u.type === 'villager' || u.firm); // the button shows how they fight now
+        btn('stance', firm ? 1 : 0, ico(firm ? 'hold' : 'pursue'), firm ? 'Hold ground' : 'Pursue', firm ? 'They stand and strike what comes near. Press: they run after the enemy again.' : 'They run after the enemy. Press: they hold their ground.', 'plate' + (firm ? ' on' : ''));
         hint = hint || (v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
       }
-      if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall or tower. There they get well, and more arrows fly.', 'plate');
+      if (!narrow) shelter();
       btn('stop', '', ico('stop'), 'Stop', 'Stop what they are doing (X)', 'plate');
       btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
     } else if (mine && first.kind === 'building') {
@@ -279,17 +305,13 @@ export class UI {
           const ready = g.readyToAdvance(0);
           btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
         }
+        this.improvements(g, first, btns);
         hint = 'Point at the map to set where new units gather.';
-        if (first.queue.length && sel.length === 1) {
-          btns.push(`<div class="queue">` + first.queue.map((q, n) => {
-            const what = queued(q.type), name = esc(what.name);
-            vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100;
-            return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="Cancel ${name}" title="Cancel ${name}">${UNITS[q.type] ? pic('unit', q.type) : `<img data-pic="building:town:0:${q.type.slice(3)}" alt="">`}<i data-v="q${n}"></i></button>`;
-          }).join('') + `</div>`);
-          if (first.popBlocked) hint = g.players[0].popCap >= POP_CAP ? `You have ${POP_CAP} people, as many as there can be` : 'Build houses: no room for more people';
-        }
+        this.queue(first, sel, btns, vals);
+        if (first.popBlocked && first.queue.length && sel.length === 1) hint = g.players[0].popCap >= g.popMost ? `You have ${g.players[0].popCap} people, as many as there can be` : 'Build houses: no room for more people';
         btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
       }
+      if (first.built && !first.def.trains && !first.def.sacred) { this.improvements(g, first, btns); this.queue(first, sel, btns, vals); }
       if (g.shelters(first)) {
         if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody comes out', 'plate on');
         else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall or tower', 'plate');
@@ -359,7 +381,7 @@ export class UI {
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your own people' : 'Shut to you until it is broken');
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
-        else if (d.pop && e.type !== 'town') html += stat('extra', `Supports ${d.pop} people`);
+        else if (d.pop && e.type !== 'town') html += stat('extra', `Room for ${g.houses(e)} people`);
       }
       if (d.desc && e.type !== 'town' && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc">${esc(d.desc)}</p>`;
       html += `</div></div>`;
@@ -368,4 +390,58 @@ export class UI {
     const name = this.el.info.querySelector('h3'); // a long name is written smaller, never cut off
     if (name && !name.fit) { name.fit = true; const room = name.clientWidth, need = name.scrollWidth; if (need > room && room) name.style.fontSize = Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / need) + 'px'; }
   }
+}
+
+// ---------------------------------------------------------------- the places to save
+// What a saved game is, in plain words. s: look() of js/save.js
+export const titleOf = (s) => (s.mission ? find(s.mission)?.chapter.title || 'A battle' : (LINES[(s.place || '').replace('~', '')] || LINES.ganges).split(':')[0]);
+const played = (t) => { const m = Math.floor(t / 60), h = Math.floor(m / 60), many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; return m < 1 ? 'just begun' : [h && many(h, 'hour'), m % 60 && many(m % 60, 'minute')].filter(Boolean).join(' ') + ' played'; };
+const dayOf = (at) => {
+  const d = new Date(at), now = new Date(), clock = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), eve = new Date(now); eve.setDate(now.getDate() - 1);
+  const day = d.toDateString() === now.toDateString() ? 'today' : d.toDateString() === eve.toDateString() ? 'yesterday' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+  return `${day}, ${clock}`;
+};
+// The list in the pause menu, and on the first screen behind "Continue" when there are several. freeze: gives the text of the match; open: begins a saved one; close: back to where one was.
+export function savesPanel(app, { freeze, open, close }) {
+  const box = $('menu-saves'), list = box.querySelector('.tale'), note = box.querySelector('.note'), b = Object.fromEntries(['keep', 'open', 'drop', 'yes', 'no'].map((k) => [k, $('saves-' + k)]));
+  let at = 'auto', ask = null, last = null; // the place that is chosen; the question that is open; where this match was saved last
+  const label = (slot) => (slot === 'auto' ? 'Automatic' : 'Place ' + (PLACES.indexOf(slot) + 1));
+  const usual = () => (app.game ? 'Choose a place, then save or open.' : 'Choose a saved game, then open it.');
+  const show = (text) => {
+    const top = list.scrollTop, all = ['auto', ...PLACES].map((slot) => [slot, look(slot)]), mine = all.find(([slot]) => slot === at)[1];
+    list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : 'an older game'}</b>` +
+      (!s ? (slot === 'auto' ? 'The game saves here by itself every minute' : '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || 'Battle') : 'Open match'}, ${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
+    list.scrollTop = top;
+    note.textContent = ask ? ask.text : text || usual();
+    for (const k of ['keep', 'open', 'drop']) b[k].hidden = !!ask || (k === 'keep' && !app.game);
+    b.yes.hidden = b.no.hidden = !ask; if (ask) b.yes.textContent = ask.yes;
+    b.keep.disabled = at === 'auto'; b.open.disabled = !mine || !mine.fits; b.drop.disabled = at === 'auto' || !mine;
+  };
+  const question = (text, yes, run) => { ask = { text, yes, run }; show(); b.no.focus({ focusVisible: false }); };
+  const keep = () => {
+    const why = store(at, freeze()); if (!why) last = { game: app.game, slot: at };
+    show(!why ? `Saved in ${label(at).toLowerCase()}.` : why === 'full' ? 'Not saved: there is no room left on this device. Delete a saved game, then try again.' : 'Not saved: this browser does not let games be saved.');
+  };
+  const go = () => {
+    const s = fetchSlot(at); if (!s) { show('This saved game cannot be read.'); return; }
+    show('Opening\u2026'); setTimeout(() => open(s), 30); // the word is seen first
+  };
+  list.addEventListener('click', (e) => { const row = e.target.closest('[data-slot]'); if (!row) return; at = row.dataset.slot; ask = null; show(); list.querySelector(`[data-slot="${at}"]`).focus({ focusVisible: false }); });
+  b.keep.addEventListener('click', () => { const s = look(at); s ? question(`${label(at)} is taken${s.fits ? ` by ${titleOf(s)}` : ''}. Save over it?`, 'Save over it', keep) : keep(); });
+  b.open.addEventListener('click', () => { app.game ? question('Leave this match and open the saved one? What you have not saved is lost.', 'Open it', go) : go(); });
+  b.drop.addEventListener('click', () => { const s = look(at); if (s) question(`Delete ${s.fits ? titleOf(s) : 'the older game'} in ${label(at).toLowerCase()} for good?`, 'Delete it', () => { forget(at); show('Deleted.'); }); });
+  b.yes.addEventListener('click', () => { const run = ask && ask.run; ask = null; if (run) run(); }); b.no.addEventListener('click', () => { ask = null; show(); });
+  $('btn-saves-back').addEventListener('click', close);
+  return {
+    // on: opened, with a word if there is something to tell. In a match the place it was saved in last is chosen, or the first empty one; on the first screen the newest game.
+    show(on, text) {
+      const was = !box.hidden; box.hidden = !on; ask = null; if (!on) return;
+      if (!was) {
+        const all = ['auto', ...PLACES].map(look).filter((s) => s && s.fits).sort((x, y) => y.at - x.at);
+        at = app.game ? (last && last.game === app.game ? last.slot : PLACES.find((slot) => !look(slot)) || PLACES[0]) : all.length ? all[0].slot : 'auto';
+      }
+      show(text); if (!was) list.querySelector('[aria-pressed="true"]').scrollIntoView({ block: 'nearest' });
+    },
+    say(text) { if (!box.hidden) show(text); },
+  };
 }

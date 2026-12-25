@@ -1,14 +1,16 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
 import { volumePanel } from './volume.js';
+import { licences } from './licences.js';
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
 import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
-import { AGES, PLAYERS, LANDS, POP_CAP, costOf, wear } from './data.js';
+import { AGES, PLAYERS, LANDS, costOf, wear } from './data.js';
+import { IMPROVEMENTS } from './improve.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
 import { Input } from './input.js';
-import { UI } from './ui.js';
+import { UI, savesPanel, titleOf } from './ui.js';
 import { Audio } from './audio.js';
 import { Music } from './music.js';
 import { Cries } from './cries.js';
@@ -19,7 +21,7 @@ import { Story } from './story.js';
 import { titleScene } from './title.js';
 import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle } from './chapters.js';
-import { freeze, thaw, store, forget, aside, newest, outdated } from './save.js';
+import { freeze, thaw, store, forget, aside, newest, outdated, look, PLACES } from './save.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
 const STEP = 1 / 30;
@@ -91,7 +93,7 @@ const app = {
   autosave() {
     if (!this.game || this.game.over) return;
     this.savedAt = performance.now();
-    store('auto', freeze(this.game, this.ai));
+    const why = store('auto', freeze(this.game, this.ai)); if (why === 'full' && this.unkept !== this.game) { this.unkept = this.game; this.ui.toast('No room is left on this device to save the match by itself. Delete a saved game in the menu.', 'bad', 8000); }
   },
   goHome(choose) {
     const g = this.game;
@@ -130,7 +132,8 @@ const app = {
     this.ui.dirty = true;
   },
   // The page of controls, also in the middle of a match.
-  showSound(on) { document.querySelector('#screen-menu > .sheet').hidden = on; $('menu-sound').hidden = !on; },
+  showSound(on) { document.querySelector('#screen-menu > .sheet').hidden = on; $('menu-sound').hidden = !on; $('menu-licences').hidden = true; },
+  showSaves(on, text) { document.querySelector('#screen-menu > .sheet').hidden = on; this.saves.show(on, text); if (!this.game) $('screen-menu').hidden = !on; }, // also over the first screen
   showKeys(on) {
     const at = $('menu-keys'), tale = at.querySelector('.tale');
     if (on && !tale.children.length) tale.append(...[...document.querySelectorAll('#help dl')].map((d) => d.cloneNode(true)));
@@ -139,7 +142,7 @@ const app = {
   togglePause() {
     if (!this.game || this.game.over) return;
     this.paused = !this.paused;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false);
+    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false);
   },
   // The first sheep or deer in sight while food is short: once in an open match, unless a villager is at one already.
   graze(g) {
@@ -188,10 +191,10 @@ const app = {
         case 'built': if (ev.owner === 0) { a.play('built', ev.x, ev.y); this.ui.dirty = true; } break;
         case 'trained': if (ev.owner === 0) a.play('trained'); break;
         case 'full':
-          if (ev.owner === 0 && g.time - (this.toldFull ?? -99) > 40) { this.toldFull = g.time; this.ui.toast(g.players[0].popCap >= POP_CAP ? `You have ${POP_CAP} people, as many as there can be` : 'No room for more people. Build houses.', '', 6000); }
+          if (ev.owner === 0 && g.time - (this.toldFull ?? -99) > 40) { this.toldFull = g.time; this.ui.toast(g.players[0].popCap >= g.popMost ? `You have ${g.players[0].popCap} people, as many as there can be` : 'No room for more people. Build houses.', '', 6000); }
           break;
         case 'noroom': if (ev.owner === 0) this.ui.toast('No more room inside'); break;
-        case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('alarm'); break;
+        case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('error'); break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
         case 'age': {
@@ -200,6 +203,7 @@ const app = {
           if (ev.owner === 0) { this.music.sign('age_' + ['', 'gram', 'nagar', 'kila', 'shahi'][ev.age]).then((heard) => { if (!heard) a.play('victory'); }); for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
           break;
         }
+        case 'learned': if (ev.owner === 0) { const m = IMPROVEMENTS[ev.what]; this.ui.toast(`${m.name}: ${m.does.toLowerCase()} from now on.`, '', 6000); a.play('trained'); } break;
         case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
         case 'attacked':
           if (ev.owner === 0 && (g.time - this.lastAlarm > 10 || Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) > 25)) { // silent for ten seconds, unless it is somewhere else
@@ -328,14 +332,18 @@ const begin = (saved) => {
   }
   if (battle && !MISSIONS[battle]) { // its campaign is fetched first
     $('btn-start').textContent = 'Calling the army\u2026';
-    summon(battle).then(() => { $('btn-start').textContent = 'Begin'; begin(saved); }, () => { $('btn-start').textContent = 'Not found. Try again'; });
+    summon(battle).then(() => { $('btn-start').textContent = 'Begin'; begin(saved); }, () => { $('btn-start').textContent = 'Not found. Try again'; app.saves.say('The battle could not be fetched. Try again.'); });
     return;
   }
   if (app.play && !(saved && saved.text) && !app.told.has(app.play)) { // the story before a chapter, once: assets/story/before_<chapter>.json, if there is one
     app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then(() => begin(saved)); return;
   }
-  app.audio.start(); app.ended = false;
-  try { app.start(saved && saved.text ? saved : null); } catch (e) { if (!saved || !saved.text) throw e; aside(saved.slot); app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000); }
+  app.audio.start(); const before = app.game;
+  try { app.start(saved && saved.text ? saved : null); app.ended = false; } catch (e) {
+    if (!saved || !saved.text) throw e;
+    if (app.game === before && (before || saved.slot !== 'auto' && saved.slot !== 'aside')) { app.showSaves(true, 'This saved game does not fit this version of the game any more.'); return; } // it stays in its place, and so does the match that is being played
+    app.ended = false; aside(saved.slot); app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000);
+  }
   app.renderer.resize();
 };
 // Two columns of numbers under the end of an open match: what you did, and what they did.
@@ -348,19 +356,20 @@ const ledger = (g) => {
 const WINS = 'age-of-india-wins', wins = () => { try { return JSON.parse(localStorage.getItem(WINS)) || {}; } catch (e) { return {}; } };
 const note = (level) => { const w = wins(); w[level] = (w[level] || 0) + 1; try { localStorage.setItem(WINS, JSON.stringify(w)); } catch (e) { /* storage unavailable */ } };
 { const w = wins(), said = ['easy', 'standard', 'hard'].filter((k) => w[k]).map((k) => `${w[k]} ${k}`).join(', '), at = document.querySelector('[data-play=""] span'); if (said) at.lastChild.textContent = `Won: ${said}`; }
-const kept = newest(), clockText = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-if (kept) {
-  $('btn-continue').textContent = `Continue: ${kept.mission ? find(kept.mission)?.chapter.title || 'a battle' : 'Open match'}, ${clockText(kept.time)} played`;
+app.saves = savesPanel(app, { freeze: () => freeze(app.game, app.ai), open: (s) => begin(s), close: () => app.showSaves(false) });
+const kept = newest(), clockText = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), many = ['auto', ...PLACES].filter((slot) => look(slot)).length;
+if (kept && many > 1) { // several: the list, with the newest one chosen
+  const small = document.createElement('small'); small.textContent = `${many} saved games`; $('btn-continue').replaceChildren('Continue', small);
+  $('btn-continue').addEventListener('click', () => { app.audio.start(); app.showSaves(true); });
+} else if (kept) {
+  $('btn-continue').textContent = `Continue: ${kept.mission ? titleOf(kept) : 'Open match'}, ${clockText(kept.time)} played`;
   $('btn-continue').addEventListener('click', () => begin(kept));
 } else if (outdated()) { // no crash and no silence: say why there is nothing to go on with
   $('btn-continue').textContent = 'Your last game is from an older version'; $('btn-continue').disabled = true;
   $('btn-continue').title = 'The game has changed since you saved it, so that match can no longer be opened. Please begin a new one.';
 }
-$('btn-save').addEventListener('click', () => {
-  const ok = store('mine', freeze(app.game, app.ai));
-  $('btn-save').textContent = ok ? 'Saved' : 'This browser does not let games be saved';
-  setTimeout(() => { $('btn-save').textContent = 'Save game'; }, 2500);
-});
+$('btn-save').addEventListener('click', () => app.showSaves(true));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !app.game && !$('menu-saves').hidden) app.showSaves(false); });
 for (const id of ['btn-title', 'btn-leave', 'btn-home2']) $(id).addEventListener('click', () => { app.autosave(); comeBack(app.play); location.reload(); });
 $('btn-start').addEventListener('click', () => begin());
 for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
@@ -384,7 +393,7 @@ const showMute = () => { mute.textContent = app.audio.muted ? 'Sound: off' : 'So
 mute.addEventListener('click', () => { app.audio.setMuted(!app.audio.muted); app.music.refresh(); showMute(); });
 showMute();
 if (app.music.muted) app.audio.vol.music = 0; // switched off in an earlier version
-volumePanel(app, $('menu-sound').querySelector('.tale'));
+volumePanel(app, $('menu-sound').querySelector('.tale')); licences($('screen-menu'));
 $('btn-volume').addEventListener('click', () => { app.audio.start(); app.showSound(true); }); $('btn-sound-back').addEventListener('click', () => app.showSound(false));
 const sky = $('btn-weather'), showSky = () => { sky.textContent = app.weather.off ? 'Weather: off' : 'Weather: on'; };
 sky.addEventListener('click', () => { app.weather.set(app.weather.off); showSky(); });
