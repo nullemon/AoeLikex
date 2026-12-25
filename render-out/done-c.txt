@@ -113,3 +113,4 @@ SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:1,ma
 mkdir -p render-out/beasts/draft/buffalo && SAMPLES=8 DIRS=1,0,3  FR=0,6,10 python3 tools/blender/beasts.py render-out/beasts/draft/buffalo buffalo
 mkdir -p render-out/beasts/draft/dog && SAMPLES=8 DIRS=1,0,7  FR=0,2,5 python3 tools/blender/beasts.py render-out/beasts/draft/dog dog
 mkdir -p render-out/beasts/draft/sheep_a && SAMPLES=8 DIRS=1,0,7 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_a sheep_a
+SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam
