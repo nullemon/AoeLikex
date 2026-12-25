@@ -177,6 +177,15 @@ def herostone():
     tufts(DRY, (24, .20, .16, (.28, -.22)), (18, .17, .14, (-.30, .26)))
 
 
+def pillar():
+    """Ashoka's pillar at Kaushambi: one smooth, tapering shaft of buff sandstone, plain, with a few worn lines of writing low down. No capital, no figure, nothing round it but its footing."""
+    sand = mat('#b59a78', .42, noise=.22, scale=5, bump=.25); lo = mat('#7d684e', .9, noise=.2, scale=9); n = 14; H = 2.75
+    stones(None, .20, .40, 0, .07, 11, STONE); loft([(.05 + H * k / n, .165 - .050 * k / n, .165 - .050 * k / n) for k in range(n + 1)] + [(.05 + H + .010, .098, .098)], sand, None, (0, 0, 0), sub=2); ball(.108, lo, None, (0, 0, .05 + H), (1, 1, .12), seg=20)
+    for q in range(6):                                    # the lines of writing, on the side one sees
+        z = .74 + .052 * q; r = .166 - .050 * (z - .05) / H; tube([(r * math.cos(a), r * math.sin(a), z) for a in (-1.35 + .16 * i for i in range(9 - 2 * (q == 0)))], .0055, lo, seg=4)
+    tufts(DRY, (20, .15, .13, (.34, .16)), (16, .14, .12, (-.32, .18)))
+
+
 # ------------------------------------------------------------------ animals
 def fuse(before, paint, voxel=.021, smooth=5):
     """Melt the balls and tubes made since `before` into one skin, then paint it point by point: paint(p, n)."""
@@ -328,7 +337,7 @@ def banana():
 
 
 T = dict(group='decor', side=110, up=130, colours=48)
-KIND = dict(well=dict(fn=well), ghat=dict(fn=ghat, side=260, up=KIND_UP, colours=64), pavilion=dict(fn=pavilion, up=170), lamp=dict(fn=lamp), pond=dict(fn=pond, side=170), cart=dict(fn=cart, side=170), haystack=dict(fn=haystack), herostone=dict(fn=herostone), cow=dict(fn=cow), cow_b=dict(fn=lambda: cow(True)), cow2=dict(fn=cow2), cow2_b=dict(fn=lambda: cow2(True)), cow3=dict(fn=cow3), cow3_b=dict(fn=lambda: cow3(True)),
+KIND = dict(well=dict(fn=well), ghat=dict(fn=ghat, side=260, up=KIND_UP, colours=64), pavilion=dict(fn=pavilion, up=170), lamp=dict(fn=lamp), pond=dict(fn=pond, side=170), cart=dict(fn=cart, side=170), haystack=dict(fn=haystack), herostone=dict(fn=herostone), pillar=dict(fn=pillar, up=250), cow=dict(fn=cow), cow_b=dict(fn=lambda: cow(True)), cow2=dict(fn=cow2), cow2_b=dict(fn=lambda: cow2(True)), cow3=dict(fn=cow3), cow3_b=dict(fn=lambda: cow3(True)),
             peafan=dict(fn=lambda: peacocks(False, True), up=150), peafan_b=dict(fn=lambda: peacocks(True, True), up=150),
             buffalo=dict(fn=buffalo, flat=True), buffalo_b=dict(fn=lambda: buffalo(True), flat=True), peacocks=dict(fn=peacocks, side=200), peacocks_b=dict(fn=lambda: peacocks(True), side=200), banana=dict(fn=banana, up=170))
 if __name__ == '__main__': run({k: dict(T, **v) for k, v in KIND.items()})

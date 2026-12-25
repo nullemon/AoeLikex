@@ -33,6 +33,7 @@ def FLAGS_OF(g):
     add('kshatrapa', 'Western Satraps', 2, 'coins', 'round', '#b4552a', (f.hills, .4, 50, .72, 0, dict(c=f.CREAM)), hem=f.CREAM, head='ball')
     add('kushan', 'Kushans', 2, 'coins', 'square', f.CRIMSON, (f.tamgha_kushan, .5, 50, .78, 0), hem=N, line=G, head='tug')
     add('gupta', 'Guptas', 2, 'coins', 'swallow', f.YELLOW, (f.axe, .32, 50, .7, 0, dict(c=N, h=f.CRIMSON)), hem=f.CRIMSON, ink=None, head='pot', tassels=f.CRIMSON)
+    add('naga', 'Naga kings', 2, 'ours', 'tails3', [f.DGREEN, f.CREAM, f.DGREEN], None, hem=f.OCHRE, head='leaf', tassels=f.OCHRE) # three kings of the plain; no sign, because we know none that all three shared
     add('vakataka', 'Vakatakas', 2, 'ours', 'slant', '#a34a1c', (f.tree, .42, 50, .68, 0, dict(c='#4d9a3a', trunk=f.CREAM)), hem=f.CREAM, head='leaf')
     add('huna', 'Hunas', 2, 'coins', 'tails3', f.BLACK, (f.tamgha_alchon, .3, 50, .72, 0, dict(c=W)), hem=f.CRIMSON, head='tug', pole='#3a2a20')
     add('malava', 'Yashodharman', 2, 'coins', 'swallow', f.CRIMSON, (f.pillar, .32, 50, .68, 0, dict(c=f.CREAM)), hem=G, head='ball')

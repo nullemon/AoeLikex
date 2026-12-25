@@ -5,13 +5,28 @@
 // split (the reserve shared among the passes for good), one (everybody at the middle pass), idle.
 import * as file from '../../js/missions/pulakeshin.js';
 // uncle: feed (carts to the nearest empty village, the men against his riders, later all at the store), alone (carts, but nobody guards), sit (carts stay, everybody waits at the store), rush (everybody to his camp at once), idle.
-export const GOOD = { uncle: ['feed'], narmada: ['watch'], vatapi: ['hold'] }, BAD = { uncle: ['alone', 'sit', 'rush', 'idle'], narmada: ['chase', 'first', 'river', 'split', 'one', 'idle'], vatapi: ['road', 'sleep', 'town', 'plain', 'idle'] };
+// threekings (Samudragupta): meet (each king on his road, home to recover in between, the watch stays), field (the army stands on the field and takes each as he comes), wait (everybody inside), late (out only when all three are together),
+// split (a third waits on each road, close to the field; both this and field sometimes win), bare (as meet, but the watch goes along), idle.
+import * as gupta from '../../js/missions/samudragupta.js';
+export const GOOD = { threekings: ['meet'], uncle: ['feed'], narmada: ['watch'], vatapi: ['hold'] }, BAD = { threekings: ['wait', 'late', 'bare', 'idle'], uncle: ['alone', 'sit', 'rush', 'idle'], narmada: ['chase', 'first', 'river', 'split', 'one', 'idle'], vatapi: ['road', 'sleep', 'town', 'plain', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
 export const PLAY = {
+  threekings(g, mode, me) {
+    const T = g.task, P = me.find((u) => u.type === 'samudragupta'), C = gupta.CITY, F = gupta.FIELD, foes = men(g, 1); if (mode === 'idle' || !P) return;
+    for (const u of me) if (u.watch === undefined) u.watch = far(u, C) < 10 ? 1 : 0;
+    const army = me.filter((u) => !u.watch || mode === 'bare'), hp = army.reduce((s, u) => s + u.hp, 0) / army.reduce((s, u) => s + u.maxHp, 0), out = [0, 1, 2].filter((k) => T.king[k] && T.king[k] < 3), lord = (k) => foes.find((f) => f.type === gupta.KINGS[k].type);
+    if (P.hp < P.maxHp * 0.45) P.weak = 1; else if (P.hp > P.maxHp * 0.8) P.weak = 0; if (P.weak) { flee(g, P, C); army.splice(army.indexOf(P), 1); }
+    if (mode === 'wait' || (mode === 'late' && !T.full)) { march(g, army, C, 7); return; }
+    if (mode === 'field') { march(g, army, F, 5); return; }
+    if (mode === 'split') { army.forEach((u) => { const q = gupta.KINGS[u.id % 3], l = lord(u.id % 3); march(g, [u], l || { x: (q.from.x + F.x) / 2, y: (q.from.y + F.y) / 2 }, 4); }); return; }
+    const k = out[0], l = k !== undefined && lord(k), next = [0, 1, 2].find((n) => !T.king[n]), wait = { x: gupta.CAMP.x - 9, y: gupta.CAMP.y + 2 };
+    const f = nearest(P, foes); if (l && army.includes(P)) { army.splice(army.indexOf(P), 1); const foot = army.filter((u) => u.def.cls === 'inf'), n = foot.length || 1, mid = { x: foot.reduce((s, u) => s + u.x, 0) / n, y: foot.reduce((s, u) => s + u.y, 0) / n }; if (!f || army.filter((u) => far(u, f) < 6).length < 5) flee(g, P, mid); else march(g, [P], l, 3); } // the king rides among his men, not before them
+    if (l) march(g, army, l, 3); else if (next !== undefined && hp < 0.85 && gupta.KINGS[next].t - g.time > 8) { for (const u of army) if (far(u, C) > 8) flee(g, u, { x: C.x - 2, y: C.y + 4 }); } else march(g, army, next === undefined ? C : wait, 6);
+  },
   narmada(g, mode, me) {
     const T = g.task, P = me.find((u) => u.type === 'pulakeshin'), W = file.PASSES; if (mode === 'idle' || !P) return;
     const rest = me.filter((u) => u.picket === undefined && u.type !== 'elephant'), foes = men(g, 1).filter((u) => !u.trick), plain = { x: W[1].low.x + 8, y: W[1].low.y + 8 };
