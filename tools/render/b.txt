@@ -165,3 +165,9 @@ python3 tools/blender/grow.py render-out/moss/wild storehouse_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a2_fall
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:0 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:1 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:4 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:5 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:0 python3 tools/blender/city.py render-out/start city_close day 40,300,-52,.30,.40,10
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:1 python3 tools/blender/city.py render-out/start city_close day 40,300,-52,.30,.40,10
