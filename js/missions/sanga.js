@@ -107,6 +107,7 @@ export const khatoli = {
 // If you wait too long they sit down together after all. Mian Husain stands aside and only watches, unless somebody comes too near him. The three separate camps are our invention.
 export const CAMPS = [[10.7, 58], [22.1, 17], [68.9, 18.5]].map(([x, y]) => spot(x, y)), HUSAIN = spot(-8.5, 41.5), START2 = spot(47.6, 99), AWAY = spot(-9, 62);
 const LORDS = ['Mian Makhan', 'Farmuli', 'Mian Maruf'], CREWS = [{ swordsman: 10, spearman: 10, archer: 8, lodihorse: 6 }, { swordsman: 11, spearman: 11, archer: 8, lodihorse: 7, elephant: 1 }, { swordsman: 9, spearman: 9, archer: 8, lodihorse: 7 }];
+const CREW = 0.76; // part of those men who are there: in a loose fight more of them strike at once
 const DOUBT = { easy: 70, standard: 50, hard: 42 }, AGREE = { easy: 190, standard: 150, hard: 130 }, PACK = 70; // how long the next one thinks; how long until they agree, counted from the last broken camp; how long the last one packs
 
 export const dholpur = {
@@ -127,7 +128,7 @@ export const dholpur = {
     CAMPS.forEach((c, k) => {
       tents(g, 1, (k === 1 ? [...ring, [2, 8], [-3, -12], [3, -12]] : ring).map(([dx, dy]) => [c.x - O + dx, c.y - O + dy]));
       let row = 0; const men = put(g, ['makhan', 'farmuli', 'maruf'][k], 1, c.x, c.y - 3);
-      for (const [type, n] of Object.entries(CREWS[k])) men.push(...ranks(g, type, 1, c.x + (type === 'elephant' ? 5 : 0), c.y - 1 + 1.8 * row++, type === 'elephant' ? n : many(g, n), 9, 1.25));
+      for (const [type, n] of Object.entries(CREWS[k])) men.push(...ranks(g, type, 1, c.x + (type === 'elephant' ? 5 : 0), c.y - 1 + 1.8 * row++, type === 'elephant' ? n : many(g, n * CREW), 9, 1.25));
       post(men, { camp: k }); g.task.camps[k].n = men.length;
     });
     post([...put(g, 'husain', 1, HUSAIN.x, HUSAIN.y), ...ranks(g, 'lodihorse', 1, HUSAIN.x, HUSAIN.y + 2.4, many(g, 9), 5)], { watch: 1 });

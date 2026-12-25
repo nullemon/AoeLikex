@@ -10,6 +10,7 @@ const HEAPS = [['Stones1', 'Bend1', 'first'], ['Stones2', 'Bend2', 'second'], ['
 const WAVES = [{ swordsman: 15, spearman: 6 }, { swordsman: 20, spearman: 6, archer: 6 }, { swordsman: 22, spearman: 7, matchlockman: 5 }], WAIT = [45, 32, 38]; // the attacks, and how long each lets you wait
 const TENTS = [[-4, -3], [4, -4], [-4, 5]];
 
+const FULL = { easy: 1, standard: 1.25, hard: 1.12 }; // how full the attacks are: without the stones they must be too much for him
 export const purandar = {
   HEAPS, // for the practice players
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
@@ -40,7 +41,7 @@ export const purandar = {
     }
     if (T.wave < WAVES.length && (!T.wave || T.beaten) && g.time > T.next) {
       const men = WAVES[T.wave]; T.wave++; T.beaten = 0; T.n = 0;
-      for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, CAMP.x + 5, CAMP.y + 2, many(g, n), 5)) { u.wave = T.wave; T.n++; }
+      for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, CAMP.x + 5, CAMP.y + 2, many(g, n * (FULL[g.difficulty] || 1)), 5)) { u.wave = T.wave; T.n++; }
       ping(g, CAMP); say(g, ['Drums at the foot of the hill. The first of them are on the path.', 'They come again, and this time there are bowmen among them.', 'They send everybody they have, with guns in front. This is the last attack.'][T.wave - 1], true);
     }
     for (const u of us) { // whoever stands by the stones stays there, unless he is sent elsewhere or somebody is upon him
@@ -94,10 +95,10 @@ export const purandar = {
 const F = plain.marks, WEST = tiles(F.West), EAST = tiles(F.East), HOME = plain.road('miraj'), BACK = tiles([HOME[0], HOME[HOME.length - 1]].sort((a, b) => Math.hypot(b[0] - F.East[0], b[1] - F.East[1]) - Math.hypot(a[0] - F.East[0], a[1] - F.East[1]))[0]);
 // The three blocks: side is their place in the line, left and right of its middle as they look at you. men, wide: how they stand
 const BLOCKS = [
-  { name: 'Fazl Khan’s wing', side: -10, men: { bijapurhorse: 12, spearman: 4 }, wide: 4 },
-  { name: 'The other wing', side: 10, men: { bijapurhorse: 12, spearman: 4 }, wide: 4 },
-  { name: 'The centre', side: 0, men: { elephant: 5, swordsman: 18, matchlockman: 7 }, wide: 7 },
-  { name: 'The last squadron', side: 10, men: { bijapurhorse: 14 }, wide: 4 }, // kept behind; it takes the place of the first wing that breaks
+  { name: 'Fazl Khan’s wing', side: -12, men: { bijapurhorse: 12, spearman: 4 }, wide: 4 },
+  { name: 'The other wing', side: 12, men: { bijapurhorse: 12, spearman: 4 }, wide: 4 },
+  { name: 'The centre', side: 0, men: { elephant: 5, swordsman: 14, matchlockman: 7 }, wide: 7 },
+  { name: 'The last squadron', side: 12, men: { bijapurhorse: 14 }, wide: 4 }, // kept behind; it takes the place of the first wing that breaks
 ];
 // Kolhapur itself, a town for more than seven hundred years by then, south of the river and far from the field; its lanes are guessed, its great temple is not shown
 const KARVIR = [[76, 37, 2, 1], [83, 36, 2, 1], [90, 34, 2, 1], [98, 36, 2, 1], [104, 40, 1, 2], [76, 50, 2, 1], [83, 53, 2, 1], [90, 55, 2, 1], [98, 53, 2, 1], [104, 48, 1, 1], [78, 31, 1, 1], [86, 29, 2, 1], [95, 29, 1, 1], [80, 58, 1, 1], [88, 60, 2, 1], [82, 41, 1, 1], [82, 48, 1, 1]];
@@ -145,8 +146,8 @@ export const kolhapur = {
       for (const u of foes) if (u.block === k) u.post = place(L, b.side, u.i, u.j);
       const c = men.length ? { x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length } : L;
       for (const u of us) { const d = far(u, c); if (d < 6.8) { if (((u.x - c.x) * ax + (u.y - c.y) * ay) / (d || 1) < 0.45) flank++; else front++; } }
-      if (wing && flank > 3 && flank > front) for (const u of men) u.cooldown = Math.min(1.5, Math.max(0, u.cooldown) + dt * (g.difficulty === 'hard' ? 0.8 : 0.75)); // struck from the side they get in each other’s way
-      if (wing) { b.heart -= dt * (Math.min(12, flank) * (g.difficulty === 'hard' ? 0.48 : 0.36) + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
+      if (wing && flank > 3 && flank > front) for (const u of men) u.cooldown = Math.min(1.5, Math.max(0, u.cooldown) + dt * (g.difficulty === 'hard' ? 0.8 : 0.85)); // struck from the side they get in each other’s way
+      if (wing) { b.heart -= dt * (Math.min(12, flank) * (g.difficulty === 'hard' ? 0.46 : 0.4) + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
       else if (!both) for (const u of men) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // it stands firm, the tired men change places
       else b.heart = (men.length / b.n - 0.55) * 222;
       if (b.heart > 0 && (men.length > b.n * (k < 2 && !b.fell ? 0.5 : 0.25) || (!wing && !both))) return;

@@ -3794,5 +3794,117 @@
    "The night attack in this game is ours."
   ],
   "key": "d28e13a6cf1c"
+ },
+ "ahmedabad_akbar_story": {
+  "s": 40.77,
+  "at": [
+   0.04,
+   3.54,
+   12.14,
+   24.23,
+   27.75,
+   32.36,
+   38.24
+  ],
+  "say": [
+   "You are Akbar, thirty years old.",
+   "Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you.",
+   "You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad.",
+   "An army needs six weeks to get there.",
+   "You took your fastest riders and were there in nine days.",
+   "Now the men are hollow-eyed, the horses are thin, and the others are many more than you.",
+   "But nobody knows that you are here."
+  ],
+  "key": "63d0ef792bc1"
+ },
+ "ahmedabad_akbar_truth": {
+  "s": 62.78,
+  "at": [
+   0.04,
+   4.59,
+   9.16,
+   15.66,
+   18.79,
+   24.65,
+   28.75,
+   39.57,
+   44.77,
+   51.97,
+   55.2,
+   58.58
+  ],
+  "say": [
+   "What happened on the second of September fifteen seventy-three.",
+   "Akbar rode about six hundred miles to Ahmedabad.",
+   "Some books say nine days, others eleven; an army needed about six weeks.",
+   "He was outnumbered, and he won.",
+   "Muhammad Husain Mirza and Ikhtiyar-ul-Mulk lost their lives.",
+   "On Akbar's side Saif Khan Koka fell.",
+   "It is told that a man had read in the bones of a sheep that the battle would be won, but would cost one noble his life, and that Saif Khan had asked to be that man.",
+   "The horse that lay down is told in a later history of Gujarat.",
+   "After the battle Akbar had a tower made of the heads of the dead, as his ancestors had done.",
+   "That belongs to the story too.",
+   "Eleven days later he rode home.",
+   "Gujarat, with its ports and its cloth, stayed in his empire."
+  ],
+  "key": "e0d22fe66c28"
+ },
+ "panipat_vanguard_story": {
+  "s": 46.71,
+  "at": [
+   0.04,
+   4.83,
+   8.58,
+   13.62,
+   19.9,
+   24.42,
+   29.7,
+   36.49,
+   39.7,
+   43.23
+  ],
+  "say": [
+   "You are Ali Quli Khan Shaibani, and you lead the vanguard.",
+   "The emperor Akbar is thirteen years old.",
+   "He waits eight miles behind you with his guardian Bairam Khan.",
+   "Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu.",
+   "He came from a simple house and once sold saltpetre.",
+   "They say that he has won twenty-two battles between Punjab and Bengal.",
+   "Agra emptied before him, a month ago he took Delhi, and he has never lost.",
+   "He has five hundred elephants.",
+   "You have horses, bows, and a ravine.",
+   "His guns are travelling ahead of him, with few guards."
+  ],
+  "key": "2dca7d1896c7"
+ },
+ "panipat_vanguard_truth": {
+  "s": 65.93,
+  "at": [
+   0.04,
+   4.39,
+   8.84,
+   15.67,
+   21.61,
+   25.95,
+   29.76,
+   34.27,
+   46.79,
+   55.02,
+   63.14
+  ],
+  "say": [
+   "What happened on the fifth of November fifteen fifty-six.",
+   "Ali Quli Khan had taken the guns before the battle.",
+   "The elephants of Samrat Hemu drove back both wings, and a deep ravine saved the centre.",
+   "The riders came round to his back, and still he led one attack after another.",
+   "His victory was near when an arrow struck him in the eye.",
+   "His army saw the empty seat and fled.",
+   "He was captured, unconscious, and put to death.",
+   "One writer of the time says that the boy Akbar struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story.",
+   "Nobody counted his victories exactly, but even Akbar's own chronicler praised his high spirit and his courage.",
+   "He had risen from a simple house to the throne of Delhi, and many people in India honour him as a hero to this day.",
+   "A memorial stands for him at Panipat."
+  ],
+  "key": "32a7de8e9d49"
  }
 }
