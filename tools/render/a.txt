@@ -114,11 +114,13 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:3
 REDO=2 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:4
+mkdir -p render-out/introfilm8 && CAST=/tmp/introelb0 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 0-5
 python3 tools/blender/rise.py render-out/rise3b house_a3
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 48 63
 mkdir -p render-out/start && CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:3 python3 tools/blender/city.py render-out/start city_day day
 python3 tools/blender/rise.py render-out/rise3b house2_a3
 python3 tools/blender/rise.py render-out/rise3b house3_a3
+mkdir -p render-out/introfilm8 && CAST=/tmp/introelb18 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 18-23
 python3 tools/blender/rise.py render-out/rise3b storehouse_a3
 python3 tools/blender/rise.py render-out/rise3b tower_a3
 python3 tools/blender/rise.py render-out/rise3b range_a3
@@ -127,16 +129,19 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 python3 tools/blender/pixel_art.py render-out/r elephant:7
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buck:3
 python3 tools/blender/pixel_art.py render-out/r warelephant:3
+mkdir -p render-out/introfilm8 && CAST=/tmp/introelb42 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 42-47
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buck:6
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:0
 python3 tools/blender/pixel_art.py render-out/r warelephant:6
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:0
+mkdir -p render-out/introfilm8 && CAST=/tmp/introelb60 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 60-65
 python3 tools/blender/pixel_art.py render-out/r rajput:1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:4
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:7
 python3 tools/blender/pixel_art.py render-out/r rajput:4
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:2
+mkdir -p render-out/introfilm8 && CAST=/tmp/introelb78 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 78-83
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:3
 python3 tools/blender/pixel_art.py render-out/r rajput:7
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:7
