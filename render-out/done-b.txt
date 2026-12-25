@@ -623,3 +623,4 @@ mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/su
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:2
