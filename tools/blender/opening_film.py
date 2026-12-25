@@ -309,12 +309,12 @@ class Tusker:
         nu, nv = d.nu, d.nv; k = 2; a = (nu - 1) * k + 1; b = (nv - 1) * k + 1; I = np.arange(a * b).reshape(a, b); u = np.linspace(0, 1, a); v = np.linspace(-.5, .5, b) * d.wide; i = (u > .15) & (u < .90); j = abs(v) < .52; s.pi, s.pj = np.flatnonzero(i), np.flatnonzero(j); m, n = len(s.pi), len(s.pj); U, V_ = np.meshgrid(np.linspace(-1, 1, m), np.linspace(-1, 1, n), indexing='ij'); s.puff = .075 * (1 - U ** 8) ** .5 * (1 - V_ ** 8) ** .5 * (.78 + .22 * np.abs(np.cos(V_ * 1.5 * math.pi))) * (.88 + .24 * speck(np.stack([U * 2, V_ * 2, 0 * U], -1), 2.)); q = OC.grid_faces(m, n); s.pad = Mover(flat_mesh('pad', s.pad_at(s.bull.rec[0]['dress']), q, pad_mat(), dict(rest=np.stack([U * .6, V_ * .52, 0 * U], -1).reshape(-1, 3))))
         g = np.random.RandomState(8); e = np.linspace(0, 1, 150) + g.uniform(-.002, .002, 150); s.tas = [(np.clip(t, 0, 1), side, g.uniform(.85, 1.15), g.uniform(-.15, .15)) for side in (0, 1) for t in e]; P, F, C = s.tassels(s.bull.rec[0]['dress']); n = Mat('tassel'); s.ts = Mover(flat_mesh('tassels', P, F, n.set(Base_Color=n.col('c'), Roughness=.85, Sheen_Weight=.2), cols=dict(c=C)))
         S = s.bull.S; F_, lo, cell = S['torso'], S['tlo'], float(S['tcell']); s.ropes = []; rope = rope_mat()
-        def round_(c, ax1, ax2, a0, a1, m, r, off):
+        def round_(c, ax1, ax2, a0, a1, m, r, off, sink=0):      # sink: under the cloth the girths press into the hide, so that they never look through
             c = np.array(c, float); P = []
             for a in np.linspace(R(a0), R(a1), m):
-                dr = math.cos(a) * np.array(ax1, float) + math.sin(a) * np.array(ax2, float); q = np.linspace(.15, 1.3, 220); f = trilinear(F_, lo, cell, c + q[:, None] * dr); k = np.flatnonzero(f > 0); P.append(c + dr * (q[k[0]] + off if len(k) else 1.))
+                dr = math.cos(a) * np.array(ax1, float) + math.sin(a) * np.array(ax2, float); q = np.linspace(.15, 1.3, 220); f = trilinear(F_, lo, cell, c + q[:, None] * dr); k = np.flatnonzero(f > 0); dip = .045 * max(0, 1 - min(a - R(a0), R(a1) - a) / R(sink)) if sink else 0; P.append(c + dr * (q[k[0]] + off - dip if len(k) else 1.))
             return np.array(P), r
-        for P, r in (round_((.18, 0, 2.0), (0, 1, 0), (0, 0, 1), -205, 25, 60, .020, .016), round_((.27, 0, 2.0), (0, 1, 0), (0, 0, 1), -205, 25, 60, .018, .014), round_((-.55, 0, 2.05), (0, 1, 0), (0, 0, 1), -205, 25, 60, .020, .016), round_((1.22, 0, 2.12), (0, 1, 0), (-.28, 0, .96), 0, 360, 72, .024, .012), round_((.72, 0, 2.05), (0, 1, 0), (0, 0, 1), -20, 200, 60, .017, .014)):
+        for P, r in (round_((.18, 0, 2.0), (0, 1, 0), (0, 0, 1), -152, -28, 60, .020, .016, 14), round_((.27, 0, 2.0), (0, 1, 0), (0, 0, 1), -152, -28, 60, .018, .014, 14), round_((-.55, 0, 2.05), (0, 1, 0), (0, 0, 1), -152, -28, 60, .020, .016, 14), round_((1.22, 0, 2.12), (0, 1, 0), (-.28, 0, .96), 0, 360, 72, .024, .012), round_((.72, 0, 2.05), (0, 1, 0), (0, 0, 1), -20, 200, 60, .017, .014)):
             from scipy.spatial import cKDTree
             i = cKDTree(S['V']).query(P)[1]; X, F, t = pipe(P, np.full(len(P), r), 10); L = np.linalg.norm(P[1] - P[0]) * len(P); ring = np.tile(np.arange(10) / 10, len(P)); s.ropes.append((Mover(flat_mesh('rope', X, F, rope, dict(rest=np.stack([t[:len(P) * 10] * L, ring, 0 * ring], 1) if len(X) == len(P) * 10 else np.zeros((len(X), 3))))), Skin(P, S['W'][i]), r))
 
@@ -609,6 +609,19 @@ def unpack(what):
 
 
 def pack_bull(what, rec): pack(what, dict(t=[r['t'] for r in rec], B=np.array([r['B'] for r in rec], np.float32), load=np.array([[r['load'][k] for k in LAND] for r in rec], np.float32), ears=np.array([r['ears'] for r in rec]), tail=np.array([r['tail'] for r in rec]), dress=np.array([r['dress'] for r in rec])))
+def ears_clear(b, rec):
+    """The ears lie on the neck and shoulder, never in them: whatever has sunk in is lifted out, together with what is round it and with the pictures before and after."""
+    from scipy.spatial import cKDTree
+    from scipy.ndimage import gaussian_filter as gf, maximum_filter as mf
+    H = b.J.index('head'); D = np.zeros((2, len(rec), EU, EV), np.float32); X, Y, Z = b.S['V'].T; near = np.flatnonzero((X > .3) & (X < 1.9) & (Z > 1.2)); N0 = b.S['N'][near]; X = X[near]; edge = np.linspace(0, 1, EV)
+    for k, r in enumerate(rec):
+        V = b.body(r)[near]; tr = cKDTree(V)
+        for e in (0, 1):
+            P = r['ears'][e].reshape(-1, 3); side = r['B'][H][:3, 1] * b.ears[e][2]; i = tr.query(P)[1]; n = N0[i]; rope = np.exp(-((X[i] - 1.15) / .28) ** 2); d = ((P - V[i]) * n).sum(1); D[e, k] = (np.clip(.022 + .050 * rope - d, 0, .30) / np.maximum(n @ side, .45)).reshape(EU, EV) * np.clip((edge - .06) / .2, 0, 1)
+    for e in (0, 1):
+        q = gf(mf(D[e], (3, 3, 3)), (1.6, 1.4, 1.2)) * np.clip(edge / .25, 0, 1)
+        for k, r in enumerate(rec): r['ears'][e] = (r['ears'][e].reshape(EU, EV, 3) + q[k][..., None] * r['B'][H][:3, 1] * b.ears[e][2]).reshape(r['ears'][e].shape)
+    print('ears lifted, cm: most %.1f, usual %.1f' % (D.max() * 100, D[D > 0].mean() * 100 if (D > 0).any() else 0)); return rec
 def unpack_bull(what): D = unpack(what); return [dict(t=float(D['t'][k]), B=D['B'][k].astype(float), load=dict(zip(LAND, D['load'][k])), ears=list(D['ears'][k].astype(float)), tail=D['tail'][k].astype(float), dress=D['dress'][k].astype(float)) for k in range(len(D['t']))]
 
 
@@ -628,7 +641,7 @@ def move_(what):
         import opening_land as LA
         F = LA.army_flags(); [f.run(96, 3., sub=18) for f in F]; return pack('army', {'flag%d' % i: f.rec for i, f in enumerate(F)})
     if what == 'horses': Z = {'hair%d' % i: np.array([np.concatenate(h) for h in r.hair], np.float32) for i, r in enumerate(riders())}; F = rider_flags(); [f.run(96, 3., sub=20) for f in F.values()]; Z.update({'flag%d' % i: f.rec for i, f in F.items()}); return pack('horses', Z)
-    n = {'elephant': 96}[what]; b = bull_for(what); pack_bull(what, b.run(0, n + 1, FPS, warm=4.))
+    n = {'elephant': 96}[what]; b = bull_for(what); pack_bull(what, ears_clear(b, b.run(0, n + 1, FPS, warm=4.)))
 
 
 def wall_far(y0=62., seed=3):

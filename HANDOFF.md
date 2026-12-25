@@ -51,6 +51,7 @@ Parts of this may already be in the branch: look at the latest commits first.
 | Villager | Separate chopping, digging, hoeing, reaping, building, carrying | `moves_villager.py` |
 | Horsemen | True gallop, two attacks, heavy falls | `horse.py`, `mounted.py`, `moves_horse.py` |
 | Elephants and chariots | Tusk and trunk attacks, heavy walk, turning wheels | `elephant.py`, `moves_elephant.py` |
+| Moss and age on walls and houses | Grows by the minute, slower in dry land, a little faster in rain; mending or a new age makes clean; old forts begin aged (`AGED` in `js/weathering.js`). A building modelled anew needs its sheet again, else its moss stays away | `grow.py` |
 | Resources used up | Trees fall and leave stumps; stone, iron and fruit shrink; crops grow and are reaped | `stages.py`, `scenery.py` |
 | Buildings rising | True stages with bamboo scaffolding instead of a cut-off picture | `rise.py` |
 | Effects and sounds | Sparks, blood by weapon, chips, dust behind horses, a sound for each weapon and tool | `bits.py`, `js/bits.js`, `js/audio.js` |
@@ -80,6 +81,7 @@ The owner wants an intro, a start screen and credits "in Blender to max quality"
 2. In the legend's file, `export const <id> = { names, flags, land, story, hint, setup(g), judge(g), tasks(g), truth, ending(g) }`. `story` is told before the battle; `truth`, what really happened, after it, won or lost; `ending` gives the heading and a sentence. Side 0 is the player, always the Indian side.
 3. Build it from `js/missions/kit.js`: `put`, `raise`, `clear` for the field, `waves`, `ambush`, `hunt`, `station` and `guard` for the enemy, `hold`, `escort`, `fort` and `taken`, `retreat`, `hero` for the goals, and `night(g)` or `storm(g)` for the sky. Everything that changes lives in `g.task`, so it is saved. Add `O` to every fixed position.
 4. Run `node tools/tests/campaign.mjs` (list, progress, saving, blocks) and `SHOTS=./ node tools/tests/campaign_screens.cjs` (the pages at four sizes). For a battle test, `await summon('<id>')` before `new Game({ mission: '<id>' })`.
+5. The Prithviraj chapters show four more tools: `notrain: true` (nobody can be trained), `rings(g)` (a circle of flowers round a point, `[{ x, y, r }]`), `land.sights` (wells, carts, animals at chosen places) and `breath` on a unit (a second bar over the men, Second Tarain). Practice players that win and lose: `node tools/tests/prithviraj.mjs <chapter> <level> <good|bad> <seed>` (it also saves and loads in the middle), pictures: `tools/tests/prithviraj_screens.cjs`.
 
 ## The four ages (owner, 24 December)
 A match climbs through four ages, as in the great strategy games. The owner chose short names that everyone can say:

@@ -7,7 +7,7 @@
     python3 tools/blender/tower_men.py <outdir> pack                everything into assets/sprites/towermen.png, towerfront.png, towermen.json
 
 The people are those of people.py. The tower is not drawn again: "front" says which of its own pixels lie nearer than the place where the man
-stands, and js/towermen.js puts these over him once more, so parapet, posts and roof hide him rightly.
+stands, and js/towermen.js leaves these out of him, so parapet, posts and roof hide him rightly.
 """
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
@@ -127,7 +127,7 @@ def pack():
     for age in STAND:
         C, nock = cells(OUT, age)
         if len(C) < 8 * len(FRAMES): print('not complete, left out: age', age); continue
-        pal = palette_of([v[:2] for v in C.values()], 64); spots = [spot(q) for q in STAND[age]]; box = [999, 999, -999, -999]
+        pal = palette_of([v[:2] for v in C.values()], 56); spots = [spot(q) for q in STAND[age]]; box = [999, 999, -999, -999]
         for key in sorted(C):
             rgb, s, fx, fy = C[key]; im = sprite(rgb, s, s * 0., pal); b = im.getchannel('A').getbbox(); men.append((age, im.crop(b), fx - b[0], fy - b[1])); box = [min(box[0], b[0] - fx), min(box[1], b[1] - fy), max(box[2], b[2] - fx), max(box[3], b[3] - fy)]
         F = np.load(os.path.join(OUT, 'front%d.npz' % age)); ax, ay = F['anchor']
