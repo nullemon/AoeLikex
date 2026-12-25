@@ -50,7 +50,7 @@ Nothing is squeezed. Umananda is about 200 m long and here a little longer, beca
 - Some modern books call the whole river from Pandu to Umananda Saraighat. Strictly Sarai was the small village of Amingaon.
 
 ## Left out
-The two bridges at Pandu and Aswakranta, the city, the embankments, the railway. The temple of Sukreswar was built in 1744. Doul Govinda, Rudreswar and today's house of Aswakranta are, as far as we remember, also of the 18th century or later **(x)**. Whether something older stood there, we did not find out.
+The two bridges at Pandu and Aswakranta, the city, the embankments, the railway. The temple of Sukreswar was built in 1744. Doul Govinda, Rudreswar and today's house of Aswakranta are, we believe from memory, also of the 18th century or later; **not checked**. Whether something older stood there, we did not find out.
 
 ## Free
 Trees, wells, fields, animals.
@@ -75,4 +75,4 @@ Trees, wells, fields, animals.
 | Ahom boats | 24 to 30 at 42, 47, 45, 32, 60, 18 | the count is ours |
 
 ## What may be fought over, and what not
-Fought over: the ships, the sand of Andharubali, the bank, the gatehouse. Never a target: the **Kamakhya temple** with its hill (41, 59; its present form is of the 16th century, a brick dome on an old stone base), **Umananda** (58, 13; its temple is said to be from 1694 **(x)**, so in 1671 show trees and rock only), **Aswakranta** (42, 30), the boulder of **Kanai Barasi** (48, 2), the hill of **Itakhuli** as a holy place, the houses of the town.
+Fought over: the ships, the sand of Andharubali, the bank, the gatehouse. Never a target: the **Kamakhya temple** with its hill (41, 59; its present form is of the 16th century, a brick dome on an old stone base), **Umananda** (58, 13; we believe from memory that its temple was built in 1694, **not checked**; check it before drawing. Until then show trees and rock only), **Aswakranta** (42, 30), the boulder of **Kanai Barasi** (48, 2), the hill of **Itakhuli** as a holy place, the houses of the town.
