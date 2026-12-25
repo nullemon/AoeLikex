@@ -263,3 +263,4 @@ python3 tools/blender/pixel_art.py render-out/r chariot:6
 CAST=/tmp/introrivf04 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 32-39
 CAST=/tmp/introrivf10 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 80-87
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:0-1/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start2 river:land,city,road
+mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small hydaspes_1 whole
