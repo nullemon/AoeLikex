@@ -136,7 +136,9 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 
 .portrait { position: absolute; left: 0; top: 0; width: 116px; height: 144px; isolation: isolate; }
 .portrait::after { content: ''; position: absolute; inset: 0; background: var(--arch) 0 0 / 100% 100%; }
+img[src*="/busts/"] { image-rendering: pixelated; object-fit: cover; object-position: 50% 20%; }
 .portrait img { position: absolute; left: 13%; top: 17%; width: 74%; height: 72%; object-fit: cover; }
+.portrait img[src*="/busts/"] { left: 15px; top: 24px; width: 86px; height: 104px; object-fit: fill; }
 .meta { position: absolute; left: 121px; right: 2px; top: 5px; bottom: 5px; padding: 3px 7px; overflow: hidden; }
 .meta h3 { margin: 0 0 1px; font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 27px; color: var(--amber); white-space: nowrap; }
 .owner { font-size: 14px; line-height: 17px; font-weight: 700; } .owner.p0 { display: none; } .owner.p1 { color: #9cc8f2; }
@@ -301,7 +303,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
   #minibox { height: auto; align-self: stretch; } #minibox::after { inset: 0; background: none; border: 12px solid transparent; border-image: var(--mapbays) 24 / 12px stretch; } #minimap { left: 5px; top: 4px; width: calc(100% - 10px); height: calc(100% - 8px); } #zoom { display: none; }
   /* what is selected: a small tablet standing on the bar, gone when nothing is */
   #info { position: absolute; left: 4px; bottom: calc(100% + 3px); width: max-content; max-width: min(330px, 96vw); z-index: 2; border: 7px solid transparent; border-image: var(--tablet) 26 / 8px round; background: var(--face) 0 0 / 96px 48px padding-box; } #info:empty, #info:has(> .realm) { display: none; }
-  #info .card { display: flex; align-items: center; } .portrait { position: relative; width: 40px; height: 40px; flex: none; } .portrait::after { background: none; border: 5px solid transparent; border-image: var(--chip) 18 / 6px stretch; } .portrait img { inset: 4px; left: 4px; top: 4px; width: 32px; height: 32px; }
+  #info .card { display: flex; align-items: center; } .portrait { position: relative; width: 40px; height: 40px; flex: none; } .portrait::after { background: none; border: 5px solid transparent; border-image: var(--chip) 18 / 6px stretch; } .portrait img { inset: 4px; left: 4px; top: 4px; width: 32px; height: 32px; } .portrait img[src*="/busts/"] { left: 4px; top: 4px; width: 32px; height: 32px; object-fit: cover; }
   .meta { position: static; display: grid; grid-template-columns: auto auto; gap: 0 10px; align-items: center; justify-content: start; padding: 0 5px 0 7px; border: 0; } .meta h3 { font-size: 18px; line-height: 20px; margin: 0; } .meta .hp { width: 92px; height: 11px; margin: 0; } .meta .nums, .meta .stat { font-size: 13px; line-height: 15px; }
   .owner, .desc, .meta .health, .muted { display: none; } .owner.p1 { display: block; font-size: 13px; line-height: 15px; } .nums { gap: 0 7px; flex-wrap: nowrap; white-space: nowrap; } .nums b { font-size: 13px; } .meta .extra { white-space: nowrap; }
   .group { position: static; padding: 3px 4px 1px 0; gap: 7px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border: 0; }

@@ -1,8 +1,9 @@
 """The page on which every story is told: a sheet of old paper in a slim border, standing on a table in the terrace of a fort before sunrise, with arms, a lamp, a relief and coins round it. Drawings and words are set in by the game.
 
-    W=960 H=540 SAMPLES=16 python3 tools/blender/storypage.py <outdir> rough            places, sizes and light, in plain shapes
     W=1200 H=1200 SAMPLES=96 python3 tools/blender/storypage.py <outdir> <thing>        one thing alone, on dark, in the light of the page
-    W=2560 H=1440 ... <outdir> page                                                     all together
+    W=2560 H=1440 ... <outdir> page                                                     all together, without the flames (TILE=3x2:0 for one piece of it)
+    W=640 H=360 ... <outdir> glow                                                       only what the lamp gives, for its flicker
+    W=2560 H=1440 ... <outdir> flames                                                   the flames alone on black, 36 pictures that close a ring, to be added to the page
 All in metres; the table top is z = 0, the eye looks along +Y.
 """
 import sys, os
@@ -32,24 +33,6 @@ def light(k=1.):
 
 
 LAMP = (.112, 1.70, .385)
-
-
-def rough():
-    from pavilion import simple
-    pa, wo, st, gd, dk, re = simple('pa', '#d9c08f', .8), simple('wo', '#4a2c19', .5), simple('st', '#9aa0a4', .3, 1.), simple('gd', '#c08c3c', .35, 1.), simple('dk', '#1c1412', .35), simple('re', '#6a3a26', .6)
-    a, t, b, c = BOX; x0, x1 = at(a, SHEET)[0], at(c, SHEET)[0]; z0, z1 = up(b, SHEET), up(t, SHEET); box(x1 - x0, .01, z1 - z0, ((x0 + x1) / 2, SHEET, (z0 + z1) / 2), pa); f = .016
-    for q in ((x1 - x0 + 2 * f, .03, f, 0, z0 - f / 2), (x1 - x0 + 2 * f, .03, f, 0, z1 + f / 2), (f, .03, z1 - z0, x0 - f / 2, (z0 + z1) / 2), (f, .03, z1 - z0, x1 + f / 2, (z0 + z1) / 2)): box(*q[:3], (q[3], SHEET - .005, q[4]), wo)
-    box(3., 1.6, .05, (0, 2.2, -.025), wo); box(1.0, .05, .075, (0, 1.88, .0375), re)
-    for i in range(4): box(.16, .01, .045, ((i - 1.5) * .20, 1.853, .040), gd)
-    x, y = at(.095, 2.16); loft([(0, .215, .215), (.02, .205, .205), (.05, .15, .15), (.07, .06, .06), (.072, .001, .001)], dk, None, (x, y, .25), (97, 0, 8), seg=48); [ball(.018, gd, None, (x + .075 * u, y - .07, .25 + .075 * v)) for u in (-1, 1) for v in (-1, 1)]
-    x, y = at(LAMP[0], LAMP[1]); loft([(0, .06, .06), (.02, .05, .05), (.04, .014, .014), (.30, .012, .012), (.33, .06, .06), (.35, .065, .065), (.352, .001, .001)], gd, None, (x, y, 0), seg=32); ball(.012, simple('fl', '#ffffff', Emission_Color=lin4('#ffb050'), Emission_Strength=30.), None, (x, y - .05, LAMP[2] + .012), (1, 1, 2.4)).visible_shadow = False
-    x, y = at(.895, 1.80); loft([(0, .175, .165), (.03, .15, .14), (.15, .128, .12), (.17, .128, .12), (.25, .11, .10), (.31, .06, .055), (.33, .012, .012), (.44, .002, .002)], st, None, (x, y, 0), seg=40)
-    x, y = at(.90, 2.22); o = box(.30, .035, .36, (x, y, .31), re); o.rotation_euler = (R(-8), 0, R(-10))
-    p = Vector((*at(.90, 1.50), .02)); q = Vector((*at(.30, 1.78), .012)); d = q - p; n = Vector((-d.y, d.x, 0)).normalized(); pts = [p + d * t_ - n * .11 * (t_ ** 2 - t_) * -1.6 for t_ in np.linspace(0, 1, 30)]; tube(pts, .016, st); tube([p, p - d.normalized() * .14], .017, gd); print('talwar', d.length)
-    g = random.Random(4)
-    for i in range(9): x, y = at(g.uniform(.13, .30), g.uniform(1.58, 1.74)); loft([(0, .014, .014), (.003, .014, .014), (.0031, .001, .001)], gd, None, (x, y, .001 + .003 * (i % 3)), seg=20)
-    m = simple('sky', '#000000', Emission_Color=lin4('#c88a6a'), Emission_Strength=.5); box(30, .1, 14, (0, 22, 3), m); box(9, .1, 3, (-3, 20, -.3), simple('hill', '#23283a', 1.))
-    box(4, .12, .30, (0, 3.6, .05), simple('wall', '#5b4a44', .9))
 
 
 # ------------------------------------------------------------------ gold laid into metal: patterns drawn flat, white on black
@@ -331,6 +314,22 @@ def turned(prof, m, j, seg=128, fl=0, amp=0., where=None):
     o = surface(q * np.cos(a), q * np.sin(a), z[:, None] + 0 * a, m); o.parent = j; return place_in(o, a / 2 / math.pi + 0 * q, (t / d[-1])[:, None] + 0 * q)
 
 
+FLAMES = []                                        # the flames and the breath of light round them (that stays in the page): object, its points at rest, foot, height, number
+def flicker(s, n=36):
+    """The flames alone: everything else is black and only covers them. Each sways and stretches in its own time; after n pictures all stand as at first."""
+    q = s.render; s.world.node_tree.nodes['Background'].inputs[1].default_value = 0.; [setattr(o, 'hide_render', True) for o in s.objects if o.type == 'LIGHT']; black = bpy.data.materials.new('black'); black.use_nodes = True; t = black.node_tree; t.nodes.clear(); t.links.new(t.nodes.new('ShaderNodeEmission').outputs[0], t.nodes.new('ShaderNodeOutputMaterial').inputs[0]); next(k for k in t.nodes if k.type == 'EMISSION').inputs[1].default_value = 0.; own = {o.name for o, *_ in FLAMES}; [setattr(o, 'hide_render', True) for o, *_ in FLAMES if o.name[:4] == 'glow']
+    for o in s.objects:
+        if o.type == 'MESH' and o.name not in own: o.data.materials.clear(); o.data.materials.append(black)
+    l, t_, r_, b = FLAMEBOX; q.use_border = q.use_crop_to_border = True; q.border_min_x, q.border_max_x, q.border_min_y, q.border_max_y = l, r_, 1 - b, 1 - t_; q.image_settings.file_format = 'PNG'
+    for k in range(n):
+        w = 2 * math.pi * k / n
+        for o, P, foot, h, i in FLAMES:
+            z = np.clip((P[:, 2] - foot[2]) / h, 0, 1); sway = .07 * math.sin(w + i * 2.1) + .035 * math.sin(3 * w + i) + .02 * math.sin(5 * w + 3 * i); tall = 1 + .07 * math.sin(2 * w + i * 1.3) + .045 * math.sin(5 * w + i * 2.7); V = P.copy()
+            if o.name[:4] == 'glow': continue
+            V[:, 2] = foot[2] + (P[:, 2] - foot[2]) * tall; V[:, 0] += h * z ** 1.8 * (sway + .035 * np.sin(5 * z - 4 * w + i)); V[:, :2] = foot[:2] + (V[:, :2] - foot[:2]) * [1, 1] * (1 - .10 * (tall - 1) / .1)
+            o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); o.data.update()
+        q.filepath = os.path.join(OUT, 'flame-%02d.png' % k); bpy.ops.render.render(write_still=True); print('flame', k, flush=True)
+FLAMEBOX = (.0, .235, .235, .475)
 def flame_mat():
     """Light that is thin at its rim: blue at the wick, almost white in the body, amber above."""
     m = bpy.data.materials.new('flame'); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); h = n.xyz(n.node('TexCoord', 'Generated'))[2]; f = n.math('SUBTRACT', 1., n.node('LayerWeight', 'Facing', None, Blend=.5)); a = n.math('MULTIPLY', n.step(.02, .55, f), n.math('ADD', .25, n.math('MULTIPLY', n.step(.02, .26, h), .75))); c = n.ramp(h, [(0, '#4c62ff'), (.12, '#c98a5a'), (.30, '#ffd690'), (.62, '#ffc264'), (1, '#ff8a2c')]); mx = n.N.new('ShaderNodeMixShader'); n.put(mx.inputs[0], a); n.L.new(n.node('BsdfTransparent', 0), mx.inputs[1]); n.L.new(n.node('Emission', 0, None, Color=c, Strength=n.math('ADD', 1.5, n.math('MULTIPLY', n.step(.04, .34, h), 11.))), mx.inputs[2]); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(mx.outputs[0], o.inputs[0]); return m
@@ -363,8 +362,7 @@ def lamp(at_, top=.335):
     for i in range(5):
         b_ = .4 + i * 2 * math.pi / 5; c, s_ = math.cos(b_), math.sin(b_); P = lambda r_, h: (r_ * c, r_ * s_, H_ + h); tube([P(.030, -.004), P(.066, -.001), P(.098, .0075), P(.103, .0135)], [.0030, .0032, .0034, .0018], w_, j)
         if i in (1, 4) or i == 3 and False: continue                    # two have burnt out
-        h = (.050, 0, .040, .056, 0)[i]; bpy.context.view_layer.update(); o_ = j.matrix_world @ Vector(P(.1015, .0105)); FL.append((o_, h)); T = np.linspace(0, 1, 26); V = [[(o_.x + h * .155 * math.sin(math.pi * t ** .58) ** .85 * math.cos(e) + h * .05 * t * t * math.sin(i * 2.), o_.y + h * .155 * math.sin(math.pi * t ** .58) ** .85 * math.sin(e), o_.z + h * t) for e in np.linspace(0, 2 * math.pi, 25)[:-1]] for t in T]; q = skin(joint(), V, fm); q.visible_shadow = False
-        glow((o_.x, o_.y - .012, o_.z + h * .45), .13, '#ffb27a', .30)
+        h = (.050, 0, .040, .056, 0)[i]; bpy.context.view_layer.update(); o_ = j.matrix_world @ Vector(P(.1015, .0105)); FL.append((o_, h)); T = np.linspace(0, 1, 26); V = [[(o_.x + h * .155 * math.sin(math.pi * t ** .58) ** .85 * math.cos(e) + h * .05 * t * t * math.sin(i * 2.), o_.y + h * .155 * math.sin(math.pi * t ** .58) ** .85 * math.sin(e), o_.z + h * t) for e in np.linspace(0, 2 * math.pi, 25)[:-1]] for t in T]; q = skin(joint(), V, fm); q.visible_shadow = False; gl = glow((o_.x, o_.y - .012, o_.z + h * .45), .13, '#ffb27a', .30); gl.name = 'glow'; [FLAMES.append((x, np.array([v.co[:] for v in x.data.vertices]), np.array(f_), h, i)) for x, f_ in ((q, o_), (gl, (o_.x, o_.y - .012, o_.z + h * .45)))]
     turned([(r_, H_ - .015 + v) for r_, v in ((.013, .0), (.0085, .010), (.0075, .022), (.0125, .027), (.0135, .031), (.0100, .036), (.0062, .041), (.0060, .052), (.0095, .056), (.0105, .060), (.0070, .065), (.0035, .068), (.0004, .070))], m, j); return j, FL
 
 
@@ -386,13 +384,13 @@ def plate_height(kk=3):
 
 def plate(at_, turn=-12., back=9., w=.30):
     """A plate of cast copper from an old gate: a horseman with his sword raised, four men with shields below him, a border of flowers. Rubbed bright on the high places, green in the deep ones, cast flaws, a bent corner."""
-    import desk; from pavilion import noisy; from scipy.ndimage import gaussian_filter as blur; Z, x, y = plate_height(); u = w / 300; st = max(1, int(os.environ.get('COARSE', 1))); g = np.random.default_rng(3); Z = blur(Z, .8); low = np.clip((blur(Z, 9) - Z) / 5. + .12, 0, 1); Z = Z + .5 * noisy(x / 9., y / 9., 1., 4, 4)
+    import desk; from pavilion import noisy; from scipy.ndimage import gaussian_filter as blur; Z, x, y = plate_height(); u = w / 300; st = max(1, int(os.environ.get('COARSE', 1))); g = np.random.default_rng(3); Z = blur(Z, .8); low = np.clip((blur(Z, 9) - Z) / 5. + .12, 0, 1); flat = 1 - np.clip((Z - .8) / 2.6, 0, 1); flat = blur(flat, 1.2); Z = Z + .5 * noisy(x / 9., y / 9., 1., 4, 4)
     for _ in range(60): cx, cy, r_ = g.uniform(0, 300), g.uniform(0, 400), g.uniform(.6, 3.2); Z = Z - g.uniform(.5, 1.6) * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / r_ ** 2)
-    bend = 9. * np.clip((x + (400 - y) * 0 + (60 - y) * 1. - 262) / 60, 0, 1) ** 2 + 1.6 * noisy(x / 120, y / 120, 1., 8, 2); X, Y, D = (x - 150) * u, -(Z * .80 + bend) * u, (400 - y) * u; X, Y, D, L = (q[::st, ::st] for q in (X, Y, D, low)); m, n, b = desk.principled('copper')
+    bend = 9. * np.clip((x + (400 - y) * 0 + (60 - y) * 1. - 262) / 60, 0, 1) ** 2 + 1.6 * noisy(x / 120, y / 120, 1., 8, 2); X, Y, D = (x - 150) * u, -(Z * .80 + bend) * u, (400 - y) * u; X, Y, D, L, G_ = (q[::st, ::st] for q in (X, Y, D, low, flat)); m, n, b = desk.principled('copper')
     if n:
-        p = n.node('TexCoord', 3); deep = n.xyz(n.node('Attribute', 0, dict(attribute_name='col')))[0]; f, h = n.noise(p, 14., 6, .65, .6), n.noise(p, 110., 5, .65); gr = n.math('MULTIPLY', n.step(.09, .36, n.math('ADD', deep, n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .7))), n.step(.30, .55, h)); br = n.step(.085, -.03, n.math('ADD', deep, n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .35)))
-        c = n.mix(br, '#3a1d12', '#b9764a'); c = n.mix(n.math('MULTIPLY', gr, .85), c, n.mix(h, '#2f5e52', '#7fae98')); c = n.mix(n.math('MULTIPLY', n.step(.45, .9, deep), .7), c, '#160e0a'); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Metallic'], n.math('SUBTRACT', 1., n.math('MULTIPLY', gr, .9))); n.put(b.inputs['Roughness'], n.math('ADD', .30, n.math('ADD', n.math('MULTIPLY', gr, .45), n.math('MULTIPLY', h, .18)))); desk.bump(n, b, h, .0006)
-    j = joint(None, at_); j.rotation_euler = (R(-back), 0, R(turn)); o = surface(X[::-1], Y[::-1], D[::-1], m, np.repeat(L[::-1][..., None], 3, 2)); o.parent = j; e = box(w * .996, .010, w * 4 / 3 * .996, (0, .0042, w * 2 / 3), m, j); [ball(.0065, desk.metal('brass_corner', '#a97e3a', '#23170b', .33, 95.), j, (sx * (w / 2 - .0145), -.010, z), (1, .6, 1), seg=16) for sx in (-1, 1) for z in (.0145, w * 4 / 3 - .0145)]; return j
+        p = n.node('TexCoord', 3); deep, ground, _ = n.xyz(n.node('Attribute', 0, dict(attribute_name='col'))); f, h = n.noise(p, 14., 6, .65, .6), n.noise(p, 110., 5, .65); gr = n.math('MULTIPLY', n.step(.06, .62, n.math('ADD', n.math('ADD', deep, n.math('MULTIPLY', ground, .16)), n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .9))), n.step(.24, .62, h)); br = n.step(.085, -.03, n.math('ADD', deep, n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .35)))
+        br = n.math('MULTIPLY', br, n.math('SUBTRACT', 1., n.math('MULTIPLY', ground, .72))); c = n.mix(br, '#3a1d12', '#b9764a'); c = n.mix(n.math('MULTIPLY', gr, .85), c, n.mix(h, '#2f5e52', '#7fae98')); c = n.mix(n.math('MULTIPLY', n.step(.45, .9, deep), .7), c, '#160e0a'); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Metallic'], n.math('SUBTRACT', 1., n.math('MULTIPLY', gr, .9))); n.put(b.inputs['Roughness'], n.math('ADD', .30, n.math('ADD', n.math('MULTIPLY', gr, .45), n.math('MULTIPLY', h, .18)))); desk.bump(n, b, h, .0006)
+    j = joint(None, at_); j.rotation_euler = (R(-back), 0, R(turn)); o = surface(X[::-1], Y[::-1], D[::-1], m, np.stack([L[::-1], G_[::-1], 0 * L], 2)); o.parent = j; e = box(w * .996, .010, w * 4 / 3 * .996, (0, .0085, w * 2 / 3), m, j); [ball(.0065, desk.metal('brass_corner', '#a97e3a', '#23170b', .33, 95.), j, (sx * (w / 2 - .0145), -.010, z), (1, .6, 1), seg=16) for sx in (-1, 1) for z in (.0145, w * 4 / 3 - .0145)]; return j
 
 
 # ------------------------------------------------------------------ coins
@@ -403,20 +401,16 @@ def coin(m, r, seed, fl):
     elif fl == 1: q.leaf(50, 86, -math.pi / 2, 70, 26); [q.leaf(50, 80 - o * 16, -math.pi / 2 + e * .8, 26, 9, -e * .5) for o in range(3) for e in (-1, 1)]
     elif fl == 2: q.flower(50, 50, 15, 6); [q.flower(50 + 26 * math.cos(c), 50 + 26 * math.sin(c), 9, 6) for c in np.linspace(0, 2 * math.pi, 8)[:-1]]
     else: [q.line([(50 + 34 * math.cos(c), 50 + 34 * math.sin(c)), (50 + 34 * math.cos(c + 2.51), 50 + 34 * math.sin(c + 2.51))], 3) for c in np.linspace(0, 2 * math.pi, 8)[:-1]]; q.dot(50, 50, 6)
-    from scipy.ndimage import gaussian_filter as blur, map_coordinates as mc; H_ = blur(np.asarray(q.im, np.float32) / 255, 2.2); ox, oy = g.uniform(-7, 7), g.uniform(-7, 7); T = np.linspace(0, 1, 44)[:, None]; rr = r * (1 + .035 * np.sin(a * 2 + seed) + .022 * np.sin(a * 5 + seed * 2)); X, Y = T * np.cos(a), T * np.sin(a); hh = mc(H_, [(50 + oy + Y * 48) * 3, (50 + ox + X * 48) * 3], order=1, mode='constant'); hh = hh * (.55 + .45 * np.sin(X * 3 + seed) * np.cos(Y * 2.4)); Z = .0011 + .0012 * hh + .0004 * np.cos(X * 2 + seed)
+    from scipy.ndimage import gaussian_filter as blur, map_coordinates as mc; H_ = blur(np.asarray(q.im, np.float32) / 255, 1.5); ox, oy = g.uniform(-7, 7), g.uniform(-7, 7); T = np.linspace(0, 1, 44)[:, None]; rr = r * (1 + .035 * np.sin(a * 2 + seed) + .022 * np.sin(a * 5 + seed * 2)); X, Y = T * np.cos(a), T * np.sin(a); hh = mc(H_, [(50 + oy + Y * 48) * 3, (50 + ox + X * 48) * 3], order=1, mode='constant'); hh = hh * (.55 + .45 * np.sin(X * 3 + seed) * np.cos(Y * 2.4)); Z = .0011 + .0012 * hh + .0004 * np.cos(X * 2 + seed)
     ring_ = [(1.0, .0009), (1.02, .0004), (1.02, -.0006), (1.0, -.0010), (.0, -.0010)]; P = np.concatenate([np.stack([T * rr * np.cos(a), T * rr * np.sin(a), Z], -1)] + [np.stack([f_ * rr * np.cos(a), f_ * rr * np.sin(a), z + 0 * a], -1)[None] for f_, z in ring_]); j = joint(); skin(j, P[:, :-1], m); return j
 
 
-def coins(xy, d, n=64, seed=3, spread=.070):
-    """Money of several lands and ages, silver, gold and copper, some in a slid pile; the small bag they came from."""
-    import desk; g = random.Random(seed); M = [desk.metal('coin_silver', '#b9b6ac', '#2a2622', .30, 260.), desk.metal('coin_gold', '#dba844', '#5a3a14', .24, 260.), desk.metal('coin_copper', '#a8623a', '#2a170e', .36, 260.)]; cx, cy = xy; put_ = []; lay = []
-    for i in range(n):
-        r = g.choice((.0115, .0135, .0155, .0125)); q = abs(g.gauss(0, 1)) * spread * .55; a = g.uniform(0, 6.283); x, y = cx + q * math.cos(a) * 1.35, cy + q * math.sin(a) * .8; under = [l for l in lay if math.hypot(x - l[0], y - l[1]) < (r + l[2]) * .92]; z = max([l[3] for l in under], default=-.0024) + .0024; j = coin(M[g.choice((0, 0, 1, 1, 2))], r, i, g.randrange(4)); t = 0.
-        if under: l = max(under, key=lambda l: l[3]); dx, dy = x - l[0], y - l[1]; dd = math.hypot(dx, dy) + 1e-6; t = min(.35, .0024 / r * 1.0 + .06) * min(1., dd / r); ax = Vector((-dy / dd, dx / dd, 0)); z -= t * r * .45
-        j.rotation_mode = 'QUATERNION'; from mathutils import Quaternion as Q; j.rotation_quaternion = (Q(ax, t) if under else Q()) @ Q((0, 0, 1), g.uniform(0, 6.283)); j.location = (x, y, max(z, 0) + .0011); lay.append((x, y, r, max(z, 0)))
-
-
-    for x, y, z, t, sd in ((cx - .070, cy + .032, .0145, 74, 51), (cx + .098, cy + .020, .0130, 66, 52)): j = coin(M[sd % 2], .0150, sd, (sd + 1) % 3); j.rotation_euler = (R(t), 0, R(12 * (1 if sd % 2 else -1))); j.location = (x, y, z)      # two lean upright
+def coins(xy, d, seed=3):
+    """Money of several lands and ages, silver, gold and copper, in a slid pile: storycoins.json keeps how they lay after they had been dropped once (radius, place, turn)."""
+    import desk, json; g = random.Random(seed); M = [desk.metal('coin_silver', '#a5a196', '#1d1a17', .36, 260.), desk.metal('coin_gold', '#d2a040', '#4a2e10', .28, 260.), desk.metal('coin_copper', '#9c5a36', '#24140c', .40, 260.)]; cx, cy = xy
+    for i, (r, x, y, z, *q) in enumerate(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'storycoins.json')))):
+        if math.hypot(x, y) > .15: continue
+        j = coin(M[g.choice((0, 0, 1, 1, 2))], r, i, g.randrange(4)); from mathutils import Quaternion as Q; j.rotation_mode = 'QUATERNION'; q = Q(q); q = q if (q @ Vector((0, 0, 1))).z > 0 else q @ Q((1, 0, 0), math.pi); j.rotation_quaternion = q @ Q((0, 0, 1), g.uniform(0, 6.283)); j.location = (cx + x, cy + y, z)
 
 
 # ------------------------------------------------------------------ wood, cloth, rail
@@ -473,23 +467,43 @@ def rail():
 
 
 # ------------------------------------------------------------------ behind
+def castle(C, L):
+    """The fort on its hill, drawn where the picture leaves a view of it, left and right of the sheet: walls that climb, round towers, a palace with kiosks and domes, lamps in the windows."""
+    from PIL import Image, ImageDraw; from scipy.ndimage import gaussian_filter as blur; from pavilion import noisy; h, w = C.shape[:2]; k = 4
+    for cx, by, sc, flip, seed in ((.098, .232, 1., 1, 3), (.875, .222, 1.05, -1, 7)):
+        W_, H_ = 300, 230; im, li = Image.new('L', (W_ * k, H_ * k)), Image.new('L', (W_ * k, H_ * k)); d, e = ImageDraw.Draw(im), ImageDraw.Draw(li); g = random.Random(seed); P = lambda q: [(x * k, y * k) for x, y in q]; box_ = lambda x0, y0, x1, y1, f=255: d.rectangle([x0 * k, y0 * k, x1 * k, y1 * k], fill=f)
+        def teeth(x0, x1, y, t=2.6, f=255):
+            for i in range(max(1, int((x1 - x0) / (2 * t)))): X = x0 + (i + .25) * (x1 - x0) / max(1, int((x1 - x0) / (2 * t))); d.polygon(P([(X, y), (X, y - 2.2), (X + t / 2, y - 4.), (X + t, y - 2.2), (X + t, y)]), fill=f)
+        def dome(x, y, r, f=255): d.polygon(P([(x + r * 1.06 * math.sin(a) * (1 + .10 * math.sin(2 * a)), y - r * 1.10 * math.cos(a) - (r * .22 if abs(a) < .12 else 0)) for a in np.linspace(-1.75, 1.75, 41)]), fill=f); d.line(P([(x, y - r), (x, y - r * 1.75)]), fill=f, width=int(.9 * k)); d.ellipse([(x - .9) * k, (y - r * 1.5 - .9) * k, (x + .9) * k, (y - r * 1.5 + .9) * k], fill=f)
+        def kiosk(x, y, r, f=255):
+            box_(x - r * 1.15, y - 1.6, x + r * 1.15, y, f); [box_(x + q * r * .92 - .8, y - r * 1.35, x + q * r * .92 + .8, y, f) for q in (-1, -.33, .33, 1)]; d.polygon(P([(x - r * 1.5, y - r * 1.25), (x - r * 1.05, y - r * 1.60), (x + r * 1.05, y - r * 1.60), (x + r * 1.5, y - r * 1.25)]), fill=f); dome(x, y - r * 1.75, r * .92, f)
+        def tower(x, y, r, f=235): d.polygon(P([(x - r, y), (x + r, y), (x + r * 1.22, H_), (x - r * 1.22, H_)]), fill=f); box_(x - r * 1.12, y, x + r * 1.12, y + 3, 255); teeth(x - r * 1.12, x + r * 1.12, y, 2.4)
+        # palace, storey behind storey
+        box_(104, 92, 196, 172, 215); teeth(104, 196, 92, 2.2); box_(122, 70, 176, 100, 235); box_(119, 69, 179, 72, 255); [kiosk(*q) for q in (((149, 69, 10.5), (126, 69, 5.), (172, 69, 5.)) if seed == 3 else ((133, 69, 7.6), (166, 69, 7.6), (149.5, 69, 4.)))]; seed != 3 and (box_(222, 84, 240, 172, 235), teeth(220, 242, 84), kiosk(231, 82, 7.)); kiosk(109, 92, 5.6); kiosk(190, 92, 6.4)
+        for X in range(128, 175, 8): e.polygon(P([(X, 90), (X, 82), (X + 1.8, 79), (X + 3.6, 82), (X + 3.6, 90)]), fill=g.choice((60, 255, 190, 0)))
+        for X in range(110, 194, 9): e.polygon(P([(X, 112), (X, 105), (X + 1.6, 102.5), (X + 3.2, 105), (X + 3.2, 112)]), fill=g.choice((0, 0, 220, 110)))
+        # walls that climb the hill
+        for x0, x1, y in ((60, 116, 128), (180, 232, 122), (0, 70, 150), (224, 300, 144), (40, 260, 164)): box_(x0, y, x1, H_, 240); teeth(x0, x1, y)
+        for x, y, r_ in ((66, 118, 9), (116, 124, 7), (184, 116, 9), (230, 126, 10), (24, 142, 8), (278, 136, 8), (96, 156, 8), (150, 160, 7), (208, 156, 9)): tower(x, y, r_)
+        kiosk(66, 114, 6.2); seed == 3 and kiosk(230, 122, 6.6)
+        d.polygon(P([(0, 176), (40, 168), (90, 178), (150, 172), (220, 180), (300, 170), (300, H_), (0, H_)]), fill=250)
+        A, B = (np.asarray((q if flip > 0 else q.transpose(Image.FLIP_LEFT_RIGHT)).resize((int(W_ * sc), int(H_ * sc)), Image.LANCZOS), np.float32) / 255 for q in (im, li)); hh, ww = A.shape; x0, y0 = int(cx * w - ww / 2), int(by * h - 172 * sc); xs, ys = slice(max(0, x0), min(w, x0 + ww)), slice(max(0, y0), min(h, y0 + hh)); A, B = (q[ys.start - y0:ys.stop - y0, xs.start - x0:xs.stop - x0] for q in (A, B)); yy, xx = np.mgrid[0:A.shape[0], 0:A.shape[1]].astype(np.float32); al = np.clip(A * 1.25, 0, 1)[..., None]
+        rim = np.clip((blur(A, 1.) - np.roll(blur(A, 1.), 3, 1)) * 2.2, 0, 1)[..., None]; low = np.clip((yy / A.shape[0] - .45) / .5, 0, 1)[..., None]; side = np.clip((A - .80) * 4, 0, 1)[..., None]; col = (L('#4b4164') * (1 - .35 * side) + L('#c98a70') * (.10 + .50 * low)) * (1 + .25 * noisy(xx / 9, yy / 14, 1., seed, 4)[..., None]) + L('#e8a06a') * rim * .55; C[ys, xs] = C[ys, xs] * (1 - al) + col * al + L('#ffb35c') * (blur(B, .8) * 1.6 + blur(B, 5.) * .8)[..., None]
+    return C
 def behind():
     """The terrace at the end of the day: a parapet with pointed merlons near, then a fort on its hill and ridges behind ridges, a few lamps, mist; heavy curtains at both sides."""
     import desk; from pavilion import noisy; from scipy.ndimage import gaussian_filter as blur; w, h = 1800, 1013; y, x = np.mgrid[0:h, 0:w].astype(np.float32); u, v = x / w, y / h; L = lambda c: np.array(lin(c), np.float32); C = np.zeros((h, w, 3), np.float32); t = np.clip(v / .30, 0, 1)[..., None]; C += L('#2b3a5c') * (1 - t) ** 1.6 + L('#eba468') * t ** 2.2 * 1.05 + L('#8d7f8e') * (4 * t * (1 - t)) * .40; cl = np.clip(noisy(u * 3.2, v * 26, 1., 4, 5) + .1, 0, 1)[..., None] * (1 - t) ** .5; C = C * (1 - .5 * cl) + L('#d98f74') * .5 * cl
     ridge = lambda base, amp, sc, sd: base + amp * noisy(u[0] * sc + sd, 0 * u[0] + sd, 1., sd, 5)
     for base, amp, sc, sd, col, mist in ((.215, .030, 2.6, 11, '#7a6a86', .60), (.262, .030, 3.4, 12, '#4a4462', .45), (.330, .030, 4.2, 13, '#2a2c42', .25)):
         r_ = ridge(base, amp, sc, sd)
-        if sd == 12:                                                   # the fort: walls that step up the hill, towers, a palace with small domes
-            U = u[0]; hill = .10 * np.exp(-((U - .92) / .085) ** 2) + .075 * np.exp(-((U - .075) / .06) ** 2); r_ = r_ - hill; tooth = .0045 * (((x[0] // 7) % 2) == 0)
-            for a, b_, up_ in ((.835, 1.0, .018), (.0, .135, .016)): m_ = (U > a) & (U < b_); r_ = np.where(m_, np.floor((r_ - up_) * 95) / 95 - tooth, r_)
-            for cx, wd, up_ in ((.868, .010, .032), (.905, .017, .058), (.931, .011, .044), (.957, .012, .050), (.985, .009, .034), (.035, .010, .036), (.066, .014, .050), (.096, .009, .036), (.120, .007, .026)): q = np.abs(U - cx) / wd; top_ = r_[int(cx * w)] - up_; r_ = np.where(q < 1, np.minimum(r_, top_ - tooth * .7), r_); dq = np.abs(U - cx) / (wd * .55); r_ = np.where(dq < 1, np.minimum(r_, top_ - .012 - .013 * np.sqrt(np.clip(1 - dq ** 2, 0, 1))), r_)
         a = np.clip((v - r_[None]) * h / 2.2, 0, 1)[..., None]; f = np.clip((v - r_[None]) / .16, 0, 1)[..., None]; col_ = L(col) * (1 - mist * f) + L('#b77a68') * mist * f; tx = 1 + .22 * noisy(u * 60, v * 90, 1., sd + 5, 4)[..., None]; C = C * (1 - a) + col_ * a * tx
-    C = blur(C, (2.2, 2.2, 0)); g = random.Random(5)
-    for _ in range(64): cx, cy = (g.choice((g.gauss(.93, .035), g.gauss(.06, .035), g.uniform(0, 1))), g.uniform(.24, .34)); q = np.clip(1.25 - np.hypot(x[:1] - cx * w, y[:, :1] - cy * h) / g.uniform(3.5, 6.5), 0, 1)[..., None]; C = C + L('#ffb668') * np.minimum(q, .8) * g.uniform(.5, 1.6)
-    m = bpy.data.materials.new('far'); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); i = n.N.new('ShaderNodeTexImage'); i.image = as_image('far', C); o_ = n.N.new('ShaderNodeOutputMaterial'); n.L.new(n.node('Emission', 0, None, Color=i.outputs[0], Strength=.85), o_.inputs[0]); D = 26.; xs, zs = HALF * D * 1.04, None; o = mesh([(-xs, D, up(1.02, D)), (xs, D, up(1.02, D)), (xs, D, up(-.02, D)), (-xs, D, up(-.02, D))], [(0, 1, 2, 3)], m); q = o.data.uv_layers.new(name='uv'); [setattr(q.data[k_], 'uv', c) for k_, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; o.visible_diffuse = o.visible_shadow = False
-    st, n, b = desk.principled('stone'); p = n.node('TexCoord', 3); f = n.noise(p, 5., 7, .68, .4); n.put(b.inputs['Base Color'], n.mix(f, '#6a5247', '#b89a84')); b.inputs['Roughness'].default_value = .92; desk.bump(n, b, f, .03); d = 4.4
+        if sd == 11: C = castle(C, L)
+    C = blur(C, (1.1, 1.1, 0)); g = random.Random(5)
+    for _ in range(30): cx, cy = (g.choice((g.gauss(.90, .035), g.gauss(.09, .035), g.uniform(0, 1))), g.uniform(.262, .34)); q = np.clip(1.25 - np.hypot(x[:1] - cx * w, y[:, :1] - cy * h) / g.uniform(3.5, 6.5), 0, 1)[..., None]; C = C + L('#ffb668') * np.minimum(q, .8) * g.uniform(.5, 1.6)
+    m = bpy.data.materials.new('far'); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); i = n.N.new('ShaderNodeTexImage'); i.image = as_image('far', C); o_ = n.N.new('ShaderNodeOutputMaterial'); n.L.new(n.node('Emission', 0, None, Color=i.outputs[0], Strength=1.05), o_.inputs[0]); D = 26.; xs, zs = HALF * D * 1.04, None; o = mesh([(-xs, D, up(1.02, D)), (xs, D, up(1.02, D)), (xs, D, up(-.02, D)), (-xs, D, up(-.02, D))], [(0, 1, 2, 3)], m); q = o.data.uv_layers.new(name='uv'); [setattr(q.data[k_], 'uv', c) for k_, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; o.visible_diffuse = o.visible_shadow = False
+    st, n, b = desk.principled('stone'); p = n.node('TexCoord', 3); f = n.noise(p, 5., 7, .68, .4); n.put(b.inputs['Base Color'], n.mix(n.noise(p, 9., 7, .72, .6), '#5d463c', '#b39179')); b.inputs['Roughness'].default_value = .92; f2 = n.noise(p, 38., 6, .7); desk.bump(n, b, n.math('ADD', n.math('MULTIPLY', f, .35), n.math('MULTIPLY', f2, .35)), .010); d = 4.4
     for k_ in range(-6, 7):                                            # merlons: tall, pointed, with a slit
-        cx = k_ * .30 + .06; hw, z0, z1 = .112, .52, .745; P = [(-hw, z0), (hw, z0), (hw, z1 - .11), (hw * .93, z1 - .070), (hw * .70, z1 - .030), (hw * .36, z1 + .002), (0, z1 + .045), (-hw * .36, z1 + .002), (-hw * .70, z1 - .030), (-hw * .93, z1 - .070), (-hw, z1 - .11)]; V = [(cx + X_, d, Z_) for X_, Z_ in P] + [(cx + X_, d + .16, Z_) for X_, Z_ in P]; N_ = len(P); mesh(V, [tuple(range(N_)), *[(q_, q_ + N_, (q_ + 1) % N_ + N_, (q_ + 1) % N_) for q_ in range(N_)]], st, smooth=False)
+        cx = k_ * .30 + .06; hw, z0, z1 = .112, .50, .69; P = [(-hw, z0), (hw, z0), (hw, z1 - .11), (hw * .93, z1 - .070), (hw * .70, z1 - .030), (hw * .36, z1 + .002), (0, z1 + .045), (-hw * .36, z1 + .002), (-hw * .70, z1 - .030), (-hw * .93, z1 - .070), (-hw, z1 - .11)]; V = [(cx + X_, d, Z_) for X_, Z_ in P] + [(cx + X_, d + .16, Z_) for X_, Z_ in P]; N_ = len(P); mesh(V, [tuple(range(N_)), *[(q_, q_ + N_, (q_ + 1) % N_ + N_, (q_ + 1) % N_) for q_ in range(N_)]], st, smooth=False)
     box(6.4, .22, 1.1, (0, d + .1, -.03), st); box(6.4, .30, .035, (0, d + .08, .525), st)
     ve = cloth_mat('velvet', '#4a0f12')
     for sx in (-1, 1):                                                 # curtains
@@ -538,10 +552,12 @@ def close(b):
 
 
 if __name__ == '__main__':
-    s = grand(W, H, int(os.environ.get('SAMPLES', 48))); eye((0, 0, EYE), HALF, 1 - LOW, W, H); light(1. if WHAT in ('rough', 'page') else 1.35)
-    if WHAT == 'rough': rough()
-    else:
-        for k in (ALL if WHAT == 'page' else WHAT.split('+')): THINGS[k][0](); print(k, 'built', flush=True)
-        '+' in WHAT or WHAT == 'page' or close(tuple(float(v) for v in sys.argv[3].split(',')) if len(sys.argv) > 3 else THINGS[WHAT][1]); import desk; WHAT in ('page', 'wood') or box(3.2, 1.7, .04, (0, 2.2, -.020), desk.principled('under')[0]); desk.principled('under'); setattr(bpy.data.materials['under'].node_tree.nodes['Principled BSDF'].inputs['Base Color'], 'default_value', lin4('#20140d'))
-    if WHAT == 'page': c = s.camera.data; c.dof.use_dof = True; c.dof.focus_distance = 1.93; c.dof.aperture_fstop = c.lens / 1000 / (2 * .0034); areas()
+    s = grand(W, H, int(os.environ.get('SAMPLES', 48))); eye((0, 0, EYE), HALF, 1 - LOW, W, H); whole = WHAT in ('page', 'glow', 'flames'); light(1. if whole else 1.35)
+    if True:
+        for k in (('lamp',) if WHAT == 'flames' else ALL if whole else WHAT.split('+')): THINGS[k][0](); print(k, 'built', flush=True)
+        '+' in WHAT or whole or close(tuple(float(v) for v in sys.argv[3].split(',')) if len(sys.argv) > 3 else THINGS[WHAT][1]); import desk; whole or WHAT == 'wood' or box(3.2, 1.7, .04, (0, 2.2, -.020), desk.principled('under')[0]); desk.principled('under'); setattr(bpy.data.materials['under'].node_tree.nodes['Principled BSDF'].inputs['Base Color'], 'default_value', lin4('#20140d'))
+    if whole: c = s.camera.data; c.dof.use_dof = True; c.dof.focus_distance = 1.93; c.dof.aperture_fstop = c.lens / 1000 / (2 * .0034); areas()
+    if WHAT == 'page' and not os.environ.get('LIT'): [setattr(o, 'visible_camera', False) for o, *_ in FLAMES if o.name[:4] != 'glow']
+    if WHAT == 'glow': s.world.node_tree.nodes['Background'].inputs[1].default_value = 0.; [setattr(o, 'hide_render', True) for o in s.objects if o.type == 'LIGHT' and o.data.type != 'POINT']; bpy.data.materials['far'].node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.; [setattr(o, 'visible_camera', False) for o, *_ in FLAMES if o.name[:4] != 'glow']
+    if WHAT == 'flames': flicker(s); sys.exit()
     snap(os.path.join(OUT, os.environ.get('NAME', WHAT) + '.png')); [os.remove(f) for f in TEMP]
