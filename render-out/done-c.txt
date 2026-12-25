@@ -522,3 +522,4 @@ mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magad
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:7
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:5
+mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:4
