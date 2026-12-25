@@ -91,7 +91,7 @@ export class UI {
 
   toast(text, kind = '', stay = 3200, at = null) {
     const box = this.el.toasts;
-    if (box.lastChild && box.lastChild.textContent === text) return;
+    if (box.lastChild && box.lastChild.textContent === text) { if (!at) return; box.lastChild.remove(); } // the same words about another place
     const d = document.createElement('div');
     d.className = 'toast ' + kind;
     d.textContent = text;
@@ -299,7 +299,7 @@ export class UI {
       for (const t of [...(innerHeight < 521 || innerWidth < 561 ? [] : Object.keys(jobs)), ...Object.keys(UNITS)]) { // on a phone only the soldiers; those without work have a button of their own
         if (!count[t]) continue;
         const job = jobs[t]; vals['n' + t] = count[t];
-        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}" aria-label="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}">` +
+        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}" aria-label="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}">` +
           (job && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
       }
     }
@@ -320,7 +320,7 @@ export class UI {
       const by = {};
       for (const e of sel) by[e.type] = (by[e.type] || 0) + 1;
       html = `<div class="group">` + Object.entries(by).map(([t, n]) =>
-        `<button class="chip" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}">${pic(first.kind, t)}<b>${n}</b></button>`).join('') +
+        `<button class="chip${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}">${pic(first.kind, t)}<b>${n}</b></button>`).join('') +
         `</div><p class="muted">${sel.length} selected</p>`;
     } else {
       const e = first, d = e.def;

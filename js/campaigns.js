@@ -13,6 +13,9 @@ export const CAMPAIGNS = [
   { id: 'ashoka', legend: 'Ashoka', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:guardsman', chapters: [
     { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
   ] },
+  { id: 'pulakeshin', legend: 'Pulakeshin', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
+    { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
+  ] },
   { id: 'naiki', legend: 'Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:warelephant', chapters: [
     { id: 'kasahrada', title: 'Kasahrada', place: 'Mount Abu', year: '1178 CE' },
   ] },
@@ -36,6 +39,10 @@ export const CAMPAIGNS = [
 if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'shivaji', legend: 'Shivaji', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:swordsman', chapters: [
   { id: 'purandar', title: 'Purandar', place: 'Maharashtra', year: '1648', part: 'The Hills' },
   { id: 'pratapgad', title: 'Pratapgad', place: 'Maharashtra', year: '10 November 1659' },
+  { id: 'kolhapur', title: 'Kolhapur', place: 'Maharashtra', year: '28 December 1659' },
+  { id: 'panhala', title: 'Out of Panhala', place: 'Maharashtra', year: 'summer 1660' },
+  { id: 'pavankhind', title: 'The Pass', place: 'Maharashtra', year: 'summer 1660' },
+  { id: 'chakan', title: 'Chakan', place: 'Maharashtra', year: 'June to August 1660' },
 ] });
 
 // where a battle stands: { campaign, n, chapter }, or null

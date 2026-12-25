@@ -51,11 +51,12 @@ GEAR['bajiprabhu'] = dict(skin='#94582f', torso='quilt', coat=('#c98a2e', '#7a3a
                       beard=None, tache='droop', grey=True, hat='pagri', plain=True, cloth=TEAM, trim=GLD, shins='greave', torque=True, baldric=True, dagger=True)      # about forty-five, a broad man, grey in the moustache
 GEAR['rustamzaman'] = dict(skin='#b57c4c', torso='mail', mail=pe.MAIL, sleeve=edged('#1f5a4a', (.012, GLD)), long=edged('#1f5a4a', (.016, GLD)), dhoti=edged('#1f5a4a', (.014, GLD), (.018, CRM), (.008, GLD)), nopleat=True, hem=.275,
                       beard='full', tache='up', hat='helmet', metal='#b4bdc0', spire=True, trim=GLD, shins='boot', boot=('#5a2a18', GLD, CRM), baldric=True, dagger=True)
-GEAR['fazlkhan'] = dict(skin='#b98052', torso='mail', mail=pe.MAILG, sleeve=edged('#6a2348', (.012, GLD)), long=edged('#6a2348', (.016, GLD)), dhoti=edged('#6a2348', (.014, GLD), (.010, CRM)), nopleat=True, hem=.275,
+GEAR['fazlkhan'] = dict(skin='#b98052', torso='mail', mail=pe.MAILG, sleeve=edged('#1f3a70', (.012, GLD)), long=edged('#1f3a70', (.016, GLD)), dhoti=edged('#1f3a70', (.014, GLD), (.010, CRM)), nopleat=True, hem=.275,
                       beard='short', tache='up', hat='pagri', cloth=TEAM, trim=GLD, shins='boot', boot=('#33201a', GLD, CRM), baldric=True, dagger=True)
+SPARED = ('shivaji', 'shivajirides', 'bajiprabhu', 'rustamzaman', 'fazlkhan')      # struck down, Shivaji is carried off, and the others flee or fall back: nobody sees them dying, so there are no such pictures
 KIN = dict(bajiprabhu='swordsman', rustamzaman='savar', fazlkhan='savar', mavala='swordsman', shivaji='swordsman', marathahorse='savar', shivajirides='rajput')      # whose movements they share
 for k, v in KIN.items():
-    pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = pe.SETS[v]
+    pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
     for table in (pe.TIMES, pe.TWIN):
         if v in table: table[k] = table[v]
 pe.OWN = (*pe.OWN, *KIN); X.MOUNTED = (*X.MOUNTED, *HORSE); mo.Mounted.STIRRUPS = (*mo.Mounted.STIRRUPS, *HORSE[:-1]); mh.WHO = (*mh.WHO, *HORSE[:-1]); X.SIZE = SIZES.get(WHO_, .74)
@@ -73,8 +74,8 @@ pe.KIN['bearer'] = 'villager'; pe.OWN = (*pe.OWN, 'bearer'); pe.SETS['litter'] =
 class Litter:
     def __init__(self):
         self.men = [pe.soldier('bearer', True) for _ in (0, 1)]; self.root = joint(); g = self.box = joint(self.root); K, W, M = horse.Kit(), horse.Kit(), horse.Kit(); D = horse.DYE; red = C('#7a2a1c')
-        W.tube([(-1.12, 0, .02), (-.55, 0, .02), (-.30, 0, .075), (0, 0, .095), (.30, 0, .075), (.55, 0, .02), (1.12, 0, .02)], .032, C('#8a5a30'), 9)      # the pole, bent up over the box
-        for x in (-1.12, 1.12): M.ball((x, 0, .02), .042, D['gold'], 9)
+        W.tube([(-1.12, 0, .02), (-.55, 0, .02), (-.30, 0, .075), (0, 0, .095), (.30, 0, .075), (.55, 0, .02), (1.30, 0, .02)], .032, C('#8a5a30'), 9)      # the pole, bent up over the box
+        for x in (-1.12, 1.30): M.ball((x, 0, .02), .042, D['gold'], 9)
         for x in (-.60, .60): M.lathe((x - .02, 0, .02), (1, 0, 0), [(0, .040, D['gold']), (.04, .040, D['gold'])], 10)
         L, B, z0, z1 = .43, .25, -.72, -.14
         def wall(p, q, n):      # hanging cloth in folds from the roof to the floor, a border below
@@ -90,12 +91,14 @@ class Litter:
             for i in range(4): W.tube([(c[i][0], c[i][1], z), (c[(i + 1) % 4][0], c[(i + 1) % 4][1], z)], .024, red, 7)
         rows, cols = [], []      # the roof: a low vault of waxed cloth
         for j in range(9):
-            a = math.pi * j / 8; rows.append([Vector((x, -(B + .05) * math.cos(a), z1 + .015 + .125 * math.sin(a) ** .8 * (1 - .35 * abs(x / L) ** 4))) for x in np.linspace(-L - .05, L + .05, 15)]); cols.append([(D['gold'] if i in (0, 14) or j in (0, 8) else C('#c7a468') * (1 if i % 2 else .90)) for i in range(15)])
+            a = math.pi * j / 8; rows.append([Vector((x, -(B + .05) * math.cos(a), z1 + .015 + .125 * math.sin(a) ** .8 * (1 - .35 * abs(x / L) ** 4))) for x in np.linspace(-L - .05, L + .05, 15)]); cols.append([(C('#6e4322') if i in (0, 14) or j in (0, 8) else C('#a08352') * (1 if i % 2 else .86)) for i in range(15)])
         K.rows(rows, cols, closed=False)
+        for i in (0, 14): e = [q[i] for q in rows]; K.rows([e, [Vector((q.x, q.y, z1)) for q in e]], [C('#8a6a3c')] * 2, closed=False)      # gable ends
+        K.rows([[Vector((-L, -B, z0)), Vector((-L, B, z0))], [Vector((L, -B, z0)), Vector((L, B, z0))]], [red] * 2, closed=False)      # floor
         for x in (-.32, .32): W.tube([(x, 0, .07), (x, 0, z1 + .10)], .014, red, 6)
         for s in (1, -1): W.tube([(s * .40, 0, .055), (s * L, -B, z1)], .009, C('#c9b48c'), 5); W.tube([(s * .40, 0, .055), (s * L, B, z1)], .009, C('#c9b48c'), 5)
-        K.make(horse.CLOTH, g); W.make(horse.TIMBER, g); M.make(horse.METAL, g)
-        l = self.lamp = joint(g, (1.02, 0, 0)); N = horse.Kit(); N.tube([(0, 0, 0), (0, 0, -.12)], .006, C('#3a2a1c'), 5); N.lathe((0, 0, -.12), (0, 0, -1), [(0, .012, D['gold']), (.03, .048, D['gold']), (.035, .040, D['gold'])], 10); N.lathe((0, 0, -.255), (0, 0, -1), [(0, .042, D['gold']), (.02, .048, D['gold']), (.021, .001, D['gold'])], 10); N.make(horse.METAL, l)
+        for o in (K.make(horse.CLOTH, g), W.make(horse.TIMBER, g), M.make(horse.METAL, g)): o['earth'] = 1      # it hangs clear of the ground: no dark marks of contact below it
+        l = self.lamp = joint(g, (1.22, 0, 0)); N = horse.Kit(); N.tube([(0, 0, 0), (0, 0, -.12)], .006, C('#3a2a1c'), 5); N.lathe((0, 0, -.12), (0, 0, -1), [(0, .012, D['gold']), (.03, .048, D['gold']), (.035, .040, D['gold'])], 10); N.lathe((0, 0, -.255), (0, 0, -1), [(0, .042, D['gold']), (.02, .048, D['gold']), (.021, .001, D['gold'])], 10); N.make(horse.METAL, l)
         ball(.044, gu.glow('#ffb040', 2.2), l, (0, 0, -.20), (1, 1, 1.25), seg=10); self.walk = pe.walk(8)
 
     def pose(self, anim, i, n, d):
@@ -109,6 +112,14 @@ class Litter:
 
 
 if WHO_ == 'litter': X.Mounted = lambda kind: Litter()
+
+
+def calm(path):
+    """So low and wide a box shuts out much of the sky: that faint grey round its shadow comes out ragged. Keep the shadow, drop the grey."""
+    from PIL import ImageFilter
+    z = dict(np.load(path))
+    for v in z.values(): h = v[..., 4]; q = np.array(Image.fromarray((np.clip(h, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)), np.float32) / 255; v[..., 4] = np.where(h > 1.2, h, np.clip((q - .28) / .30, 0, 1))
+    np.savez_compressed(path, **z)
 
 
 def firangi(rich=False):
@@ -192,7 +203,7 @@ def dhal(g, r, back=False):
     for k in range(4): a = R(45 + 90 * k); ball(.016, gold, g, put(r * .42 * math.cos(a), .042, r * .42 * math.sin(a)), seg=8)
 
 
-def skirt(J, p, d, anim, i, item, look=coat(12)):
+def skirt(J, p, d, anim, i, item, look=chintz(10)):
     """The long skirt of his coat, from the sash to the middle of the calf: one cloth round both legs, laid anew in every picture."""
     old = J.pop('skirt', None)
     if old: bpy.data.objects.remove(old)
@@ -202,9 +213,9 @@ def skirt(J, p, d, anim, i, item, look=coat(12)):
     left, ahead = (J['pel'].matrix_world.to_3x3() @ Vector(a) for a in ((0, 1, 0), (1, 0, 0)))
     for j in range(m + 1):
         t = j / m * k; q = min(int(t), k - 1); a, b = (l[q].lerp(l[q + 1], t - q) for l in path); mid = (a + b) / 2; down = ((path[0][q + 1] - path[0][q]) + (path[1][q + 1] - path[1][q])).normalized(); u = a - b; half = u.length / 2
-        u = (left * .12 + u); u = (u - down * u.dot(down)).normalized(); w = down.cross(u).normalized(); w = w if w.dot(ahead) > 0 else -w; f = j / m; length += (mid - before).length if before else 0; before = mid; rad = (.072 + .042 * f) * SCALE
+        u = (left * .12 + u); u = (u - down * u.dot(down)).normalized(); w = down.cross(u).normalized(); w = w if w.dot(ahead) > 0 else -w; f = j / m; length += (mid - before).length if before else 0; before = mid; rad = (.072 + .042 * f) * pe.SCALE
         for s in range(n):
-            g = 2 * math.pi * s / n; fold = math.sin(9 * g + 2.2 * f); e = 1 + .10 * f * fold; v.append(mid + u * (half + rad * .95) * math.cos(g) * e + w * rad * (1.10 + .15 * f) * math.sin(g) * e); c.append(C(look(s / n, length) if j < m - 2 else GLD if j < m else '#8a3a24') * (1 - .30 * f * (.5 - .5 * fold)))
+            g = 2 * math.pi * s / n; fold = math.sin(9 * g + 2.2 * f); e = 1 + .10 * f * fold; v.append(mid + u * (half + rad * .95) * math.cos(g) * e + w * rad * (1.10 + .15 * f) * math.sin(g) * e); c.append((np.array(look(s / n, length)) if j < m - 2 else C(GLD) if j < m else C('#8a3a24')) * (1 - .30 * f * (.5 - .5 * fold)))
     inv = J['root'].matrix_world.inverted(); J['skirt'] = mesh([inv @ a for a in v], [(j * n + s, j * n + (s + 1) % n, (j + 1) * n + (s + 1) % n, (j + 1) * n + s) for j in range(m) for s in range(n)], mat('#ffffff', .9, vcol=True), J['root'], cols=c)
 
 
@@ -216,7 +227,7 @@ def dress(J, role, sp, pel, hd):
         dhal(J['shield'], .150)
     if role == 'bajiprabhu':      # no shield: a second sword
         for o in list(J['shield'].children): bpy.data.objects.remove(o)
-        g = firangi()(J['handL']); g.rotation_euler = (0, 0, R(18))
+        g = firangi()(J['handL']); g.rotation_euler = (0, R(42), R(20))
     if role in ('marathahorse', 'rustamzaman', 'fazlkhan'):
         s = joint(sp, (-.100, .010, .120)); s.rotation_euler = (0, R(-4), 0); dhal(s, .145, True)
         g = J['scabbard'] = joint(pel, (.050, .128, .010)); g.rotation_euler = (0, R(-32), R(6)); q = gu._curve(-.02, .43, -1)
@@ -256,10 +267,11 @@ if __name__ == '__main__':
     if LOOK: look()
     elif SHEET:
         X.assemble(WHO_)
+        if WHO_ in SPARED: manifest(lambda m: m['units'][WHO_]['anims'].update(die=m['units'][WHO_]['anims']['hurt']))      # should the game ever ask for it, they only reel
         if WHO_ == 'litter': manifest(lambda m: m['units']['litter']['anims'].update(attack=[0, 1], die=[0, 1]))      # it never fights and is never struck: should the game ask, it stands
     else:
         if len(JOB) > 2:
             at = {}; [at.setdefault(f[0], n) for n, f in enumerate(pe.frames_of(WHO_))]
             os.environ['FR'] = JOB[2] if JOB[2] != 'test' else ','.join(str(n) for n in ((at['idle'], at['walk'] + 2, at['attack'] + 2, at['attack'] + 4) if WHO_ in FOOT else (0, 3, 6) if WHO_ == 'litter' else (at['guard'], at['walk'] + 2, at['attack'] + 4)))
-        X.render_dir(WHO_, int(JOB[1])); print('done', sys.argv[1], ':'.join(JOB))
+        X.render_dir(WHO_, int(JOB[1])); WHO_ == 'litter' and calm(os.path.join(OUT, 'litter_%s.npz' % JOB[1])); print('done', sys.argv[1], ':'.join(JOB))
     if os.path.exists(X.TMP): os.remove(X.TMP)

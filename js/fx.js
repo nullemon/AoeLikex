@@ -56,3 +56,12 @@ export function burst(ctx, x, y, r, p, seed) {
 
 // One puff of dust carried along by the wind (js/weather.js). i: which picture of its life.
 export function dust(ctx, x, y, i, alpha, size) { frame(ctx, 'dustA', i, x, y, alpha, size); }
+
+// The dust of an army on the march, seen from far: it wells up from a stretch of road and drifts off with the wind. big: 0..1; from the side of the picture where it stands, a smaller one.
+export function plume(ctx, x, y, big, t, seed, size = 1) {
+  const s = sheets.dustA; if (!s) return;
+  for (let k = 0; k < 26; k++) {
+    const u = (t * 0.16 + k * 0.6180) % 1, side = Math.sin(k * 2.4 + seed) * 105 * (0.55 + 0.45 * u);
+    frame(ctx, 'dustA', 2 + u * (s.n - 4), x + (side + u * 22) * size, y + (Math.cos(k * 1.7) * 9 - u * 74 * (0.5 + 0.5 * big)) * size, big * Math.min(1, u * 6, (1 - u) * 2.2), (1.5 + u * 2.1) * size);
+  }
+}

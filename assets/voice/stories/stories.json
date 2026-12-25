@@ -181,6 +181,104 @@
   ],
   "key": "7adc3408791c"
  },
+ "gogunda_story": {
+  "s": 30.53,
+  "at": [
+   0.04,
+   6.2,
+   11.74,
+   13.74,
+   19.36,
+   23.54,
+   26.11
+  ],
+  "say": [
+   "The field is lost, and strangers sit in your house at Gogunda.",
+   "They have put barricades across the streets, for fear that you will come by night.",
+   "Let them wait.",
+   "There is little grain in the town, and every sack must come over the hills.",
+   "You know each path, and the Bhils know each tree.",
+   "Do not attack the town.",
+   "Take the roads away from it, and the army will have to leave."
+  ],
+  "key": "232ce2796d74"
+ },
+ "gogunda_truth": {
+  "s": 52.99,
+  "at": [
+   0.04,
+   4.72,
+   10.85,
+   19.6,
+   25.79,
+   34.89,
+   41.1,
+   49.73
+  ],
+  "say": [
+   "What happened in the summer of fifteen seventy-six.",
+   "Man Singh took Gogunda within a week of the battle at Haldighati.",
+   "His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe.",
+   "So we are told by later writers, who quote Badayuni, a man of that army.",
+   "It soon left, and Pratap returned; the usual date is July fifteen seventy-six, but it is poorly recorded.",
+   "In October Akbar set out for Mewar himself with a much larger army.",
+   "Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and Pratap went deeper into the hills.",
+   "From now on he avoided big battles."
+  ],
+  "key": "537f7a1ba545"
+ },
+ "gudapura_story": {
+  "s": 34.86,
+  "at": [
+   0.04,
+   3.98,
+   10.32,
+   16.42,
+   21.5,
+   24.98,
+   28.26,
+   31.41
+  ],
+  "say": [
+   "You are Prithviraj, about fourteen years old.",
+   "You have been king since you were eleven, but your mother and her ministers ruled for you.",
+   "Now you rule alone, and your cousin Nagarjuna wants to see whether you can.",
+   "He has taken the fort of Gudapura and calls himself lord there.",
+   "Three commanders have come with their men.",
+   "They look at you more than at the fort.",
+   "Stay near them, and they will fight.",
+   "Win their trust, and they will follow you anywhere."
+  ],
+  "key": "ffbd39405321"
+ },
+ "gudapura_truth": {
+  "s": 53.99,
+  "at": [
+   0.04,
+   3.6,
+   6.49,
+   15.1,
+   19.16,
+   24.41,
+   32.47,
+   38.62,
+   43.51,
+   48.97
+  ],
+  "say": [
+   "What happened about eleven eighty.",
+   "Prithviraj took the fort.",
+   "His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured.",
+   "Devabhata, who held on, lost.",
+   "The only account is a poem written at Prithviraj's own court.",
+   "It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer.",
+   "Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign.",
+   "That they were here, and had to be won over, is our idea.",
+   "Nobody knows for certain where Gudapura lay; some think of Gurgaon.",
+   "So the first deed we know of him was a war inside his own family."
+  ],
+  "key": "885044fc1c83"
+ },
  "haldighati_1": {
   "s": 38.4,
   "at": [
@@ -458,5 +556,263 @@
    "Some years later, most say in fifteen eighty-three, Kumbhalgarh was Pratap's again."
   ],
   "key": "fa6287b45d0b"
+ },
+ "lasthunt_story": {
+  "s": 36.5,
+  "at": [
+   0.04,
+   8.16,
+   14.83,
+   22.93,
+   28.94,
+   33.33
+  ],
+  "say": [
+   "Once more an army comes for you, and once more a Rajput leads it: Jagannath Kachhwaha of Amber.",
+   "He has three columns and good guides, and Udaipur and Gogunda are in Mughal hands.",
+   "You have a camp in the hills between there and Chavand, some families who trust you, and the art of not being there.",
+   "Light your fires, gather your grain, and move before the smoke betrays you.",
+   "If he goes home without you, nobody else will be sent.",
+   "Then both towns can be yours again."
+  ],
+  "key": "6924d8e7db0d"
+ },
+ "lasthunt_truth": {
+  "s": 84.95,
+  "at": [
+   0.04,
+   5.25,
+   15.54,
+   18.24,
+   26.88,
+   37.11,
+   47.11,
+   54.7,
+   59.48,
+   69.57,
+   80.12
+  ],
+  "say": [
+   "What happened from fifteen eighty-four to fifteen eighty-six.",
+   "Akbar sent Jagannath Kachhwaha of Amber against Mewar; most books say in fifteen eighty-four, some in fifteen eighty-five.",
+   "He did not catch Pratap.",
+   "Later writers of Mewar even speak of a victory, but we found no account from the time of how the search went.",
+   "From fifteen eighty-five Akbar lived in Lahore and looked to the north-west, and no other great army came in Pratap's lifetime.",
+   "He took back Udaipur, Gogunda, Mohi, Mandal and many smaller posts; one count is thirty-six, another eighty-six.",
+   "He ruled from Chavand in the southern hills, and painters worked there, one of them called Nasiruddin.",
+   "Chittor and Mandalgarh he never regained.",
+   "He died on the nineteenth of January fifteen ninety-seven, as is reported after an injury while hunting.",
+   "His son Amar Singh fought on until sixteen fifteen and then made peace, on terms that spared the Ranas from standing at court.",
+   "So in the end Mewar did yield, but not in Pratap's time."
+  ],
+  "key": "ee435b03ef10"
+ },
+ "mahoba_story": {
+  "s": 45.38,
+  "at": [
+   0.04,
+   6.07,
+   8.81,
+   11.79,
+   15.14,
+   20.36,
+   24.61,
+   30.82,
+   34.83,
+   40.32
+  ],
+  "say": [
+   "To the south-east lies the land of the Chandela kings, rich and old.",
+   "Its king is Paramardi.",
+   "You want him to know your name.",
+   "This is not a war to keep land.",
+   "It is a raid, and a raid is won only when you are home again.",
+   "Before you lies Mahoba, between its great lakes.",
+   "The singers will remember two brothers, Alha and Udal, who stood in your way.",
+   "Your men are tired and hungry from the march.",
+   "There are two roads round the hill and the wood, with two villages on each.",
+   "What you do to them on the way in, they will remember on the way back."
+  ],
+  "key": "b19f3f75bda4"
+ },
+ "mahoba_truth": {
+  "s": 67.34,
+  "at": [
+   0.04,
+   5.09,
+   11.61,
+   17.67,
+   20.23,
+   26.64,
+   35.66,
+   39.22,
+   46.54,
+   55.43,
+   60.22
+  ],
+  "say": [
+   "What happened in eleven eighty-two or eleven eighty-three.",
+   "Prithviraj's inscriptions at Madanpur say that he laid the Chandela land waste.",
+   "That means villages, not only armies, and it was worse than in our game.",
+   "He did not keep the land.",
+   "Paramardi was still king ten years after Prithviraj was dead.",
+   "Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them.",
+   "In the ballad Udal dies in this war.",
+   "The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war.",
+   "The villages carry names from Paramardi's inscriptions, but how the raid went, road by road, nobody knows.",
+   "What it certainly did was to make one more neighbour an enemy.",
+   "When the army of Ghor came a few years later, the great kings of the north did not all stand together."
+  ],
+  "key": "5acfc4333c59"
+ },
+ "mohi_story": {
+  "s": 35.26,
+  "at": [
+   0.04,
+   5.1,
+   8.86,
+   15.74,
+   24.16,
+   28.81,
+   32.77
+  ],
+  "say": [
+   "The emperor himself came to look for you, and he did not find you.",
+   "He has gone on, for his empire is large.",
+   "Now the armies that he left in Mewar are called away too, one column after another.",
+   "Three thousand horsemen stay behind at Mohi to guard the plain, under an officer named Mujahid Beg.",
+   "If you strike while the columns are near, they will turn round.",
+   "If you wait too long, Mohi will have walls.",
+   "Choose your hour well."
+  ],
+  "key": "a947f3bcbd18"
+ },
+ "mohi_truth": {
+  "s": 59.4,
+  "at": [
+   0.04,
+   3.22,
+   14.32,
+   18.18,
+   27.68,
+   35.18,
+   40.95,
+   49.15,
+   53.16
+  ],
+  "say": [
+   "What happened at Mohi.",
+   "in October fifteen seventy-six Akbar came to Mewar himself, and on his way he left officers with three thousand horsemen at Mohi.",
+   "While other armies stood near, nothing happened.",
+   "When Man Singh and his colleagues had been withdrawn, Pratap's men attacked, and Mujahid Beg was killed.",
+   "One history of Mewar says that the place was taken in September fifteen seventy-seven.",
+   "We found no second account, and nobody tells how many fell.",
+   "It did not free Mewar: that same autumn Akbar sent Shahbaz Khan, one of his most stubborn generals.",
+   "But the pattern was now clear to both sides.",
+   "The emperor's army could take any place in Mewar, and could not keep it once it left."
+  ],
+  "key": "275a376b839e"
+ },
+ "tarain2_story": {
+  "s": 46.9,
+  "at": [
+   0.04,
+   6.56,
+   12.23,
+   16.42,
+   20.91,
+   23.98,
+   29.1,
+   31.3,
+   35.22,
+   39.35,
+   41.99
+  ],
+  "say": [
+   "Last year you broke him on this field, and he was carried away wounded.",
+   "Now Muizz ad-Din, whom many books call Muhammad of Ghor, is back.",
+   "You wrote to him that he might go home in peace.",
+   "He answered politely that he must first ask his brother.",
+   "So your camp went to sleep.",
+   "Across the dry stream his fires are burning, row beside row.",
+   "It is still dark.",
+   "The first arrows are falling among the tents.",
+   "His riders shoot and turn away, and shoot again.",
+   "They want you to follow.",
+   "Every horse that runs after them is a horse less at noon."
+  ],
+  "key": "7a3a884c581b"
+ },
+ "tarain2_truth": {
+  "s": 78.28,
+  "at": [
+   0.04,
+   3.76,
+   6.85,
+   13.19,
+   23.76,
+   28.12,
+   39.57,
+   42.23,
+   54.69,
+   63.51,
+   71.98
+  ],
+  "say": [
+   "What happened in eleven ninety-two.",
+   "this battle was lost.",
+   "Muizz ad-Din let fires burn in an empty camp and attacked before sunrise.",
+   "His mounted archers shot and gave way until Prithviraj's army was worn out, and in the afternoon fresh armoured horsemen broke it.",
+   "Govind Rai of Delhi was killed.",
+   "Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot.",
+   "He was about twenty-six.",
+   "That he shot Muizz ad-Din with an arrow, blind and guided by a poet's voice, is a legend; Muizz ad-Din lived until twelve oh six.",
+   "The numbers in the old books, three hundred thousand men and one hundred and twenty thousand, are not to be believed.",
+   "Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends.",
+   "Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that."
+  ],
+  "key": "469051f41f7e"
+ },
+ "tarain_story": {
+  "s": 28.45,
+  "at": [
+   0.04,
+   5.43,
+   11.8,
+   21.1,
+   24.82
+  ],
+  "say": [
+   "Horsemen from the hills of Ghor have taken the fort of Tabarhind.",
+   "Their ruler, Muizz ad-Din, asked for submission and was refused.",
+   "You are Prithviraj, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain.",
+   "There is no town here to fall back on.",
+   "Where exactly the field lay is still debated."
+  ],
+  "key": "9f4e85bdfc4b"
+ },
+ "tarain_truth": {
+  "s": 49.15,
+  "at": [
+   0.04,
+   3.76,
+   8.22,
+   22.15,
+   27.19,
+   30.15,
+   34.58,
+   45.33
+  ],
+  "say": [
+   "What happened in eleven ninety-one.",
+   "the Ghurid horsemen were driven back on three sides.",
+   "The chronicler Minhaj writes that their ruler broke two of Govind Rai's teeth with a lance and was badly wounded in the arm by a javelin in return.",
+   "A young soldier led his horse away, or he would have been taken.",
+   "Prithviraj did not pursue.",
+   "He turned to win back the fort of Tabarhind instead.",
+   "A year later Muizz ad-Din came again with a larger army and won on the same field, and the Chauhan kingdom fell.",
+   "No reliable numbers survive from either battle."
+  ],
+  "key": "34ff0a3ae1d6"
  }
 }

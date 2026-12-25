@@ -1,6 +1,6 @@
-"""Rain and what it leaves: drops, splashes, rings, water that falls from eaves and spouts, the sky in puddles, the shadows of clouds.
+"""Rain and what it leaves: drops, splashes, rings, the drops that fall from eaves, the sky in puddles, the shadows of clouds.
 
-    python3 tools/blender/weather.py <outdir> <batch>      drops, splashes, falls, mirror, clouds or damp (half a minute each)
+    python3 tools/blender/weather.py <outdir> <batch>      drops, splashes, rings, beads, mirror, clouds or damp (half a minute each)
     python3 tools/blender/weather.py <outdir> pack         all batches -> assets/sprites/weather.png and weather.json, weather_cloud.png, weather_damp.png
 
 weather.json: name -> list of [x, y, w, h, ax, ay] in sprite pixels (2 to a map pixel). js/weather.js draws them. The wet film on buildings: soak.py.
@@ -45,22 +45,10 @@ def rings():
     batch('rings', [('ring', lambda p, i=i: one(p, i)) for i in range(7)], 64, 40, 7, shadow=False, samples=24, plain='soft')
 
 
-TILE, NF = 64, 8         # water that falls: pictures as high as they repeat, so that they can be set one below the other
-def falls():
-    per = TILE / Z
-    def one(p, kind, i):
-        off = -i / NF * per; w, d = water(), dim()
-        for turn in range(-2, 3):
-            z = off + turn * per; q = random.Random({'drip': 1, 'broken': 2, 'thread': 3, 'spout': 4}[kind]); wob = lambda u: .010 * math.sin(2 * math.pi * u / per) + .006 * math.sin(4 * math.pi * u / per + 1)
-            if kind == 'drip': spindle(p, (0, 0, z + .1), UP, .13, .0145, w); spindle(p, (.004, .004, z + .52), UP, .09, .011, w)
-            elif kind == 'broken':
-                for k in range(5): u = (k + q.uniform(-.32, .32)) / 5 * per; spindle(p, RIGHT * wob(u) + UP * (z + u), UP, q.uniform(.05, .19), q.uniform(.008, .015), w)
-            elif turn == 0:
-                b = .0125 if kind == 'thread' else .026; n = 14; J = range(-2 * n, 3 * n); tube([RIGHT * wob(per * j / n) * (1 if kind == 'thread' else 1.6) + UP * (z + per * j / n) for j in J], [b * (.8 + .35 * math.sin(2 * math.pi * j / n * 2) + .15 * math.sin(2 * math.pi * j / n * 3 + 2)) for j in J], d if kind == 'spout' else w, p, 7)
-            if kind == 'spout':
-                    for k in range(6): u = k / 6 * per; s = RIGHT * (wob(u) * 1.6 + q.uniform(-.030, .030)); spindle(p, s + UP * (z + u) - G * .05, UP, q.uniform(.08, .2), q.uniform(.009, .015), w)
-                    for k in range(3): spindle(p, RIGHT * q.choice((-.055, .05, .062)) + UP * (z + k / 3 * per), UP, .05, .010, w)
-    batch('falls', [(k, lambda p, k=k, i=i: one(p, k, i)) for k in ('drip', 'broken', 'thread', 'spout') for i in range(NF)], 20, TILE, NF * 4, ax=10, ay=40, shadow=False, samples=24, plain='soft')
+def beads():
+    """Single drops from an eave, two to six sprite pixels long: grey water, not white."""
+    def one(p, l, r): spindle(p, (0, 0, 0), UP, l, r, mat('#bccddb', .4))
+    batch('beads', [('bead', lambda p, l=l, r=r: one(p, l, r)) for l, r in ((.030, .0150), (.056, .0140), (.084, .0130))], 16, 24, 3, ax=8, ay=16, shadow=False, samples=32, plain='soft')
 
 
 # ------------------------------------------------------------------ noise that repeats
@@ -115,13 +103,12 @@ def damp():
     a = swirl(512, 256, (6, 5), 21) * .62 + swirl(512, 256, (40, 32), 22) * .38; a = (a - a.min()) / (a.max() - a.min()); Image.fromarray((np.round(a * 31) * 8).astype(np.uint8)).save(os.path.join(OUT, 'damp.png'), optimize=True); print('done damp')
 
 
-BATCHES = dict(drops=drops, splashes=splashes, rings=rings, falls=falls, mirror=mirror, clouds=clouds, damp=damp)
+BATCHES = dict(drops=drops, splashes=splashes, rings=rings, beads=beads, mirror=mirror, clouds=clouds, damp=damp)
 def pack():
     cells = []
-    for b in ('drops', 'splashes', 'rings', 'falls'):
+    for b in ('drops', 'splashes', 'rings', 'beads'):
         im = Image.open(os.path.join(OUT, b + '.batch.png'))
         for k, (n, x, y, w, h, ax, ay) in enumerate(json.load(open(os.path.join(OUT, b + '.batch.json')))):
-            if b == 'falls': x, y, w, h, ax, ay = k * 20, 0, 20, TILE, 10, 0
             cells.append((n, len(cells), im.crop((x, y, x + w, y + h)), ax, ay))
     W = 1024; x = y = row = 0; pos = {}; out = {}
     for n, k, im, _, _ in sorted(cells, key=lambda c: -c[2].height):

@@ -2,7 +2,7 @@
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
-import { REGIONS, regionOf, taleOf, riverFrom } from './regions.js';
+import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
 import { AGES, PLAYERS, LANDS, POP_CAP, costOf, wear } from './data.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
@@ -72,7 +72,12 @@ const app = {
     if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     this.ui.dirty = true;
 
-    this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. ' + (this.game.map.land.open ? `${this.game.map.land.title}: your rival is ${PLAYERS[1].name}.` : 'Kosala lies across the river.'), '', 12000);
+    const land = !saved && !mission && LINES[(this.game.map.land.key || '').replace('~', '')], now = this.game;
+    const begin = () => { if (this.game === now) this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. ' + (this.game.map.land.open ? `Your rival is ${PLAYERS[1].name}.` : 'Kosala lies across the river.'), '', 12000); };
+    this.greet = () => { // called when the land has been painted for the first time: before that nobody could read it
+      if (land) this.ui.toast(land, '', 7000);
+      if (land && innerHeight < 520) setTimeout(begin, 4500); else begin(); // a low screen has room for one message only
+    };
   },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
   dress(mine, foe) {
@@ -134,6 +139,21 @@ const app = {
     this.paused = !this.paused;
     $('screen-menu').hidden = !this.paused; this.showKeys(false);
   },
+  // The first sheep or deer in sight while food is short: once in an open match, unless a villager is at one already.
+  graze(g) {
+    if (this.grazed === g || g.mission || g.time < 8) return;
+    if (g.time > 60 && this.sighted !== g) { this.grazed = g; return; } // a saved match that is well under way
+    this.sighted = g; if (g.players[0].res.food >= 200 || g.time < (this.lookAt || 0) && g.time > this.lookAt - 1) return;
+    this.lookAt = g.time + 1; // once a second is enough
+    const s = g.map.starts[0]; let best = null, bd = 1e9;
+    for (const e of g.ents) if (g.herds.fair(e) && !e.body && e.of !== 1) { // fair: what a villager may take, by the rules of js/herds.js
+      if (g.ents.some((u) => u.owner === 0 && !u.dead && u.order && u.order.id === e.id)) { this.grazed = g; return; }
+      const d = Math.hypot(e.x - s.x, e.y - s.y); if (d < bd && g.visibleAt(e.x, e.y)) { bd = d; best = e; }
+    }
+    if (!best) return;
+    this.grazed = g; const sheep = best.def.family === 'sheep';
+    this.ui.toast(sheep ? 'Sheep: send a villager to bring food' : 'Deer: send a villager to hunt for food', '', 9000, [best.x, best.y]); this.renderer.ping(best.x, best.y, '#f3c95b');
+  },
   // A push for the player who stays at home: once in an open match, after a minute and a half, unless somebody of his has been further out by then.
   nudge(g) {
     if (this.nudged === g || g.mission) return;
@@ -179,7 +199,7 @@ const app = {
         }
         case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
         case 'attacked':
-          if (ev.owner === 0 && g.time - this.lastAlarm > 10) {
+          if (ev.owner === 0 && (g.time - this.lastAlarm > 10 || Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) > 25)) { // silent for ten seconds, unless it is somewhere else
             this.lastAlarm = this.music.alarm = g.time;
             this.trouble = [ev.x, ev.y];
             this.ui.toast(ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
@@ -226,6 +246,7 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
+    if (this.greet) { const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); return; }
     if (!this.paused && !g.over) {
       this.acc += dt * this.speed;
       let steps = 0;
@@ -236,7 +257,7 @@ const app = {
       }
       if (steps >= 4 * this.speed) this.acc = 0;
       this.handleEvents();
-      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g);
+      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.graze(g);
       if (now - this.savedAt > 60000) this.autosave();
       if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }

@@ -5,7 +5,7 @@ import { paintGround, wearGround, groundDensity, raised, rockOf, FLAT } from './
 import { freshImage } from './fresh.js';
 import { drawSurface, drawShore } from './water.js';
 import { flora } from './flora.js';
-import { fire, smoke, burst } from './fx.js';
+import { fire, smoke, burst, plume } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
@@ -325,6 +325,10 @@ export class Renderer {
     ctx.drawImage(this.fog, -2, -2);
     ctx.restore();
 
+    if (game.mission && game.mission.dust) for (const q of game.mission.dust(game)) { // an army on the march, seen by its dust; out of sight it rises at that side of the picture
+      const [sx, sy] = toScreen(q.x, q.y), x = Math.max(left + 70 / z, Math.min(right - 70 / z, sx)), y = Math.max(top + (this.vh < 500 ? 105 : 130) / z, Math.min(bottom - 130 / z - (this.padBottom || 0) / z, sy));
+      plume(ctx, x, y, q.big, game.time, q.x, x === sx && y === sy ? 1.4 : 0.7 / Math.min(1, z));
+    }
     const dark = game.mission && game.mission.night ? game.mission.night(game) : 0;
     if (dark > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = dark * 0.72; ctx.fillStyle = '#36498c'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); ctx.restore(); }
     if (dark > 0 && game.mission.lights) this.lights(ctx, game.mission.lights(game), dark, game.time);
