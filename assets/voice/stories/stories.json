@@ -1,4 +1,56 @@
 {
+ "ahmednagar_murad_story": {
+  "s": 35.69,
+  "at": [
+   0.04,
+   4.41,
+   10.38,
+   15.91,
+   19.39,
+   24.58,
+   27.49,
+   31.95
+  ],
+  "say": [
+   "You are Prince Murad, a son of the emperor Akbar.",
+   "One of the parties in Ahmadnagar called you in, and before you came it was sorry.",
+   "Now the gates are shut, and behind the wall stands Sultana Chand Bibi.",
+   "Your generals do not speak to each other.",
+   "Your grain is short, and three kingdoms are sending an army to help her.",
+   "You cannot starve this fort.",
+   "Dig under the wall, storm the gap, and show her that you mean it.",
+   "And when she offers something, think well before you say no."
+  ],
+  "key": "0f79dc9e4de0"
+ },
+ "ahmednagar_murad_truth": {
+  "s": 54.14,
+  "at": [
+   0.04,
+   3.07,
+   8.84,
+   13.37,
+   20.78,
+   24.8,
+   33.02,
+   35.71,
+   41.24,
+   51.1
+  ],
+  "say": [
+   "What happened at Ahmadnagar.",
+   "the army of Prince Murad reached the fort in December fifteen ninety-five.",
+   "Five mines were dug, and the defenders emptied two.",
+   "On the twentieth of February fifteen ninety-six the third blew down about twenty-five metres of wall.",
+   "The prince had not waited for his other generals.",
+   "The storm failed, and by morning the wall stood two metres high again, because Sultana Chand Bibi stood in the gap.",
+   "Both sides were hungry.",
+   "In the peace the emperor received Berar, and she kept Ahmadnagar.",
+   "A writer of the Deccan tells that men of the general Shahbaz Khan had robbed the people of the town, and that the prince had some of them hanged for it.",
+   "Historians differ about the exact day."
+  ],
+  "key": "d65a15e84f20"
+ },
  "ahmednagar_story": {
   "s": 36.31,
   "at": [
@@ -838,6 +890,58 @@
    "He kept a large part of Malwa."
   ],
   "key": "727579cbda47"
+ },
+ "gogunda_amber_story": {
+  "s": 36.23,
+  "at": [
+   0.04,
+   3.33,
+   9.47,
+   12.4,
+   18.92,
+   23.82,
+   27.05,
+   34.29
+  ],
+  "say": [
+   "You are Man Singh of Amber.",
+   "You have won the field at Haldighati, and you sit in the town of Maharana Pratap.",
+   "It does not feel like winning.",
+   "Your men have put barricades across the streets, because they fear that he will come by night.",
+   "The people have gone to the hills and have taken their grain with them.",
+   "What is left will not last long.",
+   "Meet the carts on the roads, but do not leave the town empty, and do not follow his men into the hills.",
+   "They want you to follow."
+  ],
+  "key": "78096b0c74ba"
+ },
+ "gogunda_amber_truth": {
+  "s": 57.87,
+  "at": [
+   0.04,
+   3.99,
+   9.33,
+   17.42,
+   23.43,
+   33.29,
+   39.53,
+   43.7,
+   49.53,
+   54.83
+  ],
+  "say": [
+   "What happened in the summer of fifteen seventy-six.",
+   "Man Singh took Gogunda within a week of the battle at Haldighati.",
+   "His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe.",
+   "So we are told by later writers, who quote Badayuni, a man of that army.",
+   "The army soon left, and Maharana Pratap came back; the usual date is July fifteen seventy-six, but it is poorly recorded.",
+   "Akbar was not pleased with Man Singh, and for a time he was not welcome at court.",
+   "How long that lasted, nobody knows for certain.",
+   "In October Akbar set out for Mewar himself, with a much larger army.",
+   "The fights for the carts in this chapter are our own idea of those weeks.",
+   "No chronicle describes them one by one."
+  ],
+  "key": "c3acc4459fb3"
  },
  "gogunda_story": {
   "s": 29.18,
@@ -2856,6 +2960,62 @@
    "A Maratha book written more than a hundred and fifty years later says that it was because of his son."
   ],
   "key": "e5c375d0e2fd"
+ },
+ "ranthambore_akbar_story": {
+  "s": 41.64,
+  "at": [
+   0.04,
+   5.73,
+   12.65,
+   15.89,
+   21.95,
+   25.2,
+   31.34,
+   34.38,
+   36.41
+  ],
+  "say": [
+   "You are Akbar, twenty-six years old, and emperor since you were thirteen.",
+   "A year ago you took Chittor, and thousands of country people were killed there by your order.",
+   "On this rock everybody knows it.",
+   "Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds.",
+   "Nobody climbs these walls.",
+   "But across the gorge lies the hill of Ran, and from there guns can look into the fort.",
+   "There is no road up that hill.",
+   "Make one.",
+   "And if Rao Surjan wants to talk, remember Chittor, and let it end differently."
+  ],
+  "key": "65fc6a4b84ff"
+ },
+ "ranthambore_akbar_truth": {
+  "s": 61.45,
+  "at": [
+   0.04,
+   3.07,
+   10.49,
+   16.12,
+   18.75,
+   28.32,
+   39.4,
+   42.54,
+   46.66,
+   53.77,
+   58.52
+  ],
+  "say": [
+   "What happened at Ranthambore.",
+   "Akbar lay before the rock from the eighth of February to the twenty-first of March fifteen sixty-nine.",
+   "Covered ways were dug, and guns were brought to the rocks that face the fort.",
+   "No wall was stormed.",
+   "Rao Surjan Hada sent his sons Duda and Bhoj, Akbar received them kindly, and then the Rao came himself and gave up the fort.",
+   "The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example.",
+   "Nobody can prove that list.",
+   "Rao Surjan was sent home to Bundi with honour.",
+   "His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi.",
+   "At Chittor, a year earlier, it had ended in a massacre.",
+   "The riders from the gorge are our idea."
+  ],
+  "key": "73ada958cdbd"
  },
  "ranthambore_story": {
   "s": 37.77,
