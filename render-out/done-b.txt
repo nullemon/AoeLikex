@@ -608,3 +608,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr8_story_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:5
