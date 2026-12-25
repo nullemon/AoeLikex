@@ -1,11 +1,12 @@
 """Buildings in the rain: the wet film on each one, and where the water runs off it. From the finished model itself.
 
     python3 tools/blender/soak.py <outdir> <name>       writes <name>_wet.png (laid over the dry picture of the same size), <name>_wet.json, a view
+    python3 tools/blender/soak.py <outdir> <name> eaves  only <name>_wet.json, much faster
     python3 tools/blender/soak.py <outdir> pack         all of <outdir> -> assets/sprites/wet_<name>.png and assets/sprites/wet.json
 
 The film: dark where stone, thatch and earth have soaked, darkest on what faces the sky; on thatch pale where the wet surface mirrors the sky, on stone never paler than dry.
-wet.json: name -> { w, h, runs: [[x, y, long, much]...] } in sprite pixels from the foot: where water leaves an edge, how far it falls, how much comes there
-(1 drops, 2 a thread, 3 a spout). js/weather.js draws all this. Run it again for a building whose picture has changed.
+wet.json: name -> { w, h, runs: [[x, y, long]...] } in sprite pixels from the foot: places along the eaves where drops leave, and how far they fall.
+js/weather.js draws all this. Run it again for a building whose picture has changed.
 """
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
@@ -47,27 +48,32 @@ def film():
     return m
 
 
-def runs(pz, nz, hit, stone):
-    """Where water leaves an edge: the surface seen just below lies much lower than the edge."""
-    H, W = pz.shape; rng = random.Random(len(WHAT) * 7 + 3); found = []
+def runs(pz, nz, hit):
+    """Where water leaves an edge: the surface seen just below lies much lower than the edge. Many places along every eave, shuffled, so that any part of the list is spread over the building."""
+    H, W = pz.shape; rng = random.Random(len(WHAT) * 7 + 3); at = {}
     top = np.where(hit, pz, 0.)
     for x in range(2, W - 2):
         y = 1
         while y < H - 3:
             z = top[y, x]
-            if hit[y, x] and z > .45 and top[y + 2, x] < z - .30 and (nz[max(0, y - 5):y + 1, x] > .22).any():
+            if hit[y, x] and z > .45 and top[y + 2, x] < z - .11 and (nz[max(0, y - 9):y + 1, x] > .12).any():
                 long = 0                       # the drop falls straight down until it strikes something that stands out below
                 while y + 2 + long < H and long < z * Z and not (hit[y + 2 + long, x] and top[y + 2 + long, x] > z - (long + 2) / Z + .03 and nz[y + 2 + long, x] > .3): long += 1
-                if long > 22: found.append((x, y + 1, long, z))
+                if long > 22: at[x, y + 1] = long
                 y += 6
             y += 1
-    # neighbouring columns with the same edge belong together; take some of them, apart from each other
-    left = found[:]; rng.shuffle(left); out = []; gap = 26 if stone else 13; most = 12 if stone else 22
-    left.sort(key=lambda q: -(q[2] > 40))
-    for x, y, long, z in left:
-        if len(out) >= most: break
-        if all(abs(x - a) > gap or abs(y - b) > 44 for a, b, _, _ in out): out.append((x, y, long, 0))
-    return [(x, y, long, (3 if long > 60 else 2) if stone else (2 if rng.random() < .55 else 1)) for x, y, long, _ in out]
+    eaves, left = [], dict(at)                 # neighbouring columns belong to one eave; what is only a few columns wide is a pole, a finial or a cloth
+    while left:
+        row = [left.popitem()[0]]
+        for x, y in row:
+            for q in [(x + a, y + b) for a in (-2, -1, 1, 2) for b in range(-8, 9)]:
+                if q in left: del left[q]; row.append(q)
+        if max(q[0] for q in row) - min(q[0] for q in row) >= 14: eaves += row
+    rng.shuffle(eaves); out = []
+    for x, y in eaves:
+        if len(out) >= 72: break
+        if all(abs(x - a) > 4 or abs(y - b) > 12 for a, b, _ in out): out.append((x, y, at[x, y]))
+    return sorted(out[:14], key=lambda q: -q[2]) + out[14:]      # the first two may carry a thread in heavy rain: high ones
 
 
 def tone(dry, dark, gl, age):
@@ -104,22 +110,25 @@ def make():
         out = np.zeros((h, w, a.shape[2]), np.float32); b = a[max(0, y0):y0 + h, max(0, x0):x0 + w]; out[max(0, -y0):max(0, -y0) + b.shape[0], max(0, -x0):max(0, -x0) + b.shape[1]] = b; return out
     c = cut(a); hit = (dry[..., 3] > 250) & (c[..., 3] > .5); k = np.maximum(c[..., 3], .01); pz, nz = c[..., 0] / k, c[..., 1] / k
     match = hit.sum() / max(1, (dry[..., 3] > 250).sum()); print('fits its picture', round(float(match), 3))
+    def drips():
+        r = runs(pz, nz, hit & ~team_of(dry[..., :3].astype(float))) if match > .6 else []
+        json.dump({'w': w, 'h': h, 'runs': [[x - e['ax'], y - e['ay'], l] for x, y, l in r]}, open(os.path.join(OUT, WHAT + '_wet.json'), 'w'), separators=(',', ':')); return r
+    if sys.argv[3:] == ['eaves']: return print('done', WHAT, len(drips()))
     m = film(); s.cycles.max_bounces = 1; s.cycles.glossy_bounces = 1; G = cut(expose(m, W, H, int(os.environ.get('SAMPLES', 12)))); shine = G[..., 0]
     solid = dry[..., 3] > 250; L = dry[..., :3] @ np.array([.3, .59, .11]) / 255
     sky = np.clip((nz - .15) / .6, 0, 1); dark = .30 + .20 * sky; gl = (.62 if age == 1 else .85 if age == 2 else 1) * np.clip(shine - .36, 0, 1) * (.35 + .65 * sky) * (.40 + 1.5 * L)      # what is dark in the picture lies in a hollow
     col, al = tone(dry, dark, gl, 2 if WHAT.startswith('gate') else age)
     out = np.zeros((h, w, 4), np.uint8); out[solid, :3] = np.round(col[solid] / 8) * 8; out[solid, 3] = np.round(al[solid] * 255); team = team_of(dry[..., :3].astype(float)) & solid; out[team] = (20, 24, 34, 56)
     im = Image.fromarray(out); save_png(im, os.path.join(OUT, WHAT + '_wet.png'))
-    R_ = runs(pz, nz, hit & ~team_of(dry[..., :3].astype(float)), age > 2 or WHAT.startswith(('gate', 'wonder'))) if match > .6 else []
-    json.dump({'w': w, 'h': h, 'runs': [[x - e['ax'], y - e['ay'], l, q] for x, y, l, q in R_]}, open(os.path.join(OUT, WHAT + '_wet.json'), 'w'), separators=(',', ':'))
+    R_ = drips()
     v = Image.new('RGBA', (w * 2, h), (88, 104, 56, 255)); D = colours(Image.fromarray(dry)); v.alpha_composite(D, (0, 0)); v.alpha_composite(D, (w, 0)); v.alpha_composite(im, (w, 0)); from PIL import ImageDraw; q = ImageDraw.Draw(v)
-    for x, y, l, much in R_: q.line([(w + x, y), (w + x, y + l)], fill=(215, 230, 240, 255) if much > 1 else (150, 190, 220, 255), width=1 + (much == 3))
+    for x, y, long in R_: q.point([(w + x, y + k) for k in range(0, long, 7)], fill=(150, 190, 220, 255))
     v.convert('RGB').save(os.path.join(OUT, WHAT + '_wetview.png')); print('done', WHAT, len(R_), os.path.getsize(os.path.join(OUT, WHAT + '_wet.png')))
 
 
 def pack():
     p = os.path.join(SPR, 'wet.json'); all_ = json.load(open(p)) if os.path.exists(p) else {}
-    for j in sorted(glob.glob(os.path.join(OUT, '*_wet.json'))): n = os.path.basename(j)[:-9]; all_[n] = json.load(open(j)); shutil.copy(j[:-4] + 'png', os.path.join(SPR, 'wet_%s.png' % n))
+    for j in sorted(glob.glob(os.path.join(OUT, '*_wet.json'))): n = os.path.basename(j)[:-9]; all_[n] = json.load(open(j)); os.path.exists(j[:-4] + 'png') and shutil.copy(j[:-4] + 'png', os.path.join(SPR, 'wet_%s.png' % n))
     open(p, 'w').write('{\n' + ',\n'.join('"%s": %s' % (n, json.dumps(all_[n], separators=(',', ':'))) for n in sorted(all_)) + '\n}\n'); print(len(all_), 'buildings')
 
 

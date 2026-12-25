@@ -9,7 +9,7 @@ import { dust } from './fx.js';
 import { Puddles } from './puddles.js';
 import { freshJson, freshImage } from './fresh.js';
 
-const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', PX = 2; // sprite pixels to a map pixel
+const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', PX = 2, GO = 420; // sprite pixels to a map pixel; how fast what falls from a roof gains speed
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), mix = (a, b, u) => a + (b - a) * u;
 const chance = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -204,23 +204,25 @@ export class Weather {
     for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 250) { d[i + 3] = 0; continue; } const L = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, p = i / 4, g = L > 0.45 && (p * 7919 + Math.floor(p / w) * 104729) % 97 === 0; d[i] = g ? L * 200 : 18; d[i + 1] = g ? L * 218 : 22; d[i + 2] = g ? L * 240 : 32; d[i + 3] = L < 0.1 ? 0 : g ? 150 : L > 0.5 ? 128 : 104; }
     x.putImageData(id, 0, 0); this.soft.set(src, c); return c;
   }
-  // Water that runs off a building e: threads and drips from eaves, thicker from the spouts of stone roofs, splashing where it lands.
+  // Water that runs off a building e: from places all along its eaves single small drops, unevenly, half seen, with gaps; in heavy rain a thin broken thread at one or two of them. Never a line from roof to ground.
   shed(ctx, e, f) {
-    if (this.off || this.run < 0.03 || !this.cells || !f) return; const w = this.film(f), R = this.R; if (!w || R.k < 0.35) return;
-    const t = this.still() ? 0 : this.t, after = this.rain < 0.05, zoomed = Math.max(R.cam.zoom < 0.6 ? 2 : 1, Math.round(1 / this.q)), // every house keeps some when there must be fewer
-      C = this.cells, was = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = R.smooth(PX);
-    for (let n = e.id % zoomed; n < w.m.runs.length; n += zoomed) {
-      if (this.shedN++ > 260) break; const [x, y, long, much] = w.m.runs[n], own = chance(e.id, n), go = this.run * 1.5 - own * 0.9 + 0.30 * Math.sin(t * (0.7 + own) + own * 40) - 0.10; if (go <= 0) continue; // each thins, breaks off and comes again in its own time
-      const kind = after || go < 0.14 ? 'drip' : much === 3 ? (go > 0.5 ? 'spout' : 'thread') : much === 2 && go > 0.75 ? 'thread' : go > 0.34 ? 'broken' : 'drip', X = e.sx + x / PX, Y = e.sy + y / PX;
-      if (kind === 'drip') { // single drops, one after the other
-        const T = (0.5 + own * 0.9) * (after ? 1 + (1 - this.run) * 2.5 : 1), u = (t / T + own * 7) % 1 * T, fall = Math.sqrt(long / PX / 330); if (u < fall) { const c = C.drip[0]; ctx.drawImage(this.img, c[0], c[1], c[2], 24, X - 5, Y + 330 * u * u - 6, 10, 12); } else if (u < fall + 0.22) this.put(ctx, 'tick', Math.floor((u - fall) / 0.0734), X, Y + long / PX, 0.9);
-        continue;
+    if (this.off || this.run < 0.03 || !this.cells || !this.cells.bead || !f) return; const w = this.film(f), R = this.R; if (!w || R.k < 0.35) return;
+    const t = this.still() ? 0.4 : this.t, C = this.cells.bead, all = w.m.runs, step = Math.max(R.cam.zoom < 0.6 ? 3 : 1, Math.round(1 / this.q)), // every house keeps some when there must be fewer
+      slow = this.rain < 0.05 ? 1 + (1 - this.run) * 2.5 : 1, was = ctx.imageSmoothingEnabled, threads = this.run > 0.7 && this.rain > 0.55 ? 1 + e.id % 2 : 0; ctx.imageSmoothingEnabled = R.smooth(PX);
+    const V = this.view, X = (x) => (Math.round(x * R.k + R.ox) - R.ox) / R.k, Y = (y) => (Math.round(y * R.k + R.oy) - R.oy) / R.k; // on the screen's own grid, so that a small drop stays sharp
+    const drop = (x, y, high, u, size) => { const c = C[u < 0.07 ? 0 : u < 0.17 ? Math.min(1, size) : size], z = GO * u * u; if (z < high) ctx.drawImage(this.img, c[0], c[1], c[2], c[3], X(x - c[4] / PX), Y(y + z - c[5] / PX), c[2] / PX, c[3] / PX); };
+    for (let n = 0; n < all.length; n += step) {
+      if (this.shedN > 900) break; const [px, py, long] = all[n], own = chance(e.id, n), x = e.sx + px / PX, y = e.sy + py / PX, high = long / PX, fall = Math.sqrt(high / GO);
+      if (V && (x < V[0] || x > V[1] || y > V[3] || y + high < V[2])) continue; // out of the picture
+      if (n < threads * step) { // a thread: drops close behind each other, which part as they fall
+        const T = 0.055, i = Math.floor(t / T); if (0.5 + 0.5 * Math.sin(t * (0.5 + own * 0.6) + own * 40) > 0.25) for (let k = 0; k * T < fall; k++) { const r = chance(i - k, e.id * 8 + n); if (r < 0.55) { ctx.globalAlpha = 0.3 + 0.35 * r; drop(x + r * 1.2 - 0.3, y, high, t - (i - k) * T + r * 0.03, r < 0.2 ? 2 : 1); this.shedN++; } }
       }
-      const c = C[kind], frame = Math.floor(t * 22 + own * 8) % 8, low = C[kind === 'thread' ? 'broken' : kind], wide = kind === 'spout' ? 10 : 6; ctx.globalAlpha = kind === 'spout' ? 0.75 : 0.42 + 0.2 * own;
-      for (let at = 0; at < long; at += 64) { const s = (at > 64 ? low : c)[frame], h = Math.min(64, long - at); ctx.drawImage(this.img, s[0], s[1], 20, h, X - wide / 2, Y + at / PX, wide, h / PX); } ctx.globalAlpha = 1;
-      if (kind === 'spout') this.put(ctx, 'foot', Math.floor(t * 11 + own * 5) % 5 + 5 * (n % 2), X, Y + long / PX, 0.75, 0.8); else this.put(ctx, 'tick', Math.floor(t * 11 + own * 5) % 3 + 3 * (n % 2), X, Y + long / PX, 0.6, 0.9);
+      const T = (0.36 + own * 0.5) * slow, i = Math.floor(t / T + own * 9), s = e.id * 131 + n, r = chance(i, s); if (r > 0.25 + 0.6 * this.run) continue; // no drop this time
+      const u = (t / T + own * 9 - i) * T - chance(i, s + 7) * Math.max(0, T - fall - 0.16); if (u < 0) continue; this.shedN++;
+      if (u < fall) { ctx.globalAlpha = 0.48 + 0.2 * own; drop(x + (r - 0.3) * 1.5, y, high, u, own < 0.3 ? 1 : 2); }
+      else if (u < fall + 0.16 && n % 2) this.put(ctx, 'ring', Math.floor((u - fall) / 0.054), x, y + high, 0.3, 0.45);
     }
-    ctx.imageSmoothingEnabled = was;
+    ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = was;
   }
   // A tree in wind and rain: bent a little, darker when wet. The pictures are made beforehand; drawing one costs no more than the dry one.
   tree(f, e) {
