@@ -741,15 +741,39 @@ export class Game {
     this.events.push({ type: 'say', text, bad: what === 'held' ? mine : what === 'free' ? !mine : !mine });
     this.events.push({ type: 'land', x: b.x, y: b.y });
   }
+  // How much wood and how many houses stand before this tile, as the player looks at it: 0 to 4.
+  veiled(i, j) {
+    let n = 0;
+    for (let k = 1; k <= 4; k++) if ([[k, k], [k + 1, k], [k, k + 1]].some(([a, c]) => { const e = this.map.inside(i + a, j + c) && this.byId.get(this.map.occ[this.map.idx(i + a, j + c)]); return e && !e.dead && (e.type === 'tree' || (e.kind === 'building' && e.type !== 'farm')); })) n++;
+    return n;
+  }
+  // The free ground round a building on which its people step out: the nearest piece, the one towards the hall if there are several, and not a mere gap among trees,
+  // so that nobody finds himself beyond a wall or a river. null: there is none.
+  homeSide(b) {
+    const map = this.map, x0 = b.tx - 7, y0 = b.ty - 7, x1 = b.tx + b.size + 6, y1 = b.ty + b.size + 6, seen = new Set(), hall = this.ents.find((e) => e.type === 'town' && e.owner === b.owner && e.built && !e.dead) || b;
+    const fixed = (x, y) => { const e = map.inside(x, y) && this.byId.get(map.occ[map.idx(x, y)]); return !e || e.dead || e.type === 'wall' || !!e.def.door; }; // water, rock, the edge of the land, a wall: no way over it
+    let best = null, bv = 1e9;
+    for (let r = 1; r <= 7 && bv >= 1e4; r++) for (let j = b.ty - r; j < b.ty + b.size + r; j++) for (let i = b.tx - r; i < b.tx + b.size + r; i++) {
+      if (!map.passable(i, j) || seen.has(map.idx(i, j))) continue;
+      const piece = new Set([map.idx(i, j)]), row = [[i, j]]; let near = 1e9, shut = false; seen.add(map.idx(i, j));
+      for (let q = 0; q < row.length; q++) {
+        const [x, y] = row[q]; near = Math.min(near, Math.hypot(x + 0.5 - hall.x, y + 0.5 - hall.y));
+        for (const [u, v] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const k = map.idx(u, v); if (!map.passable(u, v)) { if (fixed(u, v)) shut = true; continue; } if (u < x0 || v < y0 || u > x1 || v > y1 || seen.has(k)) continue; seen.add(k); piece.add(k); row.push([u, v]); }
+      }
+      const value = near + (row.length < 12 && !shut ? 1e4 : 0); if (value < bv) { bv = value; best = piece; }
+    }
+    return best;
+  }
   spawn(b, type) {
     // pick the free tile around the footprint closest to the rally point (or the front)
     const tx = b.rally ? b.rally.x : b.x + b.size, ty = b.rally ? b.rally.y : b.y + b.size;
     let best = null, bd = 1e9;
-    for (let r = 1; r <= 3 && !best; r++) {
+    const side = b.owner ? null : this.homeSide(b);
+    for (let r = 1; r <= (side ? 7 : 3) && (!best || (side && !b.rally && r <= 4)); r++) { // the player's men may take a few steps more to a place where he sees them
       for (let j = b.ty - r; j < b.ty + b.size + r; j++) for (let i = b.tx - r; i < b.tx + b.size + r; i++) {
         if (i >= b.tx && i < b.tx + b.size && j >= b.ty && j < b.ty + b.size) continue;
-        if (!this.map.passable(i, j)) continue;
-        const d = Math.hypot(i + 0.5 - tx, j + 0.5 - ty);
+        if (side ? !side.has(this.map.idx(i, j)) : !this.map.passable(i, j)) continue;
+        const d = Math.hypot(i + 0.5 - tx, j + 0.5 - ty) + (b.rally || b.owner ? 0 : this.veiled(i, j) * 2);
         if (d < bd) { bd = d; best = [i, j]; }
       }
     }

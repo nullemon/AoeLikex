@@ -24,7 +24,7 @@ export function freeze(game, ai) {
     v: VERSION, at: Date.now(), seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null,
     time: game.time, damp: game.damp, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, explored: pack(p.explored) })), ai: ai && ai.save(),
-  }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v));
+  }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v));
 }
 
 export function thaw(text) {
@@ -73,3 +73,6 @@ export function newest() {
   }
   return best;
 }
+
+// Three digits are enough, but rounding must never carry anybody over into the next tile: 71.9995 stays on tile 71.
+function short(v) { const r = Math.round(v * 1000) / 1000, t = Math.floor(v); return Math.floor(r) === t ? r : t + 0.999; }
