@@ -1,0 +1,149 @@
+[
+ {
+  "id": "diwani",
+  "nr": 1,
+  "title": "The First Year",
+  "when": "The northern border of Vijayanagara, 1509",
+  "story": "You are <b>Krishnadevaraya</b>, and you have been king for only a few months. The Sultan of Bidar has called his lords together, and they are riding south as they do almost every year. But it is no longer one army. The Sultan rules in name, and each lord has his own land, his own camp and his own plans. Your old minister Timmarasu has looked at their tents. “Do not fight five men,” he says. “Fight one man, five times.”",
+  "hint": "Beat the lords one after another while they still wait for each other, and do not let the Sultan be killed.",
+  "goals": [
+   "Beat the five camps of the Sultan’s lords",
+   "Sultan Mahmud must live",
+   "Keep Krishnadevaraya alive"
+  ],
+  "messages": [
+   "Five camps, and a wide gap between each of them.",
+   "The first lord asks the others for help. They answer that they will think about it.",
+   "One camp is packing already. Let it go.",
+   "The Sultan himself is riding out. Take care whom you strike!",
+   "The Sultan is wounded. His men are carrying him away.",
+   "The rest are falling back towards Kovilkonda. After them!"
+  ],
+  "won": "The lords are going home, each by his own road. The Sultan is alive, and he will need a friend.",
+  "lost": "The five armies have found each other, and the border villages are open to them. Strike sooner, while they still argue.",
+  "truth": "<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back. The new king followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Krishnadevaraya",
+   "https://en.wikipedia.org/wiki/Krishnadevaraya%27s_Bahmani_expedition",
+   "https://www.gutenberg.org/ebooks/3310"
+  ],
+  "unsure": [
+   "Where Diwani lay is not known.",
+   "How and when Yusuf Adil Khan of Bijapur died: in battle at Kovilkonda, or of illness about 1510.",
+   "The order of the five camps, their quarrel and Timmarasu’s words are invented for the game.",
+   "When exactly Krishnadevaraya put the Sultan back on his throne; it was some years after this battle.",
+   "The reason we give for his help to the Sultan is a judgement, not a report."
+  ]
+ },
+ {
+  "id": "udayagiri",
+  "nr": 2,
+  "title": "The Road Up the Rock",
+  "when": "Udayagiri, 1513 to 1514",
+  "story": "The fort of Udayagiri stands on a mountain near the eastern coast. It belongs to the king of Odisha, and ten thousand men hold it. Only one path leads up, so narrow that people must walk it one behind the other. No ladder helps here, and no brave charge. You are Krishnadevaraya. You have time, and you have stonecutters. If there is no road to the gate, you will build one. The men above can see every stone that you move.",
+  "hint": "Protect your stonecutters, build the road upward piece by piece, and keep food from reaching the fort.",
+  "goals": [
+   "Build a road to the gate",
+   "Let no grain reach the fort",
+   "Keep half of your stonecutters alive"
+  ],
+  "messages": [
+   "One path, one man wide. We shall not go that way.",
+   "The first rock is split. Clear the stones away!",
+   "Stones from above! Bring shields for the workers.",
+   "Carriers with sacks on the northern slope. Stop them.",
+   "The road is wide enough for an elephant now.",
+   "No smoke from their kitchens today. They are running out of food.",
+   "The last bend. The gate is in front of you."
+  ],
+  "won": "The road has reached the gate, and the fort is yours. Let those inside eat first.",
+  "lost": "The stonecutters are gone, and the mountain is as steep as before. Give them shields before you give them orders.",
+  "truth": "<b>What happened at Udayagiri:</b> the king lay before the fort for a year or more. The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before. He says that the fort was too strong to be taken except by hunger, and then that it was taken by force. An aunt of the king of Odisha was captured there. She was treated with respect, but she was a prisoner. The king took a statue from the temple on the hill home with him and built a new temple for it. Its ruins still stand at Hampi.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Krishnadevaraya",
+   "https://www.gutenberg.org/ebooks/3310"
+  ],
+  "unsure": [
+   "When the siege began: 1512 or 1513. Its length: a year, or a year and a half as Nuniz says.",
+   "The ten thousand foot soldiers and four hundred horsemen in the fort are the numbers of Nuniz, written about twenty years later.",
+   "Whether hunger or an attack ended it: Nuniz says both.",
+   "The carriers on the northern slope are invented for the game.",
+   "The statue came from a temple on the hill. The text after the battle says only that he brought it home; the game shows no temple as a target."
+  ]
+ },
+ {
+  "id": "kondavidu",
+  "nr": 3,
+  "title": "The Eastern Gate",
+  "when": "Kondavidu, 1515",
+  "story": "Behind the hills of Kondavidu sits a son of the king of Odisha, with the best men of his land. For weeks your soldiers have run against the walls, and the walls have won. The men are tired, and some already look towards home. You are Krishnadevaraya. Your minister Timmarasu has no new cannon for you. He has a purse. “Every wall was built by somebody,” he says, “and somebody remembers where the small doors are.” Hold your camp while he asks.",
+  "hint": "Hold your camp and gather gold, buy the way to the eastern gate, and go in by night.",
+  "goals": [
+   "Hold your camp until Timmarasu returns",
+   "Find the eastern gate",
+   "Take the fort and capture Prince Virabhadra alive"
+  ],
+  "messages": [
+   "The attack has failed again. Bring the wounded back.",
+   "Timmarasu is asking for gold. He does not say what it is for.",
+   "They are coming out against our camp. Hold the ditch!",
+   "An old man knows a door in the east. He says that nobody guards it.",
+   "Wait for the dark. No torches.",
+   "The eastern gate is open! Quietly, one after another.",
+   "The prince has laid down his sword. Nobody is to touch him."
+  ],
+  "won": "Kondavidu is yours, and most of its people slept through the attack. Timmarasu has a little gold left.",
+  "lost": "The camp is lost, and the secret of the eastern gate with it. Hold the ditch first; the door will not run away.",
+  "truth": "<b>What happened at Kondavidu:</b> the fort fell in 1515. Nuniz tells of a battle at a river first, and then of two months of siege. He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say. Prince Virabhadra was taken prisoner. He never came home: he died at Vijayanagara, and his father heard of it far away. The war went on far to the north. In the end a daughter of the king of Odisha was married to Krishnadevaraya, and he gave the land north of the river Krishna back.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Krishnadevaraya",
+   "https://www.gutenberg.org/ebooks/3310"
+  ],
+  "unsure": [
+   "The secret gate stands on our Wikipedia page, not in Nuniz. How old the story is we do not know.",
+   "The old man and his words are invented for the game.",
+   "Nuniz says that a son of the king was taken, but at another fort farther north. Wikipedia says Virabhadra, and at Kondavidu.",
+   "How the prince died: Nuniz tells that he took his own life when he was told to fence with a man of low birth. The text says only that he died there.",
+   "Whether the marriage was a peace offer or a condition is told in different ways."
+  ]
+ },
+ {
+  "id": "raichur",
+  "nr": 4,
+  "title": "Raichur",
+  "when": "Raichur and the river Krishna, May 1520",
+  "story": "Two rivers hold the land of Raichur between them, and for two hundred years kings have fought over it. You are Krishnadevaraya, and your camp lies before the fort. Now Ismail Adil Shah of Bijapur has come over the river Krishna with more cannon than you have ever seen. His men have dug trenches in the open fields. There are Muslims in your army and Hindus in his. This is about land, not about faith. The guns will speak first. After that, they are silent for a long time.",
+  "hint": "Do not send all your men into the first volley, and charge while the gunners are loading.",
+  "goals": [
+   "Stand the first volley of the guns",
+   "Drive Ismail Adil Shah back over the river",
+   "Take the fort of Raichur"
+  ],
+  "messages": [
+   "Trenches in the fields, and guns behind them.",
+   "The first line is among the trenches. It is going too well.",
+   "All the guns at once! The first line is breaking.",
+   "The guns are silent. They need time to load. Now!",
+   "The king himself is riding forward. Who rides with him?",
+   "They are running into the river. Enough! Let them go.",
+   "Twenty Portuguese with matchlocks want to see the fort.",
+   "A white flag at the gate."
+  ],
+  "won": "The people of Raichur keep their houses and their goods. The king has given his word, and now he must make his soldiers keep it.",
+  "lost": "The guns had time to load again, and the field belongs to Bijapur. Wait for the volley, then do not wait at all.",
+  "truth": "<b>What happened at Raichur:</b> the guns broke the first line, and the men fled. The king had those who ran struck down by his own soldiers. Then he rode in himself, and the battle turned. More than sixteen thousand of his men died, and far more of Bijapur’s; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame. The fort fell twenty days later, after Portuguese shots had cleared the wall. The city was promised safety. There was robbery all the same, says Nuniz, and later some were punished.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Battle_of_Raichur",
+   "https://en.wikipedia.org/wiki/Krishnadevaraya",
+   "https://www.gutenberg.org/ebooks/3310",
+   "https://www.cambridge.org/core/journals/modern-asian-studies/article/kiss-my-foot-said-the-king-firearms-diplomacy-and-the-battle-for-raichur-1520/C1119D2078354BEEC93D5F35517A700F"
+  ],
+  "unsure": [
+   "The day: 19 May 1520 is the usual date. Nuniz says a Saturday.",
+   "The numbers. Nuniz gives Krishnadevaraya more than 700,000 men, which nobody can have fed. The sixteen thousand dead are his number too.",
+   "The article of Richard Eaton was not open to us; we know of it only from its title and from others who use it.",
+   "The battle was some way from the fort, by the river. In the game both lie on one map.",
+   "That the guns were slow to load again is the common explanation of the battle; Nuniz tells only of one great volley and of a pursuit in disorder."
+  ]
+ }
+]

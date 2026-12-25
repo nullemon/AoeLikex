@@ -1,0 +1,112 @@
+[
+ {
+  "id": "maski",
+  "nr": 1,
+  "title": "Two Roads",
+  "when": "Vengi and Maski, about 1021",
+  "story": "You are <b>Rajendra</b>, king of the Cholas, and your father’s empire is yours to keep. In Vengi, on the eastern coast, your sister’s son should be king, but his half brother has taken the land. Behind the half brother stands Jayasimha of the Chalukyas, who has also crossed the river in the west. So there are two enemies and two roads. Your general Araiyan Rajarajan will take one of them. You take the other. Between you waits one reserve, and it can only go one way at a time.",
+  "hint": "Hold the river in the west with few men, send the reserve to Vengi first, and bring it back in time.",
+  "goals": [
+   "Put your nephew on the throne of Vengi",
+   "Drive Jayasimha back over the river",
+   "Keep Rajendra alive"
+  ],
+  "messages": [
+   "Two messengers at once, one from the east and one from the west.",
+   "Araiyan Rajarajan has reached Vengi. He asks for the reserve.",
+   "Dust beyond the river. Jayasimha is testing the fords.",
+   "The half brother is leaving Vengi. Your nephew is at the gate!",
+   "Now bring the reserve back, and quickly!",
+   "Jayasimha is turning round. The river is far enough."
+  ],
+  "won": "Your nephew is king in Vengi, and Jayasimha is back beyond the river. Neither road needs you today.",
+  "lost": "One of the two roads is lost, and the other is no use without it. Move the reserve sooner.",
+  "truth": "<b>What happened at Maski:</b> Rajendra’s inscriptions say that Jayasimha turned his back and fled. Jayasimha’s side tells it differently. Historians think that the Cholas were proud with their words: their army came no farther, and the river Tungabhadra stayed the border. In Vengi it went better for them. The nephew, Rajaraja Narendra, was made king with their help. He had to fight for that throne again later. Numbers of soldiers as high as nine hundred thousand stand in some books. Nobody could have fed so many.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rajendra_I",
+   "https://en.wikipedia.org/wiki/Jayasimha_II_(Western_Chalukya_dynasty)",
+   "https://en.wikipedia.org/wiki/Chola_Expedition_of_the_Ganges"
+  ],
+  "unsure": [
+   "Who won at Maski, and whether it was one battle or a longer war.",
+   "The year: 1020 or 1021.",
+   "That one general went east and Rajendra himself west is our outline; the sources speak of a two-pronged attack.",
+   "The single reserve is invented for the game."
+  ]
+ },
+ {
+  "id": "ganges",
+  "nr": 2,
+  "title": "A Jar of Water",
+  "when": "From the Godavari to the Ganges, about 1022",
+  "story": "King Rajendra wants water from the Ganges for his new city. That is the order, and it sounds small. But the river lies more than a thousand kilometres to the north, and between you and it lie forests, rivers and the lands of many kings. You are his general. The king waits by the Godavari. You cannot conquer everything on the way, and you need not. Keep your column together, find food without emptying the villages, and bring one jar home.",
+  "hint": "Go round every army that you need not fight, and guard your carts more closely than your honour.",
+  "goals": [
+   "Reach the Ganges and fill the jar",
+   "Bring the jar back to the Godavari",
+   "Keep half of your column alive"
+  ],
+  "messages": [
+   "The last Chola post is behind you. From here nobody knows us.",
+   "Thick forest ahead. Keep the carts in the middle.",
+   "A king is waiting with his elephants. There is another road, longer and empty.",
+   "The villages have hidden their grain. Buy it, and they will tell you the way.",
+   "There is the river! It is wider than anyone had said.",
+   "The jar is full. Now the whole road again, and they know that we are coming.",
+   "Smoke from the king’s camp by the Godavari!"
+  ],
+  "won": "One jar of water stands before the king. He asks about the river, and then he asks how many men came back.",
+  "lost": "The column is broken, and the jar lies somewhere on the road. Next time fight less and walk more.",
+  "truth": "<b>What happened on the way to the Ganges:</b> the army marched through Odisha and Bengal, and Rajendra’s inscription names one beaten king after another, among them Mahipala of Bengal. The copper plates of Thiruvalangadu say that beaten kings had to carry the jars of river water on their heads. In Bengal it was a raid: the Cholas did not stay. For the villages on the road it was a bad year either way. Rajendra himself went as far as the Godavari and met his generals there. He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram. Its great temple still stands.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chola_Expedition_of_the_Ganges",
+   "https://en.wikipedia.org/wiki/Rajendra_I",
+   "https://en.wikipedia.org/wiki/Gangaikonda_Cholapuram"
+  ],
+  "unsure": [
+   "The years: 1019 to 1021 on our Wikipedia page, about 1022 in other books.",
+   "How far north the army really came, and which king it met where.",
+   "The copper plates speak of hundreds of golden pots of water, carried by beaten kings; that is praise of the king. One plain jar, and the buying of grain, are invented for the game.",
+   "Whether the Cholas kept Kalinga, on the way, for a time: our Wikipedia page on Rajendra says so.",
+   "What the villages went through is not written down; the text says what such a march always meant."
+  ]
+ },
+ {
+  "id": "srivijaya",
+  "nr": 3,
+  "title": "The War Gate",
+  "when": "Palembang on Sumatra, 1025",
+  "story": "For a long time the Cholas and the kings of Srivijaya were friends. A king of Srivijaya even paid for a monastery on the Chola coast. Now you lead the ships of Rajendra against his heir, King Sangrama. Nobody has attacked you. You are the one who attacks. His fleet guards the strait in the north, where every ship from India comes in. You will not come that way. Sail down the far side of Sumatra with the wind, and be in his harbour before his ships hear of you.",
+  "hint": "Sail round by the south where nobody watches, take the gate of the palace, and leave before the fleet returns.",
+  "goals": [
+   "Reach Palembang unseen",
+   "Take the king’s jewelled war gate",
+   "Leave before the northern fleet arrives"
+  ],
+  "messages": [
+   "Open sea on every side. Keep the lanterns in sight.",
+   "Barus! Tamil merchants live here. Fill the water jars.",
+   "A fishing boat. Let it pass; it is going the other way.",
+   "The southern strait. No sail, no watchman.",
+   "The harbour is asleep. To the palace, and leave the monasteries alone!",
+   "King Sangrama is taken. The war gate is coming down.",
+   "Sails in the north! Everybody back to the ships."
+  ],
+  "won": "The war gate lies in your ship. Behind you a city counts what it has lost, and it had done you no harm.",
+  "lost": "The northern fleet has closed the river, and your ships lie inside. Come unseen, and do not stay.",
+  "truth": "<b>What happened in 1025:</b> an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him. Why Rajendra did it nobody knows for certain. Trade with China may have been the reason, or pride. The cities were plundered. In the game you spare the monasteries; the real soldiers, it is said, did not. The Cholas held nothing there for long. Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours. No source that we know says that Rajendra sailed with his ships.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya",
+   "https://en.wikipedia.org/wiki/Srivijaya",
+   "https://en.wikipedia.org/wiki/Rajendra_I"
+  ],
+  "unsure": [
+   "Why the attack was made: trade, fame or a quarrel among other kings.",
+   "The way of the fleet, down the western coast of Sumatra and through the Sunda Strait, is the view of some historians; the inscription does not tell it.",
+   "That monasteries were plundered stands on our Wikipedia page without a witness of the time.",
+   "Whether Rajendra sailed himself. We found nobody who says so.",
+   "The fishing boat, the watch and the return of the northern fleet are invented for the game.",
+   "What became of King Sangrama is not known."
+  ]
+ }
+]
