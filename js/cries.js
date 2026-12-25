@@ -3,6 +3,8 @@
 // north speaks Hindavi and its horsemen of the court Persian. Words, meanings and sources: docs/eras.md. The voices are made by tools/voice/shout.py. No cry names a god.
 // They are only heard, never written on the screen (the owner's wish).
 import { woman } from './data.js';
+import { ROOM } from './audio.js';
+import { sizeOf, unpack } from './tune.js';
 
 // cry: in battle; ask: when a group is chosen; go: when sent; gather, build: when given work.
 const TONGUES = {
@@ -16,15 +18,15 @@ const TONGUES = {
 // Who lends each kind of unit its voice, and what that person speaks if not the tongue of the north. Kings have a voice of their own.
 const PERSON = {
   spearman: 'spear', swordsman: 'sword', guardsman: 'guard', archer: 'archer', horseman: 'rider', rajput: 'rider', chariot: 'rider', prince: 'rider', elephant: 'mahout', warelephant: 'mahout',
-  muizz: 'ghor', ghuridlancer: 'lancer', ghuridarcher: 'bowman', alexander: 'alexander', companion: 'companion', phalangite: 'phalanx', savar: 'savar', matchlockman: 'matchlock', cannon: 'gunner',
+  muizz: 'ghor', pulakeshin: 'king', naiki: 'wife', kelhana: 'rider', kirtipala: 'rider', dharavarsha: 'archer', ghuridlancer: 'lancer', ghuridarcher: 'bowman', alexander: 'alexander', companion: 'companion', phalangite: 'phalanx', savar: 'savar', matchlockman: 'matchlock', cannon: 'gunner',
   siegegun: 'gunner', mughalhorse: 'savar', mughalbow: 'savar', hakimkhan: 'savar', mujahidbeg: 'savar', mewarhorse: 'rider', bhil: 'archer', ranapunja: 'archer', amarsingh: 'rider', jhala: 'guard', jaimal: 'sword', patta: 'rider',
-  jagannath: 'sword', mansingh: 'guard', bhamashah: 'elder', carter: 'man', supplycart: 'man',
+  jagannath: 'sword', mansingh: 'guard', bhamashah: 'elder', shivaji: 'king', kanhoji: 'guard', moropant: 'sword', netaji: 'rider', fazlkhan: 'savar', shivajirides: 'king', rustamzaman: 'savar', bajiprabhu: 'guard', firangoji: 'guard', litter: 'man', mavala: 'sword', marathahorse: 'rider', bijapurhorse: 'savar', carter: 'man', supplycart: 'man',
 };
 const SPEAKS = { chola: 'tamil', cholab: 'tamil', ghor: 'persian', lancer: 'persian', bowman: 'persian', alexander: 'greek', companion: 'greek', phalanx: 'greek', savar: 'persian', matchlock: 'hindavi', gunner: 'hindavi' };
 const MEN = ['boy', 'man', 'elder'], WOMEN = ['girl', 'wife', 'granny'], VILLAGE = [...MEN, ...WOMEN];
 export const personOf = (u) => (u.type === 'villager' ? (woman(u) ? WOMEN : MEN)[(u.id >> 1) % 3] : u.type === 'cholaguard' ? (u.id % 2 ? 'chola' : 'cholab') : PERSON[u.type] || (u.def.hero ? 'king' : 'spear'));
 // A battle of the campaigns is told with the buildings of the Kila Age and yet belongs to the time of guns when any of these stands in it.
-const LATE = new Set(['matchlockman', 'savar', 'cannon', 'siegegun', 'mughalhorse', 'mughalbow', 'mewarhorse', 'pratap']), known = new WeakSet();
+const LATE = new Set(['matchlockman', 'savar', 'cannon', 'siegegun', 'mughalhorse', 'mughalbow', 'mewarhorse', 'pratap', 'shivaji', 'mavala', 'marathahorse', 'bijapurhorse']), known = new WeakSet();
 const late = (g) => known.has(g) || Boolean(g.mission && g.ents.some((e) => LATE.has(e.type)) && known.add(g));
 const tongueOf = (g, u, p) => SPEAKS[p] || (g.players[u.owner].age > 3 || late(g) ? (p === 'king' ? 'ruler' : 'hindavi') : 'north');
 const takesOf = (p, tongue) => (VILLAGE.includes(p) || (tongue === 'hindavi' && !SPEAKS[p]) ? 1 : 2); // how many recordings there are of each word
@@ -40,12 +42,16 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const now = () => performance.now() / 1000;
 
 export class Cries {
-  constructor(audio) { this.audio = audio; this.bufs = new Map(); this.begin(); }
+  constructor(audio) { this.audio = audio; this.bufs = new Map(); this.files = new Map(); this.weight = 0; (audio.others ||= []).push(() => this.weight); this.begin(); }
   begin() { this.men = new Map(); this.side = {}; this.said = new Map(); this.fresh = new Map(); this.sounding = []; this.told = -9; this.turn = 0; this.lastWord = ''; }
+  // The words heard last stay unpacked, as many as there is room for; of the others only the file is kept (15 KB), from which a word is back within some thousandths of a second.
   load(name) {
-    if (!this.bufs.has(name)) this.bufs.set(name, fetch(`assets/voice/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => this.audio.ctx.decodeAudioData(b, ok, no))).catch(() => null));
-    return this.bufs.get(name);
+    let q = this.bufs.get(name); if (q) { this.bufs.delete(name); this.bufs.set(name, q); return q; }
+    if (!this.files.has(name)) { const f = fetch(`assets/voice/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }); f.catch(() => this.files.delete(name)); this.files.set(name, f); }
+    q = this.files.get(name).then((b) => unpack(this.audio.ctx, b.slice(0))).then((b) => { q.size = sizeOf(b); this.weight += q.size; this.trim(); return b; }).catch(() => null); this.bufs.set(name, q);
+    return q;
   }
+  trim() { for (const [k, q] of this.bufs) { if (this.weight <= ROOM.voices * 2 ** 20) return; if (q.size) { this.weight -= q.size; this.bufs.delete(k); } } }
   // Whoever is chosen will be sent in a moment: have those words ready, one after another, so that the answer comes with the click.
   async ready(p, tongue, kinds) {
     if (!this.audio.ctx || this.audio.muted) return;

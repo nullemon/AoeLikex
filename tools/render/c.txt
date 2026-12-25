@@ -201,43 +201,54 @@ mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:horse2:0-7
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:friend:0-7
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_3 boards
+mkdir -p render-out/story7 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story7 chittor_3 actor:torch:0-0
 CAST=/tmp/introhoh11 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 13,14,15,16,17,18
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=32-47@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 python3 tools/blender/pixel_art.py render-out/r chariot:7
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:2
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=80-95@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/introhoh12 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 31,32,33,34,35,36
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=128-143@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:7
 CAST=/tmp/introhoh13 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 50,51,52,53,54,55
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=176-191@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
+REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:6
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=224-239@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/introhoh14 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 68,69,70,71,72,73
+REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:3
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:2
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=272-287@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/introhoh15 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 86,87,88,89,90,91
+REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:6
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=640 H=360 SAMPLES=14 THREADS=2 LOD=.8 MOVE=8:0-15/96 python3 tools/blender/credits.py render-out/startdraft2 steps
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:5
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=640 H=360 SAMPLES=14 THREADS=2 LOD=.8 MOVE=8:48-63/96 python3 tools/blender/credits.py render-out/startdraft2 steps
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:6
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:0
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:3
+mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villager:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:2
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:6
 python3 tools/blender/pixel_art.py render-out/r alexander:2
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 boards
+mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villagerw:7
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 actor:haul2:0-7
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_3 actor:mason1:0-5
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_4 actor:birds:0-7
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_4 actor:woman:0-0
+mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villager:4
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buffalo:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:5
 python3 tools/blender/pixel_art.py render-out/r alexander:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buffalo:4
+mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villagerw:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:1
 python3 tools/blender/pixel_art.py render-out/r ashoka:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buffalo:2
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:3
+mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villager:2
 python3 tools/blender/pixel_art.py render-out/r ashoka:4
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:6
 python3 tools/blender/pixel_art.py render-out/r ashoka:7

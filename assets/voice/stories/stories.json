@@ -317,6 +317,50 @@
   ],
   "key": "a576b99c1fca"
  },
+ "kalinga_story": {
+  "s": 39.05,
+  "at": [
+   0.04,
+   9.91,
+   15.77,
+   19.56,
+   24.89,
+   29.11
+  ],
+  "say": [
+   "The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of Kalinga has kept its freedom.",
+   "You are Ashoka, in the eighth year of your reign, and you have come to take it.",
+   "The army is camped by the Daya river.",
+   "Behind the rampart on the far bank, a whole people is waiting for you.",
+   "No writer of the time says where the battle was.",
+   "This is the land around Dhauli, where Ashoka's words were later cut into the rock, and the walled city whose ramparts still stand near it."
+  ],
+  "key": "9eb42455f60a"
+ },
+ "kalinga_truth": {
+  "s": 59.86,
+  "at": [
+   0.04,
+   4.31,
+   7.72,
+   23.18,
+   26.72,
+   39.42,
+   45.38,
+   52.17
+  ],
+  "say": [
+   "What happened about two sixty-one B C E.",
+   "Ashoka conquered Kalinga.",
+   "In his thirteenth rock edict he had the cost cut into stone: one hundred and fifty thousand people carried off, one hundred thousand killed, and many more who died afterwards.",
+   "Such round figures are disputed.",
+   "What followed is rarer in a king's inscription: \"Beloved-of-the-Gods\", as he calls himself, \"feels deep remorse for having conquered the Kalingas.\"",
+   "After it the empire stopped growing by war, though he kept a large army.",
+   "The battlefield is presumed, not proven, to lie by the Daya river near Dhauli.",
+   "The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war."
+  ],
+  "key": "2ef3b1c7733f"
+ },
  "kumbhalgarh_story": {
   "s": 34.3,
   "at": [
