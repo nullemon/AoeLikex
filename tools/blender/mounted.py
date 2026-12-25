@@ -42,8 +42,9 @@ class Mounted:
             b = elephant.Beast('elephant', '#7a7168'); self.beasts = [(b, (0, 0))]
             b.trappings(); self.sits = (WIDE, NECK)
             if who == 'naiki':      # driver, the queen behind her son, one archer at the back
-                self.riders = [(soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12)), (soldier('archer', True), 'bow', (-.50, .13, FLOOR + .05), (-.85, -1.12)), (soldier('queen', True), 'queen', (-.10, -.05, FLOOR + .04), None), (soldier('boyking', True), 'boy', (.14, .07, FLOOR + .21), None)]
-                veil(self.riders[2][0]); self.sits = (NECK, {}, {}, {}); self.extra = (tower(), Vector((-.20, 0, FLOOR)), None, (0, 0, 0))
+                self.riders = [(soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12)), (soldier('archer', True), 'bow', (-.50, .13, FLOOR + .05), (-.85, -1.12)), (soldier('queen', True), 'queen', (-.10, -.05, FLOOR + .04), None), (soldier('boyking', True), 'boy', (.09, .06, FLOOR + .12), None)]
+                veil(self.riders[2][0]); self.sits = (NECK, {}, {}, {}); self.extra = (tower(), Vector((-.20, 0, FLOOR)), None, (0, 0, 0)); K = Kit()      # a gilded hand-rail in front, at the height of the boy's hands
+                K.tube([(.47, -.31, .46), (.47, -.31, .60), (.47, 0, .61), (.47, .31, .60), (.47, .31, .46)], .017, DYE['gold'], 7); K.make(TIMBER, self.extra[0])
             elif who != 'warelephant': self.riders = [(soldier('spearman', True), 'spear', (-.14, 0, 1.38), (-.50, -1.22)), (soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12))]
             else:      # driver and two archers behind a parapet
                 self.riders = [(soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12)), (soldier('archer', True), 'bow', (.02, .02, FLOOR), (-.10, -1.40)), (soldier('archer', True), 'bow', (-.44, -.02, FLOOR), (-.85, -1.12))]
@@ -280,7 +281,7 @@ def veil(J):
     for i, (z, rx, ry, a0) in enumerate(q):
         for k in range(na + 1):
             u = k / na; a = R(a0 + (360 - 2 * a0) * u); w = math.sin(a * 9 + z * 20) * min(1, max(0, .09 - z) * 6); g = 1 + .035 * w; e = min(u, 1 - u) * (360 - 2 * a0) / 57.3 * rx
-            v.append((-.036 + rx * g * math.cos(a) + .010 * (e < .006), ry * g * math.sin(a), z)); c.append(C(GLD) * 1.05 if e < .011 and i > 2 else C(TEAM) if e < .019 and i > 2 else C(ivory) * (1 - .30 * max(0, -w)))
+            v.append((-.036 + rx * g * math.cos(a) + .010 * (e < .006), ry * g * math.sin(a), z)); c.append(C(GLD) * 1.05 if e < .011 and i > 2 else C(TEAM) if e < .019 and i > 2 else C(ivory) * (.84 if z > .02 else .92) * (1 - .30 * max(0, -w)))
     f = [(i * (na + 1) + k, i * (na + 1) + k + 1, (i + 1) * (na + 1) + k + 1, (i + 1) * (na + 1) + k) for i in range(len(q) - 1) for k in range(na)]; mesh(v, f, mat('#ffffff', .9, vcol=True), hd, cols=c)
     dyed([(.285, .034, .078, -.040), (.235, .034, .126, -.070), (.12, .034, .142, -.100), (-.04, .034, .150, -.120), (-.16, .034, .160, -.135)], edge_, sp, n=7, amp=.12, dark=.45, seg=60)
     ribbon([on(a, z, .022) for a, z in ((112, .262), (72, .262), (42, .225), (12, .165), (-22, .105), (-58, .045), (-96, .010))], .080, lambda x, d: C(GLD) if x < .12 or x > .88 else C(TEAM) if x < .20 or x > .80 else C(ivory), sp, .010, 3, nx=15)

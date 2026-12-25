@@ -12,13 +12,13 @@ const TENTS = [[-2, -2], [3, -3], [-3, 4]];
 
 export const purandar = {
   names: NAMES, flags: FLAGS, weather: 'fair',
-  land: hill.with({ woods: 'hills', starts: [M.Gate, M.Camp], soil: [1.06, 0.9, 0.78], keep: (x, y) => Math.hypot(x - M.Fort[0], y - M.Fort[1]) < 9 || HEAPS.some((h) => Math.hypot(x + O - h.bend.x, y + O - h.bend.y) < 5) }),
+  land: hill.with({ woods: 'hills', starts: [M.Gate, M.Camp], soil: [1.06, 0.9, 0.78], keep: (x, y) => Math.hypot(x - M.Fort[0], y - M.Fort[1]) < 13 || HEAPS.some((h) => Math.hypot(x + O - h.bend.x, y + O - h.bend.y) < 5) }),
   story: 'You are <b>Shivaji</b>. You are about eighteen, and you hold forts that belong to the Sultan of Bijapur. Now your father sits in the Sultan’s prison, and an army climbs towards you at Purandar. You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends, and above each lies a heap of stones. Do not go down to meet them. Let them come up tired.',
   hint: 'Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.',
 
   setup(g) {
     begin(g, { heaps: [0, 0, 0], wave: 0, next: WAIT[0], said: 0, held: 0, burnt: 0 }); know(g, (x, y) => hill.open(x, y) / 3);
-    clear(g, (e) => far(e, CAMP) < 7 || HEAPS.some((h) => far(e, h.at) < 4.6 || far(e, h.bend) < 3.5) || far(e, FORT) < 5 || hill.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2)); ramparts(g, hill);
+    clear(g, (e) => far(e, CAMP) < 7 || HEAPS.some((h) => far(e, h.at) < 4.6 || (Math.abs((e.x - h.at.x) - (e.y - h.at.y)) < 4 && Math.abs(e.x + e.y - h.at.x - h.at.y - 6) < 7) || far(e, h.bend) < 3.5) || far(e, FORT) < 5 || hill.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2)); ramparts(g, hill);
     calm(raise(g, 'town', 0, Math.round(FORT.x) - 2, Math.round(FORT.y) - 1));
     HEAPS.forEach((h, k) => { const b = raise(g, 'stoneheap', 0, Math.floor(h.at.x), Math.floor(h.at.y)); if (b) { b.fled = true; g.task.heaps[k] = b.id; } });
     for (const [x, y] of TENTS) { const b = raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y); calm(b); }
@@ -93,9 +93,10 @@ const F = plain.marks, WEST = tiles(F.West), EAST = tiles(F.East), HOME = plain.
 const BLOCKS = [
   { name: 'Fazl Khan’s wing', side: -10, men: { bijapurhorse: 12, spearman: 4 }, wide: 4 },
   { name: 'The other wing', side: 10, men: { bijapurhorse: 12, spearman: 4 }, wide: 4 },
-  { name: 'The centre', side: 0, men: { elephant: 4, swordsman: 14, matchlockman: 6 }, wide: 6 },
+  { name: 'The centre', side: 0, men: { elephant: 5, swordsman: 18, matchlockman: 7 }, wide: 7 },
   { name: 'The last squadron', side: 10, men: { bijapurhorse: 14 }, wide: 4 }, // kept behind; it takes the place of the first wing that breaks
 ];
+const REST = 62; // seconds a beaten wing needs to form again
 const turn = (a, b, most) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + Math.max(-most, Math.min(most, d)); };
 const place = (L, side, i, j) => { const c = Math.cos(L.a), s = Math.sin(L.a); return { x: L.x + (side + i) * -s - j * c, y: L.y + (side + i) * c - j * s }; }; // i along the line, j behind it; L.a: where it looks
 
@@ -103,10 +104,10 @@ export const kolhapur = {
   names: NAMES, flags: FLAGS, weather: 'fair',
   land: plain.with({ starts: [F.West, F.East], keep: (x, y) => Math.hypot(x - F.Field[0], y - F.Field[1]) < 24 }),
   story: 'Seven weeks ago Afzal Khan stood at your door. Eighteen days later Panhala was yours, and the land of Bijapur lay open. But here comes a second army. Rustam Zaman leads it, and Fazl Khan rides with him; it was his father who died at Pratapgad. Today you have no forest and no wall. You have horses that are faster than theirs. Leave the centre with its elephants alone. Ride round the wings and strike them from the side, and the centre will look behind it.',
-  hint: 'Go round a wing and strike it from the side or from behind. The centre stands firm as long as one wing stands.',
+  hint: 'Go round a wing and strike it from the side or from behind. Then ride clear, let the horses breathe, and strike again from another side.',
 
   setup(g) {
-    begin(g, { line: { x: EAST.x, y: EAST.y, a: Math.atan2(WEST.y - EAST.y, WEST.x - EAST.x) }, blocks: BLOCKS.map((b) => ({ n: 0, heart: 100, broken: 0, side: b.side })), said: 0, n: 0 }); know(g, plain.open);
+    begin(g, { line: { x: EAST.x, y: EAST.y, a: Math.atan2(WEST.y - EAST.y, WEST.x - EAST.x) }, blocks: BLOCKS.map((b) => ({ n: 0, heart: 100, broken: 0, side: b.side })), said: 0, n: 0, breath: 100 }); know(g, plain.open);
     clear(g, (e) => far(e, tiles(F.Field)) < 20); const L = g.task.line;
     BLOCKS.slice(0, 3).forEach((b, k) => { let n = 0; for (const [type, many_] of Object.entries(b.men)) for (let q = 0, m = type === 'elephant' ? many_ : many(g, many_); q < m; q++) {
       const el = type === 'elephant', i = el ? (q - (m - 1) / 2) * 2.2 : ((n % b.wide) - (b.wide - 1) / 2) * 1.1, j = el ? -1.6 : Math.floor(n++ / b.wide) * 1.1, at = place(L, b.side, i, j), [u] = put(g, type, 1, at.x, at.y); if (u) { Object.assign(u, { block: k, i, j }); g.task.blocks[k].n++; }
@@ -121,8 +122,8 @@ export const kolhapur = {
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'There they stand: elephants in the middle, heavy horse on both wings. They turn slowly. Ride round them.'); }
     const mid = us.length ? { x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length } : WEST, both = T.blocks[0].broken && T.blocks[1].broken && T.blocks[3].broken, gone = T.blocks.findIndex((b, k) => k < 2 && b.broken);
     if (gone >= 0 && !T.last && g.time > T.blocks[gone].broken + 8) {
-      T.last = 1; const b = T.blocks[3], at = place(L, 0, 0, 12); b.side = T.blocks[gone].side; let q = 0; for (const u of put(g, 'bijapurhorse', 1, at.x, at.y, Math.min(14, many(g, 13)), 4)) { Object.assign(u, { block: 3, i: (q % 4 - 1.5) * 1.1, j: Math.floor(q / 4) * 1.1 }); q++; b.n++; } b.from = g.time;
-      ping(g, at); say(g, 'Rustam Zaman sends his last squadron into the gap. Round that one too!', true);
+      T.last = 1; const b = T.blocks[3], at = place(L, 0, 0, 12); b.side = T.blocks[gone].side; b.from = g.time; let q = 0; for (const u of put(g, 'bijapurhorse', 1, at.x, at.y, Math.min(10, many(g, 10)), 4)) { Object.assign(u, { block: 3, i: (q % 4 - 1.5) * 1.1, j: Math.floor(q / 4) * 1.1 }); q++; b.n++; } b.from = g.time;
+      ping(g, at); say(g, 'Rustam Zaman sends his last squadron out against you. It does not wait in the line: it rides at you!', true);
     }
     // the line turns after you and comes on, both slowly
     L.a = turn(L.a, Math.atan2(mid.y - L.y, mid.x - L.x), 0.045 * dt);
@@ -130,7 +131,12 @@ export const kolhapur = {
     const ax = Math.cos(L.a), ay = Math.sin(L.a);
 
     T.blocks.forEach((b, k) => {
-      if (b.broken || !b.n || g.time < (b.from || 0) + 3) return; const def = BLOCKS[k], men = foes.filter((u) => u.block === k && !u.def.hero), wing = k !== 2; let flank = 0, front = 0;
+      if (b.broken || !b.n || g.time < (b.from || 0) + 3) return;
+      if (b.away) { // fallen back behind the centre: they catch their breath and form again
+        const men = mine(g, 1).filter((u) => u.block === k && !u.off); for (const u of men) { u.post = null; go(g, [u], place(L, b.side * 0.35, 0, 8)); u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.005 * dt); }
+        if (g.time > b.away + REST) { b.away = 0; b.heart = 100; b.from = g.time; for (const u of men) { u.fled = false; u.back = 0; u.order = null; } ping(g, place(L, b.side, 0, 0)); say(g, `${BLOCKS[k].name} has formed again and rides back into the line. Strike it a second time, and it will not come back.`, true); }
+        return;
+      } const def = BLOCKS[k], men = foes.filter((u) => u.block === k && !u.def.hero), wing = k !== 2; let flank = 0, front = 0;
       for (const u of foes) if (u.block === k) u.post = place(L, b.side, u.i, u.j);
       const c = men.length ? { x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length } : L;
       for (const u of us) { const d = far(u, c); if (d < 5.5) { if (((u.x - c.x) * ax + (u.y - c.y) * ay) / (d || 1) < 0.45) flank++; else front++; } }
@@ -138,15 +144,19 @@ export const kolhapur = {
       if (wing) { b.heart -= dt * (Math.min(12, flank) * 0.24 + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
       else if (!both) for (const u of men) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // it stands firm, the tired men change places
       else b.heart = (men.length / b.n - 0.4) * 166;
-      if (b.heart > 0 && (men.length > b.n * 0.3 || (!wing && !both))) return;
+      if (b.heart > 0 && (men.length > b.n * (k < 2 && !b.fell ? 0.5 : 0.25) || (!wing && !both))) return;
+      if (k < 2 && !b.fell) { b.fell = 1; b.away = g.time; for (const u of mine(g, 1)) if (u.block === k) { u.fled = true; u.back = 1; u.order = null; } ping(g, c); say(g, `${def.name} gives way and falls back behind the centre. Do not follow it into the matchlocks! Ride clear, let the horses breathe, and gather.`); return; }
       b.broken = g.time; for (const u of foes) if (u.block === k) { u.fled = true; u.off = 1; u.order = null; u.post = null; }
       ping(g, c); if (wing) say(g, T.blocks.every((q, n) => n === 2 || q.broken) ? 'Nothing stands beside the centre any more. It looks behind it. Now!' : `${def.name} breaks and rides for the Miraj road.${k ? '' : ' Fazl Khan goes with it.'}`);
     });
     if (T.blocks[2].broken && !T.won) { T.won = g.time; say(g, 'The centre turns. Rustam Zaman leaves the field!'); for (const u of foes) if (!u.off) { u.fled = true; u.off = 1; } }
-    guard(g, foes.filter((u) => u.post && !u.off), 6);
-    for (const u of mine(g, 1)) if (u.off || u.fled) { if (far(u, BACK) < 5 || (T.won && g.time > T.won + 60)) leave(g, u); else go(g, [u], BACK); }
-    if (T.blocks[0].broken + T.blocks[1].broken && !T.more) { T.more = 1; const more = put(g, 'marathahorse', 0, WEST.x - 6, WEST.y + 2, 12, 4); ping(g, WEST); say(g, 'Twelve more of your riders have come down from Panhala.'); for (const u of more) u.band = 4; }
-    mend(g); for (const u of us) if (!u.def.hero && far(u, L) > 14 && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.02 * dt); // out of the fight the horses get their breath back
+    guard(g, foes.filter((u) => u.post && !u.off && u.block !== 3), 6); hunt(g, foes.filter((u) => u.block === 3), S, 3); // the last squadron does not stand in line, it rides at the riders
+    // a small horse is fast, but not for long
+    const busy = us.filter((u) => foes.some((v) => far(u, v) < 4)).length / (us.length || 1), clear_ = us.filter((u) => far(u, L) > 13).length / (us.length || 1);
+    T.breath = Math.max(0, Math.min(100, T.breath + dt * (clear_ * 4.5 - busy * 2.6))); if (T.breath < 25) { for (const u of us) if (u.cooldown > 0) u.cooldown += dt * 0.45; if (!T.tired) { T.tired = 1; say(g, 'The horses are blown. Away from the line, and let them breathe!', true); } } else if (T.breath > 60) T.tired = 0;
+    for (const u of mine(g, 1)) if (u.off || (u.fled && !u.back)) { if (far(u, BACK) < 5 || (T.won && g.time > T.won + 60)) leave(g, u); else go(g, [u], BACK); }
+    if ((T.blocks[0].broken || T.blocks[1].broken || (T.blocks[0].fell && T.blocks[1].fell)) && !T.more) { T.more = 1; const more = put(g, 'marathahorse', 0, WEST.x - 6, WEST.y + 2, 20, 5); ping(g, WEST); say(g, 'Twenty more of your riders have come down from Panhala.'); for (const u of more) u.band = 4; }
+    mend(g); for (const u of us) if (!u.def.hero && far(u, L) > 14 && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // out of the fight the horses get their breath back
 
     if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (us.length < T.n * 0.4) { T.end = 'spent'; g.over = 'defeat'; } else if (T.won && g.time > T.won + 6) { T.end = 'broken'; g.over = 'victory'; }
   },
@@ -154,12 +164,14 @@ export const kolhapur = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivajirides')[0], out = [], w = [0, 1, 3].map((k) => ({ ...T.blocks[k], name: ['Fazl Khan’s wing', 'the other wing', '', 'the last squadron'][k] })), left = w.filter((b) => !b.broken).length, us = soldiers(g, 0).length, least = Math.ceil(T.n * 0.4);
     out.push(left ? 'Strike the wings from the side or from behind' : 'Both wings are gone. Break the centre!');
-    w.forEach((b) => { if (!b.broken && b.n) out.push({ text: `Courage of ${b.name}`, bar: b.heart / 100, bad: true }); });
+    w.forEach((b) => { if (!b.broken && b.n && !b.away) out.push({ text: `Courage of ${b.name}`, bar: b.heart / 100, bad: true }); });
+    w.forEach((b) => { if (b.away) out.push({ text: `${b.name[0].toUpperCase()}${b.name.slice(1)} forms again in ${clock(Math.max(0, b.away + REST - g.time))}`, bar: (g.time - b.away) / REST, bad: true }); });
+    out.push({ text: T.breath < 25 ? 'The horses are blown: ride clear' : 'Breath of your horses', bar: T.breath / 100, bad: T.breath < 25 });
     if (left) out.push('The centre stands firm: keep away from it');
     out.push(`Riders: ${us}. You need at least ${least}`, { text: `Keep Shivaji alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
 
-  truth: '<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Shivaji beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on Shivaji’s, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side and the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.',
+  truth: '<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Shivaji beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on Shivaji’s, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.',
   ending(g) {
     if (g.over === 'victory') return ['The plain is empty', `Dust hangs over the road to Miraj. ${g.stats[0].lost} of your riders are dead. The others are already asking where you will lead them next.`];
     return g.task.end === 'spent' ? ['Too few horses', 'More than half of your riders are gone. You lead the others back to the hills before the elephants reach them.'] : ['Shivaji is struck down', 'His riders lift him onto a horse and break out towards Panhala. The field belongs to Bijapur.'];

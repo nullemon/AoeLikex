@@ -10,14 +10,14 @@ import plain from '../lands/chakan.js';
 // The real table mountain and the ridge to the west: docs/places/panhala.md. The posts of the ring are guessed.
 const A = table.marks, EXIT = tiles(A.Exit), RIDERS = tiles(A.Ring3), POSTS = ['Ring1', 'Ring2', 'Ring4', 'Ring5', 'Ring6'].map((k) => tiles(A[k]));
 const LONG = 28, SHORT = 14, DAWN = 420, LOOK = 60; // seconds of heavy rain and of the lull after it; until morning; how long the riders keep to the litter they have found
-const FOOLED = { easy: 120, standard: 100, hard: 96 }; // seconds until they see that they have caught the wrong man
+const FOOLED = { easy: 120, standard: 112, hard: 108 }; // seconds until they see that they have caught the wrong man
 const pour = (g) => { if (g.time < 6) return 1; const t = g.time % (LONG + SHORT), k = Math.min(1, t / 4, Math.max(0, (LONG + 3 - t) / 4)); return 0.45 + 0.55 * k; }; // how hard it rains
 const sees = (g) => (pour(g) > 0.85 ? 3 : 5.5); // how far a sentry sees a litter
 const CARRY = ['Shiva Kashid', 'Shivaji'];
 
 export const panhala = {
   names: NAMES, flags: FLAGS,
-  land: table.with({ woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => Math.hypot(x - A.Fort[0], y - A.Fort[1]) < 14 }),
+  land: table.with({ woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => table.open(x, y) <= 0 }),
   story: 'For months the army of Bijapur has lain around Panhala, and <b>Siddi Jauhar</b>, who leads it, is not a man who sleeps. Netaji has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear. Two litters stand ready at two gates. One will carry <b>Shivaji</b>. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever litter they find first, they will take for the king’s. Baji Prabhu walks beside you. Reach the road to Vishalgad before morning.',
   hint: 'Send the first litter out to be found. When the riders have gone after it, bring Shivaji out by the other way.',
 
@@ -32,7 +32,7 @@ export const panhala = {
     for (const [n, at] of [west, north].entries()) { const [u] = put(g, 'litter', 0, at.x, at.y); u.litter = n; u.fled = true; g.task.litters[n] = u.id; }
     put(g, 'mavala', 0, west.x + 2, west.y + 1, 5, 3); put(g, 'bajiprabhu', 0, north.x + 1, north.y + 1); put(g, 'mavala', 0, north.x + 2, north.y + 1, 20, 5); mapped(g);
   },
-  night: (g) => 0.6 * Math.min(1, Math.max(0.1, (DAWN + 10 - g.time) / 50)), storm: pour,
+  night: (g) => 0.42 * Math.min(1, Math.max(0.1, (DAWN + 10 - g.time) / 50)), storm: pour,
   lights: (g) => g.ents.filter((e) => !e.dead && (e.type === 'camp' || e.lit || e.type === 'town' || e.type === 'litter')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'litter' ? 1.7 : 3.4 })),
 
   judge(g) {
@@ -88,7 +88,7 @@ export const panhala = {
     out.push(`Morning in ${clock(Math.max(0, DAWN - g.time))}`); return out;
   },
 
-  truth: '<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Shivaji in at Panhala since March. Shivaji got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. On 22 September Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in Shivaji’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with Shivaji.',
+  truth: '<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Shivaji in at Panhala since March. Shivaji got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. Soon afterwards, in August or September, Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in Shivaji’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. One modern account tells it quite differently: Shivaji and Siddi Jauhar had secretly come to terms, and the siege was partly for show. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with Shivaji.',
   ending(g) {
     if (g.over === 'victory') return ['The road to Vishalgad', `Behind you the lamps of the ring grow small. ${g.task.taken ? 'Shiva Kashid did not come back.' : 'The other litter is still somewhere out in the rain.'} And there are hoofbeats on the road.`];
     return g.task.end === 'dawn' ? ['Morning', 'The rain has stopped, and everybody can see everybody. You are still inside the ring.'] : ['The right litter', 'A lamp is held up, and this time it is the right face. Siddi Jauhar has him brought in with all courtesy.'];
@@ -102,8 +102,8 @@ const along = (line, x) => { const k = line.findIndex((p, n) => n && (p[0] - x) 
 const RIDE = 300, SLIP = 10, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR)); // seconds until Shivaji is safe; how many may get past; where the pursuers appear
 const STORMS = [ // the three assaults: when they begin, and their ranks, one after another
   { t: 18, ranks: [{ swordsman: 9 }, { swordsman: 8, spearman: 4 }], say: 'Drums in the valley. Siddi Masud’s first men come up the road on foot: no horse can charge in here.' },
-  { t: 112, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 7, archer: 5 }], say: 'They come again, spears in front.' },
-  { t: 205, ranks: [{ swordsman: 11 }, { swordsman: 9, matchlockman: 6 }, { swordsman: 13 }, { swordsman: 12, spearman: 6 }], say: 'The third assault. Now they send the best they have.' },
+  { t: 112, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 5, archer: 5 }], say: 'They come again, spears in front.' },
+  { t: 205, ranks: [{ swordsman: 11 }, { swordsman: 9, matchlockman: 6 }, { swordsman: 8 }, { swordsman: 8, spearman: 3 }], say: 'The third assault. Now they send the best they have.' },
 ];
 
 export const pavankhind = {
@@ -131,11 +131,11 @@ export const pavankhind = {
       if (g.time >= T.next) { for (const [type, n] of Object.entries(S.ranks[T.rank])) put(g, type, 1, FAR.x, FAR.y, many(g, n), 5); T.rank++; T.next = g.time + 13; if (T.rank === S.ranks.length) { T.wave++; T.rank = 0; } }
     }
     if (T.wave > 0 && !T.rank && !foes.length && T.calm !== T.wave) { T.calm = T.wave; if (T.wave < STORMS.length) say(g, 'They fall back. Drink, bind your wounds, and change places.'); }
-    if (!STORMS[T.wave] && g.time > T.next + 34) { T.next = g.time; for (const u of put(g, 'swordsman', 1, FAR.x, FAR.y, many(g, 9), 5)) u.more = 1; } // there is always another rank
+    if (!STORMS[T.wave] && g.time > T.next + 40) { T.next = g.time; for (const u of put(g, 'swordsman', 1, FAR.x, FAR.y, many(g, 9), 5)) u.more = 1; } // there is always another rank
 
     const west = ROAD.filter(([x]) => x < AFAR); march(g, foes, west);
     for (const u of foes) if (far(u, BEYOND) < 4 || u.x < O + Q.Shelf[0] - 3) { leave(g, u); T.past++; ping(g, u); if (T.past < SLIP) say(g, `Somebody is through! ${SLIP - T.past} more, and they are enough to catch Shivaji.`, true); }
-    for (const u of us) if (far(u, REST) < 5 && g.time - (u.lastHit || -99) > 4) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // water and a moment’s breath
+    for (const u of us) if (far(u, REST) < 5 && g.time - (u.lastHit || -99) > 4) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.04 * dt); // water and a moment’s breath
     if (B && g.time - (B.lastHit || -99) > 8) mend(g);
 
     if (T.ride >= RIDE && !T.guns) { T.guns = g.time; say(g, 'There! One gun, a second, a third. Shivaji is in Vishalgad!'); }
@@ -148,7 +148,7 @@ export const pavankhind = {
     return [{ text: T.guns ? 'Shivaji is safe' : `Hold the pass. Shivaji still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, `Slipped past: ${T.past} of ${SLIP}`, `Your men: ${us}. Rest them behind the pass`, { text: `Baji Prabhu stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
   },
 
-  truth: '<b>What happened in the pass:</b> Baji Prabhu held it, Shivaji reached Vishalgad, and Baji Prabhu was killed. That much is on record. The rest is part record, part song. That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on Shivaji’s side. The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers. In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone. Baji Prabhu was about forty-five. He had once served another lord of these valleys, against Shivaji. Tradition says that Shivaji gave the pass its new name, Pavan Khind, the holy pass.',
+  truth: '<b>What happened in the pass:</b> Baji Prabhu held it, Shivaji reached Vishalgad, and Baji Prabhu was killed. That much is on record. The rest is part record, part song. That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on Shivaji’s side. The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers. In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone. Baji Prabhu was about forty-five. He had once served another lord of these valleys, and came to Shivaji when Shivaji took that lord’s fort. Tradition says that Shivaji gave the pass its new name, Pavan Khind, the holy pass.',
   ending(g) {
     const n = soldiers(g, 0).length;
     if (g.over === 'victory') return ['The guns of Vishalgad', `The sound rolls through the valley, and for a moment both sides stand still. ${n} of your men can still stand. Shivaji is safe.`];
@@ -210,26 +210,27 @@ export const chakan = {
     // the second wall
     if (T.inner && T.inner !== 'up') { if (by + near(g, 0, tiles([40, 21]), 4.5).length < 4) { T.inner = 0; say(g, 'Nobody is working at the second wall any more.', true); } else if ((T.work = (T.work || 0) + dt) > 16) { T.inner = 'up'; for (const [x, y] of INNER) if (g.canPlace(0, 'wall', O + x, O + y, true)) g.addBuilding('wall', 0, O + x, O + y, true); say(g, 'The second wall stands: earth, beams and doors from the houses. If the tower goes, they will find themselves in a trap.'); } }
 
+    for (const u of us) if (u.order?.auto && !u.def.projectile && (u.x > O + 48 || u.y < O + 12)) g.cmdMove([u], DOOR.x - 3 - u.id % 3, DOOR.y - 2 + u.id % 5, false); // nobody runs after them of his own accord
     // whoever goes out meets the horsemen of the great camp
-    const bold = us.filter((u) => u.x > O + 52 || u.y < O + 9 || u.y > O + 36 || u.x < O + 24);
-    if (bold.length > 3 && g.time > (T.ride || 0)) { T.ride = g.time + 35; for (const u of put(g, 'mughalhorse', 1, O + 60, O + 8, many(g, 14), 5)) u.storm = 1; ping(g, { x: O + 60, y: O + 8 }); say(g, 'Horsemen ride out of the camp! The open ground is theirs. Back behind the wall!', true); }
+    const bold = us.filter((u) => u.x > O + 53 || u.y < O + 8 || u.y > O + 36 || u.x < O + 24);
+    T.bold = bold.length > 5 ? (T.bold || 0) + dt : 0; if (T.bold > 4 && g.time > (T.ride || 0)) { T.ride = g.time + 35; for (const u of put(g, 'mughalhorse', 1, O + 60, O + 8, many(g, 14), 5)) u.storm = 1; ping(g, { x: O + 60, y: O + 8 }); say(g, 'Horsemen ride out of the camp! The open ground is theirs. Back behind the wall!', true); }
 
     // the storming parties
     if (g.time > T.next && g.time < END - 25) {
-      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = 7 + T.wave * 1.2 + (T.blown ? 1 : 0), at = tiles(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 44 : 62);
+      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = 6 + T.wave * 0.75 + (T.blown ? 1 : 0), at = tiles(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
       for (const [type, share] of [['swordsman', 0.62], ['spearman', 0.2], ['matchlockman', 0.18]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, T.blown ? 'They come into the gap!' : gap ? 'A storming party runs for the broken wall.' : 'A storming party comes for the gate, with axes and beams.', true);
     }
     hunt(g, foes.filter((u) => u.storm)); guard(g, foes.filter((u) => u.post && u.type !== 'siegegun'), 8);
 
     const alone = near(g, 1, HEART, 6).length > 2 && !near(g, 0, HEART, 8).length; T.lost = alone ? T.lost + dt : 0; mend(g);
-    if (!F) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost > 15) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < T.n / 3) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = 'held'; g.over = 'victory'; }
+    if (!F) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost > 15) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < T.n / 4) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = 'held'; g.over = 'victory'; }
   },
   acts(g) { const T = g.task; return !T.inner && !T.blown && T.told && near(g, 0, TOWER, 6).length >= 4 ? [{ key: 'inner', label: 'Build a second wall' }] : []; },
   act(g, key) { const T = g.task; if (key !== 'inner' || T.inner || T.blown || near(g, 0, TOWER, 6).length < 4) return; T.inner = 'work'; say(g, 'Your men tear down two houses and drag the beams behind the tower. Leave them there until it is done.'); },
 
   tasks(g) {
-    const T = g.task, F = mine(g, 0, 'firangoji')[0], us = soldiers(g, 0).length, least = Math.ceil(T.n / 3), out = [{ text: `Hold Chakan: day ${Math.min(53, 1 + Math.floor(g.time / END * 53))} of 53`, bar: Math.min(1, g.time / END) }];
+    const T = g.task, F = mine(g, 0, 'firangoji')[0], us = soldiers(g, 0).length, least = Math.ceil(T.n / 4), out = [{ text: `Hold Chakan: day ${Math.min(53, 1 + Math.floor(g.time / END * 53))} of 53`, bar: Math.min(1, g.time / END) }];
     if (T.blown) out.push('The tower is gone: hold the gap'); else if (T.told && T.dig > 0) out.push({ text: T.meet > 1 ? 'You are digging against them' : 'They are digging towards the north-eastern tower', bar: T.meet > 1 ? T.meet / 20 : T.dig, bad: T.meet <= 1 });
     if (T.inner) out.push(T.inner === 'up' ? 'The second wall stands' : { text: 'Building the second wall', bar: (T.work || 0) / 16 });
     out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. You need at least ${least} to march out`, { text: `Keep Firangoji alive${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
