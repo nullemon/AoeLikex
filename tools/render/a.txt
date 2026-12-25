@@ -19,12 +19,7 @@ REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:1
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:0
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:1
-REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:1
-REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_c:1
-REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_a:0
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:0
-REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:0
-REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_c:0
 mkdir -p render-out/towermen && python3 tools/blender/bits.py render-out/towermen arrows
 SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve g_people,g_box,g_dismiss,arch,mapbay,pil,cornice,cornices,joint,joints,ring,rings,mapbays
 mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_1 whole
