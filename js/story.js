@@ -2,12 +2,12 @@
 // depth: every board stands at its own distance, so that the view can move past them. Between two scenes the doors close and open again.
 //
 //   await story.play(['haldighati'], { title, line })   shows the pages of assets/story/<id>.json; resolves when the box is closed or skipped. Without pages it resolves at once.
-//   assets/story/index.json         the stories there are: { "haldighati": 4, "before_pratap": 0, ... }   (number of pages)
+//   assets/story/index.json         the stories there are: { "haldighati": 4, ..., "_scenes": ["haldighati_1", ...] }   (number of pages; the scenes that have been made)
 //   assets/story/<id>.json          { "pages": [{ "picture": "haldighati_1", "text": "...", "voice": "optional file" }] }
 //   assets/story/<picture>/         scene.json, its boards and figures as webp, and half as large ones under s/ for small screens (made by tools/blender/story_box.py)
 //   assets/voice/stories/<id>_<n>.mp3   the narrator, page 1, 2, ... No file: silence, and time to read.
 // Nothing is fetched before a story is wanted.
-const DIR = 'assets/story/', VOICE = 'assets/voice/stories/', WORDS = 'aoi-story-words';
+const DIR = 'assets/story/', VOICE = 'assets/voice/stories/', WORDS = 'aoi-story-words', TELLER = 'aoi-teller';
 const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const soft = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * t * (t * (6 * t - 15) + 10); };
 const mix = (a, b, t) => a + (b - a) * t;
@@ -87,18 +87,37 @@ export class Story {
   voice(id, n, page) {
     const a = this.app.audio; if (!a.ctx || a.muted) return Promise.resolve(null);
     const file = VOICE + (page.voice || `${id}_${n + 1}.mp3`);
-    this.said ||= {}; this.saying ||= json(VOICE + 'stories.json').then((q) => { this.said = q; }, () => {});
-    if (!this.voices.has(file)) this.voices.set(file, fetch(file).then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => a.ctx.decodeAudioData(b, ok, no))).catch(() => { this.voices.delete(file); return null; }));
+    this.said ||= {}; this.saying ||= json(VOICE + 'stories.json').then((q) => { this.said = q; }, () => {}); // the voices there are; no other is asked for
+    if (!this.voices.has(file)) this.voices.set(file, this.saying.then(() => (page.voice || this.said[`${id}_${n + 1}`] ? fetch(file) : { ok: false })).then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => a.ctx.decodeAudioData(b, ok, no))).catch(() => { this.voices.delete(file); return null; }));
     return this.voices.get(file);
   }
+  // A sheet of the menu is read aloud: <name>.mp3, for example haldighati_story. A small button after the text stops the voice or begins it again; it is there only if there is a voice.
+  // It begins by itself unless the player stopped it the last time, and is fetched only then. tell(null) ends it: the sheet is left.
+  async tell(after, name) {
+    this.untell(); if (!after || !name) return; const mark = this.telling = {}, a = this.app.audio;
+    this.said ||= {}; await (this.saying ||= json(VOICE + 'stories.json').then((q) => { this.said = q; }, () => {})); if (this.telling !== mark || !this.said[name]) return;
+    const b = this.teller = document.createElement('button'); b.type = 'button'; b.className = 'plain teller'; after.after(b);
+    const show = (on) => { b.textContent = on ? 'Stop the voice' : 'Listen'; }, keep = (v) => { try { localStorage.setItem(TELLER, v); } catch (e) { /* storage unavailable */ } }; let wish = 0;
+    const stop = () => { wish++; if (mark.v) { const { s, g } = mark.v, t = a.ctx.currentTime; mark.v = null; g.gain.setTargetAtTime(0, t, 0.05); try { s.stop(t + 0.3); } catch (e) { /* has ended by itself */ } this.app.music.under?.(1, 0.8); } mark.on = false; show(false); };
+    const go = async () => {
+      const w = ++wish; mark.on = true; show(true); let v = null; try { const r = await fetch(`${VOICE}${name}.mp3`); v = r.ok && await new Promise(async (ok, no) => a.ctx.decodeAudioData(await r.arrayBuffer(), ok, no)); } catch (e) { /* no voice today */ }
+      if (w !== wish || this.telling !== mark) return; if (!v || a.muted) { mark.on = false; show(false); return; }
+      const s = a.ctx.createBufferSource(), g = a.ctx.createGain(); s.buffer = v; s.connect(g); g.connect(a.roof || a.ctx.destination); s.start(a.ctx.currentTime + 0.5); mark.v = { s, g }; this.app.music.under?.(0.3, 0.8); s.onended = () => { if (mark.v && mark.v.s === s) stop(); };
+    };
+    mark.stop = stop; b.onclick = () => { if (mark.on) { keep('0'); stop(); return; } keep('1'); a.start(); if (a.ctx && !a.muted) go(); };
+    show(false); let on = true; try { on = localStorage.getItem(TELLER) !== '0'; } catch (e) { /* storage unavailable */ }
+    if (on && a.ctx && a.ctx.state === 'running' && !a.muted) go();
+  }
+  untell() { const t = this.telling; this.telling = null; if (t && t.stop && t.on) t.stop(); if (this.teller) { this.teller.remove(); this.teller = null; } }
   need(n) { const p = this.pages[n]; if (!p) return Promise.resolve([null, null]); return Promise.all([this.scene(p.picture), this.voice(p.id, p.n, p)]); }
 
   // ---- the course of a story
   async play(ids, title = {}) {
-    const list = await this.list(), have = ids.filter((id) => list[id]); if (!have.length || this.on) return false;
+    this.untell(); const list = await this.list(), have = ids.filter((id) => list[id]); if (!have.length || this.on) return false;
     this.build();
     let told; try { [this.box, told] = await Promise.all([this.box || this.boards(), Promise.all(have.map((id) => json(`${DIR}${id}.json`))), this.dressed]); } catch (e) { return false; } // nothing is lost: the end sheet tells the same
     this.pages = told.flatMap((s, k) => s.pages.map((p, n) => ({ ...p, id: have[k], n }))); if (!this.pages.length) return false;
+    const made = list._scenes; if (made) { let last = this.pages.map((p) => p.picture).find((q) => made.includes(q)) || null; for (const p of this.pages) last = p.picture = made.includes(p.picture) ? p.picture : last; } // a scene that is not made yet: the one before it stays open
     this.on = true; this.n = -1; this.door = 0; this.go = null; this.view = null; this.clock = 0; this.last = 0; this.root.hidden = false; this.measure();
     this.head.querySelector('h2').textContent = title.title || ''; this.head.querySelector('p').textContent = title.line || ''; this.head.classList.toggle('off', !title.title); this.line.textContent = '';
     this.root.querySelector('[data-do="on"]').focus({ focusVisible: false });
@@ -142,7 +161,9 @@ export class Story {
 
   // ---- drawing
   measure() { const d = Math.min(this.small() ? 2 : 1.5, devicePixelRatio || 1), w = this.root.clientWidth, h = this.root.clientHeight; this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d); this.w = this.canvas.width; this.h = this.canvas.height;
-    const { k, cy } = this.place(), f = this.root.querySelector('.foot').style; f.top = `${(cy + k * (this.box.open[3] + 0.36)) / d}px`; f.height = `${k * (this.box.keep[3] - this.box.open[3] - 0.5) / d}px`; } // words and buttons stand on the plain front of the foot
+    this.tall = h > w; this.root.classList.toggle('tall', this.tall); const f = this.root.querySelector('.foot'); this.below = 0; f.style.height = 'auto'; if (this.tall) this.below = (f.offsetHeight + 14) * d;
+    const { k, cy } = this.place(), o = this.box.open[3]; if (this.tall) { f.style.top = `${(cy + k * this.box.keep[3]) / d + 14}px`; return; } // held upright: words and buttons have their own place below the box
+    f.style.top = `${(cy + k * (o + 0.36)) / d}px`; f.style.height = `${k * (this.box.keep[3] - o - 0.5) / d}px`; } // else they stand on the plain front of the foot
   frame(now) {
     if (!this.on) return; requestAnimationFrame((t) => this.frame(t));
     const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0; this.last = now; this.clock += dt;
@@ -157,8 +178,8 @@ export class Story {
   }
   // The box is laid so that its opening always fits; on wide screens more of its doors and of the room is seen, on narrow ones less.
   place() {
-    const b = this.box, [x0, y0, x1, y1] = b.keep, k = Math.min(this.w / (x1 - x0), this.h / (y1 - y0)); // k: screen pixels for one unit, seen at the front of the box
-    return { k, cx: this.w / 2 - k * (x0 + x1) / 2, cy: this.h / 2 - k * (y0 + y1) / 2 };
+    const b = this.box, [x0, y0, x1, y1] = this.tall ? [-7.9, b.keep[1], 7.9, b.keep[3]] : b.keep, H = this.h - (this.tall ? this.below : 0), k = Math.min(this.w / (x1 - x0), H / (y1 - y0)); // k: screen pixels for one unit, seen at the front of the box
+    return { k, cx: this.w / 2 - k * (x0 + x1) / 2, cy: H / 2 - k * (y0 + y1) / 2 };
   }
   draw() {
     const c = this.cx, b = this.box, { k, cx, cy } = this.place(), D = b.D, S = this.view, t = this.clock - (this.s0 || 0);
