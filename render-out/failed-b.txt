@@ -82,3 +82,5 @@ picture 88 182.2 s
 06:09.980  render           | Saved: '/home/user/AoeLikex/render-out/introfilm33/elephant/0089.png.part.png'
 picture 89 137.5 s
 Killed
+exit 2  mkdir -p render-out/busts12 && python3 tools/blender/busts.py render-out/busts12 surjanhada > render-out/busts12/surjanhada.log 2>&1
+sh: 1: cannot create render-out/busts12/surjanhada.log: Is a directory
