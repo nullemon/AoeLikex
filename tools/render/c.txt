@@ -338,10 +338,10 @@ python3 tools/blender/grow.py render-out/moss/wild barracks_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild range_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a4_fall
-CAST=/tmp/gatecast_14 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 84-89
 CAST=/tmp/gatecast_20 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 120-125
-python3 tools/blender/portrait.py test render-out/portrait_test pratap front
+CAST=/tmp/gatecast_14 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 84-89
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b_test 56
+mkdir -p render-out/babur/draft && python3 tools/blender/mewar.py render-out/babur/draft babur:1:test && python3 tools/blender/mewar.py render-out/babur/draft babur:7:test && python3 tools/blender/mewar.py render-out/babur/draft babur:3:test && python3 tools/blender/mewar.py render-out/babur/draft look:babur
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:1 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:4 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:0-95/192 BOX=.285,.36,.18,.32 python3 tools/blender/pavilion.py render-out/start3 diya:frame,cloth,lamp,table
