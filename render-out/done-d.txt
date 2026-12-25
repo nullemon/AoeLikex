@@ -149,3 +149,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:2
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=432-455@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:6
