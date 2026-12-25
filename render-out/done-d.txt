@@ -272,3 +272,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:0
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:5
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:3
+mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:3
