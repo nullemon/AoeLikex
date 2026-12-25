@@ -37,8 +37,15 @@ KIN = dict(pratap='savar', samudragupta='rajput', pulakeshin='rajput', hammira='
            amarsingh='savar', bhamashah='rajput', mangalesha='rajput', nagasena='ghuridlancer', kirtipala='rajput', kelhana='rajput', raibagan='rajput', jagannath='savar', ramshah='rajput', bazbahadur='savar', birnarayan='rajput',
            nizam='warelephant', khanofkara='warelephant', ganapati='elephant', bhuvanaika='warelephant')      # whose movements they share
 GREYS = dict(ranojishinde='#a09a90', ramshah='#8f8b86', bazbahadur='#b9b2a6', skanda='#7a7570', dilerkhan='#6b665f', pratap='#56657c', udal='#8c8984', nusratkhan='#69635c')      # a dappled horse of another grey
-COATS = dict(netaji='#6b3a1e', malharrao='#2c2320', kartalabkhan='#5b3b28', mujahidbeg='#7a4a24', nagarjuna='#8c4a1e', amarsingh='#3a241a', bhamashah='#a07444', mangalesha='#4a2c1e', nagasena='#28201e', kirtipala='#94521f', kelhana='#54331f', raibagan='#7e4522', jagannath='#2f2422', birnarayan='#a5672e', samudragupta='#b07a34', pulakeshin='#2a2224', hammira='#7a3418', muizz='#3a2a20', jhala='#8a3f1c', hakimkhan='#241d1c', virama='#5a3a24', muhammadshah='#b08a54', bajirao='#7d3a1a', ulughkhan='#1f1b1c')
-CLOTHS = dict(ranojishinde=horse.king_cloth, dilerkhan=horse.felt_cloth, kartalabkhan=horse.felt_cloth, skanda=horse.king_cloth, amarsingh=horse.rajput_cloth, mangalesha=horse.king_cloth, kirtipala=horse.rajput_cloth, kelhana=horse.rajput_cloth, ramshah=horse.king_cloth, jagannath=horse.rajput_cloth, bazbahadur=horse.king_cloth, pratap=horse.king_cloth, samudragupta=horse.king_cloth, hammira=horse.rajput_cloth, muizz=horse.felt_cloth, jhala=horse.rajput_cloth, udal=horse.king_cloth, muhammadshah=horse.felt_cloth, nusratkhan=horse.king_cloth, bajirao=horse.king_cloth)
+COATS = dict(netaji='#6b3a1e', malharrao='#2c2320', kartalabkhan='#5b3b28', mujahidbeg='#7a4a24', nagarjuna='#8c4a1e', amarsingh='#3a241a', bhamashah='#a07444', mangalesha='#4a2c1e', nagasena='#28201e', kirtipala='#94521f', kelhana='#54331f', raibagan='#7e4522', jagannath='#2f2422', birnarayan='#a5672e', samudragupta='#b07a34', pulakeshin='#2a2224', hammira='#7a3418', muizz='#3a2a20', jhala='#8a3f1c', hakimkhan='#241d1c', virama='#5a3a24', muhammadshah='#b08a54', bajirao='#7d3a1a', ulughkhan='#94501f')
+def steppe_cloth(field, rim):
+    """Appliqued felt: large cream lozenges, one inside the other, on a plain field; a broad edge in the owner's colour. No crosses or hooks in it."""
+    def cloth(x, h, e, t):
+        D = horse.DYE; d = abs((x / .15) % 1 - .5) + abs((h / .13) % 1 - .5); return horse.weave(e, t, ((.012, D['cream']), (.052, D['team']), (.012, D[rim])), horse.pick(d < .13, D['gold'], horse.pick((d > .24) & (d < .37), D['cream'], D[field])))
+    return cloth
+
+
+CLOTHS = dict(ranojishinde=horse.king_cloth, dilerkhan=steppe_cloth('indigo', 'gold'), kartalabkhan=steppe_cloth('teal', 'gold'), skanda=horse.king_cloth, amarsingh=horse.rajput_cloth, mangalesha=horse.king_cloth, kirtipala=horse.rajput_cloth, kelhana=horse.rajput_cloth, ramshah=horse.king_cloth, jagannath=horse.rajput_cloth, bazbahadur=horse.king_cloth, pratap=horse.king_cloth, samudragupta=horse.king_cloth, hammira=horse.rajput_cloth, muizz=horse.felt_cloth, jhala=horse.rajput_cloth, udal=horse.king_cloth, muhammadshah=steppe_cloth('madder', 'cream'), nusratkhan=horse.king_cloth, bajirao=horse.king_cloth)
 
 stars = lambda n, c, k=GLD: weave('dot', n, .042, c, k); GEAR = pe.GEAR; IRON, CREAM_, RED_, FIRE = '#767c82', '#f4ead2', '#b3241c', '#dc561b'      # the coat, the skirt under it, sash and shoes, the turban
 
@@ -421,9 +428,9 @@ if WHO_ in ELE:
     def elephant_rider(kind):
         M = _Mounted('warelephant' if KIN[kind] == 'warelephant' else kind); b = M.beasts[0][0]; known = {o.name for o in b.meshes}
         if kind == 'porus': M.riders[0][0]['tall'] = TALL['porusking']; rings_of_gold(b, True); M.extra = (sunshade(), Vector((-.60, 0, 1.55)), None, (0, 0, 0))
-        if kind == 'harsha': rings_of_gold(b); M.tail = (sunshade(1.30, .38, 'white', 'cream'), Vector((-.62, 0, 1.70)))
+        if kind == 'harsha': rings_of_gold(b); M.tail = (sunshade(1.54, .37, 'white', 'cream'), Vector((-.62, 0, 1.70)))
         if kind == 'durgavati': rings_of_gold(b); M.tail = (sunshade(1.52, .36), Vector((-.66, 0, 1.70)))
-        if kind in ('nizam', 'bhuvanaika'): rings_of_gold(b); M.tail = (sunshade(1.52, .36, *(('leaf', 'leaf') if kind == 'nizam' else ('turmeric', 'madder'))), Vector((-.66, 0, 1.70)))
+        if kind in ('nizam', 'bhuvanaika'): rings_of_gold(b); M.tail = (sunshade(1.57, .36, *(('leaf', 'leaf') if kind == 'nizam' else ('turmeric', 'madder'))), Vector((-.66, 0, 1.70)))
         if kind == 'khanofkara': rings_of_gold(b); steel_plates(b)
         if kind == 'ganapati': rings_of_gold(b, True)
         if kind == 'govindrai': rings_of_gold(b, True)
