@@ -1,14 +1,14 @@
 {
  "ahmedabad_akbar_story": {
-  "s": 40.77,
+  "s": 40.82,
   "at": [
    0.04,
    3.54,
    12.14,
-   24.23,
-   27.75,
-   32.36,
-   38.24
+   24.28,
+   27.8,
+   32.41,
+   38.29
   ],
   "say": [
    "You are Akbar, thirty years old.",
@@ -19,10 +19,10 @@
    "Now the men are hollow-eyed, the horses are thin, and the others are many more than you.",
    "But nobody knows that you are here."
   ],
-  "key": "63d0ef792bc1"
+  "key": "fc9e5395c656"
  },
  "ahmedabad_akbar_truth": {
-  "s": 62.78,
+  "s": 62.88,
   "at": [
    0.04,
    4.59,
@@ -30,12 +30,12 @@
    15.66,
    18.79,
    24.65,
-   28.75,
-   39.57,
-   44.77,
-   51.97,
-   55.2,
-   58.58
+   28.85,
+   39.66,
+   44.87,
+   52.07,
+   55.29,
+   58.67
   ],
   "say": [
    "What happened on the second of September fifteen seventy-three.",
@@ -51,7 +51,7 @@
    "Eleven days later he rode home.",
    "Gujarat, with its ports and its cloth, stayed in his empire."
   ],
-  "key": "e0d22fe66c28"
+  "key": "3d290cef5f94"
  },
  "ahmednagar_murad_story": {
   "s": 35.69,
@@ -3182,16 +3182,16 @@
   "key": "e5c375d0e2fd"
  },
  "puri_story": {
-  "s": 38.5,
+  "s": 38.42,
   "at": [
    0.04,
    4.14,
    10.43,
-   17.29,
-   22.71,
-   25.36,
-   31.65,
-   34.92
+   17.21,
+   22.62,
+   25.27,
+   31.57,
+   34.84
   ],
   "say": [
    "You are Pulakeshin, king of the Chalukyas.",
@@ -3203,22 +3203,22 @@
    "Your ships already wait off the coast.",
    "But a ship needs a quay, and the quays belong to Puri."
   ],
-  "key": "92b02e26b91c"
+  "key": "873866bc4718"
  },
  "puri_truth": {
-  "s": 58.25,
+  "s": 58.22,
   "at": [
    0.04,
    3.72,
    13.64,
    16.72,
-   22.26,
-   24.8,
-   35.17,
-   39.88,
-   46.7,
-   49.86,
-   56.0
+   22.23,
+   24.77,
+   35.14,
+   39.86,
+   46.66,
+   49.83,
+   55.98
   ],
   "say": [
    "What happened about six hundred and fifteen.",
@@ -3233,7 +3233,7 @@
    "That the headland was cut off at high water, and the march over the fords, are ours.",
    "You have to imagine the ships."
   ],
-  "key": "3cd4f01731a4"
+  "key": "f20c72e55250"
  },
  "ranthambore_akbar_story": {
   "s": 41.64,
