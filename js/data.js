@@ -438,7 +438,7 @@ export const UNITS = {
 
 export const BUILDINGS = {
   town: {
-    name: 'Royal Hall', size: 4, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
+    name: 'Royal Hall', size: 4, room: 15, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
     pop: 10, dropsite: true, trains: ['villager'], atk: 6, range: 6, cooldown: 2, armor: 3, reach: { 3: 6.5, 4: 7 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Heart of the kingdom. Trains villagers and stores all resources.',
   },
@@ -479,7 +479,7 @@ export const BUILDINGS = {
     desc: 'Sell what you have too much of and buy what you lack.',
   },
   tower: {
-    name: 'Watchtower', size: 2, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
+    name: 'Watchtower', size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
   },

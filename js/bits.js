@@ -492,11 +492,20 @@ export class Bits {
     if (m.ent && !m.ent.dead) { if (p % 0.4 < 0.26) this.ring(ctx, m.ent, m.color); return; }
     ctx.globalAlpha = Math.min(1, (1 - p) * 4); this.put(ctx, this.metal('mark', Math.min(7, Math.floor(p * 9)), m.color), m.x, m.y); ctx.globalAlpha = 1;
   }
-  // How far a tower shoots: a garland laid round it on the ground. r in tiles from the middle; an enemy's is red.
+  // How far a tower shoots: white dots painted on the ground round it, which lie still. r in tiles from the middle; an enemy's are red.
   reach(ctx, x, y, r, foe) {
-    if (!this.cells) return;
-    const n = Math.round(r * 11), go = this.time * 0.012, f = foe ? this.dyed('marigold', 0, [0.8, 0.12, 0.08]) : this.cell('marigold', 0);
-    for (let k = 0; k < n; k++) { const a = (k / n + go) * Math.PI * 2; this.put(ctx, f, x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    const f = this.dot(foe), n = Math.round(r * 8);
+    for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; this.put(ctx, f, x + Math.cos(a) * r, y + Math.sin(a) * r); }
+  }
+  // One such dot: round on the ground, so twice as wide as high on the screen, with a thin dark edge that keeps it seen on pale earth.
+  dot(foe) {
+    const all = this.dots || (this.dots = []); if (all[+foe]) return all[+foe];
+    const W = 16, H = 8, c = document.createElement('canvas'), x = c.getContext('2d'), d = x.createImageData(W, H); c.width = W; c.height = H;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const q = Math.hypot((i + 0.5 - W / 2) / (W / 2), (j + 0.5 - H / 2) / (H / 2)); if (q > 1) continue;
+      d.data.set(q > 0.74 ? [20, 14, 10, 120] : foe ? [255, 84, 66, 245] : [255, 255, 255, 240], (j * W + i) * 4);
+    }
+    x.putImageData(d, 0, 0); return (all[+foe] = { img: c, pixel: 2, sx: 0, sy: 0, sw: W, sh: H, ax: W / 2, ay: H / 2 });
   }
   // Marigolds drift from the building to its flag.
   trail(ctx, x0, y0, x1, y1) {

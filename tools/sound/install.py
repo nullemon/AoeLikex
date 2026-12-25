@@ -9,7 +9,7 @@ Loops are copied untouched: encoding them again would spoil the seam. Where the 
 """
 import glob, json, os, re, shutil, subprocess, sys
 import numpy as np
-import rain
+import horn, rain
 from scipy.signal import bilinear, lfilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); SR = 44100
@@ -22,6 +22,7 @@ DROP = {'egret': (1, 2, 3),    # one long even hiss, nearly the crow's: the two 
         # two takes of each background are enough: they are the largest files. Left out: those with the hardest single knocks
         'wind': (1,), 'river': (2,), 'crickets': (3,), 'fire': (1,), 'night_forest': (1,), 'village': (3,), 'market': (3,)}
 DROP |= {'rain': (1, 2, 3), 'thunder': (1, 2, 3)}  # not used as they are: tools/sound/rain.py makes softer ones of them
+DROP |= {'alarm': (1, 2, 3)}  # drums and a low horn: lost in a battle. tools/sound/horn.py makes the call that is heard now
 # single sounds that are changed (ffmpeg filters)
 MEND = {# the hinge squeaked for 1.8 s: now the latch, a short deep groan of 0.6 s, and the thud
         'gate_open_2': 'asplit=3[a][b][c];[a]atrim=0:0.14,afade=t=out:st=0.09:d=0.05[a1];[b]atrim=0.25:0.66,asetpts=PTS-STARTPTS,asetrate=29106,aresample=44100,lowpass=1300,lowpass=1600,volume=-8dB,'
@@ -32,7 +33,7 @@ MEND = {# the hinge squeaked for 1.8 s: now the latch, a short deep groan of 0.6
 
 
 # drum signals in which a stroke was cut in mid swing: the wave jumps from one sample to the next, and that ticks
-STEPS = ('trained', 'alarm', 'age_', 'chapter_won')
+STEPS = ('trained', 'age_', 'chapter_won')
 
 
 def unstep(path, to):  # takes the jumps out: a tick of 1 ms above 5000 Hz with nothing around it shows where; what the wave jumped by is taken off after it and fades within some ms
@@ -83,8 +84,8 @@ def effects(src):
         elif name.startswith(STEPS): unstep(f, to)
         else: shutil.copyfile(f, to)
         all_.append(measure(to))
-    rain.make(src)
-    for n in ('rain_hush', 'rain_patter', 'rain_drops', 'rain_gust', 'thunder', 'thunder_near'): table[n] = [measure(f) for f in sorted(glob.glob(f'{out}/{n}_[0-9].mp3'))]
+    rain.make(src); horn.make()
+    for n in ('alarm', 'rain_hush', 'rain_patter', 'rain_drops', 'rain_gust', 'thunder', 'thunder_near'): table[n] = [measure(f) for f in sorted(glob.glob(f'{out}/{n}_[0-9].mp3'))]
     with open(os.path.join(ROOT, 'js', 'takes.js'), 'w') as o:
         o.write('// Written by tools/sound/install.py: the recorded takes in assets/sound/<name>_<1, 2, 3>.mp3. Of each: loudness (dB, as the ear hears), peak (dB), length (s).\nexport const TAKES = {\n')
         for n in table: o.write(f'  {n}: {json.dumps(table[n])},\n')
