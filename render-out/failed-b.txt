@@ -1,0 +1,5 @@
+exit 143  mkdir -p render-out/introfilm13 && CAST=/tmp/introhog18 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 18-23
+picture 18 143.6 s
+05:44.166  render           | Saved: '/home/user/AoeLikex/render-out/introfilm13/horses/0019.png.part.png'
+picture 19 172.5 s
+Terminated
