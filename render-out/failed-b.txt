@@ -8,3 +8,8 @@ picture 2 117.7 s peak GB 6.26
 09:37.132  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0003.png.part.png'
 picture 3 155.5 s peak GB 6.26
 Killed
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=96-119@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+walk 97 127 s
+11:14.794  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0098.png'
+walk 98 186 s
+Terminated
