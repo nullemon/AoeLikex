@@ -121,3 +121,4 @@ python3 tools/blender/grow.py render-out/moss/wild storehouse_fall
 python3 tools/blender/grow.py render-out/moss/wild market_fall
 mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_1 actor:mother:0-3
 mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_2 actor:keeper:0-0
+mkdir -p render-out/story9 && ONLY=floor W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_1 boards
