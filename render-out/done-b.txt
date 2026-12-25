@@ -452,3 +452,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms deo
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms hollowtree_1
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms tallgrass_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bamboo_2
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms coconut_1
