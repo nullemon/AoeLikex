@@ -199,3 +199,4 @@ CAST=/tmp/introhoh1 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw
 CAST=/tmp/introflag36 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 36-41
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=0-15@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/introflag54 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 54-59
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=96-111@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
