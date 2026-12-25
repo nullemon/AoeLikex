@@ -123,6 +123,7 @@ python3 tools/blender/rise.py render-out/rise3b house2_a3
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=720 H=1280 SAMPLES=32 THREADS=2 python3 tools/blender/pavilion.py render-out/startdraft far_tall:land,city,road
 python3 tools/blender/rise.py render-out/rise3b house3_a3
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die hind:1
+REDO=3 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town_a2
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb18 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 18-23
 python3 tools/blender/rise.py render-out/rise3b storehouse_a3
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:0

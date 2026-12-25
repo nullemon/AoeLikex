@@ -136,7 +136,6 @@ mkdir -p render-out/introfilm8 && CAST=/tmp/introelb12 W=1280 SAMPLES=24 python3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buck:7
 mkdir -p render-out/start && CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:2 python3 tools/blender/city.py render-out/start city_day day
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=32 THREADS=2 python3 tools/blender/pavilion.py render-out/startdraft far:land,city,road
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house_a4
 python3 tools/blender/pixel_art.py render-out/r warelephant:2
