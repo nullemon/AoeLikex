@@ -5,7 +5,7 @@
     python3 tools/blender/footheroes.py <outdir> sheet:<unit>                 all eight directions into the game's sheet
     python3 tools/blender/footheroes.py <outdir> look:<unit,unit>             what is rendered so far, enlarged and at true size (look.png)
     python3 tools/blender/footheroes.py <outdir> check:<unit>                 builds the figure and puts it into every pose; draws nothing
-    units: chandbibi, tanaji, jaimal, patta, jaja, suryaji, udaybhan, kanhoji, moropant, firangoji, shaistakhan, ranapunja, dharavarsha, kadambavasa, devabhata, paranjothi, ratipala, ranamalla, alauddin, surjanhada
+    units: chandbibi, tanaji, jaimal, patta, jaja, suryaji, udaybhan, kanhoji, moropant, firangoji, shaistakhan, ranapunja, dharavarsha, kadambavasa, devabhata, paranjothi, ratipala, ranamalla, alauddin, surjanhada, forestking, puriking
 
 Sultana Chand Bibi, about 45. Known: Ferishta, who lived in the Deccan then, writes that she came to the gap in the wall in armour, with a veil and a drawn sword.
 Ours: a coat of mail over a long dark green robe, the white veil below the eyes and the shawl over her hair, the straight sword with a basket, her face. The picture
@@ -21,6 +21,9 @@ Uday Bhan wears the four plates of a Mughal officer over a Rajput coat; Shaista 
 the Bhil bowmen: bare breast, beads, a feather that a peacock has shed; Paranjothi is dressed as the warriors of the Pallava reliefs: hair knot, gold on arms and neck.
 Rao Surjan Hada of Bundi, about forty, who held Ranthambore against Akbar in 1569. No described picture of him was found. Ours: a deep teal coat whose skirt ends in points (the chakdar jama
 of that time), maroon turban, broad sash, moustache, a pearl in the ear, straight sword, the round shield on his back.
+The kings of the forest (four of them, one figure) and the lord of Puri: the pillar of Samrat Samudragupta and the inscription of Pulakeshin II name neither them nor their looks. All of it is ours.
+A forest king is about forty and proud, a king and no wild man: bare breast, a broad collar of beads, a long bow, a leather belt with bronze, his hair tied up with one yellow flower and a hawk's feather.
+The lord of Puri is about fifty, brown from sun and sea: a sea-green hip cloth, a white cloth over the shoulder, strings of pearls, a grey beard, straight sword and round shield.
 The player's colour is on the sash, the ring of the shield and the border of her shawl.
 """
 import sys, os
@@ -63,13 +66,16 @@ GEAR['ranamalla'] = man('#a06238', 'quilt', ('#7a4a26', '#d8b27a', CRM), '#8a1f2
 GEAR['alauddin'] = man('#c08a5e', 'quilt', ('#3a2230', '#d8ae48', '#e8c46a'), '#f4efe2', edge=GLD, sleeve='#3a2230', long='#3a2230', plain=True, beard='full', tache='droop', torque=True, dagger=True, hem=.280)
 TEAL, MAROON, OLDGOLD = '#1c6470', '#8a1f3a', '#d9a640'
 GEAR['surjanhada'] = man('#b07a4c', 'tunic', edged(TEAL, (.012, OLDGOLD), (.012, MAROON)), MAROON, torque=True, beads=True, dagger=True, hem=.262)
+LEAF, BARK, SEA = '#55702c', '#5a3820', '#1f7a78'
+GEAR['forestking'] = dict(skin='#94592f', torso='bare', hip=edged(LEAF, (.012, '#d9a640'), (.014, BARK)), dhoti=edged(LEAF, (.014, '#d9a640'), (.012, BARK)), nopleat=True, hem=.185, beard=None, tache='up', hat='knot', trim='#d9a640', shins='anklet', barefoot=True, torque=False, quiver=True)
+GEAR['puriking'] = dict(skin='#7d4a2a', torso='bare', hip=edged(SEA, (.012, GLD), (.014, CRM)), dhoti=edged(SEA, (.016, GLD), (.012, '#f3ead4')), nopleat=True, hem=.255, beard='short', tache='up', grey=True, hat='pagri', plain=True, cloth='#f3ead4', trim='#e0702c', shins='anklet', barefoot=True, beads=True, torque=True, shawl=True, belly=True)
 SKIRTS = dict(surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
               devabhata=('#5a4630', .74, '#c98a3a'), ratipala=(FOREST, .92, GLD), ranamalla=('#7a4a26', .78, GLD), alauddin=('#3a2230', 1.10, GLD))      # cloth, length, hem
 for k, (c, cut, _) in SKIRTS.items():
     if cut > .8: GEAR[k]['dhoti'] = c; GEAR[k]['boot'] = (*GEAR[k]['boot'][:2], c)      # what shows below or beside the coat is of the same cloth
-SIZES = {**{k: .75 for k in ('suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
-KIN = dict(chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', dharavarsha='archer', kadambavasa='cholaguard',
-           **{k: 'swordsman' for k in ('suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada')})      # whose movements they share
+SIZES = {**{k: .75 for k in ('suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
+KIN = dict(chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard',
+           **{k: 'swordsman' for k in ('suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
 SPARED = tuple(KIN)      # nobody sees them dying: struck, they only reel
 
 for k, v in KIN.items():
@@ -78,7 +84,7 @@ for k, v in KIN.items():
         if v in table: table[k] = table[v]
 pe.OWN = (*pe.OWN, *KIN); ma.SIZES.update(SIZES); ma.JOB = JOB; X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
 gu.ARMS.update(chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
-               devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)})
+               devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)}, puriking={'sword': ma.khanda(True)})
 
 
 def face_veil(hd):
@@ -159,6 +165,23 @@ def men(J, role, sp, pel, hd, gold):
         loft([(.030, .080, .069, -.006), (.056, .080, .068, -.006), (.088, .070, .060, -.008), (.110, .044, .038, -.010), (.120, .004, .004, -.010)], mat('#f7f2e6', .9), hd, sub=4, seg=24); tube(ringpts(.0810, .0700, .034, n=26, cx=-.006), .0050, gold, hd, closed=True, seg=5); tube(ringpts(.0808, .0690, .054, n=26, cx=-.006), .0040, mat(FOREST, .8), hd, closed=True, seg=5)
     if role == 'ranapunja':      # a feather that a peacock has shed
         loft([(0, .003, .003, 0), (.07, .004, .006, -.010), (.12, .006, .018, -.026), (.155, .006, .022, -.040), (.185, .003, .010, -.056)], mat('#2f7d4a', .6), hd, loc=(-.02, .040, .080), sub=3, seg=10); ball(.013, mat('#1f4fa0', .4), hd, (-.050, .040, .232), (.6, 1, 1.1), seg=10); ball(.007, mat('#c98a2a', .4), hd, (-.044, .040, .232), (.6, 1, 1.1), seg=8)
+    if role == 'forestking':      # rows of beads on the breast, belt and armlets of leather and bronze, a flower and a hawk's feather
+        bark, bronze = mat(BARK, .7), mat('#c98a3a', .35, .5)
+        for dp, col, z in ((.030, ('#f3ead4', '#f3ead4', '#c8301f'), .0125), (.078, ('#e0a52c',), .0105)): beads([on(a, .276 - dp * ((1 + math.cos(R(a))) / 2) ** 1.5, .024) for a in range(-126, 127, 11)], z, col, sp, .012)
+        for z in (.012, .030, .048): tube([on(a, z, .025) for a in range(0, 360, 12)], .0115, bark, sp, closed=True, seg=6)
+        for a in range(0, 360, 24): ball(.0085, bronze, sp, on(a, .030, .037), seg=7)
+        ball(.026, bronze, sp, on(0, .030, .036), (.5, 1.2, 1), seg=12)
+        for q in 'LR':
+            for z, r in ((-.050, .0400), (-.066, .0392)): tube(ringpts(r, r - .001, z, n=16), .0072, bronze if z < -.06 else bark, J['arm' + q], closed=True, seg=6)
+        for k in range(6): a = 2 * math.pi * k / 6; ball(.0165, mat('#f2c21c', .6), hd, (.030 + .021 * math.cos(a), .070, .066 + .021 * math.sin(a)), (1, .5, 1), seg=8)
+        ball(.0115, mat('#a5521a', .6), hd, (.030, .080, .066), seg=8)
+        loft([(0, .003, .003, 0), (.05, .004, .012, -.010), (.10, .005, .018, -.024), (.15, .004, .015, -.044), (.18, .002, .004, -.058)], mat('#e9dcc0', .7), hd, loc=(-.030, -.036, .080), sub=3, seg=10)
+        for z, x in ((.075, -.017), (.110, -.028), (.145, -.042)): tube([(-.030 + x, -.036 - .017, .080 + z), (-.030 + x + .006, -.036, .086 + z), (-.030 + x, -.036 + .017, .080 + z)], .0050, mat('#5a3820', .7), hd, seg=5)
+    if role == 'puriking':      # pearls in long strings, a jewel in the turban, rings in the ears
+        for dp in (.040, .070, .105): beads([on(a, .266 - dp * ((1 + math.cos(R(a))) / 2) ** 1.6, .025) for a in range(-120, 121, 9)], .0088, ('#fdf8ea',), sp, .010)
+        ball(.0125, mat('#1f8a88', .2), sp, on(0, .152, .030), (.6, 1, 1.2), seg=10); ball(.0165, gold, hd, (.084, 0, .066), (.5, 1, 1.3), seg=10); ball(.0100, mat('#1f8a88', .2), hd, (.092, 0, .066), (.5, 1, 1.3), seg=8)
+        for q in (1, -1): ball(.0125, gold, hd, (.004, q * .071, -.032), (.7, .7, 1.1), seg=8)
+        for q in 'LR': tube(ringpts(.0405, .0395, -.052, n=16), .0085, gold, J['arm' + q], closed=True, seg=6)
     if role == 'devabhata': tube(ringpts(.050, .047, -.045, n=16), .012, mat('#e9dfc6', .95), J['armL'], closed=True, seg=6); tube(ringpts(.050, .047, -.062, n=16), .010, mat('#e9dfc6', .95), J['armL'], closed=True, seg=6)      # an old wound, bound up
     for q in 'LR':
         for z, r in ((-.150, .0245), (-.134, .0262)): tube(ringpts(r, r - .001, z, n=14), .0048, gold, J['el' + q], closed=True, seg=5)
