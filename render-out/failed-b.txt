@@ -13,3 +13,8 @@ walk 97 127 s
 11:14.794  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0098.png'
 walk 98 186 s
 Terminated
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=0-23@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+walk 11 85 s
+33:19.805  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0012.png'
+walk 12 89 s
+Terminated
