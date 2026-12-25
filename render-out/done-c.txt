@@ -286,3 +286,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py dra
 python3 tools/blender/pixel_art.py render-out/r ashoka:4
 mkdir -p render-out/story6 && ONLY=trench W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_3 boards
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20 32-35
+python3 tools/blender/pixel_art.py render-out/r ashoka:7
