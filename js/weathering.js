@@ -8,6 +8,8 @@ import { T_DIRT, T_WATER, T_FORD } from './map.js';
 const WALL = [70, 210, 430, 720], HOUSE = [200, 560, 1100, 1900], FADE = [45, 60, 80, 100];
 const FORT = /^(wall|gate|tower)/;
 const DRY = { tarain: 0.5, tarain2: 0.5, gudapura: 0.6, haldighati: 0.5, chittor: 0.75, kumbhalgarh: 0.85, dewair: 0.8 }; // dusty country, by battle
+// minutes that everything has stood before the battle begins: Chittor and Kumbhalgarh were old forts already (a mission can say otherwise: `aged`)
+const AGED = { chittor: 45, kumbhalgarh: 35, dewair: 25, mahoba: 20, kalinga: 15, gudapura: 15, gogunda: 12, mohi: 12 };
 const RUIN = [5, 18], RUIN_IN = 11; // a ruin is taken back much faster, as fast as bones bleach
 const RAIN = 0.4; // that much faster in full wet: rain lasts 15 to 30 minutes, and a town should come out of it greener, not a jungle
 const KEEP = 60; // masked pictures of damaged buildings kept at one time
@@ -24,7 +26,7 @@ export class Weathering {
     this.next = game.time + 1;
     const wet = (this.R.weather && this.R.weather.wet) || 0, old = game.damp === undefined && game.time > 5; // a game saved before there was moss
     game.damp = (game.damp ?? game.time) + Math.max(0, game.time - this.last) * (1 + RAIN * wet); this.last = game.time;
-    const aged = game.mission && game.mission.aged; // minutes that everything has stood before the battle, or a function of the building
+    const aged = game.mission && (game.mission.aged ?? AGED[game.mission.id]); // minutes that everything has stood before the battle, or a function of the building
     for (const e of game.ents) {
       if (e.kind !== 'building' || !e.built || e.dead || e.def.walkable) continue;
       const age = game.players[e.owner] ? game.players[e.owner].age : 1, s = this.state.get(e);

@@ -69,7 +69,7 @@ export function chooser(app) {
     const back = plate('', c.legend, 'All legends', { onclick: () => { legends(); list.querySelector(`[data-legend="${c.id}"]`).focus({ focusVisible: false }); } });
     back.classList.add('back'); $('legend-head').replaceChildren(back);
     list.replaceChildren(...c.chapters.map((ch, n) => {
-      const free = isOpen(c, n), b = plate(ch.face || c.face, `${n + 1}.\u00a0${ch.title}`, !free ? ['Closed', more(`. First win chapter ${n}`)] : won(ch.id) ? `${ch.year}, won` : ch.year, { disabled: !free, onclick: () => tell(ch.id) });
+      const free = isOpen(c, n), b = plate(ch.face || c.face, `${n + 1}.\u00a0${ch.title}`, !free ? ['Closed', more(`. First win chapter ${n}`)] : (won(ch.id) ? `${ch.year}, won` : ch.year).replace(/^[a-z]/, (l) => l.toUpperCase()), { disabled: !free, onclick: () => tell(ch.id) });
       b.dataset.chapter = ch.id; return b;
     }));
     finish(id || current(c).id);

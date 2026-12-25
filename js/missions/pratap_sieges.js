@@ -124,7 +124,7 @@ export const chittor = {
     const out = [{ text: S.dark ? `Night ${S.n + 1} of ${NIGHTS}: mend the wall. Morning in ${clock(S.left)}` : `Day ${S.n + 1}: hold the gaps. Night in ${clock(S.left)}`, bar: g.time / ((DAY + NIGHT) * NIGHTS) }];
     out.push(gaps ? `Open in the wall: ${gaps} ${gaps > 1 ? 'pieces' : 'piece'}` : 'The wall is whole');
     TRENCHES.forEach((t, k) => out.push({ text: T.trench[k].has >= LONG ? `The ${t.name} trench is at the wall` : `The ${t.name} trench comes nearer`, bar: (T.trench[k].has || 0) / LONG, bad: true }));
-    out.push(`Keep a captain alive: ${[J && !J.fled && `Jaimal${health(J)}`, P && !P.fled && `Patta${health(P)}`].filter(Boolean).join(', ')}`);
+    const up = [J && !J.fled && `Jaimal${health(J)}`, P && !P.fled && `Patta${health(P)}`].filter(Boolean).join(', '); out.push(up ? `Keep a captain alive: ${up}` : 'Both captains have fallen');
     return out;
   },
 

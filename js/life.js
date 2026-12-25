@@ -18,7 +18,7 @@ const KINDS = {
   goat: { sheets: ['goat_a', 'goat_b', 'goat_c'], pace: 0.45, flee: 2.2, roam: 2.4, shy: 2.2, herd: 0.62, call: ['goat'], often: 2, still: 7, doing: { graze: 6, stand: 2, walk: 2.4 } },
   hen: { sheets: ['hen'], pace: 0.42, flee: 1.9, roam: 1.5, shy: 1.3, herd: 0.4, call: ['hen'], often: 1, still: 8, doing: { peck: 5, stand: 2, walk: 4 } },
   cock: { sheets: ['cock'], pace: 0.42, flee: 1.9, roam: 1.6, shy: 1.3, herd: 0.45, call: ['cock'], often: 0.7, still: 45, doing: { peck: 3, stand: 3, walk: 4 } },
-  dog: { sheets: ['dog'], pace: 1.15, flee: 2.4, roam: 3.4, shy: 1.5, herd: 1, call: ['bark'], often: 0.5, still: 22, doing: { lie: 5, stand: 2, scratch: 1.2, walk: 3 } },
+  dog: { sheets: ['dog'], pace: 1.15, flee: 2.4, roam: 3.4, shy: 1.5, herd: 1, call: ['bark'], often: 0.5, still: 22, doing: { lie: 5, sit: 2, stand: 2, scratch: 1.2, walk: 3 } },
   langur: { sheets: ['langur'], pace: 0.7, flee: 2.8, roam: 2, shy: 2.6, herd: 0.8, call: ['langur'], often: 1, still: 28, doing: { sit: 7, stand: 1.4, walk: 2.4 } },
   buck: { sheets: ['buck'], pace: 0.5, flee: 3.6, roam: 3, shy: 5.5, herd: 1, doing: { graze: 5, stand: 4, walk: 2 } },
   doe: { sheets: ['doe'], pace: 0.5, flee: 3.6, roam: 3, shy: 5.5, herd: 0.9, doing: { graze: 7, stand: 2.4, walk: 2 } },
@@ -133,9 +133,9 @@ export class Life {
     if (what === 'graze' && man && man.anims.drink && Math.random() < 0.6) { // by the water it drinks
       for (let d = 0; d < 8; d++) { const a = d * Math.PI / 4, x = Math.floor(c.x + Math.cos(a) * 0.7), y = Math.floor(c.y + Math.sin(a) * 0.7); if (this.map.inside(x, y) && this.map.terrain[y * this.map.size + x] === T_WATER) { this.face(c, Math.cos(a), Math.sin(a)); what = 'drink'; break; } }
     }
-    c.an = what; c.goal = null; c.t = 0; c.turn = 0; c.f = 0; c.left = what === 'lie' ? any(14, 40) : what === 'fan' ? any(9, 18) : what === 'sit' || what === 'graze' || what === 'drink' ? any(6, 14) : what === 'scratch' ? any(2, 4) : any(2, 6);
+    c.an = what; c.goal = null; c.t = 0; c.turn = 0; c.f = 0; c.left = what === 'lie' ? any(14, 40) : what === 'fan' ? any(9, 18) : what === 'sit' || what === 'graze' || what === 'drink' ? any(6, 14) : what === 'scratch' ? any(2, 4) : what === 'peck' ? any(4, 9) : any(2, 6);
   }
-  go(c, x, y, fast) { c.goal = [x, y]; c.fast = fast; c.an = fast && c.kind === 'hen' ? 'scare' : fast && (c.kind === 'buck' || c.kind === 'doe') ? 'leap' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.trot ? 'trot' : 'walk'; c.t = 0; c.f = 0; c.walked = any(0, 0.3); }
+  go(c, x, y, fast) { c.goal = [x, y]; c.fast = fast; c.an = fast && c.kind === 'hen' ? 'scare' : fast && (c.kind === 'buck' || c.kind === 'doe') ? 'leap' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.trot ? 'trot' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.run ? 'run' : 'walk'; c.t = 0; c.f = 0; c.walked = any(0, 0.3); }
   face(c, dx, dy) { c.dir = ((Math.round(-Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; }
   // Away from (x, y): birds of the air rise and are gone for a while, the others run to where it is quiet.
   scare(c, x, y, hard) {
@@ -204,11 +204,14 @@ export class Life {
       if (d <= v || (!c.fast && c.t > 14)) { c.x += d <= v ? dx : 0; c.y += d <= v ? dy : 0; if (c.fast && c.kind === 'hen') { c.fast = false; } c.goal = null; c.fast = false; this.rest(c); if (c.an === 'lie') { c.an = 'stand'; c.left = 3; } return; }
       const nx = c.x + dx / d * v, ny = c.y + dy / d * v; if (!this.free(nx, ny, 0.02) && this.free(c.x, c.y, 0.02)) { c.goal = null; c.fast = false; this.rest(c); return; }
       this.face(c, dx, dy); c.x = nx; c.y = ny; c.walked += v; if (c.an === 'scare' && c.t > 0.9) c.an = 'walk';
-      c.f = c.an === 'leap' ? Math.floor(c.walked / 1.9 * n) % n : c.an === 'scare' ? Math.floor(c.t * 11) % n : Math.floor(c.walked / (c.an === 'trot' ? m.trot : m.stride) * n) % n; return;
+      c.f = c.an === 'leap' ? Math.floor(c.walked / (m.leap || 1.9) * n) % n : c.an === 'scare' ? Math.floor(c.t * (n > 2 ? 26 : 11)) % n : Math.floor(c.walked / (m[c.an] || m.stride) * n) % n; return;
     }
     if (c.t > c.left) { this.rest(c); return; }
     if (m.play && m.play[c.an]) { c.f = this.clip(m, c.an, c.t, c.left, (k) => Math.abs(Math.floor(Math.sin(k * 12.9898 + c.left * 31) * 997))); return; }
-    if (c.an === 'fan') { const e = c.left - c.t; c.f = c.t < 0.35 ? 0 : c.t < 0.7 ? 1 : e < 0.3 ? 0 : e < 0.6 ? 1 : 2 + (Math.floor(c.t * (Math.floor(c.t / 3) % 2 ? 9 : 1.2)) % 3); } // now and then he makes it tremble
+    if (c.an === 'fan') { // four pictures to open and to close; between them he turns a little to each side, then stands and makes it tremble
+      const e = c.left - c.t, u = c.t - 0.64, p = u % 7.2;
+      c.f = n < 12 ? (Math.min(c.t, e) < 0.35 ? 0 : Math.min(c.t, e) < 0.7 ? 1 : 2 + Math.floor(c.t * 1.2) % 3) : u < 0 ? Math.floor(c.t / 0.16) : e < 0.64 ? Math.max(0, Math.floor(e / 0.16)) : p < 4.8 ? [4, 5, 6, 6, 7, 4, 10, 11, 11, 10, 4, 4][Math.floor(p / 0.4)] : 8 + Math.floor(u * 10) % 2;
+    }
     else if (c.an === 'scratch') c.f = Math.floor(c.t * 9) % 2;
     else if (c.an === 'crow') c.f = 0;
     else if (c.t > c.turn) { c.turn = c.t + (c.an === 'peck' ? any(0.18, 0.6) : c.an === 'graze' ? any(0.6, 2) : any(1, 3.4)); c.f = Math.floor(Math.random() * n); if (c.an === 'stand' && Math.random() < 0.12) c.dir = (c.dir + (Math.random() < 0.5 ? 1 : 7)) % 8; }
@@ -278,7 +281,11 @@ export class Life {
     }
   }
   black(i) { let c = this.dark.get(i); if (!c) { this.dark.set(i, (c = document.createElement('canvas'))); const x = c.getContext('2d'); c.width = i.width; c.height = i.height; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, c.width, c.height); } return c; }
-  wing(b) { return b.kind === 'kite' ? (b.flap > 0 ? ['fly', Math.floor(b.t * 6)] : ['glide', Math.floor(b.t / 2.3)]) : ['fly', Math.floor(b.t * (b.kind === 'parakeet' ? 17 : b.kind === 'crow' ? 9 : 7.5))]; }
+  wing(b) { // beats a second, however many pictures a beat has
+    const n = (k) => { const m = this.man && this.man[b.sheet || b.kind]; return m && m.anims[k] ? m.anims[k][1] : 6; };
+    if (b.kind === 'kite' && !(b.flap > 0)) return ['glide', [0, 1, 0, 2, 0, 3][Math.floor(b.t / 1.1) % 6] % n('glide')];
+    return ['fly', Math.floor(b.t * { parakeet: 3.4, crow: 2.1, egret: 1.7, kite: 1.6 }[b.kind] * n('fly'))];
+  }
   // The shadows of the birds pass over the ground far below them.
   shadows(ctx, game) {
     if (!this.man || game !== this.game) return;

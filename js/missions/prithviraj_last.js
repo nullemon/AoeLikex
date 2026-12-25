@@ -19,25 +19,29 @@ const TIMES = [ // the day. hit: the archers come on; rest: they ride off to cha
   { t: 242, hit: true, say: 'Again the arrows. It is hot, and there is dust in every throat.' },
   { t: 322, say: 'All at once it is quiet. Rest and eat. This was not everything.' },
 ];
-const CHARGE = 356, SECOND = 410, EVENING = 560, UNEASY = { easy: 11, standard: 8, hard: 6 };
+const CHARGE = 356, SECOND = 430, EVENING = 560, UNEASY = { easy: 11, standard: 8, hard: 6 };
 const stream = (x, y) => { const d = x - y; return Math.abs(x + y - 71 - 2.2 * Math.sin(d * 0.13) - 1.2 * Math.sin(d * 0.31 + 1)); }; // the same dry bed as a year ago
 const ROAD = [slant(141, -10), slant(122, 6), slant(106, 4), slant(88, 0), slant(71, -3), slant(48, 4), slant(30, -2), slant(3, 8)];
 
 // How fresh a man is: 0 fresh, 1 out of breath, 2 worn out. His numbers follow (js/data.js); after loading they are put right within a second.
+// Who stands close to the king closes his shield to his neighbour's: two points of armour more.
 const worn = {}, state = (u) => (u.breath < 28 ? 2 : u.breath < 55 ? 1 : 0);
-const numbers = (type, n) => { if (!n) return UNITS[type]; const d = UNITS[type]; return (worn[type + n] ||= { ...d, name: d.hero ? d.name : `${d.name}, ${n > 1 ? 'worn out' : 'out of breath'}`, speed: d.speed * [1, 0.82, 0.62][n], atk: d.atk * [1, 0.84, 0.62][n], cooldown: d.cooldown * [1, 1.12, 1.35][n] }); };
+const numbers = (type, n, shut) => {
+  if (!n && !shut) return UNITS[type]; const d = UNITS[type], words = [...(shut ? ['shields closed'] : []), ...(n ? [n > 1 ? 'worn out' : 'out of breath'] : [])];
+  return (worn[type + n + shut] ||= { ...d, name: d.hero ? d.name : `${d.name}, ${words.join(', ')}`, speed: d.speed * [1, 0.82, 0.62][n], atk: d.atk * [1, 0.84, 0.62][n], cooldown: d.cooldown * [1, 1.12, 1.35][n], armor: (d.armor || 0) + (shut ? 2 : 0) });
+};
 
 export const tarain2 = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], weather: 'haze', nobuild: true, notrain: true,
   land: {
     woods: 'dry', starts: [slant(105, 0), slant(32, 0)], soil: [1.04, 1, 0.92], inland: true,
     grow: (x, y, rnd) => { const s = x + y, d = x - y, camp = Math.hypot((s - 104) / 30, d / 50); if (camp < 1 || off(x, y, ROAD) < 4 || stream(x, y) < 5 || Math.hypot((s - 34) / 16, d / 30) < 1) return null; const b = bump(x + 13, y, 5.5); return b > 0.76 && rnd() < 0.36 ? 'tree' : b < 0.1 && rnd() < 0.12 ? 'stone' : null; },
-    earth: (x, y) => stream(x, y) <= 3.2 || off(x, y, ROAD) < 1.3 || bump(x, y + 30, 7) > 0.56 || TENTS.some((t) => Math.hypot(x - slant(...t.at)[0], y - slant(...t.at)[1]) < 3.4),
+    earth: (x, y) => stream(x, y) <= 3.2 || off(x, y, ROAD) < 1.3 || bump(x, y + 30, 7) > 0.66 || TENTS.some((t) => Math.hypot(x - slant(...t.at)[0], y - slant(...t.at)[1]) < 3.4),
     keep: () => true, roads: [ROAD],
     sights: [['well', ...slant(110, 11).map((v) => Math.floor(v) + 0.5)], ['cart', 65.5, 57.5], ['cow2', 67.1, 58.6], ['cart', 62.5, 64.5], ['haystack', 60.5, 66.5], ['haystack', 47.5, 65.5], ['herostone', ...slant(80, -14).map((v) => Math.floor(v) + 0.5)], ['log1', 52.5, 57.5], ['herostone', ...slant(77, 17).map((v) => Math.floor(v) + 0.5)]],
   },
   story: 'Last year you broke him on this field, and he was carried away wounded. Now Muizz ad-Din, whom many books call Muhammad of Ghor, is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep. Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.',
-  hint: 'Wake the camp. Do not chase the archers: a tired army is a beaten army. Hold until evening, or wound Muizz ad-Din.',
+  hint: 'Wake the camp. Do not chase the archers: a tired army is a beaten army. Close to Prithviraj, inside the ring, the shields are closed. Hold until evening, or wound Muizz ad-Din.',
 
   setup(g) {
     begin(g, { phase: -1, woke: TENTS.map(() => 0), itch: TENTS.map(() => 0), meal: 40, eaten: 0, all: 0, said: 0 });
@@ -62,7 +66,7 @@ export const tarain2 = {
       if (!called && !hit && g.time < 62 + k * 7) return;
       T.woke[k] = 1; const out = Object.entries(t.men).flatMap(([type, n]) => put(g, type, 0, at.x + (k === 6 ? -3 : 1), at.y + 2, n, type === 'elephant' ? 2 : 4));
       for (const u of out) { u.group = k; u.breath = called ? 90 : 72; if (!b) u.hp = Math.round(u.maxHp * 0.6); g.cmdMove([u], u.x, u.y, false); }
-      if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj.'); else if (called && !T.told) { T.told = 1; say(g, `Your voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
+      if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `Your voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
     });
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'It is the hour before dawn. The fires over there burn quietly.'); }
     if (T.said === 1 && g.time > 104) { T.said = 2; for (const b of g.ents) if (b.type === 'beacon') b.lit = false; say(g, 'Now you can see it: the fires across the stream were burning before empty tents. He left them there for you to look at.'); }
@@ -71,7 +75,7 @@ export const tarain2 = {
     const p = TIMES[T.phase + 1], hit = T.phase >= 0 && !!TIMES[T.phase].hit && g.time < CHARGE - 20;
     if (p && g.time > p.t) {
       T.phase++; say(g, p.say, !!p.hit);
-      if (p.hit) BODIES.forEach((at, k) => { const left = foes.filter((u) => u.body === k).length, want = many(g, 5 + T.phase * 0.25), to = spot(...slant(...at)); for (const u of want > left ? put(g, 'ghuridarcher', 1, to.x, to.y, want - left, 3) : []) u.body = k; if (T.phase < 1) ping(g, to); });
+      if (p.hit) BODIES.forEach((at, k) => { const left = foes.filter((u) => u.body === k).length, want = many(g, 3.6 + T.phase * 0.2), to = spot(...slant(...at)); for (const u of want > left ? put(g, 'ghuridarcher', 1, to.x, to.y, want - left, 3) : []) u.body = k; if (T.phase < 1) ping(g, to); });
     }
     const wild = hit || g.time > CHARGE, melee = own.filter((u) => u.def.range < 2);
     if (!T.broken) for (const u of foes.filter((q) => q.body !== undefined)) {
@@ -104,9 +108,9 @@ export const tarain2 = {
     const most = Math.max(48, 100 - Math.max(0, g.time - T.meal - 45) * 0.24), eating = T.eat && g.time < T.eat;
     for (const u of own) {
       if (u.breath === undefined) u.breath = 90;
-      const horse = u.def.cls === 'cav', busy = u.anim === 'walk' ? (horse ? 1.55 : 1.15) : u.anim === 'attack' || u.anim === 'guard' ? 0.42 : 0, rest = busy ? 0 : eating && far(u, HEARTH) < 13 ? 5 : far(u, HEARTH) < 13 ? 1.1 : 0.6;
-      const b = u.breath - (u === P ? busy * 0.4 : busy) * dt; u.breath = Math.max(0, b < most ? Math.min(most, b + rest * dt) : b - 0.1 * dt);
-      const def = numbers(u.type, state(u)); if (u.def !== def) u.def = def;
+      const horse = u.def.cls === 'cav', busy = u.anim === 'walk' ? (horse ? 1.15 : 0.9) : u.anim === 'attack' || u.anim === 'guard' ? 0.25 : 0, rest = busy ? 0 : eating && far(u, HEARTH) < 13 ? 5 : far(u, HEARTH) < 13 ? 1.1 : 0.6;
+      const b = u.breath - busy * (u === P ? 0.4 : !T.charge && P && far(u, P) > CIRCLE ? 1.8 : 1) * dt; u.breath = Math.max(0, b < most ? Math.min(most, b + rest * dt) : b - 0.1 * dt);
+      const def = numbers(u.type, state(u), !!P && far(u, P) < CIRCLE && u.anim !== 'walk' && u.breath > 28); if (u.def !== def) u.def = def;
     }
     const mean = own.reduce((s, u) => s + u.breath, 0) / Math.max(1, own.length); T.mean = Math.round(mean) / 100;
     if (mean < 45 && !T.tired) { T.tired = 1; say(g, 'Your men are out of breath. Their arms are heavy. Let them stand still, and let them eat!', true); } if (mean > 62) T.tired = 0;
@@ -115,15 +119,15 @@ export const tarain2 = {
     const line = foes.filter((u) => u.fresh);
     if (!T.charge && g.time > CHARGE) {
       T.charge = g.time; const at = spot(...slant(33, 0)), [m] = put(g, 'muizz', 1, at.x, at.y); m.fresh = 1;
-      for (const u of put(g, 'ghuridlancer', 1, at.x + 2, at.y + 2, many(g, 14), 7)) u.fresh = 1;
-      BODIES.forEach((q, k) => { if (k === 3) return; const to = spot(...slant(...q)); for (const u of put(g, 'ghuridarcher', 1, to.x, to.y, Math.max(0, many(g, 4) - foes.filter((f) => f.body === k).length), 3)) u.body = k; });
+      for (const u of put(g, 'ghuridlancer', 1, at.x + 2, at.y + 2, many(g, 9), 6)) u.fresh = 1;
+      BODIES.forEach((q, k) => { if (k === 3) return; const to = spot(...slant(...q)); for (const u of put(g, 'ghuridarcher', 1, to.x, to.y, Math.max(0, many(g, 2.4) - foes.filter((f) => f.body === k).length), 3)) u.body = k; });
       ping(g, at); say(g, 'The ground shakes. Muizz ad-Din has kept his best riders back all day, on fresh horses. Spears and elephants to the front!', true);
     }
     if (T.charge && !T.second && g.time > SECOND) {
-      T.second = 1; for (const d of [-44, 44]) { const at = spot(...slant(66, d)); for (const u of put(g, 'ghuridlancer', 1, at.x, at.y, many(g, 5), 3)) u.fresh = 1; ping(g, at); }
+      T.second = 1; for (const d of [-44, 44]) { const at = spot(...slant(66, d)); for (const u of put(g, 'ghuridlancer', 1, at.x, at.y, many(g, 3), 3)) u.fresh = 1; ping(g, at); }
       say(g, 'More of them, on both sides! This is the last he has.', true);
     }
-    if (!T.broken) hunt(g, line, M && P && far(M, P) < 14 ? P : null, 7);
+    if (!T.broken) hunt(g, line, null, 7);
     T.most = Math.max(T.most || 0, line.length);
     const guarded = !T.second || line.length > T.most * 0.4;
     if (M && !M.fled && guarded && M.hp < M.maxHp * 0.5) { M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Muizz ad-Din. Thin out his riders first.'); } }
@@ -134,7 +138,7 @@ export const tarain2 = {
 
     mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 9; say(g, 'Govind Rai is badly hurt. His driver leads the elephant out of the fight.', true); g.cmdMove([u], HEARTH.x + 9, HEARTH.y + 9, false); } else if (g.time > u.gone) leave(g, u); }
     if (!P) { T.end = 'fallen'; g.over = 'defeat'; }
-    else if (T.woke.every((q) => q) && !T.broken && own.length < T.all * 0.2) { T.end = 'spent'; g.over = 'defeat'; }
+    else if (T.woke.every((q) => q) && !T.broken && own.length < T.all * 0.15) { T.end = 'spent'; g.over = 'defeat'; }
     else if (T.broken && g.time > T.broken + 9) g.over = 'victory';
   },
   acts(g) {
@@ -142,7 +146,8 @@ export const tarain2 = {
   },
   act(g, key) {
     const T = g.task; if (key !== 'eat' || !tarain2.acts(g).length) return;
-    T.eat = g.time + 15; T.meal = g.time + 15; T.eaten++; say(g, 'Bread and water go round. Leave the men standing near the king’s tent for a moment, and their breath comes back.'); ping(g, HEARTH);
+    T.eat = g.time + 15; T.meal = g.time + 15; T.eaten++; for (const u of soldiers(g, 0)) if (far(u, HEARTH) < 13) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (g.difficulty === 'hard' ? 0.35 : 0.45));
+    say(g, 'Bread and water go round, and wounds are bound. Leave the men standing near the king’s tent for a moment, and their breath comes back.'); ping(g, HEARTH);
   },
 
   tasks(g) {
@@ -151,7 +156,7 @@ export const tarain2 = {
     const out = [{ text: `Hold until evening: ${clock(Math.max(0, EVENING - g.time))}`, bar: Math.min(1, g.time / EVENING) }];
     if (asleep) out.push(`Wake the camp: ${asleep} ${asleep > 1 ? 'tents' : 'tent'} still asleep`);
     if (M) out.push({ text: 'Or wound Muizz ad-Din', bar: Math.max(0, (M.hp / M.maxHp - 0.25) / 0.75), bad: true });
-    out.push({ text: `Breath of your army${T.eat && g.time < T.eat ? ': they are eating' : ''}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, `Your men: ${men}. Lost if fewer than ${Math.ceil(T.all * 0.2)} stand`, `Keep Prithviraj alive${health(P)}`);
+    out.push({ text: `Breath of your army${T.eat && g.time < T.eat ? ': they are eating' : ''}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Your men: ${men}` : `Your men: ${men}. Lost below ${Math.ceil(T.all * 0.15)}`, `Keep Prithviraj alive${health(P)}`);
     return out;
   },
 
