@@ -391,3 +391,4 @@ mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a4_fall
 bash tools/film/battle.sh render-out/clip4
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=880-959/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
