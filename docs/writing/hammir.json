@@ -26,12 +26,14 @@
    "https://en.wikipedia.org/wiki/Hammiradeva",
    "https://archive.org/download/history-of-the-khaljis-k.-s.-lal/History%20of%20the%20Khaljis%20%28K.S.%20Lal%29_djvu.txt",
    "https://archive.org/download/the-history-of-india-as-told-by-its-own-historians-vol-3/2015.458719.The-History-Of-India-As-Told-By-Its-Own-Historians-Vol-3_djvu.txt",
-   "https://archive.org/download/early-chauhan-dynasties-dashrath-sharma/Early%20Chauhan%20Dynasties%20%28Dashrath%20Sharma%29_djvu.txt"
+   "https://archive.org/download/early-chauhan-dynasties-dashrath-sharma/Early%20Chauhan%20Dynasties%20%28Dashrath%20Sharma%29_djvu.txt",
+   "https://en.wikipedia.org/wiki/Chhan,_Sawai_Madhopur"
   ],
   "unsure": [
    "Barani puts the campaign in 1290, the poet Amir Khusrau in 1291; we follow the later date, as K. S. Lal does.",
    "Wikipedia speaks of a real siege with stone throwers, Barani of one day’s look at the fort; how much fighting there was at the rock nobody can say.",
-   "The tigers are supported by Amir Khusrau, who tells that the Sultan killed several on this march, but not exactly at the fort."
+   "The tigers are supported by Amir Khusrau, who tells that the Sultan killed several on this march, but not exactly at the fort.",
+   "Jhain is most likely the village Chhan, about 14 km south-south-east of the fort; K. S. Lal thought of Naigaon."
   ]
  },
  {
@@ -71,7 +73,9 @@
    "The year is worked out by historians: after the winter of 1299 to 1300 and before the great siege.",
    "In the poem the victory is an attack on a camp, not the holding of a pass; the first part of this chapter is a rule of the game, taken from the death of Bhimasimha.",
    "The name of Muhammad Shah’s brother is written in several ways, such as Kabhru, Kehbru and Garbharuka.",
-   "That Barani is silent about the defeat we take from Dasharatha Sharma and from Elliot’s shortened translation, not from the full Persian text."
+   "That Barani is silent about the defeat we take from Dasharatha Sharma and from Elliot’s shortened translation, not from the full Persian text.",
+   "Nobody knows today where the pass of Hinduvat was. The poem puts it between the river Banas and the fort; the pass shown is a real one in the same hills, chosen by us.",
+   "Dasharatha Sharma thinks in a note that the death of Bhimasimha belongs to the war of 1291; the poem puts it here, and we follow the poem."
   ]
  },
  {
@@ -79,7 +83,7 @@
   "nr": 3,
   "title": "The Stone",
   "when": "Ranthambore, winter or spring, 1300 to 1301",
-  "story": "You are <b>Hammira</b>. Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests. You offered him as many sword cuts as he wanted gold coins. Now look down. Nusrat Khan rides along the ditch to see how the work goes on. He is not a man who sends others, and he comes too close. Your stone throwers need a long time to load. Aim well.",
+  "story": "You are <b>Hammira</b>. Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests. You offered him as many sword cuts as he wanted gold coins. Now look down. Nusrat Khan rides along the gorge to see how the work goes on. He is not a man who sends others, and he comes too close. Your stone throwers need a long time to load. Aim well.",
   "hint": "Watch the path of Nusrat Khan, aim at the place where he will be, and ride out while his camp mourns.",
   "goals": [
    "Hit Nusrat Khan with a stone",
@@ -95,7 +99,7 @@
    "No drums in the camp today. They are mourning.",
    "Open the gates! Ulugh Khan is falling back towards Jhain."
   ],
-  "won": "Nusrat Khan is dead, and Ulugh Khan has gone back to Jhain. For a while the plain below your rock is empty.",
+  "won": "Nusrat Khan is dead, and Ulugh Khan has gone back to Jhain. For a while the valley below your rock is empty.",
   "lost": "The hall has fallen while your stones were still in the air. Two armies were too many for one wall.",
   "truth": "<b>What happened at Ranthambore:</b> Nusrat Khan came near the fort to direct the building of a mound, says Barani. A stone struck him, and he died two or three days later. That he rode the same round every day is our invention. According to later writers, Hammira then came out and drove Ulugh Khan back to Jhain. One of them gives him 200,000 men, which cannot be true. Amir Khusrau, the Sultan’s poet, speaks of about 10,000 horsemen. The success did not save Hammira, for now Alauddin came himself. A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back. He still stayed.",
   "sources": [
@@ -108,7 +112,8 @@
   "unsure": [
    "The date is worked out: Alauddin’s own siege began in March or April 1301, so Nusrat Khan must have died some time before.",
    "The poem about Hammira says that Ulugh Khan drew back because of the rains and does not speak of a victory outside the gates; the sally comes from Firishta and other later writers.",
-   "The amount of gold that the messenger asked for is given differently, so we name none."
+   "The amount of gold that the messenger asked for is given differently, so we name none.",
+   "Where the camps, the mound and Nusrat Khan stood is not known; the gorge below the south-western wall is our choice."
   ]
  },
  {
@@ -116,7 +121,7 @@
   "nr": 4,
   "title": "The Last Gate",
   "when": "Ranthambore, July 1301",
-  "story": "You are <b>Hammira</b>. The Sultan himself has come. His men fill bags with sand and lay them one upon another, up and up, until they can walk to your wall. You have broken the ramp with fire and stones, and they have begun again. Inside, little grain is left. Two of your generals talk too kindly of the Sultan’s camp. You have offered to bring your guests to a safe place. Muhammad Shah has refused. He eats what you eat. Hold until the great rains come.",
+  "story": "You are <b>Hammira</b>. The Sultan himself has come. His tents stand on the hill of Ran, and only a gorge lies between him and your wall. His men are filling it with bags of sand, one upon another. You have broken the ramp with fire and stones, and they have begun again. Inside, little grain is left. Two of your generals talk too kindly of the Sultan’s camp. You have offered to bring your guests to a safe place. Muhammad Shah has refused. He eats what you eat. Hold until the great rains come.",
   "hint": "Destroy the ramp whenever it nears the wall, save your grain, and do not give your best men to generals you doubt.",
   "goals": [
    "Destroy the ramp three times",
@@ -127,13 +132,13 @@
    "The ramp has reached the rocks below the western tower.",
    "Fire and stones! The bags burst, and the sand runs down.",
    "Half of the grain is gone. Everyone eats once a day now.",
-   "They are digging under the ditch. Pour burning oil into the tunnel!",
+   "They are digging below the wall. Pour burning oil into the tunnel!",
    "The grain is gone. Ratipala and Ranamalla have led their men out.",
    "Muhammad Shah stands at the gate. “I am still here,” he says.",
    "Clouds in the south. Hold the ramp once more!",
-   "Rain! The sandbags slide, and the camp stands in water."
+   "Rain! The sandbags slide, and the lower camp stands in water."
   ],
-  "won": "The great rains have come, and the ramp slides back into the ditch. Your guests are safe, and the gate is still yours.",
+  "won": "The great rains have come, and the ramp slides back into the gorge. Your guests are safe, and the gate is still yours.",
   "lost": "Hammira has fallen on the ramp, and his guests stood beside him to the end. Ranthambore belongs to the Sultan.",
   "truth": "<b>What happened in July 1301:</b> Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold. The women of the fort chose death by fire. Hammira led his last few men out and died; so did his brother Virama. Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make Hammira’s son king. He was put to death, but buried with honour. The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed.",
   "sources": [
@@ -149,7 +154,9 @@
    "The talk between Alauddin and Muhammad Shah is told by later Persian writers; the poem about Hammira lets Muhammad Shah fall in the battle instead.",
    "Some accounts say that Hammira was killed, the poem says that he took his own life so as not to be caught.",
    "Amir Khusrau also speaks of a lack of water, but the great lack was grain.",
-   "The end of the two generals is told by the poem and by Firishta, about three centuries later, both read through modern historians."
+   "The end of the two generals is told by the poem and by Firishta, about three centuries later, both read through modern historians.",
+   "The hill of Ran is named by Barani, Badayuni and Jahangir; that it is the long hill across the south-western gorge we take from the ground itself.",
+   "The poem also says that Muhammad Shah killed his own family before the last fight; the game does not tell this."
   ]
  }
 ]
