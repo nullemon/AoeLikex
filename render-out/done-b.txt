@@ -133,3 +133,4 @@ mkdir -p render-out/story/box && W=2080 SAMPLES=40 RES=80 THREADS=4 python3 tool
 mkdir -p render-out/beasts/draft/sheep_a && SAMPLES=8 DIRS=1,0,7 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_a sheep_a
 mkdir -p render-out/towermen && for d in 0 1 2 3; do python3 tools/blender/tower_men.py render-out/towermen men:2:$d || exit 1; done
 mkdir -p render-out/towermen && for d in 4 5 6 7; do python3 tools/blender/tower_men.py render-out/towermen men:3:$d || exit 1; done
+python3 tools/blender/rise.py render-out/rise3b gate_x_a2
