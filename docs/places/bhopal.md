@@ -73,4 +73,4 @@ Trees, fields, animals, houses.
 | Boats | 30, 54; 34, 53 | two or three fishing boats, ours |
 
 ## What may be fought over, and what not
-Roads, fords, guns, carts, the gates. **Not:** the houses, the small mosque in Fatehgarh, the Kamlapati Mahal, any shrine on the dam. One account says that the water was spoiled: this is not shown, and the lake stays clean. Bullocks and horses are not hurt.
+Roads, fords, guns, carts, the gates. **Not:** the houses, a small mosque that is said to be the oldest, in Fatehgarh **(x)**, the Kamlapati Mahal, any shrine on the dam. One account says that the water was spoiled: this is not shown, and the lake stays clean. Bullocks and horses are not hurt.
