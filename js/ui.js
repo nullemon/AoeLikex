@@ -4,7 +4,7 @@ import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers } from './improve.js';
-import { TREE_NAMES } from './flora.js';
+import { NAMES as TREE_NAMES } from './grove.js';
 import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
 import { find } from './campaigns.js';
 import { LINES } from './regions.js';
@@ -156,7 +156,7 @@ export class UI {
 
   // What one of the player's people is counted as when nothing is selected: villagers by their work, soldiers by their kind.
   folk(e) {
-    if (e.kind !== 'unit' || e.owner !== 0 || e.dead) return '';
+    if (e.kind !== 'unit' || e.owner !== 0 || e.dead || (e.def.unarmed && e.fled)) return ''; // drivers and their carts go their own way
     if (e.type !== 'villager') return e.type;
     let o = e.order; while (o && o.then) o = o.then;
     return !o ? 'idle' : o.t === 'gather' ? o.res : o.t === 'build' ? 'build' : 'about';
@@ -185,7 +185,7 @@ export class UI {
     let idle = 0, army = 0;
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
-      if (e.type === 'villager') { if (!e.order) idle++; } else army++;
+      if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled)) army++;
     }
     $('idle-count').textContent = idle;
     $('btn-idle').classList.toggle('alert', idle > 0);

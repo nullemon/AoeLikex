@@ -105,7 +105,7 @@ export const pune = {
       if (T.free) { if (old) continue; const away = at(29.5, 17), p = u.y > P + COURT.y0 + 0.2 ? at(30.5, 27.5) : away; if (far(u, away) < 3) leave(g, u); else go(g, [u], p); if (far(u, p) < 1.6 && u.y < P + COURT.y0) go(g, [u], away); } else if (T.woke && !old && g.time > T.woke + 9) go(g, [u], YARD); // nobody told them anything: they run into the court, among the blades
       else still(u);
     }
-    const danger = !old && rooms.some((r) => [...us, ...foes].some((u) => u.anim === 'attack' && far(u, r) < (T.free ? 2 : 7))); if (danger) { T.hurt += dt; if (!T.cry) { T.cry = 1; ping(g, rooms[0]); say(g, 'Blades in the dark, and unarmed people between them! Let them out!', true); } }
+    const danger = !old && rooms.length && [...us, ...foes].some((u) => u.anim === 'attack' && ((!T.free && inCourt(u)) || rooms.some((r) => far(u, r) < (T.free ? 2 : 7)))); if (danger) { T.hurt += dt; if (!T.cry) { T.cry = 1; ping(g, rooms[0]); say(g, 'Blades in the dark, and unarmed people between them! Let them out!', true); } } // nobody has let them go: then every fight in the house is a fight among them
     if (T.hurt > 4) { T.end = 'unarmed'; g.over = 'defeat'; return; }
 
     // Shaista Khan

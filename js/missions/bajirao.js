@@ -14,6 +14,7 @@ const NIZAM = ['Marathas', 'Hyderabad'], NIZAM_FLAGS = ['peshwa', 'hyderabad'];
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.6 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
 const made = {}, at = (type, speed, atk = 1) => (speed = Math.round(speed * 10) / 10, atk = Math.round(atk * 10) / 10, made[`${type} ${speed} ${atk}`] ||= { ...UNITS[type], speed, atk: UNITS[type].atk * atk });
 const orders = (g, n) => (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 3)) && --n >= 0) g.cmdMove([u], p.x, p.y, attack); }; // at most n new ways a second
+const soft = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.83 : n); // the parties for water: a fifth fewer on Hard, for all four roads are long
 const village = (g, list) => { for (const [x, y] of list) { const b = raise(g, 'house', 0, O + x, O + y); if (b) { b.style = 2; calm(b); } } };
 
 // ================================================================ 1. Palkhed
@@ -76,7 +77,7 @@ export const palkhed = {
         const final = mins > 0.72 && !T.break; T.next = g.time + (final ? 45 : EVERY); const list = final ? [T.n % 2 ? 0 : 3] : PARTY[T.n++ % PARTY.length]; if (final) T.break = 1;
         for (const k of list) {
           const W = WATER[k], w = far(CAMP, W.at), x = CAMP.x + ((W.at.x - CAMP.x) / w) * 6, y = CAMP.y + ((W.at.y - CAMP.y) / w) * 6;
-          for (const u of [...put(g, 'watercarrier', 1, x, y, 4, 2), ...put(g, 'nizamhorse', 1, x, y + 1, many(g, final ? 16 : 5 + (T.n >> 2)) + T.big, 4), ...put(g, 'swordsman', 1, x, y - 1, many(g, final ? 10 : 4), 4), ...(final ? put(g, 'matchlockman', 1, x + 1, y, many(g, 8), 4) : [])]) { u.party = k; u.run = T.n + (final ? 50 : 0); }
+          for (const u of [...put(g, 'watercarrier', 1, x, y, 4, 2), ...put(g, 'nizamhorse', 1, x, y + 1, soft(g, final ? 16 : 5 + (T.n >> 2)) + T.big, 4), ...put(g, 'swordsman', 1, x, y - 1, soft(g, final ? 10 : 4), 4), ...(final ? put(g, 'matchlockman', 1, x + 1, y, soft(g, 8), 4) : [])]) { u.party = k; u.run = T.n + (final ? 50 : 0); }
           ping(g, { x, y });
         }
         say(g, final ? `He tries with all his strength to reach ${WATER[list[0]].name}!` : list.length > 1 ? `Two parties leave the camp: to ${WATER[list[0]].name} and to ${WATER[list[1]].name}.` : `Men with water bags leave the camp. They go to ${WATER[list[0]].name}.`, true);
@@ -401,7 +402,7 @@ export const bhopal = {
     // ---- the sharp fight, and the march
     if (T.phase === 'shut') {
       T.food = Math.max(0, T.food - dt / EAT);
-      if (g.time > T.sortie) { T.sortie = 1e9; const s = spot(38, 52); for (const u of [...ranks(g, 'nizamhorse', 1, s.x - 3, s.y - 3, many(g, 10), 4), ...ranks(g, 'rajput', 1, s.x - 6, s.y, many(g, 4), 2)]) u.raid = 1; say(g, 'His riders come out to open the northern road!', true); ping(g, s); }
+      if (g.time > T.sortie) { T.sortie = 1e9; const s = spot(38, 52); for (const u of [...ranks(g, 'nizamhorse', 1, s.x - 3, s.y - 3, many(g, g.difficulty === 'hard' ? 13 : 10), 4), ...ranks(g, 'rajput', 1, s.x - 6, s.y, many(g, 4), 2)]) u.raid = 1; say(g, 'His riders come out to open the northern road!', true); ping(g, s); }
       if (g.time > OUTGO || T.food < 0.2) {
         T.phase = 'march'; T.t = g.time; T.C = spot(37, 53); T.leg = 0; T.next = g.time + 22; T.heart = 0.62 + T.food * 0.6; T.full = T.heart; T.load = [1, 2, 3, 4]; for (const u of all) if (u.wall || u.gun >= 0) { if (far(u, T.C) < 14) leave(g, u); }
         const M = [], add = (list) => { for (const u of list) { u.sq = 1; u.ox = u.x - T.C.x; u.oy = u.y - T.C.y; M.push(u); } }; add(put(g, 'nizam', 1, T.C.x, T.C.y)); add(ranks(g, 'matchlockman', 1, T.C.x, T.C.y - 4, 10, 5)); add(ranks(g, 'swordsman', 1, T.C.x, T.C.y + 3, 12, 6)); add(ranks(g, 'nizamhorse', 1, T.C.x - 4, T.C.y - 1, 6, 2)); add(ranks(g, 'rajput', 1, T.C.x + 4, T.C.y - 1, 6, 2));
@@ -412,11 +413,11 @@ export const bhopal = {
     if (T.phase === 'march') {
       if (T.said < 3 && g.time > T.t + 6) { T.said = 3; say(g, 'Do not charge the guns. Stay near and follow him.'); }
       const way = [[34, 48], [30, 38], [26, 26], [21, 13], [21, 5]].map(([x, y]) => spot(x, y)), to = way[Math.min(T.leg, 4)], d = far(T.C, to), round = own.filter((u) => { const r = far(u, T.C); return r > 8 && r < NIZAMS.WIDE; }).length, push = Math.min(1, round / 22);
-      const s = STEP * (1 - 0.45 * push) * dt; if (d < 1) T.leg++; else { T.C.x += ((to.x - T.C.x) / d) * s; T.C.y += ((to.y - T.C.y) / d) * s; }
+      const hard = g.difficulty === 'hard', s = STEP * (hard ? 1.3 : 1) * (1 - 0.45 * push) * dt; /* on Hard he marches faster, keeps his courage longer and sends his riders out more often */ if (d < 1) T.leg++; else { T.C.x += ((to.x - T.C.x) / d) * s; T.C.y += ((to.y - T.C.y) / d) * s; }
       const inside = own.filter((u) => far(u, T.C) < 8).length; if (inside > 4) { T.heart = Math.min(T.full, T.heart + 0.01 * dt); if (!(g.time < T.fool + 14)) { T.fool = g.time; say(g, 'Beside their guns they are strong, and every attack gives them courage. Come away from there!', true); } }
-      T.push = push; T.heart -= dt * (0.0008 + 0.0062 * push);
+      T.push = push; T.heart -= dt * (0.0008 + 0.0062 * push) * (hard ? 0.93 : 1);
       if (push < 0.3) { T.alone = (T.alone || 0) + dt; if (T.alone > 9) { T.alone = 0; say(g, 'He marches as he likes. Stay nearer to him!', true); ping(g, T.C); } } else T.alone = 0;
-      if (g.time > T.charge) { T.charge = g.time + 38; const prey = own.reduce((b, o) => (!b || far(o, T.C) < far(b, T.C) ? o : b), null), a = Math.atan2(prey.y - T.C.y, prey.x - T.C.x); for (const u of ranks(g, 'nizamhorse', 1, T.C.x + Math.cos(a) * 5, T.C.y + Math.sin(a) * 5, many(g, 6), 3)) u.raid = 1; say(g, 'Riders come out between his cannon. Draw them away and meet them out of reach of the guns.'); }
+      if (g.time > T.charge) { T.charge = g.time + (hard ? 36 : 38); const prey = own.reduce((b, o) => (!b || far(o, T.C) < far(b, T.C) ? o : b), null), a = Math.atan2(prey.y - T.C.y, prey.x - T.C.x); for (const u of ranks(g, 'nizamhorse', 1, T.C.x + Math.cos(a) * 5, T.C.y + Math.sin(a) * 5, many(g, hard ? 7 : 6), 3)) u.raid = 1; say(g, 'Riders come out between his cannon. Draw them away and meet them out of reach of the guns.'); }
       if (far(T.C, GOAL) < 3) return done('gone', 'defeat');
       const N = soldiers(g, 1).find((u) => u.type === 'nizam'); if (T.heart <= 0 || !N) { T.phase = 'back'; T.b = g.time; say(g, 'He is turning back to the town. It will not be long.'); ping(g, T.C); }
     }

@@ -6,6 +6,7 @@ import { freshImage } from './fresh.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
 import { flora } from './flora.js';
+import { PICS } from './grove.js';
 import { fire, smoke, burst, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
@@ -391,6 +392,10 @@ export class Renderer {
     };
     for (const m of flora(map).marks) if (!FLAT.has(m.name) && !(this.life && this.life.takes(m.name))) add(m.name, m.x, m.y, m.still);
     for (const e of list) if (e.kind === 'building' && e.built && e.def.pop && e.type !== 'town' && e.id % 5 < 3 && map.terrain[Math.min(N - 1, e.ty + e.size) * N + Math.max(0, e.tx - 1)] < T_WATER) add('banana', e.tx - 0.12, e.ty + e.size + 0.05, true);
+    for (const u of flora(map).under) { // at the feet of a tree, as long as it stands
+      const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
+      const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay } });
+    }
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
   }

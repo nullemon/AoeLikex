@@ -2,10 +2,11 @@
 // Only for the eye. The rules know trees as wood and nothing else, no way is blocked, and a map with the same seed always looks the same,
 // saved games included: nothing here draws from the map's own random numbers.
 import { T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
+import { grow } from './grove.js';
 
 // Pictures: tree0.png, tree1.png ... tools/blender/scenery.py makes them.
 const SAL = 0, BANYAN = 1, PALMYRA = 2, MANGO = 3, SAL2 = 4, BANYAN2 = 5, BAMBOO = 6, BAMBOO2 = 7, PEEPAL = 8, NEEM = 9, PALASH = 10, DATE = 11, COCONUT = 12, ASHOKA = 13, PALASH2 = 14;
-export const TREE_NAMES = ['Sal Tree', 'Banyan Tree', 'Palmyra Palm', 'Mango Tree', 'Sal Tree', 'Banyan Tree', 'Bamboo', 'Bamboo', 'Peepal Tree', 'Neem Tree', 'Palash Tree', 'Wild Date Palm', 'Coconut Palm', 'Ashoka Tree', 'Palash Tree'];
+// The first choice, by chance. js/grove.js then gives every tree the picture that is shown; this one stays, because the wells and carts below draw from the same row of chance and block the way.
 // Each stand of trees has its own mix. The more often a kind is named, the more of it grows.
 const WOODS = {
   sal: [SAL, SAL2, SAL, SAL2, SAL, SAL2, SAL, NEEM, PALASH],
@@ -32,7 +33,7 @@ function drift(seed, wide) {
   };
 }
 
-// Kept with the map: { tree: kind of tree per tile, marks: [{ name, x, y, still }], fields: [{ x, y, w, h }] }
+// Kept with the map: { tree: number of its picture (js/grove.js, PICS) per tile, under: what grows at the feet of the trees, used: the pictures needed, marks: [{ name, x, y, still }], fields: [{ x, y, w, h }] }
 export function flora(map) {
   if (map.flora) return map.flora;
   const N = map.size, T = map.terrain, tree = new Uint8Array(N * N), wood = new Uint8Array(N * N), full = new Uint8Array(N * N);
@@ -117,6 +118,6 @@ export function flora(map) {
     if (Math.min(x, y) > 3 && Math.max(x, y) < N - 3 && !marks.some((m) => Math.hypot(m.x - x, m.y - y) < (m.name === 'buffalo' && n % 2 ? 1.7 : 4))) { marks.push({ name: 'buffalo', x, y }); n++; }
   }
   marks.sort((a, b) => a.x + a.y - b.x - b.y);
-  map.flora = { tree, marks, fields };
+  map.flora = { ...grow(map, tree, old, seed), marks, fields };
   return map.flora;
 }

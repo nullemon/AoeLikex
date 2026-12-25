@@ -20,6 +20,7 @@ const BODIES = [
   { name: 'their right wing', at: khamnor.at(24.9168, 73.7145), men: { mughalhorse: 9, mughalbow: 2 }, t: 270 },
   { name: 'their centre', at: khamnor.at(24.9222, 73.7200), men: { mansingh: 1, elephant: 1, rajput: 6, matchlockman: 6 }, t: 1e9 },
 ];
+const MORE = 1.3, TOP = 1.15; // so many times the men written here and below (TOP on Hard, where there are more already): a troop that stands close together is strong
 // After the drums: seconds, men, words.
 const FRESH = [
   { t: 0, men: { mughalhorse: 9, mughalbow: 4 }, say: 'Drums! “The emperor himself is coming!” It is not true, but their men turn round and fight again.' },
@@ -48,7 +49,7 @@ export const haldighati = {
     put(g, 'elephant', 0, X + 3, Y - 2); put(g, 'elephant', 0, X - 2, Y + 3);
     put(g, 'ranapunja', 0, X + 3, Y + 3); put(g, 'bhil', 0, X + 4, Y + 4, 10, 4);
     BODIES.forEach((b, k) => {
-      for (const [type, n] of Object.entries(b.men)) for (const u of station(put(g, type, 1, O + b.at[0] - (type === 'matchlockman' ? -2 : 0), O + b.at[1] - (type === 'matchlockman' ? -2 : 0), type === 'mansingh' || type === 'elephant' ? 1 : many(g, n), 4))) { u.body = k; g.task.bodies[k].n++; }
+      for (const [type, n] of Object.entries(b.men)) for (const u of station(put(g, type, 1, O + b.at[0] - (type === 'matchlockman' ? -2 : 0), O + b.at[1] - (type === 'matchlockman' ? -2 : 0), type === 'mansingh' || type === 'elephant' ? 1 : many(g, n * (g.difficulty === 'hard' ? TOP : MORE)), 4))) { u.body = k; g.task.bodies[k].n++; }
     });
   },
 
@@ -67,13 +68,17 @@ export const haldighati = {
         if (n === 3) { T.beat = g.time + 40; say(g, 'Their whole front is running! Gather your men while there is time.'); }
       }
     });
+    if (!T.drums && !T.beat && !T.all && T.bodies[3].state === 1) { // whoever goes straight at Man Singh has everybody round him
+      T.all = 1; for (const b of T.bodies) if (!b.state) b.state = 1;
+      say(g, 'You have struck at Man Singh himself. Now all his groups come at you at once!', true);
+    }
     if (!T.drums && (T.beat ? g.time > T.beat : g.time > 480)) { // the rear guard comes up with drums, and a rumour runs along the lines
       T.drums = g.time; T.bodies.forEach((b, k) => { if (k < 3) b.state = 1; }); for (const u of mine(g, 1)) if (u.rout) { u.rout = false; u.fled = false; u.hp = Math.max(u.hp, u.maxHp * 0.6); }
       put(g, 'bhil', 0, O + AT.Mouth[0] + 1, O + AT.Mouth[1] + 4, 6, 3); put(g, 'rajput', 0, O + AT.Mouth[0] + 3, O + AT.Mouth[1] + 1, 4, 2); say(g, 'Rana Punja’s last men come down from the rocks to stand with you.');
     }
     const fresh = T.drums && FRESH[T.fresh];
     if (fresh && g.time >= T.drums + fresh.t) {
-      T.fresh++; let q = 0; for (const [type, n] of Object.entries(fresh.men)) for (const u of put(g, type, 1, REAR.x + 4 * (q % 2), REAR.y + 4 * (q++ >> 1), many(g, n), 5)) u.body = 4;
+      T.fresh++; let q = 0; for (const [type, n] of Object.entries(fresh.men)) for (const u of put(g, type, 1, REAR.x + 4 * (q % 2), REAR.y + 4 * (q++ >> 1), many(g, n * (g.difficulty === 'hard' ? TOP : MORE)), 5)) u.body = 4;
       if (T.fresh === FRESH.length) { T.bodies[3].state = 1; T.total = soldiers(g, 1).length; }
       ping(g, REAR); say(g, fresh.say, true);
     }
@@ -258,7 +263,7 @@ export const mohi = {
     for (const [x, y] of [[30, 35], [24, 30], [24, 34], [21, 32]]) calm(raise(g, 'house', 1, O + x, O + y)); // the people of the village, one house inside the stockade and three before it: nobody attacks them
     g.task.fire = beacon(g, 36, 35).id;
     const all = (list) => list.flatMap(([type, x, y, n]) => put(g, type, 1, O + x, O + y, type === 'mujahidbeg' ? 1 : many(g, n), 3));
-    for (const u of station(all([['mujahidbeg', 36, 38, 1], ['mughalhorse', 33, 36, 9], ['mughalbow', 38, 38, 5], ['swordsman', 35, 41, 7], ['matchlockman', 33, 33, 6]]))) u.at = 'post';
+    for (const u of station(all([['mujahidbeg', 36, 38, 1], ['mughalhorse', 33, 36, g.difficulty === 'hard' ? 7 : 9], ['mughalbow', 38, 38, 5], ['swordsman', 35, 41, g.difficulty === 'hard' ? 6 : 7], ['matchlockman', 33, 33, 6]]))) u.at = 'post';
     COLUMNS.forEach(([x, y], k) => { for (const u of station(all([['elephant', x, y, 1], ['mughalhorse', x - 1, y + 2, 4], ['matchlockman', x + 2, y - 2, 3], ['rajput', x + 2, y + 2, 2]]))) u.column = k; });
     RIDES.forEach((r, k) => { for (const u of all([['mughalhorse', ...r[0], 2], ['mughalbow', r[0][0] + 1, r[0][1] + 1, 2]])) { u.ride = k; u.leg = 1; } });
     put(g, 'pratap', 0, O + LAIR[0], O + LAIR[1]); put(g, 'rajput', 0, O + LAIR[0] - 2, O + LAIR[1], 8, 3); put(g, 'horseman', 0, O + LAIR[0] + 2, O + LAIR[1] + 1, 7, 3);
