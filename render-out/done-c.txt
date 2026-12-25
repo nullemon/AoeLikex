@@ -248,3 +248,4 @@ python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small hydaspes_4 whole
 REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:0
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:3
+mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:7
