@@ -1,5 +1,12 @@
 # Report on the writing work
 
+## Second list of small jobs (25 December 2026)
+- `docs/writing/figures-needed.md`: who has to be modelled for the seven coming legends, most important first, with a stand-in from the game.
+- `docs/writing/menu.json`: one short sentence for every legend and chapter, English (`en`) and Hindi (`hi`).
+- `docs/hindi-legends.md`: goals, hints and messages read again. One form of address everywhere (करें, not कीजिए), and the Nizam is spoken of with respect in the short texts of Palkhed too. The long texts of Palkhed (story, truth, pages) still say वह for him. No Hindi speaker has read it yet.
+- `docs/writing/krishnadevaraya.json` (`diwani`, `udayagiri`, `kondavidu`, `raichur`) and `docs/writing/rajendra.json` (`maski`, `ganges`, `srivijaya`): texts only. No land, pages, recordings or Hindi yet. Read from few sources: Wikipedia and, for Krishnadevaraya, Sewell's *A Forgotten Empire* with the chronicle of Nuniz. What is doubtful stands under `unsure`.
+- For the owner: in `srivijaya` the player is the attacker, and the text says so plainly.
+
 ## 25 December 2026: the real places of 25 battles, narrator, picture pages, Hindi
 For Hammira (4 chapters), Rana Sanga (5), Durgavati (3), Chand Bibi (2), Lachit (4), Bajirao (4) and Marthanda Varma (3). Every chapter in `docs/writing/<legend>.json` now has an `id`; all files of a chapter carry that name.
 

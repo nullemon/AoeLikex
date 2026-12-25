@@ -1,6 +1,6 @@
 """Puts pictures, music and sounds of the opening film together. The music leads; the sounds come from what moves in the picture.
 
-    python3 tools/blender/opening_cut.py <out> river|fort|palace|horses|elephant|flag|title <film.mp4>        one shot; <out> is the folder of opening_film.py
+    python3 tools/blender/opening_cut.py <out> river|village|gate|fort|palace|horses|elephant|flag|title <film.mp4>        one shot; <out> is the folder of opening_film.py
     python3 tools/blender/opening_cut.py <out>[,<out2>...] horses,elephant,flag,title <film.mp4>        several, one after the other, hard cuts on the beat
         SOUNDS=<folder with *_1.mp3>  CRF=16  FROM=0 TO=71  START=<picture of the start screen: the title fades softly into it and its music begins>
 
@@ -12,7 +12,7 @@ if __name__ == '__main__' and len(sys.argv) < 4: sys.exit(__doc__)
 SR, FPS = 44100, 24
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); SOUNDS = os.environ.get('SOUNDS', os.path.join(ROOT, 'assets', 'sound'))
 MUSIC = os.path.join(ROOT, 'assets', 'music', 'intro.mp3')
-AT = {'river': 0.0, 'fort': 16.0, 'palace': 22.0, 'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}; LONG = {'river': 144, 'fort': 144, 'palace': 144, 'horses': 96, 'elephant': 96, 'flag': 96, 'title': 120}              # where in the piece each shot begins
+AT = {'river': 0.0, 'village': 6.0, 'gate': 10.0, 'fort': 16.0, 'palace': 22.0, 'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}; LONG = {'river': 144, 'village': 96, 'gate': 144, 'fort': 144, 'palace': 144, 'horses': 96, 'elephant': 96, 'flag': 96, 'title': 120}              # where in the piece each shot begins
 
 
 def read(f, a=0., n=None):
@@ -50,6 +50,11 @@ def stone_hoof(g):
     t = np.arange(int(.20 * SR)) / SR; f = g.uniform(620, 840); n = g.normal(size=len(t)); return (.50 * np.sin(2 * np.pi * f * t) * np.exp(-t * 95) + .26 * np.sin(2 * np.pi * f * 2.37 * t) * np.exp(-t * 140) + .8 * band(n, 700, 3800) * np.exp(-t * 120) + .30 * np.sin(2 * np.pi * 130 * t) * np.exp(-t * 45) + .16 * band(g.normal(size=len(t)), 2500, 8000) * np.exp(-t * 26) * np.minimum(t / .02, 1)) * np.minimum(t / .0015, 1)
 
 
+def bell(g, f, long=1.2, clap=.3):
+    """A cast bell on a neck: the tones of a small cup, not quite in tune, and the knock of the clapper."""
+    t = np.arange(int(long * 1.6 * SR)) / SR; x = sum(a * np.sin(2 * np.pi * f * m * t + g.uniform(0, 6)) * np.exp(-t * q / long) for m, a, q in ((1, 1., 3.5), (1.006, .6, 3.8), (2.41, .55, 6.), (3.90, .28, 9.), (5.3, .14, 14.))); return (x + clap * band(g.normal(size=len(t)), 900, 5000) * np.exp(-t * 160)) * np.minimum(t / .0015, 1)
+
+
 def effects(what, dur, t0, ref):
     """What is heard of one shot, without the music: every sound belongs to something seen."""
     s = np.zeros((int(dur * SR), 2)); g = np.random.RandomState(3); snd = lambda n: read(os.path.join(SOUNDS, n)); at = lambda x, t, pan=0.: add(s, x, t - t0, pan)
@@ -69,7 +74,7 @@ def effects(what, dur, t0, ref):
             for leg, u in gt.land.items():
                 for m in range(-1, int((dur + t0) / T) + 3): c = gt.t0 + (m + u) * T; far = max(1., math.hypot(x + gt.v * c, y + 1.5) / 4); at(level(stone_hoof(g), ref - 14 - 17 * math.log10(far) + g.uniform(-2, 2)), c, float(np.clip(y / 8, -.4, .4)))
         at(level(game('thunder_near_1.mp3'), ref - 4), STRIKE + .04, .1)
-    if what in ('palace', 'river'):
+    if what in ('palace', 'river', 'village', 'gate'):
         game = lambda n: read(os.path.join(ROOT, 'assets', 'sound', n)); L = int((dur + 1) * SR); long = lambda x: np.tile(x, (L // len(x) + 1, 1))[:L]
     if what == 'palace':      # many thin jets falling back into the basin; parakeets when they cross; cloth close to the ear at first
         w = band(g.normal(size=(L, 2)), 900, 5200) * (1 + .25 * band(g.normal(size=(L, 1)), .1, 6)); at(level(w, ref - 23), t0); at(level(long(band(game('river_1.mp3'), 250, 4500)), ref - 14), t0)
@@ -83,6 +88,16 @@ def effects(what, dur, t0, ref):
             c = band(snd('creak_2.mp3'), 180, 1800)[:int(.9 * SR)]; at(level(c * np.hanning(len(c))[:, None], ref - 17), a + .30 * T, .1)
             for q in range(9): n = np.arange(int(.07 * SR)) / SR; f = g.uniform(600, 1500); at(level(np.sin(2 * np.pi * (f + 3000 * n) * n) * np.exp(-n * 70), ref - 17 + g.uniform(-5, 2)), a + (.60 + .32 * g.rand()) * T, g.uniform(-.2, .3))
         for m in range(9): n = np.arange(int(.20 * SR)) / SR; at(level(band(g.normal(size=len(n)), 90, 900) * np.sin(np.pi * n / .20) ** 2, ref - 10 - 1.6 * m), LIFT - .02 + m / 2.25, float(np.clip(-.5 + .1 * m, -.5, .3)))
+    if what == 'village':      # doves and hens close by, a cock far off, the cooking fire, the bullock's bell swinging with its shoulders
+        at(level(long(band(game('village_1.mp3'), 150, 6000)), ref - 16), t0); at(level(long(game('fire_1.mp3')[int(.4 * SR):]), ref - 22), t0, -.3)
+        for n, q, l, pan in (('cock_1.mp3', .25, 15, .5), ('dove_1.mp3', 1.0, 15, -.4), ('hen_1.mp3', 1.9, 18, -.2), ('dove_2.mp3', 2.8, 17, .4)): at(level(game(n), ref - l), q, pan)
+        for k in range(int((dur + t0) / .75) + 1): at(level(bell(g, 880 * g.uniform(.995, 1.005), .7), ref - (17 if k % 2 else 20)), k * .75 + .2 + g.uniform(-.03, .03), .15)
+    if what == 'gate':      # the market, hushed as the elephant comes; its bell from inside the passage; the foot that comes down in the light on the drum at 12.0
+        a = long(band(game('market_1.mp3'), 180, 5500)); q = np.arange(L) / SR + t0; at(level(a, ref - 12) * np.interp(q, [0, 1.2, 2.0, 3.2, 6.], [1.15, 1., .62, .72, 1.])[:, None], t0)
+        for k in range(int((dur + t0) / .5) + 1): u = k * .5; near = float(np.interp(u, [0, 2., 5.], [-10, -1, -2])); at(level(step(g, g.uniform(.9, 1.1)), ref - (5 if u == 2. else 8 if k % 2 else 10) + near), u + .005, .1)
+        for k in range(int(dur + t0) + 1): near = float(np.interp(k, [0, 2., 5.], [-8, -1, -2])); at(level(bell(g, 392., 1.6, .2), ref - 14 + near), k + .27, -.1); at(level(bell(g, 370., 1.4, .2), ref - 18 + near), k + .77, .1)
+        at(level(game('elephant_rumble_2.mp3'), ref - 13), 2.5, .1)
+        for n, q, pan in (('dove_1.mp3', .5, .4), ('parakeet_1.mp3', 4.1, .5)): at(level(game(n), ref - 19), q, pan)
     if what == 'horses':
         from opening_film import HORSES; import opening_horse as HO
         for i, (sd, x, y, t1, _) in enumerate(HORSES):

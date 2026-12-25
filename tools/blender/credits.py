@@ -193,11 +193,11 @@ def room(a, b, power=1.):
 
 
 def walk(t):
-    """Where the camera is at second t of the walk along the wall (WALK seconds): place along the wall, distance, height, turn to the side. It sets off gently, slows a little before each picture, comes closer and draws back."""
-    k = t / WALK; e = k * k * (3 - 2 * k) * .35 + k * .65; L = length() / 100; n = len(PLAN); e = e - .55 * math.sin(2 * math.pi * n * e) / (2 * math.pi * n); half = PIL / 200 + .6; x = half + 3.4 + (L - 2 * half - 6.8) * e; close = .5 - .5 * math.cos(2 * math.pi * k * 2); return x, 9.7 - 1.7 * close, 4.45 - .10 * close + .03 * math.sin(t * .9), 9. * math.cos(math.pi * k)
+    """Where the camera is at second t of the walk along the wall (WALK seconds): place along the wall, distance, height, turn to the side. It sets off gently, slows a little before each picture, comes closer and draws back, and comes to rest at the last picture."""
+    k = min(t / REST, 1); up, dn = .14, .24; v = 1 / (1 - up / 2 - dn / 2); e = v * k * k / (2 * up) if k < up else v * (k - up / 2) if k < 1 - dn else 1 - v * (1 - k) ** 2 / (2 * dn); L = length() / 100; n = len(PLAN); e = e - .40 * math.sin(2 * math.pi * n * e) / (2 * math.pi * n); half = PIL / 200 + .6; x = half + 3.4 + (L - 2 * half - 6.8) * e; close = .5 - .5 * math.cos(2 * math.pi * k * 2); return x, 9.7 - 1.7 * close, 4.45 - .10 * close + .03 * math.sin(t * .9) * (1 - k), 9. * math.cos(math.pi * k) * (1 - .6 * k)
 
 
-WALK = 26.
+WALK, REST = 26., 21.5                                    # seconds: all pictures; when the camera has come to rest. Two seconds later a phrase of the music ends and the landing appears
 def track(path):
     """FRAMES=0-23@12: pictures of the walk along the wall, twelve a second, as an eye sees it: carved depth shifts, flames burn, their light breathes. Each job builds only the stretch it sees."""
     import time; q, fps = os.environ['FRAMES'].split('@'); a, b = (int(v) for v in q.split('-')); fps = float(fps); half = .62 if not PV.TALL else .24; f = lambda k: walk(min(k / fps, WALK)); X = [f(k) for k in (a, (a + b) // 2, b)]; side = lambda q: q[1] * math.tan(math.atan(half) + R(abs(q[3]))) * 1.08 + .5; RANGE[:] = [100 * min(q[0] - side(q) for q in X), 100 * max(q[0] + side(q) for q in X)]; grand(PV.W, PV.H, int(os.environ.get('SAMPLES', 24)), exposure=.25); s = bpy.context.scene; s.cycles.max_bounces = 3; wall_(); room(*RANGE, .45)
@@ -250,7 +250,8 @@ def folk(at, an, w, y0, top, TR, RI, tr, r):
     ys = lambda i: i * tr + tr * .62; zs = lambda i: RIVER + i * r - .9 + r; xb = 3.6 if not tall else 1.9
     for dx, turn, sd, cols, ph, lk in ((0, -74, 58, ('#7a6a4a', '#8f7f5c', '#c7b48a'), .1, 26), (.95, -108, 64, ('#5f6e78', '#a3946e', '#7a2030'), .7, -30)): m = cd(Man('archer', sd, cell), *cols); go(xb + dx, ys(13), zs(12), turn, m, LD.resting(m, r, .40, lk, 20, ph), sits=True)
     m = cd(Man('mahout', 75, cell), '#9a8a68', '#8f7f5c', '#a3401f'); n_ = 5; hx, hy = w + TR * (n_ - .5), y0 + .55; go(hx, hy, deck - RI * n_, -28, m, LD.hauling(m, .4))
-    bx, by = w + 2.7, y0 - 2.2; b = at(bx, by, 0); PV.boat(b[0], b[1], 8.6, math.degrees(an) + 14, 404, None, False, 0); m = cd(Man('mahout', 88, cell), '#c2b48f', '#a3946e', '#4f5a3c'); f = LD.poling(m, .3); go(bx - .6, by + .02, RIVER + .02, 150, m, f); g_ = m.grip(f(0.), 1); M = LD.frame_at(at, an, bx - .6, by + .02, RIVER + .02, 150); c = (M @ g_)[:3, 3]; LD.rope([(c[0], c[1], RIVER - .9), (c[0] + .02, c[1], RIVER + 1.4), (c[0] - .02, c[1] + .01, RIVER + 3.1)], .024)
+    bx, by = w + (3.1 if not tall else 4.7), y0 - 2.2      # the bow must never reach over the last letter
+    b = at(bx, by, 0); PV.boat(b[0], b[1], 8.6, math.degrees(an) + 14, 404, None, False, 0); m = cd(Man('mahout', 88, cell), '#c2b48f', '#a3946e', '#4f5a3c'); f = LD.poling(m, .3); go(bx - 1.0, by - .08, RIVER + .02, 150, m, f); g_ = m.grip(f(0.), 1); M = LD.frame_at(at, an, bx - 1.0, by - .08, RIVER + .02, 150); c = (M @ g_)[:3, 3]; LD.rope([(c[0], c[1], RIVER - .9), (c[0] + .02, c[1], RIVER + 1.4), (c[0] - .02, c[1] + .01, RIVER + 3.1)], .024)
     M = LD.frame_at(at, an, hx, hy, deck - RI * n_, -28); h = [(M @ np.array((*q, 1.)))[:3] for q in ((.50, .06, .98), (.33, -.10, .93))]; bow = np.array(at(bx - 3.6, by - .85, RIVER + .95)); mid = (h[0] + bow) / 2 - np.array((0, 0, .22)); LD.rope([bow, mid, h[0], h[1], h[1] + np.array((0, 0, -.45)), np.array(at(hx - .1, hy - .1, deck - RI * n_ + .02))])
     V, F = LD.turned(LD.POT)
     for x, y, z, k_ in ((w - .75, y0 + .75, deck, 1.05), (w - .38, y0 + 1.05, deck, .8), (.7, y0 + 1.3, deck, 1.15)): M = np.eye(4); M[:3, 3] = at(x, y, z); LD.solid(V * k_, F, 'clay', np.array(lin('#83452a')) * (.8 + .5 * LD.speck(V + x, 9.))[:, None], M)

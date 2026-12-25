@@ -27,4 +27,4 @@ The bed of the river is that of today, the fords are ours. The stockade, where t
 The lake of Rajsamand and its dam (17th century), Nathdwara (17th century), Kankroli's temple.
 
 ## Free
-Trees and fields.
+Trees, fields, and the houses of the village: three inside the stockade, three before it on the west. We found no plan. Nobody attacks the ones before it.

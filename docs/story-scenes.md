@@ -146,7 +146,7 @@ Sources: [Kalinga War](https://en.wikipedia.org/wiki/Kalinga_War), [Dhauli](http
 |---|---|---|
 | 1. The river and the city | A walled city with two gates in each side; flat land; the Daya. | That it stood there in 261 is disputed. The wall, its towers of wood and the roofs of thatch are our reading. |
 | 2. The empty field | Nothing is told of the battle itself. | Everything. No fallen people are shown. |
-| 3. The mason | The words were cut in stone, with his remorse, in other parts of the empire. | That Ashoka stood by. The signs only recall the script of the time (Brahmi): **they are no words and cannot be read**. |
+| 3. The mason | The words were cut in stone, with his remorse, in other parts of the empire. | That Ashoka stood by. The signs are real: "devanampiye piyadasi laja hevam" (the king Piyadasi, Beloved-of-the-Gods, thus...), the way his edicts open, in the script of the time (Brahmi). Drawn by us after the Unicode chart; the spelling is the one of the eastern inscriptions as remembered, to be checked by somebody who reads it. |
 | 4. The elephant of Dhauli | The front of the rock is shaped as an elephant. That the inscription is below it (x). | Its shape is simplified after the elephant of the game; the huts are ours. |
 
 ## How to add a story

@@ -35,7 +35,7 @@ export const gudapura = {
     fort(g, { x0: O + FT.x0, y0: O + FT.y0, x1: O + FT.x1, y1: O + FT.y1, gates: [['s', 10], ['e', 10], ['n', 9]] });
     calm(raise(g, 'town', 1, O + 28, O + 28)); for (const [k, x, y] of [['tower', 37, 40], ['tower', 40, 37], ['barracks', 34, 34]]) raise(g, k, 1, O + x, O + y);
     for (const [x, y] of [[24, 40], [40, 24]]) { const b = raise(g, 'tower', 1, O + x, O + y); if (g.difficulty !== 'hard') calm(b); } // he has not men enough for all his towers
-    for (const [k, x, y] of [['house', 22, 22], ['house', 26, 22], ['house', 22, 27], ['house', 35, 23], ['house', 22, 33], ['storehouse', 38, 29], ['house', 28, 38]]) calm(raise(g, k, 1, O + x, O + y));
+    for (const [k, x, y] of [['house', 22, 22], ['house', 26, 22], ['house', 22, 27], ['house', 35, 23], ['house', 22, 33], ['storehouse', 38, 29], ['house', 28, 38], ['house', 38, 22], ['house', 25, 27], ['house', 22, 30], ['house', 25, 32], ['house', 22, 37]]) calm(raise(g, k, 1, O + x, O + y));
     WORKS.forEach((w, k) => {
       for (const [type, x, y] of w.raise) { const b = raise(g, type, 1, O + x, O + y); if (type === 'tower') b.work = k; else calm(b); }
       for (const [type, n] of Object.entries(w.men)) for (const u of station(put(g, type, 1, O + w.at[0], O + w.at[1], many(g, g.difficulty === 'standard' ? n * 0.8 : n), 3))) u.work = k;

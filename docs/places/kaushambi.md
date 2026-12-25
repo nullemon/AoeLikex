@@ -1,0 +1,37 @@
+# Kaushambi on the Yamuna, about 340
+
+Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/kaushambi.json`. Sketch plan with north, scale and tile numbers: [kaushambi.jpg](kaushambi.jpg) (left: the measured ground; right: the land of the game).
+
+**North points to the upper left** (turned 45 degrees), so that the city walls lie along the grid. The land is 6 by 7 km, one tile about 71 m in both directions. Nothing is squeezed.
+
+## Was the battle here? Not certain
+The poem on the Allahabad pillar names no field. K. P. Jayaswal thought of Kaushambi; later historians reject much of what he wrote about the Naga kings. The pillar most probably first stood here, though some disagree.
+
+## Sources
+- [Kosambi](https://en.wikipedia.org/wiki/Kosambi) (after G. R. Sharma, J. Heitzman and others): place, circuit of about 6.5 km, mud rampart later faced with brick, bastions; gates found in the east, west and north; the southern one lost to the river; moat on three sides; palace; a pillar still stands in the ruins.
+- [Allahabad pillar](https://en.wikipedia.org/wiki/Allahabad_Pillar): where it first stood, and who disagrees.
+- Only read as extracts in a search engine (the pages are closed to us): Cunningham's sides, north 4,500, south 6,000, east 7,500, west 5,100 feet; moat up to 480 feet wide; palace in the south-western corner ([A Historical Study of Kaushambi](https://www.wisdomlib.org/history/essay/kaushambi-historical-study/d/doc1239602.html)).
+
+## Coordinates and tiles
+| Place | Lat, lon | Tile |
+|---|---|---|
+| Middle of the city | 25.3445, 81.3825 | 52, 29 |
+| North-western corner | 25.3514, 81.3761 | 41, 38 |
+| North-eastern corner | 25.3519, 81.3900 | 40, 18 |
+| South-eastern corner | 25.3352, 81.3905 | 66, 18 |
+| South-western corner | 25.3425, 81.3741 | 55, 41 |
+
+## Real
+The mound of the city, which still stands out in the measured heights; the length of the northern side (about 1.4 km) and the shape: straight in the north, west and east, slanting along the high bank of the Yamuna in the south. The course of the river (today's bed) and its steep northern bank. The moats on three sides: their hollows are still there. The palace in the south-western corner. A pillar inside the walls.
+
+## Guessed
+Where in each side the gate stood. The streets: they run from the gates to an open place. The houses, market, stores, barracks. The spot of the pillar inside the city. Whether there was water in the moats in that year. The three roads: only their directions are thought through, from Ahichchhatra in the north, Mathura in the north-west and Padmavati in the west. The field where the kings want to meet.
+
+## Left out
+The Ghoshitarama monastery: it stood here, but we do not want it in a battle. Today's villages, roads and bridge. No temple is shown.
+
+## The pillar
+One plain shaft of sandstone with a few worn lines of writing. It is Ashoka's, six centuries older than this war. The poem was cut into it only after these battles, so it cannot be read there yet. It cannot be chosen or struck, and nobody worships at it. How it looked at the top in 340 we do not know: we show no capital.
+
+## Free
+Trees, wells, haystacks, carts, fields.

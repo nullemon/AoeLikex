@@ -9,7 +9,7 @@ Model: Kokoro-82M (Apache 2.0). English word list: misaki (Apache 2.0), files mi
 Reads story and truth of every chapter in js/missions, those of coming chapters in docs/writing/<legend>.json (entries with an "id" and a "nr"), and the pages of the picture stories, if there are any: assets/story/<chapter>.json,
 { "pages": [{ "text": "..." }] }. Writes assets/voice/stories/<chapter>_<n>.mp3 for page n, counted from 1, <chapter>_story.mp3 and <chapter>_truth.mp3, and
 assets/voice/stories/stories.json: name -> { s: length in seconds, at: [second at which each sentence begins], say: [the sentences], key: fingerprint }.
-Only what has changed is made again: the text, a name in it, the voice or the way of reading. Files whose text is gone are removed.
+Only what has changed is made again: the text, a name in it, the voice or the way of reading. Files whose text is gone are kept and named; `... <folder> clean` removes them (only with all texts in place).
 """
 import glob, hashlib, json, os, re, subprocess, sys
 import numpy as np
@@ -79,7 +79,8 @@ SMALL = dict(a='ɐ', an='an', the='ðə', to='tə', of='əv', his='hɪz', her='h
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
 # single places that the recogniser misheard: sentence with these words, sounds in it, better sounds
 MEND = [('master to safety', 'ʈə sˈeːfti', 'tuː sˈeːfti'), ('At Khamnor', 'at kʰ', 'ˈat, kʰ'),
-    ('tells of tens', 'ʈˈɛlz', 'tˈɛlz'), ('tells of tens', 'ʈˈɛnz', 'tˈɛnz')]
+    ('tells of tens', 'ʈˈɛlz', 'tˈɛlz'), ('tells of tens', 'ʈˈɛnz', 'tˈɛnz'),
+    ('only tired his horse', 'ʈˈIəd', 'tˈIəd'), ('Beside their town', 'ʈˈWn', 'tˈWn'), ('you hold forts', 'fˈɔːts', 'fˈɔːɾts')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 
@@ -227,17 +228,18 @@ def texts():
 
 
 if __name__ == '__main__':
-    folder, want = sys.argv[1], sys.argv[2:]; check = want == ['check']; book = os.path.join(OUT, 'stories.json'); T = texts(); R = Reader(folder)
+    folder, want = sys.argv[1], sys.argv[2:]; check = want == ['check']; clean = want == ['clean']; book = os.path.join(OUT, 'stories.json'); T = texts(); R = Reader(folder)
     old = json.load(open(book)) if os.path.exists(book) else {}
     key = lambda t: hashlib.sha1((f'{WAY} {VOICES[NARRATOR]}\n' + '\n'.join(R.sounds(s, VOICES[NARRATOR]['accent']) for s in sentences(t))).encode()).hexdigest()[:12]
-    todo = [k for k in T if (old.get(k, {}).get('key') != key(T[k]) or not os.path.exists(os.path.join(OUT, k + '.mp3'))) and (check or not want or k in want or k.rsplit('_', 1)[0] in want)]
+    todo = [k for k in T if not clean and (old.get(k, {}).get('key') != key(T[k]) or not os.path.exists(os.path.join(OUT, k + '.mp3'))) and (check or not want or k in want or k.rsplit('_', 1)[0] in want)]
     print('to be made:', ' '.join(todo) or 'nothing'); print('not in any list, guessed:', ' '.join(sorted(R.unknown)) or 'none')
     if check: sys.exit()
     os.makedirs(OUT, exist_ok=True); teller = Teller(folder, NARRATOR) if todo else None
     for k in [k for k in old if k not in T]:
-        old.pop(k)
+        if not clean: print('no text for', k, '(kept)'); continue
+        old.pop(k); json.dump(dict(sorted(old.items())), open(book, 'w'), ensure_ascii=False, indent=1)
         if os.path.exists(os.path.join(OUT, k + '.mp3')): os.remove(os.path.join(OUT, k + '.mp3'))
     for k in todo:
-        y, at, say = teller.tell(T[k]); y = level(y); write(os.path.join(OUT, k + '.mp3'), y); old = {n: v for n, v in (json.load(open(book)) if os.path.exists(book) else {}).items() if n in T}  # read afresh: others may have written
+        y, at, say = teller.tell(T[k]); y = level(y); write(os.path.join(OUT, k + '.mp3'), y); old = json.load(open(book)) if os.path.exists(book) else {}  # read afresh: others may have written
         old[k] = {'s': round(len(y) / SR, 2), 'at': at, 'say': say, 'key': key(T[k])}
         json.dump(dict(sorted(old.items())), open(book, 'w'), ensure_ascii=False, indent=1); print(k, old[k]['s'], flush=True)
