@@ -376,3 +376,4 @@ for w in kalingaking muizz nagarjuna achyuta nagasena; do python3 tools/blender/
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:2
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:48-59/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:1
+mkdir -p render-out/mends1/mag && FR=0 python3 tools/blender/magadha.py render-out/mends1/mag mahashila:7 && FR=0 python3 tools/blender/magadha.py render-out/mends1/mag rathamusala:0
