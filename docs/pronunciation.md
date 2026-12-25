@@ -64,6 +64,8 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Hindu Kush | HIN-doo KOOSH | hˈɪnduː kˈʊʃ |  |
 | Daya | duh-YAA | dəjˈɑː | the river |
 | Dhauli | DHOW-lee | dʰˈɔːliː |  |
+| Khamnor | khum-NOHR | kʰəmnˈoːɾ | written Khamnor or Khamnaur (खमनोर) |
+| Afghans | UF-gaanz | ˈʌfɡɑːnz |  |
 | Porus | POH-rus | pˈoːɾəs |  |
 | Pauravas | POW-ruh-vuz | pˈɔːɾəʋəz |  |
 | Hydaspes | hy-DAS-peez | hIdˈaspiːz | Greek name of the Jhelum |
@@ -80,3 +82,22 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Minhaj | min-HAAJ | mɪnhˈɑːʤ |  |
 | Govind | goh-VIND | ɡoːʋˈɪnd |  |
 | Rai | RAAI | ɾˈɑːi |  |
+| Aibak | AI-buk | ˈɛːbək |  |
+| Alha | AAL-haa | ˈɑːlhɑː |  |
+| Udal | OO-dul | ˈuːdəl |  |
+| Bhuvanaikamalla | bhoo-vuh-nai-kuh-MUL-luh | bʰʊʋənɛːkəmˈʌllə |  |
+| Bundelkhand | boon-DAYL-khund | bʊndˈeːlkʰəɳɖ |  |
+| Chandela | chun-DAY-luh | ʧəndˈeːlə |  |
+| Chandelas | chun-DAY-luz | ʧəndˈeːləz |  |
+| Devabhata | day-vuh-BHUT-uh | deːʋəbʰˈʌʈə |  |
+| Gudapura | goo-duh-POO-ruh | ɡʊɖəpˈʊɾə |  |
+| Gurgaon | goor-GAAW | ɡʊɽɡˈɑ̃ːʋ |  |
+| Kadambavasa | kuh-dum-buh-VAA-suh | kədəmbəʋˈɑːsə |  |
+| Madanpur | MUH-dun-poor | mˈʌdənpʊɾ |  |
+| Mahoba | muh-HOH-baa | məhˈoːbɑː |  |
+| Nagarjuna | naa-GAAR-joo-nuh | nɑːɡˈɑːɾʤʊnə |  |
+| Paramardi | puh-ruh-MAR-dee | pəɾəmˈʌɾdiː |  |
+| Ajmer | uj-MAYR | əʤmˈeːɾ |  |
+| Skanda | SKUN-duh | skˈʌndə |  |
+| Muhammad | moo-HUM-mud | mʊhˈʌmməd |  |
+| Delhi | DEL-lee | dˈɛlliː |  |

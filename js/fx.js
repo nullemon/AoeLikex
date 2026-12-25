@@ -1,10 +1,11 @@
 // Fire, smoke and dust from sprite sheets (tools/blender/flames.py: simulated burning gas). Each sheet is a loop of equal cells.
+import { freshImage } from './fresh.js';
 let sheets = {};
 let halo = null;
 
 // effects: the `effects` part of the sprite manifest. The pictures arrive a little after the game starts; until then nothing is drawn.
 export function loadEffects(base, effects) {
-  for (const k in effects || {}) { const img = new Image(); img.onload = () => { sheets[k] = { ...effects[k], img }; }; img.src = base + effects[k].file; }
+  for (const k in effects || {}) freshImage(base + effects[k].file).then((img) => { sheets[k] = { ...effects[k], img }; }, () => { /* without it */ });
 }
 
 function frame(ctx, name, i, x, y, alpha, scale = 1) {

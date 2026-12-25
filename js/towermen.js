@@ -2,6 +2,7 @@
 // Pictures: tools/blender/tower_men.py. The men are drawn over the tower, and then once more what of the tower stands before them.
 // Nothing here changes the game: when they draw is read from the tower's own cooldown.
 import { TILE_W, TILE_H, volleyOf, reachOf } from './data.js';
+import { freshJson, freshImage } from './fresh.js';
 
 const BASE = 'assets/sprites/', HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2;
 export const LAG = 0.16; // seconds between two arrows of one volley, as in js/game.js
@@ -19,9 +20,8 @@ export class TowerMen {
   constructor(sprites) {
     this.sprites = sprites; this.m = null; this.state = new WeakMap(); this.fronts = new WeakMap();
     if (typeof Image === 'undefined') return;
-    const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = BASE + src; });
-    Promise.all([fetch(BASE + 'towermen.json').then((r) => r.json()), load('towermen.png'), load('towerfront.png')])
-      .then(([m, men, front]) => { sprites.raw['towermen.png'] = men; this.front = front; this.m = m; }).catch(() => { /* the towers shoot on without them */ });
+    Promise.all([freshJson(BASE + 'towermen.json'), freshImage(BASE + 'towerfront.png'), sprites.open('towermen.png', true)])
+      .then(([m, front]) => { this.front = front; this.m = m; }).catch(() => { /* the towers shoot on without them */ });
   }
   ageOf(e) { return Math.min(4, this.sprites.ages[e.owner] || 1); }
   harm(e) { const part = e.hp / e.maxHp; return part < 0.33 ? 2 : part < 0.66 ? 1 : 0; }

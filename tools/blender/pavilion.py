@@ -96,7 +96,7 @@ def land():
     c = P[pick[cell]]; edge = np.minimum(np.abs((u / 46) % 1 - .5), np.abs((v / 92) % 1 - .5) * 2); c = np.where((edge > .46)[..., None], np.array(lin('#3f4a22')), c); n1 = noisy(X, Y, 60, 13)[..., None]; L = lambda h: np.array(lin(h))
     wild = L('#5c6e30') * (1 + .35 * n1); k = (sm(half + 60, half + 110, d) * sm(.10, .05, steep) * sm(230, 300, r))[..., None]; c = wild * (1 - k) + c * k; k = (sm(half + 34, half + 8, d + 10 * noisy(X, Y, 45, 14)))[..., None]; c = c * (1 - k) + L('#c9ae84') * k
     k = sm(.42, .75, steep + .12 * n1[..., 0])[..., None]; c = c * (1 - k) + L('#8c6a4e') * (1 + .4 * n1) * k; k = sm(1500, 3000, r)[..., None]; c = c * (1 - k) + L('#5d6438') * (1 + .3 * n1) * k; e = RT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); k = sm(3.9, 3.0, e)[..., None]; c = c * (1 - k) + L('#b98f62') * (1 + .2 * n1) * k
-    surface(X, Y, Z, weathered('earth', '#ffffff', '#4a3a22', None, 9., .95, .6, True, 0, .25), np.clip(c, 0, 1)); water(RIVER, '#1d5450', 2.6, .05, long=1.8, body=.42)
+    surface(X, Y, Z, weathered('earth', '#ffffff', '#4a3a22', None, 9., .95, .6, True, 0, .25), np.clip(c, 0, 1)); river_water()
     # trees: thick along the foot of our hill and the banks, groves between the fields, single ones far off
     lf = leafage('leaf', '#47702c', '#9fb23a'); T_ = [crown('round', i, 2600 if i < 2 else 1700, .46, lf) for i in range(3)] + [crown('wide', 5, 3200, .5, lf)]; pa_ = [crown('palm', i, m=lf) for i in range(2)]; g = np.random.default_rng(8); spots = []; palms = []; inner = []; low = []
     def scatter(n, x0, x1, y0, y1, fn, out, mind=4.5):
@@ -108,6 +108,13 @@ def land():
 
 
 # ------------------------------------------------------------------ the city
+def river_water():
+    """A slow silty river in the evening air: waves of a few metres, ripples and the finest shiver on top, glassy lanes between, greener in the depth, brown where the mud is stirred along the bank."""
+    o = water(RIVER, '#0d1712', 1., .03); m = o.data.materials[0]; n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); p = n.node('NewGeometry', 0); x, y, z = n.xyz(p); lane = n.step(.40, .62, n.noise(n.comb(n.math('MULTIPLY', x, .010), n.math('MULTIPLY', y, .035), 0.), 1., 4, .55, .8)); f = lambda k, dx, a: n.noise(n.vec('ADD', n.comb(n.math('MULTIPLY', x, k * dx), n.math('MULTIPLY', y, k), 0.), (k * 7, 0, 0)), 1., 3, .55, a)
+    h = n.math('ADD', n.math('MULTIPLY', f(.30, .55, .5), .16), n.math('MULTIPLY', n.math('ADD', .25, lane), n.math('ADD', n.math('MULTIPLY', f(1.5, .6, .6), .060), n.math('MULTIPLY', f(6., .7, .3), .011)))); q = n.N.new('ShaderNodeBump'); q.inputs['Distance'].default_value = 1.; q.inputs['Strength'].default_value = 1.; n.put(q.inputs['Height'], h); n.L.new(q.outputs[0], b.inputs['Normal']); n.put(b.inputs['Roughness'], n.math('ADD', .02, n.math('MULTIPLY', lane, .05)))
+    silt = n.mix(n.noise(p, .02, 4), '#39412c', '#5a4d34'); u = next(q for q in n.N if q.type == 'OUTPUT_MATERIAL'); mx = n.N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .22; n.L.new(b.outputs[0], mx.inputs[1]); n.L.new(n.node('BsdfDiffuse', 0, None, Color=silt), mx.inputs[2]); n.L.new(mx.outputs[0], u.inputs[0])
+
+
 def fetch(name):
     """Folder that holds this figure of opening_cast.py; one that is nowhere is made now, in a process of its own."""
     c = next((c for c in CASTS if os.path.exists(os.path.join(c, name + '.blend'))), None)
@@ -565,7 +572,7 @@ def moon(az, el, power, colour='#a9bedd'):
 
 def look(name, when, at=None):
     """The city alone, for study: from the place of the start screen with a longer lens, or from (x, y, z, half, rise, turn)."""
-    x, y, z, half, rise, turn = at or (0, 0, 1.75, .30, .56, 13.); D = DAY if when == 'day' else DUSK; grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=0. if when == 'day' else 3.5); s = bpy.context.scene; s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 2; eye((x, y, z), half, rise, W, H); s.camera.rotation_euler = (R(90), 0, R(-turn))
+    x, y, z, half, rise, turn = at or (0, 0, 1.75, .30, .56, 13.); D = DAY if when == 'day' else DUSK; grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=0. if when == 'day' else 3.9); s = bpy.context.scene; s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 2; eye((x, y, z), half, rise, W, H); s.camera.rotation_euler = (R(90), 0, R(-turn))
     sky(*D['sun'], D['power'], D['warm'], *D['sky']); when == 'day' or moon(118, 38, .05); land(); city(0. if when == 'day' else .13)
     for m in bpy.data.materials:
         if when != 'day' and m.name.startswith('smoke'): next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[1].default_value = .035

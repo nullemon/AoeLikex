@@ -24,6 +24,12 @@ export function pieces(text, most = 135) {
   }
   return out;
 }
+// The second at which each piece begins. With at (the narrator's own times, where each sentence starts) the words keep pace with the voice; otherwise by their length.
+export function times(parts, long, at) {
+  const text = parts.join(' '), starts = [0]; for (const m of text.matchAll(/[.!?]+["’”)]*\s+/g)) starts.push(m.index + m[0].length);
+  const X = at && at.length === starts.length ? [...starts, text.length] : [0, text.length], Y = X.length > 2 ? [...at, long] : [0, long]; let c = 0;
+  return parts.map((p) => { let i = 0; while (i < X.length - 2 && c >= X[i + 1]) i++; const t = Y[i] + (Y[i + 1] - Y[i]) * (c - X[i]) / ((X[i + 1] - X[i]) || 1); c += p.length + 1; return t; });
+}
 export const readingTime = (text) => Math.max(5, text.split(/\s+/).length / PACE + 1.5);
 
 const picture = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => no(new Error(src)); i.src = src; });
@@ -81,6 +87,7 @@ export class Story {
   voice(id, n, page) {
     const a = this.app.audio; if (!a.ctx || a.muted) return Promise.resolve(null);
     const file = VOICE + (page.voice || `${id}_${n + 1}.mp3`);
+    this.said ||= {}; this.saying ||= json(VOICE + 'stories.json').then((q) => { this.said = q; }, () => {});
     if (!this.voices.has(file)) this.voices.set(file, fetch(file).then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => a.ctx.decodeAudioData(b, ok, no))).catch(() => { this.voices.delete(file); return null; }));
     return this.voices.get(file);
   }
@@ -116,11 +123,11 @@ export class Story {
     if (!this.door) { this.go.then(); }
   }
   async begin() { // a page is read
-    const n = this.n, p = this.pages[n]; this.hushVoice(); this.go = null; this.t0 = this.clock; this.long = readingTime(p.text); this.parts = pieces(p.text); this.line.textContent = ''; this.speaking = null; this.s0 = this.clock;
+    const n = this.n, p = this.pages[n]; this.hushVoice(); this.go = null; this.t0 = this.clock; this.long = readingTime(p.text); this.parts = pieces(p.text); this.from = times(this.parts, this.long); this.line.textContent = ''; this.speaking = null; this.s0 = this.clock;
     const mark = this.mark = {}, v = await this.voice(p.id, p.n, p); if (!this.on || this.mark !== mark) return;
     this.t0 = this.clock;
     if (v && this.app.audio.ctx && !this.app.audio.muted) {
-      const c = this.app.audio.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = v; s.connect(g); g.connect(this.app.audio.roof || c.destination); s.start(c.currentTime + LEAD); this.long = v.duration; this.speaking = { s, g };
+      const c = this.app.audio.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = v; s.connect(g); g.connect(this.app.audio.roof || c.destination); s.start(c.currentTime + LEAD); this.long = v.duration; this.from = times(this.parts, this.long, (this.said[`${p.id}_${p.n + 1}`] || {}).at); this.speaking = { s, g };
       this.app.music.under?.(0.3, LEAD);
       s.onended = () => { if (this.speaking && this.speaking.s === s) this.app.music.under?.(1, 1.2); };
     }
@@ -142,7 +149,7 @@ export class Story {
     if (this.go && !this.go.hold) { const g = this.go, u = (this.clock - g.t) / (this.still.matches ? 0.4 : TURN); this.door = mix(g.from, g.to, soft(u)); if (u >= 1) { this.door = g.to; this.go = null; g.then(); } }
     if (this.wait && this.clock > this.wait.until) { const w = this.wait; this.wait = null; w.then(); }
     if (!this.go && !this.wait && this.n >= 0 && this.mark) {
-      const t = this.clock - this.t0 - LEAD, all = this.parts.join('').length; let k = 0, q = 0; for (; k < this.parts.length - 1; k++) { q += this.parts[k].length / all * this.long; if (t < q) break; }
+      const t = this.clock - this.t0 - LEAD; let k = 0; while (k < this.parts.length - 1 && t >= this.from[k + 1]) k++;
       const text = t < -0.15 ? '' : this.parts[k]; if (this.line.textContent !== text) this.line.textContent = text;
       if (t > this.long + TAIL) this.turnTo(this.n + 1);
     }

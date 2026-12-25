@@ -702,4 +702,19 @@ T = dict(node=True, side=170, colours=48)
 KINDS = {'tree0': dict(T, fn=sal, up=200), 'tree1': dict(T, fn=banyan, up=190), 'tree2': dict(T, fn=palmyra, up=200), 'tree3': dict(T, fn=mango), 'tree4': dict(T, fn=sal, up=200, seed=21), 'tree5': dict(T, fn=banyan, up=190, seed=33), 'berry': dict(T, fn=bush),
          'tree6': dict(T, fn=bamboo, up=190), 'tree7': dict(T, fn=lambda: bamboo(20, 2.3), up=190, seed=9), 'tree8': dict(T, fn=peepal, up=200, side=190), 'tree9': dict(T, fn=neem, up=180), 'tree10': dict(T, fn=palash, up=170),
          'tree11': dict(T, fn=datepalm, up=190), 'tree12': dict(T, fn=coconut, up=220, side=200), 'tree13': dict(T, fn=ashoka, up=180), 'tree14': dict(T, fn=palash, up=170, seed=15), 'stone': dict(T, fn=stone), 'iron': dict(T, fn=iron)}
+
+
+def turned_about(fn, deg):
+    """The same rocks seen from another side, so that a row of them is not one picture again and again."""
+    def go(*a):
+        had = set(bpy.data.objects); fn(*a); bpy.context.view_layer.update(); m = Matrix.Rotation(math.radians(deg), 4, 'Z')
+        for o in set(bpy.data.objects) - had:
+            if not o.parent: o.matrix_world = m @ o.matrix_world
+        bpy.context.view_layer.update()
+    return go
+
+
+for q, a, b in (('2', 115, 12), ('3', 236, 27)):
+    for k in ('stone', 'iron'): KINDS[k + q] = dict(KINDS[k], fn=turned_about(globals()[k], a))
+    KINDS['berry' + q] = dict(KINDS['berry'], seed=b)
 if __name__ == '__main__': run(KINDS)

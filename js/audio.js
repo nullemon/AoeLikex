@@ -192,10 +192,11 @@ export class Audio {
     // a press turns everything up by itself (by the share 0.6 of what it takes from the loudest); the gain after it takes that back
     const back = (threshold, ratio) => gainOf(0.6 * threshold * (1 - 1 / ratio));
     this.roof = press(gain(back(-3, 20), c.destination), -3, 20, 0, 0.001, 0.09);
-    this.out = gain(0.42, press(this.roof, -16, 5, 30, 0.004, 0.16));
-    this.fx = press(gain(back(-10, 3) * gainOf(4.6), this.out), -10, 3, 0, 0.003, 0.15); // so that a sound leaves the desk 2 dB below what LEVEL says; animals and places 7 dB
+    const mix = gain(0.42, press(this.roof, -16, 5, 30, 0.004, 0.16));
+    this.out = gain(gainOf(3), mix); // the way in for voices: they stand over the fight
+    this.fx = press(gain(back(-10, 3) * gainOf(4.6), mix), -10, 3, 0, 0.003, 0.15); // so that a sound leaves the desk 2 dB below what LEVEL says; animals and places 7 dB
     this.sky = gain(0.79, this.roof); // thunder: past the presses, which would follow every single wave of so deep a sound and make the rain tremble with it
-    this.wild = gain(1, this.out);
+    this.wild = gain(1, mix);
   }
   setMuted(m) {
     this.muted = m; if (!m && this.wanted) this.prepare();
@@ -209,7 +210,7 @@ export class Audio {
     for (const k of order) for (const n in LEVEL) if (kind(n) === k && !n.startsWith('thunder')) this.want(n);
     if (!this.spun) { this.spun = true; const todo = Object.keys(LEVEL).filter((n) => !TAKES[LEVEL[n].of || n] && kind(n) !== 'wild'), next = () => { const n = todo.shift(); if (!n) return; this.tape(n); setTimeout(next, 150); }; setTimeout(next, 1500); } // what exists only in code
   }
-  want(name) { const n = (LEVEL[name] && LEVEL[name].of) || name; if (this.asked[n] || !TAKES[n] || !this.ctx) return; this.asked[n] = 1; this.takes[n] = []; this.queue.push(...TAKES[n].map((_, k) => [n, k])); this.queue.sort((p, q) => p[1] - q[1]); /* one take of everything, then the second of everything */ Promise.resolve().then(() => this.pump()); }
+  want(name) { const n = (LEVEL[name] && LEVEL[name].of) || name; if (this.asked[n] || !TAKES[n] || !this.ctx) return; this.asked[n] = 1; this.takes[n] = []; this.queue.push(...TAKES[n].map((_, k) => [n, k])); const soon = (e) => (e[0].startsWith('thunder') ? -1 : e[1]); this.queue.sort((p, q) => soon(p) - soon(q)); /* one take of everything, then the second of everything */ Promise.resolve().then(() => this.pump()); }
   pump() {
     while (this.busy < 4 && this.queue.length) {
       const [n, k] = this.queue.shift(); this.busy++;

@@ -11,7 +11,7 @@ const ROCK = [0.9, 0.62, 0.36, 0.14], FRUIT = [0.8, 0.5, 0.22, 0.05];
 export class Using {
   constructor(renderer, sprites) { this.R = renderer; this.sprites = sprites; this.trees = new Map(); this.old = []; }
 
-  name(e) { return e.type === 'tree' ? 'tree' + this.sprites.treeKind(e) + '_s' : e.type + '_s'; }
+  name(e) { return this.sprites.nodeName(e) + '_s'; }
 
   // true when the thing has been drawn here
   draw(ctx, e, now) {

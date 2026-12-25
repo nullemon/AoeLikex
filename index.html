@@ -177,7 +177,26 @@
     </div>
   </div>
 </div>
-<script type="module" src="js/main.js"></script>
+<script>
+// After an update nobody may be left with half of the old game and half of the new one. The server need not say how long a copy may be kept, so
+// before the game begins the browser asks for every script whether its copy is still good (a few bytes each). Nothing has to be listed or
+// numbered: the scripts are found by following their imports. When this page itself or its style sheet has changed, it is loaded once more.
+(() => {
+  const asked = new Set(), text = (u, cache) => fetch(u, { cache }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(u))));
+  const follow = window.freshScript = (u) => {
+    if (asked.has(u)) return Promise.resolve(); // scripts may import each other: never wait for one that is on its way
+    asked.add(u); return text(u, 'no-cache').then((s) => Promise.all([...s.matchAll(/^\s*(?:import|export|\})[^'"\n]*['"](\.{1,2}\/[^'"]+)['"]/gm)].map((m) => follow(new URL(m[1], u).href))));
+  };
+  const changed = async (u) => { const old = await text(u, 'force-cache'); return old !== await text(u, 'no-cache'); };
+  const page = location.href.split('#')[0], base = document.baseURI, main = new URL('js/main.js', base).href;
+  let begun = false; const begin = () => { if (begun) return; begun = true; const s = document.createElement('script'); s.type = 'module'; s.src = main; document.body.append(s); };
+  setTimeout(begin, 8000); // a slow line must not keep anybody out
+  Promise.all([Promise.all([page, new URL('css/game.css', base).href].map(changed)), follow(main)]).then(([was]) => {
+    let last = 0; try { last = +sessionStorage.getItem('age-of-india-reload'); } catch (e) { last = Date.now(); }
+    if (!begun && was.includes(true) && Date.now() - last > 60000) { sessionStorage.setItem('age-of-india-reload', Date.now()); location.reload(); } else begin();
+  }).catch(begin); // no connection: what the browser has is all there is
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="poster" color-interpolation-filters="sRGB"><feComponentTransfer>
   <feFuncR type="discrete" tableValues="0 .14 .28 .42 .57 .71 .85 1"/><feFuncG type="discrete" tableValues="0 .14 .28 .42 .57 .71 .85 1"/><feFuncB type="discrete" tableValues="0 .14 .28 .42 .57 .71 .85 1"/>
 </feComponentTransfer></filter></svg>
