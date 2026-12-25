@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/delhi.json`. Sketch plan with north, scale and tile numbers: [delhi.jpg](delhi.jpg) (left: the measured ground; right: the land of the game).
 
-**North is at the upper left corner of the screen, east at the upper right.** Walls lie square to the grid: smaller x is north, larger x south, smaller y east, larger y west. In the recipe the sides of the gates are named by the grid (w = true north, s = true west, e = true south, n = true east). One tile is about 158 m; the land is 13.4 by 15.6 km. City, field of battle and Kalka hill all fit without squeezing.
+**North is at the upper left corner of the screen, east at the upper right.** Walls lie square to the grid: smaller x is north, larger x south, smaller y east, larger y west. In the recipe the sides of the gates are named by the grid (w = true north, s = true west, e = true south, n = true east). One tile is about 122 m; the land is 13.4 by 15.6 km. City, field of battle and Kalka hill all fit without squeezing.
 
 ## Sources
 - W. Irvine, [Later Mughals, vol. 2](https://archive.org/details/latermughals02irviuoft), pages 286 to 298: read. The feast, the ride, Kalka, Malcha, Talkatora, the trench, the fight, the way out. He follows Ashob, whose brothers rode with the Wazir, and Rustam Ali; Sarkar adds Bajirao’s own letter in the notes.
@@ -16,23 +16,23 @@ Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), c
 ## Coordinates and tiles
 | Mark | Lat, lon | Tile | How we know |
 |---|---|---|---|
-| Malcha | 28.6035, 77.1890 | 30.0, 58.6 | below the Ridge; Bajirao’s camp by Irvine. The village is gone, the exact spot guessed |
-| Talkatora | 28.6225, 77.1945 | 16.6, 55.2 | garden, today’s map |
-| Rikabganj | 28.6182, 77.2050 | 19.6, 48.7 | Nominatim |
-| Field | 28.6090, 77.1990 | 26.1, 52.4 | “beyond Tal Katora on the farther side of it from the city” (Irvine), “near Rikabganj” (the letter); the spot between is ours |
-| AmirKhan | 28.6330, 77.2131 | 9.2, 43.7 | middle of the trench from the city to Talkatora; the ends are from Irvine |
-| Paharganj | 28.6429, 77.2131 | 2.2, 43.7 | today’s map |
-| Observatory | 28.6272, 77.2166 | 13.3, 41.5 | Jantar Mantar of Jai Singh, 1724 |
-| City (Jama Masjid) | 28.6508, 77.2329 | -3.3, 31.4 | Nominatim |
-| RedFort | 28.6562, 77.2409 | -7.1, 26.5 | Nominatim |
-| Kotla | 28.6356, 77.2456 | 7.4, 23.6 | today’s map |
-| PuranaQila | 28.6091, 77.2441 | 26.0, 24.5 | Nominatim |
-| Nizamuddin | 28.5914, 77.2420 | 38.5, 25.8 | Nominatim |
-| Humayun | 28.5932, 77.2507 | 37.2, 20.4 | today’s map |
-| Barapula | 28.5834, 77.2470 | 44.1, 22.7 | old bridge; position from today’s map, about 200 m unsure |
-| Kalka | 28.5498, 77.2608 | 67.8, 14.2 | Nominatim |
-| SouthRoad | 28.5761, 77.1830 | 49.3, 62.3 | on the way to Mahramnagar and Gurgaon |
-| MathuraRoad | 28.5440, 77.2829 | 71.9, 0.5 | direction only, outside the land |
+| Malcha | 28.6035, 77.1890 | 47.1, 84.2 | below the Ridge; Bajirao’s camp by Irvine. The village is gone, the exact spot guessed |
+| Talkatora | 28.6225, 77.1945 | 29.8, 79.9 | garden, today’s map |
+| Rikabganj | 28.6182, 77.2050 | 33.7, 71.6 | Nominatim |
+| Field | 28.6090, 77.1990 | 42.1, 76.3 | “beyond Tal Katora on the farther side of it from the city” (Irvine), “near Rikabganj” (the letter); the spot between is ours |
+| AmirKhan | 28.6330, 77.2131 | 20.3, 65.2 | middle of the trench from the city to Talkatora; the ends are from Irvine |
+| Paharganj | 28.6429, 77.2131 | 11.2, 65.2 | today’s map |
+| Observatory | 28.6272, 77.2166 | 25.6, 62.3 | Jantar Mantar of Jai Singh, 1724 |
+| City (Jama Masjid) | 28.6508, 77.2329 | 4.2, 49.1 | Nominatim |
+| RedFort | 28.6562, 77.2409 | -0.6, 43.1 | Nominatim |
+| Kotla | 28.6356, 77.2456 | 18.2, 39.2 | today’s map |
+| PuranaQila | 28.6091, 77.2441 | 42.1, 40.2 | Nominatim |
+| Nizamuddin | 28.5914, 77.2420 | 58.3, 41.8 | Nominatim |
+| Humayun | 28.5932, 77.2507 | 56.6, 34.9 | today’s map |
+| Barapula | 28.5834, 77.2470 | 65.5, 37.8 | old bridge; position from today’s map, about 200 m unsure |
+| Kalka | 28.5498, 77.2608 | 96.3, 26.6 | Nominatim |
+| SouthRoad | 28.5761, 77.1830 | 72.1, 88.9 | on the way to Mahramnagar and Gurgaon |
+| MathuraRoad | 28.5440, 77.2829 | 101.6, 8.8 | direction only, outside the land |
 
 ## Real
 The long low Ridge in the west and the flat land between it and the river. The hill of Kalka far in the south. The place of the wall (fixed by five gates that still stand or whose place is known: Kashmiri, Ajmeri, Turkman, Delhi, Lahori), the Red Fort on the river side, the buildings in the table. The stream under the Barapula bridge.
@@ -62,43 +62,43 @@ Trees, plots of ripe wheat, wells.
 ## To build
 Nobody in the game goes through the gate, so the city may be a view: wall, gates, roofs behind it, domes. All tiles as on the plan.
 
-**The wall**, corner by corner (tiles): -15,30; -15,37; -12,37; -12,41; -4,41; -4,38; 0,38; 0,34; 2,34; 2,30; 4,30; 4,24; -10,24; -10,27; -13,27; -13,30; back to the first. Red stone and brick, with round bastions; 27 are counted **(x)**, 14 at the corners and between them are enough. No outer slope and no ditch: the glacis and the big angled bastions are British work after 1803.
+**The wall**, corner by corner (tiles): -11,47; -11,56; -7,56; -7,61; 3,61; 3,58; 8,58; 8,52; 11,52; 11,47; 14,47; 14,39; -4,39; -4,43; -8,43; -8,47; back to the first. Red stone and brick, with round bastions; 27 are counted **(x)**, 14 at the corners and between them are enough. No outer slope and no ditch: the glacis and the big angled bastions are British work after 1803.
 
 | Gate | Tile | True side | Remark |
 |---|---|---|---|
-| Kashmiri | -15, 33 | north | the double arch of today is later in part |
-| Kabuli | -11, 41 | west | gone |
-| Lahori | -8, 41 | west | gone since 1888 **(x)** |
-| Ajmeri | 0, 36 | south-west | stands. The troops come out here; our choice |
-| Turkman | 2, 31 | south | stands |
-| Delhi (Akbarabadi) | 4, 26 | south | stands; the road to Agra |
-| Raj Ghat | -2, 24 | river | steps to the water |
-| Nigambodh | -13, 28 | north-east | steps to the water |
+| Kashmiri | -11, 51 | north | the double arch of today is later in part |
+| Kabuli | -6, 61 | west | gone |
+| Lahori | -2, 61 | west | gone since 1888 **(x)** |
+| Ajmeri | 8, 55 | south-west | stands. The troops come out here; our choice |
+| Turkman | 11, 49 | south | stands |
+| Delhi (Akbarabadi) | 14, 42 | south | stands; the road to Agra |
+| Raj Ghat | 6, 39 | river | steps to the water |
+| Nigambodh | -8, 45 | north-east | steps to the water |
 
 | Inside the wall | Tile | How |
 |---|---|---|
-| Red Fort | x -10 to -4, y 24 to 28 | red wall, higher than the city’s; gates at -7, 28 (Lahori) and -4, 27 (Delhi). Palace roofs of white marble along the river |
-| Salimgarh | -11, 25 | older small fort beside it, joined by a bridge |
-| Chandni Chowk | from -7, 28 to -7.5, 38, on to the Lahori Gate | straight wide street with a canal in the middle, trees, shops: the market |
-| Faiz Bazaar | from -4, 27 to 4, 26 | second straight street |
-| Jama Masjid | -3, 31 | on a rise, steps on three sides |
-| Fatehpuri Masjid | -7.4, 37.8 | end of Chandni Chowk |
+| Red Fort | x -4 to 3, y 39 to 45 | red wall, higher than the city’s; gates at -1, 45 (Lahori) and 3, 43 (Delhi). Palace roofs of white marble along the river |
+| Salimgarh | -6, 41 | older small fort beside it, joined by a bridge |
+| Chandni Chowk | from -1, 45 to -1.2, 58, on to the Lahori Gate | straight wide street with a canal in the middle, trees, shops: the market |
+| Faiz Bazaar | from 3, 43 to 14, 42 | second straight street |
+| Jama Masjid | 5, 49 | on a rise, steps on three sides |
+| Fatehpuri Masjid | -1.1, 57.3 | end of Chandni Chowk |
 | Houses | in the rest | 36 to 40: walled courts of nobles, brick houses, many small houses of clay and thatch. About one for each 5 open tiles; a measure for the eye, not a count |
 
 | Outside | Tile | How |
 |---|---|---|
-| Paharganj | 2, 44, radius 3 | grain market and suburb, 8 to 10 houses |
-| Suburb by the Lahori Gate | -6, 44, radius 3 | 6 houses |
-| Trench of Amir Khan | 3, 38; 7, 42; 12, 47; 16, 53 | low earth bank, light guns at 5, 40; 9, 44; 12, 48; 15, 52. Foot soldiers with matchlocks behind it |
-| Talkatora | 16.6, 55.2 | walled garden with a square tank, trees on the west |
-| Rikabganj | 19.6, 48.7 | a few houses. See below |
-| Observatory | 13.3, 41.5 | large plain instruments of plastered brick |
+| Paharganj | 11, 65, radius 4 | grain market and suburb, 8 to 10 houses |
+| Suburb by the Lahori Gate | 1, 65, radius 4 | 6 houses |
+| Trench of Amir Khan | 12, 58; 18, 63; 24, 69; 29, 77 | low earth bank, light guns at 15, 60; 20, 65; 24, 71; 28, 76. Foot soldiers with matchlocks behind it |
+| Talkatora | 29.8, 79.9 | walled garden with a square tank, trees on the west |
+| Rikabganj | 33.7, 71.6 | a few houses. See below |
+| Observatory | 25.6, 62.3 | large plain instruments of plastered brick |
 | Kotla, Purana Qila | see marks | old forts by the river, half empty |
-| Bajirao’s camp | 30, 58.6, radius 3 | horses, spears, few cloths for shade, no guns |
-| First line of the fight | 24, 51 to 28, 55 | here the Marathas turn round |
-| Way in | from Barapula’s west side, by 50, 45 to Malcha | he left the bridge and Kalka on his right |
-| Way out | Malcha, 49, 62, lower edge near 65, 79 | towards Mahramnagar; the player rides out here |
-| The other armies | from 72, 1 (Mathura road) and later the lower edge | the Wazir in truth came from the south-west |
+| Bajirao’s camp | 47, 84.2, radius 4 | horses, spears, few cloths for shade, no guns |
+| First line of the fight | 39, 74 to 45, 80 | here the Marathas turn round |
+| Way in | from Barapula’s west side, by 73, 67 to Malcha | he left the bridge and Kalka on his right |
+| Way out | Malcha, 72, 89, lower edge near 92, 111 | towards Mahramnagar; the player rides out here |
+| The other armies | from 102, 10 (Mathura road) and later the lower edge | the Wazir in truth came from the south-west |
 
 ## What may be fought over, and what not
 Fought over: the open ground between Talkatora, Rikabganj and Malcha, the trench, the road south. **Never a target:** the city, its gates and its people, Paharganj and the other suburbs; the Jama Masjid, the Fatehpuri Masjid; the shrine of Nizamuddin; the tomb of Humayun; the temple of Kalka and the pilgrims at its fair (they were robbed in truth and some killed, by a Mughal history; the game does not play it, the text says it). **Rikabganj** is the place where the body of Guru Tegh Bahadur was cremated in 1675; in 1707, by Wikipedia, a small memorial was set there. We name the place, set no building of worship there, and let no fight take place on it: the field lies to the south-west. Sisganj in Chandni Chowk is only named here.

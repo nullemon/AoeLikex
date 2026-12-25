@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/khanwa.json`. Sketch plan with north, scale and tile numbers: [khanwa.jpg](khanwa.jpg) (left: the measured ground; right: the land of the game).
 
-North is up on the screen. One tile is about 85 m. Sanga comes from the left (west), Babur stands on the right with the village at his back.
+North is up on the screen. One tile is about 66 m. Sanga comes from the left (west), Babur stands on the right with the village at his back.
 
 ## Sources
 - [The memoirs of Babur](https://www.gutenberg.org/ebooks/44608.txt.utf-8), translated by A. S. Beveridge: read, leaves 308 to 326. Wells dug on the way, the lake at Sikri, the carts, the ditch, the camp "near the village of Kanwa, a dependency of Biana, hard by a hill", two *kuroh* (about 4 miles) from the enemy; the order of the wings; the pillar on the little hill "between which and our camp the battle had been fought"; Sanga's camp about two *kuroh* from his.
@@ -15,21 +15,21 @@ North is up on the screen. One tile is about 85 m. Sanga comes from the left (we
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Khanwa | 27.0362, 77.5440 | 53, 15 | today's village |
-| WestHill | 27.0336, 77.5412 | 53, 20 | ridge about 400 m long on the photograph; Cunningham's "small hill to the west" |
-| EastHill | 27.0371, 77.5462 | 54, 13 | small ridge on the photograph; Cunningham's eastern hill |
-| Carts | 27.0400, 77.5310 | 39, 23 | middle of the wagon line. **Guessed**; west of the village after Cunningham |
-| Babur | 27.0425, 77.5405 | 45, 12 | his camp and post in the centre. Guessed |
-| MughalRight | 27.0535, 77.5320 | 27, 9 | Humayun's wing. Side known, place guessed |
-| MughalLeft | 27.0290, 77.5325 | 51, 32 | Mahdi Khwaja's wing. Side known, place guessed |
-| Sanga | 27.0400, 77.4960 | 10, 52 | where his centre forms up. Guessed |
-| SangaRight | 27.0290, 77.4990 | 23, 59 | the wing that Silhadi is put in by our chapter. Guessed |
-| SangaLeft | 27.0550, 77.4990 | -1, 35 | the wing that charged Humayun first. Side known, place guessed |
-| Camp | 27.0515, 77.4925 | -3, 44 | Sanga's camp, at Mahal Bansi after Cunningham |
-| Bansi | 27.0530, 77.4880 | -8, 46 | today's village of Bansi |
-| BayanaRoad | 27.0170, 77.4870 | 24, 80 | way to Bayana, 32 km to the south-west; direction measured, line guessed |
-| Sikri | 27.0600, 77.5550 | 40, -16 | way to Sikri, about 14 km to the north-east; the same |
-| Ghata | 27.0140, 77.5330 | 65, 45 | end of the long ridge in the south; measured |
+| Khanwa | 27.0362, 77.5440 | 78, 29 | today's village |
+| WestHill | 27.0336, 77.5412 | 78, 35 | ridge about 400 m long on the photograph; Cunningham's "small hill to the west" |
+| EastHill | 27.0371, 77.5462 | 80, 25 | small ridge on the photograph; Cunningham's eastern hill |
+| Carts | 27.0400, 77.5310 | 60, 38 | middle of the wagon line. **Guessed**; west of the village after Cunningham |
+| Babur | 27.0425, 77.5405 | 67, 25 | his camp and post in the centre. Guessed |
+| MughalRight | 27.0535, 77.5320 | 45, 21 | Humayun's wing. Side known, place guessed |
+| MughalLeft | 27.0290, 77.5325 | 74, 50 | Mahdi Khwaja's wing. Side known, place guessed |
+| Sanga | 27.0400, 77.4960 | 22, 76 | where his centre forms up. Guessed |
+| SangaRight | 27.0290, 77.4990 | 39, 86 | the wing that Silhadi is put in by our chapter. Guessed |
+| SangaLeft | 27.0550, 77.4990 | 8, 55 | the wing that charged Humayun first. Side known, place guessed |
+| Camp | 27.0515, 77.4925 | 5, 66 | Sanga's camp, at Mahal Bansi after Cunningham |
+| Bansi | 27.0530, 77.4880 | -2, 69 | today's village of Bansi |
+| BayanaRoad | 27.0170, 77.4870 | 40, 113 | way to Bayana, 32 km to the south-west; direction measured, line guessed |
+| Sikri | 27.0600, 77.5550 | 62, -11 | way to Sikri, about 14 km to the north-east; the same |
+| Ghata | 27.0140, 77.5330 | 93, 67 | end of the long ridge in the south; measured |
 
 ## Real
 A plain so flat that the measured heights show little but noise. The two small ridges at the village, the long, narrow ridge of Ghata in the south, and the bed of the Gambhir between them. That Babur stood in the east and Sanga in the west. The distance between the camps: 4 miles in the sources, about 5 km on this land. The date: Babur writes Saturday the 13th of Jumada II; Saturday was 16 March, and Cunningham shows that the number, not the day of the week, is the mistake.
@@ -59,21 +59,21 @@ Walls: none. Khanwa was an open village.
 
 | What | Tiles | Note |
 |---|---|---|
-| Wagon line | from 30, 13 by 34, 18, 39, 23, 44, 27 to 47, 31 | carts one after the other from north to south on the screen, joined by chains. Known: the gaps were 7 or 8 yards wide. For the game: a gap two tiles wide after every third cart, where horsemen can ride out |
-| Cannon | 38, 20, 40, 22, 42, 24 | Ustad Ali Quli, in front of the centre |
-| Second battery | 33, 14 | Mustafa Rumi, on the right, in front of Humayun |
-| Matchlock men | behind the carts, 37, 18 to 44, 24 | they advance with the carts near the end |
-| Ditch | north 30, 13 to 31, 6; south 47, 31 to 54, 29 | where the carts did not reach |
-| Ropes of raw hide on wooden tripods | 31, 6 to 35, 2 | known for the camp before; here our choice |
-| Two hidden bands for riding round the wings | 27, 2 and 59, 28 | Mughal horse, Mumin Ataka and Rustam Turkman on the left |
-| Reserve | 45, 17 | the household troops behind the carts |
-| Babur's tents | round 45, 12 | a few were up when the fight began |
-| Village | 53, 15, houses within 5 tiles | about 14 houses of mud and thatch and a few of red stone. The number is ours: no count is known |
-| Sanga's small palace | 54, 8 | Tod tells of it; place and shape are guessed. One small stone house with a court |
-| Wells | 57, 17, 49, 13 | guessed; Babur had wells dug wherever he stopped |
-| Tank | 57, 18 | a small one; there are ponds south of the village today |
-| Sanga's camp | round -3, 44: his red tent, tents of the princes, horses, elephants | no ditch is told of |
-| Tents of Hasan Khan and of Mahmud Lodi | 3, 44, -5, 37 | beside Sanga's: Afghans and Rajputs in one camp |
+| Wagon line | from 47, 25 by 52, 32, 59, 38, 65, 43 to 69, 49 | carts one after the other from north to south on the screen, joined by chains. Known: the gaps were 7 or 8 yards wide. For the game: a gap two tiles wide after every third cart, where horsemen can ride out |
+| Cannon | 58, 34, 60, 37, 63, 39 | Ustad Ali Quli, in front of the centre |
+| Second battery | 51, 27 | Mustafa Rumi, on the right, in front of Humayun |
+| Matchlock men | behind the carts, 56, 32 to 65, 39 | they advance with the carts near the end |
+| Ditch | north 47, 25 to 49, 16; south 69, 49 to 78, 46 | where the carts did not reach |
+| Ropes of raw hide on wooden tripods | 49, 16 to 54, 11 | known for the camp before; here our choice |
+| Two hidden bands for riding round the wings | 43, 11 and 85, 45 | Mughal horse, Mumin Ataka and Rustam Turkman on the left |
+| Reserve | 67, 30 | the household troops behind the carts |
+| Babur's tents | round 67, 24 | a few were up when the fight began |
+| Village | 77, 28, houses within 6 tiles | about 14 houses of mud and thatch and a few of red stone. The number is ours: no count is known |
+| Sanga's small palace | 78, 19 | Tod tells of it; place and shape are guessed. One small stone house with a court |
+| Wells | 82, 30, 72, 25 | guessed; Babur had wells dug wherever he stopped |
+| Tank | 82, 32 | a small one; there are ponds south of the village today |
+| Sanga's camp | round 5, 65: his red tent, tents of the princes, horses, elephants | no ditch is told of |
+| Tents of Hasan Khan and of Mahmud Lodi | 12, 65, 2, 56 | beside Sanga's: Afghans and Rajputs in one camp |
 
 ## What may be fought over, and what not
-Fought over: the wagon line, the guns, the ditch, the two camps. Never a target: the village and its people, the **Dari mosque** in it (its floor was 2 to 3 feet below the ground in 1882; 53, 15, place guessed), the mosque on pillars and the tomb on the eastern hill (54, 13), the tomb on the western hill (53, 20). It is not known how old the last three are; if in doubt leave them out. The pillar of the dead on the hill is told in words and never shown.
+Fought over: the wagon line, the guns, the ditch, the two camps. Never a target: the village and its people, the **Dari mosque** in it (its floor was 2 to 3 feet below the ground in 1882; 77, 28, place guessed), the mosque on pillars and the tomb on the eastern hill (78, 25), the tomb on the western hill (77, 34). It is not known how old the last three are; if in doubt leave them out. The pillar of the dead on the hill is told in words and never shown.

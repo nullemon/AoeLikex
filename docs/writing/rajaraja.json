@@ -1,0 +1,105 @@
+[
+ {
+  "id": "kandalur",
+  "nr": 1,
+  "title": "Boats on the Sand",
+  "when": "Kandalur Salai, about 988",
+  "story": "You are <b>Rajaraja</b>, and three years ago you became king of the Cholas. On the far coast, beyond the mountains, lies Kandalur Salai. The kings of the south keep warships there, and those ships can close the sea to your merchants. Your own sailors are good, but they are few. On the water you would lose. So look at the beach early in the morning. The boats are lying on the sand, high and dry, and the crews are asleep in their huts.",
+  "hint": "Come over land at first light and burn the boats before the crews can push them into the water.",
+  "goals": [
+   "Burn ten warships on the beach",
+   "Leave the huts of the fishermen alone",
+   "Keep Rajaraja alive"
+  ],
+  "messages": [
+   "The last hill. Down there is the sea.",
+   "Warships on the left, fishing boats on the right. Look closely!",
+   "The first ship burns. Now they are awake.",
+   "They are pushing boats into the water. Stop them!",
+   "Two ships are out. They are coming back to fight.",
+   "Leave the huts alone. The people there have done nothing.",
+   "The last mast has fallen into the sand."
+  ],
+  "won": "The beach is full of smoke, and no warship is left. In the evening the fishermen go out as usual.",
+  "lost": "Too many ships have reached the water, and there they are stronger than you. Next time come earlier and go to the boats first.",
+  "truth": "<b>What happened at Kandalur Salai:</b> hardly any king of that time is remembered for so short a sentence. “Who destroyed Kandalur Salai”, say Rajaraja’s inscriptions, again and again. They do not explain it. Many scholars read that he destroyed ships there. Others think of a school or a hall, for that is what a salai can be. Whose place it was is not sure either: the Cheras, the Pandyas or a small prince of the coast. It lay in today’s Kerala. It was his first great victory, and later kings of his house took over the sentence.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rajaraja_I"
+  ],
+  "unsure": [
+   "What the words of the inscription mean: ships, a hall, or a school with armed students.",
+   "Who the enemy was: Cheras, Pandyas or the Ay princes.",
+   "Whether Rajaraja was there himself, and whether he came by land or sea.",
+   "The attack at first light and the fishermen are invented for the game.",
+   "That the words may mean a hall or a school is told from memory, not from the page that we read."
+  ]
+ },
+ {
+  "id": "saktivarman",
+  "nr": 2,
+  "title": "The Guest Who Was a King",
+  "when": "Vengi, about 1000",
+  "story": "For years a guest has been living at your court. His name is Saktivarman, and he should be king of Vengi. Jata Choda Bhima killed his father, says the family, and took the land. You are Rajaraja. You like your guest, and you like the thought of a friend on the rich rivers of the north even better. Bhima is a hard fighter, and the people there have got used to him. Bring Saktivarman home. He must arrive alive, and he must arrive as their king, not as your baggage.",
+  "hint": "Let Saktivarman be seen in every village, but keep him behind your soldiers when Bhima attacks.",
+  "goals": [
+   "Bring Saktivarman alive to the hall of Vengi",
+   "Win three villages for him",
+   "Beat the army of Jata Choda Bhima"
+  ],
+  "messages": [
+   "The river Krishna. Saktivarman has not seen it for many years.",
+   "The first village. An old woman says that she knew his father.",
+   "Do not take their grain. He wants to rule here tomorrow.",
+   "Bhima’s elephants! Bring Saktivarman to the rear.",
+   "He will not stay behind. Then stay close to him!",
+   "Bhima’s line is open. The road to the hall is free."
+  ],
+  "won": "Saktivarman sits in his father’s hall. He thanks you, and both of you know what the thanks will cost.",
+  "lost": "Saktivarman is dead or has fled again, and without him you are only an enemy army in Vengi. Protect him first.",
+  "truth": "<b>What happened in Vengi:</b> Rajaraja beat Jata Choda Bhima and made Saktivarman king. It did not last long. Bhima came back in 1001 and even took Kanchi, a great Chola city. Then he was beaten again and, as Chola plates say, killed. Vengi now had its own king once more, but he looked to the Cholas. Rajaraja gave his daughter Kundavai to the king’s younger brother. A grandson of that marriage later sat on the Chola throne itself. A kindness to a guest had become the best investment of his life.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rajaraja_I"
+  ],
+  "unsure": [
+   "The year, and how many wars there were between 999 and 1003.",
+   "That Bhima killed Saktivarman’s father is told by the side of Saktivarman.",
+   "That Saktivarman lived at Rajaraja’s court for years is said by historians; how long is not certain.",
+   "The villages and the old woman are invented for the game.",
+   "The grandson is Kulottunga I, Chola king from 1070. This, the exile and the killing of the father are told from memory; the page on Rajaraja, the only one we read, does not have them."
+  ]
+ },
+ {
+  "id": "satyashraya",
+  "nr": 3,
+  "title": "The River Behind You",
+  "when": "The Tungabhadra, about 1003 to 1008",
+  "story": "North of the river Tungabhadra begins the land of King Satyashraya of the Chalukyas. You are Rajaraja, and you have crossed it. Your elephants are the best in the south, and at first nobody could stop them. Now you are far from home, the carts are heavy with other people’s things, and behind you lies the river. Satyashraya has gathered his spearmen. They have learnt to open their ranks and let an elephant run through. Show him your strength once. Then bring your men back over the water.",
+  "hint": "Break the line of spears with elephants and foot soldiers together, then hold the ford until everybody is across.",
+  "goals": [
+   "Beat the army of Satyashraya",
+   "Bring half of your army back over the river",
+   "Keep Rajaraja alive"
+  ],
+  "messages": [
+   "The river is behind us now. Remember the ford.",
+   "Spears! Do not send the elephants in alone.",
+   "Their line opens and closes again. Foot soldiers, follow!",
+   "Satyashraya’s banner is going back. That is enough.",
+   "The villages here are empty. Someone has been here before us.",
+   "Dust behind us. He has gathered them again.",
+   "Hold the ford! The carts can stay where they are."
+  ],
+  "won": "Your men are across, wet and tired. The river is the border again, as it was before.",
+  "lost": "The river has taken more of your men than the spears. Next time turn back while the ford is still yours.",
+  "truth": "<b>What happened beyond the Tungabhadra:</b> Chola inscriptions say that Satyashraya fled. His side does not deny that the Cholas came. A stone of Satyashraya speaks of an army of 900,000 men and more that laid the land waste and broke the rules of war. The number is impossible. The complaint is not, for armies of that time lived on the land they crossed. Rajaraja’s son Rajendra led one of these campaigns. Satyashraya won back the land north of the river, and the south of it stayed with the Cholas. Both kings called themselves winners.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Rajaraja_I"
+  ],
+  "unsure": [
+   "How many campaigns there were between 1003 and 1008, and in which of them Rajaraja himself took part.",
+   "The number in the stone is given as 900,000 or 955,000; the inscription names Rajendra as the leader.",
+   "How the Chalukya spearmen fought is invented for the game.",
+   "Where the armies crossed the river is not known."
+  ]
+ }
+]
