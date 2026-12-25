@@ -486,3 +486,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees cl
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees deodar_2
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 108-111
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 132-135
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 88-91
