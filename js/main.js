@@ -1,4 +1,5 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
+import { volumePanel } from './volume.js';
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
@@ -129,6 +130,7 @@ const app = {
     this.ui.dirty = true;
   },
   // The page of controls, also in the middle of a match.
+  showSound(on) { document.querySelector('#screen-menu > .sheet').hidden = on; $('menu-sound').hidden = !on; },
   showKeys(on) {
     const at = $('menu-keys'), tale = at.querySelector('.tale');
     if (on && !tale.children.length) tale.append(...[...document.querySelectorAll('#help dl')].map((d) => d.cloneNode(true)));
@@ -137,7 +139,7 @@ const app = {
   togglePause() {
     if (!this.game || this.game.over) return;
     this.paused = !this.paused;
-    $('screen-menu').hidden = !this.paused; this.showKeys(false);
+    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false);
   },
   // The first sheep or deer in sight while food is short: once in an open match, unless a villager is at one already.
   graze(g) {
@@ -380,9 +382,9 @@ const mute = $('btn-mute');
 const showMute = () => { mute.textContent = app.audio.muted ? 'Sound: off' : 'Sound: on'; };
 mute.addEventListener('click', () => { app.audio.setMuted(!app.audio.muted); app.music.refresh(); showMute(); });
 showMute();
-const tune = $('btn-music'), showTune = () => { tune.textContent = app.music.muted ? 'Music: off' : 'Music: on'; };
-tune.addEventListener('click', () => { app.music.setMuted(!app.music.muted); showTune(); });
-showTune();
+if (app.music.muted) app.audio.vol.music = 0; // switched off in an earlier version
+volumePanel(app, $('menu-sound').querySelector('.tale'));
+$('btn-volume').addEventListener('click', () => { app.audio.start(); app.showSound(true); }); $('btn-sound-back').addEventListener('click', () => app.showSound(false));
 const sky = $('btn-weather'), showSky = () => { sky.textContent = app.weather.off ? 'Weather: off' : 'Weather: on'; };
 sky.addEventListener('click', () => { app.weather.set(app.weather.off); showSky(); });
 showSky();

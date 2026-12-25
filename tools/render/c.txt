@@ -222,12 +222,21 @@ mkdir -p render-out/story3 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python
 python3 tools/blender/pixel_art.py render-out/r naiki:0
 python3 tools/blender/pixel_art.py render-out/r naiki:3
 CAST=/tmp/intropalf00 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 0-8
+CAST=/tmp/introfort205 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 50,51,52,53,54,55,56,57,58,59
+CAST=/tmp/introfort208 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 81,82,83,84,85,86,87,88,89,90
+CAST=/tmp/introfort211 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 112,113,114,115,116,117,118,119,120,121
+CAST=/tmp/introfort214 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 142,143
+CAST=/tmp/introflag84 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 84-89
+CAST=/tmp/introhoh13 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 50,51,52,53,54,55
+CAST=/tmp/introhoh14 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 68,69,70,71,72,73
+CAST=/tmp/introhoh15 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 86,87,88,89,90,91
 CAST=/tmp/intropalf03 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 27-35
 CAST=/tmp/intropalf06 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 54-62
 CAST=/tmp/intropalf09 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 81-89
 CAST=/tmp/intropalf12 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 108-116
 CAST=/tmp/intropalf15 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 135-143
 python3 tools/blender/pixel_art.py render-out/r naiki:6
+mkdir -p render-out/mavala && python3 tools/blender/maratha.py render-out/mavala mavala:4
 mkdir -p render-out/story3 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
 mkdir -p render-out/story3 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:tusk2:0-2
@@ -236,16 +245,9 @@ mkdir -p render-out/story3 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 pyth
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:pratap:0-3
 mkdir -p render-out/story3 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
 mkdir -p render-out/story3 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
-mkdir -p render-out/mavala && python3 tools/blender/maratha.py render-out/mavala mavala:4
-CAST=/tmp/introflag84 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 84-89
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
-CAST=/tmp/introfort205 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 50,51,52,53,54,55,56,57,58,59
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:7
-CAST=/tmp/introhoh13 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 50,51,52,53,54,55
-CAST=/tmp/introfort208 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 81,82,83,84,85,86,87,88,89,90
 REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:0
-CAST=/tmp/introhoh14 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 68,69,70,71,72,73
-CAST=/tmp/introfort211 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 112,113,114,115,116,117,118,119,120,121
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:0
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:3
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:7
@@ -256,19 +258,17 @@ mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/ba
 mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:6
 mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:4
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:0
+mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:2
+mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:5
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:3
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:7
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:2
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:5
-mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:2
-mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:5
 mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:1
 mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:6
 mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:4
 REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:3
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:2
-CAST=/tmp/introfort214 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 142,143
-CAST=/tmp/introhoh15 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 86,87,88,89,90,91
 REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:6
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:6
@@ -276,6 +276,9 @@ mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplyca
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:3
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villager:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:2
+mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:7
+mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:2
+mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:5
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:6
 python3 tools/blender/pixel_art.py render-out/r alexander:2
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villagerw:7

@@ -25,7 +25,7 @@ The fort on the ridge between Mewar and Marwar, the palace on the highest point 
 The wall. It is said to be 36 km long and follows many ridges. Ours is a loop of about 100 tiles round the inner fort.
 
 ## Guessed
-The course of our loop: straight pieces near the ridges, not a survey. The slopes in the east and south, where the enemy stands, are gentler than in truth, or nobody could fight there. Both paths in the west, the western gate and the pickets. How Pratap left the fort, no source tells us. The palace gates (Bhairon, Nimboo, Chaugan, Pagda, Ganesh Pol) are not shown.
+The course of our loop: straight pieces near the ridges, not a survey. The slopes in the east and south, where the enemy stands, are gentler than in truth, or nobody could fight there. Both paths in the west, the western gate and the pickets. How Pratap left the fort is not certain: the Maasir, a Mughal book written much later, says in the dress of a holy man, and the translator of the Akbarnama doubts it (note in [vol. 3](https://archive.org/details/in.ernet.dli.2015.55650), page 340). The palace gates (Bhairon, Nimboo, Chaugan, Pagda, Ganesh Pol) are not shown.
 
 ## Where sources differ
 A gate called Danibatta joined Mewar and Marwar. One page puts it in the east, but Marwar lies in the west.
