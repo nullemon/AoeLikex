@@ -33,3 +33,8 @@ gate built
 crown lower by 0.061
 all there
 all built
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:0-11/192 python3 tools/blender/credits.py render-out/start2 steps
+scrub 7315
+houses 748
+town 822638 faces
+Killed
