@@ -544,7 +544,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Hemchandra | haym-CHUN-druh | heːmʧˈʌndɾə | हेमचन्द्र |
 | Mirzas | MEER-zaaz | mˈiːɾzɑːz |  |
 | Ahmedabad | EH-mud-aa-BAAD | ˌɛhmədɑːbˈɑːd | अहमदाबाद; before h the first a is said like a short e in Hindi |
-| Koka | KOH-kaa | kˈoːkɑː | कोका, "foster brother" |
+| Koka | KOH-kaa | kˈOkɑː | कोका, "foster brother"; with the pure long o it was heard as "Kolkha" |
 | Ikhtiyar-ul-Mulk | ikh-tee-YAAR ool MOOLK | ɪkʰtɪjˈɑːɾ ʊl mˈʊlk | इख़्तियार-उल-मुल्क |
 | Saif | SAIF | sˈɛːf | सैफ़; nearly like "safe" |
 | Sarnal | sur-NAAL | səɾnˈɑːl | सरनाल |
@@ -559,7 +559,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Avamukta | uh-vuh-MOOK-tuh | əʋəmˈʊktə | अवमुक्त |
 | Dabhala | duh-BHAA-laa | dəbʰˈɑːlɑː | डभाला |
 | Khoh | KHOH | kʰˈoː | खोह |
-| Konkan | KOHN-kun | kˈoːŋkəɳ | कोंकण |
+| Konkan | KOHN-kun | kˈOŋkən | कोंकण; a plain n at the end, or it is lost |
 | Puri | POO-ree | pˈʊɾiː | पुरी; here the old town on the west coast |
 | Elephanta | el-i-FAN-tuh | ˌɛləfˈæntə | English name of the island Gharapuri |
 | Salsette | sal-SET | sælsˈɛt | English name of the island Sashti |
