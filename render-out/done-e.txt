@@ -369,3 +369,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagasena:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mangalesha:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:5
