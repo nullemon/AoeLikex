@@ -423,14 +423,28 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/busts10 && for w in mahdi mujahidbeg kartalabkhan abdulaziz; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/busts10 && for w in malharrao ranojishinde netaji tanaji; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:2
-OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_1
-OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_story_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:0
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:108-119/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:4
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:0
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_truth_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_truth_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_truth_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_story_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_story_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_3
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:6
+mkdir -p render-out/busts11 && for w in shaistakhan hasankhan; do python3 tools/blender/busts.py render-out/busts11 $w > render-out/busts11/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:0
@@ -473,7 +487,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:2
 python3 tools/blender/grow.py render-out/moss/grow town
 python3 tools/blender/grow.py render-out/moss/grow range_a3
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:108-119/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:132-143/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:180-191/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.665,.87,.74,.85 python3 tools/blender/pavilion.py render-out/start3 lamps_tall:frame,cloth,lamp,table

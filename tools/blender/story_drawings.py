@@ -402,7 +402,7 @@ def chittor_truth_5(folder):
     s = Scene('chittor_truth_5', 48); P = s.P; k = 1.02
     s.man((480, 1210), k, False, 'stand', 0, ((-88, -640), (36, -574)), ((104, -640), (128, -500)), ('fist', 'open'), (.1, .2), coat=.10, skirt=.03, sash=.5, belt=True, sword=True, step=.5, pratap='bare', seed=201)
     s.rock([(40, 1390), (90, 1290), (200, 1226), (380, 1212), (600, 1208), (720, 1226), (830, 1290), (900, 1390)], .22, 4., 9, 50); s.pale = .8; s.tree((150, 1240), 560, .7, .12); s.pale = 1.
-    s.pale = .30; rock_of_chittor(s, 860, 1600, 800, 900, 16, seed=9); s.pale = 1.; within(s, s.y < 899, lambda: s.glow(1240, 800, 400, .36)); s.pale = .7; s.hill([(800, 1390), (930, 1260), (1080, 1180), (1240, 1150), (1420, 1190), (1720, 1290)], .13, 3.4, 30, 26, 22); s.pale = 1.
+    s.pale = .30; rock_of_chittor(s, 860, 1600, 800, 900, 16, seed=9); s.pale = 1.; within(s, s.y < 858, lambda: s.glow(1240, 800, 400, .36)); s.pale = .7; s.hill([(800, 1390), (930, 1260), (1080, 1180), (1240, 1150), (1420, 1190), (1720, 1290)], .13, 3.4, 30, 26, 22); s.pale = 1.
     for i, y in enumerate((930, 1000, 1080)): s.pale = .4 + .15 * i; s.ridge(np.linspace(0, s.W, 9), y + np.array([0, 16, -14, 10, -8, 20, 0, 14, -10.]), .06, 50, 20 + i, 14)
     s.pale = 1.; [s.grass(gx, 1300 + 4 * i, gk, 12) for i, (gx, gk) in enumerate(((760, .9), (240, .8)))]; s.sky(560, .12, 47); s.save(folder, 1404, 1438)
 
