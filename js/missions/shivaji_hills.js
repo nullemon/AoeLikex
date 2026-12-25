@@ -142,8 +142,8 @@ export const kolhapur = {
       for (const u of foes) if (u.block === k) u.post = place(L, b.side, u.i, u.j);
       const c = men.length ? { x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length } : L;
       for (const u of us) { const d = far(u, c); if (d < 6.8) { if (((u.x - c.x) * ax + (u.y - c.y) * ay) / (d || 1) < 0.45) flank++; else front++; } }
-      if (wing && flank > 3 && flank > front) for (const u of men) u.cooldown = Math.min(1.5, Math.max(0, u.cooldown) + dt * 0.75); // struck from the side they get in each other’s way
-      if (wing) { b.heart -= dt * (Math.min(12, flank) * 0.36 + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
+      if (wing && flank > 3 && flank > front) for (const u of men) u.cooldown = Math.min(1.5, Math.max(0, u.cooldown) + dt * (g.difficulty === 'hard' ? 0.8 : 0.75)); // struck from the side they get in each other’s way
+      if (wing) { b.heart -= dt * (Math.min(12, flank) * (g.difficulty === 'hard' ? 0.44 : 0.36) + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
       else if (!both) for (const u of men) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // it stands firm, the tired men change places
       else b.heart = (men.length / b.n - 0.55) * 222;
       if (b.heart > 0 && (men.length > b.n * (k < 2 && !b.fell ? 0.5 : 0.25) || (!wing && !both))) return;

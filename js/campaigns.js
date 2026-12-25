@@ -21,7 +21,7 @@ export const CAMPAIGNS = [
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
     { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },
-  { id: 'naiki', legend: 'Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:warelephant', chapters: [
+  { id: 'naiki', legend: 'Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:naiki', chapters: [
     { id: 'kasahrada', title: 'Kasahrada', place: 'Mount Abu', year: '1178 CE' },
   ] },
   { id: 'prithviraj', legend: 'Prithviraj', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:horseman', chapters: [
@@ -57,6 +57,7 @@ if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id
   { id: 'umberkhind', title: 'Umberkhind', place: 'Maharashtra', year: 'early 1661', part: 'The Storm' },
   { id: 'pune', title: 'A Night in Pune', place: 'Maharashtra', year: '5 April 1663', part: 'The Storm' },
   { id: 'purandar1665', title: 'Purandar Again', place: 'Maharashtra', year: '31 March to 11 June 1665', part: 'The Storm' },
+  { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670', part: 'The Storm' },
 ] });
 
 // where a battle stands: { campaign, n, chapter }, or null

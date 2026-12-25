@@ -340,11 +340,13 @@ export class Renderer {
       this.bits.sign(ctx, q.art, sx, sy - (q.small ? 34 : 40), (q.small ? 24 : 46) / Math.min(1, z), q.grey);
     } // small pictures over places, seen through the fog too
 
-    // health bars over the fog
+    // health bars over the fog; in a great host only those of the wounded, so that one sees the men and who is hurt (the rings show who is chosen)
+    const host = view.selected.size > 24;
     for (const e of list) {
       if (e.kind === 'node' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip') continue;
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
+      if (host && sel && e.kind === 'unit' && e.hp >= e.maxHp && e.breath === undefined) continue;
       const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
       const h = e.kind === 'building' ? (e.built && !e.def.walkable ? this.sprites.tallness(e) + 6 : 20 + e.size * 20) : this.sprites.unitTop(e.type);
       const y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
