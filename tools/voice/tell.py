@@ -233,5 +233,6 @@ if __name__ == '__main__':
         old.pop(k)
         if os.path.exists(os.path.join(OUT, k + '.mp3')): os.remove(os.path.join(OUT, k + '.mp3'))
     for k in todo:
-        y, at, say = teller.tell(T[k]); y = level(y); write(os.path.join(OUT, k + '.mp3'), y); old[k] = {'s': round(len(y) / SR, 2), 'at': at, 'say': say, 'key': key(T[k])}
+        y, at, say = teller.tell(T[k]); y = level(y); write(os.path.join(OUT, k + '.mp3'), y); old = {n: v for n, v in (json.load(open(book)) if os.path.exists(book) else {}).items() if n in T}  # read afresh: others may have written
+        old[k] = {'s': round(len(y) / SR, 2), 'at': at, 'say': say, 'key': key(T[k])}
         json.dump(dict(sorted(old.items())), open(book, 'w'), ensure_ascii=False, indent=1); print(k, old[k]['s'], flush=True)

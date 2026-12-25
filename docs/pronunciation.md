@@ -197,3 +197,4 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Murar | moo-RAAR | mʊɾˈɑːɾ |  |
 | Sambhaji | sum-BHAA-jee | səmbʰˈɑːʤiː |  |
 | Vajragad | VUJ-ruh-gud | ʋˈʌʤɾəɡˌʌɖ |  |
+| Jai Singh | JAI SING | ʤˈəj sˈɪŋɡ | जय सिंह |
