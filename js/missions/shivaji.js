@@ -9,6 +9,7 @@ export { purandar, kolhapur } from './shivaji_hills.js';
 export { purandar1665 } from './shivaji_storm.js';
 export { pune } from './shivaji_pune.js';
 export { umberkhind } from './shivaji_umber.js';
+export { sinhagad } from './shivaji_sinha.js';
 export { panhala, pavankhind, chakan } from './shivaji_rain.js';
 
 // ================================================================ Pratapgad, 10 November 1659
@@ -48,7 +49,7 @@ export const pratapgad = {
     const f = put(g, 'fazlkhan', 1, CAMP.x - 2, CAMP.y + 1)[0]; f.quarter = 0; station([f]);
     for (const [x, y] of WATCH) for (const u of station(put(g, 'spearman', 1, CAMP.x + x, CAMP.y + y, 2, 2))) u.watch = 1;
     put(g, 'shivaji', 0, HALF.x, HALF.y); put(g, 'mavala', 0, HALF.x, HALF.y + 1, 10, 4);
-    for (let k = 0; k < 5; k++) { const w = WOODS[k % WOODS.length]; for (const u of put(g, 'mavala', 0, w.x, w.y, 8, 4)) u.band = k; }
+    for (let k = 0; k < 5; k++) { const w = WOODS[k % WOODS.length]; for (const u of put(g, 'mavala', 0, w.x, w.y, 9, 5)) u.band = k; }
     put(g, 'kanhoji', 0, WOODS[0].x, WOODS[0].y); put(g, 'moropant', 0, WOODS[1 % WOODS.length].x, WOODS[1 % WOODS.length].y);
   },
 
