@@ -381,3 +381,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 24-27
 for w in porus alexander birnarayan udal; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
 for w in alauddin ulughkhan ibrahimlodi medini; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 72-75
