@@ -302,3 +302,4 @@ mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:1
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:7
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:5
+mkdir -p render-out/tanaji && python3 tools/blender/footheroes.py render-out/tanaji tanaji:5
