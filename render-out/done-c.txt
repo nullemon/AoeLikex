@@ -534,3 +534,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_truth_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_story_2
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:7
