@@ -9,7 +9,8 @@ Model: Kokoro-82M (Apache 2.0). English word list: misaki (Apache 2.0), files mi
 Reads story and truth of every chapter in js/missions, those of coming chapters in docs/writing/<legend>.json (entries with an "id" and a "nr"), and the pages of the picture stories, if there are any: assets/story/<chapter>.json,
 { "pages": [{ "text": "..." }] }. Writes assets/voice/stories/<chapter>_<n>.mp3 for page n, counted from 1, <chapter>_story.mp3 and <chapter>_truth.mp3, and
 assets/voice/stories/stories.json: name -> { s: length in seconds, at: [second at which each sentence begins], say: [the sentences], key: fingerprint }.
-Only what has changed is made again: the text, a name in it, the voice or the way of reading. Files whose text is gone are kept and named; `... <folder> clean` removes them (only with all texts in place).
+Only what has changed is made again: the text, a name in it, the voice or the way of reading. `... <folder> accept <text> ...` keeps a recording although the sounds of a name in it were changed since.
+Files whose text is gone are kept and named; `... <folder> clean` removes them (only with all texts in place).
 """
 import glob, hashlib, json, os, re, subprocess, sys
 import numpy as np
@@ -86,7 +87,7 @@ MEND = [('master to safety', 'ʈə sˈeːfti', 'tuː sˈeːfti'), ('At Khamnor',
     ('Taker of Vatapi', 'ʈ', 't'), ('Later tales', 'ʈ', 't'), ('at Peddavaduguru tells', 'ʈ', 't'), ('to Jai Singh', 'ʈə ʤ', 'tuː ʤ'),
     ('carts tied together', 'ʈ', 't'), ('it is told, set free', 'ʈ', 't'), ('In local tales', 'ʈ', 't'), ('the trick worked', 'ʈ', 't'), ("ten days' road in two", 'ʈ', 't'), ('Two months later her son', 'ʈ', 't'),
     ('called it treason', 'ʈ', 't'), ('burned the stores', 'stˈɔːz', 'stˈɔːɾz'), ('the powder store', 'stˈɔː', 'stˈɔːɾ'),
-    ('deserted at Kanyakumari', 'at k', 'ˈat k'), ('at Doraha', 'at d', 'ˈat d'), ('temple at Trivandrum', 'at t', 'ˈat t'), ('fell at Chauragarh', 'at ʧ', 'ˈat ʧ')]
+    ('deserted at Kanyakumari', 'at k', 'ˈat k'), ('at Doraha', 'at d', 'ˈat d'), ('temple at Trivandrum', 'at t', 'ˈat t'), ('fell at Chauragarh', 'at ʧ', 'ˈat ʧ'), ('The treaty of sixteen sixty-five', 'ʈ', 't')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 
@@ -234,12 +235,17 @@ def texts():
 
 
 if __name__ == '__main__':
-    folder, want = sys.argv[1], sys.argv[2:]; check = want == ['check']; clean = want == ['clean']; book = os.path.join(OUT, 'stories.json'); T = texts(); R = Reader(folder)
+    folder, want = sys.argv[1], sys.argv[2:]; check = want == ['check']; clean = want == ['clean']; accept = want[:1] == ['accept']; book = os.path.join(OUT, 'stories.json'); T = texts(); R = Reader(folder)
     old = json.load(open(book)) if os.path.exists(book) else {}
     key = lambda t: hashlib.sha1((f'{WAY} {VOICES[NARRATOR]}\n' + '\n'.join(R.sounds(s, VOICES[NARRATOR]['accent']) for s in sentences(t))).encode()).hexdigest()[:12]
     todo = [k for k in T if not clean and (old.get(k, {}).get('key') != key(T[k]) or not os.path.exists(os.path.join(OUT, k + '.mp3'))) and (check or not want or k in want or k.rsplit('_', 1)[0] in want)]
     print('to be made:', ' '.join(todo) or 'nothing'); print('not in any list, guessed:', ' '.join(sorted(R.unknown)) or 'none')
     if check: sys.exit()
+    if accept:  # same words, a name written a little better: the recording stays good
+        for k in want[1:]:
+            if k in T and k in old and old[k]['say'] == sentences(T[k]): old[k]['key'] = key(T[k]); print('kept as it is:', k)
+            else: print('NOT accepted, other words or no recording:', k)
+        json.dump(dict(sorted(old.items())), open(book, 'w'), ensure_ascii=False, indent=1); sys.exit()
     os.makedirs(OUT, exist_ok=True); teller = Teller(folder, NARRATOR) if todo else None
     for k in [k for k in old if k not in T]:
         if not clean: print('no text for', k, '(kept)'); continue

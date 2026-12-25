@@ -25,7 +25,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, chariot: 3.9, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 4.8, ghuridlancer: 4.8, prithviraj: 4.8, savar: 3.9, cannon: 10.05 };
+const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, chariot: 3.9, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 4.8, ghuridlancer: 3.9, prithviraj: 4.8, savar: 3.9, cannon: 10.05 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -33,8 +33,9 @@ const CROPS = {
   horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94], naiki: [2, 2, 101, 40],
-  rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, 0, 84, 52], prithviraj: [2, 0, 88, 54],
+  rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, -2, 57, 42], prithviraj: [2, 0, 88, 54],
   supplycart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92],
+  mavala: [0, 1, 48, 31], shivaji: [0, 1, 48, 32], bajiprabhu: [0, 1, 49, 32], marathahorse: [0, 4, 66, 48],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
@@ -199,8 +200,7 @@ export class Sprites {
     const ctx = c.getContext('2d', { willReadFrequently: true }), id = ctx.createImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
     from.s.lay(to, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(owner, coat), dye);
     if (from.under) this.fillIn(from, place, to, w, pad, sw, sh, owner, dye);
-    ctx.putImageData(id, 0, 0);
-    if (edge) this.standOut(ctx, w, h);
+    if (edge) this.standOut(ctx, w, h, id); else ctx.putImageData(id, 0, 0);
     q = { c: owner === null ? c : this.finish(c, 0.5 * pixel), used: this.now, q: from };
     this.frames.set(key, q); this.full += w * h * 4;
     if (this.full > ROOM) this.thin();
@@ -213,8 +213,8 @@ export class Sprites {
   }
 
   // Lift a figure off the ground: a little more light, a lit upper edge, and a dark line around it.
-  standOut(ctx, w, h) {
-    const id = ctx.getImageData(0, 0, w, h), d = id.data, solid = new Uint8Array(w * h);
+  standOut(ctx, w, h, id = ctx.getImageData(0, 0, w, h)) {
+    const d = id.data, solid = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) solid[i] = d[i * 4 + 3] > 200 ? 1 : 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = y * w + x, n = i * 4, up = y > 0 && solid[i - w];

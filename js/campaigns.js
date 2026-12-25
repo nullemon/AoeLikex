@@ -7,30 +7,30 @@
 // part: only for a life told in several campaigns (docs/campaigns.md): the name of the campaign, on its first chapter. Then the menu says "Campaign 2, chapter 6".
 
 export const CAMPAIGNS = [
-  { id: 'porus', legend: 'Porus', house: 'Paurava', age: 1, flag: 'paurava', face: 'unit:elephant', chapters: [
+  { id: 'porus', legend: 'King Porus', house: 'Paurava', age: 1, flag: 'paurava', face: 'unit:elephant', chapters: [
     { id: 'hydaspes', title: 'The Hydaspes', place: 'Punjab', year: 'May 326 BCE' },
   ] },
-  { id: 'ashoka', legend: 'Ashoka', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:guardsman', chapters: [
+  { id: 'ashoka', legend: 'Samrat Ashoka', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:guardsman', chapters: [
     { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
   ] },
-  { id: 'samudragupta', legend: 'Samudragupta', house: 'Gupta', age: 2, flag: 'gupta', face: 'unit:horseman', chapters: [
+  { id: 'samudragupta', legend: 'Samrat Samudragupta', house: 'Gupta', age: 2, flag: 'gupta', face: 'unit:horseman', chapters: [
     { id: 'threekings', title: 'Three Kings', place: 'Uttar Pradesh', year: 'about 340 CE' },
   ] },
-  { id: 'pulakeshin', legend: 'Pulakeshin', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
+  { id: 'pulakeshin', legend: 'Pulakeshin II', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
     { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },
-  { id: 'naiki', legend: 'Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:naiki', chapters: [
+  { id: 'naiki', legend: 'Rani Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:naiki', chapters: [
     { id: 'kasahrada', title: 'Kasahrada', place: 'Mount Abu', year: '1178 CE' },
   ] },
-  { id: 'prithviraj', legend: 'Prithviraj', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:horseman', chapters: [
+  { id: 'prithviraj', legend: 'Prithviraj Chauhan', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:horseman', chapters: [
     { id: 'gudapura', title: 'The Cousin', place: 'Haryana', year: 'about 1180 CE' },
     { id: 'mahoba', title: 'Mahoba', place: 'Bundelkhand', year: 'about 1182 CE' },
     { id: 'tarain', title: 'First Tarain', place: 'Haryana', year: '1191 CE' },
     { id: 'tarain2', title: 'Second Tarain', place: 'Haryana', year: '1192 CE' },
   ] },
-  { id: 'hammir', legend: 'Hammira', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:rajput', chapters: [
+  { id: 'hammir', legend: 'Hammir Dev Chauhan', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:rajput', chapters: [
     { id: 'ranthambore', title: 'The First Siege', place: 'Rajasthan', year: 'spring 1291' },
     { id: 'hinduvat', title: 'The Guests', place: 'Rajasthan', year: 'about 1300' },
     { id: 'stone', title: 'The Stone', place: 'Rajasthan', year: '1300 to 1301' },
@@ -47,7 +47,7 @@ export const CAMPAIGNS = [
   ] },
 ];
 // Not in the menu yet: shown only at the address ?shivaji, until Purandar and Pratapgad both stand and Shivaji, the Mavala and the Maratha horseman have figures of their own.
-if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'shivaji', legend: 'Shivaji', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:swordsman', chapters: [
+if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:swordsman', chapters: [
   { id: 'purandar', title: 'Purandar', place: 'Maharashtra', year: '1648', part: 'The Hills' },
   { id: 'pratapgad', title: 'Pratapgad', place: 'Maharashtra', year: '10 November 1659' },
   { id: 'kolhapur', title: 'Kolhapur', place: 'Maharashtra', year: '28 December 1659' },
