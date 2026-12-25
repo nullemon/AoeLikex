@@ -198,3 +198,4 @@ mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py rend
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 actor:birds2:0-7
 mkdir -p render-out/story5 && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story5 chittor_4 whole
 mkdir -p render-out/story3/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story3 box left
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust100 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 100-109
