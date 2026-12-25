@@ -33,3 +33,4 @@ mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:1
 mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:3
 mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:0
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20 12-15
