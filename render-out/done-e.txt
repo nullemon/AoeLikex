@@ -192,3 +192,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bus
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms palmyra_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms chir_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms areca_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms datepalm_1
