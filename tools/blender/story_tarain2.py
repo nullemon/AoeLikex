@@ -52,7 +52,8 @@ def n3_ground(res):
     """What was left behind: a drum, a shield, a parasol, a banner on the ground. No people."""
     z = 2.7; b = ground(res, z, flat(2.66, .05, 2), ('#8c5a42', '#cf9870', '#583630'), 33, 80, 22, DRYC); s = 1 + z / D
     x, y = app(4.4, 3.34, z); b.form(curve([(x + .46 * s * math.cos(t), y - .16 * s + .22 * s * math.sin(t)) for t in np.linspace(0, 6.28, 18)[:-1]], 3, True), '#7a2a20', .12, .16, .40, line=.012); b.blob(x, y - .18 * s, .12 * s, '#d8a23a', .08, .07 * s, z=.54, line=.008, gold=.6); [b.blob(x + .28 * s * math.cos(t), y - .17 * s + .13 * s * math.sin(t), .035 * s, '#d8a23a', .05, z=.54, line=.005, gold=.6) for t in np.arange(6) * 1.047]      # a round shield
-    x, y = app(-4.6, 3.30, z); b.cord([(x - 1.2 * s, y + .10 * s), (x + 1.5 * s, y - .22 * s)], .06 * s, '#6a4026', .06, z=.40, sub=0, line=.010); b.form(curve([(x - 1.1 * s, y + .06 * s), (x - .9 * s, y - .34 * s), (x - .2 * s, y - .30 * s), (x + .5 * s, y - .52 * s), (x + .62 * s, y - .12 * s), (x, y + .02 * s), (x - .5 * s, y + .10 * s)], 6, True), '#d9761e', .08, .12, .44, line=.012); [b.cut([(x + u * s, y - .30 * s), (x + (u + .14) * s, y + .02 * s)], .03, .03, '#8a3a12', sub=0) for u in (-.75, -.35, .10)]      # a banner in the dust
+    x, y = app(-4.1, 3.36, z); f = lambda t: (x + (.55 - 1.75 * t) * s, y + (.08 - 1.95 * t) * s); b.cord([f(0), f(1)], .075 * s, '#6a4026', .06, z=.40, sub=0, line=.010)      # a banner still leans in the ground; no wind, its cloth hangs down
+    p0, p1 = f(.95), f(.40); w = p1[0] - p0[0]; b.form([p0, p1, (p1[0] - .02 * w, p1[1] + .16 * s), (p0[0] + .80 * w, p1[1] + .02 * s), (p0[0] + .60 * w, p1[1] + .34 * s), (p0[0] + .44 * w, p1[1] + .10 * s), (p0[0] + .20 * w, p1[1] + .44 * s), (p0[0] + .02 * w, p1[1] + .20 * s)], '#d9761e', .06, .10, .46, line=.012, rim=(.055 * s, '#e8bc58')); [b.cut([(p0[0] + u * w, p0[1] + (u * (p1[1] - p0[1])) + .12 * s), (p0[0] + (u - .05) * w, p1[1] + .06 * s)], .028, .028, '#9a4412', sub=0) for u in (.22, .42, .62, .80)]; e = f(1); b.leaf(e[0] + .03 * s, e[1] + .04 * s, math.atan2(f(1)[1] - f(0)[1], f(1)[0] - f(0)[0]), .26 * s, .10 * s, '#8a9298', '#e8edf0', .04, .46)
     x, y = app(6.2, 3.02, z); b.form([(x - .34 * s, y), (x - .40 * s, y - .30 * s), (x - .30 * s, y - .56 * s), (x + .30 * s, y - .56 * s), (x + .40 * s, y - .30 * s), (x + .34 * s, y)], '#8a3c22', .24, .26, .36, line=.012); b.form(curve([(x + .32 * s * math.cos(t), y - .56 * s + .10 * s * math.sin(t)) for t in np.linspace(0, 6.28, 16)[:-1]], 3, True), '#e6d2a8', .04, .05, .62, line=.010); [b.cut([(x + (u - .06) * s, y - .06 * s), (x + u * s, y - .46 * s), (x + (u + .06) * s, y - .06 * s)], .018, .02, '#e6d2a8', sub=0) for u in (-.24, -.08, .08, .24)]      # a drum
     return b
 def n3_front(res): return ground(res, .5, bumps(3.90, (-7, .32, 2.2), (7, .32, 2.2)), ('#4e2c28', '#9a6450', '#2a1618'), 34, 70, 16, DRYC)
@@ -87,13 +88,13 @@ def n4_hand(res):
     z = 1.3; b = full(z, res, 43, -2.6, 4.7); s = 1 + z / D; sk, sh = '#8f5630', '#5a3018'; P = lambda x, y: (x * s, y * s)
     b.form(curve([P(-8.0, 3.2), P(-5.6, 2.55), P(-3.9, 2.35), P(-3.6, 3.7), P(-5.2, 4.3), P(-8.0, 4.68)], 6), sk, .40, .6, .10, line=.018)      # the arm
     b.form(curve([P(-8.0, 2.75), P(-5.6, 2.25), P(-5.0, 2.30), P(-4.85, 3.3), P(-5.3, 4.40), P(-6.2, 4.66), P(-8.0, 4.68)], 6), '#e8dcc0', .30, .4, .40, line=.018); b.form([P(-5.30, 2.20), P(-4.86, 2.24), P(-4.72, 3.3), P(-5.12, 4.45), P(-5.55, 4.40), P(-5.16, 3.3)], '#a8301c', .10, .1, .62, line=.014); [b.blob((-5.05 - .02 * k) * s, (2.55 + .27 * k) * s, .07 * s, '#e0b04a', .06, z=.74, line=.006, gold=.6) for k in range(7)]      # sleeve and hem
-    for k, (y0, x1, y1, w) in enumerate(((1.62, 3.20, 1.16, .54), (2.12, 3.80, 1.78, .58), (2.64, 3.62, 2.42, .56), (3.14, 2.85, 3.06, .50))):      # four fingers
-        L = [P(-.4, y0 + .10), P(.7, y0), P((.7 + x1) / 2, (y0 + y1) / 2 - .06), P(x1, y1 - .10)]; b.cord(L, w * 1.12 * s, sk, .26, .16, z=.22 + .06 * k, sub=8, line=.018); b.blob(*P(x1, y1 - .09), w * .42 * s, sk, .20, w * .44 * s, z=.24 + .06 * k, line=.014)
-        for t in (.42, .74): x, y = L[1][0] + (L[3][0] - L[1][0]) * t, L[1][1] + (L[3][1] - L[1][1]) * t; b.cut([(x - .03 * s, y - w * .34 * s), (x + .05 * s, y), (x - .03 * s, y + w * .34 * s)], .022, .024, sh)
-    b.form(curve([P(-4.4, 2.35), P(-2.6, 1.75), P(-1.0, 1.35), P(.4, 1.36), P(.95, 2.2), P(.75, 3.2), P(-.6, 3.72), P(-2.6, 3.95), P(-4.2, 3.75)], 7, True), sk, .34, .8, .44, line=.018)      # the palm
-    b.form(curve([P(-3.4, 2.5), P(-2.2, 1.70), P(-1.2, .85), P(-.35, .22), P(.10, .28), P(.08, .72), P(-.55, 1.35), P(-1.2, 2.25), P(-2.2, 2.95)], 7, True), sk, .34, .45, .62, line=.018); b.blob(*P(-.10, .42), .14 * s, '#c48a62', .04, .11 * s, z=.96, line=.008)      # the thumb
+    for k, (y0, x1, y1, w) in enumerate(((1.66, 3.20, 1.22, .45), (2.14, 3.80, 1.82, .48), (2.62, 3.62, 2.40, .47), (3.08, 2.85, 2.98, .42))):      # four fingers
+        L = [P(-.4, y0 + .10), P(.7, y0), P((.7 + x1) / 2, (y0 + y1) / 2 - .06), P(x1, y1 - .10)]; b.cord(L, w * 1.12 * s, sk, .26, .20, z=.22 + .06 * k, sub=8, line=.013)
+        for t in (.42, .74): x, y = L[1][0] + (L[3][0] - L[1][0]) * t, L[1][1] + (L[3][1] - L[1][1]) * t; b.cut([(x - .03 * s, y - w * .34 * s), (x + .05 * s, y), (x - .03 * s, y + w * .34 * s)], .034, .012, '#74421f')
+    b.form(curve([P(-4.4, 2.35), P(-2.6, 1.75), P(-1.0, 1.35), P(.4, 1.36), P(.95, 2.2), P(.75, 3.2), P(-.6, 3.72), P(-2.6, 3.95), P(-4.2, 3.75)], 7, True), sk, .34, .8, .44, line=.010, edge='#4a2612')      # the palm
+    b.form(curve([P(-3.4, 2.5), P(-2.2, 1.70), P(-1.2, .85), P(-.35, .22), P(.10, .28), P(.08, .72), P(-.55, 1.35), P(-1.2, 2.25), P(-2.2, 2.95)], 7, True), sk, .22, .55, .76, line=.007, edge='#5a3018'); b.blob(*P(-.10, .42), .14 * s, '#c48a62', .04, .11 * s, z=.96, line=.008)      # the thumb
     b.cut([P(-2.6, 3.55), P(-1.5, 3.2), P(-.9, 2.6), P(-.75, 1.9)], .030, .03, sh); b.cut([P(.5, 1.75), P(-.2, 2.1), P(-.6, 2.7)], .024, .024, sh); b.cut([P(.62, 2.65), P(.0, 2.8), P(-.5, 3.2)], .024, .024, sh)
-    X, Y = P(-.05, 2.42); R0 = 1.02 * s; e = .80; ring = lambda r: [(X + r * math.cos(t), Y + r * e * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]; c0, c1 = '#77736b', '#b9b4a6'
+    X, Y = P(-.05, 2.42); R0 = .87 * s; e = .80; ring = lambda r: [(X + r * math.cos(t), Y + r * e * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]; c0, c1 = '#77736b', '#b9b4a6'
     b.form(ring(R0), c0, .10, .06, 1.02, line=.018, gold=.5); b.cut([*ring(R0 * .90), ring(R0 * .90)[0]], .03, .03, '#2e2b28', sub=0); [b.blob(X + R0 * .82 * math.cos(t), Y + R0 * .82 * e * math.sin(t), .045 * s, c1, .06, .038 * s, z=1.10, line=.004, gold=.5) for t in np.arange(40) * 2 * math.pi / 40]
     q = lambda *p: [(X + u * R0, Y + v * R0 * e) for u, v in p]; B = lambda pts, h=.09, zz=1.12: b.form(curve(q(*pts), 5, True), c1, h, .08, zz, line=.010, gold=.5)      # the rider of these coins, as plain as the die cutters made him
     B(((-.46, .02), (-.30, -.14), (.10, -.12), (.32, -.10), (.36, .10), (.10, .20), (-.30, .22), (-.48, .16))); B(((.10, -.10), (.24, -.40), (.38, -.58), (.47, -.58), (.68, -.34), (.62, -.27), (.49, -.36), (.43, -.12), (.37, .10))); b.cord(q((.40, -.56), (.41, -.68)), .05 * s, c1, .05, z=1.14, sub=0, line=.006, gold=.5); b.cut(q((.22, -.32), (.32, -.50), (.40, -.55)), .02, .03, '#4a463f'); B(((-.44, .02), (-.62, .10), (-.66, .40), (-.56, .30), (-.50, .14)), .06)
@@ -104,6 +105,15 @@ def n4_hand(res):
 
 def n4_front(res):
     z = .3; b = full(z, res, 44, 3.2, 4.7); s = 1 + z / D; b.form(curve([(b.x0 + .02, 4.25 * s), (-3 * s, 4.42 * s), (2 * s, 4.40 * s), (b.x1 - .02, 4.2 * s), (b.x1 - .02, b.y1 - .02), (b.x0 + .02, b.y1 - .02)], 4), '#7a2a22', .10, .2, .1, line=.014); return b
+
+
+def no_shadow(make):
+    """Somebody who moves far away before the sky: his shadow would stay behind on it."""
+    def made(f, z): o = make(f, z); o.visible_shadow = False; return o
+    return made
+
+
+def left_alone(M, f): import story_figures as F; F.nobody(M); F.trunk_down(M, f)
 
 
 NIGHT_ = dict(high='#070b1e', mid='#152446', low='#34456a'); DAWN = dict(high='#3c4c64', mid='#8c98a0', low='#d8c4ac'); LASTL = dict(high='#3a1f3a', mid='#a84a44', low='#f2a45c'); MARKET = dict(high='#3f86a8', mid='#b4d4c4', low='#f8e8bc')
@@ -123,12 +133,12 @@ SCENES = {
         light=dict(key=.32, fill=.95, foot=.55, tint=(1., .72, .5), sky=(.36, .46, 1.)), cam=[[0, .6, .05, .2], [.55, 0, 0, .7], [1, -.6, -.1, 1.3]], dust=dict(n=40, y=[-.5, 3.4], z=[2, 8], go=[.02, -.22], r=.014, a=.8, c='#ffa24a')),
     'tarain2_2': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **DAWN, clouds=((-3.8, -2.6, 3.0, .42, 7), (3.0, -2.9, 2.4, .34, 6)))), ('far', 9.2, n2_far), ('mid', 5.8, n2_mid), ('dust2', 4.6, lambda r: puffs(r, 4.6, 5, ((-6.4, 2.3, 1.7, 5), (-1.9, 2.36, 1.3, 4), (2.6, 2.3, 1.9, 6), (6.4, 2.34, 1.5, 4)), ('#d8d4c4', '#8c8a80'))), ('ground', 2.7, n2_ground), ('dust1', 1.4, lambda r: puffs(r, 1.4, 9, ((1.2, 3.92, 1.5, 5), (6.6, 3.82, 1.9, 6)), ('#dcd6c4', '#908c80'))), ('front', .5, n2_front)],
-        actors=[('wing', 6.4, group(*[ghur(GA, x, 1.72 + .05 * (k % 2), 1.04, k * 3 % 8, c=('#8a1a22', '#2f5a6c')[k % 2], also=back_shot) for k, x in enumerate((-6.8, -5.0, -3.2, -1.4))], *[raj(x, 1.70, 1.02, k * 3 % 8, flip=True, also=sword(-45)) for k, x in enumerate((1.6, 3.3))])), ('second', 3.4, ghur(GA, 1.35, 2.86, 1.60, 4, c='#2f5a6c', also=back_shot)), ('chaser', 2.9, raj(5.6, 3.02, 1.72, 1, 'jhala', '#d98a1e', flip=True, horse_='#7e3416', also=sword(-45))), ('first', 2.0, ghur(GA, -3.0, 3.34, 2.15, 0, also=back_shot))],
+        actors=[('wing', 6.4, group(*[ghur(GA, x, 1.72 + .05 * (k % 2), 1.04, k * 3 % 8, c=('#8a1a22', '#2f5a6c')[k % 2], also=back_shot) for k, x in enumerate((-6.8, -5.0, -3.2, -1.4))], *[raj(x, 1.70, 1.02, k * 3 % 8, flip=True, also=sword(-45)) for k, x in enumerate((1.6, 3.3))])), ('second', 3.4, ghur(GA, 1.35, 2.86, 1.60, 4, c='#2f5a6c', also=back_shot)), ('chaser', 2.9, raj(5.6, 3.02, 1.72, 1, 'jhala', '#d98a1e', flip=True, also=sword(-45))), ('first', 2.0, ghur(GA, -3.0, 3.34, 2.15, 0, also=back_shot))],
         frames=dict(first=8, second=8, chaser=8), move=dict(ground=dict(tile=1, go=[2.2, 0]), front=dict(tile=1, go=[2.4, 0]), first=dict(fps=11, bob=[.03, 8]), second=dict(fps=11, phase=.35, go=[-.03, 0]), chaser=dict(fps=9, phase=.6, go=[.05, 0]), wing=dict(go=[-.05, 0], bob=[.02, 6]), dust1=dict(bob=[.05, .9]), dust2=dict(bob=[.05, .7, 1])),
         light=dict(key=.80, fill=1.1, tint=(1., .88, .76)), cam=[[0, .5, 0, 0], [1, -.5, 0, .8]], dust=dict(n=70, y=[.6, 3.6], z=[1, 6], go=[1.2, -.08], r=.028, a=.5, c='#e8e0cc')),
     'tarain2_3': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **LASTL, sun=(4.4, .35, .66), clouds=((-3.8, -2.6, 2.8, .42, 7), (1.0, -3.0, 1.9, .32, 5)))), ('far', 9.2, n3_far), ('mid', 5.6, n3_mid), ('ground', 2.7, n3_ground), ('front', .5, n3_front)],
-        actors=[('birds', 7.6, person('bird', 5.2, -1.9, .6)), ('rider', 8.4, rider('prithviraj', None, -4.1, 1.42, .74, '#d9861e', i=2, n=8, flip=True)), ('elephant', 2.3, lambda f, z: rider('elephant', None, -.2, 3.22, 2.30, '#d98a1e', anim='idle', i=(0, 1, 2, 3)[f], n=8, also=no_rider)(0, z))],
+        actors=[('birds', 7.6, person('bird', 5.2, -1.9, .6)), ('rider', 8.4, no_shadow(rider('prithviraj', None, -4.1, 1.42, .74, '#d9861e', i=2, n=8, flip=True))), ('elephant', 2.3, lambda f, z: rider('elephant', None, -.2, 3.22, 2.30, '#d98a1e', anim='idle', i=(0, 1, 2, 3)[f], n=8, also=lambda M: left_alone(M, f))(0, z))],
         frames=dict(birds=8, elephant=4), move=dict(birds=dict(fps=7, go=[-.12, -.02]), rider=dict(go=[-.07, 0], bob=[.012, 9]), elephant=dict(fps=.9, order=[0, 1, 2, 3, 2, 1])),
         light=dict(tint=(1., .60, .40), key=.95), cam=[[0, -.5, -.05, 0], [.55, 0, 0, .6], [1, .5, .05, 1.2]], dust=dict(n=50, y=[-1, 3.4], z=[1, 8], go=[-.06, -.02], r=.024, a=.5, c='#ffb880')),
     'tarain2_4': dict(

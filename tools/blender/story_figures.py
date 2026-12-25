@@ -597,9 +597,9 @@ RED_ = np.array(lin('#8a2418'))
 def village_dog():
     """The village dog of the game seen from near by: a shorter, stronger neck and muzzle, small pricked ears and a tail that stands in a ring, so that nobody takes him for a deer."""
     import beasts
-    d = beasts.DOG; nearer = lambda x, z: (x if x < .27 else .27 + (x - .27) * .74, z if x < .27 else .87 + (z - .87) * .70); q = .78
+    d = beasts.DOG; nearer = lambda x, z: (x if x < .27 else .27 + (x - .27) * .82, z if x < .27 else .87 + (z - .87) * .90); q = .78
     T = dict(d, curl=1.30, headlen=d['headlen'] * q, poll=nearer(*d['poll']), neck=tuple(nearer(*p) for p in d['neck']), throat=[(*nearer(a, b), w * 1.10, h * 1.10) for a, b, w, h in d['throat']],
-             skull=[(a * (q if a > 0 else 1), b, c * (1. if a < .12 else 1.12), e * (1. if a < .12 else 1.22)) for a, b, c, e in d['skull']], eye=(d['eye'][0] * q + .012, *d['eye'][1:]), nostril=(d['nostril'][0] * q, *d['nostril'][1:]), ear=dict(d['ear'], long=.098, wide=.042, to=(.08, .92, .26)))
+             skull=[(a * (q if a > 0 else 1), b, c * (1. if a < .12 else 1.12), e * (1. if a < .12 else 1.22)) for a, b, c, e in d['skull']], eye=(d['eye'][0] * q + .012, *d['eye'][1:]), nostril=(d['nostril'][0] * q, *d['nostril'][1:]), ear=dict(d['ear'], long=.115, wide=.046, to=(-.06, .50, .84)))
     beasts.KINDS['dog_near'] = T; return 'dog_near'
 
 
@@ -667,6 +667,12 @@ def nobody(M):
         J = r[0]; hidden(J['root'])
         for o in J['meshes']: o.hide_render = True
         for k in J['items'].values(): hidden(k)
+
+
+def trunk_down(M, i=0):
+    """The elephant that was left alone lets its trunk hang to the ground, where the tip feels about in the dust."""
+    import moves_elephant as me
+    b = M.beasts[0][0]; p = me.idle(i % 6); b.nose[0].scale = (1, 1, 1.13); p['nose'] = (-1, 0, 0, 3, 9 + 2 * i, 16 + 5 * i); p['swing'] *= .4; b.pose(**p); bpy.context.view_layer.update()
 
 
 def warming(i=0, side=0, gear='rajputfoot'):
