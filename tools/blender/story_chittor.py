@@ -49,7 +49,7 @@ def halls(b, x, y, k, z, seed=1, cols=('#d8bd8c', '#e6d0a2', '#c4a676')):
         X = x + u * k; ww = w * k; hh = h * k; b.form([(X - ww / 2, y), (X - ww / 2, y - hh), (X + ww / 2, y - hh), (X + ww / 2, y)], shaded(cols[q % 3], X, ww), .06, .03, z + .02 * q, line=.008)
         for i in range(3): xx = X + (i - 1) * ww * .28; b.form([(xx - ww * .06, y - hh * .52), (xx - ww * .06, y - hh * .70), (xx, y - hh * .78), (xx + ww * .06, y - hh * .70), (xx + ww * .06, y - hh * .52)], '#3a2418', 0, .02, z + .08 + .02 * q, line=0)
         flat = lambda x0, x1, ya, yb, c, zz: b.form([(x0, ya), (x0, yb), (x1, yb), (x1, ya)], c, .06, .02, zz, line=.007)
-        if q in (1, 3):      # the gallery: a flat roof on short pillars
+        if q == 1:      # the gallery: a flat roof on short pillars
             g0, g1, gy = X - ww * .30, X + ww * .30, y - hh - ww * .30; flat(g0, g1, y - hh, gy, '#3a2418', z + .03); [flat(xx - ww * .025, xx + ww * .025, y - hh, gy, cols[1], z + .08) for xx in np.linspace(g0 + ww * .03, g1 - ww * .03, 4)]; flat(g0 - ww * .07, g1 + ww * .07, gy + ww * .03, gy - ww * .06, cols[1], z + .10)
         flat(X - ww * .54, X + ww * .54, y - hh + ww * .02, y - hh - ww * .09, cols[(q + 1) % 3], z + .12); [b.cut([(X + ww * u, y - hh - ww * .07), (X + ww * u, y - hh)], .010, .012, '#5e452a', sub=0) for u in np.linspace(-.44, .44, 9)]
 
@@ -59,12 +59,13 @@ def hill(b, z, name, base, seed, cols=ROCK, scrub=.30, woods=WOODS):
     f = crest(z, horizon(name, base), 0.); b.crag(f, b.x0, b.x1, (base + .55) * (1 + z / D), .40, cols, seed, thick=.10, step=.03, scrub=(scrub, woods)); return f
 
 
-def carved_smoke(b, x, y, h, w, z, c=('#cfc3b4', '#6f6a70'), seed=1):
-    """A thin plume of smoke: three bands side by side that rise, widen and bend with the wind, each ending in a curl, as the painters of Mewar draw it."""
+def carved_smoke(b, x, y, h, w, z, c=('#8a4a4c', '#2a2030'), seed=1):
+    """Thin smoke: three long ribbons of even width that rise side by side in slow waves and lean with the wind, each broken once near its end; dark at the foot, near the colour of the sky at the top."""
     for q in range(3):
-        n = 26; T = np.linspace(0, 1, n); H = h * (1 - .20 * q); cx = lambda t: x + w * (.75 * t ** 1.6 + .26 * math.sin(t * 7.5 + seed + q * .35) * (.3 + t) + (q - 1) * .24 * t); wd = lambda t: w * (.10 + .15 * t); L, R_ = [(cx(t) - wd(t), y - H * t) for t in T], [(cx(t) + wd(t), y - H * t) for t in T]
-        b.form(L + R_[::-1], lambda X, Y, d: lin(c[1]) * (.75 + .25 * smooth((Y - y + H) / H))[..., None] + (lin(c[0]) - lin(c[1])) * smooth((y - Y) / H)[..., None], .05, w * .12, z + .03 * q, line=.010); b.cut([(cx(t), y - H * t) for t in T[3:-2]], .010, .010, c[1], sub=0)
-        r = w * .27; X, Y = cx(1) + w * .12, y - H - r * .45; b.blob(X, Y, r, c[0], .06, z=z + .03 * q + .05, line=.010); b.cut([(X + r * .80 * (1 - k / 26) * math.cos(-k * .42 + 2.6), Y + r * .80 * (1 - k / 26) * math.sin(-k * .42 + 2.6)) for k in range(25)], .014, .014, c[1], sub=0)
+        H = h * (.86, 1, .70)[q]; cx = lambda t: x + w * ((q - 1) * .13 * (1 + 1.2 * t) + .85 * t ** 1.7 + .15 * math.sin(t * 9. + seed + q * .5) * min(1, .1 + 1.4 * t)); wd = lambda t: w * (.035 + .030 * t) * (1, 1.25, .8)[q]; br = (.74, .80, .66)[q]
+        for t0, t1 in ((0., br), (br + .05, 1.)):
+            T = np.linspace(t0, t1, 40); tip = lambda t: min(1., max(.04, (t1 - t) / .22) ** .7, 1. if t0 == 0 else max(.04, (t - t0) / .08) ** .7); L, R_ = ([(cx(t) + k * wd(t) * tip(t), y - H * t) for t in T] for k in (-1, 1))
+            b.form(L + R_[::-1], lambda X, Y, d, H=H: lin(c[1]) + (lin(c[0]) - lin(c[1])) * smooth((y - Y) / H * 1.05)[..., None], .03, w * .05, z + .03 * q, line=0)
 
 
 def walker(kind, anim, x, y, k, gear=None, team='#a5241a', flip=False, i0=0, z_=0., load=None, **q):
@@ -195,7 +196,7 @@ def c3_trench(res):      # in front, in the dark: the head of the covered way, b
 # ------------------------------------------------------------------ 4. The hill seen from the west, beyond the Gambhiri. One looks east, so the red sky is a sunrise: the first morning after the fall
 def c4_hill(res):
     z = 8.6; b = full(z, res, 33, -3.8, 3.0); s = 1 + z / D; f = crest(z, horizon('chittor_4', .98), 0.)
-    for x, w, h, k in ((2.5, .72, 2.0, 3), (-2.4, .55, 1.25, 11)): carved_smoke(b, x * s, f(x * s) + .1, h * s, w * s, .0, ('#a58890', '#3e2f42'), k)
+    for x, w, h, k in ((2.35, 1.10, 2.35, 3), (-2.5, .80, 1.55, 5)): carved_smoke(b, x * s, f(x * s) + .1, h * s, w * s, .0, ('#8f4348', '#241a2c'), k)
     halls(b, -.55 * s, f(-.55 * s) + .02, .95 * s, .05, 2, ('#a07a6c', '#b48c78', '#8c6a64')); cols = [('#2a2038', '#9a7480', '#604a62'), ('#2c2238', '#a87e80', '#6c5062')]
     hill(b, z, 'chittor_4', .98, 8, cols, .26, ('#1c2830', '#465a50', '#7c7c5c')); st = ('#c89a84', '#8c6a68', '#40283a'); rampart(b, lambda x: f(x) + .05 * s, -4.75 * s, 7.9 * s, .30 * s, .34, .15 * s, st, [(x * s, .34 * s, 1.35) for x in (-4.4, -3.1, -1.7, .9, 2.4, 3.9, 5.4, 6.8)])
     y0 = lambda x: f(x * s) + .34 * s      # the road with its bends; the gate at its upper end is Ram Pol
@@ -203,7 +204,7 @@ def c4_hill(res):
 
 
 def c4_plain(res):
-    z = 6.6; b = ground(res, z, bumps(.98), ('#8a6a44', '#c79a64', '#4c3226'), 27, 60, 8, y0=-2.2); s = 1 + z / D; river(b, z, [(-8.3, 1.52, .13), (-4.5, 1.58, .14), (-1.5, 1.50, .13), (1.5, 1.60, .15), (4.5, 1.72, .17), (8.3, 1.80, .18)], ('#3f5470', '#d8b48c'))
+    z = 6.6; b = ground(res, z, bumps(.98), ('#8a6a44', '#c79a64', '#4c3226'), 27, 60, 8, y0=-2.2); s = 1 + z / D; river(b, z, [(-8.3, 1.52, .13), (-4.5, 1.58, .14), (-1.5, 1.50, .13), (1.5, 1.60, .15), (4.5, 1.72, .17), (8.3, 1.80, .18)], ('#3f4c68', '#c98a78'), soft=('#a87a50', '#c79a6c', ('#3a2c18', '#a8884a'), ('#2c3018', '#7c7a40')))
     for k, (x, y, h, r) in enumerate([(-6.2, 1.30, 1.3, .46), (-5.1, 1.22, .9, .32), (5.9, 1.28, 1.25, .44), (3.9, 1.22, .8, .30)]): X, Y = app(x, y, z); b.tree(X, Y, h * s, r * s, ('#141f1e', '#3a5236', '#8c7c44'), 'mango' if k % 2 else 'round', seed=k, z=.30)
     return b
 
@@ -234,7 +235,7 @@ SCENES = {
         frames=dict(jaimal=2, mason1=6), move=dict(jaimal=dict(fps=.5), mason1=dict(fps=7)), light=dict(key=.20, fill=.50, foot=.22, tint=(.62, .74, 1.), sky=(.30, .40, .95)), torches=[(3.30, -.35, 1.5, 620.)], lamps=[[3.38, -.55, 2.8, 2.6]],
         cam=[[0, .7, 0, 0], [.6, .25, .05, .6], [1, -.45, .1, .5]], dust=dict(n=40, y=[-1, 3], z=[1, 5], go=[.02, -.12], r=.018, a=.8, c='#ffb050')),
     'chittor_4': dict(
-        boards=[('sky', 10.5, lambda r: sky(r, **DAWN, clouds=((-4.8, -2.5, 3.0, .52, 7), (5.0, -2.8, 2.6, .46, 6)))), ('hill', 8.6, c4_hill), ('plain', 6.6, c4_plain), ('ground', 2.9, c4_ground), ('front', .5, c4_front)],
+        boards=[('sky', 10.5, lambda r: sky(r, **DAWN, puff=('#a8584a', '#5c3148'), clouds=((-4.9, -2.55, 2.6, .36, 7), (5.2, -2.95, 2.0, .30, 6)))), ('hill', 8.6, c4_hill), ('plain', 6.6, c4_plain), ('ground', 2.9, c4_ground), ('front', .5, c4_front)],
         actors=[('birds', 7.5, person('bird', 4.4, -1.75, .50, flip=True)), ('friend', 2.5, walker('villager', 'walk', -5.15, 3.05, 2.05, 'bearer', flip=True, i0=3)), ('man', 2.3, walker('villager', 'haul', -2.85, 3.15, 2.10, flip=True, load='bundle')), ('woman', 2.1, walker('villagerw', 'idle', -.35, 3.25, 2.10, head=-14))],
         frames=dict(birds=8), move=dict(birds=dict(fps=7, go=[-.16, -.02])),
         cam=[[0, .7, 0, 0], [1, -.6, 0, .9]], dust=dict(n=26, y=[-1, 3.2], z=[2, 7], go=[.05, -.04], r=.022, a=.5, c='#ffbf80')),
