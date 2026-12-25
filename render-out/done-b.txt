@@ -374,3 +374,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES
 CAST=/tmp/gatecast_18 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 108-113
 python3 tools/blender/portrait.py test render-out/portrait_test pratap side
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b_test 36
+python3 tools/blender/portrait.py test render-out/portrait_test pratap side
