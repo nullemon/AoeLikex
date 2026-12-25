@@ -19,7 +19,8 @@ const fetched = {};
 function quarry(age) {
   if (fetched[age] || !(age <= AGE_MAX)) return;
   const small = matchMedia('(max-width: 560px), (max-height: 520px)').matches;
-  fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = `assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}.webp`; return i; });
+  const plain = devicePixelRatio <= 1; // an ordinary screen has its own cut of the great carvings, see image-set in game.css
+  fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = `assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}${plain && /^(march|lintelp?|cornice|pil|arch|mapbay|joint)$/.test(n) ? '_1x' : ''}.webp`; return i; });
 }
 
 export class UI {
