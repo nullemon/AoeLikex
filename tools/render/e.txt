@@ -73,7 +73,12 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=264-287@24 W=1
 python3 tools/blender/pixel_art.py render-out/r alexander:1
 python3 tools/blender/pixel_art.py render-out/r alexander:4
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:7
+python3 tools/blender/pixel_art.py render-out/r alexander:7
+python3 tools/blender/pixel_art.py render-out/r ashoka:3
+python3 tools/blender/pixel_art.py render-out/r ashoka:6
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=552-575@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 64-71
+TILE=3x2:5 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 72-79
 W=1600 H=560 SAMPLES=80 THREADS=2 python3 tools/blender/storypage.py render-out/storythings wood
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:2
@@ -93,13 +98,10 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=320-399/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=800-879/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
-python3 tools/blender/pixel_art.py render-out/r alexander:7
 python3 tools/blender/pixel_art.py render-out/r prithviraj:2
 python3 tools/blender/pixel_art.py render-out/r prithviraj:5
 python3 tools/blender/pixel_art.py render-out/r companion:1
 python3 tools/blender/pixel_art.py render-out/r companion:4
-python3 tools/blender/pixel_art.py render-out/r ashoka:3
-python3 tools/blender/pixel_art.py render-out/r ashoka:6
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:2
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 dog:1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 peahen:5
@@ -150,7 +152,6 @@ mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jai
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:1
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:7
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:5
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=552-575@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:168-179/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 ALPHA=1 TILE=2x3:2 python3 tools/blender/pavilion.py render-out/start3 near_tall:frame,cloth,lamp,table
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 ALPHA=1 TILE=2x3:5 python3 tools/blender/pavilion.py render-out/start3 near_tall:frame,cloth,lamp,table
