@@ -229,3 +229,4 @@ CAST=/tmp/introfort0 W=1280 SAMPLES=28 python3 tools/blender/opening_fort.py dra
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:signs:0-0
 CAST=/tmp/introhoh6 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 7,8,9,10,11,12
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:horse1:0-7
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=16-31@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
