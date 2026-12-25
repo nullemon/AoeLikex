@@ -579,3 +579,4 @@ mkdir -p render-out/busts11 && for w in ajja bhamashah jhala; do python3 tools/b
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_3
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_4
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_3
