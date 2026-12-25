@@ -532,3 +532,4 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Madho | MAA-dhoh | mˈɑːdʰoː | माधो, as in Madho Singh |
 | Mihtar | MIH-tur | mˈɪhtəɾ | मिहतर, Mihtar Khan of the Mughal rear guard |
 | Raje | RAA-jay | ɾˈɑːʤeː | राजे, as in Shahaji Raje |
+| Banas | buh-NAAS | bənˈɑːs | बनास, the river north of Haldighati |

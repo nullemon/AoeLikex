@@ -1,5 +1,5 @@
 // Shivaji, chapters 1 and 3: Purandar (1648) and Kolhapur (1659). Facts and sources: docs/campaigns.md, section 6.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
 import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter } from './shivaji_land.js';
 import hill from '../lands/purandar.js';
@@ -80,6 +80,7 @@ export const purandar = {
     if (T.held) out.push({ text: 'They hold the fort!', bar: T.held / 20, bad: true });
     out.push({ text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
+  risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), g.task.held > 0 && { text: `They hold the fort ${Math.floor(g.task.held)} of 20`, bad: true }, atLeast(soldiers(g, 0).length, 4, true)],
 
   truth: '<b>What happened at Purandar in 1648:</b> while Chhatrapati Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. That much is recorded. How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How Shivaji Maharaj had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.',
   ending(g) {
@@ -174,6 +175,7 @@ export const kolhapur = {
     if (left) out.push('The centre stands firm: keep away from it');
     out.push(`Riders: ${us}. You need at least ${least}`, { text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
+  risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivajirides')[0]), atLeast(soldiers(g, 0).length, Math.ceil(g.task.n * 0.34))],
 
   truth: '<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on his, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.',
   ending(g) {

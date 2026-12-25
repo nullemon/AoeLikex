@@ -1,5 +1,5 @@
 // Shivaji, the second part: The Storm. Purandar once more (1665). Facts and sources: docs/campaigns.md, section 6.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, alive, atLeast } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
 import { begin, tiles, ramparts } from './shivaji_land.js';
 import hill from '../lands/purandar1665.js';
@@ -82,7 +82,7 @@ export const purandar1665 = {
     // the storms
     if (g.time > T.next && g.time < END - 28) {
       const gaps = Math.max(0, T.wall - g.ents.filter((e) => e.type === 'wall' && !e.dead && e.owner === 0 && e.y > O + 73).length); // the more of the wall lies in the ditch, the more men can come at once
-      const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.6 : 5.1) + gaps * ({ easy: 2.8, hard: 1.3 }[g.difficulty] || 1.35), at = T.small ? cell([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58);
+      const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.6 : 5.1) + (T.sortie || g.time < END * 0.5 ? 0 : 1.6) + gaps * ({ easy: 2.8, hard: 1.3 }[g.difficulty] || 1.35), at = T.small ? cell([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58); // nobody has troubled their guns: more men are free for the storm
       if (help) { T.help = 1; say(g, 'Shivaji Maharaj’s riders came in the night but could not reach us. The enemy is tired, and nobody attacks today.'); }
       else {
         T.wave++; for (const [type, share] of [['swordsman', 0.6], ['spearman', 0.2], ['matchlockman', 0.2]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
@@ -114,6 +114,7 @@ export const purandar1665 = {
     if (!T.sortie && T.set && B) out.push('The great attack: only once, with 12 men round Murarbaji Deshpande');
     out.push(`Your men: ${us}. You need at least ${least(g)}`, B ? { text: `Murarbaji Deshpande${health(B)}`, bar: B.hp / B.maxHp } : 'Murarbaji Deshpande has fallen'); return out;
   },
+  risks: (g) => [g.task.lost > 0 && { text: `They hold the fort ${Math.floor(g.task.lost)} of 12`, bad: true, more: true }, atLeast(soldiers(g, 0).length, least(g)), alive('Murarbaji Deshpande', mine(g, 0, 'murarbaji')[0])],
 
   ending(g) {
     const n = soldiers(g, 0).length;

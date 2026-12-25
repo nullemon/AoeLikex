@@ -37,7 +37,7 @@ export const REALMS = {
   3: ['The rivers of the south, 1007 CE', 'Forts of carved stone guard every crossing.', 'Chola', 'Chalukya'],
   4: ['The hills of Rajasthan, about 1600', 'Red domes rise, and matchlocks speak.', 'Mewar', 'Amber'],
 };
-export const realmTale = (age) => { const [head, text, you, foe] = REALMS[age] || REALMS[1]; return [head, `${text} You play <b>${you}</b>. Across the river, <b>${foe}</b> is arming.`]; };
+export const realmTale = (age, more = () => '') => { const [head, text, you, foe] = REALMS[age] || REALMS[1]; return [head, `${text} You play <b>${you}</b>. Across the river, <b>${foe}</b> is arming.${more(you)}`]; };
 
 export const PLAYERS = [
   { id: 0, cloth: 0, name: REALMS[1][2], color: '#c8372d', dark: '#7d1f18', light: '#f0a49c' },
@@ -578,6 +578,33 @@ export const UNITS = {
     cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: { building: 5 },
     desc: 'It breaks walls by day. By night its crew sleeps: ride out and nail it up, so that it cannot fire.',
   },
+  // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
+  // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
+  longbowman: {
+    name: 'Longbowman', art: 'archer', own: true, unseen: true, age: 2, hp: 40, atk: 13, range: 7.5, cooldown: 3.0, speed: 1.9, los: 8, pop: 1,
+    cls: 'archer', cost: { food: 45, wood: 55 }, time: 19, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'His bow is as tall as he is, and he holds it to the ground with his foot. Shoots very far and hard, but slowly.',
+  },
+  khandait: {
+    name: 'Rajput with Khanda', art: 'guardsman', own: true, unseen: true, age: 3, hp: 108, atk: 13, armor: 2, range: 0.5, cooldown: 1.5, speed: 2.1, los: 5, pop: 1,
+    cls: 'inf', cost: { food: 70, iron: 50 }, time: 20, radius: 0.28, space: 0.44, pierce: 2, frail: 1.2, bonus: { building: 1.4 },
+    desc: 'A straight khanda in one hand, a katar in the other that goes through armour. Slow, and arrows hurt him.',
+  },
+  pattabaz: {
+    name: 'Dandpatta Swordsman', art: 'swordsman', own: true, unseen: true, age: 4, hp: 86, atk: 10, armor: 1, range: 0.7, cooldown: 1.4, speed: 2.4, los: 5, pop: 1,
+    cls: 'inf', cost: { food: 70, iron: 45 }, time: 20, radius: 0.28, space: 0.42, sweep: 3, frail: 1.5,
+    desc: 'The long blade is fixed to his iron glove. One stroke can hit three men. Weak against arrows and guns.',
+  },
+  mahashila: {
+    name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 170, atk: 30, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
+    cls: 'gun', cost: { food: 40, wood: 160, stone: 60 }, time: 40, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.0, bonus: { building: 5 },
+    desc: 'It throws great stones, as the old Jain books tell. Breaks walls slowly. Helpless when the enemy is close.',
+  },
+  thrower: {
+    name: 'Stone Thrower', art: 'stonethrower', rest: 'mahashila', age: 3, hp: 170, atk: 34, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
+    cls: 'gun', cost: { food: 40, wood: 160, stone: 60 }, time: 40, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.0, bonus: { building: 5 },
+    desc: 'Throws heavy stones at walls and houses, far but slowly. Helpless when the enemy is close.',
+  },
   // lob: the stone flies high and slowly. Pictures: tools/blender/stonethrower.py
   stonethrower: {
     name: 'Stone Thrower', hp: 700, atk: 34, armor: 14, range: 11, cooldown: 9, speed: 0.8, los: 9, pop: 3,
@@ -772,6 +799,11 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'A poet whose verses are still sung, and a dangerous soldier.',
   },
+  akbar: {
+    name: 'Akbar', art: 'ghuridlancer', hp: 800, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 9, pop: 1, hero: true, flees: 0.35,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Emperor since he was thirteen, now twenty-six years old. He likes to aim the guns himself.',
+  },
   // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
   supplycart: {
     name: 'Enemy Grain Cart', sight: 'cart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 0.8, los: 3, pop: 0,
@@ -805,12 +837,12 @@ export const BUILDINGS = {
   },
   barracks: {
     name: 'Barracks', size: 3, hp: 700, cost: { wood: 150 }, time: 35, los: 5, armor: 2,
-    trains: ['spearman', 'swordsman', 'guardsman', 'cholaguard', 'matchlockman'],
+    trains: ['spearman', 'swordsman', 'guardsman', 'cholaguard', 'matchlockman', 'khandait', 'pattabaz'],
     desc: 'Trains foot soldiers.',
   },
   range: {
     name: 'Archery Yard', size: 3, hp: 650, cost: { wood: 150, stone: 30 }, time: 35, los: 5, armor: 2,
-    trains: ['archer'],
+    trains: ['archer', 'longbowman'],
     desc: 'Trains archers.',
   },
   stable: {
@@ -820,8 +852,8 @@ export const BUILDINGS = {
   },
   elephantpen: {
     name: 'Elephant Yard', size: 4, hp: 900, cost: { wood: 200, stone: 100 }, time: 50, los: 5, armor: 2,
-    trains: ['elephant', 'warelephant', 'cannon'],
-    desc: 'Trains war elephants, and later builds cannon.',
+    trains: ['elephant', 'warelephant', 'cannon', 'mahashila', 'thrower'],
+    desc: 'War elephants, stone throwers and cannon.',
   },
   market: {
     name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,

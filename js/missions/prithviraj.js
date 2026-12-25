@@ -39,7 +39,7 @@ export const tarain = {
     const left = foes.length + (T.fresh ? 0 : reserve);
     // both sides hold something back: a second line of Ghurid horse, and the clans that come late to the king's side
     if (!T.fresh && !T.broken && (T.rush || T.stage >= 3 || (T.stage && foes.length < (T.total - reserve) * 0.55))) {
-      T.fresh = g.time; for (const [type, q] of [['ghuridlancer', 10], ['ghuridarcher', 6]]) for (const u of put(g, type, 1, O + 10, O + 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 5)) u.line = 0;
+      T.fresh = g.time; for (const [type, q] of [['ghuridlancer', T.rush ? 15 : 10], ['ghuridarcher', T.rush ? 9 : 6]]) for (const u of put(g, type, 1, O + 10, O + 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 5)) u.line = 0;
       say('A second line of Ghurid horse is coming down from the north!', true); g.events.push({ type: 'land', x: O + 12, y: O + 12 });
     }
     // most of the king's men are over the stream bed before the Ghurids have charged: they do not wait their turn, but close in from all sides
@@ -60,7 +60,7 @@ export const tarain = {
     if (T.stage === 3 && (g.time > T.next || left < T.total * 0.45 || (sultan && sultan.lastHit))) { T.stage = 4; say(T.rai ? 'Muhammad of Ghor himself rides at Govind Rai. Wound him, and his army will break.' : 'Muhammad of Ghor himself is charging. Wound him, and his army will break.', true); }
 
     // his guard keeps the worst from him until most of his men are down
-    const guarded = left > T.total * 0.4;
+    const guarded = left > T.total * (T.rush ? 0.12 : 0.4); // who charges too early meets them all, and nobody leaves the ruler's side
     if (sultan && guarded && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (!T.shield) { T.shield = true; say('His guard closes around Muhammad of Ghor. Thin out his army first.'); } }
     if (T.shield === true && !guarded) { T.shield = 2; say('His guard is beaten. Now go for Muhammad of Ghor!'); }
 

@@ -7,6 +7,7 @@ import { AI } from './ai.js';
 import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
 import { AGES, PLAYERS, LANDS, REALMS, realmTale, costOf, wear } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
+import { boast } from './kingdoms.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
 import { Input } from './input.js';
@@ -109,7 +110,7 @@ const app = {
     this.renderer.centerOn(u.x, u.y);
   },
   selectArmy() {
-    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && e.type !== 'supplycart' && !e.keeps && !e.dead); // keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
+    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead); // keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     if (!army.length) { this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
     this.input.setSelection(army);
   },
@@ -241,7 +242,7 @@ const app = {
     $('end-ledger').hidden = !!g.mission; if (!g.mission) { $('end-ledger').innerHTML = ledger(g); if (won) note(this.difficulty); }
     forgetMatch(g); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
-    const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story box first, then the sheet with the numbers
+    const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story page first, then the sheet with the numbers
     const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; if (g.mission) this.story.tell($('end-history'), g.mission.id + '_truth'); };
     after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
     this.audio.hush();
@@ -310,7 +311,7 @@ const choice = (name, all, set) => {
 };
 choice('size', LANDS, (v) => { app.size = v; });
 choice('colour', [0, 1, 2, 3, 4, 5, 6, 7], (v) => { app.cloth = v; if (!app.game) app.dress(v); });
-const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = app.lot.place ? taleOf(app.lot.place, app.startAge) : realmTale(app.startAge); };
+const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = app.lot.place ? taleOf(app.lot.place, app.startAge) : realmTale(app.startAge, boast); };
 app.draw(); app.tale = tale; tale();
 for (const b of document.querySelectorAll('[data-age]')) { // open match: the age both kingdoms start in
   b.addEventListener('click', () => {
@@ -332,7 +333,7 @@ const begin = (saved) => {
     return;
   }
   if (app.play && !(saved && saved.text) && !app.told.has(app.play)) { // the story before a chapter, once: assets/story/before_<chapter>.json, if there is one
-    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then(() => begin(saved)); return;
+    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? app.told.delete(app.play) : begin(saved))); return; // Back: the sheet with the battles again
   }
   app.audio.start(); const before = app.game;
   try { app.start(saved && saved.text ? saved : null); app.ended = false; } catch (e) {

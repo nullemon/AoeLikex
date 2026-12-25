@@ -4,7 +4,7 @@ import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers } from './improve.js';
-import { TREE_NAMES } from './flora.js';
+import { NAMES as TREE_NAMES } from './grove.js';
 import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
 import { find } from './campaigns.js';
 import { LINES } from './regions.js';
@@ -156,7 +156,7 @@ export class UI {
 
   // What one of the player's people is counted as when nothing is selected: villagers by their work, soldiers by their kind.
   folk(e) {
-    if (e.kind !== 'unit' || e.owner !== 0 || e.dead) return '';
+    if (e.kind !== 'unit' || e.owner !== 0 || e.dead || (e.def.unarmed && e.fled)) return ''; // drivers and their carts go their own way
     if (e.type !== 'villager') return e.type;
     let o = e.order; while (o && o.then) o = o.then;
     return !o ? 'idle' : o.t === 'gather' ? o.res : o.t === 'build' ? 'build' : 'about';
@@ -185,7 +185,7 @@ export class UI {
     let idle = 0, army = 0;
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
-      if (e.type === 'villager') { if (!e.order) idle++; } else army++;
+      if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled)) army++;
     }
     $('idle-count').textContent = idle;
     $('btn-idle').classList.toggle('alert', idle > 0);
@@ -194,7 +194,7 @@ export class UI {
     if (this.brief === undefined) this.brief = innerHeight < 520 || innerWidth < 560; // on a phone the first task only; a tap opens the rest
     if (g.mission) { // the words change every second, the buttons must stay as they are, or nobody could press them
       const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><div class="does"></div>'; box.sig = null; }
-      this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + g.mission.tasks(g).slice(0, this.brief ? 1 : 9).map((t) => this.taskLine(t)).join(''), {});
+      this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + this.taskLines(g), {});
       this.setHtml(box.lastChild, ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
     }
     else { // a finished wonder: its clock is on the screen for both sides
@@ -207,10 +207,19 @@ export class UI {
     this.dirty = false;
   }
 
+  // All tasks on a computer. On a phone the first one, and under it in few words whatever can lose the battle: risks(g) of the battle, or without that what its tasks say of it.
+  taskLines(g) {
+    const m = g.mission, all = m.tasks(g), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');
+    if (!this.brief) return all.slice(0, 9).map((t) => this.taskLine(t)).join('') + (own ? chips(own.filter((r) => r.more)) : '');
+    const LIFE = /must live|alive|\bsafe \(/i, guess = () => all.slice(1).map((t) => (typeof t === 'string' ? { text: t } : t)).filter((t) => t.text.length < 60 && (LIFE.test(t.text) || /\bhold|standing|lost:|slipped|got through|until|in \d+:\d\d|^(grain|water)\b(?! in his)/i.test(t.text)))
+      .sort((a, b) => LIFE.test(b.text) - LIFE.test(a.text)).slice(0, 4).map((t) => ({ text: t.text.replace(/^Keep (.+?) (alive|safe)/, '$1').replace(' must live', '').replace(/ \((\d+%)\)$/, ' $1'), bad: t.bad }));
+    return all.slice(0, 1).map((t) => this.taskLine(t)).join('') + chips(own || guess());
+  }
+
   // One task of a battle: words, or { text, bar: 0 to 1, bad } with a bar under them (bad: it is the enemy's, or a danger).
   taskLine(t) {
     if (typeof t === 'string') return `<p>${esc(t)}</p>`;
-    return `<p>${esc(t.text)}</p>` + (t.bar === undefined ? '' : `<div class="gauge${t.bad ? ' bad' : ''}"><i style="width:${Math.round(Math.max(0, Math.min(1, t.bar)) * 50) * 2}%"></i></div>`);
+    return `<p${t.bad && t.bar === undefined ? ' class="bad"' : ''}>${esc(t.text)}</p>` + (t.bar === undefined ? '' : `<div class="gauge${t.bad ? ' bad' : ''}"><i style="width:${Math.round(Math.max(0, Math.min(1, t.bar)) * 50) * 2}%"></i></div>`);
   }
 
   // Portraits are cut from the sprite sheets, so they are filled in after the markup is on the page.

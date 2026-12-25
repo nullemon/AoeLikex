@@ -1,5 +1,5 @@
 // Shivaji, chapters 4 to 6: Out of Panhala, The Pass and Chakan, all in the rains of 1660. Facts and sources: docs/campaigns.md, section 6.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, until } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
 import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter } from './shivaji_land.js';
 import table from '../lands/panhala.js';
@@ -87,6 +87,7 @@ export const panhala = {
     T.grip.forEach((q, n) => { if (q > 0.5 && box[n]) out.push({ text: `${CARRY[n === T.king ? 1 : 0]} is surrounded!`, bar: q / 3, bad: true }); });
     out.push(`Morning in ${clock(Math.max(0, DAWN - g.time))}`); return out;
   },
+  risks: (g) => { const T = g.task, q = T.grip[T.king]; return [q > 0.5 && { text: 'Shivaji Maharaj is surrounded!', bad: true }, T.found === T.king && T.found >= 0 && { text: 'They follow Shivaji Maharaj', bad: true }, until('Morning', DAWN - g.time)]; },
 
   truth: '<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Chhatrapati Shivaji Maharaj in at Panhala since March. The Maharaj got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. Soon afterwards, in August or September, Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in the Maharaj’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. One modern account tells it quite differently: the Maharaj and Siddi Jauhar had secretly come to terms, and the siege was partly for show. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with the Maharaj.',
   ending(g) {
@@ -100,6 +101,7 @@ export const panhala = {
 const Q = gorge.marks, PASS = tiles(Q.Pass), REST = tiles(Q.Rest), LAIR = tiles(Q.East), ROAD = gorge.road('vishalgad'), BEYOND = tiles(Q.West);
 const along = (line, x) => { const k = line.findIndex((p, n) => n && (p[0] - x) * (line[n - 1][0] - x) <= 0), [a, b] = [line[k - 1], line[k]], t = (x - a[0]) / (b[0] - a[0] || 1); return [x, a[1] + (b[1] - a[1]) * t]; }; // where a road crosses this x
 const RIDE = 300, SLIP = 10, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR)); // seconds until Shivaji is safe; how many may get past; where the pursuers appear
+const ROCKS = [[3, 19, 38], [6, 17, 39], [5, 18, 31], [7, 16, 30]]; // rows of rock along both sides of the pass, on ground where nobody can walk anyway: from x to x, at y
 const STORMS = [ // the three assaults: when they begin, and their ranks, one after another
   { t: 18, ranks: [{ swordsman: 9 }, { swordsman: 8, spearman: 4 }], say: 'Drums in the valley. Siddi Masud’s first men come up the road on foot: no horse can charge in here.' },
   { t: 112, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 5, archer: 5 }], say: 'They come again, spears in front.' },
@@ -114,6 +116,7 @@ export const pavankhind = {
 
   setup(g) {
     begin(g, { ride: 0, wave: 0, rank: 0, next: 0, past: 0, said: 0, open: 0 }); know(g, (x, y) => gorge.open(x, y) / 1.5); clear(g, (e) => gorge.open(e.x - O, e.y - O) <= 0 && far(e, PASS) < 26);
+    for (const [x0, x1, y] of ROCKS) for (let x = x0; x <= x1; x++) if (gorge.open(x, y) > 0 && !g.ents.some((e) => e.kind === 'node' && e.tx === x + O && e.ty === y + O)) g.addNode('stone', x + O, y + O); // the two walls of the pass, so that it is seen how narrow it is
     put(g, 'bajiprabhu', 0, PASS.x + 4, PASS.y); put(g, 'mavala', 0, PASS.x + 3, PASS.y, 24, 4); put(g, 'mavala', 0, REST.x, REST.y, 12, 4); put(g, 'archer', 0, PASS.x - 4, PASS.y, 7, 2);
   },
   storm: (g) => 0.35 + 0.25 * Math.sin(g.time / 37),
@@ -147,6 +150,7 @@ export const pavankhind = {
     const T = g.task, B = mine(g, 0, 'bajiprabhu')[0], us = soldiers(g, 0).length;
     return [{ text: T.guns ? 'Shivaji Maharaj is safe' : `Hold the pass. Shivaji Maharaj still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, `Slipped past: ${T.past} of ${SLIP}`, `Your men: ${us}. Rest them behind the pass`, { text: `Bajiprabhu Deshpande stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
   },
+  risks: (g) => { const T = g.task; return T.guns ? [] : [{ text: `Slipped past ${T.past} of ${SLIP}`, bad: T.past >= SLIP * 0.6 }, alive('Bajiprabhu Deshpande', mine(g, 0, 'bajiprabhu')[0]), atLeast(soldiers(g, 0).length, 3, true)]; },
 
   truth: '<b>What happened in the pass:</b> Bajiprabhu Deshpande held it, Chhatrapati Shivaji Maharaj reached Vishalgad, and Bajiprabhu was killed. That much is on record. The rest is part record, part song. That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on Shivaji Maharaj’s side. The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers. In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone. Bajiprabhu was about forty-five. He had once served another lord of these valleys, and came to Shivaji Maharaj when the Maharaj took that lord’s fort. Tradition says that he gave the pass its new name, Pavan Khind, the holy pass.',
   ending(g) {
@@ -238,6 +242,7 @@ export const chakan = {
     if (T.inner) out.push(T.inner === 'up' ? 'The second wall stands' : { text: 'Building the second wall', bar: (T.work || 0) / 16 });
     out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. With fewer than ${least} you lose the fort`, { text: `Keep Firangoji Narsala alive${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
   },
+  risks: (g) => { const T = g.task; return [T.lost > 0 && { text: `They hold the fort ${Math.floor(T.lost)} of 15`, bad: true, more: true }, alive('Firangoji Narsala', mine(g, 0, 'firangoji')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.n / 4))]; },
 
   truth: '<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army from 23 June to 14 August. Then a mine tore a gap in the wall. The fight in the gap lasted two days, and Firangoji gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286. How the garrison fared is told differently: most of them are said to have been killed in the storm. Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined. Digging against the mine and the second wall are ours, taken from other sieges of those centuries. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up.',
   ending(g) {

@@ -1,6 +1,7 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
 import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MAP_SIZE, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, popOf, armorOf, reachOf, volleyOf } from './data.js';
-import { IMPROVEMENTS, offers, learn, fieldFood, pace, load, force, health, range } from './improve.js';
+import { IMPROVEMENTS, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
+import { realmsOf, mayTrain } from './kingdoms.js';
 import { MISSIONS } from './campaigns.js';
 import { LOT, stall, deal, settle, priceOf } from './market.js';
 import { GameMap, T_WATER, T_FORD, mulberry32 } from './map.js';
@@ -43,6 +44,7 @@ export class Game {
       id, age, res: Object.fromEntries(Object.entries(START_RES).map(([r, v]) => [r, v + (age - 1) * 150])), pop: 0, popCap: 0, market: stall(),
       explored: new Uint8Array(n), visible: new Uint8Array(n), got: { food: 0, wood: 0, stone: 0, iron: 0 }, // got: all that was ever brought in
     }));
+    if (!this.mission) realmsOf(this.map.land, age).forEach((name, n) => { this.players[n].realm = name; });
     this.gridW = Math.ceil(size / CELL);
     this.grid = Array.from({ length: this.gridW * this.gridW }, () => []);
     this.fogT = 0; this.checkT = 0; this.herds = new Herds(this);
@@ -457,7 +459,7 @@ export class Game {
     if (!b.built) return 'Not built yet';
     if (b.queue.length >= QUEUE_MAX) return 'Queue is full';
     if (IMPROVEMENTS[type]) { if (!offers(this, b).includes(type)) return 'You have that already'; }
-    else if (UNITS[type]) { if ((def.age || 1) > p.age) return 'Only from the ' + AGES[def.age].name + ' on'; if (p.age > (def.until || 4)) return `There is no new ${def.name} in the ${AGES[p.age].name}`; }
+    else if (UNITS[type]) { if ((def.own || def.rest) && !mayTrain(this, b.owner, type)) return `Your kingdom has no ${def.name}`; if ((def.age || 1) > p.age) return 'Only from the ' + AGES[def.age].name + ' on'; if (p.age > (def.until || 4)) return `There is no new ${def.name} in the ${AGES[p.age].name}`; }
     else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
     else if (p.age >= this.lastAge) return 'This battle belongs to its own age';
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
@@ -469,7 +471,7 @@ export class Game {
     return null;
   }
   // what this building can train in its owner's age
-  trains(b) { return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => !UNITS[t].unseen && (UNITS[t].age || 1) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
+  trains(b) { return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && (UNITS[t].age || 1) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
   // The nearest enemy round whom there is still room: about three men on foot can get at one, four at an elephant. So a fight spreads out into a line.
   // Only in open matches: the battles are balanced without it.
   freeFoe(u, far) {
@@ -853,6 +855,7 @@ export class Game {
   updateBuilding(b, dt) {
     if (!b.built) return;
     if (b.def.sacred) { this.guard(b, dt); return; }
+    if (!this.mission) { if (b.def.door) beam(this, b); else quench(this, b, dt); }
     if (b.guests) for (const u of b.guests) if (u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt);
     if (b.queue.length) {
       const q = b.queue[0], def = queued(q.type), p = this.players[b.owner];
@@ -1025,6 +1028,7 @@ export class Game {
   strike(u, t) {
     this.damage(u.def, u.owner, u, t);
     this.events.push({ type: 'hit', x: t.x, y: t.y, id: t.id, from: u.id, sx: u.x, sy: u.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' });
+    if (u.def.sweep) { let n = u.def.sweep - 1; this.forUnitsNear(u.x, u.y, 2, (v) => { if (n > 0 && v !== t && !v.dead && !v.fled && v.owner !== u.owner && this.dist(u, v) <= u.def.range + 0.35) { n--; this.damage(u.def, u.owner, u, v, 0.7); } }); }
     if (u.def.splash) {
       this.forUnitsNear(t.x, t.y, u.def.splash + 1, (v) => {
         if (v !== t && !v.dead && v.owner !== u.owner && Math.hypot(v.x - t.x, v.y - t.y) <= u.def.splash * Game.wide) {
@@ -1037,8 +1041,8 @@ export class Game {
     if (t.kind === 'beast') { this.herds.hit(t, def, src); return; }
     if (t.housed) return;
     const cls = t.kind === 'building' ? 'building' : t.def.cls;
-    const mult = (def.bonus && def.bonus[cls]) || 1;
-    const dmg = Math.max(1, def.atk * force(this.players[owner], def) * mult * scale - (t.kind === 'building' ? armorOf(t.type, this.players[t.owner].age) : t.def.armor || 0));
+    const mult = ((def.bonus && def.bonus[cls]) || 1) * (t.def.frail && def.projectile ? t.def.frail : 1);
+    const dmg = Math.max(1, def.atk * force(this.players[owner], def) * mult * scale - (t.kind === 'building' ? armorOf(t.type, this.players[t.owner].age) : def.pierce ? Math.min(t.def.armor || 0, Math.max(0, (t.def.armor || 0) - def.pierce)) : t.def.armor || 0));
     if (t.fled || t.def.sacred) return;
     t.hp -= dmg;
     const low = t.def.flees === true ? 0.25 : t.def.flees || 0;

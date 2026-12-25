@@ -4,6 +4,7 @@ let bad = 0; const ok = (what, yes) => { console.log((yes ? 'ok   ' : 'BAD  ') +
 const g = new Game({ seed: 3, size: 100, difficulty: 'standard' }), p = g.players[0], s = g.map.starts[0], run = (t) => { for (let i = 0; i < t * 30; i++) g.tick(1 / 30); };
 for (const r in p.res) p.res[r] = 5000; p.age = 4;
 const spot = {}; let n = 0; for (const at of new Set(Object.values(IMPROVEMENTS).map((m) => m.at))) spot[at] = g.addBuilding(at, 0, Math.round(s.x) - 12 + (n % 3) * 6, Math.round(s.y) + 8 + 6 * Math.floor(n++ / 3), true);
+for (const k in IMPROVEMENTS) IMPROVEMENTS[k].unseen = false; // those that wait for their pictures as well
 for (const k in IMPROVEMENTS) ok(`${k} is offered in its building`, offers(g, spot[IMPROVEMENTS[k].at]).includes(k));
 p.age = 1; ok('in the first age only plough and axe', offers(g, spot.storehouse).join() === 'plough,axe' && !offers(g, spot.barracks).length && !!g.cmdTrain(spot.barracks, 'wootz')); p.age = 4;
 const man = g.addUnit('spearman', 0, s.x, s.y), hp = man.maxHp, food = p.res.food;
