@@ -83,6 +83,11 @@ if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ 
   { id: 'sonpet', title: 'Sonpet', place: 'Maharashtra', year: 'February 1597' },
 ] });
 
+// The other side of battles we already have (docs/campaigns.md, section 4a). Shown only at the address ?akbar, until its figures exist.
+if (/[?&]akbar\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'akbar', legend: 'Padshah Akbar', house: 'Mughals', age: 4, flag: 'mughal', face: 'unit:mughalhorse', chapters: [
+  { id: 'haldighati_amber', title: 'Haldighati: Man Singh', place: 'Rajasthan', year: '18 June 1576' },
+] });
+
 // where a battle stands: { campaign, n, chapter }, or null
 export function find(id) {
   for (const campaign of CAMPAIGNS) { const n = campaign.chapters.findIndex((c) => c.id === id); if (n >= 0) return { campaign, n, chapter: campaign.chapters[n] }; }

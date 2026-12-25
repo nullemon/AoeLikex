@@ -380,10 +380,15 @@ export class Sprites {
       const x = i - dx, y = j - dy; to[(j + pad) * W + i + pad] = x >= 0 && y >= 0 && x < f[2] && y < f[3] ? all[y * f[2] + x] : 0;
     }
   }
-  // Where flames belong on a hurt building, in map pixels from its foot; null when nothing is known.
-  fires(e, variant, bad) {
-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
-    return (m && m.fires && m.fires[bad - 1]) || null;
+  // Where flames belong on a hurt building, in map pixels from its foot: always the same places in the same order, so that a fire that has
+  // caught stays where it is and new ones only join it. First the holes of the battered building, then those of the broken one, then beside them.
+  fires(e, variant) {
+    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), name = looks[variant % looks.length], m = (this.man.hurts || {})[name]; if (!m || !m.fires) return null;
+    this.flames ||= new Map(); let list = this.flames.get(name); if (list) return list;
+    list = []; const add = (x, y) => { if (list.length < 5 && list.every((p) => Math.hypot(p[0] - x, (p[1] - y) * 0.8) > 17)) list.push([x, y]); };
+    for (const stage of m.fires) for (const [x, y] of stage || []) add(x, y);
+    const first = list.length; for (let r = 1; r < 3; r++) for (let k = 0; k < first; k++) for (const s of [1, -1]) { const [x, y] = list[k]; add(x + s * 21 * r * (x > 0 ? -1 : 1), y + 9 * r); }
+    this.flames.set(name, list); return list;
   }
   // Pictures of the building site (tools/blender/rise.py): those of the ages now reached are at hand, and of one that is about to begin.
   siteSheets(age) {
