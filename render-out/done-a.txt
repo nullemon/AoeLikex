@@ -357,3 +357,4 @@ CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw ren
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bush_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms areca_1
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms chir_2
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms fallentree_2
