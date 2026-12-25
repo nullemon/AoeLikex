@@ -1123,7 +1123,7 @@ export class Game {
           if (own) { // the men beside a heavy machine (`machine`, set by a battle) do not push it along; who holds his ground is not carried off by his own people
             const hu = u.machine ? !v.machine : !v.machine && u.firm && !u.path && !(v.firm && !v.path), hv = v.machine ? !u.machine : !u.machine && v.firm && !v.path && !(u.firm && !u.path); if (hu) { wu = 0; wv = Math.max(wv, 0.3); } if (hv) { wv = 0; wu = Math.max(wu, 0.3); }
           }
-          if (!wu && !wv) { if (d > min * 0.6) continue; if (!(own && (u.machine || v.machine))) wu = wv = 0.1; } // two who fight stand almost inside each other
+          if (!wu && !wv) { if (d > min * (own ? 0.85 : 0.6)) continue; if (!(own && (u.machine || v.machine))) wu = wv = 0.1; } // two who fight and stand almost inside each other: half a step apart, so slowly that nobody sees it
           if (d < 0.001) { dx = Math.cos(u.id * 2.4); dy = Math.sin(u.id * 2.4); d = 1; }
           const push = (min - d) * 0.3; let ux = (dx / d) * push, uy = (dy / d) * push;
           if (own && (u.aimT > 0.3 || v.aimT > 0.3) && ((u.x - u.px - v.x + v.px) * dx + (u.y - u.py - v.y + v.py) * dy) / d > 0.05) { const w = ux; ux -= uy; uy += w; } // two who walk into each other and are stuck step round
@@ -1132,7 +1132,7 @@ export class Game {
       }
     }
     for (const u of all) {
-      const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) continue; const k = Math.min(1, (u.still === 1 ? 0.045 : 0.014) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
+      const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) continue; const k = Math.min(1, (u.still === 1 ? 0.045 : u.still ? 0.014 : 0.007) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
       if (map.passableAt(x, y, u.owner)) { u.x = x; u.y = y; } else if (map.passableAt(x, u.y, u.owner)) u.x = x; else if (map.passableAt(u.x, y, u.owner)) u.y = y;
     }
   }
