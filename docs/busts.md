@@ -32,6 +32,7 @@ Made in Blender by our own scripts (tools/blender/portrait.py for the heads, too
 | Padshah Akbar, and as a boy of thirteen | Yes, the paintings of the Akbarnama, about 1590 | Round face, thin moustache, no beard, small flat turban with a plume, plain white coat; from memory, no single picture was copied. The boy: face ours |
 | Samrat Hemu, Bairam Khan, Ali Quli Khan, Duda and Bhoj | Not searched for yet | Faces ours; colours as their figures in the game |
 | Suhail Khan | None known to us | About 45, no beard, African features, as docs/writing/figures-needed.md gives him (Ferishta; an African family is likely, not proved); white turban of the Deccan, ours |
+| Rao Surjan Hada of Bundi | None of his time known to us | Face ours; maroon turban, teal coat, gold and pearls as his figure in the game |
 | All others | None known to us | Faces ours; dress as their figures in the game wear it, so that one knows them again |
 
 ## Headgear
