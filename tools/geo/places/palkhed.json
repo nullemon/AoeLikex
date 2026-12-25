@@ -1,0 +1,48 @@
+{
+ "title": "Palkhed and the dry country west of the Shivna, 25 February 1728",
+ "centre": [19.892, 74.928],
+ "km": [13.0, 15.17],
+ "north": 270,
+ "steep": 10,
+ "slope": 1.0,
+ "above": 23,
+ "valley": 0.4,
+ "woods": "deccan",
+ "crag": "basalt",
+ "soil": [0.86, 0.76, 0.66],
+ "trees": {"edge": 0.05, "hill": 0.05, "slope": 0.06, "plain": 0.012, "forest": 0.4},
+ "marks": {
+  "Palkhed": [19.9070, 74.9023],
+  "Camp": [19.9010, 74.9130],
+  "Bajirao": [19.9300, 74.9600],
+  "Ranoji": [19.8960, 74.9560],
+  "Malhar": [19.8600, 74.8780],
+  "Pawar": [19.9400, 74.8950],
+  "Karanjgaon": [19.9380, 74.9180],
+  "Ballali": [19.8720, 74.8960],
+  "Khirdi": [19.8800, 74.9310],
+  "Pimpalgaon": [19.8547, 74.9270],
+  "Jalgaon": [19.8945, 74.9470],
+  "Lasur": [19.9390, 74.9800]
+ },
+ "level": [{"area": [[19.9475, 74.888], [19.9415, 74.897], [19.929, 74.895], [19.930, 74.880], [19.939, 74.8845]], "to": 517.5, "cut": true}],
+ "river": [
+  {"name": "Shivna", "line": [[19.962, 74.989], [19.9400, 74.9850], [19.9260, 74.9765], [19.9165, 74.9765], [19.8990, 74.9650], [19.8790, 74.9560], [19.8660, 74.9370], [19.8480, 74.9360], [19.8330, 74.9470], [19.822, 74.955]], "follow": "valley", "width": 2.6, "ford": [[19.9320, 74.9790], [19.8960, 74.9640], [19.8590, 74.9350]], "fordwide": 8},
+  {"name": "Bori", "line": [[19.9355, 74.9010], [19.9340, 74.9150], [19.9320, 74.9290], [19.9220, 74.9350], [19.9000, 74.9310], [19.8850, 74.9310], [19.8660, 74.9370]], "follow": "valley", "width": 1.6, "bed": "dry", "bank": 0.8},
+  {"name": "western nullah", "line": [[19.9080, 74.8700], [19.9130, 74.8960], [19.9060, 74.9120], [19.8960, 74.9280]], "follow": "valley", "width": 1.4, "bed": "dry", "bank": 0.6},
+  {"name": "southern nullah", "line": [[19.8930, 74.8460], [19.8800, 74.8720], [19.8680, 74.9000], [19.8580, 74.9340]], "follow": "valley", "width": 1.6, "bed": "dry", "bank": 0.6}
+ ],
+ "road": [
+  {"name": "from the Godavari", "line": [[19.822, 74.862], "Malhar", "Ballali", "Palkhed"], "clear": 3},
+  {"name": "to Aurangabad", "line": ["Palkhed", "Camp", [19.916, 74.935], "Bajirao", "Lasur", [19.944, 75.010]], "clear": 3},
+  {"name": "from Vaijapur", "line": [[19.918, 74.845], [19.912, 74.880], "Palkhed"], "clear": 3}
+ ],
+ "field": [
+  {"at": "Karanjgaon", "r": 7}, {"at": "Ballali", "r": 7}, {"at": "Khirdi", "r": 5}, {"at": "Pimpalgaon", "r": 7}, {"at": "Jalgaon", "r": 6}, {"at": ["Palkhed", -8, 3], "r": 7}, {"at": "Lasur", "r": 6}
+ ],
+ "town": [
+  {"at": "Palkhed", "r": 4}, {"at": "Camp", "r": 5.5}, {"at": "Karanjgaon", "r": 2.6}, {"at": "Ballali", "r": 2.6}, {"at": "Khirdi", "r": 2.2}, {"at": "Pimpalgaon", "r": 2.6}, {"at": "Jalgaon", "r": 2.2}, {"at": "Lasur", "r": 2.6},
+  {"at": "Bajirao", "r": 3}, {"at": "Ranoji", "r": 2.6}, {"at": "Malhar", "r": 2.6}, {"at": "Pawar", "r": 2.6}
+ ],
+ "starts": ["Bajirao", "Camp"]
+}

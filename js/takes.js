@@ -1,6 +1,6 @@
 // Written by tools/sound/install.py: the recorded takes in assets/sound/<name>_<1, 2, 3>.mp3. Of each: loudness (dB, as the ear hears), peak (dB), length (s).
 export const TAKES = {
-  alarm: [[-28.7, -13.9, 2.43], [-27.0, -13.0, 2.39], [-28.0, -13.3, 2.32]],
+  alarm: [[-13.1, -6.5, 1.73], [-13.0, -6.5, 1.71], [-13.2, -6.5, 1.71]],
   arrowground: [[-14.8, -1.8, 0.29], [-17.8, -4.0, 0.33], [-17.0, -1.9, 0.28]],
   arrowhit: [[-19.9, -2.6, 0.2], [-19.7, -3.4, 0.2], [-20.2, -3.6, 0.18]],
   arrowshield: [[-13.2, -2.0, 0.24], [-14.7, -1.3, 0.25], [-14.0, -1.9, 0.22]],

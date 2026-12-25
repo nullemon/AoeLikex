@@ -216,9 +216,56 @@ def box_i():
     head(p, 0, .0, .8)
 
 
+def bell_i():
+    """The town's bell on its beam: everybody inside."""
+    p = flat((-10, 14, 0)); w = plain('#8a5229'); rod((-.86, .86, -.1), (.86, .86, -.1), .1, w, p, seg=12)
+    for x in (-.8, .8): rod((x - .03, .86, -.1), (x + .03, .86, -.1), .135, bronze(), p, seg=12)
+    tube([V((-.13, .8, 0)), V((-.12, .62, .02)), V((.12, .62, .02)), V((.13, .8, 0))], .05, plain('#b02414'), p, 8)
+    b = link(bpy.data.objects.new('b', None), p, (0, 0, 0), (0, 0, 9)); q = link(bpy.data.objects.new('q', None), b, (0, 0, 0), (-90, 0, 0))
+    loft([(-.56, .66, .66), (-.48, .62, .62), (-.3, .48, .48), (.0, .41, .41), (.26, .37, .37), (.42, .27, .27), (.52, .1, .1)], bronze('#c8913a'), q, seg=36)
+    for z, k in ((-.4, .575), (-.28, .5), (.24, .39)): tube(ringpts(k, k, z, n=32), .035, bronze('#e2b456'), q, 7, True)
+    ball(.14, bronze('#8a5a22'), b, (0, -.68, .1)); ball(.07, bronze(BRONZE_L), b, (0, .56, 0))
+
+
+def door_i(way):
+    """The gate of the hall with an arrow: into it, or out of it."""
+    p = flat((-10, -14 if way > 0 else 14, 0)); st = mat('#c9ad7c', .85, 0, .3, 7, .4); x0 = .34 * way
+    box(.86, 1.34, .05, (x0, -.12, -.14), plain('#1b0f09'), p)
+    for x in (-.46, .46): box(.2, 1.42, .3, (x0 + x, -.14, 0), st, p); box(.28, .16, .38, (x0 + x, -.82, .02), st, p); box(.28, .14, .38, (x0 + x, .56, .02), bronze(), p)
+    box(1.26, .2, .36, (x0, .72, .02), wood(TEAK_L), p); box(1.0, .16, .3, (x0, .89, .0), mat('#9c2f1c', .8, 0, .3, 6), p); ball(.1, bronze(BRONZE_L), p, (x0, 1.03, .05))
+    for x in (-.3, 0, .3): ball(.055, bronze(BRONZE_L), p, (x0 + x, .72, .22), seg=8)
+    m = lac('#3f8a3a' if way > 0 else '#d08a1e'); a, b = (-.98, .2) if way > 0 else (-.02, -.72); d = 1 if way > 0 else -1
+    rod((a, -.2, .3), (b, -.2, .3), .13, m, p, seg=14); rod((b, -.2, .3), (b + d * .4, -.2, .3), .3, m, p, r2=.01, seg=18)
+
+
+def hold_i():
+    """A shield set on the ground and a spear upright beside it: here we stand."""
+    p = flat((-14, 12, 0)); st = mat('#c9d3dc', .25, .3, .08, 6)
+    for k in range(5): ball(.2, mat(('#8f8a7c', '#a69e8c', '#7e796c')[k % 3], .9, 0, .4, 6), p, (-.74 + k * .37, -.86, .0), (1.1, .62, .9), seg=10)
+    rod((.52, -.8, -.12), (.52, .7, -.12), .055, plain('#b07a42'), p); mesh([(.38, .7, -.12), (.52, .7, -.05), (.66, .7, -.12), (.52, 1.12, -.12), (.52, .7, -.18)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False); ball(.075, bronze(BRONZE_L), p, (.52, .68, -.12), (1, 1.3, 1))
+    q = link(bpy.data.objects.new('f', None), p, (-.16, -.12, .1)); loft([(-.08, .66, .66), (.04, .62, .62), (.16, .4, .4), (.2, .12, .12)], lac('#2c5a86'), q, seg=32); tube(ringpts(.65, .65, 0, n=32), .07, bronze(BRONZE_L), q, 8, True); ball(.15, bronze(BRONZE_L), q, (0, 0, .2), (1, 1, .8))
+    for j in range(8): a = j * math.pi / 4; ball(.05, bronze(BRONZE_L), q, (.4 * math.cos(a), .4 * math.sin(a), .17), seg=8)
+
+
+def pursue_i():
+    """A spear at the run, and the dust of the feet behind it: after them."""
+    p = flat((-10, 12, 0)); st = mat('#c9d3dc', .25, .3, .08, 6); q = link(bpy.data.objects.new('s', None), p, (.06, .12, .16), (0, 0, -52))
+    rod((0, -1.02, 0), (0, .52, 0), .06, plain('#b07a42'), q); mesh([(-.19, .5, 0), (0, .5, .09), (.19, .5, 0), (0, 1.08, 0), (0, .5, -.07)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, q, smooth=False); ball(.09, bronze(BRONZE_L), q, (0, .48, 0), (1, 1.4, 1))
+    v, f = [], []
+    for i in range(12):
+        for j in range(5): t = i / 11; v.append((-.02 - t * .62, .42 - (j - 2) * .1 * (1 - t * .5) - .05 * math.sin(t * 7), .05 + .07 * math.sin(t * 8)))
+    for i in range(11):
+        for j in range(4): f.append((i * 5 + j, i * 5 + 1 + j, i * 5 + 6 + j, i * 5 + 5 + j))
+    mesh(v, f, mat('#b02414', .8, 0, .15, 6), q)
+    for x, y, k in ((-.72, -.66, 1.), (-.18, -.82, .9), (.34, -.62, 1.)): # footprints
+        c = plain('#d9b98a', .9); z = link(bpy.data.objects.new('z', None), p, (x, y, -.05), (0, 0, -62)); z.scale = (k,) * 3; ball(.15, c, z, (0, .12, 0), (.8, 1.25, .4), seg=12); ball(.11, c, z, (0, -.17, 0), (.85, 1.1, .4), seg=10)
+        for t in range(4): ball(.045, c, z, (-.1 + t * .065, .33 - abs(t - 1.2) * .025, 0), (1, 1, .6), seg=7)
+
+
 # name: (model, units across the cell, height of the ground in the cell)
 ICONS = {'food': (food, 1.8, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 2.35, .5), 'build': (build_i, 2.0, .5),
-         'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'turn': (turn_i, 2.3, .5), 'foe1': (lambda: foe_i(1), 2.7, .5), 'foe2': (lambda: foe_i(2), 2.5, .5), 'foe3': (lambda: foe_i(3), 2.4, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5)}
+         'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'turn': (turn_i, 2.3, .5), 'foe1': (lambda: foe_i(1), 2.7, .5), 'foe2': (lambda: foe_i(2), 2.5, .5), 'foe3': (lambda: foe_i(3), 2.4, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5),
+         'bell': (bell_i, 2.15, .52), 'inside': (lambda: door_i(1), 2.35, .5), 'out': (lambda: door_i(-1), 2.35, .5), 'hold': (hold_i, 2.4, .48), 'pursue': (pursue_i, 2.3, .5)}
 
 
 def icon(n):

@@ -1,5 +1,6 @@
 [
  {
+  "id": "khatoli",
   "nr": 1,
   "title": "Khatoli",
   "when": "Khatoli, on the border of Haraoti, 1517",
@@ -28,12 +29,13 @@
   ],
   "unsure": [
    "The year is usually given as 1517, but one page we read says 1518.",
-   "Where exactly Khatoli lay is told in different ways: on the border of Haraoti, or near Gwalior.",
-   "Wikipedia has no page of its own for this battle, so its page on Rana Sanga was used.",
+   "Where exactly Khatoli lay is disputed: there is one village of this name by Lakheri, one by the Parbati in Kota, and another account points to Gwalior. The land shown is the one by Lakheri.",
+   "We could not open a page of Wikipedia on this battle alone, so its page on Rana Sanga was used.",
    "Everything about the course of the fight comes from the side of Mewar or from much later books."
   ]
  },
  {
+  "id": "dholpur",
   "nr": 2,
   "title": "Dholpur",
   "when": "Dholpur, 1518 or 1519",
@@ -66,6 +68,7 @@
   ]
  },
  {
+  "id": "gagron",
   "nr": 3,
   "title": "Gagron",
   "when": "Gagron in Malwa, 1519",
@@ -92,14 +95,17 @@
    "https://archive.org/download/in.ernet.dli.2015.533858/2015.533858.history-of_djvu.txt",
    "https://archive.org/download/in.ernet.dli.2015.529161/2015.529161.local-muhammadan_djvu.txt",
    "https://www.gutenberg.org/ebooks/44608.txt.utf-8",
-   "https://archive.org/download/maharanasangahin00sardrich/maharanasangahin00sardrich_djvu.txt"
+   "https://archive.org/download/maharanasangahin00sardrich/maharanasangahin00sardrich_djvu.txt",
+   "https://whc.unesco.org/uploads/nominations/247rev.pdf"
   ],
   "unsure": [
    "How long Mahmud stayed at Chittor is given as three months in some books and six in others.",
-   "The son as a hostage stands in Sarda’s book of 1918, and on Wikipedia, but not in the translations of Ferishta, Babur or the history of Gujarat that we read."
+   "The son as a hostage stands in Sarda’s book of 1918, and on Wikipedia, but not in the translations of Ferishta, Babur or the history of Gujarat that we read.",
+   "Where near Gagron the battle was is not told. The file for UNESCO says that Mahmud first beat and killed the commander Bhim Karan; Sarda and Ferishta do not have this."
   ]
  },
  {
+  "id": "bayana",
   "nr": 4,
   "title": "Bayana",
   "when": "Bayana, south-west of Agra, February 1527",
@@ -127,7 +133,8 @@
    "https://www.gutenberg.org/ebooks/44608.txt.utf-8",
    "https://archive.org/download/maharanasangahin00sardrich/maharanasangahin00sardrich_djvu.txt",
    "https://archive.org/download/annalsantiquitie01jame/annalsantiquitie01jame_djvu.txt",
-   "https://www.historyofwar.org/articles/battles_khanua.html"
+   "https://www.historyofwar.org/articles/battles_khanua.html",
+   "https://archive.org/details/in.gov.ignca.85073"
   ],
   "unsure": [
    "Whether the fort itself fell to Sanga is not clear: Wikipedia and Sarda say that he took it, Tod that he gave up the siege, and Babur says only that he called the garrison to join him.",
@@ -135,6 +142,7 @@
   ]
  },
  {
+  "id": "khanwa",
   "nr": 5,
   "title": "Khanwa",
   "when": "Khanwa, west of Agra, 16 or 17 March 1527",
@@ -163,11 +171,12 @@
    "https://www.gutenberg.org/ebooks/44608.txt.utf-8",
    "https://www.historyofwar.org/articles/battles_khanua.html",
    "https://archive.org/download/maharanasangahin00sardrich/maharanasangahin00sardrich_djvu.txt",
-   "https://archive.org/download/annalsantiquitie01jame/annalsantiquitie01jame_djvu.txt"
+   "https://archive.org/download/annalsantiquitie01jame/annalsantiquitie01jame_djvu.txt",
+   "https://archive.org/details/in.gov.ignca.85073"
   ],
   "unsure": [
    "Sanga was hit by an arrow in some books and by a bullet in others.",
-   "The day is given as 16 March in most books and as 17 March in the translation of Babur’s memoirs.",
+   "The day is given as 16 March in most books and as 17 March in the translation of Babur’s memoirs. Babur names a Saturday, and that was the 16th; Cunningham explains the slip.",
    "The numbers of both armies are far apart in the sources, so the text gives none.",
    "When and where Sanga died is uncertain: January or spring 1528, at Kalpi or at Baswa; the poisoning is only reported.",
    "That he had won eighteen great battles is the count of the annals of Mewar."
