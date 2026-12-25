@@ -82,6 +82,16 @@ It lasts a little over four minutes.
 
 **Not happy with:** there are no guns on camels, for they have no picture. The palace on the dam is missing too. On Hard the good way wins every time; it may be a little easy there. In all four battles the Peshwa now sees very far, so that you can always watch the enemy, and he does not run after anybody by himself.
 
+### The drawings of the stories
+
+`docs/writing/drawings.json`: 22 legends, 81 chapters, 533 paragraphs, and for each one ink drawing with `see`, `who`, `far` and `like`. `node tools/tests/drawings.mjs` compares every word with the stories and finds no fault.
+
+- For Maharana Pratap, Samrat Ashoka, King Porus, Prithviraj Chauhan, Samrat Samudragupta, Pulakeshin II and Rani Naiki Devi the words are those of the game (`js/missions`); for the others those of `docs/writing`. The field `from` says which. Our older texts for Prithviraj Chauhan are not the ones in the game and were not used.
+- **Old pictures (`like`):** 380 drawings name one. "Catalogue" means that we read the entry of the museum or a page about it. "From memory" means that nobody has checked it yet: do that before you draw. 153 say honestly that we know none.
+- We have not looked at the pictures themselves, only at their entries. Whether a photograph of a picture may be used must be asked for each museum.
+- **Hard passages:** where the text tells of death by fire, killed people or a dying hero, the drawing shows the moment before, an empty saddle or the people who stay behind. Travelling monks, teachers of faith and gods are not shown.
+- **Not happy with:** nearly all faces before 1550 are guessed. Many small people (a cook, a farmer, a mason) are our idea to carry a paragraph that only explains; they are marked as guessed or have no name.
+
 ## Sixth list: whole legends (25 December 2026)
 
 **Respect in every name:** every text in docs/writing now gives people their title ("Rani Durgavati", "Peshwa Bajirao", "Maharaja Chhatrasal"). Some stories are 1 to 7 words longer than our own limit because of it.
