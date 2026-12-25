@@ -318,7 +318,7 @@ def pose(M, anim, i, n, d):
     if r:
         k = -h['pitch'] * (.8 if anim != 'die' else .5); hip = Vector((0, 0, .605 * SCALE)); m = b.tr.matrix_world.copy(); m.translation.z += 0
         S = m @ Matrix.Translation(Vector(seat) + Vector((r['sx'], 0, r['sz'])) + hip) @ Matrix.Rotation(R(k), 4, 'Y') @ Matrix.Rotation(R(-h['roll'] * .6), 4, 'X') @ Matrix.Translation(-hip)
-        if r['rein'] != 1 or who == 'rajput': q = r['pull']; key = 'oR' if r['rein'] == 2 else 'oL'; r[key] = tuple(r[key][a] + q[a] for a in range(3))
+        if r['rein'] != 1 or who in ('rajput', 'shivajirides'): q = r['pull']; key = 'oR' if r['rein'] == 2 else 'oL'; r[key] = tuple(r[key][a] + q[a] for a in range(3))
         r = dict(r, hL=(56, 38), hR=(56, 38), kL=78, kR=78); apply(J, r, d, 'idle', 0, item, seat=S); T, W = legs_of(r, -k); sit_astride(J, T, W)
         if who in M.STIRRUPS: M.stirrups(J)
         M.rein(J, {0: None, 1: 'rest', 2: 'handR'}[r['rein']])

@@ -36,12 +36,15 @@ class Mounted:
             else:
                 b.cloth(-.31, .30, 11, horse.quilt, .010, .12); b.cloth(-.26, .25, 8, horse.leopard if who in GREEKS else horse.riding_cloth, .026, .12, fringe=(DYE['turmeric'], DYE['madder']))
                 b.collar(.385, .80, -48, .050, horse.strap_red, DYE['madder'], DYE['teal']); b.crupper(-.22, DYE['madder'], DYE['teal'])
-            arms = {'rajput': ('swordsman', 'sword'), 'ghuridarcher': ('archer', 'bow'), 'prithviraj': ('archer', 'bow')}.get(who, ('spearman', 'spear'))
+            arms = {'rajput': ('swordsman', 'sword'), 'shivajirides': ('swordsman', 'sword'), 'ghuridarcher': ('archer', 'bow'), 'prithviraj': ('archer', 'bow')}.get(who, ('spearman', 'spear'))
             self.riders = [(soldier(arms[0], True), arms[1], (.02, 0, 1.262 - (HIPZ - .03) * SCALE), (-.15, -.80))]
         elif kind == 'elephant':
             b = elephant.Beast('elephant', '#7a7168'); self.beasts = [(b, (0, 0))]
             b.trappings(); self.sits = (WIDE, NECK)
-            if who != 'warelephant': self.riders = [(soldier('spearman', True), 'spear', (-.14, 0, 1.38), (-.50, -1.22)), (soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12))]
+            if who == 'naiki':      # driver, the queen behind her son, one archer at the back
+                self.riders = [(soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12)), (soldier('archer', True), 'bow', (-.50, .13, FLOOR + .05), (-.85, -1.12)), (soldier('queen', True), 'queen', (-.10, -.05, FLOOR + .04), None), (soldier('boyking', True), 'boy', (.14, .07, FLOOR + .21), None)]
+                veil(self.riders[2][0]); self.sits = (NECK, {}, {}, {}); self.extra = (tower(), Vector((-.20, 0, FLOOR)), None, (0, 0, 0))
+            elif who != 'warelephant': self.riders = [(soldier('spearman', True), 'spear', (-.14, 0, 1.38), (-.50, -1.22)), (soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12))]
             else:      # driver and two archers behind a parapet
                 self.riders = [(soldier('villager', True), '', (.47, 0, 1.22), (.85, -1.12)), (soldier('archer', True), 'bow', (.02, .02, FLOOR), (-.10, -1.40)), (soldier('archer', True), 'bow', (-.44, -.02, FLOOR), (-.85, -1.12))]
                 self.sits = (NECK, {}, {}); self.extra = (tower(), Vector((-.20, 0, FLOOR)), Vector((-1.45, .10, .12)), (8, -24, 30))
@@ -268,6 +271,19 @@ def tower():
     for y in (-Y - .02, Y + .02): B.tube(fine([(0, y, .02), (0, y * 1.35, -.20), (0, y * 1.45, -.46)], 6), .020, D['leather'], 6)
     K.make(CLOTH, j); B.make(TIMBER, j)
     return j
+
+
+def veil(J):
+    """A long pale cloth over the queen's hair and shoulders, bordered with gold; one end lies across the breast."""
+    ivory, edge_ = '#e2d3b0', edged(weave('dot', 16, .050, '#e2d3b0', GLD), (.014, GLD), (.012, TEAM), (.008, GLD)); hd, sp = J['head'], J['spine']
+    q = spline([(.128, .004, .004, 4), (.123, .044, .038, 16), (.106, .078, .062, 30), (.074, .096, .074, 46), (.034, .110, .080, 58), (0, .117, .082, 62), (-.040, .110, .086, 60), (-.080, .106, .096, 54), (-.118, .112, .118, 48)], 4); na = 56; v, c = [], []
+    for i, (z, rx, ry, a0) in enumerate(q):
+        for k in range(na + 1):
+            u = k / na; a = R(a0 + (360 - 2 * a0) * u); w = math.sin(a * 9 + z * 20) * min(1, max(0, .09 - z) * 6); g = 1 + .035 * w; e = min(u, 1 - u) * (360 - 2 * a0) / 57.3 * rx
+            v.append((-.036 + rx * g * math.cos(a) + .010 * (e < .006), ry * g * math.sin(a), z)); c.append(C(GLD) * 1.05 if e < .011 and i > 2 else C(TEAM) if e < .019 and i > 2 else C(ivory) * (1 - .30 * max(0, -w)))
+    f = [(i * (na + 1) + k, i * (na + 1) + k + 1, (i + 1) * (na + 1) + k + 1, (i + 1) * (na + 1) + k) for i in range(len(q) - 1) for k in range(na)]; mesh(v, f, mat('#ffffff', .9, vcol=True), hd, cols=c)
+    dyed([(.285, .034, .078, -.040), (.235, .034, .126, -.070), (.12, .034, .142, -.100), (-.04, .034, .150, -.120), (-.16, .034, .160, -.135)], edge_, sp, n=7, amp=.12, dark=.45, seg=60)
+    ribbon([on(a, z, .022) for a, z in ((112, .262), (72, .262), (42, .225), (12, .165), (-22, .105), (-58, .045), (-96, .010))], .080, lambda x, d: C(GLD) if x < .12 or x > .88 else C(TEAM) if x < .20 or x > .80 else C(ivory), sp, .010, 3, nx=15)
 
 
 def parasol():
