@@ -366,7 +366,6 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:1 python3 tools/blender/pavilion.py render-out/start3 far:land,city,road
 CAST=/tmp/gatecast_18 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 108-113
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b_test 36
-AZ=-25 TAG=_front W=600 SAMPLES=100 DIST=.92 Z=1.655 python3 tools/blender/portrait.py test render-out/portrait_draft1 pratap cover
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.752,.85,.64,.75 python3 tools/blender/pavilion.py render-out/start3 lamps:frame,cloth,lamp,table
 python3 tools/blender/grow.py render-out/moss/wild range_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild stable_a4_fall
