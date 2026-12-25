@@ -135,3 +135,4 @@ mkdir -p render-out/towermen && for d in 0 1 2 3; do python3 tools/blender/tower
 mkdir -p render-out/towermen && for d in 4 5 6 7; do python3 tools/blender/tower_men.py render-out/towermen men:3:$d || exit 1; done
 python3 tools/blender/rise.py render-out/rise3b gate_x_a2
 python3 tools/blender/rise.py render-out/rise3b gate_y_a2
+CAST=/tmp/introflag6 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 6-11
