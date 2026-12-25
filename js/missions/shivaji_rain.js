@@ -185,7 +185,7 @@ export const chakan = {
   storm: wet,
 
   judge(g) {
-    const T = g.task, F = hero(g, 'firangoji', 'Firangoji'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time), rain = wet(g) > 0.5; T.at = g.time; g.players[0].popCap = 60;
+    const T = g.task, F = hero(g, 'firangoji', 'Firangoji Narsala'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time), rain = wet(g) > 0.5; T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They have three heavy guns. When it rains, no gun can fire, neither theirs nor yours. Use that time.'); }
     if (T.wet !== rain) { const first = T.wet === -1; T.wet = rain; if (!first) say(g, rain ? 'Rain! Their powder is wet, and so is yours. The guns are silent.' : 'The rain stops. They are drying their powder.', !rain); }
     if (rain) { for (const u of [...us, ...foes]) if (['matchlockman', 'siegegun'].includes(u.type)) u.cooldown = Math.max(u.cooldown, 1.6); for (const u of us) if (g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.02 * dt); }
@@ -236,12 +236,12 @@ export const chakan = {
     const T = g.task, F = mine(g, 0, 'firangoji')[0], us = soldiers(g, 0).length, least = Math.ceil(T.n / 4), out = [{ text: `Hold Chakan: day ${Math.min(53, 1 + Math.floor(g.time / END * 53))} of 53`, bar: Math.min(1, g.time / END) }];
     if (T.blown) out.push('The tower is gone: hold the gap'); else if (T.told && T.dig > 0) out.push({ text: T.meet > 1 ? 'You are digging against them' : 'They are digging towards the north-eastern tower', bar: T.meet > 1 ? T.meet / 20 : T.dig, bad: T.meet <= 1 });
     if (T.inner) out.push(T.inner === 'up' ? 'The second wall stands' : { text: 'Building the second wall', bar: (T.work || 0) / 16 });
-    out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. With fewer than ${least} you lose the fort`, { text: `Keep Firangoji alive${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
+    out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. With fewer than ${least} you lose the fort`, { text: `Keep Firangoji Narsala alive${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
   },
 
   truth: '<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army from 23 June to 14 August. Then a mine tore a gap in the wall. The fight in the gap lasted two days, and Firangoji gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286. How the garrison fared is told differently: most of them are said to have been killed in the storm. Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined. Digging against the mine and the second wall are ours, taken from other sieges of those centuries. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up.',
   ending(g) {
     if (g.over === 'victory') return ['Fifty-three days', `You march out with ${soldiers(g, 0).length} men. The small fort has cost the Khan ${g.stats[1].lost} soldiers, and his officers shake their heads.`];
-    return { heart: ['Chakan is lost', 'They stand in the middle of the fort, and nobody is left to drive them out.'], spent: ['The wall is empty', 'You have more wall than men. You send a messenger to say that you give up the fort.'] }[g.task.end] || ['Firangoji has fallen', 'His men lay down their arms beside him.'];
+    return { heart: ['Chakan is lost', 'They stand in the middle of the fort, and nobody is left to drive them out.'], spent: ['The wall is empty', 'You have more wall than men. You send a messenger to say that you give up the fort.'] }[g.task.end] || ['Firangoji Narsala has fallen', 'His men lay down their arms beside him.'];
   },
 };

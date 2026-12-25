@@ -4,12 +4,12 @@
   "nr": 1,
   "title": "Two Roads",
   "when": "Vengi and Maski, about 1021",
-  "story": "You are <b>Rajendra</b>, king of the Cholas, and your father’s empire is yours to keep. In Vengi, on the eastern coast, your sister’s son should be king, but his half brother has taken the land. Behind the half brother stands Jayasimha of the Chalukyas, who has also crossed the river in the west. So there are two enemies and two roads. Your general Araiyan Rajarajan will take one of them. You take the other. Between you waits one reserve, and it can only go one way at a time.",
+  "story": "You are <b>Rajendra Chola</b>, king of the Cholas, and your father’s empire is yours to keep. In Vengi, on the eastern coast, your sister’s son should be king, but his half brother has taken the land. Behind the half brother stands Jayasimha of the Chalukyas, who has also crossed the river in the west. So there are two enemies and two roads. Your general Araiyan Rajarajan will take one of them. You take the other. Between you waits one reserve, and it can only go one way at a time.",
   "hint": "Hold the river with few men, send your spare troops to Vengi first, and bring them back in time.",
   "goals": [
    "Put your nephew on the throne of Vengi",
    "Drive Jayasimha back over the river",
-   "Keep Rajendra alive"
+   "Keep Rajendra Chola alive"
   ],
   "messages": [
    "Two messengers at once, one from the east and one from the west.",
@@ -21,7 +21,7 @@
   ],
   "won": "Your nephew is king in Vengi, and Jayasimha is back beyond the river. Neither road needs you today.",
   "lost": "One of the two roads is lost, and the other is no use without it. Move the reserve sooner.",
-  "truth": "<b>What happened at Maski:</b> Rajendra’s inscriptions say that Jayasimha turned his back and fled. Jayasimha’s side tells it differently. Historians think that the Cholas were proud with their words: their army came no farther, and the river Tungabhadra stayed the border. In Vengi it went better for them. The nephew, Rajaraja Narendra, was made king with their help. He had to fight for that throne again later. Numbers of soldiers as high as nine hundred thousand stand in some books. Nobody could have fed so many.",
+  "truth": "<b>What happened at Maski:</b> Rajendra Chola’s inscriptions say that Jayasimha turned his back and fled. Jayasimha’s side tells it differently. Historians think that the Cholas were proud with their words: their army came no farther, and the river Tungabhadra stayed the border. In Vengi it went better for them. The nephew, Rajaraja Chola Narendra, was made king with their help. He had to fight for that throne again later. Numbers of soldiers as high as nine hundred thousand stand in some books. Nobody could have fed so many.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rajendra_I",
    "https://en.wikipedia.org/wiki/Jayasimha_II_(Western_Chalukya_dynasty)",
@@ -39,7 +39,7 @@
   "nr": 2,
   "title": "A Jar of Water",
   "when": "From the Godavari to the Ganges, about 1022",
-  "story": "King Rajendra wants water from the Ganges for his new city. That is the order, and it sounds small. But the river lies more than a thousand kilometres to the north, and between you and it lie forests, rivers and the lands of many kings. You are his general. The king waits by the Godavari. You cannot conquer everything on the way, and you need not. Keep your column together, find food without emptying the villages, and bring one jar home.",
+  "story": "Rajendra Chola wants water from the Ganges for his new city. That is the order, and it sounds small. But the river lies more than a thousand kilometres to the north, and between you and it lie forests, rivers and the lands of many kings. You are his general. The king waits by the Godavari. You cannot conquer everything on the way, and you need not. Keep your column together, find food without emptying the villages, and bring one jar home.",
   "hint": "Go round every army that you need not fight, and guard your carts more closely than your honour.",
   "goals": [
    "Reach the Ganges and fill the jar",
@@ -57,7 +57,7 @@
   ],
   "won": "One jar of water stands before the king. He asks about the river, and then he asks how many men came back.",
   "lost": "The column is broken, and the jar lies somewhere on the road. Next time fight less and walk more.",
-  "truth": "<b>What happened on the way to the Ganges:</b> the army marched through Odisha and Bengal, and Rajendra’s inscription names one beaten king after another, among them Mahipala of Bengal. The copper plates of Thiruvalangadu say that beaten kings had to carry the jars of river water on their heads. In Bengal it was a raid: the Cholas did not stay. For the villages on the road it was a bad year either way. Rajendra himself went as far as the Godavari and met his generals there. He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram. Its great temple still stands.",
+  "truth": "<b>What happened on the way to the Ganges:</b> the army marched through Odisha and Bengal, and Rajendra Chola’s inscription names one beaten king after another, among them Mahipala of Bengal. The copper plates of Thiruvalangadu say that beaten kings had to carry the jars of river water on their heads. In Bengal it was a raid: the Cholas did not stay. For the villages on the road it was a bad year either way. Rajendra Chola himself went as far as the Godavari and met his generals there. He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram. Its great temple still stands.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chola_Expedition_of_the_Ganges",
    "https://en.wikipedia.org/wiki/Rajendra_I",
@@ -76,7 +76,7 @@
   "nr": 3,
   "title": "The War Gate",
   "when": "Palembang on Sumatra, 1025",
-  "story": "For a long time the Cholas and the kings of Srivijaya were friends. A king of Srivijaya even paid for a monastery on the Chola coast. Now you lead the ships of Rajendra against his heir, King Sangrama. Nobody has attacked you. You are the one who attacks. His fleet guards the strait in the north, where every ship from India comes in. You will not come that way. Sail down the far side of Sumatra with the wind, and be in his harbour before his ships hear of you.",
+  "story": "For a long time the Cholas and the kings of Srivijaya were friends. A king of Srivijaya even paid for a monastery on the Chola coast. Now you lead the ships of Rajendra Chola against his heir, King Sangrama. Nobody has attacked you. You are the one who attacks. His fleet guards the strait in the north, where every ship from India comes in. You will not come that way. Sail down the far side of Sumatra with the wind, and be in his harbour before his ships hear of you.",
   "hint": "Sail round by the south where nobody watches, take the gate of the palace, and leave before the fleet returns.",
   "goals": [
    "Reach Palembang unseen",
@@ -94,7 +94,7 @@
   ],
   "won": "The war gate lies in your ship. Behind you a city counts what it has lost, and it had done you no harm.",
   "lost": "The northern fleet has closed the river, and your ships lie inside. Come unseen, and do not stay.",
-  "truth": "<b>What happened in 1025:</b> an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him. Why Rajendra did it nobody knows for certain. Trade with China may have been the reason, or pride. The cities were plundered. In the game you spare the monasteries; the real soldiers, it is said, did not. The Cholas held nothing there for long. Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours. No source that we know says that Rajendra sailed with his ships.",
+  "truth": "<b>What happened in 1025:</b> an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him. Why Rajendra Chola did it nobody knows for certain. Trade with China may have been the reason, or pride. The cities were plundered. In the game you spare the monasteries; the real soldiers, it is said, did not. The Cholas held nothing there for long. Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours. No source that we know says that the king sailed with his ships.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya",
    "https://en.wikipedia.org/wiki/Srivijaya",

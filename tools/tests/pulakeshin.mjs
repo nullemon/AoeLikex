@@ -10,10 +10,17 @@ import * as two from './hammir_play.mjs';
 import * as three from './sanga_play.mjs';
 import * as bibi from '../../js/missions/chandbibi.js';
 import * as four from './chandbibi_play.mjs';
+import * as durgavati from '../../js/missions/durgavati.js';
+import * as five from './durgavati_play.mjs';
+import * as bajirao from '../../js/missions/bajirao.js';
+import * as six from './bajirao_play.mjs';
 import { freeze, thaw } from '../../js/save.js';
 Object.assign(GOOD, two.GOOD); Object.assign(BAD, two.BAD); Object.assign(PLAY, two.PLAY);
 Object.assign(GOOD, three.GOOD); Object.assign(BAD, three.BAD); Object.assign(PLAY, three.PLAY);
 Object.assign(GOOD, four.GOOD); Object.assign(BAD, four.BAD); Object.assign(PLAY, four.PLAY);
+for (const m of [five, six]) { Object.assign(GOOD, m.GOOD); Object.assign(BAD, m.BAD); Object.assign(PLAY, m.PLAY); }
+for (const id in bajirao) if (bajirao[id] && bajirao[id].setup) MISSIONS[id] ||= { id, title: id, ...bajirao[id] };
+for (const id in durgavati) if (durgavati[id] && durgavati[id].setup) MISSIONS[id] ||= { id, title: id, ...durgavati[id] };
 for (const id in hammir) if (hammir[id] && hammir[id].setup) MISSIONS[id] ||= { id, title: id, ...hammir[id] };
 for (const id in sanga) if (sanga[id] && sanga[id].setup) MISSIONS[id] ||= { id, title: id, ...sanga[id] };
 for (const id in bibi) if (bibi[id] && bibi[id].setup) MISSIONS[id] ||= { id, title: id, ...bibi[id] };
