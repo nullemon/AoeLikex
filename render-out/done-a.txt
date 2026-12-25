@@ -318,3 +318,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees teak_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:3
 mkdir -p render-out/mends1/full && export CAST=$(mktemp -d) && python3 tools/blender/opening_village.py light . && cp tools/film/village_light.npz render-out/mends1/full/ && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/mends1/full 95
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:7
