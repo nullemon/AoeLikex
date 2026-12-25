@@ -268,6 +268,37 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'You, with your son Mularaja beside you. Whoever can see him fights better. If the elephant is driven off, all is lost.',
   },
+  // Peshwa Bajirao and those who ride with and against him: js/missions/bajirao.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
+  bajirao: {
+    name: 'Peshwa Bajirao', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 4.2, los: 10, pop: 1, hero: true, flees: 0.05,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
+    desc: 'You, first minister of the Marathas. He sleeps in the saddle and eats raw millet from his hand. If he must leave the field, all is lost.',
+  },
+  malharrao: {
+    name: 'Malhar Rao Holkar', art: 'horseman', hp: 520, atk: 16, armor: 2, range: 0.7, cooldown: 1.4, speed: 4.0, los: 9, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
+    desc: 'Captain of the Marathas. He began as a shepherd’s son, and nobody watches a road better.',
+  },
+  ranojishinde: {
+    name: 'Ranoji Shinde', art: 'horseman', hp: 520, atk: 16, armor: 2, range: 0.7, cooldown: 1.4, speed: 4.0, los: 9, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
+    desc: 'Captain of the Marathas. The Peshwa trusts him with the places that must not be lost.',
+  },
+  nizam: {
+    name: 'The Nizam', art: 'warelephant', hp: 1000, atk: 16, armor: 4, range: 5.5, cooldown: 1.5, speed: 1.8, los: 9, pop: 3, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'Nizam Asaf Jah of the Deccan, the most careful general of the empire. With his guns around him nobody can touch him.',
+  },
+  nizamhorse: {
+    name: 'Horseman of the Nizam', art: 'savar', hp: 125, atk: 12, armor: 3, range: 0.7, cooldown: 1.5, speed: 3.2, los: 7, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Heavy horse of the Deccan. Stronger than a Maratha rider, but slower, and always thirsty.',
+  },
+  watercarrier: {
+    name: 'Water Carrier', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 1.7, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+    desc: 'Carries water in a leather bag for the whole camp. Nobody harms him; without his guards he turns back.',
+  },
   // Rani Durgavati and those who fight with and against her: js/missions/durgavati.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
   durgavati: {
     name: 'Rani Durgavati', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.4, speed: 2.4, los: 10, pop: 3, hero: true, flees: 0.05, // led away, never struck down

@@ -50,6 +50,9 @@ export const CAMPAIGNS = [
     { id: 'dewair', title: 'Dewair', place: 'Rajasthan', year: 'autumn 1582' },
     { id: 'lasthunt', title: 'The Last Hunt', place: 'Rajasthan', year: '1584 to 1586' },
   ] },
+  { id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:marathahorse', chapters: [
+    { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
+  ] },
 ];
 // Not in the menu yet: shown only at the address ?shivaji, until Purandar and Pratapgad both stand and Shivaji, the Mavala and the Maratha horseman have figures of their own.
 if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:swordsman', chapters: [

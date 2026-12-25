@@ -10,6 +10,24 @@
 
 The tables in the sixth list below are from before these changes.
 
+### Peshwa Bajirao 1: Palkhed
+
+**The idea:** an army without water needs no battle. Ride near before the Nizam and he hurries, so his cannon stay behind; ride far before him and they keep up. Then, for three minutes, let no man with a water bag come home.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| Lure him, then a troop at each water place (good) | 5 of 5 | 5 of 6 | 4 of 6 |
+| Ride too far ahead, he turns to the river | 0 of 3 | 0 of 3 | 0 of 3 |
+| Attack his army at once | 0 of 2 | 0 of 2 | 0 of 2 |
+| Everybody at one ford | 0 of 2 | 0 of 2 | 0 of 2 |
+| Do nothing | 0 of 2 | 0 of 2 | 0 of 2 |
+
+It lasts about four and a half minutes. Saving in the middle, `campaign.mjs`, `land.mjs palkhed` and the browser are well.
+
+**Invented:** the two wells and two fords as the four water places, the numbers of men, the parties with water bags, and that the captains Malhar Rao Holkar and Ranoji Shinde arrive when the Nizam pitches his tents. The long ride through Berar, Khandesh and Gujarat is only told; here you ride its last hour.
+
+**Not happy with:** all Maratha riders look alike (no pictures of their own yet). The Nizam's cannon move by themselves, without oxen before them: the engine has no team for a gun.
+
 ## Sixth list: whole legends (25 December 2026)
 
 **Respect in every name:** every text in docs/writing now gives people their title ("Rani Durgavati", "Peshwa Bajirao", "Maharaja Chhatrasal"). Some stories are 1 to 7 words longer than our own limit because of it.
