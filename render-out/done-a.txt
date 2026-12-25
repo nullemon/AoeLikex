@@ -499,3 +499,4 @@ mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/ma
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:72-95/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow stable_a4
 python3 tools/blender/grow.py render-out/moss/grow gate_x
+mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:7
