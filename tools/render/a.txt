@@ -412,7 +412,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:6
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:6
