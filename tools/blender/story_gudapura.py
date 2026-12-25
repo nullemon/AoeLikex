@@ -128,7 +128,7 @@ def g3_wall(res):
     for k in range(n): X = x + w * (-.46 + .92 * k / (n - 1)); b.form([(X - w * .044, y - h * .97), (X - w * .044, y - h * 1.05), (X, y - h * 1.10), (X + w * .044, y - h * 1.05), (X + w * .044, y - h * .97)], MUD[0], .06, .04, .34, line=.010)
     for k in range(34):      # what the siege left in the mud: dents, and arrows, whole ones and broken ones
         a, c = g.uniform(-7.8, 7.8), g.uniform(-.2, 1.7)
-        if abs(a - 3.4) < 1.9: continue
+        if abs(a - 3.4) < 1.9 or -1.2 < a < 1.9 or a > 4.7 or abs(a + 5.1) < .8: continue      # none behind a head: it would look as if it had hit her
         if k % 3 == 2: b.blob(a * s, c * s, g.uniform(.06, .10) * s, '#8a5c34', -.05, z=.24, line=.0); continue
         t = g.uniform(-2.75, -2.05); L = g.uniform(.42, .56) * s if k % 3 == 0 else g.uniform(.16, .26) * s; X, Y = a * s, c * s; e = (X + L * math.cos(t), Y + L * math.sin(t)); b.cord([(X, Y), e], .036 * s, '#5e3a1c', .04, z=.32, sub=0, line=.006); u, v = math.cos(t), math.sin(t)
         if k % 3 == 0: [b.form([(e[0] - u * .17 * s, e[1] - v * .17 * s), (e[0] - u * .13 * s - w_ * v * .065 * s, e[1] - v * .13 * s + w_ * u * .065 * s), (e[0] + u * .03 * s - w_ * v * .065 * s, e[1] + v * .03 * s + w_ * u * .065 * s), e], '#efe4cc' if k % 2 else '#b03a24', .03, .02, .36, line=.006) for w_ in (-1, 1)]
