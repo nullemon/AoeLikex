@@ -137,3 +137,4 @@ python3 tools/blender/rise.py render-out/rise3b gate_x_a2
 python3 tools/blender/rise.py render-out/rise3b gate_y_a2
 CAST=/tmp/introflag6 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 6-11
 python3 tools/blender/rise.py render-out/rise3b town_a3
+python3 tools/blender/pixel_art.py render-out/r horseman:1
