@@ -442,3 +442,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw
 mkdir -p render-out/fortworks && for w in malik4 malik5; do python3 tools/blender/fortworks.py render-out/fortworks $w > render-out/fortworks/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:3
+for w in kadambavasa jhala bhamashah jaimal; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
