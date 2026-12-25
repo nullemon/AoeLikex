@@ -128,3 +128,4 @@ python3 tools/blender/rise.py render-out/rise3b gate_y
 SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve lintel,lintels,lintelp,lintelps
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:2,march:4
 mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_2 whole
+mkdir -p render-out/beasts/draft/goat_a && SAMPLES=8 DIRS=1,0,7,3  FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_a goat_a
