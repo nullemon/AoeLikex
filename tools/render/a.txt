@@ -301,6 +301,9 @@ REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_x_a3
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:4
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:3
+for w in tanaji suryaji hakimkhan ramshah jhala; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+for w in bajirao malharrao ranojishinde suhail alexander; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+for w in mahmudkhalji babur humayun murad rahim; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:5
