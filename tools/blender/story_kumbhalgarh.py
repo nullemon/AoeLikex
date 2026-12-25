@@ -130,7 +130,7 @@ def k3_sky(res):
 
 
 def k3_ridge(res):
-    z = 8.4; b = full(z, res, 23, -3.6, 3.0); s = 1 + z / D; r = horizon('kumbhalgarh_3', 2.2); f = crest(z, r, 0.); halls(b, 3.55 * s, f(3.55 * s) + .04, 1.0 * s, .0, 2, ('#3c4668', '#4a5578', '#343e5e')); b.crag(f, b.x0, b.x1, 2.7 * s, .44, NHILL, 25, thick=.10, step=.03, scrub=(.36, NWOOD))
+    z = 8.4; b = full(z, res, 23, -3.6, 3.0); s = 1 + z / D; r0 = horizon('kumbhalgarh_3', 2.2); r = lambda x: sum(r0(x + q) for q in np.linspace(-.5, .5, 9)) / 9; f = crest(z, r, 0.); halls(b, 3.55 * s, f(3.55 * s) + .04, 1.0 * s, .0, 2, ('#3c4668', '#4a5578', '#343e5e')); b.crag(f, b.x0, b.x1, 2.7 * s, .44, NHILL, 25, thick=.10, step=.03, scrub=(.36, NWOOD))
     w = lambda x: f(x) + (.30 + .12 * math.sin(x)) * s; st = ('#8d8698', '#5d5a74', '#1a1c30'); rampart(b, w, -1.2 * s, 7.9 * s, .42 * s, .36, .17 * s, st); [bastion(b, x * s, w(x * s) + .14 * s, .38 * s, .74 * s, .40, st) for x in (-.9, .7, 2.3, 4.0, 5.7, 7.2)]
     for x in (.7, 2.3, 4.0, 5.7, 7.2): X, Y = x * s, w(x * s) - .64 * s; b.blob(X, Y - .10, .10, '#ff8a1c', .05, .15, z=.80, line=0, gold=0); b.blob(X, Y - .07, .055, '#ffe07a', .04, .09, z=.84, line=0)      # the fires on the wall
     return b
@@ -203,7 +203,7 @@ SCENES = {
     'kumbhalgarh_3': dict(
         boards=[('sky', 10.5, k3_sky), ('ridge', 8.4, k3_ridge), ('woods', 6., k3_woods), ('trunks', 4.4, k3_trunks), ('ground', 2.9, k3_ground), ('front', .5, k3_front)],
         actors=[('ahead', 2.6, group(walker('villager', 'walk', -5.6, 3.0, 1.75, 'mason', flip=True, i0=3, load='bundle'), walker('archer', 'walk', -4.0, 2.95, 1.75, 'bhil', flip=True, i0=6))), ('rana', 2.2, person('looking_back', -.55, 3.22, 2.12)), ('lamp', 2.0, person('lamplighter', 2.15, 3.32, 1.98, flip=True))],
-        light=dict(key=.16, fill=.62, foot=.10, tint=(.60, .74, 1.), sky=(.30, .42, 1.)), torches=[(1.12, 2.10, 1.55, 260.)], lamps=[[1.52, 2.55, 2.0, 1.9]],
+        light=dict(key=.16, fill=.62, foot=.10, tint=(.60, .74, 1.), sky=(.30, .42, 1.)), torches=[(1.05, 2.00, 1.35, 420.)], lamps=[[1.52, 2.55, 2.0, 1.9]],
         cam=[[0, -.6, .05, 0], [.6, .0, 0, .6], [1, .5, -.08, .7]], dust=dict(n=34, y=[0, 3.4], z=[1, 5], go=[.02, -.03], r=.020, a=.8, c='#d8f08a')),
     'kumbhalgarh_4': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **CLEAR, clouds=((4.6, -2.5, 2.8, .5, 7), (1.9, -3.0, 1.9, .38, 5)))), ('far', 8.8, k4_far), ('mid', 6.4, k4_mid), ('banyan', 4., k4_banyan), ('ground', 2.9, k4_ground), ('front', .5, k4_front)],

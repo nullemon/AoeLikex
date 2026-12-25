@@ -40,6 +40,8 @@ VIEWS = {      # the backgrounds in tools/blender/story_*.py: place, bearing, wi
     'kumbhalgarh_3': (25.152, 73.560, 95, 70),      # from the forest in the west, on the side of Marwar, back to the ridge
     'dewair_1': (25.3745, 73.7528, 10, 60),         # from the lower end of the valley up between its two walls
     'dewair_3': (25.4164, 73.8041, 225, 80),        # from Dewair on the upland back to the hills round the valley
+    'gudapura_1': (26.4600, 74.6460, 228, 60),      # from Ajmer to the hill with the fort (Taragarh)
+    'gudapura_2': (28.466, 77.035, 95, 80),         # from Gurugram east to the long low ridge of the Aravalli
     'chittor_4': (24.897, 74.622, 95, 80),          # from the west, beyond the Gambhiri, at the winding road
 }
 if __name__ == '__main__':
