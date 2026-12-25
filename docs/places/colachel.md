@@ -6,7 +6,7 @@ The land is turned so that the sea lies along the bottom of the screen: north po
 
 ## Sources
 - Mark de Lannoy, [The Kulasekhara Perumals of Travancore](https://archive.org/details/2348448920908238) (1997), from the papers of the Dutch East India Company: chapter 3.3 (pages 84 to 103) and pages 157 to 159, **read**. By far the best source: the landing, the building of the fort, the siege day by day.
-- S. Menon, [A History of Travancore](https://archive.org/details/ahistorytravanc00menogoog) (1878), pages 135 to 136, and V. Nagam Aiya, [Travancore State Manual 1](https://archive.org/download/travancorestate00aiyagoog/travancorestate00aiyagoog_djvu.txt), pages 23 to 24 and 343 to 344 of the book’s own counting: the parts on Colachel **read**. Older, partly legend; both have a fight in the open before the fort.
+- S. Menon, [A History of Travancore](https://archive.org/details/ahistorytravanc00menogoog) (1878), pages 135 to 136, and V. Nagam Aiya, [Travancore State Manual 1](https://archive.org/download/travancorestate00aiyagoog/travancorestate00aiyagoog_djvu.txt), pages 30 (the harbour) and 342 to 343 (the war): **read**. Older, partly legend; both have a fight in the open before the fort.
 - [Battle of Colachel](https://en.wikipedia.org/wiki/Battle_of_Colachel), copy of November 2023, **read**. Its dates of 5 and 7 August differ from the book above.
 - J. C. Visscher, [Letters from Malabar](https://archive.org/details/lettersfrommala00vissgoog), written about 1717 to 1723, pages 123 to 125: arms and dress of the Nairs, **read**.
 - Today’s map and photograph from above ([OpenStreetMap](https://www.openstreetmap.org), Esri), only looked at, for the line of the shore. The memorial pillar: OpenStreetMap, 8.1738, 77.2489.
