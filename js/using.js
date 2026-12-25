@@ -27,7 +27,7 @@ export class Using {
         const f = sp.stage(name, part > 0.85 ? 0 : 1), whole = sp.node(e), m = f && (sp.man.stages[name].foot || {})[part > 0.85 ? 0 : 1];
         if (!f) return false;
         const cut = m === undefined ? f.sh : f.ay - m, y = whole.ay + oy * whole.pixel - f.ay + cut; // the row of the whole picture from which the notched foot takes over
-        if (y > 0) R.blit(ctx, { ...whole, sh: Math.min(whole.sh, y) }, e.sx, e.sy);
+        if (y > 0) R.blit(ctx, { ...whole, sh: Math.min(whole.sh, y), cut: null }, e.sx, e.sy);
         R.blit(ctx, { ...f, sy: f.sy + cut, sh: f.sh - cut, ay: f.ay - cut }, e.sx + ox, e.sy + oy);
         return true;
       }

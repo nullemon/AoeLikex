@@ -440,7 +440,7 @@ export class Sprites {
     let img = this.raw[m.file]; const off = e.type === 'tree' && e.tx !== undefined ? aside(e.tx, e.ty) : null; // a little beside the middle of its tile
     if (LOOK.outline) { const key = 'o|' + m.file; let q = this.tinted.get(key); if (!q) this.tinted.set(key, (q = { c: this.finish(img, m.pixel ? 0.5 * m.pixel : 1) })); q.used = this.now; img = q.c; }
     if (e.type === 'stone' && this.crag === 'basalt' && img) img = this.basalt(img, m.file);
-    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax - (off ? off[0] * m.pixel : 0), ay: m.ay - (off ? off[1] * m.pixel : 0) };
+    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax - (off ? off[0] * m.pixel : 0), ay: m.ay - (off ? off[1] * m.pixel : 0), cut: LOOK.outline || !TREES[m.file.slice(0, -4)] ? null : TREES[m.file.slice(0, -4)].cut };
   }
 
   // In the Sahyadri every rock is black basalt: the pale one is darkened there.
