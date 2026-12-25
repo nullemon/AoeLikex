@@ -152,7 +152,7 @@ export class Herds {
     o.x = e.x; o.y = e.y; const d = far(u, e);
     if (e.body) {
       o.bow = false;
-      if (d > (o.close === e.id ? 1.9 : 0.95)) { this.come(u, o, dt, e, 1.5); return; } // once at it he is not put off by a push
+      if (d > (o.close === e.id && u.anim === 'carve' ? 1.9 : 0.85)) { this.come(u, o, dt, e, 1.5); return; } // once at it he is not put off by a push
       u.path = null; o.fail = 0; o.close = e.id;
       if (g.outside(u)) return;
       g.face(u, e.x - u.x + 0.01, e.y - u.y); g.setAnim(u, 'carve');
@@ -175,7 +175,7 @@ export class Herds {
         const r = g.rect(hall); if (g.walk(u, dt, r, o.to !== hall.id)) { u.path = null; if ((o.fail = (o.fail || 0) + 1) > 5) this.next(u, o); } o.to = hall.id;
         return;
       }
-      if (d > (o.close === e.id ? 1.9 : 0.95)) { if (d < 3) { e.hold = g.time + 2; if (e.path) this.stop(e); } this.come(u, o, dt, e, 1); return; }
+      if (d > (o.close === e.id && u.anim === 'carve' ? 1.9 : 0.85)) { if (d < 3) { e.hold = g.time + 2; if (e.path) this.stop(e); } this.come(u, o, dt, e, 1); return; }
       u.path = null; o.fail = 0; o.close = e.id; e.hold = g.time + 2; if (e.path) this.stop(e);
       g.face(u, e.x - u.x + 0.01, e.y - u.y); g.setAnim(u, 'carve');
       if ((o.knife = (o.knife || 0) + dt) > 0.9) { o.knife = 0; this.fell(e); }
@@ -185,7 +185,7 @@ export class Herds {
   come(u, o, dt, e, every) {
     o.look = (o.look || 0) - dt; const again = o.look <= 0 || o.to !== e.id; if (again) { o.look = every; o.to = e.id; }
     const w = u.id * 2.4, side = e.def.family === 'sheep' || e.body ? 0.75 : 0, x = e.x + Math.cos(w) * side, y = e.y + Math.sin(w) * side; // each to his own side of it
-    if (this.g.walk(u, dt, this.g.map.passableAt(x, y, u.owner) ? { x, y } : { x: e.x, y: e.y }, again && !(o.hold > 0))) { u.path = null; if (side && far(u, e) < 1.9) { o.close = e.id; return; } if (u.short && (o.fail = (o.fail || 0) + 1) > 3) { o.fail = 0; o.id = 0; this.next(u, o); } }
+    if (this.g.walk(u, dt, this.g.map.passableAt(x, y, u.owner) ? { x, y } : { x: e.x, y: e.y }, again && !(o.hold > 0))) { u.path = null; if (side && far(u, e) < 1.9) { o.close = e.id; this.g.setAnim(u, 'carve'); return; } if (u.short && (o.fail = (o.fail || 0) + 1) > 3) { o.fail = 0; o.id = 0; this.next(u, o); } }
   }
   loose(u, t) {
     const g = this.g, d = far(u, t);
