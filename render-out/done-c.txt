@@ -500,3 +500,4 @@ mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes aliquli:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbar:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:6
