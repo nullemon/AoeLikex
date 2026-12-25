@@ -373,3 +373,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=
 TILE=3x2:3 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 for w in ranapunja amarsingh bhamashah jaimal patta; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in kalingaking muizz nagarjuna achyuta nagasena; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:2
