@@ -15,14 +15,16 @@ import { onWay } from './regions.js';
 // At any time it then sends no more than the wave, and an enemy without soldiers is given time to recover.
 // late: from then on, in the third age or later, it lets its kingdom grow: waves up to waveLate, moreHands villagers, people in all. Before that it stays at 60 people, as in the battles.
 // last (Easy: very late, or its saved-up army falls on a beginner who is still alive): from then on it wants an end in an open match: every soldier goes, more follow as soon as there are ten, nobody turns back, and the places where the enemy raises his men come first.
+// pack (Standard): from the third age on, in an open match, it does not set out with fewer than so many, so that armies meet and not one small party after another; its wall then gets fewer hands, only while a dozen soldiers stand, no villagers of its own for stone, and no more than wallMost pieces, and wood that lies unused becomes more fields and food.
 const LEVELS = {
   easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, late: 1800, last: 3600, waveLate: 15, moreHands: 14, people: 60 },
-  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, late: 1200, last: 1500, waveLate: 42, moreHands: 42, people: 100 },
+  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, late: 1200, last: 1500, waveLate: 42, moreHands: 42, people: 100, pack: 19, wallMost: 45 },
   hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 120 },
 };
 // what an army is made of when nothing is known about the enemy
 const MIX = { spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3 };
 const NEEDED = new Set(['house', 'farm', 'storehouse', 'town', 'barracks', 'market']); // what it still builds when it wants an end
+const RAISES = new Set(['range', 'stable']); // with a pack to gather it also builds these up again: men from one barracks come one by one
 const REACH = 46; // how far from the hall it digs for ore
 const price = (goal) => (BUILDINGS[goal] || AGES[goal.slice(3)]).cost;
 
@@ -45,6 +47,7 @@ export class AI {
   // Has it come to its full strength? And how large its waves, its villages and its whole people may then be.
   get great() { const g = this.g; return !g.mission && g.time > this.cfg.late && g.players[this.owner].age >= 3; }
   get final() { return !this.g.mission && this.g.time > this.cfg.last && !this.g.wonderOf(this.owner); }
+  get pack() { return !this.g.mission && this.cfg.pack && this.g.players[this.owner].age >= 3 ? this.cfg.pack : 0; }
   get waveMost() { return this.great ? this.cfg.waveLate : this.cfg.waveMax; }
   get hands() { return this.great ? this.cfg.moreHands : this.cfg.villagers; }
   get people() { return Math.min(this.g.popMost, this.great ? this.cfg.people : 60); }
@@ -77,7 +80,7 @@ export class AI {
 
     // --- one thing to save for at a time; soldiers are paid from what is left over
     const threat = this.threat(blds, vills);
-    let goal = this.goal(town, blds, pending, vills.length, army.length); if (this.final && !NEEDED.has(goal)) goal = null; // all it has goes into soldiers now
+    let goal = this.goal(town, blds, pending, vills.length, army.length); if (this.final && !NEEDED.has(goal) && !(this.pack && RAISES.has(goal))) goal = null; // all it has goes into soldiers now
     // a wonder is paid from plenty: while the army is thin, or the enemy's own wonder stands, soldiers come first
     const keep = goal && !threat && !this.final && army.length >= (goal === 'wonder' ? this.host() : 3) && !this.target() ? { ...price(goal) } : {};
     if (!g.mission && !this.final && p.age >= 2 && g.time > this.cfg.wonder * 0.6 && !g.wonderOf(me) && army.length >= 6) keep.iron = Math.max(keep.iron || 0, price('wonder').iron); // the ore runs out: the wonder's part is laid by in time
@@ -91,7 +94,7 @@ export class AI {
       else if (!BUILDINGS[goal]) g.cmdTrain(town, goal);
       else this.build(goal, town, vills);
     }
-    if (this.walls && p.age >= 2 && g.time > this.cfg.walls && vills.length >= 12 && army.length >= 3) this.walls.update(town, blds, vills, keep, !threat);
+    if (this.walls && p.age >= 2 && g.time > this.cfg.walls && vills.length >= 12 && army.length >= (this.pack ? 12 : 3) && (this.walls.crew = this.pack ? 1 : this.cfg.masons + (this.yard ? 1 : 0))) this.walls.update(town, blds, vills, this.pack && blds.filter((b) => b.def.passive && !b.def.sacred).length >= this.cfg.wallMost ? { ...keep, wood: 1e9, stone: 1e9 } : keep, !threat); // enough wall: only mended from then on
     if (!threat) this.mend(blds, vills);
     if (!threat && !this.final && g.time > this.cfg.gains && g.time > (this.nextGain || 0) && army.length >= (this.cfg.gainMen || 6)) this.improve(blds, army, keep, p);
     this.train(blds, army, keep, p);
@@ -147,12 +150,13 @@ export class AI {
       ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people],
       ['storehouse', n('storehouse') < 1 && vc >= 7],
       ['barracks', n('barracks') < 1 && vc >= 8],
-      ['farm', n('farm') < (p.res.wood > 700 ? Math.min(14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
+      ['farm', n('farm') < (p.res.wood > 700 ? Math.min(this.pack ? 24 : 14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
       ['range', n('range') < 1 && vc >= 11],
       ['storehouse', n('storehouse') < 2 && vc >= 12],
       ['stable', n('stable') < 1 && vc >= 14 && soldiers >= 4],
       ['market', !g.mission && !BUILDINGS.market.unseen && n('market') < 1 && vc >= 13 && (t > 540 || ['stone', 'iron', 'wood'].some((r) => this.gone(r)))],
       ['age' + next, t > this.cfg['age' + next] && g.readyToAdvance(this.owner) && !g.advancing(this.owner) && !['stone', 'iron'].some((r) => p.res[r] < AGES[next].cost[r] && this.lost(r))],
+      ['barracks', this.pack && p.res.wood > 700 && n('barracks') < 3 && vc >= 16],
       ['tower', n('tower') < 1 && t > 420],
       ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > 420],
       ['barracks', n('barracks') < 2 && t > 660 && vc >= 16],
@@ -161,7 +165,7 @@ export class AI {
       ['storehouse', !g.mission && n('storehouse') < 5 && vc >= 14 && t > 600 && !!this.farOre(town, blds)],
       ['wonder', this.strong(vc)],
     ];
-    const w = want.find(([k, yes]) => yes && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
+    const w = want.find(([k, yes]) => yes && (!this.pack || !this.final || NEEDED.has(k) || RAISES.has(k)) && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
     return w ? w[0] : null;
   }
 
@@ -238,7 +242,7 @@ export class AI {
     const g = this.g;
     if (!g.hasMarket(this.owner)) return;
     const need = goal ? price(goal) : {}, all = Object.keys(p.res), poor = p.pop < 6 && p.res.food < 100, want = (r) => (poor ? 0 : (need[r] || 0) + (r === 'food' ? 300 : 200)); // kept for soldiers, but for the last few people everything is sold
-    const lack = poor ? 'food' : all.filter((r) => p.res[r] < Math.max(need[r] || 0, this.gone(r) ? 250 : r === 'wood' ? 0 : 60)).sort((a, b) => offOf(p, a) - offOf(p, b))[0];
+    const lack = poor ? 'food' : all.filter((r) => p.res[r] < Math.max(need[r] || 0, this.gone(r) ? 250 : r === 'wood' ? 0 : r === 'food' && this.pack && p.res.wood > 900 ? 300 : 60)).sort((a, b) => offOf(p, a) - offOf(p, b))[0];
     if (lack && offOf(p, lack) < 80 && !g.cmdTrade(this.owner, 'buy', lack)) return;
     const spare = all.filter((r) => r !== lack && (poor || !this.gone(r)) && p.res[r] >= want(r) + LOT * (lack ? 1 : 6) && offOf(p, r) > -40).sort((a, b) => p.res[b] - want(b) - p.res[a] + want(a))[0];
     if (spare && (lack || p.market.purse < 600)) g.cmdTrade(this.owner, 'sell', spare);
@@ -272,7 +276,8 @@ export class AI {
     const full = p.pop >= this.people - 3 ? Math.ceil(this.wave * 0.5) : this.wave;
     const mark = this.target(), own = g.wonderOf(me), many = cfg.nerve ? 12 : 8;
     const late = mark && mark.built && mark.count < 100; // the last moment: whoever there is
-    const need = mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving && !this.rebuffed ? Math.min(6, this.wave) : final ? Math.min(full, g.time - this.lastAttack > 200 ? 18 : 32) : full; // its own wonder is not left alone
+    const pack = this.pack, still = g.time - this.lastAttack; // after seven minutes without an attack fifteen will do
+    const need = pack && !mark && !own ? (still > 420 ? 15 : pack) : mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving && !this.rebuffed ? Math.min(6, this.wave) : final ? Math.min(full, g.time - this.lastAttack > 200 ? 18 : 32) : full; // its own wonder is not left alone
     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : cfg.rest || 60)) {
       this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
       this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow);
@@ -387,7 +392,7 @@ export class AI {
     const total = vills.length;
     const share = g.time < 150 ? { food: 0.6, wood: 0.4, stone: 0, iron: 0 } : { food: 0.41, wood: 0.36, stone: 0.07, iron: 0.16 };
     const stock = g.players[this.owner].res;
-    if (this.walls && this.walls.short > stock.stone) share.stone = 0.15;
+    if (this.walls && !this.pack && this.walls.short > stock.stone) share.stone = 0.15;
     const late = !g.mission && g.time > this.cfg.wonder * 0.7 && !g.wonderOf(this.owner), enough = (r) => Math.max(stock.food < 120 && (r === 'stone' || r === 'iron') ? 260 : 450, (goal && price(goal)[r]) || 0, late ? price('wonder')[r] : 0);
     if (late) for (const r of ['stone', 'iron']) if (stock[r] < price('wonder')[r]) share[r] = Math.max(share[r], 0.16); // stone for the wonder is not dug in a day
     if (goal) for (const r in price(goal)) if (stock[r] < price(goal)[r]) share[r] = Math.max(0.1, share[r]) * 1.5;
@@ -404,6 +409,7 @@ export class AI {
         }
       }
     }
+    if (this.pack) for (const r of ['wood', 'stone', 'iron']) if (this.gone(r)) share[r] = 0; // or everybody sent for stone that is not there would cut wood for ever, beside empty fields
     for (const v of idle) {
       let pick = 'food', worst = 1e9;
       for (const r in share) {

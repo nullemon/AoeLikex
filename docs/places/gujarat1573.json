@@ -1,0 +1,210 @@
+{
+ "steep": 14,
+ "slope": 5,
+ "smooth": 60,
+ "above": 100,
+ "woods": "plains",
+ "soil": [
+  1.08,
+  0.96,
+  0.78
+ ],
+ "trees": {
+  "edge": 0.1,
+  "hill": 0.1,
+  "slope": 0.35,
+  "plain": 0.03,
+  "forest": 0.5
+ },
+ "size": [
+  78,
+  90
+ ],
+ "pocket": 418,
+ "title": "Ahmedabad and the Sabarmati, 2 September 1573",
+ "centre": [
+  23.047,
+  72.585
+ ],
+ "km": [
+  7.2,
+  8.4
+ ],
+ "marks": {
+  "DelhiGate": [
+   23.0378,
+   72.5878
+  ],
+  "ShahpurGate": [
+   23.0392,
+   72.5794
+  ],
+  "DaryapurGate": [
+   23.0372,
+   72.5928
+  ],
+  "KalupurGate": [
+   23.0308,
+   72.5978
+  ],
+  "SarangpurGate": [
+   23.0225,
+   72.5981
+  ],
+  "RaipurGate": [
+   23.0172,
+   72.5947
+  ],
+  "AstodiyaGate": [
+   23.0168,
+   72.5909
+  ],
+  "JamalpurGate": [
+   23.0122,
+   72.5814
+  ],
+  "KhanpurGate": [
+   23.03,
+   72.5769
+  ],
+  "Bhadra": [
+   23.0238,
+   72.5812
+  ],
+  "Akbar": [
+   23.071,
+   72.572
+  ],
+  "Ford": [
+   23.0625,
+   72.588
+  ],
+  "Height": [
+   23.0585,
+   72.5915
+  ],
+  "Mirza": [
+   23.0525,
+   72.5965
+  ],
+  "Siege": [
+   23.045,
+   72.592
+  ],
+  "KadiRoad": [
+   23.082,
+   72.562
+  ],
+  "SarkhejRoad": [
+   23.019,
+   72.557
+  ]
+ },
+ "river": [
+  {
+   "name": "Sabarmati",
+   "width": 6,
+   "bank": 1.2,
+   "line": [
+    [
+     23.084,
+     72.6
+    ],
+    [
+     23.0715,
+     72.5985
+    ],
+    [
+     23.0625,
+     72.588
+    ],
+    [
+     23.057,
+     72.579
+    ],
+    [
+     23.05,
+     72.575
+    ],
+    [
+     23.039,
+     72.573
+    ],
+    [
+     23.03,
+     72.5735
+    ],
+    [
+     23.021,
+     72.575
+    ],
+    [
+     23.0125,
+     72.576
+    ],
+    [
+     23.004,
+     72.569
+    ]
+   ],
+   "ford": [
+    [
+     23.0625,
+     72.588
+    ],
+    [
+     23.021,
+     72.575
+    ]
+   ],
+   "fordwide": 8
+  }
+ ],
+ "road": [
+  {
+   "name": "Kadi",
+   "line": [
+    "KadiRoad",
+    "Akbar",
+    [
+     23.0625,
+     72.588
+    ],
+    "Mirza",
+    "Siege",
+    "DelhiGate"
+   ],
+   "clear": 3.4
+  }
+ ],
+ "town": [
+  {
+   "area": [
+    "ShahpurGate",
+    "DelhiGate",
+    "DaryapurGate",
+    "KalupurGate",
+    "SarangpurGate",
+    "RaipurGate",
+    "AstodiyaGate",
+    "JamalpurGate",
+    "Bhadra",
+    "KhanpurGate"
+   ]
+  }
+ ],
+ "starts": [
+  "Akbar",
+  "Mirza"
+ ],
+ "field": [],
+ "forest": [
+  {
+   "at": [
+    23.058,
+    72.601
+   ],
+   "r": 6
+  }
+ ]
+}
