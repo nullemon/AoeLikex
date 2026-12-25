@@ -2,7 +2,7 @@
 import { UNITS } from '../data.js';
 import valleys from '../lands/khoh.js';
 import plain from '../lands/kanchi.js';
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, go, cheer, near } from './pratap_land.js';
 
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' || UNITS[type].cls === 'chariot' ? 2.8 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
@@ -22,7 +22,7 @@ export const KINGS = [
   { name: 'King of the Long Valley', at: [45, 102], men: [49.5, 94.5], folk: { spearman: 18, archer: 16, swordsman: 16, elephant: 3 }, desc: 'The oldest of the forest kings. The others go to him when they need advice. His name is not written anywhere.' },
 ].map((q) => ({ ...q, at: spot(...q.at), men: spot(...q.men), path: q.path && spot(...q.path) }));
 export const KHOH = spot(86, 27), GREAT = 4;
-const GRAIN = { easy: 160, standard: 120, hard: 112 }, BRINGS = 48, SPARE = 0.5; // seconds the grain lasts; what every king brings; so many of his men must live
+const GRAIN = { easy: 160, standard: 132, hard: 120 }, BRINGS = 48, SPARE = 0.5; // seconds the grain lasts; what every king brings; so many of his men must live
 const count = (g, k) => mine(g, 1).filter((u) => u.k === k && !u.lord && !u.fled).length;
 
 export const forestkings = {
@@ -38,11 +38,11 @@ export const forestkings = {
     KINGS.forEach((q, k) => { for (const [x, y] of k === GREAT ? [[-6, -3], [-5, 3], [2, 5], [-2, -7], [6, 4], [-9, 1]] : [[-5, -2], [3, 4], [-3, 4], [4, -4]]) { const b = calm(raise(g, k === 2 && x === 3 ? 'elephantpen' : 'house', 1, Math.floor(q.at.x) + x, Math.floor(q.at.y) + y)); if (b) b.k = k; } });
     mapped(g);
     const S = put(g, 'samudragupta', 0, KHOH.x, KHOH.y)[0]; S.umbrella = true;
-    tough([...ranks(g, 'guardsman', 0, KHOH.x, KHOH.y + 2, 6, 6), ...ranks(g, 'swordsman', 0, KHOH.x, KHOH.y + 4, 10, 5), ...ranks(g, 'spearman', 0, KHOH.x - 7, KHOH.y + 2, 8, 4), ...ranks(g, 'archer', 0, KHOH.x, KHOH.y + 7.5, 8, 4), ...ranks(g, 'horseman', 0, KHOH.x + 7, KHOH.y + 1, 6, 3)], { easy: 1.8, standard: 1.5, hard: 1.4 }[g.difficulty]);
+    tough([...ranks(g, 'guardsman', 0, KHOH.x, KHOH.y + 2, 6, 6), ...ranks(g, 'swordsman', 0, KHOH.x, KHOH.y + 4, 10, 5), ...ranks(g, 'spearman', 0, KHOH.x - 7, KHOH.y + 2, 8, 4), ...ranks(g, 'archer', 0, KHOH.x, KHOH.y + 7.5, 8, 4), ...ranks(g, 'horseman', 0, KHOH.x + 7, KHOH.y + 1, 6, 3)], { easy: 1.8, standard: 1.6, hard: 1.35 }[g.difficulty]);
     KINGS.forEach((q, k) => {
       const lord = put(g, k === GREAT ? 'valleyking' : 'forestking', 1, q.at.x, q.at.y)[0]; lord.lord = 1; if (k === GREAT) lord.umbrella = true; const us = [];
       let row = -1.5; for (const [type, n] of Object.entries(q.folk)) { us.push(...ranks(g, type, 1, q.men.x, q.men.y + row, type === 'elephant' ? n : many(g, n), 6)); row += type === 'elephant' ? 3 : 3; }
-      if (k === GREAT) tough(lord, { easy: 1.6, standard: 2.6, hard: 2.9 }[g.difficulty]); tough(us, k === GREAT ? { easy: 1.2, standard: 1.7, hard: 2 }[g.difficulty] : 1.7); for (const u of station([lord, ...us])) u.k = k; g.task.first[k] = us.length;
+      if (k === GREAT) tough(lord, { easy: 1.6, standard: 3.4, hard: 4 }[g.difficulty]); tough(us, k === GREAT ? { easy: 1.2, standard: 2, hard: 2.5 }[g.difficulty] : 1.7); for (const u of station([lord, ...us])) u.k = k; g.task.first[k] = us.length;
     });
   },
 
@@ -87,6 +87,8 @@ export const forestkings = {
     out.push(`Keep Samrat Samudragupta alive${health(mine(g, 0, 'samudragupta')[0])}`); return out;
   },
 
+  risks: (g) => (g.task.won ? [] : [alive('Samrat Samudragupta', mine(g, 0, 'samudragupta')[0]), until('Grain', g.task.grain)]),
+
   truth: '<b>What happened about 345:</b> The poem on the pillar has only a few words about it: he made all the kings of the forest his servants. It does not say how, and it gives no names. The kings in this game, their names and their valleys are ours. The hills are real. A hundred and thirty years later lords who served the Guptas ruled here. They wrote on copper plates that they held Dabhala together with the eighteen kingdoms of the forest. Some of these plates were found at Khoh, where your camp stands. We know the forest kings only from the words of those who conquered them. What they themselves thought about it nobody wrote down.',
   ending(g) {
     const won = g.task.k.filter((s) => s === 2).length;
@@ -106,7 +108,7 @@ export const LORDS = [
   { type: 'nilaraja', name: 'Nilaraja', of: 'Avamukta', at: spot(...AT.Nilaraja), out: spot(108, 45), folk: { archer: 13, spearman: 11 } },
   { type: 'hastivarman', name: 'Hastivarman', of: 'Vengi', at: spot(AT.Hastivarman[0] + 1, AT.Hastivarman[1] - 1), out: spot(-6, 45), folk: { spearman: 10, archer: 6, elephant: 2 } },
 ];
-const RAIN = { easy: 420, standard: 375, hard: 360 }, WALL = [33, 41, 51, 58];
+const RAIN = { easy: 420, standard: 400, hard: 385 }, WALL = [33, 41, 51, 58];
 
 export const kanchi = {
   names: ['Guptas', 'Kings of the south'], flags: ['gupta', 'pallava'], weather: 'fair', nobuild: true, notrain: true,
@@ -122,9 +124,9 @@ export const kanchi = {
     for (const [k, x, y] of [['town', 44, 52], ['market', 36, 50], ['barracks', 45, 43], ['storehouse', 36, 55], ['house', 35, 43], ['house', 35, 46], ['house', 47, 48], ['house', 40, 55]]) calm(raise(g, k, 1, O + x, O + y));
     for (const [at, o, list] of [[CAMP, 0, [[-7, -3], [-4, -7], [2, -7], [6, -4], [7, 2]]], ...LORDS.map((q) => [q.at, 1, [[5, -3], [5, 3], [0, 6], [-5, 4]]])]) for (const [x, y] of list) calm(raise(g, 'camp', o, Math.floor(at.x) + x, Math.floor(at.y) + y)); mapped(g);
     const S = put(g, 'samudragupta', 0, CAMP.x, CAMP.y)[0]; S.umbrella = true;
-    tough([...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 2, 8, 8), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 4, 12, 6), ...ranks(g, 'spearman', 0, CAMP.x - 9, CAMP.y + 3, 10, 4), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7.5, 12, 6), ...ranks(g, 'horseman', 0, CAMP.x + 9, CAMP.y + 5, 6, 3), ...ranks(g, 'elephant', 0, CAMP.x + 2, CAMP.y + 11, 2, 2)], { easy: 2.4, standard: 2.2, hard: 2.5 }[g.difficulty]);
-    LORDS.forEach((q, k) => { const us = put(g, q.type, 1, q.at.x, q.at.y + 2); let row = -4; for (const [type, n] of Object.entries(q.folk)) { us.push(...ranks(g, type, 1, q.at.x - 1, q.at.y + row, type === 'elephant' ? n : many(g, n), 7)); row += type === 'horseman' ? 3.6 : 3; } for (const u of station(us)) { u.k = k; if (!u.def.hero) tough(u, 1.5); } });
-    const V = [...put(g, 'vishnugopa', 1, CITY.x, CITY.y), ...ranks(g, 'swordsman', 1, O + 42, O + 47, many(g, 12), 4), ...ranks(g, 'spearman', 1, O + 40, O + 50, many(g, 12), 3), ...ranks(g, 'archer', 1, O + 41, O + 43.5, many(g, 14), 5), ...ranks(g, 'elephant', 1, O + 39, O + 46.5, 2, 1)]; V[0].umbrella = true; for (const u of station(V)) { u.city = 1; u.fled = true; if (!u.def.hero) tough(u, 1.6); }
+    tough([...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 2, 8, 8), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 4, 12, 6), ...ranks(g, 'spearman', 0, CAMP.x - 9, CAMP.y + 3, 10, 4), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7.5, 12, 6), ...ranks(g, 'horseman', 0, CAMP.x + 9, CAMP.y + 5, 6, 3), ...ranks(g, 'elephant', 0, CAMP.x + 2, CAMP.y + 11, 2, 2)], { easy: 2.4, standard: 2.4, hard: 2.65 }[g.difficulty]);
+    LORDS.forEach((q, k) => { const us = put(g, q.type, 1, q.at.x, q.at.y + 2); let row = -4; for (const [type, n] of Object.entries(q.folk)) { us.push(...ranks(g, type, 1, q.at.x - 1, q.at.y + row, type === 'elephant' ? n : many(g, n), 7)); row += type === 'horseman' ? 3.6 : 3; } for (const u of station(us)) { u.k = k; if (!u.def.hero) tough(u, { easy: 1.5, standard: 1.7, hard: 1.8 }[g.difficulty]); } });
+    const V = [...put(g, 'vishnugopa', 1, CITY.x, CITY.y), ...ranks(g, 'swordsman', 1, O + 42, O + 47, many(g, 12), 4), ...ranks(g, 'spearman', 1, O + 40, O + 50, many(g, 12), 3), ...ranks(g, 'archer', 1, O + 41, O + 43.5, many(g, 14), 5), ...ranks(g, 'elephant', 1, O + 39, O + 46.5, 2, 1)]; V[0].umbrella = true; for (const u of station(V)) { u.city = 1; u.fled = true; tough(u, u.def.hero ? { easy: 1, standard: 1.3, hard: 1.4 }[g.difficulty] : { easy: 1.6, standard: 2, hard: 2.15 }[g.difficulty]); }
   },
 
   judge(g) {
@@ -182,6 +184,8 @@ export const kanchi = {
     if (T.news) out.push(`Beat Vishnugopa ${T.k.some((s) => s > 3) ? 'behind his walls' : 'in the open'}${health(mine(g, 1, 'vishnugopa')[0])}`);
     out.push(`Keep Samrat Samudragupta alive${health(mine(g, 0, 'samudragupta')[0])}`); return out;
   },
+
+  risks: (g) => (g.task.won ? [] : [alive('Samrat Samudragupta', mine(g, 0, 'samudragupta')[0]), until('Rains', RAIN[g.difficulty] - g.time)]),
 
   truth: '<b>What happened about 350:</b> The poem on the pillar names twelve kings of the south. It says that Samudragupta captured them and then showed them the favour of setting them free. The kings of this battle are among them: Vishnugopa of Kanchi, Ugrasena of Palakka, Hastivarman of Vengi and Nilaraja of Avamukta. He could not have ruled lands so far away, and most historians think that the kings kept their thrones and sent him gifts. Some think that the southern kings stood together against him, and even that he turned back early and his poet covered it up. For this there is no proof. Nobody wrote down where they fought. That all of them met at Kanchi, on one day, is ours. The Pallavas ruled in Kanchi for more than five hundred years after him.',
   ending(g) {

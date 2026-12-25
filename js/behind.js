@@ -23,6 +23,7 @@ export class Behind {
   // The picture that may stand before somebody: trees and finished buildings.
   cover(o) {
     const S = this.R.sprites;
+    if (o.kind === 'sight') return o.f; // an old pipal, banyan or khejri
     if (o.kind === 'node') return o.type === 'tree' ? S.node(o) : null;
     if (o.kind === 'strip') return o.n === 3 ? S.building(o.e.type + (o.open ? '_open' : ''), o.e.owner) : null;
     return o.kind === 'building' && o.built && !o.def.door && !o.def.walkable ? S.building(o.type, o.owner, o.look ?? o.id, o.style) : null;
@@ -31,7 +32,7 @@ export class Behind {
   draw(ctx, list, view, time) {
     const who = list.filter((e) => e.kind === 'unit' && (view.selected.has(e.id) || e === view.hover)); if (!who.length) return;
     const R = this.R, k = R.k, covers = [], hidden = [], needed = new Set();
-    for (const o of list) { const f = o.kind !== 'unit' && o.kind !== 'ruin' && this.cover(o); if (f && f.pixel) covers.push([o, f, (o.e || o).sx - f.ax / f.pixel, (o.e || o).sy - f.ay / f.pixel, f.sw / f.pixel, f.sh / f.pixel]); }
+    for (const o of [...list, ...(R.old || [])]) { const f = o.kind !== 'unit' && o.kind !== 'ruin' && this.cover(o); if (f && f.pixel) covers.push([o, f, (o.e || o).sx - f.ax / f.pixel, (o.e || o).sy - f.ay / f.pixel, f.sw / f.pixel, f.sh / f.pixel]); }
     for (const e of who) {
       let over = false;
       for (const c of covers) { const [o, , x, y, w, h] = c; if (o.z > e.z && x < e.sx + 24 && x + w > e.sx - 24 && y < e.sy && y + h > e.sy - 40) { needed.add(c); over = true; } }

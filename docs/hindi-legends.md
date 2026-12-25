@@ -337,7 +337,7 @@ The player is आप; kings, queens and leaders of both sides take the respectfu
 | Chand Bibi must live | चाँद बीबी को जीवित रखें | goal |
 | Put your ear to the ground. Somebody is digging there. | ज़मीन से कान लगाएँ। वहाँ कोई खोद रहा है। | message |
 | The powder is out of the first mine. Fill it with earth and stones! | पहली सुरंग से बारूद निकाल लिया गया। इसमें मिट्टी और पत्थर भर दें! | message |
-| The second one too! Now the third, quickly. | दूसरी भी! अब तीसरी, जल्दी। | message |
+| The second one too! But the third is lit. Everybody away from the wall! | दूसरी भी! पर तीसरी में आग लग चुकी है। सब दीवार से दूर हटें! | message |
 | The wall is down! A gap as wide as a street! | दीवार गिर गई! गली जितनी चौड़ी दरार! | message |
 | Chand Bibi is standing in the gap. Those who had fled are coming back. | चाँद बीबी दरार में खड़ी हैं। जो भाग गए थे, वे लौट रहे हैं। | message |
 | Make room for the masons. They need stones and clay. | राजमिस्त्रियों के लिए जगह बनाएँ। उन्हें पत्थर और गारा चाहिए। | message |
@@ -365,7 +365,7 @@ The player is आप; kings, queens and leaders of both sides take the respectfu
 | The sun is going down. Both sides think that they have won. | सूरज डूब रहा है। दोनों ओर के लोग सोचते हैं कि वे जीत गए। | message |
 | Your men are running off to plunder the carts. Call them back! | आपके सैनिक सामान लूटने भाग रहे हैं। उन्हें वापस बुलाएँ! | message |
 | Drums in the dark. Theirs or ours? | अँधेरे में नगाड़े। उनके हैं या हमारे? | message |
-| Put out the fires! They are aiming at the light. | आग बुझा दें! वे रोशनी पर निशाना लगा रहे हैं। | message |
+| They are aiming at the light. Away from the torch! | वे रोशनी पर निशाना लगा रहे हैं। मशाल से दूर हटें! | message |
 | Another troop has found its way to your torches. | एक और टुकड़ी आपकी मशालों तक पहुँच गई। | message |
 | The first light. There stands Rahim, and he has gathered men too. | पहला उजाला। वे रहे रहीम, और उन्होंने भी सैनिक जुटा लिए हैं। | message |
 | At sunrise you still had an army, and Rahim’s line has broken. The three kingdoms have learned what they can do together. | सूरज निकला तब भी आपके पास सेना थी, और रहीम की पंक्ति टूट गई। तीनों राज्यों ने जान लिया कि मिलकर वे क्या कर सकते हैं। | won |

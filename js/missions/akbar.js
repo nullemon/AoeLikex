@@ -10,7 +10,7 @@ import ran from '../lands/lastgate.js';
 import { FORT4 } from './hammir.js';
 import field from '../lands/panipat1556.js';
 import sabar from '../lands/ahmedabad1573.js';
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, go, cheer, near } from './pratap_land.js';
 
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.8 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
@@ -26,7 +26,7 @@ const { marks: AT } = khamnor, MOUTH = spot(...AT.Mouth), HOME = spot(...AT.Bali
 export const PLAIN = spot(35, 16), FRONT = spot(35.5, 33), REAR = spot(29, 5), ROUGH = 25, over = (u) => { const x = u.x - O, y = u.y - O; return y > 12 ? x > 28 : y > -2 ? x > 27.5 : x > 47 || y > 4 - (x - 27) * 0.75; }; // whether somebody is across the river; ROUGH: below this line the ground is broken
 export const STAND = spot(36.5, 40);
 const CROSS = 170, READY = 20, SCOUTS = 22, AGAIN = 76, HOLDOUT = 100, BREATH = 122, TIRED = 30, LATE = 270; // the crossing may last so long; from the end of the skirmish to the charge; when their scouts come, and when they come again; how long the last stand waits; how long the breath lasts in seconds; below this the drums are believed; when the rear guard comes by itself
-const FURY = { easy: 0.7, standard: 1, hard: 1.8 }, MAIL = { easy: 1.6, standard: 2, hard: 2.36 }; // how much more his men can bear
+const FURY = { easy: 0.7, standard: 1, hard: 1.6 }, MAIL = { easy: 1.6, standard: 2, hard: 2.36 }; // how much more his men can bear
 const tough = (u, k) => { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; };
 const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent
 
@@ -152,6 +152,7 @@ export const haldighati_amber = {
     { const n = mine(g, 0).filter((u) => u.ran).length; if (n && !T.beat) out.push({ text: `${n} men have run`, bad: true }); }
     out.push({ text: `Man Singh must live${health(M)}`, bar: M ? M.hp / M.maxHp : 0 }); return out;
   },
+  risks: (g) => { const T = g.task; return T.won ? [] : [alive('Man Singh', mine(g, 0, 'mansingh')[0]), T.go && atLeast(soldiers(g, 0).length, 9, true)]; },
 
   truth: '<b>What happened on 18 June 1576:</b> the first charge of Mewar broke the front and both wings, and many men of the emperor ran. Madho Singh’s reserve held. Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Akbar himself was near. Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place. Man Singh had won the field, but he did not let his men pursue. Akbar was angry, and for a time Man Singh was not welcome at court. Some say that he spared the Maharana out of respect; nobody knows. Badayuni, who fought on your side, counts about 500 dead, and gives the day as 21 June. He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other.',
   ending(g) {
@@ -168,7 +169,7 @@ const TOWN = { x0: 42, y0: 42, x1: 68, y1: 68 }, HEART = spot(55, 55), INNER = 1
 const PATHS = [['northern', 'n', [56, 50]], ['eastern', 'e', [60, 56]], ['western', 'w', [50, 56]]].map(([name, side, inn]) => ({ name, side, row: [...basin.road(name).filter(([x, y]) => x > 5 && x < 98 && y > 5), inn] }));
 export const EXIT = spot(...basin.marks.North), MEET = [spot(51, 33), spot(80, 50), spot(33, 63)]; // the way out; where the raiders fall on a cart, on the northern, eastern and western road
 const LURK = [spot(60, 25), spot(84, 60), spot(26, 58)], WATCH = spot(66, 30); // the woods from which they come; the ridge from which the Maharana looks at his town
-export const NEED = 14, STAY = 232, FULL = 14, HUNGER = 0.36, BANDS = { easy: 1, standard: 1.25, hard: 1.7 }, GRIT = { easy: 1, standard: 1.1, hard: 1.33 }; // guards that must stay in the town; when the order comes; what a cart brings; what the army eats in a second
+export const NEED = 14, STAY = 232, FULL = 14, HUNGER = 0.36, BANDS = { easy: 1, standard: 1.25, hard: 1.38 }, GRIT = { easy: 1, standard: 1.1, hard: 1.14 }; // guards that must stay in the town; when the order comes; what a cart brings; what the army eats in a second
 const CARTS = [[14, 2], [50, 0], [84, 1], [116, 2], [146, 0], [172, 1]]; // when a cart comes and on which road
 const HOMES = [['house', 44, 44], ['house', 49, 44], ['house', 44, 49], ['storehouse', 49, 49], ['house', 60, 44], ['house', 65, 44], ['house', 65, 49], ['market', 60, 49], ['house', 65, 59], ['house', 59, 65], ['house', 64, 65]];
 const home = (u) => Math.max(Math.abs(u.x - HEART.x), Math.abs(u.y - HEART.y)) < INNER;
@@ -287,6 +288,7 @@ export const gogunda_amber = {
     out.push({ text: `Guards in the town: ${T.inside || 0} (${NEED} needed)`, bad: (T.inside || 0) < NEED }); if (T.gone) out.push({ text: `${T.gone} men have gone home`, bad: true });
     out.push(safe); return out;
   },
+  risks: (g) => { const T = g.task; return [alive('Man Singh', mine(g, 0, 'mansingh')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.45), true), T.leave ? until('Be gone in', T.leave + 100 - g.time) : { text: `Grain ${Math.max(0, Math.ceil(T.food))}%`, bad: T.food < 20 }]; },
 
   truth: '<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. The army soon left, and Maharana Pratap came back; the usual date is July 1576, but it is poorly recorded. Akbar was not pleased with Man Singh, and for a time he was not welcome at court. How long that lasted, nobody knows for certain. In October Akbar set out for Mewar himself, with a much larger army. The fights for the carts in this chapter are our own idea of those weeks. No chronicle describes them one by one.',
   ending(g) {
@@ -395,6 +397,7 @@ export const ahmednagar_murad = {
     }
     out.push({ text: `Prince Murad must live${health(M)}`, bar: M ? M.hp / M.maxHp : 0 }); return out;
   },
+  risks: (g) => { const T = g.task; return T.peace || T.offer ? [] : [alive('Prince Murad', mine(g, 0, 'murad')[0]), T.s === 'dig' ? !T.boom && until('Wall down by', FUSE - g.time) : until(T.late ? 'Go in' : 'Her allies', (T.late ? T.late + 60 : T.t1 + ARMIES) - g.time), atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.32), true)]; },
 
   truth: '<b>What happened at Ahmadnagar:</b> the army of Prince Murad reached the fort in December 1595. Five mines were dug, and the defenders emptied two. On 20 February 1596 the third blew down about 25 metres of wall. The prince had not waited for his other generals. The storm failed, and by morning the wall stood two metres high again, because Sultana Chand Bibi stood in the gap. Both sides were hungry. In the peace the emperor received Berar, and she kept Ahmadnagar. A writer of the Deccan tells that men of the general Shahbaz Khan had robbed the people of the town, and that the prince had some of them hanged for it. Historians differ about the exact day.',
   ending(g) {
@@ -435,7 +438,7 @@ export const ranthambore_akbar = {
   },
 
   judge(g) {
-    const T = g.task, A = hero(g, 'akbar', 'Akbar'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const T = g.task, A = hero(g, 'akbar', 'Padshah Akbar'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0).filter((u) => u.type !== 'cannon'), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; }, words = (t, bad) => say(g, t, bad);
     if (T.peace) { if (g.time > T.peace + 8) done('peace', 'victory'); return; }
     if (!A) return done('hero', 'defeat');
@@ -502,9 +505,10 @@ export const ranthambore_akbar = {
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'akbar')[0], out = [], k = T.blocks.findIndex((b) => b < 1), nails = T.guns.filter((G) => G.nail).length;
     if (T.offer) out.push(T.here ? 'Receive the sons of Rao Surjan' : 'The sons of Rao Surjan are on their way');
-    else { if (k >= 0) out.push({ text: T.hands >= HANDS ? `Clearing the way: piece ${k + 1} of ${BLOCKS.length}` : `Piece ${k + 1} of ${BLOCKS.length} of the way needs ${HANDS} men`, bar: T.blocks[k] }); out.push(`Guns at the edge: ${T.stand || 0} of 3`); if (nails) out.push({ text: 'A gun is nailed up. Send men to it', bad: true }); if (T.stand) out.push({ text: 'The heart of Rao Surjan', bar: T.heart / 100, bad: true }, { text: 'Keep your men back from the edge', bad: !!T.mark }); if (g.time > 150) out.push({ text: `The heat comes in ${clock(Math.max(0, HEAT - g.time))}`, bad: g.time > HEAT - 70 }); }
-    out.push({ text: `Akbar must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
+    else { if (k >= 0) out.push({ text: T.hands >= HANDS ? `Clearing the way: piece ${k + 1} of ${BLOCKS.length}` : `Piece ${k + 1} of ${BLOCKS.length} of the way needs ${HANDS} men`, bar: T.blocks[k] }); out.push(`Guns at the edge: ${T.stand || 0} of 3`); if (nails) out.push({ text: 'A gun is nailed up. Send men to it', bad: true }); if (T.stand) out.push({ text: 'The heart of Rao Surjan', bar: T.heart / 100, bad: true }, { text: 'Keep your men back from the edge', bad: !!T.mark }); }
+    out.push({ text: `Padshah Akbar must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
   },
+  risks: (g) => { const T = g.task; return T.peace ? [] : [alive('Padshah Akbar', mine(g, 0, 'akbar')[0]), T.offer ? T.here && until('Sons wait', T.here + 80 - g.time, true) : until('Great heat', HEAT - g.time, true), atLeast(soldiers(g, 0).filter((u) => u.type !== 'cannon').length, Math.ceil(T.all * 0.35), true)]; },
 
   truth: '<b>What happened at Ranthambore:</b> Akbar lay before the rock from 8 February to 21 March 1569. Covered ways were dug, and guns were brought to the rocks that face the fort. No wall was stormed. Rao Surjan Hada sent his sons Duda and Bhoj, Akbar received them kindly, and then the Rao came himself and gave up the fort. The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example. Nobody can prove that list. Rao Surjan was sent home to Bundi with honour. His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi. At Chittor, a year earlier, it had ended in a massacre. The riders from the gorge are our idea.',
   ending(g) {
@@ -621,6 +625,7 @@ export const panipat_vanguard = {
     if (T.s === 'battle' && !T.open) out.push(`Wings beaten: ${T.beaten || 0} of 2`); if (T.open) out.push({ text: `At the back of Samrat Hemu: ${T.behind || 0} riders`, bar: Math.min(1, T.close / CLOSE) }); if (T.march) out.push({ text: 'He is on his way to the camp of Akbar', bad: true });
     out.push({ text: `Ali Quli Khan must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
   },
+  risks: (g) => { const T = g.task, raid = T.march || T.wings.some((w) => w.on && w.s === 1); return T.arrow ? [] : [alive('Ali Quli Khan', mine(g, 0, 'aliquli')[0]), raid && { text: 'They ride for Akbar’s camp!', bad: true }, atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.3), true)]; },
 
   truth: '<b>What happened on 5 November 1556:</b> Ali Quli Khan had taken the guns before the battle. The elephants of Samrat Hemu drove back both wings, and a deep ravine saved the centre. The riders came round to his back, and still he led one attack after another. His victory was near when an arrow struck him in the eye. His army saw the empty seat and fled. He was captured, unconscious, and put to death. One writer of the time says that the boy Akbar struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story. Nobody counted his victories exactly, but even Akbar’s own chronicler praised his high spirit and his courage. He had risen from a simple house to the throne of Delhi, and many people in India honour him as a hero to this day. A memorial stands for him at Panipat.',
   ending(g) {
@@ -640,7 +645,7 @@ const WAKE = 92, UNREADY = 36, LASTS = 330, ARRIVE = [[13, 11], [27, 10], [44, 1
 const CITY = [[14, 92], [14, 85], [22, 85], [22, 79], [28, 79], [28, 75], [34, 75], [34, 71], [43, 71], [43, 73], [49, 73], [49, 75], [52, 75], [52, 85], [54, 85], [54, 91], [57, 91], [57, 101], [55, 101], [55, 107], [50, 107], [50, 113]];
 
 export const ahmedabad_akbar = {
-  names: ['Akbar', 'The besiegers'], flags: ['mughal', 'gujarat'], weather: 'monsoon', nobuild: true, notrain: true,
+  names: ['Padshah Akbar', 'The besiegers'], flags: ['mughal', 'gujarat'], weather: 'monsoon', nobuild: true, notrain: true,
   land: sabar.with({ starts: [SM.Arrival, SM.Mirza], roads: [...sabar.roads, [[51, 79], [44, 84], [36, 92]]], sights: [['well', 46.5, 82.5], ['well', 58.5, 12.5], ['cart', 48.5, 91.5], ['haystack', 70.5, 88.5]] }),
   story: 'You are <b>Akbar</b>, thirty years old. Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you. You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad. An army needs six weeks to get there. You took your fastest riders and were there in nine days. Now the men are hollow-eyed, the horses are thin, and the others are many more than you. But nobody knows that you are here.',
   hint: 'Do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when you are among them.',
@@ -661,10 +666,10 @@ export const ahmedabad_akbar = {
     own([...ranks(g, 'lodihorse', 1, EASTCAMP.x, EASTCAMP.y + 1, many(g, 18), 6), ...ranks(g, 'mughalbow', 1, EASTCAMP.x, EASTCAMP.y - 4, many(g, 7), 4)], 4);
     g.task.all = soldiers(g, 1).length; for (const p of g.players) p.popCap = 240;
   },
-  riders(g, n, late) { const x = BANK.x + (late ? 1 : 0), y = BANK.y - (late ? 9 : -3), bows = Math.round(n * 0.35); const us = [...ranks(g, 'mughalhorse', 0, x, y, n - bows, 5), ...ranks(g, 'mughalbow', 0, x, y - 3, bows, 5)]; for (const u of us) tough(u, { easy: 1.3, standard: 1.65, hard: 1.2 }[g.difficulty]); g.task.got += n; return us; },
+  riders(g, n, late) { const x = BANK.x + (late ? 1 : 0), y = BANK.y - (late ? 9 : -3), bows = Math.round(n * 0.35); const us = [...ranks(g, 'mughalhorse', 0, x, y, n - bows, 5), ...ranks(g, 'mughalbow', 0, x, y - 3, bows, 5)]; for (const u of us) tough(u, { easy: 1.3, standard: 1.65, hard: 1.5 }[g.difficulty]); g.task.got += n; return us; },
 
   judge(g) {
-    const T = g.task, A = hero(g, 'akbar', 'Akbar'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const T = g.task, A = hero(g, 'akbar', 'Padshah Akbar'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; }, words = (t, bad) => say(g, t, bad);
     for (const u of mine(g, 1)) if (u.away) { const to = u.body === 3 ? spot(70, 122) : spot(80, 108); if (far(u, to) < 6) leave(g, u); else go(g, [u], to); }
     if (T.won) { if (g.time > T.won + 10) done('field', 'victory'); return; }
@@ -726,8 +731,9 @@ export const ahmedabad_akbar = {
     if (!T.woke) out.push({ text: `Riders here: ${T.got} of ${15 + ARRIVE.reduce((a, r) => a + r[1], 0)}`, bar: T.got / 55 }, { text: 'Nobody knows that you are here', bar: Math.max(0, 1 - g.time / WAKE), bad: g.time > WAKE * 0.6 });
     else out.push({ text: 'Beat the besiegers', bar: Math.min(1, left / T.all), bad: true });
     if (!T.koka) out.push({ text: T.woke ? 'The city does not know yet that you are here' : 'The city still holds', bar: T.city });
-    out.push({ text: `Akbar must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
+    out.push({ text: `Padshah Akbar must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
   },
+  risks: (g) => { const T = g.task; return T.won ? [] : [alive('Padshah Akbar', mine(g, 0, 'akbar')[0]), !T.koka && { text: `City ${Math.ceil(T.city * 100)}%`, bad: T.city < 0.35 }, T.wave > 3 && atLeast(soldiers(g, 0).length, 9, true)]; },
 
   truth: '<b>What happened on 2 September 1573:</b> Akbar rode about six hundred miles to Ahmedabad. Some books say nine days, others eleven; an army needed about six weeks. He was outnumbered, and he won. Muhammad Husain Mirza and Ikhtiyar-ul-Mulk lost their lives. On Akbar’s side Saif Khan Koka fell. It is told that a man had read in the bones of a sheep that the battle would be won, but would cost one noble his life, and that Saif Khan had asked to be that man. The horse that lay down is told in a later history of Gujarat. After the battle Akbar had a tower made of the heads of the dead, as his ancestors had done. That belongs to the story too. Eleven days later he rode home. Gujarat, with its ports and its cloth, stayed in his empire.',
   ending(g) {

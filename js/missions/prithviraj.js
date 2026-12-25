@@ -5,7 +5,7 @@ export { gudapura, mahoba } from './prithviraj_early.js';
 export { tarain2 } from './prithviraj_last.js';
 
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
-const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.52, standard: 0.6, hard: 0.64 };
+const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.52, standard: 0.64, hard: 0.72 };
 export const tarain = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
   land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
@@ -94,6 +94,12 @@ export const tarain = {
       for (const u of mine(g, 1)) { u.line = 9; g.cmdMove([u], O + 7 + g.rnd() * 5, O + 7 + g.rnd() * 5, false); }
     }
     if (T.broken) for (const u of mine(g, 1)) if (!u.order || (u.x < O + 13 && u.y < O + 13)) { u.dead = true; g.players[1].pop -= u.def.pop; }
+
+    if (king) { // left to himself he shoots from where he stands and does not ride alone at the whole enemy: only the player sends him forward
+      const o = king.order, off = king.post ? Math.hypot(king.x - king.post.x, king.y - king.post.y) : 0;
+      if (o && !o.auto && !o.home) king.post = null; else if (!king.post) king.post = { x: king.x, y: king.y };
+      else if ((o && o.auto && off > 4) || (!o && off > 1.5)) { g.cmdMove([king], king.post.x, king.post.y, false); if (king.order) king.order.home = 1; }
+    }
 
     mend(g);
     const weak = king && king.hp < king.maxHp * 0.4;
