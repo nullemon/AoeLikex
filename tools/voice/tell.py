@@ -87,7 +87,7 @@ MEND = [('master to safety', 'ʈə sˈeːfti', 'tuː sˈeːfti'), ('At Khamnor',
     ('Taker of Vatapi', 'ʈ', 't'), ('Later tales', 'ʈ', 't'), ('at Peddavaduguru tells', 'ʈ', 't'), ('to Jai Singh', 'ʈə ʤ', 'tuː ʤ'),
     ('carts tied together', 'ʈ', 't'), ('it is told, set free', 'ʈ', 't'), ('In local tales', 'ʈ', 't'), ('the trick worked', 'ʈ', 't'), ("ten days' road in two", 'ʈ', 't'), ('Two months later her son', 'ʈ', 't'),
     ('called it treason', 'ʈ', 't'), ('burned the stores', 'stˈɔːz', 'stˈɔːɾz'), ('the powder store', 'stˈɔː', 'stˈɔːɾ'),
-    ('deserted at Kanyakumari', 'at k', 'ˈat k'), ('at Doraha', 'at d', 'ˈat d'), ('temple at Trivandrum', 'at t', 'ˈat t'), ('fell at Chauragarh', 'at ʧ', 'ˈat ʧ')]
+    ('deserted at Kanyakumari', 'at k', 'ˈat k'), ('at Doraha', 'at d', 'ˈat d'), ('temple at Trivandrum', 'at t', 'ˈat t'), ('fell at Chauragarh', 'at ʧ', 'ˈat ʧ'), ('The treaty of sixteen sixty-five', 'ʈ', 't')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 
