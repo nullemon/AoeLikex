@@ -1,5 +1,27 @@
 # Report on the writing work
 
+## Sixth list: whole legends (25 December 2026)
+
+**Respect in every name:** every text in docs/writing now gives people their title ("Rani Durgavati", "Peshwa Bajirao", "Maharaja Chhatrasal"). Some stories are 1 to 7 words longer than our own limit because of it.
+
+### Rani Durgavati, 1: Baz Bahadur (`js/missions/durgavati.js`, practice player `tools/tests/durgavati_play.mjs`)
+
+**Idea:** your men live at home. Ride to the villages so that they see you, and be back at the pass in time. While the Rani stands with them, the men on the height are stronger; without her they lose heart.
+
+| How it was played | Easy | Standard | Hard |
+|---|---|---|---|
+| Good way: villages between the attacks, back in time | 6 of 6 won | 6 of 6 | 5 of 6 |
+| Never leaving the pass | 0 of 3 | 0 of 3 | not played |
+| All villages, never back at the pass | **4 of 4** | 0 of 4 | 0 of 4 |
+| Straight to the enemy camp | 0 of 3 | 0 of 3 | not played |
+| Doing nothing | 0 of 3 | 0 of 3 | not played |
+
+A won game lasts about 6 minutes. These are games of a practice player, no person has played it yet.
+
+**Invented:** three attacks with fixed times, the path of some riders round the ridge, the numbers of men, the names and number of villages apart from Singrampur, the men who come out of the woods behind the enemy. The rest is in docs/places/bazbahadur.md.
+
+**Not happy with:** on Easy the Rani can stay away from the pass and still win. At the third attack about 110 men stand in the pass; on a phone the ones at the back are close together. The small villages have only 3 to 8 houses because the forest is close.
+
 ## Fifth list of small jobs (25 December 2026)
 - Skandagupta and Yashodharman: menu lines in both languages, fifteen names, three and four figures. Not sure how to say: Bhitari, Risthal, Sondani, Mihirakula.
 - `plainer.md`, part 1: 205 plainer texts for the battles in the game, old and new side by side. The old texts were compared with the files by a program. None of it was tried in the game.

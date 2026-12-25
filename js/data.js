@@ -268,6 +268,27 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'You, with your son Mularaja beside you. Whoever can see him fights better. If the elephant is driven off, all is lost.',
   },
+  // Rani Durgavati and those who fight with and against her: js/missions/durgavati.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
+  durgavati: {
+    name: 'Rani Durgavati', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.4, speed: 2.4, los: 10, pop: 3, hero: true, flees: 0.05, // led away, never struck down
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'You, on the fastest elephant of Garha. If you must leave the field, all is lost. Rest, and your wounds heal slowly.',
+  },
+  bazbahadur: {
+    name: 'Sultan Baz Bahadur', art: 'savar', hp: 720, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'The young Sultan of Malwa, a lover of music. When his army is beaten, he rides away.',
+  },
+  gondarcher: {
+    name: 'Gond Archer', art: 'archer', hp: 46, atk: 7, range: 6.5, cooldown: 1.8, speed: 2.7, los: 9, pop: 1,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'Lives in one of the villages of Garha and knows these hills. He comes when he has seen the Rani.',
+  },
+  malwarider: {
+    name: 'Horseman of Malwa', art: 'ghuridlancer', hp: 118, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.4, los: 7, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Rides for the Sultan of Malwa. Strong on open ground; on the steep road spears stop him.',
+  },
   kelhana: {
     name: 'Kelhana of Nadol', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },

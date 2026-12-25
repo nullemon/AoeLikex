@@ -36,6 +36,9 @@ export const CAMPAIGNS = [
     { id: 'stone', title: 'The Stone', place: 'Rajasthan', year: '1300 to 1301' },
     { id: 'lastgate', title: 'The Last Gate', place: 'Rajasthan', year: 'July 1301' },
   ] },
+  { id: 'durgavati', legend: 'Rani Durgavati', house: 'Garha', age: 3, flag: 'gondwana', face: 'unit:warelephant', chapters: [
+    { id: 'bazbahadur', title: 'Baz Bahadur', place: 'Madhya Pradesh', year: 'between 1555 and 1560' },
+  ] },
   { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'chittor', title: 'Chittor', place: 'Rajasthan', year: 'winter 1567', part: 'The Pass' },
     { id: 'haldighati', title: 'Haldighati', place: 'Rajasthan', year: '18 June 1576' },
