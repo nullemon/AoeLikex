@@ -140,5 +140,45 @@
     "hi": "कल का दुश्मन आपके सैनिकों को एक साथ गोली चलाना सिखाता है।"
    }
   }
+ },
+ "krishnadevaraya": {
+  "en": "Take a mountain with stonecutters, a gate with gold, a battle with patience.",
+  "hi": "पहाड़ जीतें पत्थर काटने वालों से, फाटक सोने से, और युद्ध धीरज से।",
+  "chapters": {
+   "diwani": {
+    "en": "Five lords ride together. Beat them one at a time.",
+    "hi": "पाँच सरदार साथ आए हैं। उन्हें एक-एक करके हराएँ।"
+   },
+   "udayagiri": {
+    "en": "There is no road to the gate. Build one.",
+    "hi": "फाटक तक कोई रास्ता नहीं है। रास्ता बनाएँ।"
+   },
+   "kondavidu": {
+    "en": "The wall is too strong. Somebody knows another door.",
+    "hi": "दीवार बहुत मज़बूत है। किसी को दूसरा दरवाज़ा पता है।"
+   },
+   "raichur": {
+    "en": "Stand the first volley, then charge.",
+    "hi": "तोपों की पहली बौछार झेलें, फिर धावा बोलें।"
+   }
+  }
+ },
+ "rajendra": {
+  "en": "He sent an army to the Ganges and a fleet across the ocean.",
+  "hi": "उन्होंने गंगा तक सेना भेजी, और समुद्र पार जहाज़ों का बेड़ा।",
+  "chapters": {
+   "maski": {
+    "en": "Two enemies, two roads and only one reserve.",
+    "hi": "दो शत्रु, दो रास्ते, और मदद के लिए एक ही टुकड़ी।"
+   },
+   "ganges": {
+    "en": "March half of India for one jar of water.",
+    "hi": "एक घड़ा पानी के लिए आधा भारत पार करें।"
+   },
+   "srivijaya": {
+    "en": "Come from the south, where nobody is watching.",
+    "hi": "दक्षिण से पहुँचें, जहाँ किसी की नज़र नहीं है।"
+   }
+  }
  }
 }

@@ -31,7 +31,7 @@ export const uncle = {
     put(g, 'horseman', 0, STORE.x - 5, STORE.y - 4, 6, 3); put(g, 'spearman', 0, STORE.x - 5, STORE.y, 8, 4); put(g, 'archer', 0, STORE.x - 5, STORE.y + 3, 6, 3);
     for (const c of put(g, 'supplycart', 0, STORE.x + 1, STORE.y - 5, 3, 3)) { c.fled = true; c.load = 1; c.def = cart; }
     const n = (k) => many(g, k); // his army
-    for (const u of [...put(g, 'mangalesha', 1, TENTS.x, TENTS.y), ...put(g, 'guardsman', 1, TENTS.x, TENTS.y + 2, n(6), 6), ...put(g, 'swordsman', 1, TENTS.x + 4, TENTS.y, n(13), 5), ...put(g, 'spearman', 1, TENTS.x, TENTS.y + 4, n(15), 6), ...put(g, 'archer', 1, TENTS.x - 4, TENTS.y + 1, n(12), 4), ...put(g, 'elephant', 1, TENTS.x + 4, TENTS.y + 5, 3, 2)]) u.host = 1;
+    for (const u of [...put(g, 'mangalesha', 1, TENTS.x, TENTS.y), ...put(g, 'guardsman', 1, TENTS.x, TENTS.y + 2, n(6), 6), ...put(g, 'swordsman', 1, TENTS.x + 4, TENTS.y, n(9), 5), ...put(g, 'spearman', 1, TENTS.x, TENTS.y + 4, n(10), 6), ...put(g, 'archer', 1, TENTS.x - 4, TENTS.y + 1, n(10), 4), ...put(g, 'elephant', 1, TENTS.x + 4, TENTS.y + 5, 2, 2)]) u.host = 1;
     know(g, plain.open); mapped(g); for (const p of g.players) p.popCap = 120;
   },
 

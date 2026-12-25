@@ -1,11 +1,13 @@
 // Game data: every number that defines units, buildings and resources lives here.
 // Four ages: Gram (village), Nagar (city), Kila (fort) and Shahi (royal).
 
+import { IMPROVEMENTS } from './improve.js';
+
 export const TILE_W = 64;
 export const TILE_H = 32;
 export const MAP_SIZE = 72; // of the battles; an open match can be on wider land
 export const LANDS = [72, 100, 128]; // small, medium, large
-export const POP_CAP = 60;
+export const POP_CAP = 120; // people of one side in an open match; a battle says `most` if it wants another number than 60
 
 export const RES = ['food', 'wood', 'stone', 'iron'];
 export const RES_LABEL = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron' };
@@ -24,8 +26,8 @@ export const AGES = {
     news: 'Domes and kiosks of red sandstone and marble rise over the town.' },
 };
 export const AGE_MAX = 4;
-// whatever can stand in a building's queue: a unit, or the next age
-export const queued = (type) => UNITS[type] || { ...AGES[type.slice(3)], pop: 0 };
+// whatever can stand in a building's queue: a unit, an improvement (js/improve.js), or the next age
+export const queued = (type) => UNITS[type] || IMPROVEMENTS[type] || { ...AGES[type.slice(3)], pop: 0 };
 
 export const PLAYERS = [
   { id: 0, cloth: 0, name: 'Magadha', color: '#c8372d', dark: '#7d1f18', light: '#f0a49c' },
@@ -241,7 +243,7 @@ export const UNITS = {
   },
   // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   pulakeshin: {
-    name: 'Pulakeshin', art: 'horseman', hp: 660, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
+    name: 'Pulakeshin', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'You, king of the Chalukyas. If you fall, all is lost. Wounds heal slowly away from the fight.',
   },
@@ -418,6 +420,31 @@ export const UNITS = {
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
     desc: 'Uncle of the emperor and his governor in the Deccan. He was asleep a moment ago.',
   },
+  tanaji: {
+    name: 'Tanaji Malusare', art: 'guardsman', hp: 600, atk: 20, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true, // he can fall, as he did, and the battle goes on
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { elephant: 1.5 },
+    desc: 'A companion of Shivaji since their young days. If he falls his men waver, until his brother stands among them.',
+  },
+  suryaji: {
+    name: 'Suryaji Malusare', art: 'guardsman', hp: 520, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 7, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { elephant: 1.5 },
+    desc: 'The brother of Tanaji. He waits below the gate, and he does not lose his head.',
+  },
+  udaybhan: {
+    name: 'Uday Bhan', art: 'guardsman', hp: 640, atk: 20, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.4, los: 6, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    desc: 'A Rajput in the emperor’s service, commander of Kondhana. He does not hide behind his men.',
+  },
+  kartalabkhan: {
+    name: 'Kartalab Khan', art: 'savar', hp: 560, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.1, los: 6, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'An Uzbek general of the emperor, sent down to the coast by Shaista Khan. He chose this path so that nobody would see him.',
+  },
+  raibagan: { // she cannot be harmed, and she strikes nobody here
+    name: 'Rai Bagan', art: 'horseman', unarmed: true, hp: 500, range: 0.6, cooldown: 9, speed: 3.2, los: 6, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62,
+    desc: 'Savitribai of Mahur, called the Royal Tigress. She has led her family’s troops since her son fell, and she warned Kartalab Khan about this forest.',
+  },
   litter: { // nobody strikes at it: it is surrounded
     name: 'Litter', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.34, space: 0.6,
@@ -449,6 +476,72 @@ export const UNITS = {
     cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: { building: 5 },
     desc: 'It opens walls by day. By night its crew sleeps: ride out and nail it up, if you dare.',
   },
+  // lob: the stone flies high and slowly. Pictures: tools/blender/stonethrower.py
+  stonethrower: {
+    name: 'Stone Thrower', hp: 700, atk: 34, armor: 14, range: 11, cooldown: 9, speed: 0.8, los: 9, pop: 3,
+    cls: 'gun', cost: {}, time: 1, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.1, bonus: { building: 5 },
+    desc: 'A beam with a box of stones at one end and a sling at the other. It breaks gates from afar, slowly. Dry wood and rope: men with torches need only a few quiet breaths beside it.',
+  },
+  hammira: {
+    name: 'Hammira', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8, gun: 2 },
+    desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. If he falls, all is over.',
+  },
+  delhihorse: {
+    name: 'Horseman of Delhi', art: 'ghuridlancer', hp: 125, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.5, los: 7, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'A paid rider of the Sultan, with lance and mail. The same men have beaten off the Mongols.',
+  },
+  delhibow: {
+    name: 'Horse Archer of Delhi', art: 'ghuridarcher', hp: 80, atk: 8, range: 5, cooldown: 1.7, speed: 3.7, los: 7, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'He shoots, turns, and comes back. When he runs, look where he wants to take you.',
+  },
+  mongolguest: {
+    name: 'Mongol Rider', art: 'ghuridarcher', hp: 95, atk: 9, armor: 1, range: 5.5, cooldown: 1.6, speed: 3.8, los: 8, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'He came with Muhammad Shah and is a guest of Ranthambore. He knows every trick of the army that he left.',
+  },
+  muhammadshah: {
+    name: 'Muhammad Shah', art: 'ghuridarcher', hp: 520, atk: 15, armor: 3, range: 5.5, cooldown: 1.4, speed: 3.7, los: 9, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'A Mongol, a Muslim, and Hammira’s guest. For his sake this war is fought, and he will not leave before his host.',
+  },
+  virama: {
+    name: 'Virama', art: 'rajput', hp: 740, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8 },
+    desc: 'Hammira’s brother. Where the king cannot be, he stands.',
+  },
+  nusratkhan: {
+    name: 'Nusrat Khan', art: 'ghuridlancer', hp: 1000, atk: 16, armor: 13, range: 0.7, cooldown: 1.4, speed: 2.5, los: 6, pop: 1, hero: true, flees: 0.05,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    desc: 'The Sultan’s minister and general. He looks at every work himself.',
+  },
+  jaja: {
+    name: 'Jaja', art: 'guardsman', hp: 620, atk: 18, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.5, los: 7, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'An officer of Hammira. He will hold a gate for as long as there is one.',
+  },
+  ratipala: {
+    name: 'Ratipala', art: 'guardsman', hp: 480, atk: 16, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.5, los: 7, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'One of your generals. He was a long time in the Sultan’s tent, and he says little about it.',
+  },
+  ranamalla: {
+    name: 'Ranamalla', art: 'guardsman', hp: 480, atk: 16, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.5, los: 7, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'One of your generals. He asks every morning how much grain is left.',
+  },
+  alauddin: {
+    name: 'Alauddin', art: 'guardsman', hp: 900, atk: 12, armor: 6, range: 0.6, cooldown: 1.6, speed: 1.8, los: 4, pop: 1, hero: true, flees: 0.5,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    desc: 'Sultan of Delhi. He has time, and he has sand.',
+  },
+  ulughkhan: {
+    name: 'Ulugh Khan', art: 'ghuridlancer', hp: 760, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'The Sultan’s brother and best commander. He leaves a lost field in good time.',
+  },
   // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
   supplycart: {
     name: 'Supply Cart', sight: 'cart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 0.8, los: 3, pop: 0,
@@ -465,12 +558,12 @@ export const UNITS = {
 export const BUILDINGS = {
   town: {
     name: 'Royal Hall', size: 4, room: 15, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
-    pop: 10, dropsite: true, trains: ['villager'], atk: 6, range: 6, cooldown: 2, armor: 3, reach: { 3: 6.5, 4: 7 }, volley: { 2: 2, 3: 2, 4: 3 },
+    pop: 10, pops: { 2: 15, 3: 20, 4: 20 }, dropsite: true, trains: ['villager'], atk: 6, range: 6, cooldown: 2, armor: 3, reach: { 3: 6.5, 4: 7 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Heart of the kingdom. Trains villagers and stores all resources.',
   },
   house: {
-    name: 'House', size: 2, hp: 250, cost: { wood: 30 }, time: 16, los: 3, pop: 5, armor: 1,
-    desc: 'Supports 5 more people.',
+    name: 'House', size: 2, hp: 250, cost: { wood: 30 }, time: 16, los: 3, pop: 5, /* larger families in larger houses, by age */ pops: { 2: 7, 3: 9, 4: 10 }, armor: 1,
+    desc: 'Room for more people: 5 in the first age, 7, 9 and 10 in the later ones.',
   },
   storehouse: {
     name: 'Storehouse', size: 2, hp: 350, cost: { wood: 80 }, time: 22, los: 4, dropsite: true, armor: 1,
@@ -528,6 +621,19 @@ export const BUILDINGS = {
     desc: 'Dry wood on a stone platform. Once it burns, everyone within a day’s ride knows.',
   },
   // only in battles: boulders held back by two logs, to be rolled down on a path (js/missions/shivaji_hills.js)
+  // only in battles: a ramp of bags full of sand, three pieces that rise towards the wall behind them (tools/blender/hammir.py, js/missions/hammir.js)
+  bags1: {
+    name: 'Ramp of Bags', size: 3, hp: 900, cost: {}, time: 10, los: 1, armor: 9, passive: true,
+    desc: 'Bags full of sand, one upon another. Stones tear holes in it, and fire eats the wood that holds it.',
+  },
+  bags2: {
+    name: 'Ramp of Bags', size: 3, hp: 900, cost: {}, time: 10, los: 1, armor: 9, passive: true,
+    desc: 'Bags full of sand, one upon another. Stones tear holes in it, and fire eats the wood that holds it.',
+  },
+  bags3: {
+    name: 'Ramp of Bags', size: 3, hp: 900, cost: {}, time: 10, los: 1, armor: 9, passive: true,
+    desc: 'Bags full of sand, one upon another. Stones tear holes in it, and fire eats the wood that holds it.',
+  },
   stoneheap: {
     name: 'Heap of Stones', sight: 'stoneheap', size: 1, hp: 300, cost: {}, time: 10, los: 3, armor: 9, passive: true,
     desc: 'Boulders behind two logs, above a bend of the path. Let one man stand beside it, and roll it down when the bend is full. It works once.',
@@ -564,6 +670,7 @@ export const armorOf = (type, age) => (BUILDINGS[type].armors && BUILDINGS[type]
 // How far a building shoots, counted from its walls, and how many arrows it sends at once.
 export const reachOf = (type, age) => (BUILDINGS[type].reach && BUILDINGS[type].reach[age]) || BUILDINGS[type].range || 0;
 export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type].volley[age]) || 1;
+export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
 export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'wall', 'gate_x', 'town', 'wonder'];

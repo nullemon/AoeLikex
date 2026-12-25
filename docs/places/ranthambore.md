@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/ranthambore.json`. Sketch plan with north, scale and tile numbers: [ranthambore.jpg](ranthambore.jpg) (left: the measured ground; right: the land of the game).
 
-North is up on the screen. One tile is about 57 m. The same rock is cut again, with other camps and seasons, in [stone.md](stone.md) and [lastgate.md](lastgate.md).
+North is up on the screen. One tile is about 44 m. The same rock is cut again, with other camps and seasons, in [stone.md](stone.md) and [lastgate.md](lastgate.md).
 
 ## Sources
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), SRTM. The outline of the fort, the gates, tanks and buildings: open map (OpenStreetMap), looked at with latitude and longitude, and a photograph from above. Both only as a guide for the eye.
@@ -15,23 +15,23 @@ North is up on the screen. One tile is about 57 m. The same rock is cut again, w
 ## Coordinates and tiles
 | Mark | Lat, lon | Tile | How we know |
 |---|---|---|---|
-| Gate | 26.0230, 76.4556 | 24, 30 | the long north-east wall; upper gate on the open map |
-| Hall | 26.0205, 76.4548 | 26, 34 | “Hammir’s palace” on the open map; the game’s hall stands here |
-| Outer gate | 26.0236, 76.4563 | 24, 28 | lowest gate (Naulakha) on the open map |
-| Pillars | 26.0219, 76.4543 | 24, 33 | 32-pillared hall (Battis Khamba), open map |
-| Badal Mahal | 26.0239, 76.4536 | 20, 31 | open map; a later building, see below |
-| Court | 26.0246, 76.4498 | 14, 35 | “Hammir Kachahari”, open map |
-| Rani tank | 26.0230, 76.4537 | 22, 32 | open map |
-| Padmala | 26.0193, 76.4538 | 27, 37 | the tank called Padmavati Talab on the open map; “Padmala” behind the palace in descriptions |
-| Third tank | 26.0176, 76.4569 | 33, 36 | nameless tank, open map |
-| South tank | 26.0137, 76.4608 | 43, 36 | nameless tank, open map |
-| Ganesh temple | 26.0176, 76.4547 | 30, 39 | open map: really 26.0176, 76.4531, on the very rim; drawn about 100 m farther inside |
-| Bend | 26.0226, 76.4584 | 28, 27 | last turn of the path below the gate; drawn wider than it is |
-| Delhi camp | 26.0040, 76.4560 | 51, 56 | guessed: the valley by which one comes from Jhain |
-| To Jhain | 25.9960, 76.4512 | 56, 73 | direction of Chhan, about 12 km farther south-south-east |
-| Spur | 26.0148, 76.4650 | 47, 30 | measured: the path passes under the south-east corner |
-| Stand | 26.0245, 76.4613 | 29, 21 | guessed: level ground from which a machine can reach the gate |
-| North road | 26.0350, 76.4385 | -14, 35 | measured valley; today’s road comes this way |
+| Gate | 26.0230, 76.4556 | 40, 47 | the long north-east wall; upper gate on the open map |
+| Hall | 26.0205, 76.4548 | 43, 53 | “Hammir’s palace” on the open map; the game’s hall stands here |
+| Outer gate | 26.0236, 76.4563 | 40, 45 | lowest gate (Naulakha) on the open map |
+| Pillars | 26.0219, 76.4543 | 39, 51 | 32-pillared hall (Battis Khamba), open map |
+| Badal Mahal | 26.0239, 76.4536 | 35, 49 | open map; a later building, see below |
+| Court | 26.0246, 76.4498 | 27, 54 | “Hammir Kachahari”, open map |
+| Rani tank | 26.0230, 76.4537 | 36, 50 | open map |
+| Padmala | 26.0193, 76.4538 | 43, 57 | the tank called Padmavati Talab on the open map; “Padmala” behind the palace in descriptions |
+| Third tank | 26.0176, 76.4569 | 51, 55 | nameless tank, open map |
+| South tank | 26.0137, 76.4608 | 65, 55 | nameless tank, open map |
+| Ganesh temple | 26.0176, 76.4547 | 48, 58 | open map: really 26.0176, 76.4531, on the very rim; drawn about 100 m farther inside |
+| Bend | 26.0226, 76.4584 | 45, 43 | last turn of the path below the gate; drawn wider than it is |
+| Delhi camp | 26.0040, 76.4560 | 74, 81 | guessed: the valley by which one comes from Jhain |
+| To Jhain | 25.9960, 76.4512 | 81, 103 | direction of Chhan, about 12 km farther south-south-east |
+| Spur | 26.0148, 76.4650 | 69, 47 | measured: the path passes under the south-east corner |
+| Stand | 26.0245, 76.4613 | 46, 35 | guessed: level ground from which a machine can reach the gate |
+| North road | 26.0350, 76.4385 | -10, 54 | measured valley; today’s road comes this way |
 
 ## Real
 - **The rock.** A tilted slab about 2.0 km long and 0.7 km wide, from the north-west to the south-east. The line of today’s wall is about 5.1 km long and holds about 1.1 square km (measured by us on the open map; guide books say 7 km, Amir Khusrau “three kos”). The top lies at about 440 to 490 m, the valley in the south at about 300 m, the lake in the north-east at about 370 m. So the rock is highest above the south, and lowest above the lake, and there the gate is.
@@ -58,6 +58,9 @@ Where the Delhi army stood, and that its machines came round the south-east corn
 - **Jhain:** Chhan at 25.8908, 76.4822 (S. P. Gupta, by way of Wikipedia), about 14 km south-south-east of the fort as measured, where the old books say about 11 km; Lal thought of Naigaon. Barani’s Sultan rides from Jhain to the fort and back in a day, which fits both. Jhain lies outside this land.
 - **Hammira’s men:** 10,000 horsemen (Khusrau), 12,000 (Yahya), 200,000 (Firishta, impossible).
 
+## In the game
+Built of what the list “To build” names: the wall, one gate, a watch tower beside it and three on the wall, hall, two barracks, stable, two storehouses, a market, a 32-pillared hall and 15 houses, round a drill ground and the four tanks. The number of houses is ours. The two lower gates across the path (Naulakha, Hathi) are left out: in the game they would bar the path for both sides. The besiegers’ camp has 8 tents. Hammira’s stone thrower stands behind the gate.
+
 ## Left out
 The road of today, the car park, Jogi Mahal, the third lake (Malik), which lies just outside the cut, and all reservoirs of our time. The western hill is closed in this chapter; it plays its part in [lastgate.md](lastgate.md).
 
@@ -69,29 +72,29 @@ Houses: nobody counts them. The top is larger than a small town, much of it bare
 
 | What | Tile | How |
 |---|---|---|
-| Wall, corner by corner | 10, 34; 14, 34; 14, 32; 21, 32; 21, 30; 41, 30; 41, 33; 47, 33; 47, 40; 21, 40; 21, 38; 12, 38; 12, 36; 10, 36; back to the first | on the rim of the rock; low, thick, rubble and cut stone |
-| Upper gate | 24, 30, side north (of the grid: the wall that looks north-east) | the only way in |
-| Lower gates | 24, 29 and 27, 28 | two single gates across the path, without a wall between; Naulakha below, Hathi above |
-| Towers | beside the gate 22, 30 and 26, 30; every corner of the wall; western tower 18, 38 | round, half in the wall |
-| Hall and Hammira’s palace | 26, 34 | one hall, front to the north; court of 6 by 5 tiles |
-| 32-pillared hall | 24, 33 | an open stone pavilion, 2 by 2; the first look when one comes in |
-| Main street | 24, 31 to 24, 33 to 26, 34 | gate, pillars, palace; 2 tiles wide, stone steps |
-| Street to the west | 24, 34 to 19, 35 to 15, 35 | to the court |
-| Street to the south-east | 29, 34 to 34, 34 to 41, 35 | along the ridge |
-| Market | 21, 35 | stalls along the street to the west, 5 |
-| Granaries | 30, 36 | 2 long vaults behind the palace, filled from above |
-| Barracks | 29, 32 | 2, near the gate |
-| Horse yard | 33, 32 | 1 |
-| Smith and rope walk | 36, 33 | by the inside of the wall |
-| Hammir’s court | 14, 35 | pavilion on a platform, near the north-west point |
-| Houses, west quarter | 16, 36 to 20, 37 | 8, between these places |
-| Houses, middle quarter | 34, 38 to 39, 34 | 12, round the third tank |
-| Houses, south-east | 40, 38 to 46, 38 | 6, with gardens |
-| Tanks | 22, 32; 27, 37; 33, 36; 43, 36 | 4: Rani tank, Padmala, third tank, south tank; steps on one side |
-| Stone throwers of Hammira | 28, 31 | 1, behind the gate wall |
-| Camp of Delhi | 51, 56 | 12 tents, the Sultan’s in the middle, a simple fence, a store of round stones |
-| Work place of the machines | 51, 56 and 56, 69 | first machine starts at the camp, the others from the south |
-| Way of the machines | 51, 56; 47, 30; 29, 21; 28, 27; 24, 30 | camp, spur, stand, bend, gate: about 75 tiles |
+| Wall, corner by corner | 21, 52; 27, 52; 27, 50; 36, 50; 36, 47; 61, 47; 61, 51; 69, 51; 69, 60; 36, 60; 36, 58; 24, 58; 24, 55; 21, 55; back to the first | on the rim of the rock; low, thick, rubble and cut stone |
+| Upper gate | 39, 47, side north (of the grid: the wall that looks north-east) | the only way in |
+| Lower gates | 39, 46 and 43, 45 | two single gates across the path, without a wall between; Naulakha below, Hathi above |
+| Towers | beside the gate 37, 47 and 42, 47; every corner of the wall; western tower 32, 58 | round, half in the wall |
+| Hall and Hammira’s palace | 42, 52 | one hall, front to the north; court of 6 by 5 tiles |
+| 32-pillared hall | 39, 51 | an open stone pavilion, 2 by 2; the first look when one comes in |
+| Main street | 39, 49 to 39, 51 to 42, 52 | gate, pillars, palace; 4 tiles wide, stone steps |
+| Street to the west | 39, 52 to 33, 54 to 28, 54 | to the court |
+| Street to the south-east | 46, 52 to 52, 52 to 61, 54 | along the ridge |
+| Market | 36, 54 | stalls along the street to the west, 5 |
+| Granaries | 47, 55 | 2 long vaults behind the palace, filled from above |
+| Barracks | 46, 50 | 2, near the gate |
+| Horse yard | 51, 50 | 1 |
+| Smith and rope walk | 55, 51 | by the inside of the wall |
+| Hammir’s court | 27, 54 | pavilion on a platform, near the north-west point |
+| Houses, west quarter | 29, 55 to 34, 56 | 8, between these places |
+| Houses, middle quarter | 52, 58 to 59, 52 | 12, round the third tank |
+| Houses, south-east | 60, 58 to 68, 58 | 6, with gardens |
+| Tanks | 37, 50; 43, 56; 51, 55; 64, 55 | 4: Rani tank, Padmala, third tank, south tank; steps on one side |
+| Stone throwers of Hammira | 45, 49 | 1, behind the gate wall |
+| Camp of Delhi | 74, 81 | 12 tents, the Sultan’s in the middle, a simple fence, a store of round stones |
+| Work place of the machines | 74, 81 and 81, 98 | first machine starts at the camp, the others from the south |
+| Way of the machines | 74, 81; 69, 47; 46, 36; 45, 43; 39, 47 | camp, spur, stand, bend, gate: about 75 tiles |
 
 ## What may be fought over, and what not
 - **May:** wall, gates, towers, stone throwers, camps, mound or ramp, granaries, barracks, the hall as the seat of the king.

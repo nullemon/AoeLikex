@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/ahmednagar.json`. Sketch plan with north, scale and tile numbers: [ahmednagar.jpg](ahmednagar.jpg) (left: the measured ground; right: the land of the game).
 
-North is at the upper right, so that the tile grid runs with the compass: smaller y is north, larger x is east. One tile is about 28 m, a close cut. The fort is 19 tiles wide, as in truth.
+North is at the upper right, so that the tile grid runs with the compass: smaller y is north, larger x is east. One tile is about 22 m, a close cut. The fort is 25 tiles wide, as in truth.
 
 ## Sources
 - [Burhan-i Maasir, the history of the kings of Ahmadnagar by Sayyid Ali, translated by Haig, "The Siege of Ahmadnagar", Indian Antiquary, volume 27, 1898](https://jainqq.org/pagetext/Indian_Antiquary_Vol_27/032519/289), pages 283 to 291, on the pages 289 to 297 of this website (read): who lay on which side, the filled ditch, the siege mound as high as the wall and the tower raised against it, the mines, the breach, the night.
@@ -16,21 +16,21 @@ North is at the upper right, so that the tile grid runs with the compass: smalle
 ## Coordinates and tiles
 | Mark | Lat, lon | Tile | How we know |
 |---|---|---|---|
-| Fort | 19.0953, 74.7555 | 43.4, 38 | OpenStreetMap, middle of the walls |
-| Gate | 19.0955, 74.7530 | 34, 37 | the one old gate, west (gazetteer, map) |
-| Bridge | 19.0955, 74.7520 | 30.5, 37 | in front of the gate |
-| Breach | 19.0963, 74.7581 | 53, 34 | east side: the prince's side (Burhan-i Maasir, pages 283 and 287); the exact bastion is not told |
-| DitchFill | 19.0962, 74.7589 | 56, 34.4 | the ditch filled before the prince's guns; place guessed |
-| Mound | 19.0976, 74.7594 | 57.8, 29 | the siege mound; place guessed |
-| PrinceMurad | 19.0961, 74.7616 | 66, 35 | east side; distance guessed |
-| SadiqKhan | 19.0986, 74.7616 | 66, 25 | with the prince; guessed |
-| RajaAli | 19.1014, 74.7554 | 43, 14 | north side, towards Burhanabad and the Idgah |
-| KhanKhanan | 19.0879, 74.7559 | 45, 67 | south side, towards the Farah Bagh |
-| Shahbaz | 19.0958, 74.7492 | 20, 36 | west side, before the great gate, with Shah Rukh |
-| Bhingar | 19.0966, 74.7647 | 77.6, 32.9 | OpenStreetMap; the prince lived there for a time |
-| Camp | 19.0963, 74.7637 | 74, 34 | big camp by Bhingar, guessed |
-| Town | 19.0950, 74.7455 | 6.3, 39.1 | OpenStreetMap |
-| Kotla | 19.1016, 74.7415 | -8.6, 13.2 | OpenStreetMap; outside the land |
+| Fort | 19.0953, 74.7555 | 64.6, 57.5 | OpenStreetMap, middle of the walls |
+| Gate | 19.0955, 74.7530 | 52, 57 | the one old gate, west (gazetteer, map) |
+| Bridge | 19.0955, 74.7520 | 47.9, 57 | in front of the gate |
+| Breach | 19.0963, 74.7581 | 77, 52 | east side: the prince's side (Burhan-i Maasir, pages 283 and 287); the exact bastion is not told |
+| DitchFill | 19.0962, 74.7589 | 80.9, 52.4 | the ditch filled before the prince's guns; place guessed |
+| Mound | 19.0976, 74.7594 | 83.2, 46 | the siege mound; place guessed |
+| PrinceMurad | 19.0961, 74.7616 | 94, 54 | east side; distance guessed |
+| SadiqKhan | 19.0986, 74.7616 | 94, 41 | with the prince; guessed |
+| RajaAli | 19.1014, 74.7554 | 64, 27 | north side, towards Burhanabad and the Idgah |
+| KhanKhanan | 19.0879, 74.7559 | 66, 95 | south side, towards the Farah Bagh |
+| Shahbaz | 19.0958, 74.7492 | 34, 55 | west side, before the great gate, with Shah Rukh |
+| Bhingar | 19.0966, 74.7647 | 108.8, 50.6 | OpenStreetMap; the prince lived there for a time |
+| Camp | 19.0963, 74.7637 | 104, 52 | big camp by Bhingar, guessed |
+| Town | 19.0950, 74.7455 | 16.6, 59.3 | OpenStreetMap |
+| Kotla | 19.1016, 74.7415 | -2.5, 25.8 | OpenStreetMap; outside the land |
 
 ## Real
 The form and size of the fort: 34 corners on the tile grid follow the real wall and are nowhere more than about a tile and a half from it. The ditch all round. The one gate in the west and the town half a mile behind it. The Bhingar stream, which comes round the east and the south. The flat, open ground: the siege had no hill to help it.
@@ -55,25 +55,25 @@ Everything British: the second gate and bridge in the east, the barracks, the pr
 Trees, fields, animals, houses.
 
 ## To build
-**Wall** of the fort, stone, corner by corner: 49,28; 49,30; 52,30; 52,32; 53,32; 53,38; 52,38; 52,40; 51,40; 51,42; 50,42; 50,44; 48,44; 48,46; 47,46; 47,48; 42,48; 42,46; 39,46; 39,44; 36,44; 36,42; 35,42; 35,40; 34,40; 34,35; 35,35; 35,34; 36,34; 36,32; 39,32; 39,30; 43,30; 43,28.
+**Wall** of the fort, stone, corner by corner: 72,45; 72,47; 76,47; 76,50; 77,50; 77,58; 76,58; 76,60; 74,60; 74,63; 73,63; 73,65; 71,65; 71,68; 69,68; 69,71; 63,71; 63,68; 59,68; 59,65; 55,65; 55,63; 54,63; 54,60; 52,60; 52,54; 54,54; 54,52; 55,52; 55,50; 59,50; 59,47; 64,47; 64,45.
 
 | What | Tiles | Note |
 |---|---|---|
-| Great gate | 34, 37 (west) | the outer gate, a walled court behind it, the inner gate at a right angle: 36, 38 facing south |
-| Round towers, 22 | 35,40; 35,42; 36,44; 39,46; 42,48; 46,48; 48,46; 49,44; 50,43; 51,41; 52,39; 53,37; 53,35; 53,33; 52,31; 50,30; 48,28; 46,28; 43,28; 39,30; 36,32; 35,34 | measured from the map and set on the nearest tile of the wall; low and thick, as wide as a tile |
+| Great gate | 52, 56 (west) | the outer gate, a walled court behind it, the inner gate at a right angle: 55, 58 facing south |
+| Round towers, 22 | 54,60; 54,63; 55,65; 59,68; 63,71; 68,71; 71,68; 72,65; 73,64; 74,61; 76,59; 77,56; 77,54; 77,51; 76,49; 73,47; 71,45; 68,45; 64,45; 59,47; 55,50; 54,52 | measured from the map and set on the nearest tile of the wall; low and thick, as wide as a tile |
 | Ditch | the ring drawn in the land | water; earth bank on the outer edge |
-| Bridge | 30.5 to 33, 37 | wood; the defenders took it away or blocked the gate |
-| Palace | 43, 37, about 4 by 4 tiles | in the middle; long hall of small domes, court with a basin |
-| Wells, 4 | 39, 36; 47, 33; 48, 41; 41, 43 | four are known; the places are guessed |
-| Powder store | 45, 45 | guessed; far from the breach |
-| Houses and barracks | round 39,40; 44,42; 47,37; 41,33 | 14 to 18 small houses; "in their own houses" lived officers and foreign archers. Number ours |
-| Streets | from the inner gate to the palace, from the palace to 51,34; a lane 2 tiles wide along the inside of the wall | keep the lane free: here the mines are looked for |
-| Mines, 5 | 53,33; 53,36; 52,39; 52,31; 50,42 | five were dug on one face (Ferishta); two were emptied, the third blew. Places guessed; the third is the one at 53, 33 to 35 |
-| Siege mound | 57.8, 29, 3 by 3 | as high as the wall; faces a raised tower at 52, 31 |
-| Trenches and batteries | 60, 33 to 60, 38; 58, 27; 43, 21 to 47, 21; 45, 56; 26, 34 to 26, 41 | the main battery is the prince's, in the east |
+| Bridge | 47.9 to 51, 56 | wood; the defenders took it away or blocked the gate |
+| Palace | 64, 56, about 4 by 4 tiles | in the middle; long hall of small domes, court with a basin |
+| Wells, 4 | 59, 55; 69, 51; 71, 61; 61, 64 | four are known; the places are guessed |
+| Powder store | 67, 67 | guessed; far from the breach |
+| Houses and barracks | round 59,60; 65,63; 69,56; 61,51 | 14 to 18 small houses; "in their own houses" lived officers and foreign archers. Number ours |
+| Streets | from the inner gate to the palace, from the palace to 74,52; a lane 2 tiles wide along the inside of the wall | keep the lane free: here the mines are looked for |
+| Mines, 5 | 77,51; 77,55; 76,59; 76,49; 73,63 | five were dug on one face (Ferishta); two were emptied, the third blew. Places guessed; the third is the one at 77, 51 to 35 |
+| Siege mound | 83.2, 46, 3 by 3 | as high as the wall; faces a raised tower at 76, 49 |
+| Trenches and batteries | 86, 51 to 86, 58; 83, 43; 64, 36 to 69, 36; 67, 81; 42, 52 to 42, 61 | the main battery is the prince's, in the east |
 | Camps | the five marks | round tents in rows; prince: a high red tent, Khan Khanan: a second big one |
-| Town, eastern part | -12 to 10, 24 to 54 | open, no wall. About 45 houses: 5,860 stood there in 1883, on 317 acres; about a third of that ground is inside the land, one house of ours for forty. Market street along the road at 0 to 8, 39; wells at -2,33 and 5,46. Its people had fled |
+| Town, eastern part | -7 to 21, 39 to 78 | open, no wall. About 45 houses: 5,860 stood there in 1883, on 317 acres; about a third of that ground is inside the land, one house of ours for forty. Market street along the road at 8 to 19, 59; wells at 6,51 and 15,68. Its people had fled |
 | Boats | none | |
 
 ## What may be fought over, and what not
-Wall, breach, ditch, mines, mound, batteries. **Named, but never a target:** the tomb of Syed Bagh Nizam just inside the outer gate, on the right (about 35, 39); a mosque in the fort if one is built; the Damdi mosque near the fort (its exact place is not checked by us); the Idgah in the north, where the prince first appeared; the houses of town and Bhingar. Shahbaz Khan's men robbed the town and the prince had some of them hanged: tell it, do not play it.
+Wall, breach, ditch, mines, mound, batteries. **Named, but never a target:** the tomb of Syed Bagh Nizam just inside the outer gate, on the right (about 54, 59); a mosque in the fort if one is built; the Damdi mosque near the fort (its exact place is not checked by us); the Idgah in the north, where the prince first appeared; the houses of town and Bhingar. Shahbaz Khan's men robbed the town and the prince had some of them hanged: tell it, do not play it.

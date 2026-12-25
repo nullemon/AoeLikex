@@ -126,7 +126,12 @@ def g3_wall(res):
         for v in (.08, .20, .32): [b.blob(X + q * w * u, y - h * v, .045 * s, '#8f8a80', .05, z=.54, line=.006) for u in (.025, .075, .125)]
     b.cord([(x - w * .52, y - h * .84), (x + w * .52, y - h * .84)], .16 * s, '#e0b888', .06, z=.36, sub=0, line=.010); n = 9
     for k in range(n): X = x + w * (-.46 + .92 * k / (n - 1)); b.form([(X - w * .044, y - h * .97), (X - w * .044, y - h * 1.05), (X, y - h * 1.10), (X + w * .044, y - h * 1.05), (X + w * .044, y - h * .97)], MUD[0], .06, .04, .34, line=.010)
-    for k in range(40): a, c = g.uniform(-7.8, 7.8), g.uniform(-.3, 2.0); (abs(a - 3.4) > 1.9) and b.blob(a * s, c * s, g.uniform(.04, .10) * s, '#a8784a', .04, z=.30, line=.007)      # rubble shows in the mud
+    for k in range(34):      # what the siege left in the mud: dents, and arrows, whole ones and broken ones
+        a, c = g.uniform(-7.8, 7.8), g.uniform(-.2, 1.7)
+        if abs(a - 3.4) < 1.9: continue
+        if k % 3 == 2: b.blob(a * s, c * s, g.uniform(.06, .10) * s, '#8a5c34', -.05, z=.24, line=.0); continue
+        t = g.uniform(-2.75, -2.05); L = g.uniform(.42, .56) * s if k % 3 == 0 else g.uniform(.16, .26) * s; X, Y = a * s, c * s; e = (X + L * math.cos(t), Y + L * math.sin(t)); b.cord([(X, Y), e], .036 * s, '#5e3a1c', .04, z=.32, sub=0, line=.006); u, v = math.cos(t), math.sin(t)
+        if k % 3 == 0: [b.form([(e[0] - u * .17 * s, e[1] - v * .17 * s), (e[0] - u * .13 * s - w_ * v * .065 * s, e[1] - v * .13 * s + w_ * u * .065 * s), (e[0] + u * .03 * s - w_ * v * .065 * s, e[1] + v * .03 * s + w_ * u * .065 * s), e], '#efe4cc' if k % 2 else '#b03a24', .03, .02, .36, line=.006) for w_ in (-1, 1)]
     return b
 
 
@@ -177,7 +182,7 @@ SCENES = {
         cam=[[0, .5, -.1, 0], [.55, -.1, 0, .6], [1, -.6, .08, 1.]], dust=dict(n=34, y=[-2, 3], z=[2, 7], go=[.03, -.03], r=.020, a=.6, c='#fff0c4')),
     'gudapura_2': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **NOON, clouds=((-3.9, -2.6, 2.6, .48, 7), (.3, -3.0, 1.8, .36, 5)))), ('ridge', 8.8, g2_ridge), ('fort', 7., g2_fort), ('camp', 5.4, g2_camp), ('ground', 2.9, g2_ground), ('front', .5, g2_front)],
-        actors=[('foot', 4.0, group(walker('spearman', 'walk', 2.2, 2.45, 1.35, 'chauhan', SAFFRON, i0=0), walker('spearman', 'walk', 3.2, 2.48, 1.35, 'chauhan', '#a8301c', i0=5), walker('archer', 'walk', 4.2, 2.45, 1.35, None, SAFFRON, i0=2))), ('rest', 2.7, person('camel', -5.0, 2.98, 1.95, sit=True, load='saddle', cloth='#23406e')), ('keeper', 2.5, person('cameleer', -2.45, 3.05, 1.80, flip=True)), ('king', 2.2, rider('prithviraj', None, .55, 3.36, 1.62, '#d9861e', anim='idle', i=0, n=8)), ('camel', 2.0, person('camel', 5.0, 3.42, 1.95, flip=True))],
+        actors=[('elephant', 4.5, rider('elephant', None, -1.75, 2.50, 1.42, '#d98a1e', anim='idle', i=0, n=8)), ('foot', 4.0, group(walker('spearman', 'walk', 2.2, 2.45, 1.35, 'chauhan', SAFFRON, i0=0), walker('spearman', 'walk', 3.2, 2.48, 1.35, 'chauhan', '#a8301c', i0=5), walker('archer', 'walk', 4.2, 2.45, 1.35, None, SAFFRON, i0=2))), ('rest', 2.7, person('camel', -5.0, 2.98, 1.95, sit=True, load='saddle', cloth='#23406e')), ('keeper', 2.5, person('cameleer', -2.45, 3.05, 1.80, flip=True)), ('king', 2.2, rider('prithviraj', None, .55, 3.36, 1.62, '#d9861e', anim='idle', i=0, n=8)), ('camel', 2.0, person('camel', 5.0, 3.42, 1.95, flip=True))],
         frames=dict(foot=8, king=8), move=dict(foot=dict(fps=6), king=dict(fps=3)),
         cam=[[0, .6, 0, 0], [.55, 0, 0, .5], [1, -.5, .05, .8]], dust=dict(n=36, y=[-1, 3.2], z=[1, 7], go=[.06, -.02], r=.020, a=.5, c='#fff0c4')),
     'gudapura_3': dict(
@@ -187,7 +192,7 @@ SCENES = {
         cam=[[0, .7, -.1, 0], [.55, .1, 0, .6], [1, -.5, .08, 1.]], dust=dict(n=36, y=[-1, 3.2], z=[1, 5], go=[-.05, -.02], r=.020, a=.6, c='#ffe8b4')),
     'gudapura_4': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **DUSK, clouds=())), ('hill', 9.2, g4_hill), ('gate', 6., g4_gate), ('ground', 4.4, g4_ground), ('front', .5, g4_front)],
-        actors=[('boy', 2.6, person('alone', -2.05, 3.32, 1.62))],
+        actors=[('boy', 2.6, person('alone', -2.75, 3.52, 2.30))],
         light=dict(key=.50, fill=.80, foot=.60, tint=(1., .66, .46), sky=(.52, .48, .90)), torches=[(.0, .75, 4.6, 160.), (3.3, .75, 4.6, 160.)],
         cam=[[0, .5, -.25, .2], [.5, .3, -.1, .5], [1, -.35, .15, 1.2]], dust=dict(n=30, y=[-2, 3], z=[2, 6], go=[.02, .05], r=.022, a=.6, c='#ffc46a')),
 }
