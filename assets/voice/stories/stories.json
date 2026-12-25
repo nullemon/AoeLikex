@@ -317,6 +317,94 @@
   ],
   "key": "a576b99c1fca"
  },
+ "hydaspes_story": {
+  "s": 43.79,
+  "at": [
+   0.04,
+   7.25,
+   10.97,
+   17.88,
+   21.74,
+   32.2
+  ],
+  "say": [
+   "Alexander of Macedon has come over the mountains, and most kings on his road have bowed.",
+   "You are Porus, king of the Pauravas.",
+   "You hold the east bank of the Hydaspes, today's Jhelum, with elephants and chariots.",
+   "The river is high and a storm is breaking.",
+   "His camp fires burn across from yours, but a night's march upstream the river bends round a wooded headland, with an island before it.",
+   "Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt."
+  ],
+  "key": "92bbe487907e"
+ },
+ "hydaspes_truth": {
+  "s": 54.98,
+  "at": [
+   0.04,
+   4.31,
+   8.92,
+   15.36,
+   21.78,
+   27.28,
+   32.72,
+   39.41
+  ],
+  "say": [
+   "What happened in three twenty-six B C E.",
+   "Porus lost the battle, but not his kingdom.",
+   "His son was among the dead, his chariots bogged down in the wet clay.",
+   "He himself fought on from his elephant until he was wounded in the shoulder.",
+   "Asked how he wished to be treated, he answered: in a kingly way.",
+   "Alexander gave him back his realm and added a larger country to it.",
+   "The Greek writers who tell us this wrote centuries later, and their numbers disagree.",
+   "Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night's march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum."
+  ],
+  "key": "d12449ce5275"
+ },
+ "kalinga_story": {
+  "s": 39.05,
+  "at": [
+   0.04,
+   9.91,
+   15.77,
+   19.56,
+   24.89,
+   29.11
+  ],
+  "say": [
+   "The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of Kalinga has kept its freedom.",
+   "You are Ashoka, in the eighth year of your reign, and you have come to take it.",
+   "The army is camped by the Daya river.",
+   "Behind the rampart on the far bank, a whole people is waiting for you.",
+   "No writer of the time says where the battle was.",
+   "This is the land around Dhauli, where Ashoka's words were later cut into the rock, and the walled city whose ramparts still stand near it."
+  ],
+  "key": "9eb42455f60a"
+ },
+ "kalinga_truth": {
+  "s": 59.86,
+  "at": [
+   0.04,
+   4.31,
+   7.72,
+   23.18,
+   26.72,
+   39.42,
+   45.38,
+   52.17
+  ],
+  "say": [
+   "What happened about two sixty-one B C E.",
+   "Ashoka conquered Kalinga.",
+   "In his thirteenth rock edict he had the cost cut into stone: one hundred and fifty thousand people carried off, one hundred thousand killed, and many more who died afterwards.",
+   "Such round figures are disputed.",
+   "What followed is rarer in a king's inscription: \"Beloved-of-the-Gods\", as he calls himself, \"feels deep remorse for having conquered the Kalingas.\"",
+   "After it the empire stopped growing by war, though he kept a large army.",
+   "The battlefield is presumed, not proven, to lie by the Daya river near Dhauli.",
+   "The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war."
+  ],
+  "key": "2ef3b1c7733f"
+ },
  "kumbhalgarh_story": {
   "s": 34.3,
   "at": [

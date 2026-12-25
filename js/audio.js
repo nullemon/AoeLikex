@@ -1,6 +1,7 @@
 // Every sound of the game but the music and the voices. Two sources: recorded takes (assets/sound, further down in this file), which are what is normally heard, and a workshop that
 // works sounds out in code (what rings, what thuds, what scrapes). The workshop stands in while a recording is not there yet, and makes the few that have none (death, ballhit, egret, kite).
 import { TAKES } from './takes.js';
+import { sizeOf, unpack } from './tune.js';
 
 const SR = 22050, TWO = Math.PI * 2;
 
@@ -170,6 +171,9 @@ const BEDS = {
 const MEAN = { rain_hush: -22.7, rain_patter: -22.7, rain_drops: -26.6, rain_gust: -24 };
 const MOST = { fight: 8, work: 5, big: 6, wild: 3, beast: 2, sign: 5 }; // heard at the same time, so that a great battle is never a wall of noise
 const ALL = 26; // sources at once, whatever they are
+const PHONE = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4), MB = 2 ** 20;
+export const ROOM = PHONE ? { all: 60, least: 8, voices: 6 } : { all: 116, least: 24, voices: 12 }; // MB unpacked: everything together; what the short sounds keep however full it is; voices
+const SMALL = 0.1 * MB; // blows and arrows weigh next to nothing and are wanted all the time: they stay
 const FILES = 'assets/sound/', gainOf = (db) => 10 ** (db / 20);
 
 // Starts on the first click, as browsers require. The recordings are fetched when a match begins (prepare), animals when the first of their kind calls.
@@ -177,6 +181,7 @@ const FILES = 'assets/sound/', gainOf = (db) => 10 ** (db / 20);
 export class Audio {
   constructor() {
     this.ctx = null; this.muted = false; this.last = {}; this.tapes = {}; this.on = {}; this.beds = {}; this.takes = {}; this.asked = {}; this.before = {}; this.queue = []; this.busy = 0;
+    this.others ||= []; this.files = new Map(); this.used = {}; this.gone = {}; this.weight = 0; // music and voices tell here how much they hold; the files as they came; when each take was last heard; what was put away; bytes of all takes
     this.ear = null; // (x, y) => where that place lies on the screen (-1..1 across and down) and how close the view is (0..1)
     try { this.muted = localStorage.getItem('aoi-muted') === '1'; } catch (e) { /* storage may be unavailable */ }
   }
@@ -213,17 +218,36 @@ export class Audio {
   pump() {
     while (this.busy < 4 && this.queue.length) {
       const [n, k] = this.queue.shift(); this.busy++;
-      this.get(n, k).then((b) => { this.takes[n][k] = b; }, () => { this.asked[n] = 2; /* missing: the others, or the one made in code, stand in */ }).then(() => { this.busy--; this.pump(); });
+      const heavy = k > 0 && this.weight + TAKES[n][k][2] * this.ctx.sampleRate * 4 > this.room(); // no room for a second take now: its file is kept and unpacked when the first has been heard
+      (heavy ? this.file(n, k) : this.back(n, k)).then(() => {}, () => { this.asked[n] = 2; /* missing: the others, or the one made in code, stand in */ }).then(() => { this.busy--; this.pump(); });
     }
   }
   async get(n, k) {
-    const r = await fetch(`${FILES}${n}_${k + 1}.mp3`); if (!r.ok) throw new Error(n); const b = await r.arrayBuffer();
-    return new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no));
+    const r = await fetch(`${FILES}${n}_${k + 1}.mp3`); if (!r.ok) throw new Error(n); return unpack(this.ctx, await r.arrayBuffer());
   }
+  // ---- room. Unpacked sound is ten times as big as its file, so only what is wanted stays unpacked; the files of the short sounds are kept, and from them a take is back within some
+  // thousandths of a second. The take heard longest ago goes first, but one of each kind stays (of animals and thunder none need stay).
+  file(n, k) { const u = `${FILES}${n}_${k + 1}.mp3`; if (!this.files.has(u)) { const p = fetch(u).then((r) => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); }); this.files.set(u, p); p.catch(() => this.files.delete(u)); } return this.files.get(u); }
+  async back(n, k) {
+    const all = this.takes[n], id = n + k; if (all[k] || (this.coming ||= new Set()).has(id)) return; this.coming.add(id);
+    try { const b = await unpack(this.ctx, (await this.file(n, k)).slice(0)); all[k] = b; this.used[id] = this.ctx.currentTime; this.weight += sizeOf(b); this.trim(id); } finally { this.coming.delete(id); }
+  }
+  held() { let n = this.weight; for (const k in this.beds) n += this.beds[k].size || 0; for (const k in this.tapes) for (const b of this.tapes[k]) n += sizeOf(b); for (const f of this.others) n += f(); return n; } // bytes
+  room() { return Math.max(ROOM.least * MB, ROOM.all * MB - (this.held() - this.weight)); }
+  trim(but) {
+    let over = this.weight - this.room(); if (over <= 0) return; const list = [];
+    for (const n in this.takes) this.takes[n].forEach((b, k) => { if (b && n + k !== but && sizeOf(b) > SMALL) list.push([this.used[n + k] || 0, n, k]); });
+    for (const [, n, k] of list.sort((p, q) => p[0] - q[0])) {
+      const all = this.takes[n], loose = n.startsWith('thunder') || (LEVEL[n].kind || SOUNDS[n].kind) === 'wild'; if (!loose && all.filter(Boolean).length < 2) continue;
+      const s = sizeOf(all[k]); all[k] = null; this.weight -= s; over -= s; if (!all.some(Boolean)) this.gone[n] = true; if (over <= 0) return;
+    }
+  }
+  // After a take was heard: another one that is not there is fetched back, so that the next time differs.
+  spare(n) { const lost = TAKES[n].map((_, k) => k).filter((k) => !this.takes[n][k] && this.files.has(`${FILES}${n}_${k + 1}.mp3`)); if (lost.length) this.back(n, lost[Math.floor(Math.random() * lost.length)]).catch(() => {}); }
   // One of the takes, never the same twice running: { b, gain }. null: there is none yet.
   pick(name) {
     const n = LEVEL[name].of || name, all = this.takes[n] || [], some = all.map((_, k) => k).filter((k) => all[k] && (k !== this.before[n] || all.filter(Boolean).length < 2)); if (!some.length) return null;
-    const k = this.before[n] = some[Math.floor(Math.random() * some.length)], [db, peak] = TAKES[n][k]; return { b: all[k], gain: Math.min(gainOf(LEVEL[name].db - db), gainOf(-1 - peak)) };
+    const k = this.before[n] = some[Math.floor(Math.random() * some.length)], [db, peak] = TAKES[n][k]; this.used[n + k] = this.ctx.currentTime; return { b: all[k], gain: Math.min(gainOf(LEVEL[name].db - db), gainOf(-1 - peak)) };
   }
 
   // ---- what is made in code
@@ -245,7 +269,8 @@ export class Audio {
   // Something heard on the map at (x, y), or a signal without a place. Things off the screen are faint, those far away silent; the more there is to hear, the quieter each.
   sound(name, x, y, soft = 1) {
     const s = SOUNDS[name] || {}, L = LEVEL[name], kind = L.kind || s.kind, wild = kind === 'wild', c = this.ctx, now = c.currentTime; let vol = soft, pan = 0;
-    this.want(name);
+    this.want(name); const n = L.of || name;
+    if (this.gone[n]) { if (this.gone[n] === true) { this.gone[n] = 1; this.back(n, Math.floor(Math.random() * TAKES[n].length)).then(() => { delete this.gone[n]; this.sound(name, x, y, soft); }, () => { this.gone[n] = true; }); } return; } // put away: it is heard as soon as it is back
     if (now - (this.last[name] ?? -9) < (L.gap || s.gap) / 1000 * (0.7 + Math.random() * 0.6)) return;
     if (x !== undefined && this.ear) {
       const [h, v, near] = this.ear(x, y), far = Math.max(0, Math.hypot(h, v) - 0.75);
@@ -265,7 +290,7 @@ export class Audio {
       if (i) { t = this.pick(name); at += L.more[2] * (0.9 + Math.random() * 0.25); }
       const b = c.createBufferSource(), g = c.createGain(), r = i ? tone * (0.99 + Math.random() * 0.02) : tone; b.buffer = t.b; b.playbackRate.value = r; g.gain.value = t.gain * vol * (i ? 0.9 : 1); b.connect(g); g.connect(out); b.start(at); end = at + t.b.duration / r;
     }
-    on.push(wild ? end : now + Math.min(t.b.duration, 0.45)); same.push(end); all.push(end); if (this.heard) this.heard(name, vol, pan, real);
+    on.push(wild ? end : now + Math.min(t.b.duration, 0.45)); same.push(end); all.push(end); if (real) this.spare(n); if (this.heard) this.heard(name, vol, pan, real);
   }
 
   // How much of each place is in view, 0 to 1 (only those named are changed). Called about twice a second. They come and go within a few seconds.
@@ -283,7 +308,7 @@ export class Audio {
   async bed(name, b) {
     const c = this.ctx, k = Math.floor(Math.random() * TAKES[name].length); let buf, own = 1;
     try { buf = await this.get(name, k); } catch (e) { if (!PLACES[name]) return; const d = placeTape(name); buf = c.createBuffer(1, d.length, SR); buf.getChannelData(0).set(d); own = PLACES[name].vol / gainOf(BEDS[name].db + 32); }
-    if (b.gone) return;
+    if (b.gone) return; b.size = sizeOf(buf); this.trim();
     const g = c.createGain(), level = c.createGain(), { dull, wide } = BEDS[name], long = TAKES[name][k][2], pad = buf.duration > long + 0.01 ? 1105 / 44100 : 0; g.gain.value = 0; level.gain.value = own * (wide ? 0.71 : 1); b.s = [];
     const run = (side) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; if (pad) { s.loopStart = pad; s.loopEnd = pad + long; } s.playbackRate.value = 1 + side * (wide || 0); s.start(c.currentTime, pad + Math.random() * (long - 0.1)); b.s.push(s); if (!side || !c.createStereoPanner) return s; const p = c.createStereoPanner(); p.pan.value = side * 0.6; s.connect(p); return p; };
     if (wide) for (const side of [-1, 1]) run(side).connect(level); let end = wide ? null : run(0);
@@ -294,7 +319,7 @@ export class Audio {
 
   play(name, x, y, soft) { // soft: 0 to 1, for something that is far away without having a place
     if (!this.ctx || this.muted) return;
-    const L = LEVEL[name]; if (L && ((SOUNDS[name] && SOUNDS[name].make) || (this.takes[L.of || name] || []).some(Boolean))) { this.sound(name, x, y, soft); return; }
+    const L = LEVEL[name]; if (L && ((SOUNDS[name] && SOUNDS[name].make) || this.gone[L.of || name] || (this.takes[L.of || name] || []).some(Boolean))) { this.sound(name, x, y, soft); return; }
     if (L) this.want(name);
     const now = performance.now();
     if (name === 'select' && now - (this.last.blip || 0) < 40) return;

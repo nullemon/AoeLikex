@@ -13,6 +13,9 @@ export const CAMPAIGNS = [
   { id: 'ashoka', legend: 'Ashoka', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:guardsman', chapters: [
     { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
   ] },
+  { id: 'naiki', legend: 'Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:warelephant', chapters: [
+    { id: 'kasahrada', title: 'Kasahrada', place: 'Mount Abu', year: '1178 CE' },
+  ] },
   { id: 'prithviraj', legend: 'Prithviraj', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:horseman', chapters: [
     { id: 'gudapura', title: 'The Cousin', place: 'Haryana', year: 'about 1180 CE' },
     { id: 'mahoba', title: 'Mahoba', place: 'Bundelkhand', year: 'about 1182 CE' },
@@ -29,6 +32,11 @@ export const CAMPAIGNS = [
     { id: 'lasthunt', title: 'The Last Hunt', place: 'Rajasthan', year: '1584 to 1586' },
   ] },
 ];
+// Not in the menu yet: shown only at the address ?shivaji, until Purandar and Pratapgad both stand and Shivaji, the Mavala and the Maratha horseman have figures of their own.
+if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'shivaji', legend: 'Shivaji', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:swordsman', chapters: [
+  { id: 'purandar', title: 'Purandar', place: 'Maharashtra', year: '1648', part: 'The Hills' },
+  { id: 'pratapgad', title: 'Pratapgad', place: 'Maharashtra', year: '10 November 1659' },
+] });
 
 // where a battle stands: { campaign, n, chapter }, or null
 export function find(id) {

@@ -40,11 +40,11 @@ export function bumps(x, y) {
 
 // How each kind of ground is toned: how much of its contrast is left, its middle brightness, how much of its colour turns grey.
 // The ground keeps its texture but stays quiet, so that people and animals stand out from it.
-const TONE = { grass: [0.68, 86, 0.25], drygrass: [0.78, 98, 0.24], dirt: [1.0, 124, 0.20], forest: [0.8, 88, 0.12], sand: [1.0, 142, 0.14], fallow: [1.25, 98, 0.10], paving: [0.8, 118, 0.14], rock: [0.62, 106, 0.16] };
-export function setGroundImages(imgs) {
-  tex = [1, 2].map((div) => {
-    const TW = imgs.grass.width / div, TH = imgs.grass.height / div, set = { TW, TH, dens: TW / 512 };
-    for (const k of GROUND_FILES) {
+const TONE = { grass: [0.68, 86, 0.25], drygrass: [0.78, 98, 0.24], dirt: [1.0, 124, 0.20], forest: [0.8, 88, 0.12], sand: [1.0, 142, 0.14], fallow: [1.25, 98, 0.10], paving: [0.8, 118, 0.14], rock: [0.62, 106, 0.16], basalt: [0.80, 74, 0.06] };
+export function setGroundImages(imgs, kinds = GROUND_FILES) { // kinds: only these, added to what is there (the rock of one country)
+  tex = [1, 2].map((div, m) => {
+    const any = imgs[kinds[0]], TW = any.width / div, TH = any.height / div, set = kinds !== GROUND_FILES && tex ? tex[m] : { TW, TH, dens: TW / 512 };
+    for (const k of kinds) {
       const c = document.createElement('canvas'); c.width = TW; c.height = TH;
       const x = c.getContext('2d', { willReadFrequently: true });
       x.drawImage(imgs[k], 0, 0, TW, TH);
@@ -61,6 +61,12 @@ export function setGroundImages(imgs) {
     }
     return set;
   });
+}
+// The rock of one country (land.crag: 'basalt' in the Sahyadri) is only fetched for a battle there. Until it has come the usual rock stands in, darkened.
+const sent = {};
+export function rockOf(map, fetchImage) { // a promise if the ground must be painted again when it is there, else null
+  const k = map.land.crag; if (!k || !TONE[k] || tex[0][k] || typeof fetchImage !== 'function') return null;
+  return sent[k] ||= fetchImage(`assets/ground/${k}.png`).then((img) => { setGroundImages({ [k]: img }, [k]); return true; }, () => { sent[k] = null; return false; });
 }
 // Halving a picture blunts it: give blades and pebbles their edge back.
 function keen(d, w, h) {
@@ -326,11 +332,11 @@ const dep0 = (edge) => Math.min(1, Math.max(0, (edge - 0.5) * 3)); // 0 at the w
 export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
   const S = tex[low ? 1 : 0], { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
   const wrap = (v, n) => ((v % n) + n) % n, F = groundFields(map), { mid, fine, grain, wobble } = noise, N = map.size, { G, gw } = survey(map, x0, y0, w, h);
-  const gTint = lit(LOOK.grass, LOOKS.classic.grass).map((c, n) => c * [1.05, 0.99, 0.86][n]), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] ** 0.3 : 1)), sTint = dTint.map((c, n) => c * [0.98, 0.99, 0.95][n]), ochre = [1.07, 0.99, 0.84], ruddy = map.land.soil ? 0.35 : 1, none = [1, 1, 1], clay = [1.05, 1, 0.88], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
+  const gTint = lit(LOOK.grass, LOOKS.classic.grass).map((c, n) => c * [1.05, 0.99, 0.86][n]), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] ** 0.3 : 1)), sTint = dTint.map((c, n) => c * [0.98, 0.99, 0.95][n]), bedrock = S[map.land.crag] || S.rock, dark = map.land.crag === 'basalt', ochre = !dark ? [1.07, 0.99, 0.84] : S.basalt ? [1.04, 1, 0.96] : [0.72, 0.68, 0.62], ruddy = map.land.soil ? 0.35 : 1, none = [1, 1, 1], clay = [1.05, 1, 0.88], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
   const id = ctx.createImageData(pw, ph), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2, kinds = new Uint8Array(pw * ph), near = [];
   const stairs = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h);
   const row = new Float32Array(WAYS * gw), cell = STEP * dens, glass = mirror(map, F, sprites, x0, y0, w, h, dens);
-  const hill = F.hill && raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay }); // the hills first: what they hide need not be painted
+  const hill = F.hill && raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) }); // the hills first: what they hide need not be painted
   for (let y = 0; y < ph; y++) {
     const fy = (y + 0.5) / dens + y0, sy = Math.floor(fy), half = w / 2 * (1 - Math.abs(fy - midY) / (h / 2)) + 14; // a rim to see what lies next door
     const ty = wrap(y + py0, TH) * TW, ty2 = wrap(y + py0 + Math.round(101 * dens), TH) * TW, gy = ((y + py0) & 255) * NS;
@@ -389,7 +395,7 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
       } else if (plot + wob * 0.12 > -0.13 && worn < 0.8) { // a field at rest inside its low bank of earth
         if (plot + wob * 0.12 > 0.05) { kind = FALLOW; src = S.fallow; rust = red * 0.8; if (plot + wob * 0.12 < 0.11) k *= 0.70; }
         else { kind = DRYGRASS; src = S.drygrass; tint = hay; o = o2; k *= 1.10; }
-      } else if (crag + wob * 0.10 - blade * 0.20 - stalk * 0.15 > 0.60) { kind = STONE; src = S.rock; tint = ochre; if (crag + wob * 0.10 - blade * 0.20 - stalk * 0.15 < 0.612) k *= 0.72;
+      } else if (crag + wob * 0.10 - blade * 0.20 - stalk * 0.15 > 0.60) { kind = STONE; src = bedrock; tint = ochre; if (crag + wob * 0.10 - blade * 0.20 - stalk * 0.15 < 0.612) k *= 0.72;
       } else if (wood + wob * 0.7 - blade > 0.42) { kind = FOREST; src = S.forest; k *= 1.05; }
       else if (bare > 0.52 || track + wob * 0.55 - blade * 0.5 < 0.40) { kind = DIRT; src = S.dirt; tint = dTint; rust = red * ruddy; if (bare < 0.56) k *= 0.76;
         if (lane < 0.56) { // two ruts with grass left standing between them, where it was not trodden away
@@ -501,29 +507,33 @@ function heave(map, F) { // what each tile gives: closed (0..1), how high the hi
   for (let t = 1; t < 9; t++) { const was = Float32Array.from(deep); for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i; if (was[k] === t && was[k - 1] >= t && was[k + 1] >= t && was[k - N] >= t && was[k + N] >= t) deep[k] = t + 1; } }
   for (let k = 0; k < n; k++) tall[k] = shut[k] ? ((tall[k] / most) ** 0.8 * 0.45 + Math.min(1, (deep[k] - 1) / 6) * 0.55) * (TOP - CLIFF) : 0;
   tall.soft(3);
-  return { shut, room, tall };
+  const W = map.land.plan && map.land.plan.wall; // a fort stands on the top: what lies beside and behind it stays low
+  if (W) { const xs = W.map((p) => p[0] + map.off), ys = W.map((p) => p[1] + map.off), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (let k = 0; k < n; k++) if (shut[k]) { const i = k % N, j = (k - i) / N, away = Math.hypot(Math.max(0, x0 - i, i - x1), Math.max(0, y0 - j, j - y1)); if (away < 14 && !(i >= x1 && j >= y0) && !(j >= y1 && i >= x0)) room[k] = Math.min(room[k], 5 + away * 5); } }
+  return { shut, room, tall, level: map.land.crag === 'basalt' };
 }
 const ease = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 // The height of the hill at one place, from the soft fields: s closed, r room, t tall; x, y map pixels.
-function stand(s, r, t, x, y) {
+function stand(s, r, t, x, y, level) {
   const { mid, fine } = noise, X = x & 255, Y = (y * 2) & 255, rough = mid[X + Y * NS] - 0.5, chip = fine[X + Y * NS] - 0.5, wide = mid[((x >> 2) & 255) + (((y >> 1) + 77) & 255) * NS] - 0.5;
   const rim = ease(0.40, 0.56, s + rough * 0.16 + wide * 0.22); if (rim <= 0) return 0;
   let v = Math.min(r, rim * CLIFF * (1 + wide * 0.3) + s * s * t + rough * 4 * s);
-  const bed = 50, slant = wide * 34 + rough * 4, q = (v + slant) / bed, f = Math.floor(q); v = v * 0.25 + ((f + ease(0.60, 0.80, q - f)) * bed - slant) * 0.75; // ledges: flat above, broken off in front
+  if (level) { const bed = 46, slant = wide * 14 + rough * 3, q = (v + slant) / bed, f = Math.floor(q); v = v * 0.12 + ((f + ease(0.66, 0.80, q - f)) * bed - slant) * 0.88; } // basalt lies level: flat tops, sheer steps
+  else { const bed = 50, slant = wide * 34 + rough * 4, q = (v + slant) / bed, f = Math.floor(q); v = v * 0.25 + ((f + ease(0.60, 0.80, q - f)) * bed - slant) * 0.75; } // ledges: flat above, broken off in front
   return Math.max(0, Math.min(r, v + chip * 1.1)) * Math.min(1, rim * 1.4);
 }
 // How far a thing that stands on the hill is lifted (map pixels), for trees and crags.
 export function lift(map, x, y) {
   const F = map.relief && groundFields(map); if (!F || !F.hill) return 0;
   const N = map.size, soft = (f) => { const u = x - 0.5, v = y - 0.5, i = Math.max(0, Math.min(N - 2, Math.floor(u))), j = Math.max(0, Math.min(N - 2, Math.floor(v))), a = Math.max(0, Math.min(1, u - i)), b = Math.max(0, Math.min(1, v - j)), k = j * N + i; return (f[k] * (1 - a) + f[k + 1] * a) * (1 - b) + (f[k + N] * (1 - a) + f[k + N + 1] * a) * b; };
-  return stand(soft(F.hill.shut), soft(F.hill.room), soft(F.hill.tall), Math.floor((x - y) * HW), Math.floor((x + y) * HH));
+  return stand(soft(F.hill.shut), soft(F.hill.room), soft(F.hill.tall), Math.floor((x - y) * HW), Math.floor((x + y) * HH), F.hill.level);
 }
 const ups = new WeakMap(); // the same for a tree or a stone, reckoned once; not kept on the thing itself, which goes into saved games
 export function raised(map, e) { let v = ups.get(e); if (v === undefined) ups.set(e, v = lift(map, e.x, e.y)); return v; }
 const bench = {}; // room to reckon in, kept from piece to piece
 const space = (name, n, Kind) => { const a = bench[name]; if (a && a.length === n) return a.fill(0); return bench[name] = new Kind(n); };
 function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
-  const { shut, room, tall } = F.hill, N = map.size, w = pw / dens, h = ph / dens, side = 80; let any = false;
+  const { shut, room, tall, level } = F.hill, N = map.size, w = pw / dens, h = ph / dens, side = 80; let any = false;
   const gw = Math.ceil((w + side + 40) / STEP) + 2, gh = Math.ceil((h + TOP) / STEP) + 2, A = space('A', gw * gh, Float32Array), B = space('B', gw * gh, Float32Array), C = space('C', gw * gh, Float32Array);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = x0 - side + i * STEP, y = y0 + j * STEP, u = Math.max(0, Math.min(N - 1.01, (y / HH + x / HW) / 2 - 0.5)), v = Math.max(0, Math.min(N - 1.01, (y / HH - x / HW) / 2 - 0.5)), I = Math.floor(u), J = Math.floor(v), a = u - I, b = v - J, k = J * N + I, n = j * gw + i;
@@ -541,7 +551,7 @@ function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
     const bx = gi * STEP, by = gj * STEP, cx = bx + STEP / 2 - side, near = Math.max(0, Math.abs(cx - w / 2) - 90); if (by + STEP < near * slope - 40 || by > h - near * slope + TOP + 40) continue;
     for (let y = by; y < Math.min(lh, by + STEP); y++) {
       const gv = (y - by) / STEP, a0 = A[n] + (A[n + gw] - A[n]) * gv, a1 = A[n + 1] + (A[n + 1 + gw] - A[n + 1]) * gv, b0 = B[n] + (B[n + gw] - B[n]) * gv, b1 = B[n + 1] + (B[n + 1 + gw] - B[n + 1]) * gv, c0 = C[n] + (C[n + gw] - C[n]) * gv, c1 = C[n + 1] + (C[n + 1 + gw] - C[n + 1]) * gv, my = Math.floor(y + y0);
-      for (let x = bx; x < Math.min(lw, bx + STEP); x++) { const gu = (x - bx) / STEP, a = a0 + (a1 - a0) * gu; if (a > 0.3) L[y * lw + x] = stand(a, b0 + (b1 - b0) * gu, c0 + (c1 - c0) * gu, Math.floor(x + x0) - side, my); }
+      for (let x = bx; x < Math.min(lw, bx + STEP); x++) { const gu = (x - bx) / STEP, a = a0 + (a1 - a0) * gu; if (a > 0.3) L[y * lw + x] = stand(a, b0 + (b1 - b0) * gu, c0 + (c1 - c0) * gu, Math.floor(x + x0) - side, my, level); }
     }
   }
   // The light comes from a slightly rounded hill: taken point by point, every column of a cliff would have a light of its own and the face would show stripes.
@@ -561,10 +571,10 @@ function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
       if (v <= 0.25) { if (shade > 0) for (let y = ya; y < y2; y++) for (let x = xa; x < xe; x++) dim[y * pw + x] = shade * 60; continue; }
       const sx = (over(n + 2, n) - over(n - 2, n)) / 4, sy = (over(n + 2 * lw, n) - over(n - 2 * lw, n)) / 8, wx = (over(n + 29, n) - over(n - 29, n)) / 58, front = Math.max(0, Math.min(1, -sy / 1.2)); // the slope here, and that of the hill as a whole
       const crest = r - 10 >= top && r - 10 - L[n - 10 * lw] >= r - v ? 1.20 : 1, my = r + Math.floor(y0);
-      const light = Math.max(0.46, crest * (1 + Math.max(-0.30, Math.min(0.20, sx * 0.40)) * (1 - front * 0.75) + Math.max(-0.32, Math.min(0.24, wx * 0.75)) + Math.min(0.12, v / TOP * 0.16) - front * 0.30 + 0.05) * (1 - shade * 0.07 * (1 - front * 0.7)));
-      const base = (1 - 1 / Math.sqrt(1 + sx * sx + sy * sy)) * 2.6 + (mid[(mx & 255) + ((my * 2) & 255) * NS] - 0.5) * 0.9 + v / TOP * 0.45 + 0.03, wall = y2 - y1 > 3 * dens;
+      const light = Math.max(0.46, crest * (1 + Math.max(level ? -0.14 : -0.30, Math.min(0.20, sx * 0.40)) * (1 - front * 0.75) + Math.max(-0.32, Math.min(0.24, wx * 0.75)) + Math.min(0.12, v / TOP * 0.16) - front * 0.30 + 0.05) * (1 - shade * 0.07 * (1 - front * 0.7)));
+      const base = (1 - 1 / Math.sqrt(1 + sx * sx + sy * sy)) * (level ? 3.4 : 2.6) + (mid[(mx & 255) + ((my * 2) & 255) * NS] - 0.5) * (level ? 0.55 : 0.9) + (level ? 0.02 : v / TOP * 0.45 + 0.03), wall = y2 - y1 > 3 * dens;
       for (let y = ya; y < y2; y++) {
-        const ty = Math.floor(y / dens + y0), bare = base + (fine[((mx + 91) & 255) + ((ty * 2 + 37) & 255) * NS] - 0.5) * 0.4, rock = bare > 0.40, src = rock ? S.rock : bare > 0.20 ? S.dirt : S.drygrass, tint = rock ? tints.ochre : bare > 0.20 ? tints.dirt : tints.hay;
+        const ty = Math.floor(y / dens + y0), bare = base + (fine[((mx + 91) & 255) + ((ty * 2 + 37) & 255) * NS] - 0.5) * 0.4, rock = bare > 0.40, src = rock ? tints.crag : bare > 0.20 ? S.dirt : level ? S.grass : S.drygrass, tint = rock ? tints.ochre : bare > 0.20 ? tints.dirt : level ? tints.turf : tints.hay; // level tops are green, the faces bare
         const k = light * (rock ? 0.74 + mid[(((mx + ty * 0.5) >> 1) & 255) + (((ty * 3 + mx * 0.6) | 0) & 255) * NS] * 0.52 : 1) * (wall && y - y1 < dens ? 1.22 : y2 - y < 2 * dens && v < 6 ? 0.72 : 1), k0 = k * tint[0], k1 = k * tint[1], k2 = k * tint[2], line = wrap(y + py0, TH) * TW; // slanting beds in the face, a bright edge on top of it
         for (let x = xa; x < xe; x++) { const i = y * pw + x, m = i * 4, o = (line + wrap(x + px0, TW)) * 4; done[i] = 1; d[m] = src[o] * k0; d[m + 1] = src[o + 1] * k1; d[m + 2] = src[o + 2] * k2; d[m + 3] = 255; }
       }

@@ -2,7 +2,7 @@
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
-import { REGIONS, regionOf, taleOf } from './regions.js';
+import { REGIONS, regionOf, taleOf, riverFrom } from './regions.js';
 import { AGES, PLAYERS, LANDS, POP_CAP, costOf, wear } from './data.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
@@ -134,6 +134,15 @@ const app = {
     this.paused = !this.paused;
     $('screen-menu').hidden = !this.paused; this.showKeys(false);
   },
+  // A push for the player who stays at home: once in an open match, after a minute and a half, unless somebody of his has been further out by then.
+  nudge(g) {
+    if (this.nudged === g || g.mission) return;
+    if (this.watched !== g) { this.watched = g; if (g.time > 60) { this.nudged = g; return; } } // a saved match that is well under way
+    const s = g.map.starts[0]; if (g.ents.some((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && Math.hypot(e.x - s.x, e.y - s.y) > 20)) { this.nudged = g; return; }
+    if (g.time < 90) return;
+    this.nudged = g; const way = riverFrom(g.map, s, g.players[0].explored);
+    this.ui.toast(way ? `Send somebody to look around: the ${way.name} runs to the ${way.side} of here` : 'Send somebody to look around. Most of this land is still unknown', '', 9000);
+  },
   handleEvents() {
     const g = this.game, R = this.renderer, a = this.audio;
     for (const ev of g.events) {
@@ -227,7 +236,7 @@ const app = {
       }
       if (steps >= 4 * this.speed) this.acc = 0;
       this.handleEvents();
-      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g);
+      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g);
       if (now - this.savedAt > 60000) this.autosave();
       if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }

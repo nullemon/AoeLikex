@@ -218,6 +218,38 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'The younger brother in the ballad, always the first to ride out.',
   },
+  // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
+  pulakeshin: {
+    name: 'Pulakeshin', art: 'horseman', hp: 560, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'You, king of the Chalukyas. If you fall, all is lost. Wounds heal slowly away from the fight.',
+  },
+  harsha: {
+    name: 'Harsha', art: 'warelephant', hp: 760, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'King of the north, a poet and a friend of scholars. When he is wounded, he will turn back.',
+  },
+  // ---- Naiki Devi (js/missions/naiki.js). Everybody wears the clothes of others.
+  naiki: {
+    name: 'Naiki Devi and the child king', art: 'warelephant', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'You, with your son Mularaja beside you. Whoever can see him fights better. If the elephant is driven off, all is lost.',
+  },
+  kelhana: {
+    name: 'Kelhana of Nadol', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
+    desc: 'A Chauhan lord. The enemy has just taken his town.',
+  },
+  kirtipala: {
+    name: 'Kirtipala of Jalor', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
+    desc: 'Kelhana’s younger brother. An inscription praises him for this day.',
+  },
+  dharavarsha: {
+    name: 'Dharavarsha of Abu', art: 'archer', hp: 420, atk: 16, armor: 2, range: 6.5, cooldown: 1.5, speed: 2.7, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.44, projectile: 'arrow', bonus: { inf: 1.3 },
+    desc: 'The Paramara lord of the mountain, famous for his bow.',
+  },
   // ---- the campaign of Maharana Pratap (js/missions/pratap.js). The people wear the clothes of others until their own are drawn.
   pratap: {
     name: 'Maharana Pratap', art: 'rajput', hp: 820, atk: 19, armor: 4, range: 0.8, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: neither he nor his horse is seen dying
@@ -298,6 +330,72 @@ export const UNITS = {
     name: 'Rider of Mewar', art: 'horseman', hp: 90, atk: 10, armor: 1, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
     cls: 'cav', cost: { food: 80 }, time: 14, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
     desc: 'He brings his own horse and sword. All he asks is grain.',
+  },
+  // ---- the campaign of Shivaji (js/missions/shivaji.js). Everybody wears the clothes of others until his own are drawn: docs/campaigns.md, section 6, "Figures to be made".
+  shivaji: {
+    name: 'Shivaji', art: 'swordsman', hp: 720, atk: 18, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'You. If you fall, all is lost. Wounds heal slowly away from the fight.',
+  },
+  kanhoji: {
+    name: 'Kanhoji Jedhe', art: 'guardsman', hp: 440, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'Head of a great family of these valleys. He was called to Bijapur’s side and came to yours.',
+  },
+  moropant: {
+    name: 'Moropant Pingle', art: 'swordsman', hp: 400, atk: 14, armor: 2, range: 0.6, cooldown: 1.4, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'Your minister. He keeps accounts, builds forts and leads men on foot.',
+  },
+  netaji: {
+    name: 'Netaji Palkar', art: 'horseman', hp: 460, atk: 16, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Master of your horse, the fastest rider of the hills.',
+  },
+  fazlkhan: {
+    name: 'Fazl Khan', art: 'savar', hp: 620, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Son of Afzal Khan, an officer of Bijapur. He does not know yet that his father is dead.',
+  },
+  shivajirides: {
+    name: 'Shivaji', art: 'horseman', hp: 720, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'You, on horseback. If you fall, all is lost.',
+  },
+  bajiprabhu: {
+    name: 'Baji Prabhu', art: 'guardsman', hp: 640, atk: 20, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.8 },
+    desc: 'Baji Prabhu Deshpande, about forty-five years old, who knows every path of these hills.',
+  },
+  firangoji: {
+    name: 'Firangoji Narsala', art: 'guardsman', hp: 520, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'Commander of Chakan. He has been in this fort for many years and knows every stone of it.',
+  },
+  litter: { // nobody strikes at it: it is surrounded
+    name: 'Litter', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.34, space: 0.6,
+    desc: 'Two bearers and a closed box. From outside nobody can tell who sits in it. It is lost when the enemy stands round it and none of your men does.',
+  },
+  rustamzaman: {
+    name: 'Rustam Zaman', art: 'savar', hp: 700, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'General of Bijapur. An experienced man who does not waste his soldiers.',
+  },
+  mavala: {
+    name: 'Mavala', art: 'swordsman', hp: 66, atk: 10, armor: 1, range: 0.5, cooldown: 1.4, speed: 2.8, los: 6, pop: 1,
+    cls: 'inf', cost: { food: 50 }, time: 12, radius: 0.28, space: 0.42, bonus: { elephant: 1.5, gun: 2 },
+    desc: 'Farmer and foot soldier of the hill valleys. Sword and shield, no armour, sure on rock and quick uphill.',
+  },
+  marathahorse: {
+    name: 'Maratha Light Horse', art: 'horseman', hp: 84, atk: 10, range: 0.6, cooldown: 1.4, speed: 4.1, los: 7, pop: 1,
+    cls: 'cav', cost: { food: 80 }, time: 14, radius: 0.36, space: 0.60, bonus: { archer: 1.8, gun: 2 },
+    desc: 'Small tough horse, spear and sword, a bag of grain. He strikes the side and is gone.',
+  },
+  bijapurhorse: {
+    name: 'Horseman of Bijapur', art: 'savar', hp: 130, atk: 12, armor: 3, range: 0.6, cooldown: 1.5, speed: 3.2, los: 6, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Heavy horse of the Sultan. Terrible on open ground, helpless in the forest and before he is in the saddle.',
   },
   // sight: used until the sheet of the bronze cannon is there
   siegegun: {
@@ -382,6 +480,15 @@ export const BUILDINGS = {
   beacon: {
     name: 'Beacon', sight: 'lamp', size: 1, hp: 200, cost: {}, time: 10, los: 2, armor: 9, passive: true,
     desc: 'Dry wood on a stone platform. Once it burns, everyone within a day’s ride knows.',
+  },
+  // only in battles: boulders held back by two logs, to be rolled down on a path (js/missions/shivaji_hills.js)
+  stoneheap: {
+    name: 'Heap of Stones', sight: 'stoneheap', size: 1, hp: 300, cost: {}, time: 10, los: 3, armor: 9, passive: true,
+    desc: 'Boulders behind two logs, above a bend of the path. Let one man stand beside it, and roll it down when the bend is full. It works once.',
+  },
+  stoneheap_rolled: {
+    name: 'Empty Log Rack', sight: 'stoneheap_rolled', size: 1, hp: 300, cost: {}, time: 10, los: 1, armor: 9, passive: true,
+    desc: 'The logs lie loose, and the stones are at the bottom of the slope.',
   },
   camp: {
     name: 'Camp', size: 3, hp: 500, cost: {}, time: 10, los: 8, pop: 45, armor: 1, dropsite: true, trains: ['villager', 'bhil', 'mewarhorse'],

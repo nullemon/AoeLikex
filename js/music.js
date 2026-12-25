@@ -3,6 +3,7 @@
 // legend first; tension: the enemy is near or has struck; battle: blows are falling; last: a fight in which one side is nearly beaten, or a wonder's count is running out; victory and defeat: once.
 // Everything else is called by its own name: story_calm, story_sad, intro, credits and so on.
 import { find } from './campaigns.js';
+import { Tune, Line, sizeOf, unpack } from './tune.js';
 
 const DIR = 'assets/music/';
 const OPENINGS = ['banners', 'tuskers', 'court', 'ganga', 'evening', 'ages']; // the owner's favourite first
@@ -17,11 +18,11 @@ const WAR = new Set(['battle', 'last']);
 const LOUD = { title: -20.5, calm: -26, tension: -26, battle: -25, last: -24, victory: -18.5, defeat: -20.5, chapter_won: -20, chapter_lost: -21, story_calm: -24, story_sad: -24, intro: -18.5, credits: -20.5, sign: -20 };
 const STAY = { calm: 20, tension: 12, battle: 16, last: 20 }; // seconds a mood is kept, so that the music does not jump about
 const LONG = { calm: 150, battle: 100 }; // after so many seconds, at the end of the round, another piece of the same mood takes over
-const KEEP = 3; // pieces kept unpacked: a minute and a half of sound is 35 MB, and phones have little room
+const KEEP = 3; // pieces kept as files (2 MB each); of each only the next seconds are unpacked, see js/tune.js
 
 export class Music {
   constructor(audio) {
-    this.audio = audio; this.bufs = new Map(); this.now = null; this.want = null; this.heat = 0; this.t = 0; this.alarm = -99; this.peak = [0, 0]; this.muted = false;
+    this.audio = audio; (audio.others ||= []).push(() => this.held()); this.lines = new Set(); this.bufs = new Map(); this.now = null; this.want = null; this.heat = 0; this.t = 0; this.alarm = -99; this.peak = [0, 0]; this.muted = false;
     try { this.muted = localStorage.getItem('aoi-music') === '0'; } catch (e) { /* storage may be unavailable */ }
     this.turn = { title: 0, calm: 0, battle: Math.floor(Math.random() * FIGHT.length) }; this.calm = CALM[1];
     this.info = fetch(DIR + 'pieces.json').then((r) => r.json()).catch(() => ({}));
@@ -41,9 +42,16 @@ export class Music {
   async load(file) {
     if (!this.bufs.has(file)) {
       for (const k of this.bufs.keys()) if (this.bufs.size >= KEEP && !(this.now && this.now.file === k)) this.bufs.delete(k);
-      this.bufs.set(file, fetch(DIR + file + '.mp3').then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))));
+      const q = Promise.all([this.fetch(file), this.info]).then(([b, info]) => new Tune(this.ctx, b, info[file], ONCE.has(file)).open()); q.then((t) => { q.tune = t; }, () => {}); this.bufs.set(file, q);
     }
-    try { return await this.bufs.get(file); } catch (e) { this.bufs.delete(file); return null; }
+    try { const t = await this.bufs.get(file); if (!t.first) t.first = await t.part(0, false); return t; } catch (e) { this.bufs.delete(file); return null; }
+  }
+  async fetch(file) { const r = await fetch(DIR + file + '.mp3'); if (!r.ok) throw new Error(file); const b = await r.arrayBuffer(); return b; }
+  held() { let n = 0; for (const l of this.lines) n += l.held; for (const q of this.bufs.values()) if (q.tune) n += sizeOf(q.tune.first) + sizeOf(q.tune.all); return n; } // bytes unpacked at this moment
+  line(tune, g, at) {
+    const l = new Line(tune, g, at); this.lines.add(l);
+    this.timer ||= setInterval(() => { for (const q of this.lines) if (q.done) this.lines.delete(q); else q.feed(); if (!this.lines.size) { clearInterval(this.timer); this.timer = 0; } }, 500); // also while a story is told and the game stands still
+    return l;
   }
   // Fetches the piece that will probably be wanted next, a while after the present one has begun.
   ahead() {
@@ -73,11 +81,9 @@ export class Music {
   // A piece either joins its own end to the sample and simply goes round, or each round starts while the one before it rings out.
   queue() {
     const p = this.now; if (!p || !this.ctx) return;
-    const c = this.ctx, now = c.currentTime;
+    const c = this.ctx, now = c.currentTime; for (const l of p.src) l.feed();
     if (p.whole) {
-      if (p.src.length) return;
-      const s = c.createBufferSource(), skip = p.buf.duration > p.loop + 0.01 ? 1105 / 44100 : 0; // some browsers leave the silence in that an MP3 has at its ends
-      s.buffer = p.buf; s.loop = true; if (skip) { s.loopStart = skip; s.loopEnd = skip + p.loop; } s.connect(p.g); s.start(p.start, skip); p.src.push(s); return;
+      if (!p.src.length) p.src.push(this.line(p.buf, p.g, p.start)); return;
     }
     if (ONCE.has(p.name) && p.src.length) { if (this.then && now > p.start + p.buf.duration - 0.6) this.play(this.then); return; }
     if (p.name === 'title' && p.src.length) { // the opening is over: the next one begins while it rings out
@@ -85,7 +91,7 @@ export class Music {
       p.over = true; this.change('title'); return;
     }
     while (p.next < now + 4) {
-      const s = c.createBufferSource(); s.buffer = p.buf; s.connect(p.g); s.start(Math.max(now, p.next)); p.src.push(s); p.next = Math.max(now, p.next) + p.loop;
+      p.src.push(this.line(p.buf, p.g, Math.max(now, p.next))); p.next = Math.max(now, p.next) + p.loop;
       if (ONCE.has(p.name) || p.name === 'title') break;
     }
     if (p.src.length > 3) p.src.splice(0, p.src.length - 3);
@@ -103,13 +109,12 @@ export class Music {
     const p = this.now; if (!p) return;
     const t = this.ctx.currentTime, g = p.g.gain; this.now = null;
     const from = Math.max(0.0001, p.vol * Math.sin(Math.min(1, Math.max(0, (t - p.start) / p.rise)) * Math.PI / 2) * (p.back && t < p.back ? 0.12 : 1)); g.cancelScheduledValues(0); g.setValueCurveAtTime(Float32Array.from({ length: 33 }, (_, k) => from * Math.cos(k / 32 * Math.PI / 2)), t, fade);
-    for (const s of p.src) try { s.stop(t + fade + 0.05); } catch (e) { /* has ended by itself */ }
-    const last = p.src[p.src.length - 1]; if (last) last.onended = () => p.g.disconnect();
+    for (const l of p.src) l.stop(t + fade + 0.05);
   }
   // A short signal over the music, which steps back meanwhile: age_nagar, age_kila, age_shahi. False if nothing can be heard of it.
   async sign(file) {
     if (!this.ctx || this.silent) return false;
-    const c = this.ctx, [buf, info] = await Promise.all([this.load(file), this.info]); this.bufs.delete(file); if (!buf || this.silent) return false;
+    const c = this.ctx, [buf, info] = await Promise.all([this.fetch(file).then((b) => unpack(c, b)).catch(() => null), this.info]); if (!buf || this.silent) return false;
     const t = c.currentTime + 0.05, s = c.createBufferSource(), g = c.createGain(), p = this.now; s.buffer = buf; g.gain.value = 10 ** ((LOUD.sign - ((info[file] || {}).lufs ?? -18)) / 20); s.connect(g); g.connect(this.audio.roof || c.destination); s.start(t);
     if (p && t > p.start + 4.2) { p.back = t + buf.duration - 0.3; p.g.gain.setTargetAtTime(p.vol * 0.12, t, 0.12); p.g.gain.setTargetAtTime(p.vol, t + buf.duration - 0.6, 0.7); }
     return true;

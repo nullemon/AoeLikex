@@ -112,6 +112,7 @@ def dress(J, role, sp, pel, hd):
             z = (.050, .085, .130, .168, .205)[k]; p = on(-a, z, .034); g = joint(sp, p); loft([(-.036, .010, .010), (-.028, .0125, .0125), (.008, .0125, .0125), (.016, .008, .008)], mat('#c98a3a', .7), g, sub=1, seg=8); ball(.0085, mat(TEAM, .7), g, (0, 0, .018), seg=6)
         J['after'] = shoulder_arms
     if role == 'savar': char_aina(sp, pel, hd, J); J['after'] = side_arms
+    if role == 'ghuridlancer': J['after'] = lance_flag
 
 
 def shoulder_arms(J, p, d, anim, i, item):
@@ -212,6 +213,18 @@ def lance(ha):
 ARMS['savar'] = {'spear': lance, 'sabre': sabre}
 
 
+def fly(g, d, anim):
+    """Turn a lance about its own length so that its flag streams behind a galloping horse, blows with the wind when the horse stands, and hangs from a lowered lance."""
+    bpy.context.view_layer.update(); m = g.matrix_world.to_3x3().normalized(); x = m.col[0].normalized(); to = lambda k: Matrix.Rotation(math.radians(-45 * k), 3, 'Z') @ Vector((1, 0, 0))
+    want = (to(7) if anim in ('idle', 'guard', 'hurt') else -to(d)) + Vector((0, 0, -.8)); want -= x * want.dot(x); now = -m.col[2]
+    if want.length > .05: g.matrix_basis = g.matrix_basis @ Matrix.Rotation(math.atan2(x.dot(now.cross(want)), now.dot(want)), 4, 'X')
+
+
+def lance_flag(J, p, d, anim, i, item):
+    g = J['items']['spear']; g.location, g.rotation_euler = (0, 0, -.018), (0, 0, 0)
+    if p['loose'] < .5 and anim != 'rot': fly(g, d, J.get('gait', anim))
+
+
 def side_arms(J, p, d, anim, i, item):
     """blade 1: the sabre is in his hand and the lance hangs upright from its loop behind the right arm, its foot in the stirrup shoe."""
     b = p.get('blade', 0) > .5 and p['loose'] < .5 and anim != 'rot'; g = J['items']['spear']; hd = J['handR']
@@ -223,6 +236,7 @@ def side_arms(J, p, d, anim, i, item):
         bpy.context.view_layer.update(); m = J['body'].matrix_world @ Matrix.Translation((-.10, -.235, .52)); x = Vector((-.20, -.05, 1)).normalized(); y = Vector((0, 1, 0)); z = x.cross(y).normalized(); y = z.cross(x); m = m @ Matrix((x, y, z)).transposed().to_4x4()
         bpy.context.view_layer.update(); g.matrix_basis = hd.matrix_world.inverted() @ m
         for o in g.children: o.hide_render = False
+    if p['loose'] < .5 and anim != 'rot': fly(g, d, J.get('gait', anim))
 
 
 # ------------------------------------------------------------------ the savar: horse

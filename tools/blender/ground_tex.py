@@ -164,6 +164,18 @@ def rock():
     stones(1500, .010, .055, ['#8d8474', '#6f695d', '#a3967f'], 211, .3, .65, np.clip(cover + smooth(N, 20, 212) ** 3 * 2, .05, 1)); blades(5200, .11, .015, ['#8a8a3c', '#a79f50', '#6f8034', '#b3a25a'], smooth(N, 20, 213), .7, np.clip(cover * .8 + joint * .7, 0, 1), 214)
 
 
+def basalt():
+    """Rock of the Sahyadri: black basalt in level beds, one above the other, each broken off sheer and cracked upright; red earth and dry grass on the ledges."""
+    i = np.arange(N) / N; U, V = np.meshgrid(i, i); bend = (smooth(N, 90, 301) - .5) * .45 + (smooth(N, 14, 302) - .5) * .16
+    bed = V * 7 + bend; n = np.floor(bed) % 7; t = bed % 1; thick = np.array([.78, .60, .84, .70, .55, .80, .66])[n.astype(int)]      # beds of unequal strength, with a ledge on each
+    face = np.clip((thick - t) / .06, 0, 1); k = cells(520, 304); joint = np.clip(1 - k / .035, 0, 1) * face; up = (U * 38 + n * 5.3 + (smooth(N, 7, 303) - .5) * .9) % 1; crack = np.clip(1 - np.abs(up - .5) / .07, 0, 1) * (smooth(N, 12, 305) > .5) * face
+    h = np.where(t < thick, t / thick, 1 - (t - thick) / (1 - thick)) * .24 + smooth(N, 6, 306) * .06 + smooth(N, 1.2, 307) * .016 - joint * .08 - crack * .07
+    tone = .40 + (smooth(N, 40, 315) - .5) * .8 + (smooth(N, 9, 308) - .5) * .7 + (rng.random((N, N)) - .5) * .18 + np.array([0, .14, -.10, .06, -.12, .10, -.04])[n.astype(int)]
+    c = mix(['#2e2b29', '#3f3a36', '#514a43', '#655b50', '#776653'], tone) * (1 - .55 * np.maximum(joint, crack))[..., None]; e = mix(['#4a2d18', '#5c3a20', '#6d492a'], smooth(N, 7, 309)); cover = np.clip((1 - face) * 1.1 * (smooth(N, 16, 310) * 1.7) + np.clip((smooth(N, 34, 311) - .66) * 7, 0, 1), 0, 1)
+    soil(h * (1 - cover * .4), c * (1 - cover[..., None]) + e * cover[..., None], .9)
+    stones(1100, .010, .050, ['#4a443e', '#38332f', '#665a4c'], 311, .3, .65, np.clip(cover, .04, 1)); blades(5600, .11, .015, ['#7f8a38', '#9a964a', '#5f7a30', '#a8985a'], smooth(N, 20, 313), .7, np.clip(cover * .9, 0, 1), 314)
+
+
 def forest():
     soil(smooth(N, 18, 51) * .09, mix(['#3b2a18', '#4d3820', '#5e4628'], smooth(N, 10, 52)))
     leaves(15000, .030, .065, ['#7a5426', '#94682e', '#6a4a22', '#a97c3a', '#5d5a26', '#86602c'], 53, .06); leaves(1600, .035, .065, ['#c28c3c', '#d3a24c', '#b5662c'], 54, .075); leaves(1500, .03, .055, ['#56782e', '#6d8c38'], 55, .075)
@@ -210,7 +222,7 @@ def riverbed():
     stones(5200, .030, .150, ['#8f9186', '#a9a898', '#7a7f7c', '#a8977a', '#c4beaa', '#68706e'], 73, .42, .55, apart=.82)
 
 
-MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand, riverbed=riverbed, fallow=fallow, paving=paving, rock=rock)
+MAKE = dict(grass=grass, drygrass=drygrass, dirt=dirt, forest=forest, sand=sand, riverbed=riverbed, fallow=fallow, paving=paving, rock=rock, basalt=basalt)
 
 
 def go(name):

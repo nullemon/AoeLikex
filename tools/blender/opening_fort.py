@@ -103,12 +103,23 @@ def land():
     return sheet('land', np.stack([X, Y, z], -1), np.ones(X.shape + (3,)), n.set(Base_Color=n.v('SCALE', c, n.map(g, .3, .7, .6, 1.2)), Roughness=n.map(g, .3, .7, .35, .75), Normal=n.bump(g, .12, 1.)))
 
 
-def great_fort():
+FROZEN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'film', 'greatfort.blend')      # the great fort as city.py built it on 25 Dec, kept so that later changes there never touch the film
+def freeze():
+    """Builds the great fort with city.py and lays it away as finished shapes."""
     import bpy, city as TOWN
+    bpy.ops.wm.read_factory_settings(use_empty=True); real = TOWN.dwelling; TOWN.dwelling = lambda *a, **k: real(*a, **{**k, 'crown': 0})      # palace roofs without halls: nothing that could be taken for a temple
+    pile = TOWN.Pile(); TOWN.fort(pile, mount, (0., 0.), 175., edge, 3, .9); TOWN.dwelling = real; pile.done('fort', TOWN.materials(True)); TOWN.rock(mount, (0., 0.), 175., edge, noisy, sm, 1.); L = set(bpy.data.objects)
+    for o in L:
+        if len(o.data.polygons) > 150000: m = o.modifiers.new('fewer', 'DECIMATE'); m.ratio = .17; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='fewer')      # seen from 240 m
+    print(len(L), 'shapes', sum(len(o.data.polygons) for o in L if o.type == 'MESH'), 'faces', {o.type for o in L}); bpy.data.libraries.write(FROZEN, L, compress=True); print(os.path.getsize(FROZEN) // 1000, 'kB')
+def great_fort():
+    import bpy
     from mathutils import Matrix
-    old = set(bpy.data.objects); real = TOWN.dwelling; TOWN.dwelling = lambda *a, **k: real(*a, **{**k, 'crown': 0})      # palace roofs without halls: nothing that could be taken for a temple
-    pile = TOWN.Pile(); TOWN.fort(pile, mount, (0., 0.), 175., edge, 3, .9); TOWN.dwelling = real; pile.done('fort', TOWN.materials(True)); TOWN.rock(mount, (0., 0.), 175., edge, noisy, sm, 1.); M = Matrix.Translation(HILL) @ Matrix.Rotation(TURN, 4, 'Z')
-    for o in set(bpy.data.objects) - old: o.matrix_world = M @ o.matrix_world
+    M = Matrix.Translation(HILL) @ Matrix.Rotation(TURN, 4, 'Z')
+    with bpy.data.libraries.load(FROZEN) as (a, b): b.objects = a.objects
+    for o in b.objects: bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    for o in b.objects: o.matrix_world = M @ o.matrix_world
 
 
 # ------------------------------------------------------------------ fire, rain, lightning
@@ -160,17 +171,18 @@ def bolt():
         P = np.array([a, b], float)
         for _ in range(k): m = (P[:-1] + P[1:]) / 2; l = np.linalg.norm(P[1:] - P[:-1], axis=1); m += g.normal(size=m.shape) * [1, 1, .35] * l[:, None] * .13; Q = np.empty((2 * len(P) - 1, 3)); Q[::2], Q[1::2] = P, m; P = Q
         return P, w
-    main, w = crack((560., -40., 330.), (500., -120., -10.), .20); arms = [(main, w)]
+    main, w = crack((560., -40., 330.), (500., -120., -10.), .16); arms = [(main, w)]
     for _ in range(7): i = g.randint(18, 96); d = V3(g.normal() * .4, g.choice((-1, 1)) * g.uniform(.6, 1.5), -1.); arms.append(crack(main[i], main[i] + d * g.uniform(25, 80), .08, 6))
-    V, F, k = [], [], 0
-    for P, w in arms: v, f, _ = pipe(P, np.linspace(w, w * .45, len(P)), 5); V.append(v); F.append(np.asarray(f) + k); k += len(v)
-    n = Mat('bolt'); e = n.node('Emission', (.72, .82, 1.), 0.); n.L.new(e, n.o.inputs[0]); return flat_mesh('bolt', np.concatenate(V), np.concatenate(F), n.m), e.node
+    V, F, B, k = [], [], [], 0
+    for j, (P, w) in enumerate(arms):      # thinner and fainter towards every end, uneven along the way
+        q = np.linspace(0, 1, len(P)); wide = w * (1 - .45 * q if j == 0 else (1 - q) ** .7 + .06); v, f, _ = pipe(P, wide, 5); V.append(v); F.append(np.asarray(f) + k); k += len(v); b = (1 - .55 * q if j == 0 else .34 * (1 - q) ** 1.6) * np.interp(q, np.linspace(0, 1, 18), g.uniform(.45, 1.25, 18)); B.append(np.repeat(b, 5))
+    n = Mat('bolt'); g_ = n.node('Value'); e = n.node('Emission', (.72, .82, 1.), n.f('MULTIPLY', n.attr('b', False), g_)); n.L.new(e, n.o.inputs[0]); return flat_mesh('bolt', np.concatenate(V), np.concatenate(F), n.m, dict(b=np.concatenate(B))), g_.node
 
 
 def storm(s):
     """A sky of low torn cloud; it carries a little of the night's light and, when the lightning comes, lights up from inside round the stroke."""
     t = s.world.node_tree; bg = next(n for n in t.nodes if n.type == 'BACKGROUND'); m = Mat.__new__(Mat); m.N, m.L = t.nodes, t.links; d = m.node('TexCoord', out=0); x = m.node('SeparateXYZ', d).node.outputs; h = m.f('ADD', m.f('MAXIMUM', x[2], 0.), .16); p = m.node('CombineXYZ', m.f('DIVIDE', x[0], h), m.f('DIVIDE', x[1], h), 3.); w = m.v('ADD', p, m.v('SCALE', m.node('TexNoise', out=1, Vector=p, Scale=.9, Detail=4), .8))
-    k = m.map(m.f('ADD', m.f('MULTIPLY', m.noise(w, .8, 8, .62), .7), m.f('MULTIPLY', m.noise(w, 3.1, 7, .65), .3)), .36, .64, .12, 1., 'SMOOTHSTEP'); g = m.node('Value'); hot = m.node('VectorMath', d, tuple(V3(.93, -.16, .33) / np.linalg.norm((.93, -.16, .33))), operation='DOT_PRODUCT', out=1); hot = m.f('ADD', m.f('POWER', m.f('MAXIMUM', hot, 0.), 22.), .045)
+    k = m.map(m.f('ADD', m.f('MULTIPLY', m.noise(w, .8, 8, .62), .7), m.f('MULTIPLY', m.noise(w, 3.1, 7, .65), .3)), .36, .64, .12, 1., 'SMOOTHSTEP'); g = m.node('Value'); hot = m.node('VectorMath', d, tuple(V3(.93, -.16, .33) / np.linalg.norm((.93, -.16, .33))), operation='DOT_PRODUCT', out=1); hot = m.f('ADD', m.f('POWER', m.f('MAXIMUM', hot, 0.), 22.), .045); side = m.f('DIVIDE', m.f('ADD', m.f('DIVIDE', x[1], m.f('MAXIMUM', x[0], .05)), .140), .075); hot = m.f('ADD', hot, m.f('MULTIPLY', m.f('MULTIPLY', m.f('EXPONENT', m.f('MULTIPLY', m.f('MULTIPLY', side, side), -1.)), m.map(x[2], .02, .30)), .75))      # the cloud glows along the channel
     fl = m.v('SCALE', (.62, .74, 1.), m.f('MULTIPLY', m.f('MULTIPLY', m.f('POWER', k, 2.4), hot), g)); m.L.new(m.v('ADD', m.v('SCALE', (.0130, .0200, .0360), k), fl), bg.inputs[0]); bg.inputs[1].default_value = 1.; return g
 
 
@@ -202,7 +214,7 @@ def eye_at(t): q = ease(t, -1., 7.); return look(V3(-3.4 + 1.5 * q, -2.75 + .25 
 def draw_fort(frames):
     import bpy, time, tempfile, opening_land as LA
     from mathutils import Matrix
-    tmp = tempfile.mkdtemp(); s, cam = scene(sun=(64., 10.), exposure=float(os.environ.get('EXPOSURE', .35)), power=0.); s.view_settings.white_balance_temperature = 5600; c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 3, 2, 14, True, 2.; c_.sample_clamp_indirect = 3; s.render.motion_blur_shutter = .42; cam.data.lens = 27; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 2.8; cam.data.dof.focus_distance = 11.
+    tmp = tempfile.mkdtemp(); s, cam = scene(sun=(64., 10.), exposure=float(os.environ.get('EXPOSURE', .35)), power=0.); s.view_settings.white_balance_temperature = 5600; c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 3, 2, 14, True, 2.; c_.sample_clamp_indirect = 3; s.render.motion_blur_shutter = .30; cam.data.lens = 27; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 11.
     glow = storm(s); m, mj = wet_stone('wet'), wet_stone('wetgate', True); lean = bool(os.environ.get('LEAN')); paving(m); low_wall(m, 4.25, 1, 1.55, .7, 40); low_wall(m, -4.25, -1, .98, .55, 60); gate(mj); doors(mj); land(); lean or great_fort(); print('stones laid', flush=True)
     fill = lamp_sun('cloudlight', 215, 48, (.66, .78, 1.), 25); rim = lamp_sun('stroke', -14, 33, (.72, .82, 1.), 1.); lo, bn = bolt(); T_ = Matrix(TILT.tolist())
     # the air is full of water: light hangs round every fire
@@ -213,18 +225,20 @@ def draw_fort(frames):
     for o in [o for q in T for o in q.ob]: o.matrix_world = T_
     fl = None
     if R_: i = next(i for i, r in enumerate(RIDERS) if r[4] == 'flag'); q = K['flag'].astype(float); uv = banner().uv; fo = flat_mesh('riderflag', q[0], OC.grid_faces(33, 21), LA.flag_plain('fortflag', LA.FLAGS[1][3], '#b98a3a'), dict(at=np.c_[uv, 0 * uv[:, :1]])); fo.matrix_world = T_; fl = Mover(fo), q, R_[i]
-    at = lambda x, y, z: (lambda t: V3(x, y, x * TAN + z)); fires = [(at(GATE - 3.1, sy * 3.35, 4.5), 1.9, 2.2) for sy in (1, -1)] + [(at(x, y, z), 1.25, 1.) for x, y, z in ((7.5, -4.5, 1.75), (20., -4.5, 1.75), (33., -4.5, 1.75), (14., 4.7, 2.35), (27., 4.7, 2.35))] + [(at(GATE + 6., 0, 3.), 1.6, 3.)] + [((lambda r: lambda t: torch_at(r, t))(r), 1., .9) for r, q in zip(R_, RIDERS) if q[4] == 'torch']
+    at = lambda x, y, z: (lambda t: V3(x, y, x * TAN + z)); fires = [(at(GATE - 3.1, sy * 3.35, 4.5), 1.9, 2.2) for sy in (1, -1)] + [(at(x, y, z), 1.25, 1.) for x, y, z in ((7.5, -4.5, 1.75), (20., -4.5, 1.75), (33., -4.5, 1.75), (14., 4.7, 2.35), (27., 4.7, 2.35))] + [(at(GATE + 6., 0, 3.), 1.6, 3.)] + [((lambda r: lambda t: torch_at(r, t))(r), 1., 1.9) for r, q in zip(R_, RIDERS) if q[4] == 'torch']
     F_ = [(Flame(p, i, k), w) for i, (p, k, w) in enumerate(fires)]; V, F, k = [], [], 0
     for p, q, _ in fires[:7]:      # iron baskets on posts
         x, y, z = p(0); ring = lambda r, a, h: (x + r * q * math.cos(a), y + r * q * math.sin(a), z + h * q)
         for P, r in [([(x, y, z - 1.0 * q), (x, y, z - .10)], .022)] + [([ring(0, 0, -.2), ring(.11, a, -.06), ring(.13, a, .07)], .010) for a in np.arange(6) * math.pi / 3] + [([ring(.13, a, .05) for a in np.linspace(0, 2 * math.pi, 15)], .010)]: v_, f_, _ = pipe(np.array(P, float), np.full(len(P), r * q), 8); V.append(v_); F.append(np.asarray(f_) + k); k += len(v_)
+    q = bpy.data.lights.new('next', 'POINT'); q.color = (1., .50, .19); q.shadow_soft_size = .25; nxt = bpy.data.objects.new('next', q); s.collection.objects.link(nxt)      # the torch of the next rider, still behind the eye: it lights the backs of those who pass
     flat_mesh('baskets', np.concatenate(V), np.concatenate(F), plain('ironwork', '#1d1714', .4)); rain = Rain(); d = os.path.join(OUT, 'fort'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
         t0 = time.time(); t = f / FPS; [o.to(f) for o in T]; a, b = eye_at(t), eye_at(t + 1 / FPS); rail(cam, (a, b)); rain.to(t, a[:3, 3]); [o.to(t, os.path.join(tmp, 'f%d_%d.vdb' % (i, f)), w) for i, (o, w) in enumerate(F_)]
+        if R_: e = torch_at(R_[2], t); nxt.location = e + V3(-2.9, -1.3, .1); nxt.data.energy = 170 * (.85 + .15 * gust(t, 5)) * float(sm(-7., -2., e[0]) * sm(17., 7., e[0]))
         if fl: r = fl[2]; fl[0].to(fl[1][f] + r.tip(f) - [0, 0, r.pole], fl[1][f + 1] + r.tip(f + 1) - [0, 0, r.pole])
-        z = float(np.mean([flash(t + e / FPS) for e in (0, .14, .28, .42)])); glow.node.outputs[0].default_value = 3.4 * z; fill.energy = .30 * z; rim.energy = 4.2 * z; bn.inputs[1].default_value = 1100. * z; lo.hide_render = z < .12
+        z = float(np.mean([flash(t + e / FPS) for e in (0, .10, .20, .30)])); glow.node.outputs[0].default_value = 2.8 * z; fill.energy = .30 * z; rim.energy = 4.2 * z; bn.outputs[0].default_value = 620. * z; lo.hide_render = z < .12
         for q in bpy.data.materials:
             if q.node_tree and 'time' in q.node_tree.nodes: q.node_tree.nodes['time'].outputs[0].default_value = t * 31.
         s.frame_set(1); s.cycles.seed = f; s.render.filepath = p + '.part.png'; shoot(p); [os.remove(os.path.join(tmp, q)) for q in os.listdir(tmp)]; print('picture', f, round(time.time() - t0, 1), 's', flush=True)
@@ -233,6 +247,7 @@ def draw_fort(frames):
 if __name__ == '__main__':
     os.makedirs(CAST, exist_ok=True)
     if ARG[0] == 'move': move()
+    elif ARG[0] == 'freeze': freeze()
     else:
         L = []
         for q in ARG[2].split(','): a, _, z = q.partition('-'); L += range(int(a), int(z or a) + 1)
