@@ -91,7 +91,7 @@ export class UI {
 
   toast(text, kind = '', stay = 3200, at = null) {
     const box = this.el.toasts;
-    if (box.lastChild && box.lastChild.textContent === text) return;
+    if (box.lastChild && box.lastChild.textContent === text) { if (!at) return; box.lastChild.remove(); } // the same words about another place
     const d = document.createElement('div');
     d.className = 'toast ' + kind;
     d.textContent = text;
