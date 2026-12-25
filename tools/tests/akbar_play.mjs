@@ -1,10 +1,13 @@
 // The practice player for the campaign of Padshah Akbar, used by pulakeshin.mjs in the same way as pulakeshin_play.mjs.
 // haldighati_amber: plain (the front goes back to Rakt Talai, all fight there together, drums when the charge is tired, then the last stand of the Jhala chief), stand (everybody stays below the pass and fights there, drums when tired), early (as plain, but drums at once), silent (as plain, no drums), chase (everybody straight at the pass), idle.
 import * as file from '../../js/missions/akbar.js';
-export const GOOD = { haldighati_amber: ['plain'] }, BAD = { haldighati_amber: ['stand', 'early', 'chase', 'idle'] };
+// gogunda_amber: guard (half goes out to each cart, the rest stays, all out together at the end), all (everybody goes to each cart, nobody stays), sit (all stay in the town), chase (the party follows the raiders into the hills), linger (as guard, but nobody leaves at the end), idle.
+// ahmednagar_murad: strike (dig three tunnels under cover, storm, go back when the storm is spent, again, accept), stay (once in the gap they stay there), greedy (as strike, but never accepts), camp (digs, then stays in the camp), nodig (all stand before the wall), idle.
+export const GOOD = { haldighati_amber: ['plain'], gogunda_amber: ['guard'], ahmednagar_murad: ['strike'] }, BAD = { haldighati_amber: ['stand', 'early', 'chase', 'idle'], gogunda_amber: ['all', 'sit', 'chase', 'linger', 'idle'], ahmednagar_murad: ['stay', 'greedy', 'camp', 'nodig', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3)) g.cmdMove([u], to.x, to.y, false); };
+const T_ = {}; // what the player has in mind
 export const PLAY = {
   haldighati_amber(g, mode, me) {
     const T = g.task, M = me.find((u) => u.type === 'mansingh'), army = me.filter((u) => u !== M), P = file.PLAIN; if (mode === 'idle' || !M) return;
@@ -17,5 +20,31 @@ export const PLAY = {
       if (f && (T.turn || mode === 'stand' || mode === 'chase' || far(u, line) < 12)) { if (!u.order || u.order.t === 'move') { if (!shoots || far(f, u) > u.def.range) march(g, [u], f, 1); } } else if (far(u, line) > 11) flee(g, u, home, 2); else march(g, [u], home, 2.5);
     });
     flee(g, M, M.hp < M.maxHp * 0.5 ? { x: line.x - 4, y: line.y - 14 } : { x: line.x, y: line.y - 5 }, 2);
+  },
+  gogunda_amber(g, mode, me) {
+    const T = g.task, M = me.find((u) => u.type === 'mansingh'), army = me.filter((u) => u !== M); if (mode === 'idle' || !M) return;
+    if (T.leave) { if (mode === 'linger' || mode === 'sit') return; march(g, army, file.EXIT, 5); march(g, [M], file.EXIT, 4); return; }
+    if (mode === 'sit') return;
+    const party = mode === 'all' ? me : army.filter((u) => ['mughalhorse', 'rajput', 'mughalbow'].includes(u.type)), carts = g.ents.filter((e) => e.type === 'supplycart' && !e.dead && e.load), R = g.mission.rings(g)[0], foes = men(g, 1), home = { x: file.EXIT.x + 25, y: file.EXIT.y + 30 };
+    if (mode === 'chase' && g.time > 30) { march(g, party, { x: file.MEET[1].x + 8, y: file.MEET[1].y + 14 }, 4); return; }
+    const c = carts[0], to = c && c.hit ? c : R || (c ? c : home);
+    party.forEach((u, n) => { const f = c && foes.filter((q) => far(q, u) < 8 && far(q, c) < 10).sort((a, b) => far(a, u) - far(b, u))[0]; if (f) { if (!u.order || u.order.t === 'move') march(g, [u], f, 1); } else march(g, [u], { x: to.x + (n % 6) - 2.5, y: to.y + Math.floor(n / 6) - 2.5 }, 4); });
+  },
+  ahmednagar_murad(g, mode, me) {
+    const T = g.task, M = me.find((u) => u.type === 'murad'), army = me.filter((u) => u !== M), foes = men(g, 1); if (mode === 'idle' || !M) return;
+    flee(g, M, file.TENTS, 3);
+    if (T.s === 'dig') {
+      if (mode === 'nodig') { march(g, army, { x: file.BREACH.x + 6, y: file.BREACH.y }, 5); return; }
+      const open = T.heads.map((h, k) => k).filter((k) => !T.heads[k].done).slice(0, 2);
+      if (T.boom) { march(g, army, file.TENTS, 7); return; }
+      army.forEach((u, n) => { const digs = n % 3 !== 0, k = open[n % open.length], H = file.HEADS[k], f = foes.filter((q) => q.x > file.BREACH.x + 3 && far(q, u) < (digs ? 6 : 12)).sort((a, b) => far(a, u) - far(b, u))[0]; if (f) { if (!u.order || u.order.t === 'move') march(g, [u], f, 1); } else if (digs) march(g, [u], { x: H.x + (n % 3) - 1, y: H.y + (n % 5) * 0.5 - 1 }, 2.4); else march(g, [u], { x: H.x + 1, y: H.y }, 4); });
+      return;
+    }
+    if (T.offer && mode !== 'greedy') { g.mission.act(g, 'peace'); return; }
+    if (mode === 'camp') { march(g, army, file.TENTS, 7); return; }
+    const hp = army.reduce((a, u) => a + u.hp, 0) / army.reduce((a, u) => a + u.maxHp, 0);
+    if (mode === 'stay') T_.on = 1; else if (T.men && T.dash > 23) T_.on = 0; else if (!T.men && T.off > 9 && (hp > 0.86 || T.off > 26)) T_.on = 1;
+    if (!T_.on) { for (const u of army) flee(g, u, { x: file.TENTS.x + (u.id % 5) - 2, y: file.TENTS.y + (u.id % 9) - 4 }, 3); return; }
+    for (const u of army) { const f = foes.filter((q) => far(q, u) < 7).sort((a, b) => far(a, u) - far(b, u))[0]; if (f) { if (!u.order || u.order.t === 'move') march(g, [u], f, 1); } else march(g, [u], { x: file.BREACH.x - 2, y: file.BREACH.y + (u.id % 5) - 2 }, 2.5); }
   },
 };
