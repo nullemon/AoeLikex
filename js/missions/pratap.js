@@ -36,7 +36,7 @@ export const haldighati = {
   setup(g) {
     begin(g, { bodies: BODIES.map((b) => ({ n: 0, state: 0 })), drums: 0, fresh: 0, said: 0 });
     know(g, khamnor.open);
-    for (const [k, x, y] of [['house', -3, -3], ['house', 1, -3], ['house', 2, 1], ['house', -3, 2]]) calm(raise(g, k, 1, Math.round(O + AT.Khamnor[0]) + x, Math.round(O + AT.Khamnor[1]) + y));
+    for (const [k, x, y] of [['house', -3, -3], ['house', 1, -3], ['house', 2, 1], ['house', -3, 2], ['house', -2, -6], ['house', 5, -5], ['house', 6, -1], ['house', -2, -9], ['house', 4, -8]]) calm(raise(g, k, 1, Math.round(O + AT.Khamnor[0]) + x, Math.round(O + AT.Khamnor[1]) + y));
     for (const [x, y] of [[-4, -1], [0, -4], [1, 1]]) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     mapped(g);
     const X = O + AT.Mouth[0], Y = O + AT.Mouth[1] + 1;
@@ -141,6 +141,7 @@ const TOWN = { x0: 28, y0: 28, x1: 44, y1: 44 };
 const ROADS = [['northern', 'n', [36.5, 34]], ['eastern', 'e', [38, 36.5]], ['western', 'w', [34, 36.5]]].map(([name, side, inn]) => ({ name, row: [...basin.road(name), inn], gate: [side, 7] }));
 const GLADE = basin.marks.Glade;
 const ORDER = [2, 0, 1, 2, 1, 0], GRAIN = { easy: 0.23, standard: 0.20, hard: 0.195 }, THROUGH = 8; // part of the store eaten in a second, in hundredths
+const GOGUNDA = [['house', 30, 30], ['house', 33, 30], ['house', 41, 30], ['house', 30, 41], ['house', 34, 41], ['storehouse', 30, 33], ['tower', 41, 41], ['tower', 41, 33], ['tower', 30, 38]];
 
 export const gogunda = {
   names: NAMES, flags: FLAGS, weather: 'monsoon',
@@ -151,7 +152,7 @@ export const gogunda = {
   setup(g) {
     begin(g, { grain: 100, n: 0, next: 28, through: 0, taken: 0, said: 0 });
     know(g, basin.open); const t = TOWN; fort(g, { x0: O + t.x0, y0: O + t.y0, x1: O + t.x1, y1: O + t.y1, gates: ROADS.map((r) => r.gate) });
-    raise(g, 'town', 1, O + 37, O + 37); for (const [k, x, y] of [['house', 30, 30], ['house', 33, 30], ['house', 41, 30], ['house', 30, 41], ['house', 34, 41], ['storehouse', 30, 33], ['tower', 41, 41], ['tower', 41, 33], ['tower', 30, 38]]) raise(g, k, 1, O + x, O + y);
+    raise(g, 'town', 1, O + 37, O + 37); for (const [k, x, y] of GOGUNDA) raise(g, k, 1, O + x, O + y);
     const n = (k) => Math.round(k * Math.max(0.9, force(g)));
     station([...put(g, 'mughalhorse', 1, O + 34, O + 33, n(6), 3), ...put(g, 'matchlockman', 1, O + 34, O + 39, n(7), 4), ...put(g, 'swordsman', 1, O + 39, O + 35, n(6), 3), ...put(g, 'rajput', 1, O + 35, O + 36, n(5), 3)]);
     const X = O + GLADE[0], Y = O + GLADE[1]; put(g, 'pratap', 0, X, Y - 2); put(g, 'ranapunja', 0, X + 2, Y - 2);
@@ -250,6 +251,7 @@ export const mohi = {
     ring.forEach(([x, y], k) => { if (gate(x, y)) return; if (k < 34) { if (g.canPlace(1, 'wall', O + x, O + y, true)) g.addBuilding('wall', 1, O + x, O + y, true); } else g.task.wall.push([O + x, O + y]); });
     g.addBuilding('gate_x', 1, O + 34, O + t.y0, true); g.task.todo = g.task.wall.length;
     raise(g, 'stable', 1, O + 30, O + 30); raise(g, 'barracks', 1, O + 38, O + 30); raise(g, 'house', 1, O + 40, O + 36); raise(g, 'house', 1, O + 40, O + 39); raise(g, 'storehouse', 1, O + 30, O + 39);
+    for (const [x, y] of [[30, 35], [24, 30], [24, 34], [21, 32]]) calm(raise(g, 'house', 1, O + x, O + y)); // the people of the village, one house inside the stockade and three before it: nobody attacks them
     g.task.fire = beacon(g, 36, 35).id;
     const all = (list) => list.flatMap(([type, x, y, n]) => put(g, type, 1, O + x, O + y, type === 'mujahidbeg' ? 1 : many(g, n), 3));
     for (const u of station(all([['mujahidbeg', 36, 38, 1], ['mughalhorse', 33, 36, 9], ['mughalbow', 38, 38, 5], ['swordsman', 35, 41, 7], ['matchlockman', 33, 33, 6]]))) u.at = 'post';
@@ -332,7 +334,7 @@ export const dewair = {
     know(g, naal.open);
     POSTS.forEach(([x, y], k) => {
       const b = beacon(g, x + (k === 1 ? 3 : k === 3 ? 2 : 4), y - (k === 1 ? -3 : 3)); b.beacon = k; g.task.posts[k].fire = b.id;
-      raise(g, 'house', 1, O + Math.round(x) - 4, O + Math.round(y) - 4); if (k) raise(g, 'tower', 1, O + Math.round(x) - (k === 2 ? 0 : 3), O + Math.round(y) + 3); if (k === 3) { raise(g, 'barracks', 1, O + Math.round(x) + 3, O + Math.round(y) + 1); raise(g, 'stable', 1, O + Math.round(x) - 1, O + Math.round(y) - 7); }
+      raise(g, 'house', 1, O + Math.round(x) - 4, O + Math.round(y) - 4); if (k) raise(g, 'tower', 1, O + Math.round(x) - (k === 2 ? 0 : 3), O + Math.round(y) + 3); if (k === 3) { raise(g, 'barracks', 1, O + Math.round(x) + 3, O + Math.round(y) + 1); raise(g, 'stable', 1, O + Math.round(x) - 1, O + Math.round(y) - 7); for (const [i, j] of [[6, -5], [9, -3], [10, 1], [8, 5], [6, -10]]) calm(raise(g, 'house', 1, O + Math.round(x) + i, O + Math.round(y) + j)); } // the village of Dewair, on the far side of the post
       man(g, k, 1);
     });
     const [x, y] = START.map((v) => v + O - 1);

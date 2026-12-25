@@ -28,4 +28,4 @@ That there were just four posts, and where. The sources speak of one main post a
 The memorial of 2012, the highway and the railway.
 
 ## Free
-Trees, houses, towers.
+Trees, houses, towers. Five houses on the far side of the last post are the village of Dewair; we found no plan of it. Nobody attacks them.

@@ -1272,6 +1272,14 @@
    "pixel": 2.0,
    "w": 178
   },
+  "pillar": {
+   "ax": 37,
+   "ay": 226,
+   "file": "pillar.png",
+   "h": 245,
+   "pixel": 2.0,
+   "w": 212
+  },
   "pond": {
    "ax": 158,
    "ay": 101,
@@ -1328,6 +1336,22 @@
    "pixel": 2.0,
    "w": 197
   },
+  "stoneheap": {
+   "ax": 61,
+   "ay": 64,
+   "file": "stoneheap.png",
+   "h": 96,
+   "pixel": 2.0,
+   "w": 133
+  },
+  "stoneheap_rolled": {
+   "ax": 64,
+   "ay": 28,
+   "file": "stoneheap_rolled.png",
+   "h": 56,
+   "pixel": 2.0,
+   "w": 134
+  },
   "tuft1": {
    "ax": 29,
    "ay": 26,
@@ -1359,22 +1383,6 @@
    "h": 161,
    "pixel": 2.0,
    "w": 183
-  },
-  "stoneheap": {
-   "ax": 61,
-   "ay": 64,
-   "file": "stoneheap.png",
-   "h": 96,
-   "pixel": 2.0,
-   "w": 133
-  },
-  "stoneheap_rolled": {
-   "ax": 64,
-   "ay": 28,
-   "file": "stoneheap_rolled.png",
-   "h": 56,
-   "pixel": 2.0,
-   "w": 134
   }
  },
  "effects": {

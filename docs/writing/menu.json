@@ -1,0 +1,144 @@
+{
+ "hammir": {
+  "en": "He gave shelter to strangers, and a Sultan came to fetch them. Hold the rock.",
+  "hi": "उन्होंने अजनबियों को शरण दी, और सुल्तान उन्हें लेने आ गए। चट्टान को थामे रखें।",
+  "chapters": {
+   "ranthambore": {
+    "en": "Burn the great machines before they reach your rock.",
+    "hi": "बड़े यंत्रों को चट्टान तक पहुँचने से पहले जला दें।"
+   },
+   "hinduvat": {
+    "en": "Hold the high pass, and do not be lured down.",
+    "hi": "ऊँचा दर्रा थामे रखें, लालच में नीचे न उतरें।"
+   },
+   "stone": {
+    "en": "One stone from the wall can change a whole siege.",
+    "hi": "दीवार से चला एक पत्थर पूरी घेराबंदी बदल सकता है।"
+   },
+   "lastgate": {
+    "en": "The ramp grows, the grain runs out. Whom can you trust?",
+    "hi": "ढलान बढ़ रही है, अनाज घट रहा है। भरोसा किस पर करें?"
+   }
+  }
+ },
+ "sanga": {
+  "en": "He lost an eye, an arm and the use of a leg. He still rode into battle.",
+  "hi": "एक आँख गई, एक बाँह गई, एक पैर बेकार हुआ। फिर भी वे युद्ध में उतरे।",
+  "chapters": {
+   "khatoli": {
+    "en": "Five hours in the dust against the Sultan of Delhi.",
+    "hi": "धूल में पाँच घंटे, सामने दिल्ली के सुल्तान।"
+   },
+   "dholpur": {
+    "en": "Three generals who do not trust each other. Use it.",
+    "hi": "तीन सेनापति, आपस में भरोसा नहीं। इसका फ़ायदा उठाएँ।"
+   },
+   "gagron": {
+    "en": "Beat a brave king, and take him alive.",
+    "hi": "एक बहादुर राजा को हराएँ, और उन्हें जीवित पकड़ें।"
+   },
+   "bayana": {
+    "en": "Keep the fort and its helpers apart.",
+    "hi": "क़िले और उसके मददगारों को मिलने न दें।"
+   },
+   "khanwa": {
+    "en": "Horsemen against chained carts and cannon.",
+    "hi": "एक ओर घुड़सवार, दूसरी ओर ज़ंजीरों से बँधी गाड़ियाँ और तोपें।"
+   }
+  }
+ },
+ "durgavati": {
+  "en": "A queen on an elephant, a narrow valley, and a great empire at the gate.",
+  "hi": "हाथी पर सवार रानी, एक तंग घाटी, और सामने एक विशाल साम्राज्य।",
+  "chapters": {
+   "bazbahadur": {
+    "en": "Call the villages, and close the pass in time.",
+    "hi": "गाँव-गाँव से लोग बुलाएँ, और समय पर दर्रा बंद करें।"
+   },
+   "narrai": {
+    "en": "Let them ride in. The cannon are still far away.",
+    "hi": "उन्हें अंदर आने दें। तोपें अभी दूर हैं।"
+   },
+   "narrai2": {
+    "en": "Attack by night, or wait for the morning? You decide.",
+    "hi": "रात में हमला, या सुबह का इंतज़ार? फ़ैसला आपका है।"
+   }
+  }
+ },
+ "chandbibi": {
+  "en": "The wall is broken and the night is short. She stands in the gap.",
+  "hi": "दीवार टूट चुकी है और रात छोटी है। वे दरार में खड़ी हैं।",
+  "chapters": {
+   "ahmednagar": {
+    "en": "Find the mines. Close the gap before the sun rises.",
+    "hi": "सुरंगें ढूँढें। सूरज निकलने से पहले दरार भर दें।"
+   },
+   "sonpet": {
+    "en": "Find your men in the dark before the enemy finds his.",
+    "hi": "अँधेरे में अपने सैनिक जुटाएँ, दुश्मन से पहले।"
+   }
+  }
+ },
+ "lachit": {
+  "en": "Small boats, walls of earth and one great river against an empire.",
+  "hi": "छोटी नावें, मिट्टी की दीवारें और एक महानदी, सामने पूरा साम्राज्य।",
+  "chapters": {
+   "itakhuli": {
+    "en": "Water in the guns by night, ladders before dawn.",
+    "hi": "रात में तोपों में पानी, भोर से पहले सीढ़ियाँ।"
+   },
+   "earthwall": {
+    "en": "Write polite letters, and build as fast as you can.",
+    "hi": "विनम्र पत्र लिखते रहें, और जितना जल्दी हो सके बाँध बनाएँ।"
+   },
+   "alaboi": {
+    "en": "The king orders a bad battle. Bring your men home.",
+    "hi": "राजा ने ग़लत लड़ाई का हुक्म दिया है। अपने लोगों को घर लाएँ।"
+   },
+   "saraighat": {
+    "en": "You are ill, your boats are fleeing. Turn them round.",
+    "hi": "आप बीमार हैं, नावें भाग रही हैं। उन्हें लौटा लाएँ।"
+   }
+  }
+ },
+ "bajirao": {
+  "en": "He won by riding, not by standing. Can anyone catch him?",
+  "hi": "वे डटकर नहीं, दौड़कर जीतते थे। उन्हें कौन पकड़ सकता है?",
+  "chapters": {
+   "palkhed": {
+    "en": "Lead the Nizam into dry land, and wait.",
+    "hi": "निज़ाम को सूखे इलाक़े में ले जाएँ, और इंतज़ार करें।"
+   },
+   "jaitpur": {
+    "en": "An old king asks for help. Shut in those who shut him in.",
+    "hi": "एक बूढ़े राजा ने मदद माँगी है। घेरने वालों को ही घेर लें।"
+   },
+   "delhi": {
+    "en": "Reach the emperor’s city, and do not enter it.",
+    "hi": "बादशाह के शहर तक पहुँचें, पर अंदर न जाएँ।"
+   },
+   "bhopal": {
+    "en": "His guns are too strong. Take away his bread.",
+    "hi": "उनकी तोपें बहुत भारी हैं। उनकी रसद काट दें।"
+   }
+  }
+ },
+ "marthanda": {
+  "en": "The Dutch want to rule the pepper coast. One small kingdom says no.",
+  "hi": "डच काली मिर्च के तट पर राज चाहते हैं। एक छोटा राज्य कहता है: नहीं।",
+  "chapters": {
+   "varkala": {
+    "en": "One army, two borders, a hard winter.",
+    "hi": "एक सेना, दो सीमाएँ, एक कठिन सर्दी।"
+   },
+   "colachel": {
+    "en": "Close the beach, and find where the rice is kept.",
+    "hi": "समुद्र तट घेर लें, और पता करें कि चावल कहाँ रखा है।"
+   },
+   "kayamkulam": {
+    "en": "A former enemy teaches your men to fire as one.",
+    "hi": "कल का दुश्मन आपके सैनिकों को एक साथ गोली चलाना सिखाता है।"
+   }
+  }
+ }
+}

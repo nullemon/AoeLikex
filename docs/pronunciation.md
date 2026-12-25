@@ -406,3 +406,8 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Yamuna | YUH-moo-naa | jˈʌmʊnɑː | यमुना |
 | Bundela | boon-DAY-laa | bʊndˈeːlɑː | बुंदेला, if it is needed |
 | Muslim | MOOS-lim | mˈʊslɪm | मुस्लिम; as in "put", with s, not z |
+| Samudragupta | suh-moo-druh-GOOP-tuh | səmʊdɾəɡˈʊptə |  |
+| Harishena | huh-ri-SHAY-nuh | həɾɪʃˈeːɳə |  |
+| Kaushambi | kow-SHAAM-bee | kɔːʃˈɑːmbiː |  |
+| Nagasena | naa-guh-SAY-nuh | nɑːɡəsˈeːnə |  |
+| Prayagraj | pruh-YAAG-raaj | pɾəjˈɑːɡɾɑːʤ |  |

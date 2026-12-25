@@ -29,4 +29,4 @@ The bed of the Banas is where the ground gathers water today, not where a source
 The road through the cutting, the museum, the memorials, reservoirs.
 
 ## Free
-Trees, and the houses of Khamnor. Nobody attacks them.
+Trees, and the houses of Khamnor: nine, between the river and the plain where the fight ends. We found no plan of the village. Nobody attacks them.
