@@ -15,7 +15,7 @@ from scenery import Nodes, lin4, surface
 
 PLASTER, MASON, WOOD, DARK, LAMP, CLOTH, CLAY, JALI, ROOF = range(9)      # materials of the town
 L = lin
-WASH = [('#d9cfbd', 5), ('#cbbba0', 4), ('#d4b88c', 4), ('#c4996c', 3), ('#b5917d', 1), ('#a9b6bd', 2), ('#8fa7b5', 1), ('#c9ad9b', 3), ('#b59a7c', 3), ('#a5846a', 2)]      # old limewash, ochre, rose, indigo white, bare stone
+WASH = [('#cdbfa6', 3), ('#c2ae8e', 5), ('#c9a878', 4), ('#b98c62', 4), ('#b08a74', 2), ('#a3aeb0', 1), ('#8a9ea8', 1), ('#bfa28c', 3), ('#aa8e70', 4), ('#977760', 3)]      # old limewash, ochre, rose, indigo white, bare stone
 
 
 class Pile:
@@ -96,13 +96,13 @@ class House:
         """One storey of one side."""
         g = s.g; h = z1 - z0; n = max(1, int(L_ / g.uniform(1.7, 2.5))); cw = L_ / n; door = g.randrange(n) if fl == 0 and kind == 'front' else -1; ws = s.win_w; row = g.random() < .22 and fl > 0
         for i in range(n):
-            a0, a1 = i * cw, (i + 1) * cw; o = None; m = (a0 + a1) / 2 + g.uniform(-.12, .12)
+            a0, a1 = i * cw, (i + 1) * cw; o = None; m = (a0 + a1) / 2 + g.uniform(-.3, .3) * min(1, max(0, cw - 1.2)); lift = g.uniform(-.18, .22)
             if i == door: w = min(cw - .3, g.uniform(1.1, 1.9)); o = (m - w / 2, z0 + .02, w, min(h - .5, 2.3), s.arch, g.choice(('shut', 'dark', 'dark', 'lit' if g.random() < night * 2 else 'dark')))
             elif kind == 'front' and fl == 0 and s.shop and cw > 1.5: w = cw - .45; o = (m - w / 2, z0 + .5, w, min(h - .9, 1.9), 0, 'lit' if g.random() < night * 2.4 else 'dark')
-            elif g.random() < (.86 if kind == 'front' else .42): w = ws * g.uniform(.85, 1.15); hh = min(h - 1.15, (1.35 if fl else .8) * g.uniform(.85, 1.2)); w = min(w, cw - .3); fi = 'lit' if g.random() < night else g.choice(('shut', 'shut', 'dark', 'open', 'jali')); o = (m - w / 2, z0 + (.75 if fl else 1.25), w, hh, s.arch if g.random() < .8 else 0, fi)
+            elif g.random() < (.70 if kind == 'front' else .34): w = ws * g.uniform(.85, 1.15); hh = min(h - 1.3, (1.08 if fl else .62) * g.uniform(.75, 1.2)); w = min(w * g.choice((1., 1., .7)), cw - .3); fi = 'lit' if g.random() < night else g.choice(('shut', 'shut', 'dark', 'open', 'jali')); m = min(max(m, a0 + w / 2 + .1), a1 - w / 2 - .1); o = (m - w / 2, z0 + (.82 + lift if fl else 1.35), w, hh, s.arch if g.random() < .8 else 0, fi)
             s.hole(f, a0, a1, z0, z1, o, c, top)
             if o and i != door and g.random() < s.frames: a, z, w, hh = o[:4]; e = .10; [s.slab(f, *q, 0, .05, s.trim, s.sm) for q in ((a - e, a, z - e, z + hh + e), (a + w, a + w + e, z - e, z + hh + e), (a, a + w, z - e, z))]
-            if o and g.random() < .20: s.eave(f, o[0] - .2, o[0] + o[2] + .2, min(z1 - .1, o[1] + o[3] + .16), .45)
+            if o and g.random() < .30: s.eave(f, o[0] - .2, o[0] + o[2] + .2, min(z1 - .1, o[1] + o[3] + .16), .45)
             if o and i != door and o[5] in ('dark', 'open') and g.random() < .16: s.cloth(f, o[0] - .1, o[0] + o[2] + .1, o[1] + .15, .35)      # bedding or a sari over the sill
             if (i == door or (s.shop and fl == 0)) and kind == 'front' and g.random() < .45: s.awning(f, a0 + .1, a1 - .1, z0 + 2.55, g.uniform(1., 1.9))
     def cloth(s, f, a0, a1, z, out):
@@ -154,6 +154,19 @@ class House:
                 for j in range(4): U = lambda t: -1 + t / 2; s.quad([q(U(i), U(j)), q(U(i + 1), U(j)), q(U(i + 1), U(j + 1)), q(U(i), U(j + 1))], c, CLOTH)
         if g.random() < .30 * busy: s.people.append((*at(), z))
 
+    def tiled(s, z):
+        """A sloping roof of half-round clay tiles, patched and a little sunken, that hangs over the street; its gable is of earth."""
+        g = s.g; w, d = s.w, s.d; rise = min(1.7, d * .26); base = L(g.choice(('#8a5238', '#7c4a34', '#965f42', '#6f4a38'))); back = d * g.choice((.5, 1.)); K, N = 9, max(6, int((w + .7) / .42)); f = lambda u, v: (-.35 + (w + .7) * u, -.75 + (back + .75) * v, z - .30 + (rise + .30) * v - .10 * math.sin(math.pi * u) * v - .05 * math.sin(math.pi * v))
+        for j in range(K):
+            for i in range(N):
+                c = s.tone(base, .22); u0, u1, um = i / N, (i + 1) / N, (i + .5) / N; v0, v1 = j / K, (j + 1.1) / K; hi = lambda p, o: (p[0], p[1], p[2] + o); a, b, e, h = f(u0, v0), f(u1, v0), f(u1, min(1, v1)), f(u0, min(1, v1)); m0, m1 = hi(f(um, v0), .13), hi(f(um, min(1, v1)), .09); s.quad([hi(a, .05), m0, m1, h], c, CLAY); s.quad([m0, hi(b, .05), e, m1], tuple(q * .8 for q in c), CLAY)
+        for i in range(int(w / .8) + 1): x = min(w, i * .8); s.slab(0, max(0, x - .05), x + .05, z - .42, z - .30, 0, .68, L('#4a3524'), WOOD, .18)
+        for x in (0, w): s.quad([(x, 0, z), (x, back, z), (x, back, z + rise), (x, back * .02, z + .05)], s.tone(s.trim, .1), s.wm)
+        if back < d:
+            for j in range(5):
+                for i in range(N): v = j / 5; q = lambda u, t: (-.35 + (w + .7) * u, back + (d + .4 - back) * t, z + rise - (rise + .2) * t); s.quad([q(i / N, v), q((i + 1) / N, v), q((i + 1) / N, v + .2), q(i / N, v + .2)], s.tone(base, .22), CLAY)
+        else: s.quad([(w, d, z), (0, d, z), (0, d, z + rise), (w, d, z + rise)], s.trim, s.wm)
+
     def set(s, pile, at, turn, foot_down=7.):
         """Into the pile: at = where the left end of the front stands, turn = direction of the front."""
         q = np.array(s.q, float); c, r = math.cos(turn), math.sin(turn); x, y = q[..., 0].copy(), q[..., 1].copy(); q[..., 0] = at[0] + x * c - y * r; q[..., 1] = at[1] + x * r + y * c; q[..., 2] += at[2]; pile.add(q, np.array(s.c, float)[:, :3], np.array(s.u, float).reshape(-1, 3), np.array(s.m))
@@ -184,7 +197,7 @@ def pick(g, wash=None): W = wash or WASH; return L(g.choices([c for c, _ in W], 
 
 def dwelling(w, d, seed, floors, night=0., style=None, wash=None, sides=(0, 1, 3), crown=0):
     """A town house with its storeys, some of them drawn back into a terrace. style: None, 'haveli' (rich, carved), 'palace'. crown: bays of a pillared hall that stands on the uppermost roof."""
-    s = House(w, d, seed); g = s.g; rich = style in ('haveli', 'palace'); c = s.tone(pick(g, wash), .14); s.wm = MASON if (g.random() < (.22 if not rich else .55)) else PLASTER; s.sm = MASON if rich else PLASTER; s.trim = s.tone(tuple(min(1, q * g.choice((1.08, 1.18, .85))) for q in c), .05) if g.random() < .7 else L('#b98f6e'); s.cap = tuple(min(1, q * 1.1) for q in c); s.arch = g.choice((0, 0, 1, 2) if not rich else (1, 2, 2)); s.win_w = g.uniform(.65, 1.05); s.frames = g.choice((0, .3, .9)); s.shop = g.random() < .22 and not rich
+    s = House(w, d, seed); g = s.g; rich = style in ('haveli', 'palace'); c = s.tone(pick(g, wash), .14); s.wm = MASON if (g.random() < (.22 if not rich else .55)) else PLASTER; s.sm = MASON if rich else PLASTER; s.trim = s.tone(tuple(min(1, q * g.choice((1.08, 1.18, .85))) for q in c), .05) if g.random() < .7 else L('#b98f6e'); s.cap = tuple(min(1, q * 1.1) for q in c); s.arch = g.choice((0, 0, 1, 2) if not rich else (1, 2, 2)); s.win_w = g.uniform(.48, .82); s.frames = g.choice((.2, .5, .9)); s.shop = g.random() < .22 and not rich
     z = 0.; W0, D0 = s.w, s.d; s.slab(0, -.05, w + .05, -7., g.uniform(.15, .6), 0, g.uniform(.08, .5), s.tone(tuple(q * .8 for q in c)), MASON)                # footing on the slope
     [s.flat(f, 0, l, -7, 0, 0, tuple(q * .85 for q in c), MASON) for f, l in ((1, d), (3, d))]; hs = []; X0 = 0.
     for fl in range(floors):
@@ -192,18 +205,20 @@ def dwelling(w, d, seed, floors, night=0., style=None, wash=None, sides=(0, 1, 3
         for f in sides: s.wall(f, s.w if f % 2 == 0 else s.d, z, top, cf, top + .8, 'front' if f == 0 else 'side', fl, night)
         s.flat(2, 0, s.w, z, top, 0, cf, s.wm)
         if fl and g.random() < (.40 if not rich else .9): n = 1 if s.w < 6 else g.choice((1, 2, 3)); ro = g.choice((0, 1, 1, 1, 2)); [s.jharokha(0, s.w * (i + .5 + g.uniform(-.1, .1) * (n < 3)) / n, z + .35, min(s.w / n * .7, g.uniform(1.3, 2.2)), min(2.0, h - .7), ro) for i in range(n)]
-        elif fl and g.random() < .20 and s.w > 3.5:                   # a wooden gallery along the whole storey
+        elif fl and g.random() < .36 and s.w > 3.2:                   # a wooden gallery along the whole storey
             o = 1.1; s.slab(0, .1, s.w - .1, z - .06, z + .06, 0, o, L('#5a4230'), WOOD); k = max(2, int(s.w / 1.3)); [s.slab(0, .15 + (s.w - .4) * i / k, .27 + (s.w - .4) * i / k, z, z + h - .45, o - .12, o, L('#4a3423'), WOOD) for i in range(k + 1)]; s.slab(0, .1, s.w - .1, z + .1, z + .85, o - .06, o - .02, L('#5a4230'), JALI if g.random() < .5 else WOOD); s.slab(0, 0, s.w, z + h - .42, z + h - .34, 0, o + .35, s.tone(L('#7a5a44')), CLAY, .35)
         if g.random() < .6: s.slab(0, 0, s.w, top - .10, top + .04, 0, .07, s.trim, s.sm)
-        if g.random() < .25 or rich: s.eave(0, 0, s.w, top - .12, g.uniform(.45, .8))
-        z = top; last = fl == floors - 1; s.quad([(0, 0, z), (s.w, 0, z), (s.w, s.d, z), (0, s.d, z)], s.tone(L('#a08c74'), .15), ROOF)
+        if g.random() < .42 or rich: s.eave(0, 0, s.w, top - .12, g.uniform(.45, .8))
+        z = top; last = fl == floors - 1; tile = last and not rich and not crown and g.random() < .24; s.quad([(0, 0, z), (s.w, 0, z), (s.w, s.d, z), (0, s.d, z)], s.tone(L('#a08c74'), .15), ROOF)
+        if tile: s.tiled(z); break
         ph = g.uniform(.45, 1.05); s.parapet(z, ph, g.choice(('plain', 'plain', 'plain', 'jali', 'merlon') if not rich else ('jali', 'merlon', 'jali')), s.tone(cf, .06), (0, 1, 2, 3))
         for _ in range(g.choice((0, 1, 1, 2))): a = g.uniform(.3, s.w - .3); s.slab(0, a - .05, a + .05, z + .05, z + .16, 0, .45, L('#8a7058'), CLAY, .05); s.flat(0, a - .14 - g.random() * .1, a + .12, z - g.uniform(1.5, 3.), z + .05, .012, tuple(q * .42 for q in cf), PLASTER, z)      # a spout and the stain below it
         if not last and not crown and s.w > 4 and g.random() < .55 and floors > 1:                   # the next storey is smaller; what is left becomes a terrace
             s.clutter(z, .9); cut = g.uniform(.2, .45); ax = g.random() < .55; o = (s.w * cut * g.choice((0, 1)), 0) if ax else (0, s.d * cut); q_ = House(s.w * (1 - cut) if ax else s.w, s.d if ax else s.d * (1 - cut), seed * 7 + fl); [setattr(q_, k, getattr(s, k)) for k in ('wm', 'sm', 'trim', 'cap', 'arch', 'win_w', 'frames')]; q_.shop = False; hs.append((s, X0)); q_.base = (o[0], o[1]); q_.up = s; s = q_; g = s.g; sides = (0, 1, 3)
-    if crown: [s.chhatri(x, y, z, 1.05) for x in (1.4, s.w - 1.4) for y in (1.4, s.d - 1.4)]; s.bangla(s.w / 2, s.d / 2, z, min(s.w * .80, 15), min(s.d * .48, 6.5), 2.6, crown)
+    if tile: pass
+    elif crown: [s.chhatri(x, y, z, 1.05) for x in (1.4, s.w - 1.4) for y in (1.4, s.d - 1.4)]; s.bangla(s.w / 2, s.d / 2, z, min(s.w * .80, 15), min(s.d * .48, 6.5), 2.6, crown)
     else: s.clutter(z, 1.5)
-    if not crown and g.random() < .5 and s.w > 3.2:                                  # head of the stairs
+    if not crown and not tile and g.random() < .5 and s.w > 3.2:                                  # head of the stairs
         a, b, h = g.uniform(1.5, 2.2), g.uniform(1.6, 2.6), g.uniform(2., 2.5); x = g.choice((a / 2 + .1, s.w - a / 2 - .1)); y = s.d * g.uniform(.45, .8); cc = s.tone(c, .15); s.box(x, y, z, a, b, h, cc, s.wm); s.box(x, y, z + h, a + .3, b + .3, .12, s.trim, s.sm); s.quad([(x - .4, y - b / 2 - .02, z), (x + .4, y - b / 2 - .02, z), (x + .4, y - b / 2 - .02, z + 1.8), (x - .4, y - b / 2 - .02, z + 1.8)], (.01, .008, .006), DARK)
     if rich: [s.chhatri(x, y, z, g.uniform(.8, 1.2)) for x, y in ((1.3, 1.3), (s.w - 1.3, 1.3)) if s.w > 5 and g.random() < .45]
     while hasattr(s, 'up'):                                            # gather the drawn-back storeys into the first

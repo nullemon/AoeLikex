@@ -25,12 +25,12 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 4.8, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, prince: 4.8, rajput: 4.8, ghuridarcher: 4.8, ghuridlancer: 4.8, prithviraj: 4.8, savar: 3.9, cannon: 10.05 };
+const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 4.8, ghuridarcher: 4.8, ghuridlancer: 4.8, prithviraj: 4.8, savar: 3.9, cannon: 10.05 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
   villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
-  horseman: [0, 4, 80, 58], chariot: [0, 8, 104, 106], elephant: [0, 7, 117, 105],
+  horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 7, 117, 105],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 7, 128, 114],
   rajput: [2, 0, 82, 52], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, 0, 84, 52], prithviraj: [2, 0, 88, 54],
@@ -38,6 +38,7 @@ const CROPS = {
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
+for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
 export class Sprites {
   constructor() {

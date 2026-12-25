@@ -685,7 +685,7 @@ def by_hand(t, k, size):
     g = np.random.RandomState(k); return size * sum(V3(*g.normal(size=3)) * math.sin(2 * math.pi * f * t + p) / (1 + f) for f, p in zip((.21, .37, .62, .95, 1.6), g.uniform(0, 6.28, 5)))
 
 
-def country(LA, sun, C0, clear=15., seed=31):
+def country(LA, sun, C0, clear=15., seed=31, palms=14):
     """Trees, bushes, three ranges of hills with the fort, and the air: the same place in every shot of the march."""
     G_ = LA.Grove(); g = np.random.RandomState(seed); seen = []
     def spread(kind, n, y0, y1, a, b_, pw=1.3):
@@ -694,7 +694,7 @@ def country(LA, sun, C0, clear=15., seed=31):
             if any(math.hypot(x - q, y - k) < 3.2 for q, k in seen) or 19.5 < y < 27.5 or 28 < y < 31 or 34.5 < y < 47: continue
             if kind != 'bush': seen.append((x, y))
             G_.put(kind, x, y, g.uniform(a, b_), g.uniform(0, 6.28), g.randint(9), None if y < 300 else -1)
-    spread('khejri', 24, 56, 420, .75, 1.1, 1.); spread('neem', 12, 100, 420, .8, 1.15, 1.); spread('date', 14, 60, 260, .85, 1.15); spread('bush', 7, 15, 19, .35, .6); spread('bush', 170, 56, 330, .8, 1.8)
+    spread('khejri', 24, 56, 420, .75, 1.1, 1.); spread('neem', 12, 100, 420, .8, 1.15, 1.); spread('date', palms, 60, 260, .85, 1.15); palms < 9 and spread('khejri', 26, 48, 170, .8, 1.2); spread('bush', 7, 15, 19, .35, .6); spread('bush', 170, 56, 330, .8, 1.8)
     X, Y, Z = LA.ridge(820., 270., 165., -1100, 700, 3); LA.fort(X, Y, Z, -330., -30.); LA.ridge(2000., 620., 430., -2600, 1700, 8, n=(420, 80)); LA.ridge(3700., 900., 720., -4600, 2900, 5, n=(380, 70)); LA.haze(sun, clear=clear)
 HORSES = [(2, 0., 0., 0., None), (0, -2.7, 2.1, .13, None), (4, 2.5, 3.9, .31, None), (1, -5.6, 4.6, .22, 1), (3, 5.4, 6.2, .05, 0), (5, -1.0, 7.6, .40, None), (6, -8.4, 3.0, .27, None), (7, 3.4, 9.4, .17, 3)]      # coat, x, y, time of the first hoof, flag
 def riders(kept=None, n=96):
@@ -724,7 +724,7 @@ def draw_horses(frames):
             for m in range(-8, 10):
                 t = r.gait.t0 + (m + u) * r.gait.T
                 if -3 < t < 5: a = r.gait.foot(leg, t + .03)[0]; P.append((t, a[0], a[1], .42, .8)); P.append((t + .15, a[0] - .1, a[1], .30, -1.4))
-    du = Dust(P, WIND, ((-26, -2.5, -.2), (30, 14, 4.)), cell=.16, seed=8, grains=230, dens=.55, grow=1.5, tint='#cfbda2'); country(LA, sun, np.array((6., -9.5)), clear=12.); d = os.path.join(OUT, 'horses'); os.makedirs(d, exist_ok=True)
+    du = Dust(P, WIND, ((-26, -2.5, -.2), (30, 14, 4.)), cell=.16, seed=8, grains=230, dens=.55, grow=1.5, tint='#cfbda2'); country(LA, sun, np.array((6., -9.5)), clear=12., palms=3); d = os.path.join(OUT, 'horses'); os.makedirs(d, exist_ok=True)
     def eye(t): x = v * t; return look(V3(3.9 + .93 * x, -8.6 + .10 * t, .92) + by_hand(t * 1.6, 13, .05), V3(.10 + .985 * x, 0, 1.50) + by_hand(t * 1.6, 14, .09))
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
