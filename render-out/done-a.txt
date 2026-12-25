@@ -309,3 +309,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:5
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:7
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:4
+mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:2
