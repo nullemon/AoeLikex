@@ -203,3 +203,4 @@ REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:5
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:7
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:2
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:0
+mkdir -p render-out/introfilm8 && CAST=/tmp/introelb48 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 48-53
