@@ -191,3 +191,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 44-47
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 68-71
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees chir_2
+for w in kanhoji bajiprabhu firangoji fazlkhan; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
