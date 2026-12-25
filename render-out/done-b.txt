@@ -381,3 +381,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=0-23@24 W=1280
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.752,.85,.64,.75 python3 tools/blender/pavilion.py render-out/start3 lamps:frame,cloth,lamp,table
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=400-479/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 bash tools/film/battle.sh render-out/clip2
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:24-47/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
