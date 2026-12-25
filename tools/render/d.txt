@@ -6,19 +6,20 @@ CAST=/tmp/intropalf06 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py 
 CAST=/tmp/intropalf01 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 9-17
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small mahoba_4 whole
 CAST=/tmp/introrivf05 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 40-47
-CAST=/tmp/introrivf11 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 88-95
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=400-401/960@24 python3 tools/blender/pavilion.py render-out/start2 glide:land,city,road
+CAST=/tmp/introrivf11 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 88-95
 CAST=/tmp/introrivf17 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 136-143
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small hydaspes_2 whole
 CAST=/tmp/intropalf15 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 135-143
 CAST=/tmp/intropalf13 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 117-125
-python3 tools/blender/pixel_art.py render-out/r naiki:4
-python3 tools/blender/pixel_art.py render-out/r chariot:2
 mkdir -p render-out/story3 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:drums:0-0
 mkdir -p render-out/story3 && ONLY=rock W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 boards
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:pratap:4-7
+python3 tools/blender/pixel_art.py render-out/r naiki:4
 mkdir -p render-out/story3 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 boards
+mkdir -p render-out/story_small4 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small4 mahoba_2 whole
+python3 tools/blender/pixel_art.py render-out/r chariot:2
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:7
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:1
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:4

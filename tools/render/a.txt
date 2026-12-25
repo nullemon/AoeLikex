@@ -203,27 +203,27 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=240-255@12 W=640 H=360 S
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=640 H=360 SAMPLES=14 THREADS=2 LOD=.8 MOVE=8:16-31/96 python3 tools/blender/credits.py render-out/startdraft2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=640 H=360 SAMPLES=14 THREADS=2 LOD=.8 MOVE=8:64-79/96 python3 tools/blender/credits.py render-out/startdraft2 steps
 CAST=/tmp/introfort200 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 0,1,2,3,4,5,6,7,8,9
+CAST=/tmp/introfort203 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 30,31,32,33,34,35,36,37,38,39
 CAST=/tmp/introflag90 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 90-95
 CAST=/tmp/introhoh3 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 56,57,58,59,60,61
-CAST=/tmp/introfort203 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 30,31,32,33,34,35,36,37,38,39
 CAST=/tmp/introfort206 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 60,61,62,63,64,65,66,67,68,69
 CAST=/tmp/introfort212 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 122,123,124,125,126,127,128,129,130,131
-python3 tools/blender/pixel_art.py render-out/r naiki:1
-mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small tarain_3 whole
 CAST=/tmp/introrivf00 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 0-7
+python3 tools/blender/pixel_art.py render-out/r naiki:1
 CAST=/tmp/introrivf06 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 48-55
-mkdir -p render-out/story_small2 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small2 kalinga_4 whole
+mkdir -p render-out/story3 && ONLY=dust2 W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:4 python3 tools/blender/pavilion.py render-out/start2 far:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=300-301@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/introrivf12 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 96-103
+mkdir -p render-out/story3 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 boards
+mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:friend:1-3
+mkdir -p render-out/story_small4 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small4 mahoba_1 whole
+mkdir -p render-out/story3 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
+mkdir -p render-out/story_small2 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small2 kalinga_4 whole
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small tarain_1 whole
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small hydaspes_3 whole
 python3 tools/blender/pixel_art.py render-out/r naiki:7
 python3 tools/blender/pixel_art.py render-out/r chariot:5
-mkdir -p render-out/story3 && ONLY=dust2 W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
-mkdir -p render-out/story3 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 boards
-mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:friend:1-3
-mkdir -p render-out/story3 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:0
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:2
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:6

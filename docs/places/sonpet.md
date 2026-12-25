@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/sonpet.json`. Sketch plan with north, scale and tile numbers: [sonpet.jpg](sonpet.jpg) (left: the measured ground; right: the land of the game).
 
-North is at the upper right, so that the tile grid runs with the compass: smaller y is north, larger x is east. One tile is about 99 m.
+North is at the upper right, so that the tile grid runs with the compass: smaller y is north, larger x is east. One tile is about 77 m.
 
 **Where the battle was is disputed.** Ferishta says "at the town of Sonpet", in his other volume "the village of Supa"; Abul Fazl says Ashti, twelve kos from Pathri. We play it on the plain between Sonpet and the river. See below.
 
@@ -15,21 +15,21 @@ North is at the upper right, so that the tile grid runs with the compass: smalle
 ## Coordinates and tiles
 | Mark | Lat, lon | Tile | How we know |
 |---|---|---|---|
-| Sonpet | 19.0259, 76.4747 | 12.9, 63.1 | OpenStreetMap |
-| Vani | 19.0523, 76.4775 | 15.8, 33.4 | Wani Sangam, OpenStreetMap |
-| Lasina | 19.0768, 76.5127 | 53.2, 5.9 | OpenStreetMap |
-| FordVita | 19.0715, 76.4782 | 16.6, 11.9 | the river is there; the ford is guessed |
-| FordLasina | 19.0925, 76.5010 | 40.8, -11.7 | the same |
-| CampNorth | 19.0767, 76.4730 | 11, 6 | Rahim's old camp on the north bank, guessed |
-| Rahim | 19.0598, 76.4937 | 33, 25 | Mughal middle, guessed |
-| RajaAli | 19.0518, 76.4861 | 25, 34 | one wing with the men of Khandesh, guessed |
-| Shahrukh | 19.0669, 76.5031 | 43, 17 | the other wing, guessed |
-| Suhail | 19.0464, 76.5059 | 46, 40 | Bijapur, middle (Ferishta II) |
-| Nizamshahi | 19.0553, 76.5172 | 58, 30 | Ahmadnagar, right wing (Ferishta II) |
-| Qutbshahi | 19.0375, 76.4974 | 37, 50 | Golconda, left wing (Ferishta II) |
-| Guns | 19.0491, 76.5031 | 43, 37 | before the middle |
-| Baggage | 19.0625, 76.4861 | 25, 22 | Rahim's baggage, guessed |
-| CampSouth | 19.0322, 76.5153 | 56, 56 | camp of the three kingdoms, guessed |
+| Sonpet | 19.0259, 76.4747 | 24.9, 90.2 | OpenStreetMap |
+| Vani | 19.0523, 76.4775 | 28.9, 51.8 | Wani Sangam, OpenStreetMap |
+| Lasina | 19.0768, 76.5127 | 77.5, 16 | OpenStreetMap |
+| FordVita | 19.0715, 76.4782 | 30.1, 23.9 | the river is there; the ford is guessed |
+| FordLasina | 19.0925, 76.5010 | 61.5, -6.8 | the same |
+| CampNorth | 19.0767, 76.4730 | 23, 16 | Rahim's old camp on the north bank, guessed |
+| Rahim | 19.0598, 76.4937 | 51, 41 | Mughal middle, guessed |
+| RajaAli | 19.0518, 76.4861 | 41, 52 | one wing with the men of Khandesh, guessed |
+| Shahrukh | 19.0669, 76.5031 | 64, 30 | the other wing, guessed |
+| Suhail | 19.0464, 76.5059 | 68, 60 | Bijapur, middle (Ferishta II) |
+| Nizamshahi | 19.0553, 76.5172 | 83, 47 | Ahmadnagar, right wing (Ferishta II) |
+| Qutbshahi | 19.0375, 76.4974 | 56, 73 | Golconda, left wing (Ferishta II) |
+| Guns | 19.0491, 76.5031 | 64, 56 | before the middle |
+| Baggage | 19.0625, 76.4861 | 41, 37 | Rahim's baggage, guessed |
+| CampSouth | 19.0322, 76.5153 | 81, 81 | camp of the three kingdoms, guessed |
 
 ## Why here
 | | Sonpet | Ashti | Supa |
@@ -66,15 +66,15 @@ No wall and no fort is told of.
 
 | What | Tiles | Note |
 |---|---|---|
-| Town Sonpet | 8 to 18, 56 to 69 | 14 to 16 houses of clay with flat roofs, a small market place at 13, 62, two wells at 11, 59 and 16, 66. Number ours: a small country town |
-| Vani | 15.8, 33.4 | 6 houses, a well |
-| Lasina | 53.2, 5.9 | 5 houses, a well |
-| Camp of the three kingdoms | 56, 56, radius 6 | three groups of tents: Bijapur 56,53; Ahmadnagar 51,58; Golconda 61,56 |
-| Rahim's camp | 11, 6, radius 6 | with ditch and bank ("he intrenched his camp"): bank from 4, 0 to 18, 0 to 18, 12 to 4, 12, open to the ford |
-| Rahim's baggage | 25, 22 | carts, tents, bullocks in the shade; to be plundered, the animals not hurt |
-| Guns of Bijapur | 40, 40 to 47, 34, eight pieces | on wheels, with powder carts 3 tiles behind |
-| Torches for the night | 46, 40; 37, 50; 58, 30; 52, 46 | places where scattered men gather |
-| Elephants | 50, 45 | forty were taken; six are enough |
+| Town Sonpet | 19 to 32, 81 to 98 | 14 to 16 houses of clay with flat roofs, a small market place at 25, 89, two wells at 23, 85 and 29, 94. Number ours: a small country town |
+| Vani | 28.9, 51.8 | 6 houses, a well |
+| Lasina | 77.5, 16 | 5 houses, a well |
+| Camp of the three kingdoms | 81, 81, radius 8 | three groups of tents: Bijapur 81,77; Ahmadnagar 74,83; Golconda 87,81 |
+| Rahim's camp | 23, 16, radius 8 | with ditch and bank ("he intrenched his camp"): bank from 14, 8 to 32, 8 to 32, 24 to 14, 24, open to the ford |
+| Rahim's baggage | 41, 37 | carts, tents, bullocks in the shade; to be plundered, the animals not hurt |
+| Guns of Bijapur | 60, 60 to 69, 52, eight pieces | on wheels, with powder carts 3 tiles behind |
+| Torches for the night | 68, 60; 56, 73; 83, 47; 76, 68 | places where scattered men gather |
+| Elephants | 73, 67 | forty were taken; six are enough |
 | Boats | none | the river was knee deep at the ford |
 
 ## What may be fought over, and what not

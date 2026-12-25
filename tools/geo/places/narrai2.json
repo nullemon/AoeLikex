@@ -13,7 +13,7 @@
  "slope": 5,
  "above": 45,
  "valley": 0.5,
- "pocket": 400,
+ "pocket": 669,
  "woods": "hills",
  "marks": {
   "Mouth": [
@@ -110,7 +110,7 @@
      79.955
     ]
    ],
-   "width": 2,
+   "width": 2.6,
    "ford": [
     [
      23.014,
@@ -121,7 +121,7 @@
      79.973
     ]
    ],
-   "fordwide": 7
+   "fordwide": 9.1
   }
  ],
  "road": [
@@ -150,7 +150,7 @@
     ]
    ],
    "follow": "easy",
-   "clear": 5
+   "clear": 5.8
   },
   {
    "name": "the path over the saddle",
@@ -175,7 +175,7 @@
     ],
     "Camp of Asaf Khan"
    ],
-   "clear": 2
+   "clear": 2.3
   }
  ],
  "starts": [
@@ -195,37 +195,37 @@
      80.0085
     ]
    ],
-   "width": 4
+   "width": 5.2
   },
   {
    "at": "Narrai",
-   "r": 5
+   "r": 6.5
   },
   {
    "at": "Guns west",
-   "r": 2.5
+   "r": 3.2
   },
   {
    "at": "Guns east",
-   "r": 2.5
+   "r": 3.2
   }
  ],
  "town": [
   {
    "at": "Narrai",
-   "r": 5.5
+   "r": 7.1
   },
   {
    "at": "Camp of Asaf Khan",
-   "r": 7
+   "r": 9.1
   },
   {
    "at": "Guns west",
-   "r": 2.5
+   "r": 3.2
   },
   {
    "at": "Guns east",
-   "r": 2.5
+   "r": 3.2
   }
  ],
  "forest": [
@@ -248,7 +248,7 @@
      79.985
     ]
    ],
-   "width": 5
+   "width": 6.5
   },
   {
    "line": [
@@ -262,7 +262,7 @@
      80.008
     ]
    ],
-   "width": 6
+   "width": 7.8
   },
   {
    "area": [
@@ -295,7 +295,7 @@
      79.987
     ]
    ],
-   "width": 3
+   "width": 3.9
   },
   {
    "line": [
@@ -308,7 +308,7 @@
      80.005
     ]
    ],
-   "width": 3
+   "width": 3.9
   },
   {
    "area": [
@@ -335,17 +335,17 @@
   {
    "at": [
     "Barha",
-    12,
-    -2
+    15.5,
+    -2.6
    ],
-   "r": 5
+   "r": 6.5
   },
   {
    "at": [
     23.008,
     79.988
    ],
-   "r": 5
+   "r": 6.5
   }
  ],
  "soil": [
@@ -359,5 +359,9 @@
   "slope": 0.45,
   "plain": 0.03,
   "forest": 0.55
- }
+ },
+ "size": [
+  78,
+  90
+ ]
 }
