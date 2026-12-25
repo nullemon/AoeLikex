@@ -435,6 +435,8 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_truth_
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_truth_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_story_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:3
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_5
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_3

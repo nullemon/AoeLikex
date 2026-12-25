@@ -267,6 +267,9 @@ mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/kha
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:7
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:5
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:1
+mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:1
+mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:7
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_4
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_2
@@ -275,13 +278,13 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_story_
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:6
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_3
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_story_2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:1
-mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:1
-mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:7
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:1
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:7
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:5
