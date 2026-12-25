@@ -523,3 +523,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:7
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:5
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:4
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:0-95/192 BOX=.665,.87,.74,.85 python3 tools/blender/pavilion.py render-out/start3 lamps_tall:frame,cloth,lamp,table
