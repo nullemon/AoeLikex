@@ -196,3 +196,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms dat
 mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees semal_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees mango_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees palash_1
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees kadamba_1
