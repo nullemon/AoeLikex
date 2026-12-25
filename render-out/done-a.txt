@@ -157,3 +157,4 @@ mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py rend
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:0
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:3
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:4
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:6
