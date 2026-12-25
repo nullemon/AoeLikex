@@ -202,3 +202,4 @@ mkdir -p render-out/introfilm12 && CAST=/tmp/introdust100 W=960 SAMPLES=16 pytho
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:5
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:7
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:2
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:0
