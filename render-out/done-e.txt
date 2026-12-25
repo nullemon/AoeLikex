@@ -141,3 +141,4 @@ mkdir -p render-out/story9 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees coconut_1
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 64-71
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 72-79
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:2
