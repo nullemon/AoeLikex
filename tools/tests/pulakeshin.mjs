@@ -2,9 +2,11 @@
 import { Game } from '../../js/game.js';
 import { MISSIONS } from '../../js/campaigns.js';
 import * as file from '../../js/missions/pulakeshin.js';
+import * as gupta from '../../js/missions/samudragupta.js';
 import { GOOD, BAD, PLAY, men } from './pulakeshin_play.mjs';
 import { freeze, thaw } from '../../js/save.js';
 for (const id in file) MISSIONS[id] ||= { id, title: id, ...file[id] };
+MISSIONS.threekings ||= { id: 'threekings', title: 'Three Kings', ...gupta.threekings };
 const [chapter = 'all', level = 'all', how = 'good', ...rest] = process.argv.slice(2), talk = process.env.TALK, seeds = rest.length ? rest : ['1'];
 
 let bad = 0;
@@ -12,7 +14,7 @@ for (const id of chapter === 'all' ? Object.keys(PLAY) : [chapter]) for (const d
   let g = new Game({ seed: +seed, difficulty, mission: id }), n = 0, saved = ''; const log = [], T0 = Date.now(), first = [men(g, 0).length, men(g, 1).length];
   while (!g.over && g.time < 900) {
     g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${Math.round(g.time)} ${e.text}`); g.events.length = 0;
-    if (process.env.TRACE && n % 600 === 0) { const F = men(g, 1), I = men(g, 0); console.log(Math.round(g.time), 'own', I.length, 'hp', Math.round(I.reduce((s, u) => s + u.hp, 0)), 'foe', F.length, 'hp', Math.round(F.reduce((s, u) => s + u.hp, 0)), JSON.stringify({ over: g.task.over, felled: g.task.felled, day: g.task.day, his: g.task.his && Math.round(g.task.his), loads: g.task.loads, fed: g.task.fed && g.task.fed.join('') })); }
+    if (process.env.TRACE && n % (+process.env.TRACE > 1 ? +process.env.TRACE : 600) === 0) { const F = men(g, 1), I = men(g, 0); console.log(Math.round(g.time), 'own', I.length, 'hp', Math.round(I.reduce((s, u) => s + u.hp, 0)), 'foe', F.length, 'hp', Math.round(F.reduce((s, u) => s + u.hp, 0)), JSON.stringify({ over: g.task.over, felled: g.task.felled, day: g.task.day, his: g.task.his && Math.round(g.task.his), loads: g.task.loads, fed: g.task.fed && g.task.fed.join('') })); }
     if (++n % 45 === 0) PLAY[id](g, mode, men(g, 0));
     if (n === 30 * 240) { // saved in the middle, loaded, and played on from there
       const s = freeze(g, null), r = thaw(s).game, a = JSON.parse(s), b = JSON.parse(freeze(r, null));

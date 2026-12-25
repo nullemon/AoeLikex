@@ -59,19 +59,35 @@ def k2_front(res):
     b = ground(res, .5, bumps(3.92, (-7, .36, 2.2), (7, .36, 2.2)), ('#4c4632', '#8e8664', '#2a261a'), 24, 60, 12, GREYC); return b
 
 
+# The script of Ashoka's time (Brahmi), drawn by us stroke by stroke after the Unicode chart. x to the right, y down, the sign one high.
+_arc = lambda cx, cy, rx, ry, a, b, n=9: [(cx + rx * math.cos(math.radians(t)), cy + ry * math.sin(math.radians(t))) for t in np.linspace(a, b, n)]
+_DA = [(0, 0), (0, .24), *_arc(0, .5, .34, .26, -90, 90), (0, .76), (0, 1)]; _VA = [[(.1, 0), (.1, .54)], _arc(.1, .77, .22, .22, 0, 360, 15)]; _PA = [(0, 0), (0, .72), *_arc(.24, .72, .24, .26, 180, 0), (.48, .64)]
+_YA = [[(.38, 0), (.38, .80)], [(0, .66), *_arc(.19, .74, .19, .24, 180, 0)], [*_arc(.57, .74, .19, .24, 180, 0), (.76, .66)]]; _LA = [(.62, 0), (.62, .72), *_arc(.40, .74, .22, .24, 0, 180), (.18, .68), (-.10, .68)]; _HA = [(0, 0), (0, .72), *_arc(.22, .74, .22, .24, 180, 0), (.44, .68), (.70, .68)]
+_JA = [[(.42, 0), *_arc(.30, .25, .26, .24, -90, -270), (.42, .49)], [(.42, .49), *_arc(.30, .74, .26, .24, -90, -270), (.42, .98)]]
+SIGNS = dict(de=[_DA, [(0, .02), (-.36, .02)]], va=[*_VA, [(.1, .02), (.46, .02)]], nam=[[(.24, 0), (.24, .94)], [(0, .94), (.50, .94)], [(.24, -.24), (.24, -.17)]], pi=[_PA, [(0, .02), (.28, .02), (.28, -.18)]], ye=[*_YA, [(.38, .02), (.04, .02)]], ya=_YA, da=[_DA],
+             si=[[(.30, 0), (.30, .72), *_arc(.54, .72, .24, .26, 180, 0), (.78, .64)], [(.30, .52), (.18, .48), (.04, .58), (.0, .74), (0, 1)], [(.30, .02), (.60, .02), (.60, -.18)]], la=[_LA, [(.62, .02), (.92, .02)]], ja=[*_JA, [(.42, .49), (.72, .49)]], he=[_HA, [(0, .02), (-.34, .02)]], vam=[*_VA, [(.1, -.24), (.1, -.17)]],
+             a=[[(.44, 0), (.44, 1)], [(0, 0), (.04, .28), (.24, .49), (.04, .70), (0, 1)], [(.24, .49), (.70, .49)]], ha=[_HA, [(0, .02), (.32, .02)]])
+WORDS = ['de va nam pi ye'.split() + [' '] + 'pi ya da si'.split(), 'la ja'.split() + [' '] + 'he vam'.split() + [' '] + 'a ha'.split()]      # "devanampiye piyadasi laja hevam aha": the king Piyadasi, Beloved-of-the-Gods, speaks thus
+
+
+def write(b, signs, x, y, h, c, w=.036):
+    """Cuts the signs into the stone; x, y is the upper left corner on the board, h the height of a sign."""
+    for q in signs:
+        if q == ' ': x += .45 * h; continue
+        P = SIGNS[q]; lo, hi = min(p[0] for L in P for p in L), max(p[0] for L in P for p in L)
+        for L in P: b.cut([(x + (p[0] - lo) * h, y + p[1] * h) for p in L], w, w, c, sub=0)
+        x += (hi - lo + .30) * h
+
+
 # ------------------------------------------------------------------ 3. Words are cut into stone
 def k3_far(res): z = 9.2; b = full(z, res, 31, -2.8, 2.8); s = 1 + z / D; b.crag(crest(z, bumps(1.10, (-5.5, 1.3, 1.9), (-2.2, .8, 1.6), (2.0, .5, 1.6)), .03), b.x0, b.x1, 1.9 * s, .44, DRY, 35, thick=.12, step=.03, scrub=(.30, WOOD_A)); return b
 def k3_mid(res): z = 6.; b = ground(res, z, flat(1.78, .06, 1), ('#9a7a44', '#d6b878', '#624a24'), 32, 60, 10, DRYC, y0=-1.8); woods(b, z, lambda x: 1.72, -7.8, -.8, 12, 33, WOOD_A, (.6, .95), .16, .3); return b
 def k3_rock(res):
-    """A great boulder, smoothed on one side. The lines of the inscription are only hinted at: they cannot be read."""
+    """A great boulder, smoothed on one side, with the first words of the inscription."""
     z = 4.; b = full(z, res, 34, -4.7, 4.0); s = 1 + z / D; f = lambda X: (2.9 - 6.0 * max(0., 1 - abs((X / s - 5.4) / 4.6) ** 3.2)) * s if abs(X / s - 5.4) < 4.6 else 9.; b.crag(f, .8 * s, b.x1 - .02, 2.9 * s, .95 * s, GNEISS, 36, z=.05, thick=.16, step=.05, scrub=(.05, WOOD_A))
-    b.form(curve([(2.15 * s, 2.35 * s), (2.05 * s, .2 * s), (2.7 * s, -1.75 * s), (4.4 * s, -2.25 * s), (6.6 * s, -2.15 * s), (7.7 * s, -1.4 * s), (7.8 * s, 1.0 * s), (7.4 * s, 2.35 * s), (4.6 * s, 2.55 * s)], 6, True), lambda X, Y, d: lin('#b0a594') * (.90 + .08 * np.sin(X * 2 + Y) + .05 * np.sin(X * 5 + 3 * np.sin(Y * 3)) * np.sin(Y * 7 + 2 * np.sin(X * 2.3)))[..., None], .06, .3, .62, line=.012); g = random.Random(9); c, u = '#4e463e', .125 * s
-    for r in range(7):      # rows of small signs of straight strokes and arcs; the last rows are not finished
-        y = (-1.55 + .42 * r) * s; x = (2.75 - .10 * r) * s; end = (7.3 if r < 4 else (4.4, 2.3, 2.3)[r - 4]) * s
-        while x < end:
-            k = g.randrange(7); L = {0: [((0, -1), (0, 1)), ((-.6, 0), (.6, 0))], 1: [((0, -1), (-.6, 1)), ((0, -1), (.6, 1))], 2: [((0, -1), (0, 1))], 3: [((-.5, -1), (-.5, 1), (.5, 1))], 4: [((-.5, -1), (-.5, 1)), ((.5, -1), (.5, 1)), ((-.5, 1), (.5, 1))], 5: [((0, -1), (0, 0)), ((0, 0), (-.5, 1)), ((0, 0), (.5, 1))], 6: [tuple((.55 * math.cos(t), .3 + .6 * math.sin(t)) for t in np.linspace(0, 6.28, 12)), ((0, -1), (0, -.3))]}[k]
-            for q in L: b.cut([(x + p[0] * u, y + p[1] * u) for p in q], .026, .030, g.choice(('#6a6054', '#7a7062', '#5e554a')), sub=0)
-            x += u * g.uniform(2.1, 2.9)
+    b.form(curve([(2.15 * s, 2.35 * s), (2.05 * s, .2 * s), (2.7 * s, -1.75 * s), (4.4 * s, -2.25 * s), (6.6 * s, -2.15 * s), (7.7 * s, -1.4 * s), (7.8 * s, 1.0 * s), (7.4 * s, 2.35 * s), (4.6 * s, 2.55 * s)], 6, True), lambda X, Y, d: lin('#b0a594') * (.90 + .08 * np.sin(X * 2 + Y) + .05 * np.sin(X * 5 + 3 * np.sin(Y * 3)) * np.sin(Y * 7 + 2 * np.sin(X * 2.3)))[..., None], .06, .3, .62, line=.012)
+    write(b, WORDS[0], 2.62 * s, -1.05 * s, .50 * s, '#4e463e'); write(b, WORDS[1][:5], 2.40 * s, -.10 * s, .50 * s, '#4e463e')      # the mason has only begun: his chisel is where the third line begins
+    for y in (-1.42, -.47, .48): b.cut([(2.3 * s, y * s), (7.5 * s, (y - .02) * s)], .010, .010, '#8a8072', sub=0)      # the lines drawn beforehand
     return b
 def k3_ground(res): return ground(res, 2.9, flat(2.62, .06, 2), ('#a8864c', '#e0c488', '#6c5228'), 37, 80, 26, DRYC)
 def k3_front(res):
@@ -86,11 +102,12 @@ def k4_rock(res):
     """The rock from which the elephant comes; below it the smoothed face with its lines."""
     z = 2.6; b = full(z, res, 44, -4.7, 4.7); s = 1 + z / D; f = lambda X: (3.2 - 6.0 * max(0., 1 - abs((X / s + 6.6) / 4.0) ** 3.4)) * s if abs(X / s + 6.6) < 4.0 else 9.; b.crag(f, b.x0, -2.6 * s, 3.3 * s, 1.0 * s, DARKG, 46, z=.05, thick=.16, step=.05, scrub=(.10, LUSH)); return b
 def k4_ledge(res):
-    z = 1.9; b = full(z, res, 45, .8, 4.7); s = 1 + z / D; f = lambda x: 2.30 + .10 * math.sin(x * 1.3) + 1.75 * max(0., min(1., (x - .9) / 1.7)) ** 1.6; xs = np.linspace(-8.1, 8.1, 90); b.form([(x * s, f(x) * s) for x in xs] + [(b.x1 - .02, b.y1 - .02), (b.x0 + .02, b.y1 - .02)], lambda X, Y, d: lin('#8f8574') * (.80 + .10 * np.sin(X * 1.7 + Y * 2) + .06 * np.sin(X * 4 + 3 * np.sin(Y * 3.3)) * np.sin(Y * 8 + 2 * np.sin(X * 2.1)))[..., None], .12, .5, .1, line=.014); g = random.Random(3); u = .085 * s
-    for r in range(5):
-        y = (2.86 + .27 * r) * s; x = (-6.6 + .1 * r) * s
-        while x < (-.2 - .1 * r) * s:
-            k = g.randrange(4); L = {0: [((0, -1), (0, 1)), ((-.6, 0), (.6, 0))], 1: [((0, -1), (-.6, 1)), ((0, -1), (.6, 1))], 2: [((0, -1), (0, 1))], 3: [((-.5, -1), (-.5, 1), (.5, 1))]}[k]; [b.cut([(x + p[0] * u, y + p[1] * u) for p in q], .022, .026, g.choice(('#7a7062', '#867b6c', '#6e6558')), sub=0) for q in L]; x += u * g.uniform(2.2, 3.)
+    z = 1.9; b = full(z, res, 45, .8, 4.7); s = 1 + z / D; f = lambda x: 2.30 + .10 * math.sin(x * 1.3) + 1.75 * max(0., min(1., (x - .9) / 1.7)) ** 1.6; xs = np.linspace(-8.1, 8.1, 90); b.form([(x * s, f(x) * s) for x in xs] + [(b.x1 - .02, b.y1 - .02), (b.x0 + .02, b.y1 - .02)], lambda X, Y, d: lin('#8f8574') * (.80 + .10 * np.sin(X * 1.7 + Y * 2) + .06 * np.sin(X * 4 + 3 * np.sin(Y * 3.3)) * np.sin(Y * 8 + 2 * np.sin(X * 2.1)))[..., None], .12, .5, .1, line=.014); g = random.Random(3)
+    write(b, WORDS[0] + [' '] + WORDS[1], -6.7 * s, 2.80 * s, .22 * s, '#6e6558', .020)
+    for r in range(5):      # the rest is worn: only the light shows that there were lines
+        y = 3.14 + .24 * r
+        for x in np.arange(-6.6 + .1 * r, -.3 - .1 * r, .16):
+            if g.random() < .7: b.cut([((x + g.uniform(-.03, .03)) * s, (y - .05) * s), ((x + g.uniform(-.03, .03)) * s, (y + g.uniform(.0, .05)) * s)], .018, .014, '#857a6a', sub=0)
     for k, (x, y) in enumerate(((1.7, 3.7), (3.0, 4.3), (5.2, 4.35), (-7.4, 2.7), (.6, 2.62))): b.grass(x * s, y * s, .30 * s, 9, ('#2c5424', '#9ab452'), .35, .4, k)
     return b
 def k4_front(res):

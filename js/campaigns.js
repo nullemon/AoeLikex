@@ -13,6 +13,9 @@ export const CAMPAIGNS = [
   { id: 'ashoka', legend: 'Ashoka', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:guardsman', chapters: [
     { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
   ] },
+  { id: 'samudragupta', legend: 'Samudragupta', house: 'Gupta', age: 2, flag: 'gupta', face: 'unit:horseman', chapters: [
+    { id: 'threekings', title: 'Three Kings', place: 'Uttar Pradesh', year: 'about 340 CE' },
+  ] },
   { id: 'pulakeshin', legend: 'Pulakeshin', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },

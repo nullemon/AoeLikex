@@ -107,7 +107,7 @@ const app = {
     this.renderer.centerOn(u.x, u.y);
   },
   selectArmy() {
-    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && e.type !== 'supplycart' && !e.dead);
+    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && e.type !== 'supplycart' && !e.keeps && !e.dead); // keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     if (!army.length) { this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
     this.input.setSelection(army);
   },
