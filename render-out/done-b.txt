@@ -399,3 +399,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=96-119@24 W=12
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:7
 CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 50-53
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:0:test
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:5
