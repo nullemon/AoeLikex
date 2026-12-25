@@ -210,3 +210,4 @@ mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 CAST=/tmp/introflag30 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 30-35
 CAST=/tmp/introflag48 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 48-53
 mkdir -p render-out/mavala && python3 tools/blender/maratha.py render-out/mavala mavala:6
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:2
