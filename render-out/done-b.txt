@@ -552,3 +552,4 @@ mkdir -p render-out/busts10 && for w in ranamalla govindrai ajja medini; do pyth
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:4
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:1
