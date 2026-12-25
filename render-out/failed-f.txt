@@ -3,3 +3,13 @@ picture 9 178.7 s peak GB 5.92
 15:43.996  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0010.png.part.png'
 picture 10 169.4 s peak GB 5.94
 Killed
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=216-239@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+shahi
+/home/user/AoeLikex/tools/blender/credits.py:191: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w_ = bpy.data.worlds.new('dark'); s.world = w_; w_.use_nodes = True; q = next(q for q in w_.node_tree.nodes if q.type == 'BACKGROUND'); q.inputs[0].default_value = lin4('#6d7c9c'); q.inputs[1].default_value = .30 * power
+Killed
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=120-143@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+  w_ = bpy.data.worlds.new('dark'); s.world = w_; w_.use_nodes = True; q = next(q for q in w_.node_tree.nodes if q.type == 'BACKGROUND'); q.inputs[0].default_value = lin4('#6d7c9c'); q.inputs[1].default_value = .30 * power
+09:18.603  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0120.png'
+walk 120 201 s
+Killed
