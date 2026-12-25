@@ -1,3 +1,7 @@
+mkdir -p render-out/beasts/draft/langur && SAMPLES=8 DIRS=1,0,7  FR=0,4,6 python3 tools/blender/beasts.py render-out/beasts/draft/langur langur
+mkdir -p render-out/beasts/draft/doe && SAMPLES=8 DIRS=1,0  FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/doe doe
+mkdir -p render-out/beasts/draft/goat_c && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_c goat_c
+mkdir -p render-out/beasts/draft/goat_a2 && SAMPLES=8 DIRS=1,0 ANIM=stand FR=0 python3 tools/blender/beasts.py render-out/beasts/draft/goat_a2 goat_a
 CAST=/tmp/introel2 W=960 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm3 elephant 34-35
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:4
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:3

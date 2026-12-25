@@ -277,15 +277,15 @@ def buck_moves(kind):
 
 
 # ------------------------------------------------------------------ the dog
-DLAID = dict(z=-.48, pitch=1, bend=4, neck=6, head=6, FL=[34, -66, 84, 88, 90], FR=[30, -62, 80, 86, 90], RL=[66, -74, 78, 84], RR=[72, -78, 80, 86], spread=(4, 6, 16, 10), limp=1, tail=-14, swish=30)
+DLAID = dict(z=-.48, pitch=4, bend=4, neck=4, head=6, FL=[34, -66, 84, 88, 90], FR=[30, -62, 80, 86, 90], RL=[66, -74, 78, 84], RR=[72, -78, 80, 86], spread=(4, 6, 16, 10), limp=1, tail=-62, swish=30)
 def D_(**k): return P(**{**DLAID, **k})
-SAT = dict(z=-.235, x=-.02, pitch=33, bend=16, chest=2, neck=-8, head=2, FL=(-.060, 0, 0, 0), FR=(-.085, 0, 0, 0), RL=[98, -58, 74, 84], RR=[96, -56, 72, 84], spread=(0, 0, 12, 12), tail=-42)
+SAT = dict(z=-.300, x=-.02, pitch=41, bend=16, chest=2, neck=-8, head=2, FL=(-.060, 0, 0, 0), FR=(-.085, 0, 0, 0), RL=[98, -58, 74, 84], RR=[96, -56, 72, 84], spread=(0, 0, 12, 12), tail=-42)
 def S_(**k): return P(**{**SAT, **k})
 def scratching(t):     # the left hind foot goes to the neck and works there; the head leans down to it
-    c = c_(t, 0); return S_(roll=-9, bend=22, neck=-16, side=30, tilt=-22, head=-6, ears=(26, 6), RL=[112 + 5 * c, 38 + 16 * c, 104 + 9 * c, 116 + 9 * c], spread=(0, 0, 22, 14), swish=-14)
+    c = c_(t, 0); return S_(roll=-9, bend=22, neck=-34, side=44, tilt=-24, head=-8, ears=(26, 6), RL=[137 + 4 * c, 92 + 15 * c, 164 + 9 * c, 176 + 9 * c], spread=(0, 0, 24, 14), swish=-14)
 def dog_moves():
     still = lambda p: dict(p, neck=p['neck'] - 10, z=p['z'], tail=0, ears=tuple(e * .5 for e in p['ears'])); stand = [still(p) for p in STAND[:8]] + [dict(still(STAND[0]), swish=q, tail=4) for q in (30, 0, -30)]
-    lie = [D_(), D_(side=34, neck=8, earturn=(10, -6)), D_(side=-40, neck=8, earturn=(-6, 10)), D_(neck=-38, head=-8, z=-.485), D_(neck=-38, head=-8, ears=(30, 0), z=-.485), D_(neck=-60, head=2, side=6), D_(neck=10, head=16, jaw=(0, 8)), blend(S_(), D_(), .55)]
+    lie = [D_(), D_(side=34, neck=8, earturn=(10, -6)), D_(side=-40, neck=8, earturn=(-6, 10)), D_(neck=-38, head=-8, z=-.485), D_(neck=-38, head=-8, ears=(30, 0), z=-.485), D_(neck=-72, head=17, side=6), D_(neck=10, head=16)]
     def walk(t): b = walk_body(t, neck=-14, nod=.8); return dict(b, tail=2 + 3 * c_(t, .1, 2), swish=10 * c_(t, .2), ears=(3, 3))
     def run(t): b = run_body(t); return dict(b, neck=b['neck'] + 4, tail=-46 + 8 * c_(t, .2), swish=4 * c_(t, .3), ears=(34, 34))
     W_ = Gait(1.02, {'RL': 0., 'FL': .20, 'RR': .5, 'FR': .70}, {'F': .60, 'R': .61}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .055, 'R': .050}, 12); R_ = Gait(2.45, RUN_LAND, {'F': .22, 'R': .23}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, 12)
@@ -294,10 +294,27 @@ def dog_moves():
                    lie=(0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 6, 6, 6, 0,  0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 3, 3, 3, 3, 3, 0,  0, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 0,  0, 3, 5, 5, 5, 5, 3, 4, 3, 4, 3, 3, 5, 5, 3, 0), scratch=(4, 4, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 4, 4))
 
 
+# ------------------------------------------------------------------ the langur: mostly he sits, knees up, hands on them, eats, looks about, scratches, nods off
+PERCH = dict(z=-.52, pitch=58, bend=20, chest=-6, neck=-46, head=2, FL=[92, -26, 64, 50, 22], FR=[92, -32, 68, 54, 26], RL=[122, -8, 78, 88], RR=[118, -10, 78, 88], spread=(5, 5, 14, 14), limp=1, seated=1, ears=(0, 0))
+def M_(**k): return P(**{**PERCH, **k})
+EATS = [92, 12, 160, 186, 212]
+def langur_moves():
+    still = lambda p: dict(p, neck=p['neck'] - 22, tail=0, swish=p['swish'] * .3, ears=(0, 0), earturn=(0, 0)); stand = [still(p) for p in STAND[:7]]
+    # 0 rest; 1, 2 left; 3, 4 right; 5 hand on its way to the mouth, 6 there, 7 chews; 8, 9 scratches his side; 10 nods off; 11 looks up
+    sit = [M_(), M_(side=36), M_(side=72, neck=-42), M_(side=-36), M_(side=-70, neck=-42), M_(FR=[92, -6, 108, 108, 110], head=-4), M_(FR=EATS, head=-6, neck=-50), M_(FR=[92, 8, 144, 158, 172], head=-2), M_(FL=[80, -28, 92, 110, 130], side=26, tilt=8, neck=-52), M_(FL=[80, -40, 70, 96, 120], side=26, tilt=8, neck=-52), M_(neck=-70, head=-26), M_(neck=-34, head=24)]
+    def walk(t): b = walk_body(t, neck=-24, nod=.5); return dict(b, tail=0, swish=5 * c_(t, .2), ears=(0, 0), z=b['z'] - .015)
+    def run(t): b = run_body(t); return dict(b, neck=b['neck'] - 4, tail=-12 + 12 * c_(t, .2), swish=0, ears=(0, 0))
+    W_ = Gait(.98, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .62, 'R': .63}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .050, 'R': .045}, 12); R_ = Gait(2.20, RUN_LAND, {'F': .24, 'R': .25}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, 12)
+    M = dict(sit=sit, stand=stand); M['walk'] = [(W_, i / 12) for i in range(12)]; M['trot'] = [(R_, i / 12) for i in range(12)]
+    return M, dict(sit=(0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 1, 0, 0, 0, 0, 0,  0, 5, 6, 6, 7, 6, 7, 6, 6, 7, 6, 7, 5, 0, 0, 0,  0, 0, 3, 4, 4, 4, 4, 4, 3, 0, 0, 11, 11, 11, 0, 0,  0, 8, 9, 8, 9, 8, 9, 8, 9, 0, 0, 0, 0, 1, 1, 0,  0, 0, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 0, 0, 0),
+                   stand=(0, 0, 0, 1, 2, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0, 0,  0, 0, 4, 5, 6, 6, 6, 6, 5, 4, 0, 0, 0, 0, 0, 0))
+
+
 def moves(kind):
     """name -> list of (pose or (gait, moment)); and how the still ones are played, in eighths of a second."""
     if kind in ('buck', 'doe'): return buck_moves(kind)
     if kind == 'dog': return dog_moves()
+    if kind == 'langur': return langur_moves()
     if kind[:2] in ('go', 'sh'): return small_moves(kind)
     if kind == 'buffalo': return dict(lie=RIVER), dict(lie=RIVER_PLAY)
     if kind[:2] in ('co', 'ox'): return cattle_moves(kind)
