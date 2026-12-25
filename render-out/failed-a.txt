@@ -8,3 +8,8 @@ exit 1  python3 tools/blender/stages.py render-out/st tree3
     t = sc.KINDS[WHAT]; pa.rnd.seed(t.get('seed', 4)); left = WHAT in LEFT; up = t['up'] + 12
                                                                                  ~^^^^^^
 KeyError: 'up'
+exit 143  mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:4
+01:49.462  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19366.png'
+01:53.397  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19366.png'
+01:55.092  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19366.exr'
+01:59.059  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19366.png'
