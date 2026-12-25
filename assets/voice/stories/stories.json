@@ -1150,20 +1150,20 @@
   "key": "baf408319b79"
  },
  "hinduvat_story": {
-  "s": 41.74,
+  "s": 39.83,
   "at": [
    0.04,
-   2.3,
-   7.26,
-   13.46,
-   19.77,
-   26.28,
-   29.53,
-   32.11,
-   35.68
+   3.26,
+   8.12,
+   14.03,
+   20.07,
+   25.76,
+   29.03,
+   31.55,
+   35.18
   ],
   "say": [
-   "You are Hammira.",
+   "You are Hammir Dev Chauhan.",
    "Muhammad Shah and his brother have come to you with their men.",
    "They are Mongols and Muslims, and they rose against the generals of Delhi.",
    "Ulugh Khan, the Sultan's brother, asks you as a friendly king to kill them.",
@@ -1173,33 +1173,33 @@
    "Hold the pass of Hinduvat with them.",
    "Your general Bhimasimha left the height to fight below, and he is dead."
   ],
-  "key": "788ec5284a5f"
+  "key": "d13438d58b35"
  },
  "hinduvat_truth": {
-  "s": 51.09,
+  "s": 47.64,
   "at": [
    0.04,
-   3.74,
-   7.58,
-   19.84,
-   25.32,
-   32.3,
-   42.03,
-   45.34,
-   47.57
+   3.24,
+   7.95,
+   18.13,
+   23.22,
+   29.73,
+   38.8,
+   42.11,
+   44.55
   ],
   "say": [
    "What happened about thirteen hundred.",
-   "Hammira's generals and the Mongols won.",
+   "Hammir Dev Chauhan's generals and the Mongols won.",
    "According to a poem in his honour, written about a century later, they fell on Ulugh Khan's camp from eight sides and took much of his gear.",
    "Barani, the historian of Delhi, does not tell of this defeat.",
    "The poem says with pride that captured women were made to sell buttermilk in the villages.",
-   "Hammira was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes.",
+   "The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes.",
    "Were the guests the reason for the war?",
    "The poem says so.",
    "Others say that Delhi wanted the fort anyway."
   ],
-  "key": "73a16facdf28"
+  "key": "dd6a2652bcee"
  },
  "hydaspes_1": {
   "s": 28.53,
@@ -1938,22 +1938,22 @@
   "key": "6daef110dca0"
  },
  "lastgate_story": {
-  "s": 43.27,
+  "s": 42.1,
   "at": [
    0.04,
-   2.3,
-   5.5,
-   12.13,
-   17.42,
-   21.23,
-   24.54,
-   29.82,
-   33.93,
-   37.95,
-   40.43
+   3.26,
+   6.58,
+   12.82,
+   17.8,
+   21.67,
+   24.98,
+   29.58,
+   33.38,
+   37.12,
+   39.6
   ],
   "say": [
-   "You are Hammira.",
+   "You are Hammir Dev Chauhan.",
    "The Sultan himself has come.",
    "His tents stand on the hill of Ran, and only a gorge lies between him and your wall.",
    "His men are filling it with bags of sand, one upon another.",
@@ -1965,35 +1965,35 @@
    "He eats what you eat.",
    "Hold until the great rains come."
   ],
-  "key": "42d96bdd4e05"
+  "key": "448b7f7afad3"
  },
  "lastgate_truth": {
-  "s": 55.6,
+  "s": 50.36,
   "at": [
    0.04,
-   4.25,
-   6.95,
-   16.68,
-   21.26,
-   28.45,
-   36.15,
-   40.4,
-   45.08,
-   52.27
+   3.58,
+   6.34,
+   14.66,
+   18.85,
+   26.21,
+   33.12,
+   37.26,
+   41.41,
+   47.39
   ],
   "say": [
    "What happened in July thirteen oh one.",
    "Ranthambore fell.",
    "Two generals had gone over to Alauddin, and by his own poet's words one grain of rice cost two grains of gold.",
    "The women of the fort chose death by fire.",
-   "Hammira led his last few men out and died; so did his brother Virama.",
+   "Hammir Dev Chauhan led his last few men out and died; so did his brother Virama.",
    "Alauddin found Muhammad Shah wounded and asked what he would do if he were healed.",
-   "Kill you, he said, and make Hammira's son king.",
+   "Kill you, he said, and make the king's son king.",
    "He was put to death, but buried with honour.",
    "The generals who had changed sides were reportedly put to death as well.",
    "The rains came, but the Sultan stayed."
   ],
-  "key": "fc77253bdb76"
+  "key": "05f18d065dd5"
  },
  "lasthunt_story": {
   "s": 34.7,
@@ -2804,19 +2804,19 @@
   "key": "e5c375d0e2fd"
  },
  "ranthambore_story": {
-  "s": 39.28,
+  "s": 37.77,
   "at": [
    0.04,
-   3.72,
-   8.75,
-   18.66,
-   24.64,
-   28.59,
-   32.17,
-   35.53
+   4.42,
+   9.39,
+   18.21,
+   24.0,
+   27.85,
+   31.36,
+   34.78
   ],
   "say": [
-   "You are Hammira, king of Ranthambore.",
+   "You are Hammir Dev Chauhan, king of Ranthambore.",
    "Your fort stands on a rock, and tigers live in the hills around it.",
    "Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain.",
    "Now he wants the rock too, and he has ordered machines that throw great stones.",
@@ -2825,33 +2825,33 @@
    "Outside the gate you can burn them.",
    "He is an old man, and he counts his dead."
   ],
-  "key": "24bc16d356f7"
+  "key": "76b999956043"
  },
  "ranthambore_truth": {
-  "s": 53.74,
+  "s": 50.46,
   "at": [
    0.04,
-   3.7,
-   10.41,
-   18.59,
-   22.32,
-   33.39,
-   37.25,
-   40.4,
-   50.38
+   3.27,
+   9.84,
+   17.42,
+   20.92,
+   31.21,
+   34.99,
+   38.36,
+   47.5
   ],
   "say": [
    "What happened in twelve ninety-one.",
-   "Jalaluddin beat Hammira's men, and Gurdan Saini was killed.",
+   "Jalaluddin beat Hammir Dev Chauhan's men, and Gurdan Saini was killed.",
    "In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it.",
    "Then he looked at Ranthambore and gave up.",
    "Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers.",
    "A sally with torches is our invention.",
-   "Hammira soon had Jhain back.",
+   "The king soon had Jhain back.",
    "In twelve ninety-six the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne.",
    "Alauddin was a far harder enemy."
   ],
-  "key": "244436a964eb"
+  "key": "47317345526f"
  },
  "saraighat_story": {
   "s": 38.82,
@@ -3014,20 +3014,20 @@
   "key": "6bc4e05f8a4b"
  },
  "stone_story": {
-  "s": 40.94,
+  "s": 39.67,
   "at": [
    0.04,
-   2.3,
-   9.54,
-   17.86,
-   23.0,
-   25.08,
-   30.53,
-   35.31,
-   39.5
+   3.26,
+   9.93,
+   17.36,
+   22.55,
+   24.75,
+   29.96,
+   34.54,
+   38.41
   ],
   "say": [
-   "You are Hammira.",
+   "You are Hammir Dev Chauhan.",
    "Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan.",
    "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests.",
    "You offered him as many sword cuts as he wanted gold coins.",
@@ -3037,35 +3037,35 @@
    "Your stone throwers need a long time to load.",
    "Aim well."
   ],
-  "key": "a5cf598f95b5"
+  "key": "36daff6dd9f5"
  },
  "stone_truth": {
-  "s": 53.58,
+  "s": 50.18,
   "at": [
    0.04,
-   3.53,
-   9.94,
-   15.46,
-   20.25,
-   27.54,
-   32.96,
-   39.05,
-   44.67,
-   51.78
+   3.07,
+   8.88,
+   13.73,
+   18.16,
+   25.68,
+   30.76,
+   36.55,
+   41.9,
+   48.53
   ],
   "say": [
    "What happened at Ranthambore.",
    "Nusrat Khan came near the fort to direct the building of a mound, says Barani.",
    "A stone struck him, and he died two or three days later.",
    "That he rode the same round every day is our invention.",
-   "According to later writers, Hammira then came out and drove Ulugh Khan back to Jhain.",
+   "According to later writers, Hammir Dev Chauhan then came out and drove Ulugh Khan back to Jhain.",
    "One of them gives him two hundred thousand men, which cannot be true.",
    "Amir Khusrau, the Sultan's poet, speaks of about ten thousand horsemen.",
-   "The success did not save Hammira, for now Alauddin came himself.",
+   "The success did not save the king, for now Alauddin came himself.",
    "A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back.",
    "He still stayed."
   ],
-  "key": "0642f7172899"
+  "key": "3d86a270281e"
  },
  "tarain2_1": {
   "s": 28.56,

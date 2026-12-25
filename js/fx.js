@@ -41,6 +41,17 @@ export function fire(ctx, x, y, size, t, seed) {
   if (size > 1.25) frame(ctx, 'fireC', n + 9, x + (Math.sin(seed) > 0 ? 17 : -17), y + 5, 1);
 }
 
+// A fire that has eaten a hole into a roof or a wall: the charred hole, the flames in it, and its near edge in front of their foot (tools/charred.py).
+// grow 0..1: how far it has got. size: how much room it has.
+export function holeFire(ctx, x, y, size, grow, t, seed) {
+  const s = sheets.charred, side = Math.sin(seed * 1.7) > 0 ? 1 : -1, k = Math.floor(Math.abs(seed)) % 4, q = (size * (0.6 + 0.4 * grow)) / (s ? s.pixel : 2), g = size * (0.6 + 0.4 * grow);
+  const hole = (row) => { if (s) ctx.drawImage(s.img, k * s.w, row * s.h, s.w, s.h, x - s.w * q / 2, y - s.h * q / 2, s.w * q, s.h * q); };
+  hole(0);
+  if (grow > 0.3) frame(ctx, 'fireC', t * 17 + Math.abs(seed) * 5, x - 9 * g * side, y + 3 * g, 1, g);
+  fire(ctx, x + 3 * g * side, y + 5 * g, g > 0.86 ? 1 : 0.7, t, seed);
+  hole(1);
+}
+
 // Dust thrown out when a building comes down. p runs from 0 to 1, r is about the building's half width.
 export function burst(ctx, x, y, r, p, seed) {
   const s = sheets.dustA;

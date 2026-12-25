@@ -27,6 +27,7 @@ const QUARTERS = [
 ];
 const ESCORT = tiles([64, 65.4]), RESERVE = 145; // where the escort waits; seconds after the gun until the reserve is in the valley
 const WATCH = [[-8, 1], [10, 0], [2, -9], [-1, 8]]; // pairs of sentries round the camp: awake
+const COMING = { easy: 0.7, standard: 1.3, hard: 1.5 }; // how strong the reserve is
 const SLEEP = { easy: 66, standard: 48, hard: 41 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
 const sides = (at, men) => { // are they pressed from two sides? the widest gap between the directions their enemies come from is then less than 220 degrees
   const a = men.map((u) => Math.atan2(u.y - at.y, u.x - at.x)).sort((p, q) => p - q); if (a.length < 4) return false;
@@ -72,9 +73,9 @@ export const pratapgad = {
 
     // the surprise
     const asleep = T.gun && g.time < T.woke;
-    if (asleep) for (const u of foes) if (u.quarter < 4 && g.time < T.gun + 5 + ((u.id * 37) % 100) / 100 * (T.woke - T.gun - 5)) { u.path = null; u.order = { t: 'wait', left: 1.6 }; } // one after the other finds his weapon
+    if (asleep) for (const u of foes) if (u.quarter < 4 && (u.type === 'elephant' || g.time < T.gun + 5 + ((u.id * 37) % 100) / 100 * (T.woke - T.gun - 5))) { u.path = null; u.order = { t: 'wait', left: 1.6 }; } // one after the other finds his weapon; the elephants stand chained until the end, for one blow of theirs hits everybody close by
     if (T.gun && !T.reserve && g.time > T.gun + RESERVE) {
-      T.reserve = g.time; for (const [type, n] of Object.entries(QUARTERS[5].men)) for (const u of put(g, type, 1, AWAY.x, AWAY.y, Math.min(n, many(g, n)), 4)) { u.quarter = 5; T.quarters[5].n++; } ping(g, AWAY); say(g, 'More enemies come down the road from Wai! They want Shivaji Maharaj. Take him back to the fort and protect him.', true);
+      T.reserve = g.time; for (const [type, n] of Object.entries(QUARTERS[5].men)) for (const u of put(g, type, 1, AWAY.x, AWAY.y, Math.round(n * COMING[g.difficulty]), 4)) { u.quarter = 5; T.quarters[5].n++; } ping(g, AWAY); say(g, 'More enemies come down the road from Wai! They want Shivaji Maharaj. Take him back to the fort and protect him.', true);
     }
     if (T.gun && !asleep && !T.up) { T.up = 1; if (T.quarters.some((q) => !q.broken)) say(g, 'The surprise is over. The rest of them stand ready under Fazl Khan.', true); }
     T.quarters.forEach((q, k) => {
