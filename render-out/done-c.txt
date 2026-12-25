@@ -330,3 +330,4 @@ mkdir -p render-out/story8 && ONLY=arms W=1800 SAMPLES=48 RES=84 THREADS=4 pytho
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow market_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 tower_a4
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 actor:home2:4-7
+python3 tools/blender/grow.py render-out/moss/wild wall_a4_fall
