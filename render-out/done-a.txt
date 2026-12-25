@@ -413,3 +413,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbarboy:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbarboy:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhoj:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes duda:3
