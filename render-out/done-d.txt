@@ -22,3 +22,4 @@ mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:1
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:4
 python3 tools/blender/pixel_art.py render-out/r chariot:2
+CAST=/tmp/gatecast_t52 W=640 SAMPLES=6 python3 tools/blender/opening_gate.py draw render-out/introgate_small 0,45,52,68,75,100,143
