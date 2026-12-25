@@ -57,3 +57,8 @@ walk 201 130 s
 23:16.789  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0202.png'
 walk 202 117 s
 Killed
+exit 137  CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 50-53
+yard
+all built
+shadows 0.4 s
+Killed
