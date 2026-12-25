@@ -179,20 +179,17 @@ mkdir -p render-out/introfilm13 && CAST=/tmp/introhog24 W=1280 SAMPLES=24 python
 python3 tools/blender/pixel_art.py render-out/r chariot:1
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb72 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 72-77
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:4
-mkdir -p render-out/introfilm13 && CAST=/tmp/introhog42 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 42-47
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:3
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 actor:hakim:0-0
 python3 tools/blender/pixel_art.py render-out/r chariot:4
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=20 THREADS=2 LOD=.8 MOVE=8:80-95/96 BOX=.13,.42,.28,.58 python3 tools/blender/pavilion.py render-out/startdraft move:land,city,road
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:2
-mkdir -p render-out/introfilm13 && CAST=/tmp/introhog60 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 60-65
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 actor:pratap:0-0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:4
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb90 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 90-95
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:3
 python3 tools/blender/pixel_art.py render-out/r chariot:7
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
-mkdir -p render-out/introfilm13 && CAST=/tmp/introhog84 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 84-89
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:7
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:6
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:2
