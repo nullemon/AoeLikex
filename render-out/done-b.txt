@@ -597,3 +597,4 @@ mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga san
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:6
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:4
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:2
+mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:2
