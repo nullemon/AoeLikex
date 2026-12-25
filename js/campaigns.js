@@ -15,6 +15,7 @@ export const CAMPAIGNS = [
   ] },
   { id: 'pulakeshin', legend: 'Pulakeshin', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
+    { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },
   { id: 'naiki', legend: 'Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:warelephant', chapters: [
     { id: 'kasahrada', title: 'Kasahrada', place: 'Mount Abu', year: '1178 CE' },

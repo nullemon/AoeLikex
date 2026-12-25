@@ -79,7 +79,7 @@ export class Puddles {
         k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = 0.45; k.fillStyle = '#1c2430'; k.fillRect(0, 0, C, C); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(p.mask, 0, 0); p.dark = c;
       }
     }
-    p.key = key; p.done = this.count; p.any = any; p.pool = pool; p.sun = sun; p.c = p.c || canvas(); this.mirrorIn(p);
+    p.key = key; p.wet = wet; p.old = false; p.done = this.count; p.any = any; p.pool = pool; p.sun = sun; p.c = p.c || canvas(); this.mirrorIn(p);
   }
   // The drifting sky and the still bank, laid into the water: a few whole pictures, no single pixels.
   mirrorIn(p) {
@@ -93,12 +93,13 @@ export class Puddles {
     this.drift = drift; const F = groundFields(map); if (this.map !== map) { this.map = map; this.pieces.clear(); this.work = null; }
     const [left, right, top, bottom] = view, w = Math.round(wet * 7) / 7, l = Math.round(pool * 18) / 18, s = Math.round(sun * 3) / 3, z = Math.round(storm * 3) / 3, key = w + ' ' + l + ' ' + s + ' ' + z; let want = null; this.count = (this.count || 0) + 1; this.L = this.level(l);
     for (let j = Math.floor(top / C); j * C < bottom; j++) for (let i = Math.floor(left / C); i * C < right; i++) {
-      const id = i + ',' + j; let p = this.pieces.get(id); if (!p) this.pieces.set(id, (p = { i, j, key: '' })); p.seen = this.count;
-      if (p.c) {
+      const id = i + ',' + j; let p = this.pieces.get(id); if (!p) this.pieces.set(id, (p = { i, j, key: '' }));
+      const off = p.c ? Math.abs(p.wet - w) * 7 : 0; if (off > 2.5 || (off > 1.5 && p.seen < this.count - 2)) p.old = true; else if (off < 0.5) p.old = false; p.seen = this.count; // painted in other weather, perhaps while nobody looked: a dry square among wet ones, until its turn comes
+      if (p.c && !p.old) {
         if (p.any && p.t !== Math.floor(this.drift) && !((i + j * 3 + this.count) & rest)) this.mirrorIn(p); // a quarter of them in each frame, fewer on a slow device
         ctx.drawImage(p.c, i * C, j * C); if (light > 0.02 && p.any) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 * light; ctx.drawImage(p.c, i * C, j * C); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } // the water shows the lightning
       } else if (plain && w) { ctx.fillStyle = plain; ctx.fillRect(i * C, j * C, C, C); }
-      const rank = !p.H ? 3 : !p.c ? 4 : p.key !== key ? 2 : p.worn !== F.worn ? 1 : 0; if (rank && (!want || rank > want.rank || (rank === want.rank && (p.done || 0) < (want.p.done || 0)))) want = { p, rank }; // the one that has waited longest
+      const rank = !p.H ? 3 : !p.c || p.old ? 4 : p.key !== key ? 2 : p.worn !== F.worn ? 1 : 0; if (rank && (!want || rank > want.rank || (rank === want.rank && (p.done || 0) < (want.p.done || 0)))) want = { p, rank }; // the one that has waited longest
     }
     const end = performance.now() + ms;
     do {

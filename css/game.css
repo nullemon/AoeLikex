@@ -77,11 +77,11 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .res img { position: absolute; left: 7px; top: 6px; width: 26px; height: 26px; }
 .res b { flex: 1; margin-right: 5px; border-width: 6px; border-image-width: 7px; font-size: 19px; line-height: 14px; text-align: center; text-shadow: var(--cut); }
 .res.warn b { color: var(--alarm); }
-.march #goods, .march #btn-idle, .march #btn-home { display: none; }
+.bare #goods, .march #goods, .march #btn-idle, .march #btn-home { display: none; }
 .spacer { flex: 1; pointer-events: none; }
 #top .clock { padding: 4px 4px 0 14px; } .face { display: block; height: 26px; padding: 0 6px; font-size: 16px; line-height: 8px; }
 .clock .face { border-width: 6px; border-image-width: 7px; font-size: 16px; line-height: 14px; }
-.march #top { justify-content: flex-end; }
+.bare #top, .march #top { justify-content: flex-end; }
 #btn-menu { padding: 4px 8px 10px 2px; } #btn-menu .face { line-height: 8px; }
 
 /* ---------- messages: small tablets that come and go */

@@ -11,7 +11,7 @@ const WAVES = [{ swordsman: 15, spearman: 6 }, { swordsman: 20, spearman: 6, arc
 const TENTS = [[-2, -2], [3, -3], [-3, 4]];
 
 export const purandar = {
-  names: NAMES, flags: FLAGS, weather: 'fair',
+  names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
   land: hill.with({ woods: 'hills', starts: [M.Gate, M.Camp], soil: [1.06, 0.9, 0.78], keep: (x, y) => Math.hypot(x - M.Fort[0], y - M.Fort[1]) < 13 || HEAPS.some((h) => Math.hypot(x + O - h.bend.x, y + O - h.bend.y) < 5) }),
   story: 'You are <b>Shivaji</b>. You are about eighteen, and you hold forts that belong to the Sultan of Bijapur. Now your father sits in the Sultan’s prison, and an army climbs towards you at Purandar. You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends, and above each lies a heap of stones. Do not go down to meet them. Let them come up tired.',
   hint: 'Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.',
@@ -101,7 +101,7 @@ const turn = (a, b, most) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b 
 const place = (L, side, i, j) => { const c = Math.cos(L.a), s = Math.sin(L.a); return { x: L.x + (side + i) * -s - j * c, y: L.y + (side + i) * c - j * s }; }; // i along the line, j behind it; L.a: where it looks
 
 export const kolhapur = {
-  names: NAMES, flags: FLAGS, weather: 'fair',
+  names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
   land: plain.with({ starts: [F.West, F.East], keep: (x, y) => Math.hypot(x - F.Field[0], y - F.Field[1]) < 24 }),
   story: 'Seven weeks ago Afzal Khan stood at your door. Eighteen days later Panhala was yours, and the land of Bijapur lay open. But here comes a second army. Rustam Zaman leads it, and Fazl Khan rides with him; it was his father who died at Pratapgad. Today you have no forest and no wall. You have horses that are faster than theirs. Leave the centre with its elephants alone. Ride round the wings and strike them from the side, and the centre will look behind it.',
   hint: 'Go round a wing and strike it from the side or from behind. Then ride clear, let the horses breathe, and strike again from another side.',
