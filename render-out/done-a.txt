@@ -421,3 +421,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:4
 mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:4
