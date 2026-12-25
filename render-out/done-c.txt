@@ -445,3 +445,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 for w in kadambavasa jhala bhamashah jaimal; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:1
 for w in asafkhan mangalesha; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:7
