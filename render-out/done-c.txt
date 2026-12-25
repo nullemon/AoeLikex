@@ -133,3 +133,4 @@ python3 tools/blender/pixel_art.py render-out/r warelephant:5
 python3 tools/blender/pixel_art.py render-out/r warelephant:2
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 32 47
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 80 95
+mkdir -p render-out/story2/box && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story2 haldighati_3 whole
