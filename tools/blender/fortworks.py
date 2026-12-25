@@ -7,6 +7,7 @@ cast in 1549, on its bastion, looking in one of eight directions (k as for the f
 No machine of the book survives and it gives no drawing: the first two shapes are ours. The great gun still stands; its lion head is made freely after descriptions,
 and the elephant between the jaws is left out."""
 from kit import *
+import bpy
 import bld_hall as H, bld_military as M, houses as D, age3 as T3, age4 as T4, age4_war as W4
 from bld_hall import PI2
 R = math.radians
@@ -45,6 +46,9 @@ def beam(at):
         else: tube([(x, -.57, 1.60), (x + .01, -.58, 1.30), (x + .03, -.56, 1.06), (x + .01, -.57, .90)], .014, ROPE(), seg=6); tube([(x, -.63, .24), (x + .07, -.74, .10), (x + .18, -.80, .02), (x + .10, -.92, .02), (x - .04, -.86, .02)], .014, ROPE(), seg=6)
     if down:      # dust-dry earth thrown up where it struck
         for _ in range(34): g = rnd.uniform(-1, 1); ball(rnd.uniform(.015, .045), mat(rnd.choice(('#9a6c42', '#b98a58', '#7a5232')), 1), None, (g * .85, -.50 + rnd.choice((-1, 1)) * rnd.uniform(.17, .34), .01), (1.3, 1, .6), seg=7)
+        bpy.context.view_layer.update()      # the brackets hang on the gate: their shadow would lie alone on the ground
+        for o in bpy.data.objects:
+            if o.type == 'MESH' and min((o.matrix_world @ __import__('mathutils').Vector(q)).z for q in o.bound_box) > .8: o.visible_shadow = False
 
 
 def waterengine():
@@ -131,6 +135,7 @@ def malik(k):
         for x in (-.72, .02):      # rings to lift it by
             for e in (-1, 1): tube([(x + .10 * math.cos(b), e * .16, .42 + .085 * abs(math.sin(b))) for b in (math.pi * i / 8 for i in range(9))], .026, g, J, seg=7)
         box(.16, .13, .02, (-.92, 0, .43), g, J); ball(.022, mat('#171310', 1), J, (-.92, 0, .445), seg=8); lion(J, .60)
+        for q in J.children_recursive: q['gun'] = 1      # hurt.py: it falls in one piece
         for b, d in ((R(a + 145), .80), (R(a + 215), .80)):      # stone balls and powder at hand
             x, y = d * math.cos(b), d * math.sin(b); [S.ball(x + u, y + v, z + .10 + w, .10, .10, .10, W4.GREY, 1., 12) for u, v, w in ((0, 0, 0), (.19, .03, 0), (.08, .17, 0), (.09, .07, .15))]
         W4.keg(1.24, -1.24); W4.keg(1.06, -1.33, .85); S.done()
