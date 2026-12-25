@@ -353,13 +353,13 @@ def KEPT(key, box={}):
 
 class Limbs:
     """A person whose arms are drawn anew for every picture as round limbs with fingers, so that a raised or bent arm keeps its shape."""
-    sleeve = None; thick = 1.
+    sleeve = None; thick = 1.; under = None
     def bare(s, drop=()):
         P = []; arm = [i for i, q in enumerate(OW.J) if q[:-1] in ('up', 'low', 'hand') and q[-1] in 'LR']; s.skin = next(p for p in s.parts if p[0] == 'body')[5].mean(0) * .95
         for n, V, F, W, m, c in s.parts:
             if n.rstrip('0123456789') in ('bangle', *drop): continue
             if n in ('body', 'bodice'): F = F[~(W[:, arm].sum(1) > .45)[F].any(1)]
-            if n == 'body' and s.sleeve: F = F[~((V[:, 2] > .40) & (V[:, 2] < 1.03) & (W[:, arm].sum(1) < .2))[F].any(1)]      # under the skirt nothing is needed
+            if n == 'body' and s.under: F = F[~((V[:, 2] > s.under[0]) & (V[:, 2] < s.under[1]) & (W[:, arm].sum(1) < .2))[F].any(1)]      # under the skirt nothing is needed
             P.append((n, V, F, W, m, c))
         s.parts = P; s.skins = [Skin(V * s.size, W) for _, V, F, W, _, _ in P]; s.grips = getattr(s, 'grips', {1: .55, -1: .35}); s.aim, s.palm = getattr(s, 'aim', {}), getattr(s, 'palm', {}); s.more = [(n, F, m, c, V) for n, V, F, m, c in s.arms(None)]; return s
     def whole(s):
@@ -389,12 +389,12 @@ class Limbs:
 
 
 class Carrier(Limbs, OW.Woman):
-    dress_ = ('#9c2f28', '#2c4b46', '#c98a2c'); sleeve = dress_[1]
+    dress_ = ('#9c2f28', '#2c4b46', '#c98a2c'); sleeve = dress_[1]; under = (.40, 1.03)
     def __init__(s): OW.Woman.__init__(s, 4, .0125, s.dress_, veil=False); s.bare(('skirt',))
 class Villager(Limbs, OW.Man):
     """A man of the village: turban, bare chest under a cotton wrap, a cloth round the hips or loose trousers."""
     thick = 1.12
-    def __init__(s, seed, trousers=False): OW.Man.__init__(s, 'mahout', seed, .0125); s.bare(('tunic', 'lower', 'tail', 'sash') + (() if trousers else ('legs',)))
+    def __init__(s, seed, trousers=False): OW.Man.__init__(s, 'mahout', seed, .0125); s.under = None if trousers else (.52, .98); s.bare(('tunic', 'lower', 'tail', 'sash') + (() if trousers else ('legs',)))
 
 
 BODY = [('head', (-.000, 0, 1.622), (.124, .103, .112), None, 0), ('head', (-.093, 0, 1.580), (.052, .056, .052), None, 0), ('chest', (-.008, 0, 1.285), (.136, .178, .200), None, 0), ('waist', (.004, 0, 1.085), (.118, .150, .15), None, 0), ('neck', (-.02, 0, 1.43), (0, 0, 1.55), .064, .058), ('chest', (-.02, .0, 1.435), (-.01, .165, 1.405), .062, .066), ('chest', (-.02, .0, 1.435), (-.01, -.165, 1.405), .062, .066), ('pelvis', (-.012, 0, 1.03), (-.012, 0, .60), .150, .235)]
@@ -475,7 +475,7 @@ def keeper_figure(v):
     return m, f
 def old_figure():
     """He sits on the edge of the cot and twists a rope of coconut fibre between his palms."""
-    m = Villager(21, True); z = m.size; m.grips = {1: .10, -1: .10}
+    m = Villager(21, True); m.parts = [(n, V, F, W, q, np.broadcast_to(lin('#b9b08e'), (len(V), 3)) if n == 'turban' else c) for n, V, F, W, q, c in m.parts]; z = m.size; m.grips = {1: .10, -1: .10}
     def f(t):
         a = math.sin(2 * math.pi * t / .9); r_ = move((0, 0, .535 - .955 * z)) @ about((0, 0, .955 * z), rot('y', 3)); B = m.spine(r_, 20 + 1.5 * a, 0, 16 + 2 * math.sin(.7 * t), 8 * math.sin(.8 * t + 1), 0); OW.legs(m, B, {sd: V3(.40 + .05 * sd, .13 * sd, .0) for sd in (1, -1)}, 12.); fw = B['chest'][:3, :3]
         for sd in (1, -1): m.hand(B, sd, V3(.36 + .040 * a * sd, .030 * sd, .765), (-.4, 1., -.35)); m.aim[sd] = V3(.85, -.12 * sd, .15); m.palm[sd] = V3(0, -sd, 0)
@@ -505,7 +505,7 @@ class Woman_:
 class Hen:
     """A country hen at its food: walks a step, looks, pecks."""
     def __init__(s, x, y, a, ph, col, mat, size=1.):
-        P = OA.solid(lambda P: smin(smin(egg(P, (0, 0, .225), (.125, .075, .085), -12), cone(P, (.075, 0, .255), (.120, 0, .375), .050, .026), .05), smin(cone(P, (-.09, 0, .265), (-.185, 0, .375), .040, .030, .45), egg(P, (.126, 0, .392), (.028, .021, .023)), .02), .05), (-.27, -.12, .10), (.20, .12, .46), .0085); V, F = P[0] if isinstance(P[0], tuple) else P; V = np.asarray(V, float); c = np.repeat(lin(col)[None], len(V), 0) * (.55 + .9 * speck(V * [1, 1, 1.6], 42.))[:, None]; d = sm(-.10, -.17, V[:, 0])[:, None]; c = c * (1 - d) + lin('#17130f') * d; nk = sm(.27, .33, V[:, 2])[:, None] * (V[:, :1] > .04); c = c * (1 - nk) + lin(col) * 1.5 * nk; L = [(V, F, c)]
+        P = OA.solid(lambda P: smin(smin(smin(egg(P, (0, 0, .225), (.130, .088, .092), -12), cone(P, (.075, 0, .255), (.120, 0, .375), .050, .026), .05), smin(cone(P, (-.09, 0, .265), (-.185, 0, .375), .040, .030, .45), egg(P, (.126, 0, .392), (.028, .021, .023)), .02), .05), smin(egg(P, (-.012, .042, .160), (.040, .028, .052)), egg(P, (-.012, -.042, .160), (.040, .028, .052)), .004), .03), (-.27, -.13, .09), (.20, .12, .46), .0085); V, F = P[0] if isinstance(P[0], tuple) else P; V = np.asarray(V, float); c = np.repeat(lin(col)[None], len(V), 0) * (.55 + .9 * speck(V * [1, 1, 1.6], 42.))[:, None]; d = sm(-.10, -.17, V[:, 0])[:, None]; c = c * (1 - d) + lin('#17130f') * d; nk = sm(.27, .33, V[:, 2])[:, None] * (V[:, :1] > .04); c = c * (1 - nk) + lin(col) * 1.5 * nk; L = [(V, F, c)]
         for pts, r, cc, seg in (([(.146, 0, .392), (.165, 0, .388), (.182, 0, .378)], (.011, .008, .001), '#b58a3c', 6), ([(.100, 0, .412), (.118, 0, .428), (.140, 0, .424), (.150, 0, .408)], (.004, .011, .010, .003), '#a3201a', 6), ([(.142, 0, .378), (.142, 0, .350)], (.006, .009), '#a3201a', 6)): v, f = OA.tube(pts, r, seg); v[:, 1] *= .5; L.append((v, f, np.broadcast_to(lin(cc), (len(v), 3))))
         for q in range(7): b = -.5 + q / 6; v, f = OA.tube([(-.15, b * .03, .33), (-.21, b * .06, .39 + .03 * (1 - abs(b))), (-.255, b * .07, .375 + .02 * (1 - abs(b)))], (.012, .013, .002), 5); v[:, 1] = b * .06 + (v[:, 1] - b * .06) * .5; L.append((v, f, np.broadcast_to(lin('#1a1512'), (len(v), 3))))
         s.n = sum(len(q[0]) for q in L); s.legs = []; off = 0; Fs = []
@@ -514,14 +514,14 @@ class Hen:
     def leg(s, t):
         V, F, n = [], [], 0; g = s.gait(t)
         for sd in (1, -1):
-            q = (g[1] + (.5 if sd < 0 else 0)) % 1; w = g[2]; x = w * .05 * math.cos(2 * math.pi * q); lift = w * .035 * max(0, math.sin(2 * math.pi * q)); a = V3(-.01, .035 * sd, .17); f = V3(x + .0, .038 * sd, .008 + lift)
+            q = (g[1] + (.5 if sd < 0 else 0)) % 1; w = g[2]; x = w * .05 * math.cos(2 * math.pi * q); lift = w * .035 * max(0, math.sin(2 * math.pi * q)); a = V3(-.01, .040 * sd, .115); f = V3(x + .0, .038 * sd, .008 + lift)
             for pts, r in (([a, (a + f) / 2 + [-.025, 0, .01], f], (.022, .008, .006)), ([f, f + [.05, 0, -.004]], (.005, .003)), ([f, f + [.035, .028, -.004]], (.005, .003)), ([f, f + [.035, -.028, -.004]], (.005, .003)), ([f, f + [-.03, 0, -.004]], (.005, .003))): v, k = OA.tube(np.array(pts), r, 5); V.append(v); F.append(k + n); n += len(v)
         return np.concatenate(V), np.concatenate(F)
     def gait(s, t):
         """Way gone, phase of the step, how much it walks, how deep the head is."""
         u = (t / 3.1 + s.ph) % 1; n = math.floor(t / 3.1 + s.ph); go = float(sm(.02, .10, u) * (1 - sm(.26, .34, u))); way = .30 * (n + float(sm(.02, .34, u))); p = sum(float(sm(a, a + .045, u) * (1 - sm(a + .06, a + .12, u))) for a in (.42, .55, .66, .86)); return way, way / .16, go, p
     def at(s, t):
-        way, st, go, p = s.gait(t); V = s.V.copy(); lean = R(16 + 26 * p); hip = V3(0, 0, .20); q = V - hip; a = R(24 * p); V = hip + np.stack([q[:, 0] * math.cos(a) + q[:, 2] * math.sin(a), q[:, 1], -q[:, 0] * math.sin(a) + q[:, 2] * math.cos(a)], 1); nb = V3(.070 * math.cos(a) + .05 * math.sin(a), 0, .20 - .07 * math.sin(a) + .05 * math.cos(a)); w = sm(.05, .11, s.V[:, 0]) * sm(.22, .30, s.V[:, 2]); b = R(78 * p) * w; q = V - nb; stretch = 1 + .75 * p * w; V = nb + np.stack([q[:, 0] * np.cos(b) + q[:, 2] * np.sin(b), q[:, 1], -q[:, 0] * np.sin(b) + q[:, 2] * np.cos(b)], 1) * stretch[:, None]; V[:, 0] += .022 * go * w * math.sin(4 * math.pi * st); V[:, 2] = np.maximum(V[:, 2], .012)
+        way, st, go, p = s.gait(t); V = s.V.copy(); lean = R(16 + 26 * p); hip = V3(0, 0, .20); q = V - hip; a = R(24 * p); V = hip + np.stack([q[:, 0] * math.cos(a) + q[:, 2] * math.sin(a), q[:, 1], -q[:, 0] * math.sin(a) + q[:, 2] * math.cos(a)], 1); nb = V3(.070 * math.cos(a) + .05 * math.sin(a), 0, .20 - .07 * math.sin(a) + .05 * math.cos(a)); w = sm(.05, .11, s.V[:, 0]) * sm(.22, .30, s.V[:, 2]); b = R(78 * p) * w; q = V - nb; stretch = 1 + .45 * p * w; V = nb + np.stack([q[:, 0] * np.cos(b) + q[:, 2] * np.sin(b), q[:, 1], -q[:, 0] * np.sin(b) + q[:, 2] * np.cos(b)], 1) * stretch[:, None]; V[:, 0] += .022 * go * w * math.sin(4 * math.pi * st); V[:, 2] -= .045; V[:, 2] = np.maximum(V[:, 2], .012)
         V = np.r_[V, s.leg(t)[0]] * s.k; a = R(s.a); x, y = s.x + way * math.cos(a), s.y + way * math.sin(a); return np.stack([x + V[:, 0] * math.cos(a) - V[:, 1] * math.sin(a), y + V[:, 0] * math.sin(a) + V[:, 1] * math.cos(a), V[:, 2] + float(ground_z(x, y, False))], 1)
     def to(s, k): s.m.to(s.at(k / FPS), s.at((k + 1) / FPS))
 
@@ -668,7 +668,7 @@ def build():
     for _ in range(26): r_, a = .085 * g.rand() ** .5, g.uniform(0, 6.28); P, F = ball((0, 0, 0), 1., 9); flat_mesh('ember', P * g.uniform(.008, .019, 3) + [hx + r_ * math.cos(a), hy + r_ * math.sin(a), hz + .015 + .02 * g.rand()], F, n.m)
     flames = [FO.Flame(lambda t, x=x, y=y: V3(hx + x + .012 * math.sin(5 * t + x * 90), hy + y, hz + .06), 30 + i, k) for i, (x, y, k) in enumerate(((.02, -.03, .50), (-.05, .03, .36)))]
     cook = OW.Woman(2, .0125, ('#6a2438', '#8a5a1e', '#3d5a63')); fc = Folk(cook, lambda t: OW.squat(cook, t * .55, .4), lambda t: (hx - .10, hy + .72, -82.), M); fc.world = lambda k: move((hx - .10, hy + .72, hz)) @ rot('z', -82)
-    m, f = old_figure(); so = Folk(m.whole(), f, lambda t: (0, 0, 0), M); cx, cy = 11.0, -3.62; so.world = lambda k: move((cx, cy, z(cx, cy + .4))) @ rot('z', 112); wrap2 = Sheet('wrap2', NU3, NV3, .92, .84, woven('wrap2cloth', '#8a4a2c', '#d0b98a', '#5a2418', .92, .84, None, .20), so); yarn = Lead(lambda k: so.fist(k, 1), lambda k: V3(cx + .30, cy + .62, z(cx, cy + .6) + .03), M['rope'], .95, .006); coil = OA.Things(); q = np.linspace(0, 9 * math.pi, 150); coil.add('coil', *OA.tube(np.stack([(.05 + .0042 * q) * np.cos(q), (.05 + .0042 * q) * np.sin(q), .012 + .012 * np.sin(q * .31) + .010], 1), .010, 6), 'rope', '#b0935c', 'a'); B.put(coil, move((cx + .30, cy + .62, z(cx, cy + .6))))
+    m, f = old_figure(); so = Folk(m.whole(), f, lambda t: (0, 0, 0), M); cx, cy = 10.55, -3.62; so.world = lambda k: move((cx, cy, z(cx, cy + .4))) @ rot('z', 112); wrap2 = Sheet('wrap2', NU3, NV3, .92, .84, woven('wrap2cloth', '#8a4a2c', '#d0b98a', '#5a2418', .92, .84, None, .20), so); yarn = Lead(lambda k: so.fist(k, 1), lambda k: V3(cx + .30, cy + .62, z(cx, cy + .6) + .03), M['rope'], .95, .006); coil = OA.Things(); q = np.linspace(0, 9 * math.pi, 150); coil.add('coil', *OA.tube(np.stack([(.05 + .0042 * q) * np.cos(q), (.05 + .0042 * q) * np.sin(q), .012 + .012 * np.sin(q * .31) + .010], 1), .010, 6), 'rope', '#b0935c', 'a'); B.put(coil, move((cx + .30, cy + .62, z(cx, cy + .6))))
     feather = Mat('feather'); c = feather.col('c'); feather.set(Base_Color=c, Roughness=.6, Sheen_Weight=.2); hens = [Hen(8.7, 2.45, -150, .1, '#7a3f1e', feather.m), Hen(9.5, 2.05, 20, .45, '#a88a60', feather.m, .95), Hen(9.2, 2.85, 200, .8, '#4a2a18', feather.m, 1.05), Hen(6.75, -3.15, 100, .3, '#8a4a24', feather.m), Hen(12.9, -2.9, -60, .65, '#b09a78', feather.m, .9)]; goat = the_goat(); pole('peg', (12.7, -3.75, -.1), (12.7, -3.75, .62), .035, M, '#5f4930', .01, 3); tether = Lead(lambda k: V3(12.7, -3.75, .42), lambda k: goat.at(k)[goat.nk].mean(0), M['rope'], .95, .006); print('yard', flush=True)
     # trees, grass, river, far bank
     G = LA.Grove(9); G.k['palm'] = [palm(G, q) for q in (1, 2)]; live = Neem(G); up = lambda x, y: z(x, y); [G.put(k, x, y, s_, a, i, up(x, y) if x < 60 else WATER) for k, x, y, s_, a, i in (('neem', 16.2, 5.3, 1.32, 1.2, 0), ('neem', 17.5, -11.8, 1.15, 3.1, 1), ('neem', 28.5, -10.5, 1.2, 5.0, 2), ('neem', 7.5, 11.5, 1.1, .7, 1), ('neem', 36, 15.5, 1.0, 2.2, 2), ('bush', 22.8, 5.0, .8, 0, 0), ('bush', 24.6, 5.9, 1., 2, 1), ('bush', 29., -2.6, .9, 4, 2), ('bush', 14.6, 6.9, .8, 1, 1), ('bush', 31, 2.9, .7, 5, 0))]
@@ -713,6 +713,7 @@ def try_(frames, what):
     if what == 'ox': o = Ox(lambda t: (-o.v * t if 0 else 0, 0, 0), M); L = [o]; V_ = o.v; d = V3(0, 0, .85)
     elif what == 'pair': o = Ox(lambda t: ox_at(o.v)(t), M); k, dr = the_keeper(M, o.v); L = [o, k, *dr, Lead(o.ring, lambda j: k.fist(j, -1), M['rope'], 1.05)]; d = V3(9.4, -1.9, .8)
     elif what == 'old': more_stuffs(M); m, fn = old_figure(); so = Folk(m.whole(), fn, lambda t: (0, 0, 0), M); L = [so, Sheet('wrap2', NU3, NV3, .92, .84, woven('w', '#8a4a2c', '#d0b98a', '#5a2418', .92, .84, None, .2), so)]; Bits(M).cot(move((-.36, 0, 0)) @ rot('z', 90)); d = V3(0, 0, .7)
+    elif what == 'hen': n = Mat('feather'); n.set(Base_Color=n.col('c'), Roughness=.6); L = [Hen(.35 * i, 0, 60 + 50 * i, i * .27, c, n.m) for i, c in enumerate(('#7a3f1e', '#a88a60', '#4a2a18'))]; d = V3(.35, 0, .2)
     elif what == 'tree': G = LA.Grove(9); G.k['palm'] = [palm(G, 1)]; lv = Neem(G); G.put('neem', 0, 0, 1.3, 1.2, 0, 0.); G.put('palm', 5, -7, 1., 0, 0, 0.); G.put('bush', -4, 3, 1., 0, 0, 0.); d = V3(1, -2, 3.5)
     elif what == 'woman': L = [Woman_(M)]; d = V3(5.35 + WALK_W * frames[0] / FPS, .95, 1.05)
     e = [float(q) for q in os.environ.get('EYE', '-4,-7,1.6').split(',')]; d_ = os.path.join(OUT, 'try'); os.makedirs(d_, exist_ok=True); rail(cam, (look(d + V3(*e), d),) * 2)
