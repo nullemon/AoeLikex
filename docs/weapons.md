@@ -49,4 +49,10 @@ Improvements for walls and gates, each one visible on the building. The book was
 ## Sources so far
 - [Mysorean rockets](https://en.wikipedia.org/wiki/Mysorean_rockets), [Hammiradeva](https://en.wikipedia.org/wiki/Hammiradeva), [Conquest of Ranthambore](https://en.wikipedia.org/wiki/Alauddin_Khalji%27s_conquest_of_Ranthambore)
 - [Malik-e-Maidan](https://en.wikipedia.org/wiki/Malik-E-Maidan), [Jaivana](https://en.wikipedia.org/wiki/Jaivana)
-- Still to be opened and checked: pata, katar, khanda, urumi, valari, chakram, Mahashilakantaka, Rathamusala, Arthashastra book 2 chapter 18.
+- [Pata](https://en.wikipedia.org/wiki/Pata_(sword)): gauntlet over hand and forearm, straight two-edged blade of 25 to 112 cm, swung rather than thrust, also one on each arm "much like a windmill"; most used in the 17th and 18th centuries.
+- [Katar](https://en.wikipedia.org/wiki/Katar_(dagger)): H-shaped grip, the blade in line with the fist, 30 to 90 cm; earliest forms from Vijayanagara in the 14th century, ornate ones from Bundi in Rajasthan in the 18th and 19th. That a Rajput held it in the hand behind the shield is our idea.
+- [Khanda](https://en.wikipedia.org/wiki/Khanda_(sword)): straight, two-edged, broader towards a blunt point, plate along one side, spike behind the round pommel; Gupta sculptures, later the Rajputs.
+- Mysore rocket (page above): iron tube about 20 cm long and 4 to 8 cm thick on a bamboo, some with a blade. Tiger stripes on the clothes of Tipu Sultan's soldiers: [The Man in the Tiger Mask](https://openthemagazine.com/columns/the-man-in-the-tiger-mask) (seen only as a search result); their colours in the game are ours.
+- Longbowman of King Porus: Arrian, Indica 16 (bow as long as the man, set on the ground and pressed with the left foot, arrow of three cubits, cotton tunic to the middle of the shin, dyed beards, white leather shoes, broad sword). From memory of the text; the page was not opened again.
+- Figures: `tools/blender/soldiers.py` (longbowman, pattabaz, khandait, rocketman).
+- Still to be opened and checked: urumi, valari, chakram, Mahashilakantaka, Rathamusala, Arthashastra book 2 chapter 18.

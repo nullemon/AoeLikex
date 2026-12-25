@@ -35,18 +35,16 @@ def mend(fn, *swap):
     d = dict(vars(OE)); exec(q, d); return d[fn.__name__]
 
 
-class Heavy(Walk):
-    """The same feet at the same moments, but more weight: the body sinks quickly over the foot that has come down, rises slowly, and leans to the side that carries."""
-    def weigh(s): Heavy.pose = mend(Walk.pose, ('z = -.060 + .016 * c(2, .13)', 'z = -.074 + .026 * c(2, .11) + .006 * c(4, .02)'), ('y = .045 * c(1, .47)', 'y = .064 * c(1, .47)'), ("rot('x', 1.0 * c(1, .47))", "rot('x', 1.7 * c(1, .47))"), ("rot('x', 2.3 * c(1, .40))", "rot('x', 2.8 * c(1, .40))"), ("rot('x', 2.0 * c(1, .64))", "rot('x', 2.6 * c(1, .64))"), ("rot('y', 2.4 * c(2, .39)", "rot('y', 3.2 * c(2, .42)"), ("rot('y', 2.2 * c(2, .45)", "rot('y', 1.5 * c(2, .50)"))
+class Turned(Walk):
+    """The heavy walk of opening_elephant.py, the head turned a little to where we stand, so that an eye is seen."""
+    def weigh(s): Turned.pose = mend(Walk.pose, ("rot('z', 1.8 * c(1, .33)", "rot('z', -4.5 + 1.8 * c(1, .33)"), ("rot('z', 1.6 * c(1, .40)", "rot('z', -4.5 + 1.6 * c(1, .40)"))
 class Calm(Bull):
-    """Ears that flap when they like, each by itself, and a trunk with a slow swing of its own: neither keeps step with the legs."""
-    def loosen(s):
-        Calm.bones = mend(Bull.bones, ("beat = math.sin(math.pi * min(u / .62, 1)) ** 2; calm = .55 + .45 * math.sin(2 * math.pi * (.09 * t + s.ph[5]))", "beat = s.flap(t, sd); calm = 1."))
-        Calm.trunk_goal = mend(Bull.trunk_goal, ("5 * w(.27, 3) * q", "(9 * w(.19, 3) + 4 * w(.43, 5)) * q"), ("(5 * w(.23, 0) + 3 * w(.41, 1)) * q", "(8 * w(.17, 0) + 4 * w(.37, 1)) * q"))
+    """Ears that stand off and open when they like, each by itself: neither keeps step with the legs."""
+    def loosen(s): Calm.bones = mend(Bull.bones, ("beat = math.sin(math.pi * min(u / .62, 1)) ** 2; calm = .55 + .45 * math.sin(2 * math.pi * (.09 * t + s.ph[5]))", "beat = s.flap(t, sd); calm = 1."), ("(4 + 32 * beat * calm)", "(30 + 36 * beat * calm)"))
     def flap(s, t, sd):
-        if not hasattr(s, 'when'): g = np.random.RandomState(4); a = np.cumsum(g.uniform(1.35, 2.7, 12)) - 7.; s.when = {1: [(q, g.uniform(.4, 1.), g.uniform(.95, 1.35)) for q in a], -1: [(q + g.uniform(-.12, .40), g.uniform(.3, 1.), g.uniform(.95, 1.35)) for q in a]}
+        if not hasattr(s, 'when'): g = np.random.RandomState(4); a = np.cumsum(g.uniform(1.35, 2.7, 12)) - 7.; s.when = {1: [(q, g.uniform(.5, 1.), g.uniform(1.1, 1.5)) for q in a], -1: [(q + g.uniform(.65, 1.05), g.uniform(.5, 1.), g.uniform(1.1, 1.5)) for q in a]}      # one opens while the other closes
         return sum(h * math.sin(math.pi * (t - q) / l) ** 2 for q, h, l in s.when[sd] if 0 < t - q < l)
-WALK4 = Heavy(WALK3.T, WALK3.L, t0=WALK3.t0, x0=WALK3.x0)
+WALK4 = Turned(WALK3.T, WALK3.L, t0=WALK3.t0, x0=WALK3.x0, heavy=1.)
 def bull3(): return Calm(WALK4, .02, CAST, Dress(), OC.Wind((-.9, -.5, 0), .35, 2))
 
 
@@ -151,7 +149,7 @@ def garb(m, k=1.):
 
 
 FACE = (-.50, .50, .55, 3.25)      # the front of head and trunk that the painter covers: y from, to, z from, to
-def face_art(path, d=900):
+def face_art(path, d=1300):
     """The painted front of the animal: a great flower on the brow, rows of dots, a vine down the trunk. Flowers and leaves only."""
     from PIL import Image, ImageDraw, ImageFilter
     y0, y1, z0, z1 = FACE; S_ = 2; w, h = int((y1 - y0) * d) * S_, int((z1 - z0) * d) * S_; im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); D = ImageDraw.Draw(im); g = np.random.RandomState(2); q = lambda y, z: ((y - y0) * d * S_, (z1 - z) * d * S_); poly = lambda P, c: D.polygon([q(*p) for p in P], fill=c); white, red, pink, ochre, blue, green = '#e6ddc6', '#a82c18', '#c05a62', '#d99a26', '#2f6a78', '#3f6e44'
@@ -162,30 +160,54 @@ def face_art(path, d=900):
         for k in range(n): leaf(y, z, 2 * math.pi * k / n, r_, r_ * .24, c); leaf(y, z, 2 * math.pi * k / n, r_ * .72, r_ * .10, white)
         dot(y, z, r_ * .26, ochre); dot(y, z, r_ * .14, red)
         if ring: [dot(y + r_ * 1.36 * math.cos(b), z + r_ * 1.36 * math.sin(b), r_ * .055, white) for b in np.linspace(0, 6.283, int(n * 3) + 1)[:-1]]
-    flower(0, 2.62, .150, 12, red, ochre)
+    flower(0, 2.63, .092, 12, red, ochre); [dot(.170 * math.cos(b), 2.63 + .170 * math.sin(b), .0042, (white, ochre)[i % 2]) for i, b in enumerate(np.linspace(0, 6.283, 61)[:-1])]; [leaf(.142 * math.cos(b), 2.63 + .142 * math.sin(b), b, .024, .0065, (blue, green)[i % 2]) for i, b in enumerate(np.linspace(0, 6.283, 25)[:-1])]
     for sd in (1, -1):
-        flower(sd * .235, 2.76, .070, 8, pink, green); flower(sd * .27, 2.47, .058, 8, blue, ochre)
-        for i, c, r_ in ((0, white, .0085), (2, ochre, .0085)):
-            for u in np.linspace(0, 1, 17): dot(sd * (.030 + .020 * i + .27 * u ** 1.0 + .02 * i), 2.33 - .028 * i + .13 * math.sin(u * 2.2) - .06 * u, r_, c)
-        for z in np.arange(2.20, .8, -.026): e = .150 - .055 * (2.2 - z) / 1.4; dot(sd * e, z, .0065, white); int((2.2 - z) / .026) % 2 or dot(sd * (e + .024), z, .0055, red)
-    for i, z in enumerate(np.arange(2.24, .85, -.105)): k = 1 - .35 * (2.24 - z) / 1.4; [leaf(0, z, R(90 + sd * 52), .098 * k, .024 * k, (green, blue)[i % 2]) for sd in (1, -1)]; i % 2 == 0 and flower(0, z - .052, .042 * k, 6, (pink, red, ochre)[(i // 2) % 3], white, False)
-    im = im.resize((w // S_, h // S_), 3).filter(ImageFilter.GaussianBlur(.8)); im.save(path); return path
+        flower(sd * .225, 2.76, .042, 8, pink, green); flower(sd * .262, 2.50, .036, 8, blue, ochre)
+        for i, c, r_ in ((0, white, .0050), (1, red, .0040), (2, ochre, .0050)):
+            for u in np.linspace(0, 1, 30): dot(sd * (.030 + .020 * i + .27 * u ** 1.0 + .02 * i), 2.33 - .028 * i + .13 * math.sin(u * 2.2) - .06 * u, r_, c)
+        for z in np.arange(2.20, .8, -.017): e = .098 - .040 * (2.2 - z) / 1.4; dot(sd * e, z, .0042, white); int((2.2 - z) / .017) % 2 or dot(sd * (e + .015), z, .0036, red)
+    for i, z in enumerate(np.arange(2.24, .85, -.068)): k = 1 - .35 * (2.24 - z) / 1.4; [leaf(0, z, R(90 + sd * 52), .060 * k, .013 * k, (green, blue)[i % 2]) for sd in (1, -1)]; i % 2 == 0 and flower(0, z - .034, .025 * k, 6, (pink, red, ochre)[(i // 2) % 3], white, False)
+    im = im.resize((w // S_, h // S_), 3).filter(ImageFilter.GaussianBlur(.5)); im.save(path); return path
+def tusk(sd):
+    """Longer and thinner than those of the war elephant, in one slow curve."""
+    c = spline([hp(2.02, .165 * sd, 1.98), hp(2.15, .232 * sd, 1.73), hp(2.33, .298 * sd, 1.47), hp(2.60, .325 * sd, 1.31), hp(2.90, .290 * sd, 1.305), hp(3.16, .205 * sd, 1.44)], 7); n = len(c); return c, .047 * (1 - (np.arange(n) / (n - 1)) ** 2.2 * .88)
 def crown(b):
-    """The two domes of the head lower and softer, with loose skin between them."""
+    """The head of an old Asian bull seen from the front: two high domes with a dip between them, full temples and cheeks, loose skin in folds."""
     from scipy.sparse import coo_matrix, diags
-    S = b.S = {k: b.S[k] for k in (b.S.files if hasattr(b.S, 'files') else b.S)}; V = np.array(S['V'], float); F = np.asarray(S['faces']); h = S['W'][:, b.J.index('head')]; m = np.clip((V[:, 2] - 2.74) / .16, 0, 1) * np.clip(h * 1.6, 0, 1); i = np.r_[F[:, 0], F[:, 1], F[:, 2], F[:, 3]]; j = np.r_[F[:, 1], F[:, 2], F[:, 3], F[:, 0]]; A = coo_matrix((np.ones(2 * len(i)), (np.r_[i, j], np.r_[j, i])), (len(V),) * 2).tocsr(); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; U = V.copy()
-    for _ in range(70): U += .6 * m[:, None] * (A @ U - U)
-    top = U[m > .5, 2].max(); U[:, 2] -= .030 * m * np.clip((U[:, 2] - 2.80) / max(top - 2.80, .05), 0, 1); q = np.sin(U[:, 0] * 75 + 6 * speck(U, 3.) * 2 + 9 * np.abs(U[:, 1])); U[:, 2] -= .0045 * m * np.clip(q - .3, 0, 1); print('crown lower by %.3f' % (V[:, 2] - U[:, 2]).max()); S['V'] = U.astype(np.asarray(b.S['V']).dtype); e = np.cross(U[F[:, 2]] - U[F[:, 0]], U[F[:, 3]] - U[F[:, 1]]); Q = np.zeros_like(U); [np.add.at(Q, F[:, k], e) for k in range(4)]; Q /= np.linalg.norm(Q, axis=1, keepdims=True) + 1e-12; o = m > 0; Q *= np.sign((Q[~o] * S['N'][~o]).sum()); S['N'] = np.where(o[:, None], Q, S['N']).astype(np.float32); b.skin = type(b.skin)(S['V'], S['W'])
+    S = b.S = {k: b.S[k] for k in (b.S.files if hasattr(b.S, 'files') else b.S)}; V = np.array(S['V'], float); F = np.asarray(S['faces']); h = np.clip(S['W'][:, b.J.index('head')] * 1.6, 0, 1) * (1 - np.clip(np.asarray(S['trunk'], float), 0, 1)); i = np.r_[F[:, 0], F[:, 1], F[:, 2], F[:, 3]]; j = np.r_[F[:, 1], F[:, 2], F[:, 3], F[:, 0]]; A = coo_matrix((np.ones(2 * len(i)), (np.r_[i, j], np.r_[j, i])), (len(V),) * 2).tocsr(); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; U = V.copy(); m = h * np.clip((V[:, 2] - 2.62) / .20, 0, 1)
+    for _ in range(16): U += .5 * m[:, None] * (A @ U - U)
+    x, y, z = U.T; e = lambda q, c, w: np.exp(-((q - c) / w) ** 2); top = z[m > .5].max(); up = np.clip((z - 2.60) / max(top - 2.60, .05), 0, 1); up = up * up * (3 - 2 * up)
+    dome = e(np.abs(y), .165, .115); dip = e(y, 0, .058); U[:, 2] = z + h * up * (.016 * dome + .012 * dip); U[:, 0] = x + h * (.026 * dome - .010 * dip) * e(z, top - .16, .16) * (x > 1.75)
+    wide = .17 * e(z, 2.68, .26) * e(x, 1.82, .30) + .26 * e(z, 2.18, .20) * e(x, 1.90, .28) - .05 * e(z, 2.36, .06) * e(x, 2.02, .14); U[:, 1] = y * (1 + h * wide)
+    q = np.sin(U[:, 0] * 75 + 12 * speck(U, 3.) + 9 * np.abs(U[:, 1])); U[:, 2] -= .0045 * m * np.clip(q - .3, 0, 1); print('crown: highest %.3f, was %.3f; widest cheek %.3f, was %.3f' % (U[m > .5, 2].max(), V[m > .5, 2].max(), np.abs(U[h > .5, 1]).max(), np.abs(V[h > .5, 1]).max())); S['V'] = U.astype(np.asarray(b.S['V']).dtype); e = np.cross(U[F[:, 2]] - U[F[:, 0]], U[F[:, 3]] - U[F[:, 1]]); Q = np.zeros_like(U); [np.add.at(Q, F[:, k], e) for k in range(4)]; Q /= np.linalg.norm(Q, axis=1, keepdims=True) + 1e-12; o = h > 0; Q *= np.sign((Q[~o] * S['N'][~o]).sum()); S['N'] = np.where(o[:, None], Q, S['N']).astype(np.float32); b.skin = type(b.skin)(S['V'], S['W'])
 def hairs(b, tk, n=420):
     """Sparse stiff hair on the crown and brow, as old elephants have."""
     V, Q = b.S['V'], b.S['N']; g = np.random.RandomState(8); i = np.flatnonzero((V[:, 2] > 2.70) & (b.S['W'][:, b.J.index('head')] > .8) & (np.abs(V[:, 1]) < .34)); i = g.choice(i, n); P = V[i] + g.normal(size=(n, 3)) * .006; d = Q[i] + g.normal(size=(n, 3)) * .35 + [.25, 0, .1]; d /= np.linalg.norm(d, axis=1, keepdims=True); l = g.uniform(.025, .075, n)[:, None]; w = np.cross(d, g.normal(size=(n, 3))); w *= .0009 / np.linalg.norm(w, axis=1, keepdims=True); bend = np.array((.3, 0, -.25)); A = np.stack([P - w, P + w, P + d * l * .55 + w * .8, P + d * l * .55 - w * .8, P + d * l + bend * l * .35 + w * .3, P + d * l + bend * l * .35 - w * .3], 1); k = np.arange(n)[:, None] * 6; tk.rigid(flat_mesh('crownhair', A.reshape(-1, 3), np.concatenate([k + [0, 1, 2, 3], k + [3, 2, 4, 5]]), plain('crownhair', '#2a211b', .5), smooth=False), 'head')
 def paint_face(b, art):
     """Lays the painted front on the hide and draws the creases of the skin deeper."""
     import bpy
-    o = next(q for q in bpy.data.objects if q.name.startswith('hide')); a = o.data.attributes.new('front', 'FLOAT', 'POINT'); a.data.foreach_set('value', np.clip(b.S['N'][:, 0] * 1.9 - .35, 0, 1).astype(np.float32)); n = Mat.__new__(Mat); n.m = bpy.data.materials['hide']; n.t = n.m.node_tree; n.N, n.L = n.t.nodes, n.t.links; n.b = next(k for k in n.N if k.type == 'BSDF_PRINCIPLED'); x = n.node('SeparateXYZ', n.attr('rest')).node.outputs; q = n.N.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(art, check_existing=True); q.image.alpha_mode = 'CHANNEL_PACKED'; q.extension = 'CLIP'; q.interpolation = 'Cubic'; n.L.new(n.node('CombineXYZ', n.map(x[1], FACE[0], FACE[1]), n.map(x[2], FACE[2], FACE[3])), q.inputs[0]); r = n.attr('rest'); worn = n.f('MULTIPLY', n.f('MULTIPLY', q.outputs[1], n.f('MULTIPLY', n.attr('front', False), n.attr('head', False))), n.map(n.noise(r, 24., 5, .7), .35, .54, .12, .94)); base = n.b.inputs['Base Color'].links[0].from_socket
-    crease = n.map(n.cracks(n.v('MULTIPLY', n.v('ADD', r, n.v('SCALE', n.noise(r, 7., 3, out=1), .10)), (1., 1., 2.1)), 11.), 0, .10, .46, 1., 'SMOOTHSTEP'); ring = n.map(n.cracks(n.v('MULTIPLY', n.v('ADD', r, n.v('SCALE', n.noise(r, 5., 3, out=1), .09)), (1., 1., 3.6)), 7.5), 0, .085, 0., 1., 'SMOOTHSTEP'); low = n.map(n.node('SeparateXYZ', r).node.outputs[2], 1.7, 2.3, .52, .08); ring = n.f('SUBTRACT', 1., n.f('MULTIPLY', n.f('SUBTRACT', 1., ring), low)); base = n.v('SCALE', base, n.f('MULTIPLY', crease, ring)); n.L.new(n.mix(worn, base, q.outputs[0]), n.b.inputs['Base Color'])
+    o = next(q for q in bpy.data.objects if q.name.startswith('hide')); a = o.data.attributes.new('front', 'FLOAT', 'POINT'); a.data.foreach_set('value', np.clip(b.S['N'][:, 0] * 1.9 - .35, 0, 1).astype(np.float32)); n = Mat.__new__(Mat); n.m = bpy.data.materials['hide']; n.t = n.m.node_tree; n.N, n.L = n.t.nodes, n.t.links; n.b = next(k for k in n.N if k.type == 'BSDF_PRINCIPLED'); x = n.node('SeparateXYZ', n.attr('rest')).node.outputs; q = n.N.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(art, check_existing=True); q.image.alpha_mode = 'CHANNEL_PACKED'; q.extension = 'CLIP'; q.interpolation = 'Cubic'; n.L.new(n.node('CombineXYZ', n.map(x[1], FACE[0], FACE[1]), n.map(x[2], FACE[2], FACE[3])), q.inputs[0]); r = n.attr('rest'); worn = n.f('MULTIPLY', n.f('MULTIPLY', q.outputs[1], n.f('MULTIPLY', n.attr('front', False), n.attr('head', False))), n.map(n.noise(r, 24., 5, .7), .32, .48, .35, .96)); base = n.b.inputs['Base Color'].links[0].from_socket
+    crease = n.map(n.cracks(n.v('MULTIPLY', n.v('ADD', r, n.v('SCALE', n.noise(r, 7., 3, out=1), .10)), (1., 1., 2.1)), 11.), 0, .10, .34, 1., 'SMOOTHSTEP'); ring = n.map(n.cracks(n.v('MULTIPLY', n.v('ADD', r, n.v('SCALE', n.noise(r, 5., 3, out=1), .09)), (1., 1., 3.6)), 7.5), 0, .085, 0., 1., 'SMOOTHSTEP'); low = n.map(n.node('SeparateXYZ', r).node.outputs[2], 1.7, 2.3, .74, .16); ring = n.f('SUBTRACT', 1., n.f('MULTIPLY', n.f('SUBTRACT', 1., ring), low)); base = n.v('SCALE', n.mix(.45, base, '#4a4746'), n.f('MULTIPLY', n.f('MULTIPLY', crease, ring), n.map(n.noise(r, 3.1, 5, .65), .35, .65, .42, .66))); n.L.new(n.mix(worn, base, q.outputs[0]), n.b.inputs['Base Color'])
     for k in n.N:
-        if k.type == 'BUMP': k.inputs['Distance'].default_value *= 2.3; k.inputs['Strength'].default_value = 1.
+        if k.type == 'BUMP': k.inputs['Distance'].default_value *= 2.6; k.inputs['Strength'].default_value = 1.
+    # less dust than in the field; bare pink skin only at the tip of the trunk and the rims of the ears
+    tr = np.asarray(b.S['trunk'], float); z = np.asarray(b.S['V'])[:, 2]; get = lambda o, k: (lambda v: (o.data.attributes[k].data.foreach_get('value', v), v)[1])(np.zeros(len(o.data.vertices), np.float32)); put = lambda o, k, v: o.data.attributes[k].data.foreach_set('value', np.asarray(v, np.float32)); put(o, 'dust', .30 * get(o, 'dust')); put(o, 'pale', np.clip(tr * sm(1.05, .62, z), 0, 1) * .8)
+    e = bpy.data.materials['ear']; n = Mat.__new__(Mat); n.m = e; n.t = e.node_tree; n.N, n.L = n.t.nodes, n.t.links; n.b = next(k for k in n.N if k.type == 'BSDF_PRINCIPLED'); c = n.b.inputs['Base Color'].links[0].from_socket; n.L.new(n.v('SCALE', c, n.map(n.attr('edge', False), .62, .97, .42, .95, 'SMOOTHSTEP')), n.b.inputs['Base Color'])
+    for q in n.N:
+        if q.type == 'BSDF_TRANSLUCENT': n.L.new(n.v('SCALE', q.inputs['Color'].links[0].from_socket, .62), q.inputs['Color'])
+    # eyes a little larger and turned forwards in their lids, so that they are seen from the front
+    own = lambda k: [q for q in bpy.data.objects if q.name.split('.')[0] == k]; pts = lambda q: np.array([v.co[:] for v in q.data.vertices])
+    for q in own('eye'):
+        c = pts(q).mean(0); sd = np.sign(c[1]); a = -sd * R(30); T = np.array(((math.cos(a), -math.sin(a), 0), (math.sin(a), math.cos(a), 0), (0, 0, 1))); out = T @ (0, sd, 0)
+        for k in ('eye', 'lids', 'lashes'):
+            for o_ in own(k):
+                P = pts(o_)
+                if np.sign(P[:, 1].mean()) != sd: continue
+                w = np.ones(len(P)) if k != 'lids' else (1 - np.repeat(np.linspace(0, 1, 26), 72)) ** 1.3; P = P + w[:, None] * ((P - c) * 1.28 @ T.T + c + out * .016 - P); o_.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); o_.data.update()
+    # they look ahead and hold a wet point of light, which falls on nothing else
+    c = bpy.data.collections.new('eyes'); l = bpy.data.lights.new('wet', 'POINT'); l.energy, l.shadow_soft_size, l.color = 260., .16, (1., .93, .82); h = bpy.data.objects.new('wet', l); bpy.context.scene.collection.objects.link(h); h.location = (9.5, -3.4, 3.7); h.light_linking.receiver_collection = c; h.visible_volume_scatter = False
+    for q in [q for q in bpy.data.objects if q.name.split('.')[0] == 'eye']:
+        c.objects.link(q); P = np.zeros(3 * len(q.data.vertices), np.float32); q.data.attributes['rest'].data.foreach_get('vector', P); P = P.reshape(-1, 3); sd = np.sign(P[:, 1].mean()) if abs(P[:, 1].mean()) > .05 else np.sign(np.array([v.co[1] for v in q.data.vertices]).mean()); P = P - P.mean(0); d = np.array((.52, sd * .85, -.08)); put(q, 'ir', np.arccos(np.clip(P @ (d / np.linalg.norm(d)) / .043, -1, 1)))
 
 
 # ------------------------------------------------------------------ people who walk where they want to
@@ -519,7 +541,7 @@ def lay(T, M, name):
         V = np.concatenate(V); flat_mesh(name, V, np.concatenate(F), M[mat], dict(rest=V), dict(c=np.concatenate(C)))
 def edges(M):
     """What stands at the rim of the picture instead of people: brass pots and flower baskets, sacks, a loaded cart by the wall."""
-    T = OA.Things(); w = 'x'; g = np.random.RandomState(8); mari = ('#b85a0a', '#bf780f', '#a5420e')
+    T = OA.Things(); w = 'x'; g = np.random.RandomState(8); mari = ('#a94400', '#b26200', '#943000')
     pot = fine([(0, .06), (0, .10), (.04, .145), (.12, .172), (.19, .158), (.245, .10), (.275, .070), (.315, .074), (.335, .098), (.340, .094), (.318, .066), (.29, .055)])
     def brass(x, y, k, z=0, col='#a5702e'): P, F = lathe([(h * k, r * k) for h, r in pot], 60); T.add('pot', P + [x, y, z], F, 'brass', col, w, dust=.12)
     def sack(x, y, z, a, k=1., col='#a8916a'): V, F = OA.solid(lambda P: ((abs(P[0]) / (.40 + .35 * P[1] ** 2)) ** 4 + (abs(P[1]) / (.21 + .30 * P[0] ** 2)) ** 3 + (abs(P[2]) / (.17 - .55 * P[0] ** 2)) ** 2.2) ** (1 / 3) * .15 - .15 + .007 * np.sin(24 * P[0] + 9 * P[2] + a) * np.sin(17 * P[1] + 5 * P[0]) + .004 * np.sin(41 * P[0] + 30 * P[1]), (-.50, -.34, -.24), (.50, .34, .24), .016); T.add('sack', V * k @ rot('z', a)[:3, :3].T + [x, y, z + .165 * k], F, 'cloth', col, w, dust=.25)
@@ -632,11 +654,11 @@ def bring(path, M):
 
 
 # ------------------------------------------------------------------ the picture
-def eye_at(t): q = ease(t, .4, 7.2); return look(V3(7.35 + 2.60 * q, -1.95 - .25 * q, .56 + .14 * q) + by_hand(t, 51, .014), V3(0., -.40 + .10 * q, 2.36 + .72 * q) + by_hand(t, 52, .045))
+def eye_at(t): q = ease(t, .4, 7.2); return look(V3(7.10 + 1.85 * q, -1.95 - .20 * q, .56 + .10 * q) + by_hand(t, 51, .014), V3(0., -.40 + .20 * q, 2.30 + 1.25 * q) + by_hand(t, 52, .045))
 
 
 def record():
-    os.makedirs(CAST, exist_ok=True); b = bull3(); WALK4.weigh(); b.loosen(); pack_bull('gate25', ears_clear(b, b.run(0, N + 1, FPS, warm=4.)))
+    os.makedirs(CAST, exist_ok=True); b = bull3(); crown(b); WALK4.weigh(); b.loosen(); pack_bull('gate25', ears_clear(b, b.run(0, N + 1, FPS, warm=4.)))
 
 
 def draw_gate(frames):
@@ -658,11 +680,11 @@ def draw_gate(frames):
         rec = unpack_bull('gate25')
         if not os.path.exists(rug): rug_art(rug)
         if not os.path.exists(art): brow_art(art)
-        b = bull3(); crown(b); b.rec = rec; b.dress.c = None; b.dress.state = lambda: rec[0]['dress']; u, w = np.meshgrid(np.linspace(0, 1, b.dress.nu), np.linspace(0, 1, b.dress.nv), indexing='ij'); b.dress.uv = np.stack([u.ravel(), w.ravel()], 1); face = os.path.join(CAST, 'face.png'); face_art(face); tk = Tusker(b, rug, art); hairs(b, tk); each += [(tk, 'rec'), (LA.Troupe(Closed([r['B'] for r in rec], b.J), M, 'crew'), 'k')]
+        b = bull3(); crown(b); b.rec = rec; b.dress.c = None; b.dress.state = lambda: rec[0]['dress']; u, w = np.meshgrid(np.linspace(0, 1, b.dress.nu), np.linspace(0, 1, b.dress.nv), indexing='ij'); b.dress.uv = np.stack([u.ravel(), w.ravel()], 1); face = os.path.join(CAST, 'face.png'); face_art(face); import opening_film; opening_film.tusk = tusk; tk = Tusker(b, rug, art); hairs(b, tk); each += [(tk, 'rec'), (LA.Troupe(Closed([r['B'] for r in rec], b.J), M, 'crew'), 'k')]
     if 'bull' not in lean: paint_face(b, face)
     print('all there', flush=True); LA.haze(SUN3, far=400., low=150., deep=5., strength=.34, clear=24.)
     P = footfalls(WALK4, -3., 6.5, .9)
-    g = np.random.RandomState(12); P += [(t, g.uniform(-4, 8), g.uniform(-7, 4), g.uniform(.10, .35), .0) for t in np.arange(-6, 6.4, .05)]; dust = Dust(P, OC.Wind((.30, -.55, .10), .3, 4), ((-7., -9.5, -.1), (11., 6., 5.2)), cell=.12, seed=9, grains=150, dens=float(os.environ.get('DUST', .19)), grow=1.7, tint='#d6bf9c'); n = Mat('beamair'); n.L.new(n.node('VolumeScatter', (1., .93, .82), float(os.environ.get('AIR', .0043)), .35), n.o.inputs['Volume']); [n.L.remove(q) for q in list(n.o.inputs[0].links)]; a, b_ = V3(-.6, -11, -.05), V3(9.4, 8.2, 8.); air = flat_mesh('air', [(x, y, z) for x in (a[0], b_[0]) for y in (a[1], b_[1]) for z in (a[2], b_[2])], ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)), n.m, smooth=False); air.visible_shadow = False; d = os.path.join(OUT, 'gate'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
+    g = np.random.RandomState(12); P += [(t, g.uniform(-4, 8), g.uniform(-7, 4), g.uniform(.10, .35), .0) for t in np.arange(-6, 6.4, .05)]; dust = Dust(P, OC.Wind((.30, -.55, .10), .3, 4), ((-7., -9.5, -.1), (11., 6., 5.2)), cell=.12, seed=9, grains=150, dens=float(os.environ.get('DUST', .15)), grow=1.7, tint='#d6bf9c'); n = Mat('beamair'); n.L.new(n.node('VolumeScatter', (1., .93, .82), float(os.environ.get('AIR', .0043)), .35), n.o.inputs['Volume']); [n.L.remove(q) for q in list(n.o.inputs[0].links)]; a, b_ = V3(-.6, -11, -.05), V3(9.4, 8.2, 8.); air = flat_mesh('air', [(x, y, z) for x in (a[0], b_[0]) for y in (a[1], b_[1]) for z in (a[2], b_[2])], ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)), n.m, smooth=False); air.visible_shadow = False; d = os.path.join(OUT, 'gate'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue

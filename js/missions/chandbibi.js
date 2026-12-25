@@ -40,14 +40,14 @@ export const ahmednagar = {
     homes(g, 0, [['town', 62, 54], ['house', 57, 60], ['house', 60, 61], ['house', 57, 52], ['house', 64, 64], ['house', 67, 61], ['house', 61, 49], ['storehouse', 66, 50], ['barracks', 64, 67]]);
     for (const [x, y] of [[88, 47], [92, 45], [96, 48], [97, 53], [97, 58], [94, 61], [89, 62]]) calm(raise(g, 'camp', 1, Math.floor(O + x), Math.floor(O + y)));
     const C = put(g, 'chandbibi', 0, PALACE.x + 3, PALACE.y + 2)[0]; C.umbrella = true;
-    ranks(g, 'swordsman', 0, O + 70, O + 53, 15, 5); ranks(g, 'spearman', 0, O + 61, O + 58.4, 12, 6); ranks(g, 'archer', 0, O + 62.5, O + 51.4, 12, 6, 1.3); ranks(g, 'matchlockman', 0, O + 57, O + 56.4, 6, 3); put(g, 'villager', 0, O + 68, O + 57.6, 12, 4);
+    ranks(g, 'swordsman', 0, O + 68.6, O + 52.4, 15, 5); ranks(g, 'spearman', 0, O + 61, O + 58.4, 12, 6); ranks(g, 'archer', 0, O + 62.5, O + 51.4, 12, 6, 1.3); ranks(g, 'matchlockman', 0, O + 57, O + 56.4, 6, 3); put(g, 'villager', 0, O + 68, O + 57.6, 12, 4);
     const five = EARS.map((_, k) => k).sort((a, b) => ((g.seed * 7919 + a * 104729) % 97) - ((g.seed * 7919 + b * 104729) % 97)); g.task.mines = EARS.map((_, k) => ({ dug: five.indexOf(k) < 2 ? 1 : 0, ear: 0, heard: 0, out: 0, done: 0 }));
     const M = put(g, 'murad', 1, MURAD.x + 2, MURAD.y)[0]; M.umbrella = true; post([M], { camp: 1 }); post(ranks(g, 'mughalhorse', 1, MURAD.x, MURAD.y - 4, many(g, 8), 4), { camp: 1 }); post(ranks(g, 'swordsman', 1, MURAD.x - 1, MURAD.y + 4, many(g, 10), 5), { camp: 1 });
     know(g, plain.open); mapped(g); for (const p of g.players) p.popCap = 160;
   },
 
   judge(g) {
-    const T = g.task, C = hero(g, 'chandbibi', 'Chand Bibi'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const T = g.task, C = hero(g, 'chandbibi', 'Sultana Chand Bibi'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), men = mine(g, 0), masons = mine(g, 0, 'villager'), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; };
     if (!C) return done('queen', 'defeat');
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They are digging under your wall. Send men to the five places and let them listen.'); for (const e of EARS) ping(g, e); }
@@ -90,7 +90,7 @@ export const ahmednagar = {
     if (!T.high && T.up >= T.cells.length - 2) { T.high = 1; say(g, 'It is getting light. The wall is as high as a man!'); }
 
     // they come over the ditch where it has been filled
-    const w = WAVES[T.wave]; if (w && t > w.t) { T.wave++; let k = 0; for (const type of ['swordsman', 'spearman', 'archer', 'matchlockman']) if (w[type]) for (const u of ranks(g, type, 1, MURAD.x - 5, MURAD.y - 2 + 3 * k++, many(g, w[type]), 5)) u.storm = 1; if (T.wave > 1) say(g, T.wave === WAVES.length ? 'The last storm before the morning!' : 'They are coming over the filled ditch again.', true); ping(g, spot(83, 53)); }
+    const w = WAVES[T.wave]; if (w && t > w.t) { T.wave++; let k = 0; for (const type of ['swordsman', 'spearman', 'archer', 'matchlockman']) if (w[type]) for (const u of ranks(g, type, 1, MURAD.x - 5, MURAD.y - 2 + 3 * k++, band(g, w[type]), 5)) u.storm = 1; if (T.wave > 1) say(g, T.wave === WAVES.length ? 'The last storm before the morning!' : 'They are coming over the filled ditch again.', true); ping(g, spot(83, 53)); }
     if (!T.help && t > 118) { T.help = 1; for (const u of ranks(g, 'swordsman', 0, O + 58, O + 57, 10, 2)) g.cmdMove([u], COURT.x - 2, COURT.y, true); say(g, 'Raja Ali Khan of Khandesh serves the Mughals and looks the other way. Friends have slipped into the fort.'); ping(g, spot(56, 57)); }
     const go = walker(g), inside = foes.filter(within), hole = T.cells.some((c) => !at(c)); T.in = inside.length;
     for (const u of foes) {
@@ -117,7 +117,7 @@ export const ahmednagar = {
       out.push({ text: `The wall: ${T.up || 0} of ${T.cells.length} pieces`, bar: (T.up || 0) / T.cells.length }, { text: `Morning in ${clock(Math.max(0, T.t1 + NIGHT - g.time))}`, bad: g.time > T.t1 + NIGHT - 60 });
       if (T.in > 2) out.push({ text: `${T.in} enemies are inside`, bad: true }); if (T.scared || T.lone) out.push({ text: 'Bring Chand Bibi to the gap', bad: true });
     }
-    out.push(`Chand Bibi must live${health(C)}`); return out;
+    out.push(`Sultana Chand Bibi must live${health(C)}`); return out;
   },
 
   truth: '<b>What happened at Ahmadnagar:</b> on 20 February 1596 a mine blew down a piece of wall about 25 metres long. The defenders had emptied two others. The attacks failed, and by dawn the wall stood two metres high again. Ferishta, who lived in the Deccan then, writes that Chand Bibi stood there in armour, with a veil and a drawn sword. Another writer of the time says that she refused to let elephants be placed before her as a shield. That she fired coins when the shot ran out is tradition. Both sides were hungry, and help was near. In the peace she gave up Berar and kept Ahmadnagar.',
@@ -172,7 +172,7 @@ export const sonpet = {
         T.s = 'night'; for (const u of foes) if (u !== R && !u.centre) { u.fled = true; u.gone = 1; u.order = null; } const guns = []; let k = 0;
         for (const u of own.filter((q) => q !== S).sort((a, b) => far(a, S) - far(b, S))) { if (u.gun) { guns.push(u); continue; } if (k++ < 5) continue; u.lost = 1 + ((k * 7) % STRAY.length); u.fled = true; u.keeps = 1; u.order = null; }
         T.n = own.filter((u) => u.lost).length; say(g, 'The sun is going down. Both sides think that they have won.'); T.word = g.time + 7;
-        BANDS.forEach(([x, y], b) => { for (const u of ranks(g, 'mughalhorse', 1, O + x, O + y, band(g, 4), 2)) { u.band = b + 1; u.post = { x: u.x, y: u.y }; } });
+        BANDS.forEach(([x, y], b) => { for (const u of ranks(g, 'mughalhorse', 1, O + x, O + y, band(g, 3.45), 2)) { u.band = b + 1; u.post = { x: u.x, y: u.y }; } });
       }
     } else if (T.s === 'night') {
       const t = g.time - DUSK, fires = lit(g);
@@ -190,7 +190,7 @@ export const sonpet = {
       for (const u of foes) if (!u.lord && !u.centre) { const near = own.filter((o) => far(o, u) < 5.5); if (near.length) hunt(g, [u]); else if (u.band && t > 28 + u.band * 17) { go(u, R || RAHIM, 5, false); if (far(u, R || RAHIM) < 7) { u.band = 0; u.centre = 1; u.post = { x: u.x, y: u.y }; T.bands++; } } } else if (own.some((o) => far(o, u) < 6)) hunt(g, [u]);
       for (const u of own) if (u.gun) { u.order = null; u.path = null; }
       if (t > DARK) { // first light
-        T.s = 'morning'; T.t2 = g.time; for (const u of mine(g, 0)) if (u.lost) { u.gone = 1; u.lost = 0; } for (const u of foes) { u.centre = 1; u.band = 0; u.order = null; } for (const u of ranks(g, 'mughalhorse', 1, RAHIM.x - 1, RAHIM.y - 4, band(g, 9), 5)) u.centre = 1; for (const u of ranks(g, 'mughalbow', 1, RAHIM.x - 5, RAHIM.y + 1, band(g, 6), 3)) u.centre = 1;
+        T.s = 'morning'; T.t2 = g.time; for (const u of mine(g, 0)) if (u.lost) { u.gone = 1; u.lost = 0; } for (const u of foes) { u.centre = 1; u.band = 0; u.order = null; } for (const u of ranks(g, 'mughalhorse', 1, RAHIM.x - 1, RAHIM.y - 4, band(g, 7), 4)) u.centre = 1; for (const u of ranks(g, 'mughalbow', 1, RAHIM.x - 5, RAHIM.y + 1, band(g, 5), 3)) u.centre = 1;
         cheer(g, 0.4); say(g, 'The first light. There stands Rahim, and he has gathered men too.', true); ping(g, RAHIM); T.wait = g.time + 26;
       }
     } else {

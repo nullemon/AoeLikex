@@ -21,7 +21,7 @@ const post = (list, mark) => { for (const u of list) { Object.assign(u, mark); u
 const walker = (g, ways = 10) => (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 4)) && --ways >= 0) g.cmdMove([u], p.x, p.y, attack); };
 
 // What the Maharana has lost stays lost in every later battle.
-const SCARS = [{}, { atk: 0.72 }, { atk: 0.62, armor: 1 }], sangaNow = (n) => (n ? like('sanga', n, (d) => ({ atk: d.atk * SCARS[n].atk, armor: d.armor + (SCARS[n].armor || 0), name: 'Maharana Sanga', desc: n > 1 ? 'Maharana of Mewar. He has one eye, one arm and one good leg, and he sits upright in the saddle.' : 'Maharana of Mewar. His left arm is lost. He will not leave the field.' })) : UNITS.sanga);
+const SCARS = [{}, { atk: 0.72 }, { atk: 0.62, armor: 1 }], sangaNow = (n) => (n ? like('sanga', n, (d) => ({ atk: d.atk * SCARS[n].atk, armor: d.armor + (SCARS[n].armor || 0), face: 'sangascars', name: 'Maharana Sanga', desc: n > 1 ? 'Maharana of Mewar. He has one eye, one arm and one good leg, and he sits upright in the saddle.' : 'Maharana of Mewar. His left arm is lost. He will not leave the field.' })) : UNITS.sanga);
 
 // ================================================================ 1. Khatoli
 export const BANNER = spot(48, 84), IBRAHIM = spot(58.7, 17), AFGHANS = spot(58, 32);
@@ -250,7 +250,7 @@ export const gagron = {
 
     // once he stands alone, nobody goes for him by himself; whoever is still inside the ring strikes on
     const ring = own.filter((u) => u !== S && far(u, M) < RING), by = far(S, M) < RING; T.in = away ? ring.length : 0;
-    wear(S, away && far(S, M) < 9 ? like('sanga', 'mild', (d) => ({ atk: 0.01, armor: d.armor + 6, desc: 'Maharana of Mewar. He does not strike a king who can no longer fight.' })) : sangaNow(2));
+    wear(S, away && far(S, M) < 9 ? like('sanga', 'mild', (d) => ({ face: 'sangascars', atk: 0.01, armor: d.armor + 6, desc: 'Maharana of Mewar. He does not strike a king who can no longer fight.' })) : sangaNow(2));
     if (away) {
       for (const u of own) if (u.order && u.order.t === 'attack' && u.order.id === M.id && u !== S && (u.def.projectile || far(u, M) > RING)) { u.order = null; u.path = null; }
       if (by && !ring.length && !foes.some((f) => f !== M && far(f, M) < RING)) { T.yields += dt; if (T.yields >= YIELD) { T.won ||= g.time; } } else T.yields = Math.max(0, T.yields - dt);
