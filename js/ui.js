@@ -4,7 +4,7 @@ import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers } from './improve.js';
-import { barred } from './kingdoms.js';
+import { barred, taken } from './kingdoms.js';
 import { NAMES as TREE_NAMES } from './grove.js';
 import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
 import { find } from './campaigns.js';
@@ -120,7 +120,8 @@ export class UI {
     const app = this.app, g = app.game, inp = app.input;
     const sel = inp.selectedEnts();
     if (act === 'build') {
-      const age = g.players[0].age, miss = g.missing(0, costOf(arg, age));
+      const age = g.players[0].age, miss = g.missing(0, costOf(arg, age)), gone = barred(g, 0, arg);
+      if (gone) { this.toast(gone); app.audio.play('error'); return; }
       if (miss) { this.toast(this.lack(costOf(arg, age), nameOf(arg, age))); app.audio.play('error'); return; }
       inp.startPlacing(arg);
     } else if (act === 'train') {
@@ -296,7 +297,9 @@ export class UI {
       if (units.some((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) {
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
-          if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || barred(g, 0, t) || (t === 'market' && BUILDINGS.market.unseen)) continue;
+          if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (t === 'market' && BUILDINGS.market.unseen)) continue;
+          const gone = taken(g, 0, t); // it cannot be built now: the button says why
+          if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
           btn('build', t, Object.keys(cost).length > 2 ? broad(t, age) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);
         }
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
@@ -394,7 +397,7 @@ export class UI {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
         else if (d.sacred) html += stat('extra', 'Keep enemies away. It cannot be harmed.');
-        else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your own people' : 'Shut to you until it is broken');
+        else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your people' : 'Break it to get in');
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
         else if (d.pop && e.type !== 'town') html += stat('extra', `Room for ${g.houses(e)} people`);
