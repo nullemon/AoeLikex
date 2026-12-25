@@ -411,3 +411,46 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Kaushambi | kow-SHAAM-bee | kɔːʃˈɑːmbiː |  |
 | Nagasena | naa-guh-SAY-nuh | nɑːɡəsˈeːnə |  |
 | Prayagraj | pruh-YAAG-raaj | pɾəjˈɑːɡɾɑːʤ |  |
+| Krishnadevaraya | krish-nuh-day-vuh-RAA-yuh | kɾɪʃnədeːʋəɾˈɑːjə | कृष्णदेवराय |
+| Vijayanagara | vi-juh-yuh-NUH-guh-ruh | ʋɪʤəjənˈʌɡəɾə | विजयनगर; the south says every short a |
+| Timmarasu | tim-muh-RUH-soo | tɪmməɾˈʌsʊ | तिम्मरसु; not sure where the stress lies |
+| Bidar | BEE-dur | bˈiːdəɾ | बीदर |
+| Diwani | dee-WAA-nee | diːʋˈɑːniː | दीवानी; not sure, the place is not known today |
+| Kovilkonda | koh-vil-KON-daa | koːʋɪlkˈoɳɖɑː | कोविलकोंडा |
+| Yusuf | YOO-suf | jˈuːsʊf | यूसुफ़ |
+| Adil | AA-dil | ˈɑːdɪl | आदिल |
+| Bijapur’s | bee-JAA-poors | biːʤˈɑːpʊɾz | बीजापुर |
+| Odisha | oh-DI-shaa | oːɖˈɪʃɑː | ओडिशा |
+| Nuniz | noo-NEEZ | nuːnˈiːz | a Portuguese name, today Nunes; not sure how it was said then |
+| Portuguese | por-chuh-GEEZ | pˌɔːɹʧəɡˈiːz | the English word |
+| Krishna | KRISH-nuh | kɾˈɪʃnə | कृष्णा; here the river |
+| Hampi | HUM-pi | hˈʌmpɪ | हंपी |
+| Kondavidu | kon-duh-VEE-doo | koɳɖəʋˈiːɖʊ | कोंडवीडु |
+| Virabhadra | vee-ruh-BHUD-ruh | ʋiːɾəbʰˈʌdɾə | वीरभद्र |
+| Raichur | RAA-i-choor | ɾˈɑːɪʧuːɾ | रायचूर |
+| Ismail | is-maa-EEL | ɪsmɑːˈiːl | इस्माईल |
+| Hindus | HIN-dooz | hˈɪnduːz | हिंदू |
+| Muslims | MOOS-limz | mˈʊslɪmz | मुस्लिम; with s, not z |
+| Rajendra | raa-JAYN-druh | ɾɑːʤˈeːndɾə | राजेंद्र |
+| Rajendra’s | raa-JAYN-druz | ɾɑːʤˈeːndɾəz | राजेंद्र |
+| Chola | CHOH-luh | ʧˈoːlə | चोल; in Tamil the l is a sound of its own, between r and l |
+| Cholas | CHOH-luz | ʧˈoːləz | चोल |
+| Vengi | VAYN-gee | ʋˈeːŋɡiː | वेंगी |
+| Jayasimha | juh-yuh-SIM-huh | ʤəjəsˈɪmhə | जयसिंह |
+| Jayasimha’s | juh-yuh-SIM-huz | ʤəjəsˈɪmhəz | जयसिंह |
+| Araiyan Rajarajan | uh-RI-yun raa-juh-RAA-jun | əɾˈIjən ɾɑːʤəɾˈɑːʤən | अरैयन राजराजन; Tamil, not sure |
+| Rajaraja | raa-juh-RAA-juh | ɾɑːʤəɾˈɑːʤə | राजराज |
+| Narendra | nuh-RAYN-druh | nəɾˈeːndɾə | नरेंद्र |
+| Maski | MUS-kee | mˈʌskiː | मस्की |
+| Tungabhadra | toong-guh-BHUD-raa | tʊŋɡəbʰˈʌdɾɑː | तुंगभद्रा |
+| Ganges | GAN-jeez | ɡˈænʤiːz | the English word; in Hindi गंगा |
+| Mahipala | muh-hee-PAA-luh | məhiːpˈɑːlə | महीपाल |
+| Thiruvalangadu | ti-roo-vaa-lung-GAA-doo | tɪɾʊʋɑːləŋɡˈɑːɖʊ | तिरुवालंगाडु; Tamil, not sure |
+| Gangaikonda Cholapuram | gung-GI-kon-duh choh-luh-POO-rum | ɡəŋɡˈIkoɳɖə ʧoːləpˈʊɾəm | गंगैकोंड चोलपुरम |
+| Srivijaya | shree-vi-JUH-yuh | ʃɾiːʋɪʤˈʌjə | श्रीविजय; the Indian way; in Indonesia sree-wi-JAA-yaa |
+| Sangrama | sung-GRAA-muh | səŋɡɾˈɑːmə | संग्राम |
+| Sumatra | soo-MAA-truh | sʊmˈɑːtɾə | सुमात्रा |
+| Palembang | paa-lem-BAANG | pɑːlɛmbˈɑːŋ | पालेमबांग; not sure of the stress |
+| Barus | BAA-roos | bˈɑːɾʊs | बारुस; not sure |
+| Thanjavur | tun-JAA-voor | tənʤˈɑːʋuːɾ | तंजावुर |
+| Tamil | TUH-mil | tˈʌmɪl | तमिल |
