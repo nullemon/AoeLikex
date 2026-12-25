@@ -464,3 +464,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:0
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr5_truth_2
