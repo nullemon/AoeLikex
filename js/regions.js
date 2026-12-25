@@ -3,6 +3,7 @@
 // What is known, squeezed and guessed: docs/places/regions.md. How a town is laid out: js/towns.js.
 import { GROUND } from './lands/regions.js';
 import { relief, round } from './lands.js';
+import { boast } from './kingdoms.js';
 import { mulberry32, shape, T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 import { Town, sightsOf } from './towns.js';
 
@@ -66,7 +67,7 @@ export const LINES = {
   odisha: 'The eastern coast: hills, a river and the sea', tungabhadra: 'The Tungabhadra: granite hills and few trees',
 };
 // The words for the sheet: a heading and a sentence.
-export const taleOf = (key, age) => { const [head, text, you, foe] = REGIONS[key].tale[age]; return [head, `${text} You play <b>${you}</b>, against <b>${foe}</b>.`]; };
+export const taleOf = (key, age) => { const [head, text, you, foe] = REGIONS[key].tale[age]; return [head, `${text} You play <b>${you}</b>, against <b>${foe}</b>.${boast(you)}`]; };
 export const NAMES = Object.keys(REGIONS);
 export const regionOf = (seed) => NAMES[(Math.imul(seed | 0, 2654435761) >>> 8) % NAMES.length];
 

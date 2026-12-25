@@ -60,6 +60,7 @@ export class Sprites {
   async load(onProgress) {
     this.man = await freshJson(BASE + 'manifest.json');
     UNITS.cannon.unseen = !this.man.units.cannon; // nobody trains one before its pictures are there
+    for (const k in UNITS) if (UNITS[k].own) UNITS[k].unseen = !this.man.units[k];
     // things of the battles whose own pictures are not there yet borrow a still one from the sights of the land
     const D = this.man.decor, still = (m) => ({ file: m.file, pixel: m.pixel, dirs: [0, 1, 2, 3, 4, 5, 6, 7], anims: { idle: [0, 1] }, frames: Array(8).fill([0, 0, m.w, m.h, m.ax, m.ay]), top: 40 });
     for (const k in UNITS) if (!this.man.units[k] && !this.man.units[UNITS[k].art] && D[UNITS[k].sight]) this.man.units[k] = still(D[UNITS[k].sight]);

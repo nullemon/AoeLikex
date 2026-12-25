@@ -14,6 +14,9 @@ export const IMPROVEMENTS = {
   stirrups: { name: 'Stirrups', short: 'Riders 15% harder', at: 'stable', age: 3, cost: { food: 200, iron: 125 }, time: 50, does: 'Horsemen strike 15% harder', desc: 'With his feet held, the rider puts his whole weight behind the blow.' },
   armour: { name: 'Elephant Armour', short: 'Elephants 15% tougher', at: 'elephantpen', age: 3, cost: { food: 250, iron: 150 }, time: 60, does: 'Elephants have 15% more health', desc: 'Plates on brow and trunk protect the elephants.' },
   carriage: { name: 'Stronger Cannon Wheels', short: 'Cannon 10% farther', at: 'elephantpen', age: 4, cost: { wood: 200, iron: 200 }, time: 60, does: 'Cannon shoot 10% farther', desc: 'Strong wheels and a strong frame keep the cannon steady.' },
+  // unseen: nobody can buy it before its pictures are there
+  beam: { name: 'Falling Beam', short: 'Gates strike back', at: 'gate_x', age: 2, unseen: true, cost: { food: 50, wood: 150 }, time: 40, does: 'A beam falls on enemies at your gates, then it must be raised again', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
+  waterengine: { name: 'Water Engine', short: 'Puts out fires', at: 'town', age: 2, unseen: true, cost: { wood: 150, iron: 75 }, time: 45, does: 'Fires in your buildings are put out when nobody attacks them', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
 };
 for (const k in IMPROVEMENTS) IMPROVEMENTS[k].pop = 0;
 
@@ -30,11 +33,28 @@ export function force(p, def) {
 export const health = (p, def) => ((foot(def) && has(p, 'coat')) || (def.cls === 'elephant' && has(p, 'armour')) ? 1.15 : 1);
 export const range = (p, def) => def.range * (def.cls === 'gun' && has(p, 'carriage') ? 1.1 : 1);
 
+// The beam over a gate: it falls on up to three enemies who stand at the gate, and is up again after a while (b.beamAt: when).
+export const BEAM = { hits: 3, force: 45, far: 1.6, rest: 40 };
+export function beam(game, b) {
+  if (!has(game.players[b.owner], 'beam') || game.time < (b.beamAt || 0)) return;
+  const under = []; game.forUnitsNear(b.x, b.y, BEAM.far + 1, (v) => { if (v.owner !== b.owner && v.owner >= 0 && !v.dead && !v.fled && Math.hypot(v.x - b.x, v.y - b.y) <= BEAM.far + v.def.radius) under.push(v); });
+  if (under.length < 2 && !(under.length && b.lastHit && game.time - b.lastHit < 4)) return; // not for one man who walks past
+  b.beamAt = game.time + BEAM.rest;
+  for (const v of under.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y) || p.id - q.id).slice(0, BEAM.hits)) game.damage({ atk: BEAM.force }, b.owner, b, v);
+  game.events.push({ type: 'beam', id: b.id, x: b.x, y: b.y });
+}
+// The water engine: ten seconds after the last blow the fire of a building goes out and the worst is mended. Flames show below 55 %, smoke below 70 %.
+export const WATER = { wait: 10, upTo: 0.72, pace: 0.012 };
+export function quench(game, b, dt) {
+  if (b.hp >= b.maxHp * WATER.upTo || b.def.line || !has(game.players[b.owner], 'waterengine') || game.time - (b.lastHit ?? -99) < WATER.wait) { b.wet = false; return; }
+  b.wet = true; b.hp = Math.min(b.maxHp * WATER.upTo, b.hp + b.maxHp * WATER.pace * dt);
+}
+
 // What building b offers now: not in a battle of the campaign, not twice, and not while it is being made somewhere.
 export function offers(game, b) {
   if (game.mission || !b.built) return [];
   const p = game.players[b.owner], under = (k) => game.ents.some((e) => e.kind === 'building' && e.owner === b.owner && !e.dead && e.queue.some((q) => q.type === k));
-  return Object.keys(IMPROVEMENTS).filter((k) => IMPROVEMENTS[k].at === b.type && IMPROVEMENTS[k].age <= p.age && !has(p, k) && !under(k));
+  return Object.keys(IMPROVEMENTS).filter((k) => !IMPROVEMENTS[k].unseen && (IMPROVEMENTS[k].at === b.type || (IMPROVEMENTS[k].at === 'gate_x' && b.def.door)) && IMPROVEMENTS[k].age <= p.age && !has(p, k) && !under(k));
 }
 // It is finished: from now on it holds for everybody of this side, also for those who are already there or stand inside a building.
 export function learn(game, owner, k) {
@@ -52,7 +72,7 @@ export function wish(game, blds, army, spare) {
   const n = {}; for (const u of army) { const c = u.def.projectile === 'arrow' ? 'archer' : u.def.cls; n[c] = (n[c] || 0) + 1; if (c !== u.def.cls) n[u.def.cls] = (n[u.def.cls] || 0) + 1; }
   const fields = blds.filter((b) => b.type === 'farm' && b.built).length; let best = null;
   for (const b of blds) if (b.built && !b.queue.length) for (const k of offers(game, b)) {
-    if (k === 'plough' ? fields < 3 : FOR[k] && (n[FOR[k][0]] || 0) < FOR[k][1]) continue;
+    if (k === 'beam' ? game.time < 700 : k === 'waterengine' ? !blds.some((e) => e.hp < e.maxHp * 0.7) : k === 'plough' ? fields < 3 : FOR[k] && (n[FOR[k][0]] || 0) < FOR[k][1]) continue;
     if (Object.entries(IMPROVEMENTS[k].cost).every(([r, c]) => spare(r) >= c)) { if (!best || IMPROVEMENTS[k].age < IMPROVEMENTS[best.k].age) best = { b, k }; }
   }
   return best;

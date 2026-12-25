@@ -7,6 +7,7 @@ import { AI } from './ai.js';
 import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
 import { AGES, PLAYERS, LANDS, REALMS, realmTale, costOf, wear } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
+import { boast } from './kingdoms.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
 import { Input } from './input.js';
@@ -310,7 +311,7 @@ const choice = (name, all, set) => {
 };
 choice('size', LANDS, (v) => { app.size = v; });
 choice('colour', [0, 1, 2, 3, 4, 5, 6, 7], (v) => { app.cloth = v; if (!app.game) app.dress(v); });
-const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = app.lot.place ? taleOf(app.lot.place, app.startAge) : realmTale(app.startAge); };
+const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = app.lot.place ? taleOf(app.lot.place, app.startAge) : realmTale(app.startAge, boast); };
 app.draw(); app.tale = tale; tale();
 for (const b of document.querySelectorAll('[data-age]')) { // open match: the age both kingdoms start in
   b.addEventListener('click', () => {
