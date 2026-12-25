@@ -835,7 +835,7 @@ export const UNITS = {
     desc: 'A poet whose verses are still sung, and a dangerous soldier.',
   },
   akbar: {
-    name: 'Akbar', art: 'ghuridlancer', hp: 800, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 9, pop: 1, hero: true, flees: 0.35,
+    name: 'Padshah Akbar', art: 'ghuridlancer', hp: 800, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 9, pop: 1, hero: true, flees: 0.35,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'Emperor since he was thirteen, now twenty-six years old. He likes to aim the guns himself.',
   },
