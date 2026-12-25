@@ -297,9 +297,14 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_story_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:7
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_truth_3
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:5
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr5_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr5_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr6_truth_3
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:1
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:7
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:5
