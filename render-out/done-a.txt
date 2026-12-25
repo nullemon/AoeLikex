@@ -170,3 +170,4 @@ mkdir -p render-out/story4 && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/b
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:3
