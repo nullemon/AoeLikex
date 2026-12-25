@@ -107,7 +107,7 @@
           <dt>Wheel; W A S D or screen edge</dt><dd>zoom; look around</dd>
           <dt>Click twice</dt><dd>select all of a kind</dd>
           <dt>Shift</dt><dd>add to the chosen; build one after another; train five; go by several points</dd>
-          <dt>Q, X</dt><dd>attack-move, stop</dd>
+          <dt>Q, X</dt><dd>attack-move (all keep together), stop</dd>
           <dt>H, full stop, comma</dt><dd>Royal Hall, next idle villager, all soldiers</dd>
           <dt>Space</dt><dd>go to the chosen, or to the last alarm</dd>
           <dt>Other letters</dt><dd>build and train: point at a button to see its key</dd>
@@ -181,20 +181,36 @@
 // After an update nobody may be left with half of the old game and half of the new one. The server need not say how long a copy may be kept, so
 // before the game begins the browser asks for every script whether its copy is still good (a few bytes each). Nothing has to be listed or
 // numbered: the scripts are found by following their imports. When this page itself or its style sheet has changed, it is loaded once more.
+// A line that says nothing for 8 seconds keeps nobody out: the game begins with what there is. Should an answer that comes later show that old and
+// new were mixed, the page is loaded once more, unless a match is being played.
 (() => {
+  const KEPT = 'age-of-india-scripts', sign = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h, 31) + s.charCodeAt(i) | 0; return s.length + '.' + h; };
+  let known = {}; try { known = JSON.parse(localStorage.getItem(KEPT)) || {}; } catch (e) { /* storage unavailable */ } // each script as it was at the last visit
   const asked = new Set(), text = (u, cache) => fetch(u, { cache }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(u))));
+  let begun = false, checked = false, mixed = false, quiet = 0;
+  const main = new URL('js/main.js', document.baseURI).href;
+  const begin = () => { if (begun) return; begun = true; clearTimeout(quiet); const s = document.createElement('script'); s.type = 'module'; s.src = main; document.body.append(s); };
+  const heard = () => { if (begun) return; clearTimeout(quiet); quiet = setTimeout(begin, 8000); };
+  const again = () => { // false when it was done a moment ago, or there is a match to lose
+    try { if ((window.app && window.app.game) || Date.now() - sessionStorage.getItem('age-of-india-reload') < 60000) return false; sessionStorage.setItem('age-of-india-reload', Date.now()); } catch (e) { return false; }
+    location.reload(); return true;
+  };
   const follow = window.freshScript = (u) => {
     if (asked.has(u)) return Promise.resolve(); // scripts may import each other: never wait for one that is on its way
-    asked.add(u); return text(u, 'no-cache').then((s) => Promise.all([...s.matchAll(/^\s*(?:import|export|\})[^'"\n]*['"](\.{1,2}\/[^'"]+)['"]/gm)].map((m) => follow(new URL(m[1], u).href))));
+    asked.add(u);
+    return text(u, 'no-cache').then((s) => {
+      heard(); const now = sign(s); if (begun && !checked && known[u] && known[u] !== now) mixed = true;
+      known[u] = now;
+      return Promise.all([...s.matchAll(/^\s*(?:import|export|\})[^'"\n]*['"](\.{1,2}\/[^'"]+)['"]/gm)].map((m) => follow(new URL(m[1], u).href)));
+    });
   };
-  const changed = async (u) => { const old = await text(u, 'force-cache'); return old !== await text(u, 'no-cache'); };
-  const page = location.href.split('#')[0], base = document.baseURI, main = new URL('js/main.js', base).href;
-  let begun = false; const begin = () => { if (begun) return; begun = true; const s = document.createElement('script'); s.type = 'module'; s.src = main; document.body.append(s); };
-  setTimeout(begin, 8000); // a slow line must not keep anybody out
-  Promise.all([Promise.all([page, new URL('css/game.css', base).href].map(changed)), follow(main)]).then(([was]) => {
-    let last = 0; try { last = +sessionStorage.getItem('age-of-india-reload'); } catch (e) { last = Date.now(); }
-    if (!begun && was.includes(true) && Date.now() - last > 60000) { sessionStorage.setItem('age-of-india-reload', Date.now()); location.reload(); } else begin();
-  }).catch(begin); // no connection: what the browser has is all there is
+  const changed = async (u) => { try { const old = await text(u, 'force-cache'); return old !== await text(u, 'no-cache'); } catch (e) { return false; } };
+  window.addEventListener('error', (e) => { if (/\b(import|export)\b/.test(e.message)) { mixed = true; if (checked) again(); } }); // a script asks another for something it does not have
+  heard();
+  Promise.all([Promise.all([location.href.split('#')[0], new URL('css/game.css', document.baseURI).href].map(changed)), follow(main)]).then(([was]) => {
+    checked = true; try { localStorage.setItem(KEPT, JSON.stringify(known)); } catch (e) { /* storage unavailable or full */ }
+    if (!(was.includes(true) || mixed) || !again()) begin();
+  }, begin); // no connection: what the browser has is all there is
 })();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="poster" color-interpolation-filters="sRGB"><feComponentTransfer>

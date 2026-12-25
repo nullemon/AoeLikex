@@ -274,7 +274,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
   .toast, #hint, #tasks, .letter { border-width: 8px; border-image-width: 9px; } .toast { font-size: 13px; line-height: 15px; }
   #tasks { left: 4px; padding: 0 2px; font-size: 13px; line-height: 16px; max-width: 176px; } #tasks b { font-size: 18px; line-height: 19px; }
   #hint { bottom: calc(var(--hud-h) + 5px); font-size: 13px; line-height: 16px; padding: 1px 5px; }
-  .quick { border-width: 5px; border-image: var(--tile) 14 / 5px stretch; } .quick span { left: -3px; right: -3px; bottom: -4px; font-size: 11.5px; line-height: 10px; } .quick b { right: -4px; top: -4px; min-width: 18px; height: 17px; line-height: 7px; } .quick.on { border-image-source: var(--tile-on); }
+  .quick { border-width: 5px; border-image: var(--tile) 14 / 5px stretch; } .quick span { left: -3px; right: -3px; bottom: -4px; font-size: 11.5px; line-height: 10px; } .quick b { right: -4px; top: -4px; min-width: 18px; height: 17px; line-height: 7px; } .quick.on { border-image-source: var(--tile-on); } .quick#btn-box > img { height: calc(100% - 7px); }
   #top { background-image: var(--lintels); } #goods, #top .clock, #btn-menu { background-image: var(--lintelps); } #goods::after, #top .clock::before { background-image: var(--joints); width: 11px; } .res::before { background-image: var(--rings); }
   #panel::before { background-image: var(--cornices); }
   /* a slim bar: shortcuts and commands; the map is a stone of its own in the corner */
@@ -292,10 +292,10 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
 }
 /* upright */
 @media (max-width: 560px) {
-  :root { --hud-h: 95px; }
+  :root { --hud-h: 97px; }
   #goods { flex: 1; min-width: 0; padding: 0 3px; justify-content: space-between; } #goods::after, #top .clock, #top .spacer { display: none; } .res { width: auto; flex: 1; padding-left: 25px; } .res::before { width: 26px; height: 26px; top: 1px; } .res img { width: 19px; height: 19px; left: 3.5px; top: 4.5px; } .res b { font-size: 14px; padding: 0; margin-right: 1px; border-width: 4px 3px; }
   #btn-menu { padding: 2px 3px 7px 1px; } .face { font-size: 14px; padding: 0 1px; }
-  #panel { grid-template-columns: 88px minmax(0, 1fr) 128px; gap: 0 8px; } #quick { grid-auto-rows: 43px; margin-left: 1px; } #cmds { grid-template-rows: 43px 43px; grid-auto-columns: 43px; } .queue { grid-template-rows: 43px 43px; grid-auto-columns: 42px; }
+  #panel { grid-template-columns: 91px minmax(0, 1fr) 128px; gap: 0 8px; } #quick { grid-auto-rows: 44px; margin-left: 1px; } #cmds { grid-template-rows: 44px 44px; grid-auto-columns: 44px; } .queue { grid-template-rows: 43px 43px; grid-auto-columns: 42px; }
   #toasts { top: 36px; max-width: 94vw; } #hud:has(#tasks:not([hidden])) #toasts { top: 36px; left: auto; right: 4px; transform: none; max-width: 194px; }
   #screen-start { --beam: 46px; --post: 26px; }
   .lintel { top: 4px; } .lintel::after { height: 30px; background-size: 68px 30px; }
@@ -360,3 +360,13 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
 @media (max-height: 480px) { /* a phone on its side: the pause menu in three columns, so that all of it fits */
   #screen-menu .stack { grid-template-columns: 1fr 1fr 1fr; } #screen-menu .stack .plain:last-child:nth-child(even) { grid-column: auto; }
 }
+/* a low window: the story of the match is read whole, the rest stands a little closer */
+@media (min-width: 561px) and (min-height: 521px) and (max-height: 680px) {
+  .ages .cmd { height: 94px; } #btn-start { height: 56px; font-size: 27px; } .foes button { height: 48px; } .order { gap: 5px; }
+  .order .tale { font-size: 15px; line-height: 19px; } .order .tale .when { margin-bottom: 1px; }
+}
+@media (min-width: 861px) and (min-height: 521px) and (max-height: 680px) { .letter { max-width: 780px; } } /* wider, so that the buttons under the true story stay in sight */
+@media (min-width: 561px) and (max-width: 900px) and (min-height: 521px) { .battle b { font-size: 17px; line-height: 19px; } .battle span { font-size: 13px; line-height: 15px; } }
+img[data-pic]:not([src]), img[data-pic][src=""] { visibility: hidden; } /* a face that is still being fetched */
+/* the small button under a text that is read aloud (js/story.js, tell) */
+.teller { align-self: center; display: block; margin: 0 auto 10px; min-height: 44px; padding: 0 14px; font-size: 15px; flex: none; }
