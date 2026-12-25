@@ -405,3 +405,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:7
