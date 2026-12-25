@@ -310,3 +310,4 @@ mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:7
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:4
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:2
+TILE=3x2:0 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
