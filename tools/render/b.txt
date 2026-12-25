@@ -547,11 +547,18 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amb
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:4
+mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:5
-mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_story_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_story_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_story_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_story_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_4
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_1
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:7
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:2
