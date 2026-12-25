@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/saraighat.json`. Sketch plan with north, scale and tile numbers: [saraighat.jpg](saraighat.jpg) (left: the measured ground; right: the land of the game).
 
-North is 15 degrees to the right of up, so that the river lies from left to right. One tile is about 106 m. The Mughal ships come from the left (west, downstream), the Ahom boats have Guwahati and the open river at their back on the right.
+North is 15 degrees to the right of up, so that the river lies from left to right. One tile is about 82 m. The Mughal ships come from the left (west, downstream), the Ahom boats have Guwahati and the open river at their back on the right.
 
 ## Sources
 - [S. K. Bhuyan, Lachit Barphukan and His Times](https://archive.org/download/in.ernet.dli.2015.528968/2015.528968.lachit-barphukan_djvu.txt) (1947): read, the lines of defence of 1669 with every commander and his stretch, the breach at Andharubali, the battle, the "regular triangle" on the water. He follows the Assamese chronicles, the Buranjis.
@@ -15,22 +15,22 @@ North is 15 degrees to the right of up, so that the river lies from left to righ
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Itakhuli | 26.1872, 91.7412 | 59, 23 | Sukreswar hill, temple on the map 26.1878, 91.7411; the tile lies 70 m inland |
-| Gatehouse | 26.1845, 91.7383 | 58, 27 | **guessed**: at the foot of Itakhuli, where Bhuyan puts the headquarters |
-| Andharubali | 26.1752, 91.7265 | 53, 41 | sandbank between Itakhuli and the foot of Kamakhya (Bhuyan); the sand is there on the photograph |
-| Amrajuri | 26.1705, 91.7150 | 46, 51 | landing at the foot of Kamakhya hill (Bhuyan); exact point guessed |
-| Kamakhya | 26.1664, 91.7055 | 41, 59 | temple, OpenStreetMap |
-| Aswakranta | 26.1895, 91.7218 | 42, 30 | temple on the map 26.1869, 91.7240; the tile lies 350 m north-west, on firm ground |
-| Juria | 26.1845, 91.7010 | 27, 45 | on the north bank west of Aswakranta after Bhuyan; exact place **guessed** |
-| Sarai | 26.1870, 91.6730 | 3, 56 | village of Amingaon (Bhuyan); today's place |
-| Lathia | 26.1950, 91.6905 | 13, 40 | camp of the prime minister. **Guessed**: the only hill between Sarai and Aswakranta that fits the order of the list |
-| Pandu | 26.1690, 91.6830 | 21, 67 | today's Pandu, moved to the bank |
-| Umananda | 26.1958, 91.7455 | 58, 13 | island, OpenStreetMap 26.1965, 91.7450; the tile lies 90 m south |
-| Latasil | 26.1935, 91.7530 | 65, 12 | today's quarter on the bank |
-| Duargarila | 26.1612, 91.7109 | 48, 61 | rock inscription at the pass between the two hills, Wikidata |
-| Rangmahal | 26.2163, 91.7367 | 40, -1 | rampart, position from the record sheet |
-| Kanai Barasi | 26.2102, 91.7423 | 48, 2 | boulder with inscriptions, record sheet and Wikidata |
-| Shahburuz | 26.2085, 91.7480 | 53, 1 | Manikarneswar hill (Bhuyan), Wikidata 26.2071, 91.7480; the tile lies 150 m north |
+| Itakhuli | 26.1872, 91.7412 | 84, 38 | Sukreswar hill, temple on the map 26.1878, 91.7411; the tile lies 70 m inland |
+| Gatehouse | 26.1845, 91.7383 | 83, 43 | **guessed**: at the foot of Itakhuli, where Bhuyan puts the headquarters |
+| Andharubali | 26.1752, 91.7265 | 77, 61 | sandbank between Itakhuli and the foot of Kamakhya (Bhuyan); the sand is there on the photograph |
+| Amrajuri | 26.1705, 91.7150 | 68, 74 | landing at the foot of Kamakhya hill (Bhuyan); exact point guessed |
+| Kamakhya | 26.1664, 91.7055 | 61, 85 | temple, OpenStreetMap |
+| Aswakranta | 26.1895, 91.7218 | 62, 48 | temple on the map 26.1869, 91.7240; the tile lies 350 m north-west, on firm ground |
+| Juria | 26.1845, 91.7010 | 44, 66 | on the north bank west of Aswakranta after Bhuyan; exact place **guessed** |
+| Sarai | 26.1870, 91.6730 | 13, 80 | village of Amingaon (Bhuyan); today's place |
+| Lathia | 26.1950, 91.6905 | 26, 60 | camp of the prime minister. **Guessed**: the only hill between Sarai and Aswakranta that fits the order of the list |
+| Pandu | 26.1690, 91.6830 | 35, 95 | today's Pandu, moved to the bank |
+| Umananda | 26.1958, 91.7455 | 83, 26 | island, OpenStreetMap 26.1965, 91.7450; the tile lies 90 m south |
+| Latasil | 26.1935, 91.7530 | 93, 24 | today's quarter on the bank |
+| Duargarila | 26.1612, 91.7109 | 70, 87 | rock inscription at the pass between the two hills, Wikidata |
+| Rangmahal | 26.2163, 91.7367 | 60, 7 | rampart, position from the record sheet |
+| Kanai Barasi | 26.2102, 91.7423 | 70, 11 | boulder with inscriptions, record sheet and Wikidata |
+| Shahburuz | 26.2085, 91.7480 | 77, 9 | Manikarneswar hill (Bhuyan), Wikidata 26.2071, 91.7480; the tile lies 150 m north |
 
 ## Real
 The river between its rocks, about 1 km wide at Pandu and 1.2 to 1.4 km in the triangle Amrajuri, Itakhuli, Aswakranta, where the battle was fought. Nilachal with Kamakhya, the pass of Duargarila behind it, the hills of Fatasil and of Agyathuri, the rock of Umananda. The sandbank of Andharubali. The bed is held by rock on both sides and cannot have moved much here; west of Pandu and east of Umananda it can and does.
@@ -40,7 +40,7 @@ Nothing is squeezed. Umananda is about 200 m long and here a little longer, beca
 
 ## Guessed
 - How far the sand reached in March 1671. The river is low then. We took the sand of today's dry season.
-- **The bridge of boats** at the right edge (x 56 to 69, y -3 to 10). The chronicles say that the Ahoms laid boat to boat across the whole river during the battle; where, nobody says. We put it upstream, behind the fight, so that the water from the left edge to the bridge is open. In the ground it is a ford two to three tiles wide, the only way from bank to bank. If the mission wants open water, take the river "bridge of boats" out of the recipe; then the banks are parted and the test of the land will say so.
+- **The bridge of boats** at the right edge (x 81 to 98, y 5 to 21). The chronicles say that the Ahoms laid boat to boat across the whole river during the battle; where, nobody says. We put it upstream, behind the fight, so that the water from the left edge to the bridge is open. In the ground it is a ford two to three tiles wide, the only way from bank to bank. If the mission wants open water, take the river "bridge of boats" out of the recipe; then the banks are parted and the test of the land will say so.
 - Fields, groves and the roads.
 
 ## Where sources differ
@@ -58,21 +58,21 @@ Trees, wells, fields, animals.
 ## To build
 | What | Tiles | Note |
 |---|---|---|
-| Barphukan's headquarters | 59, 25 to 65, 30 | bamboo and thatch houses, an archery store, a stable. "No masonry buildings" except temples and the palace gates (Fathiyah in Gait) |
-| Gatehouse | 58, 27 | wooden gate tower with steps to the river, big enough for a bed. Known that it existed; the look is ours |
-| Steps and Lachit's boat, with six more | water at 54, 24 | seven boats in all (Bhuyan) |
-| Bank of earth on the strand | from 58, 29 by 56, 35, 54, 41, 50, 47 to 47, 52 | earth about 1 tile wide with a bamboo fence. The breach: 53, 41 to 51, 45, closed just before the battle |
-| Bastions with cannon | 57, 32, 52, 46, 46, 52 | guns stood on bastions at intervals; number guessed |
-| Pass of Duargarila | bank with a gate 47, 60 to 49, 63 | a rock inscription marks the place |
-| Town of Guwahati | round 64, 28 | about 16 houses. No number is known; it is what fits the open ground |
-| Amrajuri landing | 46, 50 | the Ahom boats fall back to it first |
-| Aswakranta camp | 42, 30 | about 10 boats on the water at 44, 32, a few tents of leaf and bamboo |
-| Lathia fort | round 14, 42 | the prime minister Atan Burhagohain; bank and fence |
-| Rampart of the north | from 40, -1 to 48, 2 and west from 40, -1 to 27, 7 | Rangmahal garh, 4 km long, east to west by the record sheet; only its middle was measured |
-| Sarai fort | round 3, 56 | bank and wet ditch |
-| Mughal ships | enter at the left edge, water at -4, 71 to 2, 77 | large ships (ghrab: about 14 guns, 50 to 60 men), each towed by four rowing boats |
+| Barphukan's headquarters | 85, 41 to 92, 47 | bamboo and thatch houses, an archery store, a stable. "No masonry buildings" except temples and the palace gates (Fathiyah in Gait) |
+| Gatehouse | 83, 43 | wooden gate tower with steps to the river, big enough for a bed. Known that it existed; the look is ours |
+| Steps and Lachit's boat, with six more | water at 78, 39 | seven boats in all (Bhuyan) |
+| Bank of earth on the strand | from 83, 46 by 81, 54, 78, 61, 73, 69 to 69, 76 | earth about 1 tile wide with a bamboo fence. The breach: 77, 61 to 74, 67, closed just before the battle |
+| Bastions with cannon | 82, 50, 76, 68, 68, 76 | guns stood on bastions at intervals; number guessed |
+| Pass of Duargarila | bank with a gate 69, 86 to 72, 90 | a rock inscription marks the place |
+| Town of Guwahati | round 91, 45 | about 16 houses. No number is known; it is what fits the open ground |
+| Amrajuri landing | 68, 73 | the Ahom boats fall back to it first |
+| Aswakranta camp | 63, 47 | about 10 boats on the water at 65, 50, a few tents of leaf and bamboo |
+| Lathia fort | round 27, 63 | the prime minister Atan Burhagohain; bank and fence |
+| Rampart of the north | from 60, 7 to 71, 11 and west from 60, 7 to 43, 18 | Rangmahal garh, 4 km long, east to west by the record sheet; only its middle was measured |
+| Sarai fort | round 12, 81 | bank and wet ditch |
+| Mughal ships | enter at the left edge, water at 3, 100 to 11, 108 | large ships (ghrab: about 14 guns, 50 to 60 men), each towed by four rowing boats |
 | Mughal horse in boats | with the ships | they aim for Andharubali |
-| Ahom boats | 24 to 30 at 42, 47, 45, 32, 60, 18 | the count is ours |
+| Ahom boats | 24 to 30 at 63, 69, 67, 50, 86, 32 | the count is ours |
 
 ## What may be fought over, and what not
-Fought over: the ships, the sand of Andharubali, the bank, the gatehouse. Never a target: the **Kamakhya temple** with its hill (41, 59; its present form is of the 16th century, a brick dome on an old stone base), **Umananda** (58, 13; we believe from memory that its temple was built in 1694, **not checked**; check it before drawing. Until then show trees and rock only), **Aswakranta** (42, 30), the boulder of **Kanai Barasi** (48, 2), the hill of **Itakhuli** as a holy place, the houses of the town.
+Fought over: the ships, the sand of Andharubali, the bank, the gatehouse. Never a target: the **Kamakhya temple** with its hill (61, 85; its present form is of the 16th century, a brick dome on an old stone base), **Umananda** (83, 25; we believe from memory that its temple was built in 1694, **not checked**; check it before drawing. Until then show trees and rock only), **Aswakranta** (63, 47), the boulder of **Kanai Barasi** (71, 11), the hill of **Itakhuli** as a holy place, the houses of the town.

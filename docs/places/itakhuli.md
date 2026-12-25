@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/itakhuli.json`. Sketch plan with north, scale and tile numbers: [itakhuli.jpg](itakhuli.jpg) (left: the measured ground; right: the land of the game).
 
-North is 38 degrees to the right of up, so that the river lies along the top, from right to left. One tile is about 54 m. The wider country is in [saraighat.md](saraighat.md).
+North is 38 degrees to the right of up, so that the river lies along the top, from right to left. One tile is about 42 m. The wider country is in [saraighat.md](saraighat.md).
 
 ## Sources
 - [S. K. Bhuyan, Lachit Barphukan and His Times](https://archive.org/download/in.ernet.dli.2015.528968/2015.528968.lachit-barphukan_djvu.txt) (1947): read, the recapture of Guwahati, pages 25 to 30. Itakhuli is "a small hill on the south bank", today's Sukreswar hill, from which one sees the river from Agyathuri to Kurua. The spies who poured water into the guns; the fleet that came too late; the two riders who crossed to Aswakranta.
@@ -16,16 +16,16 @@ North is 38 degrees to the right of up, so that the river lies along the top, fr
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Itakhuli | 26.1861, 91.7420 | 21, 20 | middle of the low hill, measured; Sukreswar temple on the map lies 200 m north-west |
-| Guns | 26.1843, 91.7404 | 18, 24 | **guessed**, on the side towards the river |
-| Umananda | 26.1966, 91.7451 | 24, -2 | island, OpenStreetMap |
-| Latasil | 26.1919, 91.7549 | 43, 5 | today's quarter; the old post is named after it |
-| Joiduar | 26.1860, 91.7537 | 42, 18 | gate named in the sources; place **guessed** |
-| Landing | 26.1757, 91.7334 | 8, 43 | **guessed**: where the flat bank begins, near Machkhowa |
-| Sarania camp | 26.1749, 91.7608 | 58, 39 | at the foot of Sarania hill; known for 1682, for 1667 our choice |
-| Dighali tank | 26.1876, 91.7511 | 37, 15 | OpenStreetMap |
-| Duargarila road | 26.1586, 91.7375 | 20, 77 | way to the pass by Kamakhya, direction measured |
-| Aswakranta | 26.1884, 91.7223 | -16, 20 | on the far bank, outside the reach of the game |
+| Itakhuli | 26.1861, 91.7420 | 35, 34 | middle of the low hill, measured; Sukreswar temple on the map lies 200 m north-west |
+| Guns | 26.1843, 91.7404 | 32, 40 | **guessed**, on the side towards the river |
+| Umananda | 26.1966, 91.7451 | 40, 6 | island, OpenStreetMap |
+| Latasil | 26.1919, 91.7549 | 64, 15 | today's quarter; the old post is named after it |
+| Joiduar | 26.1860, 91.7537 | 63, 32 | gate named in the sources; place **guessed** |
+| Landing | 26.1757, 91.7334 | 19, 64 | **guessed**: where the flat bank begins, near Machkhowa |
+| Sarania camp | 26.1749, 91.7608 | 84, 58 | at the foot of Sarania hill; known for 1682, for 1667 our choice |
+| Dighali tank | 26.1876, 91.7511 | 57, 28 | OpenStreetMap |
+| Duargarila road | 26.1586, 91.7375 | 34, 108 | way to the pass by Kamakhya, direction measured |
+| Aswakranta | 26.1884, 91.7223 | -12, 34 | on the far bank, outside the reach of the game |
 
 ## Real
 The low hill that pushes the bank out into the river, the width of the river, Umananda, the hills of Sarania, Fatasil and Kharghuli round the plain, the long tank.
@@ -50,21 +50,21 @@ Trees, animals, wells.
 ## To build
 | What | Tiles | Note |
 |---|---|---|
-| Wall | corners 19, 16; 25, 16; 25, 19; 28, 19; 28, 28; 16, 28; 16, 21; 19, 21 | in the recipe as `plan`. About 600 m across. Bank of earth with a brick or stone facing is not recorded; make it earth and timber |
-| Land gate | 28, 24, side east | the storm of the morning comes here |
-| South gate | 22, 28 | to the town |
-| West gate | 16, 25 | to the landing; the relief wants to come in here |
-| Ladders | wall between 28, 19 and 28, 23 | "scaled the walls by ladders" |
-| Guns | 18, 24; 17, 22; 20, 18; 23, 17; 26, 20 | five guns, three over the river. The number is ours |
-| Way for the night band | from Latasil along the bank 40, 2; 32, 8; 26, 14 | below the bank, out of sight |
-| Hall of the faujdar, store, stables | 22, 22; 25, 25; 19, 26 | the chronicle names elephants, horses, guns and money found there |
-| Barracks | 23, 26; 26, 22 | thatch |
-| Well | 21, 25 | guessed |
-| Town of Guwahati | south gate to 36, 36, and 30, 22, 22, 40 | about 18 houses of bamboo and thatch along the road |
-| Market | 27, 33 | guessed |
-| Ahom camp | 58, 39 | player's start; stockade |
-| Second Ahom camp | 43, 5 | Latasil, with six boats on the water at 38, 0 |
-| Relief fleet | from the left edge, water at -15, 57, to the landing 8, 43 | |
+| Wall | corners 33, 29; 41, 29; 41, 33; 45, 33; 45, 45; 29, 45; 29, 36; 33, 36 | in the recipe as `plan`. About 600 m across. Bank of earth with a brick or stone facing is not recorded; make it earth and timber |
+| Land gate | 45, 39, side east | the storm of the morning comes here |
+| South gate | 37, 45 | to the town |
+| West gate | 29, 41 | to the landing; the relief wants to come in here |
+| Ladders | wall between 45, 33 and 45, 38 | "scaled the walls by ladders" |
+| Guns | 32, 39; 30, 37; 34, 32; 38, 30; 42, 34 | five guns, three over the river. The number is ours |
+| Way for the night band | from Latasil along the bank 60, 11; 50, 19; 42, 27 | below the bank, out of sight |
+| Hall of the faujdar, store, stables | 37, 37; 41, 41; 33, 42 | the chronicle names elephants, horses, guns and money found there |
+| Barracks | 38, 42; 42, 37 | thatch |
+| Well | 36, 41 | guessed |
+| Town of Guwahati | south gate to 55, 55, and 47, 37, 37, 60 | about 18 houses of bamboo and thatch along the road |
+| Market | 43, 51 | guessed |
+| Ahom camp | 83, 59 | player's start; stockade |
+| Second Ahom camp | 64, 15 | Latasil, with six boats on the water at 58, 8 |
+| Relief fleet | from the left edge, water at -11, 82, to the landing 19, 64 | |
 
 ## What may be fought over, and what not
-Fought over: the wall, the gates, the guns, the landing. Never a target: the houses of the town, the tank, **Umananda** (24, -2; for its temple see saraighat.md), the top of **Itakhuli** where the later temple stands (leave a free grove at 20, 18). The people who gave up are led away, not killed, in the game; that most of the garrison died is told in the words after the battle.
+Fought over: the wall, the gates, the guns, the landing. Never a target: the houses of the town, the tank, **Umananda** (39, 6; for its temple see saraighat.md), the top of **Itakhuli** where the later temple stands (leave a free grove at 34, 32). The people who gave up are led away, not killed, in the game; that most of the garrison died is told in the words after the battle.

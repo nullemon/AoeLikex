@@ -13,7 +13,7 @@
  "slope": 4.5,
  "above": 32,
  "valley": 0.4,
- "pocket": 250,
+ "pocket": 418,
  "woods": "coast",
  "soil": [
   0.96,
@@ -71,9 +71,9 @@
    26.1945,
    91.6905
   ],
-  "North gap": "61, 21",
-  "Middle gap": "72.5, 33.5",
-  "River gap": "78, 42",
+  "North gap": "87.3, 35.6",
+  "Middle gap": "103.5, 49.6",
+  "River gap": "109.3, 62.8",
   "Kekuri": [
    26.199,
    91.6965
@@ -86,7 +86,7 @@
  "river": [
   {
    "name": "Brahmaputra",
-   "width": 13,
+   "width": 16.8,
    "bank": 1.6,
    "line": [
     [
@@ -184,7 +184,7 @@
      91.706
     ]
    ],
-   "clear": 5
+   "clear": 5.8
   },
   {
    "name": "to Kekuri",
@@ -206,29 +206,29 @@
     ],
     "Juria"
    ],
-   "clear": 4
+   "clear": 4.6
   }
  ],
  "town": [
   {
    "at": "Sarai",
-   "r": 4
+   "r": 5.2
   },
   {
    "at": "Agyathuri camp",
-   "r": 4
+   "r": 5.2
   },
   {
    "at": "Kekuri",
-   "r": 3.4
+   "r": 4.4
   },
   {
    "at": "Juria",
-   "r": 3.4
+   "r": 4.4
   },
   {
    "at": "River gap",
-   "r": 2.4
+   "r": 3.1
   }
  ],
  "field": [
@@ -305,7 +305,7 @@
      91.683
     ]
    ],
-   "width": 4
+   "width": 5.2
   },
   {
    "line": [
@@ -318,11 +318,25 @@
      91.649
     ]
    ],
-   "width": 6
+   "width": 7.8
   }
  ],
  "starts": [
   "Juria",
   "Agyathuri camp"
+ ],
+ "size": [
+  78,
+  90
+ ],
+ "open": [
+  {
+   "line": [
+    "98.5, 49.6",
+    "104, 49.6",
+    "107.5, 49"
+   ],
+   "width": 3
+  }
  ]
 }

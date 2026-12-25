@@ -71,7 +71,7 @@ def n4_street(res):
 
 def n4_table(res):
     """The board of a money changer with scales, seen close."""
-    z = 3.2; b = full(z, res, 42, 1.2, 4.7); s = 1 + z / D; b.form([(b.x0 + .02, 2.75 * s), (b.x1 - .02, 2.75 * s), (b.x1 - .02, b.y1 - .02), (b.x0 + .02, b.y1 - .02)], '#6e4028', .08, .05, .05, line=.014); [b.cut([(b.x0 + .05, (2.75 + .36 * k) * s), (b.x1 - .05, (2.75 + .36 * k) * s)], .016, .016, '#3a2014', sub=0) for k in range(1, 6)]
+    z = 3.2; b = full(z, res, 42, .1, 4.7); s = 1 + z / D; b.form([(b.x0 + .02, 2.75 * s), (b.x1 - .02, 2.75 * s), (b.x1 - .02, b.y1 - .02), (b.x0 + .02, b.y1 - .02)], '#6e4028', .08, .05, .05, line=.014); [b.cut([(b.x0 + .05, (2.75 + .36 * k) * s), (b.x1 - .05, (2.75 + .36 * k) * s)], .016, .016, '#3a2014', sub=0) for k in range(1, 6)]
     b.form([(b.x0 + .02, 2.62 * s), (b.x1 - .02, 2.62 * s), (b.x1 - .02, 2.86 * s), (b.x0 + .02, 2.86 * s)], '#a8302a', .10, .05, .14, line=.014); [b.blob(x * s, 2.74 * s, .06 * s, '#e0b04a', .05, z=.24, line=.006, gold=.6) for x in np.arange(-7.8, 8, .42)]
     X, Y = app(5.0, 2.70, z); b.cord([(X, Y), (X, Y - 2.0 * s)], .08 * s, '#b8862e', .10, z=.02, sub=0, gold=.6); b.cord([(X - .95 * s, Y - 1.80 * s), (X, Y - 1.96 * s), (X + .95 * s, Y - 1.92 * s)], .06 * s, '#d8a23a', .08, z=.05, sub=4, gold=.6); b.blob(X, Y - 2.0 * s, .11 * s, '#d8a23a', .10, z=.08, gold=.6); b.form([(X - .3 * s, Y), (X - .2 * s, Y - .12 * s), (X + .2 * s, Y - .12 * s), (X + .3 * s, Y)], '#b8862e', .12, .05, .26, gold=.6)
     for x0, y0 in ((-.95, 1.80), (.95, 1.92)):      # two pans on cords
@@ -133,7 +133,7 @@ SCENES = {
         light=dict(tint=(1., .60, .40), key=.95), cam=[[0, -.5, -.05, 0], [.55, 0, 0, .6], [1, .5, .05, 1.2]], dust=dict(n=50, y=[-1, 3.4], z=[1, 8], go=[-.06, -.02], r=.024, a=.5, c='#ffb880')),
     'tarain2_4': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **MARKET, clouds=((-4.0, -2.9, 2.4, .42, 6), (3.0, -3.05, 1.9, .34, 5)))), ('street', 7.6, n4_street), ('table', 3.2, n4_table), ('hand', 1.3, n4_hand), ('front', .3, n4_front)],
-        actors=[('buyer', 6.6, group(person('counsel', -.2, 2.12, 1.35, gear='minister', bow=8), person('waiting', 3.1, 2.14, 1.35, flip=True, kind='villagerw')))],
+        actors=[('buyer', 6.6, group(person('counsel', -5.0, 2.16, 1.50, gear='minister', bow=8), person('waiting', -2.9, 2.18, 1.45, flip=True, kind='villagerw')))],
         frames={}, move=dict(hand=dict(bob=[.035, .9])),
         cam=[[0, -.4, -.05, 0], [.5, 0, .05, .5], [1, .25, .15, 1.1]], dust=dict(n=34, y=[-2, 3], z=[1, 6], go=[.04, -.02], r=.020, a=.6, c='#fff0c4')),
 }

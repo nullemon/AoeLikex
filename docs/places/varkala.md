@@ -13,23 +13,23 @@ The land is turned so that the sea lies along the bottom of the screen: north po
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Stockade | 8.7461, 76.7097 | 46, 36 | on the hill of Varkala: named; the exact spot is **guessed** |
-| NorthGate | 8.7484, 76.7066 | 45, 41 | guessed, towards Edava |
-| SouthGate | 8.7441, 76.7139 | 46, 30 | guessed, towards Attingal |
-| Powder | 8.7430, 76.7109 | 49, 33 | guessed; the powder that blew up lay near Kollam |
-| Forward | 8.7616, 76.7034 | 31, 52 | guessed: an outer work |
-| Beach | 8.7434, 76.7001 | 54.5, 45.8 | measured, foot of the cliff |
-| Cliff | 8.7398, 76.7033 | 57, 40 | measured |
-| Papanasam | 8.7341, 76.7066 | 62, 33 | measured: the gap in the cliff |
-| Temple | 8.7319, 76.7100 | 62.7, 27.8 | OpenStreetMap: the Janardana temple |
-| Edava | 8.7637, 76.6980 | 31.5, 59.5 | OpenStreetMap; an English trading house stood at Edava |
-| DutchCamp | 8.7752, 76.7013 | 16, 62 | guessed; their camp lay at Paravur, farther north |
-| KollamCamp | 8.7751, 76.7217 | 5, 38 | guessed |
-| SouthRoad | 8.7275, 76.7299 | 57, 2 | measured; way to Attingal |
-| Riders | 8.7290, 76.7358 | 52, -4 | guessed: where the men from the south come in |
-| Ferry | 8.7571, 76.7243 | 25, 25 | measured; the crossing is guessed |
-| Backwater | 8.7815, 76.7060 | 6, 60 | measured: lake of Nadayara |
-| Village | 8.7319, 76.7150 | 60, 22 | guessed |
+| Stockade | 8.7461, 76.7097 | 68, 55 | on the hill of Varkala: named; the exact spot is **guessed** |
+| NorthGate | 8.7484, 76.7066 | 67, 61 | guessed, towards Edava |
+| SouthGate | 8.7441, 76.7139 | 68, 47 | guessed, towards Attingal |
+| Powder | 8.7430, 76.7109 | 72, 51 | guessed; the powder that blew up lay near Kollam |
+| Forward | 8.7616, 76.7034 | 48, 76 | guessed: an outer work |
+| Beach | 8.7434, 76.7001 | 78.5, 67.7 | measured, foot of the cliff |
+| Cliff | 8.7398, 76.7033 | 82, 60 | measured |
+| Papanasam | 8.7341, 76.7066 | 89, 51 | measured: the gap in the cliff |
+| Temple | 8.7319, 76.7100 | 89.6, 44.3 | OpenStreetMap: the Janardana temple |
+| Edava | 8.7637, 76.6980 | 49, 85.5 | OpenStreetMap; an English trading house stood at Edava |
+| DutchCamp | 8.7752, 76.7013 | 29, 89 | guessed; their camp lay at Paravur, farther north |
+| KollamCamp | 8.7751, 76.7217 | 15, 58 | guessed |
+| SouthRoad | 8.7275, 76.7299 | 82, 11 | measured; way to Attingal |
+| Riders | 8.7290, 76.7358 | 76, 3 | guessed: where the men from the south come in |
+| Ferry | 8.7571, 76.7243 | 41, 41 | measured; the crossing is guessed |
+| Backwater | 8.7815, 76.7060 | 16, 86 | measured: lake of Nadayara |
+| Village | 8.7319, 76.7150 | 86, 37 | guessed |
 
 ## Real
 The red cliff of 20 to 30 m straight above the beach, the gap at Papanasam, the high open ground behind it, the wet valley with rice fields that divides it from the hills inland, the backwater in the north. Hackert marched from the beach near Edava inland over flat land with palm and banana gardens, then over hills where the guns had to be carried on poles.
@@ -54,21 +54,21 @@ Trees, fields, animals.
 ## To build
 | What | Tiles | Note |
 |---|---|---|
-| Wall of the stockade, corner by corner | 39, 30; 52, 30; 52, 41; 39, 41 | coconut trunks with sand and stones, as Hackert saw it in the lines near Kollam; the southern corner nearly meets the cliff |
-| Bars before the wall | 37 to 38, 31 to 40; 40 to 51, 43 | sharpened beams, named near Kollam |
-| Gates | 45, 41 (north, side s); 46, 30 (south, side n) |  |
-| Guns | 39, 41; 42, 41; 48, 41; 39, 36; 52, 41; 39, 31 | six small ones, as the spy counted |
-| Powder store | 49, 33 | far from the northern wall |
-| King’s house and huts | 43 to 48, 33 to 37 | one tiled house, 8 huts of palm leaves |
-| Well | 44, 34 | guessed |
-| Horses | 50, 38 | 70 horsemen: Maravar and hired men, not Nairs |
-| Outer work | 31, 52 | a short bank with one gun |
-| Dutch camp | 16, 62 | tents and huts, 2 guns, carriers |
-| Camp of Kollam | 5, 38 | 20 huts |
-| Edava | 31, 59 | 8 houses and one white trading house, not a target |
-| Village | 60, 22 | 8 to 10 houses among palms |
+| Wall of the stockade, corner by corner | 59, 47; 76, 47; 76, 61; 59, 61 | coconut trunks with sand and stones, as Hackert saw it in the lines near Kollam; the southern corner nearly meets the cliff |
+| Bars before the wall | 56 to 58, 49 to 60; 60 to 74, 64 | sharpened beams, named near Kollam |
+| Gates | 67, 61 (north, side s); 68, 47 (south, side n) |  |
+| Guns | 59, 61; 63, 61; 71, 61; 59, 55; 76, 61; 59, 49 | six small ones, as the spy counted |
+| Powder store | 72, 51 | far from the northern wall |
+| King’s house and huts | 64 to 71, 51 to 56 | one tiled house, 8 huts of palm leaves |
+| Well | 65, 52 | guessed |
+| Horses | 73, 58 | 70 horsemen: Maravar and hired men, not Nairs |
+| Outer work | 49, 76 | a short bank with one gun |
+| Dutch camp | 29, 89 | tents and huts, 2 guns, carriers |
+| Camp of Kollam | 15, 58 | 20 huts |
+| Edava | 49, 85 | 8 houses and one white trading house, not a target |
+| Village | 86, 37 | 8 to 10 houses among palms |
 
 The number of houses is our choice.
 
 ## What may be fought over, and what not
-The stockade and the outer work. **The temple of Janardana at 62, 28 is never a target**, nor are its wall and tank. In truth the Dutch burnt houses and temples on the march of 3 January 1740 and helped to break the wall of the one on the hill, by their own diary; the game does not show it. Edava and the village are not targets.
+The stockade and the outer work. **The temple of Janardana at 89, 45 is never a target**, nor are its wall and tank. In truth the Dutch burnt houses and temples on the march of 3 January 1740 and helped to break the wall of the one on the hill, by their own diary; the game does not show it. Edava and the village are not targets.
