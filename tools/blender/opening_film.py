@@ -108,7 +108,14 @@ def look(at, to, roll=0.):
 
 
 # ------------------------------------------------------------------ the scene and its light
-def scene(sun=(-130., 9.), exposure=0., air=0., haze=1.):
+def thin_clouds(t, sky, bg, much, seed):
+    """High ice clouds, combed by the wind: they take the light of the low sun, so they are warmer and brighter than the sky behind them."""
+    m = Mat.__new__(Mat); m.N, m.L = t.nodes, t.links; d = m.node('TexCoord', out=0); x = m.node('SeparateXYZ', d).node.outputs; h = m.f('ADD', m.f('MAXIMUM', x[2], 0.), .10); p = m.node('CombineXYZ', m.f('DIVIDE', x[0], h), m.f('DIVIDE', x[1], h), seed); w = m.v('ADD', p, m.v('SCALE', m.node('TexNoise', out=1, Vector=p, Scale=.55, Detail=3), 1.1))
+    comb = m.noise(m.v('MULTIPLY', w, (.55, 2.6, 1.)), 1.5, 9, .66, .3); big = m.noise(p, .42, 3, .5); puff = m.noise(w, 2.3, 8, .62); c = m.f('MULTIPLY', m.map(m.f('ADD', m.f('MULTIPLY', comb, .7), m.f('MULTIPLY', puff, .3)), .44, .72, kind='SMOOTHSTEP'), m.map(big, .36, .62, kind='SMOOTHSTEP')); c = m.f('MULTIPLY', m.f('MULTIPLY', c, m.map(x[2], .0, .12, .25, 1.)), much)
+    lum = m.node('RGBToBW', sky.outputs[0]); lit = m.v('SCALE', (1.62, 1.30, 1.06), lum); m.L.new(m.mix(c, sky.outputs[0], lit), bg.inputs[0])
+
+
+def scene(sun=(-130., 9.), exposure=0., air=0., haze=1., clouds=0., cloudseed=3.):
     """An empty land under a real evening sky (sun: bearing and height in degrees; bearing 0 is +X, 90 is +Y)."""
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; c = s.cycles; s.render.engine = 'CYCLES'; c.samples = SAMPLES; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'ACCURATE'; c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 2; c.transmission_bounces = 3; c.transparent_max_bounces = 12; c.volume_bounces = 1; c.sample_clamp_indirect = 6; c.caustics_reflective = c.caustics_refractive = False
@@ -117,7 +124,7 @@ def scene(sun=(-130., 9.), exposure=0., air=0., haze=1.):
     w = bpy.data.worlds.new('sky'); s.world = w; w.use_nodes = True; t = w.node_tree; k = t.nodes.new('ShaderNodeTexSky'); k.sky_type = 'MULTIPLE_SCATTERING'; k.sun_disc = False; k.sun_elevation = R(sun[1]); k.sun_rotation = R(90 - sun[0]); k.altitude = 200
     for a, v in (('air_density', 1.), ('aerosol_density', haze), ('dust_density', haze), ('ozone_density', 1.)):
         if hasattr(k, a): setattr(k, a, v)
-    bg = next(n for n in t.nodes if n.type == 'BACKGROUND'); t.links.new(k.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .32
+    bg = next(n for n in t.nodes if n.type == 'BACKGROUND'); t.links.new(k.outputs[0], bg.inputs[0]); (thin_clouds(t, k, bg, clouds, cloudseed) if clouds else None); bg.inputs[1].default_value = .32
     l = bpy.data.lights.new('sun', 'SUN'); l.angle = R(.9); e = sun[1]; q = math.exp(-.22 / (math.sin(R(e)) + .05)); l.energy = 11.5 * q; l.color = (1, .50 + .42 * q, .20 + .62 * q); o = bpy.data.objects.new('sun', l); s.collection.objects.link(o); d = V3(math.cos(R(sun[0])) * math.cos(R(e)), math.sin(R(sun[0])) * math.cos(R(e)), math.sin(R(e))); rail(o, [look(d, (0, 0, 0))]); o.animation_data_clear()
     cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); s.collection.objects.link(co); s.camera = co; cam.clip_end = 6000; cam.sensor_width = 36; return s, co
 
@@ -325,22 +332,22 @@ class Grass:
 # ------------------------------------------------------------------ flags
 class Flag:
     """A flag of real cloth on its pole. long, high: metres; end: height of the loose end against the pole side; cut: depth of the notch; kg: weight of a square metre."""
-    def __init__(s, foot=(0, 0, 0), top=5.2, long=2.7, high=1.7, end=.42, cut=.30, kg=.21, wind=None, seed=1, nu=91, nv=57, stiff=1., lean=(0, 0)):
-        s.foot, s.top, s.wind, s.seed, s.nu, s.nv = np.array(foot, float), top, wind, seed, nu, nv; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij'); s.uv = np.stack([u.ravel(), v.ravel()], 1); half = high / 2 * (1 - (1 - end) * u); notch = cut * long * (1 - np.abs(2 * v - 1)) * u ** 3; s.rest = np.stack([u * long - notch, 0 * u, -high / 2 + (1 - 2 * v) * half], -1).reshape(-1, 3); s.long, s.high = long, high; s.lean = lean
+    def __init__(s, foot=(0, 0, 0), top=5.2, long=2.7, high=1.7, end=.42, cut=.30, kg=.21, wind=None, seed=1, nu=91, nv=57, stiff=1., lean=(0, 0), ties=5, slack=.055, live=1.):
+        s.live, s.slack = live, slack; s.foot, s.top, s.wind, s.seed, s.nu, s.nv = np.array(foot, float), top, wind, seed, nu, nv; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij'); s.uv = np.stack([u.ravel(), v.ravel()], 1); half = high / 2 * (1 - (1 - end) * u); notch = cut * long * (1 - np.abs(2 * v - 1)) * u ** 3; s.rest = np.stack([u * long - notch, 0 * u, -high / 2 + (1 - 2 * v) * half], -1).reshape(-1, 3); s.long, s.high = long, high; s.lean = lean
         c = s.c = OC.Cloth(s.rest, .01); a = np.zeros(c.n); I = c.sheet(nu, nv, 0., 2.2e-3, .55 / stiff); q = c.quads; A = np.linalg.norm(np.cross(s.rest[q[:, 2]] - s.rest[q[:, 0]], s.rest[q[:, 3]] - s.rest[q[:, 1]]), axis=1) / 2
         for k in range(4): a += np.bincount(q[:, k], A / 4, c.n)
-        hem = np.isin(np.arange(c.n), np.r_[I[:, 0], I[:, -1], I[-1]]); c.kg = a * kg * np.where(hem, 2.1, 1.); c.im = 1 / c.kg; s.pins = I[0]; c.pin(s.pins); an = I[0][np.tile(np.arange(nv), nu)]; c.leash(np.arange(c.n), an, 1.002); c.drag = .25; c.cd = 1.5; g = np.random.RandomState(seed); s.p = g.uniform(0, 6.28, 6); s.rec = []
+        hem = np.isin(np.arange(c.n), np.r_[I[:, 0], I[:, -1], I[-1]]); c.kg = a * kg * np.where(hem, 2.1, 1.); c.im = 1 / c.kg; s.pins = I[0][np.linspace(0, nv - 1, ties).round().astype(int)]; c.pin(s.pins); D = np.linalg.norm(s.rest[:, None] - s.rest[s.pins][None], axis=2); c.leash(np.arange(c.n), s.pins[D.argmin(1)], 1.004); c.drag = .25; c.cd = 1.5; g = np.random.RandomState(seed); s.p = g.uniform(0, 6.28, 6); s.rec = []
 
     def pole(s, t):
         """How far the top of the pole is bent aside by the wind, and the points at which the cloth is tied."""
         w = s.wind(s.foot[None] + [0, 0, s.top], t)[0]; d = V3(w[0], w[1], 0) * (.0050 + .0016 * math.sin(5.1 * t + s.p[0]) + .0010 * math.sin(8.3 * t + s.p[1])); return d + V3(s.lean[0], s.lean[1], 0)
-    def tie(s, t): d = s.pole(t); z = s.rest[s.pins][:, 2] + s.top - .12; q = (z / s.top)[:, None] ** 1.8; return s.foot + np.stack([0 * z, 0 * z, z], 1) + d * q
+    def tie(s, t): d = s.pole(t); z = s.rest[s.pins][:, 2]; z = z[0] + (z - z[0]) * (1 - s.slack) + s.top - .12; q = (z / s.top)[:, None] ** 1.8; return s.foot + np.stack([0 * z, 0 * z, z], 1) + d * q
 
     def air(s, P, t):
         """The stream behind a pole: it swings from side to side and rolls along the cloth, stronger towards the loose end."""
         w = s.wind(P, t); m = s.wind.mean * s.wind.swell(t); U = np.linalg.norm(m[:2]); e = m[:2] / U; r = np.clip((P[:, :2] - s.foot[:2]) @ e, 0, 9); z = P[:, 2]; a = 0
         for L, A, f, k in ((1.55, .34, .62, 2), (.92, .20, .70, 3), (2.6, .22, .55, 4)): a = a + A * np.sin(2 * math.pi * (r - f * U * t) / L + s.p[k] + .9 * np.sin(.8 * z + .37 * t * k))
-        a = a * U * np.clip(.25 + .85 * r / s.long, 0, 1.2); w = w.copy(); w[:, 0] -= e[1] * a; w[:, 1] += e[0] * a; return w
+        a = a * U * s.live * np.clip(.62 + .55 * r / s.long, 0, 1.2); w = w.copy(); w[:, 0] -= e[1] * a; w[:, 1] += e[0] * a; return w
 
     def run(s, n, warm=4., t0=0., sub=26):
         c = s.c; k0 = -int(warm * FPS); m = s.wind.mean[:2] / np.linalg.norm(s.wind.mean[:2]); T = s.tie(t0 + k0 / FPS); g = np.random.RandomState(s.seed); P = s.rest.copy(); P = np.stack([P[:, 0] * m[0], P[:, 0] * m[1], P[:, 2]], 1) * [.97, .97, 1]; P[:, 1] += .04 * np.sin(P[:, 0] * 4 + 2 * P[:, 2]); c.P = P + s.foot + [0, 0, s.top - .12]; c.P[s.pins] = T; c.goal = c.P.copy(); c.t = t0 + k0 / FPS
@@ -350,10 +357,16 @@ class Flag:
         return s.rec
 
 
-def sun_flag(path, uvshape, d=700, seed=2):
+def fog2(h, w, size, seed):
+    """Smooth random patches 0..1 over a picture of h by w points; size: points (down, across)."""
+    from scipy.ndimage import map_coordinates
+    a, b = (size, size) if np.isscalar(size) else size; L = np.random.RandomState(seed).rand(int(h / a) + 5, int(w / b) + 5).astype(np.float32); y, x = np.arange(h) / a + 1.5, np.arange(w) / b + 1.5; from scipy.ndimage import map_coordinates as mc; K = np.stack([mc(q, [y, np.zeros(h) + 0], order=3, mode='nearest') for q in L.T[:, :, None]], 1); return np.clip(np.stack([mc(q[:, None], [x, np.zeros(w)], order=3, mode='nearest') for q in K], 0) if w > 1 else K[:, 1:2], 0, 1).astype(np.float32)
+
+
+def sun_flag(path, uvshape, d=1500, seed=2):
     """Crimson cotton with a sun of ochre cloth sewn on, border and seams by hand, faded and frayed. Colours in <path>, in its fourth channel how many layers lie on each other."""
     from PIL import Image, ImageDraw, ImageFilter
-    L_, H_ = uvshape; g = random.Random(seed); w, h = int(L_ * d), int(H_ * d); im = Image.new('RGB', (w, h), '#8c1713'); th = Image.new('L', (w, h), 0); D, T = ImageDraw.Draw(im), ImageDraw.Draw(th); q = lambda p: [(x * d, y * d) for x, y in p]; j = lambda k: g.gauss(0, k)
+    L_, H_ = uvshape; g = random.Random(seed); w, h = int(L_ * d), int(H_ * d); im = Image.new('RGB', (w, h), '#8e2a20'); th = Image.new('L', (w, h), 0); D, T = ImageDraw.Draw(im), ImageDraw.Draw(th); q = lambda p: [(x * d, y * d) for x, y in p]; j = lambda k: g.gauss(0, k)
     def sew(P, c, layer=90, st='#d9b36a', step=.017):
         """A piece of cloth sewn on: shadow of its edge, the piece, running stitches just inside."""
         P = [(x + j(.0016), y + j(.0016)) for x, y in P]; D.polygon(q(P), fill=c); T.polygon(q(P), fill=layer); D.line(q(P + P[:1]), fill='#4a0f0b', width=max(1, int(.0028 * d))); cx, cy = np.mean(P, 0); run = 0
@@ -377,9 +390,12 @@ def sun_flag(path, uvshape, d=700, seed=2):
     sew([(cx + r * math.cos(a), cy + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)[:-1]], '#d39a36'); sew([(cx + r * .70 * math.cos(a), cy + r * .70 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 34)[:-1]], '#c4541e', 150)
     for k in range(8): a = k * math.pi / 4; sew([(cx + r * (.36 + .22 * math.cos(t)) * math.cos(a) - r * .10 * math.sin(t) * math.sin(a), cy + r * (.36 + .22 * math.cos(t)) * math.sin(a) + r * .10 * math.sin(t) * math.cos(a)) for t in np.linspace(0, 6.28, 14)[:-1]], '#e0b65c', 200)
     for px, py, a, bb in ((L_ * .70, H_ * .28, .085, .06), (L_ * .56, H_ * .80, .06, .075), (L_ * .84, H_ * .60, .05, .05)): sew([(px - a, py - bb), (px + a, py - bb * .9), (px + a * .95, py + bb), (px - a, py + bb * .92)], g.choice(('#7a1a14', '#a03420')), 150, '#3a0c08', .013)
-    im = im.filter(ImageFilter.GaussianBlur(.0009 * d)); a = np.asarray(im).astype(np.float32) / 255; Y, X = np.mgrid[0:h, 0:w].astype(np.float32) / d; p = np.stack([X, Y, 0 * X], -1); s1, s2, s3 = speck(p, 1.6), speck(p, 6.), speck(p, 55.); f = np.clip((s1 - .30) * 1.1 + .35 * X / L_, 0, .75)[..., None]; a = a * (1 - f * .5) + (a * .55 + .16) * f * .5; a *= (.84 + .22 * s2 + .14 * s3)[..., None]; st = np.clip(speck(p + [3, 1, 0], 2.7) * speck(p, 9.) * 3 - 1.15, 0, .55)[..., None]; a = a * (1 - st) + np.array((.33, .22, .13)) * st
+    im = im.filter(ImageFilter.GaussianBlur(.0009 * d)); a = np.asarray(im).astype(np.float32) / 255; Y, X = np.mgrid[0:h, 0:w].astype(np.float32) / d; s1, s2, s3, s4 = fog2(h, w, d / 1.3, 1), fog2(h, w, d / 6., 2), fog2(h, w, d / 55., 3), fog2(h, w, (d / 7.5, d / 2.2), 4); x = X / L_
+    # sun and years: pale towards the loose end and along the hems, dusty in the folds; by the pole the dirt of ropes and hands, with rain marks running down from the top
+    f = np.clip(.10 + .62 * x ** 1.5 + .42 * (s4 - .5) + .25 * (s1 - .5), 0, .78)[..., None]; grey = a.mean(2, keepdims=True); a = a * (1 - f) + (a * .62 + grey * .20 + np.array((.215, .150, .115))) * f; du = np.clip(.16 + .30 * x + .5 * (s1 - .5) + .35 * (s2 - .5), 0, .42)[..., None]; a = a * (1 - du) + np.array((.60, .47, .34)) * du
+    di = np.clip(np.exp(-X / .20) * (.55 + .7 * s2) + .30 * np.exp(-X / .55) * s4 + .28 * np.exp(-(H_ - Y) / .10) * s2, 0, .72)[..., None]; run_ = np.clip(fog2(h, w, (d / .8, d / 9.), 5) - .56, 0, 1)[..., None] * np.exp(-Y / .7)[..., None] * 1.3; di = np.clip(di + run_, 0, .75); a = a * (1 - di) + a * np.array((.42, .36, .30)) * di; a *= (.80 + .20 * s2 + .20 * s3)[..., None]
     # frayed end and a few small holes
-    t_ = np.asarray(th).astype(np.float32) / 255; al = np.ones((h, w), np.float32); al[(X > L_ - .012 - .030 * speck(p * [0, 1, 1], 30.) ** 2 * 2)] = 0
+    t_ = np.asarray(th).astype(np.float32) / 255; al = np.ones((h, w), np.float32); al[(X > L_ - .012 - .030 * fog2(h, 1, d / 30., 6) ** 2 * 2)] = 0
     for px, py, rr in ((L_ * .90, H_ * .30, .012), (L_ * .78, H_ * .72, .008), (L_ * .93, H_ * .66, .018), (L_ * .62, H_ * .45, .006)): al[np.hypot(X - px, (Y - py) * (1 + .6 * s2)) < rr * (.7 + .6 * s3)] = 0
     Image.fromarray(np.dstack([np.clip(a * 255, 0, 255), t_ * 255]).astype(np.uint8), 'RGBA').save(path); Image.fromarray((al * 255).astype(np.uint8)).save(path[:-4] + '_a.png'); return path
 
@@ -389,8 +405,8 @@ def flag_mat(path):
     import bpy
     n = Mat('flag'); u = n.attr('at'); r = n.attr('metre')
     def tex(f, data): t = n.N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f, check_existing=True); t.image.alpha_mode = 'CHANNEL_PACKED'; t.extension = 'EXTEND'; t.interpolation = 'Cubic'; n.L.new(u, t.inputs[0]); (setattr(t.image.colorspace_settings, 'name', 'Non-Color') if data else 0); return t.outputs
-    c, th = tex(path, False)[:2]; al = tex(path[:-4] + '_a.png', True)[0]; sx = n.node('SeparateXYZ', r); sy = sx.node.outputs[1]; wv = n.f('ADD', n.f('ABSOLUTE', n.f('SINE', n.f('MULTIPLY', sx, 1900.))), n.f('ABSOLUTE', n.f('SINE', n.f('MULTIPLY', sy, 1900.)))); slub = n.noise(n.v('MULTIPLY', r, (4., 160., 1.)), 1., 3); slub2 = n.noise(n.v('MULTIPLY', r, (160., 4., 1.)), 1., 3); sl = n.f('ADD', slub, slub2)
-    b = n.bump(n.f('ADD', n.f('MULTIPLY', wv, .00012), n.f('ADD', n.f('MULTIPLY', th, .0016), n.f('ADD', n.f('MULTIPLY', sl, .0006), n.f('MULTIPLY', n.noise(r, 14., 4), .004)))), 1., .8); c = n.v('SCALE', c, n.map(sl, .6, 1.4, .80, 1.14)); n.set(Base_Color=c, Roughness=.86, Normal=b, Sheen_Weight=.08, Specular_IOR_Level=.2)
+    c, th = tex(path, False)[:2]; al = tex(path[:-4] + '_a.png', True)[0]; sx = n.node('SeparateXYZ', r); sy = sx.node.outputs[1]; wv = n.f('ADD', n.f('ABSOLUTE', n.f('SINE', n.f('MULTIPLY', sx, 1900.))), n.f('ABSOLUTE', n.f('SINE', n.f('MULTIPLY', sy, 1900.)))); slub = n.noise(n.v('MULTIPLY', r, (7., 210., 1.)), 1., 3); slub2 = n.noise(n.v('MULTIPLY', r, (210., 7., 1.)), 1., 3); sl = n.f('ADD', slub, slub2)
+    b = n.bump(n.f('ADD', n.f('MULTIPLY', wv, .00012), n.f('ADD', n.f('MULTIPLY', th, .0024), n.f('ADD', n.f('MULTIPLY', sl, .0013), n.f('MULTIPLY', n.noise(r, 14., 4), .004)))), 1., .8); c = n.v('SCALE', c, n.map(sl, .7, 1.3, .66, 1.24)); n.set(Base_Color=c, Roughness=.86, Normal=b, Sheen_Weight=.08, Specular_IOR_Level=.2)
     tr = n.node('BsdfTranslucent', n.v('SCALE', c, n.map(th, 0, 1, 1.35, .28)), b); x = n.N.new('ShaderNodeMixShader'); x.inputs[0].default_value = .5; n.L.new(n.b.outputs[0], x.inputs[1]); n.L.new(tr, x.inputs[2]); y = n.N.new('ShaderNodeMixShader'); n.put(al, y.inputs[0]); n.L.new(n.node('BsdfTransparent'), y.inputs[1]); n.L.new(x.outputs[0], y.inputs[2]); n.L.new(y.outputs[0], n.o.inputs[0]); return n.m
 
 
@@ -416,7 +432,7 @@ class Banner:
     def stick(s, t): c = s.spine(t); P, F, _ = pipe(c, np.linspace(.034, .024, 40), 18); return P, F
     def knob(s, t):
         c = s.spine(t); d = c[-1] - c[-2]; d /= np.linalg.norm(d); h = np.array((0, .02, .035, .05, .075, .10, .125, .14, .155, .19, .25, .32, .40, .45)); r = np.array((.030, .034, .027, .030, .052, .058, .048, .026, .020, .040, .052, .036, .014, .002)); P, F, _ = pipe(c[-1] + h[:, None] * d, r, 28); return P, F
-    def cordmesh(s, C): c = spline(C, 3); r = np.full(len(c), .0065); r[-14:-9] = .014; r[-9:] = np.linspace(.010, .020, 9); P, F, _ = pipe(c, r, 8); return P, F
+    def cordmesh(s, C): c = spline(C, 3); r = np.full(len(c), .0065); r[-14:-9] = .014; r[-9:] = [.010, .015, .017, .018, .019, .020, .021, .016, .001]; P, F, _ = pipe(c, r, 8); return P, F
     def to(s, k): t = k / FPS; r = s.f.rec; s.o.to(s.cloth(r[k]), s.cloth(r[k + 1])); s.p.to(s.stick(t)[0], s.stick(t + 1 / FPS)[0]); s.q.to(s.knob(t)[0], s.knob(t + 1 / FPS)[0]); [m.to(s.cordmesh(s.crec[k][i])[0], s.cordmesh(s.crec[k + 1][i])[0]) for i, m in enumerate(s.cm)]
 
 
@@ -529,31 +545,58 @@ def bull_for(what):
     if what == 'elephant': return Bull(Walk(period=2., stride=1.88, t0=0.), .02, CAST, Dress(), OC.Wind((-1.3, .25, 0), .35, 2))
 
 
-def flag_for(): return Flag(wind=OC.Wind((6.2, 1.2, 0), .30, 3), seed=4)
+def flag_for(): return Flag(wind=OC.Wind((5.2, 1.0, 0), .36, 3), seed=4)
 
 
 def move_(what):
-    if what == 'flag': f = flag_for(); f.run(96, 3., sub=34); return pack('flag', dict(cloth=f.rec))
+    if what == 'flag': f = flag_for(); f.run(96, 3., sub=34); far = far_flags(); [q.run(96, 3., sub=20) for q in far]; return pack('flag', dict(cloth=f.rec, **{'far%d' % i: q.rec for i, q in enumerate(far)}))
     n = {'elephant': 96}[what]; b = bull_for(what); pack_bull(what, b.run(0, n + 1, FPS, warm=4.))
+
+
+def wall_far(y0=62., seed=3):
+    """Battlements of a hill fort far behind, out of focus in the evening haze: round towers, a wall with pointed merlons, weathered, no two alike."""
+    g = np.random.RandomState(seed); V, F = [], []; off = 0
+    def add(v, f): nonlocal off; V.append(v); F.append(f + off); off += len(v)
+    def merlon(x, y, z, w, h, turn):
+        a = np.array([(-.5, 0), (.5, 0), (.5, .52), (.40, .74), (.22, .90), (0, 1), (-.22, .90), (-.40, .74), (-.5, .52)]) * [w, h]; a = a + g.normal(size=a.shape) * .02; n = len(a); q = np.concatenate([np.c_[a[:, 0], np.full(n, e), a[:, 1]] for e in (-.28, .28)] + [[(0, -.28, h * .4), (0, .28, h * .4)]]); c, s_ = math.cos(turn), math.sin(turn); q = np.c_[q[:, 0] * c - q[:, 1] * s_ + x, q[:, 0] * s_ + q[:, 1] * c + y, q[:, 2] + z]; k = np.arange(n); m = (k + 1) % n; add(q, np.concatenate([np.stack([k, m, m + n, k + n], 1), np.stack([m, k, 0 * k + 2 * n, 0 * k + 2 * n], 1), np.stack([k + n, m + n, 0 * k + 2 * n + 1, 0 * k + 2 * n + 1], 1)]))
+    def tower(x, y, r, top):
+        z = np.array((-2, top - 3.4, top - 2.6, top - 2.4, top - 2.0, top - 1.9, top)); v, f, _ = pipe(np.c_[0 * z + x, 0 * z + y, z], np.array((1.16, 1.02, 1.0, 1.07, 1.07, 1.01, 1.0)) * r, 40); add(v, f); n = int(2 * math.pi * r / 1.35)
+        for i in range(n): a = 2 * math.pi * i / n; merlon(x + r * .96 * math.cos(a), y + r * .96 * math.sin(a), top - .05, .98, 1.25 * g.uniform(.9, 1.05) * (.45 if g.rand() < .08 else 1), a + math.pi / 2)
+    def wall(x0, x1, y0_, y1_, t0, t1):
+        n = int(abs(x1 - x0) / 1.4); a = math.atan2(y1_ - y0_, x1 - x0); v = np.array([(x, y + e, z) for x, y, tp in ((x0, y0_, t0), (x1, y1_, t1)) for e in (-.9, .9) for z in (-2, tp)], float); add(v, np.array([(0, 1, 5, 4), (2, 6, 7, 3), (1, 3, 7, 5)]))
+        for i in range(n):
+            q = (i + .5) / n
+            if g.rand() > .05: merlon(x0 + (x1 - x0) * q, y0_ + (y1_ - y0_) * q - .6, t0 + (t1 - t0) * q - .05, 1.02, 1.25 * g.uniform(.88, 1.05), a)
+    tower(-14.5, y0, 4.2, 13.6); wall(-10.5, 13., y0 + 2, y0 + 5, 10.6, 10.0); tower(17., y0 + 6, 3.6, 12.2); wall(20.5, 52., y0 + 7, y0 + 16, 9.6, 9.8); wall(-60., -18.5, y0 + 10, y0 + 2, 10.9, 11.4)
+    n = Mat('far'); P = n.node('TexCoord', out=3); a = n.noise(P, .35, 6, .65); b = n.noise(n.v('MULTIPLY', P, (1.6, 1.6, .12)), 1., 4); n.set(Base_Color=n.mix(n.map(b, .42, .66), n.mix(n.map(a, .35, .65), '#8d6b4a', '#a98a63'), '#4f4335'), Roughness=.95, Emission_Color=lin3_('#c9b8a4'), Emission_Strength=.055); return flat_mesh('fort', np.concatenate(V), np.concatenate(F), n.m, smooth=False)
+
+
+def lin3_(h): return tuple(lin(h)) + (1.,)
+FAR = (((-14.5, 60., 13.4), 3.6, 11), ((6.2, 63.4, 10.2), 2.8, 12), ((17., 67.5, 12.0), 3.4, 13))      # poles on the fort: foot, height, seed
+def far_flags(): return [Flag(foot=a, top=h, long=2.4, high=1.35, end=.5, wind=OC.Wind((5.6, .8, 0), .34, sd), seed=sd, nu=37, nv=23) for a, h, sd in FAR]
 
 
 def draw_flag(frames):
     import bpy, time
-    rec = unpack('flag')['cloth'].astype(float); art = os.path.join(CAST, 'sunflag.png'); f = flag_for(); f.rec = rec
+    K = unpack('flag'); rec = K['cloth'].astype(float); art = os.path.join(CAST, 'sunflag.png'); f = flag_for(); f.rec = rec
     if not os.path.exists(art): sun_flag(art, (2.7, 1.7))
-    s, cam = scene(sun=(74., 11.), exposure=-1.1); cam.data.lens = 58; B = Banner(f, art); d = os.path.join(OUT, 'flag'); os.makedirs(d, exist_ok=True)
+    s, cam = scene(sun=(74., 11.), exposure=-1.1, clouds=.85); cam.data.lens = 58; cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 6.55; cam.data.dof.aperture_fstop = 2.8; wall_far(); far = far_flags(); FB = []
+    for i, q in enumerate(far):
+        q.rec = K['far%d' % i].astype(float); m = plain('far cloth', ('#8a5a22', '#6e1f18', '#8a5a22')[i], .9); FB.append(Mover(flat_mesh('farflag', q.rec[0], OC.grid_faces(q.nu, q.nv), m))); z = np.linspace(0, q.top, 12); P, F, _ = pipe(q.foot + np.stack([0 * z, 0 * z, z], 1), np.full(12, .05), 8); flat_mesh('farpole', P, F, plain('farpole', '#3a2a20'))
+    B = Banner(f, art); d = os.path.join(OUT, 'flag'); os.makedirs(d, exist_ok=True)
     for k in frames:
         p = os.path.join(d, '%04d.png' % k)
         if os.path.exists(p): continue
-        t0 = time.time(); B.to(k); at = lambda t: look((2.0 - .10 * t, -6.3 + .12 * t, 2.3), (1.28, 0, 4.22)); rail(cam, (at(k / FPS), at((k + 1) / FPS))); s.frame_set(1); s.cycles.seed = k; s.render.filepath = p + '.part.png'; shoot(p); print('picture', k, round(time.time() - t0, 1), 's', flush=True)
+        t0 = time.time(); B.to(k); [m.to(q.rec[k], q.rec[k + 1]) for m, q in zip(FB, far)]; at = lambda t: look((2.0 - .10 * t, -6.3 + .12 * t, 2.3), (1.28, 0, 4.22)); rail(cam, (at(k / FPS), at((k + 1) / FPS))); s.frame_set(1); s.cycles.seed = k; s.render.filepath = p + '.part.png'; shoot(p); print('picture', k, round(time.time() - t0, 1), 's', flush=True)
 
 
 def draw(what, frames):
-    import bpy, time
+    import bpy, time, tempfile
     if what == 'flag': return draw_flag(frames)
+    tmp = tempfile.mkdtemp()
     rec = unpack_bull(what); rug = os.path.join(CAST, 'rug.png')
     if not os.path.exists(rug): rug_art(rug)
-    s, cam = scene(sun=(-24., 12.), exposure=-.75); cam.data.lens = 46; b = bull_for(what); b.rec = rec; b.dress.c = None
+    s, cam = scene(sun=(-24., 12.), exposure=-.75, clouds=.7, cloudseed=8.); cam.data.lens = 46; b = bull_for(what); b.rec = rec; b.dress.c = None
     b.dress.state = lambda: rec[0]['dress']; u, v = np.meshgrid(np.linspace(0, 1, b.dress.nu), np.linspace(0, 1, b.dress.nv), indexing='ij'); b.dress.uv = np.stack([u.ravel(), v.ravel()], 1); T = Tusker(b, rug)
     ground(-9, 13, -8, 14, .045); g = np.random.RandomState(6); spots = []
     while len(spots) < 1500:
@@ -566,7 +609,7 @@ def draw(what, frames):
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
-        t0 = time.time(); a, c = rec[f], rec[f + 1]; T.to(a, c); gr.to(a['t']); du.to(a['t'], os.path.join(d, '_dust%d.vdb' % f)); at = lambda t: look((5.6 + .55 * b.walk.v * t, -8.2, 1.15 + .05 * t), (.75 + .93 * b.walk.v * t, 0, 1.50)); rail(cam, (at(a['t']), at(c['t']))); s.frame_set(1); s.cycles.seed = f; s.render.filepath = p + '.part.png'; shoot(p); os.remove(os.path.join(d, '_dust%d.vdb' % f)); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
+        t0 = time.time(); a, c = rec[f], rec[f + 1]; T.to(a, c); gr.to(a['t']); du.to(a['t'], os.path.join(tmp, 'dust%d.vdb' % f)); at = lambda t: look((5.6 + .55 * b.walk.v * t, -8.2, 1.15 + .05 * t), (.75 + .93 * b.walk.v * t, 0, 1.50)); rail(cam, (at(a['t']), at(c['t']))); s.frame_set(1); s.cycles.seed = f; s.render.filepath = p + '.part.png'; shoot(p); os.remove(os.path.join(tmp, 'dust%d.vdb' % f)); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
 
 
 if __name__ == '__main__':

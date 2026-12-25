@@ -3,36 +3,50 @@
 // The sheets come from tools/blender/river.py, which must agree on the numbers here.
 import { TILE_W, TILE_H } from './data.js';
 import { T_WATER } from './map.js';
-import { groundDensity, groundFields } from './ground.js';
+import { groundFields } from './ground.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2;
-const FRAMES = 16, FPS = 10, CURRENT = 15; // pictures of the surface; map pixels a second
+const FRAMES = 12, FPS = 8, CURRENT = 15; // pictures of the surface; map pixels a second
 const RAPID_FRAMES = 8, RAPID_FPS = 9;
 const LAPS = 9, LAP_FPS = 4.5, CELL = 48, SPAN = CELL + 2; // pictures of the lapping foam, and the size of the pieces it is kept in (with a clear gap between them in the sheet)
 export const RAPID_KINDS = 4;
 
 let river = { map: null }, skins = null;
 
-// The surface slides with the current and its small waves change shape as it goes.
+// Where the river runs: for every column of the land the middle of the stream, its upper and its lower side, in map pixels.
+// The waves are laid along this line, so that they follow each bend.
+const COL = 8;
+export function course(map) {
+  if (river.map === map) return river;
+  const N = map.size, C = 2 * N + 1, sum = new Float32Array(C), n = new Uint16Array(C), lo = new Float32Array(C).fill(Infinity), hi = new Float32Array(C).fill(-Infinity);
+  for (let k = 0; k < N * N; k++) if (map.terrain[k] >= T_WATER) { const i = k % N, j = Math.floor(k / N), c = i - j + N, s = i + j + 1; sum[c] += s; n[c]++; lo[c] = Math.min(lo[c], s); hi[c] = Math.max(hi[c], s); }
+  const at = (c) => { let t = 0, m = 0; for (let q = -5; q <= 5; q++) if (n[c + q]) { t += sum[c + q] / n[c + q] * (6 - Math.abs(q)); m += 6 - Math.abs(q); } return m ? t / m : NaN; };
+  const mid = Float32Array.from({ length: C }, (_, c) => at(c) * HH), top = lo.map((_, c) => Math.min(lo[c], lo[c - 1] ?? Infinity, lo[c + 1] ?? Infinity) * HH - 2.5 * HH), bottom = hi.map((_, c) => Math.max(hi[c], hi[c - 1] ?? -Infinity, hi[c + 1] ?? -Infinity) * HH + 2.5 * HH);
+  river = { map, N, mid, top, bottom };
+  return river;
+}
+
+// The surface slides with the current and its waves change shape as it goes.
 export function drawSurface(ctx, img, map, time, left, right, top, bottom) {
-  const N = map.size, d = groundDensity(false);
-  if (river.map !== map) { // the river's strip of the map, so that nothing is drawn where there is no water
-    let lo = Infinity, hi = -Infinity;
-    for (let k = 0; k < N * N; k++) if (map.terrain[k] >= T_WATER) { const s = k % N + Math.floor(k / N); lo = Math.min(lo, s); hi = Math.max(hi, s); }
-    river = { map, top: (lo - 1) * HH, bottom: (hi + 3) * HH };
-  }
-  top = Math.max(top, river.top); bottom = Math.min(bottom, river.bottom);
-  if (top >= bottom) return;
+  const d = img.width / 512, { N, mid, top: up, bottom: low } = course(map);
   skins = skins || Array.from({ length: FRAMES }, (_, f) => {
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height / FRAMES;
     c.getContext('2d').drawImage(img, 0, -f * c.height);
     return ctx.createPattern(c, 'repeat');
   });
-  ctx.save();
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(N * HW, N * HH); ctx.lineTo(0, 2 * N * HH); ctx.lineTo(-N * HW, N * HH); ctx.closePath(); ctx.clip();
-  const x = Math.round(time * CURRENT * d) % img.width;
-  ctx.fillStyle = skins[Math.floor(time * FPS) % FRAMES]; ctx.scale(1 / d, 1 / d); ctx.translate(x, 0);
-  ctx.fillRect(left * d - x - 1, top * d - 1, (right - left) * d + 2, (bottom - top) * d + 2);
+  const slide = Math.round(time * CURRENT * d) % img.width;
+  ctx.save(); ctx.scale(1 / d, 1 / d); ctx.fillStyle = skins[Math.floor(time * FPS) % FRAMES];
+  let x0 = 0, was = NaN, y0 = 0, y1 = 0, dx = 0, dy = 0;
+  const lay = (x) => { // one upright strip, as long as the stream keeps its height
+    if (was === was) { const a = Math.max(y0, top) * d, b = Math.min(y1, bottom) * d; if (b > a) { ctx.translate(slide - dx, was - dy); dx = slide; dy = was; ctx.fillRect(x0 * d - slide, a - was, (x - x0) * d + 3, b - a); } }
+  };
+  const end = Math.ceil(right / COL) * COL;
+  for (let x = Math.floor(left / COL) * COL; x < end; x += COL) {
+    const c = (x + COL / 2) / HW + N, i = Math.max(0, Math.min(2 * N - 1, Math.floor(c))), u = c - i, m = mid[i] + (mid[i + 1] - mid[i]) * u, y = m === m ? Math.round(m * d) : NaN;
+    if (y !== was) { lay(x); x0 = x; was = y; y0 = Infinity; y1 = -Infinity; }
+    y0 = Math.min(y0, up[i], up[i + 1]); y1 = Math.max(y1, low[i], low[i + 1]);
+  }
+  lay(end);
   ctx.restore();
 }
 
@@ -56,7 +70,7 @@ export function makeFoam(near, pw, ph) {
       const thick = off < 0 ? 0.07 : 0.10 + 0.22 * t, e = 1 - Math.abs(off) / thick;
       if (e <= 0) continue;
       const a = Math.min(1, t * 2.6) * (t > 0.86 ? (1 - t) / 0.14 : 1) * (0.35 + e) - grain * (off < 0 ? 0.5 : 0.95);
-      if (a > 0.08) px[o + f * rows * SPAN * c.width] = ((a > 0.62 ? 225 : a > 0.34 ? 160 : 90) << 24) | (a > 0.5 ? 0xe2eee8 : 0xc4d6cc);
+      if (a > 0.08) px[o + f * rows * SPAN * c.width] = ((a > 0.62 ? 150 : a > 0.34 ? 100 : 56) << 24) | (a > 0.5 ? 0xc6d8d6 : 0xa2b8b6);
     }
   }
   ctx.putImageData(id, 0, 0);
@@ -73,7 +87,7 @@ export function drawShore(ctx, img, map, time, k, ox, oy, shores) {
     if (x1 > 0 && y1 > 0 && x < vw && y < vh) ctx.drawImage(foam.c, (n % foam.cols) * SPAN, lap * foam.step + Math.floor(n / foam.cols) * SPAN, CELL, CELL, x, y, x1 - x, y1 - y);
   });
   ctx.setTransform(m);
-  const d = groundDensity(false), w = img.width / RAPID_FRAMES, h = img.height / RAPID_KINDS, t = Math.floor(time * RAPID_FPS);
+  const w = img.width / RAPID_FRAMES, d = w / 108, h = img.height / RAPID_KINDS, t = Math.floor(time * RAPID_FPS);
   for (const r of groundFields(map).rapids) {
     const x = r.sx - w / d * 0.45, y = r.sy - h / d * 0.55, sx = ox + k * x, sy = oy + k * y;
     if (sx > vw || sy > vh || sx + k * w / d < 0 || sy + k * h / d < 0) continue;

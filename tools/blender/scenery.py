@@ -548,18 +548,20 @@ def sky(az, el, power=5., colour='#ffd09a', zenith='#4a5f8c', middle='#c3a59a', 
 def shade_hex(c, k): return tuple(q * k for q in (lin(c) if isinstance(c, str) else c))
 
 
-def haze(reach=900., colour='#b9a7a6', sunny='#ffc987', start=20., low=0., tall=60., thick=2.5, strength=1., only=None, skip=()):
+def haze(reach=900., colour='#b9a7a6', sunny='#ffc987', start=20., low=0., tall=60., thick=2.5, strength=1., only=None, skip=(), focus=3.):
     """Air between the eye and the far things, put into every material: call it last. reach: distance at which about two thirds of a thing are lost;
-    low, tall, thick: mist lying on the valley floor (height of the floor, how high it reaches, how much denser it is there). skip: names of materials left clear."""
+    low, tall, thick: mist lying on the valley floor (height of the floor, how high it reaches, how much denser it is there). skip: names of materials left clear. focus: how closely the sunny colour keeps to the sun."""
     d = VIEW['sun']
     for m in list(bpy.data.materials):
         if not m.use_nodes or m.get('aired') or (only and m not in only) or m.name in skip: continue
         n = Nodes(m.node_tree); out = next((q for q in n.N if q.type == 'OUTPUT_MATERIAL' and q.is_active_output), None)
         if not out or not out.inputs[0].links: continue
-        m['aired'] = 1; S = out.inputs[0].links[0].from_socket; p = n.node('NewGeometry', 0); away = n.vec('SUBTRACT', p, tuple(VIEW['eye'])); L = n.vec('LENGTH', away); z = n.xyz(p)[2]
+        m['aired'] = 1; S = out.inputs[0].links[0].from_socket;
+        if S.node.type != 'EMISSION': m.cycles.emission_sampling = 'NONE'      # else Cycles takes every leaf that shines through the air for a lamp: gigabytes and noise
+        p = n.node('NewGeometry', 0); away = n.vec('SUBTRACT', p, tuple(VIEW['eye'])); L = n.vec('LENGTH', away); z = n.xyz(p)[2]
         dens = n.math('ADD', 1., n.math('MULTIPLY', thick, n.math('EXPONENT', n.math('MULTIPLY', n.math('MAXIMUM', n.math('SUBTRACT', z, low), 0.), -1. / tall))))
         f = n.math('SUBTRACT', 1., n.math('EXPONENT', n.math('MULTIPLY', n.math('MULTIPLY', n.math('MAXIMUM', n.math('SUBTRACT', L, start), 0.), -1. / reach), dens)))
-        lp = n.N.new('ShaderNodeLightPath'); f = n.math('MULTIPLY', f, n.math('SUBTRACT', 1., lp.outputs['Is Diffuse Ray'])); c = n.math('POWER', n.math('MAXIMUM', n.vec('DOT_PRODUCT', n.vec('NORMALIZE', away), tuple(d)), 0.), 3.)
+        lp = n.N.new('ShaderNodeLightPath'); f = n.math('MULTIPLY', f, n.math('SUBTRACT', 1., lp.outputs['Is Diffuse Ray'])); c = n.math('POWER', n.math('MAXIMUM', n.vec('DOT_PRODUCT', n.vec('NORMALIZE', away), tuple(d)), 0.), focus)
         e = n.node('Emission', 0, None, Color=n.mix(c, colour, sunny), Strength=strength); mx = n.N.new('ShaderNodeMixShader'); n.L.new(f, mx.inputs[0]); n.L.new(S, mx.inputs[1]); n.L.new(e, mx.inputs[2]); n.L.new(mx.outputs[0], out.inputs[0])
 
 
@@ -585,11 +587,12 @@ def surface(X, Y, Z, m, col=None, closed=False, keep=None, smooth=True):
     me.materials.append(m); o = bpy.data.objects.new('surface', me); bpy.context.scene.collection.objects.link(o); return o
 
 
-def water(z, m_deep='#12302f', wave=1., calm=.06, size=20000., long=1., at=(0, 0)):
-    """River or tank: a mirror broken by two sizes of ripples. wave: metres of the longer ripple; long: how far they are drawn out sideways."""
+def water(z, m_deep='#12302f', wave=1., calm=.06, size=20000., long=1., at=(0, 0), body=0., tint='#2f7f78'):
+    """River or tank: a mirror broken by two sizes of ripples. wave: metres of the longer ripple; long: how far they are drawn out sideways. body: share of the water's own colour tint, which holds against a golden sky."""
     m = bpy.data.materials.new('water'); m.use_nodes = True; n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); p = n.vec('MULTIPLY', n.node('NewGeometry', 0), (1. / wave / long, 1. / wave, 0))
     h = n.math('ADD', n.noise(p, .8, 3, .5, .4), n.math('MULTIPLY', n.noise(p, 3.1, 4, .6), .35)); patch = n.step(.42, .62, n.noise(n.vec('MULTIPLY', p, (.035, .06, 1)), 1., 3))
     n.put(b.inputs['Base Color'], lin4(m_deep)); n.put(b.inputs['Roughness'], n.math('ADD', calm, n.math('MULTIPLY', patch, .10))); b.inputs['IOR'].default_value = 1.33; bp = n.N.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = .10 * wave; n.put(bp.inputs['Strength'], n.math('ADD', .25, n.math('MULTIPLY', patch, .5))); n.put(bp.inputs['Height'], h); n.L.new(bp.outputs[0], b.inputs['Normal'])
+    if body: o = next(q for q in n.N if q.type == 'OUTPUT_MATERIAL'); mx = n.N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = body; n.L.new(b.outputs[0], mx.inputs[1]); n.L.new(n.node('BsdfDiffuse', 0, None, Color=lin4(tint)), mx.inputs[2]); n.L.new(mx.outputs[0], o.inputs[0])
     s = size; return mesh([(at[0] - s, at[1] - s, z), (at[0] + s, at[1] - s, z), (at[0] + s, at[1] + s, z), (at[0] - s, at[1] + s, z)], [(0, 1, 2, 3)], m)
 
 
@@ -682,9 +685,17 @@ def red_cloth(col='#b3221a'):
         if k[0] == TEAM: next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = c; [setattr(q.inputs[0], 'default_value', c[:3]) for q in m.node_tree.nodes if q.type == 'VECT_MATH']
 
 
+def tile_box(w, h, c, r, i, lap=24):
+    """Tile i (0, 1, ... row by row from the top) of a picture w x h cut into c columns and r rows: left, top, right, bottom, with lap pixels more on every side that has a neighbour."""
+    x, y = i % c, i // c; return max(0, w * x // c - lap), max(0, h * y // r - lap), min(w, w * (x + 1) // c + lap), min(h, h * (y + 1) // r + lap)
+
+
 def snap(path):
-    """Renders the scene to a png and says how long it took."""
-    import time, resource; t = time.time(); s = bpy.context.scene; print('memory', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB', flush=True); s.render.filepath = path; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('snap', os.path.basename(path), round(time.time() - t), 's', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MB')
+    """Renders the scene to a png and says how long it took. TILE=4x2:3 renders only tile 3 of 4 columns and 2 rows, to name@WxH_4x2-3.png; tools/render/stitch.py joins them."""
+    import time, resource; t = time.time(); s = bpy.context.scene; q = s.render; mb = lambda: resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024; print('memory', mb(), 'MB', flush=True); T_ = os.environ.get('TILE')
+    if T_:
+        g, i = T_.split(':'); c, r = (int(v) for v in g.split('x')); w, h = q.resolution_x, q.resolution_y; a, b, e, f = tile_box(w, h, c, r, int(i)); q.use_border = q.use_crop_to_border = True; q.border_min_x, q.border_max_x, q.border_min_y, q.border_max_y = a / w, e / w, 1 - f / h, 1 - b / h; path = path[:-4] + '@%dx%d_%s-%s.png' % (w, h, g, i)
+    q.filepath = path; q.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('snap', os.path.basename(path), round(time.time() - t), 's', mb(), 'MB')
 
 
 T = dict(node=True, side=170, colours=48)

@@ -1,13 +1,14 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { TREE_NAMES } from './flora.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
 // Names on buttons have room for one line.
 const BRIEF = { 'Chola Guard': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', Watchtower: 'Tower', Longbowman: 'Longbow', 'Elephant Stockade': 'Elephants', 'Archery Yard': 'Archery', 'Tower Elephant': 'War Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
+const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
 const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name);
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -34,18 +35,23 @@ export class UI {
       const b = e.target.closest('button[data-act]');
       if (b) this.act(b.dataset.act, b.dataset.arg);
     });
+    for (const el of [this.el.cmds, this.el.info]) el.addEventListener('pointerdown', () => { this.held = true; }); // a button under a finger is not exchanged for a new one, or the press would be lost
+    for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, () => { if (this.held) setTimeout(() => { this.held = false; this.dirty = true; }, 0); });
     const showHint = (e) => {
       const b = e.target.closest('button[data-hint]');
       if (!b) return;
-      this.tell(b.dataset.hint, b.querySelector('.cost'), matchMedia('(hover: none)').matches ? 5000 : 0);
+      const touch = matchMedia('(hover: none)').matches, letter = touch ? '' : LETTERS[[...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
+      this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0);
+      if (letter) { const s = document.createElement('small'); s.textContent = `Key ${letter.toUpperCase()}`; this.el.hint.append(' ', s); }
       const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(); // over the button it speaks of
       h.style.left = Math.max(half, Math.min(innerWidth - half, at.left + at.width / 2)) + 'px';
     };
     this.el.cmds.addEventListener('pointerover', showHint);
     this.el.cmds.addEventListener('focusin', showHint);
     this.el.cmds.addEventListener('wheel', (e) => { this.el.cmds.scrollLeft += e.deltaY; }, { passive: true });
-    this.el.cmds.addEventListener('pointerout', () => this.tell(''));
-    this.el.cmds.addEventListener('focusout', () => this.tell(''));
+    const quiet = () => this.tell(app.view.placing ? this.defaultHint : ''); // while a building is placed the advice stays
+    this.el.cmds.addEventListener('pointerout', quiet);
+    this.el.cmds.addEventListener('focusout', quiet);
     $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over) g.mission.act(g, b.dataset.do); this.dirty = true; return; } this.brief = !this.brief; this.dirty = true; });
     this.el.info.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
@@ -82,15 +88,24 @@ export class UI {
     return short.length ? `${what} needs ${short.join(' and ')} more` : '';
   }
 
-  toast(text, kind = '', stay = 3200) {
+  toast(text, kind = '', stay = 3200, at = null) {
     const box = this.el.toasts;
     if (box.lastChild && box.lastChild.textContent === text) return;
     const d = document.createElement('div');
     d.className = 'toast ' + kind;
     d.textContent = text;
+    if (at) { d.classList.add('go'); d.addEventListener('click', () => { this.app.renderer.centerOn(...at); d.remove(); }); } // a click goes to the place it speaks of
     box.appendChild(d);
     while (box.children.length > (innerHeight < 520 ? 1 : 2)) box.firstChild.remove();
     setTimeout(() => d.remove(), stay);
+  }
+
+  // The letters of the buttons for building and training, in the order they stand.
+  press(k) {
+    const n = LETTERS.indexOf(k), b = n >= 0 && this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')[n];
+    if (!b) return false;
+    this.act(b.dataset.act, b.dataset.arg);
+    return true;
   }
 
   act(act, arg) {
@@ -104,12 +119,13 @@ export class UI {
       const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && (g.trains(b).includes(arg) || (b.type === 'town' && arg.startsWith('age'))));
       if (!blds.length) return;
       blds.sort((a, b) => a.queue.length - b.queue.length);
-      const err = g.cmdTrain(blds[0], arg);
+      let err = g.cmdTrain(blds[0], arg);
+      for (let n = 1; n < 5 && !err && inp.shift && UNITS[arg]; n++) { blds.sort((a, b) => a.queue.length - b.queue.length); if (g.cmdTrain(blds[0], arg)) break; } // with Shift five at once, or as many as can be paid
       if (err) { const what = queued(arg); this.toast(this.lack(what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
     } else if (act === 'sell' || act === 'buy') {
       const err = g.cmdTrade(0, act, arg);
       if (err) this.toast(err);
-      app.audio.play(err ? 'error' : 'click');
+      app.audio.play(err ? 'error' : 'coins');
     } else if (act === 'cancel') {
       const b = sel[0];
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
@@ -188,6 +204,7 @@ export class UI {
   // Put markup on the page only when it changed; numbers that change all the time are set apart, so buttons are not replaced under a finger.
   setHtml(el, html, values) {
     const sig = LOOK.key + this.app.sprites.ages + html;
+    if (el.sig !== sig && this.held && el !== $('tasks')) return;
     if (el.sig !== sig) { el.sig = sig; el.innerHTML = html; this.fillPics(el); el.vals = {}; }
     for (const k in values) {
       if (el.vals[k] === values[k]) continue;
@@ -210,22 +227,22 @@ export class UI {
     // ---- command buttons
     const btns = [], vals = {};
     const btn = (act, arg, img, label, hint, cls = '', cost = null) =>
-      btns.push(`<button class="cmd ${cls}${cost && Object.keys(cost).length > 2 ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}" type="button" data-act="${act}" data-arg="${arg || ''}" data-hint="${esc(hint)}" aria-label="${esc(hint)}">` +
+      btns.push(`<button class="cmd ${cls}${cost && !UNITS[arg] && Object.keys(cost).length > 2 ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}" type="button" data-act="${act}" data-arg="${arg || ''}" data-hint="${esc(hint)}" aria-label="${esc(hint)}">` +
         img + `<span>${esc(cost && Object.keys(cost).length < 3 ? brief(label) : label)}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`);
     let hint = '';
     const age = g.players[0].age;
     if (v.placing) {
       const pl = v.placing, name = nameOf(pl.type, age), touch = matchMedia('(pointer: coarse)').matches;
       if (pl.plan) {
-        hint = touch ? (pl.a ? `Tap where the ${name} ends, or drag either end. Then Build here.` : `Tap where the ${name} begins.`)
+        hint = touch ? (pl.a ? `Tap where the ${name} ends, or drag either end. Then press the hammer.` : `Tap where the ${name} begins.`)
           : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click when you are done.`;
-      } else hint = 'Choose where to build the ' + name + (touch ? ': tap the map, then Build here.' : ': click the map. Right-click cancels.') + (BUILDINGS[pl.type].door ? (touch ? '' : ' R turns it.') : '');
+      } else hint = 'Choose where to build the ' + name + (touch ? ': tap the map, then press the hammer.' : ': click the map. Right-click cancels.') + (BUILDINGS[pl.type].door ? (touch ? '' : ' R turns it.') : '');
       if (!pl.plan || touch) btn('place', '', ico('build'), 'Build here', 'Build the ' + name + ' at the marked spot', pl.ok ? 'plate go' : 'plate poor');
       if (BUILDINGS[pl.type].door) btn('turn', '', pic('building', pl.type === 'gate_x' ? 'gate_y' : 'gate_x'), 'Turn', 'Turn the gate the other way (R)', 'plate');
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');
-      if (units.some((u) => u.type === 'villager')) {
+      if (units.some((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) {
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
           if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (t === 'market' && BUILDINGS.market.unseen)) continue;
@@ -257,7 +274,7 @@ export class UI {
             vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100;
             return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="Cancel ${name}" title="Cancel ${name}">${UNITS[q.type] ? pic('unit', q.type) : `<img data-pic="building:town:0:${q.type.slice(3)}" alt="">`}<i data-v="q${n}"></i></button>`;
           }).join('') + `</div>`);
-          if (first.popBlocked) hint = 'Build houses: no room for more people';
+          if (first.popBlocked) hint = g.players[0].popCap >= POP_CAP ? `You have ${POP_CAP} people, as many as there can be` : 'Build houses: no room for more people';
         }
         btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
       }
@@ -317,20 +334,21 @@ export class UI {
       else {
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`);
-        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', d.atk) : '') + num('Armour', bld ? armorOf(e.type, its) : d.armor || 0) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + (bld && volleyOf(e.type, its) > 1 ? num('Arrows', volleyOf(e.type, its)) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) > 1 ? `${d.atk}\u00d7${volleyOf(e.type, its)}` : d.atk) : '') + num('Armour', bld ? armorOf(e.type, its) : d.armor || 0) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
         else if (d.sacred) html += stat('extra', 'Keep enemies away. It cannot be harmed.');
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your own people' : 'Shut to you until it is broken');
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
-        else if (e.type === 'town' && e.owner === 0) html += stat('extra', AGES[g.players[0].age].name);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
         else if (d.pop) html += stat('extra', `Supports ${d.pop} people`);
       }
-      if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc">${esc(d.desc)}</p>`;
+      if (d.desc && e.type !== 'town' && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc">${esc(d.desc)}</p>`;
       html += `</div></div>`;
     }
     this.setHtml(this.el.info, html, now);
+    const name = this.el.info.querySelector('h3'); // a long name is written smaller, never cut off
+    if (name && !name.fit) { name.fit = true; const room = name.clientWidth, need = name.scrollWidth; if (need > room && room) name.style.fontSize = Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / need) + 'px'; }
   }
 }

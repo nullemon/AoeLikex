@@ -6,6 +6,9 @@ The procession is modelled on the crowded marches of the gateway beams at Sanchi
 soldiers with long shields, drummers, people with gifts under trees, a town gate. Every figure is carved on a block of its own (Slab), then
 set into the wall behind or before its neighbours, with the ground dug away round it, as a mason undercuts a deep relief.
 2 picture pixels per screen pixel.
+
+Since 25 December the great carvings are made by frieze.py and trims.py on the bench of carve.py. From here the game still gets walls, buttons, goods and flags;
+the older figures stay because pavilion.py, credits.py and opening_title.py build with them.
 """
 import ui_kit as UK
 from ui_kit import *
@@ -637,8 +640,8 @@ def pennant(_):
 
 
 S_ = lambda f, *a: lambda age: f(age, *a)
-HP = {'march': procession, 'lintels': S_(lintel, True, True), 'lintelps': S_(lintel, False, True), 'cornices': S_(cornice, True), 'joints': S_(joint, True), 'rings': S_(ring, True), 'tiles': S_(tile, 1), 'size': land, 'pennant': pennant, 'cloth': unknown, 'lintel': lintel, 'lintelp': lambda a: lintel(a, False), 'cornice': cornice, 'chip': chip, 'wall': wall, 'pil': pilaster, 'arch': arch, 'mapbay': mapbay, 'sunk': sunk, 'tile': tile, 'qtile': quick, 'face': face, 'boss': boss, 'plate': plate, 'prime': prime, 'gate': old('gate'), 'plaque': old('plaque'), 'focus': beads, 'mapbays': mapbay_s, 'joint': joint, 'ring': ring}
-HP.update({n: good(n) for n in GOODS}); HP.update(people=folk, pick=pick)
+HP = {'tiles': S_(tile, 1), 'size': land, 'pennant': pennant, 'cloth': unknown, 'chip': chip, 'wall': wall, 'tile': tile, 'qtile': quick, 'face': face, 'boss': boss, 'plate': plate, 'prime': prime, 'focus': beads}
+HP.update({n: good(n) for n in GOODS});     # march, lintel, cornice, pil, arch, mapbay, sunk, tablet, gate, plaque, joint, ring and the small heads are cut by frieze.py and trims.py now
 
 
 def pack_up(src, dst):

@@ -1,10 +1,12 @@
 // The campaign of Prithviraj Chauhan. Facts and sources: docs/eras.md and docs/campaigns.md.
 import { O, put, clear, mend, mine } from './kit.js';
+export { gudapura, mahoba } from './prithviraj_early.js';
+export { tarain2 } from './prithviraj_last.js';
 
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
 const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.6, standard: 0.72, hard: 0.82 };
 export const tarain = {
-  names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'],
+  names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], weather: 'haze', // winter in the Punjab plain: dry, pale air
   land: { dry: true },
   story: 'Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muizz ad-Din, asked for submission and was refused. You are <b>Prithviraj</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on.',
   hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj alive.',

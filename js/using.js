@@ -23,6 +23,7 @@ export class Using {
       let t = this.trees.get(e);
       if (!t) this.trees.set(e, (t = { e, name, down: part < 0.66 ? -99 : 0 })); // one that lay there already when the game was loaded
       if (part >= 0.7) { // still standing: a growing notch over the foot of the usual picture, which trembles at the blow
+        if (part < 0.76 && !t.creaks) { t.creaks = true; R.bits.hear('creak', e.x, e.y); }
         const f = sp.stage(name, part > 0.85 ? 0 : 1), whole = sp.node(e), m = f && (sp.man.stages[name].foot || {})[part > 0.85 ? 0 : 1];
         if (!f) return false;
         const cut = m === undefined ? f.sh : f.ay - m, y = whole.ay - f.ay + cut; // the row of the whole picture from which the notched foot takes over
@@ -32,6 +33,7 @@ export class Using {
       }
       if (!t.down) t.down = now;
       const p = (now - t.down) / FALLS;
+      if (p >= 0.25 && !t.heard) { t.heard = true; if (p < 1) R.bits.hear('treefall', e.x, e.y); } // it cracks, and strikes the ground a second later
       n = p < 1 ? 2 + Math.min(5, Math.floor(p * p * 3 + p * 3)) : part > 0.5 ? 8 : part > 0.32 ? 9 : part > 0.13 ? 10 : 11; // slowly at first, then faster
       if (p >= 0.92 && !t.hit) { t.hit = true; if (p < 1.5) R.bits.crash(e.x, e.y, LEFT.has(sp.treeKind(e)) ? 2.04 : -0.47, 1.9); }
     } else {

@@ -352,6 +352,12 @@ def base():
     c.leaf(66, 15, -90, 17, 9.6, COL, PALE, 3); rect(c, 40, 10.6, W - 40, 17.6, PALE, 4, 3, ink=1.2); return c
 
 
+def volute():
+    """Rolled end of the beam, 76 x 76: a spiral of beads round a lotus."""
+    W = 76; c = slab(W, W); m = 38.; c.disc(m, m, 37.4, 37.4, PALE, 6, 9); t = np.linspace(0, 2.15 * 2 * pi, 90); r = 36.2 - t / (2 * pi) * 9.4; S = [(m + q * cos(a - .6), m + q * sin(a - .6)) for q, a in zip(r, t)]
+    c.limb([(x, y) for x, y in S], [5.4], COL, 1, 1, z=2, ink=.9); c.dots(S[2:], 1.7, 5.4, PALE, None, .7); c.z = 4; lotus(c, m, m, 14.6, 10); return c
+
+
 def step():
     """Doorstep, 96 x 22 a repeat."""
     W, H = 96, 22; c = slab(W, H, 20); rect(c, -24, -6, W + 24, H + 8, ROCK, 1, 1)
@@ -359,20 +365,67 @@ def step():
     rect(c, -24, -8, W + 24, 7, PALE, 3.4, 2.4, ink=1.1); return c
 
 
+# ------------------------------------------------------------------ small pictures in natural colours ("age" 5)
+def rim(c, w=1.):
+    """A dark line round the whole, so that it stands out from any ground."""
+    e = nd.distance_transform_edt(~c.M) / K; g = (e <= w) & ~c.M; c.P[g] = INK; c.H[g] = -4; c.M |= g; return c
+
+
+def bust(c, x, y, k, turban=COL, cloth=BODY, hat='turban', small=False, beard=False):
+    """A villager to the chest, y the line of the chin; shoulders run out of the picture or end in a clean curve."""
+    b = Cut(c.w, c.h, x, y, k); b.line = .9; b.poly([(-19, -26, 1), (-20, -14), (-13, -7), (-4, -4.6), (7, -4.6), (15, -7), (21, -14), (20, -26, 1)], PALE, 5, 7); b.lay(b.shape(('line', [(-14, -8), (-3, -18), (4, -28)], [8, 8, 8])), cloth, 2.4, 2.4); b.dots([(-6.4, -5.4), (0, -11), (8.4, -5.4)], 1.1, 2.6, SEC, None, .7); b.limb([(.4, -6), (.8, 3)], [9, 8], PALE, 3.4, soft=(.4, -7, 6)); head(b, hat, turban, SEC, True, False, small, beard); m = b.M; c.H[m], c.P[m] = b.H[m], b.P[m]; c.M |= m
+
+
+def people(): c = Cut(28, 28); bust(c, 13.2, 21.4, .66, small=True); return tidy(rim(c, .9))
+def tidy(c): c.W, c.Hh, c.pad, c.padv = c.w, c.h, 0, 0; return c
+
+
+def select():
+    """The same villager between the four corners of a drawn box."""
+    c = Cut(52, 52); bust(c, 24.6, 34.6, .84); c.A = np.array([[1, 0, 0], [0, 1, 0.]]); c.z = 2
+    for x in (-1, 1):
+        for y in (-1, 1): q = lambda a, b: (26 + x * a, 26 + y * b, 1); c.lay(c.shape(('raw', [q(24.6, 24.6), q(11, 24.6), q(11, 20.4), q(20.4, 20.4), q(20.4, 11), q(24.6, 11)])), SEC, 3, 1.8)
+    return tidy(rim(c))
+
+
+def dismiss():
+    """A man in undyed cotton, and the crossed staves that say: no more."""
+    c = Cut(52, 52); bust(c, 20.6, 36, .92, BODY, COL, 'wide', beard=True); c.A = np.array([[1, 0, 0], [0, 1, 0.]]); c.z = 14
+    for a, b in (((33, 30), (48, 47)), ((48, 30), (33, 47))): c.limb([a, b], [5], COL, 3.4, ink=1.2)
+    return tidy(rim(c))
+
+
 PIECES = {'lintel': lintel, 'lintels': lambda: lintel(True), 'lintelp': lambda: lintel(False, False), 'lintelps': lambda: lintel(True, False), 'cornice': cornice, 'cornices': lambda: cornice(True), 'pil': pilaster, 'arch': arch, 'mapbay': mapbay, 'mapbays': mapbay_s,
-          'gate': gate, 'joint': joint, 'joints': lambda: joint(True), 'ring': ring, 'rings': lambda: ring(True), 'plaque': plaque, 'tablet': tablet, 'sunk': sunk, 'beam': beam, 'post': post, 'capital': capital, 'base': base, 'step': step}
+          'gate': gate, 'joint': joint, 'joints': lambda: joint(True), 'ring': ring, 'rings': lambda: ring(True), 'plaque': plaque, 'tablet': tablet, 'sunk': sunk, 'beam': beam, 'post': post, 'capital': capital, 'base': base, 'step': step, 'volute': volute, 'g_people': people, 'g_box': select, 'g_dismiss': dismiss}
 
 
 def make(name, age, out, look=False):
     import carve
-    c = PIECES[name](); p, v = c.pad, c.padv; carve.TILE = (p, v); f = os.path.join(out, name + str(age)); crop = lambda im, q: im.crop((round(p * q), round(v * q), round(p * q) + c.W * q, round(v * q) + c.Hh * q))
+    c = PIECES[name](); p, v = c.pad, c.padv; carve.TILE = (p, v); f = os.path.join(out, name + ('' if age == 5 else str(age))); crop = lambda im, q: im.crop((round(p * q), round(v * q), round(p * q) + c.W * q, round(v * q) + c.Hh * q))
     if look: im = Image.fromarray(preview(c.H, c.P, age)); im.putalpha(Image.fromarray(c.M)); crop(im, K).resize((c.W * 4, c.Hh * 4), Image.LANCZOS).save(f + '_look.png'); return
     L = blender(c.H, c.P, age, name, out)
     for q, tag, s, r in ((2, '@2x', .3, .7), (1, '', .42, .6)): im = shrink(L, 4 / q, s, r).convert('RGB'); a = np.asarray(alpha(c.M, K / q)); im.putalpha(Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))); crop(im, q).save(f + tag + '.png')
 
 
+def pack(src, dst, gain=1., gamma=1.):
+    """The finished pictures as the game loads them: <piece><age>.webp for fine screens, <piece><age>_1x.webp for ordinary ones."""
+    big = 0
+    for f in sorted(os.listdir(src)):
+        n, x = os.path.splitext(f); fine = n.endswith('@2x'); n = n[:-3] if fine else n; stem = n.rstrip('1234')
+        if x != '.png' or stem not in (*PIECES, 'march') or not os.path.exists(os.path.join(src, n + '@2x.png')): continue
+        if stem in ('beam', 'post', 'capital', 'base', 'step', 'volute'): n = stem
+        im = Image.open(os.path.join(src, f)).convert('RGBA'); al = im.getchannel('A'); k = 1.12 if stem.startswith('g_') else 1.
+        rgb = np.asarray(im.convert('RGB')).astype(np.float32) / 255; im = Image.fromarray((np.clip(rgb ** gamma * gain * k, 0, 1) * 255 + .5).astype(np.uint8)); im.putalpha(al)
+        ext = '.png' if stem in ('base', 'step', 'volute') else '.webp'; o = os.path.join(dst, n + ('' if fine else '_1x') + ext)
+        if ext == '.png': im.save(o, optimize=True)
+        else: small = im.width * im.height < 30000; im.save(o, method=6, exact=False, **(dict(lossless=True, quality=100) if small and not fine else dict(quality=80 if stem == 'march' and fine else 90, alpha_quality=100)))
+        big = max(big, os.path.getsize(o))
+    print('largest file', big)
+
+
 if __name__ == '__main__':
     OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+    if sys.argv[2] == 'pack': pack(OUT, sys.argv[3], *map(float, sys.argv[4:])); sys.exit()
     for q in sys.argv[2].split(','):
         a = q.split(':'); look = a[0] == 'look'; a = a[1:] if look else a
-        for g in (a[1] if len(a) > 1 else '1234'): make(a[0], int(g), OUT, look)
+        for g in (a[1] if len(a) > 1 else '5' if a[0].startswith('g_') else '2' if a[0] in ('beam', 'post', 'capital', 'base', 'step', 'volute') else '1234'): make(a[0], int(g), OUT, look)

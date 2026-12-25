@@ -21,9 +21,9 @@ const unpack = (text, flags) => {
 export function freeze(game, ai) {
   const ents = game.ents.filter((e) => !e.dead).map(({ def, sx, sy, z, ...rest }) => rest);
   return JSON.stringify({
-    v: VERSION, at: Date.now(), seed: game.seed, size: game.map.area, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
-    time: game.time, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
-    players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, explored: pack(p.explored) })), ai: ai && ai.save(),
+    v: VERSION, at: Date.now(), seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
+    time: game.time, damp: game.damp, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
+    players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v));
 }
 
@@ -31,16 +31,16 @@ export function thaw(text) {
   const s = JSON.parse(text);
   if (s.v !== VERSION) throw new Error('made by another version of the game');
   for (const e of s.ents) if (!DEFS[e.kind] || !DEFS[e.kind][e.type]) throw new Error('holds something this version does not know: ' + e.type);
-  const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s, size: s.size });
+  const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s, size: s.size, age: s.began || 1 });
   for (const e of s.ents) {
     e.def = DEFS[e.kind][e.type]; e.dead = false;
     game.ents.push(e); game.byId.set(e.id, e);
     if (e.kind === 'unit' || e.kind === 'beast') continue;
     game.stand(e, true);
   }
-  for (const k of ['time', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
+  for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
   game.task = s.task;
-  s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; unpack(p.explored, q.explored); });
+  s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; unpack(p.explored, q.explored); });
   game.updateFog();
   let ai = null;
   if (s.ai) { ai = new AI(game, 1); ai.restore(s.ai); }

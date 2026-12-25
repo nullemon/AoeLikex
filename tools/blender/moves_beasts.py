@@ -239,14 +239,40 @@ COW_LIE = [L_(), L_(jaw=(9, 5)), L_(jaw=(-8, 9)), L_(side=26, neck=17), L_(side=
 COW_LIE_PLAY = (0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 5, 0,  0, 1, 2, 2, 1, 5, 2, 5, 1, 2, 2, 1, 2, 2, 1, 0,  0, 3, 3, 3, 3, 3, 3, 0, 0, 4, 4, 4, 4, 5, 0, 0,  0, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 0)
 
 
+# the buffalo in the river, up to the shoulders: the head low, the muzzle just over the water; chews, looks round, flaps the ears, dips the nose, dozes with the chin on the water, tosses the head at the flies
+def B_(**k): return P(**{**CALM_COW, **dict(neck=-14, head=33, arch=4), **k})
+# 0 at rest; 1, 2 chewing; 3, 4 looks left; 5, 6 right; 7, 8, 9 ears; 10 nose in the water, 11 on the way; 12 dozing; 13 the head thrown up, 14 back over the flank; 15 a breath deeper
+RIVER = [B_(), B_(jaw=(9, 5)), B_(jaw=(-8, 9)), B_(side=28), B_(side=58, tilt=4), B_(side=-26), B_(side=-54, tilt=-4), B_(ears=(46, 0), earturn=(22, 0), tilt=5), B_(ears=(0, 46), earturn=(0, 22), tilt=-5), B_(ears=(34, 34), neck=-12),
+         B_(neck=-26, head=24), B_(neck=-20, head=28), B_(neck=-20, head=36, ears=(20, 20), z=-.016), B_(neck=4, head=46, ears=(30, 30)), B_(side=74, neck=-4, head=34, tilt=16, ears=(40, 10)), B_(z=-.020)]
+RIVER_PLAY = (0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 7, 2, 1, 15, 15,  0, 3, 4, 4, 4, 4, 4, 4, 9, 4, 4, 3, 0, 0, 15, 15,  0, 5, 6, 6, 6, 6, 8, 6, 6, 5, 0, 1, 2, 2, 1, 0,  0, 11, 10, 10, 10, 10, 10, 11, 13, 13, 9, 0, 0, 15, 15, 0,
+              0, 12, 12, 12, 12, 12, 7, 12, 12, 12, 12, 12, 12, 12, 12, 0,  0, 3, 14, 14, 3, 14, 14, 3, 0, 9, 0, 9, 0, 0, 15, 15)
+
+
 def cattle_moves(name):
     M = dict(stand=COW_STAND, graze=COW_GRAZE, drink=COW_DRINK, lie=COW_LIE) if name != 'oxteam' else dict(stand=COW_STAND[:3])
     for g in ('walk', 'trot') if name[:3] == 'cow' else ('walk', 'trot', *(('pull',) if LOOK else ())) if name == 'ox' else ('pull',): G_ = cattle_gait(g); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
     return M, dict(stand=COW_STAND_PLAY, graze=GRAZE_PLAY, drink=COW_DRINK_PLAY, lie=COW_LIE_PLAY)
 
 
+# ------------------------------------------------------------------ goats and sheep: the deer's joints, shorter and quicker steps, the head lower
+def small_moves(kind):
+    sheep = kind[:2] == 'sh'; low = 7 if sheep else 4; still = lambda p: dict(p, neck=p['neck'] - low - 2, z=p['z']); down = dict(z=-.105, pitch=-11, chest=-9, arch=-11)
+    stand = [still(p) for p in STAND]
+    if not sheep: stand = [dict(p, tail=p['tail'] + 58) for p in stand]
+    else: stand = [dict(p, tail=min(p['tail'], 8)) for p in stand]
+    graze = [dict(p, **down, neck=p['neck'] + 15, head=p['head'] - 4, tail=(p['tail'] if sheep else p['tail'] + 50)) for p in GRAZE[:5]]; graze += [blend(stand[0], graze[0], .30), blend(stand[0], graze[0], .68)]
+    def walk(t): b = walk_body(t, neck=-3 - low, nod=.9); return dict(b, tail=2 if sheep else 58, ears=(4 + 7 * c_(t, .2, 2), 4 + 7 * c_(t, .25, 2)))
+    def run(t): b = run_body(t); return dict(b, z=b['z'] + .012 * c_(t, .325, 2), neck=b['neck'] + 12, tail=30 + 10 * c_(t, .1, 2) if sheep else 104, ears=(18 + 22 * c_(t, .2), 18 + 22 * c_(t, .2)))
+    M = dict(stand=stand, graze=graze); W_ = Gait(.94, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .050, 'R': .045}, 12); R_ = Gait(2.25, RUN_LAND, {'F': .24, 'R': .25}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, 12)
+    for g, G_ in (('walk', W_), ('run', R_)): M[g] = [(G_, i / G_.n) for i in range(G_.n)]
+    if sheep: M['die'] = ['fall%d' % i for i in range(5)]
+    return M, dict(stand=STAND_PLAY, graze=GRAZE_PLAY)
+
+
 def moves(kind):
     """name -> list of (pose or (gait, moment)); and how the still ones are played, in eighths of a second."""
+    if kind[:2] in ('go', 'sh'): return small_moves(kind)
+    if kind == 'buffalo': return dict(lie=RIVER), dict(lie=RIVER_PLAY)
     if kind[:2] in ('co', 'ox'): return cattle_moves(kind)
     M = dict(stand=STAND, graze=GRAZE, alert=ALERT)
     for g in ('walk', 'run', 'bound'): G_ = gait(kind, g); M[g] = [(G_, i / G_.n) for i in range(G_.n)]

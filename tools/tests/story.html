@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<!-- The story box alone, without the game: open http://localhost:8123/tools/tests/story.html?id=haldighati (page=2 begins later; at=3 draws the third second and stands still). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="../../"><link rel="stylesheet" href="css/game.css"><title>Story</title></head>
+<body data-trim="3"><div id="app"></div>
+<script type="module">
+import { Story } from './../../js/story.js';
+import { Audio } from './../../js/audio.js';
+import { Music } from './../../js/music.js';
+const q = new URLSearchParams(location.search), audio = new Audio(), music = new Music(audio), app = { audio, music };
+const s = window.story = app.story = new Story(app), begin = () => { audio.start(); music.play(q.get('music') || 'story_calm'); setInterval(() => music.update(0.1, null, false), 100); };
+addEventListener('pointerdown', begin, { once: true });
+window.over = s.play([q.get('id') || 'haldighati'], q.has('page') ? {} : { title: 'The field is lost, but Pratap lives', line: 'Man Singh keeps the plain. The hills are yours.' }).then((r) => { document.title = 'over ' + r; });
+</script></body></html>

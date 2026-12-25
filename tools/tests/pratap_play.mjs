@@ -1,7 +1,7 @@
 // The practice players for the campaign of Maharana Pratap, used by pratap.mjs and pratap_screens.cjs. PLAY[chapter](g, mode, own men) gives orders; ask it every second or so.
 import * as file from '../../js/missions/pratap.js';
 const O = 29;
-export const GOOD = { haldighati: ['field', 'pass'], gogunda: ['roads'], mohi: ['wait'], dewair: ['fires', 'crowd'] }, BAD = { haldighati: ['rush', 'idle'], gogunda: ['town', 'idle'], mohi: ['early'], dewair: ['alone'] };
+export const GOOD = { haldighati: ['field', 'pass'], gogunda: ['roads'], mohi: ['wait'], dewair: ['fires', 'crowd'], chittor: ['hold', 'sally'], kumbhalgarh: ['wait', 'soon'], lasthunt: ['move'] }, BAD = { haldighati: ['rush', 'idle'], gogunda: ['town', 'idle'], mohi: ['early'], dewair: ['alone'], chittor: ['torch', 'out', 'idle'], kumbhalgarh: ['run', 'stay'], lasthunt: ['stay', 'charge'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O }), slant = (s, d) => S((s + d) / 2, (s - d) / 2);
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -57,5 +57,47 @@ export const PLAY = {
     } else march(g, rest.filter((u) => u.type === 'horseman'), nearest(mid, foes) || fire, 1);
     const aim = nearest(mid, foes) || fire;
     march(g, slow, aim, 1);
+  },
+  chittor(g, mode, me) {
+    if (mode === 'idle') return; const c = g.time % 124, dark = c > 72, foes = men(g, 1).filter((u) => u.type !== 'siegegun'), heart = S(33, 33), J = me.filter((u) => u.def.hero);
+    if (mode === 'out') { const gun = nearest(S(40, 30), men(g, 1).filter((u) => u.type === 'siegegun')); if (gun) march(g, me, gun, 1); return; }
+    const gaps = []; for (let k = 17; k <= 40; k++) for (const [x, y] of [[40, k], [k, 40]]) { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); if (!b || b.dead || !b.built) gaps.push(S(x, y)); }
+    if (dark) {
+      const head = g.ents.filter((e) => e.type.startsWith('trench') && !e.dead).sort((a, b) => far(a, heart) - far(b, heart))[0];
+      for (const u of J) if (mode === 'torch' && gaps.length) flee(g, u, nearest(u, gaps)); else flee(g, u, S(28, 29));
+      if (mode === 'sally' && c < 108 && head && far(head, heart) < 22 && !gaps.length) { const go = me.filter((u) => u.type === 'swordsman'); for (const u of go) if (!u.order || u.order.t === 'move') g.cmdAttack([u], head); }
+      else for (const u of me) if (!u.def.hero && far(u, heart) > 6) flee(g, u, heart); return;
+    }
+    for (const u of me) {
+      if (u.def.hero && u.hp < u.maxHp * 0.5) { flee(g, u, S(24, 24)); continue; }
+      const foe = nearest(u, foes.filter((f) => far(f, S(28, 28)) < 18 || (gaps.length && far(f, nearest(f, gaps)) < 3))), gap = nearest(u, gaps), at = gap ? { x: gap.x - (gap.x > gap.y ? 3 : 0), y: gap.y - (gap.x > gap.y ? 0 : 3) } : heart;
+      if (foe) { if (!u.order || u.order.t === 'move') g.cmdMove([u], foe.x, foe.y, true); } else if (!u.order && far(u, at) > 4) g.cmdMove([u], at.x, at.y, true);
+    }
+  },
+  kumbhalgarh(g, mode, me) {
+    const T = g.task, c = g.time % 106, dark = c > 60, left = T.watch.filter((w) => !w).length, P = one(g, 'pratap'), REF = S(12, 60);
+    const out = mode === 'run' ? 1 : mode === 'stay' ? 0 : T.off || T.known || (dark && c < 72 && (left <= (mode === 'soon' ? 1 : 0) || T.water < 14));
+    if (out) {
+      T.off = 1; if (mode !== 'run' && !T.fires && dark) file.kumbhalgarh.act(g, 'fires');
+      for (const u of me) { const foe = nearest(u, men(g, 1)), way = [S(36, 26), S(30, 29), S(24, 38), S(19, 48), REF], n = u.way || 0; if (n < 4 && far(u, way[n]) < 3) u.way = n + 1; const to = way[u.way || 0]; if (u !== P && foe && P && far(foe, P) < 7) { if (!u.order || u.order.t === 'move') g.cmdMove([u], foe.x, foe.y, true); } else if (!u.order || u.order.t === 'move') flee(g, u, to); }
+      return;
+    }
+    const inn = men(g, 1).filter((u) => u.x > O + 38 && u.x < O + 57 && u.y > O + 15 && u.y < O + 34);
+    me.forEach((u, k) => { if (u.def.hero && u.hp < u.maxHp * 0.5) { flee(g, u, S(42, 20)); return; } const foe = nearest(u, inn), to = k % 2 ? S(54, 25) : S(48, 31); if (foe) { if (!u.order || u.order.t === 'move') g.cmdMove([u], foe.x, foe.y, true); } else if (!u.order && far(u, to) > 4) g.cmdMove([u], to.x, to.y, true); });
+  },
+  lasthunt(g, mode, me) {
+    const T = g.task, camp = g.byId.get(T.camp), P = one(g, 'pratap'); if (!P) return;
+    const G = [[70, -40], [40, -26], [36, 12], [62, 38], [98, 28], [104, -14]].map(([s, d]) => slant(s, d)), foes = men(g, 1), cols = foes.filter((u) => u.col !== undefined), here = G[T.at];
+    if (camp && !camp.dead) { const f = g.players[0].res.food; if (camp.queue.length < 2 && f >= 80) g.cmdTrain(camp, f % 2 || me.length % 3 ? 'mewarhorse' : 'bhil'); }
+    if (mode === 'charge') { const p = T.posts.findIndex((q) => !q.taken); march(g, me, nearest(P, foes.filter((u) => u.hold === p)) || slant(26, 40), 1); return; }
+    if (!T.home) {
+      const safe = (n) => cols.reduce((m, u) => Math.min(m, far(u, G[n])), 99), near_ = safe(T.at);
+      if (mode === 'move' && camp && !T.move && (T.smoke > 0.75 || near_ < 12)) { const n = [(T.at + 1) % 6, (T.at + 5) % 6].sort((a, b) => safe(b) - safe(a))[0]; if (safe(n) > near_ || T.smoke > 0.75) file.lasthunt.act(g, 'to' + n); }
+      const foe = nearest(here, foes.filter((u) => far(u, here) < 9));
+      for (const u of me) { if (foe && !(u.def.hero && u.hp < u.maxHp * 0.5)) { if (!u.order || u.order.t === 'move') g.cmdMove([u], foe.x, foe.y, true); } else if (foe && u.def.hero && far(foe, u) < 7) flee(g, u, { x: u.x * 2 - foe.x, y: u.y * 2 - foe.y }); else if (far(u, here) > 6) flee(g, u, { x: here.x + 2, y: here.y + 2 }); }
+      return;
+    }
+    if (me.length < 16 && g.time < T.home + 45) return; const p = T.posts.findIndex((q) => !q.taken), at = slant(...[[26, 40], [116, 40]][Math.max(0, p)]);
+    for (const u of me) if (u.def.hero && u.hp < u.maxHp * 0.5) flee(g, u, here); else march(g, [u], nearest(at, foes.filter((q) => q.hold === p)) || at, 1);
   },
 };
