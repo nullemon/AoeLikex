@@ -179,3 +179,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 W=1600 H=560 SAMPLES=80 THREADS=2 python3 tools/blender/storypage.py render-out/storythings wood
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:6
