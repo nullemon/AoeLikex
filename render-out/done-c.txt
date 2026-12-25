@@ -475,3 +475,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 32-35
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:5
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 36-39
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:3
