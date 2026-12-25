@@ -247,3 +247,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py dra
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:1
 CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 0-3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:3
+for w in chandbibi naiki; do python3 tools/blender/busts.py render-out/busts3 $w || exit 1; done
