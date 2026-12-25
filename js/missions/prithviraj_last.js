@@ -15,7 +15,7 @@ const HEARTH = spot(...slant(105, 0)), CIRCLE = 13, BODIES = [[54, 0], [90, -57]
 const TIMES = [ // the day. hit: the archers come on; rest: they ride off to change horses
   { t: 12, hit: true, say: 'Arrows out of the dark! Your camp is asleep. Ride from tent to tent and wake your men!' },
   { t: 98, say: 'It grows light. The riders draw off to change horses. Now there is a moment to eat.' },
-  { t: 128, hit: true, say: 'They are back, from all sides. Stand close together round Prithviraj, and let your archers answer.' },
+  { t: 128, hit: true, say: 'They are back, from all sides. Stand close together round Prithviraj Chauhan, and let your archers answer.' },
   { t: 212, say: 'They ride off again. Your men have not left their places, and that is how it must be.' },
   { t: 242, hit: true, say: 'Again the arrows. It is hot, and there is dust in every throat.' },
   { t: 322, say: 'All at once it is quiet. Rest and eat. This was not everything.' },
@@ -36,8 +36,8 @@ export const tarain2 = {
     woods: 'dry', starts: [slant(105, 0), slant(32, 0)], soil: [1.04, 1, 0.92],
     sights: [['well', ...slant(110, 11).map((v) => Math.floor(v) + 0.5)], ['cart', 65.5, 57.5], ['cow2', 67.1, 58.6], ['cart', 62.5, 64.5], ['haystack', 60.5, 66.5], ['haystack', 47.5, 65.5], ['herostone', ...slant(80, -14).map((v) => Math.floor(v) + 0.5)], ['log1', 52.5, 57.5], ['herostone', ...slant(77, 17).map((v) => Math.floor(v) + 0.5)]],
   }),
-  story: 'Last year you broke him on this field, and he was carried away wounded. Now Muizz ad-Din, whom many books call Muhammad of Ghor, is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep. Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.',
-  hint: 'Wake the camp. Do not chase the archers: a tired army is a beaten army. Close to Prithviraj, inside the ring, the shields are closed. Hold until evening, or wound Muizz ad-Din.',
+  story: 'Last year you broke him on this field, and he was carried away wounded. Now Muhammad of Ghor is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep. Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.',
+  hint: 'Stay close to Prithviraj Chauhan and do not chase archers. Hold until evening, or wound Muhammad of Ghor.',
 
   setup(g) {
     begin(g, { phase: -1, woke: TENTS.map(() => 0), itch: TENTS.map(() => 0), meal: 40, eaten: 0, all: 0, said: 0 });
@@ -55,7 +55,7 @@ export const tarain2 = {
   rings: (g) => { const P = mine(g, 0, 'prithviraj')[0]; return P && !g.task.broken ? [{ x: P.x, y: P.y, r: CIRCLE }] : []; },
 
   judge(g) {
-    const T = g.task, P = hero(g, 'prithviraj', 'Prithviraj'), foes = soldiers(g, 1), own = soldiers(g, 0), dt = g.time - (T.now ?? g.time), M = mine(g, 1, 'muizz')[0]; T.now = g.time;
+    const T = g.task, P = hero(g, 'prithviraj', 'Prithviraj Chauhan'), foes = soldiers(g, 1), own = soldiers(g, 0), dt = g.time - (T.now ?? g.time), M = mine(g, 1, 'muizz')[0]; T.now = g.time;
 
     // the camp wakes up: when the king rides by, when a tent is hit, or late, by itself
     TENTS.forEach((t, k) => {
@@ -63,10 +63,10 @@ export const tarain2 = {
       if (!called && !hit && g.time < 62 + k * 7) return;
       T.woke[k] = 1; const out = Object.entries(t.men).flatMap(([type, n]) => put(g, type, 0, at.x + (k === 6 ? -3 : 1), at.y + 2, n, type === 'elephant' ? 2 : 4));
       for (const u of out) { u.group = k; u.breath = called ? 90 : 72; if (!b) u.hp = Math.round(u.maxHp * 0.6); g.cmdMove([u], u.x, u.y, false); }
-      if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `Your voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
+      if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj Chauhan: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `Your voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
     });
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'It is the hour before dawn. The fires over there burn quietly.'); }
-    if (T.said === 1 && g.time > 104) { T.said = 2; for (const b of g.ents) if (b.type === 'beacon') b.lit = false; say(g, 'Now you can see it: the fires across the stream were burning before empty tents. He left them there for you to look at.'); }
+    if (T.said === 1 && g.time > 104) { T.said = 2; for (const b of g.ents) if (b.type === 'beacon') b.lit = false; say(g, 'Now you can see it: the tents across the stream are empty. He left the fires burning to trick you.'); }
 
     // the archers come, shoot, give way, and draw off
     const p = TIMES[T.phase + 1], hit = T.phase >= 0 && !!TIMES[T.phase].hit && g.time < CHARGE - 20;
@@ -98,7 +98,7 @@ export const tarain2 = {
       const x = men.reduce((s, u) => s + u.x, 0) / men.length, y = men.reduce((s, u) => s + u.y, 0) / men.length, bow = foes.filter((u) => u.type === 'ghuridarcher').sort((a, b) => far(a, { x, y }) - far(b, { x, y }))[0];
       if (!wild || far(P, { x, y }) < CIRCLE || !bow || far(bow, { x, y }) > 17) { T.itch[k] = Math.max(0, T.itch[k] - dt); return; }
       T.itch[k] += dt * (t.wing ? 1 : 0.6);
-      if (T.itch[k] > (UNEASY[g.difficulty] || 8)) { T.itch[k] = -9; g.cmdMove(men, bow.x, bow.y, true); if (g.time > (T.loud || 0)) { T.loud = g.time + 16; say(g, `${t.name[0].toUpperCase() + t.name.slice(1)} cannot bear the arrows any longer and ride out after them! Only Prithviraj can hold them.`, true); } }
+      if (T.itch[k] > (UNEASY[g.difficulty] || 8)) { T.itch[k] = -9; g.cmdMove(men, bow.x, bow.y, true); if (g.time > (T.loud || 0)) { T.loud = g.time + 16; say(g, `${t.name[0].toUpperCase() + t.name.slice(1)} have had enough of the arrows and ride out! Bring Prithviraj Chauhan to them to stop them.`, true); } }
     });
 
     // breath
@@ -118,7 +118,7 @@ export const tarain2 = {
       T.charge = g.time; const at = spot(...slant(33, 0)), [m] = put(g, 'muizz', 1, at.x, at.y); m.fresh = 1;
       for (const u of put(g, 'ghuridlancer', 1, at.x + 2, at.y + 2, g.difficulty === 'hard' ? 7 : many(g, 7), 6)) u.fresh = 1;
       BODIES.forEach((q, k) => { if (k === 3) return; const to = spot(...slant(...q)); for (const u of put(g, 'ghuridarcher', 1, to.x, to.y, Math.max(0, (g.difficulty === 'hard' ? 2 : many(g, 2.4)) - foes.filter((f) => f.body === k).length), 3)) u.body = k; });
-      ping(g, at); say(g, 'The ground shakes. Muizz ad-Din has kept his best riders back all day, on fresh horses. Spears and elephants to the front!', true);
+      ping(g, at); say(g, 'Muhammad of Ghor sends his best riders now, on fresh horses. Spears and elephants to the front!', true);
     }
     if (T.charge && !T.second && g.time > SECOND) {
       T.second = 1; for (const d of [-44, 44]) { const at = spot(...slant(66, d)); for (const u of put(g, 'ghuridlancer', 1, at.x, at.y, g.difficulty === 'hard' ? 2 : many(g, 2), 3)) u.fresh = 1; ping(g, at); }
@@ -127,10 +127,10 @@ export const tarain2 = {
     if (!T.broken) hunt(g, line, null, 7);
     T.most = Math.max(T.most || 0, line.length);
     const guarded = !T.second || line.length > T.most * 0.4;
-    if (M && !M.fled && guarded && M.hp < M.maxHp * 0.5) { M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Muizz ad-Din. Thin out his riders first.'); } }
-    if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is spent. Now go for Muizz ad-Din!'); }
-    if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Muizz ad-Din is wounded again, on the same field! His riders turn their horses to the north.'); for (const u of mine(g, 1)) { u.fled = true; } }
-    if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and your line still stands. Muizz ad-Din has nobody fresh left. He gives the sign to turn back.'); for (const u of mine(g, 1)) u.fled = true; }
+    if (M && !M.fled && guarded && M.hp < M.maxHp * 0.5) { M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Muhammad of Ghor. Thin out his riders first.'); } }
+    if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Muhammad of Ghor!'); }
+    if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Muhammad of Ghor is wounded again, on the same field! His riders turn their horses to the north.'); for (const u of mine(g, 1)) { u.fled = true; } }
+    if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and you still stand. Muhammad of Ghor has no fresh men left, and he turns back.'); for (const u of mine(g, 1)) u.fled = true; }
     if (T.broken) for (const u of mine(g, 1)) { const out = spot(...slant(8, 0)); if (far(u, out) < 9) leave(g, u); else go(g, [u], out); }
 
     mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 9; say(g, 'Govind Rai is badly hurt. His driver leads the elephant out of the fight.', true); g.cmdMove([u], HEARTH.x + 9, HEARTH.y + 9, false); } else if (g.time > u.gone) leave(g, u); }
@@ -144,7 +144,7 @@ export const tarain2 = {
   act(g, key) {
     const T = g.task; if (key !== 'eat' || !tarain2.acts(g).length) return;
     T.eat = g.time + 15; T.meal = g.time + 15; T.eaten++; for (const u of soldiers(g, 0)) if (far(u, HEARTH) < 13) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (g.difficulty === 'hard' ? 0.42 : 0.45));
-    say(g, 'Bread and water go round, and wounds are bound. Leave the men standing near the king’s tent for a moment, and their breath comes back.'); ping(g, HEARTH);
+    say(g, 'Your men get bread and water. Leave them near the king’s tent for a moment, and they will be strong again.'); ping(g, HEARTH);
   },
 
   tasks(g) {
@@ -152,14 +152,14 @@ export const tarain2 = {
     if (T.broken) return ['The Ghurids are leaving the field'];
     const out = [{ text: `Hold until evening: ${clock(Math.max(0, EVENING - g.time))}`, bar: Math.min(1, g.time / EVENING) }];
     if (asleep) out.push(`Wake the camp: ${asleep} ${asleep > 1 ? 'tents' : 'tent'} still asleep`);
-    if (M) out.push({ text: 'Or wound Muizz ad-Din', bar: Math.max(0, (M.hp / M.maxHp - 0.25) / 0.75), bad: true });
-    out.push({ text: `Breath of your army${T.eat && g.time < T.eat ? ': they are eating' : ''}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Your men: ${men}` : `Your men: ${men}. Lost below ${Math.ceil(T.all * 0.15)}`, `Keep Prithviraj alive${health(P)}`);
+    if (M) out.push({ text: 'Or wound Muhammad of Ghor', bar: Math.max(0, (M.hp / M.maxHp - 0.25) / 0.75), bad: true });
+    out.push({ text: `Breath of your army${T.eat && g.time < T.eat ? ': they are eating' : ''}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Your men: ${men}` : `Your men: ${men}. With fewer than ${Math.ceil(T.all * 0.15)} you lose`, `Keep Prithviraj Chauhan alive${health(P)}`);
     return out;
   },
 
-  truth: '<b>What happened in 1192:</b> this battle was lost. Muizz ad-Din let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muizz ad-Din with an arrow, blind and guided by a poet’s voice, is a legend; Muizz ad-Din lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.',
+  truth: '<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.',
   ending(g) {
-    if (g.over === 'victory') return g.task.dusk ? ['The line still stands', `Evening comes, and nobody has run. ${g.stats[0].lost} of yours lie on the plain, and the riders of Ghor go back the way they came.`] : ['He is wounded again', `A second time a lance has found him on the field of Tarain. ${g.stats[1].lost} of his riders stay behind, and ${g.stats[0].lost} of your men.`];
-    return g.task.end === 'spent' ? ['The line is broken', 'They were not weaker than his riders. They were tired. By evening nobody stands beside the king any more.'] : ['Prithviraj has fallen', 'His horse stands alone beside the dry stream. The road to Delhi and Ajmer is open.'];
+    if (g.over === 'victory') return g.task.dusk ? ['The line still stands', `It is evening, and nobody has run. ${g.stats[0].lost} of your men are dead. The riders of Ghor go home.`] : ['He is wounded again', `Muhammad of Ghor is wounded at Tarain for the second time. ${g.stats[1].lost} of his men and ${g.stats[0].lost} of yours are dead.`];
+    return g.task.end === 'spent' ? ['The line is broken', 'They were not weaker than his riders. They were tired. By evening nobody stands beside the king any more.'] : ['Prithviraj Chauhan has fallen', 'His horse stands alone beside the dry stream. The road to Delhi and Ajmer is open.'];
   },
 };

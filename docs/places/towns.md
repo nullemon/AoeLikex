@@ -30,16 +30,17 @@ Everything is counted from the hall. "Front" is where the road leaves for the ot
 
 | | Gram | Nagar | Kila | Shahi |
 |---|---|---|---|---|
-| Hall | on an open place, 3 tiles kept free all round | same | same | same |
+| Hall | on an open place, 3 tiles kept free all round, and a square of 10 by 10 before it | same | same | same |
 | Streets | the road, and one crooked lane | road and two cross streets | same | same, the front one is the bazaar |
 | Houses | close to one another, not in rows | in rows along the streets, front half | same | same |
 | Market | (none yet) | on the main street, 7 tiles out | same | same |
-| Soldiers' yards | by the way out, 9 tiles out, 6 aside | same | same | same |
+| Soldiers' yards | round the drill ground, which begins 13 tiles out: 8 tiles deep, 16 wide, bare earth | same | same | same |
 | Towers | first by the way out | same, then all round | ring at 10.5 tiles | same |
 | Fields | behind the hall, outside the houses | same | same | same |
 | At the start | hall, 2 houses | hall, 3 houses, market | and a tower | hall, 4 houses, market, tower |
 
-- A lane one tile wide stays free round every house of this plan, and nothing is ever built on the main street.
+- The main street is 4 tiles wide, lanes are 2, and nothing is ever built on the street, the square or the drill ground. (Since 25 December. Matches saved before keep their old, narrower town: `old` in `js/towns.js`.)
+- Trained soldiers take the next free place in rows on the drill ground. Where a player's barracks stands elsewhere, on open ground near it. A flag set by the player goes before both. About 80 men have room.
 - A well by the open place, a tank 10 tiles aside and hay by the fields, where there is room.
 - If the plan has no room left, the computer builds as it did before: anywhere near. Storehouses always stand by what is dug or cut, for the sake of play.
 - The player is free to build as they like.

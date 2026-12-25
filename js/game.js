@@ -3,7 +3,7 @@ import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MA
 import { IMPROVEMENTS, offers, learn, fieldFood, pace, load, force, health, range } from './improve.js';
 import { MISSIONS } from './campaigns.js';
 import { LOT, stall, deal, settle, priceOf } from './market.js';
-import { GameMap, T_WATER, mulberry32 } from './map.js';
+import { GameMap, T_WATER, T_FORD, mulberry32 } from './map.js';
 import { flora } from './flora.js';
 import { Herds } from './herds.js';
 import { region } from './regions.js';
@@ -18,13 +18,14 @@ const TREES = [0, 4, 1, 5, 2, 0, 4, 1, 5, 2, 3];
 export class Game {
   static room = 1.15; // how far soldiers of one side keep apart, in parts of the sum of their `space` (js/data.js)
   constructor({ seed = 1, difficulty = 'standard', mission = null, saved = null, age = 1, size = MAP_SIZE, herds = true, place = (saved && saved.place) || null } = {}) { // place: the region of an open match (js/regions.js); null: the invented land
+    this.beset = new Map(); // how many are upon each man, sword in hand (open matches only)
     if (mission && !MISSIONS[mission]) throw new Error(`the battle ${mission} has not been fetched: await summon('${mission}') first`);
     this.mission = mission ? MISSIONS[mission] : null; // null: an open match
     this.seed = seed;
     this.difficulty = difficulty; this.began = age; // the age it started in
     this.rnd = mulberry32(saved ? saved.luck : seed * 7 + 3);
     if (this.mission) size = MAP_SIZE;
-    this.map = new GameMap(size, seed, this.mission ? this.mission.land : place && region(place, size, age), !!this.mission);
+    this.map = new GameMap(size, seed, this.mission ? this.mission.land : place && region(place, size, age, saved ? saved.land : 0), !!this.mission);
     size = this.map.size;
     const n = size * size;
     this.ents = [];
@@ -88,6 +89,10 @@ export class Game {
   }
   addBuilding(type, owner, tx, ty, built) {
     const def = BUILDINGS[type], w = def.w || def.size, h = def.h || def.size, hp = hpOf(type, this.players[owner].age), cx = tx + w / 2, cy = ty + h / 2;
+    if (built && (def.line || def.door)) { // the wall of a battle: the trees on its line go
+      const gone = new Set(); for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) { const n = this.map.inside(i, j) && this.byId.get(this.map.occ[this.map.idx(i, j)]); if (n && n.kind === 'node') { this.kill(n); this.byId.delete(n.id); gone.add(n); } }
+      if (gone.size) this.ents = this.ents.filter((e) => !gone.has(e));
+    }
     this.ruins = this.ruins.filter((r) => Math.abs(r.x - cx) >= (w + (r.w || r.size)) / 2 || Math.abs(r.y - cy) >= (h + (r.h || r.size)) / 2); // cleared for the new building
     const e = this.add({
       kind: 'building', type, def, owner, tx, ty, size: def.size, x: cx, y: cy,
@@ -207,9 +212,14 @@ export class Game {
     }
     return [...bad][0] || 'Nobody can build there';
   }
+  // Does only something stand here that chance has put there: a tree, a rock, an old well? It gives way when a battle is laid out (unseen): the well always, a tree or rock (wood) only for walls and gates.
+  loose(i, j, wood) {
+    const map = this.map; if (!map.inside(i, j)) return false; const k = map.idx(i, j), e = this.byId.get(map.occ[k]);
+    return map.terrain[k] !== T_WATER && map.terrain[k] !== T_FORD && !(map.steep && map.steep[k]) && (e ? wood && e.kind === 'node' : !map.occ[k]);
+  }
   tileFree(owner, def, i, j, unseen) {
     const map = this.map;
-    if (!map.areaFree(i, j, 1) && !(def.door && map.inside(i, j) && this.wallAt(i, j, owner, true))) return false;
+    if (!map.areaFree(i, j, 1) && !(def.door && map.inside(i, j) && this.wallAt(i, j, owner, true)) && !(unseen && this.loose(i, j, def.line || def.door))) return false;
     if (owner === 0 && !unseen && !this.players[0].explored[map.idx(i, j)]) return false;
     if (def.passive && !unseen) { // nobody is walled in on the spot he stands on
       let foe = false;
@@ -437,7 +447,7 @@ export class Game {
   cmdStance(units, firm) { for (const u of units) if (u.type !== 'villager') { if (firm) u.firm = 1; else delete u.firm; } }
   // The enemy he goes for by himself.
   foeFor(u) {
-    if (!u.firm) return this.findEnemyNear(u, u.def.los);
+    if (!u.firm) return this.mission || u.def.projectile || u.def.cls === 'villager' ? this.findEnemyNear(u, u.def.los) : this.freeFoe(u, u.def.los);
     const far = range(this.players[u.owner], u.def), t = this.findEnemyNear(u, far + 1.5); return t && this.dist(u, t) <= far + 0.05 ? t : null;
   }
   cmdStop(units) { for (const u of units) { u.order = null; u.path = null; } }
@@ -446,7 +456,7 @@ export class Game {
     if (!b.built) return 'Not built yet';
     if (b.queue.length >= QUEUE_MAX) return 'Queue is full';
     if (IMPROVEMENTS[type]) { if (!offers(this, b).includes(type)) return 'You have that already'; }
-    else if (UNITS[type]) { if ((def.age || 1) > p.age) return 'Only from the ' + AGES[def.age].name + ' on'; }
+    else if (UNITS[type]) { if ((def.age || 1) > p.age) return 'Only from the ' + AGES[def.age].name + ' on'; if (p.age > (def.until || 4)) return `There is no new ${def.name} in the ${AGES[p.age].name}`; }
     else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
     else if (p.age >= this.lastAge) return 'This battle belongs to its own age';
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
@@ -458,7 +468,29 @@ export class Game {
     return null;
   }
   // what this building can train in its owner's age
-  trains(b) { return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => !UNITS[t].unseen && (UNITS[t].age || 1) <= this.players[b.owner].age); }
+  trains(b) { return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => !UNITS[t].unseen && (UNITS[t].age || 1) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
+  // The nearest enemy round whom there is still room: about three men on foot can get at one, four at an elephant. So a fight spreads out into a line.
+  // Only in open matches: the battles are balanced without it.
+  freeFoe(u, far) {
+    let best = null, low = 1e9;
+    this.forUnitsNear(u.x, u.y, far + 1, (v) => {
+      if (v.owner === u.owner || v.dead || v.fled) return;
+      const d = Math.hypot(v.x - u.x, v.y - u.y); if (d > far) return;
+      const mine = u.order && u.order.t === 'attack' && u.order.id === v.id, n = (this.beset.get(v.id) || 0) - (mine ? 1 : 0), s = d + Math.max(0, n - (v.def.radius > 0.5 ? 3 : 2)) * 1.1 - (mine ? 0.8 : 0);
+      if (s < low) { low = s; best = v; }
+    });
+    return best || this.findEnemyNear(u, far);
+  }
+  // Own men stand between him and his enemy: the nearest free place round that enemy. Null when there is none.
+  flank(u, t) {
+    const R = u.def.radius + t.def.radius + u.def.range * 0.8, a = Math.atan2(u.y - t.y, u.x - t.x), near = [];
+    this.forUnitsNear(t.x, t.y, R + 0.7, (v) => { if (v !== u && v !== t && !v.dead && Math.hypot(v.x - t.x, v.y - t.y) < R + 0.7) near.push([Math.atan2(v.y - t.y, v.x - t.x), (u.def.space + v.def.space) * 0.9 / R]); });
+    for (const k of u.id % 2 ? [0, 1, -1, 2, -2, 3, -3, 4] : [0, -1, 1, -2, 2, -3, 3, 4]) {
+      const b = a + k * 0.75, x = t.x + Math.cos(b) * R, y = t.y + Math.sin(b) * R;
+      if (near.every(([c, w]) => Math.abs(Math.atan2(Math.sin(b - c), Math.cos(b - c))) > w) && this.map.passableAt(x, y, u.owner)) return { x, y };
+    }
+    return null;
+  }
   advancing(owner) { return this.ents.some((e) => e.kind === 'building' && e.owner === owner && !e.dead && e.queue.some((q) => q.type.startsWith('age'))); }
   get lastAge() { return (this.mission && this.mission.lastAge) || AGE_MAX; } // no battle outgrows its own time
   readyToAdvance(owner) {
@@ -506,11 +538,13 @@ export class Game {
     this.time += dt;
     for (const p of this.players) settle(p, dt);
     for (const c of this.grid) c.length = 0;
+    this.beset.clear();
     for (const e of this.ents) {
       if (e.kind !== 'unit' || e.dead) continue;
       const gx = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.x / CELL)));
       const gy = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.y / CELL)));
       this.grid[gy * this.gridW + gx].push(e);
+      if (!this.mission && e.order && e.order.t === 'attack' && !e.def.projectile) this.beset.set(e.order.id, (this.beset.get(e.order.id) || 0) + 1);
     }
     const list = this.ents;
     for (let n = 0, len = list.length; n < len; n++) {
@@ -679,7 +713,10 @@ export class Game {
     if (u.firm && (o.auto || o.resume) && !o.breach) { u.order = o.resume || null; u.path = null; return; } // he holds his ground
     if (o.auto && u.def.cls !== 'villager' && d > u.def.los + 5) { u.order = null; u.path = null; return; }
     u.repathT -= dt;
-    const goal = t.kind === 'unit' ? { x: t.x, y: t.y } : this.rect(t);
+    let goal = t.kind === 'unit' ? { x: t.x, y: t.y } : this.rect(t);
+    const hand = !this.mission && t.kind === 'unit' && !u.def.projectile && u.def.cls !== 'villager' && d < 5; // sword in hand and nearly there
+    if (hand && u.repathT <= 0 && (o.auto || o.resume) && !o.breach) { const v = this.freeFoe(u, 6); if (v && v !== t && v.kind === 'unit') { o.id = v.id; u.path = null; u.repathT = 0; return; } }
+    if (hand && u.repathT <= 0) goal = this.flank(u, t) || goal;
     if (!(o.hold > 0) && (u.repathT <= 0 || !u.path || u.pathI >= u.path.length)) {
       u.repathT = 0.5 + this.rnd() * 0.4;
       if (o.breach) { // others crowd round the same spot: any piece of the wall within reach will do
@@ -921,9 +958,41 @@ export class Game {
       const more = type === 'villager' && b.rally.res && (!t || t.dead) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, 12, u) : null; // the grove he was meant for is used up: the next one
       if (more) this.cmdGather([u], more);
       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
-      else this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager');
+      else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager');
+      else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
+    } else if (!b.owner && !this.mission && type !== 'villager') { // nobody has said where: on the nearest open ground, one beside the other
+      const y = this.yardOf(b), s = y && this.placeInRow(u, y.x, y.y, y); if (s) { this.cmdMove([u], s.x, s.y, false); u.order.look = 1; }
     }
     return u;
+  }
+
+  // Open ground of 9 by 9 tiles near a building where its soldiers can stand and be seen: free of houses, fields and trees, not in a gate. Smaller if there is none. null: nowhere.
+  yardOf(b) {
+    const map = this.map, side = this.homeSide(b), free = (i, j) => map.passable(i, j) && !map.occ[map.idx(i, j)], y0 = b.yard; if (y0 && this.time - y0.t < 60 && this.open(y0.i, y0.j, y0.r, free)) return y0;
+    for (const r of [4, 3, 2]) {
+      let best = null, low = 1e9;
+      for (let j = Math.floor(b.y) - 15; j <= b.y + 15; j++) for (let i = Math.floor(b.x) - 15; i <= b.x + 15; i++) {
+        const d = Math.hypot(i + 0.5 - b.x, j + 0.5 - b.y), v = d + (i + j + 1 < b.x + b.y ? 3 : 0); // rather before the house than behind it, as the player looks at it
+        if (v >= low || d > 15 || !this.open(i, j, r, free)) continue;
+        const e = map.idx(Math.max(b.tx - 7, Math.min(b.tx + b.size + 6, i)), Math.max(b.ty - 7, Math.min(b.ty + b.size + 6, j))); if (side && !side.has(e)) continue; // on this side of the wall and the river
+        low = v; best = { x: i + 0.5, y: j + 0.5, i, j, r, t: this.time };
+      }
+      if (best) return (b.yard = best);
+    }
+    return null;
+  }
+  open(i, j, r, free) { for (let y = j - r; y <= j + r; y++) for (let x = i - r; x <= i + r; x++) if (!free(x, y)) return false; return true; }
+  // The next free place in rows round a point: facing the player, seven or so side by side, the front row first.
+  placeInRow(u, x, y, yard = null) {
+    const busy = [], q = Math.SQRT1_2, wide = yard ? yard.r * 2 + 1 : 10, step = (n) => (n % 2 ? 1 : -1) * Math.ceil(n / 2); // 0, 1, -1, 2, -2 ...
+    this.forUnitsNear(x, y, 14, (v) => { if (v !== u && !v.dead && v.owner === u.owner) busy.push(v.order && (v.order.t === 'move' || v.order.t === 'amove') ? { x: v.order.x, y: v.order.y, s: v.def.space } : { x: v.x, y: v.y, s: v.def.space }); });
+    const w = this.map.passableAt(x, y, u.owner) && this.map.occ[this.map.idx(Math.floor(x), Math.floor(y))] === 0;
+    for (let r = 0; w && r < 9; r++) for (let n = 0; n < wide; n++) {
+      const c = step(n) * 1.12, d = (yard ? yard.r * 0.7 : 0) - r * 1.35, px = x + c * q + d * q, py = y - c * q + d * q, i = Math.floor(px), j = Math.floor(py);
+      if (!this.map.passable(i, j, u.owner) || this.map.occ[this.map.idx(i, j)] || (r + n && !this.map.lineClear(x, y, px, py, u.owner))) continue;
+      if (busy.every((v) => Math.hypot(v.x - px, v.y - py) >= Math.max(1, (v.s + u.def.space) * Game.room))) return { x: px, y: py };
+    }
+    return { x, y };
   }
 
   // ------------------------------------------------------------ combat

@@ -8,12 +8,12 @@ export const IMPROVEMENTS = {
   axe: { name: 'Iron Axe', short: 'Wood 15% faster', at: 'storehouse', age: 1, cost: { food: 100, stone: 50 }, time: 30, does: 'Wood is cut 15% faster', desc: 'A good edge fells a tree sooner.' },
   cart: { name: 'Two-Ox Cart', short: 'Loads 20% bigger', at: 'storehouse', age: 2, cost: { food: 150, wood: 125 }, time: 40, does: 'Villagers bring home 20% more', desc: 'Two oxen under one yoke draw the load home.' },
   chisels: { name: 'Steel Chisels', short: 'Stone, iron 15% faster', at: 'storehouse', age: 2, cost: { food: 150, wood: 100 }, time: 40, does: 'Stone and iron come 15% faster', desc: 'Hard steel splits rock and ore.' },
-  wootz: { name: 'Wootz Blades', short: 'Blades 15% sharper', at: 'barracks', age: 2, cost: { food: 150, iron: 125 }, time: 45, does: 'Foot soldiers strike 15% harder', desc: 'Swords and spears of the crucible steel for which India was famous.' },
+  wootz: { name: 'Wootz Blades', short: 'Blades 15% sharper', at: 'barracks', age: 2, cost: { food: 150, iron: 125 }, time: 45, does: 'Foot soldiers strike 15% harder', desc: 'Swords and spears of wootz, the hard Indian steel that was famous in many countries.' },
   coat: { name: 'Quilted Coats', short: 'On foot 15% tougher', at: 'barracks', age: 3, cost: { food: 200, wood: 100 }, time: 50, does: 'Foot soldiers and archers have 15% more health', desc: 'Thick stitched cotton stops many a cut.' },
-  strings: { name: 'Stronger Bow Strings', short: 'Arrows 15% harder', at: 'range', age: 2, cost: { food: 125, wood: 125 }, time: 45, does: 'Arrows of soldiers hit 15% harder', desc: 'Well twisted strings, for archers on foot, in chariots and on elephants.' },
+  strings: { name: 'Stronger Bow Strings', short: 'Arrows 15% harder', at: 'range', age: 2, cost: { food: 125, wood: 125 }, time: 45, does: 'Arrows of soldiers hit 15% harder', desc: 'Well twisted strings, for all soldiers who shoot arrows.' },
   stirrups: { name: 'Stirrups', short: 'Riders 15% harder', at: 'stable', age: 3, cost: { food: 200, iron: 125 }, time: 50, does: 'Horsemen strike 15% harder', desc: 'With his feet held, the rider puts his whole weight behind the blow.' },
   armour: { name: 'Elephant Armour', short: 'Elephants 15% tougher', at: 'elephantpen', age: 3, cost: { food: 250, iron: 150 }, time: 60, does: 'Elephants have 15% more health', desc: 'Plates on brow and trunk protect the elephants.' },
-  carriage: { name: 'Better Gun Carriages', short: 'Cannon 10% farther', at: 'elephantpen', age: 4, cost: { wood: 200, iron: 200 }, time: 60, does: 'Cannon shoot 10% farther', desc: 'A firm carriage holds the barrel high and true.' },
+  carriage: { name: 'Stronger Cannon Wheels', short: 'Cannon 10% farther', at: 'elephantpen', age: 4, cost: { wood: 200, iron: 200 }, time: 60, does: 'Cannon shoot 10% farther', desc: 'Strong wheels and a strong frame keep the cannon steady.' },
 };
 for (const k in IMPROVEMENTS) IMPROVEMENTS[k].pop = 0;
 

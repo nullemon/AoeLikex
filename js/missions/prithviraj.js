@@ -9,8 +9,8 @@ const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS
 export const tarain = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
   land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
-  story: 'Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muizz ad-Din, asked for submission and was refused. You are <b>Prithviraj</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.',
-  hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj alive.',
+  story: 'Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, asked for submission and was refused. You are <b>Prithviraj Chauhan</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.',
+  hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj Chauhan alive.',
 
   setup(g) {
     g.task = { stage: 0, said: 0, rai: true };
@@ -34,7 +34,7 @@ export const tarain = {
     const T = g.task, say = (text, bad) => g.events.push({ type: 'say', text, bad });
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled), men = mine(g, 0).filter((u) => !u.fled);
     const n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1))), reserve = n(10) + n(6);
-    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are, beyond the dry stream bed. Hold your ground with spears and elephants. When their lancers charge, send your wings round them.'); }
+    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are! Stay here with spears and elephants. When their riders charge, attack them from the sides.'); }
     if (!T.total) T.total = foes.length + reserve;
     const left = foes.length + (T.fresh ? 0 : reserve);
     // both sides hold something back: a second line of Ghurid horse, and the clans that come late to the king's side
@@ -44,7 +44,7 @@ export const tarain = {
     }
     // most of the king's men are over the stream bed before the Ghurids have charged: they do not wait their turn, but close in from all sides
     if (!T.rush && T.stage < 3 && g.time < 110 && men.filter((u) => u.x + u.y < FIELD.x + FIELD.y - 20).length > men.length * 0.4) {
-      T.rush = true; T.stage = 4; say('You have left your ground, and your clans are not here yet! Both their wings close in at once.', true);
+      T.rush = true; T.stage = 4; say('You went forward too early! The other clans are not here yet, and the enemy comes from both sides.', true);
     }
     if (T.fresh && !T.clans && g.time > Math.max(T.fresh + 20, 150)) {
       T.clans = true; const came = [...put(g, 'rajput', 0, O + 58, O + 58, 7, 4), ...put(g, 'spearman', 0, O + 60, O + 62, 6, 3), ...put(g, 'elephant', 0, O + 62, O + 58)];
@@ -57,12 +57,12 @@ export const tarain = {
     if (T.stage === 0 && g.time > 14) { T.stage = 1; say('Their horse archers are coming. They will not wait for your swords.', true); }
     if (T.stage === 1 && (g.time > 85 || met)) { T.stage = 2; T.next = g.time + 45; say('Now the lancers of their left wing charge!', true); }
     if (T.stage === 2 && g.time > T.next) { T.stage = 3; T.next = g.time + 60; say('And here comes the other wing.', true); }
-    if (T.stage === 3 && (g.time > T.next || left < T.total * 0.45 || (sultan && sultan.lastHit))) { T.stage = 4; say(T.rai ? 'Muizz ad-Din himself rides at Govind Rai. Wound him, and his army will break.' : 'Muizz ad-Din himself is charging. Wound him, and his army will break.', true); }
+    if (T.stage === 3 && (g.time > T.next || left < T.total * 0.45 || (sultan && sultan.lastHit))) { T.stage = 4; say(T.rai ? 'Muhammad of Ghor himself rides at Govind Rai. Wound him, and his army will break.' : 'Muhammad of Ghor himself is charging. Wound him, and his army will break.', true); }
 
     // his guard keeps the worst from him until most of his men are down
     const guarded = left > T.total * 0.4;
-    if (sultan && guarded && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (!T.shield) { T.shield = true; say('His guard closes around Muizz ad-Din. Thin out his army first.'); } }
-    if (T.shield === true && !guarded) { T.shield = 2; say('His guard is spent. Now go for Muizz ad-Din!'); }
+    if (sultan && guarded && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (!T.shield) { T.shield = true; say('His guard closes around Muhammad of Ghor. Thin out his army first.'); } }
+    if (T.shield === true && !guarded) { T.shield = 2; say('His guard is beaten. Now go for Muhammad of Ghor!'); }
 
     const rai = mine(g, 0, 'govindrai').filter((u) => !u.fled)[0];
     if (!T.broken) for (const u of foes) {
@@ -90,14 +90,14 @@ export const tarain = {
     }
     // the ruler is wounded, a young soldier takes his reins, and the army breaks
     if (sultan && sultan.fled && !T.broken) {
-      T.broken = g.time; say('Muizz ad-Din is wounded in the arm! A young soldier leads his horse out of the fight. The Ghurids are breaking!');
+      T.broken = g.time; say('Muhammad of Ghor is wounded in the arm! A young soldier leads him away. The Ghurids are running!');
       for (const u of mine(g, 1)) { u.line = 9; g.cmdMove([u], O + 7 + g.rnd() * 5, O + 7 + g.rnd() * 5, false); }
     }
     if (T.broken) for (const u of mine(g, 1)) if (!u.order || (u.x < O + 13 && u.y < O + 13)) { u.dead = true; g.players[1].pop -= u.def.pop; }
 
     mend(g);
     const weak = king && king.hp < king.maxHp * 0.4;
-    if (weak && !T.weak) say('Prithviraj is badly wounded. Pull him out of the fight!', true);
+    if (weak && !T.weak) say('Prithviraj Chauhan is badly wounded. Pull him out of the fight!', true);
     T.weak = !!weak;
     if (!king) g.over = 'defeat';
     else if ((T.broken && g.time > T.broken + 9) || (!foes.length && T.fresh)) g.over = 'victory';
@@ -106,14 +106,14 @@ export const tarain = {
   tasks(g) {
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled).length;
     return [
-      g.task.broken ? 'The Ghurids are fleeing' : `Wound Muizz ad-Din${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
-      `Keep Prithviraj alive${king ? ` (${Math.round((king.hp / king.maxHp) * 100)}%)` : ''}`,
+      g.task.broken ? 'The Ghurids are fleeing' : `Wound Muhammad of Ghor${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
+      `Keep Prithviraj Chauhan alive${king ? ` (${Math.round((king.hp / king.maxHp) * 100)}%)` : ''}`,
       `Ghurids left on the field: ${foes}`,
     ];
   },
 
-  truth: '<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj did not pursue. He turned to win back the fort of Tabarhind instead. A year later Muizz ad-Din came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.',
+  truth: '<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj did not pursue. He turned to win back the fort of Tabarhind instead. A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.',
   ending(g) {
-    return g.over === 'victory' ? ['The field is yours', `The Ghurids ride for the hills. ${g.stats[0].lost} of your men and ${g.stats[1].lost} of theirs stay behind on the plain.`] : ['Prithviraj has fallen', 'Without its king the Rajput line comes apart, clan by clan.'];
+    return g.over === 'victory' ? ['The field is yours', `The Ghurids ride for the hills. ${g.stats[0].lost} of your men and ${g.stats[1].lost} of theirs are dead.`] : ['Prithviraj Chauhan has fallen', 'Without its king the Rajput line comes apart, clan by clan.'];
   },
 };
