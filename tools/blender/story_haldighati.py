@@ -57,7 +57,7 @@ def full(z, res, seed=1, y0=-4.7, y1=4.7, x=8.2): s = 1 + z / D; return Board(-x
 def sky(res, high='#1d4a78', mid='#6fa7ad', low='#f0d79a', sun=None, clouds=(), z=10.5, puff=('#e9dfc6', '#8fa2b4')):
     b = full(z, res); s = 1 + z / D; x0, x1, y0, y1 = b.x0 + .02, b.x1 - .02, b.y0 + .02, b.y1 - .02
     def col(X, Y, d):
-        v = np.clip((Y / s + 3.9) / 4.6, 0, 1)[..., None]; k1, k2 = smooth(v * 2), smooth(v * 2 - 1); c = lin(high) * (1 - k1) + lin(mid) * k1; c = c * (1 - k2) + lin(low) * k2; return c * (1 + .045 * np.sin(Y * 23 + 1.5 * np.sin(X * .9)))[..., None]      # broad strokes of a brush
+        v = np.clip((Y / s + 3.9) / 4.6, 0, 1)[..., None]; k1, k2 = smooth(v * 2), smooth(v * 2 - 1); c = lin(high) * (1 - k1) + lin(mid) * k1; c = c * (1 - k2) + lin(low) * k2; return c * (1 + .018 * np.sin(Y * 23 + 1.5 * np.sin(X * .9)))[..., None]      # broad strokes of a brush
     b.form([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], col, .05, .05, 0, line=0)
     if sun:
         x, y = app(*sun[:2], z); r = sun[2] * s
@@ -184,6 +184,13 @@ def dustbank(res, z, seed, y, h, spans, c=('#f3dfae', '#c9962f')):
     """Dust thrown up by hooves, carved in scrolls like the clouds."""
     b = full(z, res, seed, -1.2, 4.7); s = 1 + z / D
     for k, (x, w, hh, n) in enumerate(spans): X, Y = app(x, y - .15 * (k % 2), z); b.cloud(X, Y, w * s, h * hh * s, n, c, .05 + .04 * k, seed + k)
+    return b
+
+
+def puffs(res, z, seed, spots, c=('#f3dfae', '#c9962f')):
+    """Dust behind single hooves: (place, height, width, how many scrolls), no two alike."""
+    b = full(z, res, seed, -1.2, 4.7); s = 1 + z / D
+    for k, (x, y, w, n) in enumerate(spots): X, Y = app(x, y, z); b.cloud(X, Y, w * s, w * .42 * s, n, c, .05 + .03 * k, seed + 3 * k)
     return b
 
 
