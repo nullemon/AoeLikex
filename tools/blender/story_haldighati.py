@@ -240,18 +240,33 @@ def s3_ground(res):
 
 # ------------------------------------------------------------------ 4. What is left: Khamnor, after the rains
 def chhatri(b, x, y, w, z=.2, seed=0):
-    """A memorial pavilion: a stepped plinth, slim pillars with brackets, a sloping eave and a ribbed dome with a finial."""
-    st, sh, dk = '#d9c6a0', '#a98f68', '#6e5638'; g = random.Random(seed); shade = lambda c, a: (lambda X, Y, d: lin(c) * (.72 + .42 * smooth((x + w * a - X) / (w * 1.2)))[..., None])
-    for k, (ww, h) in enumerate(((1.30, .13), (1.16, .13), (1.04, .16))): y0 = y - .13 * w * k; b.form([(x - w * ww / 2, y0), (x - w * ww / 2, y0 - h * w), (x + w * ww / 2, y0 - h * w), (x + w * ww / 2, y0)], shade(st, .5), .10, .03, z + .12 - .04 * k, line=.012)
-    yb = y - .42 * w; yt = yb - .78 * w; b.form([(x - w * .42, yb), (x - w * .42, yt), (x + w * .42, yt), (x + w * .42, yb)], '#2b2230', .0, .05, z - .02, line=0)
-    for q, zz, c in ((-.18, .02, sh), (.18, .02, sh), (-.44, .10, st), (-.15, .10, st), (.15, .10, st), (.44, .10, st)):
-        X = x + q * w; pw = w * (.075 if zz > .05 else .055); b.form([(X - pw / 2, yb), (X - pw / 2, yt), (X + pw / 2, yt), (X + pw / 2, yb)], shade(c, .5), .07, pw * .45, z + zz, line=.010)
-        for yy, k in ((yb - .03 * w, 1.55), (yb - .10 * w, 1.3), (yt + .16 * w, 1.3), (yt + .05 * w, 1.9)): b.form([(X - pw * k / 2, yy + .035 * w), (X - pw * k / 2, yy - .035 * w), (X + pw * k / 2, yy - .035 * w), (X + pw * k / 2, yy + .035 * w)], shade(c, .5), .09, .03, z + zz + .01, line=.008)
-    b.form([(x - w * .55, yt + .03 * w), (x - w * .55, yt - .09 * w), (x + w * .55, yt - .09 * w), (x + w * .55, yt + .03 * w)], shade(st, .5), .10, .03, z + .16, line=.012); b.form([(x - w * .70, yt - .05 * w), (x - w * .56, yt - .20 * w), (x + w * .56, yt - .20 * w), (x + w * .70, yt - .05 * w)], shade('#c8b187', .5), .14, .06, z + .22, line=.012)
-    b.form([(x - w * .52, yt - .18 * w), (x - w * .52, yt - .30 * w), (x + w * .52, yt - .30 * w), (x + w * .52, yt - .18 * w)], shade(st, .5), .08, .03, z + .20, line=.010); [b.blob(x + w * q, yt - .24 * w, w * .032, dk, .03, z=z + .28, line=.005) for q in np.linspace(-.45, .45, 9)]
-    ht = .56 * w; dome = [(x + w * .47 * math.cos(a), yt - .30 * w - ht * math.sin(a) ** .9) for a in np.linspace(0, math.pi, 25)]; b.form(dome, shade('#e2d2ae', .3), .30, w * .40, z + .16, line=.014)
-    for q in (-.36, -.24, -.12, 0, .12, .24, .36): b.cut([(x + w * q, yt - .31 * w), (x + w * q * .80, yt - .31 * w - ht * .62), (x + w * q * .18, yt - .30 * w - ht * .97)], .022, .022, dk)
-    yy = yt - .30 * w - ht; [b.blob(x, yy - o * w, r * w, st if k % 2 else '#c8a24a', .06, z=z + .34, line=.008, gold=0 if k % 2 else .5) for k, (o, r) in enumerate(((.0, .075), (.075, .05), (.135, .034), (.18, .018)))]
+    """A memorial pavilion of weathered sandstone: a stepped plinth with a row of lotus petals, slim pillars with brackets, scalloped arches, a sloping eave and a ribbed dome that rises from petals. The shape is ours: docs/story-scenes.md."""
+    from story_case import petals
+    st, sh, dk = '#dcb584', '#a87c4e', '#5c3c22'; g = random.Random(seed)
+    def shade(c, a):      # light from the left; and the years: darker streaks where the rain runs down
+        return lambda X, Y, d: lin(c) * ((.66 + .46 * smooth((x + w * a - X) / (w * 1.2))) * (.90 + .10 * np.sin(X * 31 / w + 3 * np.sin(X * 7 + seed)) * np.sin(Y * 2.1 / w + 1)))[..., None]
+    slab = lambda ww, ya, yb_, c, h, r, zz, a=.5, line=.012: b.form([(x - w * ww / 2, ya), (x - w * ww / 2, yb_), (x + w * ww / 2, yb_), (x + w * ww / 2, ya)], shade(c, a), h, r, zz, line=line)
+    for k, (ww, h) in enumerate(((1.42, .12), (1.27, .12))): y0 = y - .12 * w * k; slab(ww, y0, y0 - h * w, (st, sh)[k % 2], .10, .03, z + .16 - .04 * k); [b.cut([(q, y0 - .01 * w), (q, y0 - h * w + .01 * w)], .012, .012, dk, sub=0) for q in (x + w * ww * (-.5 + u) for u in ((.18, .41, .66, .88), (.10, .30, .55, .79))[k])]
+    y0 = y - .24 * w; slab(1.10, y0, y0 - .20 * w, sh, .06, .03, z + .06); petals(b, x - .55 * w, x + .55 * w, y0 - .015 * w, .13 * w, 13, True, ('#e6c596', '#b5713a'), z + .12); slab(1.16, y0 - .15 * w, y0 - .21 * w, st, .10, .03, z + .12)
+    yb = y0 - .21 * w; yt = yb - .82 * w; b.form([(x - w * .44, yb), (x - w * .44, yt), (x + w * .44, yt), (x + w * .44, yb)], lambda X, Y, d: lin('#3a2430') * (.55 + .75 * smooth((Y - yt) / (yb - yt)))[..., None], .0, .05, z - .02, line=0)
+    b.form([(x - .10 * w, yb), (x - .10 * w, yb - .30 * w), (x - .06 * w, yb - .37 * w), (x + .06 * w, yb - .37 * w), (x + .10 * w, yb - .30 * w), (x + .10 * w, yb)], '#8f6640', .04, .03, z + .0, line=.010)      # the stone inside; what is cut on it is not known, so it is left blank
+    P_ = (-.46, -.155, .155, .46)
+    for q in P_:
+        X = x + q * w; pw = w * .072; b.form([(X - pw / 2, yb), (X - pw / 2, yt), (X + pw / 2, yt), (X + pw / 2, yb)], shade(st, .5), .08, pw * .5, z + .10, line=.010)
+        for yy, k in ((yb - .03 * w, 1.75), (yb - .10 * w, 1.35), (yb - .40 * w, 1.25), (yt + .20 * w, 1.35), (yt + .05 * w, 1.9)): b.form([(X - pw * k / 2, yy + .032 * w), (X - pw * k / 2, yy - .032 * w), (X + pw * k / 2, yy - .032 * w), (X + pw * k / 2, yy + .032 * w)], shade(st if k > 1.5 else sh, .5), .10, .03, z + .11, line=.008)
+        for u in (-.012, .012): b.cut([(X + u * w, yb - .14 * w), (X + u * w, yb - .36 * w)], .010, .010, dk, sub=0)
+    for a, c in zip(P_, P_[1:]):      # a scalloped arch between every two pillars
+        xa, xc = x + (a + .036) * w, x + (c - .036) * w; m = 40; top = yt + .02 * w; arc = [(xa + (xc - xa) * t, yt + w * (.21 - .15 * math.sin(math.pi * t) ** .8 - .018 * abs(math.sin(math.pi * t * 5)))) for t in np.linspace(0, 1, m)]; b.form([(xa, top - .03 * w), *arc, (xc, top - .03 * w)], shade('#cfa06a', .5), .05, .03, z + .08, line=.010)
+    slab(1.10, yt + .03 * w, yt - .10 * w, st, .10, .03, z + .18)
+    for q in np.linspace(-.5, .5, 13): b.blob(x + w * q, yt - .035 * w, w * .022, sh, .03, z=z + .27, line=.005)
+    b.form([(x - w * .74, yt - .05 * w), (x - w * .58, yt - .20 * w), (x + w * .58, yt - .20 * w), (x + w * .74, yt - .05 * w)], shade('#c99a62', .5), .14, .06, z + .24, line=.012)
+    for q in np.linspace(-.52, .52, 14): b.cut([(x + w * q * 1.30, yt - .065 * w), (x + w * q * 1.04, yt - .185 * w)], .014, .014, dk, sub=0)
+    slab(1.04, yt - .18 * w, yt - .29 * w, sh, .08, .03, z + .22); petals(b, x - .51 * w, x + .51 * w, yt - .275 * w, .125 * w, 15, True, ('#e6c596', '#b5713a'), z + .26)
+    ht = .55 * w; yd = yt - .33 * w; b.form([(x + w * .46 * math.cos(a), yd - ht * math.sin(a) ** .9) for a in np.linspace(0, math.pi, 25)], shade('#e3c092', .3), .30, w * .40, z + .16, line=.014)
+    for q in (-.37, -.25, -.125, 0, .125, .25, .37): b.cut([(x + w * q, yd - .01 * w), (x + w * q * .95, yd - ht * .36), (x + w * q * .72, yd - ht * .72), (x + w * q * .18, yd - ht * .97)], .020, .020, dk)
+    yy = yd - ht; petals(b, x - .13 * w, x + .13 * w, yy + .055 * w, .10 * w, 5, True, ('#e6c596', '#b5713a'), z + .42)
+    for k, (o, r) in enumerate(((.045, .060), (.115, .044), (.170, .030), (.210, .016))): b.blob(x, yy - o * w, r * w, '#d8aa52', .06, z=z + .46, line=.008, gold=.6)
+    for k in range(16): u = g.uniform(-.80, .80); b.grass(x + u * w, y + g.uniform(-.02, .09) * w, g.uniform(.13, .26) * w, 9, ('#1d3f1c', '#8fb050') if k % 4 else ('#5b4a1a', '#d0b45a'), z + .30, .55, k)      # grass grows up to the steps, so that they stand in the ground
 
 
 GREENS = [('#16351f', '#6f9a4a', '#3f6f38'), ('#1a3a24', '#88a854', '#4c7a3c'), ('#1d3a2a', '#5d8a56', '#35623e')]
@@ -262,8 +277,8 @@ def s4_far(res):
 
 
 def s4_mid(res):
-    z = 5.6; b = ground(res, z, bumps(1.0, (-5, .25, 3), (6, .3, 2.4)), ('#4f7c34', '#a9b956', '#2c4c20'), 57, 70, 4, ('#1d3f1c', '#5d9440', '#b7cc62'), y0=-3.6); s = 1 + z / D
-    for x, y, w in ((-2.35, 1.52, 2.30), (2.05, 1.36, 2.05)): X, Y = app(x, y, z); chhatri(b, X, Y, w * s, .30, int(x * 4))
+    z = 5.6; b = ground(res, z, bumps(1.0, (-5, .25, 3), (6, .3, 2.4)), ('#4f7c34', '#a9b956', '#2c4c20'), 57, 70, 4, ('#1d3f1c', '#5d9440', '#b7cc62'), y0=-4.4); s = 1 + z / D
+    for x, y, w in ((-2.35, 1.60, 2.16), (2.10, 1.44, 1.96)): X, Y = app(x, y, z); chhatri(b, X, Y, w * s, .30, int(x * 4))
     for x, y, h, r, k in ((-6.4, 1.05, 2.5, .95, 1), (-4.75, 1.0, 1.6, .56, 2), (6.0, 1.0, 2.6, .98, 3), (4.35, .98, 1.4, .5, 4)): X, Y = app(x, y, z); b.tree(X, Y, h * s, r * s, ('#0f2c1c', '#2f7a3a', '#a3c455'), 'mango' if k % 2 else 'round', seed=k + 20, z=.18)
     return b
 
@@ -305,8 +320,8 @@ SCENES = {
         frames=dict(pratap=8, friend=8), move=dict(front=dict(tile=1, go=[2.5, 0]), ground=dict(tile=1, go=[2.5, 0]), rock=dict(tile=1, go=[2.0, 0]), pratap=dict(fps=12, bob=[.03, 9]), friend=dict(fps=12, phase=.45, go=[-.05, 0]), signs=dict(go=[.04, 0], bob=[.02, 7])),
         cam=[[0, .5, 0, 0], [1, -.5, 0, .6]], dust=dict(n=70, y=[.8, 3.6], z=[1, 5], go=[1.5, -.10], r=.030, a=.6, c='#ffc070')),
     'haldighati_4': dict(
-        boards=[('sky', 10.5, lambda r: sky(r, **RAIN, clouds=((-4.6, -2.7, 3.6, .72, 7), (.6, -2.95, 3.4, .66, 7), (5.2, -2.4, 3.2, .7, 7), (2.4, -1.4, 1.8, .3, 5)))), ('far', 8.8, s4_far), ('mid', 5.6, s4_mid), ('front', .6, s4_front)],
-        actors=[('birds', 7.5, person('bird', -1.2, -1.35, .62)), ('birds2', 7.0, person('bird', -2.4, -1.05, .56)), ('visitor', 4.6, person('visitor', .35, 2.10, 1.42, flip=True))],
-        frames=dict(birds=8, birds2=8), move=dict(birds=dict(fps=7, go=[.16, -.02]), birds2=dict(fps=8, phase=.4, go=[.15, -.015])), lamps=[[-.44, 1.50, 1.6, 4.55]],
+        boards=[('sky', 10.5, lambda r: sky(r, **RAIN, clouds=((-5.6, -2.6, 2.9, .60, 7), (-.10, -2.85, 2.3, .50, 6), (5.4, -2.5, 3.0, .64, 7)))), ('far', 8.8, s4_far), ('mid', 5.6, s4_mid), ('front', .6, s4_front)],
+        actors=[('birds', 7.5, person('bird', -1.2, -1.35, .62)), ('birds2', 7.0, person('bird', -2.4, -1.05, .56)), ('visitor', 4.6, person('visitor', .42, 2.42, 2.12, flip=True))],
+        frames=dict(birds=8, birds2=8), move=dict(birds=dict(fps=7, go=[.16, -.02]), birds2=dict(fps=8, phase=.4, go=[.15, -.015])), lamps=[[-.77, 1.52, 2.0, 4.55]],
         cam=[[0, -.7, 0, 0], [1, .6, 0, 1.]], dust=dict(n=22, y=[0, 3.2], z=[2, 6], go=[.03, -.02], r=.022, a=.7, c='#d9ff9a')),
 }
