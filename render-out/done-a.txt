@@ -138,3 +138,4 @@ python3 tools/blender/rise.py render-out/rise3b range_a3
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb18 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 18-23
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buck:1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buck:3
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buck:6
