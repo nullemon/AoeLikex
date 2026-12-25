@@ -217,6 +217,8 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=300-301@24 W=1
 CAST=/tmp/introrivf12 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 96-103
 mkdir -p render-out/story3 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 boards
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:friend:1-3
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm23 27-29
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm23 45-47
 mkdir -p render-out/story_small4 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small4 mahoba_1 whole
 mkdir -p render-out/story3 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
 mkdir -p render-out/story_small2 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small2 kalinga_4 whole
