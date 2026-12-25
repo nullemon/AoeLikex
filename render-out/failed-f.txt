@@ -13,3 +13,8 @@ exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=120-
 09:18.603  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0120.png'
 walk 120 201 s
 Killed
+exit 137  CAST=/tmp/gatecast_07 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 42-47
+crown lower by 0.061
+all there
+all built
+Killed
