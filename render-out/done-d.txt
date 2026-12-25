@@ -146,3 +146,4 @@ mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/
 W=900 H=1200 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings lamp
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:2
