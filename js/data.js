@@ -251,6 +251,41 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, bonus: { inf: 1.4 },
     desc: 'King of the Nagas, perhaps in Mathura. When his elephant turns, his men go home with him.',
   },
+  forestking: {
+    name: 'King of the Forest', art: 'archer', hp: 620, atk: 13, armor: 2, range: 6, cooldown: 1.6, speed: 2.5, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.44, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'He rules one valley, and nobody has ever told him what to do. When he is wounded, he yields.',
+  },
+  valleyking: {
+    name: 'King of the Long Valley', art: 'warelephant', hp: 1100, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'The oldest of the forest kings. When he is wounded, he yields.',
+  },
+  ugrasena: {
+    name: 'King Ugrasena', art: 'horseman', hp: 620, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'King in Palakka, a place that is hard to find today. When he is wounded, he gives himself up.',
+  },
+  nilaraja: {
+    name: 'King Nilaraja', art: 'chariot', hp: 600, atk: 13, armor: 2, range: 4.8, cooldown: 1.6, speed: 2.8, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'chariot', cost: {}, time: 1, radius: 0.5, space: 0.95, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'King in Avamukta. Nobody knows for certain where it was. When he is wounded, he gives himself up.',
+  },
+  hastivarman: {
+    name: 'King Hastivarman', art: 'elephant', hp: 800, atk: 20, armor: 3, range: 0.8, cooldown: 2, speed: 1.9, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, bonus: { inf: 1.4 },
+    desc: 'King in Vengi, of the house of Shalankayana. When he is wounded, he gives himself up.',
+  },
+  vishnugopa: {
+    name: 'Prince Vishnugopa', art: 'warelephant', hp: 1000, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.9, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'A Pallava. He holds Kanchi for his young nephew. When he is wounded, he gives himself up.',
+  },
+  puriking: {
+    name: 'Lord of Puri', art: 'swordsman', hp: 900, atk: 17, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.3, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.44,
+    desc: 'A Maurya of the Konkan. His name is not written anywhere. When he is wounded, he gives himself up.',
+  },
   // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   pulakeshin: {
     name: 'Pulakeshin II', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
