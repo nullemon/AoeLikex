@@ -321,3 +321,4 @@ mkdir -p render-out/mends1/full && export CAST=$(mktemp -d) && python3 tools/ble
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:7
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees sal_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:5
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees peepal_1
