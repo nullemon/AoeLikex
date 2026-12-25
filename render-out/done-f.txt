@@ -351,3 +351,4 @@ mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pat
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:2
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_1
