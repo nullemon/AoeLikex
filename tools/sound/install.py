@@ -23,7 +23,10 @@ DROP = {'egret': (1, 2, 3),    # one long even hiss, nearly the crow's: the two 
         'wind': (1,), 'river': (2,), 'crickets': (3,), 'fire': (1,), 'night_forest': (1,), 'village': (3,), 'market': (3,)}
 DROP |= {'rain': (1, 2, 3), 'thunder': (1, 2, 3)}  # not used as they are: tools/sound/rain.py makes softer ones of them
 # single sounds that are changed (ffmpeg filters)
-MEND = {'creak_1': 'atrim=0:1.72,afade=t=out:st=1.55:d=0.17',                                      # a clear whistle followed
+MEND = {# the hinge squeaked for 1.8 s: now the latch, a short deep groan of 0.6 s, and the thud
+        'gate_open_2': 'asplit=3[a][b][c];[a]atrim=0:0.14,afade=t=out:st=0.09:d=0.05[a1];[b]atrim=0.25:0.66,asetpts=PTS-STARTPTS,asetrate=29106,aresample=44100,lowpass=1300,lowpass=1600,volume=-8dB,'
+                       'afade=t=in:d=0.08,afade=t=out:st=0.38:d=0.24,adelay=90[b1];[c]atrim=start=2.10,asetpts=PTS-STARTPTS,afade=t=in:d=0.02,lowpass=900,volume=6dB,adelay=600[c1];[a1][b1][c1]amix=inputs=3:normalize=0:duration=longest',
+        'creak_1': 'atrim=0:1.72,afade=t=out:st=1.55:d=0.17',                                      # a clear whistle followed
         'elephantfall': 'highpass=f=38,lowshelf=f=60:g=-5,highshelf=f=170:g=8,alimiter=limit=0.8:level=0',  # small loudspeakers give nothing back below 150 Hz
         'elephant_rumble': 'highpass=f=36,volume=6dB,asoftclip=type=tanh:oversample=4,highshelf=f=110:g=11,alimiter=limit=0.7:level=0'}
 

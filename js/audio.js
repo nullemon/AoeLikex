@@ -162,8 +162,8 @@ const LEVEL = {
 const BEDS = {
   wind: { db: -44, rest: 0.25 }, river: { db: -42, rest: 0.5 }, crickets: { db: -50, rest: 0 }, village: { db: -41, rest: 0, dull: 1100 }, market: { db: -39, rest: 0.2, dull: 1000 },
   fire: { db: -34 },
-  // rain: four layers (tools/sound/rain.py), each played twice from different places and at slightly different speeds, to the left and to the right, so that it is wide and never comes round.
-  rain_hush: { db: -29, slow: 7, wide: 0.015 }, rain_patter: { db: -33, slow: 6, wide: 0.02 }, rain_drops: { db: -35, slow: 5, wide: 0.002 }, rain_gust: { db: -35, slow: 4, wide: 0.03 },
+  // rain: the first version, the owner's choice, not to be changed any more. Four layers (tools/sound/rain.py), each played twice from different places and at slightly different speeds, to the left and to the right, so that it is wide and never comes round.
+  rain_hush: { db: -27, slow: 7, wide: 0.015 }, rain_patter: { db: -31, slow: 6, wide: 0.02 }, rain_drops: { db: -35, slow: 5, wide: 0.002 }, rain_gust: { db: -33, slow: 4, wide: 0.03 },
   night_forest: { db: -45, rest: 0.4 },
 };
 // the mean loudness of the beds that are not recorded at -32 (LUFS)
@@ -195,7 +195,6 @@ export class Audio {
     const mix = gain(0.42, press(this.roof, -16, 5, 30, 0.004, 0.16));
     this.out = gain(gainOf(3), mix); // the way in for voices: they stand over the fight
     this.fx = press(gain(back(-10, 3) * gainOf(4.6), mix), -10, 3, 0, 0.003, 0.15); // so that a sound leaves the desk 2 dB below what LEVEL says; animals and places 7 dB
-    this.sky = gain(0.79, this.roof); // thunder: past the presses, which would follow every single wave of so deep a sound and make the rain tremble with it
     this.wild = gain(1, mix);
   }
   setMuted(m) {
@@ -260,7 +259,7 @@ export class Audio {
     vol *= (0.86 + Math.random() * 0.26) / Math.sqrt(1 + on.length * 0.45 + (kind === 'work' || wild ? live('fight').length * 0.8 : 0));
     this.last[name] = now;
     const rate = () => (!real ? (name === 'built' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
-    const to = wild ? this.wild : this.fx; let out = to; if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(this.sky); out = f; } /* the farther, the duller */ else if (c.createStereoPanner && pan) { out = c.createStereoPanner(); out.pan.value = pan; out.connect(to); }
+    const to = wild ? this.wild : this.fx; let out = to; if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(to); out = f; } /* the farther, the duller */ else if (c.createStereoPanner && pan) { out = c.createStereoPanner(); out.pan.value = pan; out.connect(to); }
     const again = L.more && real ? L.more[0] + Math.floor(Math.random() * (L.more[1] - L.more[0] + 1)) : 0, tone = rate(); let at = now, end = now;
     for (let i = 0; i <= again; i++) {
       if (i) { t = this.pick(name); at += L.more[2] * (0.9 + Math.random() * 0.25); }

@@ -135,9 +135,9 @@ class Man:
             sw = -sd * c(1, .04); s.hand(B, sd, at((.02 + .19 * sw, sd * .27, .86 + .05 * abs(sw))), (-1, .25, -.1))
         return B
 
-    def sit(s, seat, spread=62., knee=70., lean=6., twist=0., nod=0., look=0., hands=None, feet=None):
+    def sit(s, seat, spread=62., knee=70., lean=6., twist=0., nod=0., look=0., hands=None, feet=None, side=0.):
         """Astride: seat is a 4x4 at the place of the pelvis bone; hands: {1: point, -1: point} in the world."""
-        z = s.size; B = s.spine(seat, lean, twist, nod, look)
+        z = s.size; B = s.spine(seat, lean, twist, nod, look, side); B['head'] = B['head'] @ about((0, 0, 1.54 * z), rot('x', -.7 * side))      # the head keeps upright when the body gives way
         for k, sd in (('L', 1), ('R', -1)):
             m = lambda v_: V3(v_[0], v_[1] * sd, v_[2]); B['thigh' + k] = seat @ about(m(H0) * z, rot('z', sd * 12), rot('x', sd * 26), rot('y', -spread)); B['shin' + k] = B['thigh' + k] @ about(m(K0) * z, rot('y', knee)); B['foot' + k] = B['shin' + k] @ about(m(A0) * z, rot('y', (feet or -8)))
         for sd in (1, -1): s.hand(B, sd, hands[sd])

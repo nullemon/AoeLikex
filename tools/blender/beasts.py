@@ -111,6 +111,7 @@ HIND['trunk'] = [(x, z - (.008 if -.30 < x < .15 else 0), w, d + (.010 if -.30 <
 HIND['skull'] = [(a, b * .94, c * .90, d * .94) for a, b, c, d in HIND['skull']]; HIND['eye'] = (.098, .021, .0520, .0185); HIND['nostril'] = (.334, .008, .020)
 HIND['muscles'] = [(.240, .064, .805, .150, .032, .052, -58), (.310, .056, .705, .056, .032, .042, -35), *HIND['muscles'][2:3], (.300, .032, .690, .080, .038, .050, 70), *HIND['muscles'][4:6], (-.250, .076, .715, .135, .044, .080, -56), *HIND['muscles'][7:]]
 KINDS['hind'] = HIND
+for k_ in ('cow_a', 'cow_b', 'cow_c', 'ox'): KINDS[k_]['mush'] = 1
 # the water buffalo: a barrel on short legs, no hump, no dewlap, a long low head, sickle horns that sweep back and up. He lies in the river: only what is above the water is seen
 SICKLE = dict(size=1.05, burr=.9, at=(-.010, .020, .070), beam=[(.66 * x + .75 * z, y, .66 * z - .75 * x) for x, y, z in ((0, 0, 0), (-.045, .095, -.012), (-.130, .180, -.010), (-.235, .215, .035), (-.315, .190, .110), (-.335, .135, .190), (-.305, .085, .245))], thick=(.0480, .0470, .0430, .0370, .0290, .0190, .0070), tines=[])
 BUFFALO = kind(CATTLE, 0, (), 1.10, tall=.80, px=(330, 260, 150, 150), moves='buffalo', coat='black', colours=40, antler=SICKLE, sunk=.665, face=(.66, -.75),
@@ -336,7 +337,7 @@ class Body:
             m = M[n]; q = np.array(Matrix(m[:3, :3].tolist()).to_quaternion()); par = self.up[n]
             if par is not None and q @ Q[self.names.index(par)][0] < 0: q = -q
             t = m[:3, 3]; w, x, y, z = q; d = .5 * np.array((-t[0] * x - t[1] * y - t[2] * z, t[0] * w + t[1] * z - t[2] * y, -t[0] * z + t[1] * w + t[2] * x, t[0] * y - t[1] * x + t[2] * w)); Q.append((q, d))
-        A = self.W @ np.array([q for q, _ in Q]); B = self.W @ np.array([d for _, d in Q]); l = np.linalg.norm(A, axis=1)[:, None]; A /= l; B /= l; w, u = A[:, :1], A[:, 1:]; e, h = B[:, :1], B[:, 1:]; v = self.v
+        A = self.W @ np.array([q for q, _ in Q]); B = self.W @ np.array([d for _, d in Q]); l = np.linalg.norm(A, axis=1)[:, None]; A /= l; B /= l; w, u = A[:, :1], A[:, 1:]; e, h = B[:, :1], B[:, 1:]; v = self.v; self.turned = w, u
         return v + 2 * np.cross(u, np.cross(u, v) + w * v) + 2 * (w * h - e * u + np.cross(u, h)) + (self.sway(turn) if '_sway' in turn else 0), M
 
 
@@ -349,9 +350,28 @@ def ground(B, v, limp=0):
 
 def eased(B, v, k=24):
     """The skin of the flank slides over the thigh instead of folding into a dark pocket: smoothed there after bending."""
+    if B.S.get('mush'): return mushed(B, v)
     n = B.nskin; w = np.where(B.flank > .02, B.flank, 0); on = np.flatnonzero(w); at = np.full(n, -1); at[on] = np.arange(len(on)); e = B.ed[(w[B.ed] > 0).all(1)]; a, b = at[e[:, 0]], at[e[:, 1]]; m = len(on); x = v[on].copy(); deg = np.maximum(np.bincount(np.r_[a, b], minlength=m), 1)[:, None]; g = .6 * w[on][:, None]
     for _ in range(k): x += g * (np.stack([np.bincount(a, x[b, c], m) + np.bincount(b, x[a, c], m) for c in range(3)], 1) / deg - x)
     v = v.copy(); v[on] = x; return v
+
+
+def mushed(B, v, k=420):
+    """Buttock, thigh and flank of cattle: the bent skin is made wholly smooth there, then the shape it has at rest is laid back on, turned with the leg. So neither a step
+    under the tail nor a hole before the thigh can arise, and standing still nothing changes."""
+    n = B.nskin
+    if not hasattr(B, 'mush'):
+        x, y, z = B.v[:n].T; w = step(x, .00, -.12) * step(z, .34, .46) * step(z, .97, .86); on = np.flatnonzero(w > .01); at = np.full(n, -1); at[on] = np.arange(len(on)); e = B.ed[(w[B.ed] > .01).all(1)]; a, b = at[e[:, 0]], at[e[:, 1]]; B.mush = on, np.r_[a, b], np.r_[b, a], .6 * w[on][:, None]
+    on, a, b, g = B.mush; m = len(on); deg = np.maximum(np.bincount(a, minlength=m), 1)[:, None]
+    def film(x):
+        x = x.copy()
+        for _ in range(k): x += g * (np.stack([np.bincount(a, x[b, c], m) for c in range(3)], 1) / deg - x)
+        return x
+    if not hasattr(B, 'form'): r = B.v[on]; B.form = r - film(r)
+    d = B.form; r = B.v[on]
+    for n_, side in (('RL0', 1), ('RR0', -1)):      # with the leg drawn back the buttock is stretched flat
+        q = B.turned[1][:n][B.W[:n, B.names.index(n_)] > .8]; back = np.clip(math.degrees(2 * math.asin(q[:, 1].mean())) / 11, 0, 1); d = d * (1 - back * step(r[:, 1] * side, -.03, .02) * step(r[:, 0], -.24, -.36) * step(r[:, 2], .50, .60))[:, None]
+    w, u = (q[on] for q in B.turned); v = v.copy(); v[on] = film(v[on]) + d + 2 * np.cross(u, np.cross(u, d) + w * d); return v
 
 
 def tailed(B, v, p):

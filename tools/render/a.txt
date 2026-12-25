@@ -1,67 +1,20 @@
-mkdir -p render-out/beasts/draft/peacock && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/peacock peacock
-mkdir -p render-out/beasts/draft/cock && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/cock cock
-mkdir -p render-out/beasts/draft/parakeet && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/parakeet parakeet
+REDO=2 mkdir -p render-out/beasts/draft/crow && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/crow crow
+REDO=2 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:1
+REDO=2 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_a:1
 mkdir -p render-out/beasts/draft/buck && SAMPLES=8 DIRS=1,0,7  FR=0,5,9 python3 tools/blender/beasts.py render-out/beasts/draft/buck buck
-mkdir -p render-out/beasts/draft/goat_b && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_b goat_b
-mkdir -p render-out/beasts/draft/sheep_b && SAMPLES=8 DIRS=1,0 ANIM=stand,walk FR=0,4 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_b sheep_b
 CAST=/tmp/introel1 W=960 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm3 elephant 12
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:2
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:1
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:3
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:4
-CAST=/tmp/introflag0 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 0-5
 mkdir -p render-out/beasts/draft/buffalo && SAMPLES=8 DIRS=1,0,7,3  FR=0,6,10,14 python3 tools/blender/beasts.py render-out/beasts/draft/buffalo buffalo
 mkdir -p render-out/beasts/draft/goat_c && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_c goat_c
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_a:1
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:1
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:0
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:1
-REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:0
 mkdir -p render-out/towermen && python3 tools/blender/bits.py render-out/towermen arrows
-SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve g_people,g_box,g_dismiss,arch,mapbay,pil,cornice,cornices,joint,joints,ring,rings,mapbays
-mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_1 whole
-mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_4 whole
-mkdir -p render-out/story/box && W=720 SAMPLES=40 RES=90 THREADS=4 python3 tools/blender/story_box.py render-out/story box right
-python3 tools/blender/rise.py render-out/rise3b house_a3
-python3 tools/blender/rise.py render-out/rise3b house2_a3
-python3 tools/blender/rise.py render-out/rise3b house3_a3
-python3 tools/blender/rise.py render-out/rise3b storehouse_a3
-python3 tools/blender/rise.py render-out/rise3b tower_a3
-python3 tools/blender/rise.py render-out/rise3b range_a3
 python3 tools/blender/rise.py render-out/rise3 town_a3
 python3 tools/blender/rise.py render-out/rise3 wonder_a3
 python3 tools/blender/rise.py render-out/rise3 wall_a3
-python3 tools/blender/pixel_art.py render-out/r horseman:0
-python3 tools/blender/pixel_art.py render-out/r horseman:4
-python3 tools/blender/pixel_art.py render-out/r horseman:7
-python3 tools/blender/pixel_art.py render-out/r elephant:3
-python3 tools/blender/pixel_art.py render-out/r elephant:6
-python3 tools/blender/pixel_art.py render-out/r chariot:1
-python3 tools/blender/pixel_art.py render-out/r chariot:4
-python3 tools/blender/pixel_art.py render-out/r chariot:7
-python3 tools/blender/pixel_art.py render-out/r savar:2
-python3 tools/blender/pixel_art.py render-out/r savar:5
-python3 tools/blender/pixel_art.py render-out/r rajput:0
-python3 tools/blender/pixel_art.py render-out/r rajput:3
-python3 tools/blender/pixel_art.py render-out/r rajput:6
-python3 tools/blender/pixel_art.py render-out/r warelephant:2
-python3 tools/blender/pixel_art.py render-out/r warelephant:5
-python3 tools/blender/pixel_art.py render-out/r companion:0
-python3 tools/blender/pixel_art.py render-out/r companion:3
-python3 tools/blender/pixel_art.py render-out/r companion:6
-python3 tools/blender/pixel_art.py render-out/r ghuridarcher:1
-python3 tools/blender/pixel_art.py render-out/r ghuridarcher:4
-python3 tools/blender/pixel_art.py render-out/r ghuridarcher:7
-python3 tools/blender/pixel_art.py render-out/r ghuridlancer:2
-python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
-python3 tools/blender/pixel_art.py render-out/r ashoka:0
-python3 tools/blender/pixel_art.py render-out/r ashoka:4
-python3 tools/blender/pixel_art.py render-out/r ashoka:7
-python3 tools/blender/pixel_art.py render-out/r prithviraj:3
-python3 tools/blender/pixel_art.py render-out/r prithviraj:6
-python3 tools/blender/pixel_art.py render-out/r alexander:1
-python3 tools/blender/pixel_art.py render-out/r alexander:4
-python3 tools/blender/pixel_art.py render-out/r alexander:7
 python3 tools/blender/rise.py render-out/rise3 house_a3
 python3 tools/blender/rise.py render-out/rise3 house2_a3
 python3 tools/blender/rise.py render-out/rise3 house3_a3
@@ -145,6 +98,51 @@ python3 tools/blender/pratap.py render-out/pratap/fin supplycart:1
 python3 tools/blender/bazaar.py render-out/bazaar/out market_a3
 python3 tools/blender/grow.py render-out/moss/grow wall_a3
 python3 tools/blender/grow.py render-out/moss/grow wall_a4
+python3 tools/blender/pixel_art.py render-out/r horseman:0
+python3 tools/blender/pixel_art.py render-out/r horseman:5
+python3 tools/blender/pixel_art.py render-out/r savar:1
+python3 tools/blender/pixel_art.py render-out/r savar:4
+python3 tools/blender/pixel_art.py render-out/r savar:7
+python3 tools/blender/pixel_art.py render-out/r elephant:4
+python3 tools/blender/pixel_art.py render-out/r elephant:7
+python3 tools/blender/pixel_art.py render-out/r warelephant:3
+python3 tools/blender/pixel_art.py render-out/r warelephant:6
+python3 tools/blender/pixel_art.py render-out/r rajput:1
+python3 tools/blender/pixel_art.py render-out/r rajput:4
+python3 tools/blender/pixel_art.py render-out/r rajput:7
+python3 tools/blender/pixel_art.py render-out/r chariot:2
+python3 tools/blender/pixel_art.py render-out/r chariot:5
+python3 tools/blender/pixel_art.py render-out/r alexander:0
+python3 tools/blender/pixel_art.py render-out/r alexander:3
+python3 tools/blender/pixel_art.py render-out/r alexander:6
+python3 tools/blender/pixel_art.py render-out/r ashoka:2
+python3 tools/blender/pixel_art.py render-out/r ashoka:5
+python3 tools/blender/pixel_art.py render-out/r companion:0
+python3 tools/blender/pixel_art.py render-out/r companion:3
+python3 tools/blender/pixel_art.py render-out/r companion:6
+python3 tools/blender/pixel_art.py render-out/r ghuridarcher:1
+python3 tools/blender/pixel_art.py render-out/r ghuridarcher:4
+python3 tools/blender/pixel_art.py render-out/r ghuridarcher:7
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:2
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
+python3 tools/blender/pixel_art.py render-out/r prithviraj:0
+python3 tools/blender/pixel_art.py render-out/r prithviraj:4
+python3 tools/blender/pixel_art.py render-out/r prithviraj:7
+mkdir -p render-out/beasts/draft/peacock && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/peacock peacock
+mkdir -p render-out/beasts/draft/cock && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/cock cock
+mkdir -p render-out/beasts/draft/parakeet && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/parakeet parakeet
+mkdir -p render-out/beasts/draft/goat_b && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_b goat_b
+mkdir -p render-out/beasts/draft/sheep_b && SAMPLES=8 DIRS=1,0 ANIM=stand,walk FR=0,4 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_b sheep_b
+CAST=/tmp/introflag0 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 0-5
+mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_1 whole
+mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_4 whole
+mkdir -p render-out/story/box && W=720 SAMPLES=40 RES=90 THREADS=4 python3 tools/blender/story_box.py render-out/story box right
+python3 tools/blender/rise.py render-out/rise3b house_a3
+python3 tools/blender/rise.py render-out/rise3b house2_a3
+python3 tools/blender/rise.py render-out/rise3b house3_a3
+python3 tools/blender/rise.py render-out/rise3b storehouse_a3
+python3 tools/blender/rise.py render-out/rise3b tower_a3
+python3 tools/blender/rise.py render-out/rise3b range_a3
 CAST=/tmp/introflag18 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 18-23
 CAST=/tmp/introflag36 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 36-41
 CAST=/tmp/introflag54 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 54-59
