@@ -2,6 +2,9 @@ DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land2
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land2 plants 7 7
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:1,march:3
 SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam,post,capital,base,step,volute,gate,plaque,tablet,sunk
+mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_3 whole
+mkdir -p render-out/story/box && W=720 SAMPLES=40 RES=90 THREADS=4 python3 tools/blender/story_box.py render-out/story box left
+mkdir -p render-out/story/box && W=720 SAMPLES=40 RES=90 THREADS=4 python3 tools/blender/story_box.py render-out/story box inner
 mkdir -p render-out/towermen && for d in 4 5 6 7; do python3 tools/blender/tower_men.py render-out/towermen men:2:$d || exit 1; done
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:0
