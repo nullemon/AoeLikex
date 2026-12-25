@@ -1,15 +1,15 @@
 {
  "ahmednagar_story": {
-  "s": 36.28,
+  "s": 36.31,
   "at": [
    0.04,
-   3.47,
-   9.4,
-   14.88,
-   18.25,
-   25.53,
-   30.8,
-   32.97
+   3.49,
+   9.43,
+   14.91,
+   18.28,
+   25.57,
+   30.84,
+   32.99
   ],
   "say": [
    "Ahmadnagar has too many kings.",
@@ -21,20 +21,20 @@
    "Find the mines.",
    "And if the wall falls, somebody must stand in the gap."
   ],
-  "key": "ba53ccad704c"
+  "key": "e00cf46dd9c9"
  },
  "ahmednagar_truth": {
-  "s": 47.79,
+  "s": 47.96,
   "at": [
    0.04,
-   3.02,
-   11.13,
-   14.64,
-   19.93,
-   28.14,
-   35.82,
-   40.4,
-   44.22
+   3.07,
+   11.17,
+   14.68,
+   19.98,
+   28.18,
+   35.86,
+   40.45,
+   44.26
   ],
   "say": [
    "What happened at Ahmadnagar.",
@@ -47,7 +47,7 @@
    "Both sides were hungry, and help was near.",
    "In the peace she gave up Berar and kept Ahmadnagar."
   ],
-  "key": "74a34b4ddaa6"
+  "key": "d306047c7b4c"
  },
  "alaboi_story": {
   "s": 37.03,
@@ -510,22 +510,22 @@
   "key": "a55948e08b1e"
  },
  "delhi_story": {
-  "s": 38.63,
+  "s": 37.2,
   "at": [
    0.04,
-   5.2,
-   11.15,
-   15.03,
-   18.41,
-   23.19,
-   25.29,
-   32.06,
-   35.41
+   4.74,
+   10.33,
+   14.79,
+   17.91,
+   22.28,
+   24.47,
+   31.1,
+   34.43
   ],
   "say": [
    "Three of the emperor's generals are looking for you near Mathura.",
    "They are sitting at a feast, because they have heard that you were beaten and ran away.",
-   "You are Bajirao, and you have ridden round them.",
+   "You are Peshwa Bajirao, and you have ridden round them.",
    "In front of you lies Delhi.",
    "You saw it once as a young man, riding with your father.",
    "You could take it.",
@@ -533,33 +533,33 @@
    "Beat whatever comes out of the gate.",
    "Then ride, before the feast is over."
   ],
-  "key": "2eec23a73730"
+  "key": "a3b1bf5c6010"
  },
  "delhi_truth": {
-  "s": 53.99,
+  "s": 48.87,
   "at": [
    0.04,
-   4.03,
-   9.95,
-   19.8,
-   27.54,
-   34.01,
-   36.94,
-   41.08,
-   44.58
+   3.58,
+   9.71,
+   18.11,
+   25.23,
+   31.0,
+   34.0,
+   38.08,
+   41.9
   ],
   "say": [
    "What happened in seventeen thirty-seven.",
-   "Bajirao covered a ten days' road in two and camped outside Delhi.",
+   "Peshwa Bajirao covered a ten days' road in two and camped outside Delhi.",
    "First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too.",
    "Next Mir Hasan Khan came out with some thousands of riders and was beaten near Rikabganj.",
-   "Bajirao wrote that he had thought of burning the suburbs, but gave up the idea.",
+   "The Peshwa wrote that he had thought of burning the suburbs, but gave up the idea.",
    "He did not enter the city.",
    "He slipped away after a clash at Badshahpur.",
    "But all had seen how weak the empire was.",
    "Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people."
   ],
-  "key": "cf6accb4fc94"
+  "key": "496bd5766165"
  },
  "dewair_1": {
   "s": 27.59,
@@ -837,7 +837,7 @@
    "Others praised him.",
    "He kept a large part of Malwa."
   ],
-  "key": "ffe7a671401d"
+  "key": "727579cbda47"
  },
  "gogunda_story": {
   "s": 29.18,
@@ -1034,7 +1034,7 @@
   "key": "c1329a521a96"
  },
  "haldighati_2": {
-  "s": 28.63,
+  "s": 28.68,
   "at": [
    0.04,
    4.32,
@@ -1051,7 +1051,7 @@
    "It was not true.",
    "But men who had been running turned round, and now the riders of Mewar were few, and tired."
   ],
-  "key": "6d603ee3a8c0"
+  "key": "49374ea03f01"
  },
  "haldighati_3": {
   "s": 29.78,
@@ -1092,6 +1092,60 @@
    "But Maharana Pratap lived, and Mewar had not bowed."
   ],
   "key": "d2fe9059f72a"
+ },
+ "haldighati_amber_story": {
+  "s": 40.85,
+  "at": [
+   0.04,
+   7.48,
+   13.42,
+   15.98,
+   23.03,
+   26.47,
+   30.33,
+   34.77,
+   37.29
+  ],
+  "say": [
+   "You are Man Singh of Amber, twenty-five years old, a Rajput and a general of the emperor Akbar.",
+   "Three years ago you sat with Maharana Pratap and asked him to come to court.",
+   "He refused.",
+   "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him.",
+   "There are Rajputs in both armies.",
+   "Your men still have to wade through the Banas.",
+   "Then he will come, and his first charge will be terrible.",
+   "Do not break against it.",
+   "Give ground, keep your reserve, and wait for the drums."
+  ],
+  "key": "3489ac2150a0"
+ },
+ "haldighati_amber_truth": {
+  "s": 63.03,
+  "at": [
+   0.04,
+   4.57,
+   11.14,
+   14.45,
+   22.08,
+   31.92,
+   36.87,
+   42.4,
+   48.22,
+   56.77
+  ],
+  "say": [
+   "What happened on the eighteenth of June fifteen seventy-six.",
+   "the first charge of Mewar broke the front and both wings, and many men of the emperor ran.",
+   "Madho Singh's reserve held.",
+   "Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Akbar himself was near.",
+   "Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place.",
+   "Man Singh had won the field, but he did not let his men pursue.",
+   "Akbar was angry, and for a time Man Singh was not welcome at court.",
+   "Some say that he spared the Maharana out of respect; nobody knows.",
+   "Badayuni, who fought on your side, counts about five hundred dead, and gives the day as the twenty-first of June.",
+   "He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
+  ],
+  "key": "656162c7edf4"
  },
  "haldighati_story": {
   "s": 35.76,
@@ -1372,58 +1426,58 @@
   "key": "4ec649757c8a"
  },
  "jaitpur_story": {
-  "s": 39.65,
+  "s": 38.78,
   "at": [
    0.04,
-   3.38,
-   11.24,
-   19.16,
-   24.82,
-   28.61,
-   33.01,
-   36.23
+   3.28,
+   11.08,
+   18.48,
+   23.86,
+   27.85,
+   32.54,
+   35.82
   ],
   "say": [
    "An old man has written to you.",
-   "As a youth Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free.",
+   "As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free.",
    "Now he is almost eighty, and the emperor's general Muhammad Khan Bangash has shut him in at Jaitpur.",
    "He is, he writes, like the elephant that the crocodile caught by the leg.",
-   "Come, Bajirao, and save my honour.",
+   "Come, Peshwa Bajirao, and save my honour.",
    "It is far, and nobody expects you on the eastern road.",
    "Close a ring around Bangash.",
    "He has a brave son who will come to help him."
   ],
-  "key": "d7c0090c4261"
+  "key": "52ed9a3672e4"
  },
  "jaitpur_truth": {
-  "s": 59.09,
+  "s": 55.08,
   "at": [
    0.04,
-   3.98,
-   11.86,
-   14.98,
-   18.33,
-   23.39,
-   28.19,
-   32.22,
-   44.12,
-   48.9,
-   54.85
+   3.52,
+   11.89,
+   15.05,
+   18.25,
+   22.85,
+   27.54,
+   31.49,
+   41.57,
+   46.37,
+   51.87
   ],
   "say": [
    "What happened in seventeen twenty-nine.",
-   "Chhatrasal had already lost Jaitpur, but he got away and met Bajirao in March.",
+   "Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March.",
    "In the game you must still free him.",
    "Together they shut in Bangash.",
    "His son Qaim Khan came with fresh troops and was beaten.",
    "Then Bangash held Jaitpur for months while his men starved.",
-   "In May Bajirao went home before the rains.",
-   "Chhatrasal kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word.",
-   "Chhatrasal gave Bajirao about a third of his lands.",
+   "In May the Peshwa went home before the rains.",
+   "The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word.",
+   "The Maharaja gave the Peshwa about a third of his lands.",
    "And he gave him Mastani, by most accounts his daughter by a Muslim mother.",
-   "Bajirao's family never accepted her."
+   "The Peshwa's family never accepted her."
   ],
-  "key": "021990aa514e"
+  "key": "9ec6357f5d4c"
  },
  "kalinga_1": {
   "s": 27.44,
@@ -1538,7 +1592,7 @@
   "key": "f3f1c3b8df4c"
  },
  "kasahrada_story": {
-  "s": 50.86,
+  "s": 50.94,
   "at": [
    0.04,
    6.5,
@@ -1548,8 +1602,8 @@
    26.45,
    32.33,
    37.61,
-   42.41,
-   47.21
+   42.49,
+   47.29
   ],
   "say": [
    "Your husband the king is dead, and the new king is your son Mularaja, a child.",
@@ -1563,7 +1617,7 @@
    "The lord of Abu lies hidden in the woods above the narrow way.",
    "Take your son up on the elephant, and let them see their king."
   ],
-  "key": "42facbaec0c3"
+  "key": "db3e103bd045"
  },
  "kasahrada_truth": {
   "s": 79.66,
@@ -1704,15 +1758,15 @@
   "key": "534fcd9c3932"
  },
  "khatoli_story": {
-  "s": 37.5,
+  "s": 37.61,
   "at": [
    0.04,
    5.41,
    11.79,
    21.45,
-   25.4,
-   28.05,
-   32.65
+   25.5,
+   28.16,
+   32.76
   ],
   "say": [
    "You are Maharana Sangram Singh, called Sanga, ruler of Mewar.",
@@ -1723,7 +1777,7 @@
    "There is no wall here and no river to hide behind.",
    "Meet him in the open field, and stay in the saddle, whatever happens to you."
   ],
-  "key": "48b21ec469db"
+  "key": "546270e86a5b"
  },
  "khatoli_truth": {
   "s": 45.82,
@@ -1776,18 +1830,18 @@
   "key": "f5af7391d3bf"
  },
  "kolhapur_truth": {
-  "s": 62.36,
+  "s": 62.55,
   "at": [
    0.04,
    4.67,
    12.89,
    17.52,
-   29.95,
-   39.9,
-   43.43,
-   50.84,
-   56.2,
-   59.39
+   30.02,
+   39.99,
+   43.51,
+   50.92,
+   56.39,
+   59.59
   ],
   "say": [
    "What happened on the twenty-eighth of December sixteen fifty-nine.",
@@ -1801,7 +1855,7 @@
    "The Sultan did not give in.",
    "In the next spring he sent a better general."
   ],
-  "key": "e0a7480b312a"
+  "key": "1c7b980bf044"
  },
  "kumbhalgarh_1": {
   "s": 28.4,
@@ -2249,23 +2303,23 @@
    "Leave a few men at every pass, and keep the rest together where they can reach all three.",
    "And do not believe every cloud of dust."
   ],
-  "key": "39ff28333b38"
+  "key": "510d5da513b9"
  },
  "narmada_truth": {
-  "s": 71.53,
+  "s": 71.66,
   "at": [
    0.04,
    2.89,
    9.4,
    19.53,
    24.04,
-   27.15,
+   27.14,
    36.43,
    39.93,
    50.83,
-   58.04,
-   63.77,
-   67.79
+   58.18,
+   63.9,
+   67.92
   ],
   "say": [
    "What happened on the Narmada.",
@@ -2281,7 +2335,7 @@
    "In the end the river stayed the border between them.",
    "The place at Maheshwar and the three passes are ours."
   ],
-  "key": "ca64a2c265c9"
+  "key": "35f97c5c3f08"
  },
  "narrai2_story": {
   "s": 36.11,
@@ -2400,19 +2454,19 @@
   "key": "bbcfe87dca57"
  },
  "palkhed_story": {
-  "s": 38.52,
+  "s": 37.44,
   "at": [
    0.04,
-   5.89,
+   6.59,
    13.82,
-   16.25,
-   19.96,
-   27.52,
-   33.01,
-   36.83
+   16.34,
+   19.89,
+   26.76,
+   32.0,
+   36.0
   ],
   "say": [
-   "You are Bajirao, Peshwa of the Marathas, twenty-seven years old.",
+   "You are Peshwa Bajirao, first minister of the Marathas, twenty-seven years old.",
    "The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there.",
    "You will not go to him.",
    "You will go to the places that he loves.",
@@ -2421,33 +2475,33 @@
    "Near Palkhed lies dry, broken land.",
    "Bring him there."
   ],
-  "key": "f6441def239b"
+  "key": "46b172af18a5"
  },
  "palkhed_truth": {
-  "s": 57.08,
+  "s": 52.46,
   "at": [
    0.04,
-   3.9,
-   11.67,
-   19.4,
-   26.46,
-   28.94,
-   39.56,
-   46.58,
-   49.3
+   3.43,
+   11.08,
+   18.38,
+   24.83,
+   27.51,
+   36.82,
+   43.01,
+   45.89
   ],
   "say": [
    "What happened in seventeen twenty-eight.",
-   "Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur.",
+   "Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur.",
    "The Nizam, thirty years older and a famous general, hurried after him without his heavy guns.",
    "On the twenty-fifth of February he was surrounded near Palkhed, without water or food.",
    "There was little fighting.",
    "On the sixth of March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan's taxes.",
    "Two centuries later Field Marshal Montgomery called the campaign a masterpiece.",
    "The villages paid for it.",
-   "Bajirao's riders lived by plunder, and the Nizam's army laid waste the country around Pune."
+   "The Peshwa's riders lived by plunder, and the Nizam's army laid waste the country around Pune."
   ],
-  "key": "282a0b010578"
+  "key": "e9d0c997fd48"
  },
  "panhala_story": {
   "s": 47.03,
@@ -2988,7 +3042,7 @@
   "key": "4e5117f9f596"
  },
  "sonpet_truth": {
-  "s": 42.92,
+  "s": 43.0,
   "at": [
    0.04,
    2.85,
@@ -3011,7 +3065,7 @@
    "An officer called it treason, and she was killed.",
    "In August the Mughals took Ahmadnagar."
   ],
-  "key": "6bc4e05f8a4b"
+  "key": "adf00dc4efdb"
  },
  "stone_story": {
   "s": 39.67,
@@ -3422,17 +3476,17 @@
   "key": "ae10f2518589"
  },
  "uncle_story": {
-  "s": 38.58,
+  "s": 38.66,
   "at": [
    0.04,
-   3.23,
-   9.77,
-   13.58,
-   18.12,
-   21.83,
-   26.64,
-   31.86,
-   35.48
+   3.3,
+   9.85,
+   13.66,
+   18.2,
+   21.9,
+   26.72,
+   31.93,
+   35.57
   ],
   "say": [
    "You are Pulakeshin the Second.",
@@ -3445,21 +3499,21 @@
    "You have a store of grain and a few carts.",
    "The villages will follow the one who feeds them."
   ],
-  "key": "b0d33c8b2a5f"
+  "key": "4dd48f067ba7"
  },
  "uncle_truth": {
-  "s": 64.97,
+  "s": 65.15,
   "at": [
    0.04,
    3.43,
-   12.99,
-   18.96,
-   26.45,
-   30.24,
-   37.85,
-   49.82,
-   57.89,
-   61.79
+   13.1,
+   19.15,
+   26.63,
+   30.42,
+   38.03,
+   50.0,
+   58.08,
+   61.98
   ],
   "say": [
    "What happened about six hundred and ten.",
@@ -3473,7 +3527,7 @@
    "He won one of them as a friend and beat the other.",
    "The grain and the villages in this game are ours."
   ],
-  "key": "849a5ec745c7"
+  "key": "3b000f9d3451"
  },
  "varkala_story": {
   "s": 41.74,
@@ -3526,17 +3580,17 @@
   "key": "20181d37712c"
  },
  "vatapi_story": {
-  "s": 42.25,
+  "s": 42.17,
   "at": [
    0.04,
-   5.78,
-   9.72,
-   14.16,
-   17.23,
-   24.88,
-   31.55,
-   35.5,
-   39.24
+   5.71,
+   9.64,
+   14.08,
+   17.15,
+   24.79,
+   31.47,
+   35.42,
+   39.16
   ],
   "say": [
    "You are Pulakeshin the Second, and you have been king for more than thirty years.",
@@ -3549,22 +3603,22 @@
    "Hold both hills and the town until dark.",
    "At night your men know the paths, and his do not."
   ],
-  "key": "80d488e48eb1"
+  "key": "ab7b83ae403e"
  },
  "vatapi_truth": {
-  "s": 66.35,
+  "s": 66.48,
   "at": [
    0.04,
    3.66,
    6.4,
    14.84,
-   18.34,
-   25.38,
-   30.97,
-   34.84,
-   45.26,
-   58.41,
-   63.68
+   18.38,
+   25.42,
+   31.01,
+   34.89,
+   45.39,
+   58.53,
+   63.8
   ],
   "say": [
    "What happened in six hundred and forty-two.",
@@ -3579,6 +3633,6 @@
    "In his first war before Kanchi both sides claimed the victory.",
    "The night attack in this game is ours."
   ],
-  "key": "35ae5859fcc2"
+  "key": "d28e13a6cf1c"
  }
 }

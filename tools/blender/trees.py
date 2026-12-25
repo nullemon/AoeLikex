@@ -1,6 +1,8 @@
 """The trees of India: every one grown as a real skeleton (trunk, limbs, twigs), then covered with leaves. See kit.py for how to run.
 
     python3 tools/blender/trees.py <outdir> teak_1        one finished picture; the names are at the end of this file
+    python3 tools/blender/stages.py <outdir> teak_1       how it is felled
+    python3 tools/blender/trees.py <outdir> install       freshens the leaves of all pictures in <outdir> and copies them into the game
 Heights, crowns, bark and roots follow the living trees; what each was worked out from stands in docs/trees.md.
 
 A crown is a set of leaf masses. grow() sends branches from the trunk towards points scattered in them (space colonisation), so limbs fork
@@ -324,11 +326,11 @@ def coconut(h=4.1, lean=1.15, side=225, nuts=11, r0=.12):
     grass(9, .22, .45, ('#8f9a4a', '#a8a458', '#76883c'))
 
 
-def banyan(h=3.7, wide=2.3, n=40, pillars=13, r0=.36, strings=70, z0=.50):
+def banyan(h=3.7, wide=2.3, n=40, pillars=13, r0=.36, strings=70, z0=.50, hole=None):
     """Ficus benghalensis, very old: a low hall of leaves carried by its own pillars. The first trunk is a bundle of grown-together roots."""
     m = bark('#8d7a5c', .5); hang = bark('#a08c66', .38); t = [(0, 0, -.03), (.03, -.02, .5), (-.02, .02, 1.05), (.02, 0, 1.55)]; more = []; a0 = U(0, 360); k_ = 7
     for k in range(k_): b = a0 + k * 360 / k_ + U(-15, 15); q = wide * U(.55, .85); more.append([(.02 * k - .06, 0, 1.0 + .06 * k), tuple(at(b, q * .32, 1.42 + U(-.05, .15))), tuple(at(b, q * .7, 1.62 + U(-.1, .2))), tuple(at(b + U(-14, 14), q, 1.80 + U(-.1, .3)))])
-    lb = masses(n, h * z0, h * .93, wide, .46, lambda t: math.sqrt(max(0, 1 - t * t * .86)), flat=.60, vary=.32, gap=.95, fill=.45)
+    lb = masses(n, h * z0, h * .93, wide, .46, lambda t: math.sqrt(max(0, 1 - t * t * .86)), flat=.60, vary=.32, gap=.95, hole=hole, fill=.45)
     P, par, rad, kids, n0 = branching(t, lb, r0, m, dict(greens=['#4e7a2a', '#59862e', '#416c26', '#68923a'], L=.084, wide=.62, blades=4, n=2, fold=True, cover=1.2, droop=.4, spread=.10, tint=.98, warm='#8ea642', cool='#173c1c', dry=.012, dryc=('#c0a83c', '#a89030'), shadow=.5), flare=(.9, .24, 9, 1.5), flute=(11, .42, .9, 2.4), more=more, first=1.0, lift=.05, step=.12, kill=.24, per=44, stiff=.5, rough=.12)
     from_ = [i for i in range(len(P)) if .030 < rad[i] < .17 and 1.25 < P[i, 2] < 2.6 and .55 < np.linalg.norm(P[i, :2]) < wide * .9]; used = []; rnd.shuffle(from_)
     for i in sorted(from_, key=lambda i: -rad[i] * U(.6, 1.4)):
@@ -398,9 +400,9 @@ def tamarind(h=3.8, wide=1.60, n=34, r0=.24, lean=(0, 0), hole=None):
     fruits([l for l in lb if l[0][1] - l[0][0] < .4], ('#8a5f3a', '#75492a', '#9a7048'), .024, 5, 3.0, -.8, .4); snakes(m, 4, r0, .62, .045); grass(24, .32, .65); litter(40, 1.0, ('#8a7440', '#a08a50'), .035)
 
 
-def jackfruit(h=3.2, wide=.92, n=19, r0=.15, count=8, lean=(0, 0)):
+def jackfruit(h=3.2, wide=.92, n=19, r0=.15, count=8, lean=(0, 0), hole=None):
     """Artocarpus heterophyllus: straight stem, close dark crown of stiff glossy leaves; the great warty fruits sit on the trunk and the thick limbs."""
-    m = bark('#7d6b58', .45); lb = masses(n, h * .50, h * .95, wide, .32, egg, lean=lean, flat=.86, vary=.25, gap=.88, fill=.2)
+    m = bark('#7d6b58', .45); lb = masses(n, h * .50, h * .95, wide, .32, egg, lean=lean, flat=.86, vary=.25, gap=.88, hole=hole, fill=.2)
     P, par, rad, kids, n0 = branching(bole(h, lean, .03, .66), lb, r0, m, dict(greens=['#2f6a2c', '#3a7832', '#275c28', '#4a883a'], L=.098, wide=.58, blades=5, n=2, fold=True, droop=.4, cover=1.4, spread=.08, warm='#86a03e', cool='#0f331c', dry=.02, dryc=('#d09030', '#b87428')), flare=(.55, .16, 5, 2), more=forks(4, h * .36, wide * .6, h * .28), first=h * .36, step=.11, kill=.20)
     jm = [mat(c, .75, noise=.5, scale=46, bump=1.) for c in ('#93a03c', '#a8a644', '#7f9038')]; st = mat('#6f6a34', .9)
     for k in range(count):
@@ -429,10 +431,10 @@ def kadamba(h=3.8, wide=1.15, n=20, r0=.14):
 def arjuna(h=4.3, wide=1.30, n=26, r0=.20, lean=(.12, -.08), hole=None):
     """Terminalia arjuna at the water: buttressed foot, smooth pale bark that comes off in thin flakes, crown wide at the top with branches hanging down."""
     m = mat('#b9b0a0', .9, noise=.34, scale=5.5, bump=.35, grain=(1, 1, .6)); lb = masses(n, h * .40, h * .95, wide, .37, lambda t: .66 + .44 * math.sin(math.pi * min(1, .1 + t * .85)), lean=lean, flat=.90, vary=.33, gap=1.0, hole=hole, fill=.25)
-    P, par, rad, kids, n0 = branching(bole(h, lean, .05, .5), lb, r0, m, dict(greens=['#5a8036', '#688f40', '#4c702f', '#7a9e4a'], L=.098, wide=.36, blades=6, n=2, fold=True, droop=1.0, cover=.95, spread=.09, warm='#a8b058', cool='#234a26'), flare=(1.5, .26, 6, 2.6), more=forks(5, h * .32, wide * .65, h * .32), first=h * .34, step=.12, kill=.21, lift=.05)
+    P, par, rad, kids, n0 = branching(bole(h, lean, .05, .5), lb, r0, m, dict(greens=['#5a8036', '#688f40', '#4c702f', '#7a9e4a'], L=.098, wide=.36, blades=6, n=2, fold=True, droop=1.0, cover=.95, spread=.09, warm='#a8b058', cool='#234a26'), flare=(1.05, .20, 6, 2.2), more=forks(5, h * .32, wide * .65, h * .32), first=h * .34, step=.12, kill=.21, lift=.05)
     fl = [mat(c, .9) for c in ('#8f8474', '#a08f78', '#d0c8b8')]
     for _ in range(60): z = U(.35, h * .42); a = R(-45 + U(-90, 90)); i = min(range(n0), key=lambda i: abs(P[i, 2] - z)); r = rad[i] * .94; p = P[i] + NP([math.cos(a) * r, math.sin(a) * r, 0]); ball(U(.025, .055), rnd.choice(fl), None, tuple(p), (.35 + .65 * abs(math.sin(a)), .35 + .65 * abs(math.cos(a)), 1.5), seg=7)
-    snakes(m, 5, r0 * 1.3, .75, .05); grass(26, .34, .72); litter(24, .9, ('#b8ac94', '#8a7848'), .07)
+    snakes(m, 4, r0 * 1.25, .34, .045, sink=.8); grass(46, .30, .66); litter(24, .9, ('#b8ac94', '#8a7848'), .07)
 
 
 def shisham(h=3.4, wide=1.0, n=20, r0=.12, lean=(.32, .10), hole=None):
@@ -463,9 +465,9 @@ def amaltas(h=3.1, wide=.95, n=18, r0=.095, lean=(.12, .08)):
     o = mesh(V, F, mat('#ffffff', .7, vcol=True), cols=C, smooth=False); LEAVES[o.name] = None; litter(80, .85, ('#ecc428', '#f4d848', '#d8a820'), .035, narrow=.9); grass(10, .14, .40)
 
 
-def ashoka(h=2.9, wide=.82, n=22, r0=.105, lean=(0, 0)):
+def ashoka(h=2.9, wide=.82, n=22, r0=.105, lean=(0, 0), hole=None):
     """Saraca asoca: small, close and dark, with leaves hanging in tiers and flat heads of orange flowers set along the branches."""
-    m = bark('#5f5044', .45); lb = masses(n, h * .34, h * .95, wide, .30, egg, lean=lean, flat=.92, vary=.28, gap=.88, fill=.2)
+    m = bark('#5f5044', .45); lb = masses(n, h * .34, h * .95, wide, .30, egg, lean=lean, flat=.92, vary=.28, gap=.88, hole=hole, fill=.2)
     branching(bole(h, lean, .05, .5), lb, r0, m, dict(greens=['#35702f', '#407c36', '#2c602a', '#4f8a40'], L=.110, wide=.27, blades=7, n=2, droop=1.15, cover=1.05, spread=.07, warm='#84a040', cool='#123a22', young=.02, youngc='#b08a70'), flare=(.55, .13, 6, 2), more=forks(4, h * .24, wide * .6, h * .28), first=h * .28, step=.10, kill=.18)
     V, F, C = [], [], []; T = [lin(c) for c in ('#e08a34', '#d8662a', '#c84824', '#eaa648')]
     for c, q, f in lb:
@@ -485,27 +487,63 @@ def khejri(h=2.5, wide=.80, n=13, r0=.10, lean=(-.30, .1), hole=None):
 
 # ------------------------------------------------------------------ all by name: fn, room above, room at the sides, seed
 T = dict(node=True, colours=64)
-def K(fn, up, side, seed, /, **k): return dict(T, fn=lambda: fn(**k), up=up, side=side + 24, seed=seed)
+def K(fn, up, side, seed, /, **k): return dict(T, fn=lambda: fn(**k), up=up, side=side + 24, seed=seed, seat=k.get('seat', False), flower=k.get('flower', True))
 
 
 KINDS = {
     # grown, tall and storm-worn, young, old and broad
     'sal_1': K(sal, 262, 230, 9), 'sal_2': K(sal, 276, 250, 27, h=5.2, seed_lean=(.16, .10), n=20, wide=.88, z0=.58, hole=(20, 60)), 'sal_3': K(sal, 180, 170, 4, h=2.9, n=13, wide=.55, z0=.36, r0=.065, young=True), 'sal_4': K(sal, 246, 270, 31, h=4.5, seed_lean=(-.22, -.05), n=26, wide=1.18, z0=.42, r0=.15),
     'teak_1': K(teak, 226, 240, 5), 'teak_2': K(teak, 250, 250, 14, h=4.6, wide=.86, n=16, fork=False, r0=.13), 'teak_3': K(teak, 180, 190, 23, h=2.8, wide=.60, n=9, fork=False, r0=.07),
-    'banyan_1': K(banyan, 236, 440, 11), 'banyan_2': K(banyan, 190, 270, 17, h=2.8, wide=1.15, n=20, pillars=2, r0=.21, strings=26, z0=.46), 'banyan_3': K(banyan, 220, 360, 29, h=3.4, wide=1.75, n=30, pillars=7, r0=.29, strings=46),
+    'banyan_1': K(banyan, 236, 440, 11), 'banyan_2': K(banyan, 190, 270, 17, h=2.8, wide=1.15, n=20, pillars=2, r0=.21, strings=26, z0=.46), 'banyan_3': K(banyan, 236, 380, 29, h=3.7, wide=1.8, n=27, pillars=6, r0=.29, strings=46, hole=(35, 52)),
     'peepal_1': K(peepal, 236, 300, 7, h=4.0, seat=True), 'peepal_2': K(peepal, 236, 330, 19, h=4.2, wide=1.6, n=28, lean=(.25, .12), hole=(200, 38), r0=.23, limbs=6), 'peepal_3': K(peepal, 180, 220, 25, h=2.8, wide=.85, n=14, r0=.11, limbs=4),
     'mango_1': K(mango, 190, 270, 3), 'mango_2': K(mango, 190, 330, 12, h=3.1, wide=1.65, n=30, fruit=False, r0=.23, lean=(-.2, .1), hole=(95, 35), base=.43, limbs=6), 'mango_3': K(mango, 160, 200, 20, h=2.3, wide=.80, n=14, r0=.095, base=.42, limbs=4),
     'neem_1': K(neem, 222, 260, 6), 'neem_2': K(neem, 236, 290, 15, h=4.1, wide=1.35, n=30, r0=.17, lean=(.30, -.05), hole=(250, 40)), 'neem_3': K(neem, 180, 190, 22, h=2.7, wide=.68, n=13, r0=.075, low=.38),
     'tamarind_1': K(tamarind, 226, 350, 2), 'tamarind_2': K(tamarind, 210, 320, 13, h=3.4, wide=1.4, n=26, r0=.20, lean=(-.25, -.1), hole=(60, 42)),
-    'jackfruit_1': K(jackfruit, 200, 220, 8), 'jackfruit_2': K(jackfruit, 220, 240, 21, h=3.8, wide=1.05, n=24, r0=.18, count=11, lean=(.15, .1)),
+    'jackfruit_1': K(jackfruit, 216, 240, 8, h=3.3, wide=1.05, n=16, lean=(-.42, .15), hole=(55, 45)), 'jackfruit_2': K(jackfruit, 220, 240, 21, h=3.8, wide=1.05, n=24, r0=.18, count=11, lean=(.15, .1)),
     'jamun_1': K(jamun, 230, 250, 10), 'jamun_2': K(jamun, 210, 260, 24, h=3.4, wide=1.15, n=22, r0=.17, lean=(-.35, .1), hole=(330, 30)), 'kadamba_1': K(kadamba, 226, 260, 16),
     'arjuna_1': K(arjuna, 250, 300, 1), 'arjuna_2': K(arjuna, 226, 300, 33, h=3.7, wide=1.25, n=22, r0=.22, lean=(-.40, -.15), hole=(120, 40)),
     'shisham_1': K(shisham, 210, 240, 5), 'shisham_2': K(shisham, 226, 230, 26, h=3.8, wide=.90, n=20, lean=(-.22, -.12), hole=(180, 35)),
     'semal_1': K(semal, 272, 310, 3), 'semal_2': K(semal, 262, 300, 14, h=4.6, wide=1.2, flower=False, tiers=5),
-    'palash_1': K(palash, 180, 220, 4), 'palash_2': K(palash, 170, 230, 15, h=2.5, wide=1.05, n=16, lean=(.35, 0), side=(30, 50)), 'palash_3': K(palash, 180, 220, 28, flower=False, lean=(.15, .2)),
-    'amaltas_1': K(amaltas, 200, 230, 9), 'ashoka_1': K(ashoka, 190, 210, 7), 'ashoka_2': K(ashoka, 170, 200, 18, h=2.4, wide=.75, n=16, r0=.09, lean=(.16, -.1)),
+    'palash_1': K(palash, 180, 220, 4), 'palash_2': K(palash, 170, 230, 15, h=2.5, wide=1.05, n=16, lean=(.35, 0), side=(30, 50)), 'palash_3': K(palash, 190, 240, 28, h=2.7, wide=1.12, n=13, flower=False, lean=(-.45, .1), side=(60, 48)),
+    'amaltas_1': K(amaltas, 200, 230, 9), 'ashoka_1': K(ashoka, 210, 230, 7, h=3.3, wide=.80, n=19, lean=(.42, .15), hole=(225, 42)), 'ashoka_2': K(ashoka, 170, 200, 18, h=2.4, wide=.75, n=16, r0=.09, lean=(.16, -.1)),
     'babul_1': K(babul, 170, 260, 8), 'babul_2': K(babul, 180, 280, 19, h=2.9, wide=1.4, n=18, lean=.22, side=60), 'babul_3': K(babul, 150, 230, 30, h=1.9, wide=.95, n=11, lean=.45, side=250, r0=.085),
     'khejri_1': K(khejri, 170, 200, 6), 'khejri_2': K(khejri, 160, 200, 13, h=2.2, wide=.9, n=12, lean=(.35, .05), hole=(200, 50), r0=.12),
-    'coconut_1': K(coconut, 262, 330, 6),
 }
-if __name__ == '__main__': run(KINDS)
+
+
+def fresh(rgb, k_=1.):
+    """Leaves: the hollows become deep green instead of black and the green gets its freshness back; bark and flowers keep their colours."""
+    x = rgb.astype(np.float32); r, g, b = x[..., 0], x[..., 1], x[..., 2]; L = x @ NP([.3, .59, .11]); leaf = np.clip((g - r * .92) / (r * .10 + 3), 0, 1) * np.clip((g - b) / 8 + .5, 0, 1); dark = np.clip(1 - L / 78, 0, 1) ** 1.3
+    k = np.maximum(leaf, dark * (r < g * 1.25) * .8)[..., None] * k_; y = x + dark[..., None] * NP([16, 34, 9]); m = (y @ NP([.3, .59, .11]))[..., None]; y = (m + (y - m) * 1.28) * NP([.93, 1.06, .92]); return np.clip(x * (1 - k) + y * k, 0, 255)
+
+
+PALMS = ('coconut', 'palmyra', 'datepalm', 'areca', 'bananas', 'bamboo')      # bright enough already
+
+
+def sunny(rgb):
+    """The grey-green of dry land, warmed towards olive; only the leaves, not the bark."""
+    x = rgb.astype(np.float32); k = np.clip((x[..., 1] - x[..., 0] * .97) / 6 + .5, 0, 1) * np.clip((x[..., 1] - x[..., 2]) / 8, 0, 1); return np.clip(x * (1 + k[..., None] * NP([.07, .05, -.17])), 0, 255)
+
+
+def settled(rgb, n):
+    """The last colour step for one tree: what each kind needs so that it sits well on the yellow-green grass."""
+    k = n.split('_')[0]; x = rgb.astype(np.float32)
+    if k in ('babul', 'khejri'): return fresh(sunny(x), .5)
+    if k == 'palash':      # the flowers glow orange, not brown-red
+        w = (np.clip((x[..., 0] - x[..., 1] * 1.45) / 14, 0, 1) * np.clip((x[..., 0] - 60) / 40, 0, 1))[..., None]; x = np.clip(x * (1 + w * NP([.24, .40, .0])), 0, 255)
+    x = fresh(x, .7 if k in ('jackfruit', 'ashoka', 'jamun', 'mango') else 1.)
+    if k in ('jackfruit', 'ashoka', 'jamun', 'mango'): w = np.clip((x[..., 1] - x[..., 0]) / 12, 0, 1)[..., None]; x = np.clip(x * (1 + w * NP([.16, .02, -.14])), 0, 255)
+    return x
+
+
+def install():
+    done = []
+    def edit(m):
+        for j in sorted(kit.glob.glob(os.path.join(OUT, '*.json'))):
+            d = json.load(open(j)); n = os.path.basename(j)[:-5]; a = NP(Image.open(j[:-4] + 'png').convert('RGBA')); s = a[..., 3] == 255; base = n[:-2] if n.endswith('_s') else n
+            if base in KINDS: a[s, :3] = np.round(settled(a[..., :3], base))[s]      # the plants of palms.py stay as they were drawn
+            save_png(Image.fromarray(a), os.path.join(SPR, n + '.png')); m.setdefault(d['group'], {})[n] = d['entry']; done.append(n)
+    manifest(edit); print('installed', len(done), *done)
+
+
+if __name__ == '__main__': install() if WHAT == 'install' else run(KINDS)
