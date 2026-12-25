@@ -2397,6 +2397,120 @@
   ],
   "key": "282a0b010578"
  },
+ "panhala_story": {
+  "s": 47.01,
+  "at": [
+   0.04,
+   9.56,
+   14.83,
+   20.56,
+   23.82,
+   26.88,
+   35.53,
+   40.07,
+   43.41
+  ],
+  "say": [
+   "For months the army of Bijapur has lain around Panhala, and Siddi Jauhar, who leads it, is not a man who sleeps.",
+   "Netaji has struck at the ring night after night and could not break it.",
+   "Tonight it rains so hard that a sentry can hardly see his own spear.",
+   "Two litters stand ready at two gates.",
+   "One will carry Shivaji.",
+   "In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go.",
+   "Whichever litter they find first, they will take for the king's.",
+   "Baji Prabhu walks beside you.",
+   "Reach the road to Vishalgad before morning."
+  ],
+  "key": "a0f6eef5f2d9"
+ },
+ "panhala_truth": {
+  "s": 81.53,
+  "at": [
+   0.04,
+   4.28,
+   10.73,
+   14.98,
+   23.96,
+   31.12,
+   39.71,
+   50.25,
+   54.27,
+   65.15,
+   70.4
+  ],
+  "say": [
+   "What happened in the summer of sixteen sixty.",
+   "Siddi Jauhar, lord of Kurnool, had shut Shivaji in at Panhala since March.",
+   "Shivaji got out by night and reached Vishalgad.",
+   "On what night is disputed: tradition says the thirteenth of July, some modern books late August or September.",
+   "Soon afterwards, in August or September, Panhala was handed over to Bijapur.",
+   "How many went with him is disputed too: six hundred by the usual account, several thousand by others.",
+   "That Shiva Kashid let himself be caught in Shivaji's place, and was killed when they saw their mistake, is tradition.",
+   "We found no paper of the time that names him.",
+   "One modern account tells it quite differently: Shivaji and Siddi Jauhar had secretly come to terms, and the siege was partly for show.",
+   "The two gates, the posts and the two roads of our battle are guessed.",
+   "Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with Shivaji."
+  ],
+  "key": "7976087be39d"
+ },
+ "pavankhind_story": {
+  "s": 37.27,
+  "at": [
+   0.04,
+   3.35,
+   9.86,
+   17.84,
+   21.34,
+   23.91,
+   28.05,
+   31.36,
+   35.04
+  ],
+  "say": [
+   "You are Baji Prabhu Deshpande.",
+   "Shivaji has been on the road all night, and the men of Bijapur are close behind.",
+   "Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it.",
+   "Shivaji did not want to leave you.",
+   "You told him to go.",
+   "When he is safe in the fort, its guns will fire.",
+   "Until then nobody passes.",
+   "There will be more of them than you can count.",
+   "You need not count them."
+  ],
+  "key": "ccdd90dedb87"
+ },
+ "pavankhind_truth": {
+  "s": 77.62,
+  "at": [
+   0.04,
+   3.2,
+   10.95,
+   13.96,
+   17.65,
+   31.28,
+   40.53,
+   47.94,
+   55.15,
+   59.15,
+   62.84,
+   71.02
+  ],
+  "say": [
+   "What happened in the pass.",
+   "Baji Prabhu held it, Shivaji reached Vishalgad, and Baji Prabhu was killed.",
+   "That much is on record.",
+   "The rest is part record, part song.",
+   "That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July sixteen sixty, is tradition.",
+   "Modern books put it as late as September, and speak of about seven hundred dead on Shivaji's side.",
+   "The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers.",
+   "In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala.",
+   "What it had wanted was the king, and he was gone.",
+   "Baji Prabhu was about forty-five.",
+   "He had once served another lord of these valleys, and came to Shivaji when Shivaji took that lord's fort.",
+   "Tradition says that Shivaji gave the pass its new name, Pavan Khind, the holy pass."
+  ],
+  "key": "1e57a7c79ba6"
+ },
  "pratapgad_story": {
   "s": 46.2,
   "at": [
