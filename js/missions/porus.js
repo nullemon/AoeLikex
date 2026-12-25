@@ -13,7 +13,7 @@ const LAND = rich(country, {
   bare: [[HX, HY, 9], [44, 55, 8], [FX, FY, 9], [...country.marks.Upper, 6], [...country.marks.Middle, 6], [...country.marks.Lower, 6], [...country.marks.Prince, 5], [12, 54, 7]],
   also: {
     starts: [[HX, HY], [12, 53]], inland: true,
-    earth: (x, y) => country.earth(x, y) || Math.hypot(x - FX, y - FY) < 6 + 3 * Math.sin(Math.atan2(y - FY, x - FX) * 3), // Porus chose sand, where his horses and elephants stood firm
+    woods: 'plains', earth: (x, y) => country.earth(x, y) || Math.hypot(x - FX, y - FY) < 6 + 3 * Math.sin(Math.atan2(y - FY, x - FX) * 3), // Porus chose sand, where his horses and elephants stood firm
   },
 });
 // when, where, who, and what the player is told

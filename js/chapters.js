@@ -28,11 +28,11 @@ export function chooser(app) {
     for (const b of list.querySelectorAll('[data-legend]')) b.setAttribute('aria-pressed', app.play && find(app.play).campaign.id === b.dataset.legend ? 'true' : 'false');
   };
   const tell = (id) => { // the tale on the right: of the battle, or of the open match
-    app.play = id; press();
+    app.play = id; press(); app.story.untell();
     $('start-eyebrow').textContent = id ? line(id) : first.eyebrow;
     if (!id) { $('start-lede').innerHTML = first.lede; if (app.tale) app.tale(); return; }
     $('start-lede').textContent = '';
-    summon(id).then((m) => { if (app.play === id) { $('start-lede').innerHTML = m.story; $('start-lede').scrollTop = 0; } }, () => { if (app.play === id) $('start-lede').textContent = 'This battle could not be fetched. Is the connection gone? Choose it again to try once more.'; });
+    summon(id).then((m) => { if (app.play === id) { $('start-lede').innerHTML = m.story; $('start-lede').scrollTop = 0; app.story.tell($('btn-help'), id + '_story'); } }, () => { if (app.play === id) $('start-lede').textContent = 'This battle could not be fetched. Is the connection gone? Choose it again to try once more.'; });
   };
 
   // ---- a long list is turned by whole pages, with the two arrows or by scrolling
@@ -96,9 +96,10 @@ export function afterBattle(app, victory, begin) {
   const next = app.play ? following(app.play) : null, on = $('btn-next'), again = $('btn-again');
   on.hidden = !next; again.classList.toggle('primary', !next); again.classList.toggle('plain', !!next);
   on.onclick = () => {
+    app.story.untell();
     on.disabled = true; on.textContent = 'One moment…';
     summon(next.id).then((m) => {
-      $('next-title').textContent = next.title; $('next-when').textContent = line(next.id); $('next-story').innerHTML = m.story;
+      $('next-title').textContent = next.title; $('next-when').textContent = line(next.id); $('next-story').innerHTML = m.story; app.story.tell($('next-story'), next.id + '_story');
       $('screen-end').hidden = true; $('screen-next').hidden = false; $('screen-next').scrollTop = 0; $('btn-march').focus({ focusVisible: false });
       $('btn-march').onclick = () => { app.play = next.id; $('screen-next').hidden = true; begin(); };
     }, () => { on.textContent = 'Not found. Try again'; return true; }).then((bad) => { on.disabled = false; if (!bad) on.textContent = 'Next chapter'; });

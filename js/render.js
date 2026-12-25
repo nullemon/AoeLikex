@@ -394,7 +394,10 @@ export class Renderer {
   // Land and water are painted once into 8x8-tile pieces and reused every frame.
   drawTerrain(ctx, map, left, right, top, bottom) {
     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
-    if (this.chunkMap !== map) { this.chunks = new Map(); this.lows = new Map(); this.chunkMap = map; }
+    if (this.chunkMap !== map) { this.chunks = new Map(); this.lows = new Map(); this.chunkMap = map;
+      this.beyond = new Set(); // pieces with no tile of the land in them: painted only if the view really reaches one
+      for (let cj = 0; map.out && cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) { let land = false; for (let j = cj * C; j < Math.min(N, cj * C + C) && !land; j++) for (let i = ci * C; i < Math.min(N, ci * C + C); i++) if (!map.out[j * N + i]) { land = true; break; } if (!land) this.beyond.add(cj * 64 + ci); }
+    }
     this.chunkTick = (this.chunkTick || 0) + 1;
     const fine = this.k > 1.01, was = ctx.imageSmoothingEnabled, M = 4;
     const paint = (ci, cj, low) => {
@@ -415,6 +418,7 @@ export class Renderer {
     ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, Math.round(this.ox), Math.round(this.oy)); // whole screen pixels, or blades and pebbles flicker while the view glides
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
+      if (this.beyond.has(key) && Math.max(0, left - cx, cx - right) / (W / 2 + 2 * M) + Math.max(0, top - cy - H / 2, cy + H / 2 - bottom) / (H / 2 + 2 * M) >= 1) continue;
       let ch = this.chunks.get(key), low = this.lows.get(key);
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
         if (!low || low.old) coarse = [ci, cj];
@@ -644,6 +648,7 @@ export class Renderer {
       {
         const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
         if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);
+        if (map.land.track && map.land.track[n] && t !== T_FORD) c = [240, 214, 158]; // the high road of an open match, as far as it is known
         if (occ) { const e = game.byId.get(occ); if (e && e.type === 'tree') c = hill && map.steep[n] ? [98, 100, 62] : wood; }
         if (hill) f *= 1 + (map.shade[n] - 1) * 1.7; // light and shadow of the hills
         if (!p.visible[n]) f *= 0.68;

@@ -2,7 +2,7 @@
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
-import { REGIONS, taleOf } from './regions.js';
+import { REGIONS, regionOf, taleOf } from './regions.js';
 import { AGES, PLAYERS, LANDS, POP_CAP, costOf, wear } from './data.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
@@ -20,7 +20,7 @@ import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle } from './chapters.js';
 import { freeze, thaw, store, forget, aside, newest, outdated } from './save.js';
 
-const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in a real region, until all of them are ready
+const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'), READY = false; // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
 const STEP = 1 / 30;
 
 const app = {
@@ -31,7 +31,12 @@ const app = {
   idleIndex: 0,
 
   // The land of the next open match is drawn beforehand, so that the sheet can tell of it.
-  draw() { const seed = +new URLSearchParams(location.search).get('seed') || Math.floor(Math.random() * 1e6) + 1; this.lot = { seed, place: REGIONS[ASKED] ? ASKED : null }; },
+  draw() {
+    const asked = +new URLSearchParams(location.search).get('seed'); let seed = asked || Math.floor(Math.random() * 1e6) + 1, last = null;
+    try { last = localStorage.getItem('age-of-india-land'); } catch (e) { /* storage unavailable */ }
+    while (!asked && regionOf(seed) === last) seed++; // never the same land twice running
+    this.lot = { seed, place: REGIONS[ASKED] ? ASKED : ASKED === 'old' || !READY ? null : regionOf(seed) };
+  },
   start(saved) {
     const { seed, place } = this.lot;
     if (saved) {
@@ -41,7 +46,7 @@ const app = {
       if (!this.play) { this.startAge = this.game.began; if (LANDS.includes(this.game.map.area)) this.size = this.game.map.area; } // what "Start again" begins anew
     } else {
       this.dress(this.cloth);
-      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds, place: this.play ? null : place }); if (!this.play) this.draw(); // the next match, another land
+      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds, place: this.play ? null : place }); if (!this.play) { try { if (place) localStorage.setItem('age-of-india-land', place); } catch (e) { /* storage unavailable */ } this.draw(); } // the next match, another land
       this.ai = this.play ? null : new AI(this.game, 1); // the enemy of a battle follows the battle's own plan
     }
     const mission = this.game.mission; (this.game.map.land.names || ['Magadha', 'Kosala']).forEach((name, n) => { if (!mission) PLAYERS[n].name = name; });
@@ -67,7 +72,7 @@ const app = {
     if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     this.ui.dirty = true;
 
-    this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. ' + (this.game.map.land.open ? `${PLAYERS[1].name} is your rival.` : 'Kosala lies across the river.'), '', 12000);
+    this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. ' + (this.game.map.land.open ? `${this.game.map.land.title}: your rival is ${PLAYERS[1].name}.` : 'Kosala lies across the river.'), '', 12000);
   },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
   dress(mine, foe) {
@@ -199,7 +204,7 @@ const app = {
     forget('auto'); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
     const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story box first, then the sheet with the numbers
-    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; };
+    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; if (g.mission) this.story.tell($('end-history'), g.mission.id + '_truth'); };
     after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
     this.audio.hush();
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
@@ -281,6 +286,7 @@ for (const b of document.querySelectorAll('[data-age]')) { // open match: the ag
   });
 }
 const begin = (saved) => {
+  app.story.untell(); // the voice of the sheet
   const battle = saved && saved.text ? saved.mission : app.play;
   if (battle && !app.sprites.mustered) { // whoever may come into it is brought from the server
     $('btn-start').textContent = 'Calling the army\u2026';

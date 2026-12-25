@@ -22,4 +22,5 @@ for f in sorted(glob.glob(os.path.join(DST, '*.json'))):
     pages = json.load(open(f))['pages']
     if any(made(p.get('picture') or '-') for p in pages): index[name] = len(pages)
     else: print('no scene yet:', name)
-json.dump(index, open(os.path.join(DST, 'index.json'), 'w'), indent=1); print('index:', ', '.join(index) or 'empty')
+index['_scenes'] = sorted(os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(DST, '*', 'scene.json')) if os.path.basename(os.path.dirname(f)) != 'box')      # the game asks for no other
+json.dump(index, open(os.path.join(DST, 'index.json'), 'w'), indent=1); print('index:', ', '.join(k for k in index if k != '_scenes') or 'empty')
