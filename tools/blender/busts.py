@@ -160,6 +160,11 @@ def circlet(f, z=5.2, r=11.7, gem='ruby', tilt=4.):
     lathe(f, 'gold_circlet', 'gold', [(r - .5, z), (r + .3, z + .3), (r + .3, z + 1.9), (r - .5, z + 2.2)], tilt=tilt); beads(f, 'gem_front', gem, [(r - .5, 0, z + 1.3)], 1.1)
 
 
+def tikka(f, gem='ruby'):
+    """A jewel on the forehead that hangs from the parting."""
+    tubes(f, 'gold_tikka', 'gold', [[(9.3, 0, 8.6), (9.9, 0, 7.4), (10.0, 0, 6.2)]], .32); beads(f, 'gem_tikka', gem, [(10.0, 0, 5.3)], 1.0)
+
+
 def front_knot(f):
     """The big round knot of cloth in front, as on the turbans of the reliefs of old India."""
     import portrait as P
@@ -191,9 +196,9 @@ CAST = dict(
     prithviraj=dict(MAN, skin='#b0734a', age=23, wide=.95, jaw=.86, nose=.95, hook=.3, nosew=.92, lip=1.2, lean=.05, brow=.9, full=0., beard=.3, tache=.65, over='mail', red='#ea8a1e', sleeve='#f3e6c8', z=1.664, high=.425, extra=dress(None, None, None, does(leaves, 4.6, 3.8, 13, 11.6, tilt=4.), does(plumes, at=((-3, 0, 12.),), high=8.5, wide=2.9), does(torque, .7, stones='ruby'), does(cloak, 'robe', (-1, 1), 11.5), rings)),      # no likeness known
     hammira=dict(MAN, curl=0.8, skin='#aa7045', age=36, wide=.91, jaw=.98, chin=1.15, nose=1.08, hook=.85, nosew=.9, lip=.85, lean=1.05, brow=1.4, full=0., beard=.8, tache=1., over='coat', cloth='#d8cdb6', z=1.655, high=.41, extra=dress(None, None, '#8e1a16', bare_head, tresses, knot, does(torque, .5), does(cloak, 'robe', (1,), 6.), rings)),      # no likeness known
     sanga=dict(MAN, curl=0.7, skin='#bd8456', age=52, wide=1.09, jaw=1.2, chin=1.1, nose=1.0, hook=.15, nosew=1.18, lip=.95, lean=.55, brow=1.55, cheek=1.15, full=1., beard=.9, long=.6, tache=1.1, over='coat', red='#ea8a1e', extra=dress(('quilt', '#d6c8a4', '#9a5522', '#1b1410', 3.0), None, None, shut_eye, pearls, rings)),      # strong, fair, large eyes, one eye lost: Sarda 1918 and Tod; no likeness of his time
-    durgavati=dict(MAN, skin='#bd8354', age=25, wide=.92, jaw=.74, chin=.86, cheek=.88, nose=.86, hook=.12, nosew=.84, lip=1.25, lips='#a02e2a', lipred=.85, woman=1., lean=.05, brow=.8, beard=0., tache=0., hat='helm', over='mail', sleeve='#9c1c24', red='#9c1c24', extra=lambda f, m: (dress(None, None, '#86121f', does(tresses, 4.4, 1., top=9.5), does(circlet, 4.4, 10.2, 'ruby', 2.6), does(torque, .55, stones='ruby'), does(cloak, 'robe', (1,), 6.), does(rings, 1.5, .28))(f, m), f.solid.pop('cloth_turban', None), soft_steel(f, m), wider(f))),      # helmet and mail: Akbarnama; face ours
-    chandbibi=dict(MAN, skin='#c99468', age=26, wide=.91, jaw=.73, chin=.85, cheek=.90, nose=.84, hook=.14, nosew=.82, lip=1.25, lips='#a8362f', lipred=.85, woman=1., lean=.03, brow=.68, beard=0., tache=0., over='mail', sleeve='#4f7f5c',
-                   extra=dress(None, None, '#86b38a', bare_head, does(tresses, 5., 1.), does(circlet, 4.9, 10.5, 'jade', 2.6), does(veil, False, 'robe'), does(cloak, 'robe', (1,), 6.5), does(torque, .55, stones='jade'), does(pearls, 1), does(rings, 1.5, .28))),      # face open and a veil over the hair, as later Deccan paintings show her riding; mail because she fought in armour: Ferishta. Face and colours ours
+    durgavati=dict(MAN, skin='#bd8354', age=25, wide=.91, jaw=.63, chin=.75, cheek=.95, nose=.83, hook=.12, nosew=.82, lip=1.25, lips='#ab2a30', lipred=1., woman=1., lean=.05, brow=.8, beard=0., tache=0., hat='helm', over='mail', sleeve='#9c1c24', red='#9c1c24', extra=lambda f, m: (dress(None, None, '#86121f', does(tresses, 4.4, 1., top=9.5), does(circlet, 4.4, 10.2, 'ruby', 2.6), does(torque, .55, stones='ruby'), does(cloak, 'robe', (1,), 6.), does(rings, 1.5, .28))(f, m), f.solid.pop('cloth_turban', None), soft_steel(f, m), wider(f))),      # helmet and mail: Akbarnama; face ours
+    chandbibi=dict(MAN, turn=20, skin='#cc986c', age=22, wide=.89, jaw=.60, chin=.72, cheek=.96, nose=.80, hook=.08, nosew=.80, lip=1.25, lips='#b52a38', lipred=1., woman=1., lean=.03, brow=.68, beard=0., tache=0., over='mail', sleeve='#4f7f5c',
+                   extra=dress(None, None, '#86b38a', bare_head, does(tresses, 5., 1.), does(tikka, 'jade'), does(veil, False, 'robe'), does(cloak, 'robe', (1,), 6.5), does(torque, .55, stones='jade'), does(pearls, 1), does(rings, 1.5, .28))),      # face open and a veil over the hair, as later Deccan paintings show her riding; mail because she fought in armour: Ferishta. Face and colours ours
     shivaji=dict(MAN, curl=.55, skin='#b8804f', age=36, wide=.92, jaw=.86, chin=1.05, nose=1.08, hook=.95, nosew=.88, lip=.95, lean=.75, brow=1.15, full=1., beard=1.15, long=.85, point=1.9, tache=1., over='coat', cloth='#d9cfba', red='#d69a2e', extra=lambda f, m: (dress(('dots', '#d9cfba', '#b0452a', '#1b1410', 3.6), None, '#b9651f', does(pearls, 1, drop=5.), does(cloak, 'robe', (1,), 7.), rings)(f, m))),      # after the portraits of the 17th century: long curved nose, large eyes, side whiskers, pointed beard
 )
 
@@ -336,11 +341,25 @@ CAST.update(
     abdulaziz=who('helm', 'steppe', 'none', '#cb9a6c', 31, STEELS[0], 'plates', STEELS[1], '#2a4a7a', red='#9a2a20', curl=.0, tache=.55, parts=(cloak,)),
     mahdi=who('turban', 'steppe', 'full', '#c99a6e', 43, '#6a3a20', 'quilt', '#d8a848', None, red='#e6dcc4', curl=.0, low=True),
     # Rani Naiki Devi of Gujarat: no likeness known; dress in the manner of her time, ours
-    naiki=dict(MAN, skin='#c08a5c', age=31, wide=.94, jaw=.80, chin=.92, cheek=.92, nose=.90, hook=.22, nosew=.86, lip=1.2, lips='#9c2f2a', lipred=.8, woman=1., beard=0., tache=0., over='coat', lean=.08, brow=.9, cloth='#e0a93a',
-               extra=dress(('dots', '#e0a93a', '#a5262a', '#1b1410', 3.2), None, '#a5262a', bare_head, does(tresses, 5., 1.), does(circlet, 4.8, 10.6, 'ruby'), does(veil, False, 'robe'), does(torque, .6, stones='ruby'), does(rings, 1.7, .32))),
+    naiki=dict(MAN, turn=8, skin='#bd8558', age=28, wide=.93, jaw=.68, chin=.78, cheek=1.0, nose=.86, hook=.22, nosew=.84, lip=1.3, lips='#ab2430', lipred=1., woman=1., beard=0., tache=0., over='coat', lean=.08, brow=.9, cloth='#e0a93a',
+               extra=dress(('dots', '#e0a93a', '#a5262a', '#1b1410', 3.2), None, '#a5262a', bare_head, does(tresses, 5., 1.), tikka, does(veil, False, 'robe'), does(torque, .6, stones='ruby'), does(rings, 1.7, .32))),
     # Rai Bagan, who commanded for the Mughals: no likeness known; helmet and mail under a blue shawl, ours
-    raibagan=dict(MAN, skin='#b67c4e', age=45, wide=.97, jaw=.88, chin=1.0, cheek=1.0, nose=1.0, hook=.45, nosew=.92, lip=1.0, lips='#94382c', lipred=.55, woman=1., beard=0., tache=0., hat='helm', over='mail', sleeve='#2c4670', red='#e2d3ae', lean=.5, brow=1.05, dark=.6,
+    raibagan=dict(MAN, skin='#b67c4e', turn=20, age=44, wide=.96, jaw=.76, chin=.86, cheek=1.05, nose=.94, hook=.45, nosew=.88, lip=1.1, lips='#a33238', lipred=.85, woman=1., beard=0., tache=0., hat='helm', over='mail', sleeve='#2c4670', red='#e2d3ae', lean=.5, brow=1.05, dark=.6,
                   extra=lambda f, m: (dress(None, None, '#2c4670', does(tresses, 4.4, 1., top=9.5), does(torque, .5), does(cloak, 'robe', (1,), 6.5), does(rings, 1.5, .28))(f, m), soft_steel(f, m), wider(f))))
+# So that a row of them is not one man with many turbans: what sets each of these apart, over his kind of face. turn: how far the head looks aside.
+for k_, v_ in dict(
+        birnarayan=dict(age=19, wide=.94, jaw=.78, chin=.86, nose=.90, lip=1.25, beard=0., tache=.12, full=0., turn=20, brow=.8, skin='#b97f52', dark=1.),
+        udal=dict(age=22, wide=.98, jaw=.92, nose=.92, nosew=1.15, lip=1.3, beard=.05, tache=.55, turn=5, skin='#96592f'), alha=dict(wide=1.12, jaw=1.28, nosew=1.35, nose=.94, lip=1.3, long=1.8, turn=20, skin='#94562f'),
+        kelhana=dict(wide=.99, jaw=1.10, nose=1.14, hook=1.0, beard=1.1, long=.5, tache=.8, turn=6), kirtipala=dict(age=24, wide=.90, jaw=.86, nose=1.06, hook=.7, nosew=.84, beard=.1, tache=.5, turn=22, skin='#c08a5e'), dharavarsha=dict(age=46, wide=1.05, jaw=1.05, cheek=1.2, nose=.96, hook=.2, beard=1.2, long=1.4, tache=1.1, turn=9, skin='#a66c42'),
+        kadambavasa=dict(wide=.88, nose=1.14, hook=.9, long=2.2, turn=21), jhala=dict(wide=1.06, cheek=1.2, nose=.96, hook=.1, nosew=1.2, long=.9, turn=7), bhamashah=dict(wide=1.12, jaw=1.12, cheek=1.35, chin=.9, nosew=1.25, tache=0., beard=0., turn=20, brow=.8), jaimal=dict(wide=.95, nose=1.12, hook=1.0, long=1.9, tache=1.1, turn=5),
+        kanhoji=dict(wide=1.10, jaw=1.25, nosew=1.3, tache=1.2, turn=21, skin='#855026'), bajiprabhu=dict(wide=1.12, jaw=1.32, chin=1.15, nose=.92, nosew=1.35, tache=1.1, curl=1., turn=6, grey=None, skin='#8b5029'), firangoji=dict(wide=.93, cheek=.9, nose=1.12, hook=.9, beard=1.2, long=1.3, turn=20),
+        fazlkhan=dict(age=24, wide=.93, jaw=.86, nose=1.05, hook=.6, beard=.5, tache=.4, turn=6, skin='#c69469'), dilerkhan=dict(wide=1.10, jaw=1.2, cheek=1.15, nose=1.10, hook=.8, nosew=1.1, long=1.6, turn=21), shaistakhan=dict(wide=1.08, cheek=1.3, chin=.9, nose=1.02, long=1.6, tache=.6, turn=8, skin='#cb9b70'),
+        udaybhan=dict(wide=1.0, jaw=1.12, nose=1.0, hook=.3, beard=.3, full=0., tache=1.35, curl=1., turn=4), kartalabkhan=dict(age=37, cheek=1.45, nose=.86, tache=.45, turn=22), rustamzaman=dict(wide=1.14, jaw=1.25, nosew=1.2, long=1.9, turn=8, skin='#a86e42'), nusratkhan=dict(wide=1.12, cheek=1.35, nose=.92, tache=.5, long=.7, turn=21),
+        jaja=dict(wide=.89, jaw=.88, nose=1.14, hook=.6, beard=1.1, long=.9, turn=6), ranamalla=dict(wide=1.03, jaw=1.10, nose=.94, nosew=1.3, beard=0., full=0., tache=1.1, turn=22), alauddin=dict(wide=.98, jaw=1.02, nose=1.10, hook=.95, nosew=.92, beard=1.2, long=1.0, tache=.8, turn=21), ulughkhan=dict(wide=.94, nose=.98, hook=.3, beard=.9, long=.5, turn=5, skin='#cb9a6c'),
+        ibrahimlodi=dict(age=30, wide=1.04, cheek=1.2, nose=1.0, beard=.7, long=.4, tache=.5, turn=21), medini=dict(wide=1.05, jaw=1.22, nose=1.04, hook=.1, tache=1.25, turn=7, grey=None), ajja=dict(age=58, wide=.92, jaw=.95, nose=1.16, hook=1.0, tache=1.2, curl=0., turn=21), makhan=dict(wide=1.13, cheek=1.25, nose=.94, nosew=1.3, long=1.7, turn=7),
+        farmuli=dict(wide=1.14, jaw=1.15, cheek=1.4, chin=.88, nosew=1.25, long=.8, turn=22), maruf=dict(wide=.90, nose=1.12, long=2.4, turn=5), asafkhan=dict(wide=.90, nose=1.04, hook=.5, turn=22, point=2.6), mangalesha=dict(wide=1.04, nosew=1.35, nose=.94, lip=1.3, turn=20)).items():
+    if v_.pop('grey', 1) is None: CAST[k_].pop('dark', None); CAST[k_].pop('redness', None)
+    CAST[k_].update(v_)
 FAMILIAR = dict(shivajirides='shivaji')      # other units that are the same person
 COLOURS, EYEWHITE = 56, (208, 184, 156)
 
