@@ -89,13 +89,13 @@ export class Puddles {
   }
 
   // Draws what is in view and works on what is not ready, for some milliseconds. wet, pool, sun: 0 to 1.
-  draw(ctx, map, view, { wet, pool, sun, storm, light, drift, plain, stands, ms = 2.5 }) {
+  draw(ctx, map, view, { wet, pool, sun, storm, light, drift, plain, stands, rest = 3, ms = 2.5 }) {
     this.drift = drift; const F = groundFields(map); if (this.map !== map) { this.map = map; this.pieces.clear(); this.work = null; }
     const [left, right, top, bottom] = view, w = Math.round(wet * 7) / 7, l = Math.round(pool * 18) / 18, s = Math.round(sun * 3) / 3, z = Math.round(storm * 3) / 3, key = w + ' ' + l + ' ' + s + ' ' + z; let want = null; this.count = (this.count || 0) + 1; this.L = this.level(l);
     for (let j = Math.floor(top / C); j * C < bottom; j++) for (let i = Math.floor(left / C); i * C < right; i++) {
       const id = i + ',' + j; let p = this.pieces.get(id); if (!p) this.pieces.set(id, (p = { i, j, key: '' })); p.seen = this.count;
       if (p.c) {
-        if (p.any && p.t !== Math.floor(this.drift) && !((i + j * 3 + this.count) & 3)) this.mirrorIn(p); // a quarter of them in each frame
+        if (p.any && p.t !== Math.floor(this.drift) && !((i + j * 3 + this.count) & rest)) this.mirrorIn(p); // a quarter of them in each frame, fewer on a slow device
         ctx.drawImage(p.c, i * C, j * C); if (light > 0.02 && p.any) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 * light; ctx.drawImage(p.c, i * C, j * C); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } // the water shows the lightning
       } else if (plain && w) { ctx.fillStyle = plain; ctx.fillRect(i * C, j * C, C, C); }
       const rank = !p.H ? 3 : !p.c ? 4 : p.key !== key ? 2 : p.worn !== F.worn ? 1 : 0; if (rank && (!want || rank > want.rank || (rank === want.rank && (p.done || 0) < (want.p.done || 0)))) want = { p, rank }; // the one that has waited longest

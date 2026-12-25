@@ -1,0 +1,6 @@
+{"title":"Gogunda, summer 1576","centre":[24.7550,73.5330],"km":[9.0,10.5],"north":0,"steep":11,"slope":5.5,"above":45,
+"marks":{"Gogunda":[24.7550,73.5330],"Glade":[24.7205,73.5405],"North":[24.7830,73.5350],"East":[24.7420,73.5560],"West":[24.7620,73.5095]},
+"open":[{"at":"Glade","r":6.5},{"at":"North","r":6},{"at":"East","r":6.5},{"at":"West","r":6},{"at":"Gogunda","r":13}],
+"road":[{"name":"northern","line":[[24.8010,73.5410],"North","36.5, 26"],"follow":"easy","clear":5},{"name":"eastern","line":[[24.7240,73.5740],"East",[24.7515,73.5470],"46, 36.5"],"follow":"easy","clear":5},{"name":"western","line":[[24.7680,73.4905],"West","26, 36.5"],"follow":"easy","clear":5},
+{"name":"hidden","line":["Glade","East",[24.7700,73.5555],[24.7900,73.5470],"North","West",[24.7400,73.5120],"Glade"],"follow":"easy","clear":4}],
+"field":[{"area":["22, 46","27, 46","27, 54","22, 54"]},{"area":["46, 46","51, 46","51, 50","46, 50"]},{"area":["44, 20","50, 20","50, 25","44, 25"]}]}

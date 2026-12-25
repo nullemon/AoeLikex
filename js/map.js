@@ -1,5 +1,5 @@
 // Tile map: terrain, blocking grid, map generation and A* pathfinding.
-import { LANDS, relief } from './lands.js';
+import { LANDS, relief, clearings } from './lands.js';
 
 export const T_GRASS = 0, T_DIRT = 1, T_WATER = 2, T_FORD = 3;
 
@@ -25,7 +25,7 @@ export class GameMap {
     const { W, H, N: size } = land && land.real ? { W: land.W, H: land.H, N: land.W + land.H } : shape(area, battle); // real country brings its own measures: js/lands.js
     this.land = land || {}; this.area = area; this.battle = battle; this.W = W; this.H = H;
     this.size = size;
-    this.off = battle ? (shape(area, true).N - area) / 2 : 0; // where the old corner of a battlefield lies in the grid
+    this.off = battle || (land && land.real) ? (shape(area, true).N - area) / 2 : 0; // where the old corner of a battlefield lies in the grid
     const n = size * size;
     this.terrain = new Uint8Array(n);
     this.variant = new Uint8Array(n);
@@ -80,11 +80,12 @@ export class GameMap {
       if (type) this.nodes.push({ type, i, j });
     }
     if (!this.land.real) return;
-    relief(this.land, this);
+    relief(this.land, this); clearings(this);
     for (let k = 0; k < N * N; k++) if (this.steep[k] && !this.out[k]) this.block[k]++; // stays when the tree on it is felled
   }
 
   generate(seed) {
+    if (this.land.lay) { this.land.lay(this, seed); return; } // an open match in a real region: js/regions.js
     if (this.land.grow) { this.layOut(seed); return; }
     const N = this.size, rnd = mulberry32(seed);
     const used = new Uint8Array(N * N);
@@ -180,6 +181,7 @@ export class GameMap {
   }
 
   setBlock(tx, ty, size, id, on) {
+    this.trails = null; // ways may have opened or closed
     for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
       if (!this.inside(i, j)) continue;
       const k = this.idx(i, j);
@@ -265,8 +267,10 @@ export class GameMap {
       const dy = j < ry0 ? ry0 - j : j > ry1 ? j - ry1 : 0;
       return Math.max(dx, dy) + 0.414 * Math.min(dx, dy);
     };
+    const band = this.steep && !breach && exact ? this.join(sx, sy, exact, who) : null;
+    if (band) return this.pull(sx, sy, band, who);
     const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
-    const heap = [], hf = [], most = this.steep ? Math.max(7000, 2 * this.W * this.H) : 7000; // round real hills the way can be long
+    const heap = [], hf = [], most = this.steep ? Math.max(7000, 1.6 * this.W * this.H) : 7000; // round real hills the way can be long
     const push = (k, f) => {
       let n = heap.length; heap.push(k); hf.push(f);
       while (n > 0) {
@@ -328,7 +332,26 @@ export class GameMap {
     for (let k = end; k !== -1; k = parent[k]) pts.push({ x: (k % N) + 0.5, y: Math.floor(k / N) + 0.5 });
     pts.reverse();
     if (found >= 0 && exact) pts[pts.length - 1] = exact;
-    // String-pull: drop waypoints that can be skipped in a straight line.
+    if (this.steep && exact && pts.length > 12) { (this.trails ??= []).unshift({ who, pts, x: exact.x, y: exact.y, all: found >= 0 }); this.trails.length = Math.min(4, this.trails.length); }
+    return this.pull(sx, sy, pts, who);
+  }
+  // In hill country a troop goes round by the same pass: whoever starts and ends close to somebody who has just found his way follows him, instead of searching the hills again.
+  // Gives the way as a list of tiles, or null. (The four last ways are remembered until something is built or falls.)
+  join(sx, sy, goal, who) {
+    for (const r of this.trails || []) {
+      const { pts } = r, last = pts.length - 1;
+      if (r.who !== who || Math.hypot(pts[0].x - sx, pts[0].y - sy) > 7 || Math.hypot(r.x - goal.x, r.y - goal.y) > 7) continue;
+      let a = Math.min(8, last >> 1), b = Math.max(last - 8, (last >> 1) + 1);
+      while (a >= 0 && !this.lineClear(sx, sy, pts[a].x, pts[a].y, who)) a--;
+      if (r.all) while (b <= last && !this.lineClear(pts[b].x, pts[b].y, goal.x, goal.y, who)) b++; else b = this.lineClear(r.x, r.y, goal.x, goal.y, who) ? last : last + 1; // where he could not get through, neighbours cannot either
+      if (a < 0 || b > last || pts.some((p, k) => k >= a && k <= b && !this.passableAt(p.x, p.y, who))) continue;
+      this.reached = r.all;
+      return r.all ? [...pts.slice(a, b + 1), goal] : pts.slice(a);
+    }
+    return null;
+  }
+  // String-pull: drop waypoints that can be skipped in a straight line.
+  pull(sx, sy, pts, who) {
     const out = [];
     let ax = sx, ay = sy, n = 0;
     while (n < pts.length) {

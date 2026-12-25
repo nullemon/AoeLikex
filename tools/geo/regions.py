@@ -25,7 +25,7 @@ def cut(name, R):
     if 'level_of_sea' in R: K[(L.Z < R['level_of_sea']) & L.shape(R['shore'])] = '~'
     for o in R.get('lake', []): K[L.shape(o)] = str(o.get('age', 1)) # water from this age on
     row = lambda pts: [[round((x - y) / W, 4), round((x + y - 2 * L.mid) / H, 4)] for x, y in pts] # -1 to 1, to the right and down on the screen
-    ruled = [{'name': o['name'], 'width': o.get('width', 4), **({'dry': True} if o.get('bed') == 'dry' else {}), 'line': row(L.line(o)), 'ford': [q[0] for q in ([row([L.tile(p)])] for p in o.get('ford', []))]} for o in rivers]
+    ruled = [{'name': o['name'], 'width': o.get('width', 4), **({'dry': True} if o.get('bed') == 'dry' else {}), 'line': row(L.line(o)), 'ford': row([L.tile(p) for p in o.get('ford', [])])} for o in rivers]
     ways = [{'name': o.get('name', ''), 'line': row(L.line(o))} for o in roads]
     # one sign for each place of a grid of 2W by 2H halves: every second one lies on a tile
     s, d = np.meshgrid(np.arange(-H, H + 1, 2), np.arange(-W, W + 1, 2), indexing='ij'); I, J = np.clip((s + d + n) // 2, 0, n - 1), np.clip((s - d + n) // 2, 0, n - 1)

@@ -28,14 +28,16 @@ export class Herds {
     const g = this.g, map = g.map, N = map.size, rnd = mulberry32(g.seed * 31 + 17), [a, b] = map.starts, twin = (x, y) => [N - x, N - y];
     const open = (x, y) => { const i = Math.floor(x), j = Math.floor(y); for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (!this.free(i + u, j + v)) return false; return true; };
     const way = (s, x, y) => { map.findPath(s.x + 4.5, s.y + 4.5, { x, y }, -1); return map.reached; }, taken = [];
+    // in real country the other side's place is not the mirrored one, but just as far from its hall
+    const other = (d) => { let x = -9, y = -9; for (let t = 0; t < 40 && !(open(x, y) && Math.hypot(x - a.x, y - a.y) >= d + 8 && way(b, x, y)); t++) { const w = rnd() * Math.PI * 2; x = b.x + 0.5 + Math.cos(w) * d; y = b.y + 0.5 + Math.sin(w) * d; } return [x, y]; };
     const place = (types, from, to) => {
       for (let t = 0; t < 400; t++) {
-        const w = rnd() * Math.PI * 2, d = from + rnd() * (to - from), x = a.x + 0.5 + Math.cos(w) * d, y = a.y + 0.5 + Math.sin(w) * d, [mx, my] = twin(x, y);
-        if (!open(x, y) || !open(mx, my) || Math.hypot(x - b.x, y - b.y) < d + 8 || taken.some((q) => Math.hypot(q[0] - x, q[1] - y) < 5) || !way(a, x, y) || !way(b, mx, my)) continue;
+        const w = rnd() * Math.PI * 2, d = from + rnd() * (to - from), x = a.x + 0.5 + Math.cos(w) * d, y = a.y + 0.5 + Math.sin(w) * d, [mx, my] = map.land.open ? other(d) : twin(x, y);
+        if (!open(x, y) || !open(mx, my) || Math.hypot(x - b.x, y - b.y) < d + 8 || Math.hypot(mx - a.x, my - a.y) < d + 7.9 || taken.some((q) => Math.hypot(q[0] - x, q[1] - y) < 5) || !way(a, x, y) || !way(b, mx, my)) continue;
         taken.push([x, y]);
-        const herd = g.nextId, spots = types.map((type, n) => { for (let k = 0; k < 30; k++) { const v = rnd() * 6.283, r = n ? 0.7 + rnd() * 0.8 : 0, px = x + Math.cos(v) * r, py = y + Math.sin(v) * r; if (this.free(Math.floor(px), Math.floor(py)) && this.free(Math.floor(N - px), Math.floor(N - py))) return [type, px, py]; } return [type, x, y]; });
+        const herd = g.nextId, spots = types.map((type, n) => { for (let k = 0; k < 30; k++) { const v = rnd() * 6.283, r = n ? 0.7 + rnd() * 0.8 : 0, px = x + Math.cos(v) * r, py = y + Math.sin(v) * r; if (this.free(Math.floor(px), Math.floor(py)) && (map.land.open || this.free(Math.floor(N - px), Math.floor(N - py)))) return [type, px, py]; } return [type, x, y]; });
         for (const [type, px, py] of spots) this.add(type, px, py, herd, x, y);
-        for (const [type, px, py] of spots) this.add(type, ...twin(px, py), herd + types.length, mx, my);
+        for (const [type, px, py] of spots) this.add(type, ...(map.land.open ? this.free(Math.floor(mx + px - x), Math.floor(my + py - y)) ? [mx + px - x, my + py - y] : [mx, my] : twin(px, py)), herd + types.length, mx, my);
         return;
       }
     };

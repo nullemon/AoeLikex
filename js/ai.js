@@ -2,6 +2,7 @@
 import { UNITS, BUILDINGS, AGES, POP_CAP } from './data.js';
 import { Rampart } from './rampart.js';
 import { LOT, offOf } from './market.js';
+import { onWay } from './regions.js';
 
 // spare: soldiers it keeps beyond the size of its next wave.
 // rest: seconds between two waves (60 where nothing is said).
@@ -228,7 +229,7 @@ export class AI {
     const g = this.g, cfg = this.cfg, me = this.owner, s = g.map.starts[me], o = g.map.starts[1 - me];
     for (const set of [this.attackers, this.raiders]) for (const id of set) { const u = g.byId.get(id); if (!u || u.dead) set.delete(id); }
     const home = army.filter((u) => !this.attackers.has(u.id) && !this.raiders.has(u.id));
-    const toward = (k) => ({ x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k });
+    const toward = (k) => (g.map.land.way ? onWay(g.map.land, me, k) : { x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k });
 
     // a few stragglers do not hold up the next wave, and an enemy without soldiers is not given time to recover
     const beaten = g.time > 700 && !Object.values(this.known).some((k) => k !== 'villager'), p = g.players[me];
@@ -391,6 +392,11 @@ export class AI {
     }
     return within ? this.site(type, cx, cy, minR, maxR, false) : null; // no room left behind the rampart
   }
+  // The place the plan of the town has for it (js/towns.js), behind the rampart if there is one.
+  laid(plan, type) {
+    const w = this.walls, ok = (tx, ty, size) => !(w && w.bars(tx, ty, size)) && this.g.canPlace(this.owner, type, tx, ty), age = this.g.players[this.owner].age;
+    return (w && w.ring && plan.best(this.g, type, age, (x, y, s) => ok(x, y, s) && w.inside(x + s / 2, y + s / 2), 20)) || plan.best(this.g, type, age, ok);
+  }
   builder(vills, x, y) {
     let best = null, bd = 1e9;
     for (const v of vills) {
@@ -401,7 +407,8 @@ export class AI {
     return best;
   }
   build(type, town, vills) {
-    const at = type === 'wonder' ? this.site(type, town.x, town.y, 7, 24) : this.site(type, town.x, town.y, type === 'farm' ? 3 : 5);
+    const plan = this.g.map.land.towns && Math.hypot(town.x - this.g.map.starts[this.owner].x, town.y - this.g.map.starts[this.owner].y) < 3 && type !== 'wonder' && type !== 'town' && this.g.map.land.towns[this.owner];
+    const at = (plan && this.laid(plan, type)) || (type === 'wonder' ? this.site(type, town.x, town.y, 7, 24) : this.site(type, town.x, town.y, type === 'farm' ? 3 : 5));
     if (!at) return;
     const v = this.builder(vills, at[0], at[1]);
     if (v) this.g.placeBuilding(this.owner, type, at[0], at[1], [v]);

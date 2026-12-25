@@ -1,8 +1,9 @@
 // The last chapter of Prithviraj Chauhan: Second Tarain (1192). Facts and sources: docs/campaigns.md, "Prithviraj".
 // What is new here: every man of yours has breath. Riding and fighting use it up, rest and food bring it back; whoever is out of breath is slow and strikes weakly.
 import { UNITS } from '../data.js';
+import ground from '../lands/tarain.js';
 import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, leave } from './kit.js';
-import { many, far, slant, bump, off, begin, know, mapped, ping, near, go, spot, beacon } from './pratap_land.js';
+import { many, far, slant, begin, know, mapped, ping, near, go, spot, beacon } from './pratap_land.js';
 
 const TENTS = [ // where they sleep, who comes out, and their words when they do
   { at: [89, -11], men: { spearman: 9 }, name: 'the spearmen' }, { at: [89, 11], men: { swordsman: 8 }, name: 'the swordsmen' },
@@ -19,9 +20,7 @@ const TIMES = [ // the day. hit: the archers come on; rest: they ride off to cha
   { t: 242, hit: true, say: 'Again the arrows. It is hot, and there is dust in every throat.' },
   { t: 322, say: 'All at once it is quiet. Rest and eat. This was not everything.' },
 ];
-const CHARGE = 356, SECOND = 430, EVENING = 560, UNEASY = { easy: 11, standard: 8, hard: 6 };
-const stream = (x, y) => { const d = x - y; return Math.abs(x + y - 71 - 2.2 * Math.sin(d * 0.13) - 1.2 * Math.sin(d * 0.31 + 1)); }; // the same dry bed as a year ago
-const ROAD = [slant(141, -10), slant(122, 6), slant(106, 4), slant(88, 0), slant(71, -3), slant(48, 4), slant(30, -2), slant(3, 8)];
+const CHARGE = 356, SECOND = 430, EVENING = 560, UNEASY = { easy: 11, standard: 8, hard: 7 };
 
 // How fresh a man is: 0 fresh, 1 out of breath, 2 worn out. His numbers follow (js/data.js); after loading they are put right within a second.
 // Who stands close to the king closes his shield to his neighbour's: two points of armour more.
@@ -33,19 +32,17 @@ const numbers = (type, n, shut) => {
 
 export const tarain2 = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], weather: 'haze', nobuild: true, notrain: true,
-  land: {
-    woods: 'dry', starts: [slant(105, 0), slant(32, 0)], soil: [1.04, 1, 0.92], inland: true,
-    grow: (x, y, rnd) => { const s = x + y, d = x - y, camp = Math.hypot((s - 104) / 30, d / 50); if (camp < 1 || off(x, y, ROAD) < 4 || stream(x, y) < 5 || Math.hypot((s - 34) / 16, d / 30) < 1) return null; const b = bump(x + 13, y, 5.5); return b > 0.76 && rnd() < 0.36 ? 'tree' : b < 0.1 && rnd() < 0.12 ? 'stone' : null; },
-    earth: (x, y) => stream(x, y) <= 3.2 || off(x, y, ROAD) < 1.3 || bump(x, y + 30, 7) > 0.66 || TENTS.some((t) => Math.hypot(x - slant(...t.at)[0], y - slant(...t.at)[1]) < 3.4),
-    keep: () => true, roads: [ROAD],
+  land: ground.with({ // the same plain as a year ago, a little south of it the camp
+    woods: 'dry', starts: [slant(105, 0), slant(32, 0)], soil: [1.04, 1, 0.92],
     sights: [['well', ...slant(110, 11).map((v) => Math.floor(v) + 0.5)], ['cart', 65.5, 57.5], ['cow2', 67.1, 58.6], ['cart', 62.5, 64.5], ['haystack', 60.5, 66.5], ['haystack', 47.5, 65.5], ['herostone', ...slant(80, -14).map((v) => Math.floor(v) + 0.5)], ['log1', 52.5, 57.5], ['herostone', ...slant(77, 17).map((v) => Math.floor(v) + 0.5)]],
-  },
+  }),
   story: 'Last year you broke him on this field, and he was carried away wounded. Now Muizz ad-Din, whom many books call Muhammad of Ghor, is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep. Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.',
   hint: 'Wake the camp. Do not chase the archers: a tired army is a beaten army. Close to Prithviraj, inside the ring, the shields are closed. Hold until evening, or wound Muizz ad-Din.',
 
   setup(g) {
     begin(g, { phase: -1, woke: TENTS.map(() => 0), itch: TENTS.map(() => 0), meal: 40, eaten: 0, all: 0, said: 0 });
     TENTS.forEach((t, k) => { const [x, y] = slant(...t.at), b = raise(g, 'camp', 0, O + Math.floor(x) - 1, O + Math.floor(y) - 1); b.tent = k; });
+    for (const [k, x, y] of [['house', 37, -3], ['house', 41, -4], ['house', 44, 0], ['house', 36, 2], ['storehouse', 42, 4]]) { const b = raise(g, k, 0, O + x, O + y); if (b) b.fled = true; } // the village of Taraori: nobody attacks it
     const b = raise(g, 'camp', 0, Math.floor(HEARTH.x) - 1, Math.floor(HEARTH.y) - 1); b.fled = true;
     put(g, 'prithviraj', 0, HEARTH.x + 2, HEARTH.y + 2); put(g, 'rajput', 0, HEARTH.x + 3, HEARTH.y - 2, 4, 2); put(g, 'spearman', 0, HEARTH.x - 3, HEARTH.y - 3, 4, 2);
     for (const u of mine(g, 0)) { u.breath = 92; u.group = -1; } g.task.all = mine(g, 0).length + TENTS.reduce((s, t) => s + Object.values(t.men).reduce((a, n) => a + n, 0), 0);
@@ -119,8 +116,8 @@ export const tarain2 = {
     const line = foes.filter((u) => u.fresh);
     if (!T.charge && g.time > CHARGE) {
       T.charge = g.time; const at = spot(...slant(33, 0)), [m] = put(g, 'muizz', 1, at.x, at.y); m.fresh = 1;
-      for (const u of put(g, 'ghuridlancer', 1, at.x + 2, at.y + 2, many(g, 9), 6)) u.fresh = 1;
-      BODIES.forEach((q, k) => { if (k === 3) return; const to = spot(...slant(...q)); for (const u of put(g, 'ghuridarcher', 1, to.x, to.y, Math.max(0, many(g, 2.4) - foes.filter((f) => f.body === k).length), 3)) u.body = k; });
+      for (const u of put(g, 'ghuridlancer', 1, at.x + 2, at.y + 2, g.difficulty === 'hard' ? 9 : many(g, 9), 6)) u.fresh = 1;
+      BODIES.forEach((q, k) => { if (k === 3) return; const to = spot(...slant(...q)); for (const u of put(g, 'ghuridarcher', 1, to.x, to.y, Math.max(0, (g.difficulty === 'hard' ? 2 : many(g, 2.4)) - foes.filter((f) => f.body === k).length), 3)) u.body = k; });
       ping(g, at); say(g, 'The ground shakes. Muizz ad-Din has kept his best riders back all day, on fresh horses. Spears and elephants to the front!', true);
     }
     if (T.charge && !T.second && g.time > SECOND) {
@@ -146,7 +143,7 @@ export const tarain2 = {
   },
   act(g, key) {
     const T = g.task; if (key !== 'eat' || !tarain2.acts(g).length) return;
-    T.eat = g.time + 15; T.meal = g.time + 15; T.eaten++; for (const u of soldiers(g, 0)) if (far(u, HEARTH) < 13) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (g.difficulty === 'hard' ? 0.35 : 0.45));
+    T.eat = g.time + 15; T.meal = g.time + 15; T.eaten++; for (const u of soldiers(g, 0)) if (far(u, HEARTH) < 13) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (g.difficulty === 'hard' ? 0.42 : 0.45));
     say(g, 'Bread and water go round, and wounds are bound. Leave the men standing near the king’s tent for a moment, and their breath comes back.'); ping(g, HEARTH);
   },
 

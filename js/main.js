@@ -2,6 +2,7 @@
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
+import { REGIONS, taleOf } from './regions.js';
 import { AGES, PLAYERS, LANDS, POP_CAP, costOf, wear } from './data.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
@@ -19,7 +20,7 @@ import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle } from './chapters.js';
 import { freeze, thaw, store, forget, aside, newest, outdated } from './save.js';
 
-const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in a real region, until all of them are ready
 const STEP = 1 / 30;
 
 const app = {
@@ -29,8 +30,10 @@ const app = {
   audio: new Audio(),
   idleIndex: 0,
 
+  // The land of the next open match is drawn beforehand, so that the sheet can tell of it.
+  draw() { const seed = +new URLSearchParams(location.search).get('seed') || Math.floor(Math.random() * 1e6) + 1; this.lot = { seed, place: REGIONS[ASKED] ? ASKED : null }; },
   start(saved) {
-    const seed = +new URLSearchParams(location.search).get('seed') || Math.floor(Math.random() * 1e6) + 1;
+    const { seed, place } = this.lot;
     if (saved) {
       const back = thaw(saved.text);
       this.game = back.game; this.ai = back.ai; this.dress(...back.cloth);
@@ -38,10 +41,10 @@ const app = {
       if (!this.play) { this.startAge = this.game.began; if (LANDS.includes(this.game.map.area)) this.size = this.game.map.area; } // what "Start again" begins anew
     } else {
       this.dress(this.cloth);
-      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds });
+      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds, place: this.play ? null : place }); if (!this.play) this.draw(); // the next match, another land
       this.ai = this.play ? null : new AI(this.game, 1); // the enemy of a battle follows the battle's own plan
     }
-    const mission = this.game.mission;
+    const mission = this.game.mission; (this.game.map.land.names || ['Magadha', 'Kosala']).forEach((name, n) => { if (!mission) PLAYERS[n].name = name; });
     this.savedAt = performance.now();
     $('tasks').hidden = !mission;
     this.view.selected.clear();
@@ -64,7 +67,7 @@ const app = {
     if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     this.ui.dirty = true;
 
-    this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. Kosala lies across the river.', '', 12000);
+    this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. ' + (this.game.map.land.open ? `${PLAYERS[1].name} is your rival.` : 'Kosala lies across the river.'), '', 12000);
   },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
   dress(mine, foe) {
@@ -176,17 +179,18 @@ const app = {
   },
   finish() {
     const g = this.game, won = g.over === 'victory', s = g.stats;
+    const [us, them] = PLAYERS.map((p) => p.name), real = g.map.land.open;
     const stands = (o) => g.ents.some((e) => e.kind === 'building' && e.owner === o && !e.dead && !e.def.walkable && !e.def.passive);
-    $('end-title').textContent = won ? 'Kosala has fallen' : 'Magadha has fallen';
+    $('end-title').textContent = won ? `${them} has fallen` : `${us} has fallen`;
     $('end-text').textContent = won
-      ? `${stands(1) ? 'Nobody is left to fight for Kosala' : 'Every Kosalan stronghold is in ruins'}. Magadha now commands both banks of the river.`
-      : `${stands(0) ? 'Nobody is left to fight for you' : 'Your last building has been destroyed'}. Kosala rules the plain, for now.`;
+      ? `${stands(1) ? `Nobody is left to fight for ${them}` : `Every stronghold of ${them} is in ruins`}. ${us} now commands ${real ? 'all this land' : 'both banks of the river'}.`
+      : `${stands(0) ? 'Nobody is left to fight for you' : 'Your last building has been destroyed'}. ${them} rules the ${real ? 'land' : 'plain'}, for now.`;
     const m = Math.floor(g.time / 60), sec = String(Math.floor(g.time % 60)).padStart(2, '0');
     $('end-stats').innerHTML = `<div><b>${m}:${sec}</b><span>Time played</span></div><div><b>${s[0].killed}</b><span>Enemies defeated</span></div>` +
       `<div><b>${s[0].lost}</b><span>Units lost</span></div><div><b>${s[0].razed}</b><span>Buildings destroyed</span></div>`;
     if (g.wonderWon) {
-      $('end-title').textContent = won ? 'Your wonder stands' : 'The wonder of Kosala stands';
-      $('end-text').textContent = won ? 'Eight minutes, and nobody could take the ground around it. Kosala lays down its arms before a work that will outlast you both.' : 'Its count ran out before you could take the ground around it. The plain belongs to Kosala.';
+      $('end-title').textContent = won ? 'Your wonder stands' : `The wonder of ${them} stands`;
+      $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${them} lays down its arms before a work that will outlast you both.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${them}.`;
     }
     const told = g.mission && g.mission.ending(g);
     if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1]; $('end-history').innerHTML = g.mission.truth; }
@@ -268,7 +272,8 @@ const TALES = { // the open match, told for the age it begins in
   3: ['Ganges plain, about 1000 CE', 'Forts of carved stone guard this plain. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is arming.'],
   4: ['Ganges plain, about 1600 CE', 'Red domes rise, and matchlocks speak. You rule <b>Magadha</b>. Across the river, <b>Kosala</b> is arming.'],
 };
-const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = TALES[app.startAge] || TALES[1]; };
+const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = app.lot.place ? taleOf(app.lot.place, app.startAge) : TALES[app.startAge] || TALES[1]; };
+app.draw(); app.tale = tale; tale();
 for (const b of document.querySelectorAll('[data-age]')) { // open match: the age both kingdoms start in
   b.addEventListener('click', () => {
     app.startAge = +b.dataset.age; tale();
