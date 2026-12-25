@@ -25,6 +25,8 @@ Heroes who are already in `names.md` (such as Ashoka or Prithviraj) have one pag
 - Everything doubtful stands in `unsure`, page by page.
 
 ## Please look at these first: chapters that are already in the game
+**Update, 25 December 2026: points 1 to 4 are corrected in the game texts, the picture pages, the Hindi list and the narrator's voice.** Points 5 and 6 are for the owner. A gun that burst inside Kumbhalgarh, which the game called doubtful, is confirmed by the Akbarnama (vol. 3, page 340) and corrected too.
+
 1. **Kumbhalgarh**: the chapter says that no source tells how Pratap got away. A later Mughal book, quoted by the translator of the Akbarnama (vol. 3, p. 340), says that he left dressed as a holy man. The translator doubts it.
 2. **The Last Hunt**: the chapter says that no account from the time was found. There is a short one, Akbarnama vol. 3, December 1584: "though there was no victory".
 3. **Chittor**: Patta was struck down by an elephant and brought to Akbar still breathing. The chapter only says that he died in the last sortie. The statues at Agra are given as fact; Wikipedia's page on Akbar now calls the story a legend.
