@@ -562,3 +562,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:168-191/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:5
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:3
+mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:3
