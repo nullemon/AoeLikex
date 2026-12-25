@@ -148,3 +148,4 @@ mkdir -p render-out/introfilm9 && CAST=/tmp/introhoc W=1280 SAMPLES=28 python3 t
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=32 THREADS=2 ALPHA=1 python3 tools/blender/pavilion.py render-out/startdraft near:frame,cloth,lamp,table
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=32 THREADS=2 python3 tools/blender/pavilion.py render-out/startdraft far:land,city,road
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house_a4
