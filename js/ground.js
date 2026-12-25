@@ -123,7 +123,7 @@ export function groundFields(map) {
 // Ways worn by feet and hooves between the two halls and the fords: a list of straight pieces. Only for the eye.
 function roads(map) {
   const N = map.size, [a, b] = map.starts, out = [], mids = [];
-  if (map.land.roads) return map.land.roads.flatMap((r) => way(r.map(([x, y]) => ({ x: x + map.off, y: y + map.off })), 1));
+  if (map.land.roads) return map.land.roads.flatMap((r) => way(r.map(([x, y]) => ({ x: x + map.off, y: y + map.off })), r.worn || 1));
   if (!map.fords.length) return out;
   const near = map.fords.reduce((p, q) => (Math.hypot(q.x - a.x, q.y - a.y) < Math.hypot(p.x - a.x, p.y - a.y) ? q : p)), use = map.fords.filter((q) => Math.abs(q.f - near.f) < 45);
   for (const { f } of use) { // the middle of each ford; the nearest one is used most
@@ -330,6 +330,7 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
   const id = ctx.createImageData(pw, ph), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2, kinds = new Uint8Array(pw * ph), near = [];
   const stairs = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h);
   const row = new Float32Array(WAYS * gw), cell = STEP * dens, glass = mirror(map, F, sprites, x0, y0, w, h, dens);
+  const hill = F.hill && raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay }); // the hills first: what they hide need not be painted
   for (let y = 0; y < ph; y++) {
     const fy = (y + 0.5) / dens + y0, sy = Math.floor(fy), half = w / 2 * (1 - Math.abs(fy - midY) / (h / 2)) + 14; // a rim to see what lies next door
     const ty = wrap(y + py0, TH) * TW, ty2 = wrap(y + py0 + Math.round(101 * dens), TH) * TW, gy = ((y + py0) & 255) * NS;
@@ -346,6 +347,7 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
         was = gi; const u = (x + 0.5) / cell - gi;
         wet = between(row, WET * gw + gi, u); wetUp = climb(row, WET * gw + gi, cell); shore = between(row, SHORE * gw + gi, u); shoreUp = climb(row, SHORE * gw + gi, cell); ford = between(row, FORD * gw + gi, u); fordUp = climb(row, FORD * gw + gi, cell); worn = between(row, BARE * gw + gi, u); wornUp = climb(row, BARE * gw + gi, cell); wood = between(row, WOOD * gw + gi, u); woodUp = climb(row, WOOD * gw + gi, cell); light = between(row, LIGHT * gw + gi, u); lightUp = climb(row, LIGHT * gw + gi, cell); dry = between(row, DRY * gw + gi, u); dryUp = climb(row, DRY * gw + gi, cell); down = between(row, DOWN * gw + gi, u); downUp = climb(row, DOWN * gw + gi, cell); pool = between(row, POOL * gw + gi, u); poolUp = climb(row, POOL * gw + gi, cell); beat = between(row, BEAT * gw + gi, u); beatUp = climb(row, BEAT * gw + gi, cell); track = between(row, TRACK * gw + gi, u); trackUp = climb(row, TRACK * gw + gi, cell); plot = between(row, FIELD * gw + gi, u); plotUp = climb(row, FIELD * gw + gi, cell); brick = between(row, PAVE * gw + gi, u); brickUp = climb(row, PAVE * gw + gi, cell); red = between(row, RED * gw + gi, u); crag = between(row, ROCK * gw + gi, u); cragUp = climb(row, ROCK * gw + gi, cell); redUp = climb(row, RED * gw + gi, cell);
       } else { wet += wetUp; shore += shoreUp; ford += fordUp; worn += wornUp; wood += woodUp; light += lightUp; dry += dryUp; down += downUp; pool += poolUp; beat += beatUp; track += trackUp; plot += plotUp; brick += brickUp; red += redUp; crag += cragUp; }
+      if (hill && hill.done[y * pw + x]) continue;
       const fx = (x + 0.5) / dens + x0, sx = Math.floor(fx), a = (sx & 255) + rowA, b = ((sx + 91) & 255) + rowB;
       const g = grain[((x + px0) & 255) + gy], wob = wobble[b], t = (ty + tx) * 4, i = y * pw + x, n = i * 4;
       let edge = wet + wob * 0.13 + (g - 0.5) * 0.012; const lip = down + (mid[a] - 0.66) * 2; // lip: how much of a broken bank stands here
@@ -401,7 +403,7 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
       d[n] = src[o] * k * tint[0] * warm; d[n + 1] = src[o + 1] * k * tint[1] * (1 - 0.09 * rust); d[n + 2] = src[o + 2] * k * tint[2] * (1 - 0.20 * rust); d[n + 3] = 255;
     }
   }
-  if (F.hill) raise(map, F, d, kinds, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay });
+  if (hill) for (let i = 0; i < hill.dim.length; i++) if (hill.dim[i] && kinds[i] !== WATER) { const k = 1 - hill.dim[i] / 60 * 0.17, n = i * 4; d[n] *= k; d[n + 1] *= k; d[n + 2] *= k * 1.03; } // the shadow of the hill on the plain
   ctx.putImageData(id, 0, 0);
   strew(ctx, sprites.raw['../ground/bits.png'], kinds, pw, ph, x0, y0, dens);
   const plants = sprites.raw['../ground/plants.png'], pw1 = plants.width / EACH, ph1 = plants.height / PLANTS, pz = dens * 64 / pw1;
@@ -518,47 +520,55 @@ export function lift(map, x, y) {
 }
 const ups = new WeakMap(); // the same for a tree or a stone, reckoned once; not kept on the thing itself, which goes into saved games
 export function raised(map, e) { let v = ups.get(e); if (v === undefined) ups.set(e, v = lift(map, e.x, e.y)); return v; }
-function raise(map, F, d, kinds, S, pw, ph, x0, y0, dens, tints) {
+const bench = {}; // room to reckon in, kept from piece to piece
+const space = (name, n, Kind) => { const a = bench[name]; if (a && a.length === n) return a.fill(0); return bench[name] = new Kind(n); };
+function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
   const { shut, room, tall } = F.hill, N = map.size, w = pw / dens, h = ph / dens, side = 80; let any = false;
-  const gw = Math.ceil((w + side + 40) / STEP) + 2, gh = Math.ceil((h + TOP) / STEP) + 2, A = new Float32Array(gw * gh), B = new Float32Array(gw * gh), C = new Float32Array(gw * gh);
+  const gw = Math.ceil((w + side + 40) / STEP) + 2, gh = Math.ceil((h + TOP) / STEP) + 2, A = space('A', gw * gh, Float32Array), B = space('B', gw * gh, Float32Array), C = space('C', gw * gh, Float32Array);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = x0 - side + i * STEP, y = y0 + j * STEP, u = Math.max(0, Math.min(N - 1.01, (y / HH + x / HW) / 2 - 0.5)), v = Math.max(0, Math.min(N - 1.01, (y / HH - x / HW) / 2 - 0.5)), I = Math.floor(u), J = Math.floor(v), a = u - I, b = v - J, k = J * N + I, n = j * gw + i;
     const p = (1 - a) * (1 - b), q = a * (1 - b), r = (1 - a) * b, s = a * b, l = I < N - 1 ? 1 : 0, m = J < N - 1 ? N : 0;
     A[n] = shut[k] * p + shut[k + l] * q + shut[k + m] * r + shut[k + m + l] * s; if (A[n] <= 0) continue; any = true;
     B[n] = room[k] * p + room[k + l] * q + room[k + m] * r + room[k + m + l] * s; C[n] = tall[k] * p + tall[k + l] * q + tall[k + m] * r + tall[k + m + l] * s;
   }
-  if (!any) return;
-  const off = Math.round(side * dens), lw = pw + off + Math.round(30 * dens), lh = ph + Math.ceil(TOP * dens), L = new Float32Array(lw * lh), cell = STEP * dens;
-  for (let y = 0; y < lh; y++) {
-    const gj = Math.floor(y / cell), gv = y / cell - gj, my = Math.floor(y / dens + y0);
-    for (let x = 0; x < lw; x++) {
-      const gi = Math.floor(x / cell), n = gj * gw + gi; if (A[n] + A[n + 1] + A[n + gw] + A[n + gw + 1] <= 0) { x = Math.max(x, Math.ceil((gi + 1) * cell) - 1); continue; }
-      const gu = x / cell - gi, p = (1 - gu) * (1 - gv), q = gu * (1 - gv), r = (1 - gu) * gv, s = gu * gv, at = (f) => f[n] * p + f[n + 1] * q + f[n + gw] * r + f[n + gw + 1] * s;
-      L[y * lw + x] = stand(at(A), at(B), at(C), Math.floor(x / dens + x0) - side, my) * dens;
+  if (!any) return null;
+  const done = space('done', pw * ph, Uint8Array), dim = space('dim', pw * ph, Uint8Array);
+  // The form is reckoned for each map pixel, the picture is then painted as finely as the ground: four times the points would cost a phone a jerk at every new piece.
+  const lw = Math.ceil(w) + side + 32, lh = Math.ceil(h) + TOP + 2, L = space('L', lw * lh, Float32Array), slope = h / w;
+  const from = (x) => Math.max(0, Math.floor(Math.abs(x - w / 2) * slope) - 6), to = (x) => Math.min(h, Math.ceil(h - Math.abs(x - w / 2) * slope) + 6); // a piece is a diamond: what lies outside it nobody sees
+  for (let gj = 0; gj < gh - 1; gj++) for (let gi = 0; gi < gw - 1; gi++) {
+    const n = gj * gw + gi; if (A[n] + A[n + 1] + A[n + gw] + A[n + gw + 1] <= 0) continue;
+    const bx = gi * STEP, by = gj * STEP, cx = bx + STEP / 2 - side, near = Math.max(0, Math.abs(cx - w / 2) - 90); if (by + STEP < near * slope - 40 || by > h - near * slope + TOP + 40) continue;
+    for (let y = by; y < Math.min(lh, by + STEP); y++) {
+      const gv = (y - by) / STEP, a0 = A[n] + (A[n + gw] - A[n]) * gv, a1 = A[n + 1] + (A[n + 1 + gw] - A[n + 1]) * gv, b0 = B[n] + (B[n + gw] - B[n]) * gv, b1 = B[n + 1] + (B[n + 1 + gw] - B[n + 1]) * gv, c0 = C[n] + (C[n + gw] - C[n]) * gv, c1 = C[n + 1] + (C[n + 1 + gw] - C[n + 1]) * gv, my = Math.floor(y + y0);
+      for (let x = bx; x < Math.min(lw, bx + STEP); x++) { const gu = (x - bx) / STEP, a = a0 + (a1 - a0) * gu; if (a > 0.3) L[y * lw + x] = stand(a, b0 + (b1 - b0) * gu, c0 + (c1 - c0) * gu, Math.floor(x + x0) - side, my); }
     }
   }
   // The light comes from a slightly rounded hill: taken point by point, every column of a cliff would have a light of its own and the face would show stripes.
-  const M = new Float32Array(L.length), R = Math.max(1, Math.round(1.6 * dens)), V = 2 * R + 1, col = new Float32Array(lw);
-  for (let y = 0; y < lh; y++) { let q = 0; const a = y * lw; for (let x = -R; x < lw; x++) { if (x + R < lw) q += L[a + x + R]; if (x - R - 1 >= 0) q -= L[a + x - R - 1]; if (x >= 0) M[a + x] = q / V; } }
-  const H = new Float32Array(L.length), W = Math.max(1, Math.round(dens)), W2 = 2 * W + 1;
-  for (let y = -W; y < lh; y++) for (let x = 0; x < lw; x++) { if (y + W < lh) col[x] += M[(y + W) * lw + x]; if (y - W - 1 >= 0) col[x] -= M[(y - W - 1) * lw + x]; if (y >= 0) H[y * lw + x] = col[x] / W2; }
-  const { mid, fine } = noise, TW = S.TW, TH = S.TH, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens), wrap = (v, n) => ((v % n) + n) % n, reach = [10, 22, 38, 58].map((v) => Math.round(v * dens)), two = Math.max(2, Math.round(2.5 * dens)), far = Math.round(29 * dens);
-  for (let x = 0; x < pw; x++) {
+  const H = space('H', L.length, Float32Array), M = space('M', L.length, Float32Array);
+  for (let y = 0; y < lh; y++) for (let n = y * lw + 2, e = n + lw - 4; n < e; n++) M[n] = (L[n - 2] + L[n - 1] + L[n] + L[n + 1] + L[n + 2]) / 5;
+  for (let n = lw, e = lw * (lh - 1); n < e; n++) H[n] = (M[n - lw] + M[n] + M[n + lw]) / 3;
+  const { mid, fine } = noise, TW = S.TW, TH = S.TH, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens), wrap = (v, n) => ((v % n) + n) % n, reach = [10, 22, 38, 58], skew = [5, 10, 17, 26]; // how far off a ridge may stand and still throw its shadow here
+  const over = (o, n) => H[o >= 0 && o < H.length ? o : n];
+  for (let xi = 0; xi < w; xi++) {
+    const top = Math.floor(from(xi)), bottom = to(xi), y9 = Math.min(ph, Math.ceil(bottom * dens)), r1 = Math.min(lh - 2, Math.ceil(bottom + TOP)), mx = Math.floor(xi + x0), xa = xi * dens, xe = Math.min(pw, xa + dens); if (bottom <= top) continue;
     let low = Infinity; // the highest line painted so far, coming up the screen
-    for (let r = lh - 1; r >= 0; r--) {
-      const n = r * lw + x + off, v = L[n], y1 = Math.round(r - v); if (y1 >= low) continue; // hidden behind what stands before it
-      const y2 = Math.min(ph, low === Infinity ? y1 + 1 : low); low = y1; if (y2 <= 0) break; if (y1 >= ph) continue;
-      let shade = 0; for (const t of reach) { const o = n - t - Math.round(t * 0.45) * lw; if (o >= 0) shade += Math.max(0, Math.min(1, (H[o] - H[n] - t * 0.80) / (6 * dens))); }
-      if (v <= 0.5) { if (shade) for (let y = Math.max(0, y1); y < y2; y++) { const i = (y * pw + x) * 4, k = 1 - shade * 0.17; if (kinds[i >> 2] !== WATER) { d[i] *= k; d[i + 1] *= k; d[i + 2] *= k * 1.03; } } continue; }
-      const over = (m) => { const o = n + m; return o >= 0 && o < H.length ? H[o] : H[n]; }, sx = (over(two) - over(-two)) / 2 / two, sy = (over(two * lw) - over(-two * lw)) / 4 / two, wx = (over(far) - over(-far)) / 2 / far; // the slope here, and that of the hill as a whole
-      const flat = 1 / Math.sqrt(1 + sx * sx + sy * sy), steep = 1 - flat, front = Math.max(0, Math.min(1, -sy / 1.2)), sun = 1 + Math.max(-0.30, Math.min(0.20, sx * 0.40)) * (1 - front * 0.75) + Math.max(-0.32, Math.min(0.24, wx * 0.75)) + Math.min(0.12, v / (TOP * dens) * 0.16) - front * 0.30 + 0.05;
-      const mx = Math.floor(x / dens + x0), my = Math.floor(r / dens + y0), wob = mid[(mx & 255) + ((my * 2) & 255) * NS] - 0.5, tx = wrap(x + px0, TW), back = r - 5 * two, crest = back >= 0 && back - L[back * lw + x + off] >= y1 ? 1.20 : 1, light = Math.max(0.46, sun * crest * (1 - shade * 0.07 * (1 - front * 0.7)));
-      for (let y = Math.max(0, y1); y < y2; y++) {
-        const i = y * pw + x, o = (wrap(y + py0, TH) * TW + tx) * 4, ty = Math.floor(y / dens + y0), grit = fine[((mx + 91) & 255) + ((ty * 2 + 37) & 255) * NS] - 0.5, bare = steep * 2.6 + wob * 0.9 + grit * 0.4 + v / (TOP * dens) * 0.45 + 0.03;
-        const rock = bare > 0.40, src = rock ? S.rock : bare > 0.20 ? S.dirt : S.drygrass, tint = rock ? tints.ochre : src === S.dirt ? tints.dirt : tints.hay;
-        const beds = mid[(((mx + ty * 0.5) >> 1) & 255) + (((ty * 3 + mx * 0.6) | 0) & 255) * NS], k = light * (rock ? 0.74 + beds * 0.52 : 1) * (y2 - y1 > 3 * dens && y - y1 < dens ? 1.22 : y2 - y < 2 * dens && v < 6 * dens ? 0.72 : 1); // slanting beds in the face, a bright edge on top of it
-        kinds[i] = 0; d[i * 4] = src[o] * k * tint[0]; d[i * 4 + 1] = src[o + 1] * k * tint[1]; d[i * 4 + 2] = src[o + 2] * k * tint[2]; d[i * 4 + 3] = 255;
+    for (let r = r1; r >= top; r--) {
+      const n = r * lw + xi + side, v = L[n], y1 = Math.round((r - v) * dens); if (y1 >= low) continue; // hidden behind what stands before it
+      const y2 = Math.min(y9, low === Infinity ? y1 + dens : low); low = y1; if (y2 <= 0) break; if (y1 >= y9) continue;
+      let shade = 0; for (let q = 0; q < 4; q++) { const t = reach[q], o = n - t - skew[q] * lw; if (o >= 0) { const g = H[o] - H[n] - t * 0.80; if (g > 0) shade += g < 6 ? g / 6 : 1; } }
+      const ya = Math.max(0, y1);
+      if (v <= 0.25) { if (shade > 0) for (let y = ya; y < y2; y++) for (let x = xa; x < xe; x++) dim[y * pw + x] = shade * 60; continue; }
+      const sx = (over(n + 2, n) - over(n - 2, n)) / 4, sy = (over(n + 2 * lw, n) - over(n - 2 * lw, n)) / 8, wx = (over(n + 29, n) - over(n - 29, n)) / 58, front = Math.max(0, Math.min(1, -sy / 1.2)); // the slope here, and that of the hill as a whole
+      const crest = r - 10 >= top && r - 10 - L[n - 10 * lw] >= r - v ? 1.20 : 1, my = r + Math.floor(y0);
+      const light = Math.max(0.46, crest * (1 + Math.max(-0.30, Math.min(0.20, sx * 0.40)) * (1 - front * 0.75) + Math.max(-0.32, Math.min(0.24, wx * 0.75)) + Math.min(0.12, v / TOP * 0.16) - front * 0.30 + 0.05) * (1 - shade * 0.07 * (1 - front * 0.7)));
+      const base = (1 - 1 / Math.sqrt(1 + sx * sx + sy * sy)) * 2.6 + (mid[(mx & 255) + ((my * 2) & 255) * NS] - 0.5) * 0.9 + v / TOP * 0.45 + 0.03, wall = y2 - y1 > 3 * dens;
+      for (let y = ya; y < y2; y++) {
+        const ty = Math.floor(y / dens + y0), bare = base + (fine[((mx + 91) & 255) + ((ty * 2 + 37) & 255) * NS] - 0.5) * 0.4, rock = bare > 0.40, src = rock ? S.rock : bare > 0.20 ? S.dirt : S.drygrass, tint = rock ? tints.ochre : bare > 0.20 ? tints.dirt : tints.hay;
+        const k = light * (rock ? 0.74 + mid[(((mx + ty * 0.5) >> 1) & 255) + (((ty * 3 + mx * 0.6) | 0) & 255) * NS] * 0.52 : 1) * (wall && y - y1 < dens ? 1.22 : y2 - y < 2 * dens && v < 6 ? 0.72 : 1), k0 = k * tint[0], k1 = k * tint[1], k2 = k * tint[2], line = wrap(y + py0, TH) * TW; // slanting beds in the face, a bright edge on top of it
+        for (let x = xa; x < xe; x++) { const i = y * pw + x, m = i * 4, o = (line + wrap(x + px0, TW)) * 4; done[i] = 1; d[m] = src[o] * k0; d[m + 1] = src[o + 1] * k1; d[m + 2] = src[o + 2] * k2; d[m + 3] = 255; }
       }
     }
   }
+  return { done, dim };
 }

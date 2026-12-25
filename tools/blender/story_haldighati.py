@@ -91,7 +91,7 @@ def s1_far(res):
 def s1_plain(res):      # from the mouth of the pass to the north-east: the bend of the Banas, Khamnor on this side of it, the camp beyond, towards Molela
     z = 7.; b = ground(res, z, bumps(.80), ('#c9a043', '#ecd58c', '#8a6526'), 7, 46, 10); s = 1 + z / D
     river(b, z, [(-8.3, 1.62, .10), (-5.5, 1.66, .10), (-3.2, 1.72, .11), (-2.0, 1.66, .10), (-1.3, 1.44, .07), (-.6, 1.24, .05), (.8, 1.13, .035), (3.5, 1.09, .028), (8.3, 1.06, .024)])
-    for k, (x, y, w, h, c1, c2, f) in enumerate([(-1.55, .98, .62, .50, '#2c5c8c', '#e9dfc4', None), (-.75, .92, .5, .42, '#a8301c', '#ecdcb4', None), (1.75, .94, .56, .46, '#2f7050', '#ecdcb4', None), (.0, 1.03, .98, .78, '#a8301c', '#f0d9a0', '#2f7a4a'), (1.04, 1.03, .72, .58, '#2c5c8c', '#e9dfc4', '#2f7a4a'), (4.6, .99, .56, .46, '#c07a22', '#efe3c4', None)]): X, Y = app(x + 1.2, y, z); tent(b, X, Y, w * s, h * s, c1, c2, .30 + .03 * k, f)
+    for k, (x, y, w, h, c1, c2, f) in enumerate([(-1.55, .98, .62, .50, '#2c5c8c', '#e9dfc4', None), (-.75, .92, .5, .42, '#a8301c', '#ecdcb4', None), (1.75, .94, .56, .46, '#2f7050', '#ecdcb4', None), (.0, 1.03, .98, .78, '#a8301c', '#f0d9a0', '#2f7a4a'), (1.04, 1.03, .72, .58, '#2c5c8c', '#e9dfc4', '#2f7a4a'), (4.6, .99, .56, .46, '#c07a22', '#efe3c4', None)]): X, Y = app(x + 1.75, y, z); tent(b, X, Y, w * s, h * s, c1, c2, .30 + .03 * k, f)
     village(b, z, 3.55, 1.52, .85, 3)
     for k, (x, y, h, r) in enumerate([(-3.35, 1.42, .95, .34), (-2.6, 1.30, .72, .27), (4.65, 1.50, .95, .36), (2.45, 1.50, .72, .28)]): X, Y = app(x, y, z); b.tree(X, Y, h * s, r * s, LEAVES, 'mango' if k % 2 else 'round', seed=k, z=.30)
     return b
@@ -216,24 +216,25 @@ def s3_field(res):      # what stays behind on the right: the battle round the u
 
 
 def s3_rock(res):      # tall rocks on rollers: they pass behind the rider
-    z = 4.6; b = full(z, res, 34); s = 1 + z / D; per = 17.2 * s; b = Board(-per / 2, -4.7 * s, per / 2, 4.7 * s, res, 34); f = lambda x: 1.35 - sum(h * math.exp(-(((x - c + 8.6) % 17.2 - 8.6) / w) ** 2) for c, h, w in ((-7.6, 3.9, 1.5), (-5.6, 2.0, .9), (-1.2, 1.5, 1.0), (7.4, 2.9, 1.1), (5.4, .9, .8)))
+    z = 4.6; b = full(z, res, 34); s = 1 + z / D; per = 17.2 * s; b = Board(-per / 2, -4.7 * s, per / 2, 4.7 * s, res, 34); f = lambda x: 2.45 - sum(h * math.exp(-(((x - c + 8.6) % 17.2 - 8.6) / w) ** 2) for c, h, w in ((-6.1, 4.5, 1.05), (-4.5, 2.3, .9), (-.9, 1.9, 1.0), (5.9, 3.7, 1.0), (4.3, 1.5, .8)))      # at both ends the rocks sink below the ground, so that the seam is not seen
     b.crag(lambda x: s * f(x / s), b.x0, b.x1, 3.0 * s, .60, YELLOW, 45, thick=.16, step=.05, scrub=(.13, SCRUB))
-    for x, y, h, r in ((-3.3, 1.2, 1.7, .56), (2.6, 1.35, 1.35, .46)): X, Y = app(x, y, z); b.tree(X, Y, h * s, r * s, LEAVES, 'mango', seed=int(x * 3), z=.50)
+    for x, y, h, r in ((-2.7, 2.05, 2.3, .60), (2.4, 2.05, 1.9, .50)): X, Y = app(x, y, z); b.tree(X, Y, h * s, r * s, LEAVES, 'mango', seed=int(x * 3), z=.50)
     return b
 
 
 def s3_front(res):      # dark rocks and thorn bushes close to the eye, on rollers
-    z = .7; s = 1 + z / D; per = 17.2 * s; b = Board(-per / 2, 1.6 * s, per / 2, 4.7 * s, res, 39); f = lambda x: 3.72 - sum(h * math.exp(-(((x - c + 8.6) % 17.2 - 8.6) / w) ** 2) for c, h, w in ((-6.2, .75, 1.0), (-1.0, .30, 1.4), (4.6, .85, .9), (8.0, .35, 1.2)))
-    dark = [tuple(np.array(lin(c)) * k for c, k in zip(q, (.6, .62, .55))) for q in YELLOW]; b.crag(lambda x: s * f(x / s), b.x0, b.x1, 4.65 * s, .58, dark, 47, thick=.14, step=.05, scrub=(.22, SCRUB)); [b.grass(x * s, (f(x) + .22) * s, .5, 11, ('#33451a', '#a6a04a'), .22, .55, k) for k, x in enumerate((-7.4, -4.7, -2.4, .9, 2.6, 6.1))]; return b
+    z = .7; s = 1 + z / D; per = 17.2 * s; b = Board(-per / 2, 1.6 * s, per / 2, 4.7 * s, res, 39); f = lambda x: 4.62 - sum(h * math.exp(-(((x - c + 8.6) % 17.2 - 8.6) / w) ** 2) for c, h, w in ((-5.9, 1.65, 1.0), (-1.0, 1.15, 1.2), (4.6, 1.75, .9)))
+    dark = [tuple(np.array(lin(c)) * k for c, k in zip(q, (.6, .62, .55))) for q in YELLOW]; b.crag(lambda x: s * f(x / s), b.x0, b.x1, 4.65 * s, .58, dark, 47, thick=.14, step=.05, scrub=(.22, SCRUB)); [b.grass(x * s, (f(x) + .22) * s, .5, 11, ('#33451a', '#a6a04a'), .22, .55, k) for k, x in enumerate((-6.7, -4.9, -1.7, .0, 3.7, 5.5))]; return b
 
 
 def s3_ground(res):
-    z = 2.9; s = 1 + z / D; per = 17.2 * s; b = Board(-per / 2, 1.2 * s, per / 2, 4.7 * s, res, 38); w = 2 * math.pi / per; xs = np.linspace(b.x0, b.x1, 121); g = random.Random(4); a, m = lin('#c88a2e'), lin('#ecc56c')
+    z = 2.9; s = 1 + z / D; per = 17.2 * s; b = Board(-per / 2 - .7, 1.2 * s, per / 2 + .7, 4.7 * s, res, 38)      # longer than it is seen, so that its ends do not darken the seam
+    w = 2 * math.pi / per; xs = np.linspace(b.x0, b.x1, 131); g = random.Random(4); a, m = lin('#c88a2e'), lin('#ecc56c')
     for k in range(5):
         ln = [(x, (1.95 + .30 * k * (1 + .35 * k)) * s + .07 * math.sin(w * x * (2 + k) + k) + .04 * math.sin(w * x * (5 + k))) for x in xs]
         def col(X, Y, d, k=k): v = smooth(d / (.45 + .2 * k))[..., None]; return (m * (1 - v) + a * v) * (1 - .09 * k)
         b.form([(b.x0 - .5, ln[0][1]), *ln, (b.x1 + .5, ln[-1][1]), (b.x1 + .5, b.y1 + .5), (b.x0 - .5, b.y1 + .5)], col, .10, .22, .06 * k, line=.012 if k == 0 else .006, edge='#4a2a12' if k == 0 else '#875416')
-    for k in range(46): x = g.uniform(b.x0 + .5, b.x1 - .5); b.grass(x, g.uniform(2.3, 3.9) * s, g.uniform(.18, .36), 8, ('#5b4a1a', '#d9bd62') if k % 3 else ('#33491d', '#8b9a45'), None, .6, k)
+    for k in range(46): x = g.uniform(b.x0 + 1.3, b.x1 - 1.3); b.grass(x, g.uniform(2.3, 3.9) * s, g.uniform(.18, .36), 8, ('#5b4a1a', '#d9bd62') if k % 3 else ('#33491d', '#8b9a45'), None, .6, k)
     return b
 
 
@@ -290,18 +291,18 @@ FLAG, TROT = dict(fps=8), dict(fps=11)
 SCENES = {
     'haldighati_1': dict(
         boards=[('sky', 10.5, lambda r: sky(r, sun=(4.15, -2.35, .42), clouds=((-3.9, -2.45, 2.6, .5, 6), (2.1, -2.75, 1.9, .38, 5), (.35, -1.75, 1.3, .28, 4)))), ('far', 8.6, s1_far), ('plain', 7., s1_plain), ('right', 5., s1_right), ('left', 3.7, s1_left), ('ground', 2.9, s1_ground), ('front', .5, s1_front)],
-        actors=[('flag2', 2.75, waving(-5.55, 2.35, 1.6, .95, .4, col='#d98a1e', pole=2.05)), ('hakim', 2.6, rider('savar', None, 3.85, 2.55, 1.46, '#2f6a4c', anim='idle', i=1, n=8)), ('jhala', 2.5, rider('rajput', 'jhala', -4.30, 2.62, 1.46, '#d98a1e', anim='idle', i=2, n=8, horse_='#7e3416')), ('flag1', 2.3, waving(-2.55, 2.75, 1.75, 1.15, 0., sun=True, pole=2.25)), ('pratap', 1.9, rider('rajput', 'pratap', -.15, 3.10, 1.92, anim='idle', i=0, n=8)), ('bearer', 1.6, person('bearer', -1.12, 3.24, 1.92)), ('bhils', 1.2, group(person('bowman', -6.55, 2.75, 1.62), person('bowman', -5.75, 3.05, 1.62, .25)))],
+        actors=[('flag2', 2.75, waving(-5.55, 2.35, 1.6, .95, .4, col='#d98a1e', pole=2.05)), ('hakim', 2.6, rider('savar', None, 3.85, 2.55, 1.46, '#2f6a4c', anim='idle', i=1, n=8)), ('jhala', 2.5, rider('rajput', 'jhala', -4.72, 2.62, 1.46, '#d98a1e', anim='idle', i=2, n=8, horse_='#7e3416')), ('flag1', 2.3, waving(-2.98, 2.75, 1.75, .78, 0., sun=True, pole=2.25)), ('pratap', 1.9, rider('rajput', 'pratap', .08, 3.10, 1.92, anim='idle', i=0, n=8)), ('bearer', 1.6, person('bearer', -.89, 3.24, 1.92)), ('bhils', 1.2, group(person('bowman', -6.55, 2.75, 1.62), person('bowman', -5.75, 3.05, 1.62, .25)))],
         frames=dict(flag1=8, flag2=8), move=dict(flag1=FLAG, flag2=dict(fps=7), sky=dict()),
         cam=[[0, -.75, -.10, 0], [.55, .10, 0, .5], [1, .65, .05, .9]], dust=dict(n=46, y=[-2.6, 3.2], z=[1, 8], go=[.10, -.03], r=.018, a=.55, c='#ffe2a0')),
     'haldighati_2': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **NOON, sun=(0, -2.55, .40), clouds=((-4.8, -2.3, 2.3, .44, 6), (4.6, -2.75, 1.9, .36, 5)))), ('far', 8.8, s2_far), ('ridge', 7.4, s2_ridge), ('mid', 5.2, s2_mid), ('dust2', 4.2, lambda r: dustbank(r, 4.2, 4, 1.75, .62, ((-5.4, 2.6, 1, 7), (.2, 3.4, 1.1, 8), (5.6, 2.8, 1, 7)))), ('dust1', 1.4, lambda r: dustbank(r, 1.4, 8, 3.30, .50, ((-4.2, 3.4, 1, 9), (3.9, 3.6, 1, 9)))), ('front', .5, s2_front)],
-        actors=[('drums', 7.1, group(savar(2.6, .95, .92, 2, also=with_drums), savar(4.3, 1.0, .92, 5, also=with_drums), savar(6.1, .95, .92, 0, c='#a8301c', also=with_drums))), ('back', 4.6, group(raj(-5.9, 1.7, 1.15, 3, 'jhala', '#d98a1e', also=sword(-45)), raj(-4.4, 1.62, 1.15, 6, also=sword(-45)), savar(5.9, 1.7, 1.15, 1), savar(4.5, 1.62, 1.15, 4, c='#a8301c'))), ('tusk1', 3.3, tusker(-2.30, 2.35, 1.62, '#b3261a', (0, 1, 7))), ('tusk2', 3.0, tusker(2.30, 2.40, 1.62, '#2f6a4c', (1, 0, 7), True)), ('horse1', 2.0, raj(-5.0, 3.05, 1.62, 0, also=sword(-45))), ('horse2', 1.9, raj(5.05, 3.10, 1.62, 4, 'rajput', '#23406e', flip=True, horse_='#43331f', also=sword(-45)))],
-        frames=dict(tusk1=3, tusk2=3, horse1=8, horse2=8), move=dict(dust1=dict(bob=[.06, .9], go=[-.03, 0]), dust2=dict(bob=[.05, .7, 1], go=[.03, 0]), tusk1=dict(fps=1.8, order=[0, 1, 2, 1], bob=[.03, 1.4]), tusk2=dict(fps=1.6, order=[0, 1, 0, 2], phase=.3, bob=[.03, 1.2, 2]), horse1=dict(TROT, go=[.07, 0]), horse2=dict(TROT, go=[-.07, 0]), back=dict(bob=[.03, 5]), drums=dict(go=[-.06, 0], bob=[.02, 6])),
+        actors=[('drums', 7.1, group(savar(2.6, .95, .92, 2, also=with_drums), savar(4.3, 1.0, .92, 5, also=with_drums), savar(6.1, .95, .92, 0, c='#a8301c', also=with_drums))), ('back', 4.6, group(raj(-5.9, 1.7, 1.15, 3, 'jhala', '#d98a1e', also=sword(-45)), raj(-4.4, 1.62, 1.15, 6, also=sword(-45)), savar(5.9, 1.7, 1.15, 1), savar(4.5, 1.62, 1.15, 4, c='#a8301c'))), ('tusk1', 3.3, tusker(-2.44, 2.35, 1.62, '#b3261a', (0, 1, 7))), ('tusk2', 3.0, tusker(2.44, 2.40, 1.62, '#2f6a4c', (1, 0, 7), True)), ('horse1', 2.0, raj(-5.0, 3.05, 1.62, 0, also=sword(-45))), ('horse2', 1.9, raj(5.05, 3.10, 1.62, 4, 'rajput', '#23406e', flip=True, horse_='#43331f', also=sword(-45)))],
+        frames=dict(tusk1=3, tusk2=3, horse1=8, horse2=8), move=dict(dust1=dict(bob=[.06, .9], go=[-.03, 0]), dust2=dict(bob=[.05, .7, 1], go=[.03, 0]), tusk1=dict(fps=1.8, order=[0, 1, 2, 1], bob=[.03, 1.4]), tusk2=dict(fps=1.6, order=[0, 1, 0, 2], phase=.3, bob=[.03, 1.2, 2]), horse1=dict(TROT, go=[.02, 0]), horse2=dict(TROT, go=[-.02, 0]), back=dict(bob=[.03, 5]), drums=dict(go=[-.06, 0], bob=[.02, 6])),
         cam=[[0, -.8, 0, 0], [.5, 0, -.05, .7], [1, .7, 0, .2]], dust=dict(n=90, y=[-1.5, 3.4], z=[1, 7], go=[-.22, -.06], r=.026, a=.6, c='#ffe0a0')),
     'haldighati_3': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **RED_SKY, clouds=((-3.4, -2.3, 3.0, .5, 7), (4.4, -2.5, 2.2, .42, 6)))), ('far', 8.8, s3_far), ('field', 7.2, s3_field), ('rock', 4.6, s3_rock), ('ground', 2.9, s3_ground), ('front', .7, s3_front)],
-        actors=[('signs', 6.7, group(raj(3.1, 1.05, 1.02, 2, 'jhala', '#d98a1e', horse_='#7e3416', also=under_umbrella), rider('savar', None, 5.2, 1.0, 1.0, '#2f6a4c', i=5, n=8), rider('savar', None, 1.35, 1.05, 1.0, '#2f6a4c', i=0, n=8), rider('savar', None, 6.9, 1.05, 1.0, '#a8301c', i=3, n=8))), ('friend', 2.6, raj(4.9, 2.62, 1.50, 3, flip=True, horse_='#7e3416', also=sword(-45))), ('pratap', 1.9, raj(-1.0, 3.22, 2.30, 0, 'pratap', flip=True, also=lean(26, -8, bare=True)))],
-        frames=dict(pratap=8, friend=8), move=dict(front=dict(tile=1, go=[2.5, 0]), ground=dict(tile=1, go=[2.5, 0]), rock=dict(tile=1, go=[2.0, 0]), pratap=dict(fps=12, bob=[.03, 9]), friend=dict(fps=12, phase=.45, go=[-.05, 0]), signs=dict(go=[.10, 0], bob=[.02, 7])),
+        actors=[('signs', 6.7, group(raj(2.55, 1.05, 1.06, 2, 'jhala', '#d98a1e', horse_='#7e3416', also=under_umbrella), rider('savar', None, 4.65, 1.0, 1.0, '#2f6a4c', i=5, n=8), rider('savar', None, .65, 1.05, 1.0, '#2f6a4c', i=0, n=8), rider('savar', None, 6.9, 1.05, 1.0, '#a8301c', i=3, n=8))), ('friend', 2.6, raj(5.55, 2.66, 1.50, 3, flip=True, horse_='#7e3416', also=sword(-45))), ('pratap', 1.9, raj(-1.0, 3.22, 2.30, 0, 'pratap', flip=True, also=lean(26, -8, bare=True)))],
+        frames=dict(pratap=8, friend=8), move=dict(front=dict(tile=1, go=[2.5, 0]), ground=dict(tile=1, go=[2.5, 0]), rock=dict(tile=1, go=[2.0, 0]), pratap=dict(fps=12, bob=[.03, 9]), friend=dict(fps=12, phase=.45, go=[-.05, 0]), signs=dict(go=[.04, 0], bob=[.02, 7])),
         cam=[[0, .5, 0, 0], [1, -.5, 0, .6]], dust=dict(n=70, y=[.8, 3.6], z=[1, 5], go=[1.5, -.10], r=.030, a=.6, c='#ffc070')),
     'haldighati_4': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **RAIN, clouds=((-4.6, -2.7, 3.6, .72, 7), (.6, -2.95, 3.4, .66, 7), (5.2, -2.4, 3.2, .7, 7), (2.4, -1.4, 1.8, .3, 5)))), ('far', 8.8, s4_far), ('mid', 5.6, s4_mid), ('front', .6, s4_front)],

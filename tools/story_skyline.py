@@ -35,6 +35,8 @@ VIEWS = {      # the backgrounds in tools/blender/story_*.py: place, bearing, wi
     'haldighati_2': (24.918, 73.718, 315, 60),      # from Rakt Talai over the Banas to the main chain; south-west (the pass) is on the left
     'haldighati_3': (24.903, 73.7012, 300, 60),     # from the mouth of the pass along the front of the hills
     'haldighati_4': (24.924, 73.7205, 195, 60),     # from Khamnor back to the hills of the pass
+    'chittor_1': (24.889, 74.676, 270, 90),         # from the east over the camp to the long hill; Suraj Pol in the middle, north on the right
+    'chittor_4': (24.897, 74.622, 95, 80),          # from the west, beyond the Gambhiri, at the winding road
 }
 if __name__ == '__main__':
     if len(sys.argv) > 4:
