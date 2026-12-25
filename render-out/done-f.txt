@@ -237,3 +237,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ta
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palash_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees arjuna_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees babul_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palmyra_2
