@@ -1359,6 +1359,22 @@
    "h": 161,
    "pixel": 2.0,
    "w": 183
+  },
+  "stoneheap": {
+   "ax": 61,
+   "ay": 64,
+   "file": "stoneheap.png",
+   "h": 96,
+   "pixel": 2.0,
+   "w": 133
+  },
+  "stoneheap_rolled": {
+   "ax": 64,
+   "ay": 28,
+   "file": "stoneheap_rolled.png",
+   "h": 56,
+   "pixel": 2.0,
+   "w": 134
   }
  },
  "effects": {

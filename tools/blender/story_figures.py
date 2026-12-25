@@ -380,7 +380,7 @@ def ploughman(i=0):
     for b in c.team: b.root.children[-1].hide_render = True      # no festive cloth at the plough
     for o in [*c.car.children_recursive, *c.heap.children_recursive]: o.hide_render = True
     D = horse.DYE; j = joint(); K = horse.Kit(); w = np.array(lin('#6b4526')); hx, hy, hz = OX['hitch']; x = hx - .95      # the beam runs from the yoke's pole back to the sole
-    K.tube([(hx, 0, hz), (hx - .45, 0, hz - .06), (x, 0, .16)], [.030, .034, .042], w, 10); K.tube([(x + .34, 0, -.03), (x + .10, 0, .03), (x - .16, 0, .10)], [.012, .050, .060], w, 10); K.tube([(x - .12, 0, .08), (x - .26, 0, .46), (x - .40, 0, .86), (x - .47, 0, .90)], [.036, .030, .024, .022], w, 10); K.make(horse.TIMBER, j)
+    K.tube([(hx, 0, hz), (hx - .45, 0, hz - .06), (x - .02, 0, .15), (x - .15, 0, .09)], [.030, .034, .042, .046], w, 10); K.tube([(x + .34, 0, -.03), (x + .10, 0, .03), (x - .16, 0, .10)], [.012, .050, .060], w, 10); K.tube([(x - .12, 0, .08), (x - .26, 0, .46), (x - .40, 0, .86), (x - .47, 0, .90)], [.036, .030, .024, .022], w, 10); K.make(horse.TIMBER, j)
     a = 2 * math.pi * (i % 8) / 8; st = .16 * math.sin(a); pose = P(foot=1, sp=12, head=2, gL=(st, .08, max(0, .05 * math.cos(a))), gR=(-st, -.08, max(0, -.05 * math.cos(a))), tL=8, tR=10, armR=1, oR=(.36, -.05, .84), vR=(-.5, -.9, -.5), aL=(10, 14, -12), eL=30)
     keep = GEAR['villager']; GEAR['villager'] = GEAR['elder']; J = soldier('villager'); apply(J, pose, 0, 'walk', i % 8, ''); GEAR['villager'] = keep; J['root'].location.x += x - .84; bpy.context.view_layer.update()
     new = everything(before); f = bake(new, '#2f6a4c', .5, .35, 'plough')
@@ -392,13 +392,13 @@ def pointing(M):
     """The rider has halted and points up the valley with an open hand; the sword stays in its sheath."""
     J = M.riders[0][0]
     for o in J['items']['sword'].children_recursive: o.hide_render = True
-    J['armR'].rotation_euler = [math.radians(v) for v in (4, -112, 4)]; J['elR'].rotation_euler = (0, math.radians(-4), 0); J['armL'].rotation_euler.y += math.radians(38)      # the arm above the horse's head, the shield low
+    J['armR'].rotation_euler = [math.radians(v) for v in (4, -112, 4)]; J['elR'].rotation_euler = (0, math.radians(-4), 0)      # the arm above the horse's head
 
 
 def leaving(i=0, who=0):
     """A soldier of the garrison who goes home: no weapon, a small bundle on the shoulder, head up."""
     a = 2 * math.pi * ((i + 3 * who) % 8) / 8; st = .17 * math.sin(a)
-    pose = P(foot=1, sp=4, head=(0, -3, 4)[who % 3], gL=(st, .07, max(0, .05 * math.cos(a))), gR=(-st, -.07, max(0, -.05 * math.cos(a))), tL=8, tR=10, armR=1, oR=(.12, -.15, 1.02), vR=(-.2, -.9, -.9), aL=(10 + 14 * math.sin(a), 10, -12), eL=22)
+    pose = P(foot=1, sp=4, head=(0, -3, 4)[who % 3], gL=(st, .07, max(0, .05 * math.cos(a))), gR=(-st, -.07, max(0, -.05 * math.cos(a))), tL=8, tR=10, aL=(10 + 14 * math.sin(a), 10, -12), eL=22, **(dict(aR=(10 - 14 * math.sin(a), 10, -12), eR=20) if who % 2 else dict(armR=1, oR=(.12, -.15, 1.02), vR=(-.2, -.9, -.9))))
     def also(J):
         if who % 2: return
         h = J['handR'].matrix_world.translation; j = joint(); K = horse.Kit(); w = np.array(lin('#7a5230')); c = np.array(lin(('#d9c9a2', '#c98a2c', '#b8a070')[who % 3])); K.tube([h + Vector((.16, 0, -.02)), h + Vector((-.42, 0, .12))], .014, w, 8); K.lathe(h + Vector((-.36, 0, -.20)), (0, 0, 1), [(0, .001, c), (.02, .09, c), (.10, .135, c), (.19, .11, c), (.26, .04, c), (.31, .05, c), (.32, .001, c)], 18); K.make(horse.CLOTH, j)

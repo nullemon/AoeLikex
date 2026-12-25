@@ -235,7 +235,7 @@ SCENES = {
         frames=dict(jaimal=2, mason1=6), move=dict(jaimal=dict(fps=.5), mason1=dict(fps=7)), light=dict(key=.20, fill=.50, foot=.22, tint=(.62, .74, 1.), sky=(.30, .40, .95)), torches=[(3.30, -.35, 1.5, 620.)], lamps=[[3.38, -.55, 2.8, 2.6]],
         cam=[[0, .7, 0, 0], [.6, .25, .05, .6], [1, -.45, .1, .5]], dust=dict(n=40, y=[-1, 3], z=[1, 5], go=[.02, -.12], r=.018, a=.8, c='#ffb050')),
     'chittor_4': dict(
-        boards=[('sky', 10.5, lambda r: sky(r, **DAWN, puff=('#a8584a', '#5c3148'), clouds=((-4.9, -2.55, 2.6, .36, 7), (5.2, -2.95, 2.0, .30, 6)))), ('hill', 8.6, c4_hill), ('plain', 6.6, c4_plain), ('ground', 2.9, c4_ground), ('front', .5, c4_front)],
+        boards=[('sky', 10.5, lambda r: sky(r, **DAWN)), ('hill', 8.6, c4_hill), ('plain', 6.6, c4_plain), ('ground', 2.9, c4_ground), ('front', .5, c4_front)],
         actors=[('birds', 7.5, person('bird', 4.4, -1.75, .50, flip=True)), ('friend', 2.5, walker('villager', 'walk', -5.15, 3.05, 2.05, 'bearer', flip=True, i0=3)), ('man', 2.3, walker('villager', 'haul', -2.85, 3.15, 2.10, flip=True, load='bundle')), ('woman', 2.1, walker('villagerw', 'idle', -.35, 3.25, 2.10, head=-14))],
         frames=dict(birds=8), move=dict(birds=dict(fps=7, go=[-.16, -.02])),
         cam=[[0, .7, 0, 0], [1, -.6, 0, .9]], dust=dict(n=26, y=[-1, 3.2], z=[2, 7], go=[.05, -.04], r=.022, a=.5, c='#ffbf80')),
