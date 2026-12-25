@@ -178,3 +178,4 @@ REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:3
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 actor:visitor:0-0
 mkdir -p render-out/story3/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story3 box right
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:6
+mkdir -p render-out/introfilm8 && CAST=/tmp/introelb72 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 72-77
