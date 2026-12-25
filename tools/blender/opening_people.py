@@ -58,8 +58,8 @@ def lin3(h): c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return np.array
 
 
 class Man:
-    def __init__(s, kind='spear', seed=0, cell=.013):
-        g = s.g = np.random.RandomState(1000 + seed); s.kind = kind; s.seed = seed; s.size = g.uniform(.935, 1.055); b = g.uniform(0, 1) ** 1.3; k = g.normal(size=4) * .6; s.parts = []; lo, hi = (-.42, -.66, -.02), (.42, .66, 1.52); ax, P = grid(lo, hi, cell); D = flesh(P, b); X, Y, Z = P; lo = np.array([a[0] for a in ax]); s.ph = g.uniform(0, 1, 8); pick = lambda n: CLOTH[n][g.randint(len(CLOTH[n]))]; skin = lin3(SK[g.randint(4)]) * g.uniform(.85, 1.15); sleeve = g.uniform(.10, .27) if kind != 'mahout' else 0.; riding = kind in ('rider', 'mahout')
+    def __init__(s, kind='spear', seed=0, cell=.013, coat=None):
+        g = s.g = np.random.RandomState(1000 + seed); s.kind = kind; s.seed = seed; s.size = g.uniform(.935, 1.055); b = g.uniform(0, 1) ** 1.3; k = g.normal(size=4) * .6; s.parts = []; lo, hi = (-.42, -.66, -.02), (.42, .66, 1.52); ax, P = grid(lo, hi, cell); D = flesh(P, b); X, Y, Z = P; lo = np.array([a[0] for a in ax]); s.ph = g.uniform(0, 1, 8); pick = lambda n: CLOTH[n][g.randint(len(CLOTH[n]))]; skin = lin3(SK[g.randint(4)]) * g.uniform(1.15, 1.45); sleeve = g.uniform(.10, .27) if kind != 'mahout' else 0.; riding = kind in ('rider', 'mahout')
         full = lambda v: np.broadcast_to(v, [len(a) for a in ax]).astype(np.float32); A = np.concatenate
         def join(keys, r=.03):
             f = D[keys[0]]
@@ -78,7 +78,11 @@ class Man:
         # a tunic with skirts, or a wrapped lower cloth and a bare or shawled chest
         torso = join(('chest', 'waist', 'pelvis')); r = np.hypot(X, Y * .82); turn = np.arctan2(Y, X + 1e-6); hem = g.uniform(.50, .66) if not riding else .72; wst = 1.03; nf = g.randint(9, 15); flare = np.clip((wst - Z) / (wst - hem), 0, 1); sk = r - (.128 + .03 * b + (.115 if not riding else .06) * flare ** .9 + .012 * flare * np.sin(turn * nf + 3 * flare + k[0])); sk = np.maximum(sk, np.maximum(Z - wst - .03, hem + .012 * np.sin(turn * 5 + k[1]) - Z))
         top = smin(torso, np.maximum(D['up'], abs(Y) - S0[1] - sleeve * .68), .03) - .011; top = np.maximum(top, np.maximum(wst - .03 - Z, Z - 1.462 + .10 * np.clip(X + .02, 0, .1) * (kind != 'x'))); wr = lambda V: np.stack([0 * V[:, 0], 0 * V[:, 0], 0 * V[:, 0]], 1) + (V * [1, 1, 0] / (np.linalg.norm(V[:, :2], axis=1, keepdims=True) + .02)) * (.007 * np.sin(38 * V[:, 2] + 9 * speck(V + seed, 5.) + 3 * V[:, 1] * 9) * np.clip(1.5 - abs(V[:, 2] - 1.08) * 5, .25, 1))[:, None]
-        if kind != 'mahout' or g.rand() < .3: add('tunic', smin(top, sk, .03), 'cloth', lin3(pick('tunic')), ('pelvis', 'waist', 'chest', 'up', 'thigh'), 9, fold=wr)
+        if coat:      # a straight coat of plain cotton: flat in front, tied at the side, long narrow sleeves, a skirt to the knee
+            zz = [.60, 1.00, 1.10, 1.25, 1.38, 1.47]; ry, rx = np.interp(Z, zz, [.205, .162, .158, .178, .186, .120]), np.interp(Z, zz, [.165, .118, .116, .124, .116, .080]); q = (abs(X) / rx) ** 2.7 + (abs(Y) / ry) ** 2.7; body = (q ** (1 / 2.7) - 1) * np.minimum(rx, ry) + .0035 * np.sin(turn * 13 + 5 * Z) * np.clip((1.02 - Z) * 4, 0, 1); body = np.maximum(body, np.maximum(Z - 1.462, .60 + .008 * np.sin(turn * 4) - Z)); body = smin(body, np.maximum(smin(torso, join(('thigh',)), .04) - .013, np.maximum(Z - 1.462, .62 - Z)), .02); arm_ = np.maximum(smin(D['up'], D['low'], .03) - .016, abs(Y) - 1.); arm_ = np.maximum(arm_, .02 - D['hand']) 
+            add('coat_', smin(body, arm_, .025), 'cloth', lin3(coat), ('pelvis', 'waist', 'chest', 'up', 'low', 'thigh'), 7, vary=.05, fold=lambda V: wr(V) * .35)
+            e_ = np.maximum(abs(body - .002) - .006, np.maximum(abs(Y - .060 - .10 * np.clip(Z - 1.05, 0, 1)) - .006, np.maximum(-X, 1.05 - Z))); add('edge_', e_, 'cloth', lin3('#7a1f18'), ('waist', 'chest'), 3)
+        elif kind != 'mahout' or g.rand() < .3: add('tunic', smin(top, sk, .03), 'cloth', lin3(pick('tunic')), ('pelvis', 'waist', 'chest', 'up', 'thigh'), 9, fold=wr)
         else: add('lower', smin(sk, D['pelvis'] - .02, .03), 'cloth', lin3(pick('legs')), ('pelvis', 'waist', 'thigh'), 9, fold=wr)
         trou = np.maximum(join(('thigh', 'shin'), .02) - .016 - .012 * np.clip((Z - .12) * 3, 0, 1) + .004 * np.sin(50 * Z + 6 * turn), np.maximum(.13 - Z, Z - .90)); add('legs', trou, 'cloth', lin3(pick('legs')), ('pelvis', 'thigh', 'shin'), 6)
         for q in range(2): z_ = 1.035 + .024 * q; add('sash%d' % q, np.maximum(smin(torso, D['waist'], .03) - .030 + .004 * q, abs(Z - z_ - .25 * X * (q - .5)) - .021), 'cloth', lin3(pick('sash')), ('pelvis', 'waist'), 3)
@@ -97,9 +101,11 @@ class Man:
         s.helm = kind in ('rider', 'spear') and g.rand() < .45
         if s.helm: d = egg(P2, h + V3(-.010, 0, .045), (.110, .089, .098)); q = smin(np.maximum(d, h[2] + .030 - Z2), cone(P2, h + V3(-.01, 0, .13), h + V3(-.01, 0, .175), .012, .004), .02); head('helmet', q, 'iron', lin3('#75706a'), .15); q = np.maximum(np.maximum(abs(egg(P2, h + V3(-.018, 0, -.01), (.108, .090, .13))) - .006, X2 - h[0] - .02), np.maximum(Z2 - h[2] - .05, h[2] - .115 - Z2)); head('mail', q, 'mail', lin3('#5a5650'), .3)
         else:
-            tl = g.uniform(.5, 1.1) * g.choice((-1, 1)); wide = g.uniform(.96, 1.10); hi = g.uniform(.062, .084); a = np.arctan2(Y2, X2 - h[0] + .010); zz = Z2 - h[2]      # cloth wound slantwise, one turn over the other, higher on one side
-            q = smin(egg(P2, h + V3(-.010, 0, .058), (.114 * wide, .096 * wide, hi)), egg(P2, h + V3(-.014, 0, .046), (.121 * wide, .101 * wide, .040)), .02); q = np.maximum(q, h[2] + .016 + .010 * np.cos(a) - Z2)
-            for sg, f, amp in ((1, 27., .0052), (-1, 21., .0040)): ph = zz * 2 * math.pi * f + sg * tl * 3.2 * np.cos(a + .6 * sg) + k[2]; q = q + amp * (abs(np.sin(ph / 2)) ** .6 * -1 + .5) * np.clip((.115 - zz) / .05, .2, 1) * np.where(sg * np.cos(a + 1.2 * k[3]) > 0, 1, .35)
+            sg = g.choice((-1, 1)); wide = g.uniform(.98, 1.08); fat = g.uniform(.024, .030); q = egg(P2, h + V3(-.012, 0, .062), (.098 * wide, .084 * wide, .080))      # a long cloth wound round and round: every turn is a roll, slantwise over the last
+            for n_, (up, r_, tl, yaw) in enumerate(((.030, .092, 15, 0), (.046, .098, -15, 0), (.070, .092, 12, 50), (.088, .078, -16, -40), (.108, .056, 10, 90))):
+                c0 = h + V3(-.012, 0, up); x_, y_, z_ = X2 - c0[0], Y2 - c0[1], Z2 - c0[2]; ya = R(yaw * sg); u_ = x_ * math.cos(ya) + y_ * math.sin(ya); v_ = y_ * math.cos(ya) - x_ * math.sin(ya); tr = R(tl * sg + g.uniform(-3, 3)); w_ = v_ * math.cos(tr) + z_ * math.sin(tr); z_ = z_ * math.cos(tr) - v_ * math.sin(tr); an = np.arctan2(w_, u_); rr = np.hypot(u_, w_ * 1.16)
+                tw = .0028 * np.sin(z_ * 420 + 2.5 * np.sin(an * 2 + n_) + an * 3 * sg); q = smin(q, np.hypot(rr - r_ * wide, z_ * .92) - fat * (1 + .10 * np.sin(2 * an + n_ + 6 * k[2])) + tw, .005)
+            q = np.maximum(q, h[2] + .010 - Z2 - .10 * np.clip(-(X2 - h[0]) - .02, 0, .3))
             head('turban', q, 'cloth', lin3(pick('turban')), .16)
             if g.rand() < .6: q = cone(P2, h + V3(-.10, .02, .04), h + V3(-.125, .03, -.09), .014, .024, .8); head('tail', q, 'cloth', s.parts[-1][5].mean(0), .16)
         s.skins = [Skin(V * s.size, W) for _, V, F, W, _, _ in s.parts]

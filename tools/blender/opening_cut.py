@@ -1,6 +1,7 @@
 """Puts pictures, music and sounds of the opening film together. The music leads; the sounds come from what moves in the picture.
 
-    python3 tools/blender/opening_cut.py <out> elephant|flag|shot1 <film.mp4>        <out> is the folder of opening_film.py
+    python3 tools/blender/opening_cut.py <out> horses|elephant|flag|title <film.mp4>        one shot; <out> is the folder of opening_film.py
+    python3 tools/blender/opening_cut.py <out>[,<out2>...] horses,elephant,flag,title <film.mp4>        several, one after the other, hard cuts on the beat
         SOUNDS=<folder with *_1.mp3>  CRF=16  FROM=0 TO=71
 
 At 120 beats a minute one stride of the elephant (four footfalls) lasts one bar of the music, 2.0 s.
@@ -11,7 +12,7 @@ if __name__ == '__main__' and len(sys.argv) < 4: sys.exit(__doc__)
 SR, FPS = 44100, 24
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); SOUNDS = os.environ.get('SOUNDS', os.path.join(ROOT, 'assets', 'sound'))
 MUSIC = os.path.join(ROOT, 'assets', 'music', 'intro.mp3')
-AT = {'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}              # where in the piece each shot begins
+AT = {'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}; LONG = {'horses': 96, 'elephant': 96, 'flag': 96, 'title': 120}              # where in the piece each shot begins
 
 
 def read(f, a=0., n=None):
@@ -39,20 +40,48 @@ def flaps(rec, seed=1):
     return x
 
 
-def track(out, what, dur, t0):
-    m = np.zeros((int(dur * SR), 2)); g = np.random.RandomState(3); music = read(MUSIC, AT[what] + t0, dur + .1)[:len(m)]; m[:len(music)] += music * .92; ref = 20 * math.log10(math.sqrt(float((music ** 2).mean())) + 1e-9); s = np.zeros_like(m); wd = os.path.join(SOUNDS, 'wind_1.mp3'); wd = read(wd)[:, :] if os.path.exists(wd) else band(g.normal(size=(len(m) + SR, 2)), 100, 700)
-    add(s, level(np.tile(wd, (int(dur * SR / len(wd)) + 2, 1)), ref - 17), 0)
-    if what in ('elephant', 'shot1'):
-        k = 0
-        while k * .5 < dur + t0: add(s, level(step(g, g.uniform(.85, 1.1)), ref - (5 if k % 2 else 7)), k * .5 - t0 + .01, .25 * (-1) ** (k // 2)); k += 1
-        for t in np.arange(.2, dur + t0, 1.0): c = band(read(os.path.join(SOUNDS, 'creak_1.mp3')), 200, 2500); add(s, level(c[:int(.7 * SR)] * np.hanning(int(.7 * SR) if len(c) > .7 * SR else len(c))[:, None], ref - 19), t - t0, .15)
-    if what == 'elephant': r = read(os.path.join(SOUNDS, 'elephant_rumble_1.mp3')); add(s, level(r, ref - 10), 1.1 - t0, .2)
-    if what in ('flag', 'shot1'): from opening_film import unpack; r = unpack('flag')['cloth']; x = flaps(r)[int(t0 * SR):]; add(s, level(x, ref - 6), 0, .1)
-    m += s; n = len(m); f = int(.04 * SR); m[:f] *= np.linspace(0, 1, f)[:, None]; f = int(.35 * SR); m[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5; return m * min(1., .95 / np.abs(m).max())
+def hoof(g, big=1.):
+    """A hoof on dry ground: a short hard knock, a hollow push, a little gravel."""
+    t = np.arange(int(.22 * SR)) / SR; f = g.uniform(78, 96) + 60 * np.exp(-t * 60); n = g.normal(size=len(t)); return big * (.75 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 34) + .55 * band(n, 280, 1500) * np.exp(-t * 60) + .12 * band(g.normal(size=len(t)), 1800, 6500) * np.exp(-t * 24)) * np.minimum(t / .003, 1)
+
+
+def effects(what, dur, t0, ref):
+    """What is heard of one shot, without the music: every sound belongs to something seen."""
+    s = np.zeros((int(dur * SR), 2)); g = np.random.RandomState(3); snd = lambda n: read(os.path.join(SOUNDS, n)); at = lambda x, t, pan=0.: add(s, x, t - t0, pan)
+    try: wd = snd('wind_1.mp3')
+    except subprocess.CalledProcessError: wd = band(g.normal(size=(len(s) + SR, 2)), 100, 700)
+    add(s, level(np.tile(wd, (int(dur * SR / len(wd)) + 2, 1)), ref - (17 if what != 'title' else 21)), 0)
+    if what == 'elephant':
+        for k in range(int((dur + t0) / .5) + 1): at(level(step(g, g.uniform(.85, 1.1)), ref - (5 if k % 2 else 7)), k * .5 + .01, .25 * (-1) ** (k // 2))
+        for t in np.arange(.2, dur + t0, 1.0): c = band(snd('creak_1.mp3'), 200, 2500)[:int(.7 * SR)]; at(level(c * np.hanning(len(c))[:, None], ref - 19), t, .15)
+        at(level(snd('elephant_rumble_1.mp3'), ref - 10), 1.1, .2)
+    if what == 'horses':
+        from opening_film import HORSES; import opening_horse as HO
+        for i, (sd, x, y, t1, _) in enumerate(HORSES):
+            r = np.random.RandomState(900 + sd); T = .5 * (1 + .012 * ((i * 5) % 4) * (i > 0)); gt = HO.Canter(T, 2.30, -t1, x, y, r.choice(['L', 'R']), seed=sd); far = math.hypot(x, y + 8.6) / 8.6
+            for leg, u in gt.land.items():
+                for m in range(-1, int((dur + t0) / T) + 3): at(level(hoof(g, 1.), ref - 8 - 20 * math.log10(far) - (0 if leg[0] == 'F' else 2) + g.uniform(-1.5, 1.5)), gt.t0 + (m + u) * T, float(np.clip(x / 12, -.6, .6)))
+        for t in np.arange(.1, dur + t0, .5): n = np.arange(int(.10 * SR)) / SR; at(level(band(g.normal(size=len(n)), 2500, 7500) * np.exp(-n * 45), ref - 25), t, .1)      # bits and buckles
+    if what == 'flag': from opening_film import unpack; at(level(flaps(unpack('flag')['cloth']), ref - 6), 0, .1)
+    if what == 'title': n = np.arange(int(3.2 * SR)) / SR; at(level(band(g.normal(size=(len(n), 2)), 500, 4200) * (np.sin(np.pi * np.clip(n / 3.2, 0, 1)) ** 2)[:, None], ref - 19), 0.)      # sand in the wind
+    f = int(.03 * SR); s[:f] *= np.linspace(0, 1, f)[:, None]; s[-f:] *= np.linspace(1, 0, f)[:, None]; return s
+
+
+def track(shots):
+    """shots: (name, seconds, first second within the shot), one after the other."""
+    dur = sum(d for _, d, _ in shots); a = AT[shots[0][0]] + shots[0][2]; m = np.zeros((int(round(dur * SR)), 2)); music = read(MUSIC, a, dur + .1)[:len(m)]; m[:len(music)] += music * .92; ref = 20 * math.log10(math.sqrt(float((music ** 2).mean())) + 1e-9); t = 0.
+    for w, d, t0 in shots: add(m, effects(w, d, t0, ref), t); t += d
+    f = int(.04 * SR); m[:f] *= np.linspace(0, 1, f)[:, None]; f = int(.35 * SR)
+    if a + dur < 44.9: m[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
+    return m * min(1., .95 / np.abs(m).max())
 
 
 if __name__ == '__main__':
-    out, what, film = os.path.abspath(sys.argv[1]), sys.argv[2], os.path.abspath(sys.argv[3]); d = os.path.join(out, what); fs = sorted(f for f in os.listdir(d) if f.endswith('.png') and len(f) == 8); a = int(os.environ.get('FROM', fs[0][:4])); z = int(os.environ.get('TO', fs[-1][:4])); gone = [k for k in range(a, z + 1) if '%04d.png' % k not in fs]
-    if gone: sys.exit('pictures missing: %s' % gone)
-    dur = (z - a + 1) / FPS; x = track(out, what, dur, a / FPS); w = os.path.join(out, what + '.f32'); x.astype(np.float32).tofile(w)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-start_number', str(a), '-i', os.path.join(d, '%04d.png'), '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w, '-frames:v', str(z - a + 1), '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '16'), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', film], check=True); os.remove(w); print(film, dur, 's', os.path.getsize(film) // 1000, 'kB')
+    outs, names, film = [os.path.abspath(o) for o in sys.argv[1].split(',')], sys.argv[2].split(','), os.path.abspath(sys.argv[3]); shots, L, gone, size = [], [], [], os.environ.get('SIZE', '1920:1080')
+    for w in names:
+        d = next((os.path.join(o, w) for o in outs if os.path.isdir(os.path.join(o, w))), None)
+        if not d: sys.exit('no pictures of ' + w)
+        fs = sorted(f for f in os.listdir(d) if f.endswith('.png') and len(f) == 8); one = len(names) == 1; a = int(os.environ.get('FROM', fs[0][:4])) if one else 0; z = int(os.environ.get('TO', fs[-1][:4])) if one else LONG[w] - 1; gone += [w + '/%04d' % k for k in range(a, z + 1) if '%04d.png' % k not in fs]; shots.append((w, (z - a + 1) / FPS, a / FPS)); L += ['-framerate', str(FPS), '-start_number', str(a), '-t', '%.5f' % ((z - a + 1) / FPS), '-i', os.path.join(d, '%04d.png')]
+    if gone: sys.exit('pictures missing: %s' % ' '.join(gone))
+    x = track(shots); w = film + '.f32'; x.astype(np.float32).tofile(w); n = len(shots); flt = ''.join('[%d:v]scale=%s:flags=lanczos,setsar=1,format=yuv444p[v%d];' % (i, size, i) for i in range(n)) + ''.join('[v%d]' % i for i in range(n)) + 'concat=n=%d:v=1:a=0,format=yuv420p[v]' % n
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *L, '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w, '-filter_complex', flt, '-map', '[v]', '-map', '%d:a' % n, '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '16'), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', film], check=True); os.remove(w); print(film, round(len(x) / SR, 2), 's', os.path.getsize(film) // 1000, 'kB')

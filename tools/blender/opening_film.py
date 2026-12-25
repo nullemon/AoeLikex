@@ -171,7 +171,7 @@ def brow_art(path, d=1100, seed=9):
 
 def ear_mat():
     """Thin skin: the sun shines through its edge, veins and torn places show."""
-    n = Mat('ear'); r = n.attr('rest'); e = n.attr('edge', False); fine = n.noise(r, 14., 5, .62); b = n.cracks(n.v('ADD', r, n.v('SCALE', n.noise(r, 9., 2, out=1), .05)), 34.); base = n.mix(n.map(fine, .35, .7), '#554a42', '#76695e'); base = n.mix(n.f('MULTIPLY', n.map(e, .45, 1.), n.map(n.noise(r, 11., 5, .7), .44, .62, 0, .8)), base, '#a98577'); base = n.v('SCALE', base, n.map(b, 0, .10, .65, 1)); vn = n.v('MULTIPLY', n.v('ADD', n.attr('sheet'), n.v('SCALE', n.noise(r, 7., 3, out=1), .16)), (9., 2.2, 1.)); ve = n.map(n.f('ABSOLUTE', n.f('SUBTRACT', n.noise(vn, 1.5, 2, .5), .5)), 0, .055, 1, 0, 'SMOOTHSTEP'); ve = n.f('MULTIPLY', ve, n.map(e, .05, .9, 1., .25)); fre = n.f('MULTIPLY', n.map(e, .30, .85), n.map(n.noise(r, 38., 4, .62), .50, .62)); base = n.mix(n.f('MULTIPLY', fre, .50), base, '#c0958a'); bump = n.bump(n.f('ADD', n.f('MULTIPLY', ve, .006), n.f('ADD', n.f('MULTIPLY', n.map(b, 0, .12), .003), n.f('MULTIPLY', fine, .010))), 1., .8)
+    n = Mat('ear'); r = n.attr('rest'); e = n.attr('edge', False); fine = n.noise(r, 14., 5, .62); b = n.cracks(n.v('ADD', r, n.v('SCALE', n.noise(r, 9., 2, out=1), .05)), 34.); base = n.mix(n.map(fine, .35, .7), '#675a50', '#8b7c6f'); base = n.mix(n.f('MULTIPLY', n.map(e, .45, 1.), n.map(n.noise(r, 11., 5, .7), .44, .62, 0, .8)), base, '#a98577'); base = n.v('SCALE', base, n.map(b, 0, .10, .65, 1)); vn = n.v('MULTIPLY', n.v('ADD', n.attr('sheet'), n.v('SCALE', n.noise(r, 7., 3, out=1), .16)), (9., 2.2, 1.)); ve = n.map(n.f('ABSOLUTE', n.f('SUBTRACT', n.noise(vn, 1.5, 2, .5), .5)), 0, .055, 1, 0, 'SMOOTHSTEP'); ve = n.f('MULTIPLY', ve, n.map(e, .05, .9, 1., .25)); fre = n.f('MULTIPLY', n.map(e, .30, .85), n.map(n.noise(r, 38., 4, .62), .50, .62)); base = n.mix(n.f('MULTIPLY', fre, .50), base, '#c0958a'); bump = n.bump(n.f('ADD', n.f('MULTIPLY', ve, .006), n.f('ADD', n.f('MULTIPLY', n.map(b, 0, .12), .003), n.f('MULTIPLY', fine, .010))), 1., .8)
     p = n.set(Base_Color=base, Roughness=.7, Normal=bump, Specular_IOR_Level=.3); t = n.node('BsdfTranslucent', n.mix(ve, '#c0603c', '#6a2416'), bump); m = n.N.new('ShaderNodeMixShader'); n.put(n.map(e, 0, 1, .26, .62), m.inputs[0]); n.L.new(n.b.outputs[0], m.inputs[1]); n.L.new(t, m.inputs[2]); n.L.new(m.outputs[0], n.o.inputs[0]); return p
 
 
@@ -212,7 +212,7 @@ def rug_art(path, w=1.60, h=3.75, d=900, seed=5):
             p = at(m + L / n / 2, .047); blob(*p, .0085, '#d4a857', .78, 1)
             p = at(m, .047); blob(*p, .0085, '#d4a857', .78, 1)
     run(w, lambda s, a: (s, a)); run(w, lambda s, a: (s, h - a)); run(h, lambda s, a: (a, s)); run(h, lambda s, a: (w - a, s))
-    for x, y, a, b in ((.52, .62, .12, .09), (1.12, 3.05, .10, .13), (.90, .95, .07, .07), (.40, 2.98, .09, .08)):      # patches
+    for x, y, a, b in ():      # patches: none, the owner of so fine an animal has it kept whole
         t = g.uniform(-.15, .15); P = [(x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t)) for u, v in ((-a, -b), (a, -b * .9), (a * .95, b), (-a * .97, b * .95))]; D.polygon([q(*p) for p in P], fill=g.choice(('#7f2c1e', '#5b1d1a', '#6b4a2c')))
         for (x0, y0), (x1, y1) in zip(P, P[1:] + P[:1]):
             m = int(math.hypot(x1 - x0, y1 - y0) / .018)
@@ -695,7 +695,7 @@ def rider_flags():
 def draw_horses(frames):
     """Riders at a canter, the camera rides beside them."""
     import bpy, time, tempfile, opening_army as OA, opening_land as LA
-    tmp = tempfile.mkdtemp(); sun = (64., 10.); K = unpack('horses'); s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, 10, True, 1.6; cam.data.lens = 58; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; M = LA.stuffs(); R_ = riders(K); T = [LA.Troupe(r, M, 'rider') for r in R_]; v = R_[0].gait.v; fl = []
+    tmp = tempfile.mkdtemp(); sun = (64., 10.); K = unpack('horses'); s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, 10, True, 1.6; s.render.motion_blur_shutter = .32; cam.data.lens = 58; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; M = LA.stuffs(); R_ = riders(K); T = [LA.Troupe(r, M, 'rider') for r in R_]; v = R_[0].gait.v; fl = []
     for i, (_, _, _, _, f) in enumerate(HORSES):
         if f is not None: q = K['flag%d' % i].astype(float); fl.append((R_[i], Mover(flat_mesh('riderflag', q[0], OC.grid_faces(33, 21), LA.flag_plain('riderflag%d' % i, LA.FLAGS[f][3]))), q))
     ground(-14, 34, -10, 14, .06); g = np.random.RandomState(6); spots = []
@@ -719,16 +719,16 @@ def draw_horses(frames):
 def draw_title(frames):
     """The carved wall: a cloud's shadow leaves it, the morning sun runs over the relief, dust drifts by, the camera comes to rest."""
     import bpy, time, tempfile, opening_wall as WA
-    tmp = tempfile.mkdtemp(); s, cam = scene(sun=(212., 34.), exposure=float(os.environ.get('EXPOSURE', -.35)), power=9.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, True, 1.6; sun = bpy.data.objects['sun']; sun.data.angle = R(1.6)
+    tmp = tempfile.mkdtemp(); s, cam = scene(sun=(212., 34.), exposure=float(os.environ.get('EXPOSURE', -.35)), power=9.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, True, 1.6; sun = bpy.data.objects['sun']; sun.data.angle = R(1.6); sun.data.color = (1, .79, .52)
     h, c = WA.heights(); ny, nx = h.shape; u = WA.W / 100 / nx; yy, xx = np.mgrid[0:ny, 0:nx]; V = np.stack([(xx + .5) * u - WA.W / 200, -h * 1.15, (ny - yy - .5) * u], -1).reshape(-1, 3); i = np.arange(ny * nx).reshape(ny, nx); F = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4)
     m = Mat('stone'); r = m.attr('rest'); g_ = m.noise(r, 90., 4, .6); flat_mesh('wall', V, F, m.set(Base_Color=m.attr('col'), Roughness=.86, Specular_IOR_Level=.22, Normal=m.bump(g_, .35, .004)), {'rest': V}, {'col': c.reshape(-1, 3)}); del V, F, xx, yy, h, c
     # the edge of the shadow: as uneven as the edge of a cloud
     g = np.random.RandomState(4); v = np.linspace(-9, 9, 240); e = sum(a * np.sin(f * v + p) for a, f, p in ((.35, .7, 1), (.20, 1.9, 2), (.10, 4.3, 5), (.05, 9.7, 3))); curtain = flat_mesh('shade', np.r_[np.stack([e, v, 0 * v], 1), np.stack([0 * v + 40, v, 0 * v], 1)], [(k, k + 240, k + 241, k + 1) for k in range(239)], Mat('shade').m); curtain.visible_camera = False
     ease = lambda t, a, b: (lambda q: q * q * q * (q * (6 * q - 15) + 10))(min(1, max(0, (t - a) / (b - a))))
     def light(t):
-        q = ease(t, -.6, 3.4); az, el = R(190 + 34 * q), R(24 + 12 * q); d = V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)); x = np.cross((0, 0, 1), d); x /= np.linalg.norm(x); x = x if x[0] > 0 else -x; y = np.cross(d, x); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x, y, d, V3(-4.6 + 10.5 * ease(t, -.75, 2.5), 0, 2.0) + 30 * d; return look(d, (0, 0, 0)), M
-    def eye(t): q = ease(t, -2.6, 3.5); return look(V3(-.22 * (1 - q), -10.6 + .75 * q, 1.86 + .13 * q) + by_hand(t, 21, .012) * (1 - ease(t, 1.5, 3.5)), V3(-.08 * (1 - q), 0, 2.025))
-    wind = OC.Wind((1.9, .05, .42), .5, 9); P = [(g.uniform(-3.5, 1.6), g.uniform(-6.5, 1.5), g.uniform(-2.2, -.5), g.uniform(.5, 1.2), 1.4) for _ in range(46)]; du = Dust(P, wind, ((-5.5, -3.4, -.3), (5.5, .1, 4.6)), cell=.07, seed=12, grains=420, dens=.34, grow=1.7, tint='#d8b48c'); cam.data.lens = 52.5; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 9.8
+        q = ease(t, -.6, 3.5); az, el = R(190 + 34 * q), R(24 + 12 * q); d = V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)); x = np.cross((0, 0, 1), d); x /= np.linalg.norm(x); x = x if x[0] > 0 else -x; y = np.cross(d, x); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x, y, d, V3(-5.0 + 12.4 * ease(t, -.9, 3.3), 0, 2.25) + 30 * d; return look(d, (0, 0, 0)), M
+    def eye(t): q = ease(t, -2.6, 3.5); return look(V3(-.20 * (1 - q), -11.25 + .65 * q, 2.10 + .13 * q) + by_hand(t, 21, .012) * (1 - ease(t, 1.5, 3.5)), V3(-.07 * (1 - q), 0, 2.255))
+    wind = OC.Wind((1.9, .05, .42), .5, 9); P = [(g.uniform(-3.5, 1.6), g.uniform(-6.5, 1.5), g.uniform(-2.2, -.5), g.uniform(.5, 1.2), 1.4) for _ in range(46)]; du = Dust(P, wind, ((-5.5, -3.4, -.3), (5.5, .1, 4.6)), cell=.07, seed=12, grains=420, dens=.42, grow=1.7, tint='#d8b48c'); cam.data.lens = 52.5; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 10.6
     # single grains that catch the sun
     n = 420; Q = np.stack([g.uniform(-5.5, 4.5, n), -g.uniform(.25, 6.5, n) ** 1., g.uniform(-.4, 4.4, n)], 1); sp = g.uniform(.10, .55, n); ph = g.uniform(0, 6.28, (n, 3)); rad = .0022 * g.gamma(4., .25, n)[:, None, None]; O = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float); OF = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
     def motes(t): x = Q + sp[:, None] * t * [1, .04, .16] * (.35 + .65 * math.exp(-max(t, 0) / 3.)) + .10 * np.sin(ph + t * V3(.9, .7, 1.1)); return (x[:, None] + O * rad).reshape(-1, 3)
@@ -777,4 +777,7 @@ def draw(what, frames):
 if __name__ == '__main__':
     os.makedirs(CAST, exist_ok=True); what = sys.argv[3]
     if sys.argv[1] == 'move': move_(what)
-    else: a, _, z = sys.argv[4].partition('-'); draw(what, range(int(a), int(z or a) + 1, int(os.environ.get('STEP', 1))))
+    else:      # pictures: 12, 0-5 or 26,27,90-96
+        L = []
+        for q in sys.argv[4].split(','): a, _, z = q.partition('-'); L += range(int(a), int(z or a) + 1, int(os.environ.get('STEP', 1)))
+        draw(what, L)

@@ -10,11 +10,11 @@ if __name__ == '__main__' and len(sys.argv) < 2: sys.exit(__doc__)
 from frieze import *
 import carve as CV
 
-W, H = 720, 405           # px of the bench; the picture shows a little less than all of it
-FOOT = 261                # the frieze begins here
+W, H = 800, 450           # px of the bench; the picture shows a little less than all of it
+FOOT = 269                # the frieze begins here
 
 
-def letters_(w, words='Age of India', wide=566, mid=145.):
+def letters_(w, words='Age of India', wide=582, mid=156.):
     """The large letters: raised, two faces meeting in a ridge along the middle of every stroke, a groove all round, a thin red line inside the edge."""
     keep = sys.argv; sys.argv = ['', '/tmp', '-']; import letters; sys.argv = keep          # letters.py looks at the command line
     from shapely import affinity, contains_xy
@@ -34,27 +34,27 @@ def band(w, y, h, up=1):
 
 
 def frieze_():
-    f = bare(W, 144); mid = W / 2; B = lambda n, x, dy=-3, k=.98, **kw: stand(f, n, x, dy, -7, k, 1.8, back=True, **kw); T = lambda n, x, k=1., **kw: stand(f, n, x, -4, -6, k, 2., **kw)
-    for n, x, k in (('tree1', 268, .92), ('palm', 222, 1.), ('tree0', 128, 1.), ('tree1', 30, .96), ('tree0', 455, .92), ('palm', 502, 1.), ('tree1', 594, 1.), ('tree0', 694, .96)): T(n, x, k)
-    ground(f, W, 144, GY); garland(f, W); B('spear', 236, seed=1); B('archer', 172, seed=2); B('swords', 72, 0, .78, seed=1); B('spear', 486, seed=2, flip=True); B('swords', 552, 0, .78, seed=0, flip=True); B('archer', 648, seed=1, flip=True)
-    stand(f, 'gate', mid, -1, -2); L = lambda n, x, dy=0, z=0, k=1., **kw: stand(f, n, x, dy, z, k, **kw); R_ = lambda n, x, dy=0, z=0, k=1., **kw: stand(f, n, W - x, dy, z, k, flip=True, **kw)
-    L('bearer', 276, 1, seed=0); L('drummer', 238, 1); L('lance', 172, 1); L('war', 78, 0); L('horn', 30, 2, 0, 1.02, seed=0)
-    R_('bearer', 276, 2, 0, .97, seed=1); R_('cymbals', 238, 2); R_('banner', 172, -1, -1); R_('royal', 78, 0); R_('shield', 28, 2, seed=0); return f
+    f = bare(W, 144); mid = W / 2; o = mid - 360; B = lambda n, x, dy=-3, k=.98, **kw: stand(f, n, x, dy, -7, k, 1.8, back=True, **kw); T = lambda n, x, k=1., **kw: stand(f, n, x, -4, -6, k, 2., **kw)
+    for n, x, k in (('tree1', 268, .92), ('palm', 222, 1.), ('tree0', 128, 1.), ('tree1', 30, .96), ('tree0', 455, .92), ('palm', 502, 1.), ('tree1', 594, 1.), ('tree0', 694, .96)): T(n, o + x, k)
+    ground(f, W, 144, GY); garland(f, W); B('spear', o + 236, seed=1); B('archer', o + 172, seed=2); B('swords', o + 72, 0, .78, seed=1); B('spear', o + 486, seed=2, flip=True); B('swords', o + 552, 0, .78, seed=0, flip=True); B('archer', o + 648, seed=1, flip=True)
+    stand(f, 'gate', mid, -1, -2); L = lambda n, x, dy=0, z=0, k=1., **kw: stand(f, n, o + x, dy, z, k, **kw); R_ = lambda n, x, dy=0, z=0, k=1., **kw: stand(f, n, W - o - x, dy, z, k, flip=True, **kw)
+    L('bearer', 276, 1, seed=0); L('drummer', 238, 1); L('lance', 172, 1); L('war', 78, 0); L('horn', 30, 2, 0, 1.02, seed=0); L('standard', -16, 0)
+    R_('bearer', 276, 2, 0, .97, seed=1); R_('cymbals', 238, 2); R_('banner', 172, -1, -1); R_('royal', 78, 0); R_('shield', 28, 2, seed=0); R_('flute', -14, 2); return f
 
 
 def wall():
     w = bare(W, H); K = CV.K; xx = np.arange(w.nx)[None] / K; yy = np.arange(w.ny)[:, None] / K; w.H[:] = -9 + .5 * np.sin(xx / 47) + .4 * np.sin(yy / 31 + xx / 83)
-    band(w, 22, 13); c = Cut(W, 60, 0, 0, 1.); g = bare(W, 60); garland(g, W, 60.); q = slice(int(40 * K), int(100 * K)); m = g.M[:int(60 * K)] | (g.P[:int(60 * K)] == INK); w.H[q][m] = g.H[:int(60 * K)][m]; w.P[q][m] = g.P[:int(60 * K)][m]; w.M[q] |= g.M[:int(60 * K)]
+    band(w, 30, 13); g = bare(W, 60); garland(g, W, 60.); q = slice(int(48 * K), int(108 * K)); m = g.M[:int(60 * K)] | (g.P[:int(60 * K)] == INK); w.H[q][m] = g.H[:int(60 * K)][m]; w.P[q][m] = g.P[:int(60 * K)][m]; w.M[q] |= g.M[:int(60 * K)]
     letters_(w)
     for sx in (-1, 1):          # a lotus at each end of the name
-        c = Cut(80, 80, 40, 40, 1.); c.lay(c.shape(('disc', 0, 0, 23)), COL, 3, 3); c.dots([(20.2 * math.cos(a), 20.2 * math.sin(a)) for a in np.linspace(0, 6.283, 24, endpoint=False)], 1.25, 3.4, PALE, closed=True, ink=.6); c.flower(0, 0, 17.5, 8, PALE, COL, ink=.9); put(w, c, W / 2 + sx * 318, 148, -2)
+        c = Cut(80, 80, 40, 40, 1.); c.lay(c.shape(('disc', 0, 0, 23)), COL, 3, 3); c.dots([(20.2 * math.cos(a), 20.2 * math.sin(a)) for a in np.linspace(0, 6.283, 24, endpoint=False)], 1.25, 3.4, PALE, closed=True, ink=.6); c.flower(0, 0, 17.5, 8, PALE, COL, ink=.9); put(w, c, W / 2 + sx * 328, 159, -2)
     band(w, FOOT - 19, 13); f = frieze_(); y = int(FOOT * K); w.H[y:y + f.ny], w.P[y:y + f.ny], w.M[y:y + f.ny] = f.H, f.P, f.M; r = w.ny - y - f.ny
-    if r > 0: w.H[-r:], w.P[-r:] = f.H[-1:], COL
-    return w
+    if r > 0: w.H[-r:], w.P[-r:] = -4, GROUND_
+    band(w, FOOT + 149, 13); return w
 
 
 def heights():
-    """Metres (the wall is 7.2 m wide) and linear colours, ready for the light."""
+    """Metres (the wall is 8 m wide) and linear colours, ready for the light."""
     w = wall(); g = CV.weather(w.H); c = CV.colours(np.clip(w.H, -22, 60), w.P, 4).astype(np.float32); return g.astype(np.float32) / 100, c
 
 
