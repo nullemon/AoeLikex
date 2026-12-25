@@ -154,3 +154,4 @@ W=1200 H=860 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/
 mkdir -p render-out/khandait/draft && python3 tools/blender/soldiers.py render-out/khandait/draft khandait:1:test && python3 tools/blender/soldiers.py render-out/khandait/draft khandait:7:test && python3 tools/blender/soldiers.py render-out/khandait/draft look:khandait
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:1
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:7
+mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:2
