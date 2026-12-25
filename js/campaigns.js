@@ -30,6 +30,12 @@ export const CAMPAIGNS = [
     { id: 'tarain', title: 'First Tarain', place: 'Haryana', year: '1191 CE' },
     { id: 'tarain2', title: 'Second Tarain', place: 'Haryana', year: '1192 CE' },
   ] },
+  { id: 'hammir', legend: 'Hammira', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:rajput', chapters: [
+    { id: 'ranthambore', title: 'The First Siege', place: 'Rajasthan', year: 'spring 1291' },
+    { id: 'hinduvat', title: 'The Guests', place: 'Rajasthan', year: 'about 1300' },
+    { id: 'stone', title: 'The Stone', place: 'Rajasthan', year: '1300 to 1301' },
+    { id: 'lastgate', title: 'The Last Gate', place: 'Rajasthan', year: 'July 1301' },
+  ] },
   { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'chittor', title: 'Chittor', place: 'Rajasthan', year: 'winter 1567', part: 'The Pass' },
     { id: 'haldighati', title: 'Haldighati', place: 'Rajasthan', year: '18 June 1576' },
