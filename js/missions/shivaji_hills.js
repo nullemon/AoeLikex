@@ -1,7 +1,7 @@
 // Shivaji, chapters 1 and 3: Purandar (1648) and Kolhapur (1659). Facts and sources: docs/campaigns.md, section 6.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
-import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter, tough } from './shivaji_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, march, quarter, tough } from './shivaji_land.js';
 import hill from '../lands/purandar.js';
 import plain from '../lands/kolhapur.js';
 
@@ -14,7 +14,7 @@ const FULL = { easy: 1, standard: 1.25, hard: 1.12 }; // how full the attacks ar
 export const purandar = {
   HEAPS, // for the practice players
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
-  land: hill.with({ woods: 'hills', starts: [M.Gate, M.Camp], soil: [1.06, 0.9, 0.78], keep: (x, y) => Math.hypot(x - M.Fort[0], y - M.Fort[1]) < 13 || HEAPS.some((h) => Math.hypot(x + O - h.bend.x, y + O - h.bend.y) < 5) }),
+  land: hill.with({ sights: [['well', 61.5, 89.4], ['haystack', 66.4, 84.5], ['haystack', 47.4, 80.5], ['neem_1', 65.5, 88.5], ['mango_2', 47.4, 85.5], ['tuft1', 53.4, 88.4], ['tuft2', 63.5, 87.5], ['flowerA', 50.5, 80.4], ['shrub', 56.5, 89.4]], woods: 'hills', starts: [M.Gate, M.Camp], soil: [1.06, 0.9, 0.78], keep: (x, y) => Math.hypot(x - M.Fort[0], y - M.Fort[1]) < 13 || HEAPS.some((h) => Math.hypot(x + O - h.bend.x, y + O - h.bend.y) < 5) }),
   story: 'You are <b>Shivaji Maharaj</b>. You are about eighteen, and you hold forts that belong to the Sultan of Bijapur. Now your father sits in the Sultan’s prison, and an army climbs towards you at Purandar. You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends, and above each lies a heap of stones. Do not go down to meet them. Let them come up tired.',
   hint: 'Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.',
 
@@ -28,6 +28,7 @@ export const purandar = {
     for (const u of put(g, 'shivaji', 0, HEAPS[2].bend.x - 3, HEAPS[2].bend.y + 1)) u.hp = u.maxHp = 940; // he fights in the front row here, and there up to eight reach him at once
     put(g, 'mavala', 0, HEAPS[2].bend.x - 4, HEAPS[2].bend.y + 2, 26, 6); put(g, 'archer', 0, HEAPS[2].bend.x - 5, HEAPS[2].bend.y + 1, 8, 2);
     HEAPS.forEach((h) => put(g, 'mavala', 0, h.at.x, h.at.y + 1, 1)); mapped(g);
+    hillstone(g); homes(g, [['cistern', 49, 87], ['storehouse', 62, 81], ['house', 48, 82], ['house', 51, 80], ['house', 61, 85]]);
   },
 
   judge(g) {
@@ -84,7 +85,7 @@ export const purandar = {
   },
   risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), g.task.held > 0 && { text: `They hold the fort ${Math.floor(g.task.held)} of 20`, bad: true }, atLeast(soldiers(g, 0).length, 4, true)],
 
-  truth: '<b>What happened at Purandar in 1648:</b> while Chhatrapati Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. That much is recorded. How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How Shivaji Maharaj had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.',
+  truth: '<b>What happened at Purandar in 1648:</b> while Chhatrapati Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. So the poet of his own court tells it. How the fight went, hour by hour, is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How the Maharaj had got Purandar is less fine: one story says that three brothers who kept the fort were quarrelling, and that he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.',
   ending(g) {
     if (g.over === 'victory') return ['The hill is yours', `Their camp is empty. ${g.stats[0].lost} of your men are dead. The others are carrying new stones up the hill.`];
     return { fort: ['Purandar is lost', 'Bijapur’s flag goes up over the gate. You slip away over the rocks with those who can still walk.'], spent: ['The path is open', 'Too few of your men are left to close it.'] }[g.task.end] || ['Shivaji Maharaj is struck down', 'His men carry him away over the rocks. Without him nobody holds the path.'];
@@ -179,7 +180,7 @@ export const kolhapur = {
   },
   risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivajirides')[0]), atLeast(soldiers(g, 0).length, Math.ceil(g.task.n * 0.34))],
 
-  truth: '<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on his, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.',
+  truth: '<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on his, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either, and one historian puts the battle a month later. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.',
   ending(g) {
     if (g.over === 'victory') return ['The plain is empty', `The enemy rides away to Miraj. ${g.stats[0].lost} of your riders are dead. The others ask where you will ride next.`];
     return g.task.end === 'spent' ? ['Too few horses', 'More than half of your riders are gone. You lead the others back to the hills before the elephants reach them.'] : ['Shivaji Maharaj is struck down', 'His riders lift him onto a horse and break out towards Panhala. The field belongs to Bijapur.'];

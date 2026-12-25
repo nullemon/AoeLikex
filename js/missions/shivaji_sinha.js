@@ -2,7 +2,7 @@
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hunt, station, alive, atLeast, until } from './kit.js';
 import { UNITS } from '../data.js';
 import { many, far, know, mapped, ping, calm, near } from './pratap_land.js';
-import { begin, tiles, tough } from './shivaji_land.js';
+import { begin, tiles, hillstone, homes, tough } from './shivaji_land.js';
 import rock from '../lands/sinhagad.js';
 
 const FOOT = tiles([44, 78]), TOP = tiles([47, 65]), GATE = tiles([69, 41.5]), INSIDE = tiles([69, 44.5]), HALL = tiles([57, 57]), WAIT = tiles(rock.marks.Suryaji);
@@ -19,10 +19,10 @@ const lit = (g, u) => g.ents.some((e) => e.lit && !e.dead && far(u, e) < 3.4) ||
 export const sinhagad = {
   places: { FOOT, TOP, INSIDE, HALL, GATE }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
-  land: rock.with({ woods: 'hills', starts: [rock.marks.Ropes, rock.marks.Fort], soil: [1.06, 0.88, 0.76], keep: () => true }),
-  story: 'You are <b>Tanaji Malusare</b>, a companion of the king since your young days. The treaty of 1665 cost him 23 forts. Now he wants them back, and Kondhana above Pune is one of the strongest. Bare rock stands around it like a second wall. Inside commands <b>Uday Bhan</b>, a Rajput, with many more men than you. You will go up by rope in the dark. Your brother <b>Suryaji</b> waits below the gate with the rest. Reach the gate and let him in.',
+  land: rock.with({ sights: [['well', 63.5, 57.5], ['haystack', 51.5, 63.5], ['haystack', 61.4, 71.5], ['neem_1', 62.5, 62.4], ['mango_2', 75.5, 53.6], ['peepal_2', 58.5, 64.5], ['tuft1', 65.4, 55.5], ['tuft2', 70.5, 60.5], ['shrub', 54.5, 53.5]], woods: 'hills', starts: [rock.marks.Ropes, rock.marks.Fort], soil: [1.06, 0.88, 0.76], keep: () => true }),
+  story: 'You are <b>Tanaji Malusare</b>, a companion of Shivaji Maharaj since your young days. The treaty of 1665 cost him 23 forts. Now he wants them back, and Kondhana above Pune is one of the strongest. Bare rock stands around it like a second wall. Inside commands <b>Uday Bhan</b>, a Rajput, with many more men than you. You will go up by rope in the dark. Your brother <b>Suryaji</b> waits below the gate with the rest. Reach the gate and let him in.',
   hint: 'Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji.',
-  truth: '<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji’s brother Suryaji rallied the men, and the gate was opened. The oldest Maratha chronicle reports 1,200 dead in the garrison. In it Chhatrapati Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.',
+  truth: '<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji Malusare’s brother Suryaji gathered the men again, and the gate was opened. The oldest Maratha chronicle says that 1,200 men of the fort died. In it Chhatrapati Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is often said to honour him, but it is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.',
 
   setup(g) {
     begin(g, { up: 0, rope: 0, snap: 0, seen: 0, loud: 0, open: 0, said: 0, n: 0, waver: 0 }); know(g, (x, y) => rock.open(x, y) / 2);
@@ -38,6 +38,7 @@ export const sinhagad = {
     put(g, 'tanaji', 0, FOOT.x, FOOT.y - 1); for (const u of put(g, 'mavala', 0, FOOT.x, FOOT.y + 1, 30, 6)) u.band = 1;
     put(g, 'suryaji', 0, WAIT.x, WAIT.y); for (const u of [...put(g, 'mavala', 0, WAIT.x, WAIT.y + 1, 30, 6), ...put(g, 'archer', 0, WAIT.x, WAIT.y - 2, 6, 6)]) u.band = 2;
     g.task.n = soldiers(g, 1).length; mapped(g);
+    hillstone(g); homes(g, [['cistern', 77, 57]], 1);
   },
   night: () => 0.5,
   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],
@@ -64,7 +65,7 @@ export const sinhagad = {
     if (!T.loud) {
       let eye = null; for (const u of high) { const R = lit(g, u) ? 6 : 2.8, w = watch.find((v) => far(u, v) < R); if (w) { eye = w; break; } }
       T.seen = eye ? T.seen + dt : Math.max(0, T.seen - dt * 0.5);
-      if (eye && !T.warned) { T.warned = 1; ping(g, eye); say(g, 'A sentry is looking this way. Out of the light!', true); }
+      if (eye && !T.warned) { T.warned = 1; ping(g, eye); say(g, 'A guard is looking this way. Out of the light!', true); }
       if (foes.some((u) => u.lastHit && g.time - u.lastHit < 2)) T.cry = (T.cry || 0) + dt; if (T.cry > 4) T.seen = 99; // steel is heard far in the night
       if (T.seen > WARY[g.difficulty]) { T.loud = g.time; ping(g, HALL); say(g, 'A guard has seen you! Uday Bhan is calling his men. There is no way back now. To the gate!', true); }
       for (const u of watch) if (u.round !== undefined) { const r = ROUNDS[u.round], p = tiles(r[u.leg]); if (far(u, p) < 1.8) u.leg = (u.leg + 1) % r.length; if (!u.order || u.order.t !== 'move') { const q = tiles(r[u.leg]); g.cmdMove([u], q.x, q.y, false); } } else { if (far(u, u.post) > 2 && !u.order) g.cmdMove([u], u.post.x, u.post.y, false); still(u); }
@@ -117,9 +118,9 @@ export const sinhagad = {
     if (T.snap > 0) out.push({ text: `${T.up} men are up. The rope is broken: ${clock(Math.max(0, T.snap - g.time))}`, bar: 1 - Math.max(0, T.snap - g.time) / KNOT }); 
     if (!T.open) out.push({ text: 'Bring at least three men to the gate, and more than the enemy has there', bar: (T.bar || 0) / OPEN });
     if (!(T.snap > 0) && T.up < 31) (T.open ? late : out).push(`${T.up} men are up on the rock`); // the phone shows the first line only: an order, not a number
-    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A sentry is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan has fallen', `Enemies in the fort: ${foes}. They give up at ${Math.floor(T.n * 0.3)}`);
+    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan has fallen', `Enemies in the fort: ${foes}. They give up at ${Math.floor(T.n * 0.3)}`);
     out.push(...late);
-    if (T.waver) out.push({ text: T.open ? 'Tanaji Malusare’s men want to run: bring Suryaji to them' : 'Tanaji Malusare’s men waver', bar: 1, bad: true });
+    if (T.waver) out.push({ text: T.open ? 'Tanaji Malusare’s men want to run: bring Suryaji to them' : 'Tanaji Malusare’s men are losing courage', bar: 1, bad: true });
     out.push({ text: A ? `Tanaji Malusare${health(A)}` : 'Tanaji Malusare has fallen', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji Malusare${health(B)}` : 'Suryaji has fallen', bar: B ? B.hp / B.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Tanaji Malusare', mine(g, 0, 'tanaji')[0]), alive('Suryaji Malusare', mine(g, 0, 'suryaji')[0]), atLeast(soldiers(g, 0).length, 6, true), until('Morning', DAWN - g.time, true)], // one of the brothers must live

@@ -560,6 +560,12 @@ function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
   const H = space('H', L.length, Float32Array), M = space('M', L.length, Float32Array);
   for (let y = 0; y < lh; y++) for (let n = y * lw + 2, e = n + lw - 4; n < e; n++) M[n] = (L[n - 2] + L[n - 1] + L[n] + L[n + 1] + L[n + 2]) / 5;
   for (let n = lw, e = lw * (lh - 1); n < e; n++) H[n] = (M[n - lw] + M[n] + M[n + lw]) / 3;
+  const W = space('W', L.length, Float32Array), R = 21; // the hill as a whole, for its lit and its dark side: only two points far apart would draw a strip with hard edges beside every step of the rock
+  for (let pass = 0, a = H; pass < 2; pass++, a = W) for (let y = 0; y < lh; y++) {
+    const o = y * lw, at = (x) => o + Math.max(0, Math.min(lw - 1, x)); for (let x = 0; x < lw; x++) M[x] = a[o + x];
+    let sum = 0; for (let x = -R; x <= R; x++) sum += M[at(x) - o];
+    for (let x = 0; x < lw; x++) { W[o + x] = sum / (2 * R + 1); sum += M[at(x + R + 1) - o] - M[at(x - R) - o]; }
+  }
   const { mid, fine } = noise, TW = S.TW, TH = S.TH, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens), wrap = (v, n) => ((v % n) + n) % n, reach = [10, 22, 38, 58], skew = [5, 10, 17, 26]; // how far off a ridge may stand and still throw its shadow here
   const over = (o, n) => H[o >= 0 && o < H.length ? o : n];
   for (let xi = 0; xi < w; xi++) {
@@ -568,11 +574,11 @@ function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
     for (let r = r1; r >= top; r--) {
       const n = r * lw + xi + side, v = L[n], y1 = Math.round((r - v) * dens); if (y1 >= low) continue; // hidden behind what stands before it
       const y2 = Math.min(y9, low === Infinity ? y1 + dens : low); low = y1; if (y2 <= 0) break; if (y1 >= y9) continue;
-      let shade = 0; for (let q = 0; q < 4; q++) { const t = reach[q], o = n - t - skew[q] * lw; if (o >= 0) { const g = H[o] - H[n] - t * 0.80; if (g > 0) shade += g < 6 ? g / 6 : 1; } }
+      let shade = 0; for (let q = 0; q < 4; q++) { const t = reach[q], o = n - t - skew[q] * lw; if (o >= 0) { const g = W[o] - W[n] - t * 0.80; if (g > 0) shade += g < 12 ? g / 12 : 1; } }
       const ya = Math.max(0, y1);
       if (v <= 0.25) { if (shade > 0) for (let y = ya; y < y2; y++) for (let x = xa; x < xe; x++) dim[y * pw + x] = shade * 60; continue; }
-      const sx = (over(n + 2, n) - over(n - 2, n)) / 4, sy = (over(n + 2 * lw, n) - over(n - 2 * lw, n)) / 8, wx = (over(n + 29, n) - over(n - 29, n)) / 58, front = Math.max(0, Math.min(1, -sy / 1.2)); // the slope here, and that of the hill as a whole
-      const crest = r - 10 >= top && r - 10 - L[n - 10 * lw] >= r - v ? 1.20 : 1, my = r + Math.floor(y0);
+      const sx = (over(n + 2, n) - over(n - 2, n)) / 4, sy = (over(n + 2 * lw, n) - over(n - 2 * lw, n)) / 8, wx = (W[Math.min(W.length - 1, n + 22)] - W[Math.max(0, n - 22)]) / 44, front = Math.max(0, Math.min(1, -(W[Math.min(W.length - 1, n + 2 * lw)] - W[Math.max(0, n - 2 * lw)]) / 9.6)); // the slope here, and that of the hill as a whole
+      const crest = r - 10 >= top ? 1 + 0.20 * Math.max(0, Math.min(1, 1.2 - (W[n - 10 * lw] - W[n] + 10) / 5)) : 1, my = r + Math.floor(y0);
       const light = Math.max(0.46, crest * (1 + Math.max(level ? -0.14 : -0.30, Math.min(0.20, sx * 0.40)) * (1 - front * 0.75) + Math.max(-0.32, Math.min(0.24, wx * 0.75)) + Math.min(0.12, v / TOP * 0.16) - front * 0.30 + 0.05) * (1 - shade * 0.07 * (1 - front * 0.7)));
       const base = (1 - 1 / Math.sqrt(1 + sx * sx + sy * sy)) * (level ? 3.4 : 2.6) + (mid[(mx & 255) + ((my * 2) & 255) * NS] - 0.5) * (level ? 0.55 : 0.9) + (level ? 0.02 : v / TOP * 0.45 + 0.03), wall = y2 - y1 > 3 * dens;
       for (let y = ya; y < y2; y++) {

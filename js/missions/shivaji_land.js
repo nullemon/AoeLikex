@@ -1,6 +1,6 @@
 // What the battles of Shivaji have in common: used by shivaji.js and the other files of the campaign.
 import { O, clear } from './kit.js';
-import { spot, far } from './pratap_land.js';
+import { spot, far, calm } from './pratap_land.js';
 
 export const NAMES = ['Marathas', 'Bijapur'], FLAGS = ['maratha', 'bijapur'];
 export const begin = (g, task) => { g.task = task; for (const p of g.players) { p.age = 4; p.popCap = 90; for (const k in p.res) p.res[k] = 0; } };
@@ -17,6 +17,10 @@ export const ramparts = (g, { plan }, owner = 0) => {
   }
   W.forEach(([a, b], k) => { const [c, d] = W[(k + 1) % W.length], n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let q = 0; q < n; q++) { const x = a + Math.round((c - a) * q / n), y = b + Math.round((d - b) * q / n); if (!gap.has(`${x},${y}`) && g.canPlace(owner, 'wall', O + x, O + y, true)) g.addBuilding('wall', owner, O + x, O + y, true); } });
 };
+// The hill forts of the Deccan stand on dark rock and are built of it: walls of dark basalt (style 5, tools/basalt.py; without its pictures the grey stone of the third age), gates of the third age, no red brick.
+export const hillstone = (g) => { for (const e of g.ents) if (e.kind === 'building' && (e.type === 'wall' || e.type.startsWith('gate_'))) e.style = e.type === 'wall' ? 5 : 3; };
+// Who lives in a fort: houses, a granary, a cistern, where nobody fights. list: [type, x, y]. Called at the very end of setup(), so that the soldiers keep their numbers and the battle its course.
+export const homes = (g, list, owner = 0) => { for (const [type, x, y] of list) if (g.canPlace(owner, type, O + x, O + y, true)) Object.assign(calm(g.addBuilding(type, owner, O + x, O + y, true)), { style: 2, seen: true }); };
 // A town where people live and nobody fights. rows: [x, y] of the first house, how many across and down, two tiles each; style 2: brick and red tiles. Only a tree on the very spot of a house goes.
 export const quarter = (g, rows, markets = [], D = 0) => { // D: how much further in the land has them than they are written
   const all = rows.flatMap(([x, y, a, b]) => Array.from({ length: a * b }, (_, k) => ['house', D + x + (k % a) * 2, D + y + Math.floor(k / a) * 2, 2])).concat(markets.map(([x, y]) => ['market', D + x, D + y, 3]));

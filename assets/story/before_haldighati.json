@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "haldighati_story",
+   "parts": [
+    {
+     "picture": "haldighati_story_1",
+     "text": "You are <b>Maharana Pratap</b> of Mewar. Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne."
+    },
+    {
+     "picture": "haldighati_story_2",
+     "text": "Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you."
+    },
+    {
+     "picture": "haldighati_story_3",
+     "text": "Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers wait among the rocks."
+    },
+    {
+     "picture": "haldighati_story_4",
+     "text": "Man Singh has more men. You have the first charge."
+    }
+   ]
+  }
+ ]
+}

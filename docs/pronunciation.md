@@ -564,3 +564,8 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Elephanta | el-i-FAN-tuh | ˌɛləfˈæntə | English name of the island Gharapuri |
 | Salsette | sal-SET | sælsˈɛt | English name of the island Sashti |
 | Rajapuri | RAA-juh-poo-ree | ɾˈɑːʤəpʊɾiː | राजापुरी |
+| Rajmata | raaj-MAA-taa | ɾɑːʤmˈɑːtɑː | राजमाता, mother of the king |
+| Padshah | paad-SHAAH | pɑːdʃˈɑːh | पादशाह, emperor |
+| Rathore | raa-THOR | ɾɑːʈʰˈoːɾ | राठौड़ |
+| Chundawat | CHOON-daa-vut | ʧˈuːɳɖɑːʋət | चूंडावत |
+| jauhar | JAU-hur | ʤˈɔːhəɾ | जौहर, a word, not a name |
