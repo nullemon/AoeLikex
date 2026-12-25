@@ -1,5 +1,5 @@
 // The campaign of Ashoka. Facts and sources: docs/eras.md and docs/campaigns.md.
-import { O, put, raise, mend, mine } from './kit.js';
+import { O, put, raise, mend, mine, alive } from './kit.js';
 import { rich } from './riches.js';
 import country from '../lands/kalinga.js';
 
@@ -120,6 +120,7 @@ export const kalinga = {
       `The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`,
     ];
   },
+  risks: (g) => { const C = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'); return [alive('Samrat Ashoka', mine(g, 0, 'ashoka')[0]), alive('Your Royal Hall', C)]; },
 
   truth: `<b>What happened about 261 BCE:</b> Samrat Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed. What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army. The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war.`,
   ending(g) {

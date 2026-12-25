@@ -1,7 +1,7 @@
 // Shivaji, The Storm: Umberkhind, early 1661. A long column in a waterless gorge. Facts and sources: docs/campaigns.md, section 6; the ground: docs/places/umberkhind.md.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast, until } from './kit.js';
 import { many, far, know, ping, go, near, calm } from './pratap_land.js';
-import { begin, tiles } from './shivaji_land.js';
+import { begin, tiles, tough } from './shivaji_land.js';
 import gorge from '../lands/umberkhind.js';
 
 // The way of the column, measured from its beginning at the edge of the plateau: along(s) is the place after s tiles, d tiles to the left of it.
@@ -42,6 +42,7 @@ export const umberkhind = {
   },
 
   judge(g) {
+    tough(g, 1.15);
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 70; mend(g);
     const lady = mine(g, 1, 'raibagan')[0], train = mine(g, 1).filter((u) => u.type === 'supplycart' || u.type === 'carter');
     if (!S) { T.end = 'fallen'; g.over = 'defeat'; return; }

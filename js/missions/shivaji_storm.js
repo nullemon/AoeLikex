@@ -1,7 +1,7 @@
 // Shivaji, the second part: The Storm. Purandar once more (1665). Facts and sources: docs/campaigns.md, section 6.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, alive, atLeast } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
-import { begin, tiles, ramparts } from './shivaji_land.js';
+import { begin, tiles, ramparts, tough } from './shivaji_land.js';
 import hill from '../lands/purandar1665.js';
 
 // ================================================================ Purandar again, 31 March to 11 June 1665
@@ -36,6 +36,7 @@ export const purandar1665 = {
   },
 
   judge(g) {
+    tough(g, 1.15);
     const T = g.task, B = hero(g, 'murarbaji', 'Murarbaji Deshpande'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     const guns = mine(g, 1, 'siegegun'), dazed = T.sortie && g.time < T.sortie + DAZED;
     if (!T.said && g.time > 11) { T.said = 1; say(g, 'They begin with Vajragad, the small fort. Whoever has it has a road for his guns to our wall.'); }

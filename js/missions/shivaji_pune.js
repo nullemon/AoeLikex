@@ -17,7 +17,7 @@ const POSTS = [[32, 47, 3], [44.5, 47.5, 2], [11, 50, 2], [44, 58, 2], [56, 32.5
 const ROUNDS = [[[22, 27], [22, 48], [41.7, 48], [41.7, 27]], [[45, 33], [45, 45.5], [58.5, 45.5], [58.5, 33]]]; // two pairs with a lamp, each on its round
 const WEDDING = [[8, 49], [22, 49.5], [43, 49.5], [44, 40], [44, 27.5], [51.5, 26]];
 const MIDNIGHT = 105, BREAK = 15, LEAST = { easy: 10, standard: 12, hard: 14 }, UP = { easy: 26, standard: 22, hard: 20 }, NEAR = 6; // seconds until midnight; to break the old window open; men who must come home; seconds until the Khan is up; how close to the wedding nobody asks
-const WARY = { easy: 6, standard: 4.5, hard: 4 }; // seconds a watchman looks before he cries out
+const WARY = { easy: 6, standard: 4.5, hard: 3.5 }; // seconds a watchman looks before he cries out
 const short = {}, dim = (type) => (short[type] ||= { ...UNITS[type], los: Math.min(UNITS[type].los, 4), atk: UNITS[type].atk * 0.75 }); // in the night nobody sees far, or strikes as well as by day
 const still = (u) => { if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 const lampsOf = (g) => g.ents.filter((e) => e.type === 'beacon' && e.lit);
