@@ -28,6 +28,24 @@ It lasts about four and a half minutes. Saving in the middle, `campaign.mjs`, `l
 
 **Not happy with:** all Maratha riders look alike (no pictures of their own yet). The Nizam's cannon move by themselves, without oxen before them: the engine has no team for a gun.
 
+### Peshwa Bajirao 2: Jaitpur, The Ring Around the Ring
+
+**The idea:** four roads feed the camp of Bangash. A road is shut while five men stand on it. But the same men are needed before the fort of Maharaja Chhatrasal, and then against the son who comes from the north. The battle is the question of who stays and who goes.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| Six men to each road, the rest frees the fort, then meets the son (good) | 5 of 5 | 5 of 5 | 3 of 5 |
+| All together from place to place | 0 of 2 | 0 of 2 | not played |
+| All to the roads, nobody to the fort | 0 of 2 | 0 of 2 | not played |
+| Nobody turns against the son | 0 of 2 | 0 of 2 | not played |
+| Storm the camp; do nothing | 0 of 2 each | 0 of 2 each | not played |
+
+It lasts about four to four and a half minutes. Other tests are well.
+
+**Invented:** the four posts, the sorties, and that ten swordsmen and ten archers of Bundelkhand come out with the Maharaja. As the story says, in truth he had already got out of Jaitpur when the Peshwa came.
+
+**Not happy with:** the ring stands much closer to the camp than it would have in life, so that a player can see it. Maharaja Chhatrasal, Muhammad Khan Bangash and Qaim Khan wear borrowed figures.
+
 ## Sixth list: whole legends (25 December 2026)
 
 **Respect in every name:** every text in docs/writing now gives people their title ("Rani Durgavati", "Peshwa Bajirao", "Maharaja Chhatrasal"). Some stories are 1 to 7 words longer than our own limit because of it.

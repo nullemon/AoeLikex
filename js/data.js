@@ -284,6 +284,21 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
     desc: 'Captain of the Marathas. The Peshwa trusts him with the places that must not be lost.',
   },
+  chhatrasal: {
+    name: 'Maharaja Chhatrasal', art: 'guardsman', hp: 520, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.4, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'He began with thirty men and made Bundelkhand free. Almost eighty years old, and still on the wall.',
+  },
+  bangash: {
+    name: 'Muhammad Khan Bangash', art: 'ghuridarcher', hp: 760, atk: 18, armor: 4, range: 5.5, cooldown: 1.7, speed: 3.1, los: 9, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'General of the emperor, an Afghan of about sixty-five. Stubborn, brave, and a man of his word.',
+  },
+  qaimkhan: {
+    name: 'Qaim Khan', art: 'ghuridlancer', hp: 520, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Son of Muhammad Khan Bangash. He has collected every rider he could find to save his father.',
+  },
   nizam: {
     name: 'The Nizam', art: 'warelephant', hp: 1000, atk: 16, armor: 4, range: 5.5, cooldown: 1.5, speed: 1.8, los: 9, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
