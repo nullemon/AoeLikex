@@ -418,3 +418,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:6
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:84-95/192 python3 tools/blender/credits.py render-out/start2 steps
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:4
