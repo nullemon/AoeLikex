@@ -155,3 +155,4 @@ REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:1
 python3 tools/blender/pixel_art.py render-out/r warelephant:6
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:1
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:0
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:3
