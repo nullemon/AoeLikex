@@ -58,26 +58,26 @@
   "key": "c2faf701a70f"
  },
  "chittor_4": {
-  "s": 38.02,
+  "s": 40.61,
   "at": [
    0.04,
    5.36,
    11.78,
    18.43,
-   24.36,
-   28.27,
-   32.74
+   25.09,
+   30.86,
+   35.33
   ],
   "say": [
    "That night the women of the fort chose death by fire.",
    "In the morning the gates were opened, and Patta died in the last fight.",
    "Then about thirty thousand people were killed, most of them not soldiers.",
-   "Later Akbar had statues of Jaimal and Patta set up at Agra.",
-   "Some call that an honour, others an insult.",
+   "Later it was told that Akbar set up statues of Jaimal and Patta at Agra.",
+   "Some call that an honour, others an insult, and some doubt the story.",
    "Where Prince Pratap was in those months, we do not know.",
    "Four years later he became Rana of a Mewar without Chittor."
   ],
-  "key": "74ee6f87d2b8"
+  "key": "5b93660ca99d"
  },
  "chittor_story": {
   "s": 35.78,
@@ -104,7 +104,7 @@
   "key": "047788d51894"
  },
  "chittor_truth": {
-  "s": 70.51,
+  "s": 81.66,
   "at": [
    0.04,
    3.21,
@@ -113,10 +113,12 @@
    28.66,
    36.54,
    41.12,
-   44.97,
-   51.61,
-   60.43,
-   65.23
+   48.21,
+   51.06,
+   57.71,
+   64.36,
+   71.58,
+   76.39
   ],
   "say": [
    "What happened at Chittor.",
@@ -125,13 +127,15 @@
    "On the evening of the twenty-second of February Jaimal was seeing to the repairs by torchlight when Akbar himself, by the account of his own court, shot him from a trench.",
    "Some say that he died at once, others that he was carried into the last fight next morning.",
    "The women of the fort chose death by fire.",
-   "Patta died in the last sortie.",
+   "In that fight an elephant struck Patta down, and he was brought to Akbar still breathing.",
+   "He died soon after.",
    "Then about thirty thousand people were killed, most of them not soldiers.",
-   "Akbar later had statues of Jaimal and Patta set up at Agra; some call this an honour, others an insult.",
+   "It was told later that Akbar set up statues of Jaimal and Patta at Agra.",
+   "Some call this an honour, others an insult, and some doubt that the statues showed these two.",
    "Where Prince Pratap was during the siege, we could not find out.",
    "Four years later he became Rana of a Mewar without Chittor."
   ],
-  "key": "5a1b60db900a"
+  "key": "7eaa6948dc2a"
  },
  "dewair_1": {
   "s": 28.72,
@@ -394,46 +398,44 @@
   "key": "018deb23406e"
  },
  "haldighati_3": {
-  "s": 30.2,
+  "s": 32.4,
   "at": [
    0.04,
    7.05,
-   13.84,
-   16.04,
-   19.17,
-   25.5
+   18.24,
+   21.36,
+   27.7
   ],
   "say": [
    "The Rana was wounded, and everybody looked for the man with the signs of a king.",
-   "So a chief of the Jhala clan took them upon himself, and the enemy followed him.",
-   "He died there.",
+   "Mewar tells that a chief of the Jhala clan took them upon himself, that the enemy followed him, and that he died there.",
    "Pratap came away through the hills.",
    "Later poems say that his horse Chetak, though badly hurt, carried him to safety.",
    "No one who wrote at the time tells us the name of the horse."
   ],
-  "key": "53ed563325a1"
+  "key": "4582d1cdc249"
  },
  "haldighati_4": {
-  "s": 35.58,
+  "s": 36.45,
   "at": [
    0.04,
    4.38,
    9.54,
    16.24,
    19.0,
-   26.39,
-   32.01
+   27.26,
+   32.88
   ],
   "say": [
    "The field belonged to Man Singh, and little else.",
    "He did not hunt the Rana, and Akbar kept him from court for a time.",
    "A writer who fought on the emperor's side counted about five hundred dead.",
    "Others give other numbers.",
-   "Hakim Khan Sur was among them, and the Jhala chief, and Ramshah Tomar with his sons.",
+   "Ramshah Tomar was among them with his sons, and, it is said, the Jhala chief and Hakim Khan Sur.",
    "At Khamnor two stone pavilions still remember Ramshah's house.",
    "But Pratap lived, and Mewar had not bowed."
   ],
-  "key": "127e9e177fad"
+  "key": "fd7538330d41"
  },
  "haldighati_story": {
   "s": 38.22,
@@ -460,26 +462,28 @@
   "key": "ea196895e4b9"
  },
  "haldighati_truth": {
-  "s": 76.76,
+  "s": 81.14,
   "at": [
    0.04,
    5.21,
    11.84,
    18.42,
-   28.97,
-   35.41,
-   44.1,
-   55.85,
-   59.79,
-   69.71,
-   73.86
+   22.53,
+   33.09,
+   39.79,
+   48.49,
+   60.24,
+   64.18,
+   74.09,
+   78.25
   ],
   "say": [
    "What happened on the eighteenth of June fifteen seventy-six.",
    "the first charge shook the Mughal army badly, but the field remained with Man Singh.",
    "When his rear guard came up with drums, the rumour ran that Akbar himself had arrived.",
-   "Pratap was wounded, and got away because a Jhala chief took the royal emblems and drew the enemy upon himself.",
-   "The Jhala, Hakim Khan Sur and Ramshah Tomar all died there.",
+   "Pratap was wounded, and got away.",
+   "Mewar tells that a Jhala chief took the royal emblems, drew the enemy upon himself and died in his place.",
+   "Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too.",
    "Badayuni, who fought on the Mughal side, counts about five hundred dead; other numbers differ.",
    "The victory brought little: Man Singh did not pursue, Pratap was not caught, and Akbar kept Man Singh away from court for a time.",
    "No writer of the time names Pratap's horse.",
@@ -487,7 +491,7 @@
    "Some people today claim a victory for Pratap.",
    "Most historians do not accept it."
   ],
-  "key": "f0f11e6dd787"
+  "key": "3b0236adae0f"
  },
  "hydaspes_story": {
   "s": 43.79,
@@ -724,44 +728,44 @@
   "key": "441db19a4029"
  },
  "kumbhalgarh_2": {
-  "s": 26.84,
+  "s": 25.55,
   "at": [
    0.04,
    3.61,
    9.2,
    13.01,
-   18.5,
-   22.15
+   20.8
   ],
   "say": [
    "A wall does not help against thirst.",
    "The siege went on for about six months, through the dry part of the year.",
    "We read that the drinking water ran short.",
-   "In Mewar they also tell of a gun that burst inside the fort.",
-   "We could not find out whether that is true.",
-   "But every day there were the same people at the tanks, and less water."
+   "Akbar's own chronicle tells of a large gun that burst inside the fort and burned the stores.",
+   "And every day there were the same people at the tanks, and less water."
   ],
-  "key": "4a419840b78f"
+  "key": "447a308c2365"
  },
  "kumbhalgarh_3": {
-  "s": 26.39,
+  "s": 30.48,
   "at": [
    0.04,
    3.33,
-   9.0,
-   12.1,
-   17.57,
-   23.24
+   6.97,
+   13.08,
+   16.19,
+   21.66,
+   27.32
   ],
   "say": [
    "Before the end, Pratap left.",
-   "How he did it, and by which way, no source that we could read tells us.",
+   "How he did it, nobody knows for certain.",
+   "A Mughal book written much later says that he went dressed as a holy man.",
    "We only know that he was gone.",
    "On the third of April fifteen seventy-eight the fort fell.",
    "Shahbaz Khan had the gates, the walls and the palace on the summit.",
    "The man for whom he had come was not there."
   ],
-  "key": "e42343ded3c8"
+  "key": "ed7af90d4a60"
  },
  "kumbhalgarh_4": {
   "s": 33.41,
@@ -810,34 +814,36 @@
   "key": "bb8d03d7416e"
  },
  "kumbhalgarh_truth": {
-  "s": 68.99,
+  "s": 79.87,
   "at": [
    0.04,
    3.2,
    9.23,
    16.85,
-   21.38,
-   27.38,
-   33.78,
-   43.03,
-   47.11,
-   55.06,
-   62.75
+   26.56,
+   32.56,
+   40.96,
+   44.67,
+   53.92,
+   58.0,
+   65.94,
+   73.64
   ],
   "say": [
    "What happened at Kumbhalgarh.",
    "Shahbaz Khan laid siege to it in October fifteen seventy-seven.",
    "The fort fell on the third of April fifteen seventy-eight, after about six months.",
-   "A shortage of water is given as one reason.",
+   "A shortage of water is given as one reason; Akbar's chronicle tells of a large gun that burst inside the fort.",
    "Shahbaz Khan found the fort, but not Pratap: he had already got away.",
-   "How, no source that we could read tells; the fires on the wall are our invention.",
+   "A Mughal book written much later says that he went dressed as a holy man, but nobody knows for certain.",
+   "The fires on the wall are our invention.",
    "Gogunda and Udaipur were taken too, and Shahbaz Khan came back to Mewar more than once in the following years.",
    "Pratap was driven from refuge to refuge.",
    "Later Mewar told that he lived on bread made of grass seed; that is legend.",
    "It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time.",
    "Some years later, most say in fifteen eighty-three, Kumbhalgarh was Pratap's again."
   ],
-  "key": "008d7a35e7da"
+  "key": "b239c0cb6872"
  },
  "lasthunt_story": {
   "s": 36.5,
@@ -860,25 +866,27 @@
   "key": "6924d8e7db0d"
  },
  "lasthunt_truth": {
-  "s": 84.95,
+  "s": 92.33,
   "at": [
    0.04,
    5.25,
    15.54,
    18.24,
-   26.88,
-   37.11,
-   47.11,
-   54.7,
-   59.48,
-   69.57,
-   80.12
+   28.75,
+   34.25,
+   44.49,
+   54.49,
+   62.07,
+   66.85,
+   76.95,
+   87.5
   ],
   "say": [
    "What happened from fifteen eighty-four to fifteen eighty-six.",
    "Akbar sent Jagannath Kachhwaha of Amber against Mewar; most books say in fifteen eighty-four, some in fifteen eighty-five.",
    "He did not catch Pratap.",
-   "Later writers of Mewar even speak of a victory, but we found no account from the time of how the search went.",
+   "Akbar's chronicle has only a few lines on it: the army marched on Pratap's home, he came out by another valley, and there was no victory.",
+   "Later writers of Mewar even speak of a victory of their own.",
    "From fifteen eighty-five Akbar lived in Lahore and looked to the north-west, and no other great army came in Pratap's lifetime.",
    "He took back Udaipur, Gogunda, Mohi, Mandal and many smaller posts; one count is thirty-six, another eighty-six.",
    "He ruled from Chavand in the southern hills, and painters worked there, one of them called Nasiruddin.",
@@ -887,7 +895,7 @@
    "His son Amar Singh fought on until sixteen fifteen and then made peace, on terms that spared the Ranas from standing at court.",
    "So in the end Mewar did yield, but not in Pratap's time."
   ],
-  "key": "ee435b03ef10"
+  "key": "4d1b3ea210bf"
  },
  "mahoba_story": {
   "s": 45.38,

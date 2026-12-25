@@ -1,6 +1,6 @@
 """Puts pictures, music and sounds of the opening film together. The music leads; the sounds come from what moves in the picture.
 
-    python3 tools/blender/opening_cut.py <out> horses|elephant|flag|title <film.mp4>        one shot; <out> is the folder of opening_film.py
+    python3 tools/blender/opening_cut.py <out> river|fort|palace|horses|elephant|flag|title <film.mp4>        one shot; <out> is the folder of opening_film.py
     python3 tools/blender/opening_cut.py <out>[,<out2>...] horses,elephant,flag,title <film.mp4>        several, one after the other, hard cuts on the beat
         SOUNDS=<folder with *_1.mp3>  CRF=16  FROM=0 TO=71  START=<picture of the start screen: the title fades softly into it and its music begins>
 
@@ -12,7 +12,7 @@ if __name__ == '__main__' and len(sys.argv) < 4: sys.exit(__doc__)
 SR, FPS = 44100, 24
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); SOUNDS = os.environ.get('SOUNDS', os.path.join(ROOT, 'assets', 'sound'))
 MUSIC = os.path.join(ROOT, 'assets', 'music', 'intro.mp3')
-AT = {'fort': 16.0, 'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}; LONG = {'fort': 144, 'horses': 96, 'elephant': 96, 'flag': 96, 'title': 120}              # where in the piece each shot begins
+AT = {'river': 0.0, 'fort': 16.0, 'palace': 22.0, 'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}; LONG = {'river': 144, 'fort': 144, 'palace': 144, 'horses': 96, 'elephant': 96, 'flag': 96, 'title': 120}              # where in the piece each shot begins
 
 
 def read(f, a=0., n=None):
@@ -69,6 +69,20 @@ def effects(what, dur, t0, ref):
             for leg, u in gt.land.items():
                 for m in range(-1, int((dur + t0) / T) + 3): c = gt.t0 + (m + u) * T; far = max(1., math.hypot(x + gt.v * c, y + 1.5) / 4); at(level(stone_hoof(g), ref - 14 - 17 * math.log10(far) + g.uniform(-2, 2)), c, float(np.clip(y / 8, -.4, .4)))
         at(level(game('thunder_near_1.mp3'), ref - 4), STRIKE + .04, .1)
+    if what in ('palace', 'river'):
+        game = lambda n: read(os.path.join(ROOT, 'assets', 'sound', n)); L = int((dur + 1) * SR); long = lambda x: np.tile(x, (L // len(x) + 1, 1))[:L]
+    if what == 'palace':      # many thin jets falling back into the basin; parakeets when they cross; cloth close to the ear at first
+        w = band(g.normal(size=(L, 2)), 900, 5200) * (1 + .25 * band(g.normal(size=(L, 1)), .1, 6)); at(level(w, ref - 23), t0); at(level(long(band(game('river_1.mp3'), 250, 4500)), ref - 14), t0)
+        for k in range(int((dur + t0) * 26)): n = np.arange(int(.05 * SR)) / SR; f = g.uniform(700, 2100); at(level(np.sin(2 * np.pi * (f + 2600 * n) * n) * np.exp(-n * 90), ref - 25 + g.uniform(-5, 4)), g.uniform(0, dur + t0), g.uniform(-.5, .5))
+        for n, q, pan in (('parakeet_1.mp3', 1.2, .5), ('parakeet_2.mp3', 2.5, .1), ('parakeet_1.mp3', 3.7, -.4)): at(level(game(n), ref - 15), q, pan)
+        n = np.arange(int(2.6 * SR)) / SR; at(level(band(g.normal(size=len(n)), 140, 1500) * (.4 + .6 * np.sin(2 * np.pi * .8 * n) ** 2) * np.clip(1 - n / 2.6, 0, 1), ref - 17), 0., -.2)
+    if what == 'river':      # water along the planks, the pole, single drops, then the heron's wings
+        from opening_river import LIFT, Ferry; at(level(long(band(game('river_1.mp3'), 120, 2600)), ref - 9), t0); T = Ferry.T
+        for m in range(-1, int((dur + t0) / T) + 2):
+            a = (m - .72) * T; n = np.arange(int(.5 * SR)) / SR; splash = band(g.normal(size=len(n)), 300, 2600) * np.exp(-n * 11) * np.minimum(n / .02, 1); at(level(splash, ref - 9), a, .1); at(level(splash[::-1] * .7, ref - 12), a + .56 * T - .25, 0.)
+            c = band(snd('creak_2.mp3'), 180, 1800)[:int(.9 * SR)]; at(level(c * np.hanning(len(c))[:, None], ref - 17), a + .30 * T, .1)
+            for q in range(9): n = np.arange(int(.07 * SR)) / SR; f = g.uniform(600, 1500); at(level(np.sin(2 * np.pi * (f + 3000 * n) * n) * np.exp(-n * 70), ref - 17 + g.uniform(-5, 2)), a + (.60 + .32 * g.rand()) * T, g.uniform(-.2, .3))
+        for m in range(9): n = np.arange(int(.20 * SR)) / SR; at(level(band(g.normal(size=len(n)), 90, 900) * np.sin(np.pi * n / .20) ** 2, ref - 10 - 1.6 * m), LIFT - .02 + m / 2.25, float(np.clip(-.5 + .1 * m, -.5, .3)))
     if what == 'horses':
         from opening_film import HORSES; import opening_horse as HO
         for i, (sd, x, y, t1, _) in enumerate(HORSES):
