@@ -628,7 +628,7 @@ def unpack_bull(what): D = unpack(what); return [dict(t=float(D['t'][k]), B=D['B
 # ------------------------------------------------------------------ the pieces
 WIND = OC.Wind((-2.6, .9, 0), .42, 2)
 def bull_for(what):
-    if what == 'elephant': return Bull(Walk(period=2., stride=1.88, t0=0., heavy=1.), .02, CAST, Dress(), OC.Wind((-1.3, .25, 0), .35, 2))
+    if what == 'elephant': return Bull(Walk(period=2., stride=1.64, t0=0., heavy=1.), .02, CAST, Dress(), OC.Wind((-1.3, .25, 0), .35, 2))
 
 
 def flag_for(): return Flag(wind=OC.Wind((5.2, 1.0, 0), .36, 3), seed=4)
@@ -700,12 +700,12 @@ HORSES = [(2, 0., 0., 0., None), (0, -2.7, 2.1, .13, None), (4, 2.5, 3.9, .31, N
 # no two gallop alike. Per rider: time of one stride (s), speed (m/s; the camera keeps the first one's), where in the stride he is at the start, the leading foreleg, the horse's own way, the man's own way.
 # The starts were searched so that horses which are seen beside each other hardly ever put the same foot down together.
 GAITS = [(.500, 4.60, .00, 'R', dict(), dict(fore=-.14, side=.06)),
-         (.466, 4.56, .05, 'L', dict(nod=1.35, high=-4, late=.05, rock=1.15, side=1.5, rise=1.1), dict(lean=7, twist=-9, rise=1.4, late=.06, fore=.42, side=-.20)),
+         (.466, 4.56, .05, 'L', dict(nod=1.35, high=-4, late=.05, rock=1.15, side=1.5, rise=1.1), dict(lean=7, twist=-9, rise=1.4, late=.06, fore=.36, side=.05)),
          (.474, 4.74, .30, 'L', dict(nod=.70, high=6, late=-.04, rock=.85, side=.8, rise=.85), dict(lean=-7, twist=6, rise=.8, late=-.04, fore=-.18, side=.10)),
          (.481, 4.66, .54, 'R', dict(nod=1.15, high=2, late=.03, side=1.3), dict(lean=3, twist=10, rise=1.1, fore=.35, side=.12)),
-         (.531, 4.50, .92, 'R', dict(nod=1.30, high=-6, rock=1.12, rise=1.12), dict(lean=10, twist=-5, rise=1.5, late=.08, fore=-.25, side=-.06)),
+         (.531, 4.50, .92, 'R', dict(nod=1.30, high=-6, rock=1.12, rise=1.12), dict(lean=10, twist=-5, rise=1.5, late=.08, fore=-.25, side=.04)),
          (.522, 4.50, .63, 'L', dict(nod=.80, high=4, late=.06, rise=1.1), dict(lean=-4, twist=-12, late=.03, fore=.12, side=.22)),
-         (.489, 4.73, .76, 'R', dict(nod=1.05, high=8, rock=.9, rise=.8), dict(lean=5, twist=4, rise=.7, late=-.06, fore=.30, side=-.12)),
+         (.489, 4.73, .76, 'R', dict(nod=1.05, high=8, rock=.9, rise=.8), dict(lean=5, twist=4, rise=.7, late=-.06, fore=.30, side=.02)),
          (.512, 4.64, .31, 'L', dict(nod=1.2, high=-2, late=-.05, side=1.4), dict(lean=-2, twist=8, rise=1.2, late=.05, fore=-.20, side=.15))]
 def gait_of(i):
     """The pace of one horse without its body, for the dust, the sound and the tests."""
