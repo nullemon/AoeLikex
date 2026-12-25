@@ -21,7 +21,7 @@ export const CAMPAIGNS = [
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
     { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },
-  { id: 'naiki', legend: 'Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:warelephant', chapters: [
+  { id: 'naiki', legend: 'Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:naiki', chapters: [
     { id: 'kasahrada', title: 'Kasahrada', place: 'Mount Abu', year: '1178 CE' },
   ] },
   { id: 'prithviraj', legend: 'Prithviraj', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:horseman', chapters: [
@@ -29,6 +29,12 @@ export const CAMPAIGNS = [
     { id: 'mahoba', title: 'Mahoba', place: 'Bundelkhand', year: 'about 1182 CE' },
     { id: 'tarain', title: 'First Tarain', place: 'Haryana', year: '1191 CE' },
     { id: 'tarain2', title: 'Second Tarain', place: 'Haryana', year: '1192 CE' },
+  ] },
+  { id: 'hammir', legend: 'Hammira', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:rajput', chapters: [
+    { id: 'ranthambore', title: 'The First Siege', place: 'Rajasthan', year: 'spring 1291' },
+    { id: 'hinduvat', title: 'The Guests', place: 'Rajasthan', year: 'about 1300' },
+    { id: 'stone', title: 'The Stone', place: 'Rajasthan', year: '1300 to 1301' },
+    { id: 'lastgate', title: 'The Last Gate', place: 'Rajasthan', year: 'July 1301' },
   ] },
   { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'chittor', title: 'Chittor', place: 'Rajasthan', year: 'winter 1567', part: 'The Pass' },
@@ -51,6 +57,7 @@ if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id
   { id: 'umberkhind', title: 'Umberkhind', place: 'Maharashtra', year: 'early 1661', part: 'The Storm' },
   { id: 'pune', title: 'A Night in Pune', place: 'Maharashtra', year: '5 April 1663', part: 'The Storm' },
   { id: 'purandar1665', title: 'Purandar Again', place: 'Maharashtra', year: '31 March to 11 June 1665', part: 'The Storm' },
+  { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670', part: 'The Storm' },
 ] });
 
 // where a battle stands: { campaign, n, chapter }, or null

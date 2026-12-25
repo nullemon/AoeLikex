@@ -82,11 +82,18 @@ def even(im):
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
+def edged(im):
+    """Eight steps of clearness are enough for the edge of a figure and save a quarter of the file. Soft things such as dust keep all of theirs."""
+    a = np.array(im); v = a[..., 3]
+    if ((v > 0) & (v < 255)).sum() > .25 * max(1, (v > 0).sum()): return im
+    a[..., 3] = np.round(np.clip((v.astype(float) - 12) / 231, 0, 1) * 7) / 7 * 255; return Image.fromarray(a, 'RGBA')
+
+
 def crop_save(im, view, z, path, name, big, small=.5, quality=80, whole=False):
     """Cuts the clear margin away, writes the webp and its small brother, and gives back the place of the picture on the board at depth z."""
     a = np.array(im); al = a[..., 3] > 6; ys, xs = np.where(al.any(1))[0], np.where(al.any(0))[0]; x0, x1, y0, y1 = max(xs[0] - 2, 0), min(xs[-1] + 3, a.shape[1]), max(ys[0] - 2, 0), min(ys[-1] + 3, a.shape[0])
     if whole: x0, x1 = 0, a.shape[1]
-    q = im.crop((x0, y0, x1, y1)); os.makedirs(path + '/s', exist_ok=True); s = 1 + z / D; k = (view[2] - view[0]) / a.shape[1]; q.save(f'{path}/{name}.webp', quality=quality, method=6, alpha_quality=90); q.resize((max(1, int(q.width * small)), max(1, int(q.height * small))), Image.LANCZOS).save(f'{path}/s/{name}.webp', quality=quality - 2, method=6, alpha_quality=85)
+    q = im.crop((x0, y0, x1, y1)); os.makedirs(path + '/s', exist_ok=True); s = 1 + z / D; k = (view[2] - view[0]) / a.shape[1]; edged(q).save(f'{path}/{name}.webp', quality=quality, method=6, alpha_quality=90); edged(q.resize((max(1, int(q.width * small)), max(1, int(q.height * small))), Image.LANCZOS)).save(f'{path}/s/{name}.webp', quality=quality - 2, method=6, alpha_quality=85)
     return [round(v * s, 4) for v in (view[0] + x0 * k, view[1] + y0 * k, view[0] + x1 * k, view[1] + y1 * k)]
 
 
@@ -95,20 +102,38 @@ ROLL = 8.6      # half the length of a board on rollers, seen at the front
 WIDE = (OPEN[0] - OVER, OPEN[1] - OVER * .6, OPEN[2] + OVER, OPEN[3] + OVER * .6)
 
 
+STEPS = [(72, 1.), (64, 1.), (58, .85), (52, .8)]; MOST = 450      # quality of the pictures and size of the moving figures; KB that a scene may weigh
+
+
 def pack(T):
+    """The finest step whose files stay under MOST, else the smallest one."""
+    for q, cut in STEPS:
+        kb = pack_as(T, q, cut)
+        if kb <= MOST: break
+
+
+def pack_as(T, quality, cut):
     """raw_<board>.png and act_<name>_<frame>.png become the files of the game."""
     from PIL import ImageFilter
     src, out = f'{OUTDIR}/{SCENE}', os.path.join(ROOT_, 'assets', 'story', SCENE); os.makedirs(out + '/s', exist_ok=True); d = {k: T[k] for k in ('cam', 'dust', 'lamps') if k in T}; d['boards'], d['actors'] = [], []; mv = T.get('move', {})
     for name, z, _ in T['boards']:
         im = Image.open(f'{src}/raw_{name}.png').convert('RGBA'); roll = 'tile' in mv.get(name, {}); im = even(im) if roll else im
-        d['boards'].append(dict(src=name + '.webp', z=z, at=crop_save(im, (-ROLL, WIDE[1], ROLL, WIDE[3]) if roll else WIDE, z, out, name, 1, quality=T.get('quality', 72), whole=roll), **mv.get(name, {})))
+        d['boards'].append(dict(src=name + '.webp', z=z, at=crop_save(im, (-ROLL, WIDE[1], ROLL, WIDE[3]) if roll else WIDE, z, out, name, 1, quality=quality, whole=roll), **mv.get(name, {})))
     for name, z, _ in T.get('actors', []):
         if not os.path.exists(f'{src}/act_{name}_0.png'): print('missing', name); continue
         n = T.get('frames', {}).get(name, 1); ims = [Image.open(f'{src}/act_{name}_{k}.png').convert('RGBA') for k in range(n)]; al = np.max([np.array(i)[..., 3] for i in ims], 0) > 6; ys, xs = np.where(al.any(1))[0], np.where(al.any(0))[0]; box_ = (max(xs[0] - 2, 0), max(ys[0] - 2, 0), min(xs[-1] + 3, al.shape[1]), min(ys[-1] + 3, al.shape[0])); w, h = box_[2] - box_[0], box_[3] - box_[1]
-        cols = max(1, min(n, 3800 // w)); sheet = Image.new('RGBA', (cols * w, -(-n // cols) * h)); [sheet.paste(i.crop(box_), ((k % cols) * w, (k // cols) * h)) for k, i in enumerate(ims)]; s = 1 + z / D; k = (WIDE[2] - WIDE[0]) / al.shape[1]
-        sheet.save(f'{out}/{name}.webp', quality=T.get('quality', 72), method=6, alpha_quality=90); sheet.resize((cols * (w // 2), sheet.height // h * (h // 2)), Image.LANCZOS).save(f'{out}/s/{name}.webp', quality=T.get('quality', 72) - 2, method=6, alpha_quality=85)
+        cols = int(max(1, min(n, 3800 // w))); sheet = Image.new('RGBA', (cols * w, -(-n // cols) * h)); [sheet.paste(i.crop(box_), ((k % cols) * w, (k // cols) * h)) for k, i in enumerate(ims)]; s = 1 + z / D; k = (WIDE[2] - WIDE[0]) / al.shape[1]
+        if n > 1 and cut < 1: w_, h_ = round(w * cut), round(h * cut); sheet = join([c.resize((w_, h_), Image.LANCZOS) for c in cells(sheet, cols, n, w, h)], cols); w, h = w_, h_
+        edged(sheet).save(f'{out}/{name}.webp', quality=quality, method=6, alpha_quality=90); edged(sheet.resize((cols * (w // 2), sheet.height // h * (h // 2)), Image.LANCZOS)).save(f'{out}/s/{name}.webp', quality=quality - 2, method=6, alpha_quality=85)
         d['actors'].append(dict(src=name + '.webp', z=z, at=[round(v * s, 4) for v in (WIDE[0] + box_[0] * k, WIDE[1] + box_[1] * k, WIDE[0] + box_[2] * k, WIDE[1] + box_[3] * k)], **({'cols': cols, 'frames': n} if n > 1 else {}), **mv.get(name, {})))
-    json.dump(d, open(out + '/scene.json', 'w'), separators=(',', ':')); print(SCENE, sum(os.path.getsize(f'{out}/{f}') for f in os.listdir(out) if f.endswith('webp')) // 1024, 'KB; small', sum(os.path.getsize(f'{out}/s/{f}') for f in os.listdir(out + '/s')) // 1024, 'KB')
+    json.dump(d, open(out + '/scene.json', 'w'), separators=(',', ':')); kb = sum(os.path.getsize(f'{out}/{f}') for f in os.listdir(out) if f.endswith('webp')) // 1024; print(SCENE, 'quality', quality, 'figures', cut, kb, 'KB; small', sum(os.path.getsize(f'{out}/s/{f}') for f in os.listdir(out + '/s')) // 1024, 'KB'); return kb
+
+
+def cells(sheet, cols, n, w, h): return [sheet.crop((k % cols * w, k // cols * h, k % cols * w + w, k // cols * h + h)) for k in range(n)]
+
+
+def join(ims, cols):
+    w, h = ims[0].size; o = Image.new('RGBA', (cols * w, -(-len(ims) // cols) * h)); [o.paste(i, (k % cols * w, k // cols * h)) for k, i in enumerate(ims)]; return o
 
 
 def only(objs, name):
