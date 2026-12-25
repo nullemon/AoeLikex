@@ -46,7 +46,7 @@ export class Behind {
     }
     for (const [o, f] of needed) R.blit(at, f, (o.e || o).sx, (o.e || o).sy);
     for (const e of hidden) {
-      const f = R.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, time); if (!f.pixel || f.flip) continue;
+      const f = R.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, time); if (!f || !f.pixel || f.flip) continue;
       const c = this.line(f);
       R.ring(up, e, e.owner === 0 ? '#ffffff' : '#ff5a4d', view.selected.has(e.id) ? 0.8 : 0.4);
       R.blit(up, { img: c, pixel: f.pixel, sx: 0, sy: 0, sw: c.width, sh: c.height, ax: f.ax + 1, ay: f.ay + 1 }, e.sx, e.sy);

@@ -2,6 +2,7 @@
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { TILE_W, TILE_H, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
+import { freshJson, freshImage } from './fresh.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -25,10 +26,8 @@ export class Bits {
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
     this.hear = () => {}; // (name of a sound, x, y): js/main.js connects it to js/audio.js
     this.clear();
-    const img = new Image();
-    const marks = new Image(), load = (i, src) => new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = src; });
-    Promise.all([fetch(BASE + 'bits.json').then((r) => r.json()), fetch('assets/ui/field.json').then((r) => r.json()), load(img, BASE + 'bits.png'), load(marks, 'assets/ui/field.png')])
-      .then(([cells, field]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ });
+    Promise.all([freshJson(BASE + 'bits.json'), freshJson('assets/ui/field.json'), freshImage(BASE + 'bits.png'), freshImage('assets/ui/field.png')])
+      .then(([cells, field, img, marks]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ });
   }
   clear() { this.chips = []; this.puffs = []; this.splats = []; this.stuck = []; this.flashes = []; this.tracks = []; this.shakes = []; this.stand = []; this.soon = []; this.fly = new Map(); this.seen = new WeakMap(); }
 
@@ -450,10 +449,10 @@ export class Bits {
   }
   // What a villager has gathered: on his head as he walks home.
   load(ctx, u, f) {
-    if (!this.cells || !u.carry || u.carry.n < 1 || (u.anim !== 'walk' && u.anim !== 'idle' && u.anim !== 'guard')) return;
+    if (!f || !this.cells || !u.carry || u.carry.n < 1 || (u.anim !== 'walk' && u.anim !== 'idle' && u.anim !== 'guard')) return;
     if (f.row !== undefined && this.sprites.man.units[faceOf(u)].heads) { // the load was modelled with him: it lies on his crown, and his hand goes before or behind it
       if (!f.head) return;
-      const [dx, dy, front] = f.head, p = f.pixel, l = this.sprites.headLoad(u, f.row), x = u.sx + dx / p, y = u.sy + dy / p;
+      const [dx, dy, front] = f.head, p = f.pixel, l = this.sprites.headLoad(u, f.row), x = u.sx + dx / p, y = u.sy + dy / p; if (!l) return;
       this.R.blit(ctx, l, x, y);
       if (front) { ctx.save(); ctx.beginPath(); ctx.rect(u.sx - 60, u.sy - 90, 120, 90 + (dy - l.ay + l.sh - 5) / p); ctx.clip(); this.R.blit(ctx, f, u.sx, u.sy); ctx.restore(); }
       return;

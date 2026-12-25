@@ -36,7 +36,7 @@ Read this before trusting a number.
 | Step | What | Why now | New pictures or rules |
 |---|---|---|---|
 | 1 | Pratap 2, 3, 4, 6 | The owner's wish; mostly soldiers we have | Matchlock man, beacon, supply cart, "umbrella" rule |
-| 2 | Prithviraj 1, 2, 4 | Finishes a campaign that is begun, no new pictures at all | Tiredness bar |
+| 2 | Prithviraj 1, 2, 4. **Made** | Finishes a campaign that is begun, no new pictures at all | Tiredness bar |
 | 3 | Naiki Devi, Pulakeshin 1, 3 and 4, Samudragupta, Yashodharman | Also no new pictures. Good practice for short chapters | None |
 | 4 | Pratap 1, 5, 7; Hammira; Rana Sanga | Need sieges with guns or stone throwers | Cannon in battle, trench, breach that is repaired by night, stone thrower, ramp |
 | 5 | Shivaji, Campaigns 1 and 2 | The largest campaign, and the best known | Mavala foot, Maratha light horse, narrow pass, litter, mine |
@@ -66,7 +66,7 @@ Read this before trusting a number.
 | Rajaraja Chola | Kila | 3 | The rise of the Cholas | Won | One chapter with boats |
 | Rajendra Chola | Kila | 3 | The Ganges and the sea | Won | Fleet |
 | Naiki Devi | Kila | 1 | A regent beats Muhammad of Ghor | Won | None |
-| Prithviraj | Kila | 4 (1) | Worked out below | Lost | Tiredness |
+| Prithviraj | Kila | 4 (4) | Made | Lost | Tiredness, trust, villages |
 | Rudrama Devi | Kila to Shahi | 3 | Ruled as a king in her own right | Killed in the war | None |
 | Hammira | Shahi | 4 | Died for his guests | Lost | Stone thrower, ramp |
 | *Delhi against the Mongols* | Shahi | 3 | **Added**, see section 9 | Won | Mongol horse archer |
@@ -397,38 +397,26 @@ Shorter than the two above. Each chapter still has its idea, its opening and its
 
 ### Prithviraj (Chauhan of Ajmer, died 1192). Kila Age
 
-First Tarain is made. The campaign needs an earlier chapter and a last one. Much of what India tells of him (the elopement with Samyogita, seventeen victories, the blind archer who shoots Ghori) comes from the *Prithviraj Raso*, a poem written down centuries later. None of that enters the game as fact. Sources: [Prithviraj Chauhan](https://en.wikipedia.org/wiki/Prithviraj_Chauhan), [Second Battle of Tarain](https://en.wikipedia.org/wiki/Second_Battle_of_Tarain), [eras.md](eras.md).
+**All four chapters are made** (`js/missions/prithviraj.js`, `prithviraj_early.js`, `prithviraj_last.js`; tests `tools/tests/prithviraj*`, chapter 3 `tarain.mjs`). Much of what India tells of him (the elopement with Samyogita, seventeen victories, the blind archer who shoots Ghori) comes from the *Prithviraj Raso*, a poem written down centuries later. None of that enters the game as fact. Read again on 24 December 2026: Wikipedia on [Prithviraj Chauhan](https://en.wikipedia.org/wiki/Prithviraj_Chauhan), [Paramardi](https://en.wikipedia.org/wiki/Paramardi), [Alha](https://en.wikipedia.org/wiki/Alha), [First](https://en.wikipedia.org/wiki/First_Battle_of_Tarain) and [Second Battle of Tarain](https://en.wikipedia.org/wiki/Second_Battle_of_Tarain); [Skanda](https://en.wikipedia.org/wiki/Skanda_(general)) only as an extract (x). The books they name (D. Sharma, C. Talbot, K. A. Nizami and others) were not seen by us.
 
 Not played: the war with Gujarat before 1187, of which only a treaty is sure, and a night attack on Abu that failed by the account of his enemy's court.
 
-#### 1. The Cousin (about 1180)
-- **Known:** His cousin Nagarjuna rebelled and took the fort of Gudapura. Prithviraj besieged it with foot, camels, horse and elephants. Nagarjuna fled; Devabhata held on and lost. **One source**, a praise poem of his own court, which boasts of a garland of heads at the gate of Ajmer.
-- **Game:** You are a young king with an army you hardly know. Take the fort. Win: the hall falls. Lose: Prithviraj falls. **Idea:** Three chiefs, each with his own men, obey only when Prithviraj is near them. The player learns to lead from the front, and this is what goes wrong in Chapter 4.
-- **Needs:** nothing new; camels would be welcome.
+#### 1. The Cousin (about 1180), `gudapura`
+- **Known:** His cousin Nagarjuna rebelled and took the fort of Gudapura (possibly Gurgaon). Prithviraj besieged it with foot, camels, horse and elephants. Nagarjuna fled; Devabhata, possibly his general, held on and lost. Nagarjuna's wife, mother and followers were captured. **One source**, *Prithviraja Vijaya*, a praise poem of his own court, which boasts of a garland of heads at the gate of Ajmer. He became king in 1177 at about 11 (born about 1166, by calculation), under his mother and her council. Kadambavasa was his first minister and credited with the early victories; Bhuvanaikamalla, his mother's uncle, was a general "proficient in subduing *naga*", read by a 15th-century writer as elephants.
+- **Game:** Three commanders with their own men obey only inside a circle round Prithviraj. Fighting beside him wins their trust, being left alone loses it; at full trust a commander follows any order and calls up more men, at none he goes home. The cousin watches the king and sends his sorties at the commander farthest from him. Outside the walls lie a granary and a horse yard. After ten minutes hired riders come from the north. Win: Devabhata lays down his sword. Lose: Prithviraj falls, or all three commanders are gone.
+- **Ours, not known:** that these three commanded here (Skanda is named in other sources, as a general), that they had to be won over, the works outside the walls, the hired riders, the plan of the fort. The families in the hall are not a target.
 
-> **Opening.** You are not yet twenty, and you have been king since you were a boy. Your mother and her ministers ruled for you. Now you rule alone, and your cousin Nagarjuna wants to see whether you can. He has taken the fort of Gudapura and calls himself lord there. Three chiefs have come with their men. They look at you more than at the fort. Stay close to them, and they will fight. Take Gudapura back.
+#### 2. Mahoba (about 1182), `mahoba`
+- **Known:** The Madanpur inscriptions of 1182-83 say that he laid the Chandela land waste. Paramardi went on ruling until about 1202. The heroes Alha and Udal belong to a **ballad**.
+- **Game:** A raid with a way home. The men arrive hungry, at little more than half their strength. Two roads lead over two fords, each through two villages. Grain can be bought (little silver), taken, or left alone. Udal charges first, Alha holds the ground between two lakes. After the victory night falls: robbed villages close their road and light a beacon, which calls riders to the ford; paid ones give water and mislead the pursuit. Paramardi's silver can pay back one robbed village. Win: Prithviraj and half the men over the river. Lose: he falls, or too few are left.
+- **Ours, not known:** the course of the raid, the silver, both roads. Semra, Ichhawar, Pachar and Charkhari are places where inscriptions of Paramardi were found (1165 to 1178); they did not lie in this order. Alha on an elephant is our choice, so that the brothers are told apart. The lakes stand for the great tanks of Mahoba. Nobody in the villages can be hurt; the true text says that the real raid was worse.
 
-> **What happened.** Prithviraj took the fort. His cousin escaped and is not heard of again; his cousin's family was captured. The only account is a poem written at Prithviraj's own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer. So the first deed that we know of him was a war inside his own family. His kingdom was one of several in the north, each of them ready to fight the next.
+#### 3. First Tarain (1191), `tarain`. Made first.
 
-#### 2. Mahoba (about 1182)
-- **Known:** He raided the land of the Chandela king Paramardi. His own inscriptions at Madanpur say he laid it waste. Paramardi went on ruling for years. The heroes Alha and Udal belong to a **ballad**.
-- **Game:** A raid with a way home. Win: beat the field army before Mahoba, then bring half your men back over the river. Lose: Prithviraj falls. **Idea:** You win quickly, and then every village that you leave alone lets you pass, and every one that you have robbed closes the road. Harming villagers ends the chapter.
-- **Heroes:** Prithviraj; against him Alha and Udal, "from the ballad". **Needs:** nothing new.
-
-> **Opening.** To the south-east lies the land of the Chandela kings, rich and old. Its king is Paramardi. You want him to know your name. This is not a war to keep land. It is a raid, and a raid is won only when you are home again. The singers of Mahoba will remember two brothers, Alha and Udal, who stood in your way. Beat their army. Then look behind you: the way back leads through every village that you met on the way in.
-
-> **What happened.** Prithviraj's inscriptions say that he laid the Chandela land waste in 1182 or 1183. He did not keep it. Paramardi was still king ten years after Prithviraj was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. What the raid certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.
-
-#### 3. First Tarain (1191). Made.
-
-#### 4. Second Tarain (1192)
-- **Known:** Same field. Prithviraj offered Muhammad of Ghor a free retreat; he answered that he must ask his brother, and attacked before sunrise. Four bodies of mounted archers, 10,000 in all, shot and gave way, shot and gave way, until the Indian army was tired. Then 12,000 fresh armoured horse charged. Numbers of 300,000 and 120,000 are not to be believed.
-- **Game:** Begins in the dark with your men asleep: they wake in groups, and food has not been eaten, so they tire. Win: hold until late afternoon with your elephants and centre unbroken, or wound Muhammad. Lose: Prithviraj falls. **Idea:** **Do not chase.** Whoever follows the archers comes back tired and slow. The player must hold his own chiefs back, who want to charge, by keeping Prithviraj near them.
-- **Heroes:** Prithviraj, Govind Rai; against them Muhammad of Ghor. **Needs:** a tiredness bar. Soldiers all exist.
-
-> **Opening.** Last year you broke him on this field, and he was carried away wounded. Now Muhammad of Ghor is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp slept well. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.
-
-> **What happened.** This battle was lost. The mounted archers wore the army out, and in the afternoon fresh armoured horsemen broke it. Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. That he shot Muhammad with an arrow, blind and guided by a poet's voice, is a legend; Muhammad lived until 1206. Delhi was soon in the hands of his general Aibak, and the Delhi Sultanate grew from that.
+#### 4. Second Tarain (1192), `tarain2`
+- **Known:** Same field. Prithviraj offered a free retreat; the Ghurid ruler answered that he must ask his brother, left fires burning in his camp (Aufi), and attacked before sunrise. Four bodies of mounted archers, 10,000 in all (Minhaj), shot and gave way until the Indian army was tired. Then 12,000 fresh horse charged. That the men had not eaten is a point made by Jadunath Sarkar. Govind Rai was killed (Hasan Nizami). Skanda was busy with another campaign (x). Numbers of 300,000 and 120,000 are not to be believed.
+- **Game:** It begins in the dark: ride from tent to tent and wake the camp. Every man has breath; riding and fighting use it up, rest and food bring it back, and tired men are slow and strike weakly. **Do not chase.** Near Prithviraj the men hold their places, far from him the chiefs ride out after the archers. In the pauses there is time to eat. In the afternoon the fresh riders charge. Win: hold until evening, or wound Muizz ad-Din. Lose: Prithviraj falls, or fewer than a fifth of the men still stand.
+- **Ours, not known:** the plan of the camp, and the pauses.
 
 ### Hammira (Chauhan of Ranthambore, died 1301). Shahi Age (early)
 
@@ -818,7 +806,7 @@ Seen only as extracts, because Wikipedia stopped answering us: [Anglo-Mysore War
 | Question | Answer |
 |---|---|
 | Does any chapter ask the player to attack a sacred building? | No. Places at risk: Vatapi, Kanchi, Srivijaya, Colachel (a church by the beach), Hampi and Goa. If such a building stands on the map it is a Wonder in the rules and cannot be harmed |
-| Does any chapter reward harm to unarmed people? | No. Surat, Burhanpur, Lanka 993 and Javli are told, not played. Pune 1663, Gogunda and Mahoba are lost if an unarmed person is killed by your side |
+| Does any chapter reward harm to unarmed people? | No. Surat, Burhanpur, Lanka 993 and Javli are told, not played. Pune 1663 and Gogunda are lost if an unarmed person is killed by your side. At Mahoba nobody unarmed can be hurt, and robbing a village costs you the road |
 | Where was the truth worse than our game? | Pune 1663, Ponda 1675, Chittor 1568, Mahoba 1182, Srirangapatna 1799. The ending says so each time |
 | Is anyone simply the villain? | No. Man Singh, Shaista Khan, Dilir Khan, Rahim, Rai Bagan, Ram Singh, De Lannoy and Alauddin each have a human sentence. Aurangzeb still needs one when Tarabai's texts are written |
 | Is religion made the cause? | Only as quoted: Akbar's letter after Chittor and Babur before Khanwa. Against that stand Hakim Khan Sur, Hasan Khan Mewati, Hammira's guests, Siddi Hilal, Daulat Khan, Bagh Hazarika, and the Rajputs with Akbar and Aurangzeb |
@@ -844,7 +832,7 @@ W won, L lost, T treaty or draw, in history, seen from the player's side. **Bold
 | Rajaraja | *Kandalur c. 988 W*, Vengi c. 1000 W, Satyashraya c. 1005 W |
 | Rajendra | Maski c. 1020 W, Ganges c. 1022 W, Srivijaya 1025 W |
 | Naiki Devi | Kasahrada 1178 W |
-| Prithviraj | *The Cousin c. 1180 W*, Mahoba 1182 W, **First Tarain 1191 W**, Second Tarain 1192 L |
+| Prithviraj | **The Cousin c. 1180 W**, **Mahoba 1182 W**, **First Tarain 1191 W**, **Second Tarain 1192 L** |
 | Rudrama Devi | *Revolt W*, Warangal c. 1270 W, Ambadeva 1289 L |
 | Hammira | First siege 1291 W, *The Guests 1300 W*, The Stone 1301 W, Last Gate 1301 L |
 | Delhi against the Mongols | Kili 1299 W, Siri 1303 W, Amroha 1305 W |

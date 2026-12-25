@@ -11,6 +11,7 @@ import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
 import { atHall, atHero } from './flags.js';
 import { TowerMen } from './towermen.js';
+import { wallShade } from './wallshade.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -149,7 +150,7 @@ export class Renderer {
   draw(game, view, alpha, dt) {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
     this.game = game; this.fit(game);
-    this.sprites.ages = game.players.map((p) => p.age); this.sprites.trees = flora(map).tree; this.sprites.across = map.size;
+    this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size;
     this.glideZoom(dt);
     this.clampCam();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -205,6 +206,7 @@ export class Renderer {
     for (const e of ground) this.drawBuilding(ctx, e, view);
     for (const r of heaps) this.drawRuin(ctx, r);
     this.bits.update(game, list, alpha, dt, view);
+    wallShade(ctx, list, (e) => this.joins(game, e.tx, e.ty, e.owner), (e) => e.style || this.sprites.ages[e.owner] || 1);
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
@@ -439,7 +441,7 @@ export class Renderer {
   smooth(dens) { const r = this.k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }
 
   blit(ctx, f, sx, sy) {
-    if (!f) return;
+    if (!f || !f.img) return;
     if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
       const x = (Math.round(sx * this.k + this.ox) - this.ox) / this.k, y = (Math.round(sy * this.k + this.oy) - this.oy) / this.k;
       const was = ctx.imageSmoothingEnabled;

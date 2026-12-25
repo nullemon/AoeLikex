@@ -5,6 +5,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { T_WATER, T_FORD, T_GRASS } from './map.js';
 import { flora } from './flora.js';
 import { BEASTS } from './herds.js';
+import { freshJson } from './fresh.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', TALL = 39.2; // map pixels for one tile of height
 const any = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -33,8 +34,8 @@ const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide scree
 
 export class Life {
   constructor(renderer, audio) {
-    this.R = renderer; this.audio = audio; this.man = null; this.raw = {}; this.dark = {}; this.groups = []; this.air = []; this.off = new WeakMap();
-    fetch(BASE + 'life.json').then((r) => r.json()).then((m) => Promise.all(Object.keys(m).map((n) => new Promise((ok) => { const i = new Image(); i.onload = () => { this.raw[n] = i; ok(); }; i.onerror = ok; i.src = BASE + 'life_' + n + '.png'; }))).then(() => { this.man = m; renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; })).catch(() => { /* the land stays still without them */ });
+    this.R = renderer; this.audio = audio; this.man = null; this.raw = {}; this.dark = new WeakMap(); this.groups = []; this.air = []; this.off = new WeakMap();
+    freshJson(BASE + 'life.json').then((m) => Promise.all(Object.keys(m).map((n) => renderer.sprites.open('life_' + n + '.png', true).then((q) => { if (q) this.raw[n] = true; }))).then(() => { this.man = m; renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; })).catch(() => { /* the land stays still without them */ });
   }
   get ready() { return !!this.man; }
   // Deer and sheep are things of the match (js/herds.js); here they are only drawn. A new match has them as soon as all their sheets are there.
@@ -266,7 +267,7 @@ export class Life {
   tree(i, j) { const N = this.map.size; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (this.map.inside(i + a, j + b) && this.wood[(j + b) * N + i + a] && this.map.occ[(j + b) * N + i + a]) return true; return false; }
 
   // ---------------------------------------------------------------- pictures
-  cell(sheet, an, f, dir) { const m = this.man[sheet], a = m.anims[an] || m.anims.stand || m.anims.lie, n = m.frames.length / 8, q = m.frames[dir * n + a[0] + f % a[1]]; return { img: this.raw[sheet], pixel: m.pixel, sx: q[0], sy: q[1], sw: q[2], sh: q[3], ax: q[4], ay: q[5] }; }
+  cell(sheet, an, f, dir) { const m = this.man[sheet], a = m.anims[an] || m.anims.stand || m.anims.lie, n = m.frames.length / 8, q = m.frames[dir * n + a[0] + f % a[1]]; return this.R.sprites.plain({ file: 'life_' + sheet + '.png', pixel: m.pixel, frames: [q] }, 0); }
   // Those that stand on the ground, to be drawn among the people and trees. Nobody sees them where the land lies in the dark.
   sights(game, left, right, top, bottom, out) {
     if (!this.man || game !== this.game) return;
@@ -276,16 +277,16 @@ export class Life {
       out.push({ sx, sy: c.rider ? sy + 0.5 : sy, f: this.cell(c.sheet, c.an, c.f, c.dir), up: c.rider ? 17 : 0 });
     }
   }
+  black(i) { let c = this.dark.get(i); if (!c) { this.dark.set(i, (c = document.createElement('canvas'))); const x = c.getContext('2d'); c.width = i.width; c.height = i.height; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, c.width, c.height); } return c; }
   wing(b) { return b.kind === 'kite' ? (b.flap > 0 ? ['fly', Math.floor(b.t * 6)] : ['glide', Math.floor(b.t / 2.3)]) : ['fly', Math.floor(b.t * (b.kind === 'parakeet' ? 17 : b.kind === 'crow' ? 9 : 7.5))]; }
   // The shadows of the birds pass over the ground far below them.
   shadows(ctx, game) {
     if (!this.man || game !== this.game) return;
     for (const b of this.air) {
       const s = b.sheet || b.kind; if (!this.raw[s] || !this.inView || !this.inView(b.x, b.y, 200) || !game.visibleAt(b.x, b.y)) continue;
-      if (!this.dark[s]) { const i = this.raw[s], c = this.dark[s] = document.createElement('canvas'), x = c.getContext('2d'); c.width = i.width; c.height = i.height; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, c.width, c.height); }
       const [an, f] = this.wing(b), q = this.cell(s, an, f, b.dir); if (!q) continue; const sx = (b.x - b.y) * HW + b.h * 28, sy = (b.x + b.y) * HH - b.h * 5; // to the right, as all shadows here
      
-      ctx.globalAlpha = Math.max(0.12, 0.34 - b.h * 0.03) * (1 - (b.away || 0)); ctx.drawImage(this.dark[s], q.sx, q.sy, q.sw, q.sh, sx - q.ax / q.pixel, sy - q.ay / q.pixel * 0.7, q.sw / q.pixel, q.sh / q.pixel * 0.7); ctx.globalAlpha = 1;
+      ctx.globalAlpha = Math.max(0.12, 0.34 - b.h * 0.03) * (1 - (b.away || 0)); ctx.drawImage(this.black(q.img), q.sx, q.sy, q.sw, q.sh, sx - q.ax / q.pixel, sy - q.ay / q.pixel * 0.7, q.sw / q.pixel, q.sh / q.pixel * 0.7); ctx.globalAlpha = 1;
     }
   }
   flying(ctx, game) {
