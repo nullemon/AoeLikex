@@ -105,3 +105,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=48-71@24 W=128
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 elephantpen
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable_a4
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_y_a4
