@@ -1,5 +1,5 @@
 // The campaign of Porus. Facts and sources: docs/eras.md and docs/campaigns.md.
-import { O, put, raise, mend, mine, clock } from './kit.js';
+import { O, put, raise, mend, mine, clock, alive } from './kit.js';
 import { rich } from './riches.js';
 import country from '../lands/hydaspes.js';
 
@@ -118,6 +118,7 @@ export const hydaspes = {
       w ? `Next crossing in ${clock(Math.max(0, w.t - g.time))}` : `Break the last attack: ${left} left`,
     ];
   },
+  risks: (g) => { const w = LANDINGS[g.task.next]; return [alive('Royal Hall', g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town')), w && { text: `Next crossing ${clock(Math.max(0, w.t - g.time))}` }]; },
   // How dark and wet it is, 0 to 1: the storm of the crossing blows over in the first minutes.
   storm(g) { return Math.max(0, Math.min(1, (260 - g.time) / 120)); },
 
