@@ -8,7 +8,7 @@ import { freshJson, freshImage, fresh } from './fresh.js';
 
 const BASE = 'assets/sprites/';
 const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
-const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap' }; // looping villager work -> frames in the sheet
+const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap', carve: 'carve' }; // looping villager work -> frames in the sheet
 // A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
 const FALL = 0.8;
 const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
@@ -25,7 +25,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 4.8, ghuridarcher: 4.8, ghuridlancer: 4.8, prithviraj: 4.8, savar: 3.9, cannon: 10.05 };
+const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, chariot: 4.8, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 4.8, ghuridlancer: 4.8, prithviraj: 4.8, savar: 3.9, cannon: 10.05 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -33,7 +33,7 @@ const CROPS = {
   horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 7, 128, 114],
-  rajput: [2, 0, 82, 52], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, 0, 84, 52], prithviraj: [2, 0, 88, 54],
+  rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, 0, 84, 52], prithviraj: [2, 0, 88, 54],
   supplycart: [0, 0, 74, 100],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
 };
@@ -265,6 +265,7 @@ export class Sprites {
     let name = u && u.left && m.anims.left ? 'left' : anim; // a cart whose oxen have run off
     if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
     else if (WORK[anim]) name = m.anims[WORK[anim]] ? WORK[anim] : (anim === 'hoe' || anim === 'reap') && m.anims.forage ? 'forage' : 'attack';
+    if (anim === 'carve' && !m.anims.carve) { name = m.anims.reap ? 'reap' : 'guard'; t = 0; } // at a carcass: until his own pictures are there the one harvest picture without corn
     const times = m.times || {}, id = u ? u.id : 0;
     if (anim === 'attack') {
       if (m.anims.fight) name = 'fight'; else if (m.anims.attack2 && u && (u.blow + id) % 2) name = 'attack2';
@@ -296,7 +297,7 @@ export class Sprites {
   // What a villager carries on his head, seen from the same side as he is.
   headLoad(u, row) {
     const m = this.man.units[faceOf(u)], k = ['food', 'wood', 'stone', 'iron'].indexOf(u.carry.res);
-    const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + m.anims.load[0] + k], img = this.tintFrame(part ? m.files[part] : m.file, u.owner, sx, sy, sw, sh, m.pixel, true);
+    const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + (u.carry.meat && m.anims.bundle ? m.anims.bundle[0] : m.anims.load[0] + k)], img = this.tintFrame(part ? m.files[part] : m.file, u.owner, sx, sy, sw, sh, m.pixel, true);
     return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   decays(type) { return !!this.man.units[type].anims.rot; }
