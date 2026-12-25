@@ -28,7 +28,7 @@ How Udaipur, Gogunda, Zawar and Chavand lie to each other; the long ranges in th
 Everything: this is a country, not a field.
 
 ## Guessed
-That the camp stood in just these six places in those years. Chavand and Awargarh are named as Pratap's places, the other four are ours. We found no account of how the search went. The ways are the easiest walking, not known old roads.
+That the camp stood in just these six places in those years. Chavand and Awargarh are named as Pratap's places, the other four are ours. We found no account of how the search went. The ways are the easiest walking, not known old roads; the one from Ubeshwar to Girwa is drawn by us, south of the hills behind Udaipur, so that nobody has to pass the garrison.
 
 ## Changed
 The two posts to take back were Mohi and Gogunda. They are now Udaipur and Gogunda: both are named among the places regained, and Mohi lies outside this country.
