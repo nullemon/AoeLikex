@@ -255,3 +255,4 @@ CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw re
 for w in chandbibi ashoka prithviraj hammira sanga kanhoji; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:7
+for w in chandbibi naiki raibagan durgavati; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
