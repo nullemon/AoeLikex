@@ -343,3 +343,4 @@ CAST=/tmp/gatecast_08 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dr
 python3 tools/blender/grow.py render-out/moss/wild range_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a4_fall
+CAST=/tmp/gatecast_20 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 120-125
