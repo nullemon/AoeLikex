@@ -104,42 +104,42 @@
   "key": "6b835f30237a"
  },
  "bayana_story": {
-  "s": 40.72,
+  "s": 38.68,
   "at": [
    0.04,
-   6.55,
-   10.91,
-   12.83,
-   18.14,
-   27.33,
-   31.34,
-   37.7
+   6.16,
+   10.24,
+   12.43,
+   18.16,
+   26.2,
+   30.09,
+   36.02
   ],
   "say": [
    "Babur, the ruler of Kabul, has beaten the Sultan of Delhi at Panipat.",
    "Many thought that he would take the treasure and go home.",
    "He is staying.",
-   "Now the fight for Hindustan is between him and you, Sanga.",
+   "Now the fight for Hindustan is between him and you, Maharana Sanga.",
    "Hasan Khan of Mewat has joined you, and so has Prince Mahmud Lodi, the dead Sultan's brother.",
    "So Afghans and Rajputs share one camp.",
    "Babur's men sit in the fort of Bayana, and riders are on the way to help them.",
    "Keep the riders away from the walls."
   ],
-  "key": "6db559811162"
+  "key": "6cd2109b33fc"
  },
  "bayana_truth": {
-  "s": 52.59,
+  "s": 48.84,
   "at": [
    0.04,
-   3.3,
-   6.03,
-   10.23,
-   13.52,
-   25.88,
-   31.15,
-   35.2,
-   42.41,
-   46.73
+   2.86,
+   5.53,
+   9.3,
+   12.59,
+   23.04,
+   28.22,
+   32.1,
+   39.01,
+   43.86
   ],
   "say": [
    "What happened at Bayana.",
@@ -150,25 +150,25 @@
    "His men praised the Rajputs' courage, and fear went through his camp.",
    "Babur gave up wine and had his cups broken.",
    "In his memoirs he calls this a holy war, and he had his officers swear not to turn back.",
-   "Whether Sanga took the fort is told differently.",
+   "Whether Maharana Sanga took the fort is told differently.",
    "He did not attack at once, and Babur used the weeks to chain his carts together."
   ],
-  "key": "6dc5d2794766"
+  "key": "ad4f6473db4a"
  },
  "bazbahadur_story": {
-  "s": 40.6,
+  "s": 37.6,
   "at": [
    0.04,
-   6.35,
-   16.67,
-   20.24,
-   26.53,
-   29.88,
-   33.89,
-   36.74
+   6.18,
+   14.76,
+   18.21,
+   24.0,
+   27.47,
+   31.23,
+   34.23
   ],
   "say": [
-   "You are Durgavati, born a Chandel princess and now the Rani of Garha.",
+   "You are Rani Durgavati, born a Chandel princess and now the Rani of Garha.",
    "Your husband is dead and your son is still young, so you rule for him over forests, hills and thousands of villages.",
    "Many of them are Gond villages.",
    "Baz Bahadur, the new Sultan of Malwa, thinks that this will be easy.",
@@ -177,27 +177,27 @@
    "They will come if they see you.",
    "Ride to them, and bring them to the pass in time."
   ],
-  "key": "debbd7d306db"
+  "key": "53a9c1e636be"
  },
  "bazbahadur_truth": {
-  "s": 58.32,
+  "s": 54.87,
   "at": [
    0.04,
-   5.44,
-   9.06,
-   12.7,
-   20.01,
-   23.38,
-   28.36,
-   35.21,
-   38.82,
-   43.19,
-   48.1,
-   54.83
+   4.78,
+   8.61,
+   12.08,
+   18.83,
+   22.03,
+   26.76,
+   33.3,
+   36.97,
+   41.0,
+   45.47,
+   51.83
   ],
   "say": [
    "What happened between fifteen fifty-five and fifteen sixty.",
-   "Durgavati beat Baz Bahadur.",
+   "Rani Durgavati beat Baz Bahadur.",
    "The historian Ferishta tells how.",
    "Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush.",
    "The Sultan escaped alone.",
@@ -209,7 +209,7 @@
    "In fifteen sixty-one Akbar's army first drove Baz Bahadur out of Malwa.",
    "After that the Mughal empire was her neighbour."
   ],
-  "key": "221b09ef64e7"
+  "key": "242cb6852a59"
  },
  "bhopal_story": {
   "s": 35.51,
@@ -684,17 +684,17 @@
   "key": "222040eb7b3f"
  },
  "dholpur_story": {
-  "s": 40.93,
+  "s": 39.3,
   "at": [
    0.04,
-   3.43,
-   14.26,
-   18.84,
-   22.08,
-   26.25,
-   31.7,
-   35.89,
-   39.23
+   3.39,
+   13.14,
+   17.52,
+   20.65,
+   24.74,
+   29.99,
+   34.16,
+   37.6
   ],
   "say": [
    "The Sultan wants his revenge.",
@@ -707,20 +707,20 @@
    "But your men all want the same thing.",
    "Strike quickly."
   ],
-  "key": "83503b6a8c8d"
+  "key": "9ed5ff298e19"
  },
  "dholpur_truth": {
-  "s": 49.66,
+  "s": 45.39,
   "at": [
    0.04,
-   3.15,
-   9.0,
-   14.44,
-   22.66,
-   30.95,
-   36.94,
-   43.47,
-   46.21
+   2.77,
+   8.1,
+   12.91,
+   20.41,
+   28.27,
+   33.63,
+   39.72,
+   42.35
   ],
   "say": [
    "What happened at Dholpur.",
@@ -733,7 +733,7 @@
    "That ruler was Babur.",
    "The three separate camps are our invention."
   ],
-  "key": "bb4f46155836"
+  "key": "da3d0f522247"
  },
  "earthwall_story": {
   "s": 36.57,
@@ -786,17 +786,17 @@
   "key": "6f68714d674d"
  },
  "gagron_story": {
-  "s": 40.53,
+  "s": 39.05,
   "at": [
    0.04,
-   7.34,
-   14.49,
-   17.75,
-   24.5,
-   28.0,
-   30.27,
-   33.71,
-   35.86
+   6.6,
+   13.07,
+   16.22,
+   22.39,
+   26.05,
+   28.58,
+   31.95,
+   34.09
   ],
   "say": [
    "The Rajput chief Medini Rai once saved the throne of Mahmud, Sultan of Malwa.",
@@ -807,37 +807,37 @@
    "Do not let them rest.",
    "But Mahmud fights in the front line.",
    "Take him alive.",
-   "You are Sanga, and you do not kill a king who can no longer fight."
+   "You are Maharana Sanga, and you do not kill a king who can no longer fight."
   ],
-  "key": "cb0b7f83f534"
+  "key": "8aabeee564de"
  },
  "gagron_truth": {
-  "s": 50.4,
+  "s": 49.54,
   "at": [
    0.04,
-   3.35,
-   5.32,
-   12.65,
-   19.26,
-   25.33,
-   31.15,
-   37.98,
-   45.6,
-   47.65
+   2.98,
+   5.82,
+   12.63,
+   18.62,
+   24.79,
+   30.59,
+   36.98,
+   44.68,
+   47.07
   ],
   "say": [
    "What happened at Gagron.",
-   "Sanga won.",
+   "Maharana Sanga won.",
    "Mahmud attacked at once with tired men, against the advice of the general from Gujarat.",
    "At the end he charged with only ten riders, and was taken covered with wounds.",
-   "Sanga took him to his own tent, had him nursed, and brought him to Chittor.",
+   "The Maharana took him to his own tent, had him nursed, and brought him to Chittor.",
    "After some months, most say three or six, he sent him home with an escort.",
    "Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage.",
-   "A history from Gujarat thinks that Sanga was so gentle because he feared the neighbouring sultans.",
+   "A history from Gujarat thinks that the Maharana was so gentle because he feared the neighbouring sultans.",
    "Others praised him.",
    "He kept a large part of Malwa."
   ],
-  "key": "e941e1028a79"
+  "key": "ffe7a671401d"
  },
  "gogunda_story": {
   "s": 29.18,
@@ -1648,74 +1648,74 @@
   "key": "247519546630"
  },
  "khanwa_story": {
-  "s": 38.83,
+  "s": 36.91,
   "at": [
    0.04,
-   3.32,
-   11.76,
-   13.85,
-   18.01,
-   21.94,
-   31.41,
-   34.6
+   3.53,
+   10.78,
+   13.64,
+   17.72,
+   21.8,
+   30.36,
+   33.55
   ],
   "say": [
    "There they are, behind their wagons.",
    "Babur has had carts tied together with chains, and between them stand cannon and men with matchlocks.",
-   "You are Sanga.",
+   "You are Maharana Sanga.",
    "They say that you have won eighteen great battles.",
    "You have one eye, one arm and eighty scars.",
    "Behind you stand the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi.",
    "Do not ride against the wagons.",
    "Break his wings, and come to the guns from behind."
   ],
-  "key": "7dd3d20f820d"
+  "key": "597dfb9db4c8"
  },
  "khanwa_truth": {
-  "s": 62.1,
+  "s": 58.79,
   "at": [
    0.04,
-   3.2,
-   4.98,
-   11.65,
-   15.79,
-   22.55,
-   26.9,
-   33.14,
-   36.73,
-   44.99,
-   50.82,
-   59.54
+   2.85,
+   4.93,
+   12.29,
+   16.77,
+   22.87,
+   26.85,
+   32.2,
+   36.02,
+   43.26,
+   48.85,
+   55.93
   ],
   "say": [
    "What happened at Khanwa.",
    "Babur won.",
-   "Sanga's horsemen charged for hours, but reserves, cannon and matchlocks broke them.",
-   "Sanga was hit and carried away unconscious.",
+   "Maharana Sanga's horsemen charged for hours, but reserves, cannon and matchlocks broke them.",
+   "The Maharana was hit and carried away unconscious.",
    "According to tradition a Jhala chief took his place under the royal umbrella.",
    "Hasan Khan and many chiefs died.",
    "Babur had a grim monument to his victory made from the dead.",
    "Later books say that Silhadi changed sides.",
-   "This is doubtful: Babur's own report names Silhadi's son among Sanga's dead.",
-   "Sanga vowed not to enter Chittor before he had beaten Babur.",
+   "This is doubtful: Babur's own report names Silhadi's son among the Maharana's dead.",
+   "The Maharana vowed not to enter Chittor before he had beaten Babur.",
    "He died in fifteen twenty-eight, reportedly poisoned by nobles who wanted no more war.",
-   "His grandson was Pratap."
+   "His grandson was Maharana Pratap."
   ],
-  "key": "fe19433fd6e8"
+  "key": "534fcd9c3932"
  },
  "khatoli_story": {
-  "s": 38.09,
+  "s": 37.5,
   "at": [
    0.04,
-   3.42,
-   10.59,
-   21.1,
-   25.1,
-   27.68,
-   32.28
+   5.41,
+   11.79,
+   21.45,
+   25.4,
+   28.05,
+   32.65
   ],
   "say": [
-   "You are Sanga, Rana of Mewar.",
+   "You are Maharana Sangram Singh, called Sanga, ruler of Mewar.",
    "You lost an eye long ago, in a quarrel with your own brothers over who should rule.",
    "Now Ibrahim Lodi, the new Sultan of Delhi, has heard that you are taking land on his border, and he comes himself with his army.",
    "His nobles are Afghans and good riders.",
@@ -1723,33 +1723,33 @@
    "There is no wall here and no river to hide behind.",
    "Meet him in the open field, and stay in the saddle, whatever happens to you."
   ],
-  "key": "38ea8499f4d4"
+  "key": "48b21ec469db"
  },
  "khatoli_truth": {
-  "s": 48.01,
+  "s": 45.82,
   "at": [
    0.04,
-   3.41,
-   5.36,
-   12.54,
-   18.41,
-   25.35,
-   31.74,
-   35.23,
-   43.96
+   2.97,
+   5.8,
+   12.52,
+   17.96,
+   24.48,
+   30.76,
+   34.37,
+   42.43
   ],
   "say": [
    "What happened at Khatoli.",
-   "Sanga won.",
+   "Maharana Sanga won.",
    "After about five hours, it is said, the army of Delhi fled, and the Sultan with it.",
    "A Lodi prince was captured and, it is told, set free for a ransom.",
    "Some say today that it was Ibrahim himself, but the older books we read do not.",
-   "Sanga lost an arm to a sword, and an arrow lamed him for life.",
+   "The Maharana lost an arm to a sword, and an arrow lamed him for life.",
    "An older book blames a cannonball.",
    "According to tradition he later sat down on the floor before his nobles, because a maimed man should not be king.",
    "They took him by the hand and led him back to the throne."
   ],
-  "key": "f70bfa6b4dca"
+  "key": "149ecdb014b1"
  },
  "kolhapur_story": {
   "s": 38.33,
@@ -2284,22 +2284,22 @@
   "key": "ca64a2c265c9"
  },
  "narrai2_story": {
-  "s": 36.45,
+  "s": 36.11,
   "at": [
    0.04,
-   5.23,
-   9.71,
-   12.78,
-   15.5,
-   20.18,
-   25.46,
-   28.76,
-   32.82,
-   35.04
+   5.1,
+   9.84,
+   12.87,
+   15.62,
+   20.13,
+   25.18,
+   28.67,
+   32.58,
+   34.8
   ],
   "say": [
    "It is evening, and today's victory is only a few hours old.",
-   "You are Durgavati, and your officers sit around you.",
+   "You are Rani Durgavati, and your officers sit around you.",
    "The men are tired, they say.",
    "Let us wait for the morning.",
    "You know what the morning will bring, for the cannon are close.",
@@ -2309,22 +2309,22 @@
    "You are the Rani.",
    "Decide."
   ],
-  "key": "4ecf2552d588"
+  "key": "7af01f79c676"
  },
  "narrai2_truth": {
-  "s": 52.39,
+  "s": 48.76,
   "at": [
    0.04,
-   3.43,
-   8.06,
-   13.01,
-   18.29,
-   21.19,
-   24.66,
-   28.97,
-   35.36,
-   42.52,
-   48.67
+   3.04,
+   7.6,
+   12.16,
+   17.1,
+   20.29,
+   23.91,
+   27.67,
+   33.5,
+   39.68,
+   45.46
   ],
   "say": [
    "What happened on the second day.",
@@ -2332,32 +2332,32 @@
    "Three times her son Bir Narayan drove the enemy back.",
    "Then he was wounded and led away, and many went with him.",
    "About three hundred men stayed.",
-   "Two arrows struck Durgavati.",
+   "Two arrows struck Rani Durgavati.",
    "Her faithful Adhar wanted to carry her away.",
    "She refused, and died by her own dagger rather than be captured.",
    "Two months later her son fell at Chauragarh, where the women died by fire.",
    "Asaf Khan hid most of the treasure from Akbar, who later made him give it up.",
    "A smaller Garha went back to her husband's family."
   ],
-  "key": "c31982fc325d"
+  "key": "adbdeb4e7ecc"
  },
  "narrai_story": {
-  "s": 43.51,
+  "s": 42.09,
   "at": [
    0.04,
-   2.42,
-   8.58,
-   12.35,
-   16.49,
-   21.95,
-   25.35,
-   32.1,
-   35.83,
-   39.2,
-   41.69
+   2.99,
+   8.97,
+   12.73,
+   16.48,
+   21.52,
+   25.11,
+   31.49,
+   35.02,
+   38.24,
+   40.71
   ],
   "say": [
-   "You are Durgavati.",
+   "You are Rani Durgavati.",
    "Asaf Khan, one of Akbar's governors, has come with ten thousand horsemen.",
    "At first you had only five hundred men.",
    "Your minister Adhar advised you to wait.",
@@ -2369,25 +2369,25 @@
    "Today he has none.",
    "Use today."
   ],
-  "key": "0d1638d7b99f"
+  "key": "17f4773c0589"
  },
  "narrai_truth": {
-  "s": 47.63,
+  "s": 44.94,
   "at": [
    0.04,
-   4.05,
-   6.5,
-   11.76,
-   17.05,
-   22.36,
-   29.53,
-   33.97,
-   39.64,
-   43.75
+   3.49,
+   6.36,
+   11.54,
+   16.4,
+   21.6,
+   28.14,
+   32.04,
+   37.78,
+   41.8
   ],
   "say": [
    "What happened at Narrai on the first day.",
-   "Durgavati won.",
+   "Rani Durgavati won.",
    "Abul Fazl, court writer on the other side, tells it like this.",
    "She rode her elephant in armour and told her men not to hurry.",
    "Let the enemy come into the gorge, she said, then we fall on them.",
@@ -2397,7 +2397,7 @@
    "None of her officers agreed, and she gave way.",
    "The writer had no reason to make her look wise."
   ],
-  "key": "393f38c729b1"
+  "key": "bbcfe87dca57"
  },
  "palkhed_story": {
   "s": 38.52,
