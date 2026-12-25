@@ -4,6 +4,9 @@ import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
 import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
 import { openSheet, LEAN } from './sheets.js';
+import { flora } from './flora.js';
+import { PICS, aside } from './grove.js';
+import { TREES } from './trees.js';
 import { freshJson, freshImage, fresh, stamped } from './fresh.js';
 
 const BASE = 'assets/sprites/';
@@ -25,7 +28,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 4.8, alexander: 3.9, ashoka: 4.8, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 4.8, ghuridlancer: 3.9, prithviraj: 4.8, savar: 3.9, cannon: 10.05, supplycart: 9.8 };
+const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, supplycart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -33,7 +36,7 @@ const CROPS = {
   horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94], naiki: [2, 2, 101, 40],
-  rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, -2, 57, 42], prithviraj: [2, 0, 88, 54],
+  rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, -2, 57, 42], ghuridlancer: [2, -2, 57, 42], prithviraj: [2, 0, 88, 54],
   supplycart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92],
   mavala: [0, 1, 48, 31], shivaji: [0, 1, 48, 32], bajiprabhu: [0, 1, 49, 32], marathahorse: [0, 4, 66, 48], shivajirides: [0, 4, 62, 46], fazlkhan: [0, 4, 66, 48], murarbaji: [0, 1, 49, 32], litter: [0, 0, 54, 70],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
@@ -41,7 +44,8 @@ const CROPS = {
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
-const BUSTS = new Set(['ashoka', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides']);
+const BUSTS = new Set(['ashoka', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
+  'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
 export class Sprites {
   constructor() {
     this.man = null;
@@ -60,6 +64,7 @@ export class Sprites {
   async load(onProgress) {
     this.man = await freshJson(BASE + 'manifest.json');
     UNITS.cannon.unseen = !this.man.units.cannon; // nobody trains one before its pictures are there
+    for (const k in UNITS) if (UNITS[k].own) UNITS[k].unseen = !this.man.units[k];
     // things of the battles whose own pictures are not there yet borrow a still one from the sights of the land
     const D = this.man.decor, still = (m) => ({ file: m.file, pixel: m.pixel, dirs: [0, 1, 2, 3, 4, 5, 6, 7], anims: { idle: [0, 1] }, frames: Array(8).fill([0, 0, m.w, m.h, m.ax, m.ay]), top: 40 });
     for (const k in UNITS) if (!this.man.units[k] && !this.man.units[UNITS[k].art] && D[UNITS[k].sight]) this.man.units[k] = still(D[UNITS[k].sight]);
@@ -74,7 +79,7 @@ export class Sprites {
     for (const k of ['villager', 'villagerw', 'spearman', 'swordsman', 'archer', 'horseman', 'elephant']) for (const f of this.sheetsOf(k)) files.add(f); // the village behind the first screen, and whoever a match begins with
     for (const k in this.man.buildings) files.add(this.man.buildings[k].file);
     const pins = [...Object.values(this.man.buildings), this.man.decor.umbrella].filter(Boolean).map((m) => m.file); for (const f of pins) files.add(f);
-    for (const group of ['nodes', 'decor']) for (const k in this.man[group]) pictures.add(this.man[group][k].file);
+    for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k]) pictures.add(this.man[group][k].file);
     for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) pictures.add('../ground/' + k + '.png');
     let done = 0; const all = files.size + pictures.size, step = () => { onProgress && onProgress(++done / all); };
     await Promise.all([...[...pictures].map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; step(); })), ...[...files].map((f) => this.open(f, pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
@@ -133,7 +138,12 @@ export class Sprites {
   // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
   prepare(game) {
     const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
-    return wait.length ? Promise.all(wait.map((f) => this.open(f))) : null;
+    const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
+  }
+  // The trees of this land (js/grove.js): only their pictures are fetched, and those of the land before are let go. Null when all are at hand.
+  wood(map) {
+    const want = new Set(flora(map).used.filter((k) => TREES[k] && this.man.nodes[k]).map((k) => this.man.nodes[k].file)); for (const k in TREES) { const m = this.man.nodes[k]; if (m && !want.has(m.file)) delete this.raw[m.file]; }
+    const wait = [...want].filter((f) => !this.raw[f]); return wait.length ? Promise.all(wait.map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; }).catch(() => {}))) : null;
   }
   // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
   muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
@@ -380,15 +390,11 @@ export class Sprites {
       const x = i - dx, y = j - dy; to[(j + pad) * W + i + pad] = x >= 0 && y >= 0 && x < f[2] && y < f[3] ? all[y * f[2] + x] : 0;
     }
   }
-  // Where flames belong on a hurt building, in map pixels from its foot: always the same places in the same order, so that a fire that has
-  // caught stays where it is and new ones only join it. First the holes of the battered building, then those of the broken one, then beside them.
+  // Where a hurt building burns, in map pixels from its foot: [x, y, size] in the order in which the fires catch. Every place is solid roof or
+  // wall in the battered and in the broken picture (tools/fireplaces.py), so a fire that has caught can stay where it is. Null when nothing is known.
   fires(e, variant) {
-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), name = looks[variant % looks.length], m = (this.man.hurts || {})[name]; if (!m || !m.fires) return null;
-    this.flames ||= new Map(); let list = this.flames.get(name); if (list) return list;
-    list = []; const add = (x, y) => { if (list.length < 5 && list.every((p) => Math.hypot(p[0] - x, (p[1] - y) * 0.8) > 17)) list.push([x, y]); };
-    for (const stage of m.fires) for (const [x, y] of stage || []) add(x, y);
-    const first = list.length; for (let r = 1; r < 3; r++) for (let k = 0; k < first; k++) for (const s of [1, -1]) { const [x, y] = list[k]; add(x + s * 21 * r * (x > 0 ? -1 : 1), y + 9 * r); }
-    this.flames.set(name, list); return list;
+    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
+    return (m && m.burns && m.burns.length && m.burns) || null;
   }
   // Pictures of the building site (tools/blender/rise.py): those of the ages now reached are at hand, and of one that is about to begin.
   siteSheets(age) {
@@ -420,19 +426,19 @@ export class Sprites {
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n, m.frames.length - 1)], img = this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel);
     return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
-  treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.man.nodes['tree' + k] ? k : e.variant; } // js/flora.js
+  treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.raw[(this.man.nodes[PICS[k]] || {}).file] ? k : e.variant; } // js/grove.js
   // Rocks and fruit bushes stand in clusters, and each has three looks (stone, stone2, stone3), so that a row is not one picture again and again.
   nodeName(e) {
-    if (e.type === 'tree') return 'tree' + this.treeKind(e);
+    if (e.type === 'tree') return PICS[this.treeKind(e)];
     const n = e.x === undefined ? 0 : ((e.x | 0) + (e.y | 0) + ((e.x | 0) >> 1)) % 3, name = n > 0 ? e.type + (n + 1) : e.type;
     return this.man.nodes[name] ? name : e.type;
   }
   node(e) {
     const m = this.man.nodes[this.nodeName(e)];
     if (!m) return null; // no picture for it
-    let img = this.raw[m.file];
+    let img = this.raw[m.file]; const off = e.type === 'tree' && e.tx !== undefined ? aside(e.tx, e.ty) : null; // a little beside the middle of its tile
     if (LOOK.outline) { const key = 'o|' + m.file; let q = this.tinted.get(key); if (!q) this.tinted.set(key, (q = { c: this.finish(img, m.pixel ? 0.5 * m.pixel : 1) })); q.used = this.now; img = q.c; }
-    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax - (off ? off[0] * m.pixel : 0), ay: m.ay - (off ? off[1] * m.pixel : 0) };
   }
 
   // Pictures of things being used up (tools/blender/stages.py): one frame of a tree, rock, fruit bush or rice field. Null while it is still loading.

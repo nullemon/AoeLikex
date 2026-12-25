@@ -1,12 +1,10 @@
-# The story box: scenes between the chapters
+# The story page: drawings and facts of the stories
 
-After a chapter, won or lost, a painted wooden box opens and tells what really happened. Code: `js/story.js`, `css/story.css`. Models: `tools/blender/story_*.py`.
+After a chapter, won or lost, a sheet lies on a table. On the left is a drawing, on the right the words write themselves while the narrator speaks. Each paragraph of 2 to 4 sentences has its own drawing. Code: `js/story.js`, `css/story.css`.
 
-## Why a box
-In Bassi near Chittor, in Mewar itself, carpenters make the *kaavad*: a painted wooden box with many hinged doors. A storyteller carries it from house to house and opens door after door as the tale goes on. How old the custom is, nobody knows for certain; "400" and "500 years" are said without proof. Our box takes over the idea of the doors and the strong colours. It is no copy of a particular box. The real ones are portable shrines with gods and saints on them; ours shows none, only soldiers, elephants, trees and flowers.
-Sources: [Sahapedia, The evolving storyline of Rajasthan's Kaavad](https://www.sahapedia.org/evolving-storyline-rajasthans-kaavad), [Kavad Art: Bassi and Beyond](https://artsandculture.google.com/story/vQURJaBq1nucIQ), [Live History India](https://www.livehistoryindia.com/story/living-culture/kavad-art) (all three seen only as extracts in a web search).
+The drawings are ink and brush, with thin saffron as the only colour. Stance, proportion and light come from our own Blender figures (`tools/blender/story_ink.py`). The strokes are placed by hand on top (`tools/blender/hand.py`; the brush itself is `tools/blender/brush.py`). No picture is copied.
 
-Everything on the stage is a carved and painted board or a figure in half relief, and every board stands at its own depth. Rocks, trees and clouds follow the way painters of Rajasthan drew them (shoulders of stone one before the other, trees in which each leaf is told, clouds in scrolls). No painting is copied.
+The tables below were made for the first form of these scenes, a painted wooden box. "Scene 1 to 4" there means recording 1 to 4 of the chapter. What they say about facts and places holds for the drawings too; where they speak of boards, doors or colours, the old form is meant.
 
 ## Haldighati, 18 June 1576
 
@@ -150,7 +148,8 @@ Sources: [Kalinga War](https://en.wikipedia.org/wiki/Kalinga_War), [Dhauli](http
 | 4. The elephant of Dhauli | The front of the rock is shaped as an elephant. That the inscription is below it (x). | Its shape is simplified after the elephant of the game; the huts are ours. |
 
 ## How to add a story
-1. Texts: `writing/endings/<chapter>.json` → `python3 tools/story/take.py` copies them into `assets/story/` and renews `index.json`. A story before a chapter is called `before_<chapter>`.
-2. Pictures: scenes in `tools/blender/story_<chapter>.py`; `story_box.py <out> <scene> carve` shows the drawing at once, without Blender. A page whose scene is missing keeps the scene before it.
-3. Voice: `assets/voice/stories/<chapter>_<n>.mp3`, n from 1. Without it the page stands as long as reading takes.
-4. Look at it alone: `tools/tests/story.html?id=<chapter>`; pictures of it: `tools/tests/story.cjs`.
+1. Write `assets/story/<id>.json`: `{ "pages": [{ "voice": "haldighati_1", "parts": [{ "picture": "haldighati_1", "text": "..." }] }] }`. One page is one recording, its parts are the paragraphs. Without `parts` a long text is cut after whole sentences. A story told before a battle is `before_<id>.json`.
+2. Record the voice (`tools/voice/tell.py`) and make the times of its words (`assets/story/voice/<voice>.json`).
+3. Make the drawing: 1640 x 1440, on white, together with the order of its strokes (`python3 tools/blender/hand.py <folder> haldighati_1`; the figures first: `CAST=... python3 tools/blender/story_ink.py model <folder> hero`).
+4. `python3 tools/story/still.py <folder>/haldighati_1_hand_saffron.png haldighati_1` puts it into the game and into `_pictures` of `index.json`. Then add `"<id>": <number of recordings>` there. Without that line the chapter has no story page.
+5. Test: `node tools/tests/story.cjs <outfolder>` (server on 8123).

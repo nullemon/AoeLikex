@@ -274,9 +274,10 @@ class Peacock:
     """A peacock crosses the walk by the flower bed, slowly, his train folded behind him (the bird of fowl.py: every feather its own, the planted foot stays)."""
     def __init__(s, at=(16.6, -4.75), turn=128., stride_time=1.65):
         import tempfile; a = sys.argv; sys.argv = ['fowl', tempfile.mkdtemp(), 'peacock']; import fowl; sys.argv = a; from mathutils import Matrix
-        s.f, s.S, s.T = fowl, fowl.BIRDS['peacock'], stride_time; s.walk = fowl.Stroll(s.S); s.v = s.S['stride'] / stride_time; s.M = Matrix.Translation((*at, .012)) @ Matrix.Rotation(R(turn), 4, 'Z'); v, f, c = s.make(0.); s.o = []
+        s.f, s.T = fowl, stride_time; q = fowl.BIRDS['peacock']; s.S = dict(q, neck=[(x + .010 * math.sin(math.pi * i / 4), .045 + (z - .045) * .86, r) for i, (x, z, r) in enumerate(q['neck'])]); s.walk = fowl.Stroll(s.S); s.v = s.S['stride'] / stride_time; s.M = Matrix.Translation((*at, .012)) @ Matrix.Rotation(R(turn), 4, 'Z'); v, f, c = s.make(0.); s.o = []
         for i, (rough, shine) in enumerate(((.55, .35), (.12, .5))):
-            n = Mat('peacock%d' % i); n.set(Base_Color=n.col('c'), Roughness=rough, Specular_IOR_Level=shine, Sheen_Weight=.15 * (i == 0)); o = flat_mesh('peacock', v[i], np.array([(q[0], q[k + 1], q[k + 2]) for q in f[i] for k in range(len(q) - 2)]), n.m, cols=dict(c=np.clip(fowl.muted('peacock', c[i]) * 1.5, 0, .9) if i == 0 else c[i])); o.matrix_world = s.M; s.o.append(Mover(o))
+            n = Mat('peacock%d' % i); n.set(Base_Color=n.col('c'), Roughness=rough, Specular_IOR_Level=shine, Sheen_Weight=.15 * (i == 0)); o = flat_mesh('peacock', v[i], np.array([(q[0], q[k + 1], q[k + 2]) for q in f[i] for k in range(len(q) - 2)]), n.m, cols=dict(c=s.sheen(fowl.muted('peacock', c[i])) if i == 0 else c[i])); o.matrix_world = s.M; s.o.append(Mover(o))
+    def sheen(s, c): g = np.clip((c[:, 1] - np.maximum(c[:, 0] * .75, c[:, 2] * 1.05)) / (c[:, 1] + 1e-4) * 6, 0, 1)[:, None]; return np.clip(c * (1.5 + 2.3 * g) + g * [.010, .022, .006], 0, .8)      # the green of the train shines, even in the shade
     def make(s, t):
         u = t / s.T + .1; P, _ = s.walk.frame(None, u); w = lambda f, k: math.sin(2 * math.pi * f * t + k); P['yaw'] = 26 * w(.19, .4) + 9 * w(.43, 2.); v, f, c = s.f.build('peacock', s.S, P).done(); return [np.asarray(q, float) + [s.v * t, 0, 0] for q in v], f, c
     def to(s, t): a, b = s.make(t)[0], s.make(t + 1 / FPS)[0]; [o.to(a[i], b[i]) for i, o in enumerate(s.o)]

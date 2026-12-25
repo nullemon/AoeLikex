@@ -520,8 +520,8 @@ def rajput_cloth(x, h, e, t):      # gold flowers on the owner's colour, inside 
     return weave(e, t, ((.014, D['gold']), (.042, zig(D['saffron'], D['white'], .040)), (.012, D['gold']), (.016, D['deep'])), pick(k, pick(r < .09, D['madder'], D['gold']), D['team']))
 
 
-def felt_cloth(x, h, e, t):      # appliqued felt: cream horn shapes on red, a broad edge in the owner's colour
-    D = DYE; u, v = (x / .16) % 1 - .5, (h / .15) % 1 - .5; r = np.hypot(u, v); g = np.arctan2(v, u); k = (abs(r - .20 - .09 * np.cos(4 * g)) < .055) | (r < .07)
+def felt_cloth(x, h, e, t):      # appliqued felt: plain cream lozenges on red, a broad edge in the owner's colour. No petals or horns: at the size of the game they fell apart into hooks
+    D = DYE; u, v = (x / .16) % 1 - .5, (h / .15) % 1 - .5; k = abs(u) + abs(v) < .24
     return weave(e, t, ((.012, D['cream']), (.052, D['team']), (.012, D['cream'])), pick(k, D['cream'], D['madder']))
 
 

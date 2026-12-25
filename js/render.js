@@ -6,7 +6,8 @@ import { freshImage } from './fresh.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
 import { flora } from './flora.js';
-import { fire, smoke, burst, plume } from './fx.js';
+import { PICS } from './grove.js';
+import { fire, smoke, burst, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
@@ -18,6 +19,7 @@ import { wallShade, Apart } from './wallshade.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
+const CATCH = [0.58, 0.49, 0.38, 0.29, 0.19]; // the part of its health at which each fire on a building catches
 const HW = TILE_W / 2, HH = TILE_H / 2;
 
 export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
@@ -390,6 +392,10 @@ export class Renderer {
     };
     for (const m of flora(map).marks) if (!FLAT.has(m.name) && !(this.life && this.life.takes(m.name))) add(m.name, m.x, m.y, m.still);
     for (const e of list) if (e.kind === 'building' && e.built && e.def.pop && e.type !== 'town' && e.id % 5 < 3 && map.terrain[Math.min(N - 1, e.ty + e.size) * N + Math.max(0, e.tx - 1)] < T_WATER) add('banana', e.tx - 0.12, e.ty + e.size + 0.05, true);
+    for (const u of flora(map).under) { // at the feet of a tree, as long as it stands
+      const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
+      const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay } });
+    }
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
   }
@@ -585,14 +591,12 @@ export class Renderer {
       if (hurt < 0.5) for (let k = 0, t = performance.now() / 1000; k < (hurt < 0.33 ? 4 : 2); k++) { const s = e.id * 5 + k * 3, x = e.sx + Math.sin(s * 2.4) * 44, y = e.sy + Math.sin(s * 1.3) * 18; smoke(ctx, x, y - 4, 0.7, t, s, 0.6); fire(ctx, x, y, 0.55, t, s); }
       return;
     }
-    if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
-      const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = e.def.line ? 1 /* one tile of wall */ : hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
-      const spots = this.sprites.fires(e, e.def.line ? 0 : e.id) || []; if (hurt < 0.55 && !e.def.line) this.burning.set(e.x + ',' + e.y, { spots, n }); // its ruin burns on at the same places
-      for (let k = 0; k < n; k++) {
-        const s = e.id * 7 + k * 3, at = spots[k], pen = e.type === 'elephantpen' || e.type === 'stable', x = at ? e.sx + at[0] : e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = at ? e.sy + at[1] + 3 : e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1) * (e.def.line ? 0.5 : 1);
-        smoke(ctx, x, y - 8, big * (1 + 0.3 * (this.weather?.rain || 0)), t, s, hurt < 0.5 ? 1 : 0.65); // a fire in the rain smokes more
-        if (hurt < 0.55) fire(ctx, x, y, big, t, s);
-      }
+    if (hurt < 0.66 && !e.def.walkable) { // smoke first, then one fire after the other; each stays where it has caught and grows there
+      const t = performance.now() / 1000, spots = this.sprites.fires(e, e.def.line ? 0 : e.id) || [[0, -this.sprites.tallness(e) * 0.6, 0.8]], wet = 1 + 0.3 * (this.weather?.rain || 0); // a fire in the rain smokes more
+      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size, s: e.id * 7 + k * 3, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
+      if (!e.def.line) this.burning.set(e.x + ',' + e.y, { spots, n: on.length }); // its ruin burns on below the same places
+      if (!on.length) smoke(ctx, e.sx + spots[0][0], e.sy + spots[0][1], 0.7 * wet, t, e.id * 7, 0.65);
+      for (const f of on.sort((a, b) => a.y - b.y)) { const g = Math.min(1, f.grow); smoke(ctx, f.x, f.y - 12 - 10 * g, (0.75 + 0.55 * g) * f.size * wet, t, f.s, 0.7 + 0.3 * g); holeFire(ctx, f.x, f.y, f.size, g, t, f.s); }
     }
   }
 
@@ -634,7 +638,7 @@ export class Renderer {
   drawEmbers(ctx, r) {
     const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0);
     for (let k = 0; k < n; k++) {
-      const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? at[0] : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
+      const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? Math.max(-r.size * 15, Math.min(r.size * 15, at[0])) : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
       if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
       if (left > 0) fire(ctx, x, y, (0.35 + 0.65 * left) * (r.type === 'farm' ? 0.55 : 1), t, s);
     }

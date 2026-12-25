@@ -70,6 +70,10 @@ def pack(fr, AX, AY, pal, extra, cut={}, width=2048):
 LEAN = (5, 13, 27, 47, 71, 90)       # degrees, for each picture of the fall
 HIGH = {'tree1': .34, 'tree5': .34, 'tree8': .52, 'tree6': .24, 'tree7': .24, 'tree3': .30}      # where it is cut
 LONG = {'tree0': (2.15, 1.30, .62), 'tree4': (2.15, 1.30, .62), 'tree1': (1.45, 1.0, .55), 'tree5': (1.45, 1.0, .55), 'tree2': (2.45, 1.45, .68), 'tree12': (2.5, 1.5, .70), 'tree11': (1.75, 1.15, .58), 'tree6': (2.0, 1.25, .62), 'tree7': (1.75, 1.1, .58), 'tree8': (1.35, .95, .55)}
+# The trees of trees.py and palms.py (teak_1 ...): the fall itself is not drawn beforehand, js/using.js tips the picture over; so frames 2-7 stay empty.
+CUT = dict(banyan=.42, peepal=.42, tamarind=.42, semal=.58, arjuna=.44, mango=.32, bamboo=.24, bananas=.26, banana=.26)
+WOOD = dict(palmyra='#d0a068', coconut='#dcb27c', datepalm='#d0a068', date='#d0a068', areca='#d8b884', bamboo='#d8cf8e', bananas='#dfe0b4', banana='#dfe0b4', mango='#e8bd80', palash='#ecc89a', teak='#c99a5a', sal='#c88a5c', babul='#c0764c', shisham='#b07a4a', jackfruit='#e0b84e', tamarind='#dcb488', arjuna='#c9a080', semal='#ecdcc0', deodar='#e4bc84', chir='#e8c088')
+PALMS = ('palmyra', 'coconut', 'datepalm', 'date', 'areca', 'bananas', 'banana')
 LEFT = ('tree3', 'tree4', 'tree5', 'tree7', 'tree9', 'tree13', 'tree14')      # so that a wood does not fall all one way
 PALE = {'tree2': '#d0a068', 'tree12': '#dcb27c', 'tree11': '#d0a068', 'tree6': '#d8cf8e', 'tree7': '#d8cf8e', 'tree3': '#e8bd80', 'tree10': '#ecc89a', 'tree14': '#ecc89a'}
 
@@ -115,22 +119,34 @@ def glow(col):
     m = mat(col, .71, noise=.22, scale=31); b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Emission Color'].default_value = (*lin(col), 1); b.inputs['Emission Strength'].default_value = .85; return m
 
 
+def falls_left(name): return sum(map(ord, name)) % 2 == 1      # also in js/trees.js (left)
+
+
 def lit(n):
     s = NP((-.233, -.50, .833)); return .42 + .92 * np.maximum(0, .5 + .5 * n @ s) ** 1.7
 
 
 def tree():
     import scenery as sc
-    t = sc.KINDS[WHAT]; pa.rnd.seed(t.get('seed', 4)); left = WHAT in LEFT; up = t.get('up', 150) + 12
-    g, W, H, AX, AY = setup(up, 130, *((230, 130) if left else (130, 260))); t['fn']()
+    kind = WHAT.split('_')[0]; new_ = '_' in WHAT
+    if new_:
+        import trees
+        kinds = dict(trees.KINDS); globals()['sprite'] = trees.clean
+        if WHAT not in kinds or os.path.exists(os.path.join(os.path.dirname(trees.__file__), 'palms.py')):
+            import palms
+            kinds.update(palms.KINDS)
+        t = kinds[WHAT]; left = falls_left(WHAT); wide_ = t.get('side', 170) // 2
+    else: t = sc.KINDS[WHAT]; left = WHAT in LEFT
+    pa.rnd.seed(t.get('seed', 4)); up = t.get('up', 150) + 12; long_, near_ = (int(up * 1.15 + 60), max(130, wide_)) if new_ else (260, 130)
+    g, W, H, AX, AY = setup(up, max(130, int(wide_ * .8)) if new_ else 130, *((long_, near_ + 40 if new_ else near_) if left else (near_, long_ + (40 if new_ else 0)))); t['fn']()
     src = [o for o in bpy.data.objects if o.type == 'MESH' and o != g]; r = random.Random(t.get('seed', 4) + 77); U = r.uniform
-    h = HIGH.get(WHAT, .28); a = R(243 if left else 27); D = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-D.y, D.x, 0)); cane = WHAT in ('tree6', 'tree7'); palm = WHAT in ('tree2', 'tree11', 'tree12')
-    pale = mat(PALE.get(WHAT, '#f0cc92'), .7, noise=.22, scale=30, grain=(1, 1, 1)); open_ = glow(PALE.get(WHAT, '#f0cc92')); grey = mat('#8f8472', .95, noise=.45, scale=24); hold = {}
+    h = CUT.get(kind, .30) if new_ and not t.get('seat') else .52 if new_ else HIGH.get(WHAT, .28); PALE_ = WOOD.get(kind, '#f0cc92') if new_ else PALE.get(WHAT, '#f0cc92'); fig = WHAT in ('tree1', 'tree5') or kind == 'banyan'; a = R(243 if left else 27); D = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-D.y, D.x, 0)); cane = WHAT in ('tree6', 'tree7') or kind == 'bamboo'; palm = WHAT in ('tree2', 'tree11', 'tree12') or kind in PALMS; tall_ = (up - 50) / 39.2; LONG_ = (tall_ * .52, tall_ * .34, .62) if new_ else LONG.get(WHAT, (1.65, 1.05, .55))
+    pale = mat(PALE_, .7, noise=.22, scale=30, grain=(1, 1, 1)); open_ = glow(PALE_); grey = mat('#8f8472', .95, noise=.45, scale=24); hold = {}
     zs = {o: [(o.matrix_world @ v.co) for v in o.data.vertices] for o in src}; low = {o: min(p.z for p in P) for o, P in zs.items()}; high = {o: max(p.z for p in P) for o, P in zs.items()}
     bpy.context.view_layer.update()
     trunk = [o for o in src if low[o] < h - .02 and high[o] > .62 and o.name not in sc.LEAVES]
     mid = lambda o: sum((p for p in zs[o] if p.z < h + .12), Vector()) / max(1, sum(p.z < h + .12 for p in zs[o]))
-    hang = [o for o in trunk if Vector(mid(o)[:2]).length > .42 and WHAT in ('tree1', 'tree5')]; trunk = [o for o in trunk if o not in hang]
+    hang = [o for o in trunk if Vector(mid(o)[:2]).length > .42 and fig]; trunk = [o for o in trunk if o not in hang]
     foot = [o for o in src if high[o] <= .62 and o not in trunk]; crown = [o for o in src if o not in trunk and o not in foot]
     ring = [clipped(o, [((0, 0, h), UP), ((0, 0, h - .05), -UP)], pale) for o in trunk]; Q = [v.co.copy() for o in ring for v in o.data.vertices]
     for o in ring: bpy.data.objects.remove(o)
@@ -140,11 +156,11 @@ def tree():
     def strew(n, reach, stage, m=None, s=1., at=(0, 0)):
         for _ in range(n):
             b, q = U(0, 6.283), rad + U(.04, reach); p = C + Vector((q * math.cos(b) + at[0], q * math.sin(b) + at[1], 0)); o = box(U(.03, .075) * s, U(.02, .035) * s, .012 * s, (p.x, p.y, .012), m or r.choice(chips), rot=(U(-14, 14), U(-14, 14), U(0, 180))); litter.append((o, stage))
-    chips = [mat(c, .9) for c in ('#e3c494', '#cfa86f', '#b98f5c', '#8f7350')]; leafm = [mat(c, .9) for c in (('#c4602a', '#8a4420', '#96702e') if WHAT in ('tree10', 'tree14') else ('#b8ad5c', '#8d8a44', '#a39a56') if cane else ('#58702e', '#6f6c34', '#46602a', '#745c30'))]
+    chips = [mat(c, .9) for c in ('#e3c494', '#cfa86f', '#b98f5c', '#8f7350')]; leafm = [mat(c, .9) for c in (('#c4602a', '#8a4420', '#96702e') if WHAT in ('tree10', 'tree14') or kind == 'palash' and t.get('flower', True) else ('#b8ad5c', '#8d8a44', '#a39a56') if cane else ('#58702e', '#6f6c34', '#46602a', '#745c30'))]
     strew(14, .20, 0); strew(20, .32, 1); strew(26, .42, 9); strew(22, .5, 10); strew(18, .5, 11)
-    for k in range(70): q = U(.35, 1.0) * LONG.get(WHAT, (1.7, 1, .5))[0]; w = r.gauss(0, .26); p = C + D * q + side * w; litter.append((box(U(.04, .07), U(.02, .035), .008, (p.x, p.y, .010), r.choice(leafm), rot=(U(-20, 20), U(-20, 20), U(0, 180))), 9))
+    for k in range(70): q = U(.35, 1.0) * LONG_[0]; w = r.gauss(0, .26); p = C + D * q + side * w; litter.append((box(U(.04, .07), U(.02, .035), .008, (p.x, p.y, .010), r.choice(leafm), rot=(U(-20, 20), U(-20, 20), U(0, 180))), 9))
     old = []
-    for k in range(26 if WHAT != 'tree8' else 12):      # grass comes up round an old stump, and it sprouts again
+    for k in range(26 if WHAT != 'tree8' and not t.get('seat') else 12):      # grass comes up round an old stump, and it sprouts again
         b = U(0, 6.283); p = C + Vector((math.cos(b), math.sin(b), 0)) * (rad + U(.03, .16)); old.append(rod(p, p + Vector((U(-.05, .05), U(-.05, .05), U(.07, .17))), .012, mat(r.choice(('#6f8f3a', '#86a046', '#587a30')), .8), r2=.002, seg=4))
     n0 = len(bpy.data.objects); V = P0 + (D * .4 + Vector((.7071, -.7071, 0))) * rad * 1.0
     if not palm:
@@ -153,7 +169,7 @@ def tree():
     def show(objs, stage, weathered=False):
         S = set(objs) | {o for o, s in litter if s <= stage and not weathered} | (set(old) if weathered else set())
         for o in ALL(): o.hide_render = o not in S
-    N = 14; fr = [None] * N; want = lambda n: ONLY is None or n in ONLY; cutrow = {}
+    N = 14; fr = [None] * N; want = lambda n: (ONLY is None or n in ONLY) and not (new_ and 1 < n < 8); cutrow = {}
     nd = (D * .75 + Vector((.7071, -.7071, 0)) * .8).normalized()       # the notch opens towards the fall, turned a little to the viewer
     for n, deep in ((0, .42), (1, .72)):
         if not want(n): continue
@@ -166,14 +182,14 @@ def tree():
             gone = {o for o in trunk if (mid(o) - C).dot(nd) > rad * (1 - 1.1 * deep)}
             for o in new: bpy.data.objects.remove(o)
             new = [o for o in trunk if o not in gone] + [x for x in (clipped(o, [((0, 0, h + U(-.05, .05)), UP)], pale) for o in gone) if x] + [x for x in (clipped(o, [((0, 0, .62), -UP)], pale) for o in gone) if x]
-        if WHAT in ('tree1', 'tree5'): new.append(rod(C + UP * .1, P0 + UP * -.01, rad * .62, mat('#8a6a40', 1), seg=14)); new[-1].data.materials[0] = open_
+        if fig: new.append(rod(C + UP * .1, P0 + UP * -.01, rad * .62, mat('#8a6a40', 1), seg=14)); new[-1].data.materials[0] = open_
         show(new + foot + crown + hang, n); fr[n] = take(g, W, H)
         cutrow[n] = max(0, round(AY - (h + (.62 if cane else .60)) * .866 * PPU)); hold[n] = [o for o in new if o not in src]
     for k in hold.values():
         for o in k: bpy.data.objects.remove(o)
     # what stays and what goes
     stay = [x for x in (clipped(o, [(P0, UP)], pale) for o in trunk + foot) if x]; dead = [x for x in (clipped(o, [(P0, UP)], grey) for o in trunk + foot) if x]
-    if WHAT in ('tree1', 'tree5'):      # fused stems: solid wood between them; hanging roots snap and leave their feet standing
+    if fig:      # fused stems: solid wood between them; hanging roots snap and leave their feet standing
         for x, m in ((stay, pale), (dead, grey)): x.append(rod(C + UP * .05, P0 - UP * .012, rad * .66, m, seg=16))
         for o in hang: k = U(.12, .42); stay.append(clipped(o, [((0, 0, k), UP)], pale)); dead.append(clipped(o, [((0, 0, k * .7), UP)], grey))
         hang = [x for x in (clipped(o, [((0, 0, U(.80, 1.05)), -UP)], pale) for o in hang) if x]
@@ -199,7 +215,7 @@ def tree():
         elif p.leaf and p.c is not None: cc = p.c.copy()
         if cc is not None and wilt: L_ = cc[:, :3].mean(1, keepdims=True); cc[:, :3] = cc[:, :3] * (1 - wilt) + L_ * NP([1.45, 1.10, .50]) * wilt
         if thin is not None and len(w) > 300:          # most leaves have gone with the branches
-            k = 4 if p.n is not None else 5; off = np.repeat(rng.random(len(w) // k + 1) > thin, k)[:len(w)]; w[off] = (0, 0, -.6)
+            k = len(p.o.data.polygons[0].vertices) if new_ else 4 if p.n is not None else 5; off = np.repeat(rng.random(len(w) // k + 1) > thin, k)[:len(w)]; w[off] = (0, 0, -.6)
             if p.n is None and not palm: pass
         p.put(w, nn, cc); return w
     objs = [p.o for p in move]
@@ -213,7 +229,7 @@ def tree():
         for p in move: pose(p, rest, 0, .42)
         show(objs + stay, 1); fr[8] = take(g, W, H)
     # lopped, then shorter and shorter
-    J = LONG.get(WHAT, (1.65, 1.05, .55))
+    J = LONG_
     for n, ln in zip((9, 10, 11), J):
         if not want(n): continue
         logs = []; g_ = 1 if n > 9 else .6
@@ -235,8 +251,10 @@ def tree():
     if want(12): show(stay, 11); fr[12] = take(g, W, H)
     if want(13):
         show(dead, 0, True); fr[13] = take(g, W, H); x = fr[13][0]; L = x.mean(-1, keepdims=True); k = L * NP([1.0, .97, .88]); fr[13] = (np.where(x[..., 1:2] > x[..., :1] * 1.03, x, x * .55 + k * .40), *fr[13][1:])      # rain and sun take the colour
-    have = [f for f in fr if f is not None]; pal = np.concatenate([base_colours(WHAT), palette_of([f[:2] for f in have], 60)])
-    pack(fr, AX, AY, pal, {'foot': {str(n): AY - c for n, c in cutrow.items()}}, cutrow)
+    have = [f for f in fr if f is not None]; pal = palette_of([f[:2] for f in have], 60); pal = np.concatenate([base_colours(WHAT), pal]) if not new_ else pal      # (the new trees are freshened together with their pictures: trees.py install)
+    extra = {'foot': {str(n): AY - c for n, c in cutrow.items()}}
+    if new_: extra['tip'] = [round((C @ Vector((.7071, .7071, 0))) * PPU), round((h * .866 + C @ Vector((-.35355, .35355, 0))) * PPU)]      # where it breaks: right of and above the anchor
+    pack(fr, AX, AY, pal, extra, cutrow)
 
 
 # ------------------------------------------------------------------ rock, ore and fruit
@@ -283,7 +301,7 @@ def farm():
 
 
 if __name__ == '__main__':
-    if WHAT.startswith('tree'): tree()
+    if WHAT.startswith('tree') or '_' in WHAT: tree()
     elif WHAT == 'farm': farm()
     else: heaps()
     for e in ('png', 'exr'):
