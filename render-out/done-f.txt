@@ -187,3 +187,4 @@ TILE=3x2:1 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py
 mkdir -p render-out/mends1/w && EYE=-4,-1.5,.5 AT=7.75,1.02,.75 LENS=60 python3 tools/blender/opening_village.py try render-out/mends1/w 0 well && EYE=-3.2,-2.2,.3 LENS=60 python3 tools/blender/opening_village.py try render-out/mends1/w 60 ox && EYE=-.9,-1.2,.35 LENS=60 python3 tools/blender/opening_village.py try render-out/mends1/w 12 hen
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm29 130
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:7
+CAST=/tmp/gate25b_a W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 130,60
