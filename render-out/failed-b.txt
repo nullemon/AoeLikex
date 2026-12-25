@@ -18,3 +18,8 @@ walk 11 85 s
 33:19.805  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0012.png'
 walk 12 89 s
 Terminated
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:4 python3 tools/blender/pavilion.py render-out/start3 far:land,city,road
+city 115 s
+road 143 s
+memory 1191 MB
+Terminated
