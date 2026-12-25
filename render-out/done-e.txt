@@ -318,3 +318,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:5
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:4
+mkdir -p render-out/busts11 && for w in nizam husain maruf; do python3 tools/blender/busts.py render-out/busts11 $w > render-out/busts11/$w.log 2>&1 || exit 1; done
