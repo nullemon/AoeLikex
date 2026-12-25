@@ -9,6 +9,8 @@ python3 tools/blender/rise.py render-out/rise3b gate_x
 python3 tools/blender/rise.py render-out/rise3b gate_y
 python3 tools/blender/rise.py render-out/rise3b gate_x_a2
 python3 tools/blender/rise.py render-out/rise3b gate_y_a2
+python3 tools/blender/rise.py render-out/rise3b town_a3
+python3 tools/blender/rise.py render-out/rise3b wonder_a3
 python3 tools/blender/pixel_art.py render-out/r horseman:1
 python3 tools/blender/pixel_art.py render-out/r horseman:5
 python3 tools/blender/pixel_art.py render-out/r elephant:0
