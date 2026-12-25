@@ -537,6 +537,74 @@
   ],
   "key": "d12449ce5275"
  },
+ "kalinga_1": {
+  "s": 30.44,
+  "at": [
+   0.04,
+   7.93,
+   13.25,
+   23.1,
+   27.55
+  ],
+  "say": [
+   "More than two thousand years ago, most of India belonged to one empire, that of the Mauryas.",
+   "But on the eastern coast lay a land that did not: Kalinga.",
+   "In the eighth year after his crowning, about two hundred and sixty-one before Christ, the emperor Ashoka marched against it.",
+   "By the river Daya, people believe, the armies met.",
+   "That is likely, but not proven."
+  ],
+  "key": "f0206ffdcb91"
+ },
+ "kalinga_2": {
+  "s": 25.35,
+  "at": [
+   0.04,
+   4.64,
+   11.45,
+   15.66
+  ],
+  "say": [
+   "Of the battle itself nobody has told us anything.",
+   "No name of a general of Kalinga has come down to us, no song and no picture.",
+   "We know only what it cost, and we know it from the victor.",
+   "A hundred thousand were killed there, he says, a hundred and fifty thousand were carried off, and many more died afterwards."
+  ],
+  "key": "7099c7b2e694"
+ },
+ "kalinga_3": {
+  "s": 25.99,
+  "at": [
+   0.04,
+   3.47,
+   10.36,
+   17.34
+  ],
+  "say": [
+   "Such numbers may be too round.",
+   "But no king before him, as far as we know, had ever had such words cut into stone.",
+   "He writes that the killing, the dying and the carrying away of people weigh heavily on his mind.",
+   "He, whom the inscription calls Beloved-of-the-Gods, feels deep remorse for having conquered the Kalingas."
+  ],
+  "key": "4b0ea1164d3e"
+ },
+ "kalinga_4": {
+  "s": 26.35,
+  "at": [
+   0.04,
+   4.69,
+   11.28,
+   18.02,
+   22.56
+  ],
+  "say": [
+   "These words stand on rocks in other parts of the empire.",
+   "In Kalinga itself, on the rock of Dhauli with its stone elephant, they were left out.",
+   "There Ashoka had something else written for his officers: all men are my children.",
+   "He kept the land that he had taken, and he kept his army.",
+   "But we know of no other war of conquest that he made."
+  ],
+  "key": "2f99986aa8fd"
+ },
  "kalinga_story": {
   "s": 39.05,
   "at": [
@@ -555,19 +623,19 @@
    "No writer of the time says where the battle was.",
    "This is the land around Dhauli, where Ashoka's words were later cut into the rock, and the walled city whose ramparts still stand near it."
   ],
-  "key": "9eb42455f60a"
+  "key": "003666a2f13c"
  },
  "kalinga_truth": {
-  "s": 59.86,
+  "s": 59.95,
   "at": [
    0.04,
    4.31,
-   7.72,
+   7.71,
    23.18,
    26.72,
    39.42,
-   45.38,
-   52.17
+   45.39,
+   52.18
   ],
   "say": [
    "What happened about two sixty-one B C E.",
@@ -579,7 +647,7 @@
    "The battlefield is presumed, not proven, to lie by the Daya river near Dhauli.",
    "The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war."
   ],
-  "key": "2ef3b1c7733f"
+  "key": "6c2b9343fed1"
  },
  "kasahrada_story": {
   "s": 54.9,

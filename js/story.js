@@ -103,7 +103,7 @@ export class Story {
     const go = async () => {
       const w = ++wish; mark.on = true; show(true); let v = null; try { const r = await fetch(`${VOICE}${name}.mp3`); v = r.ok && await new Promise(async (ok, no) => a.ctx.decodeAudioData(await r.arrayBuffer(), ok, no)); } catch (e) { /* no voice today */ }
       if (w !== wish || this.telling !== mark) return; if (!v || a.muted) { mark.on = false; show(false); return; }
-      const s = a.ctx.createBufferSource(), g = a.ctx.createGain(); s.buffer = v; s.connect(g); g.connect(a.roof || a.ctx.destination); s.start(a.ctx.currentTime + 0.5); mark.v = { s, g }; this.app.music.under?.(0.3, 0.8); s.onended = () => { if (mark.v && mark.v.s === s) stop(); };
+      const s = a.ctx.createBufferSource(), g = a.ctx.createGain(); s.buffer = v; s.connect(g); g.connect((a.parts && a.parts.teller) || a.roof || a.ctx.destination); s.start(a.ctx.currentTime + 0.5); mark.v = { s, g }; this.app.music.under?.(0.3, 0.8); s.onended = () => { if (mark.v && mark.v.s === s) stop(); };
     };
     mark.stop = stop; b.onclick = () => { if (mark.on) { keep('0'); stop(); return; } keep('1'); a.start(); if (a.ctx && !a.muted) go(); };
     show(false); let on = true; try { on = localStorage.getItem(TELLER) !== '0'; } catch (e) { /* storage unavailable */ }
@@ -147,7 +147,7 @@ export class Story {
     const mark = this.mark = {}, v = await this.voice(p.id, p.n, p); if (!this.on || this.mark !== mark) return;
     this.t0 = this.clock;
     if (v && this.app.audio.ctx && !this.app.audio.muted) {
-      const c = this.app.audio.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = v; s.connect(g); g.connect(this.app.audio.roof || c.destination); s.start(c.currentTime + LEAD); this.long = v.duration; this.from = times(this.parts, this.long, (this.said[`${p.id}_${p.n + 1}`] || {}).at); this.speaking = { s, g };
+      const c = this.app.audio.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = v; s.connect(g); g.connect((this.app.audio.parts && this.app.audio.parts.teller) || this.app.audio.roof || c.destination); s.start(c.currentTime + LEAD); this.long = v.duration; this.from = times(this.parts, this.long, (this.said[`${p.id}_${p.n + 1}`] || {}).at); this.speaking = { s, g };
       this.app.music.under?.(0.3, LEAD);
       s.onended = () => { if (this.speaking && this.speaking.s === s) this.app.music.under?.(1, 1.2); };
     }
