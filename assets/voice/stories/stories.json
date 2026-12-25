@@ -181,6 +181,52 @@
   ],
   "key": "7adc3408791c"
  },
+ "gogunda_story": {
+  "s": 30.53,
+  "at": [
+   0.04,
+   6.2,
+   11.74,
+   13.74,
+   19.36,
+   23.54,
+   26.11
+  ],
+  "say": [
+   "The field is lost, and strangers sit in your house at Gogunda.",
+   "They have put barricades across the streets, for fear that you will come by night.",
+   "Let them wait.",
+   "There is little grain in the town, and every sack must come over the hills.",
+   "You know each path, and the Bhils know each tree.",
+   "Do not attack the town.",
+   "Take the roads away from it, and the army will have to leave."
+  ],
+  "key": "232ce2796d74"
+ },
+ "gogunda_truth": {
+  "s": 52.99,
+  "at": [
+   0.04,
+   4.72,
+   10.85,
+   19.6,
+   25.79,
+   34.89,
+   41.1,
+   49.73
+  ],
+  "say": [
+   "What happened in the summer of fifteen seventy-six.",
+   "Man Singh took Gogunda within a week of the battle at Haldighati.",
+   "His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe.",
+   "So we are told by later writers, who quote Badayuni, a man of that army.",
+   "It soon left, and Pratap returned; the usual date is July fifteen seventy-six, but it is poorly recorded.",
+   "In October Akbar set out for Mewar himself with a much larger army.",
+   "Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and Pratap went deeper into the hills.",
+   "From now on he avoided big battles."
+  ],
+  "key": "537f7a1ba545"
+ },
  "haldighati_1": {
   "s": 38.4,
   "at": [
@@ -556,5 +602,47 @@
    "The emperor's army could take any place in Mewar, and could not keep it once it left."
   ],
   "key": "275a376b839e"
+ },
+ "tarain_story": {
+  "s": 28.45,
+  "at": [
+   0.04,
+   5.43,
+   11.8,
+   21.1,
+   24.82
+  ],
+  "say": [
+   "Horsemen from the hills of Ghor have taken the fort of Tabarhind.",
+   "Their ruler, Muizz ad-Din, asked for submission and was refused.",
+   "You are Prithviraj, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain.",
+   "There is no town here to fall back on.",
+   "Where exactly the field lay is still debated."
+  ],
+  "key": "9f4e85bdfc4b"
+ },
+ "tarain_truth": {
+  "s": 49.15,
+  "at": [
+   0.04,
+   3.76,
+   8.22,
+   22.15,
+   27.19,
+   30.15,
+   34.58,
+   45.33
+  ],
+  "say": [
+   "What happened in eleven ninety-one.",
+   "the Ghurid horsemen were driven back on three sides.",
+   "The chronicler Minhaj writes that their ruler broke two of Govind Rai's teeth with a lance and was badly wounded in the arm by a javelin in return.",
+   "A young soldier led his horse away, or he would have been taken.",
+   "Prithviraj did not pursue.",
+   "He turned to win back the fort of Tabarhind instead.",
+   "A year later Muizz ad-Din came again with a larger army and won on the same field, and the Chauhan kingdom fell.",
+   "No reliable numbers survive from either battle."
+  ],
+  "key": "34ff0a3ae1d6"
  }
 }
