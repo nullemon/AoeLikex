@@ -9,8 +9,8 @@ const WALL = [70, 210, 430, 720], HOUSE = [200, 560, 1100, 1900], FADE = [45, 60
 const FORT = /^(wall|gate|tower)/;
 const DRY = { tarain: 0.5, tarain2: 0.5, gudapura: 0.6, haldighati: 0.5, chittor: 0.75, kumbhalgarh: 0.85, dewair: 0.8 }; // dusty country, by battle
 // minutes that everything has stood before the battle begins: Chittor and Kumbhalgarh were old forts already (a mission can say otherwise: `aged`)
-const AGED = { chittor: 45, kumbhalgarh: 35, dewair: 25, mahoba: 20, kalinga: 15, gudapura: 15, gogunda: 12, mohi: 12 };
-const RUIN = [5, 18], RUIN_IN = 11; // a ruin is taken back much faster, as fast as bones bleach
+const AGED = { chittor: 28, kumbhalgarh: 22, dewair: 20, mahoba: 20, kalinga: 15, gudapura: 15, gogunda: 12, mohi: 12 };
+const RUIN = [16, 28], RUIN_IN = 10; // a ruin is taken back much faster, as fast as bones bleach, but not before its fire is out
 const RAIN = 0.4; // that much faster in full wet: rain lasts 15 to 30 minutes, and a town should come out of it greener, not a jungle
 const KEEP = 60; // masked pictures of damaged buildings kept at one time
 const hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
