@@ -4,6 +4,7 @@ import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers } from './improve.js';
+import { barred } from './kingdoms.js';
 import { NAMES as TREE_NAMES } from './grove.js';
 import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
 import { find } from './campaigns.js';
@@ -289,7 +290,7 @@ export class UI {
       if (units.some((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) {
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
-          if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (t === 'market' && BUILDINGS.market.unseen)) continue;
+          if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || barred(g, 0, t) || (t === 'market' && BUILDINGS.market.unseen)) continue;
           btn('build', t, Object.keys(cost).length > 2 ? broad(t, age) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);
         }
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
@@ -382,7 +383,7 @@ export class UI {
         const more = bld && e.owner === 0 ? g.aid(e) : 0;
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`);
-        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + (e.owner === 0 && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums${d.brief ? ' tight' : ''}">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + (e.owner === 0 && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
@@ -392,7 +393,7 @@ export class UI {
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
         else if (d.pop && e.type !== 'town') html += stat('extra', `Room for ${g.houses(e)} people`);
       }
-      if (d.desc && e.type !== 'town' && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc">${esc(d.desc)}</p>`;
+      if (d.desc && e.type !== 'town' && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc">${esc(d.brief || d.desc)}</p>`;
       html += `</div></div>`;
     }
     this.setHtml(this.el.info, html, now);

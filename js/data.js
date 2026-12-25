@@ -281,12 +281,12 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.2 },
     desc: 'A Pallava. He holds Kanchi for his young nephew. When he is wounded, he gives himself up.',
   },
+  // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   puriking: {
     name: 'Lord of Puri', art: 'swordsman', hp: 900, atk: 17, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.3, los: 8, pop: 1, hero: true, flees: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.44,
     desc: 'A Maurya of the Konkan. His name is not written anywhere. When he is wounded, he gives himself up.',
   },
-  // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   pulakeshin: {
     name: 'Pulakeshin II', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
@@ -859,6 +859,16 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     desc: 'Emperor for nine months. He comes when the battle is over.',
   },
+  duda: {
+    name: 'Kunwar Duda', art: 'horseman', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    desc: 'Elder son of Rao Surjan Hada of Bundi. He has come without weapons, and nobody harms him.',
+  },
+  bhoj: {
+    name: 'Kunwar Bhoj', art: 'horseman', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    desc: 'Younger son of Rao Surjan Hada of Bundi. He has come without weapons, and nobody harms him.',
+  },
   // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
   supplycart: {
     name: 'Enemy Grain Cart', sight: 'cart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 0.8, los: 3, pop: 0,
@@ -918,6 +928,13 @@ export const BUILDINGS = {
     name: 'Watchtower', size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
+  },
+  // own: only some kingdoms build it (js/kingdoms.js); only: one for each side; turns: it is aimed and fired by js/fortworks.js, which holds for soldiers and machines, never buildings
+  malik: {
+    name: 'Malik-e-Maidan', size: 3, age: 4, own: true, only: true, turns: true, hp: 700, cost: { wood: 150, stone: 300, iron: 350 }, time: 100, los: 12, armor: 5,
+    atk: 80, range: 12, cooldown: 18, projectile: 'ball', sound: 'greatgun', splash: 2.1, bonus: { gun: 2, elephant: 1.6 },
+    brief: 'Shoots far, loads slowly.', // on the panel, where one line is left
+    desc: 'The great gun cast at Ahmadnagar in 1549. Fires far into crowds and at machines, but turns and loads very slowly, cannot be moved, and cannot hit who stands close.',
   },
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
@@ -999,7 +1016,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;

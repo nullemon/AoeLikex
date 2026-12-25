@@ -62,7 +62,7 @@ export const tarain2 = {
       if (T.woke[k]) return; const b = g.ents.find((e) => e.tent === k && !e.dead), at = b || spot(...slant(...t.at)), called = P && far(P, at) < 5.5 && g.time > 12, hit = !b || b.hp < b.maxHp * 0.6;
       if (!called && !hit && g.time < 62 + k * 7) return;
       T.woke[k] = 1; const out = Object.entries(t.men).flatMap(([type, n]) => put(g, type, 0, at.x + (k === 6 ? -3 : 1), at.y + 2, n, type === 'elephant' ? 2 : 4));
-      for (const u of out) { u.group = k; u.breath = called ? 90 : 72; if (!b) u.hp = Math.round(u.maxHp * 0.6); g.cmdMove([u], u.x, u.y, false); }
+      for (const u of out) { u.group = k; u.breath = called ? 90 : 60; if (!called) u.hp = Math.round(u.maxHp * (b ? 0.75 : 0.6)); g.cmdMove([u], u.x, u.y, false); }
       if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj Chauhan: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `Your voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
     });
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'It is the hour before dawn. The fires over there burn quietly.'); }

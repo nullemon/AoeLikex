@@ -3,6 +3,7 @@
 // Nothing here changes the game: when they draw is read from the tower's own cooldown.
 import { TILE_W, TILE_H, PLAYERS, volleyOf, reachOf } from './data.js';
 import { freshJson, freshImage } from './fresh.js';
+import { muzzle } from './fortworks.js';
 
 const BASE = 'assets/sprites/', HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2;
 export const LAG = 0.16; // seconds between two arrows of one volley, as in js/game.js
@@ -73,6 +74,7 @@ export class TowerMen {
 
   // Where an arrow of this building starts, [x, y, z] in tiles: at the bow of the man who shot it, or at a window of the hall. Null: no better place known.
   start(game, e, p) {
+    if (e.def.turns) return muzzle(e);
     const age = this.ageOf(e), k = p.man || 0;
     if (e.type === 'tower') {
       const m = this.m && this.m.ages[age]; if (!m) return null;
