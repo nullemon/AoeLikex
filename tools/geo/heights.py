@@ -31,9 +31,10 @@ def pixel(lat, lon, z):
 
 class Plan:
     """The real ground round a centre, turned as on the screen: u km to the right, v km down. north: where north points, degrees clockwise from the top of the screen."""
-    def __init__(self, centre, north=0):
+    # stretch: how many times wider the land is made from east to west, and from north to south
+    def __init__(self, centre, north=0, stretch=(1, 1)):
         self.lat, self.lon = centre; self.a = math.radians(north)
-        self.ky = RAD * math.pi / 180 / 1000; self.kx = self.ky * math.cos(math.radians(self.lat))
+        self.ky = RAD * math.pi / 180 / 1000; self.kx = self.ky * math.cos(math.radians(self.lat)); self.stretch = stretch; self.kx *= stretch[0]; self.ky *= stretch[1]
     def uv(self, lat, lon):
         e, n = (lon - self.lon) * self.kx, (lat - self.lat) * self.ky; c, s = math.cos(self.a), math.sin(self.a)
         return e * c + n * s, e * s - n * c

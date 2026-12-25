@@ -10,6 +10,7 @@ const FRAMES = 12, FPS = 8, CURRENT = 15; // pictures of the surface; map pixels
 const RAPID_FRAMES = 8, RAPID_FPS = 9;
 const LAPS = 9, LAP_FPS = 4.5, CELL = 48, SPAN = CELL + 2; // pictures of the lapping foam, and the size of the pieces it is kept in (with a clear gap between them in the sheet)
 export const RAPID_KINDS = 4;
+const RAPID_TALL = 64 / 108, TURNS = [0, 45, 90, -45, -90]; // the sheet: four groups of stones with the stream to the right, then two each with it turned (degrees on the ground, down the screen first)
 
 let river = { map: null }, skins = null;
 
@@ -26,16 +27,71 @@ export function course(map) {
   return river;
 }
 
+// Rivers of real country (map.rivers, js/lands.js) wind in every direction. Each is a chain of short pieces along its line; the picture of the
+// waves is turned on the ground, not on the screen, to lie along each of them. p, q: on the ground, seen from straight above, in map pixels.
+const REACH = 56, SIDE = TILE_W / Math.SQRT2;
+let bent = { map: null };
+export function rivers(map) {
+  if (!map.rivers) return null;
+  if (bent.map === map) return bent;
+  const N = map.size, pieces = [], free = [], lines = map.rivers.filter((r) => !r.dry && r.line.length > 1).sort((a, b) => a.width - b.width); // a brook goes under the river it joins
+  for (const r of lines) {
+    let L = r.line.map(([x, y]) => [(x - y) * HW, (x + y + 2 * (map.off || 0)) * HH * 2]);
+    const mid = ([a, b], [c, d], t) => [a + (c - a) * t, b + (d - b) * t];
+    for (let t = 0; t < 3; t++) L = [L[0], ...L.slice(1).flatMap((n, k) => [mid(L[k], n, 0.25), mid(L[k], n, 0.75)]), L[L.length - 1]]; // corners cut round
+    const P = [L[0]]; let left = REACH;
+    for (let k = 1; k < L.length; k++) {
+      let from = L[k - 1], d = Math.hypot(L[k][0] - from[0], L[k][1] - from[1]);
+      while (d >= left) { from = mid(from, L[k], left / d); d -= left; left = REACH; P.push(from); }
+      left -= d;
+    }
+    const last = P[P.length - 1], end = P[P.length - 2] || L[0]; P.push([2 * last[0] - end[0], 2 * last[1] - end[1]]);
+    const dir = P.map((_, k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
+    const half = (r.width / 2 + 2.4) * SIDE, up = P[P.length - 1][0] < P[0][0] ? -1 : 1; let along = 0; // up: the light on the waves stays on the far side
+    for (let k = 1; k < P.length; k++) {
+      const [a, b] = P[k - 1], [c, d] = P[k], l = Math.hypot(c - a, d - b); if (l < 1) continue;
+      const x = (c - a) / l, y = (d - b) / l, [e, f] = dir[k - 1], [g, h] = dir[k];
+      const corners = [[a - f * half, b + e * half], [a + f * half, b - e * half], [c + x * 3 + h * half, d + y * 3 - g * half], [c + x * 3 - h * half, d + y * 3 + g * half]].map(([m, n]) => [m, n / 2]);
+      const xs = corners.map((q) => q[0]), ys = corners.map((q) => q[1]);
+      pieces.push({ corners, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), lay: [x, y / 2, -2 * y * up, x * up, a - along * x, (b - along * y) / 2], a, b, x, y, l, half });
+      along += l;
+    }
+  }
+  for (let k = 0; k < N * N; k++) if (map.terrain[k] >= T_WATER) { // ponds and side arms that no line runs through
+    const i = k % N, j = Math.floor(k / N), p = (i - j) * HW, q = (i + j + 1) * HH * 2;
+    if (!pieces.some((o) => { const u = (p - o.a) * o.x + (q - o.b) * o.y; return u > -20 && u < o.l + 20 && Math.abs((q - o.b) * o.x - (p - o.a) * o.y) < o.half - SIDE * 0.8; })) free.push([p, q / 2]);
+  }
+  bent = { map, pieces, free };
+  return bent;
+}
+// The direction of the stream at a place on the map (map pixels), as a unit vector on the ground.
+export function stream(map, sx, sy) {
+  const R = rivers(map); let best = Infinity, way = [1, 0];
+  if (R) for (const o of R.pieces) { const d = Math.hypot(o.a + o.x * o.l / 2 - sx, o.b + o.y * o.l / 2 - sy * 2); if (d < best) { best = d; way = [o.x, o.y]; } }
+  return way;
+}
+
 // The surface slides with the current and its waves change shape as it goes.
 export function drawSurface(ctx, img, map, time, left, right, top, bottom) {
-  const d = img.width / 512, { N, mid, top: up, bottom: low } = course(map);
+  const d = img.width / 512, real = rivers(map);
   skins = skins || Array.from({ length: FRAMES }, (_, f) => {
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height / FRAMES;
     c.getContext('2d').drawImage(img, 0, -f * c.height);
     return ctx.createPattern(c, 'repeat');
   });
   const slide = Math.round(time * CURRENT * d) % img.width;
-  ctx.save(); ctx.scale(1 / d, 1 / d); ctx.fillStyle = skins[Math.floor(time * FPS) % FRAMES];
+  ctx.save(); ctx.fillStyle = skins[Math.floor(time * FPS) % FRAMES];
+  if (real) {
+    const seen = real.free.filter(([x, y]) => x + HW > left && x - HW < right && y + HH > top && y - HH < bottom);
+    if (seen.length) { ctx.save(); ctx.scale(1 / d, 1 / d); ctx.beginPath(); for (const [x, y] of seen) ctx.rect((x - HW - 2) * d, (y - HH - 2) * d, (TILE_W + 4) * d, (TILE_H + 4) * d); ctx.fill(); ctx.restore(); }
+    for (const o of real.pieces) {
+      if (o.x1 < left || o.x0 > right || o.y1 < top || o.y0 > bottom) continue;
+      ctx.save(); ctx.beginPath(); o.corners.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+      ctx.transform(...o.lay); ctx.scale(1 / d, 1 / d); ctx.translate(slide, 0); ctx.fill(); ctx.restore();
+    }
+    ctx.restore(); return;
+  }
+  const { N, mid, top: up, bottom: low } = course(map); ctx.scale(1 / d, 1 / d);
   let x0 = 0, was = NaN, y0 = 0, y1 = 0, dx = 0, dy = 0;
   const lay = (x) => { // one upright strip, as long as the stream keeps its height
     if (was === was) { const a = Math.max(y0, top) * d, b = Math.min(y1, bottom) * d; if (b > a) { ctx.translate(slide - dx, was - dy); dx = slide; dy = was; ctx.fillRect(x0 * d - slide, a - was, (x - x0) * d + 3, b - a); } }
@@ -87,10 +143,13 @@ export function drawShore(ctx, img, map, time, k, ox, oy, shores) {
     if (x1 > 0 && y1 > 0 && x < vw && y < vh) ctx.drawImage(foam.c, (n % foam.cols) * SPAN, lap * foam.step + Math.floor(n / foam.cols) * SPAN, CELL, CELL, x, y, x1 - x, y1 - y);
   });
   ctx.setTransform(m);
-  const w = img.width / RAPID_FRAMES, d = w / 108, h = img.height / RAPID_KINDS, t = Math.floor(time * RAPID_FPS);
+  const w = img.width / RAPID_FRAMES, d = w / 108, h = Math.round(w * RAPID_TALL), t = Math.floor(time * RAPID_FPS);
   for (const r of groundFields(map).rapids) {
-    const x = r.sx - w / d * 0.45, y = r.sy - h / d * 0.55, sx = ox + k * x, sy = oy + k * y;
+    if (!r.way) { const [a, b] = stream(map, r.sx, r.sy), tilt = Math.atan2(b, Math.abs(a)) * 180 / Math.PI, n = TURNS.reduce((q, v, m) => (Math.abs(v - tilt) < Math.abs(TURNS[q] - tilt) ? m : q), 0); r.way = a < 0 ? -1 : 1; r.row = n && img.height > h * 4.5 ? 2 + n * 2 + r.kind % 2 : r.kind; }
+    const x = r.sx - w / d * (r.way > 0 ? 0.45 : 0.55), y = r.sy - h / d * 0.55, sx = ox + k * x, sy = oy + k * y;
     if (sx > vw || sy > vh || sx + k * w / d < 0 || sy + k * h / d < 0) continue;
-    ctx.drawImage(img, ((t + r.beat) % RAPID_FRAMES) * w, r.kind * h, w, h, x, y, w / d, h / d);
+    const f = ((t + r.beat) % RAPID_FRAMES) * w;
+    if (r.way > 0) ctx.drawImage(img, f, r.row * h, w, h, x, y, w / d, h / d);
+    else { ctx.save(); ctx.translate(x + w / d, y); ctx.scale(-1, 1); ctx.drawImage(img, f, r.row * h, w, h, 0, 0, w / d, h / d); ctx.restore(); }
   }
 }

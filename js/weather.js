@@ -123,14 +123,14 @@ export class Weather {
     }
     ctx.imageSmoothingEnabled = false; const lvl = Math.min(7, Math.ceil(this.wet * 7 - 0.05)), gloom = 0.17 * clamp(this.cloud * 2 - 1) * clamp(1 - 1.2 * this.wet);
     if (gloom > 0.01) { ctx.globalAlpha = gloom; ctx.fillStyle = '#18243c'; ctx.fillRect(left, top, w, h); }
-    if (this.pools && (lvl > 0 || this.pool > 0.03)) { ctx.globalAlpha = 1; this.pools.draw(ctx, game.map, this.view, { wet: this.wet, pool: this.pool > 0.03 ? this.pool : 0, sun: this.low, storm: this.storm, light: this.light, drift: this.drift * 0.3, plain: lvl > 0 ? this.damp(ctx, lvl) : null, stands: this.stood || [], ms: this.ms }); }
+    if (this.pools && (lvl > 0 || this.pool > 0.03)) { ctx.globalAlpha = 1; this.pools.draw(ctx, game.map, this.view, { wet: this.wet, pool: this.pool > 0.03 ? this.pool : 0, sun: this.low, storm: this.storm, light: this.light, drift: this.drift * 0.3, rest: this.q > 0.5 ? 3 : 15, plain: lvl > 0 ? this.damp(ctx, lvl) : null, stands: this.stood || [], ms: this.ms }); }
     this.stood = this.stands; this.stands = [];
     if (this.haze) { ctx.globalAlpha = 0.13; ctx.fillStyle = '#d8d4c8'; ctx.fillRect(left, top, w, h); }
     if (this.light > 0.01) { ctx.globalAlpha = 0.10 * this.light; ctx.fillStyle = '#c8d6f0'; ctx.fillRect(left, top, w, h); }
     ctx.globalAlpha = 1;
     if (this.cells) {
       for (const [x, y, id] of this.steps || []) this.put(ctx, 'ring', Math.floor((this.t * 2.2 + id * 0.37) % 1 * 7), x, y, 0.6, 1.1); this.steps = []; // rings about the feet of whoever walks through
-      if (this.rain && this.R.cam.zoom > 0.45) { this.patter(ctx, game, w, h); if (this.q > 0.42) this.veil(ctx, w, h); }
+      if (this.rain && this.R.cam.zoom > 0.45) { if (this.q > 0.36) this.patter(ctx, game, w, h); if (this.q > 0.5) this.veil(ctx, w, h); } // the far rain goes first when pictures are slow, then the small splashes
     }
     this.blow(ctx, game, left, right, top, bottom); ctx.imageSmoothingEnabled = was;
   }

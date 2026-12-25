@@ -30,7 +30,7 @@ export function chooser(app) {
   const tell = (id) => { // the tale on the right: of the battle, or of the open match
     app.play = id; press();
     $('start-eyebrow').textContent = id ? line(id) : first.eyebrow;
-    if (!id) { $('start-lede').innerHTML = first.lede; return; }
+    if (!id) { $('start-lede').innerHTML = first.lede; if (app.tale) app.tale(); return; }
     $('start-lede').textContent = '';
     summon(id).then((m) => { if (app.play === id) { $('start-lede').innerHTML = m.story; $('start-lede').scrollTop = 0; } }, () => { if (app.play === id) $('start-lede').textContent = 'This battle could not be fetched. Is the connection gone? Choose it again to try once more.'; });
   };

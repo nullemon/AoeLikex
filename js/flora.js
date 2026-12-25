@@ -13,6 +13,11 @@ const WOODS = {
   dry: [NEEM, PALMYRA, DATE, NEEM, SAL2, PALASH2, PALMYRA, BANYAN],
   grove: [MANGO, MANGO, NEEM, MANGO, ASHOKA, BANYAN2, MANGO],
   hills: [NEEM, SAL2, PALASH2, NEEM, SAL, BANYAN2, SAL2, NEEM], // the dry hills of Rajasthan
+  south: [PALMYRA, COCONUT, MANGO, NEEM, BANYAN, PALMYRA, COCONUT, BANYAN2, BAMBOO, MANGO], // the Tamil country, where no sal grows
+  ganga: [MANGO, BAMBOO, NEEM, MANGO, BANYAN, BAMBOO2, DATE, MANGO, PALMYRA, NEEM], // the river plain of Bihar: groves and bamboo, no sal
+  aravalli: [PALASH2, NEEM, DATE, NEEM, PALASH, PALASH2, NEEM, BANYAN2, DATE], // thorn country; acacia and khejri have no picture
+  coast: [PALMYRA, COCONUT, DATE, MANGO, BANYAN, PALMYRA, COCONUT, BAMBOO, NEEM], // Odisha
+  plains: [NEEM, PEEPAL, DATE, NEEM, BANYAN, NEEM, DATE], // the Punjab; shisham and acacia have no picture
   river: [DATE, BANYAN, COCONUT, BAMBOO, DATE, NEEM, COCONUT, ASHOKA],
 };
 
@@ -39,9 +44,9 @@ export function flora(map) {
     const { i, j } = o, k = j * N + i, near = count(wood, i, j, 1), water = count(wet, i, j, 3), g = kind(i, j), c = clump(i, j);
     // sal stands in the heart of a wood; bamboo closes in at its edge
     const set = map.land.woods || (water ? 'river' : g < 0.40 ? 'sal' : g < 0.58 ? 'mixed' : g < 0.76 ? 'dry' : 'grove');
-    const list = WOODS[set]; let t = list[Math.floor(rnd() * list.length)];
-    if (near <= 5 && c > (map.land.woods ? 0.80 : 0.60) && set !== 'dry') t = rnd() < 0.5 ? BAMBOO : BAMBOO2;
-    else if ((t === PALASH || t === PALASH2) && (near >= 7 || rnd() < 0.5)) t = SAL; // a flame here and there; deep in the wood it would hardly be seen
+    const list = WOODS[set] || WOODS.mixed; let t = list[Math.floor(rnd() * list.length)];
+    if (near <= 5 && c > (map.land.woods ? 0.80 : 0.60) && !['dry', 'hills', 'plains', 'aravalli'].includes(set)) t = rnd() < 0.5 ? BAMBOO : BAMBOO2;
+    else if ((t === PALASH || t === PALASH2) && (near >= 7 || rnd() < 0.5)) t = ['aravalli', 'ganga', 'south', 'plains'].includes(set) ? NEEM : SAL; // a flame here and there; deep in the wood it would hardly be seen
     if (t === COCONUT && map.land.inland) t = PALMYRA; // none so far from the sea
     tree[k] = t;
   }
@@ -54,7 +59,7 @@ export function flora(map) {
   }
 
   // The sights. `open`: the ground there is free, dry and not under anything.
-  const marks = [], fields = [], taken = Uint8Array.from(full), open = (x, y, r) => {
+  const marks = [], fields = [], taken = map.steep ? Uint8Array.from(full, (v, k) => v || map.steep[k]) : Uint8Array.from(full), open = (x, y, r) => {
     if (map.land.keep && map.land.keep(x - map.off, y - map.off)) return false; // the battle wants this ground for itself
     for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const i = Math.floor(x) + a, j = Math.floor(y) + b; if (!map.inside(i, j) || taken[j * N + i] || wet[j * N + i]) return false; }
     return true;
@@ -70,9 +75,9 @@ export function flora(map) {
   const ways = map.starts.slice(0, 2).flatMap((s) => map.fords.map((q) => [s.x, s.y, q.x, q.y]));
   const off = (x, y) => Math.min(...ways.map(([a, b, c, d]) => { const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t); }));
   // Steps to the water, on the bank that faces us.
-  for (const w of [-22, 22, -58, 56]) {
-    const at = map.fords.length && !map.battle ? Math.round(w * 0.34) : 0; // the river runs slantwise in an open match
-    for (let s = N - 12 + at; s < N + 10 + at; s++) { const i = Math.round((s + w) / 2), j = s - i; if (map.inside(i, j) && wet[j * N + i]) {
+  for (const w of map.land.real ? [] : [-22, 22, -58, 56]) { // real country has only the stone works its battle names (land.sights)
+    const real = map.land.open, at = map.fords.length && !map.battle && !real ? Math.round(w * 0.34) : 0; // the river runs slantwise in an open match
+    for (let s = real ? N - map.H + 6 : N - 12 + at; s < (real ? N + map.H - 6 : N + 10 + at); s++) { const i = Math.round((s + w) / 2), j = s - i; if (map.inside(i, j) && wet[j * N + i]) {
       if (T[j * N + i] === T_WATER && open(i - 1.5, j - 1.5, 1) && open(i - 2.5, j - 0.5, 0) && open(i - 0.5, j - 2.5, 0)) {
         const x = i + 0.05, y = j + 0.05; put('ghat', x, y, 2, true); // with a shelter and a lamp on its platform
         marks.push({ name: 'pavilion', x: x - 1.87, y: y - 0.83, still: true }, { name: 'lamp', x: x - 0.60, y: y - 1.94, still: true });
@@ -93,10 +98,10 @@ export function flora(map) {
   for (const [x, y, w, h] of map.land.plots || []) fields.push({ x: x + map.off, y: y + map.off, w, h }); // real fields
   const STILL = new Set(['well', 'cart', 'haystack', 'herostone', 'pond', 'lamp', 'log1']);
   for (const [name, x, y] of map.land.sights || []) put(name, x + map.off, y + map.off, name === 'pond' ? 2 : 0, STILL.has(name)); // what a battle has set out by hand
-  place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
+  if (!map.land.real) place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
   place('peafan', 4, 1, 8, 45, 9, false, shade);
   place('well', 4, 1, 8, 40, 12, true, edge);
-  place('herostone', 3, 0, 14, 99, 12, true);
+  if (!map.land.real) place('herostone', 3, 0, 14, 99, 12, true);
   place('cart', 3, 1, 8, 40, 9, true, edge);
   for (const m of marks.filter((o) => o.name === 'cart')) if (open(m.x + 1, m.y + 2, 0)) put('cow2', m.x + 0.6, m.y + 2.1, 0); // the ox rests by his cart
   place('cow', 4, 1, 7, 30, 7, false, shade); place('cow2', 2, 1, 9, 40, 7, false, shade); place('cow3', 4, 1, 7, 40, 6, false, seen);

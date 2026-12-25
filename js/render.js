@@ -1,7 +1,7 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf } from './data.js';
 import { LOOK } from './looks.js';
-import { paintGround, wearGround, groundDensity, FLAT } from './ground.js';
+import { paintGround, wearGround, groundDensity, raised, FLAT } from './ground.js';
 import { drawSurface, drawShore } from './water.js';
 import { flora } from './flora.js';
 import { fire, smoke, burst } from './fx.js';
@@ -184,6 +184,7 @@ export class Renderer {
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
       if (!game.shown(e)) continue;
       e.sx = sx; e.sy = e.z = sy; // z: the order things are drawn in
+      if (e.kind === 'node' && game.map.steep) e.sy -= raised(game.map, e); // trees on a hill stand as high as the hill is painted
       const o = e.kind === 'unit' && this.life && this.life.aside(e, x, y, dt); if (o) { e.sx += (o.x - o.y) * HW; e.sy = e.z = sy + (o.x + o.y) * HH; } // round a well, a cart, a cow
       if (e.kind === 'building' && e.def.walkable) ground.push(e); else list.push(e);
       if (e.kind === 'building' && e.def.door && e.built) { // a gate is long: it is drawn in strips, one for each tile
@@ -635,14 +636,16 @@ export class Renderer {
     const bctx = this.miniBase.getContext('2d');
     const id = bctx.createImageData(N, N), d = id.data;
     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
-    const wood = [42, 88, 36], bits = this.bits;
+    const wood = [42, 88, 36], rock = [146, 122, 92], bits = this.bits;
     for (let q = 0; q < N * N; q++) {
       const n = map.near[q], t = map.terrain[n];
       let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
       if (!p.explored[n]) continue; // the bare cloth shows
       {
-        const occ = map.occ[n];
-        if (occ) { const e = game.byId.get(occ); if (e && e.type === 'tree') c = wood; }
+        const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
+        if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);
+        if (occ) { const e = game.byId.get(occ); if (e && e.type === 'tree') c = hill && map.steep[n] ? [98, 100, 62] : wood; }
+        if (hill) f *= 1 + (map.shade[n] - 1) * 1.7; // light and shadow of the hills
         if (!p.visible[n]) f *= 0.68;
       }
       d[q * 4] = c[0] * f; d[q * 4 + 1] = c[1] * f; d[q * 4 + 2] = c[2] * f; d[q * 4 + 3] = 235;
