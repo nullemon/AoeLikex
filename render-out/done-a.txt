@@ -349,3 +349,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:1
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:60-71/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:7
+mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees arjuna_2
