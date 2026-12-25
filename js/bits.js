@@ -2,7 +2,7 @@
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { TILE_W, TILE_H, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
-import { freshJson, freshImage } from './fresh.js';
+import { freshJson, freshImage, stamped } from './fresh.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -35,7 +35,7 @@ export class Bits {
   // A picture of the interface that is also drawn on the field; null until it has arrived.
   art(name) {
     const all = this.arts || (this.arts = {}); let i = all[name];
-    if (!i) { i = all[name] = new Image(); i.src = 'assets/ui/' + name + (name.includes('.') ? '' : '.png'); }
+    if (!i) { i = all[name] = new Image(); i.src = stamped('assets/ui/' + name + (name.includes('.') ? '' : '.png')); }
     return i.complete && i.width ? i : null;
   }
   // A small picture that stands over a place of a battle, such as the sheaf over a village. grey: the same without its colour.

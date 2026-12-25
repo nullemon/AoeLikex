@@ -1,6 +1,7 @@
 // Every sound of the game but the music and the voices. Two sources: recorded takes (assets/sound, further down in this file), which are what is normally heard, and a workshop that
 // works sounds out in code (what rings, what thuds, what scrapes). The workshop stands in while a recording is not there yet, and makes the few that have none (death, ballhit, egret, kite).
 import { levels, keep, strength, partOf } from './volume.js';
+import { stamped } from './fresh.js';
 import { TAKES } from './takes.js';
 import { sizeOf, unpack } from './tune.js';
 
@@ -101,6 +102,7 @@ export const SOUNDS = {
   treefall: { len: 1.2, vol: 0.6, gap: 200, kind: 'big', make(d, r) { rush(d, r, 0, 0.5, 0.45, 900, 5000, 0.05); thud(d, 0.03, 85, 40, 0.32, 0.9); rush(d, r, 0.03, 0.16, 0.7, 90, 800); crackle(d, r, 0.02, 0.5, 26, 0.3, 500, 2600); thud(d, 0.24, 75, 45, 0.16, 0.35); } },
   collapse: { len: 1.9, vol: 0.8, gap: 300, kind: 'big', make(d, r) { rush(d, r, 0, 1.4, 1.1, 50, 420, 0.08); rush(d, r, 0.1, 1.1, 0.25, 700, 3500, 0.2); for (let k = 0; k < 9; k++) thud(d, 0.9 * r() ** 1.3, between(r, 60, 120), 38, between(r, 0.12, 0.35), between(r, 0.25, 0.7)); crackle(d, r, 0, 1.1, 46, 0.3, 300, 1900); } },
   built: { len: 2.0, vol: 0.5, gap: 300, kind: 'big', make(d, r) { ring(d, 0, wood(520, 0.06), 0.4); const f = 587; ring(d, 0.14, [[f * 0.5, 0.35, 1.3], [f, 1, 1.5], [f * 1.19, 0.45, 1.0], [f * 1.5, 0.3, 0.8], [f * 2, 0.55, 0.9], [f * 2.74, 0.25, 0.5], [f * 4.1, 0.15, 0.3]], 0.26); rush(d, r, 0.14, 0.02, 0.2, 2000, 7000); } }, // the last peg, then a brass temple bell
+  bell: { len: 4.2, vol: 0.5, gap: 1500, kind: 'sign', make(d, r) { for (let k = 0; k < 4; k++) { const f = 349 * (1 + (k % 2) * 0.004), t = 0.02 + k * 0.62, a = 0.2 * (k % 2 ? 0.8 : 1); ring(d, t, [[f * 0.5, 0.5, 1.5], [f, 1, 1.2], [f * 1.2, 0.5, 0.9], [f * 1.5, 0.3, 0.7], [f * 2, 0.6, 0.7], [f * 2.67, 0.25, 0.4], [f * 4.05, 0.14, 0.2]], a); rush(d, r, t, 0.015, 0.12, 1500, 5000); } } }, // the bell of the hall: every villager inside
   // ---- the animals. Pitches, lengths and rhythm follow published descriptions of the real calls; js/life.js decides who calls and when
   goat: { len: 1.0, vol: 0.13, gap: 900, kind: 'wild', make(d, r) { const f = between(r, 235, 300), n = between(r, 0.62, 0.9); call(d, r, 0.02, n, { tune: [[0, f * 0.86], [0.18, f * 1.06], [0.7, f], [1, f * 0.8]], own: 0.7, mouth: [[640, 150, 1], [1500, 190, 1], [2550, 260, 0.75], [3500, 300, 0.4]], hoarse: 0.13, beat: [between(r, 9, 12), 0.62], swell: [[0, 0], [0.09, 0.8], [0.3, 1], [0.8, 0.7], [1, 0]] }, 1); } },
   sheep: { len: 1.0, vol: 0.13, gap: 900, kind: 'wild', make(d, r) { const f = between(r, 165, 215), n = between(r, 0.55, 0.8); call(d, r, 0.02, n, { tune: [[0, f * 0.9], [0.15, f * 1.04], [0.75, f], [1, f * 0.84]], own: 0.6, mouth: [[520, 140, 1], [1250, 190, 1], [2300, 280, 0.6], [3200, 320, 0.3]], hoarse: 0.17, beat: [between(r, 7, 10), 0.55], swell: [[0, 0], [0.1, 0.9], [0.35, 1], [0.8, 0.75], [1, 0]] }, 1); } }, // deeper and flatter than a goat
@@ -134,7 +136,7 @@ export function placeTape(name) {
   p.make(d, r); if (d.length > n) for (let i = 0; i < lap; i++) { const u = i / lap; d[i] = d[i] * Math.sqrt(u) + d[n + i] * Math.sqrt(1 - u); }
   const o = d.slice(0, n); let e = 0; for (const x of o) e += x * x; e = Math.sqrt(e / n) || 1; const k = (name === 'crickets' ? 0.12 : 0.2) / e; for (let i = 0; i < n; i++) o[i] = Math.max(-1, Math.min(1, o[i] * k)); return o;
 }
-const VARIANTS = { koel: 2, cock: 2, built: 1, collapse: 2, treefall: 2, creak: 2, elephantfall: 1, horsefall: 2, cannon: 3, gunfall: 1, ramming: 2 };
+const VARIANTS = { koel: 2, cock: 2, built: 1, bell: 1, collapse: 2, treefall: 2, creak: 2, elephantfall: 1, horsefall: 2, cannon: 3, gunfall: 1, ramming: 2 };
 export function record(name, v) {
   let a = (name.length * 7919 + name.charCodeAt(0) * 104729 + v * 1299709) >>> 0; const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const s = SOUNDS[name], d = new Float32Array(Math.ceil(s.len * SR)); s.make(d, r);
@@ -150,7 +152,7 @@ const LEVEL = {
   arrowhit: { db: -26 }, arrowshield: { db: -26.5 }, arrowwall: { db: -28 }, arrowground: { db: -35, same: 2 }, ricochet: { db: -28, same: 2 }, ramrod: { db: -32, same: 2 },
   matchlock: { db: -17, same: 4 }, cannon: { db: -12.5 }, ballstone: { db: -17 }, ballearth: { db: -21 }, ramming: { db: -26 }, gunfall: { db: -18, same: 2 },
   tusk: { db: -20 }, ram: { db: -20 }, charge: { db: -25, gap: 900, same: 2 }, horsefall: { db: -21, same: 2 }, elephantfall: { db: -16, same: 2 }, collapse: { db: -15, same: 2 }, treefall: { db: -20, same: 2 }, creak: { db: -32, gap: 1500, same: 1 },
-  chop: { db: -29 }, pick: { db: -31 }, pickiron: { db: -30.5 }, hoe: { db: -36 }, hammer: { db: -31 }, pluck: { db: -39 }, built: { db: -21, same: 1 }, death: { db: -24 }, ballhit: { db: -26 },
+  chop: { db: -29 }, pick: { db: -31 }, pickiron: { db: -30.5 }, hoe: { db: -36 }, hammer: { db: -31 }, pluck: { db: -39 }, built: { db: -21, same: 1 }, bell: { db: -20, same: 1 }, death: { db: -24 }, ballhit: { db: -26 },
   // more: a call is given again this many times (least, most) with so many seconds from one to the next
   cow: { db: -31 }, buffalo: { db: -32 }, goat: { db: -31 }, sheep: { db: -31 }, deer: { db: -29 }, hen: { db: -35 }, cock: { db: -30 }, langur: { db: -31 }, egret: { db: -35 }, kite: { db: -31 }, bulbul: { db: -32 },
   peacock: { db: -30, more: [0, 2, 1.1] }, bark: { db: -30, more: [0, 2, 0.5] }, parakeet: { db: -33, more: [0, 1, 0.9] }, crow: { db: -32, more: [0, 2, 0.95] }, koel: { db: -30, more: [1, 2, 1.7] }, dove: { db: -33, more: [1, 2, 1.25] }, frog: { db: -36, more: [1, 3, 0.8] },
@@ -230,11 +232,11 @@ export class Audio {
     }
   }
   async get(n, k) {
-    const r = await fetch(`${FILES}${n}_${k + 1}.mp3`); if (!r.ok) throw new Error(n); return unpack(this.ctx, await r.arrayBuffer());
+    const r = await fetch(stamped(`${FILES}${n}_${k + 1}.mp3`)); if (!r.ok) throw new Error(n); return unpack(this.ctx, await r.arrayBuffer());
   }
   // ---- room. Unpacked sound is ten times as big as its file, so only what is wanted stays unpacked; the files of the short sounds are kept, and from them a take is back within some
   // thousandths of a second. The take heard longest ago goes first, but one of each kind stays (of animals and thunder none need stay).
-  file(n, k) { const u = `${FILES}${n}_${k + 1}.mp3`; if (!this.files.has(u)) { const p = fetch(u).then((r) => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); }); this.files.set(u, p); p.catch(() => this.files.delete(u)); } return this.files.get(u); }
+  file(n, k) { const u = `${FILES}${n}_${k + 1}.mp3`; if (!this.files.has(u)) { const p = fetch(stamped(u)).then((r) => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); }); this.files.set(u, p); p.catch(() => this.files.delete(u)); } return this.files.get(u); }
   async back(n, k) {
     const all = this.takes[n], id = n + k; if (all[k] || (this.coming ||= new Set()).has(id)) return; this.coming.add(id);
     try { const b = await unpack(this.ctx, (await this.file(n, k)).slice(0)); all[k] = b; this.used[id] = this.ctx.currentTime; this.weight += sizeOf(b); this.trim(id); } finally { this.coming.delete(id); }
@@ -290,7 +292,7 @@ export class Audio {
     if (!t) { if (!s.make || (wild && TAKES[name] && this.asked[name] !== 2)) return; const m = this.tape(name); t = { b: m[Math.floor(Math.random() * m.length)], gain: s.vol }; } // an animal keeps silent until it has its voice
     vol *= (0.86 + Math.random() * 0.26) / Math.sqrt(1 + on.length * 0.45 + (kind === 'work' || wild ? live('fight').length * 0.8 : 0));
     this.last[name] = now; vol *= mine;
-    const rate = () => (!real ? (name === 'built' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
+    const rate = () => (!real ? (name === 'built' || name === 'bell' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
     const to = wild ? this.wild : name === 'alarm' ? this.out : this.fx; /* the alarm stands over the fight, like the voices */ let out = to; if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(to); out = f; } /* the farther, the duller */ else if (c.createStereoPanner && pan) { out = c.createStereoPanner(); out.pan.value = pan; out.connect(to); }
     const again = L.more && real ? L.more[0] + Math.floor(Math.random() * (L.more[1] - L.more[0] + 1)) : 0, tone = rate(); let at = now, end = now;
     for (let i = 0; i <= again; i++) {

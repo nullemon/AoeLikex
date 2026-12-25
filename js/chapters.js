@@ -1,5 +1,6 @@
 // The choice of what to play, on the left of the start screen: the open match, the legends, and the chapters of the legend who is chosen.
 // Also the sheet with the opening story of the next chapter, shown after a won battle.
+import { stamped } from './fresh.js';
 import { CAMPAIGNS, find, summon, won, winsOf, isOpen, current, following, win } from './campaigns.js';
 import { AGES } from './data.js';
 
@@ -9,7 +10,7 @@ const BACK = 'age-of-india-back'; // the battle one comes from, so that the menu
 const plate = (face, name, under, set = {}) => { // one plate of stone: a picture, a name and a line under it
   const b = document.createElement('button'), i = document.createElement('img'), s = document.createElement('span'), n = document.createElement('b');
   b.type = 'button'; b.className = 'battle'; i.alt = ''; n.textContent = name; s.append(n, ...[under].flat()); b.append(i, s);
-  if (face) i.dataset.pic = face + ':0'; else i.src = 'assets/ui/i_next.png';
+  if (face) i.dataset.pic = face + ':0'; else i.src = stamped('assets/ui/i_next.png');
   return Object.assign(b, set);
 };
 const more = (text) => { const i = document.createElement('i'); i.textContent = text; return i; }; // left out where there is little room
