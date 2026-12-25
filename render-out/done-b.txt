@@ -557,3 +557,4 @@ mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magad
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:4
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_4
