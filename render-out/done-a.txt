@@ -116,3 +116,4 @@ python3 tools/blender/pixel_art.py render-out/r warelephant:3
 mkdir -p render-out/introfilm5 && CAST=/tmp/introho1 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm5 horses 40-41
 mkdir -p render-out/crags render-out/introfilm5 && CAST=/tmp/introel31 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm5 elephant 40-41
 mkdir -p render-out/story2/box && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story2 haldighati_1 whole
+mkdir -p render-out/start && CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:0 python3 tools/blender/city.py render-out/start city_day day
