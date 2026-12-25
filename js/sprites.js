@@ -28,6 +28,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
+const LATER = /^(malik|waterengine|waterjet)/; // fetched only by a match that needs them
 const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, supplycart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
@@ -44,7 +45,7 @@ const CROPS = {
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
-const BUSTS = new Set(['ashoka', 'udal', 'kadambavasa', 'jhala', 'bhamashah', 'jaimal', 'alauddin', 'ulughkhan', 'ibrahimlodi', 'medini', 'asafkhan', 'mangalesha', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
+const BUSTS = new Set(['ashoka', 'alexander', 'udal', 'kadambavasa', 'jhala', 'bhamashah', 'jaimal', 'alauddin', 'ulughkhan', 'ibrahimlodi', 'medini', 'asafkhan', 'mangalesha', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
   'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
 export class Sprites {
   constructor() {
@@ -57,7 +58,7 @@ export class Sprites {
     this.frames = new Map(); // file|owner|place in the sheet -> { c: canvas, used, q: its sheet }
     this.full = 0; // bytes in frames
     this.now = 0; this.next = 0; // seconds, by the clock on the wall
-    this.icons = new Map();
+    this.icons = new Map(); this.around = {};
     this.ages = [1, 1]; // the age each side has reached decides how its buildings look
   }
 
@@ -77,8 +78,8 @@ export class Sprites {
     }
     const files = new Set(), pictures = new Set(), trained = new Set(Object.values(BUILDINGS).flatMap((b) => b.trains || []));
     for (const k of ['villager', 'villagerw', 'spearman', 'swordsman', 'archer', 'horseman', 'elephant']) for (const f of this.sheetsOf(k)) files.add(f); // the village behind the first screen, and whoever a match begins with
-    for (const k in this.man.buildings) files.add(this.man.buildings[k].file);
-    const pins = [...Object.values(this.man.buildings), this.man.decor.umbrella].filter(Boolean).map((m) => m.file); for (const f of pins) files.add(f);
+    const usual = Object.keys(this.man.buildings).filter((k) => !LATER.test(k)).map((k) => this.man.buildings[k]); for (const m of usual) files.add(m.file);
+    const pins = [...usual, this.man.decor.umbrella].filter(Boolean).map((m) => m.file); for (const f of pins) files.add(f);
     for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k]) pictures.add(this.man[group][k].file);
     for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) pictures.add('../ground/' + k + '.png');
     let done = 0; const all = files.size + pictures.size, step = () => { onProgress && onProgress(++done / all); };
@@ -138,6 +139,7 @@ export class Sprites {
   // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
   prepare(game) {
     const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
+    if (game.players.some((p) => !barred({ players: [p], ents: [], mission: game.mission }, 0, 'malik'))) for (const k in this.man.buildings) if (k.startsWith('malik')) { files.add(this.man.buildings[k].file); wait.push(this.man.buildings[k].file); this.open(this.man.buildings[k].file, true); }
     if (game.time < 1) clearView(flora(game.map), game.map, game.ents.filter((e) => e.kind === 'unit'));
     const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
   }
@@ -338,6 +340,7 @@ export class Sprites {
   }
   // The pictures a building can have: its several looks (house, house2, house3) in the style of the age (house_a2), or the older style if there is none.
   looks(type, age) {
+    if (this.man.buildings[type + 0]) return this.around[type] ||= [0, 1, 2, 3, 4, 5, 6, 7].map((k) => type + k); // the great gun: one for each way it looks
     const all = [type, type + 2, type + 3];
     for (let a = age; a > 1; a--) { const l = all.map((k) => k + '_a' + a).filter((k) => this.man.buildings[k]); if (l.length) return l; }
     const l = all.filter((k) => this.man.buildings[k]);
@@ -440,7 +443,7 @@ export class Sprites {
     let img = this.raw[m.file]; const off = e.type === 'tree' && e.tx !== undefined ? aside(e.tx, e.ty) : null; // a little beside the middle of its tile
     if (LOOK.outline) { const key = 'o|' + m.file; let q = this.tinted.get(key); if (!q) this.tinted.set(key, (q = { c: this.finish(img, m.pixel ? 0.5 * m.pixel : 1) })); q.used = this.now; img = q.c; }
     if (e.type === 'stone' && this.crag === 'basalt' && img) img = this.basalt(img, m.file);
-    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax - (off ? off[0] * m.pixel : 0), ay: m.ay - (off ? off[1] * m.pixel : 0) };
+    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax - (off ? off[0] * m.pixel : 0), ay: m.ay - (off ? off[1] * m.pixel : 0), cut: LOOK.outline || !TREES[m.file.slice(0, -4)] ? null : TREES[m.file.slice(0, -4)].cut };
   }
 
   // In the Sahyadri every rock is black basalt: the pale one is darkened there.
