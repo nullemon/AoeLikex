@@ -310,3 +310,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_sto
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_4
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_story_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_story_2
