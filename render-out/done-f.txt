@@ -262,3 +262,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:7
 mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes porus:2
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 0-3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:3
