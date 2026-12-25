@@ -2,7 +2,7 @@
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
-import { REGIONS, regionOf, taleOf, riverFrom } from './regions.js';
+import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
 import { AGES, PLAYERS, LANDS, POP_CAP, costOf, wear } from './data.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
@@ -72,7 +72,12 @@ const app = {
     if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     this.ui.dirty = true;
 
-    this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. ' + (this.game.map.land.open ? `${this.game.map.land.title}: your rival is ${PLAYERS[1].name}.` : 'Kosala lies across the river.'), '', 12000);
+    const land = !saved && !mission && LINES[(this.game.map.land.key || '').replace('~', '')], now = this.game;
+    const begin = () => { if (this.game === now) this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. ' + (this.game.map.land.open ? `Your rival is ${PLAYERS[1].name}.` : 'Kosala lies across the river.'), '', 12000); };
+    this.greet = () => { // called when the land has been painted for the first time: before that nobody could read it
+      if (land) this.ui.toast(land, '', 7000);
+      if (land && innerHeight < 520) setTimeout(begin, 4500); else begin(); // a low screen has room for one message only
+    };
   },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
   dress(mine, foe) {
@@ -241,6 +246,7 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
+    if (this.greet) { const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); return; }
     if (!this.paused && !g.over) {
       this.acc += dt * this.speed;
       let steps = 0;

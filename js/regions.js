@@ -58,6 +58,13 @@ export const REGIONS = {
     4: ['Vijayanagara, about 1530', 'A match among granite hills, on the land of a great capital.', 'Vijayanagara', 'Bijapur'],
   } },
 };
+// One line when the match begins. It must hold in all four ages (Udaipur's lake came late, so it is not named).
+export const LINES = {
+  ganges: 'The Ganges plain: green land and wide rivers', mewar: 'The Aravalli hills: rocks, dry woods and a small river',
+  kaveri: 'The Kaveri: rice land where the river parts in two', punjab: 'The Punjab: a wide open plain by the Chenab',
+  narmada: 'The Narmada: black soil, dry woods and a great river', godavari: 'The Godavari: a broad river through black soil',
+  odisha: 'The eastern coast: hills, a river and the sea', tungabhadra: 'The Tungabhadra: granite hills and few trees',
+};
 // The words for the sheet: a heading and a sentence.
 export const taleOf = (key, age) => { const [head, text, you, foe] = REGIONS[key].tale[age]; return [head, `${text} You play <b>${you}</b>, against <b>${foe}</b>.`]; };
 export const NAMES = Object.keys(REGIONS);
