@@ -3,8 +3,8 @@
   "nr": 1,
   "title": "Purandar",
   "when": "Purandar, 1648",
-  "story": "You are <b>Shivaji Maharaj</b>, eighteen years old, and you hold hill forts that belonged to the Sultan of Bijapur. Now your father Shahaji Raje is the Sultan’s prisoner, and the Sultan’s soldiers are climbing towards you at Purandar. You have few men. They are hill people, called Mavale, and they know how to walk on rock. The path has three bends. Above each lies a heap of stones. Do not go down to meet the enemy. Let him come up tired.",
-  "hint": "Push the stones down when the enemy stands in the bend below, then burn the camp at the foot of the hill.",
+  "story": "You are <b>Shivaji Maharaj</b>. You are about eighteen, and you hold forts that belong to the Sultan of Bijapur. Now your father sits in the Sultan’s prison, and an army climbs towards you at Purandar. You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends, and above each lies a heap of stones. Do not go down to meet them. Let them come up tired.",
+  "hint": "Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.",
   "goals": [
    "Beat back three attacks",
    "Burn the camp at the foot of the hill",
@@ -21,7 +21,7 @@
   ],
   "won": "Purandar is still yours, and smoke rises from the camp below. A small garrison on a good hill has worn out a larger army.",
   "lost": "The flag of Bijapur flies over Purandar. The hills are full of other forts, and your men know every path.",
-  "truth": "<b>What happened at Purandar:</b> the army of Bijapur could not take the fort. Two old Maratha accounts, a court poem and a family record, tell of the fight. In the record Chhatrapati Shivaji Maharaj’s men first rode out and were driven back, and young Baji Jedhe saved their banner. The heaps of stones are our invention. Shivaji Maharaj’s father was set free in 1649. By the same accounts the fort of Kondhana was given back for him. Whether he had been arrested because of his son is disputed: the court historian of Bijapur blames Shahaji Raje’s own disobedience in the far south. For some years Shivaji Maharaj kept quiet.",
+  "truth": "<b>What happened at Purandar in 1648:</b> while Chhatrapati Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. That much is recorded. How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How Shivaji Maharaj had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.",
   "sources": [
    "https://en.wikipedia.org/wiki/Early_life_of_Shivaji",
    "https://en.wikipedia.org/wiki/Shivaji",
@@ -40,8 +40,8 @@
   "nr": 2,
   "title": "Pratapgad",
   "when": "Below Pratapgad, 10 November 1659",
-  "story": "<b>Afzal Khan</b>, one of the great generals of Bijapur, came to these hills to end your small kingdom. You agreed to meet him below the fort, and you wore hidden armour and steel claws. Now he is dead, and you are not. Down in the valley his army is resting. It has heard nothing yet. Your men lie in the forest, so still that the birds sing over them. They wait for the gun of the fort. Choose your places, then give the sign.",
-  "hint": "Hide your five bands around the camp before you fire the gun, for you can surprise the enemy only once.",
+  "story": "You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for one gun from the fort. Place them well, then give the sign.",
+  "hint": "Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.",
   "goals": [
    "Break the army of Bijapur",
    "Take its elephants alive",
@@ -58,7 +58,7 @@
   ],
   "won": "The army of Bijapur is broken, and the valley is yours. Feed the prisoners and send them home.",
   "lost": "The hills are lost for today. Afzal Khan is dead, but his army still stands.",
-  "truth": "<b>What happened at Pratapgad:</b> Shivaji Maharaj won. The army of Bijapur was surprised in the forest valley, and about 3,000 of its men died, as was reported to English merchants soon afterwards. Some modern counts are higher. Guns, treasure and 65 elephants were taken. The prisoners were given food and money and sent home. Who struck first at the meeting is still argued about. The Maratha accounts say Afzal Khan did. An English letter says he had been told to pretend friendship, and that the Maharaj may have learned of it. Marathas stood on both sides. One of them, Khandoji Khopde, led Afzal Khan’s son Fazl Khan to safety.",
+  "truth": "<b>What happened on 10 November 1659:</b> Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Pratapgarh",
    "https://en.wikipedia.org/wiki/Shivaji",
@@ -78,8 +78,8 @@
   "nr": 3,
   "title": "Near Kolhapur",
   "when": "Near Kolhapur, 28 December 1659 (or a month later)",
-  "story": "Seven weeks ago you had a few hill forts. Now the south of Bijapur’s land lies open, and great Panhala itself is yours. But here is a second army, out in the open. Rustam Zaman commands it, and beside him rides Fazl Khan, whose father died at Pratapgad. You are Shivaji Maharaj, and today you have no forest and no wall. You have horses that are faster than theirs. Leave the centre alone. Take the wings, and the centre will look behind it.",
-  "hint": "Ride round both wings and strike them from the side, and leave the centre until it stands alone.",
+  "story": "Seven weeks ago Afzal Khan stood at your door. Eighteen days later Panhala was yours, and the land of Bijapur lay open. But here comes a second army. Rustam Zaman leads it, and Fazl Khan rides with him; it was his father who died at Pratapgad. Today you have no forest and no wall. You have horses that are faster than theirs. Leave the centre with its elephants alone. Ride round the wings and strike them from the side, and the centre will look behind it.",
+  "hint": "Strike from the side or from behind. Then ride away, let the horses rest, and strike again.",
   "goals": [
    "Drive Rustam Zaman from the field",
    "Keep Shivaji Maharaj alive",
@@ -96,7 +96,7 @@
   ],
   "won": "Rustam Zaman is gone, and the road into Bijapur’s land lies open. Your riders have beaten an army on open ground.",
   "lost": "Too many saddles are empty. Fall back to Panhala before they close the road.",
-  "truth": "<b>What happened near Kolhapur:</b> Shivaji Maharaj won, and his riders went deep into the land of Bijapur. English merchants on the coast wrote about the battle early in February 1660. By that letter Fazl Khan bore the brunt and lost many men, while Rustam Zaman made only a show of fighting and went away with small loss. He and the Maharaj were known to be friends in secret. How the battle was fought we do not know; the attack on the wings is told in modern books without a good source. We have no count of the dead. The Sultan did not give in. In 1660 he sent Siddi Jauhar.",
+  "truth": "<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on his, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Pratapgarh",
    "https://en.wikipedia.org/wiki/Shivaji",
@@ -112,8 +112,8 @@
   "nr": 4,
   "title": "Out of Panhala",
   "when": "Panhala, a night in the summer of 1660",
-  "story": "For months <b>Siddi Jauhar</b> has sat around Panhala, and he keeps good watch. He has bought grenades from the English at Rajapur, and some of their gunners have come too. Your captain Netaji Palkar strikes at his camp by night and cannot break the ring. Tonight it rains so hard that a sentry cannot see his own spear. Two palanquins stand ready at the gate. One will carry you, Shivaji Maharaj. In the other sits Shiva Kashid, a barber who looks like you. Reach the road to Vishalgad before morning.",
-  "hint": "Send out both palanquins, keep away from the lights, and let the riders follow the wrong one.",
+  "story": "For months the army of Bijapur has lain around Panhala, and <b>Siddi Jauhar</b>, who leads it, is not a man who sleeps. Netaji Palkar has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear. Two palanquins stand ready at two gates. One will carry <b>Shivaji Maharaj</b>. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever palanquin they find first, they will take for the king’s. Bajiprabhu Deshpande walks beside you. Reach the road to Vishalgad before morning.",
+  "hint": "Let the enemy find the first palanquin. When their riders follow it, bring Shivaji Maharaj out by the other way.",
   "goals": [
    "Bring Shivaji Maharaj to the road in the west",
    "Do not let him be caught"
@@ -129,7 +129,7 @@
   ],
   "won": "You are through the ring, and Vishalgad lies ahead. Behind you the first horsemen are already on the road.",
   "lost": "The lamps close in around the palanquin. Siddi Jauhar has the man he came for.",
-  "truth": "<b>What happened at Panhala:</b> Shivaji Maharaj got out by night, and Bijapur had the fort back that same summer or autumn. Tradition gives the night as 13 July. The historian Jadunath Sarkar puts it about 25 August, and has the Maharaj take his family and some thousands of soldiers along. Before that the Maharaj had met Siddi Jauhar and made him believe in a friendship. At Bijapur Jauhar was suspected of treason for it. According to tradition Shiva Kashid let himself be caught in the Maharaj’s place and was killed. The older chronicles and histories we read do not name him. His statue stands at Panhala.",
+  "truth": "<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Chhatrapati Shivaji Maharaj in at Panhala since March. The Maharaj got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. Soon afterwards, in August or September, Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in the Maharaj’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. One modern account tells it quite differently: the Maharaj and Siddi Jauhar had secretly come to terms, and the siege was partly for show. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with the Maharaj.",
   "sources": [
    "https://en.wikipedia.org/wiki/Siege_of_Panhala_(1660)",
    "https://en.wikipedia.org/wiki/Panhala_Fort",
@@ -152,8 +152,8 @@
   "nr": 5,
   "title": "The Pass",
   "when": "The pass near Vishalgad, the next morning, 1660",
-  "story": "You are <b>Bajiprabhu Deshpande</b>. Shivaji Maharaj has been on the road all night, and the horsemen of Bijapur are close behind. Here the way climbs through a gorge so narrow that a few men can close it. The Maharaj must go on to Vishalgad, and you must stay. When he is safe, the guns of the fort will fire. Until then nobody passes. There will be more of them than you can count. You need not count them.",
-  "hint": "Stay in the narrowest place and hold it until you hear the guns of Vishalgad.",
+  "story": "You are <b>Bajiprabhu Deshpande</b>. Shivaji Maharaj has been on the road all night, and the men of Bijapur are close behind. Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it. Shivaji Maharaj did not want to leave you. You told him to go. When he is safe in the fort, its guns will fire. Until then nobody passes. There will be more of them than you can count. You need not count them.",
+  "hint": "Stand in the pass, not in front of it. Send tired men back to rest, and bring rested men forward.",
   "goals": [
    "Hold the pass until the guns sound",
    "Let fewer than ten enemies through"
@@ -170,7 +170,7 @@
   ],
   "won": "The guns have spoken, and Shivaji Maharaj is behind the walls of Vishalgad. What you promised is done.",
   "lost": "They are through the gorge, and the guns are still silent. The king’s road is no longer safe.",
-  "truth": "<b>What happened in the pass:</b> Bajiprabhu Deshpande and many of his men died there, and Shivaji Maharaj reached Vishalgad. The historian Jadunath Sarkar tells of three attacks, all beaten off, and of 700 dead with their leader. The usual story has 300 men, Sarkar 5,000. By the Maratha accounts Bajiprabhu lived until he heard the guns. The Persian histories say nothing of the fight. The day is usually given as 13 July 1660, but other dates are defended. Bijapur soon had Panhala again. What it wanted was the king, and he was gone. The pass, once called Ghod Khind, was renamed Pavan Khind, the holy pass.",
+  "truth": "<b>What happened in the pass:</b> Bajiprabhu Deshpande held it, Chhatrapati Shivaji Maharaj reached Vishalgad, and Bajiprabhu was killed. That much is on record. The rest is part record, part song. That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on Shivaji Maharaj’s side. The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers. In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone. Bajiprabhu was about forty-five. He had once served another lord of these valleys, and came to Shivaji Maharaj when the Maharaj took that lord’s fort. Tradition says that he gave the pass its new name, Pavan Khind, the holy pass.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Pavan_Khind",
    "https://en.wikipedia.org/wiki/Shivaji",
@@ -190,8 +190,8 @@
   "nr": 6,
   "title": "Chakan",
   "when": "Chakan, 21 June to 15 August 1660",
-  "story": "While your king is shut in at Panhala, a second enemy has come from the north. <b>Shaista Khan</b>, the emperor’s uncle, holds Pune, and now he wants Chakan: a small fort on open ground, with a deep ditch, four corner towers and you. You are Firangoji Narsala, an old officer of Shivaji Maharaj’s father. You have a few hundred men. He has thousands, and heavy guns. It is the rainy season, and his trenches fill with water. Nobody can come to help you. Make every day cost him something.",
-  "hint": "Watch the ground for dust, build a second wall behind the tower that they are mining, and hold out.",
+  "story": "While Shivaji Maharaj is shut in at Panhala, a second enemy has come from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, holds Pune with a great army. On his road lies Chakan: a small fort on flat ground, with a ditch, a wall and you. You are <b>Firangoji Narsala</b>. You have a few hundred men. But it is the rainy season, and wet powder does not burn. Nobody expects you to win. Hold out for as many days as you can.",
+  "hint": "Dust means that they are digging. Put men at the north-east tower to dig too, or build a second wall.",
   "goals": [
    "Hold Chakan for twelve minutes",
    "March out with a third of your men",
@@ -208,7 +208,7 @@
   ],
   "won": "You march out with your flag and your men, and the Khan himself speaks well of you. He has paid dearly for one small fort.",
   "lost": "The small fort has fallen too soon. Shaista Khan has the whole dry season before him.",
-  "truth": "<b>What happened at Chakan:</b> the fort held for nearly two months. On 14 August 1660 a mine blew up the corner tower, but behind it stood a new bank of earth, and the attackers were stopped for the night. Next day they took the main fort and killed many of the garrison; the rest gave up soon after. The Mughal court history counted 268 dead and 600 wounded on its own side. Shaista Khan admired Firangoji and offered him well paid service. He refused, and was let go with his men. Shaista Khan returned to Pune and lived in the house where Shivaji Maharaj had grown up.",
+  "truth": "<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army from 23 June to 14 August. Then a mine tore a gap in the wall. The fight in the gap lasted two days, and Firangoji gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286. How the garrison fared is told differently: most of them are said to have been killed in the storm. Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined. Digging against the mine and the second wall are ours, taken from other sieges of those centuries. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up.",
   "sources": [
    "https://en.wikipedia.org/wiki/Shivaji",
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
@@ -226,8 +226,8 @@
   "nr": 7,
   "title": "Umberkhind",
   "when": "Umberkhind, about 2 February 1661",
-  "story": "<b>Kartalab Khan</b> wants to surprise you near the coast. So he has taken the short road down from the hills, a steep path through thick forest. He has many thousands with him, with carts and treasure. You have perhaps a thousand, and you were here first. With him rides Rai Bagan, a noblewoman who leads her own soldiers for the emperor. She has begun to see where this road goes. You are Shivaji Maharaj. Close both ends of the path. Then wait until Kartalab Khan listens to her.",
-  "hint": "Close both ends of the path and take the water, for this army must lose its courage and not its life.",
+  "story": "Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it. You have seen it. <b>Kartalab Khan</b> leads it. With him rides <b>Rai Bagan</b>, the Royal Tigress, a widow who commands her family’s troops and who has warned him about these woods. They are many times more than you. But the gorge is narrow, the stream is dry, and there is only one pool. You are <b>Shivaji Maharaj</b>. You need not kill this army. You only have to make it understand where it is.",
+  "hint": "Wait until the whole army is in the gorge. Then hold three places: the barrier, the pool and the way back.",
   "goals": [
    "Make Kartalab Khan ask for terms",
    "Do not let their army out at the far end",
@@ -245,7 +245,7 @@
   ],
   "won": "Kartalab Khan leaves the forest with his men, and without his treasure. You have won by letting an army go.",
   "lost": "The head of the column has reached open ground. The trap is empty.",
-  "truth": "<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On Rai Bagan’s advice, it is told, he asked for terms, and Shivaji Maharaj let the army go and kept its goods. Most accounts name 2 or 3 February 1661. The numbers, about 20,000 against a thousand or fewer, come from the winning side or later writers. The historian Jadunath Sarkar’s great book does not mention the battle, and one old chronicle sets the fight with Rai Bagan ten years later. Her title means royal tigress. Aurangzeb is said to have given it to her when she led her dead son’s troops.",
+  "truth": "<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On the advice of Rai Bagan, it is told, he asked for terms, and Chhatrapati Shivaji Maharaj let the army go and kept its goods. Most accounts name 2 or 3 February 1661, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later. The story rests above all on a poem written at Shivaji Maharaj’s own court. The numbers differ widely: about 20,000 against a thousand or fewer is what the winning side and later writers say. The historian Jadunath Sarkar’s great book does not mention the battle. How many died, nobody knows. Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her. That she and Kartalab Khan spoke of a lion’s forest is in the poem. The barrier, the one pool and the drums are ours.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rai_Bagan",
    "https://www.maayboli.com/arch/1/shivaji/umberkhind.shtml",
@@ -266,8 +266,8 @@
   "nr": 8,
   "title": "The House in Pune",
   "when": "Pune, night of 5 April 1663",
-  "story": "For almost three years Shaista Khan has lived in the house of your childhood in Pune, with a great army around it. You are Shivaji Maharaj, and you know every door there. It is the month of Ramadan, and after the evening meal most of the household sleeps. Four hundred of your men have slipped into the camp. Take a few of them to the kitchen wall. Look out for the lamps. Touch nobody who carries no weapon. Find the Khan, and be gone before the camp wakes.",
-  "hint": "Put out the lamps, open the kitchen wall, find the Khan, and leave by the south road at once.",
+  "story": "You know every lane of this town. An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother Jijabai. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town. Nobody can beat that army in the field. But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums. You are <b>Shivaji Maharaj</b>, and you walk among them. Two more bands have come in, some as labourers, some in the dress of the Khan’s own soldiers. You want the Khan, not his household.",
+  "hint": "Stay with the wedding until midnight. Then open the old kitchen window. Let the servants out before you fight.",
   "goals": [
    "Reach Shaista Khan’s room and drive him out",
    "Leave by the south road with Shivaji Maharaj and four men",
@@ -285,7 +285,7 @@
   ],
   "won": "The Khan has fled from your house, and you are on the road to the hills. Tomorrow the whole Deccan will talk of it.",
   "lost": "The lamps are lit, and every gate is closed. This time the house has kept you.",
-  "truth": "<b>What happened in Pune:</b> Shivaji Maharaj reached the bedroom. Shaista Khan escaped in the dark with a wounded hand; some say he lost a thumb, others three fingers. His son Abul Fath ran to help him and was killed. So were about forty of his people and six women of the household; more women were wounded. Our battle leaves them out. The real night did not. By English report the Marathas lost six men. The emperor was angry and sent his uncle to Bengal. In January 1664 the Maharaj plundered the rich port of Surat, and its people suffered badly. Then the emperor sent Mirza Raja Jai Singh.",
+  "truth": "<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Chhatrapati Shivaji Maharaj’s childhood. In the night of 5 April 1663 Shivaji Maharaj went in with about 400 men; some books give other numbers. A wedding party had leave to pass, and part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army. After midnight they broke into the house. Shaista Khan escaped through a window and lost three fingers; some say four. It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened. The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.",
   "sources": [
    "https://en.wikipedia.org/wiki/Shivaji",
    "https://en.wikipedia.org/wiki/Shaista_Khan",
@@ -303,8 +303,8 @@
   "nr": 9,
   "title": "Purandar Again",
   "when": "Purandar, 30 March to 12 June 1665",
-  "story": "This is the hill where a few stones were once enough. Now <b>Mirza Raja Jai Singh</b> of Amber has come, a Rajput prince and the most careful general of the empire. Beside him is Dilir Khan with his Afghans and heavy guns. They want the small fort Vajragad first. From there they can reach the great one. You are Murarbaji Deshpande, and the garrison is yours. The families of Shivaji Maharaj’s officers shelter behind you. Your king is sending letters to Jai Singh. Every day you hold makes his words weigh more.",
-  "hint": "Hold Vajragad as long as you can, and keep your one great attack for the worst hour.",
+  "story": "This is the hill where it began. Then a few heaps of stones were enough. Now <b>Mirza Raja Jai Singh</b> of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience. With him are the Afghan <b>Diler Khan</b> and heavy guns. You are <b>Murarbaji Deshpande</b>, and the fort is in your hands. They will take the small fort, Vajragad, first. From there they can bring the guns to your wall. Shivaji Maharaj is writing to Jai Singh. Every day that you hold gives his words more weight.",
+  "hint": "Hold Vajragad as long as you can. When their guns are near your wall, attack them once with Murarbaji Deshpande.",
   "goals": [
    "Keep the upper fort for fifteen minutes",
    "Choose the hour for Murarbaji Deshpande’s attack"
@@ -321,7 +321,7 @@
   ],
   "won": "The upper fort still stands, and Mirza Raja Jai Singh must bargain for what he could not take. You have given your king a better peace.",
   "lost": "The upper fort has fallen, and nothing is left to bargain with.",
-  "truth": "<b>What happened at Purandar:</b> this was a defeat. Vajragad gave up on 14 April, and its men were allowed to go home. Early in the siege Murarbaji Deshpande led 700 men against Dilir Khan. By the Maratha chronicle Dilir Khan offered him his life, was refused, and shot him with an arrow. The garrison fought on until five towers of the lower fort were lost. On 11 June Shivaji Maharaj came to Mirza Raja Jai Singh’s tent. He gave up 23 forts and kept 12. In 1666 he went to Agra, was held there, and escaped. Jai Singh, who had promised his safety, fell from favour and died in 1667.",
+  "truth": "<b>What happened at Purandar in 1665:</b> Mirza Raja Jai Singh began the siege on 31 March with an army of 12,000 to 14,000 men. Vajragad fell in the middle of April. Then the guns were turned on the walls of Purandar. Every attempt to relieve the fort was beaten off. Murarbaji Deshpande led 700 men out against Diler Khan and was killed; one account gives the day as 16 May, and says that it was an arrow of Diler Khan himself. The garrison did not give up, but its losses were heavy, and no help could reach it. To save it, Chhatrapati Shivaji Maharaj went to Jai Singh’s camp. By the treaty of 11 June 1665 he gave up 23 forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji Maharaj to the Mughal army. Then the siege was lifted, and 7,000 people walked out of the fort, 4,000 of them soldiers. The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely. It was a defeat, and a hard peace. It was not a war of one faith against another: a Rajput prince commanded the emperor’s army, an Afghan led its attack, and Marathas had joined them. That the sortie went for the guns, and where the guns stood, is our way of showing it.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Purandar",
    "https://en.wikipedia.org/wiki/Murarbaji",
@@ -342,8 +342,8 @@
   "nr": 10,
   "title": "Sinhagad",
   "when": "Fort Kondhana near Pune, night of 4 February 1670",
-  "story": "You are <b>Tanaji Malusare</b>, a companion of the king since your young days. The treaty of 1665 cost him 23 forts. Now he wants them back, and Kondhana above Pune is one of the strongest. Bare rock stands around it like a second wall. Inside commands Uday Bhan, a Rajput, with many more men than you. You will go up by rope in the dark. Your brother <b>Suryaji</b> waits outside with the rest. Reach the gate and let him in.",
-  "hint": "Climb in silence, then fight your way to the gate and open it for Suryaji.",
+  "story": "You are <b>Tanaji Malusare</b>, a companion of the king since your young days. The treaty of 1665 cost him 23 forts. Now he wants them back, and Kondhana above Pune is one of the strongest. Bare rock stands around it like a second wall. Inside commands <b>Uday Bhan</b>, a Rajput, with many more men than you. You will go up by rope in the dark. Your brother <b>Suryaji</b> waits below the gate with the rest. Reach the gate and let him in.",
+  "hint": "Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji.",
   "goals": [
    "Bring Tanaji Malusare’s climbers up the ropes",
    "Open the gate from inside",
@@ -360,7 +360,7 @@
   ],
   "won": "The gate is yours, and Kondhana belongs to Shivaji Maharaj again.",
   "lost": "Both brothers have fallen, and the ropes hang empty in the dark. Kondhana stays with the emperor’s men.",
-  "truth": "<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare. He and Uday Bhan met in the fight, and both died. Tanaji’s brother Suryaji rallied the men, and the gate was opened. The oldest Maratha chronicle reports 1,200 dead in the garrison. In it Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. The climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle. Most of the forts given up in 1665 were won back by 1671.",
+  "truth": "<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji’s brother Suryaji rallied the men, and the gate was opened. The oldest Maratha chronicle reports 1,200 dead in the garrison. In it Chhatrapati Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://archive.org/download/sivachhatrapatib00sensuoft/sivachhatrapatib00sensuoft_djvu.txt",
