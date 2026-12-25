@@ -208,3 +208,4 @@ mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:0
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:4
+mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=20 THREADS=2 LOD=.8 MOVE=8:16-31/96 BOX=.13,.42,.28,.58 python3 tools/blender/pavilion.py render-out/startdraft move:land,city,road
