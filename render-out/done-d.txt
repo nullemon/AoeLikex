@@ -172,3 +172,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms deo
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 44-47
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms deadtree_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms ferns_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms datepalm_3
