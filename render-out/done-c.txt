@@ -360,3 +360,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES
 W=1080 H=1200 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings plate
 mkdir -p render-out/pattabaz/draft && python3 tools/blender/soldiers.py render-out/pattabaz/draft pattabaz:1:test && python3 tools/blender/soldiers.py render-out/pattabaz/draft pattabaz:7:test && python3 tools/blender/soldiers.py render-out/pattabaz/draft look:pattabaz
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pratap:7:test
+mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pulakeshin:4:test
