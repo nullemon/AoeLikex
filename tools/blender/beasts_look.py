@@ -16,14 +16,15 @@ def splat(B, v, view, k, W, H, ax, ay, lift=0):
     im = np.zeros((H, W, 4), np.uint8); col = np.clip(np.power(np.clip(c * sh[:, None], 0, 1), 1 / 2.2) * 255, 0, 255)[o]; im[y[ok], x[ok], :3] = col[ok]; im[y[ok], x[ok], 3] = 255; return Image.fromarray(im)
 
 
-def shape(B, item, side=1, log=None):
+def shape(B, item, side=-1, log=None):
     """Bent points of one frame; for a gait also which hooves are down."""
     down = {}
     if isinstance(item, tuple): p, down = item[0].frame(B, item[1])
     elif isinstance(item, str): p = mb.fall(side)[int(item[4:])]
     else: p = item
     l = []; T, M, a = mb.solve(B, p, l); v, _ = B.posed(T, M)
-    from beasts import ground
+    from beasts import ground, eased
+    v = eased(B, v)
     v = ground(B, v, p.get('limp')) if B.S.get('moves') else v
     if log is not None: log.append((down, l, a, p))
     return v, down, p, a
