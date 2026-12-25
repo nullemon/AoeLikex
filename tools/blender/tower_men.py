@@ -21,8 +21,8 @@ from PIL import Image
 ring = lambda r, a, z: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z)
 # where they stand on the model of the tower: x, y, height of the floor. From left to right in the picture, as js/game.js shares out the enemies.
 # Under the low eaves of the Nagar Age they are smaller and stand a little deeper; the rail hides their feet.
-STAND = {1: [(.68, .10, 2.62)], 2: [(-.20, -.685, 2.37), (.685, .20, 2.37)], 3: [ring(.645, -100, 2.39), ring(.645, 10, 2.39)], 4: [ring(.675, -122, 2.56), ring(.675, -58, 2.56), ring(.675, 28, 2.56)]}
-TALL = {1: .72, 2: .62, 3: .70, 4: .70}        # against the full-size figure of people.py
+STAND = {1: [(.755, .05, 2.62)], 2: [(-.20, -.685, 2.37), (.685, .20, 2.37)], 3: [ring(.645, -100, 2.39), ring(.645, 10, 2.39)], 4: [ring(.675, -122, 2.56), ring(.675, -58, 2.56), ring(.675, 28, 2.56)]}
+TALL = {1: .78, 2: .62, 3: .70, 4: .70}        # against the full-size figure of people.py
 FRAMES = [('guard', 0), ('guard', 2), *(('attack', i) for i in range(7))]      # two at rest, then: arrow on the string, half drawn, full draw, loosed, and three for the next arrow
 CELL = (150, 150, 74, 122)      # room for one figure in map pixels: width, height, foot
 
@@ -33,7 +33,8 @@ def gear():
     import people as pe, gunpowder as gu
     from people import edged, weave, GLD, MAD, SAF, CRM, TUR, IND, TEAM, MAIL
     G = pe.GEAR; w = '#f3ecd8'
-    G['tower1'] = dict(G['archer'], hip=edged(TEAM, (.012, GLD), (.010, CRM)), dhoti=edged(w, (.012, MAD), (.026, TEAM), tooth=(20, .018, MAD)), pleat=(w, TEAM), trim=TEAM)
+    # white cotton, a cloth over the shoulders and one wound round the head: so Arrian (Indica 16) describes the dress of the Indians; bright against the wood of the tower
+    G['tower1'] = dict(G['archer'], torso='tunic', coat=w, skirt=edged(w, (.012, MAD), (.022, TEAM)), sleeve=edged(w, (.018, TEAM)), dhoti=edged(w, (.012, MAD), (.026, TEAM), tooth=(20, .018, MAD)), pleat=(w, TEAM), hat='pagri', cloth=w, trim=TEAM, tache='up', hip=None)
     G['tower2'] = dict(G['archer'], torso='tunic', coat=TEAM, skirt=edged(TEAM, (.012, GLD), (.012, CRM), (.008, MAD)), sleeve=edged(TEAM, (.012, GLD), (.012, CRM)), dhoti=edged(w, (.012, GLD), (.026, MAD), (.010, GLD)), pleat=(w, MAD), hat='turban', tache='up', trim=GLD, shawl=False, hip=None)
     G['tower3'] = dict(G['rajput'], mail=MAIL, dhoti=edged(TEAM, (.012, GLD), (.024, SAF), (.008, GLD)), quiver=True, baldric=False, shins='boot')
     G['tower4'] = dict(G['matchlockman'], quiver=True, baldric=False, pouch=False)
