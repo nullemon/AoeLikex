@@ -273,3 +273,4 @@ CAST=/tmp/gatecast_t120 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py 
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm23 36-38
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:6
 mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:2
+mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villagerw:7
