@@ -410,3 +410,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms dat
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bananas_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms coconut_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees teak_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees peepal_3
