@@ -318,3 +318,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:3
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:7
+mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out/forestking forestking:0
