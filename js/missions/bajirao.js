@@ -6,7 +6,7 @@ import dry from '../lands/palkhed.js';
 import tal from '../lands/jaitpur.js';
 import city from '../lands/delhi.js';
 import lake from '../lands/bhopal.js';
-import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock } from './kit.js';
+import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock, alive, atLeast, until } from './kit.js';
 import { many, far, know, mapped, ping, spot, calm, off } from './pratap_land.js';
 import { begin, ramparts } from './shivaji_land.js';
 
@@ -119,6 +119,7 @@ export const palkhed = {
     } else out.push({ text: `His army is without water: ${clock(Math.max(0, THIRST - T.thirst))} to go`, bar: T.thirst / THIRST }, { text: `Water that reached him: ${T.home} of 4`, bad: T.home > 1 });
     out.push(`Keep Peshwa Bajirao safe${health(P)}`); return out;
   },
+  risks: (g) => { const T = g.task, d = off(T.L.x, T.L.y, RIVER); return [alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), T.phase === 'ride' ? d < 12 && { text: `Nizam to the river: ${Math.max(0, Math.round(d - 4))} steps`, bad: true, more: true } : { text: `Water ${T.home} of 4`, bad: T.home > 1 }, T.phase !== 'ride' && until('Time', T.t + LAST - g.time, true), atLeast(soldiers(g, 0).length, 5, true)]; },
 
   truth: '<b>What happened in 1728:</b> Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur. The Nizam, thirty years older and a famous general, hurried after him without his heavy guns. On 25 February he was surrounded near Palkhed, without water or food. There was little fighting. On 6 March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan’s taxes. Two centuries later Field Marshal Montgomery called the campaign a masterpiece. The villages paid for it. The Peshwa’s riders lived by plunder, and the Nizam’s army laid waste the country around Pune.',
   ending(g) {
@@ -232,6 +233,7 @@ export const jaitpur = {
     if (T.son === 1) out.push({ text: 'Stop Qaim Khan before he reaches his father', bad: true }); else if (T.son === 2) out.push({ text: 'Qaim Khan is beaten', done: true });
     out.push(`Keep Peshwa Bajirao safe${health(mine(g, 0, 'bajirao')[0])}`); return out;
   },
+  risks: (g) => { const T = g.task; return [!T.free && { text: `Fort ${Math.max(0, Math.round(T.fort * 100))}%`, bad: T.fort < 0.35 }, T.son === 1 && { text: 'Stop Qaim Khan!', bad: true }, alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), until('Rains', PATIENCE - g.time, true), atLeast(soldiers(g, 0).length, 6, true)]; },
 
   truth: '<b>What happened in 1729:</b> Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March. In the game you must still free him. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May the Peshwa went home before the rains. The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. The Maharaja gave the Peshwa about a third of his lands. And he gave him Mastani, by most accounts his daughter by a Muslim mother. The Peshwa’s family never accepted her.',
   ending(g) {
@@ -346,6 +348,7 @@ export const delhi = {
     out.push('Send no man through the city gate'); if (T.feast) out.push({ text: `The last road is shut in ${clock(Math.max(0, T.feast + SHUT - FEAST - g.time))}`, bad: true });
     out.push(`Keep Peshwa Bajirao safe${health(P)}`); return out;
   },
+  risks: (g) => { const T = g.task; return [alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), atLeast(soldiers(g, 0).length, 8, true), { text: 'Not through the gate!' }, until('Road shut', (T.feast || FEAST) + SHUT - FEAST - g.time, !T.feast)]; },
 
   truth: '<b>What happened in 1737:</b> Peshwa Bajirao covered a ten days’ road in two and camped outside Delhi. First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too. Next Mir Hasan Khan came out with some thousands of riders and was beaten near Rikabganj. The Peshwa wrote that he had thought of burning the suburbs, but gave up the idea. He did not enter the city. He slipped away after a clash at Badshahpur. But all had seen how weak the empire was. Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people.',
   ending(g) {
@@ -456,6 +459,7 @@ export const bhopal = {
     else out.push({ text: 'The Nizam turns back', done: true });
     out.push({ text: `Grain carts that came through: ${T.came} of ${LIMIT}`, bad: T.came > 3 }); out.push(`Keep Peshwa Bajirao safe${health(mine(g, 0, 'bajirao')[0])}`); return out;
   },
+  risks: (g) => { const T = g.task; return [{ text: `Carts through ${T.came} of ${LIMIT}`, bad: T.came > 3 }, alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), T.phase === 'march' && { text: `He is out in ${Math.max(0, Math.round(far(T.C, GOAL) - 3))} steps`, bad: far(T.C, GOAL) < 12, more: true }, atLeast(soldiers(g, 0).length, 10, true)]; },
 
   truth: '<b>What happened at Bhopal:</b> hunger decided it. There was a sharp fight on 24 December 1737, and the Nizam’s guns did great harm. But no grain and no help came through. He tried to march away under the cover of his cannon, some three miles a day, and still could not get free. In January 1738, at Doraha, he promised Peshwa Bajirao Malwa and five million rupees. Rajputs and Bundelas had fought in his ranks. One account says that the Marathas spoiled the water; the letters that we read do not. The Peshwa died on 28 April 1740 by the Narmada, of a sudden fever, aged thirty-nine. He left heavy debts.',
   ending(g) {

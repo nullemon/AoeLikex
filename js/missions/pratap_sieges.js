@@ -1,6 +1,6 @@
 // Three chapters of Maharana Pratap: Chittor (1), Kumbhalgarh (5) and The Last Hunt (7). Facts and sources: docs/campaigns.md, section 5. The others are in pratap.js.
 // In all of them people without arms (masons, families, drivers) are never a target, and oxen run off unharmed.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, hold, retreat } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, hold, retreat, alive, atLeast } from './kit.js';
 import plateau from '../lands/chittor.js';
 import ridges from '../lands/kumbhalgarh.js';
 import forest from '../lands/lasthunt.js';
@@ -144,6 +144,7 @@ export const chittor = {
     const up = [J && !J.fled && `Jaimal${health(J)}`, P && !P.fled && `Patta${health(P)}`].filter(Boolean).join(', '); out.push(up ? `Keep a captain alive: ${up}` : 'Both captains have fallen');
     return out;
   },
+  risks: (g) => [alive('Jaimal Rathore', mine(g, 0, 'jaimal')[0]), alive('Patta Chundawat', mine(g, 0, 'patta')[0]), alive('Hall', g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'))].filter(Boolean),
 
   truth: '<b>What happened at Chittor:</b> the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again. On the evening of 22 February Jaimal was seeing to the repairs by torchlight when Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning. The women of the fort chose death by fire. In that fight an elephant struck Patta down, and he was brought to Akbar still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers. It was told later that Akbar set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two. Where Prince Pratap was during the siege, we could not find out. Four years later he became Maharana of a Mewar without Chittor.',
   ending(g) {
@@ -273,6 +274,7 @@ export const kumbhalgarh = {
       T.gone ? `Maharana Pratap is safe. Others: ${others} of ${NEED}` : `Bring Maharana Pratap${health(P)} and ${NEED} men to the western hills. Safe: ${others}`,
     ];
   },
+  risks: (g) => { const T = g.task, others = Math.max(0, (T.through || 0) - (T.gone ? 1 : 0)), n = soldiers(g, 0).filter((u) => u.type !== 'pratap').length; return [T.gone ? { text: 'Maharana Pratap is safe' } : alive('Maharana Pratap', mine(g, 0, 'pratap')[0]), { text: `Water ${Math.ceil(T.water)}%`, bad: T.water < 30 }, atLeast(others + n, NEED, true)]; },
 
   truth: '<b>What happened at Kumbhalgarh:</b> Shahbaz Khan laid siege to it in October 1577. The fort fell on 3 April 1578, after about six months. A shortage of water is given as one reason; Akbar’s chronicle tells of a large gun that burst inside the fort. Shahbaz Khan found the fort, but not Maharana Pratap: he had already got away. A Mughal book written much later says that he went dressed as a holy man, but nobody knows for certain. The fires on the wall are our invention. Gogunda and Udaipur were taken too, and Shahbaz Khan came back to Mewar more than once in the following years. The Maharana was driven from refuge to refuge. Later Mewar told that he lived on bread made of grass seed; that is legend. It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time. Some years later, most say in 1583, Kumbhalgarh was the Maharana’s again.',
   ending(g) {
