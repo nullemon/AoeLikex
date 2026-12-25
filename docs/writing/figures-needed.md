@@ -18,6 +18,16 @@ Taken from `docs/writing/<legend>.json` and the descriptions in `docs/writing/pa
 | Jaja | `lastgate` | foot | Older officer, grey hair. Mail or padded coat, straight sword, bunch of keys. | guessed | `bajiprabhu` |
 | Alauddin Khalji | `lastgate` | foot, by his tent | About 35, dark beard. Thick quilted coat, small wound turban; no fighter in the chapter. | guessed | `shaistakhan` |
 
+### Order: the four most needed figures of Hammira
+The four chapters are in the game with stand-ins. In this order. The full links stand in `docs/writing/pages/<id>.json`. No picture of Hammira's own time is known to us, so everything marked "ours" is our design. The Persian pictures are known to us from their description only: look at them before modelling. The player's colour (pure magenta) goes where it says **colour**.
+
+| | Figure | Key in `js/data.js` | Clothes | Weapons | Moves needed | What the source gives |
+|---|---|---|---|---|---|---|
+| 1 | **Hammira** | `hammira` | White cotton cloth, wound and tucked at the knee, bare or lightly padded chest, red shawl over one shoulder (**colour** as a sash), hair tied up, moustache, gold ring in the ear. Age 30 to 40. No crown. | Straight sword, round leather shield | On a horse: stand, ride, strike, fall. He rides in the game | Dress ours, after memorial stones and temple carvings of western India in general. Saffron on the last day: K. S. Lal, page 112, perhaps a later way of telling it; only for a story picture |
+| 2 | **Muhammad Shah**, the Mongol guest, and with a plainer coat and no gold his men | `muhammadshah`, `mongolguest` | Long coat closed at the right side, belt, trousers in soft boots, felt hat with a fur edge or a round helmet. **Colour** on the saddle cloth. Age about 35 | Short curved bow, bow case and quiver at the belt, sabre | On a horse: stand, ride, shoot, fall | Coats, hats and bow cases: pictures of the Jami al-tawarikh, Iran, about 1314. Face ours |
+| 3 | **Horseman of the Delhi sultans**, about 1300 | `delhihorse` | Long coat to the calf over mail or small iron plates, helmet with cloth wound round it, boots. **Colour** on coat edge and saddle cloth. Horse without armour | Lance with a small pennon, sabre, round shield | On a horse: stand, ride, thrust, fall. With other colours he serves as Lodi and Malwa rider in Rana Sanga | The riders in the same Persian pictures are the nearest in time; that Delhi looked alike is our guess |
+| 4 | **Crew of the stone thrower**, four men; the machine itself is finished (`stonethrower`) | none yet | Bare chest or short cotton coat, cloth to the knee, headcloth (**colour**), bare feet | None. Two pull ropes, one lays the stone, one gives the sign | Stand; pull and let go, in time with the arm; no death of their own. Made for the same eight directions as the machine | Beams pulled down by ropes or a weight: the same pictures. Which kind stood at Ranthambore is not known. That both sides had them: Barani and the Hammira Mahakavya |
+
 ## Rana Sanga (1517 to 1527)
 | Name | Chapters | Moves | Look | Source or guessed | Stand-in |
 |---|---|---|---|---|---|
@@ -151,4 +161,4 @@ There are no picture pages for them yet, so nearly every look here is our own de
 | Rider and foot of the Deccan sultans | `diwani`, `raichur`, with those of Chand Bibi |
 | Soldiers of Alexander | `seleucus`, with the chapter of Porus |
 
-**New models with no stand-in at all:** Ahom war boat, Mughal gunboat, fishing boat, camel gun, Chola sea ship, warship on the beach (one ship may serve both). A stone thrower has only the siege gun as a stand-in.
+**New models with no stand-in at all:** Ahom war boat, Mughal gunboat, fishing boat, camel gun, Chola sea ship, warship on the beach (one ship may serve both). The stone thrower is finished (without its crew).

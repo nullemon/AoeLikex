@@ -459,6 +459,12 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Barus | BAA-roos | bˈɑːɾʊs | बारुस; not sure |
 | Thanjavur | tun-JAA-voor | tənʤˈɑːʋuːɾ | तंजावुर |
 | Tamil | TUH-mil | tˈʌmɪl | तमिल |
+| Tanaji | taa-NAA-jee | tɑːnˈɑːʤiː | तानाजी |
+| Malusare | maa-loo-suh-RAY | mɑːlʊsəɾˈeː | मालुसरे |
+| Suryaji | soor-YAA-jee | suːɾjˈɑːʤiː | सूर्याजी |
+| Kondhana | kohn-DHAA-naa | koːɳɖʰˈɑːɳɑː | कोंढाणा |
+| Uday Bhan | OO-duy BHAAN | ˈʊdəj bʰˈɑːn | उदयभान |
+| Sinhagad | sin-huh-GUD | sˌɪnhəɡˈʌɖ | सिंहगड, the lion fort |
 | Rudrama | rood-RUM-uh | ɾʊdɾˈʌmə | रुद्रमा; not sure where the stress lies |
 | Rudradeva | rood-ruh-DAY-vuh | ɾʊdɾədˈeːʋə | रुद्रदेव |
 | Maharaja | muh-haa-RAA-juh | məhɑːɾˈɑːʤə | महाराज |
