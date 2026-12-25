@@ -1,8 +1,29 @@
+DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land2 rock
+DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land2 plants 7 7
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:1,march:3
 SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam,post,capital,base,step,volute,gate,plaque,tablet,sunk
+mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_3 whole
+mkdir -p render-out/story/box && W=720 SAMPLES=40 RES=90 THREADS=4 python3 tools/blender/story_box.py render-out/story box left
+mkdir -p render-out/story/box && W=720 SAMPLES=40 RES=90 THREADS=4 python3 tools/blender/story_box.py render-out/story box inner
 mkdir -p render-out/towermen && for d in 4 5 6 7; do python3 tools/blender/tower_men.py render-out/towermen men:2:$d || exit 1; done
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:0
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die hind:1
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die hind:0
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:1
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:0
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:7
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:3
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:5
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:2
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:4
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:6
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:7
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:3
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:2
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:4
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
 python3 tools/blender/pixel_art.py render-out/r horseman:3
 python3 tools/blender/pixel_art.py render-out/r horseman:6
 python3 tools/blender/pixel_art.py render-out/r elephant:2
@@ -158,9 +179,3 @@ python3 tools/blender/grow.py render-out/moss/wild storehouse_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild market_fall
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:7
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:3
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:2
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:4
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
