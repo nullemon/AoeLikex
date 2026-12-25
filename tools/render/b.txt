@@ -370,6 +370,7 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py dra
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.752,.85,.64,.75 python3 tools/blender/pavilion.py render-out/start3 lamps:frame,cloth,lamp,table
 python3 tools/blender/grow.py render-out/moss/wild range_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild stable_a4_fall
+mkdir -p render-out/sangascars/draft && python3 tools/blender/mewar.py render-out/sangascars/draft sangascars:1:test && python3 tools/blender/mewar.py render-out/sangascars/draft sangascars:7:test && python3 tools/blender/mewar.py render-out/sangascars/draft sangascars:3:test && python3 tools/blender/mewar.py render-out/sangascars/draft look:sangascars
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a4_fall
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=0-23@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk

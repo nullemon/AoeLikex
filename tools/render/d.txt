@@ -68,6 +68,7 @@ CAST=/tmp/gatecast_21 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dr
 CAST=/tmp/gatecast_09 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 54-59
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:1
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:7
+mkdir -p render-out/ibrahimlodi/draft && python3 tools/blender/mewar.py render-out/ibrahimlodi/draft ibrahimlodi:1:test && python3 tools/blender/mewar.py render-out/ibrahimlodi/draft ibrahimlodi:7:test && python3 tools/blender/mewar.py render-out/ibrahimlodi/draft ibrahimlodi:3:test && python3 tools/blender/mewar.py render-out/ibrahimlodi/draft look:ibrahimlodi
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.285,.36,.18,.32 python3 tools/blender/pavilion.py render-out/start3 diya:frame,cloth,lamp,table
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:6
