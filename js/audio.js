@@ -1,5 +1,6 @@
 // Every sound of the game but the music and the voices. Two sources: recorded takes (assets/sound, further down in this file), which are what is normally heard, and a workshop that
 // works sounds out in code (what rings, what thuds, what scrapes). The workshop stands in while a recording is not there yet, and makes the few that have none (death, ballhit, egret, kite).
+import { levels, keep, strength, partOf } from './volume.js';
 import { TAKES } from './takes.js';
 import { sizeOf, unpack } from './tune.js';
 
@@ -155,7 +156,7 @@ const LEVEL = {
   peacock: { db: -30, more: [0, 2, 1.1] }, bark: { db: -30, more: [0, 2, 0.5] }, parakeet: { db: -33, more: [0, 1, 0.9] }, crow: { db: -32, more: [0, 2, 0.95] }, koel: { db: -30, more: [1, 2, 1.7] }, dove: { db: -33, more: [1, 2, 1.25] }, frog: { db: -36, more: [1, 3, 0.8] },
   horse_snort: { db: -32, gap: 1500, kind: 'beast' }, horse_neigh: { db: -25, gap: 3000, kind: 'beast' }, elephant_trumpet: { db: -22, gap: 5000, kind: 'beast' }, elephant_rumble: { db: -30, gap: 6000, kind: 'beast' },
   click: { db: -33, gap: 40, kind: 'sign' }, select: { db: -37, gap: 40, kind: 'sign', of: 'click' }, order: { db: -34, gap: 60, kind: 'sign', of: 'click' }, place: { db: -28, gap: 60, kind: 'sign', of: 'hammer' },
-  error: { db: -30, gap: 200, kind: 'sign' }, trained: { db: -25, gap: 900, kind: 'sign', same: 1 }, alarm: { db: -20, gap: 4000, kind: 'sign', same: 1 }, coins: { db: -28, gap: 80, kind: 'sign' },
+  error: { db: -30, gap: 200, kind: 'sign' }, trained: { db: -25, gap: 900, kind: 'sign', same: 1 }, alarm: { db: -15, gap: 4000, kind: 'sign', same: 1 }, coins: { db: -28, gap: 80, kind: 'sign' },
   gate_open: { db: -29, gap: 700, kind: 'sign', same: 2 }, gate_close: { db: -27, gap: 700, kind: 'sign', same: 2 }, thunder: { db: -22, gap: 2500, kind: 'sign', same: 2 }, thunder_near: { db: -21, gap: 2500, kind: 'sign', same: 1 },
 };
 // The background of a place, rounds of 20 s or more. db: how loud when the view is full of it (mean, on the same scale); dull: nothing above this pitch (Hz), so that voices stay a murmur without words;
@@ -182,6 +183,7 @@ export class Audio {
   constructor() {
     this.ctx = null; this.muted = false; this.last = {}; this.tapes = {}; this.on = {}; this.beds = {}; this.takes = {}; this.asked = {}; this.before = {}; this.queue = []; this.busy = 0;
     this.others ||= []; this.files = new Map(); this.used = {}; this.gone = {}; this.weight = 0; // music and voices tell here how much they hold; the files as they came; when each take was last heard; what was put away; bytes of all takes
+    this.vol = levels(); this.much = {}; // how loud each part is (js/volume.js); what of each place was in view last
     this.ear = null; // (x, y) => where that place lies on the screen (-1..1 across and down) and how close the view is (0..1)
     try { this.muted = localStorage.getItem('aoi-muted') === '1'; } catch (e) { /* storage may be unavailable */ }
   }
@@ -196,11 +198,16 @@ export class Audio {
     const press = (to, threshold, ratio, knee, attack, release) => { const p = c.createDynamicsCompressor(); p.threshold.value = threshold; p.ratio.value = ratio; p.knee.value = knee; p.attack.value = attack; p.release.value = release; p.connect(to); return p; };
     // a press turns everything up by itself (by the share 0.6 of what it takes from the loudest); the gain after it takes that back
     const back = (threshold, ratio) => gainOf(0.6 * threshold * (1 - 1 / ratio));
-    this.roof = press(gain(back(-3, 20), c.destination), -3, 20, 0, 0.001, 0.09);
+    this.whole = gain(strength(this.vol.all), c.destination); this.roof = press(gain(back(-3, 20), this.whole), -3, 20, 0, 0.001, 0.09);
+    this.parts = { music: gain(strength(this.vol.music), this.roof), teller: gain(strength(this.vol.teller), this.roof) }; // the ways in for music and for the storyteller
     const mix = gain(0.42, press(this.roof, -16, 5, 30, 0.004, 0.16));
     this.out = gain(gainOf(3), mix); // the way in for voices: they stand over the fight
     this.fx = press(gain(back(-10, 3) * gainOf(4.6), mix), -10, 3, 0, 0.003, 0.15); // so that a sound leaves the desk 2 dB below what LEVEL says; animals and places 7 dB
     this.wild = gain(1, mix);
+  }
+  setVolume(k, v) {
+    this.vol[k] = v; keep(this.vol); if (!this.ctx) return; const g = k === 'all' ? this.whole : this.parts[k];
+    if (g) g.gain.setTargetAtTime(strength(v), this.ctx.currentTime, 0.04); else if (k === 'sky' || k === 'wild') this.place(this.much);
   }
   setMuted(m) {
     this.muted = m; if (!m && this.wanted) this.prepare();
@@ -268,7 +275,7 @@ export class Audio {
 
   // Something heard on the map at (x, y), or a signal without a place. Things off the screen are faint, those far away silent; the more there is to hear, the quieter each.
   sound(name, x, y, soft = 1) {
-    const s = SOUNDS[name] || {}, L = LEVEL[name], kind = L.kind || s.kind, wild = kind === 'wild', c = this.ctx, now = c.currentTime; let vol = soft, pan = 0;
+    const s = SOUNDS[name] || {}, L = LEVEL[name], kind = L.kind || s.kind, wild = kind === 'wild', c = this.ctx, now = c.currentTime, mine = strength(this.vol[partOf(name, kind)]); let vol = soft, pan = 0; if (!mine) return;
     this.want(name); const n = L.of || name;
     if (this.gone[n]) { if (this.gone[n] === true) { this.gone[n] = 1; this.back(n, Math.floor(Math.random() * TAKES[n].length)).then(() => { delete this.gone[n]; this.sound(name, x, y, soft); }, () => { this.gone[n] = true; }); } return; } // put away: it is heard as soon as it is back
     if (now - (this.last[name] ?? -9) < (L.gap || s.gap) / 1000 * (0.7 + Math.random() * 0.6)) return;
@@ -282,9 +289,9 @@ export class Audio {
     let t = this.pick(name); const real = !!t;
     if (!t) { if (!s.make || (wild && TAKES[name] && this.asked[name] !== 2)) return; const m = this.tape(name); t = { b: m[Math.floor(Math.random() * m.length)], gain: s.vol }; } // an animal keeps silent until it has its voice
     vol *= (0.86 + Math.random() * 0.26) / Math.sqrt(1 + on.length * 0.45 + (kind === 'work' || wild ? live('fight').length * 0.8 : 0));
-    this.last[name] = now;
+    this.last[name] = now; vol *= mine;
     const rate = () => (!real ? (name === 'built' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
-    const to = wild ? this.wild : this.fx; let out = to; if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(to); out = f; } /* the farther, the duller */ else if (c.createStereoPanner && pan) { out = c.createStereoPanner(); out.pan.value = pan; out.connect(to); }
+    const to = wild ? this.wild : name === 'alarm' ? this.out : this.fx; /* the alarm stands over the fight, like the voices */ let out = to; if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(to); out = f; } /* the farther, the duller */ else if (c.createStereoPanner && pan) { out = c.createStereoPanner(); out.pan.value = pan; out.connect(to); }
     const again = L.more && real ? L.more[0] + Math.floor(Math.random() * (L.more[1] - L.more[0] + 1)) : 0, tone = rate(); let at = now, end = now;
     for (let i = 0; i <= again; i++) {
       if (i) { t = this.pick(name); at += L.more[2] * (0.9 + Math.random() * 0.25); }
@@ -295,12 +302,12 @@ export class Audio {
 
   // How much of each place is in view, 0 to 1 (only those named are changed). Called about twice a second. They come and go within a few seconds.
   place(much) {
-    const c = this.ctx; if (!c || c.state !== 'running') return; const now = c.currentTime;
+    Object.assign(this.much, much); const c = this.ctx; if (!c || c.state !== 'running') return; const now = c.currentTime;
     for (const name in much) {
       const B = BEDS[name], full = this.muted ? 0 : much[name] || 0; let b = this.beds[name];
       if (!b) { if (full < 0.05) continue; b = this.beds[name] = { want: 0, on: true, turn: now + 25 + Math.random() * 30, idle: now }; this.bed(name, b); }
       if (B.rest !== undefined && now > b.turn) { b.on = !b.on; b.turn = now + (b.on ? 25 + Math.random() * 35 : 12 + Math.random() * 25); }
-      const want = full * (b.on || full > 1 ? 1 : B.rest) * gainOf(B.db - (MEAN[name] ?? -32)); if (want > 0.001) b.idle = now;
+      const want = strength(this.vol[partOf(name, 'wild')]) * full * (b.on || full > 1 ? 1 : B.rest) * gainOf(B.db - (MEAN[name] ?? -32)); if (want > 0.001) b.idle = now;
       if (b.g && Math.abs(b.want - want) > 0.004 + want * 0.04) { b.want = want; b.g.gain.setTargetAtTime(want, now, this.muted ? 0.1 : name === 'fire' ? 0.8 : B.slow || 2.2); }
       if (now - b.idle > 12 + 5 * (B.slow || 0)) { delete this.beds[name]; b.gone = true; if (b.s) { for (const s of b.s) s.stop(); b.g.disconnect(); } } // nothing is kept of a place that has been left; the next time it is another take
     }
