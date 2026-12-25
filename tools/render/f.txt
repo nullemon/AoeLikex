@@ -227,18 +227,30 @@ CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw re
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 24-27
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 48-51
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 72-75
-CAST=/tmp/gate25g_00 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 0-5
-mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes porus:2
-CAST=/tmp/gate25g_06 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 36-41
-for w in chandbibi naiki raibagan durgavati; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
-for w in dilerkhan shaistakhan udaybhan kartalabkhan; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
-CAST=/tmp/gate25g_12 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 72-77
-CAST=/tmp/gate25g_18 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 108-113
 mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:5
+for w in chandbibi naiki raibagan durgavati; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
+for w in dilerkhan shaistakhan udaybhan kartalabkhan; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
+CAST=/tmp/gate25g_00 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 0-5
+mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes porus:2
+CAST=/tmp/gate25g_06 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 36-41
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 0-3
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 0-3
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 0-5
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 36-41
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 72-77
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 108-113
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 24-27
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 48-51
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 72-75
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 24-27
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 48-51
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 72-75
+CAST=/tmp/gate25g_12 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 72-77
+CAST=/tmp/gate25g_18 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 108-113
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:3
@@ -266,6 +278,7 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:3
+for w in ranamalla rustamzaman shaistakhan; do python3 tools/blender/busts.py render-out/busts8 $w || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes malharrao:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:5
