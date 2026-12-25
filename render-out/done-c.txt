@@ -558,3 +558,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:1
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:7
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr7_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr8_story_3
