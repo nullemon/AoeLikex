@@ -2953,6 +2953,82 @@
   ],
   "key": "0642f7172899"
  },
+ "tarain2_1": {
+  "s": 28.56,
+  "at": [
+   0.04,
+   5.63,
+   8.73,
+   14.17,
+   17.43,
+   19.28
+  ],
+  "say": [
+   "In eleven ninety-two Muizz ad-Din stood on the plain of Tarain again.",
+   "Letters went between the camps.",
+   "Prithviraj wrote that he might go home, and that nobody would follow him.",
+   "The answer sounded like peace.",
+   "It was not.",
+   "One writer tells that the Ghurids let their fires burn all night in the camp, while the army itself was already on its way."
+  ],
+  "key": "d32c5e2836ee"
+ },
+ "tarain2_2": {
+  "s": 28.01,
+  "at": [
+   0.04,
+   4.44,
+   12.49,
+   16.29,
+   18.7
+  ],
+  "say": [
+   "They came before sunrise, while the camp still slept.",
+   "Four bodies of mounted archers rode round the army of Prithviraj, shot, turned away and shot again.",
+   "Whoever chased them only tired his horse.",
+   "So it went on for hours.",
+   "Then, when men, horses and elephants were worn out, the fresh horsemen charged, thousands of them, and the great army broke."
+  ],
+  "key": "36065f2f5a83"
+ },
+ "tarain2_3": {
+  "s": 28.96,
+  "at": [
+   0.04,
+   4.41,
+   12.5,
+   22.18,
+   26.59
+  ],
+  "say": [
+   "Govind Rai of Delhi was killed.",
+   "Prithviraj got down from his elephant and fled on a horse, but he was caught near a place called Sursuti.",
+   "Most old writers say that he was brought to Ajmer, his own city, and put to death there some time later.",
+   "How it came to that, each of them tells differently.",
+   "He was about twenty-six."
+  ],
+  "key": "425425e06bf3"
+ },
+ "tarain2_4": {
+  "s": 29.96,
+  "at": [
+   0.04,
+   3.05,
+   8.36,
+   13.26,
+   19.01,
+   27.39
+  ],
+  "say": [
+   "Songs could not bear that end.",
+   "They gave him a last arrow, shot blind, that kills his enemy.",
+   "In truth Muizz ad-Din lived for fourteen more years.",
+   "For a time, coins of Delhi carried both their names, one on each side.",
+   "His general Aibak held Delhi, and out of that grew a new kingdom, the Delhi Sultanate.",
+   "A different age had begun."
+  ],
+  "key": "0909dd37e8d0"
+ },
  "tarain2_story": {
   "s": 46.9,
   "at": [
