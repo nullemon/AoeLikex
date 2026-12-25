@@ -89,3 +89,4 @@ mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts 
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_a:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:1
+mkdir -p render-out/beasts/draft/goat_c && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_c goat_c
