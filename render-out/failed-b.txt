@@ -23,3 +23,8 @@ city 115 s
 road 143 s
 memory 1191 MB
 Terminated
+exit 137  python3 tools/blender/portrait.py test render-out/portrait_test pratap side
+   turban 29.6 s
+   dress 35.9 s
+built 37 s
+Killed
