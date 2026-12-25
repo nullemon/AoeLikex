@@ -128,3 +128,4 @@ mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 CAST=/tmp/gatecast_07 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 42-47
 mkdir -p render-out/story9 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_2 boards
 mkdir -p render-out/story9 && ONLY=hills W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_1 boards
+mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_3 actor:old:0-0
