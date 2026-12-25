@@ -551,3 +551,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amb
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_2
 mkdir -p render-out/busts10 && for w in amarsingh bhamashah ramshah jhala; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/busts10 && for w in farmuli makhan dilerkhan babur; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 ALPHA=1 TILE=2x3:1 python3 tools/blender/pavilion.py render-out/start3 near_tall:frame,cloth,lamp,table
