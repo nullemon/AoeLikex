@@ -16,7 +16,7 @@ The tables in the sixth list below are from before these changes.
 
 | Way of playing | Easy | Standard | Hard |
 |---|---|---|---|
-| Lure him, then a troop at each water place (good) | 5 of 5 | 5 of 6 | 4 of 6 |
+| Lure him, then a troop at each water place (good) | 5 of 5 | 4 of 4 | 3 of 4 |
 | Ride too far ahead, he turns to the river | 0 of 3 | 0 of 3 | 0 of 3 |
 | Attack his army at once | 0 of 2 | 0 of 2 | 0 of 2 |
 | Everybody at one ford | 0 of 2 | 0 of 2 | 0 of 2 |
@@ -26,7 +26,72 @@ It lasts about four and a half minutes. Saving in the middle, `campaign.mjs`, `l
 
 **Invented:** the two wells and two fords as the four water places, the numbers of men, the parties with water bags, and that the captains Malhar Rao Holkar and Ranoji Shinde arrive when the Nizam pitches his tents. The long ride through Berar, Khandesh and Gujarat is only told; here you ride its last hour.
 
-**Not happy with:** all Maratha riders look alike (no pictures of their own yet). The Nizam's cannon move by themselves, without oxen before them: the engine has no team for a gun.
+**Not happy with:** all Maratha riders look alike (no pictures of their own yet).
+
+### Peshwa Bajirao 2: Jaitpur, The Ring Around the Ring
+
+**The idea:** four roads feed the camp of Bangash. A road is shut while five men stand on it. But the same men are needed before the fort of Maharaja Chhatrasal, and then against the son who comes from the north. The battle is the question of who stays and who goes.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| Six men to each road, the rest frees the fort, then meets the son (good) | 4 of 4 | 3 of 4 | 3 of 4 |
+| All together from place to place | 0 of 2 | 0 of 2 | not played |
+| All to the roads, nobody to the fort | 0 of 2 | 0 of 2 | not played |
+| Nobody turns against the son | 0 of 2 | 0 of 2 | not played |
+| Storm the camp; do nothing | 0 of 2 each | 0 of 2 each | not played |
+
+It lasts about four to four and a half minutes. Other tests are well.
+
+**Invented:** the four posts, the sorties, and that twelve guardsmen and twelve archers of Bundelkhand come out with the Maharaja. As the story says, in truth he had already got out of Jaitpur when the Peshwa came.
+
+**Not happy with:** the ring stands much closer to the camp than it would have in life, so that a player can see it. Maharaja Chhatrasal, Muhammad Khan Bangash and Qaim Khan wear borrowed figures.
+
+### Peshwa Bajirao 3: Before Delhi
+
+**The idea:** the force of the city is strong beside its cannon and weak far away from them. Show your banner before the wall, let them come out, fall back, and press "Give the sign to turn" when they are far from their guns. Then ride south before the armies are there. The second force is wiser: it follows only if you stay close.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| Fall back, give the sign, ride away (good) | 4 of 4 | 4 of 4 | 2 of 4 (3 of 5 before the last change) |
+| Fight beside their cannon | 0 of 3 | 0 of 3 | not played |
+| Give the sign at once | 0 of 3 | 0 of 3 | not played |
+| Stand still and fight without the sign | 0 of 3 | 0 of 3 | not played |
+| Follow them to the gate | 0 of 3 | 0 of 3 | not played |
+| Stay before Delhi; do nothing | 0 of 3 each | 0 of 3 each | not played |
+
+It lasts about four minutes. No man can enter the city: whoever comes to the gate loses the battle. Other tests are well.
+
+**Invented:** the three places where the banner is shown, two forces instead of one, the button, and that riders of the Wazir stand on the road at Badshahpur just then. The robbery at the festival is only told, not played, as you wished.
+
+**Not happy with:** the great mosque, the observatory of Jai Singh and the garden of Talkatora have no picture, so they are missing. The inside of Delhi is a plain town of our Mughal houses.
+
+### Peshwa Bajirao 4: Bhopal
+
+**The idea:** the best guns in India are beaten by leaving them alone. First stop the grain carts on three roads and carry off the grass. Then the Nizam marches out slowly in a square with a cannon at each corner. Stay round him, just out of reach, and he turns back. Ride at the guns and his men take courage.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| A troop on each road, the grass, then round the square (good) | 5 of 5 | 5 of 5 | 5 of 5 |
+| Ride at the square | 0 of 3 | 0 of 3 | not played |
+| Let the square go | 0 of 2 | 0 of 2 | not played |
+| Attack the town; leave the carts alone; do nothing | 0 of 2 each | 0 of 2 each | not played |
+
+It lasts a little over four minutes.
+
+**Invented:** the three stacks of grass, the captains who make the men near them stronger, and the exact way of the march. The order of what happened is as in the books: hunger, a sharp fight, a slow march, and back again. That the water was spoiled is not shown.
+
+**Not happy with:** there are no guns on camels, for they have no picture. The palace on the dam is missing too. On Hard the good way wins every time; it may be a little easy there. In all four battles the Peshwa now sees very far, so that you can always watch the enemy, and he does not run after anybody by himself.
+
+### The drawings of the stories
+
+`docs/writing/drawings.json`: 22 legends, 81 chapters, 533 paragraphs, and for each one ink drawing with `see`, `who`, `far` and `like`. `node tools/tests/drawings.mjs` compares every word with the stories and finds no fault.
+
+- For Maharana Pratap, Samrat Ashoka, King Porus, Prithviraj Chauhan, Samrat Samudragupta, Pulakeshin II and Rani Naiki Devi the words are those of the game (`js/missions`); for the others those of `docs/writing`. The field `from` says which. Our older texts for Prithviraj Chauhan are not the ones in the game and were not used.
+- **Please decide before the narrator is recorded:** ten chapters read differently in the game than in `docs/writing`: the four of Hammir Dev Chauhan (the game still says "Hammira") and Purandar, Pratapgad, near Kolhapur, Panhala, the pass and Chakan of Shivaji Maharaj (older words in the game). The drawings follow `docs/writing`, which has the full names. We did not touch the finished battles.
+- **Old pictures (`like`):** 380 drawings name one. "Catalogue" means that we read the entry of the museum or a page about it. "From memory" means that nobody has checked it yet: do that before you draw. 153 say honestly that we know none.
+- We have not looked at the pictures themselves, only at their entries. Whether a photograph of a picture may be used must be asked for each museum.
+- **Hard passages:** where the text tells of death by fire, killed people or a dying hero, the drawing shows the moment before, an empty saddle or the people who stay behind. Travelling monks, teachers of faith and gods are not shown.
+- **Not happy with:** nearly all faces before 1550 are guessed. Many small people (a cook, a farmer, a mason) are our idea to carry a paragraph that only explains; they are marked as guessed or have no name.
 
 ## Sixth list: whole legends (25 December 2026)
 

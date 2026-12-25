@@ -185,8 +185,8 @@ LAND = {'HL': 0., 'FL': .25, 'HR': .5, 'FR': .75}
 
 class Walk:
     """period: seconds for one whole stride; stride: metres; t0: moment at which the left hind foot comes down; ground(x, y): height of the land."""
-    def __init__(s, period=2., stride=1.88, t0=0., x0=0., ground=lambda x, y: 0., seed=1):
-        s.T, s.L, s.t0, s.x0, s.ground = period, stride, t0, x0, ground; s.g = np.random.RandomState(seed); s.jit = s.g.uniform(-1, 1, (64, 4)); s.reach = {}; s.v = stride / period
+    def __init__(s, period=2., stride=1.88, t0=0., x0=0., ground=lambda x, y: 0., seed=1, heavy=0.):      # heavy: 1 lets the body sink and sway more over the standing foot
+        s.heavy = heavy; s.T, s.L, s.t0, s.x0, s.ground = period, stride, t0, x0, ground; s.g = np.random.RandomState(seed); s.jit = s.g.uniform(-1, 1, (64, 4)); s.reach = {}; s.v = stride / period
 
     def foot(s, leg, t):
         """Where the sole is: middle of the sole, pitch in degrees (positive: heel up), how much it carries, 0 to 1, and how far through the swing (-1 if on the ground)."""
@@ -207,10 +207,10 @@ class Walk:
     def pose(s, t):
         """Every bone's movement from its place at rest: a dict of 4x4, without trunk, ears and tail, which swing by themselves."""
         p = (t - s.t0) / s.T; c = lambda f, ph: math.cos(2 * math.pi * f * (p - ph)); slow = lambda f, k: math.sin(2 * math.pi * (f * t + k)) ; X = s.x0 + s.v * (t - s.t0) + .012 * c(2, .16); B = {}
-        z = -.060 + .016 * c(2, .13) + s.ground(X, 0); y = .045 * c(1, .47); base = move((X, y, z))
-        mid = V3(-.2, 0, 2.0); M = B['loin'] = base @ about(mid, rot('x', 1.0 * c(1, .47)), rot('y', .5 * c(2, .05)))
-        B['pelvis'] = M @ about((-.6, 0, 2.2), rot('z', -3.2 * c(1, .02)), rot('x', 2.3 * c(1, .40)), rot('y', 1.0 * c(2, .10)))
-        B['ribs'] = M @ about((.2, 0, 2.2), rot('z', -2.4 * c(1, .27)), rot('x', 2.0 * c(1, .64)), rot('y', .9 * c(2, .38)))
+        h = s.heavy; z = -.060 - .006 * h + (.016 + .011 * h) * c(2, .13) + .005 * h * c(4, .10) + s.ground(X, 0); y = (.045 + .030 * h) * c(1, .47); base = move((X, y, z))
+        mid = V3(-.2, 0, 2.0); M = B['loin'] = base @ about(mid, rot('x', (1.0 + 1.0 * h) * c(1, .47)), rot('y', (.5 + .4 * h) * c(2, .05)))
+        B['pelvis'] = M @ about((-.6, 0, 2.2), rot('z', -3.2 * c(1, .02)), rot('x', (2.3 + .8 * h) * c(1, .40)), rot('y', 1.0 * c(2, .10)))
+        B['ribs'] = M @ about((.2, 0, 2.2), rot('z', -2.4 * c(1, .27)), rot('x', (2.0 + .8 * h) * c(1, .64)), rot('y', .9 * c(2, .38)))
         B['neck'] = B['ribs'] @ about(NECK, rot('z', 1.8 * c(1, .33) + 2.5 * slow(.11, .3)), rot('y', 2.4 * c(2, .39) + 1.2 * slow(.17, .1)), rot('x', -1.2 * c(1, .64)))
         B['head'] = B['neck'] @ about(HEAD, rot('z', 1.6 * c(1, .40) + 2.0 * slow(.13, .55)), rot('y', 2.2 * c(2, .45) + 1.6 * slow(.19, .4)), rot('x', 1.8 * c(1, .70)))
         for leg in LAND:
@@ -287,7 +287,7 @@ class Bull:
 
     def trunk_goal(s, H, t):
         """The trunk is carried: it hangs in a slow S, its tip turned in, never quite the same."""
-        w = lambda f, k: math.sin(2 * math.pi * (f * t + s.ph[k])); a = np.zeros(NT); q = (np.arange(NT) + .5) / NT; a += 6 - 9 * q + 58 * np.clip(q - .52, 0, 1) ** 1.35 + (5 * w(.23, 0) + 3 * w(.41, 1)) * q + 14 * np.clip(q - .6, 0, 1) * (1 + w(.31, 2)); b = 5 * w(.27, 3) * q; L = np.linalg.norm(TIP - TB) / NT
+        w = lambda f, k: math.sin(2 * math.pi * (f * t + s.ph[k])); a = np.zeros(NT); q = (np.arange(NT) + .5) / NT; a += 6 - 9 * q + 58 * np.clip(q - .52, 0, 1) ** 1.35 + (5 * w(.23, 0) + 3 * w(.41, 1)) * q + 14 * np.clip(q - .6, 0, 1) * (1 + w(.31, 2)); b = (5 + 6 * s.walk.heavy) * w(.27, 3) * q; L = np.linalg.norm(TIP - TB) / NT
         P = [TB]; base = math.degrees(math.atan2(TIP[0] - TB[0], TB[2] - TIP[2]))
         for k in range(NT): A, B_ = R(base - a[k]), R(b[k]); P.append(P[-1] + L * V3(math.sin(A) * math.cos(B_), math.sin(B_), -math.cos(A) * math.cos(B_)))
         P = np.array(P); fall = H[:3, :3] * .55 + np.eye(3) * .45; return (P - TB) @ fall.T + (H @ np.append(TB, 1))[:3]
@@ -297,7 +297,7 @@ class Bull:
         for k in range(NT):
             a, b = P[k], P[k + 1]; M1 = frame(a, b, side); M0 = frame(s.nodes[k], s.nodes[k + 1]); side = M1[:3, 1]; M1[:3, 3] = (a + b) / 2; M0[:3, 3] = (s.nodes[k] + s.nodes[k + 1]) / 2; B['t%d' % k] = M1 @ np.linalg.inv(M0)
         for c, rest, sd in s.ears:
-            k = s.ph[4] if sd > 0 else s.ph[4] + .06; u = (t * .42 + k) % 1; beat = math.sin(math.pi * min(u / .62, 1)) ** 2; calm = .55 + .45 * math.sin(2 * math.pi * (.09 * t + s.ph[5])); ang = sd * -(4 + 32 * beat * calm); A, Z = hp(1.55, .33 * sd, 2.70), hp(1.55, .30 * sd, 2.26); ax = (A - Z) / np.linalg.norm(A - Z); r = R(ang); v = rest - Z; v = v * math.cos(r) + np.cross(ax, v) * math.sin(r) + np.outer(v @ ax, ax) * (1 - math.cos(r)) + Z; c.step(dt, n, s.wind, v @ H[:3, :3].T + H[:3, 3], 2)
+            k = s.ph[4] if sd > 0 else s.ph[4] + .06 + .11 * s.walk.heavy; u = (t * (.42 - .05 * s.walk.heavy) + k + s.walk.heavy * (.13 * math.sin(1.13 * t + 2) + .06 * math.sin(2.3 * t + sd))) % 1; beat = math.sin(math.pi * min(u / .62, 1)) ** 2; calm = .55 + .45 * math.sin(2 * math.pi * (.09 * t + s.ph[5])); ang = sd * -(4 + 32 * beat * calm); A, Z = hp(1.55, .33 * sd, 2.70), hp(1.55, .30 * sd, 2.26); ax = (A - Z) / np.linalg.norm(A - Z); r = R(ang); v = rest - Z; v = v * math.cos(r) + np.cross(ax, v) * math.sin(r) + np.outer(v @ ax, ax) * (1 - math.cos(r)) + Z; c.step(dt, n, s.wind, v @ H[:3, :3].T + H[:3, 3], 2)
         pv = B['pelvis']; s.tail.step(dt, n, None, TAIL @ pv[:3, :3].T + pv[:3, 3] + np.linspace(0, 1, len(TAIL))[:, None] ** 1.5 * V3(.07 * math.sin(2 * math.pi * (.31 * t + s.ph[7])), .42 * math.sin(2 * math.pi * (.5 * t + s.ph[6])) + .15 * math.sin(2 * math.pi * (.83 * t + s.ph[8])), .06)); return B
 
     def run(s, t0, n, fps=24, warm=5., sub=16):

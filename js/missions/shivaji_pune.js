@@ -110,10 +110,11 @@ export const pune = {
 
     // Shaista Khan
     if (T.woke && !T.khan && g.time > T.woke + UP[g.difficulty] - 6) {
-      T.khan = g.time; const [k] = put(g, 'shaistakhan', 1, BED.x, BED.y); for (const u of put(g, 'guardsman', 1, BED.x, BED.y + 1, many(g, 4), 2)) u.house = 1; ping(g, k); say(g, 'There he is! They have woken Shaista Khan. He is making for the window in the east wall.', true);
+      T.khan = g.time; T.full = us.filter((u) => far(u, BED) < 18).length >= 12; const [k] = put(g, 'shaistakhan', 1, BED.x, BED.y); for (const u of put(g, 'guardsman', 1, BED.x, BED.y + 1, many(g, 4), 2)) u.house = 1; ping(g, k); say(g, 'There he is! They have woken Shaista Khan. He is making for the window in the east wall.', true); if (!T.full) say(g, 'Too few of your men are at the house. He can get away!', true);
     }
     if (K && T.khan) {
-      const t = g.time - T.khan; if (t > (g.difficulty === 'easy' ? 11 : 7) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
+      const t = g.time - T.khan; if (t > (g.difficulty === 'easy' ? 11 : T.full ? 7 : 2) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
+      if (T.window && !K.fled && T.full && K.hp < K.maxHp * 0.4) K.fled = true; // with all three bands at the house he has had enough sooner; only two or three men can reach him at his window
       if (K.fled && !T.struck) { T.struck = g.time; T.loud ||= g.time; ping(g, K); say(g, 'He has jumped out of the window, and he has lost three fingers. Now home, by the road to the south-west!'); }
       if (T.window) { const p = at(61, 47); if (!K.order || K.order.t !== 'move') g.cmdMove([K], p.x, p.y, false); if (K.x > P + 58) { leave(g, K); T.gone = 1; } }
       else still(K);

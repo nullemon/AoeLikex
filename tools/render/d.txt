@@ -99,33 +99,78 @@ REDO=1 python3 tools/blender/grow.py render-out/moss/grow barracks_a4
 python3 tools/blender/grow.py render-out/moss/grow gate_y_a2
 python3 tools/blender/grow.py render-out/moss/grow house
 python3 tools/blender/grow.py render-out/moss/grow house3_a4
+python3 tools/blender/grow.py render-out/moss/grow barracks_a2
+python3 tools/blender/grow.py render-out/moss/wild town_a3_fall
+python3 tools/blender/grow.py render-out/moss/wild stable_a3_fall
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wonder_a4
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=144-167@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=240-263@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+TILE=3x2:2 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees sal_1
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:1
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 48-55
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 88-95
+CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 54-57
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 12-15
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 36-39
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 60-63
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 84-87
+for w in virama muhammadshah jaja ratipala ranamalla; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+for w in ganapati harsha mangalesha paranjothi nizam; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:2
+mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:4
 W=900 H=1200 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings lamp
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:2
+mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:5
+mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes malharrao:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes malharrao:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagarjuna:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:4
 mkdir -p render-out/rocketman/draft && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:1:test && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:7:test && python3 tools/blender/soldiers.py render-out/rocketman/draft look:rocketman
 W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings dhal
-mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft porus:4:test
-mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:4:test
-mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:4
+mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:3
+mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:1
+mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:6
+mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:5
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3b far:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:120-143/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=240-319/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=720-799/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.285,.36,.18,.32 python3 tools/blender/pavilion.py render-out/start3 diya:frame,cloth,lamp,table
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wonder_a4
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:4
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:2
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:0
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:6
-mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:4
-mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:2
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:0
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:6
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:4
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:2
-python3 tools/blender/grow.py render-out/moss/grow barracks_a2
-python3 tools/blender/grow.py render-out/moss/wild town_a3_fall
-python3 tools/blender/grow.py render-out/moss/wild stable_a3_fall
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=144-167@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=240-263@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=336-359@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=432-455@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=528-551@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
@@ -139,7 +184,22 @@ mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jai
 mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jaimal jaimal:7
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:5
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:3
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 12-15
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 36-39
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 60-63
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 84-87
+mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/suryaji suryaji:3
+mkdir -p render-out/udaybhan && python3 tools/blender/footheroes.py render-out/udaybhan udaybhan:1
+mkdir -p render-out/udaybhan && python3 tools/blender/footheroes.py render-out/udaybhan udaybhan:7
+mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/kanhoji kanhoji:5
+mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:3
+mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:1
+mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:7
+mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:5
+mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:3
+mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:1
+mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:7
+mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:5
+mkdir -p render-out/ranapunja && python3 tools/blender/footheroes.py render-out/ranapunja ranapunja:3
+mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:1
+mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:7
+mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:5
+mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/devabhata devabhata:3
+mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:1
+mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:7

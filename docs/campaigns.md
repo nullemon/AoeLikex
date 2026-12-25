@@ -97,15 +97,22 @@ The owner's wish. Lands, buildings and many figures exist, so such a campaign co
 - Against a force from outside (Alexander, Muizz ad-Din, Timur, the Companies) you stay the Indian side.
 - Not played by the attacker: Chittor 1568, where thousands of country people were killed after the fall. It is told in words.
 
-First of this kind, **Jalaluddin Muhammad Akbar** (born 1542 at Umarkot in Sindh, died 1605). To be checked with sources before work starts:
+First of this kind, **Jalaluddin Muhammad Akbar** (born 15 October 1542 at Umarkot in Sindh, died 27 October 1605). Checked on 25 December 2026, mostly in Wikipedia; books of the time were not opened. What stays open is said so.
 
-| Chapter | You | Land | What is new |
-|---|---|---|---|
-| 1. Panipat (5 November 1556) | The boy king's army under Bairam Khan against Hemu | new | 1,500 elephants "as it is written"; Hemu told as the able man he was |
-| 2. The Ride to Gujarat (1573) | Akbar with a few thousand riders | new | very fast march, small force |
-| 3. Haldighati (18 June 1576) | Man Singh of Amber, a Rajput general of the emperor | exists | hold the first charge until the rear guard comes; Maharana Pratap gets away, and that is no failure |
-| 4. Gogunda (summer 1576) | Man Singh | exists | you won the field and now you are the hungry one |
-| 5. Ahmednagar (1595 to 1596) | Prince Murad | exists | the breach is closed overnight; the good end is the treaty |
+| Chapter | You | Land | Known | Open or disputed | What is new |
+|---|---|---|---|---|---|
+| 1. Panipat, 5 November 1556 | Ali Quli Khan, who led the army; Akbar (13) and Bairam Khan stood about eight miles behind | new | Hemu's guns were taken before the battle; a deep ravine saved the centre; an arrow in the eye felled Hemu | 500 elephants (Sarkar), not 1,500; the Mughal number is unclear (10,000 or 30,000). Who killed the wounded Hemu is told in two ways | elephants stopped at the ravine |
+| 2. Ranthambore, 8 February to 21 March 1569 | Akbar | exists | covered ways, guns on the rocks facing the fort; ended by treaty with Rao Surjan Hada of Bundi | Wikipedia's page says 1568, but then Akbar was still before Chittor; army numbers contradict each other | a siege that is won by terms; animals are not shown dragging guns under fire |
+| 3. The Ride to Gujarat, 2 September 1573 | Akbar | new | about 600 miles to besieged Ahmedabad, outnumbered; Muhammad Husain Mirza and Ikhtiyar-ul-Mulk fell | nine days or eleven; from Agra or Fatehpur Sikri; 3,000 riders: one extract only | a very fast march, small force |
+| 4. Haldighati, 18 June 1576 (`haldighati_amber`) | Man Singh of Amber, aged 25 | exists | wings broken, reserve under Madho Singh, Mihtar Khan's drums and false rumour; Maharana Pratap got away and was not pursued | Badauni has 21 June; about 10,000 men (Badauni), 5,000 to 10,000 (Chandra) | hold the first charge until the rear guard comes |
+| 5. Gogunda, from 23 June 1576 | Man Singh | exists | barricades, little grain; Pratap soon back | Akbar's anger at Man Singh is told, its length is not known; mangoes and meat not confirmed | the winner is the hungry one |
+| 6. Ahmednagar, 1595 to 1596 | Prince Murad | exists | the breach was closed overnight; Berar was ceded | see docs/places/ahmednagar.md | the good end is the treaty |
+
+Where sources differ (the day of Haldighati, the 3,000 riders, who killed Hemu) the story says so. Hemu, Rao Surjan Hada and Sultana Chand Bibi get the same courtesy as everyone else.
+
+Sources: [Second Battle of Panipat](https://en.wikipedia.org/wiki/Second_Battle_of_Panipat), [Akbar](https://en.wikipedia.org/wiki/Akbar), [Gujarat under Akbar](https://en.wikipedia.org/wiki/Gujarat_under_Akbar), [Battle of Haldighati](https://en.wikipedia.org/wiki/Battle_of_Haldighati), [Man Singh I](https://en.wikipedia.org/wiki/Man_Singh_I), [Siege of Ranthambore](https://en.wikipedia.org/wiki/Siege_of_Ranthambore_(1568)); 3,000 riders: extract of a web search (x).
+
+**Built: `haldighati_amber`** (js/missions/akbar.js, story in docs/writing/akbar.json, shown only at `?akbar`). You give ground from the broken land below the pass to the plain of Rakt Talai. The first charge has a strength that wears off, quicker on the plain. Your badly wounded run for the river, theirs gather at the pass and come again. The drums of the rear guard work once, and only when the charge is tired: then your men come back and theirs stay away. Maharana Pratap cannot be killed or caught; wounded, he leaves, a Jhala chief takes the umbrella, and nobody pursues. Our inventions: that the moment of the drums was a choice of Man Singh, that the wounded of Mewar came back, the number of men, the shapes of the bodies, Madho Singh and Mihtar Khan without figures of their own. Left out: the horse of the Maharana by name, prisoners, the officers' quarrel over whom to shoot at.
 
 Next candidates, all with lands we have: Alauddin Khalji's Delhi against the Mongols; Harsha at the Narmada against Pulakeshin II; Raja Jai Singh of Amber at Purandar 1665, which ends in a treaty.
 

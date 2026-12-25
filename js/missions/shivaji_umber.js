@@ -13,7 +13,7 @@ const GAP = 8, PACE = 0.72, HELD = 5; // tiles between the parts of the column; 
 // The parts of the column, from its head. Kartalab Khan and Rai Bagan ride with the last.
 const PARTS = [{ mughalhorse: 7, swordsman: 6 }, { spearman: 9, matchlockman: 5 }, { spearman: 8 }, { swordsman: 9, matchlockman: 5 }, { guardsman: 6, mughalhorse: 6 }];
 const WEARY = 0.6; // a day’s march down through the forest without water
-const HARD = { easy: 1.2, standard: 1, hard: 0.88 }, THROUGH = 10; // how quickly they lose heart; so many out of the gorge, and the road to the coast is open
+const HARD = { easy: 1.2, standard: 1, hard: 0.72 }, THROUGH = 10; // how quickly they lose heart; so many out of the gorge, and the road to the coast is open
 const barrier = () => { const seen = new Set(); for (let d = -13; d <= 13; d += 0.2) { const p = along(BAR, d); seen.add(`${Math.floor(p.x)},${Math.floor(p.y)}`); } return [...seen].map((k) => k.split(',').map(Number)); };
 const inside = (T) => PARTS.filter((_, k) => T.s - k * GAP > FOOT + 1).length;
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };

@@ -1,4 +1,4 @@
-"""Shot 2 of the opening film: a village of mud walls and thatch in the first sun. A woman carries her pot to the river, a bullock comes up the lane with its keeper, smoke drifts through the beams of light.
+"""Shot 2 of the opening film: a village of mud walls and thatch in the first sun. Nobody is in sight: a well with its wheel, a bullock that comes up the lane by itself, hens, a goat, cloth on a line, smoke that drifts through the beams of light.
 
     W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw <out> 0-5        pictures <out>/village/0000.png ... (96 in all)
     python3 tools/blender/opening_village.py light .                                 works out once where the sun reaches (tools/film/village_light.npz); again after every change to houses or trees
@@ -40,6 +40,13 @@ def hide(name='hide', gloss=.50):
     """Short hair that lies back along the body, thin skin with fine folds under it, dust on the legs."""
     n = Mat(name); r = n.attr('rest'); c = n.col('c'); w = n.v('ADD', r, n.v('SCALE', n.noise(r, 3., 2, out=1), .08)); hair = n.noise(n.v('MULTIPLY', w, (40., 170., 130.)), 1., 4, .6); mid = n.noise(r, 17., 4, .6); fold = n.noise(n.v('MULTIPLY', w, (26., 9., 7.)), 1., 3, .5); z = n.node('SeparateXYZ', r).node.outputs[2]
     k = n.f('MULTIPLY', n.map(hair, .3, .7, .82, 1.16), n.map(mid, .3, .7, .92, 1.06)); d = n.f('MULTIPLY', n.map(z, .04, .70, .95, 0.), n.map(n.noise(r, 8., 5, .7), .38, .66, .1, .8)); n.set(Base_Color=n.mix(d, n.v('SCALE', c, k), '#8f7352'), Roughness=n.f('SUBTRACT', gloss + .10, n.f('MULTIPLY', n.attr('wet', False), .54)), Specular_IOR_Level=n.f('ADD', .28, n.f('MULTIPLY', n.attr('wet', False), .4)), Sheen_Weight=.12, Sheen_Roughness=.4, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', hair, .0022), n.f('ADD', n.f('MULTIPLY', mid, .0012), n.f('MULTIPLY', fold, .003))), 1., .8)); return n.m
+
+
+def coat_():
+    """The bullock's coat: short grey-white hair with a grain that turns from place to place, slate grey over neck, hump and knees, dust that has settled on legs and belly."""
+    n = Mat('oxcoat'); r = n.attr('rest'); c = n.col('c'); w = n.v('ADD', r, n.v('SCALE', n.noise(r, 2.6, 3, out=1), .16)); hair = n.noise(n.v('MULTIPLY', w, (46., 210., 150.)), 1., 4, .65); fine = n.noise(n.v('MULTIPLY', w, (120., 560., 420.)), 1., 3, .6); mid = n.noise(r, 15., 5, .65); big = n.noise(r, 4.2, 4, .6); fold = n.noise(n.v('MULTIPLY', w, (26., 9., 7.)), 1., 3, .5); q = n.node('SeparateXYZ', r).node.outputs; x, z = q[0], q[2]; H = OX_H
+    k = n.f('MULTIPLY', n.f('MULTIPLY', n.map(hair, .32, .68, .70, 1.16), n.map(fine, .3, .7, .84, 1.08)), n.f('MULTIPLY', n.map(mid, .3, .7, .84, 1.08), n.map(big, .3, .7, .88, 1.06))); up = n.map(n.f('ADD', z, n.f('MULTIPLY', big, .20)), .74 * H, 1.08 * H, 0, 1., 'SMOOTHSTEP'); fore = n.map(x, .06 * H, .34 * H, 0, 1., 'SMOOTHSTEP'); back = n.map(x, .54 * H, .72 * H, 1., .15, 'SMOOTHSTEP'); g = n.f('MULTIPLY', n.f('MULTIPLY', up, fore), n.f('MULTIPLY', back, n.map(mid, .3, .7, .45, .80))); knee = n.f('MULTIPLY', n.map(n.f('ABSOLUTE', n.f('SUBTRACT', z, .30 * H)), .03, .12, .30, 0.), n.map(mid, .3, .7, .5, 1.)); col = n.mix(n.f('MAXIMUM', g, knee), n.v('SCALE', c, k), n.v('SCALE', '#5f5b57', k))
+    d = n.f('MULTIPLY', n.map(n.f('ADD', z, n.f('MULTIPLY', big, .25)), .16, .86, 1., 0.), n.map(n.noise(r, 8., 5, .7), .34, .66, .22, .88)); wet = n.attr('wet', False); n.set(Base_Color=n.mix(d, col, '#8a6c4a'), Roughness=n.f('SUBTRACT', .74, n.f('MULTIPLY', wet, .62)), Specular_IOR_Level=n.f('ADD', .22, n.f('MULTIPLY', wet, .4)), Sheen_Weight=.22, Sheen_Roughness=.45, Normal=n.bump(n.f('ADD', n.f('ADD', n.f('MULTIPLY', hair, .0052), n.f('MULTIPLY', fine, .0022)), n.f('ADD', n.f('MULTIPLY', mid, .0030), n.f('MULTIPLY', fold, .0045))), 1., .95)); return n.m
 
 
 class Beast:
@@ -95,7 +102,7 @@ class Ox:
     def __init__(s, place, M, phase=.1):
         B_ = beasts_(); g = B_.moves_beasts.cattle_gait('walk'); s.v = g.stride * OX_H / OX_T
         def item(t): return g.frame(s.b.B, (t / OX_T + phase) % 1)[0]
-        s.b = Beast('ox', OX_H, item, place, hide()); S = s.b.S; B = s.b.B; H = np.array(B.HU); s.collar = Rope(s.b, (.395, 0, .80), (.62, 0, .30), .013, M['rope'], '#9c3b22', thick=.022); s.halter = Rope(s.b, B.onhead(S['headlen'] * .66, -.03), H, .0075, M['rope'], '#a08a60', near=.2, thick=.012); s.nape = Rope(s.b, B.onhead(.02, -.06), H * .55 - np.array(B.HN) * .75, .0075, M['rope'], '#a08a60', near=.24, thick=.014)
+        s.b = Beast('ox', OX_H, item, place, coat_()); S = s.b.S; B = s.b.B; H = np.array(B.HU); s.collar = Rope(s.b, (.395, 0, .80), (.62, 0, .30), .013, M['rope'], '#9c3b22', thick=.022); s.halter = Rope(s.b, B.onhead(S['headlen'] * .66, -.03), H, .0075, M['rope'], '#a08a60', near=.2, thick=.012); s.nape = Rope(s.b, B.onhead(.02, -.06), H * .55 - np.array(B.HN) * .75, .0075, M['rope'], '#a08a60', near=.24, thick=.014)
         P, F = OA.turned([(.0, .012), (.004, .020), (-.012, .034), (-.050, .040), (-.085, .046), (-.092, .050), (-.086, .040), (-.05, .030)], 24); s.bell = flat_mesh('bell', P, F, M['brass'], dict(rest=P), dict(c=np.broadcast_to(lin('#b08a3c'), (len(P), 3))))
         s.cheek = [Mover(flat_mesh('strap', *OA.tube(np.linspace((0, 0, 0), (1, 0, 0), 9), .0072, 7), M['rope'], cols=dict(c=np.broadcast_to(lin('#a08a60'), (63, 3))))) for _ in (0, 1)]
     def low(s, k): P = s.collar.now(k); return P[np.argmin(P[:, 2])]
@@ -155,7 +162,7 @@ def earth(M):
     r, a = np.geomspace(.75, 75, 760), np.linspace(-R(46), R(46), 760); Q, A = np.meshgrid(r, a, indexing='ij'); X, Y = Q * np.cos(A) - .4, Q * np.sin(A) * 1.0; Z = ground_z(X, Y); g = np.random.RandomState(12)
     for x, y, l, w, h, *dp in TRACKS:      # prints pressed into the dust
         m = (abs(X - x) < .22) & (abs(Y - y) < .22); dx, dy = X[m] - x, Y[m] - y; u, v = dx * math.cos(h) + dy * math.sin(h), -dx * math.sin(h) + dy * math.cos(h); q = np.sqrt((u / l) ** 2 + (v / w) ** 2); Z[m] += (dp[0] if dp else 1.) * (-.013 * sm(1.1, .75, q) + .006 * np.exp(-((q - 1.3) / .22) ** 2))
-    d = np.abs(Y - .1); C = lin('#a07f59') + (lin('#8a6a47') - lin('#a07f59')) * sm(.4, .6, noisy(X, Y, 1.7, 4, 4) * .5 + .5)[..., None]; side = sm(1.9, 3.6, d + .8 * noisy(X, Y, 1.3, 6, 3))[..., None]; C = C * (1 - side) + (lin('#77603f') * (1 - .35 * sm(-.1, .5, noisy(X, Y, .8, 8, 3)))[..., None]) * side; far = sm(14., 26., X)[..., None]; C = C * (1 - far * side) + lin('#76713d') * far * side; wet = sm(-.45, -.95, Z)[..., None]; C = C * (1 - wet * .55)
+    d = np.abs(Y - .1); C = lin('#a07f59') + (lin('#8a6a47') - lin('#a07f59')) * sm(.4, .6, noisy(X, Y, 1.7, 4, 4) * .5 + .5)[..., None]; side = sm(1.9, 3.6, d + .8 * noisy(X, Y, 1.3, 6, 3))[..., None]; C = C * (1 - side) + (lin('#77603f') * (1 - .35 * sm(-.1, .5, noisy(X, Y, .8, 8, 3)))[..., None]) * side; far = sm(14., 26., X)[..., None]; C = C * (1 - far * side) + lin('#76713d') * far * side; wet = sm(-.45, -.95, Z)[..., None]; C = C * (1 - wet * .55); q = np.hypot(X - WX, Y - WY); C = C * (1 - .42 * (sm(2.5, 1.5, q + .5 * noisy(X, Y, .7, 51, 3)))[..., None])
     flat_mesh('ground', np.stack([X, Y, Z], -1), quads(*Q.shape), n.m, cols=dict(c=np.clip(C, 0, 1).reshape(-1, 3)))
     V = []; C = []      # straw, chaff and small stones that lie about, thickest where the people work
     N = 5200; x, y = g.uniform(.8, 1, N) * 0 + .8 + 17 * g.rand(N) ** 1.3, g.uniform(-4.6, 4.4, N); keep = g.rand(N) < .16 + .84 * sm(1.2, 3.2, abs(y)) + .4 * (noisy(x, y, .8, 31, 2) > .15); x, y = x[keep], y[keep]; N = len(x); h = g.uniform(0, 3.14, N); l = g.uniform(.02, .11, N); e = np.stack([np.cos(h), np.sin(h)], 1); w = np.stack([-e[:, 1], e[:, 0]], 1) * .0017; p0, p1 = np.c_[x, y] - e * l[:, None], np.c_[x, y] + e * l[:, None]; z0, z1 = ground_z(*p0.T) + g.uniform(.002, .010, N), ground_z(*p1.T) + g.uniform(.002, .018, N)
@@ -547,7 +554,7 @@ class Hen:
         k = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, -1]] - V[F[:, 1]]); ar = np.linalg.norm(k, axis=1); i = g.choice(len(F), 2600, p=ar / ar.sum()); c = V[F[i]].mean(1) + g.normal(size=(2600, 3)) * .002; n = k[i] / ar[i][:, None]; n *= np.sign((n * (c - [0, 0, .24])).sum(1))[:, None]
         ok = (c[:, 0] < .118) & ~((c[:, 2] < .14)); c, n = c[ok], n[ok]; neck = sm(.27, .33, c[:, 2]) * (c[:, 0] > .02); tail = sm(-.09, -.16, c[:, 0]); d = np.where(neck[:, None] > .5, V3(-.45, 0, -1.), V3(-1., 0, -.35)); d = d * (1 - tail)[:, None] + V3(-.8, 0, .75) * tail[:, None] + g.normal(size=c.shape) * .12; d -= n * (d * n).sum(1)[:, None]; d /= np.linalg.norm(d, axis=1, keepdims=True); b = np.cross(n, d); ln = (.034 - .012 * neck + .012 * tail) * g.uniform(.8, 1.15, len(c)); w = ln * (.36 - .12 * neck); P = []
         for u, q, up in ((0, .45, .000), (.45, 1., .0035), (.80, .80, .0050), (1., .15, .0048)): m = c + d * (ln * u)[:, None] + n * (up + .001); P += [m - b * (w * q)[:, None], m + n * .0012 * (q > .5), m + b * (w * q)[:, None]]
-        P = np.stack(P, 1); e = np.arange(len(c))[:, None, None] * 12; Q = (np.array([(j * 3 + h, j * 3 + h + 1, j * 3 + h + 4, j * 3 + h + 3) for j in range(3) for h in (0, 1)])[None] + e).reshape(-1, 4); base = col * (1 - .25 * speck(c, 30.))[:, None]; base = base * (1 - neck)[:, None] + col * V3(1.9, 1.75, 1.2) * neck[:, None]; belly = sm(.20, .16, c[:, 2]); base = base * (1 + .35 * belly)[:, None]; base = base * (1 - tail)[:, None] + lin('#15120f') * tail[:, None]; base = base * g.uniform(.75, 1.25, (len(c), 1)); shade = np.array([.45, .40, .45, .95, .70, .95, 1.15, .95, 1.15, .55, .75, .55])[None, :, None]; return P.reshape(-1, 3), Q, (base[:, None] * shade).reshape(-1, 3)
+        P = np.stack(P, 1); e = np.arange(len(c))[:, None, None] * 12; Q = (np.array([(j * 3 + h, j * 3 + h + 1, j * 3 + h + 4, j * 3 + h + 3) for j in range(3) for h in (0, 1)])[None] + e).reshape(-1, 4); base = col * (1 - .25 * speck(c, 30.))[:, None]; base = base * (1 - neck)[:, None] + col * V3(1.9, 1.75, 1.2) * neck[:, None]; belly = sm(.20, .16, c[:, 2]); breast = np.maximum(belly, sm(.03, .11, c[:, 0]) * sm(.30, .22, c[:, 2]))[:, None]; tone = speck(c * [1, 1, 1.5] + 3., 17.)[:, None]; base = base * (.62 + .80 * tone) * np.where(tone > .55, V3(1.12, 1.02, .85), V3(.92, .90, .95)); base = base * (1 - .75 * breast) + lin('#b08a5c') * .75 * breast; base = base * (1 - tail)[:, None] + lin('#15120f') * tail[:, None]; base = base * g.uniform(.75, 1.25, (len(c), 1)); shade = np.array([.45, .40, .45, .95, .70, .95, 1.15, .95, 1.15, .55, .75, .55])[None, :, None]; return P.reshape(-1, 3), Q, (base[:, None] * shade).reshape(-1, 3)
     def quills(s, g):
         """Tail: two rows of broad curved feathers, black with a green sheen."""
         L = []
@@ -606,6 +613,103 @@ class Neem:
             w, l = G.k['neem'][i]; o = bpy.data.objects.new('live', l); bpy.context.scene.collection.objects.link(o); o.location = (0, 0, -400); o.hide_render = True; V = np.empty(len(l.vertices) * 3, np.float32); l.vertices.foreach_get('co', V); s.L.append((Mover(o), V.reshape(-1, 4, 3), np.random.RandomState(i).uniform(0, 6.28, (len(V) // 12, 3))))
     def at(s, V, p, t): c = V.mean(1); g = .7 + .5 * math.sin(.9 * t) + .3 * math.sin(2.1 * t + 1); h = np.clip(c[:, 2] - 2.4, 0, 6)[:, None]; sway = np.stack([.008 * np.sin(1.7 * t + .5 * c[:, 1]) - .006, .012 * np.sin(1.3 * t + .4 * c[:, 0] + 1), .003 * np.sin(2.2 * t + c[:, 0])], 1) * h * g; fl = np.sin(2 * math.pi * (1.1 + .6 * (p[:, :1] / 6.28)) * t + p) * .016 * g; out = V + sway[:, None] + fl[:, None] * np.array([.1, 1., 1.6, 1.])[None, :, None]; return out.reshape(-1, 3)
     def to(s, t): [m.to(s.at(V, p, t), s.at(V, p, t + 1 / FPS)) for m, V, p in s.L]
+
+
+# ------------------------------------------------------------------ the well, the line, the birds
+WX, WY, WZ, AX = 7.75, 1.02, 2.02, 52.      # middle of the well, height of the wheel, direction of its axle (degrees from the line of sight)
+def well(M, B):
+    """A round well of rough stone with a paved ring about it, two forked posts, a wooden wheel; the rope runs over it and a full pot hangs above the mouth."""
+    n = Mat('wellstone'); c = n.col('c'); p = n.node('NewGeometry', out=0); a, b, f = n.noise(p, 5., 5, .6), n.noise(p, 26., 5, .68), n.noise(p, 120., 3, .6); wet = n.attr('wet', False); col = n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .3, .7, .70, 1.20), n.f('MULTIPLY', n.map(b, .3, .7, .80, 1.16), n.map(f, .3, .7, .88, 1.10)))); col = n.mix(n.map(n.noise(p, 11., 5, .7), .60, .72, 0, .55), col, '#6d6a45'); hz = n.f('SUBTRACT', n.node('SeparateXYZ', p).node.outputs[2], float(ground_z(WX, WY, False))); damp = n.map(n.f('ADD', hz, n.f('MULTIPLY', a, .34)), .20, .52, 1., 0., 'SMOOTHSTEP'); moss = n.f('MULTIPLY', n.map(n.noise(p, 15., 6, .75), .46, .60), n.map(n.f('ADD', hz, n.f('MULTIPLY', b, .22)), .14, .46, .85, 0., 'SMOOTHSTEP')); col = n.mix(n.f('MULTIPLY', damp, .42), col, '#3a3026'); col = n.mix(moss, col, n.mix(n.map(f, .35, .65), '#3f4a20', '#6c7434')); n.set(Base_Color=n.mix(n.f('MULTIPLY', wet, .62), col, '#2a2119'), Roughness=n.f('SUBTRACT', .90, n.f('MULTIPLY', wet, .55)), Specular_IOR_Level=.3, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', a, .020), n.f('ADD', n.f('MULTIPLY', b, .010), n.f('MULTIPLY', f, .0025))), 1., .9)); m = n.m
+    g = np.random.RandomState(41); z0 = float(ground_z(WX, WY, False)); V, F, C, W, k = [], [], [], [], 0; cs = [lin(q) for q in ('#8d7c66', '#9b8a72', '#75675a', '#a3906f', '#85705a', '#7d7468', '#94795a')]; d = V3(math.cos(R(AX)), math.sin(R(AX)), 0); s_ = np.cross(d, (0, 0, 1)); s_ = s_ if s_[1] > 0 else -s_
+    def block(nu, nv, nw):      # a cube of six grids, finer along the ring
+        P, Q, m = [], [], 0
+        for ax, sg in ((0, 1), (0, -1), (1, 1), (1, -1), (2, 1), (2, -1)):
+            n_ = (nu, nv, nw); o1, o2 = [q for q in (0, 1, 2) if q != ax]; A, B_ = [q.ravel() for q in np.meshgrid(np.linspace(-1, 1, n_[o1]), np.linspace(-1, 1, n_[o2]), indexing='ij')]; v = np.zeros((len(A), 3)); v[:, ax] = sg; v[:, o1] = A; v[:, o2] = B_; q = quads(n_[o1], n_[o2]); flip = (sg > 0) == (ax == 1); P.append(v); Q.append((q[:, ::-1] if flip else q) + m); m += len(v)
+        return np.concatenate(P), np.concatenate(Q)
+    def stone(rad, ang, z, half, wet=0., rim=False):      # half: along the ring, through it, up
+        """One hewn stone: flat faces and narrow, broken edges, here and there a corner struck off, no two alike."""
+        nonlocal k
+        half = np.array(half, float); b0, f0 = block(max(9, int(half[0] / .011)) if not rim else int(half[0] / .006), 13, 11); e = g.uniform(11., 24.); q = b0 / ((abs(b0) ** e).sum(1) ** (1 / e))[:, None]; far = np.sort(abs(q), 1)[:, 1]; q = q * half
+        q = q * (1 + np.outer(q[:, 2] / half[2], (g.normal() * .025, 0, 0))) + np.outer(q[:, 0] / half[0], (0, g.normal() * .008, g.normal() * .0035)); n1, n2 = speck(q + g.uniform(0, 50), 9.) - .5, speck(q + g.uniform(0, 50), 34.) - .5; out = b0 / np.linalg.norm(b0, axis=1)[:, None]; q = q + out * (n1 * .016 + n2 * .007)[:, None] - out * (sm(.80, 1., far) * np.clip(n1 + .5 * n2 + .12, 0, 1) * .040)[:, None]
+        for _ in range(g.randint(0, 3)):      # a corner or an edge that has broken away
+            nn = g.choice((-1, 1), 3) * g.uniform((.4, .5, .5), (1., 1., 1.)); nn /= np.linalg.norm(nn); lim = (abs(nn) * half).sum() - g.uniform(.012, .034); over = q @ nn - lim; q = q - np.outer(np.maximum(over, 0), nn) * (.85 + .3 * n2[:, None])
+        t = ang + q[:, 0] / rad; rr = rad + q[:, 1]; v = np.stack([WX + rr * np.cos(t), WY + rr * np.sin(t), z0 + z + q[:, 2] + g.normal() * .003], 1)
+        if rim:      # what the rope has worn into it in a hundred years
+            p = v - V3(WX, WY, z0); u_, w_ = p @ d, p @ s_
+            for u0, wd, dp in ((.0, .020, .034), (.055, .014, .016), (-.05, .012, .010)): v[:, 2] -= dp * np.exp(-((u_ - u0) / wd) ** 2) * sm(.02, .035, q[:, 2]) * (w_ > 0)
+        V.append(v); F.append(f0 + k); k += len(v); C.append(np.broadcast_to(cs[g.randint(len(cs))] * g.uniform(.74, 1.14), (len(v), 3))); W.append(np.full(len(v), wet) if np.ndim(wet) == 0 else wet)
+    def parts(N, lo, hi): w = g.uniform(lo, hi, N) ** 1.25; return w / w.sum() * 2 * np.pi
+    for row, h in enumerate((.128, .092, .106)):
+        N = (13, 17, 14)[row]; w = parts(N, .5, 1.6); e = np.cumsum(w) + row * .3; zc = .10 + sum((.256, .184)[:row]) + h
+        for i in range(N):
+            half = w[i] * .74 / 2 - g.uniform(.004, .009); hh = h - g.uniform(.003, .007)
+            if row == 0 and half > .15 and g.rand() < .45: stone(.74, e[i] - w[i] / 2, zc - hh * .52, (half, .155, hh * .46)); stone(.74, e[i] - w[i] / 2, zc + hh * .52, (half - .004, .150, hh * .46))      # two thin ones instead of a thick one
+            else: stone(.74, e[i] - w[i] / 2, zc, (half, .155 * g.uniform(.93, 1.06), hh))
+    N = 10; w = parts(N, .6, 1.4); e = np.cumsum(w)
+    for i in range(N): stone(.745, e[i] - w[i] / 2, .795, (w[i] * .745 / 2 - .005, .195 * g.uniform(.94, 1.05), .050), float(abs((e[i] - w[i] / 2 - R(200) + np.pi) % (2 * np.pi) - np.pi) < .75), True)      # the broad stones on top, wet where the pots are filled
+    for rad, N, hw in ((1.08, 15, .165), (1.42, 20, .16)):
+        w = parts(N, .5, 1.6); e = np.cumsum(w)
+        for i in range(N): an = e[i] - w[i] / 2; stone(rad + g.normal() * .016, an, .026 + g.normal() * .008 - .02 * (rad > 1.2), (w[i] * rad / 2 - .012, hw * g.uniform(.88, 1.04), .050), .9 * float(sm(.9, .3, abs((an - R(205) + np.pi) % (2 * np.pi) - np.pi))))
+    V = np.concatenate(V); flat_mesh('wellstones', V, np.concatenate(F), m, dict(wet=np.concatenate(W)), dict(c=np.concatenate(C))); q = np.linspace(0, 2 * np.pi, 49); flat_mesh('shaft', np.concatenate([np.stack([WX + .60 * np.cos(q), WY + .60 * np.sin(q), 0 * q + z], 1) for z in (z0 + .80, z0 - 1.6)]), [(i, i + 1, i + 50, i + 49) for i in range(48)], M['dark'])
+    # posts with a fork, the axle in them, the wheel
+    d = V3(math.cos(R(AX)), math.sin(R(AX)), 0); o = V3(WX, WY, z0)
+    for sd, se in ((1, 21), (-1, 22)):
+        ft = o + d * sd * 1.10; tp = o + d * sd * .98 + [0, 0, WZ - .06]; pole('wellpost', ft - [0, 0, .15], tp, .062, M, '#5d4a35', .05, se, 14); s_ = np.cross(d, (0, 0, 1)); [pole('fork', tp - [0, 0, .05], tp + s_ * j * .085 + [0, 0, .21 + .03 * j], .036, M, '#5d4a35', .012, se + 5 + j, 10) for j in (1, -1)]
+    ax = o + [0, 0, WZ]; pole('axle', ax - d * 1.13, ax + d * 1.13, .034, M, '#6b533a', .012, 31, 12); Mw = move(ax) @ rot('z', AX) @ rot('y', 90); [B.wheel(Mw @ move((0, 0, q)), .29) for q in (.0,)]
+    # the rope: one side holds the pot, the other comes down to a peg between the stones and lies in a coil
+    s_ = np.cross(d, (0, 0, 1)); s_ = s_ if s_[1] > 0 else -s_; rad = .325; u = np.linspace(0, np.pi, 26); over = ax + np.outer(np.cos(u), s_) * rad + np.outer(np.sin(u), (0, 0, 1)) * rad; tie = o + s_ * 1.40 + [0, 0, .10]; q = np.linspace(0, 1, 30)[:, None]; low = tie + (over[0] - tie) * q + s_ * .05 * np.sin(np.pi * q); P = np.concatenate([low[:-1], over]); V, F = OA.tube(P, .0125, 8); flat_mesh('wellrope', V, F, M['rope'], dict(rest=V), dict(c=np.broadcast_to(lin('#b39660'), (len(V), 3))))
+    q = np.linspace(0, 11 * math.pi, 190); V, F = OA.tube(np.stack([(.06 + .0045 * q) * np.cos(q), (.06 + .0045 * q) * np.sin(q), .014 + .014 * np.sin(q * .31) + .012], 1), .0115, 6); V = V + tie + s_ * .22 - [0, 0, .035]; flat_mesh('coil', V, F, M['rope'], dict(rest=V), dict(c=np.broadcast_to(lin('#b39660'), (len(V), 3))))
+    for an, r_, rr, z, col, sd in ((R(168), .745, .150, .845, '#7d4327', 21), (R(262), 1.12, .185, .078, '#8a4a2b', 22), (R(286), 1.40, .150, .070, '#5b3322', 23)): B.pot(WX + r_ * math.cos(an), WY + r_ * math.sin(an), z0 + z, rr, col, seed=sd, turn=sd * 40)
+    return Bucket(M, ax - s_ * rad, s_, d)
+
+
+class Bucket:
+    """The pot on the rope: it turns a little and swings, and drops fall from it."""
+    def __init__(s, M, top, side, d):
+        s.top, s.side, s.d = top, side, d; L = .90; V, F = OA.tube(np.linspace((0, 0, 0), (0, 0, -L + .27), 24), .0125, 8); s.rope = flat_mesh('bucketrope', V, F, M['rope'], dict(rest=V[:, [2, 0, 1]]), dict(c=np.broadcast_to(lin('#b39660'), (len(V), 3)))); th = OA.Things(); pot(th, 'a', .155, '#8f4a2a', 24); Q = move((0, 0, -L - .03)); s.o = [s.rope]
+        for q, v in zip(th.static(), th.at({'a': Q})): s.o.append(flat_mesh('bucket', v, q['F'], M[q['mat']], dict(rest=np.asarray(q['rest']) + 0.), dict(c=q['col'])))
+        a = np.linspace(0, 2 * np.pi, 40); V, F = OA.tube(np.stack([.063 * np.cos(a), .063 * np.sin(a), 0 * a - L + .222], 1), .0125, 7); s.o.append(flat_mesh('noose', V, F, M['rope'], dict(rest=V), dict(c=np.broadcast_to(lin('#b39660'), (len(V), 3)))))
+        n = Mat('drop'); n.set(Base_Color='#dfe6e6', Roughness=.05, Transmission_Weight=.6, IOR=1.33); P, F = ball((0, 0, 0), 1., 8); s.P, s.L = P, L; s.drops = Mover(flat_mesh('drops', s.at(0.), np.concatenate([np.asarray(F) + i * len(P) for i in range(7)]), n.m))
+    def turn(s, t): return move(s.top) @ rot('z', 9 * math.sin(.9 * t + .4)) @ rot('x', 2.4 * math.sin(2 * math.pi * t / 2.0)) @ rot('y', 1.5 * math.sin(2 * math.pi * t / 2.0 + 1.1))
+    def at(s, t):
+        O = []
+        for i in range(7): u = ((t + i * .37 + .11 * (i % 3)) / 1.3) % 1; fall_ = 1.3 * u; z = -s.L - .035 - 4.9 * fall_ ** 2; r_ = .0052 if z > -1.75 else .0001; e = s.turn(t)[:3, 3]; O.append(s.P * (r_, r_, r_ * 1.7) + e + [.01 * (i % 3 - 1), .01 * (i % 2), z])
+        return np.concatenate(O)
+    def to(s, k): t = k / FPS; [rail(o, [s.turn(t), s.turn(t + 1 / FPS)]) for o in s.o]; s.drops.to(s.at(t), s.at(t + 1 / FPS))
+
+
+class Washing:
+    """Cloth on a line between two posts behind the hearth, with the light behind it, moved by the wind."""
+    def __init__(s, M):
+        s.a, s.b = V3(12.4, 3.25, 1.90), V3(13.4, 5.85, 1.98); u = np.linspace(0, 1, 60)[:, None]; P = s.line(u[:, 0]); V, F = OA.tube(P, .0065, 6); flat_mesh('line', V, F, M['rope'], dict(rest=V), dict(c=np.broadcast_to(lin('#8d7550'), (len(V), 3)))); [pole('linepost', (p[0], p[1], -.1), (p[0] + .02, p[1], 2.05), .032, M, '#5f4930', .02, 61 + i, 9) for i, p in enumerate((s.a, s.b))]; s.c = []
+        for i, (u0, wide, long, mt) in enumerate(((.06, .62, 1.12, woven('line1', '#c4781e', '#7c1f1c', '#d8b25a', .62, 1.12, '#ead9a8', .40)), (.56, .46, .80, woven('line2', '#d9cba6', '#7a2f20', '#c9a35a', .46, .80, None, .40)))):
+            a_, b_ = np.meshgrid(np.linspace(-wide, wide, 61), np.linspace(0, long, 45), indexing='ij'); q = [a_, b_, u0, wide, long, i * 2.1]; s.c.append((Mover(flat_mesh('washing%d' % i, s.at(q, 0.), quads(61, 45), mt, dict(at=np.stack([a_.ravel(), b_.ravel(), 0 * a_.ravel()], 1)))), q))
+    def line(s, u): return s.a + (s.b - s.a) * u[:, None] - np.outer(4 * u * (1 - u) * .16, (0, 0, 1))
+    def at(s, q, t):
+        x, y, u0, wide, long, ph = q; L = np.linalg.norm(s.b - s.a); P = s.line(np.clip(u0 + (x + wide).ravel() / L, 0, 1)).reshape(*x.shape, 3); d = (s.b - s.a) / L; n = np.cross(d, (0, 0, 1)); w = (y / long) ** 1.3; g = .75 + .35 * math.sin(.9 * t + ph) + .15 * math.sin(2.3 * t + 2 * ph); wave = .10 * np.sin(5.2 * x - 3.1 * t + ph) + .055 * np.sin(9.5 * x + 3.5 * y - 4.7 * t + 2 * ph) + .022 * np.sin(19. * x + 2. * y + ph); out = g * w * (.17 + wave) + .014 * np.sin(23. * x + ph) * (1 - w); gather = 1 - .05 * w * (1 + np.cos(np.pi * x / wide)); pinch = .020 * abs(np.sin(np.pi * (x + wide) / (2 * wide) * 3)) * (1 - y / long) ** 3
+        return (P + n * out[..., None] - np.array([0, 0, 1.]) * (np.sqrt(np.maximum(y * y - .5 * out * out, 0)) + pinch)[..., None] + d * (x * (gather - 1))[..., None]).reshape(-1, 3)
+    def to(s, k): t = k / FPS; [m.to(s.at(q, t), s.at(q, t + 1 / FPS)) for m, q in s.c]
+
+
+class Flock:
+    """Doves that cross the light in a loose company, each with its own beat."""
+    def __init__(s, n=6):
+        g = np.random.RandomState(15); s.b = [(V3(17.5 + g.uniform(-2., 2.), 5.2 + 1.15 * i + g.normal() * .35, 4.75 + g.uniform(-.55, .55)), V3(-.5 + g.normal() * .12, -3.7 + g.normal() * .16, .10 + g.normal() * .05), g.uniform(0, 6.28), g.uniform(5.2, 6.2)) for i in range(n)]; s.F = None; P = s.at(0.); s.o = Mover(flat_mesh('doves', P, s.F, plain('dove', '#a9a39a', .7)))
+    def at(s, t):
+        V, F, k = [], [], 0
+        for p, v, ph, f in s.b:
+            glide = float(sm(.55, .8, math.sin(1.35 * t + 2 * ph))); q = p + v * t + [0, 0, .10 * math.sin(1.1 * t + ph) + .018 * math.sin(2 * math.pi * f * t + ph + 2)]; d = v / np.linalg.norm(v); e = np.cross(d, (0, 0, 1)); e /= np.linalg.norm(e); u = np.cross(e, d); B, f_ = OA.tube([q + d * x + u * h for x, h in ((.165, .015), (.145, .02), (.12, .02), (.075, .008), (.02, 0), (-.05, 0), (-.10, .005), (-.18, .01))], [.004, .018, .020, .034, .048, .038, .022, .024], 8); V.append(B); F.append(np.asarray(f_) + k); k += len(B); w, w2 = (math.sin(2 * math.pi * f * t + ph + o) * (1 - glide) for o in (0., -.8)); tl = np.linspace(-1, 1, 7); a_ = q - d * .12; V.append(np.stack([a_ + e * x * .018 for x in tl] + [a_ - d * (.115 - .012 * abs(x)) + e * x * .075 - u * .01 for x in tl])); F.append(np.array([(i, i + 1, i + 8, i + 7) for i in range(6)]) + k); k += 14
+            for sd in (1, -1): a1, a2 = .25 + .80 * w, .12 + 1.05 * w2; sp = np.linspace(0, 1, 13); r1, r2 = e * sd * math.cos(a1) + u * math.sin(a1), e * sd * math.cos(a2) + u * math.sin(a2); c0 = q + u * .022 + e * sd * .028 + np.outer(np.minimum(sp, .42) * .36, r1) + np.outer(np.maximum(sp - .42, 0) * .36, r2); lead = .055 + .03 * np.sin(np.minimum(sp / .42, 1) * math.pi * .5) - .176 * np.clip(sp - .42, 0, 1) ** 1.5; ch = .125 * (1 - .15 * sp) * np.where(sp > .9, .55, 1); V.append(np.stack([c0 + np.outer(lead, d), c0 + np.outer(lead - ch * .45, d) + u * .010, c0 + np.outer(lead - ch, d)], 1).reshape(-1, 3)); F.append(np.array([(3 * i + b_, 3 * i + b_ + 1, 3 * i + b_ + 4, 3 * i + b_ + 3) for i in range(12) for b_ in (0, 1)]) + k); k += 39
+        s.F = np.concatenate(F); return np.concatenate(V)
+    def to(s, k): s.o.to(s.at(k / FPS), s.at((k + 1) / FPS))
+
+
+class Motes:
+    """Dust that floats in the beams of light before us."""
+    def __init__(s, n=150):
+        g = np.random.RandomState(5); s.p = np.c_[g.uniform(2.6, 9., n), g.uniform(-1., 1., n), g.uniform(.5, 2.9, n)]; s.p[:, 1] *= .45 * s.p[:, 0]; s.w = g.uniform(0, 6.28, (n, 3)); s.r = g.uniform(.0018, .0042, n); m = Mat('mote'); m.L.new(m.node('Emission', (1., .80, .52), 1.15), m.o.inputs[0]); P, F = ball((0, 0, 0), 1., 6); s.P = P; s.m = Mover(flat_mesh('motes', s.at(0.), np.concatenate([np.asarray(F) + i * len(P) for i in range(n)]), m.m))
+    def at(s, t): c = s.p + V3(-.05, -.14, .03) * t + .06 * np.sin(np.array([.9, .7, 1.1]) * t + s.w); return (c[:, None] + s.P[None] * s.r[:, None, None]).reshape(-1, 3)
+    def to(s, k): s.m.to(s.at(k / FPS), s.at((k + 1) / FPS))
 
 
 # ------------------------------------------------------------------ smoke and light
@@ -683,7 +787,6 @@ def prints(ox, w):
         for k in range(-3, 9):
             for s_, off in ((.115, 0.), (-.115, .5)):
                 for dx in (.10, .16): x, y, _ = f((k + off + dx) * OX_T); TRACKS.append((x + .30 + g.normal() * .02, y + s_ * OX_H + g.normal() * .02, l, b, a))
-    for k in range(-6, 1): x, y, _ = woman_at(k * .55); TRACKS.append((x + .1, y + (.07 if k % 2 else -.07), .115, .045, R(-3)))
     for _ in range(90): x, y = g.uniform(1.5, 15), g.normal() * 1.1 - .3; TRACKS.append((x, y, *((.062, .055) if g.rand() < .6 else (.11, .045)), g.normal() * .5 + (0 if g.rand() < .5 else 3.14), .5))
 
 
@@ -693,7 +796,7 @@ def the_keeper(M, v): m, f = keeper_figure(v); a = ox_at(v)(0); x, y = a[0] - .3
 def build():
     import bpy
     M = more_stuffs(stuffs()); n = Mat('cloth2'); r = n.attr('rest'); c = n.col('c'); th = n.f('ADD', n.noise(n.v('MULTIPLY', r, (420., 420., 40.)), 1., 2), n.noise(n.v('MULTIPLY', r, (40., 40., 420.)), 1., 2)); soft = n.noise(r, 7., 3, .5); n.set(Base_Color=n.v('SCALE', c, n.f('MULTIPLY', n.map(th, .7, 1.3, .88, 1.10), n.map(soft, .3, .7, .90, 1.08))), Roughness=.88, Sheen_Weight=.12, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', th, .0009), n.f('MULTIPLY', n.noise(n.v('MULTIPLY', r, (14., 14., 5.)), 1., 3), .010)), 1., .8)); M['cloth'] = n.m
-    ox = Ox(lambda t: ox_at(ox_v())(t), M); keeper, dressed = the_keeper(M, ox.v); lead = Lead(ox.ring, lambda j: keeper.fist(j, -1), M['rope'], 1.05); prints(ox_at(ox.v), None); she = Woman_(M); print('figures', flush=True)
+    ox = Ox(lambda t: ox_at(ox_v())(t), M); prints(ox_at(ox.v), None); print('bullock', flush=True)
     earth(M); T = Thatch(M); B = Bits(M); print('ground', flush=True)
     # left: the long house in whose shade the picture begins; right: two houses with their fronts in the sun; more behind
     Hut(T, M, 6.0, 6.0, 0, 3.8, 1.75, 1.95, 1.9, .85, doors=(), windows=(), seed=1, posts=4)
@@ -712,9 +815,8 @@ def build():
     n = Mat('ember'); p = n.node('NewGeometry', out=0); e = n.node('Emission', (1., .20, .025), n.map(n.noise(p, 45., 3), .42, .66, .15, 9.)); n.L.new(e, n.o.inputs[0])
     for _ in range(26): r_, a = .085 * g.rand() ** .5, g.uniform(0, 6.28); P, F = ball((0, 0, 0), 1., 9); flat_mesh('ember', P * g.uniform(.008, .019, 3) + [hx + r_ * math.cos(a), hy + r_ * math.sin(a), hz + .015 + .02 * g.rand()], F, n.m)
     flames = [FO.Flame(lambda t, x=x, y=y: V3(hx + x + .012 * math.sin(5 * t + x * 90), hy + y, hz + .06), 30 + i, k) for i, (x, y, k) in enumerate(((.02, -.03, .50), (-.05, .03, .36)))]
-    cook = OW.Woman(2, .0125, ('#6a2438', '#8a5a1e', '#3d5a63')); fc = Folk(cook, lambda t: OW.squat(cook, t * .55, .4), lambda t: (hx - .10, hy + .72, -82.), M); fc.world = lambda k: move((hx - .10, hy + .72, hz)) @ rot('z', -82)
-    m, f = old_figure(); so = Folk(m.whole(), f, lambda t: (0, 0, 0), M); cx, cy = 10.55, -3.62; so.world = lambda k: move((cx, cy, z(cx, cy + .4))) @ rot('z', 112); wrap2 = Sheet('wrap2', NU3, NV3, .92, .84, woven('wrap2cloth', '#8a4a2c', '#d0b98a', '#5a2418', .92, .84, None, .20), so); yarn = Lead(lambda k: so.fist(k, 1), lambda k: V3(cx + .30, cy + .62, z(cx, cy + .6) + .03), M['rope'], .95, .006); coil = OA.Things(); q = np.linspace(0, 9 * math.pi, 150); coil.add('coil', *OA.tube(np.stack([(.05 + .0042 * q) * np.cos(q), (.05 + .0042 * q) * np.sin(q), .012 + .012 * np.sin(q * .31) + .010], 1), .010, 6), 'rope', '#b0935c', 'a'); B.put(coil, move((cx + .30, cy + .62, z(cx, cy + .6))))
-    feather = Mat('feather'); c = feather.col('c'); feather.set(Base_Color=c, Roughness=.6, Specular_IOR_Level=.3); hens = [Hen(8.7, 2.45, -150, .1, '#74300f', feather.m), Hen(9.5, 2.05, 20, .45, '#a88a60', feather.m, .95), Hen(9.2, 2.85, 200, .8, '#4a2a18', feather.m, 1.05), Hen(6.75, -3.15, 100, .3, '#7c2f0e', feather.m), Hen(12.9, -2.9, -60, .65, '#b09a78', feather.m, .9)]; goat = the_goat(); pole('peg', (12.7, -3.75, -.1), (12.7, -3.75, .62), .035, M, '#5f4930', .01, 3); tether = Lead(lambda k: V3(12.7, -3.75, .42), lambda k: goat.at(k)[goat.nk].mean(0), M['rope'], .95, .006); print('yard', flush=True)
+    bucket, washing, doves, motes = well(M, B), Washing(M), Flock(), Motes(); print('well', flush=True)
+    feather = Mat('feather'); c = feather.col('c'); feather.set(Base_Color=c, Roughness=.6, Specular_IOR_Level=.3); hens = [Hen(8.7, 2.45, -150, .1, '#6e3a18', feather.m), Hen(9.5, 2.05, 20, .45, '#a88a60', feather.m, .95), Hen(9.2, 2.85, 200, .8, '#4a2a18', feather.m, 1.05), Hen(7.35, -3.02, -74, .3, '#74401c', feather.m, .96), Hen(12.9, -2.9, -60, .65, '#b09a78', feather.m, .9)]; goat = the_goat(); pole('peg', (12.7, -3.75, -.1), (12.7, -3.75, .62), .035, M, '#5f4930', .01, 3); tether = Lead(lambda k: V3(12.7, -3.75, .42), lambda k: goat.at(k)[goat.nk].mean(0), M['rope'], .95, .006); print('yard', flush=True)
     # trees, grass, river, far bank
     G = LA.Grove(9); G.k['palm'] = [palm(G, q) for q in (1, 2)]; live = Neem(G); up = lambda x, y: z(x, y); [G.put(k, x, y, s_, a, i, up(x, y) if x < 60 else WATER) for k, x, y, s_, a, i in (('neem', 16.2, 5.3, 1.32, 1.2, 0), ('neem', 17.5, -11.8, 1.15, 3.1, 1), ('neem', 28.5, -10.5, 1.2, 5.0, 2), ('neem', 7.5, 11.5, 1.1, .7, 1), ('neem', 36, 15.5, 1.0, 2.2, 2), ('bush', 22.8, 5.0, .8, 0, 0), ('bush', 24.6, 5.9, 1., 2, 1), ('bush', 29., -2.6, .9, 4, 2), ('bush', 14.6, 6.9, .8, 1, 1), ('bush', 31, 2.9, .7, 5, 0))]
     [G.put('palm', x, y, s_, a, i, z(x, y)) for x, y, s_, a, i in ((33.5, 5.2, 1.0, .5, 0), (35.6, 6.9, 1.15, 2.5, 1), (36.5, -3.6, .95, 4.1, 1), (37.8, -2.7, 1.12, 1.7, 0), (39.2, 10.4, 1.2, 3.3, 0), (24.5, -10.2, 1.25, 1.1, 1))]
@@ -732,11 +834,11 @@ def build():
     reeds = Grass(shore, OC.Wind((-1.6, -1.8, 0), .5, 6), tall=1.35, seed=8, blades=40); reeds.at[:, 2] = np.minimum(ground_z(reeds.at[:, 0], reeds.at[:, 1], False), WATER) - .02
     n = Mat('river'); p = n.node('NewGeometry', out=0); tm = n.node('Value'); q = n.v('ADD', n.v('MULTIPLY', p, (2.2, 1.3, 1.)), n.node('CombineXYZ', n.f('MULTIPLY', tm, .5), n.f('MULTIPLY', tm, .3), n.f('MULTIPLY', tm, .7))); n.set(Base_Color='#1a2723', Roughness=.06, IOR=1.33, Normal=n.bump(n.f('ADD', n.noise(q, 1., 4, .55), n.f('MULTIPLY', n.noise(n.v('SCALE', q, 5.), 1., 3), .16)), .055, 1.)); flat_mesh('river', [(18, -260, WATER), (260, -260, WATER), (260, 260, WATER), (18, 260, WATER)], [(0, 1, 2, 3)], n.m); far = Mat('farbank'); far.set(Base_Color='#6f6a45', Roughness=1.); flat_mesh('farbank', [(148, -260, WATER - .1), (170, -260, WATER + 1.4), (170, 260, WATER + 1.4), (148, 260, WATER - .1), (900, -800, WATER + 1.5), (900, 800, WATER + 1.5)], [(0, 1, 2, 3), (1, 4, 5, 2)], far.m)
     n = Mat('dusthill'); n.L.new(n.node('Emission', (.95, .80, .62), .62), n.o.inputs[0]); y = np.linspace(-900, 900, 300); hh = 26 + 60 * (noisy(y, 0 * y, 330., 2, 5) + .28).clip(0, 2); flat_mesh('hills', np.stack([np.r_[y * 0 + 1200, y * 0 + 1200], np.r_[y, y], np.r_[y * 0 - 3, hh]], 1), quads(2, 300), n.m)
-    print('all built', flush=True); return dict(M=M, folk=[ox, keeper, *dressed, lead, she, fc, so, wrap2, yarn, goat, tether], hens=hens, live=live, grass=[grass, reeds], tm=tm.node, flames=flames)
+    print('all built', flush=True); return dict(M=M, folk=[ox, bucket, washing, doves, motes, goat, tether], hens=hens, live=live, grass=[grass, reeds], tm=tm.node, flames=flames)
 
 
 def ox_v(): return beasts_().moves_beasts.cattle_gait('walk').stride * OX_H / OX_T
-PLUMES = [(11.3, 2.75, .25, .62, .13, 1.15, -.10, -.16, 1.), (7.6, 5.4, 3.0, .45, .55, .20, -.10, -.20, 2.4), (4.8, 6.2, 3.3, .45, .55, .16, -.10, -.20, 4.1), (12.2, -6.8, 3.6, .45, .60, .17, -.06, -.12, 5.5), (27.4, 12.8, 2.9, .45, .6, .22, -.05, -.14, 3.3)]
+PLUMES = [(11.3, 2.75, .25, .62, .13, 1.15, -.10, -.16, 1.), (11.2, 4.05, .15, .78, .075, 3.4, -.05, -.07, 6.2), (7.6, 5.4, 3.0, .45, .55, .20, -.10, -.20, 2.4), (4.8, 6.2, 3.3, .45, .55, .16, -.10, -.20, 4.1), (12.2, -6.8, 3.6, .45, .60, .17, -.06, -.12, 5.5), (27.4, 12.8, 2.9, .45, .6, .22, -.05, -.14, 3.3)]
 def draw_village(frames):
     """Each picture: light on solid things by Cycles, then the air over it."""
     import bpy, time, tempfile
@@ -760,6 +862,9 @@ def try_(frames, what):
     elif what == 'old': more_stuffs(M); m, fn = old_figure(); so = Folk(m.whole(), fn, lambda t: (0, 0, 0), M); L = [so, Sheet('wrap2', NU3, NV3, .92, .84, woven('w', '#8a4a2c', '#d0b98a', '#5a2418', .92, .84, None, .2), so)]; Bits(M).cot(move((-.36, 0, 0)) @ rot('z', 90)); d = V3(0, 0, .7)
     elif what == 'hen': n = Mat('feather'); n.set(Base_Color=n.col('c'), Roughness=.6); L = [Hen(.35 * i, 0, 60 + 50 * i, i * .27, c, n.m) for i, c in enumerate(('#7a3f1e', '#a88a60', '#4a2a18'))]; d = V3(.35, 0, .2)
     elif what == 'tree': G = LA.Grove(9); G.k['palm'] = [palm(G, 1)]; lv = Neem(G); G.put('neem', 0, 0, 1.3, 1.2, 0, 0.); G.put('palm', 5, -7, 1., 0, 0, 0.); G.put('bush', -4, 3, 1., 0, 0, 0.); d = V3(1, -2, 3.5)
+    elif what == 'well': more_stuffs(M); B = Bits(M); L = [well(M, B)]; d = V3(WX, WY, 1.0)
+    elif what == 'line': more_stuffs(M); L = [Washing(M)]; d = V3(12.9, 4.5, 1.3)
+    elif what == 'doves': L = [Flock()]; d = V3(17.5, 4., 4.6)
     elif what == 'woman': L = [Woman_(M)]; d = V3(5.35 + WALK_W * frames[0] / FPS, .95, 1.05)
     if 'AT' in os.environ: d = V3(*[float(q) for q in os.environ['AT'].split(',')])
     e = [float(q) for q in os.environ.get('EYE', '-4,-7,1.6').split(',')]; d_ = os.path.join(OUT, 'try'); os.makedirs(d_, exist_ok=True); rail(cam, (look(d + V3(*e), d),) * 2)

@@ -1,0 +1,32 @@
+# The small pictures of the heroes in the panel
+
+Made in Blender by our own scripts (tools/blender/portrait.py for the heads, tools/blender/busts.py for dress and pixels). 43 x 52 pixels each, shown twice as large, light from the upper left. No photograph and no other picture is inside them.
+
+| Hero | Is there a likeness? | What we followed |
+|---|---|---|
+| Maharana Pratap | None of his own time known to us | Painting by Raja Ravi Varma (died 1906): large eyes, joined brows, swept moustache, side whiskers, helmet with saffron cloth, pearls, grey coat |
+| Samrat Ashoka | None that is certain | Face ours; turban with a knot in front in the manner of old Indian reliefs, from memory |
+| King Porus | None that is certain | Face, crown and dress ours; very tall, as the Greek writers say |
+| Samrat Samudragupta | His gold coins show a king in the manner of the time, not a true face | Cap, long curls and earrings after the coins, from memory; face and colours ours |
+| Pulakeshin II | None that is certain | Face, crown and dress ours |
+| Prithviraj Chauhan | None of his own time known to us | Face and dress ours |
+| Hammir Dev Chauhan | None of his own time known to us | Face and dress ours |
+| Maharana Sanga | None of his own time known to us | Strong, fair, large eyes, one eye lost: Sarda 1918 and Tod. Which eye is not told; dress ours |
+| Rani Durgavati | None of her own time known to us | Helmet and mail: Akbarnama; face ours |
+| Sultana Chand Bibi | Later court pictures carry her name; none is known to us as a true portrait | She fought veiled, in armour: Ferishta. Colours ours, eyes ours |
+| Chhatrapati Shivaji Maharaj | Yes, portraits of the 17th century | Long curved nose, large eyes, side whiskers, pointed beard, turban with a plume, from memory; no single picture was copied |
+
+## Companions and opponents
+
+"From memory" means that no picture lay before us while the head was made. Portraits of their time are named only so that a better likeness can be made later.
+
+| Hero | Is there a likeness? | What we followed |
+|---|---|---|
+| King Alexander | Yes, on the coins of his generals and in later sculpture | Clean shaven, hair rising over the brow, royal band; from memory |
+| Peshwa Bajirao | A print after a painting of the 18th century | A description of it only |
+| Nizam ul-Mulk | Portrait of about 1745, British Library | A description of it only |
+| Babur | Paintings for the Baburnama, about 1590, long after his death | Slim, short dark beard, wound turban; from memory |
+| Rani Naiki Devi | None known to us | Face and dress ours. The child king is not shown |
+| Rai Bagan | None known to us | Face and dress ours; helmet and mail because she led troops |
+| Humayun, Prince Murad, Man Singh, Abdur Rahim, Shaista Khan, Dilir Khan | Mughal court pictures exist or are said to exist | Not used yet: faces ours, dress in the general manner of the court |
+| All others | None known to us | Faces ours; dress as their figures in the game wear it, so that one knows them again |
