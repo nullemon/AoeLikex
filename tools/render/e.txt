@@ -137,6 +137,11 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:5
 mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees ashoka_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees teak_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms palmyra_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms chir_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bush_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms areca_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms datepalm_1
 mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees semal_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees mango_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees tamarind_1

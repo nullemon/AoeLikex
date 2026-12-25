@@ -387,6 +387,11 @@ export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:2
 mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees palash_3
 mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees sal_1
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms deodar_2
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms climber_1
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms datepalm_2
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bananas_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms coconut_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:1
