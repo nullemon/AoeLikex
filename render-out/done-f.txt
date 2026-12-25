@@ -251,3 +251,4 @@ for w in chandbibi naiki; do python3 tools/blender/busts.py render-out/busts3 $w
 mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:4
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 24-27
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 48-51
+CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 24-27
