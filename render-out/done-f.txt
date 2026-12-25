@@ -229,3 +229,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms sap
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms coconut_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bamboo_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:4
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees sal_1
