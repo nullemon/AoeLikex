@@ -121,6 +121,20 @@ export class Renderer {
     const from = this.zoomTo || this.cam.zoom, to = steps ? from * 1.35 ** steps : this.homeZoom();
     this.zoomTo = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, to));
   }
+  // Show the player some places, one after another, and come back. Any touch, key or movement of the view ends it at once. places: [{ x, y }] in tiles
+  tour(places) {
+    const home = { x: this.cam.x, y: this.cam.y }, stops = places.map((p) => { const [x, y] = toScreen(p.x, p.y); return { x, y: y + ((this.padBottom || 0) - (this.padTop || 0)) / 2 / this.cam.zoom, at: p }; });
+    this.way = { stops: [...stops, home], n: 0, t: 0, from: home, x: this.cam.x, y: this.cam.y, ping: true };
+    const stop = () => { this.way = null; for (const k of ['pointerdown', 'keydown', 'wheel']) removeEventListener(k, stop, true); }; for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, stop, true);
+  }
+  travel(dt) {
+    const w = this.way, GO = 1.1, STAY = 1; if (!w) return;
+    if (Math.abs(this.cam.x - w.x) + Math.abs(this.cam.y - w.y) > 1) { this.way = null; return; } // the player moves the view himself
+    w.t += Math.min(dt, 0.1); const s = w.stops[w.n], k = Math.min(1, w.t / GO), e = k * k * (3 - 2 * k);
+    this.cam.x = w.from.x + (s.x - w.from.x) * e; this.cam.y = w.from.y + (s.y - w.from.y) * e; this.clampCam(); w.x = this.cam.x; w.y = this.cam.y;
+    if (s.at && k === 1 && w.ping) { w.ping = false; this.ping(s.at.x, s.at.y, '#ffd23c'); }
+    if (w.t > GO + (s.at ? STAY : 0)) { w.n++; w.t = 0; w.ping = true; w.from = { x: this.cam.x, y: this.cam.y }; if (w.n >= w.stops.length) this.way = null; }
+  }
   glideZoom(dt) {
     if (!this.zoomTo) return;
     const f = this.zoomTo / this.cam.zoom, near = Math.abs(f - 1) < 0.004;
@@ -158,7 +172,7 @@ export class Renderer {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
     this.game = game; this.fit(game);
     this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size; this.sprites.crag = map.land && map.land.crag;
-    this.glideZoom(dt);
+    this.glideZoom(dt); this.travel(dt);
     this.clampCam();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(8,10,8)';
