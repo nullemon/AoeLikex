@@ -332,3 +332,4 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 towe
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 actor:home2:4-7
 python3 tools/blender/grow.py render-out/moss/wild wall_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild gate_y_a2_fall
+python3 tools/blender/grow.py render-out/moss/grow elephantpen
