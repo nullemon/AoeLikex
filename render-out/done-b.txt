@@ -341,3 +341,4 @@ mkdir -p render-out/story3 && AGAIN=1 W=1800 SAMPLES=48 RES=84 THREADS=4 python3
 mkdir -p render-out/story_small6 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small6 mahoba_2 actor:dog:0-0
 mkdir -p render-out/story8 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 boards
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house2
+mkdir -p render-out/story8 && ONLY=hills W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 boards
