@@ -383,3 +383,4 @@ for w in porus alexander birnarayan udal; do python3 tools/blender/busts.py rend
 for w in alauddin ulughkhan ibrahimlodi medini; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 72-75
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 48-51
+CAST=/tmp/gate25g_02 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 12-17
