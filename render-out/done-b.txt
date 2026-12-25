@@ -388,3 +388,4 @@ mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/
 W=1600 H=620 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings talwar
 python3 tools/blender/grow.py render-out/moss/wild stable_a4_fall
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:6
+python3 tools/blender/grow.py render-out/moss/wild elephantpen_a2_fall
