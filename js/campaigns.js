@@ -15,9 +15,12 @@ export const CAMPAIGNS = [
   ] },
   { id: 'samudragupta', legend: 'Samrat Samudragupta', house: 'Gupta', age: 2, flag: 'gupta', face: 'unit:horseman', chapters: [
     { id: 'threekings', title: 'Three Kings', place: 'Uttar Pradesh', year: 'about 340 CE' },
+    { id: 'forestkings', title: 'The Kings of the Forest', place: 'Madhya Pradesh', year: 'about 345 CE' },
+    { id: 'kanchi', title: 'Kanchi', place: 'Tamil Nadu', year: 'about 350 CE' },
   ] },
   { id: 'pulakeshin', legend: 'Pulakeshin II', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
+    { id: 'puri', title: 'Puri of the Western Sea', place: 'Maharashtra', year: 'about 615 CE' },
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
     { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },
@@ -84,7 +87,9 @@ if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ 
 
 // The other side of battles we already have (docs/campaigns.md, section 4a). Shown only at the address ?akbar, until its figures exist.
 if (/[?&]akbar\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'akbar', legend: 'Padshah Akbar', house: 'Mughals', age: 4, flag: 'mughal', face: 'unit:mughalhorse', chapters: [
+  { id: 'panipat_vanguard', title: 'Panipat: The Vanguard', place: 'Haryana', year: '5 November 1556' },
   { id: 'ranthambore_akbar', title: 'Ranthambore: The Guns of Ran', place: 'Rajasthan', year: 'February to March 1569' },
+  { id: 'ahmedabad_akbar', title: 'The Ride to Gujarat', place: 'Gujarat', year: '2 September 1573' },
   { id: 'haldighati_amber', title: 'Haldighati: Man Singh', place: 'Rajasthan', year: '18 June 1576' },
   { id: 'gogunda_amber', title: 'Gogunda: The Hungry Winner', place: 'Rajasthan', year: 'Summer 1576' },
   { id: 'ahmednagar_murad', title: 'Ahmadnagar: Prince Murad', place: 'Maharashtra', year: 'Winter 1595–1596' },

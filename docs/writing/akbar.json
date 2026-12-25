@@ -1,5 +1,42 @@
 [
  {
+  "id": "panipat_vanguard",
+  "nr": 1,
+  "title": "Panipat: The Vanguard",
+  "when": "Panipat, 5 November 1556",
+  "story": "You are <b>Ali Quli Khan Shaibani</b>, and you lead the vanguard. The emperor Akbar is thirteen years old. He waits eight miles behind you with his guardian Bairam Khan. Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu. He came from a simple house and once sold saltpetre. They say that he has won twenty-two battles between Punjab and Bengal. Agra emptied before him, a month ago he took Delhi, and he has never lost. He has five hundred elephants. You have horses, bows, and a ravine. His guns are travelling ahead of him, with few guards.",
+  "hint": "Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.",
+  "goals": [
+   "Take the four guns of Samrat Hemu",
+   "Beat back the two wings with the elephants",
+   "Ride round to his back and hold there",
+   "Ali Quli Khan must live"
+  ],
+  "messages": [
+   "Bairam Khan comes from the north, and beside him rides a boy of thirteen. It is Akbar. He asks what has happened here.",
+   "His guns stand south of Panipat, and hardly anybody is with them. Ride past the eastern end of the ravine, before the army is up!",
+   "One gun is yours. The gunners have run away.",
+   "The second gun!",
+   "The third. One more!",
+   "All his guns are yours. Now back behind the ravine, quickly!",
+   "Too late. ${4 - T.took === 1 ? 'One gun is' : 4 - T.took + ' guns are'} in his line now.",
+   "Now the other wing too, under Shadi Khan Kakar. They come round the eastern end!",
+   "The elephants! Ramya, his sister’s son, brings them round the western end of the ravine. Do not stand before them!",
+   "These elephants are out of breath. Now ride at them from both sides!",
+   "Nobody stands before ${W.name} any more. He rides for the camp of Akbar!",
+   "${W.name} is beaten, and his wing turns back. ${T.beaten < 2 ? 'The other one is still there.' : 'But Samrat Hemu does not turn back.'}",
+   "His riders close round the elephant Hawai. As long as his wings fight, nobody comes near him.",
+   "He comes himself, on his elephant Hawai, and strikes wherever his line is weak. Ride round and take him from behind!",
+   "His centre stands at the edge of the ravine and cannot cross it.",
+   "He leads the centre round the ravine. If he gets through here, nothing stands between him and the boy!",
+   "He strikes back again and again. His men are shouting that the day is theirs, and it nearly is.",
+   "An arrow out of the crowd strikes Samrat Hemu in the eye. Nobody knows who shot it. He sinks down in his seat, his men no longer see him, and the whole army turns."
+  ],
+  "won": "The field is quiet. You looked for a man who had never lost, and it was an arrow that found him.",
+  "lost": "The vanguard is broken, and Samrat Hemu has won his twenty-third battle.",
+  "truth": "<b>What happened on 5 November 1556:</b> Ali Quli Khan had taken the guns before the battle. The elephants of Samrat Hemu drove back both wings, and a deep ravine saved the centre. The riders came round to his back, and still he led one attack after another. His victory was near when an arrow struck him in the eye. His army saw the empty seat and fled. He was captured, unconscious, and put to death. One writer of the time says that the boy Akbar struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story. Nobody counted his victories exactly, but even Akbar’s own chronicler praised his high spirit and his courage. He had risen from a simple house to the throne of Delhi, and many people in India honour him as a hero to this day. A memorial stands for him at Panipat."
+ },
+ {
   "id": "ranthambore_akbar",
   "nr": 2,
   "title": "Ranthambore: The Guns of Ran",
@@ -37,6 +74,48 @@
   "won": "Rao Surjan Hada comes down the path with his sword at his side. Nobody on the rock is harmed. You have taken a fort that was never stormed.",
   "lost": "The hot season has come. Behind you the rock stands as it always stood.",
   "truth": "<b>What happened at Ranthambore:</b> Akbar lay before the rock from 8 February to 21 March 1569. Covered ways were dug, and guns were brought to the rocks that face the fort. No wall was stormed. Rao Surjan Hada sent his sons Duda and Bhoj, Akbar received them kindly, and then the Rao came himself and gave up the fort. The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example. Nobody can prove that list. Rao Surjan was sent home to Bundi with honour. His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi. At Chittor, a year earlier, it had ended in a massacre. The riders from the gorge are our idea."
+ },
+ {
+  "id": "ahmedabad_akbar",
+  "nr": 3,
+  "title": "The Ride to Gujarat",
+  "when": "Ahmedabad, 2 September 1573",
+  "story": "You are <b>Akbar</b>, thirty years old. Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you. You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad. An army needs six weeks to get there. You took your fastest riders and were there in nine days. Now the men are hollow-eyed, the horses are thin, and the others are many more than you. But nobody knows that you are here.",
+  "hint": "Do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when you are among them.",
+  "goals": [
+   "Fall on the camps before anybody knows that you are here",
+   "Blow the trumpets, so that the city opens its gate",
+   "Beat the besiegers",
+   "Akbar must live"
+  ],
+  "messages": [
+   "The river is the Sabarmati, and behind it lies Ahmedabad. The others are still far back on the road.",
+   "Akbar’s horse lies down under him. Raja Bhagwant Das laughs: “That means victory!”",
+   "The last riders are here. They ride straight on to the battle.",
+   "More riders come in and hear the noise across the river.",
+   "The next riders come in, grey with dust.",
+   "More riders. They have slept in the saddle.",
+   "Another group. How long will this stay a secret?",
+   "These were the last. All are here.",
+   "They stare at you. Everybody here believed that Akbar was in Fatehpur Sikri, six weeks away! They run for their horses.",
+   "Trumpets on the empty bank! Every camp around the city is awake now, and they form up before you are there.",
+   "Riders on the other bank! They have seen you, and they form up. The surprise is gone.",
+   "Now they have found their places. From here on it is a battle.",
+   "The Delhi Gate opens! Mirza Aziz Koka comes out with the men of the city. They thought that nobody would come.",
+   "Muhammad Husain Mirza has seen the umbrella. He rides straight at Akbar!",
+   "Afghan riders of the house of Fuladi come from the east. They have found their horses now.",
+   "Ikhtiyar-ul-Mulk leaves the far side of the city and comes with fresh men.",
+   "Ikhtiyar-ul-Mulk sees that the gate stays shut. He comes with every man he has!",
+   "Muhammad Husain Mirza is wounded, and his horse can go no farther. They bring him before Akbar.",
+   "Ikhtiyar-ul-Mulk has fallen. His men look round for him.",
+   "They turn and ride away to the east. Ahmedabad is free.",
+   "There is little bread left in the city. Aziz Koka cannot hold it much longer.",
+   "Trumpets and drums! Now everybody hears who is here, in the camps and in the city.",
+   "Trumpets and drums!"
+  ],
+  "won": "The gates stand open. Most of the riders are asleep in the saddle.",
+  "lost": "The riders came so far and so fast, and there were not enough of them.",
+  "truth": "<b>What happened on 2 September 1573:</b> Akbar rode about six hundred miles to Ahmedabad. Some books say nine days, others eleven; an army needed about six weeks. He was outnumbered, and he won. Muhammad Husain Mirza and Ikhtiyar-ul-Mulk lost their lives. On Akbar’s side Saif Khan Koka fell. It is told that a man had read in the bones of a sheep that the battle would be won, but would cost one noble his life, and that Saif Khan had asked to be that man. The horse that lay down is told in a later history of Gujarat. After the battle Akbar had a tower made of the heads of the dead, as his ancestors had done. That belongs to the story too. Eleven days later he rode home. Gujarat, with its ports and its cloth, stayed in his empire."
  },
  {
   "id": "haldighati_amber",
