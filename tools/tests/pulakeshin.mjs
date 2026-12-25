@@ -16,6 +16,7 @@ import * as bajirao from '../../js/missions/bajirao.js';
 import * as six from './bajirao_play.mjs';
 import * as akbar from '../../js/missions/akbar.js';
 import * as seven from './akbar_play.mjs';
+import * as south from './samudragupta_play.mjs';
 import { freeze, thaw } from '../../js/save.js';
 Object.assign(GOOD, two.GOOD); Object.assign(BAD, two.BAD); Object.assign(PLAY, two.PLAY);
 Object.assign(GOOD, three.GOOD); Object.assign(BAD, three.BAD); Object.assign(PLAY, three.PLAY);
@@ -28,6 +29,9 @@ for (const id in akbar) if (akbar[id] && akbar[id].setup) MISSIONS[id] ||= { id,
 for (const id in hammir) if (hammir[id] && hammir[id].setup) MISSIONS[id] ||= { id, title: id, ...hammir[id] };
 for (const id in sanga) if (sanga[id] && sanga[id].setup) MISSIONS[id] ||= { id, title: id, ...sanga[id] };
 for (const id in bibi) if (bibi[id] && bibi[id].setup) MISSIONS[id] ||= { id, title: id, ...bibi[id] };
+Object.assign(GOOD, south.GOOD); Object.assign(BAD, south.BAD); Object.assign(PLAY, south.PLAY);
+MISSIONS.puri ||= { id: 'puri', title: 'puri', ...file.puri };
+for (const id of ['forestkings', 'kanchi']) MISSIONS[id] ||= { id, title: id, ...gupta[id] };
 for (const id in file) MISSIONS[id] ||= { id, title: id, ...file[id] };
 MISSIONS.threekings ||= { id: 'threekings', title: 'Three Kings', ...gupta.threekings };
 const [chapter = 'all', level = 'all', how = 'good', ...rest] = process.argv.slice(2), talk = process.env.TALK, seeds = rest.length ? rest : ['1'];

@@ -15,9 +15,12 @@ export const CAMPAIGNS = [
   ] },
   { id: 'samudragupta', legend: 'Samrat Samudragupta', house: 'Gupta', age: 2, flag: 'gupta', face: 'unit:horseman', chapters: [
     { id: 'threekings', title: 'Three Kings', place: 'Uttar Pradesh', year: 'about 340 CE' },
+    { id: 'forestkings', title: 'The Kings of the Forest', place: 'Madhya Pradesh', year: 'about 345 CE' },
+    { id: 'kanchi', title: 'Kanchi', place: 'Tamil Nadu', year: 'about 350 CE' },
   ] },
   { id: 'pulakeshin', legend: 'Pulakeshin II', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
+    { id: 'puri', title: 'Puri of the Western Sea', place: 'Maharashtra', year: 'about 615 CE' },
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
     { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },

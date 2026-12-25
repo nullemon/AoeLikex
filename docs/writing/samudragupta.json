@@ -1,0 +1,87 @@
+[
+ {
+  "id": "forestkings",
+  "nr": 2,
+  "title": "The Kings of the Forest",
+  "when": "The valleys near Khoh, about 345",
+  "story": "You are <b>Samrat Samudragupta</b>. The great plain is yours, but south of it the hills begin, and in every valley of the hills rules another king. The forest kings pay nobody, and no army has ever counted them. You could fight them one by one until the valleys are empty. But then you would rule over trees. You need these men. They know the paths to the south, and you want to go there. So win them. Every one of them stands behind his warriors, and to every one there is a second path.",
+  "hint": "Take the back path and go straight for the king. Spare his men, for they will be yours.",
+  "goals": [
+   "Win the forest kings, and spare their men",
+   "Beat the King of the Long Valley",
+   "Do not run out of grain",
+   "Keep Samrat Samudragupta alive"
+  ],
+  "messages": [
+   "The King of the Spring is wounded and is led away.",
+   "Five valleys, five kings. Look behind each village: there is a second path.",
+   "Our grain will not last long. Every king who joins us will share his.",
+   "The sacks are nearly empty!",
+   "The old king of the Long Valley lays his bow on the ground before you. Then he offers you water.",
+   "The King of the Spring bows, and fourteen men come over to you. His people know the healing plants. The wounded are cared for.",
+   "Too many of his men are dead. The King of the Spring will not serve you now. He goes to the great king in the Long Valley.",
+   "Drums in the Long Valley! Every king who is still free will come to his help.",
+   "The men of the King of the Spring have seen you. Go for him, not for them!"
+  ],
+  "won": "You came with a few men and leave with a whole forest. Nobody had to show you the way south twice.",
+  "lost": "An army cannot eat leaves. You march home, and the kings of the forest watch you from the hills.",
+  "truth": "<b>What happened about 345:</b> The poem on the pillar has only a few words about it: he made all the kings of the forest his servants. It does not say how, and it gives no names. The kings in this game, their names and their valleys are ours. The hills are real. A hundred and thirty years later lords who served the Guptas ruled here. They wrote on copper plates that they held Dabhala together with the eighteen kingdoms of the forest. Some of these plates were found at Khoh, where your camp stands. We know the forest kings only from the words of those who conquered them. What they themselves thought about it nobody wrote down.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Samudragupta",
+   "https://en.wikipedia.org/wiki/Campaigns_of_Samudragupta",
+   "https://en.wikipedia.org/wiki/Parivrajaka_dynasty"
+  ],
+  "unsure": [
+   "The year.",
+   "How he won the forest kings, how many they were and what they were called: nobody wrote it down.",
+   "Where the forest kingdoms lay; most think of the Vindhya hills.",
+   "The villages, the paths and the grain are invented for the game."
+  ]
+ },
+ {
+  "id": "kanchi",
+  "nr": 3,
+  "title": "Kanchi",
+  "when": "Kanchi, about 350",
+  "story": "You are <b>Samrat Samudragupta</b>. For months you have marched along the eastern coast, and king after king has bowed. Now you stand before Kanchi, more than a thousand kilometres from home. Prince Vishnugopa holds the city for his young nephew. Three kings have come to help him, and each has his camp outside the walls. Take them alive. Then you must decide what to do with them. A prisoner’s treasure pays for many swords. But his people will want him back, and your road home is long.",
+  "hint": "Take the three kings alive, one after another. The whole south is watching what you do with them.",
+  "goals": [
+   "Take three kings of the south alive",
+   "Decide what to do with each of them",
+   "Beat Vishnugopa before the rains come",
+   "Keep Samrat Samudragupta alive"
+  ],
+  "messages": [
+   "Ugrasena camps in the east, by the great tank. Hastivarman is in the west with his elephants, and Nilaraja south of the river.",
+   "Clouds over the sea. When the rivers rise, we cannot go home!",
+   "Vishnugopa gets down and gives you his sword. You look at it, and you give it back.",
+   "King Ugrasena of Palakka is taken alive, and his men lay down their arms. What will you do with him?",
+   "King Ugrasena calls his men together.",
+   "The kings in their camps have seen you before the gate. They come, and Vishnugopa’s men come out too. You are between them!",
+   "A cart full of rice comes from King Ugrasena, and six men walk beside it.",
+   "The people of Palakka come again for King Ugrasena!",
+   "The people of Palakka have risen. They come to your camp to fetch their king!",
+   "King Ugrasena is free, and he will not forget his days in your camp!",
+   "Rice for everybody! The wounded eat first.",
+   "Vishnugopa has heard that you keep kings in chains. He bars his gate, and every man in the city takes a weapon.",
+   "Vishnugopa has heard what you did. “A man like that I will meet in the open,” he says. The gate of Kanchi opens.",
+   "The gate is down!",
+   "You give King Ugrasena his umbrella back. He looks at you for a long time. Then he rides home with his men.",
+   "King Ugrasena is led to your camp in chains. His gold has bought you sixteen men."
+  ],
+  "won": "You took everything and kept nothing. On the long road back people stand at the wayside and wave.",
+  "lost": "The rivers are as wide as lakes. You turn back while you still can, and Kanchi never opened its gate.",
+  "truth": "<b>What happened about 350:</b> The poem on the pillar names twelve kings of the south. It says that Samudragupta captured them and then showed them the favour of setting them free. The kings of this battle are among them: Vishnugopa of Kanchi, Ugrasena of Palakka, Hastivarman of Vengi and Nilaraja of Avamukta. He could not have ruled lands so far away, and most historians think that the kings kept their thrones and sent him gifts. Some think that the southern kings stood together against him, and even that he turned back early and his poet covered it up. For this there is no proof. Nobody wrote down where they fought. That all of them met at Kanchi, on one day, is ours. The Pallavas ruled in Kanchi for more than five hundred years after him.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Samudragupta",
+   "https://en.wikipedia.org/wiki/Campaigns_of_Samudragupta"
+  ],
+  "unsure": [
+   "The year.",
+   "Where Palakka and Avamukta were.",
+   "Whether the southern kings stood together. That they met at Kanchi is invented for the game.",
+   "Whether he reached Kanchi at all: a few historians doubt it.",
+   "The camps, the treasure and the revolts are invented for the game."
+  ]
+ }
+]
