@@ -283,3 +283,4 @@ mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:4
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:3
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:7
+REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:2
