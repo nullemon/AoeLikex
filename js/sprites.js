@@ -5,7 +5,7 @@ import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
 import { openSheet, LEAN } from './sheets.js';
 import { flora } from './flora.js';
-import { PICS, aside } from './grove.js';
+import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
 import { freshJson, freshImage, fresh, stamped } from './fresh.js';
 
@@ -138,6 +138,7 @@ export class Sprites {
   // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
   prepare(game) {
     const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
+    if (game.time < 1) clearView(flora(game.map), game.map, game.ents.filter((e) => e.kind === 'unit'));
     const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
   }
   // The trees of this land (js/grove.js): only their pictures are fetched, and those of the land before are let go. Null when all are at hand.

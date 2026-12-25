@@ -525,15 +525,32 @@ def sunny(rgb):
     x = rgb.astype(np.float32); k = np.clip((x[..., 1] - x[..., 0] * .97) / 6 + .5, 0, 1) * np.clip((x[..., 1] - x[..., 2]) / 8, 0, 1); return np.clip(x * (1 + k[..., None] * NP([.07, .05, -.17])), 0, 255)
 
 
-def settled(rgb, n):
-    """The last colour step for one tree, judged in the game itself: the ground there is brown and dull, so the leaves get only a breath of fresh green."""
-    k = n.split('_')[0]; x = rgb.astype(np.float32)
-    if k in ('babul', 'khejri'): return x + (fresh(sunny(x), .5) - x) * .6
+# What the leaves of each kind look like from afar: the middle colour of its crown, judged in the game, whose ground and light are warm.
+LEAF = dict(neem=(82, 106, 38), mango=(46, 62, 26), peepal=(80, 114, 42), banyan=(52, 72, 30), teak=(96, 104, 44), sal=(62, 86, 32), tamarind=(80, 92, 46), arjuna=(74, 92, 42), jackfruit=(52, 70, 26), jamun=(50, 76, 34),
+            kadamba=(84, 104, 34), shisham=(108, 116, 50), semal=(78, 96, 42), palash=(98, 104, 42), amaltas=(96, 110, 34), ashoka=(56, 72, 30), babul=(90, 95, 44), khejri=(92, 97, 50))
+YOUNG = dict(mango=((138, 72, 40), .30), jamun=((112, 86, 44), .16), ashoka=((126, 88, 52), .14), sal=((120, 104, 40), .12))      # new leaves come out red or bronze: colour, share of the crown
+PALE = dict(banyan=.30, peepal=.12, jackfruit=.15)      # shining edges
+
+
+def patches(h, w, r, cell=22):
+    """Soft spots over a picture, 0 to 1, evenly spread."""
+    q = r.random((h // cell + 3, w // cell + 3)).astype(np.float32); q = NP(Image.fromarray(q, 'F').resize((w, h), Image.BICUBIC)); o = np.argsort(np.argsort(q.ravel())); return (o / o.size).reshape(h, w).astype(np.float32)
+
+
+def settled(rgb, n, solid):
+    """The last colour step for one tree. Every kind gets its own green, the trees of one kind differ a little in light, and no two crowns are of one colour throughout; bark and flowers stay."""
+    k, i = n.split('_')[0], int(n.split('_')[1]); x = rgb.astype(np.float32); r = np.random.default_rng(sum(map(ord, n)))
     if k == 'palash':      # the flowers glow orange, not brown-red
         w = (np.clip((x[..., 0] - x[..., 1] * 1.45) / 14, 0, 1) * np.clip((x[..., 0] - 60) / 40, 0, 1))[..., None]; x = np.clip(x * (1 + w * NP([.24, .40, .0])), 0, 255)
-    y = fresh(x, .30)
-    if k in ('jackfruit', 'ashoka', 'jamun', 'mango'): w = np.clip((y[..., 1] - y[..., 0]) / 12, 0, 1)[..., None]; y = np.clip(y * (1 + w * NP([.10, .02, -.06])), 0, 255)
-    return y
+    L = x @ NP([.3, .59, .11]); leaf = np.clip((x[..., 1] - x[..., 0] * .98) / 7 + .35, 0, 1) * np.clip((x[..., 1] - x[..., 2]) / 8, 0, 1); full = solid & (leaf > .6)
+    if full.sum() < 200: return x
+    mid = x[full].mean(0); to = NP(LEAF[k]) * (1, .94, 1.07, .98)[i - 1] * NP([(1, 1, 1), (1.05, 1, .95), (.96, 1, 1.02), (1.03, .98, 1)][i - 1]); lit = np.clip((L - 40) / 110, 0, 1)
+    y = x * (to / mid); spot = patches(*L.shape, r) - .5; y = y * (1 + spot[..., None] * NP([.24, .14, .02]))      # yellower here, cooler there
+    y = y + (1 - lit[..., None]) * NP([7, 8, 2]) * (L[..., None] < 40)      # the hollows stay warm instead of black
+    if k in PALE: y = y * (1 + PALE[k] * lit[..., None] ** 1.5 * NP([1, .9, .8]))
+    if k in YOUNG:
+        c, share = YOUNG[k]; new = np.clip((patches(*L.shape, r, 13) - (1 - share)) / .06, 0, 1) * np.clip(lit * 3, 0, 1); t = NP(c) * (L / 78)[..., None]; y = y + (t - y) * (new * .75)[..., None]
+    return np.clip(x + (y - x) * leaf[..., None], 0, 255)
 
 
 FIT = 5 / 6      # the crowns were drawn a little too wide: they hid riders who stood in sight before
@@ -555,12 +572,16 @@ def few(a, n=200):
 
 
 def finish(j):
-    """Name, picture and entry of a drawn tree or felling sheet as the game gets them. The plants of palms.py stay as they were drawn."""
+    """Name, picture and entry of a drawn tree or felling sheet as the game gets them. The felling sheets of palms.py get the colours and the size of their pictures; the pictures themselves are finished there."""
     d = json.load(open(j)); n = os.path.basename(j)[:-5]; e = dict(d['entry']); a = np.array(Image.open(j[:-4] + 'png').convert('RGBA')); base = n[:-2] if n.endswith('_s') else n
-    if base not in KINDS: return n, d['group'], e, Image.fromarray(a)
-    s = a[..., 3] == 255; a[s, :3] = np.round(settled(a[..., :3], base))[s]
+    tone, f_ = settled, FIT
+    if base not in KINDS:
+        import palms
+        if base not in palms.KINDS or 'frames' not in e: return n, d['group'], e, Image.fromarray(a)
+        tone, f_ = palms.settled, palms.fit(base)
+    s = a[..., 3] == 255; a[s, :3] = np.round(tone(a[..., :3], base, s))[s]
     if 'frames' not in e: a, e['ax'], e['ay'] = fitted(a, e['ax'], e['ay']); e['h'], e['w'] = a.shape[:2]; return n, d['group'], e, Image.fromarray(few(a))
-    fr = [fitted(a[y:y + h, x:x + w], ax, ay) if w else None for x, y, w, h, ax, ay in e['frames']]; x = y = row = 0; at = []
+    fr = [fitted(a[y:y + h, x:x + w], ax, ay, f_) if w else None for x, y, w, h, ax, ay in e['frames']]; x = y = row = 0; at = []
     for f in fr:
         if f is None: at.append([0] * 6); continue
         h, w = f[0].shape[:2]
@@ -570,8 +591,8 @@ def finish(j):
     for f, q in zip(fr, at):
         if f: out[q[1]:q[1] + q[3], q[0]:q[0] + q[2]] = f[0]
     e['frames'] = at
-    if 'foot' in e: e['foot'] = {k: round(v * FIT) for k, v in e['foot'].items()}
-    if 'tip' in e: e['tip'] = [round(v * FIT) for v in e['tip']]
+    if 'foot' in e: e['foot'] = {k: round(v * f_) for k, v in e['foot'].items()}
+    if 'tip' in e: e['tip'] = [round(v * f_) for v in e['tip']]
     return n, d['group'], e, Image.fromarray(few(out))
 
 
