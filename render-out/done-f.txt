@@ -1,3 +1,4 @@
 CAST=/tmp/introhoh5 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 92,93,94,95
 CAST=/tmp/introflag84 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 84-89
 CAST=/tmp/introhoh14 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 68,69,70,71,72,73
+CAST=/tmp/intropalf11 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 99-107
