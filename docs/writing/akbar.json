@@ -1,0 +1,31 @@
+[
+ {
+  "id": "haldighati_amber",
+  "nr": 4,
+  "title": "Haldighati: Man Singh",
+  "when": "Pass of Haldighati, 18 June 1576",
+  "story": "You are <b>Man Singh of Amber</b>, twenty-five years old, a Rajput and a general of the emperor Akbar. Three years ago you sat with Maharana Pratap and asked him to come to court. He refused. Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him. There are Rajputs in both armies. His first charge will be terrible. Do not break against it. Give ground, keep your reserve, and wait for the drums.",
+  "hint": "Draw the charge onto the open plain. When it is tired, beat the drums.",
+  "goals": [
+   "Break the riders of Mewar",
+   "Man Singh must live"
+  ],
+  "messages": [
+   "Below the pass the ground is all thorns and holes, and they know every hole. Bring your front line back to the open plain!",
+   "They come! Hakim Khan Sur on one side, Ramshah of Gwalior on the other, all at a gallop.",
+   "The royal umbrella! Now Maharana Pratap himself rides out of the pass.",
+   "Your wounded are running for the river. The drums could call them back, but only when the charge is tired.",
+   "Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.",
+   "Their wounded ride back to the pass, bind their wounds and come again. Only the drums can end this.",
+   "Arrows from the rocks! The Bhils sit on both sides of the pass. Bring those men back.",
+   "Maharana Pratap is wounded. A Jhala chief has taken his umbrella and rides straight at you, so that his lord can get away.",
+   "Maharana Pratap is wounded, and his men lead his horse back into the pass.",
+   "The men of Mewar turn back to the hills. Man Singh lifts his hand: nobody rides after them.",
+   "Drums from the rear! “The emperor himself is coming!” It is not true, but your men turn round, and theirs look behind them.",
+   "The drums roll, but the charge is still fresh. They laugh at the noise and ride on."
+  ],
+  "won": "The Maharana is in the hills, alive. Someone asks why you did not follow him. You look at the pass and give no answer.",
+  "lost": "The riders of Mewar go through your lines as far as the Banas. The emperor will have to send someone else.",
+  "truth": "<b>What happened on 18 June 1576:</b> the first charge of Mewar broke the front and both wings, and many men of the emperor ran. Madho Singh’s reserve held. Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Akbar himself was near. Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place. Man Singh had won the field, but he did not let his men pursue. Akbar was angry, and for a time Man Singh was not welcome at court. Some say that he spared the Maharana out of respect; nobody knows. Badayuni, who fought on your side, counts about 500 dead, and gives the day as 21 June. He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
+ }
+]

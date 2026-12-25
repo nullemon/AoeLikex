@@ -257,42 +257,29 @@ class Parakeets:
     def to(s, t): s.o.to(s.at(t), s.at(t + 1 / FPS))
 
 
-class Walkers:
-    """A servant comes along the basin with an oil lamp on a brass tray, a guard walks away on the other side."""
-    def __init__(s):
-        import bpy, opening_army as OA, opening_land as LA, opening_people as OP
-        class Lamp(OA.Foot):
-            def __init__(q, seed): super().__init__(seed, 0., 0., .92, .03, flag=2.); q.m = OP.Man('mahout', seed, .013, coat='#cfc4a8'); q.th = OA.Things(); q.pole = 1.; q.th.add('tray', *OA.turned([(0, .0), (.0, .15), (.012, .17), (.028, .18), (.02, .165), (.008, .15), (.008, 0)], 30), 'brass', '#b08a3c', 'spear', dust=.02); q.th.add('lamp', *OA.turned([(.01, .0), (.01, .035), (.03, .016), (.05, .05), (.075, .055), (.07, .02)], 24), 'brass', '#b08a3c', 'spear', dust=.02)
-            def places(q, k):
-                t = k / FPS; m = q.m; z = m.size; bob = .012 * math.sin(4 * math.pi * t / q.T_); c = {sd: ((.34, .135 * sd, 1.06 + bob), (-.5, .7, -.7)) for sd in (1, -1)}; B = m.march(t, q.x, q.y, q.v, q.T_, carry=c); C = B['chest']; M = np.eye(4); M[:3, 3] = (C @ np.append(V3(.37, 0, 1.045 + bob) * z, 1))[:3]; return B, {'spear': M}
-        s.a, s.b = Lamp(7), OA.Foot(31, 0., 0., .95, .02); M = LA.stuffs(); s.T = [LA.Troupe(q, M, 'walker') for q in (s.a, s.b)]; from mathutils import Matrix; s.M = [Matrix.Translation((20.5, 3.75, .0)) @ Matrix.Rotation(math.pi, 4, 'Z'), Matrix.Translation((22., -3.9, 0.))]
-        for q, w in zip(s.T, s.M):
-            for o in q.ob: o.matrix_world = w
-        n = Mat('wick'); e = n.node('Emission', (1., .50, .12), 60.); n.L.new(e, n.o.inputs[0]); v, f = ball((0, 0, 0), 1., 12); s.f = flat_mesh('wick', v * [.011, .011, .030], f, n.m); s.f.visible_shadow = False; l = bpy.data.lights.new('wicklight', 'POINT'); l.energy = 9; l.color = (1., .52, .2); l.shadow_soft_size = .02; s.l = bpy.data.objects.new('wicklight', l); bpy.context.scene.collection.objects.link(s.l)
-    def to(s, k):
-        from mathutils import Vector
-        [q.to(k) for q in s.T]; L = [s.M[0] @ Vector((s.a.places(k + j)[1]['spear'] @ np.array((0, 0, .11, 1)))[:3]) for j in (0, 1)]; g = 1 + .12 * math.sin(k * 1.9) + .08 * math.sin(k * 3.7); K = []
-        for q in L: m = np.eye(4); m[2, 2] = g; m[:3, 3] = q; K.append(m)
-        rail(s.f, K); s.l.location = L[0] + Vector((0, 0, .05)); s.l.data.energy = 9 * g
+class Leaves:
+    """Small leaves and marigold petals the wind takes out of the garden: they tumble over the walks and the basin, no two alike."""
+    def __init__(s, n=130, seed=21):
+        g = np.random.RandomState(seed); s.p = np.c_[g.uniform(4., 34., n), g.uniform(-12., 13., n), g.uniform(-.5, 5.2, n)]; s.w = g.uniform(0, 6.28, (n, 4)); s.f = g.uniform(.5, 1.5, (n, 3)); s.k = g.uniform(.026, .048, n); s.k[g.rand(n) < .35] *= .6; s.v = np.c_[g.uniform(-.25, .35, n), g.uniform(-1.25, -.55, n), g.uniform(-.50, -.22, n)]
+        x = Mat('leaf'); c = x.col('c'); x.set(Base_Color=c, Roughness=.6); q = x.node('BsdfTranslucent', x.v('SCALE', c, 1.4)); m = x.N.new('ShaderNodeMixShader'); m.inputs[0].default_value = .45; x.L.new(x.b.outputs[0], m.inputs[1]); x.L.new(q, m.inputs[2]); x.L.new(m.outputs[0], x.o.inputs[0])
+        pal = [lin(q) for q in ('#7f8a3a', '#a08a35', '#8a5a24', '#5f7632')]; C = np.array([lin('#e08a1a') if k < .028 else pal[g.randint(4)] for k in s.k]); s.o = Mover(flat_mesh('leaves', s.at(0), (np.arange(n)[:, None, None] * 6 + np.array([(0, 1, 2, 5), (5, 2, 3, 4)])).reshape(-1, 4), x.m, cols=dict(c=np.repeat(C, 6, 0)), smooth=False))
+    def at(s, t, base=None):
+        q = s.p + s.v * t; q[:, 0] += .30 * np.sin(s.f[:, 0] * t * 1.7 + s.w[:, 0]); q[:, 1] += .35 * np.sin(s.f[:, 1] * t * 1.3 + s.w[:, 1]); q[:, 2] += .12 * np.sin(s.f[:, 2] * t * 3.1 + s.w[:, 2]); z = q[:, 2] + .3; s.turn = np.floor(z / 5.5) if base is None else base; q[:, 2] = np.maximum(z - 5.5 * s.turn - .3, np.where(abs(q[:, 1]) < POOL, LEVEL + .012, .02))      # one that has come down is followed by another from above
+        a, b, r = (s.w[:, i, None] + (s.f[:, i, None] * (3.4, 2.6, 1.9)[i]) * t for i in range(3)); L = np.array([(-1, 0), (-.35, .42), (.45, .36), (1, 0), (.45, -.36), (-.35, -.42)]); x, y = L[None, :, 0] * s.k[:, None], L[None, :, 1] * s.k[:, None]; h = .25 * abs(y); X, Y = x * np.cos(r) - y * np.sin(r), x * np.sin(r) + y * np.cos(r); Y, Z = Y * np.cos(a) - h * np.sin(a), Y * np.sin(a) + h * np.cos(a); X, Z = X * np.cos(b) + Z * np.sin(b), -X * np.sin(b) + Z * np.cos(b)
+        return (q[:, None] + np.stack([X, Y, Z], -1)).reshape(-1, 3)
+    def to(s, t): a = s.at(t); s.o.to(a, s.at(t + 1 / FPS, s.turn))
 
 
-class House:
-    """Quiet people about the palace: a woman walks along the arcade with a tray of flowers, one stands at the balcony, a gardener sits at the marigolds."""
-    def __init__(s):
-        import opening_army as OA, opening_land as LA, opening_women as OW; from mathutils import Matrix; M = LA.stuffs(); s.L = []
-        class One:
-            def __init__(q, m, f, th=None, at=None): q.m, q.f, q.th, q.g = m, f, th, at
-            def static(q): return [dict(name=n, F=F, mat=m, rest=V, col=c) for n, V, F, W, m, c in q.m.parts] + (q.th.static() if q.th else [])
-            def at(q, k): B = q.f(k / FPS); return q.m.mesh(B) + (q.th.at({'tray': B['chest'] @ OW.move(V3(*q.g) * q.m.size)}) if q.th else [])
-        def tray(kind):
-            th = OA.Things(); g = np.random.RandomState(4); th.add('dish', *OA.turned([(0, .0), (.0, .15), (.03, .20), (.07, .23), (.062, .22), (.012, .14), (.012, 0)], 26), 'brass', '#a07a35', 'tray')
-            for i in range(26): r_, a_ = .17 * math.sqrt(g.rand()), g.uniform(0, 6.28); u, f = ball((0, 0, 0), 1., 8); th.add('fl%d' % i, u * [.034, .034, .026] + [r_ * math.cos(a_), r_ * math.sin(a_), .05 + .05 * g.rand()], f, 'cloth', ('#e08a1a', '#d8641a', '#e6a824', '#d9cdb8')[g.randint(4)], 'tray')
-            return th
-        hold = {sd: ((.27, .17 * sd, 1.10), (-.5, .7, -.7)) for sd in (1, -1)}; a, b, c = OW.Woman(1), OW.Woman(2), OW.Man('mahout', 12, .013, coat='#b9a882'); sill = {1: ((.30, .20, 1.08), (-.4, .8, -.5)), -1: ((.30, -.14, 1.06), (-.4, .8, -.5))}
-        for e, x, y, z, turn in ((One(a, lambda t: a.march(t, 0, 0, .78, 1.16, carry=hold), tray(0), (.30, 0, 1.07)), FRONT + 1.25, 12.6, 1.2, -90), (One(b, lambda t: OW.stand(b, t, 6., -14., 8., sill, 2)), FRONT - .62, -8.52, 6.80, 180), (One(c, lambda t: OW.squat(c, t)), 17.6, -5.45, .0, -75)):
-            q = LA.Troupe(e, M, 'house'); s.L.append(q); m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(R(turn), 4, 'Z')
-            for o in q.ob: o.matrix_world = m
-    def to(s, k): [q.to(k) for q in s.L]
+class Peacock:
+    """A peacock crosses the walk by the flower bed, slowly, his train folded behind him (the bird of fowl.py: every feather its own, the planted foot stays)."""
+    def __init__(s, at=(16.6, -4.75), turn=128., stride_time=1.65):
+        import tempfile; a = sys.argv; sys.argv = ['fowl', tempfile.mkdtemp(), 'peacock']; import fowl; sys.argv = a; from mathutils import Matrix
+        s.f, s.S, s.T = fowl, fowl.BIRDS['peacock'], stride_time; s.walk = fowl.Stroll(s.S); s.v = s.S['stride'] / stride_time; s.M = Matrix.Translation((*at, .012)) @ Matrix.Rotation(R(turn), 4, 'Z'); v, f, c = s.make(0.); s.o = []
+        for i, (rough, shine) in enumerate(((.55, .35), (.12, .5))):
+            n = Mat('peacock%d' % i); n.set(Base_Color=n.col('c'), Roughness=rough, Specular_IOR_Level=shine, Sheen_Weight=.15 * (i == 0)); o = flat_mesh('peacock', v[i], np.array([(q[0], q[k + 1], q[k + 2]) for q in f[i] for k in range(len(q) - 2)]), n.m, cols=dict(c=np.clip(fowl.muted('peacock', c[i]) * 1.5, 0, .9) if i == 0 else c[i])); o.matrix_world = s.M; s.o.append(Mover(o))
+    def make(s, t):
+        u = t / s.T + .1; P, _ = s.walk.frame(None, u); w = lambda f, k: math.sin(2 * math.pi * f * t + k); P['yaw'] = 26 * w(.19, .4) + 9 * w(.43, 2.); v, f, c = s.f.build('peacock', s.S, P).done(); return [np.asarray(q, float) + [s.v * t, 0, 0] for q in v], f, c
+    def to(s, t): a, b = s.make(t)[0], s.make(t + 1 / FPS)[0]; [o.to(a[i], b[i]) for i, o in enumerate(s.o)]
 
 
 # ------------------------------------------------------------------ the picture
@@ -305,11 +292,11 @@ def draw_palace(frames):
     K = unpack('palace'); cm = curtain_mat(); C_ = []
     for i in range(2):
         q = K['curtain%d' % i].astype(float); u, v = np.meshgrid(np.linspace(0, 1, 2 * NU - 1), np.linspace(0, 1, 2 * NV - 1), indexing='ij'); C_.append((Mover(flat_mesh('curtain', OC.finer(q[0], NU, NV, 2).reshape(-1, 3), OC.grid_faces(2 * NU - 1, 2 * NV - 1), cm, dict(at=np.stack([u.ravel() * (1 if i == 0 else .7), v.ravel(), 0 * u.ravel()], 1)))), q))
-    pool, jets, birds, folk = Pool(), Jets(), Parakeets(), Walkers(); house = House(); d = os.path.join(OUT, 'palace'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
+    pool, jets, birds, leaves, cock = Pool(), Jets(), Parakeets(), Leaves(), Peacock(); d = os.path.join(OUT, 'palace'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
-        t0 = time.time(); t = f / FPS; a, b = eye_at(t), eye_at(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = 14.; pool.to(t); jets.to(t); birds.to(t); folk.to(f); house.to(f); [o.to(*(OC.finer(q[f + j], NU, NV, 2) for j in (0, 1))) for o, q in C_]; s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
+        t0 = time.time(); t = f / FPS; a, b = eye_at(t), eye_at(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = 14.; pool.to(t); jets.to(t); birds.to(t); leaves.to(t); cock.to(t); [o.to(*(OC.finer(q[f + j], NU, NV, 2) for j in (0, 1))) for o, q in C_]; s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
 
 
 if __name__ == '__main__':

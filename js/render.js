@@ -46,6 +46,7 @@ export class Renderer {
     this.effects = [];
     this.using = new Using(this, sprites); // trees felled, rock broken, fields reaped
     this.weathering = new Weathering(this, sprites); // moss and algae on what has stood a while
+    this.burning = new Map(); // where the fires of a hurt building are, for its ruin
     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
     this.men = new TowerMen(sprites); // the archers on the watchtowers
     this.apart = new Apart(); this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
@@ -586,9 +587,9 @@ export class Renderer {
     }
     if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
       const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = e.def.line ? 1 /* one tile of wall */ : hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
-      const spots = this.sprites.fires(e, e.def.line ? 0 : e.id, hurt < 0.33 ? 2 : 1); // in the holes it has
+      const spots = this.sprites.fires(e, e.def.line ? 0 : e.id) || []; if (hurt < 0.55 && !e.def.line) this.burning.set(e.x + ',' + e.y, { spots, n }); // its ruin burns on at the same places
       for (let k = 0; k < n; k++) {
-        const s = e.id * 7 + k * 3, at = spots && spots[k % spots.length], far = k < (spots || []).length ? 0 : 9, pen = e.type === 'elephantpen' || e.type === 'stable', x = at ? e.sx + at[0] + Math.sin(s * 2.4) * far : e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = at ? e.sy + at[1] + 3 + Math.sin(s * 1.7) * far * 0.6 : e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1) * (e.def.line ? 0.5 : 1);
+        const s = e.id * 7 + k * 3, at = spots[k], pen = e.type === 'elephantpen' || e.type === 'stable', x = at ? e.sx + at[0] : e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = at ? e.sy + at[1] + 3 : e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1) * (e.def.line ? 0.5 : 1);
         smoke(ctx, x, y - 8, big * (1 + 0.3 * (this.weather?.rain || 0)), t, s, hurt < 0.5 ? 1 : 0.65); // a fire in the rain smokes more
         if (hurt < 0.55) fire(ctx, x, y, big, t, s);
       }
@@ -631,9 +632,9 @@ export class Renderer {
 
   // The heap burns out, then only smoulders.
   drawEmbers(ctx, r) {
-    const t = performance.now() / 1000, n = 1 + r.size;
+    const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0);
     for (let k = 0; k < n; k++) {
-      const s = r.look * 5 + k * 3, long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
+      const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? at[0] : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
       if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
       if (left > 0) fire(ctx, x, y, (0.35 + 0.65 * left) * (r.type === 'farm' ? 0.55 : 1), t, s);
     }

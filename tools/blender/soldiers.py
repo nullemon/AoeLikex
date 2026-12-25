@@ -26,11 +26,11 @@ import pixel_art as X, people as pe, gunpowder as gu, moves_foot as mf
 from core import *
 from people import edged, on, beads, dyed, ringpts, C, CRM, GLD, MAD, P, NW, ND, STAND
 
-GEAR = pe.GEAR; COTTON, NIGHT, CRIMSON, TIGER = '#f1ead8', '#27345c', '#a3201f', '#5b3a78'
+GEAR = pe.GEAR; COTTON, NIGHT, PEACOCK, TIGER = '#f1ead8', '#27345c', '#1c5f68', '#5b3a78'
 GEAR['longbowman'] = dict(skin='#8a5230', torso='tunic', coat=edged(COTTON, (.010, '#3a5a8c')), skirt=COTTON, sleeve=edged(COTTON, (.010, '#3a5a8c')), dhoti=COTTON, nopleat=True, hem=.275, beard='full', tache='droop', hat='pagri', plain=True, cloth='#f4efe2', trim=TEAM,
                           shins='boot', boot=('#efe9da', '#b9a988', COTTON), shawl=True, quiver=True, baldric=True)
 GEAR['pattabaz'] = dict(skin='#94582f', torso='tunic', coat=edged(NIGHT, (.012, GLD)), skirt=edged(NIGHT, (.012, GLD)), sleeve=NIGHT, dhoti=edged('#f3ead2', (.014, MAD)), nopleat=True, hem=.175, beard=None, tache='up', hat='pagri', cloth='#e88a1c', trim=GLD, shins=None, barefoot=False, torque=True)
-GEAR['khandait'] = dict(skin='#a86538', torso='quilt', coat=(CRIMSON, '#e0a02c', CRM), edge=GLD, sleeve=CRIMSON, long=CRIMSON, dhoti=CRIMSON, nopleat=True, hem=.268, beard='full', tache='up', hat='pagri', cloth='#f0b429', trim=CRIMSON, shins='boot', boot=('#7a2a18', GLD, '#f6ead0'), baldric=True)
+GEAR['khandait'] = dict(skin='#a86538', torso='quilt', coat=(PEACOCK, '#e0a02c', CRM), edge=GLD, sleeve=PEACOCK, long=PEACOCK, dhoti=PEACOCK, nopleat=True, hem=.268, beard='full', tache='up', hat='pagri', cloth='#f0b429', trim='#a3201f', shins='boot', boot=('#7a2a18', GLD, '#f6ead0'), baldric=True)
 
 
 def babri(u, d):
@@ -234,7 +234,7 @@ def dress(J, role, sp, pel, hd):
             for z, r in ((.0, .0375), (-.080, .0360), (-.160, .0268)): tube(ringpts(r, r - .001, z, n=14), .0048, gold, el, closed=True, seg=5)
         for a0 in (-34, 34, 146, 214):      # four plates over breast and back
             n, m = 8, 5; w = n + 1; v = [on(a0 - 27 + 54 * i / n, .055 + .145 * j / m, .034) for j in range(m + 1) for i in range(w)]; mesh(v, [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(m) for i in range(n)], st, sp); e = [v[i] for i in range(w)] + [v[j * w + n] for j in range(1, m + 1)] + [v[m * w + i] for i in range(n - 1, -1, -1)] + [v[j * w] for j in range(m - 1, 0, -1)]; tube(e, .0068, gold, sp, closed=True, seg=5); ball(.014, gold, sp, on(a0, .128, .038), seg=8)
-        J['after'] = lambda J, p, *a: ma.skirt(J, p, *a, look=lambda u, q: C(CRIMSON), cut=.86, hem=GLD, band='#f0b429')
+        J['after'] = lambda J, p, *a: ma.skirt(J, p, *a, look=lambda u, q: C(PEACOCK), cut=.86, hem=GLD, band='#f0b429')
     if role == 'rocketman':
         g = joint(sp, (-.100, -.020, .100)); g.rotation_euler = (R(-24), 0, 0); loft([(-.17, .040, .056), (.06, .046, .064)], mat('#7a4a26', .8), g, sub=2, seg=18); tube(ringpts(.047, .065, .055, n=20), .0085, mat(TEAM, .8), g, closed=True, seg=6)
         for k, (x, y) in enumerate(((.012, -.034), (-.014, 0), (.012, .034))):

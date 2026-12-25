@@ -4,7 +4,7 @@ import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
 import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
 import { openSheet, LEAN } from './sheets.js';
-import { freshJson, freshImage, fresh } from './fresh.js';
+import { freshJson, freshImage, fresh, stamped } from './fresh.js';
 
 const BASE = 'assets/sprites/';
 const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
@@ -25,7 +25,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 4.8, ghuridlancer: 3.9, prithviraj: 4.8, savar: 3.9, cannon: 10.05, supplycart: 9.8 };
+const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 4.8, alexander: 3.9, ashoka: 4.8, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 4.8, ghuridlancer: 3.9, prithviraj: 4.8, savar: 3.9, cannon: 10.05, supplycart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -41,6 +41,7 @@ const CROPS = {
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
+const BUSTS = new Set(['ashoka', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides']);
 export class Sprites {
   constructor() {
     this.man = null;
@@ -379,10 +380,15 @@ export class Sprites {
       const x = i - dx, y = j - dy; to[(j + pad) * W + i + pad] = x >= 0 && y >= 0 && x < f[2] && y < f[3] ? all[y * f[2] + x] : 0;
     }
   }
-  // Where flames belong on a hurt building, in map pixels from its foot; null when nothing is known.
-  fires(e, variant, bad) {
-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
-    return (m && m.fires && m.fires[bad - 1]) || null;
+  // Where flames belong on a hurt building, in map pixels from its foot: always the same places in the same order, so that a fire that has
+  // caught stays where it is and new ones only join it. First the holes of the battered building, then those of the broken one, then beside them.
+  fires(e, variant) {
+    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), name = looks[variant % looks.length], m = (this.man.hurts || {})[name]; if (!m || !m.fires) return null;
+    this.flames ||= new Map(); let list = this.flames.get(name); if (list) return list;
+    list = []; const add = (x, y) => { if (list.length < 5 && list.every((p) => Math.hypot(p[0] - x, (p[1] - y) * 0.8) > 17)) list.push([x, y]); };
+    for (const stage of m.fires) for (const [x, y] of stage || []) add(x, y);
+    const first = list.length; for (let r = 1; r < 3; r++) for (let k = 0; k < first; k++) for (const s of [1, -1]) { const [x, y] = list[k]; add(x + s * 21 * r * (x > 0 ? -1 : 1), y + 9 * r); }
+    this.flames.set(name, list); return list;
   }
   // Pictures of the building site (tools/blender/rise.py): those of the ages now reached are at hand, and of one that is about to begin.
   siteSheets(age) {
@@ -445,6 +451,7 @@ export class Sprites {
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
   beast() { return null; }
   icon(kind, type, owner = 0, age = this.ages[owner] || 1, wide = '') {
+    if (type === 'sangascars') type = 'sanga'; if (kind === 'unit' && BUSTS.has(type)) return stamped('assets/busts/' + type + '.png'); // the leaders have a portrait of their own (tools/blender/busts.py)
     const key = kind + type + owner + (kind === 'building' ? 'a' + age : '') + wide;
     if (this.icons.has(key)) return this.icons.get(key);
     const S = wide ? 272 : 120, T = wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long

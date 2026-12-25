@@ -101,7 +101,7 @@ def settle(rgb, s, sh, lying, bay=0, grey=0, dark=0):
     return np.clip(out, 0, 255), solid, np.where(near > .3, 1 + near, np.maximum(sh, near))
 
 
-RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); GREY = ('rajput', 'chariot'); DARK = ('ghuridlancer', 'savar'); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
+RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); GREY = ('rajput', 'chariot'); DARK = ('ghuridlancer', 'savar', 'alexander'); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
 
 
 COTTON = ('villager',)      # whose turban is of undyed cotton, so that nobody takes them for soldiers; sash and shoulder cloth keep the owner's colour

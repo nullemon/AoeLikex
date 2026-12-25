@@ -16,6 +16,7 @@ const SOLID = new Set(['well', 'cart', 'pillar']); // the sights of js/flora.js 
 const TREES = [0, 4, 1, 5, 2, 0, 4, 1, 5, 2, 3];
 
 export class Game {
+  static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
   static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
   constructor({ seed = 1, difficulty = 'standard', mission = null, saved = null, age = 1, size = MAP_SIZE, herds = true, place = (saved && saved.place) || null } = {}) { // place: the region of an open match (js/regions.js); null: the invented land
     this.beset = new Map(); // how many are upon each man, sword in hand (open matches only)
@@ -1016,7 +1017,7 @@ export class Game {
       p.done = true; const src = this.byId.get(p.srcId);
       if (t && !t.dead) this.damage(p.def, p.owner, src, t);
       if (p.def.splash) this.forUnitsNear(p.tx, p.ty, p.def.splash + 1, (v) => { // a cannon ball ploughs on through whoever stands close
-        if (v !== t && !v.dead && v.owner !== p.owner && Math.hypot(v.x - p.tx, v.y - p.ty) <= p.def.splash) this.damage(p.def, p.owner, src, v, 0.5);
+        if (v !== t && !v.dead && v.owner !== p.owner && Math.hypot(v.x - p.tx, v.y - p.ty) <= p.def.splash * Game.wide) this.damage(p.def, p.owner, src, v, 0.5);
       });
     }
     if (this.projectiles.some((p) => p.done)) this.projectiles = this.projectiles.filter((p) => !p.done);
@@ -1026,7 +1027,7 @@ export class Game {
     this.events.push({ type: 'hit', x: t.x, y: t.y, id: t.id, from: u.id, sx: u.x, sy: u.y, flesh: t.kind === 'unit', heavy: u.def.cls === 'elephant' });
     if (u.def.splash) {
       this.forUnitsNear(t.x, t.y, u.def.splash + 1, (v) => {
-        if (v !== t && !v.dead && v.owner !== u.owner && Math.hypot(v.x - t.x, v.y - t.y) <= u.def.splash) {
+        if (v !== t && !v.dead && v.owner !== u.owner && Math.hypot(v.x - t.x, v.y - t.y) <= u.def.splash * Game.wide) {
           this.damage(u.def, u.owner, u, v, 0.5);
         }
       });
