@@ -201,7 +201,7 @@
     ],
     "Sikandra"
    ],
-   "width": 5
+   "width": 6.5
   },
   {
    "line": [
@@ -214,7 +214,7 @@
      77.235
     ]
    ],
-   "width": 5
+   "width": 6.5
   },
   {
    "line": [
@@ -263,7 +263,7 @@
      77.229
     ]
    ],
-   "width": 2.4
+   "width": 3.1
   }
  ],
  "river": [
@@ -315,7 +315,7 @@
      77.308
     ]
    ],
-   "width": 2.4,
+   "width": 3.1,
    "bed": "dry",
    "bank": 1.2
   }
@@ -327,7 +327,7 @@
     "AgraRoad",
     "Bayana"
    ],
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "north",
@@ -335,7 +335,7 @@
     "NorthRoad",
     "Bayana"
    ],
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "town",
@@ -360,7 +360,7 @@
     ],
     "WestRoad"
    ],
-   "clear": 4
+   "clear": 4.6
   },
   {
    "name": "Hindaun",
@@ -372,7 +372,7 @@
     ],
     "HindaunRoad"
    ],
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "east gate",
@@ -387,7 +387,7 @@
      77.251
     ]
    ],
-   "clear": 4
+   "clear": 4.6
   },
   {
    "name": "south",
@@ -396,7 +396,7 @@
     "Hasan",
     "SouthRoad"
    ],
-   "clear": 3
+   "clear": 3.4
   }
  ],
  "town": [
@@ -446,23 +446,23 @@
   },
   {
    "at": "Sikandra",
-   "r": 4.5
+   "r": 5.8
   },
   {
    "at": "Bayana",
-   "r": 6.5
+   "r": 8.4
   },
   {
    "at": "Sanga",
-   "r": 5
+   "r": 6.5
   },
   {
    "at": "Hasan",
-   "r": 4
+   "r": 5.2
   },
   {
    "at": "Marwar",
-   "r": 3
+   "r": 3.9
   }
  ],
  "starts": [
@@ -581,7 +581,7 @@
      77.26
     ]
    ],
-   "width": 4
+   "width": 5.2
   }
  ],
  "field": [
@@ -590,21 +590,26 @@
     26.887,
     77.285
    ],
-   "r": 4
+   "r": 5.2
   },
   {
    "at": [
     26.87,
     77.262
    ],
-   "r": 3.5
+   "r": 4.5
   },
   {
    "at": [
     26.865,
     77.285
    ],
-   "r": 4
+   "r": 5.2
   }
- ]
+ ],
+ "size": [
+  78,
+  90
+ ],
+ "pocket": 418
 }

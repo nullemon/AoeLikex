@@ -13,7 +13,7 @@
  "slope": 4,
  "smooth": 20,
  "narrow": 2,
- "pocket": 200,
+ "pocket": 334,
  "woods": "hills",
  "soil": [
   1.18,
@@ -342,11 +342,11 @@
      77.9012
     ]
    ],
-   "width": 2.2
+   "width": 2.8
   },
   {
    "at": "Camp1",
-   "r": 4
+   "r": 5.2
   }
  ],
  "river": [
@@ -382,7 +382,7 @@
      77.936
     ]
    ],
-   "width": 5,
+   "width": 6.5,
    "bank": 2,
    "ford": [
     [
@@ -394,7 +394,7 @@
      77.92
     ]
    ],
-   "fordwide": 8
+   "fordwide": 10.3
   }
  ],
  "road": [
@@ -417,7 +417,7 @@
     ],
     "Gate"
    ],
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "ford",
@@ -437,7 +437,7 @@
     "Ford",
     "GwaliorRoad"
    ],
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "Bari",
@@ -445,7 +445,7 @@
     "Dholpur",
     "BariRoad"
    ],
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "Bayana",
@@ -457,7 +457,7 @@
     ],
     "BayanaRoad"
    ],
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "ravine",
@@ -473,7 +473,7 @@
     ]
    ],
    "follow": "easy",
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "east",
@@ -489,7 +489,7 @@
     "Camp3",
     "Camp2"
    ],
-   "clear": 3
+   "clear": 3.4
   },
   {
    "name": "ravine 2",
@@ -502,7 +502,7 @@
     "Ford"
    ],
    "follow": "easy",
-   "clear": 3
+   "clear": 3.4
   }
  ],
  "town": [
@@ -536,23 +536,23 @@
   },
   {
    "at": "Dholpur",
-   "r": 6
+   "r": 7.8
   },
   {
    "at": "Sanga",
-   "r": 5
+   "r": 6.5
   },
   {
    "at": "Camp1",
-   "r": 5
+   "r": 6.5
   },
   {
    "at": "Camp2",
-   "r": 5
+   "r": 6.5
   },
   {
    "at": "Camp3",
-   "r": 5
+   "r": 6.5
   }
  ],
  "field": [
@@ -561,18 +561,22 @@
     26.698,
     77.915
    ],
-   "r": 5
+   "r": 6.5
   },
   {
    "at": [
     26.688,
     77.908
    ],
-   "r": 4
+   "r": 5.2
   }
  ],
  "starts": [
   "Sanga",
   "Camp2"
+ ],
+ "size": [
+  78,
+  90
  ]
 }

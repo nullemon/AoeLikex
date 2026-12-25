@@ -12,7 +12,7 @@
  "steep": 12,
  "slope": 7,
  "above": 45,
- "pocket": 300,
+ "pocket": 501,
  "woods": "hills",
  "soil": [
   1.1,
@@ -84,7 +84,7 @@
     "To the fort"
    ],
    "follow": "easy",
-   "clear": 6
+   "clear": 6.9
   },
   {
    "name": "over the south height",
@@ -100,7 +100,7 @@
     ],
     "Hill path"
    ],
-   "clear": 3.4
+   "clear": 3.9
   },
   {
    "name": "over the north height",
@@ -120,7 +120,7 @@
      76.5115
     ]
    ],
-   "clear": 3.4
+   "clear": 3.9
   }
  ],
  "starts": [
@@ -130,15 +130,15 @@
  "open": [
   {
    "at": "South height",
-   "r": 3.5
+   "r": 4.5
   },
   {
    "at": "North height",
-   "r": 3.5
+   "r": 4.5
   },
   {
    "at": "Pass",
-   "r": 5
+   "r": 6.5
   }
  ],
  "field": [
@@ -186,7 +186,7 @@
  "town": [
   {
    "at": "Delhi camp",
-   "r": 8
+   "r": 10.3
   }
  ],
  "forest": [
@@ -199,7 +199,7 @@
     ],
     "To the fort"
    ],
-   "width": 8
+   "width": 10.3
   },
   {
    "line": [
@@ -212,7 +212,11 @@
      76.53
     ]
    ],
-   "width": 8
+   "width": 10.3
   }
+ ],
+ "size": [
+  78,
+  90
  ]
 }

@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/stone.json`. Sketch plan with north, scale and tile numbers: [stone.jpg](stone.jpg) (left: the measured ground; right: the land of the game).
 
-North is up on the screen. One tile is about 53 m. The rock, its buildings, sources and doubts are described in [ranthambore.md](ranthambore.md); here is only what is different.
+North is up on the screen. One tile is about 41 m. The rock, its buildings, sources and doubts are described in [ranthambore.md](ranthambore.md); here is only what is different.
 
 ## Sources
 As in [ranthambore.md](ranthambore.md). For this chapter above all Barani in Elliot and Dowson, volume 3, page 172, Sharma, page 129, and Kirtane’s summary of the poem, pages 37 to 39.
@@ -10,24 +10,24 @@ As in [ranthambore.md](ranthambore.md). For this chapter above all Barani in Ell
 ## Coordinates and tiles
 | Mark | Lat, lon | Tile | How we know |
 |---|---|---|---|
-| Gate | 26.0229, 76.4560 | 31, 31 | the long north-east wall; upper gate on the open map |
-| Hall | 26.0205, 76.4548 | 33, 36 | “Hammir’s palace” on the open map; the game’s hall stands here |
-| Outer gate | 26.0236, 76.4563 | 30, 30 | lowest gate (Naulakha) on the open map |
-| Pillars | 26.0219, 76.4543 | 30, 35 | 32-pillared hall (Battis Khamba), open map |
-| Badal Mahal | 26.0239, 76.4536 | 26, 33 | open map; a later building, see below |
-| Court | 26.0246, 76.4498 | 20, 37 | “Hammir Kachahari”, open map |
-| Rani tank | 26.0230, 76.4537 | 28, 34 | open map |
-| Padmala | 26.0193, 76.4538 | 33, 39 | the tank called Padmavati Talab on the open map; “Padmala” behind the palace in descriptions |
-| Third tank | 26.0176, 76.4569 | 40, 38 | nameless tank, open map |
-| South tank | 26.0137, 76.4608 | 51, 38 | nameless tank, open map |
-| Ganesh temple | 26.0176, 76.4547 | 37, 41 | open map: really 26.0176, 76.4531, on the very rim; drawn about 100 m farther inside |
-| Bend | 26.0225, 76.4586 | 35, 28 | last turn of the path below the gate; drawn wider than it is |
-| Ulugh Khan | 26.0243, 76.4634 | 39, 19 | guessed: the open slope by the lakes |
-| Nusrat Khan | 26.0312, 76.4422 | 0, 37 | guessed: the meeting of the valleys in the north-west |
-| Dead tree | 26.0142, 76.4547 | 42, 46 | ours |
-| Mound | 26.0221, 76.4481 | 22, 43 | guessed: a mound is told of, not its place |
-| To Jhain | 25.9975, 76.4514 | 62, 75 | direction of Chhan, about 12 km farther south-south-east |
-| North road | 26.0365, 76.4378 | -13, 35 | measured valley; today’s road comes this way |
+| Gate | 26.0229, 76.4560 | 48, 49 | the long north-east wall; upper gate on the open map |
+| Hall | 26.0205, 76.4548 | 51, 55 | “Hammir’s palace” on the open map; the game’s hall stands here |
+| Outer gate | 26.0236, 76.4563 | 48, 47 | lowest gate (Naulakha) on the open map |
+| Pillars | 26.0219, 76.4543 | 47, 53 | 32-pillared hall (Battis Khamba), open map |
+| Badal Mahal | 26.0239, 76.4536 | 42, 51 | open map; a later building, see below |
+| Court | 26.0246, 76.4498 | 35, 56 | “Hammir Kachahari”, open map |
+| Rani tank | 26.0230, 76.4537 | 44, 52 | open map |
+| Padmala | 26.0193, 76.4538 | 52, 59 | the tank called Padmavati Talab on the open map; “Padmala” behind the palace in descriptions |
+| Third tank | 26.0176, 76.4569 | 60, 57 | nameless tank, open map |
+| South tank | 26.0137, 76.4608 | 74, 58 | nameless tank, open map |
+| Ganesh temple | 26.0176, 76.4547 | 56, 61 | open map: really 26.0176, 76.4531, on the very rim; drawn about 100 m farther inside |
+| Bend | 26.0225, 76.4586 | 54, 45 | last turn of the path below the gate; drawn wider than it is |
+| Ulugh Khan | 26.0243, 76.4634 | 59, 33 | guessed: the open slope by the lakes |
+| Nusrat Khan | 26.0312, 76.4422 | 9, 57 | guessed: the meeting of the valleys in the north-west |
+| Dead tree | 26.0142, 76.4547 | 63, 67 | ours |
+| Mound | 26.0221, 76.4481 | 36, 64 | guessed: a mound is told of, not its place |
+| To Jhain | 25.9975, 76.4514 | 89, 105 | direction of Chhan, about 12 km farther south-south-east |
+| North road | 26.0365, 76.4378 | -9, 54 | measured valley; today’s road comes this way |
 
 ## Real
 The rock, the lake, the gorge with its floor 30 to 50 m below the rims, the open slope in the north-east where a large army can camp, the valleys that meet in the north-west, the way back to Jhain in the south.
@@ -43,6 +43,9 @@ As in 1291. The floor of the gorge is made about 3 tiles wide; in truth it is a 
 ## Where sources differ
 Firishta: Hammira came out and beat Ulugh Khan. The poem: the rains made Ulugh Khan draw back. The second would put Nusrat Khan’s death in summer, against the dates of the others.
 
+## In the game
+The fort as in ranthambore.md, here with 18 houses, five towers and three stone throwers: behind the gate, at the south-west wall (it reaches the mound) and at the south wall (it reaches the dead tree). The mound lies at tile 32, 62, against the outer corner of the wall, not at 36, 64: there the gorge would have been barred. It grows in three pictures. The gorge beside it stays about two tiles wide.
+
 ## Left out
 As in 1291. The hill of Ran is closed in this chapter.
 
@@ -52,30 +55,30 @@ Trees and rocks. Winter and early spring: bare trees, yellow grass, lakes low, s
 ## To build
 | What | Tile | How |
 |---|---|---|
-| Wall, corner by corner | 15, 35; 20, 35; 20, 33; 27, 33; 27, 31; 49, 31; 49, 34; 55, 34; 55, 42; 27, 42; 27, 40; 18, 40; 18, 38; 15, 38; back to the first | on the rim of the rock; low, thick, rubble and cut stone |
-| Upper gate | 31, 31, side north (of the grid: the wall that looks north-east) | the only way in |
-| Lower gates | 31, 30 and 34, 30 | two single gates across the path, without a wall between; Naulakha below, Hathi above |
-| Towers | beside the gate 29, 31 and 33, 31; every corner of the wall; western tower 24, 40 | round, half in the wall |
-| Hall and Hammira’s palace | 33, 36 | one hall, front to the north; court of 6 by 5 tiles |
-| 32-pillared hall | 30, 35 | an open stone pavilion, 2 by 2; the first look when one comes in |
-| Main street | 31, 32 to 30, 34 to 32, 36 | gate, pillars, palace; 2 tiles wide, stone steps |
-| Street to the west | 30, 35 to 25, 37 to 20, 37 | to the court |
-| Street to the south-east | 35, 35 to 41, 36 to 49, 37 | along the ridge |
-| Market | 27, 36 | stalls along the street to the west, 5 |
-| Granaries | 37, 38 | 2 long vaults behind the palace, filled from above |
-| Barracks | 36, 33 | 2, near the gate |
-| Horse yard | 39, 34 | 1 |
-| Smith and rope walk | 43, 34 | by the inside of the wall |
-| Hammir’s court | 20, 37 | pavilion on a platform, near the north-west point |
-| Houses, west quarter | 22, 38 to 26, 38 | 8, between these places |
-| Houses, middle quarter | 41, 40 to 46, 36 | 12, round the third tank |
-| Houses, south-east | 48, 40 to 53, 40 | 6, with gardens |
-| Tanks | 28, 34; 33, 39; 40, 38; 51, 38 | 4: Rani tank, Padmala, third tank, south tank; steps on one side |
-| Stone throwers of Hammira | 34, 33; 29, 40; 48, 40 | 3: over the gate, above the gorge in the west, above the dead tree; the last two reach the way of Nusrat Khan |
-| Camp of Ulugh Khan | 39, 19 | 14 tents, ditch and wooden fence |
-| Camp of Nusrat Khan | 0, 37 | 10 tents, his own a large one |
-| Nusrat Khan’s way | 0, 37; 13, 39; 22, 43; 32, 45; 42, 46 and back | the line “round” in the land file |
-| Mound | 22, 43 | earth, wood and bags, half as high as the wall |
+| Wall, corner by corner | 28, 54; 34, 54; 34, 51; 43, 51; 43, 49; 72, 49; 72, 52; 80, 52; 80, 63; 43, 63; 43, 60; 32, 60; 32, 58; 28, 58; back to the first | on the rim of the rock; low, thick, rubble and cut stone |
+| Upper gate | 49, 49, side north (of the grid: the wall that looks north-east) | the only way in |
+| Lower gates | 49, 47 and 52, 47 | two single gates across the path, without a wall between; Naulakha below, Hathi above |
+| Towers | beside the gate 46, 49 and 51, 49; every corner of the wall; western tower 39, 60 | round, half in the wall |
+| Hall and Hammira’s palace | 51, 55 | one hall, front to the north; court of 6 by 5 tiles |
+| 32-pillared hall | 47, 54 | an open stone pavilion, 2 by 2; the first look when one comes in |
+| Main street | 49, 50 to 47, 52 to 50, 55 | gate, pillars, palace; 4 tiles wide, stone steps |
+| Street to the west | 47, 54 to 41, 56 to 34, 56 | to the court |
+| Street to the south-east | 54, 54 to 61, 55 to 72, 56 | along the ridge |
+| Market | 43, 55 | stalls along the street to the west, 5 |
+| Granaries | 56, 58 | 2 long vaults behind the palace, filled from above |
+| Barracks | 55, 51 | 2, near the gate |
+| Horse yard | 59, 52 | 1 |
+| Smith and rope walk | 64, 52 | by the inside of the wall |
+| Hammir’s court | 34, 56 | pavilion on a platform, near the north-west point |
+| Houses, west quarter | 37, 58 to 42, 58 | 8, between these places |
+| Houses, middle quarter | 61, 60 to 68, 55 | 12, round the third tank |
+| Houses, south-east | 71, 60 to 77, 60 | 6, with gardens |
+| Tanks | 45, 52; 51, 59; 60, 58; 74, 58 | 4: Rani tank, Padmala, third tank, south tank; steps on one side |
+| Stone throwers of Hammira | 52, 51; 46, 60; 71, 60 | 3: over the gate, above the gorge in the west, above the dead tree; the last two reach the way of Nusrat Khan |
+| Camp of Ulugh Khan | 59, 33 | 14 tents, ditch and wooden fence |
+| Camp of Nusrat Khan | 8, 56 | 10 tents, his own a large one |
+| Nusrat Khan’s way | 8, 56; 25, 59; 37, 64; 50, 67; 63, 68 and back | the line “round” in the land file |
+| Mound | 36, 64 | earth, wood and bags, half as high as the wall |
 
 ## What may be fought over, and what not
 - **May:** wall, gates, towers, stone throwers, camps, mound or ramp, granaries, barracks, the hall as the seat of the king.

@@ -13,7 +13,7 @@ for (const name of names) {
   let far = 0; for (let x = -20; x < 90; x += 7) for (let y = -20; y < 90; y += 7) { const [la, lo] = land.where(x, y), [p, q] = land.at(la, lo); far = Math.max(far, Math.hypot(p - x, q - y)); } check(far < 0.01, `tiles to degrees and back (${far.toFixed(4)})`);
   for (const [k, p] of Object.entries(land.marks)) console.log(`        ${k}: ${p}, ${land.kind(...p)}, ${land.height(...p).toFixed(0)} m`);
   let ground = 0, reach = 0, first = -1; const seen = new Uint8Array(N * N), go = [];
-  for (let k = 0; k < N * N; k++) if (!m.out[k] && !m.steep[k] && m.terrain[k] !== 2) { ground++; if (first < 0 && !m.block[k] && Math.abs(k % N - N / 2) < 20) first = k; }
+  for (let k = 0; k < N * N; k++) if (!m.out[k] && !m.steep[k] && m.terrain[k] !== 2) { ground++; if (first < 0 && !m.block[k] && Math.abs(k % N - N / 2) < 20 && !m.block[k + 1] && [1, 2, 3, 4, 5, 6].every((d) => m.passable(k % N, Math.floor(k / N) + d) && m.passable(k % N + d, Math.floor(k / N)))) first = k; } // a place with room around it
   go.push(first); seen[first] = 1; for (const k of go) { reach++; for (const d of [1, -1, N, -N]) if (!seen[k + d] && m.passable((k + d) % N, Math.floor((k + d) / N))) { seen[k + d] = 1; go.push(k + d); } }
   let free = 0; for (let k = 0; k < N * N; k++) if (m.passable(k % N, Math.floor(k / N))) free++;
   const lost = []; const mark = Uint8Array.from(seen); for (let k = 0; k < N * N; k++) if (!mark[k] && m.passable(k % N, Math.floor(k / N))) { const q = [k]; mark[k] = 1; for (const c of q) for (const d of [1, -1, N, -N]) if (!mark[c + d] && m.passable((c + d) % N, Math.floor((c + d) / N))) { mark[c + d] = 1; q.push(c + d); } if (q.length > 5) lost.push(`${q.length} at ${k % N - O}, ${Math.floor(k / N) - O}`); }
