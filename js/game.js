@@ -583,7 +583,7 @@ export class Game {
     this.separate();
     this.updateProjectiles(dt);
     for (const c of this.corpses) c.t += dt;
-    while (this.corpses.length && (this.corpses[0].t > 36 || this.corpses.length > 120)) this.corpses.shift();
+    while (this.corpses.length && (this.corpses[0].t > 60 || this.corpses.length > 120)) this.corpses.shift();
     for (const r of this.ruins) r.t += dt;
     if (this.ruins.length && this.ruins[0].t > 50) this.ruins.shift();
     if (this.ents.some((e) => e.dead || e.housed)) { // housed: he has gone in
@@ -1149,7 +1149,7 @@ export class Game {
       this.stand(e, false); if (e.guests) this.cmdOut(e);
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
       this.recomputePopCap(e.owner);
-      if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.id, age: this.players[e.owner].age, t: 0 });
+      if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.id, age: e.style || this.players[e.owner].age, t: 0 });
       if (e.type !== 'farm') this.events.push({ type: 'collapse', x: e.x, y: e.y, owner: e.owner, size: e.w ? 2 : e.size });
     } else {
       this.stand(e, false);

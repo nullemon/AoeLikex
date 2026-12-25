@@ -21,6 +21,7 @@ import { Around } from './around.js';
 import { Weather } from './weather.js';
 import { Story } from './story.js';
 import { titleScene } from './title.js';
+import { Intro } from './intro.js';
 import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle } from './chapters.js';
 import { freeze, thaw, storeAuto, forgetMatch, aside, newest, outdated, look, SLOTS } from './save.js';
@@ -398,6 +399,9 @@ const sky = $('btn-weather'), showSky = () => { sky.textContent = app.weather.of
 sky.addEventListener('click', () => { app.weather.set(app.weather.off); showSky(); });
 showSky();
 
+// the opening film; window.FILM at the top of index.html switches it on
+if (window.FILM) { app.intro = new Intro(app); $('btn-intro').hidden = false; $('btn-intro').addEventListener('click', () => app.intro.play()); }
+
 chooser(app);
 document.querySelector('[data-play=""]').addEventListener('click', tale);
 app.sprites.load((p) => { $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
@@ -412,3 +416,4 @@ app.sprites.load((p) => { $('load-bar').style.width = Math.round(p * 100) + '%';
 });
 
 window.app = app; // handy for debugging from the console
+if (window.FILM) app.intro.first();
