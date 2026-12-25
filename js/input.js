@@ -215,7 +215,7 @@ export class Input {
   }
 
   click(ent) {
-    const now = e.timeStamp;
+    const now = performance.now();
     if (!ent) { if (!this.shift) this.setSelection([]); return; }
     if (this.shift && ent.kind === 'unit' && this.view.selected.has(ent.id)) { this.view.selected.delete(ent.id); this.app.ui.dirty = true; return; } // Shift takes one out again
     if (ent.owner === 0 && this.lastTap.type === ent.type && now - this.lastTap.t < 350) { this.selectSameType(ent); return; }
