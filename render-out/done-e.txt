@@ -74,3 +74,4 @@ mkdir -p render-out/story8 && ONLY=dust1 W=1800 SAMPLES=48 RES=84 THREADS=4 pyth
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 actor:pratap:0-3
 mkdir -p render-out/story8 && ONLY=plain W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 boards
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 actor:home2:0-3
+mkdir -p render-out/story8 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_4 boards
