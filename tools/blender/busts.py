@@ -379,6 +379,7 @@ CAST.update(
     bhamashah=who('turban', 'soft', 'none', '#b57c50', 52, '#ddd0ae', 'dots', '#b9822a', None, red='#d98a1e', grey='grey', curl=.0, parts=(one,)),
     mansingh=who('flat', 'young', 'none', '#b97f52', 25, '#2f6b4a', red='#e4d8bc', mail=True, curl=.7, parts=(one, does(plumes, 'ink', ((4., 0, 9.),), high=8., wide=1.6), rings)),
     mujahidbeg=who('helm', 'steppe', 'point', '#c89668', 36, STEELS[0], 'plates', STEELS[1], None, red='#22406b', curl=.0),
+    surjanhada=who('turban', 'soft', 'none', '#b07a4c', 44, '#1c6470', red='#8a1f3a', curl=1.0, tache=1.0, parts=(does(torque, .7), pearls, rings)),      # Bundi, holder of Ranthambore until 1569; no likeness of his time known to us
     jaimal=who('turban', 'proud', 'full', '#b57c4c', 60, '#e4d8bc', red='#f0a020', mail=True, grey='grey', parts=(tr, rings)),
     patta=who('helm', 'young', 'none', '#bd8152', 18, '#e8861c', red='#e8861c', mail=True, curl=.1, tache=.18, beard=.1, parts=(tr, rings)),
     jagannath=who('flat', 'hard', 'none', '#b57c4c', 34, '#7a1a1e', red='#a5281a', mail=True, curl=.9, parts=(one, rings)),
@@ -488,6 +489,7 @@ for k_, v_ in dict(
         jaja=dict(hat_=hg('ring', w=1.03, roll=-5), hair_='#a89a8a', tall=1.08, thick=.92, look='heavy', brows=GREY_), ratipala=dict(hat_=hg('pagh', h=.80, w=1.06, roll=-9), wide=1.02, cheek=1.2, nose=1.10, hook=.8, turn=19, tall=.98, thick=1.02, look='narrow', brows=BLACK),
         ranamalla=dict(hat_=hg('pagh', h=1.06), tall=.97, thick=1.09, look='heavy', brows=BLACK), govindrai=dict(hat_=hg('cone', h=1.0), hat='helm', wide=1.02, jaw=1.1, beard=.9, long=.4, tache=1.2, curl=.9, tall=1.03, thick=1.02, turn=20, look='open', brows=BLACK, drop_=('gold_leaves', 'gold_band', 'gem_a', 'gem_b')),
         # Mewar and its friends
+        surjanhada=dict(hat_=hg('pagh', h=.98, w=1.0, roll=5), wide=1.0, jaw=1.04, chin=1.05, cheek=1.05, nose=1.06, hook=.45, brow=1.05, beard=0., full=0., tache=1.05, tall=1.03, thick=1.0, turn=13, look='heavy', brows=BLACK),
         ajja=dict(hat_=hg('fluted', h=.9), hat='helm', tall=1.09, thick=.91, look='heavy', brows=GREY_), medini=dict(hat_=hg('pagh', h=.92, w=1.05, roll=9), tall=1.0, thick=1.08, look='deep', brows=BLACK), amarsingh=dict(hat_=hg('pagh', h=1.05, roll=-8), wide=.92, jaw=.80, nose=1.02, hook=.5, beard=0., tache=.45, tall=1.03, thick=.92, turn=20, look='open'),
         bhamashah=dict(hat_=hg('maratha', h=1.05, w=.92), tall=.94, thick=1.12, look='heavy', brows=GREY_), ramshah=dict(hat_=hg('pagh', h=.9, w=1.02), tall=1.10, thick=.92, turn=6, look='heavy', brows=WHITE_), jhala=dict(hat_=hg('pagh', h=.94, w=.98, roll=-6), tall=.98, thick=1.06, look='deep', brows=GREY_),
         # the Marathas

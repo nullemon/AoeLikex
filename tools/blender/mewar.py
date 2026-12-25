@@ -29,7 +29,7 @@ from people import edged, on, beads, dyed, ringpts, weave, C, CRM, GLD, MAD, SAF
 SIZES = {'sanga': .78, 'sangascars': .78, 'babur': .75, 'mahmudkhalji': .76, 'ibrahimlodi': .76, 'hasankhan': .77, 'ajja': .77, 'lodihorse': .75}
 KIN = dict(sanga='rajput', sangascars='rajput', ibrahimlodi='rajput', hasankhan='rajput', babur='ghuridarcher', mahmudkhalji='savar', ajja='rajput', lodihorse='ghuridlancer')      # whose movements they share
 COATS = dict(sanga=horse.WHITE, sangascars=horse.WHITE, babur='#7c4a2a', mahmudkhalji='#2b2422', ibrahimlodi='#6b4022', hasankhan='#4a2a1a', ajja='#7e3416', lodihorse='#5d3a22')
-DYES = dict(malwahorse=(350, .80, .85), gujarathorse=(38, .85, 1.15), mewatihorse=(105, .42, .80))      # hue, strength, light of the coat
+DYES = dict(malwahorse=(285, .42, .72), gujarathorse=(38, .85, 1.15), mewatihorse=(105, .42, .80))      # hue, strength, light of the coat; none of them red: that is the player's colour
 
 
 def steppe_cloth(field, rim):
