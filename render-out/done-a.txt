@@ -103,3 +103,4 @@ mkdir -p render-out/beasts/draft/cock && SAMPLES=8 DIRS=1,0,7,3 python3 tools/bl
 mkdir -p render-out/beasts/draft/parakeet && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/parakeet parakeet
 CAST=/tmp/introflag0 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 0-5
 mkdir -p render-out/beasts/draft/goat_b && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_b goat_b
+mkdir -p render-out/beasts/draft/sheep_b && SAMPLES=8 DIRS=1,0 ANIM=stand,walk FR=0,4 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_b sheep_b
