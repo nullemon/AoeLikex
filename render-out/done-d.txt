@@ -139,3 +139,4 @@ mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees sal
 TILE=3x2:2 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:1
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 48-55
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 88-95
