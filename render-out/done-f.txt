@@ -32,3 +32,4 @@ mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplyca
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villager:0
 mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:7
 mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:5
+mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:2
