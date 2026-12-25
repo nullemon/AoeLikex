@@ -176,3 +176,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:5
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb24 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 24-29
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:1
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die hind:0
