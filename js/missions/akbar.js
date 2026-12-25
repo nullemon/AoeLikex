@@ -8,6 +8,8 @@ import plain from '../lands/ahmednagar.js';
 import { RIM, within } from './chandbibi.js';
 import ran from '../lands/lastgate.js';
 import { FORT4 } from './hammir.js';
+import field from '../lands/panipat1556.js';
+import sabar from '../lands/ahmedabad1573.js';
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, go, cheer, near } from './pratap_land.js';
 
@@ -24,7 +26,7 @@ const { marks: AT } = khamnor, MOUTH = spot(...AT.Mouth), HOME = spot(...AT.Bali
 export const PLAIN = spot(35, 16), FRONT = spot(35.5, 33), REAR = spot(29, 5), ROUGH = 25, over = (u) => { const x = u.x - O, y = u.y - O; return y > 12 ? x > 28 : y > -2 ? x > 27.5 : x > 47 || y > 4 - (x - 27) * 0.75; }; // whether somebody is across the river; ROUGH: below this line the ground is broken
 export const STAND = spot(36.5, 40);
 const CROSS = 170, READY = 20, SCOUTS = 22, AGAIN = 76, HOLDOUT = 100, BREATH = 122, TIRED = 30, LATE = 270; // the crossing may last so long; from the end of the skirmish to the charge; when their scouts come, and when they come again; how long the last stand waits; how long the breath lasts in seconds; below this the drums are believed; when the rear guard comes by itself
-const FURY = { easy: 0.7, standard: 1, hard: 1.8 };
+const FURY = { easy: 0.7, standard: 1, hard: 1.8 }, MAIL = { easy: 1.6, standard: 2, hard: 2.36 }; // how much more his men can bear
 const tough = (u, k) => { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; };
 const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent
 
@@ -51,7 +53,7 @@ export const haldighati_amber = {
     body(3, [P, ...put(g, 'jhala', 1, MOUTH.x - 3, MOUTH.y + 2), ...ranks(g, 'rajput', 1, MOUTH.x, MOUTH.y + 4, many(g, 13), 5), ...ranks(g, 'elephant', 1, MOUTH.x - 1, MOUTH.y - 1.5, 2, 2)]);
     body(4, [...put(g, 'ranapunja', 1, MOUTH.x + 2, MOUTH.y + 9), ...ranks(g, 'bhil', 1, MOUTH.x + 2, MOUTH.y + 11, many(g, 14), 5, 1.2)]);
     for (const u of soldiers(g, 1)) if (u.body < 4 && u.type !== 'elephant') tough(u, u.type === 'jhala' ? 2 : u.def.hero ? 1.3 : 1.7);
-    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, 1.6); // riders in mail on both sides: such a fight lasts
+    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, MAIL[g.difficulty]); // riders in mail on both sides: such a fight lasts
     g.task.all = soldiers(g, 1).filter((u) => u.body < 4).length;
   },
 
@@ -92,7 +94,7 @@ export const haldighati_amber = {
     for (const u of mine(g, 0, 'matchlockman')) wear(u, like('matchlockman', 'volley', (d) => ({ bonus: { ...d.bonus, elephant: 2.6 } }))); // a volley turned the elephants
 
     // the rear guard: with the drums, or by itself when it is late
-    const come = (n) => { T.rear = g.time; for (const u of [...ranks(g, 'mughalhorse', 0, REAR.x, REAR.y, n, 5), ...ranks(g, 'mughalbow', 0, REAR.x + 1, REAR.y - 4, 5, 5)]) tough(u, 1.6); ping(g, REAR); };
+    const come = (n) => { T.rear = g.time; for (const u of [...ranks(g, 'mughalhorse', 0, REAR.x, REAR.y, n, 5), ...ranks(g, 'mughalbow', 0, REAR.x + 1, REAR.y - 4, 5, 5)]) tough(u, MAIL[g.difficulty]); ping(g, REAR); };
     if (T.beat && !T.rear) come(10);
     if (!T.rear && T.go && g.time > T.go + LATE) { T.beat = T.turn = g.time; come(10); say(g, 'Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.'); }
 
@@ -166,7 +168,7 @@ const TOWN = { x0: 42, y0: 42, x1: 68, y1: 68 }, HEART = spot(55, 55), INNER = 1
 const PATHS = [['northern', 'n', [56, 50]], ['eastern', 'e', [60, 56]], ['western', 'w', [50, 56]]].map(([name, side, inn]) => ({ name, side, row: [...basin.road(name).filter(([x, y]) => x > 5 && x < 98 && y > 5), inn] }));
 export const EXIT = spot(...basin.marks.North), MEET = [spot(51, 33), spot(80, 50), spot(33, 63)]; // the way out; where the raiders fall on a cart, on the northern, eastern and western road
 const LURK = [spot(60, 25), spot(84, 60), spot(26, 58)], WATCH = spot(66, 30); // the woods from which they come; the ridge from which the Maharana looks at his town
-export const NEED = 14, STAY = 232, FULL = 14, HUNGER = 0.36; // guards that must stay in the town; when the order comes; what a cart brings; what the army eats in a second
+export const NEED = 14, STAY = 232, FULL = 14, HUNGER = 0.36, BANDS = { easy: 1, standard: 1.25, hard: 1.7 }, GRIT = { easy: 1, standard: 1.1, hard: 1.33 }; // guards that must stay in the town; when the order comes; what a cart brings; what the army eats in a second
 const CARTS = [[14, 2], [50, 0], [84, 1], [116, 2], [146, 0], [172, 1]]; // when a cart comes and on which road
 const HOMES = [['house', 44, 44], ['house', 49, 44], ['house', 44, 49], ['storehouse', 49, 49], ['house', 60, 44], ['house', 65, 44], ['house', 65, 49], ['market', 60, 49], ['house', 65, 59], ['house', 59, 65], ['house', 64, 65]];
 const home = (u) => Math.max(Math.abs(u.x - HEART.x), Math.abs(u.y - HEART.y)) < INNER;
@@ -215,8 +217,8 @@ export const gogunda_amber = {
     for (const c of carts) {
       const row = PATHS[c.road].row, D = g.byId.get(c.driver), foe = near(g, 1, c, 4.5), men = near(g, 0, c, 6.5);
       if (!c.hit && far(c, MEET[c.road]) < 5) { // they were waiting for it
-        c.hit = 1; if (g.time > (T.last || 0) + 20) T.last = T.alarm = g.time + 6; const n = many(g, 14 + c.no * 2), at = LURK[c.road], side = Math.round(n * 0.45);
-        for (const u of [...put(g, 'mewarhorse', 1, at.x, at.y, n - side, 3), ...put(g, 'bhil', 1, at.x + 2, at.y + 2, side + 2, 4)]) { u.prey = c.id; u.from = c.road; }
+        c.hit = 1; if (g.time > (T.last || 0) + 20) T.last = T.alarm = g.time + 6; const n = many(g, (14 + c.no * 2) * BANDS[g.difficulty]), at = LURK[c.road], side = Math.round(n * 0.45);
+        for (const u of [...put(g, 'mewarhorse', 1, at.x, at.y, n - side, 3), ...put(g, 'bhil', 1, at.x + 2, at.y + 2, side + 2, 4)]) { u.prey = c.id; u.from = c.road; tough(u, GRIT[g.difficulty]); }
         words(near(g, 0, c, 11).length > 5 ? 'Riders from the woods! Stay with the cart.' : 'Riders from the woods, and nobody is with the cart!', true); ping(g, c);
       }
       if (foe.length && !men.length && foe.some((u) => far(u, c) < 3)) { // it is theirs now
@@ -320,7 +322,7 @@ export const ahmednagar_murad = {
     const C = put(g, 'chandbibi', 1, YARD.x - 1, YARD.y)[0]; C.umbrella = true; C.fled = true; // she stands in the gap and nobody can harm her
     for (const [type, x, y, n, wide] of [['swordsman', 72.5, 50.5, many(g, 16), 4], ['spearman', 72.5, 56, many(g, 13), 4], ['archer', 69, 51, many(g, 13), 3], ['matchlockman', 69, 57, many(g, 5), 3]]) for (const u of station(ranks(g, type, 1, O + x, O + y, n, wide))) { u.fort = 1; tough(u, 1.8); }
     put(g, 'villager', 1, O + 70, O + 59, 8, 4).forEach((u) => { u.fled = true; u.mason = 1; });
-    know(g, plain.open); mapped(g); for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, 1.9); /* riders and foot in mail: a storm is hard, and most of them come back */ g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 200;
+    know(g, plain.open); mapped(g); for (const u of soldiers(g, 0)) tough(u, u.def.hero ? 1.3 : { easy: 1.9, standard: 2.15, hard: 2.2 }[g.difficulty]); /* riders and foot in mail: a storm is hard, and most of them come back */ g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 200;
   },
 
   judge(g) {
@@ -427,7 +429,7 @@ export const ranthambore_akbar = {
     for (const [x, y] of [[5, 47], [9, 45], [5, 52], [8, 57], [13, 59]]) calm(raise(g, 'camp', 0, O + x, O + y)); for (const [x, y] of [[43, 84], [48, 86], [53, 84], [56, 80]]) calm(raise(g, 'camp', 0, O + x, O + y));
     const A = put(g, 'akbar', 0, VALE.x - 1, VALE.y)[0]; A.umbrella = true;
     ranks(g, 'swordsman', 0, O + 14, O + 49, 16, 8); ranks(g, 'spearman', 0, O + 15, O + 54, 14, 7); ranks(g, 'matchlockman', 0, O + 15, O + 57.5, 14, 7); ranks(g, 'mughalhorse', 0, O + 22, O + 49, 12, 3); ranks(g, 'mughalbow', 0, O + 20, O + 53, 8, 4);
-    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, 1.4);
+    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, { easy: 1.4, standard: 1.7, hard: 1.77 }[g.difficulty]);
     const R = lord(g, 'Rao Surjan Hada', O + 62, O + 53.5); R.umbrella = true; for (const [type, x, y, n] of [['swordsman', 68, 54, 8], ['archer', 74, 53, 8], ['rajput', 70, 47, 8]]) for (const u of ranks(g, type, 1, O + x, O + y, n, 4)) u.fled = true; // the watch on the rock, out of reach
     know(g, ran.open); mapped(g); g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 200;
   },
@@ -509,5 +511,228 @@ export const ranthambore_akbar = {
     const T = g.task;
     if (g.over === 'victory') return ['The gates are open', 'Rao Surjan Hada comes down the path with his sword at his side. Nobody on the rock is harmed. You have taken a fort that was never stormed.'];
     return { hero: ['Akbar is struck down', 'The siege ends the same evening. An emperor who aims the guns himself is easy to hit.'], heat: ['The hot season has come', 'The wells are dry, and the oxen must go to better grass. Behind you the rock stands as it always stood.'], proud: ['You let them wait', 'Two boys rode home without an answer. Now nobody on the rock believes that you ever wanted peace.'] }[T.end] || ['The army is too weak', 'Too many men lie on the hill of Ran. The guns are brought down again.'];
+  },
+};
+
+// ================================================================ 1. Panipat, 5 November 1556, from the side of the vanguard under Ali Quli Khan Shaibani. The ground: docs/places/panipat1556.md.
+// First the guns of Samrat Hemu, which travel ahead with few guards: whoever takes them has no cannon against him.
+// Then his elephants come round both ends of the ravine. While they are fresh nobody stands before them; behind the ravine they lose their breath, and from the sides they can be driven off.
+// Last the ride round to his back. Nobody can defeat him: a chance arrow does it, as it is told. He is led away, and the battle is over. His death is not shown and is no goal.
+const { marks: PM } = field;
+export const POST = spot(50, 38), PARK = spot(...PM.Guns), KING = spot(...PM.Hemu), REARROAD = spot(...PM.Rear), LEFTEND = spot(23, 50), RIGHTEND = spot(77, 38); // behind the ravine; his guns; where he stands; the road to the camp of Akbar; the two ends of the ravine
+const TAKEN = 78, BREATHE = 26, CLOSE = 28, OFFMAP = spot(116, 66); // until then his guns can be taken; seconds a fresh elephant charge lasts; seconds at his back until the arrow; the road to Delhi
+const WINGS = [{ name: 'Ramya', at: PM.HemuLeft, by: LEFTEND }, { name: 'Shadi Khan Kakar', at: PM.HemuRight, by: RIGHTEND }];
+
+const wingOf = (g, k) => { const W = WINGS[k]; const at = spot(...W.at), lead = ranks(g, 'lodihorse', 1, at.x, at.y - 3, 1, 1)[0]; lead.def = like('lodihorse', W.name, () => ({ name: W.name, hp: 480, atk: 16, armor: 3, flees: 0.3, desc: 'He leads a wing of Samrat Hemu.' })); lead.hp = lead.maxHp = 480; lead.lead = 1; for (const u of station([lead, ...ranks(g, 'elephant', 1, at.x, at.y, many(g, 6), 6), ...ranks(g, 'lodihorse', 1, at.x, at.y + 4, many(g, 18), 6)])) { u.wing = k + 1; if (!u.lead) tough(u, u.type === 'elephant' ? 1.7 : 1.4); } }; // a wing forms up
+
+export const panipat_vanguard = {
+  names: ['The vanguard', 'Samrat Hemu'], flags: ['mughal', 'none'], weather: 'fair', nobuild: true, notrain: true,
+  land: field.with({ starts: [[50, 28], PM.Hemu], sights: [['well', 88.5, 50.5], ['well', 101.5, 57.5], ['cart', 87.5, 80.5], ['cart', 93.5, 74.5], ['haystack', 84.5, 47.5], ['haystack', 36.5, 25.5]] }),
+  story: 'You are <b>Ali Quli Khan Shaibani</b>, and you lead the vanguard. The emperor Akbar is thirteen years old. He waits eight miles behind you with his guardian Bairam Khan. Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu. He came from a simple house and once sold saltpetre. They say that he has won twenty-two battles between Punjab and Bengal. Agra emptied before him, a month ago he took Delhi, and he has never lost. He has five hundred elephants. You have horses, bows, and a ravine. His guns are travelling ahead of him, with few guards.',
+  hint: 'Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.',
+
+  setup(g) {
+    begin(g, { said: 0, s: 'guns', took: 0, wings: WINGS.map(() => ({ s: 0, hit: 0 })), close: 0 }); know(g, field.open);
+    const [px, py] = PM.Panipat.map(Math.round); clear(g, (e) => far(e, PARK) < 6 || far(e, KING) < 8);
+    for (const [k, x, y] of [['market', 2, 3], ['house', -5, -4], ['house', -1, -6], ['house', 4, -5], ['house', -6, 2], ['house', -3, 6], ['house', 6, 0], ['house', 7, 5], ['house', 2, 8], ['house', -8, -1], ['storehouse', 9, -3]]) calm(raise(g, k, 1, O + px + x, O + py + y)); // the town: nobody fights there
+    for (const [x, y] of [[-6, 2], [-3, 6], [3, 7], [7, 3]]) calm(raise(g, 'camp', 1, Math.floor(KING.x) + x, Math.floor(KING.y) + y)); mapped(g);
+    const A = put(g, 'aliquli', 0, O + 52, O + 29)[0];
+    ranks(g, 'mughalhorse', 0, O + 57, O + 30, 15, 5); ranks(g, 'mughalhorse', 0, O + 43, O + 32, 15, 5); ranks(g, 'mughalbow', 0, O + 50, O + 35, 28, 7);
+    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, { easy: 1.4, standard: 1.85, hard: 2.1 }[g.difficulty]);
+    [[-3, -3], [2.5, -2.5], [-2.5, 2.5], [3, 3]].forEach(([x, y]) => { const c = put(g, 'cannon', 1, PARK.x + x, PARK.y + y)[0]; c.park = 1; c.fled = true; }); for (const u of station(ranks(g, 'lodihorse', 1, PARK.x, PARK.y, many(g, 10), 4))) u.parkguard = 1;
+    const H = put(g, 'samrathemu', 1, KING.x, KING.y)[0]; H.umbrella = true; H.core = 1; station([H]);
+    for (const [t, x, y, n, w] of [['elephant', 0, -5, many(g, 6), 6], ['lodihorse', -5, 0, many(g, 13), 4], ['lodihorse', 6, 0, many(g, 13), 4], ['archer', 0, 4, many(g, 12), 6]]) for (const u of station(ranks(g, t, 1, KING.x + x, KING.y + y, n, w))) { u.core = 1; tough(u, u.type === 'elephant' ? 1.7 : 1.4); }
+    g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 240;
+  },
+
+  judge(g) {
+    const T = g.task, A = hero(g, 'aliquli', 'Ali Quli Khan'), H = mine(g, 1, 'samrathemu')[0], dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const own = soldiers(g, 0), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; }, words = (t, bad) => say(g, t, bad);
+    for (const u of mine(g, 1)) if (u.away) { if (far(u, OFFMAP) < 5) leave(g, u); else go(g, [u], OFFMAP); }
+    if (T.arrow) { // the end: the guardian and the boy ride in
+      if (!T.came && g.time > T.arrow + 4) { T.came = 1; for (const u of [...put(g, 'bairamkhan', 0, REARROAD.x + 5, REARROAD.y + 6), ...put(g, 'akbarboy', 0, REARROAD.x + 3, REARROAD.y + 5), ...ranks(g, 'mughalhorse', 0, REARROAD.x + 3, REARROAD.y + 2, 8, 4)]) { u.fled = true; u.guest = 1; } words('Bairam Khan comes from the north, and beside him rides a boy of thirteen. It is Akbar. He asks what has happened here.'); ping(g, REARROAD); }
+      for (const u of mine(g, 0)) if (u.guest && far(u, spot(47, 33)) > 4) go(g, [u], spot(47, 33));
+      if (g.time > T.arrow + 19) done('arrow', 'victory'); return;
+    }
+    if (!A) return done('hero', 'defeat');
+    if (own.length < T.all * 0.3) return done('broken', 'defeat');
+    if (T.said < 1 && g.time > 3) { T.said = 1; words('His guns stand south of Panipat, and hardly anybody is with them. Ride past the eastern end of the ravine, before the army is up!'); ping(g, PARK); }
+    for (const u of own) if (u.y < O + 47 && u.hp < u.maxHp && !u.def.hero && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.02 * dt);
+
+    // ---- the guns. The gunners run, and the oxen are led away
+    const park = mine(g, 1, 'cannon').filter((c) => c.park);
+    if (T.s === 'guns') {
+      for (const c of park) if (near(g, 0, c, 3.4).length >= 4 && !near(g, 1, c, 4).length) { leave(g, c); T.took++; g.events.push({ type: 'unhitch', x: c.x, y: c.y, dir: c.dir }); words(['One gun is yours. The gunners have run away.', 'The second gun!', 'The third. One more!', 'All his guns are yours. Now back behind the ravine, quickly!'][T.took - 1]); }
+      if (T.took === 4 || g.time > TAKEN) { T.s = 'battle'; T.t1 = g.time; if (T.took < 4) { words(`Too late. ${4 - T.took === 1 ? 'One gun is' : 4 - T.took + ' guns are'} in his line now.`, true); for (const c of park) { c.park = 0; c.fled = false; c.core = 1; const n = park.indexOf(c); c.post = { x: O + 44 + n * 5, y: O + 53 }; c.def = like('cannon', 'far', (d) => ({ range: 17, los: 18, atk: Math.round(d.atk * 1.4) })); /* they reach over the ravine */ } } }
+      for (const u of foes) if (u.parkguard) { if (near(g, 0, u, 9).length) hunt(g, [u]); }
+      guard(g, foes.filter((u) => u.parkguard), 9);
+    }
+
+    // ---- the two wings with the elephants
+    T.wings.forEach((w, k) => {
+      const W = WINGS[k], due = T.t1 ? T.t1 + (k ? 112 : 46) : 1e9; if (!w.up && g.time > due - 18) { w.up = 1; wingOf(g, k); return; }
+      const men = foes.filter((u) => u.wing === k + 1), lead = men.find((u) => u.lead);
+      if (!w.s && w.up && g.time > due) { w.s = 1; w.n = men.length; words(k ? 'Now the other wing too, under Shadi Khan Kakar. They come round the eastern end!' : 'The elephants! Ramya, his sister’s son, brings them round the western end of the ravine. Do not stand before them!', true); ping(g, W.by); }
+      if (w.s !== 1) return;
+      if (!w.hit && men.some((u) => u.type === 'elephant' && near(g, 0, u, 5).length)) w.hit = g.time;
+      w.breath = w.hit ? Math.max(0, 1 - (g.time - w.hit) / BREATHE) : g.time > due + 60 ? 0 : 1; // whoever waits long without an enemy is tired as well
+      if (!w.breath && !w.told) { w.told = 1; words('These elephants are out of breath. Now ride at them from both sides!'); }
+      for (const u of men) {
+        if (u.type === 'elephant') wear(u, w.breath ? like('elephant', 'fresh', (d) => ({ atk: d.atk * 1.7, armor: 6, speed: 2.5 })) : like('elephant', 'tired', (d) => ({ atk: d.atk * 0.6, armor: 0, speed: 1.2, bonus: {} })));
+        if (near(g, 0, u, 9).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; const to = w.on ? REARROAD : !u.past && far(u, W.by) > 6 ? W.by : (u.past = 1, POST); if (far(u, to) > 3) go(g, [u], to); }
+      }
+      if (men.some((u) => u.past && far(u, POST) < 6 && !near(g, 0, u, 14).length)) w.idle = (w.idle || 0) + dt; // nobody meets them: they ride on
+      if (w.idle > 25 && !w.on) { w.on = 1; words(`Nobody stands before ${W.name} any more. He rides for the camp of Akbar!`, true); ping(g, REARROAD); }
+      if (w.on && men.some((u) => far(u, REARROAD) < 15)) return done('road', 'defeat');
+      if (men.length < w.n * (lead ? 0.3 : 0.45)) { w.s = 2; T.beaten = (T.beaten || 0) + 1; for (const u of men.concat(mine(g, 1).filter((q) => q.wing === k + 1))) { u.fled = u.away = true; u.order = null; } words(`${W.name} is beaten, and his wing turns back. ${T.beaten < 2 ? 'The other one is still there.' : 'But Samrat Hemu does not turn back.'}`); }
+    });
+
+    // ---- the centre: he leads it himself
+    if (H && T.beaten !== 2 && H.hp < H.maxHp * 0.7) { H.hp = H.maxHp * 0.7; if (!T.shield) { T.shield = 1; words('His riders close round the elephant Hawai. As long as his wings fight, nobody comes near him.'); } }
+    const core = foes.filter((u) => u.core), t2 = T.beaten === 2;
+    if (t2 && !T.open) { T.open = g.time; words('He comes himself, on his elephant Hawai, and strikes wherever his line is weak. Ride round and take him from behind!', true); ping(g, H || KING); }
+    if (T.s === 'battle' && !T.up && g.time > T.t1 + 22) { T.up = 1; for (const u of core) if (u.type !== 'cannon') u.post = { x: u.post.x - 8 , y: u.post.y - 20 }; words('His centre stands at the edge of the ravine and cannot cross it.'); }
+    for (const u of core) {
+      const reach = u === H ? 7 : T.open ? 11 : 7, close = near(g, 0, u, reach).filter((q) => T.open || u.def.projectile || q.y > O + 51).length;
+      if (close && (T.s === 'battle' || near(g, 0, u, 6).length)) hunt(g, [u]);
+    }
+    guard(g, core, T.open ? 15 : 9);
+    if (T.open && H) {
+      if (T.open + (g.difficulty === 'hard' ? 52 : 62) < g.time && !T.march) { T.march = 1; for (const u of core) u.post = { x: O + 76 + (u.post.x - H.post.x) * 0.6, y: O + 40 + (u.post.y - H.post.y) * 0.6 }; words('He leads the centre round the ravine. If he gets through here, nothing stands between him and the boy!', true); }
+      if (T.march && far(H, RIGHTEND) < 8 && !T.on) { T.on = 1; for (const u of core) u.post = { x: REARROAD.x + 10 + (u.post.x - H.post.x) * 0.6, y: REARROAD.y + 9 + (u.post.y - H.post.y) * 0.6 }; }
+      if (T.on && far(H, REARROAD) < 17) return done('road', 'defeat');
+      T.behind = own.filter((u) => far(u, H) < 9).length;
+      if (T.behind >= 8) T.close += dt; else T.close = Math.max(0, T.close - dt * 0.3);
+      if (T.close > 6 && !T.nearly) { T.nearly = 1; words('He strikes back again and again. His men are shouting that the day is theirs, and it nearly is.', true); }
+    }
+    if (T.open && (!H || H.fled || T.close >= CLOSE)) {
+      T.arrow = g.time; for (const u of mine(g, 1)) { u.fled = u.away = true; u.order = null; } for (const u of own) { u.order = null; }
+      words('An arrow out of the crowd strikes Samrat Hemu in the eye. Nobody knows who shot it. He sinks down in his seat, his men no longer see him, and the whole army turns.');
+    }
+  },
+
+  rings: (g) => { const T = g.task; return T.s === 'guns' ? [{ x: PARK.x, y: PARK.y, r: 6 }] : T.open || T.arrow ? [] : [{ x: POST.x, y: POST.y, r: 6 }]; },
+
+  tasks(g) {
+    const T = g.task, A = mine(g, 0, 'aliquli')[0], out = [];
+    if (T.arrow) return ['The battle is over'];
+    if (T.s === 'guns') out.push(`Guns taken: ${T.took} of 4`, { text: `His army is up in ${clock(Math.max(0, TAKEN - g.time))}`, bad: g.time > TAKEN - 25 });
+    T.wings.forEach((w, k) => { if (w.s === 1) out.push({ text: w.breath ? `${WINGS[k].name}: elephants fresh` : `${WINGS[k].name}: elephants tired`, bar: w.breath, bad: !!w.breath }); });
+    if (T.s === 'battle' && !T.open) out.push(`Wings beaten: ${T.beaten || 0} of 2`); if (T.open) out.push({ text: `At the back of Samrat Hemu: ${T.behind || 0} riders`, bar: Math.min(1, T.close / CLOSE) }); if (T.march) out.push({ text: 'He is on his way to the camp of Akbar', bad: true });
+    out.push({ text: `Ali Quli Khan must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
+  },
+
+  truth: '<b>What happened on 5 November 1556:</b> Ali Quli Khan had taken the guns before the battle. The elephants of Samrat Hemu drove back both wings, and a deep ravine saved the centre. The riders came round to his back, and still he led one attack after another. His victory was near when an arrow struck him in the eye. His army saw the empty seat and fled. He was captured, unconscious, and put to death. One writer of the time says that the boy Akbar struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story. Nobody counted his victories exactly, but even Akbar’s own chronicler praised his high spirit and his courage. He had risen from a simple house to the throne of Delhi, and many people in India honour him as a hero to this day. A memorial stands for him at Panipat.',
+  ending(g) {
+    const T = g.task, lost = T.all - soldiers(g, 0).filter((u) => !u.guest).length;
+    if (g.over === 'victory') return ['The field is quiet', `${lost} of your riders are dead. You looked for a man who had never lost, and it was an arrow that found him. The road to Delhi is open. Nobody here says that it was easy.`];
+    return { hero: ['Ali Quli Khan is struck down', 'The vanguard looks for its leader and does not find him. Samrat Hemu has won his twenty-third battle.'], road: ['He is through', 'Samrat Hemu rides north, and only eight miles lie between him and the boy. It is his twenty-third victory.'] }[T.end] || ['The vanguard is broken', 'The elephants have gone over everything that stood before them. It is the twenty-third victory of Samrat Hemu.'];
+  },
+};
+
+// ================================================================ 3. Ahmedabad, 2 September 1573, from the side of Akbar. The ground: docs/places/ahmedabad1573.md.
+// He has ridden about six hundred miles in nine days (some say eleven), and nobody expects him. His riders come in one group after another: whoever waits for all of them loses the surprise.
+// Whoever strikes while they still sit in their camps meets men without order for a while. The trumpets are blown once: they open the gate of the city, but they wake every camp.
+// Then Muhammad Husain Mirza looks for the man under the umbrella, and Ikhtiyar-ul-Mulk comes with those who watched the city, and the Fuladi Afghans from the east.
+const { marks: SM } = sabar;
+export const BANK = spot(...SM.Arrival), WADE = spot(...SM.Ford), NORTHCAMP = spot(...SM.CampNorth), MIRZA = spot(...SM.Mirza), IKH = spot(...SM.Ikhtiyar), EASTCAMP = spot(...SM.CampEast), GATE = spot(54, 79); // where he arrives; the ford; the camp before the city; the prince; the men on the far side of the city; the Afghans of the house of Fuladi; before the Delhi Gate
+const WAKE = 92, UNREADY = 36, LASTS = 330, ARRIVE = [[13, 11], [27, 10], [44, 10], [66, 9]]; // when their scouts have seen everything; how long men without order need; how long the city holds; when the next riders come, and how many
+const CITY = [[14, 92], [14, 85], [22, 85], [22, 79], [28, 79], [28, 75], [34, 75], [34, 71], [43, 71], [43, 73], [49, 73], [49, 75], [52, 75], [52, 85], [54, 85], [54, 91], [57, 91], [57, 101], [55, 101], [55, 107], [50, 107], [50, 113]];
+
+export const ahmedabad_akbar = {
+  names: ['Akbar', 'The besiegers'], flags: ['mughal', 'gujarat'], weather: 'monsoon', nobuild: true, notrain: true,
+  land: sabar.with({ starts: [SM.Arrival, SM.Mirza], roads: [...sabar.roads, [[51, 79], [44, 84], [36, 92]]], sights: [['well', 46.5, 82.5], ['well', 58.5, 12.5], ['cart', 48.5, 91.5], ['haystack', 70.5, 88.5]] }),
+  story: 'You are <b>Akbar</b>, thirty years old. Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you. You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad. An army needs six weeks to get there. You took your fastest riders and were there in nine days. Now the men are hollow-eyed, the horses are thin, and the others are many more than you. But nobody knows that you are here.',
+  hint: 'Do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when you are among them.',
+
+  setup(g) {
+    begin(g, { said: 0, s: 'ride', got: 0 }); know(g, sabar.open);
+    clear(g, (e) => [NORTHCAMP, MIRZA, IKH, EASTCAMP, GATE, WADE, BANK].some((p) => far(e, p) < 7));
+    calm(g.addBuilding('gate_y', 0, O + 52, O + 78, true));
+    CITY.forEach(([x, y], i) => { const b = CITY[i + 1]; if (!b) return; for (let n = Math.max(Math.abs(b[0] - x), Math.abs(b[1] - y)), k = 0; k < n; k++) { const X = O + x + Math.sign(b[0] - x) * k, Y = O + y + Math.sign(b[1] - y) * k; if (g.map.inside?.(X, Y) !== false && g.canPlace(0, 'wall', X, Y, true)) calm(g.addBuilding('wall', 0, X, Y, true)); } });
+    for (const [k, x, y] of [['market', 43, 89], ['house', 37, 80], ['house', 42, 77], ['house', 46, 87], ['house', 37, 86], ['house', 31, 84], ['house', 30, 91], ['house', 48, 95], ['house', 42, 96], ['house', 36, 98], ['storehouse', 47, 78], ['house', 25, 89], ['house', 50, 101], ['house', 43, 103]]) calm(raise(g, k, 0, O + x, O + y));
+    for (const [at, list] of [[NORTHCAMP, [[4, 3], [-2, 5]]], [MIRZA, [[5, 0], [4, 5], [-1, 6], [6, -5]]], [IKH, [[4, 0], [-4, 3], [1, -5]]], [EASTCAMP, [[5, 1], [-1, 6], [5, -4]]]]) for (const [x, y] of list) calm(raise(g, 'camp', 1, Math.floor(at.x) + x, Math.floor(at.y) + y)); mapped(g);
+    const A = put(g, 'akbar', 0, BANK.x, BANK.y)[0]; A.umbrella = true; tough(A, 1.35); this.riders(g, 15, 0);
+    const own = (us, body) => { for (const u of station(us)) { u.body = body; if (!u.def.hero) tough(u, g.difficulty === 'hard' ? 1.8 : 1.5); } };
+    own([...ranks(g, 'lodihorse', 1, NORTHCAMP.x, NORTHCAMP.y, many(g, 9), 3), ...ranks(g, 'archer', 1, NORTHCAMP.x - 5, NORTHCAMP.y + 2, many(g, 9), 3), ...ranks(g, 'swordsman', 1, NORTHCAMP.x - 3, NORTHCAMP.y - 5, many(g, 9), 3)], 1);
+    const lord_ = (name, at, words) => { const u = ranks(g, 'lodihorse', 1, at.x, at.y, 1, 1)[0]; u.def = like('lodihorse', name, () => ({ name, hp: 900, atk: 17, armor: 3, flees: 0.3, desc: words })); u.hp = u.maxHp = 900; u.lead = 1; return u; };
+    own([lord_('Muhammad Husain Mirza', MIRZA, 'He comes from the house of Timur, as Akbar does. He wanted Gujarat for himself and his brothers, and he fights well.'), ...ranks(g, 'lodihorse', 1, MIRZA.x, MIRZA.y + 3, many(g, 30), 8), ...ranks(g, 'mughalbow', 1, MIRZA.x + 1, MIRZA.y - 4, many(g, 10), 5)], 2); for (const u of soldiers(g, 1)) if (u.lead && u.body === 2) u.umbrella = true;
+    own([lord_('Ikhtiyar-ul-Mulk', IKH, 'A noble of the old sultans of Gujarat. He does not want to serve a new lord.'), ...ranks(g, 'lodihorse', 1, IKH.x, IKH.y + 3, many(g, 16), 6), ...ranks(g, 'swordsman', 1, IKH.x, IKH.y - 3, many(g, 18), 6), ...ranks(g, 'archer', 1, IKH.x - 4, IKH.y, many(g, 10), 3)], 3);
+    own([...ranks(g, 'lodihorse', 1, EASTCAMP.x, EASTCAMP.y + 1, many(g, 18), 6), ...ranks(g, 'mughalbow', 1, EASTCAMP.x, EASTCAMP.y - 4, many(g, 7), 4)], 4);
+    g.task.all = soldiers(g, 1).length; for (const p of g.players) p.popCap = 240;
+  },
+  riders(g, n, late) { const x = BANK.x + (late ? 1 : 0), y = BANK.y - (late ? 9 : -3), bows = Math.round(n * 0.35); const us = [...ranks(g, 'mughalhorse', 0, x, y, n - bows, 5), ...ranks(g, 'mughalbow', 0, x, y - 3, bows, 5)]; for (const u of us) tough(u, { easy: 1.3, standard: 1.65, hard: 1.2 }[g.difficulty]); g.task.got += n; return us; },
+
+  judge(g) {
+    const T = g.task, A = hero(g, 'akbar', 'Akbar'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const own = soldiers(g, 0), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; }, words = (t, bad) => say(g, t, bad);
+    for (const u of mine(g, 1)) if (u.away) { const to = u.body === 3 ? spot(70, 122) : spot(80, 108); if (far(u, to) < 6) leave(g, u); else go(g, [u], to); }
+    if (T.won) { if (g.time > T.won + 10) done('field', 'victory'); return; }
+    if (!A) return done('hero', 'defeat');
+    if (T.wave > 3 && own.length < 9) return done('broken', 'defeat');
+    if (!T.said && g.time > 3) { T.said = 1; words('The river is the Sabarmati, and behind it lies Ahmedabad. The others are still far back on the road.'); ping(g, WADE); }
+    if (T.said === 1 && g.time > 18) { T.said = 2; words('Akbar’s horse lies down under him. Raja Bhagwant Das laughs: “That means victory!”'); }
+
+    // ---- the riders come in, one group after another
+    T.wave ||= 0; const next = ARRIVE[T.wave]; if (next && g.time > next[0]) { T.wave++; for (const u of this.riders(g, next[1], 1)) g.cmdMove([u], BANK.x + g.rnd() * 6 - 3, BANK.y + g.rnd() * 5 - 2, false); words(T.woke ? (T.wave === 4 ? 'The last riders are here. They ride straight on to the battle.' : 'More riders come in and hear the noise across the river.') : ['The next riders come in, grey with dust.', 'More riders. They have slept in the saddle.', 'Another group. How long will this stay a secret?', 'These were the last. All are here.'][T.wave - 1]); }
+
+    // ---- who knows it
+    if (!T.woke) {
+      const met = foes.find((u) => near(g, 0, u, 11).length > 2), late = g.time > WAKE;
+      if (met || late || T.blown) {
+        T.woke = g.time; T.sharp = !met; // sharp: they had time to form up
+        words(met ? 'They stare at you. Everybody here believed that Akbar was in Fatehpur Sikri, six weeks away! They run for their horses.' : T.blown ? 'Trumpets on the empty bank! Every camp around the city is awake now, and they form up before you are there.' : 'Riders on the other bank! They have seen you, and they form up. The surprise is gone.', !met); ping(g, met || MIRZA);
+      }
+    }
+    const raw = T.woke && !T.sharp ? Math.max(0, 1 - (g.time - T.woke) / UNREADY) : 0, keen = T.woke && T.sharp;
+    for (const u of foes) if (u.body < 3 && !u.lead) wear(u, raw > 0 || !T.woke ? like(u.type, 'unready', (d) => ({ atk: Math.round(d.atk * 0.5), armor: 0, speed: d.speed * 0.8 })) : keen ? like(u.type, 'formed', (d) => ({ atk: Math.round(d.atk * 1.35), armor: (d.armor || 0) + 1 })) : UNITS[u.type]);
+    if (T.three || T.four) for (const u of foes) if (u.body > 2 && !u.lead) wear(u, T.koka ? UNITS[u.type] : like(u.type, 'free', (d) => ({ atk: Math.round(d.atk * 1.7), armor: (d.armor || 0) + 2 }))); // nobody in the city holds them back
+    if (T.woke && !T.sharp && !raw && !T.order) { T.order = 1; words('Now they have found their places. From here on it is a battle.'); }
+
+    // ---- the trumpets: the city hears them
+    if (T.blown && !T.koka && g.time > T.blown + 7) {
+      T.koka = 1; const at = spot(56, 79), K = ranks(g, 'mughalhorse', 0, at.x, at.y, 1, 1)[0]; K.def = like('mughalhorse', 'koka', () => ({ name: 'Mirza Aziz Koka', hp: 520, atk: 16, armor: 3, flees: 0.25, desc: 'Akbar’s foster brother. He has held the city for weeks.' })); K.hp = K.maxHp = 520;
+      const us = [...ranks(g, 'mughalhorse', 0, at.x + 1, at.y + 3, 7, 4), ...ranks(g, 'spearman', 0, at.x + 1, at.y - 3, 8, 4), ...ranks(g, 'mughalbow', 0, at.x - 1, at.y + 6, 5, 5)]; for (const u of us) tough(u, 1.5); g.cmdMove([K, ...us], NORTHCAMP.x, NORTHCAMP.y, true);
+      words('The Delhi Gate opens! Mirza Aziz Koka comes out with the men of the city. They thought that nobody would come.'); ping(g, GATE);
+    }
+
+    // ---- the three bodies
+    if (T.woke) {
+      const t = g.time - T.woke, on = (b) => foes.filter((u) => u.body === b);
+      const north = on(1), prince = on(2), last = on(3), east = on(4); hunt(g, north, null, 40);
+      if (t > (T.sharp ? 4 : 20) && !T.two) { T.two = 1; words('Muhammad Husain Mirza has seen the umbrella. He rides straight at Akbar!', true); ping(g, MIRZA); }
+      if (T.two) { hunt(g, prince.filter((u) => u.id % 3 === 0 || u.lead), A, 60); hunt(g, prince.filter((u) => !(u.id % 3 === 0 || u.lead)), null, 60); } else guard(g, prince, 9);
+      if (!T.four && t > (T.koka ? 74 : 40)) { T.four = 1; words('Afghan riders of the house of Fuladi come from the east. They have found their horses now.', true); ping(g, EASTCAMP); }
+      if (T.four) { for (const u of east) if (near(g, 0, u, 14).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; go(g, [u], A); } } else guard(g, east, 9);
+      if (!T.three && t > (T.koka && !T.sharp ? 156 : 46)) { T.three = 1; T.held = 1; words(T.koka ? 'Ikhtiyar-ul-Mulk leaves the far side of the city and comes with fresh men.' : 'Ikhtiyar-ul-Mulk sees that the gate stays shut. He comes with every man he has!', true); ping(g, IKH); }
+      if (T.three) { for (const u of last) if (near(g, 0, u, 14).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; go(g, [u], A); } } else guard(g, last, 9);
+      const M = prince.find((u) => u.lead); if (!T.caught && T.two && !M) { T.caught = 1; words('Muhammad Husain Mirza is wounded, and his horse can go no farther. They bring him before Akbar.'); for (const u of prince) if (u.hp < u.maxHp * 0.5) { u.fled = u.away = true; u.order = null; } }
+      for (const u of mine(g, 1)) if (u.lead && u.fled && !u.away) leave(g, u);
+      const I = last.find((u) => u.lead); if (T.three && !T.fell && !I) { T.fell = 1; words('Ikhtiyar-ul-Mulk has fallen. His men look round for him.'); }
+      if (T.three && (foes.length < T.all * 0.1 || (T.caught && T.fell && foes.length < T.all * 0.3))) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = u.away = true; u.order = null; } words('They turn and ride away to the east. Ahmedabad is free.'); }
+    } else guard(g, foes, 9);
+
+    T.city = Math.max(0, 1 - g.time / LASTS); if (g.time > LASTS * 0.6 && !T.koka && !T.weak) { T.weak = 1; words('There is little bread left in the city. Aziz Koka cannot hold it much longer.', true); }
+    if (T.city <= 0 && !T.koka) return done('city', 'defeat');
+  },
+
+  acts: (g) => { const T = g.task; return !T.blown && !T.won && g.time > 5 ? [{ key: 'trumpets', label: 'Blow the trumpets' }] : []; },
+  act(g, key) { const T = g.task; if (key === 'trumpets' && !T.blown && !T.won) { T.blown = g.time; say(g, T.woke ? 'Trumpets and drums! Now everybody hears who is here, in the camps and in the city.' : 'Trumpets and drums!'); } },
+  rings: (g) => (g.task.woke ? [] : [{ x: NORTHCAMP.x, y: NORTHCAMP.y, r: 7 }]),
+
+  tasks(g) {
+    const T = g.task, A = mine(g, 0, 'akbar')[0], out = [], left = soldiers(g, 1).length;
+    if (T.won) return ['Ahmedabad is free'];
+    if (!T.woke) out.push({ text: `Riders here: ${T.got} of ${15 + ARRIVE.reduce((a, r) => a + r[1], 0)}`, bar: T.got / 55 }, { text: 'Nobody knows that you are here', bar: Math.max(0, 1 - g.time / WAKE), bad: g.time > WAKE * 0.6 });
+    else out.push({ text: 'Beat the besiegers', bar: Math.min(1, left / T.all), bad: true });
+    if (!T.koka) out.push({ text: T.woke ? 'The city does not know yet that you are here' : 'The city still holds', bar: T.city });
+    out.push({ text: `Akbar must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
+  },
+
+  truth: '<b>What happened on 2 September 1573:</b> Akbar rode about six hundred miles to Ahmedabad. Some books say nine days, others eleven; an army needed about six weeks. He was outnumbered, and he won. Muhammad Husain Mirza and Ikhtiyar-ul-Mulk lost their lives. On Akbar’s side Saif Khan Koka fell. It is told that a man had read in the bones of a sheep that the battle would be won, but would cost one noble his life, and that Saif Khan had asked to be that man. The horse that lay down is told in a later history of Gujarat. After the battle Akbar had a tower made of the heads of the dead, as his ancestors had done. That belongs to the story too. Eleven days later he rode home. Gujarat, with its ports and its cloth, stayed in his empire.',
+  ending(g) {
+    const T = g.task, left = soldiers(g, 0).length;
+    if (g.over === 'victory') return ['Ahmedabad is free', `The gates stand open. ${left} riders are still in the saddle, and most of them are asleep there. Nine days ago nobody here would have believed it.`];
+    return { hero: ['Akbar is struck down', 'He was faster than every message, and now a message rides the other way.'], city: ['The city opens its gates', 'Aziz Koka had no more bread, and nobody told him that you stood across the river.'] }[T.end] || ['Too few', 'The riders came so far and so fast, and there were not enough of them. The Mirzas keep the field.'];
   },
 };
