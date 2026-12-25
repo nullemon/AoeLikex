@@ -212,6 +212,8 @@ python3 tools/blender/pixel_art.py render-out/r naiki:1
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small tarain_3 whole
 CAST=/tmp/introrivf00 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 0-7
 CAST=/tmp/introrivf06 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 48-55
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:4 python3 tools/blender/pavilion.py render-out/start2 far:land,city,road
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=300-301@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/introrivf12 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 96-103
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small tarain_1 whole
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small hydaspes_3 whole
