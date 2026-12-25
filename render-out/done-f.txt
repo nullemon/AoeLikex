@@ -21,3 +21,4 @@ mkdir -p render-out/story3 && ONLY=field W=1800 SAMPLES=48 RES=84 THREADS=4 pyth
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:7
 mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:1
 mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:2
+mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:4
