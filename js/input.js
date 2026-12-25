@@ -253,6 +253,7 @@ export class Input {
       this.app.ui.toast('Gathering point set');
       return;
     }
+    if (ent && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
     if (ent && ent.owner > 0) {
@@ -366,6 +367,20 @@ export class Input {
   }
   stopPlacing() { this.view.placing = null; this.app.ui.dirty = true; }
 
+  // Right click or tap on the own hall or a tower: those on foot go in. Villagers who have something to deliver or to mend do that first. False: nobody of these goes in.
+  goIn(units, b, mark) {
+    const g = this.game, go = units.filter((u) => g.walksIn(u) && !(u.type === 'villager' && (b.hp < b.maxHp || (u.carry && b.def.dropsite)))), rest = units.filter((u) => !go.includes(u));
+    if (!go.length) return false;
+    if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast('No more room inside'); this.app.audio.play('error'); return true; }
+    g.cmdEnter(go, b);
+    for (const u of rest) {
+      if (u.type !== 'villager') g.cmdMove([u], b.x, b.y);
+      else if (b.hp < b.maxHp) g.cmdBuild([u], b);
+      else { u.order = { t: 'return', then: null }; u.path = null; }
+    }
+    mark(b.x, b.y, '#7dff7d'); this.app.audio.play('order'); this.app.cries.answer(g, units, 'go');
+    return true;
+  }
   // ---------------------------------------------------------------- keyboard
   keydown(e) {
     if (!this.game || e.target.tagName === 'INPUT') return;
