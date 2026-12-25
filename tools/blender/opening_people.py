@@ -58,8 +58,8 @@ def lin3(h): c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return np.array
 
 
 class Man:
-    def __init__(s, kind='spear', seed=0, cell=.013, coat=None):
-        g = s.g = np.random.RandomState(1000 + seed); s.kind = kind; s.seed = seed; s.size = g.uniform(.935, 1.055); b = g.uniform(0, 1) ** 1.3; k = g.normal(size=4) * .6; s.parts = []; lo, hi = (-.42, -.66, -.02), (.42, .66, 1.52); ax, P = grid(lo, hi, cell); D = flesh(P, b); X, Y, Z = P; lo = np.array([a[0] for a in ax]); s.ph = g.uniform(0, 1, 8); pick = lambda n: CLOTH[n][g.randint(len(CLOTH[n]))]; skin = lin3(SK[g.randint(4)]) * g.uniform(1.0, 1.25); sleeve = g.uniform(.10, .27) if kind != 'mahout' else 0.; riding = kind in ('rider', 'mahout')
+    def __init__(s, kind='spear', seed=0, cell=.013, coat=None, warm=False):
+        g = s.g = np.random.RandomState(1000 + seed); s.kind = kind; s.seed = seed; s.size = g.uniform(.935, 1.055); b = g.uniform(0, 1) ** 1.3; k = g.normal(size=4) * .6; s.parts = []; lo, hi = (-.42, -.66, -.02), (.42, .66, 1.52); ax, P = grid(lo, hi, cell); D = flesh(P, b); X, Y, Z = P; lo = np.array([a[0] for a in ax]); s.ph = g.uniform(0, 1, 8); pick = lambda n: CLOTH[n][g.randint(len(CLOTH[n]))]; skin = lin3(SK[g.randint(4)]) * g.uniform(1.0, 1.25) * (V3(1.42, 1.22, 1.08) if warm else 1); sleeve = g.uniform(.10, .27) if kind != 'mahout' else 0.; riding = kind in ('rider', 'mahout')
         full = lambda v: np.broadcast_to(v, [len(a) for a in ax]).astype(np.float32); A = np.concatenate
         def join(keys, r=.03):
             f = D[keys[0]]
@@ -94,7 +94,7 @@ class Man:
         def head(name, f, mat, col, vary=.08):
             V, F = nets(closed(np.broadcast_to(f, [len(a) for a in ax2])), lo2, ch); c = np.repeat(np.asarray(col)[None], len(V), 0) * (1 + vary * 2 * (speck(V + seed, 30.) - .5) + vary * (speck(V + seed, 120.) - .5))[:, None]; w = one(len(V)); w2 = np.clip((1.555 - V[:, 2]) / .05, 0, 1) * (mat == 'skin'); w = w * (1 - w2)[:, None]; w[:, J.index('neck')] = w2; s.parts.append((name, V.astype(np.float32), F, w, mat, c)); return V
         nk = cone(P2, (-.022, 0, 1.43), (.006, 0, 1.545), .060, .054); head('head', smin(hf, nk, .03), 'skin', skin); X2, Y2, Z2 = P2; h = HEADC; M2 = [X2, abs(Y2), Z2]
-        head('eyes', egg(M2, h + V3(.0735, .031, .007), (.0100, .0098, .0078)), 'eye', lin3('#5a4334'), .02); hair = lin3('#14100d' if g.rand() < .8 else '#5b554e')
+        head('eyes', egg(M2, h + V3(.0735, .031, .007), (.0100, .0098, .0078)), 'eye', lin3('#5a4334'), .02); hair = lin3(('#14100d', '#2a1a10')[warm] if g.rand() < .8 else ('#5b554e', '#94795c')[warm])
         if s.beard != 'none':
             m = np.maximum(cone(M2, h + V3(.104, .004, -.036), h + V3(.076, .036, -.048), .0085, .006), -1) ; head('moustache', m, 'hair', hair, .2)
         if s.beard in ('full', 'short'): t = .016 if s.beard == 'full' else .007; q = smin(hf - t, egg(P2, h + V3(.060, 0, -.098), (.040, .038, .045 if s.beard == 'full' else .02)), .03); q = np.maximum(q, Z2 - (h[2] - .058 + np.clip(abs(Y2) - .035, 0, 1) * 1.15 + np.clip(.055 - X2 + h[0], 0, 1) * .25)); q = np.maximum(q, h[0] - .008 - X2); head('beard', np.maximum(q, -(hf + .004)), 'hair', hair, .25)
@@ -142,11 +142,11 @@ class Man:
             sw = -sd * c(1, .04); s.hand(B, sd, at((.02 + .19 * sw, sd * .27, .86 + .05 * abs(sw))), (-1, .25, -.1))
         return B
 
-    def sit(s, seat, spread=62., knee=70., lean=6., twist=0., nod=0., look=0., hands=None, feet=None, side=0.):
+    def sit(s, seat, spread=62., knee=70., lean=6., twist=0., nod=0., look=0., hands=None, feet=None, side=0., back=0.):
         """Astride: seat is a 4x4 at the place of the pelvis bone; hands: {1: point, -1: point} in the world."""
         z = s.size; B = s.spine(seat, lean, twist, nod, look, side); B['head'] = B['head'] @ about((0, 0, 1.54 * z), rot('x', -.7 * side))      # the head keeps upright when the body gives way
         for k, sd in (('L', 1), ('R', -1)):
-            m = lambda v_: V3(v_[0], v_[1] * sd, v_[2]); B['thigh' + k] = seat @ about(m(H0) * z, rot('z', sd * 12), rot('x', sd * 26), rot('y', -spread)); B['shin' + k] = B['thigh' + k] @ about(m(K0) * z, rot('y', knee)); B['foot' + k] = B['shin' + k] @ about(m(A0) * z, rot('y', (feet or -8)))
+            m = lambda v_: V3(v_[0], v_[1] * sd, v_[2]); B['thigh' + k] = seat @ about(m(H0) * z, rot('z', sd * 12), rot('x', sd * 26), rot('y', back - spread)); B['shin' + k] = B['thigh' + k] @ about(m(K0) * z, rot('y', knee)); B['foot' + k] = B['shin' + k] @ about(m(A0) * z, rot('y', (feet or -8)))
         for sd in (1, -1): s.hand(B, sd, hands[sd])
         return B
 

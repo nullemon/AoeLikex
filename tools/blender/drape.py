@@ -1,6 +1,6 @@
 """The hangings of the start screen as true cloth: a wide piece gathered on its rod, drawn aside by a cord and left to fall, moved by the air from the river. Worked out by Blender's cloth simulation and kept as points.
 
-    python3 tools/blender/drape.py <outdir> <name> [wide|tall] [side]        works one out alone and prints how far it still moves; <outdir>/keep/drape_*.npz
+    python3 tools/blender/drape.py <outdir> <name> [wide|tall] [side]        works one out alone and prints how far it still moves; <outdir>/drape_*.npz
 
 hang(...) gives the points of the settled cloth, or a round of moments whose end runs into its beginning.
 """
@@ -31,8 +31,8 @@ def simulate(top, wide, tie_z, tie_x, low=.04, nu=150, nv=170, seed=0, settle=13
 
 
 def hang(folder, name, **kw):
-    """The points, from the folder keep/ if they were worked out before."""
-    f = os.path.join(folder, 'keep', 'drape_%s.npz' % name); os.makedirs(os.path.dirname(f), exist_ok=True)
+    """The points, from the folder if they were worked out before."""
+    f = os.path.join(folder, 'drape_%s.npz' % name); os.makedirs(os.path.dirname(f), exist_ok=True)
     if not os.path.exists(f): t = '%s.%d.npz' % (f, os.getpid()); np.savez_compressed(t, p=simulate(**kw)); os.replace(t, f)
     return np.load(f)['p']
 

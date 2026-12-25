@@ -24,7 +24,8 @@ export function wallShade(ctx, list, ways, age) {
         const m = ways(e), t = (THICK[y] || 0.4) + more, h = HIGH[y] * grown + more, x = e.x, z = e.y;
         if (m & 3 || !(m & 12)) block(ctx, m & 1 ? x - 0.5 : x - t, z - t, m & 2 ? x + 0.5 : x + t, z + t, h);
         if (m & 12) block(ctx, x - t, m & 4 ? z - 0.5 : z - t, x + t, m & 8 ? z + 0.5 : z + t, h);
-      } else if (GATE[y]) { // roofed from end to end, so its shadow is one with that of the walls beside it
+      } else if (GATE[y] && e.built) { // (the pictures of its building site have their own)
+        // roofed from end to end, so its shadow is one with that of the walls beside it
         const w = e.w / 2, d = e.h / 2, t = 0.45 + more;
         if (e.w > e.h) block(ctx, e.x - w, e.y - t, e.x + w, e.y + t, GATE[y] * grown + more); else block(ctx, e.x - t, e.y - d, e.x + t, e.y + d, GATE[y] * grown + more);
       }

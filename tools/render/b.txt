@@ -155,12 +155,14 @@ python3 tools/blender/pixel_art.py render-out/r elephant:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buck:4
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:3
 python3 tools/blender/pixel_art.py render-out/r warelephant:0
+mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=720 H=1280 SAMPLES=32 THREADS=2 python3 tools/blender/credits.py render-out/startdraft steps
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb6 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 6-11
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:5
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 64 79
 mkdir -p render-out/start && CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:4 python3 tools/blender/city.py render-out/start city_day day
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buck:2
 python3 tools/blender/pixel_art.py render-out/r warelephant:4
+mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=720 H=1280 SAMPLES=32 THREADS=2 ALPHA=1 python3 tools/blender/pavilion.py render-out/startdraft near_tall:frame,cloth,lamp,table
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb24 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 24-29
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:7
 python3 tools/blender/pixel_art.py render-out/r warelephant:7
@@ -170,6 +172,7 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb48 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 48-53
 mkdir -p render-out/story2/box && W=2340 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story2 box frame
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:0
+mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=20 THREADS=2 LOD=.8 MOVE=8:16-31/96 BOX=.13,.42,.28,.58 python3 tools/blender/pavilion.py render-out/startdraft move:land,city,road
 mkdir -p render-out/story2/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story2 box inner
 mkdir -p render-out/story2/box && W=700 SAMPLES=8 RES=40 THREADS=4 python3 tools/blender/story_box.py render-out/story2 haldighati_4 actor:birds:0-1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:7
@@ -178,6 +181,7 @@ python3 tools/blender/pixel_art.py render-out/r rajput:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:7
 python3 tools/blender/pixel_art.py render-out/r chariot:0
+mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=20 THREADS=2 LOD=.8 MOVE=8:64-79/96 BOX=.13,.42,.28,.58 python3 tools/blender/pavilion.py render-out/startdraft move:land,city,road
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:6
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb84 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 84-89
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:4
@@ -270,12 +274,6 @@ CAST=/tmp/introflag24 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py dr
 CAST=/tmp/introflag42 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 42-47
 CAST=/tmp/introflag60 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 60-65
 CAST=/tmp/introflag78 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 78-83
-CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:0 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
-CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:1 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
-CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:4 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
-CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:5 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
-CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:0 python3 tools/blender/city.py render-out/start city_close day 40,300,-52,.30,.40,10
-CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:1 python3 tools/blender/city.py render-out/start city_close day 40,300,-52,.30,.40,10
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_y_a3
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house2_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow town_a4
