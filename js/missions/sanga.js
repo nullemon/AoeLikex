@@ -11,7 +11,7 @@ import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, h
 import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.6 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
-const count = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.93 : n); // where the hard level is hard enough
+const count = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.86 : n); // where the hard level is hard enough
 const made = new Map(), like = (type, key, change) => { const k = type + ':' + key; if (!made.has(k)) made.set(k, { ...UNITS[type], ...change(UNITS[type]) }); return made.get(k); }; // the same man, stronger or weaker for a while
 const wear = (u, d) => { if (u.def !== d) u.def = d; };
 const tents = (g, o, list) => { for (const [x, y] of list) calm(raise(g, 'camp', o, Math.floor(O + x), Math.floor(O + y))); };
@@ -385,7 +385,7 @@ export const bayana = {
 // So one wing must be broken first. When the Maharana is hit, a noble takes his place under the umbrella, and the army holds together for five more minutes. Silhadi's troop stands on the right and does nothing: nobody knows why.
 const CARTS = Array.from({ length: 12 }, (_, k) => [47 + k * 2, 26 + k * 2]), GUNS = [2, 4, 7, 9]; // the line runs down the screen; which carts have a gun behind them
 export const behind = (u) => u.x - u.y > 20.5, RIGHT = spot(44, 19), LEFT = spot(76, 51), BABUR = spot(67, 25), CENTRE = spot(24, 74), SILHADI = spot(40, 87), LINE5 = spot(59, 38);
-const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord: 'mahdi', name: 'left' }], HOLDS = 300, STRUCK = 72, RIDES = 190, crew = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.9 : n); // how long they fight on without the Maharana; when he is hit at the latest; when Babur's wings come out by themselves
+const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord: 'mahdi', name: 'left' }], HOLDS = 300, STRUCK = 72, RIDES = 190, crew = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.84 : n); // how long they fight on without the Maharana; when he is hit at the latest; when Babur's wings come out by themselves
 
 export const khanwa = {
   names: ['Mewar', 'Babur'], flags: ['mewar', 'timurid'], weather: 'haze', nobuild: true, notrain: true,
