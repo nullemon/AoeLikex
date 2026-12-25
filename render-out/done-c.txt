@@ -428,3 +428,4 @@ CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw re
 CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 12-15
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 52-55
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees deadtree_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees chir_1
