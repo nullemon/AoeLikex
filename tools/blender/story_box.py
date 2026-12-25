@@ -117,6 +117,16 @@ def only(objs, name):
         for o in l: o.visible_camera = n == name
 
 
+def clear(objs, names, front):
+    """Moves the figures before a surface so far towards the eye that they only throw their shadow on it and do not stand in it: where a back is sunk into the surface, a black shape would stay behind when the figure walks on."""
+    bpy.context.view_layer.update()
+    for n in names:
+        for o in objs.get(n, []):
+            y = max((o.matrix_world @ Vector(c)).y for c in o.bound_box)
+            if y > front: o.location.y -= min(1.2, y - front)
+    bpy.context.view_layer.update()
+
+
 ROOT_ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -142,22 +152,22 @@ def main():
     # The light comes from the front, so nothing behind a board or a figure can throw a shadow on it. It is left out: it costs memory, and where its carving bulges out through the board in front, that place would be black.
     for name, z, fn in T['boards']:
         if z > far: continue
-        b = fn(RES if name in want else low); objs[name] = [board_mesh(b, z, name, wear=.06 if name == 'sky' else .35)]; del b      # finely only where the eye will see it; worn spots in a sky look like dirt
+        b = fn(RES if name in want or what == 'whole' else low if far - z < 4.2 else min(low, 18)); objs[name] = [board_mesh(b, z, name, wear=.06 if name == 'sky' else .35, half=min(b.res, 42) if name == 'sky' else None)]; del b      # finely only where the eye will see it; worn spots in a sky look like dirt
     acts = {name: (z, fn) for name, z, fn in T.get('actors', [])}; as_list = lambda q: q if isinstance(q, list) else [q]
     for name, (z, fn) in acts.items():
-        if z <= far and (what != 'actor' or name != arg[0]): objs[name] = as_list(fn(0, z))
+        if (z <= far or what == 'whole') and (what == 'whole' or far - z < 5.2) and (what != 'actor' or name != arg[0]): objs[name] = as_list(fn(0, z))      # a figure far in front of a board throws no shadow there that one would see
     if what == 'whole': return shoot(f'{src}/whole.png')
     if what == 'boards':
         for name in want:
             for n in [n for n in objs if depth[n] > depth[name]]: [bpy.data.objects.remove(o) for o in objs.pop(n)]
-            only(objs, name); roll = 'tile' in T.get('move', {}).get(name, {}); aim(s, w, h, (-ROLL, WIDE[1], ROLL, WIDE[3]) if roll else WIDE)
+            clear(objs, acts, depth[name] - .40); only(objs, name); roll = 'tile' in T.get('move', {}).get(name, {}); aim(s, w, h, (-ROLL, WIDE[1], ROLL, WIDE[3]) if roll else WIDE)
             for n in objs:      # what rolls by carries no shadow of what stays, and throws none on it
                 for o in objs[n]: o.visible_shadow = not roll or n == name
             shoot(f'{src}/raw_{name}.png', objs[name])
     if what == 'actor':      # actor:<name>:<from>-<to>
         name = arg[0]; z, fn = acts[name]; a, b = (int(v) for v in (arg[1].split('-') if len(arg) > 1 else (0, 0)))
         for k in range(a, b + 1):
-            objs[name] = as_list(fn(k, z)); only(objs, name); shoot(f'{src}/act_{name}_{k}.png', objs[name])
+            objs[name] = as_list(fn(k, z)); bpy.context.view_layer.update(); clear(objs, [n for n in acts if n != name], min((o.matrix_world @ Vector(c)).y for o in objs[name] for c in o.bound_box) - .02); only(objs, name); shoot(f'{src}/act_{name}_{k}.png', objs[name])
             for o in objs[name]: bpy.data.objects.remove(o)
 
 

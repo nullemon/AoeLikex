@@ -52,7 +52,9 @@ def d2_hills(res):
 
 
 def d2_post(res):      # the gate of the post close by, on the right
-    z = 5.6; b = full(z, res, 34, -4.6, 3.6); s = 1 + z / D; y = lambda x: 2.25 * s; rampart(b, y, 1.2 * s, b.x1 - .02, 2.55 * s, .10, .52 * s, POST, courses=9, line=.014); [bastion(b, x * s, 2.35 * s, 1.55 * s, 3.55 * s, .24, POST) for x in (1.75, 6.9)]; gate(b, 4.3 * s, 2.28 * s, 2.7 * s, 3.05 * s, .30, POST); return b
+    z = 5.6; b = full(z, res, 34, -4.6, 3.6); s = 1 + z / D; y = lambda x: 2.25 * s; rampart(b, y, 1.2 * s, b.x1 - .02, 2.55 * s, .10, .52 * s, POST, courses=9, line=.014); [bastion(b, x * s, 2.35 * s, 1.55 * s, 3.55 * s, .24, POST) for x in (1.75, 6.9)]; gate(b, 4.3 * s, 2.28 * s, 2.7 * s, 3.05 * s, .30, POST); w = .50 * s; b.cord([(2.93 * s, -.74 * s), (5.67 * s, -.74 * s)], .12 * s, POST[1], .06, z=.44, sub=0)
+    for q in range(5): x, y = (4.3 + .52 * (q - 2)) * s, -.76 * s; b.form([(x - w * .43, y + w * .1), (x - w * .43, y - w * .48), (x - w * .34, y - w * .78), (x - w * .14, y - w * .96), (x, y - w * 1.04), (x + w * .14, y - w * .96), (x + w * .34, y - w * .78), (x + w * .43, y - w * .48), (x + w * .43, y + w * .1)], POST[0], .06, .04, .42, line=.012)
+    return b
 
 
 def d2_mid(res): return ground(res, 4.4, bumps(2.12, (-6, .3, 2.6)), ('#b07a34', '#e3b870', '#6e4418'), 36, 50, 16, y0=-.6)
@@ -130,12 +132,12 @@ SCENES = {
         frames=dict(pratap=8), move=dict(pratap=dict(fps=3)),
         cam=[[0, -.7, 0, 0], [.55, .1, 0, .5], [1, .65, -.05, .9]], dust=dict(n=40, y=[-1, 3.2], z=[1, 8], go=[.07, -.03], r=.018, a=.5, c='#ffe6b0')),
     'dewair_2': dict(
-        boards=[('sky', 10.5, lambda r: sky(r, **FIGHT, clouds=((-4.6, -2.7, 2.6, .48, 7), (-.9, -2.95, 1.7, .34, 5)))), ('hills', 8.8, d2_hills), ('post', 5.6, d2_post), ('mid', 4.4, d2_mid), ('dust1', 3.4, lambda r: dustbank(r, 3.4, 4, 2.75, .42, ((-5.2, 3.0, 1, 8), (.2, 2.4, .9, 7)))), ('dust2', 1.2, lambda r: dustbank(r, 1.2, 9, 3.42, .42, ((-6.2, 2.6, 1, 8), (-2.6, 2.2, .8, 7)))), ('front', .5, d2_front)],
-        actors=[('guards', 5.65, group(walker('matchlockman', 'guard', 2.95, -.18, 1.30, team='#2f6a4c', flip=True), walker('matchlockman', 'guard', 5.65, -.18, 1.30, team='#a8301c', flip=True))), ('horse2', 3.0, raj(-5.35, 2.82, 1.55, 5, 'jhala', '#d98a1e', horse_='#7e3416', also=sword(-45))), ('pratap', 2.5, raj(-2.7, 2.98, 1.75, 0, 'pratap', also=sword(-45))), ('amar', 1.9, raj(.95, 3.25, 1.88, 3, 'rajput', '#c4391e', horse_='#e8e0d0', also=lambda M: __import__('story_figures').lance(M)))],
+        boards=[('sky', 10.5, lambda r: sky(r, **FIGHT, puff=('#d8885a', '#7a3a2c'), clouds=((-4.6, -2.7, 2.6, .48, 7), (-.9, -2.95, 1.7, .34, 5)))), ('hills', 8.8, d2_hills), ('post', 5.6, d2_post), ('mid', 4.4, d2_mid), ('dust1', 3.4, lambda r: puffs(r, 3.4, 4, ((-1.25, 2.72, 1.55, 5), (-2.15, 2.15, .72, 3), (-4.75, 2.50, 1.25, 4), (-5.35, 2.05, .50, 2), (-7.0, 2.42, .95, 3)))), ('dust2', 1.2, lambda r: puffs(r, 1.2, 9, ((-.80, 3.32, .95, 4), (-1.62, 3.18, .46, 2), (-4.30, 3.04, .70, 3)))), ('front', .5, d2_front)],
+        actors=[('guards', 5.65, group(walker('matchlockman', 'guard', 3.80, -.42, 1.35, team='#2f6a4c', flip=True), walker('matchlockman', 'guard', 5.10, -.42, 1.35, team='#a8301c', flip=True))), ('horse2', 3.0, raj(-5.35, 2.82, 1.55, 5, 'jhala', '#d98a1e', horse_='#7e3416', also=sword(-45))), ('pratap', 2.5, raj(-2.7, 2.98, 1.75, 0, 'pratap', also=sword(-45))), ('amar', 1.9, raj(.95, 3.25, 1.88, 3, 'rajput', '#c4391e', horse_='#e8e0d0', also=lambda M: __import__('story_figures').lance(M)))],
         frames=dict(horse2=8, pratap=8, amar=8), move=dict(horse2=dict(TROT, go=[.05, 0]), pratap=dict(TROT, phase=.3, go=[.06, 0]), amar=dict(TROT, phase=.6, go=[.07, 0]), dust1=dict(bob=[.05, .9], go=[-.05, 0]), dust2=dict(bob=[.05, .8, 1], go=[-.07, 0])),
         cam=[[0, -.75, 0, 0], [.5, 0, 0, .6], [1, .7, -.05, .7]], dust=dict(n=80, y=[0, 3.6], z=[1, 6], go=[-.25, -.06], r=.026, a=.6, c='#ffd79a')),
     'dewair_3': dict(
-        boards=[('sky', 10.5, lambda r: sky(r, **EVENING, sun=(-3.9, -1.55, .46), clouds=((3.6, -2.75, 2.6, .46, 6), (-.6, -2.9, 1.8, .34, 5)))), ('hills', 8.8, d3_hills), ('plain', 6.6, d3_plain), ('arms', 3.4, d3_arms), ('ground', 2.9, d3_ground), ('front', .5, d3_front)],
+        boards=[('sky', 10.5, lambda r: sky(r, **EVENING, puff=('#ecc0a0', '#8a7088'), sun=(-3.9, -1.55, .46), clouds=((3.6, -2.75, 2.6, .46, 6), (-.6, -2.9, 1.8, .34, 5)))), ('hills', 8.8, d3_hills), ('plain', 6.6, d3_plain), ('arms', 3.4, d3_arms), ('ground', 2.9, d3_ground), ('front', .5, d3_front)],
         actors=[('home1', 2.6, person('leaving', -5.7, 3.02, 1.86, flip=True, who=0)), ('home2', 2.5, person('leaving', -3.95, 3.10, 1.90, flip=True, who=1)), ('home3', 2.4, person('leaving', -2.15, 3.16, 1.92, flip=True, who=2)), ('captain', 2.3, person('escort', 3.55, 3.20, 2.05, flip=True))],
         frames=dict(home1=8, home2=8, home3=8), move=dict(home1=dict(fps=8, go=[-.10, 0]), home2=dict(fps=8, phase=.3, go=[-.10, 0]), home3=dict(fps=8, phase=.7, go=[-.10, 0])),
         cam=[[0, .65, 0, 0], [.55, .1, 0, .5], [1, -.6, 0, .7]], dust=dict(n=30, y=[0, 3.2], z=[1, 7], go=[-.05, -.03], r=.020, a=.5, c='#ffd79a')),

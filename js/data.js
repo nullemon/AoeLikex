@@ -229,6 +229,11 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'King of the north, a poet and a friend of scholars. When he is wounded, he will turn back.',
   },
+  paranjothi: {
+    name: 'Paranjothi', art: 'guardsman', hp: 620, atk: 17, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.5, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    desc: 'General of the Pallavas. When he is wounded, his men will lead him away, and the army goes with him.',
+  },
   // ---- Naiki Devi (js/missions/naiki.js). Everybody wears the clothes of others.
   naiki: {
     name: 'Naiki Devi and the child king', art: 'warelephant', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down

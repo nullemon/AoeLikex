@@ -59,6 +59,30 @@ Sources: [Siege of Chittorgarh](https://en.wikipedia.org/wiki/Siege_of_Chittorga
 
 Left out on purpose: the two great towers and all temples (they stood, but they are sacred places or stand beside them). Where Prince Pratap was during the siege, no source we read tells.
 
+## Kumbhalgarh, October 1577 to April 1578
+
+Sources: [Kumbhalgarh](https://en.wikipedia.org/wiki/Kumbhalgarh), [Bhamashah](https://en.wikipedia.org/wiki/Bhamashah), [Maharana Pratap](https://en.wikipedia.org/wiki/Maharana_Pratap); shortage of water: [ancient-history-sites](https://www.ancient-history-sites.com/sites/kumbhalgarh/) only; the land: [places/kumbhalgarh.md](places/kumbhalgarh.md).
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. The ridge | The fort on its ridge, very long walls, siege from October 1577 to April 1578 under Shahbaz Khan. The outline is measured from the lower ground 2.6 km east, looking west, carved three times as high. | The rider, his clothes and flag, the tents, the course and size of the wall, the palace. The great round bastions are the ones that stand there today. |
+| 2. The tank | One source says that the water ran short. | Which tank, its steps, the people. The dark lower steps show where the water once stood. |
+| 3. The night | He was gone when the fort fell. | Everything else: the way, the companions, the lamp. No source tells it. The fires on the wall are the ones of our chapter. The hills are measured from the forest 2 km west. |
+| 4. The chest | Bhamashah gave money for the war; Wikipedia puts it after Haldighati, without a year. | The place, the tree, the huts, the chest. That it was after Kumbhalgarh is our order, and the text says "at some time in these years". |
+
+Left out: the temples inside the fort. Palaces are shown with flat roofs, because a dome would be read as a temple or a tomb.
+
+## Dewair, autumn 1582 (some say 1583)
+
+Sources: [Battle of Dewair (1582)](https://en.wikipedia.org/wiki/Battle_of_Dewair_(1582)), [Battle of Dewair (1606)](https://en.wikipedia.org/wiki/Battle_of_Dewair_(1606)), [Maharana Pratap](https://en.wikipedia.org/wiki/Maharana_Pratap); the land: [places/dewair.md](places/dewair.md).
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. The valley | A long valley between two walls of hills with the post of Dewair at its upper end. The hills are measured from its lower end, looking north; they are drawn a little higher than they are. | The small fort, the beacon on it, who rode with him. |
+| 2. The storm | The post was stormed. | How. The rider with the lance is Prince Amar Singh as the story has him; the text says that the same story is told of 1606. |
+| 3. The garrison goes home | Other posts were given up; thirty-six by one count. | That these men laid down their arms and were let go in peace. The hills are measured from Dewair, looking south-west. |
+| 4. The plough | Most of Mewar was his again before he died in January 1597, but not Mandalgarh and not Chittor. | The village and its people. The hill far off has the measured outline of Chittor, but from this field one could not see it: it is there because the text speaks of it. |
+
 ## How to add a story
 1. Texts: `writing/endings/<chapter>.json` → `python3 tools/story/take.py` copies them into `assets/story/` and renews `index.json`. A story before a chapter is called `before_<chapter>`.
 2. Pictures: scenes in `tools/blender/story_<chapter>.py`; `story_box.py <out> <scene> carve` shows the drawing at once, without Blender. A page whose scene is missing keeps the scene before it.

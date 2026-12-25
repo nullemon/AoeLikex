@@ -373,7 +373,9 @@ def ploughman(i=0):
     """A farmer behind his plough: two oxen, a beam of wood with a small share; the walking picture of the gun's team without the gun."""
     import gunpowder
     from moves_gun import OX
-    before = set(bpy.data.objects); people.WHAT = 'cannon'; c = gunpowder.Cannon(); c.pose('walk', i % 8, 8, 0)
+    import beasts
+    before = set(bpy.data.objects); people.WHAT = 'cannon'; c = gunpowder.Cannon(); keep = beasts.KINDS['ox']; T = beasts.kind(beasts.CATTLE, .095, tall=keep['tall'], px=keep['px'], antler=dict(beasts.LYRE, size=.80), coat='white'); T['folds'] = [*T['folds'][:-1], [(x + (.055 if .0 < x < .40 else .03), y, w, h) for x, y, w, h in T['folds'][-1]]]
+    beasts.KINDS['ox'] = T; c.pose('walk', i % 8, 8, 0); beasts.KINDS['ox'] = keep      # a small hump right over the shoulder, a smooth back
     for J in c.men.values():
         for g in (J['root'], J['loose'], J['pool']):
             for o in g.children_recursive: o.hide_render = True
@@ -420,3 +422,133 @@ def escort(i=0):
     """A captain of Mewar shows the garrison the open road; his sword is sheathed."""
     pose = P(foot=1, sp=3, gL=(.09, .07, 0), gR=(-.09, -.08, 0), tL=8, tR=24, head=4, armR=1, oR=(.45, -.14, .84), vR=(-.2, -.9, -.6), aL=(4, 12, -12), eL=22)
     return man('swordsman', pose, SAFFRON, 'jhala')
+
+
+# ------------------------------------------------------------------ Gudapura, about 1180. Clothes of that time in the north: cloth wrapped round the hips, a shawl, much jewellery, no sewn coat at court (ours after sculpture, docs/story-scenes.md)
+GEAR['boyking'] = dict(GEAR['mahout'], skin='#b0703f', hip=edged(weave('dot', 10, .040, '#d9a033', '#f6e2a8'), (.014, GLD), (.010, RED)), dhoti=edged('#f6ead0', (.012, GLD), (.024, SAF), (.008, GLD)), pleat=('#f6ead0', GLD), beard=None, tache='none', grey=False, hat='pagri', cloth='#d9861e', crown=True, trim=GLD, shawl=False, beads=True, torque=True)
+GEAR['minister'] = dict(GEAR['mahout'], skin='#a86538', hip=edged(weave('dot', 10, .040, '#7a2418', GLD), (.014, GLD)), dhoti=edged('#efe4c8', (.012, RED), (.020, GLD)), pleat=('#efe4c8', RED), beard='full', tache='up', grey=True, hat='pagri', cloth='#efe4c8', trim=GLD, shawl=True, beads=True, torque=True)
+GEAR['chauhan'] = dict(GEAR['spearman'], dhoti=edged('#e9d9b0', (.014, RED), (.012, GLD)), pleat=('#e9d9b0', RED), hat='pagri', cloth='#c8501e', trim=GLD)
+GEAR['queen'] = dict(GEAR['villagerw'], skin='#b8774a', coat=edged(weave('dot', 10, .040, '#1f5a52', GLD), (.012, GLD)), hip=edged(weave('dot', 11, .046, '#f0e2c0', GLD), (.012, GLD), (.016, RED), (.008, GLD)), dhoti='#8e1f2c', drape=edged(weave('dot', 11, .05, '#8e1f2c', GLD), (.016, GLD), (.020, '#1f5a52'), (.010, GLD)), pleat=('#a83040', GLD))
+GEAR['ladyold'] = dict(GEAR['villagerw'], grey=True, coat=edged('#d8cdb0', (.012, RED)), hip=edged('#e9dfc4', (.012, RED), (.016, GLD)), dhoti='#ece2c8', drape=edged('#ece2c8', (.014, RED), (.012, GLD)), pleat=('#f3ead2', RED))
+GEAR['lady'] = dict(GEAR['villagerw'], coat=edged(weave('dot', 10, .040, '#d9861e', GLD), (.012, GLD)), hip=edged(weave('dot', 11, .046, '#23406e', GLD), (.012, GLD), (.016, RED)), dhoti='#2c5a86', drape=edged('#2c5a86', (.016, GLD), (.020, RED), (.010, GLD)), pleat=('#3a6c98', GLD))
+
+
+def young(J, body=1., head=1.16):
+    """A child's measure: the head is larger against the body, shoulders and chest are slighter."""
+    J['spine'].scale = (.90 * body, .88 * body, .97 * body); J['neck'].scale = (.92, .92, .80); J['head'].scale = (head / .90, head / .88, head / .97); bpy.context.view_layer.update()
+
+
+def throne(i=0):
+    """The seat of the kings of Ajmer, made for a grown man: a broad low throne of gilded wood with a high back and cushions; the boy sits on its edge and his feet do not reach the ground."""
+    pose = P(foot=1, x=-.02, dz=.02, gL=(.30, .08, .16), gR=(.30, -.08, .16), tL=6, tR=6, sp=2, head=0, armR=1, oR=(.20, -.20, .60), vR=(-.6, -.9, -.4), armL=1, oL=(.20, .20, .60), vL=(-.6, .9, -.4))
+    def seat(J):
+        young(J); J['root'].scale = (.80,) * 3; J['root'].location.z += .46; J['root'].location.x += .24; bpy.context.view_layer.update(); D = horse.DYE; g, r, w = mat('#dba23a', .35, .7), mat('#a5241a', .9), mat('#7a3f1c', .6)
+        box(.98, .98, .10, (-.20, 0, .50), g); box(.90, .90, .24, (-.20, 0, .36), w); box(1.06, 1.06, .07, (-.20, 0, .23), g)
+        for x in (-.62, .22): box(.13, .13, .24, (x, -.42, .10), g)
+        for k in range(5): box(.05, .02, .17, (-.54 + .17 * k, -.46, .36), g)
+        j = joint(); K, B = horse.Kit(), horse.Kit(); red, gold, white = np.array(lin('#a5241a')), D['gold'], np.array(lin('#efe4c8'))
+        K.lathe((-.20, 0, .53), (0, 0, 1), [(0, .001, red), (0, .43, red), (.03, .47, red), (.06, .47, gold), (.10, .44, red), (.115, .001, red)], 30)      # the seat cushion
+        K.lathe((-.50, -.42, .74), (0, 1, 0), [(0, .001, gold), (0, .05, gold), (.02, .11, white), (.10, .135, white), (.74, .135, white), (.82, .11, white), (.84, .05, gold), (.84, .001, gold)], 22)      # the bolster behind him
+        K.make(horse.CLOTH, j)
+        back = [(-.70, .50), (-.76, 1.10), (-.80, 1.62), (-.79, 1.70), (-.72, 1.72), (-.68, 1.62), (-.64, 1.10), (-.58, .50)]; v = [(x, y, z) for y in (-.44, .44) for x, z in back]; n = len(back); mesh(v, [tuple(range(n)), tuple(range(n, 2 * n))[::-1], *[(q, (q + 1) % n, n + (q + 1) % n, n + q) for q in range(n)]], g, smooth=False)
+        for y in (-.44, .44): B.ball((-.76, y, 1.80), .075, gold)
+        for q in range(6): B.ball((-.70 + .012 * q - .10 * q / 5, -.45, .64 + .18 * q), .030, np.array(lin('#b3261a')))
+        B.make(horse.METAL, j)
+    return man('villager', pose, SAFFRON, 'boyking', also=seat)
+
+
+def regent(i=0):
+    """Karpuradevi, his mother, stands beside the seat; one hand rests on its back, with the other she gives the order."""
+    pose = P(foot=1, sp=2, gL=(.08, .07, 0), gR=(-.06, -.07, 0), tL=10, tR=20, head=4, armR=1, oR=(.40, -.16, (.86, .88, .90, .88)[i % 4]), vR=(-.3, -.9, -.5), aL=(6, 22, -12), eL=40)
+    return man('villagerw', pose, gear='queen')
+
+
+def counsel(i=0, gear='minister', bow=16):
+    """A minister who reports, his head a little bent, his hands before him."""
+    pose = P(foot=1, sp=bow, gL=(.07, .07, 0), gR=(-.05, -.07, 0), tL=10, tR=18, head=-4, armR=1, oR=(.27, -.09, .72), vR=(-.5, -.9, -.4), armL=1, oL=(.27, .07, .70), vL=(-.5, .9, -.4))
+    return man('villager', pose, SAFFRON, gear)
+
+
+def upright(i=0, gear='lady', phase=0, hold=False):
+    """A woman of Nagarjuna's house walks out of the gate: slowly, her head up, nobody holds her."""
+    a = 2 * math.pi * ((i + phase) % 8) / 8; st = .11 * math.sin(a)
+    pose = P(foot=1, sp=-1, head=-3, gL=(st, .06, max(0, .035 * math.cos(a))), gR=(-st, -.06, max(0, -.035 * math.cos(a))), tL=8, tR=10, armR=1, oR=(.19, -.08, .74) if hold else (.10 + .05 * math.sin(a), -.17, .58), vR=(-.6, -.9, -.4), aL=(6 + 10 * math.sin(a), 10, -12), eL=22)
+    return man('villagerw', pose, gear=gear)
+
+
+def aside(i=0, gear='chauhan', kind='spearman'):
+    """A soldier who has stepped out of the way and looks down before the women; the point of his spear is up."""
+    pose = P(foot=1, sp=3, gL=(.06, .07, 0), gR=(-.05, -.07, 0), tL=10, tR=20, head=24, armR=1, oR=(.13, -.235, .655), vR=(-.5, -.5, -1), ax=people.SPEAR_UP, aL=(6, 14, -12), eL=30)
+    def also(J):
+        for n, k in J.items():
+            if n == 'shield' and hasattr(k, 'children_recursive'):
+                for o in k.children_recursive: o.hide_render = True
+    return man(kind, pose, SAFFRON, gear, 'spear', also=also)
+
+
+def alone(i=0):
+    """The boy after the victory, on foot, seen from the side, his arms hanging: nobody is near him."""
+    pose = P(foot=1, sp=2, gL=(.04, .07, 0), gR=(-.04, -.07, 0), tL=10, tR=16, head=-12, aR=(4, 8, -12), eR=10, aL=(4, 8, -12), eL=10)
+    return man('villager', pose, SAFFRON, 'boyking', also=lambda J: young(J))
+
+
+CAMEL = dict(      # in metres, looking along +X; the lines after photographs of the one-humped camel of Rajasthan
+    trunk=[(-.98, 1.52, .06, .10), (-.92, 1.50, .17, .19), (-.74, 1.46, .25, .26), (-.48, 1.45, .29, .27), (-.16, 1.42, .33, .31), (.16, 1.38, .34, .35), (.44, 1.36, .30, .36), (.64, 1.38, .22, .28), (.76, 1.40, .13, .17), (.80, 1.40, .05, .07)],
+    hump=[(-.52, 1.66, .10, .06), (-.36, 1.78, .15, .15), (-.16, 1.86, .17, .22), (.06, 1.82, .17, .20), (.26, 1.72, .14, .12), (.38, 1.64, .08, .06)],
+    neck=[(.42, 1.46, .16, .25), (.64, 1.36, .15, .22), (.86, 1.27, .12, .165), (1.06, 1.29, .10, .135), (1.22, 1.43, .088, .115), (1.31, 1.62, .078, .100), (1.35, 1.82, .070, .090), (1.37, 1.98, .068, .085), (1.38, 2.07, .060, .070)],
+    head=[(1.30, 2.09, .055, .055), (1.36, 2.12, .088, .098), (1.46, 2.11, .090, .102), (1.58, 2.06, .070, .082), (1.70, 2.00, .058, .066), (1.80, 1.955, .060, .066), (1.87, 1.92, .050, .052), (1.90, 1.90, .02, .025)])
+
+
+def camel(i=0, sit=False, load='bales', cloth='#a5241a', scale=.70):
+    """The dromedary of Rajasthan: a long bowed neck, one hump, long legs with knees like cushions; standing or lying on its folded legs. load: bales | saddle."""
+    from horse import solid, lump
+    from mathutils import noise as pn
+    dz = -.80 if sit else 0; S = CAMEL; up_ = lambda q: [(x, z + dz, w, h) for x, z, w, h in q]; P_ = [solid(up_(S['trunk']), seg=30), solid(up_(S['hump']), seg=24), solid(up_(S['neck']), seg=22), solid(up_(S['head']), seg=20)]
+    P_ += [lump(1.42, y, 2.155 + dz, .055, .030, .028, -20) for y in (.062, -.062)] + [lump(1.76, y, 1.905 + dz, .085, .028, .030, -26) for y in (.022, -.022)] + [lump(.40, 0, 1.05 + dz, .16, .13, .07, 6)]      # brow, lips, the pad under the breast
+    for y in (.19, -.19):
+        P_ += [lump(.50, y * .95, 1.46 + dz, .26, .10, .15, 64), lump(.44, y * 1.0, 1.24 + dz, .20, .09, .12, 80), lump(-.66, y * .95, 1.44 + dz, .27, .11, .22, 70), lump(-.56, y * 1.0, 1.22 + dz, .24, .10, .16, 58)]
+        if not sit:
+            f = .10 if y > 0 else -.02; b = -.12 if y > 0 else .03
+            P_ += [solid([(.46, 1.28, .10, .15), (.42, 1.10, .085, .11), (.43 + f * .3, .90, .066, .078), (.45 + f * .6, .70, .055, .060), (.46 + f * .7, .60, .066, .072), (.455 + f * .75, .54, .056, .062), (.455 + f * .85, .36, .040, .043), (.46 + f, .18, .042, .047), (.475 + f, .10, .052, .056), (.50 + f, .045, .075, .062)], y, seg=16), lump(.525 + f, y, .030, .125, .088, .034, 0),
+                   solid([(-.68, 1.30, .11, .20), (-.56, 1.10, .098, .155), (-.62 + b * .3, .92, .072, .098), (-.76 + b * .5, .76, .052, .064), (-.83 + b * .6, .66, .054, .070), (-.82 + b * .7, .56, .044, .052), (-.80 + b * .85, .36, .040, .043), (-.79 + b, .18, .042, .046), (-.77 + b, .10, .050, .054), (-.745 + b, .045, .070, .060)], y, seg=16), lump(-.72 + b, y, .030, .115, .080, .034, 0)]
+        else:
+            yy = y * 1.25; P_ += [solid([(.46, .52, .10, .15), (.40, .36, .09, .11), (.52, .22, .074, .080), (.72, .13, .066, .066), (.84, .10, .070, .072), (.86, .07, .055, .055), (.70, .055, .044, .044), (.50, .055, .050, .048), (.38, .06, .066, .050)], yy, seg=16), solid([(-.66, .54, .12, .20), (-.40, .38, .11, .16), (-.18, .24, .090, .110), (-.12, .16, .075, .080), (-.34, .12, .056, .060), (-.62, .10, .056, .060), (-.80, .08, .060, .058), (-.62, .055, .048, .046), (-.42, .055, .060, .050)], yy * 1.08, seg=16)]
+    v, f = [], []
+    for a, b in P_: f += [tuple(q + len(v) for q in t) for t in b]; v += a
+    before = set(bpy.data.objects); o = mesh(v, f, mat('#808080')); m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .018; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); n = len(e.vertices); v = np.empty(n * 3); e.vertices.foreach_get('co', v); v = v.reshape(-1, 3); f = [tuple(p.vertices) for p in e.polygons]; ed = np.empty(len(e.edges) * 2, int); e.edges.foreach_get('vertices', ed); ed = ed.reshape(-1, 2); bpy.data.objects.remove(o); deg = np.bincount(ed.ravel(), minlength=n)[:, None]
+    for _ in range(4):
+        s = np.stack([np.bincount(ed[:, 0], v[ed[:, 1], c], n) + np.bincount(ed[:, 1], v[ed[:, 0], c], n) for c in range(3)], 1); v = v * .4 + .6 * s / np.maximum(deg, 1)
+    sand, pale, dark = (np.array(lin(c)) for c in ('#c08a50', '#dcb27a', '#7a4c28')); x, z = v[:, 0], v[:, 2] - dz; wool = np.array([pn.noise(Vector(p) * 9) for p in v]); st = lambda a, lo, hi: np.clip((a - lo) / (hi - lo), 0, 1)
+    k = np.clip(st(z, 1.70, 1.95) * (x < .5) + st(.30 - (z - np.interp(x, [.4, .9, 1.1, 1.3], [1.36, 1.27, 1.29, 1.6])), .28, .42) * (x > .45) * (x < 1.36) * (z > 1.0), 0, 1) * (.75 + .5 * wool); p = st(1.15 - z, 0, .5) * .8 if not sit else 0 * x; c = sand * (1 - np.clip(k, 0, 1))[:, None] + dark * np.clip(k, 0, 1)[:, None]; c = c * (1 - np.asarray(p))[:, None] + pale * np.asarray(p)[:, None]; c = c * (1 + .16 * wool)[:, None]; j = joint(); mesh(v, f, mat('#ffffff', .75, vcol=True), j, cols=c)
+    D = horse.DYE; K, B, T, W = horse.Kit(), horse.Kit(), horse.Kit(), horse.Kit(); black = np.array(lin('#140c08')); red, cream, blue, gold = np.array(lin(cloth)), np.array(lin('#efe0b8')), np.array(lin('#23406e')), D['gold']
+    for y in (1, -1):      # eye, nostril, mouth, ear
+        B.ball((1.475, y * .083, 2.125 + dz), .021, black); K.tube([(1.38, y * .066, 2.17 + dz), (1.345, y * .10, 2.215 + dz), (1.335, y * .115, 2.255 + dz)], [.030, .032, .006], sand, 8); K.tube([(1.885, y * .036, 1.945 + dz), (1.855, y * .050, 1.955 + dz)], .009, black, 5); K.tube([(1.905, y * .016, 1.895 + dz), (1.84, y * .056, 1.90 + dz), (1.74, y * .062, 1.935 + dz)], .006, black, 5)
+    t0 = (-.985, 0, 1.55 + dz); K.tube([t0, (-1.04, -.02, 1.38 + dz), (-1.03, -.02, 1.16 + dz + .1 * sit), (-1.02, -.02, 1.02 + dz + .14 * sit)], [.034, .024, .020, .034], lambda t: sand if t < .72 else dark, 8)
+    band = [(1.62, y * a, 2.045 + dz + b) for y, a, b in ((1, .02, .075), (-1, .02, .075), (-1, .072, .0), (-1, .055, -.075), (1, .055, -.075), (1, .072, 0), (1, .02, .075))]; W.tube(band, .012, red, 6)
+    for y in (-1, 1): W.tube([(1.62, y * .075, 2.045 + dz), (1.50, y * .092, 2.08 + dz), (1.39, y * .092, 2.14 + dz), (1.345, y * .04, 2.20 + dz)], .012, red, 6); T.tassel((1.62, y * .085, 2.04 + dz), .11, .020, gold, red)
+    W.tube([(1.86, -.045, 1.95 + dz), (1.60, -.13, 1.62 + dz), (1.10, -.17, 1.50 + dz), (.52, -.26, 1.68 + dz)], .010, cream, 6)      # the rein from the peg in the nose
+    for u in np.linspace(0, 1, 9): x_ = 1.03 + .20 * u; T.tassel((x_, -.115 - .02 * math.sin(u * 3.1), 1.36 + .22 * u + dz), .10, .017, gold, (red, blue)[int(u * 8) % 2])
+    top = lambda x: np.interp(x, [q[0] for q in S['hump']], [q[1] + q[3] for q in S['hump']]); rows, cols = [], []; X = np.linspace(-.62, .44, 34)
+    for a, x_ in enumerate(X):      # the cloth over hump and flanks
+        h = max(top(x_), 1.70) + .025; w = np.interp(x_, [-.62, .44], [.31, .345]) + (.14 if sit else 0); r, q = [], []
+        for u in np.linspace(-1, 1, 45):
+            au = abs(u); yy = math.copysign(w * (1 - (1 - min(1, au * 1.7)) ** 2.2) ** .5 if au < .59 else w + .012 * math.sin(a * .9), u); zz = h - (h - 1.42) * min(1, au * 1.7) ** 2.1 if au < .59 else 1.42 - (au - .59) / .41 * .44; r.append(Vector((x_, yy, zz + dz))); e = min(a, 33 - a); edge = 1 - au
+            q.append(gold if e < 1 or edge < .035 else blue if e < 3 or edge < .11 else gold if edge < .135 else cream if (a % 8 in (3, 4)) and int(au * 22) % 4 == 1 else red)
+        rows.append(r); cols.append(q)
+    K.rows(rows, cols, closed=False)
+    for x_ in X[1::2]: T.tassel((x_, -(np.interp(x_, [-.62, .44], [.31, .345]) + .012 + (.14 if sit else 0)), .985 + dz), .09, .018, gold, cream)
+    if load == 'bales':      # two bales of cloth and grain on each side, roped to a wooden frame
+        for x_, c1, c2, r_ in ((-.36, '#d8c296', '#a88a56', .20), (.16, '#b9924e', '#80602e', .22)):
+            a, d = np.array(lin(c1)), np.array(lin(c2)); K.lathe((x_ - .25, -.52, 1.42 + dz), (1, 0, 0), [(0, .001, d), (.0, r_ * .55, d), (.03, r_ * .9, a), (.10, r_ * 1.02, a), (.15, r_ * .94, d), (.17, r_ * .94, d), (.22, r_ * 1.04, a), (.29, r_ * 1.04, a), (.34, r_ * .94, d), (.36, r_ * .94, d), (.41, r_ * 1.02, a), (.48, r_ * .9, a), (.51, r_ * .55, d), (.51, .001, d)], 24)
+            W.tube([(x_, -.52 - r_ * .9, 1.42 + dz - .02), (x_ + .02, -.50 - r_ * .6, 1.42 + r_ * .85 + dz), (x_ + .02, -.25, 1.86 + dz), (x_, 0, 2.10 + dz)], .013, cream, 6)
+        for x_ in (-.40, .20): W.tube([(x_ - .06, -.34, 1.60 + dz), (x_ + .06, -.02, 2.16 + dz), (x_ + .10, .10, 2.26 + dz)], .024, D['wood'], 8); W.tube([(x_ - .06, .34, 1.60 + dz), (x_ + .06, .02, 2.16 + dz), (x_ + .10, -.10, 2.26 + dz)], .024, D['wood'], 8)
+        W.tube([(-.46, -.20, 1.88 + dz), (.30, -.20, 1.88 + dz)], .020, D['wood'], 8)
+    K.make(horse.CLOTH, j); B.make(horse.METAL, j); T.make(horse.CLOTH, j); W.make(horse.TIMBER, j); j.scale = (scale,) * 3; bpy.context.view_layer.update(); new = everything(before); fg = bake(new, '#a5241a', .5, .35, 'camel')
+    for q in new: bpy.data.objects.remove(q)
+    return fg
+
+
+def cameleer(i=0):
+    """He sits on his heels beside the resting camel and holds its rope."""
+    pose = P(foot=1, x=-.10, dz=.36, gL=(.10, .09, 0), gR=(-.08, -.09, 0), tL=14, tR=20, fR=34, sp=22, head=-8, armR=1, armL=1, oR=(.30, -.10, .38), vR=(-.4, -.9, -.2), oL=(.26, .10, .30), vL=(-.4, .9, -.2))
+    return man('villager', pose, SAFFRON, 'mason')
