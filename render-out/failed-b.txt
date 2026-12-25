@@ -52,3 +52,8 @@ exit 1  mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py rend
     _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
                                                                                                                                                       ~~~~~^^^^^^
 KeyError: 'spearman'
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=192-215@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+walk 201 130 s
+23:16.789  render           | Saved: '/home/user/AoeLikex/render-out/start2/walk-0202.png'
+walk 202 117 s
+Killed
