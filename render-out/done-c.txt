@@ -478,3 +478,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw r
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:5
