@@ -168,3 +168,4 @@ mkdir -p render-out/story3/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 too
 mkdir -p render-out/story3/box && W=2340 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story3 box frame
 mkdir -p render-out/story4 && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story4 chittor_1 whole
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:1
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
