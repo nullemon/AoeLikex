@@ -105,10 +105,19 @@ python3 tools/blender/grow.py render-out/moss/wild stable_a3_fall
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wonder_a4
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=144-167@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/gate25_2 W=640 SAMPLES=8 python3 tools/blender/opening_gate.py draw render-out/introfilm25_small 52-59
+TILE=3x2:2 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 48-55
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 88-95
 CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 54-57
 W=900 H=1200 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings lamp
+for w in virama muhammadshah jaja ratipala ranamalla; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+for w in ganapati harsha mangalesha paranjothi nizam; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:4
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:1
 mkdir -p render-out/rocketman/draft && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:1:test && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:7:test && python3 tools/blender/soldiers.py render-out/rocketman/draft look:rocketman
 W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings dhal
