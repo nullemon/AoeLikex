@@ -284,3 +284,4 @@ mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/p
 mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:6
 mkdir -p render-out/busts10 && for w in alauddin ulughkhan nusratkhan mahmudkhalji; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/busts10 && for w in dharavarsha kadambavasa jaja ratipala; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/busts10 && for w in asafkhan shaistakhan udaybhan; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
