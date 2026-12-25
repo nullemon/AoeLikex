@@ -278,6 +278,8 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_story_
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_5
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:1
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:6
