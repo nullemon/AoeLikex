@@ -124,3 +124,4 @@ python3 tools/blender/rise.py render-out/rise3b gate_x_a3
 python3 tools/blender/rise.py render-out/rise3b gate_y_a3
 python3 tools/blender/rise.py render-out/rise3b elephantpen_a3
 python3 tools/blender/rise.py render-out/rise3b gate_x
+python3 tools/blender/rise.py render-out/rise3b gate_y
