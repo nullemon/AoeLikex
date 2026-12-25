@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "haldighati_amber_story",
+   "parts": [
+    {
+     "picture": "haldighati_amber_story_1",
+     "text": "You are <b>Man Singh of Amber</b>, twenty-five years old, a Rajput and a general of the emperor Akbar. Three years ago you sat with Maharana Pratap and asked him to come to court. He refused."
+    },
+    {
+     "picture": "haldighati_amber_story_2",
+     "text": "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him. There are Rajputs in both armies. Your men still have to wade through the Banas. Then he will come, and his first charge will be terrible."
+    },
+    {
+     "picture": "haldighati_amber_story_3",
+     "text": "Do not break against it. Give ground, keep your reserve, and wait for the drums."
+    }
+   ]
+  }
+ ]
+}
