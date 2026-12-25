@@ -804,6 +804,26 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'Emperor since he was thirteen, now twenty-six years old. He likes to aim the guns himself.',
   },
+  aliquli: {
+    name: 'Ali Quli Khan Shaibani', art: 'ghuridlancer', hp: 1150, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.2,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'An Uzbek who rides at the head of the vanguard. Whoever fights well under him rides fast.',
+  },
+  samrathemu: {
+    name: 'Samrat Hemu Vikramaditya', art: 'warelephant', hp: 1500, atk: 17, armor: 4, range: 5.5, cooldown: 1.4, speed: 1.9, los: 10, pop: 3, hero: true, flees: 0.5, // led away, never struck down
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'He once sold saltpetre. He has won twenty-two battles, and he sits on the throne of Delhi. His elephant is called Hawai.',
+  },
+  bairamkhan: {
+    name: 'Bairam Khan', art: 'ghuridlancer', hp: 800, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    desc: 'Guardian of the young emperor. He gives the orders.',
+  },
+  akbarboy: {
+    name: 'Akbar, thirteen years old', art: 'ghuridlancer', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    desc: 'Emperor for nine months. He comes when the battle is over.',
+  },
   // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
   supplycart: {
     name: 'Enemy Grain Cart', sight: 'cart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 0.8, los: 3, pop: 0,
