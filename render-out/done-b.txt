@@ -182,3 +182,4 @@ mkdir -p render-out/introfilm12 && CAST=/tmp/introwall1 K=5 W=2560 SAMPLES=48 py
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust10 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 10-19
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:7
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust40 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 40-49
+REDO=4 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
