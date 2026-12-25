@@ -233,12 +233,23 @@ def side_knot(f):
 
 
 def short_curls(f, seed=6):
-    """Waves of hair that rise over the brow and fall to the neck: the head on Alexander's coins."""
+    """Short thick locks in the manner of the heads on the coins of Alexander's generals: single tufts over brow and ears, two that rise from the parting, and the royal band lying in the hair."""
     import portrait as P
-    g = np.random.default_rng(seed); L = []
-    for i in range(400):
-        a = g.uniform(-np.pi, np.pi); lo = np.interp(abs(np.degrees(a)), (0, 50, 80, 110, 180), (7.6, 6.0, 1.5, -5, -7.5)); z = lo + (14.1 - lo) * g.uniform(0, 1) ** .85; q = np.sqrt(max(1 - max((z - 3) / 11.2, 0) ** 2, .02)); u = np.linspace(0, 1, 14); s = g.choice((-1, 1)); t = a + s * .26 * u / max(q, .35); zz = z + (1.1 * np.sin(np.pi * u) - 1.5 * u + .25 * np.sin(9 * u)) * (1.6 if abs(a) < .5 and z < 9 else 1.); rr = .9 + .9 * np.sin(np.pi * u) + 1.1 * (z > 6); L.append(P.sweep(np.stack([-1.2 + (9.4 * q + rr) * np.cos(t), (7.6 * q + rr) * np.sin(t), zz], 1), (.3, .2, 1), lambda s_, b: (.52 * np.cos(b) * (1.1 - .1 * s_), .52 * np.sin(b) * (1.1 - .1 * s_)), 7)[:2])
-    v, h = P.join(L); f.solid['hair_waves'] = (f.carry(v), h, 'mane', dict(at=v))
+    g = np.random.default_rng(seed); q_ = lambda z: np.sqrt(np.clip(1 - (np.maximum(np.asarray(z, float) - 3, 0) / 11.2) ** 2, .015, 1)); at = lambda a, z, r: np.stack([-1.2 + (9.4 * q_(z) + r) * np.cos(a), (7.6 * q_(z) + r) * np.sin(a), z + 0 * a], -1)
+    low = lambda a: np.interp(np.abs(np.degrees(a)), (0, 45, 66, 80, 100, 180), (7.4, 6.6, 3.6, 2.6, -5., -6.8)); A, U = np.meshgrid(np.linspace(-np.pi, np.pi, 200, endpoint=False), np.linspace(0, 1, 50), indexing='ij'); Z = 14. + (low(A) - 14.) * U; V = at(A, Z, .35 + .12 * np.sin(23 * A + 2 * Z)).swapaxes(0, 1); f.solid['hair_under'] = (f.carry(V.reshape(-1, 3)), P.quads(50, 200, True), 'mane', dict(at=V.reshape(-1, 3))); L = ([], [])
+    def lock(a, z, da, dz, w, up=.8, tip=0.):
+        u = np.linspace(0, 1, 16); zz = z + dz * u + tip * u ** 3; c = at(a + da * np.sin(u * 1.7) / 1.0, np.minimum(zz, 14.0), .35 + up * np.sin(np.pi * np.minimum(u * 1.12, 1)) + .30 * u); T = np.linalg.norm(np.diff(c, axis=0), axis=1).sum()
+        L[int(g.random() < .42)].append(P.sweep(c, (np.cos(a), np.sin(a), .4), lambda s_, b: (w * .62 * np.clip(1.06 - s_ / T, .04, 1) ** .55 * np.cos(b), w * np.clip(1.06 - s_ / T, .04, 1) ** .55 * np.sin(b)), 9)[:2])
+    for z, n, dz in ((13.7, 7, -1.9), (12.9, 12, -1.9), (11.6, 17, -1.7)):      # over the crown, down to the band
+        for k in range(n): lock(2 * np.pi * (k + g.uniform(-.25, .25)) / n, z, g.choice((-1, 1)) * g.uniform(.16, .34), dz * g.uniform(.85, 1.1), g.uniform(.95, 1.25))
+    for d in (-50, -37, -25, -13, 12, 24, 36, 49): lock(R(d + g.uniform(-3, 3)), 8.7, g.choice((-1, 1)) * g.uniform(.10, .24), -g.uniform(1.7, 2.9), g.uniform(.85, 1.1), .9)      # over the brow
+    for s_ in (-1, 1): lock(R(4 * s_), 8.2, .30 * s_, 2.4, 1.0, 2.1, -2.3)      # the two that rise and fall aside
+    for z in (8.6, 6.2, 3.8, 1.4, -1., -3.4):      # over the ears and down the neck
+        for k in range(15):
+            a = R(62) + (2 * np.pi - R(124)) * (k + g.uniform(.2, .8)) / 15
+            if z - 2.4 > low((a + np.pi) % (2 * np.pi) - np.pi) - 1.2: lock(a, z, g.choice((-1, 1)) * g.uniform(.14, .30), -g.uniform(2.2, 3.1), g.uniform(.95, 1.25), .9)
+    for k, m in enumerate(('mane', 'mane2')): v, h = P.join(L[k]); f.solid['hair_waves%d' % k] = (f.carry(v), h, m, dict(at=v))
+    b = np.linspace(-np.pi, np.pi, 120, endpoint=False); V = np.stack([at(b, z + .5 * np.cos(b), r) for z, r in ((8.7, .5), (8.75, 1.15), (9.65, 1.15), (9.7, .5))], 0); f.solid['band_white'] = (f.carry(V.reshape(-1, 3)), P.quads(4, 120, True), 'white', dict(at=V.reshape(-1, 3)))
 
 
 def who(hat, face, beard_, skin, age, cloth, body='plain', two=None, robe=None, red='#a01a22', curl=.7, grey=None, parts=(), mail=False, **k):
@@ -252,16 +263,16 @@ def who(hat, face, beard_, skin, age, cloth, body='plain', two=None, robe=None, 
     b = None if body == 'plain' or mail else (body, cloth, two or '#d79a34', '#1b1410', 3.2); base = dress(b, None, robe, *P_)
     def go(f, m):
         import portrait as P
-        for q, c in (('fur', '#5a3c24'), ('mane', '#7a4a1e')): n = P.Mat(q); n.set(Base_Color=c, Roughness=.7); m[q] = n.m
+        for q, c in (('fur', '#5a3c24'), ('mane', '#6b3d18'), ('mane2', '#a56c30')): n = P.Mat(q); n.set(Base_Color=c, Roughness=.7); m[q] = n.m
         base(f, m)
         if hat in ('helm', 'steel'): soft_steel(f, m, k.get('metal', '#5a6068'))
-        if hat == 'steel': f.solid.pop('cloth_turban', None)
+        if hat == 'steel': f.solid.pop('cloth_turban', None); wider(f)
     D.update({q: v for q, v in k.items() if q != 'metal'}, extra=go); return D
 
 
 GOLDS, STEELS = ('#f0c25c', '#a86a22'), ('#a9b4bb', '#5b6871'); tq = does(torque, .6); tr = does(torque, .7, stones='ruby'); one = does(pearls, 1)
 CAST.update(
-    alexander=who('bare', 'proud', 'none', '#cf9468', 30, '#c9a24a', 'plates', '#8a5a24', '#5a2a6a', parts=(bare_head, short_curls, does(lathe, 'band_white', 'white', [(11.4, 6.2), (12.7, 6.5), (12.7, 8.1), (11.4, 8.4)], tilt=2.8), cloak), beard=0., tache=0., full=0., dark=.5, redness=.6),      # clean shaven, hair rising over the brow, royal band: coins of his generals, from memory
+    alexander=who('bare', 'proud', 'none', '#cf9468', 30, '#c9a24a', 'plates', '#8a5a24', '#5a2a6a', parts=(bare_head, short_curls, cloak), beard=0., tache=0., full=0., dark=.5, redness=.6),      # clean shaven, hair rising over the brow, royal band: coins of his generals, from memory
     prince=who('turban', 'young', 'none', '#91582f', 24, GOLDS[0], 'scale', GOLDS[1], '#1f5a5e', red='#1f6a6e', curl=.2, parts=(front_knot, tr, rings)),
     kalingaking=who('turban', 'broad', 'full', '#84502e', 48, STEELS[0], 'plates', STEELS[1], '#1f5a4a', red='#1f6a4a', curl=.3, parts=(does(leaves, 5.4, 4.6, 13, 11.6), tr, rings, cloak), z=1.643, high=.388),
     muizz=who('helm', 'lean', 'point', '#c08c62', 38, '#c99a3a', 'plates', '#7a5a24', '#1c2630', red='#e4d8bc', metal='#c9962e', parts=(cloak, does(plumes, 'ink', ((-3, -1., 10.), (-4, 1., 10.)), high=8.))),
