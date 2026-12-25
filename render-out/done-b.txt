@@ -147,3 +147,4 @@ REDO=2 mkdir -p render-out/beasts/draft/hen && SAMPLES=8 DIRS=1,0,7,3 python3 to
 python3 tools/blender/rise.py render-out/rise3b wonder_a3
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:4
 CAST=/tmp/introel21 W=1920 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm4 elephant 34-35
+REDO=2 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:1
