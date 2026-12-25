@@ -255,9 +255,9 @@ class Tusker:
             s.look_out(sd, art)
             for u0, wd in ((.40, .016), (.56, .012)):
                 q = int(u0 * (len(c) - 1)); ax_ = c[q + 1] - c[q]; ax_ /= np.linalg.norm(ax_); P, F, _ = pipe(c[q] + ax_ * np.array((-1.2, -1, -.4, 0, .4, 1, 1.2))[:, None] * wd, r[q] + np.array((-.004, .005, .004, .010, .004, .005, -.004)), 26); s.rigid(flat_mesh('band', P, F, s.brass(), dict(rest=P)), 'head')
-            for leg, c, r, zs, an in (('hand', FORE[3], .183, .075, (-68, -34, 0, 34, 68)), ('pes', HIND[3], .163, .068, (-52, -17, 17, 52))):
+            for leg, c, r, zs, an in (('hand', FORE[3], .150, .078, (-68, -34, 0, 34, 68)), ('pes', HIND[3], .153, .072, (-52, -17, 17, 52))):
                 for a in an:
-                    k = V3(c[0] + r * math.cos(R(a)), sd * c[1] + r * math.sin(R(a)), zs); P, F = ball((0, 0, 0), 1., 14); P = P * [.026, .043, .050]; P[:, 0] -= P[:, 2] * .28; P = P @ rot('z', a)[:3, :3].T + k; s.rigid(flat_mesh('nail', P, F, nail), leg + 'LR'[sd < 0])
+                    k = V3(c[0] + r * math.cos(R(a)), sd * c[1] + r * math.sin(R(a)), zs); P, F = ball((0, 0, 0), 1., 14); P = P * [.024, .036, .044]; P[:, 0] -= P[:, 2] * .16; P = P @ rot('z', a)[:3, :3].T + k; s.rigid(flat_mesh('nail', P, F, nail), leg + 'LR'[sd < 0])
         c = spline(bull.tail.P, 7); q = np.linspace(0, 1, len(c)); s.tr = np.interp(q, [0, .08, .22, .5, .8, 1], [.125, .092, .066, .046, .034, .022]) * (1 + .055 * np.cos(q * 2 * math.pi * 30 + 2 * np.sin(9 * q))); P, F, _ = pipe(c, s.tr, 20); v_ = np.repeat(q, 20); s.tail = Mover(flat_mesh('tail', P, F, art, dict(rest=P, fold=.5 - .5 * np.cos(v_ * 2 * math.pi * 30 + 2 * np.sin(9 * v_)), dust=0 * v_ + .35, pale=0 * v_, mud=.3 * v_, head=0 * v_, wet=0 * v_))); g = np.random.RandomState(4); s.tuft = [(g.uniform(.66, 1.), (0 if g.rand() < .5 else math.pi) + g.normal() * .45, g.uniform(.16, .40), g.uniform(.4, 1.)) for _ in range(460)]; P, F = s.brush(bull.tail.P); s.br = Mover(flat_mesh('brush', P, F, black)); s.rug = None
         if rug:
             d = bull.dress; F, at = slab(d.state(), d.nu, d.nv, 3, .016); uv = OC.finer(np.c_[d.uv, 0 * d.uv[:, :1]], d.nu, d.nv, 3).reshape(-1, 3); uv = np.r_[uv, uv]; o = flat_mesh('rug', at(d.state()), F, cloth_mat(rug, 300., quilt=.047, through='#7a2a18'), dict(at=uv, metre=uv * [d.x1 - d.x0, d.wide, 0])); s.rug = (Mover(o), at); s.dressing(d)
