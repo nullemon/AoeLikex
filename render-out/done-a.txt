@@ -171,3 +171,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:3
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_a:6
