@@ -43,6 +43,8 @@ The middle of the plain, from east to west. The river is drawn wider than it is,
 ## Guessed
 The narrow way: in truth about 6 km of open plain lie between the mountain and the hill. We let thick woods on both sides leave only the road and the river bed open. Who stood where. That the upper river bed was dry and water stood only further down: the West Banas does not run all year, but we do not know the month of the battle.
 
+The size of the village: seven houses and a store among fields. It was a village then as now, so it is not drawn as a town.
+
 ## Left out, because later
 Abu Road and its railway, the highway, the dams, the fields and villages of today. The village had a shrine, as its inscription shows; we do not draw it.
 

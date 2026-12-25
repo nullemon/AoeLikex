@@ -78,7 +78,7 @@ def render_dir(kind, d):
 SIZE = {'elephant': .80, 'warelephant': .82, 'naiki': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74, 'matchlockman': .74, 'savar': .76, 'cannon': .76}.get(WHAT.split(':')[-1].split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
 
 
-def settle(rgb, s, sh, lying, bay=0, grey=0):
+def settle(rgb, s, sh, lying, bay=0, grey=0, dark=0):
     """Bring a frame to its final size and into the light of the map: calmer highlights, less orange, a little darker towards the feet."""
     H, W = s.shape; w, h = round(W * SIZE), round(H * SIZE); a = s.astype(np.float32); t = team_of(rgb) & s
     f = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.LANCZOS)); g = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.BOX))
@@ -91,6 +91,8 @@ def settle(rgb, s, sh, lying, bay=0, grey=0):
         out = out * (1 - .30 * q); out = out + (L * (1 - .30 * q) - out) * .22 * q
     if grey:     # and a grey horse turns white when its flank lies under the sun
         L = out @ np.array([.3, .59, .11]); q = np.clip(1.4 - np.ptp(out, axis=-1) / 32, 0, 1) * np.clip((L - 105) / 60, 0, 1) * grey; out = out * (1 - .32 * q)[..., None]
+    if dark:     # a dark brown horse stays dark
+        r, gr, b = [out[..., i] for i in range(3)]; L = out @ np.array([.3, .59, .11]); q = np.clip((r - b - 12) / 15, 0, 1) * np.clip((95 - r + b) / 25, 0, 1) * np.clip((gr - .55 * r) / 12, 0, 1) * np.clip((L - 60) / 60, 0, 1) * dark; out = out * (1 - .36 * q)[..., None]
     if lying: wet = (out[..., 0] > 110) & (out[..., 1:].max(-1) < .12 * out[..., 0]); out[wet] = out[wet] * .58 + np.array([0, 7, 6])      # blood is dark, not signal red
     out = np.where(tm[..., None], np.clip(cloth, 0, 255) * .94, out); ys = np.where(solid.any(1))[0]
     if len(ys) and not lying: y = np.arange(h); u = np.clip((ys[-1] - y) / max(1, .45 * (ys[-1] - ys[0])), 0, 1); out *= (.86 + .14 * u)[:, None, None]
@@ -98,17 +100,18 @@ def settle(rgb, s, sh, lying, bay=0, grey=0):
     return np.clip(out, 0, 255), solid, np.where(near > .3, 1 + near, np.maximum(sh, near))
 
 
-RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); GREY = ('rajput',); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
+RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); GREY = ('rajput', 'chariot'); DARK = ('ghuridlancer', 'savar'); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
 
 
 def assemble(kind):
     """Packs every frame, trimmed to its own size, into one atlas. All directions share one palette, so colours never flicker."""
     fr = frames_of(kind); raw, off = {}, {}; lie = {n for n, (a, i, *_) in enumerate(fr) if a in ('die', 'rot') and (a == 'rot' or i > 3)}
+    down = lambda n: n in lie or fr[n][:2] == ('die', 3)
     calm = lambda n: 0 if kind not in BAY else {1: .62, 2: .75, 3: .88}.get(fr[n][1], .5) if fr[n][0] == 'die' else .5      # grows as it falls, so that the colour does not jump
     for d in DIRS:      # brought to size and trimmed as they are read: whole, all of them would not fit in memory
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d)))
         for k in z.files:
-            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True), calm(int(k)), kind in GREY and int(k) in lie); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
+            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True), calm(int(k)), kind in GREY and down(int(k)), kind in DARK and down(int(k)) and fr[int(k)][:2] not in (('rot', 3), ('rot', 4))); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
             raw[d, int(k)] = [c[y:ys.max() + 1, x:xs.max() + 1].copy() for c in v]; off[d, int(k)] = (int(x), int(y))
     same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
     ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)

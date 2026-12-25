@@ -24,6 +24,7 @@ VOICES = {
     'bard': dict(tone='hm_omega*2+bm_george', way='hm_omega+bm_george', speed=.86, throat=1.0, accent=1),  # a man of middle age, lighter
     'grandmother': dict(tone='hf_beta*2+bf_emma', way='bf_emma*2+hf_beta', speed=.84, throat=.95, accent=1),
 }
+WAY = 3  # raise it after a change that is to be heard in every text; changed names and words are noticed without it
 NARRATOR = 'elder'  # another voice for the whole game: change this word and run the file again
 PAUSE = {',': .24, ';': .42, ':': .5, '—': .38, '.': .66, '?': .75, '!': .66}  # seconds of silence
 SOLEMN = re.compile(r'\b(died|dead|killed|fell|fire\.|remorse|wounded|lost|refused|legend|never|not caught|kingdom|scarcely|fallen|death)\b')
@@ -72,10 +73,13 @@ def names():
 
 
 # words that lean on their neighbours, and words the list has in the wrong one of two ways for these texts
-SMALL = dict(a='ɐ', an='ən', the='ðə', to='tə', of='əv', his='hɪz', her='hɜː', have='hav', has='haz', been='biːn', that='ðət', by='bI', there='ðɛː', them='ðɛm', him='hɪm',
-    but='bʌt', who='huː', would='wʊd', could='kʊd', will='wɪl', their='ðɛː', for_='fɔː', and_='ənd', whom='hˈuːm', us='ʌs', B='bˈiː', C='sˈiː', E='ˈiː', live='lˈɪv', read='ɹˈiːd', close='klˈQz',
-    lay='lˈA', miners='mˈInəz', bowed='bˈWd', envoys='ˈɛnvˌYz', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
+SMALL = dict(a='ɐ', an='an', the='ðə', to='tə', of='əv', his='hɪz', her='hɜː', have='hav', has='haz', been='biːn', that='ðət', by='bI', there='ðɛː', them='ðɛm', him='hɪm',
+    but='bʌt', who='huː', would='wʊd', could='kʊd', will='wɪl', their='ðɛː', for_='fɔː', and_='ənd', whom='hˈuːm', us='ʌs', B='bˌiː', C='sˌiː', E='ˈiː', live='lˈɪv', read='ɹˈiːd', close='klˈQz',
+    lay='lˈA', miners='mˈInəz', bowed='bˈWd', envoys='ˈɛnvˌYz', faster='fˈɑːstə', war='wˈɔːɾ', source='sˈɔːɾs', today='ʈʊdˈA', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
+# single places that the recogniser misheard: sentence with these words, sounds in it, better sounds
+MEND = [('master to safety', 'ʈə sˈeːfti', 'tuː sˈeːfti'), ('At Khamnor', 'at kʰ', 'ˈat, kʰ'),
+    ('tells of tens', 'ʈˈɛlz', 'tˈɛlz'), ('tells of tens', 'ʈˈɛnz', 'tˈɛnz')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 
@@ -121,6 +125,7 @@ class Reader:
             out.append(self.names[m[0]]); last = m.end()
         t = ' '.join(out).replace(' \b', '')
         t = re.sub(r'(?<!\w)ðə (?=[ˈˌ]?[aeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'ðiː ', t); t = re.sub(r'(?<!\w)də (?=[ˈˌ]?[aeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'diː ', t)
+        for words, a, b in MEND: t = t.replace(a, b) if words in sentence else t
         return t
 
 
@@ -218,8 +223,8 @@ def texts():
 
 if __name__ == '__main__':
     folder, want = sys.argv[1], sys.argv[2:]; check = want == ['check']; book = os.path.join(OUT, 'stories.json'); T = texts(); R = Reader(folder)
-    old = json.load(open(book)) if os.path.exists(book) else {}; way = hashlib.sha1(open(__file__, 'rb').read().split(b'# ---------------------------------------------------------------- the texts')[0]).hexdigest()
-    key = lambda t: hashlib.sha1((way + '\n'.join(R.sounds(s, VOICES[NARRATOR]['accent']) for s in sentences(t))).encode()).hexdigest()[:12]
+    old = json.load(open(book)) if os.path.exists(book) else {}
+    key = lambda t: hashlib.sha1((f'{WAY} {VOICES[NARRATOR]}\n' + '\n'.join(R.sounds(s, VOICES[NARRATOR]['accent']) for s in sentences(t))).encode()).hexdigest()[:12]
     todo = [k for k in T if (old.get(k, {}).get('key') != key(T[k]) or not os.path.exists(os.path.join(OUT, k + '.mp3'))) and (check or not want or k in want or k.rsplit('_', 1)[0] in want)]
     print('to be made:', ' '.join(todo) or 'nothing'); print('not in any list, guessed:', ' '.join(sorted(R.unknown)) or 'none')
     if check: sys.exit()
