@@ -25,7 +25,7 @@ export class Behind {
     const S = this.R.sprites;
     if (o.kind === 'sight') return o.f; // an old pipal, banyan or khejri
     if (o.kind === 'node') return o.type === 'tree' ? S.node(o) : null;
-    if (o.kind === 'strip') return o.n === 3 ? S.building(o.e.type + (o.open ? '_open' : ''), o.e.owner) : null;
+    if (o.kind === 'strip') return o.n === 3 ? S.building(o.e.type + (o.open ? '_open' : ''), o.e.owner, 0, o.e.style) : null;
     return o.kind === 'building' && o.built && !o.def.door && !o.def.walkable ? S.building(o.type, o.owner, o.look ?? o.id, o.style) : null;
   }
   // list: everything on screen, in the order it was drawn
