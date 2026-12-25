@@ -136,3 +136,4 @@ CAST=/tmp/gatecast_13 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dr
 mkdir -p render-out/story9 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_1 boards
 python3 tools/blender/portrait.py test render-out/portrait_test pratap dawn
 mkdir -p render-out/story9 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_2 boards
+CAST=/tmp/gatecast_19 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 114-119
