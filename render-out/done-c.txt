@@ -131,3 +131,4 @@ python3 tools/blender/pixel_art.py render-out/r elephant:6
 mkdir -p render-out/crags && SAMPLES=16 python3 tools/blender/crags.py render-out/crags crag1
 python3 tools/blender/pixel_art.py render-out/r warelephant:5
 python3 tools/blender/pixel_art.py render-out/r warelephant:2
+mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 32 47
