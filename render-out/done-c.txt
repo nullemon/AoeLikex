@@ -147,3 +147,4 @@ mkdir -p render-out/introfilm8 && CAST=/tmp/introelb12 W=1280 SAMPLES=24 python3
 mkdir -p render-out/introfilm9 && CAST=/tmp/introhoc W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm9 horses 40,41,70
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=32 THREADS=2 ALPHA=1 python3 tools/blender/pavilion.py render-out/startdraft near:frame,cloth,lamp,table
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=32 THREADS=2 python3 tools/blender/pavilion.py render-out/startdraft far:land,city,road
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
