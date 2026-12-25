@@ -405,3 +405,4 @@ CAST=/tmp/gate25g_20 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dra
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 120-123
 mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes aliquli:7
