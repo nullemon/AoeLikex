@@ -1,0 +1,380 @@
+"""The small pixelated picture of a hero in the panel at the bottom left: head and shoulders from portrait.py, drawn small and turned into true pixels.
+
+    python3 tools/blender/busts.py <out> <who> [raw]      raw: only turn the drawn picture into pixels again
+W x H true pixels, shown twice as large in the panel (86 x 104 there), without smoothing. Light from the upper left, as on the figures of the game."""
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+W, H, SS = 43, 52, 6
+COLS = dict(gold='#d79a34', dark='#1b1410')
+R = np.radians
+
+
+# ------------------------------------------------------------------ what they wear: each part is added to the figure from portrait.py (f: figure, m: its paints), in the head's own measure (cm) unless said
+def lathe(f, name, mat, prof, cx=-1., rx=1., ry=.82, n=96, wave=None, a0=-180, a1=180, tilt=0., **at):
+    """A shell round the head: prof = (radius in front, height) from bottom to top; tilt: how much lower it sits behind."""
+    import portrait as P
+    q = np.array(prof, float); u = np.linspace(0, len(q) - 1, 8 * len(q)); r, z = [np.interp(u, np.arange(len(q)), q[:, k]) for k in (0, 1)]; ring = a1 - a0 == 360; a = np.linspace(R(a0), R(a1), n, endpoint=not ring); A, U = np.meshgrid(a, np.arange(len(u)), indexing='ij'); k = 1 if wave is None else wave(A, U / (len(u) - 1)); V = np.stack([cx + r[U] * rx * np.cos(A) * k, r[U] * ry * np.sin(A) * k, z[U] - tilt * (1 - np.cos(A)) / 2], -1).reshape(-1, 3)
+    f.solid[name] = (f.carry(V), P.quads(n, len(u), ring), mat, dict(at=V)); return V
+
+
+def beads(f, name, mat, pts, r, body=False):
+    import portrait as P
+    v, g = P.join([P.ball(q, r, 9) for q in pts]); f.solid[name] = (v if body else f.carry(v), g, mat, {})
+
+
+def tubes(f, name, mat, paths, r, body=False):
+    import portrait as P
+    v, g = P.join([P.sweep(P.curve(p, 10), (.3, .2, 1), lambda s, b: (r * np.cos(b), r * np.sin(b)), 12)[:2] for p in paths]); f.solid[name] = (v if body else f.carry(v), g, mat, {})
+
+
+def bare_head(f):
+    for k in ('cloth_turban', 'gold_leaf', 'pearl_leaf', 'steel_helm', 'gold_spike', 'cloth_hang'): f.solid.pop(k, None)
+    f.strands.pop('plume', None); f.hang = None
+
+
+def plain_neck(f):
+    for k in ('pearl_collar', 'gold_cords', 'pearl_string'): f.solid.pop(k, None)
+
+
+def tresses(f, front=6.4, ear=1.5, nape=-7., top=13.4):
+    """Hair combed back over the skull, down to the nape."""
+    import portrait as P
+    a = np.linspace(-np.pi, np.pi, 240, endpoint=False); lo = np.interp(np.abs(np.degrees(a)), (0, 40, 70, 88, 112, 180), (front, front - .5, ear + 1.6, ear, nape + 1, nape)); A, U = np.meshgrid(a, np.linspace(0, 1, 60), indexing='ij'); Z = top + (lo[:, None] - top) * U; t = np.sqrt(np.clip(1 - ((Z - 3) / (top - 2.8)) ** 2, 0, 1)); t = np.where(Z < 3, 1 - .012 * (3 - Z), t); k = 1 + .018 * np.sin(46 * A + 5 * U) + .012 * np.sin(23 * A - 4 * U); V = np.stack([-1.2 + 9.75 * t * np.cos(A) * k, 7.75 * t * np.sin(A) * k, Z], -1).reshape(-1, 3); f.solid['hair_cap'] = (f.carry(V), P.quads(240, 60, True), 'locks', dict(at=V))
+
+
+def curls(f, low=-15.5, seed=4):
+    """Long curls that fall on the shoulders."""
+    import portrait as P
+    g = np.random.default_rng(seed); L = []
+    for w in range(3):
+        for a in np.linspace(R(84 + 5 * w), R(276 - 5 * w), 26 - 4 * w): z = np.arange(2.5 - w, low + g.uniform(-1.4, 1.4), -.28); r = np.interp(z, (-16, -9, -3, 3), (11.2, 9.6, 8.6, 8.6)) + .5 - .9 * w; t = 2.3 * z + g.uniform(0, 6); L.append(P.sweep(np.stack([-1.2 + (r + .5 * np.cos(t)) * np.cos(a), (.86 * r + .5 * np.cos(t)) * np.sin(a) + .5 * np.sin(t) * np.cos(a), z], 1), (.3, .2, 1), lambda s, b: (.62 * np.cos(b), .62 * np.sin(b)), 8)[:2])
+    v, h = P.join(L); f.solid['hair_curls'] = (f.carry(v), h, 'locks', dict(at=v))
+
+
+def torque(f, r=.55, drop=3.6, stones=None, mat='gold', wide=1., rows=1):
+    """Gold round the neck, lying on the collar bones (body measure)."""
+    a = np.linspace(R(-165), R(165), 90)
+    for i in range(rows): w = wide + .24 * i; tubes(f, 'gold_torque%d' % i, mat, [np.stack([1. + 8.4 * w * np.cos(a), 8.6 * w * np.sin(a), 151.0 - (drop + 1.4 * i) * np.clip(np.cos(a), -.2, 1) ** 1.0 - .8 * i], 1)[::6]], r, True)
+    if stones: b = np.linspace(R(-60), R(60), 7); beads(f, 'gem_torque', stones, np.stack([1.6 + 8.6 * wide * np.cos(b), 8.8 * wide * np.sin(b), 151.0 - drop * np.cos(b)], 1), .85, True)
+
+
+def pearls(f, rows=2, r=.80, step=2.0, drop=3.4):
+    """Few large pearls: at this size small ones would run together into a white scarf."""
+    import portrait as P
+    a = np.linspace(R(-150), R(150), 200); L = []
+    for i in range(rows): k = 8.0 + 1.0 * i; q = P.even(np.stack([.2 + k * np.cos(a), k * np.sin(a), 152.3 - 2.1 * i - drop * np.maximum(np.cos(a), 0) ** 1.6], 1), step, False); L += list(q)
+    beads(f, 'pearl_big', 'pearl', L, r, True); tubes(f, 'under_pearls', 'under', [np.stack([.0 + (7.6 + 1.0 * i) * np.cos(a), (7.6 + 1.0 * i) * np.sin(a), 152.3 - 2.1 * i - drop * np.maximum(np.cos(a), 0) ** 1.6], 1)[::10] for i in range(rows)], .75, True)
+
+
+def rings(f, r=1.5, w=.24, drop=1.6):
+    for k in ('gold_ear', 'pearl_ear'): f.solid.pop(k, None)
+    a = np.linspace(0, 2 * np.pi, 26); W = f.p['wide']; tubes(f, 'gold_rings', 'gold', [np.stack([-.6 + r * np.sin(a), sd * (7.3 * W + 0 * a), -4.0 - drop * .5 + r * np.cos(a)], 1) for sd in (1, -1)], w)
+
+
+def cloak(f, mat='robe', sides=(1, -1), start=9.5, out=1.5):
+    """Cloth over the shoulders, with folds."""
+    V, F, N = f.shell; ok = np.zeros(len(V), bool)
+    for sd in sides: ok |= (V[:, 1] * sd > start + .35 * np.clip(V[:, 0], -9, 9) + .5 * (152 - V[:, 2]) * (V[:, 0] > 2) * .3) & (V[:, 2] > 118) & (np.hypot(V[:, 0], V[:, 1]) > np.interp(V[:, 2], (145, 149), (9., 12.5)))
+    q = V + N * (out + .95 * np.sin(1.15 * V[:, 1] + .35 * V[:, 0]) + .3 * np.sin(2.7 * V[:, 1] - .8 * V[:, 0]))[:, None]; f.solid['cloth_cloak'] = (q, F[ok[F].all(1)], mat, dict(at=V))
+
+
+def leaves(f, base=5.4, high=5.6, n=15, r=11.4, gems=('ruby', 'jade'), tilt=2.6):
+    """A broad gold band with upright leaves and stones."""
+    import portrait as P
+    for k in ('gold_leaf', 'pearl_leaf'): f.solid.pop(k, None)
+    f.strands.pop('plume', None); lathe(f, 'gold_band', 'gold', [(r - .3, base), (r + .35, base + .2), (r + .1, base + .8), (r + .1, base + 2.2), (r + .4, base + 2.8), (r, base + 3.)], tilt=tilt); L, G, H = [], [], []
+    for i, a in enumerate(np.linspace(-np.pi, np.pi, n, endpoint=False)):
+        o = np.array([-1 + r * np.cos(a), .82 * r * np.sin(a), base + 2.6 - tilt * (1 - np.cos(a)) / 2]); d = np.array([np.cos(a), .9 * np.sin(a), 0]); t = np.array([-np.sin(a), .82 * np.cos(a), 0]); h = high * (1 + .28 * np.cos(a) ** 3 * (np.cos(a) > 0)); u, w = np.meshgrid(np.linspace(0, 1, 14), np.linspace(-1, 1, 9), indexing='ij'); wd = 2.2 * np.sqrt(np.clip(np.sin(np.pi * np.clip(u * .86 + .14, 0, 1)), 0, 1)) * (1 - .3 * u); L.append(((o + np.array([0, 0, 1.]) * (u * h)[..., None] + d * (.9 * u + .5 * (1 - w ** 2))[..., None] + t * (wd * w)[..., None]).reshape(-1, 3), P.quads(14, 9)))
+        (G if i % 2 else H).append(P.ball(o + d * .75 + np.array([0, 0, h * .40]), .72, 9)); (H if i % 2 else G).append(P.ball(o + d * .35 - np.array([0, 0, 1.15]), .62, 9))
+    for k, Q, mt in (('gold_leaves', L, 'gold'), ('gem_a', G, gems[0]), ('gem_b', H, gems[1])): v, g = P.join(Q); f.solid[k] = (f.carry(v), g, mt, {})
+
+
+def plumes(f, mat='white', at=((2., 0, 12.),), high=9., wide=1.5, lean=-.5):
+    import portrait as P
+    L = []
+    for i, o in enumerate(at):
+        s = (i - (len(at) - 1) / 2); c = P.curve([np.array(o), np.array(o) + (.2, s * .3, high * .45), np.array(o) + (lean * 3, s * .9, high * .85), np.array(o) + (lean * 8, s * 1.4, high * .84)], 16); T = np.linalg.norm(np.diff(c, axis=0), axis=1).sum(); L.append(P.sweep(c, (0, 1, 0), lambda q, b: (wide * np.sin(np.pi * np.clip(q / T, .04, .97)) ** .6 * np.cos(b) * .5, wide * np.sin(np.pi * np.clip(q / T, .04, .97)) ** .6 * np.sin(b)), 16)[:2])
+    v, g = P.join(L); f.solid['feathers'] = (f.carry(v), g, mat, dict(at=v))
+
+
+def fabric(m, name, kind, a, b='#d79a34', c='#1b1410', size=3.):
+    """Cloth and armour whose pattern can still be seen at this size (at = place in the body: y, z, x)."""
+    import portrait as P
+    n = P.Mat(name + kind); q = n.node('SeparateXYZ', n.attr('at')).node.outputs; F = n.f; y, z, x = q[0], q[1], q[2]; z = F('SUBTRACT', z, F('MULTIPLY', F('ABSOLUTE', x), .55)); col, mt, ro = a, 0., .75; tone = lambda t, d: n.mix(n.map(t, .2, .8), d, tuple(np.minimum(P.lin(d) * .72, 1)))
+    if kind == 'scale':
+        v = F('DIVIDE', z, size * .8); u = F('ADD', F('DIVIDE', y, size), F('MULTIPLY', F('MODULO', F('FLOOR', v), 2.), .5)); fu = F('SUBTRACT', F('FRACT', u), .5); h = F('SUBTRACT', F('FRACT', v), F('MULTIPLY', F('MULTIPLY', fu, fu), 2.2)); col = n.mix(n.map(h, -.12, .22), c, n.mix(n.map(h, .25, .95), b, a)); mt, ro = .55, .42
+    elif kind == 'plates':
+        v = F('FRACT', F('DIVIDE', z, size * 1.2)); u = F('FRACT', F('DIVIDE', y, size * .7)); col = n.mix(n.map(v, 0., .30), c, n.mix(n.map(u, .0, .35), b, a)); mt, ro = .55, .42
+    elif kind == 'quilt': u = F('ABSOLUTE', F('SUBTRACT', F('FRACT', F('DIVIDE', y, size)), .5)); col = n.mix(n.map(u, .05, .22), b, a)
+    elif kind == 'dots':
+        v = F('DIVIDE', z, size); u = F('ADD', F('DIVIDE', y, size), F('MULTIPLY', F('MODULO', F('FLOOR', v), 2.), .5)); d = F('SQRT', F('ADD', F('POWER', F('SUBTRACT', F('FRACT', u), .5), 2.), F('POWER', F('SUBTRACT', F('FRACT', v), .5), 2.))); col = n.mix(n.map(d, .20, .27), b, a)
+    n.set(Base_Color=col, Metallic=mt, Roughness=ro); m[name] = n.m
+
+
+def dress(body, sleeve=None, robe=None, *parts):
+    """The hook that portrait.py calls before it makes the objects."""
+    def go(f, m):
+        import portrait as P
+        for k, c, mt, ro in (('ruby', '#c3161c', .0, .22), ('jade', '#12805a', .0, .22), ('white', '#f3efe4', .0, .8), ('ink', '#17181d', .0, .7), ('locks', '#17100d', .0, .42), ('robe', robe or '#86121f', .0, .8), ('iris', '#6d3b22', .0, .7), ('gauze', '#cfc7b6', .0, .85), ('gold', '#e8b04a', .55, .40)): n = P.Mat(k); n.set(Base_Color=c, Metallic=mt, Roughness=ro); m[k] = n.m
+        if body: fabric(m, 'grey', *body)
+        plain_neck(f)
+        for q in parts: q(f)
+    return go
+
+
+does = lambda fn, *a, **k: lambda f: fn(f, *a, **k)
+
+
+def soft_steel(f, m, col='#5a6068'):
+    """A quieter light on the helmet."""
+    import portrait as P
+    n = P.Mat('steel_soft'); n.set(Base_Color=col, Metallic=.6, Roughness=.60, Specular_IOR_Level=.3); m['steel'] = n.m
+
+
+def wider(f, k=1.085):
+    V, *q = f.solid['steel_helm']; o = V.mean(0) * (1, 1, 0); f.solid['steel_helm'] = (o + (V - o) * (k, k, 1), *q)
+
+
+def knot(f):
+    """The hair in a high knot, bound with red cloth and a gold thread."""
+    import portrait as P
+    v, g = P.ball(np.zeros(3), 1., 26); v = v * (3.5, 3.1, 3.4) * (1 + .05 * np.sin(9 * np.arctan2(v[:, 1], v[:, 0])))[:, None] + (-2.2, 0, 17.4); f.solid['hair_knot'] = (f.carry(v), g, 'locks', dict(at=v)); lathe(f, 'cloth_knot', 'robe', [(2.6, 12.2), (3.3, 12.9), (3.2, 14.2), (2.7, 14.9)], cx=-2., ry=.95); lathe(f, 'gold_knot', 'gold', [(3.1, 13.2), (3.6, 13.5), (3.1, 13.9)], cx=-2., ry=.95); lathe(f, 'cloth_brow', 'robe', [(9.6, 5.2), (10.2, 5.6), (10.2, 7.2), (9.6, 7.7)], tilt=2.4); lathe(f, 'gold_brow', 'gold', [(10.1, 6.1), (10.6, 6.4), (10.1, 6.8)], tilt=2.4)
+
+
+def pearl_cap(f):
+    """The close cap of the kings on the Gupta coins, set with pearls."""
+    lathe(f, 'gold_cap', 'gold', [(10.2, 4.7), (10.5, 7.2), (9.6, 10.3), (7.0, 12.8), (3.4, 14.2), (.1, 14.6)], tilt=2.6); a = np.linspace(-np.pi, np.pi, 26, endpoint=False)
+    beads(f, 'pearl_cap', 'pearl', [(-1 + r * np.cos(t), .82 * r * np.sin(t), z - 1.3 * (1 - np.cos(t))) for r, z in ((10.7, 5.2),) for t in a] + [(-1 + 9.8 * np.cos(t), .82 * 9.8 * np.sin(t), 10.2 - 1.3 * (1 - np.cos(t))) for t in a[::2]], .82); beads(f, 'gem_cap', 'ruby', [(9.9, 0, 8.4)], 1.15); beads(f, 'gold_top', 'gold', [(-1, 0, 15.4)], 1.2)
+
+
+def tiers(f):
+    """A tall pointed crown in four tiers."""
+    p, z, r = [], 4.6, 10.1
+    for k in range(4): p += [(r, z), (r + .5, z + .5), (r - .1, z + 1.0), (r - .7, z + 3.3), (r - 1.7, z + 3.8)]; z += 3.9; r -= 2.15
+    lathe(f, 'gold_crown', 'gold', p + [(.9, z + .6), (1.3, z + 1.3), (.05, z + 2.6)], tilt=2.2); a = np.linspace(-np.pi, np.pi, 14, endpoint=False)
+    for i, (r, h, mt) in enumerate(((10.2, 6.9, 'ruby'), (8.0, 10.8, 'jade'), (5.9, 14.7, 'ruby'))): beads(f, 'gem_%d' % i, mt, [(-1 + r * np.cos(t), .82 * r * np.sin(t), h - 1.1 * (1 - np.cos(t))) for t in a[i % 2::1 + (i > 1)]], .85 - .08 * i)
+
+
+def circlet(f, z=5.2, r=11.7, gem='ruby', tilt=4.):
+    lathe(f, 'gold_circlet', 'gold', [(r - .5, z), (r + .3, z + .3), (r + .3, z + 1.9), (r - .5, z + 2.2)], tilt=tilt); beads(f, 'gem_front', gem, [(r - .5, 0, z + 1.3)], 1.1)
+
+
+def front_knot(f):
+    """The big round knot of cloth in front, as on the turbans of the reliefs of old India."""
+    import portrait as P
+    [f.solid.pop(k, None) for k in ('gold_leaf', 'pearl_leaf')]; f.strands.pop('plume', None); v, g = P.ball(np.zeros(3), 1., 40); t = np.arctan2(v[:, 1], v[:, 2]); v = v * (3.1, 3.7, 3.5) * (1 - .09 * np.abs(np.sin(4 * t + 3 * v[:, 0])))[:, None] + (6.6, 0, 11.6); f.solid['cloth_front'] = (f.carry(v), g, 'turban', dict(at=v, gold=(np.abs(np.sin(4 * t + 3 * v[:, 0])) < .22).astype(float)))
+
+
+def shut_eye(f, sd=1):
+    """One eye closed for ever, a scar over brow and cheek."""
+    import portrait as P
+    E = P.side(P.EYE, sd); v, g = P.ball(np.zeros(3), P.BALL + .16, 40); f.solid['skin_lid'] = (f.carry(v + E), g, 'skin', dict(at=v + E, zone=v * 0)); f.marks.pop(sd, None); f.shut = f.carry(np.array([E + (1.2, -1.1 * sd, -.35), E + (1.35, 0, -.62), E + (.9, 1.2 * sd, -.30)])) * .01; tubes(f, 'scar', 'iris', [[E + (2.05, -.5 * sd, 3.0), E + (1.75, 0 * sd, 1.7)], [E + (1.15, .4 * sd, -1.9), E + (1.3, .9 * sd, -3.6), E + (.7, 1.3 * sd, -4.9)]], .16)
+
+
+def veil(f, face=True, mat='gauze', trim='gold'):
+    """A veil over head and shoulders; face: a second cloth below the eyes, of another colour, or it would look like a white beard at this size."""
+    import portrait as P
+    a = np.linspace(R(-180), R(180), 260, endpoint=False); A, U = np.meshgrid(a, np.linspace(0, 1, 90), indexing='ij'); open_ = np.interp(np.abs(np.degrees(a)), (0, 48, 62, 70, 180), (7.6, 6.2, 1., -18., -18.)); Z = 14.6 + (open_[:, None] - 14.6) * U; t = np.sqrt(np.clip(1 - ((Z - 3) / 11.7) ** 2, 0, 1)); t = np.where(Z < 3, 1 + .028 * np.maximum(-4 - Z, 0) ** 1.15, t); k = 1 + .020 * np.sin(17 * A + 2 * U) * U + .012 * np.sin(31 * A) * U; V = np.stack([-1.5 + 10.9 * t * np.cos(A) * k, 8.9 * t * np.sin(A) * k, Z], -1); f.solid['cloth_veil'] = (f.carry(V.reshape(-1, 3)), P.quads(260, 90, True), mat, dict(at=V.reshape(-1, 3)))
+    e = V[np.abs(np.degrees(a)) < 69][:, -1]; tubes(f, 'gold_veil', trim, [e[::4]], .42)
+    if face: b = np.linspace(R(-88), R(88), 120); A, U = np.meshgrid(b, np.linspace(0, 1, 50), indexing='ij'); Z = -1.9 - .5 * np.abs(np.sin(A)) + U * -18.; r = np.interp(np.abs(np.degrees(b)), (0, 12, 30, 60, 88), (12.6, 11.9, 10.4, 9.4, 9.2))[:, None] * (1 - .02 * U) - 2.2 * U * np.exp(-(A / .5) ** 2); V = np.stack([-.8 + r * np.cos(A) + .22 * np.sin(20 * A) * U, .84 * r * np.sin(A), Z], -1); f.solid['cloth_face'] = (f.carry(V.reshape(-1, 3)), P.quads(120, 50), 'robe', dict(at=V.reshape(-1, 3))); tubes(f, 'gold_face', trim, [V[::8, 0]], .3)
+
+
+# who: how the head is made (portrait.py), how it is held, what is worn. Colours a little stronger than in the great pictures, because they are so small.
+MAN = dict(turn=14, nod=2, az=40, z=1.632, high=.368, x=.035); gold = ('scale', '#f0c25c', '#a86a22', '#3a1f10', 3.2)
+CAST = dict(
+    pratap=dict(MAN, skin='#b57a50', dark=1.6, white='#f0e6d6', extra=lambda f, m: (f.solid.pop('pearl_collar', None), soft_steel(f, m), pearls(f))),      # after Raja Ravi Varma
+    ashoka=dict(MAN, curl=0.35, skin='#a4683c', age=36, wide=1.07, jaw=1.16, nose=.98, hook=.05, nosew=1.18, lip=1.35, lean=.15, brow=1.2, cheek=1.1, full=1., beard=1., long=1.0, tache=1., over='coat', red='#a01a22', extra=dress(gold, None, '#8e1526', front_knot, circlet, does(torque, .7, stones='ruby'), cloak, rings)),      # no likeness of his time is known for certain; turban after reliefs
+    porus=dict(MAN, curl=0.0, skin='#8f5835', age=50, wide=1.02, jaw=1.05, nose=1.08, hook=.35, lip=1.05, lean=.5, brow=1.3, full=1., beard=1., long=1.5, tache=1., over='coat', red='#f1e8d4', z=1.652, high=.405, extra=dress(gold, None, '#8e1526', leaves, does(plumes, at=((2.5, -1.3, 11.), (0, 1.3, 12.)), high=8.5, wide=2.9, lean=-.7), does(torque, .8, stones='jade', rows=2), rings)),      # no likeness known; very tall, as the Greek writers say
+    samudragupta=dict(MAN, curl=0.3, skin='#ad7044', age=38, wide=.98, jaw=.95, nose=1., hook=.4, lip=1.15, lean=.3, brow=1.1, full=0., beard=.12, tache=.75, over='coat', x=.02, extra=dress(('dots', '#22387c', '#f0c25c', '#1b1410', 3.1), None, None, bare_head, does(tresses, 5., top=11.6), curls, pearl_cap, does(torque, .6, stones='ruby'), does(rings, 1.9, .3))),      # dress after his gold coins with the battle-axe; the face on them is only a type
+    pulakeshin=dict(MAN, curl=0.6, skin='#7f4c2d', age=42, wide=1.03, jaw=1.08, nose=1.02, hook=.2, lip=1.25, lean=.25, brow=1.25, full=0., beard=.4, tache=1., over='coat', z=1.668, high=.425, extra=dress(gold, None, '#6d1f46', bare_head, does(tresses, 4.8, 1., top=11.), tiers, does(torque, .8, stones='ruby', rows=2), cloak, does(rings, 1.7, .32))),      # no likeness known for certain
+    prithviraj=dict(MAN, skin='#b0734a', age=23, wide=.95, jaw=.86, nose=.95, hook=.3, nosew=.92, lip=1.2, lean=.05, brow=.9, full=0., beard=.3, tache=.65, over='mail', red='#ea8a1e', sleeve='#f3e6c8', z=1.664, high=.425, extra=dress(None, None, None, does(leaves, 4.6, 3.8, 13, 11.6, tilt=4.), does(plumes, at=((-3, 0, 12.),), high=8.5, wide=2.9), does(torque, .7, stones='ruby'), does(cloak, 'robe', (-1, 1), 11.5), rings)),      # no likeness known
+    hammira=dict(MAN, curl=0.8, skin='#aa7045', age=36, wide=.91, jaw=.98, chin=1.15, nose=1.08, hook=.85, nosew=.9, lip=.85, lean=1.05, brow=1.4, full=0., beard=.8, tache=1., over='coat', cloth='#d8cdb6', z=1.655, high=.41, extra=dress(None, None, '#8e1a16', bare_head, tresses, knot, does(torque, .5), does(cloak, 'robe', (1,), 6.), rings)),      # no likeness known
+    sanga=dict(MAN, curl=0.7, skin='#bd8456', age=52, wide=1.09, jaw=1.2, chin=1.1, nose=1.0, hook=.15, nosew=1.18, lip=.95, lean=.55, brow=1.55, cheek=1.15, full=1., beard=.9, long=.6, tache=1.1, over='coat', red='#ea8a1e', extra=dress(('quilt', '#d6c8a4', '#9a5522', '#1b1410', 3.0), None, None, shut_eye, pearls, rings)),      # strong, fair, large eyes, one eye lost: Sarda 1918 and Tod; no likeness of his time
+    durgavati=dict(MAN, skin='#bd8354', age=25, wide=.92, jaw=.74, chin=.86, cheek=.88, nose=.86, hook=.12, nosew=.84, lip=1.25, lips='#a02e2a', lipred=.85, woman=1., lean=.05, brow=.8, beard=0., tache=0., hat='helm', over='mail', sleeve='#9c1c24', red='#9c1c24', extra=lambda f, m: (dress(None, None, '#86121f', does(tresses, 4.4, 1., top=9.5), does(circlet, 4.4, 10.2, 'ruby', 2.6), does(torque, .55, stones='ruby'), does(cloak, 'robe', (1,), 6.), does(rings, 1.5, .28))(f, m), f.solid.pop('cloth_turban', None), soft_steel(f, m), wider(f))),      # helmet and mail: Akbarnama; face ours
+    chandbibi=dict(MAN, skin='#c18a5e', age=27, wide=.92, jaw=.76, chin=.88, cheek=.9, nose=.88, hook=.2, nosew=.86, lip=1.1, woman=1., lean=.05, brow=.85, beard=0., tache=0., over='mail', sleeve='#1f5a40', extra=dress(None, None, '#1a5239', bare_head, does(tresses, 6., 1.), veil, does(cloak, 'robe', (1, -1), 12.))),      # she fought veiled: Ferishta; the colours are ours
+    shivaji=dict(MAN, curl=.55, skin='#b8804f', age=36, wide=.92, jaw=.86, chin=1.05, nose=1.08, hook=.95, nosew=.88, lip=.95, lean=.75, brow=1.15, full=1., beard=1.15, long=.85, point=1.9, tache=1., over='coat', cloth='#d9cfba', red='#d69a2e', extra=lambda f, m: (dress(('dots', '#d9cfba', '#b0452a', '#1b1410', 3.6), None, '#b9651f', does(pearls, 1, drop=5.), does(cloak, 'robe', (1,), 7.), rings)(f, m))),      # after the portraits of the 17th century: long curved nose, large eyes, side whiskers, pointed beard
+)
+
+
+# ------------------------------------------------------------------ companions and opponents: a face, a hat, a coat. Of nearly all of them no likeness of their time is known; dress as their figures in the game
+FACE = dict(
+    broad=dict(wide=1.09, jaw=1.20, nose=.98, hook=.05, nosew=1.20, lip=1.2, lean=.2, brow=1.25), lean=dict(wide=.90, jaw=.90, chin=1.08, nose=1.08, hook=.85, nosew=.90, lip=.85, lean=1.05, brow=1.15), young=dict(wide=.95, jaw=.85, nose=.93, hook=.2, nosew=.93, lip=1.15, lean=.05, brow=.88),
+    proud=dict(wide=.98, jaw=1.0, nose=1.08, hook=.75, nosew=.96, lip=.95, lean=.55, brow=1.3), soft=dict(wide=1.02, jaw=1.0, nose=.95, hook=.1, nosew=1.05, lip=1.2, lean=.05, brow=.95, cheek=1.1), hard=dict(wide=1.02, jaw=1.18, chin=1.2, nose=1.02, hook=.4, nosew=1.05, lip=.8, lean=.7, brow=1.4), steppe=dict(wide=1.06, jaw=1.02, cheek=1.35, nose=.88, hook=0., nosew=1.0, lip=.95, lean=.35, brow=.85))
+BEARD = dict(none=dict(full=0., beard=.35), short=dict(full=1., beard=.85, long=.5), full=dict(full=1., beard=1.05, long=1.1), long=dict(full=1., beard=1.1, long=2.0), point=dict(full=1., beard=.9, long=.7, point=2.0))
+GREY = dict(dark=.22, redness=.05); OLD = dict(dark=.07, redness=.0)
+TALLER = dict(z=1.660, high=.42)
+
+
+def low_wrap(f, col='gold'):
+    """A gold band round the flat turban of the court."""
+    lathe(f, 'gold_wrap', col, [(11.0, 5.6), (12.0, 6.0), (12.0, 7.2), (11.0, 7.6)], tilt=5.)
+
+
+def fur_cap(f):
+    """A felt cap with a broad brim of fur."""
+    wave = lambda A, U: 1 + .025 * np.sin(37 * A + 9 * U) * np.sin(11 * A) + .015 * np.sin(61 * A - 7 * U); lathe(f, 'cap_felt', 'robe', [(9.8, 5.0), (9.7, 9.), (7.8, 13.), (4.4, 16.2), (1.2, 18.), (.1, 18.4)], tilt=2.2); lathe(f, 'cap_fur', 'fur', [(9.4, 3.9), (11.4, 4.2), (12.2, 5.6), (12.1, 7.4), (11.1, 8.7), (9.4, 8.9)], tilt=2.4, wave=wave, n=220); beads(f, 'cap_top', 'gold', [(-1, 0, 18.7)], .9)
+
+
+def brow_band(f, col='robe', z=5.0):
+    lathe(f, 'cloth_brow', col, [(9.7, z), (10.4, z + .4), (10.4, z + 2.0), (9.7, z + 2.4)], tilt=2.6)
+
+
+def side_knot(f):
+    """Hair wound to a knot on the crown, a gold ring round it: the south."""
+    import portrait as P
+    v, g = P.ball(np.zeros(3), 1., 26); v = v * (4.1, 3.9, 3.3) * (1 + .05 * np.sin(9 * np.arctan2(v[:, 1], v[:, 0])))[:, None] + (-1.5, 0, 15.2); f.solid['hair_knot'] = (f.carry(v), g, 'locks', dict(at=v)); lathe(f, 'gold_knot', 'gold', [(3.6, 12.3), (4.4, 12.7), (4.3, 13.6), (3.6, 13.9)], cx=-1.5, ry=.95)
+
+
+def short_curls(f, seed=6):
+    """Waves of hair that rise over the brow and fall to the neck: the head on Alexander's coins."""
+    import portrait as P
+    g = np.random.default_rng(seed); L = []
+    for i in range(400):
+        a = g.uniform(-np.pi, np.pi); lo = np.interp(abs(np.degrees(a)), (0, 50, 80, 110, 180), (7.6, 6.0, 1.5, -5, -7.5)); z = lo + (14.1 - lo) * g.uniform(0, 1) ** .85; q = np.sqrt(max(1 - max((z - 3) / 11.2, 0) ** 2, .02)); u = np.linspace(0, 1, 14); s = g.choice((-1, 1)); t = a + s * .26 * u / max(q, .35); zz = z + (1.1 * np.sin(np.pi * u) - 1.5 * u + .25 * np.sin(9 * u)) * (1.6 if abs(a) < .5 and z < 9 else 1.); rr = .9 + .9 * np.sin(np.pi * u) + 1.1 * (z > 6); L.append(P.sweep(np.stack([-1.2 + (9.4 * q + rr) * np.cos(t), (7.6 * q + rr) * np.sin(t), zz], 1), (.3, .2, 1), lambda s_, b: (.52 * np.cos(b) * (1.1 - .1 * s_), .52 * np.sin(b) * (1.1 - .1 * s_)), 7)[:2])
+    v, h = P.join(L); f.solid['hair_waves'] = (f.carry(v), h, 'mane', dict(at=v))
+
+
+def who(hat, face, beard_, skin, age, cloth, body='plain', two=None, robe=None, red='#a01a22', curl=.7, grey=None, parts=(), mail=False, **k):
+    """One person. hat: turban, flat, helm (cloth round the steel), steel (gilt rim), hair, bare; body: plain, scale, plates, quilt, dots; robe: a shawl over the left shoulder or, with cloak in parts, over both."""
+    P_ = list(parts); D = dict(MAN, skin=skin, age=age, curl=curl, red=red, tache=.9, over='mail' if mail else 'coat', **FACE[face], **BEARD[beard_]); D.update({None: {}, 'grey': GREY, 'old': OLD}[grey]); D['sleeve' if mail else 'cloth'] = cloth
+    if hat == 'flat': D['low'] = True; P_.append(low_wrap)
+    if hat in ('helm', 'steel'): D['hat'] = 'helm'
+    if hat == 'steel': P_.append(does(circlet, 4.6, 10.4, 'ruby', 2.6))
+    if hat == 'hair': P_ = [bare_head, tresses] + P_
+    if robe and cloak not in P_: P_.append(does(cloak, 'robe', (1,), 6.5))
+    b = None if body == 'plain' or mail else (body, cloth, two or '#d79a34', '#1b1410', 3.2); base = dress(b, None, robe, *P_)
+    def go(f, m):
+        import portrait as P
+        for q, c in (('fur', '#5a3c24'), ('mane', '#7a4a1e')): n = P.Mat(q); n.set(Base_Color=c, Roughness=.7); m[q] = n.m
+        base(f, m)
+        if hat in ('helm', 'steel'): soft_steel(f, m, k.get('metal', '#5a6068'))
+        if hat == 'steel': f.solid.pop('cloth_turban', None)
+    D.update({q: v for q, v in k.items() if q != 'metal'}, extra=go); return D
+
+
+GOLDS, STEELS = ('#f0c25c', '#a86a22'), ('#a9b4bb', '#5b6871'); tq = does(torque, .6); tr = does(torque, .7, stones='ruby'); one = does(pearls, 1)
+CAST.update(
+    alexander=who('bare', 'proud', 'none', '#cf9468', 30, '#c9a24a', 'plates', '#8a5a24', '#5a2a6a', parts=(bare_head, short_curls, does(lathe, 'band_white', 'white', [(10.6, 6.4), (11.3, 6.7), (11.3, 7.8), (10.6, 8.1)], tilt=2.8), cloak), beard=0., tache=0., full=0., dark=.5, redness=.6),      # clean shaven, hair rising over the brow, royal band: coins of his generals, from memory
+    prince=who('turban', 'young', 'none', '#91582f', 24, GOLDS[0], 'scale', GOLDS[1], '#1f5a5e', red='#1f6a6e', curl=.2, parts=(front_knot, tr, rings)),
+    kalingaking=who('turban', 'broad', 'full', '#84502e', 48, STEELS[0], 'plates', STEELS[1], '#1f5a4a', red='#1f6a4a', curl=.3, parts=(does(leaves, 5.4, 4.6, 13, 11.6), tr, rings, cloak), z=1.643, high=.388),
+    muizz=who('helm', 'lean', 'point', '#c08c62', 38, '#c99a3a', 'plates', '#7a5a24', '#1c2630', red='#e4d8bc', metal='#c9962e', parts=(cloak, does(plumes, 'ink', ((-3, -1., 10.), (-4, 1., 10.)), high=8.))),
+    govindrai=who('turban', 'broad', 'full', '#a86a40', 45, GOLDS[0], 'scale', GOLDS[1], '#86121f', red='#e8dcc0', parts=(does(leaves, 5.0, 3.6, 13, 11.6), tr, rings)),
+    kadambavasa=who('turban', 'lean', 'full', '#a86538', 60, '#6b2a5a', 'quilt', '#d8a84a', red='#e8dcc0', grey='grey', curl=.2, parts=(tq, rings)),
+    skanda=who('turban', 'hard', 'short', '#a86538', 40, '#e6d6b0', red='#c8501a', mail=True, parts=(tq, rings)),
+    bhuvanaika=who('turban', 'soft', 'long', '#a87048', 66, GOLDS[0], 'scale', GOLDS[1], '#22387c', red='#d8a02c', grey='old', curl=.0, parts=(tr, rings)),
+    nagarjuna=who('turban', 'proud', 'none', '#b0734a', 26, '#7a1a3a', red='#7a1a3a', mail=True, robe='#c8982c', parts=(tr, rings)),
+    devabhata=who('turban', 'hard', 'short', '#a06238', 38, '#5a4630', red='#7d8a90', mail=True, curl=.0, parts=(rings,)),
+    alha=who('turban', 'broad', 'full', '#a06238', 42, GOLDS[0], 'scale', GOLDS[1], '#1f5a4a', red='#1f6a5a', parts=(tr, rings)),
+    udal=who('turban', 'young', 'none', '#b0703f', 27, '#b3241c', red='#d8981f', mail=True, curl=1., parts=(tr, rings)),
+    achyuta=who('hair', 'young', 'none', '#a86a42', 28, '#c8742a', 'dots', '#f3e2b0', None, curl=.3, parts=(does(circlet, 4.8, 10.3), curls, tr, rings)),
+    nagasena=who('hair', 'lean', 'none', '#96592f', 35, '#1f5a4a', 'dots', '#e0b85a', None, curl=.4, parts=(does(leaves, 4.6, 4.4, 13, 10.4), curls, tr, rings), z=1.643, high=.388),
+    ganapati=who('turban', 'broad', 'full', '#84502e', 50, STEELS[0], 'scale', STEELS[1], '#5a2a6a', red='#5a2a6a', curl=.2, parts=(does(leaves, 5.4, 4.6, 13, 11.6, ('jade', 'pearl')), tr, rings), z=1.643, high=.388),
+    harsha=who('hair', 'soft', 'none', '#b57a4a', 32, '#ddd0ae', 'dots', '#b9822a', '#7a2a6a', curl=.2, tache=.5, parts=(does(leaves, 4.6, 5.4, 13, 10.4), curls, one, rings), z=1.643, high=.388),      # a poet; tall crown and pearls are ours
+    mangalesha=who('hair', 'hard', 'none', '#7d4a2b', 55, STEELS[0], 'scale', STEELS[1], '#22387c', grey='grey', curl=.4, parts=(tiers, tr, cloak, does(rings, 1.7, .32)), z=1.668, high=.425),
+    paranjothi=who('hair', 'broad', 'none', '#7d4a2a', 40, '#7d4a2a', robe='#a3201f', curl=.8, parts=(side_knot, does(torque, .8, stones='ruby', rows=2), does(rings, 1.7, .32)), **TALLER),
+    bajirao=who('turban', 'lean', 'none', '#bb8052', 29, '#d9d0bc', robe='#d8661a', red='#e8721a', curl=.5, beard=.7, parts=(one, rings)),      # later pictures: a print after a painting of the 18th century, described only
+    malharrao=who('turban', 'hard', 'none', '#8f5630', 38, '#c9b48a', 'quilt', '#8a4a1a', None, red='#a01a22', curl=.9, parts=(rings,)),
+    ranojishinde=who('turban', 'proud', 'none', '#a06238', 34, '#c9b48a', 'quilt', '#2b3f6b', None, red='#2b4f8b', curl=.7, parts=(rings,)),
+    nizam=who('turban', 'lean', 'full', '#c08c62', 57, '#2f6a44', robe=None, red='#6a1420', grey='old', curl=.0, parts=(one,)),      # portrait of about 1745, British Library, described only
+    bazbahadur=who('flat', 'young', 'short', '#bd8558', 25, '#2f7a4a', 'dots', '#e0b85a', None, red='#e4d8bc', curl=.2, tache=.6, parts=(one, rings)),
+    birnarayan=who('turban', 'young', 'none', '#b57a4e', 19, '#e8c040', red='#e0a820', mail=True, curl=.2, tache=.3, beard=.12, parts=(tq, rings)),
+    khanofkara=who('helm', 'proud', 'full', '#c08a5e', 46, STEELS[0], 'plates', STEELS[1], '#22406b', red='#3a62a0', curl=.2, parts=(cloak,)),
+    kelhana=who('turban', 'hard', 'short', '#a86a42', 44, '#8a2a1c', red='#d9a520', mail=True, parts=(tq, rings)),
+    kirtipala=who('turban', 'young', 'none', '#b0734a', 30, '#1f5a4a', red='#2f7a5a', mail=True, curl=1., parts=(tq, rings)),
+    dharavarsha=who('turban', 'proud', 'short', '#b57c4c', 38, '#7a1a1e', red='#d8641a', mail=True, parts=(tr, rings)),
+    hakimkhan=who('helm', 'proud', 'full', '#b88155', 38, '#1f5c5e', red='#1f7a7e', mail=True, curl=.2),
+    ramshah=who('turban', 'lean', 'long', '#b57c4c', 68, '#d9cfba', red='#d98a1e', mail=True, grey='old', curl=.4, parts=(one, rings)),
+    jhala=who('turban', 'hard', 'full', '#a66b41', 50, '#e8a02c', 'quilt', '#a3461a', None, red='#e4d8bc', grey='grey', parts=(tq, rings)),
+    ranapunja=who('hair', 'lean', 'none', '#7a4526', 40, '#7a4526', robe='#a5281a', curl=.6, parts=(brow_band, does(torque, .6, stones='pearl'), rings)),
+    amarsingh=who('turban', 'young', 'none', '#b57a50', 24, '#d9cfba', robe='#c8501a', red='#d2561b', curl=.7, tache=.6, parts=(one, rings)),
+    bhamashah=who('turban', 'soft', 'none', '#b57c50', 52, '#ddd0ae', 'dots', '#b9822a', None, red='#d98a1e', grey='grey', curl=.0, parts=(one,)),
+    mansingh=who('flat', 'young', 'none', '#b97f52', 25, '#2f6b4a', red='#e4d8bc', mail=True, curl=.7, parts=(one, does(plumes, 'ink', ((4., 0, 9.),), high=8., wide=1.6), rings)),
+    mujahidbeg=who('helm', 'steppe', 'point', '#c89668', 36, STEELS[0], 'plates', STEELS[1], None, red='#22406b', curl=.0),
+    jaimal=who('turban', 'proud', 'full', '#b57c4c', 60, '#e4d8bc', red='#f0a020', mail=True, grey='grey', parts=(tr, rings)),
+    patta=who('helm', 'young', 'none', '#bd8152', 18, '#e8861c', red='#e8861c', mail=True, curl=.1, tache=.18, beard=.1, parts=(tr, rings)),
+    jagannath=who('flat', 'hard', 'none', '#b57c4c', 34, '#7a1a1e', red='#a5281a', mail=True, curl=.9, parts=(one, rings)),
+    kanhoji=who('turban', 'broad', 'none', '#94582f', 58, '#ddd2ba', robe='#8a1f22', red='#8a1f22', grey='grey', curl=.5, parts=(tq, rings)),
+    moropant=who('turban', 'soft', 'none', '#a86c40', 40, '#86a9c6', robe='#d8ccb0', red='#c8301f', curl=.3, tache=.5, parts=(rings,)),
+    netaji=who('turban', 'lean', 'short', '#a06238', 36, '#d6c8a4', 'quilt', '#9a5522', None, red='#c8501a', curl=.9, parts=(rings,)),
+    fazlkhan=who('turban', 'young', 'short', '#b98052', 28, '#1f3a70', red='#e4d8bc', mail=True, curl=.3),
+    bajiprabhu=who('turban', 'broad', 'none', '#94582f', 45, '#c98a2e', 'quilt', '#7a3a16', None, red='#a5281a', grey='grey', curl=.2, parts=(tq, rings)),
+    firangoji=who('turban', 'hard', 'short', '#8a5230', 58, '#9a5f30', 'quilt', '#e0b878', None, red='#2b3f6b', grey='grey', parts=(rings,)),
+    murarbaji=who('turban', 'lean', 'none', '#9a6238', 40, '#d9cfba', red='#7a1a1e', curl=.8, parts=(rings,)),
+    dilerkhan=who('helm', 'hard', 'full', '#c08a5e', 45, STEELS[0], 'plates', STEELS[1], None, red='#4c6b34', curl=.2),
+    shaistakhan=who('turban', 'soft', 'full', '#c08a5e', 57, '#a7c79a', red='#efe6d2', low=True, grey='grey', curl=.0, parts=(one,)),
+    tanaji=who('turban', 'hard', 'none', '#94582f', 42, '#c07c28', red='#7a1a1e', mail=True, curl=1., tache=1.15, parts=(tq, rings)),
+    suryaji=who('turban', 'broad', 'none', '#94582f', 36, '#4c6b34', red='#e0d2b0', curl=.1, parts=(rings,)),
+    udaybhan=who('helm', 'proud', 'full', '#b57c4c', 44, '#d9a520', 'quilt', '#8a4a1a', None, red='#d9a520', parts=(rings,)),
+    kartalabkhan=who('helm', 'steppe', 'point', '#cf9e6e', 42, '#3d6da0', red='#c9b48a', mail=True, curl=.0),
+    rustamzaman=who('steel', 'broad', 'full', '#b57c4c', 48, '#1f5a4a', mail=True, curl=.4),
+    muhammadshah=who('bare', 'steppe', 'none', '#cf9e6e', 34, '#3d6da0', 'dots', '#e8c46a', '#8a1f22', curl=.0, tache=.6, beard=.1, parts=(bare_head, does(tresses, 5., .5, top=11.), fur_cap), **TALLER),
+    virama=who('hair', 'young', 'none', '#a86a40', 25, '#d9cfba', robe='#2f5a3a', mail=True, curl=.8, parts=(knot, tq, rings), z=1.655, high=.41),
+    nusratkhan=who('helm', 'soft', 'full', '#bf8d60', 45, '#b98a3a', 'plates', '#7a4a1a', None, red='#6e1f2c', metal='#8a6a2e', curl=.0),
+    jaja=who('turban', 'lean', 'short', '#a86c40', 60, '#34496b', 'quilt', '#93a7c4', None, red='#dccfae', grey='grey', curl=.0, parts=(rings,)),
+    ratipala=who('turban', 'proud', 'point', '#b57c4c', 42, '#1f5a4a', 'quilt', '#d8c48a', None, red='#d9a520', parts=(tq, rings)),
+    ranamalla=who('turban', 'broad', 'short', '#a06238', 52, '#7a4a26', 'quilt', '#d8b27a', None, red='#8a1f22', grey='grey', curl=.0, parts=(rings,)),
+    alauddin=who('turban', 'hard', 'full', '#c08a5e', 35, '#3a2230', 'quilt', '#d8ae48', None, red='#e4d8bc', curl=.0, parts=(tq,)),
+    ulughkhan=who('steel', 'lean', 'full', '#bd8a5c', 38, '#8d9aa3', 'plates', '#4c5a66', '#7a1c1e', curl=.3, parts=(cloak,)),
+    ibrahimlodi=who('helm', 'young', 'short', '#b98052', 33, '#31517a', red='#e4d8bc', mail=True, curl=.0, parts=(tr,)),
+    medini=who('turban', 'hard', 'none', '#a86a42', 48, '#6e1f2c', red='#6e1f2c', mail=True, grey='grey', curl=1., parts=(tq, rings)),
+    mahmudkhalji=who('turban', 'soft', 'short', '#b57c4c', 32, '#6e1f2c', 'dots', '#e0b85a', None, red='#d8a02c', curl=.3, parts=(one,)),
+    hasankhan=who('turban', 'broad', 'full', '#a8703f', 48, '#2d2b38', red='#d8c498', curl=.4),
+    ajja=who('turban', 'proud', 'none', '#b07646', 50, '#e4d8bc', red='#a5281a', mail=True, grey='grey', parts=(tr, rings)),
+    babur=who('turban', 'steppe', 'point', '#c89668', 44, '#2c5a4c', robe=None, red='#efe6d2', curl=.0, tache=.6, low=True, parts=(does(plumes, 'ink', ((3., 0, 10.),), high=7., wide=1.4),)),      # slim, short dark beard: paintings for the Baburnama, about 1590, from memory
+    humayun=who('helm', 'young', 'none', '#c89668', 19, STEELS[0], 'plates', STEELS[1], '#6a2a5a', red='#d8a02c', curl=.0, tache=.3, beard=.1, parts=(cloak,)),
+    murad=who('flat', 'young', 'none', '#c08a5e', 25, '#8a3a6a', 'dots', '#e8c46a', None, red='#c8501a', curl=.0, tache=.45, parts=(one,)),
+    suhail=who('steel', 'broad', 'short', '#6f4128', 42, '#8a5a1e', mail=True, robe='#8a5a1e', curl=.1, parts=(tq,)),
+    rahim=who('flat', 'lean', 'short', '#bd8558', 41, '#e0cfa2', 'dots', '#9a3a2a', None, red='#2f6a7a', curl=.0, tache=.6, parts=(one,)),
+    # the nobles of Sultan Ibrahim Lodi, Gujarat's general and two of Babur's own: no likeness known of any of them
+    makhan=who('helm', 'broad', 'full', '#b57c4e', 46, '#5a2430', red='#e4d8bc', mail=True, curl=.1, parts=(tr,)),
+    farmuli=who('turban', 'soft', 'full', '#b98456', 52, '#7a4a1c', 'dots', '#e8d4a0', None, red='#e8dcc0', grey='grey', curl=.2, parts=(one,)),
+    maruf=who('turban', 'lean', 'long', '#b07a4e', 68, '#41506a', robe='#6a5a48', red='#efe8d8', grey='old', curl=.0),
+    husain=who('steel', 'proud', 'point', '#ae7848', 38, '#26503c', mail=True, robe='#26503c', curl=.2),
+    asafkhan=who('flat', 'lean', 'point', '#b98254', 50, '#efe4cc', 'dots', '#2f6a5a', None, red='#8a2430', grey='grey', curl=.0, parts=(one,)),
+    abdulaziz=who('helm', 'steppe', 'none', '#cb9a6c', 31, STEELS[0], 'plates', STEELS[1], '#2a4a7a', red='#9a2a20', curl=.0, tache=.55, parts=(cloak,)),
+    mahdi=who('turban', 'steppe', 'full', '#c99a6e', 43, '#6a3a20', 'quilt', '#d8a848', None, red='#e6dcc4', curl=.0, low=True),
+    # Rani Naiki Devi of Gujarat: no likeness known; dress in the manner of her time, ours
+    naiki=dict(MAN, skin='#c08a5c', age=31, wide=.94, jaw=.80, chin=.92, cheek=.92, nose=.90, hook=.22, nosew=.86, lip=1.2, lips='#9c2f2a', lipred=.8, woman=1., beard=0., tache=0., over='coat', lean=.08, brow=.9, cloth='#e0a93a',
+               extra=dress(('dots', '#e0a93a', '#a5262a', '#1b1410', 3.2), None, '#a5262a', bare_head, does(tresses, 5., 1.), does(circlet, 4.8, 10.6, 'ruby'), does(veil, False, 'robe'), does(torque, .6, stones='ruby'), does(rings, 1.7, .32))),
+    # Rai Bagan, who commanded for the Mughals: no likeness known; helmet and mail under a blue shawl, ours
+    raibagan=dict(MAN, skin='#b67c4e', age=45, wide=.97, jaw=.88, chin=1.0, cheek=1.0, nose=1.0, hook=.45, nosew=.92, lip=1.0, lips='#94382c', lipred=.55, woman=1., beard=0., tache=0., hat='helm', over='mail', sleeve='#2c4670', red='#e2d3ae', lean=.5, brow=1.05, dark=.6,
+                  extra=lambda f, m: (dress(None, None, '#2c4670', does(tresses, 4.4, 1., top=9.5), does(torque, .5), does(cloak, 'robe', (1,), 6.5), does(rings, 1.5, .28))(f, m), soft_steel(f, m), wider(f))))
+FAMILIAR = dict(shivajirides='shivaji')      # other units that are the same person
+COLOURS, EYEWHITE = 56, (208, 184, 156)
+
+
+def draw(out, who):
+    import bpy, portrait as P
+    from mathutils import Vector
+    c = CAST[who]; P.PEOPLE[who] = {**P.PEOPLE['pratap'], **(dict(strap=False, hat='turban') if who != 'pratap' else {}), 'dark': 1.6, 'white': '#f0e6d6', **{k: v for k, v in c.items() if k not in ('turn', 'nod', 'az', 'z', 'high', 'x', 'y', 'gaze')}}; R = P.R; az = c['az']
+    s = P.studio(dict(suns=[(az - 34, 40, 4.2, '#ffecd0', 4), (az + 150, 34, 2.2, '#dfe9ff', 6), (az + 60, 8, .9, '#c8d2ff', 20)], low='#8a8a96', high='#c8ccdc', fill=.55), W * SS, H * SS, 48, az)
+    s.cycles.use_denoising = False; s.render.film_transparent = True; s.view_settings.view_transform = 'Standard'; s.view_settings.look = 'None'; a, e = R(az), R(4); k = s.camera; k.data.type = 'ORTHO'; k.data.dof.use_dof = False; k.data.sensor_fit = 'VERTICAL'; k.data.ortho_scale = c['high']; t = Vector((c.get('x', .03), c.get('y', .0), c['z'])); d = Vector((np.cos(a) * np.cos(e), np.sin(a) * np.cos(e), np.sin(e))); k.location = t + d * 3; k.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    b = P.Bust(who, turn=c['turn'], nod=c['nod'], gaze=c.get('gaze', (1, .30, 0)), detail=1); r = np.array([-np.sin(a), np.cos(a), 0]); u = np.cross(np.array(d), r); json.dump({str(q): [[float(W / 2 + (m - np.array(t)) @ r / c['high'] * H), float(H / 2 - (m - np.array(t)) @ u / c['high'] * H)] for m in v] for q, v in [*b.figure.marks.items(), *([('shut', b.figure.shut)] if hasattr(b.figure, 'shut') else [])]}, open(os.path.join(out, who + '.json'), 'w')); s.render.image_settings.color_mode = 'RGBA'; s.render.filepath = os.path.join(os.path.abspath(out), who + '_raw.png'); bpy.ops.render.render(write_still=True)
+
+
+def pixels(out, who):
+    """From the drawn picture to true pixels: means of whole squares, more contrast, few colours, a dark edge, a plain dark ground."""
+    from PIL import Image
+    a = np.array(Image.open(os.path.join(out, who + '_raw.png')).convert('RGBA')).astype(np.float32); q = a.reshape(H, SS, W, SS, 4).transpose(0, 2, 1, 3, 4).reshape(H, W, SS * SS, 4); al = q[..., 3:] / 255; cov = al.mean(2)[..., 0]; rgb = (q[..., :3] * al).sum(2) / np.maximum(al.sum(2), 1e-3); on = cov >= .45
+    v = rgb @ np.array([.3, .59, .11]) / 255; c = np.clip(v + .45 * v * (1 - v) * (2 * v - .55), 0, 1); rgb = rgb * (c / np.maximum(v, 1e-3))[..., None]; m = rgb @ np.array([.3, .59, .11]); rgb = m[..., None] + (rgb - m[..., None]) * 1.12
+    w = on.astype(np.float32); bl, n = np.zeros_like(rgb), np.zeros_like(w)
+    for y in (-1, 0, 1):
+        for x in (-1, 0, 1): bl += np.roll(rgb * w[..., None], (y, x), (0, 1)); n += np.roll(w, (y, x), (0, 1))
+    rgb = np.clip(rgb + .42 * (rgb - bl / np.maximum(n, 1)[..., None]), 0, 255); yy, xx = np.mgrid[0:H, 0:W]; g = np.hypot((xx - W * .42) / W, (yy - H * .40) / H) + ((xx + yy) % 2) * .05; dark = np.array([(58, 46, 38), (44, 34, 30), (32, 25, 24), (23, 18, 19)], float)[np.clip((g / .19).astype(int), 0, 3)]
+    pal = np.array(Image.fromarray(rgb[on].astype(np.uint8).reshape(1, -1, 3)).quantize(COLOURS, method=Image.MEDIANCUT, kmeans=3).getpalette()[:COLOURS * 3], float).reshape(-1, 3); i = ((rgb[:, :, None] - pal) ** 2 * (.9, 1.3, .8)).sum(-1).argmin(-1); im = np.where(on[..., None], pal[i], dark)
+    p = np.pad(on, 1, 'edge'); rim = ~on & (p[2:, 1:-1] | p[:-2, 1:-1] | p[1:-1, 2:] | p[1:-1, :-2]); im[rim] = (14, 9, 10)
+    eyes = json.load(open(os.path.join(out, who + '.json')))
+    if 'shut' in eyes:      # a closed eye: one dark line
+        L = np.array(eyes.pop('shut')); y = int(L[1, 1])
+        for x in range(int(L[:, 0].min()), int(L[:, 0].max()) + 1): im[y - (x in (int(L[:, 0].min()), int(L[:, 0].max()))), x] = (52, 26, 18)
+    for pu, inn, ot in eyes.values():      # the eyes by hand, as the old masters of small pictures did: white, dark, white
+        y = int(round(pu[1] - .5)); x0, x1 = sorted((inn[0], ot[0])); xs = range(int(round(x0)), int(round(x1 - .4)) + 1); px = min(max(int(pu[0]), min(xs)), max(xs)); xs = [x for x in xs if abs(x - px) < 2]; sk = im[y, list(xs)].mean(0)
+        for x in xs: im[y, x] = (24, 14, 12) if x == px else np.array(EYEWHITE) * (1. if sk.mean() > 60 else .75); im[y - 1, x] = im[y - 1, x] * .45
+    im = Image.fromarray(im.clip(0, 255).astype(np.uint8)); im.save(os.path.join(out, who + '.png')); return im
+
+
+if __name__ == '__main__':
+    out, who = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
+    if 'raw' not in sys.argv: draw(out, who)
+    pixels(out, who); print('END', who)

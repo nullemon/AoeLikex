@@ -31,8 +31,8 @@ const HOUSES = [
 export const threekings = {
   names: ['Guptas', 'Three kings'], flags: ['gupta', 'naga'], weather: 'fair', nobuild: true, notrain: true,
   land: plain.with({ woods: 'plains', wells: 0, starts: [K.City, [30, 60]], soil: [1.02, 0.96, 0.88], paved: [[66.6, 39.6, 77.4, 50.4]], sights: [['pillar', 72.5, 41.5], ['well', 67.4, 40.7], ['cart', 67.6, 49.6], ['haystack', 66.4, 51.4], ['cart', 76.6, 40.6], ['banana', 78.4, 50.6], ['cart', 63.5, 72.5], ['cow2', 64.2, 73.8], ['haystack', 52.5, 50.5], ['haystack', 51.5, 37.5]] }),
-  story: 'You are <b>Samudragupta</b>. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati. Each has an army about half as large as yours, or larger. Together they are too many. They come to Kaushambi by three roads, and not on the same day. Meet the first before the second is there.',
-  hint: 'Beat each king on his road before they join on the field. Leave some men in the city, for their riders will try the gates. Inside the walls the wounded recover.',
+  story: 'You are <b>Samrat Samudragupta</b>. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati. Each has an army about half as large as yours, or larger. Together they are too many. They come to Kaushambi by three roads, and not on the same day. Meet the first before the second is there.',
+  hint: 'Beat each king on his road before they join. Leave some men in the city, for riders will attack the gates.',
 
   setup(g) {
     begin(g, { king: KINGS.map(() => 0), ride: KINGS.map(() => 0), said: 0, lost: 0, storm: 0 });
@@ -55,9 +55,9 @@ export const threekings = {
   },
 
   judge(g) {
-    const T = g.task, P = hero(g, 'samudragupta', 'Samudragupta'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const T = g.task, P = hero(g, 'samudragupta', 'Samrat Samudragupta'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), foes = soldiers(g, 1);
-    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They want to meet on the field in the west. Go out and take the first on his road. The watch stays in the city.'); ping(g, FIELD); }
+    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They want to meet on the field in the west. Go out and stop the first one. The guards stay in the city.'); ping(g, FIELD); }
 
     // they come: 0 not yet, 1 on the road, 2 on the field, 3 beaten
     KINGS.forEach((q, k) => {
@@ -79,7 +79,7 @@ export const threekings = {
 
     // all who still can are on the field, and have waited long enough: they storm the city
     const left = KINGS.map((q, k) => k).filter((k) => T.king[k] < 3);
-    if (!T.storm && left.length && left.every((k) => T.king[k] === 2)) { T.full ||= g.time; if (g.time > T.full + WAIT) { T.storm = 1; say(g, 'They break up from the field and march on the city!', true); ping(g, FIELD); } } else if (!T.storm) T.full = 0;
+    if (!T.storm && left.length && left.every((k) => T.king[k] === 2)) { T.full ||= g.time; if (g.time > T.full + WAIT) { T.storm = 1; say(g, 'They leave the field and march on the city!', true); ping(g, FIELD); } } else if (!T.storm) T.full = 0;
     let ways = 9; // so many look for their way in one second, or a hundred men at a gate make the game stutter
     const gate = (at) => g.ents.find((b) => b.gate && !b.dead && far(b, at) < 4), into = (u, at) => { if (u.order && u.order.t === 'attack') return; if (!u.order && --ways < 0) return; const b = !inside(u) && gate(at); if (b) { if (!u.order || (u.order.t !== 'attack' && far(u, b) < 6)) { if (far(u, b) < 9) g.cmdAttack([u], b); else g.cmdMove([u], at.x + (b.type === 'gate_y' ? -3 : 0), at.y + (b.type === 'gate_x' ? 3 : 0), true); } } else if (!u.order) { if (far(u, CITY) > 4) g.cmdMove([u], CITY.x, CITY.y, true); else hunt(g, [u]); } };
     for (const u of foes) {
@@ -109,12 +109,12 @@ export const threekings = {
     if (T.lost > 0) out.push({ text: `They hold the city: ${clock(SEIZED - T.lost)}`, bad: true });
     if (T.full && !T.storm) out.push({ text: `They march on the city in ${clock(Math.max(0, T.full + WAIT - g.time))}`, bad: true });
     KINGS.map((q, k) => [q, k]).sort((a, b) => (T.king[a[1]] === 3) - (T.king[b[1]] === 3)).forEach(([q, k]) => { const s = T.king[k], u = s && s < 3 ? mine(g, 1, q.type)[0] : null; out.push(s === 3 ? `${q.name} is beaten` : s ? { text: `${q.name} ${T.storm ? 'storms the city' : s === 2 ? 'is on the field' : 'is on his way'}${health(u)}`, bad: s === 2 } : `${q.name} comes in ${clock(q.t - g.time)}`); });
-    out.push(`Keep Samudragupta alive${health(P)}`); return out;
+    out.push(`Keep Samrat Samudragupta alive${health(P)}`); return out;
   },
 
   truth: '<b>What happened about 340:</b> A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment. It was written by Harishena, a man of his own court, so it praises him. It does not say where they fought. That it was Kaushambi, and that they came by three roads, is a guess. The size of the armies is ours too. The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician. The pillar is Ashoka’s, six centuries older than the poem. Most think that it first stood in Kaushambi. Today it stands at Prayagraj.',
   ending(g) {
     if (g.over === 'victory') return ['Three roads, three victories', 'Each came alone, and each went home alone. The plain knows now whom your father chose.'];
-    return g.task.end === 'king' ? ['Samudragupta has fallen', 'Your father chose you, and nobody after you. The three kings divide the plain.'] : ['Kaushambi is taken', 'You were outside, and the gate was open. Now you stand before your own walls.'];
+    return g.task.end === 'king' ? ['Samrat Samudragupta has fallen', 'Your father chose you, and nobody after you. The three kings divide the plain.'] : ['Kaushambi is taken', 'You were outside, and the gate was open. Now you stand before your own walls.'];
   },
 };

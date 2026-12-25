@@ -6,7 +6,7 @@ const seeds = process.argv.slice(2).map(Number); let faults = 0;
 const SHOW = process.env.MAP;
 for (const seed of seeds.length ? seeds : [1, 2, 3, 4]) {
   const said = [], check = (ok, what) => { if (!ok) { faults++; said.push('FAULT ' + what); } };
-  const g = new Game({ seed, size: [72, 100, 128][seed % 3], difficulty: 'hard', place: process.env.PLACE || null }), ai = new AI(g, 1); ai.cfg = { ...ai.cfg, firstAttack: 1e9, raid: 0, wonder: 1e9 };
+  const g = new Game({ seed, size: [100, 128, 152][seed % 3], difficulty: 'hard', place: process.env.PLACE || null }), ai = new AI(g, 1); ai.cfg = { ...ai.cfg, firstAttack: 1e9, raid: 0, wonder: 1e9 };
   const s = g.map.starts, N = g.map.size, mine = (f) => g.ents.filter((e) => e.owner === 1 && !e.dead && f(e));
   const seenFrom = (who) => { // all tiles somebody of this side reaches from the hall of side 1 (or from outside, for the enemy)
     const from = who === 1 ? [s[1].x + 3, s[1].y + 3] : [s[0].x + 4, s[0].y + 4], seen = new Uint8Array(N * N), list = [from[1] * N + from[0]]; seen[list[0]] = 1;

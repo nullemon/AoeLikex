@@ -234,5 +234,33 @@
     "hi": "उन्हें अपने हाथी दिखाएँ, जब तक वे बात करने न आएँ।"
    }
   }
+ },
+ "skandagupta": {
+  "en": "Beaten, he slept on the bare ground. In the morning he saved the empire.",
+  "hi": "हारकर वे नंगी ज़मीन पर सोए। सुबह उठकर उन्होंने साम्राज्य बचाया।",
+  "chapters": {
+   "bareearth": {
+    "en": "Your army is scattered. Find the campfires.",
+    "hi": "आपकी सेना बिखर गई है। अलाव ढूँढें।"
+   },
+   "granaries": {
+    "en": "Do not chase the riders. Guard the grain.",
+    "hi": "सवारों के पीछे न भागें। अनाज बचाएँ।"
+   }
+  }
+ },
+ "yashodharman": {
+  "en": "A small kingdom, two kings of the Hunas, and no fear of either.",
+  "hi": "एक छोटा राज्य, हूणों के दो राजा, और डर किसी का नहीं।",
+  "chapters": {
+   "risthal": {
+    "en": "Lead the enemy’s elephants home, alive.",
+    "hi": "शत्रु के हाथियों को जीवित घर ले आएँ।"
+   },
+   "sondani": {
+    "en": "Three friends, three wishes. Forget none of them.",
+    "hi": "तीन मित्र, तीन इच्छाएँ। कोई न भूलें।"
+   }
+  }
  }
 }

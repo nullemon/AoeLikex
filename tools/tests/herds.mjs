@@ -4,7 +4,7 @@ import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; im
 import { BEASTS } from '../../js/herds.js'; import { UNITS, BUILDINGS, NODES } from '../../js/data.js'; import { summon } from '../../js/campaigns.js';
 let bad = 0; const ok = (what, yes, more = '') => { if (!yes) bad++; console.log(yes ? 'ok  ' : 'BAD ', what, more); };
 const beasts = (g) => g.ents.filter((e) => e.kind === 'beast' && !e.dead), run = (g, s, f) => { for (let n = 0; n < s * 30 && !(f && f(n)); n++) { g.tick(1 / 30); g.events.length = 0; } };
-const strip = (s) => { const o = JSON.parse(s); delete o.at; delete o.luck; return JSON.stringify(o); };
+const strip = (s) => { const o = JSON.parse(s); delete o.at; delete o.luck; delete o.match; return JSON.stringify(o); };
 
 // ---- the same for both sides, reachable, on free ground, on every size of land
 for (const size of [72, 100, 130]) for (const seed of [1, 3, 7, 11, 42, 999]) {

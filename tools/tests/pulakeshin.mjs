@@ -4,11 +4,30 @@ import { MISSIONS } from '../../js/campaigns.js';
 import * as file from '../../js/missions/pulakeshin.js';
 import * as gupta from '../../js/missions/samudragupta.js';
 import * as hammir from '../../js/missions/hammir.js';
+import * as sanga from '../../js/missions/sanga.js';
 import { GOOD, BAD, PLAY, men } from './pulakeshin_play.mjs';
 import * as two from './hammir_play.mjs';
+import * as three from './sanga_play.mjs';
+import * as bibi from '../../js/missions/chandbibi.js';
+import * as four from './chandbibi_play.mjs';
+import * as durgavati from '../../js/missions/durgavati.js';
+import * as five from './durgavati_play.mjs';
+import * as bajirao from '../../js/missions/bajirao.js';
+import * as six from './bajirao_play.mjs';
+import * as akbar from '../../js/missions/akbar.js';
+import * as seven from './akbar_play.mjs';
 import { freeze, thaw } from '../../js/save.js';
 Object.assign(GOOD, two.GOOD); Object.assign(BAD, two.BAD); Object.assign(PLAY, two.PLAY);
+Object.assign(GOOD, three.GOOD); Object.assign(BAD, three.BAD); Object.assign(PLAY, three.PLAY);
+Object.assign(GOOD, four.GOOD); Object.assign(BAD, four.BAD); Object.assign(PLAY, four.PLAY);
+for (const m of [five, six]) { Object.assign(GOOD, m.GOOD); Object.assign(BAD, m.BAD); Object.assign(PLAY, m.PLAY); }
+for (const id in bajirao) if (bajirao[id] && bajirao[id].setup) MISSIONS[id] ||= { id, title: id, ...bajirao[id] };
+for (const id in durgavati) if (durgavati[id] && durgavati[id].setup) MISSIONS[id] ||= { id, title: id, ...durgavati[id] };
+Object.assign(GOOD, seven.GOOD); Object.assign(BAD, seven.BAD); Object.assign(PLAY, seven.PLAY);
+for (const id in akbar) if (akbar[id] && akbar[id].setup) MISSIONS[id] ||= { id, title: id, ...akbar[id] };
 for (const id in hammir) if (hammir[id] && hammir[id].setup) MISSIONS[id] ||= { id, title: id, ...hammir[id] };
+for (const id in sanga) if (sanga[id] && sanga[id].setup) MISSIONS[id] ||= { id, title: id, ...sanga[id] };
+for (const id in bibi) if (bibi[id] && bibi[id].setup) MISSIONS[id] ||= { id, title: id, ...bibi[id] };
 for (const id in file) MISSIONS[id] ||= { id, title: id, ...file[id] };
 MISSIONS.threekings ||= { id: 'threekings', title: 'Three Kings', ...gupta.threekings };
 const [chapter = 'all', level = 'all', how = 'good', ...rest] = process.argv.slice(2), talk = process.env.TALK, seeds = rest.length ? rest : ['1'];
@@ -18,7 +37,7 @@ for (const id of chapter === 'all' ? Object.keys(PLAY) : [chapter]) for (const d
   let g = new Game({ seed: +seed, difficulty, mission: id }), n = 0, saved = ''; const log = [], T0 = Date.now(), first = [men(g, 0).length, men(g, 1).length];
   while (!g.over && g.time < 900) {
     g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${Math.round(g.time)} ${e.text}`); g.events.length = 0;
-    if (process.env.TRACE && n % (+process.env.TRACE > 1 ? +process.env.TRACE : 600) === 0) { const F = men(g, 1), I = men(g, 0); console.log(Math.round(g.time), 'own', I.length, 'hp', Math.round(I.reduce((s, u) => s + u.hp, 0)), 'foe', F.length, 'hp', Math.round(F.reduce((s, u) => s + u.hp, 0)), JSON.stringify({ over: g.task.over, felled: g.task.felled, day: g.task.day, his: g.task.his && Math.round(g.task.his), loads: g.task.loads, fed: g.task.fed && g.task.fed.join('') })); }
+    if (process.env.TRACE && n % (+process.env.TRACE > 1 ? +process.env.TRACE : 600) === 0) { const F = men(g, 1), I = men(g, 0); console.log(Math.round(g.time), 'own', I.length, 'hp', Math.round(I.reduce((s, u) => s + u.hp, 0)), 'foe', F.length, 'hp', Math.round(F.reduce((s, u) => s + u.hp, 0)), JSON.stringify({ breath: g.task.breath && Math.round(g.task.breath), over: g.task.over, felled: g.task.felled, day: g.task.day, his: g.task.his && Math.round(g.task.his), loads: g.task.loads, fed: g.task.fed && g.task.fed.join('') })); }
     if (++n % 45 === 0) PLAY[id](g, mode, men(g, 0));
     if (n === 30 * 240) { // saved in the middle, loaded, and played on from there
       const s = freeze(g, null), r = thaw(s).game, a = JSON.parse(s), b = JSON.parse(freeze(r, null));

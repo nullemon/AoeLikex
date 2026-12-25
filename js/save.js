@@ -19,9 +19,9 @@ const unpack = (text, flags) => {
 };
 
 export function freeze(game, ai) {
-  const bare = ({ def, sx, sy, z, guests, ...rest }) => (guests && guests.length ? { ...rest, guests: guests.map(bare) } : rest), ents = game.ents.filter((e) => !e.dead).map(bare); // guests: those inside a hall or tower
+  const bare = ({ def, sx, sy, z, wx, wy, still, guests, ...rest }) => (guests && guests.length ? { ...rest, guests: guests.map(bare) } : rest), ents = game.ents.filter((e) => !e.dead).map(bare); // guests: those inside a hall or tower
   return JSON.stringify({
-    v: VERSION, at: Date.now(), seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null,
+    v: VERSION, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null,
     time: game.time, damp: game.damp, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v));
@@ -40,7 +40,7 @@ export function thaw(text) {
     game.stand(e, true);
   }
   for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
-  game.task = s.task;
+  game.task = s.task; game.match = matchOf(s); game.groups = s.groups || {};
   s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; if (p.known) q.known = p.known; unpack(p.explored, q.explored); });
   if (!game.mission) for (const o of [0, 1]) game.recomputePopCap(o); // houses of an older save may have had less room
   game.updateFog();
@@ -74,10 +74,12 @@ function unsqueeze(text) {
   return out.join('');
 }
 
-// Slots: 'auto' is written by itself every minute and when the page is left; the five places are for the player. The first is called 'mine' because it was once
+// Slots: 'auto' is written by itself every minute and when the page is left, 'before' is the last game of the match before that one (storeAuto); the five places are for the player. The first is called 'mine' because it was once
 // the only one. In 'auto' lies the plain text; in a place first a line that says what it is (headOf), then the packed text. Plain text is read everywhere.
-export const PLACES = ['mine', 'two', 'three', 'four', 'five'];
-const headOf = (s) => ({ v: s.v, at: s.at, time: s.time, mission: s.mission || null, place: s.place || null, age: (s.players && s.players[0] && s.players[0].age) || 1 });
+export const PLACES = ['mine', 'two', 'three', 'four', 'five'], SLOTS = ['auto', 'before', ...PLACES];
+// Which match a saved game belongs to: every save of one match has the same mark. Older saves have none, there the land and the battle must do.
+const matchOf = (s) => s.match || `old ${s.seed} ${s.mission || ''}`;
+const headOf = (s) => ({ v: s.v, at: s.at, match: matchOf(s), time: s.time, mission: s.mission || null, place: s.place || null, age: (s.players && s.players[0] && s.players[0].age) || 1 });
 // null when it is kept, otherwise why not: 'full' or 'closed' (the browser keeps nothing at all). What was there before stays then.
 export function store(slot, text) {
   const packed = () => JSON.stringify(headOf(JSON.parse(text))) + '\n' + squeeze(text);
@@ -86,6 +88,21 @@ export function store(slot, text) {
   }
   try { return localStorage.length ? 'full' : 'closed'; } catch (e) { return 'closed'; }
 }
+// The save that writes itself. The first one of a new match puts the last game of the other match into 'before', so that the two latest matches are always there.
+// A match younger than a minute leaves both alone: looking into a battle for a moment costs nobody his game.
+export function storeAuto(game, ai) {
+  const was = look('auto'), text = freeze(game, ai);
+  if (was && was.match !== game.match) {
+    if (game.time < 60 && was.fits) return null;
+    try {
+      const old = localStorage.getItem(KEY + 'auto');
+      try { localStorage.setItem(KEY + 'before', old); } catch (e) { if (was.fits) store('before', old); } // little room: packed
+    } catch (e) { /* storage unavailable */ }
+  }
+  return store('auto', text);
+}
+// A match that is over is not kept by itself any more; what was saved by hand stays.
+export function forgetMatch(game) { for (const slot of ['auto', 'before']) { const s = look(slot); if (s && game.match && s.match === game.match) forget(slot); } }
 export function forget(slot) { try { localStorage.removeItem(KEY + slot); } catch (e) { /* storage unavailable */ } }
 // A game that could not be opened is put aside, not thrown away: a later version, or one whole again after a half-finished update, may read it.
 export function aside(slot) { try { const text = localStorage.getItem(KEY + slot); localStorage.removeItem(KEY + slot); if (text) localStorage.setItem(KEY + 'aside', text); } catch (e) { /* storage unavailable or full */ } }
@@ -101,11 +118,11 @@ export function fetchSlot(slot) {
   try { const text = localStorage.getItem(KEY + slot), cut = text.indexOf('\n'); return { ...head, text: cut < 0 ? text : unsqueeze(text.slice(cut + 1)) }; } catch (e) { return null; }
 }
 // Is there a game that this version cannot open any more? Then the player is told so.
-export function outdated() { return ['auto', ...PLACES].some((slot) => { const s = look(slot); return s && !s.fits; }); }
+export function outdated() { return SLOTS.some((slot) => { const s = look(slot); return s && !s.fits; }); }
 export function newest() {
-  const all = ['auto', ...PLACES].map(look).filter((s) => s && s.fits).sort((a, b) => b.at - a.at), best = all[0] || look('aside');
+  const all = SLOTS.map(look).filter((s) => s && s.fits).sort((a, b) => b.at - a.at), best = all[0] || look('aside');
   return best && best.fits ? fetchSlot(best.slot) : null;
 }
 
 // Three digits are enough, but rounding must never carry anybody over into the next tile: 71.9995 stays on tile 71.
-function short(v) { const r = Math.round(v * 1000) / 1000, t = Math.floor(v); return Math.floor(r) === t ? r : t + 0.999; }
+function short(v) { const r = Math.round(v * 1000) / 1000, t = Math.floor(v); return Math.floor(r) === t ? r : Math.round((t + 0.999) * 1000) / 1000; }

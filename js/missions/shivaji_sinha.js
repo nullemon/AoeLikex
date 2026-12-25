@@ -6,11 +6,11 @@ import { begin, tiles } from './shivaji_land.js';
 import rock from '../lands/sinhagad.js';
 
 const FOOT = tiles([44, 78]), TOP = tiles([47, 65]), GATE = tiles([69, 41.5]), INSIDE = tiles([69, 44.5]), HALL = tiles([57, 57]), WAIT = tiles(rock.marks.Suryaji);
-const ROPE = 2.2, SNAP = 16, KNOT = 40, OPEN = 5, DAWN = 600; // seconds for one man on the rope; how many are up when it breaks; seconds until it is tied again; to open the gate; until morning
+const ROPE = 2.2, SNAP = 16, KNOT = 40, OPEN = 4, DAWN = 600; // seconds for one man on the rope; how many are up when it breaks; seconds until it is tied again; to open the gate; until morning
 const WARY = { easy: 5, standard: 3.5, hard: 3 }; // seconds a watchman looks before he cries out
 const ROUNDS = [[[50, 60], [62, 66], [66, 74], [62, 66]], [[72, 46], [58, 54], [66, 60], [74, 52]]]; // two pairs with a lamp, each on its round
 const POSTS = [[69, 45, 5], [82, 45, 3], [67, 79, 3]]; // the watch at the gate, at the eastern end, above the southern gate
-const HUTS = [[57, 50, { swordsman: 13, matchlockman: 5 }], [74, 50, { swordsman: 11, spearman: 6 }], [64, 69, { spearman: 8, swordsman: 7, matchlockman: 5 }]]; // where the garrison sleeps
+const HUTS = [[57, 50, { swordsman: 12, matchlockman: 4 }], [74, 50, { swordsman: 10, spearman: 5 }], [64, 69, { spearman: 7, swordsman: 6, matchlockman: 4 }]]; // where the garrison sleeps
 const LAMPS = [[66, 44], [72, 44], [60, 60], [80, 47], [65, 76]];
 const short = {}, dim = (type) => (short[type] ||= { ...UNITS[type], los: Math.min(UNITS[type].los, 4), atk: UNITS[type].atk * 0.95 }); // in the night nobody sees far, or strikes as well as by day
 const still = (u) => { if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
@@ -21,8 +21,8 @@ export const sinhagad = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: rock.with({ woods: 'hills', starts: [rock.marks.Ropes, rock.marks.Fort], soil: [1.06, 0.88, 0.76], keep: () => true }),
   story: 'You are <b>Tanaji Malusare</b>, a companion of the king since your young days. The treaty of 1665 cost him 23 forts. Now he wants them back, and Kondhana above Pune is one of the strongest. Bare rock stands around it like a second wall. Inside commands <b>Uday Bhan</b>, a Rajput, with many more men than you. You will go up by rope in the dark. Your brother <b>Suryaji</b> waits below the gate with the rest. Reach the gate and let him in.',
-  hint: 'Bring your men to the ropes and climb in silence. Keep away from the lamps, then fight your way to the gate and open it for Suryaji.',
-  truth: '<b>What happened that night:</b> about 300 men climbed in with Tanaji; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji’s brother Suryaji rallied the men, and the gate was opened. The oldest Maratha chronicle reports 1,200 dead in the garrison. In it Shivaji says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.',
+  hint: 'Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji.',
+  truth: '<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji’s brother Suryaji rallied the men, and the gate was opened. The oldest Maratha chronicle reports 1,200 dead in the garrison. In it Chhatrapati Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.',
 
   setup(g) {
     begin(g, { up: 0, rope: 0, snap: 0, seen: 0, loud: 0, open: 0, said: 0, n: 0, waver: 0 }); know(g, (x, y) => rock.open(x, y) / 2);
@@ -34,7 +34,7 @@ export const sinhagad = {
     for (const [x, y] of LAMPS) { const b = calm(raise(g, 'beacon', 1, O + x, O + y)); if (b) b.lit = true; }
     for (const [x, y, n] of POSTS) for (const u of station(put(g, 'spearman', 1, O + x, O + y, many(g, n), 3))) u.watch = 1;
     ROUNDS.forEach((r, k) => put(g, 'spearman', 1, O + r[0][0], O + r[0][1], 2, 2).forEach((u, n) => { u.round = k; u.leg = 1; u.watch = 1; u.lamp = n ? 0 : 1; }));
-    for (const u of station([...put(g, 'udaybhan', 1, HALL.x + 4, HALL.y + 3), ...put(g, 'guardsman', 1, HALL.x + 4, HALL.y + 4, many(g, 6), 4)])) u.hut = 4;
+    for (const u of station([...put(g, 'udaybhan', 1, HALL.x + 4, HALL.y + 3), ...put(g, 'guardsman', 1, HALL.x + 4, HALL.y + 4, many(g, 6), 4), ...put(g, 'spearman', 1, HALL.x + 4, HALL.y + 6, many(g, 3), 5)])) { u.hut = 4; u.hold = 1; }
     put(g, 'tanaji', 0, FOOT.x, FOOT.y - 1); for (const u of put(g, 'mavala', 0, FOOT.x, FOOT.y + 1, 30, 6)) u.band = 1;
     put(g, 'suryaji', 0, WAIT.x, WAIT.y); for (const u of [...put(g, 'mavala', 0, WAIT.x, WAIT.y + 1, 30, 6), ...put(g, 'archer', 0, WAIT.x, WAIT.y - 2, 6, 6)]) u.band = 2;
     g.task.n = soldiers(g, 1).length; mapped(g);
@@ -46,7 +46,7 @@ export const sinhagad = {
     const T = g.task, A = mine(g, 0, 'tanaji')[0], B = mine(g, 0, 'suryaji')[0], us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 70; mend(g);
     const K = mine(g, 1, 'udaybhan')[0], over = (u) => u.up || u.band === 2 || u.type === 'suryaji', high = us.filter((u) => u.up || (over(u) && u.y > GATE.y + 0.8));
     for (const u of foes) if (u.def.los > 4) u.def = dim(u.type);
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Softly. Two men are on the rock already, and they have let down a rope. Whoever stands at its foot goes up, one after the other.'); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Quietly. Two men are up already and have let down a rope. Stand at its foot, and you climb one by one.'); }
 
     // the rope: it carries one man at a time
     const foot = us.filter((u) => u.band !== 2 && u.type !== 'suryaji' && !u.up && far(u, FOOT) < 8).sort((a, b) => (b.type === 'tanaji') - (a.type === 'tanaji') || far(a, FOOT) - far(b, FOOT));
@@ -65,14 +65,24 @@ export const sinhagad = {
       T.seen = eye ? T.seen + dt : Math.max(0, T.seen - dt * 0.5);
       if (eye && !T.warned) { T.warned = 1; ping(g, eye); say(g, 'A sentry is looking this way. Out of the light!', true); }
       if (foes.some((u) => u.lastHit && g.time - u.lastHit < 2)) T.cry = (T.cry || 0) + dt; if (T.cry > 4) T.seen = 99; // steel is heard far in the night
-      if (T.seen > WARY[g.difficulty]) { T.loud = g.time; ping(g, HALL); say(g, 'A sentry has cried out. Torches everywhere, and Uday Bhan is calling his men. Now there is no way back. To the gate!', true); }
+      if (T.seen > WARY[g.difficulty]) { T.loud = g.time; ping(g, HALL); say(g, 'A guard has seen you! Uday Bhan is calling his men. There is no way back now. To the gate!', true); }
       for (const u of watch) if (u.round !== undefined) { const r = ROUNDS[u.round], p = tiles(r[u.leg]); if (far(u, p) < 1.8) u.leg = (u.leg + 1) % r.length; if (!u.order || u.order.t !== 'move') { const q = tiles(r[u.leg]); g.cmdMove([u], q.x, q.y, false); } } else { if (far(u, u.post) > 2 && !u.order) g.cmdMove([u], u.post.x, u.post.y, false); still(u); }
       for (const u of foes) if (u.hut) still(u); for (const u of [...us, ...foes]) { u.scanT = 3; if (u.owner === 0) still(u); }
     } else {
-      const t = g.time - T.loud; for (const u of foes) if (u.hut && t < 5 + ((u.id * 37) % 100) / 100 * 14) { u.scanT = 3; still(u); } // one after the other finds his weapon
-      const ready = foes.filter((u) => !u.order || u.order.t !== 'wait'), guards = ready.filter((u) => u.watch && far(u.post || u, INSIDE) < 4 && !T.open); hunt(g, ready.filter((u) => u !== K && !guards.includes(u)), high[0] || null, 0);
+      const t = g.time - T.loud; for (const u of foes) if (u.hut && t < 8 + ((u.id * 37) % 100) / 100 * 22) { u.scanT = 3; still(u); } // one after the other finds his weapon
+      const ready = foes.filter((u) => !u.order || u.order.t !== 'wait'), guards = ready.filter((u) => u.watch && !u.hold && far(u.post || u, INSIDE) < 4 && !T.open); hunt(g, ready.filter((u) => !u.hold && !guards.includes(u)), high[0] || null, 0);
       for (const u of guards) { const v = high.find((q) => far(q, u) < 7); if (v) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], v); } else if (u.post && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); }
-      if (K && t > 14) { const aim = A && A.up ? A : B && high.includes(B) ? B : high[0]; if (aim && (!u_on(K, aim) || !K.order)) g.cmdAttack([K], aim); }
+      const HOLD = { x: HALL.x + 4, y: HALL.y + 4 };
+      if (T.open && !T.stand && K && (foes.length < T.n * 0.62 || g.time > T.open + 30)) { // whoever is left goes back to the hall
+        T.stand = g.time; T.wall = K.hp; foes.forEach((u, i) => { if (!u.hold) { u.hold = 1; u.back = g.time + 12; u.post = { x: HOLD.x - 3 + i % 7, y: HOLD.y + 3 + Math.floor(i / 7) % 3 }; g.cmdMove([u], u.post.x, u.post.y, false); } });
+        ping(g, HALL); say(g, 'They fall back to the hall. Uday Bhan stands there with his last men and does not think of flight. He will wait for you. Draw breath, wait for the men at the rope, and then go together.');
+      }
+      for (const u of ready) if (u.hold) {
+        if (u.back > g.time && far(u, u.post) > 2) continue; const v = high.filter((q) => far(q, u) < 6 && far(q, HOLD) < 10).sort((a, b) => far(a, u) - far(b, u))[0];
+        if (v) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], v); } else if (far(u, u.post || HOLD) > 2 && (!u.order || u.order.t !== 'move')) g.cmdMove([u], (u.post || HOLD).x, (u.post || HOLD).y, false);
+      }
+      if (K) { const by = near(g, 1, K, 6).length - 1; T.shield = by >= 5; if (T.shield && K.hp < T.wall) K.hp = Math.min(T.wall, K.hp + (T.wall - K.hp) * 0.5); T.wall = K.hp; } // while his men stand before him few blows reach him
+      if (T.stand) for (const u of us) if (over(u) && u.hp < u.maxHp && !foes.some((v) => far(u, v) < 9)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.035 * dt); // they draw breath
     }
 
     // the gate, from inside
@@ -83,12 +93,18 @@ export const sinhagad = {
     }
 
     // the brothers
-    if (!A && !T.fell) { T.fell = g.time; T.waver = 1; ping(g, B || HALL); say(g, B ? 'Tanaji is down. His men look back at the ropes. Suryaji, go to them, or they will run!' : 'Tanaji is down.', true); }
+    if (!A && !T.fell) { T.fell = g.time; T.waver = 1; ping(g, B || HALL); say(g, !B ? 'Tanaji Malusare is down.' : T.open ? 'Tanaji Malusare is down. His men look back at the ropes. Suryaji, go to them, or they will run!' : 'Tanaji Malusare is down. His men look back at the ropes, and the gate is still shut.', true); }
     if (T.waver) {
-      const shaken = us.filter((u) => u.band === 1 && u.up); if (B && shaken.some((u) => far(u, B) < 9)) { T.waver = 0; for (const u of shaken) u.order = null; say(g, 'Suryaji stands among them. “The ropes are cut! Will you leave him lying here?” They turn round.'); }
+      const shaken = us.filter((u) => u.band === 1 && u.up);
+      if (B && !T.open && g.time > T.fell + 15) { T.waver = 0; for (const u of shaken) u.order = null; say(g, 'From below the gate they hear Suryaji call: “We are here! Open to us!” They turn round.'); } // he cannot come to them while it is shut
+      else if (B && shaken.some((u) => far(u, B) < 9)) { T.waver = 0; for (const u of shaken) u.order = null; say(g, 'Suryaji stands among them. “The ropes are cut! Will you leave him lying here?” They turn round.'); }
       else for (const u of shaken) { u.scanT = 3; u.cooldown = Math.max(u.cooldown, 0.8); if (far(u, TOP) > 5 && (!u.order || u.order.t !== 'move')) g.cmdMove([u], TOP.x + u.id % 3, TOP.y - u.id % 3, false); }
     }
-    if (!K && !T.duel) { T.duel = g.time; say(g, 'Uday Bhan has fallen, sword in hand. Those of his men who are still in the dark hear nobody command them any more.'); }
+    if (K && T.stand && !T.last && !T.shield && K.hp < K.maxHp * 0.55) { // once he steps back to the door, and the men of the hall come out to him
+      T.last = g.time; for (const u of station(put(g, 'guardsman', 1, HALL.x + 4, HALL.y + 1, many(g, 3), 5))) u.hold = 1; g.cmdMove([K], HALL.x + 4, HALL.y + 2, false); K.back = g.time + 6; K.post = { x: HALL.x + 4, y: HALL.y + 2 };
+      ping(g, K); say(g, 'Uday Bhan is wounded and steps back to the door. The last men of his house come out and stand before him.');
+    }
+    if (!K && !T.duel) { T.duel = g.time; say(g, 'Uday Bhan has fallen, sword in hand. His men have nobody to lead them now.'); }
 
     if (!A && !B) { T.end = 'brothers'; g.over = 'defeat'; }
     else if (T.duel && T.open && foes.length <= T.n * 0.3) { if (!T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } const hut = g.ents.find((e) => e.type === 'house' && !e.dead); if (hut) { hut.hp = hut.maxHp * 0.3; ping(g, hut); } say(g, 'The rest lay down their arms. On the hill a hut is burning, so that the king can see it.'); } else if (g.time > T.won + 7) { T.end = 'won'; g.over = 'victory'; } }
@@ -96,17 +112,18 @@ export const sinhagad = {
   },
 
   tasks(g) {
-    const T = g.task, A = mine(g, 0, 'tanaji')[0], B = mine(g, 0, 'suryaji')[0], K = mine(g, 1, 'udaybhan')[0], out = [], foes = soldiers(g, 1).length;
-    if (T.snap > 0) out.push({ text: `${T.up} men are up. The rope is broken: ${clock(Math.max(0, T.snap - g.time))}`, bar: 1 - Math.max(0, T.snap - g.time) / KNOT }); else if (T.up < 31) out.push(`${T.up} men are up on the rock`);
-    out.push(T.open ? 'The gate is open' : { text: 'Open the gate from inside: three men, and more than the enemy has there', bar: (T.bar || 0) / OPEN });
-    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A sentry is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan has fallen', `The garrison: ${foes} men. At ${Math.floor(T.n * 0.3)} they give up`);
-    if (T.waver) out.push({ text: 'Tanaji’s men waver: bring Suryaji to them', bar: 1, bad: true });
-    out.push({ text: A ? `Tanaji${health(A)}` : 'Tanaji has fallen', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji${health(B)}` : 'Suryaji has fallen', bar: B ? B.hp / B.maxHp : 0 }); return out;
+    const T = g.task, A = mine(g, 0, 'tanaji')[0], B = mine(g, 0, 'suryaji')[0], K = mine(g, 1, 'udaybhan')[0], out = [], late = T.open ? ['The gate is open'] : [], foes = soldiers(g, 1).length;
+    if (T.snap > 0) out.push({ text: `${T.up} men are up. The rope is broken: ${clock(Math.max(0, T.snap - g.time))}`, bar: 1 - Math.max(0, T.snap - g.time) / KNOT }); 
+    if (!T.open) out.push({ text: 'Bring at least three men to the gate, and more than the enemy has there', bar: (T.bar || 0) / OPEN });
+    if (!(T.snap > 0) && T.up < 31) (T.open ? late : out).push(`${T.up} men are up on the rock`); // the phone shows the first line only: an order, not a number
+    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A sentry is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan has fallen', `Enemies in the fort: ${foes}. They give up at ${Math.floor(T.n * 0.3)}`);
+    out.push(...late);
+    if (T.waver) out.push({ text: T.open ? 'Tanaji Malusare’s men want to run: bring Suryaji to them' : 'Tanaji Malusare’s men waver', bar: 1, bad: true });
+    out.push({ text: A ? `Tanaji Malusare${health(A)}` : 'Tanaji Malusare has fallen', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji Malusare${health(B)}` : 'Suryaji has fallen', bar: B ? B.hp / B.maxHp : 0 }); return out;
   },
   ending(g) {
     const T = g.task;
-    if (g.over === 'victory') return ['The fort is taken', T.fell ? 'The gate is yours, and a burning hut on the hill tells the king that the fort is taken. He does not know yet what it cost.' : 'The gate is yours, and a burning hut on the hill tells the king that the fort is taken. Tanaji sits down on the wall beside his brother. In truth he did not live to see it.'];
+    if (g.over === 'victory') return ['The fort is taken', T.fell ? 'Kondhana belongs to Shivaji Maharaj again. He does not know yet that Tanaji Malusare is dead.' : 'Kondhana belongs to Shivaji Maharaj again. Here both brothers live. In truth Tanaji Malusare died that night.'];
     return { brothers: ['Both brothers have fallen', 'The ropes hang empty in the dark. Kondhana stays with the emperor’s men.'], dawn: ['It grows light', 'Now they can count you. Those who still can climb down the way they came.'] }[T.end] || ['Too few', 'There are not enough of you left to hold a gate, let alone a fort.'];
   },
 };
-function u_on(u, aim) { return u.order && u.order.t === 'attack' && u.order.id === aim.id; }

@@ -11,15 +11,15 @@ export const VILLAGES = [['South', 'the southern village'], ['SouthEast', 'the v
 export const STORE = place('Store'), TENTS = place('Uncle');
 const MARCH = 330, EATS = { easy: 0.42, standard: 0.37, hard: 0.34 }, LOADS = { easy: 12, standard: 10, hard: 9 }; // when he comes at the latest; hundredths of his store eaten in a second; loads in yours
 const HOUSES = [['house', -5, -2], ['house', -2, -5], ['house', 2, -5], ['house', -5, 2], ['house', 4, 2], ['storehouse', 5, -2]]; // each village: round an open place, close together
-const cart = { ...UNITS.supplycart, name: 'Grain Cart', speed: 1.35, los: 5, desc: 'Send it to a village. It unloads there and comes back for more. The driver and the oxen are never harmed; only the grain can be lost.' };
+const cart = { ...UNITS.supplycart, name: 'Grain Cart', speed: 1.35, los: 5, desc: 'Send it to a village. It unloads and comes back for more. Nobody harms the oxen, but the grain can be lost.' };
 const thin = {}, hungry = (type) => (thin[type] ||= { ...UNITS[type], name: UNITS[type].hero ? UNITS[type].name : `${UNITS[type].name}, hungry`, atk: UNITS[type].atk * 0.75 });
 const cap = (s) => s[0].toUpperCase() + s.slice(1), home = (g, c) => g.cmdMove([c], STORE.x, STORE.y + 3, false);
 
 export const uncle = {
-  names: ['Pulakeshin', 'Mangalesha'], flags: ['chalukya', 'chalukya'], weather: 'haze', nobuild: true, notrain: true,
+  names: ['Pulakeshin II', 'Mangalesha'], flags: ['chalukya', 'chalukya'], weather: 'haze', nobuild: true, notrain: true,
   land: plain.with({ woods: 'dry', starts: [U.Store, U.Uncle], soil: [1.04, 0.94, 0.86], sights: [['well', U.Middle[0] + 0.5, U.Middle[1] - 1.5], ['well', U.Stone[0] + 0.5, U.Stone[1] - 1.5], ['well', U.South[0] + 0.5, U.South[1] - 1.5], ['haystack', U.West[0] - 6.5, U.West[1] + 0.5], ['haystack', U.South[0] - 6.5, U.South[1] + 0.5], ['haystack', U.Stone[0] - 6.5, U.Stone[1] + 0.5]] }),
-  story: 'You are <b>Pulakeshin</b>. When your father died you were a child, and his brother Mangalesha took the throne. Only until you are grown, people said. Now you are grown, and he wants to give it to his own son. So you left Vatapi with a few friends. Your uncle has the great army, and it carries your own flag. But an army must eat, and his men take their grain from the villages. You have a store of grain and a few carts. The villages will follow the one who feeds them.',
-  hint: 'Send each cart to a village with a grey sheaf. A fed village sends you men. Keep his riders away from the villages, and his army goes hungry.',
+  story: 'You are <b>Pulakeshin II</b>. When your father died you were a child, and his brother Mangalesha took the throne. Only until you are grown, people said. Now you are grown, and he wants to give it to his own son. So you left Vatapi with a few friends. Your uncle has the great army, and it carries your own flag. But an army must eat, and his men take their grain from the villages. You have a store of grain and a few carts. The villages will follow the one who feeds them.',
+  hint: 'Send carts to the villages with a grey sheaf. Fed villages send you men. Keep his riders away from them.',
 
   setup(g) {
     begin(g, { fed: VILLAGES.map(() => 0), was: VILLAGES.map(() => 0), more: VILLAGES.map(() => 0), loads: LOADS[g.difficulty], his: 100, ride: 0, next: 48, said: 0, lost: 0, gone: 0 });
@@ -36,7 +36,7 @@ export const uncle = {
   },
 
   judge(g) {
-    const T = g.task, P = hero(g, 'pulakeshin', 'Pulakeshin'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const T = g.task, P = hero(g, 'pulakeshin', 'Pulakeshin II'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), foes = soldiers(g, 1), M = foes.find((u) => u.type === 'mangalesha'), carts = mine(g, 0, 'supplycart'); // carts are fled, so they are not among the soldiers
     if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'Three carts are loaded. Send each one to a village with a grey sheaf over it.'); VILLAGES.slice(0, 3).forEach((v) => ping(g, v)); }
 
@@ -78,9 +78,9 @@ export const uncle = {
 
     // his army at the tents; hungry men go home; at last he must march
     const host = foes.filter((u) => u.host), near = own.some((u) => far(u, TENTS) < 13);
-    if (T.his < 60 && g.time > T.gone) { T.gone = g.time + (T.his < 25 ? 4 : 6); const u = host.filter((o) => !o.def.hero && o.type !== 'elephant' && !own.some((q) => far(q, o) < 9)).pop(); if (u) { leave(g, u); if (!T.left) say(g, 'His camp is hungry. The first of his men are going home.'); T.left = (T.left || 0) + 1; } }
+    if (T.his < 75 && g.time > T.gone) { T.gone = g.time + (T.his < 25 ? 4 : T.his < 60 ? 6 : 9); const u = host.filter((o) => !o.def.hero && o.type !== 'elephant' && !own.some((q) => far(q, o) < 9)).pop(); if (u) { leave(g, u); if (!T.left) say(g, 'His camp is hungry. The first of his men are going home.'); T.left = (T.left || 0) + 1; } }
     for (const u of foes) { const def = T.his < 25 ? hungry(u.type) : UNITS[u.type]; if (u.def !== def) u.def = def; }
-    if (!T.march && (g.time > MARCH || near)) { T.march = 1; say(g, near ? 'You have come too near. His whole army stands up!' : 'Mangalesha breaks camp. He is coming for your store with all he has left!', true); ping(g, TENTS); }
+    if (!T.march && (g.time > MARCH || near)) { T.march = 1; say(g, near ? 'You have come too near. His whole army stands up!' : 'Mangalesha leaves his camp. He is coming for your store with all he has left!', true); ping(g, TENTS); }
     if (T.march) for (const u of host) if (!u.order) { if (own.some((o) => far(o, u) < 10)) hunt(g, [u]); else if (far(u, STORE) > 4) g.cmdMove([u], STORE.x, STORE.y, true); }
     T.lost = foes.some((u) => far(u, STORE) < 6) && !own.some((u) => far(u, STORE) < 9) ? T.lost + dt : 0;
 
@@ -99,12 +99,12 @@ export const uncle = {
     if (T.march) out.push(`Beat Mangalesha${health(M)}`);
     out.push({ text: `Villages fed: ${n} of ${VILLAGES.length}`, bar: n / VILLAGES.length }, `Loads in your store: ${T.loads}`, { text: `Grain in his camp: ${Math.ceil(T.his)}%`, bar: T.his / 100, bad: true });
     if (!T.march) out.push(`He marches in ${clock(Math.max(0, MARCH - g.time))}`);
-    out.push(`Keep Pulakeshin alive${health(P)}`); return out;
+    out.push(`Keep Pulakeshin II alive${health(P)}`); return out;
   },
 
-  truth: '<b>What happened about 610:</b> Pulakeshin came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace. Most historians believe the older poem. Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince. Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a “Ranavikrama”, and that was a title of Mangalesha, but some think another king was meant. When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima. He won one of them as a friend and beat the other. The grain and the villages in this game are ours.',
+  truth: '<b>What happened about 610:</b> Pulakeshin II came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace. Most historians believe the older poem. Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince. Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a “Ranavikrama”, and that was a title of Mangalesha, but some think another king was meant. When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima. He won one of them as a friend and beat the other. The grain and the villages in this game are ours.',
   ending(g) {
     if (g.over === 'victory') return ['The king is grown', 'Your uncle’s army is broken. The villages walk with you on the road home to Vatapi.'];
-    return g.task.end === 'king' ? ['Pulakeshin has fallen', 'The throne goes to the uncle’s son, and nobody is left to ask for it.'] : ['The store is taken', 'Without grain there are no carts, and without carts nobody comes. The great army eats well tonight.'];
+    return g.task.end === 'king' ? ['Pulakeshin II has fallen', 'The throne goes to the uncle’s son, and nobody is left to ask for it.'] : ['The store is taken', 'Without grain there are no carts, and without carts nobody comes. The great army eats well tonight.'];
   },
 };

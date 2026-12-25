@@ -4,12 +4,12 @@
   "nr": 1,
   "title": "The Lords Who Would Not",
   "when": "Warangal, about 1262",
-  "story": "You are <b>Rudrama Devi</b>. Your father Ganapati had no son, so he taught you what a king must know, and he gave you a king’s name: Rudradeva Maharaja. Now he is old, and you rule. Some of the great lords cannot bear it. While you were on the road, they shut the gates of Warangal, your own city, behind you. Other lords have not decided yet. They sit in their halls and wait to see what you will do. Ride to them. Let them look at you.",
+  "story": "You are <b>Rani Rudrama Devi</b>. Your father Ganapati had no son, so he taught you what a king must know, and he gave you a king’s name: Rudradeva Maharaja. Now he is old, and you rule. Some of the great lords cannot bear it. While you were on the road, they shut the gates of Warangal, your own city, behind you. Other lords have not decided yet. They sit in their halls and wait to see what you will do. Ride to them. Let them look at you.",
   "hint": "Ride from hall to hall, help the lords who hesitate, and go to the city when enough of them are with you.",
   "goals": [
    "Win four lords to your side",
    "Take back the gate of Warangal",
-   "Keep Rudrama Devi alive"
+   "Keep Rani Rudrama Devi alive"
   ],
   "messages": [
    "The gates of Warangal are shut. The guards will not say on whose order.",
@@ -21,7 +21,7 @@
   ],
   "won": "The gate is open, and the lords who shut it are gone. Tomorrow you will have to rule those who only watched.",
   "lost": "The gate has stayed shut, and the lords who waited have made up their minds against you. Show yourself to them before you show yourself to the wall.",
-  "truth": "<b>What happened about 1262:</b> there was a revolt when Rudrama Devi came to rule, and she was stronger. Inscriptions show it: several lords later called themselves pillars of the kingdom, or punishers of traitors. The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers. In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.",
+  "truth": "<b>What happened about 1262:</b> there was a revolt when Rani Rudrama Devi came to rule, and she was stronger. Inscriptions show it: several lords later called themselves pillars of the kingdom, or punishers of traitors. The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers. In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rudrama_Devi"
   ],
@@ -38,12 +38,12 @@
   "nr": 2,
   "title": "Fifteen Days",
   "when": "Warangal, about 1268 to 1270",
-  "story": "King Mahadeva of Devagiri stands before Warangal with his horsemen and his elephants. He is used to winning. You are Rudrama Devi, and you know every stone here. Your father began the inner wall, and you have made it higher. Outside it you have thrown up a second wall of earth, with a wide ditch full of water. Nobody has tried them yet. Mahadeva cannot stay for ever, because his men must eat. Hold for fifteen days. Then open the gates and see how fast he can ride.",
+  "story": "King Mahadeva of Devagiri stands before Warangal with his horsemen and his elephants. He is used to winning. You are Rani Rudrama Devi, and you know every stone here. Your father began the inner wall, and you have made it higher. Outside it you have thrown up a second wall of earth, with a wide ditch full of water. Nobody has tried them yet. Mahadeva cannot stay for ever, because his men must eat. Hold for fifteen days. Then open the gates and see how fast he can ride.",
   "hint": "Hold both walls for fifteen days, save your horsemen, and ride out when the enemy has nothing left to eat.",
   "goals": [
    "Hold Warangal for fifteen days",
    "Then drive Mahadeva’s army away",
-   "Keep Rudrama Devi alive"
+   "Keep Rani Rudrama Devi alive"
   ],
   "messages": [
    "They are at the ditch. They did not think that it would be so wide.",
@@ -56,7 +56,7 @@
   ],
   "won": "Mahadeva is riding home, and he is in a hurry. The walls that nobody had tried have been tried.",
   "lost": "The enemy stands between the two walls, and your horsemen were spent too early. Keep them for the last day.",
-  "truth": "<b>What happened at Warangal:</b> Rudrama Devi beat Mahadeva’s attack back. Inscriptions speak for it, one of them at Bidar, and it seems that she took some of his land as well. The fifteen days, a chase to Devagiri and ten million pieces of gold stand only in the book of the 17th century. It also counts four hundred thousand dead enemies, which cannot be true. Mahadeva’s own writers tell that he won, and that he let her go because he did not like to kill a woman. Both sides wanted the last word. The two walls and the ditch can still be seen.",
+  "truth": "<b>What happened at Warangal:</b> Rani Rudrama Devi beat Mahadeva’s attack back. Inscriptions speak for it, one of them at Bidar, and it seems that she took some of his land as well. The fifteen days, a chase to Devagiri and ten million pieces of gold stand only in the book of the 17th century. It also counts four hundred thousand dead enemies, which cannot be true. Mahadeva’s own writers tell that he won, and that he let her go because he did not like to kill a woman. Both sides wanted the last word. The two walls and the ditch can still be seen.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rudrama_Devi"
   ],
@@ -72,7 +72,7 @@
   "nr": 3,
   "title": "The Old Queen",
   "when": "Chandupatla, November 1289",
-  "story": "The lord Ambadeva once called himself a pillar of your kingdom. Now he rules the south as if there were no queen, and every army that you sent has come back smaller. You are Rudrama Devi. You are old, and nobody would have blamed you for staying at home. Your general Mallikarjuna has asked you to. But the soldiers march differently when they see you. So you are here, in the camp near Chandupatla. Your grandson Prataparudra is safe in Warangal. Everything you do today, you do for him.",
+  "story": "The lord Ambadeva once called himself a pillar of your kingdom. Now he rules the south as if there were no queen, and every army that you sent has come back smaller. You are Rani Rudrama Devi. You are old, and nobody would have blamed you for staying at home. Your general Mallikarjuna has asked you to. But the soldiers march differently when they see you. So you are here, in the camp near Chandupatla. Your grandson Prataparudra is safe in Warangal. Everything you do today, you do for him.",
   "hint": "Stay close to your soldiers so that they stand, and hold until the messenger to your grandson is safely away.",
   "goals": [
    "Hold the camp until evening",
@@ -90,7 +90,7 @@
   ],
   "won": "It is evening. The camp is lost, but your grandson has the kingdom, and he has time.",
   "lost": "The messenger did not get through, and Warangal will hear the news from Ambadeva. Clear the road first, then hold the hill.",
-  "truth": "<b>What happened at Chandupatla:</b> a stone in this village, dated 27 November 1289, says that Rudrama Devi and her general Mallikarjuna are dead. A soldier gave land in their memory. How they died it does not say. Historians think that Ambadeva’s men killed them. His own inscription boasts of beating Mallikarjuna and is silent about her. One historian believes that he was ashamed. She may have been about eighty and probably did not fight herself. Ambadeva had his reasons too: he had built a state of his own and did not mean to give it back. Prataparudra became king.",
+  "truth": "<b>What happened at Chandupatla:</b> a stone in this village, dated 27 November 1289, says that Rani Rudrama Devi and her general Mallikarjuna are dead. A soldier gave land in their memory. How they died it does not say. Historians think that Ambadeva’s men killed them. His own inscription boasts of beating Mallikarjuna and is silent about her. One historian believes that he was ashamed. She may have been about eighty and probably did not fight herself. Ambadeva had his reasons too: he had built a state of his own and did not mean to give it back. Prataparudra became king.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rudrama_Devi"
   ],

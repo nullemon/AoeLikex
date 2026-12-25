@@ -73,6 +73,8 @@ def noisy(x, y, s, seed=0, oct=4):
 sm = lambda a, b, t: (lambda q: q * q * (3 - 2 * q))(np.clip((t - a) / (b - a), 0, 1))
 ROAD = spline([(150, 128, -14), (92, 122, -15.5), (48, 112, -17), (8, 118, -20.5), (-34, 142, -31), (-66, 180, -46), (-84, 222, -59)], 30)      # comes round our hill and goes down to the ferry
 RT = cKDTree(ROAD[:, :2])
+LINE = np.concatenate([p + (q - p) * np.linspace(0, 1, 60, endpoint=False)[:, None] for p, q in zip(ROAD, ROAD[1:])] + [ROAD[-1:]]) if __name__ == '__main__' else ROAD      # the same road without gaps between its points, which cut flutes into the slope below it. Only for the start screen: the film's far bank keeps the ground it was drawn with
+LT = cKDTree(LINE[:, :2])
 
 
 def edge_of(a):
@@ -113,7 +115,7 @@ def height(x, y, detail=True):
     z = z + sm(1300, 1600, r) * (far_at(x, y) + sm(0, 40, far_at(x, y)) * (7 * noisy(x, y, 40, 56, 5)))
     q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; a = np.arctan2(y - CITY[1], x - CITY[0]); c = edge_of(a); hill = (39 + 4 * noisy(x, y, 48, 8)) * sm(1.17, .52, q) ** 1.15 + 23 * sm(c + .045, c, q) + 1.2 * noisy(x, y, 17, 23) * sm(1.1, .9, q) * sm(c, c + .08, q); z = z + hill * sm(half - 6, half + 30, d)
     own = -2.5 - .34 * np.maximum(0, y - 7) - .0011 * np.maximum(0, y - 7) ** 2 - .10 * np.maximum(0, -x - 10) + 2.5 * noisy(x, y, 26, 9); z = np.maximum(z, own * sm(300, 60, r) + -90 * sm(60, 300, r))
-    e, i = RT.query(p); e, i = e.reshape(sh), i.reshape(sh); rz = ROAD[i, 2]; z = np.maximum(z, rz - np.maximum(0, e - 3.6) * .62 - .012 * np.maximum(0, e - 3.6) ** 2 + .7 * noisy(x, y, 9, 10) * sm(3, 8, e)); z = np.where(e < 3.6, rz, z)
+    e, i = LT.query(p); e, i = e.reshape(sh), i.reshape(sh); rz = LINE[i, 2]; z = np.maximum(z, rz - np.maximum(0, e - 3.6) * .62 - .012 * np.maximum(0, e - 3.6) ** 2 + .7 * noisy(x, y, 9, 10) * sm(3, 8, e)); z = np.where(e < 3.6, rz, z)
     return z if not detail else z + .5 * noisy(x, y, 14, 11) * sm(4, 9, e) * sm(half - 5, half + 20, d)
 
 
@@ -183,7 +185,7 @@ def glide(path):
     """One boat under sail that crosses the river from behind the left pillar to behind the trees: GLIDE=0-239/960@12: moments 0 to 239 of 960, twelve a second. Only a small window that goes along with the boat is rendered, on the same moving water as the round of MOVE, so that it lies on it without a border. path.json: where each window belongs."""
     import json, time; from bpy_extras.object_utils import world_to_camera_view as seen; q, fps = os.environ['GLIDE'].split('@'); q, n = q.split('/'); a, b = (int(v) for v in q.split('-')); n, fps = int(n), float(fps); s = bpy.context.scene; T = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(COURSE[:, :2], axis=0).T))]); pos = lambda t: np.array([np.interp(t, T, COURSE[:, 0]), np.interp(t, T, COURSE[:, 1])]); near = lambda y: T[np.argmin(np.abs(COURSE[:, 1] - y) + 1e3 * (COURSE[:, 0] > 120))]
     t0, t1 = near(660), near(304); BOATS.clear(); before = set(bpy.data.objects); boat(0, 0, 14, 0, 77, True, False, 3); new = [o for o in bpy.data.objects if o not in before]; j = BOATS.pop(); base = Vector((0, 0, j.location.z)); j.location = base; root = joint(None, (0, 0, 0)); [setattr(o, 'parent', root) for o in new if o.parent is None and o is not root]; haze(4600., '#9fabbb', '#f0cda2', 220., RIVER, 16., .30, .66, focus=6.); V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]; s.render.use_persistent_data = True; s.render.use_border = s.render.use_crop_to_border = True; s.cycles.seed = 3
-    pw, ph = round(W * .085), round(H * .20); out = []
+    pw, ph = (round(W * .085), round(H * .20)) if not TALL else (round(W * .15), round(H * .11)); out = []
     bpy.context.view_layer.update()                                    # else the eye still stands at the origin when the first place is worked out
     for k in range(n):
         u = k / n; t = t0 + (t1 - t0) * u; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(u * 5)); w = 2 * math.pi * k / fps; root.matrix_world = __import__('mathutils').Matrix.Translation((p[0] + side[0], p[1] + side[1], .03 * math.sin(w / 2.6))) @ __import__('mathutils').Euler((R(1.4) * math.sin(w / 3.7), R(.7) * math.sin(w / 2.9), math.atan2(d[1], d[0]))).to_matrix().to_4x4(); c = seen(s, s.camera, Vector((p[0] + side[0], p[1] + side[1], RIVER + 2.5))); x, y = round(c.x * W - pw / 2), round((1 - c.y) * H - ph * .52); out.append((x, y)); f = '%s-%04d.png' % (path, k)
@@ -240,6 +242,7 @@ FOLK = ('villager_idle_0', 'villager_walk_1', 'villager_walk_5', 'villagerw_idle
 MAN = 1.33                                         # scale that makes a figure of the game 1.7 m tall
 
 
+LOWERED = __name__ == '__main__' or bool(os.environ.get('LOWERED'))      # a furled sail lies with its yard along the boat: up on the mast the two make a cross. The film imports this file: LOWERED=1 there, when its river is drawn anew
 def boat(x, y, L, turn, seed, sail=False, tent=False, crew=2, rope=None):
     """A planked river boat: strakes that overlap, ribs, thwarts, a deck of bamboo, oars, jars and bales; a furled or set sail; a rope to the shore."""
     g = random.Random(seed); j = joint(None, (x, y, RIVER + g.uniform(-.05, .05))); j.rotation_euler = (R(g.uniform(-2, 2)), R(g.uniform(-1, 1)), R(turn)); BOATS.append(j); wood, cloth_, straw, ropem = surf_wood(), leafage('sail', '#a89a80', '#a08a68'), simple('straw', '#8f7a4c', .95), simple('rope', '#8a7452', .95); U = np.linspace(-1, 1, 29); B = L * g.uniform(.10, .13)
@@ -264,12 +267,14 @@ def boat(x, y, L, turn, seed, sail=False, tent=False, crew=2, rope=None):
         a0, a1 = -.22 * L, .20 * L; N_, M_ = 14, 12; P = [((a0 + (a1 - a0) * i / N_) , (half(0) + .06) * math.cos(math.pi * k / M_), rim(0) + (1.25 + .05 * math.sin(i * 2.1)) * math.sin(math.pi * k / M_) ** .8) for i in range(N_ + 1) for k in range(M_ + 1)]; mesh(P, [(i * 13 + k, i * 13 + k + 1, i * 13 + k + 14, i * 13 + k + 13) for i in range(N_) for k in range(M_)], straw, j)
         for i in range(0, N_ + 1, 3): tube([(q[0], q[1] * 1.02, q[2] + .02) for q in P[i * 13:i * 13 + 13]], [.03] * 13, wood, j)
     if sail is not False:
-        h = L * .72; m = L * .06; rod((m, 0, 0), (m, 0, h * 1.06), .085, wood, j); [rod((m, 0, h), (u * L, v * half(2 * u), rim(2 * u)), .014, ropem, j) for u, v in ((-.46, 0), (.47, 0), (-.05, 1), (-.05, -1), (.16, 1), (.16, -1))]; rod((m + .12, -L * .24, h * .95), (m + .12, L * .24, h * .95), .06, wood, j)
+        h = L * .72; m = L * .06; rod((m, 0, 0), (m, 0, h * 1.06), .085, wood, j); [rod((m, 0, h), (u * L, v * half(2 * u), rim(2 * u)), .014, ropem, j) for u, v in ((-.46, 0), (.47, 0), (-.05, 1), (-.05, -1), (.16, 1), (.16, -1))]
+        low = LOWERED and not sail; ya, yb = ((m + .12, -L * .24, h * .95), (m + .12, L * .24, h * .95)) if not low else ((-L * .33, .10, rim(-.66) + (.55 if not tent else 1.15)), (L * .15, .22, rim(.30) + (.95 if not tent else 1.45))); rod(ya, yb, .06, wood, j)
         if sail:                                                       # patched cloth, bellied, with seams
             NU, NV = 24, 20; P, K = [], []
             for v in np.linspace(0, 1, NV + 1):
                 for u in np.linspace(0, 1, NU + 1): P.append((m + .12 + L * (.13 * math.sin(math.pi * min(1, v * 1.02)) * (1 - (2 * u - 1) ** 2 * .7) + .006 * math.sin(u * 40 + v * 3) * (1 - v)), (u - .5) * L * (.44 + .10 * (1 - v)), h * (.16 + .79 * v) + .02 * L * (2 * u - 1) ** 2 * (1 - v))); K.append((int(u * 7.99), int(v * 4.99)))
             tones = {}; mesh(P, [(i * (NU + 1) + k, i * (NU + 1) + k + 1, i * (NU + 1) + k + NU + 2, i * (NU + 1) + k + NU + 1) for i in range(NV) for k in range(NU)], cloth_, j, cols=[tuple(q * tones.setdefault(k, g.uniform(.62, 1.02)) for q in (1, .96, .88)) for k in K])
+        elif low: tube([tuple(Vector(yb).lerp(Vector(ya), i / 16) + Vector((0, 0, .10 + .03 * math.sin(i * 1.9)))) for i in range(17)], [.05 + .11 * math.sin(math.pi * i / 16) * (1 + .25 * math.sin(i * 2.7)) for i in range(17)], cloth_, j)
         else: tube([(m + .15, L * (.24 - .48 * i / 16), h * .95 - .16 - .05 * math.sin(i * 1.9)) for i in range(17)], [.05 + .11 * math.sin(math.pi * i / 16) * (1 + .25 * math.sin(i * 2.7)) for i in range(17)], cloth_, j)
     for i in range(crew): u = (-.72, .3, .05, -.35)[i % 4]; q = Vector((u * L / 2, g.uniform(-.2, .2), rim(u) - .1)); q.rotate(j.rotation_euler); bake(g.choice(FOLK), tuple(q + j.location), g.uniform(.98, 1.1) * MAN, g.uniform(-60, 90), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678')))
     if rope:

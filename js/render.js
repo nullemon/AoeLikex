@@ -6,17 +6,19 @@ import { freshImage } from './fresh.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
 import { flora } from './flora.js';
-import { fire, smoke, burst, plume } from './fx.js';
+import { fire, smoke, burst, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
 import { atHall, atHero } from './flags.js';
+import { shines, groundLight, rimLight } from './glow.js';
 import { TowerMen } from './towermen.js';
 import { wallShade, Apart } from './wallshade.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
+const CATCH = [0.58, 0.49, 0.38, 0.29, 0.19]; // the part of its health at which each fire on a building catches
 const HW = TILE_W / 2, HH = TILE_H / 2;
 
 export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
@@ -24,6 +26,7 @@ export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx
 
 export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
 
+const COARSE = 230; // a phone keeps no more coarse pieces of the ground than this (126 MB): a wide land has nearly 400
 export class Renderer {
   constructor(canvas, minimap, sprites) {
     this.canvas = canvas;
@@ -44,6 +47,7 @@ export class Renderer {
     this.effects = [];
     this.using = new Using(this, sprites); // trees felled, rock broken, fields reaped
     this.weathering = new Weathering(this, sprites); // moss and algae on what has stood a while
+    this.burning = new Map(); // where the fires of a hurt building are, for its ruin
     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
     this.men = new TowerMen(sprites); // the archers on the watchtowers
     this.apart = new Apart(); this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
@@ -230,6 +234,7 @@ export class Renderer {
       this.blit(ctx, f, sx, sy);
       ctx.globalAlpha = 1;
     }
+    groundLight(ctx, list, game.time);
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
     if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) this.ring(ctx, view.hover, '#ffffff', 0.45);
     for (const m of view.markers) {
@@ -277,6 +282,7 @@ export class Renderer {
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
         if (e.def.hero && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
+        if (shines(e)) rimLight(this, ctx, e, f, game.time);
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
         if (e.umbrella) this.umbrella(ctx, e, game.time);
@@ -437,7 +443,7 @@ export class Renderer {
       if (this.beyond.has(key) && Math.max(0, left - cx, cx - right) / (W / 2 + 2 * M) + Math.max(0, top - cy - H / 2, cy + H / 2 - bottom) / (H / 2 + 2 * M) >= 1) continue;
       let ch = this.chunks.get(key), low = this.lows.get(key);
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
-        if (!low || low.old) coarse = [ci, cj];
+        if (low ? low.old : !LEAN || this.lows.size < COARSE) coarse = [ci, cj];
         if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch) ahead = [ci, cj]; else ch.used = Math.max(ch.used, this.chunkTick - 1); }
         continue;
       }
@@ -451,6 +457,7 @@ export class Renderer {
     }
     ctx.restore();
     if (spare && this.chunkTick % 3 === 0) { if (ahead && this.chunkTick % 2) paint(...ahead, false); else if (coarse) paint(...coarse, true); }
+    if (LEAN) while (this.lows.size > COARSE) { let k0 = null, old = this.chunkTick; for (const [k, v] of this.lows) if (v.used < old) { old = v.used; k0 = k; } if (k0 === null) break; this.lows.delete(k0); }
     while (this.chunks.size > (LEAN ? seenN + nearN + 1 : Math.max(20, seenN + 8))) {
       let oldK = null, old = Infinity;
       for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
@@ -579,14 +586,12 @@ export class Renderer {
       if (hurt < 0.5) for (let k = 0, t = performance.now() / 1000; k < (hurt < 0.33 ? 4 : 2); k++) { const s = e.id * 5 + k * 3, x = e.sx + Math.sin(s * 2.4) * 44, y = e.sy + Math.sin(s * 1.3) * 18; smoke(ctx, x, y - 4, 0.7, t, s, 0.6); fire(ctx, x, y, 0.55, t, s); }
       return;
     }
-    if (hurt < 0.7 && !e.def.walkable) { // smoke first, then flames that spread and grow
-      const t = performance.now() / 1000, high = this.sprites.tallness(e), wide = e.size * 13, n = e.def.line ? 1 /* one tile of wall */ : hurt < 0.2 ? 5 : hurt < 0.35 ? 4 : hurt < 0.5 ? 2 : 1;
-      const spots = this.sprites.fires(e, e.def.line ? 0 : e.id, hurt < 0.33 ? 2 : 1); // in the holes it has
-      for (let k = 0; k < n; k++) {
-        const s = e.id * 7 + k * 3, at = spots && spots[k % spots.length], far = k < (spots || []).length ? 0 : 9, pen = e.type === 'elephantpen' || e.type === 'stable', x = at ? e.sx + at[0] + Math.sin(s * 2.4) * far : e.sx + Math.sin(s * 2.4) * wide * (pen ? 0.6 : 1) + (e.type === 'elephantpen' ? 22 : 0), y = at ? e.sy + at[1] + 3 + Math.sin(s * 1.7) * far * 0.6 : e.sy + (e.w && e.w !== e.h ? (x - e.sx) * (e.w > e.h ? 0.5 : -0.5) : 0) - high * (pen ? 0.86 - 0.14 * Math.abs(Math.sin(s * 1.7)) : 0.7 - 0.28 * Math.abs(Math.sin(s * 1.7))) + 4 /* on the roof, not on the animal */, big = (0.7 + 0.35 * Math.abs(Math.sin(s))) * (1.75 - hurt * 1.1) * (e.def.line ? 0.5 : 1);
-        smoke(ctx, x, y - 8, big * (1 + 0.3 * (this.weather?.rain || 0)), t, s, hurt < 0.5 ? 1 : 0.65); // a fire in the rain smokes more
-        if (hurt < 0.55) fire(ctx, x, y, big, t, s);
-      }
+    if (hurt < 0.66 && !e.def.walkable) { // smoke first, then one fire after the other; each stays where it has caught and grows there
+      const t = performance.now() / 1000, spots = this.sprites.fires(e, e.def.line ? 0 : e.id) || [[0, -this.sprites.tallness(e) * 0.6, 0.8]], wet = 1 + 0.3 * (this.weather?.rain || 0); // a fire in the rain smokes more
+      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size, s: e.id * 7 + k * 3, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
+      if (!e.def.line) this.burning.set(e.x + ',' + e.y, { spots, n: on.length }); // its ruin burns on below the same places
+      if (!on.length) smoke(ctx, e.sx + spots[0][0], e.sy + spots[0][1], 0.7 * wet, t, e.id * 7, 0.65);
+      for (const f of on.sort((a, b) => a.y - b.y)) { const g = Math.min(1, f.grow); smoke(ctx, f.x, f.y - 12 - 10 * g, (0.75 + 0.55 * g) * f.size * wet, t, f.s, 0.7 + 0.3 * g); holeFire(ctx, f.x, f.y, f.size, g, t, f.s); }
     }
   }
 
@@ -626,9 +631,9 @@ export class Renderer {
 
   // The heap burns out, then only smoulders.
   drawEmbers(ctx, r) {
-    const t = performance.now() / 1000, n = 1 + r.size;
+    const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0);
     for (let k = 0; k < n; k++) {
-      const s = r.look * 5 + k * 3, long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
+      const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? Math.max(-r.size * 15, Math.min(r.size * 15, at[0])) : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
       if (r.t < 28) smoke(ctx, x, y - 4, 0.8, t, s, 0.75 * (1 - r.t / 28), r.t < 14 ? 'smoke' : 'ash');
       if (left > 0) fire(ctx, x, y, (0.35 + 0.65 * left) * (r.type === 'farm' ? 0.55 : 1), t, s);
     }
