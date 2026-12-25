@@ -468,3 +468,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:1
