@@ -60,6 +60,26 @@ The narrator's tool reads `docs/writing/<legend>.json` too. Once a chapter is in
 - The building dates of the temples Umananda, Doul Govinda, Rudreswar and Aswakranta are not checked.
 - Some pages of Wikipedia were closed to us for too many requests; what was seen only in a search result is marked **(x)** in the place files.
 
+### The narrator: words to listen to
+50 recordings, all at the same loudness (four measured: −18.5 LUFS). A speech recogniser heard each one and was compared with the text. English words came through almost everywhere. It does not know Indian names, so a misheard name proves little; but nobody has listened with human ears yet. Please listen to these first:
+
+| Word | Recordings | Heard as |
+|---|---|---|
+| Lachit | the four of Lachit | “lasset”, “loss it”: said LAA-sit on purpose, see above |
+| Jhain | `ranthambore`, `stone` | “chain”, “jharnin” |
+| Ulugh Khan, Alauddin | `hinduvat`, `stone`, `lastgate` | “uluk”, “aloudin” |
+| Kollam, Kayamkulam | `kayamkulam`, `varkala` | “colum”, “chaimkulam” |
+| Achyuta Variyar | `kayamkulam` | “atuta barier” |
+| Colachel, De Lannoy, Rijtel | `colachel` | “colochul”, “l’anoi”, “rital” |
+| Singorgarh, Chauragarh, Garha | `bazbahadur`, `narrai2` | “sengorgar”, “choraga”, “gurha” |
+| Khanwa, Bayana, Khatoli | Rana Sanga | “kanva”, “bheana”, “kartoli” |
+| Ahmadnagar, Chand Bibi | `ahmednagar`, `sonpet` | “ahmaudniger”, “charmed beebe” |
+| Palkhed, Badshahpur, Rikabganj | `palkhed`, `delhi` | “palcade”, “bajjapur”, “khabganj” |
+| Atan Burhagohain, Madanavati | `alaboi` | “arthan buragohai”, “modernavity” |
+| lamed | `khatoli_truth` | “named” |
+| tore | `sonpet_truth` | “draw” |
+| store | `varkala_truth` | “star” |
+
 ## What is done
 | File | Content |
 |---|---|
