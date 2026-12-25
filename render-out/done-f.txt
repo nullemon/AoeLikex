@@ -101,3 +101,4 @@ REDO=1 python3 tools/blender/grow.py render-out/moss/grow house_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 barracks_a4
 python3 tools/blender/grow.py render-out/moss/grow storehouse_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 gate_y_a4
+python3 tools/blender/grow.py render-out/moss/wild wall_a3_fall
