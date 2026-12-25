@@ -157,3 +157,4 @@ mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:2
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=80-159/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:0
+mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:6
