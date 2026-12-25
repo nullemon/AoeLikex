@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "Itakhuli",
   "when": "Guwahati, November 1667",
-  "story": "You are <b>Lachit Borphukan</b>. The king has just made you his governor of the west. He gave you a sword with a golden hilt. Your father began life as a bondsman, and rose to command an army. Four years ago the Mughals made the old king give up Guwahati and send his own daughter to them. Now their guns on the hill of Itakhuli rule the river. An officer called Bagh Hazarika knows a way up in the dark. All that he needs is water.",
+  "story": "You are <b>Lachit Borphukan</b>. The king has just made you his governor of the west. He gave you a sword with a golden hilt. When your father was young he was not a free man, and later he commanded an army. Four years ago the Mughals made the old king give up Guwahati and send his own daughter to them. Now their guns on the hill of Itakhuli rule the river. An officer called Bagh Hazarika knows a way up in the dark. All that he needs is water.",
   "hint": "Send a few men up the hill by night to wet the guns, then storm the fort before enemy ships bring help.",
   "goals": [
    "Take the fort of Itakhuli",
@@ -22,7 +22,7 @@
   ],
   "won": "Itakhuli is yours, and with it the river. The people of Guwahati can go home.",
   "lost": "The guns of Itakhuli still rule the river. Bring more water next time, and come by night.",
-  "truth": "<b>What happened in November 1667:</b> the Ahoms took Itakhuli by night, after two months of fighting around Guwahati. Most of the garrison was killed. The Mughal governor, Firuz Khan, was chased to the Manas river and captured. An old chronicle says that spies had poured water into the mouths of the guns. It does not name them. That Bagh Hazarika, a Muslim of Assam, did it is told by tradition, and is argued about today. In December the emperor Aurangzeb heard the news. He gave the task of winning Guwahati back to Ram Singh of Amber, who was in disgrace: Shivaji had escaped from Agra while in his care.",
+  "truth": "<b>What happened in November 1667:</b> the Ahoms took Itakhuli by night, after two months of fighting around Guwahati. Most of the Mughal soldiers in the fort were killed. The Mughal governor, Firuz Khan, was chased to the Manas river and captured. An old chronicle says that spies had poured water into the mouths of the guns. It does not name them. That Bagh Hazarika, a Muslim of Assam, did it is told by tradition, and is argued about today. In December the emperor Aurangzeb heard the news. He gave the task of winning Guwahati back to Ram Singh of Amber, who was in disgrace: Shivaji Maharaj had escaped from Agra while in his care.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Saraighat",
    "https://en.wikipedia.org/wiki/Lachit_Borphukan",
@@ -86,7 +86,7 @@
   "nr": 3,
   "title": "Alaboi",
   "when": "The plain of Alaboi, about 5 August 1669",
-  "story": "The king is far away, and he has lost patience. He has sent you women’s clothes and a handful of axes. Fight in the open, says his message, or wear the one and feel the other. You are Lachit Borphukan, and you know what the horsemen of Amber can do on a plain. But you cannot disobey him. So today your men will fight at Alaboi, on ground that Ram Singh would have chosen. A few hours are left to dig. Think of the trenches, and of the road back.",
+  "story": "The king is far away, and he has lost patience. He has sent you women’s clothes and a handful of axes. Fight in the open, says his message, or the clothes are for you, and so are the axes. You are Lachit Borphukan, and you know what the horsemen of Amber can do on a plain. But you cannot disobey him. So today your men will fight at Alaboi, on ground that Ram Singh would have chosen. A few hours are left to dig. Think of the trenches, and of the road back.",
   "hint": "Dig trenches before the horsemen come, and bring most of your men back behind the bank.",
   "goals": [
    "Bring at least sixty of every hundred men home",

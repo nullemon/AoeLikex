@@ -45,7 +45,7 @@
   "nr": 2,
   "title": "Colachel",
   "when": "Colachel, June to August 1741",
-  "story": "At Colachel, where the fishing boats lie, stands a Dutch fort of earth, brick and palm trunks. It was built badly: two corners fell under their own guns, and the gate had no lock. Commander Rijtel holds it with three hundred men. The Dutch asked the fishermen to help, and at first nobody came. Now the monsoon is on the sea, and the big ships have gone. You are Maharaja Marthanda Varma. Close the beach. Ask the fishermen what they have seen. One good shot can be worth a hundred soldiers.",
+  "story": "At Colachel, where the fishing boats lie, stands a Dutch fort of earth, brick and palm trunks. It was built in a hurry: two corners fell down when their own guns fired, and the gate had no lock. Commander Rijtel holds it with three hundred men. The Dutch asked the fishermen to help, and at first nobody came. Now the monsoon is on the sea, and the big ships have gone. You are Maharaja Marthanda Varma. Close the beach. Ask the fishermen what they have seen. One good shot can be worth a hundred soldiers.",
   "hint": "Close the beach, ask the fishermen which roof covers the powder, and aim your guns there.",
   "goals": [
    "Make the fort give up",
@@ -57,13 +57,13 @@
    "A fisherman wants to speak to the king.",
    "A mail boat! The fishermen have tipped it over.",
    "“The powder is under the long roof, beside the rice.”",
-   "Keep your guns away from the church on the beach.",
+   "The church on the beach belongs to the fishermen. No gun may point at it.",
    "A hit! The powder is burning, and the rice with it.",
    "White cloth over the gate. Hold your fire."
   ],
   "won": "The fort has given up. The fishermen are putting their boats out again.",
   "lost": "The fort still stands, or help has reached it from the sea. Close the beach first, then look for the right roof.",
-  "truth": "<b>What happened at Colachel:</b> the siege cost Travancore thousands of men. Rijtel died on 2 August. On the 9th a shot hit the Dutch powder in the church, and the food burnt. On the 12th the Dutch signed. India remembers the 10th. They were promised a free march, and made prisoners. Books and paintings show the captain De Lannoy surrendering here. A historian of his name read the Dutch papers: he had deserted at Kanyakumari on 2 August, and himself called on the fort to give up. He served Travancore until he died in 1777. In local tales fishermen set up oars on the beach to look like an army.",
+  "truth": "<b>What happened at Colachel:</b> the siege cost Travancore thousands of men. Rijtel died on 2 August. On the 9th a shot hit the gunpowder that the Dutch had stored in the church, and their food burnt. On the 12th the Dutch signed. India remembers the 10th. They were promised a free march, and made prisoners. Books and paintings show the captain De Lannoy surrendering here. A historian of his name read the Dutch papers: he had deserted at Kanyakumari on 2 August, and himself called on the fort to give up. He served Travancore until he died in 1777. In local tales fishermen set up oars on the beach to look like an army.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Colachel",
    "https://en.wikipedia.org/wiki/Travancore–Dutch_War",
@@ -106,7 +106,7 @@
   ],
   "won": "Kayamkulam has yielded. Treat its people well, for they are yours now.",
   "lost": "Courage alone was not enough. Give De Lannoy more time with your men before you go north.",
-  "truth": "<b>What happened from 1742 to 1747:</b> the attack on Kollam failed, and Travancore reportedly lost 6,000 men. In September 1742 its ruler made peace and promised tribute. The war came back. De Lannoy drilled the king’s guard, and in 1747 he brought guns against Kollam. On 10 October the lines fell after half a year, and Achyuta Variyar died defending them. In 1753 the Dutch promised to help none of the king’s enemies. He had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it. In 1750 he dedicated his kingdom to Padmanabha, the deity of the great temple at Trivandrum.",
+  "truth": "<b>What happened from 1742 to 1747:</b> the attack on Kollam failed, and Travancore reportedly lost 6,000 men. In September 1742 its ruler made peace and promised to pay money to the king. The war came back. De Lannoy drilled the king’s guard, and in 1747 he brought guns against Kollam. On 10 October the lines fell after half a year, and Achyuta Variyar died defending them. In 1753 the Dutch promised to help none of the king’s enemies. He had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it. In 1750 he dedicated his kingdom to Padmanabha, the deity of the great temple at Trivandrum.",
   "sources": [
    "https://en.wikipedia.org/wiki/Travancore–Dutch_War",
    "https://en.wikipedia.org/wiki/Marthanda_Varma",
