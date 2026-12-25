@@ -162,3 +162,4 @@ mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py rend
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:4
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:7
 mkdir -p render-out/story5 && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story5 chittor_2 whole
+mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 actor:birds:0-7
