@@ -68,3 +68,8 @@ exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film
 /home/user/AoeLikex/tools/blender/opening_film.py:29: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.N, s.L = s.t.nodes, s.t.links; s.b = next(k for k in s.N if k.type == 'BSDF_PRINCIPLED'); s.o = next(k for k in s.N if k.type == 'OUTPUT_MATERIAL')
 Killed
+exit 137  export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 32-35
+all built
+shadows 0.3 s
+03:58.029  render           | Saved: '/home/user/AoeLikex/render-out/introfilm32/village/0032.png.part.png'
+picture 32 9.3 + 188.9 s
