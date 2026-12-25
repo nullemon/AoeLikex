@@ -36,7 +36,7 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 export const pratapgad = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
   land: javli.with({ woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
-  story: 'You are <b>Shivaji</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for one gun from the fort. Place them well, then give the sign.',
+  story: 'You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for one gun from the fort. Place them well, then give the sign.',
   hint: 'Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
 
   setup(g) {
@@ -44,7 +44,7 @@ export const pratapgad = {
     know(g, javli.open); clear(g, (e) => far(e, CAMP) < 11 || far(e, HALF) < 3 || WOODS.some((w) => far(e, w) < 2.2));
     for (const [x, y] of [[-1, -1], [-10, -2], [8, -1], [-2, 7], [0, -10]]) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     clear(g, (e) => javli.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2) || far(e, tiles(P.Fort)) < 4); ramparts(g, javli);
-    calm(raise(g, 'town', 0, O + Math.round(P.Fort[0]) - 2, O + Math.round(P.Fort[1]) - 2)); mapped(g);
+    calm(raise(g, 'town', 0, O + Math.round(P.Fort[0]) - 2, O + Math.round(P.Fort[1]) - 2)).style = 2; mapped(g);
     QUARTERS.slice(0, 5).forEach((q, k) => { const at = k < 4 ? { x: CAMP.x + q.x, y: CAMP.y + q.y } : ESCORT; for (const [type, n] of Object.entries(q.men)) for (const u of station(put(g, type, 1, at.x, at.y + (type === 'spearman' ? 2 : 0), type === 'elephant' || type === 'cannon' ? n : many(g, n), 6))) { u.quarter = k; g.task.quarters[k].n++; } });
     const f = put(g, 'fazlkhan', 1, CAMP.x - 2, CAMP.y + 1)[0]; f.quarter = 0; station([f]);
     for (const [x, y] of WATCH) for (const u of station(put(g, 'spearman', 1, CAMP.x + x, CAMP.y + y, 2, 2))) u.watch = 1;
@@ -54,8 +54,8 @@ export const pratapgad = {
   },
 
   judge(g) {
-    const T = g.task, S = hero(g, 'shivaji', 'Shivaji'), foes = soldiers(g, 1), us = soldiers(g, 0), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are cooking and watering their horses. Place your bands round them, but keep out of sight of the sentries. Then fire the gun.'); }
+    const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), foes = soldiers(g, 1), us = soldiers(g, 0), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are cooking. Place your bands round them, but do not let the guards see you. Then fire the gun.'); }
 
     // before the sign: they rest, your men lie still
     if (!T.gun) {
@@ -74,9 +74,9 @@ export const pratapgad = {
     const asleep = T.gun && g.time < T.woke;
     if (asleep) for (const u of foes) if (u.quarter < 4 && g.time < T.gun + 5 + ((u.id * 37) % 100) / 100 * (T.woke - T.gun - 5)) { u.path = null; u.order = { t: 'wait', left: 1.6 }; } // one after the other finds his weapon
     if (T.gun && !T.reserve && g.time > T.gun + RESERVE) {
-      T.reserve = g.time; for (const [type, n] of Object.entries(QUARTERS[5].men)) for (const u of put(g, type, 1, AWAY.x, AWAY.y, Math.min(n, many(g, n)), 4)) { u.quarter = 5; T.quarters[5].n++; } ping(g, AWAY); say(g, 'Drums on the pass: the reserve from Wai has heard the gun and comes down the road. They will ride for Shivaji: take him back towards the fort, and gather your men in front of him.', true);
+      T.reserve = g.time; for (const [type, n] of Object.entries(QUARTERS[5].men)) for (const u of put(g, type, 1, AWAY.x, AWAY.y, Math.min(n, many(g, n)), 4)) { u.quarter = 5; T.quarters[5].n++; } ping(g, AWAY); say(g, 'More enemies come down the road from Wai! They want Shivaji Maharaj. Take him back to the fort and protect him.', true);
     }
-    if (T.gun && !asleep && !T.up) { T.up = 1; if (T.quarters.some((q) => !q.broken)) say(g, 'The surprise is over. Those who still stand have formed up under Fazl Khan.', true); }
+    if (T.gun && !asleep && !T.up) { T.up = 1; if (T.quarters.some((q) => !q.broken)) say(g, 'The surprise is over. The rest of them stand ready under Fazl Khan.', true); }
     T.quarters.forEach((q, k) => {
       if (q.broken || !T.gun || !q.n || (k === 5 && g.time < T.reserve + 3)) return;
       const men = foes.filter((u) => u.quarter === k && u.type !== 'fazlkhan'), def = QUARTERS[k], at = k < 4 ? { x: CAMP.x + def.x, y: CAMP.y + def.y } : men[0] || CAMP, ring = us.filter((u) => far(u, at) < 7.5);
@@ -84,12 +84,12 @@ export const pratapgad = {
       const need = k > 3 ? (q.ring && g.time - q.ring < 12 ? 0.4 : 0.25) : asleep ? (q.ring && g.time - q.ring < 12 ? 0.55 : 0.4) : (q.ring && g.time - q.ring < 12 ? 0.28 : 0.18);
       if (men.length > q.n * need) return;
       q.broken = g.time; T.spared += men.length; for (const u of men) { u.fled = true; u.off = 1; u.order = null; }
-      say(g, k === 3 ? 'The drivers make their elephants kneel. They are yours!' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} broken${q.ring ? ', pressed from two sides' : ''}. ${men.length > 1 ? 'They throw down their arms. Let them go.' : ''}`);
+      say(g, k === 3 ? 'The drivers make their elephants kneel. They are yours!' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
       ping(g, at);
     });
     if (T.gun && g.time > T.gun + RESERVE + 25 && !T.rode) { // the horse was told to wait for the outcome of the meeting, and came late
       T.rode = 1; const [x, y] = [tiles(P.Ambenali).x, tiles(P.Ambenali).y]; put(g, 'netaji', 0, x, y); put(g, 'marathahorse', 0, x, y + 1, 9, 3); ping(g, { x, y });
-      say(g, 'Netaji Palkar’s riders have come up the western pass. They were told to wait for the end of the meeting, and they have waited long enough.');
+      say(g, 'Netaji Palkar’s riders have come up the western pass. They are here to help you.');
     }
     if (T.gun) { const loose = foes.filter((u) => !u.off && (T.up || u.quarter > 3)); hunt(g, loose, S, 10); }
     for (const u of mine(g, 1)) if (u.off || (u.type === 'fazlkhan' && u.fled)) { if (u.type === 'elephant') { u.order = { t: 'wait', left: 2 }; continue; } if (far(u, AWAY) < 5) leave(g, u); else go(g, [u], AWAY); }
@@ -107,26 +107,26 @@ export const pratapgad = {
     const T = g.task; if (key !== 'gun' || T.gun) return;
     T.gun = g.time; T.woke = g.time + (SLEEP[g.difficulty] || 60); ping(g, tiles(P.Fort));
     for (const u of soldiers(g, 0)) if (u.order && u.order.t === 'wait') u.order = null;
-    say(g, `One gun from the fort! The camp jumps up, and nobody finds his weapon. You have ${T.woke - g.time | 0} seconds before they form up.`);
+    say(g, `The gun! In the camp nobody finds his weapon. You have ${T.woke - g.time | 0} seconds before they are ready.`);
   },
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [];
     if (!T.gun) { out.push('Place your five bands round the camp, then fire the gun', { text: `The news will come down by itself in ${clock(SECRET - g.time)}`, bar: g.time / SECRET, bad: true }); if (T.seen > 0.5) out.push({ text: 'A sentry is looking this way', bar: Math.min(1, T.seen / 4), bad: true }); }
     else {
-      out.push(`Break the four quarters of the camp: ${T.quarters.slice(0, 4).filter((q) => q.broken).length} of 4`);
-      if (!T.quarters[4].broken) out.push('Afzal Khan’s escort climbs towards Shivaji'); if (T.reserve ? !T.quarters[5].broken : true) out.push(T.reserve ? 'Drive off the reserve from Wai' : { text: `The reserve from Wai is on the road: ${clock(T.gun + RESERVE - g.time)}`, bar: (g.time - T.gun) / RESERVE, bad: true });
-      if (g.time < T.woke) out.push({ text: `Surprise: ${clock(T.woke - g.time)}`, bar: (T.woke - g.time) / (SLEEP[g.difficulty] || 60) }); else out.push('Press each quarter from two sides: it gives up sooner');
-      if (T.spared) out.push(`Laid down their arms and let go: ${T.spared}`);
+      out.push(`Beat the four parts of the camp: ${T.quarters.slice(0, 4).filter((q) => q.broken).length} of 4`);
+      if (!T.quarters[4].broken) out.push('Afzal Khan’s escort climbs towards Shivaji Maharaj'); if (T.reserve ? !T.quarters[5].broken : true) out.push(T.reserve ? 'Drive off the reserve from Wai' : { text: `The reserve from Wai is on the road: ${clock(T.gun + RESERVE - g.time)}`, bar: (g.time - T.gun) / RESERVE, bad: true });
+      if (g.time < T.woke) out.push({ text: `Surprise: ${clock(T.woke - g.time)}`, bar: (T.woke - g.time) / (SLEEP[g.difficulty] || 60) }); else out.push('Attack each part of the camp from two sides: it gives up sooner');
+      if (T.spared) out.push(`Gave up and were let go: ${T.spared}`);
     }
-    out.push({ text: `Keep Shivaji alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 });
+    out.push({ text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 });
     return out;
   },
 
-  truth: '<b>What happened on 10 November 1659:</b> Shivaji and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji and stabbed him, and that Shivaji, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that Shivaji came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.',
+  truth: '<b>What happened on 10 November 1659:</b> Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.',
   ending(g) {
     const T = g.task, { won, lost } = { won: g.stats[1].lost, lost: g.stats[0].lost };
-    if (g.over === 'victory') return ['The valley is yours', `${T.spared} men were let go, ${won} lie in the valley, and ${lost} of your own. The elephants climb the road to the fort.`];
-    return T.end === 'spent' ? ['The forest is empty', 'Too few of your men are left. You climb back to the fort, and Bijapur keeps the valley.'] : ['Shivaji is struck down', 'His men carry him up to the fort. Without him the bands melt away into the hills.'];
+    if (g.over === 'victory') return ['The valley is yours', `${T.spared} men were let go. ${won} of theirs and ${lost} of yours are dead. The elephants walk up to the fort.`];
+    return T.end === 'spent' ? ['The forest is empty', 'Too few of your men are left. You climb back to the fort, and Bijapur keeps the valley.'] : ['Shivaji Maharaj is struck down', 'His men carry him up to the fort. Without him the bands melt away into the hills.'];
   },
 };

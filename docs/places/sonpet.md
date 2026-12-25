@@ -79,3 +79,10 @@ No wall and no fort is told of.
 
 ## What may be fought over, and what not
 The plain, the guns, the baggage, the camps. **Not:** the houses of Sonpet, Vani and Lasina; the temples by the river (Vani Sangam, "the meeting of the waters", may have a holy place on the bank; we have not checked its age): name them, never a target. The Godavari is a holy river: riders cross it, nobody throws anything into it.
+
+## In the game
+The battle is `sonpet` in `js/missions/chandbibi.js`. Three parts: the day, won by the guns; the night; the morning. The one idea: at sunset everybody but Suhail Khan and five men runs off, and for two minutes one gathers them again. A troop comes to Suhail Khan himself, or to a man who stands at one of four torch places; but after sixteen seconds the enemy's gunners have found a light. Rings on the ground are drums, and they look the same for both sides. Rahim gathers his men in the same time.
+- Rahim stands at 54, 34 and the plundered carts at 38, 44, a little apart from the table above, so that the carts are not inside his line.
+- Four guns instead of eight, three elephants. The towns have fewer houses than in the table. Bank and ditch of Rahim's camp are left out.
+- Ours: all times, the torch places, where the troops scatter.
+- The player can win the morning. In truth Rahim won it, as the story after the battle says.

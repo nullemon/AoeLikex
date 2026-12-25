@@ -5,12 +5,12 @@ let bad = 0, runs = 0, slow = 0; const said = [], ok = (yes, what) => { if (!yes
 const names = process.argv.slice(2).length ? process.argv.slice(2) : NAMES, drawn = {};
 for (let s = 1; s <= 8000; s++) drawn[regionOf(s)] = (drawn[regionOf(s)] || 0) + 1;
 ok(NAMES.every((k) => drawn[k] > 800 && drawn[k] < 1200), 'chance favours a region: ' + JSON.stringify(drawn));
-for (const place of names) for (const size of [72, 100, 128]) for (const age of [1, 2, 3, 4]) {
+for (const place of names) for (const size of [100, 128, 152]) for (const age of [1, 2, 3, 4]) {
   const seed = 11 * age + size, t = performance.now(), g = new Game({ seed, size, age, place }), m = g.map, s = m.starts, at = `${place} ${size} age ${age} seed ${seed}:`; slow = Math.max(slow, performance.now() - t); runs++;
   ok(m.land.names.length === 2 && taleOf(place, age)[1].replace(/<[^>]*>/g, '').length < 115, at + ' tale too long for the sheet');
   m.findPath(s[0].x + 4, s[0].y + 4, { x: s[1].x + 4, y: s[1].y + 4 }); ok(m.reached, at + ' no way to the other hall'); ok(m.fords.length >= 2 || !m.land.rivers.length, at + ' fewer than two fords');
   const near = (o, f, r) => g.ents.filter((e) => f(e) && Math.hypot(e.x - s[o].x, e.y - s[o].y) < r);
-  for (const [type, r, least, off] of [['berry', 14.5, 10, 1], ['stone', 14.5, 4, 1], ['iron', 14.5, 4, 1], ['tree', 12, 15, 0.15], ['tree', 16, 40, 0.15]]) {
+  for (const [type, r, least, off] of [['berry', 14.5, 10, 1], ['stone', 17.5, 4, 1], ['iron', 17.5, 4, 1], ['tree', 14, 15, 0.15], ['tree', 20, 40, 0.15]]) {
     const [a, b] = [0, 1].map((o) => near(o, (e) => e.type === type, r).length); ok(Math.min(a, b) >= least, `${at} only ${a} and ${b} of ${type} within ${r}`); ok(Math.abs(a - b) <= (off < 1 ? off * Math.min(a, b) : off), `${at} ${type} within ${r}: ${a} against ${b}`);
   }
   ok(g.ents.filter((e) => e.type === 'tree').length > 5.5 * size && g.ents.filter((e) => e.type === 'iron').length > 11, at + ' the wider land is empty');

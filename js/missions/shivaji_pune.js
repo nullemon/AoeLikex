@@ -28,9 +28,9 @@ const lit = (g, u) => lampsOf(g).some((l) => far(u, l) < 3.4) || mine(g, 1).some
 export const pune = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: town.with({ woods: 'plains', starts: [[28, 67], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 77.5, 40.5], ['cart', 66.5, 41.5], ['cart', 33.5, 41.5], ['haystack', 31.5, 53.5], ['haystack', 66.5, 79.5]] }),
-  story: 'You know every lane of this town. An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town. Nobody can beat that army in the field. But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums. You are <b>Shivaji</b>, and you walk among them. Two more bands have come in, some as labourers, some in the dress of the Khan’s own soldiers. You want the Khan, not his household.',
-  hint: 'Stay close to the wedding until midnight. Behind the house, in the kitchen wall, is an old bricked-up window. Let the servants out before any blow is struck.',
-  truth: '<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Shivaji’s childhood. In the night of 5 April 1663 Shivaji went in with about 400 men; some books give other numbers. A wedding party had leave to pass, and part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army. After midnight they broke into the house. Shaista Khan escaped through a window and lost three fingers; some say four. It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened. The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.',
+  story: 'You know every lane of this town. An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother Jijabai. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town. Nobody can beat that army in the field. But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums. You are <b>Shivaji Maharaj</b>, and you walk among them. Two more bands have come in, some as labourers, some in the dress of the Khan’s own soldiers. You want the Khan, not his household.',
+  hint: 'Stay with the wedding until midnight. Then open the old kitchen window. Let the servants out before you fight.',
+  truth: '<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Chhatrapati Shivaji Maharaj’s childhood. In the night of 5 April 1663 Shivaji Maharaj went in with about 400 men; some books give other numbers. A wedding party had leave to pass, and part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army. After midnight they broke into the house. Shaista Khan escaped through a window and lost three fingers; some say four. It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened. The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.',
 
   setup(g) {
     begin(g, { seen: 0, brick: 0, hurt: 0, said: 0, home: 0, leg: 0, dark: 0 }); g.players[0].age = 2; // plain houses: it was a small country town
@@ -56,10 +56,10 @@ export const pune = {
   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'camp' || e.type === 'market')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],
 
   judge(g) {
-    const T = g.task, S = hero(g, 'shivaji', 'Shivaji'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; mend(g);
+    const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; mend(g);
     const watch = foes.filter((u) => u.watch), guests = folk(g, 'wedding'), rooms = folk(g, 'house'), K = mine(g, 1, 'shaistakhan')[0];
     for (const u of foes) if (u.def.los > 4) u.def = dim(u.type);
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Your first men walk along with the wedding by themselves, and there nobody asks who they are. Meanwhile bring the two other bands through dark lanes to the back of the house.'); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Your first men walk with the wedding by themselves. Lead the two other bands to the back of the house.'); }
 
     // the wedding goes to the square, and at midnight everybody goes home
     if (guests.length) {
@@ -68,7 +68,7 @@ export const pune = {
       us.forEach((u, k) => { // your men walk along of their own accord, until you send them elsewhere
         if (far(u, head) > 8 || !(!u.order || u.order.t === 'wait' || u.order.auto || u.order.along)) return; const x = q.x + (k % 4) - 1.5, y = q.y + (Math.floor(k / 4) % 4) - 1.5; if (!u.order?.along || Math.hypot(u.order.x - x, u.order.y - y) > 1) { g.cmdMove([u], x, y, false); if (u.order) u.order.along = 1; }
       });
-      if (g.time > MIDNIGHT) { for (const u of guests) leave(g, u); T.dark = 1; ping(g, S || SQUARE); say(g, 'Midnight. The drums are silent, and for a moment the lanes are full of people going home. Then keep out of the light, and go to the kitchen wall behind the house.'); }
+      if (g.time > MIDNIGHT) { for (const u of guests) leave(g, u); T.dark = 1; ping(g, S || SQUARE); say(g, 'Midnight. The wedding is over. Keep out of the light and go to the kitchen wall behind the house.'); }
     }
 
     // the lamps of the streets
@@ -88,7 +88,7 @@ export const pune = {
     // the bricked-up window
     const old = g.ents.find((e) => e.old && !e.dead);
     if (old) {
-      const n = T.dark ? us.filter((u) => far(u, KITCHEN) < 2.6).length : 0; if (n >= 3) { if (!T.brick) say(g, 'Brick by brick, and no noise. If the round comes by, step back into the lane.'); T.brick += dt; }
+      const n = T.dark ? us.filter((u) => far(u, KITCHEN) < 2.6).length : 0; if (n >= 3) { if (!T.brick) say(g, 'Brick by brick, and no noise. If a watchman comes by, step back into the lane.'); T.brick += dt; }
       if (T.brick > BREAK) { g.kill(old); ping(g, KITCHEN); say(g, 'The old window is open. Behind it is the kitchen, and people are asleep there.'); }
     }
     if (!T.woke && (us.some(inCourt) || T.loud)) {
@@ -114,7 +114,7 @@ export const pune = {
     }
     if (K && T.khan) {
       const t = g.time - T.khan; if (t > (g.difficulty === 'easy' ? 11 : 7) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
-      if (K.fled && !T.struck) { T.struck = g.time; T.loud ||= g.time; ping(g, K); say(g, 'A blow at the window, and he is out. Three of his fingers are left behind. He will not sleep well in this town again. Now home, by the road to the south-west!'); }
+      if (K.fled && !T.struck) { T.struck = g.time; T.loud ||= g.time; ping(g, K); say(g, 'He has jumped out of the window, and he has lost three fingers. Now home, by the road to the south-west!'); }
       if (T.window) { const p = at(61, 47); if (!K.order || K.order.t !== 'move') g.cmdMove([K], p.x, p.y, false); if (K.x > P + 58) { leave(g, K); T.gone = 1; } }
       else still(K);
       if (T.gone && !T.struck) { T.end = 'whole'; g.over = 'defeat'; return; }
@@ -128,7 +128,7 @@ export const pune = {
         if (T.wave === 1) say(g, 'Torches in the camp. They are coming over the stream.', true);
       }
       if (T.struck && !T.cut && g.time > T.loud + 9) { // riders go round the town to shut the road
-        T.cut = 1; const p = at(12, 68); for (const u of put(g, 'mughalhorse', 1, p.x, p.y, many(g, 9), 4)) u.bar = 1; ping(g, p); say(g, 'Horsemen have ridden round the town. They are shutting the main street in the west. Keep to the lanes by the river!', true);
+        T.cut = 1; const p = at(12, 68); for (const u of put(g, 'mughalhorse', 1, p.x, p.y, many(g, 9), 4)) u.bar = 1; ping(g, p); say(g, 'Horsemen are closing the main street in the west. Use the small lanes by the river!', true);
       }
       for (const u of foes) if (u.bar) { const t = us.find((v) => far(u, v) < (lit(g, v) ? 8 : 5)), p = at(12 + u.id % 4, 50 + u.id % 3); if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else if (far(u, p) > 2.5) go(g, [u], p); }
       const seekers = foes.filter((u) => u.camp || u.watch || (u.house && T.struck)), known = us.find((u) => seekers.some((v) => far(u, v) < (lit(g, u) ? 8 : 5) && clearView(g, v, u))); if (known) T.last = { x: known.x, y: known.y, t: g.time };
@@ -137,7 +137,7 @@ export const pune = {
     }
 
     // the way home
-    if (T.struck) for (const u of us) if (far(u, EXIT) < 4) { leave(g, u); T.home++; T.last2 = g.time; if (u.type === 'shivaji') { T.king = 1; say(g, 'Shivaji is out of the town. Horses are waiting in the dark.'); } }
+    if (T.struck) for (const u of us) if (far(u, EXIT) < 4) { leave(g, u); T.home++; T.last2 = g.time; if (u.type === 'shivaji') { T.king = 1; say(g, 'Shivaji Maharaj is out of the town. Horses are waiting in the dark.'); } }
     const left = soldiers(g, 0).length, need = LEAST[g.difficulty];
     if (!S && !T.king) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.king && T.home >= need + 1 && (!left || g.time > T.last2 + 14)) { T.end = 'home'; g.over = 'victory'; } else if (left + T.home < need + 1) { T.end = 'few'; g.over = 'defeat'; } else if (g.time > 420) { T.end = 'morning'; g.over = 'defeat'; }
   },
@@ -147,19 +147,19 @@ export const pune = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], need = LEAST[g.difficulty], out = [], rooms = folk(g, 'house').length;
-    if (T.struck) out.push(`Out of the town by the road to the south-west: ${T.home} are out, you need Shivaji and ${need} men`);
+    if (T.struck) out.push(`Out of the town by the road to the south-west: ${T.home} are out, you need Shivaji Maharaj and ${need} men`);
     else if (T.khan) out.push('Reach Shaista Khan before he is out of the town');
     else if (T.woke) out.push('The guards are up. Find Shaista Khan');
     else if (T.dark) out.push({ text: T.brick ? 'Open the old window in the kitchen wall' : 'Bring at least three men to the kitchen wall, north of the house', bar: Math.min(1, T.brick / BREAK) });
     else out.push('Bring the two other bands to the lane north of the house, out of the light', { text: `Stay with the wedding until midnight: ${clock(Math.max(0, MIDNIGHT - g.time))}`, bar: Math.min(1, g.time / MIDNIGHT) });
     if (!T.loud && T.seen > 0) out.push({ text: 'A watchman is looking at you', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true });
     if (rooms && T.woke) out.push(`${rooms} unarmed people are in the house. No harm may come to them`);
-    if (T.loud && !T.struck) out.push('The camp is awake'); out.push(`Your men: ${soldiers(g, 0).length}`, { text: `Shivaji${health(S)}`, bar: S ? S.hp / S.maxHp : T.king ? 1 : 0 }); return out;
+    if (T.loud && !T.struck) out.push('The camp is awake'); out.push(`Your men: ${soldiers(g, 0).length}`, { text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : T.king ? 1 : 0 }); return out;
   },
 
   ending(g) {
     const T = g.task;
-    if (g.over === 'victory') return ['Before the sun is up', `Shivaji and ${T.home - 1} of his men are on the road into the hills. Behind them the drums are still beating, and everybody in the camp is looking for them somewhere else.`];
-    return { unarmed: ['The wrong blood', 'Somebody who had no weapon lies on the kitchen floor. You came for the Khan and not for his household. This is not the night you wanted.'], whole: ['He is among his men', 'Shaista Khan reaches the camp unhurt. By morning there are four times as many guards, and no wedding will ever pass that house again.'], morning: ['Daylight', 'The sun is up, and everybody can see who does not belong here.'], few: ['Too few', 'The lanes are full of torches, and hardly anybody finds the way out.'] }[T.end] || ['In the lanes of his childhood', 'Shivaji is hit, and the men who carry him do not get past the last lamp.'];
+    if (g.over === 'victory') return ['Before the sun is up', `Shivaji Maharaj and ${T.home - 1} of his men are on the road into the hills. The camp is looking for them somewhere else.`];
+    return { unarmed: ['The wrong blood', 'Somebody without a weapon was killed. You came for the Khan, and not for the people who work for him.'], whole: ['He is among his men', 'Shaista Khan has reached the camp unhurt. From now on four times as many guards will watch him.'], morning: ['Daylight', 'The sun is up, and everybody can see who does not belong here.'], few: ['Too few', 'The lanes are full of torches, and hardly anybody finds the way out.'] }[T.end] || ['In the lanes of his childhood', 'Shivaji Maharaj is hit, and the men who carry him do not get past the last lamp.'];
   },
 };
