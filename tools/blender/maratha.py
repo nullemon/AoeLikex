@@ -51,12 +51,12 @@ GEAR['bajiprabhu'] = dict(skin='#94582f', torso='quilt', coat=('#c98a2e', '#7a3a
                       beard=None, tache='droop', grey=True, hat='pagri', plain=True, cloth=TEAM, trim=GLD, shins='greave', torque=True, baldric=True, dagger=True)      # about forty-five, a broad man, grey in the moustache
 GEAR['rustamzaman'] = dict(skin='#b57c4c', torso='mail', mail=pe.MAIL, sleeve=edged('#1f5a4a', (.012, GLD)), long=edged('#1f5a4a', (.016, GLD)), dhoti=edged('#1f5a4a', (.014, GLD), (.018, CRM), (.008, GLD)), nopleat=True, hem=.275,
                       beard='full', tache='up', hat='helmet', metal='#b4bdc0', spire=True, trim=GLD, shins='boot', boot=('#5a2a18', GLD, CRM), baldric=True, dagger=True)
-GEAR['fazlkhan'] = dict(skin='#b98052', torso='mail', mail=pe.MAILG, sleeve=edged('#6a2348', (.012, GLD)), long=edged('#6a2348', (.016, GLD)), dhoti=edged('#6a2348', (.014, GLD), (.010, CRM)), nopleat=True, hem=.275,
+GEAR['fazlkhan'] = dict(skin='#b98052', torso='mail', mail=pe.MAILG, sleeve=edged('#1f3a70', (.012, GLD)), long=edged('#1f3a70', (.016, GLD)), dhoti=edged('#1f3a70', (.014, GLD), (.010, CRM)), nopleat=True, hem=.275,
                       beard='short', tache='up', hat='pagri', cloth=TEAM, trim=GLD, shins='boot', boot=('#33201a', GLD, CRM), baldric=True, dagger=True)
-KING = ('shivaji', 'shivajirides')      # struck down he is carried off: nobody sees him dying, so there are no such pictures
+SPARED = ('shivaji', 'shivajirides', 'bajiprabhu', 'rustamzaman', 'fazlkhan')      # struck down, Shivaji is carried off, and the others flee or fall back: nobody sees them dying, so there are no such pictures
 KIN = dict(bajiprabhu='swordsman', rustamzaman='savar', fazlkhan='savar', mavala='swordsman', shivaji='swordsman', marathahorse='savar', shivajirides='rajput')      # whose movements they share
 for k, v in KIN.items():
-    pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in KING and q[0] in ('die', 'rot'))]
+    pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
     for table in (pe.TIMES, pe.TWIN):
         if v in table: table[k] = table[v]
 pe.OWN = (*pe.OWN, *KIN); X.MOUNTED = (*X.MOUNTED, *HORSE); mo.Mounted.STIRRUPS = (*mo.Mounted.STIRRUPS, *HORSE[:-1]); mh.WHO = (*mh.WHO, *HORSE[:-1]); X.SIZE = SIZES.get(WHO_, .74)
@@ -267,7 +267,7 @@ if __name__ == '__main__':
     if LOOK: look()
     elif SHEET:
         X.assemble(WHO_)
-        if WHO_ in KING: manifest(lambda m: m['units'][WHO_]['anims'].update(die=m['units'][WHO_]['anims']['hurt']))      # should the game ever ask for it, he only reels
+        if WHO_ in SPARED: manifest(lambda m: m['units'][WHO_]['anims'].update(die=m['units'][WHO_]['anims']['hurt']))      # should the game ever ask for it, they only reel
         if WHO_ == 'litter': manifest(lambda m: m['units']['litter']['anims'].update(attack=[0, 1], die=[0, 1]))      # it never fights and is never struck: should the game ask, it stands
     else:
         if len(JOB) > 2:
