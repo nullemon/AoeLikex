@@ -1,9 +1,15 @@
+mkdir -p render-out/beasts/draft/hen && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/hen hen
+mkdir -p render-out/beasts/draft/crow && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/crow crow
+CAST=/tmp/introel22 W=1280 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm4 elephant 72
+mkdir -p render-out/beasts/draft/dog && SAMPLES=8 DIRS=1,0,7  FR=0,2,5 python3 tools/blender/beasts.py render-out/beasts/draft/dog dog
+mkdir -p render-out/beasts/draft/buffalo && SAMPLES=8 DIRS=1,0,3  FR=0,6,10 python3 tools/blender/beasts.py render-out/beasts/draft/buffalo buffalo
+mkdir -p render-out/beasts/draft/sheep_a && SAMPLES=8 DIRS=1,0,7 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_a sheep_a
+SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam
 CAST=/tmp/introflag12 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 12-17
 mkdir -p render-out/beasts/draft/goat_b && SAMPLES=8 DIRS=1,0 ANIM=stand,walk FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_b goat_b
 mkdir -p render-out/beasts/draft/sheep_b && SAMPLES=8 DIRS=1,0,7,3  FR=0,4 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_b sheep_b
 DENS=2 THREADS=4 SAMPLES=16 python3 tools/blender/ground_tex.py render-out/land2 rock
 DENS=2 THREADS=4 python3 tools/blender/river.py render-out/land2 plants 7 7
-SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:1,march:3
 SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam,post,capital,base,step,volute,gate,plaque,tablet,sunk
 mkdir -p render-out/story && W=1280 SAMPLES=24 RES=60 THREADS=4 python3 tools/blender/story_box.py render-out/story haldighati_3 whole
 mkdir -p render-out/story/box && W=720 SAMPLES=40 RES=90 THREADS=4 python3 tools/blender/story_box.py render-out/story box left
@@ -160,6 +166,8 @@ python3 tools/blender/grow.py render-out/moss/grow barracks_a3
 python3 tools/blender/grow.py render-out/moss/grow barracks_a4
 python3 tools/blender/grow.py render-out/moss/grow range
 python3 tools/blender/grow.py render-out/moss/grow stable_a2
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:5
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:6
 CAST=/tmp/introflag30 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 30-35
 CAST=/tmp/introflag48 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 48-53
 CAST=/tmp/introflag66 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 66-71
@@ -169,6 +177,8 @@ CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:4 py
 CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:5 python3 tools/blender/city.py render-out/start city_close day 40,300,-52,.30,.40,10
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_x_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house_a4
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow market_a4
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow wonder_a4
 python3 tools/blender/grow.py render-out/moss/grow storehouse_a3
 python3 tools/blender/grow.py render-out/moss/grow storehouse_a4
 python3 tools/blender/grow.py render-out/moss/grow elephantpen

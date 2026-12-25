@@ -109,6 +109,10 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 
 - **Owner's wish, 24 December:** the town ages. Algae and moss grow on walls minute by minute, a little on houses too (`js/weathering.js`); weather with rain and storm (`js/weather.js`): water runs off roofs, small puddles one can walk through, seen on land and buildings but never hiding the people. Only looks, no influence on play.
 
+- **Weather** (`js/weather.js`): the course is worked out from the seed and the clock alone (`Sky`), so nothing about it is saved. Open matches: dry 12 to 28 minutes, rain 16 to 30, the first after 6 to 13. A battle says `weather: 'fair' | 'hot' | 'haze' | 'monsoon'` in its data (none: fair), or gives `storm(g)` as the Hydaspes does. Others read `app.weather.rain, wind, storm, wet, pool, run, cloud`. `app.weather.forced = [cloud, wind, rain, storm]` and `soaked = {wet, pool, run}` set it by hand for a picture. Switch: "Weather" in the pause menu. No flash and little movement where the system asks for reduced motion.
+- **Puddles** (`js/puddles.js`): cut per pixel from `survey()` in `js/ground.js`, in pieces of 256 map pixels, about 2.5 ms of work in a frame. The sky in them is `weather_mirror.png`.
+- **Wet buildings:** `S/light.sh python3 tools/blender/soak.py <out> <building>` for each new or changed building, then `soak.py <out> pack`; it makes `wet_<building>.png` and the places where water runs off (`wet.json`). A building without one is darkened by code and sheds no water. Drops, splashes, falls, sky: `tools/blender/weather.py`.
+
 ## Sounds (recorded, December 2026)
 - `python3 tools/sound/install.py <folder with effects/ and music/>` puts recorded takes into `assets/sound` and pieces into `assets/music`, measures them and writes `js/takes.js` and `pieces.json`. Sources and licences: `docs/sound-sources.md`. Only public domain or CC0.
 - `js/audio.js`: `LEVEL` says how loud each sound is in the game, whatever the file's own loudness; `BEDS` the soft backgrounds, which come and go. The sounds made in code stand in until a file is there; `death`, `ballhit`, `egret` and `kite` are always made in code.
@@ -117,7 +121,7 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - Effects are fetched when a match begins, animals when the first of their kind calls. Nothing of it on the start screen but the first piece of music.
 - Music (`js/music.js`): calm pieces by the age of the realm, in a campaign with the tune of its legend first (`TUNE`: a new campaign needs a line there, or its house); battle pieces take turns; `sign('age_kila')` plays a short signal over the music; after a chapter `chapter_won` or `chapter_lost`, then `story_calm` or `story_sad` (`SAD`).
 - **For the opening film and the credits:** `await app.music.film('intro', 'title')` plays the piece once and gives back the moment it begins on the clock `app.audio.ctx.currentTime` (null if sound or music is off); `'title'` is what follows. `app.music.film(null)` ends it and goes to the menu's music.
-- Nobody has judged these sounds by ear yet; levels were set by measuring.
+- The owner has judged rain, thunder and gurgling by ear; all other levels were set by measuring only. New sounds must not ring like glass or metal unless they are metal.
 - Check: `node tools/tests/sound.cjs` (or `sound.cjs phone`) with the server running.
 
 - **Owner's verdict on the drafts, 24 December.** Start screen: composition good, but the graphics must be a lot better, "many aspects look very AI". Credits: no words about tools, sources or technique, only "A game by Juke"; the night city must be as realistic as Blender allows. Intro: no slideshow of moving layers; true animation frame by frame, simulated flags, animals that walk with weight. One scene at a time, each shown and approved before the next. Licence notes go into `docs/licences.md`, not on the screen.
@@ -155,7 +159,7 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - Their calls are in `js/audio.js`: soft, only near the view, silent in a fight, quieter than voices.
 
 ## Voices (added)
-- Half of the villagers are women (`woman()` in `js/data.js`: odd id). They have their own sheet, `villagerw`, and their own voices, files 4 to 6. A voice must always fit the person who is seen.
+- Half of the villagers are women (`woman()` in `js/data.js`: odd id). They have their own sheet, `villagerw`, and their own voices: files are named `<word>_<person><take>.mp3`, and the women are `girl`, `wife` and `granny`. A voice must always fit the person who is seen.
 
 - `js/cries.js`, `tools/voice/shout.py`, `assets/voice`: shouts in battle and answers to orders, in Sanskrit, Tamil, Persian or Greek. Sources in `docs/eras.md`.
 - The owner's wishes: no words on the screen; one unit clicked alone says nothing; of a chosen group one speaks; of units sent, one speaks: the highest in rank (kings first, then the strongest).

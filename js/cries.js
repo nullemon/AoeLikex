@@ -86,7 +86,7 @@ export class Cries {
     if (ask) { const boss = first(all), q = personOf(boss), l = tongueOf(g, boss, q); this.ready(q, l, boss.type === 'villager' ? ['go', 'gather', 'build'] : ['go', 'cry']); if (all.length < 2) return; }
     if (what === 'fight' && !VILLAGE.includes(p)) { if (g.time - this.sideOf(u).cry > 2.5) { this.hush(); this.cry(g, u, false); } return; }
     if (t - this.told < (ask ? 1.3 : this.asked ? 0 : 0.7)) return; // an order always answers over a click
-    if (what === 'work') what = u.order && u.order.t === 'build' ? 'build' : 'gather';
+    if (what === 'work') what = !VILLAGE.includes(p) ? 'go' : u.order && u.order.t === 'build' ? 'build' : 'gather';
     const w = this.word(u, of[what] || of.go, this.lastWord); if (!w) return;
     this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
     this.voice(this.take(w, p, takesOf(p, tongue)), undefined, 0, LOUD.answer, pitchOf(u)).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
