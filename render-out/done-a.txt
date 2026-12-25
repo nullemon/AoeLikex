@@ -485,3 +485,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr6_truth_1
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:0
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:6
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr7_truth_2
