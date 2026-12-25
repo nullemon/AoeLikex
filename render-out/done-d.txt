@@ -141,3 +141,4 @@ mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 48-55
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 88-95
 for w in virama muhammadshah jaja ratipala ranamalla; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+for w in ganapati harsha mangalesha paranjothi nizam; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
