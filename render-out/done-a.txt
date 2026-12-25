@@ -433,3 +433,4 @@ mkdir -p render-out/busts10 && for w in mahdi mujahidbeg kartalabkhan abdulaziz;
 mkdir -p render-out/busts10 && for w in malharrao ranojishinde netaji tanaji; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:0
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:108-119/192 python3 tools/blender/credits.py render-out/start2 steps
