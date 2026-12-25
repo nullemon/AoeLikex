@@ -1,5 +1,6 @@
 [
  {
+  "id": "ranthambore",
   "nr": 1,
   "title": "The First Siege",
   "when": "Ranthambore, spring 1291",
@@ -34,6 +35,7 @@
   ]
  },
  {
+  "id": "hinduvat",
   "nr": 2,
   "title": "The Guests",
   "when": "The pass of Hinduvat, about 1300",
@@ -73,6 +75,7 @@
   ]
  },
  {
+  "id": "stone",
   "nr": 3,
   "title": "The Stone",
   "when": "Ranthambore, winter or spring, 1300 to 1301",
@@ -109,6 +112,7 @@
   ]
  },
  {
+  "id": "lastgate",
   "nr": 4,
   "title": "The Last Gate",
   "when": "Ranthambore, July 1301",

@@ -1,5 +1,6 @@
 [
  {
+  "id": "ahmednagar",
   "nr": 1,
   "title": "The Breach",
   "when": "Ahmadnagar, December 1595 to February 1596",
@@ -41,6 +42,7 @@
   ]
  },
  {
+  "id": "sonpet",
   "nr": 2,
   "title": "Sonpet",
   "when": "By the Godavari near Sonpet, February 1597",

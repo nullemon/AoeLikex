@@ -1,5 +1,6 @@
 [
  {
+  "id": "bazbahadur",
   "nr": 1,
   "title": "Baz Bahadur",
   "when": "The hills of Garha, between 1555 and 1560",
@@ -33,6 +34,7 @@
   ]
  },
  {
+  "id": "narrai",
   "nr": 2,
   "title": "Narrai",
   "when": "Narrai, east of Garha, June 1564",
@@ -66,6 +68,7 @@
   ]
  },
  {
+  "id": "narrai2",
   "nr": 3,
   "title": "The Second Day",
   "when": "Narrai, 24 June 1564",

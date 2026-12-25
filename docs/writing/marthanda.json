@@ -1,5 +1,6 @@
 [
  {
+  "id": "varkala",
   "nr": 1,
   "title": "The Lost Winter",
   "when": "Kollam and Varkala, November 1739 to February 1740",
@@ -36,6 +37,7 @@
   ]
  },
  {
+  "id": "colachel",
   "nr": 2,
   "title": "Colachel",
   "when": "Colachel, June to August 1741",
@@ -75,6 +77,7 @@
   ]
  },
  {
+  "id": "kayamkulam",
   "nr": 3,
   "title": "Kayamkulam",
   "when": "Kollam and Kayamkulam, 1742 to 1746",

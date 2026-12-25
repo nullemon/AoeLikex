@@ -1,5 +1,6 @@
 [
  {
+  "id": "khatoli",
   "nr": 1,
   "title": "Khatoli",
   "when": "Khatoli, on the border of Haraoti, 1517",
@@ -34,6 +35,7 @@
   ]
  },
  {
+  "id": "dholpur",
   "nr": 2,
   "title": "Dholpur",
   "when": "Dholpur, 1518 or 1519",
@@ -66,6 +68,7 @@
   ]
  },
  {
+  "id": "gagron",
   "nr": 3,
   "title": "Gagron",
   "when": "Gagron in Malwa, 1519",
@@ -100,6 +103,7 @@
   ]
  },
  {
+  "id": "bayana",
   "nr": 4,
   "title": "Bayana",
   "when": "Bayana, south-west of Agra, February 1527",
@@ -135,6 +139,7 @@
   ]
  },
  {
+  "id": "khanwa",
   "nr": 5,
   "title": "Khanwa",
   "when": "Khanwa, west of Agra, 16 or 17 March 1527",

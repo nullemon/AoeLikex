@@ -1,5 +1,6 @@
 [
  {
+  "id": "itakhuli",
   "nr": 1,
   "title": "Itakhuli",
   "when": "Guwahati, November 1667",
@@ -39,6 +40,7 @@
   ]
  },
  {
+  "id": "earthwall",
   "nr": 2,
   "title": "The Wall of Earth",
   "when": "Guwahati, spring of 1669",
@@ -74,6 +76,7 @@
   ]
  },
  {
+  "id": "alaboi",
   "nr": 3,
   "title": "Alaboi",
   "when": "The plain of Alaboi, about 5 August 1669",
@@ -109,6 +112,7 @@
   ]
  },
  {
+  "id": "saraighat",
   "nr": 4,
   "title": "Saraighat",
   "when": "The Brahmaputra at Guwahati, March 1671",

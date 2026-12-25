@@ -1,5 +1,6 @@
 [
  {
+  "id": "palkhed",
   "nr": 1,
   "title": "Palkhed",
   "when": "The Deccan, autumn of 1727 to February 1728",
@@ -35,6 +36,7 @@
   ]
  },
  {
+  "id": "jaitpur",
   "nr": 2,
   "title": "The Ring Around the Ring",
   "when": "Jaitpur in Bundelkhand, March to May 1729",
@@ -71,6 +73,7 @@
   ]
  },
  {
+  "id": "delhi",
   "nr": 3,
   "title": "Before Delhi",
   "when": "Delhi, end of March 1737",
@@ -106,6 +109,7 @@
   ]
  },
  {
+  "id": "bhopal",
   "nr": 4,
   "title": "Bhopal",
   "when": "Bhopal, December 1737 to January 1738",
