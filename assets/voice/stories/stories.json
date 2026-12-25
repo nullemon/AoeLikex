@@ -1,12 +1,12 @@
 {
  "chittor_1": {
-  "s": 33.93,
+  "s": 33.21,
   "at": [
    0.04,
-   9.71,
-   16.21,
-   21.86,
-   29.57
+   9.22,
+   15.61,
+   21.28,
+   28.91
   ],
   "say": [
    "In October fifteen sixty-seven the emperor Akbar came to Chittor with a very large army and heavy guns.",
@@ -15,17 +15,17 @@
    "He left the fort to two captains, Jaimal and Patta, with seven or eight thousand fighting men.",
    "Thousands of country people had come in behind the walls."
   ],
-  "key": "536e131109c3"
+  "key": "f843369eb653"
  },
  "chittor_2": {
-  "s": 31.25,
+  "s": 31.26,
   "at": [
    0.04,
    2.97,
-   8.62,
-   16.35,
-   22.39,
-   28.09
+   8.57,
+   16.3,
+   22.31,
+   28.1
   ],
   "say": [
    "No charge could take that hill.",
@@ -35,19 +35,61 @@
    "The storming party died in the gap, about two hundred men.",
    "And the defenders closed the wall again."
   ],
-  "key": "b18b83d8b702"
+  "key": "c71313ae0cc9"
  },
- "chittor_story": {
-  "s": 35.66,
+ "chittor_3": {
+  "s": 31.08,
   "at": [
    0.04,
-   4.03,
-   11.25,
-   14.82,
-   22.51,
-   27.23,
-   30.57,
-   33.75
+   8.61,
+   12.19,
+   18.77,
+   20.81,
+   24.85
+  ],
+  "say": [
+   "On the night of the twenty-second of February, Jaimal stood at the broken wall and directed the masons by torchlight.",
+   "Akbar's own chronicle tells the rest.",
+   "The emperor saw a man in a coat of a thousand nails, took his musket and fired.",
+   "It was Jaimal.",
+   "The court says that he died at once.",
+   "In Rajasthan they tell that a kinsman carried him on his shoulders into the last fight."
+  ],
+  "key": "a3d8461b9108"
+ },
+ "chittor_4": {
+  "s": 38.04,
+  "at": [
+   0.04,
+   5.36,
+   11.78,
+   18.43,
+   24.36,
+   28.29,
+   32.77
+  ],
+  "say": [
+   "That night the women of the fort chose death by fire.",
+   "In the morning the gates were opened, and Patta died in the last fight.",
+   "Then about thirty thousand people were killed, most of them not soldiers.",
+   "Later Akbar had statues of Jaimal and Patta set up at Agra.",
+   "Some call that an honour, others an insult.",
+   "Where Prince Pratap was in those months, we do not know.",
+   "Four years later he became Rana of a Mewar without Chittor."
+  ],
+  "key": "37c8c8f85ddd"
+ },
+ "chittor_story": {
+  "s": 35.78,
+  "at": [
+   0.04,
+   4.1,
+   11.33,
+   14.91,
+   22.59,
+   27.34,
+   30.69,
+   33.86
   ],
   "say": [
    "It is the winter of fifteen sixty-seven.",
@@ -59,22 +101,22 @@
    "By night you can close it again.",
    "Hold Chittor."
   ],
-  "key": "a6cdd130a5de"
+  "key": "4e40449566d3"
  },
  "chittor_truth": {
-  "s": 71.47,
+  "s": 70.45,
   "at": [
    0.04,
    3.21,
-   11.06,
-   16.14,
-   29.14,
-   37.52,
-   42.1,
-   45.94,
-   52.75,
-   61.46,
-   66.25
+   10.91,
+   15.97,
+   28.66,
+   36.54,
+   41.12,
+   44.97,
+   51.61,
+   60.38,
+   65.18
   ],
   "say": [
    "What happened at Chittor.",
@@ -89,7 +131,55 @@
    "Where Prince Pratap was during the siege, we could not find out.",
    "Four years later he became Rana of a Mewar without Chittor."
   ],
-  "key": "c82c0dfc045f"
+  "key": "7899446486b2"
+ },
+ "dewair_story": {
+  "s": 35.4,
+  "at": [
+   0.04,
+   3.74,
+   11.74,
+   17.11,
+   25.93,
+   29.68,
+   32.88
+  ],
+  "say": [
+   "For four years you have been the hunted one.",
+   "Now Akbar's eyes are on Bengal and the Punjab, and his posts in Mewar are far from help.",
+   "Bhamashah has opened his treasure, and there is an army again.",
+   "At Dewair the road runs through a long valley, with post after post, and at each a beacon to call for aid.",
+   "Your son Amar Singh rides beside you.",
+   "Go quickly from one to the next.",
+   "Let nobody light the fires."
+  ],
+  "key": "aacfe0ec537f"
+ },
+ "dewair_truth": {
+  "s": 62.43,
+  "at": [
+   0.04,
+   3.2,
+   4.93,
+   19.67,
+   22.68,
+   31.14,
+   41.73,
+   47.5,
+   49.95
+  ],
+  "say": [
+   "What happened at Dewair.",
+   "we know little.",
+   "By the accounts we have, all from Mewar's side or later, Pratap's men stormed the Mughal post at the pass of Dewair in the autumn of fifteen eighty-two, and many other posts were then given up.",
+   "Some put it a year later.",
+   "Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander.",
+   "But the same deed is told of a battle at the same place in sixteen oh six, and one of the two stories has probably borrowed from the other.",
+   "Tradition also gives great numbers of dead and prisoners.",
+   "They cannot be trusted.",
+   "What is certain is the end: by the time he died in fifteen ninety-seven, Pratap had most of Mewar back, but neither Chittor nor Mandalgarh."
+  ],
+  "key": "7adc3408791c"
  },
  "haldighati_1": {
   "s": 38.4,
@@ -226,5 +316,59 @@
    "Most historians do not accept it."
   ],
   "key": "a576b99c1fca"
+ },
+ "kumbhalgarh_story": {
+  "s": 34.3,
+  "at": [
+   0.04,
+   3.15,
+   11.15,
+   13.52,
+   16.12,
+   19.33,
+   25.14,
+   28.82
+  ],
+  "say": [
+   "You were born behind these walls.",
+   "Now Shahbaz Khan lies before them, and he does not go home when the season turns, as others did.",
+   "The wall is good.",
+   "The cistern is not.",
+   "Every man you keep here drinks from it.",
+   "Mewar can live without Kumbhalgarh; it cannot live without its Rana.",
+   "Hold the wall long enough to be believed.",
+   "Then take the forest path in the west by night, and take with you whom you can."
+  ],
+  "key": "40b74b5c7272"
+ },
+ "kumbhalgarh_truth": {
+  "s": 69.09,
+  "at": [
+   0.04,
+   3.2,
+   9.23,
+   16.85,
+   21.38,
+   27.38,
+   33.89,
+   43.14,
+   47.22,
+   55.17,
+   62.85
+  ],
+  "say": [
+   "What happened at Kumbhalgarh.",
+   "Shahbaz Khan laid siege to it in October fifteen seventy-seven.",
+   "The fort fell on the third of April fifteen seventy-eight, after about six months.",
+   "A shortage of water is given as one reason.",
+   "Shahbaz Khan found the fort, but not Pratap: he had already got away.",
+   "How, no source that we could read tells; the fires on the wall are our invention.",
+   "Gogunda and Udaipur were taken too, and Shahbaz Khan came back to Mewar more than once in the following years.",
+   "Pratap was driven from refuge to refuge.",
+   "Later Mewar told that he lived on bread made of grass seed; that is legend.",
+   "It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time.",
+   "Some years later, most say in fifteen eighty-three, Kumbhalgarh was Pratap's again."
+  ],
+  "key": "fa6287b45d0b"
  }
 }
