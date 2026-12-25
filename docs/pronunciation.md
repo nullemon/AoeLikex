@@ -542,3 +542,25 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Quli | KOO-lee | kˈʊliː | क़ुली |
 | Shaibani | shay-BAA-nee | ʃɛːbˈɑːniː | शैबानी |
 | Hemchandra | haym-CHUN-druh | heːmʧˈʌndɾə | हेमचन्द्र |
+| Mirzas | MEER-zaaz | mˈiːɾzɑːz |  |
+| Ahmedabad | EH-mud-aa-BAAD | ˌɛhmədɑːbˈɑːd | अहमदाबाद; before h the first a is said like a short e in Hindi |
+| Koka | KOH-kaa | kˈoːkɑː | कोका, "foster brother" |
+| Ikhtiyar-ul-Mulk | ikh-tee-YAAR ool MOOLK | ɪkʰtɪjˈɑːɾ ʊl mˈʊlk | इख़्तियार-उल-मुल्क |
+| Saif | SAIF | sˈɛːf | सैफ़; nearly like "safe" |
+| Sarnal | sur-NAAL | səɾnˈɑːl | सरनाल |
+| Sabarmati | saa-bur-MUH-tee | sˌɑːbəɾmˈʌtiː | साबरमती |
+| Fatehpur Sikri | fuh-TAY-poor SEEK-ree | fətˈeːhpʊɾ sˈiːkɾiː | फ़तेहपुर सीकरी |
+| Bhagwant | BHUG-wunt | bʰˈʌɡʋənt | भगवन्त |
+| Vishnugopa | vish-noo-GOH-puh | ʋɪʃnʊɡˈoːpə | विष्णुगोप |
+| Ugrasena | oog-ruh-SAY-nuh | ʊɡɾəsˈeːnə | उग्रसेन |
+| Palakka | paa-LUK-kuh | pɑːlˈʌkkə | पालक्क |
+| Hastivarman | hus-ti-VUR-mun | həstɪʋˈʌɾmən | हस्तिवर्मन् |
+| Nilaraja | nee-luh-RAA-juh | niːləɾˈɑːʤə | नीलराज |
+| Avamukta | uh-vuh-MOOK-tuh | əʋəmˈʊktə | अवमुक्त |
+| Dabhala | duh-BHAA-laa | dəbʰˈɑːlɑː | डभाला |
+| Khoh | KHOH | kʰˈoː | खोह |
+| Konkan | KOHN-kun | kˈoːŋkəɳ | कोंकण |
+| Puri | POO-ree | pˈʊɾiː | पुरी; here the old town on the west coast |
+| Elephanta | el-i-FAN-tuh | ˌɛləfˈæntə | English name of the island Gharapuri |
+| Salsette | sal-SET | sælsˈɛt | English name of the island Sashti |
+| Rajapuri | RAA-juh-poo-ree | ɾˈɑːʤəpʊɾiː | राजापुरी |
