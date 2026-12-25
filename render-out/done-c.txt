@@ -214,3 +214,4 @@ python3 tools/blender/pixel_art.py render-out/r ghuridlancer:2
 python3 tools/blender/pixel_art.py render-out/r chariot:7
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=80-95@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/introflag66 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 66-71
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=128-143@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
