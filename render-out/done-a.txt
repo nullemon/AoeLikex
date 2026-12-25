@@ -143,3 +143,4 @@ mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py rende
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=20 THREADS=2 LOD=.8 MOVE=8:0-15/96 BOX=.13,.42,.28,.58 python3 tools/blender/pavilion.py render-out/startdraft move:land,city,road
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb42 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 42-47
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:0
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust0 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 0-9
