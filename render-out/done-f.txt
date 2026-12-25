@@ -387,3 +387,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:0
 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story hydaspes_story_1
 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_story_2
+OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_2
