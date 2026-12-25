@@ -352,7 +352,6 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:96-107/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-131/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:144-155/192 python3 tools/blender/credits.py render-out/start2 steps
-mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_4 actor:builder:4-5
 python3 tools/blender/grow.py render-out/moss/wild tower_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild house2_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild house3_a4_fall
@@ -360,23 +359,3 @@ python3 tools/blender/grow.py render-out/moss/wild barracks_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild range_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a4_fall
-mkdir -p render-out/story9 && ONLY=town W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_1 boards
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_1 actor:second:0-0
-mkdir -p render-out/story9 && ONLY=fort W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_2 boards
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_2 actor:foot:4-7
-mkdir -p render-out/story9 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_3 boards
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_3 actor:guard2:0-0
-mkdir -p render-out/story9 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_4 boards
-mkdir -p render-out/story9 && ONLY=lake W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_1 boards
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_1 actor:buffaloes:0-0
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_1 actor:first:4-7
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_2 actor:dog:0-3
-mkdir -p render-out/story9 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_3 boards
-mkdir -p render-out/story9 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_4 boards
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_4 actor:guard:0-0
-mkdir -p render-out/story9 && ONLY=a W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_1 boards
-mkdir -p render-out/story9 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_2 boards
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_2 actor:wing:0-0
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_2 actor:first:4-7
-mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_3 actor:birds:0-3
-mkdir -p render-out/story9 && ONLY=table W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_4 boards

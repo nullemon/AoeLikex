@@ -29,7 +29,7 @@ VOICES = {  # accent: 0 none, plain English; names are always said as in India. 
 }
 WAY = 4  # raise it after a change that is to be heard in every text; changed names and words are noticed without it
 NARRATOR = 'plain'  # another voice for the whole game: change this word and run the file again
-PAUSE = {',': .26, ';': .45, ':': .52, '—': .4, '.': .85, '?': .9, '!': .85}  # seconds of silence
+PAUSE = {',': .2, ';': .42, ':': .5, '—': .4, '.': 1.0, '?': 1.0, '!': 1.0}  # seconds of silence
 SOLEMN = re.compile(r'\b(died|dead|killed|fell|fire\.|remorse|wounded|lost|refused|legend|never|not caught|kingdom|scarcely|fallen|death)\b')
 
 # ---------------------------------------------------------------- from the written text to sounds
@@ -138,6 +138,7 @@ class Reader:
             out.append(self.names[m[0]]); last = m.end()
         t = ' '.join(out).replace(' \b', '')
         t = re.sub(r'(?<!\w)ðə (?=[ˈˌ]?[aeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'ðiː ', t); t = re.sub(r'(?<!\w)də (?=[ˈˌ]?[aeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'diː ', t)
+        if not accent: t = re.sub(r'ɾ(?![\w ]|ʰ)|ɾ(?= [^ˈˌaeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'ɹ', t)  # a tapped r at the end of a name was heard as d ("Ambed")
         for words, a, b in MEND: t = t.replace(a, b) if words in sentence and (accent or words.startswith('At ')) else t
         return t
 
