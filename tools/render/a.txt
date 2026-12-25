@@ -199,6 +199,11 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=96-111@12 W=640 H=360 SA
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=144-159@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=192-207@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=240-255@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
+python3 tools/blender/pixel_art.py render-out/r naiki:1
+python3 tools/blender/pixel_art.py render-out/r naiki:4
+python3 tools/blender/pixel_art.py render-out/r naiki:7
+python3 tools/blender/pixel_art.py render-out/r chariot:2
+python3 tools/blender/pixel_art.py render-out/r chariot:5
 mkdir -p render-out/story3 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
 mkdir -p render-out/story3 && ONLY=dust2 W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:drums:0-0
@@ -215,9 +220,6 @@ CAST=/tmp/introfort200 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py d
 CAST=/tmp/introflag72 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 72-77
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:0
 CAST=/tmp/introhoh2 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 37,38,39,41,42,43
-python3 tools/blender/pixel_art.py render-out/r naiki:1
-python3 tools/blender/pixel_art.py render-out/r naiki:4
-python3 tools/blender/pixel_art.py render-out/r naiki:7
 CAST=/tmp/introfort203 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 30,31,32,33,34,35,36,37,38,39
 CAST=/tmp/introflag90 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 90-95
 CAST=/tmp/introhoh3 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 56,57,58,59,60,61
@@ -254,10 +256,8 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:7
 REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:7
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:5
-python3 tools/blender/pixel_art.py render-out/r chariot:2
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villager:1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:5
-python3 tools/blender/pixel_art.py render-out/r chariot:5
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villagerw:0
 mkdir -p render-out/story6 && ONLY=plain W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_1 boards
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_1 actor:akbar:4-7
