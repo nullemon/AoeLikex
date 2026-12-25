@@ -101,7 +101,7 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 | `click` | small tap of stone on stone | 1, 2, 3 | 386226, 389692 |
 | `error` | two dull knocks, going down | 1, 2, 3 | 386226, 408763 |
 | `trained` | short signal on war drums | 1, 2, 3 | 340579, 373915, 373916, 373929, 373930 |
-| `alarm` | war drums and horn | 1, 2, 3 | 373261, 373915, 373916, 373929, 373930 |
+| `alarm` | our people are attacked: two quick rising calls (470 Hz up a fifth, still climbing) of a narsinga, the long S-shaped copper horn, alone, no drums. Fully calculated by `tools/sound/horn.py`; the delivered takes 1, 2, 3 (war drums and horn) are not used, they were lost in a battle | 1, 2, 3 (own) | none |
 | `coins` | a few coins fall | 1, 2, 3 | 400113, 400115, 400116 |
 | `gate_open` | heavy wooden gate swings open | 1, 2, 3 | 386226, 390124, 398746, 401198, 402464 |
 | `gate_close` | gate swings shut and strikes the frame | 1, 2, 3 | 340579, 390124, 398746, 400997, 401041, 402464, 402465 |

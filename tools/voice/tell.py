@@ -6,7 +6,7 @@
 
 Model: Kokoro-82M (Apache 2.0). English word list: misaki (Apache 2.0), files misaki/data/gb_*.json of the package of that name. Names: docs/pronunciation.md.
 
-Reads story and truth of every chapter in js/missions, and the pages of the picture stories, if there are any: assets/story/<chapter>.json,
+Reads story and truth of every chapter in js/missions, those of coming chapters in docs/writing/<legend>.json (entries with an "id" and a "nr"), and the pages of the picture stories, if there are any: assets/story/<chapter>.json,
 { "pages": [{ "text": "..." }] }. Writes assets/voice/stories/<chapter>_<n>.mp3 for page n, counted from 1, <chapter>_story.mp3 and <chapter>_truth.mp3, and
 assets/voice/stories/stories.json: name -> { s: length in seconds, at: [second at which each sentence begins], say: [the sentences], key: fingerprint }.
 Only what has changed is made again: the text, a name in it, the voice or the way of reading. Files whose text is gone are removed.
@@ -216,6 +216,11 @@ def write(path, y, rate='56k', ch=1):
 def texts():
     js = "const o={};for(const f of process.argv.slice(1)){const m=await import(f);for(const[k,c]of Object.entries(m))if(c&&typeof c==='object')for(const p of['story','truth'])if(typeof c[p]==='string')o[k+'_'+p]=c[p]}console.log(JSON.stringify(o))"
     out = json.loads(subprocess.run(['node', '--input-type=module', '-e', js, *sorted(glob.glob(os.path.join(ROOT, 'js', 'missions', '*.js')))], capture_output=True, text=True, check=True).stdout)
+    for f in sorted(glob.glob(os.path.join(ROOT, 'docs', 'writing', '*.json'))):  # chapters that are written but not built yet; once a chapter is in js/missions, its text there counts
+        J = json.load(open(f, encoding='utf8'))
+        for c in J if isinstance(J, list) else []:
+            for p in ('story', 'truth'):
+                if c.get('id') and c.get('nr') and isinstance(c.get(p), str): out.setdefault(f"{c['id']}_{p}", c[p])
     for f in sorted(glob.glob(os.path.join(ROOT, 'assets', 'story', '*.json'))):
         for n, p in enumerate(json.load(open(f, encoding='utf8')).get('pages', []), 1): out[f'{os.path.basename(f)[:-5]}_{n}'] = p['text']
     return out

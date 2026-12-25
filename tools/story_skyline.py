@@ -42,6 +42,10 @@ VIEWS = {      # the backgrounds in tools/blender/story_*.py: place, bearing, wi
     'dewair_3': (25.4164, 73.8041, 225, 80),        # from Dewair on the upland back to the hills round the valley
     'gudapura_1': (26.4600, 74.6460, 228, 60),      # from Ajmer to the hill with the fort (Taragarh)
     'gudapura_2': (28.466, 77.035, 95, 80),         # from Gurugram east to the long low ridge of the Aravalli
+    'mahoba_1': (25.2885, 79.8722, 230, 80),        # from the gap over Madan Sagar to Gokhar hill
+    'hydaspes_2': (32.640, 73.430, 330, 70),        # from the south bank over the river to the last spur of the Salt Range
+    'hydaspes_4': (32.600, 73.400, 330, 70),        # from the plain of Porus back to the river and the Salt Range
+    'mahoba_4': (25.2895, 79.8755, 315, 70),        # from the wall on the ridge to the north-west
     'chittor_4': (24.897, 74.622, 95, 80),          # from the west, beyond the Gambhiri, at the winding road
 }
 if __name__ == '__main__':

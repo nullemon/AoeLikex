@@ -4,7 +4,7 @@ import JAVLI from '../../js/lands/pratapgad.js';
 import TABLE from '../../js/lands/panhala.js';
 import GORGE from '../../js/lands/pavankhind.js';
 import HILL from '../../js/lands/purandar.js';
-export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'] }, BAD = { purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'] };
+export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'] }, BAD = { purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'] };
 const O = 29, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -13,6 +13,21 @@ const free = (u) => !u.order || u.order.t === 'wait';
 const steps = (u, line) => { let k = 0, b = 1e9; line.forEach((p, n) => { const d = far(u, S(p)); if (d < b) { b = d; k = n; } }); return k; };
 export const PLAY = {
   // once: holds Vajragad until its wall is open and few are left, then the great fort; one sortie, after a storm is beaten; back behind the wall when the guns are dumb; never: the same without the sortie; out: everybody at the guns as soon as they stand; idle: nothing
+  // quiet: with the wedding, then through the kitchen wall, the servants out first, the Khan, and home; cruel: the same, but nobody lets the servants out; bold: as quiet, but home by the main street; rush: no waiting, straight to the wall behind the house; idle: nothing
+  pune(g, mode, me) {
+    const T = g.task, P = one(g, 'shivaji'); if (mode === 'idle' || !P) return; const at = (x, y) => S([x, y]), first = me.filter((u) => u === P || u.band === 1 || (T.woke && far(u, S([29, 28])) < 16)), to = (us, p, r = 1.6) => { for (const u of us) if (far(u, p) > r && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 2)) g.cmdMove([u], p.x + (u.id % 3 - 1) * 0.7, p.y + (u.id % 2) * 0.7, false); };
+    const guest = g.ents.find((u) => u.role === 'wedding' && !u.dead), old = g.ents.some((e) => e.old && !e.dead), K = g.ents.find((u) => u.type === 'shaistakhan' && !u.dead);
+    if (T.struck) { // home by the lanes along the river; bold: down the main street
+      if (mode === 'bold') { to(me, at(4, 56.5), 2); return; } const way = [[29.5, 31], [22, 29.5], [12, 36], [2, 46], [4, 56.5]];
+      for (const u of me) { if (u === P && P.hp > P.maxHp / 2 && me.length > 8 && me.filter((v) => far(v, P) < 5).length < 6) { if (u.order && u.order.t === 'move') g.cmdStop([u]); continue; } if (u.band > 1 && far(u, at(31, 34)) > 16) { to([u], at(...(u.band === 3 && u.y < at(0, 45).y ? way[3] : way[4])), 2); continue; } u.step ??= u.y < at(0, 33).y ? 1 : 0; if (far(u, at(...way[u.step])) < 2.5 && u.step < 4) u.step++; to([u], at(...way[u.step]), 1); } return;
+    }
+    const lane = (b, way) => { const us = me.filter((u) => u.band === b), h = us[0]; if (!h || T.loud) return; T.bot ??= {}; const k = T.bot[b] ||= 1, p = at(...way[k - 1]), next = way[k]; if (us.filter((u) => far(u, p) < 3).length > us.length * 0.8 && next) { const r = g.ents.find((u) => u.lamp && u.round === 0 && !u.dead); if (!next[2] || !r || far(r, at(...next)) > 11) T.bot[b]++; } to(us, p, 1.8); };
+    if (mode !== 'rush') { lane(2, [[27, 63], [17.5, 53], [17.5, 40, 1], [17.5, 31.5], [21, 24.5, 1], [28.5, 19]]); lane(3, [[13, 29], [21, 24.5, 1], [28.5, 21]]); if (guest) return; } // the first band walks along by itself
+    if (old) { const lamp = g.ents.find((u) => u.lamp && u.round === 0 && !u.dead), c = lamp && far(lamp, at(29.5, 31)); if (!T.loud && mode !== 'rush' && lamp && P.x > at(37, 0).x && lamp.x > at(27, 0).x) return; T.loud || mode === 'rush' || !lamp || c > 9 || first.some((u) => u.y > S([0, 26]).y && far(u, at(29.5, 32)) < 2 && c > 7) ? to(first, at(29.5, 31.6), 1.4) : to(first, at(28.5, 25), 2); return; }
+    if (mode !== 'cruel') file.pune.act(g, 'free');
+    const foes = men(g, 1).filter((u) => far(u, at(31, 38)) < 9);
+    for (const u of first) { if (u === P && P.hp < P.maxHp * 0.65) { to([u], at(29.5, 35), 1); continue; } if (K && !K.fled) { if (u.order?.id !== K.id) g.cmdAttack([u], K); } else if (free(u)) { const t = u.x > at(26, 0).x && u.y > at(0, 34).y && nearest(u, foes); if (t) g.cmdAttack([u], t); else g.cmdMove([u], at(33, 35.4).x, at(33, 35.4).y, false); } }
+  },
   purandar1665(g, mode, me) {
     const T = g.task, B = one(g, 'murarbaji'), foes = men(g, 1).filter((v) => v.type !== 'siegegun'), W = S([39, 57]), guns = g.ents.filter((e) => e.type === 'siegegun' && !e.dead), live = guns.filter((u) => !(u.nailed > g.time)); if (mode === 'idle') return;
     if (mode === 'out') { for (const u of me) if (free(u)) { const t = nearest(u, foes); if (t) g.cmdAttack([u], t); } return; }

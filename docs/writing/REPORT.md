@@ -1,5 +1,85 @@
 # Report on the writing work
 
+## 25 December 2026: the real places of 25 battles, narrator, picture pages, Hindi
+For Hammira (4 chapters), Rana Sanga (5), Durgavati (3), Chand Bibi (2), Lachit (4), Bajirao (4) and Marthanda Varma (3). Every chapter in `docs/writing/<legend>.json` now has an `id`; all files of a chapter carry that name.
+
+| What | Where |
+|---|---|
+| Recipe of the land | `tools/geo/places/<id>.json` |
+| The land for the mission | `js/lands/<id>.js` (all 25 pass `node tools/tests/land.mjs <id>`) |
+| What is measured, known and guessed, and the list from which it can be built | `docs/places/<id>.md` and `.jpg` |
+| Picture pages with a description for the artist | `docs/writing/pages/<id>.json` (3 or 4 each) |
+| Narrator, story and truth | `assets/voice/stories/<id>_story.mp3`, `<id>_truth.mp3` (50 recordings) |
+| Names for the narrator | `docs/pronunciation.md` |
+| Hindi | `docs/hindi-legends.md` |
+
+| Legend | Ids |
+|---|---|
+| Hammira | `ranthambore`, `hinduvat`, `stone`, `lastgate` |
+| Rana Sanga | `khatoli`, `dholpur`, `gagron`, `bayana`, `khanwa` |
+| Durgavati | `bazbahadur`, `narrai`, `narrai2` |
+| Chand Bibi | `ahmednagar`, `sonpet` |
+| Lachit | `itakhuli`, `earthwall`, `alaboi`, `saraighat` |
+| Bajirao | `palkhed`, `jaitpur`, `delhi`, `bhopal` |
+| Marthanda Varma | `varkala`, `colachel`, `kayamkulam` |
+
+The narrator's tool reads `docs/writing/<legend>.json` too. Once a chapter is in `js/missions`, the text there counts. **If a text changes, its recording must be made again.**
+
+### For the owner to decide
+1. **Khatoli:** which village of this name was the place is disputed. **Decided by the owner, 25 December 2026: the one by Lakheri**, as the land is made. The one by the Parbati in Kota is just as possible; the text after the battle need not change.
+2. **Colachel:** by Dutch papers the powder that blew up lay in the church. The text after the battle says so. On the map the powder has its own roof, and the church is no target.
+3. **Lachit's name:** the narrator says LAA-sit, as in Assam. In Hindi it is LAA-chit.
+4. **Delhi:** the fight was near Rikabganj, a holy place of the Sikhs. It is named, nothing is built there, and the fight lies beside it.
+5. **Narrai:** one page tells the death of Durgavati in one sentence. The picture shows only the moment before.
+6. **Jaitpur:** in truth Chhatrasal was already free and Bangash was shut in. The game turns this round, and the text says so.
+7. The burning of the women at Ranthambore and Chauragarh is told in one quiet sentence and never shown.
+
+### What we learnt from the places
+- **Colachel:** the fort was of earth, brick and palm trunks. The powder blew up on 9 August 1741, the Dutch signed on 12 August. **Kollam** fell in 1747, not 1746. The dates in `docs/campaigns.md` are still the old ones.
+- **Palkhed** is the village by Vaijapur, not the one with the dam near Nashik. The ground is low and open, not hilly.
+- **Delhi 1737:** Bajirao came on 28 or 29 March, the fight was on the 30th (old calendar).
+- **Bhopal:** the Lower Lake was made about 1794. In 1737 a stream ran there.
+- **Ahmednagar:** the city had no wall in 1596.
+- **Narrai:** one gap, south of Barha, fits the Akbarnama and Sleeman's twelve miles. The valley is more open than Abul Fazl says; a mission that wants one door must guard the way round in the west and the saddle in the east.
+
+### What is guessed
+- Not known at all: the places of `hinduvat` and `bazbahadur`; we chose fitting passes nearby and say so. Disputed: `khatoli`, `sonpet`, `alaboi`.
+- In every battle nearly all camps, batteries, fords and roads; the outline of the forts at Itakhuli, Singorgarh, Colachel and Varkala; the lines of Kollam; the wall of Bhopal; the bastion of the breach at Ahmednagar; the course of the Yamuna in 1737 between the known points.
+- Bigger than in truth, so that it can be played: the forts of Gagron, Jaitpur and Colachel. Squeezed: 26 km between Kollam and Kayamkulam to 13 tiles.
+
+### For whoever builds the missions
+- `lastgate`: the way of the ramp is open ground in the land file. Close it until the bags lie there.
+- `saraighat`: the river is open from the left edge to a "bridge of boats" at the right edge. It is a ford in the land file, because the test wants the two banks joined.
+- `earthwall`: the way round the ridge in the north is shut.
+- The three lands by the sea have the sea at the bottom of the screen. The painter's water flows as the rivers do; look at the sea once in the game.
+- Palkhed has east at the top of the screen, Delhi has north at the upper left.
+
+### Not done, not sure
+- No speaker of Hindi, Marathi, Assamese or Malayalam has checked the names or the Hindi.
+- Many old pictures named for clothing and boats were known only from descriptions; each page says so. Before Blender work the artist should look at them, above all Ahom boats and Maratha riders.
+- The building dates of the temples Umananda, Doul Govinda, Rudreswar and Aswakranta are not checked.
+- Some pages of Wikipedia were closed to us for too many requests; what was seen only in a search result is marked **(x)** in the place files.
+
+### The narrator: words to listen to
+50 recordings, all at the same loudness (four measured: −18.5 LUFS). A speech recogniser heard each one and was compared with the text. English words came through almost everywhere. It does not know Indian names, so a misheard name proves little; but nobody has listened with human ears yet. Please listen to these first:
+
+| Word | Recordings | Heard as |
+|---|---|---|
+| Lachit | the four of Lachit | “lasset”, “loss it”: said LAA-sit on purpose, see above |
+| Jhain | `ranthambore`, `stone` | “chain”, “jharnin” |
+| Ulugh Khan, Alauddin | `hinduvat`, `stone`, `lastgate` | “uluk”, “aloudin” |
+| Kollam, Kayamkulam | `kayamkulam`, `varkala` | “colum”, “chaimkulam” |
+| Achyuta Variyar | `kayamkulam` | “atuta barier” |
+| Colachel, De Lannoy, Rijtel | `colachel` | “colochul”, “l’anoi”, “rital” |
+| Singorgarh, Chauragarh, Garha | `bazbahadur`, `narrai2` | “sengorgar”, “choraga”, “gurha” |
+| Khanwa, Bayana, Khatoli | Rana Sanga | “kanva”, “bheana”, “kartoli” |
+| Ahmadnagar, Chand Bibi | `ahmednagar`, `sonpet` | “ahmaudniger”, “charmed beebe” |
+| Palkhed, Badshahpur, Rikabganj | `palkhed`, `delhi` | “palcade”, “bajjapur”, “khabganj” |
+| Atan Burhagohain, Madanavati | `alaboi` | “arthan buragohai”, “modernavity” |
+| lamed | `khatoli_truth` | “named” |
+| tore | `sonpet_truth` | “draw” |
+| store | `varkala_truth` | “star” |
+
 ## What is done
 | File | Content |
 |---|---|
@@ -44,7 +124,7 @@ Heroes who are already in `names.md` (such as Ashoka or Prithviraj) have one pag
 ## The weakest points
 - Umberkhind (Shivaji 7), Shiva Kashid (Shivaji 4), and the taking of Panhala in 1673, which rests on one historian.
 - The dates of the kings of Age 1, which all hang on the disputed date of the Buddha.
-- Velu Nachiyar and Colachel's powder barrel: popular pages or Wikipedia only.
+- Velu Nachiyar: popular pages or Wikipedia only. (Colachel's powder is now confirmed by Dutch papers.)
 - Fights that we had to imagine are named as invented in `truth` or `unsure`, such as the last battle of Kayamkulam.
 
 # Details, part by part

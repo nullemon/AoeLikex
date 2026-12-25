@@ -190,6 +190,7 @@ const app = {
         case 'full':
           if (ev.owner === 0 && g.time - (this.toldFull ?? -99) > 40) { this.toldFull = g.time; this.ui.toast(g.players[0].popCap >= POP_CAP ? `You have ${POP_CAP} people, as many as there can be` : 'No room for more people. Build houses.', '', 6000); }
           break;
+        case 'noroom': if (ev.owner === 0) this.ui.toast('No more room inside'); break;
         case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('alarm'); break;
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;

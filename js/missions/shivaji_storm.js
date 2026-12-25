@@ -10,6 +10,7 @@ const M = hill.marks, FORT = tiles(M.Fort), GATE = tiles([39, 54]), TENTS = tile
 const SMALL = { x0: O + 48, y0: O + 19, x1: O + 57, y1: O + 27 }, HEART = { x: O + 53, y: O + 23.5 };
 const FIRST = [[50, 10.5], [53, 9.5], [56, 10.5]], THEN = [[35, 45], [41, 44], [46, 46]], NEAR = [[33, 54], [42, 54], [43, 56]]; // where the guns stand before the small fort and before the great one; the pieces of wall they aim at then
 const DUMB = 110, NAILING = 4, DAZED = 15; // seconds for which a nailed gun is silent; that it takes to nail one; and for which the guards run about after the great sortie
+const least = (g) => Math.ceil(g.task.n / (g.difficulty === 'easy' ? 4 : 5)); // so many must be left to hold the wall
 const day = (g) => Math.min(DAYS, 1 + Math.floor(g.time / END * DAYS));
 
 export const purandar1665 = {
@@ -75,10 +76,12 @@ export const purandar1665 = {
     const riders = foes.filter((u) => u.ride); if (out.length) hunt(g, riders, B && out.includes(B) ? B : out[0], 14); else for (const u of riders) { if (far(u, SADDLE) < 5) leave(g, u); else go(g, [u], SADDLE); }
     if (!dazed) { const K = foes.find((u) => u.type === 'dilerkhan'); if (K && B && far(K, B) < 11 && out.includes(B)) hunt(g, [K], B, 12); }
 
+    for (const K of mine(g, 1, 'dilerkhan')) if (K.fled) { if (!K.gone) { K.gone = 1; say(g, 'Diler Khan is hit, and his men lead him away.'); } if (far(K, SADDLE) < 4) leave(g, K); else go(g, [K], SADDLE); }
+
     // the storms
     if (g.time > T.next && g.time < END - 28) {
       const gaps = Math.max(0, T.wall - g.ents.filter((e) => e.type === 'wall' && !e.dead && e.owner === 0 && e.y > O + 50).length); // the more of the wall lies in the ditch, the more men can come at once
-      const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.4 : 5) + gaps * (g.difficulty === 'hard' ? 1.3 : 1.6), at = T.small ? tiles([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58);
+      const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.4 : 5) + gaps * ({ easy: 2.5, hard: 1.3 }[g.difficulty] || 1.6), at = T.small ? tiles([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58);
       if (help) { T.help = 1; say(g, 'Shivaji’s riders tried to reach us in the night. They were beaten off, but the besiegers have been in the saddle until morning. Nobody storms the wall today.'); }
       else {
         T.wave++; for (const [type, share] of [['swordsman', 0.6], ['spearman', 0.2], ['matchlockman', 0.2]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
@@ -93,7 +96,7 @@ export const purandar1665 = {
 
     if (!B && !T.alone) { T.alone = g.time; say(g, 'Murar Baji has fallen. Nobody opens the gate. The garrison fights on without him.', true); }
     const theirs = near(g, 1, FORT, 5).length > 2 && !near(g, 0, FORT, 7).length; T.lost = theirs ? T.lost + dt : 0; mend(g);
-    if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < T.n / 5) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; }
+    if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < least(g)) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; }
   },
 
   acts(g) { const T = g.task, B = mine(g, 0, 'murarbaji')[0]; return !T.sortie && T.set && B && near(g, 0, B, 7).length >= 13 ? [{ key: 'sortie', label: 'The great sortie' }] : []; },
@@ -108,7 +111,7 @@ export const purandar1665 = {
     if (T.small) out.push('Vajragad stands: hold it as long as you can'); else out.push(T.set ? (dumb.length ? `${dumb.length} of 3 guns nailed up. They speak again in ${clock(Math.max(0, Math.min(...dumb.map((u) => u.nailed)) - g.time))}` : 'The guns fire at the wall') : 'Vajragad is lost. The guns are on their way');
     const nail = guns.find((u) => u.nail > 0); if (nail) out.push({ text: 'Nailing up the gun', bar: nail.nail / NAILING });
     if (!T.sortie && T.set && B) out.push('The great sortie: once, with 12 men round Murar Baji');
-    out.push(`Your men: ${us}. You need at least ${Math.ceil(T.n / 5)}`, B ? { text: `Murar Baji${health(B)}`, bar: B.hp / B.maxHp } : 'Murar Baji has fallen'); return out;
+    out.push(`Your men: ${us}. You need at least ${least(g)}`, B ? { text: `Murar Baji${health(B)}`, bar: B.hp / B.maxHp } : 'Murar Baji has fallen'); return out;
   },
 
   ending(g) {

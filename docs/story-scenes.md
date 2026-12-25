@@ -83,6 +83,72 @@ Sources: [Battle of Dewair (1582)](https://en.wikipedia.org/wiki/Battle_of_Dewai
 | 3. The garrison goes home | Other posts were given up; thirty-six by one count. | That these men laid down their arms and were let go in peace. The hills are measured from Dewair, looking south-west. |
 | 4. The plough | Most of Mewar was his again before he died in January 1597, but not Mandalgarh and not Chittor. | The village and its people. The hill far off has the measured outline of Chittor, but from this field one could not see it: it is there because the text speaks of it. |
 
+## Gudapura, about 1180
+
+Sources: [Prithviraj Chauhan](https://en.wikipedia.org/wiki/Prithviraj_Chauhan); the land: [places/gudapura.md](places/gudapura.md). Nearly all of it goes back to one poem of his own court.
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. The boy on the throne | King in 1177 as a boy, his mother Karpuradevi ruled for him, ministers advised her. The hill is Taragarh, measured from the town. | The hall, the throne, every face and all clothes. The wall on the hill: when the first one was built is not certain. |
+| 2. The camp | He came with foot soldiers, horsemen, camels and elephants. | Where Gudapura was, and what it looked like. The fort of mud is a guess. |
+| 3. The open gate | Nagarjuna's wife, his mother and followers were taken. | How they walked out, hand in hand. That the soldiers look down. |
+| 4. The gate of Ajmer | The poem speaks of a garland of heads at the gate. | The picture shows a garland of flowers and no heads. That the boy stood there alone. |
+
+## Mahoba, about 1182
+
+Sources: [Chandelas of Jejakabhukti](https://en.wikipedia.org/wiki/Chandelas_of_Jejakabhukti); the land: [places/mahoba.md](places/mahoba.md).
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. The lake | Lakes with dams of granite steps, older than the war. The hills are measured from the gap above Madan Sagar. | How far the water reached; people and buffaloes. The temple in Madan Sagar is not shown. |
+| 2. The empty village | The country was raided (inscriptions of 1182 at Madanpur). | The village and what lies in it. |
+| 3. The singer | The song of Alha and Udal is still sung in the rains. | This singer, his drum, the tree. |
+| 4. The king on his roof | Paramardi stayed king for years after Prithviraj was dead. | The house. He looks to the north-west, measured from the ridge. |
+
+## Tarain, 1191
+
+Sources: [First Battle of Tarain](https://en.wikipedia.org/wiki/First_Battle_of_Tarain); the land: [places/tarain.md](places/tarain.md).
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. He turns round | Muizz ad-Din was about to leave when he heard that Prithviraj was coming. A flat plain (measured). | The morning, the scout, his armour. The fort of brick is a guess. |
+| 2. The javelin | Minhaj: his lance broke two teeth of Govind Rai, who sat on an elephant; a javelin went into his arm. | Faces, dust, the lines behind them. |
+| 3. Two on one horse | A young soldier saved him. That he **jumped up behind him** and held him is in a translation on [ibiblio](https://ibiblio.org/britishraj/Jackson5/chapter03.html). **We read this only as a search extract; the page itself could not be opened.** | The light, the riders around them. |
+| 4. Before the fort | The siege lasted thirteen months. | Camp, fire, the shape of the fort. |
+
+## Tarain, 1192
+
+Sources: [Second Battle of Tarain](https://en.wikipedia.org/wiki/Second_Battle_of_Tarain), [Prithviraj Chauhan](https://en.wikipedia.org/wiki/Prithviraj_Chauhan); the coins: [Numista](https://en.numista.com/371218) (search extract); the land: [places/tarain.md](places/tarain.md).
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. Fires, and nobody there | One writer, Aufi: the fires were left burning in the camp. | The tents, the pot, the mats. |
+| 2. The archers | Four bodies of mounted archers who shot and turned away; they came before sunrise. | That they shoot backwards over the horse is how such riders fought; no source we read says it of this day. |
+| 3. The elephant | Prithviraj got down from his elephant and fled on a horse. | The things on the ground. No fallen people are shown. |
+| 4. The coin | Small coins of Delhi with the name of Muhammad bin Sam on one side and of Prithviraja on the other: a bull on one, a horseman on the other. | The coin is drawn many times too large (related ones measure about 15 mm) and its letters are left out. Street, stalls and wall are ours. |
+
+## The Hydaspes, 326 BCE
+
+Sources: [Battle of the Hydaspes](https://en.wikipedia.org/wiki/Battle_of_the_Hydaspes), [Porus](https://en.wikipedia.org/wiki/Porus); the land, and why the place is disputed: [places/hydaspes.md](places/hydaspes.md). **(x)** = remembered from Arrian (book 5) and Curtius (book 8); their texts could not be opened, so check before relying on it.
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. Fires on both banks | Fires, camps, elephants on the far bank. The land there is flat (measured). | Tent and clothes. The elephants are drawn larger than they could be seen. |
+| 2. The storm | A night of thunder, a wooded island, chariots that stuck in the mud. The hills are measured from the south bank, looking north-west. | The chariot is the one of our game, with two horses and two men; a Roman writer gives them four horses and six men (x). They crossed on boats and floats and waded the last arm of the river (x); we show only the wading. |
+| 3. Porus stays | He fought on from his elephant until he was wounded. | The ring of spears stands for his being alone. |
+| 4. The bowl of water | A friend was sent, Porus was thirsty and drank. The friend's name, Meroes, and the wound in the right shoulder (x). | The stone, the bowl, that Alexander was in sight. |
+
+## Kalinga, about 261 BCE
+
+Sources: [Kalinga War](https://en.wikipedia.org/wiki/Kalinga_War), [Dhauli](https://en.wikipedia.org/wiki/Dhauli), [Sisupalgarh](https://en.wikipedia.org/wiki/Sisupalgarh); the land: [places/kalinga.md](places/kalinga.md).
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. The river and the city | A walled city with two gates in each side; flat land; the Daya. | That it stood there in 261 is disputed. The wall, its towers of wood and the roofs of thatch are our reading. |
+| 2. The empty field | Nothing is told of the battle itself. | Everything. No fallen people are shown. |
+| 3. The mason | The words were cut in stone, with his remorse, in other parts of the empire. | That Ashoka stood by. The signs only recall the script of the time (Brahmi): **they are no words and cannot be read**. |
+| 4. The elephant of Dhauli | The front of the rock is shaped as an elephant. That the inscription is below it (x). | Its shape is simplified after the elephant of the game; the huts are ours. |
+
 ## How to add a story
 1. Texts: `writing/endings/<chapter>.json` → `python3 tools/story/take.py` copies them into `assets/story/` and renews `index.json`. A story before a chapter is called `before_<chapter>`.
 2. Pictures: scenes in `tools/blender/story_<chapter>.py`; `story_box.py <out> <scene> carve` shows the drawing at once, without Blender. A page whose scene is missing keeps the scene before it.

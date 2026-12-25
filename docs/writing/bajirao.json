@@ -1,9 +1,10 @@
 [
  {
+  "id": "palkhed",
   "nr": 1,
   "title": "Palkhed",
   "when": "The Deccan, autumn of 1727 to February 1728",
-  "story": "You are <b>Bajirao</b>, Peshwa of the Marathas, twenty-seven years old. The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there. You will not go to him. You will go to the places that he loves. Your men have no guns and no wagons, only horses, spears and a little grain in a bag. When he hears where you are, he will come running, and guns do not run. Near Palkhed lies dry, hilly land. Bring him there.",
+  "story": "You are <b>Bajirao</b>, Peshwa of the Marathas, twenty-seven years old. The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there. You will not go to him. You will go to the places that he loves. Your men have no guns and no wagons, only horses, spears and a little grain in a bag. When he hears where you are, he will come running, and guns do not run. Near Palkhed lies dry, broken land. Bring him there.",
   "hint": "Lead the Nizam from place to place until his guns are left behind, then shut him in at Palkhed.",
   "goals": [
    "Draw the Nizam away from Pune",
@@ -26,15 +27,20 @@
    "https://en.wikipedia.org/wiki/Bajirao_I",
    "https://en.wikipedia.org/wiki/Battle_of_Palkhed",
    "https://archive.org/download/in.ernet.dli.2015.32142/2015.32142.New-History-Of-The-Marathas-Vol2_djvu.txt",
+   "https://archive.org/details/in.ernet.dli.2015.282586",
    "https://www.theweek.in/news/defence/2026/03/28/february-28-1728-the-battle-of-manoeuvre-the-battle-of-palkhed.amp.html"
   ],
   "unsure": [
    "The day is given as 25 February 1728 in some books and 28 February in others; some mean the day of the ring by the first and the day of giving in by the second.",
    "How many men each side had is only known from modern books that do not agree.",
-   "The one stream near Palkhed is named in one modern account only."
+   "The stream: one modern account calls it Shiv Nala and puts it north of the camp; the map shows the river Shivna five to seven kilometres east of Palkhed. We take the two for the same water. Who guarded it is not told: that it was Ranoji Shinde is our choice.",
+   "The place: two villages are called Palkhed. By Sardesai and Dighe the battle was at the one east of Vaijapur, not at the one with the dam near Nashik.",
+   "Sardesai calls the place hilly; the measured ground near the village is low and rolling, cut by stream beds.",
+   "How much was fought: Dighe speaks of a fight on 25 February that decided nothing, Sardesai only of the ring."
   ]
  },
  {
+  "id": "jaitpur",
   "nr": 2,
   "title": "The Ring Around the Ring",
   "when": "Jaitpur in Bundelkhand, March to May 1729",
@@ -62,15 +68,18 @@
    "https://en.wikipedia.org/wiki/Chhatrasal",
    "https://en.wikipedia.org/wiki/Mastani",
    "https://archive.org/download/latermughals02irviuoft/latermughals02irviuoft_djvu.txt",
-   "https://archive.org/download/in.ernet.dli.2015.32142/2015.32142.New-History-Of-The-Marathas-Vol2_djvu.txt"
+   "https://archive.org/download/in.ernet.dli.2015.32142/2015.32142.New-History-Of-The-Marathas-Vol2_djvu.txt",
+   "https://archive.org/details/in.ernet.dli.2015.263104"
   ],
   "unsure": [
    "Mastani: Wikipedia calls her Chhatrasal’s daughter, but the historian Sardesai says that where she came from is obscure.",
    "Sardesai says that Chhatrasal was wounded and captured when Jaitpur fell in December 1728 and later escaped; how he got away is not told.",
-   "The sources differ on when the lands were given: in 1729, or by a last will before Chhatrasal died in December 1731."
+   "The sources differ on when the lands were given: in 1729, or by a last will before Chhatrasal died in December 1731.",
+   "How much of the fort by the lake stood in 1729 is not known; the district book gives it to Chhatrasal’s son, who ruled there from 1731."
   ]
  },
  {
+  "id": "delhi",
   "nr": 3,
   "title": "Before Delhi",
   "when": "Delhi, end of March 1737",
@@ -92,20 +101,24 @@
   ],
   "won": "The court has seen you, and the city stands unhurt. Nobody will say again that Bajirao ran away.",
   "lost": "The great prize has cost you too much. Stay outside the gate, and leave sooner.",
-  "truth": "<b>What happened in 1737:</b> Bajirao covered a ten days’ road in two and camped outside Delhi. First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too. Next Mir Hasan Khan came out with some thousands of riders and was beaten. Bajirao wrote to his brother that he had thought of burning the suburbs, but gave up the idea. He did not enter the city. He slipped away after a clash at Badshahpur. But all had seen how weak the empire was. Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people.",
+  "truth": "<b>What happened in 1737:</b> Bajirao covered a ten days’ road in two and camped outside Delhi. First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too. Next Mir Hasan Khan came out with some thousands of riders and was beaten near Rikabganj. Bajirao wrote that he had thought of burning the suburbs, but gave up the idea. He did not enter the city. He slipped away after a clash at Badshahpur. But all had seen how weak the empire was. Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people.",
   "sources": [
    "https://en.wikipedia.org/wiki/Bajirao_I",
    "https://en.wikipedia.org/wiki/Battle_of_Delhi_(1737)",
    "https://archive.org/download/latermughals02irviuoft/latermughals02irviuoft_djvu.txt",
-   "https://archive.org/download/in.ernet.dli.2015.32142/2015.32142.New-History-Of-The-Marathas-Vol2_djvu.txt"
+   "https://archive.org/download/in.ernet.dli.2015.32142/2015.32142.New-History-Of-The-Marathas-Vol2_djvu.txt",
+   "https://archive.org/details/in.ernet.dli.2015.282586"
   ],
   "unsure": [
-   "The date: 28 March 1737 is the usual one, by the old calendar; Bajirao’s letter puts his arrival on that day and the fight about two days later, and by today’s calendar it was about 9 April.",
+   "The date: 28 March 1737 is the usual one, by the old calendar. Bajirao’s letter puts his arrival on 28 March (as Sardesai reads it) or Tuesday 29 March (as Dighe does), and the fight on the 30th; by today’s calendar that was about 10 April.",
    "Who had the better of the clash at Badshahpur is told differently: a small Maratha success, a draw, or a Mughal victory.",
-   "That the feast was held because of the false report of victory stands in some books; others mention only the feast."
+   "That the feast was held because of the false report of victory stands in some books; others mention only the feast.",
+   "The Jhil tank, where Bajirao wished to camp: Irvine thinks of Talkatora, but the letter puts it 16 kos away.",
+   "How many came out: 8,000 by Bajirao’s letter, about 2,000 riders in the charge by Irvine."
   ]
  },
  {
+  "id": "bhopal",
   "nr": 4,
   "title": "Bhopal",
   "when": "Bhopal, December 1737 to January 1738",
@@ -132,13 +145,15 @@
    "https://en.wikipedia.org/wiki/Bajirao_I",
    "https://en.wikipedia.org/wiki/Battle_of_Bhopal",
    "https://archive.org/download/latermughals02irviuoft/latermughals02irviuoft_djvu.txt",
-   "https://archive.org/download/in.ernet.dli.2015.32142/2015.32142.New-History-Of-The-Marathas-Vol2_djvu.txt"
+   "https://archive.org/download/in.ernet.dli.2015.32142/2015.32142.New-History-Of-The-Marathas-Vol2_djvu.txt",
+   "https://archive.org/details/in.ernet.dli.2015.47995"
   ],
   "unsure": [
    "The date of the peace is 7 January 1738 by the old calendar in most books; Irvine gives 16 January by the new one.",
    "That the water or the supplies were poisoned stands on Wikipedia only.",
    "The size of the armies: 30,000 men under the Nizam in most books, 50,000 in one of Bajirao’s letters, and more in modern lists.",
-   "That there were guns on every side of the slow march is our picture; the sources speak only of a retreat under the cover of guns."
+   "That there were guns on every side of the slow march is our picture; the sources speak only of a retreat under the cover of guns.",
+   "Bhopal had only one lake then. The lower lake was made by a dam about 1794; in 1737 a stream ran there."
   ]
  }
 ]
