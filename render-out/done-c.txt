@@ -382,3 +382,4 @@ CAST=/tmp/gate25b_2 W=640 SAMPLES=8 python3 tools/blender/opening_gate.py draw r
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees babul_1
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 8-11
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 32-35
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 56-59
