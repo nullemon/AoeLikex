@@ -156,19 +156,19 @@
   "key": "ad4f6473db4a"
  },
  "bazbahadur_story": {
-  "s": 40.6,
+  "s": 37.6,
   "at": [
    0.04,
-   6.35,
-   16.67,
-   20.24,
-   26.53,
-   29.88,
-   33.89,
-   36.74
+   6.18,
+   14.76,
+   18.21,
+   24.0,
+   27.47,
+   31.23,
+   34.23
   ],
   "say": [
-   "You are Durgavati, born a Chandel princess and now the Rani of Garha.",
+   "You are Rani Durgavati, born a Chandel princess and now the Rani of Garha.",
    "Your husband is dead and your son is still young, so you rule for him over forests, hills and thousands of villages.",
    "Many of them are Gond villages.",
    "Baz Bahadur, the new Sultan of Malwa, thinks that this will be easy.",
@@ -177,27 +177,27 @@
    "They will come if they see you.",
    "Ride to them, and bring them to the pass in time."
   ],
-  "key": "debbd7d306db"
+  "key": "53a9c1e636be"
  },
  "bazbahadur_truth": {
-  "s": 58.32,
+  "s": 54.87,
   "at": [
    0.04,
-   5.44,
-   9.06,
-   12.7,
-   20.01,
-   23.38,
-   28.36,
-   35.21,
-   38.82,
-   43.19,
-   48.1,
-   54.83
+   4.78,
+   8.61,
+   12.08,
+   18.83,
+   22.03,
+   26.76,
+   33.3,
+   36.97,
+   41.0,
+   45.47,
+   51.83
   ],
   "say": [
    "What happened between fifteen fifty-five and fifteen sixty.",
-   "Durgavati beat Baz Bahadur.",
+   "Rani Durgavati beat Baz Bahadur.",
    "The historian Ferishta tells how.",
    "Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush.",
    "The Sultan escaped alone.",
@@ -209,7 +209,7 @@
    "In fifteen sixty-one Akbar's army first drove Baz Bahadur out of Malwa.",
    "After that the Mughal empire was her neighbour."
   ],
-  "key": "221b09ef64e7"
+  "key": "242cb6852a59"
  },
  "bhopal_story": {
   "s": 35.51,
@@ -2284,22 +2284,22 @@
   "key": "ca64a2c265c9"
  },
  "narrai2_story": {
-  "s": 36.45,
+  "s": 36.11,
   "at": [
    0.04,
-   5.23,
-   9.71,
-   12.78,
-   15.5,
-   20.18,
-   25.46,
-   28.76,
-   32.82,
-   35.04
+   5.1,
+   9.84,
+   12.87,
+   15.62,
+   20.13,
+   25.18,
+   28.67,
+   32.58,
+   34.8
   ],
   "say": [
    "It is evening, and today's victory is only a few hours old.",
-   "You are Durgavati, and your officers sit around you.",
+   "You are Rani Durgavati, and your officers sit around you.",
    "The men are tired, they say.",
    "Let us wait for the morning.",
    "You know what the morning will bring, for the cannon are close.",
@@ -2309,22 +2309,22 @@
    "You are the Rani.",
    "Decide."
   ],
-  "key": "4ecf2552d588"
+  "key": "7af01f79c676"
  },
  "narrai2_truth": {
-  "s": 52.39,
+  "s": 48.76,
   "at": [
    0.04,
-   3.43,
-   8.06,
-   13.01,
-   18.29,
-   21.19,
-   24.66,
-   28.97,
-   35.36,
-   42.52,
-   48.67
+   3.04,
+   7.6,
+   12.16,
+   17.1,
+   20.29,
+   23.91,
+   27.67,
+   33.5,
+   39.68,
+   45.46
   ],
   "say": [
    "What happened on the second day.",
@@ -2332,32 +2332,32 @@
    "Three times her son Bir Narayan drove the enemy back.",
    "Then he was wounded and led away, and many went with him.",
    "About three hundred men stayed.",
-   "Two arrows struck Durgavati.",
+   "Two arrows struck Rani Durgavati.",
    "Her faithful Adhar wanted to carry her away.",
    "She refused, and died by her own dagger rather than be captured.",
    "Two months later her son fell at Chauragarh, where the women died by fire.",
    "Asaf Khan hid most of the treasure from Akbar, who later made him give it up.",
    "A smaller Garha went back to her husband's family."
   ],
-  "key": "c31982fc325d"
+  "key": "adbdeb4e7ecc"
  },
  "narrai_story": {
-  "s": 43.51,
+  "s": 42.09,
   "at": [
    0.04,
-   2.42,
-   8.58,
-   12.35,
-   16.49,
-   21.95,
-   25.35,
-   32.1,
-   35.83,
-   39.2,
-   41.69
+   2.99,
+   8.97,
+   12.73,
+   16.48,
+   21.52,
+   25.11,
+   31.49,
+   35.02,
+   38.24,
+   40.71
   ],
   "say": [
-   "You are Durgavati.",
+   "You are Rani Durgavati.",
    "Asaf Khan, one of Akbar's governors, has come with ten thousand horsemen.",
    "At first you had only five hundred men.",
    "Your minister Adhar advised you to wait.",
@@ -2369,25 +2369,25 @@
    "Today he has none.",
    "Use today."
   ],
-  "key": "0d1638d7b99f"
+  "key": "17f4773c0589"
  },
  "narrai_truth": {
-  "s": 47.63,
+  "s": 44.94,
   "at": [
    0.04,
-   4.05,
-   6.5,
-   11.76,
-   17.05,
-   22.36,
-   29.53,
-   33.97,
-   39.64,
-   43.75
+   3.49,
+   6.36,
+   11.54,
+   16.4,
+   21.6,
+   28.14,
+   32.04,
+   37.78,
+   41.8
   ],
   "say": [
    "What happened at Narrai on the first day.",
-   "Durgavati won.",
+   "Rani Durgavati won.",
    "Abul Fazl, court writer on the other side, tells it like this.",
    "She rode her elephant in armour and told her men not to hurry.",
    "Let the enemy come into the gorge, she said, then we fall on them.",
@@ -2397,7 +2397,7 @@
    "None of her officers agreed, and she gave way.",
    "The writer had no reason to make her look wise."
   ],
-  "key": "393f38c729b1"
+  "key": "bbcfe87dca57"
  },
  "palkhed_story": {
   "s": 38.52,
