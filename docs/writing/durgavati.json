@@ -21,16 +21,19 @@
   ],
   "won": "The pass is still yours, and the army of Malwa is gone. In the villages they will tell this story for a long time.",
   "lost": "The pass is open, and the riders of Malwa are in the valley. You came too late, or with too few.",
-  "truth": "<b>What happened between 1555 and 1560:</b> Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush. It was surrounded, and the Sultan escaped alone to his capital. Afterwards, says Ferishta, he wanted only music. Abul Fazl, court writer of the emperor Akbar, adds that she always won against him. We do not know the exact year or place. The village visits and the three attacks are our invention. In 1561 Akbar’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.",
+  "truth": "<b>What happened between 1555 and 1560:</b> Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush. The Sultan escaped alone. Most of the prisoners, Ferishta says, were killed. Abul Fazl, court writer of the emperor Akbar, adds that she always won against him. We do not know the exact year or place. We chose the pass below her fort of Singorgarh. The village visits and the three attacks are our invention. In 1561 Akbar’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.533858/2015.533858.history-of_djvu.txt",
    "https://archive.org/download/in.ernet.dli.2015.82733/2015.82733.Akbar-Nama-Vol-Ii_djvu.txt",
    "https://en.wikipedia.org/wiki/Rani_Durgavati",
-   "https://en.wikipedia.org/wiki/Baz_Bahadur"
+   "https://en.wikipedia.org/wiki/Baz_Bahadur",
+   "https://zenodo.org/records/1476940/files/ASI%209.pdf",
+   "https://archive.org/download/biostor-280267/biostor-280267_djvu.txt"
   ],
   "unsure": [
    "Ferishta gives no date for the battle and calls Durgavati’s late husband by a different name than Abul Fazl does, so he did not know everything about Garha exactly.",
-   "That Ferishta’s pass was held by an army she had gathered in person is not told anywhere."
+   "That Ferishta’s pass was held by an army she had gathered in person is not told anywhere.",
+   "No source names the pass. Singorgarh was chosen because Cunningham writes that the fort commands the Jabera pass on the road between Jabalpur, Damoh and Saugor, and because her husband had his seat there."
   ]
  },
  {
@@ -54,17 +57,20 @@
    "They are turning. After them, out of the gorge!"
   ],
   "won": "The valley is empty, and the enemy is outside it again. The cannon are still on the road, and the evening is yours.",
-  "lost": "The horsemen hold the valley, and now the cannon are coming too. There is no other way out of Narrai.",
+  "lost": "The horsemen hold the valley, and now the cannon are coming too. The way out is closed.",
   "truth": "<b>What happened at Narrai on the first day:</b> Durgavati won. Abul Fazl, court writer on the other side, tells it like this. She rode her elephant in armour and told her men not to hurry. Let the enemy come into the gorge, she said, then we fall on them. About 300 Mughal soldiers died, and she chased the rest out of the valley. That evening she wanted to attack their camp by night. In the morning, she said, Asaf Khan would close the pass with his cannon. None of her officers agreed, and she gave way. The writer had no reason to make her look wise.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.82733/2015.82733.Akbar-Nama-Vol-Ii_djvu.txt",
    "https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/durgawati-d-1564",
    "https://en.wikipedia.org/wiki/Rani_Durgavati",
-   "https://en.wikipedia.org/wiki/Garha_Kingdom"
+   "https://en.wikipedia.org/wiki/Garha_Kingdom",
+   "https://archive.org/download/biostor-280267/biostor-280267_djvu.txt"
   ],
   "unsure": [
    "Abul Fazl gives Asaf Khan 10,000 horsemen and many foot soldiers; some later books say 50,000 men.",
-   "Nobody says when exactly the cannon set out or how far behind they were."
+   "Nobody says when exactly the cannon set out or how far behind they were.",
+   "Abul Fazl speaks of one narrow way in. On the measured land the gap between two hills by Barha fits this, but there is also a low saddle farther east and a long way round in the west.",
+   "Sleeman tells of an earlier defeat near Singorgarh. Abul Fazl does not know of it."
   ]
  },
  {
@@ -95,11 +101,16 @@
    "https://en.wikipedia.org/wiki/Rani_Durgavati",
    "https://en.wikipedia.org/wiki/Garha_Kingdom",
    "https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/durgawati-d-1564",
-   "https://collections.vam.ac.uk/item/O9723/rani-durgavati-painting-kesav"
+   "https://collections.vam.ac.uk/item/O9723/rani-durgavati-painting-kesav",
+   "https://archive.org/download/biostor-280267/biostor-280267_djvu.txt",
+   "https://zenodo.org/records/1476940/files/ASI%209.pdf"
   ],
   "unsure": [
    "Nearly everything about this day comes from Abul Fazl, who was not there and wrote for the emperor.",
-   "The number of men left with her is hard to read in our copy of the old translation; a second source has 300."
+   "Abul Fazl says that not more than 300 men stayed with her. Whether the Adhar who sat before her on the elephant was the same man as her minister Adhar is not said.",
+   "Abul Fazl has the first arrow in the right temple; Ferishta and Sleeman say the eye.",
+   "Sleeman heard that the river behind her rose suddenly and cut off the way back. Abul Fazl does not mention it.",
+   "The older history Tarikh-i-Alfi gives the year 1560; the Akbarnama and the Tabaqat-i-Akbari give the year we use."
   ]
  }
 ]
