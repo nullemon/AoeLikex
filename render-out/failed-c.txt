@@ -18,3 +18,13 @@ exit 143  mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 pytho
   m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; t = N.new('ShaderNodeTexImage'); t.image = im; t.extension = 'EXTEND'; p = next(k for k in N if k.type == 'BSDF_PRINCIPLED'); L.new(t.outputs[0], p.inputs['Base Color']); wood_nodes(m, wear, .8, .50)
 11:11.275  render           | Saved: '/home/user/AoeLikex/render-out/story6/chittor_3/raw_sky.png'
 12:13.442  render           | Saved: '/home/user/AoeLikex/render-out/story6/chittor_3/raw_back.png'
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:24-35/192 python3 tools/blender/credits.py render-out/start2 steps
+scrub 7315
+houses 748
+town 822638 faces
+Killed
+exit 137  CAST=/tmp/gatecast_08 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 48-53
+14:28.299  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0051.png.part.png'
+picture 51 203.1 s peak GB 6.29
+17:38.136  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0052.png.part.png'
+picture 52 189.8 s peak GB 6.34
