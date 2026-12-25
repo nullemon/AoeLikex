@@ -3,3 +3,8 @@ picture 18 143.6 s
 05:44.166  render           | Saved: '/home/user/AoeLikex/render-out/introfilm13/horses/0019.png.part.png'
 picture 19 172.5 s
 Terminated
+exit 137  CAST=/tmp/gatecast_00 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 0-5
+picture 2 117.7 s peak GB 6.26
+09:37.132  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0003.png.part.png'
+picture 3 155.5 s peak GB 6.26
+Killed
