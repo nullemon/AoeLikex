@@ -682,3 +682,92 @@ For whoever may change `js/`. Nothing here is in the game yet.
 - line 117 (too long)
   - old: The barrier is broken, and the column pours out into the open land. Down there it is what it was before: a great army.
   - new: The barrier is broken, and they reach the open land. There they are a great army again.
+
+## 2. The names on the buttons
+From `js/data.js` and `js/improve.js`. Names that are not listed are clear and can stay.
+
+### Names
+| Now | Better | Why |
+|---|---|---|
+| Patti Spearman | Spearman | Nobody knows the word. It can stand in the text: “Patti is the old Indian word for a foot soldier.” |
+| Longbowman, Archery Yard “trains longbowmen” | Archer | The word makes one think of England. The desc already says that the bow is as tall as the man. |
+| Royal Guardsman (age 2) and Chola Guard (age 3) | Royal Guard and Chola Spearman | Two guards in one building, and they do different work: one is strong in close combat, the other is best against horses and elephants. The text on the Nagar Age says only “the Guardsman”: use one name. |
+| War Elephant and Tower Elephant | War Elephant and Elephant Archers | “Tower” sounds as if it attacks towers, and there is a Watchtower too. The archers are what is new. |
+| Matchlock Man | Musketeer, or keep it | If it stays, the text must say what a matchlock is; see below. |
+| Armoured Savar | Armoured Horseman | “Savar” only means rider. It can stand in the text. |
+| Elephant Stockade | Elephant Yard | “Stockade” is a hard word, and in the battles it means a wooden wall around a fort. Goes well with Archery Yard. |
+| Rampart | Wall | Every message in the battles says “wall”. |
+| Farm, “Rice field”, and “Fields give 15% more” | Rice Field | Three names for one thing. The name should be the word that the improvement uses. |
+| Better Gun Carriages | Stronger Cannon Wheels | “Carriage” is a coach to a child. The button beside it says Cannon, so say Cannon here too. |
+| Supply Cart and Grain Cart | Enemy Grain Cart and Grain Cart | Both carry grain; one is theirs and one is yours. They never stand in the same battle, so this is not urgent. |
+| Litter | Palanquin | As agreed. The key `litter` can stay. |
+| Muizz ad-Din of Ghor, in the battle of Naiki Devi | Muhammad of Ghor | It is the same man, but every text of that battle calls him Muhammad of Ghor. The button there should say so too, for instance with a name given in `naiki.js`. |
+| Gram, Nagar, Kila, Shahi Age | Keep the names | They are good, but a player should learn once what they mean: village, city, fort, royal. See the texts below. |
+| Covered Trench | Keep | Clear with the new text below. |
+
+If a name changes, look for it in the battles, in the texts of the ages and in `docs/hindi.md` too.
+
+### Descriptions
+Same facts, fewer hard words, at most 110 letters. Words that were too hard: van, infantry, parapet, forked rest, mail, plate, stockade, garrison, bearers, struck (of a tent). “Van” is the worst: today it is a car.
+
+| Key | New text |
+|---|---|
+| spearman | Cheap foot soldier. Strong against horses, chariots and elephants. Weak against swords and arrows. |
+| archer | Shoots far with a bamboo bow as tall as he is. Weak when the enemy is close. |
+| chariot | An archer in a chariot with two horses. Fast, and shoots from far away. |
+| elephant | Tramples foot soldiers and breaks walls. Slow and costs a lot. |
+| guardsman | The empire’s best foot soldier, with armour, a broad sword and a shield nearly as tall as he is. |
+| warelephant | Archers shoot from its back. Hard to stop. Keep foot soldiers in front of it. |
+| rajput | Heavy rider with a straight sword. Beats archers and swordsmen. Keep him away from spears. |
+| matchlockman | Banduqchi: a soldier with a long gun, lit by a glowing cord. Hits very hard, loads very slowly. |
+| savar | Man and horse wear armour. Arrows hardly hurt him, and he is good against guns. |
+| cannon | Breaks walls and groups of soldiers from far away. Oxen pull it. Helpless when the enemy is close. |
+| phalangite | Macedonian foot soldier with a very long pike. Strong from the front, slow, and weak against arrows. |
+| prithviraj | You, king of the Chauhans, with your bow. If you fall, the battle is lost. Rest, and your wounds heal slowly. |
+| govindrai | Leads the front of your army from the back of his elephant. |
+| kadambavasa | Your first minister. He led the armies while you were a boy, and the foot soldiers trust him. |
+| samudragupta | You. Your father chose you as king. If you fall, all is lost. Rest, and your wounds heal slowly. |
+| naiki | You, with your son, the king, beside you. Whoever sees him fights better. If you must flee, all is lost. |
+| bijapurhorse | Heavy rider of the Sultan. Very strong on open ground, weak in the forest. |
+| murarbaji | Murar Baji Deshpande, commander of Purandar. If he falls, the fort fights on, but it can no longer attack. |
+| netaji | Leader of your riders, and the fastest rider of the hills. |
+| kartalabkhan | An Uzbek general of the emperor. He chose this forest path so that nobody would see him. |
+| raibagan | Savitribai of Mahur, the Royal Tigress. She leads her family’s soldiers and warned Kartalab Khan. |
+| dilerkhan | Afghan general of the emperor, and a very good archer. He was the one who wanted to take this fort. |
+| litter | Two men carry a closed chair. Nobody sees who is in it. It is lost if only enemies stand round it. |
+| siegegun | It breaks walls by day. By night its crew sleeps: ride out and nail it up, so that it cannot fire. |
+| stonethrower | Throws heavy stones at gates, far but slowly. It is dry wood: men with torches can burn it. |
+| muhammadshah | A Mongol, a Muslim, and Hammira’s guest. This war is about him, and he will not leave his host. |
+| supplycart | Grain for the enemy’s camp. Beat its guards and ride up to it: the driver runs, and the grain is yours. |
+| town | Royal Hall: the heart of your kingdom. Trains villagers, and they can bring everything here. |
+| storehouse | Villagers bring wood, stone, iron and food here. Build it near trees and stone. |
+| farm | One villager harvests rice here until the field is used up. |
+| barracks | Trains foot soldiers. |
+| elephantpen | Trains war elephants, and later builds cannon. |
+| wall | Choose where it begins and ends. Villagers build it piece by piece. Elephants and swords can break it. |
+| gate_x, gate_y | Opens for your own people. Enemies must break it. You can put it into a wall. |
+| beacon | A big fire that warns everybody far around. Dry wood on a stone platform, ready to be lit. |
+| stoneheap | Big stones above the path. Put one man beside them and roll them down when the bend is full. Works once. |
+| camp | Tents, a fire and grain for the day. It can be packed quickly and put up again somewhere else. |
+| trench_x, trench_y | Under its roof they dig towards the wall, to blow it up with gunpowder. Break its front end by night. |
+| wonder | Keep it standing for eight minutes and you win. Enemy soldiers close to it stop the clock. |
+| Nagar Age (`AGES`) | The age of cities. Brick and stone make all buildings a quarter stronger. New: Royal Guard, Elephant Archers. |
+| Kila Age (`AGES`) | The age of forts. Granite makes all buildings stronger again. New: Rajput Horseman, Chola Spearman. |
+| Shahi Age (`AGES`) | The royal age. Buildings are stronger still. New: Matchlock Man, Armoured Horseman, Bronze Cannon. |
+| carriage (`js/improve.js`) | Strong wheels and a strong frame keep the cannon steady. |
+| wootz (`js/improve.js`) | Swords and spears of wootz, the hard Indian steel that was famous in many countries. |
+| strings (`js/improve.js`) | Well twisted strings, for all soldiers who shoot arrows. |
+
+### Right for its time and place?
+This comes from the notes in `docs/` and from memory. Nothing new was looked up.
+
+- **War Chariot:** nothing in `js/data.js` takes it away in later ages, so it can still be trained beside cannon. Chariots had gone out of use in war long before the Kila Age (from memory). Better: no new chariots from the Kila Age on; those that are there stay.
+- **Longbowman:** the long bamboo bow is right for the early ages; the Greek writers describe it. Only the name sounds English.
+- **Horseman:** `docs/characters.md` says that the early rider has no stirrups, and Stirrups can be bought only in the Kila Age. That fits. Please keep it so when the picture is changed.
+- **Tower Elephant:** Greek writers put archers on Indian elephants. Whether they already stood in a wooden box in Maurya times is not known to us. One more reason for the name “Elephant Archers”.
+- **Wootz Blades:** the steel is old and Indian, the word “wootz” is a later English spelling. Good with the explanation above.
+- **Royal Guard:** big shield and broad sword stand in the Greek reports. The iron helmet and the laced armour are not proved for Maurya times, so the new text says only “armour”.
+- **Great Stupa:** it is holy to Buddhists. It is right that nobody can harm it. The old words “holding the ground around it” sound like a fight over it; the new text says only that enemy soldiers close to it stop the clock.
+- **Kosala against Magadha** in every age: right for the first age only. `TALES` in `js/main.js` still names both for about 1000 and 1600 CE. Two names of those times would be better, or simply “your kingdom” and “your neighbour”.
+- **Muhammad Shah** in the battles of Hammira is a Mongol of about 1300. The Mughal emperor in the coming legend of Bajirao has the same name; say “Emperor Muhammad Shah” there.
+- **Skanda** (general of Prithviraj) and **Skandagupta** (emperor, coming legend) are two people, 700 years apart. No change needed.
