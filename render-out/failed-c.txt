@@ -1,5 +1,0 @@
-exit 143  mkdir -p render-out/story2/box && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story2 haldighati_3 whole
-/home/user/AoeLikex/tools/blender/story_box.py:30: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
-  wd = bpy.data.worlds.new('w'); s.world = wd; wd.use_nodes = True; b = wd.node_tree.nodes['Background']; b.inputs[0].default_value = (*sky, 1); b.inputs[1].default_value = .30 * fill
-/home/user/AoeLikex/tools/blender/story_box.py:53: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
-  m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; t = N.new('ShaderNodeTexImage'); t.image = im; t.extension = 'EXTEND'; p = next(k for k in N if k.type == 'BSDF_PRINCIPLED'); L.new(t.outputs[0], p.inputs['Base Color']); wood_nodes(m, wear, .8, .50)
