@@ -218,6 +218,7 @@ mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_kee
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:6
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:back:0-0
 python3 tools/blender/pixel_art.py render-out/r chariot:0
+CAST=/tmp/introfort0 W=1280 SAMPLES=28 python3 tools/blender/opening_fort.py draw render-out/introfilm15 98
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=720 H=1280 SAMPLES=32 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 steps
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:horse1:0-7
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:signs:0-0
