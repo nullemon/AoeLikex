@@ -1,0 +1,26 @@
+{
+ "title": "The country round Peddavaduguru, about 610",
+ "centre": [15.0130, 77.6330],
+ "km": [15.5, 18.5],
+ "north": 0,
+ "steep": 11, "slope": 5, "above": 25, "pocket": 300,
+ "marks": {
+  "Stone": [15.0208, 77.6736],
+  "Store": [14.9620, 77.6450],
+  "SouthEast": [14.9720, 77.6850],
+  "South": [14.9780, 77.6080],
+  "West": [15.0120, 77.5830],
+  "Middle": [15.0180, 77.6290],
+  "North": [15.0560, 77.6050],
+  "NorthEast": [15.0560, 77.6560],
+  "Uncle": [15.0800, 77.6320]
+ },
+ "road": [
+  { "name": "west road", "line": ["Store", "South", "West", "North", "Uncle"], "clear": 3 },
+  { "name": "middle road", "line": ["Store", "Middle", "Uncle"], "clear": 3 },
+  { "name": "east road", "line": ["Store", "SouthEast", "Stone", "NorthEast", "Uncle"], "clear": 3 },
+  { "name": "cross road", "line": ["West", "Middle", "Stone"], "clear": 3 }
+ ],
+ "field": [{ "at": "South", "r": 4 }, { "at": "West", "r": 4 }, { "at": "Middle", "r": 4 }, { "at": "SouthEast", "r": 4 }, { "at": "Stone", "r": 4 }, { "at": "NorthEast", "r": 4 }, { "at": "North", "r": 4 }],
+ "woods": "dry"
+}
