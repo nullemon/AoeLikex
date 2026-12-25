@@ -1231,6 +1231,62 @@
   ],
   "key": "275a376b839e"
  },
+ "narmada_story": {
+  "s": 43.9,
+  "at": [
+   0.04,
+   5.73,
+   8.81,
+   13.6,
+   22.25,
+   26.55,
+   33.89,
+   40.71
+  ],
+  "say": [
+   "You are Pulakeshin, king of the Chalukyas and lord of the Deccan.",
+   "North of you rules Harsha.",
+   "Many kings have bowed to him, and now he comes for the south.",
+   "Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada.",
+   "He has more men than you, and he can choose his road.",
+   "But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths.",
+   "Leave a few men at every pass, and keep the rest together where they can reach all three.",
+   "And do not believe every cloud of dust."
+  ],
+  "key": "1157784d289c"
+ },
+ "narmada_truth": {
+  "s": 79.0,
+  "at": [
+   0.04,
+   3.31,
+   10.39,
+   22.8,
+   27.5,
+   30.71,
+   40.86,
+   44.54,
+   56.18,
+   64.47,
+   70.61,
+   74.77
+  ],
+  "say": [
+   "What happened on the Narmada.",
+   "Harsha, the most powerful king of the north, came as far as the river and had to turn back.",
+   "Pulakeshin's own poet Ravikirti wrote it on a wall at Aihole: Harsha's elephants fell, and his joy melted away in fear.",
+   "It is a play on words, for the name Harsha means joy.",
+   "That is the poem of a winner.",
+   "But the pilgrim Xuanzang, who was Harsha's guest and admired him, also writes that he could not subdue the people of Maharashtra.",
+   "Harsha's own poet says nothing of it.",
+   "Where on the river it happened nobody knows, and the year is disputed: some say the winter of six hundred and eighteen, others about six hundred and twelve.",
+   "The poem can also be read to say that Pulakeshin then tried to cross the hills himself, and could not.",
+   "One reading of the pilgrim's words even has Harsha win a second battle.",
+   "In the end the river stayed the border between them.",
+   "The place at Maheshwar and the three passes are ours."
+  ],
+  "key": "3d959ab0e391"
+ },
  "tarain2_story": {
   "s": 46.9,
   "at": [
@@ -1290,6 +1346,76 @@
    "Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that."
   ],
   "key": "469051f41f7e"
+ },
+ "tarain_1": {
+  "s": 27.61,
+  "at": [
+   0.04,
+   10.49,
+   16.1,
+   20.14
+  ],
+  "say": [
+   "In the winter of eleven ninety to eleven ninety-one the horsemen of Ghor took a fort in the Punjab that the books call Tabarhind.",
+   "Their ruler was Muizz ad-Din, later known as Muhammad of Ghor.",
+   "He left a garrison there and was about to leave.",
+   "Then he heard that Prithviraj was coming, with horsemen and elephants, and he turned round to meet him."
+  ],
+  "key": "770a5542f967"
+ },
+ "tarain_2": {
+  "s": 28.23,
+  "at": [
+   0.04,
+   3.54,
+   8.54,
+   16.7,
+   22.81
+  ],
+  "say": [
+   "They met on the plain of Tarain.",
+   "It is usually sought near Karnal, but that is not certain.",
+   "The Ghurid wings gave way, and Muizz ad-Din rode at Govind Rai of Delhi, who sat on an elephant.",
+   "The chronicler Minhaj says that his lance broke two of Govind Rai's teeth.",
+   "Govind Rai threw a javelin, and it went deep into his enemy's arm."
+  ],
+  "key": "b94443b73e4f"
+ },
+ "tarain_3": {
+  "s": 29.0,
+  "at": [
+   0.04,
+   4.03,
+   15.88,
+   24.46
+  ],
+  "say": [
+   "Muizz ad-Din could hardly stay in the saddle.",
+   "The same chronicler tells of a young soldier, whose name he does not give, who saw it, jumped up behind him, held him fast and rode with him out of the battle.",
+   "Without him the ruler would have been killed or taken, and much in India might have gone another way.",
+   "Behind them the army of Ghor streamed away to the west."
+  ],
+  "key": "adc02de25ae8"
+ },
+ "tarain_4": {
+  "s": 25.43,
+  "at": [
+   0.04,
+   3.42,
+   8.79,
+   13.25,
+   16.86,
+   19.43
+  ],
+  "say": [
+   "Prithviraj did not ride after them.",
+   "He may have thought that it was only a quarrel at the border, and that it was over.",
+   "He turned to the fort of Tabarhind and besieged it.",
+   "The garrison held out for thirteen months.",
+   "That was a long time.",
+   "It was long enough for the man with the wounded arm to gather a new army."
+  ],
+  "key": "213e3939a8f9"
  },
  "tarain_story": {
   "s": 28.45,
