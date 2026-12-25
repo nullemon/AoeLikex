@@ -77,3 +77,8 @@ picture 76 7.1 + 179.5 s
 07:55.023  render           | Saved: '/home/user/AoeLikex/render-out/introfilm20b/village/0077.png.part.png'
 picture 77 11.0 + 232.5 s
 Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 88-91
+picture 88 182.2 s
+06:09.980  render           | Saved: '/home/user/AoeLikex/render-out/introfilm33/elephant/0089.png.part.png'
+picture 89 137.5 s
+Killed
