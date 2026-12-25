@@ -61,6 +61,9 @@ export const CAMPAIGNS = [
 // Not in the menu until all his battles are made: shown at the address ?bajirao
 if (/[?&]bajirao\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:marathahorse', chapters: [
     { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
+    { id: 'jaitpur', title: 'The Ring Around the Ring', place: 'Uttar Pradesh', year: '1729' },
+    { id: 'delhi', title: 'Before Delhi', place: 'Delhi', year: '1737' },
+    { id: 'bhopal', title: 'Bhopal', place: 'Madhya Pradesh', year: '1737' },
   ] });
 CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:shivaji', chapters: [
   { id: 'purandar', title: 'Purandar', place: 'Maharashtra', year: '1648', part: 'The Hills' },
