@@ -81,3 +81,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/story8 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_4 boards
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:4
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:2
