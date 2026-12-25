@@ -22,6 +22,9 @@ GEAR['jhala'] = dict(GEAR['rajput'], cloth='#d98a1e', dhoti=edged('#e9dcbc', (.0
 def is_team(c): return min(c[0], c[2]) > .02 and c[1] < min(c[0], c[2]) * .45 and abs(c[0] - c[2]) < max(c[0], c[2]) * .4
 
 
+CLEAN = False      # True: no worn spots in the middle of a surface and none on dark paint, where they look like a fault. story_box.py sets it; the first four stories were painted without it
+
+
 def wood_nodes(m, wear=.5, size=1., gloss=.42):
     """Puts the painter's and the years' work between a material's own colour and its surface."""
     if not any(n.type == 'BSDF_PRINCIPLED' for n in m.node_tree.nodes): return m      # pure light, such as the flash of a gun
@@ -50,7 +53,8 @@ def wood_nodes(m, wear=.5, size=1., gloss=.42):
     ao = new('ShaderNodeAmbientOcclusion'); ao.samples = 3; ao.inputs['Distance'].default_value = .055 / size; hollow = rng(ao.outputs['AO'], .35, .92, .88, 0)
     col = mix(hollow, col, (*lin(WASH), 1))
     geo = new('ShaderNodeNewGeometry'); edge = rng(geo.outputs['Pointiness'], .54, .62); spot = rng(blot, .60, .66)
-    worn = mth('MULTIPLY', mth('MAXIMUM', mth('MULTIPLY', edge, rng(fine, .42, .58)), mth('MULTIPLY', spot, rng(fine, .50, .56))), wear)
+    worn = mth('MULTIPLY', mth('MAXIMUM', mth('MULTIPLY', edge, rng(fine, .42, .58)), mth('MULTIPLY', spot, rng(fine, .50, .56) if not CLEAN else 0.)), wear)
+    if CLEAN: bw = new('ShaderNodeRGBToBW'); L.new(col, bw.inputs[0]); worn = mth('MULTIPLY', worn, rng(bw.outputs[0], .05, .16))
     bare = mix(rng(grain, .35, .65), (*lin('#6e4022'), 1), (*lin('#b98450'), 1))
     col = mix(worn, col, bare); L.new(col, inp)
     b.inputs['Metallic'].default_value = 0.
@@ -217,7 +221,7 @@ def bird(i=0, n=8):
         for u in np.linspace(0, 1, 15):
             up = .95 * (math.sin(f) * u + .22 * math.sin(a - .9) * u * u); w = .22 * (1 - u) ** .5 + .05 * (1 - u); back = -.10 * u - .16 * u * u; rows.append([Vector((.12 + back + w * .35 - w * v, s * .12 * u, .05 + up + .02 * math.sin(v * 3))) for v in np.linspace(0, 1, 7)]); cols.append([(white if u < .62 else dark) * dim] * 7)
         K.rows(rows, cols, closed=False)
-    before = [K.make(horse.CLOTH, j)]; bpy.context.view_layer.update(); o = bake(before, WHITE, .5, .1, 'bird'); [bpy.data.objects.remove(q) for q in before]; bpy.data.objects.remove(j); return o
+    before = [K.make(horse.CLOTH, j)]; bpy.context.view_layer.update(); o = bake(before, WHITE, .5, .1, 'bird'); [bpy.data.objects.remove(q) for q in before]; bpy.data.objects.remove(j); o.visible_shadow = False; return o      # no shadow: it would stay on the sky while the bird flies on
 
 
 # ------------------------------------------------------------------ Chittor, 1567 and 1568
@@ -442,7 +446,7 @@ def throne(i=0):
     """The seat of the kings of Ajmer, made for a grown man: a broad low throne of gilded wood with a high back and cushions; the boy sits on its edge and his feet do not reach the ground."""
     pose = P(foot=1, x=-.02, dz=.02, gL=(.30, .08, .16), gR=(.30, -.08, .16), tL=6, tR=6, sp=2, head=0, armR=1, oR=(.20, -.20, .60), vR=(-.6, -.9, -.4), armL=1, oL=(.20, .20, .60), vL=(-.6, .9, -.4))
     def seat(J):
-        young(J); J['root'].scale = (.80,) * 3; J['root'].location.z += .405; J['root'].location.x -= .01; bpy.context.view_layer.update(); D = horse.DYE; g, r, w = mat('#dba23a', .35, .7), mat('#a5241a', .9), mat('#7a3f1c', .6)
+        young(J, head=1.08); J['root'].scale = (1.02,) * 3; J['root'].location.z += .338; J['root'].location.x -= .01; bpy.context.view_layer.update(); D = horse.DYE; g, r, w = mat('#dba23a', .35, .7), mat('#a5241a', .9), mat('#7a3f1c', .6)
         box(.98, .98, .10, (-.20, 0, .50), g); box(.90, .90, .24, (-.20, 0, .36), w); box(1.06, 1.06, .07, (-.20, 0, .23), g)
         for x in (-.62, .22): box(.13, .13, .24, (x, -.42, .10), g)
         for k in range(5): box(.05, .02, .17, (-.54 + .17 * k, -.46, .36), g)
@@ -494,9 +498,9 @@ def aside(i=0, gear='chauhan', kind='spearman'):
 
 
 def alone(i=0):
-    """The boy after the victory, on foot, seen from the side, his arms hanging: nobody is near him."""
-    pose = P(foot=1, sp=2, gL=(.04, .07, 0), gR=(-.04, -.07, 0), tL=10, tR=16, head=-12, aR=(4, 8, -12), eR=10, aL=(4, 8, -12), eL=10)
-    return man('villager', pose, SAFFRON, 'boyking', also=lambda J: young(J))
+    """The boy after the victory, on foot, seen from the side: he looks up at the gate, one hand at his chest. Nobody is near him."""
+    pose = P(foot=1, sp=-5, gL=(.12, .08, 0), gR=(-.10, -.08, 0), tL=8, tR=26, head=-24, armR=1, oR=(.20, -.10, .80), vR=(-.5, -.9, -.4), aL=(-8, 14, -12), eL=22)
+    return man('villager', pose, SAFFRON, 'boyking', also=lambda J: young(J, head=1.06))
 
 
 CAMEL = dict(      # in metres, looking along +X; the lines after photographs of the one-humped camel of Rajasthan
@@ -590,9 +594,19 @@ def singer(i=0):
 RED_ = np.array(lin('#8a2418'))
 
 
+def village_dog():
+    """The village dog of the game seen from near by: a shorter, stronger neck and muzzle, small pricked ears and a tail that stands in a ring, so that nobody takes him for a deer."""
+    import beasts
+    d = beasts.DOG; nearer = lambda x, z: (x if x < .27 else .27 + (x - .27) * .74, z if x < .27 else .87 + (z - .87) * .70); q = .78
+    T = dict(d, curl=1.30, headlen=d['headlen'] * q, poll=nearer(*d['poll']), neck=tuple(nearer(*p) for p in d['neck']), throat=[(*nearer(a, b), w * 1.10, h * 1.10) for a, b, w, h in d['throat']],
+             skull=[(a * (q if a > 0 else 1), b, c * (1. if a < .12 else 1.12), e * (1. if a < .12 else 1.22)) for a, b, c, e in d['skull']], eye=(d['eye'][0] * q + .012, *d['eye'][1:]), nostril=(d['nostril'][0] * q, *d['nostril'][1:]), ear=dict(d['ear'], long=.098, wide=.042, to=(.08, .92, .26)))
+    beasts.KINDS['dog_near'] = T; return 'dog_near'
+
+
 def beast(i=0, what='dog', move='sit', scale=.62, n=8, wear=.3, frame=None):
     """One of the animals of the game (beasts.py) in a pose or a step of its own."""
     import beasts, moves_beasts
+    if what == 'dog': what = village_dog()
     before = set(bpy.data.objects); b = beasts.Beast(what)
     pose = {'sit': lambda: moves_beasts.dog_moves()[0]['sit'][(0, 1, 0, 3)[i % 4]], 'stand': lambda: moves_beasts.COW_STAND[(0, 7, 0, 3)[i % 4]], 'look': lambda: moves_beasts.STAND[0]}[move](); b.pose(pose, 0, scale); bpy.context.view_layer.update(); new = everything(before); f = bake(new, SAFFRON, .42, wear, what)
     for o in new: bpy.data.objects.remove(o)
