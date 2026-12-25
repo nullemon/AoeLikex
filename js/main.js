@@ -242,7 +242,7 @@ const app = {
     $('end-ledger').hidden = !!g.mission; if (!g.mission) { $('end-ledger').innerHTML = ledger(g); if (won) note(this.difficulty); }
     forgetMatch(g); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
-    const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story box first, then the sheet with the numbers
+    const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story page first, then the sheet with the numbers
     const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; if (g.mission) this.story.tell($('end-history'), g.mission.id + '_truth'); };
     after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
     this.audio.hush();
@@ -333,7 +333,7 @@ const begin = (saved) => {
     return;
   }
   if (app.play && !(saved && saved.text) && !app.told.has(app.play)) { // the story before a chapter, once: assets/story/before_<chapter>.json, if there is one
-    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then(() => begin(saved)); return;
+    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? app.told.delete(app.play) : begin(saved))); return; // Back: the sheet with the battles again
   }
   app.audio.start(); const before = app.game;
   try { app.start(saved && saved.text ? saved : null); app.ended = false; } catch (e) {
