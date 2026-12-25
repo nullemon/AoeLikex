@@ -308,3 +308,4 @@ mkdir -p render-out/story8 && ONLY=water W=1800 SAMPLES=48 RES=84 THREADS=4 pyth
 mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 egret:3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 kite:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 kite:2
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_2 actor:woman:0-3
