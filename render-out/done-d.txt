@@ -104,3 +104,4 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 elep
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=48-71@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 elephantpen
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town_a4
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable_a4
