@@ -177,6 +177,7 @@ mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees jac
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees arjuna_2
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees palash_3
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees khejri_1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:4
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 0-3
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 24-27
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 48-51
@@ -223,7 +224,6 @@ mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magad
 for w in chandbibi ashoka prithviraj hammira sanga kanhoji; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in alha udal kelhana kirtipala dharavarsha; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in fazlkhan dilerkhan shaistakhan udaybhan kartalabkhan; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:7
