@@ -171,7 +171,6 @@ mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py rend
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:4
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:5
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:2
-mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 actor:visitor:0-0
 mkdir -p render-out/story3/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story3 box right
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:7
@@ -204,6 +203,13 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:6
 python3 tools/blender/pixel_art.py render-out/r alexander:2
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:friend:0-7
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_1 boards
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 boards
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 actor:haul2:0-7
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_3 boards
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_3 actor:mason1:0-5
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_4 actor:birds:0-7
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_4 actor:woman:0-0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buffalo:0
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:5

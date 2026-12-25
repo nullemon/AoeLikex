@@ -89,6 +89,7 @@ export class Story {
     const file = VOICE + (page.voice || `${id}_${n + 1}.mp3`);
     this.said ||= {}; this.saying ||= json(VOICE + 'stories.json').then((q) => { this.said = q; }, () => {}); // the voices there are; no other is asked for
     if (!this.voices.has(file)) this.voices.set(file, this.saying.then(() => (page.voice || this.said[`${id}_${n + 1}`] ? fetch(file) : { ok: false })).then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => a.ctx.decodeAudioData(b, ok, no))).catch(() => { this.voices.delete(file); return null; }));
+    if (this.voices.size > 3) this.voices.delete(this.voices.keys().next().value); // the page being read, the next one and the one before: a minute of speech unpacked is 11 MB
     return this.voices.get(file);
   }
   // A sheet of the menu is read aloud: <name>.mp3, for example haldighati_story. A small button after the text stops the voice or begins it again; it is there only if there is a voice.
