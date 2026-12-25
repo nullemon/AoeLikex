@@ -288,3 +288,4 @@ mkdir -p render-out/busts10 && for w in asafkhan shaistakhan udaybhan; do python
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:1
+mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:7
