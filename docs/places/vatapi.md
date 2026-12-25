@@ -8,7 +8,7 @@ North is up on the screen. The land is 3.6 by 4.2 km, one tile about 42 m in bot
 The town is certain: Vatapi is Badami in Karnataka, at the mouth of a ravine between two rocky hills. Where on its outskirts Pulakeshin met the Pallavas is not known. **Our choice: the open plain south-west of the town**, the easiest ground for a large army that comes from the south.
 
 ## Sources
-- [Battle of Vatapi](https://en.wikipedia.org/wiki/Battle_of_Vatapi), [Pulakeshin II](https://en.wikipedia.org/wiki/Pulakeshin_II), [Narasimhavarman I](https://en.wikipedia.org/wiki/Narasimhavarman_I): the war, the general, the outskirts of the capital.
+- [Battle of Vatapi](https://en.wikipedia.org/wiki/Battle_of_Vatapi), [Pulakeshin II](https://en.wikipedia.org/wiki/Pulakeshin_II), [Narasimhavarman I](https://en.wikipedia.org/wiki/Narasimhavarman_I): the war, the general, the outskirts of the capital. That both sides claimed the first battle (Pullalur) is in *Pulakeshin II*: the Pallava Kasakkudi inscription says that Mahendravarman won at Pullalur, though it does not name the enemy; the Aihole poem claims the campaign for Pulakeshin.
 - [Badami](https://en.wikipedia.org/wiki/Badami), [Pulakeshin I](https://en.wikipedia.org/wiki/Pulakeshin_I): the ravine, the fort begun about 543, the lake (7th century).
 - Not found: a plan of the town or of the fort walls of that time, or the road the Pallavas took.
 
@@ -26,8 +26,11 @@ The town is certain: Vatapi is Badami in Karnataka, at the mouth of a ravine bet
 ## Real
 The two hills and their steep sides, the ravine between them, the lake in it behind the town, the plain in the west and south, the cliffs along the south.
 
+## The town in the game
+About twenty houses, stores and a market stand for the capital. It fills the mouth of the ravine from the plain up to the dam of the lake. One street leads from the gate to the market place, one from there to the dam; between the houses are lanes one or two tiles wide, as in the grown towns of [towns.md](towns.md). The wall towards the plain has two towers at the way in. **That a town lay here is certain; its streets, wall and gate in 642 are our guess.** The dam is not drawn as a building and has no steps: our picture of steps faces the wrong way for this shore.
+
 ## Guessed
-The size and outline of the town and the lake. The ways up: two to each hill, one from the town and one from behind; in truth there are more clefts, and the steep edges between ours are closed by us. The low walls with a gap across the ways from behind stand for the fort of Pulakeshin I, of which we have no plan. The camp, the two fires, the march round by the north, and the attack at night.
+The size and outline of the town and the lake. The ways up: two to each hill, one from the town and one from behind; in truth there are more clefts, and the steep edges between ours are closed by us. On each hill a run of wall with towers, and a wall with a gap across the way from behind, stand for the fort of Pulakeshin I, of which we have no plan. The camp, the two fires, the march round by the north, and the attack at night.
 
 ## Left out
 Because later: the walls, stores and gun places of the Vijayanagara time and after on both hills, and the town of today. Because the game does not make them a target: all temples, and the cave halls in the southern hill, which stood by 642.

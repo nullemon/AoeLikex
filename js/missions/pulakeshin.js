@@ -23,6 +23,9 @@ const DAYS = [
 ];
 const ALLOWED = { easy: 16, standard: 9, hard: 8 };
 
+// The town on the river: rows of houses along two lanes down to the bank, the market in the middle
+const MAHISHMATI = [['house', 37, 64], ['house', 40, 63], ['house', 43, 63], ['house', 46, 63], ['house', 49, 61], ['storehouse', 49, 64], ['house', 37, 67], ['market', 40, 66], ['house', 46, 66], ['house', 37, 70], ['house', 40, 70], ['house', 43, 72], ['house', 46, 69], ['house', 37, 73], ['house', 40, 73]];
+
 // Elephants in the pass
 const steep = {}, clumsy = (type) => (steep[type] ||= { ...UNITS[type], name: UNITS[type].hero ? UNITS[type].name : `${UNITS[type].name}, on the steep path`, atk: UNITS[type].atk * 0.5, armor: -4, cooldown: UNITS[type].cooldown * 1.4, speed: UNITS[type].speed * 0.7 });
 const listed = (men) => { const n = Object.entries(men).filter(([k]) => k !== 'harsha').reduce((s, [, m]) => s + m, 0); return men.harsha ? 'Harsha himself, with elephants and his guard' : men.elephant ? 'elephants, and men on foot around them' : n < 6 ? 'only a few riders, dragging branches behind them. It is a trick' : men.horseman ? 'many riders' : 'a column of spears and bows'; };
@@ -40,7 +43,7 @@ export const narmada = {
     const draw = () => { const a = [0, 1, 2]; for (let k = 2; k > 0; k--) { const n = Math.floor(g.rnd() * (k + 1)); [a[k], a[n]] = [a[n], a[k]]; } return a; };
     let lot, main; do { lot = DAYS.map(draw); main = [lot[0][1], lot[1][0], lot[2][2], lot[3][1]]; } while (new Set(main.slice(0, 3)).size < 3 || main[3] === main[2]); // the first three real blows fall on three different passes
     begin(g, { lot, dust: [], day: 0, over: 0, felled: 0, said: 0, seen: 0 });
-    for (const [k, x, y] of [['house', 45, 65], ['house', 48, 66], ['house', 42, 69], ['house', 45, 70], ['storehouse', 49, 63]]) calm(raise(g, k, 0, O + x, O + y)); // the town on the river
+    for (const [k, x, y] of MAHISHMATI) calm(raise(g, k, 0, O + x, O + y));
     for (const [dx, dy] of [[-2, 2], [2, -2], [1, 2]]) calm(raise(g, 'camp', 0, Math.floor(at('Camp').x + dx), Math.floor(at('Camp').y + dy)));
     PASSES.forEach((p, k) => { for (const u of [...put(g, 'spearman', 0, p.low.x, p.low.y, 5, 5), ...put(g, 'archer', 0, p.low.x + 2, p.low.y + 2, 3, 3)]) u.picket = k; });
     const P = at('Plain'), Q = put(g, 'pulakeshin', 0, P.x, P.y)[0]; Q.umbrella = true;
@@ -111,6 +114,16 @@ export const narmada = {
 const V = ravine.marks, here = (name, dx = 0, dy = 0) => spot(V[name][0] + dx, V[name][1] + dy);
 export const HILLS = [{ name: 'the northern hill', top: spot(30.5, 27), back: spot(32, 22.5), foot: here('NorthBack'), r: 6 }, { name: 'the southern hill', top: spot(50, 33.5), back: spot(52, 39), foot: here('SouthFoot'), r: 6 }];
 export const TOWN = spot(32.5, 40), CAMP = here('Camp'), FIRES = [spot(29, 55), spot(33, 64)];
+// The capital, after what is known of the place: it fills the mouth of the ravine from the plain up to the dam of the lake. One street from the gate to the market place, one from there to the dam, narrow lanes between the houses.
+const VATAPI = [
+  ['tower', 29, 48], ['tower', 35, 48], // on both sides of the way in from the plain
+  ['house', 28, 43], ['house', 28, 46], ['house', 25, 43], ['house', 25, 46], ['house', 22, 43], ['barracks', 21, 46], // south-west
+  ['house', 35, 45], ['house', 38, 44], ['house', 38, 47], ['house', 41, 44], ['storehouse', 41, 47], // south-east
+  ['house', 38, 40], ['house', 38, 37], // under the southern hill
+  ['market', 25, 37], ['house', 29, 36], ['house', 32, 36], ['house', 26, 34], ['house', 22, 38], ['house', 22, 35], ['storehouse', 19, 37], // under the northern hill
+  ['tower', 28, 27], ['tower', 48, 36], ['tower', 52, 30], // the fort on the hills
+];
+const WALLS = [[22, 49, 28, 49], [37, 49, 43, 49], [29, 22, 30, 22], [33, 22, 34, 22], [26, 28, 26, 31], [27, 31, 31, 31], [49, 39, 50, 39], [53, 39, 54, 39], [46, 36, 47, 37], [47, 29, 53, 29]]; // the town wall towards the plain; on each hill a run of wall along the edge, and one with a gap across the way up from behind
 const DUSK = 350, NIGHT = 150, GRACE = 16, STREETS = 26, FIRESEES = 10;
 // By day. to: 0 the northern hill, 1 the southern hill, 2 the town
 const BLOWS = [
@@ -126,15 +139,15 @@ const night = (g) => g.time > DUSK;
 
 export const vatapi = {
   names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', nobuild: true, notrain: true,
-  land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['cart', 29.5, 37.5], ['cow2', 27.5, 35.5], ['haystack', 26.5, 38.5], ['peafan', 39.5, 33.5]] }),
+  land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['well', 29.5, 40.5], ['cart', 36.5, 41.5], ['cow2', 19.5, 41.5], ['haystack', 18.5, 43.5], ['haystack', 17.5, 40.5], ['peafan', 41.5, 34.5]] }),
   story: 'You are <b>Pulakeshin</b>, and you have been king for more than thirty years. You once humbled the Pallavas before Kanchi. Then you marched there again, and three times they threw you back. Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a ravine between two rocky hills, and behind it is the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.',
   hint: 'Archers on a hill shoot much further. Keep some men on each, and the rest in the town, where they can reach both. After dark, go down from the southern hill to his camp.',
 
   setup(g) {
     begin(g, { blow: 0, lost: [0, 0, 0], held: [0, 0], woke: 0, said: 0 });
-    clear(g, (e) => HILLS.some((h) => far(e, h.top) < 4 || far(e, h.back) < 2.5) || far(e, TOWN) < 5 || far(e, CAMP) < 6 || FIRES.some((f) => far(e, f) < 3));
-    for (const [k, x, y] of [['barracks', 28, 35], ['house', 33, 34], ['house', 36, 37], ['storehouse', 27, 40], ['house', 36, 41], ['house', 30, 43], ['house', 34, 44]]) calm(raise(g, k, 0, O + x, O + y));
-    for (const [x, y] of [[29, 22], [30, 22], [33, 22], [34, 22], [49, 39], [50, 39], [53, 39], [54, 39]]) if (g.canPlace(0, 'wall', O + x, O + y, true)) calm(g.addBuilding('wall', 0, O + x, O + y, true)); // the fort on the hills: a wall across each way up from behind, with a gap in it
+    clear(g, (e) => HILLS.some((h) => far(e, h.top) < 4 || far(e, h.back) < 2.5) || (far(e, TOWN) < 12 && e.x > O + 18) || far(e, CAMP) < 6 || FIRES.some((f) => far(e, f) < 3));
+    for (const [k, x, y] of VATAPI) calm(raise(g, k, 0, O + x, O + y));
+    for (const [x, y, x1, y1] of WALLS) for (let j = y; j <= y1; j++) for (let i = x; i <= x1; i++) if (g.canPlace(0, 'wall', O + i, O + j, true)) calm(g.addBuilding('wall', 0, O + i, O + j, true));
     for (const [dx, dy] of [[-3, 1], [2, -3], [3, 2], [-1, 5], [-5, -3]]) { const b = calm(raise(g, 'camp', 1, Math.floor(CAMP.x + dx), Math.floor(CAMP.y + dy))); if (b) b.seen = true; }
     for (const h of HILLS) { put(g, 'spearman', 0, h.top.x, h.top.y - 2, 7, 4); put(g, 'archer', 0, h.top.x, h.top.y + 1, 7, 4); }
     const P = put(g, 'pulakeshin', 0, TOWN.x, TOWN.y)[0]; P.umbrella = true;
