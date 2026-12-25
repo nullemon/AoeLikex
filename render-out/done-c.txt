@@ -202,3 +202,4 @@ mkdir -p render-out/introfilm8 && CAST=/tmp/introelb90 W=1280 SAMPLES=24 python3
 CAST=/tmp/introfort1 W=1280 SAMPLES=28 python3 tools/blender/opening_fort.py draw render-out/introfilm15 70
 CAST=/tmp/introhoh11 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 13,14,15,16,17,18
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:horse2:0-7
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=32-47@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
