@@ -628,7 +628,7 @@ def unpack_bull(what): D = unpack(what); return [dict(t=float(D['t'][k]), B=D['B
 # ------------------------------------------------------------------ the pieces
 WIND = OC.Wind((-2.6, .9, 0), .42, 2)
 def bull_for(what):
-    if what == 'elephant': return Bull(Walk(period=2., stride=1.88, t0=0.), .02, CAST, Dress(), OC.Wind((-1.3, .25, 0), .35, 2))
+    if what == 'elephant': return Bull(Walk(period=2., stride=1.88, t0=0., heavy=1.), .02, CAST, Dress(), OC.Wind((-1.3, .25, 0), .35, 2))
 
 
 def flag_for(): return Flag(wind=OC.Wind((5.2, 1.0, 0), .36, 3), seed=4)
@@ -697,9 +697,26 @@ def country(LA, sun, C0, clear=15., seed=31, palms=14):
     spread('khejri', 24, 56, 420, .75, 1.1, 1.); spread('neem', 12, 100, 420, .8, 1.15, 1.); spread('date', palms, 60, 260, .85, 1.15); palms < 9 and spread('khejri', 26, 48, 170, .8, 1.2); spread('bush', 7, 15, 19, .35, .6); spread('bush', 170, 56, 330, .8, 1.8)
     X, Y, Z = LA.ridge(820., 270., 165., -1100, 700, 3); LA.fort(X, Y, Z, -330., -30.); LA.ridge(2000., 620., 430., -2600, 1700, 8, n=(420, 80)); LA.ridge(3700., 900., 720., -4600, 2900, 5, n=(380, 70)); LA.haze(sun, clear=clear)
 HORSES = [(2, 0., 0., 0., None), (0, -2.7, 2.1, .13, None), (4, 2.5, 3.9, .31, None), (1, -5.6, 4.6, .22, 1), (3, 5.4, 6.2, .05, 0), (5, -1.0, 7.6, .40, None), (6, -8.4, 3.0, .27, None), (7, 3.4, 9.4, .17, 3)]      # coat, x, y, time of the first hoof, flag
+# no two gallop alike. Per rider: time of one stride (s), speed (m/s; the camera keeps the first one's), where in the stride he is at the start, the leading foreleg, the horse's own way, the man's own way.
+# The starts were searched so that horses which are seen beside each other hardly ever put the same foot down together.
+GAITS = [(.500, 4.60, .00, 'R', dict(), dict(fore=-.14, side=.06)),
+         (.466, 4.56, .05, 'L', dict(nod=1.35, high=-4, late=.05, rock=1.15, side=1.5, rise=1.1), dict(lean=7, twist=-9, rise=1.4, late=.06, fore=.42, side=-.20)),
+         (.474, 4.74, .30, 'L', dict(nod=.70, high=6, late=-.04, rock=.85, side=.8, rise=.85), dict(lean=-7, twist=6, rise=.8, late=-.04, fore=-.18, side=.10)),
+         (.481, 4.66, .54, 'R', dict(nod=1.15, high=2, late=.03, side=1.3), dict(lean=3, twist=10, rise=1.1, fore=.35, side=.12)),
+         (.531, 4.50, .92, 'R', dict(nod=1.30, high=-6, rock=1.12, rise=1.12), dict(lean=10, twist=-5, rise=1.5, late=.08, fore=-.25, side=-.06)),
+         (.522, 4.50, .63, 'L', dict(nod=.80, high=4, late=.06, rise=1.1), dict(lean=-4, twist=-12, late=.03, fore=.12, side=.22)),
+         (.489, 4.73, .76, 'R', dict(nod=1.05, high=8, rock=.9, rise=.8), dict(lean=5, twist=4, rise=.7, late=-.06, fore=.30, side=-.12)),
+         (.512, 4.64, .31, 'L', dict(nod=1.2, high=-2, late=-.05, side=1.4), dict(lean=-2, twist=8, rise=1.2, late=.05, fore=-.20, side=.15))]
+def gait_of(i):
+    """The pace of one horse without its body, for the dust, the sound and the tests."""
+    import opening_horse as HO
+    sd, x, y, _, _ = HORSES[i]; T, v, ph, lead, way, _ = GAITS[i]; return HO.Canter(T, v * T, -ph * T, x + v * -ph * T, y, lead, land_at, seed=sd, own=way)
+def land_at(x, y): return float(height(np.array(float(x)), np.array(float(y))))
 def riders(kept=None, n=96):
-    import opening_army as OA, opening_land as LA
-    return [OA.Rider(sd, x, y, .5 * (1 + .012 * ((i * 5) % 4) * (i > 0)), 2.30, t0=-t, cache=CAST, n=n, wind=OC.Wind((-1., .5, 0), .35, 40 + i), flag=None if f is None else LA.FLAGS[f][0] - .5, lance=i % 3 != 2, kept=None if kept is None else kept['hair%d' % i].astype(float)) for i, (sd, x, y, t, f) in enumerate(HORSES)]
+    import opening_army as OA, opening_land as LA; L = []
+    for i, (sd, x, y, _, f) in enumerate(HORSES):
+        g = gait_of(i); L.append(OA.Rider(sd, g.x0, y, g.T, g.L, t0=g.t0, cache=CAST, n=n, wind=OC.Wind((-1., .5, 0), .35, 40 + i), flag=None if f is None else LA.FLAGS[f][0] - .5, lance=i % 3 != 2, kept=None if kept is None else kept['hair%d' % i].astype(float), ground=land_at, lead=GAITS[i][3], horse=GAITS[i][4], man=GAITS[i][5]))
+    return L
 def rider_flags():
     import opening_land as LA
     return {i: Flag(foot=(0, 0, 0), top=LA.FLAGS[f][0] - .38, long=LA.FLAGS[f][1], high=LA.FLAGS[f][2], end=.45, cut=.2, wind=OC.Wind((-6.2, .9, 0), .34, 50 + i), seed=50 + i, nu=33, nv=21, live=1.2) for i, (_, _, _, _, f) in enumerate(HORSES) if f is not None}
@@ -827,7 +844,7 @@ def draw(what, frames):
             for f in range(files):
                 x = x0 + g.uniform(0, 1.4)
                 while x < x1: q = g.randint(9) if g.rand() > .10 else 9 + g.randint(4); pl.append((q, x, y0 + f * 1.35 + g.normal() * .18)); x += gap * g.uniform(.75, 1.35)
-        far = [LA.FarBull(b.walk, .37, -9.5, 29.5, M, 1), LA.FarBull(b.walk, .71, 12., 45., M, 2)]; pl = [p for p in pl if not any(abs(p[2] - f.y) < 1.8 and abs(p[1] - f.x) < 4.5 for f in far)]; col = LA.Column(pl, [A['flag%d' % i].astype(float) for i in range(4)], M); each += [(col, 'k')] + [(f, 'k') for f in far]
+        far = [LA.FarBull(b.walk, .37, -9.5, 29.5, M, 1), LA.FarBull(b.walk, .71, 12., 45., M, 2)]; pl = [p for p in pl if not any(abs(p[2] - f.y) < 1.8 and abs(p[1] - f.x) < 4.5 for f in far)]; two = np.random.RandomState(77); pl = [(q + 4 * two.randint(2) if q > 8 else q, x, y) for q, x, y in pl]; col = LA.Column(pl, [A['flag%d' % i].astype(float) for i in range(8)], M); each += [(col, 'k')] + [(f, 'k') for f in far]
         P = [(t, g.uniform(-34, 34) + t, g.choice([22.5, 23.5, 29.5, 37.5, 39., 45.]) + g.normal(), g.uniform(.6, 1.6), .5) for t in np.arange(-6, 5, .022)]; clouds.append((Dust(P, WIND, ((-34, 17, -.3), (38, 54, 8.)), cell=.34, seed=9, grains=36, dens=.6, grow=3.4, tint='#cdbb9f'), 'army'))
         country(LA, sun, np.array((4.6, -12.6)))
     d = os.path.join(OUT, what); os.makedirs(d, exist_ok=True)
