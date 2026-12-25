@@ -13,3 +13,8 @@ exit 143  mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-o
 01:53.397  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19366.png'
 01:55.092  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19366.exr'
 01:59.059  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19366.png'
+exit 143  mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:3
+02:17.168  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19285.exr'
+02:20.263  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19285.png'
+02:22.423  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19285.png'
+02:23.831  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19285.exr'
