@@ -615,6 +615,8 @@ def finish(name, raw=None, dirs=range(8)):
         raw = {}
         for d in dirs: z = np.load(os.path.join(OUT, '%s_%d.npz' % (name, d))); assert len(z.files) == 3 * n, (name, d, len(z.files)); raw.update({(d, i): trimmed([z[k + str(i)] for k in 'csh']) for i in range(n)})
     else: raw = {k: trimmed(v) for k, v in raw.items()}
+    if name in ('cock', 'hen', 'peacock', 'peahen'):      # dark feathers with a violet gleam would be taken for the owner's cloth
+        for v, _ in raw.values(): c = v[0]; c[..., 1] = np.maximum(c[..., 1], np.maximum(c[..., 0], c[..., 2]) * .66)
     pal = palette_of([v[:2] for v, _ in raw.values()], S.get('colours', 56)); cut = {}
     for k, (v, (x, y)) in raw.items():
         im = sprite(*v, pal); q = im.getchannel('A').getbbox(); im = im.crop(q); q = (q[0] + x, q[1] + y, q[2] + x, q[3] + y); cut[k] = (im, ax - q[0], ay - q[1])

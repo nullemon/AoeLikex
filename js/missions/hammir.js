@@ -304,7 +304,7 @@ export const stone = {
     const own = soldiers(g, 0), arms = own.filter((u) => !u.mine), out = arms.filter((u) => !within3(u)), all = mine(g, 1), gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && !b.dead);
     const N = all.find((u) => u.type === 'nusratkhan'), U = all.find((u) => u.type === 'ulughkhan'), mourn = T.s === 'mourn';
     heal(g, arms, soldiers(g, 1), dt, within3); for (const u of own) if (u.mine) { if (u.def !== own3()) u.def = own3(); u.x = u.post.x; u.y = u.post.y; } // the crowd does not push it away
-    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Choose a stone thrower, then tap where the stone should fall. The western one also reaches the mound.'); ping(g, HEAP); }
+    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Choose a stone thrower, then the place where the stone should fall. The western one also reaches the mound.'); ping(g, HEAP); }
 
     { const k = g.map.idx(O + 30, O + 64); if (g.map.block[k]) g.map.block[k] = 0; } // a path past the mound: without it the mound shuts the only road, and he would ride round the whole mountain and past your gate
 
@@ -434,6 +434,8 @@ export const lastgate = {
     if (T.grain > 0) heal(g, arms, foes, dt, within4); else for (const u of arms) if (!u.def.hero && u.hp > u.maxHp * 0.4) u.hp -= u.maxHp * 0.0022 * dt; // hunger
     for (const u of own) if (u.mine) { if (u.def !== own3()) u.def = own3(); u.x = u.post.x; u.y = u.post.y; } // the crowd does not push it away
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'The ramp grows towards the western tower. Slow it with stones. When it is near, send men there to burn it.'); ping(g, TOP); }
+    T.near = T.grain > 0 ? swayed(g).length : 0; // the player is told who they are and why their circle is red
+    if (!T.doubt && g.time > 16 && T.grain > 0) { T.doubt = 1; const R = mine(g, 0, 'ratipala')[0]; say(g, 'Do not trust Ratipala and Ranamalla. Keep your other men out of their red circles, or they may go over to the Sultan with them.', true); if (R) ping(g, R); }
 
     // the ramp
     for (const s of T.stones) if (g.time >= s.t) { s.done = 1; if (Math.abs(s.x - RAMP.x) < 2.8 && s.y > RAMP.y - 6 && s.y < RAMP.y + 6 && T.ramp > 5) T.ramp = Math.max(5, T.ramp - TOLL[g.difficulty]); } T.stones = T.stones.filter((s) => !s.done);
@@ -461,7 +463,7 @@ export const lastgate = {
       if (T.grain < 50 && T.said < 2) { T.said = 2; say(g, 'Half of the grain is gone. Everyone eats once a day now.', true); }
       if (!T.raid && out.filter((u) => far(u, LOWER) < 6).length > 3 && !foes.some((u) => far(u, LOWER) < 7)) { T.raid = 1; T.grain = Math.min(100, T.grain + 35); say(g, 'Grain from the baggage of the Sultan! It will last some days longer.'); }
       if (T.grain <= 0) {
-        const chiefs = own.filter((u) => u.def === UNITS.ratipala || u.def === UNITS.ranamalla), gone = arms.filter((u) => u.gen || (!u.def.hero && chiefs.some((c) => far(c, u) < SWAY)));
+        const with2 = new Set(swayed(g)), chiefs = own.filter((u) => u.gen && u.def.hero), gone = arms.filter((u) => u.gen || with2.has(u));
         for (const u of gone) { u.fled = true; u.gone = 1; u.order = null; T.turned = T.turned || {}; if (!u.def.hero) T.turned[u.type] = (T.turned[u.type] || 0) + 1; }
         T.left = g.time; say(g, 'The grain is gone. Ratipala and Ranamalla have led their men out.', true); if (chiefs[0]) ping(g, chiefs[0]); T.still = g.time + 9; T.join = g.time + 45; if (!T.mine) T.mineAt = Math.max(T.mineAt, g.time + 80); // one blow at a time: the next tunnel only when those who changed sides have been met at the gate
       }
@@ -506,6 +508,7 @@ export const lastgate = {
     out.push(T.rainAt ? (T.wet ? 'The great rains have come' : `Hold until the great rains: ${Math.ceil(Math.max(0, T.rainAt - g.time))}`) : `Destroy the ramp three times: ${T.burnt} of 3`);
     if (T.mine) out.push({ text: `3 men with oil above the tunnel: ${Math.ceil(T.mine + 48 - g.time)}`, bad: true });
     out.push(T.grain > 0 ? { text: `Grain: ${Math.ceil(T.grain)}%`, bad: T.grain < 30 } : { text: 'The grain is gone', bad: true });
+    if (T.near) out.push({ text: `${T.near} of your men ${T.near > 1 ? 'stand' : 'stands'} too close to Ratipala and Ranamalla`, bad: true });
     for (const u of mine(g, 0, 'stonethrower')) if (u.mine === 2) out.push(`Stone thrower: ${u.load > g.time ? `loading, ${Math.ceil(u.load - g.time)}` : 'ready'}`);
     out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }); if (hall && hall.hp < hall.maxHp) out.push(`Keep the hall standing${health(hall)}`);
     out.push(`Keep Hammir Dev Chauhan alive${health(mine(g, 0, 'hammira')[0])}`); return out;
@@ -517,4 +520,6 @@ export const lastgate = {
     return g.task.end === 'king' ? ['Hammir Dev Chauhan has fallen', 'Hammir Dev Chauhan has fallen on the ramp, and his guests stood beside him to the end. Ranthambore belongs to the Sultan.'] : ['The hall has fallen', 'The hall is lost, and with it the last gate. Ranthambore belongs to the Sultan.'];
   },
 };
+// who stands so near the two generals that he will go over with them
+const swayed = (g) => { const own = soldiers(g, 0), chiefs = own.filter((u) => u.gen && u.def.hero && !u.fled); return chiefs.length ? own.filter((u) => !u.mine && !u.gen && !u.def.hero && chiefs.some((c) => far(c, u) < SWAY)) : []; };
 const at19 = () => (longer ||= { ...UNITS.stonethrower, range: 19, cooldown: 13, speed: 0 }); let longer = null; // from the edge of Ran they reach the western tower

@@ -67,7 +67,7 @@ export const umberkhind = {
     mines.forEach((v, k) => { if (v !== T.held[k]) { T.held[k] = v; ping(g, [BLOCK, SPRING, TAIL][k]); say(g, v ? ['The barrier is held.', 'The pool is yours. They will have to fight for every sip.', 'The way back is shut. Now they are in the trap.'][k] : ['Too few men at the barrier!', 'They are at the pool, and drinking!', 'The way back is open again!'][k], !v); } });
     const parts = [0, 1, 2, 3, 4].filter((k) => foes.some((u) => u.part === k && g.time - (u.lastHit || -99) < 5)).length, sum = mines[0] + mines[1] + mines[2];
     T.thirst = mines[1] ? Math.min(60, T.thirst + dt) : Math.max(0, T.thirst - dt * 2);
-    let drain = [0, 0.16, 0.42, 0.72][sum] + (parts > 2 ? 0.14 : 0) + (T.thirst > 40 ? 0.2 : 0); drain *= 0.3 + 0.14 * T.inn; if (!sum) drain = -0.35; // whoever is still up on the path knows that help is near
+    let drain = [0, 0.16, 0.42, 0.72][sum] + (parts > 2 ? 0.14 : 0) + (T.thirst > 40 ? 0.2 : 0); drain *= Math.max(0.08, (T.inn - 1) * 0.25); if (!sum) drain = -0.35; // whoever is still up on the path knows that help is near
     const fallen = T.m - T.out - foes.length; drain = drain * dt + Math.max(0, fallen - T.dead) * 0.3; T.dead = Math.max(T.dead, fallen);
     for (const c of train) if (c.type === 'supplycart' && !c.taken && us.some((u) => far(u, c) < 2.2) && !foes.some((u) => far(u, c) < 4)) { c.taken = 1; T.carts++; drain += 3; ping(g, c); if (T.carts < 2) say(g, 'A cart is yours. The drivers run into the forest, and nobody runs after them.'); for (const d of train) if (d.type === 'carter' && far(d, c) < 5 && !d.off) { d.off = 1; break; } }
     for (const d of train) { if (d.off) { const p = along(FOOT - 6); if (far(d, p) < 3) leave(g, d); else go(g, [d], p); } else still(d); }

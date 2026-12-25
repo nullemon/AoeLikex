@@ -101,7 +101,7 @@ export class Life {
     spread(size(6), () => many('crow', 1, 3), 4, 40, 6, (x, y) => near(x, y, 1, (q) => map.block[q]) < 2);
     for (let n = 0; n < Math.max(1, Math.round(1.6 * k)); n++) this.air.push(this.kite(any(N * 0.3, N * 0.7), any(N * 0.3, N * 0.7)));
   }
-  kite(x, y) { return { kind: 'kite', x, y, cx: x, cy: y, r: any(3, 5), a: any(0, 6.28), way: Math.random() < 0.5 ? 1 : -1, h: FLIERS.kite.high, t: any(0, 9), flap: 0 }; }
+  kite(x, y) { return { kind: 'kite', x, y, cx: x, cy: y, r: any(3, 5), a: any(0, 6.28), dir: 0, way: Math.random() < 0.5 ? 1 : -1, h: FLIERS.kite.high, t: any(0, 9), flap: 0 }; }
   // The fowl and the dog that live by a hall or a house.
   village(x, y, r, ...sets) { const made = []; for (const kinds of sets) for (let t = 0; t < 30; t++) { const a = any(0, 6.28), d = r + any(0, 1.6), gx = x + Math.cos(a) * d, gy = y + Math.sin(a) * d; if (!this.free(gx, gy, 0.3)) continue; made.push(this.group(gx, gy, kinds)); break; } return made; }
   group(x, y, kinds, roam) {
