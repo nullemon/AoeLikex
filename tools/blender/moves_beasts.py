@@ -254,8 +254,24 @@ def cattle_moves(name):
     return M, dict(stand=COW_STAND_PLAY, graze=GRAZE_PLAY, drink=COW_DRINK_PLAY, lie=COW_LIE_PLAY)
 
 
+# ------------------------------------------------------------------ goats and sheep: the deer's joints, shorter and quicker steps, the head lower
+def small_moves(kind):
+    sheep = kind[:2] == 'sh'; low = 7 if sheep else 4; still = lambda p: dict(p, neck=p['neck'] - low - 2, z=p['z']); down = dict(z=-.085, pitch=-9, chest=-8)
+    stand = [still(p) for p in STAND]
+    if not sheep: stand = [dict(p, tail=p['tail'] + 58) for p in stand]
+    else: stand = [dict(p, tail=min(p['tail'], 8)) for p in stand]
+    graze = [dict(p, **down, tail=(p['tail'] if sheep else p['tail'] + 50)) for p in GRAZE[:5]]; graze += [blend(stand[0], graze[0], .30), blend(stand[0], graze[0], .68)]
+    def walk(t): b = walk_body(t, neck=-3 - low, nod=.9); return dict(b, tail=2 if sheep else 58, ears=(4 + 7 * c_(t, .2, 2), 4 + 7 * c_(t, .25, 2)))
+    def run(t): b = run_body(t); return dict(b, z=b['z'] + .012 * c_(t, .325, 2), neck=b['neck'] + 12, tail=30 + 10 * c_(t, .1, 2) if sheep else 104, ears=(18 + 22 * c_(t, .2), 18 + 22 * c_(t, .2)))
+    M = dict(stand=stand, graze=graze); W_ = Gait(.94, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .050, 'R': .045}, 12); R_ = Gait(2.25, RUN_LAND, {'F': .24, 'R': .25}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, 12)
+    for g, G_ in (('walk', W_), ('run', R_)): M[g] = [(G_, i / G_.n) for i in range(G_.n)]
+    if sheep: M['die'] = ['fall%d' % i for i in range(5)]
+    return M, dict(stand=STAND_PLAY, graze=GRAZE_PLAY)
+
+
 def moves(kind):
     """name -> list of (pose or (gait, moment)); and how the still ones are played, in eighths of a second."""
+    if kind[:2] in ('go', 'sh'): return small_moves(kind)
     if kind == 'buffalo': return dict(lie=RIVER), dict(lie=RIVER_PLAY)
     if kind[:2] in ('co', 'ox'): return cattle_moves(kind)
     M = dict(stand=STAND, graze=GRAZE, alert=ALERT)

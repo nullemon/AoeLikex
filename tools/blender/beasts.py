@@ -118,6 +118,27 @@ BUFFALO = kind(CATTLE, 0, (), 1.10, tall=.80, px=(330, 260, 150, 150), moves='bu
                       [(.480, .900, .060, .080), (.380, .915, .078, .098), (.270, .920, .085, .106), (.150, .920, .085, .104), (.030, .918, .082, .094), (-.100, .915, .080, .086), (-.200, .910, .075, .080)]],
                ear=dict(at=(.030, -.022, .092), to=(-.20, -.30, .93), long=.255, wide=.066, droop=.12, face=(.80, .25, .10)))
 BUFFALO['throat'] = [(.120, .840, .095, .120), (.300, .850, .118, .160), *BUFFALO['throat'][2:]]; BUFFALO['ridge'] = [(-.18, .950, .300, .046, .044, 1), (-.400, .925, .130, .055, .045, -12)]; KINDS['buffalo'] = BUFFALO
+# goats: the village goats of the Deccan and Rajputana. A deep barrel on strong legs, a short straight face with a beard, hanging ears, the tail up, horns that sweep back.
+# The joints of the legs lie as in the deer, so the same steps fit them.
+def small(fat, legs, **k):
+    T = {**CHITAL, 'ridge': [(.150, .935, .130, .046, .040, -6), (-.18, .935, .260, .044, .036, 1)], 'antler': None, 'moves': 'small', 'colours': 44, **k}
+    T['trunk'] = [(x, z - .030 * math.sin(math.pi * min(1, max(0, (x + .5) / .886))), w * fat, d + .030 * math.sin(math.pi * min(1, max(0, (x + .5) / .886)))) for x, z, w, d in CHITAL['trunk']]
+    for q in ('foreleg', 'hindleg'): T[q] = [(a, b, c * legs, d * legs) for a, b, c, d in CHITAL[q]]
+    T['muscles'] = [(a, b * (.5 + .5 * fat), c, d, e * (.5 + .5 * legs), g, h) for a, b, c, d, e, g, h in CHITAL['muscles']]; T['hoof'] = (.0205, .042, .066); return T
+GOAT = small(1.16, 1.22, tall=.47, vox=.0088, px=(214, 190, 97, 112), nr=(.120, .098, .080), hr_=.062, neck=((.262, .845), (.345, .945), (.425, 1.055)), poll=(.500, 1.165), taill=.17,
+             throat=[(.130, .830, .090, .165), (.255, .880, .088, .172), (.345, .965, .072, .140), (.420, 1.050, .060, .112), (.475, 1.125, .053, .092), (.502, 1.175, .045, .070)],
+             face=(.70, -.714), headlen=.312, skull=[(-.042, .026, -.040, .036), (.010, .048, -.068, .052), (.062, .050, -.088, .059), (.112, .042, -.086, .053), (.162, .032, -.068, .042), (.212, .029, -.054, .037), (.262, .029, -.050, .038), (.294, .020, -.042, .034), (.312, .003, -.028, .020)],
+             eye=(.092, .020, .0525, .0170), nostril=(.294, .008, .022), beard=(.235, .150, .030), ear=dict(at=(.006, .004, .052), to=(-.22, -.55, .80), long=.215, wide=.052, droop=.22, face=(.85, .30, .05)),
+             horns_=1, antler=dict(size=1., burr=.72, at=(.010, .026, .026), beam=[(0, 0, 0), (-.026, .012, .062), (-.078, .030, .116), (-.146, .055, .146), (-.214, .085, .146)], thick=(.0250, .0235, .0200, .0140, .0050), tines=[]))
+LONG_EARS = dict(GOAT['ear'], to=(-.05, -.90, .42), long=.285, wide=.056, droop=.10); BAG = [(-.235, .520, .072, .060, .058, 6)]
+KINDS.update(goat_a=dict(GOAT, coat='goat_black'), goat_b=dict(GOAT, coat='goat_brown', ear=LONG_EARS, tall=.49, ridge=GOAT['ridge'] + BAG, antler=dict(GOAT['antler'], size=.72)), goat_c=dict(GOAT, coat='goat_white', tall=.45, ridge=GOAT['ridge'] + BAG, antler=dict(GOAT['antler'], size=.80)))
+# sheep of the Deccan: long legs, wool on the trunk only, a bowed nose, hanging ears, a thin tail; the ram with horns that curl beside the cheeks
+SHEEP = small(1.26, 1.14, tall=.45, vox=.0088, px=(214, 184, 97, 106), nr=(.130, .108, .085), hr_=.066, neck=((.262, .840), (.345, .915), (.425, 1.000)), poll=(.500, 1.085), taill=.30, wool=.022,
+              throat=[(.130, .820, .100, .180), (.255, .860, .102, .190), (.345, .925, .088, .158), (.420, .990, .070, .122), (.475, 1.050, .058, .096), (.502, 1.092, .048, .072)],
+              face=(.68, -.733), headlen=.320, skull=[(-.042, .026, -.040, .036), (.010, .050, -.068, .053), (.062, .060, -.086, .060), (.112, .060, -.084, .055), (.162, .054, -.068, .045), (.212, .046, -.056, .040), (.264, .036, -.052, .040), (.300, .020, -.042, .035), (.320, .000, -.028, .020)],
+              eye=(.094, .018, .0540, .0165), nostril=(.300, .008, .022), ear=dict(at=(.010, -.006, .054), to=(-.14, -.72, .68), long=.225, wide=.052, droop=.18, face=(.85, .30, .05)))
+CURL = dict(size=1., burr=.9, at=(.012, .022, .034), beam=[(0, 0, 0), (-.046, .030, .040), (-.110, .068, .024), (-.140, .100, -.046), (-.104, .125, -.112), (-.034, .140, -.118), (.014, .152, -.066)], thick=(.0360, .0360, .0330, .0290, .0240, .0170, .0055), tines=[])
+KINDS.update(sheep_a=dict(SHEEP, coat='wool_pale'), sheep_b=dict(SHEEP, coat='wool_dark', tall=.485, antler=CURL))
 KINDS['oxteam'] = dict(KINDS['ox'], px=(470, 400, 215, 250), team='ox')
 
 
@@ -179,6 +200,8 @@ class Body:
         self.loose = np.zeros(n)
         if 'dewlap' in S:
             a, b = (np.array(q) for q in S['dewlap']); d = (b - a) / np.linalg.norm(b - a); out = (v[:, ::2] - a) @ np.array((d[1], -d[0])); along = (v[:, ::2] - a) @ d; self.loose = step(out, .0, .16) * step(abs(v[:, 1]), .062, .040) * step(along, -.12, -.02) * step(along, np.linalg.norm(b - a) + .02, np.linalg.norm(b - a) - .06); v[:, 1] += .010 * self.loose * np.sin(along * 36)
+        if 'wool' in S:      # thick locks on the trunk, thinning out on neck and thighs
+            m = step(v[:, 2], .50, .62) * step(v[:, 0], .46, .34) * step(v[:, 0] + .9 * (v[:, 2] - .9), .52, .36); nn = normals(v, f); g = np.array([pn.noise(Vector((p[0] * 15, p[1] * 15, p[2] * 17))) + .7 * pn.noise(Vector((p[0] * 31 + 4, p[1] * 31, p[2] * 34))) for p in v]); v = v + nn * (m * S['wool'] * (.75 + 1.5 * g))[:, None]
         self.v0 = v; v = soft(v, 3); big = soft(v, 34); nn = normals(v, f); hollow = soft(((big - v) * nn).sum(1)[:, None], 3)[:, 0]
         # every point first belongs to the nearest bone; then the borders are let flow into each other: narrow at the legs, wide on the trunk
         x, y, z = v.T; A = np.array(S['trunk']); D = np.full((n, len(self.names)), 9.); col = {k: i for i, k in enumerate(self.names)}
@@ -193,7 +216,7 @@ class Body:
         trunk = [col['mid'], col['chest'], col['hips']]; D[:, trunk[0]] = tr; best = D.argmin(1); W = np.zeros_like(D); W[np.arange(n), best] = 1; c0, c1, h0, h1 = S['waist']; ch, hi = step(x, c0, c1), step(x, h0, h1); t = W[:, trunk[0]].copy(); W[:, trunk[0]], W[:, trunk[1]], W[:, trunk[2]] = t * (1 - ch - hi), t * ch, t * hi
         near, wide = soft(W, 7), soft(W, 70); knee = max(S['fore'][2][1], S['hind'][1][1]); k = step(z, knee - .10, knee + .02)[:, None]; W = near * (1 - k) + wide * k; W[W < .004] = 0; W /= W.sum(1)[:, None]
         if 'mouth' in S: s = (v - np.array(p0)) @ np.array(self.HU); fc = (v - np.array(p0)) @ np.array(self.HN); m = S['mouth']; q = W[:, col['head']] * step(fc, m[0] + .006, m[0] - .010) * step(s, m[1] - .10, m[1]); W[:, col['jaw']] = q; W[:, col['head']] -= q
-        self.nskin = n; self.fskin = f; self.add(v, f, PAINT[S['coat']](self, v, nn, hollow), W); self.furf = len(self.f)
+        self.pull = W; self.nskin = n; self.fskin = f; self.add(v, f, PAINT[S['coat']](self, v, nn, hollow), W); self.furf = len(self.f)
 
     def rigid(self, v, f, c, bone, b2=None, t=None):
         """A part that hangs on one bone, or goes over from one to the next."""
@@ -226,6 +249,8 @@ class Body:
             for i in range(4): W[:, self.names.index('tail%d' % i)] = t * (1 - e[i]); t = t * e[i]
             self.add(v, f, np.clip(c, 0, 1), W)
         else: self.short_tail(look)
+        if 'beard' in S:
+            s, L, w = S['beard']; o = self.onhead(s, -.050); v, f = solid([(o.x + .010, o.z + .012, w, w * .9), (o.x + .004, o.z - L * .30, w * .85, w), (o.x - .012, o.z - L * .65, w * .55, w * .75), (o.x - .034, o.z - L, .004, .005)], seg=10); v = [tuple(p) for p in v]; self.rigid(v, f, [np.clip(look['face'] * (.80 + .35 * math.sin(6 * math.atan2(p[1], p[0] - o.x))), 0, 1) for p in v], 'head')
         self.hard = len(self.f); A = S.get('antler')
         if A: self.horns(A, look)
         self.gloss = len(self.f); e = S['eye']
@@ -330,6 +355,34 @@ def paint_chital(B, v, nn, hollow):
     hoof = step(z, .062, .054); C = mix(hoof, K['black']); return np.clip(C, 0, 1)
 
 
+COLOURS.update(goat_black=dict(coat=C_('#2b2522'), lite=C_('#4a3e36'), dark=C_('#141010'), neck=C_('#2b2522'), face=C_('#2e2723'), leg=C_('#3a302a'), nose=C_('#15100e'), white=C_('#b9ad98'), patch=(.17, 5.3), blaze=1, earin=C_('#8a6f60')),
+    goat_brown=dict(coat=C_('#6f4527'), lite=C_('#9a6c45'), dark=C_('#2a1810'), neck=C_('#62391f'), face=C_('#6a4022'), leg=C_('#3a2418'), nose=C_('#241610'), white=C_('#b89a78'), stripe=1, cheek=1, earin=C_('#b98d74')),
+    goat_white=dict(coat=C_('#b3a78f'), lite=C_('#c6bca6'), dark=C_('#8d7f69'), neck=C_('#6b3d22'), face=C_('#6b3d22'), leg=C_('#b0a48c'), nose=C_('#3a241c'), white=C_('#c2b7a0'), patch=(.21, 2.1), tan=C_('#6f4226'), blaze=1, earin=C_('#c0937c')),
+    wool_pale=dict(coat=C_('#a8977a'), lite=C_('#bfb092'), dark=C_('#75654e'), neck=C_('#9c8a6c'), face=C_('#33251d'), leg=C_('#6a5340'), nose=C_('#17100d'), white=C_('#bfb092'), earin=C_('#a07a68')),
+    wool_dark=dict(coat=C_('#43322a'), lite=C_('#6b5240'), dark=C_('#1f1512'), neck=C_('#38281f'), face=C_('#2a1d18'), leg=C_('#33251e'), nose=C_('#120c0a'), white=C_('#8a7058'), earin=C_('#7c5a4c')))
+for k_ in ('goat_black', 'goat_brown', 'goat_white', 'wool_pale', 'wool_dark'): q = COLOURS[k_]; q.update(tail=q['coat'] * .95, ear=q['face'] * 1.12, horn=C_('#5d5146') if k_[0] == 'g' else C_('#9a8867'), tip=C_('#2a231e'))
+
+
+def paint_small(B, v, nn, hollow):
+    """Goats and sheep. Head, neck and legs are found by the bones they hang on, so that any proportions will do."""
+    S, K = B.S, COLOURS[B.S['coat']]; x, y, z = v.T; n = len(v); C = np.repeat(K['coat'][None], n, 0); mix = lambda t, c: C + (np.asarray(c) - C) * np.clip(t, 0, 1)[:, None]; col = {k: i for i, k in enumerate(B.names)}; A = np.array(S['trunk']); xx = np.clip(x, A[0, 0], A[-1, 0])
+    zc, hd = (np.interp(xx, A[:, 0], A[:, k]) for k in (1, 3)); up = (z - zc) / hd; head = np.clip(B.pull[:, col['head']] + (B.pull[:, col['jaw']] if 'jaw' in col else 0), 0, 1); neck = np.clip(sum(B.pull[:, col['neck%d' % i]] for i in range(3)), 0, 1); legs = step(z, .62, .52) * (1 - head)
+    p0 = np.array(B.onhead(0, 0)); s = (v - p0) @ np.array(B.HU); f = (v - p0) @ np.array(B.HN); m0 = S['headlen']; trunk = (1 - head) * (1 - neck) * (1 - legs); wool = 'wool' in S
+    hair = np.array([pn.noise(Vector((p[0] * 24, p[1] * 60, p[2] * 40 + p[0] * 24))) + .6 * pn.noise(Vector((p[0] * 55, p[1] * 120, p[2] * 100))) for p in v]); cloud = np.array([pn.noise(Vector(p) * 6) for p in v])
+    C = mix(trunk * step(up, -.10, -.80) * .60, K['lite']); C = mix(trunk * step(up, .35, 1.0) * (.25 if wool else .40), K['dark'] if not wool else K['lite']); C = mix(.20 * cloud + .08, K['lite']); C = mix(neck * (.85 + .1 * cloud), K['neck']); C = mix(legs * .85, K['leg']); C = mix(step(z, .30, .10) * .30, K['dark'])
+    if 'patch' in K:        # clouds of the other colour with torn edges
+        t, seed = K['patch']; q = np.array([pn.noise(Vector((p[0] * 3.4 + seed, (p[1] + .4) * 2.7, p[2] * 3.2 + seed * .7))) for p in v]) + .05 * hair; w = step(q, t - .02, t + .02) * (1 - head) * (1 - neck * (seed < 3)); C = mix(w * .95, K.get('tan', K['white']))
+    if 'stripe' in K: C = mix((trunk + neck) * step(abs(y), .034, .014) * step(nn[:, 2], .2, .6) * .85, K['dark'])
+    C = mix(head, K['face'])
+    if 'blaze' in K: C = mix(head * step(abs(y) + .005 * hair, .026, .014) * step(f, .0, .02) * step(s, -.01, .02) * .9, K['white'])
+    e = np.array(S['eye'][:2])
+    if 'cheek' in K:        # pale stripes from the eyes to the muzzle, pale lips
+        C = mix(head * step(abs(f - e[1] + .012 + (s - e[0]) * .10), .013, .006) * step(abs(s - .16), .10, .08) * step(abs(y), .020, .028) * .85, K['white'])
+    C = mix(head * step(s, m0 - .075, m0 - .045) * .40, K['white'] if K['coat'].sum() > .05 and not wool else K['lite']); C = mix(head * step(s + .3 * abs(f), m0 - .034, m0 - .020), K['nose']); C = mix(head * step(abs(f + .034), .0075, .003) * step(s, m0 - .115, m0 - .085) * .75, K['nose'])      # lips, nose, line of the mouth
+    q = np.hypot(s - e[0], f - e[1]); C = mix(head * step(q, .036, .022) * step(abs(y), .030, .042) * .65, K['nose'])
+    C *= (1 + (.20 if not wool else .10) * hair)[:, None]; C *= np.clip(1 - hollow * (70 if wool else 100), .45, 1.32)[:, None]; C = mix(step(z, .064, .056), K['nose'] * 1.2); return np.clip(C, 0, 1)
+
+
 def paint_cattle(B, v, nn, hollow):
     """Grey, white, red or pied: darker over neck, hump and quarters, pale below; black muzzle with a pale ring above it; wrinkles down the neck and the dewlap."""
     S, K = B.S, COLOURS[B.S['coat']]; x, y, z = v.T; n = len(v); C = np.repeat(K['coat'][None], n, 0); mix = lambda t, c: C + (np.asarray(c) - C) * np.clip(t, 0, 1)[:, None]; A = np.array(S['trunk']); xx = np.clip(x, A[0, 0], A[-1, 0])
@@ -354,7 +407,7 @@ def paint_cattle(B, v, nn, hollow):
     C *= (1 + .10 * hair)[:, None]; C *= np.clip(1 - hollow * 85, .42, 1.30)[:, None]; C = mix(step(z, S['hoof'][2] - .002, S['hoof'][2] - .010), K['nose'] * 1.3); return np.clip(C, 0, 1)
 
 
-PAINT = {'chital': paint_chital, 'hind': paint_chital, **dict.fromkeys(('grey', 'white', 'red', 'pied', 'black'), paint_cattle)}
+PAINT = {**dict.fromkeys(('goat_black', 'goat_brown', 'goat_white', 'wool_pale', 'wool_dark'), paint_small), 'chital': paint_chital, 'hind': paint_chital, **dict.fromkeys(('grey', 'white', 'red', 'pied', 'black'), paint_cattle)}
 
 
 
@@ -395,10 +448,10 @@ class Team:
 
 
 NAPE = .430           # where the yoke lies, before the hump
-BACK = (4, 5, 6)      # in these directions it falls to the other side, so that it always lies with its back to us
+BACK = (4, 5, 6)      # in these directions it falls to the other side, so that it always lies with its legs towards us: with the back towards us they would seem to stand up in the air
 def pose_of(B, item, d):
     if isinstance(item, tuple): return item[0].frame(B, item[1])[0]
-    if isinstance(item, str): return moves_beasts.fall(-1 if d in BACK else 1)[int(item[4:])]
+    if isinstance(item, str): return moves_beasts.fall(1 if d in BACK else -1)[int(item[4:])]
     return item
 
 
