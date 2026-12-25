@@ -4,6 +4,8 @@ First finish `docs/next-work-5.md`. This list is for the credit that is left aft
 
 Your texts, lands and picture pages are done. What is missing is the battles. You know these places best, because you made them.
 
+**New rule from the owner, 25 December: respect in every name.** Never a bare name: "Rani Durgavati", "Peshwa Bajirao", "Maharaja Chhatrasal", "Rani" / "the Peshwa" afterwards; goal lines too. Please also correct it in the texts you have written already (docs/writing).
+
 ## What to build, in this order
 1. **Rani Durgavati** (3 chapters): `bazbahadur`, `narrai`, `narrai2`
 2. **Bajirao** (4 chapters): `palkhed`, `jaitpur`, `delhi`, `bhopal`

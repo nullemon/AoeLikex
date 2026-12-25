@@ -46,7 +46,7 @@ const TENTS = [[50, -16], [55, -12], [46, -13], [79, 32], [78, 38], [52, 93]]; /
 export const chittor = {
   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
   land: plateau.with({ woods: 'hills', starts: [[42, 26], [62, 34]], soil: [1.04, 0.98, 0.88], keep: () => true, roads: [...plateau.roads, [[34, 28], [42, 28], [44, 20], [45, 13]], [[42, 28], [47, 35], [52, 35], [66, 35]], [[42, 28], [43, 44], [42, 56], [46, 66], [49, 78]]] }),
-  story: 'It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army. Your prince, Pratap, is not here. His father the Rana has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.',
+  story: 'It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army. Your prince, Pratap, is not here. His father the Maharana has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.',
   hint: 'Hold for five nights. By day stand in the gaps, by night let the masons close them.',
 
   setup(g) {
@@ -135,7 +135,7 @@ export const chittor = {
     return out;
   },
 
-  truth: '<b>What happened at Chittor:</b> the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again. On the evening of 22 February Jaimal was seeing to the repairs by torchlight when Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning. The women of the fort chose death by fire. In that fight an elephant struck Patta down, and he was brought to Akbar still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers. It was told later that Akbar set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two. Where Prince Pratap was during the siege, we could not find out. Four years later he became Rana of a Mewar without Chittor.',
+  truth: '<b>What happened at Chittor:</b> the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again. On the evening of 22 February Jaimal was seeing to the repairs by torchlight when Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning. The women of the fort chose death by fire. In that fight an elephant struck Patta down, and he was brought to Akbar still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers. It was told later that Akbar set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two. Where Prince Pratap was during the siege, we could not find out. Four years later he became Maharana of a Mewar without Chittor.',
   ending(g) {
     if (g.over === 'victory') return ['Chittor holds', 'Five nights, and every morning the wall stood again. The great camp on the plain has eaten the country bare, and it begins to pack.'];
     return g.task.end === 'hall' ? ['The fort is lost', 'They are in the heart of the fort, and there is nobody left to drive them out.'] : ['Both captains have fallen', 'Nobody is left to say where the next gap must be closed. The wall falls silent.'];
@@ -169,7 +169,7 @@ const CANNONS = [[67, 25], [46, 46]], STORM = [[74, 32], [54, 52]];
 export const kumbhalgarh = {
   names: NAMES, flags: FLAGS, weather: 'hot', nobuild: true, notrain: true,
   land: ridges.with({ woods: 'hills', starts: [[45, 25], [72, 32]], keep: () => true, trees: { edge: 0.34, hill: 0.32 }, grow: groves(ridges) }), // forest on all sides
-  story: 'You were born behind these walls. Now Shahbaz Khan lies before them, and he does not go home when the season turns, as others did. The wall is good. The cistern is not. Every man you keep here drinks from it. Mewar can live without Kumbhalgarh; it cannot live without its Rana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take with you whom you can.',
+  story: 'You were born behind these walls. Now Shahbaz Khan lies before them, and he does not go home when the season turns, as others did. The wall is good. The cistern is not. Every man you keep here drinks from it. Mewar can live without Kumbhalgarh; it cannot live without its Maharana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take with you whom you can.',
   hint: 'Show yourself on the eastern and southern walls. Then slip out through the western gate by night.',
 
   setup(g) {
@@ -205,7 +205,7 @@ export const kumbhalgarh = {
       T.faith += dt * ((men >= want || fires ? 1 / 70 : -(want - men) / want / 75) - (S.dark ? Math.min(0.05, seen * 0.012) : Math.min(0.03, seen * 0.006)));
       T.faith = Math.min(1, T.faith);
       if (T.faith < 0.3 && !T.doubt) { T.doubt = 1; say(g, 'They see few men on the wall, and they begin to wonder. Show yourselves!', true); } else if (T.faith > 0.5) T.doubt = 0;
-      if (T.faith <= 0) { T.known = g.time; T.faith = 0; say(g, 'They know! “The Rana is leaving!” Horsemen ride for the forest. Every man for the western path!', true); }
+      if (T.faith <= 0) { T.known = g.time; T.faith = 0; say(g, 'They know! “The Maharana is leaving!” Horsemen ride for the forest. Every man for the western path!', true); }
     }
     // sunset and sunrise
     if (T.phase !== (S.dark ? 'night' : 'day')) {
@@ -234,7 +234,7 @@ export const kumbhalgarh = {
     guard(g, foes.filter((u) => u.post && u.type !== 'siegegun'), known ? 16 : 9);
 
     // those who come through
-    if (P && !T.gone && far(P, spot(...REFUGE)) < 5) { T.gone = 1; say(g, 'Pratap is in the western hills. Mewar has its Rana. Bring the others after him!'); }
+    if (P && !T.gone && far(P, spot(...REFUGE)) < 5) { T.gone = 1; say(g, 'Maharana Pratap is in the western hills. Mewar has its Maharana. Bring the others after him!'); }
     const R = retreat(g, 'safe', { to: spot(...REFUGE), r: 4.5, need: NEED + 1, who: ['pratap'] }); T.through = R.safe;
     mend(g); wounded(g);
     if (!P && !R.done && !T.gone) { T.end = 'fallen'; g.over = 'defeat'; } else if (R.done) g.over = 'victory'; else if (R.lost) { T.end = T.gone ? 'alone' : 'few'; g.over = 'defeat'; }
@@ -253,14 +253,14 @@ export const kumbhalgarh = {
       { text: `Water in the cistern: ${Math.ceil(T.water)}%`, bar: T.water / 100, bad: T.water < 30 },
       T.known ? 'They know that you are leaving' : `${T.faith < 0.3 ? 'They doubt that you will stay' : 'They believe that you will stay'}: ${T.men || 0} men on the wall, ${EYES[g.difficulty] || 9} needed`,
       `Pickets in the forest: ${left} of 4`,
-      T.gone ? `Pratap is safe. Others: ${others} of ${NEED}` : `Bring Pratap${health(P)} and ${NEED} men to the western hills. Safe: ${others}`,
+      T.gone ? `Maharana Pratap is safe. Others: ${others} of ${NEED}` : `Bring Maharana Pratap${health(P)} and ${NEED} men to the western hills. Safe: ${others}`,
     ];
   },
 
-  truth: '<b>What happened at Kumbhalgarh:</b> Shahbaz Khan laid siege to it in October 1577. The fort fell on 3 April 1578, after about six months. A shortage of water is given as one reason; Akbar’s chronicle tells of a large gun that burst inside the fort. Shahbaz Khan found the fort, but not Pratap: he had already got away. A Mughal book written much later says that he went dressed as a holy man, but nobody knows for certain. The fires on the wall are our invention. Gogunda and Udaipur were taken too, and Shahbaz Khan came back to Mewar more than once in the following years. Pratap was driven from refuge to refuge. Later Mewar told that he lived on bread made of grass seed; that is legend. It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time. Some years later, most say in 1583, Kumbhalgarh was Pratap’s again.',
+  truth: '<b>What happened at Kumbhalgarh:</b> Shahbaz Khan laid siege to it in October 1577. The fort fell on 3 April 1578, after about six months. A shortage of water is given as one reason; Akbar’s chronicle tells of a large gun that burst inside the fort. Shahbaz Khan found the fort, but not Maharana Pratap: he had already got away. A Mughal book written much later says that he went dressed as a holy man, but nobody knows for certain. The fires on the wall are our invention. Gogunda and Udaipur were taken too, and Shahbaz Khan came back to Mewar more than once in the following years. The Maharana was driven from refuge to refuge. Later Mewar told that he lived on bread made of grass seed; that is legend. It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time. Some years later, most say in 1583, Kumbhalgarh was the Maharana’s again.',
   ending(g) {
     if (g.over === 'victory') return ['The nest is empty', 'When they break the gate, there is a dry cistern, a cold hearth, and nobody they came for.'];
-    return { fallen: ['Pratap is struck down', 'His men carry him back behind the wall. Now there is no way out of the fort.'], alone: ['Pratap is alone', 'He has reached the hills, but too few came with him to begin again.'], few: ['Too few are left', 'The garrison is spent, and nobody is left to go with Pratap into the hills.'] }[g.task.end || 'fallen'];
+    return { fallen: ['Maharana Pratap is struck down', 'His men carry him back behind the wall. Now there is no way out of the fort.'], alone: ['Maharana Pratap is alone', 'He has reached the hills, but too few came with him to begin again.'], few: ['Too few are left', 'The garrison is spent, and nobody is left to go with Maharana Pratap into the hills.'] }[g.task.end || 'fallen'];
   },
 };
 
@@ -386,14 +386,14 @@ export const lasthunt = {
       if (T.posts.some((p) => p.taken)) out.push(`Posts taken: ${T.posts.filter((p) => p.taken).length} of 2`);
     }
     if (T.lost) out.push(`Camps lost: ${T.lost} of ${g.difficulty === 'easy' ? 4 : 3}`);
-    out.push(`Keep Pratap alive${health(P)}`);
+    out.push(`Keep Maharana Pratap alive${health(P)}`);
     return out;
   },
 
-  truth: '<b>What happened from 1584 to 1586:</b> Akbar sent Jagannath Kachhwaha of Amber against Mewar; most books say in 1584, some in 1585. He did not catch Pratap. Akbar’s chronicle has only a few lines on it: the army marched on Pratap’s home, he came out by another valley, and there was no victory. Later writers of Mewar even speak of a victory of their own. From 1585 Akbar lived in Lahore and looked to the north-west, and no other great army came in Pratap’s lifetime. He took back Udaipur, Gogunda, Mohi, Mandal and many smaller posts; one count is thirty-six, another eighty-six. He ruled from Chavand in the southern hills, and painters worked there, one of them called Nasiruddin. Chittor and Mandalgarh he never regained. He died on 19 January 1597, as is reported after an injury while hunting. His son Amar Singh fought on until 1615 and then made peace, on terms that spared the Ranas from standing at court. So in the end Mewar did yield, but not in Pratap’s time.',
+  truth: '<b>What happened from 1584 to 1586:</b> Akbar sent Jagannath Kachhwaha of Amber against Mewar; most books say in 1584, some in 1585. He did not catch Maharana Pratap. Akbar’s chronicle has only a few lines on it: the army marched on the Maharana’s home, he came out by another valley, and there was no victory. Later writers of Mewar even speak of a victory of their own. From 1585 Akbar lived in Lahore and looked to the north-west, and no other great army came in the Maharana’s lifetime. He took back Udaipur, Gogunda, Mohi, Mandal and many smaller posts; one count is thirty-six, another eighty-six. He ruled from Chavand in the southern hills, and painters worked there, one of them called Nasiruddin. Chittor and Mandalgarh he never regained. He died on 19 January 1597, as is reported after an injury while hunting. His son Amar Singh fought on until 1615 and then made peace, on terms that spared the Maharanas from standing at court. So in the end Mewar did yield, but not in the Maharana’s time.',
   ending(g) {
     if (g.over === 'victory') return ['Mewar is yours', `He searched the whole forest and found ashes. ${g.task.moves ? `You moved your capital ${g.task.moves === 1 ? 'once' : `${g.task.moves} times`}. ` : ''}Now it can stay where it is.`];
-    return g.task.end === 'camp' ? ['No fire is left', 'The families have lost too many camps. They scatter into the villages, and without them you cannot stay in the forest.'] : ['Pratap is struck down', 'His men bring him away under the trees. The long hunt is over.'];
+    return g.task.end === 'camp' ? ['No fire is left', 'The families have lost too many camps. They scatter into the villages, and without them you cannot stay in the forest.'] : ['Maharana Pratap is struck down', 'His men bring him away under the trees. The long hunt is over.'];
   },
 };
 // the camp is set up in the clearing where the people are now

@@ -2632,20 +2632,20 @@
   "key": "1d1faff323e2"
  },
  "pune_story": {
-  "s": 48.19,
+  "s": 48.17,
   "at": [
    0.04,
    3.2,
-   13.69,
-   23.12,
-   26.74,
-   34.4,
-   38.14,
-   45.2
+   13.66,
+   23.09,
+   26.71,
+   34.38,
+   38.11,
+   45.18
   ],
   "say": [
    "You know every lane of this town.",
-   "An army once razed it to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother.",
+   "An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother.",
    "Now Shaista Khan, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town.",
    "Nobody can beat that army in the field.",
    "But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums.",
@@ -2653,7 +2653,7 @@
    "Two more bands have come in, some as labourers, some in the dress of the Khan's own soldiers.",
    "You want the Khan, not his household."
   ],
-  "key": "e5776e1bad36"
+  "key": "0a7f25059d6f"
  },
  "pune_truth": {
   "s": 88.22,
@@ -2908,6 +2908,62 @@
    "In sixteen seventy-nine his own brother handed Guwahati to the Mughals; in sixteen eighty-two the Ahoms took it back for good."
   ],
   "key": "744c32d3b00e"
+ },
+ "sinhagad_story": {
+  "s": 37.81,
+  "at": [
+   0.04,
+   6.34,
+   11.8,
+   17.79,
+   21.79,
+   27.56,
+   30.67,
+   35.22
+  ],
+  "say": [
+   "You are Tanaji Malusare, a companion of the king since your young days.",
+   "The treaty of sixteen sixty-five cost him twenty-three forts.",
+   "Now he wants them back, and Kondhana above Pune is one of the strongest.",
+   "Bare rock stands around it like a second wall.",
+   "Inside commands Uday Bhan, a Rajput, with many more men than you.",
+   "You will go up by rope in the dark.",
+   "Your brother Suryaji waits below the gate with the rest.",
+   "Reach the gate and let him in."
+  ],
+  "key": "2a1b69032529"
+ },
+ "sinhagad_truth": {
+  "s": 75.08,
+  "at": [
+   0.04,
+   2.86,
+   9.18,
+   14.36,
+   20.03,
+   28.29,
+   34.64,
+   39.82,
+   51.42,
+   57.23,
+   62.15,
+   68.32
+  ],
+  "say": [
+   "What happened that night.",
+   "about three hundred men climbed in with Tanaji; some books say one thousand.",
+   "He and Uday Bhan met in the fight, and both died.",
+   "Tanaji's brother Suryaji rallied the men, and the gate was opened.",
+   "The oldest Maratha chronicle reports one thousand two hundred dead in the garrison.",
+   "In it Shivaji says: \"One fort has been taken, but another fort is gone.\"",
+   "Later this became the famous saying about the fort and the lion.",
+   "Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend.",
+   "The name Sinhagad, the lion's fort, is probably older than the battle.",
+   "Where they climbed is disputed; we chose the western cliff.",
+   "That Suryaji waited before the gate, the breaking rope and the lamps are ours.",
+   "Most of the forts given up in sixteen sixty-five were won back by sixteen seventy-one."
+  ],
+  "key": "3ac8e6ea49a3"
  },
  "sonpet_story": {
   "s": 38.02,
@@ -3258,6 +3314,112 @@
    "No reliable numbers survive from either battle."
   ],
   "key": "34ff0a3ae1d6"
+ },
+ "threekings_story": {
+  "s": 35.0,
+  "at": [
+   0.04,
+   2.73,
+   8.38,
+   18.12,
+   23.36,
+   26.41,
+   31.78
+  ],
+  "say": [
+   "You are Samudragupta.",
+   "Your father chose you before all others, and not everyone was glad.",
+   "Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati.",
+   "Each has an army about half as large as yours, or larger.",
+   "Together they are too many.",
+   "They come to Kaushambi by three roads, and not on the same day.",
+   "Meet the first before the second is there."
+  ],
+  "key": "cc89ea15037a"
+ },
+ "threekings_truth": {
+  "s": 49.21,
+  "at": [
+   0.04,
+   3.83,
+   10.75,
+   16.58,
+   19.38,
+   24.88,
+   28.62,
+   37.64,
+   42.67,
+   46.34
+  ],
+  "say": [
+   "What happened about three hundred and forty.",
+   "A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment.",
+   "It was written by Harishena, a man of his own court, so it praises him.",
+   "It does not say where they fought.",
+   "That it was Kaushambi, and that they came by three roads, is a guess.",
+   "The size of the armies is ours too.",
+   "The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician.",
+   "The pillar is Ashoka's, six centuries older than the poem.",
+   "Most think that it first stood in Kaushambi.",
+   "Today it stands at Prayagraj."
+  ],
+  "key": "94d0bc38c354"
+ },
+ "umberkhind_story": {
+  "s": 41.95,
+  "at": [
+   0.04,
+   9.55,
+   11.4,
+   14.38,
+   24.15,
+   27.16,
+   32.92,
+   35.29,
+   38.19
+  ],
+  "say": [
+   "Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it.",
+   "You have seen it.",
+   "Kartalab Khan leads it.",
+   "With him rides Rai Bagan, the Royal Tigress, a widow who commands her family's troops and who has warned him about these woods.",
+   "They are many times more than you.",
+   "But the gorge is narrow, the stream is dry, and there is only one pool.",
+   "You are Shivaji.",
+   "You need not kill this army.",
+   "You only have to make it understand where it is."
+  ],
+  "key": "beb5f313d038"
+ },
+ "umberkhind_truth": {
+  "s": 77.25,
+  "at": [
+   0.04,
+   3.25,
+   9.04,
+   18.27,
+   31.56,
+   37.48,
+   47.6,
+   53.79,
+   57.67,
+   67.69,
+   73.43
+  ],
+  "say": [
+   "What happened at Umberkhind.",
+   "Kartalab Khan was caught on the forest path between the hills and the coast.",
+   "On the advice of Rai Bagan, it is told, he asked for terms, and Shivaji let the army go and kept its goods.",
+   "Most accounts name two or the third of February sixteen sixty-one, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later.",
+   "The story rests above all on a poem written at Shivaji's own court.",
+   "The numbers differ widely: about twenty thousand against a thousand or fewer is what the winning side and later writers say.",
+   "The historian Jadunath Sarkar's great book does not mention the battle.",
+   "How many died, nobody knows.",
+   "Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her.",
+   "That she and Kartalab Khan spoke of a lion's forest is in the poem.",
+   "The barrier, the one pool and the drums are ours."
+  ],
+  "key": "478acb4c726e"
  },
  "uncle_story": {
   "s": 39.49,

@@ -151,7 +151,7 @@ export const UNITS = {
     desc: 'Leads the chariots that watch the upper ford. His name is not recorded.',
   },
   ashoka: {
-    name: 'Ashoka', art: 'horseman', hp: 480, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
+    name: 'Samrat Ashoka', art: 'horseman', hp: 480, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'You, in the eighth year of your reign. If you fall, the war is lost. Wounds heal slowly away from the fight.',
   },
@@ -243,7 +243,7 @@ export const UNITS = {
   },
   // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   pulakeshin: {
-    name: 'Pulakeshin', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
+    name: 'Pulakeshin II', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'You, king of the Chalukyas. If you fall, all is lost. Wounds heal slowly away from the fight.',
   },
@@ -264,7 +264,7 @@ export const UNITS = {
   },
   // ---- Naiki Devi (js/missions/naiki.js). She has a picture of her own, which cannot fall; the others wear the clothes of others.
   naiki: {
-    name: 'Naiki Devi and the child king', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
+    name: 'Rani Naiki Devi and the child king', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'You, with your son Mularaja beside you. Whoever can see him fights better. If the elephant is driven off, all is lost.',
   },
@@ -287,7 +287,7 @@ export const UNITS = {
   pratap: {
     name: 'Maharana Pratap', art: 'rajput', hp: 820, atk: 19, armor: 4, range: 0.8, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: neither he nor his horse is seen dying
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    desc: 'You, Rana of Mewar, lance in hand. If you fall, all is lost. Wounds heal slowly away from the fight.',
+    desc: 'You, Maharana of Mewar, lance in hand. If you fall, all is lost. Wounds heal slowly away from the fight.',
   },
   hakimkhan: {
     name: 'Hakim Khan Sur', art: 'ghuridlancer', hp: 400, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true,
@@ -312,7 +312,7 @@ export const UNITS = {
   amarsingh: {
     name: 'Prince Amar Singh', art: 'horseman', hp: 640, atk: 17, armor: 3, range: 0.8, cooldown: 1.4, speed: 3.7, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    desc: 'Eldest son of Pratap. If he falls, the battle is lost.',
+    desc: 'Eldest son of Maharana Pratap. If he falls, the battle is lost.',
   },
   bhamashah: {
     name: 'Bhamashah', art: 'horseman', hp: 340, atk: 14, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
@@ -357,7 +357,7 @@ export const UNITS = {
   jagannath: {
     name: 'Jagannath Kachhwaha', art: 'savar', hp: 760, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    desc: 'A Rajput prince of Amber in the emperor’s service. He has orders to find Pratap.',
+    desc: 'A Rajput prince of Amber in the emperor’s service. He has orders to find Maharana Pratap.',
   },
   mewarhorse: {
     name: 'Rider of Mewar', art: 'horseman', hp: 90, atk: 10, armor: 1, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
@@ -366,7 +366,7 @@ export const UNITS = {
   },
   // ---- the campaign of Shivaji (js/missions/shivaji.js). Everybody wears the clothes of others until his own are drawn: docs/campaigns.md, section 6, "Figures to be made".
   shivaji: {
-    name: 'Shivaji', art: 'swordsman', hp: 720, atk: 18, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
+    name: 'Shivaji Maharaj', art: 'swordsman', hp: 720, atk: 18, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
     desc: 'You. If you fall, all is lost. Wounds heal slowly away from the fight.',
   },
@@ -391,7 +391,7 @@ export const UNITS = {
     desc: 'Son of Afzal Khan, an officer of Bijapur. He does not know yet that his father is dead.',
   },
   shivajirides: {
-    name: 'Shivaji', art: 'horseman', hp: 720, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
+    name: 'Shivaji Maharaj', art: 'horseman', hp: 720, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'You, on horseback. If you fall, all is lost.',
   },
@@ -483,7 +483,7 @@ export const UNITS = {
     desc: 'A beam with a box of stones at one end and a sling at the other. It breaks gates from afar, slowly. Dry wood and rope: men with torches need only a few quiet breaths beside it.',
   },
   hammira: {
-    name: 'Hammira', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
+    name: 'Hammir Dev Chauhan', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8, gun: 2 },
     desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. If he falls, all is over.',
   },
