@@ -222,18 +222,18 @@ python3 tools/blender/pixel_art.py render-out/r naiki:7
 python3 tools/blender/pixel_art.py render-out/r chariot:5
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:0
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:6
+mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:1
+mkdir -p render-out/story3 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20 20-23
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20 44-47
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20 68-71
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20 92-95
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm23 27-29
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm23 45-47
-mkdir -p render-out/story3 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
 mkdir -p render-out/story_small2 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small2 kalinga_4 whole
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small tarain_1 whole
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small hydaspes_3 whole
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:2
-mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:1
 mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:4
 mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:0
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:7
