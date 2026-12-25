@@ -56,3 +56,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw
 CAST=/tmp/gatecast_t20 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introgate_test 20
 mkdir -p render-out/story_small3 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small3 tarain2_4 whole
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm23 33-35
+mkdir -p render-out/story_small5 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small5 tarain_3 whole
