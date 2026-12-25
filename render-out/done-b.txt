@@ -219,3 +219,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_c:7
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb66 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 66-71
 CAST=/tmp/introhoh W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 6,40
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:6
