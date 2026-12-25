@@ -213,3 +213,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_b:7
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 sheep_b:5
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 actor:flag1:0-7
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:7
