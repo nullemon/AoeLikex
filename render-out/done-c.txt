@@ -259,3 +259,4 @@ mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/r
 mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:6
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:5
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:7
+mkdir -p render-out/story3 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
