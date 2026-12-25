@@ -134,6 +134,21 @@ const app = {
     this.paused = !this.paused;
     $('screen-menu').hidden = !this.paused; this.showKeys(false);
   },
+  // The first sheep or deer in sight while food is short: once in an open match, unless a villager is at one already.
+  graze(g) {
+    if (this.grazed === g || g.mission || g.time < 8) return;
+    if (g.time > 60 && this.sighted !== g) { this.grazed = g; return; } // a saved match that is well under way
+    this.sighted = g; if (g.players[0].res.food >= 200 || g.time < (this.lookAt || 0) && g.time > this.lookAt - 1) return;
+    this.lookAt = g.time + 1; // once a second is enough
+    const s = g.map.starts[0]; let best = null, bd = 1e9;
+    for (const e of g.ents) if (g.herds.fair(e) && !e.body && e.of !== 1) { // fair: what a villager may take, by the rules of js/herds.js
+      if (g.ents.some((u) => u.owner === 0 && !u.dead && u.order && u.order.id === e.id)) { this.grazed = g; return; }
+      const d = Math.hypot(e.x - s.x, e.y - s.y); if (d < bd && g.visibleAt(e.x, e.y)) { bd = d; best = e; }
+    }
+    if (!best) return;
+    this.grazed = g; const sheep = best.def.family === 'sheep';
+    this.ui.toast(sheep ? 'Sheep: send a villager to bring food' : 'Deer: send a villager to hunt for food', '', 9000, [best.x, best.y]); this.renderer.ping(best.x, best.y, '#f3c95b');
+  },
   // A push for the player who stays at home: once in an open match, after a minute and a half, unless somebody of his has been further out by then.
   nudge(g) {
     if (this.nudged === g || g.mission) return;
@@ -179,7 +194,7 @@ const app = {
         }
         case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
         case 'attacked':
-          if (ev.owner === 0 && g.time - this.lastAlarm > 10) {
+          if (ev.owner === 0 && (g.time - this.lastAlarm > 10 || Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) > 25)) { // silent for ten seconds, unless it is somewhere else
             this.lastAlarm = this.music.alarm = g.time;
             this.trouble = [ev.x, ev.y];
             this.ui.toast(ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
@@ -236,7 +251,7 @@ const app = {
       }
       if (steps >= 4 * this.speed) this.acc = 0;
       this.handleEvents();
-      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g);
+      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.graze(g);
       if (now - this.savedAt > 60000) this.autosave();
       if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }
