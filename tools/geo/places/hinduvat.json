@@ -1,0 +1,218 @@
+{
+ "title": "The pass of Hinduvat, about 1300 (place not certain)",
+ "centre": [
+  26.0985,
+  76.5035
+ ],
+ "km": [
+  6.6,
+  7.7
+ ],
+ "north": 0,
+ "steep": 12,
+ "slope": 7,
+ "above": 45,
+ "pocket": 300,
+ "woods": "hills",
+ "soil": [
+  1.1,
+  0.98,
+  0.66
+ ],
+ "trees": {
+  "edge": 0.1,
+  "hill": 0.07,
+  "slope": 0.36,
+  "plain": 0.03,
+  "forest": 0.55
+ },
+ "marks": {
+  "Pass": [
+   26.0965,
+   76.5075
+  ],
+  "North height": [
+   26.101,
+   76.5125
+  ],
+  "South height": [
+   26.0925,
+   76.501
+  ],
+  "Delhi camp": [
+   26.1195,
+   76.4855
+  ],
+  "Foot": [
+   26.104,
+   76.4985
+  ],
+  "Inner valley": [
+   26.0895,
+   76.5105
+  ],
+  "To the fort": [
+   26.072,
+   76.487
+  ],
+  "To the Banas": [
+   26.129,
+   76.5
+  ],
+  "Hill path": [
+   26.0965,
+   76.4915
+  ]
+ },
+ "road": [
+  {
+   "name": "pass",
+   "line": [
+    "To the Banas",
+    "Delhi camp",
+    [
+     26.1085,
+     76.4915
+    ],
+    "Foot",
+    [
+     26.103,
+     76.504
+    ],
+    "Pass",
+    "Inner valley",
+    "To the fort"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "over the south height",
+   "line": [
+    [
+     26.0893,
+     76.5055
+    ],
+    "South height",
+    [
+     26.0945,
+     76.4965
+    ],
+    "Hill path"
+   ],
+   "clear": 3.4
+  },
+  {
+   "name": "over the north height",
+   "line": [
+    "Pass",
+    [
+     26.0995,
+     76.51
+    ],
+    "North height",
+    [
+     26.1045,
+     76.514
+    ],
+    [
+     26.1068,
+     76.5115
+    ]
+   ],
+   "clear": 3.4
+  }
+ ],
+ "starts": [
+  "Pass",
+  "Delhi camp"
+ ],
+ "open": [
+  {
+   "at": "South height",
+   "r": 3.5
+  },
+  {
+   "at": "North height",
+   "r": 3.5
+  },
+  {
+   "at": "Pass",
+   "r": 5
+  }
+ ],
+ "field": [
+  {
+   "area": [
+    [
+     26.129,
+     76.476
+    ],
+    [
+     26.129,
+     76.486
+    ],
+    [
+     26.125,
+     76.486
+    ],
+    [
+     26.125,
+     76.476
+    ]
+   ]
+  },
+  {
+   "area": [
+    [
+     26.11,
+     76.473
+    ],
+    [
+     26.11,
+     76.483
+    ],
+    [
+     26.104,
+     76.483
+    ],
+    [
+     26.104,
+     76.473
+    ]
+   ]
+  }
+ ],
+ "town": [
+  {
+   "at": "Delhi camp",
+   "r": 8
+  }
+ ],
+ "forest": [
+  {
+   "line": [
+    "Inner valley",
+    [
+     26.08,
+     76.495
+    ],
+    "To the fort"
+   ],
+   "width": 8
+  },
+  {
+   "line": [
+    [
+     26.096,
+     76.515
+    ],
+    [
+     26.096,
+     76.53
+    ]
+   ],
+   "width": 8
+  }
+ ]
+}
