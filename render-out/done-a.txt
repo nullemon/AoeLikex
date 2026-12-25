@@ -85,3 +85,4 @@ python3 tools/blender/rise.py render-out/rise3 town_a3
 python3 tools/blender/rise.py render-out/rise3 wall_a3
 python3 tools/blender/rise.py render-out/rise3 wonder_a3
 mkdir -p render-out/towermen && python3 tools/blender/bits.py render-out/towermen arrows
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts oxteam:0
