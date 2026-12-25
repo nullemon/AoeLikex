@@ -129,7 +129,7 @@ def indian(p, k):
     if k == 0: return p
     p = re.sub(r'[wv]', 'ʋ', p) if k == 2 else p  # light: w stays, or "waits" is heard as "vets"
     p = p.replace('Q', 'oː').replace('A', 'eː').replace('ɹ', 'ɾ').replace('ᵊ', 'ə')  # pure long vowels, r tapped with the tip of the tongue
-    p = re.sub(r't(?!s|\b)' if k == 1 else 't', 'ʈ', p); p = re.sub('d', 'ɖ', p) if k == 2 else p
+    p = re.sub(r'^([ˈˌ]?)t(?!s)' if k == 1 else 't', r'\1ʈ' if k == 1 else 'ʈ', p); p = re.sub('d', 'ɖ', p) if k == 2 else p  # light: only where a word begins; elsewhere it blurs ("twenty", "little", "not")
     if k == 2: p = p.replace('θ', 'tʰ').replace('ð', 'd').replace('ɒ', 'ɔ')
     return p
 

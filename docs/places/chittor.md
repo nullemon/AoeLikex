@@ -26,7 +26,7 @@ North is to the upper right of the screen (the grid's own north, smaller y), so 
 The long, narrow plateau with cliffs all round, about 5.5 km by 0.5 to 0.85 km, about 150 m above the plain; the wall on its edge; the winding western road with its seven gates (Padan, Bhairon, Hanuman, Ganesh, Jorla, Laxman, Ram Pol); Suraj Pol; the small northern gate; the tanks; the royal battery and its covered way in the north; the second battery and covered way in the east, before Suraj Pol; Asaf Khan's battery in the south; the great camp in the north-east; Gambhiri and Berach in the west and north-west.
 
 ## Squeezed
-From west to east everything has 2.2 times its share of room; without that the fort would be ten tiles wide. The batteries, the camp and the trenches stand closer than they did. The southern battery does not fire: from there no way leads up.
+From west to east everything has 2.2 times its share of room; without that the fort would be ten tiles wide. The batteries, the camp and the trenches stand closer than they did. The northern covered way begins on the fort's side of the river. The southern battery does not fire: from there no way leads up.
 
 ## Guessed
 The exact course of the western road and the places of its six lower gates. The ramps under the two covered ways: they climbed the slope, but we know no measures. Houses, fields and the tanks at 45, 63 and 47, 45. The river bed is that of today.
