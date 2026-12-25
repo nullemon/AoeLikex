@@ -2,7 +2,7 @@
 // Here: Haldighati, Gogunda, Mohi, Dewair (chapters 2, 3, 4 and 6). Chittor, Kumbhalgarh and The Last Hunt (1, 5 and 7) are in pratap_sieges.js.
 // In all of them Rajputs stand on both sides, unarmed drivers and their oxen run off unharmed, and the horse Chetak carries his master home.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort } from './kit.js';
-import { many, far, NAMES, off, begin, know, mapped, cheer, wounded, ping, near, calm, beacon, go, force, spot, FLAGS } from './pratap_land.js';
+import { many, far, NAMES, off, begin, know, mapped, cheer, wounded, ping, near, calm, groves, beacon, go, force, spot, FLAGS } from './pratap_land.js';
 import khamnor from '../lands/haldighati.js';
 import basin from '../lands/gogunda.js';
 import moor from '../lands/mohi.js';
@@ -140,7 +140,7 @@ const TOWN = { x0: 28, y0: 28, x1: 44, y1: 44 };
 // The real basin of Gogunda, north up: docs/places/gogunda.md. Each road runs from the edge of the land to the gate, and on into the town
 const ROADS = [['northern', 'n', [36.5, 34]], ['eastern', 'e', [38, 36.5]], ['western', 'w', [34, 36.5]]].map(([name, side, inn]) => ({ name, row: [...basin.road(name), inn], gate: [side, 7] }));
 const GLADE = basin.marks.Glade;
-const ORDER = [2, 0, 1, 2, 1, 0], GRAIN = { easy: 0.23, standard: 0.20, hard: 0.185 }, THROUGH = 8; // part of the store eaten in a second, in hundredths
+const ORDER = [2, 0, 1, 2, 1, 0], GRAIN = { easy: 0.23, standard: 0.20, hard: 0.195 }, THROUGH = 8; // part of the store eaten in a second, in hundredths
 
 export const gogunda = {
   names: NAMES, flags: FLAGS, weather: 'monsoon',
@@ -170,7 +170,7 @@ export const gogunda = {
     const road = ROADS[ORDER[T.n % ORDER.length]], from = spot(...road.row[0]);
     if (!T.gone && !T.warned && g.time > T.next - 18) { T.warned = 1; say_(`Dust over the hills: carts are coming on the ${road.name} road.`); ping(g, spot(...road.row[1])); }
     if (!T.gone && g.time > T.next) {
-      const k = T.n++, pair = k > 3 && k % 2 ? 2 : 1, guards = Math.min(9, many(g, 2.6 + k * 0.45)); T.next = g.time + Math.max(37, 46 - k); T.warned = 0;
+      const k = T.n++, pair = k > 3 && k % 2 ? 2 : 1, guards = Math.min(9, many(g, 2.6 + k * 0.36)); T.next = g.time + Math.max(37, 46 - k); T.warned = 0;
       for (let q = 0; q < pair; q++) {
         const [cart] = put(g, 'supplycart', 1, from.x, from.y + q * 2), [driver] = put(g, 'carter', 1, from.x + 1, from.y + q * 2 + 1);
         Object.assign(cart, { fled: true, road: ROADS.indexOf(road), leg: 1, driver: driver.id, dir: 1 }); driver.fled = true; driver.cart = cart.id;
@@ -323,7 +323,7 @@ const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 360; // seconds to get
 
 export const dewair = {
   names: NAMES, flags: FLAGS, weather: 'haze',
-  land: naal.with({ woods: 'hills', starts: [START, EDGE], keep: () => true, trees: { edge: 0.15, hill: 0.12, forest: 0.42 } }),
+  land: naal.with({ woods: 'hills', starts: [START, EDGE], keep: () => true, trees: { edge: 0.24, hill: 0.24, forest: 0.42 }, grow: groves(naal) }),
   story: 'For four years you have been the hunted one. Now Akbar’s eyes are on Bengal and the Punjab, and his posts in Mewar are far from help. Bhamashah has opened his treasure, and there is an army again. At Dewair the road runs through a long valley, with post after post, and at each a beacon to call for aid. Your son Amar Singh rides beside you. Go quickly from one to the next. Let nobody light the fires.',
   hint: 'Take the four posts. Send riders to each beacon first, so that nobody can light it.',
 

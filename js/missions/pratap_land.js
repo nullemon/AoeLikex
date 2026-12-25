@@ -37,3 +37,8 @@ export const near = (g, o, at, r) => soldiers(g, o).filter((u) => far(u, at) < r
 export const calm = (b) => { if (b) { b.fled = true; b.cooldown = 1e9; } return b; }; // people who do not fight live here: nobody attacks it, nobody shoots from it
 export const beacon = (g, x, y) => { const b = raise(g, 'beacon', 1, Math.floor(O + x), Math.floor(O + y)); b.fled = true; return b; }; // fled: nobody can harm it
 export const go = (g, units, at) => { for (const u of units) if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - at.x, u.order.y - at.y) > 4) g.cmdMove([u], at.x, at.y, false); };
+
+// Trees on closed ground stand in groups, with bare rock and ledges between them. For grow: country.with({ grow: groves(country) })
+export const groves = (country) => function (x, y, rnd) {
+  const it = country.grow.call(this, x, y, rnd); return it === 'tree' && country.shut(x, y) && bump(x + 37, y + 11, 4.2) < 0.52 ? null : it;
+};
