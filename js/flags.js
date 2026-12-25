@@ -50,6 +50,15 @@ export function atHall(R, ctx, game, e, t) {
   R.blit(ctx, p, x, y); R.blit(ctx, f, x, y - p.top);
 }
 
+// On a gate of the dark hill forts (style 5): a short staff on the bastion at the far end. It comes down when the gate is badly broken.
+const SHORT = 88; // sprite pixels of the staff that are used
+export function atGate(R, ctx, game, e, t) {
+  const key = e.style === 5 && e.hp > e.maxHp / 3 && flagOf(game, e.owner), f = key && cloth(key, t + e.id), p = f && pole('staff');
+  if (!p) return;
+  const x = e.sx + (e.w > e.h ? -45 : 45), y = e.sy - 97;
+  R.blit(ctx, { ...p, sh: SHORT, ay: SHORT - 1 }, x, y); R.blit(ctx, f, x, y - (SHORT - 3) / PIXEL);
+}
+
 // Only the leader of a side has a flag over him; the others keep their light and their name. Who leads: the highest rank there is on that side now.
 // Several of the same rank all lead, but where they stand close together only the first of them (rank, strength, age) shows it.
 const RANK = { shivaji: 4, shivajirides: 4, pratap: 4, sanga: 4, sangascars: 4, hammira: 4, prithviraj: 4, samudragupta: 4, pulakeshin: 4, naiki: 4, bajirao: 4, durgavati: 4, chandbibi: 4, porus: 4, ashoka: 4, alexander: 4, kalingaking: 4,
