@@ -342,7 +342,7 @@ export class UI {
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your own people' : 'Shut to you until it is broken');
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
-        else if (d.pop) html += stat('extra', `Supports ${d.pop} people`);
+        else if (d.pop && e.type !== 'town') html += stat('extra', `Supports ${d.pop} people`);
       }
       if (d.desc && e.type !== 'town' && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc">${esc(d.desc)}</p>`;
       html += `</div></div>`;

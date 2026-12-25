@@ -1,4 +1,5 @@
 // Tile map: terrain, blocking grid, map generation and A* pathfinding.
+import { LANDS, relief } from './lands.js';
 
 export const T_GRASS = 0, T_DIRT = 1, T_WATER = 2, T_FORD = 3;
 
@@ -20,10 +21,11 @@ export function shape(size, battle) {
 
 export class GameMap {
   constructor(area, seed, land, battle = false) {
-    const { W, H, N: size } = shape(area, battle);
+    if (typeof land === 'string') { if (!LANDS[land]) throw new Error(`the land ${land} has not been fetched: import js/lands/${land}.js first`); land = LANDS[land]; }
+    const { W, H, N: size } = land && land.real ? { W: land.W, H: land.H, N: land.W + land.H } : shape(area, battle); // real country brings its own measures: js/lands.js
     this.land = land || {}; this.area = area; this.battle = battle; this.W = W; this.H = H;
     this.size = size;
-    this.off = battle ? (size - area) / 2 : 0; // where the old corner of a battlefield lies in the grid
+    this.off = battle ? (shape(area, true).N - area) / 2 : 0; // where the old corner of a battlefield lies in the grid
     const n = size * size;
     this.terrain = new Uint8Array(n);
     this.variant = new Uint8Array(n);
@@ -64,9 +66,10 @@ export class GameMap {
   // Every function gets places on the old 72-tile square, as everywhere in js/missions/, and may use nothing but them and rnd.
   // grow(x, y, rnd): 'tree', 'stone', 'berry' ... or null. earth(x, y): bare earth? keep(x, y): no wells, carts or cattle there. starts: two places. roads: rows of points, trodden paths.
   // water(x, y): 1 deep water, 2 a ford. sights: [name, x, y], wells, carts, hay and cattle where the battle wants them (js/flora.js).
+  // Real country (js/lands.js) fills all this from measured heights, and adds map.steep (nobody can walk there), high, relief, shade, bank, flow, rivers and north.
   // soil: [r, g, b], how the colour of bare earth differs from the usual one (js/ground.js).
   layOut(seed) {
-    const N = this.size, { grow, earth, starts, water } = this.land, rnd = mulberry32(seed), at = (v) => v + 0.5 - this.off;
+    const N = this.size, { earth, starts, water } = this.land, grow = (x, y, r) => this.land.grow(x, y, r), rnd = mulberry32(seed), at = (v) => v + 0.5 - this.off;
     this.fords = []; this.starts = starts.map(([x, y]) => ({ x: x + this.off, y: y + this.off }));
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = this.idx(i, j); this.variant[k] = Math.floor(rnd() * 256);
@@ -76,6 +79,9 @@ export class GameMap {
       const type = grow(at(i), at(j), rnd);
       if (type) this.nodes.push({ type, i, j });
     }
+    if (!this.land.real) return;
+    relief(this.land, this);
+    for (let k = 0; k < N * N; k++) if (this.steep[k] && !this.out[k]) this.block[k]++; // stays when the tree on it is felled
   }
 
   generate(seed) {
@@ -260,7 +266,7 @@ export class GameMap {
       return Math.max(dx, dy) + 0.414 * Math.min(dx, dy);
     };
     const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
-    const heap = [], hf = [];
+    const heap = [], hf = [], most = this.steep ? Math.max(7000, 2 * this.W * this.H) : 7000; // round real hills the way can be long
     const push = (k, f) => {
       let n = heap.length; heap.push(k); hf.push(f);
       while (n > 0) {
@@ -296,7 +302,7 @@ export class GameMap {
       const i = k % N, j = (k - i) / N, hk = h(i, j);
       if (hk === 0) { found = k; break; }
       if (hk < bestH) { bestH = hk; bestK = k; }
-      if (++expanded > 7000) break;
+      if (++expanded > most) break;
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         if (!di && !dj) continue;
         const ni = i + di, nj = j + dj;

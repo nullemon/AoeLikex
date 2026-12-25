@@ -3,7 +3,7 @@
 import { TILE_W, TILE_H } from './data.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, DX = 0.28, DY = -0.60; // how far a shadow reaches for each tile of height, along the two sides of the map
-const HIGH = { 1: 1.15, 2: 1.3, 3: 1.35, 4: 1.5 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43 }, GATE = { 1: 2.0, 2: 2.4, 3: 2.2 }; // by age; the gate of the fourth age has its shadow in the picture
+const HIGH = { 1: 1.25, 2: 1.5, 3: 1.6, 4: 1.7 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43 }, GATE = { 1: 1.9, 2: 2.1, 3: 2.05 }; // by age; the gate of the fourth age has its shadow in the picture
 
 // one block x0..x1, y0..y1 of height h: its foot and all the ground behind it that lies in the dark, always wound the same way round, so that blocks may overlap
 function block(ctx, x0, y0, x1, y1, h) {
@@ -16,7 +16,7 @@ export function wallShade(ctx, list, ways, age) {
   const all = list.filter((e) => e.kind === 'building' && !e.dead && (e.type === 'wall' || e.def.door));
   if (!all.length) return;
   ctx.save(); ctx.fillStyle = 'rgb(12,16,10)';
-  for (const [more, alpha] of [[0.05, 0.18], [0, 0.3]]) { // a soft edge round the dark
+  for (const [more, alpha] of [[0.13, 0.12], [0.08, 0.13], [0.04, 0.14], [0, 0.14]]) { // a soft edge round the dark
     ctx.globalAlpha = alpha; ctx.beginPath();
     for (const e of all) {
       const y = age(e), grown = e.built ? 1 : 0.15 + 0.85 * (e.progress || 0);
@@ -24,12 +24,41 @@ export function wallShade(ctx, list, ways, age) {
         const m = ways(e), t = (THICK[y] || 0.4) + more, h = HIGH[y] * grown + more, x = e.x, z = e.y;
         if (m & 3 || !(m & 12)) block(ctx, m & 1 ? x - 0.5 : x - t, z - t, m & 2 ? x + 0.5 : x + t, z + t, h);
         if (m & 12) block(ctx, x - t, m & 4 ? z - 0.5 : z - t, x + t, m & 8 ? z + 0.5 : z + t, h);
-      } else if (GATE[y]) {
-        const h = GATE[y] * grown + more, w = e.w / 2 - 0.05, d = e.h / 2 - 0.05, t = 0.62;
-        if (e.w > e.h) for (const s of [-1, 1]) block(ctx, e.x + s * (w - t) - t, e.y - d, e.x + s * (w - t) + t, e.y + d, h); else for (const s of [-1, 1]) block(ctx, e.x - d, e.y + s * (d - t) - t, e.x + d, e.y + s * (d - t) + t, h);
+      } else if (GATE[y]) { // roofed from end to end, so its shadow is one with that of the walls beside it
+        const w = e.w / 2, d = e.h / 2, t = 0.45 + more;
+        if (e.w > e.h) block(ctx, e.x - w, e.y - t, e.x + w, e.y + t, GATE[y] * grown + more); else block(ctx, e.x - t, e.y - d, e.x + t, e.y + d, GATE[y] * grown + more);
       }
     }
     ctx.fill('nonzero');
   }
   ctx.restore();
+}
+
+// A building carries its shadow in its picture. Beside a rampart that shadow would be painted over the face of the wall,
+// so there the picture is taken apart: the shadow goes on the ground with those of the walls, and the building is drawn without it.
+export class Apart {
+  constructor() { this.cut = new WeakMap(); this.last = new Map(); this.near = new WeakMap(); }
+  beside(game, e, now) {
+    const was = this.near.get(e); if (was && now - was.t < 1.5) return was.on;
+    const m = game.map; let on = false;
+    for (let j = e.ty - 3; j < e.ty + e.size && !on; j++) for (let i = e.tx; i < e.tx + e.size + 2; i++) {
+      if (!m.inside(i, j) || (j >= e.ty && i < e.tx + e.size)) continue;
+      const o = game.byId.get(m.occ[m.idx(i, j)]); if (o && o.kind === 'building' && (o.def.line || o.def.door)) { on = true; break; }
+    }
+    this.near.set(e, { t: now, on }); return on;
+  }
+  parts(f) {
+    let all = this.cut.get(f.img); if (!all) this.cut.set(f.img, (all = new Map()));
+    const key = f.sx + ',' + f.sy; let q = all.get(key); if (q) return q;
+    const make = (keep) => { const c = document.createElement('canvas'); c.width = f.sw; c.height = f.sh; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh); const d = x.getImageData(0, 0, f.sw, f.sh); for (let i = 3; i < d.data.length; i += 4) if ((d.data[i] < 200) === keep) d.data[i] = 0; x.putImageData(d, 0, 0); return { ...f, img: c, sx: 0, sy: 0 }; };
+    all.set(key, (q = { solid: make(true), shade: make(false) })); return q;
+  }
+  // the building without its shadow, which follows on the ground from the next frame on
+  solid(game, e, f, now) {
+    if (!f || !f.img || !f.pixel || !this.beside(game, e, now)) { this.last.delete(e); return f; }
+    this.last.set(e, f); return this.parts(f).solid;
+  }
+  ground(R, ctx, list) {
+    const seen = new Set(list); for (const e of this.last.keys()) if (e.dead) this.last.delete(e); else if (seen.has(e)) R.blit(ctx, this.parts(this.last.get(e)).shade, e.sx, e.sy);
+  }
 }

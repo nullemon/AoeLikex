@@ -1,0 +1,87 @@
+// Real country for a battle. tools/geo/land.py cuts it from measured heights and writes js/lands/<name>.js; here it becomes the `land` of a mission (js/map.js, layOut).
+// A mission says   import khamnor from '../lands/haldighati.js';   land: khamnor.with({ starts: [...], soil, sights, keep, woods ... })   or only   land: 'haldighati'
+// Every place is counted in tiles on the old 72-tile square, without O, as everywhere in js/missions/. What a mission can ask, also before a game has begun:
+//   at(lat, lon) -> [x, y]      where(x, y) -> [lat, lon]      marks.<name> -> [x, y]      road(name) and river(name) -> rows of points
+//   kind(x, y): '.' open, '^' slope with scrub, '#' too steep to walk, '~' water, '=' ford, 'd' bank or dry bed, 'f' forest, 'a' fields, 't' town
+//   height(x, y): metres above the sea       open(x, y): below 0 where one can walk, else how many tiles inside the hill (as know() in pratap_land.js wants it)
+//   north: where north points on the screen, degrees clockwise from the top. metres: to a tile, on average. across, down: which km got how much room.
+const O = 29, RIM = 3, CODE = Array.from({ length: 92 }, (_, n) => String.fromCharCode(35 + n)).filter((c) => !"\\`'".includes(c)), SIGN = new Map(CODE.map((c, n) => [c, n]));
+export const LANDS = {}; // those that have been fetched, by name
+
+const hash = (i, j) => { let h = Math.imul(i * 374761393 + j * 668265263, 1274126177); h ^= h >>> 15; return ((Math.imul(h, 1103515245) ^ (h >>> 13)) >>> 0) / 4294967296; };
+const bump = (x, y, wide) => { // soft hills of chance, 0 to 1
+  x /= wide; y /= wide; const i = Math.floor(x), j = Math.floor(y), u = (x - i) ** 2 * (3 - 2 * (x - i)), v = (y - j) ** 2 * (3 - 2 * (y - j));
+  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
+};
+const along = (x, from, to) => { let k = 1; while (k < from.length - 1 && x > from[k]) k++; return to[k - 1] + (x - from[k - 1]) * (to[k] - to[k - 1]) / (from[k] - from[k - 1]); };
+export const apart = (x, y, row) => { // tiles from a row of points joined by straight lines
+  let best = 1e9;
+  for (let k = 1; k < row.length; k++) { const [a, b] = row[k - 1], [c, d] = row[k], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 || 1))); best = Math.min(best, Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t)); }
+  return best;
+};
+
+// How thickly trees stand, as a share of the tiles. A mission changes single ones: with({ trees: { slope: 0.05 } })
+const TREES = { edge: 0.42, hill: 0.24, slope: 0.34, plain: 0.02, forest: 0.62, crags: 0.10 };
+
+export function real(data) {
+  const { W, H, centre, north, across, down } = data, N = W + H, mid = N / 2 - O, a = north * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ky = 6371.0088 * Math.PI / 180, kx = ky * Math.cos(centre[0] * Math.PI / 180);
+  let got = null;
+  const kept = (i, j) => Math.abs(i + j + 1 - N) <= H + RIM && Math.abs(i - j) <= W + RIM;
+  const read = () => { // unpacked when first needed
+    if (got) return got;
+    const kind = new Array(N * N).fill('#'), high = new Float32Array(N * N), deep = new Float32Array(N * N), rows = data.ground.split('|'); let at = 0;
+    for (let j = 0; j < N; j++) for (let i = 0, c = 0; i < N; i++) if (kept(i, j)) { kind[j * N + i] = rows[j][c++]; high[j * N + i] = data.low + data.step * (SIGN.get(data.high[at]) * CODE.length + SIGN.get(data.high[at + 1])); at += 2; }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (!kept(i, j)) { // beyond the rim: as at the nearest kept place
+      const s = Math.max(-H - 1, Math.min(H + 1, i + j + 1 - N)), d = Math.max(-W - 1, Math.min(W + 1, i - j)), x = Math.max(0, Math.min(N - 1, (s + d + N - 1) >> 1)), y = Math.max(0, Math.min(N - 1, (s - d + N - 1) >> 1));
+      if (kept(x, y)) { high[j * N + i] = high[y * N + x]; kind[j * N + i] = kind[y * N + x]; }
+    }
+    for (let k = 0; k < N * N; k++) deep[k] = kind[k] === '#' ? 99 : 0; // tiles from the open ground, inside a hill
+    const step = (i, j, p, q) => { if (i >= 0 && j >= 0 && i < N && j < N && p >= 0 && q >= 0 && p < N && q < N) deep[j * N + i] = Math.min(deep[j * N + i], deep[q * N + p] + (p !== i && q !== j ? 1.414 : 1)); };
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { step(i, j, i - 1, j); step(i, j, i, j - 1); step(i, j, i - 1, j - 1); step(i, j, i + 1, j - 1); }
+    for (let j = N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--) { step(i, j, i + 1, j); step(i, j, i, j + 1); step(i, j, i + 1, j + 1); step(i, j, i - 1, j + 1); }
+    return got = { kind, high, deep };
+  };
+  const tile = (x, y) => Math.max(0, Math.min(N - 1, Math.floor(y + O))) * N + Math.max(0, Math.min(N - 1, Math.floor(x + O)));
+  const kind = (x, y) => read().kind[tile(x, y)], shut = (x, y) => kind(x, y) === '#';
+  const roads = data.roads.map((r) => r.line), byName = (list, name) => { const r = list.find((q) => q.name === name) || (name === undefined && list[0]); if (!r) throw new Error(`${data.name} has no "${name}"`); return r.line; };
+  const base = {
+    ...data, real: true, roads, trees: {}, read,
+    at(lat, lon) { const e = (lon - centre[1]) * kx, n = (lat - centre[0]) * ky, d = along(e * ca + n * sa, across.km, across.at), s = along(e * sa - n * ca, down.km, down.at); return [(s + d) / 2 + mid, (s - d) / 2 + mid]; },
+    where(x, y) { const u = along(x - y, across.at, across.km), v = along(x + y - 2 * mid, down.at, down.km); return [centre[0] + (u * sa - v * ca) / ky, centre[1] + (u * ca + v * sa) / kx]; },
+    road: (name) => byName(data.roads, name), river: (name) => byName(data.rivers, name), kind, shut,
+    height: (x, y) => read().high[tile(x, y)], open: (x, y) => { const d = read().deep[tile(x, y)]; return d ? d : -1; },
+    water: (x, y) => ({ '~': 1, '=': 2 })[kind(x, y)] || 0,
+    earth: (x, y) => { const k = kind(x, y); return k === 'd' || k === 't' || (k === '^' && bump(x, y, 4) > 0.42) || (k === '.' && bump(x, y + 50, 6) > 0.62) || (k === 'a' && bump(x, y, 3) > 0.7); },
+    grow(x, y, rnd) {
+      const k = kind(x, y), T = { ...TREES, ...this.trees }; if ('~=dat'.includes(k)) return null;
+      if (k !== '#') {
+        if (roads.some((r) => apart(x, y, r) < 2.2)) return null;
+        const c = bump(x + 90, y, 4.5); return rnd() < (k === 'f' ? T.forest : k === '^' ? (c > 0.60 ? T.slope : 0) : c > 0.83 ? T.plain * 15 : 0) ? 'tree' : null;
+      }
+      const deep = read().deep[tile(x, y)], hides = [1, 2].some((q) => !shut(x - q, y - q)); // tall trees right in front of a way would hide who walks on it
+      const r = rnd(), n = (deep < 2.3 ? T.edge : T.hill * (0.4 + 1.2 * bump(x, y, 5))) * (hides ? 0.35 : 1);
+      return r < n ? 'tree' : deep < 2.3 && r > 1 - T.crags ? 'stone' : null;
+    },
+    keep: (x, y) => kind(x, y) === '#', // no wells, carts or cattle on the crags; a mission may name more ground
+    starts: [[mid + H / 4, mid + H / 4], [mid - H / 4, mid - H / 4]],
+    with(more) { const keep = more.keep; return Object.assign(Object.create(null), this, more, keep ? { keep: (x, y) => shut(x, y) || keep(x, y) } : null); },
+  };
+  return LANDS[data.name] = base;
+}
+
+// What js/map.js keeps of it for the rules and the painters: arrays with one number for each tile.
+export function relief(land, map) {
+  const { kind, high } = land.read(), N = map.size, n = N * N, soft = (f, times = 1) => { // evened out with the tiles around
+    for (let t = 0; t < times; t++) { const g = new Float32Array(n); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let s = 0, w = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= N || y >= N) continue; const q = (2 - Math.abs(a)) * (2 - Math.abs(b)); s += f[y * N + x] * q; w += q; } g[j * N + i] = s / w; } f = g; }
+    return f;
+  };
+  map.high = high; map.steep = Uint8Array.from(kind, (k) => (k === '#' ? 1 : 0)); map.north = land.north;
+  const crag = soft(Float32Array.from(kind, (k) => (k === '#' ? 1 : k === '^' ? 0.55 : 0))); map.relief = crag.map((v, k) => (map.steep[k] ? Math.max(0.8, v) : Math.min(0.78, v)));
+  map.bank = soft(Float32Array.from(kind, (k) => (k === 'd' ? 1 : 0)));
+  // Light from the upper left of the screen. Its strength follows the country, so that low hills are seen as well as high ones.
+  const h = soft(high, 2), lean = new Float32Array(n), at = (i, j) => h[Math.max(0, Math.min(N - 1, j)) * N + Math.max(0, Math.min(N - 1, i))]; let sum = 0, c = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const right = at(i + 1, j - 1) - at(i - 1, j + 1), low = at(i + 1, j + 1) - at(i - 1, j - 1), v = right * 0.6 + low * 0.8; lean[j * N + i] = v; if (!map.out[j * N + i]) { sum += v * v; c++; } }
+  const k = 0.115 / Math.max(3, Math.sqrt(sum / c)); map.shade = soft(lean.map((v) => 1 + Math.max(-0.28, Math.min(0.18, v * k))), 1);
+  const wide = [...land.rivers].filter((r) => !r.dry).sort((p, q) => q.width - p.width)[0]; map.rivers = land.rivers;
+  if (wide) { const [a, b] = wide.line[0], [x, y] = wide.line[wide.line.length - 1], l = Math.hypot(x - a, y - b) || 1; map.flow = { x: (x - a) / l, y: (y - b) / l }; }
+}

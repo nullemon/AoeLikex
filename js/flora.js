@@ -90,6 +90,7 @@ export function flora(map) {
     for (let b = 0; b < h; b++) for (let c = 0; c < w; c++) taken[(y + b) * N + x + c] = 1;
     if (map.inside(x + w, y) && !taken[y * N + x + w]) put('haystack', x + w + 0.45, y + 0.5, 0, true);
   }
+  for (const [x, y, w, h] of map.land.plots || []) fields.push({ x: x + map.off, y: y + map.off, w, h }); // real fields
   const STILL = new Set(['well', 'cart', 'haystack', 'herostone', 'pond', 'lamp', 'log1']);
   for (const [name, x, y] of map.land.sights || []) put(name, x + map.off, y + map.off, name === 'pond' ? 2 : 0, STILL.has(name)); // what a battle has set out by hand
   place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));

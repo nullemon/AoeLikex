@@ -5,6 +5,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { groundFields, survey, bumps, STEP, WET, SHORE, BARE, WOOD, TRACK, FIELD, PAVE } from './ground.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, C = 256, UNIT = 170, KEEP = 72; // a piece in map pixels, one pixel each; steps of height to a unit; pieces kept
+const EVEN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.47); // evens out the few steps of tone
 const canvas = (w = C, h = C) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 
@@ -39,14 +40,14 @@ export class Puddles {
     p.H = H; p.key = '-'; // the old picture stays until the new one is ready
   }
   // The water's level, in steps of height, for how full the land is (0 to 1).
-  level(pool) { return 128 + (0.52 - 0.47 * pool ** 0.75) * UNIT; }
+  level(pool) { return 128 + (0.53 - 0.41 * pool ** 0.75) * UNIT; }
 
   // The sky that drifts through the puddles: heaps of light cloud and the dark between them; sun (0 to 1): warm and low after the rain.
   sky(sun) {
     let t = this.skies.get(sun); if (t) return t; const c = canvas(), x = c.getContext('2d'), id = x.createImageData(C, C), d = id.data;
     for (let n = 0; n < C * C; n++) {
-      const q = n % C, y = n >> 8, e = ((q * 7 + y * 5) & 3) / 4 - 0.375, m = this.mirror[n] / 255, l = clamp(Math.round((m * 1.15 - 0.05 + e * 0.10) * 8) / 8), w = sun, i = n * 4; // grey heaps in the rain; blue with white, a little warm, after it
-      d[i] = (50 + 138 * l) * (1 - w) + (64 + 182 * l) * w; d[i + 1] = (66 + 134 * l) * (1 - w) + (112 + 122 * l) * w; d[i + 2] = (86 + 126 * l) * (1 - w) + (158 + 58 * l) * w; d[i + 3] = 255 * clamp(0.62 + 0.36 * l);
+      const q = n % C, y = n >> 8, e = EVEN[(y & 3) * 4 + (q & 3)], m = this.mirror[n] / 255, l = clamp(Math.round((m * 1.05 - 0.12 + e * 0.08) * 8) / 8), w = sun, i = n * 4; // grey heaps in the rain; blue with white, a little warm, after it
+      d[i] = (48 + 112 * l) * (1 - w) + (62 + 148 * l) * w; d[i + 1] = (62 + 110 * l) * (1 - w) + (106 + 106 * l) * w; d[i + 2] = (80 + 104 * l) * (1 - w) + (148 + 62 * l) * w; d[i + 3] = 255 * clamp(0.62 + 0.36 * l);
     }
     x.putImageData(id, 0, 0); this.skies.set(sun, (t = this.pen.createPattern(c, 'repeat'))); return t;
   }
@@ -56,7 +57,7 @@ export class Puddles {
     let any = false;
     for (let y = 0, n = 0; y < C; y++) {
       for (let q = 0; q < C; q++, n++) {
-        const low = D[y * 512 + ((q + ox) & 511)] / 255, e = ((q * 7 + y * 5) & 3) / 4 - 0.375, i = n * 4; // e: evens out the few steps of tone
+        const low = D[y * 512 + ((q + ox) & 511)] / 255, e = EVEN[(y & 3) * 4 + (q & 3)], i = n * 4; // e: evens out the few steps of tone
         let a = wet ? clamp((wet * 1.55 - low) * 2.4 + e * 0.35) * (0.17 + 0.23 * wet + 0.05 * (0.5 - low) + 0.07 * blue) : 0, r = 26 - 6 * blue, g = 23 + 3 * blue, b = 31 + 25 * blue; // blue: the dark of a storm
         if (pool > 0) {
           const dep = (H[n] - L) / UNIT;
@@ -73,7 +74,7 @@ export class Puddles {
     if (any) {
       const x0 = p.i * C, y0 = p.j * C, near = stands.filter(([f, sx, sy]) => { const w = f.sw / (f.pixel || 2), h = f.ay / (f.pixel || 2); return sx + w > x0 && sx - w < x0 + C && sy < y0 + C && sy + h > y0; });
       if (near.length) {
-        const c = canvas(), k = c.getContext('2d'); k.imageSmoothingEnabled = false;
+        const c = canvas(), k = c.getContext('2d'); k.imageSmoothingQuality = 'low';
         for (const [f, sx, sy] of near) { const u = 1 / (f.pixel || 2); k.setTransform(1, 0, 0, -0.9, Math.round(sx - x0), Math.round(sy - y0)); k.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, -f.ax * u, -f.ay * u, f.sw * u, f.sh * u); }
         k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = 0.45; k.fillStyle = '#1c2430'; k.fillRect(0, 0, C, C); k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(p.mask, 0, 0); p.dark = c;
       }
@@ -95,7 +96,7 @@ export class Puddles {
       const id = i + ',' + j; let p = this.pieces.get(id); if (!p) this.pieces.set(id, (p = { i, j, key: '' })); p.seen = this.count;
       if (p.c) {
         if (p.any && p.t !== Math.floor(this.drift) && !((i + j * 3 + this.count) & 3)) this.mirrorIn(p); // a quarter of them in each frame
-        ctx.drawImage(p.c, i * C, j * C); if (light > 0.02 && p.any) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 * light; ctx.drawImage(p.c, i * C, j * C); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } // the water shows the lightning
+        ctx.drawImage(p.c, i * C, j * C); if (light > 0.02 && p.any) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 * light; ctx.drawImage(p.c, i * C, j * C); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } // the water shows the lightning
       } else if (plain && w) { ctx.fillStyle = plain; ctx.fillRect(i * C, j * C, C, C); }
       const rank = !p.H ? 3 : !p.c ? 4 : p.key !== key ? 2 : p.worn !== F.worn ? 1 : 0; if (rank && (!want || rank > want.rank || (rank === want.rank && (p.done || 0) < (want.p.done || 0)))) want = { p, rank }; // the one that has waited longest
     }

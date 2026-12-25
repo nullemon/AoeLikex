@@ -10,6 +10,7 @@ For the makers of the game, not for the player: nothing of this is shown in the 
 | Lettering (`assets/fonts`, carved titles) | drawn for this game in `tools/blender/glyphs*.py` and `letters.py` | ours |
 | Music and sounds | see `docs/sound-sources.md`: our own tunes; recordings that are CC0 or in the public domain | no credit required; the check named there is still to be done |
 | Voices | spoken by the model Kokoro-82M, worked over by `tools/voice` | the model is under the Apache License 2.0 |
+| Heights of real places (`js/lands`) | Terrain Tiles, open data on AWS (Mapzen, Tilezen), cut and simplified by `tools/geo`; for India they rest on SRTM (NASA, USGS) and, for wide and sea parts, GMTED2010 and ETOPO1 | open; the source asks to be named: "SRTM and GMTED2010 courtesy of the U.S. Geological Survey, ETOPO1 of NOAA". To be checked against the attribution page of the tiles before release |
 | History | retold in our own words from the sources listed in `docs/eras.md`, `docs/campaigns.md`, `docs/flags.md` | facts are free. Wikipedia's text is under CC BY-SA 4.0: do not copy its sentences |
 
 ## Used to make it, not delivered with the game
