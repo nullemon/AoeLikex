@@ -4,10 +4,16 @@ Every tree is modelled in Blender by our own scripts and turned into a pixel spr
 
 - `tools/blender/trees.py`: broad-leaved trees. `tools/blender/palms.py`: palms, bamboo, conifers, low plants, dead wood.
 - `tools/blender/stages.py <folder> <name>`: how a tree is felled. The fall itself is not drawn: `js/using.js` tips the picture over.
-- `tools/blender/trees.py <folder> install`: freshens the leaves and copies pictures and felling sheets into the game.
-- `js/trees.js`: the list of names. `js/grove.js`: which tree stands where.
+- `tools/blender/trees.py <folder> install`: gives every kind its own green (`LEAF`), makes the pictures a sixth smaller and puts them and the felling sheets into the game. `palms.py <folder> install` does the same for its plants.
+- `js/trees.js`: the list of names, written by `tools/trees_list.py`; a kind is listed only when all its pictures are there. `js/grove.js`: which tree stands where.
 
-**Size.** Heights are shortened: a real sal of 25 m would be 15 times as tall as a man; ours is 3.6 times. The order is true: silk-cotton, sal and arjuna are the highest, then teak and the figs, then mango and ashoka, then babul and khejri.
+**Size.** Heights are shortened: a real sal of 25 m would be 15 times as tall as a man; ours is about 3 times (drawn at 3.6, then made smaller by a sixth, because the crowns hid riders). The order is true: silk-cotton, sal and arjuna are the highest, then teak and the figs, then mango and ashoka, then babul and khejri.
+
+**Colour.** Judge it in a match, never on a lawn picture: the ground of the game is brown and dull. Mango stays dark with quiet bronze leaves, otherwise it looks like a fruit grove, which is food.
+
+**View.** At the start of a match no broad crown stands up to three tiles before anybody (`clearView` in `js/grove.js`).
+
+**Never cut.** Pipal, banyan and khejri are holy to many, so they are never wood in the game. They stand alone by wells, villages, roads and fields (`sacred` in `js/flora.js`); nobody can choose, cut or burn them, or build over them. The amount of wood on a map is the same. Never put these three into the wood lists of `js/grove.js`.
 
 **Respect.** No thread, red mark, lamp or sign is put on any tree. One peepal has the plain brick seat that villages build.
 

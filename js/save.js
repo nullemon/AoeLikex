@@ -1,5 +1,6 @@
 // Saving and loading. A saved game is plain text in the browser's own storage; nothing leaves the device.
 import { UNITS, BUILDINGS, NODES, PLAYERS } from './data.js';
+import { makeRoom } from './flora.js';
 import { Game } from './game.js';
 import { AI } from './ai.js';
 import { BEASTS } from './herds.js';
@@ -22,7 +23,7 @@ export function freeze(game, ai) {
   const bare = ({ def, sx, sy, z, wx, wy, still, guests, ...rest }) => (guests && guests.length ? { ...rest, guests: guests.map(bare) } : rest), ents = game.ents.filter((e) => !e.dead).map(bare); // guests: those inside a hall or tower
   return JSON.stringify({
     v: VERSION, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null,
-    time: game.time, damp: game.damp, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
+    time: game.time, damp: game.damp, cleared: game.cleared, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v));
 }
@@ -39,6 +40,7 @@ export function thaw(text) {
     if (e.kind === 'unit' || e.kind === 'beast') continue;
     game.stand(e, true);
   }
+  game.cleared = [...(s.cleared || []), ...makeRoom(game.map, (m) => !s.cleared && s.ents.some((e) => e.kind === 'unit' && Math.abs(e.x - m.x) < 1 && Math.abs(e.y - m.y) < 1), s.cleared)].filter((k, n, a) => a.indexOf(k) === n); // an older game knows nothing of the old trees
   for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
   game.task = s.task; game.match = matchOf(s); game.groups = s.groups || {};
   s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; if (p.known) q.known = p.known; unpack(p.explored, q.explored); });
