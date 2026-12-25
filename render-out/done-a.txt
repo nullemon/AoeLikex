@@ -259,3 +259,4 @@ mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 canno
 CAST=/tmp/gatecast_05 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 30-35
 CAST=/tmp/gatecast_11 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 66-71
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:12-23/192 python3 tools/blender/credits.py render-out/start2 steps
+python3 tools/blender/pixel_art.py render-out/r alexander:0
