@@ -21,7 +21,7 @@ const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return
 export const puri = {
   names: ['Chalukyas', 'Mauryas of the Konkan'], flags: ['chalukya', 'konkan'], weather: 'fair', nobuild: true, notrain: true,
   land: coast.with({ starts: [M.Camp, M.Town], sights: [['well', M.Camp[0] - 4.5, M.Camp[1] - 5.5], ['well', M.Town[0] + 1.5, M.Town[1] - 5.5], ['cart', M.Camp[0] + 6.5, M.Camp[1] - 2.5], ['haystack', M.Camp[0] + 9.5, M.Camp[1] + 9.5], ['haystack', M.NorthQuay[0] + 5.5, M.NorthQuay[1] - 6.5]] }),
-  story: 'You are <b>Pulakeshin</b>, king of the Chalukyas. While you and your uncle fought over the throne, the lords of the coast stopped sending tribute. They are the Mauryas of the Konkan, and they carry the name of a very old and very great house. Their town is Puri, and people call it the Fortune of the western sea. It lies on a headland. Behind it is the sea, and before it is a creek that fills and empties twice a day. Your ships already wait off the coast. But a ship needs a quay, and the quays belong to Puri.',
+  story: 'You are <b>Pulakeshin</b>, king of the Chalukyas. While you and your uncle fought over the throne, the lords of the coast stopped sending tribute. They are the Mauryas of the Konkan, and they carry the name of a very old and very great house. Their town is Puri, and people call it the Fortune of the western sea. It lies on a headland. Behind it is the sea, and before it is a creek that fills and empties twice a day. Your ships already wait off the coast. But a ship needs a landing place, and the landing places belong to Puri.',
   hint: 'Cross at low water, all together. Take the western quay, and your ships will land men there. Then win the harbour and the town.',
 
   setup(g) {
