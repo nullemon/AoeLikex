@@ -101,3 +101,4 @@ mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts 
 python3 tools/blender/grow.py render-out/moss/grow barracks_a4
 python3 tools/blender/grow.py render-out/moss/grow stable_a2
 python3 tools/blender/grow.py render-out/moss/grow range
+python3 tools/blender/pixel_art.py render-out/r horseman:6
