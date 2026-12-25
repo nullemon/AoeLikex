@@ -2632,20 +2632,20 @@
   "key": "1d1faff323e2"
  },
  "pune_story": {
-  "s": 48.19,
+  "s": 48.17,
   "at": [
    0.04,
    3.2,
-   13.69,
-   23.12,
-   26.74,
-   34.4,
-   38.14,
-   45.2
+   13.66,
+   23.09,
+   26.71,
+   34.38,
+   38.11,
+   45.18
   ],
   "say": [
    "You know every lane of this town.",
-   "An army once razed it to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother.",
+   "An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother.",
    "Now Shaista Khan, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town.",
    "Nobody can beat that army in the field.",
    "But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums.",
@@ -2653,7 +2653,7 @@
    "Two more bands have come in, some as labourers, some in the dress of the Khan's own soldiers.",
    "You want the Khan, not his household."
   ],
-  "key": "e5776e1bad36"
+  "key": "0a7f25059d6f"
  },
  "pune_truth": {
   "s": 88.22,
@@ -2908,6 +2908,62 @@
    "In sixteen seventy-nine his own brother handed Guwahati to the Mughals; in sixteen eighty-two the Ahoms took it back for good."
   ],
   "key": "744c32d3b00e"
+ },
+ "sinhagad_story": {
+  "s": 37.81,
+  "at": [
+   0.04,
+   6.34,
+   11.8,
+   17.79,
+   21.79,
+   27.56,
+   30.67,
+   35.22
+  ],
+  "say": [
+   "You are Tanaji Malusare, a companion of the king since your young days.",
+   "The treaty of sixteen sixty-five cost him twenty-three forts.",
+   "Now he wants them back, and Kondhana above Pune is one of the strongest.",
+   "Bare rock stands around it like a second wall.",
+   "Inside commands Uday Bhan, a Rajput, with many more men than you.",
+   "You will go up by rope in the dark.",
+   "Your brother Suryaji waits below the gate with the rest.",
+   "Reach the gate and let him in."
+  ],
+  "key": "2a1b69032529"
+ },
+ "sinhagad_truth": {
+  "s": 75.08,
+  "at": [
+   0.04,
+   2.86,
+   9.18,
+   14.36,
+   20.03,
+   28.29,
+   34.64,
+   39.82,
+   51.42,
+   57.23,
+   62.15,
+   68.32
+  ],
+  "say": [
+   "What happened that night.",
+   "about three hundred men climbed in with Tanaji; some books say one thousand.",
+   "He and Uday Bhan met in the fight, and both died.",
+   "Tanaji's brother Suryaji rallied the men, and the gate was opened.",
+   "The oldest Maratha chronicle reports one thousand two hundred dead in the garrison.",
+   "In it Shivaji says: \"One fort has been taken, but another fort is gone.\"",
+   "Later this became the famous saying about the fort and the lion.",
+   "Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend.",
+   "The name Sinhagad, the lion's fort, is probably older than the battle.",
+   "Where they climbed is disputed; we chose the western cliff.",
+   "That Suryaji waited before the gate, the breaking rope and the lamps are ours.",
+   "Most of the forts given up in sixteen sixty-five were won back by sixteen seventy-one."
+  ],
+  "key": "3ac8e6ea49a3"
  },
  "sonpet_story": {
   "s": 38.02,

@@ -1,5 +1,11 @@
 # Report on the writing work
 
+## Fifth list of small jobs (25 December 2026)
+- Skandagupta and Yashodharman: menu lines in both languages, fifteen names, three and four figures. Not sure how to say: Bhitari, Risthal, Sondani, Mihirakula.
+- `plainer.md`, part 1: 205 plainer texts for the battles in the game, old and new side by side. The old texts were compared with the files by a program. None of it was tried in the game.
+- `plainer.md`, part 2: names and descriptions of units, buildings and improvements, and what does not fit its time. That part rests on the notes in `docs/` and on memory, not on new reading.
+- `shivaji.json`: palanquin instead of litter and carried chair, in the story too. The recorded story in the game still says litter.
+
 ## Fourth list of small jobs (25 December 2026)
 - `menu.json` and `docs/pronunciation.md`: Rudrama Devi, Rajaraja and Chandragupta added. Not sure how to say: Rudrama, Warangal, Chandupatla, Kandalur Salai, Jata Choda, Bhaddasala.
 - `figures-needed.md`: the five newest legends, six figures each. There are no picture pages for them, so most looks are guessed, and several sources are named from memory: look first.

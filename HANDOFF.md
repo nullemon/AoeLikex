@@ -29,6 +29,9 @@ An original real-time strategy game on Indian history, in plain HTML, CSS and Ja
 11. Be self-critical: look for weak spots without being asked, and fix them.
 
 ## How the code is laid out
+- **RESPECT IN EVERY NAME (the owner, 25 December: "not rana pratap, it should be MAHARANA PRATAP, so get the names right ... The respect they have, that we should have").** Never a bare name or a wrong title for a legend, in texts, menu, goals, unit names, voices or docs for players: Maharana Pratap, Maharana Sanga (Sangram Singh), Chhatrapati Shivaji Maharaj (before 1674 "Shivaji Maharaj"), Samrat Ashoka, Samrat Samudragupta, King Porus, Pulakeshin II, Rani Naiki Devi, Prithviraj Chauhan, Hammir Dev Chauhan, Rani Durgavati, Peshwa Bajirao, Lachit Borphukan, Rani Rudrama Devi, and so on. First mention in full, afterwards "the Maharana", "the Maharaj", "he" or "she". Opponents are named with courtesy too (the emperor Akbar, Man Singh of Amber).
+- **STORIES AFTER A BATTLE: SINGLE GREAT STILL PICTURES (the owner, 25 December, after seeing the Haldighati film; replaces everything about the painted box).** No moving story, no box, no doors. Really high-quality pictures, realistic and cinematic, modelled in Blender: each comes up from dark to normal brightness and zooms out very slowly while the narrator speaks; then the next. "Simple, better, easier." No picture generators. The narrator speaks with the voice of the owner, made from their own sample at their order (the sample itself is private and not in this repository).
+- **THE NARRATOR HAS NO INDIAN ACCENT (the owner, 25 December).** Calm, warm storyteller's English; the names are still said exactly right (`docs/pronunciation.md`).
 - **"Leave trees as they are"** (said on 24 and again on 25 December). The tree pictures (`assets/sprites/tree*.png` and their entries in `manifest.json`) are final: no new drawing, colour, shadow, moss or foot. Do not run `tools/blender/rooted.py` or `scenery.py` on trees. The mix and places of trees in the present lands stay too.
 - `js/game.js`, `map.js`, `ai.js`, `missions/`, `save.js`, `data.js`: the rules. No browser code in them, so they run in Node for tests.
 - `js/render.js`, `sprites.js`, `ground.js`, `water.js`, `flora.js`, `bits.js`, `fx.js`: drawing. `ui.js`, `input.js`, `audio.js`, `title.js`, `main.js`: interface, sound, start.
@@ -63,7 +66,7 @@ Notes for finishing these:
 - The new shadows and smaller sizes are in `pixel_art.py`, but show in the game only for sheets rendered again after 24 December 14:45 UTC. **Every unit must be rendered again.**
 - After that, raise `PACE` in `js/sprites.js` so feet do not slide: default 5.7 to 6.6, horses 4.8 to 5.6, elephants 6.3 to 7.9.
 - The game already accepts the new animation names (`guard`, `attack2`, `hurt`, `hoe`, `fight`, longer `idle`); a missing one falls back to the old picture.
-- The title buttons need `data-size` = 72, 100 or 128 and `data-colour` = 0 to 7; `js/main.js` already listens for them.
+- The title buttons need `data-size` = 100, 128 or 152 and `data-colour` = 0 to 7; `js/main.js` already listens for them.
 - The owner asked to be shown moving pictures (GIF) of the new attacks when ready, and to hear the music.
 
 ## Opening, start screen, credits (owner, 24 December)
@@ -144,7 +147,7 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - Whatever a script loads from `assets/` must go through `js/fresh.js`: `freshJson`, `freshImage`, `fresh`, or `stamped(address)` for `new Image()`, `<img>` and a plain `fetch`.
 - Phones and small computers (`LEAN` in `js/sheets.js`: a finger as pointer, or 4 GB at most) keep less: pictures made from sheets go after 20 s instead of 45, sheets of animals that the land does not have go too, fewer pieces of painted ground wait outside the view. Everywhere: the wet films of houses go when they were dry for a minute, the stone of an age gone by goes, the raw pictures of the ground go once `js/ground.js` has read them. Trees are never let go.
 - A saved game that cannot be opened is put aside, not deleted (`aside` in `js/save.js`).
-- Places to save: five for the player (`PLACES` in `js/save.js`, packed, about 20 000 letters each) and `auto`, written every minute as plain text. The list is `savesPanel` in `js/ui.js`. Plain text is still read in every place, so tests may put a saved game there as it is.
+- Places to save: five for the player (`PLACES` in `js/save.js`, packed, about 20 000 letters each) and two that the game writes itself (`storeAuto`): `auto`, every minute, as plain text, and `before`, the last game of the match before that one; every save carries the mark of its match (`match`). The list is `savesPanel` in `js/ui.js`. Plain text is still read in every place, so tests may put a saved game there as it is.
 - Check: `node tools/tests/memory.cjs`.
 
 ## Known weak spots

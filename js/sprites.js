@@ -25,7 +25,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, chariot: 3.9, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 4.8, ghuridlancer: 3.9, prithviraj: 4.8, savar: 3.9, cannon: 10.05 };
+const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, chariot: 3.9, companion: 4.8, alexander: 4.8, ashoka: 4.8, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 4.8, ghuridlancer: 3.9, prithviraj: 4.8, savar: 3.9, cannon: 10.05, supplycart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
