@@ -229,6 +229,11 @@ export const UNITS = {
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'King of the north, a poet and a friend of scholars. When he is wounded, he will turn back.',
   },
+  mangalesha: {
+    name: 'Mangalesha', art: 'horseman', hp: 700, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.4, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'Your uncle, king of the Chalukyas for many years and a strong one. He wants the throne for his son.',
+  },
   paranjothi: {
     name: 'Paranjothi', art: 'guardsman', hp: 620, atk: 17, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.5, los: 8, pop: 1, hero: true, flees: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
@@ -376,6 +381,16 @@ export const UNITS = {
     name: 'Firangoji Narsala', art: 'guardsman', hp: 520, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.5, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
     desc: 'Commander of Chakan. He has been in this fort for many years and knows every stone of it.',
+  },
+  murarbaji: {
+    name: 'Murar Baji', art: 'guardsman', hp: 620, atk: 21, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.8, gun: 2 },
+    desc: 'Murar Baji Deshpande, commander of Purandar. If he falls, the garrison fights on without him, but nobody will lead it out again.',
+  },
+  dilerkhan: {
+    name: 'Diler Khan', art: 'ghuridarcher', hp: 760, atk: 19, armor: 4, range: 5.5, cooldown: 1.7, speed: 3.3, los: 9, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'Afghan general of the emperor and a sure archer. It was he who insisted on taking this fort.',
   },
   litter: { // nobody strikes at it: it is surrounded
     name: 'Litter', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,

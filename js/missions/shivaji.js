@@ -6,6 +6,7 @@ import { NAMES, FLAGS, begin, tiles, ramparts } from './shivaji_land.js';
 import javli from '../lands/pratapgad.js';
 
 export { purandar, kolhapur } from './shivaji_hills.js';
+export { purandar1665 } from './shivaji_storm.js';
 export { panhala, pavankhind, chakan } from './shivaji_rain.js';
 
 // ================================================================ Pratapgad, 10 November 1659
