@@ -155,8 +155,8 @@ export class Herds {
       if (d > (o.close === e.id ? 1.9 : 0.95)) { this.come(u, o, dt, e, 1.5); return; } // once at it he is not put off by a push
       u.path = null; o.fail = 0; o.close = e.id;
       if (g.outside(u)) return;
-      g.face(u, e.x - u.x + 0.01, e.y - u.y); this.kneel(u);
-      if (!u.carry || u.carry.res !== 'food') u.carry = { res: 'food', n: 0 };
+      g.face(u, e.x - u.x + 0.01, e.y - u.y); g.setAnim(u, 'carve');
+      if (!u.carry || u.carry.res !== 'food') u.carry = { res: 'food', n: 0 }; u.carry.meat = true; // a bundle in leaves
       const take = Math.min(e.def.rate * dt, e.amount);
       e.amount -= take; u.carry.n += take;
       if (e.amount <= 0) e.dead = true;
@@ -177,12 +177,10 @@ export class Herds {
       }
       if (d > (o.close === e.id ? 1.9 : 0.95)) { if (d < 3) { e.hold = g.time + 2; if (e.path) this.stop(e); } this.come(u, o, dt, e, 1); return; }
       u.path = null; o.fail = 0; o.close = e.id; e.hold = g.time + 2; if (e.path) this.stop(e);
-      g.face(u, e.x - u.x + 0.01, e.y - u.y); this.kneel(u);
+      g.face(u, e.x - u.x + 0.01, e.y - u.y); g.setAnim(u, 'carve');
       if ((o.knife = (o.knife || 0) + dt) > 0.9) { o.knife = 0; this.fell(e); }
     }
   }
-  // He squats at it with the blade in his hand: the first picture of the harvest, held still, for in all the others there is corn.
-  kneel(u) { this.g.setAnim(u, 'reap'); u.animT = 0; }
   // Walks up to an animal; every now and then he looks where it has gone.
   come(u, o, dt, e, every) {
     o.look = (o.look || 0) - dt; const again = o.look <= 0 || o.to !== e.id; if (again) { o.look = every; o.to = e.id; }
