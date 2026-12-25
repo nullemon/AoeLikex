@@ -335,9 +335,9 @@ if __name__ == '__main__':
                 if f in TWIN[who]: continue
                 v = z[str(f)].copy(); v[..., 4] *= fr[f][0] != 'bundle'; raw[d, f] = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], False, .5, False)      # the load has no shadow of its own
         leaf = np.concatenate([pal, pa.palette_of([v[:2] for (d, f), v in raw.items() if fr[f][0] == 'bundle'], 12)])
-        x, y, row, W = 0, old.height + 1, 0, old.width; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); pos = {}
+        x, y, row, W = 0, old.height + 1, 0, old.width; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); pos = {}; cotton = pa.Cotton(who) if who in pa.COTTON else None
         for (d, f), v in raw.items():
-            im = pa.sprite(*v, leaf if fr[f][0] == 'bundle' else pal); b = im.getchannel('A').getbbox(); assert b[0] > 0 and b[1] > 0 and b[2] < im.width and b[3] < im.height, ('cut off', d, f); cut[d, f] = (im.crop(b), ax - b[0], ay - b[1])
+            im = pa.sprite(*v, leaf if fr[f][0] == 'bundle' else pal); b = im.getchannel('A').getbbox(); assert b[0] > 0 and b[1] > 0 and b[2] < im.width and b[3] < im.height, ('cut off', d, f); cut[d, f] = (cotton(im.crop(b), d, f, ax - b[0], ay - b[1])[0] if cotton else im.crop(b), ax - b[0], ay - b[1])
         for q in sorted(cut, key=lambda q: -cut[q][0].height):
             w, h = cut[q][0].size
             if x + w > W: x, y, row = 0, y + row + 1, 0
