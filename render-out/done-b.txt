@@ -408,3 +408,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920
 mkdir -p render-out/mends1/fw && for w in malik1 waterengine beamup_x beamdown_x; do python3 tools/blender/fortworks.py render-out/mends1/fw $w > render-out/mends1/fw/$w.log 2>&1; done; ls render-out/mends1/fw
 CAST=/tmp/gate25b_1 W=640 SAMPLES=8 python3 tools/blender/opening_gate.py draw render-out/introfilm25_small2 44-51
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees semal_1
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 32-39
