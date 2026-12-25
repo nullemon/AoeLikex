@@ -133,3 +133,4 @@ mkdir -p render-out/story9 && ONLY=b W=1800 SAMPLES=48 RES=84 THREADS=4 python3 
 mkdir -p render-out/story9 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_2 boards
 mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_2 actor:second:0-3
 mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_3 actor:birds:4-7
+mkdir -p render-out/story9 && ONLY=hand W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_4 boards
