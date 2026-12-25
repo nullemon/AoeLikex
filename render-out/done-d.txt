@@ -185,3 +185,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees as
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palmyra_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees coconut_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees bamboo_2
+CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 16-19
