@@ -3,7 +3,7 @@
   "nr": 1,
   "title": "Purandar",
   "when": "Purandar, 1648",
-  "story": "You are <b>Shivaji Maharaj</b>, eighteen years old, and you hold hill forts that belonged to the Sultan of Bijapur. Now your father Shahaji is the Sultan’s prisoner, and the Sultan’s soldiers are climbing towards you at Purandar. You have few men. They are hill people, called Mavale, and they know how to walk on rock. The path has three bends. Above each lies a heap of stones. Do not go down to meet the enemy. Let him come up tired.",
+  "story": "You are <b>Shivaji Maharaj</b>, eighteen years old, and you hold hill forts that belonged to the Sultan of Bijapur. Now your father Shahaji Raje is the Sultan’s prisoner, and the Sultan’s soldiers are climbing towards you at Purandar. You have few men. They are hill people, called Mavale, and they know how to walk on rock. The path has three bends. Above each lies a heap of stones. Do not go down to meet the enemy. Let him come up tired.",
   "hint": "Push the stones down when the enemy stands in the bend below, then burn the camp at the foot of the hill.",
   "goals": [
    "Beat back three attacks",
@@ -21,7 +21,7 @@
   ],
   "won": "Purandar is still yours, and smoke rises from the camp below. A small garrison on a good hill has worn out a larger army.",
   "lost": "The flag of Bijapur flies over Purandar. The hills are full of other forts, and your men know every path.",
-  "truth": "<b>What happened at Purandar:</b> the army of Bijapur could not take the fort. Two old Maratha accounts, a court poem and a family record, tell of the fight. In the record Shivaji Maharaj’s men first rode out and were driven back, and young Baji Jedhe saved their banner. The heaps of stones are our invention. The Maharaj’s father was set free in 1649. By the same accounts the fort of Kondhana was given back for him. Whether he had been arrested because of his son is disputed: the court historian of Bijapur blames Shahaji’s own disobedience in the far south. For some years the Maharaj kept quiet.",
+  "truth": "<b>What happened at Purandar:</b> the army of Bijapur could not take the fort. Two old Maratha accounts, a court poem and a family record, tell of the fight. In the record Chhatrapati Shivaji Maharaj’s men first rode out and were driven back, and young Baji Jedhe saved their banner. The heaps of stones are our invention. Shivaji Maharaj’s father was set free in 1649. By the same accounts the fort of Kondhana was given back for him. Whether he had been arrested because of his son is disputed: the court historian of Bijapur blames Shahaji Raje’s own disobedience in the far south. For some years Shivaji Maharaj kept quiet.",
   "sources": [
    "https://en.wikipedia.org/wiki/Early_life_of_Shivaji",
    "https://en.wikipedia.org/wiki/Shivaji",
@@ -358,7 +358,7 @@
    "The gate is open! Suryaji, bring them in!",
    "Tanaji Malusare is down. Suryaji, go to the men, or they will run."
   ],
-  "won": "The gate is yours, and a burning hut on the hill tells the king that the fort is taken.",
+  "won": "The gate is yours, and Kondhana belongs to Shivaji Maharaj again.",
   "lost": "Both brothers have fallen, and the ropes hang empty in the dark. Kondhana stays with the emperor’s men.",
   "truth": "<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare. He and Uday Bhan met in the fight, and both died. Tanaji’s brother Suryaji rallied the men, and the gate was opened. The oldest Maratha chronicle reports 1,200 dead in the garrison. In it Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. The climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle. Most of the forts given up in 1665 were won back by 1671.",
   "sources": [
@@ -502,7 +502,7 @@
   ],
   "won": "The army stands, and Bahlol Khan turns back. Seven saddles are empty tonight.",
   "lost": "Without its general the army has broken up. The road to Panhala lies open to Bahlol Khan.",
-  "truth": "<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao let Bahlol Khan go, and Bahlol Khan came back. Shivaji Maharaj wrote to his general in anger: win, or never show me your face again. In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at the Maharaj’s court a few weeks later says so. It names Anandrao as the man who rallied the army. Hambirrao became commander only in April; our battle brings him in earlier. The Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram. On 6 June 1674 the Maharaj was crowned at Raigad.",
+  "truth": "<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao let Bahlol Khan go, and Bahlol Khan came back. Chhatrapati Shivaji Maharaj wrote to his general in anger: win, or never show me your face again. In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at Shivaji Maharaj’s court a few weeks later says so. It names Anandrao as the man who rallied the army. Hambirrao became commander only in April; our battle brings him in earlier. Shivaji Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram Maharaj. On 6 June 1674 Shivaji Maharaj was crowned at Raigad.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://archive.org/download/india.history.resource.91454/91454_djvu.txt",
@@ -576,7 +576,7 @@
   ],
   "won": "Abdullah Khan marches out with honour, and the gate over the deep water opens. You have waited longer than he could.",
   "lost": "The camp is empty, and the hills belong to the birds again. Vellore still stands in its water.",
-  "truth": "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra. Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and no help came. He gave up in July or August 1678 for a promise of money and land. English merchants praised his courage, and wrote how the war stripped the country of its money. In 1690 the Maharaj’s son Rajaram found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
+  "truth": "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Chhatrapati Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra. Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and no help came. He gave up in July or August 1678 for a promise of money and land. English merchants praised his courage, and wrote how the war stripped the country of its money. In 1690 Shivaji Maharaj’s son Rajaram Maharaj found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://archive.org/download/life-of-shivaji-keluskar-takakhav/Life%20of%20Shivaji%20%28Keluskar%20-%20Takakhav%29_djvu.txt",

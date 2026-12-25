@@ -273,7 +273,7 @@ export const gagron = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], M = mine(g, 1, 'mahmudkhalji')[0], n = mine(g, 1).filter((u) => u.guard && !u.fled).length, out = [], fresh = Math.min(1, g.time / RESTED);
     if (T.s === 'alone') { if (T.in) out.push({ text: `Out of the ring: ${T.in} men`, bad: true }); else out.push(T.yields > 0 ? { text: 'He yields', bar: T.yields / YIELD } : 'Bring Maharana Sanga into the ring'); } else out.push(T.s === 'last' ? `His guard: ${n} riders` : T.s === 'back' ? 'Break his second line' : 'Break his first line');
-    out.push({ text: `Mahmud must live${health(M)}`, bad: T.s === 'alone' && M && M.hp < M.maxHp * 0.4 });
+    out.push({ text: `Sultan Mahmud must live${health(M)}`, bad: T.s === 'alone' && M && M.hp < M.maxHp * 0.4 });
     if (T.s !== 'alone') out.push({ text: fresh < 1 ? 'They are getting their breath back' : 'They are rested', bar: fresh, bad: true });
     out.push(`Maharana Sanga must live${health(S)}`); return out;
   },

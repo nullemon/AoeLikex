@@ -146,7 +146,7 @@ export const UNITS = {
     desc: 'Alexander’s best riders. Meet them with spears and elephants.',
   },
   alexander: {
-    name: 'Alexander', hp: 420, atk: 17, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.6, los: 7, pop: 1, hero: true, flees: true,
+    name: 'King Alexander', hp: 420, atk: 17, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.6, los: 7, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'King of Macedon, on his black horse Bucephalas.',
   },
@@ -156,7 +156,7 @@ export const UNITS = {
     desc: 'You. If he falls, the battle is lost. His wounds heal slowly when he is out of the fight.',
   },
   prince: {
-    name: 'Son of Porus', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
+    name: 'Son of King Porus', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
     cls: 'chariot', cost: {}, time: 1, radius: 0.46, space: 0.95, projectile: 'arrow',
     desc: 'Leads the chariots that watch the upper ford. His name is not recorded.',
   },
@@ -196,12 +196,12 @@ export const UNITS = {
     desc: 'Leads the front line of your army from the back of his elephant.',
   },
   kadambavasa: {
-    name: 'Kadambavasa', art: 'cholaguard', hp: 420, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
+    name: 'Minister Kadambavasa', art: 'cholaguard', hp: 420, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.8, elephant: 1.6 },
     desc: 'Your first minister. He led the armies while you were a boy, and the foot soldiers trust him.',
   },
   skanda: {
-    name: 'Skanda', art: 'rajput', hp: 440, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    name: 'General Skanda', art: 'rajput', hp: 440, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'General of the horsemen. His family served your father before you.',
   },
@@ -211,7 +211,7 @@ export const UNITS = {
     desc: 'Your mother’s uncle, famous for his skill with elephants. He has seen many young kings.',
   },
   nagarjuna: {
-    name: 'Nagarjuna', art: 'rajput', hp: 500, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.7, los: 7, pop: 1, hero: true, flees: 0.4,
+    name: 'Nagarjuna Chauhan', art: 'rajput', hp: 500, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.7, los: 7, pop: 1, hero: true, flees: 0.4,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'Your cousin. His father was king before yours, and he thinks that the throne is his.',
   },
@@ -232,22 +232,22 @@ export const UNITS = {
   },
   // ---- Samudragupta (js/missions/samudragupta.js). Everybody wears the clothes of others.
   samudragupta: {
-    name: 'Samudragupta', art: 'horseman', hp: 680, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    name: 'Samrat Samudragupta', art: 'horseman', hp: 680, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'You. Your father chose you as king. If you fall, all is lost. Rest, and your wounds heal slowly.',
   },
   achyuta: {
-    name: 'Achyuta', art: 'chariot', hp: 460, atk: 13, armor: 2, range: 4.8, cooldown: 1.6, speed: 2.6, los: 8, pop: 2, hero: true, flees: true,
+    name: 'King Achyuta', art: 'chariot', hp: 460, atk: 13, armor: 2, range: 4.8, cooldown: 1.6, speed: 2.6, los: 8, pop: 2, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.55, space: 0.95, projectile: 'arrow', bonus: { inf: 1.2 },
     desc: 'King in Ahichchhatra, where his coins are found. When he is wounded, he and his men go home.',
   },
   nagasena: {
-    name: 'Nagasena', art: 'horseman', hp: 560, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.8, los: 8, pop: 1, hero: true, flees: true,
+    name: 'King Nagasena', art: 'horseman', hp: 560, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.8, los: 8, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'King of the Nagas in Padmavati. When he is wounded, he and his men go home.',
   },
   ganapati: {
-    name: 'Ganapati', art: 'elephant', hp: 700, atk: 20, armor: 3, range: 0.8, cooldown: 2.0, speed: 1.9, los: 8, pop: 3, hero: true, flees: true,
+    name: 'King Ganapati', art: 'elephant', hp: 700, atk: 20, armor: 3, range: 0.8, cooldown: 2.0, speed: 1.9, los: 8, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, bonus: { inf: 1.4 },
     desc: 'King of the Nagas, perhaps in Mathura. When his elephant turns, his men go home with him.',
   },
@@ -258,17 +258,17 @@ export const UNITS = {
     desc: 'You, king of the Chalukyas. If you fall, all is lost. Wounds heal slowly away from the fight.',
   },
   harsha: {
-    name: 'Harsha', art: 'warelephant', hp: 760, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
+    name: 'King Harsha', art: 'warelephant', hp: 760, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'King of the north, a poet and a friend of scholars. When he is wounded, he will turn back.',
   },
   mangalesha: {
-    name: 'Mangalesha', art: 'horseman', hp: 700, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.4, los: 8, pop: 1, hero: true, flees: true,
+    name: 'King Mangalesha', art: 'horseman', hp: 700, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.4, los: 8, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'Your uncle, king of the Chalukyas for many years and a strong one. He wants the throne for his son.',
   },
   paranjothi: {
-    name: 'Paranjothi', art: 'guardsman', hp: 620, atk: 17, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.5, los: 8, pop: 1, hero: true, flees: true,
+    name: 'General Paranjothi', art: 'guardsman', hp: 620, atk: 17, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.5, los: 8, pop: 1, hero: true, flees: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
     desc: 'General of the Pallavas. When he is wounded, his men will lead him away, and the army goes with him.',
   },
@@ -585,7 +585,7 @@ export const UNITS = {
     desc: 'A Mongol, a Muslim, and Hammir Dev Chauhan’s guest. This war is about him, and he will not leave his host.',
   },
   virama: {
-    name: 'Virama', art: 'rajput', hp: 740, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
+    name: 'Prince Virama', art: 'rajput', hp: 740, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8 },
     desc: 'The brother of Hammir Dev Chauhan. Where the king cannot be, he stands.',
   },
@@ -610,7 +610,7 @@ export const UNITS = {
     desc: 'One of your generals. He asks every morning how much grain is left.',
   },
   alauddin: {
-    name: 'Alauddin', art: 'guardsman', hp: 900, atk: 12, armor: 6, range: 0.6, cooldown: 1.6, speed: 1.8, los: 4, pop: 1, hero: true, flees: 0.5,
+    name: 'Sultan Alauddin Khalji', art: 'guardsman', hp: 900, atk: 12, armor: 6, range: 0.6, cooldown: 1.6, speed: 1.8, los: 4, pop: 1, hero: true, flees: 0.5,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
     desc: 'Sultan of Delhi. He has time, and he has sand.',
   },
@@ -631,7 +631,7 @@ export const UNITS = {
     desc: 'He or his father came from the hills of the Afghans. He serves the Sultan of Delhi, and he rides very well.',
   },
   ibrahimlodi: {
-    name: 'Ibrahim Lodi', art: 'ghuridlancer', hp: 800, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.4,
+    name: 'Sultan Ibrahim Lodi', art: 'ghuridlancer', hp: 800, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.4,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'The new Sultan of Delhi. He does not trust his nobles, and they know it.',
   },
@@ -661,7 +661,7 @@ export const UNITS = {
     desc: 'A Rajput chief from Malwa. He once saved the throne of the man he now rides against.',
   },
   mahmudkhalji: {
-    name: 'Mahmud Khalji', art: 'savar', hp: 1500, atk: 16, armor: 5, range: 0.7, cooldown: 1.4, speed: 3.1, los: 8, pop: 1, hero: true,
+    name: 'Sultan Mahmud Khalji', art: 'savar', hp: 1500, atk: 16, armor: 5, range: 0.7, cooldown: 1.4, speed: 3.1, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'Sultan of Malwa. He fights in the front line, and he must be taken alive.',
   },
@@ -701,17 +701,17 @@ export const UNITS = {
     desc: 'Babur has sent him with a standard and more than a thousand riders.',
   },
   ajja: {
-    name: 'Ajja', art: 'rajput', hp: 900, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
+    name: 'Ajja of the Jhalas', art: 'rajput', hp: 900, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'A chief of the Jhalas. He has taken the Maharana’s place under the umbrella, so that the army does not see that he is gone.',
   },
   babur: {
-    name: 'Babur', art: 'ghuridarcher', hp: 900, atk: 15, armor: 5, range: 5.5, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.45,
+    name: 'Emperor Babur', art: 'ghuridarcher', hp: 900, atk: 15, armor: 5, range: 5.5, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.45,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { archer: 1.6 },
     desc: 'He has come from Kabul and wants to stay. He trusts his carts, his guns and his patience.',
   },
   humayun: {
-    name: 'Humayun', art: 'ghuridlancer', hp: 560, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
+    name: 'Prince Humayun', art: 'ghuridlancer', hp: 560, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'Babur’s eldest son, nineteen years old. He leads the right wing.',
   },
@@ -722,7 +722,7 @@ export const UNITS = {
   },
   // ---- Sultana Chand Bibi (js/missions/chandbibi.js). She and the others wear the clothes of others for now.
   chandbibi: {
-    name: 'Sultana Chand Bibi', art: 'villagerw', hp: 620, atk: 18, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.4, los: 8, pop: 1, hero: true,
+    name: 'Sultana Chand Bibi', art: 'villagerw', hp: 800, atk: 18, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.4, los: 8, pop: 1, hero: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
     desc: 'Once regent of Bijapur, now she holds Ahmadnagar for a small boy. She wears armour and a veil, and the men look to see where she stands.',
   },
