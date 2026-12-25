@@ -110,3 +110,4 @@ REDO=1 python3 tools/blender/grow.py render-out/moss/grow barracks_a4
 python3 tools/blender/grow.py render-out/moss/grow gate_y_a2
 python3 tools/blender/grow.py render-out/moss/grow house
 python3 tools/blender/grow.py render-out/moss/grow house3_a4
+python3 tools/blender/grow.py render-out/moss/grow barracks_a2
