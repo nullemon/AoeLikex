@@ -187,7 +187,7 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 ## Voices (added)
 - Half of the villagers are women (`woman()` in `js/data.js`: odd id). They have their own sheet, `villagerw`, and their own voices: files are named `<word>_<person><take>.mp3`, and the women are `girl`, `wife` and `granny`. A voice must always fit the person who is seen.
 
-- `js/cries.js`, `tools/voice/shout.py`, `assets/voice`: shouts in battle and answers to orders, in Sanskrit, Tamil, Persian or Greek. Sources in `docs/eras.md`.
+- `js/cries.js`, `tools/voice/shout.py`, `assets/voice`: shouts in battle and answers to orders, in Sanskrit, Hindavi, Tamil, Persian or Greek. The Hindavi lines were heard and approved by the owner (25 December): a village man says *jaata hoon*, a woman *jaati hoon*; kings and nobles never say *jo hukum*. Sources in `docs/eras.md`.
 - The owner's wishes: no words on the screen; one unit clicked alone says nothing; of a chosen group one speaks; of units sent, one speaks: the highest in rank (kings first, then the strongest).
 - `tools/tests/tarain.mjs` plays nothing unless it is told how: `standard hold 1 2`.
 

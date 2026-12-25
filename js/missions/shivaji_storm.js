@@ -1,5 +1,5 @@
 // Shivaji, the second part: The Storm. Purandar once more (1665). Facts and sources: docs/campaigns.md, section 6.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, alive, atLeast } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
 import { begin, tiles, ramparts } from './shivaji_land.js';
 import hill from '../lands/purandar1665.js';
@@ -114,6 +114,7 @@ export const purandar1665 = {
     if (!T.sortie && T.set && B) out.push('The great attack: only once, with 12 men round Murarbaji Deshpande');
     out.push(`Your men: ${us}. You need at least ${least(g)}`, B ? { text: `Murarbaji Deshpande${health(B)}`, bar: B.hp / B.maxHp } : 'Murarbaji Deshpande has fallen'); return out;
   },
+  risks: (g) => [g.task.lost > 0 && { text: `They hold the fort ${Math.floor(g.task.lost)} of 12`, bad: true, more: true }, atLeast(soldiers(g, 0).length, least(g)), alive('Murarbaji Deshpande', mine(g, 0, 'murarbaji')[0])],
 
   ending(g) {
     const n = soldiers(g, 0).length;

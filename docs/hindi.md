@@ -82,11 +82,11 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Macedonian infantry with a pike several times a man’s height. Deadly from the front, slow, helpless against arrows. | मकदूनिया का पैदल सैनिक, आदमी से कई गुना लंबे भाले के साथ। सामने से घातक, धीमा, तीरों के आगे बेबस। |  |
 | Companion Horseman | साथी घुड़सवार | "Companions": Alexander's own cavalry |
 | Alexander’s best riders. Meet them with spears and elephants. | सिकंदर के सबसे अच्छे सवार। भालों और हाथियों से उनका सामना करें। |  |
-| Alexander | सिकंदर |  |
+| King Alexander | राजा सिकंदर |  |
 | King of Macedon, on his black horse Bucephalas. | मकदूनिया का राजा, अपने काले घोड़े ब्यूसेफ़ेलस पर। |  |
 | King Porus | राजा पोरस | also पुरु in many schoolbooks |
 | You. If he falls, the battle is lost. His wounds heal slowly when he is out of the fight. | आप। अगर आप गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
-| Son of Porus | पोरस का पुत्र |  |
+| Son of King Porus | राजा पोरस के पुत्र |  |
 | Leads the chariots that watch the upper ford. His name is not recorded. | ऊपर के घाट की रखवाली करने वाले रथों के नायक। उनका नाम कहीं लिखा नहीं मिलता। |  |
 | Ashoka | अशोक |  |
 | You, in the eighth year of your reign. If you fall, the war is lost. Wounds heal slowly away from the fight. | आप, अपने राज्य के आठवें वर्ष में। अगर आप गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
