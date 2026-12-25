@@ -350,6 +350,7 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:2
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=480-559/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:4 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
+W=1080 H=1200 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings plate
 mkdir -p render-out/pattabaz/draft && python3 tools/blender/soldiers.py render-out/pattabaz/draft pattabaz:1:test && python3 tools/blender/soldiers.py render-out/pattabaz/draft pattabaz:7:test && python3 tools/blender/soldiers.py render-out/pattabaz/draft look:pattabaz
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pratap:7:test
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pulakeshin:4:test
