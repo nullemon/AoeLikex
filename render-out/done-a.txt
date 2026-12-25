@@ -438,3 +438,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:0
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_1
