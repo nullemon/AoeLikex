@@ -338,3 +338,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/busts10 && for w in kelhana udal nagarjuna kirtipala; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:7
 mkdir -p render-out/busts10 && for w in firangoji moropant jagannath mansingh; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:4
