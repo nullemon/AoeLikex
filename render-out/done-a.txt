@@ -443,3 +443,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amb
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_truth_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_truth_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_truth_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_truth_2
