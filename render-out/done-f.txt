@@ -354,3 +354,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_tru
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_story_1
+TILE=3x2:0 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal2 page
