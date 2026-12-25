@@ -198,6 +198,7 @@ const app = {
         case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('error'); break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
+        case 'tour': R.tour(ev.places); break;
         case 'age': {
           const who = (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[ev.owner];
           this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. ${AGES[ev.age].news}` : `${who} has entered the age of the ${AGES[ev.age].name}.`, ev.owner === 0 ? '' : 'bad', 7000);
