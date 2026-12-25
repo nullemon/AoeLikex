@@ -233,3 +233,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhoj:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:0
 mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out/forestking forestking:5
+mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:3
