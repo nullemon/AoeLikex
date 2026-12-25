@@ -39,7 +39,7 @@ export class Town {
     const street = Math.min(a > 0 ? side - h : 9, age > 1 ? Math.abs(a) - h : 9, age > 1 ? Math.abs(a - 7) - h : 9), behind = a < -1;
     switch (type) {
       case 'house': return r * 0.6 + (behind ? 5 : 0) + (age === 1 ? 0.7 * Math.min(6, ...houses.map((q) => Math.max(0, Math.hypot(q.x - tx - h, q.y - ty - h) - 2.6))) : 0.9 * Math.min(4, Math.abs(street - 0.8)));
-      case 'farm': return r + (behind ? 0 : a < 3 ? 2.5 : 7); // behind the hall, where the houses end
+      case 'farm': return r + (behind ? 0 : a < 3 ? 2.5 : 7) - (houses.fields.some((q) => Math.abs(q.x - tx - h) + Math.abs(q.y - ty - h) < size + 0.5) ? 2.5 : 0); // behind the hall, where the houses end
       case 'market': return Math.abs(a - 7) * 0.8 + Math.abs(side - h - 0.7) * 1.4;
       case 'barracks': case 'range': case 'stable': return Math.abs(a - 9) * 0.6 + Math.abs(side - 6) * 0.6 + (behind ? 4 : 0);
       case 'elephantpen': return Math.abs(r - 11) * 0.8 + (behind ? 2 : 0) + Math.max(0, 6 - side) * 0.4;
@@ -50,11 +50,11 @@ export class Town {
   // The best place for a building near the hall, or null. ok(tx, ty, size): may it stand there?
   best(game, type, age, ok = () => true, most = 15) {
     const size = BUILDINGS[type].size, mine = game.ents.filter((e) => e.kind === 'building' && e.owner === this.owner && !e.dead), houses = mine.filter((e) => e.type === 'house'); houses.towers = mine.filter((e) => e.type === 'tower');
-    const jit = (x, y) => ((Math.imul(x * 73 + y * 179 + this.map.nodes.length, 2654435761) >>> 16) & 255) / 255 * (age === 1 ? 0.9 : 0.25); let best = null, low = 1e9;
+    const jit = (x, y) => ((Math.imul(x * 73 + y * 179 + this.map.nodes.length, 2654435761) >>> 16) & 255) / 255 * (age === 1 ? 0.9 : 0.25); let best = null, low = 1e9; const field = type === 'farm'; houses.fields = mine.filter((e) => e.type === 'farm');
     for (let ty = this.y - most; ty <= this.y + most; ty++) for (let tx = this.x - most; tx <= this.x + most; tx++) {
       if (Math.abs(tx + size / 2 - this.x) < 2.9 + size / 2 && Math.abs(ty + size / 2 - this.y) < 2.9 + size / 2) continue; // the open place before the hall
       const v = this.worth(type, tx, ty, size, houses, age); if (v === null || v + jit(tx, ty) >= low) continue;
-      if (!this.map.areaFree(tx - 1, ty - 1, size + 2) || !ok(tx, ty, size)) continue; // with a lane round it
+      if (!(field ? this.map.areaFree(tx, ty, size) : this.map.areaFree(tx - 1, ty - 1, size + 2)) || !ok(tx, ty, size)) continue; // with a lane round it, but fields lie side by side
       low = v + jit(tx, ty); best = [tx, ty];
     }
     return best;

@@ -63,7 +63,7 @@ export const taleOf = (key, age) => { const [head, text, you, foe] = REGIONS[key
 export const NAMES = Object.keys(REGIONS);
 export const regionOf = (seed) => NAMES[(Math.imul(seed | 0, 2654435761) >>> 8) % NAMES.length];
 
-const VERSION = 2, stamps = {};
+const VERSION = 4, stamps = {};
 const stampOf = (key) => { if (!stamps[key]) { let h = VERSION; for (const c of JSON.stringify(GROUND[key])) h = (h * 31 + c.charCodeAt(0)) >>> 0; stamps[key] = h || 1; } return stamps[key]; };
 const hash = (i, j) => { let h = Math.imul(i * 374761393 + j * 668265263, 1274126177); h ^= h >>> 15; return ((Math.imul(h, 1103515245) ^ (h >>> 13)) >>> 0) / 4294967296; };
 const bump = (x, y, wide) => { x /= wide; y /= wide; const i = Math.floor(x), j = Math.floor(y), u = (x - i) ** 2 * (3 - 2 * (x - i)), v = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
@@ -127,26 +127,36 @@ function lay(map, seed, land) {
     }
   }
   for (const s of land.starts) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = (Math.round(s[1]) + j) * N + Math.round(s[0]) + i; if ('~=d#'.includes(kind[k])) kind[k] = '.'; }
+  // As much room to build near one hall as near the other: rock round the poorer one is levelled, the nearest first.
+  { const by = starts.map((s) => { const r = []; for (let j = s.y - 16; j <= s.y + 16; j++) for (let i = s.x - 16; i <= s.x + 16; i++) { const d = Math.hypot(i - s.x, j - s.y); if (d < 16 && map.inside(i, j)) r.push([d, j * N + i]); } return r; }), room = by.map((r) => r.filter(([, k]) => !'#~='.includes(kind[k])).length), poor = room[0] < room[1] ? 0 : 1; let lack = Math.round(room[1 - poor] * 0.98) - room[poor];
+    for (const [, k] of by[poor].filter(([, k]) => kind[k] === '#').sort((p, q) => p[0] - q[0])) if (lack-- > 0) kind[k] = '^'; }
   for (let k = 0; k < n; k++) T[k] = kind[k] === '~' ? T_WATER : kind[k] === '=' ? T_FORD : kind[k] === 'd' ? T_DIRT : T_GRASS;
+  for (let k = 0; k < n; k++) if (kind[k] === '~' && shores[k] > 0) shores[k] = 1e9; // the sea and lakes: no bank of a river runs through them
   const walk = (k) => !map.out[k] && kind[k] !== '#' && T[k] !== T_WATER;
-  const steps = (s) => { // how far every tile is on foot
+  const steps = (s, care) => { // how far every tile is on foot; care: how much slower each one is
     const d = new Float32Array(n).fill(1e9), shelf = [[s.y * N + s.x]]; d[s.y * N + s.x] = 0;
-    for (let q = 0; q < shelf.length; q++) for (const k of shelf[q] || []) { if (Math.floor(d[k] * 2) !== q) continue; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const m = k + b * N + a; if ((!a && !b) || !walk(m) || (a && b && (!walk(k + a) || !walk(k + b * N)))) continue; const v = d[k] + (a && b ? 1.414 : 1); if (v < d[m]) { d[m] = v; (shelf[Math.floor(v * 2)] ??= []).push(m); } } }
+    for (let q = 0; q < shelf.length; q++) for (const k of shelf[q] || []) { if (Math.floor(d[k] * 2) !== q) continue; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const m = k + b * N + a; if ((!a && !b) || !walk(m) || (a && b && (!walk(k + a) || !walk(k + b * N)))) continue; const v = d[k] + (a && b ? 1.414 : 1) * (care ? care[m] : 1); if (v < d[m]) { d[m] = v; (shelf[Math.floor(v * 2)] ??= []).push(m); } } }
     return d;
   };
-  const far = starts.map(steps), long = far[0][starts[1].y * N + starts[1].x];
+  const far = starts.map((s) => steps(s)), long = far[0][starts[1].y * N + starts[1].x];
   if (long > 1e8) throw new Error(`${land.key}: no way from one town to the other`);
   land.long = long;
-  { // the way an army takes, every half step of it, from the first town to the second
+  { // the high road between the towns, tile by tile, from the first to the second: a good way, two tiles off rocks and water, and the shortest over a ford. Armies take it too.
+    const care = new Float32Array(n).fill(1); for (let j = 2; j < N - 2; j++) for (let i = 2; i < N - 2; i++) { const k = j * N + i; if (kind[k] === '=') { care[k] = 3; continue; } let bad = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const c = kind[k + b * N + a]; if (c === '#' || c === '~' || c === '=') bad = Math.max(bad, 3 - Math.max(Math.abs(a), Math.abs(b))); } care[k] = 1 + bad * 0.9; }
+    const far = [steps(starts[0], care)];
     const way = [[starts[1].x, starts[1].y]]; let k = starts[1].y * N + starts[1].x;
     while (far[0][k] > 0) { let best = k; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const m = k + b * N + a; if (far[0][m] < far[0][best] && !(a && b && (!walk(k + a) || !walk(k + b * N)))) best = m; } if (best === k) break; k = best; way.push([k % N, Math.floor(k / N)]); }
-    land.way = way.reverse();
+    land.way = way.reverse(); land.track = new Uint8Array(n); for (const [i, j] of land.way) land.track[j * N + i] = 1;
+    const both = (r) => [0, 1].every((o) => [r[0], r[r.length - 1]].some(([x, y]) => Math.hypot(x - starts[o].x, y - starts[o].y) < 4)); land.highways = land.highways.filter((r) => !both(r));
+    const road = land.way.map((_, k, w) => { let x = 0, y = 0, c = 0; for (let q = -4; q <= 4; q++) { const p = w[Math.max(0, Math.min(w.length - 1, k + q))]; x += p[0] + 0.5; y += p[1] + 0.5; c++; } return [x / c, y / c]; }).filter((_, k, w) => k % 3 === 0 || k === w.length - 1);
+    road[0] = [starts[0].x, starts[0].y]; road[road.length - 1] = [starts[1].x, starts[1].y]; land.highways.unshift(road);
   }
   // ---- the two towns
   land.towns = [0, 1].map((o) => new Town(map, land, o));
-  land.roads = [...land.highways.flatMap((r) => land.towns.reduce((p, t) => p.map((q) => t.enter(q)), [r])), ...land.towns.flatMap((t) => t.streets())];
+  const roads = [...land.highways.flatMap((r) => land.towns.reduce((p, t) => p.map((q) => t.enter(q)), [r])), ...land.towns.flatMap((t) => t.streets())];
   // ---- what grows and what is dug. used: nothing more goes there
-  const track = new Float32Array(n).fill(1e9); for (const r of land.roads) near(r, 2, track);
+  const track = new Float32Array(n).fill(1e9); for (const r of roads) near(r, 2, track);
+  land.roads = roads.map((r) => Object.assign(r.map(([x, y]) => [x - map.off, y - map.off]), { worn: [land.highways[0][0], land.highways[0].at(-1)].some((p) => p[0] === r.at(-1)[0] && p[1] === r.at(-1)[1]) ? 1.5 : 1 })); // for js/ground.js, counted from the old corner of the field
   const used = new Uint8Array(n), nodes = map.nodes, inner = (i, j) => map.inside(i, j) && Math.abs(i - j) < W - 1 && Math.abs(i + j + 1 - N) < H - 1;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i, x = i + 0.5, y = j + 0.5; if (!inner(i, j) || '~=d#'.includes(kind[k]) || far[0][k] > 1e8 || land.towns.some((t) => t.holds(x, y)) || track[k] < 1.7 || map.fords.some((f) => Math.hypot(f.x - x, f.y - y) < 7)) used[k] = 1; }
   const blob = (type, ci, cj, count) => { // as many as fit, close together
@@ -156,16 +166,16 @@ function lay(map, seed, land) {
   };
   const undo = (list) => { for (const o of list) used[o.j * N + o.i] = 0; };
   // Round each hall the same goods at the same distances. angle: from the front of the town, sideways and behind it.
-  const turn = rnd() < 0.5 ? 1 : -1;
+  const turn = rnd() < 0.5 ? 1 : -1, goods = [[], []];
   for (const [type, r, angle, count] of [['berry', 6.8, 2.3, 6], ['berry', 10, -2.0, 5], ['stone', 9.5, 1.45, 4], ['iron', 10, -1.35, 4], ['tree', 10, 2.75, 28], ['tree', 10.8, -2.7, 22]]) starts.forEach((s, o) => {
     const t = land.towns[o]; let best = [];
     for (let q = 0; q < 176 && best.length < count; q++) { // turned a little further, or a little farther out, until all of it fits
       const a = t.angle + turn * angle + (q % 2 ? 1 : -1) * Math.ceil((q % 22) / 2) * 0.22, R = r + [0, 1.3, -0.7, 2.2, 0.6, 1.8, 2.6, 0.2][Math.floor(q / 22)], i = Math.round(s.x + Math.cos(a) * R), j = Math.round(s.y + Math.sin(a) * R);
       if (type !== 'tree' && Math.abs(Math.atan2(Math.sin(a + 2.356), Math.cos(a + 2.356))) < 0.45) continue; // hidden behind the hall
-      if (!map.inside(i, j) || used[j * N + i]) continue;
+      if (!map.inside(i, j) || used[j * N + i] || far[o][j * N + i] > R + 4) continue; // not behind rocks or water
       const got = blob(type, i, j, count); if (got.length > best.length) { undo(best); for (const g of got) used[g.j * N + g.i] = 1; best = got; } else undo(got);
     }
-    nodes.push(...best);
+    nodes.push(...best); if (type !== 'tree') goods[o].push(best);
   });
   // The wider land: always a pair, one for each side, equally far on foot from its own town and nearer to it than to the other.
   const all = []; for (let k = 0; k < n; k++) if (!used[k]) all.push(k);
@@ -185,6 +195,10 @@ function lay(map, seed, land) {
     for (let t = 0; t < 400 && lack > 0; t++) { const a = rnd() * Math.PI * 2, r = from + 0.5 + rnd() * (to - from - 1), i = Math.floor(s.x + Math.cos(a) * r), j = Math.floor(s.y + Math.sin(a) * r); if (!map.inside(i, j) || used[j * N + i]) continue; const got = blob('tree', i, j, Math.min(lack, 9)).filter((q) => (off(q, s) >= from && off(q, s) < to) || (used[q.j * N + q.i] = 0)); map.nodes.push(...got); lack -= got.length; }
     const q = close(1 - few), over = q.length - Math.round(close(few).length * 1.05), cut = new Set(over > 0 ? q.sort((a, b) => off(b, h) - off(a, h)).slice(0, over) : []); if (cut.size) map.nodes = map.nodes.filter((o) => !cut.has(o));
   }
+  // A path through the wood to each of the goods near a hall, felling as few trees as possible, so that both sides walk equally far.
+  { const slow = new Float32Array(n).fill(1); for (const q of map.nodes) slow[q.j * N + q.i] = q.type === 'tree' ? 2.5 : 30; const cut = new Set();
+    starts.forEach((s, o) => { const d = steps(s, slow); for (const g of goods[o]) if (g.length) { let k = g.map((q) => q.j * N + q.i).sort((p, q) => d[p] - d[q])[0]; for (let c = 0; c < 60 && d[k] > 0; c++) { let best = k; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const m = k + b * N + a; if (d[m] < d[best] && !(a && b && (!walk(k + a) || !walk(k + b * N)))) best = m; } if (best === k) break; const [i, j] = [best % N - k % N, Math.floor(best / N) - Math.floor(k / N)]; cut.add(best); if (i && j) { cut.add(k + i); cut.add(k + j * N); } k = best; } } });
+    map.nodes = map.nodes.filter((q) => q.type !== 'tree' || !cut.has(q.j * N + q.i)); }
   // Rice land shows its plots.
   if (R.plots !== 0) { land.plots = []; const busy = new Set(map.nodes.map((o) => o.j * N + o.i)); for (let t = 0; t < 900 && land.plots.length < 14 * times; t++) { const w = 4 + Math.floor(rnd() * 2), h = 3 + Math.floor(rnd() * 2), i = Math.floor(rnd() * N), j = Math.floor(rnd() * N); let ok = true; for (let b = -1; b <= h && ok; b++) for (let a = -1; a <= w && ok; a++) { const k = (j + b) * N + i + a; ok = map.inside(i + a, j + b) && kind[k] === 'a' && !used[k] && !busy.has(k); } if (!ok) continue; land.plots.push([i, j, w, h]); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) used[(j + b) * N + i + a] = 1; } }
   // ---- bare earth: ploughland, trodden ground, scrub

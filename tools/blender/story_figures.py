@@ -24,6 +24,7 @@ def is_team(c): return min(c[0], c[2]) > .02 and c[1] < min(c[0], c[2]) * .45 an
 
 def wood_nodes(m, wear=.5, size=1., gloss=.42):
     """Puts the painter's and the years' work between a material's own colour and its surface."""
+    if not any(n.type == 'BSDF_PRINCIPLED' for n in m.node_tree.nodes): return m      # pure light, such as the flash of a gun
     if m.get('wood') or os.environ.get('QUICK'): return m      # QUICK: to look at poses only
     m['wood'] = 1; m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
     inp = b.inputs['Base Color']; src = inp.links[0].from_socket if inp.links else None; base = tuple(inp.default_value); metal = b.inputs['Metallic'].default_value
@@ -217,3 +218,67 @@ def bird(i=0, n=8):
             up = .95 * (math.sin(f) * u + .22 * math.sin(a - .9) * u * u); w = .22 * (1 - u) ** .5 + .05 * (1 - u); back = -.10 * u - .16 * u * u; rows.append([Vector((.12 + back + w * .35 - w * v, s * .12 * u, .05 + up + .02 * math.sin(v * 3))) for v in np.linspace(0, 1, 7)]); cols.append([(white if u < .62 else dark) * dim] * 7)
         K.rows(rows, cols, closed=False)
     before = [K.make(horse.CLOTH, j)]; bpy.context.view_layer.update(); o = bake(before, WHITE, .5, .1, 'bird'); [bpy.data.objects.remove(q) for q in before]; bpy.data.objects.remove(j); return o
+
+
+# ------------------------------------------------------------------ Chittor, 1567 and 1568
+def nails(c='#7e1c16', n=20, h=.021):
+    """The 'coat of a thousand nails' (hazar mikhi) in which Akbar's chronicle describes Jaimal: cloth set with rows of gilt studs. The colour is ours."""
+    def f(u, d):
+        k = int(d / h); x = (u * n + .5 * (k % 2)) % 1 - .5; y = (d / h) % 1 - .5; r = math.hypot(x, y); return C('#ffd774') if r < .20 else C('#c98a2e') if r < .33 else C(c) * (.55 if r < .42 else 1.)
+    return f
+
+
+GEAR['jaimal'] = dict(GEAR['rajput'], mail=nails(), sleeve=edged(nails(n=8), (.014, GLD)), dhoti=edged('#f3ead2', (.012, GLD), (.020, RED), (.008, GLD)), cloth='#e4a02c', beard='full', grey=True, tache='up', cloak=False, beads=True)
+GEAR['akbar'] = dict(GEAR['ghuridarcher'], torso='tunic', skin='#bd8455', coat=edged(weave('dot', 13, .040, '#f1e6c8', GLD), (.012, GLD)), skirt=edged(weave('dot', 13, .040, '#f1e6c8', GLD), (.012, GLD), (.016, GREEN), (.008, GLD)), sleeve=edged('#f1e6c8', (.012, GLD), (.014, GREEN)), long=edged('#f1e6c8', (.020, GLD), (.008, GREEN)), dhoti=edged('#f1e6c8', (.012, GLD)), hat='pagri', cloth='#d98a1e', beard=None, tache='droop', quiver=False, braids=False, pouch=False, plume=True, trim=GLD)
+GEAR['mason'] = dict(GEAR['villager'], coat=edged('#d9c496', (.010, RED)), skirt=edged('#d9c496', (.012, RED)), sleeve=edged('#d9c496', (.012, RED)), dhoti=edged('#efe4c8', (.012, RED)), hat='pagri', cloth='#efe4c8', sickle=False, pouch=False)
+
+
+def afoot(kind, anim, i=0, gear=None, team=RED, item=None, also=None, **more):
+    """One picture out of the movements a foot soldier or villager has in the game. more: changes to the pose."""
+    q = next(a for a in people.SETS[kind] if a[0] == anim); pose = dict(people.frame_pose(kind, anim, i % q[1], q[1], q[3])); pose.update(more); return man(kind, pose, team, gear, q[2] if item is None else item, anim=anim, i=i % q[1], also=also)
+
+
+def loaded(J, n='stone', peg=False):
+    """A basket on the head of a carrier: earth, stones or what they own. In the game it is a picture of its own."""
+    import moves_villager as mv
+    T = J['items']; g = T['+' + n]; bpy.context.view_layer.update(); g.location = J['root'].matrix_world.inverted() @ mv.crown(J)
+    for o in g.children: o.hide_render = False; o.visible_camera = True
+
+
+def no_peg(J):      # the mason of the story sets stones, no tent pegs
+    for o in J['items']['+peg'].children: o.hide_render = True
+    h = J['handL'].matrix_world @ Vector((.05, 0, -.10)); box(.24, .20, .15, tuple(h), mat('#cbb294', .9))
+
+
+def carved_flame(at, h=.34, r=.075):
+    """A flame of painted wood that gives light."""
+    j = joint(); j.location = at
+    for k, (c, p, s) in enumerate((('#ff3a06', .55, 1.), ('#ff8410', .85, .70), ('#ffc23a', 1.3, .42))):
+        m = bpy.data.materials.new('flame'); m['wood'] = 1; m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*lin(c), 1); b.inputs['Emission Color'].default_value = (*lin(c), 1); b.inputs['Emission Strength'].default_value = p
+        loft([(-.10 * h, r * .35 * s, r * .35 * s), (.12 * h, r * s, r * s, .004), (.36 * h, r * .92 * s, r * .92 * s, .012), (.62 * h, r * .52 * s, r * .52 * s, -.012), (1.0 * h, .002, .002, .020)], m, j, (0, -.03 * k, 0), seg=14, sub=4)
+    return j
+
+
+def torchman(i=0):
+    """He lights the masons: a long torch of wood wound with oiled cloth."""
+    pose = P(foot=1, sp=2, gL=(.07, .07, 0), gR=(-.06, -.07, 0), tL=10, tR=22, hy=6, head=-4, armR=1, oR=(.22, -.17, .92), vR=(-.4, -.8, -.6), aL=(4, 12, -12), eL=24)
+    def torch(J):
+        D = horse.DYE; h = J['handR'].matrix_world @ Vector((0, 0, -.03)); j = joint(); K = horse.Kit(); K.tube([h + Vector((-.06, 0, -.42)), h, h + Vector((.10, 0, .56))], .019, D['wood'], 8); K.lathe(h + Vector((.10, 0, .54)), (.17, 0, 1), [(-.02, .02, D['madder']), (.0, .040, D['madder']), (.10, .046, D['dark']), (.12, .02, D['dark'])], 12); K.make(horse.TIMBER, j); carved_flame(h + Vector((.115, 0, .68)))
+    return man('villager', pose, gear='mason', also=torch)
+
+
+def jaimal(i=0):
+    """He stands at the gap and shows the masons where the next stone goes; his sword is sheathed."""
+    pose = [P(foot=1, sp=2, gL=(.11, .07, 0), gR=(-.08, -.08, 0), tL=8, tR=24, armR=1, oR=(.46, -.12, 1.02), vR=(-.2, -.9, -.5), aL=(6, 16, -12), eL=60, head=6), P(foot=1, sp=5, gL=(.11, .07, 0), gR=(-.08, -.08, 0), tL=8, tR=24, armR=1, oR=(.47, -.12, .94), vR=(-.2, -.9, -.5), aL=(6, 16, -12), eL=60, head=10)][i % 2]
+    return man('swordsman', pose, SAFFRON, 'jaimal')
+
+
+def gun_team(i=0, team='#2f6a4c'):
+    """A heavy gun on the road, drawn by two oxen under a painted yoke, its men beside it."""
+    import gunpowder
+    before = set(bpy.data.objects); people.WHAT = 'cannon'; c = gunpowder.Cannon(); c.pose('walk', i % 8, 8, 0)
+    for J in c.men.values():
+        for o in J['pool'].children_recursive: o.hide_render = True
+    bpy.context.view_layer.update(); new = everything(before); f = bake(new, team, .5, .35, 'gun')
+    for o in new: bpy.data.objects.remove(o)
+    return f

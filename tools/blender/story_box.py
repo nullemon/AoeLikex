@@ -38,6 +38,11 @@ def studio(w, h, view, key=1., fill=1., foot=1., look='AgX - Medium High Contras
     return s
 
 
+def aim(s, w, h, view):
+    """Points the eye at another piece of the front plane, with the same number of pixels for a unit."""
+    x0, y0, x1, y1 = view; cam = s.camera.data; vw = x1 - x0; cam.lens = 36 * D / vw; cam.shift_x = (x0 + x1) / 2 / vw; cam.shift_y = -(y0 + y1) / 2 / vw; s.render.resolution_x = int(round(w * vw / (WIDE[2] - WIDE[0]))); s.render.resolution_y = h
+
+
 def board_mesh(b, z, name='board', wear=.35, half=None):
     """A Board in wood, its back at depth z + .22. The colours lie on it as a picture, so the painted lines stay sharp."""
     st = max(1, int(round(b.res / (half or min(b.res, 62))))); H, M = b.H[::st, ::st], b.M[::st, ::st]; ny, nx = H.shape; xs, ys = b.x0 + np.arange(nx) * st / b.res, b.y0 + np.arange(ny) * st / b.res
@@ -70,14 +75,23 @@ def shoot(path, only_=None):
     bpy.ops.render.render(write_still=True)
 
 
-def crop_save(im, view, z, path, name, big, small=.5, quality=80):
+def even(im):
+    """A board on rollers: its two ends must meet, so the light, which falls from the left, is made equal at both."""
+    a = np.array(im).astype(np.float32); w = a.shape[1]; n = w // 40; m = (a[..., 3] > 200) & np.roll(a[..., 3] > 200, 0, 1); lum = lambda c: a[:, c, :3][m[:, c]].reshape(-1, 3).mean(0) if m[:, c].any() else None; l, r = lum(slice(0, n)), lum(slice(w - n, w))
+    if l is not None and r is not None: t = np.linspace(-.5, .5, w)[:, None]; a[..., :3] = np.clip(a[..., :3] * (np.maximum(l, 1) / np.maximum(r, 1)) ** t, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def crop_save(im, view, z, path, name, big, small=.5, quality=80, whole=False):
     """Cuts the clear margin away, writes the webp and its small brother, and gives back the place of the picture on the board at depth z."""
     a = np.array(im); al = a[..., 3] > 6; ys, xs = np.where(al.any(1))[0], np.where(al.any(0))[0]; x0, x1, y0, y1 = max(xs[0] - 2, 0), min(xs[-1] + 3, a.shape[1]), max(ys[0] - 2, 0), min(ys[-1] + 3, a.shape[0])
+    if whole: x0, x1 = 0, a.shape[1]
     q = im.crop((x0, y0, x1, y1)); os.makedirs(path + '/s', exist_ok=True); s = 1 + z / D; k = (view[2] - view[0]) / a.shape[1]; q.save(f'{path}/{name}.webp', quality=quality, method=6, alpha_quality=90); q.resize((max(1, int(q.width * small)), max(1, int(q.height * small))), Image.LANCZOS).save(f'{path}/s/{name}.webp', quality=quality - 2, method=6, alpha_quality=85)
     return [round(v * s, 4) for v in (view[0] + x0 * k, view[1] + y0 * k, view[0] + x1 * k, view[1] + y1 * k)]
 
 
 OVER = .8      # how much more than the opening every board shows on each side, for the way of the eye
+ROLL = 8.6      # half the length of a board on rollers, seen at the front
 WIDE = (OPEN[0] - OVER, OPEN[1] - OVER * .6, OPEN[2] + OVER, OPEN[3] + OVER * .6)
 
 
@@ -86,12 +100,13 @@ def pack(T):
     from PIL import ImageFilter
     src, out = f'{OUTDIR}/{SCENE}', os.path.join(ROOT_, 'assets', 'story', SCENE); os.makedirs(out + '/s', exist_ok=True); d = {k: T[k] for k in ('cam', 'dust', 'lamps') if k in T}; d['boards'], d['actors'] = [], []; mv = T.get('move', {})
     for name, z, _ in T['boards']:
-        im = Image.open(f'{src}/raw_{name}.png').convert('RGBA'); d['boards'].append(dict(src=name + '.webp', z=z, at=crop_save(im, WIDE, z, out, name, 1, quality=T.get('quality', 80)), **mv.get(name, {})))
+        im = Image.open(f'{src}/raw_{name}.png').convert('RGBA'); roll = 'tile' in mv.get(name, {}); im = even(im) if roll else im
+        d['boards'].append(dict(src=name + '.webp', z=z, at=crop_save(im, (-ROLL, WIDE[1], ROLL, WIDE[3]) if roll else WIDE, z, out, name, 1, quality=T.get('quality', 72), whole=roll), **mv.get(name, {})))
     for name, z, _ in T.get('actors', []):
         if not os.path.exists(f'{src}/act_{name}_0.png'): print('missing', name); continue
         n = T.get('frames', {}).get(name, 1); ims = [Image.open(f'{src}/act_{name}_{k}.png').convert('RGBA') for k in range(n)]; al = np.max([np.array(i)[..., 3] for i in ims], 0) > 6; ys, xs = np.where(al.any(1))[0], np.where(al.any(0))[0]; box_ = (max(xs[0] - 2, 0), max(ys[0] - 2, 0), min(xs[-1] + 3, al.shape[1]), min(ys[-1] + 3, al.shape[0])); w, h = box_[2] - box_[0], box_[3] - box_[1]
         cols = max(1, min(n, 3800 // w)); sheet = Image.new('RGBA', (cols * w, -(-n // cols) * h)); [sheet.paste(i.crop(box_), ((k % cols) * w, (k // cols) * h)) for k, i in enumerate(ims)]; s = 1 + z / D; k = (WIDE[2] - WIDE[0]) / al.shape[1]
-        sheet.save(f'{out}/{name}.webp', quality=T.get('quality', 80), method=6, alpha_quality=90); sheet.resize((cols * (w // 2), sheet.height // h * (h // 2)), Image.LANCZOS).save(f'{out}/s/{name}.webp', quality=T.get('quality', 80) - 2, method=6, alpha_quality=85)
+        sheet.save(f'{out}/{name}.webp', quality=T.get('quality', 72), method=6, alpha_quality=90); sheet.resize((cols * (w // 2), sheet.height // h * (h // 2)), Image.LANCZOS).save(f'{out}/s/{name}.webp', quality=T.get('quality', 72) - 2, method=6, alpha_quality=85)
         d['actors'].append(dict(src=name + '.webp', z=z, at=[round(v * s, 4) for v in (WIDE[0] + box_[0] * k, WIDE[1] + box_[1] * k, WIDE[0] + box_[2] * k, WIDE[1] + box_[3] * k)], **({'cols': cols, 'frames': n} if n > 1 else {}), **mv.get(name, {})))
     json.dump(d, open(out + '/scene.json', 'w'), separators=(',', ':')); print(SCENE, sum(os.path.getsize(f'{out}/{f}') for f in os.listdir(out) if f.endswith('webp')) // 1024, 'KB; small', sum(os.path.getsize(f'{out}/s/{f}') for f in os.listdir(out + '/s')) // 1024, 'KB')
 
@@ -120,6 +135,8 @@ def main():
         if JOB == 'carve': out.save(f'{src}/look.png')
         return
     s = studio(w, h, view, **T.get('light', {})); objs = {}; what, *arg = JOB.split(':')
+    for x, y, z, power in T.get('torches', []):      # fire that lights the scene: place on the picture, depth, watts
+        l = bpy.data.lights.new('t', 'POINT'); l.energy, l.shadow_soft_size, l.color = power, .16, (1, .50, .16); q = bpy.data.objects.new('t', l); s.collection.objects.link(q); q.location = (x * (1 + z / D), z, -y * (1 + z / D)); q.visible_glossy = False
     for name, z, fn in T['boards']: objs[name] = [board_mesh(fn(RES), z, name)]
     acts = {name: (z, fn) for name, z, fn in T.get('actors', [])}; as_list = lambda q: q if isinstance(q, list) else [q]
     for name, (z, fn) in acts.items():
@@ -127,7 +144,11 @@ def main():
     if what == 'whole': return shoot(f'{src}/whole.png')
     if what == 'boards':
         want = (os.environ.get('ONLY') or ','.join(n for n, *_ in T['boards'])).split(',')
-        for name in want: only(objs, name); shoot(f'{src}/raw_{name}.png', objs[name])
+        for name in want:
+            only(objs, name); roll = 'tile' in T.get('move', {}).get(name, {}); aim(s, w, h, (-ROLL, WIDE[1], ROLL, WIDE[3]) if roll else WIDE)
+            for n in objs:      # what rolls by carries no shadow of what stays, and throws none on it
+                for o in objs[n]: o.visible_shadow = not roll or n == name
+            shoot(f'{src}/raw_{name}.png', objs[name])
     if what == 'actor':      # actor:<name>:<from>-<to>
         name = arg[0]; z, fn = acts[name]; a, b = (int(v) for v in (arg[1].split('-') if len(arg) > 1 else (0, 0)))
         for k in range(a, b + 1):

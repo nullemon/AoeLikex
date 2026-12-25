@@ -29,14 +29,14 @@ export class AI {
     this.raiders = new Set();
     this.known = {}; // enemy units it has seen: id -> kind
     this.phase = null; // of the wave under way: 'gather' then 'assault'
-    this.phaseT = 0; this.sent = 0;
+    this.phaseT = 0; this.sent = 0; this.full = {}; // full: when it last found no room for a building
     this.lastAttack = 0; this.lastRaid = 0; this.rebalanceT = 0;
     this.walls = this.cfg.walls && !game.mission ? new Rampart(game, owner, this.cfg.masons) : null;
   }
   // everything needed to carry on after loading a saved game
   save() {
     const o = {};
-    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed']) o[k] = this[k];
+    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed', 'full']) o[k] = this[k];
     return { ...o, attackers: [...this.attackers], raiders: [...this.raiders], walls: this.walls && this.walls.save() };
   }
   restore({ walls, ...o }) {
@@ -133,7 +133,7 @@ export class AI {
       ['storehouse', !g.mission && n('storehouse') < 5 && vc >= 14 && t > 600 && !!this.farOre(town, blds)],
       ['wonder', this.strong(vc)],
     ];
-    const w = want.find(([k, yes]) => yes && !busy(k));
+    const w = want.find(([k, yes]) => yes && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
     return w ? w[0] : null;
   }
 
@@ -395,7 +395,7 @@ export class AI {
   // The place the plan of the town has for it (js/towns.js), behind the rampart if there is one.
   laid(plan, type) {
     const w = this.walls, ok = (tx, ty, size) => !(w && w.bars(tx, ty, size)) && this.g.canPlace(this.owner, type, tx, ty), age = this.g.players[this.owner].age;
-    return (w && w.ring && plan.best(this.g, type, age, (x, y, s) => ok(x, y, s) && w.inside(x + s / 2, y + s / 2), 20)) || plan.best(this.g, type, age, ok);
+    return (w && w.ring && plan.best(this.g, type, age, (x, y, s) => ok(x, y, s) && w.inside(x + s / 2, y + s / 2), 20)) || plan.best(this.g, type, age, ok) || plan.best(this.g, type, age, ok, 24);
   }
   builder(vills, x, y) {
     let best = null, bd = 1e9;
@@ -409,7 +409,7 @@ export class AI {
   build(type, town, vills) {
     const plan = this.g.map.land.towns && Math.hypot(town.x - this.g.map.starts[this.owner].x, town.y - this.g.map.starts[this.owner].y) < 3 && type !== 'wonder' && type !== 'town' && this.g.map.land.towns[this.owner];
     const at = (plan && this.laid(plan, type)) || (type === 'wonder' ? this.site(type, town.x, town.y, 7, 24) : this.site(type, town.x, town.y, type === 'farm' ? 3 : 5));
-    if (!at) return;
+    if (!at) { this.full[type] = this.g.time; return; }
     const v = this.builder(vills, at[0], at[1]);
     if (v) this.g.placeBuilding(this.owner, type, at[0], at[1], [v]);
   }
@@ -417,8 +417,8 @@ export class AI {
     const g = this.g;
     const node = there || g.findNode(town.x, town.y, res, 30, null);
     if (!node || Math.hypot(node.x - town.x, node.y - town.y) < 7) { if (res === 'wood') this.buildStore(town, vills, 'iron'); return; }
-    const at = this.site('storehouse', node.x, node.y, 2, 6);
-    if (!at) return;
+    const at = this.site('storehouse', node.x, node.y, 2, 6) || this.site('storehouse', node.x, node.y, 3, 9, false);
+    if (!at) { this.full.storehouse = g.time; return; }
     const v = this.builder(vills, at[0], at[1]);
     if (v) g.placeBuilding(this.owner, 'storehouse', at[0], at[1], [v]);
   }

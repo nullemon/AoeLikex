@@ -43,8 +43,21 @@ The river is drawn where it runs today. Whether its bed lay elsewhere in 1576 is
 - Which emblems the Jhala chief took. That the umbrella was one of them is tradition. His name differs (Bida, Man).
 - Man Singh's camp in scene 1: the tents, their number and colours are ours.
 - The red sky of scene 3 is the painter's way of telling danger, not the weather.
-- How the two cenotaphs look in detail: **our shape**. Ours have the usual form of such pavilions in Rajasthan (stepped base, slim pillars, sloping eave, ribbed dome). Somebody should compare them with a photograph.
+- How the two cenotaphs look in detail: **our shape**. Ours have the usual form of such pavilions in Rajasthan (stepped base, slim pillars, sloping eave, ribbed dome). Wikipedia says that Karan Singh, Pratap's grandson, had the two built, for Ramshah and his son Shalivahan; no year is given ([Ramshah Tomar](https://en.wikipedia.org/wiki/Ramshah_Tomar)); nothing found describes them. Somebody should compare them with a photograph.
 - The word "rumour" is used for the emperor's arrival because the sources say it was not true.
+
+## Chittor, 23 October 1567 to 23 February 1568
+
+Sources: [Siege of Chittorgarh](https://en.wikipedia.org/wiki/Siege_of_Chittorgarh_(1567%E2%80%931568)), [Jaimal Rathore](https://en.wikipedia.org/wiki/Jaimal_Rathore); the land: [docs/places/chittor.md](places/chittor.md). Only named in extracts of a search engine, not read by us: the V&A's pages from the Akbarnama, about 1590 to 1595, among them one of the mine that went off in the path of the storming party and one of Akbar shooting Jaimal ([IS.2:68-1896](https://collections.vam.ac.uk/item/O9616/akbar-and-jaimal-painting)). Somebody should compare our pictures with them.
+
+| Picture | Known | Ours, or not known |
+|---|---|---|
+| 1. The long hill | The siege began on 23 October 1567; heavy guns; the camp in the north-east. The outline of the hill is measured from the plain 2.6 km east of it, looking due west: Suraj Pol in the middle, the hill about 3 degrees high, carved three times as high. | That Akbar rode past just here, his white horse and clothes, the number of tents, how the wall looked in 1567. The wall is drawn far too large, or nobody would see it. The palace of Rana Kumbha existed; its outline is ours. |
+| 2. The covered way | About 5,000 builders, masons and carpenters; two mines and at least one covered way (sabat); after 58 days they were at the wall; about 200 of the storming party died; the gap was closed again. | The way is cut open so that one sees the work inside. Its measures and its roof of beams, brushwood and earth are our reading of "covered way". Women among the carriers: likely on a building site of the time, not told by a source we read. |
+| 3. The night of 22 February | Jaimal directed the repairs near the Lakhota gate. Akbar's chronicle speaks of a man in a cuirass called "a thousand nails" (hazar mikhi) and of Akbar's musket Sangram. The next day was the feast of Holi, which falls on a full moon: so the moon was nearly full. He was about sixty, hence the grey beard. | Akbar stood in a trench; he stands closer here than he can have stood. The colour of the coat, the torch bearer, the masons. Whether Jaimal died at once (the court) or next morning, carried on a kinsman's shoulders (songs of Rajasthan), is open; the text gives both. |
+| 4. The morning after | The hill measured from the west, beyond the Gambhiri. The women's death by fire, the last sortie, about 30,000 killed, mostly not soldiers. Statues of the two captains at Agra. | We do not show the deaths. The three people who go away are ours: that some escaped is likely, who they were is not known. The course of the road up to Ram Pol is guessed. |
+
+Left out on purpose: the two great towers and all temples (they stood, but they are sacred places or stand beside them). Where Prince Pratap was during the siege, no source we read tells.
 
 ## How to add a story
 1. Texts: `writing/endings/<chapter>.json` → `python3 tools/story/take.py` copies them into `assets/story/` and renews `index.json`. A story before a chapter is called `before_<chapter>`.
