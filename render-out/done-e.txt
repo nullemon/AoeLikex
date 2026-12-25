@@ -282,3 +282,4 @@ mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes duda:2
 mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:0
 mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:6
+mkdir -p render-out/busts10 && for w in alauddin ulughkhan nusratkhan mahmudkhalji; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
