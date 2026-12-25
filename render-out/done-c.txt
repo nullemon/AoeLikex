@@ -518,3 +518,4 @@ mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/p
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:0
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:6
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:1
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:7
