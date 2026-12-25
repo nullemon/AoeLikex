@@ -357,3 +357,4 @@ REDO=1 python3 tools/blender/grow.py render-out/moss/grow house2_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow market_a3
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 gate_x_a4
 python3 tools/blender/grow.py render-out/moss/grow stable
+python3 tools/blender/grow.py render-out/moss/grow elephantpen_a3
