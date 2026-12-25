@@ -48,3 +48,13 @@ moment 74 276 s
 21:16.388  render           | Saved: '/home/user/AoeLikex/render-out/start2/steps-0075.png'
 moment 75 269 s
 Terminated
+exit 137  CAST=/tmp/gatecast_14 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 84-89
+gate built
+crown lower by 0.061
+all there
+all built
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:48-59/192 python3 tools/blender/credits.py render-out/start2 steps
+moment 52 270 s
+32:32.812  render           | Saved: '/home/user/AoeLikex/render-out/start2/steps-0053.png'
+moment 53 350 s
+Killed
