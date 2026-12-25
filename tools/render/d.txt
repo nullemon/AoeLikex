@@ -227,6 +227,8 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:0
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=528-551@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:156-167/192 python3 tools/blender/credits.py render-out/start2 steps
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:0
@@ -293,8 +295,6 @@ mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibr
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:6
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:4
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:2
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=528-551@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:156-167/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:0-95/192 BOX=.04,.155,.235,.34 python3 tools/blender/pavilion.py render-out/start3 diya_tall:frame,cloth,lamp,table
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 TILE=2x3:4 python3 tools/blender/pavilion.py render-out/start3b far_tall:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:96-119/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road

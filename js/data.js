@@ -293,7 +293,7 @@ export const UNITS = {
     desc: 'You, king of the Chalukyas. If you fall, all is lost. Wounds heal slowly away from the fight.',
   },
   harsha: {
-    name: 'King Harsha', art: 'warelephant', hp: 760, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
+    name: 'Samrat Harsha', art: 'warelephant', hp: 760, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'King of the north, a poet and a friend of scholars. When he is wounded, he will turn back.',
   },
@@ -393,7 +393,7 @@ export const UNITS = {
   khanofkara: {
     name: 'Asaf Khan', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
-    desc: 'Governor of Kara for Emperor Akbar. He trusts his cannon more than his horsemen.',
+    desc: 'Governor of Kara for Padshah Akbar. He trusts his cannon more than his horsemen.',
   },
   gondarcher: {
     name: 'Gond Archer', art: 'archer', hp: 46, atk: 7, range: 6.5, cooldown: 1.8, speed: 2.7, los: 9, pop: 1,
@@ -459,7 +459,7 @@ export const UNITS = {
   mansingh: {
     name: 'Man Singh of Amber', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
-    desc: 'A Rajput prince and Akbar’s general, 25 years old. He knows how you fight.',
+    desc: 'A Rajput prince and Padshah Akbar’s general, 25 years old. He knows how you fight.',
   },
   mujahidbeg: {
     name: 'Mujahid Beg', art: 'ghuridlancer', hp: 480, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 7, pop: 1, hero: true,
@@ -560,7 +560,7 @@ export const UNITS = {
   tanaji: {
     name: 'Tanaji Malusare', art: 'guardsman', hp: 600, atk: 20, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true, // he can fall, as he did, and the battle goes on
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { elephant: 1.5 },
-    desc: 'A companion of Shivaji Maharaj since their young days. If he falls his men waver, until his brother stands among them.',
+    desc: 'A companion of Shivaji Maharaj since their young days. If he falls his men lose courage, until his brother stands among them.',
   },
   suryaji: {
     name: 'Suryaji Malusare', art: 'mavala', hp: 520, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 7, pop: 1, hero: true,
@@ -822,7 +822,7 @@ export const UNITS = {
   murad: {
     name: 'Prince Murad', art: 'ghuridlancer', hp: 700, atk: 14, armor: 4, range: 0.6, cooldown: 1.5, speed: 3.2, los: 7, pop: 1, hero: true, flees: 0.4,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
-    desc: 'A son of the emperor Akbar, about twenty-five years old. His generals quarrel, and he cannot stop them.',
+    desc: 'A son of Padshah Akbar, about twenty-five years old. His generals quarrel, and he cannot stop them.',
   },
   suhail: {
     name: 'Suhail Khan', art: 'savar', hp: 920, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
@@ -855,7 +855,7 @@ export const UNITS = {
     desc: 'Guardian of the young emperor. He gives the orders.',
   },
   akbarboy: {
-    name: 'Akbar, thirteen years old', art: 'ghuridlancer', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
+    name: 'Padshah Akbar, thirteen years old', art: 'ghuridlancer', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     desc: 'Emperor for nine months. He comes when the battle is over.',
   },
@@ -958,7 +958,7 @@ export const BUILDINGS = {
   // only in battles: a cart of the line that Babur had chained together at Khanwa (tools/blender/sanga.py, js/missions/sanga.js)
   wagon: {
     name: 'Chained Cart', size: 2, hp: 900, cost: {}, time: 10, los: 1, armor: 9, passive: true,
-    desc: 'Tied to the next cart with an iron chain. Behind it stand cannon and men with matchlocks.',
+    desc: 'Tied to the next cart with an iron chain. Behind it stand cannon and men with long guns.',
   },
   wagon_end: {
     name: 'Chained Cart', size: 2, hp: 900, cost: {}, time: 10, los: 1, armor: 9, passive: true,

@@ -28,9 +28,9 @@ const lit = (g, u) => lampsOf(g).some((l) => far(u, l) < 3.4) || mine(g, 1).some
 export const pune = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: town.with({ woods: 'plains', starts: [[28, 67], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 77.5, 40.5], ['cart', 66.5, 41.5], ['cart', 33.5, 41.5], ['haystack', 31.5, 53.5], ['haystack', 66.5, 79.5]] }),
-  story: 'You know every lane of this town. An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother Jijabai. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town. Nobody can beat that army in the field. But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums. You are <b>Shivaji Maharaj</b>, and you walk among them. Two more bands have come in, some as labourers, some in the dress of the Khan’s own soldiers. You want the Khan, not his household.',
+  story: 'You know every lane of this town. An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother, Rajmata Jijabai. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town. Nobody can beat that army in the field. But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums. You are <b>Shivaji Maharaj</b>, and you walk among them. Two more bands have come in, some as labourers, some in the dress of the Khan’s own soldiers. You want the Khan, not his household.',
   hint: 'Stay with the wedding until midnight. Then open the old kitchen window. Let the servants out before you fight.',
-  truth: '<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Chhatrapati Shivaji Maharaj’s childhood. In the night of 5 April 1663 Shivaji Maharaj went in with about 400 men; some books give other numbers. A wedding party had leave to pass, and part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army. After midnight they broke into the house. Shaista Khan escaped through a window and lost three fingers; some say four. It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened. The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.',
+  truth: '<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Chhatrapati Shivaji Maharaj’s childhood. In the night of 5 April 1663 the Maharaj went in with about 400 men; some books give other numbers. It is told that a wedding party had leave to pass, and that part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army. After midnight they broke into the house. Shaista Khan escaped, most books say through a window, and lost three or four fingers; others say only one. It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened. The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.',
 
   setup(g) {
     begin(g, { seen: 0, brick: 0, hurt: 0, said: 0, home: 0, leg: 0, dark: 0 }); g.players[0].age = 2; // plain houses: it was a small country town
@@ -138,7 +138,7 @@ export const pune = {
     }
 
     // the way home
-    if (T.struck) for (const u of us) if (far(u, EXIT) < 4) { leave(g, u); T.home++; T.last2 = g.time; if (u.type === 'shivaji') { T.king = 1; say(g, 'Shivaji Maharaj is out of the town. Horses are waiting in the dark.'); } }
+    if (T.struck) for (const u of us) if (far(u, EXIT) < 4) { leave(g, u); T.home++; T.last2 = g.time; if (u.type === 'shivaji') { T.king = 1; say(g, 'The Maharaj is out of the town. Horses are waiting in the dark.'); } }
     const left = soldiers(g, 0).length, need = LEAST[g.difficulty];
     if (!S && !T.king) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.king && T.home >= need + 1 && (!left || g.time > T.last2 + 14)) { T.end = 'home'; g.over = 'victory'; } else if (left + T.home < need + 1) { T.end = 'few'; g.over = 'defeat'; } else if (g.time > 420) { T.end = 'morning'; g.over = 'defeat'; }
   },
@@ -148,7 +148,7 @@ export const pune = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], need = LEAST[g.difficulty], out = [], rooms = folk(g, 'house').length;
-    if (T.struck) out.push(`Out of the town by the road to the south-west: ${T.home} are out, you need Shivaji Maharaj and ${need} men`);
+    if (T.struck) out.push(`Out of the town by the road to the south-west: ${T.home} are out, you need the Maharaj and ${need} men`);
     else if (T.khan) out.push('Reach Shaista Khan before he is out of the town');
     else if (T.woke) out.push('The guards are up. Find Shaista Khan');
     else if (T.dark) out.push({ text: T.brick ? 'Open the old window in the kitchen wall' : 'Bring at least three men to the kitchen wall, north of the house', bar: Math.min(1, T.brick / BREAK) });
@@ -159,12 +159,12 @@ export const pune = {
   },
   risks(g) {
     const T = g.task, K = mine(g, 1, 'shaistakhan')[0], n = soldiers(g, 0).length + T.home;
-    return [T.king ? { text: 'Shivaji Maharaj is out' } : alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(n, LEAST[g.difficulty] + 1), T.window && !T.struck && K && { text: 'He is at the window!', bad: true, more: true }, T.hurt > 0 && { text: 'Blades among the unarmed people!', bad: true, more: true }, T.dark && until('Morning', 420 - g.time, true)];
+    return [T.king ? { text: 'The Maharaj is out' } : alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(n, LEAST[g.difficulty] + 1), T.window && !T.struck && K && { text: 'He is at the window!', bad: true, more: true }, T.hurt > 0 && { text: 'Blades among the unarmed people!', bad: true, more: true }, T.dark && until('Morning', 420 - g.time, true)];
   },
 
   ending(g) {
     const T = g.task;
     if (g.over === 'victory') return ['Before the sun is up', `Shivaji Maharaj and ${T.home - 1} of his men are on the road into the hills. The camp is looking for them somewhere else.`];
-    return { unarmed: ['The wrong blood', 'Somebody without a weapon was killed. You came for the Khan, and not for the people who work for him.'], whole: ['He is among his men', 'Shaista Khan has reached the camp unhurt. From now on four times as many guards will watch him.'], morning: ['Daylight', 'The sun is up, and everybody can see who does not belong here.'], few: ['Too few', 'The lanes are full of torches, and hardly anybody finds the way out.'] }[T.end] || ['In the lanes of his childhood', 'Shivaji Maharaj is hit, and the men who carry him do not get past the last lamp.'];
+    return { unarmed: ['The wrong people', 'Somebody without a weapon was killed. You came for the Khan, and not for the people who work for him.'], whole: ['He is among his men', 'Shaista Khan has reached the camp unhurt. From now on four times as many guards will watch him.'], morning: ['Daylight', 'The sun is up, and everybody can see who does not belong here.'], few: ['Too few', 'The lanes are full of torches, and hardly anybody finds the way out.'] }[T.end] || ['In the lanes of his childhood', 'The Maharaj is hit, and the men who carry him do not get past the last lamp.'];
   },
 };
