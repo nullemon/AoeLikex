@@ -586,10 +586,14 @@ mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga san
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:4
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:2
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr2_story_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:5
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr7_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr8_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr8_truth_5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:7
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:0
