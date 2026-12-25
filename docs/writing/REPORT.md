@@ -26,7 +26,7 @@ For Hammira (4 chapters), Rana Sanga (5), Durgavati (3), Chand Bibi (2), Lachit 
 The narrator's tool reads `docs/writing/<legend>.json` too. Once a chapter is in `js/missions`, the text there counts. **If a text changes, its recording must be made again.**
 
 ### For the owner to decide
-1. **Khatoli:** which village of this name was the place is disputed. We took the one by Lakheri; the one by the Parbati in Kota is just as possible.
+1. **Khatoli:** which village of this name was the place is disputed. **Decided by the owner, 25 December 2026: the one by Lakheri**, as the land is made. The one by the Parbati in Kota is just as possible; the text after the battle need not change.
 2. **Colachel:** by Dutch papers the powder that blew up lay in the church. The text after the battle says so. On the map the powder has its own roof, and the church is no target.
 3. **Lachit's name:** the narrator says LAA-sit, as in Assam. In Hindi it is LAA-chit.
 4. **Delhi:** the fight was near Rikabganj, a holy place of the Sikhs. It is named, nothing is built there, and the fight lies beside it.

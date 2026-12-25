@@ -40,6 +40,7 @@ Little. The rises are so flat that one hardly sees them; the two camps stand abo
 - That the village was there in 1517, and how big it was.
 
 ## Where sources differ
+**The owner chose the village by Lakheri (25 December 2026).** The dispute itself is still open:
 - **Khatoli by Lakheri**, 41, 36 (Uniara Tehsil, Tonk): on open ground beside the border of Bundi. Pages of today name Lakheri. This is the one we drew: it fits "on the border of Haraoti" and the open field of the story best.
 - **Khatoli by the Parbati**, 25.6799, 76.4755 (Pipalda Tehsil, Kota): a bigger place, 45 km to the south-east, on the high bank of a broad river, also on the edge of Haraoti, and nearer the road from Agra and Gwalior. It is just as possible.
 - Another account puts the battle near Gwalior; Tod's spelling is Ghatolli, which some take for another place.
