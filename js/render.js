@@ -1,7 +1,8 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf } from './data.js';
 import { LOOK } from './looks.js';
-import { paintGround, wearGround, groundDensity, raised, FLAT } from './ground.js';
+import { paintGround, wearGround, groundDensity, raised, rockOf, FLAT } from './ground.js';
+import { freshImage } from './fresh.js';
 import { drawSurface, drawShore } from './water.js';
 import { flora } from './flora.js';
 import { fire, smoke, burst } from './fx.js';
@@ -395,6 +396,7 @@ export class Renderer {
   drawTerrain(ctx, map, left, right, top, bottom) {
     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
     if (this.chunkMap !== map) { this.chunks = new Map(); this.lows = new Map(); this.chunkMap = map;
+      const rock = rockOf(map, freshImage); if (rock) rock.then((come) => { if (come && this.chunkMap === map) for (const m of [this.chunks, this.lows]) for (const ch of m.values()) ch.old = true; }); // the rock of this country has arrived
       this.beyond = new Set(); // pieces with no tile of the land in them: painted only if the view really reaches one
       for (let cj = 0; map.out && cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) { let land = false; for (let j = cj * C; j < Math.min(N, cj * C + C) && !land; j++) for (let i = ci * C; i < Math.min(N, ci * C + C); i++) if (!map.out[j * N + i]) { land = true; break; } if (!land) this.beyond.add(cj * 64 + ci); }
     }
