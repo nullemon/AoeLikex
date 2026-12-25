@@ -181,3 +181,12 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 
 ## Real places (owner, 25 December)
 Every map follows the real place: geography, rivers, hills, roads, and the plan of the towns and forts as they were at that time. Gold, stone and the like may be placed freely. The land comes from measured heights (`tools/geo/`), the sources and the honest list "real / squeezed / guessed / free" are in `docs/places/<battle>.md`. Rain: the first version, the owner's choice, not to be changed any more. The new voices are kept (owner, 25 December).
+
+## SPACE (the owner, 25 December, about the picture of Three Kings: "a little too crowded")
+"Keep the maps really large, not super large so that it is hard to go here and there, just large. Including the city: properly sized, not too crowded. If we train soldiers there must be space to see them. And we can select up to 60 or 80 soldiers in one go."
+- A battle land is `"size": [78, 90]` in the recipe (110 by 127 tiles), not the old [60, 70]. A walk from one's own town to the first enemy stays under about 60 to 75 seconds for foot soldiers; if more, start the armies nearer, do not shrink the land.
+- In every town and fort: main streets at least 4 tiles wide, lanes at least 2, one open square of at least 10 by 10 tiles, 5 free tiles before every gate on both sides, a free drill ground of at least 8 by 8 tiles beside the barracks, archery yard, stable and stockade. No roof hides a street where soldiers walk or fight.
+- When a town looks too full: make the walls longer first, then take houses out. Fewer houses with room are better than many without.
+- 80 soldiers must stand inside the walls and be seen one by one, and 80 against 80 must find room on every field.
+- Test: put 80 soldiers in the town square and before the gate, take a picture on computer and phone, look at it honestly.
+- Trees stay as they are (the usual rule): more land gets more of the present woods in the same mix, no tree picture changes.

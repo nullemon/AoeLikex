@@ -26,5 +26,6 @@ Prithviraj comes from Ajmer, from below. Nagarjuna flees by the way to Delhi, an
 - **Real, if Gudapura is Gurugram:** plain, ridge, slope to the north-west, the directions of Delhi and Ajmer.
 - **Squeezed:** from 3 to 7 km east of the fort to 0.3 of its share, everything more than 3 km west of it to 0.35. The ridge therefore stands much nearer than it is.
 - **Guessed:** everything about the fort: place, square shape, mud and rubble walls, gates; also the outworks and camps.
+- **The town inside** has twelve houses, a store and the hall. How many stood there nobody knows; the place itself is uncertain, so we added only five.
 - **Free:** trees, stone, fields, the pond (village ponds are usual here).
 - **Left out:** the modern city, later forts, the railway.
