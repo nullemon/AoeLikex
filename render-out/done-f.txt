@@ -406,3 +406,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:5
