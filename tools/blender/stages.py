@@ -179,7 +179,15 @@ def tree():
             for q in ([(P0, UP)], [(P0, -UP), (co, Vector((nd.x, nd.y, -1 / slope * 1.0)))]):
                 x = clipped(o, q, open_)
                 if x: new.append(x)
-        if cane:            # some canes are through and gone, not one great notch
+        if WHAT == 'palmyra_3':      # a notch for each trunk, the nearer one first
+            for o in new: bpy.data.objects.remove(o)
+            new = []
+            for o in trunk:
+                c_ = mid(o); c_.z = h; w_ = [q for q in zs[o] if q.z < h + .15]; r_ = (max(q.x for q in w_) - min(q.x for q in w_)) / 2; e_ = deep if (c_ - C).dot(nd) > 0 else deep - .40; e_ = max(e_, .04)
+                for q in ([(c_, UP)], [(c_, -UP), (c_ + nd * (r_ - 2 * r_ * e_), Vector((nd.x, nd.y, -1 / slope)))]):
+                    x = clipped(o, q, open_)
+                    if x: new.append(x)
+        elif cane:            # some canes are through and gone, not one great notch
             gone = {o for o in trunk if (mid(o) - C).dot(nd) > rad * (1 - 1.1 * deep)}
             for o in new: bpy.data.objects.remove(o)
             new = [o for o in trunk if o not in gone] + [x for x in (clipped(o, [((0, 0, h + U(-.05, .05)), UP)], pale) for o in gone) if x] + [x for x in (clipped(o, [((0, 0, .62), -UP)], pale) for o in gone) if x]
@@ -202,11 +210,22 @@ def tree():
     core_ = set(id(p) for p in move)
     for o in crown + hang: move.append(Piece(o, o.name in sc.LEAVES, sc.LEAVES.get(o.name)))
     top = max(p.v[:, 2].max() for p in move) - h; d, s_ = NP(D), NP(side); hinge = NP(P0) + d * rad * .6; rng = np.random.default_rng(3)
+    for p in move: p.at, p.ring, p.more = (hinge, d, s_, rad), False, None
+    if WHAT == 'palmyra_3':      # two trunks that stand apart: each breaks over its own foot, and the one behind falls past the other's stump
+        cs = []
+        for p in move:
+            if id(p) in core_: q = p.v[p.v[:, 2] < h + .15]; cs.append((p.v, NP([q[:, 0].mean(), q[:, 1].mean(), h]), float(np.ptp(q[:, 0])) / 2))
+        far = min(range(len(cs)), key=lambda k: cs[k][1] @ d); ahead = max((c[1] - cs[far][1]) @ s_ for c in cs); own = []
+        for k, (v_, c_, r_) in enumerate(cs):
+            b_ = a + (R(-24 if ahead > 0 else 24) if k == far else 0); d_ = NP([math.cos(b_), math.sin(b_), 0.]); own.append((c_ + d_ * r_ * .6, d_, NP([-d_[1], d_[0], 0.]), r_))
+        for p in move:
+            m_ = p.v.mean(0); k = min(range(len(cs)), key=lambda k: np.linalg.norm(cs[k][0] - m_, axis=1).min()); p.at = own[k]; V_ = cs[k][0]; e_ = V_[V_[:, 2] > V_[:, 2].max() - .06].mean(0) - own[k][0]
+            f_ = math.degrees(math.atan2(e_ @ own[k][1], e_[2])); p.ring = m_[2] < V_[:, 2].max() - .12 and np.ptp(p.v[:, 2]) < .12; p.more = (90 - f_ + math.degrees(math.asin(min(1, (h - .14) / np.linalg.norm(e_)))), 90 - f_)      # the leaning trunk comes to rest with its top on the ground; lopped, it lies flat
     def pose(p, deg, fast=0., squash=0., lie=0., wilt=0., thin=None):
         """Tip over the hinge. fast: how far the crown trails behind; squash: the crown giving way on the ground; lie: slid off the stump."""
-        v = p.v - hinge; L = np.linalg.norm(v, axis=1); th = np.radians(deg - fast * (L / top) ** 1.5 * (1 if p.leaf or p.thick < .03 else .25)); x, z, y = v @ d, v[:, 2], v @ s_
+        hinge, d, s_, rad = p.at; deg = deg if not p.more or deg < 90 else p.more[1 if lie else 0]; v = p.v - hinge; L = np.linalg.norm(v, axis=1); th = np.radians(deg - fast * (L / top) ** 1.5 * (1 if p.leaf or p.thick < .03 else .25)); x, z, y = v @ d, v[:, 2], v @ s_
         ca, sa = np.cos(th), np.sin(th); X, Z = x * ca + z * sa, z * ca - x * sa; Z += hinge[2]; X += lie * .16; Z -= lie * max(0, h - rad * .95)
-        if squash and (p.leaf or p.thick < .035): Z = np.where(Z > .15, .15 + (Z - .15) * (1 - squash), Z)
+        if squash and not p.ring and (p.leaf or p.thick < .035): Z = np.where(Z > .15, .15 + (Z - .15) * (1 - squash), Z)
         c = .13; under = Z < c; dep = np.where(under, c - Z, 0); Z = np.where(under, c * np.exp(-dep / .20), Z); Z = np.maximum(Z, .012 + (.05 * rng.random(len(Z)) if p.leaf and len(Z) > 300 else 0))      # what would be under the ground is pressed flat and spread
         y = y + np.sign(y) * np.minimum(dep, .8) * .30; w = hinge * (1, 1, 0) + np.outer(X, d) + np.outer(y, s_) + np.outer(Z, (0, 0, 1)); nn = cc = None
         if p.n is not None:
@@ -242,7 +261,7 @@ def tree():
                 elif n == 9: w = pose(p, 90, 0, .7, g_, .55); logs.append(p.o) if WHAT != 'tree2' else None
                 continue
             if not main and (p.thick < .032 or n > 9): continue
-            pose(p, 90, 0, 0, g_); q = P0 + D * (ln if main else ln * .8 + U(-.15, .1)); logs.append(clipped(p.o, [(q + D * (U(-.12, .12) if cane else 0), D + UP * (.12 if not cane else 0))], pale))
+            pose(p, 90, 0, 0, g_); P_, D_ = (P0, D) if WHAT != 'palmyra_3' else (Vector(p.at[0]), Vector(p.at[1])); q = P_ + D_ * (ln if main else ln * .8 + U(-.15, .1)); logs.append(clipped(p.o, [(q + D_ * (U(-.12, .12) if cane else 0), D_ + UP * (.12 if not cane else 0))], pale))
         logs = [o for o in logs if o]
         if palm and n == 9:         # only a few dead leaves of a palm stay
             for o in [o for o in logs if o.name in sc.LEAVES]: logs.remove(o)
