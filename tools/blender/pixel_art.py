@@ -78,7 +78,7 @@ def render_dir(kind, d):
 SIZE = {'elephant': .80, 'warelephant': .82, 'horseman': .75, 'chariot': .75, 'companion': .75, 'alexander': .78, 'ashoka': .78, 'rajput': .75, 'ghuridarcher': .75, 'ghuridlancer': .75, 'prithviraj': .78, 'guardsman': .74, 'cholaguard': .74, 'matchlockman': .74, 'savar': .76, 'cannon': .76}.get(WHAT.split(':')[-1].split('_')[0], .72)      # the figures are rendered larger than they appear, then brought down so that a man fits through the doors of the houses and an elephant with its riders stays below their roofs and an elephant with its riders stays below their roofs
 
 
-def settle(rgb, s, sh, lying, bay=0):
+def settle(rgb, s, sh, lying, bay=0, grey=0):
     """Bring a frame to its final size and into the light of the map: calmer highlights, less orange, a little darker towards the feet."""
     H, W = s.shape; w, h = round(W * SIZE), round(H * SIZE); a = s.astype(np.float32); t = team_of(rgb) & s
     f = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.LANCZOS)); g = lambda x: np.array(Image.fromarray(x.astype(np.float32)).resize((w, h), Image.BOX))
@@ -89,6 +89,8 @@ def settle(rgb, s, sh, lying, bay=0):
     if bay:      # a bay horse turns orange where its flank faces the sun: half of this while it stands, all of it when it lies flat
         r, gr, b = [out[..., i] for i in range(3)]; q = np.clip((r - b - 45) / 60, 0, 1) * np.clip((r - gr - 12) / 25, 0, 1) * np.clip((r - 95) / 90, 0, 1) * bay; q = q[..., None]; L = (out @ np.array([.3, .59, .11]))[..., None]
         out = out * (1 - .30 * q); out = out + (L * (1 - .30 * q) - out) * .22 * q
+    if grey:     # and a grey horse turns white when its flank lies under the sun
+        L = out @ np.array([.3, .59, .11]); q = np.clip(1.4 - np.ptp(out, axis=-1) / 32, 0, 1) * np.clip((L - 105) / 60, 0, 1) * grey; out = out * (1 - .32 * q)[..., None]
     if lying: wet = (out[..., 0] > 110) & (out[..., 1:].max(-1) < .12 * out[..., 0]); out[wet] = out[wet] * .58 + np.array([0, 7, 6])      # blood is dark, not signal red
     out = np.where(tm[..., None], np.clip(cloth, 0, 255) * .94, out); ys = np.where(solid.any(1))[0]
     if len(ys) and not lying: y = np.arange(h); u = np.clip((ys[-1] - y) / max(1, .45 * (ys[-1] - ys[0])), 0, 1); out *= (.86 + .14 * u)[:, None, None]
@@ -96,7 +98,7 @@ def settle(rgb, s, sh, lying, bay=0):
     return np.clip(out, 0, 255), solid, np.where(near > .3, 1 + near, np.maximum(sh, near))
 
 
-RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
+RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); GREY = ('rajput',); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
 
 
 def assemble(kind):
@@ -106,7 +108,7 @@ def assemble(kind):
     for d in DIRS:      # brought to size and trimmed as they are read: whole, all of them would not fit in memory
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d)))
         for k in z.files:
-            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True), calm(int(k))); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
+            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True), calm(int(k)), kind in GREY and int(k) in lie); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
             raw[d, int(k)] = [c[y:ys.max() + 1, x:xs.max() + 1].copy() for c in v]; off[d, int(k)] = (int(x), int(y))
     same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
     ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
