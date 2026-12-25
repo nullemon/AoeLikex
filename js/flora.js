@@ -102,7 +102,7 @@ export function flora(map) {
   for (const [name, x, y] of map.land.sights || []) put(name, x + map.off, y + map.off, name === 'pond' ? 2 : 0, STILL.has(name)); // what a battle has set out by hand
   if (!map.land.real) place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
   place('peafan', 4, 1, 8, 45, 9, false, shade);
-  place('well', 4, 1, 8, 40, 12, true, edge);
+  place('well', map.land.wells ?? 4, 1, 8, 40, 12, true, edge); // a battle about thirst has none but its own
   if (!map.land.real) place('herostone', 3, 0, 14, 99, 12, true);
   place('cart', 3, 1, 8, 40, 9, true, edge);
   for (const m of marks.filter((o) => o.name === 'cart')) if (open(m.x + 1, m.y + 2, 0)) put('cow2', m.x + 0.6, m.y + 2.1, 0); // the ox rests by his cart
