@@ -25,12 +25,12 @@ const slow = {}, marching = (type) => (slow[type] ||= { ...UNITS[type], speed: U
 const HOUSES = [
   ['town', 73, 53], ['market', 69, 36], ['storehouse', 79, 51], ['storehouse', 79, 55], ['barracks', 86, 34], ['stable', 85, 42], ['cistern', 80, 43], // the drill ground lies before the barracks
   ['house', 61, 34], ['house', 65, 34], ['house', 69, 33], ['house', 61, 38], ['house', 65, 38], ['house', 61, 48], ['house', 65, 49], ['house', 61, 52], ['house', 65, 53], ['house', 61, 56], ['house', 65, 57],
-  ['house', 79, 47], ['house', 83, 47], ['house', 83, 51], ['house', 87, 38],
+  ['market', 79, 46], ['house', 83, 47], ['house', 83, 51], ['house', 87, 38],
 ];
 
 export const threekings = {
   names: ['Guptas', 'Three kings'], flags: ['gupta', 'naga'], weather: 'fair', nobuild: true, notrain: true,
-  land: plain.with({ woods: 'plains', wells: 0, starts: [K.City, [30, 60]], soil: [1.02, 0.96, 0.88], sights: [['pillar', 72.5, 41.5], ['well', 78.5, 49.5], ['cart', 63.5, 72.5], ['cow2', 64.2, 73.8], ['haystack', 52.5, 50.5], ['haystack', 51.5, 37.5]] }),
+  land: plain.with({ woods: 'plains', wells: 0, starts: [K.City, [30, 60]], soil: [1.02, 0.96, 0.88], paved: [[66.6, 39.6, 77.4, 50.4]], sights: [['pillar', 72.5, 41.5], ['well', 67.4, 40.7], ['cart', 67.6, 49.6], ['haystack', 66.4, 51.4], ['cart', 76.6, 40.6], ['banana', 78.4, 50.6], ['cart', 63.5, 72.5], ['cow2', 64.2, 73.8], ['haystack', 52.5, 50.5], ['haystack', 51.5, 37.5]] }),
   story: 'You are <b>Samudragupta</b>. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati. Each has an army about half as large as yours, or larger. Together they are too many. They come to Kaushambi by three roads, and not on the same day. Meet the first before the second is there.',
   hint: 'Beat each king on his road before they join on the field. Leave some men in the city, for their riders will try the gates. Inside the walls the wounded recover.',
 

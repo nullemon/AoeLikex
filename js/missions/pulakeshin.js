@@ -22,7 +22,8 @@ const DAYS = [
   { t: 214, send: [[1, { horseman: 4 }], [2, { elephant: 2, swordsman: 6 }, 7], [0, { horseman: 9, archer: 3 }, 26]] },
   { t: 335, send: [[0, { horseman: 4 }], [2, { horseman: 4 }, 24], [1, { harsha: 1, elephant: 3, guardsman: 4, horseman: 3 }, 8]] },
 ];
-const ALLOWED = { easy: 16, standard: 9, hard: 8 };
+const fewer = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.91 : n); // at Vatapi the hard level is hard enough
+const ALLOWED = { easy: 16, standard: 11, hard: 11 };
 
 // The town on the river: rows of houses along two lanes down to the bank, the market in the middle
 const MAHISHMATI = [['house', 37, 64], ['house', 40, 63], ['house', 43, 63], ['house', 46, 63], ['house', 49, 61], ['storehouse', 49, 64], ['house', 37, 67], ['market', 40, 66], ['house', 46, 66], ['house', 37, 70], ['house', 40, 70], ['house', 43, 72], ['house', 46, 69], ['house', 37, 73], ['house', 40, 73]];
@@ -153,7 +154,7 @@ export const vatapi = {
     for (const h of HILLS) { put(g, 'spearman', 0, h.top.x, h.top.y - 2, 7, 4); put(g, 'archer', 0, h.top.x, h.top.y + 1, 7, 4); }
     const P = put(g, 'pulakeshin', 0, TOWN.x, TOWN.y)[0]; P.umbrella = true;
     put(g, 'swordsman', 0, TOWN.x - 1, TOWN.y + 3, 12, 6); put(g, 'spearman', 0, TOWN.x - 4, TOWN.y, 6, 3); put(g, 'horseman', 0, TOWN.x + 3, TOWN.y, 6, 3); put(g, 'elephant', 0, TOWN.x - 1, TOWN.y - 3, 2, 2);
-    for (const u of [...put(g, 'guardsman', 1, CAMP.x, CAMP.y - 2, many(g, 6), 3), ...put(g, 'spearman', 1, CAMP.x - 3, CAMP.y + 3, many(g, 8), 4), ...put(g, 'archer', 1, CAMP.x + 2, CAMP.y + 2, many(g, 6), 3)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; }
+    for (const u of [...put(g, 'guardsman', 1, CAMP.x, CAMP.y - 2, fewer(g, 6), 3), ...put(g, 'spearman', 1, CAMP.x - 3, CAMP.y + 3, fewer(g, 8), 4), ...put(g, 'archer', 1, CAMP.x + 2, CAMP.y + 2, fewer(g, 6), 3)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; }
     know(g, ravine.open); mapped(g); for (const p of g.players) p.popCap = 90;
   },
 
@@ -175,10 +176,10 @@ export const vatapi = {
     const d = BLOWS[T.blow];
     if (d && g.time > d.t) {
       T.blow++; say(g, d.say, true);
-      for (const [to, men] of d.send) { const from = to === 0 ? here('NorthRoad', -4, 0) : to === 1 ? here('SouthFoot', 6, 10) : here('Plain', 0, 6); ping(g, to < 2 ? HILLS[to].foot : from); for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, from.x, from.y, many(g, n), 4)) { u.to = to; u.leg = 0; } }
+      for (const [to, men] of d.send) { const from = to === 0 ? here('NorthRoad', -4, 0) : to === 1 ? here('SouthFoot', 6, 10) : here('Plain', 0, 6); ping(g, to < 2 ? HILLS[to].foot : from); for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, from.x, from.y, fewer(g, n), 4)) { u.to = to; u.leg = 0; } }
     }
     // the camp by day: the whole army lies behind it, and Paranjothi with it. He comes to the tents after dark
-    const more = (n) => { for (const u of [...put(g, 'swordsman', 1, CAMP.x, CAMP.y + 7, many(g, n), 6), ...put(g, 'archer', 1, CAMP.x, CAMP.y + 10, many(g, 7), 7)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; } };
+    const more = (n) => { for (const u of [...put(g, 'swordsman', 1, CAMP.x, CAMP.y + 7, fewer(g, n), 6), ...put(g, 'archer', 1, CAMP.x, CAMP.y + 10, fewer(g, 7), 7)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; } };
     const close = !dark && own.some((u) => far(u, CAMP) < 13);
     if (close && !T.roused) { T.roused = 1; more(20); say(g, 'By day the whole army stands behind these tents. Back to the hills!', true); }
     if (close) hunt(g, foes.filter((u) => u.camp));
@@ -194,7 +195,7 @@ export const vatapi = {
     // night: they go back to their fires, and sleep
     if (dark && T.said < 2) {
       T.said = 2; cheer(g, 0.35); if (!T.came) { T.came = 1; for (const u of put(g, 'paranjothi', 1, CAMP.x, CAMP.y)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } } say(g, 'It is dark. The Pallavas go back to their camp. Your men drink from the lake.');
-      for (const f of FIRES) for (const u of [...put(g, 'spearman', 1, f.x, f.y, many(g, 4), 2), ...put(g, 'archer', 1, f.x + 1, f.y + 1, 2, 2)]) { u.watch = 1; u.post = { x: u.x, y: u.y }; }
+      for (const f of FIRES) for (const u of [...put(g, 'spearman', 1, f.x, f.y, fewer(g, 4), 2), ...put(g, 'archer', 1, f.x + 1, f.y + 1, 2, 2)]) { u.watch = 1; u.post = { x: u.x, y: u.y }; }
       foes.filter((u) => !u.camp).forEach((u, k) => { u.camp = 1; u.post = { x: CAMP.x - 4 + (k % 7) * 1.4, y: CAMP.y - 5 + Math.floor(k / 7) * 1.4 }; u.order = null; g.cmdMove([u], u.post.x, u.post.y, false); });
     }
     if (dark && T.said < 3 && g.time > DUSK + 9) { T.said = 3; say(g, 'Two fires watch the road. None burns below the southern hill. Go that way, before it gets light!'); ping(g, HILLS[1].foot); }

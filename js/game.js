@@ -1054,7 +1054,7 @@ export class Game {
           let ux = (dx / d) * push, uy = (dy / d) * push;
           // two of one side who walk into each other and are stuck step round: in a narrow lane they would push for ever
           if (u.owner === v.owner && (u.aimT > 0.3 || v.aimT > 0.3) && ((u.x - u.px - v.x + v.px) * dx + (u.y - u.py - v.y + v.py) * dy) / d > 0.05) { const w = ux; ux -= uy; uy += w; }
-          const fu = u.firm && !u.path && !(v.firm && !v.path) && u.owner === v.owner, fv = v.firm && !v.path && !(u.firm && !u.path) && u.owner === v.owner; // who holds his ground is not carried off by his own people: they step round him
+          const own = u.owner === v.owner, fu = own && (u.machine ? !v.machine : !v.machine && u.firm && !u.path && !(v.firm && !v.path)), fv = own && (v.machine ? !u.machine : !u.machine && v.firm && !v.path && !(u.firm && !u.path)); // the men beside a heavy machine (`machine`, set by a battle) do not push it along; who holds his ground is not carried off by his own people: they step round him
           if (!fu && map.passableAt(u.x - ux, u.y - uy, u.owner)) { u.x -= ux; u.y -= uy; }
           if (!fv && map.passableAt(v.x + ux, v.y + uy, v.owner)) { v.x += ux; v.y += uy; }
         }

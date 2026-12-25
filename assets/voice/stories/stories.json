@@ -2048,13 +2048,13 @@
   "key": "4d1b3ea210bf"
  },
  "mahoba_1": {
-  "s": 29.39,
+  "s": 29.26,
   "at": [
    0.04,
    7.14,
    10.58,
-   18.79,
-   22.19
+   18.66,
+   22.06
   ],
   "say": [
    "South-east of Prithviraj's kingdom lay the land of the Chandela kings.",
@@ -2063,7 +2063,7 @@
    "The king was called Paramardi.",
    "In eleven eighty-two, or a year later, the young Prithviraj came to his country with an army."
   ],
-  "key": "ff0ba65ff65d"
+  "key": "e76313732a1c"
  },
  "mahoba_2": {
   "s": 28.62,
@@ -2692,6 +2692,30 @@
    "That the sortie went for the guns, and where the guns stood, is our way of showing it."
   ],
   "key": "c4752118c464"
+ },
+ "purandar_story": {
+  "s": 35.58,
+  "at": [
+   0.04,
+   2.42,
+   9.34,
+   16.47,
+   18.5,
+   24.76,
+   30.24,
+   33.29
+  ],
+  "say": [
+   "You are Shivaji.",
+   "You are about eighteen, and you hold forts that belong to the Sultan of Bijapur.",
+   "Now your father sits in the Sultan's prison, and an army climbs towards you at Purandar.",
+   "You have few men.",
+   "They are farmers of these hills, called Mavale, and they know how to walk on rock.",
+   "The path has three bends, and above each lies a heap of stones.",
+   "Do not go down to meet them.",
+   "Let them come up tired."
+  ],
+  "key": "1c3c2367ce04"
  },
  "purandar_truth": {
   "s": 66.01,
