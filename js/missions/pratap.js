@@ -1,7 +1,7 @@
 // The campaign of Maharana Pratap of Mewar. Facts and sources: docs/campaigns.md, section 5.
 // Here: Haldighati, Gogunda, Mohi, Dewair (chapters 2, 3, 4 and 6). Chittor, Kumbhalgarh and The Last Hunt (1, 5 and 7) are in pratap_sieges.js.
 // In all of them Rajputs stand on both sides, unarmed drivers and their oxen run off unharmed, and the horse Chetak carries his master home.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast, until } from './kit.js';
 import { many, far, NAMES, off, begin, know, mapped, cheer, wounded, ping, near, calm, groves, beacon, go, force, spot, FLAGS } from './pratap_land.js';
 import khamnor from '../lands/haldighati.js';
 import basin from '../lands/gogunda.js';
@@ -322,6 +322,7 @@ export const mohi = {
     out.push({ text: T.wall.length ? 'Their stockade' : 'Their stockade is closed', bar: 0.5 + done / 2, bad: true }, `Keep Maharana Pratap alive${health(P)}`);
     return out;
   },
+  risks: (g) => { const T = g.task; return [T.alarm > 0 && { text: `Alarm ${Math.round(T.alarm * 100)}%`, bad: true }, alive('Maharana Pratap', mine(g, 0, 'pratap')[0]), T.free && until('New army', T.free + LATE - g.time), atLeast(soldiers(g, 0).length, 4, true)]; },
 
   truth: '<b>What happened at Mohi:</b> in October 1576 Akbar came to Mewar himself, and on his way he left officers with 3,000 horsemen at Mohi. While other armies stood near, nothing happened. When Man Singh and his colleagues had been withdrawn, Maharana Pratap’s men attacked, and Mujahid Beg was killed. One history of Mewar says that the place was taken in September 1577. We found no second account, and nobody tells how many fell. It did not free Mewar: that same autumn Akbar sent Shahbaz Khan, one of his most stubborn generals. But the pattern was now clear to both sides. The emperor’s army could take any place in Mewar, and could not keep it once it left.',
   ending(g) {
@@ -416,6 +417,7 @@ export const dewair = {
     out.push(`Keep Maharana Pratap${health(mine(g, 0, 'pratap')[0])} and Amar Singh${health(mine(g, 0, 'amarsingh')[0])} alive`);
     return out;
   },
+  risks: (g) => [alive('Maharana Pratap', mine(g, 0, 'pratap')[0]), alive('Prince Amar Singh', mine(g, 0, 'amarsingh')[0])],
 
   truth: '<b>What happened at Dewair:</b> we know little. By the accounts we have, all from Mewar’s side or later, Maharana Pratap’s men stormed the Mughal post at the pass of Dewair in the autumn of 1582, and many other posts were then given up. Some put it a year later. Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander. But the same deed is told of a battle at the same place in 1606, and one of the two stories has probably borrowed from the other. Tradition also gives great numbers of dead and prisoners. They cannot be trusted. What is certain is the end: by the time he died in 1597, the Maharana had most of Mewar back, but neither Chittor nor Mandalgarh.',
   ending(g) {

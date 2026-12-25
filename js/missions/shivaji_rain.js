@@ -1,7 +1,7 @@
 // Shivaji, chapters 4 to 6: Out of Panhala, The Pass and Chakan, all in the rains of 1660. Facts and sources: docs/campaigns.md, section 6.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, until } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
-import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter } from './shivaji_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter, tough } from './shivaji_land.js';
 import table from '../lands/panhala.js';
 import gorge from '../lands/pavankhind.js';
 import plain from '../lands/chakan.js';
@@ -122,6 +122,7 @@ export const pavankhind = {
   storm: (g) => 0.35 + 0.25 * Math.sin(g.time / 37),
 
   judge(g) {
+    tough(g, 1.15);
     const T = g.task, B = hero(g, 'bajiprabhu', 'Bajiprabhu Deshpande'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'Shivaji Maharaj rides on with the others. Listen for the guns of Vishalgad.'); }
     // the way of Shivaji: it only counts while the pass is yours

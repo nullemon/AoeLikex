@@ -6,7 +6,7 @@ import { T_FORD } from '../map.js';
 import hills from '../lands/bazbahadur.js';
 import valley from '../lands/narrai.js';
 import gorge from '../lands/narrai2.js';
-import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock } from './kit.js';
+import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock, alive, atLeast, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, off } from './pratap_land.js';
 
 const NAMES = ['Garha', 'Malwa'], FLAGS = ['gondwana', 'malwa'];
@@ -118,6 +118,7 @@ export const bazbahadur = {
     const here = T.seen.findIndex((v) => v > 0 && v < 1); if (here >= 0) out.push({ text: 'The men of the village are fetching their weapons', bar: T.seen[here] });
     out.push({ text: `Villages visited: ${n} of 4`, bar: n / 4 }, { text: `More than half must live: ${T.all - T.lost} of ${T.all}`, bar: 1 - T.lost / T.all }, `Keep Rani Durgavati safe${health(R)}`); return out;
   },
+  risks: (g) => { const T = g.task; return [T.alone > 0 && { text: `Pass lost in ${Math.ceil(ALONE - T.alone)}`, bad: true }, alive('Rani Durgavati', mine(g, 0, 'durgavati')[0]), atLeast(T.all - T.lost, Math.ceil(T.all / 2))]; },
 
   truth: '<b>What happened between 1555 and 1560:</b> Rani Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush. The Sultan escaped alone. Most of the prisoners, Ferishta says, were killed. Abul Fazl, court writer of the emperor Akbar, adds that she always won against him. We do not know the exact year or place. We chose the pass below her fort of Singorgarh. The village visits and the three attacks are our invention. In 1561 Akbar’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.',
   ending(g) {
@@ -131,7 +132,7 @@ export const bazbahadur = {
 // all into the valley; at the end of the village she gives the sign, and those who hid in the woods come from four sides. Whoever hurries has the others outside, and they come later in good order.
 export const MOUTH = spot(67.8, 62.6), SIGN = spot(81, 79), PLAIN = spot(50, 53), EVENING = 135, RUSH = [[20, { mughalhorse: 12, swordsman: 10, archer: 5 }], [76, { mughalhorse: 12, spearman: 8, swordsman: 8, archer: 6 }]];
 const slow = {}, at = (type, speed, atk = 1) => (slow[`${type} ${speed} ${atk}`] ||= { ...UNITS[type], speed, atk: UNITS[type].atk * atk });
-const CROWDED = { easy: 0.5, standard: 0.36, hard: 0.33 }, SECOND = { easy: 1, standard: 0.78, hard: 0.72 }; // how hard the riders strike while they are jammed in the gorge (troops stand close, so many of them reach somebody at once); how many come on foot afterwards
+const CROWDED = { easy: 0.5, standard: 0.36, hard: 0.29 }, SECOND = { easy: 1, standard: 0.78, hard: 0.62 }; // how hard the riders strike while they are jammed in the gorge (troops stand close, so many of them reach somebody at once); how many come on foot afterwards
 const TROOPS = 5, SIGHT = 16, EVERY = 5, GUNS = 360, WOODS = [[82, 62], [76, 82], [61, 67], [69, 56.5]], IN = [[72, 63.6], [77, 65], [81.5, 70]].map(([x, y]) => spot(x, y)); // seconds between two troops that ride in; the hidden places
 const NARRAI = [[77, 68], [77, 72], [78, 75], [85, 66], [85, 69], [84, 73]], BARHA = [[47, 51], [51, 49], [55, 51], [49, 59], [53, 60]], CART = [[7.5, 17.1], [21.5, 31.3], [41.5, 46.9], [51.5, 54.9], [62.5, 60.3]].map(([x, y]) => spot(x, y));
 
@@ -221,6 +222,7 @@ export const narrai = {
     if (T.alone > 0) out.push({ text: `They hold the mouth: ${Math.ceil(ALONE - T.alone)}`, bad: true }); if (!T.held) out.push({ text: `The cannon arrive in ${clock(left)}`, bad: left < 90 });
     out.push(`Rani Durgavati must live${health(R)}`); return out;
   },
+  risks: (g) => { const T = g.task; return [T.alone > 0 && { text: `Mouth lost in ${Math.ceil(ALONE - T.alone)}`, bad: true }, alive('Rani Durgavati', mine(g, 0, 'durgavati')[0]), !T.held && until('Cannon', GUNS - g.time), atLeast(soldiers(g, 0).length, 6, true)]; },
 
   truth: '<b>What happened at Narrai on the first day:</b> Rani Durgavati won. Abul Fazl, court writer on the other side, tells it like this. She rode her elephant in armour and told her men not to hurry. Let the enemy come into the gorge, she said, then we fall on them. About 300 Mughal soldiers died, and she chased the rest out of the valley. That evening she wanted to attack their camp by night. In the morning, she said, Asaf Khan would close the pass with his cannon. None of her officers agreed, and she gave way. The writer had no reason to make her look wise.',
   ending(g) {
@@ -366,6 +368,7 @@ export const narrai2 = {
     if (taking) out.push({ text: 'Your men are at the cannon', bar: Math.min(1, taking.take / (T.phase === 'day' ? NAIL : TAKE)) });
     out.push(`Rani Durgavati must live${health(R)}`); return out;
   },
+  risks: (g) => { const T = g.task; return [alive('Rani Durgavati', mine(g, 0, 'durgavati')[0]), atLeast(soldiers(g, 0).length, 5, true), T.phase === 'night' && until('Morning', T.t + DAWN - g.time), T.phase === 'day' && until('Cannon in the valley', LAST + 50 - (g.time - T.day), true)]; },
 
   truth: '<b>What happened on the second day:</b> they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women died by fire. Asaf Khan hid most of the treasure from Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.',
   ending(g) {
