@@ -491,3 +491,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.665,.87,.74,.85 python3 tools/blender/pavilion.py render-out/start3 lamps_tall:frame,cloth,lamp,table
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:6
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 TILE=2x3:3 python3 tools/blender/pavilion.py render-out/start3b far_tall:land,city,road
