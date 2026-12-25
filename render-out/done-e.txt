@@ -82,3 +82,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=552-575@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 python3 tools/blender/pixel_art.py render-out/r alexander:7
 python3 tools/blender/pixel_art.py render-out/r ashoka:3
+python3 tools/blender/pixel_art.py render-out/r ashoka:6
