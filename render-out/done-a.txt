@@ -203,3 +203,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=96-111@12 W=640 H=360 SA
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=48-63@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=192-207@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=144-159@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=288-303@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
