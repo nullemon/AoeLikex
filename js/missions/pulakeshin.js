@@ -4,6 +4,7 @@
 import { UNITS } from '../data.js';
 import country from '../lands/narmada.js';
 import ravine from '../lands/vatapi.js';
+export { puri } from './pulakeshin_puri.js';
 export { uncle, VILLAGES, STORE, TENTS } from './pulakeshin_early.js';
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, lives, health, hero, hunt, leave } from './kit.js';
 import { many, far, begin, know, mapped, ping, near, go, spot, calm, cheer, groves } from './pratap_land.js';

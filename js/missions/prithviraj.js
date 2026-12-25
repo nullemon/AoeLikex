@@ -5,7 +5,7 @@ export { gudapura, mahoba } from './prithviraj_early.js';
 export { tarain2 } from './prithviraj_last.js';
 
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
-const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.6, standard: 0.72, hard: 0.82 };
+const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.52, standard: 0.6, hard: 0.64 };
 export const tarain = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
   land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
