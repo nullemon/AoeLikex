@@ -290,3 +290,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 CAST=/tmp/gate25g_18 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 108-113
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samrathemu:7
