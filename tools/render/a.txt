@@ -269,8 +269,6 @@ python3 tools/blender/pixel_art.py render-out/r companion:6
 python3 tools/blender/pixel_art.py render-out/r ashoka:2
 python3 tools/blender/pixel_art.py render-out/r ashoka:5
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:4
-mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft samudragupta:0:test
-mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft hammira:0:test
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:3
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=160-239/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 W=1200 H=760 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings coins
@@ -297,6 +295,8 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 storehouse_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 elephantpen_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_x_a3
+mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:3
+mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:1
 TILE=3x2:0 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:4
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:2
@@ -305,12 +305,17 @@ for w in tanaji suryaji hakimkhan ramshah jhala; do python3 tools/blender/busts.
 for w in bajirao malharrao ranojishinde suhail alexander; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in mahmudkhalji babur humayun murad rahim; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:5
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:0
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:6
-mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:3
-mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:1
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:7
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:5
 mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:3

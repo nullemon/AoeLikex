@@ -367,6 +367,13 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=
 for w in ranapunja amarsingh bhamashah jaimal patta; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in kalingaking muizz nagarjuna achyuta nagasena; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:6
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:7
