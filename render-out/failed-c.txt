@@ -28,3 +28,8 @@ exit 137  CAST=/tmp/gatecast_08 W=1280 SAMPLES=14 python3 tools/blender/opening_
 picture 51 203.1 s peak GB 6.29
 17:38.136  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0052.png.part.png'
 picture 52 189.8 s peak GB 6.34
+exit 137  CAST=/tmp/gatecast_14 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 84-89
+gate built
+crown lower by 0.061
+all there
+all built
