@@ -242,9 +242,6 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:0
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:3
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:6
-python3 tools/blender/pixel_art.py render-out/r ghuridlancer:1
-python3 tools/blender/pixel_art.py render-out/r ghuridlancer:4
-python3 tools/blender/pixel_art.py render-out/r ghuridlancer:7
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 dog:0
 python3 tools/blender/pixel_art.py render-out/r prithviraj:3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 dog:4

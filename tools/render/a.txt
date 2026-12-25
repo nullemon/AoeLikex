@@ -240,8 +240,6 @@ python3 tools/blender/pixel_art.py render-out/r companion:6
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:1
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:4
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:7
-python3 tools/blender/pixel_art.py render-out/r ghuridlancer:2
-python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
 python3 tools/blender/pixel_art.py render-out/r prithviraj:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 dog:7
 python3 tools/blender/pixel_art.py render-out/r prithviraj:4
