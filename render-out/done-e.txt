@@ -300,3 +300,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:1
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:7
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:1
+mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:7
