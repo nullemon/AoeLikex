@@ -411,6 +411,11 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Kaushambi | kow-SHAAM-bee | kɔːʃˈɑːmbiː |  |
 | Nagasena | naa-guh-SAY-nuh | nɑːɡəsˈeːnə |  |
 | Prayagraj | pruh-YAAG-raaj | pɾəjˈɑːɡɾɑːʤ |  |
+| Umberkhind | OOM-bur-khind | ˈʊmbəɾkʰˌɪɳɖ | उंबरखिंड |
+| Kartalab | kaar-TUH-lub | kɑːɾtˈʌləb |  |
+| Bagan | BAA-gun | bˈɑːɡən | बागन; Rai Bagan, a title: royal tigress |
+| Savitribai | saa-VIT-ree-baa-ee | sɑːʋˈɪtɾiːbɑːiː | सावित्रीबाई |
+| Mahur | maa-HOOR | mɑːhˈuːɾ | माहूर |
 | Krishnadevaraya | krish-nuh-day-vuh-RAA-yuh | kɾɪʃnədeːʋəɾˈɑːjə | कृष्णदेवराय |
 | Vijayanagara | vi-juh-yuh-NUH-guh-ruh | ʋɪʤəjənˈʌɡəɾə | विजयनगर; the south says every short a |
 | Timmarasu | tim-muh-RUH-soo | tɪmməɾˈʌsʊ | तिम्मरसु; not sure where the stress lies |
