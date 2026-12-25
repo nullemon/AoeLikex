@@ -399,12 +399,13 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes aliquli:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbar:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:1
+mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:4
+mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbarboy:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbarboy:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes duda:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhoj:1
-mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:5
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:6

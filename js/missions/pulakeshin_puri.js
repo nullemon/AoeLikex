@@ -5,16 +5,16 @@
 import { UNITS } from '../data.js';
 import { T_FORD } from '../map.js';
 import coast from '../lands/rajapuri.js';
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, alive, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, near } from './pratap_land.js';
 
 const M = coast.marks, at = (n) => spot(...M[n]);
 export const CAMP = at('Camp'), TOWN = at('Town'), FORDS = [at('FordWest'), at('FordMid'), at('FordSouth')];
 export const QUAYS = [{ name: 'northern quay', at: at('NorthQuay') }, { name: 'western quay', at: at('WestQuay') }, { name: 'harbour', at: at('Harbour') }];
-const FIRST = 34, LOW = 44, HIGH = 50, SAIL = 90, NEAR = 5.5, TAKE = 7, AGAIN = 42, WIND = { easy: 420, standard: 360, hard: 345 }; // the first ebb; how long low and high water last; how near one must stand to hold a quay, and how long; when the next ship comes; when the wind turns; SAIL: how long the wounded lord waits in the harbour for his boat
+const FIRST = 42, LOW = 44, HIGH = 50, SAIL = 105, NEAR = 5.5, TAKE = 7, AGAIN = 42, WIND = { easy: 420, standard: 395, hard: 380 }; // the first ebb; how long low and high water last; how near one must stand to hold a quay, and how long; when the next ship comes; when the wind turns; SAIL: how long the wounded lord waits in the harbour for his boat
 export const tide = (t) => { const k = t - FIRST; if (k < 0) return { low: false, left: -k }; const q = k % (LOW + HIGH); return q < LOW ? { low: true, left: LOW - q } : { low: false, left: LOW + HIGH - q }; };
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat();
-const tough = (us, k) => { for (const u of us) if (!u.def.hero) { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; } return us; }, MINE = { easy: 1.9, standard: 1.75, hard: 1.95 };
+const tough = (us, k) => { for (const u of us) if (!u.def.hero) { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; } return us; }, MINE = { easy: 1.9, standard: 2.35, hard: 2.4 };
 const shut = new WeakMap(); // which land has its fords under deep water now; a loaded game begins with open ones
 const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return; shut.set(m, high); for (let k = 0; k < m.terrain.length; k++) if (m.terrain[k] === T_FORD) m.block[k] = high ? m.block[k] + 1 : Math.max(0, m.block[k] - 1); };
 
@@ -32,10 +32,10 @@ export const puri = {
     QUAYS.forEach((q, k) => { for (const [t, x, y] of [['storehouse', -3, 3], ['house', 3, 3]]) calm(raise(g, t, k ? 1 : 0, Math.floor(q.at.x) + x, Math.floor(q.at.y) + y)); }); mapped(g);
     const P = put(g, 'pulakeshin', 0, CAMP.x, CAMP.y)[0]; P.umbrella = true;
     tough([...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 2, 6, 6), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 4, 14, 7), ...ranks(g, 'spearman', 0, CAMP.x - 9, CAMP.y + 3, 8, 4), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7.5, 12, 6), ...ranks(g, 'horseman', 0, CAMP.x + 9, CAMP.y + 4, 6, 3)], MINE[g.difficulty]);
-    const post = (us, k) => { for (const u of station(tough(us, { easy: 1.4, standard: 1.8, hard: 1.85 }[g.difficulty]))) u.post.k = k; };
+    const post = (us, k) => { for (const u of station(tough(us, { easy: 1.4, standard: 2.15, hard: 2.2 }[g.difficulty]))) u.post.k = k; };
     post([...ranks(g, 'spearman', 1, QUAYS[1].at.x, QUAYS[1].at.y - 2, many(g, 8), 4), ...ranks(g, 'archer', 1, QUAYS[1].at.x, QUAYS[1].at.y + 1, many(g, 7), 4)], 1);
     post([...ranks(g, 'spearman', 1, QUAYS[2].at.x, QUAYS[2].at.y - 3, many(g, 11), 4), ...ranks(g, 'archer', 1, QUAYS[2].at.x, QUAYS[2].at.y, many(g, 10), 4)], 2);
-    post([...put(g, 'puriking', 1, TOWN.x, TOWN.y), ...ranks(g, 'guardsman', 1, TOWN.x, TOWN.y - 2, many(g, 8), 8), ...ranks(g, 'swordsman', 1, TOWN.x + 3, TOWN.y - 5, many(g, 18), 6), ...ranks(g, 'spearman', 1, TOWN.x - 3, TOWN.y + 2, many(g, 18), 6), ...ranks(g, 'archer', 1, TOWN.x + 2, TOWN.y - 7.5, many(g, 18), 7)], 0); mine(g, 1, 'puriking')[0].umbrella = true;
+    post([...put(g, 'puriking', 1, TOWN.x, TOWN.y), ...ranks(g, 'guardsman', 1, TOWN.x, TOWN.y - 2, many(g, 8), 8), ...ranks(g, 'swordsman', 1, TOWN.x + 3, TOWN.y - 5, many(g, 18), 6), ...ranks(g, 'spearman', 1, TOWN.x - 3, TOWN.y + 2, many(g, 18), 6), ...ranks(g, 'archer', 1, TOWN.x + 2, TOWN.y - 7.5, many(g, 18), 7)], 0); const K = mine(g, 1, 'puriking')[0]; K.umbrella = true; K.hp = K.maxHp = Math.round(K.maxHp * { easy: 1, standard: 1.6, hard: 1.7 }[g.difficulty]);
   },
 
   land_men(g, k) { const Q = QUAYS[k].at, n = g.task.first?.[k] ? 7 : 13; (g.task.first ||= {})[k] = 1; tough([...ranks(g, 'swordsman', 0, Q.x, Q.y - 1, n >> 1, 4), ...ranks(g, 'archer', 0, Q.x, Q.y + 1.5, n - (n >> 1), 4)], MINE[g.difficulty]); ping(g, Q); return n; },
@@ -81,6 +81,8 @@ export const puri = {
     if (town.length < 9 && !T.few && !T.lord) { T.few = 1; say(g, 'Puri has hardly anybody left. Now for their lord!'); ping(g, K); }
   },
 
+  tide(g) { const w = tide(g.time), h = w.low ? Math.max(0.45 - (LOW - w.left) / 10, 0.45 - w.left / 24) : Math.min(1, 0.45 + (HIGH - w.left) / 6, 0.45 + w.left / 14); return Math.max(0, h); }, // how high the water is seen over the fords (js/tide.js)
+
   rings(g) { const T = g.task, w = tide(g.time); return [...QUAYS.map((q, k) => ({ x: q.at.x, y: q.at.y, r: NEAR, bad: !T.own[k] })), ...FORDS.map((f) => ({ x: f.x, y: f.y, r: 2.6, bad: !w.low }))]; },
 
   tasks(g) {
@@ -88,6 +90,8 @@ export const puri = {
     [1, 2].forEach((k) => out.push(T.own[k] ? `The ${QUAYS[k].name} is yours${T.ship[k] ? `, next ship in ${clock(Math.max(0, T.ship[k] - g.time))}` : ''}` : `Take the ${QUAYS[k].name}${T.held[k] ? ` (${Math.round((T.held[k] / TAKE) * 100)}%)` : ''}`));
     out.push(T.lord ? { text: `The lord of Puri sails away in ${clock(Math.max(0, SAIL - (T.sail || 0)))}`, bad: true } : `Beat the lord of Puri${health(mine(g, 1, 'puriking')[0])}`, { text: `The wind turns in ${clock(Math.max(0, left))}`, bad: left < 60 }, `Keep Pulakeshin II alive${health(mine(g, 0, 'pulakeshin')[0])}`); return out;
   },
+
+  risks: (g) => { const T = g.task; return T.won ? [] : [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), T.lord ? until('He sails', SAIL - (T.sail || 0)) : until('Wind turns', WIND[g.difficulty] - g.time)]; },
 
   truth: '<b>What happened about 615:</b> The poem at Aihole says that Pulakeshin besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. You have to imagine the ships.',
   ending(g) {
