@@ -364,6 +364,10 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:48-59/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:2
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:3
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:6
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:4
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:72-83/192 python3 tools/blender/credits.py render-out/start2 steps
