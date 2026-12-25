@@ -153,3 +153,4 @@ mkdir -p render-out/crags render-out/introfilm5 && SAMPLES=16 python3 tools/blen
 mkdir -p render-out/crags render-out/introfilm5 && CAST=/tmp/introti1 K=5 W=1920 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm5 title 26,27,96
 mkdir -p render-out/story2/box && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story2 haldighati_2 whole
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable_a2
+python3 tools/blender/pixel_art.py render-out/r elephant:0
