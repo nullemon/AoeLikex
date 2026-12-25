@@ -241,6 +241,10 @@ def afoot(kind, anim, i=0, gear=None, team=RED, item=None, also=None, **more):
 def loaded(J, n='stone', peg=False):
     """A basket on the head of a carrier: earth, stones or what they own. In the game it is a picture of its own."""
     import moves_villager as mv
+    if n == 'bundle':      # what one can carry away: a cloth with four corners tied over it
+        bpy.context.view_layer.update(); at = mv.crown(J); j = joint(); K = horse.Kit(); a, d, r = (np.array(lin(c)) for c in ('#d9c9a2', '#a98f62', '#a8301c')); K.lathe(at, (0, 0, 1), [(-.01, .05, d), (.0, .15, d), (.03, .215, r), (.05, .225, a), (.12, .235, a), (.18, .195, a), (.215, .12, a), (.235, .055, d), (.25, .035, r), (.262, .05, a)], 26)
+        for k in range(4): t = k * math.pi / 2 + .5; p = Vector(at) + Vector((0, 0, .25)); K.tube([p, p + Vector((.06 * math.cos(t), .06 * math.sin(t), .055)), p + Vector((.13 * math.cos(t), .13 * math.sin(t), .035))], [.022, .030, .004], a, 8)
+        K.make(horse.CLOTH, j); return
     T = J['items']; g = T['+' + n]; bpy.context.view_layer.update(); g.location = J['root'].matrix_world.inverted() @ mv.crown(J)
     for o in g.children: o.hide_render = False; o.visible_camera = True
 
@@ -251,11 +255,13 @@ def no_peg(J):      # the mason of the story sets stones, no tent pegs
 
 
 def carved_flame(at, h=.34, r=.075):
-    """A flame of painted wood that gives light."""
-    j = joint(); j.location = at
-    for k, (c, p, s) in enumerate((('#ff5a00', .60, 1.), ('#ff9a08', .95, .70), ('#ffd24a', 1.3, .42))):
-        m = bpy.data.materials.new('flame'); m['wood'] = 1; m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*lin(c), 1); b.inputs['Emission Color'].default_value = (*lin(c), 1); b.inputs['Emission Strength'].default_value = p
-        loft([(-.10 * h, r * .35 * s, r * .35 * s), (.12 * h, r * s, r * s, .004), (.36 * h, r * .92 * s, r * .92 * s, .012), (.62 * h, r * .52 * s, r * .52 * s, -.012), (1.0 * h, .002, .002, .020)], m, j, (0, -.03 * k, 0), seg=14, sub=4)
+    """A flame of painted wood that gives light: three tongues, orange outside, yellow within."""
+    j = joint(); j.location = at; col = []
+    for c, p in (('#f04a00', .50), ('#ff8a00', .85), ('#ffd23c', 1.25)):
+        m = bpy.data.materials.new('flame'); m['wood'] = 1; m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*lin(c), 1); b.inputs['Emission Color'].default_value = (*lin(c), 1); b.inputs['Emission Strength'].default_value = p; b.inputs['Specular IOR Level'].default_value = 0; col.append(m)
+    def tongue(m, x, H, R_, bend, y): loft([(-.06 * h, R_ * .35, R_ * .35, x * .4), (.10 * h, R_, R_, x * .8), (.34 * H, R_ * .95, R_ * .95, x + bend * .15), (.60 * H, R_ * .55, R_ * .55, x + bend * .45), (.82 * H, R_ * .24, R_ * .24, x + bend * .85), (H, .002, .002, x + bend * 1.25)], m, j, (0, y, 0), seg=14, sub=4)
+    for x, H, R_, bend in ((0, 1.08 * h, .80 * r, .030), (-.62 * r, .74 * h, .52 * r, -.045), (.66 * r, .62 * h, .50 * r, .055)):
+        for m, k, y in ((col[0], 1., 0), (col[1], .70, -.040), (col[2], .42, -.075)): tongue(m, x * (.55 + .45 * k), H * (.30 + .70 * k), R_ * k, bend * k, y)
     return j
 
 
@@ -282,3 +288,131 @@ def gun_team(i=0, team='#2f6a4c'):
     bpy.context.view_layer.update(); new = everything(before); f = bake(new, team, .5, .35, 'gun')
     for o in new: bpy.data.objects.remove(o)
     return f
+
+
+# ------------------------------------------------------------------ Kumbhalgarh, 1577 and 1578
+CLAY, BRASS = '#9c4a28', '#d9a033'
+
+
+def pot(at, r=.13, c=CLAY, axis=(0, 0, 1)):
+    """A round water pot with a narrow neck and a wide lip; at: the middle of its belly."""
+    j = joint(); K = horse.Kit(); q = np.array(lin(c)); rim = q * 1.25; dark = q * .25; a = Vector(axis).normalized()
+    K.lathe(Vector(at) - a * r * .92, a, [(0, .001, q * .7), (r * .06, r * .42, q * .7), (r * .35, r * .84, q), (r * .80, r, q), (r * .86, r * 1.005, rim), (r * .98, r * 1.005, rim), (r * 1.04, r * .99, q), (r * 1.40, r * .80, q), (r * 1.68, r * .48, q), (r * 1.80, r * .40, q), (r * 1.98, r * .42, rim), (r * 2.12, r * .62, rim), (r * 2.18, r * .60, rim), (r * 2.02, r * .36, dark), (r * 1.7, r * .30, dark), (r * 1.6, .001, dark)], 28); K.make(horse.CLOTH, j); return j
+
+
+def drawer(i=0):
+    """She squats on the lowest step and dips her pot into what is left: tilted, one hand at the neck, one below."""
+    k = (0, .012, .026, .012)[i % 4]
+    pose = P(foot=1, x=-.10, dz=.36, gL=(.09, .10, 0), gR=(-.10, -.09, 0), tL=16, tR=22, fR=38, sp=34, sy=4, head=10, hy=6, armR=1, armL=1, oR=(.40, -.09, .20 - k), vR=(-.3, -1, .1), oL=(.42, .10, .12 - k), vL=(-.3, 1, .1))
+    return man('villagerw', pose, also=lambda J: pot((.50, .0, .06 - k), .135, CLAY, (.62, 0, .78)))
+
+
+def waiting(i=0, kind='villager', gear=None, c=CLAY, team=SAFFRON, head=14, r=.13):
+    """Somebody who waits with an empty pot held before the body."""
+    pose = P(foot=1, sp=5, gL=(.05, .08, 0), gR=(-.05, -.07, 0), tL=12, tR=18, head=head, hy=6, armR=1, oR=(.25, -.14, .60), vR=(-.6, -.9, -.4), armL=1, oL=(.25, .14, .60), vL=(-.6, .9, -.4))
+    return man(kind, pose, team, gear, also=lambda J: pot((.27, 0, .60), r, c))
+
+
+def waiting_hip(i=0):
+    """A woman who has waited long: her weight on one leg, the empty pot on her hip, her head turned to the one at the water."""
+    pose = P(foot=1, y=-.03, pr=-7, sr=8, py=10, sy=-10, sp=2, dz=.004, gR=(-.03, -.07, 0), gL=(.11, .09, 0), tR=10, tL=30, head=20, hy=-26, hr=4, armR=1, oR=(.15, -.27, .57), vR=(-.9, -.8, -.2), aL=(8, 14, -14), eL=30)
+    return man('villagerw', pose, also=lambda J: pot((.03, -.235, .62), .125, CLAY, (.12, -.20, .97)))
+
+
+def sitting(i=0, kind='villager', gear=None, team=SAFFRON):
+    """An old man who sits on a step beside his empty pot, his hands on his knees."""
+    pose = P(foot=1, x=-.12, dz=.33, gL=(.20, .10, 0), gR=(.16, -.10, 0), tL=14, tR=16, sp=16, head=12, armR=1, armL=1, oR=(.20, -.12, .36), vR=(-.6, -.9, -.1), oL=(.24, .12, .36), vL=(-.6, .9, -.1))
+    def also(J): pot((.46, -.02, .115), .125, BRASS); box(.34, .44, .19, (-.17, 0, .095), mat('#b99a74', .9))
+    return man(kind, pose, team, gear, also=also)
+
+
+GEAR['shahbaz'] = dict(GEAR['akbar'], coat=edged(weave('dot', 13, .040, '#2f6a4c', GLD), (.012, GLD)), skirt=edged(weave('dot', 13, .040, '#2f6a4c', GLD), (.012, GLD), (.016, '#efe4c8'), (.008, GLD)), sleeve=edged('#2f6a4c', (.012, GLD)), long=edged('#efe4c8', (.020, GLD)), cloth='#efe4c8', beard='full', tache='up', plume=False)
+GEAR['elder'] = dict(GEAR['villager'], coat=edged('#d9c8a0', (.010, RED)), skirt=edged('#d9c8a0', (.012, RED)), sleeve=edged('#d9c8a0', (.012, RED)), dhoti=edged('#efe4c8', (.012, RED)), hat='pagri', cloth='#c98a2c', beard='full', grey=True, sickle=False, pouch=False)
+GEAR['bhamashah'] = dict(GEAR['bearer'], coat=edged(weave('dot', 13, .040, '#f3ead2', GLD), (.012, GLD)), cloth='#d98a1e', beads=True)
+
+
+def looking_back(i=0):
+    """The Rana on foot. He has stopped and looks up at the fort once more, one hand on the hilt."""
+    pose = P(foot=1, sp=-3, gL=(.08, .07, 0), gR=(-.10, -.08, 0), tL=8, tR=26, head=-14, armR=1, oR=(.13, -.17, .70), vR=(-.8, -.7, -.5), aL=(4, 12, -12), eL=20)
+    return man('swordsman', pose, SAFFRON, 'pratap')
+
+
+def lamplighter(i=0):
+    """A Bhil of the hills with a small covered lamp, held low, so that it shows only the path."""
+    pose = P(foot=1, sp=8, gL=(.13, .07, 0), gR=(-.11, -.07, 0), tL=8, tR=18, head=-2, armR=1, oR=(.30, -.14, .56), vR=(-.6, -.8, -.5), aL=(6, 12, -12), eL=26)
+    def lamp(J):
+        h = J['handR'].matrix_world @ Vector((0, 0, -.03)); j = joint(); K = horse.Kit(); D = horse.DYE; c = np.array(lin('#8a4a24')); K.tube([h, h + Vector((.02, 0, -.07))], .008, D['wood'], 6); p = h + Vector((.02, 0, -.27))
+        K.lathe(p, (0, 0, 1), [(0, .001, c), (.0, .06, c), (.03, .075, c), (.035, .03, c)], 16); K.lathe(p, (0, 0, 1), [(.13, .078, c), (.15, .080, c), (.20, .02, c), (.205, .001, c)], 16)
+        for a in range(4): t = math.pi / 4 + a * math.pi / 2; K.tube([p + Vector((.064 * math.cos(t), .064 * math.sin(t), .02)), p + Vector((.066 * math.cos(t), .066 * math.sin(t), .14))], .008, c, 5)
+        K.make(horse.CLOTH, j); carved_flame(p + Vector((0, 0, .045)), .085, .030)
+    return man('archer', pose, gear='bhil', also=lamp)
+
+
+def giver(i=0):
+    """Bhamashah on one knee behind the chest whose lid he has just opened."""
+    pose = P(foot=1, x=-.06, dz=.27, gL=(.16, .10, 0), gR=(-.22, -.09, 0), tL=8, tR=10, fR=52, sp=12, head=-16, armL=1, oL=(.52, .13, .62), vL=(-.4, .9, -.3), armR=1, oR=(.36, -.16, .46), vR=(-.5, -.9, -.4))
+    def chest(J):
+        w = mat('#7a3a1a', .6); g = mat('#e3a934', .3, .85); box(.52, .40, .30, (.72, 0, .16), w); [box(.03, .42, .31, (.72 + s * .20, 0, .16), g) for s in (-1, 0, 1)]; box(.54, .42, .03, (.72, 0, .305), g)
+        l = box(.05, .42, .40, (.455, .02, .50), w); l.rotation_euler = (0, -.22, 0); q = box(.02, .36, .33, (.488, .02, .50), mat('#a8301c', .9)); q.rotation_euler = (0, -.22, 0)
+        g_ = random.Random(4); D = horse.DYE; j = joint(); K = horse.Kit()
+        for k in range(150): x, y = g_.uniform(-.22, .22), g_.uniform(-.17, .17); z = .32 + .10 * max(0, 1 - (x / .24) ** 2 - (y / .20) ** 2) * g_.uniform(.7, 1); K.lathe((.72 + x, y, z), (g_.uniform(-.5, .5), g_.uniform(-.9, .1), 1), [(0, .001, D['gold']), (0, .026, D['gold']), (.008, .026, D['gold']), (.008, .001, D['gold'])], 12)
+        K.make(horse.METAL, j)
+    return man('villager', pose, gear='bhamashah', also=chest)
+
+
+def receiver(i=0):
+    """The Rana before the chest: no triumph, an open hand."""
+    pose = P(foot=1, sp=5, gL=(.10, .07, 0), gR=(-.08, -.08, 0), tL=8, tR=24, head=12, armR=1, oR=(.36, -.14, .78), vR=(-.4, -.9, -.5), aL=(4, 12, -12), eL=22)
+    return man('swordsman', pose, SAFFRON, 'pratap')
+
+
+# ------------------------------------------------------------------ Dewair, autumn 1582
+def ploughman(i=0):
+    """A farmer behind his plough: two oxen, a beam of wood with a small share; the walking picture of the gun's team without the gun."""
+    import gunpowder
+    from moves_gun import OX
+    before = set(bpy.data.objects); people.WHAT = 'cannon'; c = gunpowder.Cannon(); c.pose('walk', i % 8, 8, 0)
+    for J in c.men.values():
+        for o in J['pool'].children_recursive: o.hide_render = True
+    for o in [*c.car.children_recursive, *c.heap.children_recursive]: o.hide_render = True
+    D = horse.DYE; j = joint(); K = horse.Kit(); w = np.array(lin('#6b4526')); hx, hy, hz = OX['hitch']; x = hx - .95      # the beam runs from the yoke's pole back to the sole
+    K.tube([(hx, 0, hz), (hx - .45, 0, hz - .06), (x, 0, .16)], [.030, .034, .042], w, 10); K.tube([(x + .34, 0, -.03), (x + .10, 0, .03), (x - .16, 0, .10)], [.012, .050, .060], w, 10); K.tube([(x - .12, 0, .08), (x - .26, 0, .46), (x - .40, 0, .86), (x - .47, 0, .90)], [.036, .030, .024, .022], w, 10); K.make(horse.TIMBER, j)
+    a = 2 * math.pi * (i % 8) / 8; st = .16 * math.sin(a); pose = P(foot=1, sp=12, head=2, gL=(st, .08, max(0, .05 * math.cos(a))), gR=(-st, -.08, max(0, -.05 * math.cos(a))), tL=8, tR=10, armR=1, oR=(.36, -.05, .84), vR=(-.5, -.9, -.5), aL=(10, 14, -12), eL=30)
+    keep = GEAR['villager']; GEAR['villager'] = GEAR['elder']; J = soldier('villager'); apply(J, pose, 0, 'walk', i % 8, ''); GEAR['villager'] = keep; J['root'].location.x += x - .84; bpy.context.view_layer.update()
+    new = everything(before); f = bake(new, '#2f6a4c', .5, .35, 'plough')
+    for o in new: bpy.data.objects.remove(o)
+    return f
+
+
+def pointing(M):
+    """The rider has halted and points up the valley with an open hand; the sword stays in its sheath."""
+    J = M.riders[0][0]
+    for o in J['items']['sword'].children_recursive: o.hide_render = True
+    J['armR'].rotation_euler = [math.radians(v) for v in (0, -78, 6)]; J['elR'].rotation_euler = (0, math.radians(-6), 0)
+
+
+def leaving(i=0, who=0):
+    """A soldier of the garrison who goes home: no weapon, a small bundle on the shoulder, head up."""
+    a = 2 * math.pi * ((i + 3 * who) % 8) / 8; st = .17 * math.sin(a)
+    pose = P(foot=1, sp=4, head=(0, -3, 4)[who % 3], gL=(st, .07, max(0, .05 * math.cos(a))), gR=(-st, -.07, max(0, -.05 * math.cos(a))), tL=8, tR=10, armR=1, oR=(.12, -.15, 1.02), vR=(-.2, -.9, -.9), aL=(10 + 14 * math.sin(a), 10, -12), eL=22)
+    def also(J):
+        if who % 2: return
+        h = J['handR'].matrix_world.translation; j = joint(); K = horse.Kit(); w = np.array(lin('#7a5230')); c = np.array(lin(('#d9c9a2', '#c98a2c', '#b8a070')[who % 3])); K.tube([h + Vector((.16, 0, -.02)), h + Vector((-.42, 0, .12))], .014, w, 8); K.lathe(h + Vector((-.36, 0, -.20)), (0, 0, 1), [(0, .001, c), (.02, .09, c), (.10, .135, c), (.19, .11, c), (.26, .04, c), (.31, .05, c), (.32, .001, c)], 18); K.make(horse.CLOTH, j)
+    return man('spearman', pose, ('#2f6a4c', '#23406e', '#a8301c')[who % 3], 'home', also=also)
+
+
+GEAR['home'] = dict(GEAR['akbar'], coat=edged('#e6d8b4', (.012, GREEN)), skirt=edged('#e6d8b4', (.012, GREEN)), sleeve=edged('#e6d8b4', (.012, GREEN)), long=edged('#e6d8b4', (.018, GREEN)), dhoti=edged('#e6d8b4', (.012, GREEN)), cloth='#efe4c8', beard='short', tache='up', plume=False)
+
+
+def lance(M):
+    """The rider holds a long lance level instead of the sword."""
+    J = M.riders[0][0]
+    for o in J['items']['sword'].children_recursive: o.hide_render = True
+    J['armR'].rotation_euler = [math.radians(v) for v in (6, -28, -8)]; J['elR'].rotation_euler = (0, math.radians(-52), 0); bpy.context.view_layer.update()
+    h = J['handR'].matrix_world @ Vector((0, 0, -.03)); d = Vector((1, .02, -.10)).normalized(); j = joint(); K, B = horse.Kit(), horse.Kit(); D = horse.DYE; K.tube([h - d * .62, h, h + d * 1.25], .017, D['wood'], 8); B.lathe(h + d * 1.22, d, [(0, .022, D['gold']), (.04, .026, D['gold']), (.05, .016, D['steel'] if 'steel' in D else D['pale']), (.11, .034, D['pale']), (.30, .001, D['pale'])], 10); K.tube([h + d * 1.16, h + d * 1.08 + Vector((0, 0, -.13))], [.030, .004], D['madder'], 6); K.make(horse.TIMBER, j); B.make(horse.METAL, j)
+
+
+def escort(i=0):
+    """A captain of Mewar shows the garrison the open road; his sword is sheathed."""
+    pose = P(foot=1, sp=3, gL=(.09, .07, 0), gR=(-.09, -.08, 0), tL=8, tR=24, head=4, armR=1, oR=(.45, -.14, .84), vR=(-.2, -.9, -.6), aL=(4, 12, -12), eL=22)
+    return man('swordsman', pose, SAFFRON, 'jhala')

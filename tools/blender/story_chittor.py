@@ -10,9 +10,9 @@ WOODS = ('#24401f', '#5f8040', '#a9ad58')
 def shaded(c, x, w): return lambda X, Y, d: lin(c) * (.70 + .40 * smooth((x + w * .4 - X) / (w * .9)))[..., None]
 
 
-def rampart(b, f, x0, x1, h, z, merlon=.16, cols=STONE, towers=(), courses=3, line=.010):
+def rampart(b, f, x0, x1, h, z, merlon=.16, cols=STONE, towers=(), courses=3, line=.010, foot=.35):
     """A wall along the line f (on the board), with rounded merlons, a string course and round bastions."""
-    n = max(4, int((x1 - x0) / .10)); xs = np.linspace(x0, x1, n); st, mid, dk = cols; b.form([(x, f(x) + h * .35) for x in xs] + [(x, f(x) - h) for x in xs[::-1]], lambda X, Y, d: lin(st) * (.80 + .16 * np.sin(X * 1.7 + 1))[..., None], .08, .03, z, line=line)
+    n = max(4, int((x1 - x0) / .10)); xs = np.linspace(x0, x1, n); st, mid, dk = cols; b.form([(x, f(x) + h * foot) for x in xs] + [(x, f(x) - h) for x in xs[::-1]], lambda X, Y, d: lin(st) * (.80 + .16 * np.sin(X * 1.7 + 1))[..., None], .08, .03, z, line=line)
     for k in range(1, courses + 1): b.cut([(x, f(x) - h * k / (courses + 1)) for x in xs], .012, .012, dk)
     if courses > 5:      # seen from near: the joints between the blocks, and blocks of a slightly different colour
         g = random.Random(courses); hh = h / (courses + 1)
@@ -44,11 +44,14 @@ def gate(b, x, y, w, h, z, cols=STONE):
 
 
 def halls(b, x, y, k, z, seed=1, cols=('#d8bd8c', '#e6d0a2', '#c4a676')):
-    """The palace of Rana Kumbha, seen from far: blocks of storeys, flat roofs, small domed balconies. Its outline in 1567 is not known; this is ours."""
+    """The palace of Rana Kumbha, seen from far: blocks of storeys, flat roofs with a parapet, a low open gallery on the higher ones; no domes, which would be read as a temple or a tomb. Its outline in 1567 is not known; this is ours."""
     for q, (u, w, h) in enumerate(((-.62, .50, .52), (.10, .62, .78), (.66, .44, .46), (-.22, .40, .60))):
         X = x + u * k; ww = w * k; hh = h * k; b.form([(X - ww / 2, y), (X - ww / 2, y - hh), (X + ww / 2, y - hh), (X + ww / 2, y)], shaded(cols[q % 3], X, ww), .06, .03, z + .02 * q, line=.008)
         for i in range(3): xx = X + (i - 1) * ww * .28; b.form([(xx - ww * .06, y - hh * .52), (xx - ww * .06, y - hh * .70), (xx, y - hh * .78), (xx + ww * .06, y - hh * .70), (xx + ww * .06, y - hh * .52)], '#3a2418', 0, .02, z + .08 + .02 * q, line=0)
-        if q in (1, 3): s_ = ww * .22; b.form([(X - s_, y - hh), (X - s_ * .8, y - hh - s_ * .7), (X, y - hh - s_ * 1.3), (X + s_ * .8, y - hh - s_ * .7), (X + s_, y - hh)], cols[1], .06, .06, z + .08, line=.008); b.blob(X, y - hh - s_ * 1.4, s_ * .14, '#e8b13a', .03, z=z + .1, line=.004, gold=.6)
+        flat = lambda x0, x1, ya, yb, c, zz: b.form([(x0, ya), (x0, yb), (x1, yb), (x1, ya)], c, .06, .02, zz, line=.007)
+        if q in (1, 3):      # the gallery: a flat roof on short pillars
+            g0, g1, gy = X - ww * .30, X + ww * .30, y - hh - ww * .30; flat(g0, g1, y - hh, gy, '#3a2418', z + .03); [flat(xx - ww * .025, xx + ww * .025, y - hh, gy, cols[1], z + .08) for xx in np.linspace(g0 + ww * .03, g1 - ww * .03, 4)]; flat(g0 - ww * .07, g1 + ww * .07, gy + ww * .03, gy - ww * .06, cols[1], z + .10)
+        flat(X - ww * .54, X + ww * .54, y - hh + ww * .02, y - hh - ww * .09, cols[(q + 1) % 3], z + .12); [b.cut([(X + ww * u, y - hh - ww * .07), (X + ww * u, y - hh)], .010, .012, '#5e452a', sub=0) for u in np.linspace(-.44, .44, 9)]
 
 
 def hill(b, z, name, base, seed, cols=ROCK, scrub=.30, woods=WOODS):
@@ -232,7 +235,7 @@ SCENES = {
         cam=[[0, .7, 0, 0], [.6, .25, .05, .6], [1, -.45, .1, .5]], dust=dict(n=40, y=[-1, 3], z=[1, 5], go=[.02, -.12], r=.018, a=.8, c='#ffb050')),
     'chittor_4': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **DAWN, clouds=((-4.8, -2.5, 3.0, .52, 7), (5.0, -2.8, 2.6, .46, 6)))), ('hill', 8.6, c4_hill), ('plain', 6.6, c4_plain), ('ground', 2.9, c4_ground), ('front', .5, c4_front)],
-        actors=[('birds', 7.5, person('bird', 4.4, -1.75, .50, flip=True)), ('friend', 2.5, walker('villager', 'walk', -5.15, 3.05, 2.05, 'bearer', flip=True, i0=3)), ('man', 2.3, walker('villager', 'haul', -2.85, 3.15, 2.10, flip=True, load='food')), ('woman', 2.1, walker('villagerw', 'idle', -.35, 3.25, 2.10))],
+        actors=[('birds', 7.5, person('bird', 4.4, -1.75, .50, flip=True)), ('friend', 2.5, walker('villager', 'walk', -5.15, 3.05, 2.05, 'bearer', flip=True, i0=3)), ('man', 2.3, walker('villager', 'haul', -2.85, 3.15, 2.10, flip=True, load='bundle')), ('woman', 2.1, walker('villagerw', 'idle', -.35, 3.25, 2.10, head=-14))],
         frames=dict(birds=8), move=dict(birds=dict(fps=7, go=[-.16, -.02])),
         cam=[[0, .7, 0, 0], [1, -.6, 0, .9]], dust=dict(n=26, y=[-1, 3.2], z=[2, 7], go=[.05, -.04], r=.022, a=.5, c='#ffbf80')),
 }

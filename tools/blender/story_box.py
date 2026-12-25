@@ -137,7 +137,7 @@ def main():
     s = studio(w, h, view, **T.get('light', {})); objs = {}; what, *arg = JOB.split(':')
     for x, y, z, power in T.get('torches', []):      # fire that lights the scene: place on the picture, depth, watts
         l = bpy.data.lights.new('t', 'POINT'); l.energy, l.shadow_soft_size, l.color = power, .16, (1, .50, .16); q = bpy.data.objects.new('t', l); s.collection.objects.link(q); q.location = (x * (1 + z / D), z, -y * (1 + z / D)); q.visible_glossy = False
-    for name, z, fn in T['boards']: objs[name] = [board_mesh(fn(RES), z, name)]
+    for name, z, fn in T['boards']: objs[name] = [board_mesh(fn(RES), z, name, wear=.06 if name == 'sky' else .35)]      # worn spots in a sky look like dirt
     acts = {name: (z, fn) for name, z, fn in T.get('actors', [])}; as_list = lambda q: q if isinstance(q, list) else [q]
     for name, (z, fn) in acts.items():
         if what != 'actor' or name != arg[0]: objs[name] = as_list(fn(0, z))
