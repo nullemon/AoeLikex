@@ -2,7 +2,7 @@
 // Marathas and Muslims stand on both sides. Shivaji is never seen dying: if he falls he is carried off, and the battle is lost.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { force, many, far, know, mapped, wounded, ping, calm, go, spot } from './pratap_land.js';
-import { NAMES, FLAGS, begin, tiles, ramparts } from './shivaji_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, tough } from './shivaji_land.js';
 import javli from '../lands/pratapgad.js';
 
 export { purandar, kolhapur } from './shivaji_hills.js';
@@ -27,7 +27,7 @@ const QUARTERS = [
 ];
 const ESCORT = tiles([64, 65.4]), RESERVE = 145; // where the escort waits; seconds after the gun until the reserve is in the valley
 const WATCH = [[-8, 1], [10, 0], [2, -9], [-1, 8]]; // pairs of sentries round the camp: awake
-const COMING = { easy: 0.7, standard: 1.2, hard: 1.2 }; // how strong the reserve is
+const COMING = { easy: 0.7, standard: 1.4, hard: 1.2 }; // how strong the reserve is
 const SLEEP = { easy: 66, standard: 48, hard: 41 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
 const sides = (at, men) => { // are they pressed from two sides? the widest gap between the directions their enemies come from is then less than 220 degrees
   const a = men.map((u) => Math.atan2(u.y - at.y, u.x - at.x)).sort((p, q) => p - q); if (a.length < 4) return false;
@@ -55,6 +55,7 @@ export const pratapgad = {
   },
 
   judge(g) {
+    tough(g, 1.1);
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), foes = soldiers(g, 1), us = soldiers(g, 0), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are cooking. Place your bands round them, but do not let the guards see you. Then fire the gun.'); }
     if (!T.shown && !T.gun && g.time > 6) { T.shown = g.time; g.events.push({ type: 'tour', places: [0, 4, 3, 1, 2].map((k) => { const b = us.filter((u) => u.band === k); return { x: b.reduce((a, u) => a + u.x, 0) / b.length, y: b.reduce((a, u) => a + u.y, 0) / b.length }; }).filter((q) => q.x > 0) }); } // the trees hide the five bands: the view goes to each of them once
@@ -89,7 +90,7 @@ export const pratapgad = {
       say(g, k === 3 ? 'The drivers make their elephants kneel. They are yours!' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
       ping(g, at);
     });
-    if (T.gun && g.time > T.gun + RESERVE + 25 && !T.rode) { // the horse was told to wait for the outcome of the meeting, and came late
+    if (T.gun && g.time > T.gun + RESERVE - 13 && !T.rode) { // the horse was told to wait for the outcome of the meeting, and came late
       T.rode = 1; const [x, y] = [tiles(P.Ambenali).x, tiles(P.Ambenali).y]; put(g, 'netaji', 0, x, y); put(g, 'marathahorse', 0, x, y + 1, 9, 3); ping(g, { x, y });
       say(g, 'Netaji Palkar’s riders have come up the western pass. They are here to help you.');
     }

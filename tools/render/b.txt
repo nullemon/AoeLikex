@@ -500,7 +500,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:4
-mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhoj:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes maruf:0
@@ -511,6 +510,9 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:2
+mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbar:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhoj:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:4
@@ -557,7 +559,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:5
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:7
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:0

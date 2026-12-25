@@ -4,6 +4,8 @@ import { spot, far } from './pratap_land.js';
 
 export const NAMES = ['Marathas', 'Bijapur'], FLAGS = ['maratha', 'bijapur'];
 export const begin = (g, task) => { g.task = task; for (const p of g.players) { p.age = 4; p.popCap = 90; for (const k in p.res) p.res[k] = 0; } };
+// On Hard the enemy's soldiers stand a little longer. k: how much more health. Every man gets it once, also those who come later.
+export const tough = (g, k) => { if (g.difficulty !== 'hard') return; for (const u of g.ents) if (u.kind === 'unit' && u.owner === 1 && !u.dead && !u.tough) { u.tough = 1; u.maxHp = Math.round(u.maxHp * k); u.hp = Math.round(u.hp * k); } };
 export const tiles = (at) => spot(...at);
 // The wall of a fort along the outline that the land gives (land.plan), with its gates.
 export const ramparts = (g, { plan }, owner = 0) => {
