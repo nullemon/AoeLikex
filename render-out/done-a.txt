@@ -365,3 +365,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ma
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees banyan_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees jackfruit_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palash_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees arjuna_2
