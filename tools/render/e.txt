@@ -114,6 +114,7 @@ python3 tools/blender/grow.py render-out/moss/wild house2_fall
 python3 tools/blender/grow.py render-out/moss/wild market_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_fall
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 64-71
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees coconut_1
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:2
 TILE=3x2:5 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 72-79
@@ -137,6 +138,8 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:1
+mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:4
+mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:3
@@ -171,8 +174,6 @@ mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga san
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:3
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:1
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:7
-mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:5
-mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:3
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:1
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:7
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:5

@@ -24,7 +24,8 @@ export const purandar = {
     HEAPS.forEach((h, k) => { const b = raise(g, 'stoneheap', 0, Math.floor(h.at.x), Math.floor(h.at.y)); if (b) { b.fled = true; g.task.heaps[k] = b.id; } });
     for (const [x, y] of TENTS) { const b = raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y); calm(b); }
     station(put(g, 'spearman', 1, CAMP.x, CAMP.y + 1, many(g, 8), 4)).forEach((u) => { u.watch = 1; });
-    put(g, 'shivaji', 0, HEAPS[2].bend.x - 3, HEAPS[2].bend.y + 1); put(g, 'mavala', 0, HEAPS[2].bend.x - 4, HEAPS[2].bend.y + 2, 26, 6); put(g, 'archer', 0, HEAPS[2].bend.x - 5, HEAPS[2].bend.y + 1, 8, 2);
+    for (const u of put(g, 'shivaji', 0, HEAPS[2].bend.x - 3, HEAPS[2].bend.y + 1)) u.hp = u.maxHp = 940; // he fights in the front row here, and there up to eight reach him at once
+    put(g, 'mavala', 0, HEAPS[2].bend.x - 4, HEAPS[2].bend.y + 2, 26, 6); put(g, 'archer', 0, HEAPS[2].bend.x - 5, HEAPS[2].bend.y + 1, 8, 2);
     HEAPS.forEach((h) => put(g, 'mavala', 0, h.at.x, h.at.y + 1, 1)); mapped(g);
   },
 

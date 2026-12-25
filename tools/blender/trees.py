@@ -1,0 +1,350 @@
+"""The trees of India: every one grown as a real skeleton (trunk, limbs, twigs), then covered with leaves. See kit.py for how to run.
+
+    python3 tools/blender/trees.py <outdir> teak_1        one finished picture; the names are at the end of this file
+Heights, crowns, bark and roots follow the living trees; what each was worked out from stands in docs/trees.md.
+
+A crown is a set of leaf masses. grow() sends branches from the trunk towards points scattered in them (space colonisation), so limbs fork
+where a real tree would fork, and the sky shows between the masses. Thickness: a branch is as thick as all that grows from it needs.
+Nothing red, no thread, no lamp and no sign is ever put on a tree.
+"""
+from kit import *
+import scenery as sc
+from scenery import shade, bark, LEAVES, FRUIT, SUN, EYE, UP, fronds
+from mathutils import noise as pn
+import kit
+from PIL import ImageFilter
+_sprite = kit.sprite
+
+
+def clean(rgb, s, sh, pal):
+    """The sky leaves single dark specks in the shadow of a wide crown: they go."""
+    a = np.clip(sh * 100, 0, 255).astype(np.uint8); return _sprite(rgb, s, np.asarray(Image.fromarray(a).filter(ImageFilter.MedianFilter(5))) / 100., pal)
+
+
+kit.sprite = clean
+NP = np.array; U = rnd.uniform
+SUNN, EYEN = NP(SUN), NP(EYE); SUNN = SUNN / np.linalg.norm(SUNN); EYEN = EYEN / np.linalg.norm(EYEN)
+
+
+def unit(v): return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6)
+def at(deg, q, z=0.): return NP([q * math.cos(R(deg)), q * math.sin(R(deg)), z])
+# directions on the screen: 45 is right, 225 left, 315 (-45) towards the viewer, 135 away
+
+
+# ------------------------------------------------------------------ crown and skeleton
+def masses(n, z0, z1, wide, r, profile, lean=(0, 0), flat=.75, vary=.3, gap=1.0, hole=None, at0=(0, 0), fill=.35, clump=.62):
+    """n leaf masses in a crown from z0 to z1. profile(t): how wide it is at height t (0 to 1); hole=(degrees, width): a side the storm took."""
+    out = []; tries = 0
+    while len(out) < n and tries < 6000:
+        tries += 1; t = rnd.random(); w = profile(t) * wide
+        a = U(0, 6.283); q = w * (math.sqrt(rnd.random()) if rnd.random() < fill else U(.78, 1.0)); rr = r * U(1 - vary, 1 + vary) * (1.05 - .25 * t)
+        if hole and abs((math.degrees(a) - hole[0] + 180) % 360 - 180) < hole[1] and q > .3 * wide: continue
+        p = NP([q * math.cos(a) + lean[0] * t + at0[0], q * math.sin(a) + lean[1] * t + at0[1], z0 + (z1 - z0) * t]); need = gap * clump * (1 - tries / 9000)
+        if any(np.linalg.norm((p - o[0]) * (1, 1, 1.25)) < need * (rr + o[1]) for o in out): continue
+        out.append((p, rr, flat * U(.88, 1.12)))
+    return out
+
+
+dome = lambda t: math.sqrt(max(0, 1 - (max(0, t - .25) / .78) ** 2)) * min(1, .72 + t)
+egg = lambda t: math.sin(math.pi * min(1, .16 + t * .82)) ** .75
+cone = lambda t: 1.02 - .92 * t
+table = lambda t: .45 + .55 * min(1, t * 1.6)
+
+
+def grow(trunks, lobes, step=.11, kill=.20, per=62, stiff=.55, lift=.10, wander=.16, first=None, rounds=130):
+    """Nodes and their parents. trunks: point lists, the first of them from the ground; lobes: the leaf masses the branches grow into."""
+    P, par = [], []
+    for k, t in enumerate(trunks):
+        q = spline(t, 6); base = -1
+        if k: base = min(range(len(P)), key=lambda i: np.linalg.norm(P[i] - q[0]))
+        length = np.linalg.norm(np.diff(q, axis=0), axis=1).sum(); m = max(3, int(length / step)); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]); T = np.linspace(0, s[-1], m + 1)
+        Q = np.stack([np.interp(T, s, q[:, c]) for c in range(3)], 1)
+        for p in Q[1 if k else 0:]: P.append(p); par.append(base); base = len(P) - 1
+    n0 = len(P); A = []
+    for c, r, f in lobes:
+        for _ in range(max(6, int(per * (r / .4) ** 2))): d = unit(NP([rnd.gauss(0, 1) for _ in range(3)])); A.append(c + d * r * U(.15, 1) ** .45 * (1, 1, f))
+    A = NP(A); P = NP(P); par = list(par); dirs = np.zeros_like(P); dirs[1:] = P[1:] - P[NP(par[1:])]; dirs = unit(dirs)
+    low = first if first is not None else P[:n0, 2].max() * .5; can = P[:, 2] >= low; near = np.full(len(A), 1e9); who = np.zeros(len(A), int)
+    def look(i0):
+        for i in range(i0, len(P)):
+            if not can[i]: continue
+            d = np.linalg.norm(A - P[i], axis=1); k = d < near; near[k] = d[k]; who[k] = i
+    look(0); rs = np.random.RandomState(rnd.randrange(1 << 30)); tried = {}
+    for _ in range(rounds):
+        live = near > kill
+        if not live.any(): break
+        new = []; pw = []
+        for i in np.unique(who[live]):
+            k = live & (who == i); v = unit(A[k] - P[i]).mean(0); 
+            if np.linalg.norm(v) < .12: v = unit(A[k][:1] - P[i])[0]
+            d = unit(unit(v) + dirs[i] * stiff + NP([0, 0, lift]) + rs.normal(0, wander, 3)); p = P[i] + d * step; c = tried.get(i, 0)
+            if c > 2: near[k] = 0; continue
+            tried[i] = c + 1; new.append((p, d)); pw.append(i)
+        if not new: break
+        i0 = len(P); P = np.concatenate([P, NP([p for p, _ in new])]); dirs = np.concatenate([dirs, NP([d for _, d in new])]); par += [int(i) for i in pw]; can = np.concatenate([can, np.ones(len(new), bool)]); look(i0)
+    return P, NP(par), n0
+
+
+def thickness(P, par, r0, tip=.0075):
+    n = len(P); kids = [[] for _ in range(n)]
+    for i, p in enumerate(par):
+        if p >= 0: kids[p].append(i)
+    cnt = np.zeros(n)
+    for i in range(n - 1, -1, -1): cnt[i] = 1 if not kids[i] else sum(cnt[k] for k in kids[i])
+    e = max(1.5, math.log(max(cnt[0], 3)) / math.log(r0 / tip)); return tip * cnt ** (1 / e), kids
+
+
+def skin(P, rad, m, seg=8, flare=None, flute=None, rough=0., cap=True):
+    """The bark over a chain of points. flare=(how far, how high, lobes, sharpness): how the foot widens; flute=(lobes, depth, twist, up to where)."""
+    n = len(P); D = unit(np.concatenate([P[1:2] - P[:1], P[2:] - P[:-2], P[-1:] - P[-2:-1]])) if n > 2 else unit(np.repeat(P[1:] - P[:1], 2, 0)); u = unit(np.cross(D[0], NP([.3, 1, .2]))); V = []; q1 = U(0, 6.28); q2 = U(0, 6.28); g = np.arange(seg) * 2 * math.pi / seg
+    irregular = [U(.7, 1.3) for _ in range(12)]
+    for i in range(n):
+        u = unit(u - D[i] * (u @ D[i])); w = np.cross(D[i], u); r = np.full(seg, rad[i]); z = P[i, 2]
+        if flute: r *= 1 + flute[1] * max(0, 1 - z / flute[3]) ** .6 * (np.abs(np.sin(g * flute[0] / 2 + q1 + z * flute[2])) ** .8 - .45)
+        if flare:
+            f = math.exp(-(max(0, z) / flare[1]) ** 1.15) * flare[0]; k = g * flare[2] / (2 * math.pi) + q2; own = NP([irregular[int(x) % flare[2] % 12] for x in k]); r *= 1 + f * own * (.16 + .84 * np.abs(np.cos(math.pi * k)) ** flare[3])
+        if rough: r *= 1 + rough * NP([pn.noise(Vector((math.cos(a) * 2.2, math.sin(a) * 2.2, z * 5 + q1))) for a in g])
+        V.append(P[i] + np.outer(np.cos(g) * r, u) + np.outer(np.sin(g) * r, w))
+    F = [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k) for i in range(n - 1) for k in range(seg)]
+    if cap: F.append(tuple(range((n - 1) * seg, n * seg)))
+    return np.concatenate(V), F, m
+
+
+def join(parts, m):
+    V, F, b = [], [], 0
+    for v, f, _ in parts: V.append(v); F += [tuple(x + b for x in q) for q in f]; b += len(v)
+    return mesh(np.concatenate(V), F, m)
+
+
+def wood(P, par, n0, r0, m, tip=.0075, flare=(.8, .16, 6, 2), flute=None, rough=.10, taper=1., crook=.0):
+    """Trunk, limbs and twigs as skin. Returns radius of every node and its children."""
+    rad, kids = thickness(P, par, r0, tip); Q = P.copy()
+    for _ in range(3):      # growth is jerky; wood is not
+        S = Q.copy()
+        for i in range(n0, len(P)):
+            if kids[i]: k = max(kids[i], key=lambda c: rad[c]); S[i] = Q[i] * .5 + (Q[par[i]] + Q[k]) * .25
+        Q = S
+    if crook:
+        for i in range(n0, len(P)): Q[i] += NP(pn.noise_vector(Vector(Q[i] * 3.1))) * crook * min(1, (i - n0) / 40)
+    P[:] = Q; starts = [0]; twigs = []; seen = 0
+    while starts:
+        i = starts.pop(); ch = [par[i]] if par[i] >= 0 else []; j = i; own = i
+        while True:
+            ch.append(j)
+            if not kids[j]: break
+            k = max(kids[j], key=lambda c: rad[c] * (1.25 if c < n0 else 1)); starts += [c for c in kids[j] if c != k]; j = k
+        r = rad[ch].copy()
+        if par[i] >= 0: r[0] = min(r[0], r[1] * 1.25)
+        r[1:-1] = (r[:-2] + r[1:-1] * 2 + r[2:]) / 4; r[-1] *= .6; C = P[ch]
+        if i == 0:
+            low = C[:, 2] < 1.0; k = max(2, low.sum()); T = np.linspace(0, 1, 26) ** 1.4 * (k - 1); X = np.arange(k); C = np.concatenate([np.stack([np.interp(T, X, C[:k, c]) for c in range(3)], 1), C[k:]]); r = np.concatenate([np.interp(T, X, r[:k]), r[k:]])
+            v = skin(C, r, m, 48, flare, flute, rough); mesh(v[0], v[1], m)
+        elif r.max() > .034: v = skin(C, r, m, 12, None, None, rough); mesh(v[0], v[1], m)
+        else: twigs.append(skin(C, r, m, 5))
+    if twigs: join(twigs, m)
+    return rad, kids
+
+
+# ------------------------------------------------------------------ leaves
+def leaves(P, D, lobes, greens, L=.08, wide=.5, blades=6, n=3, droop=.35, spread=.09, tint=1., pin=False, heart=False, warm='#a8b83a', cool='#1f4a1c', dry=.02, dryc=('#b89a4a', '#9a7038'), young=0., youngc='#b5653c', up=0., shadow=.42, cover=1., reach=.24, fold=False):
+    """n sprigs of blades at every twig P (pointing along D). Each leaf is lit as part of its mass and of the whole crown, and lies darker where another mass stands before the sun.
+    cover: how thickly the outside of every mass is hung with sprigs; only where a twig is within reach, so holes stay holes.
+    fold: large leaves, modelled as two halves along the midrib, one lighter than the other.
+    pin: leaflets in two rows along a stalk; heart: drawn out to a point; up: how much the leaves stand upright."""
+    rs = np.random.RandomState(rnd.randrange(1 << 30)); C = NP([l[0] for l in lobes]); Rr = NP([l[1] for l in lobes]); Fl = NP([l[2] for l in lobes]); S3 = np.stack([Rr, Rr, Rr * Fl], 1)
+    X, Y = [], []
+    for c, s in zip(C, S3):
+        k = int(cover * 34 * (s[0] / L) ** 2 / blades * (max(wide, .2) / .5) ** -.5 * (2.2 if pin else 1)) + 6; d = unit(rs.normal(0, 1, (k, 3))); d = d[d[:, 2] > -.62]; a = np.arctan2(d[:, 1], d[:, 0]); q1, q2 = rs.uniform(0, 6.28, 2)
+        q = c + d * s * (1 + .15 * np.sin(3 * a + q1 + 2 * d[:, 2]) + .11 * np.sin(5 * d[:, 2] + q2 + 2 * a) - .34 * rs.rand(len(d)) ** 2 + .22 * (rs.rand(len(d)) < .10))[:, None]; g = np.linalg.norm(q[:, None] - P[None], axis=2); i = g.argmin(1); ok = g.min(1) < reach * rs.uniform(.7, 1.15, len(q)); X.append(q[ok]); Y.append(unit(D[i[ok]] * .5 + d[ok]))
+    P = np.repeat(P, n, 0); D = np.repeat(D, n, 0); P = np.concatenate([P + rs.normal(0, spread, P.shape) * (1, 1, .75), *X]); D = np.concatenate([D, *Y]); N = len(P)
+    q = np.linalg.norm((P[:, None] - C[None]) / S3[None], axis=2); M = q.argmin(1); d = (P - C[M]) / S3[M]; near = np.minimum(1, q.min(1)); z0, z1 = P[:, 2].min(), P[:, 2].max(); mid = P.mean(0); mid[2] = z0 + (z1 - z0) * .42; ext = np.abs(P - mid)[:, :2].max()
+    nr = unit(unit(d) * .62 + (P - mid) / ext * .6 + NP([0, 0, .14])); mass = rs.uniform(.84, 1.15, len(C))[M]; hue = rs.uniform(-1, 1, len(C))[M]; deep = np.clip(1 - near, 0, 1)
+    occ = np.ones(N)
+    for k in range(len(C)):       # what stands between this leaf and the sun
+        v = C[k] - P; t = v @ SUNN; off = np.linalg.norm(v - np.outer(t, SUNN), axis=1) / Rr[k]; occ *= 1 - shadow * np.clip(1.15 - off, 0, 1) * np.clip(t / Rr[k] - .55, 0, 1) * (M != k)
+    occ = np.maximum(occ, .36)
+    lit = tint * mass * (.42 + .92 * np.maximum(0, .5 + .5 * nr @ SUNN) ** 1.7) * (1 - .40 * deep) * (.74 + .32 * (P[:, 2] - z0) / (z1 - z0)) * occ * rs.uniform(.88, 1.12, N); lit = .27 + .60 * lit      # the sun of the render adds its own light and dark
+    T = NP([lin(g) for g in greens])[rs.randint(0, len(greens), N)]; w_, c_ = NP(lin(warm)), NP(lin(cool)); g = np.minimum(.45, np.maximum(0, hue) * .22 + np.maximum(0, lit - .80) * .4)[:, None]; T = T + (w_ - T) * g; g = np.minimum(.5, np.maximum(0, -hue) * .22 + np.maximum(0, .60 - lit) * .9)[:, None]; T = T + (c_ - T) * g
+    if young: k = (rs.rand(N) < young) & (near > .8); T[k] = lin(youngc)
+    out = unit(D * .7 + unit(d) * .6 + rs.normal(0, .42, (N, 3)) + NP([0, 0, up])); t1 = unit(np.cross(out, rs.normal(0, 1, (N, 3)))); t2 = np.cross(out, t1); VV, NN, CC = [], [], []
+    for k in range(blades):
+        ln = L * rs.uniform(.72, 1.25, N)[:, None]
+        if pin: s = 1 if k % 2 else -1; o = unit(out * .45 + t1 * s + rs.normal(0, .12, (N, 3)) - NP([0, 0, droop])); st = P + out * L * (.55 * (k // 2) - .3)
+        else: b = 6.283 * k / blades + rs.uniform(-.45, .45, N)[:, None]; o = unit(out * rs.uniform(.15, .95, (N, 1)) + t1 * np.cos(b) + t2 * np.sin(b) - NP([0, 0, droop])); st = P + out * ln * rs.uniform(-.7, .5, (N, 1)) + o * ln * .1
+        fc = nr * .7 + EYEN * .5 + SUNN * .7 + rs.uniform(-.55, .55, (N, 3)); sd = np.cross(o, fc); sd = unit(sd) * ln * wide * .5; h = .30 if heart else .46
+        if fold:      # base, belly, shoulder, tip: one half to the left, one to the right, a little closed like a book
+            up_ = unit(np.cross(sd, o)); up_ *= np.sign(up_ @ EYEN)[:, None]; bow = up_ * ln * .10; tip_ = st + o * ln * 1.08 - NP([0, 0, .16]) * ln; c = T.copy(); k_ = rs.rand(N) < dry; c[k_] = NP([lin(x) for x in dryc])[rs.randint(0, len(dryc), k_.sum())] * .9; c = c * (lit * rs.uniform(.84, 1.16, N))[:, None]
+            for s_, g_ in ((1, 1.16), (-1, .84)):
+                q = np.stack([st, st + o * ln * (.26 if heart else .40) + sd * s_ * 1.05 + bow, st + o * ln * (.62 if heart else .78) + sd * s_ * (.62 if heart else .80) + bow * .8, tip_ if s_ > 0 or not heart else tip_ + o * ln * .12], 1)
+                if s_ < 0: q = q[:, ::-1]
+                back = np.cross(q[:, 1] - q[:, 0], q[:, 3] - q[:, 0]) @ EYEN < 0; q[back] = q[back][:, ::-1]; VV.append(q); NN.append(np.repeat(nr[:, None], 4, 1)); CC.append(np.repeat((c * g_)[:, None], 4, 1) * NP([.92, 1.04, 1.04, .98])[None, :, None])
+            continue
+        q = np.stack([st + o * ln * (.10 if heart else 0), st + o * ln * h + sd, st + o * ln * (1.28 if heart else 1), st + o * ln * h - sd], 1); back = np.cross(sd, o) @ EYEN < 0; q[back] = q[back][:, ::-1]
+        c = T.copy()
+        if dry: k_ = rs.rand(N) < dry; c[k_] = NP([lin(x) for x in dryc])[rs.randint(0, len(dryc), k_.sum())] * .9
+        c = c * (lit * rs.uniform(.84, 1.16, N))[:, None]; VV.append(q); NN.append(np.repeat(nr[:, None], 4, 1)); CC.append(np.stack([c * .74, c, c * 1.16, c], 1))
+    V, N_, C_ = (np.concatenate(x).reshape(-1, 3) for x in (VV, NN, CC)); keep = V.reshape(-1, 4, 3)[:, :, 2].min(1) > .02; keep = np.repeat(keep, 4); V, N_, C_ = V[keep], N_[keep], C_[keep]
+    o = mesh(V, [(i, i + 1, i + 2, i + 3) for i in range(0, len(V), 4)], mat('#ffffff', .75, vcol=True), cols=C_); N_ = [tuple(x) for x in N_.tolist()]; o.data.normals_split_custom_set_from_vertices(N_); LEAVES[o.name] = N_; return o
+
+
+def twigs(P, par, rad, lobes, thin=.013, near=1.12, n0=0, low=0.):
+    """The ends of the branches that carry leaves: place and direction."""
+    C = NP([l[0] for l in lobes]); S = NP([[l[1], l[1], l[1] * l[2]] for l in lobes]); i = np.arange(len(P)); q = np.linalg.norm((P[:, None] - C[None]) / S[None], axis=2).min(1); k = (rad < thin) & (q < near) & (i >= n0) & (P[:, 2] > low); return P[k], unit(P[k] - P[par[k]])
+
+
+# ------------------------------------------------------------------ the foot of the tree
+def grass(n, r0, r1, tones=('#6f8f3a', '#86a046', '#587a30', '#7a8a3c'), h=(.05, .13), front=.7, c=(0, 0)):
+    """Loose tufts round the foot, most of them where the viewer sees them, so that the trunk stands in the ground and not on it."""
+    ms = [mat(t, .85) for t in tones]
+    for _ in range(n):
+        a = R(-45 + rnd.gauss(0, 75)) if rnd.random() < front else U(0, 6.283); q = U(r0, r1); x, y = c[0] + q * math.cos(a), c[1] + q * math.sin(a)
+        for _ in range(rnd.randint(3, 6)): rod((x + U(-.02, .02), y + U(-.02, .02), 0), (x + U(-.06, .06), y + U(-.06, .06), U(*h)), .009, rnd.choice(ms), r2=.002, seg=3)
+
+
+def litter(n, reach, tones, s=.055, c=(0, 0), narrow=.5):
+    """Dry leaves or flowers on the ground, thick near the trunk and thinner away from it."""
+    V, F, C = [], [], []; T = [lin(t) for t in tones]
+    for _ in range(n):
+        a, q = U(0, 6.283), reach * abs(rnd.gauss(0, .5)); x, y = c[0] + q * math.cos(a), c[1] + q * math.sin(a); b = U(0, 6.283); l = s * U(.6, 1.2); u = NP([math.cos(b), math.sin(b), U(-.1, .25)]) * l * .5; w = NP([-math.sin(b), math.cos(b), U(-.2, .2)]) * l * .5 * narrow; p = NP([x, y, .016 + U(0, .01)]); i = len(V)
+        V += [p - u, p + w, p + u, p - w]; F.append((i, i + 1, i + 2, i + 3)); t = shade(rnd.choice(T), U(.75, 1.15)); C += [t] * 4
+    mesh(V, F, mat('#ffffff', .9, vcol=True), cols=C, smooth=False)
+
+
+def snakes(m, n, r, reach, thick=.05, a0=None, sink=.35):
+    """Roots that run over the soil, half sunk in it, wind and fork."""
+    a0 = U(0, 6.28) if a0 is None else a0; parts = []
+    for k in range(n):
+        a = a0 + 6.283 * k / n + U(-.35, .35); q = reach * U(.55, 1.2); pts = []; x = NP([math.cos(a), math.sin(a)]) * r * .5; m_ = 9
+        for i in range(m_ + 1):
+            t = i / m_; pts.append((x[0], x[1], thick * (1 - t) ** .8 * (1.5 if i == 0 else 1 - sink) - thick * .5 * t)); a += U(-.38, .38); x = x + NP([math.cos(a), math.sin(a)]) * q / m_
+            if i == 4: fork = (x.copy(), a + U(.5, .9) * rnd.choice((-1, 1)))
+        parts.append(skin(NP(pts), NP([thick * (1.25 - 1.05 * i / m_) for i in range(m_ + 1)]), m, 8, rough=.15)); x, a = fork
+        pts = [(*(x + NP([math.cos(a + U(-.2, .2)), math.sin(a + U(-.2, .2))]) * q * .11 * i), thick * .3 * (1 - i / 4) - .012 * i) for i in range(5)]; parts.append(skin(NP(pts), NP([thick * .6 * (1 - .8 * i / 4) for i in range(5)]), m, 6))
+    join(parts, m)
+
+
+def mound(r, m, h=.05):
+    """A little raised earth."""
+    ball(r, m, None, (0, 0, -.01), (1, 1, h / r), seg=24)
+
+
+# ------------------------------------------------------------------ the kinds
+def branching(trunk, lobes, r0, m, look, flare=(.8, .16, 6, 2), flute=None, more=(), tip=.0075, thin=.013, rough=.10, crook=0., near=1.12, bare=1., **g):
+    P, par, n0 = grow([trunk, *more], lobes, **g); rad, kids = wood(P, par, n0, r0, m, tip, flare, flute, rough, crook=crook); p, d = twigs(P, par, rad, lobes, thin, near, n0)
+    if bare < 1: k = NP([rnd.random() < bare for _ in p]); p, d = p[k], d[k]
+    leaves(p, d, lobes, **look); return P, par, rad, kids, n0
+
+
+def sal(h=4.4, seed_lean=(0, 0), n=22, wide=.98, z0=.46, hole=None, r0=.112, young=False):
+    """Shorea robusta: a clean straight bole, a crown of storeys that starts high, large shining oval leaves; dead leaves lie thick below."""
+    m = bark('#7a6857', .55); lx, ly = seed_lean; t = [(0, 0, -.03), (.03, -.02, h * .2), (lx * .3 - .03, ly * .3 + .02, h * .45), (lx * .7 + .03, ly * .7, h * .7), (lx, ly, h * .90)]
+    lb = masses(n, h * z0, h * .97, wide, .32 if not young else .26, lambda t: (.50 + .62 * math.sin(math.pi * min(1, .1 + t * .95))) * (1 if t < .75 else 1 - (t - .75) * 1.6), lean=(lx * .6, ly * .6), flat=.62, vary=.32, gap=.92, hole=hole, at0=(lx * .4, ly * .4), fill=.2); lb.append((NP([lx, ly, h * .95]), .26, .9))
+    branching(t, lb, r0, m, dict(greens=['#587f2c', '#638532', '#4b7228', '#70913c'], L=.105, wide=.60, blades=4, n=2, fold=True, cover=1.25, droop=.5, spread=.085, warm='#a3ac4c', cool='#1f4420', dry=.025, young=.02, youngc='#a8603a'), flare=(.55, .20, 5, 2), first=h * z0 * .85, lift=.0, stiff=.45, step=.10, kill=.18)
+    litter(90, .85, ('#8a5a30', '#a0703c', '#6f4a2a', '#b08848'), .07); grass(12, .16, .42)
+
+
+def teak(h=4.0, wide=.95, n=15, seed_=0, r0=.125, fork=True):
+    """Tectona grandis: pale fluted bole with shallow grooves, few thick upright limbs, very large rough leaves, pale flower heads over the crown."""
+    m = bark('#a0917a', .45); t = [(0, 0, -.03), (-.03, .02, .8), (.02, 0, h * .42), (.05, -.03, h * .62)]
+    more = [[(.02, 0, h * .45), (-.18, .02, h * .58), (-.30, -.05, h * .78)]] if fork else [[(.05, -.03, h * .6), (.05, 0, h * .85)]]
+    lb = masses(n, h * .50, h * .95, wide, .36, egg, flat=.70, vary=.28, gap=.95, fill=.25)
+    P, *_ = branching(t, lb, r0, m, dict(greens=['#6d8c3a', '#7d9a44', '#5c7b32', '#8aa552'], L=.165, wide=.70, blades=4, n=2, fold=True, cover=1.5, droop=.80, spread=.10, warm='#bdb862', cool='#2c5228', dry=.04, dryc=('#a8854a', '#8a6236'), shadow=.5), flare=(.7, .22, 7, 1.6), flute=(9, .22, .5, 1.9), more=more, first=h * .40, step=.12, kill=.24, per=40, lift=.12)
+    plume(lb, ('#d9d3b4', '#c9c49c', '#e6e0c6'), 24, .10)
+    litter(26, .9, ('#a07c48', '#8a6236', '#b8965c', '#6f5030'), .15, narrow=.75); grass(14, .16, .45)
+
+
+def plume(lb, tones, n, size, per=34):
+    """Loose heads of tiny flowers standing on top of the crown."""
+    ms = [mat(t, .8) for t in tones]; top = sorted(lb, key=lambda l: -(l[0][2] + l[1] * l[2]))[:max(4, len(lb) * 2 // 3)]
+    V, F, C = [], [], []; T = [lin(t) for t in tones]
+    for _ in range(n):
+        c, r, f = rnd.choice(top); a = U(0, 6.283); s = U(.1, .75); p = c + NP([math.cos(a) * s, math.sin(a) * s, math.sqrt(1 - s * s) * f * 1.12]) * r; p[2] += size * .5
+        for _ in range(per):
+            q = p + NP([rnd.gauss(0, size * .42), rnd.gauss(0, size * .42), rnd.gauss(0, size * .45)]); w = .011; i = len(V); V += [q + NP([w, w, 0]), q + NP([0, 0, w * 1.5]), q - NP([w, w, 0]), q - NP([0, 0, w * 1.5])]; F.append((i, i + 1, i + 2, i + 3)); C += [shade(rnd.choice(T), U(.8, 1.15))] * 4
+    o = mesh(V, F, mat('#ffffff', .8, vcol=True), cols=C, smooth=False); LEAVES[o.name] = None
+
+
+def babul(h=2.5, wide=1.25, n=17, lean=.35, r0=.105, side=225):
+    """Vachellia nilotica: short black cracked trunk that leans and forks low, a wide flat crown of feathery grey-green, long white thorns, yellow flower balls."""
+    m = bark('#4a3c31', .6); e = at(side, lean); f = at(side + 170, .55)
+    t = [(0, 0, -.03), (e[0] * .3, e[1] * .3, .30), (e[0] * .9, e[1] * .9, .75), (e[0] * 1.5, e[1] * 1.5, h * .62)]; more = [[(e[0] * .4, e[1] * .4, .42), (f[0] * .4, f[1] * .4, .85), (f[0], f[1], h * .66)]]
+    lb = masses(n, h * .60, h * .94, wide, .30, table, flat=.42, vary=.3, gap=1.0, fill=.45, at0=(e[0] * .6, e[1] * .6))
+    P, par, rad, kids, n0 = branching(t, lb, r0, m, dict(greens=['#7c8f56', '#8b9d62', '#6b7f4a', '#99a870'], L=.052, wide=.24, blades=10, n=3, droop=.05, spread=.075, pin=True, warm='#bdb878', cool='#3e5432', dry=.01, shadow=.35), flare=(.5, .12, 5, 2), more=more, first=.55, lift=.05, stiff=.3, wander=.30, crook=.05, step=.10, kill=.17, rough=.22)
+    bloom(lb, ('#e6b820', '#f0cc3a'), 3, .019); k = [i for i in range(n0, len(P)) if .010 < rad[i] < .03]; th = mat('#d8d0bc', .6)
+    for i in rnd.sample(k, min(60, len(k))): d = NP([U(-1, 1), U(-1, 1), U(-.3, .8)]); rod(P[i], P[i] + unit(d) * .075, .005, th, r2=.001, seg=3)
+    litter(18, .6, ('#6a5636', '#8a7448'), .05); grass(8, .14, .40, ('#a89a58', '#8f8a48', '#b8a868'))
+
+
+def bloom(lb, tones, per, r, face=80, low=-.3, out=1.04, long=1.):
+    """Flowers or small fruit on the outside of the masses, on the side one sees."""
+    ms = [mat(t, .6) for t in tones]
+    for c, q, f in lb:
+        for _ in range(per):
+            a = R(-45 + U(-face, face)); h = U(low, .95); s = math.sqrt(1 - h * h); o = ball(r * U(.85, 1.15), rnd.choice(ms), None, tuple(c + NP([math.cos(a) * s, math.sin(a) * s, h * f]) * q * out), (1, 1, long), seg=6); FRUIT.append(o.name)
+
+
+def semal(h=4.9, wide=1.25, flower=True, r0=.145, tiers=4, n=3):
+    """Bombax ceiba: a tall pale column on plank buttresses, thorny when young, limbs in level whorls; in spring leafless and full of big red cups."""
+    m = bark('#a59c8e', .35); top = h * .93; t = [(0, 0, -.03), (.02, .01, h * .3), (-.03, 0, h * .6), (.02, .02, top)]; more = []; lb = [(NP([.02, .02, top]), .30, .8)]; a = U(0, 360)
+    for k in range(tiers):
+        z = h * (.44 + .44 * k / tiers); q = wide * (1.08 - .66 * k / tiers); a += 37
+        for j in range(4 if k < tiers - 1 else 3):
+            b = a + j * (90 if k < tiers - 1 else 120) + U(-16, 16); w = q * U(.72, 1.1); e = at(b, w, z + U(.18, .42)); more.append([(0, 0, z), tuple(at(b, w * .5, z + U(.0, .10))), tuple(e)])
+            for i in range(n): lb.append((e + NP([U(-.26, .26), U(-.26, .26), U(-.02, .24)]) - at(b, U(0, .45) * w), .27 * U(.8, 1.2), .6))
+    look = dict(greens=['#6f8f3c', '#7f9d48', '#5f7f34'], L=.11, wide=.36, blades=6, n=1 if flower else 3, cover=0. if flower else 1., droop=.6, spread=.08, warm='#b4b45a', cool='#2f5228')
+    P, par, rad, kids, n0 = branching(t, lb, r0, m, look, flare=(2.3, .30, 6, 3.4), more=more, first=h * .40, lift=.18, stiff=.4, step=.10, kill=.13, per=95, bare=.02 if flower else 1., tip=.008, thin=.014)
+    if flower:
+        T = NP([lin(c) for c in ('#c8301e', '#d8432a', '#b02418', '#e0583a')]); V, F, C = [], [], []; p, d = twigs(P, par, rad, lb, .014, 1.25, n0); k = rnd.sample(range(len(p)), min(len(p), 760))
+        for i in k:          # a cup of five thick petals round a tuft of stamens
+            q = p[i] + d[i] * .03; ax = unit(d[i] * .5 + NP([U(-.5, .5), U(-.5, .5), .7])); u = unit(np.cross(ax, NP([.3, .8, .1]))); w = np.cross(ax, u); s = U(.036, .056); tn = T[rnd.randrange(4)] * U(.85, 1.2) * (.72 + .4 * max(0, unit(q - NP([0, 0, h * .6])) @ SUNN))
+            for g in range(5):
+                b = 1.2566 * g; o = u * math.cos(b) + w * math.sin(b); x = np.cross(ax, o); j = len(V); V += [q, q + (o * .7 + ax * .5 + x * .62) * s, q + (o * 1.15 + ax * .8) * s, q + (o * .7 + ax * .5 - x * .62) * s]; F.append((j, j + 1, j + 2, j + 3)); C += [tn * .6, tn, tn * 1.25, tn]
+        o = mesh(V, F, mat('#ffffff', .55, vcol=True), cols=[tuple(c) for c in C], smooth=False); LEAVES[o.name] = None
+        litter(46, .95, ('#c03a22', '#a82c1a', '#d0563a'), .085, narrow=.8)
+    th = mat('#8d8475', .8)
+    for _ in range(46): z = U(.5, h * .45); a = R(-45 + U(-85, 85)); r = r0 * .93; rod((r * .9 * math.cos(a), r * .9 * math.sin(a), z), ((r + .04) * math.cos(a), (r + .04) * math.sin(a), z + .012), .018, th, r2=.002, seg=5)
+    grass(16, .30, .60)
+
+
+def coconut(h=4.1, lean=1.15, side=225, nuts=11, r0=.12):
+    """Cocos nucifera at the shore: a boss of roots, a grey ringed stem that bends out and rises again, long hanging feathers."""
+    e = at(side, lean); q = spline([(0, 0, -.02), tuple(e * .20 + NP([0, 0, h * .14])), tuple(e * .58 + NP([0, 0, h * .42])), tuple(e * .90 + NP([0, 0, h * .74])), tuple(e + NP([0, 0, h]))], 12); m = mat('#94866f', .95, noise=.35, scale=14, bump=.6, grain=(1, 1, 3)); d = mat('#6a5e4e', .95); n = len(q)
+    r = [r0 * (.60 + .40 * math.exp(-i / n * 7) + .55 * math.exp(-i / n * 32)) + .003 * (i % 2) for i in range(n)]; tube([tuple(p) for p in q], r, m, seg=16)
+    for i in range(3, n - 1, 1): D_ = Vector(q[min(i + 1, n - 1)] - q[i - 1]).normalized(); a_ = D_.orthogonal().normalized(); b_ = D_.cross(a_); tube([tuple(Vector(q[i]) + (a_ * math.cos(g) + b_ * math.sin(g)) * r[i] * 1.03) for g in (.5236 * j for j in range(12))], .0055, d, closed=True, seg=4)
+    rt = mat('#86694c', .95, noise=.3)
+    for k in range(46): a = U(0, 6.283); w = r0 * U(1.4, 2.3); rod((r0 * 1.05 * math.cos(a), r0 * 1.05 * math.sin(a), U(.06, .15)), (w * math.cos(a + U(-.2, .2)), w * math.sin(a + U(-.2, .2)), -.01), .013, rt, r2=.008, seg=5)
+    top = Vector(e) + UP * (h + .02); fans = [(k * 2.39996, g + U(-5, 5)) for k, g in enumerate((86, 76, 72, 64, 58, 52, 46, 40, 35, 30, 25, 20, 15, 9, 4, -2, -8, -14, -20, -24, -50, -62))]
+    fronds(top, fans, 1.42, .34, ('#5f8436', '#6d9240', '#50762e', '#7e9c4a'), ('#b8964e', '#a4803e'), sag=.66, n=34, wide=.018, vee=-.05, stalk='#a3a250')
+    nut = [mat(c, .45) for c in ('#8a9a3a', '#b08c38', '#7a8c34')]
+    for k in range(nuts): a = k * .62; ball(.075, nut[k % 3], None, top + Vector((.16 * math.cos(a), .16 * math.sin(a), -.10 - .10 * (k % 2))), (1, 1, 1.2), seg=10)
+    grass(9, .22, .45, ('#8f9a4a', '#a8a458', '#76883c'))
+
+
+def banyan(h=3.7, wide=2.3, n=40, pillars=13, r0=.36, strings=70, z0=.50):
+    """Ficus benghalensis, very old: a low hall of leaves carried by its own pillars. The first trunk is a bundle of grown-together roots."""
+    m = bark('#8d7a5c', .5); hang = bark('#a08c66', .38); t = [(0, 0, -.03), (.03, -.02, .5), (-.02, .02, 1.05), (.02, 0, 1.55)]; more = []; a0 = U(0, 360); k_ = 7
+    for k in range(k_): b = a0 + k * 360 / k_ + U(-15, 15); q = wide * U(.55, .85); more.append([(.02 * k - .06, 0, 1.0 + .06 * k), tuple(at(b, q * .32, 1.42 + U(-.05, .15))), tuple(at(b, q * .7, 1.62 + U(-.1, .2))), tuple(at(b + U(-14, 14), q, 1.80 + U(-.1, .3)))])
+    lb = masses(n, h * z0, h * .93, wide, .46, lambda t: math.sqrt(max(0, 1 - t * t * .86)), flat=.60, vary=.32, gap=.95, fill=.45)
+    P, par, rad, kids, n0 = branching(t, lb, r0, m, dict(greens=['#4e7a2a', '#59862e', '#416c26', '#68923a'], L=.110, wide=.62, blades=4, n=2, fold=True, cover=1.2, droop=.4, spread=.10, tint=.98, warm='#8ea642', cool='#173c1c', dry=.012, dryc=('#c0a83c', '#a89030'), shadow=.5), flare=(.9, .24, 9, 1.5), flute=(11, .42, .9, 2.4), more=more, first=1.0, lift=.05, step=.12, kill=.24, per=44, stiff=.5, rough=.12)
+    from_ = [i for i in range(len(P)) if .030 < rad[i] < .17 and 1.25 < P[i, 2] < 2.6 and .55 < np.linalg.norm(P[i, :2]) < wide * .9]; used = []; rnd.shuffle(from_)
+    for i in sorted(from_, key=lambda i: -rad[i] * U(.6, 1.4)):
+        if len(used) >= pillars: break
+        x, y, z = P[i]
+        if any(math.hypot(x - u, y - v) < .42 for u, v in used) or math.hypot(x, y) < .62: continue
+        used.append((x, y)); w = U(.05, .115) * (1 if len(used) % 3 else .6); bend = U(-.10, .10); pts = NP([(x, y, z), (x + bend, y + bend * .4, z * .68), (x - bend * .5, y + bend, z * .32), (x, y, -.02)]); q = spline(pts, 7); r = NP([w * (.62 + .38 * (j / 21) ** 2) for j in range(len(q))])
+        v = skin(q[::-1], r[::-1], hang, 18, (.75, .10, 5, 1.8), (5, .35, 1.4, 3.), .12); mesh(v[0], v[1], hang)
+        for _ in range(rnd.randint(1, 3)): g = U(0, 6.28); s = w * 1.15; rod((x + math.cos(g) * .10, y + math.sin(g) * .10, z - .05), (x + math.cos(g) * s, y + math.sin(g) * s, U(0, .4)), .014, hang, r2=.018, seg=5)
+        grass(3, w * 1.3, w * 1.3 + .12, c=(x, y))
+    free = [i for i in range(n0, len(P)) if .012 < rad[i] < .08 and P[i, 2] < 2.5]; parts = []
+    for i in rnd.sample(free, min(strings, len(free))): x, y, z = P[i]; e = max(.35, z - U(.3, 1.2)); parts.append(skin(NP([(x, y, z), (x + U(-.03, .03), y + U(-.03, .03), (z + e) / 2), (x + U(-.04, .04), y, e)]), NP([.011, .009, .004]), hang, 4))
+    join(parts, hang); bloom(lb[:n // 2], ('#b8442a', '#c4603a'), 4, .020, low=-.6)
+    snakes(m, 8, r0, 1.1, .055); litter(70, 1.5, ('#a89a48', '#8f7a38', '#b8a050', '#7a6434'), .075); grass(20, .45, .85)
+
+
+# ------------------------------------------------------------------ all by name: fn, room above, room at the sides, seed
+T = dict(node=True, colours=64)
+KINDS = {
+    'banyan_1': dict(T, fn=banyan, up=236, side=440, seed=11), 'teak_1': dict(T, fn=teak, up=226, side=240, seed=5), 'babul_1': dict(T, fn=babul, up=170, side=260, seed=8),
+    'semal_1': dict(T, fn=semal, up=272, side=310, seed=3), 'coconut_1': dict(T, fn=coconut, up=262, side=330, seed=6), 'sal_1': dict(T, fn=sal, up=240, side=230, seed=9),
+}
+if __name__ == '__main__': run(KINDS)
