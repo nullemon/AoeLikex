@@ -84,14 +84,22 @@ It lasts a little over four minutes.
 
 ### The drawings of the stories
 
-`docs/writing/drawings.json`: 22 legends, 81 chapters, 533 paragraphs, and for each one ink drawing with `see`, `who`, `far` and `like`. `node tools/tests/drawings.mjs` compares every word with the stories and finds no fault.
+`docs/writing/drawings.json`: 23 legends, 82 chapters, 551 paragraphs, and for each one ink drawing with `see`, `who`, `far` and `like`. `node tools/tests/drawings.mjs` compares every word with the stories and finds no fault.
 
-- For Maharana Pratap, Samrat Ashoka, King Porus, Prithviraj Chauhan, Samrat Samudragupta, Pulakeshin II and Rani Naiki Devi the words are those of the game (`js/missions`); for the others those of `docs/writing`. The field `from` says which. Our older texts for Prithviraj Chauhan are not the ones in the game and were not used.
-- **Please decide before the narrator is recorded:** ten chapters read differently in the game than in `docs/writing`: the four of Hammir Dev Chauhan (the game still says "Hammira") and Purandar, Pratapgad, near Kolhapur, Panhala, the pass and Chakan of Shivaji Maharaj (older words in the game). The drawings follow `docs/writing`, which has the full names. We did not touch the finished battles.
-- **Old pictures (`like`):** 380 drawings name one. "Catalogue" means that we read the entry of the museum or a page about it. "From memory" means that nobody has checked it yet: do that before you draw. 153 say honestly that we know none.
+- For Maharana Pratap, Samrat Ashoka, King Porus, Prithviraj Chauhan, Samrat Samudragupta, Pulakeshin II and Rani Naiki Devi the words are those of the game (`js/missions`); for the others those of `docs/writing`. The field `from` says which.
+- **Old pictures (`like`):** 393 drawings name one. "Catalogue" means that we read the entry of the museum or a page about it. "From memory" means that nobody has checked it yet: do that before you draw. 158 say honestly that we know none.
 - We have not looked at the pictures themselves, only at their entries. Whether a photograph of a picture may be used must be asked for each museum.
 - **Hard passages:** where the text tells of death by fire, killed people or a dying hero, the drawing shows the moment before, an empty saddle or the people who stay behind. Travelling monks, teachers of faith and gods are not shown.
 - **Not happy with:** nearly all faces before 1550 are guessed. Many small people (a cook, a farmer, a mason) are our idea to carry a paragraph that only explains; they are marked as guessed or have no name.
+
+### The texts now say what the game says
+
+The words of `js/missions` are recorded, so `docs/writing` follows them. Nothing in `js/missions` was changed.
+
+- **Taken from the game:** `story`, `truth` and `hint` of ten chapters of Shivaji Maharaj (Purandar to Sinhagad) and three of Prithviraj Chauhan, and one `hint` each of Hammir Dev Chauhan and Maharana Sanga. The other chapters already agreed.
+- **Drawings:** the paragraphs of those ten chapters of Shivaji Maharaj were cut anew and their drawings described anew or fitted to the new words. In the other changed chapters only names were different, so the drawings stay. New: seven drawings for "Haldighati: Man Singh" (`akbar.json`), which had none.
+- **The check is stricter:** `node tools/tests/drawings.mjs` now also compares every chapter in `docs/writing` with the game. It shows 0 faults.
+- **Not changed:** `goals`, `messages`, `won`, `lost`, `sources` and `unsure` in the text files. For the ten chapters of Shivaji Maharaj the sources still belong to the older words, so some facts in the game's words have no source listed there.
 
 ## Sixth list: whole legends (25 December 2026)
 
