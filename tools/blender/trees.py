@@ -528,7 +528,7 @@ def sunny(rgb):
 # What the leaves of each kind look like from afar: the middle colour of its crown, judged in the game, whose ground and light are warm.
 LEAF = dict(neem=(82, 106, 38), mango=(46, 62, 26), peepal=(80, 114, 42), banyan=(52, 72, 30), teak=(96, 104, 44), sal=(62, 86, 32), tamarind=(80, 92, 46), arjuna=(74, 92, 42), jackfruit=(52, 70, 26), jamun=(50, 76, 34),
             kadamba=(84, 104, 34), shisham=(108, 116, 50), semal=(78, 96, 42), palash=(98, 104, 42), amaltas=(96, 110, 34), ashoka=(56, 72, 30), babul=(90, 95, 44), khejri=(92, 97, 50))
-YOUNG = dict(mango=((138, 72, 40), .30), jamun=((112, 86, 44), .16), ashoka=((126, 88, 52), .14), sal=((120, 104, 40), .12))      # new leaves come out red or bronze: colour, share of the crown
+YOUNG = dict(mango=((92, 72, 38), .14), jamun=((112, 86, 44), .16), ashoka=((126, 88, 52), .14), sal=((120, 104, 40), .12))      # new leaves come out red or bronze: colour, share of the crown
 PALE = dict(banyan=.30, peepal=.12, jackfruit=.15)      # shining edges
 
 
@@ -549,7 +549,7 @@ def settled(rgb, n, solid):
     y = y + (1 - lit[..., None]) * NP([7, 8, 2]) * (L[..., None] < 40)      # the hollows stay warm instead of black
     if k in PALE: y = y * (1 + PALE[k] * lit[..., None] ** 1.5 * NP([1, .9, .8]))
     if k in YOUNG:
-        c, share = YOUNG[k]; new = np.clip((patches(*L.shape, r, 13) - (1 - share)) / .06, 0, 1) * np.clip(lit * 3, 0, 1); t = NP(c) * (L / 78)[..., None]; y = y + (t - y) * (new * .75)[..., None]
+        c, share = YOUNG[k]; new = np.clip((patches(*L.shape, r, 13) - (1 - share)) / .06, 0, 1) * np.clip(lit * 3, 0, 1); t = NP(c) * (L / 78)[..., None]; y = y + (t - y) * (new * .6)[..., None]
     return np.clip(x + (y - x) * leaf[..., None], 0, 255)
 
 
@@ -600,6 +600,7 @@ def install():
     done = []
     def edit(m):
         for j in sorted(kit.glob.glob(os.path.join(OUT, '*.json'))):
+            if os.path.basename(j)[:-5] not in KINDS and not j.endswith('_s.json'): continue      # whole plants of palms.py are installed there
             n, group, e, im = finish(j); save_png(im, os.path.join(SPR, n + '.png')); m.setdefault(group, {})[n] = e; done.append(n)
     manifest(edit); print('installed', len(done), *done)
 
