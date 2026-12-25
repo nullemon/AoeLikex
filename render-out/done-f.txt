@@ -106,3 +106,4 @@ python3 tools/blender/grow.py render-out/moss/grow market_a2
 python3 tools/blender/grow.py render-out/moss/wild gate_x_fall
 python3 tools/blender/grow.py render-out/moss/wild house_fall
 python3 tools/blender/grow.py render-out/moss/wild tower_a3_fall
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow wonder_a4
