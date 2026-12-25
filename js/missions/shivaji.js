@@ -31,7 +31,7 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 
 export const pratapgad = {
   names: NAMES, flags: FLAGS, weather: 'fair',
-  land: javli.with({ woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78] }), // the red earth of the western hills
+  land: javli.with({ woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
   story: 'You are <b>Shivaji</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for one gun from the fort. Place them well, then give the sign.',
   hint: 'Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
 
@@ -119,7 +119,7 @@ export const pratapgad = {
     return out;
   },
 
-  truth: '<b>What happened on 10 November 1659:</b> Shivaji and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji and stabbed him, and that Shivaji, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that Shivaji came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there.',
+  truth: '<b>What happened on 10 November 1659:</b> Shivaji and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji and stabbed him, and that Shivaji, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that Shivaji came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.',
   ending(g) {
     const T = g.task, { won, lost } = { won: g.stats[1].lost, lost: g.stats[0].lost };
     if (g.over === 'victory') return ['The valley is yours', `${T.spared} men were let go, ${won} lie in the valley, and ${lost} of your own. The elephants climb the road to the fort.`];

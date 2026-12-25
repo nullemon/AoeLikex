@@ -39,6 +39,10 @@ export const CAMPAIGNS = [
 if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'shivaji', legend: 'Shivaji', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:swordsman', chapters: [
   { id: 'purandar', title: 'Purandar', place: 'Maharashtra', year: '1648', part: 'The Hills' },
   { id: 'pratapgad', title: 'Pratapgad', place: 'Maharashtra', year: '10 November 1659' },
+  { id: 'kolhapur', title: 'Kolhapur', place: 'Maharashtra', year: '28 December 1659' },
+  { id: 'panhala', title: 'Out of Panhala', place: 'Maharashtra', year: 'summer 1660' },
+  { id: 'pavankhind', title: 'The Pass', place: 'Maharashtra', year: 'summer 1660' },
+  { id: 'chakan', title: 'Chakan', place: 'Maharashtra', year: 'June to August 1660' },
 ] });
 
 // where a battle stands: { campaign, n, chapter }, or null
