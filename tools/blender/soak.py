@@ -4,7 +4,7 @@
     python3 tools/blender/soak.py <outdir> <name> eaves  only <name>_wet.json, much faster
     python3 tools/blender/soak.py <outdir> pack         all of <outdir> -> assets/sprites/wet_<name>.png and assets/sprites/wet.json
 
-The film: dark where stone, thatch and earth have soaked, darkest on what faces the sky; on thatch pale where the wet surface mirrors the sky, on stone never paler than dry.
+The film: dark where stone, thatch and earth have soaked, darkest on what faces the sky; a soft dull sheen where the wet surface mirrors the sky, never paler than dry.
 wet.json: name -> { w, h, runs: [[x, y, long]...] } in sprite pixels from the foot: places along the eaves where drops leave, and how far they fall.
 js/weather.js draws all this. Run it again for a building whose picture has changed.
 """
@@ -76,12 +76,17 @@ def runs(pz, nz, hit):
     return sorted(out[:14], key=lambda q: -q[2]) + out[14:]      # the first two may carry a thread in heavy rain: high ones
 
 
+def satin(dry, dark, gl):
+    """Wet thatch: soaked dark and warm, with a broad soft sheen in a few steps that stays below the dry straw. Single pale points looked like frost."""
+    from scipy import ndimage as nd; on = dry[..., 3] > 200; f = lambda a: nd.gaussian_filter(a.astype(np.float32), (1.6, 2.4)); s = np.clip(np.round(f(np.where(on, gl, 0)) / np.maximum(f(on), .05) * 9), 0, 4) / 4
+    L = dry[..., :3] @ np.array([.3, .59, .11]); al = np.round(np.clip(dark + .10, 0, .62) * 12) / 12; col = np.array([30, 24, 20]) + np.array([44, 42, 40]) * s[..., None]
+    pale = L * (1 - al) + (col @ np.array([.3, .59, .11])) * al > .80 * L; col[pale] = (30, 24, 20); al[L < 26] = 0; return col, al
+
+
 def tone(dry, dark, gl, age):
-    """The colour and strength of the film. Thatch takes a pale shine; stone, tile and plaster only get darker: a dull blue sheen where the sky lies on them, and a few glints no lighter than the dry stone (a pale shine there looks like frost)."""
-    h, w = dark.shape; d2 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[np.indices((h, w))[0] % 4, np.indices((h, w))[1] % 4] / 16 - .47
-    if age == 1:
-        dark = np.round(dark * 10 + d2 * .3) / 10; gl = np.clip(np.round(gl * 1.6 * 6 + d2 * .55), 0, 4) / 6      # a few flat steps, as in the sprites
-        al = 1 - (1 - dark) * (1 - gl); return (np.array([20, 24, 34]) * (dark * (1 - gl))[..., None] + np.array([204, 220, 236]) * gl[..., None]) / np.maximum(al, .01)[..., None], al
+    """The colour and strength of the film. Thatch: see satin. Stone, tile and plaster only get darker: a dull blue sheen where the sky lies on them, and a few glints no lighter than the dry stone (a pale shine there looks like frost)."""
+    h, w = dark.shape
+    if age == 1: return satin(dry, dark, np.clip(gl * 1.6, 0, .67))
     L = dry[..., :3] @ np.array([.3, .59, .11]); al = np.round(np.clip(dark + .06, 0, .58) * 10) / 10; g = gl * 1.6; soft = g.copy()
     for ax in (0, 1) * 4: soft = (np.roll(soft, 1, ax) + 2 * soft + np.roll(soft, -1, ax)) / 4
     step = np.clip(np.round(soft * 5), 0, 2) / 2; col = np.array([21, 22, 30]) + np.array([42, 45, 50]) * step[..., None]

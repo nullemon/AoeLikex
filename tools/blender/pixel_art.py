@@ -2,6 +2,7 @@
 
     python tools/blender/pixel_art.py <outdir> <unit>:<dir>     render one direction (0-7) of a unit named in SETS
     python tools/blender/pixel_art.py <outdir> sheet:<unit>     pack all rendered directions into the game's sprite atlas
+    python tools/blender/pixel_art.py <outdir> cotton:villager  bleach the turbans in the sheet as it is
     (buildings and scenery: see kit.py)
     tools/blender/render_all.sh <outdir>                        everything, four jobs at a time
 Set FR=0,9,24 to render only some frames while testing. Needs bpy, pillow, numpy.
@@ -103,6 +104,53 @@ def settle(rgb, s, sh, lying, bay=0, grey=0, dark=0):
 RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); GREY = ('rajput', 'chariot'); DARK = ('ghuridlancer', 'savar'); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
 
 
+COTTON = ('villager',)      # whose turban is of undyed cotton, so that nobody takes them for soldiers; sash and shoulder cloth keep the owner's colour
+
+
+class Cotton:
+    """Bleaches the turban in finished pictures. The figure is put into the same pose again, without rendering, to see which of the dyed points belong to the head."""
+    def __init__(self, kind):
+        self.kind = kind; self.ground = scene(SW, SH, SAX, SAY); self.J = soldier(kind); self.fr = frames_of(kind); self.parts = []; pink = np.array(lin(TEAM)[:3]); blue = np.array(lin(GEAR[kind]['trim'])[:3]); head = set(self.J['head'].children_recursive)
+        for o in self.J['meshes']:
+            v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); a = o.data.attributes.get('col'); m = o.data.materials[0]
+            if a and any(n.type == 'ATTRIBUTE' for n in m.node_tree.nodes): c = np.empty(len(a.data) * 4, np.float32); a.data.foreach_get('color', c); c = c.reshape(-1, 4)[:, :3]
+            else: c = np.tile(np.array(next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value)[:3], (len(v), 1))
+            dyed_ = (np.minimum(c[:, 0], c[:, 2]) > 3 * c[:, 1]) & (c.max(1) > .02)
+            if dyed_.any() or (o in head and np.allclose(c[0], blue, atol=.02)): self.parts.append((o, v, 1 if o in head else 2))      # hair and face carry no dye: left out, they would show through between the points
+        assert any(q == 1 for *_, q in self.parts) and any(q == 2 for *_, q in self.parts)
+
+    def __call__(self, im, d, f, ax, ay):
+        """im: the cut-out of frame f in direction d, its foot at (ax, ay). Returns how many points were changed."""
+        anim, i, n, item, keys = self.fr[f]; a = np.array(im)
+        if anim in ('load', 'bundle'): return im, 0
+        dyed_ = team_of(a[..., :3].astype(np.float32)) & (a[..., 3] == 255)
+        if not dyed_.any(): return im, 0
+        apply(self.J, frame_pose(self.kind, anim, i, n, keys), d, anim, i, item); undo = bury(self.kind, i - 3, self.ground) if anim == 'rot' and i >= 3 else None; bpy.context.view_layer.update()
+        sc = bpy.context.scene; m = np.array(sc.camera.matrix_world.inverted()); k = max(SW, SH) / sc.camera.data.ortho_scale; H, W = dyed_.shape; near, who = np.full(H * W, -1e9), np.zeros(H * W, int); ox, oy = round(SAX * SIZE) - ax, round(SAY * SIZE) - ay
+        for o, v, q in self.parts:
+            if o.hide_render: continue
+            w = np.array(o.matrix_world); u = (v @ w[:3, :3].T + w[:3, 3]) @ m[:3, :3].T + m[:3, 3]; x = ((u[:, 0] * k + SW / 2) * SIZE - ox).astype(int); y = ((SH / 2 - u[:, 1] * k) * SIZE - oy).astype(int); on = (x >= 0) & (y >= 0) & (x < W) & (y < H); at_ = y[on] * W + x[on]; z = u[on, 2]
+            top = np.full(H * W, -1e9); np.maximum.at(top, at_, z); win = top > near; near[win] = top[win]; who[win] = q
+        if undo: undo()
+        if not (who == 1).any(): return im, 0
+        from scipy import ndimage as nd; who = who.reshape(H, W); far, (iy, ix) = nd.distance_transform_edt(who == 0, return_indices=True); own = who[iy, ix]; turban = dyed_ & (own == 1)
+        r, g, b = [a[..., q].astype(int) for q in range(3)]; cord = (a[..., 3] == 255) & ~dyed_ & (own == 1) & (far < 2) & (b > r + 14) & (b > g + 8) & nd.binary_dilation(turban, np.ones((3, 3)))      # the blue cord between its folds
+        v = np.where(turban, a[..., 0], np.minimum(255, b * .8 + 60)).astype(np.float32)[turban | cord]; v = np.round(v / 21.25) * 21.25; a[turban | cord, :3] = np.clip(np.stack([v * .90 + 16, v * .845 + 12, v * .70 + 7], -1), 0, 235); return Image.fromarray(a), int((turban | cord).sum())
+
+
+def bleach(kind):
+    """The sheet as it is, with the turbans bleached; nothing else changes. Does no harm a second time."""
+    m = json.load(open(os.path.join(SPR, 'manifest.json')))['units'][kind]; p = os.path.join(SPR, m['file']); im = Image.open(p).convert('RGBA'); c = Cotton(kind); n = len(m['frames']) // 8; seen, sum_ = set(), 0
+    for d in DIRS:
+        for f in range(n):
+            x, y, w, h, ax, ay = m['frames'][d * n + f][:6]
+            if (x, y) in seen: continue
+            seen.add((x, y)); q, k = c(im.crop((x, y, x + w, y + h)), d, f, ax, ay); sum_ += k
+            if k: im.paste(q, (x, y))
+            elif c.fr[f][0] not in ('load', 'bundle'): print('no turban seen', d, c.fr[f][:2])
+    save_png(im, p); print('bleached', kind, sum_, 'points in', len(seen), 'pictures')
+
+
 def assemble(kind):
     """Packs every frame, trimmed to its own size, into one atlas. All directions share one palette, so colours never flicker."""
     fr = frames_of(kind); raw, off = {}, {}; lie = {n for n, (a, i, *_) in enumerate(fr) if a in ('die', 'rot') and (a == 'rot' or i > 3)}
@@ -115,9 +163,9 @@ def assemble(kind):
             raw[d, int(k)] = [c[y:ys.max() + 1, x:xs.max() + 1].copy() for c in v]; off[d, int(k)] = (int(x), int(y))
     same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
     ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
-    pal = palette_of([v[:2] for v in raw.values()], 72); cut = {}
+    pal = palette_of([v[:2] for v in raw.values()], 72); cut = {}; cotton = Cotton(kind) if kind in COTTON else None
     for k, v in raw.items():
-        im = sprite(*v, pal); b = im.getchannel('A').getbbox(); x, y = off[k]; im = im.crop(b); b = (b[0] + x, b[1] + y, b[2] + x, b[3] + y); cut[k] = (im, ax - b[0], ay - b[1])
+        im = sprite(*v, pal); b = im.getchannel('A').getbbox(); x, y = off[k]; im = im.crop(b); b = (b[0] + x, b[1] + y, b[2] + x, b[3] + y); cut[k] = (cotton(im, *k, ax - b[0], ay - b[1])[0] if cotton else im, ax - b[0], ay - b[1])
         if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, k, b)
     W = 4096 if sum((v[0].width + 1) * (v[0].height + 1) for v in cut.values()) > 2048 * 3700 else 2048; x = y = row = 0; pos = {}      # no side longer than phones can hold
     top = max(cut[d, 0][2] for d in DIRS) / DENS + 4
@@ -137,6 +185,7 @@ def assemble(kind):
 
 if __name__ == '__main__':
     if WHAT.startswith('sheet:'): assemble(WHAT[6:])
+    elif WHAT.startswith('cotton:'): bleach(WHAT[7:])
     else: render_dir(WHAT.split(':')[0], int(WHAT.split(':')[1]))
     if os.path.exists(TMP): os.remove(TMP)
     print('done', WHAT)
