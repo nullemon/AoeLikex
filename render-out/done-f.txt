@@ -150,3 +150,4 @@ mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/h
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pulakeshin:0:test
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft muizz:0:test
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=408-431@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+W=1200 H=860 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings paper
