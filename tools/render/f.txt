@@ -49,6 +49,7 @@ mkdir -p render-out/story6 && ONLY=plain W=1800 SAMPLES=48 RES=84 THREADS=4 pyth
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_2 actor:far2:0-0
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_3 actor:lamp:0-0
 mkdir -p render-out/story8 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_4 boards
+CAST=/tmp/gatecast_t20 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introgate_test 20
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20_test2 52
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm23 3-5
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm23 33-35
