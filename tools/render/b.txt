@@ -375,7 +375,6 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:168-191/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=400-479/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 bash tools/film/battle.sh render-out/clip4
-bash tools/film/battle.sh render-out/clip3
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft porus:0:test
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:0:test
 W=1600 H=620 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings talwar
