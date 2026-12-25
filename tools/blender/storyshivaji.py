@@ -46,9 +46,14 @@ def maharaj(age=30, hat='plume', saffron=0., shawl=False, tone=0., look=0., mout
             for i in range(26): t = i / 25; e = V3(20 + 74 * t + g.normal() * 7, 250 + 210 * t ** 1.2 + g.normal() * 8); B([j + (-6, -6 + 12 * t), j * .5 + e * .5 + (-6, -52 + 40 * t), e], np.array([1.7, 2.7, .3]) * g.uniform(.7, 1.2), dry=.55)
             for x, y, r in ((342, 372, 15), (372, 350, 12), (396, 334, 10), (356, 402, 10), (384, 392, 11), (410, 366, 9)): q = np.linspace(0, 6.3, 16); F(np.stack([x + r * np.cos(q), y + r * np.sin(q)], 1), 1.5, raw=True); F([(x - r * .3, y), (x + r * .3, y)], r * .12, n=4)
             H.ink(); s.done(H.inside(sp([(326, 372), (356, 336), (404, 318), (424, 366), (386, 410), (346, 416)], 40)))
-            if hat == 'plume' and age > 25:      # strings of small white buds
+            if hat in ('plume', 'crown') and age > 25:      # strings of small white buds
                 for i in range(4): st = V3(330 + 13 * i, 420 + 8 * i); q = sp([st, st + (-44 + 14 * i, 110), st + (-54 + 18 * i, 250 + 12 * i)], 9); [F([q[a], (q[a] + q[a + 1]) / 2 + (z, 0), q[a + 1]], [.5, 1.5, .5], n=8) for a in range(8) for z in (-7, 7)]
                 H.ink()
+        if hat == 'crown':           # the jewels of a crowned king: a band of pearls round the turban, a great stone in front with a drop above it, a string of pearls that hangs from it
+            pearl = lambda x, y, r: s.part([(x + r * math.cos(z), y + r * math.sin(z)) for z in np.linspace(0, 5.6, 9)], 0, ln(1.3), (), .12, r * .5, 0, H)
+            s.part([(812, 470, 1), (838, 402), (850, 330, 1), (866, 404), (882, 470, 1)], .1, ln(1.7), [([(846, 456), (850, 370)], [.5, 1.6, .4])], .2, 6, 0, H); pearl(850, 318, 13)
+            s.part([(846, 446), (878, 484), (850, 524), (816, 486)], .72, ln(2.2), (), .1, 6, 0, H); s.part([(846, 430), (896, 484), (850, 542), (798, 486)], .05, ln(1.8), (), .1, 6, 0, H)
+            for q in (sp([(806, 512), (720, 494), (636, 520), (552, 596), (462, 662), (404, 700)], 22), sp([(800, 486), (690, 456), (590, 500), (480, 590), (378, 640)], 17)): [pearl(*z, 10) for z in q[1:]]
         o = [(398, 728, 1), (350, 630), (326, 500), (372, 366), (500, 284), (640, 300), (760, 380), (846, 470), (872, 590, 1), (800, 536), (720, 520), (640, 548), (560, 628), (470, 690)]; W = [(p, np.array([.8, 2.2, 1.3, .4])) for p in ([(392, 700), (500, 560), (660, 430), (800, 420)], [(372, 660), (470, 520), (620, 390), (740, 366)], [(350, 600), (430, 470), (560, 350), (660, 316)], [(338, 520), (400, 410), (500, 320), (560, 294)], [(420, 716), (540, 590), (700, 470), (840, 474)], [(470, 690), (580, 580), (730, 498), (866, 540)], [(520, 640), (640, 520), (760, 486), (862, 510)], [(400, 690), (470, 590), (560, 500)], [(600, 440), (700, 420), (790, 440)], [(430, 560), (520, 440), (610, 380)])]
         if age == 18: W = W[:7]
         for z in (0, 1): F([(498 + 24 * z, 300 + z * 4), (560 + 24 * z, 400), (590 + 26 * z, 470)], [.4, 1.2, .4])
@@ -203,7 +208,7 @@ def dusk(s, m, cx, cy, rx, ry, tone):
     """The grey of a room: level strokes of a broad brush, one below the other, that run dry at both ends; even, without spots."""
     g = np.random.RandomState(int(cx + cy)); n = int(2 * ry / 46); hair = nd.gaussian_filter(g.normal(size=(s.B.H, 60)), (.8 * s.u, 4)); hair /= hair.std(); hair = nd.zoom(hair, (1, s.B.W / 60), order=1)[:, :s.B.W]; a = np.zeros_like(s.B.A)
     for i in range(n):
-        y = cy - ry + 46 * (i + .5); f = 1 - .5 * abs(y - cy) / ry; x0, x1 = cx - rx * (1 - g.uniform(0, .16)), cx + rx * (1 - g.uniform(0, .16)); h = 31 + g.uniform(-4, 5); c = y + 5 * np.sin(s.x / 420 + g.uniform(0, 6)); e = np.clip((h - np.abs(s.y - c)) / 7 + .25 * hair, 0, 1) * np.clip((np.minimum(s.x - x0, x1 - s.x)) / 150 + .45 * hair, 0, 1); a = np.maximum(a, e * f * g.uniform(.86, 1.08))
+        y = cy - ry + 46 * (i + .5); f = 1 - .5 * abs(y - cy) / ry; x0, x1 = cx - rx * (1 - g.uniform(0, .16)), cx + rx * (1 - g.uniform(0, .16)); h = 31 + g.uniform(-4, 5); c = y + 5 * np.sin(s.x / 420 + g.uniform(0, 6)); e = np.clip((h - np.abs(s.y - c)) / 7 + .25 * hair, 0, 1) * soft(np.clip((np.minimum(s.x - x0, x1 - s.x)) / 330 + .10 * hair, 0, 1)); a = np.maximum(a, e * f * g.uniform(.86, 1.08))
     s.B.ink((0, s.B.H, 0, s.B.W), np.clip(a * g1(m.astype(f4), 1.2 * s.u) * tone * 1.15 * s.pale, 0, 1).astype(f4), .9)
 def fallen(s, y0, y1, x0, x1, n=30, k=1.):
     """Dry leaves on the ground."""
@@ -757,6 +762,7 @@ def packhorse(s, at, k, flip=False, legs='walk', seed=3, tone=.12):
     s.horse(at, k, flip, legs=legs, tone=tone, seed=seed)
 RAO = dict(hat='maratha', moustache='up', nose=.5, age=1, tone=.10, saffron=.5)          # Prataprao Gujar, weathered
 KING45 = lambda **w: maharaj(46, 'plume', .5, **w)
+CROWNED = lambda **w: maharaj(48, 'crown', .5, **w)          # from the summer of 1674 on, with the jewels of a Chhatrapati
 def ride(s, at, k, *a, face=None, **w): return mounted(s, at, k, *a, pratap=face or KING45(), **{**WHITE, 'beads': True, **w})
 def flagpole(s, a, c, l, saffron=.5): return lambda: pl.banner(s, a, c, l, saffron=saffron)
 DAUD = dict(hat='wound', moustache='down', beard='short', age=1, nose=.4, tone=.14)
@@ -932,7 +938,7 @@ def axe(s, c, d, l=430):
 def boatman(s, at, k, *a, **w): return mavala(s, at, k, *a, **{'hat': 'maratha', 'moustache': 'down', 'jewel': False, **w})
 def shivaji_nr15_story_1(folder):
     """Shivaji Maharaj measures the wall of Ponda with his thumb, and Muhammad Khan looks over it."""
-    s = Scene('shivaji_nr15_story_1', 1501); king(s, (420, 1366), 1.04, False, 'stand', 0, ((0, 0), (-60, -490)), ((0, 0), (320, -850)), ('fist', 'fist'), (0, -.5), face=KING45(), sword=True, beads=True, step=.4, seed=4); s.pale = .85; s.man((1290, 1010), .46, True, 'stand', 6, ((0, 0), (60, -560)), ((0, 0), (170, -560)), ('fist', 'fist'), (0, 0), coat=.2, head=MKHAN, mail=True, seed=8)
+    s = Scene('shivaji_nr15_story_1', 1501); king(s, (420, 1366), 1.04, False, 'stand', 0, ((0, 0), (-60, -490)), ((0, 0), (320, -850)), ('fist', 'fist'), (0, -.5), face=CROWNED(), sword=True, beads=True, step=.4, seed=4); s.pale = .85; s.man((1290, 1010), .46, True, 'stand', 6, ((0, 0), (60, -560)), ((0, 0), (170, -560)), ('fist', 'fist'), (0, 0), coat=.2, head=MKHAN, mail=True, seed=8)
     s.pale = .75; pl.bastion(s, 1290, 1290, 440, 150, tone=.26, top='leaf', seed=5, flag=80); pl.wall(s, (860, 1290), (1700, 1290), 330, 330, mw=60, tone=.2, seed=3); s.pale = .6; pl.coconut(s, 1010, 1300, 560, .10); pl.coconut(s, 900, 1310, 440, -.12); s.pale = .5; pl.forest(s, 1290, 560, 1640, 60, seed=3); pl.tableland(s, (760, 1090), (460, 1500), 560, 1020, steps=((.1, .12),), trees=70, seed=4); s.pale = 1.
     s.ridge(np.linspace(0, s.W, 7), np.array([940, 920, 930, 900, 880, 890, 880.]), .10, 60, 3, 12); s.ground(1380, 40, 1600, 12, .4); grasses(s, (60, 820, 1200, 1590)); s.save(folder, 1410, 1440)
 def shivaji_nr15_story_2(folder):
@@ -982,7 +988,7 @@ def boulders_hill(s, x, y, w, h, seed=1, pale=.6):
     z = s.pale; s.pale = pale; g = np.random.RandomState(seed); s.hill([(x - w, y), (x - w * .62, y - h * .52), (x - w * .16, y - h * .95), (x + w * .10, y - h), (x + w * .58, y - h * .5), (x + w, y)], .12, 3., 18, 14, seed); s.pale = z
 def shivaji_nr16_story_1(folder):
     """Shivaji Maharaj takes leave of Narahari Rudra and points to the harder of two forts."""
-    s = Scene('shivaji_nr16_story_1', 1601); king(s, (520, 1366), 1.02, False, 'stand', 0, ((0, 0), (-100, -480)), ((0, 0), (330, -680)), ('fist', 'point'), (0, 0), face=KING45(), sword=True, beads=True, step=.4, seed=4); narahari(s, (1010, 1366), .98, True, 'stand', 4, ((0, 0), (90, -500)), ((0, 0), (110, -540)), ('open', 'open'), (0, 0), look_back=True, seed=8); s.pale = .75; s.horse((230, 1330), .70, False, legs='stand', tone=.04, seed=9)
+    s = Scene('shivaji_nr16_story_1', 1601); king(s, (520, 1366), 1.02, False, 'stand', 0, ((0, 0), (-100, -480)), ((0, 0), (330, -680)), ('fist', 'point'), (0, 0), face=CROWNED(), sword=True, beads=True, step=.4, seed=4); narahari(s, (1010, 1366), .98, True, 'stand', 4, ((0, 0), (90, -500)), ((0, 0), (110, -540)), ('open', 'open'), (0, 0), look_back=True, seed=8); s.pale = .75; s.horse((230, 1330), .70, False, legs='stand', tone=.04, seed=9)
     s.pale = .8; at = pl.wall(s, (1160, 1150), (1660, 1150), 170, 170, mw=36, tone=.24) if 0 else None; s.pale = .7; pl.bastion(s, 1280, 1160, 170, 52, tone=.26, seed=2); pl.bastion(s, 1520, 1160, 170, 52, tone=.26, seed=4); pl.wall(s, (1180, 1160), (1640, 1160), 120, 120, mw=30, tone=.22); pl.water(s, 1165, 1230, 1130, 1640, .26, 20, 1.); boulders_hill(s, 780, 1040, 260, 260, 3); boulders_hill(s, 1080, 1040, 200, 200, 5, .5); s.pale = .5; pl.farfort(s, lambda x: 782 + abs(x - 800) * .3, 730, 870, 26, towers=3); s.pale = 1.; s.ridge(np.linspace(0, s.W, 7), np.array([980, 970, 980, 960, 970, 950, 960.]), .08, 40, 3); s.ground(1380, 40, 1600, 12, .4); grasses(s, (60, 780, 1590)); s.save(folder, 1410, 1440)
 def shivaji_nr16_story_2(folder):
     """A soldier lets a stone fall into a wide ditch, and two eyes look out of the water."""
@@ -1053,7 +1059,7 @@ def shivaji_nr17_truth_3(folder):
 
 # ---------------------------------------------------------------- 18 The Last Ride
 SIDHOJI = dict(hat='maratha', moustache='up', nose=.3, age=1, tone=.14)
-KING50 = lambda **w: maharaj(50, 'plume', .5, **w)
+KING50 = lambda **w: maharaj(50, 'crown', .5, **w)
 def bahirji(s, at, k, *a, **w): return mavala(s, at, k, *a, **{'hat': 'maratha', 'moustache': 'down', 'age': 1, 'nose': .5, 'jewel': False, 'coat': .10, 'dress': 'kilt', 'braids': False, **w})
 def shivaji_nr18_story_1(folder):
     """Shivaji Maharaj leans forward in the saddle for a moment, one hand on his back."""
@@ -1093,7 +1099,7 @@ def try_king(folder):
     """Shivaji Maharaj at 18, 30 and 50, large, for the eye of the reader of these sheets only."""
     s = Scene('try_king', 3); [s.man((x, 2150), 1.9, False, 'stand', 0, ((0, 0), (-60, -470)), ((0, 0), (70, -470)), pratap=maharaj(a, h, sf), sash=.5, beads=a > 18, seed=a, plain=True, **{**{k: v for k, v in WHITE.items() if k != 'sash'}}) for a, h, sf, x in ((18, 'small', .5, 270), (30, 'plume', .5, 800), (50, 'plume', .5, 1340))]; s.save(folder, 1404, 1438)
 def try_heads(folder):
-    s = Scene('try_heads', 3); [maharaj(a, h, sf)(s, (x, y), .42, 0, fl) for a, h, sf, x, y, fl in ((18, 'small', .5, 330, 640, False), (30, 'plume', .5, 900, 640, False), (50, 'plume', .5, 1400, 640, True))]; [maharaj(a, h, .5)(s, (x, 1200), .17) for a, h, x in ((18, 'small', 250), (30, 'plume', 550), (50, 'plume', 850))]; [s.head((x, 1200), .17, hat='maratha', moustache='up', saffron=sf, seed=x) for x, sf in ((1150, 0), (1420, .5))]; s.save(folder, 1404, 1438)
+    s = Scene('try_heads', 3); [maharaj(a, h, sf)(s, (x, y), .42, 0, fl) for a, h, sf, x, y, fl in ((18, 'small', .5, 330, 640, False), (30, 'plume', .5, 900, 640, False), (50, 'crown', .5, 1400, 640, True))]; [maharaj(a, h, .5)(s, (x, 1200), .17) for a, h, x in ((18, 'small', 250), (30, 'plume', 550), (50, 'crown', 850))]; [s.head((x, 1200), .17, hat='maratha', moustache='up', saffron=sf, seed=x) for x, sf in ((1150, 0), (1420, .5))]; s.save(folder, 1404, 1438)
 
 
 if __name__ == '__main__':

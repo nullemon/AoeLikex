@@ -270,6 +270,9 @@ mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sang
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:1
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:1
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:7
+mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:1
+mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:7
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr2_truth_5
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_4
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_2
@@ -287,8 +290,6 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_tr
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_story_2
-mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:1
-mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:7
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:5
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:3
 mkdir -p render-out/tanaji && python3 tools/blender/footheroes.py render-out/tanaji tanaji:5

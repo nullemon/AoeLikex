@@ -428,6 +428,8 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:4
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:0
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_truth_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_truth_2
@@ -441,8 +443,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_5
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_3
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:2
