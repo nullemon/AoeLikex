@@ -180,12 +180,19 @@ class Rider:
         t = k / FPS; B = s.gait.pose(t); m = s.man; z = m.size; p = lambda f, n=1: math.cos(2 * math.pi * n * ((t - s.gait.t0) / s.gait.T - f)); rb = B['loin']; calm = move((s.gait.x0 + s.gait.v * (t - s.gait.t0), s.gait.y0, 0)); A = rb * .55 + calm * .45; u, _, v = np.linalg.svd(A[:3, :3]); A[:3, :3] = u @ v; seat = A @ move((0, 0, 1.535 - .905 * z + .012 * p(.35))) @ about((0, 0, .95 * z), rot('y', 6 - 3 * p(.15))); C = lambda v_: put(seat, V3(*v_) * z); bit = lambda sd: put(B['head'], V3(1.285, .045 * sd, 1.475)); lh = put(rb, V3(.42, .06, 1.63)); lh = lh + .03 * (bit(1) - lh); w = s.w; rh = C((.40 + .03 * p(.3), -.30, 1.16 + .02 * p(.1)))
         # bent forward from the hip, leg back, heel down
         M = m.sit(seat @ about((0, 0, .95 * z), rot('y', 9 + 2 * p(.45))), 58, 66, 25 + 4 * p(.45), -4, -7 + 3 * p(.55), 8 * math.sin(.9 * t + w[0]), {1: lh, -1: rh}, feet=-34, back=14); up = V3(.60 + .035 * p(.25), -.16, 1) if not s.pole else V3(-.05 + .025 * p(.25), 0, 1); pl = {'spear': m.grip(M, -1, up), 'shield': M['chest'] @ move(V3(-.165, .03, 1.27) * z) @ rot('y', -86) @ rot('z', 20), 'sword': M['pelvis'] @ move(V3(.02, .20, .98) * z) @ rot('y', -30 + 6 * p(.2)) @ rot('x', -8)}; return B, M, pl, bit, lh
+    def on_neck(s, H, Ms):
+        """No hair of the mane sinks into the neck: whatever is below the skin is laid upon it, in layers, so that the mane keeps its thickness."""
+        from scipy.spatial import cKDTree
+        if not hasattr(s, 'neck'):
+            V, N, W = s.S['V'], s.S['N'], s.S['W']; i = np.flatnonzero((V[:, 0] > .25) & (V[:, 0] < 1.2) & (V[:, 2] > 1.0)); s.neck = Skin(V[i], W[i]), Skin(V[i] + .01 * N[i], W[i]); g = np.random.RandomState(77); L = [(2 * l[4], l[5], l[3] != 'pelvis') for l in s.locks]
+            s.lay = np.concatenate([np.repeat(g.uniform(.003, .026, h), m) * np.tile(np.repeat(np.linspace(.15, 1, m // 2), 2), h) if up else np.full(h * m, -9.) for m, h, up in L]); s.up = np.flatnonzero(s.lay > -1)
+        V = s.neck[0](Ms); N = (s.neck[1](Ms) - V) / .01; P = H[s.up]; q, i = cKDTree(V).query(P, k=4); w = 1 / (q + .004); w /= w.sum(1, keepdims=True); n = (N[i] * w[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True); d = ((P[:, None] - V[i]) * n[:, None]).sum(2); d = (d * w).sum(1); H = H.copy(); H[s.up] = P + np.clip(s.lay[s.up] - d, 0, .2)[:, None] * n * (q[:, 0] < .12)[:, None]; return H
     def tip(s, k): return put(s.places(k)[2]['spear'], V3(0, 0, s.pole))
     def at(s, k):
         B, M, pl, bit, lh = s.places(k); Ms = [B[j] for j in s.HO.J]; out = [q(Ms) for q in s.sk]; H = []
         for (a, rr, ln, tw), c, (r, d, l, b, m_, hs, w) in zip(s.wisp, s.hair[k], s.locks):
             T = np.gradient(c, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; X = np.cross(T, (0, 1, .1)); X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-9; Y = np.cross(T, X); q = np.linspace(0, 1, m_)
             for h in range(hs): e = rr[h] * (.35 + 1.5 * np.sin(np.minimum(q * 2.0, 1.9)) * (1 + .5 * tw[h] * q)); c2 = np.stack([np.interp(q * ln[h], q, c[:, i]) for i in range(3)], 1) + (np.cos(a[h] + tw[h] * 3 * q) * e)[:, None] * X + (np.sin(a[h] + tw[h] * 3 * q) * e)[:, None] * Y; o = Y * (.0052 * (1 - .8 * q))[:, None]; H.append(np.stack([c2 - o, c2 + o], 1).reshape(-1, 3))
-        out.append(np.concatenate(H)); out += s.man.mesh(M) + s.th.at(pl); a = np.linspace(0, 1, 14)[:, None]
+        out.append(s.on_neck(np.concatenate(H), Ms)); out += s.man.mesh(M) + s.th.at(pl); a = np.linspace(0, 1, 14)[:, None]
         for sd in (1, -1): b = bit(sd); c = b * (1 - a) + (lh + [0, .012 * sd, 0]) * a; k_ = 4 * (a * (1 - a))[:, 0]; c[:, 2] -= .11 * k_; c[:, 1] += sd * .09 * k_ * (1 - a[:, 0]); out.append(tube(c, .006, 6)[0])
         return out
