@@ -7,7 +7,7 @@
   "story": "You are <b>Sanga</b>, Rana of Mewar. You lost an eye long ago, in a quarrel with your own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, has heard that you are taking land on his border, and he comes himself with his army. His nobles are Afghans and good riders. So are your Rajputs. There is no wall here and no river to hide behind. Meet him in the open field, and stay in the saddle, whatever happens to you.",
   "hint": "Break the Sultan’s horsemen in the open field and keep Sanga alive.",
   "goals": [
-   "Drive Ibrahim Lodi from the field",
+   "Drive Ibrahim Lodi from the battlefield",
    "Sanga must live"
   ],
   "messages": [
@@ -46,7 +46,7 @@
    "Sanga must live"
   ],
   "messages": [
-   "Three camps, three drums. Nobody is keeping the same time.",
+   "Three camps, three drums. Each one beats as it likes.",
    "The first camp is under attack. The second is still talking about it.",
    "A rider goes from camp to camp. He gets a different answer everywhere.",
    "Now the second drum has woken up. Be quick!",
@@ -83,7 +83,7 @@
    "They have only just arrived. Their horses are still wet.",
    "The general from Gujarat wants to wait. The Sultan does not.",
    "There is Mahmud, in the very front of his line!",
-   "His guard is down to ten riders. Hold back your lances.",
+   "Only ten riders are left to guard him. Hold back your lances.",
    "He is wounded and still fighting. Nobody is to strike him down.",
    "Bring the Rana to him. A king should yield to a king."
   ],
@@ -110,19 +110,19 @@
   "title": "Bayana",
   "when": "Bayana, south-west of Agra, February 1527",
   "story": "Babur, the ruler of Kabul, has beaten the Sultan of Delhi at Panipat. Many thought that he would take the treasure and go home. He is staying. Now the fight for Hindustan is between him and you, <b>Sanga</b>. Hasan Khan of Mewat has joined you, and so has Prince Mahmud Lodi, the dead Sultan’s brother. So Afghans and Rajputs share one camp. Babur’s men sit in the fort of Bayana, and riders are on the way to help them. Keep the riders away from the walls.",
-  "hint": "Watch the four roads for dust, and beat the riders before they reach the garrison.",
+  "hint": "Watch the four roads for dust, and beat the riders before they reach the soldiers in the fort.",
   "goals": [
    "Do not let the riders reach the fort",
-   "Beat the garrison when it comes out",
+   "Beat the soldiers of the fort when they come out",
    "Sanga must live"
   ],
   "messages": [
    "The fort is surrounded. No message gets in or out.",
    "Dust on the northern road! Riders, or only the wind?",
-   "The gate opens. The garrison is coming out, and much too far.",
+   "The gate opens. The soldiers of the fort are coming out, and much too far.",
    "Drive them back before their friends arrive!",
    "More dust, on the Agra road. This time it is many horses.",
-   "Their standard is taken. They are riding back to Babur."
+   "Their banner is taken. They are riding back to Babur."
   ],
   "won": "No help has reached Bayana, and the garrison has had enough. In Babur’s camp they now speak of your horsemen in low voices.",
   "lost": "The riders and the garrison have met under the walls. Now Babur has an open door to the west.",
@@ -150,13 +150,13 @@
   "hint": "Stay away from the front of the wagons, break one wing and take the guns from behind.",
   "goals": [
    "Break one of Babur’s wings",
-   "Take the guns, or make Babur leave the field",
+   "Take the guns, or make Babur leave the battlefield",
    "Sanga must live"
   ],
   "messages": [
    "Chains between the carts. No horse will get through there.",
    "The first charge has shaken his right wing!",
-   "Riders on your flank. They want to get behind you.",
+   "Riders at your side. They want to get behind you.",
    "Silhadi’s men on the right are hesitating. Nobody knows why.",
    "The Rana is hit! A noble takes his place under the royal umbrella.",
    "The carts are moving forward, and the guns with them.",

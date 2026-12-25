@@ -54,7 +54,7 @@
    "They are forming up. The surprise is over.",
    "These men have laid down their arms. Let them pass.",
    "The elephants are ours. Lead them gently.",
-   "Their line is broken. Offer them quarter."
+   "Their line is broken. Offer them their lives."
   ],
   "won": "The army of Bijapur is broken, and the valley is yours. Feed the prisoners and send them home.",
   "lost": "The hills are lost for today. Afzal Khan is dead, but his army still stands.",
@@ -113,7 +113,7 @@
   "title": "Out of Panhala",
   "when": "Panhala, a night in the summer of 1660",
   "story": "For months <b>Siddi Jauhar</b> has sat around Panhala, and he keeps good watch. He has bought grenades from the English at Rajapur, and some of their gunners have come too. Your captain Netaji strikes at his camp by night and cannot break the ring. Tonight it rains so hard that a sentry cannot see his own spear. Two litters stand ready at the gate. One will carry you, Shivaji. In the other sits Shiva Kashid, a barber who looks like you. Reach the road to Vishalgad before morning.",
-  "hint": "Send out both litters, keep away from the lights, and let the riders follow the wrong one.",
+  "hint": "Send out both carried chairs, keep away from the lights, and let the riders follow the wrong one.",
   "goals": [
    "Bring Shivaji to the road in the west",
    "Do not let him be caught"
@@ -122,7 +122,7 @@
    "The gate is open. Not a word now.",
    "Rain. Their lamps are going out one by one.",
    "A patrol ahead. Stand still until it has passed.",
-   "They have seen a litter! Which one?",
+   "They have seen a carried chair! Which one?",
    "The riders follow Shiva Kashid. Go!",
    "They know now that it was not the king. Hurry.",
    "The road to Vishalgad. Baji Prabhu is waiting there."
@@ -230,7 +230,7 @@
   "hint": "Close both ends of the path and take the water, for this army must lose its courage and not its life.",
   "goals": [
    "Make Kartalab Khan ask for terms",
-   "Do not let the column out at the far end",
+   "Do not let their army out at the far end",
    "Keep Shivaji alive"
   ],
   "messages": [
@@ -304,10 +304,10 @@
   "title": "Purandar Again",
   "when": "Purandar, 30 March to 12 June 1665",
   "story": "This is the hill where a few stones were once enough. Now <b>Jai Singh</b> of Amber has come, a Rajput prince and the most careful general of the empire. Beside him is Dilir Khan with his Afghans and heavy guns. They want the small fort Vajragad first. From there they can reach the great one. You are Murar Baji, and the garrison is yours. The families of Shivaji’s officers shelter behind you. Your king is sending letters to Jai Singh. Every day you hold makes his words weigh more.",
-  "hint": "Hold Vajragad as long as you can, and keep your one great sortie for the worst hour.",
+  "hint": "Hold Vajragad as long as you can, and keep your one great attack for the worst hour.",
   "goals": [
    "Keep the upper fort for fifteen minutes",
-   "Choose the hour for Murar Baji’s sortie"
+   "Choose the hour for Murar Baji’s attack"
   ],
   "messages": [
    "They are dragging a great gun up the hill opposite Vajragad.",
@@ -416,17 +416,17 @@
   "title": "Salher",
   "when": "Fort Salher in Baglan, about 1 February 1672",
   "story": "Salher is the highest hill fort you hold, and a large army of the emperor lies around it. Food is running short inside. Your king has written to two men. You are both of them. <b>Prataprao Gujar</b> brings the horse, and <b>Moropant Pingle</b>, who is the king’s first minister as well as a soldier, brings the foot. Neither is strong enough alone. Ikhlas Khan’s riders are brave and quick to give chase. Let Prataprao turn away. Then come together at the camp, both at the same moment.",
-  "hint": "Draw the enemy’s horse away with Prataprao, then strike the camp with both armies at once.",
+  "hint": "Let Prataprao draw the enemy riders away, then strike the camp with both armies at once.",
   "goals": [
    "Take the siege camp below Salher",
    "The fort must not fall",
    "Keep Moropant and Prataprao alive"
   ],
   "messages": [
-   "From the wall: smoke in the west. Our horse is coming!",
+   "From the wall: smoke in the west. Our riders are coming!",
    "Prataprao, ride up, strike, and turn away.",
    "They are following. Let them come far.",
-   "Moropant’s foot is in the trees. The camp is almost empty.",
+   "Moropant’s foot soldiers are in the trees. The camp is almost empty.",
    "Now, both together!",
    "Suryaji Kakde has fallen. The guns on the camels are still firing.",
    "Ikhlas Khan is taken. Treat him with respect."
@@ -457,7 +457,7 @@
   "hint": "Spread your trumpeters around the fort, then sound them where the guards are thickest.",
   "goals": [
    "Climb into Panhala unseen",
-   "Drive out the garrison or defeat its commander",
+   "Drive out the soldiers of the fort or defeat their commander",
    "Keep Kondaji alive"
   ],
   "messages": [
@@ -609,7 +609,7 @@
    "The big ship is the Revenge. Stay in shallow water.",
    "Sixty boats from the shore! Daulat Khan is coming!",
    "New sails in the north. That is the Siddi’s fleet.",
-   "One more course of stone, and it will stand."
+   "One more row of stones, and it will stand."
   ],
   "won": "The wall is closed, and the ships turn away. The rock belongs to those who built on it.",
   "lost": "No boat has come for days, and the wall has a hole that nobody can fill. The island is lost.",

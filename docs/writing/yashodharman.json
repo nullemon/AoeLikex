@@ -1,0 +1,76 @@
+[
+ {
+  "id": "risthal",
+  "nr": 1,
+  "title": "The Elephants of Toramana",
+  "when": "Malwa, about 515",
+  "story": "You are <b>Prakashadharma</b>, king of a small land around Dashapura in Malwa. Nobody expects much from you. Toramana, king of the Hunas, has beaten far greater rulers, and half of the north obeys him. Now he is coming to you. He has learnt to love what Indian kings love: at the head of his army walk war elephants, with gold on their foreheads. You have looked at them for a long time. An elephant does not ask who its king is. It listens to the man on its neck.",
+  "hint": "Drive the riders away from the elephants first, then surround the elephants and lead them home alive.",
+  "goals": [
+   "Capture four of Toramana’s elephants alive",
+   "Drive Toramana from the battlefield",
+   "Keep Prakashadharma alive"
+  ],
+  "messages": [
+   "There they are. Count the elephants, not the riders.",
+   "Their riders are fast. Stay among the trees!",
+   "The riders have gone too far ahead. The elephants are alone.",
+   "No arrows at the elephants! Surround them.",
+   "The first driver climbs down. He is shaking. Give him water.",
+   "Four elephants. They are eating our sugar cane.",
+   "Toramana is leaving. He looks back once."
+  ],
+  "won": "Toramana is gone, and his elephants are standing in your river and splashing. Now everybody knows where Malwa is.",
+  "lost": "Toramana has kept his elephants, and you have lost your army. Get the riders away first, and be patient.",
+  "truth": "<b>What happened about 515:</b> for a long time nobody knew. In 1983 a stone was found at Risthal, near Mandsaur. It says that King Prakashadharma beat Toramana and made his title of a great king an empty word. It also speaks of captured elephants, from whose tusks he had seats made as gifts. We tell that here, and leave it out of the game. Toramana was no mere robber: coins and other stones show him as a king with governors and scribes. Until that stone was found, the man who beat him was only a name.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Battle_of_Sondani",
+   "https://en.wikipedia.org/wiki/Toramana"
+  ],
+  "unsure": [
+   "The year: the stone is dated 515; the battle was then or shortly before.",
+   "What the stone says about the elephants and their ivory is told from memory, not from the page that we read.",
+   "Where they fought.",
+   "Some historians think that Toramana served Malwa as a lesser king after his defeat.",
+   "That Toramana’s army was led by elephants, and everything about the course of the battle, is invented for the game.",
+   "Whether Prakashadharma was the father of Yashodharman: many think so, no stone says it plainly."
+  ]
+ },
+ {
+  "id": "sondani",
+  "nr": 2,
+  "title": "Three Friends and One Enemy",
+  "when": "Malwa, about 528",
+  "story": "Toramana’s son Mihirakula has come back with more riders than his father ever had. Alone you cannot stop him. You are <b>Yashodharman</b> of Malwa, and you have written to three neighbours. All three have come, and each of them wants something. One wants his villages guarded. One wants the place of honour on the right. The third wants to go home before the rains. If you forget one of them, he will leave in the middle of the battle. Remember all three, and then look to the enemy.",
+  "hint": "Give each ally what he asked for before the battle, and keep Mihirakula busy until all three attack together.",
+  "goals": [
+   "Keep three allies on your side",
+   "Drive Mihirakula from Malwa",
+   "Keep Yashodharman alive"
+  ],
+  "messages": [
+   "Three camps beside ours, with three different flags.",
+   "The first ally asks: who is guarding my villages?",
+   "The second is standing on the left. He is looking at you angrily.",
+   "Clouds in the west. The third ally is packing already. Hurry!",
+   "Mihirakula’s riders are coming. Hold the line!",
+   "All three are ready. Now, together!",
+   "Mihirakula is bowing his head. Let him go."
+  ],
+  "won": "Mihirakula has bowed before you. By evening your three friends are already arguing about who did the most.",
+  "lost": "An ally has gone home, and through the gap came the riders. Ask each of them what he wants, and do not forget it.",
+  "truth": "<b>What happened about 528:</b> two tall stone pillars at Sondani, near Mandsaur, say that Mihirakula had to bow his head before Yashodharman. They say much more: that he ruled from the Himalaya to the sea. That is surely too much. After some ten years nothing more is heard of his empire. The Chinese traveller Xuanzang, a hundred years later, gives the victory to another king, Baladitya, whose mother asked him to spare the prisoner. Mihirakula went to Kashmir and ruled there. Books call him cruel. They were all written by people who had suffered from him, or who had heard of it.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Battle_of_Sondani",
+   "https://en.wikipedia.org/wiki/Yashodharman"
+  ],
+  "unsure": [
+   "The year: 528 is the usual guess. The pillars bear no date.",
+   "Whether there was an alliance at all, and whether the Gupta king Narasimhagupta (perhaps Baladitya) took part.",
+   "The three allies and their wishes are invented for the game.",
+   "Whether the battle was at Sondani; only the pillars stand there.",
+   "How large Yashodharman’s empire was, and how it ended.",
+   "What Mihirakula’s own people thought of him we do not know."
+  ]
+ }
+]
