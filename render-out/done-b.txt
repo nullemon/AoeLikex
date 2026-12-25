@@ -562,3 +562,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amb
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_story_1
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:5
+mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:7
