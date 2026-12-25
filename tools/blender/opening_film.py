@@ -685,12 +685,12 @@ def by_hand(t, k, size):
     g = np.random.RandomState(k); return size * sum(V3(*g.normal(size=3)) * math.sin(2 * math.pi * f * t + p) / (1 + f) for f, p in zip((.21, .37, .62, .95, 1.6), g.uniform(0, 6.28, 5)))
 
 
-def country(LA, sun, C0, clear=15., seed=31, palms=14):
+def country(LA, sun, C0, clear=15., seed=31, palms=14, wide=0.):      # wide: metres to both sides that are planted as well, for an eye that travels far
     """Trees, bushes, three ranges of hills with the fort, and the air: the same place in every shot of the march."""
     G_ = LA.Grove(); g = np.random.RandomState(seed); seen = []
     def spread(kind, n, y0, y1, a, b_, pw=1.3):
-        for _ in range(n):
-            y = y0 + (y1 - y0) * g.rand() ** pw; x = C0[0] - .32 * (y - C0[1]) + g.uniform(-.44, .44) * (y - C0[1])
+        for _ in range(round(n * (1 + wide / 16))):
+            y = y0 + (y1 - y0) * g.rand() ** pw; x = C0[0] - .32 * (y - C0[1]) + g.uniform(-.44, .44) * (y - C0[1]) + (g.uniform(-wide, wide) if wide else 0)
             if any(math.hypot(x - q, y - k) < 3.2 for q, k in seen) or 19.5 < y < 27.5 or 28 < y < 31 or 34.5 < y < 47: continue
             if kind != 'bush': seen.append((x, y))
             G_.put(kind, x, y, g.uniform(a, b_), g.uniform(0, 6.28), g.randint(9), None if y < 300 else -1)
@@ -699,14 +699,14 @@ def country(LA, sun, C0, clear=15., seed=31, palms=14):
 HORSES = [(2, 0., 0., 0., None), (0, -2.7, 2.1, .13, None), (4, 2.5, 3.9, .31, None), (1, -5.6, 4.6, .22, 1), (3, 5.4, 6.2, .05, 0), (5, -1.0, 7.6, .40, None), (6, -8.4, 3.0, .27, None), (7, 3.4, 9.4, .17, 3)]      # coat, x, y, time of the first hoof, flag
 # no two gallop alike. Per rider: time of one stride (s), speed (m/s; the camera keeps the first one's), where in the stride he is at the start, the leading foreleg, the horse's own way, the man's own way.
 # The starts were searched so that horses which are seen beside each other hardly ever put the same foot down together.
-GAITS = [(.500, 4.60, .00, 'R', dict(), dict(fore=-.14, side=.06)),
-         (.466, 4.56, .05, 'L', dict(nod=1.35, high=-4, late=.05, rock=1.15, side=1.5, rise=1.1), dict(lean=7, twist=-9, rise=1.4, late=.06, fore=.36, side=.05)),
-         (.474, 4.74, .30, 'L', dict(nod=.70, high=6, late=-.04, rock=.85, side=.8, rise=.85), dict(lean=-7, twist=6, rise=.8, late=-.04, fore=-.18, side=.10)),
-         (.481, 4.66, .54, 'R', dict(nod=1.15, high=2, late=.03, side=1.3), dict(lean=3, twist=10, rise=1.1, fore=.35, side=.12)),
-         (.531, 4.50, .92, 'R', dict(nod=1.30, high=-6, rock=1.12, rise=1.12), dict(lean=10, twist=-5, rise=1.5, late=.08, fore=-.25, side=.04)),
-         (.522, 4.50, .63, 'L', dict(nod=.80, high=4, late=.06, rise=1.1), dict(lean=-4, twist=-12, late=.03, fore=.12, side=.22)),
-         (.489, 4.73, .76, 'R', dict(nod=1.05, high=8, rock=.9, rise=.8), dict(lean=5, twist=4, rise=.7, late=-.06, fore=.30, side=.02)),
-         (.512, 4.64, .31, 'L', dict(nod=1.2, high=-2, late=-.05, side=1.4), dict(lean=-2, twist=8, rise=1.2, late=.05, fore=-.20, side=.15))]
+GAITS = [(.500, 8.00, .00, 'R', dict(), dict(fore=-.14, side=.13)),
+         (.466, 7.96, .05, 'L', dict(nod=1.35, high=-4, late=.05, rock=1.15, side=1.5, rise=1.1), dict(lean=7, twist=-9, rise=1.4, late=.06, fore=.36, side=.20)),
+         (.474, 8.14, .30, 'L', dict(nod=.70, high=6, late=-.04, rock=.85, side=.8, rise=.85), dict(lean=-7, twist=6, rise=.8, late=-.04, fore=-.18, side=.10)),
+         (.481, 8.06, .54, 'R', dict(nod=1.15, high=2, late=.03, side=1.3), dict(lean=3, twist=10, rise=1.1, fore=.35, side=.12)),
+         (.531, 7.90, .92, 'R', dict(nod=1.30, high=-6, rock=1.12, rise=1.12), dict(lean=10, twist=-5, rise=1.5, late=.08, fore=-.25, side=.04)),
+         (.522, 7.90, .63, 'L', dict(nod=.80, high=4, late=.06, rise=1.1), dict(lean=-4, twist=-12, late=.03, fore=.12, side=.22)),
+         (.489, 8.13, .76, 'R', dict(nod=1.05, high=8, rock=.9, rise=.8), dict(lean=5, twist=4, rise=.7, late=-.06, fore=.30, side=.21)),
+         (.512, 8.04, .31, 'L', dict(nod=1.2, high=-2, late=-.05, side=1.4), dict(lean=-2, twist=8, rise=1.2, late=.05, fore=-.20, side=.15))]
 def gait_of(i):
     """The pace of one horse without its body, for the dust, the sound and the tests."""
     import opening_horse as HO
@@ -719,30 +719,30 @@ def riders(kept=None, n=96):
     return L
 def rider_flags():
     import opening_land as LA
-    return {i: Flag(foot=(0, 0, 0), top=LA.FLAGS[f][0] - .38, long=LA.FLAGS[f][1], high=LA.FLAGS[f][2], end=.45, cut=.2, wind=OC.Wind((-6.2, .9, 0), .34, 50 + i), seed=50 + i, nu=33, nv=21, live=1.2) for i, (_, _, _, _, f) in enumerate(HORSES) if f is not None}
+    return {i: Flag(foot=(0, 0, 0), top=LA.FLAGS[f][0] - .38, long=LA.FLAGS[f][1], high=LA.FLAGS[f][2], end=.45, cut=.2, wind=OC.Wind((-9.4, .9, 0), .30, 50 + i), seed=50 + i, nu=33, nv=21, live=1.2) for i, (_, _, _, _, f) in enumerate(HORSES) if f is not None}
 
 
 def rider_uv(): return next(iter(rider_flags().values())).uv
 
 
 def draw_horses(frames):
-    """Riders at a canter, the camera rides beside them."""
+    """Riders at a full gallop, the camera rides beside them."""
     import bpy, time, tempfile, opening_army as OA, opening_land as LA
     tmp = tempfile.mkdtemp(); sun = (64., 10.); K = unpack('horses'); s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, 10, True, 1.6; s.render.motion_blur_shutter = .32; cam.data.lens = 58; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; M = LA.stuffs(); R_ = riders(K); T = [LA.Troupe(r, M, 'rider') for r in R_]; v = R_[0].gait.v; fl = []
     for i, (_, _, _, _, f) in enumerate(HORSES):
         if f is not None: q = K['flag%d' % i].astype(float); fl.append((R_[i], Mover(flat_mesh('riderflag', q[0], OC.grid_faces(33, 21), LA.flag_plain('riderflag%d' % i, LA.FLAGS[f][3], '#b98a3a'), dict(at=np.c_[rider_uv(), 0 * rider_uv()[:, :1]]))), q))
-    ground(-14, 34, -10, 14, .06); g = np.random.RandomState(6); spots = []
-    while len(spots) < 3600:
-        x, y = g.uniform(-12, 34), g.uniform(-7.5, 15)
+    ground(-14, 48, -10, 14, .06); g = np.random.RandomState(6); spots = []
+    while len(spots) < 4700:
+        x, y = g.uniform(-12, 48), g.uniform(-7.5, 15)
         if speck(np.array([[x, y, 3.]]), .55)[0] > .42 + .3 * math.exp(-(y / 1.6) ** 2) and g.rand() < .8: spots.append((x, y, .8 if y < 0 or y > 10 else .55))
-    gr = Grass(spots, WIND, tall=.30); stones(1100, -12, 32, -7, 11); P = []
+    gr = Grass(spots, WIND, tall=.30); stones(1430, -12, 46, -7, 11); P = []
     for r in R_:
         for leg, u in r.gait.land.items():
             for m in range(-8, 10):
                 t = r.gait.t0 + (m + u) * r.gait.T
                 if -3 < t < 5: a = r.gait.foot(leg, t + .03)[0]; P.append((t, a[0], a[1], .42, .8)); P.append((t + .15, a[0] - .1, a[1], .30, -1.4))
-    du = Dust(P, WIND, ((-26, -2.5, -.2), (30, 14, 4.)), cell=.16, seed=8, grains=230, dens=.55, grow=1.5, tint='#cfbda2'); country(LA, sun, np.array((6., -9.5)), clear=12., palms=3); d = os.path.join(OUT, 'horses'); os.makedirs(d, exist_ok=True)
-    def eye(t): x = v * t; return look(V3(3.9 + .93 * x, -8.6 + .10 * t, .92) + by_hand(t * 1.6, 13, .05), V3(.10 + .985 * x, 0, 1.50) + by_hand(t * 1.6, 14, .09))
+    du = Dust(P, WIND, ((-38, -2.5, -.2), (44, 14, 4.)), cell=.16, seed=8, grains=330, dens=.70, grow=1.5, tint='#cfbda2'); country(LA, sun, np.array((13., -9.5)), clear=12., palms=3, wide=9.); d = os.path.join(OUT, 'horses'); os.makedirs(d, exist_ok=True)
+    def eye(t): x = v * t; return look(V3(3.9 + x - .322 * t, -8.6 + .10 * t, .92) + by_hand(t * 1.6, 13, .05), V3(.10 + x - .069 * t, 0, 1.50) + by_hand(t * 1.6, 14, .09))
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
