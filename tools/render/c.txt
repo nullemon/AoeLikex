@@ -145,16 +145,20 @@ python3 tools/blender/pixel_art.py render-out/r warelephant:5
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb30 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 30-35
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:1
 python3 tools/blender/pixel_art.py render-out/r rajput:0
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust20 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 20-29
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:3
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 32 47
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 80 95
 python3 tools/blender/pixel_art.py render-out/r rajput:3
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust50 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 50-59
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:6
 python3 tools/blender/pixel_art.py render-out/r rajput:6
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:0
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust80 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 80-89
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb54 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 54-59
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:0
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust110 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 110-119
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=1280 H=720 SAMPLES=20 THREADS=2 LOD=.8 MOVE=8:32-47/96 BOX=.13,.42,.28,.58 python3 tools/blender/pavilion.py render-out/startdraft move:land,city,road
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:3
 mkdir -p render-out/story2/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story2 box left

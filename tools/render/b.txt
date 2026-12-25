@@ -164,14 +164,19 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 python3 tools/blender/pixel_art.py render-out/r warelephant:4
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=720 H=1280 SAMPLES=32 THREADS=2 ALPHA=1 python3 tools/blender/pavilion.py render-out/startdraft near_tall:frame,cloth,lamp,table
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die hind:0
+mkdir -p render-out/introfilm12 && CAST=/tmp/introwall1 K=5 W=2560 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm12 titlewall 1
 REDO=4 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb24 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 24-29
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust10 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 10-19
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:7
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:7
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust40 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 40-49
 python3 tools/blender/pixel_art.py render-out/r warelephant:7
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 langur:5
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust70 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 70-79
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:2
 python3 tools/blender/pixel_art.py render-out/r rajput:2
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust100 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 100-109
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:7
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb48 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 48-53
