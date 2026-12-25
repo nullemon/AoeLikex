@@ -256,11 +256,11 @@ def cattle_moves(name):
 
 # ------------------------------------------------------------------ goats and sheep: the deer's joints, shorter and quicker steps, the head lower
 def small_moves(kind):
-    sheep = kind[:2] == 'sh'; low = 7 if sheep else 4; still = lambda p: dict(p, neck=p['neck'] - low - 2, z=p['z']); down = dict(z=-.085, pitch=-9, chest=-8)
+    sheep = kind[:2] == 'sh'; low = 7 if sheep else 4; still = lambda p: dict(p, neck=p['neck'] - low - 2, z=p['z']); down = dict(z=-.105, pitch=-11, chest=-9, arch=-11)
     stand = [still(p) for p in STAND]
     if not sheep: stand = [dict(p, tail=p['tail'] + 58) for p in stand]
     else: stand = [dict(p, tail=min(p['tail'], 8)) for p in stand]
-    graze = [dict(p, **down, tail=(p['tail'] if sheep else p['tail'] + 50)) for p in GRAZE[:5]]; graze += [blend(stand[0], graze[0], .30), blend(stand[0], graze[0], .68)]
+    graze = [dict(p, **down, neck=p['neck'] + 15, head=p['head'] - 4, tail=(p['tail'] if sheep else p['tail'] + 50)) for p in GRAZE[:5]]; graze += [blend(stand[0], graze[0], .30), blend(stand[0], graze[0], .68)]
     def walk(t): b = walk_body(t, neck=-3 - low, nod=.9); return dict(b, tail=2 if sheep else 58, ears=(4 + 7 * c_(t, .2, 2), 4 + 7 * c_(t, .25, 2)))
     def run(t): b = run_body(t); return dict(b, z=b['z'] + .012 * c_(t, .325, 2), neck=b['neck'] + 12, tail=30 + 10 * c_(t, .1, 2) if sheep else 104, ears=(18 + 22 * c_(t, .2), 18 + 22 * c_(t, .2)))
     M = dict(stand=stand, graze=graze); W_ = Gait(.94, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .050, 'R': .045}, 12); R_ = Gait(2.25, RUN_LAND, {'F': .24, 'R': .25}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, 12)
