@@ -125,3 +125,4 @@ python3 tools/blender/rise.py render-out/rise3b gate_y_a3
 python3 tools/blender/rise.py render-out/rise3b elephantpen_a3
 python3 tools/blender/rise.py render-out/rise3b gate_x
 python3 tools/blender/rise.py render-out/rise3b gate_y
+SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve lintel,lintels,lintelp,lintelps
