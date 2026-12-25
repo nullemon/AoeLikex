@@ -25,8 +25,8 @@ North is at the upper right, so that the tile grid runs with the compass: smalle
 | RajaAli | 19.0518, 76.4861 | 25, 34 | one wing with the men of Khandesh, guessed |
 | Shahrukh | 19.0669, 76.5031 | 43, 17 | the other wing, guessed |
 | Suhail | 19.0464, 76.5059 | 46, 40 | Bijapur, middle (Ferishta II) |
-| Nizamshahi | 19.0375, 76.4974 | 37, 50 | Ahmadnagar; see "differ" |
-| Qutbshahi | 19.0553, 76.5172 | 58, 30 | Golconda; see "differ" |
+| Nizamshahi | 19.0553, 76.5172 | 58, 30 | Ahmadnagar, right wing (Ferishta II) |
+| Qutbshahi | 19.0375, 76.4974 | 37, 50 | Golconda, left wing (Ferishta II) |
 | Guns | 19.0491, 76.5031 | 43, 37 | before the middle |
 | Baggage | 19.0625, 76.4861 | 25, 22 | Rahim's baggage, guessed |
 | CampSouth | 19.0322, 76.5153 | 56, 56 | camp of the three kingdoms, guessed |
@@ -51,7 +51,7 @@ All fords, all lines and camps, the direction of the attack. That Vani and Lasin
 
 ## Where sources differ
 - **Date:** 8 and 9 February 1597 (Abul Fazl); 26 January (Ferishta III); 27 December 1596 (Ferishta II).
-- **Who stood where:** Ferishta II: Ahmadnagar right, Golconda left, Bijapur in the middle. Abul Fazl: Ahmadnagar in the middle, Bijapur on the right. We take Ferishta: Suhail Khan's guns must stand in the middle. If the army looks north-west, its right is Golconda's place on our map; **so the marks Nizamshahi and Qutbshahi may be changed over by the mission** if it wants to follow Ferishta to the letter.
+- **Who stood where:** Ferishta II: Ahmadnagar right, Golconda left, Bijapur in the middle. Abul Fazl: Ahmadnagar in the middle, Bijapur on the right. We take Ferishta: Suhail Khan’s guns must stand in the middle. The army looks to the north-west, to the river.
 - **Raja Jagannath** fell (Ferishta), lived (Abul Fazl).
 - **Numbers:** see `docs/writing/chandbibi.json`, "unsure".
 

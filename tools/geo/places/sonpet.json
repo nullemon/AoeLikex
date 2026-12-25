@@ -49,8 +49,8 @@
   "RajaAli": "25, 34",
   "Shahrukh": "43, 17",
   "Suhail": "46, 40",
-  "Nizamshahi": "37, 50",
-  "Qutbshahi": "58, 30",
+  "Qutbshahi": "37, 50",
+  "Nizamshahi": "58, 30",
   "Guns": "43, 37",
   "CampSouth": "56, 56",
   "CampNorth": "11, 6",
@@ -183,7 +183,7 @@
    "line": [
     "Sonpet",
     "CampSouth",
-    "Qutbshahi",
+    "Nizamshahi",
     "Lasina",
     "FordLasina"
    ],
