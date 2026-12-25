@@ -22,9 +22,9 @@ export const umberkhind = {
   places: { BLOCK, SPRING, TAIL, inside, stand: (k) => [along(BAR + 2), SPRING, TAIL, along(BAR + 9)][k] }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: gorge.with({ woods: 'hills', starts: [M.Mouth, M.Foot], soil: [1.05, 0.9, 0.78], keep: () => true }),
-  story: 'Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it. You have seen it. <b>Kartalab Khan</b> leads it. With him rides <b>Rai Bagan</b>, the Royal Tigress, a widow who commands her family’s troops and who has warned him about these woods. They are many times more than you. But the gorge is narrow, the stream is dry, and there is only one pool. You are <b>Shivaji</b>. You need not kill this army. You only have to make it understand where it is.',
-  hint: 'Let the whole column walk into the gorge before you give the sign. Then hold three places: the barrier, the pool, and the way back.',
-  truth: '<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On the advice of Rai Bagan, it is told, he asked for terms, and Shivaji let the army go and kept its goods. Most accounts name 2 or 3 February 1661, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later. The story rests above all on a poem written at Shivaji’s own court. The numbers differ widely: about 20,000 against a thousand or fewer is what the winning side and later writers say. The historian Jadunath Sarkar’s great book does not mention the battle. How many died, nobody knows. Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her. That she and Kartalab Khan spoke of a lion’s forest is in the poem. The barrier, the one pool and the drums are ours.',
+  story: 'Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it. You have seen it. <b>Kartalab Khan</b> leads it. With him rides <b>Rai Bagan</b>, the Royal Tigress, a widow who commands her family’s troops and who has warned him about these woods. They are many times more than you. But the gorge is narrow, the stream is dry, and there is only one pool. You are <b>Shivaji Maharaj</b>. You need not kill this army. You only have to make it understand where it is.',
+  hint: 'Wait until the whole army is in the gorge. Then hold three places: the barrier, the pool and the way back.',
+  truth: '<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On the advice of Rai Bagan, it is told, he asked for terms, and Chhatrapati Shivaji Maharaj let the army go and kept its goods. Most accounts name 2 or 3 February 1661, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later. The story rests above all on a poem written at Shivaji Maharaj’s own court. The numbers differ widely: about 20,000 against a thousand or fewer is what the winning side and later writers say. The historian Jadunath Sarkar’s great book does not mention the battle. How many died, nobody knows. Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her. That she and Kartalab Khan spoke of a lion’s forest is in the poem. The barrier, the one pool and the drums are ours.',
 
   setup(g) {
     begin(g, { s: FOOT + 1, sign: 0, heart: 100, held: [0, 0, 0], out: 0, said: 0, truce: 0, n: 0, dead: 0, carts: 0, push: 0, thirst: 0 }); g.players[0].age = 3; know(g, (x, y) => gorge.open(x, y) / 2);
@@ -42,29 +42,29 @@ export const umberkhind = {
   },
 
   judge(g) {
-    const T = g.task, S = hero(g, 'shivaji', 'Shivaji'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 70; mend(g);
+    const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 70; mend(g);
     const lady = mine(g, 1, 'raibagan')[0], train = mine(g, 1).filter((u) => u.type === 'supplycart' || u.type === 'carter');
     if (!S) { T.end = 'fallen'; g.over = 'defeat'; return; }
-    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'There they come. Move your bands along the edge of the forest, and let them pass. When the last of them is in the gorge, let the drums speak.'); }
+    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'There they come. Hide at the edge of the forest and let them pass. When all are in the gorge, beat the drums.'); }
 
     if (!T.sign) {
       T.s += PACE * dt; for (const u of us) still(u);
       for (const u of [...foes, ...train, ...(lady ? [lady] : [])]) { const p = along(Math.max(1, T.s - u.part * GAP - (u.lag || 0)), (u.id % 3) - 1); u.scanT = 3; if (far(u, p) > 1.8 && (!u.order || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 1.5)) g.cmdMove([u], p.x, p.y, false); }
       const close = us.filter((u) => foes.some((v) => far(u, v) < 2.3)).length; if (close > 1) T.near = (T.near || 0) + dt; // they are almost standing on you
-      if (T.near > 2 || T.s > BAR - 4 || us.some((u) => u.lastHit) || foes.some((u) => u.lastHit)) umberkhind.start(g, T.s > BAR - 4 ? 'The head of the column stands before the barrier. Now they know. Drums!' : 'They have seen your men between the trees. Drums, now!');
+      if (T.near > 2 || T.s > BAR - 4 || us.some((u) => u.lastHit) || foes.some((u) => u.lastHit)) umberkhind.start(g, T.s > BAR - 4 ? 'The head of their army stands before the barrier. Now they know. Drums!' : 'They have seen your men between the trees. Drums, now!');
       return;
     }
 
     if (T.truce) { // everybody waits for one word
       for (const u of [...us, ...foes]) { u.scanT = 3; u.cooldown = Math.max(u.cooldown, 1); still(u); if (u.order.t === 'attack') u.order = null; }
       if (lady && far(lady, S) > 3) go(g, [lady], S);
-      if (g.time > T.truce + 40) { T.truce = 0; T.heart = 35; T.refused = (T.refused || 0) + 1; say(g, 'No answer. Rai Bagan rides back, and they take up their weapons again. Men who have nothing left to hope for fight hard.', true); }
+      if (g.time > T.truce + 40) { T.truce = 0; T.heart = 35; T.refused = (T.refused || 0) + 1; say(g, 'You gave no answer. Rai Bagan rides back. Now they have no hope left, and they will fight harder.', true); }
       return;
     }
 
     // the three places: whoever has them holds the gorge
     const mines = [BLOCK, SPRING, TAIL].map((p, k) => { const own = near(g, 0, p, k ? 6 : 8).length, other = near(g, 1, p, k ? 4 : 0.1).length; return own >= HELD && own > other ? 1 : 0; });
-    mines.forEach((v, k) => { if (v !== T.held[k]) { T.held[k] = v; ping(g, [BLOCK, SPRING, TAIL][k]); say(g, v ? ['The barrier is held.', 'The pool is yours. They will have to fight for every sip.', 'The way back is shut. Now they are in the bag.'][k] : ['Too few men at the barrier!', 'They are at the pool, and drinking!', 'The way back is open again!'][k], !v); } });
+    mines.forEach((v, k) => { if (v !== T.held[k]) { T.held[k] = v; ping(g, [BLOCK, SPRING, TAIL][k]); say(g, v ? ['The barrier is held.', 'The pool is yours. They will have to fight for every sip.', 'The way back is shut. Now they are in the trap.'][k] : ['Too few men at the barrier!', 'They are at the pool, and drinking!', 'The way back is open again!'][k], !v); } });
     const parts = [0, 1, 2, 3, 4].filter((k) => foes.some((u) => u.part === k && g.time - (u.lastHit || -99) < 5)).length, sum = mines[0] + mines[1] + mines[2];
     T.thirst = mines[1] ? Math.min(60, T.thirst + dt) : Math.max(0, T.thirst - dt * 2);
     let drain = [0, 0.16, 0.42, 0.72][sum] + (parts > 2 ? 0.14 : 0) + (T.thirst > 40 ? 0.2 : 0); drain *= 0.3 + 0.14 * T.inn; if (!sum) drain = -0.35; // whoever is still up on the path knows that help is near
@@ -72,8 +72,8 @@ export const umberkhind = {
     for (const c of train) if (c.type === 'supplycart' && !c.taken && us.some((u) => far(u, c) < 2.2) && !foes.some((u) => far(u, c) < 4)) { c.taken = 1; T.carts++; drain += 3; ping(g, c); if (T.carts < 2) say(g, 'A cart is yours. The drivers run into the forest, and nobody runs after them.'); for (const d of train) if (d.type === 'carter' && far(d, c) < 5 && !d.off) { d.off = 1; break; } }
     for (const d of train) { if (d.off) { const p = along(FOOT - 6); if (far(d, p) < 3) leave(g, d); else go(g, [d], p); } else still(d); }
     T.heart = Math.max(0, Math.min(100, T.heart - drain * (drain > 0 ? HARD[g.difficulty] || 1 : 1)));
-    if (T.heart < 50 && !T.word) { T.word = 1; if (lady) ping(g, lady); say(g, 'Rai Bagan to Kartalab Khan: “You have led the army into the forest of a lion. I told you so.” He does not answer yet.'); }
-    if (T.heart <= 0) { T.truce = g.time; for (const u of [...us, ...foes]) { u.order = null; u.path = null; } if (lady) ping(g, lady); say(g, 'The drums over there fall silent. Rai Bagan comes riding alone, with a white cloth. She asks for terms.'); return; }
+    if (T.heart < 50 && !T.word) { T.word = 1; if (lady) ping(g, lady); say(g, 'Rai Bagan says to Kartalab Khan: “You have led us into a lion’s forest. I told you so.”'); }
+    if (T.heart <= 0) { T.truce = g.time; for (const u of [...us, ...foes]) { u.order = null; u.path = null; } if (lady) ping(g, lady); say(g, 'The drums over there fall silent. Rai Bagan comes riding alone, with a white cloth. She asks for peace.'); return; }
 
     // what they do: the head breaks forward, parties go for the pool, the rear turns back
     if (g.time > T.push) {
@@ -95,9 +95,9 @@ export const umberkhind = {
   start(g, words) {
     const T = g.task; if (T.sign) return; T.sign = g.time; T.logs = g.ents.filter((e) => e.log && !e.dead).length; T.push = g.time + 8;
     const inn = inside(T); T.inn = inn; T.heart = 100 - (inn - 1) * 6;
-    for (const u of mine(g, 1)) { u.order = null; u.path = null; } g.events.push({ type: 'collapse', x: BLOCK.x, y: BLOCK.y, owner: 0, size: 1 }); say(g, `${words} ${inn > 4 ? 'The whole column is in the gorge.' : 'But part of the column is still up on the path.'}`);
+    for (const u of mine(g, 1)) { u.order = null; u.path = null; } g.events.push({ type: 'collapse', x: BLOCK.x, y: BLOCK.y, owner: 0, size: 1 }); say(g, `${words} ${inn > 4 ? 'Their whole army is in the gorge.' : 'But part of their army is still up on the path.'}`);
   },
-  acts(g) { const T = g.task; return !T.sign && g.time > 2 ? [{ key: 'sign', label: 'Let the drums speak' }] : T.truce ? [{ key: 'terms', label: 'Accept her terms' }] : []; },
+  acts(g) { const T = g.task; return !T.sign && g.time > 2 ? [{ key: 'sign', label: 'Beat the drums' }] : T.truce ? [{ key: 'terms', label: 'Let them go home' }] : []; },
   act(g, key) {
     const T = g.task; if (key === 'sign' && !T.sign) umberkhind.start(g, 'Drums and horns from every side, and nobody down there can tell how many you are.');
     if (key === 'terms' && T.truce) { T.end = 'terms'; g.over = 'victory'; }
@@ -105,15 +105,15 @@ export const umberkhind = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [];
-    if (!T.sign) { const inn = inside(T); out.push({ text: `Let the column walk into the gorge: ${inn} of 5 parts are in`, bar: inn / 5 }, 'Place your bands at the edge of the forest, near the pool and near the way back'); }
-    else if (T.truce) out.push(`Rai Bagan asks for terms. She waits ${clock(Math.max(0, T.truce + 40 - g.time))}`);
-    else { out.push({ text: 'Their courage', bar: T.heart / 100 }, `Hold with ${HELD} men each: barrier ${T.held[0] ? 'held' : 'open'}, pool ${T.held[1] ? 'held' : 'open'}, way back ${T.held[2] ? 'shut' : 'open'}`); if (T.out) out.push(`Out of the gorge: ${T.out} of ${THROUGH}`); }
-    out.push(`Your men: ${soldiers(g, 0).length}`, { text: `Shivaji${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
+    if (!T.sign) { const inn = inside(T); out.push({ text: `Let their army walk into the gorge: ${inn} of 5 parts are in`, bar: inn / 5 }, 'Place your bands at the edge of the forest, near the pool and near the way back'); }
+    else if (T.truce) out.push(`Rai Bagan asks for peace. She waits ${clock(Math.max(0, T.truce + 40 - g.time))}`);
+    else { out.push({ text: 'Their courage', bar: T.heart / 100 }, `${HELD} men each: barrier ${T.held[0] ? 'held' : 'open'}, pool ${T.held[1] ? 'held' : 'open'}, way back ${T.held[2] ? 'shut' : 'open'}`); if (T.out) out.push(`Out of the gorge: ${T.out} of ${THROUGH}`); }
+    out.push(`Your men: ${soldiers(g, 0).length}`, { text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
 
   ending(g) {
     const T = g.task, n = soldiers(g, 1).length;
-    if (g.over === 'victory') return ['The terms of the Tigress', `They leave the carts and the war chest, and then they leave the forest. ${n} soldiers of the emperor walk home tonight who would not have walked home tomorrow. Your men have shown them where the pool is.`];
-    return { through: ['On the road to the coast', 'The barrier is broken, and the column pours out into the open land. Down there it is what it was before: a great army.'], spent: ['Too few drums', 'They have noticed how few you are.'], evening: ['Evening', 'In the dark they carry their wounded round the barrier, one after another. By morning they are out.'] }[T.end] || ['Shivaji is struck down', 'His men carry him up into the forest. The drums fall silent, one after another.'];
+    if (g.over === 'victory') return ['Peace with the Royal Tigress', `They leave their carts and their money. ${n} of the emperor’s soldiers may drink, and then walk home alive.`];
+    return { through: ['On the road to the coast', 'The barrier is broken, and they reach the open land. There they are a great army again.'], spent: ['Too few drums', 'They have noticed how few you are.'], evening: ['Evening', 'In the dark they carry their wounded round the barrier, one after another. By morning they are out.'] }[T.end] || ['Shivaji Maharaj is struck down', 'His men carry him up into the forest. The drums fall silent, one after another.'];
   },
 };

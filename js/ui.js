@@ -5,14 +5,14 @@ import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers } from './improve.js';
 import { TREE_NAMES } from './flora.js';
-import { PLACES, look, store, forget, fetchSlot } from './save.js';
+import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
 import { find } from './campaigns.js';
 import { LINES } from './regions.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Chola Guard': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', Watchtower: 'Tower', Longbowman: 'Longbow', 'Elephant Stockade': 'Elephants', 'Archery Yard': 'Archery', 'Tower Elephant': 'War Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
+const BRIEF = { 'Chola Spearman': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', Watchtower: 'Tower', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
 const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name);
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
@@ -150,7 +150,7 @@ export class UI {
     else if (act === 'deselect') inp.setSelection([]);
     else if (act === 'home') app.goHome();
     else if (act === 'folk') { this.called = performance.now(); inp.setSelection(g.ents.filter((e) => this.folk(e) === arg)); }
-    else if (act === 'only') inp.setSelection(sel.filter((e) => e.type === arg));
+    else if (act === 'only') inp.setSelection(sel.filter((e) => (e.type === arg) !== !!(inp.shift || inp.ctrl))); // with Shift or Ctrl: all but these
     this.dirty = true;
   }
 
@@ -201,7 +201,7 @@ export class UI {
       const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
       $('tasks').hidden = !all.length;
       if (all.length) this.setHtml($('tasks'), all.map((e, n) => `<b>${nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join(''),
-        Object.fromEntries(all.map((e, n) => ['w' + n, e.held ? `Stopped at ${clock(e.count)}: ${e.owner ? 'your' : 'enemy'} soldiers hold the ground` : `${e.owner ? 'Kosala wins' : 'You win'} in ${clock(Math.ceil(e.count))}`])));
+        Object.fromEntries(all.map((e, n) => ['w' + n, e.held ? `Stopped at ${clock(e.count)}: ${e.owner ? 'your' : 'enemy'} soldiers hold the ground` : `${e.owner ? PLAYERS[1].name + ' wins' : 'You win'} in ${clock(Math.ceil(e.count))}`])));
     }
     this.renderPanels();
     this.dirty = false;
@@ -357,7 +357,7 @@ export class UI {
       const by = {};
       for (const e of sel) by[e.type] = (by[e.type] || 0) + 1;
       html = `<div class="group">` + Object.entries(by).map(([t, n]) =>
-        `<button class="chip${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}">${pic(first.kind, t)}<b>${n}</b></button>`).join('') +
+        `<button class="chip${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}. With Shift: leave them out">${pic(first.kind, t)}<b>${n}</b></button>`).join('') +
         `</div><p class="muted">${sel.length} selected</p>`;
     } else {
       const e = first, d = e.def;
@@ -395,6 +395,7 @@ export class UI {
 // ---------------------------------------------------------------- the places to save
 // What a saved game is, in plain words. s: look() of js/save.js
 export const titleOf = (s) => (s.mission ? find(s.mission)?.chapter.title || 'A battle' : (LINES[(s.place || '').replace('~', '')] || LINES.ganges).split(':')[0]);
+const OWN = { auto: 'Last game', before: 'The one before' }; // written by the game itself
 const played = (t) => { const m = Math.floor(t / 60), h = Math.floor(m / 60), many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; return m < 1 ? 'just begun' : [h && many(h, 'hour'), m % 60 && many(m % 60, 'minute')].filter(Boolean).join(' ') + ' played'; };
 const dayOf = (at) => {
   const d = new Date(at), now = new Date(), clock = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), eve = new Date(now); eve.setDate(now.getDate() - 1);
@@ -405,17 +406,17 @@ const dayOf = (at) => {
 export function savesPanel(app, { freeze, open, close }) {
   const box = $('menu-saves'), list = box.querySelector('.tale'), note = box.querySelector('.note'), b = Object.fromEntries(['keep', 'open', 'drop', 'yes', 'no'].map((k) => [k, $('saves-' + k)]));
   let at = 'auto', ask = null, last = null; // the place that is chosen; the question that is open; where this match was saved last
-  const label = (slot) => (slot === 'auto' ? 'Automatic' : 'Place ' + (PLACES.indexOf(slot) + 1));
+  const label = (slot) => OWN[slot] || 'Place ' + (PLACES.indexOf(slot) + 1);
   const usual = () => (app.game ? 'Choose a place, then save or open.' : 'Choose a saved game, then open it.');
   const show = (text) => {
-    const top = list.scrollTop, all = ['auto', ...PLACES].map((slot) => [slot, look(slot)]), mine = all.find(([slot]) => slot === at)[1];
+    const top = list.scrollTop, all = SLOTS.map((slot) => [slot, look(slot)]), mine = all.find(([slot]) => slot === at)[1];
     list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : 'an older game'}</b>` +
-      (!s ? (slot === 'auto' ? 'The game saves here by itself every minute' : '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || 'Battle') : 'Open match'}, ${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
+      (!s ? ({ auto: 'The game saves here by itself every minute', before: 'The match you played before the last one' }[slot] || '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || 'Battle') : 'Open match'}, ${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
     list.scrollTop = top;
     note.textContent = ask ? ask.text : text || usual();
     for (const k of ['keep', 'open', 'drop']) b[k].hidden = !!ask || (k === 'keep' && !app.game);
     b.yes.hidden = b.no.hidden = !ask; if (ask) b.yes.textContent = ask.yes;
-    b.keep.disabled = at === 'auto'; b.open.disabled = !mine || !mine.fits; b.drop.disabled = at === 'auto' || !mine;
+    b.keep.disabled = !!OWN[at]; b.open.disabled = !mine || !mine.fits; b.drop.disabled = !!OWN[at] || !mine;
   };
   const question = (text, yes, run) => { ask = { text, yes, run }; show(); b.no.focus({ focusVisible: false }); };
   const keep = () => {
@@ -437,7 +438,7 @@ export function savesPanel(app, { freeze, open, close }) {
     show(on, text) {
       const was = !box.hidden; box.hidden = !on; ask = null; if (!on) return;
       if (!was) {
-        const all = ['auto', ...PLACES].map(look).filter((s) => s && s.fits).sort((x, y) => y.at - x.at);
+        const all = SLOTS.map(look).filter((s) => s && s.fits).sort((x, y) => y.at - x.at);
         at = app.game ? (last && last.game === app.game ? last.slot : PLACES.find((slot) => !look(slot)) || PLACES[0]) : all.length ? all[0].slot : 'auto';
       }
       show(text); if (!was) list.querySelector('[aria-pressed="true"]').scrollIntoView({ block: 'nearest' });

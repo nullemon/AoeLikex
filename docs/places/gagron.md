@@ -68,3 +68,8 @@ Trees, fields, animals. Parrots of Gagron are famous today; whether they were th
 
 ## What may be fought over, and what not
 Fought over: the plain, the fords, Mahmud's camp. The fort is a sight of this chapter, not its target. Never a target: the village; its temples; the tomb (dargah) west of the fort, near 42, 33, whose age we have not checked; the small shrines inside the walls. Places of these are roughly after the file.
+
+## In the game
+The battle is `gagron` in `js/missions/sanga.js`. The one idea: the enemy king must live. Mahmud's men are tired at first and get stronger for almost three minutes. His first line is broken, then a second one by the tents, then he charges with ten riders. Until he stands alone his riders take the blows for him: he cannot fall below 60 percent. When he stands alone there is a ring round him: whoever of yours is inside it goes on striking him, and he can die. If only Maharana Sanga is inside for seven seconds, Mahmud yields.
+- The fort on the rock is drawn 27 by 7 tiles, with one gate in the west. The inner wall, the ditch, the second way out and the round towers are left out. It takes no part.
+- Ours: the second line by the tents, the friends of Medini Rai who ride up, and the ring.

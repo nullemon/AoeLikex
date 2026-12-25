@@ -17,14 +17,14 @@ const day = (g) => Math.min(DAYS, 1 + Math.floor(g.time / END * DAYS));
 export const purandar1665 = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'hot',
   land: hill.with({ woods: 'hills', starts: [M.Fort, M.Camp], soil: [1.1, 0.9, 0.76], keep: () => true }),
-  story: 'This is the hill where it began. Then a few heaps of stones were enough. Now <b>Jai Singh</b> of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience. With him are the Afghan <b>Diler Khan</b> and heavy guns. You are <b>Murar Baji Deshpande</b>, and the fort is in your hands. They will take the small fort, Vajragad, first. From there they can bring the guns to your wall. Shivaji is writing to Jai Singh. Every day that you hold gives his words more weight.',
-  hint: 'Hold Vajragad as long as it can be held. When the guns stand before your wall, gather your men round Murar Baji: once, and only once, you can surprise them.',
-  truth: '<b>What happened at Purandar in 1665:</b> Jai Singh began the siege on 31 March with an army of 12,000 to 14,000 men. Vajragad fell in the middle of April. Then the guns were turned on the walls of Purandar. Every attempt to relieve the fort was beaten off. Murar Baji led 700 men out against Diler Khan and was killed; one account gives the day as 16 May, and says that it was an arrow of Diler Khan himself. The garrison did not give up, but its losses were heavy, and no help could reach it. To save it, Shivaji went to Jai Singh’s camp. By the treaty of 11 June 1665 he gave up 23 forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji to the Mughal army. Then the siege was lifted, and 7,000 people walked out of the fort, 4,000 of them soldiers. The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely. It was a defeat, and a hard peace. It was not a war of one faith against another: a Rajput prince commanded the emperor’s army, an Afghan led its attack, and Marathas had joined them. That the sortie went for the guns, and where the guns stood, is our way of showing it.',
+  story: 'This is the hill where it began. Then a few heaps of stones were enough. Now <b>Mirza Raja Jai Singh</b> of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience. With him are the Afghan <b>Diler Khan</b> and heavy guns. You are <b>Murarbaji Deshpande</b>, and the fort is in your hands. They will take the small fort, Vajragad, first. From there they can bring the guns to your wall. Shivaji Maharaj is writing to Jai Singh. Every day that you hold gives his words more weight.',
+  hint: 'Hold Vajragad as long as you can. When their guns are near your wall, attack them once with Murarbaji Deshpande.',
+  truth: '<b>What happened at Purandar in 1665:</b> Mirza Raja Jai Singh began the siege on 31 March with an army of 12,000 to 14,000 men. Vajragad fell in the middle of April. Then the guns were turned on the walls of Purandar. Every attempt to relieve the fort was beaten off. Murarbaji Deshpande led 700 men out against Diler Khan and was killed; one account gives the day as 16 May, and says that it was an arrow of Diler Khan himself. The garrison did not give up, but its losses were heavy, and no help could reach it. To save it, Chhatrapati Shivaji Maharaj went to Jai Singh’s camp. By the treaty of 11 June 1665 he gave up 23 forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji Maharaj to the Mughal army. Then the siege was lifted, and 7,000 people walked out of the fort, 4,000 of them soldiers. The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely. It was a defeat, and a hard peace. It was not a war of one faith against another: a Rajput prince commanded the emperor’s army, an Afghan led its attack, and Marathas had joined them. That the sortie went for the guns, and where the guns stood, is our way of showing it.',
 
   setup(g) {
     begin(g, { wave: 0, next: 34, said: 0, small: 1, gone: 0, lost: 0, sortie: 0, n: 0 }); know(g, (x, y) => hill.open(x, y) / 3);
     clear(g, (e) => far(e, FORT) < 11 || far(e, HEART) < 11 || far(e, TENTS) < 6 || [...FIRST, ...THEN].some((p) => far(e, cell(p)) < 4) || (e.x > O + 47 && e.x < O + 73 && e.y > O + 61 && e.y < O + 78) || hill.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2));
-    fort(g, { ...SMALL, owner: 0, gates: [['s', 4]] }); ramparts(g, hill); calm(raise(g, 'town', 0, Math.round(FORT.x) - 4, Math.round(FORT.y) - 1)); calm(raise(g, 'storehouse', 0, Math.round(FORT.x) - 4, Math.round(FORT.y) + 3)); calm(raise(g, 'house', 0, O + 78, O + 35));
+    fort(g, { ...SMALL, owner: 0, gates: [['s', 4]] }); ramparts(g, hill); calm(raise(g, 'town', 0, Math.round(FORT.x) - 4, Math.round(FORT.y) - 1)).style = 2; calm(raise(g, 'storehouse', 0, Math.round(FORT.x) - 4, Math.round(FORT.y) + 3)); calm(raise(g, 'house', 0, O + 78, O + 35));
     for (const [x, y] of [[-3, -2], [1, -4], [0, 0]]) calm(raise(g, 'camp', 1, Math.round(TENTS.x) + x, Math.round(TENTS.y) + y));
     FIRST.forEach(([x, y], k) => {
       const at = cell([x, y]), [gun] = put(g, 'siegegun', 1, at.x, at.y); Object.assign(gun, { fled: true, gun: k + 1, post: { x: gun.x, y: gun.y }, dir: 0 }); // fled: it cannot be broken, only nailed up
@@ -36,7 +36,7 @@ export const purandar1665 = {
   },
 
   judge(g) {
-    const T = g.task, B = hero(g, 'murarbaji', 'Murar Baji'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
+    const T = g.task, B = hero(g, 'murarbaji', 'Murarbaji Deshpande'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     const guns = mine(g, 1, 'siegegun'), dazed = T.sortie && g.time < T.sortie + DAZED;
     if (!T.said && g.time > 11) { T.said = 1; say(g, 'They begin with Vajragad, the small fort. Whoever has it has a road for his guns to our wall.'); }
 
@@ -47,7 +47,7 @@ export const purandar1665 = {
         T.small = 0; T.fell = g.time; T.next = Math.max(T.next, g.time + 48); ping(g, HEART);
         for (const w of g.ents) if (!w.dead && w.owner === 0 && w.kind === 'building' && w.x > SMALL.x0 - 1 && w.y < SMALL.y1 + 2 && w.type !== 'house') w.fled = true;
         guns.forEach((u, k) => { const at = cell(THEN[k]); u.order = null; u.post = at; }); for (const u of foes) if (u.crew) { const at = cell(THEN[u.crew - 1]); u.post = { x: at.x - 1.5 + u.id % 4, y: at.y - 1.5 - u.id % 2 }; u.order = null; }
-        say(g, `Vajragad is lost, on day ${day(g)} of the siege. They are bringing the guns down to our wall. Everybody into the great fort!`, true);
+        say(g, `Vajragad is lost on day ${day(g)}. They are bringing the guns to our wall. Everybody into the great fort!`, true);
       }
     }
 
@@ -55,7 +55,7 @@ export const purandar1665 = {
     const crew = (u) => near(g, 1, u, 3.2).filter((v) => v.type !== 'dilerkhan').length;
     let fresh = 0; for (const u of guns) {
       if (far(u, u.post) > (T.set && near(g, 0, u, 2.6).length ? 4 : 1.8)) { if (!u.order || u.order.t !== 'move') g.cmdMove([u], u.post.x, u.post.y, false); continue; }
-      if (!T.small && !T.set) { T.set = 1; ping(g, u); say(g, 'The first gun stands before the wall. While it is quiet they sleep beside it. If we go out, then all together, and only once.', true); }
+      if (!T.small && !T.set) { T.set = 1; ping(g, u); say(g, 'The first gun stands at our wall, and its men sleep beside it. We can surprise them, but only once.', true); }
       const by = near(g, 0, u, 2.6).length, nailed = u.nailed && g.time < u.nailed;
       u.nail = by >= 2 && !nailed && (dazed || crew(u) < 2) ? (u.nail || 0) + dt : 0;
       if (u.nail > NAILING) { u.nailed = g.time + DUMB; u.nail = 0; T.nails = (T.nails || 0) + 1; if (T.nails === 2) { T.next = Math.max(T.next, g.time + 85); } ping(g, u); fresh++; }
@@ -64,13 +64,13 @@ export const purandar1665 = {
       let best = null, bd = u.def.range; for (const w of g.ents) if (w.owner === 0 && !w.dead && !(w.fled && T.small === 0 && w.y < SMALL.y1 + 2) && w.kind === 'building' && (w.type === 'wall' || w.def.door) && (T.small ? w.y < SMALL.y0 + 1.5 : NEAR.some((p) => far(w, cell(p)) < 3.5))) { const d = g.dist(u, w); if (d < bd) { bd = d; best = w; } }
       if (best) g.cmdAttack([u], best); else g.cmdStop([u]);
     }
-    if (fresh) { const n = guns.filter((v) => v.nailed > g.time).length; say(g, n > 2 ? 'All three guns are dumb! Without them nobody will storm for a while. Back behind the wall!' : n > 1 ? 'The second gun is dumb! Without their guns they will not dare to storm for a while.' : 'A nail in the touch-hole, and the gun is dumb!'); }
+    if (fresh) { const n = guns.filter((v) => v.nailed > g.time).length; say(g, n > 2 ? 'No gun can fire now! For a while nobody will attack. Back behind the wall!' : n > 1 ? 'The second gun cannot fire now! For a while they will not dare to attack.' : 'A nail in the small hole where it is lit, and the gun cannot fire!'); }
 
     // Diler Khan comes with the guns
     if (T.set && !T.khan) { T.khan = 1; const at = cell([47, 41]); for (const u of station([...put(g, 'dilerkhan', 1, at.x, at.y), ...put(g, 'mughalhorse', 1, at.x, at.y + 1, many(g, 3), 3)])) u.guard = 1; }
     if (dazed) for (const u of foes) if (u.crew || u.guard) { u.order = null; u.cooldown = Math.max(u.cooldown, 1); }
     if (T.sortie && !T.rode && g.time > T.sortie + 26) { // Jai Singh's son answers
-      T.rode = 1; const at = SADDLE; for (const u of put(g, 'rajput', 1, at.x, at.y, many(g, 9), 5)) u.ride = 1; ping(g, at); say(g, 'Kirat Singh, the son of Jai Singh, comes down with his Rajputs. Back through the gate!', true);
+      T.rode = 1; const at = SADDLE; for (const u of put(g, 'rajput', 1, at.x, at.y, many(g, 9), 5)) u.ride = 1; ping(g, at); say(g, 'Kirat Singh, the son of Mirza Raja Jai Singh, comes down with his Rajputs. Back through the gate!', true);
     }
     const out = us.filter((u) => u.y < O + 73 && u.y > O + 55 && !(u.vajra && g.time < (T.fell || 1e9) + 50)); // those before the wall
     if (!T.sortie) { T.bold = out.length > 7 ? (T.bold || 0) + dt : 0; if (T.bold > 6 && g.time > (T.again || 0)) { T.again = g.time + 40; const at = SADDLE; for (const u of put(g, 'rajput', 1, at.x, at.y, many(g, 12), 5)) u.ride = 1; ping(g, at); say(g, 'Kirat Singh was waiting for that. His Rajputs are upon us! Back behind the wall!', true); } }
@@ -82,12 +82,12 @@ export const purandar1665 = {
     // the storms
     if (g.time > T.next && g.time < END - 28) {
       const gaps = Math.max(0, T.wall - g.ents.filter((e) => e.type === 'wall' && !e.dead && e.owner === 0 && e.y > O + 73).length); // the more of the wall lies in the ditch, the more men can come at once
-      const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.4 : 4.7) + gaps * ({ easy: 2.8, hard: 1.3 }[g.difficulty] || 1.35), at = T.small ? cell([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58);
-      if (help) { T.help = 1; say(g, 'Shivaji’s riders tried to reach us in the night. They were beaten off, but the besiegers have been in the saddle until morning. Nobody storms the wall today.'); }
+      const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.6 : 5.1) + gaps * ({ easy: 2.8, hard: 1.3 }[g.difficulty] || 1.35), at = T.small ? cell([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58);
+      if (help) { T.help = 1; say(g, 'Shivaji Maharaj’s riders came in the night but could not reach us. The enemy is tired, and nobody attacks today.'); }
       else {
         T.wave++; for (const [type, share] of [['swordsman', 0.6], ['spearman', 0.2], ['matchlockman', 0.2]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
         if (T.sortie) for (const u of guns) if (crew(u) < 2) for (const v of put(g, 'swordsman', 1, at.x, at.y, many(g, 2), 2)) { v.crew = u.gun; v.post = { x: u.post.x - 1 + v.id % 3, y: u.post.y - 1.5 }; }
-        ping(g, at); say(g, T.small ? 'They climb towards Vajragad!' : g.ents.some((e) => e.type === 'wall' && !e.dead && e.owner === 0 && NEAR.some((p) => far(e, cell(p)) < 1)) ? 'A storming party comes along the ridge to the wall.' : 'They come into the gap!', true);
+        ping(g, at); say(g, T.small ? 'They climb towards Vajragad!' : g.ents.some((e) => e.type === 'wall' && !e.dead && e.owner === 0 && NEAR.some((p) => far(e, cell(p)) < 1)) ? 'Their soldiers come along the ridge to the wall.' : 'They come into the gap!', true);
       }
     }
     const small = T.small && us.find((u) => inside(SMALL, u)); hunt(g, foes.filter((u) => u.storm), small || null, 14); guard(g, foes.filter((u) => (u.crew || u.guard) && !dazed), 8);
@@ -95,12 +95,12 @@ export const purandar1665 = {
     for (const u of us) if (u.order?.auto && !u.def.projectile && u.y < O + 75 && u.y > O + 50 && !(T.sortie && g.time < T.sortie + 40)) g.cmdMove([u], GATE.x - 1 + u.id % 4, GATE.y + 3 + u.id % 3, false); // nobody runs after them of his own accord
     for (const u of us) if (far(u, FORT) < 8 && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // water, and a roof
 
-    if (!B && !T.alone) { T.alone = g.time; say(g, 'Murar Baji has fallen. Nobody opens the gate. The garrison fights on without him.', true); }
+    if (!B && !T.alone) { T.alone = g.time; say(g, 'Murarbaji Deshpande has fallen. Nobody opens the gate. The soldiers of the fort fight on without him.', true); }
     const theirs = near(g, 1, FORT, 5).length > 2 && !near(g, 0, FORT, 7).length; T.lost = theirs ? T.lost + dt : 0; mend(g);
     if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < least(g)) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; }
   },
 
-  acts(g) { const T = g.task, B = mine(g, 0, 'murarbaji')[0]; return !T.sortie && T.set && B && near(g, 0, B, 8).length >= 13 ? [{ key: 'sortie', label: 'The great sortie' }] : []; },
+  acts(g) { const T = g.task, B = mine(g, 0, 'murarbaji')[0]; return !T.sortie && T.set && B && near(g, 0, B, 8).length >= 13 ? [{ key: 'sortie', label: 'The great attack' }] : []; },
   act(g, key) {
     const T = g.task; if (key !== 'sortie' || !purandar1665.acts(g).length) return; T.sortie = g.time; const B = mine(g, 0, 'murarbaji')[0];
     say(g, 'The gate flies open. For a few breaths nobody in their trenches knows what is happening. To the guns!'); g.events.push({ type: 'collapse', x: GATE.x, y: GATE.y - 1, owner: 0, size: 1 });
@@ -108,16 +108,16 @@ export const purandar1665 = {
   },
 
   tasks(g) {
-    const T = g.task, B = mine(g, 0, 'murarbaji')[0], us = soldiers(g, 0).length, guns = mine(g, 1, 'siegegun'), dumb = guns.filter((u) => u.nailed > g.time), out = [{ text: `Hold Purandar until the terms are made: day ${day(g)} of ${DAYS}`, bar: Math.min(1, g.time / END) }];
-    if (T.small) out.push('Vajragad stands: hold it as long as you can'); else out.push(T.set ? (dumb.length ? `${dumb.length} of 3 guns nailed up. They speak again in ${clock(Math.max(0, Math.min(...dumb.map((u) => u.nailed)) - g.time))}` : 'The guns fire at the wall') : 'Vajragad is lost. The guns are on their way');
+    const T = g.task, B = mine(g, 0, 'murarbaji')[0], us = soldiers(g, 0).length, guns = mine(g, 1, 'siegegun'), dumb = guns.filter((u) => u.nailed > g.time), out = [{ text: `Hold Purandar until there is peace: day ${day(g)} of ${DAYS}`, bar: Math.min(1, g.time / END) }];
+    if (T.small) out.push('Vajragad stands: hold it as long as you can'); else out.push(T.set ? (dumb.length ? `${dumb.length} of 3 guns nailed up. They fire again in ${clock(Math.max(0, Math.min(...dumb.map((u) => u.nailed)) - g.time))}` : 'The guns fire at the wall') : 'Vajragad is lost. The guns are on their way');
     const nail = guns.find((u) => u.nail > 0); if (nail) out.push({ text: 'Nailing up the gun', bar: nail.nail / NAILING });
-    if (!T.sortie && T.set && B) out.push('The great sortie: once, with 12 men round Murar Baji');
-    out.push(`Your men: ${us}. You need at least ${least(g)}`, B ? { text: `Murar Baji${health(B)}`, bar: B.hp / B.maxHp } : 'Murar Baji has fallen'); return out;
+    if (!T.sortie && T.set && B) out.push('The great attack: only once, with 12 men round Murarbaji Deshpande');
+    out.push(`Your men: ${us}. You need at least ${least(g)}`, B ? { text: `Murarbaji Deshpande${health(B)}`, bar: B.hp / B.maxHp } : 'Murarbaji Deshpande has fallen'); return out;
   },
 
   ending(g) {
     const n = soldiers(g, 0).length;
-    if (g.over === 'victory') return ['The terms are made', g.task.alone ? `A rider comes up the slope with a white cloth. Shivaji and Jai Singh have agreed. ${n} of your men stand at the wall. The man who led them is not there to hear it.` : `A rider comes up the slope with a white cloth. Shivaji and Jai Singh have agreed. Murar Baji and ${n - 1} of his men hear it standing at the wall. In truth he did not live to see that day.`];
-    return { heart: ['Purandar has fallen', 'Their flag goes up over the hall before Shivaji has finished his letter. Now he has nothing left to bargain with.'] }[g.task.end] || ['The wall is empty', 'Too few are left to hold it, and the gate is opened. The terms will be harder now.'];
+    if (g.over === 'victory') return ['There is peace', g.task.alone ? `Shivaji Maharaj and Mirza Raja Jai Singh have made peace. ${n} of your men stand at the wall, but Murarbaji Deshpande is dead.` : `Shivaji Maharaj and Mirza Raja Jai Singh have made peace. Here Murarbaji Deshpande and ${n - 1} men live. In truth he died before that day.`];
+    return { heart: ['Purandar has fallen', 'The fort fell before Shivaji Maharaj could make peace. Now the enemy will ask for much more.'] }[g.task.end] || ['The wall is empty', 'Too few are left to hold the wall, and the gate is opened. Now peace will cost Shivaji Maharaj more.'];
   },
 };

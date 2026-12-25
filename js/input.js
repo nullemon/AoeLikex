@@ -24,8 +24,8 @@ export class Input {
       app.renderer.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
     }, { passive: false });
     window.addEventListener('keydown', (e) => this.keydown(e));
-    window.addEventListener('keyup', (e) => { this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; });
-    window.addEventListener('blur', () => { this.keys.clear(); this.edge = null; });
+    window.addEventListener('keyup', (e) => { this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; });
+    window.addEventListener('blur', () => { this.keys.clear(); this.shift = this.ctrl = false; this.edge = null; });
     // the pointer at the edge of the window moves the view, as in every such game
     window.addEventListener('pointermove', (e) => { this.edge = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; });
     document.documentElement.addEventListener('pointerleave', () => { this.edge = null; });
@@ -150,7 +150,7 @@ export class Input {
     }
     const dx = x - p.x, dy = y - p.y;
     p.x = x; p.y = y;
-    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : 5)) p.moved = true;
+    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 5)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
     if (this.pinch) {
       const t = [...this.pointers.values()].filter((q) => q.type === 'touch');
       if (t.length >= 2) {
@@ -211,16 +211,16 @@ export class Input {
     const ent = this.entityAt(p.x, p.y, touch);
     if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
-    if (touch) this.tap(p.x, p.y, ent); else this.click(ent);
+    if (!touch && v.amove && this.ownUnits().length) { this.command(p.x, p.y, ent && ent.owner > 0 ? ent : null); return; } // after Q the left button sends them too
+    if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey);
   }
 
-  click(ent) {
+  click(ent, all) {
     const now = performance.now();
     if (!ent) { if (!this.shift) this.setSelection([]); return; }
     if (this.shift && ent.kind === 'unit' && this.view.selected.has(ent.id)) { this.view.selected.delete(ent.id); this.app.ui.dirty = true; return; } // Shift takes one out again
-    if (ent.owner === 0 && this.lastTap.type === ent.type && now - this.lastTap.t < 350) { this.selectSameType(ent); return; }
+    if (ent.owner === 0 && (all || (this.lastTap.type === ent.type && now - this.lastTap.t < 350))) { this.selectSameType(ent); return; }
     this.lastTap = { t: now, type: ent.type };
-    if (this.view.amove && ent.owner !== 0) { this.command(this.hoverX, this.hoverY, ent); return; }
     this.setSelection([ent], this.shift && ent.owner === 0 && this.ownUnits().length > 0 && ent.kind === 'unit');
   }
   tap(x, y, ent) {
@@ -385,7 +385,7 @@ export class Input {
   keydown(e) {
     if (!this.game || e.target.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
-    this.shift = e.shiftKey;
+    this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey;
     this.keys.add(k);
     const app = this.app, v = this.view;
     if (k === 'escape') {
@@ -411,17 +411,29 @@ export class Input {
       if (s) app.renderer.centerOn(s.x, s.y); else if (app.trouble) app.renderer.centerOn(...app.trouble); // or to the place of the last alarm
       e.preventDefault();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && app.ui.press(k)) e.preventDefault(); // a letter for each button of the panel
-    else if (/^[1-9]$/.test(k)) {
-      app.groups = app.groups || {};
-      if (e.ctrlKey || e.metaKey) { app.groups[k] = [...v.selected]; e.preventDefault(); }
-      else if (app.groups[k]) {
-        const list = app.groups[k].map((id) => app.game.byId.get(id)).filter((o) => o && !o.dead);
-        if (list.length) this.setSelection(list);
+    else if (k === 'tab') { this.nextWorks(this.shift ? -1 : 1); e.preventDefault(); }
+    else if (/^(Digit|Numpad)[1-9]$/.test(e.code)) { // by its place on the keyboard: with Shift the key gives another sign
+      const n = e.code.slice(-1), all = app.game.groups ||= {}, live = (all[n] || []).map((id) => app.game.byId.get(id)).filter((o) => o && !o.dead);
+      if (this.ctrl) {
+        const now = this.selectedEnts().filter((o) => o.owner === 0);
+        e.preventDefault();
+        if (!now.length) return;
+        all[n] = [...new Set([...(this.shift ? live : []), ...now].map((o) => o.id))];
+        app.ui.toast(`Group ${n}: ${all[n].length}`); app.audio.play('click');
+      } else if (live.length) {
+        this.setSelection(live, this.shift);
         const now = e.timeStamp;
-        if (list.length && this.lastGroup && this.lastGroup.k === k && now - this.lastGroup.t < 450) app.renderer.centerOn(list.reduce((a, o) => a + o.x, 0) / list.length, list.reduce((a, o) => a + o.y, 0) / list.length); // twice: go to them
-        this.lastGroup = { k, t: now };
+        if (!this.shift && this.lastGroup && this.lastGroup.k === n && now - this.lastGroup.t < 450) app.renderer.centerOn(live.reduce((a, o) => a + o.x, 0) / live.length, live.reduce((a, o) => a + o.y, 0) / live.length); // twice: go to them
+        this.lastGroup = { k: n, t: now };
       }
     }
+  }
+  // Tab: from one building that trains to the next. The Royal Hall has a key of its own.
+  nextWorks(step) {
+    const list = this.game.ents.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && !b.dead && b.type !== 'town' && b.def.trains && b.def.trains.length).sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : a.id - b.id));
+    if (!list.length) { this.app.ui.toast('You have no building that trains yet'); return; }
+    const at = list.findIndex((b) => this.view.selected.has(b.id)), b = list[at < 0 ? 0 : (at + step + list.length) % list.length];
+    this.setSelection([b]); this.app.renderer.centerOn(b.x, b.y);
   }
   update(dt) {
     const R = this.app.renderer, sp = (780 / R.cam.zoom) * dt, k = this.keys;

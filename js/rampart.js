@@ -14,6 +14,7 @@ export class Rampart {
     this.t = 0; this.tryT = 0; this.short = 0; // short: how much stone and wood the work still asks for
     this.shut = false; // the rampart is complete
   }
+  get roomy() { const t = this.g.map.land.towns; return !!t && !t[this.owner].old; } // js/towns.js
   save() { return { ring: this.ring, t: this.t, tryT: this.tryT }; }
   restore(o) { if (o) Object.assign(this, o); this.keep = null; }
 
@@ -63,7 +64,7 @@ export class Rampart {
     let bx0 = town.tx, by0 = town.ty, bx1 = town.tx + 4, by1 = town.ty + 4;
     for (const b of blds) {
       const d = Math.max(Math.abs(b.x - town.x), Math.abs(b.y - town.y));
-      if (b.def.passive || d > (b.type === 'storehouse' ? 9 : b.def.walkable ? 11 : 15)) continue;
+      if (b.def.passive || d > (b.type === 'storehouse' ? 9 : b.def.walkable ? 11 : this.roomy ? 27 : 15)) continue;
       bx0 = Math.min(bx0, b.tx); by0 = Math.min(by0, b.ty); bx1 = Math.max(bx1, b.tx + b.size); by1 = Math.max(by1, b.ty + b.size);
     }
     // how many pieces, and how many tiles that cannot be built on, lie before each tile of a row or column
@@ -73,10 +74,10 @@ export class Rampart {
       open[s][at + 1] = open[s][at] + (free ? 1 : 0);
       bad[s][at + 1] = bad[s][at] + (free && (map.terrain[k] === T_FORD || map.side[k] || map.occ[k]) ? 1 : 0);
     }
-    const lim = (v) => Math.max(0, Math.min(N - 1, v)), sum = (t, s, q, a, b) => t[s][q * W + b + 1] - t[s][q * W + a], picks = [];
+    const lim = (v) => Math.max(0, Math.min(N - 1, v)), sum = (t, s, q, a, b) => t[s][q * W + b + 1] - t[s][q * W + a], picks = [], most = this.roomy ? 54 : 38;
     for (let w = 2; w <= 9; w++) for (let n = 2; n <= 9; n++) for (let e = 2; e <= 9; e++) for (let s = 2; s <= 9; s++) {
       const r = { x0: lim(bx0 - w), y0: lim(by0 - n), x1: lim(bx1 - 1 + e), y1: lim(by1 - 1 + s) };
-      if (r.x1 - r.x0 > 38 || r.y1 - r.y0 > 38) continue;
+      if (r.x1 - r.x0 > most || r.y1 - r.y0 > most) continue;
       if (sum(bad, 0, r.y0, r.x0, r.x1) + sum(bad, 0, r.y1, r.x0, r.x1) + sum(bad, 1, r.x0, r.y0, r.y1) + sum(bad, 1, r.x1, r.y0, r.y1)) continue;
       const cost = sum(open, 0, r.y0, r.x0, r.x1) + sum(open, 0, r.y1, r.x0, r.x1) + sum(open, 1, r.x0, r.y0, r.y1) + sum(open, 1, r.x1, r.y0, r.y1);
       picks.push([cost - 0.35 * (w + n + e + s), r]); // a little room to grow is worth a few pieces
