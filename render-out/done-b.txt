@@ -356,3 +356,4 @@ CAST=/tmp/gatecast_p20 W=640 SAMPLES=6 python3 tools/blender/opening_gate.py dra
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house2_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow market_a3
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 gate_x_a4
+python3 tools/blender/grow.py render-out/moss/grow stable
