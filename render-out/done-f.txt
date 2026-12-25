@@ -184,3 +184,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=600-623@24 W=1
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 24-31
 W=2560 H=1440 SAMPLES=48 python3 tools/blender/storypage.py render-out/storyfinal flames
 TILE=3x2:1 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
+mkdir -p render-out/mends1/w && EYE=-4,-1.5,.5 AT=7.75,1.02,.75 LENS=60 python3 tools/blender/opening_village.py try render-out/mends1/w 0 well && EYE=-3.2,-2.2,.3 LENS=60 python3 tools/blender/opening_village.py try render-out/mends1/w 60 ox && EYE=-.9,-1.2,.35 LENS=60 python3 tools/blender/opening_village.py try render-out/mends1/w 12 hen
