@@ -5,6 +5,7 @@
     W=560 H=120 ... <outdir> tablet                     a plain stone tablet for the menu
     ALPHA=1 ONLY=cloth ... <outdir> cloth:frame,cloth   a layer on a clear ground: ONLY is seen, the other parts built still give light and shade
     STILL=1                                             without flames and smoke, which the game moves itself
+    MOVE=8:0-47/192 BOX=.1,.6,.3,.5                     moments 0 to 47 of a round of 8 s in 192 that has no seam (see moments())
     TILE=4x2:3                                          only tile 3 of 4 columns and 2 rows (see snap() in scenery.py)
 The whole at once needs 6 GB of memory; far and near are made one after the other and laid together: near = frame,cloth,lamp,table with ALPHA=1.
 Parts: sky, land, city, road, frame (pillars, arch, beam, balustrade), cloth, lamp, table. CAST and CAST2: folders written by opening_cast.py.
@@ -101,7 +102,7 @@ def ranges():
     RANGE.update({k: v for k, v in np.load(f).items()}); print('ranges', float(RANGE['z'].max()), flush=True); return RANGE
 
 
-def far_at(x, y, what='z'): q = ranges(); return nd.map_coordinates(q[what], [(np.asarray(y) - q['y0']) / q['c'], (np.asarray(x) - q['x0']) / q['c']], order=1, mode='nearest')
+def far_at(x, y, what='z'): q = ranges(); return nd.map_coordinates(q[what], [(np.asarray(y) - q['y0']) / q['c'], (np.asarray(x) - q['x0']) / q['c']], order=3, mode='nearest')
 
 
 def height(x, y, detail=True):
@@ -114,6 +115,21 @@ def height(x, y, detail=True):
     return z if not detail else z + .5 * noisy(x, y, 14, 11) * sm(4, 9, e) * sm(half - 5, half + 20, d)
 
 
+def blades(seed):
+    """A tuft of dry grass, half a metre high."""
+    g = random.Random(seed); V, F, C = [], [], []
+    for _ in range(46):
+        a, l, o = g.uniform(0, 6.283), g.uniform(.25, .62), g.uniform(.02, .24); x, y, b = o * math.cos(a), o * math.sin(a), g.uniform(.1, .55) * l; w = g.uniform(.008, .016); c = g.choice(((.95, .85, .55), (.7, .75, .4), (1.1, .95, .65))); k = len(V); s_, c_ = math.sin(a), math.cos(a)
+        V += [(x - w * s_, y + w * c_, -.05), (x + w * s_, y - w * c_, -.05), (x + b * .4 * c_ + w * .8 * s_, y + b * .4 * s_ - w * .8 * c_, l * .6), (x + b * .4 * c_ - w * .8 * s_, y + b * .4 * s_ + w * .8 * c_, l * .6), (x + b * c_, y + b * s_, l)]; F += [(k, k + 1, k + 2, k + 3), (k + 3, k + 2, k + 4)]; C += [c] * 5
+    m = bpy.data.materials.get('grass') or leafage('grass', '#7d7544', '#b5a662'); o = mesh(V, F, m, cols=C); d = o.data; bpy.data.objects.remove(o); return d
+
+
+def boulder(seed):
+    m = bpy.data.materials.get('boulder') or weathered('boulder', '#8a7561', '#2c2119', '#b9a48c', .8, .95, .9); g = np.random.default_rng(seed); a, b = np.meshgrid(np.linspace(0, 2 * math.pi, 33), np.linspace(.02, math.pi - .02, 17)); P = np.stack([np.sin(b) * np.cos(a), np.sin(b) * np.sin(a), np.cos(b)], -1); k = np.full(a.shape, 9.)
+    for _ in range(11): n = g.normal(size=3); n /= np.linalg.norm(n); k = np.minimum(k, g.uniform(.62, 1.) / np.maximum(P @ n, .05))
+    P = P * np.minimum(k, 1.25)[..., None] * np.array((1., .8, .6)) + .02 * g.normal(size=(1, 1, 3)); o = surface(P[..., 0], P[..., 1], P[..., 2], m); d = o.data; bpy.data.objects.remove(o); return d
+
+
 def land():
     na, nr = (1300, 1150) if W * H > 400000 else (900, 800); lim = math.atan(HALF) * 1.15; A, B = np.meshgrid(np.linspace(-lim, lim, na), np.exp(np.interp(np.linspace(0, 1, nr), (0, .42, .93, 1), (math.log(9), math.log(1400), math.log(6500), math.log(11000))))); X, Y = B * np.sin(A), B * np.cos(A); Z = height(X, Y); r = B
     a_ = np.arctan2(Y - CITY[1], X - CITY[0]); q_ = np.hypot((X - CITY[0]) / 1.12, (Y - CITY[1]) / .95) / CR; e_ = edge_of(a_); Z = Z - 7 * sm(e_ - .05, e_ - .01, q_) * sm(e_ + .17, e_ + .10, q_)      # room for the finely worked cliff
@@ -121,26 +137,53 @@ def land():
     # fields in strips: each about 40 x 90 m, turned a little here and there
     t = .4 + .5 * np.round(noisy(X, Y, 500, 12, 1) * 2) / 2; u, v = X * np.cos(t) + Y * np.sin(t), -X * np.sin(t) + Y * np.cos(t); cell = (np.floor(u / 46).astype(int) * 73 + np.floor(v / 92).astype(int) * 151 + np.round(t * 8).astype(int) * 31) & 255; P = np.array([lin(c) for c in ('#7d8a36', '#a59a44', '#547434', '#b8a24e', '#456a2c', '#6f7c34', '#8f983c', '#7a6a38')]); pick = np.random.default_rng(4).integers(0, 8, 256)
     c = P[pick[cell]]; edge = np.minimum(np.abs((u / 46) % 1 - .5), np.abs((v / 92) % 1 - .5) * 2); c = np.where((edge > .46)[..., None], np.array(lin('#3f4a22')), c); n1 = noisy(X, Y, 60, 13)[..., None]; L = lambda h: np.array(lin(h))
-    wild = L('#5c6e30') * (1 + .35 * n1); k = (sm(half + 60, half + 110, d) * sm(.10, .05, steep) * sm(230, 300, r))[..., None]; c = wild * (1 - k) + c * k; k = (sm(half + 34, half + 8, d + 10 * noisy(X, Y, 45, 14)))[..., None]; c = c * (1 - k) + L('#c9ae84') * k
+    n4, n5 = noisy(X, Y, 7, 61, 4), noisy(X, Y, 1.6, 62, 3); mot = sm(-.25, .45, n1[..., 0] * .6 + n4)[..., None]; wild = (L('#8f8258') * (1 - mot) + L('#5d6337') * mot) * (1 + .30 * n5 + .15 * n4)[..., None]; bare_ = sm(.35, .6, noisy(X, Y, 22, 63, 5) + .4 * n5)[..., None]; wild = wild * (1 - bare_) + L('#a2805c') * (1 + .25 * n5[..., None]) * bare_; k = (sm(half + 60, half + 110, d) * sm(.10, .05, steep) * sm(230, 300, r))[..., None]; c = wild * (1 - k) + c * k; k = (sm(half + 34, half + 8, d + 10 * noisy(X, Y, 45, 14)))[..., None]; c = c * (1 - k) + L('#c9ae84') * k
     k = sm(.42, .75, steep + .12 * n1[..., 0])[..., None]; c = c * (1 - k) + L('#8c6a4e') * (1 + .4 * n1) * k; wet, hz = far_at(X, Y, 'wet'), far_at(X, Y); fold = np.clip((wet - 1.2) / 3.4, 0, 1); n2, n3 = noisy(X, Y, 90, 57, 5), noisy(X, Y, 26, 58, 4); dry = L('#a8966c') * (1 + .25 * n2)[..., None]; hc = dry * (1 - (.5 + .5 * n2)[..., None] * .5) + L('#8d8760') * ((.5 + .5 * n2) * .5)[..., None]; scr = np.clip(sm(.22, .62, fold + .38 * n3 + .22 * n2) + .30 * sm(.1, .5, n3), 0, 1)[..., None]; hc = hc * (1 - scr * .85) + L('#53583a') * (1 + .2 * n3[..., None]) * scr * .85
-    beds = .5 + .5 * np.sin((Z + 9 * noisy(X, Y, 300, 59, 3)) * .22); rk = np.clip(sm(.34, .62, steep + .20 * n3) * (1 - .6 * fold), 0, 1)[..., None]; hc = hc * (1 - rk) + (L('#86705c') * (1 - beds[..., None]) + L('#b39a80') * beds[..., None]) * (1 + .3 * n3[..., None]) * rk; k = (sm(1300, 1900, r) * sm(3, 16, hz))[..., None]; c = c * (1 - k) + hc * k
+    beds = .5 + .5 * noisy(X * .35 + Z * 1.3, Y * .35, 60, 59, 5); rk = np.clip(sm(.34, .62, steep + .20 * n3) * (1 - .6 * fold), 0, 1)[..., None]; hc = hc * (1 - rk) + (L('#86705c') * (1 - beds[..., None]) + L('#b39a80') * beds[..., None]) * (1 + .3 * n3[..., None]) * rk; k = (sm(1300, 1900, r) * sm(3, 16, hz))[..., None]; c = c * (1 - k) + hc * k
     way = spline([(330, 620), (420, 900), (250, 1230), (-60, 1480), (-130, 1800), (160, 2150), (420, 2420), (330, 2800), (620, 3200), (980, 3500), (900, 4000)], 60)[:, :2]; w_ = cKDTree(way).query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape) + 1.5 * n3; k = (sm(6.5, 3.5, w_) * sm(500, 700, r))[..., None] * .85; c = c * (1 - k) + L('#c4aa80') * k; e = RT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); k = sm(3.9, 3.0, e)[..., None]; c = c * (1 - k) + L('#b98f62') * (1 + .2 * n1) * k
     surface(X, Y, Z, weathered('earth', '#ffffff', '#4a3a22', None, 9., .95, .6, True, 0, .25), np.clip(c, 0, 1)); river_water()
     # trees: thick along the foot of our hill and the banks, groves between the fields, single ones far off
-    lf = leafage('leaf', '#47702c', '#9fb23a'); T_ = [crown('round', i, 2600 if i < 2 else 1700, .46, lf) for i in range(3)] + [crown('wide', 5, 3200, .5, lf)]; pa_ = [crown('palm', i, m=lf) for i in range(2)]; g = np.random.default_rng(8); spots = []; palms = []; inner = []; low = []; bush = []
+    lf = leafage('leaf', '#47702c', '#9fb23a'); T_ = [crown('round', i, 2600 if i < 2 else 1700, .46, lf) for i in range(3)] + [crown('wide', 5, 3200, .5, lf)]; pa_ = [crown('palm', i, m=lf) for i in range(2)]; g = np.random.default_rng(8); spots = []; palms = []; inner = []; low = []; bush = []; tuft = []; rocks = []
     def scatter(n, x0, x1, y0, y1, fn, out, mind=4.5):
         x, y = g.uniform(x0, x1, n), g.uniform(y0, y1, n); z = height(x, y, False); d = KT.query(np.stack([x, y], 1))[0] - (WIDE + 40 * sm(500, 2500, y)); e = RT.query(np.stack([x, y], 1))[0]; q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; ok = fn(x, y, z, d, e, q) & (d > 14) & (e > mind); out.extend(zip(x[ok], y[ok], z[ok] - .3))
     clump = lambda x, y, s, t: noisy(x, y, s, 21, 3) > t
-    scatter(420, -190, 190, 42, 230, lambda x, y, z, d, e, q: (z < -16) & clump(x, y, 38, -.15) & ((e > 13) | (y > 128)) & (z + 9 < -.17 * np.hypot(x, y) + 3), spots); scatter(2600, -900, 900, 230, 1300, lambda x, y, z, d, e, q: clump(x, y, 130, .22) & (q > 1.05), spots); scatter(3000, -1900, 1600, 1200, 3400, lambda x, y, z, d, e, q: clump(x, y, 260, .15) & (far_at(x, y) < 25), spots); lo = leafage('scrub', '#4f5630', '#7d8044'); Q_ = [crown('round', 40 + i, 420, .62, lo) for i in range(3)]; scatter(60000, -2900, 2900, 1500, 5200, lambda x, y, z, d, e, q: (far_at(x, y) > 6) & ((far_at(x, y, 'wet') - 1.2) / 3.4 + .55 * noisy(x, y, 90, 57, 5) + .5 * g.random(len(x)) > .78), bush); grove(Q_, bush, 12, (.28, .75)); print('scrub', len(bush), flush=True)
+    scatter(420, -190, 190, 42, 230, lambda x, y, z, d, e, q: (z < -16) & clump(x, y, 38, -.15) & ((e > 13) | (y > 128)) & (z + 9 < -.17 * np.hypot(x, y) + 3), spots); scatter(2600, -900, 900, 230, 1300, lambda x, y, z, d, e, q: clump(x, y, 130, .22) & (q > 1.05), spots); scatter(3000, -1900, 1600, 1200, 3400, lambda x, y, z, d, e, q: clump(x, y, 260, .15) & (far_at(x, y) < 25), spots); lo = leafage('scrub', '#4f5630', '#7d8044'); Q_ = [crown('round', 40 + i, 420, .62, lo) for i in range(3)]; scatter(60000, -2900, 2900, 1500, 5200, lambda x, y, z, d, e, q: (far_at(x, y) > 6) & ((far_at(x, y, 'wet') - 1.2) / 3.4 + .55 * noisy(x, y, 90, 57, 5) + .5 * g.random(len(x)) > .64), bush); grove(Q_, bush, 12, (.28, .75)); print('scrub', len(bush), flush=True); B_ = [blades(i) for i in range(4)] + Q_[:1]; near_ = lambda x, y, z, d, e, q: (e > 4) & (z + 9 < -.14 * np.hypot(x, y) + 7) & (noisy(x, y, 9, 64, 3) + .5 * g.random(len(x)) > .12); scatter(15000, -110, 110, 34, 150, near_, tuft); scatter(16000, -260, 160, 140, 330, near_, tuft); grove(B_[:4], tuft, 13, (.5, 1.5)); scatter(2600, -260, 200, 40, 330, lambda x, y, z, d, e, q: (e > 4) & (noisy(x, y, 30, 65, 3) > .12), rocks); grove([boulder(i) for i in range(4)], rocks, 14, (.15, 1.1)); scatter(900, -260, 160, 110, 330, lambda x, y, z, d, e, q: (e > 6) & (noisy(x, y, 40, 66, 3) > .05), low)
     scatter(500, -500, 500, 180, 1000, lambda x, y, z, d, e, q: (d < 60) & (q > 1.1) & clump(x, y, 60, .1), palms); scatter(160, 40, 420, 380, 720, lambda x, y, z, d, e, q: (q > .75) & (q < 1.15), palms)
     scatter(900, -20, 330, 390, 640, lambda x, y, z, d, e, q: (q > .5) & (q < 1.25) & clump(x, y, 26, .28), inner); scatter(700, -120, 150, 84, 170, lambda x, y, z, d, e, q: (e > 4.5) & (e < 34) & (y < 150), low); grove(T_, spots, 2, (.75, 1.3)); grove(T_, inner, 5, (.5, .85)); grove(T_[:3], low, 6, (.10, .30)); grove(pa_, palms, 3, (1., 1.5))
 
 
 # ------------------------------------------------------------------ the city
+MOVE = os.environ.get('MOVE')                       # "8:0-47/192": a round of 8 seconds in 192 moments, of which this job makes 0 to 47
+ROUND = float(MOVE.split(':')[0]) if MOVE else 8.
+
+
+def flowing(n, make):
+    """Something that changes with time (seconds) and comes round without a seam: two runs, one round apart, melt into each other; what melting takes from the height is given back."""
+    if not MOVE: return make(0.)
+    v = n.N.new('ShaderNodeValue'); v.name = 'moment'; a = v.outputs[0]; b = n.math('SUBTRACT', 1., a); one, two = make(n.math('MULTIPLY', a, ROUND)), make(n.math('MULTIPLY', n.math('SUBTRACT', a, 1.), ROUND)); w = n.math('DIVIDE', 1., n.math('SQRT', n.math('ADD', n.math('MULTIPLY', a, a), n.math('MULTIPLY', b, b)))); c = lambda q: n.math('SUBTRACT', q, .5); return n.math('ADD', .5, n.math('MULTIPLY', w, n.math('ADD', n.math('MULTIPLY', b, c(one)), n.math('MULTIPLY', a, c(two)))))
+
+
+def moments(path):
+    """Renders this job's moments of the round, or of what BOX=x0,x1,y0,y1 (shares of the picture, from below) takes in, to path-0000.png and on. Boats rock, water runs, smoke drifts; the light and everything else stand."""
+    import time; _, q = MOVE.split(':'); q, n = q.split('/'); a, b = (int(v) for v in q.split('-')); n = int(n); s = bpy.context.scene; s.render.use_persistent_data = True; box_ = os.environ.get('BOX')
+    if box_: s.render.use_border = s.render.use_crop_to_border = True; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = (float(v) for v in box_.split(','))
+    V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]; J = [(j, tuple(j.rotation_euler), j.location.z, i * 2.4) for i, j in enumerate(BOATS)]; s.cycles.seed = 3
+    for k in range(a, b + 1):
+        f = '%s-%04d.png' % (path, k)
+        if os.path.exists(f): continue
+        t = time.time(); u = k / n
+        for v in V: v.outputs[0].default_value = u
+        for j, e, z, h in J: w = 2 * math.pi * u; j.rotation_euler = (e[0] + R(1.3) * math.sin(3 * w + h), e[1] + R(.6) * math.sin(2 * w + h * 2), e[2] + R(.5) * math.sin(w + h)); j.location.z = z + .035 * math.sin(2 * w + h * 1.7)
+        s.render.filepath = f; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('moment', k, round(time.time() - t), 's', flush=True)
+
+
+BOATS = []
+
+
 def river_water():
     """A slow silty river in the evening air: waves of a few metres, ripples and the finest shiver on top, glassy lanes between, greener in the depth, brown where the mud is stirred along the bank."""
-    o = water(RIVER, '#0d1712', 1., .03); m = o.data.materials[0]; n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); p = n.node('NewGeometry', 0); x, y, z = n.xyz(p); lane = n.step(.40, .62, n.noise(n.comb(n.math('MULTIPLY', x, .010), n.math('MULTIPLY', y, .035), 0.), 1., 4, .55, .8)); f = lambda k, dx, a: n.noise(n.vec('ADD', n.comb(n.math('MULTIPLY', x, k * dx), n.math('MULTIPLY', y, k), 0.), (k * 7, 0, 0)), 1., 3, .55, a)
-    h = n.math('ADD', n.math('MULTIPLY', f(.30, .55, .5), .16), n.math('MULTIPLY', n.math('ADD', .25, lane), n.math('ADD', n.math('MULTIPLY', f(1.5, .6, .6), .060), n.math('MULTIPLY', f(6., .7, .3), .011)))); q = n.N.new('ShaderNodeBump'); q.inputs['Distance'].default_value = 1.; q.inputs['Strength'].default_value = 1.; n.put(q.inputs['Height'], h); n.L.new(q.outputs[0], b.inputs['Normal']); n.put(b.inputs['Roughness'], n.math('ADD', .02, n.math('MULTIPLY', lane, .05)))
+    o = water(RIVER, '#0d1712', 1., .03); m = o.data.materials[0]; n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); p = n.node('NewGeometry', 0); x, y, z = n.xyz(p); lane = n.step(.40, .62, n.noise(n.comb(n.math('MULTIPLY', x, .010), n.math('MULTIPLY', y, .035), 0.), 1., 4, .55, .8)); f = lambda k, dx, a: flowing(n, lambda t: n.node('TexNoise', 0, dict(noise_dimensions='4D'), Vector=n.comb(n.math('MULTIPLY', n.math('ADD', x, n.math('MULTIPLY', t, .30)), k * dx), n.math('MULTIPLY', n.math('SUBTRACT', y, n.math('MULTIPLY', t, .26)), k), k * 7.), W=n.math('MULTIPLY', t, .16 * k ** .5), Scale=1., Detail=3., Roughness=.55, Distortion=a))
+    h = n.math('ADD', n.math('MULTIPLY', f(.30, .55, .5), .16), n.math('MULTIPLY', n.math('ADD', .25, lane), n.math('ADD', n.math('MULTIPLY', f(1.5, .6, .6), .060), n.math('MULTIPLY', f(6., .7, .3), .011)))); q = n.N.new('ShaderNodeBump'); q.inputs['Distance'].default_value = 1.; q.inputs['Strength'].default_value = 1.; n.put(q.inputs['Height'], h); n.L.new(q.outputs[0], b.inputs['Normal']); n.put(b.inputs['Roughness'], n.math('ADD', .02, n.math('ADD', n.math('MULTIPLY', lane, .05), n.math('MULTIPLY', n.step(150., 900., n.vec('LENGTH', p)), .16))))
     silt = n.mix(n.noise(p, .02, 4), '#39412c', '#5a4d34'); u = next(q for q in n.N if q.type == 'OUTPUT_MATERIAL'); mx = n.N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .22; n.L.new(b.outputs[0], mx.inputs[1]); n.L.new(n.node('BsdfDiffuse', 0, None, Color=silt), mx.inputs[2]); n.L.new(mx.outputs[0], u.inputs[0])
 
 
@@ -160,7 +203,7 @@ def city(night=0.):
     """The town, the fort and the river front (city.py), people on roofs and steps, trees in the yards, boats, smoke."""
     import city as TOWN; ppl, trees = TOWN.build(height, CITY, CR, RIVER, COURSE, WIDE, edge_of, noisy, sm, night, float(os.environ.get('LOD', 1))); g = random.Random(9); lf = bpy.data.materials.get('leaf') or leafage('leaf', '#3f5a2a', '#8a9a3a'); K_ = [crown('round', 11 + i, 4200, .40, lf) for i in range(2)] + [crown('wide', 15, 4600, .42, lf), crown('tall', 16, 2600, .36, lf)]
     for x, y, z, k in trees: grove(K_, [(x, y, z)], g.randrange(10 ** 6), (k * .9, k * 1.1))
-    for x, y, z in ppl: bake(g.choice(FOLK), (x, y, z + .02), g.uniform(.98, 1.12) * MAN, g.uniform(0, 360), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678', '#7a5a3a', '#d2c8b2')))
+    for x, y, z in ppl: bake(g.choice(FOLK), (x, y, z + .02), g.uniform(.98, 1.12) * MAN, g.uniform(-60, 90), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678', '#7a5a3a', '#d2c8b2')))      # seen from behind or from the side
     boats(); smoke(); hearths(g.sample([q for q in ppl if q[2] < RIVER + 60], min(len(ppl), 16)))
 
 
@@ -170,7 +213,7 @@ MAN = 1.33                                         # scale that makes a figure o
 
 def boat(x, y, L, turn, seed, sail=False, tent=False, crew=2, rope=None):
     """A planked river boat: strakes that overlap, ribs, thwarts, a deck of bamboo, oars, jars and bales; a furled or set sail; a rope to the shore."""
-    g = random.Random(seed); j = joint(None, (x, y, RIVER + g.uniform(-.05, .05))); j.rotation_euler = (R(g.uniform(-2, 2)), R(g.uniform(-1, 1)), R(turn)); wood, cloth_, straw, ropem = surf_wood(), leafage('sail', '#a89a80', '#a08a68'), simple('straw', '#8f7a4c', .95), simple('rope', '#8a7452', .95); U = np.linspace(-1, 1, 29); B = L * g.uniform(.10, .13)
+    g = random.Random(seed); j = joint(None, (x, y, RIVER + g.uniform(-.05, .05))); j.rotation_euler = (R(g.uniform(-2, 2)), R(g.uniform(-1, 1)), R(turn)); BOATS.append(j); wood, cloth_, straw, ropem = surf_wood(), leafage('sail', '#a89a80', '#a08a68'), simple('straw', '#8f7a4c', .95), simple('rope', '#8a7452', .95); U = np.linspace(-1, 1, 29); B = L * g.uniform(.10, .13)
     half = lambda u: B * (1 - abs(u) ** 2.4) ** .8 + .04; keel = lambda u: -.30 + .22 * L * .10 * abs(u) ** 3 * 4; rim = lambda u: .38 + .055 * L * abs(u) ** 2.6 + .05 * L * max(0, -u) ** 4; n = 6; V, F, C = [], [], []; tone_ = g.choice(((.20, .13, .085), (.27, .18, .115), (.13, .15, .15), (.24, .13, .09)))
     for side in (-1, 1):
         for k in range(n):                                             # one strake after the other, each a little proud of the one below
@@ -199,7 +242,7 @@ def boat(x, y, L, turn, seed, sail=False, tent=False, crew=2, rope=None):
                 for u in np.linspace(0, 1, NU + 1): P.append((m + .12 + L * (.13 * math.sin(math.pi * min(1, v * 1.02)) * (1 - (2 * u - 1) ** 2 * .7) + .006 * math.sin(u * 40 + v * 3) * (1 - v)), (u - .5) * L * (.44 + .10 * (1 - v)), h * (.16 + .79 * v) + .02 * L * (2 * u - 1) ** 2 * (1 - v))); K.append((int(u * 7.99), int(v * 4.99)))
             tones = {}; mesh(P, [(i * (NU + 1) + k, i * (NU + 1) + k + 1, i * (NU + 1) + k + NU + 2, i * (NU + 1) + k + NU + 1) for i in range(NV) for k in range(NU)], cloth_, j, cols=[tuple(q * tones.setdefault(k, g.uniform(.62, 1.02)) for q in (1, .96, .88)) for k in K])
         else: tube([(m + .15, L * (.24 - .48 * i / 16), h * .95 - .16 - .05 * math.sin(i * 1.9)) for i in range(17)], [.05 + .11 * math.sin(math.pi * i / 16) * (1 + .25 * math.sin(i * 2.7)) for i in range(17)], cloth_, j)
-    for i in range(crew): u = (-.72, .3, .05, -.35)[i % 4]; q = Vector((u * L / 2, g.uniform(-.2, .2), rim(u) - .1)); q.rotate(j.rotation_euler); bake(g.choice(FOLK), tuple(q + j.location), g.uniform(.98, 1.1) * MAN, g.uniform(0, 360), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678')))
+    for i in range(crew): u = (-.72, .3, .05, -.35)[i % 4]; q = Vector((u * L / 2, g.uniform(-.2, .2), rim(u) - .1)); q.rotate(j.rotation_euler); bake(g.choice(FOLK), tuple(q + j.location), g.uniform(.98, 1.1) * MAN, g.uniform(-60, 90), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678')))
     if rope:
         q = Vector((L / 2, 0, rim(1))); q.rotate(j.rotation_euler); a, b = q + j.location, Vector(rope); tube([tuple(a.lerp(b, t) - Vector((0, 0, .5 * math.sin(math.pi * t)))) for t in np.linspace(0, 1, 9)], [.02] * 9, ropem)
 
@@ -215,20 +258,23 @@ def surf_wood():
     c = n.vec('SCALE', n.node('Attribute', 0, dict(attribute_name='col')), k=n.math('ADD', .45, n.math('MULTIPLY', f, 1.15))); n.put(b.inputs['Base Color'], n.mix(n.math('MULTIPLY', wet, .7), c, '#120f0b')); n.put(b.inputs['Roughness'], n.math('SUBTRACT', .82, n.math('MULTIPLY', wet, .45))); return m
 
 
+CLEAR = []                                          # places (x, y, reach) where no boat may lie; may hold functions that give them once the town stands
+
+
 def boats():
     """Boats lying with their bows on the water stairs, some in twos and threes, and a few under way."""
-    g = random.Random(3); T = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(COURSE[:, :2], axis=0).T))]); at = lambda t: np.array([np.interp(t, T, COURSE[:, 0]), np.interp(t, T, COURSE[:, 1])]); t = T[np.argmin(np.abs(COURSE[:, 1] - 300) + 1e3 * (COURSE[:, 0] > 120))] + 5; end = t + 320; k = 0
+    no = [q() if callable(q) else q for q in CLEAR]; free = lambda x, y: all(math.hypot(x - a, y - b) > c for a, b, c in no); g = random.Random(3); T = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(COURSE[:, :2], axis=0).T))]); at = lambda t: np.array([np.interp(t, T, COURSE[:, 0]), np.interp(t, T, COURSE[:, 1])]); t = T[np.argmin(np.abs(COURSE[:, 1] - 300) + 1e3 * (COURSE[:, 0] > 120))] + 5; end = t + 320; k = 0
     while t < end:
         for _ in range(g.choice((1, 1, 2, 3))):
-            p, q = at(t), at(t + 1); d = (q - p) / np.hypot(*(q - p)); nrm = np.array((d[1], -d[0])); L = g.uniform(6.5, 13); a = p + nrm * (WIDE - 3.4 - L * .5 + g.uniform(-1, .6)); boat(a[0], a[1], L, math.degrees(math.atan2(nrm[1], nrm[0])) + g.uniform(-22, 22), 50 + k, None if L > 9 and g.random() < .5 else False, g.random() < .35, g.choice((0, 1, 1, 2)), (*(p + nrm * (WIDE + 1.) + d * g.uniform(-2, 2)), RIVER + 1.)); t += g.uniform(2.6, 4.2); k += 1
+            p, q = at(t), at(t + 1); d = (q - p) / np.hypot(*(q - p)); nrm = np.array((d[1], -d[0])); L = g.uniform(6.5, 13); a = p + nrm * (WIDE - 3.4 - L * .5 + g.uniform(-1, .6)); free(a[0], a[1]) and boat(a[0], a[1], L, math.degrees(math.atan2(nrm[1], nrm[0])) + g.uniform(-22, 22), 50 + k, None if L > 9 and g.random() < .5 else False, g.random() < .35, g.choice((0, 1, 1, 2)), (*(p + nrm * (WIDE + 1.) + d * g.uniform(-2, 2)), RIVER + 1.)); t += g.uniform(2.6, 4.2); k += 1
         t += g.uniform(5, 26)
-    for i, (x, y, L, turn, sl, tn, cr) in enumerate(((-52, 356, 15, 140, True, False, 3), (-138, 456, 14, 120, True, False, 2), (-8, 326, 9, 25, False, False, 2), (-232, 520, 15, 135, True, True, 2), (-96, 402, 9, 118, False, True, 2), (-330, 640, 17, 110, True, False, 0), (-560, 860, 20, 130, True, False, 0), (52, 296, 10, 200, None, True, 2), (-190, 500, 9, 60, False, False, 0), (-405, 700, 16, 100, True, False, 0))): boat(x, y, L, turn, 20 + i, sl, tn, cr)
+    for i, (x, y, L, turn, sl, tn, cr) in enumerate(((-52, 356, 15, 140, True, False, 3), (-138, 456, 14, 120, True, False, 2), (-8, 326, 9, 25, False, False, 2), (-232, 520, 15, 135, True, True, 2), (-96, 402, 9, 118, False, True, 2), (-330, 640, 17, 110, True, False, 0), (-560, 860, 20, 130, True, False, 0), (52, 296, 10, 200, None, True, 2), (-190, 500, 9, 60, False, False, 0), (-405, 700, 16, 100, True, False, 0))): free(x, y) and boat(x, y, L, turn, 20 + i, sl, tn, cr)
 
 
 def veil(name, col, dens, scale=3., strength=1., soft=.5):
     """Flat card of smoke or dust: noise fading to nothing at its edges."""
     m = bpy.data.materials.new(name); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); uv = n.node('TexCoord', 'Generated'); x, y, z = n.xyz(uv); e = n.math('MULTIPLY', n.math('MULTIPLY', n.math('MULTIPLY', x, n.math('SUBTRACT', 1., x)), 4.), n.math('MULTIPLY', n.math('MULTIPLY', z, n.math('SUBTRACT', 1., z)), 4.))
-    a = n.math('MULTIPLY', n.math('MULTIPLY', n.math('POWER', e, soft + .6), n.step(.28, .72, n.noise(n.vec('MULTIPLY', n.node('NewGeometry', 0), (1. / scale,) * 3), 1., 5, .55, .6))), dens); mx = n.N.new('ShaderNodeMixShader'); n.put(mx.inputs[0], a); n.L.new(n.node('BsdfTransparent', 0), mx.inputs[1]); n.L.new(n.node('Emission', 0, None, Color=lin4(col), Strength=strength), mx.inputs[2]); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(mx.outputs[0], o.inputs[0]); m['aired'] = 1; return m
+    a = n.math('MULTIPLY', n.math('MULTIPLY', n.math('POWER', e, soft + .6), n.step(.28, .72, flowing(n, lambda t: n.noise(n.vec('MULTIPLY', n.vec('SUBTRACT', n.node('NewGeometry', 0), n.comb(n.math('MULTIPLY', t, .35), 0., n.math('MULTIPLY', t, 1.1))), (1. / scale,) * 3), 1., 5, .55, .6)))), dens); mx = n.N.new('ShaderNodeMixShader'); n.put(mx.inputs[0], a); n.L.new(n.node('BsdfTransparent', 0), mx.inputs[1]); n.L.new(n.node('Emission', 0, None, Color=lin4(col), Strength=strength), mx.inputs[2]); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(mx.outputs[0], o.inputs[0]); m['aired'] = 1; return m
 
 
 def card(x, y, z, w, h, m):
@@ -372,7 +418,7 @@ def arch(m):
         s = Slab(w, h, seed=71, z=0.); hole = s.poly([(q[0][0], h + 9), *q, (q[-1][0], h + 9)]); s.A = ~hole; d = nd.distance_transform_edt(~hole) / K; s.lay((d < 15) & ~hole, 9, 6, 0); s.lay((d > 19) & (d < 25), 4, 3, 0)
         fr = (s.y < 12) & ~hole; s.lay(fr, 6, 5, 2); free = (d > 30) & ~hole & (s.y > 17) & (s.x > 24) & (s.x < w - 24); s.flat(free, -7); pack(s, free, -7, 44, 5, 5); chisel(s, .4); dress(s, 4, paint=.25, gild=0., amp=.4); return s
     s = kept('arch', make); y0 = PY - .16
-    carve_on(s, lambda u, v, H_: (u / px - PX, y0 - H_ / px, ZB + .05 - v / px), m); T_ = np.array(E); n = len(T_); X = np.stack([T_[:, 0]] * 3); Z = np.stack([T_[:, 1]] * 3); Y = np.stack([np.full(n, y0 + e) for e in (-.015, .16, .34)]); surface(X, Y, Z, bpy.data.materials['near_plain'], np.full((3, n, 3), .8) * np.array(lin('#b4694c')) * 1.5)
+    carve_on(s, lambda u, v, H_: (u / px - PX, y0 - H_ / px, ZB + .05 - v / px), m); T_ = np.array(E); n = len(T_); X = np.stack([T_[:, 0]] * 3); Z = np.stack([T_[:, 1]] * 3); Y = np.stack([np.full(n, y0 + e) for e in (-.015, .16, .34)]); surface(X, Y, Z, bpy.data.materials['near_plain'], np.full((3, n, 3), .8) * np.array(lin('#a08872')) * 1.3)
     for a in (-1, 1): box(.42, .30, ZB - low + .05, (a * (PX + .10), PY, (ZB + low) / 2), bpy.data.materials['near_plain'])
 
 
@@ -409,7 +455,8 @@ def floor(m):
 
 
 def frame():
-    m = weathered('near', '#ffffff', '#1c0c08', '#e0a57e', .9, .82, .45, True, 0, .30); weathered('near_plain', '#94583c', '#1f0e09', '#d89a74', .9, .82, .6, False, 0, .35, 0, .5); f = weathered('near_floor', '#8a5b45', '#24130d', '#c79a80', 1.4, .55, .35, False, 0, .3, .25)
+    m = weathered('near', '#ffffff', '#1c0c08', '#e0a57e', .9, .82, .45, True, 0, .30); weathered('near_plain', '#927a66', '#241812', '#c9b29a', .9, .82, .6, False, 0, .35, 0, .5); f = weathered('near_floor', '#85705f', '#241a14', '#bca894', 1.4, .55, .35, False, 0, .3, .25)
+    n = Nodes(m.node_tree); a = next(q for q in n.N if q.type == 'ATTRIBUTE'); to = [l.to_socket for l in a.outputs[0].links]; h = n.N.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = .58; h.inputs['Value'].default_value = 1.35; h.inputs['Hue'].default_value = .538; n.L.new(a.outputs[0], h.inputs['Color']); [n.L.new(h.outputs[0], q) for q in to]      # buff and rose sandstone; its paint has faded
     pillar_pair(m); arch(m); beam(m); rail(m); floor(f)
 
 
@@ -417,23 +464,25 @@ def frame():
 def silk(name, col, glow, edge='#d8a23c', width=1., band=.07):
     """Heavy red cloth with a woven golden border; the sun comes through it. Attribute 'col' x: place across, y: place down."""
     m = bpy.data.materials.new(name); m.use_nodes = True; n = Nodes(m.node_tree); n.N.clear(); a = n.node('Attribute', 0, dict(attribute_name='col')); u, v, _ = n.xyz(a); bd = n.math('MAXIMUM', n.math('GREATER_THAN', u, 1 - band), n.math('MAXIMUM', n.math('LESS_THAN', u, band), n.math('GREATER_THAN', v, .955)))
-    q = n.math('ABSOLUTE', n.math('SUBTRACT', n.math('MULTIPLY', n.math('MINIMUM', u, n.math('SUBTRACT', 1., u)), 2. / band), 1.)); w_ = n.math('ABSOLUTE', n.math('SUBTRACT', n.math('MULTIPLY', n.math('FRACT', n.math('MULTIPLY', v, 26.)), 2.), 1.)); loz = n.math('ADD', q, w_); fig = n.math('MAXIMUM', n.math('GREATER_THAN', q, .84), n.math('MAXIMUM', n.math('LESS_THAN', loz, .34), n.math('MULTIPLY', n.math('GREATER_THAN', loz, .56), n.math('LESS_THAN', loz, .74)))); gold = n.math('MULTIPLY', bd, fig); p = n.node('NewGeometry', 0); w = n.noise(p, 260, 2, .5); cl = n.noise(p, 3, 4, .6); k = n.math('ADD', .65, n.math('ADD', n.math('MULTIPLY', w, .3), n.math('MULTIPLY', cl, .4)))
-    c = n.vec('SCALE', n.mix(gold, col, edge), k=k); t = n.vec('SCALE', n.mix(gold, glow, '#7a4a10'), k=k); b = n.N.new('ShaderNodeBsdfPrincipled'); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Roughness'], n.math('SUBTRACT', .62, n.math('MULTIPLY', gold, .25))); n.put(b.inputs['Sheen Weight'], .35); n.put(b.inputs['Metallic'], n.math('MULTIPLY', gold, .5))
+    q = n.math('ABSOLUTE', n.math('SUBTRACT', n.math('MULTIPLY', n.math('MINIMUM', u, n.math('SUBTRACT', 1., u)), 2. / band), 1.)); w_ = n.math('ABSOLUTE', n.math('SUBTRACT', n.math('MULTIPLY', n.math('FRACT', n.math('MULTIPLY', v, 26.)), 2.), 1.)); loz = n.math('ADD', q, w_); fig = n.math('MAXIMUM', n.math('GREATER_THAN', q, .84), n.math('MAXIMUM', n.math('LESS_THAN', loz, .34), n.math('MULTIPLY', n.math('GREATER_THAN', loz, .56), n.math('LESS_THAN', loz, .74)))); gold = n.math('MULTIPLY', bd, fig); p = n.node('NewGeometry', 0); w = n.math('MAXIMUM', n.noise(n.comb(n.math('MULTIPLY', u, 46.), n.math('MULTIPLY', v, 900.), 0.), 1., 3, .65), n.noise(n.comb(n.math('MULTIPLY', u, 700.), n.math('MULTIPLY', v, 50.), 4.), 1., 3, .65)); cl = n.noise(n.comb(n.math('MULTIPLY', u, 2.2), n.math('MULTIPLY', v, 1.6), 0.), 2., 5, .62); fade = n.math('MULTIPLY', n.step(.42, .74, cl), .42); k = n.math('ADD', .65, n.math('ADD', n.math('MULTIPLY', w, .3), n.math('MULTIPLY', cl, .4)))
+    c = n.vec('SCALE', n.mix(gold, n.mix(fade, col, '#a8705c'), n.mix(n.math('MULTIPLY', fade, 1.6), edge, '#6b4a34')), k=k); t = n.vec('SCALE', n.mix(gold, glow, '#7a4a10'), k=k); b = n.N.new('ShaderNodeBsdfPrincipled'); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Roughness'], n.math('SUBTRACT', .62, n.math('MULTIPLY', gold, .25))); n.put(b.inputs['Sheen Weight'], .35); n.put(b.inputs['Metallic'], n.math('MULTIPLY', gold, .5)); bp = n.N.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = .0006; bp.inputs['Strength'].default_value = .8; n.put(bp.inputs['Height'], n.math('ADD', w, n.math('MULTIPLY', gold, .8))); n.L.new(bp.outputs[0], b.inputs['Normal'])
     mx = n.N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .34; n.L.new(b.outputs[0], mx.inputs[1]); n.L.new(n.node('BsdfTranslucent', 0, None, Color=t), mx.inputs[2]); o = n.N.new('ShaderNodeOutputMaterial'); n.L.new(mx.outputs[0], o.inputs[0]); return m
 
 
-def curtain(side=1, wide=1.25, m=None, blow=1., tie=.40, phase=0., yo=.55):
-    """A hanging gathered to the pillar by a cord: falls from the beam, narrows to the tie, spreads below."""
-    nu, nv = 420, 300; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv)); top = ZB + .02; zt = top * (1 - tie * (1 if not TALL else .9)); z = top - v * (top - .05); g = np.exp(-((z - zt) / .34) ** 2); above = z > zt; x_out = PX + .30; w = np.where(above, wide * (.22 + .78 * sm(zt, top, z) ** 1.5), wide * (.22 + .36 * sm(zt, 0, z))); f = u + .02 * np.sin(9 * u + 3 * v + phase)
-    x = x_out - w * (1 - f); belly = .16 * np.sin(math.pi * sm(zt, top, z)) * (1 - f); amp = (.030 + .055 * (1 - g)) * (.5 + .5 * (w / wide)); y = np.sin(f * 2 * math.pi * 8.5 + .8 * np.sin(v * 5 + phase)) * amp + np.sin(f * 2 * math.pi * 3.3 + 2 * v + 1) * amp * .8 + .02 * np.sin(f * 2 * math.pi * 19 + v * 9)
-    y = PY - yo - y - blow * .30 * np.sin(math.pi * sm(top, 0, z)) * np.clip(1 - f, 0, 1) ** 1.5; z = z - .20 * np.sin(math.pi * f) * sm(top, zt, z) * above - (.30 * (1 - f) * np.sin(math.pi * np.clip((top - z) / (top - zt), 0, 1))) * above; x = x - belly * .4
-    o = surface(side * x, y, z, m, np.stack([u, v, 0 * u], -1)); o.modifiers.new('s', 'SOLIDIFY').thickness = .004; cord = brass('cord', '#c8963c', .5); c = x_out - wide * .11
-    for k in range(3): tube([(side * (c + wide * .155 * math.cos(a)), PY - yo + .13 * math.sin(a), zt - .02 + .035 * k + .05 * math.cos(a)) for a in np.linspace(0, 6.283, 40)[:-1]], .016, cord, closed=True, seg=10)
-    for k in (0, 1): q = Vector((side * (c - .04 - .07 * k), PY - yo - .15, zt - .06 - .10 * k)); tube([q + Vector((0, 0, .10)), q], .009, cord); loft([(0, .012, .012), (-.03, .034, .034), (-.06, .028, .028), (-.24, .045, .045)], cord, loc=q, seg=24, fold=.12, nfold=12)
+def curtain(side=1, wide=1.25, m=None, tie=.40, seed=2, yo=.55, name='r'):
+    """A hanging on its rod, drawn to the pillar by a cord: worked out as cloth in drape.py. MOMENT=k of a round of moments for the moving picture."""
+    import drape; top = ZB + .02; zt = top * (1 - tie * (1 if not TALL else .9)); k = int(os.environ.get('MOMENTS', 0)); q = drape.hang(OUT, name + ('_tall' if TALL else '') + ('_%d' % k if k else ''), top=top, wide=wide, tie_z=zt, tie_x=.17, seed=seed, moments=k); P = q[0]; nv, nu = P.shape[:2]; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv)); X0 = PX + .30
+    o = surface(side * (X0 - P[..., 0]), PY - yo + P[..., 1], P[..., 2], m, np.stack([1 - u, v, 0 * u], -1)); b = o.modifiers.new('f', 'SUBSURF'); b.levels = b.render_levels = 1; o.modifiers.new('s', 'SOLIDIFY').thickness = .003; o['moments'] = len(q); cord = brass('cord', '#a8793a', .6); r = P[int(round((top - zt) / (top - .04) * (nv - 1)))]; c, a, w = side * (X0 - r[:, 0].mean()), PY - yo + r[:, 1].mean(), (r[:, 0].max() - r[:, 0].min()) / 2 + .012; d = (r[:, 1].max() - r[:, 1].min()) / 2 + .012
+    for k in range(4):                                                 # a twisted cord, wound three times and a half
+        for tw in (0, math.pi): tube([(c + (w + .006 * math.cos(9 * a_ + tw)) * math.cos(a_), a + (d + .006 * math.sin(9 * a_ + tw)) * math.sin(a_), zt - .02 + .019 * k + .003 * math.sin(a_ * 2 + k)) for a_ in np.linspace(0, 6.283, 90)[:-1]], .0062, cord, closed=True, seg=7)
+    for k in (0, 1):
+        q0 = Vector((c - side * (.02 + .045 * k), a - d - .02, zt - .03)); e = q0 + Vector((side * .01 * k, -.012, -.16 - .09 * k)); tube([q0, q0.lerp(e, .5) + Vector((.006, 0, 0)), e], .0058, cord, seg=8); loft([(0, .009, .009), (-.012, .021, .021), (-.026, .024, .024), (-.040, .016, .016), (-.046, .019, .019)], cord, loc=e, seg=20); g = random.Random(k)
+        for _ in range(110): t, f = g.uniform(0, 6.283), g.uniform(.2, 1) ** .5; tube([(e.x + .016 * f * math.cos(t), e.y + .016 * f * math.sin(t), e.z - .044), (e.x + .024 * f * math.cos(t), e.y + .024 * f * math.sin(t), e.z - .10), (e.x + .022 * f * math.cos(t + .1), e.y + .022 * f * math.sin(t + .1), e.z - .185 - g.uniform(0, .012))], .0011, cord, seg=4)
+    return o
 
 
 def drapes():
-    m = silk('silk', '#8e1410', '#d8321a'); curtain(1, 1.45 if not TALL else .95, m); curtain(-1, .80 if not TALL else .62, m, .4, phase=2.)
+    m = silk('silk', '#74201a', '#a8331f', '#b58a48'); return curtain(1, 1.45 if not TALL else .95, m, name='right'), curtain(-1, .95 if not TALL else .70, m, .44, seed=5, name='left')
 
 
 def wick(at, h, flame):
@@ -479,18 +528,24 @@ def table():
     import desk; X, Y0, Y1, zt, wd = (.62, 2.02, 3.42, .80, 3.7) if not TALL else (.0, 1.75, 3.0, .62, 2.0); box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
     if TALL: px = 420.; hp = zt - .14; s = kept('apron', lambda: apron(int((wd - .5) * px), int(hp * px))); carve_on(s, lambda u, v, H_: (X - (wd - .5) / 2 + u / px, Y0 + .185 - H_ / px, zt - .13 - v / px), bpy.data.materials['near'])
     desk.place(noisy, sm, COAST, LANKA, STREAMS, spline, OUT, TALL, X, Y0, Y1, zt, wd, token)
-    # a rug's edge and a small oil lamp at the left
-    cl = silk('rug', '#4c0d0c', '#4c0d0c', band=.05); n, k = 90, 200; x0 = X - wd / 2 + (.28 if not TALL else .12); u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k)); ln = v * (Y1 - Y0 + .9); y = np.where(ln < Y1 - Y0 + .02, Y1 + .01 - ln, Y0 - .012); z = np.where(ln < Y1 - Y0 + .02, zt + .006, zt - (ln - (Y1 - Y0)) + .02); surface(x0 + u * .46 + .006 * np.sin(v * 9), y - .012 * np.sin(u * 30) * (ln > Y1 - Y0), z + .0015 * np.sin(u * 5 + v * 7), cl, np.stack([u, v, 0 * u], -1))
+    x0 = X - wd / 2 + (.28 if not TALL else .12)
     dx, dy = (x0 + .23, Y0 + .95) if not TALL else (x0 + .2, Y0 + .30); desk.lamp((dx, dy, zt + .008)); fl = bpy.data.materials.get('flame')
     if fl: wick((dx - .006, dy - .084, zt + .148), .062, fl)
     l = bpy.data.lights.new('diya', 'POINT'); l.energy = 4; l.color = lin('#ffa858'); l.shadow_soft_size = .02; o = bpy.data.objects.new('diya', l); o.location = (dx - .006, dy - .084, zt + .19); bpy.context.scene.collection.objects.link(o)
 
 
 # ------------------------------------------------------------------ light, and all together
+def slant(az, el):
+    """The sun of the picture stands in the arch; its light is taken a little from the side, so that the city shows its forms."""
+    d = Vector((math.sin(R(az)) * math.cos(R(el)), math.cos(R(az)) * math.cos(R(el)), math.sin(R(el))))
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT' and o.data.type == 'SUN': o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+
+
 def light():
     """What the open side of the pavilion behind us gives: a little cool sky, a little warmth from lamps out of sight."""
     s = bpy.context.scene
-    for at, to, size, e, c in (((-2.2, -1.2, 3.0), (.6, 5, 1.4), 2.4, 75, '#ffc890'), ((3.4, .4, 2.6), (0, 5, 2.4), 2., 95, '#8fa6d8')):
+    for at, to, size, e, c in (((-2.2, -1.2, 3.0), (.6, 5, 1.4), 2.4, 60, '#eedcc8'), ((3.4, .4, 2.6), (0, 5, 2.4), 2., 125, '#a5b7d8')):
         l = bpy.data.lights.new('fill', 'AREA'); l.energy, l.size, l.color = e, size, lin(c); o = bpy.data.objects.new('fill', l); s.collection.objects.link(o); o.location = at; o.rotation_euler = (Vector(at) - Vector(to)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False
 
 
@@ -498,10 +553,10 @@ ORDER = dict(land=land, city=city, road=road, frame=frame, cloth=drapes, lamp=la
 
 
 def view(only=None, build=None):
-    t = __import__('time').time(); grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=float(os.environ.get('EXPOSE', 0)), clear=bool(os.environ.get('ALPHA'))); bpy.context.scene.cycles.max_bounces = int(os.environ.get('BOUNCES', 3)); bpy.context.scene.cycles.diffuse_bounces = 2; eye((0, 0, 1.75), HALF, RISE, W, H); sky(*SUN, 7.5, '#ffb870', '#33508f', '#a88fb2', '#f3bd90', '#ff9d3c', .60, '#ffd2a8', '#6c6296', .95, 1.4, 3.)
+    t = __import__('time').time(); grand(W, H, int(os.environ.get('SAMPLES', 24)), exposure=float(os.environ.get('EXPOSE', 0)), clear=bool(os.environ.get('ALPHA'))); bpy.context.scene.cycles.max_bounces = int(os.environ.get('BOUNCES', 3)); bpy.context.scene.cycles.diffuse_bounces = 2; eye((0, 0, 1.75), HALF, RISE, W, H); sky(*SUN, 7., '#ffcb98', '#4a78a6', '#a9bac4', '#ecd6b4', '#ffbe78', .50, '#fbe6cc', '#8d99a6', 1., 1.2, 3.); slant(-46, 13)
     for k, f in ORDER.items():
         if not build or k in build: part(k, f); print(k, round(__import__('time').time() - t), 's', flush=True)
-    light(); haze(3000., '#8a8cb6', '#f6b676', 60., RIVER, 18., .5, .60, focus=6.)
+    light(); haze(4600., '#9fabbb', '#f0cda2', 220., RIVER, 16., .30, .66, focus=6.)
     if os.environ.get('STILL'): [setattr(o, 'visible_camera', False) for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name == 'flame']      # flames are drawn by the game
     for k, o in PARTS.items():
         if only and k not in only: [setattr(q, 'visible_camera', False) for q in o]
@@ -546,7 +601,7 @@ def look(name, when, at=None):
     sky(*D['sun'], D['power'], D['warm'], *D['sky']); when == 'day' or moon(118, 38, .05); land(); city(0. if when == 'day' else .13)
     for m in bpy.data.materials:
         if when != 'day' and m.name.startswith('smoke'): next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[1].default_value = .035
-    q = D['haze']; haze(q[0], q[1], q[2], q[3], RIVER, q[4], q[5], q[6], focus=4.); snap(os.path.join(OUT, name + '.png'))
+    q = D['haze']; haze(q[0], q[1], q[2], q[3], RIVER, q[4], q[5], q[6], focus=4.); moments(os.path.join(OUT, name)) if MOVE else snap(os.path.join(OUT, name + '.png'))
 
 
 def tablet(w, h):
@@ -563,5 +618,5 @@ def tablet(w, h):
 if __name__ == '__main__' and WHAT == 'tablet': tablet(W, H); snap(os.path.join(OUT, 'tablet.png'))
 elif __name__ == '__main__' and WHAT == 'chain': chain(); snap(os.path.join(OUT, 'chain.png'))
 elif __name__ == '__main__':
-    n, _, p = WHAT.partition(':'); o = os.environ.get('ONLY'); view(o and o.split(','), p and p.split(',')); anchors(os.path.join(OUT, 'anchors_%s%s.json' % (n, '_tall' if TALL else ''))); snap(os.path.join(OUT, n + '.png'))
+    n, _, p = WHAT.partition(':'); o = os.environ.get('ONLY'); view(o and o.split(','), p and p.split(',')); anchors(os.path.join(OUT, 'anchors_%s%s.json' % (n, '_tall' if TALL else ''))); moments(os.path.join(OUT, n)) if MOVE else snap(os.path.join(OUT, n + '.png'))
     f = os.path.join(OUT, '_chart%d.png' % os.getpid()); os.path.exists(f) and os.remove(f)

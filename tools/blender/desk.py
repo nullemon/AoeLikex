@@ -53,7 +53,7 @@ def teak(name='teak'):
     c = n.mix(ring, '#4a2c18', '#7a5030'); c = n.mix(n.math('MULTIPLY', fine, .55), c, '#2e1a0e'); c = n.vec('SCALE', c, k=n.math('ADD', .62, n.math('MULTIPLY', n.node('TexWhiteNoise', 0, dict(noise_dimensions='1D'), W=k), .55))); c = n.mix(n.math('MULTIPLY', pore, .6), c, '#160c07'); worn = n.step(.50, .70, g); c = n.mix(n.math('MULTIPLY', worn, .38), c, '#a07c58'); sc = scratches(n, p, 46., 1.1, .05); c = n.mix(n.math('MULTIPLY', sc, .5), c, '#b08a62'); stain = n.step(.60, .66, n.noise(p, 2.1, 6, .55, .3)); c = n.mix(n.math('MULTIPLY', stain, .5), c, '#1c100a')
     for u, v, r in ((-1.32, .36, .048), (-1.24, .45, .048), (.42, .12, .041)):      # rings left by lamps and cups
         d = n.vec('LENGTH', n.vec('SUBTRACT', p, (u, v, 0.))); e = n.math('MULTIPLY', n.math('EXPONENT', n.math('MULTIPLY', n.math('POWER', n.math('MULTIPLY', n.math('SUBTRACT', d, r), 420.), 2.), -1.)), n.step(.30, .6, n.noise(p, 22., 3))); c = n.mix(n.math('MULTIPLY', e, .75), c, '#120a06')
-    edge = n.node('Attribute', 0, dict(attribute_name='col')); c = n.vec('MULTIPLY', c, edge); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Roughness'], n.math('ADD', .30, n.math('ADD', n.math('MULTIPLY', worn, .22), n.math('ADD', n.math('MULTIPLY', fine, .16), n.math('MULTIPLY', sc, .2))))); bump(n, b, n.math('SUBTRACT', n.math('MULTIPLY', fine, -.35), n.math('ADD', n.math('MULTIPLY', pore, .5), n.math('MULTIPLY', sc, .9))), .0011); return m
+    edge = n.node('Attribute', 0, dict(attribute_name='col')); c = n.vec('MULTIPLY', c, edge); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Roughness'], n.math('ADD', .46, n.math('ADD', n.math('MULTIPLY', worn, .22), n.math('ADD', n.math('MULTIPLY', fine, .16), n.math('MULTIPLY', sc, .2))))); b.inputs['Specular IOR Level'].default_value = .28; bump(n, b, n.math('SUBTRACT', n.math('MULTIPLY', fine, -.35), n.math('ADD', n.math('MULTIPLY', pore, .5), n.math('MULTIPLY', sc, .9))), .0011); return m
 
 
 # ------------------------------------------------------------------ the map
@@ -140,7 +140,7 @@ def ring_skirt(j, r, fall=.20, mat=None, pitch=.0078):
                 q = 2 * math.pi * u / nr; o = e1 * math.cos(q) + e2 * math.sin(q)
                 for w in range(ns): s = 2 * math.pi * w / ns; V.append(p + o * (R0 + r0 * math.cos(s)) + ax * (r0 * math.sin(s)))
             F += [(b + u * ns + w, b + ((u + 1) % nr) * ns + w, b + ((u + 1) % nr) * ns + (w + 1) % ns, b + u * ns + (w + 1) % ns) for u in range(nr) for w in range(ns)]
-    print('rings', len(F) // (nr * ns), flush=True); return mesh(V, F, mat or metal('mail_steel', '#8d9196', '#3a2f28', .36, 220.), j)
+    print('rings', len(F) // (nr * ns), flush=True); return mesh(V, F, mat or metal('mail_steel', '#6c6e70', '#2c231d', .42, 220.), j)
 
 
 def helmet(at, k=1., turn=0.):
@@ -189,7 +189,7 @@ def talwar(at, turn=0., L=.80):
 
 def lamp(at, flame=None):
     """A small standing oil lamp of brass: oil in the bowl, a wick lying in the lip, soot, spilt oil round the foot."""
-    x, y, z = at; m = metal('brass_worn', '#c9963f', '#4b3a20', .25, 60.); loft([(0, .050, .050), (.004, .056, .056), (.012, .054, .054), (.018, .034, .034), (.026, .016, .016), (.040, .012, .012), (.046, .019, .019), (.054, .019, .019), (.060, .011, .011), (.085, .012, .012), (.095, .026, .026), (.108, .055, .055), (.122, .078, .078), (.130, .084, .084), (.132, .080, .080), (.122, .066, .066), (.114, .040, .040), (.112, .002, .002)], m, loc=at, seg=56)
+    x, y, z = at; m = metal('brass_worn', '#b98b45', '#4a3a24', .27, 60.); loft([(0, .050, .050), (.004, .056, .056), (.012, .054, .054), (.018, .034, .034), (.026, .016, .016), (.040, .012, .012), (.046, .019, .019), (.054, .019, .019), (.060, .011, .011), (.085, .012, .012), (.095, .026, .026), (.108, .055, .055), (.122, .078, .078), (.130, .084, .084), (.132, .080, .080), (.122, .066, .066), (.114, .040, .040), (.112, .002, .002)], m, loc=at, seg=56)
     o, n, b = principled('oil')
     if n: b.inputs['Base Color'].default_value = lin4('#6b4a12'); b.inputs['Roughness'].default_value = .04; b.inputs['Transmission Weight'].default_value = .6
     V = [(x, y, z + .1235)] + [(x + .069 * math.cos(q), y + .069 * math.sin(q), z + .1235) for q in np.linspace(0, 2 * math.pi, 49)[:-1]]; mesh(V, [(0, i + 1, (i + 1) % 48 + 1) for i in range(48)], o); c, n, b = principled('wick_burnt')
