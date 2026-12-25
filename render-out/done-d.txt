@@ -66,3 +66,4 @@ CAST=/tmp/gatecast_15 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dr
 mkdir -p render-out/story8 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_4 boards
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_4 actor:bhil:0-0
 mkdir -p render-out/story8 && ONLY=walls W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 actor:bhils:0-0
