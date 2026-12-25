@@ -529,3 +529,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_sto
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_5
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_truth_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_truth_1
+mkdir -p render-out/busts11 && for w in kanhoji firangoji asafkhan; do python3 tools/blender/busts.py render-out/busts11 $w > render-out/busts11/$w.log 2>&1 || exit 1; done
