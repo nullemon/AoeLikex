@@ -219,6 +219,15 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=224-239@12 W=640 H=360 S
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=272-287@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=640 H=360 SAMPLES=14 THREADS=2 LOD=.8 MOVE=8:0-15/96 python3 tools/blender/credits.py render-out/startdraft2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=640 H=360 SAMPLES=14 THREADS=2 LOD=.8 MOVE=8:48-63/96 python3 tools/blender/credits.py render-out/startdraft2 steps
+mkdir -p render-out/story3 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
+mkdir -p render-out/story3 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
+mkdir -p render-out/story3 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
+mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:tusk2:0-2
+mkdir -p render-out/story3 && ONLY=field W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 boards
+mkdir -p render-out/story3 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 boards
+mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:pratap:0-3
+mkdir -p render-out/story3 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
+mkdir -p render-out/story3 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_4 boards
 mkdir -p render-out/mavala && python3 tools/blender/maratha.py render-out/mavala mavala:4
 CAST=/tmp/introflag84 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 84-89
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:5
@@ -270,6 +279,50 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beas
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:5
 python3 tools/blender/pixel_art.py render-out/r alexander:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 buffalo:4
+mkdir -p render-out/story6 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_1 boards
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_1 actor:akbar:0-3
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_1 actor:gun:4-7
+mkdir -p render-out/story6 && ONLY=wall W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 boards
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 actor:guards:0-0
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 actor:haul2:0-3
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 actor:haul3:4-7
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_2 actor:mason:8-10
+mkdir -p render-out/story6 && ONLY=trench W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_3 boards
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_3 actor:mason1:0-3
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_3 actor:akbar:0-0
+mkdir -p render-out/story6 && ONLY=plain W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_4 boards
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_4 actor:birds:0-3
+mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_4 actor:man:0-0
+mkdir -p render-out/story8 && ONLY=ridge W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_1 boards
+mkdir -p render-out/story8 && ONLY=camp W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_1 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_1 actor:men:0-0
+mkdir -p render-out/story8 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_2 boards
+mkdir -p render-out/story8 && ONLY=water W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_2 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_2 actor:far2:0-0
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_2 actor:woman:0-3
+mkdir -p render-out/story8 && ONLY=woods W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_3 boards
+mkdir -p render-out/story8 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_3 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_3 actor:lamp:0-0
+mkdir -p render-out/story8 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_4 boards
+mkdir -p render-out/story8 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_4 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_4 actor:rana:0-0
+mkdir -p render-out/story8 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 boards
+mkdir -p render-out/story8 && ONLY=side W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 actor:riders:0-0
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 actor:pratap:4-7
+mkdir -p render-out/story8 && ONLY=post W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 boards
+mkdir -p render-out/story8 && ONLY=dust2 W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 actor:horse2:0-3
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 actor:pratap:4-7
+mkdir -p render-out/story8 && ONLY=sky W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 boards
+mkdir -p render-out/story8 && ONLY=arms W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 actor:home1:0-3
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 actor:home2:4-7
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 actor:captain:0-0
+mkdir -p render-out/story8 && ONLY=village W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_4 boards
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_4 actor:birds:0-3
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_4 actor:builder:4-5
+mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_4 actor:plough:0-3
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villagerw:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_b:1
 python3 tools/blender/pixel_art.py render-out/r ashoka:0
