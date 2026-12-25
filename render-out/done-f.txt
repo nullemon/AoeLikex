@@ -111,3 +111,4 @@ python3 tools/blender/grow.py render-out/moss/wild house3_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild range_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild stable_fall
 python3 tools/blender/grow.py render-out/moss/wild town_fall
+python3 tools/blender/grow.py render-out/moss/wild barracks_fall
