@@ -150,9 +150,10 @@ export function record(name, v) {
 const LEVEL = {
   sword: { db: -20.5 }, spear: { db: -23 }, sabre: { db: -21.5 }, cut: { db: -24 }, stab: { db: -25 }, shield: { db: -22.5 }, axe: { db: -24, of: 'chop' }, shoot: { db: -27, gap: 70 },
   arrowhit: { db: -26 }, arrowshield: { db: -26.5 }, arrowwall: { db: -28 }, arrowground: { db: -35, same: 2 }, ricochet: { db: -28, same: 2 }, ramrod: { db: -32, same: 2 },
-  matchlock: { db: -17, same: 4 }, cannon: { db: -12.5 }, ballstone: { db: -17 }, ballearth: { db: -21 }, ramming: { db: -26 }, gunfall: { db: -18, same: 2 },
+  matchlock: { db: -17, same: 4 }, cannon: { db: -12.5 }, greatgun: { db: -11, gap: 300, kind: 'big', same: 2, of: 'cannon', deep: 0.6 }, beamfall: { db: -17, gap: 300, kind: 'big', same: 2, of: 'ram', deep: 0.75 }, greatram: { db: -25, gap: 300, kind: 'big', same: 1, of: 'ramming', deep: 0.7 }, ballstone: { db: -17 }, ballearth: { db: -21 }, ramming: { db: -26 }, gunfall: { db: -18, same: 2 },
   tusk: { db: -20 }, ram: { db: -20 }, charge: { db: -25, gap: 900, same: 2 }, horsefall: { db: -21, same: 2 }, elephantfall: { db: -16, same: 2 }, collapse: { db: -15, same: 2 }, treefall: { db: -20, same: 2 }, creak: { db: -32, gap: 1500, same: 1 },
   chop: { db: -29 }, pick: { db: -31 }, pickiron: { db: -30.5 }, hoe: { db: -36 }, hammer: { db: -31 }, pluck: { db: -39 }, built: { db: -21, same: 1 }, bell: { db: -20, same: 1 }, death: { db: -24 }, ballhit: { db: -26 },
+  // of: made from the takes of another sound; deep: played so much slower and lower
   // more: a call is given again this many times (least, most) with so many seconds from one to the next
   cow: { db: -31 }, buffalo: { db: -32 }, goat: { db: -31 }, sheep: { db: -31 }, deer: { db: -29 }, hen: { db: -35 }, cock: { db: -30 }, langur: { db: -31 }, egret: { db: -35 }, kite: { db: -31 }, bulbul: { db: -32 },
   peacock: { db: -30, more: [0, 2, 1.1] }, bark: { db: -30, more: [0, 2, 0.5] }, parakeet: { db: -33, more: [0, 1, 0.9] }, crow: { db: -32, more: [0, 2, 0.95] }, koel: { db: -30, more: [1, 2, 1.7] }, dove: { db: -33, more: [1, 2, 1.25] }, frog: { db: -36, more: [1, 3, 0.8] },
@@ -292,7 +293,7 @@ export class Audio {
     if (!t) { if (!s.make || (wild && TAKES[name] && this.asked[name] !== 2)) return; const m = this.tape(name); t = { b: m[Math.floor(Math.random() * m.length)], gain: s.vol }; } // an animal keeps silent until it has its voice
     vol *= (name === 'alarm' ? 1 : 0.86 + Math.random() * 0.26) / Math.sqrt(1 + on.length * 0.45 + (kind === 'work' || wild ? live('fight').length * 0.8 : 0));
     this.last[name] = now; vol *= mine;
-    const rate = () => (name === 'alarm' ? 1 : !real ? (name === 'built' || name === 'bell' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
+    const rate = () => (L.deep || 1) * (name === 'alarm' ? 1 : !real ? (name === 'built' || name === 'bell' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
     const to = wild ? this.wild : name === 'alarm' ? this.out : this.fx; /* the alarm stands over the fight, like the voices */ let out = to; if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(to); out = f; } /* the farther, the duller */ else if (c.createStereoPanner && pan) { out = c.createStereoPanner(); out.pan.value = pan; out.connect(to); }
     const again = L.more && real ? L.more[0] + Math.floor(Math.random() * (L.more[1] - L.more[0] + 1)) : 0, tone = rate(); let at = now, end = now;
     for (let i = 0; i <= again; i++) {

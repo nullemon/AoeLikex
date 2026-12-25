@@ -8,6 +8,7 @@ import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
 import { AGES, PLAYERS, LANDS, REALMS, realmTale, costOf, wear } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
 import { boast } from './kingdoms.js';
+import { roar } from './fortworks.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
 import { Input } from './input.js';
@@ -182,7 +183,7 @@ const app = {
           if (seen && !ev.flesh) a.play(R.bits.strike(g, ev), ev.x, ev.y);
           if (seen && ev.heavy) R.bits.stamp((ev.x + ev.sx * 2) / 3, (ev.y + ev.sy * 2) / 3);
           break;
-        case 'shoot': if (seen) a.play(ev.sound || 'shoot', ev.x, ev.y); break;
+        case 'shoot': if (ev.sound === 'greatgun') roar(a, ev.x, ev.y); else if (seen) a.play(ev.sound || 'shoot', ev.x, ev.y); break;
         case 'hunt': if (seen) a.play('shoot', ev.x, ev.y); break;
         case 'found': case 'fell': if (seen) this.life.voice(ev); break;
         case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' ? 'gunfall' : 'death', ev.x, ev.y); break;
