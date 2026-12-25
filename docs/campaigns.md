@@ -8,7 +8,7 @@ The texts under **Opening** and **What happened** are meant for the game as they
 
 ## 1. Rules for every chapter
 
-1. **The side.** Against a force from outside India you are the Indian side. When both sides are Indian, you are the legend.
+1. **The side.** Against a force from outside India you are the Indian side. When both sides are Indian, you are the legend. **New, 25 December 2026 (owner):** every Indian kingdom gets a campaign in time, the Mughals from Akbar on included, so the same battle may be played from the other side in the other kingdom's campaign. See section 4a.
 2. **You fight to win.** Every chapter can be won, also the ones that were lost. After it, won or lost, the player reads "What happened in ...": who really won, who fell, what followed, what is doubtful. That text never changes with the result.
 3. **Three words for doubt.** "According to tradition" for ballads and late stories. "Reported" for numbers from one side. "Nobody knows" when nobody knows.
 4. **Not in the game:** attacks on temples, mosques, churches or monasteries; harm to unarmed people; the burning of the women at a fallen fort (told in one plain sentence, never shown); beheadings; religious teachers.
@@ -87,6 +87,27 @@ Read this before trusting a number.
 | *Velu Nachiyar* | Shahi, 18th century | 2 | **Added**, see section 9 | Won | Sepoys |
 
 That is 31 legends or groups and 114 chapters, 3 of them made. Nobody has to build them all.
+
+## 4a. The other side: campaigns that use battles we already have
+
+The owner's wish. Lands, buildings and many figures exist, so such a campaign costs much less than a new one. What is needed: a story of its own, new aims, the computer leading the side the player had before, and a fair ending.
+
+- Both campaigns tell the same facts. What changes is who speaks, what he knew and what he wanted. No campaign makes the other side the villain, and none takes back respect already given: Maharana Pratap stays Maharana Pratap when you fight against him.
+- The first campaign of a battle is never changed for it. The chapter gets an id of its own (`haldighati_amber`), its own balance and its own test.
+- Against a force from outside (Alexander, Muizz ad-Din, Timur, the Companies) you stay the Indian side.
+- Not played by the attacker: Chittor 1568, where thousands of country people were killed after the fall. It is told in words.
+
+First of this kind, **Jalaluddin Muhammad Akbar** (born 1542 at Umarkot in Sindh, died 1605). To be checked with sources before work starts:
+
+| Chapter | You | Land | What is new |
+|---|---|---|---|
+| 1. Panipat (5 November 1556) | The boy king's army under Bairam Khan against Hemu | new | 1,500 elephants "as it is written"; Hemu told as the able man he was |
+| 2. The Ride to Gujarat (1573) | Akbar with a few thousand riders | new | very fast march, small force |
+| 3. Haldighati (18 June 1576) | Man Singh of Amber, a Rajput general of the emperor | exists | hold the first charge until the rear guard comes; Maharana Pratap gets away, and that is no failure |
+| 4. Gogunda (summer 1576) | Man Singh | exists | you won the field and now you are the hungry one |
+| 5. Ahmednagar (1595 to 1596) | Prince Murad | exists | the breach is closed overnight; the good end is the treaty |
+
+Next candidates, all with lands we have: Alauddin Khalji's Delhi against the Mongols; Harsha at the Narmada against Pulakeshin II; Raja Jai Singh of Amber at Purandar 1665, which ends in a treaty.
 
 ## 5. Maharana Pratap (Mewar, 1540 to 1597)
 
