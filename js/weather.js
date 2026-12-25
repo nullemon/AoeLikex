@@ -7,6 +7,7 @@ import { T_WATER, mulberry32 } from './map.js';
 import { groundFields } from './ground.js';
 import { dust } from './fx.js';
 import { Puddles } from './puddles.js';
+import { freshJson, freshImage } from './fresh.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', PX = 2; // sprite pixels to a map pixel
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), mix = (a, b, u) => a + (b - a) * u;
@@ -67,7 +68,7 @@ export class Weather {
     this.R = renderer; this.drops = []; this.gusts = []; this.films = new Map(); this.soft = new WeakMap(); this.trees = new Map(); this.q = 1; this.t = 0; this.flap = 0; this.drift = Math.random() * 2000; this.zero();
     try { this.off = localStorage.getItem('age-of-india-weather') === 'off'; } catch (e) { this.off = false; }
     const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)'); this.still = () => !!still && still.matches;
-    const get = (n) => fetch(BASE + n).then((r) => (r.ok ? r.json() : null)).catch(() => null), pic = (n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = BASE + n; });
+    const get = (n) => freshJson(BASE + n).catch(() => null), pic = (n) => freshImage(BASE + n).catch(() => null);
     Promise.all([get('weather.json'), pic('weather.png'), pic('weather_cloud.png'), pic('weather_damp.png'), pic('weather_mirror.png'), get('wet.json')]).then(([cells, img, cloud, damp, mirror, films]) => { if (cells && img) { this.cells = cells; this.img = img; } this.cloudPic = cloud; this.dampPic = damp; if (damp && mirror) this.pools = new Puddles(mirror, damp); this.runs = films || {}; });
   }
   zero() { this.wet = this.pool = this.rain = this.wind = this.cloud = this.storm = this.run = this.haze = this.heat = this.light = 0; }

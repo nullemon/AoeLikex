@@ -85,10 +85,16 @@ def settle(rgb, s, sh, lying):
     al = f(a); tm = g(t) > .5 * np.maximum(g(a), .01); own = np.where(t, 0, a); wt = f(own); out = np.stack([f(rgb[..., i] * own) / np.maximum(wt, .15) for i in range(3)], -1); tw = f(t.astype(np.float32))
     cloth = np.stack([f(rgb[..., i] * t) / np.maximum(tw, .15) for i in range(3)], -1); solid = al > .5; out = np.clip(out, 0, 255)
     L = (out @ np.array([.3, .59, .11]))[..., None]; out = L + (out - L) * .90; out = out * np.array([1.0, 1.04, 1.05]); k = L / 255; out *= 1.0 - .18 * np.clip((k - .35) / .5, 0, 1)      # soft shoulder instead of glare
+    if lying == 'horse':      # its flank now lies flat under the sun: without this a bay horse turns orange as it falls
+        r, gr, b = [out[..., i] for i in range(3)]; q = np.clip((r - b - 45) / 60, 0, 1) * np.clip((r - gr - 12) / 25, 0, 1) * np.clip((r - 95) / 90, 0, 1); q = q[..., None]; L = (out @ np.array([.3, .59, .11]))[..., None]
+        out = out * (1 - .30 * q); out = out + (L * (1 - .30 * q) - out) * .22 * q
     out = np.where(tm[..., None], np.clip(cloth, 0, 255) * .94, out); ys = np.where(solid.any(1))[0]
     if len(ys) and not lying: y = np.arange(h); u = np.clip((ys[-1] - y) / max(1, .45 * (ys[-1] - ys[0])), 0, 1); out *= (.86 + .14 * u)[:, None, None]
     from PIL import ImageFilter; soft = np.array(Image.fromarray((np.clip(sh, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1))) / 255.; near = g(np.maximum(sh - 1, 0)); sh = f(soft)      # smooth, not ragged
     return np.clip(out, 0, 255), solid, np.where(near > .3, 1 + near, np.maximum(sh, near))
+
+
+RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split()
 
 
 def assemble(kind):
@@ -97,7 +103,7 @@ def assemble(kind):
     for d in DIRS:      # brought to size and trimmed as they are read: whole, all of them would not fit in memory
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d)))
         for k in z.files:
-            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], int(k) in lie); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
+            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True)); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
             raw[d, int(k)] = [c[y:ys.max() + 1, x:xs.max() + 1].copy() for c in v]; off[d, int(k)] = (int(x), int(y))
     same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
     ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)

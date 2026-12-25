@@ -17,7 +17,7 @@ import { Story } from './story.js';
 import { titleScene } from './title.js';
 import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle } from './chapters.js';
-import { freeze, thaw, store, forget, newest, outdated } from './save.js';
+import { freeze, thaw, store, forget, aside, newest, outdated } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const STEP = 1 / 30;
@@ -49,7 +49,8 @@ const app = {
     this.groups = {};
     this.paused = false;
     this.acc = 0;
-    for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true;
+    const wait = this.hold = this.sprites.prepare(this.game), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
+    if (wait) wait.then(open); else open(); // the curtain stays down for the moment it takes to unpack the pictures of those who stand there
     $('hud').hidden = false;
     this.renderer.resize(); this.renderer.fit(this.game);
     this.lastAlarm = this.toldFull = -99; this.music.begin(this.game); this.audio.prepare(); this.around.begin(); this.weather.begin(this.game);
@@ -101,7 +102,7 @@ const app = {
     const all = this.input.selectedEnts().filter((e) => e.owner === 0 && !e.def.hero && !(e.def.sacred && e.built)), key = all.map((e) => e.id).join(), now = performance.now(), n = all.length;
     if (!n) return;
     if (!this.sure || this.sure.key !== key || now - this.sure.t > 5000) {
-      this.sure = { key, t: now };
+      this.sure = { key, t: now }; for (const e of all) if (e.kind === 'building') this.sprites.fall(e);
       this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : 'Tear it down? Press again.', 'bad', 5000);
       return;
     }
@@ -206,7 +207,7 @@ const app = {
     this.lastT = now;
     const g = this.game;
     this.music.update(dt, g, this.paused);
-    if (!g || this.story.on) return; // the story covers the field
+    if (!g || this.hold || this.story.on) return; // the story covers the field
     if (!this.paused && !g.over) {
       this.acc += dt * this.speed;
       let steps = 0;
@@ -275,12 +276,12 @@ for (const b of document.querySelectorAll('[data-age]')) { // open match: the ag
   });
 }
 const begin = (saved) => {
-  if (!app.sprites.whole && (app.play || app.startAge > 1 || (saved && saved.text))) { // the soldiers it needs are still on their way
+  const battle = saved && saved.text ? saved.mission : app.play;
+  if (battle && !app.sprites.mustered) { // whoever may come into it is brought from the server
     $('btn-start').textContent = 'Calling the army\u2026';
-    app.sprites.rest.then(() => { $('btn-start').textContent = 'Begin'; begin(saved); });
+    app.sprites.muster().then(() => { $('btn-start').textContent = 'Begin'; begin(saved); });
     return;
   }
-  const battle = saved && saved.text ? saved.mission : app.play;
   if (battle && !MISSIONS[battle]) { // its campaign is fetched first
     $('btn-start').textContent = 'Calling the army\u2026';
     summon(battle).then(() => { $('btn-start').textContent = 'Begin'; begin(saved); }, () => { $('btn-start').textContent = 'Not found. Try again'; });
@@ -290,7 +291,7 @@ const begin = (saved) => {
     app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then(() => begin(saved)); return;
   }
   app.audio.start(); app.ended = false;
-  try { app.start(saved && saved.text ? saved : null); } catch (e) { if (!saved || !saved.text) throw e; forget(saved.slot); app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000); }
+  try { app.start(saved && saved.text ? saved : null); } catch (e) { if (!saved || !saved.text) throw e; aside(saved.slot); app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000); }
   app.renderer.resize();
 };
 // Two columns of numbers under the end of an open match: what you did, and what they did.

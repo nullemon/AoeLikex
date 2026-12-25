@@ -357,9 +357,9 @@ def swordsman(c, seed=0):
 
 
 def spearman(c, seed=0):
-    """Spear on the shoulder, coat with sleeves, hand on the hip."""
-    c.limb([(-26, 62), (34, 118)], [2.7], BODY, 2.6); c.poly([(31, 118.6, 1), (35.6, 113.6, 1), (47, 129.6, 1)], PALE, 3, 2.2)
-    man(c, far=((23, 66), (15, 84)), near=((-25, 68), (-13, 54)), hat=('cap', 'wide', 'bun')[seed % 3], turban=(PALE, COL, PALE)[seed % 3], cloth=PALE, trim=COL, coat=(COL, None, None)[seed % 3], beard=seed % 3 == 1, turns=(130, -20), **STEP[(seed + 1) % 3]); hand(c, (11, 93), 140)
+    """Spear upright at his side, hand on the hip."""
+    c.limb([(27, 1), (27, 110)], [2.7], BODY, 2.6); c.poly([(23, 108, 1), (31, 108, 1), (30.6, 114), (27, 126, 1), (23.4, 114)], PALE, 3, 2.2); c.limb([(23, 107), (31, 107)], [2.6], COL, 2)
+    man(c, far=((19, 62), (26, 72)), near=((-25, 68), (-13, 54)), hat=('cap', 'wide', 'bun')[seed % 3], turban=(PALE, COL, PALE)[seed % 3], cloth=PALE, trim=COL, coat=(COL, None, None)[seed % 3], beard=seed % 3 == 1, turns=(80, -20), **STEP[(seed + 1) % 3]); hand(c, (26.6, 74), 174)
 
 
 def yoke(c, seed=0):
@@ -548,10 +548,10 @@ def finish(wall, age, name, out):
 def march():
     """1100 px, going right; nobody in it twice. Narrow windows show its right end."""
     W = 1100; w = bare(W); B = lambda n, x, dy=-3, k=.98, **kw: stand(w, n, x, dy, -7, k, 1.8, back=True, **kw)
-    for n, x, k in (('tree1', 163, 1.), ('palm', 248, 1.), ('tree0', 389, 1.), ('tree1', 640, 1.), ('tree0', 806, 1.), ('tree1', 872, .94), ('tree0', 1052, 1.)): stand(w, n, x, -4, -6, k, 2.)
-    for x, y, up, f in ((424, 36, True, False), (964, 40, False, False)): stand(w, 'parrot', x, y - GY, -6, .92, 1.8, up=up, flip=f)
+    for n, x, k in (('tree1', 163, 1.), ('palm', 248, 1.), ('tree0', 389, 1.), ('palm', 556, .97), ('tree1', 640, 1.), ('tree0', 806, 1.), ('tree1', 872, .94), ('tree0', 1052, 1.)): stand(w, n, x, -4, -6, k, 2.)
+    for x, y, up, f in ((424, 36, True, False),): stand(w, 'parrot', x, y - GY, -6, .92, 1.8, up=up, flip=f)
     ground(w, W, 144, GY); garland(w, W)
-    B('spear', 206, seed=1); B('swords', 306, seed=1); B('spear', 443, seed=2); B('archer', 478, seed=2); B('shield', 560, seed=2); B('spear', 919, seed=1)
+    B('spear', 206, seed=1); B('swords', 304, 0, .78, seed=1); B('spear', 443, seed=2); B('archer', 478, seed=2); B('spear', 919, seed=1)
     stand(w, 'gate', 52, -1, -2)
     stand(w, 'bearer', 140, 1, 0, seed=0); stand(w, 'bearer', 180, 2, 0, .97, seed=1); stand(w, 'drummer', 228, 1); stand(w, 'horn', 276, 2, 0, 1.02, seed=0)
     stand(w, 'war', 322, 0); stand(w, 'calf', 426, 2, 2)

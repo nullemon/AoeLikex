@@ -122,28 +122,36 @@ Half of the villagers are women. They wear the three pieces named in Sanskrit an
 
 ## What soldiers shout
 
-Each people shouts in the tongue its own battle poems were written in. No cry names a god. They are only heard, never written on the screen. Code: `js/cries.js`; voices (made by a speech model, then turned into shouting): `tools/voice/shout.py`.
+Each people shouts in the tongue its own battle poems were written in. No cry names a god. They are only heard, never written on the screen. Code: `js/cries.js`; voices (made by a speech model, then given a body, an age and a shout): `tools/voice/shout.py`; `tools/voice/takes.json` keeps which attempt was chosen for each file.
 
 | Who | Cry | Meaning | Where it is written |
 |---|---|---|---|
-| Kingdoms of the north, all ages so far | *abhidravata* | Charge! | Mahabharata, Drona Parva 7.93.30: the princes shout "abhidravata, gṛhṇīta" ([text](http://www.indika.pl/tlumaczenia/mahabharata/7-ksiega-drony-dro%E1%B9%87a/7-77-121-smierc-dzajadrathy/x-18/)) |
+| Kingdoms of the north, Gram to Kila Age | *abhidravata* | Charge! | Mahabharata, Drona Parva 7.93.30: the princes shout "abhidravata, gṛhṇīta" ([text](http://www.indika.pl/tlumaczenia/mahabharata/7-ksiega-drony-dro%E1%B9%87a/7-77-121-smierc-dzajadrathy/x-18/)) |
 | | *gṛhṇīta* | Seize them! | the same verse |
 | | *tiṣṭha tiṣṭha* | Stand (and fight)! | Mahabharata 9.8.44 ([text](https://enjoylearningsanskrit.com/scriptures/mahabharata/book-9/chapter-8/verse-44)) |
-| | *hata hata* | Strike down! | Drona Parva: "hata droṇaṃ hata droṇam" ([text](https://texts.wara.in/itihasa/mahabharata/dronaparva/)) |
+| | *hata hata* | Strike down! (to many) | Drona Parva: "hata droṇaṃ hata droṇam" ([text](https://texts.wara.in/itihasa/mahabharata/dronaparva/)) |
+| | *jahi jahi* | Strike! (to one) | the form stands in Bhagavad Gita 11.34, "jahi ... yudhyasva" ([text](https://enjoylearningsanskrit.com/scriptures/bhagavad-gita/chapter-11/verse-34)); said twice by us |
+| The north in the Shahi Age, matchlockmen, cannon | *māru māru, dharu dharu* | Strike! Seize! | Tulsidas, Ramcharitmanas (1574, in Awadhi), book of the war: "māru māru dharu dharu dharu mārū", the noise of the battlefield ([text](https://vignanam.org/samskritam/sri-rama-charita-manasa-lanka-kanda.html)) |
 | Cholas | *eṭu eṭu, viṭu viṭu* | Up and at them! Let loose! | Kalingattupparani, song 404, on the Chola war of about 1110 ([text](https://www.projectmadurai.org/pm_etexts/utf8/pmuni0123.html)) |
-| Ghurids | *dih, dār, gīr* | Strike! Hold! Seize! | Shahnameh: "dih u dār u gīr" as the noise of battle ([text](https://ganjoor.net/ferdousi/shahname/mahmood/sh8)); Persian was the Ghurid court language ([Wikipedia](https://en.wikipedia.org/wiki/Ghurid_dynasty)) |
+| Ghurids; the *savar* of the Shahi Age | *dih, dār, gīr* | Strike! Hold! Seize! | Shahnameh: "dih u dār u gīr" as the noise of battle ([text](https://ganjoor.net/ferdousi/shahname/mahmood/sh8)); Persian was the Ghurid court language ([Wikipedia](https://en.wikipedia.org/wiki/Ghurid_dynasty)) |
+| | *bikōshēd* | Strive! Fight on! | Shahnameh: commanders to their men, "bikōshēd u ham pusht jang āvarēd" ([text](https://ganjoor.net/ferdousi/shahname/hamavaran/sh6)) |
 | Macedonians | *alala, eleleu* | war cries without a meaning | [Alala](https://en.wikipedia.org/wiki/Alala), [Suda](https://www.cs.uky.edu/~raphael/sol/sol-entries/epsilon/786) |
 
 What they answer when a group is chosen or anyone is sent, spoken and not shouted. The highest in rank speaks for all (kings first, then the strongest); one man clicked alone says nothing:
 
-| Who | Chosen | Sent |
-|---|---|---|
-| North, villagers (women with women's voices) | *kiṃ karavāṇi* What shall I do? ([Ramayana 2.52.12](https://vedapath.app/en/ramayana/ayodhya-kanda/52/12), a charioteer to his lord); *ājñāpaya* Command me ([Ramayana, Yuddha Kanda 106.23](https://vedapath.app/ja/ramayana/yuddha-kanda/106/23)) | *gacchāmi* I go; *tathā* So be it; at work *karomi* I am doing it |
-| Cholas | *eṉṉa paṇi* What task? | *celvōm* Let us go; *naṉṟu* Good |
-| Ghurids | *farmān* Your order? | *farmān baram* I obey ([Shahnameh, the king of Yemen to Fereydun](https://fa.wikisource.org/wiki/شاهنامه)); *ravīm* We go |
-| Macedonians | *keleue* Command; *ti dei* What is needed? | *iōmen* Let us go; *estai tauta* It shall be done |
+| Who | Chosen | Sent | At work |
+|---|---|---|---|
+| North, villagers (women with women's voices) | *kiṃ karavāṇi* What shall I do? ([Ramayana 2.52.12](https://vedapath.app/en/ramayana/ayodhya-kanda/52/12), a charioteer to his lord); *ājñāpaya* Command me ([Ramayana, Yuddha Kanda 106.23](https://vedapath.app/ja/ramayana/yuddha-kanda/106/23)); *kiṃ kāryam* What is to be done? | *gacchāmi* I go; *tathā* So be it; *bāḍham* Very well ([Ramayana 7.43.5](https://enjoylearningsanskrit.com/scriptures/ramayana/book-7/chapter-43/verse-5), Lakshmana to a command) | gathering: *karomi* I am doing it, *ānayāmi* I bring it, *tathā*; building: *racayāmi* I build it, *kariṣyāmi* I shall do it, *bāḍham* |
+| The north in the Shahi Age | *hukm?* Your order?; *hāzir* Here, ready | *chalo* Let us go; *jo hukm* As you order | *abhī* At once; *ho jāegā* It will be done; *jo hukm* |
+| Cholas | *eṉṉa paṇi* What task?; *āṇai eṉṉa* What is the command? | *celvōm* Let us go; *naṉṟu* Good; *avvāṟē* Just so | |
+| Ghurids, *savar* | *farmān* Your order?; *āmāda-am* I am ready | *farmān baram* I obey ([Shahnameh, the king of Yemen to Fereydun](https://fa.wikisource.org/wiki/شاهنامه)); *ravēm* We go; *chunīn kunam* I will do so | |
+| Macedonians | *keleue* Command; *ti dei* What is needed? | *iōmen* Let us go; *estai tauta* It shall be done; *poiēsomen* We shall do it | |
 
-Those without a link are plain sentences of the language, not quotations; someone who knows Old Tamil and Greek should look them over.
+Those without a link are plain sentences of the language, not quotations; someone who knows Sanskrit, Old Tamil, classical Persian, old Hindi and Greek should look them over.
+
+The tongues of the Shahi Age: Persian was the language of the court and the offices of the Delhi Sultanate and, from Akbar on, of the Mughal empire; Hindavi was the common speech of the north ([Delhi Sultanate](https://en.wikipedia.org/wiki/Delhi_Sultanate), [Persian in India](https://en.wikipedia.org/wiki/Persian_language_in_the_Indian_subcontinent)). So the horseman of the court speaks Persian, everyone else Hindavi. What was really spoken in the ranks is not recorded in anything we found, and the old story that Urdu was born in the army camps is doubted ([Outlook](https://www.outlookindia.com/books/language-of-whose-camp-news-236758)).
+
+Every kind of unit has its own person, always the same: `PERSON` in `js/cries.js` says who, `PERSONS` in `tools/voice/shout.py` how that person sounds. A new kind of unit needs a line in the first; without one it borrows the spearman's voice.
 
 Take care: the cries are words from poems, not records of what a real soldier said. Ordinary men of Magadha, Kosala and Kalinga spoke Prakrits, not Sanskrit, and the Chauhans' men an early form of Rajasthani; no battle cry in those tongues has been found yet, so Sanskrit stands in for them.
 

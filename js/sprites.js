@@ -3,6 +3,8 @@ import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
 import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
+import { openSheet } from './sheets.js';
+import { freshJson, freshImage, fresh } from './fresh.js';
 
 const BASE = 'assets/sprites/';
 const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
@@ -11,6 +13,9 @@ const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', h
 const FALL = 0.8;
 const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
 export const BONES_FADE = 32, BONES_GONE = 36, OLD_FADE = 10, OLD_GONE = 14;
+
+// Memory: how long (seconds) a sheet, a dyed building or a single frame stays after it was last needed, and how much room all single frames may take together.
+const REST = 45, ROOM = 56e6;
 
 export const COLLAPSE = 1.15, RUIN_FADE = 42, RUIN_GONE = 50; // seconds: the fall, then how long the ruin lies there
 
@@ -37,15 +42,20 @@ for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].
 export class Sprites {
   constructor() {
     this.man = null;
-    this.raw = {}; // file -> HTMLImageElement
-    this.tinted = new Map(); // file|owner -> canvas
-    this.frames = new Map(); // file|owner|place in the sheet -> canvas
+    this.raw = {}; // file -> HTMLImageElement: land, trees and sights, which are drawn as they are
+    this.sheets = new Map(); // file -> { s: the sheet (js/sheets.js) or null while it is on its way, used, pin: never put away }
+    this.faces = new Map(); // file -> the frames in it that serve as portraits, [x, y, w, h]
+    this.minis = new Map(); // file|place -> those portraits, kept when the sheet itself is put away
+    this.tinted = new Map(); // file|owner -> { c: canvas, used }
+    this.frames = new Map(); // file|owner|place in the sheet -> { c: canvas, used, q: its sheet }
+    this.full = 0; // bytes in frames
+    this.now = 0; this.next = 0; // seconds, by the clock on the wall
     this.icons = new Map();
     this.ages = [1, 1]; // the age each side has reached decides how its buildings look
   }
 
   async load(onProgress) {
-    this.man = await (await fetch(BASE + 'manifest.json')).json();
+    this.man = await freshJson(BASE + 'manifest.json');
     UNITS.cannon.unseen = !this.man.units.cannon; // nobody trains one before its pictures are there
     // things of the battles whose own pictures are not there yet borrow a still one from the sights of the land
     const D = this.man.decor, still = (m) => ({ file: m.file, pixel: m.pixel, dirs: [0, 1, 2, 3, 4, 5, 6, 7], anims: { idle: [0, 1] }, frames: Array(8).fill([0, 0, m.w, m.h, m.ax, m.ay]), top: 40 });
@@ -53,31 +63,35 @@ export class Sprites {
     for (const k in BUILDINGS) if (!this.man.buildings[k] && D[BUILDINGS[k].sight]) this.man.buildings[k] = D[BUILDINGS[k].sight];
     for (let n = 0; n < 2; n++) for (const k in UNITS) if (!this.man.units[k]) this.man.units[k] = this.man.units[UNITS[k].art || (UNITS[k].cls === 'cav' ? 'horseman' : 'spearman')];
     if (!this.man.units.villagerw) this.man.units.villagerw = this.man.units.villager;
-    const files = new Set(), later = new Set(), sheets = (k) => this.man.units[k].files || [this.man.units[k].file];
-    const trained = new Set(Object.values(BUILDINGS).flatMap((b) => b.trains || [])), early = (k) => trained.has(k) && !(UNITS[k].age > 1); // what an open match can show in its first minutes
-    for (const k in UNITS) if (early(k)) for (const f of sheets(k)) files.add(f);
-    for (const f of sheets('villagerw')) files.add(f);
-    for (const k in UNITS) for (const f of sheets(k)) if (!files.has(f)) later.add(f);
-    for (const group of ['buildings', 'nodes', 'decor']) for (const k in this.man[group]) files.add(this.man[group][k].file);
-    for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) files.add('../ground/' + k + '.png');
-    let done = 0;
-    await Promise.all([...files].map((f) => new Promise((res, rej) => {
-      const img = new Image();
-      img.onload = () => { this.raw[f] = img; onProgress && onProgress(++done / files.size); res(); };
-      img.onerror = () => rej(new Error('Could not load ' + f));
-      img.src = BASE + f;
-    })));
-    for (const k in this.man.falls || {}) { const f = this.man.falls[k].file, img = new Image(); img.onload = () => { this.raw[f] = img; }; img.src = BASE + f; } // not needed at once, so do not wait
-    // soldiers of later ages and of the battles follow while the title screen is up
-    this.rest = Promise.all([...later].map((f) => new Promise((res) => { const img = new Image(); img.onload = () => { this.raw[f] = img; res(); }; img.onerror = res; img.src = BASE + f; }))).then(() => { this.whole = true; });
+    for (const k in UNITS) { // the frame its portrait is cut from
+      const m = this.man.units[k], d = (CROPS[k] || CROPS.villager)[0], f = m.frames && m.frames[m.dirs.indexOf(d) * (m.frames.length / m.dirs.length) + m.anims.idle[0]];
+      if (f) { const file = this.fileOf(m, f), all = this.faces.get(file) || []; all.push(f.slice(0, 4)); this.faces.set(file, all); }
+    }
+    const files = new Set(), pictures = new Set(), trained = new Set(Object.values(BUILDINGS).flatMap((b) => b.trains || []));
+    for (const k of ['villager', 'villagerw', 'spearman', 'swordsman', 'archer', 'horseman', 'elephant']) for (const f of this.sheetsOf(k)) files.add(f); // the village behind the first screen, and whoever a match begins with
+    for (const k in this.man.buildings) files.add(this.man.buildings[k].file);
+    const pins = [...Object.values(this.man.buildings), this.man.decor.umbrella].filter(Boolean).map((m) => m.file); for (const f of pins) files.add(f);
+    for (const group of ['nodes', 'decor']) for (const k in this.man[group]) pictures.add(this.man[group][k].file);
+    for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) pictures.add('../ground/' + k + '.png');
+    let done = 0; const all = files.size + pictures.size, step = () => { onProgress && onProgress(++done / all); };
+    await Promise.all([...[...pictures].map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; step(); })), ...[...files].map((f) => this.open(f, pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
+    // The portraits of all others that can be trained follow while the title screen is up, one after the other; their sheets are put away again until somebody trains one.
+    this.rest = (async () => {
+      for (const k of trained) for (const f of this.sheetsOf(k)) if (!this.sheets.has(f)) { if (this.faces.has(f)) { await this.open(f); const q = this.sheets.get(f); if (q && !q.asked) this.sheets.delete(f); } else await fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}); }
+      this.whole = true;
+    })();
     loadEffects(BASE, this.man.effects);
     setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
   }
 
   // coat: also dye the turquoise coat of the spearmen, or both sides would look alike
   recolour(ctx, w, h, owner, coat) {
+    const id = ctx.getImageData(0, 0, w, h);
+    this.dye(id.data, owner, coat);
+    ctx.putImageData(id, 0, 0);
+  }
+  dye(d, owner, coat) { // d: colours, four numbers each
     const [tr, tg, tb] = owner >= 0 ? hexRgb(PLAYERS[owner].color) : [150, 150, 150];
-    const id = ctx.getImageData(0, 0, w, h), d = id.data;
     for (let n = 0; n < d.length; n += 4) {
       if (d[n + 3] < 8) continue;
       const r = d[n], g = d[n + 1], b = d[n + 2], m = r > b ? r : b;
@@ -88,38 +102,111 @@ export class Sprites {
       d[n + 1] = (tg * (1 - grey) + 255 * grey) * L;
       d[n + 2] = (tb * (1 - grey) + 255 * grey) * L;
     }
-    ctx.putImageData(id, 0, 0);
   }
-  // Replace the magenta marker colour with the player's colour, keeping the shading.
+
+  // ---------------------------------------------------------------- which sheets are at hand
+  fileOf(m, f) { return f[6] ? m.files[f[6]] : m.file; }
+  sheetsOf(type) { const m = this.man.units[type]; return m ? m.files || [m.file] : []; }
+  // Have a sheet unpacked. Gives its entry once it is there, null if it cannot be had (it is tried again after a while).
+  open(file, pin) {
+    this.now = performance.now() / 1000; let q = this.sheets.get(file);
+    if (q && !(q.bad && this.now > q.bad + 5)) { q.used = this.now; if (pin) q.pin = true; return q.come; }
+    q = { s: null, used: this.now, pin }; this.sheets.set(file, q);
+    q.come = openSheet(BASE + file).then((s) => {
+      for (const [x, y, w, h] of this.faces.get(file) || []) if (!this.minis.has(file + '|' + x + ',' + y)) this.minis.set(file + '|' + x + ',' + y, { s: s.part(x, y, w, h), mini: true });
+      q.s = s; q.used = this.now; return q;
+    }).catch(() => { q.bad = this.now || 0.001; return null; });
+    return q.come;
+  }
+  // The entry of a sheet if it is unpacked; if not, it is sent for.
+  sheet(file) {
+    const q = this.sheets.get(file);
+    if (!q || q.bad) { this.open(file); return null; }
+    q.used = this.now; q.asked = true;
+    return q.s ? q : null;
+  }
+  need(type) { let all = true; for (const f of this.sheetsOf(type)) if (!this.sheet(f)) all = false; return all; }
+  // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
+  prepare(game) {
+    const files = new Set(game.ents.filter((e) => e.kind === 'unit').flatMap((e) => this.sheetsOf(faceOf(e)))), wait = [...files].filter((f) => !this.sheet(f));
+    return wait.length ? Promise.all(wait.map((f) => this.open(f))) : null;
+  }
+  // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
+  muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
+  // What a building may soon have to look like when it is struck: its fall.
+  fall(e) { const looks = this.looks(e.type, e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
+  // Called for every picture of the game; once a second it looks round for what is needed and puts away what is not.
+  attend(game) {
+    const now = this.now = performance.now() / 1000;
+    if (now < this.next && this.game === game) return;
+    this.next = now + 1; this.game = game;
+    const types = new Set(), wounded = new Set();
+    for (const e of game.ents) {
+      if (e.kind === 'unit') types.add(faceOf(e));
+      else if (e.kind === 'building') {
+        if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
+        const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[e.id % looks.length], grown = (this.man.grows || {})[key];
+        if (grown && this.sheets.has(grown.file)) this.sheet(grown.file);
+        if (e.hp < e.maxHp * 0.9 && e.built) wounded.add(key);
+      }
+    }
+    for (const c of game.corpses) types.add(faceOf(c));
+    for (const k of types) this.need(k);
+    for (const k of wounded) { const f = (this.man.falls || {})[k], h = this.man.hurts && this.man.hurts[k]; if (f) this.sheet(f.file); if (h) this.hurtSheet(k); }
+    for (const age of new Set(this.ages)) this.siteSheets(age);
+    this.sweep(now);
+  }
+  sweep(now) {
+    for (const [f, q] of this.sheets) if (!q.pin && now - q.used > REST && (q.s || q.bad)) this.sheets.delete(f);
+    for (const [k, q] of this.tinted) if (now - q.used > REST) this.tinted.delete(k);
+    this.full = 0;
+    for (const [k, q] of this.frames) if (now - q.used > REST) this.frames.delete(k); else this.full += q.c.width * q.c.height * 4;
+    if (this.full > ROOM) this.thin();
+  }
+  // Too many single frames: those not seen for longest go first.
+  thin() {
+    for (const [k, q] of [...this.frames].sort((a, b) => a[1].used - b[1].used)) { if (this.full < ROOM * 0.75) break; this.frames.delete(k); this.full -= q.c.width * q.c.height * 4; }
+  }
+  // For whoever measures: megabytes in sheets, dyed buildings and frames.
+  kept() { let a = 0, b = 0, c = 0; for (const q of this.sheets.values()) if (q.s) a += q.s.bytes; for (const q of this.tinted.values()) b += q.c.width * q.c.height * 4; for (const q of this.frames.values()) c += q.c.width * q.c.height * 4; return [a, b, c].map((x) => Math.round(x / 1e5) / 10); }
+  // A whole sheet of a building with the player's colour in place of the magenta marker, keeping the shading. Null while it is on its way.
   tint(file, owner, pixel) {
     const key = file + '|' + owner;
-    let c = this.tinted.get(key);
-    if (c) return c;
-    const img = this.raw[file];
-    c = document.createElement('canvas');
-    c.width = img.width; c.height = img.height;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    this.recolour(ctx, c.width, c.height, owner);
-    c = this.finish(c, pixel ? 0.5 * pixel : 1);
-    this.tinted.set(key, c);
-    return c;
+    let q = this.tinted.get(key);
+    if (q) { q.used = this.now; return q.c; }
+    const from = this.sheet(file); if (!from) return null;
+    const w = from.s.width, h = from.s.height, c = document.createElement('canvas'), ctx = c.getContext('2d'); c.width = w; c.height = h;
+    const id = ctx.createImageData(w, h);
+    from.s.lay(new Uint32Array(id.data.buffer), w, 0, 0, 0, 0, w, h, this.dyeName(owner), (d) => this.dye(d, owner));
+    ctx.putImageData(id, 0, 0);
+    this.tinted.set(key, (q = { c: this.finish(c, pixel ? 0.5 * pixel : 1), used: this.now }));
+    return q.c;
   }
-  // One frame of a unit in the player's colour. Only frames in use are kept, so big sheets do not fill a phone's memory.
+  dyeName(owner, coat) { return (owner === null ? 'plain' : owner >= 0 ? PLAYERS[owner].color : 'nobody') + (coat ? '+' : ''); }
+  // One frame of a unit in the player's colour (owner null: as it is, without room round it). Only frames in use are kept, so big sheets do not fill a phone's memory.
+  // Null while its sheet is on its way.
   tintFrame(file, owner, sx, sy, sw, sh, pixel, edge) {
-    const key = file + '|' + owner + '|' + sx + ',' + sy;
-    let c = this.frames.get(key);
-    if (c) { if (this.frames.size > 400) { this.frames.delete(key); this.frames.set(key, c); } return c; }
-    c = document.createElement('canvas');
-    c.width = sw + 2; c.height = sh + 2; // room for the dark edge
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(this.raw[file], sx, sy, sw, sh, 1, 1, sw, sh);
-    this.recolour(ctx, sw + 2, sh + 2, owner, file === 'spearman.png');
-    if (edge) this.standOut(ctx, sw + 2, sh + 2);
-    c = this.finish(c, 0.5 * pixel);
-    this.frames.set(key, c);
-    if (this.frames.size > 700) this.frames.delete(this.frames.keys().next().value);
-    return c;
+    const place = '|' + sx + ',' + sy, key = file + '|' + owner + place;
+    let q = this.frames.get(key);
+    if (q) { q.used = q.q.used = this.now; return q.c; }
+    const from = (this.sheets.get(file) || {}).s ? this.sheet(file) : this.minis.get(file + place) || this.sheet(file);
+    if (!from) return null;
+    const pad = owner === null ? 0 : 1, w = sw + 2 * pad, h = sh + 2 * pad, coat = file === 'spearman.png'; // room for the dark edge
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true }), id = ctx.createImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
+    from.s.lay(to, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(owner, coat), dye);
+    if (from.under) this.fillIn(from, place, to, w, pad, sw, sh, owner, dye);
+    ctx.putImageData(id, 0, 0);
+    if (edge) this.standOut(ctx, w, h);
+    q = { c: owner === null ? c : this.finish(c, 0.5 * pixel), used: this.now, q: from };
+    this.frames.set(key, q); this.full += w * h * 4;
+    if (this.full > ROOM) this.thin();
+    return q.c;
+  }
+  // A frame of a sheet as it is, ready to be drawn. n: which one
+  plain(m, n) {
+    const [sx, sy, sw, sh, ax, ay] = m.frames[n], img = this.tintFrame(m.file, null, sx, sy, sw, sh, m.pixel);
+    return img && { img, pixel: m.pixel, sx: 0, sy: 0, sw, sh, ax, ay };
   }
 
   // Lift a figure off the ground: a little more light, a lit upper edge, and a dark line around it.
@@ -151,17 +238,15 @@ export class Sprites {
   }
   // Black cut-out of a sprite, used to cast its shadow on the ground.
   shade(file) {
-    const key = 'shade|' + file;
-    let c = this.tinted.get(key);
-    if (c) return c;
-    const img = this.raw[file];
-    c = document.createElement('canvas');
+    const key = 'shade|' + file, q = this.tinted.get(key);
+    if (q) { q.used = this.now; return q.c; }
+    const img = this.raw[file] || this.tint(file, -1), c = document.createElement('canvas');
     c.width = img.width; c.height = img.height;
     const ctx = c.getContext('2d');
     ctx.drawImage(img, 0, 0);
     ctx.globalCompositeOperation = 'source-in';
     ctx.fillStyle = '#0a0f08'; ctx.fillRect(0, 0, c.width, c.height);
-    this.tinted.set(key, c);
+    this.tinted.set(key, { c, used: this.now });
     return c;
   }
 
@@ -172,7 +257,7 @@ export class Sprites {
     let m = this.man.units[type];
     const bow = u && u.type === 'villager' && u.order && u.order.bow && anim !== 'die'; // out hunting with his bow
     if (bow && !m.anims.shoot) m = this.man.units.archer; // until the villagers' own pictures of it are there
-    if (!(m.files || [m.file]).every((f) => this.raw[f])) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // still loading
+    if ((m.files || [m.file]).some((f) => (this.sheets.get(f) || {}).bad)) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // his pictures cannot be had
     let flip = false, d = dir;
     if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
     const row = m.dirs.indexOf(d);
@@ -202,16 +287,16 @@ export class Sprites {
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
-      const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f];
-      return { img: this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot'), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };
+      const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f], img = this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot');
+      return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
   }
   // What a villager carries on his head, seen from the same side as he is.
   headLoad(u, row) {
     const m = this.man.units[faceOf(u)], k = ['food', 'wood', 'stone', 'iron'].indexOf(u.carry.res);
-    const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + m.anims.load[0] + k];
-    return { img: this.tintFrame(part ? m.files[part] : m.file, u.owner, sx, sy, sw, sh, m.pixel, true), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
+    const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + m.anims.load[0] + k], img = this.tintFrame(part ? m.files[part] : m.file, u.owner, sx, sy, sw, sh, m.pixel, true);
+    return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   decays(type) { return !!this.man.units[type].anims.rot; }
   // height of a unit above its feet, for health bars
@@ -242,7 +327,6 @@ export class Sprites {
     return l.length ? l : [Object.keys(this.man.buildings).find((k) => k.startsWith(type + '_a')) || 'tower'];
   }
   building(type, owner, variant = 0, age = this.ages[owner] || 1) {
-    if (owner === 0 && this.risen !== age && this.whole) this.fetchRises(age);
     const looks = this.looks(type, age);
     const m = this.man.buildings[looks[variant % looks.length]], img = this.tint(m.file, owner, m.pixel);
     if (m.frames) { // a wall: one picture for each way its neighbours can stand (1: west, 2: east, 4: north, 8: south, added up)
@@ -254,10 +338,10 @@ export class Sprites {
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
   ruin(r) {
     const looks = this.looks(r.type, r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
-    if (!m || !this.raw[m.file]) return null;
+    if (!m || !this.sheet(m.file)) return null;
     const n = m.frames.length, from = n === 6 && (this.man.hurts || {})[looks[r.look % looks.length]] ? 1 : 0; // the first picture shows it all but whole: it was already broken
-    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))];
-    return { img: this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
+    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))], img = this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel);
+    return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
   // Null while the picture is loading or when there is none: then the whole building is shown.
@@ -268,50 +352,44 @@ export class Sprites {
     return this.site(m, e.owner, e.type === 'farm' ? bad - 1 : m.per ? (variant % (n / m.per)) * m.per + bad - 1 : bad - 1 + (open && n > 2 ? 2 : 0));
   }
   hurtSheet(key) {
-    const m = (this.man.hurts || {})[key];
-    if (!m || this.raw[m.file]) return m || null;
-    if (m.asked) return null;
-    m.asked = true;
-    const img = new Image(); img.onload = () => { this.raw[m.file] = this.fillIn(m, key, img); }; img.onerror = () => { m.asked = false; }; img.src = BASE + m.file;
-    return null;
+    const m = (this.man.hurts || {})[key], q = m && this.sheet(m.file);
+    if (!q) return null;
+    if (!q.under) { // where the hurt building looks like the whole one its sheet only holds a mark (opacity 2): which part of the whole picture lies under each frame
+      q.under = new Map(); const mark = q.s.colours; q.marks = new Set(); if (mark) for (let k = 0; k < 256; k++) if (mark[k * 4 + 3] === 2) q.marks.add(k);
+      m.frames.forEach(([sx, sy, , , ax, ay], n) => {
+        const b = this.man.buildings[key.startsWith('gate') && n > 1 ? key.replace(/^gate_./, '$&_open') : key]; if (!b) return;
+        const f = b.frames ? b.frames[Math.floor(n / (m.per || 1)) % b.frames.length] : [0, 0, b.w, b.h, b.ax, b.ay];
+        q.under.set('|' + sx + ',' + sy, { file: b.file, f, dx: ax - f[4], dy: ay - f[5], sx, sy });
+      });
+    }
+    return m;
   }
-  // Where the hurt building looks like the whole one its sheet only holds a mark (alpha 2): fetch those pixels from the whole picture.
-  fillIn(m, key, img) {
-    const c = document.createElement('canvas'), o = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
-    c.width = img.width; c.height = img.height; ctx.drawImage(img, 0, 0);
-    m.frames.forEach(([sx, sy, sw, sh, ax, ay], n) => {
-      const b = this.man.buildings[key.startsWith('gate') && n > 1 ? key.replace(/^gate_./, '$&_open') : key], raw = b && this.raw[b.file];
-      if (!raw) return;
-      const f = b.frames ? b.frames[Math.floor(n / (m.per || 1)) % b.frames.length] : [0, 0, b.w, b.h, b.ax, b.ay];
-      o.width = sw; o.height = sh;
-      const q = o.getContext('2d', { willReadFrequently: true }); q.drawImage(raw, f[0], f[1], f[2], f[3], ax - f[4], ay - f[5], f[2], f[3]);
-      const from = new Uint32Array(q.getImageData(0, 0, sw, sh).data.buffer), id = ctx.getImageData(sx, sy, sw, sh), to = new Uint32Array(id.data.buffer);
-      for (let i = 0; i < to.length; i++) if (to[i] >>> 24 === 2) to[i] = from[i];
-      ctx.putImageData(id, sx, sy);
-    });
-    return c;
+  fillIn(q, place, to, W, pad, sw, sh, owner, dye) {
+    const u = q.under.get(place), whole = u && this.sheet(u.file); if (!whole) return;
+    const { f, dx, dy } = u, S = whole.s, all = new Uint32Array(f[2] * f[3]), H = q.s;
+    S.lay(all, f[2], 0, 0, f[0], f[1], f[2], f[3], this.dyeName(owner), dye);
+    for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) {
+      const mark = H.points ? q.marks.has(H.points[H.from + (u.sy + j) * H.row + u.sx + i]) : H.full[(u.sy + j) * H.width + u.sx + i] >>> 24 === 2;
+      if (!mark) continue;
+      const x = i - dx, y = j - dy; to[(j + pad) * W + i + pad] = x >= 0 && y >= 0 && x < f[2] && y < f[3] ? all[y * f[2] + x] : 0;
+    }
   }
   // Where flames belong on a hurt building, in map pixels from its foot; null when nothing is known.
   fires(e, variant, bad) {
     const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
     return (m && m.fires && m.fires[bad - 1]) || null;
   }
-  // Pictures of the building site (tools/blender/rise.py) come when they are first needed, those of one age together.
-  fetchRises(age) {
-    this.risen = age;
+  // Pictures of the building site (tools/blender/rise.py): those of the ages now reached are at hand, and of one that is about to begin.
+  siteSheets(age) {
     const all = this.man.rises || {}, old = (k) => (k.match(/_a(\d)$/) || [0, 1])[1];
-    for (const k in all) if (+old(k) === age || k.startsWith('mend')) this.fetchRise(all[k]);
+    for (const k in all) if (+old(k) === age || k.startsWith('mend')) this.sheet(all[k].file);
   }
-  fetchRise(m) {
-    if (this.raw[m.file] || m.asked) return;
-    m.asked = true;
-    const img = new Image(); img.onload = () => { this.raw[m.file] = img; }; img.onerror = () => { m.asked = false; }; img.src = BASE + m.file;
-  }
+  fetchRise(m) { return !!this.sheet(m.file); }
   // How far a building has come, as the number of a picture: -1 while its pictures are still loading.
   riseStage(e, look) {
     const age = e.style || this.ages[e.owner] || 1, looks = this.looks(e.type, age), m = (this.man.rises || {})[looks[look % looks.length]];
     if (!m) return -1;
-    if (!this.raw[m.file]) { this.fetchRise(m); return -1; }
+    if (!this.sheet(m.file)) return -1;
     const n = m.per || m.frames.length, from = { 2: [0, 0.45], 4: [0, 0.1, 0.36, 0.68], 6: [0, 0.06, 0.24, 0.43, 0.62, 0.81] }[n];
     let k = 0;
     while (k < n - 1 && e.progress >= from[k + 1]) k++;
@@ -320,23 +398,29 @@ export class Sprites {
   // per: a wall has its stages for each of the 16 ways its neighbours can stand, one after the other
   rise(e, look, stage) {
     const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = this.man.rises[looks[look % looks.length]];
-    return m && this.raw[m.file] ? this.site(m, e.owner, m.per ? (look % 16) * m.per + stage : stage) : null;
+    return m && this.sheet(m.file) ? this.site(m, e.owner, m.per ? (look % 16) * m.per + stage : stage) : null;
   }
   // The bit of scaffolding that stands against a building while it is mended.
   mend(e) {
     const m = (this.man.rises || {})['mend' + (e.w && e.w !== e.h ? (e.w > e.h ? 'x' : 'y') : e.size)];
-    return m && this.raw[m.file] ? this.site(m, e.owner, 0) : null;
+    return m && this.sheet(m.file) ? this.site(m, e.owner, 0) : null;
   }
   site(m, owner, n) {
-    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n, m.frames.length - 1)];
-    return { img: this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
+    const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n, m.frames.length - 1)], img = this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel);
+    return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
   treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.man.nodes['tree' + k] ? k : e.variant; } // js/flora.js
+  // Rocks and fruit bushes stand in clusters, and each has three looks (stone, stone2, stone3), so that a row is not one picture again and again.
+  nodeName(e) {
+    if (e.type === 'tree') return 'tree' + this.treeKind(e);
+    const n = e.x === undefined ? 0 : (Math.floor(e.x) + 2 * Math.floor(e.y)) % 3, name = n > 0 ? e.type + (n + 1) : e.type;
+    return this.man.nodes[name] ? name : e.type;
+  }
   node(e) {
-    const m = this.man.nodes[e.type === 'tree' ? 'tree' + this.treeKind(e) : e.type];
+    const m = this.man.nodes[this.nodeName(e)];
     if (!m) return null; // no picture for it
     let img = this.raw[m.file];
-    if (LOOK.outline) { img = this.tinted.get('o|' + m.file); if (!img) { img = this.finish(this.raw[m.file], m.pixel ? 0.5 * m.pixel : 1); this.tinted.set('o|' + m.file, img); } }
+    if (LOOK.outline) { const key = 'o|' + m.file; let q = this.tinted.get(key); if (!q) this.tinted.set(key, (q = { c: this.finish(img, m.pixel ? 0.5 * m.pixel : 1) })); q.used = this.now; img = q.c; }
     return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
   }
 
@@ -344,12 +428,15 @@ export class Sprites {
   stage(name, n, owner = -1) {
     const m = (this.man.stages || {})[name];
     if (!m) return null;
-    if (!this.raw[m.file]) { this.fetchRise(m); return null; }
-    const [sx, sy, sw, sh, ax, ay] = m.frames[n];
-    if (owner >= 0) return { img: this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel), sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
-    return { img: this.raw[m.file], pixel: m.pixel, sx, sy, sw, sh, ax, ay };
+    this.open(m.file, true); // a felled tree must not stand up again: once used, it stays
+    return owner >= 0 ? this.site(m, owner, n) : this.plain(m, n);
   }
 
+  // A portrait asked for before its sheet was there: it is put in its places on the page as soon as it can be cut.
+  portrait(type) {
+    this.awaited ||= new Set(); if (this.awaited.has(type)) return; this.awaited.add(type);
+    Promise.all(this.sheetsOf(type).map((f) => this.open(f))).then(() => { this.awaited.delete(type); for (const i of document.querySelectorAll(`img[data-pic^="unit:${type}:"]`)) if (!i.getAttribute('src')) i.src = this.icon(...i.dataset.pic.split(':')); });
+  }
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
   beast() { return null; }
   icon(kind, type, owner = 0, age = this.ages[owner] || 1, wide = '') {
@@ -363,7 +450,7 @@ export class Sprites {
     else if (kind === 'beast') s = this.beast(type); // set by js/life.js
     else if (kind === 'building') s = this.building(type, owner, type === 'wall' ? 3 : 0, +age);
     else s = this.node({ type, variant: +owner || 0 }); // for a tree, owner is its kind
-    if (!s) return '';
+    if (!s || !s.img) { if (kind === 'unit') this.portrait(type); return ''; }
     const tmp = document.createElement('canvas');
     tmp.width = s.sw; tmp.height = s.sh;
     const tc = tmp.getContext('2d', { willReadFrequently: true });
@@ -391,7 +478,7 @@ export class Sprites {
     bc.imageSmoothingEnabled = false; bc.drawImage(tmp, -x * n, -y * n, s.sw * n, s.sh * n);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(big, 0, 0, S, S);
     const url = c.toDataURL();
-    if (this.whole || kind !== 'unit') this.icons.set(key, url);
+    this.icons.set(key, url);
     return url;
   }
 }
