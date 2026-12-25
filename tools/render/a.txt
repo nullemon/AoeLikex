@@ -460,6 +460,8 @@ OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_trut
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:2
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:0
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:6
+mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:0
+mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:6
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr6_truth_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:0
@@ -477,8 +479,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:2
-mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:0
-mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:6
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:5
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:3
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:1
