@@ -177,3 +177,4 @@ mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja 
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:72-95/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees banyan_1
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 ALPHA=1 TILE=2x3:3 python3 tools/blender/pavilion.py render-out/start3 near_tall:frame,cloth,lamp,table
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:0
