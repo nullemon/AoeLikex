@@ -4,7 +4,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { LEAN } from './sheets.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, DX = 0.28, DY = -0.60; // how far a shadow reaches for each tile of height, along the two sides of the map
-const HIGH = { 1: 1.25, 2: 1.5, 3: 1.6, 4: 1.7 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43 }, GATE = { 1: 1.9, 2: 2.1, 3: 2.05 }; // by age; the gate of the fourth age has its shadow in the picture
+const HIGH = { 1: 1.25, 2: 1.5, 3: 1.6, 4: 1.7, 5: 1.6 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43, 5: 0.43 }, GATE = { 1: 1.9, 2: 2.1, 3: 2.05 }; // by age; the gate of the fourth age has its shadow in the picture
 
 // one block x0..x1, y0..y1 of height h: its foot and all the ground behind it that lies in the dark, always wound the same way round, so that blocks may overlap
 function block(ctx, x0, y0, x1, y1, h) {

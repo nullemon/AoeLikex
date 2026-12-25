@@ -2,7 +2,7 @@
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hunt, station, alive, atLeast, until } from './kit.js';
 import { UNITS } from '../data.js';
 import { many, far, know, mapped, ping, calm, near } from './pratap_land.js';
-import { begin, tiles, tough } from './shivaji_land.js';
+import { begin, tiles, hillstone, homes, tough } from './shivaji_land.js';
 import rock from '../lands/sinhagad.js';
 
 const FOOT = tiles([44, 78]), TOP = tiles([47, 65]), GATE = tiles([69, 41.5]), INSIDE = tiles([69, 44.5]), HALL = tiles([57, 57]), WAIT = tiles(rock.marks.Suryaji);
@@ -19,7 +19,7 @@ const lit = (g, u) => g.ents.some((e) => e.lit && !e.dead && far(u, e) < 3.4) ||
 export const sinhagad = {
   places: { FOOT, TOP, INSIDE, HALL, GATE }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
-  land: rock.with({ woods: 'hills', starts: [rock.marks.Ropes, rock.marks.Fort], soil: [1.06, 0.88, 0.76], keep: () => true }),
+  land: rock.with({ sights: [['well', 63.5, 57.5], ['haystack', 51.5, 63.5], ['haystack', 61.4, 71.5], ['neem_1', 62.5, 62.4], ['mango_2', 75.5, 53.6], ['peepal_2', 58.5, 64.5], ['tuft1', 65.4, 55.5], ['tuft2', 70.5, 60.5], ['shrub', 54.5, 53.5]], woods: 'hills', starts: [rock.marks.Ropes, rock.marks.Fort], soil: [1.06, 0.88, 0.76], keep: () => true }),
   story: 'You are <b>Tanaji Malusare</b>, a companion of the king since your young days. The treaty of 1665 cost him 23 forts. Now he wants them back, and Kondhana above Pune is one of the strongest. Bare rock stands around it like a second wall. Inside commands <b>Uday Bhan</b>, a Rajput, with many more men than you. You will go up by rope in the dark. Your brother <b>Suryaji</b> waits below the gate with the rest. Reach the gate and let him in.',
   hint: 'Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji.',
   truth: '<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji’s brother Suryaji rallied the men, and the gate was opened. The oldest Maratha chronicle reports 1,200 dead in the garrison. In it Chhatrapati Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.',
@@ -38,6 +38,7 @@ export const sinhagad = {
     put(g, 'tanaji', 0, FOOT.x, FOOT.y - 1); for (const u of put(g, 'mavala', 0, FOOT.x, FOOT.y + 1, 30, 6)) u.band = 1;
     put(g, 'suryaji', 0, WAIT.x, WAIT.y); for (const u of [...put(g, 'mavala', 0, WAIT.x, WAIT.y + 1, 30, 6), ...put(g, 'archer', 0, WAIT.x, WAIT.y - 2, 6, 6)]) u.band = 2;
     g.task.n = soldiers(g, 1).length; mapped(g);
+    hillstone(g); homes(g, [['cistern', 77, 57]], 1);
   },
   night: () => 0.5,
   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],

@@ -1,7 +1,7 @@
 // Shivaji, chapters 4 to 6: Out of Panhala, The Pass and Chakan, all in the rains of 1660. Facts and sources: docs/campaigns.md, section 6.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, until } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
-import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter, tough } from './shivaji_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, march, quarter, tough } from './shivaji_land.js';
 import table from '../lands/panhala.js';
 import gorge from '../lands/pavankhind.js';
 import plain from '../lands/chakan.js';
@@ -17,7 +17,7 @@ const CARRY = ['Shiva Kashid', 'Shivaji Maharaj'];
 
 export const panhala = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true,
-  land: table.with({ woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => table.open(x, y) <= 0 }),
+  land: table.with({ sights: [['well', 73.5, 31.5], ['haystack', 80.5, 43.4], ['haystack', 79.4, 31.5], ['neem_1', 88.5, 43.4], ['mango_2', 73.4, 26.5], ['peepal_2', 88.4, 36.4], ['tuft1', 84.5, 43.4], ['tuft2', 76.5, 34.4], ['flowerA', 82.5, 34.6], ['shrub', 67.5, 46.5], ['tuft1', 72.5, 46.5]], woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => table.open(x, y) <= 0 }),
   story: 'For months the army of Bijapur has lain around Panhala, and <b>Siddi Jauhar</b>, who leads it, is not a man who sleeps. Netaji Palkar has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear. Two palanquins stand ready at two gates. One will carry <b>Shivaji Maharaj</b>. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever palanquin they find first, they will take for the king’s. Bajiprabhu Deshpande walks beside you. Reach the road to Vishalgad before morning.',
   hint: 'Let the enemy find the first palanquin. When their riders follow it, bring Shivaji Maharaj out by the other way.',
 
@@ -31,6 +31,7 @@ export const panhala = {
     const west = { x: O + 69, y: O + 42 }, north = { x: O + 69, y: O + 36 };
     for (const [n, at] of [west, north].entries()) { const [u] = put(g, 'litter', 0, at.x, at.y); u.litter = n; u.fled = true; g.task.litters[n] = u.id; }
     put(g, 'mavala', 0, west.x + 2, west.y + 1, 5, 3); put(g, 'bajiprabhu', 0, north.x + 1, north.y + 1); put(g, 'mavala', 0, north.x + 2, north.y + 1, 20, 5); mapped(g);
+    hillstone(g); homes(g, [['storehouse', 74, 27], ['storehouse', 77, 27], ['storehouse', 77, 30], ['cistern', 82, 31], ['house', 84, 36], ['house', 87, 39], ['house', 84, 41]]); // the three granaries of Panhala are still there
   },
   night: (g) => 0.42 * Math.min(1, Math.max(0.1, (DAWN + 10 - g.time) / 50)), storm: pour,
   lights: (g) => g.ents.filter((e) => !e.dead && (e.type === 'camp' || e.lit || e.type === 'town' || e.type === 'litter')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'litter' ? 1.7 : 3.4 })),
