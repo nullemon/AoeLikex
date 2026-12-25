@@ -452,3 +452,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:0
