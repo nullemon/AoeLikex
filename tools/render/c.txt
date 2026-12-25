@@ -5,6 +5,12 @@ SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam,post,c
 mkdir -p render-out/towermen && for d in 4 5 6 7; do python3 tools/blender/tower_men.py render-out/towermen men:2:$d || exit 1; done
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:1
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:0
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:7
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:3
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:2
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:4
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
 python3 tools/blender/pixel_art.py render-out/r horseman:3
 python3 tools/blender/pixel_art.py render-out/r horseman:6
 python3 tools/blender/pixel_art.py render-out/r elephant:2
@@ -160,9 +166,3 @@ python3 tools/blender/grow.py render-out/moss/wild storehouse_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild market_fall
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:7
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:3
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:5
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:2
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:4
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
