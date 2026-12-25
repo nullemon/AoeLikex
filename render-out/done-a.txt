@@ -227,3 +227,4 @@ mkdir -p render-out/story_small4 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 t
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:0
 python3 tools/blender/pixel_art.py render-out/r naiki:7
 mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shivaji shivaji:6
+mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:1
