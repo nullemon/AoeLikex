@@ -159,10 +159,14 @@ GEAR['prithviraj'] = dict(skin='#b0703f', torso='mail', mail=MAILG, sleeve=edged
 # The woman of the village: a breast cloth, a shawl over one shoulder, a pleated lower cloth drawn between the legs and reaching the calf, a girdle,
 # rows of bangles, great ear-rings and a knot of hair with flowers. What is known and what is ours: docs/eras.md.
 GEAR['villagerw'] = dict(skin='#b8774a', torso='bodice', coat=edged(weave('dot', 10, .040, '#a3271c', GLD), (.012, GLD), (.010, '#5a1d12')), hip=edged(weave('loz', 11, .046, '#e0a02c', '#a8481a', '#f6dc9a'), (.012, GLD), (.016, MAD), (.008, GLD)), dhoti='#e9d5a6', drape=edged('#e9d5a6', (.014, GLD), (.030, MAD), (.010, GLD)), ptrim=MAD, pleat=('#f3e3bc', '#c9a566'), hem=.285, beard=None, tache='none', hat='bun', trim='#f6e7bf', shawl=True, beads=True, torque=True, shins='drape', barefoot=True, girdle=True)
+# Naiki Devi, who led Gujarat for her small son in 1178, and the boy. No likeness of either is known: hair covered by a long pale veil with a gold border, a long-sleeved
+# bodice, jewels of the time; the boy in a coat and the turban of the house.
+GEAR['queen'] = dict(skin='#b8774a', torso='tunic', coat=edged(weave('dot', 13, .042, '#8e2418', GLD), (.010, GLD)), skirt=edged(weave('loz', 12, .046, '#8e2418', '#5a1410', GLD), (.012, GLD), (.020, CRM), (.010, GLD)), sleeve=edged(weave('dot', 8, .036, '#8e2418', GLD), (.012, GLD)), long=edged(weave('dot', 7, .036, '#8e2418', GLD), (.016, GLD)), dhoti='#e9d5a6', drape=edged('#e9d5a6', (.014, GLD), (.030, MAD), (.010, GLD)), ptrim=GLD, pleat=('#f3e3bc', '#c9a566'), hem=.285, beard=None, tache='none', hat='bun', trim='#f6e7bf', beads=True, torque=True, shins='drape', barefoot=True, girdle=True)
+GEAR['boyking'] = dict(skin='#bd7c4e', torso='tunic', coat=edged(weave('dot', 13, .046, '#e8a32c', '#fbe9b8'), (.010, MAD)), skirt=edged(weave('dot', 13, .046, '#e8a32c', '#fbe9b8'), (.012, GLD), (.020, MAD), (.010, GLD)), sleeve=edged(weave('dot', 8, .040, '#e8a32c', '#fbe9b8'), (.012, GLD)), long=edged(weave('dot', 7, .040, '#e8a32c', '#fbe9b8'), (.016, GLD)), dhoti='#f6ead0', pleat=('#f6ead0', GLD), hem=.262, beard=None, tache='none', hat='pagri', trim=GLD, torque=True, beads=True, shins='anklet')
 RIDERS3 = ('rajput', 'ghuridarcher', 'ghuridlancer', 'prithviraj', 'savar')
 GREEKS = ('phalangite', 'companion', 'alexander')
-OWN = (*GREEKS, 'villagerw', 'guardsman', 'ashoka', 'cholaguard', *RIDERS3)      # units with an outfit of their own on borrowed movements
-KIN = {'villagerw': 'villager', 'phalangite': 'spearman', 'companion': 'horseman', 'alexander': 'horseman', 'guardsman': 'swordsman', 'ashoka': 'horseman', 'warelephant': 'elephant', 'cholaguard': 'spearman', **{k: 'horseman' for k in RIDERS3}}      # whose movements and weapon they share
+OWN = (*GREEKS, 'villagerw', 'guardsman', 'ashoka', 'cholaguard', 'queen', 'boyking', *RIDERS3)      # units with an outfit of their own on borrowed movements
+KIN = {'villagerw': 'villager', 'phalangite': 'spearman', 'companion': 'horseman', 'alexander': 'horseman', 'guardsman': 'swordsman', 'ashoka': 'horseman', 'warelephant': 'elephant', 'naiki': 'elephant', 'queen': 'villager', 'boyking': 'villager', 'cholaguard': 'spearman', **{k: 'horseman' for k in RIDERS3}}      # whose movements and weapon they share
 import gunpowder      # the soldiers of Age 4
 GEAR.update(gunpowder.OUTFITS); OWN = (*OWN, *gunpowder.FOLK)
 
@@ -344,7 +348,7 @@ def soldier(kind='swordsman', crew=False):
                 a = R(k * 24); x, y = .088 * math.cos(a) - .004, .078 * math.sin(a); h = .056 - .008 * abs(k)
                 loft([(0, .004, .013), (h * .5, .004, .014), (h, .002, .002)], gold, hd, loc=(x, y, .054 + .014 * math.cos(a)), rot=(0, 0, k * 24), sub=3, seg=10); ball(.0065, gem if k % 2 else red, hd, (x + .006 * math.cos(a), y + .006 * math.sin(a), .070 + .014 * math.cos(a)), seg=6)
             for k, (dy, h) in enumerate(((-.014, .060), (.014, .060), (0, .085))): loft([(0, .004, .004, .062), (h * .45, .007, .010, .062, dy * .6), (h * .8, .009, .015, .050, dy), (h + .010, .003, .003, .030, dy * 1.2)], mat('#fdf8ea', .7), hd, loc=(0, 0, .108), sub=3, seg=8)
-        else:
+        elif not has('plain'):
             ball(.015, gold, hd, (.082, 0, .076), (.55, 1, 1.15), seg=10); ball(.009, gem, hd, (.090, 0, .076), (.7, 1, 1.1), seg=8)
             for k, (dy, h) in enumerate(((-.010, .040), (.010, .040), (0, .060))): loft([(0, .003, .003, .078), (h * .5, .005, .008, .076, dy), (h, .003, .003, .058, dy * 1.4)], mat('#fdf8ea', .7), hd, loc=(0, 0, .088), sub=3, seg=8)
     elif G['hat'] == 'bun':      # parted hair combed back into a heavy knot at the nape, tied with the owner's cloth, jasmine round it
@@ -433,7 +437,7 @@ def soldier(kind='swordsman', crew=False):
         tube([(.014, -s * .012, .024), (.028, -s * .018, .006), (.026, -s * .014, -.014)], [.009, .010, .008], skin, ha, seg=6)
         for k in range(4): tube([(.020 - k * .013, s * .013, -.018), (.020 - k * .013, s * .004, -.043), (.020 - k * .013, -s * .012, -.040)], .0075, skin, ha, seg=6)
     # shield on the left forearm, facing outwards: round and bossed for the swordsman, long painted hide for the spearman
-    if kind in ('swordsman', 'spearman') and (not crew or role == 'rajput'):
+    if kind in ('swordsman', 'spearman') and (not crew or role in ('rajput', 'shivajirides')):
         sh = J['shield'] = joint(J['elL'], (.0, .038, -.105)); rnd_ = (kind == 'swordsman' or greek or role == 'cholaguard') and role != 'guardsman'; W, H = (.170, .170) if role == 'cholaguard' else (.265, .125) if role == 'guardsman' else (.140, .140) if greek else (.154, .154) if rnd_ else (.215, .112)       # x runs up the body when the arm is bent
         v, f, c = [(0, .045, 0)], [], [C(GLD)]; ns, nr = 72, 16
         def paint(q, k):
