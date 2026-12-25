@@ -32,3 +32,8 @@ exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=14
 00:02.072  cycles           | WARNING CUEW initialization failed: Error opening the library
 ranges 463.16265869140625
 Terminated
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=96-119@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+kila
+/home/user/AoeLikex/tools/blender/credits.py:191: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w_ = bpy.data.worlds.new('dark'); s.world = w_; w_.use_nodes = True; q = next(q for q in w_.node_tree.nodes if q.type == 'BACKGROUND'); q.inputs[0].default_value = lin4('#6d7c9c'); q.inputs[1].default_value = .30 * power
+Terminated
