@@ -578,3 +578,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_story_3
 mkdir -p render-out/busts11 && for w in ajja bhamashah jhala; do python3 tools/blender/busts.py render-out/busts11 $w > render-out/busts11/$w.log 2>&1 || exit 1; done
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_3
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_story_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_4
