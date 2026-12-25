@@ -401,7 +401,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:1
 mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:4
-mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbarboy:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbarboy:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes duda:3
@@ -409,14 +408,20 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:6
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:84-95/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:4
+mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:0
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:6
+mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out/forestking forestking:4
+mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes maruf:4
+mkdir -p render-out/busts10 && for w in mahdi mujahidbeg kartalabkhan abdulaziz; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/busts10 && for w in malharrao ranojishinde netaji tanaji; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:6
@@ -463,11 +468,9 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:6
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:2
 python3 tools/blender/grow.py render-out/moss/grow town
 python3 tools/blender/grow.py render-out/moss/grow range_a3
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:84-95/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:108-119/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:132-143/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:180-191/192 python3 tools/blender/credits.py render-out/start2 steps

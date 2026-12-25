@@ -288,7 +288,7 @@ export const gogunda_amber = {
     out.push({ text: `Guards in the town: ${T.inside || 0} (${NEED} needed)`, bad: (T.inside || 0) < NEED }); if (T.gone) out.push({ text: `${T.gone} men have gone home`, bad: true });
     out.push(safe); return out;
   },
-  risks: (g) => { const T = g.task; return [alive('Man Singh', mine(g, 0, 'mansingh')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.45), true), T.leave ? until('Be gone in', T.leave + 100 - g.time) : { text: `Grain ${Math.max(0, Math.ceil(T.food))}%`, bad: T.food < 20 }]; },
+  risks: (g) => { const T = g.task; return [alive('Man Singh', mine(g, 0, 'mansingh')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.45), true), T.leave && until('Be gone in', T.leave + 100 - g.time)]; },
 
   truth: '<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. The army soon left, and Maharana Pratap came back; the usual date is July 1576, but it is poorly recorded. Akbar was not pleased with Man Singh, and for a time he was not welcome at court. How long that lasted, nobody knows for certain. In October Akbar set out for Mewar himself, with a much larger army. The fights for the carts in this chapter are our own idea of those weeks. No chronicle describes them one by one.',
   ending(g) {
