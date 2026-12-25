@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/colachel.json`. Sketch plan with north, scale and tile numbers: [colachel.jpg](colachel.jpg) (left: the measured ground; right: the land of the game).
 
-The land is turned so that the sea lies along the bottom of the screen: north points up and to the left (330 degrees). It is 4.2 by 4.9 km. One tile is about 49 m; in the strip between the shore and 900 m inland it is 30 m from top to bottom, to make room for the fort.
+The land is turned so that the sea lies along the bottom of the screen: north points up and to the left (330 degrees). It is 4.2 by 4.9 km. One tile is about 38 m; in the strip between the shore and 900 m inland it is 30 m from top to bottom, to make room for the fort.
 
 ## Sources
 - Mark de Lannoy, [The Kulasekhara Perumals of Travancore](https://archive.org/details/2348448920908238) (1997), from the papers of the Dutch East India Company: chapter 3.3 (pages 84 to 103) and pages 157 to 159, **read**. By far the best source: the landing, the building of the fort, the siege day by day.
@@ -15,27 +15,27 @@ The land is turned so that the sea lies along the bottom of the screen: north po
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Fort | 8.1771, 77.2507 | 39, 42 | beach near the church and the pillar; the exact spot is **guessed** |
-| Gate | 8.1772, 77.2530 | 39, 36 | a gate is named, its side is guessed: towards the road to Kottar |
-| SeaGate | 8.1752, 77.2510 | 45, 44 | guessed: supplies came over the beach |
-| Church | 8.1779, 77.2490 | 36.5, 45.5 | a church beside or inside the works is named; its spot is guessed. The church of today near the pillar stands at 8.1743, 77.2484 |
-| Magazine | 8.1760, 77.2517 | 42.5, 41 | a powder house with walls and no roof is named; spot guessed |
-| Tank | 8.1778, 77.2515 | 37, 39 | a tank inside the fort is named; spot guessed |
-| SouthBattery | 8.1743, 77.2489 | 47.5, 51 | batteries on the beach, south of the fort: named |
-| EastBattery | 8.1738, 77.2563 | 49.5, 32 | the same, east of the fort: named |
-| EastMine | 8.1744, 77.2530 | 47.5, 40 | mine under the eastern side: named |
-| WestTower | 8.1800, 77.2491 | 30, 42 | watch towers and the filled ditch on the western side: named |
-| Trench | 8.1779, 77.2552 | 37, 29 | trenches and wicker baskets are named, their line is guessed |
-| Camp | 8.1853, 77.2628 | 27, 10 | guessed, on the way from Iranyal |
-| Rajah | 8.1888, 77.2656 | 22, 3 | guessed; the king was at the siege in August |
-| Maravar | 8.1794, 77.2649 | 40, 8 | guessed; Maravar horsemen are named |
-| Bankshall | 8.1780, 77.2457 | 36, 54 | the harbour office, about 500 steps outside: direction guessed |
-| Village | 8.1812, 77.2424 | 26, 58 | guessed; fishing houses stand there today |
-| Dunes | 8.1728, 77.2603 | 53, 23 | dunes, palm wood and bare rocks are named near the landing place |
-| Mouth | 8.1739, 77.2461 | 47.9, 58.3 | measured |
-| Rocks | 8.1707, 77.2451 | 53.6, 61.7 | photograph from above |
-| Rock2 | 8.1678, 77.2511 | 63.4, 50.5 | photograph from above |
-| Roadstead | 8.1646, 77.2525 | 70.8, 48.9 | ships lay off the beach: named |
+| Fort | 8.1771, 77.2507 | 59, 63 | beach near the church and the pillar; the exact spot is **guessed** |
+| Gate | 8.1772, 77.2530 | 59, 55 | a gate is named, its side is guessed: towards the road to Kottar |
+| SeaGate | 8.1752, 77.2510 | 67, 65 | guessed: supplies came over the beach |
+| Church | 8.1779, 77.2490 | 55.6, 68.5 | a church beside or inside the works is named; its spot is guessed. The church of today near the pillar stands at 8.1743, 77.2484 |
+| Magazine | 8.1760, 77.2517 | 64.5, 61.5 | a powder house with walls and no roof is named; spot guessed |
+| Tank | 8.1778, 77.2515 | 56, 59 | a tank inside the fort is named; spot guessed |
+| SouthBattery | 8.1743, 77.2489 | 69.5, 74.4 | batteries on the beach, south of the fort: named |
+| EastBattery | 8.1738, 77.2563 | 72.5, 49.8 | the same, east of the fort: named |
+| EastMine | 8.1744, 77.2530 | 69.5, 60.2 | mine under the eastern side: named |
+| WestTower | 8.1800, 77.2491 | 47, 63 | watch towers and the filled ditch on the western side: named |
+| Trench | 8.1779, 77.2552 | 56, 46 | trenches and wicker baskets are named, their line is guessed |
+| Camp | 8.1853, 77.2628 | 43, 21 | guessed, on the way from Iranyal |
+| Rajah | 8.1888, 77.2656 | 37, 12 | guessed; the king was at the siege in August |
+| Maravar | 8.1794, 77.2649 | 60, 19 | guessed; Maravar horsemen are named |
+| Bankshall | 8.1780, 77.2457 | 55, 78 | the harbour office, about 500 steps outside: direction guessed |
+| Village | 8.1812, 77.2424 | 42, 83 | guessed; fishing houses stand there today |
+| Dunes | 8.1728, 77.2603 | 77, 38 | dunes, palm wood and bare rocks are named near the landing place |
+| Mouth | 8.1739, 77.2461 | 70.2, 83.7 | measured |
+| Rocks | 8.1707, 77.2451 | 77.6, 88.1 | photograph from above |
+| Rock2 | 8.1678, 77.2511 | 90.3, 73.5 | photograph from above |
+| Roadstead | 8.1646, 77.2525 | 99.9, 71.4 | ships lay off the beach: named |
 
 ## Real
 The bay between two low points, the long beach to the south-east, the five groups of rocks in the sea, the mouth of the Colachel stream with its low wet ground, the rising land behind, the ways to Iranyal and Kottar and along the coast. The coast is low: heights measured from space show tree tops and roofs, so the beach comes out some metres too high. The sea is drawn as an area along the shore of today without the harbour.
@@ -63,22 +63,22 @@ Trees, fields, animals, the huts.
 ## To build
 | What | Tiles | Note |
 |---|---|---|
-| Wall of the fort, corner by corner | 33, 36; 45, 36; 45, 48; 33, 48 | earth with palm trunks; a ditch outside it |
-| Bastions | at the four corners | three of earth, the one at 33, 48 (west) of brick; 2 to 3 guns on each. Let one earth bastion start damaged |
-| Gates | 39, 36 (land); 45, 44 (beach) | the land gate without a lock at first |
-| Powder house | 42 to 43, 40 to 41 | long roof of palm leaves; the target of this chapter |
-| Rice store | 42, 45 | beside it, burns with it |
-| Church | 36, 45 | white, tiled roof; not a target |
-| Sheds for soldiers | 36 to 40, 41 to 42 (two) | wood and palm leaves |
-| Commander’s hut | 39, 39 |  |
-| Tank and well | 37, 39 | unfinished: water is short |
-| Batteries of Travancore | 47, 51; 49, 32 | sand baskets, 3 to 4 guns each; 14 guns fired on the last day |
-| Trench and mine | 30, 34 to 44, 30; 47, 40 | towers of wood at 30, 42 |
-| Camps | 27, 10 (main); 22, 3 (the king); 40, 8 (Maravar horse) | huts of palm leaves |
-| Burnt town | 34 to 38, 26 to 32 | 6 to 8 ruins, no flames |
-| Fishing village | 22 to 30, 54 to 62 | 10 to 12 huts, nets, boats on the sand at 40 to 44, 60 to 62 |
-| Harbour office | 36, 54 | one tiled house |
-| Ships | around 70, 48 | two or three in spring; one, the *Porca*, in August |
+| Wall of the fort, corner by corner | 51, 55; 67, 55; 67, 71; 51, 71 | earth with palm trunks; a ditch outside it |
+| Bastions | at the four corners | three of earth, the one at 51, 71 (west) of brick; 2 to 3 guns on each. Let one earth bastion start damaged |
+| Gates | 59, 55 (land); 67, 65 (beach) | the land gate without a lock at first |
+| Powder house | 63 to 64, 60 to 61 | long roof of palm leaves; the target of this chapter |
+| Rice store | 63, 67 | beside it, burns with it |
+| Church | 56, 68 | white, tiled roof; not a target |
+| Sheds for soldiers | 55 to 60, 61 to 63 (two) | wood and palm leaves |
+| Commander’s hut | 59, 59 |  |
+| Tank and well | 56, 59 | unfinished: water is short |
+| Batteries of Travancore | 69, 74; 72, 50 | sand baskets, 3 to 4 guns each; 14 guns fired on the last day |
+| Trench and mine | 47, 52 to 65, 47; 69, 60 | towers of wood at 47, 63 |
+| Camps | 43, 21 (main); 37, 12 (the king); 60, 19 (Maravar horse) | huts of palm leaves |
+| Burnt town | 52 to 58, 42 to 50 | 6 to 8 ruins, no flames |
+| Fishing village | 37 to 47, 78 to 89 | 10 to 12 huts, nets, boats on the sand at 60 to 65, 86 to 89 |
+| Harbour office | 55, 78 | one tiled house |
+| Ships | around 99, 71 | two or three in spring; one, the *Porca*, in August |
 
 The number of houses is our choice: no source counts them.
 

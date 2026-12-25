@@ -13,7 +13,7 @@
  "slope": 4.5,
  "above": 32,
  "valley": 0.4,
- "pocket": 250,
+ "pocket": 418,
  "woods": "coast",
  "soil": [
   0.96,
@@ -60,7 +60,7 @@
  "river": [
   {
    "name": "Brahmaputra",
-   "width": 13,
+   "width": 16.8,
    "bank": 1.4,
    "line": [
     [
@@ -107,7 +107,7 @@
   },
   {
    "name": "south water",
-   "width": 17,
+   "width": 22.0,
    "bank": 1.4,
    "line": [
     [
@@ -134,7 +134,7 @@
   },
   {
    "name": "Sesa",
-   "width": 2.6,
+   "width": 3.4,
    "bank": 1,
    "line": [
     [
@@ -228,7 +228,7 @@
      91.608
     ]
    ],
-   "fordwide": 6
+   "fordwide": 7.8
   }
  ],
  "road": [
@@ -267,7 +267,7 @@
      91.585
     ]
    ],
-   "clear": 5
+   "clear": 5.8
   },
   {
    "name": "to the hill",
@@ -299,7 +299,7 @@
      91.635
     ]
    ],
-   "clear": 4
+   "clear": 4.6
   },
   {
    "name": "to the Sesa ford",
@@ -318,21 +318,21 @@
      91.605
     ]
    ],
-   "clear": 3
+   "clear": 3.4
   }
  ],
  "town": [
   {
    "at": "Mughal camp",
-   "r": 4
+   "r": 5.2
   },
   {
    "at": "Dadara",
-   "r": 2.6
+   "r": 3.4
   },
   {
    "at": "The bank",
-   "r": 3
+   "r": 3.9
   }
  ],
  "field": [
@@ -433,29 +433,33 @@
      91.66
     ]
    ],
-   "width": 4
+   "width": 5.2
   },
   {
    "at": [
     26.235,
     91.625
    ],
-   "r": 3
+   "r": 3.9
   },
   {
    "at": [
     26.256,
     91.599
    ],
-   "r": 3
+   "r": 3.9
   },
   {
    "at": "Molong mounds",
-   "r": 2.2
+   "r": 2.8
   }
  ],
  "starts": [
   "The bank",
   "Mughal camp"
+ ],
+ "size": [
+  78,
+  90
  ]
 }
