@@ -183,3 +183,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:1
+mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:5
