@@ -181,7 +181,20 @@ export class Bits {
     const cx = Math.cos(a), cy = Math.sin(a);
     for (let k = 1; k <= 4; k++) { const q = len * k / 4, s = rand(-0.2, 0.2); this.puff(x + cx * q - cy * s, y + cy * q + cx * s, 0.85, null, k > 1); }
     for (let k = 0; k < 14; k++) { const q = len * rand(0.45, 1.15), s = rand(-0.5, 0.5); this.chip(k % 4 ? 'leaf' : k % 8 ? 'dry' : 'splint', x + cx * q - cy * s, y + cy * q + cx * s, rand(0.2, 0.8), rand(0, TWO), 0.4, rand(0.3, 1.2), k % 4 ? { drift: true, g: 1.8, spin: rand(-6, 6) } : {}); }
+    this.R.addEffect({ type: 'cloud', x: x + cx * len * 0.7, y: y + cy * len * 0.7, life: 1.9, r: 21, tone: 'earth', alpha: 0.85 });
     this.shakes.push({ x: x + cx * len * 0.6, y: y + cy * len * 0.6, t: 0, life: 0.2 });
+  }
+  // The colour of a building's dust.
+  tone(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 ? 'stone' : WALLS[b.type] && !['house', 'storehouse'].includes(b.type) ? 'earth' : 'straw'; }
+  // A building comes down (event `collapse`): its dust runs out over the ground, and bricks and beams fall from it while it sinks.
+  crumble(ev) {
+    const b = { type: ev.what, owner: ev.owner }, what = this.stuff(b), solid = this.tone(b) === 'stone', half = ev.size * 0.4;
+    this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 2.5, r: ev.size * 36, tone: this.tone(b) });
+    if (!this.cells) return;
+    for (let k = 0; k < 6 + ev.size * 6; k++) { // from all sides of it, the higher ones later
+      const a = rand(0, TWO), q = half * rand(0.5, 1.1);
+      this.chip(k % 3 ? pickOne(what) : solid ? 'brick' : 'wood', ev.x + Math.cos(a) * q, ev.y + Math.sin(a) * q, rand(0.3, 1.1 + ev.size * 0.35), a, rand(0.3, 1.5), rand(0, 2.2));
+    }
   }
   // A hand weapon, tusk or hammer strikes a building. Returns the sound of it.
   strike(game, ev) {

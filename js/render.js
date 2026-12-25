@@ -10,7 +10,7 @@ import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { engines, doused, tremble, hangs } from './fortworks.js';
-import { fire, smoke, burst, plume, holeFire } from './fx.js';
+import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
@@ -333,7 +333,7 @@ export class Renderer {
       if (p >= 1) continue;
       if (f.type === 'dust') {
         burst(ctx, sx, sy, f.r, p, f.x);
-      }
+      } else if (f.type === 'cloud') cloud(ctx, sx, sy, f.r, p, f.tone, f.alpha);
     }
     this.effects = this.effects.filter((f) => f.t < f.life);
 
@@ -607,7 +607,7 @@ export class Renderer {
   // Trampled and burnt patches lie over the crop, whatever its season.
   scorch(ctx, e) { const f = this.suffered(e, e.id); if (f) this.blit(ctx, f, e.sx, e.sy); this.burn(ctx, e); }
   changing(e, now) { const h = this.harm.get(e); return !!h && now - h.at < 0.35; }
-  puff(e) { if (!e.def.line) this.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.1, r: e.size * 15 }); }
+  puff(e) { if (!e.def.line) this.addEffect({ type: 'cloud', x: e.x, y: e.y, life: 1.5, r: e.size * 15, tone: this.bits.tone(e), alpha: 0.8 }); }
   // A little scaffolding for as long as somebody works on the damage.
   mending(ctx, e, now) {
     let w = this.sites.get(e);
