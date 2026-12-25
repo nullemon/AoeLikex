@@ -159,3 +159,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:0
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:6
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:4
+mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:2
