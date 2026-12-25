@@ -17,7 +17,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Man Singh | MAAN SING | mˈɑːn sˈɪŋɡ | Man like "maan" (honour), not the English word |
 | Amar Singh | UH-mur SING | ˈʌməɾ sˈɪŋɡ |  |
 | Singh | SING | sˈɪŋɡ |  |
-| Amber | AAM-bayr | ˈɑːmbeːɾ | the old capital by Jaipur, today Amer; not the English "amber" |
+| Amber | AAM-bayr | ˈɑːmbeːɹ | the old capital by Jaipur, today Amer; not the English "amber" |
 | Haldighati | hul-dee-GHAA-tee | hʌldiːɡʰˈɑːʈiː |  |
 | Rajput | RAAJ-poot | ɾˈɑːʤpuːt | long oo |
 | Rajputs | RAAJ-poots | ɾˈɑːʤpuːts |  |

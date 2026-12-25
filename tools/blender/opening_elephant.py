@@ -257,9 +257,9 @@ def hp(x, y, z): return V3(HEAD[0] + (x - HEAD[0]) * HK, y * HK, HEAD[2] + (z - 
 EU, EV = 41, 19
 def ear(sd):
     """An Asian ear as a sheet of EU by EV points, along the edge and from the root outwards: a drawn-out triangle, its upper edge folded forward and hanging over, its rim thin, wavy and torn."""
-    rim = spline([(.00, .215), (-.075, .285), (-.19, .300), (-.31, .235), (-.385, .10), (-.385, -.06), (-.325, -.22), (-.235, -.375), (-.150, -.495), (-.095, -.505), (-.050, -.40), (-.015, -.255)], 8); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rim, axis=0), axis=1))]; q = np.linspace(0, d[-1], EU); rim = np.stack([np.interp(q, d, rim[:, k]) for k in (0, 1)], 1); P = np.zeros((EU, EV, 3)); g = np.random.RandomState(3 + (sd > 0)); torn = 1 - .035 * g.rand(EU) - .10 * np.exp(-((np.arange(EU) - (22 if sd < 0 else 26)) / .8) ** 2) - .07 * np.exp(-((np.arange(EU) - 30) / .7) ** 2)
+    rim = spline([(.00, .235), (-.10, .335), (-.27, .375), (-.44, .320), (-.555, .170), (-.580, -.03), (-.525, -.23), (-.415, -.41), (-.285, -.560), (-.175, -.600), (-.085, -.50), (-.02, -.29)], 8); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rim, axis=0), axis=1))]; q = np.linspace(0, d[-1], EU); rim = np.stack([np.interp(q, d, rim[:, k]) for k in (0, 1)], 1); P = np.zeros((EU, EV, 3)); g = np.random.RandomState(3 + (sd > 0)); torn = 1 - .028 * g.rand(EU) - .06 * np.exp(-((np.arange(EU) - (22 if sd < 0 else 26)) / .8) ** 2) - .04 * np.exp(-((np.arange(EU) - 30) / .7) ** 2)
     for i in range(EU):
-        a = i / (EU - 1); root = np.array((-.012 - .02 * math.sin(math.pi * a), .200 - .44 * a)); e = (rim[i] - root) * torn[i]; L = np.linalg.norm(e); u = e / L; f = smooth((.60 - a) / .34); r0 = 1 - .30 * f      # how much of the edge hangs over
+        a = i / (EU - 1); root = np.array((-.012 - .02 * math.sin(math.pi * a), .200 - .44 * a)); e = (rim[i] - root) * torn[i]; L = np.linalg.norm(e); u = e / L; f = smooth((.60 - a) / .34); r0 = 1 - .20 * f      # how much of the edge hangs over
         for j in range(EV):
             r = (j / (EV - 1)) ** .9; s = min(r, r0) * L; o = .045 + .16 * min(r, r0) ** .8 * (1 - .3 * a) - .05 * r * r + .012 * math.sin(19 * a + 2.4 * r) * r + .008 * math.sin(41 * a + 1) * r ** 3
             if r > r0: w = (r - r0) * L; k = .034; b = min(w / k, 2.5); s += k * math.sin(b); o += k * (1 - math.cos(b)); w = max(0, w - 2.5 * k); s += w * math.cos(2.5); o += w * math.sin(2.5) * .5
@@ -297,7 +297,7 @@ class Bull:
         for k in range(NT):
             a, b = P[k], P[k + 1]; M1 = frame(a, b, side); M0 = frame(s.nodes[k], s.nodes[k + 1]); side = M1[:3, 1]; M1[:3, 3] = (a + b) / 2; M0[:3, 3] = (s.nodes[k] + s.nodes[k + 1]) / 2; B['t%d' % k] = M1 @ np.linalg.inv(M0)
         for c, rest, sd in s.ears:
-            k = s.ph[4] if sd > 0 else s.ph[4] + .06; u = (t * .42 + k) % 1; beat = math.sin(math.pi * min(u / .62, 1)) ** 2; calm = .55 + .45 * math.sin(2 * math.pi * (.09 * t + s.ph[5])); ang = sd * -(3 + 24 * beat * calm); A, Z = hp(1.55, .33 * sd, 2.70), hp(1.55, .30 * sd, 2.26); ax = (A - Z) / np.linalg.norm(A - Z); r = R(ang); v = rest - Z; v = v * math.cos(r) + np.cross(ax, v) * math.sin(r) + np.outer(v @ ax, ax) * (1 - math.cos(r)) + Z; c.step(dt, n, s.wind, v @ H[:3, :3].T + H[:3, 3], 2)
+            k = s.ph[4] if sd > 0 else s.ph[4] + .06; u = (t * .42 + k) % 1; beat = math.sin(math.pi * min(u / .62, 1)) ** 2; calm = .55 + .45 * math.sin(2 * math.pi * (.09 * t + s.ph[5])); ang = sd * -(4 + 32 * beat * calm); A, Z = hp(1.55, .33 * sd, 2.70), hp(1.55, .30 * sd, 2.26); ax = (A - Z) / np.linalg.norm(A - Z); r = R(ang); v = rest - Z; v = v * math.cos(r) + np.cross(ax, v) * math.sin(r) + np.outer(v @ ax, ax) * (1 - math.cos(r)) + Z; c.step(dt, n, s.wind, v @ H[:3, :3].T + H[:3, 3], 2)
         pv = B['pelvis']; s.tail.step(dt, n, None, TAIL @ pv[:3, :3].T + pv[:3, 3] + np.linspace(0, 1, len(TAIL))[:, None] ** 1.5 * V3(.07 * math.sin(2 * math.pi * (.31 * t + s.ph[7])), .42 * math.sin(2 * math.pi * (.5 * t + s.ph[6])) + .15 * math.sin(2 * math.pi * (.83 * t + s.ph[8])), .06)); return B
 
     def run(s, t0, n, fps=24, warm=5., sub=16):

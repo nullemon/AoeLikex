@@ -185,7 +185,7 @@ export class Story {
     if (p.go && !quiet) { dx += p.go[0] * t; dy += p.go[1] * t; }
     if (p.bob && !quiet) dy += p.bob[0] * Math.sin(t * p.bob[1] + (p.bob[2] || 0));
     if (p.cols) { // a figure that moves: its phases stand in rows in one picture
-      const n = p.frames, f = quiet ? 0 : Math.floor(t * p.fps + (p.phase || 0) * n), i = ((f % n) + n) % n, w = p.img.width / p.cols, h = p.img.height / Math.ceil(n / p.cols), sx = (i % p.cols) * w, sy = Math.floor(i / p.cols) * h, r = p.at;
+      const n = p.frames, o = p.order, m = o ? o.length : n, f = quiet ? 0 : Math.floor(t * p.fps + (p.phase || 0) * m), j = ((f % m) + m) % m, i = o ? o[j] : j, w = p.img.width / p.cols, h = p.img.height / Math.ceil(n / p.cols), sx = (i % p.cols) * w, sy = Math.floor(i / p.cols) * h, r = p.at;
       if (p.round) { const span = p.round[1] - p.round[0]; dx = p.round[0] + ((((dx - p.round[0]) % span) + span) % span); }
       const [x, y, s] = at(r[0] + dx, r[1] + dy, p.z); c.drawImage(p.img, sx, sy, w, h, x, y, (r[2] - r[0]) * s, (r[3] - r[1]) * s); return;
     }

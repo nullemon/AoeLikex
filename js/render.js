@@ -11,7 +11,7 @@ import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
 import { atHall, atHero } from './flags.js';
 import { TowerMen } from './towermen.js';
-import { wallShade } from './wallshade.js';
+import { wallShade, Apart } from './wallshade.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
@@ -44,7 +44,7 @@ export class Renderer {
     this.weathering = new Weathering(this, sprites); // moss and algae on what has stood a while
     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
     this.men = new TowerMen(sprites); // the archers on the watchtowers
-    this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
+    this.apart = new Apart(); this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
     this.resize();
   }
@@ -207,6 +207,7 @@ export class Renderer {
     for (const r of heaps) this.drawRuin(ctx, r);
     this.bits.update(game, list, alpha, dt, view);
     wallShade(ctx, list, (e) => this.joins(game, e.tx, e.ty, e.owner), (e) => e.style || this.sprites.ages[e.owner] || 1);
+    this.apart.ground(this, ctx, list);
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
@@ -271,7 +272,7 @@ export class Renderer {
       while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
-        const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, game.time);
+        const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
         if (e.def.hero && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
@@ -512,7 +513,7 @@ export class Renderer {
     if (e.type === 'farm' && this.using.field(ctx, e)) { this.scorch(ctx, e); return; }
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
     const pic = (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
-    this.blit(ctx, pic, e.sx, e.sy);
+    this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
     if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } } // wet by the rain, which runs off the eaves
     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen

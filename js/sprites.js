@@ -413,7 +413,7 @@ export class Sprites {
   // Rocks and fruit bushes stand in clusters, and each has three looks (stone, stone2, stone3), so that a row is not one picture again and again.
   nodeName(e) {
     if (e.type === 'tree') return 'tree' + this.treeKind(e);
-    const n = e.x === undefined ? 0 : (Math.floor(e.x) + 2 * Math.floor(e.y)) % 3, name = n > 0 ? e.type + (n + 1) : e.type;
+    const n = e.x === undefined ? 0 : ((e.x | 0) + (e.y | 0) + ((e.x | 0) >> 1)) % 3, name = n > 0 ? e.type + (n + 1) : e.type;
     return this.man.nodes[name] ? name : e.type;
   }
   node(e) {

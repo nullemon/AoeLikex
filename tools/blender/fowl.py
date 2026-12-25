@@ -213,25 +213,25 @@ def sickles(q, S, P, B, a0, sway=0.):
 OCELLUS = [(1.0, '#8a6a2c', 0), (.80, '#b98a3a', .02), (.60, '#1f8f92', .02), (.36, '#141c56', -.06)]
 def train(q, S, P, B, a0, sway=0.):
     """The peacock's train: 150 long feathers. open 0: a mantle trailing behind him; 1: a wheel that leans over him. Behind it the plain tail that holds it up."""
-    o = P.get('open', 0.); up_ = ease(min(1, o * 1.25)); wide = ease(max(0, min(1, (o - .12) / .88))); shiver = P.get('shiver', 0.); lean = P.get('lean', 12); rng = np.random.default_rng(4)
+    o = P.get('open', 0.); up_ = ease(min(1, o * 1.25)); wide = ease(max(0, min(1, (o - .12) / .88))); shiver = P.get('shiver', 0.); lean = P.get('lean', 12); lit = .42 + 1.10 * up_; rng = np.random.default_rng(4)
     rings = ((30, 1.20), (27, 1.05), (25, .89), (22, .73), (18, .57), (14, .42)); el = R(-9 + P.get('tail', 0)) * (1 - up_) + R(90 + lean) * up_; axis = A_(-math.cos(el), 0, math.sin(el)); face = A_(math.sin(el), 0, math.cos(el)); Y = A_(0, 1, 0)      # axis: the way the middle feather points; face: the side with the eyes
     for ring, (n, L) in enumerate(rings):
         for i in range(n):
             u = 2 * (i + .5 * (ring % 2) + .25) / n - 1; j = rng.random(3); a = u * R(4.0 + 114 * wide) * (1 + (1 - wide) * .5 * (j[2] - .5)) + sway * (1 - wide); L_ = L * (1 + (.035 + .20 * (1 - wide)) * (j[0] - .5)) * (1 - .22 * (1 - wide) * abs(u) ** 1.5); d = unit(axis * math.cos(a) + Y * math.sin(a) + face * (.10 * wide * abs(math.sin(a)) + .02 * shiver * math.sin(i * 2.4 + ring)))
-            side = u * (.062 + .012 * ring) * (1 - wide); drape = -(u * u) * .075 * (1 - wide); p = a0 + Y * side + face * (.006 * ring + drape + .010) + d * .02; long = L_ - .02; c = C_(TRAIN[(i * 3 + ring) % 4]) * (.80 + .45 * j[1]); nrm = unit(face + Y * u * .7 * (1 - wide) - axis * .0)
+            side = u * (.062 + .012 * ring) * (1 - wide); drape = -(u * u) * .075 * (1 - wide); p = a0 + Y * side + face * (.006 * ring + drape + .010) + d * .02; long = L_ - .02; c = C_(TRAIN[(i * 3 + ring) % 4]) * (.80 + .45 * j[1]) * lit; nrm = unit(face + Y * u * .7 * (1 - wide) - axis * .0)
             tip = p + d * long; w = .050 + .050 * wide * (L / 1.2) + .012 * (1 - wide)
             low = B(tip)[2]
             if low < .035: d = unit(d + A_(0, 0, (.035 - low) / long)); tip = p + d * long
             q.blade(B(p), B(d, 1), long, w, B(nrm, 1), c * .62, c * 1.35, None, bend=0, shape=(.30, .80, 1.0), n=10)
             if wide > .3: q.blade(B(p - face * .010), B(d, 1), long * .985, w * .95, B(-nrm, 1), '#7d6f55', '#5d513d', None, shape=(.3, .8, 1.), n=6)
             r = (.030 + .016 * L) * (1 + .12 * wide); e = tip - d * r * 1.15
-            q.eye_spot(B(e + nrm * .004), B(nrm, 1), B(d, 1), r, OCELLUS, 1.12)
+            q.eye_spot(B(e + nrm * .004), B(nrm, 1), B(d, 1), r, [(q_, C_(h) * (.60 + .75 * up_), x_) for q_, h, x_ in OCELLUS], 1.12)
     for row in range(4):                                                 # the green scales of the back run out over it
-        for i in range(9): u = i / 4 - 1 + .125 * (row % 2); a = u * (R(16) + R(96) * wide); d = unit(axis * math.cos(a) + Y * math.sin(a) + face * .06); q.blade(B(a0 + Y * u * .070 * (1 - .8 * wide) + face * (.052 - .040 * u * u * (1 - wide) + .004 * row) - axis * (.10 - .02 * row) * (1 - wide)), B(d, 1), .34 - .055 * row, .062, B(face + Y * u * .6, 1), ('#6d7c30', '#52722c', '#7d8636', '#3f6a34')[row], '#1f3a1c', '#8a8f3c', bend=.04 * (1 - wide), shape=(.7, 1., .9), n=6)
+        for i in range(9): u = i / 4 - 1 + .125 * (row % 2); a = u * (R(16) + R(96) * wide); d = unit(axis * math.cos(a) + Y * math.sin(a) + face * .06); q.blade(B(a0 + Y * u * .070 * (1 - .8 * wide) + face * (.052 - .040 * u * u * (1 - wide) + .004 * row) - axis * (.10 - .02 * row) * (1 - wide)), B(d, 1), .34 - .055 * row, .062, B(face + Y * u * .6, 1), C_(('#6d7c30', '#52722c', '#7d8636', '#3f6a34')[row]) * lit, C_('#1f3a1c') * lit, C_('#8a8f3c') * lit, bend=.04 * (1 - wide), shape=(.7, 1., .9), n=6)
     for i in range(16 if o < .3 else 26):                                # the outermost have no eye but a forked end
         u = 2 * i / (15 if o < .3 else 25) - 1; a = u * R(5 + 116 * wide) + sway * (1 - wide); d = unit(axis * math.cos(a) + Y * math.sin(a)); p = a0 + Y * u * .07 * (1 - wide) - face * .004
         if B(p + d * 1.25)[2] < .03: d = unit(d + A_(0, 0, (.03 - B(p + d * 1.25)[2]) / 1.25))
-        q.blade(B(p), B(d, 1), 1.25, .050, B(face, 1), '#3f6a34', '#6f8440', '#8a8a48', shape=(.3, .5, 1.1), n=8)
+        q.blade(B(p), B(d, 1), 1.25, .050, B(face, 1), C_('#3f6a34') * lit, C_('#6f8440') * lit, C_('#8a8a48') * lit, shape=(.3, .5, 1.1), n=8)
     if o > .25:
         for i in range(18): u = i / 17 * 2 - 1; a = u * R(66) * o; d = unit(axis * math.cos(a) + Y * math.sin(a)); q.blade(B(a0 - face * .030), B(d, 1), .46, .070, B(-face, 1), '#8a7a60', '#5a4c3a', '#c0b294', n=6)
         for s in (1, -1):                                              # the red-brown quills of the wings hang and tremble beside it
@@ -366,15 +366,20 @@ def moves(name):
 
 
 BIRDS = dict(hen=HEN, cock=COCK, peacock=PEACOCK, peahen=PEAHEN, egret=EGRET, crow=CROW, parakeet=PARAKEET, kite=KITE)
+DEEP = dict(hen=.92, cock=.62, peacock=.80, peahen=.62, egret=.86, crow=.72, parakeet=.46, kite=.90)
+def muted(name, c):
+    """In the light of the game colours come out brighter and stronger than they are written here: taken back for each bird, all but the red of combs and beaks."""
+    red = (c[:, 0] > 12 * np.maximum(c[:, 1], c[:, 2])) & (c[:, 0] > .15); g = c @ np.array((.3, .5, .2)); return np.where(red[:, None], c, blend(c, np.repeat(g[:, None], 3, 1), np.full(len(c), .26)) * DEEP[name])
+
+
 class Bird:
     """The same handle for beasts.render as a Beast: takes a pose, puts it into the scene."""
     B = None; aloft = False
-    def __init__(self, name): self.name, self.S = name, BIRDS[name]; self.root = joint(); self.o = []; self.mats = [mat('#ffffff', .72, 0., .06, 40, vcol=True), mat('#ffffff', .22, vcol=True)]
-        next(n for n in self.mats[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .30 if name in ('crow', 'peacock', 'cock') else .10      # feathers are dull, or black ones would look grey
+    def __init__(self, name): self.name, self.S = name, BIRDS[name]; self.root = joint(); self.o = []; self.mats = [mat('#ffffff', .72, 0., .06, 40, vcol=True), mat('#ffffff', .22, vcol=True)]; next(n for n in self.mats[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .30 if name in ('crow', 'peacock', 'cock') else .10      # feathers are dull, or black ones would look grey
 
     def pose(self, p, d, scale):
         for o in self.o: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
-        v, f, c = build(self.name, self.S, p).done(); self.o = [mesh(v[i], f[i], self.mats[i], self.root, cols=c[i]) for i in (0, 1) if len(v[i])]; Bird.aloft = 'flap' in p and self.name != 'hen'; self.shape = v[0]; self.root.rotation_euler = (0, 0, R(45 * d)); self.root.scale = (scale,) * 3; bpy.context.view_layer.update()
+        v, f, c = build(self.name, self.S, p).done(); c[0] = muted(self.name, c[0]); self.o = [mesh(v[i], f[i], self.mats[i], self.root, cols=c[i]) for i in (0, 1) if len(v[i])]; Bird.aloft = 'flap' in p and self.name != 'hen'; self.shape = v[0]; self.root.rotation_euler = (0, 0, R(45 * d)); self.root.scale = (scale,) * 3; bpy.context.view_layer.update()
 
 
 def look(name, anims):

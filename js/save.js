@@ -21,7 +21,7 @@ const unpack = (text, flags) => {
 export function freeze(game, ai) {
   const ents = game.ents.filter((e) => !e.dead).map(({ def, sx, sy, z, ...rest }) => rest);
   return JSON.stringify({
-    v: VERSION, at: Date.now(), seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, task: game.task || null,
+    v: VERSION, at: Date.now(), seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, task: game.task || null,
     time: game.time, damp: game.damp, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v));
@@ -32,6 +32,7 @@ export function thaw(text) {
   if (s.v !== VERSION) throw new Error('made by another version of the game');
   for (const e of s.ents) if (!DEFS[e.kind] || !DEFS[e.kind][e.type]) throw new Error('holds something this version does not know: ' + e.type);
   const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s, size: s.size, age: s.began || 1 });
+  if ((s.land || 0) !== (game.map.land.stamp || 0)) throw new Error('its battlefield has been laid out anew since'); // men would stand in the rocks
   for (const e of s.ents) {
     e.def = DEFS[e.kind][e.type]; e.dead = false;
     game.ents.push(e); game.byId.set(e.id, e);

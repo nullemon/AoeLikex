@@ -43,11 +43,6 @@ def put(d, at, s): d[(at + np.arange(len(s))) % len(d)] += s
 def unit(x): return x / np.sqrt((x ** 2).mean())
 
 
-def lighter(x):  # the owner's wish of 24 December: 3.5 dB less around 270 Hz, 2 dB more air around 3500, both as wide gentle hills
-    f = np.maximum(20, np.fft.rfftfreq(len(x), 1 / SR)); hill = lambda at, wide: np.exp(-0.5 * (np.log2(f / at) / wide) ** 2)
-    return np.fft.irfft(np.fft.rfft(x) * 10 ** ((-3.5 * hill(270, 1.1) + 2 * hill(3500, 0.8)) / 20), len(x))
-
-
 def hush(rain, secs=43):
     n = secs * SR; x = unit(even(band(around(rain[0], n, 2), 160, 1300))) + 0.8 * unit(even(band(around(rain[1], n, 3), 160, 1100))) + 0.7 * unit(band(rng.standard_normal(n), 140, 520, 2, 1.5))
     return band(x, 130, 2200) * swell(n, 0.16, (2, 3, 5, 7))
@@ -94,15 +89,15 @@ def clap(x, secs, rise, top, surges):  # a recorded one, its crack taken off, wi
     r = roll(secs, surges, top * 0.8); return d + 0.45 * r / np.abs(r).max() * np.minimum(1, np.arange(n) / SR / 0.6)
 
 
-def save(name, x, k=1, peak=0.5, rate='64k'):  # cutoff: thunder and gurgling have nothing up there, and without it the encoder leaves faint stripes of noise there
-    if peak: x = x / np.abs(x).max() * peak
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', rate, *(['-cutoff', '3000'] if 'thunder' in name else ['-cutoff', '5000'] if name == 'rain_drops' else []), '-map_metadata', '-1', f'{OUT}/{name}_{k}.mp3'], input=x.astype('<f4').tobytes(), check=True)
+def save(name, x, k=1, peak=0.5, rate='64k'):
+    x = x / np.abs(x).max() * peak
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', rate, '-map_metadata', '-1', f'{OUT}/{name}_{k}.mp3'], input=x.astype('<f4').tobytes(), check=True)
 
 
 def make(src):
     rain = [read(f'{src}/effects/rain_{k}.mp3') for k in (1, 3)]; th = [read(f'{src}/effects/thunder_{k}.mp3') for k in (1, 2, 3)]
-    for name, make_it in (('rain_hush', lambda: hush(rain)), ('rain_patter', lambda: patter(rain)), ('rain_drops', drops), ('rain_gust', gust)):  # keep this order: the owner likes these very sounds, and each takes its chances from the same row
-        x = make_it(); x *= 0.5 / np.abs(x).max(); save(name, x if name == 'rain_drops' else lighter(x), peak=None)
+    # keep this order: the owner likes these very sounds, and each takes its chances from the same row
+    save('rain_hush', hush(rain)); save('rain_patter', patter(rain)); save('rain_drops', drops()); save('rain_gust', gust())
     for k, x in enumerate([clap(th[0], 9, 0.5, 260, 4), clap(th[2], 8, 0.4, 300, 5), roll(10, 7, 230), roll(8, 5, 280)]): save('thunder', x, k + 1, 0.6)
     for k, x in enumerate([clap(th[1], 8, 0.16, 520, 4), clap(th[0], 9, 0.4, 600, 5)]): save('thunder_near', x, k + 1, 0.6)
 
