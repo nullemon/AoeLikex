@@ -458,3 +458,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw r
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 60-63
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 84-87
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:5
+mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:2
