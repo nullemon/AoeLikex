@@ -1,0 +1,111 @@
+[
+ {
+  "id": "hotdish",
+  "nr": 1,
+  "title": "The Hot Dish",
+  "when": "On the road to Pataliputra, about 322 BCE",
+  "story": "You are <b>Chandragupta</b>. You are young, and nobody can say for certain where you come from. Your teacher Chanakya believes that you can bring down the Nanda king, the richest man in the world. You have gathered soldiers, forest people and men who once fought against Alexander. And because you are young, you have marched straight at the capital. In front of you is Pataliputra. Now the gates open, and the army that comes out does not end. Today you cannot win. You can still lose everything.",
+  "hint": "Do not fight for the city, but bring your men back to the hills by three different roads.",
+  "goals": [
+   "Bring half of your army back to the hills",
+   "Keep Chandragupta alive",
+   "Keep Chanakya alive"
+  ],
+  "messages": [
+   "The gates are opening. Count them, if you can.",
+   "Elephants, a whole row of them. This was a mistake.",
+   "Back! Not on one road, on all three.",
+   "Their chariots are fast on the plain. Get into the trees!",
+   "Chanakya has fallen behind. Somebody fetch him!",
+   "Smoke in the forest. A village, and a woman is cooking.",
+   "The hills. How many are we?"
+  ],
+  "won": "You have lost a battle and kept an army. In the evening Chanakya asks what you have learnt.",
+  "lost": "The army is gone, and with it the men who believed in you. When the gates open, run at once.",
+  "truth": "<b>What happened about 322 BCE:</b> we do not know. No one who was there has left a word. The first defeat is a legend, written down many centuries later. It says that Chandragupta, on the run, heard a woman scold her child. The child had burnt its fingers in the middle of a hot dish. “You are like Chandragupta,” she said. “Eat from the edge!” So he began again, at the borders. It is a good story, and it may even be true. That he was young, that he had little and that he won is told by Greek and Roman writers as well.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chandragupta_Maurya",
+   "https://en.wikipedia.org/wiki/Nanda–Mauryan_War"
+  ],
+  "unsure": [
+   "Everything about a first attack that failed. It stands in Buddhist and Jain books of a much later time.",
+   "The year: 323 to 319 BCE, and some historians think of a time ten years later.",
+   "Whether Chanakya lived as the books tell it.",
+   "Where Chandragupta came from.",
+   "The legend of the hot dish is told here from memory; it was not on the pages that we read."
+  ]
+ },
+ {
+  "id": "pataliputra",
+  "nr": 2,
+  "title": "From the Edge",
+  "when": "Pataliputra, about 321 BCE",
+  "story": "This time you begin at the edge. You are Chandragupta, and you do not even look at the great city. You take a village, and leave people there who hold it. Then you take the next one. Every village that turns to you sends its grain to your camp and not to King Dhana Nanda. His taxes were high, and few people are sorry. In Pataliputra his general Bhaddasala still has the bigger army. But an army has to eat, every day.",
+  "hint": "Take the villages round the city one after another and leave guards in each, before you go near the walls.",
+  "goals": [
+   "Win six villages round Pataliputra",
+   "Beat the army of Bhaddasala",
+   "Take the palace of the Nandas"
+  ],
+  "messages": [
+   "The first village. Leave ten men here, and thank the people.",
+   "A cart with taxes for the city. It has just changed its road.",
+   "Bhaddasala wants the village back. Do not let him have it!",
+   "Six villages. In the city bread is getting expensive.",
+   "Soldiers are leaving the city by night. They are hungry.",
+   "Bhaddasala is coming out with all that he has.",
+   "The gate of the palace is open. No plunder!"
+  ],
+  "won": "The palace is yours, and so is everything that people hated about it. Rule better.",
+  "lost": "The villages were left without guards, and the Nanda king took them back one by one. Hold what you have before you take more.",
+  "truth": "<b>What happened at Pataliputra:</b> Chandragupta overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not. A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since. Greek writers say that the last Nanda was hated and thought to be of low birth. We hear that only from people who had no reason to speak for him.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Nanda–Mauryan_War",
+   "https://en.wikipedia.org/wiki/Chandragupta_Maurya"
+  ],
+  "unsure": [
+   "Nearly everything except the result.",
+   "The year of the victory: 322 to 319 BCE in most books.",
+   "Bhaddasala is named only in the Milindapanha.",
+   "What became of the last Nanda king: killed, or allowed to leave.",
+   "The age of the play Mudrarakshasa: between 300 and 700, so six hundred to a thousand years after the war.",
+   "The six villages are invented for the game. What happens in the play is told from memory."
+  ]
+ },
+ {
+  "id": "seleucus",
+  "nr": 3,
+  "title": "Five Hundred Elephants",
+  "when": "On the Indus, about 305 to 303 BCE",
+  "story": "Seleucus was one of Alexander’s generals. Now he calls himself king, and he wants back what Alexander once held on the Indus. You are Chandragupta, and now it is yours. He has crossed the river with soldiers who have marched through half the world. But he has another enemy at home in the west, and he cannot stay long. Every week costs him more than it costs you. Do not destroy him. Show him at three crossings that you are too strong, and then have a tent put up.",
+  "hint": "Hold the three crossings with elephants, let his army live, and wait until he sends a messenger.",
+  "goals": [
+   "Hold three crossings of the Indus",
+   "Do not kill Seleucus",
+   "Bring both kings to the table"
+  ],
+  "messages": [
+   "Long spears on the other bank. They stand like a hedge.",
+   "Show them the elephants. All of them, and slowly.",
+   "The first crossing is safe. He is trying the second.",
+   "Their horses will not go near the elephants.",
+   "Let them go back over the water. Do not follow.",
+   "A messenger from the west has reached his camp. He looks worried.",
+   "A white tent on the bank. Seleucus wants to talk."
+  ],
+  "won": "Two kings sit at one table. One goes home with elephants, and the other keeps the land.",
+  "lost": "The war has become so bitter that nobody wants to talk. Stop him, but leave him a way home.",
+  "truth": "<b>What happened on the Indus:</b> there was a war, and it ended with a treaty. Whether there was a great battle nobody knows. Greek writers say that Seleucus gave up lands in the west and that the families were joined by a marriage. Who married whom they do not tell. In return he received five hundred elephants, and they helped him to win his great battle at home two years later. His envoy Megasthenes lived at Pataliputra and wrote a book about India. Only pieces of it are left. No Indian source mentions the war at all.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Seleucid–Mauryan_War",
+   "https://en.wikipedia.org/wiki/Chandragupta_Maurya"
+  ],
+  "unsure": [
+   "Whether there was any battle, and who had the better of it. Most historians judge from the treaty that Chandragupta did.",
+   "Which lands Seleucus gave up: parts of today’s Afghanistan and Balochistan; how much is disputed.",
+   "Who married whom.",
+   "The three crossings are invented for the game.",
+   "The battle at home is Ipsus, 301 BCE."
+  ]
+ }
+]
