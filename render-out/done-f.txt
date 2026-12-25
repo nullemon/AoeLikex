@@ -380,3 +380,4 @@ mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/ka
 mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:0
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_story_2
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr5_story_2
