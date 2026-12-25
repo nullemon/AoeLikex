@@ -282,3 +282,4 @@ mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shiva
 mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:2
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:4
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:3
+python3 tools/blender/pixel_art.py render-out/r ghuridlancer:7
