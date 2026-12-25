@@ -1138,6 +1138,1979 @@
      ]
     }
    ]
+  },
+  {
+   "id": "chandragupta",
+   "legend": "Chandragupta Maurya",
+   "chapters": [
+    {
+     "id": "hotdish",
+     "title": "The Hot Dish",
+     "from": "docs/writing/chandragupta.json",
+     "story": [
+      {
+       "picture": "hotdish_story_1",
+       "text": "You are <b>Chandragupta Maurya</b>. You are young, and nobody can say for certain where you come from. Your teacher Chanakya believes that you can bring down the Nanda king, the richest man in the world.",
+       "see": "Chanakya, with his staff, points far ahead; Chandragupta beside him follows the finger with shining eyes.",
+       "who": [
+        "Chanakya, about 55: thin, shaved head with one lock of hair, plain cloth, no weapon (legend; look guessed).",
+        "Chandragupta, about 20: strong, thin moustache, cloth round the hips and over one shoulder, turban with a knot in front, large earrings, bow and broad sword (dress after figures of the 2nd and 1st centuries BCE; face guessed)."
+       ],
+       "far": "a road",
+       "like": "Figures of the 2nd and 1st centuries BCE from Bharhut: big turban with a knot, heavy earrings, folded cloth. Indian Museum, Kolkata (from memory). For dress only; no likeness of Chandragupta is known."
+      },
+      {
+       "picture": "hotdish_story_2",
+       "text": "You have gathered soldiers, forest people and men who once fought against Alexander. And because you are young, you have marched straight at the capital.",
+       "see": "Men of the forest and one old soldier hold out their hands over a map drawn in the sand, and Chandragupta lays his on top.",
+       "who": [
+        "His men: forest people with short cloths and bows, a few old soldiers with long shields (guessed).",
+        "Chandragupta, about 20: strong, thin moustache, cloth round the hips and over one shoulder, turban with a knot in front, large earrings, bow and broad sword (dress after figures of the 2nd and 1st centuries BCE; face guessed)."
+       ],
+       "far": "bows leaning on a tree",
+       "like": "Figures of the 2nd and 1st centuries BCE from Bharhut: big turban with a knot, heavy earrings, folded cloth. Indian Museum, Kolkata (from memory). For dress only; no likeness of Chandragupta is known."
+      },
+      {
+       "picture": "hotdish_story_3",
+       "text": "In front of you is Pataliputra. Now the gates open, and the army that comes out does not end. Today you cannot win. You can still lose everything.",
+       "see": "Chandragupta on a low hill lets his bow sink as an army without end pours out of a city gate.",
+       "who": [
+        "Chandragupta, about 20: strong, thin moustache, cloth round the hips and over one shoulder, turban with a knot in front, large earrings, bow and broad sword (dress after figures of the 2nd and 1st centuries BCE; face guessed).",
+        "Soldiers of the Nandas: turban, cloth round the hips, bow as tall as a man, long shield of hide (Greek writers on Alexander's war)."
+       ],
+       "far": "the long wooden wall of Pataliputra with towers",
+       "like": "Figures of the 2nd and 1st centuries BCE from Bharhut: big turban with a knot, heavy earrings, folded cloth. Indian Museum, Kolkata (from memory). For dress only; no likeness of Chandragupta is known."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "hotdish_truth_1",
+       "text": "<b>What happened about 322 BCE:</b> we do not know. No one who was there has left a word. The first defeat is a legend, written down many centuries later.",
+       "see": "An old woman tells a story to a ring of children, and one has put its chin on her knee.",
+       "who": [
+        "An old woman of a later time, about 70 (guessed)",
+        "People of a village: short cloths, women with bangles, hair in a knot or under a cloth (carvings of the 2nd century BCE)."
+       ],
+       "far": "a village evening",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "hotdish_truth_2",
+       "text": "It says that Chandragupta Maurya, on the run, heard a woman scold her child. The child had burnt its fingers in the middle of a hot dish. “You are like the king,” she said. “Eat from the edge!”",
+       "see": "A mother points at the edge of a hot dish while her child blows on its fingers; a tired young man in the shadow of the door lifts his head.",
+       "who": [
+        "A mother, about 30, and her child of 5 (legend; look guessed)",
+        "Chandragupta, about 20: strong, thin moustache, cloth round the hips and over one shoulder, turban with a knot in front, large earrings, bow and broad sword (dress after figures of the 2nd and 1st centuries BCE; face guessed). Here: dusty, without weapons"
+       ],
+       "far": "a small house",
+       "like": "Figures of the 2nd and 1st centuries BCE from Bharhut: big turban with a knot, heavy earrings, folded cloth. Indian Museum, Kolkata (from memory). For dress only; no likeness of Chandragupta is known."
+      },
+      {
+       "picture": "hotdish_truth_3",
+       "text": "So he began again, at the borders. It is a good story, and it may even be true. That he was young, that he had little and that he won is told by Greek and Roman writers as well.",
+       "see": "Chandragupta walks out of the village before sunrise with his bow on his back, and laughs for the first time.",
+       "who": [
+        "Chandragupta, about 20: strong, thin moustache, cloth round the hips and over one shoulder, turban with a knot in front, large earrings, bow and broad sword (dress after figures of the 2nd and 1st centuries BCE; face guessed)."
+       ],
+       "far": "a far line of hills",
+       "like": "Figures of the 2nd and 1st centuries BCE from Bharhut: big turban with a knot, heavy earrings, folded cloth. Indian Museum, Kolkata (from memory). For dress only; no likeness of Chandragupta is known."
+      }
+     ]
+    },
+    {
+     "id": "pataliputra",
+     "title": "From the Edge",
+     "from": "docs/writing/chandragupta.json",
+     "story": [
+      {
+       "picture": "pataliputra_story_1",
+       "text": "This time you begin at the edge. You are Chandragupta Maurya, and you do not even look at the great city.",
+       "see": "Chandragupta turns his horse away from the towers of the great city and points at a small village.",
+       "who": [
+        "Chandragupta, about 20: strong, thin moustache, cloth round the hips and over one shoulder, turban with a knot in front, large earrings, bow and broad sword (dress after figures of the 2nd and 1st centuries BCE; face guessed)."
+       ],
+       "far": "Pataliputra, faint",
+       "like": "Figures of the 2nd and 1st centuries BCE from Bharhut: big turban with a knot, heavy earrings, folded cloth. Indian Museum, Kolkata (from memory). For dress only; no likeness of Chandragupta is known."
+      },
+      {
+       "picture": "pataliputra_story_2",
+       "text": "You take a village, and leave people there who hold it. Then you take the next one. Every village that turns to you sends its grain to your camp and not to King Dhana Nanda. His taxes were high, and few people are sorry.",
+       "see": "Farmers load sacks of grain on a cart, and an old man turns the ox with his hand towards Chandragupta's camp.",
+       "who": [
+        "People of a village: short cloths, women with bangles, hair in a knot or under a cloth (carvings of the 2nd century BCE)."
+       ],
+       "far": "a flag over the village",
+       "like": "Stone gateways of the great stupa at Sanchi, about 1st century BCE: soldiers, riders, elephants and city gates (from memory). For dress; two hundred years after Ashoka."
+      },
+      {
+       "picture": "pataliputra_story_3",
+       "text": "In Pataliputra his general Bhaddasala still has the bigger army. But an army has to eat, every day.",
+       "see": "Bhaddasala looks into a clay jar for grain, which is empty, and a kitchen boy lifts his shoulders.",
+       "who": [
+        "Bhaddasala, the general, about 50: heavy, black moustache, turban, broad belt (name only, in a Buddhist book; look guessed).",
+        "A kitchen boy, about 14."
+       ],
+       "far": "rows of waiting soldiers",
+       "like": "No old picture of this is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "pataliputra_truth_1",
+       "text": "<b>What happened at Pataliputra:</b> Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not.",
+       "see": "Chandragupta stands alone in the great hall of the Nandas and touches a wooden pillar with one finger.",
+       "who": [
+        "Chandragupta, about 20: strong, thin moustache, cloth round the hips and over one shoulder, turban with a knot in front, large earrings, bow and broad sword (dress after figures of the 2nd and 1st centuries BCE; face guessed)."
+       ],
+       "far": "a hall with many pillars",
+       "like": "Figures of the 2nd and 1st centuries BCE from Bharhut: big turban with a knot, heavy earrings, folded cloth. Indian Museum, Kolkata (from memory). For dress only; no likeness of Chandragupta is known."
+      },
+      {
+       "picture": "pataliputra_truth_2",
+       "text": "A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since.",
+       "see": "An actor with a painted moustache hides behind a curtain with a letter, and people on mats hold their breath.",
+       "who": [
+        "An actor and his listeners, about 500 CE: folded cloths, long hair (paintings of Ajanta)."
+       ],
+       "far": "oil lamps",
+       "like": "Wall paintings of Ajanta, 5th century, Maharashtra (from memory). For hair, cloth, houses and soldiers; leave out the holy scenes."
+      },
+      {
+       "picture": "pataliputra_truth_3",
+       "text": "Greek writers say that the last Nanda was hated and thought to be of low birth. We hear that only from people who had no reason to speak for him.",
+       "see": "Dhana Nanda, without his turban, walks out through a side door and looks back once.",
+       "who": [
+        "King Dhana Nanda, about 55: heavy, many necklaces, big turban (guessed)."
+       ],
+       "far": "an empty courtyard",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "seleucus",
+     "title": "Five Hundred Elephants",
+     "from": "docs/writing/chandragupta.json",
+     "story": [
+      {
+       "picture": "seleucus_story_1",
+       "text": "Seleucus was one of Alexander’s generals. Now he calls himself king, and he wants back what Alexander once held on the Indus. You are Chandragupta Maurya, and now it is yours.",
+       "see": "Seleucus stands at the wide river and lays his hand on a stone, as if it were his.",
+       "who": [
+        "Seleucus, about 53: broad, clean shaven, headband, bronze armour, cloak (coins and a bronze head said to be his)."
+       ],
+       "far": "soldiers with long pikes",
+       "like": "Silver coin of Seleucus I with elephants, about 298 to 281 BCE. Metropolitan Museum, New York, 2021.40.87 (catalogue). His own coin, made after he had got the elephants from Chandragupta."
+      },
+      {
+       "picture": "seleucus_story_2",
+       "text": "He has crossed the river with soldiers who have marched through half the world. But he has another enemy at home in the west, and he cannot stay long. Every week costs him more than it costs you.",
+       "see": "A tired soldier of Seleucus shakes sand out of his shoe while a rider hands his king a letter from home.",
+       "who": [
+        "Soldiers of Seleucus: bronze helmets, armour of linen, very long pikes (Greek art).",
+        "Seleucus, about 53: broad, clean shaven, headband, bronze armour, cloak (coins and a bronze head said to be his)."
+       ],
+       "far": "a bridge of boats",
+       "like": "Silver coin of Seleucus I with elephants, about 298 to 281 BCE. Metropolitan Museum, New York, 2021.40.87 (catalogue). His own coin, made after he had got the elephants from Chandragupta."
+      },
+      {
+       "picture": "seleucus_story_3",
+       "text": "Do not destroy him. Show him at three crossings that you are too strong, and then have a tent put up.",
+       "see": "Chandragupta stands before a line of elephants, arms at ease, and behind him two men put up a tent.",
+       "who": [
+        "Chandragupta, about 40: as before, but broader, richer cloth, heavy necklace, full moustache (guessed).",
+        "His men: forest people with short cloths and bows, a few old soldiers with long shields (guessed)."
+       ],
+       "far": "the other bank",
+       "like": "Silver coin of Seleucus I with elephants, about 298 to 281 BCE. Metropolitan Museum, New York, 2021.40.87 (catalogue). His own coin, made after he had got the elephants from Chandragupta."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "seleucus_truth_1",
+       "text": "<b>What happened on the Indus:</b> there was a war, and it ended with a treaty. Whether there was a great battle nobody knows.",
+       "see": "Chandragupta and Seleucus sit opposite each other in an open tent, with one bowl of fruit between them.",
+       "who": [
+        "Chandragupta, about 40: as before, but broader, richer cloth, heavy necklace, full moustache (guessed).",
+        "Seleucus, about 53: broad, clean shaven, headband, bronze armour, cloak (coins and a bronze head said to be his)."
+       ],
+       "far": "elephants on one side, pikes on the other",
+       "like": "Silver coin of Seleucus I with elephants, about 298 to 281 BCE. Metropolitan Museum, New York, 2021.40.87 (catalogue). His own coin, made after he had got the elephants from Chandragupta."
+      },
+      {
+       "picture": "seleucus_truth_2",
+       "text": "Greek writers say that Seleucus gave up lands in the west and that the families were joined by a marriage. Who married whom they do not tell.",
+       "see": "Two families stand before each other, and a girl's hand comes out of the curtain of a litter; we do not see her.",
+       "who": [
+        "Chandragupta, about 40: as before, but broader, richer cloth, heavy necklace, full moustache (guessed).",
+        "Seleucus, about 53: broad, clean shaven, headband, bronze armour, cloak (coins and a bronze head said to be his)."
+       ],
+       "far": "torches",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "seleucus_truth_3",
+       "text": "In return he received five hundred elephants, and they helped him to win his great battle at home two years later. His envoy Megasthenes lived at Pataliputra and wrote a book about India. Only pieces of it are left. No Indian source mentions the war at all.",
+       "see": "Megasthenes sits on a step in Pataliputra and writes, while a boy leads an elephant past him.",
+       "who": [
+        "Megasthenes, the envoy, about 45: short beard, Greek cloak, writing tablet (guessed).",
+        "An elephant driver's boy, about 12."
+       ],
+       "far": "wooden towers",
+       "like": "Silver coin of Seleucus I with elephants, about 298 to 281 BCE. Metropolitan Museum, New York, 2021.40.87 (catalogue). His own coin, made after he had got the elephants from Chandragupta."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "samudragupta",
+   "legend": "Samrat Samudragupta",
+   "chapters": [
+    {
+     "id": "threekings",
+     "title": "Three Kings",
+     "from": "js/missions/samudragupta.js",
+     "story": [
+      {
+       "picture": "threekings_story_1",
+       "text": "You are <b>Samudragupta</b>. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati.",
+       "see": "The old king embraces Samudragupta before everybody, and at the side a brother looks at the floor.",
+       "who": [
+        "His father, about 60: grey hair, high cap, shawl (coins of the house; face guessed).",
+        "Samudragupta, about 30: strong, long curling hair, thin moustache, tight coat with a belt, trousers, earrings, bow (his gold coins).",
+        "A brother, about 35, fine shawl (guessed)."
+       ],
+       "far": "a hall with pillars",
+       "like": "Gold coin of a Gupta king as an archer, about 376 to 414 and 415 to 455. Metropolitan Museum, New York, 1990.319.2 and 1990.319.1 (catalogue). For bow, coat, hair and belt."
+      },
+      {
+       "picture": "threekings_story_2",
+       "text": "Each has an army about half as large as yours, or larger. Together they are too many.",
+       "see": "Three kings on elephants look along three different roads towards the same city.",
+       "who": [
+        "Achyuta, Nagasena and Ganapati, kings of the plain, between 30 and 55: high caps, necklaces, each with another moustache (names from the pillar; look guessed)."
+       ],
+       "far": "dust on three roads",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "threekings_story_3",
+       "text": "They come to Kaushambi by three roads, and not on the same day. Meet the first before the second is there.",
+       "see": "Samudragupta climbs into the saddle at night and holds up one finger to his men: first the one.",
+       "who": [
+        "Samudragupta, about 30: strong, long curling hair, thin moustache, tight coat with a belt, trousers, earrings, bow (his gold coins).",
+        "Soldiers of the Guptas: cloth round the hips or short trousers, loose thick hair, bows as tall as a man, long shields (coins and paintings of Ajanta)."
+       ],
+       "far": "the walls of Kaushambi",
+       "like": "Gold coin of a Gupta king as an archer, about 376 to 414 and 415 to 455. Metropolitan Museum, New York, 1990.319.2 and 1990.319.1 (catalogue). For bow, coat, hair and belt."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "threekings_truth_1",
+       "text": "<b>What happened about 340:</b> A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment. It was written by Harishena, a man of his own court, so it praises him.",
+       "see": "Harishena reads his poem to Samudragupta, who smiles and shakes his head a little.",
+       "who": [
+        "Harishena, the poet, about 45: thin, shawl, palm leaf and pen (his name stands under the poem; look guessed).",
+        "Samudragupta, about 30: strong, long curling hair, thin moustache, tight coat with a belt, trousers, earrings, bow (his gold coins)."
+       ],
+       "far": "a lamp",
+       "like": "Gold coin of Samudragupta sitting with a harp on his knee, about 335 to 380. British Museum, London (from memory). A picture of him from his own mint."
+      },
+      {
+       "picture": "threekings_truth_2",
+       "text": "It does not say where they fought. That it was Kaushambi, and that they came by three roads, is a guess. The size of the armies is ours too.",
+       "see": "A soldier draws three lines in the sand for his friends and puts a pebble where they meet.",
+       "who": [
+        "Soldiers of the Guptas: cloth round the hips or short trousers, loose thick hair, bows as tall as a man, long shields (coins and paintings of Ajanta)."
+       ],
+       "far": "the river Yamuna",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "threekings_truth_3",
+       "text": "The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician. The pillar is Ashoka’s, six centuries older than the poem. Most think that it first stood in Kaushambi. Today it stands at Prayagraj.",
+       "see": "Samudragupta sits with a small harp on his knee and plays; old scars show on his arms.",
+       "who": [
+        "Samudragupta, about 30: strong, long curling hair, thin moustache, tight coat with a belt, trousers, earrings, bow (his gold coins)."
+       ],
+       "far": "a tall stone pillar, plain from here",
+       "like": "Gold coin of Samudragupta sitting with a harp on his knee, about 335 to 380. British Museum, London (from memory). A picture of him from his own mint."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "skandagupta",
+   "legend": "Skandagupta",
+   "chapters": [
+    {
+     "id": "bareearth",
+     "title": "A Night on the Bare Earth",
+     "from": "docs/writing/skandagupta.json",
+     "story": [
+      {
+       "picture": "bareearth_story_1",
+       "text": "You are <b>Prince Skandagupta</b> of the Guptas. Your father the emperor is dead or dying, and today his army was beaten. The enemy has gold, many soldiers and good reason to be cheerful.",
+       "see": "Skandagupta stands on a dark field without his cap and looks at the lights of a feast on the other side.",
+       "who": [
+        "Skandagupta, about 30: slim, long hair, large earrings, short belted coat, trousers, bow (gold coins of the Gupta kings; face guessed). Here: earth on his coat"
+       ],
+       "far": "a cheerful camp with many lamps",
+       "like": "Gold coin of a Gupta king as an archer, about 376 to 414 and 415 to 455. Metropolitan Museum, New York, 1990.319.2 and 1990.319.1 (catalogue). For bow, coat, hair and belt."
+      },
+      {
+       "picture": "bareearth_story_2",
+       "text": "Your men are scattered over the dark fields. Some sit by small fires, some have thrown their shields away, and nobody knows who is still alive. Your tent is lost.",
+       "see": "Three soldiers share one small fire; the youngest holds a broken strap where his shield used to be.",
+       "who": [
+        "Gupta soldiers: cloth round the hips, thick loose hair, tall bows, long shields (paintings of Ajanta)."
+       ],
+       "far": "small fires, far apart",
+       "like": "Wall paintings of Ajanta, 5th century, Maharashtra (from memory). For hair, cloth, houses and soldiers; leave out the holy scenes."
+      },
+      {
+       "picture": "bareearth_story_3",
+       "text": "A servant looks for a bed for you. Tell him to stop looking. Tonight you sleep on the ground, like everyone else.",
+       "see": "Skandagupta lies down on the ground and sends the servant with the blanket on to a shivering boy.",
+       "who": [
+        "Skandagupta, about 30: slim, long hair, large earrings, short belted coat, trousers, bow (gold coins of the Gupta kings; face guessed).",
+        "An old servant, about 60: short cloth, shoulder cloth, a folded blanket (guessed).",
+        "A soldier, about 17."
+       ],
+       "far": "stars",
+       "like": "No old picture of this is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "bareearth_truth_1",
+       "text": "<b>What happened about 455:</b> a stone pillar at Bhitari tells it in Samrat Skandagupta’s own words. The fortune of his family had fallen.",
+       "see": "Skandagupta gets up in the grey morning with earth on his cheek, and the men around him get up too.",
+       "who": [
+        "Skandagupta, about 30: slim, long hair, large earrings, short belted coat, trousers, bow (gold coins of the Gupta kings; face guessed).",
+        "Gupta soldiers: cloth round the hips, thick loose hair, tall bows, long shields (paintings of Ajanta)."
+       ],
+       "far": "a flat horizon",
+       "like": "Gold coin of a Gupta king as an archer, about 376 to 414 and 415 to 455. Metropolitan Museum, New York, 1990.319.2 and 1990.319.1 (catalogue). For bow, coat, hair and belt."
+      },
+      {
+       "picture": "bareearth_truth_2",
+       "text": "He spent a night on the bare earth, and then he beat enemies who had grown rich and strong. Afterwards he went to his mother, and she had tears of joy in her eyes.",
+       "see": "His mother takes his face in both hands; she laughs and cries.",
+       "who": [
+        "His mother, about 50: plain white cloth, grey hair tied low, no jewels (guessed; the pillar only tells of her tears).",
+        "Skandagupta, about 30: slim, long hair, large earrings, short belted coat, trousers, bow (gold coins of the Gupta kings; face guessed)."
+       ],
+       "far": "a door with a curtain",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "bareearth_truth_3",
+       "text": "Who the enemies were nobody can say. Some read the name of a people, the Pushyamitras. Others read only a word for enemies, and think that he fought his own relatives for the throne. Later kings of his house left his name out of their family list.",
+       "see": "A scribe holds a list of kings and looks away while an old man lays a finger on an empty place in it.",
+       "who": [
+        "A scribe and an old man of the court, a century later (guessed, the list itself is turned away from us)."
+       ],
+       "far": "a dark archive",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "granaries",
+     "title": "The Grain of the Empire",
+     "from": "docs/writing/skandagupta.json",
+     "story": [
+      {
+       "picture": "granaries_story_1",
+       "text": "Out of the north-west come the Hunas. They fight on horseback, they shoot while they ride, and they are gone before your foot soldiers have turned round.",
+       "see": "A Huna rider turns in the saddle and shoots backwards at full gallop.",
+       "who": [
+        "Huna riders: long belted coats, trousers in soft boots, short hair with a headband, bows, long straight swords (coins of Huna kings; the rest guessed)."
+       ],
+       "far": "foot soldiers, too slow",
+       "like": "Silver coins with the heads of Toramana and Mihirakula, about 500 to 530; examples in the British Museum, London (from memory). For headband, moustache and beard."
+      },
+      {
+       "picture": "granaries_story_2",
+       "text": "They do not want your fields. They want what lies in your storehouses, and what they cannot carry they burn.",
+       "see": "Riders tie sacks behind their saddles before a round storehouse, and one already holds a burning branch.",
+       "who": [
+        "Huna riders: long belted coats, trousers in soft boots, short hair with a headband, bows, long straight swords (coins of Huna kings; the rest guessed)."
+       ],
+       "far": "round grain stores of clay",
+       "like": "Silver coins with the heads of Toramana and Mihirakula, about 500 to 530; examples in the British Museum, London (from memory). For headband, moustache and beard."
+      },
+      {
+       "picture": "granaries_story_3",
+       "text": "You are Samrat Skandagupta now, the emperor. If you chase them, they will laugh at you. But riders with thousands of horses need fodder every single day. Guard the grain, give up the land, and wait for them where they must come.",
+       "see": "Skandagupta stands in the door of a storehouse, grain running through his fingers, and his archers take their places.",
+       "who": [
+        "Skandagupta, about 30: slim, long hair, large earrings, short belted coat, trousers, bow (gold coins of the Gupta kings; face guessed). Here: with a gold band round the hair",
+        "Gupta soldiers: cloth round the hips, thick loose hair, tall bows, long shields (paintings of Ajanta)."
+       ],
+       "far": "dust on the plain",
+       "like": "Gold coin of a Gupta king as an archer, about 376 to 414 and 415 to 455. Metropolitan Museum, New York, 1990.319.2 and 1990.319.1 (catalogue). For bow, coat, hair and belt."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "granaries_truth_1",
+       "text": "<b>What happened in the north-west:</b> Samrat Skandagupta’s pillar says that he met the Hunas in close battle and that the earth shook. Another stone says that even his enemies admitted it. Where it was, and in which year, we do not know. The Hunas left no word about it.",
+       "see": "Skandagupta's foot soldiers stand shoulder to shoulder, and the first horses of the Hunas shy before their long shields.",
+       "who": [
+        "Gupta soldiers: cloth round the hips, thick loose hair, tall bows, long shields (paintings of Ajanta).",
+        "Huna riders: long belted coats, trousers in soft boots, short hair with a headband, bows, long straight swords (coins of Huna kings; the rest guessed)."
+       ],
+       "far": "the emperor on an elephant",
+       "like": "Gold coin of a Gupta king as an archer, about 376 to 414 and 415 to 455. Metropolitan Museum, New York, 1990.319.2 and 1990.319.1 (catalogue). For bow, coat, hair and belt."
+      },
+      {
+       "picture": "granaries_truth_2",
+       "text": "They came back some fifty years later, and then the empire was too weak. His gold coins held less gold for a time; perhaps the wars had cost too much.",
+       "see": "An old goldsmith weighs a new coin in his hand and lifts his eyebrows.",
+       "who": [
+        "A goldsmith, about 60, small scales, lamp (guessed)."
+       ],
+       "far": "a closed window",
+       "like": "Gold coin of a Gupta king as an archer, about 376 to 414 and 415 to 455. Metropolitan Museum, New York, 1990.319.2 and 1990.319.1 (catalogue). For bow, coat, hair and belt."
+      },
+      {
+       "picture": "granaries_truth_3",
+       "text": "About 456 a great dam in Gujarat broke. His governor’s son had it built up again. That is written on the same rock as the victory.",
+       "see": "The governor's son holds one end of a cord and a worker the other, across the gap in a great dam.",
+       "who": [
+        "The governor's son, about 30: neat hair, white cloth, measuring cord (named on the rock as the builder; look guessed).",
+        "Workers, men and women with baskets of earth."
+       ],
+       "far": "a hill of rock and a lake",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yashodharman",
+   "legend": "Yashodharman",
+   "chapters": [
+    {
+     "id": "risthal",
+     "title": "The Elephants of Toramana",
+     "from": "docs/writing/yashodharman.json",
+     "story": [
+      {
+       "picture": "risthal_story_1",
+       "text": "You are <b>King Prakashadharma</b>, ruler of a small land around Dashapura in Malwa. Nobody expects much from you. Toramana, king of the Hunas, has beaten far greater rulers, and half of the north obeys him. Now he is coming to you.",
+       "see": "King Prakashadharma sits before his small house and gets up slowly as a messenger tells him who is coming.",
+       "who": [
+        "Prakashadharma, about 45: broad, calm, cloth round the hips, wide belt, turban, spear (guessed).",
+        "A messenger, about 20."
+       ],
+       "far": "low hills",
+       "like": "Wall paintings of Ajanta, 5th century, Maharashtra (from memory). For hair, cloth, houses and soldiers; leave out the holy scenes."
+      },
+      {
+       "picture": "risthal_story_2",
+       "text": "He has learnt to love what Indian kings love: at the head of his army walk war elephants, with gold on their foreheads. You have looked at them for a long time.",
+       "see": "Toramana rides past his war elephants, whose foreheads shine, and is pleased.",
+       "who": [
+        "Toramana, about 55: lean, short beard, long coat, headband with a small moon (coins with his name; the rest guessed)."
+       ],
+       "far": "a long army",
+       "like": "Silver coins with the heads of Toramana and Mihirakula, about 500 to 530; examples in the British Museum, London (from memory). For headband, moustache and beard."
+      },
+      {
+       "picture": "risthal_story_3",
+       "text": "An elephant does not ask who its king is. It listens to the man on its neck.",
+       "see": "Behind a bush Prakashadharma watches a driver who whispers into the ear of his elephant.",
+       "who": [
+        "Prakashadharma, about 45: broad, calm, cloth round the hips, wide belt, turban, spear (guessed).",
+        "An elephant driver, about 40: thin, short cloth, turban (guessed)."
+       ],
+       "far": "the camp of the Hunas",
+       "like": "Wall paintings of Ajanta, 5th century, Maharashtra (from memory). For hair, cloth, houses and soldiers; leave out the holy scenes."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "risthal_truth_1",
+       "text": "<b>What happened about 515:</b> for a long time nobody knew. In 1983 a stone was found at Risthal, near Mandsaur.",
+       "see": "Two farmers of our own time turn over a flat stone in a field and wipe it with a wet cloth.",
+       "who": [
+        "Two farmers, about 1983: shirts, white turbans."
+       ],
+       "far": "a tractor track and trees",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "risthal_truth_2",
+       "text": "It says that King Prakashadharma beat Toramana and made his title of a great king an empty word. It also speaks of captured elephants, from whose tusks he had seats made as gifts. We tell that here, and leave it out of the game.",
+       "see": "A driver leads an elephant with whole, shining tusks by the ear to King Prakashadharma, and it lays its trunk on his arm.",
+       "who": [
+        "Prakashadharma, about 45: broad, calm, cloth round the hips, wide belt, turban, spear (guessed).",
+        "An elephant driver, about 40: thin, short cloth, turban (guessed)."
+       ],
+       "far": "other elephants, eating",
+       "like": "Wall paintings of Ajanta, 5th century, Maharashtra (from memory). For hair, cloth, houses and soldiers; leave out the holy scenes."
+      },
+      {
+       "picture": "risthal_truth_3",
+       "text": "Toramana was no mere robber: coins and other stones show him as a king with governors and scribes. Until that stone was found, the man who beat him was only a name.",
+       "see": "Toramana sits among scribes and governors and listens to a farmer with his whole attention.",
+       "who": [
+        "Toramana, about 55: lean, short beard, long coat, headband with a small moon (coins with his name; the rest guessed).",
+        "Scribes, and a farmer about 50."
+       ],
+       "far": "a large tent",
+       "like": "Silver coins with the heads of Toramana and Mihirakula, about 500 to 530; examples in the British Museum, London (from memory). For headband, moustache and beard."
+      }
+     ]
+    },
+    {
+     "id": "sondani",
+     "title": "Three Friends and One Enemy",
+     "from": "docs/writing/yashodharman.json",
+     "story": [
+      {
+       "picture": "sondani_story_1",
+       "text": "Toramana’s son Mihirakula has come back with more riders than his father ever had. Alone you cannot stop him.",
+       "see": "Mihirakula leads his riders over a hill, one after another without end.",
+       "who": [
+        "Mihirakula, about 30: like his father, richer coat, very straight back (coins with his name; the rest guessed)."
+       ],
+       "far": "dust to the edge of the sky",
+       "like": "Silver coins with the heads of Toramana and Mihirakula, about 500 to 530; examples in the British Museum, London (from memory). For headband, moustache and beard."
+      },
+      {
+       "picture": "sondani_story_2",
+       "text": "You are <b>King Yashodharman</b> of Malwa, and you have written to three neighbours. All three have come, and each of them wants something. One wants his villages guarded. One wants the place of honour on the right.",
+       "see": "Yashodharman stands with three kings round a cloth on the ground, and each points at another corner of it.",
+       "who": [
+        "Yashodharman, about 30: moustache, long hair under a narrow gold band, bow (guessed).",
+        "Three neighbour kings: one old and careful, one large with many jewels, one young who keeps looking at the sky (invented by us for the chapter)."
+       ],
+       "far": "a camp under trees",
+       "like": "Wall paintings of Ajanta, 5th century, Maharashtra (from memory). For hair, cloth, houses and soldiers; leave out the holy scenes."
+      },
+      {
+       "picture": "sondani_story_3",
+       "text": "The third wants to go home before the rains. If you forget one of them, he will leave in the middle of the battle. Remember all three, and then look to the enemy.",
+       "see": "Yashodharman holds the bridle of the young king's horse and speaks up to him while the first drops of rain fall.",
+       "who": [
+        "Yashodharman, about 30: moustache, long hair under a narrow gold band, bow (guessed).",
+        "Three neighbour kings: one old and careful, one large with many jewels, one young who keeps looking at the sky (invented by us for the chapter). Here: only the young one"
+       ],
+       "far": "dark clouds",
+       "like": "No old picture of this is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "sondani_truth_1",
+       "text": "<b>What happened about 528:</b> two tall stone pillars at Sondani, near Mandsaur, say that Mihirakula had to bow his head before King Yashodharman. They say much more: that he ruled from the Himalaya to the sea. That is surely too much. After some ten years nothing more is heard of his empire.",
+       "see": "Mihirakula bows his head stiffly before Yashodharman, who does not smile.",
+       "who": [
+        "Mihirakula, about 30: like his father, richer coat, very straight back (coins with his name; the rest guessed). Here: without his helmet",
+        "Yashodharman, about 30: moustache, long hair under a narrow gold band, bow (guessed)."
+       ],
+       "far": "two tall round pillars",
+       "like": "Silver coins with the heads of Toramana and Mihirakula, about 500 to 530; examples in the British Museum, London (from memory). For headband, moustache and beard."
+      },
+      {
+       "picture": "sondani_truth_2",
+       "text": "The Chinese traveller Xuanzang, a hundred years later, gives the victory to another king, Baladitya, whose mother asked him to spare the prisoner. Mihirakula went to Kashmir and ruled there.",
+       "see": "A mother sits beside her son, King Baladitya, and lays a hand on his arm for the prisoner who waits.",
+       "who": [
+        "Baladitya, about 40, and his mother, about 65, plain cloth (told by the traveller Xuanzang; look guessed).",
+        "Mihirakula, about 30: like his father, richer coat, very straight back (coins with his name; the rest guessed)."
+       ],
+       "far": "a hall",
+       "like": "Wall paintings of Ajanta, 5th century, Maharashtra (from memory). For hair, cloth, houses and soldiers; leave out the holy scenes."
+      },
+      {
+       "picture": "sondani_truth_3",
+       "text": "Books call him cruel. They were all written by people who had suffered from him, or who had heard of it.",
+       "see": "Mihirakula stands alone in the snow before the mountains and pulls his coat together.",
+       "who": [
+        "Mihirakula, about 30: like his father, richer coat, very straight back (coins with his name; the rest guessed)."
+       ],
+       "far": "Kashmir, white peaks",
+       "like": "Silver coins with the heads of Toramana and Mihirakula, about 500 to 530; examples in the British Museum, London (from memory). For headband, moustache and beard."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pulakeshin",
+   "legend": "Pulakeshin II",
+   "chapters": [
+    {
+     "id": "narmada",
+     "title": "The Narmada",
+     "from": "js/missions/pulakeshin.js",
+     "story": [
+      {
+       "picture": "narmada_story_1",
+       "text": "You are <b>Pulakeshin</b>, king of the Chalukyas and lord of the Deccan. North of you rules Harsha. Many kings have bowed to him, and now he comes for the south.",
+       "see": "Harsha on his elephant receives the bow of one more king and already looks past him to the south.",
+       "who": [
+        "Harsha, about 28: slim, fine moustache, crown, long cloth, on an elephant (guessed).",
+        "A king of the north, about 50, crown in his hands."
+       ],
+       "far": "a great army",
+       "like": "Wall paintings of Ajanta, 5th century, Maharashtra (from memory). For hair, cloth, houses and soldiers; leave out the holy scenes."
+      },
+      {
+       "picture": "narmada_story_2",
+       "text": "Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada. He has more men than you, and he can choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths.",
+       "see": "On a steep path an elephant tries the ground with one foot, and its driver holds his breath.",
+       "who": [
+        "An elephant driver, about 35",
+        "Soldiers of Harsha: turbans, spears."
+       ],
+       "far": "the hills of the Vindhya",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "narmada_story_3",
+       "text": "Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.",
+       "see": "Pulakeshin listens to three scouts who point at three clouds of dust, and closes his eyes to think.",
+       "who": [
+        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: about 30",
+        "Three scouts, out of breath."
+       ],
+       "far": "the river Narmada",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "narmada_truth_1",
+       "text": "<b>What happened on the Narmada:</b> Harsha, the most powerful king of the north, came as far as the river and had to turn back. Pulakeshin’s own poet Ravikirti wrote it on a wall at Aihole: Harsha’s elephants fell, and his joy melted away in fear. It is a play on words, for the name Harsha means joy. That is the poem of a winner.",
+       "see": "Ravikirti holds his chisel against a wall, smiles at his own joke and strikes.",
+       "who": [
+        "Ravikirti, the poet, about 45: thin, shawl, chisel and palm leaf (his name stands under the poem; look guessed)."
+       ],
+       "far": "a small temple hall seen only as a plain wall",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "narmada_truth_2",
+       "text": "But the pilgrim Xuanzang, who was Harsha’s guest and admired him, also writes that he could not subdue the people of Maharashtra. Harsha’s own poet says nothing of it.",
+       "see": "Three men of Maharashtra stand on a path with crossed spears and do not step aside for a rider of the north.",
+       "who": [
+        "Men of Maharashtra: short cloths, headcloths, spears (guessed)",
+        "An officer of Harsha on a horse, about 40, fine turban."
+       ],
+       "far": "flat hills",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "narmada_truth_3",
+       "text": "Where on the river it happened nobody knows, and the year is disputed: some say the winter of 618, others about 612. The poem can also be read to say that Pulakeshin then tried to cross the hills himself, and could not. One reading of the pilgrim’s words even has Harsha win a second battle.",
+       "see": "Pulakeshin sits on his horse in the water up to its knees, and on the other bank the hills do not end.",
+       "who": [
+        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: about 30"
+       ],
+       "far": "the Vindhya hills",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "narmada_truth_4",
+       "text": "In the end the river stayed the border between them. The place at Maheshwar and the three passes are ours.",
+       "see": "A ferryman rests on his pole in the middle of the river, with nobody on either bank.",
+       "who": [
+        "A ferryman, about 60, short cloth."
+       ],
+       "far": "both banks, still",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "uncle",
+     "title": "The Uncle",
+     "from": "js/missions/pulakeshin.js",
+     "story": [
+      {
+       "picture": "uncle_story_1",
+       "text": "You are <b>Pulakeshin</b>. When your father died you were a child, and his brother Mangalesha took the throne. Only until you are grown, people said. Now you are grown, and he wants to give it to his own son.",
+       "see": "A boy looks on while his uncle sits down on the throne and a servant hands him the umbrella of the king.",
+       "who": [
+        "Pulakeshin, about 8 (guessed)",
+        "Mangalesha, his uncle, about 50: broad, thick moustache, high cap, many jewels (guessed)."
+       ],
+       "far": "a pillared hall",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "uncle_story_2",
+       "text": "So you left Vatapi with a few friends. Your uncle has the great army, and it carries your own flag.",
+       "see": "Pulakeshin rides out of the town by night with three friends, and stops before a soldier who carries his own flag.",
+       "who": [
+        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: 20 years old",
+        "Soldiers of the Chalukyas: cloth round the hips, hair in a knot, spears, round shields (carvings of the time)."
+       ],
+       "far": "the two hills of Vatapi",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "uncle_story_3",
+       "text": "But an army must eat, and his men take their grain from the villages. You have a store of grain and a few carts. The villages will follow the one who feeds them.",
+       "see": "Pulakeshin jumps from a cart and gives the first sack of grain to an old woman.",
+       "who": [
+        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: 20 years old",
+        "People of the Deccan: short cloths, women with flowers in the hair (carvings of the time)."
+       ],
+       "far": "a second cart",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "uncle_truth_1",
+       "text": "<b>What happened about 610:</b> Pulakeshin came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace.",
+       "see": "Ravikirti reads aloud, and at the end of the row one man covers his mouth with his hand.",
+       "who": [
+        "Ravikirti, the poet, about 45: thin, shawl, chisel and palm leaf (his name stands under the poem; look guessed).",
+        "Listeners at court: shawls, necklaces."
+       ],
+       "far": "a wall of stone",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "uncle_truth_2",
+       "text": "Most historians believe the older poem. Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince.",
+       "see": "Mangalesha, young, stands in a half finished cave and shows a stone cutter how high the pillar shall be.",
+       "who": [
+        "Mangalesha, his uncle, about 50: broad, thick moustache, high cap, many jewels (guessed). Here: about 25",
+        "A stone cutter, about 50."
+       ],
+       "far": "bare rock and a lamp",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "uncle_truth_3",
+       "text": "Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a “Ranavikrama”, and that was a title of Mangalesha, but some think another king was meant. When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima. He won one of them as a friend and beat the other. The grain and the villages in this game are ours.",
+       "see": "Pulakeshin holds out his hand over a river to one lord on a horse, while a second lord turns his horse for war.",
+       "who": [
+        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami).",
+        "The lords Appayika and Govinda, about 40, turbans, spears (names from the poem; look guessed)."
+       ],
+       "far": "the river Bhima",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      }
+     ]
+    },
+    {
+     "id": "vatapi",
+     "title": "Vatapi",
+     "from": "js/missions/pulakeshin.js",
+     "story": [
+      {
+       "picture": "vatapi_story_1",
+       "text": "You are <b>Pulakeshin</b>, and you have been king for more than thirty years. You once humbled the Pallavas before Kanchi. Then you marched there again, and three times they threw you back.",
+       "see": "Pulakeshin, grey now, lays aside the old sword and takes it up again.",
+       "who": [
+        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: past 50, grey moustache, scars"
+       ],
+       "far": "a window to the lake",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "vatapi_story_2",
+       "text": "Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a ravine between two rocky hills, and behind it is the lake.",
+       "see": "Paranjothi stands on the plain before Vatapi and measures the two hills with his eyes.",
+       "who": [
+        "Paranjothi, the Pallava general, about 45: strong, moustache, cloth round the hips, broad sword (guessed)."
+       ],
+       "far": "the town between two hills of rock",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "vatapi_story_3",
+       "text": "Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.",
+       "see": "A boy with a tiny lamp leads Pulakeshin's men down a gap in the rock by night.",
+       "who": [
+        "A boy of the town, about 11",
+        "Soldiers of the Chalukyas: cloth round the hips, hair in a knot, spears, round shields (carvings of the time)."
+       ],
+       "far": "camp fires below",
+       "like": "No old picture of this is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "vatapi_truth_1",
+       "text": "<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how.",
+       "see": "Pulakeshin walks out of the gate at evening with the last of his men, his back to us.",
+       "who": [
+        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: past 50, seen from behind",
+        "Soldiers of the Chalukyas: cloth round the hips, hair in a knot, spears, round shields (carvings of the time)."
+       ],
+       "far": "a dust cloud on the plain",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "vatapi_truth_2",
+       "text": "Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753.",
+       "see": "Vikramaditya walks through the open gate of Vatapi and lays his hand on the doorpost of his father's house, while people come out of their doors.",
+       "who": [
+        "Vikramaditya, Pulakeshin's son, about 30: like his father, sword and shield (guessed).",
+        "People of the Deccan: short cloths, women with flowers in the hair (carvings of the time)."
+       ],
+       "far": "the two hills",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      },
+      {
+       "picture": "vatapi_truth_3",
+       "text": "Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.",
+       "see": "On one side a cutter in a cave, on the other a cutter at a boulder by the sea; both blow the dust away in the same way.",
+       "who": [
+        "Two stone cutters, one of the Chalukyas, one of the Pallavas."
+       ],
+       "far": "a cave, and waves",
+       "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rajaraja",
+   "legend": "Rajaraja Chola",
+   "chapters": [
+    {
+     "id": "kandalur",
+     "title": "Boats on the Sand",
+     "from": "docs/writing/rajaraja.json",
+     "story": [
+      {
+       "picture": "kandalur_story_1",
+       "text": "You are <b>Rajaraja Chola</b>, and three years ago you became king of the Cholas. On the far coast, beyond the mountains, lies Kandalur Salai. The kings of the south keep warships there, and those ships can close the sea to your merchants.",
+       "see": "Rajaraja listens to a merchant who shows him an empty purse and points to the west.",
+       "who": [
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed).",
+        "A merchant, about 50, long coat, purse (guessed)."
+       ],
+       "far": "mountains",
+       "like": "Wall painting of a king behind his teacher, often taken for Rajaraja, great temple of Thanjavur, about 1010 (page about it read). For the king's hair and dress only: we draw no teacher and no god."
+      },
+      {
+       "picture": "kandalur_story_2",
+       "text": "Your own sailors are good, but they are few. On the water you would lose.",
+       "see": "Two young sailors look down on a whole beach full of great boats and swallow.",
+       "who": [
+        "Sailors of the southern coast: short cloths, headcloths, bare feet (guessed)."
+       ],
+       "far": "the sea",
+       "like": "Ships and people carved at Borobudur, Java, about 800 (from memory). For ships, houses and dress of the islands; leave out the holy scenes."
+      },
+      {
+       "picture": "kandalur_story_3",
+       "text": "So look at the beach early in the morning. The boats are lying on the sand, high and dry, and the crews are asleep in their huts.",
+       "see": "By first light Rajaraja lies behind a sand hill and counts the boats with one finger, while a crew sleeps in front of a hut.",
+       "who": [
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed).",
+        "Sailors of the southern coast: short cloths, headcloths, bare feet (guessed)."
+       ],
+       "far": "a row of boats on the sand",
+       "like": "Ships and people carved at Borobudur, Java, about 800 (from memory). For ships, houses and dress of the islands; leave out the holy scenes."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "kandalur_truth_1",
+       "text": "<b>What happened at Kandalur Salai:</b> hardly any king of that time is remembered for so short a sentence. “Who destroyed Kandalur Salai”, say Rajaraja Chola’s inscriptions, again and again. They do not explain it.",
+       "see": "A cutter strikes a short sentence into stone while people wait for more, but there is no more.",
+       "who": [
+        "A stone cutter, about 40",
+        "People of a Chola town: white cloths."
+       ],
+       "far": "a plain wall",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      },
+      {
+       "picture": "kandalur_truth_2",
+       "text": "Many scholars read that he destroyed ships there. Others think of a school or a hall, for that is what a salai can be. Whose place it was is not sure either: the Cheras, the Pandyas or a small prince of the coast.",
+       "see": "Two scholars of our time sit over the same book; one draws a boat in the air and the other a house.",
+       "who": [
+        "Two scholars, a woman of 60 in a sari and a man of 70 with glasses."
+       ],
+       "far": "shelves",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "kandalur_truth_3",
+       "text": "It lay in today’s Kerala. It was his first great victory, and later kings of his house took over the sentence.",
+       "see": "Rajaraja walks along the beach after his first victory with wet feet and his sword over his shoulder.",
+       "who": [
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed).",
+        "Chola soldiers: bare chest, short cloth, hair in a knot, spear or sword, round shield (small carvings on Chola temples)."
+       ],
+       "far": "boats and smoke, far away",
+       "like": "Wall painting of a king behind his teacher, often taken for Rajaraja, great temple of Thanjavur, about 1010 (page about it read). For the king's hair and dress only: we draw no teacher and no god."
+      }
+     ]
+    },
+    {
+     "id": "saktivarman",
+     "title": "The Guest Who Was a King",
+     "from": "docs/writing/rajaraja.json",
+     "story": [
+      {
+       "picture": "saktivarman_story_1",
+       "text": "For years a guest has been living at your court. His name is Saktivarman, and he should be king of Vengi. Jata Choda Bhima killed his father, says the family, and took the land.",
+       "see": "Saktivarman stands at a window of the palace and looks to the north, his food untouched behind him.",
+       "who": [
+        "Saktivarman, about 35: slim, friendly face, white cloth, shawl (guessed)."
+       ],
+       "far": "palm trees",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "saktivarman_story_2",
+       "text": "You are Rajaraja Chola. You like your guest, and you like the thought of a friend on the rich rivers of the north even better. Bhima is a hard fighter, and the people there have got used to him.",
+       "see": "Rajaraja and Saktivarman play a board game, and Rajaraja's eyes are on the map beside it.",
+       "who": [
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed).",
+        "Saktivarman, about 35: slim, friendly face, white cloth, shawl (guessed)."
+       ],
+       "far": "a lamp",
+       "like": "Wall painting of a king behind his teacher, often taken for Rajaraja, great temple of Thanjavur, about 1010 (page about it read). For the king's hair and dress only: we draw no teacher and no god."
+      },
+      {
+       "picture": "saktivarman_story_3",
+       "text": "Bring Saktivarman home. He must arrive alive, and he must arrive as their king, not as your baggage.",
+       "see": "Saktivarman rides in front of the army into a village, and Rajaraja stays a few steps behind him on purpose.",
+       "who": [
+        "Saktivarman, about 35: slim, friendly face, white cloth, shawl (guessed).",
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed).",
+        "People of the river land of Vengi: white cloths, women with flowers in the hair, a farmer with a wet hoe (guessed)."
+       ],
+       "far": "the wide river",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "saktivarman_truth_1",
+       "text": "<b>What happened in Vengi:</b> Rajaraja Chola beat Jata Choda Bhima and made Saktivarman king. It did not last long.",
+       "see": "Rajaraja sets a small crown on Saktivarman's head with both hands.",
+       "who": [
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed).",
+        "Saktivarman, about 35: slim, friendly face, white cloth, shawl (guessed)."
+       ],
+       "far": "soldiers with lifted spears",
+       "like": "Wall painting of a king behind his teacher, often taken for Rajaraja, great temple of Thanjavur, about 1010 (page about it read). For the king's hair and dress only: we draw no teacher and no god."
+      },
+      {
+       "picture": "saktivarman_truth_2",
+       "text": "Bhima came back in 1001 and even took Kanchi, a great Chola city. Then he was beaten again and, as Chola plates say, killed. Vengi now had its own king once more, but he looked to the Cholas.",
+       "see": "Jata Choda Bhima sits high on his elephant before the gate of Kanchi, and a child looks at him from a roof.",
+       "who": [
+        "Jata Choda Bhima, about 50: broad, black beard, coat of mail or padded coat, spear (guessed).",
+        "A child of Kanchi, about 7."
+       ],
+       "far": "the houses of the city",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      },
+      {
+       "picture": "saktivarman_truth_3",
+       "text": "He gave his daughter Kundavai to the new king’s younger brother. A grandson of that marriage later sat on the Chola throne itself. A kindness to a guest had become the best investment of his life.",
+       "see": "A bride and a bridegroom sit side by side under flowers, and Rajaraja behind them looks very pleased.",
+       "who": [
+        "Kundavai, daughter of Rajaraja, about 20, many flowers, and her bridegroom, about 25 (guessed)",
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed)."
+       ],
+       "far": "guests on mats",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "satyashraya",
+     "title": "The River Behind You",
+     "from": "docs/writing/rajaraja.json",
+     "story": [
+      {
+       "picture": "satyashraya_story_1",
+       "text": "North of the river Tungabhadra begins the land of King Satyashraya of the Chalukyas. You are Rajaraja Chola, and you have crossed it.",
+       "see": "Rajaraja's elephant steps out of the river on the far bank, and water runs from its sides.",
+       "who": [
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed).",
+        "Chola soldiers: bare chest, short cloth, hair in a knot, spear or sword, round shield (small carvings on Chola temples)."
+       ],
+       "far": "the Tungabhadra",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      },
+      {
+       "picture": "satyashraya_story_2",
+       "text": "Your elephants are the best in the south, and at first nobody could stop them. Now you are far from home, the carts are heavy with other people’s things, and behind you lies the river.",
+       "see": "Rajaraja turns round and sees his long row of heavy carts, and beyond them the wide river.",
+       "who": [
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed)."
+       ],
+       "far": "carts, loaded too high",
+       "like": "Wall painting of a king behind his teacher, often taken for Rajaraja, great temple of Thanjavur, about 1010 (page about it read). For the king's hair and dress only: we draw no teacher and no god."
+      },
+      {
+       "picture": "satyashraya_story_3",
+       "text": "Satyashraya has gathered his spearmen. They have learnt to open their ranks and let an elephant run through. Show him your strength once. Then bring your men back over the water.",
+       "see": "Spearmen of Satyashraya step to both sides, and an elephant runs through the open lane between them.",
+       "who": [
+        "Chalukya spearmen: padded coats, long spears, large round shields (after carvings of the Deccan, a century later).",
+        "Satyashraya, about 45: moustache, high cap, gold edged cloth over a padded coat, sword (guessed)."
+       ],
+       "far": "dust",
+       "like": "Battle rows carved at Halebidu, 12th century, Karnataka (from memory). For soldiers of the Deccan, chariots and elephants."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "satyashraya_truth_1",
+       "text": "<b>What happened beyond the Tungabhadra:</b> Chola inscriptions say that Satyashraya fled. His side does not deny that the Cholas came.",
+       "see": "Satyashraya rides away into a dust cloud and looks back over his shoulder, more angry than afraid.",
+       "who": [
+        "Satyashraya, about 45: moustache, high cap, gold edged cloth over a padded coat, sword (guessed)."
+       ],
+       "far": "flags",
+       "like": "Battle rows carved at Halebidu, 12th century, Karnataka (from memory). For soldiers of the Deccan, chariots and elephants."
+      },
+      {
+       "picture": "satyashraya_truth_2",
+       "text": "A stone of Satyashraya speaks of an army of 900,000 men and more that laid the land waste and broke the rules of war. The number is impossible. The complaint is not, for armies of that time lived on the land they crossed.",
+       "see": "A farmer's wife stands before her empty grain jar while soldiers walk off with a sack.",
+       "who": [
+        "A farmer's wife, about 35, short sari (guessed)",
+        "Chola soldiers: bare chest, short cloth, hair in a knot, spear or sword, round shield (small carvings on Chola temples)."
+       ],
+       "far": "a village",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "satyashraya_truth_3",
+       "text": "Rajaraja Chola’s son Rajendra Chola led one of these campaigns. Satyashraya won back the land north of the river, and the south of it stayed with the Cholas. Both kings called themselves winners.",
+       "see": "Rajaraja and Satyashraya each stand on their own bank of the river, and each lifts his sword as the winner.",
+       "who": [
+        "Rajaraja, about 40 to 58 as the story goes on: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (after the old wall painting often taken for him; face guessed).",
+        "Satyashraya, about 45: moustache, high cap, gold edged cloth over a padded coat, sword (guessed).",
+        "Rajendra, his son, about 30: like his father, thinner moustache, bow (guessed)."
+       ],
+       "far": "the river between them",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rajendra",
+   "legend": "Rajendra Chola",
+   "chapters": [
+    {
+     "id": "maski",
+     "title": "Two Roads",
+     "from": "docs/writing/rajendra.json",
+     "story": [
+      {
+       "picture": "maski_story_1",
+       "text": "You are <b>Rajendra Chola</b>, king of the Cholas, and your father’s empire is yours to keep. In Vengi, on the eastern coast, your sister’s son should be king, but his half brother has taken the land. Behind the half brother stands Jayasimha of the Chalukyas, who has also crossed the river in the west. So there are two enemies and two roads.",
+       "see": "Rajendra holds a letter from his sister, stands up and looks at two doors, one to the east and one to the west.",
+       "who": [
+        "Rajendra, about 50: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (face guessed; no sure likeness is known).",
+        "A messenger, about 25, dusty."
+       ],
+       "far": "a hall with pillars",
+       "like": "Wall painting of a king behind his teacher, often taken for Rajaraja, great temple of Thanjavur, about 1010 (page about it read). For the king's hair and dress only: we draw no teacher and no god."
+      },
+      {
+       "picture": "maski_story_2",
+       "text": "Your general Araiyan Rajarajan will take one of them. You take the other. Between you waits one reserve, and it can only go one way at a time.",
+       "see": "Rajendra and Araiyan Rajarajan stand back to back at a fork of the road, each before his own army.",
+       "who": [
+        "Rajendra, about 50: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (face guessed; no sure likeness is known).",
+        "Araiyan Rajarajan, the general, about 45: moustache, band on the arm, shoulder cloth, sword (guessed)."
+       ],
+       "far": "two roads",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "maski_truth_1",
+       "text": "<b>What happened at Maski:</b> Rajendra Chola’s inscriptions say that Jayasimha turned his back and fled. Jayasimha’s side tells it differently.",
+       "see": "Jayasimha turns his horse, and one of his men tells the scribe with a finger on his lips not to write it.",
+       "who": [
+        "Jayasimha of the Chalukyas, about 45: thick moustache, high cap, padded coat (guessed).",
+        "A scribe, about 40."
+       ],
+       "far": "the field of Maski",
+       "like": "Battle rows carved at Halebidu, 12th century, Karnataka (from memory). For soldiers of the Deccan, chariots and elephants."
+      },
+      {
+       "picture": "maski_truth_2",
+       "text": "Historians think that the Cholas were proud with their words: their army came no farther, and the river Tungabhadra stayed the border. In Vengi it went better for them.",
+       "see": "Chola soldiers stand at the river, up to the ankles in water, and go no farther.",
+       "who": [
+        "Chola soldiers: bare chest, short cloth, hair in a knot, spear or bow, round shield (small carvings on Chola temples)."
+       ],
+       "far": "the Tungabhadra",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      },
+      {
+       "picture": "maski_truth_3",
+       "text": "The nephew, Rajaraja Chola Narendra, was made king with their help. He had to fight for that throne again later.",
+       "see": "The nephew sits on the throne of Vengi, his feet close together, and holds the arms of the seat tightly.",
+       "who": [
+        "The nephew, Rajaraja Narendra, about 20: slim, first moustache, small crown (guessed).",
+        "Araiyan Rajarajan, the general, about 45: moustache, band on the arm, shoulder cloth, sword (guessed)."
+       ],
+       "far": "friends and doubtful faces",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "maski_truth_4",
+       "text": "Numbers of soldiers as high as nine hundred thousand stand in some books. Nobody could have fed so many.",
+       "see": "A cook with one pot stands before a line of hungry soldiers that goes on to the horizon.",
+       "who": [
+        "An army cook, about 50, ladle",
+        "Chola soldiers: bare chest, short cloth, hair in a knot, spear or bow, round shield (small carvings on Chola temples)."
+       ],
+       "far": "the same line, farther and farther",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "ganges",
+     "title": "A Jar of Water",
+     "from": "docs/writing/rajendra.json",
+     "story": [
+      {
+       "picture": "ganges_story_1",
+       "text": "Rajendra Chola wants water from the Ganges for his new city. That is the order, and it sounds small.",
+       "see": "Rajendra holds out an empty jar to his general, as if it were nothing.",
+       "who": [
+        "Rajendra, about 50: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (face guessed; no sure likeness is known).",
+        "Araiyan Rajarajan, the general, about 45: moustache, band on the arm, shoulder cloth, sword (guessed)."
+       ],
+       "far": "workers building a new city",
+       "like": "Wall painting of a king behind his teacher, often taken for Rajaraja, great temple of Thanjavur, about 1010 (page about it read). For the king's hair and dress only: we draw no teacher and no god."
+      },
+      {
+       "picture": "ganges_story_2",
+       "text": "But the river lies more than a thousand kilometres to the north, and between you and it lie forests, rivers and the lands of many kings. You are his general. The king waits by the Godavari.",
+       "see": "Araiyan Rajarajan looks from a hill over forest, river, forest, river; Rajendra sits down by the Godavari to wait.",
+       "who": [
+        "Araiyan Rajarajan, the general, about 45: moustache, band on the arm, shoulder cloth, sword (guessed).",
+        "Rajendra, about 50: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (face guessed; no sure likeness is known)."
+       ],
+       "far": "land without end",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      },
+      {
+       "picture": "ganges_story_3",
+       "text": "You cannot conquer everything on the way, and you need not. Keep your column together, find food without emptying the villages, and bring one jar home.",
+       "see": "The carrier wades through a river with the empty jar held high, and soldiers walk close round him.",
+       "who": [
+        "The carrier of the jar, about 20: short cloth, round metal jar on his head (the jars are told on the copper plates; look guessed).",
+        "Chola soldiers: bare chest, short cloth, hair in a knot, spear or bow, round shield (small carvings on Chola temples)."
+       ],
+       "far": "a wood",
+       "like": "Small carvings of fighting men on Chola temples, 10th to 12th century, for example at Thanjavur and Darasuram (from memory). For soldiers and dress."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "ganges_truth_1",
+       "text": "<b>What happened on the way to the Ganges:</b> the army marched through Odisha and Bengal, and Rajendra Chola’s inscription names one beaten king after another, among them Mahipala of Bengal. The copper plates of Thiruvalangadu say that beaten kings had to carry the jars of river water on their heads.",
+       "see": "Two beaten kings carry jars of water on their heads, very straight, and nobody laughs.",
+       "who": [
+        "Mahipala of Bengal, about 50: crown, long cloth, thin moustache (guessed).",
+        "A second king, about 40, without his crown."
+       ],
+       "far": "a long road to the south",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "ganges_truth_2",
+       "text": "In Bengal it was a raid: the Cholas did not stay. For the villages on the road it was a bad year either way.",
+       "see": "A village woman counts with her eyes the soldiers who drink from her well.",
+       "who": [
+        "A woman of Bengal, about 40, white cloth",
+        "Chola soldiers: bare chest, short cloth, hair in a knot, spear or bow, round shield (small carvings on Chola temples)."
+       ],
+       "far": "rice fields",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "ganges_truth_3",
+       "text": "Rajendra Chola himself went as far as the Godavari and met his generals there. He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram. Its great temple still stands.",
+       "see": "Rajendra kneels at the bank of the Godavari and takes the full jar out of the carrier's tired arms.",
+       "who": [
+        "Rajendra, about 50: strong, moustache, hair tied up high, bare chest, white cloth with a gold edge, few jewels, sword (face guessed; no sure likeness is known).",
+        "The carrier of the jar, about 20: short cloth, round metal jar on his head (the jars are told on the copper plates; look guessed).",
+        "Araiyan Rajarajan, the general, about 45: moustache, band on the arm, shoulder cloth, sword (guessed)."
+       ],
+       "far": "elephants in the shallow water",
+       "like": "Wall painting of a king behind his teacher, often taken for Rajaraja, great temple of Thanjavur, about 1010 (page about it read). For the king's hair and dress only: we draw no teacher and no god."
+      }
+     ]
+    },
+    {
+     "id": "srivijaya",
+     "title": "The War Gate",
+     "from": "docs/writing/rajendra.json",
+     "story": [
+      {
+       "picture": "srivijaya_story_1",
+       "text": "For a long time the Cholas and the kings of Srivijaya were friends. A king of Srivijaya even paid for a monastery on the Chola coast. Now you lead the ships of Rajendra Chola against his heir, King Sangrama.",
+       "see": "An old monastery keeper on the Chola coast still sweeps the yard that a king of Srivijaya once paid for, while warships go by.",
+       "who": [
+        "A gate keeper, about 70, plain cloth, broom (guessed; not a monk)."
+       ],
+       "far": "big ships with full sails",
+       "like": "Ships and people carved at Borobudur, Java, about 800 (from memory). For ships, houses and dress of the islands; leave out the holy scenes."
+      },
+      {
+       "picture": "srivijaya_story_2",
+       "text": "Nobody has attacked you. You are the one who attacks.",
+       "see": "Rajendra's captain stands in the bow of the ship and does not look proud.",
+       "who": [
+        "The captain, the player, about 40, short cloth, sword (guessed)",
+        "Sailors: short cloths, headcloths, bare feet (guessed)."
+       ],
+       "far": "the open sea",
+       "like": "Ships and people carved at Borobudur, Java, about 800 (from memory). For ships, houses and dress of the islands; leave out the holy scenes."
+      },
+      {
+       "picture": "srivijaya_story_3",
+       "text": "His fleet guards the strait in the north, where every ship from India comes in. You will not come that way. Sail down the far side of Sumatra with the wind, and be in his harbour before his ships hear of you.",
+       "see": "Sailors pull a sail round while the captain points along a dark coast with mountains.",
+       "who": [
+        "Sailors: short cloths, headcloths, bare feet (guessed).",
+        "The captain, about 40."
+       ],
+       "far": "the far side of Sumatra",
+       "like": "Ships and people carved at Borobudur, Java, about 800 (from memory). For ships, houses and dress of the islands; leave out the holy scenes."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "srivijaya_truth_1",
+       "text": "<b>What happened in 1025:</b> an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him. Why Rajendra Chola did it nobody knows for certain.",
+       "see": "Chola soldiers stand with open mouths before a great gate set with jewels; King Sangrama beside it holds his head high.",
+       "who": [
+        "Chola soldiers: bare chest, short cloth, hair in a knot, spear or bow, round shield (small carvings on Chola temples).",
+        "King Sangrama of Srivijaya, about 45: gold crown, bare chest, patterned long cloth (guessed after carvings of Java and Sumatra)."
+       ],
+       "far": "roofs with curved ends",
+       "like": "Ships and people carved at Borobudur, Java, about 800 (from memory). For ships, houses and dress of the islands; leave out the holy scenes."
+      },
+      {
+       "picture": "srivijaya_truth_2",
+       "text": "Trade with China may have been the reason, or pride. The cities were plundered. In the game you spare the monasteries; the real soldiers, it is said, did not. The Cholas held nothing there for long.",
+       "see": "People of the harbour sit among open chests, and a woman picks up one bowl that is still whole.",
+       "who": [
+        "People and guards of Srivijaya: patterned cloths, spears, hair tied at the back (guessed after carvings of Java)."
+       ],
+       "far": "empty houses, no fire",
+       "like": "Ships and people carved at Borobudur, Java, about 800 (from memory). For ships, houses and dress of the islands; leave out the holy scenes."
+      },
+      {
+       "picture": "srivijaya_truth_3",
+       "text": "Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours. No source that we know says that the king sailed with his ships.",
+       "see": "A Tamil merchant and a merchant of Srivijaya shake a scale even and smile a little.",
+       "who": [
+        "A Tamil merchant, about 45, white cloth, earrings",
+        "People and guards of Srivijaya: patterned cloths, spears, hair tied at the back (guessed after carvings of Java)."
+       ],
+       "far": "ships in the harbour",
+       "like": "Ships and people carved at Borobudur, Java, about 800 (from memory). For ships, houses and dress of the islands; leave out the holy scenes."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "naiki",
+   "legend": "Rani Naiki Devi",
+   "chapters": [
+    {
+     "id": "kasahrada",
+     "title": "Kasahrada",
+     "from": "js/missions/naiki.js",
+     "story": [
+      {
+       "picture": "kasahrada_story_1",
+       "text": "Your husband the king is dead, and the new king is your son <b>Mularaja</b>, a child. You are <b>Naiki Devi</b>, and you rule Gujarat for him.",
+       "see": "Naiki Devi sits beside the throne of her small son and holds his hand under her cloth, so that nobody sees it.",
+       "who": [
+        "Rani Naiki Devi, about 30: upright, white cloth of a widow drawn over her hair, coat of mail over it, sword (guessed; no likeness is known).",
+        "Mularaja, the child king, about 8: small crown, short coat, big eyes (guessed)."
+       ],
+       "far": "a hall with carved pillars",
+       "like": "Carved riders and nobles in the marble halls at Mount Abu, 12th and 13th century (from memory). For dress and hair only; leave out all holy figures."
+      },
+      {
+       "picture": "kasahrada_story_2",
+       "text": "From Ghazni comes Muhammad of Ghor. He has crossed the desert and taken Nadol on his way. His men and horses are thirsty, and he believes that a child cannot defend a kingdom.",
+       "see": "Muhammad of Ghor lets his thirsty horse smell at an empty leather bag and looks to the south.",
+       "who": [
+        "Muhammad of Ghor, about 29: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314).",
+        "Soldiers of Ghor: long coats, boots, pointed helmets or fur caps, bows (pictures of about 1314)."
+       ],
+       "far": "the edge of the desert",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      },
+      {
+       "picture": "kasahrada_story_3",
+       "text": "North of you his road runs through a narrow way between Mount Abu and the hills. Behind you is the river, and there is no other water for so many.",
+       "see": "The narrow way lies empty in the evening light, and one scout of Naiki Devi lays his hand on the ground to listen.",
+       "who": [
+        "A scout, about 20, short cloth, bow."
+       ],
+       "far": "the river and Mount Abu",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "kasahrada_story_4",
+       "text": "The lords of Nadol and Jalor wait with their riders. The lord of Abu lies hidden in the woods above the narrow way. Take your son up on the elephant, and let them see their king.",
+       "see": "The lord of Abu lies in the leaves above a narrow road and lays a finger on his lips; the other lords wait below on their horses, and Naiki Devi lifts her son up to her on the elephant.",
+       "who": [
+        "The lord of Abu, about 35: lean, leather coat, bow, no helmet (guessed).",
+        "The lords of Nadol and Jalor, about 40 and 30: big moustaches, coats of mail, spears (one of them Kirtipala, named in stone; look guessed).",
+        "Rani Naiki Devi, about 30: upright, white cloth of a widow drawn over her hair, coat of mail over it, sword (guessed; no likeness is known).",
+        "Mularaja, the child king, about 8: small crown, short coat, big eyes (guessed)."
+       ],
+       "far": "Mount Abu",
+       "like": "Carved riders and nobles in the marble halls at Mount Abu, 12th and 13th century (from memory). For dress and hair only; leave out all holy figures."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "kasahrada_truth_1",
+       "text": "<b>What happened in 1178:</b> The army of Ghor was beaten so badly that Muhammad never again came by this road. That is sure: the writers of his own side say it. An inscription of the Chauhans praises Kirtipala for beating the Turks at Kasahrada, and one of the next king says that even a woman could defeat them. It is also sure that the king was a child.",
+       "see": "Soldiers of Ghor lead their tired horses back into the desert; Muhammad walks among them and does not speak.",
+       "who": [
+        "Soldiers of Ghor: long coats, boots, pointed helmets or fur caps, bows (pictures of about 1314).",
+        "Muhammad of Ghor, about 29: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
+       ],
+       "far": "hills behind them",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      },
+      {
+       "picture": "kasahrada_truth_2",
+       "text": "Whether his mother led the battle herself we do not know. The tale of the queen with her son in her lap was written down more than a century later. So was the tale that the lord of Abu let the enemy into a pass and closed it behind him. But she was regent, and somebody made the decisions.",
+       "see": "A teller of tales sets a doll of a boy on his knee, and the listeners bend forward.",
+       "who": [
+        "A teller of tales a century later, about 60: shawl, palm leaves (guessed).",
+        "People of Gujarat: long cloths, turbans, women with a cloth over the hair (carvings and book pictures of the 12th to 14th century)."
+       ],
+       "far": "an elephant with two riders, light as a dream",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "kasahrada_truth_3",
+       "text": "Some historians place the battle a little later, under his brother Bhima, because the writers of Ghor name him. Mularaja died soon afterwards, still young, and what became of her nobody has written down.",
+       "see": "Naiki Devi looks at a map by night while her son sleeps with his head on her lap.",
+       "who": [
+        "Rani Naiki Devi, about 30: upright, white cloth of a widow drawn over her hair, coat of mail over it, sword (guessed; no likeness is known).",
+        "Mularaja, the child king, about 8: small crown, short coat, big eyes (guessed)."
+       ],
+       "far": "a lamp",
+       "like": "Carved riders and nobles in the marble halls at Mount Abu, 12th and 13th century (from memory). For dress and hair only; leave out all holy figures."
+      },
+      {
+       "picture": "kasahrada_truth_4",
+       "text": "Muhammad turned north instead, to the Punjab, and from there to Tarain. In 1197 his general Aybak won a battle near the same place and plundered the capital of Gujarat.",
+       "see": "An old gardener of the palace sets a small lamp on an empty balcony.",
+       "who": [
+        "A gardener, about 70, short cloth (guessed)."
+       ],
+       "far": "the town at night",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rudrama",
+   "legend": "Rudrama Devi",
+   "chapters": [
+    {
+     "id": "orugallu",
+     "title": "The Lords Who Would Not",
+     "from": "docs/writing/rudrama.json",
+     "story": [
+      {
+       "picture": "orugallu_story_1",
+       "text": "You are <b>Rani Rudrama Devi</b>. Your father Ganapati had no son, so he taught you what a king must know, and he gave you a king’s name: Rudradeva Maharaja.",
+       "see": "Ganapati teaches his daughter to hold a sword; the girl, about twelve, is quite serious.",
+       "who": [
+        "Ganapati, her father, about 65: grey moustache, high cap, shawl (guessed).",
+        "Rudrama Devi, about 12, short coat, hair tied up (guessed)."
+       ],
+       "far": "a courtyard",
+       "like": "Two stones at Bollikunta, Telangana, 13th century, said to show Rudrama Devi, one on a horse (from memory). For her bearing and dress."
+      },
+      {
+       "picture": "orugallu_story_2",
+       "text": "Now he is old, and you rule. Some of the great lords cannot bear it. While you were on the road, they shut the gates of Warangal, your own city, behind you.",
+       "see": "Rudrama Devi sits on her horse before the shut gates of her own city and looks up.",
+       "who": [
+        "Rani Rudrama Devi, about 50: strong, hair tied up like a king's, short coat, long cloth with a sash, dagger, sword and round shield (after two stones said to show her; age guessed).",
+        "Soldiers of the Kakatiyas: cloth round the hips, padded coat or bare chest, small headcloth, spear, round shield (carvings of the time)."
+       ],
+       "far": "the wall of Warangal",
+       "like": "Two stones at Bollikunta, Telangana, 13th century, said to show Rudrama Devi, one on a horse (from memory). For her bearing and dress."
+      },
+      {
+       "picture": "orugallu_story_3",
+       "text": "Other lords have not decided yet. They sit in their halls and wait to see what you will do. Ride to them. Let them look at you.",
+       "see": "Rudrama Devi walks into a hall without being called, and the lords on their cushions stop talking.",
+       "who": [
+        "Rani Rudrama Devi, about 50: strong, hair tied up like a king's, short coat, long cloth with a sash, dagger, sword and round shield (after two stones said to show her; age guessed).",
+        "Lords of the kingdom, 30 to 60: moustaches, turbans, shawls, swords (guessed)."
+       ],
+       "far": "pillars",
+       "like": "Riders and soldiers carved on Kakatiya temples, 12th and 13th century, for example at Palampet (from memory). For dress and weapons."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "orugallu_truth_1",
+       "text": "<b>What happened about 1262:</b> there was a revolt when Rani Rudrama Devi came to rule, and she was stronger. Inscriptions show it: several lords later called themselves pillars of the kingdom, or punishers of traitors.",
+       "see": "Three lords bow before Rudrama Devi, the first one deeply, the last one only a little.",
+       "who": [
+        "Lords of the kingdom, 30 to 60: moustaches, turbans, shawls, swords (guessed).",
+        "Rani Rudrama Devi, about 50: strong, hair tied up like a king's, short coat, long cloth with a sash, dagger, sword and round shield (after two stones said to show her; age guessed)."
+       ],
+       "far": "a hall",
+       "like": "Riders and soldiers carved on Kakatiya temples, 12th and 13th century, for example at Palampet (from memory). For dress and weapons."
+      },
+      {
+       "picture": "orugallu_truth_2",
+       "text": "The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers.",
+       "see": "A writer of a later time dips his pen, looks at the ceiling and invents two brothers.",
+       "who": [
+        "A writer of the 17th century, about 50, shawl, glasses pushed aside for the lamp."
+       ],
+       "far": "two shadows on the wall",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "orugallu_truth_3",
+       "text": "In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.",
+       "see": "Rudrama Devi lays a sword in the hands of a young man whose feet are still dusty from the field.",
+       "who": [
+        "Rani Rudrama Devi, about 50: strong, hair tied up like a king's, short coat, long cloth with a sash, dagger, sword and round shield (after two stones said to show her; age guessed).",
+        "A soldier from a farmer's family, about 22, short cloth."
+       ],
+       "far": "surprised lords",
+       "like": "Two stones at Bollikunta, Telangana, 13th century, said to show Rudrama Devi, one on a horse (from memory). For her bearing and dress."
+      }
+     ]
+    },
+    {
+     "id": "warangal",
+     "title": "Fifteen Days",
+     "from": "docs/writing/rudrama.json",
+     "story": [
+      {
+       "picture": "warangal_story_1",
+       "text": "King Mahadeva of Devagiri stands before Warangal with his horsemen and his elephants. He is used to winning.",
+       "see": "Mahadeva on his elephant smiles at the wall before him like a man who already has the key.",
+       "who": [
+        "Mahadeva of Devagiri, about 45: moustache, high cap, gold edged cloth (guessed)."
+       ],
+       "far": "riders in long rows",
+       "like": "Battle rows carved at Halebidu, 12th century, Karnataka (from memory). For soldiers of the Deccan, chariots and elephants."
+      },
+      {
+       "picture": "warangal_story_2",
+       "text": "You are Rani Rudrama Devi, and you know every stone here. Your father began the inner wall, and you have made it higher. Outside it you have thrown up a second wall of earth, with a wide ditch full of water. Nobody has tried them yet.",
+       "see": "Rudrama Devi walks along the top of the earth wall and pushes a stone with her foot; it does not move.",
+       "who": [
+        "Rani Rudrama Devi, about 50: strong, hair tied up like a king's, short coat, long cloth with a sash, dagger, sword and round shield (after two stones said to show her; age guessed).",
+        "Soldiers of the Kakatiyas: cloth round the hips, padded coat or bare chest, small headcloth, spear, round shield (carvings of the time)."
+       ],
+       "far": "the wide ditch and an inner wall of stone",
+       "like": "Riders and soldiers carved on Kakatiya temples, 12th and 13th century, for example at Palampet (from memory). For dress and weapons."
+      },
+      {
+       "picture": "warangal_story_3",
+       "text": "Mahadeva cannot stay for ever, because his men must eat. Hold for fifteen days. Then open the gates and see how fast he can ride.",
+       "see": "Rudrama Devi draws the fifteenth line on a doorpost with a piece of chalk, and a soldier takes hold of the bolt.",
+       "who": [
+        "Rani Rudrama Devi, about 50: strong, hair tied up like a king's, short coat, long cloth with a sash, dagger, sword and round shield (after two stones said to show her; age guessed).",
+        "Soldiers of the Kakatiyas: cloth round the hips, padded coat or bare chest, small headcloth, spear, round shield (carvings of the time)."
+       ],
+       "far": "the gate from inside",
+       "like": "Two stones at Bollikunta, Telangana, 13th century, said to show Rudrama Devi, one on a horse (from memory). For her bearing and dress."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "warangal_truth_1",
+       "text": "<b>What happened at Warangal:</b> Rani Rudrama Devi beat Mahadeva’s attack back. Inscriptions speak for it, one of them at Bidar, and it seems that she took some of his land as well.",
+       "see": "Mahadeva's men carry their tents away, and one of them has only one shoe.",
+       "who": [
+        "Soldiers of Devagiri: padded coats, turbans."
+       ],
+       "far": "the wall",
+       "like": "Battle rows carved at Halebidu, 12th century, Karnataka (from memory). For soldiers of the Deccan, chariots and elephants."
+      },
+      {
+       "picture": "warangal_truth_2",
+       "text": "The fifteen days, a chase to Devagiri and ten million pieces of gold stand only in the book of the 17th century. It also counts four hundred thousand dead enemies, which cannot be true.",
+       "see": "A market singer throws ten pebbles in the air for ten million pieces of gold, and the children catch them.",
+       "who": [
+        "A singer, about 40, small drum",
+        "Children of a market."
+       ],
+       "far": "a market",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "warangal_truth_3",
+       "text": "Mahadeva’s own writers tell that he won, and that he let her go because he did not like to kill a woman. Both sides wanted the last word. The two walls and the ditch can still be seen.",
+       "see": "Two poets, back to back, each read their own story to their own king.",
+       "who": [
+        "Two court poets with palm leaves",
+        "Rani Rudrama Devi, about 50: strong, hair tied up like a king's, short coat, long cloth with a sash, dagger, sword and round shield (after two stones said to show her; age guessed).",
+        "Mahadeva of Devagiri, about 45: moustache, high cap, gold edged cloth (guessed)."
+       ],
+       "far": "the two walls and the ditch",
+       "like": "Riders and soldiers carved on Kakatiya temples, 12th and 13th century, for example at Palampet (from memory). For dress and weapons."
+      }
+     ]
+    },
+    {
+     "id": "chandupatla",
+     "title": "The Old Queen",
+     "from": "docs/writing/rudrama.json",
+     "story": [
+      {
+       "picture": "chandupatla_story_1",
+       "text": "The lord Ambadeva once called himself a pillar of your kingdom. Now he rules the south as if there were no queen, and every army that you sent has come back smaller.",
+       "see": "Ambadeva pulls his horse round on a hill and looks over the land as if it were his.",
+       "who": [
+        "Ambadeva, about 45: hard face, black moustache, padded coat, turban, spear (guessed)."
+       ],
+       "far": "smoke of a camp",
+       "like": "Battle rows carved at Halebidu, 12th century, Karnataka (from memory). For soldiers of the Deccan, chariots and elephants."
+      },
+      {
+       "picture": "chandupatla_story_2",
+       "text": "You are Rani Rudrama Devi. You are old, and nobody would have blamed you for staying at home. Your general Mallikarjuna has asked you to. But the soldiers march differently when they see you.",
+       "see": "Mallikarjuna holds the bridle of the queen's horse and shakes his head; Rudrama Devi gently takes his hand away.",
+       "who": [
+        "Mallikarjuna, the general, about 60: strong, grey moustache, padded coat, sword (guessed).",
+        "Rani Rudrama Devi, about 80: white hair, shawl, the same sword, very straight in the saddle (age after one historian; look guessed)."
+       ],
+       "far": "a camp in the morning",
+       "like": "Two stones at Bollikunta, Telangana, 13th century, said to show Rudrama Devi, one on a horse (from memory). For her bearing and dress."
+      },
+      {
+       "picture": "chandupatla_story_3",
+       "text": "So you are here, in the camp near Chandupatla. Your grandson Prataparudra is safe in Warangal. Everything you do today, you do for him.",
+       "see": "The queen rides slowly past her soldiers, and they all stand up straighter.",
+       "who": [
+        "Rani Rudrama Devi, about 80: white hair, shawl, the same sword, very straight in the saddle (age after one historian; look guessed).",
+        "Soldiers of the Kakatiyas: cloth round the hips, padded coat or bare chest, small headcloth, spear, round shield (carvings of the time)."
+       ],
+       "far": "a village",
+       "like": "Two stones at Bollikunta, Telangana, 13th century, said to show Rudrama Devi, one on a horse (from memory). For her bearing and dress."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "chandupatla_truth_1",
+       "text": "<b>What happened at Chandupatla:</b> a stone in this village, dated 27 November 1289, says that Rani Rudrama Devi and her general Mallikarjuna are dead. A soldier gave land in their memory.",
+       "see": "A soldier sets up a small stone at the edge of a field and holds his headcloth in his hands.",
+       "who": [
+        "An old soldier, about 55, scar on the cheek (the gift of land is told on the stone; look guessed)."
+       ],
+       "far": "the village Chandupatla",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "chandupatla_truth_2",
+       "text": "How they died it does not say. Historians think that Ambadeva’s men killed them.",
+       "see": "An empty saddle, sword and shawl laid across it, is carried through the camp by four silent men.",
+       "who": [
+        "Four officers of the queen, 30 to 50, heads bare (guessed)."
+       ],
+       "far": "standing soldiers",
+       "like": "Riders and soldiers carved on Kakatiya temples, 12th and 13th century, for example at Palampet (from memory). For dress and weapons."
+      },
+      {
+       "picture": "chandupatla_truth_3",
+       "text": "His own inscription boasts of beating Mallikarjuna and is silent about her. One historian believes that he was ashamed.",
+       "see": "Ambadeva listens as his scribe reads, and with a look at the ground he lifts his hand: leave that out.",
+       "who": [
+        "Ambadeva, about 45: hard face, black moustache, padded coat, turban, spear (guessed).",
+        "A scribe, about 40."
+       ],
+       "far": "a stone, half finished",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "chandupatla_truth_4",
+       "text": "She may have been about eighty and probably did not fight herself. Ambadeva had his reasons too: he had built a state of his own and did not mean to give it back. Prataparudra became king.",
+       "see": "Prataparudra stands before the empty throne and holds his grandmother's sword.",
+       "who": [
+        "Prataparudra, her grandson, about 18: slim, first moustache (guessed)."
+       ],
+       "far": "a hall in Warangal",
+       "like": "Riders and soldiers carved on Kakatiya temples, 12th and 13th century, for example at Palampet (from memory). For dress and weapons."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hammir",
+   "legend": "Hammir Dev Chauhan",
+   "chapters": [
+    {
+     "id": "ranthambore",
+     "title": "The First Siege",
+     "from": "docs/writing/hammir.json",
+     "story": [
+      {
+       "picture": "ranthambore_story_1",
+       "text": "You are <b>Hammir Dev Chauhan</b>, king of Ranthambore. Your fort stands on a rock, and tigers live in the hills around it.",
+       "see": "Hammir Dev Chauhan stands on the edge of his wall, and far below a tiger crosses the path.",
+       "who": [
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known)."
+       ],
+       "far": "ridge behind ridge",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For the real rock and its wall; the soldiers are of a later time."
+      },
+      {
+       "picture": "ranthambore_story_2",
+       "text": "Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain. Now he wants the rock too, and he has ordered machines that throw great stones.",
+       "see": "Jalaluddin measures the great rock with his eyes while carpenters behind him tie the frame of a stone thrower.",
+       "who": [
+        "Sultan Jalaluddin, about 70: white beard, plain long coat, small wound turban (guessed).",
+        "Carpenters of the army, sleeves tied up."
+       ],
+       "far": "the rock of Ranthambore",
+       "like": "\"Sultan Alauddin attacks Ranthambhor\", ink on paper, family of Nainsukh, about 1800 to 1825. Museum of Fine Arts, Boston (catalogue). Already a drawing in ink; painted 500 years later in dress of the painters' own time."
+      },
+      {
+       "picture": "ranthambore_story_3",
+       "text": "The path is steep, and the machines are heavy. From the wall you can only wait for them. Outside the gate you can burn them. He is an old man, and he counts his dead.",
+       "see": "By night Hammir Dev's men run downhill with torches in their hands towards the machines.",
+       "who": [
+        "Rajput soldiers: cloth round the legs, padded coats, hair tied up or small turbans, swords, round shields (carvings of western India).",
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known)."
+       ],
+       "far": "the frames of two machines",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For the real rock and its wall; the soldiers are of a later time."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "ranthambore_truth_1",
+       "text": "<b>What happened in 1291:</b> Jalaluddin beat Hammir Dev Chauhan’s men, and Gurdan Saini was killed. In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it.",
+       "see": "Jalaluddin lifts his hand to a carved flower on a pillar and does not touch it; a young poet watches him.",
+       "who": [
+        "Sultan Jalaluddin, about 70: white beard, plain long coat, small wound turban (guessed).",
+        "Amir Khusrau, the Sultan's poet, about 48: short beard, long coat, pen (later pictures; look guessed). Here: about 38"
+       ],
+       "far": "an empty palace room at Jhain",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      },
+      {
+       "picture": "ranthambore_truth_2",
+       "text": "Then he looked at Ranthambore and gave up. Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers. A sally with torches is our invention. The king soon had Jhain back.",
+       "see": "The old Sultan sits on his horse before the rock, shakes his head and turns the horse round.",
+       "who": [
+        "Sultan Jalaluddin, about 70: white beard, plain long coat, small wound turban (guessed).",
+        "Soldiers of Delhi: long coats to the calf, helmets with a cloth, bows, sabres (Persian pictures of about 1314)."
+       ],
+       "far": "the wall, very high",
+       "like": "\"Sultan Alauddin attacks Ranthambhor\", ink on paper, family of Nainsukh, about 1800 to 1825. Museum of Fine Arts, Boston (catalogue). Already a drawing in ink; painted 500 years later in dress of the painters' own time."
+      },
+      {
+       "picture": "ranthambore_truth_3",
+       "text": "In 1296 the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne. Alauddin was a far harder enemy.",
+       "see": "Alauddin walks behind his uncle and smiles while the old man is not looking.",
+       "who": [
+        "Alauddin, about 35: dark beard, thick quilted coat, small wound turban (guessed).",
+        "Sultan Jalaluddin, about 70: white beard, plain long coat, small wound turban (guessed)."
+       ],
+       "far": "a boat at a river bank",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      }
+     ]
+    },
+    {
+     "id": "hinduvat",
+     "title": "The Guests",
+     "from": "docs/writing/hammir.json",
+     "story": [
+      {
+       "picture": "hinduvat_story_1",
+       "text": "You are <b>Hammir Dev Chauhan</b>. Muhammad Shah and his brother have come to you with their men. They are Mongols and Muslims, and they rose against the generals of Delhi. Ulugh Khan, the Sultan’s brother, asks you as a friendly king to kill them.",
+       "see": "Hammir Dev stands in his gate with a torch, and Muhammad Shah bows with his hand on his heart.",
+       "who": [
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known).",
+        "Muhammad Shah, the Mongol guest, about 35: long coat closed at the side, felt hat with a fur edge, bow case (Persian pictures of about 1314; face guessed).",
+        "His brother and their men: the same coats and hats, tired (guessed)."
+       ],
+       "far": "a steep path with tired riders",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      },
+      {
+       "picture": "hinduvat_story_2",
+       "text": "Your ministers think that the kingdom is worth more than a few strangers. You have said that they are your guests. So now there is war.",
+       "see": "A minister lays two fingers on a letter; the king pushes it slowly back to him.",
+       "who": [
+        "Ministers and officers of the king, 40 to 60: white coats, shawls, small turbans (guessed).",
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known)."
+       ],
+       "far": "a hall with pillars",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      },
+      {
+       "picture": "hinduvat_story_3",
+       "text": "Hold the pass of Hinduvat with them. Your general Bhimasimha left the height to fight below, and he is dead.",
+       "see": "Hammir Dev and Muhammad Shah stand side by side on the height, and below them an empty saddle is led home.",
+       "who": [
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known).",
+        "Muhammad Shah, the Mongol guest, about 35: long coat closed at the side, felt hat with a fur edge, bow case (Persian pictures of about 1314; face guessed)."
+       ],
+       "far": "the pass of Hinduvat",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For the real rock and its wall; the soldiers are of a later time."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "hinduvat_truth_1",
+       "text": "<b>What happened about 1300:</b> Hammir Dev Chauhan’s generals and the Mongols won. According to a poem in his honour, written about a century later, they fell on Ulugh Khan’s camp from eight sides and took much of his gear. Barani, the historian of Delhi, does not tell of this defeat.",
+       "see": "From all sides men with torches run down to a sleeping camp, and Muhammad Shah points with his bow.",
+       "who": [
+        "Muhammad Shah, the Mongol guest, about 35: long coat closed at the side, felt hat with a fur edge, bow case (Persian pictures of about 1314; face guessed).",
+        "Rajput soldiers: cloth round the legs, padded coats, hair tied up or small turbans, swords, round shields (carvings of western India)."
+       ],
+       "far": "rows of tents",
+       "like": "\"Sultan Alauddin attacks Ranthambhor\", ink on paper, family of Nainsukh, about 1800 to 1825. Museum of Fine Arts, Boston (catalogue). Already a drawing in ink; painted 500 years later in dress of the painters' own time."
+      },
+      {
+       "picture": "hinduvat_truth_2",
+       "text": "The poem says with pride that captured women were made to sell buttermilk in the villages. The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes.",
+       "see": "A farmer turns his empty bag inside out before a tax officer.",
+       "who": [
+        "Farmers below the fort: short cloths, women with a cloth over the hair (guessed).",
+        "Ministers and officers of the king, 40 to 60: white coats, shawls, small turbans (guessed). Here: only one, a tax officer with palm leaves"
+       ],
+       "far": "riders coming home with a drum",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "hinduvat_truth_3",
+       "text": "Were the guests the reason for the war? The poem says so. Others say that Delhi wanted the fort anyway.",
+       "see": "Two men on a bench tell the same story and shake their heads at each other; a third looks up at the rock.",
+       "who": [
+        "Farmers below the fort: short cloths, women with a cloth over the hair (guessed)."
+       ],
+       "far": "the rock of Ranthambore",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "stone",
+     "title": "The Stone",
+     "from": "docs/writing/hammir.json",
+     "story": [
+      {
+       "picture": "stone_story_1",
+       "text": "You are <b>Hammir Dev Chauhan</b>. Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan.",
+       "see": "Ulugh Khan and Nusrat Khan ride towards each other from two camps, and Hammir Dev looks down on both.",
+       "who": [
+        "Ulugh Khan, about 35: dark beard, long coat over mail, helmet with a cloth (guessed).",
+        "Nusrat Khan, about 45: short beard, helmet with a cloth, coat with iron plates, riding whip (guessed).",
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known)."
+       ],
+       "far": "tents along the gorge",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For the real rock and its wall; the soldiers are of a later time."
+      },
+      {
+       "picture": "stone_story_2",
+       "text": "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests. You offered him as many sword cuts as he wanted gold coins.",
+       "see": "The messenger of Delhi, pale and very straight, holds his letter, and Hammir Dev has risen from his seat.",
+       "who": [
+        "The messenger, about 50, fine long coat, white turban (guessed)",
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known)."
+       ],
+       "far": "a guard holds the door open",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      },
+      {
+       "picture": "stone_story_3",
+       "text": "Now look down. Nusrat Khan rides along the gorge to see how the work goes on. He is not a man who sends others, and he comes too close.",
+       "see": "Nusrat Khan rides along the gorge and points with his whip; high above, one man on the wall lifts his hand.",
+       "who": [
+        "Nusrat Khan, about 45: short beard, helmet with a cloth, coat with iron plates, riding whip (guessed).",
+        "Rajput soldiers: cloth round the legs, padded coats, hair tied up or small turbans, swords, round shields (carvings of western India)."
+       ],
+       "far": "the foot of the cliff",
+       "like": "\"Sultan Alauddin attacks Ranthambhor\", ink on paper, family of Nainsukh, about 1800 to 1825. Museum of Fine Arts, Boston (catalogue). Already a drawing in ink; painted 500 years later in dress of the painters' own time."
+      },
+      {
+       "picture": "stone_story_4",
+       "text": "Your stone throwers need a long time to load. Aim well.",
+       "see": "Four men pull the ropes of a stone thrower, and a fifth looks along his thumb.",
+       "who": [
+        "The crew of the machine: bare chests, headcloths, bare feet (guessed)."
+       ],
+       "far": "the edge of the wall",
+       "like": "\"Sultan Alauddin attacks Ranthambhor\", ink on paper, family of Nainsukh, about 1800 to 1825. Museum of Fine Arts, Boston (catalogue). Already a drawing in ink; painted 500 years later in dress of the painters' own time."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "stone_truth_1",
+       "text": "<b>What happened at Ranthambore:</b> Nusrat Khan came near the fort to direct the building of a mound, says Barani. A stone struck him, and he died two or three days later. That he rode the same round every day is our invention.",
+       "see": "Nusrat Khan's grey horse stands with an empty saddle, and an officer holds it and looks up at the wall.",
+       "who": [
+        "Soldiers of Delhi: long coats to the calf, helmets with a cloth, bows, sabres (Persian pictures of about 1314)."
+       ],
+       "far": "a half built mound",
+       "like": "\"Sultan Alauddin attacks Ranthambhor\", ink on paper, family of Nainsukh, about 1800 to 1825. Museum of Fine Arts, Boston (catalogue). Already a drawing in ink; painted 500 years later in dress of the painters' own time."
+      },
+      {
+       "picture": "stone_truth_2",
+       "text": "According to later writers, Hammir Dev Chauhan then came out and drove Ulugh Khan back to Jhain. One of them gives him 200,000 men, which cannot be true. Amir Khusrau, the Sultan’s poet, speaks of about 10,000 horsemen.",
+       "see": "Amir Khusrau counts riders and writes; beside him another man writes down twenty times as many and nods.",
+       "who": [
+        "Amir Khusrau, the Sultan's poet, about 48: short beard, long coat, pen (later pictures; look guessed).",
+        "A later historian, about 60."
+       ],
+       "far": "riders in dust",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "stone_truth_3",
+       "text": "The success did not save the king, for now Alauddin came himself. A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back. He still stayed.",
+       "see": "Alauddin gets down from his horse before the rock, tired from the road, and has his tent put up.",
+       "who": [
+        "Alauddin, about 35: dark beard, thick quilted coat, small wound turban (guessed).",
+        "Soldiers of Delhi: long coats to the calf, helmets with a cloth, bows, sabres (Persian pictures of about 1314)."
+       ],
+       "far": "the wall",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      }
+     ]
+    },
+    {
+     "id": "lastgate",
+     "title": "The Last Gate",
+     "from": "docs/writing/hammir.json",
+     "story": [
+      {
+       "picture": "lastgate_story_1",
+       "text": "You are <b>Hammir Dev Chauhan</b>. The Sultan himself has come. His tents stand on the hill of Ran, and only a gorge lies between him and your wall.",
+       "see": "Alauddin stands before his tent on the hill and looks across a gorge into the eyes of Hammir Dev on his wall.",
+       "who": [
+        "Alauddin, about 35: dark beard, thick quilted coat, small wound turban (guessed).",
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known)."
+       ],
+       "far": "the gorge between them",
+       "like": "\"Sultan Alauddin attacks Ranthambhor\", ink on paper, family of Nainsukh, about 1800 to 1825. Museum of Fine Arts, Boston (catalogue). Already a drawing in ink; painted 500 years later in dress of the painters' own time."
+      },
+      {
+       "picture": "lastgate_story_2",
+       "text": "His men are filling it with bags of sand, one upon another. You have burnt the ramp, and they have begun again.",
+       "see": "A long row of men carries sandbags down into the gorge, and the first of them starts again where all is burnt.",
+       "who": [
+        "Soldiers of Delhi: long coats to the calf, helmets with a cloth, bows, sabres (Persian pictures of about 1314)."
+       ],
+       "far": "the wall opposite",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For the real rock and its wall; the soldiers are of a later time."
+      },
+      {
+       "picture": "lastgate_story_3",
+       "text": "Inside, little grain is left. Two of your generals talk too kindly of the Sultan’s camp.",
+       "see": "Hammir Dev holds a lamp into an empty grain room, and behind him two generals look at each other.",
+       "who": [
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known).",
+        "Ministers and officers of the king, 40 to 60: white coats, shawls, small turbans (guessed). Here: two generals, 45 and 50"
+       ],
+       "far": "one empty sack",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "lastgate_story_4",
+       "text": "You have offered to bring your guests to a safe place. Muhammad Shah has refused. He eats what you eat. Hold until the great rains come.",
+       "see": "Muhammad Shah breaks his flat bread in two and gives the king the larger half.",
+       "who": [
+        "Muhammad Shah, the Mongol guest, about 35: long coat closed at the side, felt hat with a fur edge, bow case (Persian pictures of about 1314; face guessed).",
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known)."
+       ],
+       "far": "a dark courtyard",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "lastgate_truth_1",
+       "text": "<b>What happened in July 1301:</b> Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold.",
+       "see": "A merchant lays one grain of rice on a scale, and on the other side lie two grains of gold.",
+       "who": [
+        "A merchant in the fort, about 60, thin (told by Amir Khusrau; look guessed)."
+       ],
+       "far": "an empty street",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "lastgate_truth_2",
+       "text": "The women of the fort chose death by fire. Hammir Dev Chauhan led his last few men out and died; so did his brother Virama.",
+       "see": "In the last night Hammir Dev ties the sword belt of Muhammad Shah, and Virama strings his bow.",
+       "who": [
+        "Hammir Dev Chauhan, 30 to 40: strong, moustache, white garment, shawl over one shoulder, ring in the ear, sword (guessed; no likeness from his time is known).",
+        "Muhammad Shah, the Mongol guest, about 35: long coat closed at the side, felt hat with a fur edge, bow case (Persian pictures of about 1314; face guessed).",
+        "Virama, the king's brother, about 30: like Hammir Dev without the shawl, bow (guessed)."
+       ],
+       "far": "a gate in the grey light",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      },
+      {
+       "picture": "lastgate_truth_3",
+       "text": "Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make the king’s son king. He was put to death, but buried with honour.",
+       "see": "Muhammad Shah, a clean cloth round his shoulder, sits upright before Alauddin and looks at him without fear.",
+       "who": [
+        "Muhammad Shah, the Mongol guest, about 35: long coat closed at the side, felt hat with a fur edge, bow case (Persian pictures of about 1314; face guessed). Here: without weapons",
+        "Alauddin, about 35: dark beard, thick quilted coat, small wound turban (guessed)."
+       ],
+       "far": "the lamp of a tent",
+       "like": "Pictures of the ballad Hamir Hath, painter Sajnu, about 1810, for example \"Paying homage to Sultan Alauddin Khalji\". Asian Art Museum, San Francisco (catalogue). Painted 500 years later."
+      },
+      {
+       "picture": "lastgate_truth_4",
+       "text": "The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed.",
+       "see": "Rain falls on the open gate, and Alauddin stands under it alone with his hand held out to the drops.",
+       "who": [
+        "Alauddin, about 35: dark beard, thick quilted coat, small wound turban (guessed)."
+       ],
+       "far": "the rock in clouds",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For the real rock and its wall; the soldiers are of a later time."
+      }
+     ]
+    }
+   ]
   }
  ]
 }
