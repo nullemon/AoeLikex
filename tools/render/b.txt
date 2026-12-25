@@ -610,9 +610,10 @@ mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/su
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:2
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:128-131/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/busts12 && python3 tools/blender/busts.py render-out/busts12 surjanhada > render-out/busts12/surjanhada.log 2>&1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:4
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:2
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:6
