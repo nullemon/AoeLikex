@@ -148,3 +148,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440
 W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings helmet
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pratap:0:test
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pulakeshin:0:test
+mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft muizz:0:test
