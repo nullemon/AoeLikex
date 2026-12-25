@@ -37,7 +37,7 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 export const pratapgad = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
   land: javli.with({ sights: [['well', 14.5, 58.5], ['haystack', 5.5, 52.5], ['haystack', 22.5, 53.4], ['cart', 19.5, 58.6], ['neem_1', 27.5, 54.5], ['mango_2', 3.4, 60.4], ['peepal_2', 13.5, 52.6], ['tuft1', 24.5, 57.5], ['tuft2', 7.5, 60.5], ['flowerA', 26.4, 57.4], ['tuft1', 17.4, 53.4], ['shrub', 29.2, 52.3], ['tuft2', 2.4, 56.4]], woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
-  story: 'You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for one gun from the fort. Place them well, then give the sign.',
+  story: 'You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for the signal gun of the fort. Place them well, then give the sign.',
   hint: 'Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
 
   setup(g) {
@@ -66,7 +66,7 @@ export const pratapgad = {
       for (const u of us) if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; }
       for (const u of foes) if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; }
       const near = us.filter((u) => foes.some((v) => far(u, v) < (v.watch ? 4 : 3.2)));
-      T.seen = Math.max(0, T.seen + (near.length ? dt : -dt)); if (near.length && !T.warned) { T.warned = 1; say(g, 'Too close! A sentry is looking this way. Back into the trees!', true); ping(g, near[0]); }
+      T.seen = Math.max(0, T.seen + (near.length ? dt : -dt)); if (near.length && !T.warned) { T.warned = 1; say(g, 'Too close! A guard is looking this way. Back into the trees!', true); ping(g, near[0]); }
       const hurt = g.ents.some((u) => u.kind === 'unit' && u.lastHit);
       if (T.seen > 4 || hurt || g.time > SECRET) {
         T.gun = g.time; T.woke = g.time + (hurt || T.seen > 4 ? 6 : 1); T.plain = 1;
@@ -78,7 +78,7 @@ export const pratapgad = {
     const asleep = T.gun && g.time < T.woke;
     if (asleep) for (const u of foes) if (u.quarter < 4 && (u.type === 'elephant' || g.time < T.gun + 5 + ((u.id * 37) % 100) / 100 * (T.woke - T.gun - 5))) { u.path = null; u.order = { t: 'wait', left: 1.6 }; } // one after the other finds his weapon; the elephants stand chained until the end, for one blow of theirs hits everybody close by
     if (T.gun && !T.reserve && g.time > T.gun + RESERVE) {
-      T.reserve = g.time; for (const [type, n] of Object.entries(QUARTERS[5].men)) for (const u of put(g, type, 1, AWAY.x, AWAY.y, Math.round(n * COMING[g.difficulty]), 4)) { u.quarter = 5; T.quarters[5].n++; } ping(g, AWAY); say(g, 'More enemies come down the road from Wai! They want Shivaji Maharaj. Take him back to the fort and protect him.', true);
+      T.reserve = g.time; for (const [type, n] of Object.entries(QUARTERS[5].men)) for (const u of put(g, type, 1, AWAY.x, AWAY.y, Math.round(n * COMING[g.difficulty]), 4)) { u.quarter = 5; T.quarters[5].n++; } ping(g, AWAY); say(g, 'More enemies come down the road from Wai! They want the Maharaj. Take him back to the fort and protect him.', true);
     }
     if (T.gun && !asleep && !T.up) { T.up = 1; if (T.quarters.some((q) => !q.broken)) say(g, 'The surprise is over. The rest of them stand ready under Fazl Khan.', true); }
     T.quarters.forEach((q, k) => {
@@ -116,10 +116,10 @@ export const pratapgad = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [];
-    if (!T.gun) { out.push('Place your five bands round the camp, then fire the gun', { text: `The news will come down by itself in ${clock(SECRET - g.time)}`, bar: g.time / SECRET, bad: true }); if (T.seen > 0.5) out.push({ text: 'A sentry is looking this way', bar: Math.min(1, T.seen / 4), bad: true }); }
+    if (!T.gun) { out.push('Place your five bands round the camp, then fire the gun', { text: `The news will come down by itself in ${clock(SECRET - g.time)}`, bar: g.time / SECRET, bad: true }); if (T.seen > 0.5) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / 4), bad: true }); }
     else {
       out.push(`Beat the four parts of the camp: ${T.quarters.slice(0, 4).filter((q) => q.broken).length} of 4`);
-      if (!T.quarters[4].broken) out.push('Afzal Khan’s escort climbs towards Shivaji Maharaj'); if (T.reserve ? !T.quarters[5].broken : true) out.push(T.reserve ? 'Drive off the reserve from Wai' : { text: `The reserve from Wai is on the road: ${clock(T.gun + RESERVE - g.time)}`, bar: (g.time - T.gun) / RESERVE, bad: true });
+      if (!T.quarters[4].broken) out.push('Afzal Khan’s escort climbs towards the Maharaj'); if (T.reserve ? !T.quarters[5].broken : true) out.push(T.reserve ? 'Drive off the reserve from Wai' : { text: `The reserve from Wai is on the road: ${clock(T.gun + RESERVE - g.time)}`, bar: (g.time - T.gun) / RESERVE, bad: true });
       if (g.time < T.woke) out.push({ text: `Surprise: ${clock(T.woke - g.time)}`, bar: (T.woke - g.time) / (SLEEP[g.difficulty] || 60) }); else if (T.quarters.slice(0, 4).some((q) => !q.broken)) out.push('Attack each part of the camp from two sides: it gives up sooner');
       if (T.spared) out.push(`Gave up and were let go: ${T.spared}`);
     }

@@ -221,6 +221,15 @@ def tree():
         for p in move:
             m_ = p.v.mean(0); k = min(range(len(cs)), key=lambda k: np.linalg.norm(cs[k][0] - m_, axis=1).min()); p.at = own[k]; V_ = cs[k][0]; e_ = V_[V_[:, 2] > V_[:, 2].max() - .06].mean(0) - own[k][0]
             f_ = math.degrees(math.atan2(e_ @ own[k][1], e_[2])); p.ring = m_[2] < V_[:, 2].max() - .12 and np.ptp(p.v[:, 2]) < .12; p.more = (90 - f_ + math.degrees(math.asin(min(1, (h - .14) / np.linalg.norm(e_)))), 90 - f_)      # the leaning trunk comes to rest with its top on the ground; lopped, it lies flat
+    if WHAT == 'coconut_1':      # its bent trunk would sink into the ground: it comes to rest where it touches
+        V_ = np.concatenate([p.v for p in move if id(p) in core_ and len(p.v)]) - hinge
+        def flat_(drop, far):
+            x, z = V_ @ d, V_[:, 2]; k = (z > .25) & (z < far)
+            for g_ in np.arange(112, 55, -.5):
+                if (z * np.cos(np.radians(g_)) - x * np.sin(np.radians(g_)) + hinge[2] - drop)[k].min() > .02: return g_
+            return 60.
+        both = (flat_(0, 99), flat_(max(0, h - rad * .95), LONG_[0] + .1)); print('rest', both)
+        for p in move: p.more = both
     def pose(p, deg, fast=0., squash=0., lie=0., wilt=0., thin=None):
         """Tip over the hinge. fast: how far the crown trails behind; squash: the crown giving way on the ground; lie: slid off the stump."""
         hinge, d, s_, rad = p.at; deg = deg if not p.more or deg < 90 else p.more[1 if lie else 0]; v = p.v - hinge; L = np.linalg.norm(v, axis=1); th = np.radians(deg - fast * (L / top) ** 1.5 * (1 if p.leaf or p.thick < .03 else .25)); x, z, y = v @ d, v[:, 2], v @ s_

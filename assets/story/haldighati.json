@@ -1,8 +1,72 @@
 {
-  "pages": [
-    { "picture": "haldighati_1", "text": "Four times the emperor Akbar sent envoys to Mewar. Four times Maharana Pratap refused to stand before his throne. On the eighteenth of June 1576, three hours after sunrise, he waited at the pass of Haldighati. The rock there, when you crush it, is as yellow as turmeric. With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur. On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor." },
-    { "picture": "haldighati_2", "text": "The first charge broke both wings of the larger army. Elephant pushed against elephant, and there were Rajputs on both sides. Then kettledrums were heard from behind. The rear guard was coming up, and a rumour ran ahead of it: the emperor himself has arrived! It was not true. But men who had been running turned round, and now the riders of Mewar were few, and tired." },
-    { "picture": "haldighati_3", "text": "The Maharana was wounded, and everybody looked for the man with the signs of a king. Mewar tells that a chief of the Jhala clan took them upon himself, that the enemy followed him, and that he died there. Maharana Pratap came away through the hills. Later poems say that his horse Chetak, though badly hurt, carried him to safety. No one who wrote at the time tells us the name of the horse." },
-    { "picture": "haldighati_4", "text": "The field belonged to Man Singh, and little else. He did not hunt the Maharana, and Akbar kept him from court for a time. A writer who fought on the emperor's side counted about five hundred dead. Others give other numbers. Ramshah Tomar was among them with his sons, and, it is said, the Jhala chief and Hakim Khan Sur. At Khamnor two stone pavilions still remember Ramshah's house. But Maharana Pratap lived, and Mewar had not bowed." }
-  ]
+ "pages": [
+  {
+   "voice": "haldighati_1",
+   "text": "Four times the emperor Akbar sent envoys to Mewar. Four times Maharana Pratap refused to stand before his throne. On the eighteenth of June 1576, three hours after sunrise, he waited at the pass of Haldighati. The rock there, when you crush it, is as yellow as turmeric. With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur. On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor.",
+   "parts": [
+    {
+     "picture": "haldighati_story_1",
+     "text": "Four times the emperor Akbar sent envoys to Mewar. Four times Maharana Pratap refused to stand before his throne."
+    },
+    {
+     "picture": "haldighati_story_4",
+     "text": "On the eighteenth of June 1576, three hours after sunrise, he waited at the pass of Haldighati. The rock there, when you crush it, is as yellow as turmeric."
+    },
+    {
+     "picture": "haldighati_story_3",
+     "text": "With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur."
+    },
+    {
+     "picture": "haldighati_story_2",
+     "text": "On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor."
+    }
+   ]
+  },
+  {
+   "voice": "haldighati_2",
+   "text": "The first charge broke both wings of the larger army. Elephant pushed against elephant, and there were Rajputs on both sides. Then kettledrums were heard from behind. The rear guard was coming up, and a rumour ran ahead of it: the emperor himself has arrived! It was not true. But men who had been running turned round, and now the riders of Mewar were few, and tired.",
+   "parts": [
+    {
+     "picture": "haldighati_amber_truth_1",
+     "text": "The first charge broke both wings of the larger army. Elephant pushed against elephant, and there were Rajputs on both sides."
+    },
+    {
+     "picture": "haldighati_truth_1",
+     "text": "Then kettledrums were heard from behind. The rear guard was coming up, and a rumour ran ahead of it: the emperor himself has arrived! It was not true. But men who had been running turned round, and now the riders of Mewar were few, and tired."
+    }
+   ]
+  },
+  {
+   "voice": "haldighati_3",
+   "text": "The Maharana was wounded, and everybody looked for the man with the signs of a king. Mewar tells that a chief of the Jhala clan took them upon himself, that the enemy followed him, and that he died there. Maharana Pratap came away through the hills. Later poems say that his horse Chetak, though badly hurt, carried him to safety. No one who wrote at the time tells us the name of the horse.",
+   "parts": [
+    {
+     "picture": "haldighati_truth_2",
+     "text": "The Maharana was wounded, and everybody looked for the man with the signs of a king. Mewar tells that a chief of the Jhala clan took them upon himself, that the enemy followed him, and that he died there."
+    },
+    {
+     "picture": "haldighati_truth_5",
+     "text": "Maharana Pratap came away through the hills. Later poems say that his horse Chetak, though badly hurt, carried him to safety. No one who wrote at the time tells us the name of the horse."
+    }
+   ]
+  },
+  {
+   "voice": "haldighati_4",
+   "text": "The field belonged to Man Singh, and little else. He did not hunt the Maharana, and Akbar kept him from court for a time. A writer who fought on the emperor's side counted about five hundred dead. Others give other numbers. Ramshah Tomar was among them with his sons, and, it is said, the Jhala chief and Hakim Khan Sur. At Khamnor two stone pavilions still remember Ramshah's house. But Maharana Pratap lived, and Mewar had not bowed.",
+   "parts": [
+    {
+     "picture": "haldighati_truth_4",
+     "text": "The field belonged to Man Singh, and little else. He did not hunt the Maharana, and Akbar kept him from court for a time."
+    },
+    {
+     "picture": "haldighati_truth_3",
+     "text": "A writer who fought on the emperor's side counted about five hundred dead. Others give other numbers. Ramshah Tomar was among them with his sons, and, it is said, the Jhala chief and Hakim Khan Sur. At Khamnor two stone pavilions still remember Ramshah's house."
+    },
+    {
+     "picture": "haldighati_story_4",
+     "text": "But Maharana Pratap lived, and Mewar had not bowed."
+    }
+   ]
+  }
+ ]
 }
