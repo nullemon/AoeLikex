@@ -271,3 +271,4 @@ mkdir -p render-out/surjanhada && python3 tools/blender/footheroes.py render-out
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:1
