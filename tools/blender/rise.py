@@ -315,6 +315,15 @@ def leads(u, L, h, c):
     d = min(u, L - u); return h + c * (3 if d < .17 else 2 if d < .33 else 1 if d < .50 else 0) + c * round(.9 * math.sin(u * 4.1 + L * 7 + h * 3))
 
 
+def join(P):
+    """Stretches laid without a gap, from the bricks of one course."""
+    out = []
+    for p, q in sorted(P):
+        if out and p < out[-1][1] + .01: out[-1] = (out[-1][0], q)
+        else: out.append((p, q))
+    return out
+
+
 def courses(B, lo, hi, z0, h, cap, dark, cols, bl, bh, t=.11, faces='SENW', rnd_=False):
     """Walls round the box lo-hi from z0, about h high and never above cap, open where the finished house has a door or window."""
     x0, y0, x1, y1 = lo[0], lo[1], hi[0], hi[1]; n = max(1, round((cap - z0) / bh)); bh = (cap - z0) / n
@@ -328,10 +337,12 @@ def courses(B, lo, hi, z0, h, cap, dark, cols, bl, bh, t=.11, faces='SENW', rnd_
         return
     for s in faces:
         a = {'S': (x0, y0 + t / 2, x1, y0 + t / 2), 'E': (x1 - t / 2, y0 + t, x1 - t / 2, y1 - t), 'N': (x1, y1 - t / 2, x0, y1 - t / 2), 'W': (x0 + t / 2, y1 - t, x0 + t / 2, y0 + t)}[s]; L = math.hypot(a[2] - a[0], a[3] - a[1]); m = max(1, round(L / bl)); w = L / m; an = math.degrees(math.atan2(a[3] - a[1], a[2] - a[0])); up = {'S': 0, 'E': 0, 'N': 2 * bh, 'W': 2 * bh}[s]
+        laid = []
         for c in range(n):
+            below, laid = join(laid), []
             for k in range(m + c % 2):
                 p, q = max(0, (k - .5 * (c % 2)) * w), min(L, (k + 1 - .5 * (c % 2)) * w); u = (p + q) / 2; x, y, z = a[0] + (a[2] - a[0]) * u / L, a[1] + (a[3] - a[1]) * u / L, z0 + (c + .5) * bh
-                if z < leads(u, L, h, bh) + up and not hole(x, y, z): B.add(x, y, z, q - p - .012, t, bh - .010, cols, an, .003)
+                if z < leads(u, L, h, bh) + up and not hole(x, y, z) and (z < h or c == 0 or any(a_ + .2 * w < u < b_ - .2 * w for a_, b_ in below)): B.add(x, y, z, q - p - .012, t, bh - .010, cols, an, .003); laid.append((p, q))
 
 
 def wattle(lo, hi, z0, h, dark, daub=0., faces='SENW'):
