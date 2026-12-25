@@ -408,12 +408,12 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ja
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees semal_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ashoka_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees khejri_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees datepalm_3
 CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 12-15
 CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 36-39
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 28-31
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 52-55
 CAST=/tmp/gate25g_22 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 132-137
-mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees datepalm_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees bamboo_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees chir_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees deadtree_1

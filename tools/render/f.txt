@@ -216,18 +216,20 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ta
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees arjuna_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palash_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees babul_1
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 48-51
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palmyra_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees coconut_3
 CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 0-3
 CAST=$(mktemp -d) W=960 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/horsegallop horses 24-27
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 24-27
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 48-51
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 48-51
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 72-75
 CAST=/tmp/gate25g_00 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 0-5
+for w in chandbibi ashoka prithviraj hammira sanga kanhoji; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes porus:2
 CAST=/tmp/gate25g_06 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 36-41
 CAST=/tmp/gate25g_12 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 72-77
 CAST=/tmp/gate25g_18 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 108-113
-mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palmyra_2
-mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees coconut_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees bamboo_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees chir_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees hollowtree_1
@@ -276,7 +278,6 @@ for w in naiki raibagan makhan farmuli maruf; do python3 tools/blender/busts.py 
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:0
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:6
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:4
-for w in chandbibi ashoka prithviraj hammira sanga kanhoji; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in alha udal kelhana kirtipala dharavarsha; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in fazlkhan dilerkhan shaistakhan udaybhan kartalabkhan; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:3
