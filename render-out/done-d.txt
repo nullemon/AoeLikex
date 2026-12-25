@@ -152,3 +152,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:6
 CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 54-57
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:4
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees banyan_2
