@@ -34,11 +34,15 @@ shut.onclick = close; host.addEventListener('click', (e) => { if (e.target === h
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && from && !host.hidden && $('screen-menu').hidden) close(); });
 $('help-close').addEventListener('click', () => { if (from === boards.help) close(); });
 
-// Which boards hang there: only those that lead somewhere.
-const hang = () => {
+const law = document.createElement('button'); law.type = 'button'; law.id = 'title-licences'; law.textContent = 'Licences'; host.append(law); // the page of js/licences.js, here laid over this screen
+const lawful = (on) => { const at = $('screen-menu'); at.querySelector(':scope > .sheet').hidden = on; $('menu-licences').hidden = !on; at.hidden = !on; (on ? $('menu-licences').querySelector('.primary') : law).focus({ focusVisible: false }); };
+law.onclick = () => { if ($('menu-licences')) lawful(true); };
+const lawOpen = () => !globalThis.app?.game && $('menu-licences') && !$('menu-licences').hidden && !$('screen-menu').hidden;
+$('screen-menu').addEventListener('click', (e) => { if (!globalThis.app?.game && e.target.closest('#menu-licences .primary')) lawful(false); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && lawOpen()) lawful(false); });
+const hang = () => { // which boards hang there: only those that lead somewhere
   const b = $('btn-continue'), text = b.querySelector('small')?.textContent || (/^Continue: (.*) played$/.exec(b.textContent) || [])[1] || '', small = document.createElement('small'); small.textContent = text;
   boards.on.hidden = b.hidden || b.disabled; boards.on.replaceChildren('Continue', ...(text ? [small] : [])); boards.on.classList.toggle('two', !!text); boards.on.classList.toggle('long', text.length > 26);
-  boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden).length;
+  boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
 };
 new MutationObserver(hang).observe($('btn-continue'), { attributes: true, childList: true, characterData: true, subtree: true }); hang();
 new MutationObserver(() => { if (!host.hidden) { if (on) view.begin(); } else if (globalThis.app?.game) view.stop(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // a match has begun: the film is given back
