@@ -359,3 +359,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_4
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_1
