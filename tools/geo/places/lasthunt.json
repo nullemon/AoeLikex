@@ -1,0 +1,288 @@
+{
+ "title": "The hills of Mewar, 1584 to 1586",
+ "centre": [
+  24.48,
+  73.66
+ ],
+ "km": [
+  68,
+  79.3
+ ],
+ "north": 0,
+ "steep": 7,
+ "slope": 3.5,
+ "above": 170,
+ "valley": 12,
+ "smooth": 250,
+ "marks": {
+  "Awargarh": [
+   24.36,
+   73.5
+  ],
+  "Ubeshwar": [
+   24.6,
+   73.5
+  ],
+  "Girwa": [
+   24.47,
+   73.72
+  ],
+  "Dhebar": [
+   24.33,
+   73.9
+  ],
+  "Chavand": [
+   24.183,
+   73.808
+  ],
+  "Parsad": [
+   24.195,
+   73.585
+  ],
+  "Zawar": [
+   24.356,
+   73.71
+  ],
+  "Udaipur": [
+   24.5854,
+   73.7125
+  ],
+  "Gogunda": [
+   24.75,
+   73.533
+  ],
+  "Out": [
+   24.775,
+   73.945
+  ]
+ },
+ "shut": [
+  {
+   "area": [
+    [
+     24.95,
+     73.2
+    ],
+    [
+     24.95,
+     73.6
+    ],
+    [
+     24.7,
+     73.72
+    ],
+    [
+     24.6,
+     73.8
+    ],
+    [
+     24.5,
+     73.9
+    ],
+    [
+     24.4,
+     74.1
+    ],
+    [
+     24.05,
+     74.1
+    ],
+    [
+     24.05,
+     73.2
+    ]
+   ]
+  }
+ ],
+ "open": [
+  {
+   "at": "Awargarh",
+   "r": 6.6
+  },
+  {
+   "at": "Ubeshwar",
+   "r": 6.6
+  },
+  {
+   "at": "Girwa",
+   "r": 6.6
+  },
+  {
+   "at": "Dhebar",
+   "r": 6.6
+  },
+  {
+   "at": "Chavand",
+   "r": 6.6
+  },
+  {
+   "at": "Parsad",
+   "r": 6.6
+  },
+  {
+   "at": "Zawar",
+   "r": 5
+  },
+  {
+   "at": "Udaipur",
+   "r": 8
+  },
+  {
+   "at": "Gogunda",
+   "r": 8
+  }
+ ],
+ "road": [
+  {
+   "name": "Awargarh to Ubeshwar",
+   "line": [
+    "Awargarh",
+    "Ubeshwar"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Awargarh to Zawar",
+   "line": [
+    "Awargarh",
+    "Zawar"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Ubeshwar to Girwa",
+   "line": [
+    "Ubeshwar",
+    "Girwa"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Ubeshwar to Zawar",
+   "line": [
+    "Ubeshwar",
+    "Zawar"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Girwa to Dhebar",
+   "line": [
+    "Girwa",
+    "Dhebar"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Girwa to Zawar",
+   "line": [
+    "Girwa",
+    "Zawar"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Dhebar to Chavand",
+   "line": [
+    "Dhebar",
+    "Chavand"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Dhebar to Zawar",
+   "line": [
+    "Dhebar",
+    "Zawar"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Chavand to Parsad",
+   "line": [
+    "Chavand",
+    "Parsad"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Chavand to Zawar",
+   "line": [
+    "Chavand",
+    "Zawar"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Parsad to Awargarh",
+   "line": [
+    "Parsad",
+    "Awargarh"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Parsad to Zawar",
+   "line": [
+    "Parsad",
+    "Zawar"
+   ],
+   "follow": "easy",
+   "clear": 6
+  },
+  {
+   "name": "Udaipur",
+   "line": [
+    "Out",
+    "Udaipur",
+    "Girwa"
+   ],
+   "follow": "easy",
+   "clear": 7
+  },
+  {
+   "name": "Gogunda",
+   "line": [
+    "Udaipur",
+    "Gogunda",
+    "Ubeshwar"
+   ],
+   "follow": "easy",
+   "clear": 7
+  }
+ ],
+ "level": [
+  {
+   "area": [
+    [
+     24.29,
+     73.93
+    ],
+    [
+     24.29,
+     74.06
+    ],
+    [
+     24.2,
+     74.06
+    ],
+    [
+     24.2,
+     73.93
+    ]
+   ],
+   "to": 262
+  }
+ ]
+}

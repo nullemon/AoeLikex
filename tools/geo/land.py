@@ -33,7 +33,7 @@ class Axis:
 class Land:
     def __init__(self, R):
         self.R = R; self.W, self.H = R.get('size', [60, 70]); self.N = self.W + self.H; self.mid = self.N / 2 - SHIFT
-        self.plan = Plan(R['centre'], R.get('north', 0)); self.hu, self.hv = R['km'][0] / 2, R['km'][1] / 2
+        self.plan = Plan(R['centre'], R.get('north', 0), R.get('stretch', [1, 1])); self.hu, self.hv = R['km'][0] / 2, R['km'][1] / 2
         self.right, self.down = Axis(self.hu, self.W, R.get('across', [])), Axis(self.hv, self.H, R.get('down', []))
         self.marks = {k: self.tile(v) for k, v in R.get('marks', {}).items()}
         n = self.N; J, I = np.mgrid[0:n, 0:n]; self.X, self.Y = I + 0.5 - SHIFT, J + 0.5 - SHIFT
@@ -92,10 +92,12 @@ class Land:
         fine = max(12, per / 3); hu, hv = max(self.hu, float(np.abs(U).max())), max(self.hv, float(np.abs(V).max())); A = grid(self.plan, hu, hv, fine); A = gaussian_filter(A, R.get('smooth', 25) / fine)
         for o in R.get('level', []): # ground that is not what it was: a reservoir, a dam, a mine
             m = self.real(o['area'], A.shape, hu, hv); A = np.where(m, np.minimum(A, o['to']) if o.get('cut') else o['to'], A); A = gaussian_filter(A, 1.5)
-        gy, gx = np.gradient(A, fine); T = np.degrees(np.arctan(np.hypot(gx, gy))); q = per / fine * 0.4
+        gy, gx = np.gradient(A, fine); c, s, (se, sn) = math.cos(self.plan.a), math.sin(self.plan.a), self.plan.stretch
+        T = np.degrees(np.arctan(np.hypot((gx * c + gy * s) * se, (gx * s - gy * c) * sn))) # as steep as it really is, whatever was stretched
+        q = per / fine * 0.4
         pick = lambda M: map_coordinates(M, [(V + hv) * 1000 / fine * (A.shape[0] - 1) / (hv * 2000 / fine), (U + hu) * 1000 / fine * (A.shape[1] - 1) / (hu * 2000 / fine)], order=1, mode='nearest')
         self.Z = pick(gaussian_filter(A, q)); self.T = pick(gaussian_filter(T, q)); self.fine = (A, T, fine, hu, hv); self.floor = np.minimum.reduce([np.roll(self.Z, (a, b), (0, 1)) for a in (-4, 0, 4) for b in (-4, 0, 4)])
-        g = max(1, int(round(max(A.shape) / 450))); C = A[::g, ::g]; acc, to = flow(C); low = C.ravel().copy(); near = R.get('valley', 0.25) / (fine * g / 1000) ** 2 # catchment in square km from which a hollow counts as a valley
+        g = max(1, int(round(max(A.shape) / 450))); C = A[::g, ::g]; acc, to = flow(C); low = C.ravel().copy(); near = R.get('valley', 0.25) / (fine * g / 1000) ** 2 * se * sn # catchment in square km from which a hollow counts as a valley
         for k in self.uphill(to):
             if to[k] >= 0 and acc.flat[k] < near: low[k] = low[to[k]]
         self.up = map_coordinates(gaussian_filter(C - low.reshape(C.shape), 0.8), [(V + hv) / (2 * hv) * (C.shape[0] - 1), (U + hu) / (2 * hu) * (C.shape[1] - 1)], order=1, mode='nearest') # height above the valley it drains to
@@ -153,10 +155,10 @@ class Land:
         code = [chr(c) for c in range(35, 127) if c != 92 and c != 96 and c != 39] # 89 signs that need no care in a text
         n = len(code); q = np.round((Z - lo) / (hi - lo or 1) * (n * n - 1)).astype(int); steps = (hi - lo) / (n * n - 1)
         rows = [''.join(self.K[j, i] for i in range(self.N) if self.kept[j, i]) for j in range(self.N)]; high = ''.join(code[q[j, i] // n] + code[q[j, i] % n] for j in range(self.N) for i in range(self.N) if self.kept[j, i])
-        data = {'name': R['name'], 'title': R.get('title', R['name']), 'W': self.W, 'H': self.H, 'centre': R['centre'], 'north': R.get('north', 0), 'metres': round(self.per, 1),
+        data = {'name': R['name'], 'title': R.get('title', R['name']), 'W': self.W, 'H': self.H, 'centre': R['centre'], 'north': R.get('north', 0), 'stretch': R.get('stretch', [1, 1]), 'metres': round(self.per, 1),
                 'across': {'km': [round(float(v), 3) for v in self.right.km], 'at': [round(float(v), 2) for v in self.right.at], 'metres': self.right.metres()}, 'down': {'km': [round(float(v), 3) for v in self.down.km], 'at': [round(float(v), 2) for v in self.down.at], 'metres': self.down.metres()},
                 'marks': {k: [round(float(c), 1) for c in v] for k, v in self.marks.items()}, 'roads': [{'name': r['name'], 'line': r1(r['line'])} for r in self.roads], 'rivers': [{**r, 'line': r1(r['line'])} for r in self.rivers],
-                'plots': self.plots, 'low': round(lo, 1), 'step': round(steps, 5)}
+                'plots': self.plots, **{k: R[k] for k in ('woods', 'trees', 'soil') if k in R}, 'low': round(lo, 1), 'step': round(steps, 5)}
         stamp = 0
         for ch in json.dumps(data) + ''.join(rows): stamp = (stamp * 31 + ord(ch)) & 0xffffffff
         data['stamp'] = stamp

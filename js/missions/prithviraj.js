@@ -1,14 +1,15 @@
 // The campaign of Prithviraj Chauhan. Facts and sources: docs/eras.md and docs/campaigns.md.
-import { O, put, clear, mend, mine } from './kit.js';
+import ground from '../lands/tarain.js';
+import { O, put, raise, clear, mend, mine } from './kit.js';
 export { gudapura, mahoba } from './prithviraj_early.js';
 export { tarain2 } from './prithviraj_last.js';
 
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
 const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.6, standard: 0.72, hard: 0.82 };
 export const tarain = {
-  names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], weather: 'haze', // winter in the Punjab plain: dry, pale air
-  land: { dry: true },
-  story: 'Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muizz ad-Din, asked for submission and was refused. You are <b>Prithviraj</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on.',
+  names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
+  land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
+  story: 'Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muizz ad-Din, asked for submission and was refused. You are <b>Prithviraj</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.',
   hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj alive.',
 
   setup(g) {
@@ -16,6 +17,7 @@ export const tarain = {
     g.players[0].age = g.players[1].age = 3; g.players[0].popCap = g.players[1].popCap = 60;
     for (const k in g.players[0].res) g.players[0].res[k] = 0;
     clear(g, (e) => Math.abs(e.x - e.y) < 21 && e.x + e.y > 34 + 2 * O && e.x + e.y < 108 + 2 * O);
+    for (const [k, x, y] of [['house', 37, -3], ['house', 41, -4], ['house', 44, 0], ['house', 36, 2], ['storehouse', 42, 4]]) { const b = raise(g, k, 0, O + x, O + y); if (b) b.fled = true; } // the village of Taraori: nobody attacks it
     const f = FIELD, k = GHUR, n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1)));
     put(g, 'prithviraj', 0, f.x + 1, f.y + 1); put(g, 'govindrai', 0, f.x - 3, f.y - 3);
     put(g, 'elephant', 0, f.x + 1, f.y - 6); put(g, 'elephant', 0, f.x - 6, f.y + 1); put(g, 'warelephant', 0, f.x + 4, f.y + 4);
