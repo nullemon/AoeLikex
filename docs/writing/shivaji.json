@@ -23,17 +23,19 @@
   "lost": "The flag of Bijapur flies over Purandar. The hills are full of other forts, and your men know every path.",
   "truth": "<b>What happened at Purandar in 1648:</b> while Chhatrapati Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. That much is recorded. How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How Shivaji Maharaj had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.",
   "sources": [
-   "https://en.wikipedia.org/wiki/Early_life_of_Shivaji",
    "https://en.wikipedia.org/wiki/Shivaji",
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
+   "https://en.wikipedia.org/wiki/Early_life_of_Shivaji",
    "https://archive.org/download/house-of-shivaji-jadunath-sarkar/House%20of%20Shivaji%20%28Jadunath%20Sarkar%29_djvu.txt",
+   "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
+   "https://archive.org/download/sivachhatrapatib00sensuoft/sivachhatrapatib00sensuoft_djvu.txt",
    "https://archive.org/download/ShivajiSouvenir/ShivajiSouvenir_djvu.txt"
   ],
   "unsure": [
-   "Sarkar’s Shivaji and His Times does not mention this siege; it rests on the court poem Shiva-Bharat (read in Sarkar’s summary in House of Shivaji), the Jedhe family record and Wikipedia.",
-   "The Jedhe record seems to place the fight after the father’s release, the court poem and Wikipedia place it before.",
-   "The strength of both sides and the losses are not known.",
-   "That the camp was at the foot of the hill and was burnt is not in any source; the old accounts name Belsar and Shirwal as places held by Bijapur."
+   "When he got Purandar: before the summer of 1648 by most, 1650 to 1653 by Sarkar’s third edition; then this fight would be later or elsewhere.",
+   "The whole attack stands only in the poem of his own court (Shiva-Bharat), in the Jedhe family papers and in later chronicles; Sarkar calls all of them unreliable here.",
+   "Who kept the fort before: three brothers (Wikipedia, Sarkar), or two sons of a dead commander (Sabhasad, the oldest chronicle).",
+   "The strength of both sides and the losses are not known; the text says that the stones, the three attacks and the burning camp are ours."
   ]
  },
  {
@@ -61,17 +63,19 @@
   "truth": "<b>What happened on 10 November 1659:</b> Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Pratapgarh",
-   "https://en.wikipedia.org/wiki/Shivaji",
-   "https://en.wikipedia.org/wiki/Afzal_Khan_(general)",
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
+   "https://en.wikipedia.org/wiki/Afzal_Khan_(general)",
+   "https://en.wikipedia.org/wiki/Kanhoji_Jedhe",
+   "https://en.wikipedia.org/wiki/Shivaji",
    "https://archive.org/download/ShivajiSouvenir/ShivajiSouvenir_djvu.txt",
    "https://archive.org/download/historyofmaratha01kinc/historyofmaratha01kinc_djvu.txt"
   ],
   "unsure": [
-   "Sarkar’s second edition speaks of September 1659, all other sources we read of 10 November 1659; so he dates the English letter 10 October, Wikipedia 10 December.",
-   "Dead of Bijapur: 3,000 by the report from Rajapur, 5,000 on Wikipedia.",
-   "Wikipedia says that Shivaji Maharaj’s relative Mambaji Bhosale was killed, Sarkar names a Lambaji Bhonsla among the prisoners; we left him out.",
-   "The Jedhe record speaks of three signal shots, Sarkar of one cannon."
+   "Who struck first: the Maratha accounts and Khafi Khan contradict each other, and the text gives both.",
+   "The signal: one cannon (Wikipedia, Sarkar) or three shots (Jedhe record).",
+   "The dead of Bijapur: 3,000 by the report from Rajapur, 5,000 on Wikipedia; Maratha dead 1,734 or 2,191 on the same page.",
+   "Sarkar’s first edition dates the fight to September 1659, all others to 10 November.",
+   "Where Afzal Khan’s head lies: by Wikipedia apart from the body, under a tower of the fort."
   ]
  },
  {
@@ -99,13 +103,19 @@
   "truth": "<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on his, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Pratapgarh",
+   "https://en.wikipedia.org/wiki/Siege_of_Panhala_(1660)",
    "https://en.wikipedia.org/wiki/Shivaji",
-   "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt"
+   "https://en.wikipedia.org/wiki/Rustam_Zaman",
+   "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
+   "https://en.everybodywiki.com/Battle_of_Kolhapur",
+   "https://testbook.com/ias-preparation/battle-of-kolhapur",
+   "https://www.vedantu.com/question-answer/battle-of-kolhapur-took-place-in-a-1632-b-1627-c-class-10-social-science-cbse-5fe168ada4f0c11499dcd782",
+   "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt"
   ],
   "unsure": [
-   "The date: Wikipedia has 28 December 1659, Sarkar the end of January 1660.",
-   "The strength of both armies; the 10,000 and 3,500 to 5,000 of the plan stand in no source we could trust.",
-   "The order of battle with wings, centre and elephants in front; Wikipedia only says that 12 elephants were among the spoils."
+   "The date: Wikipedia has 28 December 1659, Sarkar’s first edition the end of January 1660.",
+   "The numbers of both armies and the losses: only modern pages, without a source of the time.",
+   "The exact field, and the order of battle with wings and centre."
   ]
  },
  {
@@ -132,20 +142,25 @@
   "truth": "<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Chhatrapati Shivaji Maharaj in at Panhala since March. The Maharaj got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. Soon afterwards, in August or September, Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in the Maharaj’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. One modern account tells it quite differently: the Maharaj and Siddi Jauhar had secretly come to terms, and the siege was partly for show. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with the Maharaj.",
   "sources": [
    "https://en.wikipedia.org/wiki/Siege_of_Panhala_(1660)",
+   "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
+   "https://en.wikipedia.org/wiki/Baji_Prabhu_Deshpande",
+   "https://archive.org/download/lifeofshivajimah00takauoft/lifeofshivajimah00takauoft_djvu.txt",
    "https://en.wikipedia.org/wiki/Panhala_Fort",
+   "https://thebetterindia.com/131648/shivaji-shiva-kashid-barber",
+   "https://en.wikipedia.org/wiki/Battle_of_Pavan_Khind",
    "https://en.wikipedia.org/wiki/Shivaji",
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
-   "https://archive.org/download/lifeofshivajimah00takauoft/lifeofshivajimah00takauoft_djvu.txt",
+   "https://en.wikipedia.org/wiki/Battle_of_Pratapgarh",
    "https://archive.org/download/historyofmaratha01kinc/historyofmaratha01kinc_djvu.txt",
-   "https://thebetterindia.com/131648/shivaji-shiva-kashid-barber",
    "https://maayboli.com/arch/1/shivaji/shiva_kashid.shtml"
   ],
   "unsure": [
-   "The date of the escape: 13 July, about 25 August or 22 September 1660.",
-   "How many went with him: about 1,000 on Wikipedia’s page on the fort, 5,000 to 6,000 by Sarkar; the 600 of the plan we found nowhere.",
-   "Shiva Kashid stands only on Wikipedia’s page on the fort and in popular accounts; we found no paper of his time.",
-   "The storm on that night is tradition; only the rainy season is sure.",
-   "Wikipedia’s page on the siege says the garrison was killed, Sarkar says that the fort was given up without a blow."
+   "The night: 13 July (tradition, and also Sarkar’s third edition), about 25 August or 22 September.",
+   "The beginning of the siege: 2 March (Sarkar 1929) or May 1660 (Wikipedia, Sarkar 1919).",
+   "The two palanquins and the heavy rain stand only in popular accounts; Sarkar has a dark night and an attack on the trenches below Pavangad.",
+   "Shiva Kashid is tradition; we found no paper of his time.",
+   "Siddi Hilal: with the Maharaj by Wikipedia, but in Sarkar’s third edition a Siddi Halal stands outside the walls as Fazl Khan’s man.",
+   "Six hundred men stand only in popular accounts; Wikipedia has about 1,000 or 5,000 to 6,000."
   ]
  },
  {
@@ -173,17 +188,20 @@
   "truth": "<b>What happened in the pass:</b> Bajiprabhu Deshpande held it, Chhatrapati Shivaji Maharaj reached Vishalgad, and Bajiprabhu was killed. That much is on record. The rest is part record, part song. That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on Shivaji Maharaj’s side. The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers. In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone. Bajiprabhu was about forty-five. He had once served another lord of these valleys, and came to Shivaji Maharaj when the Maharaj took that lord’s fort. Tradition says that he gave the pass its new name, Pavan Khind, the holy pass.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Pavan_Khind",
+   "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://en.wikipedia.org/wiki/Shivaji",
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
+   "https://en.wikipedia.org/wiki/Baji_Prabhu_Deshpande",
+   "https://archive.org/download/lifeofshivajimah00takauoft/lifeofshivajimah00takauoft_djvu.txt",
    "https://archive.org/download/ShivajiSouvenir/ShivajiSouvenir_djvu.txt",
-   "https://archive.org/download/historyofmaratha01kinc/historyofmaratha01kinc_djvu.txt",
-   "https://archive.org/download/lifeofshivajimah00takauoft/lifeofshivajimah00takauoft_djvu.txt"
+   "https://archive.org/download/historyofmaratha01kinc/historyofmaratha01kinc_djvu.txt"
   ],
   "unsure": [
-   "The number of defenders: 300 or 5,000; half of all troops in Kincaid.",
-   "The date: 13 July or 22 September on two pages of Wikipedia, about 25 August in Sarkar.",
-   "The exact place: Sarkar says probably near Malkapur, the Jedhe record says Gajapur, others Pandhare Pani, six miles from Vishalgad.",
-   "That the guns were heard before he died comes only from later Maratha chronicles."
+   "The number in the pass: 300 (tradition), 5,000 (Sarkar 1919) or half of all (Sarkar 1929).",
+   "Who led the pursuers beside Fazl Khan: Siddi Masud, Siddi Aziz or Siddi Halal.",
+   "The date: 13 July, about 25 August or 22 September 1660.",
+   "That the Maharaj did not want to leave and was told to go: we found it only as a later tale.",
+   "The exact place of the pass."
   ]
  },
  {
@@ -210,16 +228,21 @@
   "lost": "The small fort has fallen too soon. Shaista Khan has the whole dry season before him.",
   "truth": "<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army from 23 June to 14 August. Then a mine tore a gap in the wall. The fight in the gap lasted two days, and Firangoji gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286. How the garrison fared is told differently: most of them are said to have been killed in the storm. Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined. Digging against the mine and the second wall are ours, taken from other sieges of those centuries. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up.",
   "sources": [
-   "https://en.wikipedia.org/wiki/Shivaji",
+   "https://en.wikipedia.org/wiki/Shaista_Khan",
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
+   "https://en.wikipedia.org/wiki/Firangoji_Narsala",
+   "https://en.wikipedia.org/wiki/Battle_of_Chakan",
    "https://archive.org/download/lifeofshivajimah00takauoft/lifeofshivajimah00takauoft_djvu.txt",
-   "https://en.wikipedia.org/wiki/Battle_of_Chakan (seen only as a search extract)"
+   "https://ibiblio.org/britishraj/Duff1/chapter06.html",
+   "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
+   "https://en.wikipedia.org/wiki/Shivaji",
+   "https://en.wikipedia.org/wiki/Lal_Mahal"
   ],
   "unsure": [
-   "The size of the garrison; search extracts give numbers from 200 to 800 without a good source.",
-   "The size of the besieging army; 20,000 is only a modern figure.",
-   "One late chronicle says that Firangoji was dismissed for giving up the fort and joined Shaista Khan for a time; Takakhav thinks this is a mix-up with another man.",
-   "How far the rain silenced the guns; Sarkar only says that it hampered the siege."
+   "The days: 23 June to 14 August (Wikipedia), or 21 June to 15 August (Sarkar, from the Mughal court history).",
+   "The text says that the second wall is ours; the Mughal history has such a bank of earth behind the gap. Only the digging against the mine is ours.",
+   "The size of the garrison: 320 on Wikipedia, without an old source.",
+   "One late chronicle says that Firangoji Narsala was dismissed for giving up the fort and joined Shaista Khan for a time."
   ]
  },
  {
@@ -247,19 +270,20 @@
   "lost": "The head of the column has reached open ground. The trap is empty.",
   "truth": "<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On the advice of Rai Bagan, it is told, he asked for terms, and Chhatrapati Shivaji Maharaj let the army go and kept its goods. Most accounts name 2 or 3 February 1661, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later. The story rests above all on a poem written at Shivaji Maharaj’s own court. The numbers differ widely: about 20,000 against a thousand or fewer is what the winning side and later writers say. The historian Jadunath Sarkar’s great book does not mention the battle. How many died, nobody knows. Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her. That she and Kartalab Khan spoke of a lion’s forest is in the poem. The barrier, the one pool and the drums are ours.",
   "sources": [
-   "https://en.wikipedia.org/wiki/Rai_Bagan",
+   "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://www.maayboli.com/arch/1/shivaji/umberkhind.shtml",
-   "https://durgbharari.in/umbrkhind/",
-   "https://sadashree.substack.com/p/battle-of-umberkhind",
+   "https://en.wikipedia.org/wiki/Rai_Bagan",
+   "https://www.wikipedia.com/wiki/Draft:Battle_of_Umbarkhind",
    "https://archive.org/download/sivachhatrapatib00sensuoft/sivachhatrapatib00sensuoft_djvu.txt",
-   "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt"
+   "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
+   "https://durgbharari.in/umbrkhind/",
+   "https://sadashree.substack.com/p/battle-of-umberkhind"
   ],
   "unsure": [
-   "We could read no source of the time; the battle rests here on Wikipedia’s page on Rai Bagan and popular accounts.",
-   "The date: 2 or 3 February 1661, and mid-January by one reading of the Jedhe chronicle that we could not open.",
-   "The lack of water: only one popular account says that streams are nearly dry there in February.",
-   "The numbers of both sides, and how many died.",
-   "The chronicle of Sabhasad tells of Rai Bagan at Umberkhind after the second raid on Surat in 1670."
+   "The text says that Sarkar’s great book does not mention the battle. That is true of the first edition only; the third (1929) tells it on pages 82 to 84.",
+   "The date: 2 or 3 February 1661, mid-January by the Jedhe chronology, or after the second raid on Surat in 1670 (Sabhasad).",
+   "Whether there was hard fighting: Sarkar has heavy losses and a large ransom, the poem mainly the surrender.",
+   "The numbers of both sides and of the dead."
   ]
  },
  {
@@ -287,16 +311,19 @@
   "lost": "The lamps are lit, and every gate is closed. This time the house has kept you.",
   "truth": "<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Chhatrapati Shivaji Maharaj’s childhood. In the night of 5 April 1663 Shivaji Maharaj went in with about 400 men; some books give other numbers. A wedding party had leave to pass, and part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army. After midnight they broke into the house. Shaista Khan escaped through a window and lost three fingers; some say four. It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened. The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.",
   "sources": [
-   "https://en.wikipedia.org/wiki/Shivaji",
+   "https://en.wikipedia.org/wiki/Lal_Mahal",
    "https://en.wikipedia.org/wiki/Shaista_Khan",
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
+   "https://ibiblio.org/britishraj/Duff1/chapter06.html",
+   "https://en.wikipedia.org/wiki/Shivaji",
    "https://archive.org/download/ShivajiSouvenir/ShivajiSouvenir_djvu.txt"
   ],
   "unsure": [
-   "How the men got in: as soldiers of the camp by Sarkar, with a wedding party by Wikipedia.",
-   "How badly Shaista Khan was hurt: a thumb, three fingers, or the hand.",
-   "The horns and drums that confused the camp stand only in the Jedhe family record.",
-   "Sarkar’s numbers for the dead come from an English letter that gives Shivaji Maharaj’s own version."
+   "The wedding party: Wikipedia and Grant Duff have it, Sarkar does not; he follows the oldest letters, by which they passed as soldiers of the camp. The text tells it as certain.",
+   "The hand of Shaista Khan: three or four fingers (Wikipedia), one finger (Grant Duff) or a thumb (Sarkar).",
+   "How he escaped: through a window, or carried away by slave girls.",
+   "When the red house was built: 1630, or after 1636.",
+   "The numbers: 400 in the town, 200 in the house, 1,000 or more outside."
   ]
  },
  {
@@ -323,19 +350,22 @@
   "lost": "The upper fort has fallen, and nothing is left to bargain with.",
   "truth": "<b>What happened at Purandar in 1665:</b> Mirza Raja Jai Singh began the siege on 31 March with an army of 12,000 to 14,000 men. Vajragad fell in the middle of April. Then the guns were turned on the walls of Purandar. Every attempt to relieve the fort was beaten off. Murarbaji Deshpande led 700 men out against Diler Khan and was killed; one account gives the day as 16 May, and says that it was an arrow of Diler Khan himself. The garrison did not give up, but its losses were heavy, and no help could reach it. To save it, Chhatrapati Shivaji Maharaj went to Jai Singh’s camp. By the treaty of 11 June 1665 he gave up 23 forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji Maharaj to the Mughal army. Then the siege was lifted, and 7,000 people walked out of the fort, 4,000 of them soldiers. The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely. It was a defeat, and a hard peace. It was not a war of one faith against another: a Rajput prince commanded the emperor’s army, an Afghan led its attack, and Marathas had joined them. That the sortie went for the guns, and where the guns stood, is our way of showing it.",
   "sources": [
-   "https://en.wikipedia.org/wiki/Battle_of_Purandar",
-   "https://en.wikipedia.org/wiki/Murarbaji",
-   "https://en.wikipedia.org/wiki/Shivaji",
    "https://en.wikipedia.org/wiki/Jai_Singh_I",
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
+   "https://en.wikipedia.org/wiki/Murarbaji",
+   "https://en.wikipedia.org/wiki/Treaty_of_Purandar_(1665)",
+   "https://en.wikipedia.org/wiki/Battle_of_Purandar",
+   "https://en.wikipedia.org/wiki/Diler_Khan",
+   "https://archive.org/download/house-of-shivaji-jadunath-sarkar/House%20of%20Shivaji%20%28Jadunath%20Sarkar%29_djvu.txt",
+   "https://en.wikipedia.org/wiki/Shivaji",
    "https://archive.org/download/lifeofshivajimah00takauoft/lifeofshivajimah00takauoft_djvu.txt",
    "https://archive.org/download/ShivajiSouvenir/ShivajiSouvenir_djvu.txt"
   ],
   "unsure": [
-   "When Murarbaji Deshpande died: early in the siege by Sarkar, late in it by Takakhav and Wikipedia.",
-   "The details of his last fight come only from Maratha chronicles, which Sarkar calls partly legendary.",
-   "The number of forts given up: 23 in the Mughal papers, 27 in the Jedhe record.",
-   "The size of the garrison: 2,000 by the Maratha chronicle, 4,000 fighting men left at the end by the Mughal court history."
+   "When Murarbaji Deshpande died: 16 May on Wikipedia’s page on Diler Khan, “early in the siege” in Sarkar, late in Takakhav.",
+   "The details of his last fight come only from Maratha chronicles.",
+   "The number of forts given up: 23 in the treaty, 27 in the Jedhe record and in Sabhasad.",
+   "The garrison: 2,000 by the Maratha chronicle, 4,000 fighting men left at the end by the Mughal history."
   ]
  },
  {
@@ -362,20 +392,25 @@
   "lost": "Both brothers have fallen, and the ropes hang empty in the dark. Kondhana stays with the emperor’s men.",
   "truth": "<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji’s brother Suryaji rallied the men, and the gate was opened. The oldest Maratha chronicle reports 1,200 dead in the garrison. In it Chhatrapati Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.",
   "sources": [
+   "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
-   "https://archive.org/download/sivachhatrapatib00sensuoft/sivachhatrapatib00sensuoft_djvu.txt",
-   "https://archive.org/download/life-of-shivaji-keluskar-takakhav/Life%20of%20Shivaji%20%28Keluskar%20-%20Takakhav%29_djvu.txt",
-   "https://archive.org/download/dli.ministry.06302/10498.E17849_Sivaji_The_Maratha_his_life_and_times_djvu.txt",
-   "https://archive.org/download/in.ernet.dli.2015.63051/2015.63051.English-Records-On-Shivaji-Vol-Vi_djvu.txt",
+   "https://en.wikipedia.org/wiki/Treaty_of_Purandar_(1665)",
+   "https://en.wikipedia.org/wiki/Sinhagad",
    "https://en.wikipedia.org/wiki/Battle_of_Sinhagad",
+   "https://archive.org/download/sivachhatrapatib00sensuoft/sivachhatrapatib00sensuoft_djvu.txt",
+   "https://archive.org/download/lifeofshivajimah00takauoft/lifeofshivajimah00takauoft_djvu.txt",
    "https://en.wikipedia.org/wiki/Tanaji_Malusare",
-   "https://en.wikipedia.org/wiki/Sinhagad"
+   "https://livehistoryindia.com/story/monuments/sinhagad-fort-the-lion-still-roars",
+   "https://archive.org/download/in.ernet.dli.2015.63051/2015.63051.English-Records-On-Shivaji-Vol-Vi_djvu.txt",
+   "https://en.wikipedia.org/wiki/Shivaji",
+   "https://archive.org/download/life-of-shivaji-keluskar-takakhav/Life%20of%20Shivaji%20%28Keluskar%20-%20Takakhav%29_djvu.txt",
+   "https://archive.org/download/dli.ministry.06302/10498.E17849_Sivaji_The_Maratha_his_life_and_times_djvu.txt"
   ],
   "unsure": [
-   "The size of Tanaji Malusare’s force differs: 300 climbers out of 500 men in Sabhasad’s chronicle, 300 in Sarkar, 1,000 in Takakhav and Rawlinson.",
-   "Where they climbed is disputed: Sarkar says the less steep side near the Kalyan gate, Takakhav says the hardest and least guarded part.",
-   "That Suryaji waited at the gate from the start is the plan’s arrangement; the sources only say that he rallied the men and that the gate was opened.",
-   "The letter of 1663 with the name Sinhagad is known to us only from a note by the editors of the English Records, who cite Rajwade, volume 8."
+   "The number of climbers: 300 out of 500 (Sabhasad) or 1,000 (Takakhav).",
+   "Where they climbed: the less steep side near the Kalyan gate (Sarkar) or the hardest part (Takakhav).",
+   "The name Sinhagad: a letter of 1663 (known to us only from a note in the English Records) and an old chronicle have it before the battle; Wikipedia and Sarkar say that the fort was named after Tanaji Malusare.",
+   "That Suryaji waited before the gate is ours; the sources only say that he rallied the men and that the gate was opened."
   ]
  },
  {
