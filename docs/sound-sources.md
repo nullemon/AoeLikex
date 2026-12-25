@@ -7,6 +7,7 @@ Written from the list that came with the recordings (December 2026). The older p
 - **Peafowl:** https://commons.wikimedia.org/wiki/File:Pavo_cristatus_(call).ogg . Its page was opened on 24 December 2026: "I, the copyright holder of this work, release this work into the public domain."
 - **161342 and 187767** are, according to the page's uploader, cut from films of the government of the United States, which are in the public domain.
 - Nothing under any other licence was found in the list, so nothing had to be left out for that reason.
+- **The conch of the attack alarm is the one recording that asks for a name:** "Conch shell.ogg", recorded by David Bolton on 18 February 2006, https://commons.wikimedia.org/wiki/File:Conch_shell.ogg (page opened on 25 December 2026; the player may choose the licence, we take CC BY 2.5, https://creativecommons.org/licenses/by/2.5/). He is named in the game under Menu, Licences (`js/licences.js`), with a note that the recording was changed. The original lies in `tools/sound/source/Conch_shell.ogg`.
 - **The tunes** were written for this game; no loops, no music generator. Nobody has compared them with existing tunes.
 
 ## Music
@@ -101,7 +102,7 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 | `click` | small tap of stone on stone | 1, 2, 3 | 386226, 389692 |
 | `error` | two dull knocks, going down | 1, 2, 3 | 386226, 408763 |
 | `trained` | short signal on war drums | 1, 2, 3 | 340579, 373915, 373916, 373929, 373930 |
-| `alarm` | our people are attacked: two quick rising calls (470 Hz up a fifth, still climbing) of a narsinga, the long S-shaped copper horn, alone, no drums. Fully calculated by `tools/sound/horn.py`; the delivered takes 1, 2, 3 (war drums and horn) are not used, they were lost in a battle | 1, 2, 3 (own) | none |
+| `alarm` | our people are attacked: one long call of a conch that begins low, leaps up an octave and swells (the owner's choice; it must not be changed). Made by `tools/sound/conch.py`; the delivered takes 1, 2, 3 (war drums and horn) are not used | 1 (own) | "Conch shell.ogg", David Bolton, CC BY 2.5, see below |
 | `coins` | a few coins fall | 1, 2, 3 | 400113, 400115, 400116 |
 | `gate_open` | heavy wooden gate swings open | 1, 2, 3 | 386226, 390124, 398746, 401198, 402464 |
 | `gate_close` | gate swings shut and strikes the frame | 1, 2, 3 | 340579, 390124, 398746, 400997, 401041, 402464, 402465 |
