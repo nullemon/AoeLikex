@@ -77,3 +77,12 @@ Trees, fields, animals, houses.
 
 ## What may be fought over, and what not
 Wall, breach, ditch, mines, mound, batteries. **Named, but never a target:** the tomb of Syed Bagh Nizam just inside the outer gate, on the right (about 54, 59); a mosque in the fort if one is built; the Damdi mosque near the fort (its exact place is not checked by us); the Idgah in the north, where the prince first appeared; the houses of town and Bhingar. Shahbaz Khan's men robbed the town and the prince had some of them hanged: tell it, do not play it.
+
+## In the game
+The battle is `ahmednagar` in `js/missions/chandbibi.js`. First one listens: at five places along the wall somebody stands still for four seconds and hears whether anybody digs. Two mines can be emptied by four people or more; then the third goes off, as in truth. If nobody finds them, the hole is larger. In the night the gap of six tiles is closed piece by piece from both ends, but only where nobody stands. The one idea: whoever sends everybody into the gap has a gap in the morning. Chand Bibi has to be near it, or the men lose heart.
+- The gap is six tiles wide (in truth about one), so that forty men can fight there. The night lasts five minutes.
+- The fort has nine buildings instead of about eighteen, so that soldiers can be seen between them. The palace is the hall of the game.
+- Mines lie at 74, 49; 74, 58; 72, 62; 69, 66; 66, 47; which two are real is different each time. The third is always at 77, 54.
+- Left out: the siege mound, the raised tower, the 22 round towers, the inner gate, the town, the other three camps, the powder store, Rahim. The tomb inside the gate is not shown; it would never have been a target.
+- Ours: the listening places, and that Raja Ali Khan's help comes in the middle of the night. That he let help slip into the fort is told (Burhan-i Maasir, page 286).
+- The story now says "Sultana Chand Bibi".

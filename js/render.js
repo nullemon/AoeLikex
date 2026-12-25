@@ -24,6 +24,7 @@ export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx
 
 export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
 
+const COARSE = 230; // a phone keeps no more coarse pieces of the ground than this (126 MB): a wide land has nearly 400
 export class Renderer {
   constructor(canvas, minimap, sprites) {
     this.canvas = canvas;
@@ -437,7 +438,7 @@ export class Renderer {
       if (this.beyond.has(key) && Math.max(0, left - cx, cx - right) / (W / 2 + 2 * M) + Math.max(0, top - cy - H / 2, cy + H / 2 - bottom) / (H / 2 + 2 * M) >= 1) continue;
       let ch = this.chunks.get(key), low = this.lows.get(key);
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
-        if (!low || low.old) coarse = [ci, cj];
+        if (low ? low.old : !LEAN || this.lows.size < COARSE) coarse = [ci, cj];
         if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch) ahead = [ci, cj]; else ch.used = Math.max(ch.used, this.chunkTick - 1); }
         continue;
       }
@@ -451,6 +452,7 @@ export class Renderer {
     }
     ctx.restore();
     if (spare && this.chunkTick % 3 === 0) { if (ahead && this.chunkTick % 2) paint(...ahead, false); else if (coarse) paint(...coarse, true); }
+    if (LEAN) while (this.lows.size > COARSE) { let k0 = null, old = this.chunkTick; for (const [k, v] of this.lows) if (v.used < old) { old = v.used; k0 = k; } if (k0 === null) break; this.lows.delete(k0); }
     while (this.chunks.size > (LEAN ? seenN + nearN + 1 : Math.max(20, seenN + 8))) {
       let oldK = null, old = Infinity;
       for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
