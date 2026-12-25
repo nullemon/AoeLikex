@@ -537,3 +537,8 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Bundi | BOON-dee | bˈuːndiː | बूँदी |
 | Bhoj | BHOHJ | bʰˈoːʤ | भोज |
 | Duda | DOO-daa | dˈuːdɑː | दूदा |
+| Bairam | bay-RAAM | bɛːɾˈɑːm | बैराम |
+| Hemu | HAY-moo | hˈeːmuː | हेमू |
+| Quli | KOO-lee | kˈʊliː | क़ुली |
+| Shaibani | shay-BAA-nee | ʃɛːbˈɑːniː | शैबानी |
+| Hemchandra | haym-CHUN-druh | heːmʧˈʌndɾə | हेमचन्द्र |
