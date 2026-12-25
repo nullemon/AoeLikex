@@ -27,13 +27,23 @@ Everything on the stage is a carved and painted board or a figure in half relief
 | Dress of a man of rank at the court of Mewar in exile: red turban, white four-pointed coat | the Rana's red turban and white skirts | [Shri Raga, Chawand Ragamala, dated 1605, Freer Gallery](https://asia.si.edu/explore-art-culture/collections/search/edanmdm:fsg_F1991.1) (extract). Thirty years later than the battle |
 | Crimson three-cornered flag with a golden sun for Mewar; green for the emperor's army | 1 to 3 | `docs/flags.md`, where the doubts are told |
 
+### The real land (`tools/story_skyline.py`, measured heights; map: `js/lands/haldighati.js`)
+| Scene | Where the eye stands, which way it looks | Real | Changed or ours |
+|---|---|---|---|
+| 1 | Northern mouth of the pass, north-east (35 degrees) | Low, almost flat horizon; the Banas from the left with its bend to the north; Khamnor on this side of it; Molela beyond | The hills three times as high as measured. The yellow rocks on both sides are arranged by us. Houses of Khamnor and the tents beyond the river: ours; that the camp lay towards Molela is told on the spot, we found no source from the time |
+| 2 | Rakt Talai, north-west (315 degrees) | The main chain of the Aravalli behind the Banas, higher on the left. Mewar comes from the south-west, on the left; Man Singh's men from the north-east, on the right | Hills three times as high; the river nearer |
+| 3 | Mouth of the pass, 300 degrees | Line of the hills, steep on the left, where the way back leads into the pass | Hills three times as high; the rolling rocks repeat |
+| 4 | Khamnor, south (195 degrees) | The hills of the pass, about 2 km away | Hills three times as high; the place of the pavilions among the trees |
+
+The river is drawn where it runs today. Whether its bed lay elsewhere in 1576 is not known. The sun of scene 2 is a sign, not its true place: at noon in June it stands almost overhead.
+
 ### Not known, or ours
 - What Pratap looked like, what he wore that day and the colour of his horse. No picture made in his lifetime is certain. The grey horse follows the later poems.
 - The name of the horse: Chetak comes from later poems, and the text says so. The horse is never shown dying.
 - Which emblems the Jhala chief took. That the umbrella was one of them is tradition. His name differs (Bida, Man).
-- Man Singh's camp in scene 1: that he camped near the plain is told on the spot; the tents, their number and colours are ours.
+- Man Singh's camp in scene 1: the tents, their number and colours are ours.
 - The red sky of scene 3 is the painter's way of telling danger, not the weather.
-- How the two cenotaphs look in detail. Ours have the usual form of such pavilions in Rajasthan (stepped base, slim pillars, sloping eave, ribbed dome). Somebody should compare them with a photograph.
+- How the two cenotaphs look in detail: **our shape**. Ours have the usual form of such pavilions in Rajasthan (stepped base, slim pillars, sloping eave, ribbed dome). Somebody should compare them with a photograph.
 - The word "rumour" is used for the emperor's arrival because the sources say it was not true.
 
 ## How to add a story
