@@ -89,22 +89,22 @@ def effects(what, dur, t0, ref):
             for q in range(9): n = np.arange(int(.07 * SR)) / SR; f = g.uniform(600, 1500); at(level(np.sin(2 * np.pi * (f + 3000 * n) * n) * np.exp(-n * 70), ref - 17 + g.uniform(-5, 2)), a + (.60 + .32 * g.rand()) * T, g.uniform(-.2, .3))
         for m in range(9): n = np.arange(int(.20 * SR)) / SR; at(level(band(g.normal(size=len(n)), 90, 900) * np.sin(np.pi * n / .20) ** 2, ref - 10 - 1.6 * m), LIFT - .02 + m / 2.25, float(np.clip(-.5 + .1 * m, -.5, .3)))
     if what == 'village':      # doves and hens close by, a cock far off, the cooking fire, the bullock's bell swinging with its shoulders
-        at(level(long(band(game('village_1.mp3'), 150, 6000)), ref - 16), t0); at(level(long(game('fire_1.mp3')[int(.4 * SR):]), ref - 22), t0, -.3)
-        for n, q, l, pan in (('cock_1.mp3', .25, 15, .5), ('dove_1.mp3', 1.0, 15, -.4), ('hen_1.mp3', 1.9, 18, -.2), ('dove_2.mp3', 2.8, 17, .4)): at(level(game(n), ref - l), q, pan)
+        w = band(g.normal(size=(L, 2)), 700, 4800) * (1 + .5 * band(g.normal(size=(L, 1)), .15, 1.5)); at(level(w, ref - 27), t0); at(level(long(game('fire_1.mp3')[int(.4 * SR):]), ref - 22), t0, -.3)
+        for n, q, l, pan in (('cock_1.mp3', .25, 15, .5), ('dove_1.mp3', 1.0, 15, -.4), ('hen_1.mp3', .7, 19, -.35), ('hen_1.mp3', 1.9, 17, -.2), ('dove_2.mp3', 2.8, 16, .4), ('hen_1.mp3', 3.3, 20, .3)): at(level(game(n), ref - l), q, pan)
         for k in range(int((dur + t0) / .75) + 1): at(level(bell(g, 880 * g.uniform(.995, 1.005), .7), ref - (17 if k % 2 else 20)), k * .75 + .2 + g.uniform(-.03, .03), .15)
-    if what == 'gate':      # the market, hushed as the elephant comes; its bell from inside the passage; the foot that comes down in the light on the drum at 12.0
-        a = long(band(game('market_1.mp3'), 180, 5500)); q = np.arange(L) / SR + t0; at(level(a, ref - 12) * np.interp(q, [0, 1.2, 2.0, 3.2, 6.], [1.15, 1., .62, .72, 1.])[:, None], t0)
+    if what == 'gate':      # an empty square; the elephant's bell from inside the passage; the foot that comes down in the light on the drum at 12.0
+        w = band(g.normal(size=(L, 2)), 160, 900) * (1 + .4 * band(g.normal(size=(L, 1)), .1, 1.2)); at(level(w, ref - 27), t0)      # nobody is there any more: warm air in the passage
         for k in range(int((dur + t0) / .5) + 1): u = k * .5; near = float(np.interp(u, [0, 2., 5.], [-10, -1, -2])); at(level(step(g, g.uniform(.9, 1.1)), ref - (5 if u == 2. else 8 if k % 2 else 10) + near), u + .005, .1)
         for k in range(int(dur + t0) + 1): near = float(np.interp(k, [0, 2., 5.], [-8, -1, -2])); at(level(bell(g, 392., 1.6, .2), ref - 14 + near), k + .27, -.1); at(level(bell(g, 370., 1.4, .2), ref - 18 + near), k + .77, .1)
         at(level(game('elephant_rumble_2.mp3'), ref - 13), 2.5, .1)
-        for n, q, pan in (('dove_1.mp3', .5, .4), ('parakeet_1.mp3', 4.1, .5)): at(level(game(n), ref - 19), q, pan)
+        for n, q, pan in (('dove_1.mp3', .4, .4), ('dove_2.mp3', 1.5, -.3), ('parakeet_1.mp3', 4.1, .5)): at(level(game(n), ref - 17), q, pan)
     if what == 'horses':
-        from opening_film import HORSES; import opening_horse as HO
-        for i, (sd, x, y, t1, _) in enumerate(HORSES):
-            r = np.random.RandomState(900 + sd); T = .5 * (1 + .012 * ((i * 5) % 4) * (i > 0)); gt = HO.Canter(T, 2.30, -t1, x, y, r.choice(['L', 'R']), seed=sd); far = math.hypot(x, y + 8.6) / 8.6
+        from opening_film import HORSES, gait_of      # every hoof where and when it comes down in the picture
+        for i, (_, x, y, _, _) in enumerate(HORSES):
+            gt = gait_of(i); far = math.hypot(x, y + 8.6) / 8.6; m0 = math.floor((t0 - gt.t0) / gt.T) - 1
             for leg, u in gt.land.items():
-                for m in range(-1, int((dur + t0) / T) + 3): at(level(hoof(g, 1.), ref - 13 - 20 * math.log10(far) - (0 if leg[0] == 'F' else 2) + g.uniform(-1.5, 1.5)), gt.t0 + (m + u) * T, float(np.clip(x / 12, -.6, .6)))
-        for t in np.arange(.1, dur + t0, .5): n = np.arange(int(.10 * SR)) / SR; at(level(band(g.normal(size=len(n)), 2500, 7500) * np.exp(-n * 45), ref - 25), t, .1)      # bits and buckles
+                for m in range(m0, m0 + int(dur / gt.T) + 4): at(level(hoof(g, 1.), ref - 13 - 20 * math.log10(far) - (0 if leg[0] == 'F' else 2) + g.uniform(-1.5, 1.5)), gt.t0 + (m + u) * gt.T, float(np.clip(x / 12, -.6, .6)))
+        for t in np.arange(.1, dur + t0, .5) + g.uniform(-.09, .09, len(np.arange(.1, dur + t0, .5))): n = np.arange(int(.10 * SR)) / SR; at(level(band(g.normal(size=len(n)), 2500, 7500) * np.exp(-n * 45), ref - 25), t, .1)      # bits and buckles
     if what == 'flag': from opening_film import unpack; at(level(flaps(unpack('flag')['cloth']), ref - 9), 0, .1)
     if what == 'title': n = np.arange(int(3.2 * SR)) / SR; at(level(band(g.normal(size=(len(n), 2)), 500, 4200) * (np.sin(np.pi * np.clip(n / 3.2, 0, 1)) ** 2)[:, None], ref - 19), 0.)      # sand in the wind
     f = int(.03 * SR); s[:f] *= np.linspace(0, 1, f)[:, None]; s[-f:] *= np.linspace(1, 0, f)[:, None]; return s

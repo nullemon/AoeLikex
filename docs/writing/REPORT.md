@@ -1,5 +1,165 @@
 # Report on the writing work
 
+## Seventh list (25 December 2026)
+
+### Three small things for Rani Durgavati
+
+- **Baz Bahadur, Easy, staying away from the pass:** now 0 of 4 won (was 4 of 4). When the Rani does not come, her men leave the pass one by one and go home. The good way still wins: Easy 4 of 4, Standard 4 of 4, Hard 4 of 4.
+- **Narrai, Easy, hurrying back at once:** now 0 of 4 won (was 3 of 3). The riders who stayed outside bring others with them. The good way: Easy 4 of 4, Standard 3 of 4, Hard 2 of 4.
+- **The second day, the crowded gorge:** the gorge is already as wide as the real one (about 400 m, 7 tiles), so the ground stays. Instead there are about a quarter fewer men on both sides by day, and the cannon stand farther apart. Good way by day: Easy 4 of 4, Standard 4 of 4, Hard 3 of 4. Straight at the cannon on Easy: 1 of 4 (was 2 of 4). When a player sends everybody to one cannon at once, it is still a crowd.
+
+The tables in the sixth list below are from before these changes.
+
+### Peshwa Bajirao 1: Palkhed
+
+**The idea:** an army without water needs no battle. Ride near before the Nizam and he hurries, so his cannon stay behind; ride far before him and they keep up. Then, for three minutes, let no man with a water bag come home.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| Lure him, then a troop at each water place (good) | 5 of 5 | 4 of 4 | 3 of 4 |
+| Ride too far ahead, he turns to the river | 0 of 3 | 0 of 3 | 0 of 3 |
+| Attack his army at once | 0 of 2 | 0 of 2 | 0 of 2 |
+| Everybody at one ford | 0 of 2 | 0 of 2 | 0 of 2 |
+| Do nothing | 0 of 2 | 0 of 2 | 0 of 2 |
+
+It lasts about four and a half minutes. Saving in the middle, `campaign.mjs`, `land.mjs palkhed` and the browser are well.
+
+**Invented:** the two wells and two fords as the four water places, the numbers of men, the parties with water bags, and that the captains Malhar Rao Holkar and Ranoji Shinde arrive when the Nizam pitches his tents. The long ride through Berar, Khandesh and Gujarat is only told; here you ride its last hour.
+
+**Not happy with:** all Maratha riders look alike (no pictures of their own yet).
+
+### Peshwa Bajirao 2: Jaitpur, The Ring Around the Ring
+
+**The idea:** four roads feed the camp of Bangash. A road is shut while five men stand on it. But the same men are needed before the fort of Maharaja Chhatrasal, and then against the son who comes from the north. The battle is the question of who stays and who goes.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| Six men to each road, the rest frees the fort, then meets the son (good) | 4 of 4 | 3 of 4 | 3 of 4 |
+| All together from place to place | 0 of 2 | 0 of 2 | not played |
+| All to the roads, nobody to the fort | 0 of 2 | 0 of 2 | not played |
+| Nobody turns against the son | 0 of 2 | 0 of 2 | not played |
+| Storm the camp; do nothing | 0 of 2 each | 0 of 2 each | not played |
+
+It lasts about four to four and a half minutes. Other tests are well.
+
+**Invented:** the four posts, the sorties, and that twelve guardsmen and twelve archers of Bundelkhand come out with the Maharaja. As the story says, in truth he had already got out of Jaitpur when the Peshwa came.
+
+**Not happy with:** the ring stands much closer to the camp than it would have in life, so that a player can see it. Maharaja Chhatrasal, Muhammad Khan Bangash and Qaim Khan wear borrowed figures.
+
+### Peshwa Bajirao 3: Before Delhi
+
+**The idea:** the force of the city is strong beside its cannon and weak far away from them. Show your banner before the wall, let them come out, fall back, and press "Give the sign to turn" when they are far from their guns. Then ride south before the armies are there. The second force is wiser: it follows only if you stay close.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| Fall back, give the sign, ride away (good) | 4 of 4 | 4 of 4 | 2 of 4 (3 of 5 before the last change) |
+| Fight beside their cannon | 0 of 3 | 0 of 3 | not played |
+| Give the sign at once | 0 of 3 | 0 of 3 | not played |
+| Stand still and fight without the sign | 0 of 3 | 0 of 3 | not played |
+| Follow them to the gate | 0 of 3 | 0 of 3 | not played |
+| Stay before Delhi; do nothing | 0 of 3 each | 0 of 3 each | not played |
+
+It lasts about four minutes. No man can enter the city: whoever comes to the gate loses the battle. Other tests are well.
+
+**Invented:** the three places where the banner is shown, two forces instead of one, the button, and that riders of the Wazir stand on the road at Badshahpur just then. The robbery at the festival is only told, not played, as you wished.
+
+**Not happy with:** the great mosque, the observatory of Jai Singh and the garden of Talkatora have no picture, so they are missing. The inside of Delhi is a plain town of our Mughal houses.
+
+### Peshwa Bajirao 4: Bhopal
+
+**The idea:** the best guns in India are beaten by leaving them alone. First stop the grain carts on three roads and carry off the grass. Then the Nizam marches out slowly in a square with a cannon at each corner. Stay round him, just out of reach, and he turns back. Ride at the guns and his men take courage.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| A troop on each road, the grass, then round the square (good) | 5 of 5 | 5 of 5 | 5 of 5 |
+| Ride at the square | 0 of 3 | 0 of 3 | not played |
+| Let the square go | 0 of 2 | 0 of 2 | not played |
+| Attack the town; leave the carts alone; do nothing | 0 of 2 each | 0 of 2 each | not played |
+
+It lasts a little over four minutes.
+
+**Invented:** the three stacks of grass, the captains who make the men near them stronger, and the exact way of the march. The order of what happened is as in the books: hunger, a sharp fight, a slow march, and back again. That the water was spoiled is not shown.
+
+**Not happy with:** there are no guns on camels, for they have no picture. The palace on the dam is missing too. On Hard the good way wins every time; it may be a little easy there. In all four battles the Peshwa now sees very far, so that you can always watch the enemy, and he does not run after anybody by himself.
+
+### The drawings of the stories
+
+`docs/writing/drawings.json`: 22 legends, 81 chapters, 533 paragraphs, and for each one ink drawing with `see`, `who`, `far` and `like`. `node tools/tests/drawings.mjs` compares every word with the stories and finds no fault.
+
+- For Maharana Pratap, Samrat Ashoka, King Porus, Prithviraj Chauhan, Samrat Samudragupta, Pulakeshin II and Rani Naiki Devi the words are those of the game (`js/missions`); for the others those of `docs/writing`. The field `from` says which. Our older texts for Prithviraj Chauhan are not the ones in the game and were not used.
+- **Please decide before the narrator is recorded:** ten chapters read differently in the game than in `docs/writing`: the four of Hammir Dev Chauhan (the game still says "Hammira") and Purandar, Pratapgad, near Kolhapur, Panhala, the pass and Chakan of Shivaji Maharaj (older words in the game). The drawings follow `docs/writing`, which has the full names. We did not touch the finished battles.
+- **Old pictures (`like`):** 380 drawings name one. "Catalogue" means that we read the entry of the museum or a page about it. "From memory" means that nobody has checked it yet: do that before you draw. 153 say honestly that we know none.
+- We have not looked at the pictures themselves, only at their entries. Whether a photograph of a picture may be used must be asked for each museum.
+- **Hard passages:** where the text tells of death by fire, killed people or a dying hero, the drawing shows the moment before, an empty saddle or the people who stay behind. Travelling monks, teachers of faith and gods are not shown.
+- **Not happy with:** nearly all faces before 1550 are guessed. Many small people (a cook, a farmer, a mason) are our idea to carry a paragraph that only explains; they are marked as guessed or have no name.
+
+## Sixth list: whole legends (25 December 2026)
+
+**Respect in every name:** every text in docs/writing now gives people their title ("Rani Durgavati", "Peshwa Bajirao", "Maharaja Chhatrasal"). Some stories are 1 to 7 words longer than our own limit because of it.
+
+### Rani Durgavati, 1: Baz Bahadur (`js/missions/durgavati.js`, practice player `tools/tests/durgavati_play.mjs`)
+
+**Idea:** your men live at home. Ride to the villages so that they see you, and be back at the pass in time. While the Rani stands with them, the men on the height are stronger; without her they lose heart.
+
+| How it was played | Easy | Standard | Hard |
+|---|---|---|---|
+| Good way: villages between the attacks, back in time | 6 of 6 won | 6 of 6 | 5 of 6 |
+| Never leaving the pass | 0 of 3 | 0 of 3 | not played |
+| All villages, never back at the pass | **4 of 4** | 0 of 4 | 0 of 4 |
+| Straight to the enemy camp | 0 of 3 | 0 of 3 | not played |
+| Doing nothing | 0 of 3 | 0 of 3 | not played |
+
+A won game lasts about 6 minutes. These are games of a practice player, no person has played it yet.
+
+**Invented:** three attacks with fixed times, the path of some riders round the ridge, the numbers of men, the names and number of villages apart from Singrampur, the men who come out of the woods behind the enemy. The rest is in docs/places/bazbahadur.md.
+
+**Not happy with:** on Easy the Rani can stay away from the pass and still win. At the third attack about 110 men stand in the pass; on a phone the ones at the back are close together. The small villages have only 3 to 8 houses because the forest is close.
+
+### Rani Durgavati, 2: Narrai
+
+**Idea:** you are the bait. The riders follow into the gorge only while they see the Rani. Lead them slowly to the end of the village, and there your hidden men come from four sides. Then take back the mouth and hold it until evening.
+
+| How it was played | Easy | Standard | Hard |
+|---|---|---|---|
+| Good way: lead them slowly, then the sign | 4 of 4 won | 5 of 6 | 4 of 6 |
+| Riding back at once, so that most stay outside | **3 of 3** | 0 of 3 | not played |
+| Everybody to the mouth at once | 0 of 3 | 0 of 3 | not played |
+| The Rani stands still before the riders | 0 of 3 | 0 of 3 | not played |
+| Doing nothing | 0 of 3 | 0 of 3 | not played |
+
+A won game lasts a little over 4 minutes. Easy was played before the last rush was made smaller.
+
+**Invented:** that the Rani herself leads the riders in (Abul Fazl only says that she let them come), the men on foot who are sent to hold the mouth, the two attacks before evening, all numbers. The cannon and the mouth are from the source.
+
+**Not happy with:** on Easy hurrying back also wins. The village houses hide some of the fight. The cannon stop for the night when the mouth is yours; the source only says that they came the next morning.
+
+### Rani Durgavati, 3: The Second Day
+
+**Idea:** the player decides in the council. By night the three cannon come along the road one after the other: fall on each from the wood and be gone before the riders come. By day they stand in the gorge, but they cannot shoot while their own men run back past them: follow at their heels. Cannon lost in the night are missing in the morning. Behind the village the river rises, and after that nobody comes over the ford.
+
+| How it was played | Easy | Standard | Hard |
+|---|---|---|---|
+| Good way 1: by night on the road | 6 of 6 won | 6 of 6 | 6 of 6 |
+| Good way 2: by day, at their heels | 4 of 4 | 3 of 4 | 4 of 4 |
+| By day straight at the cannon | **2 of 4** | 0 of 3 | 0 of 3 |
+| By night straight into the enemy camp | 0 of 3 | 0 of 3 | not played |
+| By day, never leaving the village | 0 of 3 | 0 of 3 | not played |
+| Doing nothing | 0 of 3 | 0 of 3 | not played |
+
+A won game lasts between 3 and a quarter and 6 minutes. When all three cannon are lost in the night, it is over in about 3 and a half minutes, a little shorter than asked. After the games by day the Rani got three more spearmen; those games were not played again.
+
+**Invented:** the night attack (she wanted it, her officers refused), the cannon coming one after the other, that guns are silent while their own men run past them, all numbers and times. The three attacks, the wound of Prince Bir Narayan and the men who left with him are from Abul Fazl. The rising river is only told by Sleeman, 270 years later. Her end is told in the text after the battle and never shown: in the game she is led from the field.
+
+**Not happy with:** the river does not look higher when it has risen, because the engine cannot draw that; there is rain, a message, and the ford is closed. In the gorge the men stand very close together. The drawing of the cannon is the one of the ox cart, so three guns look alike.
+
+**About all three:** `saved in the middle and loaded` goes on the same; in a few games the test found a difference in the last decimal of a waiting time (-0.0010000000000000009 becomes -0.001), which comes from the rounding when saving. `tools/tests/pulakeshin.mjs` now also plays these chapters.
+
+## Fifth list of small jobs (25 December 2026)
+- Skandagupta and Yashodharman: menu lines in both languages, fifteen names, three and four figures. Not sure how to say: Bhitari, Risthal, Sondani, Mihirakula.
+- `plainer.md`, part 1: 205 plainer texts for the battles in the game, old and new side by side. The old texts were compared with the files by a program. None of it was tried in the game.
+- `plainer.md`, part 2: names and descriptions of units, buildings and improvements, and what does not fit its time. That part rests on the notes in `docs/` and on memory, not on new reading.
+- `shivaji.json`: palanquin instead of litter and carried chair, in the story too. The recorded story in the game still says litter.
+
 ## Fourth list of small jobs (25 December 2026)
 - `menu.json` and `docs/pronunciation.md`: Rudrama Devi, Rajaraja and Chandragupta added. Not sure how to say: Rudrama, Warangal, Chandupatla, Kandalur Salai, Jata Choda, Bhaddasala.
 - `figures-needed.md`: the five newest legends, six figures each. There are no picture pages for them, so most looks are guessed, and several sources are named from memory: look first.

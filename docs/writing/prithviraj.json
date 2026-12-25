@@ -3,11 +3,11 @@
   "nr": 1,
   "title": "The Cousin",
   "when": "Gudapura, about 1180",
-  "story": "You are <b>Prithviraj</b>, king of Ajmer. You were a boy when your father died, and your mother and her ministers ruled for you. Now you rule alone, and you are still very young. Your cousin Nagarjuna wants to see whether you can. His father was king once, and he has taken the fort of Gudapura. Three chiefs have come with their men. They look at you more than at the fort. Stay close to them, and they will fight. Take Gudapura back.",
+  "story": "You are <b>Prithviraj Chauhan</b>, king of Ajmer. You were a boy when your father died, and your mother and her ministers ruled for you. Now you rule alone, and you are still very young. Your cousin Nagarjuna wants to see whether you can. His father was king once, and he has taken the fort of Gudapura. Three chiefs have come with their men. They look at you more than at the fort. Stay close to them, and they will fight. Take Gudapura back.",
   "hint": "Stay near your three chiefs, for they fight only when you are close, and bring down the hall of Gudapura.",
   "goals": [
    "Take the fort of Gudapura",
-   "Keep Prithviraj alive"
+   "Keep Prithviraj Chauhan alive"
   ],
   "messages": [
    "The first chief has seen you. His men take up their shields.",
@@ -19,7 +19,7 @@
   ],
   "won": "Gudapura is yours again, and the three chiefs have seen their king in front. They will expect to see him there next time too.",
   "lost": "The king has fallen, and the chiefs lead their men home. Your cousin keeps the fort and calls himself lord there.",
-  "truth": "<b>What happened about 1180:</b> Prithviraj besieged Gudapura with foot soldiers, horsemen, camels and elephants, and took it. Nagarjuna escaped, but his wife and his mother were captured. Devabhata, probably his officer, fought to the end. We know this from a poem written at Prithviraj’s own court. It is proud of cruel things too, such as what was done with the bodies of the defeated at the gate of Ajmer. So the first war we know of in his reign was fought inside his own family. Where Gudapura lay is not certain; some think of today’s Gurgaon. The three chiefs are our invention.",
+  "truth": "<b>What happened about 1180:</b> Prithviraj Chauhan besieged Gudapura with foot soldiers, horsemen, camels and elephants, and took it. Nagarjuna escaped, but his wife and his mother were captured. Devabhata, probably his officer, fought to the end. We know this from a poem written at the king’s own court. It is proud of cruel things too, such as what was done with the bodies of the defeated at the gate of Ajmer. So the first war we know of in his reign was fought inside his own family. Where Gudapura lay is not certain; some think of today’s Gurgaon. The three chiefs are our invention.",
   "sources": [
    "https://en.wikipedia.org/wiki/Prithviraj_Chauhan",
    "https://archive.org/download/early-chauhan-dynasties-dashrath-sharma/Early%20Chauhan%20Dynasties%20%28Dashrath%20Sharma%29_djvu.txt"
@@ -35,12 +35,12 @@
   "nr": 2,
   "title": "Mahoba",
   "when": "The Chandela country, 1182 to 1183",
-  "story": "You are <b>Prithviraj</b>, and your army has crossed the Betwa. To the south-east of your kingdom lies the land of the Chandela kings, and Paramardi rules it. You want him to know your name. You have not come to keep his land. This is a raid, and a raid is won only when you are home again. The singers of Mahoba tell of two brothers, Alha and Udal, who stand in your way. Beat their army. Then look behind you. The way home leads through every village you met.",
+  "story": "You are <b>Prithviraj Chauhan</b>, and your army has crossed the Betwa. To the south-east of your kingdom lies the land of the Chandela kings, and Paramardi rules it. You want him to know your name. You have not come to keep his land. This is a raid, and a raid is won only when you are home again. The singers of Mahoba tell of two brothers, Alha and Udal, who stand in your way. Beat their army. Then look behind you. The way home leads through every village you met.",
   "hint": "Beat the army before Mahoba, bring half your men back over the river, and leave the villages in peace.",
   "goals": [
    "Beat the army before Mahoba",
    "Bring half of your men back over the river",
-   "Keep Prithviraj alive"
+   "Keep Prithviraj Chauhan alive"
   ],
   "messages": [
    "A village. The people stand in their doorways and watch how you behave.",
@@ -53,7 +53,7 @@
   ],
   "won": "You have beaten the army of Mahoba, and enough of your men are home to tell of it. Paramardi knows your name now.",
   "lost": "The raid went in quickly and did not come out again. The road home was the harder battle.",
-  "truth": "<b>What happened in 1182 or 1183:</b> an inscription of Prithviraj’s time at Madanpur says that he laid the Chandela land waste. He did not keep the land, or not for long. A year or so later there were inscriptions of Paramardi at Mahoba again, and he was still king in 1201, nine years after Prithviraj’s death. Alha and Udal are the heroes of old ballads, which mix true things with invented ones. How the battle went, nobody knows. The villages that open or close the road belong to our game. The raid won Prithviraj little, and it made a neighbour his enemy.",
+  "truth": "<b>What happened in 1182 or 1183:</b> an inscription of Prithviraj Chauhan’s time at Madanpur says that he laid the Chandela land waste. He did not keep the land, or not for long. A year or so later there were inscriptions of Paramardi at Mahoba again, and he was still king in 1201, nine years after Prithviraj Chauhan’s death. Alha and Udal are the heroes of old ballads, which mix true things with invented ones. How the battle went, nobody knows. The villages that open or close the road belong to our game. The raid won the king little, and it made a neighbour his enemy.",
   "sources": [
    "https://en.wikipedia.org/wiki/Prithviraj_Chauhan",
    "https://en.wikipedia.org/wiki/Paramardi",
@@ -70,12 +70,12 @@
   "nr": 4,
   "title": "Second Tarain",
   "when": "Tarain in Haryana, 1192",
-  "story": "You are <b>Prithviraj</b>. Last year you broke Muizz ad-Din of Ghor on this field, and he was led away wounded. Now he is back. You wrote that he might go home in peace. He answered politely that he must first ask his brother, the king. So your camp slept well. It is still dark, nobody has eaten, and arrows are falling among the tents. His riders shoot, turn away and shoot again. They want you to follow. Every horse that runs after them will be tired by noon.",
-  "hint": "Do not chase the archers: keep Prithviraj near his chiefs to hold them back until late afternoon.",
+  "story": "You are <b>Prithviraj Chauhan</b>. Last year you broke Muizz ad-Din of Ghor on this field, and he was led away wounded. Now he is back. You wrote that he might go home in peace. He answered politely that he must first ask his brother, the king. So your camp slept well. It is still dark, nobody has eaten, and arrows are falling among the tents. His riders shoot, turn away and shoot again. They want you to follow. Every horse that runs after them will be tired by noon.",
+  "hint": "Do not chase the archers: keep Prithviraj Chauhan near his chiefs to hold them back until late afternoon.",
   "goals": [
    "Hold until late afternoon, and keep your elephants and your middle line standing",
    "Or wound Muizz ad-Din",
-   "Keep Prithviraj alive"
+   "Keep Prithviraj Chauhan alive"
   ],
   "messages": [
    "Arrows in the dark! Wake the men in the nearest tents first.",
@@ -87,8 +87,8 @@
    "Late afternoon. The elephants still stand. Hold a little longer!"
   ],
   "won": "You did not run after them, and so they could not break you. The fresh horsemen of Ghor found a line that still stood.",
-  "lost": "Prithviraj has fallen, and the army scatters over the plain. The archers of Ghor only had to wait until you were tired.",
-  "truth": "<b>What happened at Tarain in 1192:</b> this battle was lost. Mounted archers wore the army out, and then about 12,000 fresh horsemen broke it. Govind Rai of Delhi was killed; Muizz ad-Din is said to have known him by two broken teeth, from their fight the year before. Prithviraj was caught as he fled. A writer of the time says that he was spared at first, then put to death for a plot. That he shot his enemy, blind and guided by a poet’s voice, is a legend. Muizz ad-Din, also called Muhammad of Ghor, lived until 1206. Within about a year his general Aibak held Delhi.",
+  "lost": "Prithviraj Chauhan has fallen, and the army scatters over the plain. The archers of Ghor only had to wait until you were tired.",
+  "truth": "<b>What happened at Tarain in 1192:</b> this battle was lost. Mounted archers wore the army out, and then about 12,000 fresh horsemen broke it. Govind Rai of Delhi was killed; Muizz ad-Din is said to have known him by two broken teeth, from their fight the year before. Prithviraj Chauhan was caught as he fled. A writer of the time says that he was spared at first, then put to death for a plot. That he shot his enemy, blind and guided by a poet’s voice, is a legend. Muizz ad-Din, also called Muhammad of Ghor, lived until 1206. Within about a year his general Aibak held Delhi.",
   "sources": [
    "https://en.wikipedia.org/wiki/Prithviraj_Chauhan",
    "https://en.wikipedia.org/wiki/Second_Battle_of_Tarain",

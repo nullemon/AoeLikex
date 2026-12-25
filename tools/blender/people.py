@@ -165,6 +165,7 @@ GEAR['queen'] = dict(skin='#b8774a', torso='tunic', coat=edged(weave('dot', 13, 
 GEAR['boyking'] = dict(skin='#bd7c4e', torso='tunic', coat=edged(weave('dot', 13, .046, '#e8a32c', '#fbe9b8'), (.010, MAD)), skirt=edged(weave('dot', 13, .046, '#e8a32c', '#fbe9b8'), (.012, GLD), (.020, MAD), (.010, GLD)), sleeve=edged(weave('dot', 8, .040, '#e8a32c', '#fbe9b8'), (.012, GLD)), long=edged(weave('dot', 7, .040, '#e8a32c', '#fbe9b8'), (.016, GLD)), dhoti='#f6ead0', pleat=('#f6ead0', GLD), hem=.262, beard=None, tache='none', hat='pagri', trim=GLD, torque=True, beads=True, shins='anklet')
 RIDERS3 = ('rajput', 'ghuridarcher', 'ghuridlancer', 'prithviraj', 'savar')
 GREEKS = ('phalangite', 'companion', 'alexander')
+LIKE = {}      # riders from other files -> the rider here whose weapon and hands they share (mewar.py)
 OWN = (*GREEKS, 'villagerw', 'guardsman', 'ashoka', 'cholaguard', 'queen', 'boyking', *RIDERS3)      # units with an outfit of their own on borrowed movements
 KIN = {'villagerw': 'villager', 'phalangite': 'spearman', 'companion': 'horseman', 'alexander': 'horseman', 'guardsman': 'swordsman', 'ashoka': 'horseman', 'warelephant': 'elephant', 'naiki': 'elephant', 'queen': 'villager', 'boyking': 'villager', 'cholaguard': 'spearman', **{k: 'horseman' for k in RIDERS3}}      # whose movements and weapon they share
 import gunpowder      # the soldiers of Age 4

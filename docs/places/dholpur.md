@@ -71,3 +71,9 @@ Trees, fields, animals. Gharials and river turtles live in the Chambal: they may
 
 ## What may be fought over, and what not
 Fought over: the three camps, the roads. The fort is a place on the map, not a target of this chapter. Never a target: the homes of the town. Temples and mosques of 1518 are not known to us by place; if one is shown in the town, nobody attacks it. The ferrymen and their boats are left in peace.
+
+## In the game
+The battle is `dholpur` in `js/missions/sanga.js`. The one idea: when one camp is attacked, the next general thinks for 50 seconds (70 on easy, 42 on hard) before he marches. If nobody is attacked for too long, all three agree and come together. The last one packs his tents and rides off towards Bayana. Mian Husain only watches, unless somebody comes within eight tiles.
+- The old fort is drawn 15 by 15 tiles with straight corners, larger than on the map of today (about 9 by 8), so that soldiers can be seen in it. Its garrison takes no part.
+- Left out: the tank, the ferry and all but one of the elephants of the second camp.
+- Ours: the bread and water found in the tents, and all the times.

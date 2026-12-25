@@ -8,7 +8,7 @@ The texts under **Opening** and **What happened** are meant for the game as they
 
 ## 1. Rules for every chapter
 
-1. **The side.** Against a force from outside India you are the Indian side. When both sides are Indian, you are the legend.
+1. **The side.** Against a force from outside India you are the Indian side. When both sides are Indian, you are the legend. **New, 25 December 2026 (owner):** every Indian kingdom gets a campaign in time, the Mughals from Akbar on included, so the same battle may be played from the other side in the other kingdom's campaign. See section 4a.
 2. **You fight to win.** Every chapter can be won, also the ones that were lost. After it, won or lost, the player reads "What happened in ...": who really won, who fell, what followed, what is doubtful. That text never changes with the result.
 3. **Three words for doubt.** "According to tradition" for ballads and late stories. "Reported" for numbers from one side. "Nobody knows" when nobody knows.
 4. **Not in the game:** attacks on temples, mosques, churches or monasteries; harm to unarmed people; the burning of the women at a fallen fort (told in one plain sentence, never shown); beheadings; religious teachers.
@@ -88,6 +88,34 @@ Read this before trusting a number.
 
 That is 31 legends or groups and 114 chapters, 3 of them made. Nobody has to build them all.
 
+## 4a. The other side: campaigns that use battles we already have
+
+The owner's wish. Lands, buildings and many figures exist, so such a campaign costs much less than a new one. What is needed: a story of its own, new aims, the computer leading the side the player had before, and a fair ending.
+
+- Both campaigns tell the same facts. What changes is who speaks, what he knew and what he wanted. No campaign makes the other side the villain, and none takes back respect already given: Maharana Pratap stays Maharana Pratap when you fight against him.
+- The first campaign of a battle is never changed for it. The chapter gets an id of its own (`haldighati_amber`), its own balance and its own test.
+- Against a force from outside (Alexander, Muizz ad-Din, Timur, the Companies) you stay the Indian side.
+- Not played by the attacker: Chittor 1568, where thousands of country people were killed after the fall. It is told in words.
+
+First of this kind, **Jalaluddin Muhammad Akbar** (born 15 October 1542 at Umarkot in Sindh, died 27 October 1605). Checked on 25 December 2026, mostly in Wikipedia; books of the time were not opened. What stays open is said so.
+
+| Chapter | You | Land | Known | Open or disputed | What is new |
+|---|---|---|---|---|---|
+| 1. Panipat, 5 November 1556 | Ali Quli Khan, who led the army; Akbar (13) and Bairam Khan stood about eight miles behind | new | Hemu's guns were taken before the battle; a deep ravine saved the centre; an arrow in the eye felled Hemu | 500 elephants (Sarkar), not 1,500; the Mughal number is unclear (10,000 or 30,000). Who killed the wounded Hemu is told in two ways | elephants stopped at the ravine |
+| 2. Ranthambore, 8 February to 21 March 1569 | Akbar | exists | covered ways, guns on the rocks facing the fort; ended by treaty with Rao Surjan Hada of Bundi | Wikipedia's page says 1568, but then Akbar was still before Chittor; army numbers contradict each other | a siege that is won by terms; animals are not shown dragging guns under fire |
+| 3. The Ride to Gujarat, 2 September 1573 | Akbar | new | about 600 miles to besieged Ahmedabad, outnumbered; Muhammad Husain Mirza and Ikhtiyar-ul-Mulk fell | nine days or eleven; from Agra or Fatehpur Sikri; 3,000 riders: one extract only | a very fast march, small force |
+| 4. Haldighati, 18 June 1576 (`haldighati_amber`) | Man Singh of Amber, aged 25 | exists | wings broken, reserve under Madho Singh, Mihtar Khan's drums and false rumour; Maharana Pratap got away and was not pursued | Badauni has 21 June; about 10,000 men (Badauni), 5,000 to 10,000 (Chandra) | hold the first charge until the rear guard comes |
+| 5. Gogunda, from 23 June 1576 | Man Singh | exists | barricades, little grain; Pratap soon back | Akbar's anger at Man Singh is told, its length is not known; mangoes and meat not confirmed | the winner is the hungry one |
+| 6. Ahmednagar, 1595 to 1596 | Prince Murad | exists | the breach was closed overnight; Berar was ceded | see docs/places/ahmednagar.md | the good end is the treaty |
+
+Where sources differ (the day of Haldighati, the 3,000 riders, who killed Hemu) the story says so. Hemu, Rao Surjan Hada and Sultana Chand Bibi get the same courtesy as everyone else.
+
+Sources: [Second Battle of Panipat](https://en.wikipedia.org/wiki/Second_Battle_of_Panipat), [Akbar](https://en.wikipedia.org/wiki/Akbar), [Gujarat under Akbar](https://en.wikipedia.org/wiki/Gujarat_under_Akbar), [Battle of Haldighati](https://en.wikipedia.org/wiki/Battle_of_Haldighati), [Man Singh I](https://en.wikipedia.org/wiki/Man_Singh_I), [Siege of Ranthambore](https://en.wikipedia.org/wiki/Siege_of_Ranthambore_(1568)); 3,000 riders: extract of a web search (x).
+
+**Built: `haldighati_amber`** (js/missions/akbar.js, story in docs/writing/akbar.json, shown only at `?akbar`). You give ground from the broken land below the pass to the plain of Rakt Talai. The first charge has a strength that wears off, quicker on the plain. Your badly wounded run for the river, theirs gather at the pass and come again. The drums of the rear guard work once, and only when the charge is tired: then your men come back and theirs stay away. Maharana Pratap cannot be killed or caught; wounded, he leaves, a Jhala chief takes the umbrella, and nobody pursues. Our inventions: that the moment of the drums was a choice of Man Singh, that the wounded of Mewar came back, the number of men, the shapes of the bodies, Madho Singh and Mihtar Khan without figures of their own. Left out: the horse of the Maharana by name, prisoners, the officers' quarrel over whom to shoot at.
+
+Next candidates, all with lands we have: Alauddin Khalji's Delhi against the Mongols; Harsha at the Narmada against Pulakeshin II; Raja Jai Singh of Amber at Purandar 1665, which ends in a treaty.
+
 ## 5. Maharana Pratap (Mewar, 1540 to 1597)
 
 **Life in five lines.** Born 1540 at Kumbhalgarh. Crowned at Gogunda in 1572. Refused to bow to Akbar at court, fought in 1576 at Haldighati, lost the field and nearly all his forts, lived in the hills, and won most of Mewar back after 1582. Died in January 1597 at Chavand, reportedly after a hunting injury. Chittor he never regained.
@@ -110,7 +138,7 @@ That is 31 legends or groups and 114 chapters, 3 of them made. Nobody has to bui
 - **Idea: day and night.** By day the enemy breaks the wall, by night you mend it, by torchlight. But a captain who stands beside a gap in that light is shot by a marksman whom you cannot reach.
 - **Heroes:** Jaimal, Patta. **Pictures:** covered trench, tent camp, siege gun.
 
-> **Opening.** It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army. Your prince, Pratap, is not here. His father the Rana has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.
+> **Opening.** It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army. Prince Pratap, the future Maharana, is not here. His father the Rana has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.
 
 > **What happened at Chittor:** the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again. On the evening of 22 February Jaimal was seeing to the repairs by torchlight when Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning. The women of the fort chose death by fire. In that fight an elephant struck Patta down, and he was brought to Akbar still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers. It was told later that Akbar set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two. Where Prince Pratap was during the siege, we could not find out. Four years later he became Rana of a Mewar without Chittor.
 
@@ -337,7 +365,7 @@ What is known of dress is little. A writer in the [Indian Antiquary, vol. 50](ht
 - **Idea: open the gate from inside.** You begin with two forces that cannot reach each other. The ropes carry one man every few seconds and break once. If Tanaji falls, your men waver; bring Suryaji to them and they stand again.
 - **Heroes:** Tanaji, Suryaji. Opponent: Uday Bhan. **Needs:** cliff with ropes.
 
-- **As built** (`js/missions/shivaji_sinha.js`): one man goes up the rope every two seconds, and it breaks at the sixteenth for forty seconds. A watch with lamps sees whoever comes too near; then the garrison wakes, one man after the other. Three men or more at the gate, and more than the enemy has there, open it for Suryaji. If Tanaji falls, his men waver until his brother stands among them. Won when the gate is open, Uday Bhan has fallen and less than a third of the garrison is left: the rest lay down their arms.
+- **As built** (`js/missions/shivaji_sinha.js`): one man goes up the rope every two seconds, and it breaks at the sixteenth for forty seconds. A watch with lamps sees whoever comes too near; then the garrison wakes, one man after the other. Three men or more at the gate, and more than the enemy has there, open it for Suryaji. If Tanaji falls, his men waver until his brother stands among them. When the gate is open, the rest of the garrison falls back to the hall: a pause to draw breath and to wait for the men at the rope, then the last stand of Uday Bhan. While his men stand before him few blows reach him; wounded, he steps back to the door and the last men of his house come out. Won when the gate is open, Uday Bhan has fallen and less than a third of the garrison is left: the rest lay down their arms.
 
 > **Opening.** You are Tanaji Malusare, a friend of the king since you were boys. He has decided to take back what the treaty cost him, and he begins with Kondhana, the strongest. On three sides the rock falls straight down. That is why nobody watches it. Uday Bhan commands inside, a Rajput who has never been surprised. You will go up by rope in the dark. Your brother Suryaji waits below the gate with the rest. Get to the gate and let him in.
 
@@ -494,6 +522,7 @@ Sources: [Rana Sanga](https://en.wikipedia.org/wiki/Rana_Sanga) (x), [Khatoli](h
 
 #### 1. Khatoli (1517)
 - **Known:** Beat Ibrahim Lodi in about five hours, lost an arm by a sword and was lamed by an arrow. That Ibrahim himself, or a prince, was captured is told in different ways. Place disputed. **Game:** open battle, horse against horse. Win: Ibrahim leaves the field. Lose: Sanga falls. **Idea:** whenever Sanga is badly hurt he does not fall, but loses something for good (an arm: weaker blow; a leg: must stay mounted), and his men fight harder for a minute. **Needs:** nothing new.
+- **Built (`khatoli`):** see "In the game" in docs/places/khatoli.md.
 
 > **Opening.** Sultan Ibrahim Lodi has been on the throne of Delhi for a few months, and he wants to show his nobles what he is worth. You are Sanga, Rana of Mewar. You lost an eye long ago, in a quarrel with your own brothers. That was the price of the throne, and you have never been sorry for yourself. His horsemen are many, and they are Afghans, good riders. Meet them in the open. It will be over before noon, one way or the other.
 
@@ -501,6 +530,7 @@ Sources: [Rana Sanga](https://en.wikipedia.org/wiki/Rana_Sanga) (x), [Khatoli](h
 
 #### 2. Dholpur (1518 or 1519)
 - **Known:** Ibrahim's second army, divided by jealous commanders, was beaten and chased toward Bayana. Thin sources. **Game:** Win: break three enemy bodies one by one. Lose: Sanga falls. **Idea:** the enemy commanders distrust each other: attack one, and the next waits sixty seconds before he helps. **Needs:** nothing new.
+- **Built (`dholpur`):** see "In the game" in docs/places/dholpur.md.
 
 > **Opening.** The Sultan wants his revenge and has sent everybody he has. That is his mistake. His old nobles hate his new ones, and he has put both into the same army. Look at their camps: far apart, each with its own drum. When one is attacked, the other will first ask himself whether he is sorry. You have fewer men, one arm and one good leg. But all your men want the same thing. Strike the nearest camp, and be quick about it.
 
@@ -508,6 +538,7 @@ Sources: [Rana Sanga](https://en.wikipedia.org/wiki/Rana_Sanga) (x), [Khatoli](h
 
 #### 3. Gagron (1519)
 - **Known:** Sanga beat Mahmud Khalji II of Malwa and his Gujarat allies. Mahmud was wounded and captured. Sanga had him nursed, kept him at Chittor for some months and sent him home. **Game:** Win: capture Mahmud alive. Lose: Mahmud dies, or Sanga falls. **Idea:** a chapter in which the enemy king must not be killed. Beat down his guard, then bring Sanga himself to him. **Heroes:** Sanga, Medini Rai, Viramdev of Merta. **Needs:** nothing new.
+- **Built (`gagron`):** see "In the game" in docs/places/gagron.md.
 
 > **Opening.** Mahmud, Sultan of Malwa, was saved from his enemies by the Rajput chief Medini Rai. Then he became afraid of him and drove him out, and Medini Rai has come to you. Now Mahmud marches against you both, with horsemen from Gujarat. They have ridden all day and mean to rest. Do not give them time. But remember: Mahmud fights in the front line, and he is braver than he is wise. A dead sultan is a feud for ever. A living one is a neighbour.
 
@@ -515,6 +546,7 @@ Sources: [Rana Sanga](https://en.wikipedia.org/wiki/Rana_Sanga) (x), [Khatoli](h
 
 #### 4. Bayana (February 1527)
 - **Known:** Sanga besieged Bayana, beat a sally and then a relief force sent by Babur under Abdul Aziz. **Game:** Win: the fort gives in and the relief is beaten. Lose: the relief joins the garrison. **Idea:** two enemies who must not meet. Four divisions, four roads; you see only dust from afar. **Needs:** nothing new.
+- **Built (`bayana`):** see "In the game" in docs/places/bayana.md.
 
 > **Opening.** Everyone expected that the man from Kabul would take his gold and go home, as others had done. Babur is staying. So the fight for Hindustan is between him and you. Hasan Khan of Mewat has come to you, and Prince Mahmud Lodi, brother of the dead Sultan: Afghans and Rajputs in one camp. Bayana guards the road to Agra. Babur has sent riders to save it. Keep them away from the walls, and the fort will open its gate.
 
@@ -522,6 +554,7 @@ Sources: [Rana Sanga](https://en.wikipedia.org/wiki/Rana_Sanga) (x), [Khatoli](h
 
 #### 5. Khanwa (March 1527)
 - **Known:** 16 or 17 March. Babur: wagons chained in line, matchlocks, field guns, bodies of horse that swing round the wings. Sanga charged the wings for hours, was hit and carried off. The chief Silhadi is said to have changed sides; some historians doubt it. Numbers wide apart. **Game:** Win: break one wing and take the guns from behind, or make Babur leave. Lose: Sanga falls. **Idea:** the wagon line cannot be charged from the front. If Sanga is hit, a noble takes his umbrella and the fight goes on for five minutes. Silhadi's troop stands on your right and hesitates; the player reads in the text that nobody knows. **Heroes:** Sanga, Hasan Khan Mewati, Mahmud Lodi; against them Babur, Humayun. **Needs:** matchlock man, cannon, wagon line.
+- **Built (`khanwa`):** see "In the game" in docs/places/khanwa.md.
 
 > **Opening.** There they are, behind their wagons. Babur has tied carts together with iron chains, as he did at Panipat, and between the carts stand men with guns. You have never lost a great battle. You have one eye, one arm and eighty scars, and behind you stands the largest army that Rajasthan has ever sent out, with Hasan Khan's Mewatis and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break his wings, and come to the guns from behind.
 
@@ -558,6 +591,7 @@ Sources: [Chand Bibi](https://en.wikipedia.org/wiki/Chand_Bibi) (partly marked a
 
 #### 1. The Breach (December 1595 to February 1596)
 - **Known:** Prince Murad's army, led in fact by several quarrelling commanders, dug mines. One blew down about 80 feet of the fort's wall, dated 17 or 20 February 1596. The city itself had no wall then. She stood in the gap, and by morning the wall was up again. That she wore a veil, a sword and armour, and that silver was shot when lead ran out, is **tradition**. Peace: Berar was given up. How she died in 1599 or 1600 is told in Chapter 2 from memory **(m)**. **Game:** Win: the breach is closed at dawn. Lose: the enemy holds it, or she falls. **Idea:** one long night in real time: a hole of eight tiles, builders behind, fighters in front, and the more fighters stand there, the less room there is to build. Earlier: find two of three mines before they go off. **Heroes:** Chand Bibi. **Needs:** mine, breach, matchlock, cannon.
+- **Built (`ahmednagar`):** see "In the game" in docs/places/ahmednagar.md.
 
 > **Opening.** Four parties in Ahmednagar have each chosen a different child to be king, and one of them has called in the Mughals. Now their army lies around the fort, and it is sorry that it was so easy. You are Chand Bibi. You were regent of Bijapur, you speak five languages, and you are the only one here to whom all of them listen. The miners are digging under your wall. Listen for them. When the wall falls, somebody must stand in the gap.
 
@@ -565,6 +599,7 @@ Sources: [Chand Bibi](https://en.wikipedia.org/wiki/Chand_Bibi) (partly marked a
 
 #### 2. Sonpet (8 and 9 February 1597)
 - **Known:** Suhail Khan led Bijapur, Golconda and Ahmednagar, up to 60,000 in Mughal books, against Khan-i-Khanan Rahim near the Godavari. First day even or better for the Deccan; in the dark both sides lost their way; next morning the Mughals won. The night and the numbers are from memory **(m)**. **Game:** Win: still hold the field at sunrise and break Rahim's centre. Lose: Suhail Khan falls. **Idea:** night between two halves: in the dark nobody knows whose drums are near; gather your scattered men by torch before the other side does. **Heroes:** Suhail Khan; against him Rahim, soldier and poet. **Needs:** cannon.
+- **Built (`sonpet`):** see "In the game" in docs/places/sonpet.md.
 
 > **Opening.** Chand Bibi has written to Bijapur and Golconda: today it is Ahmednagar, tomorrow it is you. For once they have listened. You are Suhail Khan, and three kingdoms have given you their armies. Across the river stands Rahim, the Khan-i-Khanan, who writes verses that every village in Hindustan sings, and who is a dangerous soldier. The battle will last longer than the light. When the sun goes down, do not let your men run after plunder. Whoever still has an army at dawn will have won.
 

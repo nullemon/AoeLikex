@@ -209,6 +209,19 @@ if WHO_ in ('rustamzaman', 'fazlkhan'): horse.Beast = lambda kind, coat, *a, **k
 if WHO_ == 'shivajirides': horse.Beast = lambda kind, coat, *a, **k: _Beast(kind, horse.GREY, *a, **k)
 
 
+def khanda(slim=False):
+    """The straight Rajput sword: broad, wider towards a blunt point, a gilt spine at the root, a spike behind the disc. slim: a plain straight sword with a cross guard."""
+    def make(ha):
+        g = joint(ha, (0, 0, -.018)); gold, st = mat('#f0b030', .3, .6), mat('#dfe9ea', .35, .25); v = []
+        rod((-.050, 0, 0), (.040, 0, 0), .0125, mat('#7a1f18', .7), g, seg=8); rod((-.062, 0, 0), (-.050, 0, 0), .028, gold, g, seg=12); rod((-.062, 0, 0), (-.100, 0, 0), .0065, gold, g, .004, seg=6); box(.018, .024, .100, (.044, 0, 0), gold, g)
+        if not slim: tube([(.044, 0, -.046), (.018, 0, -.056), (-.020, 0, -.050), (-.050, 0, -.024)], .0075, gold, g, seg=6)
+        for x, w, t in ((.05, .020, .0075), (.34, .018, .006), (.54, .013, .005), (.61, .002, .002)) if slim else ((.05, .021, .0080), (.30, .023, .0070), (.50, .030, .006), (.575, .026, .005), (.615, .006, .003)): v += [(x, 0, w), (x, t, 0), (x, 0, -w), (x, -t, 0)]
+        mesh(v, [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(len(v) // 4 - 1) for i in range(4)], st, g, smooth=False)
+        if not slim: box(.20, .0175, .012, (.155, 0, 0), gold, g)
+        return g
+    return make
+
+
 def dhal(g, r, back=False):
     """Round shield of black hide with four bosses and a ring in the owner's colour. It faces +y, or -x on a man's back."""
     n, m = 40, 9; put = (lambda a, h, b: (-h, a, b)) if back else (lambda a, h, b: (a, h, b)); v, c, f = [put(0, .050, 0)], [C('#241812')], []

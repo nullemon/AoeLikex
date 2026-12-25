@@ -74,6 +74,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Ghor | GOHR | ɡˈoːɾ |  |
 | Ghurid | GOO-rid | ɡˈuːɾɪd |  |
 | Tabarhind | tuh-bur-HIND | təbəɾhˈɪnd |  |
+| Muhammad of Ghor | moo-HUM-mud of GOHR | mʊhˈʌmməd ɒv ɡˈoːɾ | the name in all shown and spoken texts |
 | Muizz ad-Din | moo-IZ ood-DEEN | mʊˈɪz ʊddˈiːn |  |
 | Prithviraj | PRITH-vee-raaj | pɾˈɪtʰʋiːɾɑːʤ |  |
 | Chauhan | chow-HAAN | ʧɔːhˈɑːn |  |
@@ -160,6 +161,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Maharashtra | muh-haa-RAASH-truh | məhɑːɾˈɑːʃʈɾə |  |
 | Rajasthan | RAA-juh-staan | ɾˈɑːʤəstʰɑːn |  |
 | Gujarat | goo-juh-RAAT | ɡʊʤɾˈɑːt |  |
+| Abu | AA-boo | ˈɑːbuː | आबू |
 | Mount Abu | mount AA-boo | mˈWnt ˈɑːbuː |  |
 | Pulakeshin | poo-luh-KAY-shin | pˌʊləkˈeːʃɪn |  |
 | Chalukyas | chuh-LOOK-yuz | ʧəlˈʊkjəz |  |
@@ -499,3 +501,34 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Megasthenes | muh-GAS-thuh-neez | məɡˈæsθəniːz | the English way; in Hindi मेगस्थनीज़ |
 | Indus | IN-dus | ˈɪndəs | the English word; in Hindi सिंधु |
 | salai | SAA-lI | sˈɑːlI | शालै; the word in the text of Kandalur |
+| Maharana | muh-haa-RAA-naa | məhɑːɾˈɑːɳɑː | महाराणा, the title of the rulers of Mewar; the n with the tongue bent back, all a long but the first |
+| Maharanas | muh-haa-RAA-naaz | məhɑːɾˈɑːɳɑːz |  |
+| Maharaj | muh-haa-RAAJ | məhɑːɾˈɑːʤ | महाराज |
+| Chhatrapati | chhut-ruh-puh-tee | ʧʰˌʌtɾəpətˈiː | छत्रपती |
+| Samrat | sum-RAAT | səmɾˈɑːt | सम्राट, emperor |
+| Hammir | hum-MEER | həmmˈiːɾ | हम्मीर |
+| Dev | DAYV | dˈeːʋ | देव |
+| Sangram | sung-GRAAM | səŋɡɾˈɑːm | संग्राम |
+| Jijabai | jee-jaa-BAA-ee | ʤiːʤɑːbˈɑːiː | जिजाबाई |
+| Bajiprabhu | baa-jee-PRUB-hoo | bɑːʤiːpɾˈʌbʰuː | बाजीप्रभू |
+| Murarbaji | moo-raar-BAA-jee | mʊɾɑːɾbˈɑːʤiː | मुरारबाजी |
+| Mirza | MEER-zaa | mˈiːɾzɑː | मिर्ज़ा |
+| Palkar | PAAL-kur | pˈɑːlkəɾ | पालकर |
+| Skandagupta | skun-duh-GOOP-tuh | skəndəɡˈʊptə |  |
+| Yashodharman | yuh-shoh-DHUR-mun | jəʃoːdʰˈʌɾmən |  |
+| Prakashadharma | pruh-kaa-shuh-DHUR-muh | pɾəkɑːʃədʰˈʌɾmə |  |
+| Toramana | toh-ruh-MAA-nuh | toːɾəmˈɑːɳə |  |
+| Mihirakula | mi-hi-ruh-KOO-luh | mɪhɪɾəkˈʊlə |  |
+| Hunas | HOO-nuz | hˈuːɳəz |  |
+| Baladitya | baa-LAA-dit-yuh | bɑːlˈɑːdɪtjə |  |
+| Pushyamitras | poosh-yuh-MIT-ruz | pʊʃjəmˈɪtɾəz |  |
+| Bhitari | BHI-tuh-ree | bʰˈɪtəɾiː |  |
+| Dashapura | duh-shuh-POO-ruh | dəʃəpˈʊɾə |  |
+| Mandsaur | mund-SOWR | məndsˈɔːɾ | मंदसौर |
+| Risthal | RIS-thul | ɾˈɪstʰəl |  |
+| Sondani | sohn-DUH-nee | soːndˈʌniː |  |
+| Guptas | GOOP-tuhz | ɡˈʊptəz | गुप्त |
+| Gupta | GOOP-tuh | ɡˈʊptə | गुप्त |
+| Madho | MAA-dhoh | mˈɑːdʰoː | माधो, as in Madho Singh |
+| Mihtar | MIH-tur | mˈɪhtəɾ | मिहतर, Mihtar Khan of the Mughal rear guard |
+| Raje | RAA-jay | ɾˈɑːʤeː | राजे, as in Shahaji Raje |

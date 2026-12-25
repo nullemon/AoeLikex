@@ -21,8 +21,8 @@ const LANDINGS = [
   { t: 95, at: UPSTREAM, men: { companion: 4 }, say: 'Horsemen on our bank! Alexander has crossed upstream in the storm. The prince and his chariots are nearest.' },
   { t: 170, at: UPSTREAM, men: { alexander: 1, companion: 4, phalangite: 6 }, say: 'Alexander himself is ashore with his Companions and the long pikes. Draw up the elephants.' },
   { t: 330, at: MIDDLE, men: { phalangite: 7, companion: 3, archer: 4 }, say: 'Meleager is crossing in the middle, between the island and the camp, with the hired Greeks.' },
-  { t: 480, at: UPSTREAM, men: { phalangite: 8, archer: 4 }, say: 'The rest of the phalanx is coming down along the bank. Do not meet the pikes head on with elephants alone.' },
-  { t: 640, at: OPPOSITE, men: { phalangite: 5, companion: 6, spearman: 5, archer: 4 }, last: true, say: 'Craterus is crossing before your camp with everything they held back, and Ambhi of Taxila with him. This is their last throw.' },
+  { t: 480, at: UPSTREAM, men: { phalangite: 8, archer: 4 }, say: 'The rest of the phalanx is coming down along the bank. Do not send elephants alone against the front of the pikes.' },
+  { t: 640, at: OPPOSITE, men: { phalangite: 5, companion: 6, spearman: 5, archer: 4 }, last: true, say: 'Craterus and Ambhi of Taxila are crossing in front of your camp. This is their last attack.' },
 ];
 // Craterus had his orders: if Porus takes all his elephants away from the bank, cross at once. Then these come early, and are missing from the last landing.
 const EARLY = { phalangite: 4, companion: 3 };
@@ -30,16 +30,16 @@ const EARLY = { phalangite: 4, companion: 3 };
 const SCOUTS = [
   { t: 4, say: 'Rain and thunder hide every sound from the river. Your son watches the upper ford with the chariots.' },
   { t: 32, say: 'Fires and trumpets across from your camp: Craterus makes a great show of crossing. He has done so every night.' },
-  { t: 62, say: 'Scouts from upstream: men and horses are moving behind the wooded headland, and there are boats by the island. How many will you send there, and how many stay at the ford?', look: UPSTREAM },
+  { t: 62, say: 'Hold the camp, keep King Porus alive, and leave some elephants at the ford, or Craterus will cross.', look: UPSTREAM },
 ];
 const HARD = { easy: 0.6, standard: 0.8, hard: 1 };
 
 export const hydaspes = {
   names: ['Paurava', 'Macedon'], flags: ['paurava', 'macedon'],
   land: LAND,
-  story: 'Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>Porus</b>, king of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river is high and a storm is breaking. His camp fires burn across from yours, but a night’s march upstream the river bends round a wooded headland, with an island before it. Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt.',
+  story: 'Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>King Porus</b> of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river is high and a storm is breaking. His camp fires burn across from yours, but a night’s march upstream the river bends round a wooded headland, with an island before it. Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt.',
   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
-  hint: 'Hold the camp and keep Porus alive. Leave some elephants near the ford before your camp: Craterus is waiting for you to take them away.',
+  hint: 'Hold the camp and leave some elephants at the ford. Craterus crosses as soon as they are gone.',
 
   setup(g) {
     const s = g.map.starts[0];
@@ -102,7 +102,7 @@ export const hydaspes = {
     }
 
     const king = mine(g, 0, 'porus')[0], weak = king && king.hp < king.maxHp * 0.4;
-    if (weak && !T.weak) say('Porus is badly wounded. Pull him out of the fight!', true);
+    if (weak && !T.weak) say('King Porus is badly wounded. Pull him out of the fight!', true);
     T.weak = !!weak;
     if (T.prince && !mine(g, 0, 'prince').length) { T.prince = false; say('The prince has fallen beside his chariot.', true); }
     if (!mine(g, 0, 'porus').length) { T.end = 'porus'; g.over = 'defeat'; }
@@ -113,7 +113,7 @@ export const hydaspes = {
   tasks(g) {
     const T = g.task, w = LANDINGS[T.next], porus = mine(g, 0, 'porus')[0], left = mine(g, 1).filter((u) => !u.fled).length;
     return [
-      `Keep Porus alive${porus ? ` (${Math.round((porus.hp / porus.maxHp) * 100)}%)` : ''}`,
+      `Keep King Porus alive${porus ? ` (${Math.round((porus.hp / porus.maxHp) * 100)}%)` : ''}`,
       'Hold the Royal Hall',
       w ? `Next crossing in ${clock(Math.max(0, w.t - g.time))}` : `Break the last attack: ${left} left`,
     ];
@@ -121,9 +121,9 @@ export const hydaspes = {
   // How dark and wet it is, 0 to 1: the storm of the crossing blows over in the first minutes.
   storm(g) { return Math.max(0, Math.min(1, (260 - g.time) / 120)); },
 
-  truth: '<b>What happened in 326 BCE:</b> Porus lost the battle, but not his kingdom. His son was among the dead, his chariots bogged down in the wet clay. He himself fought on from his elephant until he was wounded in the shoulder. Asked how he wished to be treated, he answered: in a kingly way. Alexander gave him back his realm and added a larger country to it. The Greek writers who tell us this wrote centuries later, and their numbers disagree. Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night’s march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum.',
+  truth: '<b>What happened in 326 BCE:</b> King Porus lost the battle, but not his kingdom. His son was among the dead, his chariots bogged down in the wet clay. He himself fought on from his elephant until he was wounded in the shoulder. Asked how he wished to be treated, he answered: in a kingly way. Alexander gave him back his realm and added a larger country to it. The Greek writers who tell us this wrote centuries later, and their numbers disagree. Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night’s march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum.',
   ending(g) {
-    if (g.over === 'victory') return ['The bank is held', 'Alexander’s last crossing has failed, and he sends to ask for terms, one king to another.'];
-    return g.task.end === 'camp' ? ['The camp is lost', 'Macedonian pikes stand around the Royal Hall.'] : ['Porus has fallen', 'The great elephant sinks to its knees, and the line breaks.'];
+    if (g.over === 'victory') return ['The bank is held', 'Alexander’s last crossing has failed. He sends a man to ask for peace, one king to another.'];
+    return g.task.end === 'camp' ? ['The camp is lost', 'Macedonian pikes stand around the Royal Hall.'] : ['King Porus has fallen', 'The great elephant sinks to its knees, and the line breaks.'];
   },
 };

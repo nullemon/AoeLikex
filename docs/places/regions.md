@@ -7,7 +7,7 @@ Eight real pieces of India on which an open match is played. Recipe: `tools/geo/
 
 ## How a region becomes a field
 - Heights: Terrain Tiles on AWS (SRTM and others), about 30 m wide, seen from today's satellites. North is up. One scale in both directions, except on the Narmada (below).
-- One region serves all three sizes of field. The small field shows the same country with fewer, larger tiles: 1 tile is 196 to 512 m on the small, 139 to 364 m on the middle and 109 to 286 m on the large one.
+- One region serves all three sizes of field. Since 25 December the fields are 100, 128 and 152 tiles (before: 72, 100 and 128; saved games of those sizes still open). The small field shows the same country with fewer, larger tiles: 1 tile is 139 to 364 m on the small, 109 to 286 m on the middle and 92 to 241 m on the large one.
 - Rivers are kept as lines and drawn at least 2.6 tiles wide. On every region they are therefore **far wider than real**. Their places follow the measured valley.
 - Too steep to walk: measured slope. The level ground round each hall (11.5 tiles; 7.5 by the Kaveri) is cleared of rock, and within 16 tiles more rock is levelled at the hall that has less room, until both can build on nearly equal ground. That is **not** the measured land.
 - Which region is played is left to chance, never the same twice running. For tests: `?land=mewar` (any key of `js/regions.js`), `?land=old` for the invented plain of earlier versions, `?seed=7`.
@@ -31,7 +31,7 @@ Eight real pieces of India on which an open match is played. Recipe: `tools/geo/
 **Why:** one very wide river, two lesser ones, open plain. Crossings decide the match.
 - **Heights** 43 to 61 m: nearly flat.
 - **Rivers:** the **Son** once joined the Ganges here and not 40 km farther west as today. An old bed was followed by Beglar for the Archaeological Survey, vol. 8 (x); Pataliputra lay on the tongue between both ([Son River](https://en.wikipedia.org/wiki/Son_River), [Pleiades](https://pleiades.stoa.org/places/59808) (x)). Our line follows that description only roughly. That "Erannoboas" of the Greeks is the Son is likely, not certain. The **Ganges** stands in about its present bed, with sandbanks: no surveyed older bed was found. Faxian, about 400 CE, puts the city a yojana south of the river (x), so it did move. The **Gandak** has its bed of today.
-- **Width:** 9 tiles on the large field, some 2.5 km. The real river is 1 to 3 km (remembered).
+- **Width:** 9 tiles on the field of 128, some 2.5 km. The real river is 1 to 3 km (remembered).
 - **Country:** summer rain; rice in the wet parts, barley and wheat in the dry ([Pokharia and others 2020](https://jpsonline.co.in/index.php/jop/article/download/27/24/38) (x)). Mango, bamboo, palmyra, neem and banyan are the common trees today. Their share in the past is not known to us.
 - **Gram, 480 BCE:** Pataligama, a village at the crossing, being fortified by Magadha against the Vajji (Pali texts (x)).
 - **Nagar, 250 BCE:** the Mauryan capital. Megasthenes: 80 by 15 stadia, wall of timber, 64 gates, 570 towers, a ditch. Timber was dug up at Bulandi Bagh, a pillared hall at Kumhrar ([Pataliputra](https://en.wikipedia.org/wiki/Pataliputra)).
@@ -97,6 +97,13 @@ Eight real pieces of India on which an open match is played. Recipe: `tools/geo/
 - **Ages:** stone chambers of the iron age at Hire Benakal near by, 800 to 200 BCE (x). Who ruled in the first two ages is unknown to us: "Kuntala" is a later name of the country. Kampili and Anegundi, about 1320; Vijayanagara, about 1530, whose fields lay between the parts of the city ([Penn Museum survey](https://www.penn.museum/sites/VRP/html/Urbanform.html) (x)).
 - **Left out:** the holy quarter by the river and all temples.
 - **Moved:** your hall stands about 1 km south of the royal centre.
+
+## The land without a name
+An open match can also be played on land made by chance, with a river across it. Its two realms are in `REALMS` in `js/data.js`. Each pair were neighbours and did fight; that they met on such a field is **ours**.
+- **Gram, 600 BCE: Magadha and Kosala.** Ajatashatru of Magadha defeated King Vidudabha, and Kosala became part of Magadha ([Kosala](https://en.wikipedia.org/wiki/Kosala)). That was in the 5th century BCE, so about a century or more after the date shown.
+- **Nagar, 261 BCE: Maurya and Kalinga.** The war of Ashoka's eighth year ([Kalinga War](https://en.wikipedia.org/wiki/Kalinga_War)). For about 250 BCE itself we took no pair: Kalinga was Maurya land by then.
+- **Kila, 1007 CE: Chola and Chalukya.** The wars ran from 992 to 1120; a battle at Donur is listed for 1007 ([Chola–Chalukya Wars](https://en.wikipedia.org/wiki/Chola%E2%80%93Chalukya_Wars)). These are the Chalukyas of the west, not the house of Pulakeshin II.
+- **Shahi, about 1600: Mewar and Amber.** After 1597 Raja Man Singh of Amber led Akbar's army against Maharana Amar Singh, until he was called to Bengal ([Amar Singh I](https://en.wikipedia.org/wiki/Amar_Singh_I)). Amber fought for the emperor, not for itself; we name the neighbour and not the empire. Peace came in 1615.
 
 ## Open
 - A surveyed line of the old Son and of the Ganges at Pataliputra.

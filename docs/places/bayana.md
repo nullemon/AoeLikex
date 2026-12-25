@@ -73,3 +73,9 @@ Trees, fields, animals.
 
 ## What may be fought over, and what not
 Fought over: the gates, the wall, the towers, the camps, the roads. Never a target, only named: the minar and the pillar in the citadel; the lower mosque by the gate (14, 54); the great mosque of Sikandra at the foot of the hill (43, 59) and the two smaller ones; in the town the old mosque and its neighbour, which was a temple and a mosque by turns (Ukha Mandir and Ukha Masjid, 80, 24), the minar of 1520 beside them, the tomb of Abu Bakr west of the town, all homes and tombs. Places inside the town are guessed.
+
+## In the game
+The battle is `bayana` in `js/missions/sanga.js`. The one idea: two enemies who must not meet. On four roads one sees only dust, seventeen seconds before the riders; twice it is only the wind. Which road comes when is different each time. The garrison comes out twice. If one gate is watched too well, the riders go round to the other. The last and largest troop, under Abdul Aziz, comes on the Agra road.
+- Ours: that the relief reached these walls. In truth it was met near Khanwa, as the story after the battle says.
+- The gate in the south stands at 8, 55. The fort cannot be stormed: its walls and towers are not targets.
+- Left out: the minar, the old pillar, the mosques, the inner wall, the step well and the wall of the town. None of them would have been a target.

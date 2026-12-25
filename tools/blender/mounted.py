@@ -36,7 +36,7 @@ class Mounted:
             else:
                 b.cloth(-.31, .30, 11, horse.quilt, .010, .12); b.cloth(-.26, .25, 8, horse.leopard if who in GREEKS else horse.riding_cloth, .026, .12, fringe=(DYE['turmeric'], DYE['madder']))
                 b.collar(.385, .80, -48, .050, horse.strap_red, DYE['madder'], DYE['teal']); b.crupper(-.22, DYE['madder'], DYE['teal'])
-            arms = {'rajput': ('swordsman', 'sword'), 'shivajirides': ('swordsman', 'sword'), 'ghuridarcher': ('archer', 'bow'), 'prithviraj': ('archer', 'bow')}.get(who, ('spearman', 'spear'))
+            arms = {'rajput': ('swordsman', 'sword'), 'shivajirides': ('swordsman', 'sword'), 'ghuridarcher': ('archer', 'bow'), 'prithviraj': ('archer', 'bow')}.get(LIKE.get(who, who), ('spearman', 'spear'))
             self.riders = [(soldier(arms[0], True), arms[1], (.02, 0, 1.262 - (HIPZ - .03) * SCALE), (-.15, -.80))]
         elif kind == 'elephant':
             b = elephant.Beast('elephant', '#7a7168'); self.beasts = [(b, (0, 0))]

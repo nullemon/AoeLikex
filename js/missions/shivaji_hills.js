@@ -11,35 +11,37 @@ const WAVES = [{ swordsman: 15, spearman: 6 }, { swordsman: 20, spearman: 6, arc
 const TENTS = [[-4, -3], [4, -4], [-4, 5]];
 
 export const purandar = {
+  HEAPS, // for the practice players
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
   land: hill.with({ woods: 'hills', starts: [M.Gate, M.Camp], soil: [1.06, 0.9, 0.78], keep: (x, y) => Math.hypot(x - M.Fort[0], y - M.Fort[1]) < 13 || HEAPS.some((h) => Math.hypot(x + O - h.bend.x, y + O - h.bend.y) < 5) }),
-  story: 'You are <b>Shivaji</b>. You are about eighteen, and you hold forts that belong to the Sultan of Bijapur. Now your father sits in the Sultan’s prison, and an army climbs towards you at Purandar. You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends, and above each lies a heap of stones. Do not go down to meet them. Let them come up tired.',
+  story: 'You are <b>Shivaji Maharaj</b>. You are about eighteen, and you hold forts that belong to the Sultan of Bijapur. Now your father sits in the Sultan’s prison, and an army climbs towards you at Purandar. You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends, and above each lies a heap of stones. Do not go down to meet them. Let them come up tired.',
   hint: 'Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.',
 
   setup(g) {
     begin(g, { heaps: [0, 0, 0], wave: 0, next: WAIT[0], said: 0, held: 0, burnt: 0 }); know(g, (x, y) => hill.open(x, y) / 3);
     clear(g, (e) => far(e, CAMP) < 9 || HEAPS.some((h) => far(e, h.at) < 4.6 || (Math.abs((e.x - h.at.x) - (e.y - h.at.y)) < 4 && Math.abs(e.x + e.y - h.at.x - h.at.y - 6) < 7) || far(e, h.bend) < 3.5) || far(e, FORT) < 5 || hill.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2)); ramparts(g, hill);
-    calm(raise(g, 'town', 0, Math.round(FORT.x) - 2, Math.round(FORT.y) - 1));
+    calm(raise(g, 'town', 0, Math.round(FORT.x) - 2, Math.round(FORT.y) - 1)).style = 2;
     HEAPS.forEach((h, k) => { const b = raise(g, 'stoneheap', 0, Math.floor(h.at.x), Math.floor(h.at.y)); if (b) { b.fled = true; g.task.heaps[k] = b.id; } });
     for (const [x, y] of TENTS) { const b = raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y); calm(b); }
     station(put(g, 'spearman', 1, CAMP.x, CAMP.y + 1, many(g, 8), 4)).forEach((u) => { u.watch = 1; });
-    put(g, 'shivaji', 0, HEAPS[2].bend.x - 3, HEAPS[2].bend.y + 1); put(g, 'mavala', 0, HEAPS[2].bend.x - 4, HEAPS[2].bend.y + 2, 26, 6); put(g, 'archer', 0, HEAPS[2].bend.x - 5, HEAPS[2].bend.y + 1, 8, 2);
+    for (const u of put(g, 'shivaji', 0, HEAPS[2].bend.x - 3, HEAPS[2].bend.y + 1)) u.hp = u.maxHp = 940; // he fights in the front row here, and there up to eight reach him at once
+    put(g, 'mavala', 0, HEAPS[2].bend.x - 4, HEAPS[2].bend.y + 2, 26, 6); put(g, 'archer', 0, HEAPS[2].bend.x - 5, HEAPS[2].bend.y + 1, 8, 2);
     HEAPS.forEach((h) => put(g, 'mavala', 0, h.at.x, h.at.y + 1, 1)); mapped(g);
   },
 
   judge(g) {
-    const T = g.task, S = hero(g, 'shivaji', 'Shivaji'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are forming up at the foot of the hill. Every heap of stones needs one man beside it. Roll it when the bend is full, not before.'); }
+    const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are at the foot of the hill. Put one man beside each heap of stones. Roll it when the bend is full.'); }
     const climb = foes.filter((u) => u.wave), up = T.wave && !T.beaten;
     if (up && climb.length <= T.n * 0.3) { // what is left of an attack goes back
       for (const u of climb) { u.fled = true; u.off = 1; u.order = null; }
       T.beaten = 1; T.next = g.time + (WAIT[T.wave] || 0); const more = put(g, 'mavala', 0, FORT.x + 3, FORT.y - 1, [6, 8, 4][T.wave - 1], 4); go(g, more, tiles(M.Gate));
-      say(g, T.wave < WAVES.length ? `The ${['first', 'second', 'third'][T.wave - 1]} attack is broken, and they run down the path. Bind your wounds. ${T.wave === 1 ? 'Six' : 'Eight'} men of the valley have climbed up to you.` : 'The third attack is broken too, and they have nobody left to send. Now it is your turn: down the path, and burn their camp!');
+      say(g, T.wave < WAVES.length ? `The ${['first', 'second', 'third'][T.wave - 1]} attack is beaten. Rest your men. ${T.wave === 1 ? 'Six' : 'Eight'} men of the valley have come to help you.` : 'The third attack is beaten too, and they have nobody left. Now go down the path and burn their camp!');
     }
     if (T.wave < WAVES.length && (!T.wave || T.beaten) && g.time > T.next) {
       const men = WAVES[T.wave]; T.wave++; T.beaten = 0; T.n = 0;
       for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, CAMP.x + 5, CAMP.y + 2, many(g, n), 5)) { u.wave = T.wave; T.n++; }
-      ping(g, CAMP); say(g, ['Drums at the foot of the hill. The first of them are on the path.', 'They come again, and this time there are bowmen among them.', 'They send everybody they have, with matchlocks in front. This is the last attack.'][T.wave - 1], true);
+      ping(g, CAMP); say(g, ['Drums at the foot of the hill. The first of them are on the path.', 'They come again, and this time there are bowmen among them.', 'They send everybody they have, with guns in front. This is the last attack.'][T.wave - 1], true);
     }
     for (const u of us) { // whoever stands by the stones stays there, unless he is sent elsewhere or somebody is upon him
       const k = u.heap ?? HEAPS.findIndex((h, n) => T.heaps[n] && far(u, h.at) < 2.2); if (k < 0) continue;
@@ -74,15 +76,15 @@ export const purandar = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [], left = T.heaps.filter(Boolean).length, last = T.wave === WAVES.length && T.beaten;
     if (last) out.push(`Burn the camp at the foot of the hill: ${T.burnt} of ${TENTS.length} tents`);
-    else { out.push({ text: `Beat back the attacks: ${T.wave - (T.beaten || !T.wave ? 0 : 1)} of ${WAVES.length}`, bar: (T.wave - (T.beaten || !T.wave ? 0 : 1)) / WAVES.length }); if (!T.wave || T.beaten) out.push(`The next attack in ${clock(Math.max(0, T.next - g.time))}`); out.push(left ? `Heaps of stones left: ${left}. Each works once` : 'The stones are used up'); }
+    else { out.push({ text: `Beat back the attacks: ${T.wave - (T.beaten || !T.wave ? 0 : 1)} of ${WAVES.length}`, bar: (T.wave - (T.beaten || !T.wave ? 0 : 1)) / WAVES.length }); if (!T.wave || T.beaten) out.push(`The next attack in ${clock(Math.max(0, T.next - g.time))}`); out.push(left ? `Heaps of stones left: ${left}. Each works once` : 'The stones are used up'); const alone = HEAPS.filter((h, k) => T.heaps[k] && !near(g, 0, h.at, 3).length).length; if (alone) out.push({ text: alone === 1 ? 'One heap has nobody beside it: send a man there' : `${alone} heaps have nobody beside them: send a man to each`, bar: 1, bad: true }); }
     if (T.held) out.push({ text: 'They hold the fort!', bar: T.held / 20, bad: true });
-    out.push({ text: `Keep Shivaji alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
+    out.push({ text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
 
-  truth: '<b>What happened at Purandar in 1648:</b> while Shivaji’s father Shahaji was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji out. That much is recorded. How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How Shivaji had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.',
+  truth: '<b>What happened at Purandar in 1648:</b> while Chhatrapati Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. That much is recorded. How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How Shivaji Maharaj had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.',
   ending(g) {
-    if (g.over === 'victory') return ['The hill is yours', `Smoke stands over the empty camp. ${g.stats[0].lost} of your men are dead. The others are already carrying stones back up to the bends.`];
-    return { fort: ['Purandar is lost', 'Bijapur’s flag goes up over the gate. You slip away over the rocks with those who can still walk.'], spent: ['The path is open', 'Too few of your men are left to close it.'] }[g.task.end] || ['Shivaji is struck down', 'His men carry him away over the rocks. Without him nobody holds the path.'];
+    if (g.over === 'victory') return ['The hill is yours', `Their camp is empty. ${g.stats[0].lost} of your men are dead. The others are carrying new stones up the hill.`];
+    return { fort: ['Purandar is lost', 'Bijapur’s flag goes up over the gate. You slip away over the rocks with those who can still walk.'], spent: ['The path is open', 'Too few of your men are left to close it.'] }[g.task.end] || ['Shivaji Maharaj is struck down', 'His men carry him away over the rocks. Without him nobody holds the path.'];
   },
 };
 
@@ -106,7 +108,7 @@ export const kolhapur = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
   land: plain.with({ starts: [F.West, F.East], keep: (x, y) => Math.hypot(x - F.Field[0], y - F.Field[1]) < 24 }),
   story: 'Seven weeks ago Afzal Khan stood at your door. Eighteen days later Panhala was yours, and the land of Bijapur lay open. But here comes a second army. Rustam Zaman leads it, and Fazl Khan rides with him; it was his father who died at Pratapgad. Today you have no forest and no wall. You have horses that are faster than theirs. Leave the centre with its elephants alone. Ride round the wings and strike them from the side, and the centre will look behind it.',
-  hint: 'Go round a wing and strike it from the side or from behind. Then ride clear, let the horses breathe, and strike again from another side.',
+  hint: 'Strike from the side or from behind. Then ride away, let the horses rest, and strike again.',
 
   setup(g) {
     begin(g, { line: { x: EAST.x, y: EAST.y, a: Math.atan2(WEST.y - EAST.y, WEST.x - EAST.x) }, blocks: BLOCKS.map((b) => ({ n: 0, heart: 100, broken: 0, side: b.side })), said: 0, n: 0, breath: 100 }); know(g, plain.open);
@@ -120,8 +122,8 @@ export const kolhapur = {
   },
 
   judge(g) {
-    const T = g.task, L = T.line, S = hero(g, 'shivajirides', 'Shivaji'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'There they stand: elephants in the middle, heavy horse on both wings. They turn slowly. Ride round them.'); }
+    const T = g.task, L = T.line, S = hero(g, 'shivajirides', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'There they stand: elephants in the middle, heavy riders on both wings. They turn slowly. Ride round them.'); }
     const mid = us.length ? { x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length } : WEST, both = T.blocks[0].broken && T.blocks[1].broken && T.blocks[3].broken, gone = T.blocks.findIndex((b, k) => k < 2 && b.broken);
     if (gone >= 0 && !T.last && g.time > T.blocks[gone].broken + 28) {
       T.last = 1; const b = T.blocks[3], at = place(L, 0, 0, 12); b.side = T.blocks[gone].side; b.from = g.time; let q = 0; for (const u of put(g, 'bijapurhorse', 1, at.x, at.y, Math.min(8, many(g, 8)), 4)) { Object.assign(u, { block: 3, i: (q % 4 - 1.5) * 1.1, j: Math.floor(q / 4) * 1.1 }); q++; b.n++; } b.from = g.time;
@@ -136,18 +138,18 @@ export const kolhapur = {
       if (b.broken || !b.n || g.time < (b.from || 0) + 3) return;
       if (b.away) { // fallen back behind the centre: they catch their breath and form again
         const men = mine(g, 1).filter((u) => u.block === k && !u.off); for (const u of men) { u.post = null; go(g, [u], place(L, b.side * 0.35, 0, 8)); u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.005 * dt); }
-        if (g.time > b.away + REST) { b.away = 0; b.heart = 100; b.from = g.time; for (const u of men) { u.fled = false; u.back = 0; u.order = null; } ping(g, place(L, b.side, 0, 0)); say(g, `${BLOCKS[k].name} has formed again and rides back into the line. Strike it a second time, and it will not come back.`, true); }
+        if (g.time > b.away + REST) { b.away = 0; b.heart = 100; b.from = g.time; for (const u of men) { u.fled = false; u.back = 0; u.order = null; } ping(g, place(L, b.side, 0, 0)); say(g, `${BLOCKS[k].name} is back in the line. Beat it a second time, and it will not come back.`, true); }
         return;
       } const def = BLOCKS[k], men = foes.filter((u) => u.block === k && !u.def.hero), wing = k !== 2; let flank = 0, front = 0;
       for (const u of foes) if (u.block === k) u.post = place(L, b.side, u.i, u.j);
       const c = men.length ? { x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length } : L;
       for (const u of us) { const d = far(u, c); if (d < 6.8) { if (((u.x - c.x) * ax + (u.y - c.y) * ay) / (d || 1) < 0.45) flank++; else front++; } }
       if (wing && flank > 3 && flank > front) for (const u of men) u.cooldown = Math.min(1.5, Math.max(0, u.cooldown) + dt * (g.difficulty === 'hard' ? 0.8 : 0.75)); // struck from the side they get in each other’s way
-      if (wing) { b.heart -= dt * (Math.min(12, flank) * (g.difficulty === 'hard' ? 0.44 : 0.36) + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
+      if (wing) { b.heart -= dt * (Math.min(12, flank) * (g.difficulty === 'hard' ? 0.48 : 0.36) + Math.min(12, front) * 0.04); if (flank > 3 && !b.told) { b.told = 1; say(g, `${def.name} is struck from the side, and its ranks fall into one another.`); } if (front > 5 && front > flank * 2 && !b.warn) { b.warn = 1; say(g, 'From the front they stand like a wall. Go round them!', true); } }
       else if (!both) for (const u of men) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // it stands firm, the tired men change places
       else b.heart = (men.length / b.n - 0.55) * 222;
       if (b.heart > 0 && (men.length > b.n * (k < 2 && !b.fell ? 0.5 : 0.25) || (!wing && !both))) return;
-      if (k < 2 && !b.fell) { b.fell = 1; b.away = g.time; for (const u of mine(g, 1)) if (u.block === k) { u.fled = true; u.back = 1; u.order = null; } ping(g, c); say(g, `${def.name} gives way and falls back behind the centre. Do not follow it into the matchlocks! Ride clear, let the horses breathe, and gather.`); return; }
+      if (k < 2 && !b.fell) { b.fell = 1; b.away = g.time; for (const u of mine(g, 1)) if (u.block === k) { u.fled = true; u.back = 1; u.order = null; } ping(g, c); say(g, `${def.name} falls back. Do not follow it: guns are waiting there! Ride away and let the horses rest.`); return; }
       b.broken = g.time; for (const u of foes) if (u.block === k) { u.fled = true; u.off = 1; u.order = null; u.post = null; }
       ping(g, c); if (wing) say(g, T.blocks.every((q, n) => n === 2 || q.broken) ? 'Nothing stands beside the centre any more. It looks behind it. Now!' : `${def.name} breaks and rides for the Miraj road.${k ? '' : ' Fazl Khan goes with it.'}`);
     });
@@ -155,9 +157,9 @@ export const kolhapur = {
     guard(g, foes.filter((u) => u.post && !u.off && u.block !== 3), 6); hunt(g, foes.filter((u) => u.block === 3), S, 3); // the last squadron does not stand in line, it rides at the riders
     // a small horse is fast, but not for long
     const busy = us.filter((u) => foes.some((v) => far(u, v) < 4)).length / (us.length || 1), clear_ = us.filter((u) => far(u, L) > 13).length / (us.length || 1);
-    T.breath = Math.max(0, Math.min(100, T.breath + dt * (clear_ * 4.5 - busy * 2.2))); if (T.breath < 25) { for (const u of us) if (u.cooldown > 0) u.cooldown += dt * 0.45; if (!T.tired) { T.tired = 1; say(g, 'The horses are blown. Away from the line, and let them breathe!', true); } } else if (T.breath > 60) T.tired = 0;
+    T.breath = Math.max(0, Math.min(100, T.breath + dt * (clear_ * 4.5 - busy * 2.2))); if (T.breath < 25) { for (const u of us) if (u.cooldown > 0) u.cooldown += dt * 0.45; if (!T.tired) { T.tired = 1; say(g, 'The horses are out of breath. Ride away from the enemy and let them rest!', true); } } else if (T.breath > 60) T.tired = 0;
     for (const u of mine(g, 1)) if (u.off || (u.fled && !u.back)) { if (far(u, BACK) < 5 || (T.won && g.time > T.won + 60)) leave(g, u); else go(g, [u], BACK); }
-    if ((T.blocks[0].broken || T.blocks[1].broken || (T.blocks[0].fell && T.blocks[1].fell)) && !T.more) { T.more = 1; const more = put(g, 'marathahorse', 0, WEST.x - 6, WEST.y + 2, 28, 7); ping(g, WEST); say(g, 'More of your riders have come down from Panhala.'); for (const u of more) u.band = 4; }
+    if ((T.blocks[0].broken || T.blocks[1].broken || (T.blocks[0].fell && T.blocks[1].fell)) && !T.more) { T.more = 1; const more = put(g, 'marathahorse', 0, WEST.x - 6, WEST.y + 2, g.difficulty === 'hard' ? 40 : 28, 7); ping(g, WEST); say(g, 'More of your riders have come down from Panhala.'); for (const u of more) u.band = 4; }
     mend(g); for (const u of us) if (!u.def.hero && far(u, L) > 14 && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // out of the fight the horses get their breath back
 
     if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (us.length < T.n * 0.34) { T.end = 'spent'; g.over = 'defeat'; } else if (T.won && g.time > T.won + 6) { T.end = 'broken'; g.over = 'victory'; }
@@ -168,14 +170,14 @@ export const kolhapur = {
     out.push(left ? 'Strike the wings from the side or from behind' : 'Both wings are gone. Break the centre!');
     w.forEach((b) => { if (!b.broken && b.n && !b.away) out.push({ text: `Courage of ${b.name}`, bar: b.heart / 100, bad: true }); });
     w.forEach((b) => { if (b.away) out.push({ text: `${b.name[0].toUpperCase()}${b.name.slice(1)} forms again in ${clock(Math.max(0, b.away + REST - g.time))}`, bar: (g.time - b.away) / REST, bad: true }); });
-    out.push({ text: T.breath < 25 ? 'The horses are blown: ride clear' : 'Breath of your horses', bar: T.breath / 100, bad: T.breath < 25 });
+    out.push({ text: T.breath < 25 ? 'The horses are tired: ride away and rest' : 'Breath of your horses', bar: T.breath / 100, bad: T.breath < 25 });
     if (left) out.push('The centre stands firm: keep away from it');
-    out.push(`Riders: ${us}. You need at least ${least}`, { text: `Keep Shivaji alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
+    out.push(`Riders: ${us}. You need at least ${least}`, { text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
 
-  truth: '<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Shivaji beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on Shivaji’s, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.',
+  truth: '<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on his, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.',
   ending(g) {
-    if (g.over === 'victory') return ['The plain is empty', `Dust hangs over the road to Miraj. ${g.stats[0].lost} of your riders are dead. The others are already asking where you will lead them next.`];
-    return g.task.end === 'spent' ? ['Too few horses', 'More than half of your riders are gone. You lead the others back to the hills before the elephants reach them.'] : ['Shivaji is struck down', 'His riders lift him onto a horse and break out towards Panhala. The field belongs to Bijapur.'];
+    if (g.over === 'victory') return ['The plain is empty', `The enemy rides away to Miraj. ${g.stats[0].lost} of your riders are dead. The others ask where you will ride next.`];
+    return g.task.end === 'spent' ? ['Too few horses', 'More than half of your riders are gone. You lead the others back to the hills before the elephants reach them.'] : ['Shivaji Maharaj is struck down', 'His riders lift him onto a horse and break out towards Panhala. The field belongs to Bijapur.'];
   },
 };
