@@ -462,7 +462,7 @@ for n_, f_ in list(globals().items()):
 
 # ------------------------------------------------------------------ the last step: as the game gets them
 # The ground of the game is browner and duller than a lawn. (light, strength of colour) of the leaves, measured against the older trees: there greens have a strength of about .5 and a light of 65 to 105.
-CALM = dict(bananas=(.74, .92), ferns=(.66, .90), areca=(.84, .93), coconut=(.88, .93), palmyra=(.90, 1.05), datepalm=(.92, 1.05), sapling=(.88, .92), bamboo=(.92, .86), chir=(1.28, .92), tallgrass=(1.05, .86), climber=(1.08, 1.), bush=(1., .95), deodar=(1., 1.05), hollowtree=(.92, .95), fallentree=(.95, .85))
+CALM = dict(bananas=(.74, .92), ferns=(.66, .90), areca=(.84, .93), coconut=(.88, .93), palmyra=(.80, 1.22), datepalm=(.92, 1.05), sapling=(.88, .92), bamboo=(.92, .86), chir=(1.28, .92), tallgrass=(1.05, .86), climber=(1.08, 1.), bush=(1., .95), deodar=(1., 1.05), hollowtree=(.92, .95), fallentree=(.95, .85))
 STAY = ('ferns', 'bush', 'tallgrass', 'sapling', 'fallentree')      # small enough: all others are shrunk as the trees of trees.py are
 
 
@@ -477,12 +477,16 @@ def finish(j):
     if fit(n) != 1: a, e['ax'], e['ay'] = tr.fitted(a, e['ax'], e['ay'], fit(n)); e['h'], e['w'] = a.shape[:2]; a = tr.few(a)
     return n, 'nodes', e, Image.fromarray(a)
 def install():
+    from kit import manifest, plant_file
     done = []
     def edit(m):
+        got = []
         for n in KINDS:
             j = os.path.join(OUT, n + '.json')
-            if os.path.exists(j): n, g, e, im = finish(j); save_png(im, os.path.join(SPR, n + '.png')); m.setdefault(g, {})[n] = e; done.append(n)
-    from kit import manifest; manifest(edit); print('installed', len(done), 'missing', [n for n in KINDS if n not in done])
+            if os.path.exists(j): got.append(finish(j))
+        names = [plant_file(m, g, n) for n, g, _, _ in got]      # every name is looked at before the first file is written
+        for (n, g, e, im), f in zip(got, names): e['file'] = f; save_png(im, os.path.join(SPR, f)); m.setdefault(g, {})[n] = e; done.append(n)
+    manifest(edit); print('installed', len(done), 'missing', [n for n in KINDS if n not in done])
 
 
 if __name__ == '__main__': install() if WHAT == 'install' else run(KINDS)

@@ -74,7 +74,7 @@ class Mounted:
         # outside wall: carved plinth, painted panels between the posts, lattice under the rail
         SS_, HH = np.meshgrid(S, hs, indexing='ij'); s, h = SS_.ravel(), HH.ravel(); k = np.minimum((s / wide).astype(int), 6); a = s - k * wide; e = np.minimum(np.minimum(a, wide - a), np.minimum(h - .075, .285 - h)); u, v = a - wide / 2, h - .18; r = np.hypot(u, v)
         team = horse.pick(r < .036, D['gold'], horse.pick(r < .050, D['deep'], horse.pick((r < .092) & (np.cos(np.arctan2(v, u) * 8) > .1), D['gold'], D['team'])))
-        patch = np.sin(s * 47 + 2 * np.sin(h * 40)) + np.sin(h * 52 + 2.3 * np.sin(s * 31)); hide = horse.pick(patch > .75, D['madder'], horse.pick(patch > .5, D['tan'], D['white']))
+        hide = horse.pick(abs(u) * .9 + abs(v) < .026, D['gold'], horse.pick(abs(u) * .9 + abs(v) < .074, D['madder'], D['cream']))      # a cream hide with one painted lozenge; spots ran together into hooks
         col = np.where((k % 2 == 0)[:, None], team, hide); col = horse.pick(e < .016, D['turmeric'], col); col = horse.pick(e < .004, D['madder'], col)
         col = horse.pick(h < .068, horse.zig(D['turmeric'], D['madder'], .050)(s, h / .068), col); net = (abs(((s + h) / .042) % 1 - .5) > .33) | (abs(((s - h) / .042) % 1 - .5) > .33); col = horse.pick(h > .292, horse.pick(net, D['turmeric'], D['madder'] * .7), col) * 1.25
         P = [[Vector((*at(x), f + z)) for z in hs] for x in S]; T.rows(P, col.reshape(n + 1, 33, 3), closed=False)
