@@ -166,7 +166,7 @@ def room(B):
     X, W2, y0, y1, yw = 12.1, 1.05, -.6, 2.6, 5.0      # the wall in pieces, so that the niches are true hollows
     box(40, .3, 12, (0, yw, y1 + 7.), lime); box(40, .3, 7, (0, yw, y0 - 3.5), lime); box(2 * (X - W2), .3, y1 - y0 + 1, (0, yw, (y0 + y1 + 1) / 2), lime)
     for s in (-1, 1):
-        box(8, .3, y1 - y0 + 1, (s * (X + W2 + 4), yw, (y0 + y1 + 1) / 2), lime); box(2.6, .1, 5, (s * X, yw + .9, 1.4), lime); box(2 * W2, 1., .1, (s * X, yw + .4, y0 - .05), lime); [box(.1, 1., 4.4, (s * X + t * (W2 + .05), yw + .4, 1.5), lime) for t in (-1, 1)]
+        box(8, .3, y1 - y0 + 1, (s * (X + W2 + 4), yw, (y0 + y1 + 1) / 2), lime); box(2.6, .1, 5, (s * X, yw + .9, 1.4), lime); box(2 * W2, 1., .1, (s * X, yw + .4, y0 - .05), lime); [box(.1, 1., 4.4, (s * X + t * (W2 + .062), yw + .62, 1.5), lime) for t in (-1, 1)]
         n = 16; v = [(s * X + W2 * math.cos(a), yw - .15, y1 + W2 * .86 * math.sin(a) ** .85) for a in np.linspace(0, math.pi, n + 1)]; w = [(p[0], p[1], y1 + 1.0) for p in v]; V = v + w + [(p[0], p[1] + 1., p[2]) for p in v]; B.mesh(V, [(k, k + 1, n + 2 + k, n + 1 + k) for k in range(n)] + [(k + 1, k, 2 * n + 2 + k, 2 * n + 3 + k) for k in range(n)], lime, smooth=False)
         loft([(0, .16, .16), (.05, .20, .20), (.12, .14, .14), (.30, .34, .34), (.55, .40, .40), (.78, .28, .28), (.92, .15, .15), (1.02, .17, .17), (1.08, .26, .26), (1.10, .24, .24)], mat('#b8842e', .3, .9), None, (s * X, yw + .35, y0), seg=36, sub=3)
 
@@ -174,7 +174,7 @@ def room(B):
 def figures(B, place_on):
     """The procession on the inside of the doors: elephants, riders, a chariot, in small half relief. One mesh of each kind is used again and again."""
     F = B; kinds = {'ele': lambda: F.cast('elephant', 'walk', 3, 16, '#a8301c', None, .3), 'raj': lambda: F.cast('rajput', 'walk', 3, 16, '#c4391e', None, .3), 'jha': lambda: F.cast('rajput', 'walk', 9, 16, '#2f6a4c', 'jhala', .3), 'war': lambda: F.cast('warelephant', 'walk', 7, 16, '#c98a22', None, .3)}
-    plan = [(0, 'raj', -1.6, .44), (0, 'jha', -.1, .44), (0, 'raj', 1.4, .44), (1, 'ele', -2.2, .50), (1, 'ele', 1.35, .50), (2, 'jha', -1.75, .62), (2, 'raj', -.65 + .05, .62), (2, 'raj', 1.75, .62), (2, 'jha', 2.95, .56), (3, 'war', -2.55, .42), (3, 'raj', .15, .62), (3, 'jha', 1.65, .62)]
+    plan = [(0, 'raj', -1.6, .44), (0, 'jha', -.1, .44), (0, 'raj', 1.4, .44), (1, 'ele', -2.2, .50), (1, 'ele', 1.35, .50), (2, 'jha', -1.75, .62), (2, 'raj', -.65 + .05, .62), (2, 'raj', 1.45, .62), (2, 'jha', 2.62, .56), (3, 'war', -2.55, .42), (3, 'raj', .15, .62), (3, 'jha', 1.65, .62)]
     done = {}
     for row, k, x, size in plan:
         if k not in done: done[k] = kinds[k](); o = done[k]
@@ -196,7 +196,7 @@ def build(B):
         B.board_mesh(lintel(res), 0, 'lintel', half=70); B.board_mesh(foot(res), -.12, 'foot', half=60); room(B); [oil_lamp(B, x, 6.3, .86) for x in (-9.05, 9.05)]
         from core import mat, box
         for sx in (-1, 1): box(.30, 4.2, 7.9, (sx * 7.38, 2.16, 0), mat('#6e170c', .45)); B.board_mesh(post(sx)(res), .02, 'post', half=70, wear=.25)
-        B.place(B.cast('elephant', 'walk', 3, 8, '#a8301c', None, .25), -6.44, 6.10, -.20, .49, press=.5); B.place(B.cast('rajput', 'idle', 0, 8, '#c4391e', None, .25, also=lambda M: None), 6.40, 6.10, -.20, .70, press=.5, flip=True)
+        B.place(B.cast('elephant', 'walk', 3, 8, '#a8301c', None, .25), -6.44, 6.10, -.43, .49, press=.5); B.place(B.cast('rajput', 'idle', 0, 8, '#c4391e', None, .25, also=lambda M: None), 6.40, 6.10, -.43, .70, press=.5, flip=True)
         hold = box(14.42, .1, 7.9, (0, .35, 0), mat('#000000', 1)); hold.is_holdout = True      # the opening stays clear: the stage is drawn behind it
     else: B.board_mesh(leaf_in(res) if job == 'inner' else leaf_out(-1 if job == 'left' else 1)(res), 0, job)
     if job == 'inner': figures(B, None)

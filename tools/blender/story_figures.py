@@ -253,7 +253,7 @@ def no_peg(J):      # the mason of the story sets stones, no tent pegs
 def carved_flame(at, h=.34, r=.075):
     """A flame of painted wood that gives light."""
     j = joint(); j.location = at
-    for k, (c, p, s) in enumerate((('#ff3a06', .55, 1.), ('#ff8410', .85, .70), ('#ffc23a', 1.3, .42))):
+    for k, (c, p, s) in enumerate((('#ff5a00', .60, 1.), ('#ff9a08', .95, .70), ('#ffd24a', 1.3, .42))):
         m = bpy.data.materials.new('flame'); m['wood'] = 1; m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*lin(c), 1); b.inputs['Emission Color'].default_value = (*lin(c), 1); b.inputs['Emission Strength'].default_value = p
         loft([(-.10 * h, r * .35 * s, r * .35 * s), (.12 * h, r * s, r * s, .004), (.36 * h, r * .92 * s, r * .92 * s, .012), (.62 * h, r * .52 * s, r * .52 * s, -.012), (1.0 * h, .002, .002, .020)], m, j, (0, -.03 * k, 0), seg=14, sub=4)
     return j
