@@ -149,3 +149,4 @@ SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:4
 CAST=/tmp/introel21 W=1920 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm4 elephant 34-35
 REDO=2 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:1
 python3 tools/blender/pixel_art.py render-out/r horseman:7
+mkdir -p render-out/crags render-out/introfilm5 && SAMPLES=16 python3 tools/blender/crags.py render-out/crags crag4
