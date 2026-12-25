@@ -230,3 +230,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbarboy:4
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=240-319/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhoj:6
