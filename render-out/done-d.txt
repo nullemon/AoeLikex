@@ -174,3 +174,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms dea
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms ferns_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms datepalm_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms areca_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees teak_3
