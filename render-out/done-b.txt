@@ -416,3 +416,4 @@ for w in husain asafkhan abdulaziz mahdi; do python3 tools/blender/busts.py rend
 for w in moropant netaji bajiprabhu firangoji murarbaji; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 TILE=3x2:4 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 for w in prince medini hasankhan ajja birnarayan; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 4-7
