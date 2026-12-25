@@ -163,3 +163,4 @@ mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodih
 mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:0
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=560-639/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:6
+mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:4
