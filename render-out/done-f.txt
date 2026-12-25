@@ -362,3 +362,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_tr
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr2_truth_4
