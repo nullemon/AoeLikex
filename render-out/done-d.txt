@@ -206,3 +206,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw r
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 102-107
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 138-143
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 44-47
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 68-71
