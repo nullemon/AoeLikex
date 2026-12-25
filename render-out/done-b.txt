@@ -550,3 +550,4 @@ mkdir -p render-out/busts10 && for w in aliquli rahim; do python3 tools/blender/
 mkdir -p render-out/busts10 && for w in bazbahadur husain maruf hasankhan; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/busts10 && for w in ranamalla govindrai ajja medini; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:2
