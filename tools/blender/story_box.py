@@ -133,6 +133,7 @@ ROOT_ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 def main():
     os.makedirs(os.path.join(OUTDIR, SCENE), exist_ok=True)
     if SCENE == 'box': import story_case; return story_case.build(sys.modules[__name__])
+    import story_figures; story_figures.CLEAN = SCENE.split('_')[0] not in ('haldighati', 'chittor', 'kumbhalgarh', 'dewair')
     mod = importlib.import_module('story_' + SCENE.split('_')[0]); T = mod.SCENES[SCENE]; src = f'{OUTDIR}/{SCENE}'
     if JOB == 'pack': return pack(T)
     view = OPEN if JOB in ('whole', 'carve') else WIDE; w = W; h = int(round(W * (view[3] - view[1]) / (view[2] - view[0])))
