@@ -554,3 +554,4 @@ mkdir -p render-out/busts10 && for w in farmuli makhan dilerkhan babur; do pytho
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 ALPHA=1 TILE=2x3:1 python3 tools/blender/pavilion.py render-out/start3 near_tall:frame,cloth,lamp,table
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 ALPHA=1 TILE=2x3:4 python3 tools/blender/pavilion.py render-out/start3 near_tall:frame,cloth,lamp,table
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 TILE=2x3:1 python3 tools/blender/pavilion.py render-out/start3b far_tall:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:24-47/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road
