@@ -67,4 +67,4 @@ Trees, animals, wells.
 | Relief fleet | from the left edge, water at -15, 57, to the landing 8, 43 | |
 
 ## What may be fought over, and what not
-Fought over: the wall, the gates, the guns, the landing. Never a target: the houses of the town, the tank, **Umananda** (24, -2; temple said to be from 1694 **(x)**), the top of **Itakhuli** where the later temple stands (leave a free grove at 20, 18). The people who gave up are led away, not killed, in the game; that most of the garrison died is told in the words after the battle.
+Fought over: the wall, the gates, the guns, the landing. Never a target: the houses of the town, the tank, **Umananda** (24, -2; for its temple see saraighat.md), the top of **Itakhuli** where the later temple stands (leave a free grove at 20, 18). The people who gave up are led away, not killed, in the game; that most of the garrison died is told in the words after the battle.
