@@ -330,3 +330,4 @@ mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees khe
 CAST=/tmp/gate25b_0 W=640 SAMPLES=8 python3 tools/blender/opening_gate.py draw render-out/introfilm25_small2 36-43
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:0
