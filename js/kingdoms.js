@@ -19,12 +19,19 @@ export function mayTrain(game, owner, type) {
   const mine = KINGDOMS[game.players[owner].realm] || [];
   return d.own ? mine.includes(type) : !mine.includes(d.rest) || UNITS[d.rest].unseen; // rest: everybody but those who have that one
 }
+// Of a building that is there only once (`only` in js/data.js): the one that stands or is being built, whoever has it. Once it is destroyed, the way is free again.
+const single = (game, type) => BUILDINGS[type].only && game.ents.find((e) => e.kind === 'building' && e.type === type && !e.dead);
+// The other side was quicker with it: this, in words, or null.
+export function taken(game, owner, type) {
+  const b = BUILDINGS[type].own && !game.mission && (KINGDOMS[game.players[owner].realm] || []).includes(type) && single(game, type);
+  return b && b.owner !== owner ? `${game.players[b.owner].realm} ${b.built ? 'has' : 'is building'} ${b.def.name}. There is only one` : null;
+}
 // What stands in the way of this kind of building, in words, or null. Everybody may build what is not somebody's own.
 export function barred(game, owner, type) {
   const d = BUILDINGS[type]; if (!d.own) return null;
   if (game.mission) return 'Not in this battle';
   if (!(KINGDOMS[game.players[owner].realm] || []).includes(type)) return `Your kingdom has no ${d.name}`;
-  return d.only && game.ents.some((e) => e.kind === 'building' && e.type === type && e.owner === owner && !e.dead) ? `You already have the ${d.name}` : null;
+  return taken(game, owner, type) || (single(game, type) ? `You already have ${d.name}` : null);
 }
 // One sentence for the description of a place, or nothing.
 export const boast = (name) => { const all = KINGDOMS[name] || [], k = all.filter((t) => UNITS[t] && !UNITS[t].unseen), b = all.filter((t) => BUILDINGS[t]); return (k.length ? ` Your kingdom can train the ${k.map((t) => UNITS[t].name).join(' and the ')}.` : '') + (b.length ? ` Your kingdom can build the great gun ${b.map((t) => BUILDINGS[t].name).join(' and ')}.` : ''); };

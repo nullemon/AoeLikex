@@ -113,7 +113,7 @@ export function hangs(R, ctx, b, f, x0, x1, first, last) {
   const game = R.game; if (!game || !has(game.players[b.owner], 'beam') || game.mission) return;
   const ago = b.beamAt ? BEAM.rest - (b.beamAt - game.time) : 99, down = ago < BEAM.rest, m = R.sprites.building((!down ? 'beamup' : ago < 0.12 ? 'beammid' : 'beamdown') + (b.w > b.h ? '_x' : '_y'), b.owner); if (!m.img) return;
   if (down && first && fell.get(b) !== b.beamAt) { // seen for the first time: it strikes the ground
-    fell.set(b, b.beamAt); if (ago < 1 && R.bits) { R.bits.hear('beamfall', b.x, b.y); const x = b.w > b.h; for (let k = 0; k < 9; k++) { const q = k / 8 * 1.8 - 0.9; billow(b.x + (x ? q : 0.65), b.y + (x ? 0.65 : q), { z: 0.05, vx: rand(-0.3, 0.3) + (x ? 0 : 0.8), vy: rand(-0.3, 0.3) + (x ? 0.8 : 0), vz: 0.2, life: rand(0.7, 1.3), size: rand(0.4, 0.7), tone: 'pale' }); } }
+    fell.set(b, b.beamAt); if (ago < 1 && R.bits) { R.bits.hear('beamfall', b.x, b.y); const x = b.w > b.h; for (const q of [-0.6, 0.6]) R.addEffect({ type: 'cloud', x: b.x + (x ? q : 0.6), y: b.y + (x ? 0.6 : q), life: 1.7, r: 20, tone: 'earth', alpha: 0.9 }); }
   }
   const a = first ? 0 : Math.max(0, Math.round(x0 - f.ax + m.ax)), z = last ? m.sw : Math.min(m.sw, Math.round(x1 - f.ax + m.ax)); if (z > a) R.blit(ctx, { ...m, sx: m.sx + a, sw: z - a, ax: m.ax - a }, b.sx, b.sy);
 }
