@@ -2,18 +2,18 @@
 
 ## Eighth list: sources, places, language (25 December 2026)
 
-Only `docs/` was changed. No `story` and no `truth` was changed.
+The list itself changed only `docs/`. Afterwards the owner decided to record the two wrong sentences again: `chakan_truth` and `umberkhind_truth` have new words and new recordings (`js/missions`, `assets/voice/stories`, `assets/story/voice`), same narrator. Nothing else in the game was changed.
 
-1. **Sources** (`FACTS.md`): 452 facts of the 13 legends that can be played. 407 are right, 40 disputed, 3 not found, 2 wrong. Wrong and disputed stand at the top.
-   - **Wrong, Chakan:** the digging against the enemy's mine is our idea; the second wall is recorded. Better: "Digging against the mine is ours; the second wall is recorded."
-   - **Wrong, Umberkhind:** only the first edition of Jadunath Sarkar's book is silent about the battle. Better: "The first edition of Jadunath Sarkar's great book does not mention the battle; a later one does."
-   - Both sentences belong to Chhatrapati Shivaji Maharaj and are recorded. In the other twelve legends nothing was found to be wrong.
+1. **Sources** (`FACTS.md`): 452 facts of the 13 legends that can be played. 407 were right, 40 disputed, 3 not found, 2 wrong. The two are corrected now.
+   - **Chakan:** the digging against the enemy's mine is our idea; the second wall is recorded. Now: "Digging against the mine is ours; the second wall is recorded."
+   - **Umberkhind:** only the first edition of Jadunath Sarkar's book is silent about the battle. Now: "The first edition of Jadunath Sarkar's great book does not mention the battle; a later one does."
+   - Both sentences belong to Chhatrapati Shivaji Maharaj. In the other twelve legends nothing was found to be wrong.
    - `sources` and `unsure` in `shivaji.json` now fit the words of the game for the ten chapters from Purandar to Sinhagad.
 2. **Gujarat 1573** (`docs/places/gujarat1573.md`): the ride to Ahmedabad and the fight at Sarnal, with two plans. Known: the river, the season, the roads, the walls and gates in outline. Guessed: the exact field of both fights. Places of worship are never a target.
 3. **Respect and language** (`LANGUAGE.md`): 310 places with a better sentence each. 190 are only names without the full title, most of them in the chronicle. 18 are unkind to one side, 23 could hurt a religion or a community, 79 are hard English.
 
 **Decisions for the owner**
-- Shall the two wrong sentences be recorded again? If yes, `LANGUAGE.md` names a few more that should go with them.
+- Shall more spoken sentences be made again? `LANGUAGE.md` names the few that matter most.
 - Are the stories of the later legends (not in `narration-script.md`) recorded already? If not, their better sentences cost nothing.
 - May the free texts (shop page, chronicle, messages) be changed as proposed?
 

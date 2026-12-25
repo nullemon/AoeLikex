@@ -288,7 +288,7 @@
   "key": "4c8d7552c75f"
  },
  "chakan_truth": {
-  "s": 65.33,
+  "s": 63.65,
   "at": [
    0.04,
    3.71,
@@ -298,8 +298,8 @@
    29.68,
    36.97,
    45.83,
-   52.86,
-   58.14
+   51.17,
+   56.46
   ],
   "say": [
    "What happened at Chakan in sixteen sixty.",
@@ -309,11 +309,11 @@
    "Shaista Khan had lost two hundred and sixty-eight men killed and six hundred wounded there; another count says two hundred and eighty-six.",
    "How the garrison fared is told differently: most of them are said to have been killed in the storm.",
    "Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined.",
-   "Digging against the mine and the second wall are ours, taken from other sieges of those centuries.",
+   "Digging against the mine is ours; the second wall is recorded.",
    "Rajput princes such as Bhao Singh Hada fought on the Mughal side.",
    "Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up."
   ],
-  "key": "352c7d1acdea"
+  "key": "4f18c9aa897a"
  },
  "chittor_1": {
   "s": 31.2,
@@ -3446,19 +3446,19 @@
   "key": "3fba26d92591"
  },
  "umberkhind_truth": {
-  "s": 72.8,
+  "s": 74.44,
   "at": [
    0.04,
    2.93,
    8.49,
    18.45,
    30.42,
-   36.33,
-   45.34,
-   51.0,
-   55.02,
-   63.97,
-   69.33
+   36.24,
+   45.26,
+   52.64,
+   56.66,
+   65.61,
+   70.97
   ],
   "say": [
    "What happened at Umberkhind.",
@@ -3467,13 +3467,13 @@
    "Most accounts name two or the third of February sixteen sixty-one, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later.",
    "The story rests above all on a poem written at Shivaji Maharaj's own court.",
    "The numbers differ widely: about twenty thousand against a thousand or fewer is what the winning side and later writers say.",
-   "The historian Jadunath Sarkar's great book does not mention the battle.",
+   "The first edition of Jadunath Sarkar's great book does not mention the battle; a later one does.",
    "How many died, nobody knows.",
    "Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her.",
    "That she and Kartalab Khan spoke of a lion's forest is in the poem.",
    "The barrier, the one pool and the drums are ours."
   ],
-  "key": "ae10f2518589"
+  "key": "c2a02e7f45d5"
  },
  "uncle_story": {
   "s": 38.66,

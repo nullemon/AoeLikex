@@ -22,7 +22,7 @@ A list for the owner. **Nothing in the game was changed.** Read: all English tex
 
 **Do these first** (written only, so they cost nothing): the shop page, the titles of the chronicle, “Your guests have paid for their supper”, “ride out while his men mourn him”.
 
-**If the narrator comes back anyway**, take these with the two wrong sentences of `FACTS.md`: “They are Mongols and Muslims” (The Guests), “made to sell buttermilk” (The Guests), the death of the women at Chittor and Ranthambore, and “In arms the day went to Bijapur” (The Pass).
+**If the narrator comes back anyway**, take these (the two wrong sentences of `FACTS.md` are already corrected and recorded again): “They are Mongols and Muslims” (The Guests), “made to sell buttermilk” (The Guests), the death of the women at Chittor and Ranthambore, and “In arms the day went to Bijapur” (The Pass).
 
 ## 1. A legend without the full title
 

@@ -1,6 +1,6 @@
 # Facts in the texts of the game
 
-Every sentence of `story` (S) and `truth` (T) of the battles was compared with sources, Wikipedia first. S2 means the second sentence of the story. The words themselves were not changed: they are recorded.
+Every sentence of `story` (S) and `truth` (T) of the battles was compared with sources, Wikipedia first. S2 means the second sentence of the story. The words themselves were not changed, except the two sentences below that were wrong.
 
 - **right**: the source says it, or the text itself says honestly that it is told, disputed or ours.
 - **disputed**: good sources differ.
@@ -9,15 +9,15 @@ Every sentence of `story` (S) and `truth` (T) of the battles was compared with s
 
 Where a table names Dighe, Badayuni, the Indian Antiquary or our own list, the passage was read in an earlier round and was not opened again this time. For the legends after Shivaji Maharaj only dates, places, names, numbers, who won and how people died were checked.
 
-452 facts: 407 right, 40 disputed, 3 not found, 2 wrong.
+452 facts: 409 right, 40 disputed, 3 not found, 0 wrong. Two were wrong; they were corrected and recorded again on 25 December 2026.
 
 
-## Wrong
+## Was wrong, now corrected and recorded again
 
-| Legend and battle | Sentence | What the text says | What we found |
+| Legend and battle | Sentence | What the text said | What we found |
 |---|---|---|---|
-| Shivaji Maharaj: Chakan, 1660 | T7 | “Digging against the mine and the second wall are ours” | The second wall is in the history of Aurangzeb’s court: behind the gap the garrison had thrown up a high bank of earth. **Better: “Digging against the mine is ours; the second wall is recorded.”** |
-| Shivaji Maharaj: Umberkhind, 1661 | T6 | “Jadunath Sarkar’s great book does not mention the battle” | True only of the first edition. The third edition of 1929 tells it on pages 82 to 84. **Better: “The first edition of Jadunath Sarkar’s great book does not mention the battle; a later one does.”** |
+| Shivaji Maharaj: Chakan, 1660 | T7 | “Digging against the mine and the second wall are ours” | The second wall is in the history of Aurangzeb’s court: behind the gap the garrison had thrown up a high bank of earth. **Now: “Digging against the mine is ours; the second wall is recorded.”** |
+| Shivaji Maharaj: Umberkhind, 1661 | T6 | “Jadunath Sarkar’s great book does not mention the battle” | True only of the first edition. The third edition of 1929 tells it on pages 82 to 84. **Now: “The first edition of Jadunath Sarkar’s great book does not mention the battle; a later one does.”** |
 
 ## Disputed
 
@@ -188,7 +188,7 @@ Nothing to check here (a feeling, an order to the player, a judgement or our own
 | T4 | 268 killed and 600 wounded, or 286 | [Sarkar 1919](https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt), [Battle of Chakan](https://en.wikipedia.org/wiki/Battle_of_Chakan) | right |  |
 | T5 | Most of the garrison are said to have been killed | [Battle of Chakan](https://en.wikipedia.org/wiki/Battle_of_Chakan) | right | Sarkar: “many”. |
 | T6 | The Khan honoured him, offered a post, let him go | [Takakhav](https://archive.org/download/lifeofshivajimah00takauoft/lifeofshivajimah00takauoft_djvu.txt), [Duff 6](https://ibiblio.org/britishraj/Duff1/chapter06.html), [Sarkar 1929](https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt) | right |  |
-| T7 | “Digging against the mine and the second wall are ours” | [Sarkar 1919](https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt) | **WRONG** | The second wall is in the history of Aurangzeb’s court: behind the gap the garrison had thrown up a high bank of earth. **Better: “Digging against the mine is ours; the second wall is recorded.”** |
+| T7 | “Digging against the mine and the second wall are ours” | [Sarkar 1919](https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt) | right (corrected) | The second wall is in the history of Aurangzeb’s court: behind the gap the garrison had thrown up a high bank of earth. **Now: “Digging against the mine is ours; the second wall is recorded.”** |
 | T8 | Bhao Singh Hada fought on the Mughal side | [Battle of Chakan](https://en.wikipedia.org/wiki/Battle_of_Chakan) | right |  |
 | T9 | Shaista Khan then lived in the Maharaj’s old house in Pune | [Shivaji](https://en.wikipedia.org/wiki/Shivaji), [Lal Mahal](https://en.wikipedia.org/wiki/Lal_Mahal) | right |  |
 
@@ -208,7 +208,7 @@ Nothing to check here (a feeling, an order to the player, a judgement or our own
 | T3 | 2 or 3 February 1661, or mid-January; one old chronicle ten years later | [Sarkar 1929](https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt), [Umbar draft](https://www.wikipedia.com/wiki/Draft:Battle_of_Umbarkhind), [Sabhasad](https://archive.org/download/sivachhatrapatib00sensuoft/sivachhatrapatib00sensuoft_djvu.txt) | right | Sarkar: 3 February. Sabhasad puts it after the second raid on Surat (1670). |
 | T4 | The story rests on a poem of his own court | [Rai Bagan](https://en.wikipedia.org/wiki/Rai_Bagan) | right | Shiva-Bharat. |
 | T5 | 20,000 against a thousand or fewer, by the winning side and later writers | [Joshi](https://www.maayboli.com/arch/1/shivaji/umberkhind.shtml), [Rai Bagan](https://en.wikipedia.org/wiki/Rai_Bagan) | right |  |
-| T6 | “Jadunath Sarkar’s great book does not mention the battle” | [Sarkar 1929](https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt), [Sarkar 1919](https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt) | **WRONG** | True only of the first edition. The third edition of 1929 tells it on pages 82 to 84. **Better: “The first edition of Jadunath Sarkar’s great book does not mention the battle; a later one does.”** |
+| T6 | “Jadunath Sarkar’s great book does not mention the battle” | [Sarkar 1929](https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt), [Sarkar 1919](https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt) | right (corrected) | True only of the first edition. The third edition of 1929 tells it on pages 82 to 84. **Now: “The first edition of Jadunath Sarkar’s great book does not mention the battle; a later one does.”** |
 | T7 | Nobody knows how many died | [Sarkar 1929](https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt) | right | Sarkar only writes “heavy losses”. |
 | T8 | Rai Bagan was Savitribai of Mahur; the title came from the emperor | [Rai Bagan](https://en.wikipedia.org/wiki/Rai_Bagan) | right |  |
 | T9 | The lion’s forest is in the poem | [Rai Bagan](https://en.wikipedia.org/wiki/Rai_Bagan) | right |  |
