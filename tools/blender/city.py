@@ -297,11 +297,14 @@ def build(height, C, CR, RIVER, COURSE, WIDE, qc, noisy, sm, night=0., lod=1.):
     print('houses', n, flush=True); ppl += fort(pile, height, C, CR, qc, 3, night); ppl += ghats(pile, height, RIVER, COURSE, WIDE, sm, night, trees); pile.done('town', materials(night > .05)); trees += [(x, y, z - .2, g.uniform(.10, .26)) for x, y, z in rock(height, C, CR, qc, noisy, sm, lod)]; return ppl, trees
 
 
+SECTIONS = []                                       # flights of the river front as built: (left end, direction, length, how far the lowest step stands back, steps, rise, tread)
+
+
 def ghats(pile, height, RIVER, COURSE, WIDE, sm, night, trees):
     """The river front: flights of stone steps of different age and width, broken by platforms and bastions, high plinth walls behind them, tall houses above."""
     g = random.Random(21); ppl = []; T = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(COURSE[:, :2], axis=0).T))]); at = lambda t: np.array([np.interp(t, T, COURSE[:, 0]), np.interp(t, T, COURSE[:, 1])]); i0 = T[np.argmin(np.abs(COURSE[:, 1] - 300) + 1e3 * (COURSE[:, 0] > 120))]; t = i0; k = 0
     while t < i0 + 330:
-        l = g.uniform(13, 30); p, q = at(t), at(t + l); d = (q - p) / np.hypot(*(q - p)); nrm = np.array((d[1], -d[0])); hw = WIDE + 40 * float(sm(500, 2500, np.array(p[1]))); a, b = p + nrm * (hw - 3.), q + nrm * (hw - 3.); a, b = (b, a); L_ = float(np.hypot(*(b - a))); an = math.atan2(b[1] - a[1], b[0] - a[0]); s = House(L_, 4., 500 + k); s.wm = s.sm = MASON; c = s.tone(L(g.choice(('#b79a78', '#a98468', '#c2a88a', '#9d8570'))), .1); s.trim = s.tone(c, .12); s.cap = c; off = g.uniform(-1.5, 2.); n = g.randrange(17, 25); r, tr = .27, g.uniform(.38, .5)
+        l = g.uniform(13, 30); p, q = at(t), at(t + l); d = (q - p) / np.hypot(*(q - p)); nrm = np.array((d[1], -d[0])); hw = WIDE + 40 * float(sm(500, 2500, np.array(p[1]))); a, b = p + nrm * (hw - 3.), q + nrm * (hw - 3.); a, b = (b, a); L_ = float(np.hypot(*(b - a))); an = math.atan2(b[1] - a[1], b[0] - a[0]); s = House(L_, 4., 500 + k); s.wm = s.sm = MASON; c = s.tone(L(g.choice(('#b79a78', '#a98468', '#c2a88a', '#9d8570'))), .1); s.trim = s.tone(c, .12); s.cap = c; off = g.uniform(-1.5, 2.); n = g.randrange(17, 25); r, tr = .27, g.uniform(.38, .5); SECTIONS.append((tuple(a), an, L_, off, n, r, tr))
         for i in range(n):
             y = off + i * tr; z = i * r - .9; wet = max(.42, min(1, .42 + (z - .1) * .55)); cc = tuple(v * wet * e for v, e in zip(s.tone(c, .07), (1, 1.02 if wet < .8 else 1, .96))); m = 3; [s.quad([(L_ * u / m, y, z), (L_ * (u + 1) / m, y, z), (L_ * (u + 1) / m, y, z + r), (L_ * u / m, y, z + r)], s.tone(tuple(v * .86 for v in cc), .06), MASON, [(L_ * u / m, z, 9), (L_ * (u + 1) / m, z, 9), (L_ * (u + 1) / m, z + r, 9), (L_ * u / m, z + r, 9)]) for u in range(m)]; s.quad([(0, y, z + r), (L_, y, z + r), (L_, y + tr + .02, z + r), (0, y + tr + .02, z + r)], cc, MASON, [(0, y, 9), (L_, y, 9), (L_, y + tr, 9), (0, y + tr, 9)])
             if z > .3 and g.random() < .5: ppl.append((*(a + d * -1 * g.uniform(1, L_ - 1) + nrm * (y + .2)), RIVER + z + r))
