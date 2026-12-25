@@ -29,6 +29,7 @@ An original real-time strategy game on Indian history, in plain HTML, CSS and Ja
 11. Be self-critical: look for weak spots without being asked, and fix them.
 
 ## How the code is laid out
+- **"Leave trees as they are"** (said on 24 and again on 25 December). The tree pictures (`assets/sprites/tree*.png` and their entries in `manifest.json`) are final: no new drawing, colour, shadow, moss or foot. Do not run `tools/blender/rooted.py` or `scenery.py` on trees. The mix and places of trees in the present lands stay too.
 - `js/game.js`, `map.js`, `ai.js`, `missions/`, `save.js`, `data.js`: the rules. No browser code in them, so they run in Node for tests.
 - `js/render.js`, `sprites.js`, `ground.js`, `water.js`, `flora.js`, `bits.js`, `fx.js`: drawing. `ui.js`, `input.js`, `audio.js`, `title.js`, `main.js`: interface, sound, start.
 - `assets/sprites/manifest.json`: where each frame lies. Magenta parts take the player's colour.
