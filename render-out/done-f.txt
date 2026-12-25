@@ -283,3 +283,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:1
 CAST=/tmp/gate25g_12 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 72-77
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:7
