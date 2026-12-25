@@ -34,6 +34,7 @@ mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 canno
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:5
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:0
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villager:0
+mkdir -p render-out/story_small5 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small5 tarain_3 whole
 mkdir -p render-out/story_small5 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small5 hydaspes_4 whole
 mkdir -p render-out/story_small4 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small4 gudapura_1 whole
 mkdir -p render-out/murarbaji && python3 tools/blender/maratha.py render-out/murarbaji murarbaji:7
