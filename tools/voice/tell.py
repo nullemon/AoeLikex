@@ -1,6 +1,6 @@
 """The narrator: reads the stories of the campaigns aloud.
 
-    python3 tools/voice/tell.py <folder with kokoro-v1.0.onnx, voices-v1.0.bin, config.json, gb_gold.json, gb_silver.json> [chapter ...]
+    python3 tools/voice/tell.py <folder with kokoro-v1.0.onnx, voices-v1.0.bin, config.json, gb_gold.json, gb_silver.json> [chapter, or one text as gogunda_truth ...]
     ... <folder> check            what would be made anew, and every word that no dictionary knows
     needs numpy, scipy, onnxruntime, ffmpeg, node, espeak-ng (only for words that are in no list)
 
@@ -20,11 +20,11 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..')); OUT = os.path.join(ROOT
 
 # A voice: tone (whose throat) | way (whose melody and timing), each one voice or a mix with weights; speed; size of the throat (below 1: larger and lower); accent 0 to 2
 VOICES = {
-    'elder': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_fable', speed=.83, throat=.95, accent=1),   # a deep old man
+    'elder': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_lewis*2', speed=.85, throat=.96, accent=1),  # a deep old man; his melody about 4 semitones wide (standard deviation), so that it does not sing
     'bard': dict(tone='hm_omega*2+bm_george', way='hm_omega+bm_george', speed=.86, throat=1.0, accent=1),  # a man of middle age, lighter
     'grandmother': dict(tone='hf_beta*2+bf_emma', way='bf_emma*2+hf_beta', speed=.84, throat=.95, accent=1),
 }
-NARRATOR = 'elder'
+NARRATOR = 'elder'  # another voice for the whole game: change this word and run the file again
 PAUSE = {',': .24, ';': .42, ':': .5, '—': .38, '.': .66, '?': .75, '!': .66}  # seconds of silence
 SOLEMN = re.compile(r'\b(died|dead|killed|fell|fire\.|remorse|wounded|lost|refused|legend|never|not caught|kingdom|scarcely|fallen|death)\b')
 
@@ -74,7 +74,7 @@ def names():
 # words that lean on their neighbours, and words the list has in the wrong one of two ways for these texts
 SMALL = dict(a='ɐ', an='ən', the='ðə', to='tə', of='əv', his='hɪz', her='hɜː', have='hav', has='haz', been='biːn', that='ðət', by='bI', there='ðɛː', them='ðɛm', him='hɪm',
     but='bʌt', who='huː', would='wʊd', could='kʊd', will='wɪl', their='ðɛː', for_='fɔː', and_='ənd', whom='hˈuːm', us='ʌs', B='bˈiː', C='sˈiː', E='ˈiː', live='lˈɪv', read='ɹˈiːd', close='klˈQz',
-    lay='lˈA', miners='mˈInəz', bowed='bˈWd', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
+    lay='lˈA', miners='mˈInəz', bowed='bˈWd', envoys='ˈɛnvˌYz', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
@@ -129,7 +129,7 @@ def indian(p, k):
     if k == 0: return p
     p = re.sub(r'[wv]', 'ʋ', p) if k == 2 else p  # light: w stays, or "waits" is heard as "vets"
     p = p.replace('Q', 'oː').replace('A', 'eː').replace('ɹ', 'ɾ').replace('ᵊ', 'ə')  # pure long vowels, r tapped with the tip of the tongue
-    p = re.sub('t(?!s)', 'ʈ', p); p = re.sub('d', 'ɖ', p) if k == 2 else p
+    p = re.sub(r't(?!s|\b)' if k == 1 else 't', 'ʈ', p); p = re.sub('d', 'ɖ', p) if k == 2 else p
     if k == 2: p = p.replace('θ', 'tʰ').replace('ð', 'd').replace('ɒ', 'ɔ')
     return p
 
@@ -220,7 +220,7 @@ if __name__ == '__main__':
     folder, want = sys.argv[1], sys.argv[2:]; check = want == ['check']; book = os.path.join(OUT, 'stories.json'); T = texts(); R = Reader(folder)
     old = json.load(open(book)) if os.path.exists(book) else {}; way = hashlib.sha1(open(__file__, 'rb').read().split(b'# ---------------------------------------------------------------- the texts')[0]).hexdigest()
     key = lambda t: hashlib.sha1((way + '\n'.join(R.sounds(s, VOICES[NARRATOR]['accent']) for s in sentences(t))).encode()).hexdigest()[:12]
-    todo = [k for k in T if (old.get(k, {}).get('key') != key(T[k]) or not os.path.exists(os.path.join(OUT, k + '.mp3'))) and (check or not want or k.rsplit('_', 1)[0] in want)]
+    todo = [k for k in T if (old.get(k, {}).get('key') != key(T[k]) or not os.path.exists(os.path.join(OUT, k + '.mp3'))) and (check or not want or k in want or k.rsplit('_', 1)[0] in want)]
     print('to be made:', ' '.join(todo) or 'nothing'); print('not in any list, guessed:', ' '.join(sorted(R.unknown)) or 'none')
     if check: sys.exit()
     os.makedirs(OUT, exist_ok=True); teller = Teller(folder, NARRATOR) if todo else None

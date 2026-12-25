@@ -145,7 +145,18 @@ class Rider:
         c_ = np.array([(.10, .272, 1.16), (.36, .245, 1.13), (.58, .215, 1.10), (.735, .10, 1.055), (.765, 0, 1.045)]); c_ = np.r_[c_, c_[-2::-1] * [1, -1, 1]]; i = tree.query(c_)[1]; P = spline(V[i] + N[i] * .012, 8); worn('collar', *tube(P, .013, 7), 'leather', '#5a2016'); tc = g.choice(['#a5752a', '#7a1f18'])
         for k in range(6, len(P) - 6, 4): V_, F = tube(P[k] + np.array([(0, 0, -.01), (0, 0, -.03), (0, 0, -.045), (0, 0, -.10)]) + N[tree.query(P[k])[1]] * .012, [.004, .012, .007, .013], 7); worn('tassel', V_, F, 'hair', tc)
         for a, b, r1, r2 in (((1.225, 0, 1.585), (.80, 0, -.60), .070, .058), ((1.075, 0, 1.815), (.35, 0, -.93), .098, .095)): u = np.array(b, float); u /= np.linalg.norm(u); w = np.cross(u, (0, 1, 0)); q = np.linspace(0, 2 * math.pi, 25); worn('strap', *tube(np.array(a) + np.outer(np.cos(q), w) * r1 * 1.14 + np.outer(np.sin(q), (0, 1, 0)) * r2, .006, 6), 'leather', '#3a1f14')
-        for sd in (1, -1): worn('eye', *solid(lambda P: egg([P[0], P[1] * sd, P[2]], (1.117, .071, 1.803), (.019, .0135, .0155)), (1.08, min(.04 * sd, .10 * sd), 1.77), (1.15, max(.04 * sd, .10 * sd), 1.84), .004), 'eye', '#1a0d07', 0.)
+        # the eye: dark and wide, set into darker lids, looking a little out of its socket
+        for sd in (1, -1):
+            j = np.flatnonzero((np.abs(X - 1.117) < .012) & (np.abs(Z - 1.803) < .012) & (Y * sd > .03)); y0 = np.median(Y[j] * sd); E = V3(1.117, y0 - .0095, 1.803); worn('eye', *solid(lambda P: egg([P[0] + .25 * (P[2] - E[2]), P[1] * sd, P[2]], E, (.0235, .0165, .0180)), (E[0] - .032, min(sd * (y0 - .032), sd * (y0 + .014)), E[2] - .026), (E[0] + .032, max(sd * (y0 - .032), sd * (y0 + .014)), E[2] + .026), .0035), 'eye', '#120804', 0.)
+            r = np.hypot((X - E[0] + .25 * (Z - E[2])) / 1.35, Z - E[2]); q = (np.exp(-(r / .030) ** 4) * (Y * sd > .02))[:, None] * .85; c *= 1 - q; c += lin3('#1c0f08') * q
+            q = np.linspace(R(20), R(168), 11); lid = np.stack([E[0] + .0262 * np.cos(q) - .25 * .019 * np.sin(q), 0 * q + sd * (y0 + .0035), E[2] + .0190 * np.sin(q)], 1); worn('lid', *tube(lid, .0040 * np.sin(np.linspace(.35, 2.8, 11)) ** .5, 6), 'skin', '#2a170c', .04)
+        # bridle: cheek straps, brow band and throat strap laid on the skin, brass where they meet, a tassel under each ear
+        def laid(P, r, off, col='#3a1f14', mat='leather', name='strap'): P = spline(np.array(P, float), 6); i = tree.query(P)[1]; P = V[i] + N[i] * off; P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4; worn(name, *tube(P, r, 6), mat, col); return P
+        for sd in (1, -1):
+            laid([(1.045, .085 * sd, 1.875), (1.075, .10 * sd, 1.80), (1.125, .09 * sd, 1.71), (1.195, .07 * sd, 1.60)], .0068, .004); laid([(1.02, .08 * sd, 1.86), (1.00, .08 * sd, 1.76), (1.02, .05 * sd, 1.67), (1.04, 0, 1.64)], .0048, .004)
+            for at, rr in (((1.205, .07 * sd, 1.585), .015), ((1.050, .09 * sd, 1.862), .014)): i = tree.query(at)[1]; worn('boss', *solid(lambda P: egg(P, V[i] + N[i] * .004, (rr, .010, rr)), V[i] - .026, V[i] + .030, .004), 'brass', '#b98a3a', .04)
+            i = tree.query((1.055, .09 * sd, 1.852))[1]; b_ = V[i] + N[i] * .012; V_, F = tube(b_ + np.array([(0, 0, 0), (0, .002 * sd, -.014), (0, .003 * sd, -.024), (0, .004 * sd, -.062)]), [.004, .010, .0065, .011], 8); worn('tassel', V_, F, 'hair', tc)
+        laid([(1.050, .09, 1.868), (1.095, .055, 1.885), (1.115, 0, 1.892), (1.095, -.055, 1.885), (1.050, -.09, 1.868)], .0085, .005, tc, 'cloth', 'brow')
         # hair: threads that swing, each the heart of a lock
         s.locks = []; hair = lin3(dark)
         for k in range(16): a = g.uniform(-.8, .8); s.locks.append((V3(-.775, .035 * a, 1.375 - .02 * abs(a)), V3(-.55, .22 * a, .20), g.uniform(.72, .95), 'pelvis', 15, 46, .030))

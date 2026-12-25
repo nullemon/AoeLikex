@@ -1,0 +1,230 @@
+{
+ "chittor_1": {
+  "s": 33.93,
+  "at": [
+   0.04,
+   9.71,
+   16.21,
+   21.86,
+   29.57
+  ],
+  "say": [
+   "In October fifteen sixty-seven the emperor Akbar came to Chittor with a very large army and heavy guns.",
+   "The hill is more than five kilometres long, and a wall ran round all of its edge.",
+   "Rana Udai Singh had gone to the mountains, as his council advised.",
+   "He left the fort to two captains, Jaimal and Patta, with seven or eight thousand fighting men.",
+   "Thousands of country people had come in behind the walls."
+  ],
+  "key": "536e131109c3"
+ },
+ "chittor_2": {
+  "s": 31.25,
+  "at": [
+   0.04,
+   2.97,
+   8.62,
+   16.35,
+   22.39,
+   28.09
+  ],
+  "say": [
+   "No charge could take that hill.",
+   "So five thousand builders, masons and carpenters went to work.",
+   "They dug mines, and they built a covered way up towards the wall, with a roof against arrows and shot.",
+   "After fifty-eight days they had reached the wall, and two mines tore it open.",
+   "The storming party died in the gap, about two hundred men.",
+   "And the defenders closed the wall again."
+  ],
+  "key": "b18b83d8b702"
+ },
+ "chittor_story": {
+  "s": 35.66,
+  "at": [
+   0.04,
+   4.03,
+   11.25,
+   14.82,
+   22.51,
+   27.23,
+   30.57,
+   33.75
+  ],
+  "say": [
+   "It is the winter of fifteen sixty-seven.",
+   "The emperor Akbar has come to Chittor with guns, miners and a very large army.",
+   "Your prince, Pratap, is not here.",
+   "His father the Rana has gone to the hills, so that Mewar will still have a king if the fort falls.",
+   "The fort is left to two captains, Jaimal and Patta.",
+   "By day the guns open the wall.",
+   "By night you can close it again.",
+   "Hold Chittor."
+  ],
+  "key": "a6cdd130a5de"
+ },
+ "chittor_truth": {
+  "s": 71.47,
+  "at": [
+   0.04,
+   3.21,
+   11.06,
+   16.14,
+   29.14,
+   37.52,
+   42.1,
+   45.94,
+   52.75,
+   61.46,
+   66.25
+  ],
+  "say": [
+   "What happened at Chittor.",
+   "the fort held for four months, from October fifteen sixty-seven to February fifteen sixty-eight.",
+   "The miners opened the wall, and the defenders closed it again.",
+   "On the evening of the twenty-second of February Jaimal was seeing to the repairs by torchlight when Akbar himself, by the account of his own court, shot him from a trench.",
+   "Some say that he died at once, others that he was carried into the last fight next morning.",
+   "The women of the fort chose death by fire.",
+   "Patta died in the last sortie.",
+   "Then about thirty thousand people were killed, most of them not soldiers.",
+   "Akbar later had statues of Jaimal and Patta set up at Agra; some call this an honour, others an insult.",
+   "Where Prince Pratap was during the siege, we could not find out.",
+   "Four years later he became Rana of a Mewar without Chittor."
+  ],
+  "key": "c82c0dfc045f"
+ },
+ "haldighati_1": {
+  "s": 39.24,
+  "at": [
+   0.04,
+   4.86,
+   11.23,
+   21.19,
+   25.88,
+   32.3
+  ],
+  "say": [
+   "Four times the emperor Akbar sent envoys to Mewar.",
+   "Four times Rana Pratap refused to stand before his throne.",
+   "On the eighteenth of June fifteen seventy-six, three hours after sunrise, he waited at the pass of Haldighati.",
+   "The rock there, when you crush it, is as yellow as turmeric.",
+   "With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur.",
+   "On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor."
+  ],
+  "key": "ce06af134638"
+ },
+ "haldighati_2": {
+  "s": 30.07,
+  "at": [
+   0.04,
+   4.61,
+   10.04,
+   13.8,
+   21.03,
+   23.17
+  ],
+  "say": [
+   "The first charge broke both wings of the larger army.",
+   "Elephant pushed against elephant, and there were Rajputs on both sides.",
+   "Then kettledrums were heard from behind.",
+   "The rear guard was coming up, and a rumour ran ahead of it: the emperor himself has arrived!",
+   "It was not true.",
+   "But men who had been running turned round, and now the riders of Mewar were few, and tired."
+  ],
+  "key": "5b99d815904e"
+ },
+ "haldighati_3": {
+  "s": 30.26,
+  "at": [
+   0.04,
+   7.05,
+   13.84,
+   16.04,
+   19.17,
+   25.55
+  ],
+  "say": [
+   "The Rana was wounded, and everybody looked for the man with the signs of a king.",
+   "So a chief of the Jhala clan took them upon himself, and the enemy followed him.",
+   "He died there.",
+   "Pratap came away through the hills.",
+   "Later poems say that his horse Chetak, though badly hurt, carried him to safety.",
+   "No one who wrote at the time tells us the name of the horse."
+  ],
+  "key": "e8b024e0fa1b"
+ },
+ "haldighati_4": {
+  "s": 35.8,
+  "at": [
+   0.04,
+   4.58,
+   9.74,
+   16.54,
+   19.31,
+   26.7,
+   32.23
+  ],
+  "say": [
+   "The field belonged to Man Singh, and little else.",
+   "He did not hunt the Rana, and Akbar kept him from court for a time.",
+   "A writer who fought on the emperor's side counted about five hundred dead.",
+   "Others give other numbers.",
+   "Hakim Khan Sur was among them, and the Jhala chief, and Ramshah Tomar with his sons.",
+   "At Khamnor two stone pavilions still remember Ramshah's house.",
+   "But Pratap lived, and Mewar had not bowed."
+  ],
+  "key": "c81ef8f3a981"
+ },
+ "haldighati_story": {
+  "s": 38.28,
+  "at": [
+   0.04,
+   3.49,
+   13.18,
+   19.76,
+   22.48,
+   29.19,
+   32.95,
+   35.92
+  ],
+  "say": [
+   "You are Pratap, Rana of Mewar.",
+   "Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne.",
+   "Now his general Man Singh of Amber waits beyond the pass of Haldighati.",
+   "He is a Rajput like you.",
+   "Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals.",
+   "The Bhil archers wait among the rocks.",
+   "Man Singh has more men.",
+   "You have the first charge."
+  ],
+  "key": "b1a5c922adc0"
+ },
+ "haldighati_truth": {
+  "s": 77.93,
+  "at": [
+   0.04,
+   5.75,
+   12.39,
+   18.96,
+   29.51,
+   35.95,
+   44.65,
+   56.66,
+   60.65,
+   70.62,
+   74.88
+  ],
+  "say": [
+   "What happened on the eighteenth of June fifteen seventy-six.",
+   "the first charge shook the Mughal army badly, but the field remained with Man Singh.",
+   "When his rear guard came up with drums, the rumour ran that Akbar himself had arrived.",
+   "Pratap was wounded, and got away because a Jhala chief took the royal emblems and drew the enemy upon himself.",
+   "The Jhala, Hakim Khan Sur and Ramshah Tomar all died there.",
+   "Badayuni, who fought on the Mughal side, counts about five hundred dead; other numbers differ.",
+   "The victory brought little: Man Singh did not pursue, Pratap was not caught, and Akbar kept Man Singh away from court for a time.",
+   "No writer of the time names Pratap's horse.",
+   "That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar.",
+   "Some people today claim a victory for Pratap.",
+   "Most historians do not accept it."
+  ],
+  "key": "4cb22dc6a7ba"
+ }
+}
