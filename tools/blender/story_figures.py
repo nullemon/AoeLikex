@@ -722,7 +722,7 @@ def thirsty(i=0):
     q = (0, -.004, -.008, -.003)[i % 4]; pose = P(foot=1, x=-.02, dz=.30, sp=10 + 40 * q, head=2, gL=(.26, .10, 0), gR=(.20, -.12, 0), tL=8, tR=-6, armL=1, oL=(.42, .10, .66), vL=(-.3, .9, -.6), aR=(6, 14, -20), eR=52)
     def more(J):
         j0 = joint(); K0 = horse.Kit(); g0 = np.array(lin('#857a6c')); K0.lathe((-.05, 0, 0), (.06, 0, 1), [(0, .25, g0 * .7), (.06, .275, g0 * .85), (.16, .270, g0), (.25, .235, g0 * 1.1), (.295, .17, g0 * 1.15), (.31, .001, g0 * 1.15)], 9); K0.make(horse.TIMBER, j0); bpy.context.view_layer.update()
-        for k in J['items'].values(): hidden(k)
+        for k in [*J['items'].values(), J['shield']]: hidden(k)      # his arms lie elsewhere: only the bowl is between the two men
         a, b = J['armR'].matrix_world.translation, J['spine'].matrix_world.translation; j = joint(); K = horse.Kit(); c = np.array(lin('#efe6d0')); r = np.array(lin('#a8322a')); K.tube([a + Vector((.02, -.075, -.05)), a + Vector((.075, .0, -.03)), a + Vector((.01, .06, .0)), a + Vector((-.07, .0, -.03)), a + Vector((.02, -.075, -.05))], .032, c, 8); K.ball(a + Vector((.03, -.105, -.05)), .022, r); K.make(horse.CLOTH, j)      # a bandage
     return man('swordsman', pose, SAFFRON, 'porus', also=more)
 
