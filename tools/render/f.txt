@@ -133,9 +133,10 @@ mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/h
 W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings helmet
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=408-431@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 W=1200 H=860 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings paper
+mkdir -p render-out/khandait/draft && python3 tools/blender/soldiers.py render-out/khandait/draft khandait:1:test && python3 tools/blender/soldiers.py render-out/khandait/draft khandait:7:test && python3 tools/blender/soldiers.py render-out/khandait/draft look:khandait
+CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 46-49
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:0
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:6
-mkdir -p render-out/khandait/draft && python3 tools/blender/soldiers.py render-out/khandait/draft khandait:1:test && python3 tools/blender/soldiers.py render-out/khandait/draft khandait:7:test && python3 tools/blender/soldiers.py render-out/khandait/draft look:khandait
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:72-95/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:1
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:7
