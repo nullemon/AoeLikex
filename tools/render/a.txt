@@ -273,6 +273,7 @@ mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/h
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft hammira:0:test
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:3
 W=1200 H=760 SAMPLES=90 THREADS=2 python3 tools/blender/storypage.py render-out/storythings coins
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:3
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:4 python3 tools/blender/pavilion.py render-out/start3b far:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:96-119/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=160-239/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
