@@ -198,6 +198,9 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:5
 for w in naiki raibagan makhan farmuli maruf; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:0
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:6
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:4
 for w in chandbibi ashoka prithviraj hammira sanga kanhoji; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in alha udal kelhana kirtipala dharavarsha; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in fazlkhan dilerkhan shaistakhan udaybhan kartalabkhan; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
@@ -215,6 +218,7 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:4
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:2
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=312-335@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+for w in alexander kanhoji bajiprabhu firangoji jaimal jhala bhamashah kadambavasa; do python3 tools/blender/busts.py render-out/busts3 $w || exit 1; done
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=600-623@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.04,.155,.235,.34 python3 tools/blender/pavilion.py render-out/start3 diya_tall:frame,cloth,lamp,table
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 TILE=2x3:2 python3 tools/blender/pavilion.py render-out/start3b far_tall:land,city,road

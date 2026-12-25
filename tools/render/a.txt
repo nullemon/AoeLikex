@@ -346,6 +346,9 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:0
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:2
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:0
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:2
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:0

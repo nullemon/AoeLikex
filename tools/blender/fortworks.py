@@ -76,7 +76,11 @@ def lion(J, x):
     turned([(x + .419, .345), (x + .421, .20)], D_, J); turned([(x + .40, .215), (x + .47, .215), (x + .47, .175), (x + .40, .175)], gold, J)      # the bore in its ring
     for u in range(9):      # upper jaw and lower jaw, arches of bronze that stand out before the bore
         for up, reach, th in ((1, .30, .105), (-1, .20, .085)):
-            g = R(90 + (u - 4) * 15) * up; w = math.cos((u - 4) / 4 * 1.15); o = (.325 * math.cos(g), .325 * math.sin(g)); e = (.30 * math.cos(g), .30 * math.sin(g) + up * (.05 if up > 0 else .02)); rod((x + .32, *o), (x + .40 + reach * w, *e), th, G, J, r2=th * .74, seg=10); ball(th * .74, G, J, (x + .40 + reach * w, *e), seg=10)
+            g = R(90 + (u - 4) * 15) * up; w = math.cos((u - 4) / 4 * 1.15); o = (.325 * math.cos(g), .325 * math.sin(g)); e = (.30 * math.cos(g), .30 * math.sin(g) + up * (.05 if up > 0 else .02)); rod((x + .32, *o), (x + .40 + reach * w, *e), th, G, J, r2=th * .74, seg=10)
+    for up, reach, th in ((1, .30, .080), (-1, .20, .064)):      # the lips in one line
+        L = []
+        for i in range(21): q = -4 + .4 * i; g = R(90 + q * 15) * up; w = math.cos(q / 4 * 1.15); L.append((x + .40 + reach * w, .30 * math.cos(g), .30 * math.sin(g) + up * (.05 if up > 0 else .02)))
+        tube(L, th, G, J, seg=10); [ball(th, G, J, L[k], seg=10) for k in (0, -1)]
     I = mat('#f2e6cc', .5)
     for up, reach in ((1, .28), (-1, .19)):      # teeth
         for g in (-52, -34, -17, 0, 17, 34, 52):
