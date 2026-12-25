@@ -137,14 +137,19 @@ def main():
     s = studio(w, h, view, **T.get('light', {})); objs = {}; what, *arg = JOB.split(':')
     for x, y, z, power in T.get('torches', []):      # fire that lights the scene: place on the picture, depth, watts
         l = bpy.data.lights.new('t', 'POINT'); l.energy, l.shadow_soft_size, l.color = power, .16, (1, .50, .16); q = bpy.data.objects.new('t', l); s.collection.objects.link(q); q.location = (x * (1 + z / D), z, -y * (1 + z / D)); q.visible_glossy = False
-    for name, z, fn in T['boards']: objs[name] = [board_mesh(fn(RES), z, name, wear=.06 if name == 'sky' else .35)]      # worn spots in a sky look like dirt
+    order = [n for n, *_ in T['boards']]; want = [n for n in order if n in (os.environ.get('ONLY') or ','.join(order)).split(',')] if what in ('boards', 'whole') else []; low = min(RES, int(os.environ.get('LOW', 34)))
+    depth = {n: z for n, z, _ in [*T['boards'], *T.get('actors', [])]}; far = 99. if what == 'whole' else depth[arg[0]] if what == 'actor' else depth[want[0]]
+    # The light comes from the front, so nothing behind a board or a figure can throw a shadow on it. It is left out: it costs memory, and where its carving bulges out through the board in front, that place would be black.
+    for name, z, fn in T['boards']:
+        if z > far: continue
+        b = fn(RES if name in want else low); objs[name] = [board_mesh(b, z, name, wear=.06 if name == 'sky' else .35)]; del b      # finely only where the eye will see it; worn spots in a sky look like dirt
     acts = {name: (z, fn) for name, z, fn in T.get('actors', [])}; as_list = lambda q: q if isinstance(q, list) else [q]
     for name, (z, fn) in acts.items():
-        if what != 'actor' or name != arg[0]: objs[name] = as_list(fn(0, z))
+        if z <= far and (what != 'actor' or name != arg[0]): objs[name] = as_list(fn(0, z))
     if what == 'whole': return shoot(f'{src}/whole.png')
     if what == 'boards':
-        want = (os.environ.get('ONLY') or ','.join(n for n, *_ in T['boards'])).split(',')
         for name in want:
+            for n in [n for n in objs if depth[n] > depth[name]]: [bpy.data.objects.remove(o) for o in objs.pop(n)]
             only(objs, name); roll = 'tile' in T.get('move', {}).get(name, {}); aim(s, w, h, (-ROLL, WIDE[1], ROLL, WIDE[3]) if roll else WIDE)
             for n in objs:      # what rolls by carries no shadow of what stays, and throws none on it
                 for o in objs[n]: o.visible_shadow = not roll or n == name
