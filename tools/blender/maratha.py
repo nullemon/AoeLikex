@@ -4,7 +4,7 @@
     python3 tools/blender/maratha.py <outdir> <unit>:<dir>:<frame,frame>        chosen frames only; "test" picks a few that show him well
     python3 tools/blender/maratha.py <outdir> sheet:<unit>                      all eight directions into the game's sheet
     python3 tools/blender/maratha.py <outdir> look:<unit,unit>                  what is rendered so far, enlarged and at true size (look.png)
-    units: mavala, marathahorse, shivaji, shivajirides, bajiprabhu, rustamzaman, fazlkhan, litter
+    units: mavala, marathahorse, shivaji, shivajirides, bajiprabhu, rustamzaman, fazlkhan, litter, murarbaji
 
 What is known (James Grant Duff, History of the Mahrattas, 1826, chapter 7). On foot: short drawers half way down the thigh, a long narrow band girt tightly
 about the loins, a turban, sometimes a cotton frock; sword, shield and matchlock. On horseback: tight breeches over the knee, a turban often held by a fold
@@ -18,7 +18,7 @@ for the soldiers the colours, the cut of the frock, how the shield is painted, t
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
 JOB = sys.argv[2].split(':'); LOOK, SHEET = JOB[0] == 'look', JOB[0] == 'sheet'; WHO_ = JOB[1] if SHEET else JOB[0]
-FOOT, HORSE = ('mavala', 'shivaji', 'bajiprabhu'), ('marathahorse', 'shivajirides', 'rustamzaman', 'fazlkhan', 'litter'); SIZES = {'litter': .74, 'bajiprabhu': .77, 'rustamzaman': .76, 'fazlkhan': .75, 'mavala': .74, 'shivaji': .75, 'marathahorse': .73, 'shivajirides': .76}
+FOOT, HORSE = ('mavala', 'shivaji', 'bajiprabhu', 'murarbaji'), ('marathahorse', 'shivajirides', 'rustamzaman', 'fazlkhan', 'litter'); SIZES = {'murarbaji': .75, 'litter': .74, 'bajiprabhu': .77, 'rustamzaman': .76, 'fazlkhan': .75, 'mavala': .74, 'shivaji': .75, 'marathahorse': .73, 'shivajirides': .76}
 sys.argv[2] = 'matchlockman:0' if WHO_ in FOOT else 'savar:0'      # pixel_art.py takes the room of the picture from this name
 import pixel_art as X, people as pe, mounted as mo, gunpowder as gu, moves_horse as mh, horse, bury as bu
 from core import *
@@ -54,11 +54,29 @@ GEAR['rustamzaman'] = dict(skin='#b57c4c', torso='mail', mail=pe.MAIL, sleeve=ed
 GEAR['fazlkhan'] = dict(skin='#b98052', torso='mail', mail=pe.MAILG, sleeve=edged('#1f3a70', (.012, GLD)), long=edged('#1f3a70', (.016, GLD)), dhoti=edged('#1f3a70', (.014, GLD), (.010, CRM)), nopleat=True, hem=.275,
                       beard='short', tache='up', hat='pagri', cloth=TEAM, trim=GLD, shins='boot', boot=('#33201a', GLD, CRM), baldric=True, dagger=True)
 SPARED = ('shivaji', 'shivajirides', 'bajiprabhu', 'rustamzaman', 'fazlkhan')      # struck down, Shivaji is carried off, and the others flee or fall back: nobody sees them dying, so there are no such pictures
-KIN = dict(bajiprabhu='swordsman', rustamzaman='savar', fazlkhan='savar', mavala='swordsman', shivaji='swordsman', marathahorse='savar', shivajirides='rajput')      # whose movements they share
+GEAR['murarbaji'] = dict(skin='#9a6238', torso='tunic', coat='#f4ecd8', skirt=edged('#f4ecd8', (.010, INDIGO)), sleeve='#f4ecd8', long='#f4ecd8', dhoti='#b59a6c', nopleat=True, lapel=True, hem=.275,
+                      beard=None, tache='up', hat='pagri', plain=True, cloth='#7a1a1e', trim='#a8483c', shins=None, barefoot=False, dagger=True)      # about forty, lean and quick; no portrait of his time is known
+KIN = dict(murarbaji='swordsman', bajiprabhu='swordsman', rustamzaman='savar', fazlkhan='savar', mavala='swordsman', shivaji='swordsman', marathahorse='savar', shivajirides='rajput')      # whose movements they share
 for k, v in KIN.items():
     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
     for table in (pe.TIMES, pe.TWIN):
         if v in table: table[k] = table[v]
+
+
+def sink():
+    """Murar Baji's fall: struck, down on one knee with the sword for a prop, his head sinks, he goes over on his face and lies still."""
+    from moves_foot import keyed, SW; P = pe.P; K = lambda **k: SW(**{**dict(gL=(.20, .09, 0), gR=(-.30, -.09, 0), tL=4, tR=10, fR=72, sy=0, hy=0, vR=(-.6, -1, .1), sf=(.7, 1, -.2)), **k})
+    lie = lambda **k: P(**{**dict(loose=1, sp=2, hL=(4, 9), kL=14, hR=(8, 16), kR=34, aR=(16, 128, 0), eR=30, aL=(10, 104, 0), eL=40, tw=(-80, 80, -20, -30), head=-4, hy=52), **k}); lw = lambda a, t: (.12 * a, .10 * a, .10 * a, 60 * a)
+    return keyed((0, SW(sp=-12, sy=20, sr=-6, hy=-8, head=-20, x=-.04, dz=.07, oR=(.10, -.34, .86), ax=(.7, -.5, .4), oL=(.14, .30, .80), sf=(.6, 1, .1), fL=-8, fR=8)),
+                 (1, K(sp=20, x=-.02, dz=.17, head=16, gR=(-.24, -.09, 0), fR=52, oR=(.28, -.24, .62), ax=(.62, -.05, -.78), oL=(.22, .18, .66))),
+                 (2, K(sp=22, x=-.05, dz=.305, head=20, oR=(.30, -.20, .60), ax=(.28, .02, -.96), oL=(.24, .20, .50))),
+                 (3, K(sp=34, x=-.03, dz=.315, head=34, oR=(.33, -.18, .56), ax=(.18, .02, -.98), oL=(.26, .20, .36))),
+                 (4, lie(pitch=30, x=-.12, sp=30, head=26, hy=10, hL=(34, 10), kL=112, hR=(24, 12), kR=116, aR=(60, 30, 0), eR=40, aL=(50, 34, 0), eL=44, tw=(-20, 20, 0, 0), lw=lw(1, 0))),
+                 (5, lie(pitch=64, x=-.24, sp=14, head=0, hy=26, hL=(16, 10), kL=70, hR=(14, 14), kR=84, aR=(56, 78, 0), eR=36, aL=(46, 70, 0), eL=42, tw=(-50, 50, -10, -15), lw=lw(.4, 0))),
+                 (6, lie(pitch=86, x=-.34, kL=26, kR=48)), (7, lie(pitch=90, x=-.36)))
+
+
+pe.SETS['murarbaji'] = [(a, c, w, sink() if a == 'die' else (lambda i, n: sink()(7, 8)) if a == 'rot' else q) for a, c, w, q in pe.SETS['murarbaji']]
 pe.OWN = (*pe.OWN, *KIN); X.MOUNTED = (*X.MOUNTED, *HORSE); mo.Mounted.STIRRUPS = (*mo.Mounted.STIRRUPS, *HORSE[:-1]); mh.WHO = (*mh.WHO, *HORSE[:-1]); X.SIZE = SIZES.get(WHO_, .74)
 for k in HORSE[:-1]: mh.UNIT[k] = mh.UNIT[KIN[k]]; bu.SINK[k] = (.05, .085); X.RIDERS.append(k)
 X.BAY = (*X.BAY, 'marathahorse'); X.GREY = (*X.GREY, 'shivajirides')
@@ -134,7 +152,7 @@ def firangi(rich=False):
     return make
 
 
-gu.ARMS.update(mavala={'sword': firangi()}, marathahorse={'spear': gu.lance, 'sabre': gu.sabre}, shivaji={'sword': firangi(True)}, bajiprabhu={'sword': firangi()}, rustamzaman={'spear': gu.lance, 'sabre': gu.sabre}, fazlkhan={'spear': gu.lance, 'sabre': gu.sabre}, shivajirides={'sword': firangi(True)})
+gu.ARMS.update(mavala={'sword': firangi()}, marathahorse={'spear': gu.lance, 'sabre': gu.sabre}, shivaji={'sword': firangi(True)}, bajiprabhu={'sword': firangi()}, murarbaji={'sword': firangi()}, rustamzaman={'spear': gu.lance, 'sabre': gu.sabre}, fazlkhan={'spear': gu.lance, 'sabre': gu.sabre}, shivajirides={'sword': firangi(True)})
 
 
 # ------------------------------------------------------------------ a country horse: plain leather, no beads, no plume
@@ -203,7 +221,7 @@ def dhal(g, r, back=False):
     for k in range(4): a = R(45 + 90 * k); ball(.016, gold, g, put(r * .42 * math.cos(a), .042, r * .42 * math.sin(a)), seg=8)
 
 
-def skirt(J, p, d, anim, i, item, look=chintz(10)):
+def skirt(J, p, d, anim, i, item, look=chintz(10), cut=1, hem='#8a3a24', band=GLD):
     """The long skirt of his coat, from the sash to the middle of the calf: one cloth round both legs, laid anew in every picture."""
     old = J.pop('skirt', None)
     if old: bpy.data.objects.remove(old)
@@ -212,17 +230,17 @@ def skirt(J, p, d, anim, i, item, look=chintz(10)):
     legs = [[W('pel', (0, s * .050, .045)), W('hip' + q), W('kn' + q), W('kn' + q, (0, 0, -pe.SHIN * .62))] for s, q in ((1, 'L'), (-1, 'R'))]; path = [[Vector(a) for a in spline([tuple(b) for b in l], 10)] for l in legs]; k = len(path[0]) - 1
     left, ahead = (J['pel'].matrix_world.to_3x3() @ Vector(a) for a in ((0, 1, 0), (1, 0, 0)))
     for j in range(m + 1):
-        t = j / m * k; q = min(int(t), k - 1); a, b = (l[q].lerp(l[q + 1], t - q) for l in path); mid = (a + b) / 2; down = ((path[0][q + 1] - path[0][q]) + (path[1][q + 1] - path[1][q])).normalized(); u = a - b; half = u.length / 2
+        t = j / m * k * cut; q = min(int(t), k - 1); a, b = (l[q].lerp(l[q + 1], t - q) for l in path); mid = (a + b) / 2; down = ((path[0][q + 1] - path[0][q]) + (path[1][q + 1] - path[1][q])).normalized(); u = a - b; half = u.length / 2
         u = (left * .12 + u); u = (u - down * u.dot(down)).normalized(); w = down.cross(u).normalized(); w = w if w.dot(ahead) > 0 else -w; f = j / m; length += (mid - before).length if before else 0; before = mid; rad = (.072 + .042 * f) * pe.SCALE
         for s in range(n):
-            g = 2 * math.pi * s / n; fold = math.sin(9 * g + 2.2 * f); e = 1 + .10 * f * fold; v.append(mid + u * (half + rad * .95) * math.cos(g) * e + w * rad * (1.10 + .15 * f) * math.sin(g) * e); c.append((np.array(look(s / n, length)) if j < m - 2 else C(GLD) if j < m else C('#8a3a24')) * (1 - .30 * f * (.5 - .5 * fold)))
+            g = 2 * math.pi * s / n; fold = math.sin(9 * g + 2.2 * f); e = 1 + .10 * f * fold; v.append(mid + u * (half + rad * .95) * math.cos(g) * e + w * rad * (1.10 + .15 * f) * math.sin(g) * e); c.append((np.array(look(s / n, length)) if j < m - 2 else C(band) if j < m else C(hem)) * (1 - .30 * f * (.5 - .5 * fold)))
     inv = J['root'].matrix_world.inverted(); J['skirt'] = mesh([inv @ a for a in v], [(j * n + s, j * n + (s + 1) % n, (j + 1) * n + (s + 1) % n, (j + 1) * n + s) for j in range(m) for s in range(n)], mat('#ffffff', .9, vcol=True), J['root'], cols=c)
 
 
 _dress = gu.dress
 def dress(J, role, sp, pel, hd):
     _dress(J, role, sp, pel, hd); gold = mat('#f0b030', .3, .6)
-    if role in ('mavala', 'shivaji', 'shivajirides'):
+    if role in ('mavala', 'shivaji', 'shivajirides', 'murarbaji'):
         for o in list(J['shield'].children): bpy.data.objects.remove(o)
         dhal(J['shield'], .150)
     if role == 'bajiprabhu':      # no shield: a second sword
@@ -235,6 +253,13 @@ def dress(J, role, sp, pel, hd):
         J['hilt'] = gu._hilt(joint(g, (.035, 0, 0)), True); J['after'] = gu.side_arms
         if role == 'marathahorse': tube([(-.004, y * k, z) for y, k, z in ((1, .070, .046), (1, .068, .000), (1, .052, -.052), (1, .020, -.084), (-1, .020, -.084), (-1, .052, -.052), (-1, .068, .000), (-1, .070, .046))], .0095, mat(TEAM, .85), hd, seg=6)      # the fold of the turban under the chin
     if role == 'shivaji': J['after'] = skirt
+    if role == 'murarbaji':      # his coat is tucked up for climbing: it ends above the knee, the gathered cloth lies over the sash
+        def after(J, p, *a):
+            if p['pitch'] > 25:      # face down: the feet lie stretched, not on their toes
+                for q in 'LR': J['an' + q].rotation_euler = (0, R(min(72, p['pitch'])), 0)
+            skirt(J, p, *a, look=lambda u, q: C('#f4ecd8'), cut=.57, hem=INDIGO, band='#f4ecd8')
+        J['after'] = after; w = mat('#e9dfc6', .9)
+        for y in (1, -1): tube([(.060, y * .100, .020), (.098, y * .062, .050), (.112, y * .022, .028), (.104, y * .012, -.030)], [.012, .020, .022, .010], w, pel, seg=8)
     if role in ('shivaji', 'shivajirides'):
         black, ruby = mat('#15110f', .75), mat('#b0202a', .25)
         for k in range(-2, 3): tube([(-.050, -.020 + .008 * k, .118), (-.084, -.034 + .012 * k, .138), (-.126, -.050 + .015 * k, .126), (-.158, -.062 + .016 * k, .078 + .005 * abs(k))], [.006, .011, .012, .003], black, hd, seg=6)      # the black plume, bending back
