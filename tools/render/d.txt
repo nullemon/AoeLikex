@@ -104,6 +104,7 @@ python3 tools/blender/grow.py render-out/moss/wild town_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild stable_a3_fall
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wonder_a4
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=144-167@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=240-263@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/gate25_2 W=640 SAMPLES=8 python3 tools/blender/opening_gate.py draw render-out/introfilm25_small 52-59
 TILE=3x2:2 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 48-55
@@ -145,7 +146,6 @@ mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibr
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:6
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:4
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:2
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=240-263@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=336-359@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=432-455@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=528-551@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk

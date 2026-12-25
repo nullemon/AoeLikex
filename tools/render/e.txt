@@ -82,6 +82,21 @@ python3 tools/blender/pixel_art.py render-out/r companion:4
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:2
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 dog:1
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:168-179/192 python3 tools/blender/credits.py render-out/start2 steps
+python3 tools/blender/pixel_art.py render-out/r prithviraj:2
+python3 tools/blender/pixel_art.py render-out/r prithviraj:5
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 peahen:5
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 hen:3
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 cock:0
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 cock:2
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 egret:5
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 kite:3
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 parakeet:0
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 parakeet:2
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 peacock:4
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 crow:7
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house_a2
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 market_a2
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 64-71
 TILE=3x2:5 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 72-79
@@ -111,18 +126,6 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=320-399/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=800-879/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
-python3 tools/blender/pixel_art.py render-out/r prithviraj:2
-python3 tools/blender/pixel_art.py render-out/r prithviraj:5
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 peahen:5
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 hen:3
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 cock:0
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 cock:2
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 egret:5
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 kite:3
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 parakeet:0
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 parakeet:2
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 peacock:4
-mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 crow:7
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:5
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:3
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:1
@@ -133,9 +136,6 @@ mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibr
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:7
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:5
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:3
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house_a2
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 market_a2
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house2_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 range_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wall_a4

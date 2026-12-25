@@ -359,10 +359,11 @@ CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw ren
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm29 20
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:0-11/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 48-55
-TILE=3x2:3 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm26 0,52,95
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:4
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:24-35/192 python3 tools/blender/credits.py render-out/start2 steps
+mkdir -p render-out/mends1/mag && FR=0 python3 tools/blender/magadha.py render-out/mends1/mag mahashila:7 && FR=0 python3 tools/blender/magadha.py render-out/mends1/mag rathamusala:0
+TILE=3x2:3 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:48-59/192 python3 tools/blender/credits.py render-out/start2 steps
 for w in ranapunja amarsingh bhamashah jaimal patta; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in kalingaking muizz nagarjuna achyuta nagasena; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
