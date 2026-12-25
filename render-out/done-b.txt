@@ -288,3 +288,4 @@ REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:5
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villagerw:1
 mkdir -p render-out/story_small4 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small4 gudapura_2 whole
 mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:2
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:0
