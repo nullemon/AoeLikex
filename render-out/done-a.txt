@@ -448,3 +448,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_story_3
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_5
