@@ -30,8 +30,8 @@ const FRESH = [
 export const haldighati = {
   names: NAMES, flags: FLAGS, weather: 'hot',
   land: khamnor.with({ woods: 'hills', starts: [AT.Mouth, AT.Molela], soil: [1.12, 1.12, 0.52] }), // yellow as turmeric, haldi, from which the place has its name
-  story: 'You are <b>Pratap</b>, Rana of Mewar. Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne. Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you. Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers wait among the rocks. Man Singh has more men. You have the first charge.',
-  hint: 'Break their wings, then drive Man Singh from the field. Keep Pratap alive.',
+  story: 'You are <b>Maharana Pratap</b> of Mewar. Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne. Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you. Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers wait among the rocks. Man Singh has more men. You have the first charge.',
+  hint: 'Break their wings, then drive Man Singh from the field. Keep Maharana Pratap alive.',
 
   setup(g) {
     begin(g, { bodies: BODIES.map((b) => ({ n: 0, state: 0 })), drums: 0, fresh: 0, said: 0 });
@@ -101,7 +101,7 @@ export const haldighati = {
 
     if (T.drums && !T.given && P && J && P.hp < P.maxHp * 0.5 && !T.offer) { T.offer = 1; say(g, 'Everybody hunts the umbrella. The Jhala chief asks for it: give it to him, and they will follow him instead of you.', true); }
     if (T.given && !T.shown && !J) { T.shown = 1; say(g, 'The Jhala chief has fallen under the umbrella. Do not waste it: ride for the pass!', true); }
-    if (T.fresh > 1 && !T.way && g.time > T.drums + 125) { T.way = 1; say(g, 'If the day is lost, Mewar still needs you. Bring Pratap back through the pass, behind you, and he lives to fight on.'); }
+    if (T.fresh > 1 && !T.way && g.time > T.drums + 125) { T.way = 1; say(g, 'If the day is lost, Mewar still needs you. Bring Maharana Pratap back through the pass, behind you, and he lives to fight on.'); }
     mend(g); wounded(g);
     if (!P) { T.end = 'fallen'; g.over = 'defeat'; }
     else if (T.won && g.time > T.won + 8) { T.end = 'field'; g.over = 'victory'; }
@@ -115,23 +115,23 @@ export const haldighati = {
     const T = g.task, P = mine(g, 0, 'pratap')[0], J = mine(g, 0, 'jhala')[0];
     if (key !== 'umbrella' || T.given || !P || !J) return;
     T.given = g.time; P.umbrella = false; J.umbrella = true; J.hp = Math.min(J.maxHp, J.hp + J.maxHp * 0.4);
-    say(g, 'The Jhala chief rides off under the umbrella, and the whole army follows him. Now take Pratap back through the pass.'); ping(g, HOME);
+    say(g, 'The Jhala chief rides off under the umbrella, and the whole army follows him. Now take Maharana Pratap back through the pass.'); ping(g, HOME);
   },
 
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'pratap')[0], man = mine(g, 1, 'mansingh')[0], left = man && T.total ? Math.max(0, (man.hp / man.maxHp - 0.25) / 0.75) : T.won ? 0 : 1;
     const out = [T.won ? 'Man Singh is leaving the field' : { text: T.drums ? 'Drive Man Singh from the field' : `Break their front: ${T.bodies.filter((b) => b.state === 2).length} of 3 bodies`, bar: T.drums ? left : undefined, bad: true }];
-    if (T.way && !T.won) out.push(`Or bring Pratap home through the pass${P ? `: ${Math.round(Math.max(0, far(P, HOME) - 5))} steps` : ''}`);
-    out.push({ text: `Keep Pratap alive${health(P)}`, bar: P ? P.hp / P.maxHp : 0 });
+    if (T.way && !T.won) out.push(`Or bring Maharana Pratap home through the pass${P ? `: ${Math.round(Math.max(0, far(P, HOME) - 5))} steps` : ''}`);
+    out.push({ text: `Keep Maharana Pratap alive${health(P)}`, bar: P ? P.hp / P.maxHp : 0 });
     if (T.given) { const J = mine(g, 0, 'jhala')[0]; out.push(J ? `The Jhala has the umbrella${health(J)}` : 'The Jhala has fallen'); }
     return out;
   },
 
-  truth: '<b>What happened on 18 June 1576:</b> the first charge shook the Mughal army badly, but the field remained with Man Singh. When his rear guard came up with drums, the rumour ran that Akbar himself had arrived. Pratap was wounded, and got away. Mewar tells that a Jhala chief took the royal emblems, drew the enemy upon himself and died in his place. Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too. Badayuni, who fought on the Mughal side, counts about 500 dead; other numbers differ. The victory brought little: Man Singh did not pursue, Pratap was not caught, and Akbar kept Man Singh away from court for a time. No writer of the time names Pratap’s horse. That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar. Some people today claim a victory for Pratap. Most historians do not accept it.',
+  truth: '<b>What happened on 18 June 1576:</b> the first charge shook the Mughal army badly, but the field remained with Man Singh. When his rear guard came up with drums, the rumour ran that Akbar himself had arrived. Maharana Pratap was wounded, and got away. Mewar tells that a Jhala chief took the royal emblems, drew the enemy upon himself and died in his place. Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too. Badayuni, who fought on the Mughal side, counts about 500 dead; other numbers differ. The victory brought little: Man Singh did not pursue, the Maharana was not caught, and Akbar kept Man Singh away from court for a time. No writer of the time names the Maharana’s horse. That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar. Some people today claim a victory for the Maharana. Most historians do not accept it.',
   ending(g) {
     const { won, lost } = { won: g.stats[1].lost, lost: g.stats[0].lost };
-    if (g.over !== 'victory') return ['Pratap is struck down', 'His horse carries him off the yellow earth, but he will not lead an army again.'];
-    return g.task.end === 'pass' ? ['Pratap lives', `The field is Man Singh’s, but not the man he came for. ${lost} of yours stay behind. The hills close behind you.`] : ['The field is yours', `Man Singh’s army goes back the way it came. ${lost} of your men and ${won} of his lie on the plain of Khamnor.`];
+    if (g.over !== 'victory') return ['Maharana Pratap is struck down', 'His horse carries him off the yellow earth, but he will not lead an army again.'];
+    return g.task.end === 'pass' ? ['Maharana Pratap lives', `The field is Man Singh’s, but not the man he came for. ${lost} of yours stay behind. The hills close behind you.`] : ['The field is yours', `Man Singh’s army goes back the way it came. ${lost} of your men and ${won} of his lie on the plain of Khamnor.`];
   },
 };
 
@@ -219,14 +219,14 @@ export const gogunda = {
       { text: `Grain left in the town: ${Math.ceil(T.grain)}%`, bar: T.grain / 100, bad: true },
       on.length ? `Carts now on: ${on.join(', ')} road` : `Next cart: ${road.name} road, ${clock(Math.max(0, T.next - g.time))}`,
       `Got through: ${T.through} of ${THROUGH}. Taken: ${T.taken}`,
-      `Keep Pratap alive${health(P)}`,
+      `Keep Maharana Pratap alive${health(P)}`,
     ];
   },
 
-  truth: '<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. It soon left, and Pratap returned; the usual date is July 1576, but it is poorly recorded. In October Akbar set out for Mewar himself with a much larger army. Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and Pratap went deeper into the hills. From now on he avoided big battles.',
+  truth: '<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. It soon left, and Maharana Pratap returned; the usual date is July 1576, but it is poorly recorded. In October Akbar set out for Mewar himself with a much larger army. Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and the Maharana went deeper into the hills. From now on he avoided big battles.',
   ending(g) {
     if (g.over === 'victory') return ['Gogunda is yours again', `They held every street and had nothing to eat. You took ${g.task.taken} carts and never touched the wall.`];
-    return g.task.end === 'fed' ? ['The town is fed', 'Eight carts have come through. With full stores the army can stay as long as it likes.'] : ['Pratap is struck down', 'His men carry him away through the trees. Without him, nobody holds the roads.'];
+    return g.task.end === 'fed' ? ['The town is fed', 'Eight carts have come through. With full stores the army can stay as long as it likes.'] : ['Maharana Pratap is struck down', 'His men carry him away through the trees. Without him, nobody holds the roads.'];
   },
 };
 
@@ -305,15 +305,15 @@ export const mohi = {
     if (!T.free) out.push(`Catch patrols far from the others: ${(T.caught || []).length} of ${RIDES.length}`);
     if (T.alarm > 0 && near_) out.push({ text: 'The column hears the alarm', bar: T.alarm, bad: true });
     if (T.free) out.push({ text: `A new army is on the road: ${clock(Math.max(0, T.free + LATE - g.time))}`, bar: (g.time - T.free) / LATE, bad: true });
-    out.push({ text: T.wall.length ? 'Their stockade' : 'Their stockade is closed', bar: 0.5 + done / 2, bad: true }, `Keep Pratap alive${health(P)}`);
+    out.push({ text: T.wall.length ? 'Their stockade' : 'Their stockade is closed', bar: 0.5 + done / 2, bad: true }, `Keep Maharana Pratap alive${health(P)}`);
     return out;
   },
 
-  truth: '<b>What happened at Mohi:</b> in October 1576 Akbar came to Mewar himself, and on his way he left officers with 3,000 horsemen at Mohi. While other armies stood near, nothing happened. When Man Singh and his colleagues had been withdrawn, Pratap’s men attacked, and Mujahid Beg was killed. One history of Mewar says that the place was taken in September 1577. We found no second account, and nobody tells how many fell. It did not free Mewar: that same autumn Akbar sent Shahbaz Khan, one of his most stubborn generals. But the pattern was now clear to both sides. The emperor’s army could take any place in Mewar, and could not keep it once it left.',
+  truth: '<b>What happened at Mohi:</b> in October 1576 Akbar came to Mewar himself, and on his way he left officers with 3,000 horsemen at Mohi. While other armies stood near, nothing happened. When Man Singh and his colleagues had been withdrawn, Maharana Pratap’s men attacked, and Mujahid Beg was killed. One history of Mewar says that the place was taken in September 1577. We found no second account, and nobody tells how many fell. It did not free Mewar: that same autumn Akbar sent Shahbaz Khan, one of his most stubborn generals. But the pattern was now clear to both sides. The emperor’s army could take any place in Mewar, and could not keep it once it left.',
   ending(g) {
     if (g.over === 'victory') return ['Mohi is empty', 'By the time the news reaches the road, you are back in the hills. The emperor holds only the ground his army stands on.'];
     if (g.task.end === 'late') return ['Mohi holds out', 'Too few of your men are left, or too much time has gone by. A new army is on the road, and you must go back to the hills.'];
-    return g.task.end === 'back' ? ['The column has turned round', 'You struck too early. The plain is full of horsemen, and there is nowhere to hide on it.'] : ['Pratap is struck down', 'His horse brings him out of the fight, but the plain gives no cover, and the attack is over.'];
+    return g.task.end === 'back' ? ['The column has turned round', 'You struck too early. The plain is full of horsemen, and there is nowhere to hide on it.'] : ['Maharana Pratap is struck down', 'His horse brings him out of the fight, but the plain gives no cover, and the attack is over.'];
   },
 };
 
@@ -399,14 +399,14 @@ export const dewair = {
     const lit = T.posts.findIndex((q, n) => !q.taken && q.light > 0 && !g.byId.get(q.fire).lit);
     if (lit >= 0) out.unshift({ text: `They are lighting the beacon of post ${lit + 1}`, bar: T.posts[lit].light / (LIGHT[g.difficulty] || 10), bad: true });
     else if (p) out.push(`Post ${k + 1}: ${g.byId.get(p.fire).lit ? 'the beacon burns' : p.warned ? 'warned, and stronger' : p.alert ? 'awake' : 'asleep'}`);
-    out.push(`Keep Pratap${health(mine(g, 0, 'pratap')[0])} and Amar Singh${health(mine(g, 0, 'amarsingh')[0])} alive`);
+    out.push(`Keep Maharana Pratap${health(mine(g, 0, 'pratap')[0])} and Amar Singh${health(mine(g, 0, 'amarsingh')[0])} alive`);
     return out;
   },
 
-  truth: '<b>What happened at Dewair:</b> we know little. By the accounts we have, all from Mewar’s side or later, Pratap’s men stormed the Mughal post at the pass of Dewair in the autumn of 1582, and many other posts were then given up. Some put it a year later. Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander. But the same deed is told of a battle at the same place in 1606, and one of the two stories has probably borrowed from the other. Tradition also gives great numbers of dead and prisoners. They cannot be trusted. What is certain is the end: by the time he died in 1597, Pratap had most of Mewar back, but neither Chittor nor Mandalgarh.',
+  truth: '<b>What happened at Dewair:</b> we know little. By the accounts we have, all from Mewar’s side or later, Maharana Pratap’s men stormed the Mughal post at the pass of Dewair in the autumn of 1582, and many other posts were then given up. Some put it a year later. Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander. But the same deed is told of a battle at the same place in 1606, and one of the two stories has probably borrowed from the other. Tradition also gives great numbers of dead and prisoners. They cannot be trusted. What is certain is the end: by the time he died in 1597, the Maharana had most of Mewar back, but neither Chittor nor Mandalgarh.',
   ending(g) {
     if (g.over === 'victory') return ['The valley is yours', g.task.quiet >= 4 ? 'Four posts, and not one fire was lit. The garrisons further on hear of it, and pack.' : 'Four posts have fallen, one after another. The garrisons further on hear of it, and pack.'];
-    return g.task.end === 'prince' ? ['Amar Singh is struck down', 'His father breaks off the attack to bring him home. The posts of Dewair remain.'] : ['Pratap is struck down', 'His son leads him out of the valley. The posts of Dewair remain.'];
+    return g.task.end === 'prince' ? ['Amar Singh is struck down', 'His father breaks off the attack to bring him home. The posts of Dewair remain.'] : ['Maharana Pratap is struck down', 'His son leads him out of the valley. The posts of Dewair remain.'];
   },
 };
 // The men of a post. times: how many of them, 1 for the usual watch

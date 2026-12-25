@@ -84,9 +84,9 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Alexander | सिकंदर |  |
 | King of Macedon, on his black horse Bucephalas. | मकदूनिया का राजा, अपने काले घोड़े ब्यूसेफ़ेलस पर। |  |
 | King Porus | राजा पोरस | also पुरु in many schoolbooks |
-| You. If he falls, the battle is lost. His wounds heal slowly when he is out of the fight. | आप। अगर वह गिरा, तो युद्ध हार गए। लड़ाई से बाहर उसके घाव धीरे-धीरे भरते हैं। |  |
+| You. If he falls, the battle is lost. His wounds heal slowly when he is out of the fight. | आप। अगर आप गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
 | Son of Porus | पोरस का पुत्र |  |
-| Leads the chariots that watch the upper ford. His name is not recorded. | ऊपर के घाट की रखवाली करने वाले रथों का नायक। उसका नाम कहीं लिखा नहीं मिलता। |  |
+| Leads the chariots that watch the upper ford. His name is not recorded. | ऊपर के घाट की रखवाली करने वाले रथों के नायक। उनका नाम कहीं लिखा नहीं मिलता। |  |
 | Ashoka | अशोक |  |
 | You, in the eighth year of your reign. If you fall, the war is lost. Wounds heal slowly away from the fight. | आप, अपने राज्य के आठवें वर्ष में। अगर आप गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
 | King of Kalinga | कलिंग का राजा |  |
@@ -100,21 +100,21 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Prithviraj Chauhan | पृथ्वीराज चौहान |  |
 | You, king of the Chauhans, bow in hand. If you fall, the battle is lost. Wounds heal slowly away from the fight. | आप, चौहानों के राजा, हाथ में धनुष लिए। अगर आप गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
 | Govind Rai of Delhi | दिल्ली के गोविंद राय |  |
-| Leads your van from the back of his elephant. | अपने हाथी की पीठ से आपके अगले दस्ते का नायक। |  |
+| Leads your van from the back of his elephant. | अपने हाथी की पीठ से आपके अगले दस्ते की अगुवाई करते हैं। |  |
 | Maharana Pratap | महाराणा प्रताप |  |
 | You, Rana of Mewar, lance in hand. If you fall, all is lost. Wounds heal slowly away from the fight. | आप, मेवाड़ के राणा, हाथ में भाला लिए। अगर आप गिरे, तो सब कुछ हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
 | Hakim Khan Sur | हकीम ख़ाँ सूर |  |
-| An Afghan of the house of Sur. He leads your first line against the Mughals. | सूर घराने का अफ़ग़ान। मुग़लों के सामने आपकी पहली पंक्ति का नायक। |  |
+| An Afghan of the house of Sur. He leads your first line against the Mughals. | सूर घराने के अफ़ग़ान। मुग़लों के सामने आपकी पहली पंक्ति के नायक। |  |
 | Ramshah Tomar | रामशाह तोमर |  |
-| Heir to the lost throne of Gwalior, long a guest of Mewar. He leads the right wing, with his three sons. | ग्वालियर की खोई हुई गद्दी का वारिस, लंबे समय से मेवाड़ का मेहमान। अपने तीन बेटों के साथ दाहिने बाज़ू का नायक। |  |
+| Heir to the lost throne of Gwalior, long a guest of Mewar. He leads the right wing, with his three sons. | ग्वालियर की खोई हुई गद्दी के वारिस, लंबे समय से मेवाड़ के मेहमान। अपने तीन बेटों के साथ दाहिने बाज़ू के नायक। |  |
 | The Jhala Chief | झाला सरदार |  |
-| Leads the left wing. Some books call him Bida, others Man Singh. | बाएँ बाज़ू का नायक। कुछ किताबों में उसका नाम बीदा है, कुछ में मान सिंह। |  |
+| Leads the left wing. Some books call him Bida, others Man Singh. | बाएँ बाज़ू के नायक। कुछ किताबों में उनका नाम बीदा है, कुछ में मान सिंह। |  |
 | Rana Punja | राणा पूंजा |  |
-| Chief of Panarwa in the hills. The Bhil bowmen follow him. | पहाड़ों में पानरवा का सरदार। भील धनुर्धर उसके पीछे चलते हैं। |  |
+| Chief of Panarwa in the hills. The Bhil bowmen follow him. | पहाड़ों में पानरवा के सरदार। भील धनुर्धर उनके पीछे चलते हैं। |  |
 | Prince Amar Singh | कुँवर अमर सिंह |  |
-| Eldest son of Pratap. If he falls, the battle is lost. | प्रताप का सबसे बड़ा पुत्र। अगर वह गिरा, तो युद्ध हार गए। |  |
+| Eldest son of Pratap. If he falls, the battle is lost. | प्रताप के सबसे बड़े पुत्र। अगर वे गिरे, तो युद्ध हार गए। |  |
 | Bhamashah | भामाशाह |  |
-| Minister of Mewar, a Jain. He gave his fortune for a new army, and he fights in it. | मेवाड़ का मंत्री, जैन। उसने नई सेना के लिए अपना धन दे दिया, और ख़ुद भी उसमें लड़ता है। |  |
+| Minister of Mewar, a Jain. He gave his fortune for a new army, and he fights in it. | मेवाड़ के मंत्री, जैन। नई सेना के लिए उन्होंने अपना धन दे दिया, और वे ख़ुद भी उसमें लड़ते हैं। |  |
 | Man Singh of Amber | आमेर के मान सिंह |  |
 | A Rajput prince and Akbar’s general, 25 years old. He knows how you fight. | राजपूत राजकुमार और अकबर का सेनापति, उम्र 25 वर्ष। वह जानता है कि आप कैसे लड़ते हैं। |  |
 | Mujahid Beg | मुजाहिद बेग |  |
@@ -295,7 +295,15 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Main screen | मुख्य पर्दा |  |
 | Paused | खेल रुका है |  |
 | Resume | खेल जारी रखें |  |
-| Save game | खेल सहेजें |  |
+| Save or open | सहेजें या खोलें | button in the pause menu |
+| Save here | यहाँ सहेजें |  |
+| Open | खोलें |  |
+| Delete | मिटाएँ |  |
+| Place {n}: empty | स्थान {n}: खाली |  |
+| Automatic | अपने-आप सहेजा | the game that is saved by itself |
+| Choose a place, then save or open. | स्थान चुनें, फिर सहेजें या खोलें। |  |
+| Choose a saved game, then open it. | सहेजा हुआ खेल चुनें, फिर खोलें। |  |
+| Save over it | इसकी जगह सहेजें | the old game is lost |
 | Start again | फिर से शुरू करें |  |
 | Again | फिर से |  |
 | Victory | विजय |  |
@@ -471,7 +479,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 
 | English | Hindi | Note |
 |---|---|---|
-| The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Ashoka</b>, in the eighth year of your reign, and you have come to take it. The army is camped by the Daya river. Behind the rampart on the far bank, a whole people is waiting for you. | मौर्यों का साम्राज्य हिंदूकुश से बंगाल की खाड़ी तक फैला है, पर <b>कलिंग</b> के समुद्र तट ने अपनी आज़ादी बचाए रखी है। आप <b>अशोक</b> हैं, अपने राज्य के आठवें वर्ष में, और आप इसे जीतने आए हैं। सेना दया नदी के पास डेरा डाले है। दूसरे किनारे पर, परकोटे के पीछे, एक पूरी प्रजा आपकी राह देख रही है। | दया is the name of the river |
+| The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Ashoka</b>, in the eighth year of your reign, and you have come to take it. The army is camped by the Daya river. Behind the rampart on the far bank, a whole people is waiting for you. | मौर्यों का साम्राज्य हिंदूकुश से बंगाल की खाड़ी तक फैला है, पर <b>कलिंग</b> के समुद्र तट ने अपनी आज़ादी बचाए रखी है। आप <b>अशोक</b> हैं, अपने राज्य के आठवें वर्ष में, और आप इसे जीतने आए हैं। सेना दया नदी के पास डेरा डाले हुए है। दूसरे किनारे पर, परकोटे के पीछे, एक पूरी प्रजा आपकी राह देख रही है। | दया is the name of the river |
 | Cross the river, break into the city and bring down the Royal Hall. | नदी पार करें, नगर में घुसें और राजभवन गिराएँ। |  |
 | Kalinga lies across the river, to the north. Its rampart has two gates in every side. | कलिंग नदी के पार, उत्तर में है। उसके परकोटे में हर ओर दो द्वार हैं। |  |
 | The gates are guarded. Go in where the guard is thin, or let elephants and swordsmen break the rampart. | द्वारों पर पहरा है। वहाँ से घुसें जहाँ पहरा कम हो, या हाथियों और तलवारबाज़ों से परकोटा तुड़वाएँ। |  |
@@ -506,7 +514,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | The phalanx is coming along the bank. Do not meet the pikes head on with elephants alone. | फ़ैलैंक्स किनारे-किनारे आ रहा है। सिर्फ़ हाथियों से लंबे भालों का सीधा सामना न करें। |  |
 | Craterus is crossing with everything they held back. This is their last throw. | क्रेटरस बची हुई सारी सेना लेकर नदी पार कर रहा है। यह उनका आख़िरी दाँव है। |  |
 | Macedon | मकदूनिया |  |
-| Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>Porus</b>, king of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river is high, a storm is breaking, and somewhere in the dark he is looking for a place to cross. | मकदूनिया का सिकंदर पहाड़ पार करके आया है, और उसके रास्ते के ज़्यादातर राजा झुक चुके हैं। आप <b>पोरस</b> हैं, पौरवों के राजा। हाथियों और रथों के साथ आप झेलम नदी का पूर्वी किनारा थामे हैं। नदी चढ़ी हुई है, तूफ़ान टूटने वाला है, और अँधेरे में कहीं वह पार करने की जगह ढूँढ़ रहा है। | "Hydaspes, today’s Jhelum" is simply झेलम in Hindi |
+| Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>Porus</b>, king of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river is high, a storm is breaking, and somewhere in the dark he is looking for a place to cross. | मकदूनिया का सिकंदर पहाड़ पार करके आया है, और उसके रास्ते के ज़्यादातर राजा झुक चुके हैं। आप <b>पोरस</b> हैं, पौरवों के राजा। हाथियों और रथों के साथ आप झेलम नदी का पूर्वी किनारा थामे हैं। नदी चढ़ी हुई है, तूफ़ान आने ही वाला है, और अँधेरे में कहीं वह पार करने की जगह ढूँढ़ रहा है। | "Hydaspes, today’s Jhelum" is simply झेलम in Hindi |
 | Hold the camp and keep Porus alive. | डेरे की रक्षा करें और पोरस को जीवित रखें। |  |
 | Rain and thunder hide every sound from the river. Your son watches the upper ford with the chariots. | बारिश और बादलों की गरज में नदी की हर आवाज़ दब गई है। आपका पुत्र रथों के साथ ऊपर के घाट पर पहरा दे रहा है। |  |
 | Alexander is wounded! His Companions close around him and pull him back to the ford. | सिकंदर घायल है! उसके साथी घुड़सवार उसे घेरकर घाट की ओर वापस ले जा रहे हैं। |  |

@@ -9,7 +9,8 @@ Model: Kokoro-82M (Apache 2.0). English word list: misaki (Apache 2.0), files mi
 Reads story and truth of every chapter in js/missions, those of coming chapters in docs/writing/<legend>.json (entries with an "id" and a "nr"), and the pages of the picture stories, if there are any: assets/story/<chapter>.json,
 { "pages": [{ "text": "..." }] }. Writes assets/voice/stories/<chapter>_<n>.mp3 for page n, counted from 1, <chapter>_story.mp3 and <chapter>_truth.mp3, and
 assets/voice/stories/stories.json: name -> { s: length in seconds, at: [second at which each sentence begins], say: [the sentences], key: fingerprint }.
-Only what has changed is made again: the text, a name in it, the voice or the way of reading. Files whose text is gone are kept and named; `... <folder> clean` removes them (only with all texts in place).
+Only what has changed is made again: the text, a name in it, the voice or the way of reading. `... <folder> accept <text> ...` keeps a recording although the sounds of a name in it were changed since.
+Files whose text is gone are kept and named; `... <folder> clean` removes them (only with all texts in place).
 """
 import glob, hashlib, json, os, re, subprocess, sys
 import numpy as np
@@ -19,14 +20,16 @@ SR, HERE = 24000, os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..')); OUT = os.path.join(ROOT, 'assets', 'voice', 'stories')
 
 # A voice: tone (whose throat) | way (whose melody and timing), each one voice or a mix with weights; speed; size of the throat (below 1: larger and lower); accent 0 to 2
-VOICES = {
-    'elder': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_lewis*2', speed=.85, throat=.96, accent=1),  # a deep old man; his melody about 4 semitones wide (standard deviation), so that it does not sing
-    'bard': dict(tone='hm_omega*2+bm_george', way='hm_omega+bm_george', speed=.86, throat=1.0, accent=1),  # a man of middle age, lighter
-    'grandmother': dict(tone='hf_beta*2+bf_emma', way='bf_emma*2+hf_beta', speed=.84, throat=.95, accent=1),
+VOICES = {  # accent: 0 none, plain English; names are always said as in India. land: gb or us, whose English
+    'plain': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_lewis*2', speed=.85, throat=.96, accent=0, land='gb'),  # A: the narrator of December 2026, without his accent
+    'british': dict(tone='bm_george*2+bm_lewis', way='bm_george', speed=.82, throat=.97, accent=0, land='gb'),  # B: a deep, mature man
+    'american': dict(tone='am_michael*2+am_onyx', way='am_michael', speed=.82, throat=.96, accent=0, land='us'),  # C: a calm, warm man
+    'woman': dict(tone='bf_emma*3+bf_isabella', way='bf_emma', speed=.82, throat=.95, accent=0, land='gb'),  # D: a mature woman
+    'elder': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_lewis*2', speed=.85, throat=.96, accent=1, land='gb'),  # as before, with the light Indian accent
 }
-WAY = 3  # raise it after a change that is to be heard in every text; changed names and words are noticed without it
-NARRATOR = 'elder'  # another voice for the whole game: change this word and run the file again
-PAUSE = {',': .24, ';': .42, ':': .5, '—': .38, '.': .66, '?': .75, '!': .66}  # seconds of silence
+WAY = 4  # raise it after a change that is to be heard in every text; changed names and words are noticed without it
+NARRATOR = 'plain'  # another voice for the whole game: change this word and run the file again
+PAUSE = {',': .2, ';': .42, ':': .5, '—': .4, '.': 1.0, '?': 1.0, '!': 1.0}  # seconds of silence
 SOLEMN = re.compile(r'\b(died|dead|killed|fell|fire\.|remorse|wounded|lost|refused|legend|never|not caught|kingdom|scarcely|fallen|death)\b')
 
 # ---------------------------------------------------------------- from the written text to sounds
@@ -60,6 +63,7 @@ def spoken(t):
     t = re.sub(r'<[^>]*>', '', t).replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"').replace('–', '—')
     t = re.sub(r'\bc\. ?(?=\d)', 'about ', t)
     t = re.sub(rf'\b(the )?(\d\d?) ({MONTH})\b', lambda m: f'the {nth(int(m[2]))} of {m[3]}', t)
+    t = re.sub(r'(?<=[a-z]) II\b', ' the Second', t)
     t = re.sub(r'\b(\d+) (BCE|CE)\b', lambda m: year(int(m[1])) + (' B C E' if m[2] == 'BCE' else ' C E'), t)
     t = re.sub(r'\b(\d+)(st|nd|rd|th)\b', lambda m: nth(int(m[1])), t)
     t = re.sub(r'\b\d{1,3}(,\d{3})+\b', lambda m: number(int(m[0].replace(',', ''))), t)
@@ -75,7 +79,8 @@ def names():
 # words that lean on their neighbours, and words the list has in the wrong one of two ways for these texts
 SMALL = dict(a='ɐ', an='an', the='ðə', to='tə', of='əv', his='hɪz', her='hɜː', have='hav', has='haz', been='biːn', that='ðət', by='bI', there='ðɛː', them='ðɛm', him='hɪm',
     but='bʌt', who='huː', would='wʊd', could='kʊd', will='wɪl', their='ðɛː', for_='fɔː', and_='ənd', whom='hˈuːm', us='ʌs', B='bˌiː', C='sˌiː', E='ˈiː', live='lˈɪv', read='ɹˈiːd', close='klˈQz',
-    lay='lˈA', miners='mˈInəz', bowed='bˈWd', envoys='ˈɛnvˌYz', faster='fˈɑːstə', war='wˈɔːɾ', source='sˈɔːɾs', today='ʈʊdˈA', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
+    lay='lˈA', miners='mˈInəz', bowed='bˈWd', envoys='ˈɛnvˌYz', faster='fˈɑːstə', oldest='ˈQldɪst', war='wˈɔːɾ', source='sˈɔːɾs', today='ʈʊdˈA', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
+US = dict(her='hɜɹ', there='ðɛɹ', their='ðɛɹ', war='wˈɔɹ', source='sˈɔɹs', today='tədˈA', faster='fˈæstəɹ', oldest='ˈOldəst', miners='mˈInəɹz', envoys='ˈɑnvˌYz', but='bʌt', an='ən', have='hæv', has='hæz', that='ðæt', been='bɪn'); US['for'] = 'fɔɹ'
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
 # single places that the recogniser misheard: sentence with these words, sounds in it, better sounds
 MEND = [('master to safety', 'ʈə sˈeːfti', 'tuː sˈeːfti'), ('At Khamnor', 'at kʰ', 'ˈat, kʰ'),
@@ -86,13 +91,13 @@ MEND = [('master to safety', 'ʈə sˈeːfti', 'tuː sˈeːfti'), ('At Khamnor',
     ('Taker of Vatapi', 'ʈ', 't'), ('Later tales', 'ʈ', 't'), ('at Peddavaduguru tells', 'ʈ', 't'), ('to Jai Singh', 'ʈə ʤ', 'tuː ʤ'),
     ('carts tied together', 'ʈ', 't'), ('it is told, set free', 'ʈ', 't'), ('In local tales', 'ʈ', 't'), ('the trick worked', 'ʈ', 't'), ("ten days' road in two", 'ʈ', 't'), ('Two months later her son', 'ʈ', 't'),
     ('called it treason', 'ʈ', 't'), ('burned the stores', 'stˈɔːz', 'stˈɔːɾz'), ('the powder store', 'stˈɔː', 'stˈɔːɾ'),
-    ('deserted at Kanyakumari', 'at k', 'ˈat k'), ('at Doraha', 'at d', 'ˈat d'), ('temple at Trivandrum', 'at t', 'ˈat t'), ('fell at Chauragarh', 'at ʧ', 'ˈat ʧ')]
+    ('deserted at Kanyakumari', 'at k', 'ˈat k'), ('at Doraha', 'at d', 'ˈat d'), ('temple at Trivandrum', 'at t', 'ˈat t'), ('fell at Chauragarh', 'at ʧ', 'ˈat ʧ'), ('The treaty of sixteen sixty-five', 'ʈ', 't')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 
 class Reader:
-    def __init__(self, folder):
-        self.gold = {**json.load(open(os.path.join(folder, 'gb_silver.json'))), **json.load(open(os.path.join(folder, 'gb_gold.json')))}
+    def __init__(self, folder, land='gb'):
+        self.gold = {**json.load(open(os.path.join(folder, land + '_silver.json'))), **json.load(open(os.path.join(folder, land + '_gold.json')))}; self.us = land == 'us'
         self.names = names(); self.unknown = set(); self.name = re.compile('|'.join(rf"(?<![\w-]){re.escape(n)}(?![\w-])(?!'s\b)|(?<![\w-]){re.escape(n)}(?='s\b)" for n in sorted(self.names, key=len, reverse=True)))
 
     def look(self, w):
@@ -100,6 +105,7 @@ class Reader:
             if k in self.gold: v = self.gold[k]; return v if isinstance(v, str) else v['DEFAULT']
 
     def word(self, w):
+        if self.us and w.lower() in US: return US[w.lower()]
         if w in SMALL or w.lower() in SMALL: return SMALL.get(w) or SMALL[w.lower()]
         p = self.look(w)
         if p: return p
@@ -132,13 +138,14 @@ class Reader:
             out.append(self.names[m[0]]); last = m.end()
         t = ' '.join(out).replace(' \b', '')
         t = re.sub(r'(?<!\w)ðə (?=[ˈˌ]?[aeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'ðiː ', t); t = re.sub(r'(?<!\w)də (?=[ˈˌ]?[aeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'diː ', t)
-        for words, a, b in MEND: t = t.replace(a, b) if words in sentence else t
+        if not accent: t = re.sub(r'ɾ(?![\w ]|ʰ)|ɾ(?= [^ˈˌaeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'ɹ', t)  # a tapped r at the end of a name was heard as d ("Ambed")
+        for words, a, b in MEND: t = t.replace(a, b) if words in sentence and (accent or words.startswith('At ')) else t
         return t
 
 
 def indian(p, k):
     """An Indian way of saying English. 1: light, as on the radio; 2: strong."""
-    if k == 0: return p
+    if k == 0: return p.replace('ʈ', 't').replace('ɾ', '')
     p = re.sub(r'[wv]', 'ʋ', p) if k == 2 else p  # light: w stays, or "waits" is heard as "vets"
     p = p.replace('Q', 'oː').replace('A', 'eː').replace('ɹ', 'ɾ').replace('ᵊ', 'ə')  # pure long vowels, r tapped with the tip of the tongue
     p = re.sub(r'^([ˈˌ]?)t(?!s)' if k == 1 else 't', r'\1ʈ' if k == 1 else 'ʈ', p); p = re.sub('d', 'ɖ', p) if k == 2 else p  # light: only where a word begins; elsewhere it blurs ("twenty", "little", "not")
@@ -158,7 +165,7 @@ class Teller:
         import onnxruntime as ort
         o = ort.SessionOptions(); o.intra_op_num_threads = 1; o.inter_op_num_threads = 1
         self.net = ort.InferenceSession(os.path.join(folder, 'kokoro-v1.0.onnx'), o); self.vocab = json.load(open(os.path.join(folder, 'config.json')))['vocab']
-        self.reader = Reader(folder); self.v = v = VOICES[voice] if isinstance(voice, str) else voice; b = np.load(os.path.join(folder, 'voices-v1.0.bin'))
+        self.v = v = VOICES[voice] if isinstance(voice, str) else voice; self.reader = Reader(folder, v['land']); b = np.load(os.path.join(folder, 'voices-v1.0.bin'))
         mix = lambda s: sum(float((x.split('*') + ['1'])[1]) * b[x.split('*')[0]] for x in s.split('+')) / sum(float((x.split('*') + ['1'])[1]) for x in s.split('+'))
         self.style = np.concatenate([mix(v['tone'])[..., :128], mix(v['way'])[..., 128:]], -1).astype(np.float32)  # the first half carries the throat, the second the melody
 
@@ -234,12 +241,20 @@ def texts():
 
 
 if __name__ == '__main__':
-    folder, want = sys.argv[1], sys.argv[2:]; check = want == ['check']; clean = want == ['clean']; book = os.path.join(OUT, 'stories.json'); T = texts(); R = Reader(folder)
+    folder, want = sys.argv[1], sys.argv[2:]; check = want == ['check']; clean = want == ['clean']; accept = want[:1] == ['accept']; book = os.path.join(OUT, 'stories.json'); T = texts(); R = Reader(folder, VOICES[NARRATOR]['land'])
     old = json.load(open(book)) if os.path.exists(book) else {}
     key = lambda t: hashlib.sha1((f'{WAY} {VOICES[NARRATOR]}\n' + '\n'.join(R.sounds(s, VOICES[NARRATOR]['accent']) for s in sentences(t))).encode()).hexdigest()[:12]
     todo = [k for k in T if not clean and (old.get(k, {}).get('key') != key(T[k]) or not os.path.exists(os.path.join(OUT, k + '.mp3'))) and (check or not want or k in want or k.rsplit('_', 1)[0] in want)]
+    for k in [k for k in T if old.get(k, {}).get('own')]:  # read by a human (own.py): never spoken over
+        if old[k]['say'] != sentences(T[k]): print('READ AGAIN by the human narrator, the words have changed:', k)
+    todo = [k for k in todo if not old.get(k, {}).get('own')]
     print('to be made:', ' '.join(todo) or 'nothing'); print('not in any list, guessed:', ' '.join(sorted(R.unknown)) or 'none')
     if check: sys.exit()
+    if accept:  # same words, a name written a little better: the recording stays good
+        for k in want[1:]:
+            if k in T and k in old and old[k]['say'] == sentences(T[k]): old[k]['key'] = key(T[k]); print('kept as it is:', k)
+            else: print('NOT accepted, other words or no recording:', k)
+        json.dump(dict(sorted(old.items())), open(book, 'w'), ensure_ascii=False, indent=1); sys.exit()
     os.makedirs(OUT, exist_ok=True); teller = Teller(folder, NARRATOR) if todo else None
     for k in [k for k in old if k not in T]:
         if not clean: print('no text for', k, '(kept)'); continue

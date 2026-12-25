@@ -73,6 +73,8 @@ def noisy(x, y, s, seed=0, oct=4):
 sm = lambda a, b, t: (lambda q: q * q * (3 - 2 * q))(np.clip((t - a) / (b - a), 0, 1))
 ROAD = spline([(150, 128, -14), (92, 122, -15.5), (48, 112, -17), (8, 118, -20.5), (-34, 142, -31), (-66, 180, -46), (-84, 222, -59)], 30)      # comes round our hill and goes down to the ferry
 RT = cKDTree(ROAD[:, :2])
+LINE = np.concatenate([p + (q - p) * np.linspace(0, 1, 60, endpoint=False)[:, None] for p, q in zip(ROAD, ROAD[1:])] + [ROAD[-1:]]) if __name__ == '__main__' else ROAD      # the same road without gaps between its points, which cut flutes into the slope below it. Only for the start screen: the film's far bank keeps the ground it was drawn with
+LT = cKDTree(LINE[:, :2])
 
 
 def edge_of(a):
@@ -113,7 +115,7 @@ def height(x, y, detail=True):
     z = z + sm(1300, 1600, r) * (far_at(x, y) + sm(0, 40, far_at(x, y)) * (7 * noisy(x, y, 40, 56, 5)))
     q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; a = np.arctan2(y - CITY[1], x - CITY[0]); c = edge_of(a); hill = (39 + 4 * noisy(x, y, 48, 8)) * sm(1.17, .52, q) ** 1.15 + 23 * sm(c + .045, c, q) + 1.2 * noisy(x, y, 17, 23) * sm(1.1, .9, q) * sm(c, c + .08, q); z = z + hill * sm(half - 6, half + 30, d)
     own = -2.5 - .34 * np.maximum(0, y - 7) - .0011 * np.maximum(0, y - 7) ** 2 - .10 * np.maximum(0, -x - 10) + 2.5 * noisy(x, y, 26, 9); z = np.maximum(z, own * sm(300, 60, r) + -90 * sm(60, 300, r))
-    e, i = RT.query(p); e, i = e.reshape(sh), i.reshape(sh); rz = ROAD[i, 2]; z = np.maximum(z, rz - np.maximum(0, e - 3.6) * .62 - .012 * np.maximum(0, e - 3.6) ** 2 + .7 * noisy(x, y, 9, 10) * sm(3, 8, e)); z = np.where(e < 3.6, rz, z)
+    e, i = LT.query(p); e, i = e.reshape(sh), i.reshape(sh); rz = LINE[i, 2]; z = np.maximum(z, rz - np.maximum(0, e - 3.6) * .62 - .012 * np.maximum(0, e - 3.6) ** 2 + .7 * noisy(x, y, 9, 10) * sm(3, 8, e)); z = np.where(e < 3.6, rz, z)
     return z if not detail else z + .5 * noisy(x, y, 14, 11) * sm(4, 9, e) * sm(half - 5, half + 20, d)
 
 
@@ -183,7 +185,7 @@ def glide(path):
     """One boat under sail that crosses the river from behind the left pillar to behind the trees: GLIDE=0-239/960@12: moments 0 to 239 of 960, twelve a second. Only a small window that goes along with the boat is rendered, on the same moving water as the round of MOVE, so that it lies on it without a border. path.json: where each window belongs."""
     import json, time; from bpy_extras.object_utils import world_to_camera_view as seen; q, fps = os.environ['GLIDE'].split('@'); q, n = q.split('/'); a, b = (int(v) for v in q.split('-')); n, fps = int(n), float(fps); s = bpy.context.scene; T = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(COURSE[:, :2], axis=0).T))]); pos = lambda t: np.array([np.interp(t, T, COURSE[:, 0]), np.interp(t, T, COURSE[:, 1])]); near = lambda y: T[np.argmin(np.abs(COURSE[:, 1] - y) + 1e3 * (COURSE[:, 0] > 120))]
     t0, t1 = near(660), near(304); BOATS.clear(); before = set(bpy.data.objects); boat(0, 0, 14, 0, 77, True, False, 3); new = [o for o in bpy.data.objects if o not in before]; j = BOATS.pop(); base = Vector((0, 0, j.location.z)); j.location = base; root = joint(None, (0, 0, 0)); [setattr(o, 'parent', root) for o in new if o.parent is None and o is not root]; haze(4600., '#9fabbb', '#f0cda2', 220., RIVER, 16., .30, .66, focus=6.); V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]; s.render.use_persistent_data = True; s.render.use_border = s.render.use_crop_to_border = True; s.cycles.seed = 3
-    pw, ph = round(W * .085), round(H * .20); out = []
+    pw, ph = (round(W * .085), round(H * .20)) if not TALL else (round(W * .15), round(H * .11)); out = []
     bpy.context.view_layer.update()                                    # else the eye still stands at the origin when the first place is worked out
     for k in range(n):
         u = k / n; t = t0 + (t1 - t0) * u; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(u * 5)); w = 2 * math.pi * k / fps; root.matrix_world = __import__('mathutils').Matrix.Translation((p[0] + side[0], p[1] + side[1], .03 * math.sin(w / 2.6))) @ __import__('mathutils').Euler((R(1.4) * math.sin(w / 3.7), R(.7) * math.sin(w / 2.9), math.atan2(d[1], d[0]))).to_matrix().to_4x4(); c = seen(s, s.camera, Vector((p[0] + side[0], p[1] + side[1], RIVER + 2.5))); x, y = round(c.x * W - pw / 2), round((1 - c.y) * H - ph * .52); out.append((x, y)); f = '%s-%04d.png' % (path, k)

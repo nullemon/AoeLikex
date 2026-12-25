@@ -9,7 +9,7 @@ const BACK = 'age-of-india-back'; // the battle one comes from, so that the menu
 
 const plate = (face, name, under, set = {}) => { // one plate of stone: a picture, a name and a line under it
   const b = document.createElement('button'), i = document.createElement('img'), s = document.createElement('span'), n = document.createElement('b');
-  b.type = 'button'; b.className = 'battle'; i.alt = ''; n.textContent = name; s.append(n, ...[under].flat()); b.append(i, s);
+  b.type = 'button'; b.className = name.length > 16 ? 'battle long' : 'battle'; i.alt = ''; n.textContent = name; s.append(n, ...[under].flat()); b.append(i, s);
   if (face) i.dataset.pic = face + ':0'; else i.src = stamped('assets/ui/i_next.png');
   return Object.assign(b, set);
 };
