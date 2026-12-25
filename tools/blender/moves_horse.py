@@ -308,6 +308,7 @@ def pose(M, anim, i, n, d):
     """Sets everything for one frame of a mounted.Mounted."""
     from mounted import sit_astride
     who, (b, _), (J, item, seat, land) = M.who, M.beasts[0], M.riders[0]; F = Matrix.Rotation(R(-45 * d), 4, 'Z'); fall = i if anim == 'die' else None
+    J['gait'] = anim      # (apply() below is always told 'idle')
     if fall is None: h, r = moment(who, anim, i, n)
     else:
         keys = [(k, q or fallen()) for k, q in DOWN]; h = keys[i][1]; g = UNIT[who][0]

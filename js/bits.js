@@ -347,7 +347,7 @@ export class Bits {
       let f = this.fly.get(p); const def = p.def;
       if (!f) {
         const src = game.byId.get(p.srcId), t = game.byId.get(p.id);
-        f = { t, z0: src && src.kind === 'building' ? this.sprites.tallness(src) * 0.72 / UP : src && src.def.cls === 'chariot' ? 1.3 : 0.95, a: 0, bow: rand(0.9, 1.15) };
+        f = { t, z0: src && src.kind === 'building' ? this.sprites.tallness(src) * 0.72 / UP : src && src.def.cls === 'chariot' ? 1.3 : src && src.def.cls === 'elephant' ? 2.1 : 0.95, a: 0, bow: rand(0.9, 1.15) };
         if (src && src.kind === 'building') f.s = this.R.men.start(game, src, p); // the archer's bow, or a window of the hall
         if (t && t.kind === 'building') { f.b = t; f.end = this.spot(t, p.sx, p.sy, false); }
         if (def.projectile === 'ball') { const g = src && GUNS[src.type]; f.z0 = g ? g.up : 0.7; f.from = g ? g.far + (g.big ? 0.6 : 0) : 0; if (g && game.visibleAt(src.x, src.y)) this.fired(p, src, g); }
