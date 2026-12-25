@@ -28,3 +28,4 @@ mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter
 mkdir -p render-out/litter && python3 tools/blender/maratha.py render-out/litter litter:4
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:3
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:2
+mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:0
