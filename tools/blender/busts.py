@@ -237,11 +237,22 @@ def no_crown(f):
     V, F, mt, at = f.solid['skin_head']; f.solid['skin_head'] = (V, F[(at['at'][F][..., 2] < 4.9).all(1)], mt, at)
 
 
-def stretched(carry, tall, thick):
+def smooth_cheeks(f, k):
+    """A child's cheek: the furrows of the clay (nose to mouth, under the eyes, hollow of the cheek) are evened out and the cheek filled a little. k: how much, 0 to 1."""
+    import portrait as P
+    from scipy.sparse import coo_matrix, diags
+    V, F, mt, at = f.solid['skin_head']; Q = at['at']; x, y, z = Q[:, 0], np.abs(Q[:, 1]), Q[:, 2]; n = len(V)
+    e = np.concatenate([F[:, [i, (i + 1) % F.shape[1]]] for i in range(F.shape[1])]); e = np.concatenate([e, e[:, ::-1]]); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)).tocsr(); d = np.maximum(np.asarray(A.sum(1)).ravel(), 1); A = diags(1 / d) @ A
+    g = lambda c, r: np.exp(-(((x - c[0]) / r[0]) ** 2 + ((y - c[1]) / r[1]) ** 2 + ((z - c[2]) / r[2]) ** 2)); w = np.clip(1.6 * g((6.4, 4.2, -4.6), (4.2, 2.5, 3.6)), 0, 1) * P.sm(1.9, 2.8, y) * P.sm(-1.1, -2.0, z) * k; U = V.copy()
+    for _ in range(140): U = U + (A @ U - U) * w[:, None]
+    N = P.normals(U, F); N = N * np.sign((N * (U - U.mean(0))).sum(1).mean()); U = U + N * (.38 * k * g((6.2, 4.3, -4.8), (2.6, 1.8, 2.4)))[:, None]; f.solid['skin_head'] = (U, F, mt, at)
+
+
+def stretched(carry, tall, thick, eyes=0.):
     """Longer or shorter, wider or narrower faces than the clay alone gives: at this size one pixel is 7 mm."""
     def go(V):
         import portrait as P
-        V = np.array(V, float); z = V[..., 2]; fall = P.sm(-19., -11., z); low = np.minimum(z + .6, 0); V[..., 1] = V[..., 1] * (1 + (thick - 1) * fall); V[..., 2] = z + np.maximum(low, -10.6) * (tall - 1) * fall; return carry(V)
+        V = np.array(V, float); V = V + sum((V - P.side(P.EYE, sd)) * (eyes * np.exp(-(((V - P.side(P.EYE, sd)) / (2.8, 2.5, 2.1)) ** 2).sum(-1)))[..., None] for sd in (1, -1)); z = V[..., 2]; fall = P.sm(-19., -11., z); low = np.minimum(z + .6, 0); V[..., 1] = V[..., 1] * (1 + (thick - 1) * fall); V[..., 2] = z + np.maximum(low, -10.6) * (tall - 1) * fall; return carry(V)
     return go
 
 
@@ -404,8 +415,8 @@ CAST.update(
     suhail=who('turban', 'broad', 'none', '#5a3524', 45, '#e6dcc6', mail=True, robe='#8a5a1e', curl=.1, parts=(tq,)),
     rahim=who('flat', 'lean', 'short', '#bd8558', 41, '#e0cfa2', 'dots', '#9a3a2a', None, red='#2f6a7a', curl=.0, tache=.6, parts=(one,)),
     # the campaign of Padshah Akbar; dress and colours as his people's figures in the game. Akbar: round face, thin moustache, small flat turban, plain white coat, as the paintings of the Akbarnama show him, from memory; the others: faces ours
-    akbar=who('flat', 'soft', 'none', '#c4925f', 28, '#f4eee0', red='#f3ecdc', curl=.15, parts=(does(pearls, 2), does(torque, .5, stones='ruby'), does(plumes, 'ink', ((4.4, 0, 8.6),), high=9., wide=2.0))),
-    akbarboy=who('flat', 'young', 'none', '#cf9e6e', 25, '#b3241c', 'quilt', '#7a1420', red='#f3ecdc', curl=0., parts=(one, does(plumes, 'ink', ((4.2, 0, 8.6),), high=6.5, wide=1.5))),
+    akbar=who('flat', 'soft', 'none', '#c4925f', 28, '#f4eee0', red='#f3ecdc', curl=.15, parts=(does(pearls, 2), does(torque, .5, stones='ruby'), lambda f: f.strands.pop('plume', None), does(plumes, 'ink', ((8.2, 0, 7.6),), high=9., wide=2.2, lean=-.9))),
+    akbarboy=who('flat', 'young', 'none', '#cf9e6e', 25, '#b3241c', 'quilt', '#7a1420', red='#f3ecdc', curl=0., parts=(one, lambda f: f.strands.pop('plume', None), does(plumes, 'ink', ((8.2, 0, 7.6),), high=6.5, wide=1.7, lean=-.9))),
     bairamkhan=who('turban', 'proud', 'short', '#c9976a', 55, '#5a2434', red='#f1e9d6', mail=True, robe='#5a2434', grey='grey', curl=0., parts=(tq,)),
     duda=who('turban', 'lean', 'none', '#a86e40', 25, '#e8c868', 'quilt', '#b3241c', None, red='#b3241c', curl=.6, parts=(tq, one, rings)),
     bhoj=who('turban', 'soft', 'none', '#bd8654', 25, '#a9c9b0', 'dots', '#e07a1c', None, red='#e8862a', curl=0., parts=(one, rings)),
@@ -443,10 +454,11 @@ for k_, v_ in dict(
 hg = lambda kind, **k: (kind, k); BLACK, WHITE_, GREY_ = (26, 17, 14), (206, 196, 182), (128, 112, 100)
 for k_, v_ in dict(
         # the campaign of Padshah Akbar
-        akbar=dict(wide=1.06, jaw=.98, chin=.95, cheek=1.25, nose=.98, hook=.25, nosew=1.0, lip=1.15, lean=.05, beard=0., full=0., tache=.45, tall=.97, thick=1.03, turn=13, look='open', brows=BLACK), akbarboy=dict(fine=.45, wide=1.0, jaw=.74, chin=.78, cheek=.95, nose=.80, hook=.05, nosew=.88, lip=1.2, lean=0., brow=.6, beard=0., full=0., tache=0., tall=.88, thick=.93, turn=20, look='open', high=.392, z=1.644),
+        akbar=dict(eyes=.10, short=4.7, fine=.7, woman=.45, wide=1.06, jaw=.92, chin=.88, cheek=1.05, nose=.92, hook=.2, nosew=.95, lip=1.2, lean=0., brow=.8, beard=0., full=0., tache=.55, curl=.5, tall=.93, thick=1.05, turn=19, look='open'),
+        akbarboy=dict(child=1., eyes=.24, fine=.4, woman=1., wide=.92, jaw=.58, chin=.68, cheek=.92, nose=.72, hook=0., nosew=.80, lip=1.2, lean=0., brow=.55, beard=0., full=0., tache=0., tall=.88, thick=1.0, turn=21, look='open', high=.392, z=1.644),
         bairamkhan=dict(hat_=hg('ball', w=.90, h=.96), wide=.96, jaw=1.0, nose=1.12, hook=.7, beard=1.2, long=.8, tache=1., tall=1.05, thick=.97, turn=17, look='heavy', brows=GREY_), aliquli=dict(hat_=hg('fluted', h=1.0, w=.97), cheek=1.45, jaw=1.1, beard=.9, long=.8, tache=.9, tall=1.0, thick=1.02, turn=8, look='narrow', brows=BLACK),
         samrathemu=dict(hat_=hg('cone', h=.92, trim='turban'), metal_='#c9922e', wide=1.06, jaw=1.15, nose=1.04, hook=.5, beard=.9, long=.4, tache=1.3, dark=.9, tall=1.02, thick=1.05, turn=15, look='open', brows=BLACK),
-        duda=dict(hat_=hg('pagh', h=.90, w=.95, roll=10), wide=.90, jaw=.88, nose=1.10, hook=.9, beard=0., full=0., tache=.6, tall=1.07, thick=.92, turn=7, look='deep', brows=BLACK), bhoj=dict(hat_=hg('ball', h=.80, w=.86), wide=1.02, jaw=.86, chin=.85, cheek=1.2, nose=.90, hook=.05, beard=0., full=0., tache=0., tall=.93, thick=1.0, turn=21, look='open'),
+        duda=dict(hat_=hg('pagh', h=.90, w=.95, roll=10), wide=.90, jaw=.88, nose=1.10, hook=.9, beard=0., full=0., tache=.6, tall=1.07, thick=.92, turn=7, look='deep', brows=BLACK), bhoj=dict(hat_=hg('ball', h=.80, w=.86), child=.7, eyes=.12, woman=.5, fine=.7, wide=1.02, jaw=.82, chin=.85, cheek=1.05, nose=.88, hook=.05, beard=0., full=0., tache=0., tall=.93, thick=1.0, turn=21, look='open'),
         # Bijapur and the Deccan
         suhail=dict(hat_=hg('deccan', h=1.04), red='#ece4d2', skin='#5a3524', age=45, wide=1.0, jaw=.96, cheek=1.3, chin=1.05, nose=.90, hook=0., nosew=1.42, lip=1.5, lips='#6b3830', lean=.1, brow=1.0, beard=0., tache=0., full=0., tall=1.05, thick=1.0, turn=16, look='open', brows=BLACK),
         rustamzaman=dict(hat_=hg('deccan', h=.90, w=1.08, roll=-7), red='#2f6a4a', skin='#a86e42', wide=1.10, jaw=1.3, nose=1.0, hook=.5, nosew=1.3, long=2.1, turn=8, tall=.95, thick=1.08, look='heavy', brows=BLACK),
@@ -461,7 +473,7 @@ for k_, v_ in dict(
         # the Lodi court and the Afghans
         husain=dict(hat_=hg('afghan'), cap='#7a1f26', red='#ece4d2', wide=1.0, jaw=1.0, nose=1.10, hook=.8, long=.95, beard=1.5, dark=.02, tall=1.04, thick=1.0, turn=11, look='heavy', brows=WHITE_, redness=0.),
         maruf=dict(hat_=hg('afghan', h=1.10, w=.95), cap='#41506a', red='#cfc3a8', tall=1.11, thick=.90, look='deep', brows=WHITE_),
-        hasankhan=dict(hat_=hg('afghan', h=.86, w=.98, roll=6), cap='#7a4a1c', red='#4a4250', wide=1.10, jaw=1.3, nosew=1.2, tache=0., beard=1.2, long=1.3, tall=.97, thick=1.07, turn=6, look='narrow', brows=BLACK),
+        hasankhan=dict(hat_=hg('afghan', h=.86, w=.98, roll=-6), cap='#7a4a1c', red='#4a4250', skin='#c48f5e', wide=1.10, jaw=1.3, nosew=1.2, tache=0., beard=1.2, long=1.3, tall=.97, thick=1.07, turn=6, look='narrow', brows=BLACK),
         farmuli=dict(hat_=hg('ball', w=.88), tall=.94, thick=1.12, look='heavy', brows=GREY_), makhan=dict(hat_=hg('coif'), tall=.98, thick=1.08, look='deep', brows=BLACK),
         dilerkhan=dict(hat_=hg('pot'), cap='white', tache=1.3, curl=.8, tall=1.04, thick=1.06, look='deep', brows=BLACK),
         # from beyond the passes
@@ -484,7 +496,7 @@ for k_, v_ in dict(
         murarbaji=dict(hat_=hg('ring', roll=-8), wide=.92, nose=1.14, hook=1.0, tache=1.1, curl=0., tall=1.09, thick=.92, turn=20, look='deep', brows=BLACK), suryaji=dict(hat_=hg('ring', w=1.04, roll=5), wide=1.05, jaw=1.15, nose=.94, tall=.95, thick=1.04, turn=8, look='open'), bajiprabhu=dict(hat_=hg('pagh', h=.82, w=1.0, roll=6), tall=.97, thick=1.13, turn=14, look='narrow', brows=BLACK),
         kanhoji=dict(hat_=hg('maratha', h=.88, w=.97), tall=1.02, thick=1.07, look='heavy', brows=GREY_), firangoji=dict(hat_=hg('maratha', h=1.12, w=.98, roll=7), tall=1.09, thick=.92, look='deep', brows=GREY_), moropant=dict(hat_=hg('ball', h=.82, w=.90), wide=1.0, jaw=.92, cheek=1.2, beard=0., tache=.35, tall=.97, thick=1.0, turn=19, look='open'),
         # the Mughal court
-        jagannath=dict(hat_=hg('pot'), hat='helm', low=False, cap='robe', wide=1.0, jaw=1.1, tache=1.3, tall=1.04, thick=1.0, turn=8, look='deep', brows=BLACK), mansingh=dict(wide=1.12, jaw=1.2, cheek=1.2, nose=.98, tache=1.1, tall=.94, thick=1.10, turn=7, look='heavy', brows=BLACK), murad=dict(wide=.88, jaw=.78, nose=1.04, hook=.5, beard=0., tache=.25, tall=1.07, thick=.89, turn=21, look='open'),
+        jagannath=dict(hat_=hg('pot'), hat='helm', low=False, cap='robe', wide=1.0, jaw=1.1, tache=1.3, tall=1.04, thick=1.0, turn=8, look='deep', brows=BLACK), mansingh=dict(wide=1.12, jaw=1.2, cheek=1.2, nose=.98, tache=1.1, tall=.94, thick=1.10, turn=7, look='heavy', brows=BLACK), murad=dict(short=4.7, fine=.7, wide=.88, jaw=.78, nose=1.04, hook=.5, beard=0., tache=.55, curl=.5, tall=1.07, thick=.89, turn=21, look='open'),
         rahim=dict(tall=1.07, thick=.95, turn=6, beard=1., long=.6, look='heavy'), asafkhan=dict(tall=1.03, thick=.92, look='narrow', brows=GREY_), shaistakhan=dict(hat_=hg('ball', h=.74, w=.95), low=False, tall=.98, thick=1.10, look='heavy', brows=WHITE_), udaybhan=dict(hat_=hg('fluted', h=1.05), tall=1.02, thick=1.03, look='open', brows=BLACK)).items():
     CAST[k_].update(v_)
     if not CAST[k_].get('beard', 1) and CAST[k_].get('tache', 0) > .2: CAST[k_]['beard'] = .02      # portrait.py draws no moustache where there is no beard at all
@@ -500,10 +512,14 @@ def own(P, who):
         worn(f, m)
         if 'tall' in p and p['beard'] == .02 and 'hair_beard' in f.strands:      # only a moustache: no stubble on cheek and chin (portrait.py adds moustache, jaw and stubble in turn, for each side)
             q, w, mt = f.strands['hair_beard']; e = np.cumsum([0] + [len(x) for x in q]); keep = range(0, len(q), 3); f.strands['hair_beard'] = ([q[i] for i in keep], np.concatenate([w[e[i]:e[i + 1]] for i in keep]), mt)
+        if 'tall' in p and p['dark'] < .2: n = P.Mat('hair_grey'); n.set(Base_Color='#e6e2da' if p['dark'] < .09 else '#aaa59e', Roughness=.75); m['hair'] = n.m      # the hair shader makes pale hair sandy; an old man's is grey or white
+        if 'short' in p:      # a moustache that ends at the corners of the mouth: hairs whose tip lies further out (cm from its middle) are left out
+            q, w, mt = f.strands['hair_beard']; o = np.concatenate([x[:, 0] for x in q]).mean(0); e = np.cumsum([0] + [len(x) for x in q]); ok = [np.linalg.norm(x[:, -1] - o, axis=1) < p['short'] for x in q]; f.strands['hair_beard'] = ([x[k] for x, k in zip(q, ok)], np.concatenate([w[e[i]:e[i + 1]][k] for i, k in enumerate(ok)]), mt)
+        if 'child' in p: smooth_cheeks(f, p['child'])
         if 'fine' in p: q, w, mt = f.strands['hair_brow']; f.strands['hair_brow'] = (q, w * p['fine'], mt)
         if 'tall' in p and p['dark'] < .2 and 'hair_beard' in f.strands: q, w, mt = f.strands['hair_beard']; f.strands['hair_beard'] = (q, w * 2.4, mt)      # a white beard has to stand out from the skin
     if 'tall' in p:
-        carry = P.Figure.carry; P.Figure.carry = lambda s, V: stretched(lambda q: carry(s, q), s.p.get('tall', 1.), s.p.get('thick', 1.))(V)
+        carry = P.Figure.carry; P.Figure.carry = lambda s, V: stretched(lambda q: carry(s, q), s.p.get('tall', 1.), s.p.get('thick', 1.), s.p.get('eyes', 0.))(V)
     if not k:
         if 'tall' in p: p['extra'] = lambda f, m: (old(f, m), no_crown(f))
         return
@@ -529,11 +545,11 @@ def pixels(out, who):
     """From the drawn picture to true pixels: means of whole squares, more contrast, few colours, a dark edge, a plain dark ground."""
     from PIL import Image
     a = np.array(Image.open(os.path.join(out, who + '_raw.png')).convert('RGBA')).astype(np.float32); q = a.reshape(H, SS, W, SS, 4).transpose(0, 2, 1, 3, 4).reshape(H, W, SS * SS, 4); al = q[..., 3:] / 255; cov = al.mean(2)[..., 0]; rgb = (q[..., :3] * al).sum(2) / np.maximum(al.sum(2), 1e-3); on = cov >= .45
-    v = rgb @ np.array([.3, .59, .11]) / 255; c = np.clip(v + .45 * v * (1 - v) * (2 * v - .55), 0, 1); rgb = rgb * (c / np.maximum(v, 1e-3))[..., None]; m = rgb @ np.array([.3, .59, .11]); rgb = m[..., None] + (rgb - m[..., None]) * 1.12
+    v = rgb @ np.array([.3, .59, .11]) / 255; soft = CAST.get(who, {}).get('child', 0); c = np.clip(v + (.45 - .25 * soft) * v * (1 - v) * (2 * v - .55), 0, 1); rgb = rgb * (c / np.maximum(v, 1e-3))[..., None]; m = rgb @ np.array([.3, .59, .11]); rgb = m[..., None] + (rgb - m[..., None]) * 1.12
     w = on.astype(np.float32); bl, n = np.zeros_like(rgb), np.zeros_like(w)
     for y in (-1, 0, 1):
         for x in (-1, 0, 1): bl += np.roll(rgb * w[..., None], (y, x), (0, 1)); n += np.roll(w, (y, x), (0, 1))
-    rgb = np.clip(rgb + .42 * (rgb - bl / np.maximum(n, 1)[..., None]), 0, 255); yy, xx = np.mgrid[0:H, 0:W]; g = np.hypot((xx - W * .42) / W, (yy - H * .40) / H) + ((xx + yy) % 2) * .05; dark = np.array([(58, 46, 38), (44, 34, 30), (32, 25, 24), (23, 18, 19)], float)[np.clip((g / .19).astype(int), 0, 3)]
+    rgb = np.clip(rgb + (.42 - .27 * soft) * (rgb - bl / np.maximum(n, 1)[..., None]), 0, 255); yy, xx = np.mgrid[0:H, 0:W]; g = np.hypot((xx - W * .42) / W, (yy - H * .40) / H) + ((xx + yy) % 2) * .05; dark = np.array([(58, 46, 38), (44, 34, 30), (32, 25, 24), (23, 18, 19)], float)[np.clip((g / .19).astype(int), 0, 3)]
     pal = np.array(Image.fromarray(rgb[on].astype(np.uint8).reshape(1, -1, 3)).quantize(COLOURS, method=Image.MEDIANCUT, kmeans=3).getpalette()[:COLOURS * 3], float).reshape(-1, 3); i = ((rgb[:, :, None] - pal) ** 2 * (.9, 1.3, .8)).sum(-1).argmin(-1); im = np.where(on[..., None], pal[i], dark)
     p = np.pad(on, 1, 'edge'); rim = ~on & (p[2:, 1:-1] | p[:-2, 1:-1] | p[1:-1, 2:] | p[1:-1, :-2]); im[rim] = (14, 9, 10)
     eyes = json.load(open(os.path.join(out, who + '.json')))
