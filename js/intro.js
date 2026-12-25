@@ -1,5 +1,5 @@
-// The opening film (assets/film/intro.mp4, or .webm for browsers without that decoder; music and sounds are part of it). It plays once in every visit, before the start screen, and again
-// from the button "Intro". A black sheet lies over everything while it runs; the film itself ends in the dark, then the sheet goes away in 0.8 s and the start screen begins beneath it.
+// The opening film (assets/film/intro.mp4, or .webm for browsers without that decoder; music and sounds are part of it). It plays by itself once on every device, before the start screen, and again
+// only from the button "Intro". A black sheet lies over everything while it runs; the film itself ends in the dark, then the sheet goes away in 0.8 s and the start screen begins beneath it.
 // Any click, key or touch ends it. Whatever goes wrong, the start screen always begins: play() never fails.
 //   app.intro = new Intro(app); app.intro.first();      once, when the page opens
 //   app.intro.play();                                    from the button
@@ -8,9 +8,9 @@ const FILM = 'assets/film/intro', SEEN = 'aoi-intro', RISE = 800, PATIENCE = 900
 export class Intro {
   constructor(app) { this.app = app; this.on = null; }
 
-  // Not after a match (the page is loaded anew then), not for people who asked their system for less movement, not when a link leads straight into a match.
+  // Only until it was seen or skipped once on this device; not for people who asked their system for less movement, not when a link leads straight into a match.
   first() {
-    let seen = false; try { seen = sessionStorage.getItem(SEEN) === '1'; sessionStorage.setItem(SEEN, '1'); } catch (e) { /* storage unavailable: play it */ }
+    let seen = false; try { seen = localStorage.getItem(SEEN) === '1'; } catch (e) { seen = true; } // what cannot be remembered would come every time
     if (seen || location.search.length > 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return this.begin();
     return this.play(true);
   }
@@ -43,7 +43,7 @@ export class Intro {
     film.addEventListener('playing', () => { clearTimeout(late); running = true; film.style.opacity = 1; }); film.addEventListener('ended', () => end('ended')); film.addEventListener('error', () => end('error')); film.lastChild.addEventListener('error', () => end('no film'));
     film.addEventListener('waiting', () => { clearTimeout(late); late = setTimeout(() => end('late'), PATIENCE); }); film.addEventListener('timeupdate', () => clearTimeout(late));
     if (!first) app.audio.start(); start();
-    this.last = await over;
+    this.last = await over; if (running) try { localStorage.setItem(SEEN, '1'); } catch (e) { /* storage unavailable */ }
     clearTimeout(late); clearTimeout(hush); window.removeEventListener('keydown', press, true); document.removeEventListener('visibilitychange', away); sheet.removeEventListener('click', press); say('');
     if (this.last === 'skipped') { const v = film.volume, t0 = performance.now(); film.style.transition = 'opacity .35s'; film.style.opacity = 0; await new Promise((ok) => { const f = () => { const q = Math.min(1, (performance.now() - t0) / 350); film.volume = v * (1 - q); if (q < 1) requestAnimationFrame(f); else ok(); }; f(); }); }
     film.pause(); await ready; app.music.want = null;
