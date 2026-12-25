@@ -141,7 +141,6 @@ python3 tools/blender/grow.py render-out/moss/wild storehouse_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a2_fall
-CAST=/tmp/introel21 W=1920 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm4 elephant 34-35
 python3 tools/blender/pixel_art.py render-out/r horseman:1
 python3 tools/blender/pixel_art.py render-out/r horseman:7
 python3 tools/blender/pixel_art.py render-out/r savar:2
