@@ -112,8 +112,8 @@
   "nr": 4,
   "title": "Out of Panhala",
   "when": "Panhala, a night in the summer of 1660",
-  "story": "For months <b>Siddi Jauhar</b> has sat around Panhala, and he keeps good watch. He has bought grenades from the English at Rajapur, and some of their gunners have come too. Your captain Netaji strikes at his camp by night and cannot break the ring. Tonight it rains so hard that a sentry cannot see his own spear. Two litters stand ready at the gate. One will carry you, Shivaji. In the other sits Shiva Kashid, a barber who looks like you. Reach the road to Vishalgad before morning.",
-  "hint": "Send out both carried chairs, keep away from the lights, and let the riders follow the wrong one.",
+  "story": "For months <b>Siddi Jauhar</b> has sat around Panhala, and he keeps good watch. He has bought grenades from the English at Rajapur, and some of their gunners have come too. Your captain Netaji strikes at his camp by night and cannot break the ring. Tonight it rains so hard that a sentry cannot see his own spear. Two palanquins stand ready at the gate. One will carry you, Shivaji. In the other sits Shiva Kashid, a barber who looks like you. Reach the road to Vishalgad before morning.",
+  "hint": "Send out both palanquins, keep away from the lights, and let the riders follow the wrong one.",
   "goals": [
    "Bring Shivaji to the road in the west",
    "Do not let him be caught"
@@ -122,13 +122,13 @@
    "The gate is open. Not a word now.",
    "Rain. Their lamps are going out one by one.",
    "A patrol ahead. Stand still until it has passed.",
-   "They have seen a carried chair! Which one?",
+   "They have seen a palanquin! Which one?",
    "The riders follow Shiva Kashid. Go!",
    "They know now that it was not the king. Hurry.",
    "The road to Vishalgad. Baji Prabhu is waiting there."
   ],
   "won": "You are through the ring, and Vishalgad lies ahead. Behind you the first horsemen are already on the road.",
-  "lost": "The lamps close in around the litter. Siddi Jauhar has the man he came for.",
+  "lost": "The lamps close in around the palanquin. Siddi Jauhar has the man he came for.",
   "truth": "<b>What happened at Panhala:</b> Shivaji got out by night, and Bijapur had the fort back that same summer or autumn. Tradition gives the night as 13 July. The historian Jadunath Sarkar puts it about 25 August, and has Shivaji take his family and some thousands of soldiers along. Before that Shivaji had met Siddi Jauhar and made him believe in a friendship. At Bijapur Jauhar was suspected of treason for it. According to tradition Shiva Kashid let himself be caught in Shivaji’s place and was killed. The older chronicles and histories we read do not name him. His statue stands at Panhala.",
   "sources": [
    "https://en.wikipedia.org/wiki/Siege_of_Panhala_(1660)",
