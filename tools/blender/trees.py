@@ -1,6 +1,8 @@
 """The trees of India: every one grown as a real skeleton (trunk, limbs, twigs), then covered with leaves. See kit.py for how to run.
 
     python3 tools/blender/trees.py <outdir> teak_1        one finished picture; the names are at the end of this file
+    python3 tools/blender/stages.py <outdir> teak_1       how it is felled
+    python3 tools/blender/trees.py <outdir> install       freshens the leaves of all pictures in <outdir> and copies them into the game
 Heights, crowns, bark and roots follow the living trees; what each was worked out from stands in docs/trees.md.
 
 A crown is a set of leaf masses. grow() sends branches from the trunk towards points scattered in them (space colonisation), so limbs fork
@@ -485,7 +487,7 @@ def khejri(h=2.5, wide=.80, n=13, r0=.10, lean=(-.30, .1), hole=None):
 
 # ------------------------------------------------------------------ all by name: fn, room above, room at the sides, seed
 T = dict(node=True, colours=64)
-def K(fn, up, side, seed, /, **k): return dict(T, fn=lambda: fn(**k), up=up, side=side + 24, seed=seed)
+def K(fn, up, side, seed, /, **k): return dict(T, fn=lambda: fn(**k), up=up, side=side + 24, seed=seed, seat=k.get('seat', False), flower=k.get('flower', True))
 
 
 KINDS = {
@@ -508,4 +510,21 @@ KINDS = {
     'khejri_1': K(khejri, 170, 200, 6), 'khejri_2': K(khejri, 160, 200, 13, h=2.2, wide=.9, n=12, lean=(.35, .05), hole=(200, 50), r0=.12),
     'coconut_1': K(coconut, 262, 330, 6),
 }
-if __name__ == '__main__': run(KINDS)
+
+
+def fresh(rgb, k_=1.):
+    """Leaves: the hollows become deep green instead of black and the green gets its freshness back; bark and flowers keep their colours."""
+    x = rgb.astype(np.float32); r, g, b = x[..., 0], x[..., 1], x[..., 2]; L = x @ NP([.3, .59, .11]); leaf = np.clip((g - r * .92) / (r * .10 + 3), 0, 1) * np.clip((g - b) / 8 + .5, 0, 1); dark = np.clip(1 - L / 78, 0, 1) ** 1.3
+    k = np.maximum(leaf, dark * (r < g * 1.25) * .8)[..., None] * k_; y = x + dark[..., None] * NP([16, 34, 9]); m = (y @ NP([.3, .59, .11]))[..., None]; y = (m + (y - m) * 1.28) * NP([.93, 1.06, .92]); return np.clip(x * (1 - k) + y * k, 0, 255)
+
+
+def install():
+    done = []
+    def edit(m):
+        for j in sorted(kit.glob.glob(os.path.join(OUT, '*.json'))):
+            d = json.load(open(j)); n = os.path.basename(j)[:-5]; a = NP(Image.open(j[:-4] + 'png').convert('RGBA')); s = a[..., 3] == 255; a[s, :3] = np.round(fresh(a[..., :3], .45 if n.split('_')[0] in ('babul', 'khejri', 'ber') else 1.))[s]
+            save_png(Image.fromarray(a), os.path.join(SPR, n + '.png')); m.setdefault(d['group'], {})[n] = d['entry']; done.append(n)
+    manifest(edit); print('installed', len(done), *done)
+
+
+if __name__ == '__main__': install() if WHAT == 'install' else run(KINDS)

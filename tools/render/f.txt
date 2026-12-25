@@ -154,7 +154,6 @@ mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jai
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:4
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:2
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:72-95/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
-mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees banyan_1
 mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:0
 mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:6
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 ALPHA=1 TILE=2x3:3 python3 tools/blender/pavilion.py render-out/start3 near_tall:frame,cloth,lamp,table
@@ -165,7 +164,9 @@ CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw ren
 W=2560 H=1440 SAMPLES=48 python3 tools/blender/storypage.py render-out/storyfinal flames
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=600-623@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 TILE=3x2:1 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm29 130
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees sal_2
+mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees teak_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees banyan_3
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees mango_3
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees jackfruit_1
@@ -177,7 +178,6 @@ export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 24-27
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 48-51
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 72-75
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm29 130
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 64-71
 CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 46-49
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 0-3
