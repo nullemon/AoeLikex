@@ -424,3 +424,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees teak_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:4
 mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees babul_1
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees peepal_3
