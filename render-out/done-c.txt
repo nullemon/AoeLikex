@@ -394,3 +394,4 @@ mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees shi
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:6
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 12-15
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 36-39
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 60-63
