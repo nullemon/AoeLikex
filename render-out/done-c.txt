@@ -206,3 +206,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=32-47@12 W=640 H=360 SAM
 CAST=/tmp/introfort2 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 97,70
 mkdir -p render-out/mavala && python3 tools/blender/maratha.py render-out/mavala mavala:1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:6
+mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 actor:flag2:0-7
