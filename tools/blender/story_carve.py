@@ -53,7 +53,7 @@ class Board:
         if z is None: z = float(np.percentile(s.H[q][m & s.M[q]], 85)) if (m & s.M[q]).any() else 0.
         s.H[q] = np.where(m, z + h * up, s.H[q]); X, Y = s.grid(w); c = col(X, Y, d) if callable(col) else np.broadcast_to(lin(col), (*m.shape, 3)); c = np.array(c, float)
         if rim is not None: k = (d > line) & (d < line + rim[0]); c[k] = lin(rim[1])
-        if line: k = smooth((line * 1.35 - d) / (line * .5))[..., None]; c = c * (1 - k) + lin('#1c0d08' if edge is None else edge) * k
+        if line: l1 = max(line, 1.25 / s.res); k = smooth((l1 * 1.35 - d) / (l1 * .6))[..., None] * (line / l1) ** .6; c = c * (1 - k) + lin('#1c0d08' if edge is None else edge) * k
         s.C[q] = np.where(m[..., None], c, s.C[q]); s.M[q] |= m; s.G[q] = np.where(m, gold, s.G[q])
 
     def dist(s, pts, w, taper=0.):
