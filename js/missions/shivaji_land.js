@@ -1,5 +1,5 @@
 // What the battles of Shivaji have in common: used by shivaji.js and the other files of the campaign.
-import { O } from './kit.js';
+import { O, clear } from './kit.js';
 import { spot, far } from './pratap_land.js';
 
 export const NAMES = ['Marathas', 'Bijapur'], FLAGS = ['maratha', 'bijapur'];
@@ -14,6 +14,12 @@ export const ramparts = (g, { plan }, owner = 0) => {
     if (!best) continue; g.addBuilding(type, owner, O + best[0], O + best[1], true); for (let k = 0; k < 4; k++) gap.add(flat ? `${best[0] + k},${best[1]}` : `${best[0]},${best[1] + k}`);
   }
   W.forEach(([a, b], k) => { const [c, d] = W[(k + 1) % W.length], n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let q = 0; q < n; q++) { const x = a + Math.round((c - a) * q / n), y = b + Math.round((d - b) * q / n); if (!gap.has(`${x},${y}`) && g.canPlace(owner, 'wall', O + x, O + y, true)) g.addBuilding('wall', owner, O + x, O + y, true); } });
+};
+// A town where people live and nobody fights. rows: [x, y] of the first house, how many across and down, two tiles each; style 2: brick and red tiles. Only a tree on the very spot of a house goes.
+export const quarter = (g, rows, markets = [], D = 0) => { // D: how much further in the land has them than they are written
+  const all = rows.flatMap(([x, y, a, b]) => Array.from({ length: a * b }, (_, k) => ['house', D + x + (k % a) * 2, D + y + Math.floor(k / a) * 2, 2])).concat(markets.map(([x, y]) => ['market', D + x, D + y, 3]));
+  clear(g, (e) => all.some(([, x, y, s]) => e.x > O + x - 0.1 && e.x < O + x + s + 0.1 && e.y > O + y - 0.1 && e.y < O + y + s + 0.1));
+  for (const [type, x, y] of all) if (g.canPlace(0, type, O + x, O + y, true)) Object.assign(g.addBuilding(type, 0, O + x, O + y, true), { style: 2, seen: true, fled: true, cooldown: 1e9 });
 };
 // Along a road, point by point (line: places of the 72-tile square), fighting whoever is met on it. Each man remembers in leg how far he has come.
 export const march = (g, units, line, fight = true) => {
