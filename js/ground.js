@@ -6,6 +6,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { LOOK, LOOKS } from './looks.js';
 import { T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
 import { flora } from './flora.js';
+import { PICS } from './grove.js';
 import { makeFoam, RAPID_KINDS } from './water.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, NS = 256;
@@ -452,7 +453,7 @@ function mirror(map, F, sprites, x0, y0, w, h, dens) {
   const N = map.size, all = sprites.man.nodes, kinds = flora(map).tree, todo = [];
   if (!F.mirrored) F.mirrored = map.nodes.filter((o) => { if (o.type !== 'tree') return false; for (let q = 1; q < 6; q++) for (const e of [0, 1]) if (map.inside(o.i + q, o.j + q - e) && F.wet[(o.j + q - e) * N + o.i + q]) return true; return false; });
   for (const o of F.mirrored) {
-    const sx = (o.i - o.j) * HW, sy = (o.i + o.j + 1) * HH, m = all['tree' + kinds[o.j * N + o.i]];
+    const sx = (o.i - o.j) * HW, sy = (o.i + o.j + 1) * HH, m = all[PICS[kinds[o.j * N + o.i]]];
     if (m && map.occ[o.j * N + o.i] && sx > x0 - 90 && sx < x0 + w + 90 && sy > y0 - 30 && sy < y0 + h + 170) todo.push([m, sx, sy]);
   }
   if (!todo.length) return null;

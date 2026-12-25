@@ -80,14 +80,14 @@ def speck(p, s):
 NT = 16                                                  # pieces of the trunk
 TB, TIP = V3(2.19, 0, 1.95), V3(2.37, 0, .30)            # trunk: base and tip at rest
 TR = lambda t: .220 * (1 - t) ** 1.25 + .058 + .012 * t  # its radius
-PIV = {'F': V3(.78, .30, 2.42), 'H': V3(-.90, .33, 1.90)}                   # top of the shoulder blade, hip
+PIV = {'F': V3(.78, .30, 2.42), 'H': V3(-.93, .33, 1.92)}                   # top of the shoulder blade, hip
 FORE = [V3(1.04, .41, 1.84), V3(.80, .44, 1.33), V3(.90, .44, .58), V3(.93, .44, 0)]      # shoulder, elbow, wrist, sole
-HIND = [PIV['H'], V3(-.66, .41, 1.02), V3(-.95, .42, .36), V3(-.90, .42, 0)]              # hip, knee, ankle, sole
+HIND = [PIV['H'], V3(-.79, .41, .97), V3(-.90, .42, .30), V3(-.86, .42, 0)]              # hip, knee, ankle, sole: a pillar, the knee low and a little forward, the shin short
 NECK, HEAD = V3(1.02, 0, 2.18), V3(1.52, 0, 2.34)
 EYE = V3(1.905, .246, 2.418)      # middle of the eyeball, in the measure of the head
 # the barrel: x, top, bottom, half width
-BARREL = [(-1.46, 2.12, 1.86, .05), (-1.40, 2.25, 1.62, .20), (-1.24, 2.41, 1.45, .37), (-.98, 2.57, 1.37, .50), (-.62, 2.72, 1.27, .62), (-.20, 2.82, 1.17, .70), (.20, 2.83, 1.14, .72),
-          (.55, 2.76, 1.18, .67), (.86, 2.68, 1.25, .56), (1.12, 2.58, 1.36, .44), (1.30, 2.46, 1.56, .29), (1.38, 2.32, 1.82, .10)]
+BARREL = [(-1.56, 2.16, 1.84, .07), (-1.50, 2.32, 1.62, .27), (-1.32, 2.53, 1.42, .47), (-1.04, 2.70, 1.28, .60), (-.64, 2.83, 1.20, .69), (-.20, 2.88, 1.21, .73), (.20, 2.86, 1.24, .73),
+          (.55, 2.78, 1.28, .67), (.86, 2.68, 1.32, .56), (1.12, 2.58, 1.40, .44), (1.30, 2.46, 1.56, .29), (1.38, 2.32, 1.82, .10)]
 
 
 def fields(P, ax):
@@ -95,7 +95,7 @@ def fields(P, ax):
     X, Y, Z = P; D = {}; q = spline(BARREL, 8); g = lambda c: np.interp(ax[0], q[:, 0], q[:, c])[:, None, None].astype(np.float32); cell = ax[0][1] - ax[0][0]
     top, bot, w = g(1), g(2), np.maximum(g(3), .03); mid = bot + (top - bot) * .44; h = np.where(Z > mid, top - mid, mid - bot); E = np.where(Z > mid, 1.80, 2.15)
     f = ((abs(Y) / w) ** E + (abs(Z - mid) / np.maximum(h, .03)) ** E) ** (1 / E) - 1; over = np.maximum(np.maximum(BARREL[0][0] - X, X - BARREL[-1][0]), 0); G = np.gradient(f, cell); b = np.clip(f / np.sqrt(sum(x * x for x in G) + .3), -.4, .4); b = np.where(over > 0, np.hypot(np.maximum(b, 0), over), b); del G
-    for c, r, t, k in (((-1.02, .24, 2.18), (.34, .22, .22), 10, .12), ((-.80, .36, 2.30), (.16, .10, .10), 0, .14), ((.70, .27, 2.30), (.20, .15, .34), 14, .14), ((.92, .34, 1.86), (.27, .16, .40), 10, .12), ((1.12, 0, 1.62), (.26, .26, .32), 20, .12), ((-1.40, 0, 2.02), (.13, .10, .22), 0, .08), ((-.42, .46, 1.36), (.32, .16, .20), 0, .16)): b = smin(b, egg(P, c, r, t), k)
+    for c, r, t, k in (((-1.08, .27, 2.14), (.36, .27, .34), 6, .14), ((-.82, .40, 2.34), (.18, .12, .11), 0, .16), ((.70, .27, 2.30), (.20, .15, .34), 14, .14), ((.92, .34, 1.86), (.27, .16, .40), 10, .12), ((1.12, 0, 1.62), (.26, .26, .32), 20, .12), ((-1.49, 0, 2.06), (.13, .11, .24), 0, .08), ((-.46, .44, 1.42), (.34, .20, .22), 0, .16)): b = smin(b, egg(P, c, r, t), k)
     D['ribs'] = b; D['neck'] = smin(cone(P, (.98, 0, 2.08), (1.50, 0, 2.24), .46, .37, .80), egg(P, (1.34, 0, 1.86), (.24, .15, .24)), .12)
     # head: twin domes with a groove between, hollow temples, cheek bones, tusk sockets, jaw, pointed lip
     P0 = P; k_ = 1.10; P = [HEAD[0] + (P[0] - HEAD[0]) / k_, P[1] / k_, HEAD[2] + (P[2] - HEAD[2]) / k_]
@@ -112,18 +112,18 @@ def fields(P, ax):
     D['fore'] = smin(cone(P, (.83, .44, 1.34), (.890, .44, .68), .200, .134), egg(P, (.905, .45, 1.12), (.165, .145, .25)), .09); D['fore'] = smin(D['fore'], egg(P, (.690, .45, 1.375), (.075, .080, .115), -14), .05)
     D['hand'] = smin(smin(smin(egg(P, (.945, .44, .605), (.128, .142, .120)), egg(P, (.795, .44, .565), (.060, .075, .075)), .05), cone(P, (.890, .44, .54), (.900, .44, .22), .130, .140), .045), smin(cone(P, (.900, .44, .20), (.930, .44, .095), .138, .172), egg(P, (.930, .44, .050), (.205, .192, .085)), .06), .07)
     # hind leg
-    D['thigh'] = smin(cone(P, (-.94, .33, 1.86), (-.72, .41, 1.12), .335, .205), smin(cone(P, (-1.16, .30, 1.80), (-.98, .39, 1.12), .20, .115), egg(P, (-.60, .405, 1.03), (.125, .135, .145)), .08), .10)
-    D['shank'] = smin(cone(P, (-.70, .41, 1.02), (-.93, .42, .42), .168, .108), egg(P, (-.89, .42, .80), (.13, .125, .25), 20), .08)
-    D['pes'] = smin(smin(egg(P, (-1.050, .42, .345), (.080, .085, .10)), cone(P, (-.950, .42, .42), (-.93, .42, .21), .112, .122), .045), smin(cone(P, (-.93, .42, .19), (-.895, .42, .09), .126, .156), egg(P, (-.895, .42, .050), (.188, .164, .080)), .06), .07)
+    D['thigh'] = smin(cone(P, (-.95, .34, 1.84), (-.80, .41, 1.02), .390, .222), smin(cone(P, (-1.20, .32, 1.78), (-.93, .40, 1.00), .25, .150), egg(P, (-.730, .41, .98), (.110, .160, .210)), .10), .12)
+    D['shank'] = smin(cone(P, (-.80, .41, 1.02), (-.88, .42, .40), .222, .148), egg(P, (-.91, .42, .78), (.140, .150, .28), 8), .10)
+    D['pes'] = smin(smin(egg(P, (-1.000, .42, .270), (.080, .095, .11)), cone(P, (-.885, .42, .40), (-.880, .42, .20), .146, .146), .05), smin(cone(P, (-.880, .42, .19), (-.860, .42, .09), .148, .172), egg(P, (-.860, .42, .050), (.200, .182, .082)), .06), .07)
     return {k: np.broadcast_to(v, (len(ax[0]), len(ax[1]), len(ax[2]))).astype(np.float32) for k, v in D.items()}
 
 
 def shape(cell=.02, cache=None):
     """Everything that does not change with time. Kept in <cache>/elephant_<cell>.npz."""
-    f_ = cache and os.path.join(cache, 'elephant_%d.npz' % round(cell * 1e4))
+    f_ = cache and os.path.join(cache, 'elephant2_%d.npz' % round(cell * 1e4))
     if f_ and os.path.exists(f_): return dict(np.load(f_))
     from scipy import sparse
-    lo, hi = V3(-1.60, 0, -.06), V3(2.70, .92, 3.16); ax = [np.arange(l, h, cell, np.float32) for l, h in zip(lo, hi)]; ax[1] = ax[1] + cell / 2; lo[1] = cell / 2; P = np.meshgrid(*ax, indexing='ij', sparse=True); D = fields(P, ax)
+    lo, hi = V3(-1.72, 0, -.06), V3(2.70, .92, 3.16); ax = [np.arange(l, h, cell, np.float32) for l, h in zip(lo, hi)]; ax[1] = ax[1] + cell / 2; lo[1] = cell / 2; P = np.meshgrid(*ax, indexing='ij', sparse=True); D = fields(P, ax)
     leg = lambda *k: smin(smin(D[k[0]], D[k[1]], .06), D[k[2]], .05); body = smin(D['ribs'], D['neck'], .16); torso = body.copy(); body = smin(body, D['blade'], .10); body = smin(body, leg('arm', 'fore', 'hand'), .10); body = smin(body, leg('thigh', 'shank', 'pes'), .11); body = smin(body, D['head'], .10)
     F = smin(body, smin(D['head'], D['trunk'], .08), .03); F = np.minimum(F, smin(D['head'], D['trunk'], .08)); F = np.maximum(F, -P[2]); torso = smin(torso, D['blade'], .1); torso = smin(torso, D['thigh'], .10); torso = smin(torso, D['arm'], .10)
     both = lambda A: np.concatenate([A[:, ::-1], A], 1); FF = both(F); lo2 = lo.copy(); lo2[1] = -ax[1][-1]; V, faces = nets(FF, lo2, cell)
@@ -138,15 +138,15 @@ def shape(cell=.02, cache=None):
     for k, n in enumerate(names[4:]):
         for s in 'LR': W[i(n + s)] = w[4 + k] * ((y > 0) if s == 'L' else (y <= 0))
     tr_ = w[3]; e = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 3]], faces[:, [3, 0]]]); M = sparse.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(V),) * 2).tocsr(); M = M + M.T; M = sparse.diags(1 / np.asarray(M.sum(1)).ravel()) @ M
-    soft_ = np.where((z < 1.45) & (tr_ < .5), .26, .5)      # sharp joints in the legs, soft ones in the flesh above
+    soft_ = np.where((z < 1.45) & (tr_ < .5) & ((x > 0) | (z < .60)), .26, .5)      # sharp joints in the legs, soft ones in the flesh above
     for _ in range(int(8 * (.02 / cell) ** 2)): W = W + soft_ * ((M @ W.T).T - W)
     W[W < .008] = 0; W /= W.sum(0); ws = lambda *k: sum(W[J.index(q)] for q in k); ay = abs(y)
     # folds that the mesh itself can carry
     wob, wob2 = speck(V, 3.) - .5, speck(V, 7.) - .5; bell = lambda t, m, s: np.exp(-((t - m) / s) ** 2); crease = lambda ph, p=3: ((.5 + .5 * np.cos(2 * math.pi * ph)) ** p); D_ = np.zeros(len(V))
     trunk = ws(*['t%d' % k for k in range(NT)]); s_ = np.clip((V - TB) @ d / L / L, -.12, 1); step = np.interp(s_, [-.12, .3, .7, 1], [0, 5.6, 14.5, 25]); front = np.clip(.55 + .75 * N[:, 0], .10, 1); tw = np.clip(trunk + .75 * W[i('head')] * (x > 2.0) * (z > 1.9), 0, 1); D_ -= .012 * crease(step + .55 * wob + .18 * wob2) * tw * front * np.interp(s_, [-.1, .1, 1], [.45, 1, .55])
     fl, hl = ws('foreL', 'handL', 'armL', 'foreR', 'handR', 'armR'), ws('shankL', 'pesL', 'thighL', 'shankR', 'pesR', 'thighR')
-    for wl, kn, an, sg in ((fl, .62, .20, 1), (hl, .92, .33, -1)):
-        D_ -= .0105 * crease(z / .060 + .9 * wob + sg * .8 * x) * bell(z, kn, .13) * wl; D_ -= .007 * crease(z / .046 + .7 * wob) * bell(z, an, .09) * wl; D_ -= .008 * crease((z + sg * .5 * x) / .10 + 1.9 * wob, 4) * bell(z, kn + .36, .22) * wl
+    for wl, kn, an, sg in ((fl, .62, .20, 1), (hl, .92, .27, -1)):
+        D_ -= (.0105 if sg > 0 else .0045) * crease(z / .060 + .9 * wob + sg * .8 * x) * bell(z, kn, .13) * wl; D_ -= .007 * crease(z / .046 + .7 * wob) * bell(z, an, .09) * wl; D_ -= .008 * crease((z + sg * .5 * x) / .10 + 1.9 * wob, 4) * bell(z, kn + .36, .22) * wl
     up = np.clip(N[:, 2], 0, 1)
     D_ -= .013 * crease((x - .60 * z) / .135 + 1.9 * wob, 4) * bell(x, -.42, .20) * bell(z, 1.55, .28) * (ay > .2); D_ -= .018 * crease((x + .55 * z) / .12 + 1.2 * wob, 4) * bell(x, .52, .13) * bell(z, 1.50, .30) * (ay > .2)      # flank, behind the elbow
     D_ -= .020 * crease((.7 * z - ay) / .10 + 1.0 * wob, 4) * bell(x, 1.26, .20) * bell(z, 1.75, .30) * (N[:, 0] > -.2); D_ -= .010 * crease((x + .25 * z) / .105 + 1.6 * wob, 4) * W[i('neck')] * np.clip(1.3 - 1.6 * up, 0, 1)
@@ -190,24 +190,24 @@ class Walk:
 
     def foot(s, leg, t):
         """Where the sole is: middle of the sole, pitch in degrees (positive: heel up), how much it carries, 0 to 1, and how far through the swing (-1 if on the ground)."""
-        fore = leg[0] == 'F'; sd = 1 if leg[1] == 'L' else -1; rest = (FORE if fore else HIND)[3]; duty = .745 if fore else .715; p = (t - s.t0) / s.T - LAND[leg]; n = math.floor(p); u = p - n; ahead = .46 if fore else .60; k = {'HL': 0, 'FL': 1, 'HR': 2, 'FR': 3}[leg]
+        fore = leg[0] == 'F'; sd = 1 if leg[1] == 'L' else -1; rest = (FORE if fore else HIND)[3]; duty = .745 if fore else .715; p = (t - s.t0) / s.T - LAND[leg]; n = math.floor(p); u = p - n; ahead = .46 if fore else .48; k = {'HL': 0, 'FL': 1, 'HR': 2, 'FR': 3}[leg]
         def spot(m): j = s.jit[m % 64, k]; X = s.x0 + rest[0] + (m + LAND[leg]) * s.L + ahead * duty * s.L + .035 * j; Y = sd * (rest[1] - .055) + .02 * s.jit[(m * 7 + 3) % 64, k]; return V3(X, Y, s.ground(X, Y))
         toe, heel = (.20, -.17) if fore else (.19, -.15); a = spot(n)
         if u < duty:
-            w = u / duty; pitch = -7 * (1 - smooth(w / .07)) + (34 if fore else 30) * smooth((w - .80) / .20) ** 1.3; load = smooth(w / .12) * (1 - smooth((w - .84) / .16)); base, lift, sw = a, 0., -1
+            w = u / duty; pitch = -7 * (1 - smooth(w / .07)) + (26 if fore else 17) * smooth((w - .80) / .20) ** 1.3; load = smooth(w / .12) * (1 - smooth((w - .84) / .16)); base, lift, sw = a, 0., -1
         else:
-            w = (u - duty) / (1 - duty); b = spot(n + 1); q = smooth(w ** .92 * .97 + .03 * w); base = a + (b - a) * q; lift = (.135 if fore else .115) * math.sin(math.pi * w ** .85) ** 1.3; load = 0.; sw = w; top = 78 if fore else 50; e = 34 if fore else 30
+            w = (u - duty) / (1 - duty); b = spot(n + 1); q = smooth(w ** .92 * .97 + .03 * w); base = a + (b - a) * q; lift = (.065 if fore else .050) * math.sin(math.pi * w ** .85) ** 1.3; load = 0.; sw = w; top = 38 if fore else 24; e = 26 if fore else 17
             pitch = e + (top - e) * smooth(w / .38) if w < .38 else top + (-7 - top) * smooth((w - .38) / .58)
         c, d = math.cos(R(pitch)), math.sin(R(pitch)); low = toe if pitch > 0 else heel; g = lambda e_: V3(e_ * c, 0, -e_ * d)        # the lowest edge stays where it is on the ground
         c_ = base + V3(low, 0, 0) - g(low) + V3(0, 0, lift)
         if u >= duty:      # in the swing it is the wrist (the ankle) that travels evenly; the foot hangs from it
-            h = .58 if fore else .36; off = lambda ang, lo_: lo_ - lo_ * math.cos(R(ang)) + h * math.sin(R(ang)); x0, x1 = a[0] + off(e, toe), b[0] + off(-7, heel); c_[0] = x0 + (x1 - x0) * q - h * math.sin(R(pitch))
+            h = .58 if fore else .30; off = lambda ang, lo_: lo_ - lo_ * math.cos(R(ang)) + h * math.sin(R(ang)); x0, x1 = a[0] + off(e, toe), b[0] + off(-7, heel); c_[0] = x0 + (x1 - x0) * q - h * math.sin(R(pitch))
         return c_, pitch, load, sw
 
     def pose(s, t):
         """Every bone's movement from its place at rest: a dict of 4x4, without trunk, ears and tail, which swing by themselves."""
         p = (t - s.t0) / s.T; c = lambda f, ph: math.cos(2 * math.pi * f * (p - ph)); slow = lambda f, k: math.sin(2 * math.pi * (f * t + k)) ; X = s.x0 + s.v * (t - s.t0) + .012 * c(2, .16); B = {}
-        h = s.heavy; z = -.060 - .006 * h + (.016 + .011 * h) * c(2, .13) + .005 * h * c(4, .10) + s.ground(X, 0); y = (.045 + .030 * h) * c(1, .47); base = move((X, y, z))
+        h = s.heavy; z = -.040 - .006 * h + (.016 + .011 * h) * c(2, .13) + .005 * h * c(4, .10) + s.ground(X, 0); y = (.045 + .030 * h) * c(1, .47); base = move((X, y, z))
         mid = V3(-.2, 0, 2.0); M = B['loin'] = base @ about(mid, rot('x', (1.0 + 1.0 * h) * c(1, .47)), rot('y', (.5 + .4 * h) * c(2, .05)))
         B['pelvis'] = M @ about((-.6, 0, 2.2), rot('z', -3.2 * c(1, .02)), rot('x', (2.3 + .8 * h) * c(1, .40)), rot('y', 1.0 * c(2, .10)))
         B['ribs'] = M @ about((.2, 0, 2.2), rot('z', -2.4 * c(1, .27)), rot('x', (2.0 + .8 * h) * c(1, .64)), rot('y', .9 * c(2, .38)))
@@ -271,7 +271,7 @@ def tusk(sd):
     c = spline([hp(2.02, .165 * sd, 1.98), hp(2.15, .232 * sd, 1.74), hp(2.31, .292 * sd, 1.50), hp(2.54, .312 * sd, 1.365), hp(2.79, .275 * sd, 1.37), hp(2.99, .205 * sd, 1.475)], 7); n = len(c); r = .053 * (1 - (np.arange(n) / (n - 1)) ** 2.6 * .86); return c, r
 
 
-TAIL = np.array([(-1.42, 0, 2.18), (-1.50, 0, 2.10), (-1.545, 0, 1.98), (-1.56, 0, 1.84), (-1.565, 0, 1.70), (-1.565, 0, 1.56), (-1.56, 0, 1.42), (-1.555, 0, 1.28), (-1.55, 0, 1.14), (-1.55, 0, 1.00), (-1.55, 0, .86)])
+TAIL = np.array([(-1.42, 0, 2.18), (-1.50, 0, 2.10), (-1.545, 0, 1.98), (-1.56, 0, 1.84), (-1.565, 0, 1.70), (-1.565, 0, 1.56), (-1.56, 0, 1.42), (-1.555, 0, 1.28), (-1.55, 0, 1.14), (-1.55, 0, 1.00), (-1.55, 0, .86)]) - [.10, 0, 0]
 
 
 class Bull:
@@ -338,7 +338,7 @@ class Dress:
     def begin(s, bull, B, t, sub):
         from opening_cloth import Cloth
         u, v = np.meshgrid(np.linspace(0, 1, s.nu), np.linspace(-.5, .5, s.nv), indexing='ij'); P = np.stack([s.x0 + (s.x1 - s.x0) * u, v * s.wide, 0 * u], -1).reshape(-1, 3); c = s.c = Cloth(P, s.kg * (s.x1 - s.x0) * s.wide / len(P)); c.sheet(s.nu, s.nv, 2e-6, 6e-4, .035); s.uv = np.stack([u.ravel(), v.ravel() + .5], 1); top = (B['loin'] @ V4(0, 0, 0))[:3]
-        s.touch(bull, B, bull.walk.load, t); c.P = P + [top[0], top[1], top[2] + 2.93]; c.goal = c.P.copy(); c.drag = 2.2; s.shift = np.zeros(3); s.vel = np.zeros(3); c.hits = [s.hit]; mid = np.flatnonzero(abs(P[:, 1]) < .30); c.hold(mid, 60, 12); g = c.P.copy(); g[:, 2] -= .1; c.step(2.2, 1100, None, None)
+        s.touch(bull, B, bull.walk.load, t); c.P = P + [top[0], top[1], top[2] + 3.00]; c.goal = c.P.copy(); c.drag = 2.2; s.shift = np.zeros(3); s.vel = np.zeros(3); c.hits = [s.hit]; mid = np.flatnonzero(abs(P[:, 1]) < .30); c.hold(mid, 60, 12); g = c.P.copy(); g[:, 2] -= .1; c.step(2.2, 1100, None, None)
         c.pull[:] = 0; d, i = s.tree.query(c.P[mid]); s.mid = mid; full = np.flatnonzero((bull.S['V'][:, 0] > -1.6) & (bull.S['V'][:, 0] < 1.15) & (bull.S['V'][:, 2] > .85))[::2]; s.at = full[i]; s.off = c.P[mid] - s.all[s.at]; c.hold(mid, 1500, 60); s.last = s.all.mean(0); c.V[:] = [bull.walk.v, 0, 0]
 
     def hit(s, P, old):
