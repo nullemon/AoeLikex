@@ -33,7 +33,7 @@ import pixel_art as X, people as pe, mounted as mo, gunpowder as gu, moves_horse
 from core import *
 from people import edged, on, beads, dyed, ringpts, weave, C, CRM, GLD, MAD, SAF
 
-SIZES = {'pratap': .80, 'samudragupta': .82, 'pulakeshin': .82, 'hammira': .81, 'muizz': .80, 'jhala': .78, 'hakimkhan': .77, 'udal': .77, 'virama': .77, 'muhammadshah': .76, 'ulughkhan': .77, 'nusratkhan': .78, 'bajirao': .80, 'netaji': .78, 'malharrao': .78, 'ranojishinde': .78, 'dilerkhan': .78, 'kartalabkhan': .77, 'mujahidbeg': .77, 'nagarjuna': .77, 'skanda': .78, 'amarsingh': .78, 'bhamashah': .77, 'mangalesha': .78, 'nagasena': .78, 'kirtipala': .77, 'kelhana': .77, 'raibagan': .77, 'jagannath': .78, 'ramshah': .78, 'bazbahadur': .78, 'birnarayan': .76, 'asafkhan': .77, 'bangash': .77, 'qaimkhan': .77, 'mirhasankhan': .77, 'shivsingh': .77, 'makhan': .77, 'farmuli': .77, 'maruf': .77, 'husain': .77, 'medini': .77, 'abdulaziz': .77, 'humayun': .77, 'mahdi': .77, 'murad': .77, 'suhail': .77, 'rahim': .77, 'akbar': .79, 'akbarboy': .77, 'bairamkhan': .78, 'duda': .77, 'bhoj': .77, 'aliquli': .77, 'samrathemu': .87, 'ugrasena': .78, 'nilaraja': .79, 'hastivarman': .87, 'vishnugopa': .86, 'valleyking': .86, 'kalingaking': .86, 'prince': .78, 'achyuta': .80, 'nizam': .86, 'khanofkara': .85, 'ganapati': .86, 'bhuvanaika': .86, 'durgavati': .86, 'harsha': .86, 'alha': .86, 'govindrai': .85, 'porus': .90, 'mansingh': .86}; ROOM = {'nilaraja': (400, 360, 196, 236), 'hastivarman': (390, 400, 186, 296), 'vishnugopa': (400, 424, 190, 320), 'valleyking': (390, 400, 186, 296), 'samrathemu': (400, 460, 190, 356), 'prince': (400, 360, 196, 236), 'achyuta': (400, 424, 196, 300), 'kalingaking': (400, 410, 190, 306), 'nizam': (400, 410, 190, 306), 'khanofkara': (390, 390, 186, 286), 'ganapati': (390, 400, 186, 296), 'bhuvanaika': (400, 410, 190, 306), 'durgavati': (390, 400, 186, 296), 'harsha': (400, 410, 190, 306), 'alha': (390, 390, 186, 286), 'govindrai': (390, 390, 186, 286), 'mansingh': (400, 410, 190, 306), 'porus': (400, 400, 190, 300)}      # width and height of the picture, and where in it he stands, if he needs more than a soldier
+SIZES = {'pratap': .80, 'samudragupta': .82, 'pulakeshin': .82, 'hammira': .81, 'muizz': .80, 'jhala': .78, 'hakimkhan': .77, 'udal': .77, 'virama': .77, 'muhammadshah': .76, 'ulughkhan': .77, 'nusratkhan': .78, 'bajirao': .80, 'netaji': .78, 'malharrao': .78, 'ranojishinde': .78, 'dilerkhan': .78, 'kartalabkhan': .77, 'mujahidbeg': .77, 'nagarjuna': .77, 'skanda': .78, 'amarsingh': .78, 'bhamashah': .77, 'mangalesha': .78, 'nagasena': .78, 'kirtipala': .77, 'kelhana': .77, 'raibagan': .77, 'jagannath': .78, 'ramshah': .78, 'bazbahadur': .78, 'birnarayan': .76, 'asafkhan': .77, 'bangash': .77, 'qaimkhan': .77, 'mirhasankhan': .77, 'shivsingh': .77, 'makhan': .77, 'farmuli': .77, 'maruf': .77, 'husain': .77, 'medini': .77, 'abdulaziz': .77, 'humayun': .77, 'mahdi': .77, 'murad': .77, 'suhail': .77, 'rahim': .77, 'akbar': .79, 'akbarboy': .77, 'bairamkhan': .78, 'duda': .77, 'bhoj': .77, 'aliquli': .77, 'samrathemu': .87, 'ugrasena': .78, 'nilaraja': .79, 'hastivarman': .87, 'vishnugopa': .86, 'valleyking': .86, 'kalingaking': .86, 'prince': .78, 'achyuta': .80, 'nizam': .86, 'khanofkara': .85, 'ganapati': .86, 'bhuvanaika': .86, 'durgavati': .86, 'harsha': .86, 'alha': .86, 'govindrai': .85, 'porus': .90, 'mansingh': .86}; ROOM = {'nilaraja': (400, 424, 196, 300), 'hastivarman': (390, 400, 186, 296), 'vishnugopa': (400, 424, 190, 320), 'valleyking': (390, 400, 186, 296), 'samrathemu': (400, 460, 190, 356), 'prince': (400, 424, 196, 300), 'achyuta': (400, 424, 196, 300), 'kalingaking': (400, 410, 190, 306), 'nizam': (400, 410, 190, 306), 'khanofkara': (390, 390, 186, 286), 'ganapati': (390, 400, 186, 296), 'bhuvanaika': (400, 410, 190, 306), 'durgavati': (390, 400, 186, 296), 'harsha': (400, 410, 190, 306), 'alha': (390, 390, 186, 286), 'govindrai': (390, 390, 186, 286), 'mansingh': (400, 410, 190, 306), 'porus': (400, 400, 190, 300)}      # width and height of the picture, and where in it he stands, if he needs more than a soldier
 KIN = dict(pratap='savar', samudragupta='rajput', pulakeshin='rajput', hammira='rajput', muizz='ghuridlancer', porus='elephant', mansingh='warelephant', jhala='rajput', hakimkhan='ghuridlancer', udal='rajput', virama='rajput', muhammadshah='ghuridarcher', ulughkhan='ghuridlancer', nusratkhan='savar', harsha='warelephant', alha='elephant', govindrai='elephant', bajirao='savar', durgavati='warelephant', netaji='savar', malharrao='savar', ranojishinde='savar', dilerkhan='ghuridarcher', kartalabkhan='savar', mujahidbeg='ghuridlancer', nagarjuna='rajput', skanda='rajput',
            amarsingh='savar', bhamashah='rajput', mangalesha='rajput', nagasena='ghuridlancer', kirtipala='rajput', kelhana='rajput', raibagan='rajput', jagannath='savar', ramshah='rajput', bazbahadur='savar', birnarayan='rajput',
            nizam='warelephant', khanofkara='warelephant', ganapati='elephant', bhuvanaika='warelephant', kalingaking='warelephant', samrathemu='warelephant', akbar='rajput', akbarboy='rajput', bairamkhan='rajput', duda='rajput', bhoj='rajput', aliquli='ghuridlancer', prince='chariot', achyuta='chariot', ugrasena='rajput', nilaraja='chariot', hastivarman='elephant', vishnugopa='warelephant', valleyking='warelephant',
@@ -619,20 +619,41 @@ if WHO_ in LOW:      # a boy on a full-grown horse
     _ride = mh.apply; mh.apply = lambda J, *a, seat=None, **k: _ride(J, *a, seat=seat @ Matrix.Scale(J.get('tall', 1), 4) if seat else seat, **k)
 
 if WHO_ == 'nilaraja': _stand = me.apply; me.apply = lambda J, *a, seat=None, **k: _stand(J, *a, seat=seat @ Matrix.Scale(J.get('tall', 1), 4) if seat else seat, **k)      # he stands a little above his driver
+def _hidden(o): o.hide_render = o.hide_viewport = True; return o
+
+
 if WHO_ in CAR:      # a chariot: his own driver, a pair of his own horses, his colours on the car
     _soldier, _Mounted = mo.soldier, X.Mounted; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
     import inspect, textwrap      # the hide panels of the ordinary car break up into hooks at the size of the game: here they are cream with one plain lozenge
     _src = textwrap.dedent(inspect.getsource(mo.Mounted.chariot)); _old = "hide = horse.pick(patch > .75, D['madder'], horse.pick(patch > .5, D['tan'], D['white']))"      # once mounted.py itself has the lozenge, nothing is replaced here
+    if WHO_ == 'achyuta':      # no standard on his car: from behind it stood right before his head; the sunshade shows the king
+        _i, _j = _src.index('W.tube(fine([(x0, y0, .04)'), _src.index('W.make(TIMBER, c)'); _src = _src[:_i] + '\n' + ' ' * (_j - _src.rindex('\n', 0, _j) - 1) + _src[_j:]
+    else:      # the others keep theirs, on the far corner and so high that the flag flies over their heads
+        for _a, _b in (('x0, y0 = -.33, -.345; self.staff = (x0, y0, 1.66)', 'x0, y0 = -.33, .345; self.staff = (x0, y0, 2.44)'), ('(x0, y0, 1.72)], 14)', '(x0, y0, 2.50)], 14)'), ('B.lathe((x0, y0, 1.70)', 'B.lathe((x0, y0, 2.48)'), ('y0 + s_ * .026, 1.70)', 'y0 + s_ * .026, 2.48)')):
+            assert _a in _src, _a
+            _src = _src.replace(_a, _b)
     exec(_src.replace(_old, "hide = horse.pick(abs(u) * .9 + abs(v) < .026, D['gold'], horse.pick(abs(u) * .9 + abs(v) < .074, D['madder'], D['cream']))"), mo.__dict__); mo.Mounted.chariot = mo.__dict__.pop('chariot')
     def car_cloth(x, h, e, t):      # the owner's colour, plain, with small gold lozenges far apart, inside a yellow and a dark border
         D = horse.DYE; d = abs((x / .115) % 1 - .5) + abs((h / .10) % 1 - .5); return horse.weave(e, t, ((.014, D['gold']), (.030, D['turmeric']), (.012, D['deep']), (.012, D['cream'])), horse.pick(d < .20, D['gold'], D['team']))
     horse.yoke_cloth = car_cloth; C_ = horse.C_; horse.DYE.update({'prince': dict(teal=C_('#7e1c1e')), 'achyuta': dict(madder=C_('#3a3278'), teal=C_('#2a5a86'), saffron=C_('#e8c46a'), deep=C_('#1c1848')), 'nilaraja': dict(madder=C_('#1f3f8a'), teal=C_('#1f3f8a'), saffron=C_('#f0d99a'), deep=C_('#122452'))}[WHO_]); _flag = mo.Mounted.pennant
     mo.Mounted.pennant = lambda M, t, blow, **k: _flag(M, t, blow, long=1.6, deep=1.5)      # a king's standard is larger
+    if WHO_ == 'achyuta': _lines = mo.Mounted.pennant; mo.Mounted.pennant = lambda M, t, blow, **k: _hidden(_lines(M, t, blow))
     def car_rider(kind):
         M = _Mounted(kind)
         if kind == 'achyuta': g = sunshade(2.02, .37, 'deep', 'cream'); g.parent = M.cbody; g.location = (-.30, .02, .07)      # so high that his head is seen below it from the left and from behind
         return M
     X.Mounted = car_rider
+
+
+PLUM = ('bairamkhan', 'mahdi', 'kartalabkhan', 'jagannath', 'kirtipala', 'khanofkara', 'achyuta')      # who wear plum or purple cloth
+
+
+def keep_plum(unpink):
+    """Plum and purple cloth is so near to the owner's colour that the packer would dye it red or blue in the game. The owner's colour has red and blue alike and little green; what has more green and unlike red and blue is cloth, and is moved just out of reach."""
+    def f(rgb):
+        r, g, b = (rgb[..., q].astype(np.float32) for q in range(3)); m = np.maximum(np.maximum(r, b), 1); d = (r - b) / m; cloth = (m > 20) & (g > .33 * m) & (g < .80 * m) & (X.team_of(rgb) | (np.minimum(r, b) > g + 4)) & ((d > .17) | (d < -.12)); out = unpink(rgb)
+        c = np.stack([np.where(d > 0, r * 1.12, r), np.where(d < 0, np.maximum(g, .67 * b), g * .76), np.where(d > 0, np.minimum(b, .46 * r), b)], -1); out[cloth] = c[cloth]; return out
+    return f
 
 
 def check():
@@ -647,6 +668,7 @@ if __name__ == '__main__':
     if LOOK: ma.look()
     elif CHECK: check()
     elif SHEET:
+        if WHO_ in PLUM: X.unpink = keep_plum(X.unpink)
         X.assemble(WHO_); manifest(lambda m: m['units'][WHO_]['anims'].update(die=m['units'][WHO_]['anims']['hurt']))      # should the game ever ask for it, they only reel
     else:
         if len(JOB) > 2:

@@ -203,15 +203,29 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=720-799/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out/forestking forestking:5
 mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:3
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.285,.36,.18,.32 python3 tools/blender/pavilion.py render-out/start3 diya:frame,cloth,lamp,table
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:2
 mkdir -p render-out/busts10 && for w in khanofkara hakimkhan skanda devabhata; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/busts10 && for w in murarbaji suryaji bajiprabhu kanhoji; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:5
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.285,.36,.18,.32 python3 tools/blender/pavilion.py render-out/start3 diya:frame,cloth,lamp,table
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_2
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_story_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_truth_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_truth_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_truth_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_1
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:4
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_story_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:0

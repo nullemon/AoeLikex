@@ -1,11 +1,11 @@
 // The campaign of Prithviraj Chauhan. Facts and sources: docs/eras.md and docs/campaigns.md.
 import ground from '../lands/tarain.js';
-import { O, put, raise, clear, mend, mine } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock } from './kit.js';
 export { gudapura, mahoba } from './prithviraj_early.js';
 export { tarain2 } from './prithviraj_last.js';
 
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
-const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GHURIDS = { easy: 0.52, standard: 0.64, hard: 0.72 };
+const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GATHER = 50, GHURIDS = { easy: 0.52, standard: 0.64, hard: 0.72 };
 export const tarain = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
   land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
@@ -61,14 +61,21 @@ export const tarain = {
 
     // his guard keeps the worst from him until most of his men are down
     const guarded = left > T.total * (T.rush ? 0.12 : 0.4); // who charges too early meets them all, and nobody leaves the ruler's side
-    if (sultan && guarded && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (!T.shield) { T.shield = true; say('His guard closes around Muhammad of Ghor. Thin out his army first.'); } }
+    if (sultan && (guarded || !(T.back || T.rush)) && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (guarded && !T.shield) { T.shield = true; say('His guard closes around Muhammad of Ghor. Thin out his army first.'); } }
     if (T.shield === true && !guarded) { T.shield = 2; say('His guard is beaten. Now go for Muhammad of Ghor!'); }
+    // then he rides back over the stream to gather his men. Whoever only stands and waits gets a new line of riders every time, each larger than the last
+    if (sultan && !sultan.fled && !T.broken && !T.rush && !guarded && !T.back && T.stage > 3 && sultan.hp <= sultan.maxHp * 0.5) { T.back = g.time; T.turns = (T.turns || 0) + 1; for (const u of foes) { u.order = null; g.cmdMove([u], GHUR.x + (u.id % 5) - 2, GHUR.y + (u.id % 4) - 2, false); } say('Muhammad of Ghor rides back over the stream to gather his men. After him with your riders, before new ones reach him!', true); g.events.push({ type: 'land', x: GHUR.x, y: GHUR.y }); }
+    if (T.back && sultan && !sultan.fled && !T.broken) {
+      if (g.time < T.back + 9) { sultan.hp = Math.max(sultan.hp, sultan.maxHp * 0.42); for (const u of men) if (u.order && u.order.auto) { u.order = null; u.path = null; } } // his men ride between, and nobody follows him unasked
+      if (g.time > T.back + GATHER) { T.back = 0; sultan.hp = Math.max(sultan.hp, sultan.maxHp * 0.85); for (const [type, q] of [['ghuridlancer', 14 + 8 * T.turns], ['ghuridarcher', 6 + 4 * T.turns]]) for (const u of put(g, type, 1, O + 10, O + 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 6)) u.line = 0; T.total = mine(g, 1).filter((u) => !u.fled).length; T.shield = false; say('Nobody has disturbed him, and new riders have come. Now they all charge again!', true); }
+    }
 
     const rai = mine(g, 0, 'govindrai').filter((u) => !u.fled)[0];
     if (!T.broken) for (const u of foes) {
       if (u.line >= T.stage && !u.lastHit) continue;
       const [foe, d] = near(u, men);
       if (!foe) continue;
+      if (T.back && (d > 9 || g.time < T.back + 9)) { if (!u.order && Math.hypot(u.x - GHUR.x, u.y - GHUR.y) > 5) g.cmdMove([u], GHUR.x + (u.id % 5) - 2, GHUR.y + (u.id % 4) - 2, false); continue; }
       if (u.type === 'ghuridarcher') { // shoot, and ride off when anyone comes close
         if (u.away && g.time < u.away) continue;
         const [chaser, cd] = near(u, men.filter((m) => m.def.range < 2));
@@ -113,6 +120,7 @@ export const tarain = {
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled).length;
     return [
       g.task.broken ? 'The Ghurids are fleeing' : `Wound Muhammad of Ghor${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
+      ...(g.task.back && !g.task.broken ? [{ text: `Ride after him: new riders in ${clock(Math.max(0, g.task.back + GATHER - g.time))}`, bad: true }] : []),
       `Keep Prithviraj Chauhan alive${king ? ` (${Math.round((king.hp / king.maxHp) * 100)}%)` : ''}`,
       `Ghurids left on the field: ${foes}`,
     ];
