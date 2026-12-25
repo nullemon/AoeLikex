@@ -108,3 +108,22 @@ python3 tools/blender/grow.py render-out/moss/wild house_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild house2_fall
 python3 tools/blender/grow.py render-out/moss/wild market_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_fall
+mkdir -p render-out/story9 && ONLY=floor W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_1 boards
+mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_1 actor:mother:0-3
+mkdir -p render-out/story9 && ONLY=ground W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_2 boards
+mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_2 actor:keeper:0-0
+mkdir -p render-out/story9 && ONLY=ground W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_3 boards
+mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_3 actor:mother:0-3
+mkdir -p render-out/story9 && ONLY=gate W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_4 boards
+mkdir -p render-out/story9 && ONLY=ground W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_1 boards
+mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_1 actor:herd:0-0
+mkdir -p render-out/story9 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_2 boards
+mkdir -p render-out/story9 && ONLY=hills W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_3 boards
+mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_3 actor:singer:0-3
+mkdir -p render-out/story9 && ONLY=town W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_4 boards
+mkdir -p render-out/story9 && ONLY=c W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_1 boards
+mkdir -p render-out/story9 && ONLY=dust2 W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_2 boards
+mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_2 actor:second:4-7
+mkdir -p render-out/story9 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_3 boards
+mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_3 actor:rider:0-0
+mkdir -p render-out/story9 && ONLY=front W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 tarain2_4 boards

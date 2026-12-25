@@ -669,6 +669,12 @@ def nobody(M):
         for k in J['items'].values(): hidden(k)
 
 
+def trunk_down(M, i=0):
+    """The elephant that was left alone lets its trunk hang to the ground, where the tip feels about in the dust."""
+    import moves_elephant as me
+    b = M.beasts[0][0]; p = me.idle(i % 6); b.nose[0].scale = (1, 1, 1.13); p['nose'] = (-1, 0, 0, 3, 9 + 2 * i, 16 + 5 * i); p['swing'] *= .4; b.pose(**p); bpy.context.view_layer.update()
+
+
 def warming(i=0, side=0, gear='rajputfoot'):
     """A soldier of the long siege crouches by the fire and holds his palms to it."""
     q = .02 * math.sin(2 * math.pi * i / 4)
