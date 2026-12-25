@@ -68,6 +68,11 @@ export const PLAY = {
   },
   chittor(g, mode, me) {
     if (mode === 'idle') return; const c = g.time % 124, dark = c > 72, foes = men(g, 1).filter((u) => u.type !== 'siegegun'), heart = S(43, 28), J = me.filter((u) => u.def.hero);
+    if (mode === 'hall') { // everybody beside the hall, and nobody at the wall
+      const at = S(41, 32), foe = nearest(at, foes.filter((u) => far(u, S(38, 31)) < 13));
+      for (const u of me) if (u.def.hero) { if (far(u, S(35, 27)) > 3) flee(g, u, S(35, 27)); } else if (foe) { if (!u.order || u.order.t === 'move') g.cmdMove([u], foe.x, foe.y, true); } else if (!u.order && far(u, at) > 4) g.cmdMove([u], at.x, at.y, true);
+      return;
+    }
     if (mode === 'out') { const gun = nearest(S(52, 30), men(g, 1).filter((u) => u.type === 'siegegun')); if (gun) march(g, me, gun, 1); return; }
     const gaps = []; for (const [x, y] of RAMPART) { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); if (!b || b.dead || !b.built) gaps.push(S(x, y)); }
     if (dark) {
