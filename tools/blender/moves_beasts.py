@@ -181,12 +181,12 @@ ALERT_PLAY = (0, 0, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 3, 1, 3, 1, 
 def fall(side):
     """The forelegs give way, the quarters sink, it rolls on to its side and lies as if asleep. side 1: legs to its right."""
     def lay(b): return [np.array(q, float) for q in b]
-    legs = dict(FL=[26, -52, 12, -26, -34], FR=[34, -40, 30, 4, -8], RL=[30, -52, 4, -6], RR=[40, -40, 22, 12]); f = dict(neck=-34, arch=-8, head=-20, ears=(34, 34), tail=6)
+    legs = dict(FL=[40, -34, 62, -96, -116], FR=[30, -40, 44, -104, -128], RL=[48, -76, 24, 12], RR=[40, -80, 34, 26]); f = dict(neck=-84, arch=-8, head=-8, ears=(34, 34), tail=6)
     K = [P(z=-.09, pitch=-7, neck=14, head=16, ears=(50, 50), bend=6, FL=(.05, 0, 0, 0), FR=(-.07, 0, 24, 0), RL=(.03, 0, 0, 0), RR=(-.05, 0, 0, 0), tail=50),
          P(x=.05, z=-.30, pitch=-17, neck=6, head=6, ears=(50, 50), bend=8, FL=[42, -28, 62, -84, -104], FR=[36, -36, 44, -92, -112], RL=(.05, 0, 0, 0), RR=(-.06, 0, 12, 0), tail=30, roll=7),
          P(x=.08, z=-.47, pitch=-5, neck=-6, head=-4, ears=(40, 40), bend=9, FL=[44, -30, 56, -74, -92], FR=[38, -36, 48, -70, -88], RL=[72, -64, 18, 10], RR=[62, -72, 4, -8], tail=14, roll=34, limp=1, spread=(8, 4, 10, 4)),
          P(x=.09, z=-.60, neck=-20, head=-10, ears=(36, 36), bend=6, FL=[34, -42, 34, -36, -50], FR=[36, -38, 38, -26, -40], RL=[52, -56, 12, 2], RR=[52, -54, 14, 4], tail=8, roll=66, limp=1, spread=(10, 2, 12, 2)),
-         P(x=.10, z=-.66, bend=5, roll=87, spread=(-15, 4, -15, 4), side=-13, limp=1, **legs, **f)]
+         P(x=.10, z=-.60, bend=5, roll=84, spread=(-15, 4, -15, 4), side=-10, limp=1, **legs, **f)]
     if side < 0:
         for i, p in enumerate(K):
             q = dict(p); q['FL'], q['FR'], q['RL'], q['RR'] = p['FR'], p['FL'], p['RR'], p['RL']; a, b, c, d = p['spread']; q.update(roll=-p['roll'], spread=(b, a, d, c)); K[i] = q

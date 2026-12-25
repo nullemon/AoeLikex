@@ -166,6 +166,11 @@ REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:0
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:3
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:6
 mkdir -p render-out/introfilm13 && CAST=/tmp/introhog6 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 6-11
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:0
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:7
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:4
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:5
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:2
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:7
 mkdir -p render-out/introfilm13 && CAST=/tmp/introhog24 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 24-29
 python3 tools/blender/pixel_art.py render-out/r chariot:1
