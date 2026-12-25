@@ -352,3 +352,4 @@ mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 market_a4
 mkdir -p render-out/beasts/draft/doe && SAMPLES=8 DIRS=1,0  FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/doe doe
 mkdir -p render-out/beasts/draft/goat_a2 && SAMPLES=8 DIRS=1,0 ANIM=stand FR=0 python3 tools/blender/beasts.py render-out/beasts/draft/goat_a2 goat_a
+CAST=/tmp/gatecast_p20 W=640 SAMPLES=6 python3 tools/blender/opening_gate.py draw render-out/introgate_small2 20,143,0,100,120
