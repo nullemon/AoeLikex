@@ -22,7 +22,7 @@ from story_figures import *
 from mathutils import Vector
 
 
-def studio(w, h, view, key=1., fill=1., foot=1., look='AgX - Medium High Contrast', exposure=.35, tint=(1, .84, .64), sky=(.55, .62, .95)):
+def studio(w, h, view, key=1., fill=1., foot=1., look='AgX - Medium High Contrast', exposure=.5, tint=(1, .84, .64), sky=(.55, .62, .95)):
     """view: the piece of the front plane that the picture shows."""
     bpy.ops.wm.read_factory_settings(use_empty=True); MATS.clear(); horse.SHAPE.clear(); s = bpy.context.scene; r, c = s.render, s.cycles; r.engine = 'CYCLES'; c.samples = SAMPLES; c.use_denoising = True; c.use_adaptive_sampling = True; c.adaptive_threshold = .02
     c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 3; r.resolution_x, r.resolution_y = w, h; r.film_transparent = True; r.image_settings.color_mode = 'RGBA'

@@ -2,7 +2,7 @@ REDO=2 mkdir -p render-out/beasts/draft/parakeet && SAMPLES=8 DIRS=1,0,7,3 pytho
 REDO=2 mkdir -p render-out/beasts/draft/hen && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/hen hen
 mkdir -p render-out/crags render-out/introfilm5 && CAST=/tmp/introti1 K=5 W=1920 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm5 title 26,27,96
 mkdir -p render-out/crags render-out/introfilm5 && SAMPLES=16 python3 tools/blender/crags.py render-out/crags crag4
-REDO=2 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_b:1
+mkdir -p render-out/story2/box && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story2 haldighati_2 whole
 SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:4
 CAST=/tmp/introflag6 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 6-11
 mkdir -p render-out/beasts/draft/goat_a && SAMPLES=8 DIRS=1,0,7,3  FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_a goat_a
@@ -140,7 +140,6 @@ python3 tools/blender/grow.py render-out/moss/wild storehouse_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a2_fall
-CAST=/tmp/introel21 W=1920 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm4 elephant 34-35
 python3 tools/blender/pixel_art.py render-out/r horseman:1
 python3 tools/blender/pixel_art.py render-out/r horseman:7
 python3 tools/blender/pixel_art.py render-out/r savar:2
@@ -154,11 +153,11 @@ mkdir -p render-out/crags render-out/introfilm5 && SAMPLES=16 python3 tools/blen
 mkdir -p render-out/crags render-out/introfilm5 && SAMPLES=16 python3 tools/blender/crags.py render-out/crags crag8
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 64 79
 python3 tools/blender/pixel_art.py render-out/r rajput:2
+mkdir -p render-out/story2/box && W=2340 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story2 box frame
+mkdir -p render-out/story2/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story2 box inner
+mkdir -p render-out/story2/box && W=700 SAMPLES=8 RES=40 THREADS=4 python3 tools/blender/story_box.py render-out/story2 haldighati_4 actor:birds:0-1
 python3 tools/blender/pixel_art.py render-out/r rajput:5
 python3 tools/blender/pixel_art.py render-out/r chariot:0
-mkdir -p render-out/r && python3 tools/blender/pixel_art.py render-out/r cannon:1
-mkdir -p render-out/r && python3 tools/blender/pixel_art.py render-out/r cannon:4
-mkdir -p render-out/r && python3 tools/blender/pixel_art.py render-out/r cannon:7
 python3 tools/blender/pixel_art.py render-out/r chariot:3
 python3 tools/blender/pixel_art.py render-out/r chariot:6
 python3 tools/blender/pixel_art.py render-out/r alexander:1
