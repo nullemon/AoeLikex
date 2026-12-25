@@ -70,7 +70,7 @@ def effects(what, dur, t0, ref):
         game = lambda n: read(os.path.join(ROOT, 'assets', 'sound', n)); L = int((dur + 1) * SR)
         for n, q in (('rain_hush_1.mp3', 10), ('rain_patter_1.mp3', 14), ('rain_drops_1.mp3', 18), ('fire_1.mp3', 21)): x = game(n)[int(.4 * SR):]; at(level(np.tile(x, (L // len(x) + 1, 1))[:L], ref - q), t0)
         for i, (sd, x, y, t1, _) in enumerate(RIDERS):
-            h = np.random.RandomState(900 + sd); T = .5 * (1 + .012 * ((i * 5) % 4)); gt = HO.Canter(T, 2.30, -t1, x, y, h.choice(['L', 'R']), seed=sd)
+            h = np.random.RandomState(900 + sd); T = .52 * (1 + .022 * ((i * 5) % 4)); gt = HO.Canter(T, 5.95 * T, -t1, x, y, h.choice(['L', 'R']), seed=sd)
             for leg, u in gt.land.items():
                 for m in range(-1, int((dur + t0) / T) + 3): c = gt.t0 + (m + u) * T; far = max(1., math.hypot(x + gt.v * c, y + 1.5) / 4); at(level(stone_hoof(g), ref - 14 - 17 * math.log10(far) + g.uniform(-2, 2)), c, float(np.clip(y / 8, -.4, .4)))
         at(level(game('thunder_near_1.mp3'), ref - 4), STRIKE + .04, .1)
