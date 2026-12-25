@@ -220,3 +220,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py dra
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samrathemu:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes aliquli:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes aliquli:6
