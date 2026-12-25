@@ -354,3 +354,4 @@ mkdir -p render-out/beasts/draft/doe && SAMPLES=8 DIRS=1,0  FR=0,5 python3 tools
 mkdir -p render-out/beasts/draft/goat_a2 && SAMPLES=8 DIRS=1,0 ANIM=stand FR=0 python3 tools/blender/beasts.py render-out/beasts/draft/goat_a2 goat_a
 CAST=/tmp/gatecast_p20 W=640 SAMPLES=6 python3 tools/blender/opening_gate.py draw render-out/introgate_small2 20,143,0,100,120
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house2_a4
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow market_a3
