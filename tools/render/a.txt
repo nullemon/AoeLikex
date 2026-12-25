@@ -289,11 +289,11 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts
 mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 peacock:3
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house3_a2
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 gate_y_a2
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 56-63
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 80-87
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:3
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=640-719/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
-mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 gate_y_a2
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 storehouse_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 elephantpen_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_x_a3

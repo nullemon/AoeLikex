@@ -386,13 +386,13 @@ def plate_height(kk=3):
 
 def plate(at_, turn=-12., back=9., w=.30):
     """A plate of cast copper from an old gate: a horseman with his sword raised, four men with shields below him, a border of flowers. Rubbed bright on the high places, green in the deep ones, cast flaws, a bent corner."""
-    import desk; from pavilion import noisy; from scipy.ndimage import gaussian_filter as blur; Z, x, y = plate_height(); u = w / 300; st = max(1, int(os.environ.get('COARSE', 1))); g = np.random.default_rng(3); Z = blur(Z, .8); low = np.clip((blur(Z, 9) - Z) / 5. + .12, 0, 1); Z = Z + .5 * noisy(x / 9., y / 9., 1., 4, 4)
+    import desk; from pavilion import noisy; from scipy.ndimage import gaussian_filter as blur; Z, x, y = plate_height(); u = w / 300; st = max(1, int(os.environ.get('COARSE', 1))); g = np.random.default_rng(3); Z = blur(Z, .8); low = np.clip((blur(Z, 9) - Z) / 5. + .12, 0, 1); flat = 1 - np.clip((Z - .8) / 2.6, 0, 1); flat = blur(flat, 1.2); Z = Z + .5 * noisy(x / 9., y / 9., 1., 4, 4)
     for _ in range(60): cx, cy, r_ = g.uniform(0, 300), g.uniform(0, 400), g.uniform(.6, 3.2); Z = Z - g.uniform(.5, 1.6) * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / r_ ** 2)
-    bend = 9. * np.clip((x + (400 - y) * 0 + (60 - y) * 1. - 262) / 60, 0, 1) ** 2 + 1.6 * noisy(x / 120, y / 120, 1., 8, 2); X, Y, D = (x - 150) * u, -(Z * .80 + bend) * u, (400 - y) * u; X, Y, D, L = (q[::st, ::st] for q in (X, Y, D, low)); m, n, b = desk.principled('copper')
+    bend = 9. * np.clip((x + (400 - y) * 0 + (60 - y) * 1. - 262) / 60, 0, 1) ** 2 + 1.6 * noisy(x / 120, y / 120, 1., 8, 2); X, Y, D = (x - 150) * u, -(Z * .80 + bend) * u, (400 - y) * u; X, Y, D, L, G_ = (q[::st, ::st] for q in (X, Y, D, low, flat)); m, n, b = desk.principled('copper')
     if n:
-        p = n.node('TexCoord', 3); deep = n.xyz(n.node('Attribute', 0, dict(attribute_name='col')))[0]; f, h = n.noise(p, 14., 6, .65, .6), n.noise(p, 110., 5, .65); gr = n.math('MULTIPLY', n.step(.09, .36, n.math('ADD', deep, n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .7))), n.step(.30, .55, h)); br = n.step(.085, -.03, n.math('ADD', deep, n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .35)))
-        c = n.mix(br, '#3a1d12', '#b9764a'); c = n.mix(n.math('MULTIPLY', gr, .85), c, n.mix(h, '#2f5e52', '#7fae98')); c = n.mix(n.math('MULTIPLY', n.step(.45, .9, deep), .7), c, '#160e0a'); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Metallic'], n.math('SUBTRACT', 1., n.math('MULTIPLY', gr, .9))); n.put(b.inputs['Roughness'], n.math('ADD', .30, n.math('ADD', n.math('MULTIPLY', gr, .45), n.math('MULTIPLY', h, .18)))); desk.bump(n, b, h, .0006)
-    j = joint(None, at_); j.rotation_euler = (R(-back), 0, R(turn)); o = surface(X[::-1], Y[::-1], D[::-1], m, np.repeat(L[::-1][..., None], 3, 2)); o.parent = j; e = box(w * .996, .010, w * 4 / 3 * .996, (0, .0042, w * 2 / 3), m, j); [ball(.0065, desk.metal('brass_corner', '#a97e3a', '#23170b', .33, 95.), j, (sx * (w / 2 - .0145), -.010, z), (1, .6, 1), seg=16) for sx in (-1, 1) for z in (.0145, w * 4 / 3 - .0145)]; return j
+        p = n.node('TexCoord', 3); deep, ground, _ = n.xyz(n.node('Attribute', 0, dict(attribute_name='col'))); f, h = n.noise(p, 14., 6, .65, .6), n.noise(p, 110., 5, .65); gr = n.math('MULTIPLY', n.step(.06, .62, n.math('ADD', n.math('ADD', deep, n.math('MULTIPLY', ground, .16)), n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .9))), n.step(.24, .62, h)); br = n.step(.085, -.03, n.math('ADD', deep, n.math('MULTIPLY', n.math('SUBTRACT', f, .5), .35)))
+        br = n.math('MULTIPLY', br, n.math('SUBTRACT', 1., n.math('MULTIPLY', ground, .72))); c = n.mix(br, '#3a1d12', '#b9764a'); c = n.mix(n.math('MULTIPLY', gr, .85), c, n.mix(h, '#2f5e52', '#7fae98')); c = n.mix(n.math('MULTIPLY', n.step(.45, .9, deep), .7), c, '#160e0a'); n.put(b.inputs['Base Color'], c); n.put(b.inputs['Metallic'], n.math('SUBTRACT', 1., n.math('MULTIPLY', gr, .9))); n.put(b.inputs['Roughness'], n.math('ADD', .30, n.math('ADD', n.math('MULTIPLY', gr, .45), n.math('MULTIPLY', h, .18)))); desk.bump(n, b, h, .0006)
+    j = joint(None, at_); j.rotation_euler = (R(-back), 0, R(turn)); o = surface(X[::-1], Y[::-1], D[::-1], m, np.stack([L[::-1], G_[::-1], 0 * L], 2)); o.parent = j; e = box(w * .996, .010, w * 4 / 3 * .996, (0, .0042, w * 2 / 3), m, j); [ball(.0065, desk.metal('brass_corner', '#a97e3a', '#23170b', .33, 95.), j, (sx * (w / 2 - .0145), -.010, z), (1, .6, 1), seg=16) for sx in (-1, 1) for z in (.0145, w * 4 / 3 - .0145)]; return j
 
 
 # ------------------------------------------------------------------ coins
@@ -403,20 +403,16 @@ def coin(m, r, seed, fl):
     elif fl == 1: q.leaf(50, 86, -math.pi / 2, 70, 26); [q.leaf(50, 80 - o * 16, -math.pi / 2 + e * .8, 26, 9, -e * .5) for o in range(3) for e in (-1, 1)]
     elif fl == 2: q.flower(50, 50, 15, 6); [q.flower(50 + 26 * math.cos(c), 50 + 26 * math.sin(c), 9, 6) for c in np.linspace(0, 2 * math.pi, 8)[:-1]]
     else: [q.line([(50 + 34 * math.cos(c), 50 + 34 * math.sin(c)), (50 + 34 * math.cos(c + 2.51), 50 + 34 * math.sin(c + 2.51))], 3) for c in np.linspace(0, 2 * math.pi, 8)[:-1]]; q.dot(50, 50, 6)
-    from scipy.ndimage import gaussian_filter as blur, map_coordinates as mc; H_ = blur(np.asarray(q.im, np.float32) / 255, 2.2); ox, oy = g.uniform(-7, 7), g.uniform(-7, 7); T = np.linspace(0, 1, 44)[:, None]; rr = r * (1 + .035 * np.sin(a * 2 + seed) + .022 * np.sin(a * 5 + seed * 2)); X, Y = T * np.cos(a), T * np.sin(a); hh = mc(H_, [(50 + oy + Y * 48) * 3, (50 + ox + X * 48) * 3], order=1, mode='constant'); hh = hh * (.55 + .45 * np.sin(X * 3 + seed) * np.cos(Y * 2.4)); Z = .0011 + .0012 * hh + .0004 * np.cos(X * 2 + seed)
+    from scipy.ndimage import gaussian_filter as blur, map_coordinates as mc; H_ = blur(np.asarray(q.im, np.float32) / 255, 1.5); ox, oy = g.uniform(-7, 7), g.uniform(-7, 7); T = np.linspace(0, 1, 44)[:, None]; rr = r * (1 + .035 * np.sin(a * 2 + seed) + .022 * np.sin(a * 5 + seed * 2)); X, Y = T * np.cos(a), T * np.sin(a); hh = mc(H_, [(50 + oy + Y * 48) * 3, (50 + ox + X * 48) * 3], order=1, mode='constant'); hh = hh * (.55 + .45 * np.sin(X * 3 + seed) * np.cos(Y * 2.4)); Z = .0011 + .0012 * hh + .0004 * np.cos(X * 2 + seed)
     ring_ = [(1.0, .0009), (1.02, .0004), (1.02, -.0006), (1.0, -.0010), (.0, -.0010)]; P = np.concatenate([np.stack([T * rr * np.cos(a), T * rr * np.sin(a), Z], -1)] + [np.stack([f_ * rr * np.cos(a), f_ * rr * np.sin(a), z + 0 * a], -1)[None] for f_, z in ring_]); j = joint(); skin(j, P[:, :-1], m); return j
 
 
-def coins(xy, d, n=64, seed=3, spread=.070):
-    """Money of several lands and ages, silver, gold and copper, some in a slid pile; the small bag they came from."""
-    import desk; g = random.Random(seed); M = [desk.metal('coin_silver', '#b9b6ac', '#2a2622', .30, 260.), desk.metal('coin_gold', '#dba844', '#5a3a14', .24, 260.), desk.metal('coin_copper', '#a8623a', '#2a170e', .36, 260.)]; cx, cy = xy; put_ = []; lay = []
-    for i in range(n):
-        r = g.choice((.0115, .0135, .0155, .0125)); q = abs(g.gauss(0, 1)) * spread * .55; a = g.uniform(0, 6.283); x, y = cx + q * math.cos(a) * 1.35, cy + q * math.sin(a) * .8; under = [l for l in lay if math.hypot(x - l[0], y - l[1]) < (r + l[2]) * .92]; z = max([l[3] for l in under], default=-.0024) + .0024; j = coin(M[g.choice((0, 0, 1, 1, 2))], r, i, g.randrange(4)); t = 0.
-        if under: l = max(under, key=lambda l: l[3]); dx, dy = x - l[0], y - l[1]; dd = math.hypot(dx, dy) + 1e-6; t = min(.35, .0024 / r * 1.0 + .06) * min(1., dd / r); ax = Vector((-dy / dd, dx / dd, 0)); z -= t * r * .45
-        j.rotation_mode = 'QUATERNION'; from mathutils import Quaternion as Q; j.rotation_quaternion = (Q(ax, t) if under else Q()) @ Q((0, 0, 1), g.uniform(0, 6.283)); j.location = (x, y, max(z, 0) + .0011); lay.append((x, y, r, max(z, 0)))
-
-
-    for x, y, z, t, sd in ((cx - .070, cy + .032, .0145, 74, 51), (cx + .098, cy + .020, .0130, 66, 52)): j = coin(M[sd % 2], .0150, sd, (sd + 1) % 3); j.rotation_euler = (R(t), 0, R(12 * (1 if sd % 2 else -1))); j.location = (x, y, z)      # two lean upright
+def coins(xy, d, seed=3):
+    """Money of several lands and ages, silver, gold and copper, in a slid pile: storycoins.json keeps how they lay after they had been dropped once (radius, place, turn)."""
+    import desk, json; g = random.Random(seed); M = [desk.metal('coin_silver', '#a5a196', '#1d1a17', .36, 260.), desk.metal('coin_gold', '#d2a040', '#4a2e10', .28, 260.), desk.metal('coin_copper', '#9c5a36', '#24140c', .40, 260.)]; cx, cy = xy
+    for i, (r, x, y, z, *q) in enumerate(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'storycoins.json')))):
+        if math.hypot(x, y) > .15: continue
+        j = coin(M[g.choice((0, 0, 1, 1, 2))], r, i, g.randrange(4)); from mathutils import Quaternion as Q; j.rotation_mode = 'QUATERNION'; j.rotation_quaternion = Q(q) @ Q((0, 0, 1), g.uniform(0, 6.283)); j.location = (cx + x, cy + y, z)
 
 
 # ------------------------------------------------------------------ wood, cloth, rail
