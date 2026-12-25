@@ -74,4 +74,4 @@ Trees, fields, animals.
 | Boats | 43, 58; 27, 53 | long canoes on both lakes |
 
 ## What may be fought over, and what not
-The lines, the batteries, the open field. The palace is not stormed: Kayamkulam offers terms. **Not targets:** the temples of Krishnapuram (beside the palace) and Oachira (about 9.13, 76.51), all churches at Kollam and by the lake, the houses. In truth the armies of the king burnt churches, temples and palaces here in May 1742 and plundered temples in 1746, by the Dutch papers; the game does not show it. The Dutch fort was never attacked by Travancore and is not a target.
+The lines, the batteries, the open field. The palace is not stormed: Kayamkulam offers terms. **Not targets:** the temples of Krishnapuram (beside the palace) and Oachira (9.136, 76.511), all churches at Kollam and by the lake, the houses. In truth the armies of the king burnt churches, temples and palaces here in May 1742 and plundered temples in 1746, by the Dutch papers; the game does not show it. The Dutch fort was never attacked by Travancore and is not a target.
