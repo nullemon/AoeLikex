@@ -279,6 +279,11 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'The young Sultan of Malwa, a lover of music. When his army is beaten, he rides away.',
   },
+  ledelephant: {
+    name: 'War Elephant', art: 'elephant', hp: 360, atk: 20, armor: 2, range: 0.8, cooldown: 2.2, speed: 1.8, los: 6, pop: 3, flees: 0.2,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2.5 },
+    desc: 'Hard to stop. When it is badly hurt, its driver leads it away from the field.',
+  },
   gondarcher: {
     name: 'Gond Archer', art: 'archer', hp: 46, atk: 7, range: 6.5, cooldown: 1.8, speed: 2.7, los: 9, pop: 1,
     cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.3 },

@@ -22,6 +22,24 @@ A won game lasts about 6 minutes. These are games of a practice player, no perso
 
 **Not happy with:** on Easy the Rani can stay away from the pass and still win. At the third attack about 110 men stand in the pass; on a phone the ones at the back are close together. The small villages have only 3 to 8 houses because the forest is close.
 
+### Rani Durgavati, 2: Narrai
+
+**Idea:** you are the bait. The riders follow into the gorge only while they see the Rani. Lead them slowly to the end of the village, and there your hidden men come from four sides. Then take back the mouth and hold it until evening.
+
+| How it was played | Easy | Standard | Hard |
+|---|---|---|---|
+| Good way: lead them slowly, then the sign | 4 of 4 won | 5 of 6 | 4 of 6 |
+| Riding back at once, so that most stay outside | **3 of 3** | 0 of 3 | not played |
+| Everybody to the mouth at once | 0 of 3 | 0 of 3 | not played |
+| The Rani stands still before the riders | 0 of 3 | 0 of 3 | not played |
+| Doing nothing | 0 of 3 | 0 of 3 | not played |
+
+A won game lasts a little over 4 minutes. Easy was played before the last rush was made smaller.
+
+**Invented:** that the Rani herself leads the riders in (Abul Fazl only says that she let them come), the men on foot who are sent to hold the mouth, the two attacks before evening, all numbers. The cannon and the mouth are from the source.
+
+**Not happy with:** on Easy hurrying back also wins. The village houses hide some of the fight. The cannon stop for the night when the mouth is yours; the source only says that they came the next morning.
+
 ## Fifth list of small jobs (25 December 2026)
 - Skandagupta and Yashodharman: menu lines in both languages, fifteen names, three and four figures. Not sure how to say: Bhitari, Risthal, Sondani, Mihirakula.
 - `plainer.md`, part 1: 205 plainer texts for the battles in the game, old and new side by side. The old texts were compared with the files by a program. None of it was tried in the game.
