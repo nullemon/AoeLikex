@@ -293,7 +293,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:3
-for w in ranamalla rustamzaman shaistakhan; do python3 tools/blender/busts.py render-out/busts8 $w || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes malharrao:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:5
