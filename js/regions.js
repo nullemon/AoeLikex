@@ -63,6 +63,19 @@ export const taleOf = (key, age) => { const [head, text, you, foe] = REGIONS[key
 export const NAMES = Object.keys(REGIONS);
 export const regionOf = (seed) => NAMES[(Math.imul(seed | 0, 2654435761) >>> 8) % NAMES.length];
 
+// The real river nearest to a place, and on which side of it the river runs (north is up); null when there is none or the player knows that bank already.
+export function riverFrom(map, s, explored) {
+  let best = null, bd = 1e9;
+  for (const r of map.land.rivers || []) if (!r.dry) for (let q = 1; q < r.line.length; q++) for (let t = 0; t <= 1; t += 0.05) {
+    const x = r.line[q - 1][0] + (r.line[q][0] - r.line[q - 1][0]) * t, y = r.line[q - 1][1] + (r.line[q][1] - r.line[q - 1][1]) * t, d = Math.hypot(x - s.x, y - s.y);
+    if (d < bd && map.inside(Math.floor(x), Math.floor(y))) { bd = d; best = { name: r.name, x, y }; }
+  }
+  if (!best || explored[map.idx(Math.floor(best.x), Math.floor(best.y))]) return null;
+  const east = (best.x - best.y) - (s.x - s.y), south = (best.x + best.y) - (s.x + s.y);
+  best.side = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][(Math.round(Math.atan2(south, east) / (Math.PI / 4)) + 8) % 8];
+  return best;
+}
+
 const VERSION = 4, stamps = {};
 const stampOf = (key) => { if (!stamps[key]) { let h = VERSION; for (const c of JSON.stringify(GROUND[key])) h = (h * 31 + c.charCodeAt(0)) >>> 0; stamps[key] = h || 1; } return stamps[key]; };
 const hash = (i, j) => { let h = Math.imul(i * 374761393 + j * 668265263, 1274126177); h ^= h >>> 15; return ((Math.imul(h, 1103515245) ^ (h >>> 13)) >>> 0) / 4294967296; };

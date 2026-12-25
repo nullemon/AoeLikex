@@ -18,6 +18,8 @@ const WOODS = {
   aravalli: [PALASH2, NEEM, DATE, NEEM, PALASH, PALASH2, NEEM, BANYAN2, DATE], // thorn country; acacia and khejri have no picture
   coast: [PALMYRA, COCONUT, DATE, MANGO, BANYAN, PALMYRA, COCONUT, BAMBOO, NEEM], // Odisha
   plains: [NEEM, PEEPAL, DATE, NEEM, BANYAN, NEEM, DATE], // the Punjab; shisham and acacia have no picture
+  sahyadri: [SAL, SAL2, BAMBOO, SAL, MANGO, SAL2, BAMBOO2, SAL, BANYAN2], // the wet hills of the west: sal stands in for teak, which has no picture
+  deccan: [NEEM, MANGO, PALASH2, NEEM, BANYAN, DATE, PEEPAL, NEEM], // the dry plain behind them
   river: [DATE, BANYAN, COCONUT, BAMBOO, DATE, NEEM, COCONUT, ASHOKA],
 };
 
@@ -45,8 +47,8 @@ export function flora(map) {
     // sal stands in the heart of a wood; bamboo closes in at its edge
     const set = map.land.woods || (water ? 'river' : g < 0.40 ? 'sal' : g < 0.58 ? 'mixed' : g < 0.76 ? 'dry' : 'grove');
     const list = WOODS[set] || WOODS.mixed; let t = list[Math.floor(rnd() * list.length)];
-    if (near <= 5 && c > (map.land.woods ? 0.80 : 0.60) && !['dry', 'hills', 'plains', 'aravalli'].includes(set)) t = rnd() < 0.5 ? BAMBOO : BAMBOO2;
-    else if ((t === PALASH || t === PALASH2) && (near >= 7 || rnd() < 0.5)) t = ['aravalli', 'ganga', 'south', 'plains'].includes(set) ? NEEM : SAL; // a flame here and there; deep in the wood it would hardly be seen
+    if (near <= 5 && c > (map.land.woods ? 0.80 : 0.60) && !['dry', 'hills', 'plains', 'aravalli', 'deccan'].includes(set)) t = rnd() < 0.5 ? BAMBOO : BAMBOO2;
+    else if ((t === PALASH || t === PALASH2) && (near >= 7 || rnd() < 0.5)) t = ['aravalli', 'ganga', 'south', 'plains', 'deccan', 'sahyadri'].includes(set) ? NEEM : SAL; // a flame here and there; deep in the wood it would hardly be seen
     if (t === COCONUT && map.land.inland) t = PALMYRA; // none so far from the sea
     tree[k] = t;
   }
@@ -100,7 +102,7 @@ export function flora(map) {
   for (const [name, x, y] of map.land.sights || []) put(name, x + map.off, y + map.off, name === 'pond' ? 2 : 0, STILL.has(name)); // what a battle has set out by hand
   if (!map.land.real) place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
   place('peafan', 4, 1, 8, 45, 9, false, shade);
-  place('well', 4, 1, 8, 40, 12, true, edge);
+  place('well', map.land.wells ?? 4, 1, 8, 40, 12, true, edge); // a battle about thirst has none but its own
   if (!map.land.real) place('herostone', 3, 0, 14, 99, 12, true);
   place('cart', 3, 1, 8, 40, 9, true, edge);
   for (const m of marks.filter((o) => o.name === 'cart')) if (open(m.x + 1, m.y + 2, 0)) put('cow2', m.x + 0.6, m.y + 2.1, 0); // the ox rests by his cart

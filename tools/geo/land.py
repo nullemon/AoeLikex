@@ -150,6 +150,10 @@ class Land:
             i, j = int(math.floor(x + SHIFT)), int(math.floor(y + SHIFT)); inside = 0 <= i < self.N and 0 <= j < self.N and self.ins[j, i]
             print(f'  {k}: tile {x:.1f}, {y:.1f}' + ('' if inside else ' (outside the land)') + (' on steep ground' if inside and steep[j, i] else ' in the water' if inside and water[j, i] else ''))
 
+    def fort(self, plan): # the outline and the gates of a fort in whole tiles, for the mission that builds it
+        t = lambda p: [int(math.floor(c)) for c in self.tile(p)]
+        return {'wall': [t(p) for p in plan['wall']], 'gates': {k: {'at': t(g['at']), 'side': g['side']} for k, g in plan.get('gates', {}).items()}}
+
     def write(self):
         R = self.R; r1 = lambda pts: [[round(float(x), 1), round(float(y), 1)] for x, y in pts]; Z = self.Z; lo, hi = float(Z[self.kept].min()), float(Z[self.kept].max()); step = (hi - lo) / 8463 or 1
         code = [chr(c) for c in range(35, 127) if c != 92 and c != 96 and c != 39] # 89 signs that need no care in a text
@@ -158,7 +162,7 @@ class Land:
         data = {'name': R['name'], 'title': R.get('title', R['name']), 'W': self.W, 'H': self.H, 'centre': R['centre'], 'north': R.get('north', 0), 'stretch': R.get('stretch', [1, 1]), 'metres': round(self.per, 1),
                 'across': {'km': [round(float(v), 3) for v in self.right.km], 'at': [round(float(v), 2) for v in self.right.at], 'metres': self.right.metres()}, 'down': {'km': [round(float(v), 3) for v in self.down.km], 'at': [round(float(v), 2) for v in self.down.at], 'metres': self.down.metres()},
                 'marks': {k: [round(float(c), 1) for c in v] for k, v in self.marks.items()}, 'roads': [{'name': r['name'], 'line': r1(r['line'])} for r in self.roads], 'rivers': [{**r, 'line': r1(r['line'])} for r in self.rivers],
-                'plots': self.plots, **{k: R[k] for k in ('woods', 'trees', 'soil') if k in R}, 'low': round(lo, 1), 'step': round(steps, 5)}
+                'plots': self.plots, **{k: R[k] for k in ('woods', 'trees', 'soil', 'crag') if k in R}, **({'plan': self.fort(R['plan'])} if 'plan' in R else {}), 'low': round(lo, 1), 'step': round(steps, 5)}
         stamp = 0
         for ch in json.dumps(data) + ''.join(rows): stamp = (stamp * 31 + ord(ch)) & 0xffffffff
         data['stamp'] = stamp
@@ -169,7 +173,7 @@ import {{ real }} from '../lands.js';
 export default real({{
 """
         for k, v in data.items(): text += f'  {k}: {json.dumps(v, ensure_ascii=False)},\n'
-        text += "  ground: '" + '|'.join(rows) + "',\n  high: '" + high + "',\n});\n"
+        text += "  ground: '" + '|'.join(rows) + "',\n  high: '" + high + "',\n})" + (f".with({{ starts: {json.dumps([[round(c, 1) for c in self.tile(p)] for p in R['starts']])} }})" if 'starts' in R else '') + ";\n"
         path = f"{ROOT}/js/lands/{R['name']}.js"
         with open(path + '.new', 'w') as f: f.write(text)
         os.replace(path + '.new', path); return path

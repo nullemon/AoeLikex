@@ -1,0 +1,33 @@
+# Kolhapur, 28 December 1659
+
+Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/kolhapur.json`. Sketch plan with north, scale and tile numbers: [kolhapur.jpg](kolhapur.jpg) (left: the measured ground; right: the land of the game).
+
+North is up on the screen. One tile is about 91 m.
+
+## Sources
+- [Shivaji](https://en.wikipedia.org/wiki/Shivaji) and a [summary by Vajiram](https://vajiramandravi.com/current-affairs/battle-of-kolhapur/) (weak): open country near Kolhapur, Rustam Zaman coming from Miraj towards Panhala, blows against the wings, the centre in flight by the afternoon.
+- We could not open Sarkar's *Shivaji and His Times*, the gazetteers, OpenStreetMap's search or Sahapedia from here (the network of this workplace does not allow them, or they did not answer). 
+
+## Coordinates and tiles
+| Mark | Lat, lon of the tile | Tile | How we know |
+|---|---|---|---|
+| Field | 16.7430, 74.2106 | 34, 38 | guessed |
+| West | 16.7430, 74.1985 | 24, 48 | guessed |
+| East | 16.7430, 74.2214 | 43, 29 | guessed |
+| Panhala | 16.7800, 74.1800 | -23, 31 | direction, just outside |
+| Kolhapur | 16.7053, 74.2430 | 94, 44 | the old town, from memory of the map |
+
+## Real
+The plain between the foot of Panhala's hills and the bend of the Panchganga, the river itself, the low hills in the north-west, the town of Kolhapur in the south beyond the river. That one army comes from the east and the other from the side of Panhala, which Shivaji had taken a month before.
+
+## Squeezed
+Nothing.
+
+## Guessed
+No source we could read names the field. We chose the flat land on the way from Miraj to Panhala. The fords, the villages and all roads are guessed. The river bed follows the lowest ground of today.
+
+## Left out
+The city of today, Rankala lake, roads and dams. The great temple of the town is not drawn.
+
+## Free
+Trees, fields, wells.

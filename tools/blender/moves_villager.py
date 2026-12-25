@@ -7,6 +7,7 @@ pauses with the axe behind his shoulder and strikes fast, and pictures shown twi
     python tools/blender/moves_villager.py <outdir> heads:villager     where the load sits on his head, written to the manifest
 """
 import json
+from PIL import Image
 from core import *
 import people
 from people import NOCK, P, SETS, TIMES, TWIN, STAND, NW, ND, NR, DIE, SHIN, SCALE, lin, C, dyed, on, weave, MAD, CRM, TUR, walk, at
@@ -325,6 +326,27 @@ if __name__ == '__main__':
         for d in range(8):
             n = '%s_%d.npz' % (who, d); z = dict(np.load(os.path.join(OUT, n))); z.update(np.load(os.path.join(new, n))); lack = [f for f in range(len(people.frames_of(who))) if str(f) not in z and f not in TWIN[who]]; assert not lack, (n, 'has no pictures', lack); np.savez(os.path.join(full, n), **z)
         pixel_art.OUT = full; pixel_art.assemble(who); manifest(lambda m: m['units'][who].__setitem__('heads', old)); shutil.rmtree(full)
+    if what == 'join':      # join:<who>  the pictures in <outdir> that stand behind those of the present sheet are laid under it, in its own colours; what is there stays as it is, pixel for pixel
+        import pixel_art as pa; who = WHAT.split(':')[1]; m = json.load(open(os.path.join(pa.SPR, 'manifest.json')))['units'][who]; fr = people.frames_of(who); n = len(m['frames']) // 8; assert n < len(fr) and not m.get('files'), 'nothing to join'
+        old = Image.open(os.path.join(pa.SPR, m['file'])).convert('RGBA'); c = np.unique(np.array(old).reshape(-1, 4), axis=0); c = c[c[:, 3] == 255][:, :3].astype(np.float32); pal = c[~pa.team_of(c[None])[0]]; raw, cut = {}, {}
+        for d in range(8):
+            z = np.load(os.path.join(OUT, '%s_%d.npz' % (who, d)))
+            for f in range(n, len(fr)):
+                if f in TWIN[who]: continue
+                v = z[str(f)].copy(); v[..., 4] *= fr[f][0] != 'bundle'; raw[d, f] = pa.settle(pa.unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], False, .5, False)      # the load has no shadow of its own
+        leaf = np.concatenate([pal, pa.palette_of([v[:2] for (d, f), v in raw.items() if fr[f][0] == 'bundle'], 12)])
+        x, y, row, W = 0, old.height + 1, 0, old.width; ax, ay = round(pa.SAX * pa.SIZE), round(pa.SAY * pa.SIZE); pos = {}
+        for (d, f), v in raw.items():
+            im = pa.sprite(*v, leaf if fr[f][0] == 'bundle' else pal); b = im.getchannel('A').getbbox(); assert b[0] > 0 and b[1] > 0 and b[2] < im.width and b[3] < im.height, ('cut off', d, f); cut[d, f] = (im.crop(b), ax - b[0], ay - b[1])
+        for q in sorted(cut, key=lambda q: -cut[q][0].height):
+            w, h = cut[q][0].size
+            if x + w > W: x, y, row = 0, y + row + 1, 0
+            pos[q] = (x, y); x += w + 1; row = max(row, h)
+        new = Image.new('RGBA', (W, y + row)); assert new.height <= 4096; new.paste(old, (0, 0)); [new.paste(cut[q][0], p) for q, p in pos.items()]
+        cells = [q for d in range(8) for q in m['frames'][d * n:d * n + n] + [[*pos[d, g], *cut[d, g][0].size, *cut[d, g][1:]] for f in range(n, len(fr)) for g in [TWIN[who].get(f, f)]]]; anims, n0 = {}, 0
+        for k, c_, _, _ in SETS[who]: anims[k] = [n0, c_]; n0 += c_
+        assert all(anims[k] == v for k, v in m['anims'].items()); pa.save_png(new, os.path.join(pa.SPR, m['file'])); assert (np.array(Image.open(os.path.join(pa.SPR, m['file'])).convert('RGBA'))[:old.height] == np.array(old)).all()
+        manifest(lambda q: q['units'][who].update(frames=cells, anims=anims)); print(who, new.size, 'colours', len(leaf), {k: v for k, v in anims.items() if v[0] >= n})
     if what == 'check':
         J = people.soldier('villager')
         for f, (anim, i, n, item, keys) in enumerate(people.frames_of('villager')):
