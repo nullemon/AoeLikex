@@ -37,3 +37,8 @@ kila
 /home/user/AoeLikex/tools/blender/credits.py:191: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
   w_ = bpy.data.worlds.new('dark'); s.world = w_; w_.use_nodes = True; q = next(q for q in w_.node_tree.nodes if q.type == 'BACKGROUND'); q.inputs[0].default_value = lin4('#6d7c9c'); q.inputs[1].default_value = .30 * power
 Terminated
+exit 1  mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:0:test
+  File "/home/user/AoeLikex/tools/blender/heroes.py", line 302, in <lambda>
+    _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
+                                                                                                                                                      ~~~~~^^^^^^
+KeyError: 'spearman'
