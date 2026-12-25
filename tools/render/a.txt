@@ -150,6 +150,12 @@ python3 tools/blender/pixel_art.py render-out/r rajput:7
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:1
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:4
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:7
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:1
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:0
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:3
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:4
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:6
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:2
 mkdir -p render-out/story2/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story2 box right
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust60 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 60-69
 mkdir -p render-out/introfilm13 && CAST=/tmp/introhog66 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 66-71

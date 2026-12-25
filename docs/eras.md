@@ -15,7 +15,7 @@ Every age needs the same working buildings, so the game plays the same way. What
 | Houses | Mud and bamboo huts | Two-storey timber and brick town houses | Tiled houses around a courtyard | Flat-roofed houses with arches and lattice windows | Teak-fronted town houses |
 | Defence | Bamboo watchtower | Timber palisade and towers, moat | Stone gate and rampart | Bastioned wall with battlements | Low thick bastions for cannon |
 | Army buildings | Barracks, archery yard, stable, elephant stockade | The same, larger, with a chariot and siege yard | Training hall, horse lines, elephant stables | Cannon foundry, cavalry serai, elephant stables | Musket drill yard, gun park, rocket works (Mysore) |
-| Wonder | none | Great stupa | Great temple tower | Domed tomb garden | none yet decided |
+| Wonder | none | Great stupa | Great temple tower | Garden palace | none yet decided |
 
 Two rules carry over: temples, stupas and mosques are shown as buildings, but no religious figure is drawn; and no sacred building can be attacked for a reward.
 
