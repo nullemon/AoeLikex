@@ -478,3 +478,4 @@ mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magad
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagarjuna:4
