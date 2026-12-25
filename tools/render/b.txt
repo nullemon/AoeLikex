@@ -451,17 +451,21 @@ CAST=/tmp/gate25g_15 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dra
 for w in alha kelhana kirtipala dharavarsha; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
 for w in ajja makhan farmuli maruf; do python3 tools/blender/busts.py render-out/busts7 $w || exit 1; done
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees shisham_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palash_3
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 76-79
 CAST=/tmp/gate25g_21 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 126-131
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 16-19
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 40-43
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 12-15
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 18-23
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 54-59
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 90-95
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm35 126-131
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 36-39
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 60-63
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 84-87
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 64-67
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 88-91
-mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palash_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees babul_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees datepalm_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees areca_2
