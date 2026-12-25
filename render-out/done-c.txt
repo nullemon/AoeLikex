@@ -408,3 +408,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms deo
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms climber_1
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms datepalm_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bananas_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms coconut_2
