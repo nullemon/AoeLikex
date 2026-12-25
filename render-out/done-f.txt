@@ -98,3 +98,4 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 barr
 CAST=/tmp/gatecast_p60 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introgate_test2 60
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 tower
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house_a4
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 barracks_a4
