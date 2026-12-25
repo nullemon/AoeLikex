@@ -46,6 +46,25 @@ It lasts about four to four and a half minutes. Other tests are well.
 
 **Not happy with:** the ring stands much closer to the camp than it would have in life, so that a player can see it. Maharaja Chhatrasal, Muhammad Khan Bangash and Qaim Khan wear borrowed figures.
 
+### Peshwa Bajirao 3: Before Delhi
+
+**The idea:** the force of the city is strong beside its cannon and weak far away from them. Show your banner before the wall, let them come out, fall back, and press "Give the sign to turn" when they are far from their guns. Then ride south before the armies are there. The second force is wiser: it follows only if you stay close.
+
+| Way of playing | Easy | Standard | Hard |
+|---|---|---|---|
+| Fall back, give the sign, ride away (good) | 5 of 5 | 5 of 5 | 3 of 5 |
+| Fight beside their cannon | 0 of 3 | 0 of 3 | not played |
+| Give the sign at once | 0 of 3 | 0 of 3 | not played |
+| Stand still and fight without the sign | 0 of 3 | 0 of 3 | not played |
+| Follow them to the gate | 0 of 3 | 0 of 3 | not played |
+| Stay before Delhi; do nothing | 0 of 3 each | 0 of 3 each | not played |
+
+It lasts three and a half to four minutes, a little short on Easy. No man can enter the city: whoever comes to the gate loses the battle. Other tests are well.
+
+**Invented:** the three places where the banner is shown, two forces instead of one, the button, and that riders of the Wazir stand on the road at Badshahpur just then. The robbery at the festival is only told, not played, as you wished.
+
+**Not happy with:** the great mosque, the observatory of Jai Singh and the garden of Talkatora have no picture, so they are missing. The inside of Delhi is a plain town of our Mughal houses.
+
 ## Sixth list: whole legends (25 December 2026)
 
 **Respect in every name:** every text in docs/writing now gives people their title ("Rani Durgavati", "Peshwa Bajirao", "Maharaja Chhatrasal"). Some stories are 1 to 7 words longer than our own limit because of it.

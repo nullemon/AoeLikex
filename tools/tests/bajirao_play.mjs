@@ -1,8 +1,9 @@
 // The practice player for the campaign of Peshwa Bajirao. Used by pulakeshin.mjs and durgavati_screens.cjs like durgavati_play.mjs.
 // palkhed: ring (rides before the Nizam, then a troop at each water place), straight (the same, but the shortest way), storm (attacks the camp), river (everybody at one ford), idle.
 // jaitpur: choose (six men to each road, the rest frees the fort and then meets the son), heap (all together from place to place), ringonly (all to the roads, none to the fort), blind (nobody turns against the son), camp (storms the camp), idle.
+// delhi: turn (banner, fall back, sign, away), guns (attacks them beside their cannon), early (gives the sign at once), stand (fights at Malcha without the sign), greedy (after them to the gate), stay (never leaves), idle.
 import * as file from '../../js/missions/bajirao.js';
-export const GOOD = { palkhed: ['ring'], jaitpur: ['choose'] }, BAD = { palkhed: ['storm', 'river', 'idle'], jaitpur: ['heap', 'ringonly', 'blind', 'camp', 'idle'] };
+export const GOOD = { palkhed: ['ring'], jaitpur: ['choose'], delhi: ['turn'] }, BAD = { palkhed: ['storm', 'river', 'idle'], jaitpur: ['heap', 'ringonly', 'blind', 'camp', 'idle'], delhi: ['guns', 'early', 'stand', 'greedy', 'stay', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3) g.cmdMove([u], to.x, to.y, false); };
@@ -37,5 +38,21 @@ export const PLAY = {
     const main = riders.filter((u) => u.q === 4), danger = post.findIndex((p) => foes.filter((u) => far(u, p) < 12).length > 3), son = foes.filter((u) => u.son && far(u, at(45, 9)) < 34);
     let to = T.free ? (son.length && mode !== 'blind' ? at(42, 24) : danger >= 0 ? post[danger] : T.son === 2 ? at(30, 60) : mode === 'blind' ? at(48, 60) : at(42, 26)) : gate; if (mode === 'ringonly') return march(g, [P], post[2], 3);
     round(main, to); march(g, foot, mode === 'blind' ? gate : son.length || T.son !== 2 ? at(42, 27) : post[1], 4); if (P.hp < P.maxHp * 0.6) flee(g, P, at(53, 49)); else flee(g, P, to === gate ? at(48, 62) : to === post[0] ? at(22, 27) : to === post[3] ? at(30, 80) : to === post[2] ? at(52, 72) : at(49, 32));
+  },
+  delhi(g, mode, me) {
+    const T = g.task, P = me.find((u) => u.type === 'bajirao'), O = file.SHOW[0].x - 29, at = (x, y) => ({ x: x + O, y: y + O }), foes = men(g, 1), force = foes.filter((u) => u.city); if (mode === 'idle' || !P) return;
+    const main = me.filter((u) => u.id % 1 === 0 && (u.home ??= far(u, file.WINGS[0]) < 9 ? 1 : far(u, file.WINGS[1]) < 9 ? 2 : 0) === 0 && u !== P), wings = me.filter((u) => u.home), ride = (to) => { flee(g, P, to); for (const u of main) flee(g, u, { x: to.x + 2 + (u.id % 4), y: to.y + 2 + (u.id % 3) }); };
+    if (T.phase === 'show') { const k = [2, 1, 0].find((k) => !T.shown[k]); if (k === undefined) return; const by = P.x < at(24, 0).x && k !== 2 && P.y > at(0, 70).y ? at(35, 88) : k === 2 && P.x > at(34, 0).x ? at(35, 88) : null; const far_ = by && far(P, by) > 5 ? by : file.SHOW[k]; if (by && far(P, by) <= 5) P.bent = 1; ride(P.bent && k !== 2 ? file.SHOW[k] : P.x < at(34, 0).x && k === 2 ? file.SHOW[k] : far_); return; }
+    if (T.phase === 'rest') { march(g, me.filter((u) => u !== P), at(50, 86), 6); flee(g, P, at(50, 90)); return; }
+    if (T.phase === 'come') { if (mode === 'guns') { march(g, me, at(26, 69), 3); return; } if (T.wave === 2) for (const u of wings) flee(g, u, at(64 + (u.id % 5), 88 + (u.id % 4))); ride(T.wave === 2 ? at(38, 76) : at(40, 76)); return; }
+    if (T.phase === 'chase') {
+      if (mode === 'guns') { march(g, me, at(26, 69), 3); return; } if (mode === 'stand') { march(g, me, at(46, 84), 4); return; }
+      if (mode === 'early') file.delhi.act(g, 'sign'); if (T.ripe && force.filter((u) => far(u, at(28, 76)) > 18).length > force.length * 0.7) { file.delhi.act(g, 'sign'); return; }
+      const lead = force.reduce((b, u) => (!b || far(u, P) < far(b, P) ? u : b), null), d = lead ? far(lead, P) : 99; if (T.wave === 2) for (const u of wings) flee(g, u, at(64 + (u.id % 5), 88 + (u.id % 4))); const to = at(60, 96), w = far(lead, to), q = Math.min(1, 11 / w), aim = { x: lead.x + (to.x - lead.x) * q, y: lead.y + (to.y - lead.y) * q }; if (d < 8 || d > 12.5) ride(aim); return;
+    }
+    if (T.phase === 'turn') { const c = force.length ? { x: force.reduce((s, u) => s + u.x, 0) / force.length, y: force.reduce((s, u) => s + u.y, 0) / force.length } : at(50, 86); march(g, me.filter((u) => u !== P), c, 2); { const e = at(72, 100), w = far(c, e); flee(g, P, { x: c.x + (e.x - c.x) * Math.min(1, 13 / w), y: c.y + (e.y - c.y) * Math.min(1, 13 / w) }); } return; }
+    if (mode === 'greedy') { march(g, me, at(10, 58), 2); return; } if (mode === 'stay') { march(g, me, at(48, 85), 5); return; }
+    const bar = foes.filter((u) => u.army === 3); if (bar.length > 5 && mode === 'turn') { march(g, me.filter((u) => u !== P), at(74, 95), 3); flee(g, P, at(60, 90)); return; }
+    const out = at(88, 105); for (const u of me) flee(g, u, { x: out.x + (u === P ? 0 : (u.id % 5) - 2), y: out.y + (u === P ? 0 : (u.id % 3) - 1) });
   },
 };
