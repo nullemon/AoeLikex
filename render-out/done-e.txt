@@ -169,3 +169,4 @@ mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodih
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes malharrao:7
