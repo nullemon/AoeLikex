@@ -22,3 +22,4 @@ mkdir -p render-out/shivaji && python3 tools/blender/maratha.py render-out/shiva
 mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:1
 mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:2
 mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:4
+mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:0
