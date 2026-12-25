@@ -97,7 +97,7 @@ TWIN['savar'], TIMES['savar'] = {k: v for k, v in TWIN['ghuridlancer'].items() i
 
 
 # ------------------------------------------------------------------ the gun and its crew. A picture: where the gun is, what it does, and for each man (x, y, which way he looks, his pose, what he holds)
-OX = dict(size=.81, stride=.827, x=.62, y=.335, hitch=(.36, 0, .47)); HEAP = (.02, .98, 0)
+OX = dict(size=.90, stride=.67, x=.62, y=.335, hitch=(.36, 0, .47)); HEAP = (.02, .98, 0)
 STEP = .57      # men beside a slow team take short steps
 _c = dict(foot=1, gL=(.06, .085, 0), gR=(-.05, -.085, 0), tL=22, tR=22, dz=.006, vR=(-.4, -1, -.5), vL=(-.4, 1, -.5))
 def C_(**k): return P(**{**_c, **k})

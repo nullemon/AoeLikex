@@ -151,6 +151,9 @@ python3 tools/blender/pixel_art.py render-out/r warelephant:7
 python3 tools/blender/pixel_art.py render-out/r rajput:2
 python3 tools/blender/pixel_art.py render-out/r rajput:5
 python3 tools/blender/pixel_art.py render-out/r chariot:0
+mkdir -p render-out/r && python3 tools/blender/pixel_art.py render-out/r cannon:1
+mkdir -p render-out/r && python3 tools/blender/pixel_art.py render-out/r cannon:4
+mkdir -p render-out/r && python3 tools/blender/pixel_art.py render-out/r cannon:7
 python3 tools/blender/pixel_art.py render-out/r chariot:3
 python3 tools/blender/pixel_art.py render-out/r chariot:6
 python3 tools/blender/pixel_art.py render-out/r alexander:1
