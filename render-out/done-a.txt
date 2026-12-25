@@ -399,3 +399,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw r
 mkdir -p render-out/trees && LOOK=2 python3 tools/blender/stages.py render-out/trees palmyra_3
 CAST=/tmp/gate25g_14 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 84-89
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm31 horses 56-59
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 96-99
