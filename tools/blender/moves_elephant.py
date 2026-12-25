@@ -21,6 +21,7 @@ SCORE = {
         idle=[0, 1, 2, 3, 2, 1], walk=list(range(8)), attack=['g0', 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 'g0', 'g0'],
         guard=[0, 1, 2, 1], attack2=['g0', 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 'g0', 'g0'], hurt=[0, 0, 1], die=list(range(8)), rot=list(range(5))),
 }
+SCORE['naiki'] = {k: v for k, v in SCORE['warelephant'].items() if k not in ('die', 'rot')}      # she is led away, never struck down
 PICTURES = {}
 for _k, _s in SCORE.items():
     SETS[_k] = [(a, len(q), '', None) for a, q in _s.items()]; TIMES[_k] = dict(BLOW); seen, _p, _f = {}, [], 0; TWIN[_k] = {}
@@ -194,7 +195,7 @@ def pose(M, f_anim, i, n, d):
     for o in M.lines: bpy.data.objects.remove(o)
     M.lines = []; F = Matrix.Rotation(R(-45 * d), 4, 'Z'); rot = k if anim == 'rot' else -1; dead = anim in ('die', 'rot'); step_ = 7 if anim == 'rot' else k; tilt = 0
     if kind == 'elephant':
-        b = M.beasts[0][0]; tower = who == 'warelephant'; b.root.matrix_basis = F @ Matrix.Scale(b.scale, 4)
+        b = M.beasts[0][0]; tower = who in ('warelephant', 'naiki'); b.root.matrix_basis = F @ Matrix.Scale(b.scale, 4)
         p = fall(step_) if dead else idle(k) if anim == 'idle' else elephant.walk(k / 8) if anim == 'walk' else guard(k) if anim == 'guard' else hurt(k) if anim == 'hurt' else brace(k, anim == 'attack2') if tower else gore(k) if anim == 'attack' else stamp(k)
         b.show(rot); tilt = p.get('pitch', 0) * .8
         for _ in range(9):      # the trunk curls out of the way of the ground
@@ -206,6 +207,7 @@ def pose(M, f_anim, i, n, d):
     bpy.context.view_layer.update()
     for q, (J, item, at_, land) in enumerate(M.riders):
         base = M.cbody if M.car else M.beasts[0][0].tr; off = Vector(at_) - (Vector((-.80, 0, .47)) if M.car else Vector()); seat = base.matrix_world.copy() @ Matrix.Translation(off); arch = item == 'bow'
+        if item in ('queen', 'boy'): apply(J, royal(anim, k, item == 'queen', tilt), d, anim, k, '', seat=seat @ Matrix.Scale(1 if item == 'queen' else .66, 4)); continue
         if not arch and item != 'spear' and not M.car: ankusha(J); item = 'ankus'
         sit = {} if M.car or arch else NECK if item == 'ankus' else WIDE
         if dead:
@@ -216,9 +218,10 @@ def pose(M, f_anim, i, n, d):
                 apply(J, at(DIE, .30 + .70 * u), d, anim if rot >= 0 else 'die', k if rot >= 0 else step_, item, at=(s.x + (land[0] - s.x) * v, s.y + (land[1] - s.y) * v, z))
             continue
         if arch:
-            first = q == 1; w, turn = archer(anim, k, first if not M.car else anim != 'attack2', tilt, up=0 if not M.car else 3); lean = 0
+            first = q == 1 and not (who == 'naiki' and anim == 'attack2'); w, turn = archer(anim, k, first if not M.car else anim != 'attack2', tilt, up=0 if not M.car else 3); lean = 0
             if M.car and anim == 'attack2': e = (0, .5, 1, 1, .7, .4, .15)[k]; w['sr'] += 13 * e; w['oL'] = (w['oL'][0], w['oL'][1] - .03 * e, w['oL'][2]); turn = -20 * e      # leans out over the rail and shoots past the horses' flank
             elif M.car: turn = 0
+            elif who == 'naiki': turn += 30 if anim in ('attack', 'attack2') else 0      # past the queen, not over her shoulder
             seat = seat @ Matrix.Rotation(R(turn), 4, 'Z')
         elif item == 'spear': w = spearman(anim, k, tilt)
         elif M.car: w = reins(anim, k, tilt)
@@ -235,6 +238,13 @@ def pose(M, f_anim, i, n, d):
     bpy.context.view_layer.update(); big = {'chariot': 1.7, 'elephant': 1.95}[kind]; r = POOL.get((anim, k), 0) * big; pl = M.pool
     c = F @ Vector((.05 if not M.car else .45, -.25 if kind != 'elephant' else -.38, 0)); pl.location = (c.x, c.y, .004); pl.rotation_euler = (0, 0, R(-45 * d)); pl.scale = (max(r, .01),) * 3
     for o in [pl, *pl.children]: o.hide_render = not r
+
+
+def royal(anim, k, queen, tilt):
+    """The queen stands behind her son, one hand on his shoulder, and points her men the way; the boy holds on to the rail."""
+    b = math.sin(4 * math.pi * k / 8) if anim == 'walk' else 0; s = -1 + 2 * k / 5 if anim == 'idle' else 0; q = (0, .4, .9, 1, 1, .6, .2)[k] if anim in ('attack', 'attack2') else (.3, .5, .7)[k] if anim == 'guard' else 0; back = (1, .3)[k] if anim == 'hurt' else 0
+    if queen: return P(sp=3 + 2 * b - tilt - 8 * back, sr=-2 * s, hy=(14, 10, 4, -6, -12, -14)[k] if anim == 'idle' else -4 * q, head=-3 + 5 * back, aL=(34 + 14 * back, 4, -10), eL=34, aR=(16 + 62 * q, 12, -16 + 14 * q), eR=58 - 46 * q, wR=0, **FEET)
+    return P(sp=5 + 2 * b - tilt - 5 * back, hy=(-20, -12, 0, 12, 20, 22)[k] if anim == 'idle' else 6 * q, head=-6, armL=1, oL=(.225, .10, .69), vL=(-.5, .6, -.6), armR=1, oR=(.225, -.12, .69), vR=(-.5, -.6, -.6), wR=0, **FEET)
 
 
 def reins(anim, k, tilt):
