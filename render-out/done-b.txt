@@ -284,3 +284,4 @@ mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/r
 mkdir -p render-out/fazlkhan && python3 tools/blender/maratha.py render-out/fazlkhan fazlkhan:3
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:7
 REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:2
+REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:5
