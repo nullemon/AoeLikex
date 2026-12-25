@@ -12,7 +12,7 @@ let faults = 0; const check = (ok, what) => { console.log(ok ? '  ok   ' : '  FA
 async function way(b, key, refused) { // refused: a browser that keeps nothing
   const [width, height, touch] = SIZES[key]; let errors = 0; console.log(`${width}x${height}${refused ? ', storage refused' : ''}`);
   const c = await b.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch, deviceScaleFactor: touch ? 2 : 1 });
-  await c.route('**/js/campaigns.js', (r) => r.fulfill({ contentType: 'text/javascript', body: LIST() }));
+  await c.route(/\/js\/campaigns\.js(\?|$)/, (r) => r.fulfill({ contentType: 'text/javascript', body: LIST() }));
   const page = async () => { const p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => { errors++; console.log('ERR', e.stack.slice(0, 500)); }); return p; };
   const ready = (p) => p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 90000 });
   const p = await page(), $ = (id) => p.locator('#' + id);
@@ -33,7 +33,7 @@ async function way(b, key, refused) { // refused: a browser that keeps nothing
   check(await $('btn-next').isVisible() && await truth(), 'won: the true story, and the next chapter');
   await p.click('#btn-next'); await $('screen-next').waitFor({ state: 'visible' }); await shot('5_next');
   check(await $('next-title').textContent() === 'Test Chapter' && (await $('next-when').textContent()).startsWith('Chapter 2'), 'its opening story is told first');
-  await p.click('#btn-march'); await p.waitForFunction(() => app.game.mission.id === 'two' && !app.paused && !app.game.over); check(await $('screen-next').isHidden(), 'the second chapter begins');
+  await p.click('#btn-march'); await p.waitForFunction(() => app.game.mission.id === 'two' && !app.paused && !app.hold && !app.game.over); check(await $('screen-next').isHidden(), 'the second chapter begins');
   if (refused) { await end('victory'); check(await $('btn-next').isVisible(), 'chapters still open one after the other'); check(!errors, 'no errors on the page'); await c.close(); return; }
 
   await p.evaluate(() => { app.autosave(); app.togglePause(); window.old = true; }); await p.click('#btn-title'); await p.waitForFunction(() => !window.old && window.app); await ready(p); await shot('6_back');

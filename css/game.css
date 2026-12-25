@@ -106,7 +106,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 #panel { position: absolute; left: 0; right: 0; bottom: 0; height: var(--hud-h); display: grid; grid-template-columns: 330px 132px minmax(0, 1fr) 264px; gap: 0 18px; padding: var(--rim) 0 0; background: var(--wall) 0 var(--rim) / auto calc((var(--hud-h) - var(--rim)) / 2); }
 #panel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--rim); background: var(--cornice) repeat-x 50% 0 / auto var(--rim); z-index: 4; pointer-events: none; }
 #info, #quick, #minibox { position: relative; min-width: 0; }
-#quick { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 69px; gap: 3px 4px; align-content: center; } .march #quick { grid-template-columns: 1fr; }
+#quick { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 69px; gap: 3px 4px; align-content: center; } .march #quick { grid-template-columns: 1fr; } .march .quick#btn-army { background: var(--face) 0 0 / 96px 48px padding-box; } .march .quick#btn-army > img { object-fit: contain; } /* a wide button: the man whole, not blown up */
 #quick::before, #quick::after, #minibox::before { content: ''; position: absolute; top: 0; bottom: 0; left: -18px; width: 18px; background: var(--pil) 0 0 / 100% 100%; }
 #quick::after { left: auto; right: -18px; }
 .quick > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; } .quick#btn-box > img { object-fit: contain; }
@@ -116,7 +116,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .quick.alert b { border-image-source: url(../assets/ui/badge_red.png?v=45c41efd); color: #ffedc8; }
 .quick.on { border-image-source: var(--qtile-on); }
 
-#hint { position: absolute; left: 50%; bottom: calc(var(--hud-h) + 8px); translate: -50% 0; width: max-content; max-width: min(600px, 94vw); padding: 1px 8px; font-size: 14px; line-height: 18px; text-wrap: balance; pointer-events: none; z-index: 2; }
+#hint { position: absolute; left: 50%; bottom: calc(var(--hud-h) + 8px); translate: -50% 0; width: max-content; max-width: min(600px, 94vw); padding: 1px 8px; font-size: 14px; line-height: 18px; text-wrap: pretty; pointer-events: none; z-index: 2; }
 #hint:empty { display: none; }
 #hint b { color: var(--amber); font-size: 16px; }
 #hint.warn-text { color: var(--alarm); }
@@ -149,6 +149,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .nums b { color: var(--light); font-size: 15px; }
 button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portrait + .meta .stat { font-size: 17px; line-height: 26px; }
 .group { position: absolute; left: 6px; right: 0; top: 5px; bottom: 5px; padding: 2px 6px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-content: center; } .group ~ p { display: none; }
+@media (min-width: 561px) and (min-height: 521px) { .group:has(> :nth-child(9)) { gap: 7px 5px; align-content: safe center; overflow-y: auto; scrollbar-width: none; } .group:has(> :nth-child(9)) .chip { width: 48px; height: 48px; } } /* many kinds: a little smaller, so that nobody is cut off */
 .chip { width: 56px; height: 56px; flex: none; }
 .chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .chip.q i { position: absolute; left: 0; right: 0; top: 0; height: var(--v, 100%); background: url(../assets/ui/shade.png?v=45c41efd) 0 0 / 4px 4px; pointer-events: none; }
@@ -270,6 +271,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 0 10px; text-align: center; }
 .stats b { display: block; font-size: 24px; line-height: 28px; font-variant-numeric: tabular-nums; } .stats span { display: block; font-size: 13px; line-height: 15px; color: var(--pale); }
 .letter .stack { flex-direction: row-reverse; } .letter .stack button { flex: 1; min-height: 56px; } #btn-next { flex: 1.6 !important; white-space: nowrap; }
+#screen-end .stack { position: sticky; bottom: -12px; z-index: 1; padding: 6px 0; background: var(--face) 0 0 / 96px 48px; } /* a long history runs under the buttons, they stay in sight */
 
 /* ---------- middling windows */
 @media (max-width: 1240px) {
@@ -337,7 +339,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
 @media (max-height: 520px) {
   :root { --hud-h: 52px; }
   .res { width: 86px; } #goods { padding: 0 8px 0 4px; } #top .clock { padding: 2px 2px 0 11px; } #btn-menu { padding: 2px 6px 7px 2px; }
-  #panel, #panel:has(.group) { grid-template-columns: 184px minmax(0, 1fr) 124px; gap: 0 8px; } #quick { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 44px; margin-left: 2px; } #cmds { grid-template-rows: 44px; grid-auto-columns: 45px; } .queue { grid-row: 1; grid-template-rows: 44px; grid-auto-columns: 42px; grid-column: auto; }
+  #panel, #panel:has(.group) { grid-template-columns: 184px minmax(0, 1fr) 124px; gap: 0 8px; } #quick { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 44px; margin-left: 2px; } .march #quick { grid-template-columns: 1fr 1fr; } #cmds { grid-template-rows: 44px; grid-auto-columns: 45px; } .queue { grid-row: 1; grid-template-rows: 44px; grid-auto-columns: 42px; grid-column: auto; }
   #minibox { position: absolute; right: 0; bottom: 0; width: 132px; height: 80px; z-index: 5; } #minibox::before { display: none; }
   #toasts { max-width: 50vw; } #hint { max-width: 70vw; }
   #screen-start { --beam: 44px; --post: 40px; }
