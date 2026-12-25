@@ -152,3 +152,4 @@ python3 tools/blender/pixel_art.py render-out/r rajput:1
 python3 tools/blender/pixel_art.py render-out/r rajput:4
 python3 tools/blender/pixel_art.py render-out/r rajput:7
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:1
+python3 tools/blender/pixel_art.py render-out/r warelephant:6
