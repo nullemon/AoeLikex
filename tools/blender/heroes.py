@@ -289,7 +289,7 @@ def dress(J, role, sp, pel, hd):
     if role == 'mansinghking': court_turban(hd)
     if role in ('harshaking', 'nagasena'): beaded_cap(hd)
     if role == 'bhuvanaikaking': tall_crown(hd)
-    if role == 'ganapatiking': high_crown(hd)
+    if role == 'ganapatiking': high_crown(hd, False)
     if role == 'nagasena': J['after'] = gu.lance_flag
     if role in PLUME: tube([(.060, .006, .100), (.062, .006, .150), (.046, .006, .200), (.008, .006, .236), (-.040, .006, .240)], [.007, .017, .024, .021, .005], mat(PLUME[role], .7), hd, seg=9); ball(.018, gold, hd, (.070, .006, .098), seg=10)
     if role not in KIN: return
@@ -374,16 +374,16 @@ def sunshade(h=1.45, r=.40, a='madder', b='madder', top=True):
     K.make(CLOTH, j); B.make(METAL, j); return j
 
 
-def high_crown(hd):
-    """King Porus: a white turban held by a broad gold crown of upright leaves, two white plumes."""
+def high_crown(hd, plume=True):
+    """King Porus: a white turban held by a broad gold crown of upright leaves, one full white plume falling back over it (two looked like the ears of a hare from the front)."""
     gold, red, green = mat('#f0b030', .3, .6), mat('#b0202a', .25), mat('#1f8f5a', .2)
     for z, w in ((.052, .012), (.078, .009)): tube(ringpts(.090, .079, z, .010, n=30, cx=-.004), w, gold, hd, closed=True, seg=7)
     for k in range(-4, 5):
         g = R(k * 22); x, y = .092 * math.cos(g) - .004, .081 * math.sin(g); h = .105 - .011 * abs(k); loft([(0, .006, .017), (h * .45, .006, .019), (h * .8, .005, .011), (h, .002, .002)], gold, hd, loc=(x, y, .056 + .010 * math.cos(g)), rot=(0, 0, k * 22), sub=3, seg=10)
         ball(.0085, red if k % 2 else green, hd, (x + .008 * math.cos(g), y + .008 * math.sin(g), .092 + .010 * math.cos(g)), seg=7)
     for y in (1, -1):
-        q = spline([(.050, y * .020, .120), (.046, y * .036, .190), (.020, y * .052, .245), (-.022, y * .062, .262), (-.052, y * .066, .238)], 3); tube([tuple(p) for p in q], [.006 + .011 * math.sin(math.pi * (k / 12) ** .8) for k in range(13)], mat('#fdf8ea', .7), hd, seg=8)
         ball(.0150, gold, hd, (.004, y * .066, -.036), (.8, .6, 1.1), seg=8)
+    if plume: tube([(.070, 0, .120), (.072, 0, .168), (.050, 0, .214), (.006, 0, .240), (-.050, 0, .236), (-.092, 0, .200)], [.009, .019, .029, .032, .024, .006], mat('#fdf8ea', .7), hd, seg=10); ball(.016, gold, hd, (.082, 0, .112), seg=10)
 
 
 def court_turban(hd):

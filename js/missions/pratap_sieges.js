@@ -64,7 +64,7 @@ export const chittor = {
     clear(g, (e) => fromFort(e) < 1.5 || TRENCHES.some((t) => Math.hypot(e.x - O - t.mouth[0], e.y - O - t.mouth[1]) < 6 || off(e.x - O, e.y - O, [t.mouth, t.head]) < 4));
     rampart(g, RAMPART, DOORS);
     raise(g, 'town', 0, O + 47, O + 39); for (const [k, x, y] of CHITTOR) raise(g, k, 0, O + x, O + y);
-    put(g, 'jaimal', 0, O + 54, O + 23); put(g, 'patta', 0, O + 64, O + 42);
+    for (const u of [...put(g, 'jaimal', 0, O + 54, O + 23), ...put(g, 'patta', 0, O + 64, O + 42)]) if (g.difficulty === 'hard') u.hp = u.maxHp = Math.round(u.maxHp * 1.12); // on Hard everybody goes for the captains at once
     put(g, 'swordsman', 0, O + 63, O + 40, 11, 2); put(g, 'swordsman', 0, O + 52, O + 22, 11, 4); put(g, 'archer', 0, O + 63, O + 46, 6, 2); put(g, 'archer', 0, O + 56, O + 23, 6, 3); put(g, 'matchlockman', 0, O + 58, O + 30, 5, 3);
     for (const u of put(g, 'villager', 0, HALL.x + 1, HALL.y + 1, 6, 3)) u.fled = true; // the masons: nobody aims at them
     for (const [x, y] of TENTS) raise(g, 'camp', 1, O + x, O + y);
@@ -101,7 +101,7 @@ export const chittor = {
     }
     // the storming parties come twice a day and go back at sunset
     if (!S.dark && T.wave < S.n * 2 + (S.t > 44 ? 2 : S.t > 17 ? 1 : 0)) {
-      T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * 2.7 + (T.wave % 2 ? 0 : 1.5);
+      T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * (g.difficulty === 'hard' ? 2.15 : 2.7) + (T.wave % 2 ? 0 : 1.5);
       for (const [type, share] of [['swordsman', 0.62], ['matchlockman', 0.24], [S.n > 2 ? 'savar' : 'rajput', 0.14 + 0.03 * S.n]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, `Men are gathering at the ${TRENCHES[k].name} trench. They will attack the wall.`, true);
     }
@@ -239,7 +239,7 @@ export const kumbhalgarh = {
     batter(g, S.dark); const late = g.time > 6 * (LIGHT + DARK);
     if ((!S.dark && T.wave < S.n + (S.t > 18 ? 1 : 0)) || (late && g.time > (T.next || 0)) || (known && !T.rush)) {
       T.wave = Math.max(T.wave + 1, S.n); T.next = g.time + 45; if (known) T.rush = 1;
-      const at = spot(...STORM[T.wave % 2]), n = 5 + Math.min(7, S.n) * (g.difficulty === 'hard' ? 1.5 : 2.1) + (late || known ? 8 : 0);
+      const at = spot(...STORM[T.wave % 2]), n = 4 + Math.min(7, S.n) * 1.1 + (late || known ? 8 : 0);
       for (const [type, share] of [['swordsman', 0.6], ['matchlockman', 0.2], ['savar', 0.2]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, late ? 'Shahbaz Khan sends everything he has against the wall.' : 'A storming party comes up the slope.', true);
     }
@@ -297,7 +297,7 @@ export const lasthunt = {
 
   setup(g) {
     begin(g, { at: 0, smoke: 0, patience: 1, lost: 0, moves: 0, cols: SWEEP.map((n) => ({ to: n, wait: -40, n: 0 })), said: 0, posts: HOLDS.map(() => ({ n: 0 })) });
-    g.players[1].age = 4; g.players[0].res.food = g.difficulty === 'easy' ? 280 : 200; know(g, forest.open); pitch(g);
+    g.players[1].age = 4; g.players[0].res.food = { easy: 280, hard: 320 }[g.difficulty] || 200; know(g, forest.open); pitch(g);
     const at = spot(...GLADES[0].at); for (const u of put(g, 'villager', 0, at.x - 1, at.y - 3, 5, 5)) u.fled = true;
     put(g, 'pratap', 0, at.x + 3, at.y + 1); put(g, 'amarsingh', 0, at.x + 3, at.y + 3); put(g, 'mewarhorse', 0, at.x + 1, at.y + 4, 7, 3); put(g, 'bhil', 0, at.x - 3, at.y + 3, 6, 3);
     SWEEP.forEach((n, k) => { const p = spot(...GLADES[n].at); for (const [type, m] of [...(k === 1 ? [['jagannath', 1]] : []), ...COLUMN]) for (const u of put(g, type, 1, p.x, p.y, type === 'jagannath' ? 1 : many(g, m), 3)) { u.col = k; g.task.cols[k].n++; } });
@@ -334,7 +334,7 @@ export const lasthunt = {
       }
       for (const { c, k, men } of live) {
         if (!men.length) {
-          if (c.n) { c.n = 0; c.back = g.time + 70; if (T.smoke < 1) T.patience -= 0.05; if (T.after === k + 1) T.after = 0; say(g, 'One of his columns is beaten. He will send a stronger one.'); }
+          if (c.n) { c.n = 0; c.back = g.time + (g.difficulty === 'hard' ? 95 : 70); if (T.smoke < 1) T.patience -= 0.05; if (T.after === k + 1) T.after = 0; say(g, 'One of his columns is beaten. He will send a stronger one.'); }
           else if (g.time > c.back) { T.fresh = (T.fresh || 0) + 1; const more = 1 + 0.08 * T.fresh; for (const [type, m] of COLUMN) for (const u of put(g, type, 1, OUT.x - 3, OUT.y + 2, many(g, m * more), 4)) { u.col = k; c.n++; } c.wait = c.seek = 0; ping(g, OUT); say(g, 'A fresh column comes from the plain of Mewar.', true); }
           continue;
         }
