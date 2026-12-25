@@ -263,7 +263,7 @@ export class UI {
           const d = UNITS[t];
           btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor', d.cost);
         }
-        const next = g.players[0].age + 1, a = next <= AGE_MAX && AGES[next];
+        const next = g.players[0].age + 1, a = next <= g.lastAge && AGES[next];
         if (first.type === 'town' && a && !g.advancing(0)) {
           const ready = g.readyToAdvance(0);
           btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);

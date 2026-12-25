@@ -54,7 +54,7 @@ Eight real pieces of India on which an open match is played. Recipe: `tools/geo/
 - **Rivers:** the Kaveri parts above this field into Kaveri (south) and Kollidam (north) ([Upper Anaicut](https://en.wikipedia.org/wiki/Upper_Anaicut)). Beds of today. Uraiyur is said to have been lost to a flood ([Uraiyur](https://en.wikipedia.org/wiki/Uraiyur)).
 - **The island** is drawn as fields only. Its famous temple town is left out on purpose.
 - **Country:** about 818 mm of rain, mostly from October on ([district](https://tiruchirappalli.nic.in/?p=22648) (x)). Rice; coconut, banana and bamboo in the delta ([TNAU](https://agritech.tnau.ac.in/agriculture/agri_agrometeorology_croppingpattern_cauvery.html) (x)). Palmyra: remembered.
-- **Gram, 300 BCE:** villages of the iron age. **Nagar, 100 CE:** Uraiyur, early Chola capital. **Kila, 880:** the Cholas rise again against the Pallavas. **Shahi, 1620:** the walled town of the Madurai Nayaks below the rock ([Rock Fort](https://en.wikipedia.org/wiki/Tiruchirappalli_Rock_Fort)). Mysore did press the Nayaks later in that century (x); nobody then sat on the north bank as in the game.
+- **Gram, 300 BCE:** villages of the iron age. **Nagar, 100 CE:** Uraiyur, early Chola capital. That the old capital lay at today's Uraiyur, a quarter of Tiruchirappalli, is the **assumption of scholars**, from the name, the poems and small digs (x). No plan of the town is known. **Kila, 880:** the Cholas rise again against the Pallavas. **Shahi, 1620:** the walled town of the Madurai Nayaks below the rock ([Rock Fort](https://en.wikipedia.org/wiki/Tiruchirappalli_Rock_Fort)). Mysore did press the Nayaks later in that century (x); nobody then sat on the north bank as in the game.
 - **Moved:** your hall stands about 1.5 km south of Uraiyur.
 
 ## 4. The Punjab at Sagala
@@ -62,7 +62,7 @@ Eight real pieces of India on which an open match is played. Recipe: `tools/geo/
 - **Heights** 230 to 290 m, no steep ground.
 - **Rivers:** Chenab with sandbanks, Tawi joining it. The Aik by Sialkot is drawn as a dry bed. The Chenab has wandered over this plain; its line is today's.
 - **Country:** dry, wheat land (remembered). Shisham and acacia have no picture.
-- **Gram:** the Madra people, whose town was Sagala. **Nagar, 150 BCE:** Sagala of King Menander; the Milindapanha praises its towers, ramparts, gates and the royal citadel in the middle ([Sagala](https://en.wikipedia.org/wiki/Sagala)). That Sagala is Sialkot is the common view, not proved. **Kila, 1000** and **Shahi, 1580:** Sialkot, later known for paper and steel ([History of Sialkot](https://en.wikipedia.org/wiki/History_of_Sialkot) (x)).
+- **Gram:** the Madra people, whose town was Sagala. **Nagar, 150 BCE:** Sagala of King Menander; the Milindapanha praises its towers, ramparts, gates and the royal citadel in the middle ([Sagala](https://en.wikipedia.org/wiki/Sagala)). That Sagala is Sialkot is an **assumption of scholars**, widely shared but not proved: no inscription found there names it (x). **Kila, 1000** and **Shahi, 1580:** Sialkot, later known for paper and steel ([History of Sialkot](https://en.wikipedia.org/wiki/History_of_Sialkot) (x)).
 - **Guessed:** Abhisara lay in the hills to the north; that it stood at this spot is ours. The modern barrage at Marala is left out.
 
 ## 5. The Narmada in Nimar

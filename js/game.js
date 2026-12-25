@@ -320,6 +320,7 @@ export class Game {
     if (b.queue.length >= QUEUE_MAX) return 'Queue is full';
     if (UNITS[type]) { if ((def.age || 1) > p.age) return 'Only from the ' + AGES[def.age].name + ' on'; }
     else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
+    else if (p.age >= this.lastAge) return 'This battle belongs to its own age';
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
     else if (!this.readyToAdvance(b.owner)) return 'First build a Barracks and one more building that trains soldiers';
     const miss = this.missing(b.owner, def.cost);
@@ -331,8 +332,9 @@ export class Game {
   // what this building can train in its owner's age
   trains(b) { return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => !UNITS[t].unseen && (UNITS[t].age || 1) <= this.players[b.owner].age); }
   advancing(owner) { return this.ents.some((e) => e.kind === 'building' && e.owner === owner && !e.dead && e.queue.some((q) => !UNITS[q.type])); }
+  get lastAge() { return (this.mission && this.mission.lastAge) || AGE_MAX; } // no battle outgrows its own time
   readyToAdvance(owner) {
-    if (this.players[owner].age >= AGE_MAX) return false;
+    if (this.players[owner].age >= this.lastAge) return false;
     const has = new Set(this.ents.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town').map((e) => e.type));
     return has.has('barracks') && has.size >= 2;
   }
