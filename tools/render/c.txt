@@ -354,7 +354,6 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:0-11/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:24-35/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:48-59/192 python3 tools/blender/credits.py render-out/start2 steps
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pratap:2
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:72-83/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:96-107/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-131/192 python3 tools/blender/credits.py render-out/start2 steps

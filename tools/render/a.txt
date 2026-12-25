@@ -271,7 +271,6 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=640-719/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 python3 tools/blender/pixel_art.py render-out/r companion:3
 python3 tools/blender/pixel_art.py render-out/r companion:6
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pratap:4
 python3 tools/blender/pixel_art.py render-out/r ashoka:2
 python3 tools/blender/pixel_art.py render-out/r ashoka:5
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:4
