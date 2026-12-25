@@ -161,3 +161,4 @@ mkdir -p render-out/introfilm8 && CAST=/tmp/introelb54 W=1280 SAMPLES=24 python3
 mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:1
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust80 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 80-89
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust50 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 50-59
+mkdir -p render-out/introfilm12 && CAST=/tmp/introdust110 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 110-119
