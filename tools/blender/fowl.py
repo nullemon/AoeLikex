@@ -369,8 +369,7 @@ BIRDS = dict(hen=HEN, cock=COCK, peacock=PEACOCK, peahen=PEAHEN, egret=EGRET, cr
 class Bird:
     """The same handle for beasts.render as a Beast: takes a pose, puts it into the scene."""
     B = None; aloft = False
-    def __init__(self, name): self.name, self.S = name, BIRDS[name]; self.root = joint(); self.o = []; self.mats = [mat('#ffffff', .72, 0., .06, 40, vcol=True), mat('#ffffff', .22, vcol=True)]
-        next(n for n in self.mats[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .30 if name in ('crow', 'peacock', 'cock') else .10      # feathers are dull, or black ones would look grey
+    def __init__(self, name): self.name, self.S = name, BIRDS[name]; self.root = joint(); self.o = []; self.mats = [mat('#ffffff', .72, 0., .06, 40, vcol=True), mat('#ffffff', .22, vcol=True)]; next(n for n in self.mats[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .30 if name in ('crow', 'peacock', 'cock') else .10      # feathers are dull, or black ones would look grey
 
     def pose(self, p, d, scale):
         for o in self.o: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)

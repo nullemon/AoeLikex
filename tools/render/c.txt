@@ -1,3 +1,6 @@
+REDO=2 mkdir -p render-out/beasts/draft/cock && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/cock cock
+REDO=2 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_c:1
+SAMPLES=32 THREADS=4 python3 tools/blender/frieze.py render-out/carve march:3
 mkdir -p render-out/beasts/draft/dog && SAMPLES=8 DIRS=1,0,7  FR=0,2,5 python3 tools/blender/beasts.py render-out/beasts/draft/dog dog
 mkdir -p render-out/beasts/draft/buffalo && SAMPLES=8 DIRS=1,0,3  FR=0,6,10 python3 tools/blender/beasts.py render-out/beasts/draft/buffalo buffalo
 mkdir -p render-out/beasts/draft/sheep_a && SAMPLES=8 DIRS=1,0,7 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_a sheep_a
@@ -168,8 +171,6 @@ mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts 
 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:6
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:1
 REDO=1 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts hind:0
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:5
-mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:6
 CAST=/tmp/introflag30 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 30-35
 CAST=/tmp/introflag48 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 48-53
 CAST=/tmp/introflag66 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 66-71
