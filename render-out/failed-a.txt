@@ -18,3 +18,8 @@ exit 143  mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-o
 02:20.263  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19285.png'
 02:22.423  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19285.png'
 02:23.831  render           | Saved: '/home/user/AoeLikex/render-out/beasts/_px19285.exr'
+exit 137  mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 boards
+  wd = bpy.data.worlds.new('w'); s.world = wd; wd.use_nodes = True; b = wd.node_tree.nodes['Background']; b.inputs[0].default_value = (*sky, 1); b.inputs[1].default_value = .30 * fill
+/home/user/AoeLikex/tools/blender/story_box.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; t = N.new('ShaderNodeTexImage'); t.image = im; t.extension = 'EXTEND'; p = next(k for k in N if k.type == 'BSDF_PRINCIPLED'); L.new(t.outputs[0], p.inputs['Base Color']); wood_nodes(m, wear, .8, .50)
+Killed
