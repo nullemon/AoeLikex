@@ -6,8 +6,8 @@
 
 Model: Kokoro-82M (Apache 2.0). English word list: misaki (Apache 2.0), files misaki/data/gb_*.json of the package of that name. Names: docs/pronunciation.md.
 
-Reads story and truth of every chapter in js/missions, and the pages of the picture stories, if there are any: assets/stories/<chapter>.json, a list of texts or of
-{ "text": "..." }. Writes assets/voice/stories/<chapter>_<n>.mp3 for page n, counted from 1, <chapter>_story.mp3 and <chapter>_truth.mp3, and
+Reads story and truth of every chapter in js/missions, and the pages of the picture stories, if there are any: assets/story/<chapter>.json,
+{ "pages": [{ "text": "..." }] }. Writes assets/voice/stories/<chapter>_<n>.mp3 for page n, counted from 1, <chapter>_story.mp3 and <chapter>_truth.mp3, and
 assets/voice/stories/stories.json: name -> { s: length in seconds, at: [second at which each sentence begins], say: [the sentences], key: fingerprint }.
 Only what has changed is made again: the text, a name in it, the voice or the way of reading. Files whose text is gone are removed.
 """
@@ -20,11 +20,11 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..')); OUT = os.path.join(ROOT
 
 # A voice: tone (whose throat) | way (whose melody and timing), each one voice or a mix with weights; speed; size of the throat (below 1: larger and lower); accent 0 to 2
 VOICES = {
-    'omega': dict(tone='hm_omega*2+bm_george', way='hm_omega+bm_george', speed=.84, throat=.96, accent=1),
-    'psi': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_lewis', speed=.84, throat=.97, accent=1),
-    'alpha': dict(tone='hf_beta*2+bf_emma', way='hf_beta+bf_emma', speed=.84, throat=.96, accent=1),
+    'elder': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_fable', speed=.83, throat=.95, accent=1),   # a deep old man
+    'bard': dict(tone='hm_omega*2+bm_george', way='hm_omega+bm_george', speed=.86, throat=1.0, accent=1),  # a man of middle age, lighter
+    'grandmother': dict(tone='hf_beta*2+bf_emma', way='bf_emma*2+hf_beta', speed=.84, throat=.95, accent=1),
 }
-NARRATOR = 'omega'
+NARRATOR = 'elder'
 PAUSE = {',': .24, ';': .42, ':': .5, '—': .38, '.': .66, '?': .75, '!': .66}  # seconds of silence
 SOLEMN = re.compile(r'\b(died|dead|killed|fell|fire\.|remorse|wounded|lost|refused|legend|never|not caught|kingdom|scarcely|fallen|death)\b')
 
@@ -74,7 +74,7 @@ def names():
 # words that lean on their neighbours, and words the list has in the wrong one of two ways for these texts
 SMALL = dict(a='ɐ', an='ən', the='ðə', to='tə', of='əv', his='hɪz', her='hɜː', have='hav', has='haz', been='biːn', that='ðət', by='bI', there='ðɛː', them='ðɛm', him='hɪm',
     but='bʌt', who='huː', would='wʊd', could='kʊd', will='wɪl', their='ðɛː', for_='fɔː', and_='ənd', whom='hˈuːm', us='ʌs', B='bˈiː', C='sˈiː', E='ˈiː', live='lˈɪv', read='ɹˈiːd', close='klˈQz',
-    lay='lˈA', miners='mˈInəz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
+    lay='lˈA', miners='mˈInəz', bowed='bˈWd', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
@@ -127,9 +127,9 @@ class Reader:
 def indian(p, k):
     """An Indian way of saying English. 1: light, as on the radio; 2: strong."""
     if k == 0: return p
-    p = re.sub(r'[wv]', 'ʋ', p) if k == 2 else p.replace('w', 'ʋ')
+    p = re.sub(r'[wv]', 'ʋ', p) if k == 2 else p  # light: w stays, or "waits" is heard as "vets"
     p = p.replace('Q', 'oː').replace('A', 'eː').replace('ɹ', 'ɾ').replace('ᵊ', 'ə')  # pure long vowels, r tapped with the tip of the tongue
-    p = re.sub('(?<!ʧ)t', 'ʈ', p); p = re.sub('d', 'ɖ', p) if k == 2 else p
+    p = re.sub('t(?!s)', 'ʈ', p); p = re.sub('d', 'ɖ', p) if k == 2 else p
     if k == 2: p = p.replace('θ', 'tʰ').replace('ð', 'd').replace('ɒ', 'ɔ')
     return p
 
@@ -168,13 +168,13 @@ class Teller:
         y = np.concatenate([*out, a[last:]]); y[:240] *= np.linspace(0, 1, 240); y[-900:] *= np.linspace(1, 0, 900); return y
 
     def tell(self, text):
-        rows, at, out, now = sentences(text), [], [np.zeros(int(.25 * SR))], .25
+        rows, at, out, now = sentences(text), [], [np.zeros(int(.04 * SR))], .04
         for i, s in enumerate(rows):
             slow = .93 if SOLEMN.search(s) else 1; head = i == 0 and s.startswith('What happened')
             y = self.line(s, self.v['speed'] * slow); rms = np.sqrt((y[np.abs(y) > .01] ** 2).mean()); y = y / rms * .1
             rest = 0 if i == len(rows) - 1 else .9 if head else PAUSE[s.strip('"')[-1]] * (1.3 if slow < 1 else 1) * (.8 if len(s) < 25 else 1)
             at.append(round(now, 2)); y = np.concatenate([y, np.zeros(int(rest * SR))]); out.append(y); now += len(y) / SR
-        return finish(np.concatenate([*out, np.zeros(int(.6 * SR))]), self.v['throat']), [round(a / self.v['throat'], 2) for a in at], rows
+        return finish(np.concatenate([*out, np.zeros(int(.25 * SR))]), self.v['throat']), [round(a / self.v['throat'], 2) for a in at], rows
 
 
 def finish(y, throat):
@@ -185,7 +185,8 @@ def finish(y, throat):
     hiss = sosfilt(f(2, [5500, 10500], 'band'), y); e = np.sqrt(np.maximum(1e-9, sosfilt(f(1, 25, 'low'), hiss * hiss))); lim = .018; y = y - hiss * (1 - np.minimum(1, lim / e) ** .6)  # sharp s softened
     e = np.sqrt(np.maximum(1e-8, sosfilt(f(1, 6, 'low'), y * y))); g = np.minimum(1.35, (np.maximum(e, .012) / .09) ** -.28); y = y * lfilter([.002], [1, -.998], g)  # loud and soft words nearer together
     r = np.random.default_rng(3); n = int(.34 * SR); h = r.standard_normal(n) * np.exp(-np.arange(n) / SR * 20); h[:int(.011 * SR)] = 0; h = sosfilt(f(1, [200, 3200], 'band'), h); h /= np.sqrt((h ** 2).sum())
-    return y + .085 * fftconvolve(y, h)[:len(y)]
+    air = sosfilt(f(1, 700, 'low'), r.standard_normal(len(y))); air *= .00035 / air.std()  # the still air of a room, about 70 dB down: no dead holes between the words
+    return y + .085 * fftconvolve(y, h)[:len(y)] + air
 
 
 def loudness(y, sr=48000):
@@ -210,8 +211,8 @@ def write(path, y, rate='56k', ch=1):
 def texts():
     js = "const o={};for(const f of process.argv.slice(1)){const m=await import(f);for(const[k,c]of Object.entries(m))if(c&&typeof c==='object')for(const p of['story','truth'])if(typeof c[p]==='string')o[k+'_'+p]=c[p]}console.log(JSON.stringify(o))"
     out = json.loads(subprocess.run(['node', '--input-type=module', '-e', js, *sorted(glob.glob(os.path.join(ROOT, 'js', 'missions', '*.js')))], capture_output=True, text=True, check=True).stdout)
-    for f in sorted(glob.glob(os.path.join(ROOT, 'assets', 'stories', '*.json'))):
-        for n, p in enumerate(json.load(open(f, encoding='utf8')), 1): out[f'{os.path.basename(f)[:-5]}_{n}'] = p if isinstance(p, str) else p['text']
+    for f in sorted(glob.glob(os.path.join(ROOT, 'assets', 'story', '*.json'))):
+        for n, p in enumerate(json.load(open(f, encoding='utf8')).get('pages', []), 1): out[f'{os.path.basename(f)[:-5]}_{n}'] = p['text']
     return out
 
 

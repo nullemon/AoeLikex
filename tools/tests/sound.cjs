@@ -6,7 +6,7 @@ let bad = 0; const ok = (is, what, more = '') => { if (!is) bad++; console.log(i
   const b = await chromium.launch({ args: ['--autoplay-policy=document-user-activation-required'] }), c = await b.newContext(phone ? devices['Pixel 7'] : { viewport: { width: 900, height: 560 } }), p = await c.newPage();
   const errs = [], miss = [], got = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('response', (r) => { const f = r.url().replace(/^.*?8123\//, ''); if (r.status() >= 400) miss.push(f); if (/^assets\/(sound|music)/.test(f)) got.push(f); });
   await p.addInitScript(() => { // Chromium without a window lets sound begin at once; here it is held back until the first touch, as real browsers do
-    const C = window.AudioContext, R = C.prototype.resume, touched = () => navigator.userActivation && navigator.userActivation.hasBeenActive;
+    const C = window.AudioContext, R = C.prototype.resume, touched = () => window.hand; for (const e of ['pointerdown', 'touchstart', 'keydown']) addEventListener(e, (v) => { if (v.isTrusted) window.hand = true; }, true); // (navigator.userActivation is no use: every p.evaluate counts as a touch)
     C.prototype.resume = function () { return touched() ? R.call(this) : Promise.resolve(); }; window.AudioContext = class extends C { constructor(o) { super(o); if (!touched()) this.suspend(); } };
   });
   await p.addInitScript(() => { window.N = { all: 0, live: 0, most: 0 }; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { N.all++; N.live++; N.most = Math.max(N.most, N.live); this.addEventListener('ended', () => N.live--); return s.apply(this, a); }; });
