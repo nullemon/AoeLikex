@@ -127,3 +127,4 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:4
 mkdir -p render-out/crags render-out/introfilm5 && DENS=2 THREADS=4 python3 tools/blender/river.py render-out/crags rapids 48 63
+python3 tools/blender/rise.py render-out/rise3b house2_a3
