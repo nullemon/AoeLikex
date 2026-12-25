@@ -68,6 +68,7 @@ def dye(m, tl):
     for n in m.node_tree.nodes:
         for i in n.inputs:
             if i.type == 'RGBA' and is_team(i.default_value): i.default_value = of(i.default_value)
+            if i.type == 'VECTOR' and is_team(i.default_value): i.default_value = of(i.default_value)[:3]
         if n.type == 'VALTORGB':
             for e in n.color_ramp.elements:
                 if is_team(e.color): e.color = of(e.color)
