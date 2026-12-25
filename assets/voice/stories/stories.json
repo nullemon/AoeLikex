@@ -833,6 +833,82 @@
   ],
   "key": "537f7a1ba545"
  },
+ "gudapura_1": {
+  "s": 29.04,
+  "at": [
+   0.04,
+   6.71,
+   14.18,
+   18.76,
+   24.1
+  ],
+  "say": [
+   "Prithviraj became king in eleven seventy-seven, when he was about eleven years old.",
+   "At first his mother, Karpuradevi, ruled for him at Ajmer, with a council of ministers.",
+   "The first of them was a man named Kadambavasa.",
+   "A few years later the boy was old enough to give orders himself.",
+   "And at once somebody in his own family wanted to know whether he could."
+  ],
+  "key": "42223a1504a7"
+ },
+ "gudapura_2": {
+  "s": 26.86,
+  "at": [
+   0.04,
+   6.31,
+   9.94,
+   13.67,
+   21.34
+  ],
+  "say": [
+   "His cousin Nagarjuna rose against him and took the fort of Gudapura.",
+   "Nobody can say for certain where that was.",
+   "Some think of Gurgaon, near Delhi.",
+   "The young king came with foot soldiers and horsemen, with camels and elephants, and laid siege to it.",
+   "We know this from one poem only, written at his own court to praise him."
+  ],
+  "key": "ee8164d50452"
+ },
+ "gudapura_3": {
+  "s": 30.17,
+  "at": [
+   0.04,
+   4.47,
+   10.85,
+   13.58,
+   20.59,
+   23.34,
+   27.19
+  ],
+  "say": [
+   "Nagarjuna fled, and nobody hears of him again.",
+   "A man named Devabhata went on fighting in the fort, and lost.",
+   "Then the gate was open.",
+   "Inside were those who had not got away: Nagarjuna's wife, his mother and his followers.",
+   "They were taken prisoner.",
+   "What became of them, the poem does not say.",
+   "They were the king's own relations."
+  ],
+  "key": "5405ef8047f6"
+ },
+ "gudapura_4": {
+  "s": 24.42,
+  "at": [
+   0.04,
+   3.28,
+   10.13,
+   15.47,
+   19.56
+  ],
+  "say": [
+   "The poem ends in triumph.",
+   "It tells that the heads of the defeated were hung on the gate of Ajmer like a garland.",
+   "Perhaps that is true, and perhaps a poet thought it would please a king.",
+   "It is the first deed that we know of Prithviraj.",
+   "He was about fourteen, and he had won, against his own cousin."
+  ],
+  "key": "a7100644a579"
+ },
  "gudapura_story": {
   "s": 34.86,
   "at": [
@@ -1073,15 +1149,93 @@
   ],
   "key": "73a16facdf28"
  },
+ "hydaspes_1": {
+  "s": 30.43,
+  "at": [
+   0.04,
+   10.13,
+   13.16,
+   19.2,
+   26.46
+  ],
+  "say": [
+   "In the spring of three hundred and twenty-six before Christ, Alexander of Macedon stood at the river that the Greeks called Hydaspes.",
+   "Today it is the Jhelum.",
+   "On the other bank was Porus, king of the land beyond, with his elephants.",
+   "No Indian text names him; all we know comes from Greeks and Romans, who wrote much later.",
+   "Night after night the fires burned on both sides."
+  ],
+  "key": "9aee5c8213d3"
+ },
+ "hydaspes_2": {
+  "s": 28.25,
+  "at": [
+   0.04,
+   3.19,
+   12.25,
+   16.84,
+   20.85,
+   24.71
+  ],
+  "say": [
+   "Then came a night of thunder.",
+   "Alexander left the camp fires burning and marched up the river to a place where a wooded island divides the stream.",
+   "There his men crossed, and the storm drowned every sound.",
+   "Porus sent his son with chariots to stop them.",
+   "But the rain had made the bank deep and soft.",
+   "The wheels stuck, and the son was killed."
+  ],
+  "key": "adf86a7f1e0f"
+ },
+ "hydaspes_3": {
+  "s": 27.61,
+  "at": [
+   0.04,
+   4.39,
+   11.67,
+   19.4,
+   23.95
+  ],
+  "say": [
+   "Porus drew up his army with the elephants in front.",
+   "They broke into the lines of the long spears, and many of Alexander's men died there.",
+   "But his horsemen came round the sides, the elephants were driven into their own lines, and the ranks broke.",
+   "When others fled, Porus stayed on his elephant and fought on.",
+   "Only when he was wounded did he turn away."
+  ],
+  "key": "bc8405e09505"
+ },
+ "hydaspes_4": {
+  "s": 30.91,
+  "at": [
+   0.04,
+   7.73,
+   10.79,
+   13.95,
+   16.51,
+   20.65,
+   27.04
+  ],
+  "say": [
+   "Alexander sent messengers after him, and at last Porus listened to one who was his friend.",
+   "He was thirsty, and he drank.",
+   "How did he wish to be treated?",
+   "Like a king, he said.",
+   "Alexander gave him back his land, and more to it.",
+   "Not long afterwards his soldiers refused to go any farther.",
+   "In the end Alexander turned back, and Porus stayed."
+  ],
+  "key": "d778af22f6eb"
+ },
  "hydaspes_story": {
-  "s": 43.79,
+  "s": 43.74,
   "at": [
    0.04,
    7.25,
    10.97,
-   17.88,
-   21.74,
-   32.2
+   17.86,
+   21.72,
+   32.18
   ],
   "say": [
    "Alexander of Macedon has come over the mountains, and most kings on his road have bowed.",
@@ -1091,19 +1245,19 @@
    "His camp fires burn across from yours, but a night's march upstream the river bends round a wooded headland, with an island before it.",
    "Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt."
   ],
-  "key": "92bbe487907e"
+  "key": "f0c23e3b71a0"
  },
  "hydaspes_truth": {
-  "s": 54.98,
+  "s": 55.06,
   "at": [
    0.04,
-   4.31,
-   8.92,
-   15.36,
-   21.78,
-   27.28,
-   32.72,
-   39.41
+   4.4,
+   9.0,
+   15.45,
+   21.86,
+   27.36,
+   32.79,
+   39.48
   ],
   "say": [
    "What happened in three twenty-six B C E.",
@@ -1115,7 +1269,7 @@
    "The Greek writers who tell us this wrote centuries later, and their numbers disagree.",
    "Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night's march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum."
   ],
-  "key": "d12449ce5275"
+  "key": "9f6c60fe17f5"
  },
  "itakhuli_story": {
   "s": 37.03,
@@ -1218,6 +1372,74 @@
    "Bajirao's family never accepted her."
   ],
   "key": "021990aa514e"
+ },
+ "kalinga_1": {
+  "s": 30.44,
+  "at": [
+   0.04,
+   7.93,
+   13.25,
+   23.1,
+   27.55
+  ],
+  "say": [
+   "More than two thousand years ago, most of India belonged to one empire, that of the Mauryas.",
+   "But on the eastern coast lay a land that did not: Kalinga.",
+   "In the eighth year after his crowning, about two hundred and sixty-one before Christ, the emperor Ashoka marched against it.",
+   "By the river Daya, people believe, the armies met.",
+   "That is likely, but not proven."
+  ],
+  "key": "f0206ffdcb91"
+ },
+ "kalinga_2": {
+  "s": 25.35,
+  "at": [
+   0.04,
+   4.64,
+   11.45,
+   15.66
+  ],
+  "say": [
+   "Of the battle itself nobody has told us anything.",
+   "No name of a general of Kalinga has come down to us, no song and no picture.",
+   "We know only what it cost, and we know it from the victor.",
+   "A hundred thousand were killed there, he says, a hundred and fifty thousand were carried off, and many more died afterwards."
+  ],
+  "key": "7099c7b2e694"
+ },
+ "kalinga_3": {
+  "s": 25.99,
+  "at": [
+   0.04,
+   3.47,
+   10.36,
+   17.34
+  ],
+  "say": [
+   "Such numbers may be too round.",
+   "But no king before him, as far as we know, had ever had such words cut into stone.",
+   "He writes that the killing, the dying and the carrying away of people weigh heavily on his mind.",
+   "He, whom the inscription calls Beloved-of-the-Gods, feels deep remorse for having conquered the Kalingas."
+  ],
+  "key": "4b0ea1164d3e"
+ },
+ "kalinga_4": {
+  "s": 26.35,
+  "at": [
+   0.04,
+   4.69,
+   11.28,
+   18.02,
+   22.56
+  ],
+  "say": [
+   "These words stand on rocks in other parts of the empire.",
+   "In Kalinga itself, on the rock of Dhauli with its stone elephant, they were left out.",
+   "There Ashoka had something else written for his officers: all men are my children.",
+   "He kept the land that he had taken, and he kept his army.",
+   "But we know of no other war of conquest that he made."
+  ],
+  "key": "2f99986aa8fd"
  },
  "kalinga_story": {
   "s": 39.05,
@@ -1720,6 +1942,80 @@
    "So in the end Mewar did yield, but not in Pratap's time."
   ],
   "key": "4d1b3ea210bf"
+ },
+ "mahoba_1": {
+  "s": 29.39,
+  "at": [
+   0.04,
+   7.14,
+   10.58,
+   18.79,
+   22.19
+  ],
+  "say": [
+   "South-east of Prithviraj's kingdom lay the land of the Chandela kings.",
+   "They were rich and their line was old.",
+   "Beside their town of Mahoba they had dammed the streams, and great lakes shone there between the granite hills.",
+   "The king was called Paramardi.",
+   "In eleven eighty-two, or a year later, the young Prithviraj came to his country with an army."
+  ],
+  "key": "ff0ba65ff65d"
+ },
+ "mahoba_2": {
+  "s": 28.62,
+  "at": [
+   0.04,
+   2.1,
+   9.78,
+   17.65,
+   23.06,
+   26.18
+  ],
+  "say": [
+   "It was a raid.",
+   "Inscriptions at Madanpur, cut in those years, say it in a few words: he laid the land waste.",
+   "Behind these words are villages, granaries and cattle, and people who had no quarrel with anybody.",
+   "Whether he ever stood in Mahoba itself, only later stories tell.",
+   "When he went home, he had glory.",
+   "The land he did not keep."
+  ],
+  "key": "de98dd2f1d40"
+ },
+ "mahoba_3": {
+  "s": 27.57,
+  "at": [
+   0.04,
+   3.89,
+   9.32,
+   14.24,
+   22.11
+  ],
+  "say": [
+   "In Mahoba they do not sing of Prithviraj.",
+   "They sing of Alha and Udal, two brothers who stood up against him.",
+   "In the ballad Udal falls, and Alha's grief is terrible.",
+   "No writing of their own time names them, and perhaps they never lived as the song says.",
+   "But in the rains, when the lakes are full, the singers still take up the drum."
+  ],
+  "key": "c93dd835d9b8"
+ },
+ "mahoba_4": {
+  "s": 27.92,
+  "at": [
+   0.04,
+   7.46,
+   10.38,
+   13.7,
+   19.38
+  ],
+  "say": [
+   "Paramardi stayed king, and ruled on for years after Prithviraj was dead.",
+   "So what did the raid bring?",
+   "It left an enemy at his border.",
+   "The kings of the north were many, and each had an old quarrel with the next.",
+   "Far in the north-west, meanwhile, the horsemen of Ghor were coming down from their mountains, a little farther every time."
+  ],
+  "key": "3a1a62e549ff"
  },
  "mahoba_story": {
   "s": 45.38,

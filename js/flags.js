@@ -1,6 +1,7 @@
 // The flags of the royal houses: at the mast of the Royal Hall, and over kings and princes in battle. They come on top of the side's colour, never in its place.
 // Pictures: tools/blender/flags.py. What is known of each flag, and what is our own design: docs/flags.md.
 // Whatever is missing is simply not drawn. Nothing here changes the game.
+import { stamped } from './fresh.js';
 import { PLAYERS, TILE_W } from './data.js';
 
 const BASE = 'assets/flags/', PIXEL = 2, PACE = 8; // sprite pixels per map pixel; pictures a second
@@ -8,13 +9,13 @@ let list = null; // key -> { name, mark, age, frames, foot, big }
 const sheets = {}, keys = {};
 
 const ready = typeof fetch === 'function' && typeof Image !== 'undefined'
-  ? fetch(BASE + 'flags.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((all) => { list = all; for (const k in all) if (all[k].name) keys[plain(all[k].name)] = k; return all; })
+  ? fetch(stamped(BASE + 'flags.json')).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((all) => { list = all; for (const k in all) if (all[k].name) keys[plain(all[k].name)] = k; return all; })
   : Promise.resolve({});
 function plain(name) { return String(name).toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, ''); } // "Pauravas" is "Paurava"
 
 function sheet(file) {
   let i = sheets[file];
-  if (!i) { i = sheets[file] = new Image(); i.src = BASE + file + '.webp'; }
+  if (!i) { i = sheets[file] = new Image(); i.src = stamped(BASE + file + '.webp'); }
   return i.complete && i.naturalWidth ? i : null;
 }
 
@@ -27,7 +28,7 @@ export function flagOf(game, owner) {
 }
 
 // For story screens and lists: { name, mark: 'known' | 'coins' | 'ours', src, crop: [x, y, w, h] } or null. The large picture is one still.
-export const portrait = (key) => ready.then((all) => (all[key] && all[key].big ? { name: all[key].name, mark: all[key].mark, src: BASE + key + '_big.webp', crop: all[key].big.slice(0, 4) } : null));
+export const portrait = (key) => ready.then((all) => (all[key] && all[key].big ? { name: all[key].name, mark: all[key].mark, src: stamped(BASE + key + '_big.webp'), crop: all[key].big.slice(0, 4) } : null));
 
 const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
 function cloth(key, t) {

@@ -7,6 +7,7 @@
 //   assets/story/<picture>/         scene.json, its boards and figures as webp, and half as large ones under s/ for small screens (made by tools/blender/story_box.py)
 //   assets/voice/stories/<id>_<n>.mp3   the narrator, page 1, 2, ... No file: silence, and time to read.
 // Nothing is fetched before a story is wanted.
+import { stamped } from './fresh.js';
 const DIR = 'assets/story/', VOICE = 'assets/voice/stories/', WORDS = 'aoi-story-words', TELLER = 'aoi-teller';
 const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const soft = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * t * (t * (6 * t - 15) + 10); };
@@ -32,8 +33,8 @@ export function times(parts, long, at) {
 }
 export const readingTime = (text) => Math.max(5, text.split(/\s+/).length / PACE + 1.5);
 
-const picture = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => no(new Error(src)); i.src = src; });
-const json = (src) => fetch(src).then((r) => { if (!r.ok) throw new Error(src); return r.json(); });
+const picture = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => no(new Error(src)); i.src = stamped(src); });
+const json = (src) => fetch(stamped(src)).then((r) => { if (!r.ok) throw new Error(src); return r.json(); });
 
 export class Story {
   constructor(app) {
@@ -47,7 +48,7 @@ export class Story {
 
   build() {
     if (this.root) return;
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/story.css'; this.dressed = new Promise((ok) => { l.onload = l.onerror = ok; }); document.head.append(l);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = stamped('css/story.css'); this.dressed = new Promise((ok) => { l.onload = l.onerror = ok; }); document.head.append(l);
     const r = this.root = document.createElement('div'); r.id = 'screen-story'; r.className = 'screen'; r.hidden = true; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'Story');
     r.innerHTML = '<canvas aria-hidden="true"></canvas><div class="head"><h2></h2><p></p></div><div class="foot"><p class="words" aria-live="polite"></p>' +
       '<div class="keys"><button type="button" class="plain" data-do="back">Back</button><button type="button" class="plain" data-do="again">Repeat</button><button type="button" class="plain" data-do="on">Next</button>' +
@@ -88,7 +89,7 @@ export class Story {
     const a = this.app.audio; if (!a.ctx || a.muted) return Promise.resolve(null);
     const file = VOICE + (page.voice || `${id}_${n + 1}.mp3`);
     this.said ||= {}; this.saying ||= json(VOICE + 'stories.json').then((q) => { this.said = q; }, () => {}); // the voices there are; no other is asked for
-    if (!this.voices.has(file)) this.voices.set(file, this.saying.then(() => (page.voice || this.said[`${id}_${n + 1}`] ? fetch(file) : { ok: false })).then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => a.ctx.decodeAudioData(b, ok, no))).catch(() => { this.voices.delete(file); return null; }));
+    if (!this.voices.has(file)) this.voices.set(file, this.saying.then(() => (page.voice || this.said[`${id}_${n + 1}`] ? fetch(stamped(file)) : { ok: false })).then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => a.ctx.decodeAudioData(b, ok, no))).catch(() => { this.voices.delete(file); return null; }));
     if (this.voices.size > 3) this.voices.delete(this.voices.keys().next().value); // the page being read, the next one and the one before: a minute of speech unpacked is 11 MB
     return this.voices.get(file);
   }
@@ -101,7 +102,7 @@ export class Story {
     const show = (on) => { b.textContent = on ? 'Stop the voice' : 'Listen'; }, keep = (v) => { try { localStorage.setItem(TELLER, v); } catch (e) { /* storage unavailable */ } }; let wish = 0;
     const stop = () => { wish++; if (mark.v) { const { s, g } = mark.v, t = a.ctx.currentTime; mark.v = null; g.gain.setTargetAtTime(0, t, 0.05); try { s.stop(t + 0.3); } catch (e) { /* has ended by itself */ } this.app.music.under?.(1, 0.8); } mark.on = false; show(false); };
     const go = async () => {
-      const w = ++wish; mark.on = true; show(true); let v = null; try { const r = await fetch(`${VOICE}${name}.mp3`); v = r.ok && await new Promise(async (ok, no) => a.ctx.decodeAudioData(await r.arrayBuffer(), ok, no)); } catch (e) { /* no voice today */ }
+      const w = ++wish; mark.on = true; show(true); let v = null; try { const r = await fetch(stamped(`${VOICE}${name}.mp3`)); v = r.ok && await new Promise(async (ok, no) => a.ctx.decodeAudioData(await r.arrayBuffer(), ok, no)); } catch (e) { /* no voice today */ }
       if (w !== wish || this.telling !== mark) return; if (!v || a.muted) { mark.on = false; show(false); return; }
       const s = a.ctx.createBufferSource(), g = a.ctx.createGain(); s.buffer = v; s.connect(g); g.connect((a.parts && a.parts.teller) || a.roof || a.ctx.destination); s.start(a.ctx.currentTime + 0.5); mark.v = { s, g }; this.app.music.under?.(0.3, 0.8); s.onended = () => { if (mark.v && mark.v.s === s) stop(); };
     };
@@ -204,6 +205,10 @@ export class Story {
   flicker(t, seed = 0) { return 0.86 + 0.09 * Math.sin(t * 9.1 + seed) + 0.06 * Math.sin(t * 14.7 + seed * 2.3) + 0.05 * Math.sin(t * 23.3 + seed * 1.7); }
   board(p, t, lay, at, S) {
     const c = this.cx, quiet = this.still.matches; let dx = p.x || 0, dy = p.y || 0;
+    if (p.bolt) { // lightning: seen for a moment only, once in so many seconds
+      const q = quiet ? 0.1 : (t + (p.bolt[1] || 0)) % p.bolt[0], a = q < 0.12 ? 1 : q < 0.2 ? 0.25 : q < 0.5 ? 0.9 * (0.5 - q) / 0.3 : 0; if (a <= 0) return;
+      c.globalAlpha = a; lay(p.img, p.at, p.z, dx, dy); c.globalAlpha = 1; if (!quiet) { c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(150,170,220,${0.22 * a})`; c.fillRect(0, 0, this.w, this.h); c.globalCompositeOperation = 'source-over'; } return;
+    }
     if (p.go && !quiet) { dx += p.go[0] * t; dy += p.go[1] * t; }
     if (p.bob && !quiet) dy += p.bob[0] * Math.sin(t * p.bob[1] + (p.bob[2] || 0));
     if (p.cols) { // a figure that moves: its phases stand in rows in one picture
@@ -231,6 +236,7 @@ export class Story {
     for (let i = 0; i < d.n; i++) {
       const a = (i * 0.618034) % 1, b = (i * 0.754878) % 1, q = (i * 0.569841) % 1, z = d.z[0] + (d.z[1] - d.z[0]) * q, sp = 0.4 + 0.9 * ((i * 0.38197) % 1);
       const X = o[0] - 1 + (((a * (o[2] - o[0] + 2) + d.go[0] * t * sp + 0.25 * Math.sin(t * 0.5 + i)) % (o[2] - o[0] + 2)) + (o[2] - o[0] + 2)) % (o[2] - o[0] + 2), H = d.y[1] - d.y[0], Y = d.y[0] + (((b * H + d.go[1] * t * sp + 0.15 * Math.sin(t * 0.7 + i * 2)) % H) + H) % H;
+      if (d.rain) { const [x0, y0] = at(X, Y, z), [x1, y1] = at(X + d.go[0] * 0.05, Y + d.go[1] * 0.05, z); c.globalAlpha = d.a * (0.4 + 0.6 * q); c.strokeStyle = d.c; c.lineWidth = Math.max(0.7, at(1, 0, z)[2] * d.r); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); continue; } // falling water: a short stroke along its way
       const [x, y, s] = at(X, Y, z), r = s * d.r * (0.5 + 0.8 * q); c.globalAlpha = d.a * (0.45 + 0.55 * Math.sin(t * 0.8 + i * 1.7) ** 2) * Math.min(1, (Y - d.y[0]) * 2, (d.y[1] - Y) * 2); c.fillStyle = d.c; c.beginPath(); c.arc(x, y, Math.max(0.6, r), 0, 7); c.fill();
     }
     c.globalAlpha = 1;

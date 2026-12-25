@@ -4,7 +4,8 @@
 // town (everybody in the town), plain (everybody to the camp at once), idle.
 // split (the reserve shared among the passes for good), one (everybody at the middle pass), idle.
 import * as file from '../../js/missions/pulakeshin.js';
-export const GOOD = { narmada: ['watch'], vatapi: ['hold'] }, BAD = { narmada: ['chase', 'first', 'river', 'split', 'one', 'idle'], vatapi: ['road', 'sleep', 'town', 'plain', 'idle'] };
+// uncle: feed (carts to the nearest empty village, the men against his riders, later all at the store), alone (carts, but nobody guards), sit (carts stay, everybody waits at the store), rush (everybody to his camp at once), idle.
+export const GOOD = { uncle: ['feed'], narmada: ['watch'], vatapi: ['hold'] }, BAD = { uncle: ['alone', 'sit', 'rush', 'idle'], narmada: ['chase', 'first', 'river', 'split', 'one', 'idle'], vatapi: ['road', 'sleep', 'town', 'plain', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -40,5 +41,18 @@ export const PLAY = {
     for (const k of [0, 1]) march(g, me.filter((u) => u.hill === k), H[k].top, 4);
     const close = [...foes].sort((a, b) => Math.min(far(a, home), far(a, H[0].top), far(a, H[1].top)) - Math.min(far(b, home), far(b, H[0].top), far(b, H[1].top)))[0];
     if (!close) march(g, rest, home, 5); else march(g, rest, [home, H[0].top, H[1].top].sort((a, b) => far(close, a) - far(close, b))[0], 4);
+  },
+  uncle(g, mode, me) {
+    const T = g.task, V = file.VILLAGES, S = file.STORE, P = me.find((u) => u.type === 'pulakeshin'), carts = g.ents.filter((u) => u.type === 'supplycart' && !u.dead), army = me.slice(), foes = men(g, 1); if (mode === 'idle' || !P) return;
+    if (mode === 'rush') { march(g, army, file.TENTS, 3); return; }
+    if (mode === 'sit') { march(g, army, S, 7); return; }
+    const taken = carts.filter((c) => c.load && c.order).map((c) => V.findIndex((v) => far(c.order, v) < 6));
+    for (const c of carts) if (c.load && !c.order) { const k = V.map((v, n) => n).filter((n) => !T.fed[n] && !taken.includes(n) && !foes.some((f) => far(f, V[n]) < 9)).sort((a, b) => far(V[a], S) - far(V[b], S))[0]; if (k !== undefined) { g.cmdMove([c], V[k].x, V[k].y, false); taken.push(k); } }
+    if (P.hp < P.maxHp * 0.45) P.weak = 1; else if (P.hp > P.maxHp * 0.75) P.weak = 0; if (P.weak) { flee(g, P, { x: S.x + 6, y: S.y + 4 }); army.splice(army.indexOf(P), 1); }
+    if (T.march || g.time > 300 || mode === 'alone') { march(g, army, { x: S.x - 6, y: S.y - 5 }, 6); return; }
+    const wait = V[2], raid = foes.filter((f) => f.to !== undefined).sort((a, b) => far(a, wait) - far(b, wait))[0];
+    for (const u of army) if (far(u, file.TENTS) < 21) u.back = 1; else if (far(u, file.TENTS) > 25) u.back = 0; // never near his camp
+    const safe = army.filter((u) => !u.back); for (const u of army) if (u.back) flee(g, u, wait);
+    march(g, safe, raid && far(raid, file.TENTS) > 25 && raid.leg ? raid : raid ? V[raid.to] : wait, 4);
   },
 };

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Renders one list of jobs on a computer of its own and saves every finished picture at once to its own branch.
-# Usage: tools/render/farm.sh a|b|c      (safe to stop and start again: finished jobs are skipped)
+# Usage: tools/render/farm.sh a..f      (safe to stop and start again: finished jobs are skipped)
 # DRY=1: nothing is committed or pushed. WORKERS=3: how many jobs run side by side. ONLY=n: only the first n jobs.
 cd "$(dirname "$0")/../.." || exit 1
 L=$1; LIST=tools/render/$L.txt; OUT=render-out; DONE=$OUT/done-$L.txt; FAIL=$OUT/failed-$L.txt; T=$(mktemp -d); B=claude/render-$L

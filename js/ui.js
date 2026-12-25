@@ -1,4 +1,5 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
+import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
@@ -17,10 +18,11 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const STONE = 'ring sunk tablet face tile tile_h tile_p tile_on tile_x qtile qtile_h qtile_p qtile_on chip chip_h chip_p plate plate_h plate_p prime prime_h prime_p zin zin_h zin_p zout zout_h zout_p joint lintelp lintel cornice wall pil arch mapbay march plaque gate'.split(' ');
 const fetched = {};
 function quarry(age) {
+  for (const a in fetched) if (a < age - 1) fetched[a] = []; // what the page still shows, the page keeps
   if (fetched[age] || !(age <= AGE_MAX)) return;
   const small = matchMedia('(max-width: 560px), (max-height: 520px)').matches;
   const plain = devicePixelRatio <= 1; // an ordinary screen has its own cut of the great carvings, see image-set in game.css
-  fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = `assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}${plain && /^(march|lintelp?|cornice|pil|arch|mapbay|joint)$/.test(n) ? '_1x' : ''}.webp`; return i; });
+  fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = stamped(`assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}${plain && /^(march|lintelp?|cornice|pil|arch|mapbay|joint)$/.test(n) ? '_1x' : ''}.webp`); return i; });
 }
 
 export class UI {
@@ -79,7 +81,7 @@ export class UI {
   // A new age is a great day: its name is hung up over the town for a moment.
   herald(age) {
     const h = $('herald'), img = h.querySelector('img');
-    img.src = `assets/ui/t_age${age}.png`; img.alt = AGES[age].name; img.hidden = false; img.onerror = () => { img.hidden = true; };
+    img.src = stamped(`assets/ui/t_age${age}.png`); img.alt = AGES[age].name; img.hidden = false; img.onerror = () => { img.hidden = true; };
     h.querySelector('p').textContent = 'Age ' + AGES[age].roman; h.hidden = false;
     clearTimeout(this.proclaimed); this.proclaimed = setTimeout(() => { h.hidden = true; }, 5500);
   }
@@ -131,6 +133,9 @@ export class UI {
       const b = sel[0];
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
     } else if (act === 'stop') g.cmdStop(inp.ownUnits());
+    else if (act === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } }
+    else if (act === 'out') { for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
+    else if (act === 'bell') { if (g.ring(0)) app.audio.play('bell'); else { this.toast('No more room inside'); app.audio.play('error'); } }
     else if (act === 'amove') app.view.amove = !app.view.amove;
     else if (act === 'gather') app.view.gather = !app.view.gather;
     else if (act === 'delete') { if (performance.now() - (this.called || 0) > 700) app.deleteSelected(); } // a double tap that called people must not send them away
@@ -229,7 +234,7 @@ export class UI {
     const look = LOOK.key + app.sprites.ages;
     if (this.look !== look) { this.look = look; this.fillPics($('quick')); }
     const pic = (kind, type, owner = 0) => `<img data-pic="${kind}:${type}:${owner}" alt="">`, broad = (type, at) => `<img data-pic="building:${type}:0:${at}:wide" alt="">`;
-    const ico = (name) => `<img src="assets/ui/${/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`}" alt="">`;
+    const ico = (name) => `<img src="${stamped('assets/ui/' + (/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`))}" alt="">`;
     // ---- command buttons
     const btns = [], vals = {};
     const btn = (act, arg, img, label, hint, cls = '', cost = null) =>
@@ -260,6 +265,7 @@ export class UI {
         btn('amove', '', ico('amove'), 'Attack-move', 'March to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
         hint = hint || (v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
       }
+      if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall or tower. There they get well, and more arrows fly.', 'plate');
       btn('stop', '', ico('stop'), 'Stop', 'Stop what they are doing (X)', 'plate');
       btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
     } else if (mine && first.kind === 'building') {
@@ -284,6 +290,10 @@ export class UI {
         }
         btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
       }
+      if (g.shelters(first)) {
+        if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody comes out', 'plate on');
+        else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall or tower', 'plate');
+      }
       if (first.built && first.def.trades) { // above what can be sold, below what can be bought; on a low screen side by side
         const p = g.players[0], low = innerHeight < 521, say = (way) => `<div class="deal">${way === 'sell' ? 'Sell' : 'Buy'}<b>${LOT}</b></div>`;
         const one = (way, r) => {
@@ -293,7 +303,7 @@ export class UI {
         if (low) for (const way of ['sell', 'buy']) { btns.push(say(way)); for (const r of RES) one(way, r); }
         else { btns.push(say('sell'), say('buy')); for (const r of RES) { one('sell', r); one('buy', r); } }
         vals.purse = p.market.purse;
-        btns.push('<div class="deal purse"><img src="assets/ui/i_pana.png" alt="">Panas<b data-v="purse"></b></div>');
+        btns.push(`<div class="deal purse"><img src="${stamped('assets/ui/i_pana.png')}" alt="">Panas<b data-v="purse"></b></div>`);
         hint = `Sell goods for panas, silver coins, and buy other goods with them. The dealers keep ${feeOf(p)} in a hundred.`;
       }
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
@@ -315,7 +325,7 @@ export class UI {
     let html = '';
     const now = {};
     if (!first && !v.placing) {
-      const men = g.ents.filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
+      const men = g.ents.flatMap((e) => (e.owner === 0 && e.guests ? [e, ...e.guests] : [e])).filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
       const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; now.work = many(work, 'villager'); now.men = many(men.length - work, 'soldier');
       html = `<div class="card realm"><button class="portrait" type="button" data-act="${hall ? 'home' : 'folk'}" data-arg="${king ? king.type : ''}" aria-label="${hall ? 'Go to the Royal Hall' : 'Select the king'}">${hall || !king ? pic('building', 'town') : pic('unit', king.type)}</button>` +
         `<div class="meta"><h3>${esc((g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[0])}</h3><div class="stat">${a.name}</div>${work ? '<div class="stat" data-v="work"></div>' : ''}<div class="stat" data-v="men"></div></div></div>`;
@@ -338,9 +348,10 @@ export class UI {
       if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of === 1 ? `Follows ${PLAYERS[1].name}` : 'Stray');
       else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${RES_LABEL[e.res].toLowerCase()} left`);
       else {
+        const more = bld && e.owner === 0 ? g.aid(e) : 0;
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`);
-        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) > 1 ? `${d.atk}\u00d7${volleyOf(e.type, its)}` : d.atk) : '') + num('Armour', bld ? armorOf(e.type, its) : d.armor || 0) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${d.atk}\u00d7${volleyOf(e.type, its) + more}` : d.atk) : '') + num('Armour', bld ? armorOf(e.type, its) : d.armor || 0) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + (e.owner === 0 && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
