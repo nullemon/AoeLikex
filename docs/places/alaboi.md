@@ -7,7 +7,7 @@ North is up. One tile is about 99 m. The player comes from the lower right, thro
 **The exact place of the battle is not known.** The names agree with this plain, and nobody has dug here.
 
 ## Sources
-- [S. K. Bhuyan, Lachit Barphukan and His Times](https://archive.org/download/in.ernet.dli.2015.528968/2015.528968.lachit-barphukan_djvu.txt) (1947): read, pages 63 to 69. "Near Alaboi Hill in the vicinity of Dalibari", a vast plain before the Mughal camp, "the level lands touched the Brahmaputra on one side and the Sesa river on the other"; the fight on the plains south of the hill; the four lines, the trenches, the second attack while the Ahoms went home.
+- [S. K. Bhuyan, Lachit Barphukan and His Times](https://archive.org/download/in.ernet.dli.2015.528968/2015.528968.lachit-barphukan_djvu.txt) (1947): read, pages 63 to 71. "Near Alaboi Hill in the vicinity of Dalibari", a vast plain before the Mughal camp, "the level lands touched the Brahmaputra on one side and the Sesa river on the other"; the fight on the plains south of the hill; the four lines, the trenches, the second attack while the Ahoms went home.
 - [Battle of Alaboi](https://en.wikipedia.org/wiki/Battle_of_Alaboi): read. The date.
 - [The Assam Tribune, Moidams believed to be of Alaboi martyrs](https://assamtribune.com/moidams-believed-to-be-of-alaboi-martyrs-discovered): read. Hundreds of small mounds near Posoria village in the Dadara area, on Molong Pahar in the Sitalabari forest. People there say that they are the graves of the fallen. Not dug.
 - [Kamrup district](https://kamrup.assam.gov.in/about-us/battle-alaboi-and-saraighat) **(x)**: "Alaboi near present day Dadara, Village-Pacharia".
