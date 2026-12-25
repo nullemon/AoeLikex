@@ -189,3 +189,4 @@ mkdir -p render-out/introfilm12 && CAST=/tmp/introdust70 W=960 SAMPLES=16 python
 mkdir -p render-out/story2/box && W=760 SAMPLES=64 RES=100 THREADS=4 python3 tools/blender/story_box.py render-out/story2 box inner
 mkdir -p render-out/introfilm13 && CAST=/tmp/introhog0 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm13 horses 0-5
 python3 tools/blender/pixel_art.py render-out/r rajput:5
+mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:1
