@@ -314,3 +314,4 @@ TILE=3x2:0 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py
 for w in tanaji suryaji hakimkhan ramshah jhala; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in bajirao malharrao ranojishinde suhail alexander; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 for w in mahmudkhalji babur humayun murad rahim; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:4
