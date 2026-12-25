@@ -210,3 +210,4 @@ for w in rustamzaman nusratkhan jaja ranamalla; do python3 tools/blender/busts.p
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees shisham_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees jamun_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees khejri_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees amaltas_1
