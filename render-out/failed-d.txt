@@ -8,13 +8,3 @@ all built
 04:42.048  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0054.png.part.png'
 picture 54 223.6 s peak GB 6.07
 Killed
-exit 143  CAST=/tmp/gatecast_09 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 54-59
-00:00.397  cycles           | WARNING CUEW initialization failed: Error opening the library
-gate built
-crown lower by 0.061
-Terminated
-exit 143  CAST=/tmp/gatecast_15 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 90-95
-00:00.312  cycles           | WARNING CUEW initialization failed: Error opening the library
-gate built
-crown lower by 0.061
-Terminated
