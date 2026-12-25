@@ -397,3 +397,4 @@ mkdir -p render-out/longbowman/draft && python3 tools/blender/soldiers.py render
 W=1280 H=720 SAMPLES=40 THREADS=2 python3 tools/blender/storypage.py render-out/storythings page
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=96-119@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:7
+CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 50-53
