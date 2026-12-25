@@ -23,3 +23,4 @@ mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/
 mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:7
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:1
 mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:0
+mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:5
