@@ -414,3 +414,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees pe
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:3
 CAST=/tmp/gate25g_04 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 24-29
 CAST=/tmp/gate25g_10 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 60-65
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees neem_3
