@@ -112,8 +112,10 @@ def effects(what, dur, t0, ref):
 
 def track(shots):
     """shots: (name, seconds, first second within the shot), one after the other."""
-    dur = sum(d for _, d, _ in shots); a = AT[shots[0][0]] + shots[0][2]; m = np.zeros((int(round(dur * SR)), 2)); music = read(MUSIC, a, dur + .1)[:len(m)]; m[:len(music)] += music * .92; ref = 20 * math.log10(math.sqrt(float((music ** 2).mean())) + 1e-9); t = 0.
-    for w, d, t0 in shots: add(m, effects(w, d, t0, ref), t); t += d
+    dur = sum(d for _, d, _ in shots); a = AT[shots[0][0]] + shots[0][2]; m = np.zeros((int(round(dur * SR)), 2)); music = read(MUSIC, a, dur + .1)[:len(m)]; m[:len(music)] += music * .92; t = 0.
+    late = lambda w: AT[w] >= 28; span = {k: sum(d for w, d, _ in shots if late(w) == k) for k in (False, True)}      # the last 17 s were approved as they are: their sounds are measured against their own music, whatever comes before
+    ref = {k: 20 * math.log10(math.sqrt(float((q ** 2).mean())) + 1e-9) for k, q in ((False, music[:int(round(span[False] * SR))]), (True, music[int(round(span[False] * SR)):])) if len(q)}
+    for w, d, t0 in shots: add(m, effects(w, d, t0, ref[late(w)]), t); t += d
     f = int(.04 * SR); m[:f] *= np.linspace(0, 1, f)[:, None]; f = int(.35 * SR)
     if a + dur < 44.9: m[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
     return m * min(1., .95 / np.abs(m).max())

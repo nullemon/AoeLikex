@@ -180,5 +180,59 @@
     "hi": "दक्षिण से पहुँचें, जहाँ किसी की नज़र नहीं है।"
    }
   }
+ },
+ "rudrama": {
+  "en": "Her father gave her a king’s name. Now she must show that it fits.",
+  "hi": "पिता ने उन्हें राजा का नाम दिया। अब उन्हें दिखाना है कि वे उसके योग्य हैं।",
+  "chapters": {
+   "orugallu": {
+    "en": "Your own city is shut. Win the lords, then the gate.",
+    "hi": "अपना ही नगर बंद है। पहले सरदारों को जीतें, फिर फाटक।"
+   },
+   "warangal": {
+    "en": "Two walls, one ditch, fifteen days. Hold!",
+    "hi": "दो दीवारें, एक खाई, पंद्रह दिन। डटे रहें!"
+   },
+   "chandupatla": {
+    "en": "You are old, but they stand because you are there.",
+    "hi": "आप बूढ़ी हैं, पर सैनिक आपको देखकर डटे रहते हैं।"
+   }
+  }
+ },
+ "rajaraja": {
+  "en": "Burn a fleet on the sand, bring a king home, and know when to turn back.",
+  "hi": "रेत पर खड़ा बेड़ा जलाएँ, एक राजा को घर पहुँचाएँ, और समय पर लौटें।",
+  "chapters": {
+   "kandalur": {
+    "en": "At sea you would lose. Burn the ships on the beach.",
+    "hi": "समुद्र में आप हार जाएँगे। जहाज़ तट पर ही जला दें।"
+   },
+   "saktivarman": {
+    "en": "Your guest has lost his kingdom. Take him home.",
+    "hi": "आपके मेहमान का राज्य छिन गया है। उन्हें घर पहुँचाएँ।"
+   },
+   "satyashraya": {
+    "en": "Winning is easy. Now get back over the river.",
+    "hi": "जीतना आसान था। अब नदी पार करके लौटें।"
+   }
+  }
+ },
+ "chandragupta": {
+  "en": "Nobody knew where he came from. He won an empire, village by village.",
+  "hi": "कोई नहीं जानता था कि वे कहाँ से आए। गाँव-गाँव जीतकर उन्होंने साम्राज्य बनाया।",
+  "chapters": {
+   "hotdish": {
+    "en": "You marched straight at the capital. Now run!",
+    "hi": "आप सीधे राजधानी पर चढ़ आए। अब भागें!"
+   },
+   "pataliputra": {
+    "en": "Eat from the edge: first the villages, then the city.",
+    "hi": "किनारे से शुरू करें: पहले गाँव, फिर नगर।"
+   },
+   "seleucus": {
+    "en": "Show him your elephants until he would rather talk.",
+    "hi": "उन्हें अपने हाथी दिखाएँ, जब तक वे बात करने न आएँ।"
+   }
+  }
  }
 }

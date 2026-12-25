@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/panhala.json`. Sketch plan with north, scale and tile numbers: [panhala.jpg](panhala.jpg) (left: the measured ground; right: the land of the game).
 
-North is up on the screen. One tile is about 59 m.
+North is up on the screen. The land is 110 by 127 tiles. One tile is about 45 m.
 
 ## Sources
 - [Panhala Fort](https://en.wikipedia.org/wiki/Panhala_Fort): coordinates (16.8089, 74.1092); more than 7 km of walls and natural scarps round a roughly triangular top; the main gate Teen Darwaza in the west; the bastion Rajdindi; Pavangad, the neighbour fort.
@@ -13,18 +13,18 @@ North is up on the screen. One tile is about 59 m.
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Fort | 16.8106, 74.1086 | 54, 23 | measured, position from Wikipedia |
-| Gate | 16.8146, 74.1030 | 42, 25 | Teen Darwaza, west side, from Wikipedia |
-| Rajdindi | 16.8163, 74.1082 | 46, 16 | name from Wikipedia, side from tradition |
-| Exit | 16.8181, 74.0742 | 0, 57 | direction from the walk |
-| Ring1 | 16.8125, 74.0957 | 35, 37 | guessed |
-| Ring2 | 16.8193, 74.0996 | 31, 23 | guessed |
-| Ring3 | 16.8166, 74.0859 | 17, 44 | guessed |
-| Ring4 | 16.8313, 74.0942 | 8, 14 | guessed |
-| Ring5 | 16.8298, 74.0777 | -11, 37 | guessed |
-| Ring6 | 16.8027, 74.0895 | 40, 58 | guessed |
-| Masai | 16.8174, 74.0859 | 16, 43 | measured; name from the walk |
-| Pavangad | 16.8055, 74.1255 | 82, 8 | direction, outside the land |
+| Fort | 16.8106, 74.1086 | 78, 38 | measured, position from Wikipedia |
+| Gate | 16.8146, 74.1030 | 63, 41 | Teen Darwaza, west side, from Wikipedia |
+| Rajdindi | 16.8163, 74.1082 | 68, 29 | name from Wikipedia, side from tradition |
+| Exit | 16.8181, 74.0742 | 8, 82 | direction from the walk |
+| Ring1 | 16.8125, 74.0957 | 54, 56 | guessed |
+| Ring2 | 16.8193, 74.0996 | 49, 38 | guessed |
+| Ring3 | 16.8166, 74.0859 | 30, 65 | guessed |
+| Ring4 | 16.8313, 74.0942 | 19, 26 | guessed |
+| Ring5 | 16.8298, 74.0777 | -5, 56 | guessed |
+| Ring6 | 16.8027, 74.0895 | 60, 84 | guessed |
+| Masai | 16.8174, 74.0859 | 29, 64 | measured; name from the walk |
+| Pavangad | 16.8055, 74.1255 | 115, 19 | direction, outside the land |
 
 ## Real
 The three-cornered top of the fort with its scarps, the narrow neck in the west, the long flat Masai plateau behind it, over which the way to Vishalgad really goes, the wooded valleys in the north and the low country in the south. The Sahyadri is built of level beds of black basalt, with flat tops and steep steps, and red earth. The hills of the game are painted so (`crag: basalt`). Teak has no picture of its own: sal stands in for it, with bamboo and mango.

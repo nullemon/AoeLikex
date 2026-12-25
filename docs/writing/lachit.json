@@ -5,10 +5,10 @@
   "title": "Itakhuli",
   "when": "Guwahati, November 1667",
   "story": "You are <b>Lachit</b>, and the king has just made you Borphukan, his governor of the west. He gave you a sword with a golden hilt. Your father began life as a bondsman, and rose to command an army. Four years ago the Mughals made the old king give up Guwahati and send his own daughter to them. Now their guns on the hill of Itakhuli rule the river. An officer called Bagh Hazarika knows a way up in the dark. All that he needs is water.",
-  "hint": "Send the small band up the hill by night to wet the guns, then storm the fort before the relief fleet comes.",
+  "hint": "Send a few men up the hill by night to wet the guns, then storm the fort before enemy ships bring help.",
   "goals": [
    "Take the fort of Itakhuli",
-   "Be inside before the relief fleet lands",
+   "Be inside before enemy ships bring help",
    "Keep Lachit alive"
   ],
   "messages": [
@@ -17,7 +17,7 @@
    "One gun is full of water. It will not speak tomorrow.",
    "Morning. Count the guns that stay silent.",
    "Ladders to the wall!",
-   "Sails downriver. The relief fleet is coming.",
+   "Sails down the river. Ships are bringing them help.",
    "The gate of Itakhuli is open."
   ],
   "won": "Itakhuli is yours, and with it the river. The people of Guwahati can go home.",

@@ -3,12 +3,33 @@
 Written from the list that came with the recordings (December 2026). The older pieces of music (`banners`, `ganga`, `tuskers`, `evening`, `court`, `ages`, `start`, `middle`, `tension`, `battle`, `last`, `victory`, `defeat`) are made by `tools/music/compose.py` alone, the voices by `tools/voice/shout.py`.
 
 ## Licences
-- **Recordings from Freesound:** all marked CC0 (given to the public domain). They were taken from FSD50K, a research collection by the makers of Freesound (https://zenodo.org/records/4060432), which notes the licence of every clip. No credit is required; the numbers are here so that each sound can be traced. **The licences are taken from that collection's list: the pages were not opened one by one, and we could not open the collection ourselves to check it again.** Do that once before the game is sold.
+- **Recordings from Freesound (162):** the list that came with them marks every one as CC0 (given to the public domain: no name asked, may be sold). It was taken from FSD50K, a research collection by the makers of Freesound (https://zenodo.org/records/4060432), which notes the licence of every clip; it also holds clips under CC BY, CC BY-NC and Sampling Plus, so the list matters. How far this could be checked stands under "Check of 25 December 2026".
 - **Peafowl:** https://commons.wikimedia.org/wiki/File:Pavo_cristatus_(call).ogg . Its page was opened on 24 December 2026: "I, the copyright holder of this work, release this work into the public domain."
-- **161342 and 187767** are, according to the page's uploader, cut from films of the government of the United States, which are in the public domain.
-- Nothing under any other licence was found in the list, so nothing had to be left out for that reason.
+- **161342 and 187767** are cut from films of the government of the United States (161342: the US Army), which are in the public domain; their pages say so and are marked CC0. The uploader once took other sounds out of the same series because somebody claimed they came from a library (note on opengameart.org, "Tiny Naval Battle Sounds Set"); these two are still there.
 - **The conch of the attack alarm is the one recording that asks for a name:** "Conch shell.ogg", recorded by David Bolton on 18 February 2006, https://commons.wikimedia.org/wiki/File:Conch_shell.ogg (page opened on 25 December 2026; the player may choose the licence, we take CC BY 2.5, https://creativecommons.org/licenses/by/2.5/). He is named in the game under Menu, Licences (`js/licences.js`), with a note that the recording was changed. The original lies in `tools/sound/source/Conch_shell.ogg`.
 - **The tunes** were written for this game; no loops, no music generator. Nobody has compared them with existing tunes.
+
+### Check of 25 December 2026
+Freesound, Zenodo and Hugging Face cannot be opened from the machine the game is made on. The licences were therefore read from what a web search shows of the Freesound pages. That is not the same as opening the page.
+
+- **CC0 seen on the recording's own page (29):** 59245, 69509, 84359, 155312, 161342, 169127, 177253, 187767, 188182, 244947, 248103, 273911, 316921, 319512, 326851, 340583, 347036, 347647, 362283, 365134, 373929, 389692, 394180, 402465, 408763, 410343, 411743, 414848, 429706.
+- **CC0 seen only on other recordings by the same person, or in what the maker says of the whole series (83):** 13837, 55873, 55874, 55885, 55889, 55891, 55892, 55904, 55906, 55907, 70883, 70884, 106130, 109359, 148972, 149092, 159663, 164482, 164485, 219627, 233106, 260121, 260123, 319231, 326782, 326795, 326800, 326838, 326841, 326848, 326850, 336587, 336589, 340579, 340928, 346694, 350417, 360702, 371881, 373261, 373270, 373286, 373288, 373648, 373651, 373653, 373654, 373915, 373916, 373919, 373930, 374039, 378292, 385947, 386100, 386222, 386224, 386226, 387225, 391841, 393004, 394178, 394185, 394754, 395264, 395417, 395617, 398080, 398734, 398746, 398778, 400702, 402464, 406271, 406272, 406273, 406274, 406275, 411844, 418337, 420321, 420322, 422963. All orchestra notes belong here: flute, oboe, horn, trombone and kettle drums are from VSCO 2 Community Edition, which its publisher Versilian Studios gives out as CC0; the violin (55873 to 55907) is by ldk1609, whose other notes are marked CC0, while a page of 2014 about an instrument built from them still names CC BY.
+- **Nothing found, neither for nor against (38):** 34708, 170015, 172624, 176227, 189540, 189551, 200339, 245674, 249158, 268958, 321143, 353799, 354104, 368805, 370864, 380488, 385913, 390124, 392030, 392236, 394071, 394877, 395222, 398091, 400407, 400409, 412748, 413544, 414064, 418155, 418156, 419928, 419931, 420105, 420482, 422743, 424136, 431603.
+- **Doubtful: something speaks against the list (12). Open these pages first, or replace the sounds, before the game is sold:**
+
+| Number | What speaks against it | Heard in |
+|---|---|---|
+| 82801 | the uploader's profile puts all their sounds under Sampling Plus 1.0 (asks for a name, forbids advertising) | `arrowhit`, `arrowshield`, `arrowground` |
+| 400997, 401041, 401126, 401198 | another sound by the same person is CC BY-NC: may not be sold | `ram`, `gate_close`, `elephantfall`, `gate_open` |
+| 400113, 400115, 400116 | the profile says "free for non commercial usage", though other coins of the same person are marked CC0 | `coins`, `market` |
+| 386007 | another sound of the same series is CC BY 4.0 | `arrowground`, `ballearth`, `pick`, `pickiron`, `hoe` |
+| 428103 | most other sounds of the same person that were seen are CC BY 4.0 | `sheep` |
+| 165532 | 44 sounds of the same person are CC BY, one is CC0; which one was not to be seen | `charge`, `horsefall` |
+| 177045 | the same person uses both CC0 and CC BY | `arrowshield` |
+
+A page is https://freesound.org/s/NUMBER/ ; the licence stands below the download button. CC0 cannot be taken back: if a page now shows something else, the entry in FSD50K (`dev_clips_info_FSD50K.json` or `eval_clips_info_FSD50K.json`) decides what held when it was copied; keep a copy of it.
+
+The opening film is mixed from the same files (`tools/blender/opening_cut.py`): if one of them is replaced, mix the film again.
 
 ## Music
 Tanpura, sarod, rabab, veena, dotara and the hand drums are calculated. Bansuri, sarangi, shehnai, nagaswaram, tutari and conch are single recorded notes of Western instruments (flute, violin, oboe, trombone, horn), bent and shaped; nagara are kettle drums, the clappers wooden hits.

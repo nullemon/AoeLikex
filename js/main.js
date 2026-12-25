@@ -140,7 +140,7 @@ const app = {
     at.hidden = !on; document.querySelector('#screen-menu > .sheet').hidden = on;
   },
   togglePause() {
-    if (!this.game || this.game.over) return;
+    if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused;
     $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false);
   },

@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/purandar.json`. Sketch plan with north, scale and tile numbers: [purandar.jpg](purandar.jpg) (left: the measured ground; right: the land of the game).
 
-North is up on the screen. One tile is about 49 m.
+North is up on the screen. The land is 110 by 127 tiles. One tile is about 38 m.
 
 ## Sources
 - [Purandar Fort](https://en.wikipedia.org/wiki/Purandar_Fort): coordinates (18.2808, 73.9736), 1,374 m; two levels, the lower one (machi) on the north side with a gate between two towers; Vajragad, the smaller fort, on the east.
@@ -12,16 +12,16 @@ North is up on the screen. One tile is about 49 m.
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Fort | 18.2783, 73.9720 | 37, 58 | on the measured ridge; Wikipedia gives a point 300 m north-east of it |
-| Gate | 18.2805, 73.9744 | 37, 51 | north side from Wikipedia, exact place guessed |
-| Bend1 | 18.2842, 73.9836 | 45, 31 | guessed |
-| Bend2 | 18.2864, 73.9767 | 31, 38 | guessed |
-| Bend3 | 18.2798, 73.9790 | 45, 45 | guessed |
-| Stones1 | 18.2827, 73.9820 | 45, 36 | guessed |
-| Stones2 | 18.2849, 73.9750 | 31, 43 | guessed |
-| Stones3 | 18.2783, 73.9773 | 45, 50 | guessed |
-| Camp | 18.2943, 73.9803 | 24, 20 | guessed |
-| Vajragad | 18.2845, 73.9889 | 53, 23 | measured peak, name from Wikipedia |
+| Fort | 18.2783, 73.9720 | 56, 84 | on the measured ridge; Wikipedia gives a point 300 m north-east of it |
+| Gate | 18.2805, 73.9744 | 56, 75 | north side from Wikipedia, exact place guessed |
+| Bend1 | 18.2842, 73.9836 | 67, 49 | guessed |
+| Bend2 | 18.2864, 73.9767 | 49, 58 | guessed |
+| Bend3 | 18.2798, 73.9790 | 67, 67 | guessed |
+| Stones1 | 18.2827, 73.9820 | 67, 55 | guessed |
+| Stones2 | 18.2849, 73.9750 | 49, 64 | guessed |
+| Stones3 | 18.2783, 73.9773 | 67, 73 | guessed |
+| Camp | 18.2943, 73.9803 | 39, 34 | guessed |
+| Vajragad | 18.2845, 73.9889 | 77, 38 | measured peak, name from Wikipedia |
 
 ## Real
 The long narrow ridge from west-south-west to east-north-east, its fall to both sides, the peak of Vajragad in the east, the open country in the north from which one climbs, the lower spurs. The way up on the north side. The Sahyadri is built of level beds of black basalt, with flat tops and steep steps, and red earth. The hills of the game are painted so (`crag: basalt`). Teak has no picture of its own: sal stands in for it, with bamboo and mango.
@@ -37,3 +37,5 @@ The cantonment, the church and the statue, all later. The temple on the summit i
 
 ## Free
 Trees, fields and wells in the plain.
+
+The wall was made longer than before (18 by 10 of the old tiles), so that eighty men can stand in the yard and be seen; a rule of the game.
