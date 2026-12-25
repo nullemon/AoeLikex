@@ -1,6 +1,7 @@
 """The credits: a long carved wall in lamplight with reliefs of the four ages, then the river city in the evening, where the only words stand: they are cut into the stone of the water stairs. Pictures of full size, not sprites.
 
     W=1440 SAMPLES=24 python3 tools/blender/credits.py <outdir> wall[:from-to]     the wall seen straight, W picture pixels for each 1440 of its length; from-to: only this stretch
+    FRAMES=0-23@12 W=1280 H=720 python3 tools/blender/credits.py <outdir> walk        the camera's walk along the wall, twelve pictures a second (see track())
     W=1280 H=720 python3 tools/blender/credits.py <outdir> steps                     the water stairs with the words at dusk (H greater than W: upright). TILE and MOVE as in pavilion.py
 OWNER is the only personal name in the game; it was given by the owner on 24 December.
 """
@@ -155,7 +156,7 @@ def length(): return (REL + PIL) * len(PLAN) + PIL
 
 
 def wall_():
-    m = weathered('near', '#ffffff', '#1c0c08', '#e0a57e', .9, .80, .35, True, 0, .28); pl = weathered('near_plain', '#8c4833', '#1f0e09', '#d89a74', .9, .82, .6, False, 0, .35, 0, .5); L = length(); U = 100.
+    m = PV.buff(weathered('near', '#ffffff', '#1a110c', '#a98464', .9, .84, .45, True, 0, .30), .66, 1.30, .532); pl = weathered('near_plain', '#86705c', '#1f1610', '#b89d82', .9, .82, .6, False, 0, .35, 0, .5); L = length(); U = 100.
     def on(s, x, y, step=2, flip=1):
         X, Y, Z = s.x[::step, ::step] / 2, s.y[::step, ::step] / 2, s.H[::step, ::step] / 2; return surface((x + X) / U, -Z / U * 1.15, (HT - y - Y) / U, m, PV.sand(s.C[::step, ::step] * 1.6, .16) * aged(x + X, y + Y))
     def aged(X, Y):                                                    # soot above every lamp, grease where hands pass, washed-out paint, damp at the foot
@@ -173,39 +174,61 @@ def wall_():
         x += w
     for i in range(int(L / 480) + 1):
         if seen(i * 480, i * 480 + 480): on(co, i * 480, 0); on(ba, i * 480, LOW)
-    box(L / U + 6, 1, HT / U + 1, (L / U / 2, .95, HT / U / 2), pl); br = brass(); flame = simple('flame', '#ffb347'); n = Nodes(flame.node_tree); n.L.new(n.node('Emission', 0, None, Color=lin4('#ffb347'), Strength=30.), next(q for q in n.N if q.type == 'OUTPUT_MATERIAL').inputs[0])
+    box(L / U + 6, 1, HT / U + 1, (L / U / 2, .95, HT / U / 2), pl); br = brass(); flame = simple('flame', '#ffb347'); n = Nodes(flame.node_tree); n.L.new(n.node('Emission', 0, None, Color=lin4('#ffb347'), Strength=16.), next(q for q in n.N if q.type == 'OUTPUT_MATERIAL').inputs[0])
     for i, x in enumerate(ledge):              # an oil lamp at the foot of every pilaster
         if not seen(x - 700, x + 700): continue
         at = (x / U, -.46, (HT - LOW) / U); loft([(0, .16, .16), (.05, .17, .17), (.07, .06, .06), (.20, .045, .045), (.23, .16, .16), (.31, .25, .25), (.32, .24, .24), (.27, .1, .1)], br, loc=at, seg=36, sub=3); wick((at[0], at[1] - .16, at[2] + .32), .30, flame)
-        l = bpy.data.lights.new('l', 'POINT'); l.energy = 330 * (1, .8, 1.1, .9)[i % 4]; l.color = lin('#ffca94'); l.shadow_soft_size = .10; o = bpy.data.objects.new('l', l); o.location = (at[0], at[1] - 1.25, at[2] + 1.1); bpy.context.scene.collection.objects.link(o)
+        l = bpy.data.lights.new('lamp_wall', 'POINT'); l.energy = 320 * (1, .55, 1.15, .8, .95)[i % 5]; l.color = lin('#ffcb9a'); l.shadow_soft_size = .05; o = bpy.data.objects.new('l', l); o.location = (at[0], at[1] - .85, at[2] + .75); bpy.context.scene.collection.objects.link(o)
     return L
 
 
 RANGE = [0, 1e9]; LEDGE = []
 
 
+def room(a, b, power=1.):
+    """What the lamps do not reach: a last grey of evening from the open side, and one long weak light for the upper row."""
+    s = bpy.context.scene; l = bpy.data.lights.new('row', 'AREA'); l.energy, l.color, l.shape, l.size, l.size_y = 5. * power * (b - a) / 100, lin('#ffd9ae'), 'RECTANGLE', (b - a) / 100 + 4, .3; o = bpy.data.objects.new('row', l); s.collection.objects.link(o); o.location = ((a + b) / 200, -2.4, HT / 100 + .2); o.rotation_euler = Vector((0, -2.4, .75)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False
+    w_ = bpy.data.worlds.new('dark'); s.world = w_; w_.use_nodes = True; q = next(q for q in w_.node_tree.nodes if q.type == 'BACKGROUND'); q.inputs[0].default_value = lin4('#6d7c9c'); q.inputs[1].default_value = .30 * power
+    l = bpy.data.lights.new('moon', 'SUN'); l.energy, l.color, l.angle = 1.5 * power, lin('#a9bcdf'), R(3); o = bpy.data.objects.new('moon', l); s.collection.objects.link(o); o.rotation_euler = Vector((-.7, -.8, 1.)).to_track_quat('Z', 'Y').to_euler()
+
+
+def walk(t):
+    """Where the camera is at second t of the walk along the wall (WALK seconds): place along the wall, distance, height, turn to the side. It sets off gently, slows a little before each picture, comes closer and draws back."""
+    k = t / WALK; e = k * k * (3 - 2 * k) * .35 + k * .65; L = length() / 100; n = len(PLAN); e = e - .55 * math.sin(2 * math.pi * n * e) / (2 * math.pi * n); half = PIL / 200 + .6; x = half + 3.4 + (L - 2 * half - 6.8) * e; close = .5 - .5 * math.cos(2 * math.pi * k * 2); return x, 9.7 - 1.7 * close, 4.45 - .10 * close + .03 * math.sin(t * .9), 9. * math.cos(math.pi * k)
+
+
+WALK = 26.
+def track(path):
+    """FRAMES=0-23@12: pictures of the walk along the wall, twelve a second, as an eye sees it: carved depth shifts, flames burn, their light breathes. Each job builds only the stretch it sees."""
+    import time; q, fps = os.environ['FRAMES'].split('@'); a, b = (int(v) for v in q.split('-')); fps = float(fps); half = .62 if not PV.TALL else .24; f = lambda k: walk(min(k / fps, WALK)); X = [f(k) for k in (a, (a + b) // 2, b)]; side = lambda q: q[1] * math.tan(math.atan(half) + R(abs(q[3]))) * 1.08 + .5; RANGE[:] = [100 * min(q[0] - side(q) for q in X), 100 * max(q[0] + side(q) for q in X)]; grand(PV.W, PV.H, int(os.environ.get('SAMPLES', 24)), exposure=.25); s = bpy.context.scene; s.cycles.max_bounces = 3; wall_(); room(*RANGE, .45)
+    c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; c.sensor_fit = 'HORIZONTAL'; c.angle = 2 * math.atan(half); c.dof.use_dof = True; c.dof.aperture_fstop = 1.6; s.render.use_persistent_data = True; s.cycles.seed = 3; s.render.use_motion_blur = True; s.render.motion_blur_shutter = .35
+    def place(k, at): x, d, h, turn = f(k); o.location = (x, -d, h); o.rotation_euler = (R(90 - .8), 0, R(-turn)); c.dof.focus_distance = d; [o.keyframe_insert(q, frame=at) for q in ('location', 'rotation_euler')]
+    for k in range(a, b + 1):
+        g = '%s-%04d.png' % (path, k)
+        if os.path.exists(g): continue
+        t = time.time(); o.animation_data_clear(); [place(k + d, 10 + d) for d in (-1, 1, 0)]; s.frame_set(10); PV.flicker((k / fps / 8.) % 1); s.render.filepath = g; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('walk', k, round(time.time() - t), 's', flush=True)
+
+
 def wall_picture(a, b):
     w = int(os.environ.get('W', 1440)) / 1440; RANGE[:] = [a, b]; grand(int(round((b - a) * w)), int(round(HT * w)), int(os.environ.get('SAMPLES', 24))); s = bpy.context.scene; s.cycles.max_bounces = 3; wall_()
     c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(b - a, HT) / 100; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; o.location = ((a + b) / 200, -20, HT / 200); o.rotation_euler = (R(90), 0, 0)
-    l = bpy.data.lights.new('row', 'AREA'); l.energy, l.color, l.shape, l.size, l.size_y = 34. * (b - a) / 100, lin('#ffd9ae'), 'RECTANGLE', (b - a) / 100 + 4, .3; o = bpy.data.objects.new('row', l); s.collection.objects.link(o); o.location = ((a + b) / 200, -2.4, HT / 100 + .2); o.rotation_euler = Vector((0, -2.4, .75)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False
-    w_ = bpy.data.worlds.new('dark'); s.world = w_; w_.use_nodes = True; q = next(q for q in w_.node_tree.nodes if q.type == 'BACKGROUND'); q.inputs[0].default_value = lin4('#5a6c9c'); q.inputs[1].default_value = .22
-    l = bpy.data.lights.new('moon', 'SUN'); l.energy, l.color, l.angle = 1.1, lin('#8fa8dc'), R(4); o = bpy.data.objects.new('moon', l); s.collection.objects.link(o); o.rotation_euler = Vector((-.7, -.8, 1.)).to_track_quat('Z', 'Y').to_euler()
+    room(a, b)
 
 
 # ------------------------------------------------------------------ the water stairs in the evening
-def plinth(w, h, px=170, seed=4):
+def plinth(w, h, px=170, seed=4, text=None):
     """The face of the landing, w x h metres: courses of long blocks, chipped and washed, the words cut into them with a chisel; the joints run through the letters as they do where stone is lettered in place. Returns places, depths, colours."""
     nx, ny = int(w * px), int(h * px); X, Y = np.meshgrid((np.arange(nx) + .5) / px, (np.arange(ny) + .5) / px); g = np.random.default_rng(seed); N = lambda s_, k, o=4: PV.noisy(X, Y, s_, 90 + k, o); wob = .012 * N(.9, 1)
     rows = np.cumsum([0, .40, .56, .62, .60, .52, .7, .7, .7]); D = np.zeros((ny, nx)); tone = np.zeros((ny, nx)); J = np.full((ny, nx), 9.)
-    z = 1.42; L = letters.lay(WORDS, z, .035); x0, x1 = min(q.bounds[0] for _, q in L), max(q.bounds[2] for _, q in L); f = min(1., (w - .9) / (x1 - x0)); foot = rows[1] + (rows[4] - rows[1]) / 2 + z * f * .34; mid = sorted(w / 2 + f * ((q.bounds[0] + q.bounds[2]) / 2 - (x0 + x1) / 2) for _, q in L)      # joints are moved to the middle of the nearest letter, so that none reads as a stroke
+    z = 1.42; L = letters.lay(WORDS, z, .035); x0, x1 = min(q.bounds[0] for _, q in L), max(q.bounds[2] for _, q in L); tc, tw = text or (w / 2, w); f = min(1., (tw - .9) / (x1 - x0)); foot = rows[1] + (rows[4] - rows[1]) / 2 + z * f * .34; mid = sorted(tc + f * ((q.bounds[0] + q.bounds[2]) / 2 - (x0 + x1) / 2) for _, q in L)      # joints are moved to the middle of the nearest letter, so that none reads as a stroke
     for i in range(len(rows) - 1):
         m = (Y >= rows[i]) & (Y < rows[i + 1]); cuts = np.cumsum(np.r_[-g.uniform(.1, 1.2), g.uniform(.8, 2.1, 30)]); cuts = np.array([min(mid, key=lambda q: abs(q - c_)) if 1 <= i <= 3 and mid[0] < c_ < mid[-1] else c_ for c_ in cuts]); c = np.searchsorted(cuts, X[0]); e = np.minimum(np.abs(X - cuts[np.clip(c - 1, 0, 30)][None] + wob), np.abs(X - cuts[np.clip(c, 0, 30)][None] + wob)); e = np.minimum(e, np.minimum(np.abs(Y - rows[i] + wob), np.abs(Y - rows[i + 1] + wob))); J[m] = e[m]; q = g.uniform(-1, 1, 40)[c]; tone[m] = np.broadcast_to(q, m.shape)[m]; D[m] += np.broadcast_to(g.normal(0, .006, 40)[c], m.shape)[m]
     chip = np.clip(N(.16, 2) + .5 * N(.05, 3) - .15, 0, 1); joint_ = np.exp(-(J / (.007 + .016 * chip)) ** 2); D += -.030 * joint_ - .018 * chip * np.exp(-J / .05) + .006 * N(.5, 4) + .0035 * N(.09, 5) + .0016 * N(.025, 6, 3); pits = np.clip(N(.055, 7, 3) - .52, 0, 1); D -= .016 * pits
     mask = np.zeros(D.shape, bool); cut = np.zeros(D.shape)
     for ch, q in L:
-        q = affinity.translate(affinity.scale(affinity.translate(q, -(x0 + x1) / 2, 0), f, -f, origin=(0, 0)), w / 2, foot); q = (q.buffer(z * .05).buffer(-z * .05) if ch in 'Jj' else q).buffer(z * .026); a, b, c, d = q.bounds; sl = (slice(max(0, int(b * px) - 6), int(d * px) + 6), slice(max(0, int(a * px) - 6), int(c * px) + 6)); m = contains_xy(q, X[sl] + .004 * N(.12, 8)[sl], Y[sl] + .004 * N(.12, 9)[sl]); e = nd.distance_transform_edt(m) / px; cut[sl] = np.maximum(cut[sl], np.minimum(e * 1.5, .075)); mask[sl] |= m
+        q = affinity.translate(affinity.scale(affinity.translate(q, -(x0 + x1) / 2, 0), f, -f, origin=(0, 0)), tc, foot); q = (q.buffer(z * .05).buffer(-z * .05) if ch in 'Jj' else q).buffer(z * .026); a, b, c, d = q.bounds; sl = (slice(max(0, int(b * px) - 6), int(d * px) + 6), slice(max(0, int(a * px) - 6), int(c * px) + 6)); m = contains_xy(q, X[sl] + .004 * N(.12, 8)[sl], Y[sl] + .004 * N(.12, 9)[sl]); e = nd.distance_transform_edt(m) / px; cut[sl] = np.maximum(cut[sl], np.minimum(e * 1.7, .095)); mask[sl] |= m
     rim = np.exp(-nd.distance_transform_edt(~mask) / px / .012) * ~mask * np.clip(N(.07, 10) + .1, 0, 1); D = D - cut * (.94 + .06 * N(.1, 11)) - .010 * rim; stone = np.array(lin('#a98f74')) * (1 + .16 * tone + .16 * N(.7, 12) + .10 * N(.06, 13))[..., None]; rose = np.clip(.5 + .8 * g.normal(size=1)[0] * 0 + .5 * N(2.2, 14), 0, 1)[..., None]; C = stone * (1 - .35 * rose) + stone * np.array((1.05, .82, .72)) * .35 * rose
-    run = np.clip(PV.noisy(X * 3.2, Y * .30, .35, 15, 4) + .15, 0, 1) * np.exp(-Y / 1.1); C *= (1 - .55 * run - .34 * np.clip(joint_, 0, 1) - .82 * np.minimum(cut / .05, 1) * (.75 + .25 * N(.08, 16)) - .3 * pits)[..., None]; C += (np.clip(N(.9, 17) - .25, 0, 1) * .35)[..., None] * (np.array(lin('#c4b49a')) - C) * ~mask[..., None]
+    run = np.clip(PV.noisy(X * 3.2, Y * .30, .35, 15, 4) + .15, 0, 1) * np.exp(-Y / 1.1); C *= (1 - .55 * run - .34 * np.clip(joint_, 0, 1) - .97 * np.minimum(cut / .035, 1) * (.90 + .10 * N(.08, 16)) - .3 * pits)[..., None]; C += (np.clip(N(.9, 17) - .25, 0, 1) * .35)[..., None] * (np.array(lin('#c4b49a')) - C) * ~mask[..., None]
     wl = h - 1.0; up = wl - Y + .09 * N(.4, 18); wet = PV.sm(.42, .05, up)[..., None]; slime = (PV.sm(.75, .30, up) * np.clip(.55 + .8 * N(.18, 19), 0, 1))[..., None]; C = C * (1 - .62 * slime) + np.array(lin('#2f3a1c')) * .62 * slime; C *= 1 - .55 * wet; return X, Y, D, np.clip(C, 0, 1)
 
 
@@ -215,22 +238,41 @@ def diya(at, lit, flame, clay, seed, power=1.):
     for r_, h in ((.030, 0), (.052, .012), (.066, .034), (.068, .040), (.061, .040), (.045, .022), (.004, .016)): V += [(x + k * r_ * (1 + .42 * max(0, math.cos(a - a0)) ** 8 * (h > .02)) * math.cos(a), y + k * r_ * (1 + .42 * max(0, math.cos(a - a0)) ** 8 * (h > .02)) * math.sin(a), z + k * h) for a in np.linspace(0, 2 * math.pi, 29)[:-1]]
     mesh(V, [(i * 28 + a, i * 28 + (a + 1) % 28, i * 28 + 28 + (a + 1) % 28, i * 28 + 28 + a) for i in range(6) for a in range(28)], clay)
     if not lit: return
-    f = (x + k * .078 * math.cos(a0), y + k * .078 * math.sin(a0), z + k * .042); PV.wick(f, g.uniform(.055, .085), flame); l = bpy.data.lights.new('diya', 'POINT'); l.energy = power * g.uniform(1.6, 3.4); l.color = lin(g.choice(('#ff9c4a', '#ffa858', '#ffb066'))); l.shadow_soft_size = .012; o = bpy.data.objects.new('diya', l); o.location = (f[0], f[1], f[2] + .055); bpy.context.scene.collection.objects.link(o)
+    f = (x + k * .078 * math.cos(a0), y + k * .078 * math.sin(a0), z + k * .042); PV.wick(f, g.uniform(.055, .085), flame); l = bpy.data.lights.new('diya', 'POINT'); l.energy = power * g.uniform(1.6, 3.4); l.color = lin(g.choice(('#ffb272', '#ffbc80', '#ffc48c'))); l.shadow_soft_size = .012; o = bpy.data.objects.new('diya', l); o.location = (f[0], f[1], f[2] + .055); bpy.context.scene.collection.objects.link(o)
+
+
+def folk(at, an, w, y0, top, TR, RI, tr, r):
+    """Seven people and a boat: one rests on the side flight, two who fetch water have stopped to talk, two sit on the stairs behind, two moor a boat."""
+    import landing as LD; from landing import Man; tall = PV.TALL; cd = LD.cotton_dress; go = lambda x, y, z, turn, m, f, pots=(), woman=None, sits=False: PV.MOVERS.append(LD.figure(LD.frame_at(at, an, x, y, z, turn), m, f, pots, woman, sits)); deck = top + .11; cell = .011
+    m = cd(Man('archer', 21, cell), '#b7a98c', '#a3946e', '#8c3a24'); k = 5 if not tall else 3; go(-TR * (k - .45), y0 + .75, deck - RI * (k + 2), 180, m, LD.resting(m, 2 * RI, TR * 1.65, -38), sits=True)
+    m = cd(Man('mahout', 33, cell), '#c2b48f', '#b6a680', '#b8782c'); f, j = LD.carrying(m, .2); go(w - 2.55, y0 + .85, deck, 40, m, f, j)
+    m = Man('archer', 47, cell); f, j = LD.bearing(m, .6); go(w - 1.50, y0 + 1.25, deck, 118, m, f, j, ('#6e2f2a', '#a86a2c'))
+    ys = lambda i: i * tr + tr * .62; zs = lambda i: RIVER + i * r - .9 + r; xb = 3.6 if not tall else 1.9
+    for dx, turn, sd, cols, ph, lk in ((0, -74, 58, ('#7a6a4a', '#8f7f5c', '#c7b48a'), .1, 26), (.95, -108, 64, ('#5f6e78', '#a3946e', '#7a2030'), .7, -30)): m = cd(Man('archer', sd, cell), *cols); go(xb + dx, ys(13), zs(12), turn, m, LD.resting(m, r, .40, lk, 20, ph), sits=True)
+    m = cd(Man('mahout', 75, cell), '#9a8a68', '#8f7f5c', '#a3401f'); n_ = 5; hx, hy = w + TR * (n_ - .5), y0 + .55; go(hx, hy, deck - RI * n_, -28, m, LD.hauling(m, .4))
+    bx, by = w + 2.7, y0 - 2.2; b = at(bx, by, 0); PV.boat(b[0], b[1], 8.6, math.degrees(an) + 14, 404, None, False, 0); m = cd(Man('mahout', 88, cell), '#c2b48f', '#a3946e', '#4f5a3c'); f = LD.poling(m, .3); go(bx - .6, by + .02, RIVER + .02, 150, m, f); g_ = m.grip(f(0.), 1); M = LD.frame_at(at, an, bx - .6, by + .02, RIVER + .02, 150); c = (M @ g_)[:3, 3]; LD.rope([(c[0], c[1], RIVER - .9), (c[0] + .02, c[1], RIVER + 1.4), (c[0] - .02, c[1] + .01, RIVER + 3.1)], .024)
+    M = LD.frame_at(at, an, hx, hy, deck - RI * n_, -28); h = [(M @ np.array((*q, 1.)))[:3] for q in ((.50, .06, .98), (.33, -.10, .93))]; bow = np.array(at(bx - 3.6, by - .85, RIVER + .95)); mid = (h[0] + bow) / 2 - np.array((0, 0, .22)); LD.rope([bow, mid, h[0], h[1], h[1] + np.array((0, 0, -.45)), np.array(at(hx - .1, hy - .1, deck - RI * n_ + .02))])
+    V, F = LD.turned(LD.POT)
+    for x, y, z, k_ in ((w - .75, y0 + .75, deck, 1.05), (w - .38, y0 + 1.05, deck, .8), (.7, y0 + 1.3, deck, 1.15)): M = np.eye(4); M[:3, 3] = at(x, y, z); LD.solid(V * k_, F, 'clay', np.array(lin('#83452a')) * (.8 + .5 * LD.speck(V + x, 9.))[:, None], M)
 
 
 def steps():
     """Dusk at the river: the landing with the words, lamps set out on it, the stairs with people, the town above and the fort against the last light."""
     import city as TOWN; tall = PV.TALL; D = PV.DUSK; grand(PV.W, PV.H, int(os.environ.get('SAMPLES', 32)), exposure=3.3); s = bpy.context.scene; s.cycles.max_bounces = 5; s.cycles.diffuse_bounces = 3
-    eye((0, 0, 0), .52 if not tall else .34, .60 if not tall else .66, PV.W, PV.H); probe = random.Random(0); PV.eye_ready = True; TOWN.SECTIONS.clear(); K = list(D['sky']); K[7] = .52; sky(*D['sun'], D['power'] * 2, D['warm'], *K); PV.moon(118, 38, .11); pick_ = lambda: min(TOWN.SECTIONS, key=lambda q: abs(q[0][1] - 372) + (0 if q[2] > 19 else 60)); PV.CLEAR.append(lambda: (lambda q: (q[0][0] + (math.cos(q[1]) + math.sin(q[1]) * .9) * q[2] / 2, q[0][1] + (math.sin(q[1]) - math.cos(q[1]) * .9) * q[2] / 2, 15.))(pick_())); land(); city(.13); a, an, L_, off, n, r, tr = pick_(); ux, uy = np.array((math.cos(an), math.sin(an))), np.array((-math.sin(an), math.cos(an))); w, h = (11.2, 3.35) if not tall else (7.4, 3.35); top = RIVER + h - 1.; x0 = L_ / 2 - w / 2
-    at = lambda x, y, z: (*(np.array(a) + ux * (x0 + x) + uy * (off + y)), z); X, Y, Z, C = plinth(w, h, 170 if not os.environ.get('FINE') else 260); y0 = -1.9; P = np.array(a)[None, None] + ux * (x0 + X)[..., None] + uy * (off + y0 - Z)[..., None]; st = weathered('landing', '#ffffff', '#1d1611', None, .5, .84, .5, True, 0, .12, .25); surface(P[..., 0], P[..., 1], top - Y, st, C); q = weathered('landing_top', '#8f7a64', '#241b14', '#b8a388', .9, .85, .8, False, 0, .3)
-    for x, y, ww, d, z0, z1 in ((w / 2, y0 + 2.6, w, 5.1, RIVER - 2, top - .02), (w / 2, y0 + 2.6, w + .24, 5.3, top - .02, top + .11)): c = at(x, y, 0); o = box(ww, d, z1 - z0, (c[0], c[1], (z0 + z1) / 2), q); o.rotation_euler = (0, 0, an); b = o.modifiers.new('b', 'BEVEL'); b.width = .025; b.segments = 3
+    eye((0, 0, 0), .52 if not tall else .34, .60 if not tall else .66, PV.W, PV.H); probe = random.Random(0); PV.eye_ready = True; TOWN.SECTIONS.clear(); K = list(D['sky']); K[7] = .44; sky(*D['sun'], D['power'] * 2, D['warm'], *K); PV.moon(118, 38, .11); pick_ = lambda: min(TOWN.SECTIONS, key=lambda q: abs(q[0][1] - 372) + (0 if q[2] > 19 else 60)); PV.CLEAR.append(lambda: (lambda q: (q[0][0] + (math.cos(q[1]) + math.sin(q[1]) * .9) * q[2] / 2, q[0][1] + (math.sin(q[1]) - math.cos(q[1]) * .9) * q[2] / 2, 15.))(pick_())); land(); city(.13); a, an, L_, off, n, r, tr = pick_(); ux, uy = np.array((math.cos(an), math.sin(an))), np.array((-math.sin(an), math.cos(an))); w, h = (11.2, 3.35) if not tall else (7.4, 3.35); top = RIVER + h - 1.; x0 = L_ / 2 - w / 2
+    at = lambda x, y, z: (*(np.array(a) + ux * (x0 + x) + uy * (off + y)), z); fl = 3.; y0 = -1.9; TR, RI, NS = .30, .235, 10; X, Y, Z, C = plinth(w + 2 * fl, h, 170 if not os.environ.get('FINE') else 260, text=(w / 2 + fl, w)); X = X - fl; out_ = np.maximum(-X, X - w); cut = np.where(out_ > 0, (np.floor(out_ / TR) + 1) * RI, 0.); P = np.array(a)[None, None] + ux * (x0 + X)[..., None] + uy * (off + y0 - Z)[..., None]; st = weathered('landing', '#ffffff', '#1d1611', None, .5, .84, .5, True, 0, .12, .25); surface(P[..., 0], P[..., 1], top - Y, st, C, keep=Y >= cut); q = weathered('landing_top', '#8f7a64', '#241b14', '#b8a388', .9, .85, .8, False, 0, .3); g = random.Random(31)
+    def block(x, y, ww, d, z0, z1, bev=.025): c = at(x, y, 0); o = box(ww, d, z1 - z0, (c[0], c[1], (z0 + z1) / 2), q); o.rotation_euler = (0, 0, an + R(g.uniform(-.15, .15)) * (ww < 3)); b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 3
+    block(w / 2, y0 + 2.62, w, 5.1, RIVER - 2, top - .02); e_ = 0.
+    while e_ < w - .01: l_ = min(w - e_, g.uniform(1.1, 1.9)); l_ = w - e_ if w - e_ - l_ < .7 else l_; block(e_ + l_ / 2, y0 + 2.6, l_ - .012, 5.3, top - .02, top + .11 - g.uniform(0, .012)); e_ += l_      # paving slabs along the edge
+    for k in range(1, NS + 1):                                         # flights that lead down on both sides, in one piece with the face
+        for sd, xs in ((-1, -TR * (k - .5)), (1, w + TR * (k - .5))): zt = top - RI * k; block(xs, y0 + 2.62, TR + .002, 5.1, RIVER - 2, zt - .02, .004); block(xs + sd * .02, y0 + 2.6, TR + .05, 5.3, zt - .02, zt + .11 - g.uniform(0, .015), .03)
     flame = PV.simple('flame', '#ffb347'); m = Nodes(flame.node_tree); m.L.new(m.node('Emission', 0, None, Color=lin4('#ffb050'), Strength=3.2), next(q for q in m.N if q.type == 'OUTPUT_MATERIAL').inputs[0]); clay = PV.simple('clay', '#7a4028', .85); g = random.Random(12)
     for i in range(15): x = .5 + (w - 1.) * (i + g.uniform(-.32, .32)) / 14; g.random() < .86 and diya(at(x, y0 + g.uniform(.0, .16), top + .11), g.random() < .80, flame, clay, i)
     for i in range(16): x, k = g.uniform(-4, w + 5), g.randrange(5, 14); (x < -.4 or x > w + .4) and diya(at(x, k * tr + .25 * tr, RIVER + k * r - .9 + r), g.random() < .7, flame, clay, 40 + i)
-    sill = [(.35, 0), (1.35, 1), (2.2, 0), (3.6, 0), (4.9, 0), (6.1, 1), (7.4, 0), (8.8, 0), (9.7, 0), (10.7, 1)]; o = box(w + .5, .5, .5, (*at(w / 2, y0 - .16, 0)[:2], RIVER + .02), q); o.rotation_euler = (0, 0, an)                # a low sill just above the water carries the lamps that light the letters from below
-    for i, (x, out) in enumerate(sill): x < w - .2 and diya(at(x + g.uniform(-.12, .12), y0 - .28 + g.uniform(-.04, .03), RIVER + .27), i != 3, flame, clay, 80 + i, 2.6)
+    sill = [(.35, 0), (1.35, 1), (2.2, 0), (3.6, 0), (4.9, 0), (6.1, 1), (7.4, 0), (8.8, 0), (9.7, 0), (10.7, 1)]; u_, v_ = np.meshgrid(np.linspace(-fl - .3, w + fl + .3, 1300), np.linspace(0, 1, 60)); N = lambda s_, k: PV.noisy(u_, v_ * .9, s_, 60 + k, 4); cr = np.clip(v_ / .45, 0, 1); lie = np.clip((v_ - .45) / .55, 0, 1); block = np.abs(((u_ + .3 * np.sin(np.floor(u_ / 1.35) * 9)) / 1.35) % 1 - .5) * 2; cut_ = np.exp(-((1 - block) / .012) ** 2); wear = np.clip(N(.28, 1) + .4 * N(.07, 2) - .1, 0, 1) * np.exp(-np.abs(v_ - .45) / .10); yy = y0 - .41 + .50 * lie + .055 * wear + .012 * N(.5, 3) + .02 * cut_; zz = RIVER - .5 + .77 * cr - .045 * wear - .022 * cut_ + .010 * N(.4, 4) * lie; P = np.array(a)[None, None] + ux * (x0 + u_)[..., None] + uy * (off + yy)[..., None]; damp = PV.sm(RIVER + .20, RIVER + .02, zz)[..., None]; surface(P[..., 0], P[..., 1], zz, st, np.array(lin('#9a836a')) * (1 + .18 * N(.6, 5) + .12 * N(.06, 6) - .5 * cut_)[..., None] * (1 - .6 * damp))                # a low sill just above the water carries the lamps that light the letters from below
+    for i, (x, out) in enumerate(sill): x < w - .2 and diya(at(x + g.uniform(-.12, .12), y0 - .28 + g.uniform(-.04, .03), RIVER + .27), i != 3, flame, clay, 80 + i, 1.8)
     for i in range(9): x, y = g.uniform(-3, w + 3), y0 - g.uniform(1.5, 9); diya(at(x, y, RIVER + .015), True, flame, clay, 120 + i)      # lamps set afloat
-    for x, y, t in ((1.1, y0 + 1.5, 10), (1.8, y0 + 1.8, -25), (w - 1.4, y0 + 1.3, 30)): PV.bake(g.choice(PV.FOLK), at(x, y, top + .11), PV.MAN, math.degrees(an) + t, g.choice(('#8c2f24', '#b98a35', '#c9c0aa')))
+    folk(at, an, w, y0, top, TR, RI, tr, r)
     e = at(w / 2 + (-1.6 if not tall else -.3), y0 - (17. if not tall else 16.), RIVER + 2.1); s.camera.location = e; S.VIEW['eye'] = Vector(e); s.camera.rotation_euler = (R(90), 0, an + R(-7 if not tall else -2)); s.camera.data.clip_start = .1
     for m in bpy.data.materials:
         if m.name.startswith('smoke'): next(n_ for n_ in m.node_tree.nodes if n_.type == 'EMISSION').inputs[1].default_value = .035
@@ -240,4 +282,5 @@ def steps():
 if __name__ == '__main__':
     n, _, p = WHAT.partition(':')
     if n == 'steps': steps(); f = os.path.join(OUT, 'steps' + ('_tall' if PV.TALL else '')); PV.moments(f) if PV.MOVE else snap(f + '.png')
+    elif n == 'walk': track(os.path.join(OUT, 'walk' + ('_tall' if PV.TALL else '')))
     else: a, b = (float(q) for q in p.split('-')) if p else (0, length()); print('length', length()); wall_picture(a, b); snap(os.path.join(OUT, n + ('_' + p if p else '') + '.png'))
