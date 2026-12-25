@@ -112,6 +112,18 @@ def badge():
         W = 40; s = Slab(W, W, seed=7, z=-8); M = s.rect(1.5, 1.5, W - 1.5, W - 1.5, 13); s.A = M; s.lay(M, 5, 5, 0); s.cut(s.rect(5, 5, W - 5, W - 5, 10), 1.8, 2); s.C[:] = lin(c); s.H += .3 * s.noise(3, seed=2); s.dirty('#1a120c', .4); s.render(n, 32, .5, .3)
 
 
+def royal():
+    """The mark of kings and lords on their card: the royal umbrella, crimson cloth between gilded ribs with a hanging fringe. 24 screen px."""
+    W = 48; c = 24; s = Slab(W, W, seed=9, z=-9); GOLD, RED, DEEP = '#eab544', '#c02c1c', '#8e1a14'
+    dome = s.poly([(c - 21, 25), (c - 18, 17), (c - 11, 10.5), (c, 8), (c + 11, 10.5), (c + 18, 17), (c + 21, 25)], 0); val = s.rect(c - 21, 24, c + 21, 31); pole = s.rect(c - 2.4, 26, c + 2.4, 45.5, 1); knob = s.disc(c, 5.5, 3.6); foot = s.disc(c, 43.5, 4, 2.6)
+    figure = dome | val | pole | knob | foot; s.A = nd.binary_dilation(figure, iterations=int(2.2 * K)); s.C[:] = lin('#1a0c06')      # a dark edge, so that it is read on any picture
+    s.lay(pole, 4, 2.2, -4, GOLD); s.lay(foot, 4, 2.4, -3.6, GOLD); s.lay(dome, 9, 17, -3, RED); s.lay(val, 4, 3, 0, DEEP)
+    for x in (-12, 0, 12): s.lay(s.line([(c + x * .25, 9), (c + x * .8, 15), (c + x, 24)], 2.6) & dome, 1.6, 1.2, 4.5, GOLD)
+    s.lay(s.rect(c - 21.5, 22.6, c + 21.5, 26.2, 1.6), 3.4, 1.7, 3, GOLD)
+    for k in range(7): s.lay(s.disc(c - 18 + 6 * k, 30.6, 2.5, 3.1), 3, 2.2, 2, GOLD)
+    s.lay(knob, 5, 3.4, 0, GOLD); s.expo = .9; s.render('royal', 48, .45, .3)
+
+
 # ------------------------------------------------------------------ palm leaf: what is read
 # ------------------------------------------------------------------ bars, focus, small things
 def bars():
@@ -262,7 +274,7 @@ def arrow():
     W = 92; s = Slab(W, W, seed=6, z=-10); c = 46; r = np.hypot(s.x - c, s.y - c); M = r < 44; s.H = np.where(M, 5 * np.sqrt(np.clip(1 - (np.abs(r - 38.5) / 5.5) ** 2, 0, 1)), s.H); s.A = M; h0 = s.H.copy(); B = s.poly([(26, c), (22, c - 9), (25, c - 18), (33, c - 21), (44, c - 17), (54, c - 8), (62, c - 3), (77, c), (62, c + 3), (54, c + 8), (44, c + 17), (33, c + 21), (25, c + 18), (22, c + 9)], 5); s.lay(B, 8, 9, 1); s.cut(s.line([(26, c), (70, c)], 1.6, 0) & B, 2.4, .9); [s.cut(s.line([(30 + i * 9, c), (36 + i * 9, c + q * (13 - i * 3))], 1.1, 0) & B, 1.6, .7) for i in range(3) for q in (-1, 1)]; b = (s.H > h0 + .4) & (r < 34); metal(s, COPPER, COPPER_L, dent=.3); s.C[b] = np.array(lin('#e0b060')); s.render('i_next', 56, .5, .25)
 
 
-PARTS = {'cursors': lambda: [cursor(n) for n in ('arrow', 'attack', 'gather', 'build')], 'next': arrow, 'medal': medal, 'badge': badge, 'bars': bars, 'garland': garland, 'beam': beam, 'volute': volute, 'post': post, 'capital': capital, 'base': base, 'step': step, 'plaque': plaque, 'gate': gate, 'shade': shade}
+PARTS = {'cursors': lambda: [cursor(n) for n in ('arrow', 'attack', 'gather', 'build')], 'next': arrow, 'medal': medal, 'badge': badge, 'royal': royal, 'bars': bars, 'garland': garland, 'beam': beam, 'volute': volute, 'post': post, 'capital': capital, 'base': base, 'step': step, 'plaque': plaque, 'gate': gate, 'shade': shade}
 
 if __name__ == '__main__':
     for n in (list(PARTS) if WHAT == 'all' else WHAT.split(',')): PARTS[n]()

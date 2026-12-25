@@ -32,7 +32,7 @@ const CROPS = {
   villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
   horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
-  guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 7, 128, 114],
+  guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94],
   rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, 0, 84, 52], prithviraj: [2, 0, 88, 54],
   supplycart: [0, 0, 74, 100],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
