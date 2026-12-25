@@ -92,14 +92,14 @@
   "key": "c82c0dfc045f"
  },
  "haldighati_1": {
-  "s": 39.24,
+  "s": 38.4,
   "at": [
    0.04,
    4.86,
-   11.23,
-   21.19,
-   25.88,
-   32.3
+   11.34,
+   20.56,
+   25.24,
+   31.68
   ],
   "say": [
    "Four times the emperor Akbar sent envoys to Mewar.",
@@ -109,17 +109,17 @@
    "With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur.",
    "On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor."
   ],
-  "key": "ce06af134638"
+  "key": "7441fb6dd69f"
  },
  "haldighati_2": {
-  "s": 30.07,
+  "s": 30.01,
   "at": [
    0.04,
    4.61,
    10.04,
-   13.8,
-   21.03,
-   23.17
+   13.74,
+   20.97,
+   23.1
   ],
   "say": [
    "The first charge broke both wings of the larger army.",
@@ -129,17 +129,17 @@
    "It was not true.",
    "But men who had been running turned round, and now the riders of Mewar were few, and tired."
   ],
-  "key": "5b99d815904e"
+  "key": "1bcaebeae899"
  },
  "haldighati_3": {
-  "s": 30.26,
+  "s": 30.2,
   "at": [
    0.04,
    7.05,
    13.84,
    16.04,
    19.17,
-   25.55
+   25.5
   ],
   "say": [
    "The Rana was wounded, and everybody looked for the man with the signs of a king.",
@@ -149,18 +149,18 @@
    "Later poems say that his horse Chetak, though badly hurt, carried him to safety.",
    "No one who wrote at the time tells us the name of the horse."
   ],
-  "key": "e8b024e0fa1b"
+  "key": "8624629e8ea9"
  },
  "haldighati_4": {
-  "s": 35.8,
+  "s": 35.49,
   "at": [
    0.04,
-   4.58,
-   9.74,
-   16.54,
-   19.31,
-   26.7,
-   32.23
+   4.38,
+   9.54,
+   16.24,
+   19.0,
+   26.39,
+   31.92
   ],
   "say": [
    "The field belonged to Man Singh, and little else.",
@@ -171,19 +171,19 @@
    "At Khamnor two stone pavilions still remember Ramshah's house.",
    "But Pratap lived, and Mewar had not bowed."
   ],
-  "key": "c81ef8f3a981"
+  "key": "91e215aaf1cf"
  },
  "haldighati_story": {
-  "s": 38.28,
+  "s": 38.07,
   "at": [
    0.04,
    3.49,
-   13.18,
-   19.76,
-   22.48,
-   29.19,
-   32.95,
-   35.92
+   12.97,
+   19.55,
+   22.27,
+   28.98,
+   32.74,
+   35.71
   ],
   "say": [
    "You are Pratap, Rana of Mewar.",
@@ -195,22 +195,22 @@
    "Man Singh has more men.",
    "You have the first charge."
   ],
-  "key": "b1a5c922adc0"
+  "key": "e9bf5847de6e"
  },
  "haldighati_truth": {
-  "s": 77.93,
+  "s": 76.95,
   "at": [
    0.04,
-   5.75,
-   12.39,
-   18.96,
-   29.51,
-   35.95,
-   44.65,
-   56.66,
-   60.65,
-   70.62,
-   74.88
+   5.21,
+   11.84,
+   18.42,
+   28.97,
+   35.41,
+   44.1,
+   55.85,
+   59.79,
+   69.78,
+   74.05
   ],
   "say": [
    "What happened on the eighteenth of June fifteen seventy-six.",
@@ -225,6 +225,6 @@
    "Some people today claim a victory for Pratap.",
    "Most historians do not accept it."
   ],
-  "key": "4cb22dc6a7ba"
+  "key": "a576b99c1fca"
  }
 }
