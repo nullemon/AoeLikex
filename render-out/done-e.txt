@@ -248,3 +248,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbar:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samrathemu:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbar:5
