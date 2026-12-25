@@ -44,7 +44,7 @@ const CROPS = {
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
-const BUSTS = new Set(['ashoka', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
+const BUSTS = new Set(['ashoka', 'alexander', 'udal', 'kadambavasa', 'jhala', 'bhamashah', 'jaimal', 'alauddin', 'ulughkhan', 'ibrahimlodi', 'medini', 'asafkhan', 'mangalesha', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
   'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
 export class Sprites {
   constructor() {
@@ -427,7 +427,7 @@ export class Sprites {
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n, m.frames.length - 1)], img = this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel);
     return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
-  treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.raw[(this.man.nodes[PICS[k]] || {}).file] ? k : e.variant; } // js/grove.js
+  treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.raw[(this.man.nodes[PICS[k]] || {}).file] ? k : [1, 5, 8].includes(e.variant) ? 9 : e.variant; } // js/grove.js
   // Rocks and fruit bushes stand in clusters, and each has three looks (stone, stone2, stone3), so that a row is not one picture again and again.
   nodeName(e) {
     if (e.type === 'tree') return PICS[this.treeKind(e)];
