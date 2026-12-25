@@ -5,7 +5,7 @@ import { realmsOf, mayTrain } from './kingdoms.js';
 import { MISSIONS } from './campaigns.js';
 import { LOT, stall, deal, settle, priceOf } from './market.js';
 import { GameMap, T_WATER, T_FORD, mulberry32 } from './map.js';
-import { flora } from './flora.js';
+import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region } from './regions.js';
 
@@ -13,8 +13,8 @@ const CELL = 3; // spatial hash cell size in tiles
 const QUEUE_MAX = 8;
 const SOLID = new Set(['well', 'cart', 'pillar']); // the sights of js/flora.js that stand in the way
 
-// which tree pictures a forest is made of: sal (0, 4), banyan (1, 5), palmyra palm (2), mango (3)
-const TREES = [0, 4, 1, 5, 2, 0, 4, 1, 5, 2, 3];
+// which tree pictures a forest is made of: sal (0, 4), neem (9), ashoka (13), palmyra palm (2), mango (3). Never banyan, pipal or khejri: nobody cuts those (js/flora.js, sacred)
+const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
 
 export class Game {
   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
@@ -48,7 +48,7 @@ export class Game {
     this.gridW = Math.ceil(size / CELL);
     this.grid = Array.from({ length: this.gridW * this.gridW }, () => []);
     this.fogT = 0; this.checkT = 0; this.herds = new Herds(this);
-    for (const m of flora(this.map).marks) if (SOLID.has(m.name)) this.map.setBlock(Math.floor(m.x), Math.floor(m.y), 1, 0, true); // people walk round a well, and nobody builds on it
+    for (const m of flora(this.map).marks) if (SOLID.has(m.name) || m.holy) this.map.setBlock(Math.floor(m.x), Math.floor(m.y), 1, 0, true); // people walk round a well, and nobody builds on it
     if (saved) return; // js/save.js puts everything back
     for (const nd of this.map.nodes) this.addNode(nd.type, nd.i, nd.j);
     if (this.mission) this.mission.setup(this);
@@ -59,6 +59,7 @@ export class Game {
       this.addUnit('spearman', p, s.x + spots[4][0] + 0.5, s.y + spots[4][1] + 0.5);
       if (this.map.land.towns) this.map.land.towns[p].settle(this);
     });
+    this.cleared = makeRoom(this.map, (m) => this.ents.some((e) => e.kind === 'unit' && m.x - e.x > -1.5 && m.y - e.y > -1.5 && m.x - e.x < 4 && m.y - e.y < 4)); // no crown before those who stand here from the start
     if (!this.mission && herds) this.herds.settle(); // deer and sheep, in open matches only
     this.updateFog();
   }
