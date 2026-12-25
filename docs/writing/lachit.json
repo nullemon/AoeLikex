@@ -4,12 +4,12 @@
   "nr": 1,
   "title": "Itakhuli",
   "when": "Guwahati, November 1667",
-  "story": "You are <b>Lachit</b>, and the king has just made you Borphukan, his governor of the west. He gave you a sword with a golden hilt. Your father began life as a bondsman, and rose to command an army. Four years ago the Mughals made the old king give up Guwahati and send his own daughter to them. Now their guns on the hill of Itakhuli rule the river. An officer called Bagh Hazarika knows a way up in the dark. All that he needs is water.",
+  "story": "You are <b>Lachit Borphukan</b>. The king has just made you his governor of the west. He gave you a sword with a golden hilt. Your father began life as a bondsman, and rose to command an army. Four years ago the Mughals made the old king give up Guwahati and send his own daughter to them. Now their guns on the hill of Itakhuli rule the river. An officer called Bagh Hazarika knows a way up in the dark. All that he needs is water.",
   "hint": "Send a few men up the hill by night to wet the guns, then storm the fort before enemy ships bring help.",
   "goals": [
    "Take the fort of Itakhuli",
    "Be inside before enemy ships bring help",
-   "Keep Lachit alive"
+   "Keep Lachit Borphukan alive"
   ],
   "messages": [
    "Night. The watch fires on the hill are burning low.",
@@ -46,7 +46,7 @@
   "nr": 2,
   "title": "The Wall of Earth",
   "when": "Guwahati, spring of 1669",
-  "story": "Raja Ram Singh of Amber is coming up the river with horsemen, guns and twenty-one Rajput chiefs. You are Lachit, and you know what such riders do on open ground. So there must be no open ground. Between the hills and the Brahmaputra your people are raising banks of earth, and the work is not finished. You need more days than you have. Write to him. Ask him politely why he has come. While he answers, your people carry baskets.",
+  "story": "Raja Ram Singh of Amber is coming up the river with horsemen, guns and twenty-one Rajput chiefs. You are Lachit Borphukan, and you know what such riders do on open ground. So there must be no open ground. Between the hills and the Brahmaputra your people are raising banks of earth, and the work is not finished. You need more days than you have. Write to him. Ask him politely why he has come. While he answers, your people carry baskets.",
   "hint": "Close the line of earth banks between the hills and the river, and send letters to win time.",
   "goals": [
    "Close every gap in the bank before Ram Singh arrives",
@@ -64,7 +64,7 @@
   ],
   "won": "The line is closed and it has held. Ram Singh has a great army and nowhere to ride.",
   "lost": "The horsemen came through before the bank was closed. Write sooner, and dig at the widest gap first.",
-  "truth": "<b>What happened in 1669:</b> the trick worked. While Ram Singh talked, the Ahoms finished their defences. Then Lachit answered that he would rather fight than give up land. For two years Guwahati stayed closed to Ram Singh. The Ahoms came out at night and vanished again, and he complained of “thieves’ affairs”. According to tradition Lachit put his own uncle to death, because a bank was not ready, and said: “My uncle is not greater than my country.” One historian says that the chronicles do not have the story. One of them does report Lachit’s order that whoever neglected his duty would pay with his life.",
+  "truth": "<b>What happened in 1669:</b> the trick worked. While Ram Singh talked, the Ahoms finished their defences. Then Lachit Borphukan answered that he would rather fight than give up land. For two years Guwahati stayed closed to Ram Singh. The Ahoms came out at night and vanished again, and he complained of “thieves’ affairs”. According to tradition the Borphukan put his own uncle to death, because a bank was not ready, and said: “My uncle is not greater than my country.” One historian says that the chronicles do not have the story. One of them does report the Borphukan’s order that whoever neglected his duty would pay with his life.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Saraighat",
    "https://archive.org/download/in.ernet.dli.2015.528968/2015.528968.lachit-barphukan_djvu.txt",
@@ -86,12 +86,12 @@
   "nr": 3,
   "title": "Alaboi",
   "when": "The plain of Alaboi, about 5 August 1669",
-  "story": "The king is far away, and he has lost patience. He has sent you women’s clothes and a handful of axes. Fight in the open, says his message, or wear the one and feel the other. You are Lachit, and you know what the horsemen of Amber can do on a plain. But you cannot disobey him. So today your men will fight at Alaboi, on ground that Ram Singh would have chosen. A few hours are left to dig. Think of the trenches, and of the road back.",
+  "story": "The king is far away, and he has lost patience. He has sent you women’s clothes and a handful of axes. Fight in the open, says his message, or wear the one and feel the other. You are Lachit Borphukan, and you know what the horsemen of Amber can do on a plain. But you cannot disobey him. So today your men will fight at Alaboi, on ground that Ram Singh would have chosen. A few hours are left to dig. Think of the trenches, and of the road back.",
   "hint": "Dig trenches before the horsemen come, and bring most of your men back behind the bank.",
   "goals": [
    "Bring at least sixty of every hundred men home",
    "Or drive the horsemen from the plain",
-   "Keep Lachit alive"
+   "Keep Lachit Borphukan alive"
   ],
   "messages": [
    "The king’s order stands. We fight today.",
@@ -124,25 +124,25 @@
   "nr": 4,
   "title": "Saraighat",
   "when": "The Brahmaputra at Guwahati, March 1671",
-  "story": "The Mughal ships have come to the place where the river is narrow. They are large and full of guns. Yours are small and quick. You are Lachit, and you are ill, too weak to walk. They have carried your bed to the gatehouse, so that you can see the water. What you see is bad: your boats are turning back. If the enemy lands on the sandbank at Andharubali, all the baskets of earth were carried for nothing. Seven boats lie below. Somebody must help you down.",
-  "hint": "Hold the river as long as you can, and send Lachit to his boat only when your line begins to break.",
+  "story": "The Mughal ships have come to the place where the river is narrow. They are large and full of guns. Yours are small and quick. You are Lachit Borphukan, and you are ill, too weak to walk. They have carried your bed to the gatehouse, so that you can see the water. What you see is bad: your boats are turning back. If the enemy lands on the sandbank at Andharubali, all the baskets of earth were carried for nothing. Seven boats lie below. Somebody must help you down.",
+  "hint": "Hold the river as long as you can, and send Lachit Borphukan to his boat only when your line begins to break.",
   "goals": [
    "Take the admiral’s ship",
    "Let no enemy land at Andharubali",
-   "Keep Lachit alive"
+   "Keep Lachit Borphukan alive"
   ],
   "messages": [
    "Large sails at the bend. They fill the river.",
-   "Lachit is watching from the gatehouse.",
+   "Lachit Borphukan is watching from the gatehouse.",
    "Our boats are turning back!",
    "Seven boats are ready at the steps. Is it time?",
-   "Lachit is on the water. Look, the others are turning round!",
+   "Lachit Borphukan is on the water. Look, the others are turning round!",
    "Get close. Their big guns cannot follow small boats.",
    "The admiral’s ship is alone. Now!"
   ],
-  "won": "The great fleet is going down the river without its admiral. Guwahati is safe, and Lachit can rest.",
-  "lost": "The enemy has landed at Andharubali. Send Lachit neither too soon nor too late.",
-  "truth": "<b>What happened in March 1671:</b> Lachit was ill, and his men began to leave. He was helped to his boat. When his own rowers turned away from the battle, he struck four of them with the flat of his sword and pushed them into the water. They were pulled out. Then he steered with seven boats at the enemy, and everybody followed. The Mughal admiral was shot, and his fleet was beaten. Lachit forbade his men to attack the retreating army. In April Ram Singh left. Lachit died a year later. In 1679 his own brother handed Guwahati to the Mughals; in 1682 the Ahoms took it back for good.",
+  "won": "The great fleet is going down the river without its admiral. Guwahati is safe, and Lachit Borphukan can rest.",
+  "lost": "The enemy has landed at Andharubali. Send Lachit Borphukan neither too soon nor too late.",
+  "truth": "<b>What happened in March 1671:</b> Lachit Borphukan was ill, and his men began to leave. He was helped to his boat. When his own rowers turned away from the battle, he struck four of them with the flat of his sword and pushed them into the water. They were pulled out. Then he steered with seven boats at the enemy, and everybody followed. The Mughal admiral was shot, and his fleet was beaten. The Borphukan forbade his men to attack the retreating army. In April Ram Singh left. The Borphukan died a year later. In 1679 his own brother handed Guwahati to the Mughals; in 1682 the Ahoms took it back for good.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Saraighat",
    "https://en.wikipedia.org/wiki/Lachit_Borphukan",

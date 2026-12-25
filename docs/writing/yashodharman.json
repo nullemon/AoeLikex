@@ -4,12 +4,12 @@
   "nr": 1,
   "title": "The Elephants of Toramana",
   "when": "Malwa, about 515",
-  "story": "You are <b>Prakashadharma</b>, king of a small land around Dashapura in Malwa. Nobody expects much from you. Toramana, king of the Hunas, has beaten far greater rulers, and half of the north obeys him. Now he is coming to you. He has learnt to love what Indian kings love: at the head of his army walk war elephants, with gold on their foreheads. You have looked at them for a long time. An elephant does not ask who its king is. It listens to the man on its neck.",
+  "story": "You are <b>King Prakashadharma</b>, ruler of a small land around Dashapura in Malwa. Nobody expects much from you. Toramana, king of the Hunas, has beaten far greater rulers, and half of the north obeys him. Now he is coming to you. He has learnt to love what Indian kings love: at the head of his army walk war elephants, with gold on their foreheads. You have looked at them for a long time. An elephant does not ask who its king is. It listens to the man on its neck.",
   "hint": "Drive the riders away from the elephants first, then surround the elephants and lead them home alive.",
   "goals": [
    "Capture four of Toramana’s elephants alive",
    "Drive Toramana from the battlefield",
-   "Keep Prakashadharma alive"
+   "Keep King Prakashadharma alive"
   ],
   "messages": [
    "There they are. Count the elephants, not the riders.",
@@ -41,12 +41,12 @@
   "nr": 2,
   "title": "Three Friends and One Enemy",
   "when": "Malwa, about 528",
-  "story": "Toramana’s son Mihirakula has come back with more riders than his father ever had. Alone you cannot stop him. You are <b>Yashodharman</b> of Malwa, and you have written to three neighbours. All three have come, and each of them wants something. One wants his villages guarded. One wants the place of honour on the right. The third wants to go home before the rains. If you forget one of them, he will leave in the middle of the battle. Remember all three, and then look to the enemy.",
+  "story": "Toramana’s son Mihirakula has come back with more riders than his father ever had. Alone you cannot stop him. You are <b>King Yashodharman</b> of Malwa, and you have written to three neighbours. All three have come, and each of them wants something. One wants his villages guarded. One wants the place of honour on the right. The third wants to go home before the rains. If you forget one of them, he will leave in the middle of the battle. Remember all three, and then look to the enemy.",
   "hint": "Give each ally what he asked for before the battle, and keep Mihirakula busy until all three attack together.",
   "goals": [
    "Keep three allies on your side",
    "Drive Mihirakula from Malwa",
-   "Keep Yashodharman alive"
+   "Keep King Yashodharman alive"
   ],
   "messages": [
    "Three camps beside ours, with three different flags.",
@@ -59,7 +59,7 @@
   ],
   "won": "Mihirakula has bowed before you. By evening your three friends are already arguing about who did the most.",
   "lost": "An ally has gone home, and through the gap came the riders. Ask each of them what he wants, and do not forget it.",
-  "truth": "<b>What happened about 528:</b> two tall stone pillars at Sondani, near Mandsaur, say that Mihirakula had to bow his head before Yashodharman. They say much more: that he ruled from the Himalaya to the sea. That is surely too much. After some ten years nothing more is heard of his empire. The Chinese traveller Xuanzang, a hundred years later, gives the victory to another king, Baladitya, whose mother asked him to spare the prisoner. Mihirakula went to Kashmir and ruled there. Books call him cruel. They were all written by people who had suffered from him, or who had heard of it.",
+  "truth": "<b>What happened about 528:</b> two tall stone pillars at Sondani, near Mandsaur, say that Mihirakula had to bow his head before King Yashodharman. They say much more: that he ruled from the Himalaya to the sea. That is surely too much. After some ten years nothing more is heard of his empire. The Chinese traveller Xuanzang, a hundred years later, gives the victory to another king, Baladitya, whose mother asked him to spare the prisoner. Mihirakula went to Kashmir and ruled there. Books call him cruel. They were all written by people who had suffered from him, or who had heard of it.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Sondani",
    "https://en.wikipedia.org/wiki/Yashodharman"

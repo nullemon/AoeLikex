@@ -64,7 +64,7 @@ const app = {
     if (wait) wait.then(open); else open(); // the curtain stays down for the moment it takes to unpack the pictures of those who stand there
     $('hud').hidden = false;
     this.renderer.resize(); this.renderer.fit(this.game);
-    this.lastAlarm = this.toldFull = -99; this.music.begin(this.game); this.audio.prepare(); this.around.begin(); this.weather.begin(this.game);
+    this.lastAlarm = this.toldFull = this.struck = this.horn = -99; this.trouble = [-99, -99]; this.music.begin(this.game); this.audio.prepare(); this.around.begin(); this.weather.begin(this.game);
     const R = this.renderer;
     R.cam.zoom = R.homeZoom(); R.zoomTo = null;
     R.bits.hear = (name, x, y) => this.audio.play(name, x, y);
@@ -205,15 +205,17 @@ const app = {
         }
         case 'learned': if (ev.owner === 0) { const m = IMPROVEMENTS[ev.what]; this.ui.toast(`${m.name}: ${m.does.toLowerCase()} from now on.`, '', 6000); a.play('trained'); } break;
         case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
-        case 'attacked':
+        case 'attacked': {
+          if (ev.owner !== 0) break; const near = Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) <= 25, still = g.time - this.struck; if (near) this.struck = g.time;
           if (ev.owner === 0 && (g.time - this.lastAlarm > 10 || Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) > 25)) { // silent for ten seconds, unless it is somewhere else
             this.lastAlarm = this.music.alarm = g.time;
-            this.trouble = [ev.x, ev.y];
+            this.trouble = [ev.x, ev.y]; this.struck = g.time;
             this.ui.toast(ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
             R.ping(ev.x, ev.y, '#ff5a4d');
-            a.play('alarm');
+            if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
           }
           break;
+        }
       }
     }
     g.events.length = 0;

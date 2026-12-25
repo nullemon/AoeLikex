@@ -149,7 +149,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .nums b { color: var(--light); font-size: 15px; }
 button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portrait + .meta .stat { font-size: 17px; line-height: 26px; }
 .group { position: absolute; left: 6px; right: 0; top: 5px; bottom: 5px; padding: 2px 6px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-content: center; } .group ~ p { display: none; }
-@media (min-width: 561px) and (min-height: 521px) { .group:has(> :nth-child(9)) { gap: 7px 5px; align-content: safe center; overflow-y: auto; scrollbar-width: none; } .group:has(> :nth-child(9)) .chip { width: 48px; height: 48px; } } /* many kinds: a little smaller, so that nobody is cut off */
+@media (min-width: 561px) and (min-height: 521px) { .group:has(> :nth-child(9)) { gap: 7px 5px; align-content: safe center; overflow-y: auto; scrollbar-width: none; } .group:has(> :nth-child(9)) .chip { width: 48px; height: 48px; } .group:has(> :nth-child(11)) { gap: 7px 4px; padding: 2px 3px; } .group:has(> :nth-child(11)) .chip { width: 40px; height: 40px; border-width: 7px; border-image-width: 7px; } } /* many kinds: a little smaller, so that nobody is cut off */
 .chip { width: 56px; height: 56px; flex: none; }
 .chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .chip.q i { position: absolute; left: 0; right: 0; top: 0; height: var(--v, 100%); background: url(../assets/ui/shade.png?v=45c41efd) 0 0 / 4px 4px; pointer-events: none; }

@@ -4,12 +4,12 @@
   "nr": 1,
   "title": "Boats on the Sand",
   "when": "Kandalur Salai, about 988",
-  "story": "You are <b>Rajaraja</b>, and three years ago you became king of the Cholas. On the far coast, beyond the mountains, lies Kandalur Salai. The kings of the south keep warships there, and those ships can close the sea to your merchants. Your own sailors are good, but they are few. On the water you would lose. So look at the beach early in the morning. The boats are lying on the sand, high and dry, and the crews are asleep in their huts.",
+  "story": "You are <b>Rajaraja Chola</b>, and three years ago you became king of the Cholas. On the far coast, beyond the mountains, lies Kandalur Salai. The kings of the south keep warships there, and those ships can close the sea to your merchants. Your own sailors are good, but they are few. On the water you would lose. So look at the beach early in the morning. The boats are lying on the sand, high and dry, and the crews are asleep in their huts.",
   "hint": "Come over land at first light and burn the boats before the crews can push them into the water.",
   "goals": [
    "Burn ten warships on the beach",
    "Leave the huts of the fishermen alone",
-   "Keep Rajaraja alive"
+   "Keep Rajaraja Chola alive"
   ],
   "messages": [
    "The last hill. Down there is the sea.",
@@ -22,7 +22,7 @@
   ],
   "won": "The beach is full of smoke, and no warship is left. In the evening the fishermen go out as usual.",
   "lost": "Too many ships have reached the water, and there they are stronger than you. Next time come earlier and go to the boats first.",
-  "truth": "<b>What happened at Kandalur Salai:</b> hardly any king of that time is remembered for so short a sentence. “Who destroyed Kandalur Salai”, say Rajaraja’s inscriptions, again and again. They do not explain it. Many scholars read that he destroyed ships there. Others think of a school or a hall, for that is what a salai can be. Whose place it was is not sure either: the Cheras, the Pandyas or a small prince of the coast. It lay in today’s Kerala. It was his first great victory, and later kings of his house took over the sentence.",
+  "truth": "<b>What happened at Kandalur Salai:</b> hardly any king of that time is remembered for so short a sentence. “Who destroyed Kandalur Salai”, say Rajaraja Chola’s inscriptions, again and again. They do not explain it. Many scholars read that he destroyed ships there. Others think of a school or a hall, for that is what a salai can be. Whose place it was is not sure either: the Cheras, the Pandyas or a small prince of the coast. It lay in today’s Kerala. It was his first great victory, and later kings of his house took over the sentence.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rajaraja_I"
   ],
@@ -39,7 +39,7 @@
   "nr": 2,
   "title": "The Guest Who Was a King",
   "when": "Vengi, about 1000",
-  "story": "For years a guest has been living at your court. His name is Saktivarman, and he should be king of Vengi. Jata Choda Bhima killed his father, says the family, and took the land. You are Rajaraja. You like your guest, and you like the thought of a friend on the rich rivers of the north even better. Bhima is a hard fighter, and the people there have got used to him. Bring Saktivarman home. He must arrive alive, and he must arrive as their king, not as your baggage.",
+  "story": "For years a guest has been living at your court. His name is Saktivarman, and he should be king of Vengi. Jata Choda Bhima killed his father, says the family, and took the land. You are Rajaraja Chola. You like your guest, and you like the thought of a friend on the rich rivers of the north even better. Bhima is a hard fighter, and the people there have got used to him. Bring Saktivarman home. He must arrive alive, and he must arrive as their king, not as your baggage.",
   "hint": "Let Saktivarman be seen in every village, but keep him behind your soldiers when Bhima attacks.",
   "goals": [
    "Bring Saktivarman alive to the hall of Vengi",
@@ -56,7 +56,7 @@
   ],
   "won": "Saktivarman sits in his father’s hall. He thanks you, and both of you know what the thanks will cost.",
   "lost": "Saktivarman is dead or has fled again, and without him you are only an enemy army in Vengi. Protect him first.",
-  "truth": "<b>What happened in Vengi:</b> Rajaraja beat Jata Choda Bhima and made Saktivarman king. It did not last long. Bhima came back in 1001 and even took Kanchi, a great Chola city. Then he was beaten again and, as Chola plates say, killed. Vengi now had its own king once more, but he looked to the Cholas. Rajaraja gave his daughter Kundavai to the king’s younger brother. A grandson of that marriage later sat on the Chola throne itself. A kindness to a guest had become the best investment of his life.",
+  "truth": "<b>What happened in Vengi:</b> Rajaraja Chola beat Jata Choda Bhima and made Saktivarman king. It did not last long. Bhima came back in 1001 and even took Kanchi, a great Chola city. Then he was beaten again and, as Chola plates say, killed. Vengi now had its own king once more, but he looked to the Cholas. He gave his daughter Kundavai to the new king’s younger brother. A grandson of that marriage later sat on the Chola throne itself. A kindness to a guest had become the best investment of his life.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rajaraja_I"
   ],
@@ -73,12 +73,12 @@
   "nr": 3,
   "title": "The River Behind You",
   "when": "The Tungabhadra, about 1003 to 1008",
-  "story": "North of the river Tungabhadra begins the land of King Satyashraya of the Chalukyas. You are Rajaraja, and you have crossed it. Your elephants are the best in the south, and at first nobody could stop them. Now you are far from home, the carts are heavy with other people’s things, and behind you lies the river. Satyashraya has gathered his spearmen. They have learnt to open their ranks and let an elephant run through. Show him your strength once. Then bring your men back over the water.",
+  "story": "North of the river Tungabhadra begins the land of King Satyashraya of the Chalukyas. You are Rajaraja Chola, and you have crossed it. Your elephants are the best in the south, and at first nobody could stop them. Now you are far from home, the carts are heavy with other people’s things, and behind you lies the river. Satyashraya has gathered his spearmen. They have learnt to open their ranks and let an elephant run through. Show him your strength once. Then bring your men back over the water.",
   "hint": "Send elephants and foot soldiers together against the spears, then hold the ford until all are across.",
   "goals": [
    "Beat the army of Satyashraya",
    "Bring half of your army back over the river",
-   "Keep Rajaraja alive"
+   "Keep Rajaraja Chola alive"
   ],
   "messages": [
    "The river is behind us now. Remember the ford.",
@@ -91,7 +91,7 @@
   ],
   "won": "Your men are across, wet and tired. The river is the border again, as it was before.",
   "lost": "The river has taken more of your men than the spears. Next time turn back while the ford is still yours.",
-  "truth": "<b>What happened beyond the Tungabhadra:</b> Chola inscriptions say that Satyashraya fled. His side does not deny that the Cholas came. A stone of Satyashraya speaks of an army of 900,000 men and more that laid the land waste and broke the rules of war. The number is impossible. The complaint is not, for armies of that time lived on the land they crossed. Rajaraja’s son Rajendra led one of these campaigns. Satyashraya won back the land north of the river, and the south of it stayed with the Cholas. Both kings called themselves winners.",
+  "truth": "<b>What happened beyond the Tungabhadra:</b> Chola inscriptions say that Satyashraya fled. His side does not deny that the Cholas came. A stone of Satyashraya speaks of an army of 900,000 men and more that laid the land waste and broke the rules of war. The number is impossible. The complaint is not, for armies of that time lived on the land they crossed. Rajaraja Chola’s son Rajendra Chola led one of these campaigns. Satyashraya won back the land north of the river, and the south of it stayed with the Cholas. Both kings called themselves winners.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rajaraja_I"
   ],
