@@ -338,8 +338,9 @@ python3 tools/blender/grow.py render-out/moss/wild barracks_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild range_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a4_fall
-CAST=/tmp/gatecast_14 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 84-89
 CAST=/tmp/gatecast_20 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 120-125
+mkdir -p render-out/photo1 && W=960 SAMPLES=40 python3 tools/blender/story_photo.py render-out/photo1 haldighati_1 c
+CAST=/tmp/gatecast_14 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 84-89
 python3 tools/blender/portrait.py test render-out/portrait_test pratap front
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b_test 56
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:1 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table

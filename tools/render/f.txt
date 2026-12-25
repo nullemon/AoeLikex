@@ -120,6 +120,7 @@ CAST=/tmp/gatecast_07 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dr
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=24-47@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 mkdir -p render-out/story9 && ONLY=ridge W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_2 boards
 CAST=/tmp/gatecast_13 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 78-83
+mkdir -p render-out/photo1 && W=960 SAMPLES=40 python3 tools/blender/story_photo.py render-out/photo1 haldighati_1 b
 CAST=/tmp/gatecast_19 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 114-119
 python3 tools/blender/portrait.py test render-out/portrait_test pratap dawn
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b_test 0
