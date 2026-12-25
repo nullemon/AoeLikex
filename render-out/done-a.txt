@@ -352,3 +352,4 @@ mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur bab
 mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees arjuna_2
 mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees banyan_1
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 36-39
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms palmyra_2
