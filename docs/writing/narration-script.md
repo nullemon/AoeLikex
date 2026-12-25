@@ -1,6 +1,6 @@
 # Reading script for the narrator
 
-Every text of the battles in the menu, in playing order: 114 recordings, 11,394 words, about 81 minutes of speech. Made by `tools/voice/script.py` from the game's own texts: run it again after a text has changed, and do not edit it by hand.
+Every text of the battles in the menu, in playing order: 120 recordings, 12,002 words, about 86 minutes of speech. Made by `tools/voice/script.py` from the game's own texts: run it again after a text has changed, and do not edit it by hand.
 
 **How to read.** Calm, warm, not acted, as if telling it to one person at night. About 140 words a minute. Few pauses, but long ones: a full breath after each sentence. Numbers of years as one says them: 1576 is "fifteen seventy-six", 326 BCE is "three twenty-six B C E".
 
@@ -167,13 +167,13 @@ Names: Vatapi = vaa-TAA-pee; Pallava = PUL-luh-vuh; Narasimha = nuh-ruh-SIM-huh;
 
 > Your husband the king is dead, and the new king is your son Mularaja, a child. You are Rani Naiki Devi, and you rule Gujarat for him. From Ghazni comes Muhammad of Ghor. He has crossed the desert and taken Nadol on his way. His men and horses are thirsty, and he believes that a child cannot defend a kingdom. North of you his road runs through a narrow way between Mount Abu and the hills. Behind you is the river, and there is no other water for so many. The lords of Nadol and Jalor wait with their riders. The lord of Abu lies hidden in the woods above the narrow way. Take your son up on the elephant, and let them see their king.
 
-Names: Mularaja = MOO-luh-raa-juh; Rani = RAA-nee; Naiki Devi = NAA-i-kee DAY-vee; Gujarat = goo-juh-RAAT; Ghazni = GHUZ-nee; Muhammad = moo-HUM-mud; Ghor = GOHR; Nadol = naa-DOHL; Mount Abu = mount AA-boo; Jalor = jaa-LOHR
+Names: Mularaja = MOO-luh-raa-juh; Rani = RAA-nee; Naiki Devi = NAA-i-kee DAY-vee; Gujarat = goo-juh-RAAT; Ghazni = GHUZ-nee; Muhammad of Ghor = moo-HUM-mud of GOHR; Nadol = naa-DOHL; Mount Abu = mount AA-boo; Jalor = jaa-LOHR; Abu = AA-boo
 
 **kasahrada_truth.wav** · after the battle: what really happened · 193 words, about 85 seconds
 
 > What happened in 1178: The army of Ghor was beaten so badly that Muhammad never again came by this road. That is sure: the writers of his own side say it. An inscription of the Chauhans praises Kirtipala for beating the Turks at Kasahrada, and one of the next king says that even a woman could defeat them. It is also sure that the king was a child. Whether his mother led the battle herself we do not know. The tale of the queen with her son in her lap was written down more than a century later. So was the tale that the lord of Abu let the enemy into a pass and closed it behind him. But she was regent, and somebody made the decisions. Some historians place the battle a little later, under his brother Bhima, because the writers of Ghor name him. Mularaja died soon afterwards, still young, and what became of her nobody has written down. Muhammad turned north instead, to the Punjab, and from there to Tarain. In 1197 his general Aybak won a battle near the same place and plundered the capital of Gujarat.
 
-Names: Ghor = GOHR; Muhammad = moo-HUM-mud; Chauhans = chow-HAANZ; Kirtipala = KEER-tee-paa-luh; Kasahrada = KAA-suh-hruh-duh; Bhima = BHEE-maa; Mularaja = MOO-luh-raa-juh; Punjab = pun-JAAB; Tarain = tuh-RAA-in; Aybak = AI-buk; Gujarat = goo-juh-RAAT
+Names: Ghor = GOHR; Muhammad = moo-HUM-mud; Chauhans = chow-HAANZ; Kirtipala = KEER-tee-paa-luh; Kasahrada = KAA-suh-hruh-duh; Abu = AA-boo; Bhima = BHEE-maa; Mularaja = MOO-luh-raa-juh; Punjab = pun-JAAB; Tarain = tuh-RAA-in; Aybak = AI-buk; Gujarat = goo-juh-RAAT
 
 
 # Prithviraj Chauhan
@@ -259,29 +259,29 @@ Names: Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Madanpur = MUH-dun-poor
 
 ## First Tarain (Haryana, 1191 CE)
 
-**tarain_story.wav** · before the battle · 63 words, about 25 seconds
+**tarain_story.wav** · before the battle · 64 words, about 25 seconds
 
-> Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muizz ad-Din, asked for submission and was refused. You are Prithviraj Chauhan, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.
+> Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, asked for submission and was refused. You are Prithviraj Chauhan, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.
 
-Names: Ghor = GOHR; Tabarhind = tuh-bur-HIND; Muizz ad-Din = moo-IZ ood-DEEN; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Chauhans = chow-HAANZ; Tarain = tuh-RAA-in
+Names: Ghor = GOHR; Tabarhind = tuh-bur-HIND; Muhammad of Ghor = moo-HUM-mud of GOHR; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Chauhans = chow-HAANZ; Tarain = tuh-RAA-in
 
-**tarain_1.wav** · picture 1 · 64 words, about 25 seconds
+**tarain_1.wav** · picture 1 · 61 words, about 25 seconds
 
-> In the winter of 1190 to 1191 the horsemen of Ghor took a fort in the Punjab that the books call Tabarhind. Their ruler was Muizz ad-Din, later known as Muhammad of Ghor. He left a garrison there and was about to leave. Then he heard that Prithviraj Chauhan was coming, with horsemen and elephants, and he turned round to meet him.
+> In the winter of 1190 to 1191 the horsemen of Ghor took a fort in the Punjab that the books call Tabarhind. Their ruler was Muhammad of Ghor (Muizz ad-Din). He left a garrison there and was about to leave. Then he heard that Prithviraj Chauhan was coming, with horsemen and elephants, and he turned round to meet him.
 
-Names: Ghor = GOHR; Punjab = pun-JAAB; Tabarhind = tuh-bur-HIND; Muizz ad-Din = moo-IZ ood-DEEN; Muhammad = moo-HUM-mud; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN
+Names: Ghor = GOHR; Punjab = pun-JAAB; Tabarhind = tuh-bur-HIND; Muhammad of Ghor = moo-HUM-mud of GOHR; Muizz ad-Din = moo-IZ ood-DEEN; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN
 
-**tarain_2.wav** · picture 2 · 63 words, about 25 seconds
+**tarain_2.wav** · picture 2 · 64 words, about 25 seconds
 
-> They met on the plain of Tarain. It is usually sought near Karnal, but that is not certain. The Ghurid wings gave way, and Muizz ad-Din rode at Govind Rai of Delhi, who sat on an elephant. The chronicler Minhaj says that his lance broke two of Govind Rai's teeth. Govind Rai threw a javelin, and it went deep into his enemy's arm.
+> They met on the plain of Tarain. It is usually sought near Karnal, but that is not certain. The Ghurid wings gave way, and Muhammad of Ghor rode at Govind Rai of Delhi, who sat on an elephant. The chronicler Minhaj says that his lance broke two of Govind Rai's teeth. Govind Rai threw a javelin, and it went deep into his enemy's arm.
 
-Names: Tarain = tuh-RAA-in; Karnal = kur-NAAL; Ghurid = GOO-rid; Muizz ad-Din = moo-IZ ood-DEEN; Govind = goh-VIND; Rai = RAAI; Delhi = DEL-lee; Minhaj = min-HAAJ
+Names: Tarain = tuh-RAA-in; Karnal = kur-NAAL; Ghurid = GOO-rid; Muhammad of Ghor = moo-HUM-mud of GOHR; Govind = goh-VIND; Rai = RAAI; Delhi = DEL-lee; Minhaj = min-HAAJ
 
-**tarain_3.wav** · picture 3 · 70 words, about 30 seconds
+**tarain_3.wav** · picture 3 · 71 words, about 30 seconds
 
-> Muizz ad-Din could hardly stay in the saddle. The same chronicler tells of a young soldier, whose name he does not give, who saw it, jumped up behind him, held him fast and rode with him out of the battle. Without him the ruler would have been killed or taken, and much in India might have gone another way. Behind them the army of Ghor streamed away to the west.
+> Muhammad of Ghor could hardly stay in the saddle. The same chronicler tells of a young soldier, whose name he does not give, who saw it, jumped up behind him, held him fast and rode with him out of the battle. Without him the ruler would have been killed or taken, and much in India might have gone another way. Behind them the army of Ghor streamed away to the west.
 
-Names: Muizz ad-Din = moo-IZ ood-DEEN; Ghor = GOHR
+Names: Muhammad of Ghor = moo-HUM-mud of GOHR; Ghor = GOHR
 
 **tarain_4.wav** · picture 4 · 63 words, about 25 seconds
 
@@ -289,26 +289,26 @@ Names: Muizz ad-Din = moo-IZ ood-DEEN; Ghor = GOHR
 
 Names: Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Tabarhind = tuh-bur-HIND
 
-**tarain_truth.wav** · after the battle: what really happened · 98 words, about 40 seconds
+**tarain_truth.wav** · after the battle: what really happened · 99 words, about 40 seconds
 
-> What happened in 1191: the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj did not pursue. He turned to win back the fort of Tabarhind instead. A year later Muizz ad-Din came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.
+> What happened in 1191: the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj did not pursue. He turned to win back the fort of Tabarhind instead. A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.
 
-Names: Ghurid = GOO-rid; Minhaj = min-HAAJ; Govind = goh-VIND; Rai = RAAI; Prithviraj = PRITH-vee-raaj; Tabarhind = tuh-bur-HIND; Muizz ad-Din = moo-IZ ood-DEEN; Chauhan = chow-HAAN
+Names: Ghurid = GOO-rid; Minhaj = min-HAAJ; Govind = goh-VIND; Rai = RAAI; Prithviraj = PRITH-vee-raaj; Tabarhind = tuh-bur-HIND; Muhammad of Ghor = moo-HUM-mud of GOHR; Chauhan = chow-HAAN
 
 
 ## Second Tarain (Haryana, 1192 CE)
 
-**tarain2_story.wav** · before the battle · 102 words, about 45 seconds
+**tarain2_story.wav** · before the battle · 96 words, about 40 seconds
 
-> Last year you broke him on this field, and he was carried away wounded. Now Muizz ad-Din, whom many books call Muhammad of Ghor, is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep. Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.
+> Last year you broke him on this field, and he was carried away wounded. Now Muhammad of Ghor is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep. Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.
 
-Names: Muizz ad-Din = moo-IZ ood-DEEN; Muhammad = moo-HUM-mud; Ghor = GOHR
+Names: Muhammad of Ghor = moo-HUM-mud of GOHR
 
-**tarain2_1.wav** · picture 1 · 63 words, about 25 seconds
+**tarain2_1.wav** · picture 1 · 64 words, about 25 seconds
 
-> In 1192 Muizz ad-Din stood on the plain of Tarain again. Letters went between the camps. Prithviraj Chauhan wrote that he might go home, and that nobody would follow him. The answer sounded like peace. It was not. One writer tells that the Ghurids let their fires burn all night in the camp, while the army itself was already on its way.
+> In 1192 Muhammad of Ghor stood on the plain of Tarain again. Letters went between the camps. Prithviraj Chauhan wrote that he might go home, and that nobody would follow him. The answer sounded like peace. It was not. One writer tells that the Ghurids let their fires burn all night in the camp, while the army itself was already on its way.
 
-Names: Muizz ad-Din = moo-IZ ood-DEEN; Tarain = tuh-RAA-in; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Ghurids = GOO-ridz
+Names: Muhammad of Ghor = moo-HUM-mud of GOHR; Tarain = tuh-RAA-in; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Ghurids = GOO-ridz
 
 **tarain2_2.wav** · picture 2 · 61 words, about 25 seconds
 
@@ -322,17 +322,17 @@ Names: Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN
 
 Names: Govind = goh-VIND; Rai = RAAI; Delhi = DEL-lee; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Sursuti = SUR-soo-tee; Ajmer = uj-MAYR
 
-**tarain2_4.wav** · picture 4 · 62 words, about 25 seconds
+**tarain2_4.wav** · picture 4 · 63 words, about 25 seconds
 
-> Songs could not bear that end. They gave him a last arrow, shot blind, that kills his enemy. In truth Muizz ad-Din lived for fourteen more years. For a time, coins of Delhi carried both their names, one on each side. His general Aibak held Delhi, and out of that grew a new kingdom, the Delhi Sultanate. A different age had begun.
+> Songs could not bear that end. They gave him a last arrow, shot blind, that kills his enemy. In truth Muhammad of Ghor lived for fourteen more years. For a time, coins of Delhi carried both their names, one on each side. His general Aibak held Delhi, and out of that grew a new kingdom, the Delhi Sultanate. A different age had begun.
 
-Names: Muizz ad-Din = moo-IZ ood-DEEN; Delhi = DEL-lee; Aibak = AI-buk
+Names: Muhammad of Ghor = moo-HUM-mud of GOHR; Delhi = DEL-lee; Aibak = AI-buk
 
-**tarain2_truth.wav** · after the battle: what really happened · 167 words, about 70 seconds
+**tarain2_truth.wav** · after the battle: what really happened · 170 words, about 75 seconds
 
-> What happened in 1192: this battle was lost. Muizz ad-Din let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muizz ad-Din with an arrow, blind and guided by a poet’s voice, is a legend; Muizz ad-Din lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.
+> What happened in 1192: this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.
 
-Names: Muizz ad-Din = moo-IZ ood-DEEN; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Govind = goh-VIND; Rai = RAAI; Delhi = DEL-lee; Ajmer = uj-MAYR; Aibak = AI-buk
+Names: Muhammad of Ghor = moo-HUM-mud of GOHR; Prithviraj = PRITH-vee-raaj; Chauhan = chow-HAAN; Govind = goh-VIND; Rai = RAAI; Delhi = DEL-lee; Ajmer = uj-MAYR; Aibak = AI-buk
 
 
 # Hammir Dev Chauhan
@@ -346,7 +346,7 @@ Names: Muizz ad-Din = moo-IZ ood-DEEN; Prithviraj = PRITH-vee-raaj; Chauhan = ch
 
 Names: Hammir = hum-MEER; Dev = DAYV; Chauhan = chow-HAAN; Ranthambore = run-thum-BHAWR; Jalaluddin = juh-laal-ood-DEEN; Sultan = sool-TAAN; Delhi = DEL-lee; Gurdan = GOOR-daan; Saini = SAI-nee; Jhain = JHAA-een
 
-**ranthambore_truth.wav** · after the battle: what really happened · 106 words, about 45 seconds
+**ranthambore_truth.wav** · after the battle: what really happened · 109 words, about 45 seconds
 
 > What happened in 1291: Jalaluddin beat Hammir Dev Chauhan’s men, and Gurdan Saini was killed. In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it. Then he looked at Ranthambore and gave up. Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers. A sally with torches is our invention. The king soon had Jhain back. In 1296 the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne. Alauddin was a far harder enemy.
 
@@ -361,7 +361,7 @@ Names: Jalaluddin = juh-laal-ood-DEEN; Hammir = hum-MEER; Dev = DAYV; Chauhan = 
 
 Names: Hammir = hum-MEER; Dev = DAYV; Chauhan = chow-HAAN; Muhammad = moo-HUM-mud; Shah = SHAAH; Mongols = MONG-gohlz; Muslims = MOOS-limz; Delhi = DEL-lee; Ulugh = OO-loog; Khan = KHAAN; Sultan’s = sool-TAANZ; Hinduvat = HIN-doo-vaat; Bhimasimha = bhee-muh-SIM-huh
 
-**hinduvat_truth.wav** · after the battle: what really happened · 110 words, about 45 seconds
+**hinduvat_truth.wav** · after the battle: what really happened · 113 words, about 50 seconds
 
 > What happened about 1300: Hammir Dev Chauhan’s generals and the Mongols won. According to a poem in his honour, written about a century later, they fell on Ulugh Khan’s camp from eight sides and took much of his gear. Barani, the historian of Delhi, does not tell of this defeat. The poem says with pride that captured women were made to sell buttermilk in the villages. The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes. Were the guests the reason for the war? The poem says so. Others say that Delhi wanted the fort anyway.
 
@@ -376,7 +376,7 @@ Names: Hammir = hum-MEER; Dev = DAYV; Chauhan = chow-HAAN; Mongols = MONG-gohlz;
 
 Names: Hammir = hum-MEER; Dev = DAYV; Chauhan = chow-HAAN; Ulugh = OO-loog; Khan = KHAAN; Nusrat = NOOS-rut
 
-**stone_truth.wav** · after the battle: what really happened · 113 words, about 50 seconds
+**stone_truth.wav** · after the battle: what really happened · 116 words, about 50 seconds
 
 > What happened at Ranthambore: Nusrat Khan came near the fort to direct the building of a mound, says Barani. A stone struck him, and he died two or three days later. That he rode the same round every day is our invention. According to later writers, Hammir Dev Chauhan then came out and drove Ulugh Khan back to Jhain. One of them gives him 200,000 men, which cannot be true. Amir Khusrau, the Sultan’s poet, speaks of about 10,000 horsemen. The success did not save the king, for now Alauddin came himself. A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back. He still stayed.
 
@@ -391,7 +391,7 @@ Names: Ranthambore = run-thum-BHAWR; Nusrat = NOOS-rut; Khan = KHAAN; Barani = b
 
 Names: Hammir = hum-MEER; Dev = DAYV; Chauhan = chow-HAAN; Sultan = sool-TAAN; Ran = RUN; Sultan’s = sool-TAANZ; Muhammad = moo-HUM-mud; Shah = SHAAH
 
-**lastgate_truth.wav** · after the battle: what really happened · 107 words, about 45 seconds
+**lastgate_truth.wav** · after the battle: what really happened · 110 words, about 45 seconds
 
 > What happened in July 1301: Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold. The women of the fort chose death by fire. Hammir Dev Chauhan led his last few men out and died; so did his brother Virama. Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make the king’s son king. He was put to death, but buried with honour. The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed.
 
@@ -476,12 +476,60 @@ Names: Babur = BAA-bur; Maharana = muh-haa-RAA-naa; Sanga = SAAN-gaa; Rajasthan 
 Names: Khanwa = KHAAN-waa; Babur = BAA-bur; Maharana = muh-haa-RAA-naa; Sanga’s = SAAN-gaaz; Jhala = JHAA-laa; Hasan = HUH-sun; Khan = KHAAN; Silhadi = SIL-huh-dee; Babur’s = BAA-burz; Silhadi’s = SIL-huh-deez; Chittor = chit-TAWR; Pratap = pruh-TAAP
 
 
+# Rani Durgavati
+
+
+## Baz Bahadur (Madhya Pradesh, between 1555 and 1560)
+
+**bazbahadur_story.wav** · before the battle · 88 words, about 40 seconds
+
+> You are Rani Durgavati, born a Chandel princess and now the Rani of Garha. Your husband is dead and your son is still young, so you rule for him over forests, hills and thousands of villages. Many of them are Gond villages. Baz Bahadur, the new Sultan of Malwa, thinks that this will be easy. He is young, and he loves music. Your soldiers live at home in their villages. They will come if they see you. Ride to them, and bring them to the pass in time.
+
+Names: Rani = RAA-nee; Durgavati = door-GAA-vuh-tee; Chandel = chun-DAYL; Garha = GUR-haa; Gond = GOHND; Baz = BAAZ; Bahadur = buh-HAA-door; Sultan = sool-TAAN; Malwa = MAAL-waa
+
+**bazbahadur_truth.wav** · after the battle: what really happened · 111 words, about 50 seconds
+
+> What happened between 1555 and 1560: Rani Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush. The Sultan escaped alone. Most of the prisoners, Ferishta says, were killed. Abul Fazl, court writer of the emperor Akbar, adds that she always won against him. We do not know the exact year or place. We chose the pass below her fort of Singorgarh. The village visits and the three attacks are our invention. In 1561 Akbar’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.
+
+Names: Rani = RAA-nee; Durgavati = door-GAA-vuh-tee; Baz = BAAZ; Bahadur = buh-HAA-door; Ferishta = fi-RISH-taa; Gond = GOHND; Malwa = MAAL-waa; Sultan = sool-TAAN; Abul = UB-ool; Fazl = FUZ-l; Akbar = UK-bur; Singorgarh = sing-GAWR-gurh; Akbar’s = UK-burz; Mughal = MOO-gul
+
+
+## Narrai (Madhya Pradesh, June 1564)
+
+**narrai_story.wav** · before the battle · 89 words, about 40 seconds
+
+> You are Rani Durgavati. Asaf Khan, one of Akbar’s governors, has come with ten thousand horsemen. At first you had only five hundred men. Your minister Adhar advised you to wait. You answered that it is better to die with honour than to live in shame. Now about five thousand have gathered. Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada. The way in is one narrow gorge. His cannon are still on the road. Today he has none. Use today.
+
+Names: Rani = RAA-nee; Durgavati = door-GAA-vuh-tee; Asaf = AA-suf; Khan = KHAAN; Akbar’s = UK-burz; Adhar = uh-DHAAR; Narrai = nur-RAI; Gaur = GOWR; Narmada = NUR-muh-daa
+
+**narrai_truth.wav** · after the battle: what really happened · 108 words, about 45 seconds
+
+> What happened at Narrai on the first day: Rani Durgavati won. Abul Fazl, court writer on the other side, tells it like this. She rode her elephant in armour and told her men not to hurry. Let the enemy come into the gorge, she said, then we fall on them. About 300 Mughal soldiers died, and she chased the rest out of the valley. That evening she wanted to attack their camp by night. In the morning, she said, Asaf Khan would close the pass with his cannon. None of her officers agreed, and she gave way. The writer had no reason to make her look wise.
+
+Names: Narrai = nur-RAI; Rani = RAA-nee; Durgavati = door-GAA-vuh-tee; Abul = UB-ool; Fazl = FUZ-l; Mughal = MOO-gul; Asaf = AA-suf; Khan = KHAAN
+
+
+## The Second Day (Madhya Pradesh, June 1564)
+
+**narrai2_story.wav** · before the battle · 88 words, about 40 seconds
+
+> It is evening, and today’s victory is only a few hours old. You are Rani Durgavati, and your officers sit around you. The men are tired, they say. Let us wait for the morning. You know what the morning will bring, for the cannon are close. If you go now, you go in the dark, with only those who will follow you. If you wait, all your men will be there. But he will have his guns at the mouth of the gorge. You are the Rani. Decide.
+
+Names: Rani = RAA-nee; Durgavati = door-GAA-vuh-tee
+
+**narrai2_truth.wav** · after the battle: what really happened · 109 words, about 45 seconds
+
+> What happened on the second day: they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women died by fire. Asaf Khan hid most of the treasure from Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.
+
+Names: Bir = BEER; Narayan = naa-RAA-yun; Rani = RAA-nee; Durgavati = door-GAA-vuh-tee; Adhar = uh-DHAAR; Chauragarh = chow-RAA-gurh; Asaf = AA-suf; Khan = KHAAN; Akbar = UK-bur; Garha = GUR-haa
+
+
 # Maharana Pratap
 
 
 ## Chittor (Rajasthan, winter 1567)
 
-**chittor_story.wav** · before the battle · 75 words, about 30 seconds
+**chittor_story.wav** · before the battle · 77 words, about 35 seconds
 
 > It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army. Prince Pratap, the future Maharana, is not here. His father the Maharana has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.
 
@@ -689,11 +737,11 @@ Names: Akbar = UK-bur; Jagannath = jug-un-NAATH; Kachhwaha = kuch-WAA-haa; Amber
 
 Names: Shivaji = shi-VAA-jee; Maharaj = muh-haa-RAAJ; Sultan = sool-TAAN; Bijapur = bee-JAA-poor; Sultan’s = sool-TAANZ; Purandar = poo-RUN-dur; Mavale = MAA-vuh-lay
 
-**purandar_truth.wav** · after the battle: what really happened · 149 words, about 65 seconds
+**purandar_truth.wav** · after the battle: what really happened · 150 words, about 65 seconds
 
 > What happened at Purandar in 1648: while Chhatrapati Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. That much is recorded. How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How Shivaji Maharaj had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.
 
-Names: Purandar = poo-RUN-dur; Chhatrapati = chhut-ruh-puh-tee; Shivaji = shi-VAA-jee; Maharaj = muh-haa-RAAJ; Shahaji Raje = shuh-HAA-jee RAA-jay; Bijapur = bee-JAA-poor; Marathi = muh-RAA-thee; Maratha = muh-RAA-thaa
+Names: Purandar = poo-RUN-dur; Chhatrapati = chhut-ruh-puh-tee; Shivaji = shi-VAA-jee; Maharaj = muh-haa-RAAJ; Shahaji = shuh-HAA-jee; Raje = RAA-jay; Bijapur = bee-JAA-poor; Marathi = muh-RAA-thee; Maratha = muh-RAA-thaa
 
 
 ## Pratapgad (Maharashtra, 10 November 1659)
@@ -730,7 +778,7 @@ Names: Pratapgad = pruh-TAAP-gud; Chhatrapati = chhut-ruh-puh-tee; Shivaji = shi
 
 **panhala_story.wav** · before the battle · 107 words, about 45 seconds
 
-> For months the army of Bijapur has lain around Panhala, and Siddi Jauhar, who leads it, is not a man who sleeps. Netaji Palkar has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear. Two litters stand ready at two gates. One will carry Shivaji Maharaj. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever litter they find first, they will take for the king’s. Bajiprabhu Deshpande walks beside you. Reach the road to Vishalgad before morning.
+> For months the army of Bijapur has lain around Panhala, and Siddi Jauhar, who leads it, is not a man who sleeps. Netaji Palkar has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear. Two palanquins stand ready at two gates. One will carry Shivaji Maharaj. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever palanquin they find first, they will take for the king’s. Bajiprabhu Deshpande walks beside you. Reach the road to Vishalgad before morning.
 
 Names: Bijapur = bee-JAA-poor; Panhala = pun-HAA-laa; Siddi = SID-dee; Jauhar = JOW-hur; Netaji = nay-TAA-jee; Palkar = PAAL-kur; Shivaji = shi-VAA-jee; Maharaj = muh-haa-RAAJ; Kashid = KAA-shid; Bajiprabhu = baa-jee-PRUB-hoo; Deshpande = daysh-PAAN-day; Vishalgad = vi-SHAAL-gud
 

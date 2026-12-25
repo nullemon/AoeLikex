@@ -1093,6 +1093,60 @@
   ],
   "key": "d2fe9059f72a"
  },
+ "haldighati_amber_story": {
+  "s": 40.85,
+  "at": [
+   0.04,
+   7.48,
+   13.42,
+   15.98,
+   23.03,
+   26.47,
+   30.33,
+   34.77,
+   37.29
+  ],
+  "say": [
+   "You are Man Singh of Amber, twenty-five years old, a Rajput and a general of the emperor Akbar.",
+   "Three years ago you sat with Maharana Pratap and asked him to come to court.",
+   "He refused.",
+   "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him.",
+   "There are Rajputs in both armies.",
+   "Your men still have to wade through the Banas.",
+   "Then he will come, and his first charge will be terrible.",
+   "Do not break against it.",
+   "Give ground, keep your reserve, and wait for the drums."
+  ],
+  "key": "3489ac2150a0"
+ },
+ "haldighati_amber_truth": {
+  "s": 63.03,
+  "at": [
+   0.04,
+   4.57,
+   11.14,
+   14.45,
+   22.08,
+   31.92,
+   36.87,
+   42.4,
+   48.22,
+   56.77
+  ],
+  "say": [
+   "What happened on the eighteenth of June fifteen seventy-six.",
+   "the first charge of Mewar broke the front and both wings, and many men of the emperor ran.",
+   "Madho Singh's reserve held.",
+   "Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Akbar himself was near.",
+   "Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place.",
+   "Man Singh had won the field, but he did not let his men pursue.",
+   "Akbar was angry, and for a time Man Singh was not welcome at court.",
+   "Some say that he spared the Maharana out of respect; nobody knows.",
+   "Badayuni, who fought on your side, counts about five hundred dead, and gives the day as the twenty-first of June.",
+   "He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
+  ],
+  "key": "656162c7edf4"
+ },
  "haldighati_story": {
   "s": 35.76,
   "at": [
