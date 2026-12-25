@@ -122,6 +122,7 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - Music (`js/music.js`): calm pieces by the age of the realm, in a campaign with the tune of its legend first (`TUNE`: a new campaign needs a line there, or its house); battle pieces take turns; `sign('age_kila')` plays a short signal over the music; after a chapter `chapter_won` or `chapter_lost`, then `story_calm` or `story_sad` (`SAD`).
 - **For the opening film and the credits:** `await app.music.film('intro', 'title')` plays the piece once and gives back the moment it begins on the clock `app.audio.ctx.currentTime` (null if sound or music is off); `'title'` is what follows. `app.music.film(null)` ends it and goes to the menu's music.
 - The owner has judged rain, thunder and gurgling by ear; all other levels were set by measuring only. New sounds must not ring like glass or metal unless they are metal.
+- Voices: `LOUD` in `js/cries.js` (answer, cry, roar, far), and 3 dB more at `out` in `js/audio.js`. Measured with rain, music and a fight of 54 against 54: an answer lifts the whole mix by 9 dB over rain and a calm piece, shouts stand about 3 dB over fight and music.
 - Check: `node tools/tests/sound.cjs` (or `sound.cjs phone`) with the server running.
 
 - **Owner's verdict on the drafts, 24 December.** Start screen: composition good, but the graphics must be a lot better, "many aspects look very AI". Credits: no words about tools, sources or technique, only "A game by Juke"; the night city must be as realistic as Blender allows. Intro: no slideshow of moving layers; true animation frame by frame, simulated flags, animals that walk with weight. One scene at a time, each shown and approved before the next. Licence notes go into `docs/licences.md`, not on the screen.
@@ -129,6 +130,13 @@ A match climbs through four ages, as in the great strategy games. The owner chos
 - **Trees:** the owner decided on 24 December that peepal and banyan can be cut like all other trees. Do not protect them.
 
 - **Wishes of 24 December, evening:** rain lasts 15 to 30 minutes, puddles reflect the cloudy sky, soft rain sound, gentle lightning about every 1 to 2 minutes in storms with thunder after it. Everything pixelated but sharp, not blurry (carvings: `tools/blender/crisp.py`, originals in git before 129fb8a). After every chapter an illustrated story with a narrator, pictures made in Blender, historically accurate. The owner's other account writes the texts (two work packs: `writing/*.json`, `writing/endings/*.json`); do not write those here.
+
+## Pictures in memory, and updates
+- A sprite sheet is never unpacked by the browser: `js/sheets.js` keeps it as it is in the file, one byte a point with its list of colours. Only single frames become pictures. `Sprites.attend(game)` looks round once a second: who is in the match or in training has his sheets at hand; what nobody needs for 45 seconds (`REST`) is put away; all single frames together stay under 56 MB (`ROOM`). So a new unit or building needs nothing but its line in the manifest. Sheets must stay PNG with at most 256 colours (others work, but take four times the room).
+- To draw a frame ask `sprites.tintFrame`, `sprites.plain` or `sprites.sheet(file)`; each gives null while the sheet is on its way. `sprites.raw` holds only land, trees and sights.
+- Updates need no step of anybody: the short script in `index.html` asks for every script whether it is still good before the game begins (it finds them by their imports), and `js/fresh.js` does the same for lists and pictures. Load a `.json` that belongs to a picture through `freshJson` and `freshImage`, never with a plain `fetch`.
+- A saved game that cannot be opened is put aside, not deleted (`aside` in `js/save.js`).
+- Check: `node tools/tests/memory.cjs`.
 
 ## Known weak spots
 - The computer walls its town on Standard and Hard (`js/rampart.js`), builds wonders and marches on the player's. In about a quarter of computer-against-computer matches one side is still wiped out before 1300 s. Easy sends bigger waves than before: somebody should feel whether it is still easy.

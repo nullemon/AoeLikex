@@ -318,7 +318,7 @@ def beam():
 
 def post():
     """Pillar of the gate, 72 x 144 a repeat: lotus discs and leaves between beaded edges."""
-    W, H = 72, 144; c = slab(W, H, 0, 24); Y0, Y1 = -30, H + 30; rect(c, 0, Y0, W, Y1, PALE, 5, 4); recess(c, 14, Y0, W - 14, Y1, -3, COL)
+    W, H = 72, 144; c = slab(W, H, 0, 24); Y0, Y1 = -30, H + 30; rect(c, 0, Y0, W, Y1, PALE, 5, 4); recess(c, 14, Y0, W - 14, Y1, -3)
     for x in (7, W - 7): c.z = 2; B = rect(c, x - 3.4, Y0, x + 3.4, Y1, COL, .5, 1, z=3, ink=.8); [c.disc(x, (i + .5) * 7.2, 2.5, 2.5, PALE, 2.4, z=3, ink=.7) for i in range(-5, 26)]
     c.z = -2
     for o in (-H, 0, H):
@@ -382,7 +382,7 @@ def tidy(c): c.W, c.Hh, c.pad, c.padv = c.w, c.h, 0, 0; return c
 
 def select():
     """The same villager between the four corners of a drawn box."""
-    c = Cut(52, 52); bust(c, 24.6, 34.6, .84); c.A = np.array([[1, 0, 0], [0, 1, 0.]]); c.z = 2
+    c = Cut(52, 52); bust(c, 24.6, 34.6, .84, cloth=COL); c.A = np.array([[1, 0, 0], [0, 1, 0.]]); c.z = 2
     for x in (-1, 1):
         for y in (-1, 1): q = lambda a, b: (26 + x * a, 26 + y * b, 1); c.lay(c.shape(('raw', [q(24.6, 24.6), q(11, 24.6), q(11, 20.4), q(20.4, 20.4), q(20.4, 11), q(24.6, 11)])), SEC, 3, 1.8)
     return tidy(rim(c))
@@ -414,11 +414,16 @@ def pack(src, dst, gain=1., gamma=1.):
         n, x = os.path.splitext(f); fine = n.endswith('@2x'); n = n[:-3] if fine else n; stem = n.rstrip('1234')
         if x != '.png' or stem not in (*PIECES, 'march') or not os.path.exists(os.path.join(src, n + '@2x.png')): continue
         if stem in ('beam', 'post', 'capital', 'base', 'step', 'volute'): n = stem
-        im = Image.open(os.path.join(src, f)).convert('RGBA'); al = im.getchannel('A'); k = 1.12 if stem.startswith('g_') else 1.
+        im = Image.open(os.path.join(src, f)).convert('RGBA')
+        if stem == 'gate':          # the corner stones' groove must not be repeated with every length of the border
+            a = np.asarray(im).copy(); q = 68 if fine else 34; e = a.shape[0] - q; k = 3 if fine else 2
+            for v in (a, a.transpose(1, 0, 2)): v[:, q:q + k] = v[:, q + k:q + k + 1]; v[:, e - k:e] = v[:, e - k - 1:e - k]
+            im = Image.fromarray(a)
+        al = im.getchannel('A'); k = 1.5 if stem.startswith('g_') else 1.
         rgb = np.asarray(im.convert('RGB')).astype(np.float32) / 255; im = Image.fromarray((np.clip(rgb ** gamma * gain * k, 0, 1) * 255 + .5).astype(np.uint8)); im.putalpha(al)
         ext = '.png' if stem in ('base', 'step', 'volute') else '.webp'; o = os.path.join(dst, n + ('' if fine else '_1x') + ext)
         if ext == '.png': im.save(o, optimize=True)
-        else: small = im.width * im.height < 30000; im.save(o, method=6, exact=False, **(dict(lossless=True, quality=100) if small and not fine else dict(quality=80 if stem == 'march' and fine else 90, alpha_quality=100)))
+        else: small = im.width * im.height < 30000; im.save(o, method=6, exact=False, **(dict(lossless=True, quality=100) if small and not fine else dict(quality=89 if stem == 'march' and fine else 90, alpha_quality=100)))
         big = max(big, os.path.getsize(o))
     print('largest file', big)
 

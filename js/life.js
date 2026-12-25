@@ -277,7 +277,7 @@ export class Life {
     for (const g of this.live || []) for (const c of g.all) {
       if (c.gone || !this.raw[c.sheet]) continue;
       const sx = (c.x - c.y) * HW, sy = (c.x + c.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !game.visibleAt(c.x, c.y)) continue;
-      out.push({ sx, sy: c.rider ? sy + 0.5 : sy, f: this.cell(c.sheet, c.an, c.f, c.dir), up: c.rider ? 17 : 0 });
+      out.push({ sx, sy: c.rider ? sy + 0.5 : sy, f: this.cell(c.sheet, c.an, c.f, c.dir), up: c.rider ? (this.man[c.rider.sheet].anims.stand ? 17 : 9) : 0 });
     }
   }
   black(i) { let c = this.dark.get(i); if (!c) { this.dark.set(i, (c = document.createElement('canvas'))); const x = c.getContext('2d'); c.width = i.width; c.height = i.height; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, c.width, c.height); } return c; }
