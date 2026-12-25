@@ -500,6 +500,7 @@ class Doves:
         g = np.random.RandomState(12); s.b = []; 
         for k in range(n):
             up = k > 5; p = V3(g.uniform(1.4, 2.6), g.uniform(-4.9, -3.9), .10) if k < 4 else V3(g.uniform(1.6, 2.6), g.uniform(3.7, 4.2), .10) if not up else V3(1.55, g.uniform(-3.4, 3.2), GALLERY + 1.09); s.b.append((p, V3(g.uniform(-.2, 1.2), g.uniform(-2.2, -.9) * (1 if k < 4 else -.4) if not up else g.uniform(-3, 1), g.uniform(2.6, 3.8) if not up else .8), STEP + g.uniform(-.55, .10) * (1 if not up else .3) + (.25 if up else 0), g.uniform(0, 6.28), g.uniform(7.5, 9.), g.uniform(0, 6.28)))
+        s.b[1][0][1] -= .8; s.b[1][1][1] = -2.2      # not up behind the red turban
         s.F = None; m = plain('dove', '#6e7278', .6); P = s.at(0.); s.o = Mover(flat_mesh('doves', P, s.F, m))
     def at(s, t):
         V, F, k = [], [], 0
