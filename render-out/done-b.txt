@@ -569,3 +569,4 @@ mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/kha
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees coconut_1
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=384-407@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=480-503@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr2_truth_6
