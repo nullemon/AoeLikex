@@ -510,22 +510,22 @@
   "key": "a55948e08b1e"
  },
  "delhi_story": {
-  "s": 38.63,
+  "s": 37.2,
   "at": [
    0.04,
-   5.2,
-   11.15,
-   15.03,
-   18.41,
-   23.19,
-   25.29,
-   32.06,
-   35.41
+   4.74,
+   10.33,
+   14.79,
+   17.91,
+   22.28,
+   24.47,
+   31.1,
+   34.43
   ],
   "say": [
    "Three of the emperor's generals are looking for you near Mathura.",
    "They are sitting at a feast, because they have heard that you were beaten and ran away.",
-   "You are Bajirao, and you have ridden round them.",
+   "You are Peshwa Bajirao, and you have ridden round them.",
    "In front of you lies Delhi.",
    "You saw it once as a young man, riding with your father.",
    "You could take it.",
@@ -533,33 +533,33 @@
    "Beat whatever comes out of the gate.",
    "Then ride, before the feast is over."
   ],
-  "key": "2eec23a73730"
+  "key": "a3b1bf5c6010"
  },
  "delhi_truth": {
-  "s": 53.99,
+  "s": 48.87,
   "at": [
    0.04,
-   4.03,
-   9.95,
-   19.8,
-   27.54,
-   34.01,
-   36.94,
-   41.08,
-   44.58
+   3.58,
+   9.71,
+   18.11,
+   25.23,
+   31.0,
+   34.0,
+   38.08,
+   41.9
   ],
   "say": [
    "What happened in seventeen thirty-seven.",
-   "Bajirao covered a ten days' road in two and camped outside Delhi.",
+   "Peshwa Bajirao covered a ten days' road in two and camped outside Delhi.",
    "First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too.",
    "Next Mir Hasan Khan came out with some thousands of riders and was beaten near Rikabganj.",
-   "Bajirao wrote that he had thought of burning the suburbs, but gave up the idea.",
+   "The Peshwa wrote that he had thought of burning the suburbs, but gave up the idea.",
    "He did not enter the city.",
    "He slipped away after a clash at Badshahpur.",
    "But all had seen how weak the empire was.",
    "Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people."
   ],
-  "key": "cf6accb4fc94"
+  "key": "496bd5766165"
  },
  "dewair_1": {
   "s": 27.59,
@@ -1372,58 +1372,58 @@
   "key": "4ec649757c8a"
  },
  "jaitpur_story": {
-  "s": 39.65,
+  "s": 38.78,
   "at": [
    0.04,
-   3.38,
-   11.24,
-   19.16,
-   24.82,
-   28.61,
-   33.01,
-   36.23
+   3.28,
+   11.08,
+   18.48,
+   23.86,
+   27.85,
+   32.54,
+   35.82
   ],
   "say": [
    "An old man has written to you.",
-   "As a youth Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free.",
+   "As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free.",
    "Now he is almost eighty, and the emperor's general Muhammad Khan Bangash has shut him in at Jaitpur.",
    "He is, he writes, like the elephant that the crocodile caught by the leg.",
-   "Come, Bajirao, and save my honour.",
+   "Come, Peshwa Bajirao, and save my honour.",
    "It is far, and nobody expects you on the eastern road.",
    "Close a ring around Bangash.",
    "He has a brave son who will come to help him."
   ],
-  "key": "d7c0090c4261"
+  "key": "52ed9a3672e4"
  },
  "jaitpur_truth": {
-  "s": 59.09,
+  "s": 55.08,
   "at": [
    0.04,
-   3.98,
-   11.86,
-   14.98,
-   18.33,
-   23.39,
-   28.19,
-   32.22,
-   44.12,
-   48.9,
-   54.85
+   3.52,
+   11.89,
+   15.05,
+   18.25,
+   22.85,
+   27.54,
+   31.49,
+   41.57,
+   46.37,
+   51.87
   ],
   "say": [
    "What happened in seventeen twenty-nine.",
-   "Chhatrasal had already lost Jaitpur, but he got away and met Bajirao in March.",
+   "Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March.",
    "In the game you must still free him.",
    "Together they shut in Bangash.",
    "His son Qaim Khan came with fresh troops and was beaten.",
    "Then Bangash held Jaitpur for months while his men starved.",
-   "In May Bajirao went home before the rains.",
-   "Chhatrasal kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word.",
-   "Chhatrasal gave Bajirao about a third of his lands.",
+   "In May the Peshwa went home before the rains.",
+   "The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word.",
+   "The Maharaja gave the Peshwa about a third of his lands.",
    "And he gave him Mastani, by most accounts his daughter by a Muslim mother.",
-   "Bajirao's family never accepted her."
+   "The Peshwa's family never accepted her."
   ],
-  "key": "021990aa514e"
+  "key": "9ec6357f5d4c"
  },
  "kalinga_1": {
   "s": 27.44,
@@ -1704,15 +1704,15 @@
   "key": "534fcd9c3932"
  },
  "khatoli_story": {
-  "s": 37.5,
+  "s": 37.61,
   "at": [
    0.04,
    5.41,
    11.79,
    21.45,
-   25.4,
-   28.05,
-   32.65
+   25.5,
+   28.16,
+   32.76
   ],
   "say": [
    "You are Maharana Sangram Singh, called Sanga, ruler of Mewar.",
@@ -1723,7 +1723,7 @@
    "There is no wall here and no river to hide behind.",
    "Meet him in the open field, and stay in the saddle, whatever happens to you."
   ],
-  "key": "48b21ec469db"
+  "key": "546270e86a5b"
  },
  "khatoli_truth": {
   "s": 45.82,
@@ -1776,18 +1776,18 @@
   "key": "f5af7391d3bf"
  },
  "kolhapur_truth": {
-  "s": 62.36,
+  "s": 62.55,
   "at": [
    0.04,
    4.67,
    12.89,
    17.52,
-   29.95,
-   39.9,
-   43.43,
-   50.84,
-   56.2,
-   59.39
+   30.02,
+   39.99,
+   43.51,
+   50.92,
+   56.39,
+   59.59
   ],
   "say": [
    "What happened on the twenty-eighth of December sixteen fifty-nine.",
@@ -1801,7 +1801,7 @@
    "The Sultan did not give in.",
    "In the next spring he sent a better general."
   ],
-  "key": "e0a7480b312a"
+  "key": "1c7b980bf044"
  },
  "kumbhalgarh_1": {
   "s": 28.4,
@@ -2400,19 +2400,19 @@
   "key": "bbcfe87dca57"
  },
  "palkhed_story": {
-  "s": 38.52,
+  "s": 37.44,
   "at": [
    0.04,
-   5.89,
+   6.59,
    13.82,
-   16.25,
-   19.96,
-   27.52,
-   33.01,
-   36.83
+   16.34,
+   19.89,
+   26.76,
+   32.0,
+   36.0
   ],
   "say": [
-   "You are Bajirao, Peshwa of the Marathas, twenty-seven years old.",
+   "You are Peshwa Bajirao, first minister of the Marathas, twenty-seven years old.",
    "The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there.",
    "You will not go to him.",
    "You will go to the places that he loves.",
@@ -2421,33 +2421,33 @@
    "Near Palkhed lies dry, broken land.",
    "Bring him there."
   ],
-  "key": "f6441def239b"
+  "key": "46b172af18a5"
  },
  "palkhed_truth": {
-  "s": 57.08,
+  "s": 52.46,
   "at": [
    0.04,
-   3.9,
-   11.67,
-   19.4,
-   26.46,
-   28.94,
-   39.56,
-   46.58,
-   49.3
+   3.43,
+   11.08,
+   18.38,
+   24.83,
+   27.51,
+   36.82,
+   43.01,
+   45.89
   ],
   "say": [
    "What happened in seventeen twenty-eight.",
-   "Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur.",
+   "Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur.",
    "The Nizam, thirty years older and a famous general, hurried after him without his heavy guns.",
    "On the twenty-fifth of February he was surrounded near Palkhed, without water or food.",
    "There was little fighting.",
    "On the sixth of March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan's taxes.",
    "Two centuries later Field Marshal Montgomery called the campaign a masterpiece.",
    "The villages paid for it.",
-   "Bajirao's riders lived by plunder, and the Nizam's army laid waste the country around Pune."
+   "The Peshwa's riders lived by plunder, and the Nizam's army laid waste the country around Pune."
   ],
-  "key": "282a0b010578"
+  "key": "e9d0c997fd48"
  },
  "panhala_story": {
   "s": 47.03,
