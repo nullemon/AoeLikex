@@ -161,3 +161,4 @@ mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py rend
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:2
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:4
 REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:7
+mkdir -p render-out/story5 && W=1440 SAMPLES=32 RES=72 THREADS=4 python3 tools/blender/story_box.py render-out/story5 chittor_2 whole
