@@ -58,6 +58,8 @@ export const bazbahadur = {
     if (T.said < 2 && g.time > COMES[0] - 25) { T.said = 2; say(g, 'Scouts report riders from Malwa in the valley.', true); ping(g, WEST); }
     const led = R && far(R, PASS) < HOLD + 3.5; // on the height they are strong, but only while she stands with them
     if (T.s === 'up' && !led && R && !T.told && foes.some((u) => far(u, PASS) < 12)) { T.told = 1; say(g, 'The men at the pass look round for the Rani. Without her they lose heart. Ride back!', true); ping(g, PASS); }
+    T.away = T.s === 'up' && R && !led && foes.some((u) => far(u, PASS) < 14) ? (T.away || 0) + dt : 0; // who waits in vain for her goes home in the end
+    if (T.away > 7) { const u = own.find((o) => o !== R && o.type !== 'ledelephant' && far(o, PASS) < 13); if (u) leave(g, u); if (!T.home) { T.home = 1; say(g, 'The Rani does not come. The first men leave the pass and go home to their villages.', true); } }
     for (const u of own) { const d = far(u, PASS) > HOLD || u === R ? UNITS[u.type] : led ? onHeight(u.type) : T.s === 'up' ? unled(u.type) : UNITS[u.type]; if (u.def !== d) u.def = d; }
 
     // a village that has seen the Rani sends its men to the pass
@@ -166,7 +168,7 @@ export const narrai = {
         for (const [x, y] of WOODS) for (const u of [...put(g, 'swordsman', 0, O + x, O + y, 6, 3), ...put(g, 'gondarcher', 0, O + x, O + y + 1, 6, 3)]) { const to = far(u, MOUTH) < 11 ? MOUTH : IN[1]; g.cmdMove([u], to.x, to.y, true); }
       }
     }
-    if (T.sign && !T.late && T.in < TROOPS && g.time > T.sign + 24) { T.late = 1; say(g, 'Not all of them had followed you. The others come now, in good order!', true); ping(g, MOUTH); }
+    if (T.sign && !T.late && T.in < TROOPS && g.time > T.sign + 24) { T.late = 1; for (let k = T.in; k < TROOPS; k++) for (const u of ranks(g, 'mughalhorse', 1, PLAIN.x + 2, PLAIN.y - 4 + k * 1.9, Math.max(3, 15 - many(g, 12)), 6)) u.troop = k; say(g, 'Not all of them had followed you. The others come now, in good order!', true); ping(g, MOUTH); }
 
     const own = soldiers(g, 0); let ways = 14; const go = (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 3)) && --ways >= 0) g.cmdMove([u], p.x, p.y, attack); };
     if (!T.rout && T.sign && riders.length < T.riders * 0.3) { T.rout = g.time; for (const u of riders) { u.fled = true; u.order = null; } say(g, 'They are turning. After them, out of the gorge!'); ping(g, MOUTH); }
@@ -230,9 +232,9 @@ export const narrai = {
 // The council in the evening: go now, in the dark, with the few who follow, or wait for the morning, when all are there and his cannon too. By night the guns come along the road one after the other: fall on each
 // from the wood and be gone before the riders are there. By day they shut the gorge, but they cannot shoot while their own men run back past them: then follow at their heels. Guns that were lost in the night are
 // missing in the morning. And behind the Rani the river rises (told by Sleeman, 270 years later): after that nobody comes over the ford any more.
-export const GATE = spot(41.3, 52.4), VILLAGE = spot(62, 65), CAMP = spot(11, 41.5), FORD = spot(67.5, 77), FOLK = spot(73, 83), WOOD = spot(47.5, 24), LINE = [[43.4, 53.4], [40, 50.8], [36.5, 49.5]].map(([x, y]) => spot(x, y));
+export const GATE = spot(41.3, 52.4), VILLAGE = spot(62, 65), CAMP = spot(11, 41.5), FORD = spot(67.5, 77), FOLK = spot(73, 83), WOOD = spot(47.5, 24), LINE = [[44, 54], [39.5, 50.3], [34, 47]].map(([x, y]) => spot(x, y));
 const WAY = [[5, 32], [12, 36.8], [18.5, 41.3], [24.5, 42], [32.5, 46.7], [38, 50]].map(([x, y]) => spot(x, y)), COUNCIL = 40, START = [12, 70, 128], RUSHES = [28, 95, 165], RIVER = 130, LAST = 235, TAKE = 5, NAIL = 9, DAWN = 250; // seconds
-const COME = [{ mughalhorse: 11, swordsman: 8, archer: 4 }, { mughalhorse: 11, swordsman: 8, spearman: 5, archer: 4 }, { mughalhorse: 12, swordsman: 9, spearman: 6, archer: 5 }];
+const COME = [{ mughalhorse: 8, swordsman: 6, archer: 3 }, { mughalhorse: 9, swordsman: 6, spearman: 4, archer: 3 }, { mughalhorse: 10, swordsman: 7, spearman: 4, archer: 4 }];
 const bank = {}, behind = (type) => (bank[type] ||= { ...UNITS[type], atk: UNITS[type].atk * 1.7, armor: (UNITS[type].armor || 0) + 6 }); // they stand behind a low bank of earth, as long as nobody runs through their line
 const isGun = (u) => u.gun >= 0;
 
@@ -313,7 +315,7 @@ export const narrai2 = {
       const wave = foes.filter((u) => u.rush); if (T.up && wave.length && wave.length < T.full * 0.45) { T.up = 0; for (const u of wave) { u.fled = true; u.order = null; } say(g, T.rush === 1 ? 'They turn and run. Follow at their heels: between their own men the cannon are silent!' : T.hurt ? 'They turn once more. Follow at their heels!' : 'Bir Narayan has thrown them back again!'); ping(g, GATE); }
       const B = mine(g, 0, 'birnarayan')[0]; if (B && !T.hurt && (B.fled || D > RUSHES[2] - 12)) { T.hurt = g.time; B.fled = true; B.order = null; say(g, 'The prince is wounded. Bring him to safety.', true); }
       if (B && T.hurt) { const over = D < RIVER ? FOLK : spot(63, 72); if (far(B, over) < 2.5 && !B.safe) { B.safe = 1; if (D < RIVER) { leave(g, B); } } else if (!B.safe) go(B, over, 2, false); if (!T.left && g.time > T.hurt + 8) { T.left = 1; const go2 = own.filter((u) => !u.def.hero && far(u, B) < 30).slice(0, 6); for (const u of go2) leave(g, u); say(g, 'Many are leaving with him. Those who stay, stay with you.'); } }
-      if (D < RIVER && T.folk < 4 && D > 12 + T.folk * 30) { T.folk++; for (const u of [...put(g, 'gondarcher', 0, FOLK.x, FOLK.y, 5, 5), ...put(g, 'spearman', 0, FOLK.x, FOLK.y + 1, 5, 5)]) g.cmdMove([u], VILLAGE.x + (u.id % 5) - 2, VILLAGE.y + (u.id % 3), true); if (T.folk === 1) say(g, 'Men from the villages in the south come over the ford. As long as the river is low, more will follow.'); }
+      if (D < RIVER && T.folk < 4 && D > 12 + T.folk * 30) { T.folk++; for (const u of [...put(g, 'gondarcher', 0, FOLK.x, FOLK.y, 4, 4), ...put(g, 'spearman', 0, FOLK.x, FOLK.y + 1, 4, 4)]) g.cmdMove([u], VILLAGE.x + (u.id % 5) - 2, VILLAGE.y + (u.id % 3), true); if (T.folk === 1) say(g, 'Men from the villages in the south come over the ford. As long as the river is low, more will follow.'); }
       if (D > RIVER - 25 && T.said < 5) { T.said = 5; say(g, 'It has rained in the mountains. The river behind you is rising!', true); ping(g, FORD); }
       if (D > RIVER && T.said < 6) { T.said = 6; say(g, 'The river has risen. Nobody comes over the ford any more.', true); }
       if (D > LAST && T.said < 7) { T.said = 7; say(g, 'Now they pull the cannon forward, into the valley. There they stand without a bank of earth!', true); }
@@ -344,10 +346,10 @@ export const narrai2 = {
   },
 
   morning(g) {
-    const T = g.task; T.phase = 'day'; T.day = g.time; T.alarm = 0; T.gone = 3 - T.there; for (const u of mine(g, 1)) leave(g, u);
+    const T = g.task, easy = g.difficulty === 'easy'; T.phase = 'day'; T.day = g.time; T.alarm = 0; T.gone = 3 - T.there; for (const u of mine(g, 1)) leave(g, u);
     mine(g, 0).forEach((u, k) => { const row = u.type === 'durgavati' ? [62, 65.5] : [58 + (k % 8) * 1.2, 69 + Math.floor(k / 8) * 1.2]; u.order = null; u.path = null; if (u.x < O + 54) { u.x = O + row[0]; u.y = O + row[1]; } u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.5); }); // the night is over: everybody is back at the fires
-    ranks(g, 'spearman', 0, O + 61, O + 61, 16, 8); ranks(g, 'swordsman', 0, O + 62, O + 64, 14, 7); ranks(g, 'gondarcher', 0, O + 62, O + 67, 12, 6); ranks(g, 'ledelephant', 0, O + 58, O + 64, 2, 1); put(g, 'birnarayan', 0, O + 60, O + 63);
-    for (let k = 0; k < T.there; k++) { const [M] = put(g, 'cannon', 1, LINE[k].x, LINE[k].y); M.gun = k; M.firm = 1; M.pin = { x: M.x, y: M.y }; M.fled = true; M.cooldown = 1e9; for (const u of [...ranks(g, 'spearman', 1, M.x - 1, M.y + 1.8, many(g, 6), 6), ...ranks(g, 'archer', 1, M.x - 2, M.y - 2, many(g, 4), 4)]) u.bank = u.post = { x: u.x, y: u.y }; }
+    ranks(g, 'spearman', 0, O + 61, O + 61, 12, 6); ranks(g, 'swordsman', 0, O + 62, O + 64, 10, 5); ranks(g, 'gondarcher', 0, O + 62, O + 67, 10, 5); ranks(g, 'ledelephant', 0, O + 58, O + 64, 2, 1); put(g, 'birnarayan', 0, O + 60, O + 63);
+    for (let k = 0; k < T.there; k++) { const [M] = put(g, 'cannon', 1, LINE[k].x, LINE[k].y); M.gun = k; M.firm = 1; M.pin = { x: M.x, y: M.y }; M.fled = true; M.cooldown = 1e9; for (const u of [...ranks(g, 'spearman', 1, M.x - 1, M.y + 1.8, easy ? 5 : many(g, 4), 5), ...ranks(g, 'archer', 1, M.x - 2, M.y - 2, easy ? 4 : many(g, 3), 4)]) u.bank = u.post = { x: u.x, y: u.y }; }
     for (const u of [...put(g, 'khanofkara', 1, O + 30, O + 44.5), ...ranks(g, 'mughalhorse', 1, O + 28, O + 42, many(g, 6), 3)]) u.post = { x: u.x, y: u.y };
     say(g, 'The cannon stand at the pass. They were quicker than your officers.', true); ping(g, GATE);
   },

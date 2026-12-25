@@ -1,5 +1,15 @@
 # Report on the writing work
 
+## Seventh list (25 December 2026)
+
+### Three small things for Rani Durgavati
+
+- **Baz Bahadur, Easy, staying away from the pass:** now 0 of 4 won (was 4 of 4). When the Rani does not come, her men leave the pass one by one and go home. The good way still wins: Easy 4 of 4, Standard 4 of 4, Hard 4 of 4.
+- **Narrai, Easy, hurrying back at once:** now 0 of 4 won (was 3 of 3). The riders who stayed outside bring others with them. The good way: Easy 4 of 4, Standard 3 of 4, Hard 2 of 4.
+- **The second day, the crowded gorge:** the gorge is already as wide as the real one (about 400 m, 7 tiles), so the ground stays. Instead there are about a quarter fewer men on both sides by day, and the cannon stand farther apart. Good way by day: Easy 4 of 4, Standard 4 of 4, Hard 3 of 4. Straight at the cannon on Easy: 1 of 4 (was 2 of 4). When a player sends everybody to one cannon at once, it is still a crowd.
+
+The tables in the sixth list below are from before these changes.
+
 ## Sixth list: whole legends (25 December 2026)
 
 **Respect in every name:** every text in docs/writing now gives people their title ("Rani Durgavati", "Peshwa Bajirao", "Maharaja Chhatrasal"). Some stories are 1 to 7 words longer than our own limit because of it.
