@@ -197,3 +197,211 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Murar | moo-RAAR | mʊɾˈɑːɾ |  |
 | Sambhaji | sum-BHAA-jee | səmbʰˈɑːʤiː |  |
 | Vajragad | VUJ-ruh-gud | ʋˈʌʤɾəɡˌʌɖ |  |
+| Durgavati | door-GAA-vuh-tee | dʊɾɡˈɑːʋətiː | दुर्गावती |
+| Rani | RAA-nee | ɾˈɑːniː | रानी, plain n |
+| Rani’s | RAA-neez | ɾˈɑːniːz |  |
+| Garha | GUR-haa | ɡˈʌɾhɑː | गढ़ा; not sure how clear the breathed r is in English |
+| Baz | BAAZ | bˈɑːz |  |
+| Bahadur | buh-HAA-door | bəhˈɑːdʊɾ |  |
+| Malwa | MAAL-waa | mˈɑːlʋɑː | मालवा |
+| Sultan | sool-TAAN | sʊltˈɑːn | the English word may stay as it is |
+| Gond | GOHND | ɡˈoːɳɖ | गोंड |
+| Gonds | GOHNDZ | ɡˈoːɳɖz |  |
+| Chandel | chun-DAYL | ʧəndˈeːl | short form of Chandela |
+| Ferishta | fi-RISH-taa | fɪɾˈɪʃtɑː | also Firishta |
+| Abul | UB-ool | ˈʌbʊl | as in Abul Fazl |
+| Akbar’s | UK-burz | ˈʌkbəɾz |  |
+| Rupmati | ROOP-muh-tee | ɾˈuːpmətiː | रूपमती |
+| Singorgarh | sing-GOHR-gurh | sɪŋɡˈoːɾɡˌʌɾ | सिंगोरगढ़; stress not sure |
+| Tal | TAAL | tˈɑːl | ताल, a tank; not the English "tall" |
+| Asaf | AA-suf | ˈɑːsəf | आसफ़ |
+| Adhar | uh-DHAAR | ədʰˈɑːɾ | अधार; written Adhar Kayath, also Aadhar; first vowel not sure |
+| Narrai | nur-RAI | nəɾɾˈəj | नर्रई; also Narhi, Narai; not sure |
+| Gaur | GOWR | ɡˈɔːɾ | गौर, the river |
+| Arjun | UR-joon | ˈʌɾʤʊn |  |
+| Das | DAAS | dˈɑːs |  |
+| Bais | BAIS | bˈɛːs | बैस, a Rajput clan |
+| Bir | BEER | bˈiːɾ | वीर / बीर |
+| Narayan | naa-RAA-yun | nɑːɾˈɑːjəɳ |  |
+| Sarman | SUR-mun | sˈʌɾmən | the elephant; vowels not sure |
+| Chauragarh | chow-RAA-gurh | ʧɔːɾˈɑːɡˌʌɾ | चौरागढ़ |
+| Hammira | hum-MEE-ruh | həmmˈiːɾə | हम्मीर, Sanskrit form with the last short vowel |
+| Hammira’s | hum-MEE-ruz | həmmˈiːɾəz |  |
+| Ranthambore | run-thum-BHOHR | ɾəɳtʰəmbʰˈoːɾ | रणथंभौर |
+| Jalaluddin | juh-laal-ood-DEEN | ʤəlɑːlʊddˈiːn | जलालुद्दीन |
+| Alauddin | uh-laa-ood-DEEN | əlɑːʊddˈiːn | अलाउद्दीन |
+| Gurdan | GOOR-daan | ɡˈʊɾdɑːn | known only from Persian writing (also Gurdas); vowels not sure |
+| Saini | SAI-nee | sˈɛːniː | सैनी |
+| Jhain | JHAA-een | ʤʰˈɑːiːn | झाईं, today’s village Chhan; the old way of saying it is not known; not sure |
+| Barani | buh-ruh-NEE | bəɾənˈiː | बरनी |
+| Amir | uh-MEER | əmˈiːɾ | अमीर |
+| Khusrau | KHOOS-row | kʰˈʊsɾɔː | ख़ुसरो; “row” as in “now” |
+| Sultan’s | sool-TAANZ | sʊltˈɑːnz | see Sultan in the list of Durgavati |
+| Hinduvat | HIN-doo-vaat | hˈɪndʊʋɑːʈ | हिंदुवाट; last vowel not sure |
+| Shah | SHAAH | ʃˈɑːh | शाह |
+| Mongol | MONG-gohl | mˈɔŋɡoːl | the English word may stay as it is |
+| Mongols | MONG-gohlz | mˈɔŋɡoːlz |  |
+| Ulugh | OO-loog | ˈʊlʊɡ | उलुग़ |
+| Khan’s | KHAANZ | kʰˈɑːnz |  |
+| Bhimasimha | bhee-muh-SIM-huh | bʰiːməsˈɪmhə | भीमसिंह |
+| Virama | vee-RUM-uh | ʋiːɾˈʌmə | वीरम; written Virama, second vowel short |
+| Bhoja | BHOH-juh | bʰˈoːʤə | भोज |
+| Nusrat | NOOS-rut | nˈʊsɾət | नुसरत |
+| Manik | MAA-nik | mˈɑːnɪk | माणिक |
+| Ran | RUN | ɾˈʌɳ | रण, the hill; with a capital letter. Danger: in the texts it must be told from the English “ran” |
+| Ratipala | ruh-ti-PAA-luh | ɾətɪpˈɑːlə | रतिपाल |
+| Ranamalla | ruh-nuh-MUL-luh | ɾəɳəmˈʌllə | रणमल्ल |
+| Jaja | JAA-juh | ʤˈɑːʤə | जाज; also Jajadeva, Jajala |
+| Marthanda | maar-TAAN-duh | mɑːɾtʰˈɑːɳɖə | മാർത്താണ്ഡ; stress not sure |
+| Varma | VUR-muh | ʋˈʌɾmə |  |
+| Marthanda Varma | maar-TAAN-duh VUR-muh | mɑːɾtʰˈɑːɳɖə ʋˈʌɾmə |  |
+| Travancore | TRUH-vun-kohr | tɾˈʌʋənkoːɾ | the English form; in Malayalam Thiruvithamkoor |
+| Kollam | KOHL-lum | kˈoːllʌm | short o in Malayalam |
+| Kollam’s | KOHL-lumz | kˈoːllʌmz |  |
+| Kayamkulam | KAA-yum-koo-lum | kˈɑːjəmkʊlˌʌm | കായംകുളം |
+| Kayamkulam’s | KAA-yum-koo-lumz | kˈɑːjəmkʊlˌʌmz |  |
+| Varkala | VUR-kuh-luh | ʋˈʌɾkələ | വർക്കല |
+| Attingal | AA-ting-ul | ˈɑːtɪŋɡəl | ആറ്റിങ്ങൽ; the middle sound is not sure |
+| Colachel | KOH-luh-chul | kˈoːləʧəl | Tamil Kulachal, KOO-luh-chul |
+| Kanyakumari | kun-YAA-koo-MAA-ree | kənjˌɑːkʊmˈɑːɾiː |  |
+| Padmanabhapuram | pud-muh-NAA-buh-poo-rum | pədmənˈɑːbʰəpʊɾˌʌm |  |
+| Padmanabha | pud-muh-NAA-buh | pədmənˈɑːbʰə | the deity of the great temple |
+| Trivandrum | tri-VUN-drum | tɾɪʋˈʌndɾəm | the English form |
+| Udayagiri | oo-duh-yuh-GI-ri | ʊdəjəɡˈɪɾɪ | the fort in Travancore |
+| Chanda | CHUN-daa | ʧˈʌndɑː |  |
+| Sahib | SAA-hib | sˈɑːhɪb |  |
+| Sahib’s | SAA-hibz | sˈɑːhɪbz |  |
+| Chanda Sahib | CHUN-daa SAA-hib | ʧˈʌndɑː sˈɑːhɪb |  |
+| Achyuta | UCH-yoo-tuh | ˈʌʧjʊtə | the same name as the Sanskrit Achyuta, here a captain |
+| Variyar | VAA-ri-yur | ʋˈɑːɾɪjəɾ | വാരിയർ |
+| Nair | NAAY-ur | nˈɑːjəɾ | not like the English "near" |
+| Nairs | NAAY-urz | nˈɑːjəɾz |  |
+| De Lannoy | duh LUN-oy | də lˈʌnoːj | Flemish and French name; in France "la-NWA"; not sure |
+| Lannoy | LUN-oy | lˈʌnoːj |  |
+| Eustache | uh-STAASH | əstˈɑːʃ | French; the French first vowel has no sign here |
+| Duijvenschot | DAI-vun-skhot | dˈəjvənskoːt | Dutch *ui* and *sch* have no sign here; close enough |
+| Rijtel | RAI-tul | ɾˈəjtəl | Dutch *ij* |
+| Lachit | LAA-sit | lˈɑːsɪt | लाचित; in Assam the ch is said like s. Not sure which form the owner wants; the Hindi way would be LAA-chit |
+| Lachit’s | LAA-sits | lˈɑːsɪts | as above |
+| Borphukan | bor-PHOO-kun | bɔːɾpʰˈuːkən | বৰফুকন, a title |
+| Ahom | AA-hohm | ˈɑːhoːm | आहोम |
+| Ahoms | AA-hohmz | ˈɑːhoːmz |  |
+| Assam | uh-SAAM | əsˈɑːm | असम; the usual English form |
+| Assamese | uh-saa-MEEZ | əsɑːmˈiːz | English word |
+| Guwahati | goo-waa-HAA-tee | ɡʊʋɑːhˈɑːʈiː | गुवाहाटी |
+| Itakhuli | ee-taa-KHOO-lee | iːtɑːkʰˈuːliː | not sure |
+| Bagh Hazarika | BAAGH huh-ZAA-ri-kaa | bˈɑːɡʰ həzˈɑːɾɪkɑː | बाघ हज़ारिका |
+| Firuz | fee-ROOZ | fiːɾˈuːz | फ़िरोज़ |
+| Manas | MAA-nus | mˈɑːnəs | मानस, the river |
+| Ram Singh | RAAM SING | ɾˈɑːm sˈɪŋɡ |  |
+| Raja | RAA-jaa | ɾˈɑːʤɑː |  |
+| Raja’s | RAA-jaaz | ɾˈɑːʤɑːz |  |
+| Rashid | ruh-SHEED | ɾəʃˈiːd | रशीद |
+| Brahmaputra | bruh-muh-POOT-ruh | bɾəhməpˈʊtɾə | ब्रह्मपुत्र |
+| Alaboi | uh-LAA-boy | əlˈɑːbɔj | আলাবৈ; not sure |
+| Madanavati | muh-dun-aa-WUH-tee | mədənˈɑːʋətiː | मदनावती; not sure |
+| Mir Nawab | MEER nuh-WAAB | mˈiːɾ nəʋˈɑːb | मीर नवाब |
+| Atan Burhagohain | aa-TUN boo-raa-goh-HAAIN | ɑːtˈʌn bʊɾɑːɡoːhˈɑ̃ːɪ | a title; the first name is not sure |
+| Saraighat | suh-raai-GHAAT | səɾɑːɪɡʰˈɑːʈ | सराईघाट |
+| Andharubali | aan-dhaa-roo-BAA-lee | ɑːndʰɑːɾuːbˈɑːliː | not sure |
+| Aswakranta | ush-wuh-KRAAN-taa | əʃʋəkɾˈɑːntɑː | अश्वक्रान्ता |
+| Gargaon | gur-GAAWN | ɡəɾɡˈɑ̃ːʋ | গড়গাঁও, the Ahom capital |
+| Dadara | duh-DUH-raa | dədˈʌɾɑː | a village; not sure |
+| Persian | PUR-zhun | pˈʌɾʃən | English word; may be left to the model |
+| Sanga | SAAN-gaa | sˈɑːŋɡɑː | साँगा; the first vowel is a little nasal |
+| Sanga’s | SAAN-gaaz | sˈɑːŋɡɑːz |  |
+| Rana’s | RAA-naaz | ɾˈɑːɳɑːz |  |
+| Khatoli | khaa-TOH-lee | kʰɑːtˈoːliː | खातोली; first vowel long, from the usual spelling |
+| Haraoti | haa-RAAW-tee | hɑːɾˈɑːʋtiː | हाड़ौती, also written Hadoti; the r is a flapped one in Hindi |
+| Ibrahim | ib-raa-HEEM | ɪbɾɑːhˈiːm | इब्राहीम |
+| Ibrahim’s | ib-raa-HEEMZ | ɪbɾɑːhˈiːmz |  |
+| Lodi | LOH-dee | lˈoːdiː | लोदी |
+| Dholpur | DHOHL-poor | dʰˈoːlpʊɾ | धौलपुर; Hindi writes au, many say it nearer to "ow" |
+| Mian | mi-YAAN | mɪjˈɑːn | मियाँ; the last sound is only a nasal |
+| Makhan | MUK-khun | mˈʌkkʰən | uncertain: माखन (MAA-khun) or मक्खन |
+| Husain | hoo-SAIN | hʊsˈɛːn | हुसैन |
+| Maruf | maa-ROOF | mɑːɾˈuːf | मारूफ़ |
+| Bayana | buh-YAA-naa | bəjˈɑːnɑː | बयाना |
+| Babur | BAA-bur | bˈɑːbəɾ | बाबर; so in Hindi, Persian Bābur |
+| Babur’s | BAA-burz | bˈɑːbəɾz |  |
+| Daulat | DOW-lut | dˈɔːlət | दौलत |
+| Kabul | KAA-bool | kˈɑːbʊl | काबुल |
+| Hindustan | hin-doo-STAAN | hɪndʊstˈɑːn | हिंदुस्तान |
+| Chambal | CHUM-bul | ʧˈʌmbəl | चंबल |
+| Gagron | gaa-GROHN | ɡɑːɡɾˈoːn | गागरोन; uncertain, some say GAA-grohn |
+| Medini | MAY-di-nee | mˈeːdɪniː | मेदिनी |
+| Mahmud | meh-MOOD | mɛhmˈuːd | महमूद |
+| Panipat | PAA-nee-put | pˈɑːniːpət | पानीपत |
+| Hasan | HUH-sun | hˈʌsən | हसन |
+| Mewat | may-WAAT | meːʋˈɑːt | मेवात; not to be mixed up with Mewar |
+| Abdul | UB-dool | ˈʌbdʊl | अब्दुल |
+| Aziz | uh-ZEEZ | əzˈiːz | अज़ीज़ |
+| Aziz’s | uh-ZEE-ziz | əzˈiːzɪz |  |
+| Khanwa | KHAAN-waa | kʰˈɑːnʋɑː | खानवा; not "Kanwa" |
+| Silhadi | SIL-huh-dee | sˈɪlhədiː | सिलहदी; uncertain |
+| Silhadi’s | SIL-huh-deez | sˈɪlhədiːz |  |
+| Ajja | UJ-jaa | ˈʌʤʤɑː | अज्जा |
+| Dungarpur | DOONG-gur-poor | ɖˈuːŋɡəɾpʊɾ | डूँगरपुर |
+| Kitta | KIT-taa | kˈɪttɑː | uncertain: a Turkish name in Babur’s memoirs |
+| Chand | CHAAND | ʧˈɑːnd | चाँद, "moon"; the vowel is nasal in Hindi |
+| Bibi | BEE-bee | bˈiːbiː | बीबी |
+| Ahmadnagar | UH-mud-nuh-gur | ˈʌhmədnəɡəɾ | अहमदनगर |
+| Murad | moo-RAAD | mʊɾˈɑːd | मुराद |
+| Berar | bay-RAAR | beːɾˈɑːɾ | बेरार; the same as in Bajirao’s list |
+| Deccan | DEK-un | dˈɛkən | the usual English form; Hindi दक्कन |
+| Sonpet | SOHN-payt | sˈoːnpeːʈ | सोनपेठ; not sure how long the second vowel is |
+| Godavari | goh-DAA-vuh-ree | ɡoːdˈɑːʋəɾiː | गोदावरी |
+| Golconda | gohl-KOHN-daa | ɡoːlkˈoːɳɖɑː | गोलकोंडा |
+| Suhail | soo-HAYL | sʊhˈɛːl | सुहैल |
+| Rahim | ruh-HEEM | ɾəhˈiːm | रहीम |
+| Rahim’s | ruh-HEEMZ | ɾəhˈiːmz |  |
+| Khan-i-Khanan | KHAAN-i-khaa-NAAN | kʰˈɑːn ɪ kʰɑːnˈɑːn | ख़ान-ए-ख़ानाँ, "khan of khans" |
+| Khwaja | KHWAA-jaa | kʰʋˈɑːʤɑː | ख़्वाजा; in Urdu the w is silent: KHAA-jaa; not sure which the narrator does better |
+| Shiraz | shee-RAAZ | ʃiːɾˈɑːz | शीराज़ |
+| Khandesh | KHAAN-daysh | kʰˈɑːndeːʃ | ख़ानदेश |
+| Ali | UH-lee | ˈʌliː | अली; stress on the first part, not "Alley" |
+| Bajirao | baa-jee-RAAW | bɑːʤiːɾˈɑːʋ | बाजीराव |
+| Bajirao’s | baa-jee-RAAWZ | bɑːʤiːɾˈɑːʋz |  |
+| Peshwa | PAYSH-waa | pˈeːʃʋɑː | पेशवा |
+| Nizam | ni-ZAAM | nɪzˈɑːm | निज़ाम |
+| Nizam’s | ni-ZAAMZ | nɪzˈɑːmz |  |
+| Nawab | nuh-WAAB | nəʋˈɑːb | नवाब |
+| Palkhed | PAAL-khayd | pˈɑːlkʰeːɖ | पालखेड; first vowel long |
+| Burhanpur | boor-HAAN-poor | bʊɾhˈɑːnpʊɾ | बुरहानपुर |
+| Deccan’s | DEK-unz | dˈɛkənz |  |
+| Malhar | mul-HAAR | məlhˈɑːɾ | मल्हार |
+| Rao | RAAW | ɾˈɑːʋ | राव |
+| Holkar | HOHL-kur | hˈoːlkəɾ | होळकर; Marathi l bent back |
+| Ranoji | RAA-noh-jee | ɾˈɑːɳoːʤiː | राणोजी |
+| Shinde | SHIN-day | ʃˈɪndeː | शिंदे |
+| Shahu | SHAA-hoo | ʃˈɑːhuː | शाहू |
+| Loni | LOH-nee | lˈoːɳiː | लोणी |
+| Patas | PAA-tus | pˈɑːʈəs | पाटस |
+| Supa | SOO-paa | sˈuːpɑː | सुपा, today Supe |
+| Baramati | baa-RAA-muh-tee | bɑːɾˈɑːmətiː | बारामती |
+| Tapti | TAAP-tee | tˈɑːptiː | ताप्ती |
+| Mungi-Shevgaon | MOONG-gee SHAYV-gaaw | mˈʊŋɡiː ʃˈeːʋɡɑ̃ːʋ | मुंगी शेवगाव; two places said together. Shevgaon alone: SHAYV-gaaw |
+| Montgomery | munt-GUM-uh-ree | məntɡˈʌməɹi | the English field marshal; probably in the English list already |
+| Mathura | MUH-thoo-raa | mˈʌtʰʊɾɑː | मथुरा |
+| Mir | MEER | mˈiːɾ | मीर; not like the English "mire" |
+| Rikabganj | ri-KAAB-gunj | ɾɪkˈɑːbɡənʤ | रिकाबगंज |
+| Badshahpur | BAAD-shaah-poor | bˈɑːdʃɑːhpʊɾ | बादशाहपुर |
+| Nader Shah | NAA-dir SHAAH | nˈɑːdɪɾ ʃˈɑːh | नादिर शाह |
+| Saadat | suh-AA-dut | səˈɑːdət | सआदत |
+| Jalesar | juh-LAY-sur | ʤəlˈeːsəɾ | जलेसर |
+| Kalka | KAAL-kaa | kˈɑːlkɑː | कालका |
+| Shiv | SHIV | ʃˈɪʋ | शिव, here a man’s name |
+| Bundelas | boon-DAY-luz | bʊndˈeːləz | बुंदेला |
+| Chhatrasal | chhut-ruh-SAAL | ʧʰətɾəsˈɑːl | छत्रसाल |
+| Chimaji | CHI-maa-jee | ʧˈɪmɑːʤiː | चिमाजी |
+| Doraha | doh-RAA-haa | doːɾˈɑːhɑː | दोराहा |
+| Jaitpur | JAIT-poor | ʤˈɛːtpʊɾ | जैतपुर |
+| Mastani | mus-TAA-nee | məstˈɑːniː | मस्तानी |
+| Qaim | KAA-im | kˈɑːɪm | क़ायम |
+| Bangash | BUNG-gush | bˈʌŋɡəʃ | बंगश |
+| Bhopal | bhoh-PAAL | bʰoːpˈɑːl | भोपाल |
+| Bangash’s | BUNG-gush-iz | bˈʌŋɡəʃɪz | बंगश |
+| Holi | HOH-lee | hˈoːliː | होली |
+| Yamuna | YUH-moo-naa | jˈʌmʊnɑː | यमुना |
+| Bundela | boon-DAY-laa | bʊndˈeːlɑː | बुंदेला, if it is needed |
+| Muslim | MOOS-lim | mˈʊslɪm | मुस्लिम; as in "put", with s, not z |
