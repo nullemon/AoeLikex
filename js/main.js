@@ -212,7 +212,7 @@ const app = {
             this.trouble = [ev.x, ev.y]; this.struck = g.time;
             this.ui.toast(ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
             R.ping(ev.x, ev.y, '#ff5a4d');
-            if (!near || still > 15 || g.time - this.horn > 45) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
+            if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
           }
           break;
         }
