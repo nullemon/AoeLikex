@@ -12,6 +12,7 @@ import { Using } from './using.js';
 import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
 import { atHall, atHero } from './flags.js';
+import { shines, groundLight, rimLight } from './glow.js';
 import { TowerMen } from './towermen.js';
 import { wallShade, Apart } from './wallshade.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
@@ -231,6 +232,7 @@ export class Renderer {
       this.blit(ctx, f, sx, sy);
       ctx.globalAlpha = 1;
     }
+    groundLight(ctx, list, game.time);
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
     if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) this.ring(ctx, view.hover, '#ffffff', 0.45);
     for (const m of view.markers) {
@@ -278,6 +280,7 @@ export class Renderer {
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
         if (e.def.hero && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
+        if (shines(e)) rimLight(this, ctx, e, f, game.time);
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
         if (e.umbrella) this.umbrella(ctx, e, game.time);

@@ -43,6 +43,11 @@ export const CAMPAIGNS = [
     { id: 'bayana', title: 'Bayana', place: 'Rajasthan', year: 'February 1527' },
     { id: 'khanwa', title: 'Khanwa', place: 'Rajasthan', year: 'March 1527' },
   ] },
+  { id: 'durgavati', legend: 'Rani Durgavati', house: 'Garha', age: 3, flag: 'gondwana', face: 'unit:warelephant', chapters: [
+    { id: 'bazbahadur', title: 'Baz Bahadur', place: 'Madhya Pradesh', year: 'between 1555 and 1560' },
+    { id: 'narrai', title: 'Narrai', place: 'Madhya Pradesh', year: 'June 1564' },
+    { id: 'narrai2', title: 'The Second Day', place: 'Madhya Pradesh', year: 'June 1564' },
+  ] },
   { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'chittor', title: 'Chittor', place: 'Rajasthan', year: 'winter 1567', part: 'The Pass' },
     { id: 'haldighati', title: 'Haldighati', place: 'Rajasthan', year: '18 June 1576' },
@@ -53,6 +58,10 @@ export const CAMPAIGNS = [
     { id: 'lasthunt', title: 'The Last Hunt', place: 'Rajasthan', year: '1584 to 1586' },
   ] },
 ];
+// Not in the menu until all his battles are made: shown at the address ?bajirao
+if (/[?&]bajirao\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:marathahorse', chapters: [
+    { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
+  ] });
 CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:shivaji', chapters: [
   { id: 'purandar', title: 'Purandar', place: 'Maharashtra', year: '1648', part: 'The Hills' },
   { id: 'pratapgad', title: 'Pratapgad', place: 'Maharashtra', year: '10 November 1659' },

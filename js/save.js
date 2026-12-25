@@ -19,7 +19,7 @@ const unpack = (text, flags) => {
 };
 
 export function freeze(game, ai) {
-  const bare = ({ def, sx, sy, z, guests, ...rest }) => (guests && guests.length ? { ...rest, guests: guests.map(bare) } : rest), ents = game.ents.filter((e) => !e.dead).map(bare); // guests: those inside a hall or tower
+  const bare = ({ def, sx, sy, z, wx, wy, still, guests, ...rest }) => (guests && guests.length ? { ...rest, guests: guests.map(bare) } : rest), ents = game.ents.filter((e) => !e.dead).map(bare); // guests: those inside a hall or tower
   return JSON.stringify({
     v: VERSION, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null,
     time: game.time, damp: game.damp, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
@@ -125,4 +125,4 @@ export function newest() {
 }
 
 // Three digits are enough, but rounding must never carry anybody over into the next tile: 71.9995 stays on tile 71.
-function short(v) { const r = Math.round(v * 1000) / 1000, t = Math.floor(v); return Math.floor(r) === t ? r : t + 0.999; }
+function short(v) { const r = Math.round(v * 1000) / 1000, t = Math.floor(v); return Math.floor(r) === t ? r : Math.round((t + 0.999) * 1000) / 1000; }
