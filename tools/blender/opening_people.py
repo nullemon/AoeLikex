@@ -89,7 +89,7 @@ class Man:
         def head(name, f, mat, col, vary=.08):
             V, F = nets(closed(np.broadcast_to(f, [len(a) for a in ax2])), lo2, ch); c = np.repeat(np.asarray(col)[None], len(V), 0) * (1 + vary * 2 * (speck(V + seed, 30.) - .5) + vary * (speck(V + seed, 120.) - .5))[:, None]; w = one(len(V)); w2 = np.clip((1.555 - V[:, 2]) / .05, 0, 1) * (mat == 'skin'); w = w * (1 - w2)[:, None]; w[:, J.index('neck')] = w2; s.parts.append((name, V.astype(np.float32), F, w, mat, c)); return V
         nk = cone(P2, (-.022, 0, 1.43), (.006, 0, 1.545), .060, .054); head('head', smin(hf, nk, .03), 'skin', skin); X2, Y2, Z2 = P2; h = HEADC; M2 = [X2, abs(Y2), Z2]
-        head('eyes', egg(M2, h + V3(.0795, .031, .007), (.0125, .0125, .0125)), 'eye', lin3('#cdbfae'), .02); hair = lin3('#14100d' if g.rand() < .8 else '#5b554e')
+        head('eyes', egg(M2, h + V3(.0735, .031, .007), (.0125, .0125, .0110)), 'eye', lin3('#4a3a2e'), .02); hair = lin3('#14100d' if g.rand() < .8 else '#5b554e')
         if s.beard != 'none':
             m = np.maximum(cone(M2, h + V3(.104, .004, -.036), h + V3(.076, .036, -.048), .0085, .006), -1) ; head('moustache', m, 'hair', hair, .2)
         if s.beard in ('full', 'short'): t = .016 if s.beard == 'full' else .007; q = smin(hf - t, egg(P2, h + V3(.060, 0, -.098), (.040, .038, .045 if s.beard == 'full' else .02)), .03); q = np.maximum(q, Z2 - (h[2] - .058 + np.clip(abs(Y2) - .035, 0, 1) * 1.15 + np.clip(.055 - X2 + h[0], 0, 1) * .25)); q = np.maximum(q, h[0] - .008 - X2); head('beard', np.maximum(q, -(hf + .004)), 'hair', hair, .25)
@@ -97,9 +97,10 @@ class Man:
         s.helm = kind in ('rider', 'spear') and g.rand() < .45
         if s.helm: d = egg(P2, h + V3(-.010, 0, .045), (.110, .089, .098)); q = smin(np.maximum(d, h[2] + .030 - Z2), cone(P2, h + V3(-.01, 0, .13), h + V3(-.01, 0, .175), .012, .004), .02); head('helmet', q, 'iron', lin3('#75706a'), .15); q = np.maximum(np.maximum(abs(egg(P2, h + V3(-.018, 0, -.01), (.108, .090, .13))) - .006, X2 - h[0] - .02), np.maximum(Z2 - h[2] - .05, h[2] - .115 - Z2)); head('mail', q, 'mail', lin3('#5a5650'), .3)
         else:
-            tl = g.uniform(-.22, .22); q = 1e3; n = g.randint(4, 7); wide = g.uniform(.92, 1.12)
-            for i in range(n): a = tl * (1 if i % 2 else -1) * (1 + .25 * i / n); z_ = h[2] + .040 + .017 * i; r1, r2 = (.103 + .010 * math.sin(math.pi * i / n) - .008 * max(0, i - 2)) * wide, (.086 + .010 * math.sin(math.pi * i / n) - .008 * max(0, i - 2)) * wide; zz = Z2 - z_ + a * (Y2 if i % 2 else X2 - h[0]); rr = np.hypot((X2 - h[0] + .010) / r1, Y2 / r2) - 1; q = smin(q, np.hypot(rr * r2, zz * 1.25) - .0165, .004)
-            q = smin(q, egg(P2, h + V3(-.010, 0, .055), (.098, .080, .066)), .012); head('turban', q, 'cloth', lin3(pick('turban')), .16)
+            tl = g.uniform(.5, 1.1) * g.choice((-1, 1)); wide = g.uniform(.96, 1.10); hi = g.uniform(.062, .084); a = np.arctan2(Y2, X2 - h[0] + .010); zz = Z2 - h[2]      # cloth wound slantwise, one turn over the other, higher on one side
+            q = smin(egg(P2, h + V3(-.010, 0, .058), (.114 * wide, .096 * wide, hi)), egg(P2, h + V3(-.014, 0, .046), (.121 * wide, .101 * wide, .040)), .02); q = np.maximum(q, h[2] + .016 + .010 * np.cos(a) - Z2)
+            for sg, f, amp in ((1, 27., .0052), (-1, 21., .0040)): ph = zz * 2 * math.pi * f + sg * tl * 3.2 * np.cos(a + .6 * sg) + k[2]; q = q + amp * (abs(np.sin(ph / 2)) ** .6 * -1 + .5) * np.clip((.115 - zz) / .05, .2, 1) * np.where(sg * np.cos(a + 1.2 * k[3]) > 0, 1, .35)
+            head('turban', q, 'cloth', lin3(pick('turban')), .16)
             if g.rand() < .6: q = cone(P2, h + V3(-.10, .02, .04), h + V3(-.125, .03, -.09), .014, .024, .8); head('tail', q, 'cloth', s.parts[-1][5].mean(0), .16)
         s.skins = [Skin(V * s.size, W) for _, V, F, W, _, _ in s.parts]
 
@@ -134,9 +135,9 @@ class Man:
             sw = -sd * c(1, .04); s.hand(B, sd, at((.02 + .19 * sw, sd * .27, .86 + .05 * abs(sw))), (-1, .25, -.1))
         return B
 
-    def sit(s, seat, spread=62., knee=70., lean=6., twist=0., nod=0., look=0., hands=None, feet=None):
+    def sit(s, seat, spread=62., knee=70., lean=6., twist=0., nod=0., look=0., hands=None, feet=None, side=0.):
         """Astride: seat is a 4x4 at the place of the pelvis bone; hands: {1: point, -1: point} in the world."""
-        z = s.size; B = s.spine(seat, lean, twist, nod, look)
+        z = s.size; B = s.spine(seat, lean, twist, nod, look, side); B['head'] = B['head'] @ about((0, 0, 1.54 * z), rot('x', -.7 * side))      # the head keeps upright when the body gives way
         for k, sd in (('L', 1), ('R', -1)):
             m = lambda v_: V3(v_[0], v_[1] * sd, v_[2]); B['thigh' + k] = seat @ about(m(H0) * z, rot('z', sd * 12), rot('x', sd * 26), rot('y', -spread)); B['shin' + k] = B['thigh' + k] @ about(m(K0) * z, rot('y', knee)); B['foot' + k] = B['shin' + k] @ about(m(A0) * z, rot('y', (feet or -8)))
         for sd in (1, -1): s.hand(B, sd, hands[sd])

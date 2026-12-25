@@ -1,7 +1,9 @@
+mkdir -p render-out/beasts/draft/hen && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/hen hen
+mkdir -p render-out/beasts/draft/crow && SAMPLES=8 DIRS=1,0,7,3 python3 tools/blender/fowl.py render-out/beasts/draft/crow crow
+CAST=/tmp/introel22 W=1280 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm4 elephant 72
 mkdir -p render-out/beasts/draft/dog && SAMPLES=8 DIRS=1,0,7  FR=0,2,5 python3 tools/blender/beasts.py render-out/beasts/draft/dog dog
 mkdir -p render-out/beasts/draft/buffalo && SAMPLES=8 DIRS=1,0,3  FR=0,6,10 python3 tools/blender/beasts.py render-out/beasts/draft/buffalo buffalo
 mkdir -p render-out/beasts/draft/sheep_a && SAMPLES=8 DIRS=1,0,7 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_a sheep_a
-CAST=/tmp/introel3 W=960 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm3 elephant 70
 SAMPLES=32 THREADS=4 python3 tools/blender/trims.py render-out/carve beam
 CAST=/tmp/introflag12 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 12-17
 mkdir -p render-out/beasts/draft/goat_b && SAMPLES=8 DIRS=1,0 ANIM=stand,walk FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_b goat_b
@@ -164,6 +166,8 @@ python3 tools/blender/grow.py render-out/moss/grow barracks_a3
 python3 tools/blender/grow.py render-out/moss/grow barracks_a4
 python3 tools/blender/grow.py render-out/moss/grow range
 python3 tools/blender/grow.py render-out/moss/grow stable_a2
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:5
+mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:6
 CAST=/tmp/introflag30 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 30-35
 CAST=/tmp/introflag48 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 48-53
 CAST=/tmp/introflag66 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 66-71

@@ -426,7 +426,7 @@ for k_ in ('goat_black', 'goat_brown', 'goat_white', 'wool_pale', 'wool_dark'): 
 
 COLOURS.update(buck=dict(coat=C_('#32241c'), lite=C_('#4d382a'), dark=C_('#17110e'), neck=C_('#241a15'), face=C_('#1f1713'), leg=C_('#33251d'), nose=C_('#0f0b09'), white=C_('#c9beaa'), rings=1, earin=C_('#9d8878'), horn=C_('#5a4d40'), tip=C_('#241c17')),
     doe=dict(coat=C_('#86592f'), lite=C_('#a3754a'), dark=C_('#5a381f'), neck=C_('#83582f'), face=C_('#7f5631'), leg=C_('#9a7248'), nose=C_('#1a120e'), white=C_('#cec3af'), rings=1, earin=C_('#c0a78f'), horn=C_('#5a4d40'), tip=C_('#241c17')),
-    dog=dict(coat=C_('#8a5a30'), lite=C_('#b08a5e'), dark=C_('#5a371d'), neck=C_('#84552d'), face=C_('#7e5029'), leg=C_('#9a6d40'), nose=C_('#100c0a'), white=C_('#c8b18c'), dog=1, earin=C_('#a07a60'), horn=C_('#5a4d40'), tip=C_('#241c17')))
+    dog=dict(coat=C_('#7a5a3c'), lite=C_('#a48a68'), dark=C_('#4f3825'), neck=C_('#745438'), face=C_('#6e4f36'), leg=C_('#8a6c4e'), nose=C_('#100c0a'), white=C_('#c8b18c'), dog=1, earin=C_('#a07a60'), horn=C_('#5a4d40'), tip=C_('#241c17')))
 COLOURS['langur'] = dict(coat=C_('#85785f'), lite=C_('#a99c81'), dark=C_('#5c5140'), neck=C_('#978a70'), face=C_('#a3967c'), leg=C_('#7d7059'), nose=C_('#14100e'), white=C_('#bdb196'), monkey=1, earin=C_('#241c18'), horn=C_('#5a4d40'), tip=C_('#241c17'))
 for k_ in ('buck', 'doe', 'dog', 'langur'): q = COLOURS[k_]; q.update(tail=q['coat'] * .95, ear=q['face'] * 1.12)
 

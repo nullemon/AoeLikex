@@ -62,9 +62,25 @@ def wood_nodes(m, wear=.5, size=1., gloss=.42):
     return m
 
 
+def dye(m, tl):
+    """The marking magenta of the game becomes the colour of the house, in every node and every painted picture of a material."""
+    of = lambda c: (*[v * min(max(c[0], c[2]), 1) for v in tl], 1)
+    for n in m.node_tree.nodes:
+        for i in n.inputs:
+            if i.type == 'RGBA' and is_team(i.default_value): i.default_value = of(i.default_value)
+        if n.type == 'VALTORGB':
+            for e in n.color_ramp.elements:
+                if is_team(e.color): e.color = of(e.color)
+        if n.type == 'TEX_IMAGE' and n.image:
+            im = n.image; a = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a); a = a.reshape(-1, 4); r, g, b = a[:, 0], a[:, 1], a[:, 2]; mx = np.maximum(r, b); k = (np.minimum(r, b) > .04) & (g < np.minimum(r, b) * .6) & (abs(r - b) < mx * .45)
+            if not k.any(): continue
+            c = np.array(tl, np.float32); c = c if im.colorspace_settings.name != 'sRGB' or im.is_float else np.where(c < .0031, c * 12.92, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
+            q = im.copy(); a[k, :3] = np.outer(np.minimum(mx[k], 1), c); q.pixels.foreach_set(a.ravel()); q.update(); n.image = q
+
+
 def bake(objs, team, flat=FLAT, wear=.5, name='fig'):
     """Everything in one piece, in its place, in the colours of its house."""
-    dg = bpy.context.evaluated_depsgraph_get(); dg.update(); V, F, S, MI, CO, mats = [], [], [], [], [], []; base = 0; tl = lin(team)
+    dg = bpy.context.evaluated_depsgraph_get(); dg.update(); V, F, S, MI, CO, mats = [], [], [], [], [], []; more = {}; base = 0; tl = lin(team)
     for o in objs:
         if o.type != 'MESH' or o.hide_render or any(q.hide_render for q in up(o)): continue
         me = o.evaluated_get(dg).to_mesh(); n = len(me.vertices)
@@ -74,7 +90,10 @@ def bake(objs, team, flat=FLAT, wear=.5, name='fig'):
         if at and at.domain == 'POINT':
             q = np.empty(n * 4, np.float32); at.data.foreach_get('color', q); col = q.reshape(-1, 4)
             r, g, b = col[:, 0], col[:, 1], col[:, 2]; mx = np.maximum(r, b); k = (mx > .01) & (g < mx * .5) & (abs(r - b) < mx * .45); col[k, :3] = np.outer(np.minimum(mx[k], 1.25), tl)
-        CO.append(col); ms = [s.material for s in o.material_slots] or [mat('#888888')]
+        CO.append(col)
+        for t in me.attributes:      # where the painted cloths and the face paint of the elephants lie
+            if t.domain == 'POINT' and t.data_type in ('FLOAT', 'FLOAT_VECTOR') and t.name != 'position' and not t.name.startswith('.'): d = 1 if t.data_type == 'FLOAT' else 3; q = np.empty(n * d, np.float32); t.data.foreach_get('value' if d == 1 else 'vector', q); more.setdefault((t.name, t.data_type), []).append((base, q.reshape(n, d)))
+        ms = [s.material for s in o.material_slots] or [mat('#888888')]
         for m in ms:
             if m not in mats: mats.append(m)
         flip = np.linalg.det(M[:3, :3]) < 0
@@ -84,8 +103,13 @@ def bake(objs, team, flat=FLAT, wear=.5, name='fig'):
     for m in mats:
         q = m.copy(); b = next((x for x in q.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'), None)
         if b and not b.inputs['Base Color'].links and is_team(b.inputs['Base Color'].default_value): k = max(b.inputs['Base Color'].default_value[0], b.inputs['Base Color'].default_value[2]); b.inputs['Base Color'].default_value = (*[c * min(k, 1) for c in tl], 1)
-        me.materials.append(wood_nodes(q, wear))
-    me.polygons.foreach_set('material_index', MI); me.polygons.foreach_set('use_smooth', S); ca = me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.concatenate(CO).ravel()); me.update()
+        dye(q, tl); me.materials.append(wood_nodes(q, wear))
+    me.polygons.foreach_set('material_index', MI); me.polygons.foreach_set('use_smooth', S); ca = me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.concatenate(CO).ravel())
+    for (nm, ty), bits in more.items():
+        d = 1 if ty == 'FLOAT' else 3; a = np.zeros((len(V), d), np.float32)
+        for b0, q in bits: a[b0:b0 + len(q)] = q
+        me.attributes.new(nm, ty, 'POINT').data.foreach_set('value' if d == 1 else 'vector', a.ravel())
+    me.update()
     bpy.context.scene.collection.objects.link(out); return out
 
 

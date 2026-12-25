@@ -77,10 +77,37 @@ def edge_of(a):
     return .50 + .040 * np.sin(2 * a + 1.) + .028 * np.sin(5 * a + 2.) + .014 * np.sin(11 * a) + .006 * np.sin(27 * a + 1)
 
 
+RANGE = {}
+def ranges():
+    """The far hills: old quartzite ridges that run side by side like the Aravalli, worn by rain: a rising ground cut by its own streams, step by step. Gives heights, how much water gathers at each place, and the grid."""
+    if RANGE: return RANGE
+    def make():
+        c = 15.; xs, ys = np.arange(-6600, 6600, c), np.arange(900, 10800, c); X, Y = np.meshgrid(xs, ys); a = R(24); u, v = X * math.cos(a) + Y * math.sin(a), -X * math.sin(a) + Y * math.cos(a); v = v + 330 * noisy(X, Y, 2300, 51, 3); r = np.hypot(X, Y); d = KT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); half = WIDE + 40 * sm(500, 2500, Y)
+        band = np.clip(1 - np.abs(((v / 1150) % 1) - .5) * 2.5, 0, 1) ** .8 * np.clip(.42 + 1.25 * noisy(u / 2.2, v, 620, 52, 4), .04, 1.15); lift = (band * 1. + .16 * np.clip(noisy(X, Y, 900, 53, 4) + .2, 0, 1)) * sm(1500, 2700, r) * sm(half + 120, half + 900, d) * (.55 + .45 * sm(-2600, 1500, -X + Y * .2)); ny, nx = X.shape; z = lift * 40 + 1.5 * noisy(X, Y, 60, 54, 4) * np.minimum(1, lift * 4); hard = 1 + .55 * noisy(u / 5, v, 90, 55, 3); N = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]; idx = np.arange(nx * ny).reshape(ny, nx)
+        for step in range(34):
+            best = np.zeros_like(z); rec = idx.copy(); dist = np.full(z.shape, c); P = np.pad(z, 1, mode='edge'); I = np.pad(idx, 1, mode='edge')
+            for i, j in N: q = c * math.hypot(i, j); sl = (z - P[1 + i:ny + 1 + i, 1 + j:nx + 1 + j]) / q; k = sl > best; best[k] = sl[k]; rec[k] = I[1 + i:ny + 1 + i, 1 + j:nx + 1 + j][k]; dist[k] = q
+            o = np.argsort(z, axis=None); rc = rec.ravel().tolist(); A = [1.] * (nx * ny)
+            for i in o[::-1].tolist():
+                if rc[i] != i: A[rc[i]] += A[i]
+            A = np.array(A); K = (.060 * np.sqrt(A) / dist.ravel() * 3.2 / hard.ravel()).tolist(); zz = (z + lift * 9.5).ravel().tolist()
+            for i in o.tolist():
+                k = rc[i]
+                if k != i and zz[k] < zz[i]: zz[i] = (zz[i] + K[i] * zz[k]) / (1 + K[i])
+            z = np.array(zz).reshape(ny, nx); z = z + .10 * (nd.gaussian_filter(z, 1) - z)
+        return dict(z=z.astype(np.float32), wet=np.log(A).reshape(ny, nx).astype(np.float32), x0=xs[0], y0=ys[0], c=c)
+    f = os.path.join(OUT, 'keep', 'ranges.npz'); os.makedirs(os.path.dirname(f), exist_ok=True)
+    if not os.path.exists(f): t = '%s.%d.npz' % (f, os.getpid()); np.savez(t, **make()); os.replace(t, f)
+    RANGE.update({k: v for k, v in np.load(f).items()}); print('ranges', float(RANGE['z'].max()), flush=True); return RANGE
+
+
+def far_at(x, y, what='z'): q = ranges(); return nd.map_coordinates(q[what], [(np.asarray(y) - q['y0']) / q['c'], (np.asarray(x) - q['x0']) / q['c']], order=1, mode='nearest')
+
+
 def height(x, y, detail=True):
     x, y = np.asarray(x, float), np.asarray(y, float); sh = x.shape; p = np.stack([x.ravel(), y.ravel()], 1); d, _ = KT.query(p); d = d.reshape(sh); r = np.hypot(x, y)
     half = WIDE + 40 * sm(500, 2500, y); z = RIVER - 4 + 6.2 * sm(half - 14, half + 26, d) + (2.2 * noisy(x, y, 160, 1) + 1.) * sm(half + 10, half + 120, d)
-    far = sm(1500, 5200, r); z = z + far * (190 + 330 * np.abs(noisy(x + 900, y, 1700, 5, 6)) ** .8) * (.55 + .45 * sm(-2600, 1200, -x + y * .2)); z = z + sm(1100, 2100, r) * sm(half + 60, half + 700, d) * 60 * np.maximum(0, noisy(x, y, 700, 6, 5) + .25)
+    z = z + sm(1300, 1600, r) * (far_at(x, y) + sm(0, 40, far_at(x, y)) * (7 * noisy(x, y, 40, 56, 5)))
     q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; a = np.arctan2(y - CITY[1], x - CITY[0]); c = edge_of(a); hill = (39 + 4 * noisy(x, y, 48, 8)) * sm(1.17, .52, q) ** 1.15 + 23 * sm(c + .045, c, q) + 1.2 * noisy(x, y, 17, 23) * sm(1.1, .9, q) * sm(c, c + .08, q); z = z + hill * sm(half - 6, half + 30, d)
     own = -2.5 - .34 * np.maximum(0, y - 7) - .0011 * np.maximum(0, y - 7) ** 2 - .10 * np.maximum(0, -x - 10) + 2.5 * noisy(x, y, 26, 9); z = np.maximum(z, own * sm(300, 60, r) + -90 * sm(60, 300, r))
     e, i = RT.query(p); e, i = e.reshape(sh), i.reshape(sh); rz = ROAD[i, 2]; z = np.maximum(z, rz - np.maximum(0, e - 3.6) * .62 - .012 * np.maximum(0, e - 3.6) ** 2 + .7 * noisy(x, y, 9, 10) * sm(3, 8, e)); z = np.where(e < 3.6, rz, z)
@@ -88,21 +115,23 @@ def height(x, y, detail=True):
 
 
 def land():
-    na, nr = (1100, 760) if W * H > 400000 else (760, 560); lim = math.atan(HALF) * 1.15; A, B = np.meshgrid(np.linspace(-lim, lim, na), np.exp(np.linspace(math.log(9), math.log(11000), nr))); X, Y = B * np.sin(A), B * np.cos(A); Z = height(X, Y); r = B
+    na, nr = (1300, 1150) if W * H > 400000 else (900, 800); lim = math.atan(HALF) * 1.15; A, B = np.meshgrid(np.linspace(-lim, lim, na), np.exp(np.interp(np.linspace(0, 1, nr), (0, .42, .93, 1), (math.log(9), math.log(1400), math.log(6500), math.log(11000))))); X, Y = B * np.sin(A), B * np.cos(A); Z = height(X, Y); r = B
     a_ = np.arctan2(Y - CITY[1], X - CITY[0]); q_ = np.hypot((X - CITY[0]) / 1.12, (Y - CITY[1]) / .95) / CR; e_ = edge_of(a_); Z = Z - 7 * sm(e_ - .05, e_ - .01, q_) * sm(e_ + .17, e_ + .10, q_)      # room for the finely worked cliff
     gx = np.gradient(Z, axis=1) / np.maximum(np.hypot(np.gradient(X, axis=1), np.gradient(Y, axis=1)), 1e-6); gy = np.gradient(Z, axis=0) / np.maximum(np.gradient(B, axis=0), 1e-6); steep = np.hypot(gx, gy); d = KT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); half = WIDE + 40 * sm(500, 2500, Y)
     # fields in strips: each about 40 x 90 m, turned a little here and there
     t = .4 + .5 * np.round(noisy(X, Y, 500, 12, 1) * 2) / 2; u, v = X * np.cos(t) + Y * np.sin(t), -X * np.sin(t) + Y * np.cos(t); cell = (np.floor(u / 46).astype(int) * 73 + np.floor(v / 92).astype(int) * 151 + np.round(t * 8).astype(int) * 31) & 255; P = np.array([lin(c) for c in ('#7d8a36', '#a59a44', '#547434', '#b8a24e', '#456a2c', '#6f7c34', '#8f983c', '#7a6a38')]); pick = np.random.default_rng(4).integers(0, 8, 256)
     c = P[pick[cell]]; edge = np.minimum(np.abs((u / 46) % 1 - .5), np.abs((v / 92) % 1 - .5) * 2); c = np.where((edge > .46)[..., None], np.array(lin('#3f4a22')), c); n1 = noisy(X, Y, 60, 13)[..., None]; L = lambda h: np.array(lin(h))
     wild = L('#5c6e30') * (1 + .35 * n1); k = (sm(half + 60, half + 110, d) * sm(.10, .05, steep) * sm(230, 300, r))[..., None]; c = wild * (1 - k) + c * k; k = (sm(half + 34, half + 8, d + 10 * noisy(X, Y, 45, 14)))[..., None]; c = c * (1 - k) + L('#c9ae84') * k
-    k = sm(.42, .75, steep + .12 * n1[..., 0])[..., None]; c = c * (1 - k) + L('#8c6a4e') * (1 + .4 * n1) * k; k = sm(1500, 3000, r)[..., None]; c = c * (1 - k) + L('#5d6438') * (1 + .3 * n1) * k; e = RT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); k = sm(3.9, 3.0, e)[..., None]; c = c * (1 - k) + L('#b98f62') * (1 + .2 * n1) * k
+    k = sm(.42, .75, steep + .12 * n1[..., 0])[..., None]; c = c * (1 - k) + L('#8c6a4e') * (1 + .4 * n1) * k; wet, hz = far_at(X, Y, 'wet'), far_at(X, Y); fold = np.clip((wet - 1.2) / 3.4, 0, 1); n2, n3 = noisy(X, Y, 90, 57, 5), noisy(X, Y, 26, 58, 4); dry = L('#a8966c') * (1 + .25 * n2)[..., None]; hc = dry * (1 - (.5 + .5 * n2)[..., None] * .5) + L('#8d8760') * ((.5 + .5 * n2) * .5)[..., None]; scr = np.clip(sm(.22, .62, fold + .38 * n3 + .22 * n2) + .30 * sm(.1, .5, n3), 0, 1)[..., None]; hc = hc * (1 - scr * .85) + L('#53583a') * (1 + .2 * n3[..., None]) * scr * .85
+    beds = .5 + .5 * np.sin((Z + 9 * noisy(X, Y, 300, 59, 3)) * .22); rk = np.clip(sm(.34, .62, steep + .20 * n3) * (1 - .6 * fold), 0, 1)[..., None]; hc = hc * (1 - rk) + (L('#86705c') * (1 - beds[..., None]) + L('#b39a80') * beds[..., None]) * (1 + .3 * n3[..., None]) * rk; k = (sm(1300, 1900, r) * sm(3, 16, hz))[..., None]; c = c * (1 - k) + hc * k
+    way = spline([(330, 620), (420, 900), (250, 1230), (-60, 1480), (-130, 1800), (160, 2150), (420, 2420), (330, 2800), (620, 3200), (980, 3500), (900, 4000)], 60)[:, :2]; w_ = cKDTree(way).query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape) + 1.5 * n3; k = (sm(6.5, 3.5, w_) * sm(500, 700, r))[..., None] * .85; c = c * (1 - k) + L('#c4aa80') * k; e = RT.query(np.stack([X.ravel(), Y.ravel()], 1))[0].reshape(X.shape); k = sm(3.9, 3.0, e)[..., None]; c = c * (1 - k) + L('#b98f62') * (1 + .2 * n1) * k
     surface(X, Y, Z, weathered('earth', '#ffffff', '#4a3a22', None, 9., .95, .6, True, 0, .25), np.clip(c, 0, 1)); river_water()
     # trees: thick along the foot of our hill and the banks, groves between the fields, single ones far off
-    lf = leafage('leaf', '#47702c', '#9fb23a'); T_ = [crown('round', i, 2600 if i < 2 else 1700, .46, lf) for i in range(3)] + [crown('wide', 5, 3200, .5, lf)]; pa_ = [crown('palm', i, m=lf) for i in range(2)]; g = np.random.default_rng(8); spots = []; palms = []; inner = []; low = []
+    lf = leafage('leaf', '#47702c', '#9fb23a'); T_ = [crown('round', i, 2600 if i < 2 else 1700, .46, lf) for i in range(3)] + [crown('wide', 5, 3200, .5, lf)]; pa_ = [crown('palm', i, m=lf) for i in range(2)]; g = np.random.default_rng(8); spots = []; palms = []; inner = []; low = []; bush = []
     def scatter(n, x0, x1, y0, y1, fn, out, mind=4.5):
         x, y = g.uniform(x0, x1, n), g.uniform(y0, y1, n); z = height(x, y, False); d = KT.query(np.stack([x, y], 1))[0] - (WIDE + 40 * sm(500, 2500, y)); e = RT.query(np.stack([x, y], 1))[0]; q = np.hypot((x - CITY[0]) / 1.12, (y - CITY[1]) / .95) / CR; ok = fn(x, y, z, d, e, q) & (d > 14) & (e > mind); out.extend(zip(x[ok], y[ok], z[ok] - .3))
     clump = lambda x, y, s, t: noisy(x, y, s, 21, 3) > t
-    scatter(420, -190, 190, 42, 230, lambda x, y, z, d, e, q: (z < -16) & clump(x, y, 38, -.15) & ((e > 13) | (y > 128)) & (z + 9 < -.17 * np.hypot(x, y) + 3), spots); scatter(2600, -900, 900, 230, 1300, lambda x, y, z, d, e, q: clump(x, y, 130, .22) & (q > 1.05), spots); scatter(3000, -1900, 1600, 1200, 3400, lambda x, y, z, d, e, q: clump(x, y, 260, .15), spots)
+    scatter(420, -190, 190, 42, 230, lambda x, y, z, d, e, q: (z < -16) & clump(x, y, 38, -.15) & ((e > 13) | (y > 128)) & (z + 9 < -.17 * np.hypot(x, y) + 3), spots); scatter(2600, -900, 900, 230, 1300, lambda x, y, z, d, e, q: clump(x, y, 130, .22) & (q > 1.05), spots); scatter(3000, -1900, 1600, 1200, 3400, lambda x, y, z, d, e, q: clump(x, y, 260, .15) & (far_at(x, y) < 25), spots); lo = leafage('scrub', '#4f5630', '#7d8044'); Q_ = [crown('round', 40 + i, 420, .62, lo) for i in range(3)]; scatter(60000, -2900, 2900, 1500, 5200, lambda x, y, z, d, e, q: (far_at(x, y) > 6) & ((far_at(x, y, 'wet') - 1.2) / 3.4 + .55 * noisy(x, y, 90, 57, 5) + .5 * g.random(len(x)) > .78), bush); grove(Q_, bush, 12, (.28, .75)); print('scrub', len(bush), flush=True)
     scatter(500, -500, 500, 180, 1000, lambda x, y, z, d, e, q: (d < 60) & (q > 1.1) & clump(x, y, 60, .1), palms); scatter(160, 40, 420, 380, 720, lambda x, y, z, d, e, q: (q > .75) & (q < 1.15), palms)
     scatter(900, -20, 330, 390, 640, lambda x, y, z, d, e, q: (q > .5) & (q < 1.25) & clump(x, y, 26, .28), inner); scatter(700, -120, 150, 84, 170, lambda x, y, z, d, e, q: (e > 4.5) & (e < 34) & (y < 150), low); grove(T_, spots, 2, (.75, 1.3)); grove(T_, inner, 5, (.5, .85)); grove(T_[:3], low, 6, (.10, .30)); grove(pa_, palms, 3, (1., 1.5))
 
@@ -132,7 +161,7 @@ def city(night=0.):
     import city as TOWN; ppl, trees = TOWN.build(height, CITY, CR, RIVER, COURSE, WIDE, edge_of, noisy, sm, night, float(os.environ.get('LOD', 1))); g = random.Random(9); lf = bpy.data.materials.get('leaf') or leafage('leaf', '#3f5a2a', '#8a9a3a'); K_ = [crown('round', 11 + i, 4200, .40, lf) for i in range(2)] + [crown('wide', 15, 4600, .42, lf), crown('tall', 16, 2600, .36, lf)]
     for x, y, z, k in trees: grove(K_, [(x, y, z)], g.randrange(10 ** 6), (k * .9, k * 1.1))
     for x, y, z in ppl: bake(g.choice(FOLK), (x, y, z + .02), g.uniform(.98, 1.12) * MAN, g.uniform(0, 360), g.choice(('#8c2f24', '#b98a35', '#c9c0aa', '#4f6678', '#7a5a3a', '#d2c8b2')))
-    boats(); smoke()
+    boats(); smoke(); hearths(g.sample([q for q in ppl if q[2] < RIVER + 60], min(len(ppl), 16)))
 
 
 FOLK = ('villager_idle_0', 'villager_walk_1', 'villager_walk_5', 'villagerw_idle_0', 'villagerw_walk_2', 'villagerw_walk_6')
@@ -204,6 +233,13 @@ def veil(name, col, dens, scale=3., strength=1., soft=.5):
 
 def card(x, y, z, w, h, m):
     a = math.atan2(-x, y); c, s = math.cos(a), math.sin(a); o = mesh([(-w / 2 * c, -w / 2 * s, 0), (w / 2 * c, w / 2 * s, 0), (w / 2 * c, w / 2 * s, h), (-w / 2 * c, -w / 2 * s, h)], [(0, 1, 2, 3)], m, None, (x, y, z)); o.visible_shadow = False; o.visible_diffuse = False; return o
+
+
+def hearths(places, seed=4):
+    """Thin smoke of cooking fires over a few yards and roofs."""
+    if os.environ.get('STILL'): return
+    g = random.Random(seed); m = veil('smoke_thin', '#b4b6bc', .16, 3.2, 1.)
+    for x, y, z in places: card(x, y, z, g.uniform(5, 9), g.uniform(12, 22), m)
 
 
 def smoke():
@@ -427,67 +463,6 @@ LANKA = [(80, 9.7), (81.3, 8.5), (81.85, 7.2), (81.2, 6.2), (80.3, 5.95), (79.85
 STREAMS = [[(79, 30.8), (78.2, 29.9), (78.2, 28), (80.3, 26.5), (82, 25.4), (83, 25.3), (85.1, 25.6), (87, 25.3), (88, 24.6), (89.4, 23.8), (90.5, 22.6)], [(78.4, 31), (77.2, 28.8), (78, 27.2), (79.5, 26.2), (81.9, 25.4)], [(79.5, 32.5), (76, 34.5), (74, 35.2), (72.4, 34), (71.4, 32.5), (70.6, 29.4), (68.6, 27.2), (68.3, 25.3), (67.5, 24.1)], [(81.7, 22.7), (79, 23), (76, 22.2), (72.8, 21.7)], [(73.6, 19.9), (76, 19.2), (79.5, 18.8), (81.8, 16.5)], [(73.8, 17.9), (76, 16.4), (78.5, 16.1), (80.9, 15.9)], [(75.5, 12.4), (77.5, 12.2), (79.8, 11.2)], [(94, 28.2), (91.2, 26.2), (89.8, 25.6), (89.8, 23.9)], [(76, 32.2), (74, 31), (71, 29.3)]]
 
 
-def chart(path, n=1700):
-    """The land as a painter of the court might draw it: coast, rivers, hills. No names and no borders."""
-    lo0, lo1, la0, la1 = 60.5, 98.5, 4.2, 37.5; w, h = n, int(n * (la1 - la0) / (lo1 - lo0) * 1.02); P = lambda q: [((a - lo0) / (lo1 - lo0) * w, (la1 - b) / (la1 - la0) * h) for a, b in q]; im = Image.new('RGB', (w, h), '#8fa79a'); d = ImageDraw.Draw(im); g = random.Random(4)
-    c = P(spline(COAST, 8).tolist()); lk = P(spline(LANKA + LANKA[:1], 8).tolist()); land_ = Image.new('L', (w, h)); q = ImageDraw.Draw(land_); q.polygon([(-9, c[0][1]), *c, (w + 9, c[-1][1]), (w + 9, -9), (-9, -9)], fill=255); q.polygon(lk, fill=255); L = np.array(land_) > 0; e = nd.distance_transform_edt(~L); a = np.array(im).astype(float)
-    a[L] = (214, 184, 128)
-    for r, k in ((9, .80), (22, .88), (38, .94), (56, .97)): a[(np.abs(e - r) < 1.6) & ~L] *= k - .12
-    y = np.arange(h)[:, None] * np.ones(w); wave = (np.sin(np.arange(w) / 9.) * 3 + y) % 26 < 1.8; a[wave & ~L & (e > 70)] *= .86; ins = nd.distance_transform_edt(L); a = a * (1 - .30 * np.exp(-ins / 16)[..., None] * L[..., None]); im = Image.fromarray(a.clip(0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
-    for l in (c, lk): d.line(l, fill='#4a2a18', width=5)
-    for s in STREAMS: l = P(spline(s, 8).tolist()); [d.line(l[i:i + 2], fill='#2f5f74', width=int(2 + 6 * i / len(l))) for i in range(len(l) - 1)]
-    def hill(x, y, s, col): t = g.uniform(.85, 1.15) * s; d.polygon([(x - t, y), (x - t * .25, y - t * 1.2), (x + t * .15, y - t * 1.25), (x + t, y)], fill=col, outline='#4a2a18'); d.polygon([(x + t * .15, y - t * 1.25), (x + t, y), (x + t * .2, y)], fill='#7a5a3e')
-    for s, n_, z, col in (([(72, 36.4), (75, 34.6), (78, 32), (81, 30), (84.5, 28.5), (88, 27.9), (92, 28.1), (95.5, 28.6)], 64, 40, '#e6ddcb'), ([(73, 24.4), (75, 26.4), (76.6, 28)], 12, 17, '#b98a58'), ([(74, 22.6), (77.5, 22.9), (81, 23.4)], 17, 17, '#b98a58'), ([(73.6, 20), (74.1, 16.5), (75.3, 13), (77, 9.4)], 24, 18, '#8f8a4c'), ([(84.5, 20.2), (81.5, 18), (79, 14.5)], 14, 15, '#b98a58'), ([(94.4, 26.4), (93.6, 23.4), (94, 20)], 15, 18, '#8f8a4c'), ([(66.6, 32), (67.6, 28.5), (66.8, 26.6)], 14, 18, '#b98a58')):
-        l = P(spline(s, 12).tolist()); pts = [l[int(i * (len(l) - 1) / (n_ - 1))] for i in range(n_)]; [hill(x + g.uniform(-9, 9), y + g.uniform(-14, 14) * (z / 20), z, col) for x, y in sorted(pts, key=lambda q: q[1])]
-    for _ in range(420):
-        x, y = g.uniform(0, w), g.uniform(h * .15, h)
-        if L[int(min(h - 1, y)), int(min(w - 1, x))] and ins[int(min(h - 1, y)), int(min(w - 1, x))] > 24: s = g.uniform(5, 9); d.ellipse((x - s, y - s * 1.3, x + s, y + s * .4), fill=g.choice(('#5f7038', '#74803f', '#6a6a34'))); d.line((x, y, x, y + s), fill='#4a2a18', width=2)
-    for x, y in ((77.2, 28.6), (85.1, 25.5), (74.6, 24.8), (76.4, 15.3), (79.1, 10.9), (75.9, 22.9), (80.3, 16.5), (73.9, 18.5), (82.4, 21.5), (74.3, 31.5), (91.7, 26.0), (72.6, 23.)):
-        (x, y), = P([(x, y)]); s = 15; d.rectangle((x - s, y - s * .7, x + s, y + s * .7), fill='#a8261a', outline='#3a1a10', width=3); [d.rectangle((x + k * s - 5, y - s * 1.4, x + k * s + 5, y - s * .7), fill='#c8963c', outline='#3a1a10', width=2) for k in (-.8, 0, .8)]
-    for r, col, wd in ((14, '#7a1f14', 14), (34, '#b98a34', 5), (44, '#2c4a5c', 9), (58, '#b98a34', 3)): d.rectangle((r, r, w - r, h - r), outline=col, width=wd)
-    a = np.array(im).astype(float); r = np.random.default_rng(6); st = nd.gaussian_filter(r.standard_normal((h // 8, w // 8)), 9); st = np.array(Image.fromarray(st / st.std()).resize((w, h), Image.BICUBIC)); fb = nd.gaussian_filter(r.standard_normal((h, w)), (.6, 5)); a = a * (1 + .07 * st + .035 * fb / fb.std())[..., None] * np.array([1, .96, .86]); yy, xx = np.mgrid[0:h, 0:w]; ed = np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)); a *= (1 - .35 * np.exp(-ed / 45.))[..., None]
-    for t in (.25, .5, .75): a *= (1 - .16 * np.exp(-((xx / w - t) * w / 5) ** 2))[..., None]
-    a *= (1 - .16 * np.exp(-((yy / h - .5) * h / 5) ** 2))[..., None]; Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(path); return w / h
-
-
-def picture_mat(name, path, rough=.85):
-    m = simple(name, '#ffffff', rough); n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); i = n.N.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(path); n.L.new(n.node('Attribute', 1, dict(attribute_name='at')), i.inputs[0]); n.L.new(i.outputs[0], b.inputs['Base Color']); return m
-
-
-def sheet_on(x0, y0, w, h, turn, z, m, curl=.03):
-    """Thick painted cloth lying on the table: creases stand up a little, its near and far ends roll."""
-    n, k = 110, 90; u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k)); X, Y = (u - .5) * w, (v - .5) * h; Z = .006 + .010 * np.exp(-((np.abs(u - .5) - .25) / .012) ** 2) + .008 * np.exp(-((u - .5) / .012) ** 2) + .008 * np.exp(-((v - .5) / .014) ** 2) + .006 * (noisy(X * 9, Y * 9, 2., 31, 3)) + curl * sm(.93, 1, u) ** 2 + curl * 1.3 * sm(.07, 0, u) ** 2
-    c, s = math.cos(R(turn)), math.sin(R(turn)); o = surface(x0 + X * c - Y * s, y0 + X * s + Y * c, z + np.maximum(Z, .003), m); o.data.attributes.new('at', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.stack([u, v, 0 * u], -1).astype(np.float32).ravel()); return o
-
-
-def helmet(at, k=1., turn=0.):
-    """Steel helmet of a Rajput horseman: fluted bowl, gilt bands, spike, sliding nose guard, two plume tubes, a skirt of mail."""
-    st, gd = brass('steel', '#a9b0b6', .22), brass('gilt', '#d29a3a', .25); j = joint(None, at); j.rotation_euler = (0, 0, R(turn)); j.scale = (k,) * 3; r = .125
-    v, nu, nv = [], 96, 26
-    prof = lambda t: (r * math.cos(t * math.pi / 2) ** .72, r * 1.28 * math.sin(t * math.pi / 2) ** 1.05)
-    for i in range(nv): t = i / (nv - 1) * .985; q, z = prof(t); v += [((q * (1 + .022 * abs(math.sin(8 * a)) * (1 - t) * min(1, t * 6))) * math.cos(a), q * (1 + .022 * abs(math.sin(8 * a)) * (1 - t) * min(1, t * 6)) * .93 * math.sin(a), .17 + z) for a in np.linspace(0, 2 * math.pi, nu + 1)[:-1]]
-    mesh(v, [(i * nu + a, i * nu + (a + 1) % nu, i * nu + nu + (a + 1) % nu, i * nu + nu + a) for i in range(nv - 1) for a in range(nu)], st, j)
-    for z, w, t in ((.176, .010, .0), (.205, .006, .10)): q, _ = prof(t); tube([(q * 1.02 * math.cos(a), q * .95 * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 60)[:-1]], w, gd, j, closed=True, seg=10)
-    loft([(0, .036, .036), (.012, .040, .040), (.02, .018, .018), (.034, .024, .024), (.045, .010, .010), (.13, .0065, .0065), (.15, .002, .002)], gd, j, (0, 0, .17 + r * 1.26), seg=20)
-    rod((r * 1.03, 0, .33), (r * 1.13, 0, .06), .007, gd, j); loft([(0, .004, .010), (.02, .005, .022), (.06, .005, .012), (.09, .005, .02), (.11, .003, .003)], gd, j, (r * 1.12, 0, .02), seg=16); loft([(0, .004, .006), (.02, .006, .022), (.05, .004, .003)], gd, j, (r * 1.02, 0, .32), seg=16)
-    for a in (.55, -.55): c, s = math.cos(a) * r * 1.0, math.sin(a) * r * .95; rod((c, s, .22), (c * 1.06, s * 1.06, .34), .009, gd, j, .011); f = simple('plume', '#efe4cf', .9) if a > 0 else bpy.data.materials['plume']; [tube([(c * 1.06, s * 1.06, .34), (c * 1.1 - .012 * q, s * 1.1, .42), (c * .9 - .02 * q, s * 1.1 + .008 * q, .47)], [.004, .009, .002], f, j) for q in range(-3, 4)]
-    # the mail falls round the brim and spreads on the table, open at the face
-    nu, nv = 260, 90; a, t = np.meshgrid(np.linspace(.62, 2 * math.pi - .62, nu), np.linspace(0, 1, nv)); q = r * (1.0 + .16 * t + .75 * sm(.72, 1, t) ** 1.4) * (1 + (.05 + .10 * t) * np.sin(a * 9 + 1) * sm(.05, .6, t)); z = np.maximum(.004 + .010 * (1 + np.sin(a * 9 + 1)), .172 - .20 * t + .02 * np.sin(a * 9 + 1) * t); ml = simple('mail', '#5d6166', .42, .9); n = Nodes(ml.node_tree); b = next(o for o in n.N if o.type == 'BSDF_PRINCIPLED'); w = n.node('TexVoronoi', 0, None, Vector=n.node('TexCoord', 'Object'), Scale=150.); bp = n.N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.; bp.inputs['Distance'].default_value = .004; n.put(bp.inputs['Height'], w); n.L.new(bp.outputs[0], b.inputs['Normal']); n.put(b.inputs['Base Color'], n.mix(n.step(.2, .6, w), '#9a9ea2', '#0c0c0d'))
-    o = surface(q * np.cos(a), q * .93 * np.sin(a), z, ml); o.parent = j
-
-
-def talwar(at, turn=0., L=.80):
-    """Curved sword with a disc-shaped pommel, out of its scabbard, lying flat; the red scabbard lies beside it."""
-    j = joint(None, at); j.rotation_euler = (0, 0, R(turn)); st, gd = brass('blade', '#c4cbd0', .16), bpy.data.materials.get('gilt') or brass('gilt', '#d29a3a', .25); n = 40; cur = lambda t: (.09 + t * L, .11 * (t ** 2) * L / .8)
-    v = []
-    for i in range(n + 1): t = i / n; x, y = cur(t); w = .019 * (1 - .15 * t) * (1 if t < .86 else math.sqrt(max(0, 1 - ((t - .86) / .14) ** 2))) + .0004; v += [(x + .2 * w * t, y - w, .012), (x, y - w * .1, .0165), (x, y + w * .55, .0155), (x, y + w, .013), (x, y, .009)]
-    mesh(v, [(i * 5 + a, i * 5 + (a + 1) % 5, i * 5 + 5 + (a + 1) % 5, i * 5 + 5 + a) for i in range(n) for a in range(5)], st, j, smooth=False)
-    loft([(-.075, .010, .012), (-.045, .013, .017), (-.01, .017, .020), (.03, .012, .015), (.07, .010, .013), (.09, .012, .02), (.13, .004, .013)], gd, j, (0, 0, .018), (0, 90, 0), seg=18); rod((.075, -.055, .018), (.075, .055, .018), .0075, gd, j); [ball(.012, gd, j, (.075, e * .058, .018), seg=12) for e in (-1, 1)]
-    rod((-.082, 0, .035), (-.072, 0, .035), .036, gd, j, seg=32); ball(.012, gd, j, (-.09, 0, .035), seg=12); tube([(.075, .05, .018), (.05, .062, .018), (-.02, .056, .02), (-.068, .02, .03)], .005, gd, j)
-    s = simple('velvet', '#5c0f12', .9, 0, Sheen_Weight=.6); P = [(*cur(t), .02) for t in np.linspace(0, 1, 24)]; tube([(x - .02, y - .085 - .03 * i / 24, z) for i, (x, y, z) in enumerate(P)], [.020] * 22 + [.017, .010], s, j, seg=16)
-    for t in (0, 9, 22): x, y, z = P[t]; q = P[t + 1]; tube([(x - .02, y - .085 - .03 * t / 24, z), (q[0] - .02, q[1] - .085 - .03 * (t + 1) / 24, z)], .0225, gd, j, seg=16)
-
-
 def token(at, name, k, col, turn): o = bake(name, at, k, turn); o.data = o.data.copy(); [setattr(s, 'material', col) for s in o.material_slots]; return o
 
 
@@ -500,20 +475,15 @@ def apron(w, h):
 
 
 def table():
-    q = weathered('slab', '#54433a', '#1e130e', '#a98f78', .8, .66, .25, False, 0, .35, .05, .25); X, Y0, Y1, zt = (.62, 2.02, 3.42, .80) if not TALL else (.0, 1.75, 3.0, .62); wd = 3.7 if not TALL else 2.0; o = box(wd, Y1 - Y0, .12, (X, (Y0 + Y1) / 2, zt - .06), q); b = o.modifiers.new('b', 'BEVEL'); b.width = .02; b.segments = 4; o = box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
+    """The low table: what lies on it is made in desk.py."""
+    import desk; X, Y0, Y1, zt, wd = (.62, 2.02, 3.42, .80, 3.7) if not TALL else (.0, 1.75, 3.0, .62, 2.0); box(wd - .5, Y1 - Y0 - .4, zt, (X, (Y0 + Y1) / 2, zt / 2 - .1), bpy.data.materials['near_plain'])
     if TALL: px = 420.; hp = zt - .14; s = kept('apron', lambda: apron(int((wd - .5) * px), int(hp * px))); carve_on(s, lambda u, v, H_: (X - (wd - .5) / 2 + u / px, Y0 + .185 - H_ / px, zt - .13 - v / px), bpy.data.materials['near'])
-    f = os.path.join(OUT, '_chart%d.png' % os.getpid()); asp = chart(f); m = picture_mat('chart', f); w = 1.42 if not TALL else 1.02; cx, cy = (X - .16, (Y0 + Y1) / 2 - .02) if not TALL else (-.05, (Y0 + Y1) / 2); sheet_on(cx, cy, w, w / asp, -4, zt, m); br, iv = bpy.data.materials.get('brass') or brass(), simple('ivory', '#e6d3a8', .35)
-    L = lambda u, v: (cx + u * w / 2, cy + v * w / asp / 2, zt + .012)
-    for n, u, v, k, c, t in (('elephant_walk_2', -.34, .34, .062, br, -30), ('elephant_walk_6', .10, .20, .062, br, 200), ('rajput_guard_0', -.42, -.05, .058, iv, 20), ('rajput_guard_0', -.18, -.38, .058, br, 60), ('rajput_guard_0', .26, .46, .058, iv, 190)):
-        token(L(u, v), n, k, c, t)
-    for u, v in ((-.92, -.9), (.93, .88), (-.94, .86)): x, y, z = L(u, v); loft([(0, .040, .040), (.012, .043, .043), (.03, .030, .030), (.045, .034, .034), (.06, .018, .018), (.075, .022, .022), (.09, .003, .003)], br, loc=(x, y, z), seg=28)
-    if not TALL: helmet((X + .98, Y0 + .86, zt), 1.15, -118); talwar((X + .30, Y0 + .17, zt + .012), 7, .80)
-    else: helmet((.60, Y0 + .92, zt), 1.05, -120); talwar((-.30, Y0 + .16, zt + .012), 12, .72)
+    desk.place(noisy, sm, COAST, LANKA, STREAMS, spline, OUT, TALL, X, Y0, Y1, zt, wd, token)
     # a rug's edge and a small oil lamp at the left
     cl = silk('rug', '#4c0d0c', '#4c0d0c', band=.05); n, k = 90, 200; x0 = X - wd / 2 + (.28 if not TALL else .12); u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k)); ln = v * (Y1 - Y0 + .9); y = np.where(ln < Y1 - Y0 + .02, Y1 + .01 - ln, Y0 - .012); z = np.where(ln < Y1 - Y0 + .02, zt + .006, zt - (ln - (Y1 - Y0)) + .02); surface(x0 + u * .46 + .006 * np.sin(v * 9), y - .012 * np.sin(u * 30) * (ln > Y1 - Y0), z + .0015 * np.sin(u * 5 + v * 7), cl, np.stack([u, v, 0 * u], -1))
-    dx, dy = (x0 + .23, Y0 + .95) if not TALL else (x0 + .2, Y0 + .30); loft([(0, .05, .05), (.02, .055, .055), (.03, .02, .02), (.09, .016, .016), (.10, .06, .06), (.13, .085, .085), (.128, .078, .078), (.11, .04, .04)], br, loc=(dx, dy, zt + .008), seg=32); fl = bpy.data.materials.get('flame')
-    if fl: wick((dx - .01, dy - .07, zt + .135), .075, fl)
-    l = bpy.data.lights.new('diya', 'POINT'); l.energy = 6; l.color = lin('#ffa448'); l.shadow_soft_size = .05; o = bpy.data.objects.new('diya', l); o.location = (dx - .01, dy - .12, zt + .24); bpy.context.scene.collection.objects.link(o)
+    dx, dy = (x0 + .23, Y0 + .95) if not TALL else (x0 + .2, Y0 + .30); desk.lamp((dx, dy, zt + .008)); fl = bpy.data.materials.get('flame')
+    if fl: wick((dx - .006, dy - .084, zt + .148), .062, fl)
+    l = bpy.data.lights.new('diya', 'POINT'); l.energy = 4; l.color = lin('#ffa858'); l.shadow_soft_size = .02; o = bpy.data.objects.new('diya', l); o.location = (dx - .006, dy - .084, zt + .19); bpy.context.scene.collection.objects.link(o)
 
 
 # ------------------------------------------------------------------ light, and all together
@@ -560,7 +530,7 @@ def front(w, h, span):
     q = bpy.data.worlds.new('q'); s.world = q; q.use_nodes = True; g = next(g for g in q.node_tree.nodes if g.type == 'BACKGROUND'); g.inputs[0].default_value = lin4('#b9a6a0'); g.inputs[1].default_value = .6
 
 
-DAY = dict(sun=(-84., 15.), power=7., warm='#ffd0a0', sky=('#4f79a8', '#a9bccb', '#dcd3c4', '#ffcf9a', .50, '#f3e6d6', '#8f97a6', .85, 1., 3.), haze=(5200., '#a4b0be', '#e2cdb0', 60., 18., .35, .72))
+DAY = dict(sun=(-84., 15.), power=7., warm='#ffd0a0', sky=('#4f79a8', '#a9bccb', '#dcd3c4', '#ffcf9a', .50, '#f3e6d6', '#8f97a6', .85, 1., 3.), haze=(3900., '#a9b4c0', '#e2cdb0', 60., 18., .35, .74))
 
 
 DUSK = dict(sun=(-62., 1.5), power=.16, warm='#ffb48a', sky=('#1c2b49', '#56627c', '#b9917c', '#ff9a5c', .55, '#c79c92', '#474d62', .20, 5., 9., .25), haze=(3600., '#5b6478', '#a08478', 60., 14., .6, .20))      # a quarter of an hour after the sun has gone; the eye has opened (exposure)

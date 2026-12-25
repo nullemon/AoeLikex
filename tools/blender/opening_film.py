@@ -121,7 +121,7 @@ def sky_like(k, sun, haze=1.):
         if hasattr(k, a): setattr(k, a, v)
 
 
-def scene(sun=(-130., 9.), exposure=0., air=0., haze=1., clouds=0., cloudseed=3.):
+def scene(sun=(-130., 9.), exposure=0., air=0., haze=1., clouds=0., cloudseed=3., power=11.5):
     """An empty land under a real evening sky (sun: bearing and height in degrees; bearing 0 is +X, 90 is +Y)."""
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; c = s.cycles; s.render.engine = 'CYCLES'; c.samples = SAMPLES; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'ACCURATE'; c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 2; c.transmission_bounces = 3; c.transparent_max_bounces = 12; c.volume_bounces = 1; c.sample_clamp_indirect = 6; c.caustics_reflective = c.caustics_refractive = False
@@ -129,7 +129,7 @@ def scene(sun=(-130., 9.), exposure=0., air=0., haze=1., clouds=0., cloudseed=3.
     if BLUR: s.render.use_motion_blur = True; s.render.motion_blur_shutter = .5
     w = bpy.data.worlds.new('sky'); s.world = w; w.use_nodes = True; t = w.node_tree; k = t.nodes.new('ShaderNodeTexSky'); sky_like(k, sun, haze)
     bg = next(n for n in t.nodes if n.type == 'BACKGROUND'); t.links.new(k.outputs[0], bg.inputs[0]); (thin_clouds(t, k, bg, clouds, cloudseed) if clouds else None); bg.inputs[1].default_value = .32
-    l = bpy.data.lights.new('sun', 'SUN'); l.angle = R(.9); e = sun[1]; q = math.exp(-.22 / (math.sin(R(e)) + .05)); l.energy = 11.5 * q; l.color = (1, .50 + .42 * q, .20 + .62 * q); o = bpy.data.objects.new('sun', l); s.collection.objects.link(o); d = V3(math.cos(R(sun[0])) * math.cos(R(e)), math.sin(R(sun[0])) * math.cos(R(e)), math.sin(R(e))); rail(o, [look(d, (0, 0, 0))]); o.animation_data_clear()
+    l = bpy.data.lights.new('sun', 'SUN'); l.angle = R(.9); e = sun[1]; q = math.exp(-.22 / (math.sin(R(e)) + .05)); l.energy = power * q; l.color = (1, .50 + .42 * q, .20 + .62 * q); o = bpy.data.objects.new('sun', l); s.collection.objects.link(o); d = V3(math.cos(R(sun[0])) * math.cos(R(e)), math.sin(R(sun[0])) * math.cos(R(e)), math.sin(R(e))); rail(o, [look(d, (0, 0, 0))]); o.animation_data_clear()
     cam = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cam); s.collection.objects.link(co); s.camera = co; cam.clip_end = 6000; cam.sensor_width = 36; return s, co
 
 
@@ -144,8 +144,8 @@ def hide_mat(paint=None):
     base = n.mix(n.map(patch, .32, .68), '#51463e', '#6f6256'); base = n.mix(n.map(fine, .40, .72, 0, .35), base, '#85766a'); fr = n.f('ADD', n.map(n.noise(r, 19., 4, .65), .47, .62, 0, .62), n.f('MULTIPLY', n.map(n.noise(r, 95., 2, .5), .50, .60), .38)); base = n.mix(n.f('MULTIPLY', n.f('MINIMUM', n.f('MULTIPLY', pale, 1.25), 1.), n.f('MULTIPLY', fr, .92)), base, '#b98f80'); low = n.f('MULTIPLY', n.f('MULTIPLY', n.map(n.f('SUBTRACT', 1., n.f('MULTIPLY', n.f('SUBTRACT', 1., A), amt)), 0, 1, .66, 1), n.map(B, 0, 1, .72, 1)), n.map(fold, 0, 1, 1, .52)); base = n.v('SCALE', base, low)
     d = n.f('MULTIPLY', dust, n.map(n.noise(r, 4.5, 5, .68), .30, .66)); base = n.mix(d, base, '#a48661'); base = n.mix(n.f('MULTIPLY', mud, n.map(fine, .35, .6, .3, .9)), base, '#8c7050'); wet = n.f('MULTIPLY', n.attr('wet', False), n.map(n.noise(n.v('MULTIPLY', r, (30., 30., 5.)), 1., 4), .30, .55)); base = n.mix(n.f('MULTIPLY', wet, .82), base, '#1f1814')
     if paint:      # chalk and earth colours, put on by hand, worn on the creases
-        x = n.node('SeparateXYZ', r).node.outputs; q = n.N.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(paint, check_existing=True); q.image.alpha_mode = 'CHANNEL_PACKED'; q.extension = 'CLIP'; q.interpolation = 'Cubic'; n.L.new(n.node('CombineXYZ', n.map(x[0], PAINT[0], PAINT[1]), n.map(x[2], PAINT[2], PAINT[3])), q.inputs[0]); worn = n.f('MULTIPLY', n.f('MULTIPLY', q.outputs[1], n.attr('head', False)), n.f('MULTIPLY', n.map(B, 0, .8, .35, 1.), n.map(n.noise(r, 26., 5, .7), .34, .50, .15, .93))); base = n.mix(worn, base, q.outputs[0])
-    return n.set(Base_Color=base, Roughness=n.f('SUBTRACT', n.map(d, 0, 1, .62, .95), n.f('MULTIPLY', wet, .28)), Normal=bump, Sheen_Weight=.10, Sheen_Roughness=.5, Specular_IOR_Level=.35)
+        x = n.node('SeparateXYZ', r).node.outputs; q = n.N.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(paint, check_existing=True); q.image.alpha_mode = 'CHANNEL_PACKED'; q.extension = 'CLIP'; q.interpolation = 'Cubic'; n.L.new(n.node('CombineXYZ', n.map(x[0], PAINT[0], PAINT[1]), n.map(x[2], PAINT[2], PAINT[3])), q.inputs[0]); worn = n.f('MULTIPLY', n.f('MULTIPLY', q.outputs[1], n.attr('head', False)), n.f('MULTIPLY', n.map(B, 0, .8, .35, 1.), n.map(n.noise(r, 26., 5, .7), .38, .58, .05, .88))); base = n.mix(worn, base, q.outputs[0])
+    return n.set(Base_Color=base, Roughness=n.f('SUBTRACT', n.map(d, 0, 1, .62, .95), n.f('MULTIPLY', wet, .40)), Coat_Weight=n.f('MULTIPLY', wet, .75), Coat_Roughness=.14, Normal=bump, Sheen_Weight=.10, Sheen_Roughness=.5, Specular_IOR_Level=.35)
 
 
 def brow_art(path, d=1100, seed=9):
@@ -158,21 +158,21 @@ def brow_art(path, d=1100, seed=9):
         for k in range(n): a = a0 + k * 2 * math.pi / n; D.polygon([q((p[0] + math.cos(a) * r * .62 + r * .40 * math.cos(b) * math.cos(a) - r * .27 * math.sin(b) * math.sin(a), p[1] + math.sin(a) * r * .62 + r * .40 * math.cos(b) * math.sin(a) + r * .27 * math.sin(b) * math.cos(a))) for b in np.linspace(0, 6.28, 16)], fill=c)
         dot(p, r * .24, m)
     def line(P, c, wd): P = spline([(*p, 0) for p in P], 10)[:, :2]; [dot(p + np.array((g.gauss(0, .0008), g.gauss(0, .0008))), wd * (.8 + .3 * math.sin(k * .7)), c) for k, p in enumerate(spline(np.c_[P, 0 * P[:, 0]], 6)[:, :2])]; return P
-    white, red, pink, ochre, green = '#d9d2c0', '#a8321f', '#c4697a', '#cf9332', '#4d7a5c'
+    white, red, pink, ochre, green = '#cfc6b2', '#93301f', '#a85a5c', '#b98230', '#4f6e52'
     V_ = line([H(1.60, 2.72), H(1.72, 2.66), H(1.84, 2.60), H(1.955, 2.555), H(2.05, 2.46), H(2.13, 2.30), H(2.20, 2.12), H(2.235, 1.92), H(2.25, 1.72), H(2.26, 1.50), H(2.27, 1.28)], white, .0055)
     for k in range(4, len(V_) - 1, 7):
         t_ = V_[k + 1] - V_[k]; n_ = np.array((-t_[1], t_[0])) / (np.linalg.norm(t_) + 1e-9); sd = 1 if (k // 7) % 2 else -1; sz = np.interp(k, [0, len(V_)], [.047, .026]); c = V_[k] + n_ * sd * sz * 1.35; flower(c, sz, (pink, white, ochre)[(k // 7) % 3], red if (k // 7) % 3 == 1 else '#d8a23a', 5 + (k // 7) % 2)
         for e in (-1, 1): a = V_[k] - n_ * sd * .010; b = a - n_ * sd * sz * .95 + t_ / np.linalg.norm(t_) * e * sz * .75; m = (a + b) / 2 + t_ / np.linalg.norm(t_) * e * sz * .22; D.polygon([q(a), q(m + n_ * .008), q(b), q(m - n_ * .008)], fill=green)
     E_ = H(EYE[0], EYE[2])
-    for k, a in enumerate(np.linspace(math.radians(18), math.radians(338), 25)): dot((E_[0] + .118 * math.cos(a), E_[1] + .098 * math.sin(a)), .0062, white); (dot((E_[0] + .142 * math.cos(a), E_[1] + .120 * math.sin(a)), .0085, red if k % 4 else ochre) if k % 2 == 0 else None)
+    for k, a in enumerate(np.linspace(math.radians(25), math.radians(205), 13)): a += g.gauss(0, .035); u = 1 + g.gauss(0, .035); dot((E_[0] + .128 * u * math.cos(a), E_[1] + .108 * u * math.sin(a)), .0062 * g.uniform(.6, 1.35), white if k % 3 else red)
     for c, s_, col in ((H(1.70, 2.80), .070, pink), (H(1.555, 2.60), .050, white), (H(1.80, 2.74), .040, ochre), (H(1.66, 2.55), .038, pink)): [dot((c[0] + s_ * 1.35 * math.cos(a), c[1] + s_ * 1.35 * math.sin(a)), .0055, white) for a in np.linspace(0, 6.28, 17)[:-1]]; flower(c, s_, col, '#e0c070' if col != ochre else red, 8 if s_ > .06 else 6)
     im = im.filter(ImageFilter.GaussianBlur(1.1)); a = np.asarray(im).astype(np.float32); al = a[..., 3:]; f = np.asarray(im.filter(ImageFilter.GaussianBlur(4))).astype(np.float32); rgb = np.where(al > 2, a[..., :3], f[..., :3] / np.maximum(f[..., 3:] / 255, .05)); Image.fromarray(np.dstack([np.clip(rgb, 0, 255), al]).astype(np.uint8), 'RGBA').save(path); return path
 
 
 def ear_mat():
     """Thin skin: the sun shines through its edge, veins and torn places show."""
-    n = Mat('ear'); r = n.attr('rest'); e = n.attr('edge', False); fine = n.noise(r, 14., 5, .62); b = n.cracks(n.v('ADD', r, n.v('SCALE', n.noise(r, 9., 2, out=1), .05)), 34.); base = n.mix(n.map(fine, .35, .7), '#554a42', '#76695e'); base = n.mix(n.f('MULTIPLY', n.map(e, .45, 1.), n.map(n.noise(r, 11., 5, .7), .44, .62, 0, .8)), base, '#a98577'); base = n.v('SCALE', base, n.map(b, 0, .10, .65, 1)); vn = n.v('MULTIPLY', n.v('ADD', n.attr('sheet'), n.v('SCALE', n.noise(r, 7., 3, out=1), .16)), (9., 2.2, 1.)); ve = n.map(n.f('ABSOLUTE', n.f('SUBTRACT', n.noise(vn, 1.5, 2, .5), .5)), 0, .055, 1, 0, 'SMOOTHSTEP'); ve = n.f('MULTIPLY', ve, n.map(e, .05, .9, 1., .25)); fre = n.f('MULTIPLY', n.map(e, .30, .85), n.map(n.noise(r, 70., 3, .6), .46, .58)); base = n.mix(n.f('MULTIPLY', fre, .85), base, '#c0958a'); bump = n.bump(n.f('ADD', n.f('MULTIPLY', ve, .006), n.f('ADD', n.f('MULTIPLY', n.map(b, 0, .12), .003), n.f('MULTIPLY', fine, .010))), 1., .8)
-    p = n.set(Base_Color=base, Roughness=.7, Normal=bump, Specular_IOR_Level=.3); t = n.node('BsdfTranslucent', n.mix(ve, '#a8452a', '#5a1c12'), bump); m = n.N.new('ShaderNodeMixShader'); n.put(n.map(e, 0, 1, .10, .42), m.inputs[0]); n.L.new(n.b.outputs[0], m.inputs[1]); n.L.new(t, m.inputs[2]); n.L.new(m.outputs[0], n.o.inputs[0]); return p
+    n = Mat('ear'); r = n.attr('rest'); e = n.attr('edge', False); fine = n.noise(r, 14., 5, .62); b = n.cracks(n.v('ADD', r, n.v('SCALE', n.noise(r, 9., 2, out=1), .05)), 34.); base = n.mix(n.map(fine, .35, .7), '#554a42', '#76695e'); base = n.mix(n.f('MULTIPLY', n.map(e, .45, 1.), n.map(n.noise(r, 11., 5, .7), .44, .62, 0, .8)), base, '#a98577'); base = n.v('SCALE', base, n.map(b, 0, .10, .65, 1)); vn = n.v('MULTIPLY', n.v('ADD', n.attr('sheet'), n.v('SCALE', n.noise(r, 7., 3, out=1), .16)), (9., 2.2, 1.)); ve = n.map(n.f('ABSOLUTE', n.f('SUBTRACT', n.noise(vn, 1.5, 2, .5), .5)), 0, .055, 1, 0, 'SMOOTHSTEP'); ve = n.f('MULTIPLY', ve, n.map(e, .05, .9, 1., .25)); fre = n.f('MULTIPLY', n.map(e, .30, .85), n.map(n.noise(r, 38., 4, .62), .50, .62)); base = n.mix(n.f('MULTIPLY', fre, .50), base, '#c0958a'); bump = n.bump(n.f('ADD', n.f('MULTIPLY', ve, .006), n.f('ADD', n.f('MULTIPLY', n.map(b, 0, .12), .003), n.f('MULTIPLY', fine, .010))), 1., .8)
+    p = n.set(Base_Color=base, Roughness=.7, Normal=bump, Specular_IOR_Level=.3); t = n.node('BsdfTranslucent', n.mix(ve, '#c0603c', '#6a2416'), bump); m = n.N.new('ShaderNodeMixShader'); n.put(n.map(e, 0, 1, .26, .62), m.inputs[0]); n.L.new(n.b.outputs[0], m.inputs[1]); n.L.new(t, m.inputs[2]); n.L.new(m.outputs[0], n.o.inputs[0]); return p
 
 
 def ivory_mat():
@@ -276,7 +276,7 @@ class Tusker:
         from scipy.interpolate import LinearNDInterpolator
         S = s.bull.S; V = S['V']; e = hp(EYE[0], EYE[1] * sd, EYE[2]); i = (np.hypot(V[:, 0] - e[0], V[:, 2] - e[2]) < .24) & (V[:, 1] * sd > .10) & (S['N'][:, 1] * sd > .05); f = LinearNDInterpolator(V[i][:, [0, 2]], V[i][:, 1] * sd); y0 = float(f(e[0], e[2])); R0 = .043; c = V3(e[0], sd * (y0 - .029), e[2]); P, F = ball((0, 0, 0), R0, 40); s.rigid(flat_mesh('eye', P + c, F, eye_mat(), dict(ir=np.arccos(np.clip((P @ V3(.16, sd * .97, -.10)) / R0 / 1.0, -1, 1)), rest=P)), 'head'); n, m = 26, 72; P = np.zeros((n, m, 3)); fo = np.zeros((n, m))
         for j in range(m):
-            a = 2 * math.pi * j / m; ca, sa = math.cos(a), math.sin(a); ri = np.array((.0385 * ca, (.0185 if sa > 0 else .0125) * np.sign(sa) * abs(sa) ** 1.25 - .004 * ca)); ro = np.array((.150 * ca, .125 * sa))
+            a = 2 * math.pi * j / m; ca, sa = math.cos(a), math.sin(a); ri = np.array((.0385 * ca, (.0225 if sa > 0 else .0135) * np.sign(sa) * abs(sa) ** 1.25 - .004 * ca)); ro = np.array((.150 * ca, .125 * sa))
             for k in range(n):
                 u = k / (n - 1); p = ri + (ro - ri) * u ** 1.25; d = np.hypot(*p); ys = f(e[0] + p[0], e[2] + p[1]); ys = y0 if np.isnan(ys) else float(ys); on = (y0 - .029) + math.sqrt(max((R0 + .0035) ** 2 - min(d, R0) ** 2, 0)); rim = .0055 * math.sin(math.pi * min(u / .13, 1)); w = float(smooth((u - .10) / .42)); wr = math.cos(2 * math.pi * (u * 6.5 + .35 * math.sin(3 * a) + .5 * speck(np.array([[ca * 1.2, sa * 1.2, u]]), 3.)[0])); am = .0042 * math.sin(math.pi * min(max(u - .10, 0) / .9, 1)); P[k, j] = (e[0] + p[0], sd * (max(on, ys + .002) * (1 - w) + (ys + .0035 - .011 * float(smooth((u - .82) / .18))) * w + rim + am * wr + .005 * math.exp(-((u - .32) / .14) ** 2) * (1 if sa > .2 else .4)), e[2] + p[1]); fo[k, j] = max(0, -wr) * am / .0042
         q = np.arange(n * m).reshape(n, m); F = np.stack([q[:-1], q[1:], np.roll(q, -1, 1)[1:], np.roll(q, -1, 1)[:-1]], -1).reshape(-1, 4); F = F if sd < 0 else F[:, ::-1]; P = P.reshape(-1, 3); u = np.repeat(np.linspace(0, 1, n), m); z = 0 * u; o = flat_mesh('lids', P, F, art, dict(rest=P, fold=fo.ravel() * .8 + .8 * np.exp(-u / .03), dust=.10 + .1 * u, pale=.25 * (1 - u), mud=z, head=z + 1, wet=.55 * np.exp(-(u / .05)))); s.sub(o, 1, 1); s.rigid(o, 'head'); g = np.random.RandomState(5 + (sd > 0)); L = []
@@ -357,7 +357,7 @@ def pipe(c, r, seg):
 def ball(c, r, seg):
     m = seg // 2; t, a = np.meshgrid(np.linspace(.02, math.pi - .02, m + 1), np.arange(seg) * 2 * math.pi / seg, indexing='ij'); P = np.stack([np.sin(t) * np.cos(a), np.sin(t) * np.sin(a), np.cos(t)], -1) * r + np.asarray(c); i, j = np.meshgrid(np.arange(m), np.arange(seg), indexing='ij'); k = (j + 1) % seg; return P.reshape(-1, 3), np.stack([i * seg + j, (i + 1) * seg + j, (i + 1) * seg + k, i * seg + k], -1).reshape(-1, 4)
 def eye_mat():
-    n = Mat('eye'); a = n.attr('ir', False); r = n.attr('rest'); g = n.noise(n.v('MULTIPLY', r, (260., 60., 260.)), 1., 3); iris = n.mix(n.map(g, .35, .65), '#8a4a14', '#c07a28'); iris = n.mix(n.map(a, .50, .66), iris, '#2a1408'); c = n.mix(n.map(a, .25, .29), '#030202', iris); c = n.mix(n.map(a, .66, .74), c, '#4a382c'); return n.set(Base_Color=c, Roughness=.12, Coat_Weight=1., Coat_Roughness=.015)
+    n = Mat('eye'); a = n.attr('ir', False); r = n.attr('rest'); g = n.noise(n.v('MULTIPLY', r, (260., 60., 260.)), 1., 3); iris = n.mix(n.map(g, .35, .65), '#8a4a14', '#c07a28'); iris = n.mix(n.map(a, .50, .66), iris, '#2a1408'); c = n.mix(n.map(a, .25, .29), '#030202', iris); c = n.mix(n.map(a, .66, .74), c, '#4a382c'); return n.set(Base_Color=c, Roughness=.06, Coat_Weight=1., Coat_Roughness=.01)
 def rope_mat():
     n = Mat('rope'); r = n.attr('rest'); x = n.node('SeparateXYZ', r); y = x.node.outputs[1]; t = n.f('ABSOLUTE', n.f('SINE', n.f('ADD', n.f('MULTIPLY', x, 62.), n.f('MULTIPLY', y, 2 * math.pi)))); g = n.noise(r, 40., 3); return n.set(Base_Color=n.mix(n.map(t, 0, .7), '#3a2a18', n.mix(g, '#94774a', '#6f5534')), Roughness=.95, Normal=n.bump(t, .006, 1.))
 def pad_mat():
@@ -627,6 +627,7 @@ def move_(what):
     if what == 'army':
         import opening_land as LA
         F = LA.army_flags(); [f.run(96, 3., sub=18) for f in F]; return pack('army', {'flag%d' % i: f.rec for i, f in enumerate(F)})
+    if what == 'horses': Z = {'hair%d' % i: np.array([np.concatenate(h) for h in r.hair], np.float32) for i, r in enumerate(riders())}; F = rider_flags(); [f.run(96, 3., sub=20) for f in F.values()]; Z.update({'flag%d' % i: f.rec for i, f in F.items()}); return pack('horses', Z)
     n = {'elephant': 96}[what]; b = bull_for(what); pack_bull(what, b.run(0, n + 1, FPS, warm=4.))
 
 
@@ -671,21 +672,91 @@ def by_hand(t, k, size):
     g = np.random.RandomState(k); return size * sum(V3(*g.normal(size=3)) * math.sin(2 * math.pi * f * t + p) / (1 + f) for f, p in zip((.21, .37, .62, .95, 1.6), g.uniform(0, 6.28, 5)))
 
 
+def country(LA, sun, C0, clear=15., seed=31):
+    """Trees, bushes, three ranges of hills with the fort, and the air: the same place in every shot of the march."""
+    G_ = LA.Grove(); g = np.random.RandomState(seed); seen = []
+    def spread(kind, n, y0, y1, a, b_, pw=1.3):
+        for _ in range(n):
+            y = y0 + (y1 - y0) * g.rand() ** pw; x = C0[0] - .32 * (y - C0[1]) + g.uniform(-.44, .44) * (y - C0[1])
+            if any(math.hypot(x - q, y - k) < 3.2 for q, k in seen) or 19.5 < y < 27.5 or 28 < y < 31 or 34.5 < y < 47: continue
+            if kind != 'bush': seen.append((x, y))
+            G_.put(kind, x, y, g.uniform(a, b_), g.uniform(0, 6.28), g.randint(9), None if y < 300 else -1)
+    spread('khejri', 24, 56, 420, .75, 1.1, 1.); spread('neem', 12, 100, 420, .8, 1.15, 1.); spread('date', 14, 60, 260, .85, 1.15); spread('bush', 7, 15, 19, .35, .6); spread('bush', 170, 56, 330, .8, 1.8)
+    X, Y, Z = LA.ridge(820., 270., 165., -1100, 700, 3); LA.fort(X, Y, Z, -330., -30.); LA.ridge(2000., 620., 430., -2600, 1700, 8, n=(420, 80)); LA.ridge(3700., 900., 720., -4600, 2900, 5, n=(380, 70)); LA.haze(sun, clear=clear)
+HORSES = [(2, 0., 0., 0., None), (0, -2.7, 2.1, .13, None), (4, 2.5, 3.9, .31, None), (1, -5.6, 4.6, .22, 1), (3, 5.4, 6.2, .05, 0), (5, -1.0, 7.6, .40, None), (6, -8.4, 3.0, .27, None), (7, 3.4, 9.4, .17, 3)]      # coat, x, y, time of the first hoof, flag
+def riders(kept=None, n=96):
+    import opening_army as OA, opening_land as LA
+    return [OA.Rider(sd, x, y, .5 * (1 + .012 * ((i * 5) % 4) * (i > 0)), 2.30, t0=-t, cache=CAST, n=n, wind=OC.Wind((-1., .5, 0), .35, 40 + i), flag=None if f is None else LA.FLAGS[f][0] - .5, lance=i % 3 != 2, kept=None if kept is None else kept['hair%d' % i].astype(float)) for i, (sd, x, y, t, f) in enumerate(HORSES)]
+def rider_flags():
+    import opening_land as LA
+    return {i: Flag(foot=(0, 0, 0), top=LA.FLAGS[f][0] - .38, long=LA.FLAGS[f][1], high=LA.FLAGS[f][2], end=.45, cut=.2, wind=OC.Wind((-6.2, .9, 0), .34, 50 + i), seed=50 + i, nu=33, nv=21, live=1.2) for i, (_, _, _, _, f) in enumerate(HORSES) if f is not None}
+
+
+def draw_horses(frames):
+    """Riders at a canter, the camera rides beside them."""
+    import bpy, time, tempfile, opening_army as OA, opening_land as LA
+    tmp = tempfile.mkdtemp(); sun = (64., 10.); K = unpack('horses'); s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, 10, True, 1.6; cam.data.lens = 58; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; M = LA.stuffs(); R_ = riders(K); T = [LA.Troupe(r, M, 'rider') for r in R_]; v = R_[0].gait.v; fl = []
+    for i, (_, _, _, _, f) in enumerate(HORSES):
+        if f is not None: q = K['flag%d' % i].astype(float); fl.append((R_[i], Mover(flat_mesh('riderflag', q[0], OC.grid_faces(33, 21), LA.flag_plain('riderflag%d' % i, LA.FLAGS[f][3]))), q))
+    ground(-14, 34, -10, 14, .06); g = np.random.RandomState(6); spots = []
+    while len(spots) < 3600:
+        x, y = g.uniform(-12, 34), g.uniform(-7.5, 15)
+        if speck(np.array([[x, y, 3.]]), .55)[0] > .42 + .3 * math.exp(-(y / 1.6) ** 2) and g.rand() < .8: spots.append((x, y, .8 if y < 0 or y > 10 else .55))
+    gr = Grass(spots, WIND, tall=.30); stones(1100, -12, 32, -7, 11); P = []
+    for r in R_:
+        for leg, u in r.gait.land.items():
+            for m in range(-8, 10):
+                t = r.gait.t0 + (m + u) * r.gait.T
+                if -3 < t < 5: a = r.gait.foot(leg, t + .03)[0]; P.append((t, a[0], a[1], .42, .8)); P.append((t + .15, a[0] - .1, a[1], .30, -1.4))
+    du = Dust(P, WIND, ((-26, -2.5, -.2), (30, 14, 4.)), cell=.16, seed=8, grains=230, dens=.55, grow=1.5, tint='#cfbda2'); country(LA, sun, np.array((6., -9.5)), clear=12.); d = os.path.join(OUT, 'horses'); os.makedirs(d, exist_ok=True)
+    def eye(t): x = v * t; return look(V3(3.9 + .93 * x, -8.6 + .10 * t, .92) + by_hand(t * 1.6, 13, .05), V3(.10 + .985 * x, 0, 1.50) + by_hand(t * 1.6, 14, .09))
+    for f in frames:
+        p = os.path.join(d, '%04d.png' % f)
+        if os.path.exists(p): continue
+        t0 = time.time(); t = f / FPS; [o.to(f) for o in T]; [m.to(q[f] + r.tip(f) - [0, 0, r.pole], q[f + 1] + r.tip(f + 1) - [0, 0, r.pole]) for r, m, q in fl]; gr.to(t); q = os.path.join(tmp, 'h%d.vdb' % f); du.to(t, q); a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = 9.2; s.frame_set(1); s.cycles.seed = f; s.render.filepath = p + '.part.png'; shoot(p); os.remove(q); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
+
+
+def draw_title(frames):
+    """The carved wall: a cloud's shadow leaves it, the morning sun runs over the relief, dust drifts by, the camera comes to rest."""
+    import bpy, time, tempfile, opening_wall as WA
+    tmp = tempfile.mkdtemp(); s, cam = scene(sun=(212., 34.), exposure=float(os.environ.get('EXPOSURE', -.35)), power=9.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, True, 1.6; sun = bpy.data.objects['sun']; sun.data.angle = R(1.6)
+    h, c = WA.heights(); ny, nx = h.shape; u = WA.W / 100 / nx; yy, xx = np.mgrid[0:ny, 0:nx]; V = np.stack([(xx + .5) * u - WA.W / 200, -h * 1.15, (ny - yy - .5) * u], -1).reshape(-1, 3); i = np.arange(ny * nx).reshape(ny, nx); F = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4)
+    m = Mat('stone'); r = m.attr('rest'); g_ = m.noise(r, 90., 4, .6); flat_mesh('wall', V, F, m.set(Base_Color=m.attr('col'), Roughness=.86, Specular_IOR_Level=.22, Normal=m.bump(g_, .35, .004)), {'rest': V}, {'col': c.reshape(-1, 3)}); del V, F, xx, yy, h, c
+    # the edge of the shadow: as uneven as the edge of a cloud
+    g = np.random.RandomState(4); v = np.linspace(-9, 9, 240); e = sum(a * np.sin(f * v + p) for a, f, p in ((.35, .7, 1), (.20, 1.9, 2), (.10, 4.3, 5), (.05, 9.7, 3))); curtain = flat_mesh('shade', np.r_[np.stack([e, v, 0 * v], 1), np.stack([0 * v + 40, v, 0 * v], 1)], [(k, k + 240, k + 241, k + 1) for k in range(239)], Mat('shade').m); curtain.visible_camera = False
+    ease = lambda t, a, b: (lambda q: q * q * q * (q * (6 * q - 15) + 10))(min(1, max(0, (t - a) / (b - a))))
+    def light(t):
+        q = ease(t, -.6, 3.4); az, el = R(190 + 34 * q), R(24 + 12 * q); d = V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)); x = np.cross((0, 0, 1), d); x /= np.linalg.norm(x); x = x if x[0] > 0 else -x; y = np.cross(d, x); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x, y, d, V3(-4.6 + 10.5 * ease(t, -.75, 2.5), 0, 2.0) + 30 * d; return look(d, (0, 0, 0)), M
+    def eye(t): q = ease(t, -2.6, 3.5); return look(V3(-.22 * (1 - q), -10.6 + .75 * q, 1.86 + .13 * q) + by_hand(t, 21, .012) * (1 - ease(t, 1.5, 3.5)), V3(-.08 * (1 - q), 0, 2.025))
+    wind = OC.Wind((1.9, .05, .42), .5, 9); P = [(g.uniform(-3.5, 1.6), g.uniform(-6.5, 1.5), g.uniform(-2.2, -.5), g.uniform(.5, 1.2), 1.4) for _ in range(46)]; du = Dust(P, wind, ((-5.5, -3.4, -.3), (5.5, .1, 4.6)), cell=.07, seed=12, grains=420, dens=.34, grow=1.7, tint='#d8b48c'); cam.data.lens = 52.5; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 9.8
+    # single grains that catch the sun
+    n = 420; Q = np.stack([g.uniform(-5.5, 4.5, n), -g.uniform(.25, 6.5, n) ** 1., g.uniform(-.4, 4.4, n)], 1); sp = g.uniform(.10, .55, n); ph = g.uniform(0, 6.28, (n, 3)); rad = .0022 * g.gamma(4., .25, n)[:, None, None]; O = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float); OF = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
+    def motes(t): x = Q + sp[:, None] * t * [1, .04, .16] * (.35 + .65 * math.exp(-max(t, 0) / 3.)) + .10 * np.sin(ph + t * V3(.9, .7, 1.1)); return (x[:, None] + O * rad).reshape(-1, 3)
+    mm = Mat('mote'); mv = Mover(flat_mesh('motes', motes(0), np.concatenate([np.array(OF) + 6 * k for k in range(n)]), mm.set(Base_Color=(.9, .74, .52, 1), Roughness=.6))); d = os.path.join(OUT, 'title'); os.makedirs(d, exist_ok=True)
+    for f in frames:
+        p = os.path.join(d, '%04d.png' % f)
+        if os.path.exists(p): continue
+        t0 = time.time(); t = f / FPS; a, b = light(t), light(t + 1 / FPS); rail(sun, (a[0], b[0])); rail(curtain, (a[1], b[1])); mv.to(motes(t), motes(t + 1 / FPS)); q = os.path.join(tmp, 't%d.vdb' % f); du.to(t, q); rail(cam, (eye(t), eye(t + 1 / FPS))); s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); os.remove(q); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
+
+
 def draw(what, frames):
     import bpy, time, tempfile
     if what == 'flag': return draw_flag(frames)
+    if what == 'horses': return draw_horses(frames)
+    if what == 'title': return draw_title(frames)
     import opening_army as OA, opening_land as LA
     tmp = tempfile.mkdtemp(); rec = unpack_bull(what); rug, art = os.path.join(CAST, 'rug.png'), os.path.join(CAST, 'brow.png'); sun = (64., 10.); rich = not os.environ.get('LEAN')
     if not os.path.exists(rug): rug_art(rug)
     if not os.path.exists(art): brow_art(art)
-    s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.55)), clouds=.7, cloudseed=8.); cam.data.lens = 52; cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 13.; cam.data.dof.aperture_fstop = 4.; b = bull_for(what); b.rec = rec; b.dress.c = None; v = b.walk.v
+    s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces = 4, 2, 10
+    if hasattr(c_, 'volume_biased'): c_.volume_biased = True; c_.volume_step_rate = 1.6; cam.data.lens = 52; cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 13.; cam.data.dof.aperture_fstop = 4.; b = bull_for(what); b.rec = rec; b.dress.c = None; v = b.walk.v
     b.dress.state = lambda: rec[0]['dress']; u, w = np.meshgrid(np.linspace(0, 1, b.dress.nu), np.linspace(0, 1, b.dress.nv), indexing='ij'); b.dress.uv = np.stack([u.ravel(), w.ravel()], 1); T = Tusker(b, rug, art); M = LA.stuffs(); crew = LA.Troupe(OA.Howdah([r['B'] for r in rec], b.J), M, 'crew')
     ground(-10, 14, -14, 14, .05); g = np.random.RandomState(6); spots = []
     while len(spots) < 1900:
         x, y = g.uniform(-9, 14), g.uniform(-9.5, 16)
         if speck(np.array([[x, y, 3.]]), .55)[0] > .45 + .5 * math.exp(-(y / 1.6) ** 2) and g.rand() < .8: spots.append((x, y, .8))
-    for y in np.arange(9.5, 17, .62): spots += [(x + g.normal() * .05, y + g.normal() * .05, .75) for x in np.arange(-16, 20, .30) if g.rand() < .85]      # stubble in rows
-    gr = Grass(spots, WIND, tall=.30); stones(700, -8, 13, -8, 9); du = Dust(footfalls(b.walk, -3., 5., 1.), WIND, ((-5, -2.4, -.2), (9, 3.6, 2.2)), dens=.55); each = [(T, 'rec'), (crew, 'k')]; clouds = [(du, 'near')]
+    for y in np.arange(9.5, 17, .62): spots += [(x + g.normal() * .05, y + g.normal() * .05, .42) for x in np.arange(-16, 20, .30) if g.rand() < .85]      # stubble in rows
+    gr = Grass(spots, WIND, tall=.30); stones(700, -8, 13, -8, 9); du = Dust(footfalls(b.walk, -3., 5., 1.), WIND, ((-5, -2.4, -.2), (9, 3.6, 2.2)), dens=.42, tint='#cfbda2'); each = [(T, 'rec'), (crew, 'k')]; clouds = [(du, 'near')]
     if rich:
         A = unpack('army'); pl = []; g = np.random.RandomState(12)
         for y0, x0, x1, gap, files in ((21., -30, 26, 1.45, 4), (36., -46, 34, 1.6, 4), (52., -60, 50, 1.9, 3)):
@@ -693,16 +764,8 @@ def draw(what, frames):
                 x = x0 + g.uniform(0, 1.4)
                 while x < x1: q = g.randint(9) if g.rand() > .10 else 9 + g.randint(4); pl.append((q, x, y0 + f * 1.35 + g.normal() * .18)); x += gap * g.uniform(.75, 1.35)
         far = [LA.FarBull(b.walk, .37, -9.5, 29.5, M, 1), LA.FarBull(b.walk, .71, 12., 45., M, 2)]; pl = [p for p in pl if not any(abs(p[2] - f.y) < 1.8 and abs(p[1] - f.x) < 4.5 for f in far)]; col = LA.Column(pl, [A['flag%d' % i].astype(float) for i in range(4)], M); each += [(col, 'k')] + [(f, 'k') for f in far]
-        P = [(t, g.uniform(-34, 34) + t, g.choice([22.5, 23.5, 29.5, 37.5, 39., 45.]) + g.normal(), g.uniform(.6, 1.6), .5) for t in np.arange(-6, 5, .022)]; clouds.append((Dust(P, WIND, ((-34, 17, -.3), (38, 54, 8.)), cell=.34, seed=9, grains=36, dens=.9, grow=3.4), 'army'))
-        G_ = LA.Grove(); g = np.random.RandomState(31); C0 = np.array((4.6, -12.6)); seen = []
-        def spread(kind, n, y0, y1, a, b_, pw=1.3):
-            for _ in range(n):
-                y = y0 + (y1 - y0) * g.rand() ** pw; x = C0[0] - .32 * (y - C0[1]) + g.uniform(-.44, .44) * (y - C0[1])
-                if any(math.hypot(x - q, y - k) < 3.2 for q, k in seen) or 19.5 < y < 27.5 or 28 < y < 31 or 34.5 < y < 47: continue
-                if kind != 'bush': seen.append((x, y))
-                G_.put(kind, x, y, g.uniform(a, b_), g.uniform(0, 6.28), g.randint(9), None if y < 300 else -1)
-        spread('khejri', 46, 17, 420, .8, 1.25); spread('neem', 20, 60, 420, .9, 1.3); spread('date', 16, 55, 260, .85, 1.15); spread('bush', 260, 6, 300, .7, 1.7)
-        X, Y, Z = LA.ridge(820., 270., 78., -1100, 700, 3); LA.fort(X, Y, Z, -330., -30.); LA.ridge(2000., 620., 250., -2600, 1700, 8, n=(420, 80)); LA.ridge(3700., 900., 470., -4600, 2900, 5, n=(380, 70)); LA.haze(sun)
+        P = [(t, g.uniform(-34, 34) + t, g.choice([22.5, 23.5, 29.5, 37.5, 39., 45.]) + g.normal(), g.uniform(.6, 1.6), .5) for t in np.arange(-6, 5, .022)]; clouds.append((Dust(P, WIND, ((-34, 17, -.3), (38, 54, 8.)), cell=.34, seed=9, grains=36, dens=.6, grow=3.4, tint='#cdbb9f'), 'army'))
+        country(LA, sun, np.array((4.6, -12.6)))
     d = os.path.join(OUT, what); os.makedirs(d, exist_ok=True)
     def eye(t): x = v * t; return look(V3(4.6 + .84 * x, -12.6 + .10 * t, .78) + by_hand(t, 3, .030), V3(.50 + .97 * x, 0, 2.28) + by_hand(t, 4, .060))
     for f in frames:

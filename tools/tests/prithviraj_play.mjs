@@ -64,7 +64,7 @@ export const PLAY = {
     const M = foes.find((u) => u.type === 'muizz'), weak = P.hp < P.maxHp * 0.5, close = foes.filter((u) => u.fresh && far(u, H) < 17);
     if (far(P, H) > 4) flee(g, P, H);
     for (const u of me) { if (u === P) continue;
-      const f = nearest(u, close.length ? close : foes.filter((q) => far(q, H) < 9)); if (f && far(f, u) < 12) { if (!u.order || u.order.t === 'move') g.cmdMove([u], f.x, f.y, true); }
+      const f = nearest(u, close.length ? close : foes.filter((q) => far(q, H) < 9)); if (f && far(f, u) < (close.length ? 12 : 3)) { if (!u.order || u.order.t === 'move') g.cmdMove([u], f.x, f.y, true); }
       else if (T.second && T.mean > 0.4 && M && foes.filter((q) => q.fresh).length < 5) { if (!u.order) g.cmdMove([u], M.x, M.y, true); }
       else if (far(u, H) > 7 && (!u.order || u.order.t === 'attack' && far(u, H) > 10)) flee(g, u, H); }
   },

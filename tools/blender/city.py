@@ -126,7 +126,7 @@ class House:
             for v in (-.42, .42): s.box(u, y + v * d, z + .2, .26, .26, H, c, s.sm)
             if i < bays:
                 for j in range(6): a, b = (i + j / 6) / bays, (i + (j + 1) / 6) / bays; q = lambda t: z + .2 + H * (.66 + .28 * math.sin(math.pi * ((t * bays) % 1 if t * bays % 1 > 1e-6 else 0))); X = lambda t: x + (t - .5) * w * .88; qa, qb = z + .2 + H * (.66 + .28 * math.sin(math.pi * j / 6)), z + .2 + H * (.66 + .28 * math.sin(math.pi * (j + 1) / 6)); s.quad([(X(a), y - .42 * d - .06, qa), (X(b), y - .42 * d - .06, qb), (X(b), y - .42 * d - .06, z + .2 + H * 1.04), (X(a), y - .42 * d - .06, z + .2 + H * 1.04)], c, s.sm)
-        N, K = 14, 8; f = lambda u, v: z + H + h * (.78 * (1 - abs(v) ** 1.7) * (1 - .30 * u * u) - .55 * abs(u) ** 2.2 + .42); cr = s.tone(s.cap, .05); p = lambda i, j, o=0.: (x + (2 * i / N - 1) * w / 2, y + (2 * j / K - 1) * d / 2, f(2 * i / N - 1, 2 * j / K - 1) - o)
+        N, K = 14, 8; f = lambda u, v: z + H + h * (.80 * (1 - abs(v) ** 1.25) * (1 - .22 * u * u) - .40 * abs(u) ** 2.4 + .42); cr = s.tone(s.cap, .05); p = lambda i, j, o=0.: (x + (2 * i / N - 1) * w / 2, y + (2 * j / K - 1) * d / 2, f(2 * i / N - 1, 2 * j / K - 1) - o)
         for i in range(N):
             for j in range(K): s.quad([p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], cr, s.sm); s.quad([p(i, j + 1, .3), p(i + 1, j + 1, .3), p(i + 1, j, .3), p(i, j, .3)], tuple(q * .7 for q in c), s.sm)
             for j in (0, K): s.quad([p(i, j, .3), p(i + 1, j, .3), p(i + 1, j), p(i, j)] if j == 0 else [p(i + 1, j, .3), p(i, j, .3), p(i, j), p(i + 1, j)], cr, s.sm)
@@ -160,6 +160,25 @@ class House:
         T = lambda p: (at[0] + p[0] * c - p[1] * r, at[1] + p[0] * r + p[1] * c, at[2] + p[2]); return [T(p) for p in s.people]
 
 
+def hut(w, d, seed, night=0.):
+    """At the edge of the town: mud walls, a door, a thatch that sags and hangs over, a hearth, a fence of thorn."""
+    s = House(w, d, seed); g = s.g; c = s.tone(L(g.choice(('#a07a58', '#b08c68', '#94694a', '#bda684'))), .1); s.wm = s.sm = PLASTER; s.trim = c; s.arch = 0; s.win_w = .5; s.frames = 0; s.shop = False; h = g.uniform(1.9, 2.4)
+    for f in (0, 1, 3): s.wall(f, w if f == 0 else d, 0, h, c, h, 'front' if f == 0 else 'side', 0, night)
+    [s.flat(f, 0, l, -5, 0, 0, tuple(q * .8 for q in c), MASON) for f, l in ((0, w), (1, d), (3, d))]; s.flat(2, 0, w, -2, h, 0, c); N, K = 12, 10; t = L(g.choice(('#8f7c58', '#7d6c50', '#a08a5c'))); rise = d * .42; p = lambda i, j, o=0.: (-.45 + (w + .9) * i / N, -.55 + (d + 1.1) * j / K, h - .25 + rise * (1 - abs(2 * j / K - 1) ** 1.15) * (1 - .10 * math.sin(math.pi * i / N)) + .05 * math.sin(i * 2.1 + j * 1.7 + seed) - o)
+    for i in range(N):
+        for j in range(K): s.quad([p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], s.tone(t, .16), CLAY)
+        s.quad([p(i, 0, .28), p(i + 1, 0, .28), p(i + 1, 0), p(i, 0)], s.tone(tuple(q * .7 for q in t), .15), CLAY)
+    for x in (-.02, w + .02): s.quad([(x, 0, h - .3), (x, d, h - .3), (x, d * .5, h + rise * .8), (x, d * .5, h + rise * .8)], tuple(q * .8 for q in c), PLASTER)
+    for _ in range(g.randint(1, 4)): r = g.uniform(.15, .3); s.lathe(g.uniform(.2, w - .2), -g.uniform(.6, 1.6), 0, [(-.3, r * .5), (r * .6, r), (r * 1.2, r * .85), (r * 1.5, r * .45), (r * 1.7, r * .55)], s.tone(L('#8a4a2c'), .2), CLAY, 8)
+    s.people.append((w * .5, -1.1, 0)); return s
+
+
+def yard(w, d, seed, night=0.):
+    """A walled court with rooms on two sides, a tree, a shed of mats against the wall."""
+    s = House(w, d, seed); g = s.g; c = s.tone(pick(g), .1); s.wm, s.sm = PLASTER, PLASTER; s.trim = s.tone(c, .1); s.cap = c; s.arch = 1; s.win_w = .7; s.frames = .3; s.shop = False; h = g.uniform(1.9, 2.5); s.flat(0, 0, w, -7, 0, 0, tuple(q * .85 for q in c), MASON); s.wall(0, w, 0, h, c, h, 'front', 0, 0.); [s.flat(f, 0, d, -7, h, 0, c, PLASTER, h) for f in (1, 3)]; s.parapet(h, .1, 'plain', c, (0, 1, 3)); s.quad([(0, 0, .02), (w, 0, .02), (w, d, .02), (0, d, .02)], L('#a48a68'), ROOF)
+    b = dwelling(w, d * .45, seed * 3 + 1, g.choice((1, 1, 2)), night); s.q += [[(p[0], p[1] + d * .55, p[2]) for p in q] for q in b.q]; s.c += b.c; s.u += b.u; s.m += b.m; s.people += [(p[0], p[1] + d * .55, p[2]) for p in b.people] + [(g.uniform(1, w - 1), d * .3, .03) for _ in range(g.randint(1, 3))]; s.clutter(.03, .8); s.trees.append((w * g.uniform(.25, .75), d * .3, 0, g.uniform(.3, .55))); return s
+
+
 def pick(g, wash=None): W = wash or WASH; return L(g.choices([c for c, _ in W], [k for _, k in W])[0])
 
 
@@ -172,7 +191,7 @@ def dwelling(w, d, seed, floors, night=0., style=None, wash=None, sides=(0, 1, 3
         h = g.uniform(2.7, 3.4) * (1.12 if rich else 1.); top = z + h; cf = s.tone(c, .05) if g.random() < .75 else s.tone(pick(g, wash), .1)      # storeys were added and painted at different times
         for f in sides: s.wall(f, s.w if f % 2 == 0 else s.d, z, top, cf, top + .8, 'front' if f == 0 else 'side', fl, night)
         s.flat(2, 0, s.w, z, top, 0, cf, s.wm)
-        if fl and g.random() < (.40 if not rich else .9): n = 1 if s.w < 6 else g.choice((1, 2, 3)); ro = g.choice((0, 1, 2)); [s.jharokha(0, s.w * (i + .5 + g.uniform(-.1, .1) * (n < 3)) / n, z + .35, min(s.w / n * .7, g.uniform(1.3, 2.2)), min(2.0, h - .7), ro) for i in range(n)]
+        if fl and g.random() < (.40 if not rich else .9): n = 1 if s.w < 6 else g.choice((1, 2, 3)); ro = g.choice((0, 1, 1, 1, 2)); [s.jharokha(0, s.w * (i + .5 + g.uniform(-.1, .1) * (n < 3)) / n, z + .35, min(s.w / n * .7, g.uniform(1.3, 2.2)), min(2.0, h - .7), ro) for i in range(n)]
         elif fl and g.random() < .20 and s.w > 3.5:                   # a wooden gallery along the whole storey
             o = 1.1; s.slab(0, .1, s.w - .1, z - .06, z + .06, 0, o, L('#5a4230'), WOOD); k = max(2, int(s.w / 1.3)); [s.slab(0, .15 + (s.w - .4) * i / k, .27 + (s.w - .4) * i / k, z, z + h - .45, o - .12, o, L('#4a3423'), WOOD) for i in range(k + 1)]; s.slab(0, .1, s.w - .1, z + .1, z + .85, o - .06, o - .02, L('#5a4230'), JALI if g.random() < .5 else WOOD); s.slab(0, 0, s.w, z + h - .42, z + h - .34, 0, o + .35, s.tone(L('#7a5a44')), CLAY, .35)
         if g.random() < .6: s.slab(0, 0, s.w, top - .10, top + .04, 0, .07, s.trim, s.sm)
@@ -180,13 +199,13 @@ def dwelling(w, d, seed, floors, night=0., style=None, wash=None, sides=(0, 1, 3
         z = top; last = fl == floors - 1; s.quad([(0, 0, z), (s.w, 0, z), (s.w, s.d, z), (0, s.d, z)], s.tone(L('#a08c74'), .15), ROOF)
         ph = g.uniform(.45, 1.05); s.parapet(z, ph, g.choice(('plain', 'plain', 'plain', 'jali', 'merlon') if not rich else ('jali', 'merlon', 'jali')), s.tone(cf, .06), (0, 1, 2, 3))
         for _ in range(g.choice((0, 1, 1, 2))): a = g.uniform(.3, s.w - .3); s.slab(0, a - .05, a + .05, z + .05, z + .16, 0, .45, L('#8a7058'), CLAY, .05); s.flat(0, a - .14 - g.random() * .1, a + .12, z - g.uniform(1.5, 3.), z + .05, .012, tuple(q * .42 for q in cf), PLASTER, z)      # a spout and the stain below it
-        if not last and s.w > 4 and g.random() < .55 and floors > 1:                   # the next storey is smaller; what is left becomes a terrace
+        if not last and not crown and s.w > 4 and g.random() < .55 and floors > 1:                   # the next storey is smaller; what is left becomes a terrace
             s.clutter(z, .9); cut = g.uniform(.2, .45); ax = g.random() < .55; o = (s.w * cut * g.choice((0, 1)), 0) if ax else (0, s.d * cut); q_ = House(s.w * (1 - cut) if ax else s.w, s.d if ax else s.d * (1 - cut), seed * 7 + fl); [setattr(q_, k, getattr(s, k)) for k in ('wm', 'sm', 'trim', 'cap', 'arch', 'win_w', 'frames')]; q_.shop = False; hs.append((s, X0)); q_.base = (o[0], o[1]); q_.up = s; s = q_; g = s.g; sides = (0, 1, 3)
-    if crown: s.bangla(s.w / 2, s.d / 2, z, s.w * .74, s.d * .74, 2.7, crown)
+    if crown: [s.chhatri(x, y, z, 1.05) for x in (1.4, s.w - 1.4) for y in (1.4, s.d - 1.4)]; s.bangla(s.w / 2, s.d / 2, z, min(s.w * .80, 15), min(s.d * .48, 6.5), 2.6, crown)
     else: s.clutter(z, 1.5)
     if not crown and g.random() < .5 and s.w > 3.2:                                  # head of the stairs
         a, b, h = g.uniform(1.5, 2.2), g.uniform(1.6, 2.6), g.uniform(2., 2.5); x = g.choice((a / 2 + .1, s.w - a / 2 - .1)); y = s.d * g.uniform(.45, .8); cc = s.tone(c, .15); s.box(x, y, z, a, b, h, cc, s.wm); s.box(x, y, z + h, a + .3, b + .3, .12, s.trim, s.sm); s.quad([(x - .4, y - b / 2 - .02, z), (x + .4, y - b / 2 - .02, z), (x + .4, y - b / 2 - .02, z + 1.8), (x - .4, y - b / 2 - .02, z + 1.8)], (.01, .008, .006), DARK)
-    if rich: [s.chhatri(x, y, z, g.uniform(.9, 1.4)) for x, y in ((1.3, 1.3), (s.w - 1.3, 1.3)) if s.w > 5 and g.random() < .8]
+    if rich: [s.chhatri(x, y, z, g.uniform(.8, 1.2)) for x, y in ((1.3, 1.3), (s.w - 1.3, 1.3)) if s.w > 5 and g.random() < .45]
     while hasattr(s, 'up'):                                            # gather the drawn-back storeys into the first
         b, u = s.base, s.up; u.q += [[(p[0] + b[0], p[1] + b[1], p[2]) for p in q] for q in s.q]; u.c += s.c; u.u += s.u; u.m += s.m; u.people += [(p[0] + b[0], p[1] + b[1], p[2]) for p in s.people]; s = u
     return s
@@ -243,7 +262,7 @@ def fort(pile, height, C, CR, qc, seed=3, night=0.):
         s.set(pile, (*p, base), an)
         r = g.choice((3., 4.2, 5.5, 7.4)) * g.uniform(.9, 1.1); hh = 13 + h + g.choice((-.5, 1.5, 3., 7.)) * g.uniform(.8, 1.2); t = House(1, 1, 200 + i); t.wm = t.sm = MASON; t.trim = t.cap = c = t.tone(L(g.choice(RED_)), .08); t.lathe(0, 0, 0, [(0, r * 1.32), (hh * .3, r * 1.14), (hh * .65, r * 1.03), (hh - 2., r), (hh - 1.9, r * 1.07), (hh - 1.6, r * 1.07), (hh - 1.5, r * 1.02), (hh, r * 1.02), (hh, r * .9), (hh - 1, r * .9), (hh - 1, 0)], c, MASON, 28); n = int(2 * math.pi * r / 1.6)
         for j in range(n): a = 2 * math.pi * j / n; c_ = t.tone(c, .08); [t.box(r * .97 * math.cos(a), r * .97 * math.sin(a), hh + z_, .5, w_, hq, c_, MASON, a) for z_, w_, hq in ((0, 1., .8), (.8, .72, .35), (1.15, .35, .25)) if g.random() > .04]
-        if g.random() < .45: t.cap = L('#c9b697'); t.chhatri(0, 0, hh - 1, r * .55)
+        k_ = g.random(); t.cap = L('#c9b697'); k_ < .35 and t.chhatri(0, 0, hh - 1, min(2.6, r * .45), g.choice((6, 8)))
         t.set(pile, (*p, base), g.uniform(0, 1))
     # the palace: blocks of different age against each other, the highest at the back
     W_ = [('#b08a68', 4), ('#c6a884', 3), ('#9c705a', 3), ('#d0bea0', 3)]; z = top0 + 1.; yf = lambda x: -.455 * CR * .95 * math.sqrt(max(.05, 1 - (x / (.455 * CR * 1.12)) ** 2)) + 5; x = -66.
@@ -272,8 +291,8 @@ def build(height, C, CR, RIVER, COURSE, WIDE, qc, noisy, sm, night=0., lod=1.):
             if gap or d2 < 26 or g.random() < .045 + .16 * max(0, q[i] - 1.02):
                 if d2 > 26 and g.random() < .75: m = (i + j) // 2; trees.append((px[m] + g.uniform(-1, 1), py[m] + g.uniform(-1, 1), lvl + .5, g.uniform(.45, .95)))
                 i = j if not gap else i + max(1, int((j - i) * .45)); continue
-            fl = max(1, min(5, round(g.gauss(2.35 - 1.1 * max(0, q[i] - 1.0) / .2 + .5 * f, .95)))) + (1 if rich else 0); d = g.uniform(7, 11); wash = [(c, k * (1 + 2.2 * max(0, f * (1 if e in (2, 3, 7) else -1 if e in (5, 6, 0) else 0)))) for e, (c, k) in enumerate(WASH)]; s = dwelling(L_ + .02, d, 4000 + n, fl, night, 'haveli' if rich else None, wash); an = math.atan2(py[j] - py[i], px[j] - px[i]); set_ = g.choice((0, 0, 0, g.uniform(-1.2, 1.6)))
-            p = (px[i] - math.sin(an) * set_, py[i] + math.cos(an) * set_, lvl + g.uniform(-.5, .7)); ppl += [q_ for q_ in s.set(pile, p, an + g.uniform(-.05, .05))]; n += 1; i = j
+            fl = max(1, min(4, round(g.gauss(1.95 - 1.1 * max(0, q[i] - 1.0) / .2 + .5 * f, .85)))) + (1 if rich else 0); edge_ = q[i] > 1.06 or abs(AA[i] - eye_a) > 1.2; kind = 'hut' if edge_ and g.random() < .55 else 'yard' if not rich and L_ > 5 and g.random() < .13 else None; d = g.uniform(7, 11); wash = [(c, k * (1 + 2.2 * max(0, f * (1 if e in (2, 3, 7) else -1 if e in (5, 6, 0) else 0)))) for e, (c, k) in enumerate(WASH)]; s = hut(min(L_, 6.5) * .85, g.uniform(3.6, 4.8), 4000 + n, night) if kind == 'hut' else yard(L_ + .02, d, 4000 + n, night) if kind == 'yard' else dwelling(L_ + .02, d, 4000 + n, fl, night, 'haveli' if rich else None, wash); an = math.atan2(py[j] - py[i], px[j] - px[i]); set_ = g.choice((0, 0, 0, g.uniform(-1.2, 1.6)))
+            p = (px[i] - math.sin(an) * set_, py[i] + math.cos(an) * set_, lvl + g.uniform(-.5, .7)); t_ = an + g.uniform(-.05, .05); ppl += s.set(pile, p, t_); trees += [(p[0] + a_ * math.cos(t_) - b_ * math.sin(t_), p[1] + a_ * math.sin(t_) + b_ * math.cos(t_), p[2] + c_, k_) for a_, b_, c_, k_ in s.trees]; n += 1; i = j
         lvl += g.uniform(3.1, 4.3); row += 1
     print('houses', n, flush=True); ppl += fort(pile, height, C, CR, qc, 3, night); ppl += ghats(pile, height, RIVER, COURSE, WIDE, sm, night, trees); pile.done('town', materials(night > .05)); trees += [(x, y, z - .2, g.uniform(.10, .26)) for x, y, z in rock(height, C, CR, qc, noisy, sm, lod)]; return ppl, trees
 
@@ -292,13 +311,13 @@ def ghats(pile, height, RIVER, COURSE, WIDE, sm, night, trees):
             for i in range(4): u, v = i / 4, (i + 1) / 4; s.box(x + .25, off + (u + v) / 2 * n * tr, -2., .7, n * tr / 4, 2. + v * z1 + .45, s.tone(c, .08), MASON)
         if g.random() < .6: x = g.uniform(.2, .8) * L_; R_ = g.uniform(2., 3.4); H = g.uniform(1.4, 3.6); s.lathe(x, off + 1.2, -3., [(0, R_ * 1.15), (3 + H, R_), (3 + H + .02, R_ * 1.08), (3 + H + .25, R_ * 1.08), (3 + H + .25, 0)], s.tone(c, .1), MASON, 8); s.cap = L('#c9b697'); g.random() < .45 and s.chhatri(x, off + 1.2, H + .25, R_ * .5); ppl.append((*(a - d * x + nrm * (off + 1.6)), RIVER + H + .27))
         for _ in range(3): x, y = g.uniform(1, L_ - 1), off + g.uniform(.2, .9) * n * tr; z = (y - off) / tr * r - .9 + r; rr = g.uniform(.15, .3); s.lathe(x, y, z, [(0, rr * .5), (rr * .7, rr), (rr * 1.3, rr * .8), (rr * 1.6, rr * .4), (rr * 1.75, rr * .5)], s.tone(L('#8a4a2c'), .3), CLAY, 8)
-        ph = g.uniform(1.5, 5.5); s.d = 6; s.quad([(0, y1, z1), (L_, y1, z1), (L_, y1 + 2.5, z1), (0, y1 + 2.5, z1)], s.tone(c, .1), MASON); s.set(pile, (*a, RIVER), an)
+        ph = g.choice((g.uniform(.8, 2.4), g.uniform(2.4, 4.6))); s.d = 6; s.quad([(0, y1, z1), (L_, y1, z1), (L_, y1 + 2.5, z1), (0, y1 + 2.5, z1)], s.tone(c, .1), MASON); s.set(pile, (*a, RIVER), an)
         base = a + np.array((-math.sin(an), math.cos(an))) * (y1 + 2.2); w0 = 0.
         while w0 < L_ - 2:
             w = min(L_ - w0, g.uniform(6, 13)); w = L_ - w0 if L_ - w0 - w < 3 else w
             if g.random() < .10: trees.append((base[0] + d[0] * -(w0 + w / 2) + nrm[0] * 3, base[1] - d[1] * (w0 + w / 2) + nrm[1] * 3, RIVER + z1, g.uniform(.8, 1.2)))
             else:
-                h = dwelling(w, g.uniform(9, 13), 7000 + k * 10 + int(w0), g.choice((2, 3, 3, 4, 5)), night, 'haveli' if g.random() < .42 else None); hb = ph + g.uniform(-.8, .8); pl = House(w, 10, 8000 + k * 10 + int(w0)); pl.wm = pl.sm = MASON; pl.trim = s.trim; cc = pl.tone(c, .12); m = max(1, int(w / 3.4))
+                h = dwelling(w, g.uniform(9, 13), 7000 + k * 10 + int(w0), g.choice((1, 2, 2, 3, 3, 4)), night, 'haveli' if g.random() < .42 else None); hb = ph + g.uniform(-.8, .8); pl = House(w, 10, 8000 + k * 10 + int(w0)); pl.wm = pl.sm = MASON; pl.trim = s.trim; cc = pl.tone(c, .12); m = max(1, int(w / 3.4))
                 for u in range(m): cw = w / m; o = (u * cw + cw / 2 - .55, .02, 1.1, min(2.2, hb - .6), 1, 'dark') if hb > 2.2 and g.random() < .5 else None; pl.hole(0, u * cw, (u + 1) * cw, 0, hb, o, cc, hb)
                 [pl.flat(f, 0, 10, 0, hb, 0, cc, MASON, hb) for f in (1, 3)]; pl.slab(0, 0, w, hb - .1, hb + .15, 0, .25, pl.trim, MASON); [pl.slab(0, x_ - .35, x_ + .35, -.3, hb * g.uniform(.55, .9), 0, .55, pl.tone(cc), MASON, .4) for x_ in np.arange(1.2, w - .5, g.uniform(2.6, 4.5)) if hb > 2 and g.random() < .6]; hb > 3 and pl.slab(0, 0, w, hb * .55, hb * .55 + .18, 0, .14, pl.trim, MASON); o_ = base + np.array((math.cos(an), math.sin(an))) * w0; pl.set(pile, (*o_, RIVER + z1), an); ppl += h.set(pile, (*o_, RIVER + z1 + hb), an)
             w0 += w

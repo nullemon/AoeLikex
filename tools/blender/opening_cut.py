@@ -11,7 +11,7 @@ if __name__ == '__main__' and len(sys.argv) < 4: sys.exit(__doc__)
 SR, FPS = 44100, 24
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); SOUNDS = os.environ.get('SOUNDS', os.path.join(ROOT, 'assets', 'sound'))
 MUSIC = os.path.join(ROOT, 'assets', 'music', 'intro.mp3')
-AT = {'elephant': 32.0, 'flag': 38.0, 'shot1': 32.0}              # where in the piece each shot begins
+AT = {'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}              # where in the piece each shot begins
 
 
 def read(f, a=0., n=None):
