@@ -9,7 +9,7 @@ The rider keeps himself upright: only a part of the horse's pitch reaches him.
 An attack has 9 frames in 0.72 s. The blow lands in frame 4, which the game shows at 0.32 s. Attacks begin and end in the guard.
 """
 from core import *
-from people import P, SETS, TIMES, TWIN, ND, NR, NW, DIE, POOL, SCALE, HIPZ, THIGH, SHIN, NOCK, apply, at
+from people import LIKE, P, SETS, TIMES, TWIN, ND, NR, NW, DIE, POOL, SCALE, HIPZ, THIGH, SHIN, NOCK, apply, at
 import horse
 from horse import FORE, HIND, REST, PLACE, H, GALLOP
 
@@ -318,7 +318,7 @@ def pose(M, anim, i, n, d):
     if r:
         k = -h['pitch'] * (.8 if anim != 'die' else .5); hip = Vector((0, 0, .605 * SCALE)); m = b.tr.matrix_world.copy(); m.translation.z += 0
         S = m @ Matrix.Translation(Vector(seat) + Vector((r['sx'], 0, r['sz'])) + hip) @ Matrix.Rotation(R(k), 4, 'Y') @ Matrix.Rotation(R(-h['roll'] * .6), 4, 'X') @ Matrix.Translation(-hip)
-        if r['rein'] != 1 or who in ('rajput', 'shivajirides'): q = r['pull']; key = 'oR' if r['rein'] == 2 else 'oL'; r[key] = tuple(r[key][a] + q[a] for a in range(3))
+        if r['rein'] != 1 or LIKE.get(who, who) in ('rajput', 'shivajirides'): q = r['pull']; key = 'oR' if r['rein'] == 2 else 'oL'; r[key] = tuple(r[key][a] + q[a] for a in range(3))
         r = dict(r, hL=(56, 38), hR=(56, 38), kL=78, kR=78); apply(J, r, d, 'idle', 0, item, seat=S); T, W = legs_of(r, -k); sit_astride(J, T, W)
         if who in M.STIRRUPS: M.stirrups(J)
         M.rein(J, {0: None, 1: 'rest', 2: 'handR'}[r['rein']])
