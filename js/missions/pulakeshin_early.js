@@ -3,7 +3,7 @@
 // The uncle's riders fetch grain from the same villages; without it his great army melts away. Nobody without arms is ever a target, and the oxen are never harmed.
 import { UNITS } from '../data.js';
 import plain from '../lands/uncle.js';
-import { put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave } from './kit.js';
+import { put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
 const U = plain.marks, place = (name, dx = 0, dy = 0) => spot(U[name][0] + dx, U[name][1] + dy);
@@ -101,6 +101,7 @@ export const uncle = {
     if (!T.march) out.push(`He marches in ${clock(Math.max(0, MARCH - g.time))}`);
     out.push(`Keep Pulakeshin II alive${health(P)}`); return out;
   },
+  risks: (g) => [g.task.lost > 0 && { text: `Store lost in ${Math.ceil(14 - g.task.lost)}`, bad: true, more: true }, alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), !g.task.march && until('He marches', MARCH - g.time)],
 
   truth: '<b>What happened about 610:</b> Pulakeshin II came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace. Most historians believe the older poem. Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince. Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a “Ranavikrama”, and that was a title of Mangalesha, but some think another king was meant. When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima. He won one of them as a friend and beat the other. The grain and the villages in this game are ours.',
   ending(g) {

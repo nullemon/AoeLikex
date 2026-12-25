@@ -3,7 +3,7 @@
 // Whoever is thirsty rides slowly and strikes weakly; whoever of them reaches the river unhindered drinks, for all of them.
 import { UNITS } from '../data.js';
 import country from '../lands/kasahrada.js';
-import { O, put, raise, mend, mine, clock, say, soldiers, lives, health, hero, hunt, station } from './kit.js';
+import { O, put, raise, mend, mine, clock, say, soldiers, lives, health, hero, hunt, station, alive, atLeast, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, near, go, spot, calm, groves } from './pratap_land.js';
 
 const M = country.marks, at = (name, dx = 0, dy = 0) => spot(M[name][0] + dx, M[name][1] + dy);
@@ -115,6 +115,7 @@ export const kasahrada = {
     out.push('Keep them from the river', G ? `Wound Muhammad of Ghor${health(G)}` : 'Beat the army of Ghor', `Keep the queen and the child safe${health(Q)}`);
     return out;
   },
+  risks: (g) => { const T = g.task, n = soldiers(g, 0).filter((u) => u.lord === undefined || T.met[u.lord]).length; return [T.alone > 0 && { text: `They drink: ${Math.ceil(Math.max(0, 30 - T.alone))} left`, bad: true, more: true }, alive('Queen and child', mine(g, 0, 'naiki')[0]), atLeast(n, 5, true), !T.came && until('They come', HOST[0].t - g.time)]; },
 
   truth: '<b>What happened in 1178:</b> The army of Ghor was beaten so badly that Muhammad never again came by this road. That is sure: the writers of his own side say it. An inscription of the Chauhans praises Kirtipala for beating the Turks at Kasahrada, and one of the next king says that even a woman could defeat them. It is also sure that the king was a child. Whether his mother led the battle herself we do not know. The tale of the queen with her son in her lap was written down more than a century later. So was the tale that the lord of Abu let the enemy into a pass and closed it behind him. But she was regent, and somebody made the decisions. Some historians place the battle a little later, under his brother Bhima, because the writers of Ghor name him. Mularaja died soon afterwards, still young, and what became of her nobody has written down. Muhammad turned north instead, to the Punjab, and from there to Tarain. In 1197 his general Aybak won a battle near the same place and plundered the capital of Gujarat.',
   ending(g) {

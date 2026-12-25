@@ -6,7 +6,7 @@ import country from '../lands/narmada.js';
 import ravine from '../lands/vatapi.js';
 export { puri } from './pulakeshin_puri.js';
 export { uncle, VILLAGES, STORE, TENTS } from './pulakeshin_early.js';
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, lives, health, hero, hunt, leave } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, lives, health, hero, hunt, leave, alive, atLeast, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, near, go, spot, calm, cheer, groves } from './pratap_land.js';
 
 const M = country.marks, at = (name, dx = 0, dy = 0) => spot(M[name][0] + dx, M[name][1] + dy);
@@ -102,6 +102,7 @@ export const narmada = {
     if (H) out.push(`Turn Harsha back${health(H)}`); out.push(`Keep Pulakeshin II alive${health(P)}`);
     return out;
   },
+  risks: (g) => { const T = g.task, most = ALLOWED[g.difficulty]; return [{ text: `Over the river ${T.over} of ${most}`, bad: T.over > most * 0.6 }, alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), atLeast(soldiers(g, 0).length, 6, true)]; },
 
   truth: '<b>What happened on the Narmada:</b> Harsha, the most powerful king of the north, came as far as the river and had to turn back. Pulakeshin’s own poet Ravikirti wrote it on a wall at Aihole: Harsha’s elephants fell, and his joy melted away in fear. It is a play on words, for the name Harsha means joy. That is the poem of a winner. But the pilgrim Xuanzang, who was Harsha’s guest and admired him, also writes that he could not subdue the people of Maharashtra. Harsha’s own poet says nothing of it. Where on the river it happened nobody knows, and the year is disputed: some say the winter of 618, others about 612. The poem can also be read to say that Pulakeshin then tried to cross the hills himself, and could not. One reading of the pilgrim’s words even has Harsha win a second battle. In the end the river stayed the border between them. The place at Maheshwar and the three passes are ours.',
   ending(g) {
@@ -229,6 +230,7 @@ export const vatapi = {
     HILLS.forEach((h, k) => { const name = h.name[0].toUpperCase() + h.name.slice(1); if (T.held[k]) out.push({ text: `${name} is lost. Take it back`, bad: true }); else if (T.lost[k] > 0) out.push({ text: `${name}: nobody of yours is there. ${left(k)}`, bad: true }); else if (!night(g)) out.push(`${name} is yours`); });
     out.push(`Keep Pulakeshin II alive${health(P)}`); return out;
   },
+  risks: (g) => { const T = g.task; return [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), { text: `Hills lost ${T.held[0] + T.held[1]} of 2`, bad: T.held[0] + T.held[1] > 0 }, night(g) && until('Light', DUSK + NIGHT - g.time)]; },
 
   truth: '<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how. Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753. Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.',
   ending(g) {

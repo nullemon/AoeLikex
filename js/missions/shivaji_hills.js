@@ -1,7 +1,7 @@
 // Shivaji, chapters 1 and 3: Purandar (1648) and Kolhapur (1659). Facts and sources: docs/campaigns.md, section 6.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
-import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter } from './shivaji_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, march, quarter, tough } from './shivaji_land.js';
 import hill from '../lands/purandar.js';
 import plain from '../lands/kolhapur.js';
 
@@ -31,6 +31,7 @@ export const purandar = {
   },
 
   judge(g) {
+    tough(g, 1.15);
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are at the foot of the hill. Put one man beside each heap of stones. Roll it when the bend is full.'); }
     const climb = foes.filter((u) => u.wave), up = T.wave && !T.beaten;
