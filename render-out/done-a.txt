@@ -426,3 +426,4 @@ mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out
 mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:0
