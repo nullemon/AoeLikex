@@ -235,3 +235,4 @@ export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees mango_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees tamarind_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palash_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees arjuna_1
