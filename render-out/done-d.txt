@@ -151,3 +151,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=432-455@24 W=1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:6
 CAST=$(mktemp -d) W=640 SAMPLES=10 python3 tools/blender/opening_village.py draw render-out/introfilm26/quick 54-57
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:4
