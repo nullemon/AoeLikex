@@ -514,6 +514,8 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_st
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:6
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:0-95/192 BOX=.665,.87,.74,.85 python3 tools/blender/pavilion.py render-out/start3 lamps_tall:frame,cloth,lamp,table
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:7
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_1
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_4

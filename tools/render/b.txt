@@ -570,6 +570,8 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=384-407@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=480-503@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:5
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_3
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:7
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_1
