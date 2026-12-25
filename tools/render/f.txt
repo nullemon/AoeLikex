@@ -326,14 +326,15 @@ mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pat
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:2
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_3
-mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr2_truth_4
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr2_truth_4
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_1
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_4
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:0
+mkdir -p render-out/busts11 && for w in farmuli kadambavasa jaja; do python3 tools/blender/busts.py render-out/busts11 $w > render-out/busts11/$w.log 2>&1 || exit 1; done
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:6
