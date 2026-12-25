@@ -322,3 +322,4 @@ mkdir -p render-out/busts11 && for w in nizam husain maruf; do python3 tools/ble
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:0
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:6
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_story_2
