@@ -227,6 +227,58 @@
   ],
   "key": "537f7a1ba545"
  },
+ "gudapura_story": {
+  "s": 34.86,
+  "at": [
+   0.04,
+   3.98,
+   10.32,
+   16.42,
+   21.5,
+   24.98,
+   28.26,
+   31.41
+  ],
+  "say": [
+   "You are Prithviraj, about fourteen years old.",
+   "You have been king since you were eleven, but your mother and her ministers ruled for you.",
+   "Now you rule alone, and your cousin Nagarjuna wants to see whether you can.",
+   "He has taken the fort of Gudapura and calls himself lord there.",
+   "Three commanders have come with their men.",
+   "They look at you more than at the fort.",
+   "Stay near them, and they will fight.",
+   "Win their trust, and they will follow you anywhere."
+  ],
+  "key": "ffbd39405321"
+ },
+ "gudapura_truth": {
+  "s": 53.99,
+  "at": [
+   0.04,
+   3.6,
+   6.49,
+   15.1,
+   19.16,
+   24.41,
+   32.47,
+   38.62,
+   43.51,
+   48.97
+  ],
+  "say": [
+   "What happened about eleven eighty.",
+   "Prithviraj took the fort.",
+   "His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured.",
+   "Devabhata, who held on, lost.",
+   "The only account is a poem written at Prithviraj's own court.",
+   "It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer.",
+   "Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign.",
+   "That they were here, and had to be won over, is our idea.",
+   "Nobody knows for certain where Gudapura lay; some think of Gurgaon.",
+   "So the first deed we know of him was a war inside his own family."
+  ],
+  "key": "885044fc1c83"
+ },
  "haldighati_1": {
   "s": 38.4,
   "at": [
@@ -555,6 +607,64 @@
   ],
   "key": "ee435b03ef10"
  },
+ "mahoba_story": {
+  "s": 45.38,
+  "at": [
+   0.04,
+   6.07,
+   8.81,
+   11.79,
+   15.14,
+   20.36,
+   24.61,
+   30.82,
+   34.83,
+   40.32
+  ],
+  "say": [
+   "To the south-east lies the land of the Chandela kings, rich and old.",
+   "Its king is Paramardi.",
+   "You want him to know your name.",
+   "This is not a war to keep land.",
+   "It is a raid, and a raid is won only when you are home again.",
+   "Before you lies Mahoba, between its great lakes.",
+   "The singers will remember two brothers, Alha and Udal, who stood in your way.",
+   "Your men are tired and hungry from the march.",
+   "There are two roads round the hill and the wood, with two villages on each.",
+   "What you do to them on the way in, they will remember on the way back."
+  ],
+  "key": "b19f3f75bda4"
+ },
+ "mahoba_truth": {
+  "s": 67.34,
+  "at": [
+   0.04,
+   5.09,
+   11.61,
+   17.67,
+   20.23,
+   26.64,
+   35.66,
+   39.22,
+   46.54,
+   55.43,
+   60.22
+  ],
+  "say": [
+   "What happened in eleven eighty-two or eleven eighty-three.",
+   "Prithviraj's inscriptions at Madanpur say that he laid the Chandela land waste.",
+   "That means villages, not only armies, and it was worse than in our game.",
+   "He did not keep the land.",
+   "Paramardi was still king ten years after Prithviraj was dead.",
+   "Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them.",
+   "In the ballad Udal dies in this war.",
+   "The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war.",
+   "The villages carry names from Paramardi's inscriptions, but how the raid went, road by road, nobody knows.",
+   "What it certainly did was to make one more neighbour an enemy.",
+   "When the army of Ghor came a few years later, the great kings of the north did not all stand together."
+  ],
+  "key": "5acfc4333c59"
+ },
  "mohi_story": {
   "s": 35.26,
   "at": [
@@ -602,6 +712,66 @@
    "The emperor's army could take any place in Mewar, and could not keep it once it left."
   ],
   "key": "275a376b839e"
+ },
+ "tarain2_story": {
+  "s": 46.9,
+  "at": [
+   0.04,
+   6.56,
+   12.23,
+   16.42,
+   20.91,
+   23.98,
+   29.1,
+   31.3,
+   35.22,
+   39.35,
+   41.99
+  ],
+  "say": [
+   "Last year you broke him on this field, and he was carried away wounded.",
+   "Now Muizz ad-Din, whom many books call Muhammad of Ghor, is back.",
+   "You wrote to him that he might go home in peace.",
+   "He answered politely that he must first ask his brother.",
+   "So your camp went to sleep.",
+   "Across the dry stream his fires are burning, row beside row.",
+   "It is still dark.",
+   "The first arrows are falling among the tents.",
+   "His riders shoot and turn away, and shoot again.",
+   "They want you to follow.",
+   "Every horse that runs after them is a horse less at noon."
+  ],
+  "key": "7a3a884c581b"
+ },
+ "tarain2_truth": {
+  "s": 78.28,
+  "at": [
+   0.04,
+   3.76,
+   6.85,
+   13.19,
+   23.76,
+   28.12,
+   39.57,
+   42.23,
+   54.69,
+   63.51,
+   71.98
+  ],
+  "say": [
+   "What happened in eleven ninety-two.",
+   "this battle was lost.",
+   "Muizz ad-Din let fires burn in an empty camp and attacked before sunrise.",
+   "His mounted archers shot and gave way until Prithviraj's army was worn out, and in the afternoon fresh armoured horsemen broke it.",
+   "Govind Rai of Delhi was killed.",
+   "Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot.",
+   "He was about twenty-six.",
+   "That he shot Muizz ad-Din with an arrow, blind and guided by a poet's voice, is a legend; Muizz ad-Din lived until twelve oh six.",
+   "The numbers in the old books, three hundred thousand men and one hundred and twenty thousand, are not to be believed.",
+   "Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends.",
+   "Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that."
+  ],
+  "key": "469051f41f7e"
  },
  "tarain_story": {
   "s": 28.45,
