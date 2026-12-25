@@ -114,27 +114,50 @@ python3 tools/blender/grow.py render-out/moss/wild house2_fall
 python3 tools/blender/grow.py render-out/moss/wild market_fall
 python3 tools/blender/grow.py render-out/moss/wild storehouse_fall
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 64-71
-mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees coconut_1
-mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:2
-TILE=3x2:5 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 72-79
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes pratap:2
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b_test 80
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 20-23
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 44-47
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 68-71
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 92-95
 for w in govindrai kadambavasa skanda bhuvanaika devabhata; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
+TILE=3x2:5 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 for w in bazbahadur khanofkara mansingh mujahidbeg jagannath; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:5
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 20-23
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:0
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 44-47
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:6
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees teak_3
+mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees semal_1
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees mango_1
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees tamarind_1
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees kadamba_1
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees palash_1
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees babul_2
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 68-71
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 8-11
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 32-35
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 56-59
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 80-83
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 92-95
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:3
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes porus:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:7
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:0-23/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:144-167/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=320-399/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=800-879/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:1
+mkdir -p render-out/fortworks && for w in beamup_x beammid_x beamdown_x beamup_y beammid_y beamdown_y; do python3 tools/blender/fortworks.py render-out/fortworks $w > render-out/fortworks/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:7
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 8-11
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 32-35
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 56-59
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 80-83
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 104-107
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 128-131
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:1
@@ -152,24 +175,20 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:3
 W=1600 H=560 SAMPLES=80 THREADS=2 python3 tools/blender/storypage.py render-out/storythings wood
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:6
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:4
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:2
+AGAIN=1 python3 tools/blender/busts.py render-out/busts2 porus
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:1
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:2 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
-AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:0-23/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:5
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:1
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:1
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:7
-AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:144-167/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
-AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=320-399/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
-AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=800-879/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:5
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:3
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:1
@@ -189,6 +208,28 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:120-143/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=720-799/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
 mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/suryaji suryaji:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes skanda:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes amarsingh:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhamashah:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhamashah:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mangalesha:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagasena:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:1
 mkdir -p render-out/udaybhan && python3 tools/blender/footheroes.py render-out/udaybhan udaybhan:3
 mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/kanhoji kanhoji:1
 mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/kanhoji kanhoji:7

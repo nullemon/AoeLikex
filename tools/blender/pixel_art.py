@@ -101,7 +101,7 @@ def settle(rgb, s, sh, lying, bay=0, grey=0, dark=0):
     return np.clip(out, 0, 255), solid, np.where(near > .3, 1 + near, np.maximum(sh, near))
 
 
-RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); GREY = ('rajput', 'chariot'); DARK = ('ghuridlancer', 'savar', 'alexander'); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
+RIDERS = 'horseman chariot companion alexander ashoka prince rajput ghuridarcher ghuridlancer prithviraj savar'.split(); GREY = ('rajput', 'chariot', 'ashoka'); DARK = ('ghuridlancer', 'savar', 'alexander', 'prithviraj'); BAY = ('horseman', 'savar', 'ghuridarcher', 'ghuridlancer', 'companion')
 
 
 COTTON = ('villager',)      # whose turban is of undyed cotton, so that nobody takes them for soldiers; sash and shoulder cloth keep the owner's colour
@@ -138,6 +138,30 @@ class Cotton:
         v = np.where(turban, a[..., 0], np.minimum(255, b * .8 + 60)).astype(np.float32)[turban | cord]; v = np.round(v / 21.25) * 21.25; a[turban | cord, :3] = np.clip(np.stack([v * .90 + 16, v * .845 + 12, v * .70 + 7], -1), 0, 235); return Image.fromarray(a), int((turban | cord).sum())
 
 
+FELT = ('ghuridarcher',)      # whose saddle cloth stays plain: at this size the cream flowers of the appliqued felt fell apart into hooks, which nobody shall take for a cross
+
+
+def plain(im, gone=None):
+    """Takes the small cream figures out of the madder field of the saddle cloth; the cream line and the dyed edge round it stay. Returns the picture and which points were changed; gone: take these, for in the darkened picture of a dead horse the cloth has the colour of blood."""
+    from scipy import ndimage as nd; a = np.array(im); c = a[..., :3].astype(np.float32); r, g, b = c[..., 0], c[..., 1], c[..., 2]; on = a[..., 3] == 255; dyed_ = team_of(c) & on
+    field = on & ~dyed_ & (r > 48) & (g > .22 * r) & (g < .46 * r) & (b < .44 * r); field &= nd.uniform_filter(field.astype(np.float32), 9) > .15      # brick red, and enough of it: single points of that red lie in bridle and blood too
+    if gone is None and field.sum() >= 20: gone = figures(on, field, dyed_, r, g, b)
+    elif gone is not None: field = on & ~dyed_ & ~gone & (r > 48) & (g < .46 * r)
+    if gone is None or not gone.any() or not field.any(): return im, np.zeros_like(on)
+    iy, ix = nd.distance_transform_edt(~field, return_distances=False, return_indices=True); a[gone] = a[iy[gone], ix[gone]]; return Image.fromarray(a), gone
+
+
+def figures(on, field, dyed_, r, g, b):
+    from scipy import ndimage as nd; eight = np.ones((3, 3))
+    y, x = np.mgrid[-4:5, -4:5]; near = nd.binary_dilation(dyed_, eight); wide = nd.binary_erosion(nd.binary_dilation(np.pad(field, 6), x * x + y * y <= 18), x * x + y * y <= 18)[6:-6, 6:-6]
+    other = on & ~dyed_ & ~field & (r + g + b > 95) & (r > b - 12); gone = other & wide & ~near      # whatever small thing has red on both its sides: a cream figure and its brownish rim
+    lab, n = nd.label(other & ~near & (r + g + b > 330) | gone, eight)      # and the petals that reach out of it, but no more than one figure is large
+    for i, box in enumerate(nd.find_objects(lab)):
+        one = lab[box] == i + 1; k = (one & gone[box]).sum()
+        if k and one.sum() <= 1.6 * k + 4: gone[box] |= one
+    return gone
+
+
 def bleach(kind):
     """The sheet as it is, with the turbans bleached; nothing else changes. Does no harm a second time."""
     m = json.load(open(os.path.join(SPR, 'manifest.json')))['units'][kind]; p = os.path.join(SPR, m['file']); im = Image.open(p).convert('RGBA'); c = Cotton(kind); n = len(m['frames']) // 8; seen, sum_ = set(), 0
@@ -159,7 +183,7 @@ def assemble(kind):
     for d in DIRS:      # brought to size and trimmed as they are read: whole, all of them would not fit in memory
         z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d)))
         for k in z.files:
-            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True), calm(int(k)), kind in GREY and down(int(k)), kind in DARK and down(int(k)) and fr[int(k)][:2] not in (('rot', 3), ('rot', 4))); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
+            v = z[k]; v = settle(unpink(v[..., :3]), v[..., 3] > .5, v[..., 4], (int(k) in lie) and (kind in RIDERS and 'horse' or True), calm(int(k)), (kind in GREY and down(int(k))) * (.5 if kind == 'ashoka' else 1), kind in DARK and down(int(k)) and fr[int(k)][:2] not in (('rot', 3), ('rot', 4))); ys, xs = np.where(v[1] | (v[2] > .09)); y, x = ys.min(), xs.min()
             raw[d, int(k)] = [c[y:ys.max() + 1, x:xs.max() + 1].copy() for c in v]; off[d, int(k)] = (int(x), int(y))
     same = lambda k: (k[0], TWIN.get(kind, {}).get(k[1], k[1]))
     ax, ay, w_, h_ = round(SAX * SIZE), round(SAY * SIZE), round(SW * SIZE), round(SH * SIZE)
@@ -167,6 +191,11 @@ def assemble(kind):
     for k, v in raw.items():
         im = sprite(*v, pal); b = im.getchannel('A').getbbox(); x, y = off[k]; im = im.crop(b); b = (b[0] + x, b[1] + y, b[2] + x, b[3] + y); cut[k] = (cotton(im, *k, ax - b[0], ay - b[1])[0] if cotton else im, ax - b[0], ay - b[1])
         if b[0] == 0 or b[1] == 0 or b[2] == w_ or b[3] == h_: print('CLIPPED', kind, k, b)
+    for k in sorted(cut) if kind in FELT else ():
+        im, x, y = cut[k]; m = None
+        if fr[k[1]][:2] == ('rot', 2):      # the pose of the picture before, only darker
+            q, u, v = cut[k[0], k[1] - 1]; m = np.zeros((im.height + 80, im.width + 80), bool); h, w = found.shape; m[40 + y - v:40 + y - v + h, 40 + x - u:40 + x - u + w] = found; m = m[40:-40, 40:-40]
+        im, found = plain(im, m); cut[k] = (im, x, y)
     W = 4096 if sum((v[0].width + 1) * (v[0].height + 1) for v in cut.values()) > 2048 * 3700 else 2048; x = y = row = 0; pos = {}      # no side longer than phones can hold
     top = max(cut[d, 0][2] for d in DIRS) / DENS + 4
     for k in sorted(cut, key=lambda k: -cut[k][0].height):
