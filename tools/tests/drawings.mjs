@@ -15,4 +15,11 @@ for (const l of D.legends) for (const c of l.chapters) {
     }
   }
 }
+// The words of the game are recorded: docs/writing must say the same. Two files number their chapters instead of naming them.
+const NAMED = { shivaji: ['', 'purandar', 'pratapgad', 'kolhapur', 'panhala', 'pavankhind', 'chakan', 'umberkhind', 'pune', 'purandar1665', 'sinhagad'], prithviraj: ['', 'gudapura', 'mahoba', 'tarain', 'tarain2'] }, GAME = {};
+for (const f of fs.readdirSync('js/missions')) if (f.endsWith('.js')) for (const [id, m] of Object.entries(await import('../../js/missions/' + f))) if (m?.story && m.truth) GAME[id] = m;
+for (const f of fs.readdirSync('docs/writing')) if (f.endsWith('.json')) for (const c of Object.values(JSON.parse(fs.readFileSync('docs/writing/' + f)))) {
+  const id = c?.id || NAMED[f.slice(0, -5)]?.[c?.nr], m = GAME[id]; if (!c?.story || !m) continue;
+  for (const k of ['story', 'truth', 'hint']) if (c[k] !== m[k]) say(f, id, k, 'is not what the game says');
+}
 console.log(`${D.legends.length} legends, ${n} drawings, ${bad ? bad + ' faults' : 'all well'}`); process.exit(bad ? 1 : 0);
