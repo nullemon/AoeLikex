@@ -93,7 +93,7 @@ export class Input {
     const out = [];
     for (const id of this.view.selected) {
       const e = this.game.byId.get(id);
-      if (e && !e.dead && e.kind === 'unit' && e.owner === 0) out.push(e);
+      if (e && !e.dead && e.kind === 'unit' && e.owner === 0 && !(e.def.unarmed && e.fled)) out.push(e);
     }
     return out;
   }

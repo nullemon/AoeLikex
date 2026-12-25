@@ -1,6 +1,6 @@
 // The campaign of Shivaji, the first part: The Hills, 1648 to 1660. Facts and sources: docs/campaigns.md, section 6; the ground: docs/places/.
 // Marathas and Muslims stand on both sides. Shivaji is never seen dying: if he falls he is carried off, and the battle is lost.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { force, many, far, know, mapped, wounded, ping, calm, go, spot } from './pratap_land.js';
 import { NAMES, FLAGS, begin, tiles, ramparts } from './shivaji_land.js';
 import javli from '../lands/pratapgad.js';
@@ -123,6 +123,7 @@ export const pratapgad = {
     out.push({ text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 });
     return out;
   },
+  risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(soldiers(g, 0).length, 5, true)],
 
   truth: '<b>What happened on 10 November 1659:</b> Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.',
   ending(g) {

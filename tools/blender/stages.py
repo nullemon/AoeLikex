@@ -147,6 +147,7 @@ def tree():
     trunk = [o for o in src if low[o] < h - .02 and high[o] > .62 and o.name not in sc.LEAVES]
     mid = lambda o: sum((p for p in zs[o] if p.z < h + .12), Vector()) / max(1, sum(p.z < h + .12 for p in zs[o]))
     hang = [o for o in trunk if Vector(mid(o)[:2]).length > .42 and fig]; trunk = [o for o in trunk if o not in hang]
+    if new_ and not fig and len(trunk) > 1 and max((mid(o) - mid(trunk[0])).length for o in trunk) > .12: cane = True      # several stems from one foot are cut one after the other
     foot = [o for o in src if high[o] <= .62 and o not in trunk]; crown = [o for o in src if o not in trunk and o not in foot]
     ring = [clipped(o, [((0, 0, h), UP), ((0, 0, h - .05), -UP)], pale) for o in trunk]; Q = [v.co.copy() for o in ring for v in o.data.vertices]
     for o in ring: bpy.data.objects.remove(o)

@@ -79,7 +79,8 @@ def names():
 SMALL = dict(a='ɐ', an='an', the='ðə', to='tə', of='əv', his='hɪz', her='hɜː', have='hav', has='haz', been='biːn', that='ðət', by='bI', there='ðɛː', them='ðɛm', him='hɪm',
     but='bʌt', who='huː', would='wʊd', could='kʊd', will='wɪl', their='ðɛː', for_='fɔː', and_='ənd', whom='hˈuːm', us='ʌs', B='bˌiː', C='sˌiː', E='ˈiː', live='lˈɪv', read='ɹˈiːd', close='klˈQz',
     lay='lˈA', miners='mˈInəz', bowed='bˈWd', envoys='ˈɛnvˌYz', faster='fˈɑːstə', oldest='ˈQldɪst', war='wˈɔːɾ', source='sˈɔːɾs', today='ʈʊdˈA', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
-US = dict(her='hɜɹ', there='ðɛɹ', their='ðɛɹ', war='wˈɔɹ', source='sˈɔɹs', today='tədˈA', faster='fˈæstəɹ', oldest='ˈOldəst', miners='mˈInəɹz', envoys='ˈɑnvˌYz', but='bʌt', an='ən', have='hæv', has='hæz', that='ðæt', been='bɪn'); US['for'] = 'fɔɹ'
+# riders: with one d it is heard as "writers"
+US = dict(her='hɜɹ', there='ðɛɹ', their='ðɛɹ', war='wˈɔɹ', source='sˈɔɹs', today='tədˈA', faster='fˈæstəɹ', oldest='ˈOldəst', miners='mˈInəɹz', envoys='ˈɑnvˌYz', but='bʌt', an='ən', have='hæv', has='hæz', that='ðæt', been='bɪn', rider='ɹˈIddəɹ', riders='ɹˈIddəɹz'); US['for'] = 'fɔɹ'
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
 # words with two readings, and single places that a listener misheard: sentence with these words, sounds in it, better sounds
 MEND = [('spear and bow', 'bˈW', 'bˈO'), ('too close', 'klˈOz', 'klˈOs'), ('close behind', 'klˈOz', 'klˈOs'), ('cannon are close', 'klˈOz', 'klˈOs'), ('be read to say', 'ɹˈid', 'ɹˈɛd'), ('of his name read', 'ɹˈid', 'ɹˈɛd'), ('used to ', 'jˈuzd', 'jˈust')]
@@ -136,7 +137,8 @@ class Reader:
         return t
 
 
-CLEAR = {'hʌldiːɡʰˈɑːʈiː': 'hˌʌldɪɡˈɑːtiː', 'ʧˈeːtək': 'ʧˈeːtˌʌk', 'sˈuːɾ': 'sˈuːɾ'}  # Haldighati, Chetak, Sur: what listeners understood best of several tries
+CLEAR = {'hʌldiːɡʰˈɑːʈiː': 'hˌʌldɪɡˈɑːtiː', 'ʧˈeːtək': 'ʧˈeːtˌʌk', 'sˈuːɾ': 'sˈuːɾ', 'pˌʊləkˈeːʃɪn': 'pˌʊləkˈeːʃˌiːn',
+    'ˈɛhmədnˌəɡəɾ': 'ˌɑːmədnəɡˈɑːɹ'}  # Haldighati, Chetak, Sur, Pulakeshin, Ahmadnagar (a short ending was heard as a slur; try Vijayanagara too before it is recorded): what listeners understood best of several tries
 
 
 def clear(p):

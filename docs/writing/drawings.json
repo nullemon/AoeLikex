@@ -23,7 +23,7 @@
       },
       {
        "picture": "chittor_story_2",
-       "text": "Your prince, Pratap, is not here. His father the Maharana has gone to the hills, so that Mewar will still have a king if the fort falls.",
+       "text": "Prince Pratap, the future Maharana, is not here. His father the Maharana has gone to the hills, so that Mewar will still have a king if the fort falls.",
        "see": "Prince Pratap rides away behind his father's men on a hill path and turns in the saddle to look back.",
        "who": [
         "Pratap, 27, prince of Mewar: tall, long moustache, no beard, plain long cotton coat, small turban, sword (moustache and dress after the later pictures of him; age from his birth in 1540). Here: at the start of the ride, without armour",
@@ -627,7 +627,7 @@
      "story": [
       {
        "picture": "gudapura_story_1",
-       "text": "You are <b>Prithviraj</b>, about fourteen years old. You have been king since you were eleven, but your mother and her ministers ruled for you.",
+       "text": "You are <b>Prithviraj Chauhan</b>, about fourteen years old. You have been king since you were eleven, but your mother and her ministers ruled for you.",
        "see": "A boy king sits on a seat too big for him while his mother and an old minister speak above his head.",
        "who": [
         "Prithviraj Chauhan, 11, small, hair tied up, feet not on the floor (guessed).",
@@ -771,7 +771,7 @@
      "truth": [
       {
        "picture": "mahoba_truth_1",
-       "text": "<b>What happened in 1182 or 1183:</b> Prithviraj’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game.",
+       "text": "<b>What happened in 1182 or 1183:</b> Prithviraj Chauhan’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game.",
        "see": "A farmer's family stands with folded bundles before a field with the harvest trodden flat.",
        "who": [
         "Farmers of the time: short cotton cloths, bare feet, women with a cloth over the hair (guessed)."
@@ -832,17 +832,17 @@
      "story": [
       {
        "picture": "tarain_story_1",
-       "text": "Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muizz ad-Din, asked for submission and was refused.",
-       "see": "Muizz ad-Din on his horse looks over the plain and holds a letter that says no.",
+       "text": "Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, asked for submission and was refused.",
+       "see": "Muhammad of Ghor on his horse looks over the plain and holds a letter that says no.",
        "who": [
-        "Muizz ad-Din of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
+        "Muhammad of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
        ],
        "far": "the fort of Tabarhind",
        "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
       },
       {
        "picture": "tarain_story_2",
-       "text": "You are <b>Prithviraj</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.",
+       "text": "You are <b>Prithviraj Chauhan</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.",
        "see": "Prithviraj Chauhan sits on his elephant and gazes over an empty plain where grass bends in the wind.",
        "who": [
         "Prithviraj Chauhan, about 25: strong, moustache, coat of mail over a cotton coat, turban with a jewel, bow and sword (guessed; no likeness is known)."
@@ -855,10 +855,10 @@
       {
        "picture": "tarain_truth_1",
        "text": "<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return.",
-       "see": "Govind Rai and Muizz ad-Din ride at each other, spear against lance, a moment before they meet.",
+       "see": "Govind Rai and Muhammad of Ghor ride at each other, spear against lance, a moment before they meet.",
        "who": [
         "Govind Rai of Delhi, about 45: big man, full moustache, coat of mail, throwing spear (named by the chronicler Minhaj; look guessed).",
-        "Muizz ad-Din of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
+        "Muhammad of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
        ],
        "far": "riders turning away on both sides",
        "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
@@ -869,14 +869,14 @@
        "see": "A young soldier holds the ruler of Ghor in the saddle from behind and leads the horse out of the fight.",
        "who": [
         "A young soldier of Ghor, about 20, long coat, fur cap (the deed is told by Minhaj, look guessed).",
-        "Muizz ad-Din of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314). Here: tired, one arm held close"
+        "Muhammad of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314). Here: tired, one arm held close"
        ],
        "far": "dust",
        "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
       },
       {
        "picture": "tarain_truth_3",
-       "text": "He turned to win back the fort of Tabarhind instead. A year later Muizz ad-Din came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.",
+       "text": "He turned to win back the fort of Tabarhind instead. A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.",
        "see": "Before the wall of Tabarhind Prithviraj Chauhan sits in the grass with his chin on his hand; it will take long.",
        "who": [
         "Prithviraj Chauhan, about 25: strong, moustache, coat of mail over a cotton coat, turban with a jewel, bow and sword (guessed; no likeness is known).",
@@ -894,10 +894,10 @@
      "story": [
       {
        "picture": "tarain2_story_1",
-       "text": "Last year you broke him on this field, and he was carried away wounded. Now Muizz ad-Din, whom many books call Muhammad of Ghor, is back.",
-       "see": "Muizz ad-Din stands in his stirrups at the edge of the same field and looks across the stream.",
+       "text": "Last year you broke him on this field, and he was carried away wounded. Now Muhammad of Ghor is back.",
+       "see": "Muhammad of Ghor stands in his stirrups at the edge of the same field and looks across the stream.",
        "who": [
-        "Muizz ad-Din of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
+        "Muhammad of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
        ],
        "far": "rows of tents",
        "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
@@ -937,7 +937,7 @@
      "truth": [
       {
        "picture": "tarain2_truth_1",
-       "text": "<b>What happened in 1192:</b> this battle was lost. Muizz ad-Din let fires burn in an empty camp and attacked before sunrise.",
+       "text": "<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise.",
        "see": "Two men feed fires in an empty camp, while behind them riders lead their horses away in silence.",
        "who": [
         "Riders of Ghor: long coats, boots, pointed helmets or fur caps, short curved bows (pictures of about 1314)."
@@ -947,7 +947,7 @@
       },
       {
        "picture": "tarain2_truth_2",
-       "text": "His mounted archers shot and gave way until Prithviraj’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed.",
+       "text": "His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed.",
        "see": "Prithviraj Chauhan on his elephant shades his eyes and sees fresh riders in mail come out of the dust.",
        "who": [
         "Prithviraj Chauhan, about 25: strong, moustache, coat of mail over a cotton coat, turban with a jewel, bow and sword (guessed; no likeness is known).",
@@ -969,7 +969,7 @@
       },
       {
        "picture": "tarain2_truth_4",
-       "text": "That he shot Muizz ad-Din with an arrow, blind and guided by a poet’s voice, is a legend; Muizz ad-Din lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed.",
+       "text": "That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed.",
        "see": "A poet with closed eyes sings at a village fire, and a boy pretends to draw a bow.",
        "who": [
         "A travelling poet, about 65 (guessed)",
@@ -1004,7 +1004,7 @@
      "story": [
       {
        "picture": "kalinga_story_1",
-       "text": "The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Ashoka</b>, in the eighth year of your reign, and you have come to take it.",
+       "text": "The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Samrat Ashoka</b>, in the eighth year of your reign, and you have come to take it.",
        "see": "Samrat Ashoka stands by a river at evening, one hand on his sword, and looks at the other bank; two of his soldiers wait behind him.",
        "who": [
         "Samrat Ashoka, about 40: strong, round face, moustache, no beard, turban with a knot in front, large earrings, long cloth round the hips, shawl (after the old relief with his name; age guessed).",
@@ -1037,7 +1037,7 @@
      "truth": [
       {
        "picture": "kalinga_truth_1",
-       "text": "<b>What happened about 261 BCE:</b> Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed.",
+       "text": "<b>What happened about 261 BCE:</b> Samrat Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed.",
        "see": "Samrat Ashoka stands on the field after the battle with his head bowed, and an old woman walks past him without looking.",
        "who": [
         "Samrat Ashoka, about 40: strong, round face, moustache, no beard, turban with a knot in front, large earrings, long cloth round the hips, shawl (after the old relief with his name; age guessed).",
@@ -1081,7 +1081,7 @@
      "story": [
       {
        "picture": "hydaspes_story_1",
-       "text": "Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>Porus</b>, king of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots.",
+       "text": "Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>King Porus</b> of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots.",
        "see": "King Porus sits on his war elephant on the river bank and looks down at a messenger who bows; he does not bow back.",
        "who": [
         "King Porus, about 45: very tall, strong, short beard, cloth wound round the head, armour on the chest, right shoulder bare (Arrian tells of his height, his armour and his bare shoulder; face guessed).",
@@ -1104,7 +1104,7 @@
      "truth": [
       {
        "picture": "hydaspes_truth_1",
-       "text": "<b>What happened in 326 BCE:</b> Porus lost the battle, but not his kingdom. His son was among the dead, his chariots bogged down in the wet clay.",
+       "text": "<b>What happened in 326 BCE:</b> King Porus lost the battle, but not his kingdom. His son was among the dead, his chariots bogged down in the wet clay.",
        "see": "A driver kneels in the mud and pushes with both arms at the wheel of a chariot; his king's son jumps down to help.",
        "who": [
         "His son, about 20: tall like his father, thin moustache, armour, on a chariot (Greek writers name the son; look guessed).",
@@ -1374,7 +1374,7 @@
      "story": [
       {
        "picture": "threekings_story_1",
-       "text": "You are <b>Samudragupta</b>. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati.",
+       "text": "You are <b>Samrat Samudragupta</b>. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati.",
        "see": "The old king embraces Samrat Samudragupta before everybody, and at the side a brother looks at the floor.",
        "who": [
         "His father, about 60: grey hair, high cap, shawl (coins of the house; face guessed).",
@@ -1756,7 +1756,7 @@
      "story": [
       {
        "picture": "narmada_story_1",
-       "text": "You are <b>Pulakeshin</b>, king of the Chalukyas and lord of the Deccan. North of you rules Harsha. Many kings have bowed to him, and now he comes for the south.",
+       "text": "You are <b>Pulakeshin II</b>, king of the Chalukyas and lord of the Deccan. North of you rules Harsha. Many kings have bowed to him, and now he comes for the south.",
        "see": "Harsha on his elephant receives the bow of one more king and already looks past him to the south.",
        "who": [
         "Harsha, about 28: slim, fine moustache, crown, long cloth, on an elephant (guessed).",
@@ -1779,9 +1779,9 @@
       {
        "picture": "narmada_story_3",
        "text": "Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.",
-       "see": "Pulakeshin listens to three scouts who point at three clouds of dust, and closes his eyes to think.",
+       "see": "Pulakeshin II listens to three scouts who point at three clouds of dust, and closes his eyes to think.",
        "who": [
-        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: about 30",
+        "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: about 30",
         "Three scouts, out of breath."
        ],
        "far": "the river Narmada",
@@ -1813,9 +1813,9 @@
       {
        "picture": "narmada_truth_3",
        "text": "Where on the river it happened nobody knows, and the year is disputed: some say the winter of 618, others about 612. The poem can also be read to say that Pulakeshin then tried to cross the hills himself, and could not. One reading of the pilgrim’s words even has Harsha win a second battle.",
-       "see": "Pulakeshin sits on his horse in the water up to its knees, and on the other bank the hills do not end.",
+       "see": "Pulakeshin II sits on his horse in the water up to its knees, and on the other bank the hills do not end.",
        "who": [
-        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: about 30"
+        "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: about 30"
        ],
        "far": "the Vindhya hills",
        "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
@@ -1839,10 +1839,10 @@
      "story": [
       {
        "picture": "uncle_story_1",
-       "text": "You are <b>Pulakeshin</b>. When your father died you were a child, and his brother Mangalesha took the throne. Only until you are grown, people said. Now you are grown, and he wants to give it to his own son.",
+       "text": "You are <b>Pulakeshin II</b>. When your father died you were a child, and his brother Mangalesha took the throne. Only until you are grown, people said. Now you are grown, and he wants to give it to his own son.",
        "see": "A boy looks on while his uncle sits down on the throne and a servant hands him the umbrella of the king.",
        "who": [
-        "Pulakeshin, about 8 (guessed)",
+        "Pulakeshin II, about 8 (guessed)",
         "Mangalesha, his uncle, about 50: broad, thick moustache, high cap, many jewels (guessed)."
        ],
        "far": "a pillared hall",
@@ -1851,9 +1851,9 @@
       {
        "picture": "uncle_story_2",
        "text": "So you left Vatapi with a few friends. Your uncle has the great army, and it carries your own flag.",
-       "see": "Pulakeshin rides out of the town by night with three friends, and stops before a soldier who carries his own flag.",
+       "see": "Pulakeshin II rides out of the town by night with three friends, and stops before a soldier who carries his own flag.",
        "who": [
-        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: 20 years old",
+        "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: 20 years old",
         "Soldiers of the Chalukyas: cloth round the hips, hair in a knot, spears, round shields (carvings of the time)."
        ],
        "far": "the two hills of Vatapi",
@@ -1862,9 +1862,9 @@
       {
        "picture": "uncle_story_3",
        "text": "But an army must eat, and his men take their grain from the villages. You have a store of grain and a few carts. The villages will follow the one who feeds them.",
-       "see": "Pulakeshin jumps from a cart and gives the first sack of grain to an old woman.",
+       "see": "Pulakeshin II jumps from a cart and gives the first sack of grain to an old woman.",
        "who": [
-        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: 20 years old",
+        "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: 20 years old",
         "People of the Deccan: short cloths, women with flowers in the hair (carvings of the time)."
        ],
        "far": "a second cart",
@@ -1874,7 +1874,7 @@
      "truth": [
       {
        "picture": "uncle_truth_1",
-       "text": "<b>What happened about 610:</b> Pulakeshin came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace.",
+       "text": "<b>What happened about 610:</b> Pulakeshin II came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace.",
        "see": "Ravikirti reads aloud, and at the end of the row one man covers his mouth with his hand.",
        "who": [
         "Ravikirti, the poet, about 45: thin, shawl, chisel and palm leaf (his name stands under the poem; look guessed).",
@@ -1897,9 +1897,9 @@
       {
        "picture": "uncle_truth_3",
        "text": "Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a “Ranavikrama”, and that was a title of Mangalesha, but some think another king was meant. When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima. He won one of them as a friend and beat the other. The grain and the villages in this game are ours.",
-       "see": "Pulakeshin holds out his hand over a river to one lord on a horse, while a second lord turns his horse for war.",
+       "see": "Pulakeshin II holds out his hand over a river to one lord on a horse, while a second lord turns his horse for war.",
        "who": [
-        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami).",
+        "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami).",
         "The lords Appayika and Govinda, about 40, turbans, spears (names from the poem; look guessed)."
        ],
        "far": "the river Bhima",
@@ -1914,10 +1914,10 @@
      "story": [
       {
        "picture": "vatapi_story_1",
-       "text": "You are <b>Pulakeshin</b>, and you have been king for more than thirty years. You once humbled the Pallavas before Kanchi. Then you marched there again, and three times they threw you back.",
-       "see": "Pulakeshin, grey now, lays aside the old sword and takes it up again.",
+       "text": "You are <b>Pulakeshin II</b>, and you have been king for more than thirty years. You once humbled the Pallavas before Kanchi. Then you marched there again, and three times they threw you back.",
+       "see": "Pulakeshin II, grey now, lays aside the old sword and takes it up again.",
        "who": [
-        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: past 50, grey moustache, scars"
+        "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: past 50, grey moustache, scars"
        ],
        "far": "a window to the lake",
        "like": "Carved pillars and couples in the caves of Badami, 6th century, Karnataka (from memory). For dress, hair and jewels; leave out the gods."
@@ -1935,7 +1935,7 @@
       {
        "picture": "vatapi_story_3",
        "text": "Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.",
-       "see": "A boy with a tiny lamp leads Pulakeshin's men down a gap in the rock by night.",
+       "see": "A boy with a tiny lamp leads Pulakeshin II's men down a gap in the rock by night.",
        "who": [
         "A boy of the town, about 11",
         "Soldiers of the Chalukyas: cloth round the hips, hair in a knot, spears, round shields (carvings of the time)."
@@ -1948,9 +1948,9 @@
       {
        "picture": "vatapi_truth_1",
        "text": "<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how.",
-       "see": "Pulakeshin walks out of the gate at evening with the last of his men, his back to us.",
+       "see": "Pulakeshin II walks out of the gate at evening with the last of his men, his back to us.",
        "who": [
-        "Pulakeshin, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: past 50, seen from behind",
+        "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: past 50, seen from behind",
         "Soldiers of the Chalukyas: cloth round the hips, hair in a knot, spears, round shields (carvings of the time)."
        ],
        "far": "a dust cloud on the plain",
@@ -1961,7 +1961,7 @@
        "text": "Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753.",
        "see": "Vikramaditya walks through the open gate of Vatapi and lays his hand on the doorpost of his father's house, while people come out of their doors.",
        "who": [
-        "Vikramaditya, Pulakeshin's son, about 30: like his father, sword and shield (guessed).",
+        "Vikramaditya, Pulakeshin II's son, about 30: like his father, sword and shield (guessed).",
         "People of the Deccan: short cloths, women with flowers in the hair (carvings of the time)."
        ],
        "far": "the two hills",
@@ -2449,7 +2449,7 @@
      "story": [
       {
        "picture": "kasahrada_story_1",
-       "text": "Your husband the king is dead, and the new king is your son <b>Mularaja</b>, a child. You are <b>Naiki Devi</b>, and you rule Gujarat for him.",
+       "text": "Your husband the king is dead, and the new king is your son <b>Mularaja</b>, a child. You are <b>Rani Naiki Devi</b>, and you rule Gujarat for him.",
        "see": "Rani Naiki Devi sits beside the throne of her small son and holds his hand under her cloth, so that nobody sees it.",
        "who": [
         "Rani Naiki Devi, about 30: upright, white cloth of a widow drawn over her hair, coat of mail over it, sword (guessed; no likeness is known).",
@@ -3426,7 +3426,7 @@
      "story": [
       {
        "picture": "khatoli_story_1",
-       "text": "You are <b>Maharana Sanga</b>, ruler of Mewar. You lost an eye long ago, in a quarrel with your own brothers over who should rule.",
+       "text": "You are <b>Maharana Sangram Singh</b>, called Sanga, ruler of Mewar. You lost an eye long ago, in a quarrel with your own brothers over who should rule.",
        "see": "Maharana Sanga sits straight in the saddle and turns his face with the one closed eye to us.",
        "who": [
         "Maharana Sanga, about 35: middle height, very strong, fair, large eyes, one eye closed for ever, both arms still whole, turban, padded coat over mail, sword (wounds and build after Sarda and Tod; dress guessed)."
@@ -3820,7 +3820,7 @@
       },
       {
        "picture": "khanwa_truth_4",
-       "text": "The Maharana vowed not to enter Chittor before he had beaten Babur. He died in 1528, reportedly poisoned by nobles who wanted no more war. His grandson was Pratap.",
+       "text": "The Maharana vowed not to enter Chittor before he had beaten Babur. He died in 1528, reportedly poisoned by nobles who wanted no more war. His grandson was Maharana Pratap.",
        "see": "Maharana Sanga sits on a string bed on a hill, a plain cloth round his head, and looks towards Chittor; behind him the nobles talk in low voices.",
        "who": [
         "Maharana Sanga, 37 to 45: very strong, one eye closed for ever, left sleeve empty and pinned up, one stiff leg, scars, white coat, turban, sword in the right hand (wounds and build after Sarda and Tod; dress guessed).",
@@ -4115,6 +4115,97 @@
    ]
   },
   {
+   "id": "akbar",
+   "legend": "Padshah Akbar",
+   "chapters": [
+    {
+     "id": "haldighati_amber",
+     "title": "Haldighati: Man Singh",
+     "from": "docs/writing/akbar.json",
+     "story": [
+      {
+       "picture": "haldighati_amber_story_1",
+       "text": "You are <b>Man Singh of Amber</b>, twenty-five years old, a Rajput and a general of the emperor Akbar. Three years ago you sat with Maharana Pratap and asked him to come to court. He refused.",
+       "see": "Man Singh and Maharana Pratap sit opposite each other over a meal, and neither has touched it.",
+       "who": [
+        "Man Singh of Amber, 25: heavy built, moustache, Mughal long coat over mail, flat turban, sabre (paintings of the Akbarnama; face guessed for this age). Here: 22, court coat",
+        "Maharana Pratap, 36: tall and strong, long moustache, coat of mail, helmet, long spear (the picture of about 1880 after an older one). Here: 33, white coat"
+       ],
+       "far": "the lake of Udaipur",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "haldighati_amber_story_2",
+       "text": "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him. There are Rajputs in both armies. Your men still have to wade through the Banas. Then he will come, and his first charge will be terrible.",
+       "see": "A Rajput of Man Singh's army lowers his hand from his eyes, for in the other line he has seen a cousin.",
+       "who": [
+        "Rajput riders: mail, tight turbans, round shields, spears (dress after pictures of the time)."
+       ],
+       "far": "the pass of Haldighati",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "haldighati_amber_story_3",
+       "text": "Do not break against it. Give ground, keep your reserve, and wait for the drums.",
+       "see": "Man Singh holds back his riders with an open hand and turns his ear to the rear.",
+       "who": [
+        "Man Singh of Amber, 25: heavy built, moustache, Mughal long coat over mail, flat turban, sabre (paintings of the Akbarnama; face guessed for this age).",
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "dust between two hills",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "haldighati_amber_truth_1",
+       "text": "<b>What happened on 18 June 1576:</b> the first charge of Mewar broke the front and both wings, and many men of the emperor ran. Madho Singh’s reserve held.",
+       "see": "Soldiers of the emperor run past Madho Singh, who sits still on his horse before his men.",
+       "who": [
+        "Madho Singh, about 22: slim, first moustache, coat of mail, spear (guessed).",
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "the charge of Mewar in dust",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "haldighati_amber_truth_2",
+       "text": "Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Akbar himself was near. Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place.",
+       "see": "Mihtar Khan rides beside the big drums, and the Jhala chief far ahead takes the royal umbrella into his own hand.",
+       "who": [
+        "Mihtar Khan, about 50: short grey beard, long coat, turban (guessed).",
+        "The Jhala chief, about 50: grey moustache, coat of mail, helmet (tradition; look guessed)."
+       ],
+       "far": "Maharana Pratap, led away by a friend",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "haldighati_amber_truth_3",
+       "text": "Man Singh had won the field, but he did not let his men pursue. Akbar was angry, and for a time Man Singh was not welcome at court. Some say that he spared the Maharana out of respect; nobody knows.",
+       "see": "Man Singh pushes down the lance of a young rider who wants to follow, and looks after the dust in the hills.",
+       "who": [
+        "Man Singh of Amber, 25: heavy built, moustache, Mughal long coat over mail, flat turban, sabre (paintings of the Akbarnama; face guessed for this age).",
+        "A young rider, about 19."
+       ],
+       "far": "the hills of Mewar",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "haldighati_amber_truth_4",
+       "text": "Badayuni, who fought on your side, counts about 500 dead, and gives the day as 21 June. He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other.",
+       "see": "Badayuni stands in the crowd of riders, his bow half drawn, and does not know which Rajput to aim at.",
+       "who": [
+        "Badayuni, 35, thin, short beard, plain coat (he fought there and wrote about it; look guessed).",
+        "Rajput riders: mail, tight turbans, round shields, spears (dress after pictures of the time)."
+       ],
+       "far": "dust",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "chandbibi",
    "legend": "Chand Bibi",
    "chapters": [
@@ -4136,10 +4227,10 @@
       },
       {
        "picture": "ahmednagar_story_2",
-       "text": "You are <b>Chand Bibi</b>. You were once regent of Bijapur, and now you hold this fort for a small boy, your brother’s grandson.",
-       "see": "Chand Bibi, without armour, lifts the small boy on to the throne and keeps her hand on his back.",
+       "text": "You are <b>Sultana Chand Bibi</b>. You were once regent of Bijapur, and now you hold this fort for a small boy, your brother’s grandson.",
+       "see": "Sultana Chand Bibi, without armour, lifts the small boy on to the throne and keeps her hand on his back.",
        "who": [
-        "Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed).",
+        "Sultana Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed).",
         "The boy king, about 2 or 3, small cap, held by a nurse (guessed)."
        ],
        "far": "a hall",
@@ -4148,9 +4239,9 @@
       {
        "picture": "ahmednagar_story_3",
        "text": "The enemy is digging under your wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.",
-       "see": "By night Chand Bibi holds a lamp over a pit, and a man lays his ear to the ground.",
+       "see": "By night Sultana Chand Bibi holds a lamp over a pit, and a man lays his ear to the ground.",
        "who": [
-        "Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed).",
+        "Sultana Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed).",
         "Men and women of the fort: short cloths, saris tucked up, hoes, baskets (guessed)."
        ],
        "far": "the foot of the wall",
@@ -4172,9 +4263,9 @@
       {
        "picture": "ahmednagar_truth_2",
        "text": "Ferishta, who lived in the Deccan then, writes that Chand Bibi stood there in armour, with a veil and a drawn sword. Another writer of the time says that she refused to let elephants be placed before her as a shield. That she fired coins when the shot ran out is tradition.",
-       "see": "Chand Bibi stands on the broken wall with a drawn sword; two elephants are led away because she has said no.",
+       "see": "Sultana Chand Bibi stands on the broken wall with a drawn sword; two elephants are led away because she has said no.",
        "who": [
-        "Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed).",
+        "Sultana Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed).",
         "Two elephant drivers."
        ],
        "far": "dust and flags",
@@ -4183,9 +4274,9 @@
       {
        "picture": "ahmednagar_truth_3",
        "text": "Both sides were hungry, and help was near. In the peace she gave up Berar and kept Ahmadnagar.",
-       "see": "At dawn Chand Bibi, tired, hands Prince Murad's envoy a paper, and both look at the bread on the table.",
+       "see": "At dawn Sultana Chand Bibi, tired, hands Prince Murad's envoy a paper, and both look at the bread on the table.",
        "who": [
-        "Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed).",
+        "Sultana Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed).",
         "An envoy of Prince Murad, about 50, fine coat."
        ],
        "far": "a tent before the fort",
@@ -4257,9 +4348,9 @@
       {
        "picture": "sonpet_truth_3",
        "text": "In July 1600 Chand Bibi wanted to give up the fort in return for the safety of its people. An officer called it treason, and she was killed. In August the Mughals took Ahmadnagar.",
-       "see": "Chand Bibi stands at a window with a letter in her hand; behind her in the doorway an officer has heard too much.",
+       "see": "Sultana Chand Bibi stands at a window with a letter in her hand; behind her in the doorway an officer has heard too much.",
        "who": [
-        "Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed). Here: without armour",
+        "Sultana Chand Bibi, about 45: long robe, coat of mail over it, white veil below the eyes, straight sword (veil, armour and sword told by Ferishta; the rest guessed). Here: without armour",
         "An officer, about 40, dark coat, half in shadow."
        ],
        "far": "people of the fort in the yard",
@@ -4280,8 +4371,8 @@
      "story": [
       {
        "picture": "shivaji_nr1_story_1",
-       "text": "You are <b>Shivaji Maharaj</b>, eighteen years old, and you hold hill forts that belonged to the Sultan of Bijapur. Now your father Shahaji is the Sultan’s prisoner, and the Sultan’s soldiers are climbing towards you at Purandar. You have few men. They are hill people, called Mavale, and they know how to walk on rock.",
-       "see": "Shivaji Maharaj kneels on a rock among his hill men and counts the soldiers who climb towards them.",
+       "text": "You are <b>Shivaji Maharaj</b>. You are about eighteen, and you hold forts that belong to the Sultan of Bijapur. Now your father sits in the Sultan’s prison, and an army climbs towards you at Purandar.",
+       "see": "Shivaji Maharaj reads a letter about his father and looks up, for a hill man points down at an army.",
        "who": [
         "Shivaji Maharaj, 18: slim, bright large eyes, first beard, simple cotton coat, small turban, straight sword (portraits of about 1680, made much younger).",
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
@@ -4291,18 +4382,18 @@
       },
       {
        "picture": "shivaji_nr1_story_2",
-       "text": "The path has three bends. Above each lies a heap of stones.",
-       "see": "A hill man sits beside a heap of stones, chin on his hand, like someone who waits for a guest.",
+       "text": "You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends, and above each lies a heap of stones.",
+       "see": "A farmer of the hills sits beside a heap of stones, chin on his hand, like someone who waits for a guest.",
        "who": [
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "small soldiers far below",
+       "far": "two more heaps above the bends",
        "like": "\"Poorundur Fort from the south\" and \"Poorundur Hill Fort\", painter Henry Francis Ainslie, 1849. Victoria and Albert Museum, London, IS.18-1963 and IS.17-1963 (catalogue). For the shape of the hill."
       },
       {
        "picture": "shivaji_nr1_story_3",
-       "text": "Do not go down to meet the enemy. Let him come up tired.",
-       "see": "Soldiers of Bijapur stop at the second bend, helmets off and out of breath.",
+       "text": "Do not go down to meet them. Let them come up tired.",
+       "see": "Soldiers of Bijapur stop at a bend of the path, helmets off and out of breath.",
        "who": [
         "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
        ],
@@ -4313,34 +4404,36 @@
      "truth": [
       {
        "picture": "shivaji_nr1_truth_1",
-       "text": "<b>What happened at Purandar:</b> the army of Bijapur could not take the fort. Two old Maratha accounts, a court poem and a family record, tell of the fight. In the record Shivaji Maharaj’s men first rode out and were driven back, and young Baji Jedhe saved their banner.",
-       "see": "Young Baji Jedhe rides back with the saved banner across his saddle.",
+       "text": "<b>What happened at Purandar in 1648:</b> while Chhatrapati Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. That much is recorded.",
+       "see": "Soldiers of Bijapur go down the hill again, and Shivaji Maharaj looks after them from the wall.",
        "who": [
-        "Baji Jedhe, about 20, small turban, torn sleeve (named in a family record; look guessed)."
+        "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur).",
+        "Shivaji Maharaj, 18: slim, bright large eyes, first beard, simple cotton coat, small turban, straight sword (portraits of about 1680, made much younger)."
        ],
-       "far": "riders behind him",
-       "like": "No old picture of this is known to us."
+       "far": "the plain",
+       "like": "\"Poorundur Fort from the south\" and \"Poorundur Hill Fort\", painter Henry Francis Ainslie, 1849. Victoria and Albert Museum, London, IS.18-1963 and IS.17-1963 (catalogue). For the shape of the hill."
       },
       {
        "picture": "shivaji_nr1_truth_2",
-       "text": "The heaps of stones are our invention. The Maharaj’s father was set free in 1649. By the same accounts the fort of Kondhana was given back for him.",
-       "see": "Shahaji steps out of a door into the sun and shades his eyes with his hand.",
+       "text": "How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How Shivaji Maharaj had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere.",
+       "see": "Three brothers quarrel over one bunch of keys, and Shivaji Maharaj stands in the open door and looks at the keys.",
        "who": [
-        "Shahaji, his father, about 50: broad, grey beard, fine coat of Bijapur, turban (guessed)."
+        "Three brothers who kept the fort, 25 to 45, coats and turbans (told in later chronicles; look guessed).",
+        "Shivaji Maharaj, 18: slim, bright large eyes, first beard, simple cotton coat, small turban, straight sword (portraits of about 1680, made much younger)."
        ],
-       "far": "a prison tower at Bijapur",
-       "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
+       "far": "a room in the fort",
+       "like": "No old picture of this is known to us."
       },
       {
        "picture": "shivaji_nr1_truth_3",
-       "text": "Whether he had been arrested because of his son is disputed: the court historian of Bijapur blames Shahaji’s own disobedience in the far south. For some years the Maharaj kept quiet.",
-       "see": "Shivaji Maharaj sits in the evening before a small house and listens to farmers.",
+       "text": "Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.",
+       "see": "Shahaji Raje sits by a small window in Bijapur, his hands on his knees, and a guard brings him bread.",
        "who": [
-        "Shivaji Maharaj, 18: slim, bright large eyes, first beard, simple cotton coat, small turban, straight sword (portraits of about 1680, made much younger). Here: about 20",
-        "People of the hills and towns: short cloths, women in long saris, turbans (guessed)."
+        "Shahaji Raje, his father, about 50: broad, grey beard, fine coat of Bijapur, turban (guessed).",
+        "A guard of Bijapur, about 30."
        ],
-       "far": "hill forts, one behind the other",
-       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
+       "far": "one bar of light",
+       "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
       }
      ]
     },
@@ -4351,40 +4444,63 @@
      "story": [
       {
        "picture": "shivaji_nr2_story_1",
-       "text": "<b>Afzal Khan</b>, one of the great generals of Bijapur, came to these hills to end your small kingdom. You agreed to meet him below the fort, and you wore hidden armour and steel claws. Now he is dead, and you are not.",
-       "see": "Shivaji Maharaj ties a coat over his mail, and a friend hands him his turban.",
+       "text": "You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad.",
+       "see": "Afzal Khan rides into the hills on a great horse and looks at the narrow sky between the trees.",
        "who": [
-        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
-        "A friend, about 30, hill man."
-       ],
-       "far": "a tent below the fort",
-       "like": "\"Shirt of Mail and Plate\", 17th century. Metropolitan Museum, New York, 2000.497 (catalogue). For armour only."
-      },
-      {
-       "picture": "shivaji_nr2_story_2",
-       "text": "Down in the valley his army is resting. It has heard nothing yet.",
-       "see": "Cooks and soldiers of Bijapur rest in the valley in the morning sun, and one plays a flute.",
-       "who": [
+        "Afzal Khan, about 50: very tall and heavy, full beard, fine long coat, turban, sabre (his height told by Maratha accounts; face guessed after paintings of Bijapur).",
         "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
        ],
        "far": "the fort of Pratapgad on its hill",
        "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
       },
       {
-       "picture": "shivaji_nr2_story_3",
-       "text": "Your men lie in the forest, so still that the birds sing over them. They wait for the gun of the fort. Choose your places, then give the sign.",
-       "see": "Hill men lie in the fern with their eyes on the fort, and a small bird sits on one man's shield.",
+       "picture": "shivaji_nr2_story_2",
+       "text": "Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet.",
+       "see": "Cooks and soldiers of Bijapur rest in the valley in the morning sun, and one plays a flute.",
        "who": [
+        "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
+       ],
+       "far": "the fort, quite still",
+       "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
+      },
+      {
+       "picture": "shivaji_nr2_story_3",
+       "text": "Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for one gun from the fort. Place them well, then give the sign.",
+       "see": "Kanhoji Jedhe lies in the fern beside young hill men and holds one of them back by the sleeve.",
+       "who": [
+        "Kanhoji Jedhe, about 60: white moustache, small turban, old round shield (guessed).",
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "forest",
+       "far": "the fort through the leaves",
        "like": "No old picture of this is known to us."
       }
      ],
      "truth": [
       {
        "picture": "shivaji_nr2_truth_1",
-       "text": "<b>What happened at Pratapgad:</b> Shivaji Maharaj won. The army of Bijapur was surprised in the forest valley, and about 3,000 of its men died, as was reported to English merchants soon afterwards. Some modern counts are higher. Guns, treasure and 65 elephants were taken.",
+       "text": "<b>What happened on 10 November 1659:</b> Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how.",
+       "see": "Shivaji Maharaj and Afzal Khan walk towards each other with open arms, still ten steps apart.",
+       "who": [
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger). Here: a white coat, the mail hidden under it",
+        "Afzal Khan, about 50: very tall and heavy, full beard, fine long coat, turban, sabre (his height told by Maratha accounts; face guessed after paintings of Bijapur)."
+       ],
+       "far": "an open tent below the fort",
+       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
+      },
+      {
+       "picture": "shivaji_nr2_truth_2",
+       "text": "The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral.",
+       "see": "Two writers sit back to back, each at his own lamp, and each shakes his head at the other's page.",
+       "who": [
+        "A Maratha writer, about 50, small turban",
+        "Khafi Khan, the Mughal historian, about 60, long coat, flat turban (look guessed)."
+       ],
+       "far": "two shadows",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "shivaji_nr2_truth_3",
+       "text": "Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken.",
        "see": "Hill men lead a long row of elephants out of the valley, and a boy rides on the first.",
        "who": [
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known).",
@@ -4394,25 +4510,34 @@
        "like": "No old picture of this is known to us."
       },
       {
-       "picture": "shivaji_nr2_truth_2",
-       "text": "The prisoners were given food and money and sent home. Who struck first at the meeting is still argued about. The Maratha accounts say Afzal Khan did.",
+       "picture": "shivaji_nr2_truth_4",
+       "text": "Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home.",
        "see": "Shivaji Maharaj has bread and coins given to prisoners, and one of them bows.",
        "who": [
         "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
         "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
        ],
-       "far": "a road home",
+       "far": "a small rider, Fazl Khan, far away between the trees",
        "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       },
       {
-       "picture": "shivaji_nr2_truth_3",
-       "text": "An English letter says he had been told to pretend friendship, and that the Maharaj may have learned of it. Marathas stood on both sides. One of them, Khandoji Khopde, led Afzal Khan’s son Fazl Khan to safety.",
-       "see": "Khandoji Khopde leads Fazl Khan through a dark stream by the bridle.",
+       "picture": "shivaji_nr2_truth_5",
+       "text": "Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there.",
+       "see": "An old keeper sweeps dry leaves from a plain grave below the fort.",
        "who": [
-        "Khandoji Khopde, about 45, hill chief, cloak (guessed)",
-        "Fazl Khan, about 25: thin beard, mail, bitter face (guessed)."
+        "A keeper of the grave, about 70, white coat and cap (guessed)."
        ],
-       "far": "night forest",
+       "far": "the fort of Pratapgad",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "shivaji_nr2_truth_6",
+       "text": "The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.",
+       "see": "An old servant stands in the empty hall of Javli beside the seat of his lord and holds a turban in his hands.",
+       "who": [
+        "An old servant of Chandrarao More, about 65 (guessed)."
+       ],
+       "far": "green valley through the door",
        "like": "No old picture of this is known to us."
       }
      ]
@@ -4424,28 +4549,29 @@
      "story": [
       {
        "picture": "shivaji_nr3_story_1",
-       "text": "Seven weeks ago you had a few hill forts. Now the south of Bijapur’s land lies open, and great Panhala itself is yours.",
-       "see": "Shivaji Maharaj stands on the high wall of Panhala and turns once all the way round.",
+       "text": "Seven weeks ago Afzal Khan stood at your door. Eighteen days later Panhala was yours, and the land of Bijapur lay open. But here comes a second army.",
+       "see": "Shivaji Maharaj stands on the high wall of Panhala, and a rider below points to dust in the east.",
        "who": [
-        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger)."
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
+        "Maratha riders: short coats, tight trousers, small turbans, long spears, light horses (guessed after later pictures)."
        ],
        "far": "open land to the horizon",
        "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       },
       {
        "picture": "shivaji_nr3_story_2",
-       "text": "But here is a second army, out in the open. Rustam Zaman commands it, and beside him rides Fazl Khan, whose father died at Pratapgad. You are Shivaji Maharaj, and today you have no forest and no wall.",
-       "see": "Rustam Zaman looks bored on his horse, and Fazl Khan beside him has his hand on his sword.",
+       "text": "Rustam Zaman leads it, and Fazl Khan rides with him; it was his father who died at Pratapgad. Today you have no forest and no wall. You have horses that are faster than theirs.",
+       "see": "Fazl Khan rides beside Rustam Zaman, his hand on his father's sword, and does not hear what he is told.",
        "who": [
-        "Rustam Zaman, about 45: calm, long coat, turban, sabre in its sheath (guessed).",
-        "Fazl Khan, about 25: thin beard, mail, bitter face (guessed)."
+        "Fazl Khan, about 25: thin beard, mail, bitter face (guessed).",
+        "Rustam Zaman, about 45: calm, long coat, turban, sabre in its sheath (guessed)."
        ],
-       "far": "a long line of soldiers",
+       "far": "a long line with elephants in the middle",
        "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
       },
       {
        "picture": "shivaji_nr3_story_3",
-       "text": "You have horses that are faster than theirs. Leave the centre alone. Take the wings, and the centre will look behind it.",
+       "text": "Leave the centre with its elephants alone. Ride round the wings and strike them from the side, and the centre will look behind it.",
        "see": "Shivaji Maharaj pushes his two hands apart to show his captains the wings.",
        "who": [
         "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
@@ -4458,18 +4584,18 @@
      "truth": [
       {
        "picture": "shivaji_nr3_truth_1",
-       "text": "<b>What happened near Kolhapur:</b> Shivaji Maharaj won, and his riders went deep into the land of Bijapur. English merchants on the coast wrote about the battle early in February 1660. By that letter Fazl Khan bore the brunt and lost many men, while Rustam Zaman made only a show of fighting and went away with small loss. He and the Maharaj were known to be friends in secret.",
-       "see": "Rustam Zaman turns his horse and lifts two fingers to his turban in a small greeting to the other side.",
+       "text": "<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on his, and say that he struck the wings and that the centre then left the field.",
+       "see": "Shivaji Maharaj rides at the head of his men along the side of an army that looks the other way.",
        "who": [
-        "Rustam Zaman, about 45: calm, long coat, turban, sabre in its sheath (guessed).",
-        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger)."
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
+        "Maratha riders: short coats, tight trousers, small turbans, long spears, light horses (guessed after later pictures)."
        ],
-       "far": "Fazl Khan's men in a fight, only dust",
-       "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
+       "far": "Rustam Zaman on his elephant, far off",
+       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       },
       {
        "picture": "shivaji_nr3_truth_2",
-       "text": "How the battle was fought we do not know; the attack on the wings is told in modern books without a good source. We have no count of the dead.",
+       "text": "We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it.",
        "see": "An old rider shows a clerk with a stick in the dust how the battle went, and the clerk doubts it.",
        "who": [
         "An old Maratha rider, about 65",
@@ -4480,7 +4606,7 @@
       },
       {
        "picture": "shivaji_nr3_truth_3",
-       "text": "The Sultan did not give in. In 1660 he sent Siddi Jauhar.",
+       "text": "Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.",
        "see": "Siddi Jauhar takes his orders from the Sultan and tucks the paper into his sash.",
        "who": [
         "Siddi Jauhar, about 45: tall, African descent, short beard, long coat, turban (African descent known; look guessed).",
@@ -4498,69 +4624,83 @@
      "story": [
       {
        "picture": "shivaji_nr4_story_1",
-       "text": "For months <b>Siddi Jauhar</b> has sat around Panhala, and he keeps good watch. He has bought grenades from the English at Rajapur, and some of their gunners have come too. Your captain Netaji Palkar strikes at his camp by night and cannot break the ring.",
-       "see": "Siddi Jauhar walks round his watch fires at night and wakes a sentry by the ear.",
+       "text": "For months the army of Bijapur has lain around Panhala, and <b>Siddi Jauhar</b>, who leads it, is not a man who sleeps. Netaji Palkar has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear.",
+       "see": "Netaji Palkar and his wet riders turn back before a ring of watch fires, and Siddi Jauhar stands awake among his men.",
        "who": [
+        "Netaji Palkar, about 40: rider's coat, black moustache, spear (guessed).",
         "Siddi Jauhar, about 45: tall, African descent, short beard, long coat, turban (African descent known; look guessed).",
         "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
        ],
-       "far": "the fort of Panhala",
+       "far": "the fort of Panhala in the rain",
        "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
       },
       {
        "picture": "shivaji_nr4_story_2",
-       "text": "Tonight it rains so hard that a sentry cannot see his own spear. Two palanquins stand ready at the gate.",
-       "see": "Rain falls so hard that a sentry holds his hand before his eyes and cannot see it.",
+       "text": "Two palanquins stand ready at two gates. One will carry <b>Shivaji Maharaj</b>. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever palanquin they find first, they will take for the king’s.",
+       "see": "Shiva Kashid sits down in the first palanquin and sets the king's turban straight, and Shivaji Maharaj lays a hand on his arm.",
        "who": [
-        "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
+        "Shiva Kashid, barber, about 30: same height, same beard, the king's coat and turban (tradition; look guessed).",
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger)."
        ],
-       "far": "nothing but rain",
-       "like": "No old picture of this is known to us."
+       "far": "bearers and a gate in the rain",
+       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       },
       {
        "picture": "shivaji_nr4_story_3",
-       "text": "One will carry you, Shivaji Maharaj. In the other sits Shiva Kashid, a barber who looks like you. Reach the road to Vishalgad before morning.",
-       "see": "Two palanquins stand in the gate; Shivaji Maharaj lays both hands on the shoulders of Shiva Kashid, who wears his turban.",
+       "text": "Bajiprabhu Deshpande walks beside you. Reach the road to Vishalgad before morning.",
+       "see": "Bajiprabhu Deshpande walks beside a palanquin through the mud and pushes a wet branch out of its way.",
        "who": [
-        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
-        "Shiva Kashid, barber, about 30: same height, same beard, the king's coat and turban (tradition; look guessed)."
+        "Bajiprabhu Deshpande, about 45: strong, thick moustache, small turban, two swords (tradition; look guessed).",
+        "Bearers, bare legs, wet cloths."
        ],
-       "far": "bearers in the rain",
-       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
+       "far": "the dark road",
+       "like": "No old picture of this is known to us."
       }
      ],
      "truth": [
       {
        "picture": "shivaji_nr4_truth_1",
-       "text": "<b>What happened at Panhala:</b> Shivaji Maharaj got out by night, and Bijapur had the fort back that same summer or autumn. Tradition gives the night as 13 July. The historian Jadunath Sarkar puts it about 25 August, and has the Maharaj take his family and some thousands of soldiers along.",
-       "see": "Bearers run with a palanquin through mud and rain, and hill men run beside them.",
+       "text": "<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Chhatrapati Shivaji Maharaj in at Panhala since March. The Maharaj got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September.",
+       "see": "Shivaji Maharaj comes up the path to Vishalgad in the grey light, muddy to the knees, and a guard opens the gate.",
        "who": [
-        "Eight bearers, bare legs, wet cloths",
-        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
+        "A guard of the fort, about 30."
        ],
-       "far": "the dark fort",
-       "like": "No old picture of this is known to us."
+       "far": "the walls of Vishalgad",
+       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       },
       {
        "picture": "shivaji_nr4_truth_2",
-       "text": "Before that the Maharaj had met Siddi Jauhar and made him believe in a friendship. At Bijapur Jauhar was suspected of treason for it.",
-       "see": "Siddi Jauhar stands alone before the Sultan's officers, his chin raised.",
+       "text": "Soon afterwards, in August or September, Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others.",
+       "see": "An old officer walks out of the gate of Panhala with his men and hands the keys to an officer of Bijapur.",
        "who": [
-        "Siddi Jauhar, about 45: tall, African descent, short beard, long coat, turban (African descent known; look guessed).",
-        "Officers of Bijapur, 40 to 60."
+        "An old Maratha officer, about 60 (guessed)",
+        "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
        ],
-       "far": "a hall",
+       "far": "open gates",
        "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
       },
       {
        "picture": "shivaji_nr4_truth_3",
-       "text": "According to tradition Shiva Kashid let himself be caught in the Maharaj’s place and was killed. The older chronicles and histories we read do not name him. His statue stands at Panhala.",
+       "text": "That Shiva Kashid let himself be caught in the Maharaj’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him.",
        "see": "Shiva Kashid sits upright in the captured palanquin and looks at the soldiers without fear.",
        "who": [
         "Shiva Kashid, barber, about 30: same height, same beard, the king's coat and turban (tradition; look guessed).",
         "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
        ],
        "far": "torches",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "shivaji_nr4_truth_4",
+       "text": "One modern account tells it quite differently: the Maharaj and Siddi Jauhar had secretly come to terms, and the siege was partly for show. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with the Maharaj.",
+       "see": "Siddi Hilal beside Shivaji Maharaj and Siddi Jauhar outside the wall look at each other over the ditch.",
+       "who": [
+        "Siddi Hilal, about 45: African descent, short beard, Maratha turban, sword (descent known; look guessed).",
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
+        "Siddi Jauhar, about 45: tall, African descent, short beard, long coat, turban (African descent known; look guessed)."
+       ],
+       "far": "watch fires",
        "like": "No old picture of this is known to us."
       }
      ]
@@ -4572,19 +4712,19 @@
      "story": [
       {
        "picture": "shivaji_nr5_story_1",
-       "text": "You are <b>Bajiprabhu Deshpande</b>. Shivaji Maharaj has been on the road all night, and the horsemen of Bijapur are close behind.",
+       "text": "You are <b>Bajiprabhu Deshpande</b>. Shivaji Maharaj has been on the road all night, and the men of Bijapur are close behind. Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it.",
        "see": "Bajiprabhu Deshpande lays his ear on the ground, and behind him tired bearers lift the palanquin again.",
        "who": [
         "Bajiprabhu Deshpande, about 45: strong, thick moustache, small turban, two swords (tradition; look guessed).",
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "first light in a gorge",
+       "far": "first light between two walls of rock",
        "like": "No old picture of this is known to us."
       },
       {
        "picture": "shivaji_nr5_story_2",
-       "text": "Here the way climbs through a gorge so narrow that a few men can close it. The Maharaj must go on to Vishalgad, and you must stay.",
-       "see": "Bajiprabhu Deshpande points up the road, and Shivaji Maharaj, already on his way, looks back at him.",
+       "text": "Shivaji Maharaj did not want to leave you. You told him to go. When he is safe in the fort, its guns will fire.",
+       "see": "Bajiprabhu Deshpande points up the road with his sword, and Shivaji Maharaj goes slowly and looks back at him.",
        "who": [
         "Bajiprabhu Deshpande, about 45: strong, thick moustache, small turban, two swords (tradition; look guessed).",
         "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger)."
@@ -4594,31 +4734,20 @@
       },
       {
        "picture": "shivaji_nr5_story_3",
-       "text": "When he is safe, the guns of the fort will fire. Until then nobody passes. There will be more of them than you can count. You need not count them.",
+       "text": "Until then nobody passes. There will be more of them than you can count. You need not count them.",
        "see": "Bajiprabhu Deshpande stands with a sword in each hand in a gap as wide as three men.",
        "who": [
         "Bajiprabhu Deshpande, about 45: strong, thick moustache, small turban, two swords (tradition; look guessed).",
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "riders at the lower end of the gorge",
+       "far": "riders at the lower end of the pass",
        "like": "No old picture of this is known to us."
       }
      ],
      "truth": [
       {
        "picture": "shivaji_nr5_truth_1",
-       "text": "<b>What happened in the pass:</b> Bajiprabhu Deshpande and many of his men died there, and Shivaji Maharaj reached Vishalgad. The historian Jadunath Sarkar tells of three attacks, all beaten off, and of 700 dead with their leader. The usual story has 300 men, Sarkar 5,000.",
-       "see": "Hill men stand shoulder to shoulder between two walls of rock.",
-       "who": [
-        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known).",
-        "Bajiprabhu Deshpande, about 45: strong, thick moustache, small turban, two swords (tradition; look guessed)."
-       ],
-       "far": "soldiers who run back",
-       "like": "No old picture of this is known to us."
-      },
-      {
-       "picture": "shivaji_nr5_truth_2",
-       "text": "By the Maratha accounts Bajiprabhu lived until he heard the guns. The Persian histories say nothing of the fight.",
+       "text": "<b>What happened in the pass:</b> Bajiprabhu Deshpande held it, Chhatrapati Shivaji Maharaj reached Vishalgad, and Bajiprabhu was killed. That much is on record. The rest is part record, part song.",
        "see": "Bajiprabhu Deshpande lifts his head and listens; far away smoke rises from the guns of a fort.",
        "who": [
         "Bajiprabhu Deshpande, about 45: strong, thick moustache, small turban, two swords (tradition; look guessed)."
@@ -4627,23 +4756,35 @@
        "like": "No old picture of this is known to us."
       },
       {
+       "picture": "shivaji_nr5_truth_2",
+       "text": "That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on Shivaji Maharaj’s side. The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers.",
+       "see": "Siddi Masud and Fazl Khan stand before the narrow pass and see hill men, shoulder to shoulder, for the third time.",
+       "who": [
+        "Siddi Masud, about 40: African descent, mail, turban (descent known; look guessed).",
+        "Fazl Khan, about 25: thin beard, mail, bitter face (guessed).",
+        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
+       ],
+       "far": "two walls of rock",
+       "like": "No old picture of this is known to us."
+      },
+      {
        "picture": "shivaji_nr5_truth_3",
-       "text": "The day is usually given as 13 July 1660, but other dates are defended. Bijapur soon had Panhala again.",
-       "see": "Officers of Bijapur walk through empty Panhala with their hands behind their backs.",
+       "text": "In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone.",
+       "see": "Officers of Bijapur look into an empty palanquin on the free road.",
        "who": [
         "Soldiers of Bijapur: long coats, turbans, mail, sabres (paintings of Bijapur)."
        ],
-       "far": "open gates",
+       "far": "Vishalgad, far above them",
        "like": "\"Sultan Ali Adil Shah II Slays a Tiger\", the \"Bombay Painter\", about 1660. Metropolitan Museum, New York, 2022.199 (catalogue). For dress, bows and horses of Bijapur in these very years."
       },
       {
        "picture": "shivaji_nr5_truth_4",
-       "text": "What it wanted was the king, and he was gone. The pass, once called Ghod Khind, was renamed Pavan Khind, the holy pass.",
-       "see": "A mother and her son lay flowers on a stone in the gorge.",
+       "text": "Bajiprabhu was about forty-five. He had once served another lord of these valleys, and came to Shivaji Maharaj when the Maharaj took that lord’s fort. Tradition says that he gave the pass its new name, Pavan Khind, the holy pass.",
+       "see": "A mother and her son lay flowers on a stone in the pass.",
        "who": [
         "A woman of our time, about 40, and a boy of 9."
        ],
-       "far": "the narrow pass",
+       "far": "the narrow way between the rocks",
        "like": "No old picture of this is known to us."
       }
      ]
@@ -4655,18 +4796,19 @@
      "story": [
       {
        "picture": "shivaji_nr6_story_1",
-       "text": "While your king is shut in at Panhala, a second enemy has come from the north. <b>Shaista Khan</b>, the emperor’s uncle, holds Pune, and now he wants Chakan: a small fort on open ground, with a deep ditch, four corner towers and you.",
-       "see": "Shaista Khan lets his finger circle over a map and sets it on a small square.",
+       "text": "While Shivaji Maharaj is shut in at Panhala, a second enemy has come from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, holds Pune with a great army.",
+       "see": "Shaista Khan sits in Pune before a map, and an officer points to the north road.",
        "who": [
-        "Shaista Khan, about 60: grey beard, long fine coat, flat turban (portraits of the time exist)."
+        "Shaista Khan, about 60: grey beard, long fine coat, flat turban (portraits of the time exist).",
+        "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
        ],
-       "far": "a tent and rain",
+       "far": "a great camp in the rain",
        "like": "Portrait of Shaista Khan, Mughal, 17th century (from memory; look for it first)."
       },
       {
        "picture": "shivaji_nr6_story_2",
-       "text": "You are Firangoji Narsala, an old officer of Shivaji Maharaj’s father. You have a few hundred men.",
-       "see": "Firangoji Narsala walks along his wall and pats a cannon like an old dog.",
+       "text": "On his road lies Chakan: a small fort on flat ground, with a ditch, a wall and you. You are <b>Firangoji Narsala</b>. You have a few hundred men.",
+       "see": "Firangoji Narsala walks along his low wall and pats a cannon like an old dog.",
        "who": [
         "Firangoji Narsala, about 65: white moustache, turban, padded coat, old sword (guessed).",
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
@@ -4676,37 +4818,59 @@
       },
       {
        "picture": "shivaji_nr6_story_3",
-       "text": "He has thousands, and heavy guns. It is the rainy season, and his trenches fill with water. Nobody can come to help you. Make every day cost him something.",
-       "see": "Mughal diggers stand to the hips in water in their trench and bail it out with helmets.",
+       "text": "But it is the rainy season, and wet powder does not burn. Nobody expects you to win. Hold out for as many days as you can.",
+       "see": "A Mughal gunner turns his powder bag over, and water runs out.",
        "who": [
         "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
        ],
-       "far": "a small fort with four towers",
+       "far": "a small fort in the rain",
        "like": "Akbarnama, siege pictures by Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:66-1896 and IS.2:74-1896 (catalogue). For mines, guns and trenches."
       }
      ],
      "truth": [
       {
        "picture": "shivaji_nr6_truth_1",
-       "text": "<b>What happened at Chakan:</b> the fort held for nearly two months. On 14 August 1660 a mine blew up the corner tower, but behind it stood a new bank of earth, and the attackers were stopped for the night. Next day they took the main fort and killed many of the garrison; the rest gave up soon after.",
-       "see": "By lamplight men and women heap earth behind a broken tower.",
+       "text": "<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army from 23 June to 14 August. Then a mine tore a gap in the wall.",
+       "see": "A tower stands crooked, with a great gap beside it, and Firangoji Narsala is the first to step into the gap.",
        "who": [
         "Firangoji Narsala, about 65: white moustache, turban, padded coat, old sword (guessed).",
-        "People of the hills and towns: short cloths, women in long saris, turbans (guessed)."
+        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "torches of the attackers",
+       "far": "a cloud of dust",
        "like": "Akbarnama, siege pictures by Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:66-1896 and IS.2:74-1896 (catalogue). For mines, guns and trenches."
       },
       {
        "picture": "shivaji_nr6_truth_2",
-       "text": "The Mughal court history counted 268 dead and 600 wounded on its own side. Shaista Khan admired Firangoji and offered him well paid service. He refused, and was let go with his men. Shaista Khan returned to Pune and lived in the house where Shivaji Maharaj had grown up.",
+       "text": "The fight in the gap lasted two days, and Firangoji gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286.",
+       "see": "Shaista Khan listens while an officer reads long lists of names, and he has let his fan sink.",
+       "who": [
+        "Shaista Khan, about 60: grey beard, long fine coat, flat turban (portraits of the time exist).",
+        "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
+       ],
+       "far": "litters covered with cloth",
+       "like": "Portrait of Shaista Khan, Mughal, 17th century (from memory; look for it first)."
+      },
+      {
+       "picture": "shivaji_nr6_truth_3",
+       "text": "How the garrison fared is told differently: most of them are said to have been killed in the storm. Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined.",
        "see": "Shaista Khan holds out a robe of honour; Firangoji Narsala folds his hands and shakes his head.",
        "who": [
         "Firangoji Narsala, about 65: white moustache, turban, padded coat, old sword (guessed).",
         "Shaista Khan, about 60: grey beard, long fine coat, flat turban (portraits of the time exist)."
        ],
-       "far": "the last men of the garrison, free to go",
+       "far": "the few last men of the garrison",
        "like": "Portrait of Shaista Khan, Mughal, 17th century (from memory; look for it first)."
+      },
+      {
+       "picture": "shivaji_nr6_truth_4",
+       "text": "Digging against the mine and the second wall are ours, taken from other sieges of those centuries. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up.",
+       "see": "Bhao Singh Hada looks up at the red house in Pune as Shaista Khan's servants carry carpets in.",
+       "who": [
+        "Bhao Singh Hada, about 35: Rajput prince, moustache, long coat, small flat turban (guessed; dress of the time).",
+        "Servants with carpets."
+       ],
+       "far": "a balcony where a child once played",
+       "like": "No old picture of this is known to us."
       }
      ]
     },
@@ -4717,70 +4881,81 @@
      "story": [
       {
        "picture": "shivaji_nr7_story_1",
-       "text": "<b>Kartalab Khan</b> wants to surprise you near the coast. So he has taken the short road down from the hills, a steep path through thick forest.",
-       "see": "Kartalab Khan rides first into a path that gets narrower with every step.",
+       "text": "Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it. You have seen it. <b>Kartalab Khan</b> leads it.",
+       "see": "From a high rock Shivaji Maharaj looks down on a small path on which a whole army walks behind Kartalab Khan.",
        "who": [
-        "Kartalab Khan, about 45: long coat, mail, flat turban (guessed).",
-        "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
+        "Kartalab Khan, about 45: long coat, mail, flat turban (guessed)."
        ],
-       "far": "thick forest",
-       "like": "No old picture of this is known to us."
+       "far": "the forest and the sea behind it",
+       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       },
       {
        "picture": "shivaji_nr7_story_2",
-       "text": "He has many thousands with him, with carts and treasure. You have perhaps a thousand, and you were here first. With him rides Rai Bagan, a noblewoman who leads her own soldiers for the emperor. She has begun to see where this road goes.",
-       "see": "Rai Bagan stops her horse and looks up at the trees, where no bird sings.",
+       "text": "With him rides <b>Rai Bagan</b>, the Royal Tigress, a widow who commands her family’s troops and who has warned him about these woods. They are many times more than you. But the gorge is narrow, the stream is dry, and there is only one pool.",
+       "see": "Rai Bagan stops her horse at the only pool and looks up at the trees, where no bird sings.",
        "who": [
         "Rai Bagan, a noblewoman of about 50: upright, cloth over her hair, coat of mail, sword, on a horse (guessed).",
-        "Her soldiers, Mughal coats and turbans."
+        "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
        ],
-       "far": "carts in a long row",
+       "far": "a dry stream bed",
        "like": "No old picture of this is known to us."
       },
       {
        "picture": "shivaji_nr7_story_3",
-       "text": "You are Shivaji Maharaj. Close both ends of the path. Then wait until Kartalab Khan listens to her.",
-       "see": "Shivaji Maharaj sits still on his horse on a rock above the path, and two men pull a tree trunk across it.",
+       "text": "You are <b>Shivaji Maharaj</b>. You need not kill this army. You only have to make it understand where it is.",
+       "see": "Shivaji Maharaj holds back the arm of a man who already has a stone in his hand.",
        "who": [
         "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "the end of the path",
+       "far": "the crowded gorge",
        "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       }
      ],
      "truth": [
       {
        "picture": "shivaji_nr7_truth_1",
-       "text": "<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On Rai Bagan’s advice, it is told, he asked for terms, and Shivaji Maharaj let the army go and kept its goods.",
+       "text": "<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On the advice of Rai Bagan, it is told, he asked for terms, and Chhatrapati Shivaji Maharaj let the army go and kept its goods. Most accounts name 2 or 3 February 1661, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later.",
        "see": "Rai Bagan speaks to Kartalab Khan, and he takes off his helmet.",
        "who": [
         "Rai Bagan, a noblewoman of about 50: upright, cloth over her hair, coat of mail, sword, on a horse (guessed).",
         "Kartalab Khan, about 45: long coat, mail, flat turban (guessed)."
        ],
-       "far": "soldiers who drink from their hands",
+       "far": "soldiers who sit down in the dust",
        "like": "No old picture of this is known to us."
       },
       {
        "picture": "shivaji_nr7_truth_2",
-       "text": "Most accounts name 2 or 3 February 1661. The numbers, about 20,000 against a thousand or fewer, come from the winning side or later writers. The historian Jadunath Sarkar’s great book does not mention the battle, and one old chronicle sets the fight with Rai Bagan ten years later.",
-       "see": "A long army walks away without its carts, and hill men open the first bag and find only spoons.",
+       "text": "The story rests above all on a poem written at Shivaji Maharaj’s own court. The numbers differ widely: about 20,000 against a thousand or fewer is what the winning side and later writers say. The historian Jadunath Sarkar’s great book does not mention the battle.",
+       "see": "A court poet speaks his verses before Shivaji Maharaj, and an old soldier at the door counts on his fingers and smiles.",
        "who": [
-        "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time).",
+        "A court poet, about 50, shawl, palm leaves (guessed)",
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "the sea, far off",
-       "like": "No old picture of this is known to us."
+       "far": "a hall in a hill fort",
+       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       },
       {
        "picture": "shivaji_nr7_truth_3",
-       "text": "Her title means royal tigress. Aurangzeb is said to have given it to her when she led her dead son’s troops.",
-       "see": "Rai Bagan ties on her dead son's sword before his soldiers.",
+       "text": "How many died, nobody knows. Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her.",
+       "see": "Rai Bagan bows before the emperor's seat, and a herald lifts his hand to call out her new title.",
        "who": [
         "Rai Bagan, a noblewoman of about 50: upright, cloth over her hair, coat of mail, sword, on a horse (guessed). Here: about 40, younger",
-        "Her son's soldiers, heads lowered."
+        "A herald, about 50, long coat."
        ],
-       "far": "a gate",
+       "far": "a pillared hall",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "shivaji_nr7_truth_4",
+       "text": "That she and Kartalab Khan spoke of a lion’s forest is in the poem. The barrier, the one pool and the drums are ours.",
+       "see": "Drummers sit hidden behind rocks on both sides of the gorge and beat with all their strength.",
+       "who": [
+        "Drummers of the hills, 16 to 60, small turbans."
+       ],
+       "far": "the pool below",
        "like": "No old picture of this is known to us."
       }
      ]
@@ -4792,41 +4967,63 @@
      "story": [
       {
        "picture": "shivaji_nr8_story_1",
-       "text": "For almost three years Shaista Khan has lived in the house of your childhood in Pune, with a great army around it. You are Shivaji Maharaj, and you know every door there.",
-       "see": "Shivaji Maharaj lays his palm on a wall and smiles, for he knows this stone.",
+       "text": "You know every lane of this town. An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother Jijabai.",
+       "see": "Shivaji Maharaj as a boy and his mother Jijabai stand before a new red house, and he runs his hand along the fresh wall.",
        "who": [
-        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger)."
+        "Shivaji Maharaj as a boy of about 8, small turban (guessed)",
+        "Jijabai, about 40, sari, cloth over her hair (guessed)."
        ],
-       "far": "the red house of his childhood in Pune",
-       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
+       "far": "houses still in ruins",
+       "like": "No old picture of this is known to us."
       },
       {
        "picture": "shivaji_nr8_story_2",
-       "text": "It is the month of Ramadan, and after the evening meal most of the household sleeps. Four hundred of your men have slipped into the camp. Take a few of them to the kitchen wall.",
-       "see": "Four hundred men come into the camp as a wedding party with drums, and a sentry yawns and waves them in.",
+       "text": "Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town. Nobody can beat that army in the field. But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums.",
+       "see": "A wedding party with drums and lamps goes through a street at night, and a sentry smiles and steps aside.",
        "who": [
-        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known). Here: dressed as guests of a wedding",
+        "Wedding guests, drummers, a bridegroom under a cloth",
         "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
        ],
-       "far": "many tents",
+       "far": "the red house, one window lit",
        "like": "No old picture of this is known to us."
       },
       {
        "picture": "shivaji_nr8_story_3",
-       "text": "Look out for the lamps. Touch nobody who carries no weapon. Find the Khan, and be gone before the camp wakes.",
-       "see": "Shivaji Maharaj lifts a finger to his lips before two frightened cooks and walks on.",
+       "text": "You are <b>Shivaji Maharaj</b>, and you walk among them. Two more bands have come in, some as labourers, some in the dress of the Khan’s own soldiers. You want the Khan, not his household.",
+       "see": "Shivaji Maharaj, dressed as a wedding guest, turns his face for a moment from the lamps to the house of his childhood.",
        "who": [
-        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
-        "Two kitchen men, about 20 and 50."
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger). Here: a guest's shawl over his coat"
        ],
-       "far": "a hole in a kitchen wall",
-       "like": "No old picture of this is known to us."
+       "far": "men with baskets, and men in the coats of the Khan",
+       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       }
      ],
      "truth": [
       {
        "picture": "shivaji_nr8_truth_1",
-       "text": "<b>What happened in Pune:</b> Shivaji Maharaj reached the bedroom. Shaista Khan escaped in the dark with a wounded hand; some say he lost a thumb, others three fingers.",
+       "text": "<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Chhatrapati Shivaji Maharaj’s childhood. In the night of 5 April 1663 Shivaji Maharaj went in with about 400 men; some books give other numbers.",
+       "see": "Shaista Khan lies on cushions in the red house and has a fly driven away with a fan.",
+       "who": [
+        "Shaista Khan, about 60: grey beard, long fine coat, flat turban (portraits of the time exist).",
+        "A servant with a fan, about 16."
+       ],
+       "far": "a carved wooden pillar",
+       "like": "Portrait of Shaista Khan, Mughal, 17th century (from memory; look for it first)."
+      },
+      {
+       "picture": "shivaji_nr8_truth_2",
+       "text": "A wedding party had leave to pass, and part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army.",
+       "see": "A Maratha soldier in the Khan's coat walks past a sentry, and one of the labourers behind him hides a grin.",
+       "who": [
+        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known). Here: two in Mughal coats, two as labourers with ropes",
+        "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
+       ],
+       "far": "a gate in the town",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "shivaji_nr8_truth_3",
+       "text": "After midnight they broke into the house. Shaista Khan escaped through a window and lost three fingers; some say four.",
        "see": "Shaista Khan climbs out of a window and pulls his hand, wrapped in his sleeve, against his chest.",
        "who": [
         "Shaista Khan, about 60: grey beard, long fine coat, flat turban (portraits of the time exist). Here: without turban, night clothes"
@@ -4835,8 +5032,8 @@
        "like": "Portrait of Shaista Khan, Mughal, 17th century (from memory; look for it first)."
       },
       {
-       "picture": "shivaji_nr8_truth_2",
-       "text": "His son Abul Fath ran to help him and was killed. So were about forty of his people and six women of the household; more women were wounded. Our battle leaves them out. The real night did not.",
+       "picture": "shivaji_nr8_truth_4",
+       "text": "It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened.",
        "see": "A lamp lies on the floor of a silent corridor, and an old servant kneels beside it and covers his face.",
        "who": [
         "An old servant of the house, about 70."
@@ -4845,8 +5042,8 @@
        "like": "No old picture of this is known to us."
       },
       {
-       "picture": "shivaji_nr8_truth_3",
-       "text": "By English report the Marathas lost six men. The emperor was angry and sent his uncle to Bengal.",
+       "picture": "shivaji_nr8_truth_5",
+       "text": "The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.",
        "see": "Aurangzeb, without a word, points to the east, and Shaista Khan bows, his hand wrapped in a cloth.",
        "who": [
         "Aurangzeb, 44, thin, short dark beard, plain white coat, small turban (portraits of his time).",
@@ -4854,16 +5051,6 @@
        ],
        "far": "a hall of pillars",
        "like": "Portraits of Aurangzeb as an old and as a middle aged man, about 1660 to 1700, in several collections (from memory)."
-      },
-      {
-       "picture": "shivaji_nr8_truth_4",
-       "text": "In January 1664 the Maharaj plundered the rich port of Surat, and its people suffered badly. Then the emperor sent Mirza Raja Jai Singh.",
-       "see": "Merchants of Surat stand in their street before open doors and count what is left.",
-       "who": [
-        "Merchants of Surat, 30 to 60, long coats, and a woman with a child."
-       ],
-       "far": "the port, no fire near",
-       "like": "No old picture of this is known to us."
       }
      ]
     },
@@ -4874,64 +5061,73 @@
      "story": [
       {
        "picture": "shivaji_nr9_story_1",
-       "text": "This is the hill where a few stones were once enough. Now <b>Mirza Raja Jai Singh</b> of Amber has come, a Rajput prince and the most careful general of the empire. Beside him is Dilir Khan with his Afghans and heavy guns.",
-       "see": "Mirza Raja Jai Singh goes over a list of guns with one finger, slowly, and Dilir Khan waits impatiently.",
+       "text": "This is the hill where it began. Then a few heaps of stones were enough.",
+       "see": "An old soldier shows a boy a heap of stones overgrown with grass, and tells him of the first fight here.",
+       "who": [
+        "An old hill man, about 60, and a boy of 10."
+       ],
+       "far": "the walls of Purandar",
+       "like": "\"Poorundur Fort from the south\" and \"Poorundur Hill Fort\", painter Henry Francis Ainslie, 1849. Victoria and Albert Museum, London, IS.18-1963 and IS.17-1963 (catalogue). For the shape of the hill."
+      },
+      {
+       "picture": "shivaji_nr9_story_2",
+       "text": "Now <b>Mirza Raja Jai Singh</b> of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience. With him are the Afghan <b>Diler Khan</b> and heavy guns.",
+       "see": "Mirza Raja Jai Singh watches quietly as oxen draw a heavy gun, and Diler Khan beside him cannot wait.",
        "who": [
         "Mirza Raja Jai Singh of Amber, 54: heavy, full grey moustache, white coat, small turban, sash (portraits of his time).",
-        "Dilir Khan, about 40: large, full beard, mail, helmet with a cloth, big bow (guessed)."
+        "Diler Khan, about 40: large, full beard, mail, helmet with a cloth, big bow (guessed)."
        ],
        "far": "two forts on one hill",
        "like": "Portraits of Mirza Raja Jai Singh of Amber, about 1630 to 1660, in several collections (from memory). His own time."
       },
       {
-       "picture": "shivaji_nr9_story_2",
-       "text": "They want the small fort Vajragad first. From there they can reach the great one.",
-       "see": "Oxen and soldiers rest beside a heavy gun half way up the hill, and Dilir Khan points to the smaller fort.",
+       "picture": "shivaji_nr9_story_3",
+       "text": "You are <b>Murarbaji Deshpande</b>, and the fort is in your hands. They will take the small fort, Vajragad, first. From there they can bring the guns to your wall.",
+       "see": "Murarbaji Deshpande leans over the wall and measures with his arm how near the small fort is.",
        "who": [
-        "Dilir Khan, about 40: large, full beard, mail, helmet with a cloth, big bow (guessed).",
-        "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
+        "Murarbaji Deshpande, about 40: strong, moustache, padded coat, sword and shield (guessed).",
+        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "Vajragad",
+       "far": "Vajragad on its hill top",
        "like": "\"Poorundur Fort from the south\" and \"Poorundur Hill Fort\", painter Henry Francis Ainslie, 1849. Victoria and Albert Museum, London, IS.18-1963 and IS.17-1963 (catalogue). For the shape of the hill."
       },
       {
-       "picture": "shivaji_nr9_story_3",
-       "text": "You are Murarbaji Deshpande, and the garrison is yours. The families of Shivaji Maharaj’s officers shelter behind you. Your king is sending letters to Jai Singh. Every day you hold makes his words weigh more.",
-       "see": "Murarbaji Deshpande bends down to a child behind the wall and gives back its ball.",
+       "picture": "shivaji_nr9_story_4",
+       "text": "Shivaji Maharaj is writing to Jai Singh. Every day that you hold gives his words more weight.",
+       "see": "Shivaji Maharaj sits over a letter by lamplight and begins it once more.",
        "who": [
-        "Murarbaji Deshpande, about 40: strong, moustache, padded coat, sword and shield (guessed).",
-        "People of the hills and towns: short cloths, women in long saris, turbans (guessed)."
+        "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger). Here: 35 years old"
        ],
-       "far": "women and children in the fort yard",
-       "like": "\"Poorundur Fort from the south\" and \"Poorundur Hill Fort\", painter Henry Francis Ainslie, 1849. Victoria and Albert Museum, London, IS.18-1963 and IS.17-1963 (catalogue). For the shape of the hill."
+       "far": "a messenger who waits at the door",
+       "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       }
      ],
      "truth": [
       {
        "picture": "shivaji_nr9_truth_1",
-       "text": "<b>What happened at Purandar:</b> this was a defeat. Vajragad gave up on 14 April, and its men were allowed to go home.",
-       "see": "The garrison of Vajragad walks out with its bundles between two rows of silent soldiers.",
+       "text": "<b>What happened at Purandar in 1665:</b> Mirza Raja Jai Singh began the siege on 31 March with an army of 12,000 to 14,000 men. Vajragad fell in the middle of April. Then the guns were turned on the walls of Purandar. Every attempt to relieve the fort was beaten off.",
+       "see": "The garrison of Vajragad walks out with its bundles, and behind it Mughal gunners already turn a gun round.",
        "who": [
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known).",
         "Mughal soldiers: long coats, flat turbans, mail, bows, matchlocks (paintings of the time)."
        ],
-       "far": "the small fort",
+       "far": "the wall of Purandar",
        "like": "\"Poorundur Fort from the south\" and \"Poorundur Hill Fort\", painter Henry Francis Ainslie, 1849. Victoria and Albert Museum, London, IS.18-1963 and IS.17-1963 (catalogue). For the shape of the hill."
       },
       {
        "picture": "shivaji_nr9_truth_2",
-       "text": "Early in the siege Murarbaji Deshpande led 700 men against Dilir Khan. By the Maratha chronicle Dilir Khan offered him his life, was refused, and shot him with an arrow.",
-       "see": "Dilir Khan holds out his open hand to Murarbaji Deshpande, who lifts his shield instead.",
+       "text": "Murarbaji Deshpande led 700 men out against Diler Khan and was killed; one account gives the day as 16 May, and says that it was an arrow of Diler Khan himself. The garrison did not give up, but its losses were heavy, and no help could reach it.",
+       "see": "Murarbaji Deshpande runs out of the gate with raised shield, and his men come behind him like water.",
        "who": [
-        "Dilir Khan, about 40: large, full beard, mail, helmet with a cloth, big bow (guessed).",
-        "Murarbaji Deshpande, about 40: strong, moustache, padded coat, sword and shield (guessed)."
+        "Murarbaji Deshpande, about 40: strong, moustache, padded coat, sword and shield (guessed).",
+        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "fighting men, held back",
+       "far": "Diler Khan on his elephant, with his bow",
        "like": "\"Shirt of Mail and Plate\", 17th century. Metropolitan Museum, New York, 2000.497 (catalogue). For armour only."
       },
       {
        "picture": "shivaji_nr9_truth_3",
-       "text": "The garrison fought on until five towers of the lower fort were lost. On 11 June Shivaji Maharaj came to Mirza Raja Jai Singh’s tent. He gave up 23 forts and kept 12.",
+       "text": "To save it, Chhatrapati Shivaji Maharaj went to Jai Singh’s camp. By the treaty of 11 June 1665 he gave up 23 forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji Maharaj to the Mughal army.",
        "see": "Shivaji Maharaj walks into the tent of Mirza Raja Jai Singh, who stands up from his cushions.",
        "who": [
         "Shivaji Maharaj, 29 to 35: slim, not tall, pointed beard, large eyes, curved nose, coat tied at the side, turban with a small crest, straight sword (portraits of about 1680, made younger).",
@@ -4942,13 +5138,24 @@
       },
       {
        "picture": "shivaji_nr9_truth_4",
-       "text": "In 1666 he went to Agra, was held there, and escaped. Jai Singh, who had promised his safety, fell from favour and died in 1667.",
-       "see": "Mirza Raja Jai Singh reads a letter from the court and has suddenly grown old.",
+       "text": "Then the siege was lifted, and 7,000 people walked out of the fort, 4,000 of them soldiers. The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely.",
+       "see": "A long line of families and soldiers comes down from the fort, and a woman with a child on her arm looks up at the sun.",
        "who": [
-        "Mirza Raja Jai Singh of Amber, 54: heavy, full grey moustache, white coat, small turban, sash (portraits of his time). Here: 56"
+        "People of the hills and towns: short cloths, women in long saris, turbans (guessed).",
+        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
        ],
-       "far": "an empty road",
-       "like": "Portraits of Mirza Raja Jai Singh of Amber, about 1630 to 1660, in several collections (from memory). His own time."
+       "far": "the open gate of Purandar",
+       "like": "\"Poorundur Fort from the south\" and \"Poorundur Hill Fort\", painter Henry Francis Ainslie, 1849. Victoria and Albert Museum, London, IS.18-1963 and IS.17-1963 (catalogue). For the shape of the hill."
+      },
+      {
+       "picture": "shivaji_nr9_truth_5",
+       "text": "It was a defeat, and a hard peace. It was not a war of one faith against another: a Rajput prince commanded the emperor’s army, an Afghan led its attack, and Marathas had joined them. That the sortie went for the guns, and where the guns stood, is our way of showing it.",
+       "see": "A Rajput, an Afghan and a Maratha of the emperor's army sit round one fire and share their bread.",
+       "who": [
+        "A Rajput, about 50, an Afghan, about 30, and a Maratha, about 40, each in his own turban."
+       ],
+       "far": "the dark hill",
+       "like": "No old picture of this is known to us."
       }
      ]
     },
@@ -4970,7 +5177,7 @@
       },
       {
        "picture": "shivaji_nr10_story_2",
-       "text": "Bare rock stands around it like a second wall. Inside commands Uday Bhan, a Rajput, with many more men than you.",
+       "text": "Bare rock stands around it like a second wall. Inside commands <b>Uday Bhan</b>, a Rajput, with many more men than you.",
        "see": "Uday Bhan walks along the edge of the rock with a torch and looks down into the dark.",
        "who": [
         "Uday Bhan, about 45: Rajput, moustache brushed up, mail, broad sword (guessed)."
@@ -4980,8 +5187,8 @@
       },
       {
        "picture": "shivaji_nr10_story_3",
-       "text": "You will go up by rope in the dark. Your brother <b>Suryaji</b> waits outside with the rest. Reach the gate and let him in.",
-       "see": "Tanaji Malusare pulls himself up a rope, his shield on his back, and below Suryaji holds the end.",
+       "text": "You will go up by rope in the dark. Your brother <b>Suryaji</b> waits below the gate with the rest. Reach the gate and let him in.",
+       "see": "Tanaji Malusare pulls himself up a rope, his shield on his back, and Suryaji below waves his men towards the gate.",
        "who": [
         "Tanaji Malusare, about 45: broad, great moustache, small turban, sword and round shield (tradition; look guessed).",
         "Suryaji, his brother, about 35: like him, slimmer (guessed)."
@@ -4993,7 +5200,7 @@
      "truth": [
       {
        "picture": "shivaji_nr10_truth_1",
-       "text": "<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare. He and Uday Bhan met in the fight, and both died.",
+       "text": "<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died.",
        "see": "Tanaji Malusare and Uday Bhan stand before each other with raised shields.",
        "who": [
         "Tanaji Malusare, about 45: broad, great moustache, small turban, sword and round shield (tradition; look guessed).",
@@ -5015,23 +5222,34 @@
       },
       {
        "picture": "shivaji_nr10_truth_3",
-       "text": "In it Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. The climbing lizard is legend.",
+       "text": "In it Chhatrapati Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion.",
        "see": "Shivaji Maharaj holds Tanaji Malusare's empty shield in his hands and says nothing.",
        "who": [
         "Shivaji Maharaj, 40 to 49: the same face, beard a little fuller, turban with a jewelled crest, sash, straight sword (portraits of about 1680).",
         "Suryaji, with bowed head."
        ],
-       "far": "the fort, in our hands",
+       "far": "the fort, now his",
        "like": "Portrait of Shivaji Maharaj, painter unknown, Golconda, about 1680 to 1687. British Museum, London, 1974,0617,0.11.12 (catalogue). His own time; a second one of about 1680 is in the Rijksmuseum, Amsterdam, RP-T-1972-25 (catalogue)."
       },
       {
        "picture": "shivaji_nr10_truth_4",
-       "text": "The name Sinhagad, the lion’s fort, is probably older than the battle. Most of the forts given up in 1665 were won back by 1671.",
-       "see": "An old farmer points at the lion's fort with his stick, and two boys roar.",
+       "text": "Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is probably older than the battle.",
+       "see": "A singer with a small drum lets his fingers climb up the wall like a lizard, and the children laugh.",
        "who": [
-        "An old farmer, about 75, and two boys."
+        "A ballad singer, about 50, large turban, small drum (guessed)",
+        "Children of a village."
        ],
        "far": "the fort on its hill",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "shivaji_nr10_truth_5",
+       "text": "Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.",
+       "see": "Two hill men look up at the steep western cliff and test a rope with their whole weight.",
+       "who": [
+        "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known)."
+       ],
+       "far": "the edge of the wall, one small lamp",
        "like": "No old picture of this is known to us."
       }
      ]
@@ -5322,7 +5540,7 @@
      "truth": [
       {
        "picture": "shivaji_nr14_truth_1",
-       "text": "<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao let Bahlol Khan go, and Bahlol Khan came back. Shivaji Maharaj wrote to his general in anger: win, or never show me your face again.",
+       "text": "<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao let Bahlol Khan go, and Bahlol Khan came back. Chhatrapati Shivaji Maharaj wrote to his general in anger: win, or never show me your face again.",
        "see": "Prataprao Gujar reads a letter from his king and folds it very small.",
        "who": [
         "Prataprao Gujar, about 45: weathered face, moustache, coat of a rider, long spear (guessed)."
@@ -5332,7 +5550,7 @@
       },
       {
        "picture": "shivaji_nr14_truth_2",
-       "text": "In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at the Maharaj’s court a few weeks later says so.",
+       "text": "In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at Shivaji Maharaj’s court a few weeks later says so.",
        "see": "Seven riders gallop side by side towards a narrow pass; we see them from behind.",
        "who": [
         "Prataprao Gujar, about 45: weathered face, moustache, coat of a rider, long spear (guessed).",
@@ -5354,7 +5572,7 @@
       },
       {
        "picture": "shivaji_nr14_truth_4",
-       "text": "The Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram. On 6 June 1674 the Maharaj was crowned at Raigad.",
+       "text": "Shivaji Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram Maharaj. On 6 June 1674 Shivaji Maharaj was crowned at Raigad.",
        "see": "At Raigad Shivaji Maharaj sits upright under the royal umbrella, and his mother looks at him.",
        "who": [
         "Shivaji Maharaj, 40 to 49: the same face, beard a little fuller, turban with a jewelled crest, sash, straight sword (portraits of about 1680). Here: crowned, 44",
@@ -5489,7 +5707,7 @@
      "truth": [
       {
        "picture": "shivaji_nr16_truth_1",
-       "text": "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra.",
+       "text": "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Chhatrapati Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra.",
        "see": "Two guns stand on two hills, and soldiers sleep in their shade.",
        "who": [
         "Mavale, hill men: short tight trousers, bare or cotton chest, small tight turban, sword, round shield, bare feet (guessed; no certain picture of the time known).",
@@ -5511,10 +5729,10 @@
       },
       {
        "picture": "shivaji_nr16_truth_3",
-       "text": "English merchants praised his courage, and wrote how the war stripped the country of its money. In 1690 the Maharaj’s son Rajaram found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
-       "see": "Young Rajaram, in travelling clothes, looks up at the gate of Jinji as it opens.",
+       "text": "English merchants praised his courage, and wrote how the war stripped the country of its money. In 1690 Shivaji Maharaj’s son Rajaram Maharaj found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
+       "see": "Young Rajaram Maharaj, in travelling clothes, looks up at the gate of Jinji as it opens.",
        "who": [
-        "Rajaram, 19 or 20, slim, plain coat, first beard (guessed)."
+        "Rajaram Maharaj, 19 or 20, slim, plain coat, first beard (guessed)."
        ],
        "far": "a fort on three hills",
        "like": "\"Fortress of Gingee, in the Carnatic\", William Daniell, first half of the 19th century. Victoria and Albert Museum, London, D.605-1887 (catalogue). For the hills and forts of the far south."
