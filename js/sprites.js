@@ -15,8 +15,8 @@ const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one
 const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap', carve: 'carve' }; // looping villager work -> frames in the sheet
 // A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
 const FALL = 0.8;
-const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
-export const BONES_FADE = 32, BONES_GONE = 36, OLD_FADE = 10, OLD_GONE = 14;
+const ROT = [FALL, 5, 13, 26, 45]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
+export const BONES_FADE = 56, BONES_GONE = 60, OLD_FADE = 10, OLD_GONE = 14;
 
 // Memory: how long (seconds) a sheet, a dyed building or a single frame stays after it was last needed, and how much room all single frames may take together.
 const REST = 45, SEEN = LEAN ? 20 : REST, ROOM = LEAN ? 40e6 : 56e6; // seconds: sheets; pictures made from them, which are back at once. Bytes in single frames
@@ -342,7 +342,7 @@ export class Sprites {
   // The pictures a building can have: its several looks (house, house2, house3) in the style of the age (house_a2), or the older style if there is none.
   looks(type, age) {
     if (this.man.buildings[type + 0]) return this.around[type] ||= [0, 1, 2, 3, 4, 5, 6, 7].map((k) => type + k); // the great gun: one for each way it looks
-    const all = [type, type + 2, type + 3];
+    const all = [type, type + 2, type + 3, type + 4];
     for (let a = age; a > 1; a--) { const l = all.map((k) => k + '_a' + a).filter((k) => this.man.buildings[k]); if (l.length) return l; }
     const l = all.filter((k) => this.man.buildings[k]);
     return l.length ? l : [Object.keys(this.man.buildings).find((k) => k.startsWith(type + '_a')) || 'tower'];

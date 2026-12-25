@@ -1,7 +1,7 @@
 // Shivaji, the second part: The Storm. Purandar once more (1665). Facts and sources: docs/campaigns.md, section 6.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, alive, atLeast } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
-import { begin, tiles, ramparts, tough } from './shivaji_land.js';
+import { begin, tiles, ramparts, hillstone, homes, tough } from './shivaji_land.js';
 import hill from '../lands/purandar1665.js';
 
 // ================================================================ Purandar again, 31 March to 11 June 1665
@@ -16,7 +16,7 @@ const day = (g) => Math.min(DAYS, 1 + Math.floor(g.time / END * DAYS));
 
 export const purandar1665 = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'hot',
-  land: hill.with({ woods: 'hills', starts: [M.Fort, M.Camp], soil: [1.1, 0.9, 0.76], keep: () => true }),
+  land: hill.with({ sights: [['well', 60.5, 89.4], ['haystack', 66.4, 86.5], ['neem_1', 66.5, 89.5], ['mango_2', 47.4, 85.5], ['tuft1', 50.4, 85.4], ['tuft2', 63.5, 86.5], ['shrub', 55.5, 89.6]], woods: 'hills', starts: [M.Fort, M.Camp], soil: [1.1, 0.9, 0.76], keep: () => true }),
   story: 'This is the hill where it began. Then a few heaps of stones were enough. Now <b>Mirza Raja Jai Singh</b> of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience. With him are the Afghan <b>Diler Khan</b> and heavy guns. You are <b>Murarbaji Deshpande</b>, and the fort is in your hands. They will take the small fort, Vajragad, first. From there they can bring the guns to your wall. Shivaji Maharaj is writing to Jai Singh. Every day that you hold gives his words more weight.',
   hint: 'Hold Vajragad as long as you can. When their guns are near your wall, attack them once with Murarbaji Deshpande.',
   truth: '<b>What happened at Purandar in 1665:</b> Mirza Raja Jai Singh began the siege on 31 March with an army of 12,000 to 14,000 men. Vajragad fell in the middle of April. Then the guns were turned on the walls of Purandar. Every attempt to relieve the fort was beaten off. Murarbaji Deshpande led 700 men out against Diler Khan and was killed; one account gives the day as 16 May, and says that it was an arrow of Diler Khan himself. The garrison did not give up, but its losses were heavy, and no help could reach it. To save it, Chhatrapati Shivaji Maharaj went to Jai Singh’s camp. By the treaty of 11 June 1665 he gave up 23 forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji Maharaj to the Mughal army. Then the siege was lifted, and 7,000 people walked out of the fort, 4,000 of them soldiers. The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely. It was a defeat, and a hard peace. It was not a war of one faith against another: a Rajput prince commanded the emperor’s army, an Afghan led its attack, and Marathas had joined them. That the sortie went for the guns, and where the guns stood, is our way of showing it.',
@@ -33,6 +33,7 @@ export const purandar1665 = {
     put(g, 'murarbaji', 0, GATE.x, GATE.y + 2); put(g, 'mavala', 0, GATE.x, GATE.y + 3, 22, 6); put(g, 'archer', 0, GATE.x - 5, GATE.y + 2, 6, 3); put(g, 'matchlockman', 0, GATE.x + 3, GATE.y + 2, 6, 3);
     for (const u of [...put(g, 'mavala', 0, HEART.x - 1, HEART.y - 1, 10, 5), ...put(g, 'archer', 0, HEART.x - 1, HEART.y + 1, 4, 4)]) u.vajra = 1;
     g.task.n = soldiers(g, 0).length; g.task.wall = g.ents.filter((e) => e.type === 'wall' && e.y > O + 73).length; mapped(g);
+    hillstone(g); homes(g, [['cistern', 56, 87], ['house', 47, 88], ['house', 62, 88], ['house', 65, 87]]);
   },
 
   judge(g) {
