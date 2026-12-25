@@ -341,9 +341,9 @@ mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur bab
 mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees arjuna_2
 mkdir -p render-out/babur && python3 tools/blender/mewar.py render-out/babur babur:7
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:60-71/192 python3 tools/blender/credits.py render-out/start2 steps
+mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees banyan_1
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 36-39
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 60-63
-mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees banyan_1
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms palmyra_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms chir_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bush_2
@@ -402,6 +402,7 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:4
+mkdir -p render-out/surjanhada && python3 tools/blender/footheroes.py render-out/surjanhada surjanhada:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:6

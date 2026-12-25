@@ -199,16 +199,17 @@ mkdir -p render-out/fortworks && for w in malik0 malik1; do python3 tools/blende
 mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees arjuna_1
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 124-127
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:7
-CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 24-27
-CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 48-51
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:4
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms palmyra_1
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms chir_1
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bush_1
-mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms coconut_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms sapling_3
-mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bamboo_1
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 48-51
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:5
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 24-27
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 48-51
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:4
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms coconut_3
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bamboo_1
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 72-75
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 48-51
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 72-75
@@ -228,7 +229,6 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees co
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees bamboo_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees chir_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees hollowtree_1
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:5
 mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:1
@@ -265,6 +265,8 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagarjuna:3
+mkdir -p render-out/surjanhada && python3 tools/blender/footheroes.py render-out/surjanhada surjanhada:0
+mkdir -p render-out/surjanhada && python3 tools/blender/footheroes.py render-out/surjanhada surjanhada:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:5

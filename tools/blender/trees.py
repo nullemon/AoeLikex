@@ -526,23 +526,60 @@ def sunny(rgb):
 
 
 def settled(rgb, n):
-    """The last colour step for one tree: what each kind needs so that it sits well on the yellow-green grass."""
+    """The last colour step for one tree, judged in the game itself: the ground there is brown and dull, so the leaves get only a breath of fresh green."""
     k = n.split('_')[0]; x = rgb.astype(np.float32)
-    if k in ('babul', 'khejri'): return fresh(sunny(x), .5)
+    if k in ('babul', 'khejri'): return x + (fresh(sunny(x), .5) - x) * .6
     if k == 'palash':      # the flowers glow orange, not brown-red
         w = (np.clip((x[..., 0] - x[..., 1] * 1.45) / 14, 0, 1) * np.clip((x[..., 0] - 60) / 40, 0, 1))[..., None]; x = np.clip(x * (1 + w * NP([.24, .40, .0])), 0, 255)
-    x = fresh(x, .7 if k in ('jackfruit', 'ashoka', 'jamun', 'mango') else 1.)
-    if k in ('jackfruit', 'ashoka', 'jamun', 'mango'): w = np.clip((x[..., 1] - x[..., 0]) / 12, 0, 1)[..., None]; x = np.clip(x * (1 + w * NP([.16, .02, -.14])), 0, 255)
-    return x
+    y = fresh(x, .30)
+    if k in ('jackfruit', 'ashoka', 'jamun', 'mango'): w = np.clip((y[..., 1] - y[..., 0]) / 12, 0, 1)[..., None]; y = np.clip(y * (1 + w * NP([.10, .02, -.06])), 0, 255)
+    return y
+
+
+FIT = 5 / 6      # the crowns were drawn a little too wide: they hid riders who stood in sight before
+
+
+def fitted(a, ax, ay, f=FIT):
+    """One picture smaller, with its foot on a whole pixel, so that all frames of a tree still lie exactly over each other. Tree and shadow are scaled apart and keep hard edges."""
+    h, w = a.shape[:2]; X, Y = round(ax * f), round(ay * f); W, H = X + math.ceil((w - ax) * f), Y + math.ceil((h - ay) * f); g = 8; a = np.pad(a, ((g, g), (g, g), (0, 0))).astype(np.float32); x0, y0 = ax + g - X / f, ay + g - Y / f; box = (x0, y0, x0 + W / f, y0 + H / f)
+    def small(c): return NP(Image.fromarray(c.astype(np.float32), 'F').resize((W, H), Image.LANCZOS, box=box))
+    s = (a[..., 3] == 255).astype(np.float32); d = ((a[..., 3] > 0) & (s == 0)).astype(np.float32); ms, md = small(s), small(np.maximum(s, d)); rgb = np.stack([small(a[..., i] * s) for i in range(3)], -1) / np.maximum(ms, .2)[..., None]
+    out = np.zeros((H, W, 4), np.float32); sh = a[d > 0]; dark = np.median(sh, 0) if len(sh) else NP([0, 0, 0, 0]); out[(md > .5)] = dark; k = ms > .5; out[k, :3] = np.clip(rgb, 0, 255)[k]; out[k, 3] = 255; return np.round(out).astype(np.uint8), X, Y
+
+
+def few(a, n=200):
+    """At most n colours for the tree and one for its shadow, so that the file stays small."""
+    s = a[..., 3] == 255
+    if s.sum() < 2: return a
+    q = Image.fromarray(a[s][None, :, :3].copy()).quantize(n, Image.MEDIANCUT, dither=Image.NONE); a = a.copy(); a[s, :3] = np.array(q.convert('RGB'))[0]; return a
+
+
+def finish(j):
+    """Name, picture and entry of a drawn tree or felling sheet as the game gets them. The plants of palms.py stay as they were drawn."""
+    d = json.load(open(j)); n = os.path.basename(j)[:-5]; e = dict(d['entry']); a = np.array(Image.open(j[:-4] + 'png').convert('RGBA')); base = n[:-2] if n.endswith('_s') else n
+    if base not in KINDS: return n, d['group'], e, Image.fromarray(a)
+    s = a[..., 3] == 255; a[s, :3] = np.round(settled(a[..., :3], base))[s]
+    if 'frames' not in e: a, e['ax'], e['ay'] = fitted(a, e['ax'], e['ay']); e['h'], e['w'] = a.shape[:2]; return n, d['group'], e, Image.fromarray(few(a))
+    fr = [fitted(a[y:y + h, x:x + w], ax, ay) if w else None for x, y, w, h, ax, ay in e['frames']]; x = y = row = 0; at = []
+    for f in fr:
+        if f is None: at.append([0] * 6); continue
+        h, w = f[0].shape[:2]
+        if x + w > 2048: x = 0; y += row + 1; row = 0
+        at.append([x, y, w, h, f[1], f[2]]); x += w + 1; row = max(row, h)
+    out = np.zeros((y + row, max(q[0] + q[2] for q in at), 4), np.uint8)
+    for f, q in zip(fr, at):
+        if f: out[q[1]:q[1] + q[3], q[0]:q[0] + q[2]] = f[0]
+    e['frames'] = at
+    if 'foot' in e: e['foot'] = {k: round(v * FIT) for k, v in e['foot'].items()}
+    if 'tip' in e: e['tip'] = [round(v * FIT) for v in e['tip']]
+    return n, d['group'], e, Image.fromarray(few(out))
 
 
 def install():
     done = []
     def edit(m):
         for j in sorted(kit.glob.glob(os.path.join(OUT, '*.json'))):
-            d = json.load(open(j)); n = os.path.basename(j)[:-5]; a = NP(Image.open(j[:-4] + 'png').convert('RGBA')); s = a[..., 3] == 255; base = n[:-2] if n.endswith('_s') else n
-            if base in KINDS: a[s, :3] = np.round(settled(a[..., :3], base))[s]      # the plants of palms.py stay as they were drawn
-            save_png(Image.fromarray(a), os.path.join(SPR, n + '.png')); m.setdefault(d['group'], {})[n] = d['entry']; done.append(n)
+            n, group, e, im = finish(j); save_png(im, os.path.join(SPR, n + '.png')); m.setdefault(group, {})[n] = e; done.append(n)
     manifest(edit); print('installed', len(done), *done)
 
 
