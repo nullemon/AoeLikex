@@ -196,3 +196,4 @@ mkdir -p render-out/mavala && python3 tools/blender/maratha.py render-out/mavala
 mkdir -p render-out/introfilm8 && CAST=/tmp/introelb78 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 78-83
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=1280 H=720 SAMPLES=32 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 steps
 CAST=/tmp/introhoh1 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 19,20,21,22,23,24
+CAST=/tmp/introflag36 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 36-41
