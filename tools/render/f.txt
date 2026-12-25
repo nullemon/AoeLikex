@@ -315,15 +315,18 @@ mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magad
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:6
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:3
-AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_1
-OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_3
-OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:5
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees teak_1
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:0
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_1
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr4_truth_4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:3
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:3
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:4
