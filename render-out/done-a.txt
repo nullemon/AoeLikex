@@ -110,3 +110,4 @@ python3 tools/blender/pixel_art.py render-out/r horseman:5
 python3 tools/blender/pixel_art.py render-out/r horseman:0
 REDO=2 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts cow_a:1
 REDO=2 mkdir -p render-out/beasts && python3 tools/blender/beasts.py render-out/beasts ox:1
+python3 tools/blender/pixel_art.py render-out/r elephant:4
