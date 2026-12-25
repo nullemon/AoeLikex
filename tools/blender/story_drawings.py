@@ -633,9 +633,10 @@ def gogunda_truth_2(folder):
 def gogunda_truth_3(folder):
     """Akbar rides at the head of his army into the hills, while on a ridge above Maharana Pratap turns his horse into the forest."""
     s = Scene('gogunda_truth_3', 311); horseman(s, 'akbar', (560, 1374), .94, legs='walk', hand='fist', tone=.10, hseed=6, sword=True, belt=True, seed=312)
+    [s.grass(gx, 1406, gk, 12) for gx, gk in ((70, 1.), (960, .8), (1200, 1.), (1580, 1.))]; 
     s.pale = .8; horseman(s, 'mughal_mail', (150, 1290), .66, hand=(420, 300, .03), tone=.3, hseed=9, shield=True, seed=313); s.pale = .9
     s.pale = .8; horseman(s, 'pratap_helmet', (1240, 560), .36, legs='walk', tone=.05, hseed=5, hand='fist', seed=314); s.pale = .72; pl.mango(s, 1520, 566, 300); pl.teak(s, 1430, 560, 320); pl.mango(s, 1610, 580, 330)
-    s.hill([(860, 1392), (950, 980), (1030, 760), (1110, 600), (1230, 556), (1400, 552), (1700, 560)], .15, 3.8, 32, 24, 12); s.pale = .8; s.army(1130, 20, 860, 13, 150, .26, flags=3); s.army(985, 20, 900, 18, 64, .22, flags=4); s.pale = .5; s.ridge(np.linspace(0, s.W, 9), np.array([900, 860, 820, 860, 800, 760, 700, 700, 700.]), .11, 90, 10, 30); s.pale = 1.; s.dust(1120, 1300, .16); s.ground(1386, 40, 1600, 12, .4); [s.grass(gx, 1406, gk, 12) for gx, gk in ((70, 1.), (960, .8), (1200, 1.), (1580, 1.))]; s.sky(500, .13, 31); s.save(folder, 1404, 1438)
+    s.hill([(860, 1392), (950, 980), (1030, 760), (1110, 600), (1230, 556), (1400, 552), (1700, 560)], .15, 3.8, 32, 24, 12); s.pale = .8; s.army(1130, 20, 860, 13, 150, .26, flags=3); s.army(985, 20, 900, 18, 64, .22, flags=4); s.pale = .5; s.ridge(np.linspace(0, s.W, 9), np.array([900, 860, 820, 860, 800, 760, 700, 700, 700.]), .11, 90, 10, 30); s.pale = 1.; s.dust(1120, 1300, .16); s.ground(1386, 40, 1600, 12, .4); s.sky(500, .13, 31); s.save(folder, 1404, 1438)
 
 
 # ---------------------------------------------------------------- Kumbhalgarh, 1578

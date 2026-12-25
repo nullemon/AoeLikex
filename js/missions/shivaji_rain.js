@@ -13,13 +13,13 @@ const LONG = 28, SHORT = 14, DAWN = 540, LOOK = 75; // seconds of heavy rain and
 const FOOLED = { easy: 155, standard: 145, hard: 140 }; // seconds until they see that they have caught the wrong man
 const pour = (g) => { if (g.time < 6) return 1; const t = g.time % (LONG + SHORT), k = Math.min(1, t / 4, Math.max(0, (LONG + 3 - t) / 4)); return 0.45 + 0.55 * k; }; // how hard it rains
 const sees = (g) => (pour(g) > 0.85 ? 3 : 5.5); // how far a sentry sees a litter
-const CARRY = ['Shiva Kashid', 'Shivaji Maharaj'];
+const CARRY = ['Shiva Kashid', 'The Maharaj'];
 
 export const panhala = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true,
   land: table.with({ sights: [['well', 73.5, 31.5], ['haystack', 80.5, 43.4], ['haystack', 79.4, 31.5], ['neem_1', 88.5, 43.4], ['mango_2', 73.4, 26.5], ['peepal_2', 88.4, 36.4], ['tuft1', 84.5, 43.4], ['tuft2', 76.5, 34.4], ['flowerA', 82.5, 34.6], ['shrub', 67.5, 46.5], ['tuft1', 72.5, 46.5]], woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => table.open(x, y) <= 0 }),
-  story: 'For months the army of Bijapur has lain around Panhala, and <b>Siddi Jauhar</b>, who leads it, is not a man who sleeps. Netaji Palkar has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear. Two palanquins stand ready at two gates. One will carry <b>Shivaji Maharaj</b>. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever palanquin they find first, they will take for the king’s. Bajiprabhu Deshpande walks beside you. Reach the road to Vishalgad before morning.',
-  hint: 'Let the enemy find the first palanquin. When their riders follow it, bring Shivaji Maharaj out by the other way.',
+  story: 'For months the army of Bijapur has lain around Panhala, and <b>Siddi Jauhar</b>, who leads it, is not a man who sleeps. Netaji Palkar has struck at the ring night after night and could not break it. Tonight it rains so hard that a guard can hardly see his own spear. Two palanquins, closed chairs that men carry, stand ready at two gates. One will carry <b>Shivaji Maharaj</b>. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever palanquin they find first, they will take for the king’s. Bajiprabhu Deshpande walks beside you. Reach the road to Vishalgad before morning.',
+  hint: 'Let the enemy find the first palanquin. When their riders follow it, bring the Maharaj out by the other way.',
 
   setup(g) {
     begin(g, { king: 1, litters: [], found: -1, until: 0, taken: 0, grip: [0, 0], alarm: null, said: 0, posts: POSTS.map(() => ({ t: 0 })) }); know(g, (x, y) => table.open(x, y) / 2);
@@ -48,10 +48,10 @@ export const panhala = {
       if (!u) return; const by = foes.find((v) => far(u, v) < R); if (!by) return;
       if (g.time > T.until && !(T.found >= 0 && T.found !== n && !T.taken)) {
         T.found = n; T.until = g.time + LOOK; T.alarm = null; ping(g, u);
-        say(g, n === T.king ? 'They have found Shivaji Maharaj’s palanquin! The riders are coming. Fight your way through!' : 'They have found the palanquin of Shiva Kashid. All their riders go after it!', n === T.king);
+        say(g, n === T.king ? 'They have found the palanquin of the Maharaj! The riders are coming. Fight your way through!' : 'They have found the palanquin of Shiva Kashid. All their riders go after it!', n === T.king);
       }
     });
-    if (T.found >= 0 && g.time > T.until) { if (T.taken && !T.known) { T.known = 1; say(g, 'They have seen that it is the wrong man. Now the riders are looking for Shivaji Maharaj!', true); } T.found = -1; }
+    if (T.found >= 0 && g.time > T.until) { if (T.taken && !T.known) { T.known = 1; say(g, 'They have seen that it is the wrong man. Now the riders are looking for the Maharaj!', true); } T.found = -1; }
 
     // a post that cries for help long enough gets it
     T.posts.forEach((p, k) => { const men = foes.filter((u) => u.ring === k); p.t = men.some((u) => g.time - (u.lastHit || -99) < 3) ? p.t + dt : 0; if (p.t > 9 && men.length > 1 && T.found < 0) { T.alarm = { x: POSTS[k].x, y: POSTS[k].y, t: g.time + 25 }; p.t = -40; ping(g, POSTS[k]); say(g, 'A horn at the post! The riders have heard it.', true); } });
@@ -76,24 +76,24 @@ export const panhala = {
     if (g.over) return;
     if (king && far(king, EXIT) < 5) { T.end = 'out'; g.over = 'victory'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
   },
-  acts(g) { return g.task.left ? [] : [{ key: 'swap', label: 'Shivaji Maharaj takes the other palanquin' }]; },
-  act(g, key) { const T = g.task; if (key !== 'swap' || T.left) return; T.king = 1 - T.king; say(g, `Shivaji Maharaj sits in the palanquin at the ${T.king ? 'northern' : 'western'} gate now.`); },
+  acts(g) { return g.task.left ? [] : [{ key: 'swap', label: 'The Maharaj takes the other palanquin' }]; },
+  act(g, key) { const T = g.task; if (key !== 'swap' || T.left) return; T.king = 1 - T.king; say(g, `The Maharaj sits in the palanquin at the ${T.king ? 'northern' : 'western'} gate now.`); },
 
   tasks(g) {
     const T = g.task, box = T.litters.map((id) => g.byId.get(id)), king = box[T.king], out = [];
     out.push(`Bring Shivaji Maharaj to the road in the west. He sits in the palanquin from the ${T.king ? 'northern' : 'western'} gate`);
     if (king) out.push({ text: `Still to go: ${Math.max(0, Math.round((far(king, EXIT) - 5) * 0.045 * 10) / 10)} km`, bar: 1 - Math.min(1, far(king, EXIT) / 98) });
-    out.push(pour(g) > 0.85 ? 'It pours: the sentries see three steps far' : { text: 'The rain slackens: they see further', bar: 1, bad: true });
-    out.push(T.taken && !T.known ? 'They believe that they have caught Shivaji Maharaj' : T.found >= 0 ? { text: `The riders follow ${T.found === T.king ? 'Shivaji Maharaj' : 'Shiva Kashid'}`, bar: Math.max(0, (T.until - g.time) / LOOK), bad: T.found === T.king } : T.known ? 'The riders search for Shivaji Maharaj' : 'The riders wait on the ridge');
+    out.push(pour(g) > 0.85 ? 'It pours: the guards see only three steps' : { text: 'The rain slackens: they see further', bar: 1, bad: true });
+    out.push(T.taken && !T.known ? 'They believe that they have caught the Maharaj' : T.found >= 0 ? { text: `The riders follow ${T.found === T.king ? 'the Maharaj' : 'Shiva Kashid'}`, bar: Math.max(0, (T.until - g.time) / LOOK), bad: T.found === T.king } : T.known ? 'The riders search for the Maharaj' : 'The riders wait on the ridge');
     T.grip.forEach((q, n) => { if (q > 0.5 && box[n]) out.push({ text: `${CARRY[n === T.king ? 1 : 0]} is surrounded!`, bar: q / 3, bad: true }); });
     out.push(`Morning in ${clock(Math.max(0, DAWN - g.time))}`); return out;
   },
-  risks: (g) => { const T = g.task, q = T.grip[T.king]; return [q > 0.5 && { text: 'Shivaji Maharaj is surrounded!', bad: true }, T.found === T.king && T.found >= 0 && { text: 'They follow Shivaji Maharaj', bad: true }, until('Morning', DAWN - g.time)]; },
+  risks: (g) => { const T = g.task, q = T.grip[T.king]; return [q > 0.5 && { text: 'The Maharaj is surrounded!', bad: true }, T.found === T.king && T.found >= 0 && { text: 'They follow the Maharaj', bad: true }, until('Morning', DAWN - g.time)]; },
 
-  truth: '<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Chhatrapati Shivaji Maharaj in at Panhala since March. The Maharaj got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. Soon afterwards, in August or September, Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in the Maharaj’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. One modern account tells it quite differently: the Maharaj and Siddi Jauhar had secretly come to terms, and the siege was partly for show. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with the Maharaj.',
+  truth: '<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Chhatrapati Shivaji Maharaj in at Panhala since March, or, as others say, since May. The Maharaj got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. Soon afterwards, in August or September, Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in the Maharaj’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. One modern account tells it quite differently: the Maharaj and Siddi Jauhar had secretly made an agreement, and the siege was partly for show. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal, by most accounts, with the Maharaj.',
   ending(g) {
     if (g.over === 'victory') return ['The road to Vishalgad', `You are out. ${g.task.taken ? 'Shiva Kashid did not come back.' : 'The other palanquin is still out in the rain.'} Riders are already behind you.`];
-    return g.task.end === 'dawn' ? ['Morning', 'The rain has stopped, and everybody can see everybody. You are still inside the ring.'] : ['They have Shivaji Maharaj', 'This time it is the right man. Siddi Jauhar has him brought in, and treats him politely.'];
+    return g.task.end === 'dawn' ? ['Morning', 'The rain has stopped, and everybody can see everybody. You are still inside the ring.'] : ['They have caught Shivaji Maharaj', 'This time it is the right man. Siddi Jauhar has him brought in, and treats him politely.'];
   },
 };
 
@@ -106,13 +106,13 @@ const ROCKS = [[3, 19, 38], [6, 17, 39], [5, 18, 31], [7, 16, 30]]; // rows of r
 const STORMS = [ // the three assaults: when they begin, and their ranks, one after another
   { t: 18, ranks: [{ swordsman: 9 }, { swordsman: 8, spearman: 4 }], say: 'Drums in the valley. Siddi Masud’s first men come up the road on foot: no horse can charge in here.' },
   { t: 112, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 5, archer: 5 }], say: 'They come again, spears in front.' },
-  { t: 205, ranks: [{ swordsman: 10 }, { swordsman: 8, matchlockman: 6 }, { swordsman: 7 }, { swordsman: 7, spearman: 3 }], say: 'The third assault. Now they send the best they have.' },
+  { t: 205, ranks: [{ swordsman: 10 }, { swordsman: 8, matchlockman: 6 }, { swordsman: 7 }, { swordsman: 7, spearman: 3 }], say: 'The third attack. Now they send the best they have.' },
 ];
 
 export const pavankhind = {
   names: NAMES, flags: FLAGS, weather: 'monsoon', nobuild: true, notrain: true,
   land: gorge.with({ woods: 'hills', starts: [Q.Pass, Q.East], soil: [1.0, 0.86, 0.74], keep: () => true }),
-  story: 'You are <b>Bajiprabhu Deshpande</b>. Shivaji Maharaj has been on the road all night, and the men of Bijapur are close behind. Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it. Shivaji Maharaj did not want to leave you. You told him to go. When he is safe in the fort, its guns will fire. Until then nobody passes. There will be more of them than you can count. You need not count them.',
+  story: 'You are <b>Bajiprabhu Deshpande</b>. Shivaji Maharaj has been on the road all night, and the men of Bijapur are close behind. Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it. The Maharaj did not want to leave you. You told him to go. When he is safe in the fort, its guns will fire. Until then nobody passes. There will be more of them than you can count. You need not count them.',
   hint: 'Stand in the pass, not in front of it. Send tired men back to rest, and bring rested men forward.',
 
   setup(g) {
@@ -139,26 +139,26 @@ export const pavankhind = {
     if (!STORMS[T.wave] && g.time > T.next + 40) { T.next = g.time; for (const u of put(g, 'swordsman', 1, FAR.x, FAR.y, many(g, 9), 5)) u.more = 1; } // there is always another rank
 
     const west = ROAD.filter(([x]) => x < AFAR); march(g, foes, west);
-    for (const u of foes) if (far(u, BEYOND) < 4 || u.x < O + Q.Shelf[0] - 3) { leave(g, u); T.past++; ping(g, u); if (T.past < SLIP) say(g, `Somebody is through! ${SLIP - T.past} more, and they are enough to catch Shivaji Maharaj.`, true); }
+    for (const u of foes) if (far(u, BEYOND) < 4 || u.x < O + Q.Shelf[0] - 3) { leave(g, u); T.past++; ping(g, u); if (T.past < SLIP) say(g, `Somebody is through! ${SLIP - T.past} more, and they are enough to catch the Maharaj.`, true); }
     for (const u of us) if (far(u, REST) < 6.5 && g.time - (u.lastHit || -99) > 4) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.04 * dt); // water and a moment’s breath
     if (B && g.time - (B.lastHit || -99) > 8) mend(g);
 
-    if (T.ride >= RIDE && !T.guns) { T.guns = g.time; say(g, 'There! One gun, a second, a third. Shivaji Maharaj is in Vishalgad!'); }
+    if (T.ride >= RIDE && !T.guns) { T.guns = g.time; say(g, 'There! One gun, a second, a third. The Maharaj is in Vishalgad!'); }
     if (T.guns) { if (g.time > T.guns + 6) { T.end = 'guns'; g.over = 'victory'; } }
     else if (!B) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.past >= SLIP) { T.end = 'past'; g.over = 'defeat'; } else if (us.length < 3) { T.end = 'spent'; g.over = 'defeat'; }
   },
 
   tasks(g) {
     const T = g.task, B = mine(g, 0, 'bajiprabhu')[0], us = soldiers(g, 0).length;
-    return [{ text: T.guns ? 'Shivaji Maharaj is safe' : `Hold the pass. Shivaji Maharaj still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, `Slipped past: ${T.past} of ${SLIP}`, `Your men: ${us}. Rest them behind the pass`, { text: `Bajiprabhu Deshpande stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
+    return [{ text: T.guns ? 'The Maharaj is safe' : `Hold the pass. The Maharaj still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, `Slipped past: ${T.past} of ${SLIP}`, `Your men: ${us}. Rest them behind the pass`, { text: `Bajiprabhu Deshpande stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
   },
   risks: (g) => { const T = g.task; return T.guns ? [] : [{ text: `Slipped past ${T.past} of ${SLIP}`, bad: T.past >= SLIP * 0.6 }, alive('Bajiprabhu Deshpande', mine(g, 0, 'bajiprabhu')[0]), atLeast(soldiers(g, 0).length, 3, true)]; },
 
-  truth: '<b>What happened in the pass:</b> Bajiprabhu Deshpande held it, Chhatrapati Shivaji Maharaj reached Vishalgad, and Bajiprabhu was killed. That much is on record. The rest is part record, part song. That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on Shivaji Maharaj’s side. The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers. In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone. Bajiprabhu was about forty-five. He had once served another lord of these valleys, and came to Shivaji Maharaj when the Maharaj took that lord’s fort. Tradition says that he gave the pass its new name, Pavan Khind, the holy pass.',
+  truth: '<b>What happened in the pass:</b> Bajiprabhu Deshpande held it and was killed, and Chhatrapati Shivaji Maharaj reached Vishalgad. That much is on record. The rest is part record, part song. That the Maharaj did not want to leave him, that three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on the Maharaj’s side. The battle is told as three attacks; Fazl Khan led the pursuers and, by one account, Siddi Masud with him. The army of Bijapur won the fight, and gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone. Bajiprabhu Deshpande was about forty-five. He had once served another lord of these valleys, and came to the Maharaj when the Maharaj took that lord’s fort. Tradition says that he gave the pass its new name, Pavan Khind, which means the holy pass.',
   ending(g) {
     const n = soldiers(g, 0).length;
     if (g.over === 'victory') return ['The guns of Vishalgad', `Both sides stop and listen to the guns. Shivaji Maharaj is safe. ${n} of your men can still stand.`];
-    return { past: ['They are through', 'Too many have slipped past you. Before Vishalgad the riders catch up with him.'], spent: ['Nobody is left', 'The pass is silent. The guns have not fired yet.'] }[g.task.end] || ['Bajiprabhu Deshpande has fallen', 'His men carry him behind the rocks. The guns have not fired yet, and the pass is open.'];
+    return { past: ['They are through', 'Too many have slipped past you. Before Vishalgad the riders catch up with the Maharaj.'], spent: ['Nobody is left', 'The pass is silent. The guns have not fired yet.'] }[g.task.end] || ['Bajiprabhu Deshpande has fallen', 'His men carry him behind the rocks. The guns have not fired yet, and the pass is open.'];
   },
 };
 
@@ -246,7 +246,7 @@ export const chakan = {
   },
   risks: (g) => { const T = g.task; return [T.lost > 0 && { text: `They hold the fort ${Math.floor(T.lost)} of 15`, bad: true, more: true }, alive('Firangoji Narsala', mine(g, 0, 'firangoji')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.n / 4))]; },
 
-  truth: '<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army from 23 June to 14 August. Then a mine tore a gap in the wall. The fight in the gap lasted two days, and Firangoji gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286. How the garrison fared is told differently: most of them are said to have been killed in the storm. Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined. Digging against the mine and the second wall are ours, taken from other sieges of those centuries. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up.',
+  truth: '<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army for more than seven weeks, from late June to the middle of August. Then a mine tore a gap in the wall. The fight in the gap lasted two days, and Firangoji Narsala gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286. What happened to the soldiers in the fort is told in different ways: most of them, it is said, were killed in the attack. Later accounts tell that the Khan honoured Firangoji Narsala for his courage, offered him a post, and let him go when he said no. Digging against the mine is ours, taken from other sieges of that time; the second wall is recorded. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up.',
   ending(g) {
     if (g.over === 'victory') return ['Fifty-three days', `You march out with ${soldiers(g, 0).length} men. The small fort has cost the Khan ${g.stats[1].lost} soldiers, and his officers shake their heads.`];
     return { heart: ['Chakan is lost', 'They stand in the middle of the fort, and nobody is left to drive them out.'], spent: ['The wall is empty', 'You have more wall than men. You send a messenger to say that you give up the fort.'] }[g.task.end] || ['Firangoji Narsala has fallen', 'His men lay down their arms beside him.'];
