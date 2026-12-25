@@ -57,3 +57,4 @@ mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pi
 REDO=3 python3 tools/blender/pixel_art.py render-out/r savar:7
 mkdir -p render-out/story8 && ONLY=trunks W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 kumbhalgarh_3 boards
 mkdir -p render-out/carve && FR=272,274,275,277,280,283 python3 tools/blender/pixel_art.py render-out/carve villager:3
+mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:4
