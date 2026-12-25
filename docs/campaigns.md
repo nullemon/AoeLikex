@@ -283,6 +283,13 @@ What is known of dress is little. A writer in the [Indian Antiquary, vol. 50](ht
 | Litter with two bearers (`litter`) | 4 | A litter belongs to the tradition of the escape from Panhala | Closed box on a pole, curtains, one lantern |
 | Heap of stones ready to be rolled (`stoneheap`, building of one tile) | 1 | None that we could read; the stones are ours | Boulders held by two logs |
 
+### Figures to be made (Campaign 2)
+
+| Figure (key in `js/data.js`) | Chapter | From sources | Ours |
+|---|---|---|---|
+| Murar Baji (`murarbaji`), on foot | Purandar 1665 | Commander of the fort, of a family of clerks and officers (Deshpande) from Mahad; killed in the sortie. No portrait of the time found; the statue in the fort is modern | A man of about forty, lean and quick, so that nobody takes him for Baji Prabhu, who is broad and grey. Black moustache, close turban in deep red with a loose end down the neck, long white cotton coat tucked up at the waist for climbing, dark sash, tight breeches to the knee, bare calves, sandals. Straight sword in the right hand, small round black shield on the left arm, dagger in the sash. No armour, no jewel. Death: he sinks on one knee and falls forward, no arrow shown |
+| Diler Khan (`dilerkhan`), mounted archer | Purandar 1665 | Afghan (Daudzai) from near Peshawar, a general of the emperor; a portrait of about 1686 is on his page (x: not opened) | May go on wearing the horse archer. If made: strong build, full beard, long coat over mail, turban, bow in hand, quiver at the belt, bay horse |
+
 ### Campaign 2: The Storm
 
 #### 7. Umberkhind (early February 1661)
@@ -307,6 +314,8 @@ What is known of dress is little. A writer in the [Indian Antiquary, vol. 50](ht
 
 #### 9. Purandar again (31 March to 11 June 1665)
 - **Known:** Jai Singh of Amber with 12,000 to 15,000 men, and Dilir Khan. They took the lower fort Vajragad first, then the outer towers of Purandar. Murar Baji went out with 700 men straight at Dilir Khan, who offered him his life; he refused and was killed. The garrison still held. Shivaji came to terms on 11 June: 23 forts given up, 12 kept. Sources: [Siege of Purandar](https://en.wikipedia.org/wiki/Battle_of_Purandar), [Treaty of Purandar](https://en.wikipedia.org/wiki/Treaty_of_Purandar_(1665)), Sarkar [155](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/155), [161](https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AShivaji_and_His_Times.djvu/161) (x).
+- **Read again in December 2026 (raw pages):** [Battle of Purandar](https://en.wikipedia.org/wiki/Battle_of_Purandar): 31 March to 11 June, 12,000 men, all attempts to relieve the fort beaten off, Kirat Singh and Diler Khan told to attack while Shivaji was in the camp. [Jai Singh I](https://en.wikipedia.org/wiki/Jai_Singh_I): 14,000 men; spared prisoners and rewarded the brave (after Sarkar). [Diler Khan](https://en.wikipedia.org/wiki/Diler_Khan): Vajragad taken 13 April, Murar Baji killed 16 May by Diler Khan's arrow. [Murarbaji](https://en.wikipedia.org/wiki/Murarbaji): 700 Mavale against Diler Khan (after Sarkar). [Treaty](https://en.wikipedia.org/wiki/Treaty_of_Purandar_(1665)): 7,000 people came out, 4,000 of them soldiers. Not on these pages: that Diler Khan offered Murar Baji his life. The chapter leaves it out.
+- **As built** (js/missions/shivaji_storm.js, `purandar1665`): 73 days in nine minutes. Vajragad first, then three guns before the wall; one great sortie that dazes the guards for 15 s; two men nail a gun up in 4 s, silent for 110 s; two dumb guns put off the next storm; the more wall has fallen, the more men come. If Murar Baji falls, the garrison fights on.
 - **Game:** You are Murar Baji. A twin fort: Vajragad below, Purandar above. If Vajragad falls, guns are brought up there. Win: the upper fort still stands after fifteen minutes. Lose: the upper fort falls.
 - **Idea: what is your sally worth?** Once, you can lead the great sortie. It stops all enemy work for three minutes, and Murar Baji will hardly come back. Too early, and the enemy recovers. Never, and the towers fall. The same hill as in Chapter 1, so that the player sees what guns have changed.
 - **Heroes:** Murar Baji. Opponents: Jai Singh, Dilir Khan. **Needs:** cannon, matchlocks, wooden siege tower.
@@ -694,6 +703,14 @@ Nearly everything stands in one praise poem on the [Allahabad pillar](https://en
 | 2. Puri of the western sea, W | An island town of the Konkan Mauryas attacked by ships | First boats. Date unknown |
 | 3. Narmada (winter 618 to 619, or about 612), W | Harsha was turned back; elephants fell | Hold several passes with few men and move them faster than he moves |
 | 4. Vatapi (642), L | The Pallavas took the capital; he is presumed killed | Your last stand; the same map is Chapter 2 of the next campaign from the other side |
+
+**Chapter 1 is built** as `uncle` in `js/missions/pulakeshin_early.js`; the ground: [places/uncle.md](places/uncle.md). Rules: carts bring grain from your store to seven villages; a fed village sends men; the uncle's riders fetch grain from the same villages, and without it his great army goes home man by man. A cart that is caught loses only its grain. After about five and a half minutes he marches on your store with what he has left. Practice players: `tools/tests/pulakeshin.mjs`.
+
+> **Opening.** You are Pulakeshin. When your father died you were a child, and his brother Mangalesha took the throne. Only until you are grown, people said. Now you are grown, and he wants to give it to his own son. So you left Vatapi with a few friends. Your uncle has the great army, and it carries your own flag. But an army must eat, and his men take their grain from the villages. You have a store of grain and a few carts. The villages will follow the one who feeds them.
+
+> **What happened.** What happened about 610: Pulakeshin came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace. Most historians believe the older poem. Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince. Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a “Ranavikrama”, and that was a title of Mangalesha, but some think another king was meant. When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima. He won one of them as a friend and beat the other. The grain and the villages in this game are ours.
+
+Sources: [Mangalesha](https://en.wikipedia.org/wiki/Mangalesha), [Pulakeshin II](https://en.wikipedia.org/wiki/Pulakeshin_II) (after Dikshit 1980, Nilakanta Sastri 1960, Ramesh 1984), [Aihole inscription](https://en.wikipedia.org/wiki/Aihole_inscription) (verses 13 to 18). The sources disagree on Mangalesha: his own nephew's poem says that he lost his life; the kings of Kalyani wrote that he gave the throne back.
 
 **Chapter 3 is built** as `narmada` in `js/missions/pulakeshin.js`; the ground and the choice of the place: [places/narmada.md](places/narmada.md). Rules: dust rises over a pass before anybody comes; a man near the pass sees whether it is an army or a trick; elephants are clumsy on the steep paths. Practice players: `tools/tests/pulakeshin.mjs`.
 

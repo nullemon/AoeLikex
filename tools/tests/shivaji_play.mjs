@@ -4,7 +4,7 @@ import JAVLI from '../../js/lands/pratapgad.js';
 import TABLE from '../../js/lands/panhala.js';
 import GORGE from '../../js/lands/pavankhind.js';
 import HILL from '../../js/lands/purandar.js';
-export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'] }, BAD = { purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'] };
+export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'] }, BAD = { purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'] };
 const O = 29, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -12,6 +12,21 @@ const free = (u) => !u.order || u.order.t === 'wait';
 
 const steps = (u, line) => { let k = 0, b = 1e9; line.forEach((p, n) => { const d = far(u, S(p)); if (d < b) { b = d; k = n; } }); return k; };
 export const PLAY = {
+  // once: holds Vajragad until its wall is open and few are left, then the great fort; one sortie, after a storm is beaten; back behind the wall when the guns are dumb; never: the same without the sortie; out: everybody at the guns as soon as they stand; idle: nothing
+  purandar1665(g, mode, me) {
+    const T = g.task, B = one(g, 'murarbaji'), foes = men(g, 1).filter((v) => v.type !== 'siegegun'), W = S([39, 57]), guns = g.ents.filter((e) => e.type === 'siegegun' && !e.dead), live = guns.filter((u) => !(u.nailed > g.time)); if (mode === 'idle') return;
+    if (mode === 'out') { for (const u of me) if (free(u)) { const t = nearest(u, foes); if (t) g.cmdAttack([u], t); } return; }
+    const small = me.filter((u) => u.vajra && u.y < O + 30), quit = !T.small || small.length < 5, storm = foes.filter((v) => v.storm), own = me.filter((u) => !small.includes(u) || quit), raid = T.sortie && g.time < T.sortie + 34 && live.length;
+    for (const u of small) if (!quit) { const t = nearest(u, foes.filter((v) => v.y > O + 16 && !v.crew)); if (t && far(t, u) < 12 && free(u)) g.cmdAttack([u], t); }
+    if (raid) { for (const u of own) if (!u.def.projectile) { if (u.hp < u.maxHp * (u === B ? 0.55 : 0.25)) { g.cmdMove([u], W.x, W.y, false); continue; } const t = nearest(u, foes.filter((v) => v.crew)), gun = g.time < T.sortie + 13 && live.find((v) => v.gun === (u === B ? 2 : u.id % 3 + 1)) || nearest(u, live); if (t && far(t, u) < 5 && g.time > T.sortie + 15) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], t); } else if (gun && far(gun, u) > 1.8) g.cmdMove([u], gun.x, gun.y + 1, false); } return; }
+    const ready = mode === 'once' && T.set && !T.sortie && B && B.hp > B.maxHp * 0.6 && !storm.length && g.time > T.fell + 70;
+    if (ready) { if (men(g, 0).filter((u) => far(u, B) < 6 && !u.def.projectile).length >= 13) { file.purandar1665.act(g, 'sortie'); return; } for (const u of own) if (!u.def.projectile) g.cmdMove([u], W.x - 2 + u.id % 4, W.y - 1 + u.id % 3, false); return; }
+    for (const u of own) {
+      const t = nearest(u, foes.filter((v) => (v.storm || v.ride) && v.y > O + 50));
+      if (u === B && u.hp < u.maxHp * 0.45) { if (far(u, S([38, 61])) > 2) g.cmdMove([u], ...Object.values(S([38, 61])), false); continue; }
+      if (t && far(t, u) < 14) { if (free(u) || (u.order.t === 'move' && u.y > O + 53)) g.cmdAttack([u], t); } else if (far(u, W) > 5 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], W.x - 2 + u.id % 5, W.y - 1 + u.id % 3, false);
+    }
+  },
   // ears: digs against the mine, builds the second wall, meets whoever comes in; sally: out at the guns at once; idle: nothing
   chakan(g, mode, me) {
     const T = g.task, F = one(g, 'firangoji'), foes = men(g, 1), W = S([44, 15]), H = S([36, 24]), G = S([41, 24]); if (mode === 'idle' || !F) return;
