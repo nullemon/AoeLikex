@@ -131,15 +131,20 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:4
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 36-39
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 20-23
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 44-47
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 68-71
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes porus:4
+mkdir -p render-out/fortworks && for w in waterengine waterengine_y waterjet0 waterjet0_y waterjet1 waterjet1_y waterjet2 waterjet2_y waterjet3 waterjet3_y; do python3 tools/blender/fortworks.py render-out/fortworks $w > render-out/fortworks/$w.log 2>&1 || exit 1; done
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 20-23
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 44-47
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 68-71
 mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees banyan_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms deodar_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms deadtree_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms datepalm_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms ferns_3
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms areca_2
-export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 20-23
-export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 44-47
-export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 68-71
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 92-95
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3b far:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:120-143/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
@@ -162,9 +167,6 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=720-799/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 60-63
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 84-87
-mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes porus:4
-mkdir -p render-out/fortworks && for w in waterengine waterengine_y waterjet0 waterjet0_y waterjet1 waterjet1_y waterjet2 waterjet2_y waterjet3 waterjet3_y; do python3 tools/blender/fortworks.py render-out/fortworks $w > render-out/fortworks/$w.log 2>&1 || exit 1; done
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 20-23
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 44-47
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 68-71
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 92-95
