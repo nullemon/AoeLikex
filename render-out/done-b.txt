@@ -393,3 +393,4 @@ python3 tools/blender/grow.py render-out/moss/wild market_a4_fall
 bash tools/film/battle.sh render-out/clip4
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=880-959/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 bash tools/film/battle.sh render-out/clip5
+mkdir -p render-out/longbowman/draft && python3 tools/blender/soldiers.py render-out/longbowman/draft longbowman:1:test && python3 tools/blender/soldiers.py render-out/longbowman/draft longbowman:7:test && python3 tools/blender/soldiers.py render-out/longbowman/draft look:longbowman
