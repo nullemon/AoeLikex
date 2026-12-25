@@ -9,7 +9,7 @@ const NAMED = [
 export function licences(menu) {
   const first = menu.querySelector('.sheet'), page = document.createElement('div'), open = document.createElement('button');
   page.id = 'menu-licences'; page.className = 'sheet closed'; page.hidden = true; page.style.maxWidth = '520px';
-  page.innerHTML = `<div class="tale" tabindex="0" style="max-height:calc(100dvh - 190px);overflow-y:auto;padding:2px 8px;margin-bottom:8px">${NAMED.map(([what, who]) => `<p style="margin:4px 0 12px;font-size:16px;line-height:22px"><b style="display:block">${what}</b>${who}</p>`).join('')}</div><button class="primary" type="button" style="width:100%;margin:0">Back</button>`;
+  page.innerHTML = `<div class="tale" tabindex="0" style="max-height:calc(100dvh - 165px);overflow-y:auto;padding:2px 8px;margin-bottom:8px">${NAMED.map(([what, who]) => `<p style="margin:4px 0 12px;font-size:16px;line-height:22px"><b style="display:block">${what}</b>${who}</p>`).join('')}</div><button class="primary" type="button" style="width:100%;margin:0">Back</button>`;
   open.type = 'button'; open.id = 'btn-licences'; open.className = 'plain'; open.textContent = 'Licences'; open.style.cssText = 'display:block;margin:6px auto 0;min-height:36px;padding:0 14px;font-size:14px';
   const show = (on) => { first.hidden = on; page.hidden = !on; (on ? page.querySelector('.primary') : open).focus({ focusVisible: false, preventScroll: true }); };
   open.addEventListener('click', () => show(true)); page.querySelector('.primary').addEventListener('click', () => show(false));

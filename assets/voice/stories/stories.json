@@ -2631,6 +2631,64 @@
   ],
   "key": "1d1faff323e2"
  },
+ "pune_story": {
+  "s": 48.19,
+  "at": [
+   0.04,
+   3.2,
+   13.69,
+   23.12,
+   26.74,
+   34.4,
+   38.14,
+   45.2
+  ],
+  "say": [
+   "You know every lane of this town.",
+   "An army once razed it to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother.",
+   "Now Shaista Khan, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town.",
+   "Nobody can beat that army in the field.",
+   "But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums.",
+   "You are Shivaji, and you walk among them.",
+   "Two more bands have come in, some as labourers, some in the dress of the Khan's own soldiers.",
+   "You want the Khan, not his household."
+  ],
+  "key": "e5776e1bad36"
+ },
+ "pune_truth": {
+  "s": 88.22,
+  "at": [
+   0.04,
+   4.64,
+   12.51,
+   22.03,
+   27.75,
+   36.1,
+   39.52,
+   46.83,
+   55.74,
+   61.51,
+   66.12,
+   75.66,
+   80.5
+  ],
+  "say": [
+   "What happened in Pune in sixteen sixty-three.",
+   "Shaista Khan had taken the town in sixteen sixty and lived in the house of Shivaji's childhood.",
+   "In the night of the fifth of April sixteen sixty-three Shivaji went in with about four hundred men; some books give other numbers.",
+   "A wedding party had leave to pass, and part of his men came in with it.",
+   "Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan's own army.",
+   "After midnight they broke into the house.",
+   "Shaista Khan escaped through a window and lost three fingers; some say four.",
+   "It was no clean night: his son was killed, and so were several of his wives, servants and soldiers.",
+   "In the dark of those rooms people died who carried no weapon.",
+   "In this game that would be a defeat; in truth it happened.",
+   "The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until sixteen eighty-eight.",
+   "The house is gone, and nobody knows exactly where it stood.",
+   "That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours."
+  ],
+  "key": "9dacf543eeca"
+ },
  "purandar1665_story": {
   "s": 44.19,
   "at": [

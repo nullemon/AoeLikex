@@ -262,9 +262,9 @@ export const UNITS = {
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
     desc: 'General of the Pallavas. When he is wounded, his men will lead him away, and the army goes with him.',
   },
-  // ---- Naiki Devi (js/missions/naiki.js). Everybody wears the clothes of others.
+  // ---- Naiki Devi (js/missions/naiki.js). She has a picture of her own, which cannot fall; the others wear the clothes of others.
   naiki: {
-    name: 'Naiki Devi and the child king', art: 'warelephant', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
+    name: 'Naiki Devi and the child king', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     desc: 'You, with your son Mularaja beside you. Whoever can see him fights better. If the elephant is driven off, all is lost.',
   },
@@ -376,7 +376,7 @@ export const UNITS = {
     desc: 'Head of a great family of these valleys. He was called to Bijapur’s side and came to yours.',
   },
   moropant: {
-    name: 'Moropant Pingle', art: 'swordsman', hp: 400, atk: 14, armor: 2, range: 0.6, cooldown: 1.4, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
+    name: 'Moropant Pingle', art: 'mavala', hp: 400, atk: 14, armor: 2, range: 0.6, cooldown: 1.4, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
     desc: 'Your minister. He keeps accounts, builds forts and leads men on foot.',
   },
@@ -426,7 +426,7 @@ export const UNITS = {
     desc: 'A companion of Shivaji since their young days. If he falls his men waver, until his brother stands among them.',
   },
   suryaji: {
-    name: 'Suryaji Malusare', art: 'guardsman', hp: 520, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 7, pop: 1, hero: true,
+    name: 'Suryaji Malusare', art: 'mavala', hp: 520, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 7, pop: 1, hero: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { elephant: 1.5 },
     desc: 'The brother of Tanaji. He waits below the gate, and he does not lose his head.',
   },

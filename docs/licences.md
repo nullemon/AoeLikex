@@ -8,9 +8,9 @@ For the makers of the game, not for the player: nothing of this is shown in the 
 | Program (`index.html`, `js`, `css`) | written for this game; no game engine and no library | ours |
 | Pictures (`assets`) | modelled and rendered for this game by `tools/blender` | ours; Blender lays no claim to what is made with it |
 | Lettering (`assets/fonts`, carved titles) | drawn for this game in `tools/blender/glyphs*.py` and `letters.py` | ours |
-| Music and sounds | see `docs/sound-sources.md`: our own tunes; recordings that are CC0 or in the public domain | no credit required; the check named there is still to be done |
+| Music and sounds | see `docs/sound-sources.md`: our own tunes; 162 recordings listed as CC0 and one in the public domain (peafowl) | no credit required, may be sold, if the list is right. Checked on 25 December 2026 as far as possible from here: **12 recordings are doubtful** and 38 could not be checked; see there before the game is sold |
 | The conch of the attack alarm (`assets/sound/alarm_1.mp3`) | "Conch shell.ogg" by David Bolton, Wikimedia Commons, changed by `tools/sound/conch.py` | **CC BY 2.5: he must be named**, with a link to the licence and the note that it was changed |
-| Voices | spoken by the model Kokoro-82M, worked over by `tools/voice` | the model is under the Apache License 2.0 |
+| Voices (cries and stories) | spoken by the model Kokoro-82M, worked over by `tools/voice`; the model itself is not delivered | the model is under the Apache License 2.0, which asks nothing for what it speaks: no name, may be sold. Its page names CC BY recordings only for Japanese and French; no Japanese or French voice is used |
 | Heights of real places (`js/lands`) | Terrain Tiles, open data on AWS (Mapzen, Tilezen), cut and simplified by `tools/geo`; for India they rest on SRTM (NASA, USGS) and, for wide and sea parts, GMTED2010 and ETOPO1 | open; the source asks to be named: "SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey; ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration" (checked: docs/attribution.md of tilezen/joerd) |
 | History | retold in our own words from the sources listed in `docs/eras.md`, `docs/campaigns.md`, `docs/flags.md` | facts are free. Wikipedia's text is under CC BY-SA 4.0: do not copy its sentences |
 

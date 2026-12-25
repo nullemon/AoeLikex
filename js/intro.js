@@ -1,5 +1,5 @@
 // The opening film (assets/film/intro.mp4, or .webm for browsers without that decoder; music and sounds are part of it). It plays by itself once on every device, before the start screen, and again
-// only from the button "Intro". A black sheet lies over everything while it runs; the film itself ends in the dark, then the sheet goes away in 0.8 s and the start screen begins beneath it.
+// only from the button "Intro". A black sheet lies over everything while it runs; the film ends on the title, which stays while the sheet goes away in 0.8 s and the start screen begins beneath it.
 // Any click, key or touch ends it. Whatever goes wrong, the start screen always begins: play() never fails.
 //   app.intro = new Intro(app); app.intro.first();      once, when the page opens
 //   app.intro.play();                                    from the button

@@ -5,7 +5,7 @@
   "title": "Two Roads",
   "when": "Vengi and Maski, about 1021",
   "story": "You are <b>Rajendra</b>, king of the Cholas, and your father’s empire is yours to keep. In Vengi, on the eastern coast, your sister’s son should be king, but his half brother has taken the land. Behind the half brother stands Jayasimha of the Chalukyas, who has also crossed the river in the west. So there are two enemies and two roads. Your general Araiyan Rajarajan will take one of them. You take the other. Between you waits one reserve, and it can only go one way at a time.",
-  "hint": "Hold the river in the west with few men, send the reserve to Vengi first, and bring it back in time.",
+  "hint": "Hold the river with few men, send your spare troops to Vengi first, and bring them back in time.",
   "goals": [
    "Put your nephew on the throne of Vengi",
    "Drive Jayasimha back over the river",
@@ -13,10 +13,10 @@
   ],
   "messages": [
    "Two messengers at once, one from the east and one from the west.",
-   "Araiyan Rajarajan has reached Vengi. He asks for the reserve.",
+   "Araiyan Rajarajan has reached Vengi. He asks for your spare troops.",
    "Dust beyond the river. Jayasimha is testing the fords.",
    "The half brother is leaving Vengi. Your nephew is at the gate!",
-   "Now bring the reserve back, and quickly!",
+   "Now bring the spare troops back, and quickly!",
    "Jayasimha is turning round. The river is far enough."
   ],
   "won": "Your nephew is king in Vengi, and Jayasimha is back beyond the river. Neither road needs you today.",
@@ -44,7 +44,7 @@
   "goals": [
    "Reach the Ganges and fill the jar",
    "Bring the jar back to the Godavari",
-   "Keep half of your column alive"
+   "Keep half of your men alive"
   ],
   "messages": [
    "The last Chola post is behind you. From here nobody knows us.",
