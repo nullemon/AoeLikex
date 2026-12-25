@@ -6,7 +6,7 @@ so that the same army can be shown as a quick grey sketch or rendered by opening
 import math
 import numpy as np
 from opening_elephant import *
-from opening_people import Man, lin3, closed, grid
+from opening_people import Man, lin3, closed, grid, A0
 
 FPS = 24.
 
@@ -121,6 +121,7 @@ class Howdah:
 
 
 # ------------------------------------------------------------------ riders
+def m_z(s): return s.man.size
 class Rider:
     """Horse and man at a canter; mane, forelock, tail and rein fly by themselves. The seat gives with the horse, the head stays calm."""
     COATS = [('#5a3018', '#1a100b'), ('#3a2113', '#120c09'), ('#7a4a26', '#2a170c'), ('#8d8478', '#4a4640'), ('#241812', '#0e0a08'), ('#6b4428', '#c9b89a')]
@@ -169,8 +170,9 @@ class Rider:
         s.p.append(dict(name='mane', F=np.array(FF), mat='hair', rest=np.zeros((off, 3), np.float32), col=np.array(CC))); s.wind = wind; s.man = Man('rider', 40 + seed, cell, warm=True, coat=('#b9ab8e', '#8f5a2a', '#8a2f20', '#a39a86', '#54603f', '#b0894a', '#6d2a20', '#c2b698')[(seed * 5) % 8])
         tc_ = ('#b5651d', '#8a2319', '#cbb88f', '#9a3a22', '#c79a4a')[seed % 5 if seed != 2 else 0]; s.man.parts = [(n_, V_, F_, W_, q_, col_ * lin3(tc_) / col_.mean(0) if n_ in ('turban', 'tail') else col_) for n_, V_, F_, W_, q_, col_ in s.man.parts]; s.th = Things(); s.pole = flag
         if flag: z = np.linspace(-.9, flag, 24); s.th.add('pole', *tube(np.stack([0 * z, 0 * z, z], 1), np.linspace(.020, .014, 24), 8), 'wood', '#5a2a1c', 'spear')
-        elif lance: spear(s.th, 'spear', g.uniform(2.7, 3.2), g, 1.25)
+        elif lance: spear(s.th, 'spear', g.uniform(2.7, 3.2), g, .92)      # held outside the leg, the butt beside the flank
         shield(s.th, 'shield', .25, g.choice(['#2a1a12', '#3a1813', '#1f1a18'])); sword(s.th, 'sword'); f0 = tube(np.arange(14)[:, None] * [.01, 0, 0], .006, 6)[1]; s.rein = [dict(name='rein', F=f0, mat='leather', rest=np.zeros((84, 3), np.float32), col=np.repeat(lin3('#2e1a10')[None], 84, 0)) for _ in (0, 1)]; s.w = g.uniform(0, 6.28, 4)
+        a = np.linspace(0, math.pi, 13); arch = np.stack([0 * a, .062 * np.cos(a), .035 + .085 * np.sin(a)], 1); s.iron = [(tube(np.r_[[(0, .062, -.004)], arch, [(0, -.062, -.004)]], .0055, 7), 'iron'), (solid(lambda P: ((abs(P[0]) / .030) ** 4 + (abs(P[1]) / .066) ** 4 + (abs(P[2] + .006) / .007) ** 4) ** .25 * .007 - .007, (-.045, -.08, -.02), (.045, .08, .012), .004), 'iron')]; s.stir = [dict(name='stirrup', F=q[1], mat=m_, rest=np.asarray(q[0], np.float32), col=np.repeat(lin3('#5a5148')[None], len(q[0]), 0)) for _ in (0, 1) for q, m_ in s.iron]; f1 = tube(np.arange(9)[:, None] * [.01, 0, 0], .008, 6)[1]; s.stir += [dict(name='leather', F=f1, mat='leather', rest=np.zeros((54, 3), np.float32), col=np.repeat(lin3('#3a2014')[None], 54, 0)) for _ in (0, 1)]
         if kept is None: s.run(n)
         else: s.hair = [np.split(h, np.cumsum([l[4] for l in s.locks])[:-1]) for h in kept]
 
@@ -186,11 +188,20 @@ class Rider:
                 out.append(c.P.copy())
             if k >= 0: s.hair.append(out)
 
-    def static(s): return s.p + [dict(name=n, F=F, mat=m, rest=V, col=c) for n, V, F, W, m, c in s.man.parts] + s.th.static() + s.rein
+    def static(s): return s.p + [dict(name=n, F=F, mat=m, rest=V, col=c) for n, V, F, W, m, c in s.man.parts] + s.th.static() + s.rein + s.stir
     def places(s, k):
         t = k / FPS; B = s.gait.pose(t); m = s.man; z = m.size; p = lambda f, n=1: math.cos(2 * math.pi * n * ((t - s.gait.t0) / s.gait.T - f)); rb = B['loin']; calm = move((s.gait.x0 + s.gait.v * (t - s.gait.t0), s.gait.y0, 0)); A = rb * .55 + calm * .45; u, _, v = np.linalg.svd(A[:3, :3]); A[:3, :3] = u @ v; seat = A @ move((0, 0, 1.535 - .905 * z + .012 * p(.35))) @ about((0, 0, .95 * z), rot('y', 6 - 3 * p(.15))); C = lambda v_: put(seat, V3(*v_) * z); bit = lambda sd: put(B['head'], V3(1.285, .045 * sd, 1.475)); lh = put(rb, V3(.42, .06, 1.63)); lh = lh + .03 * (bit(1) - lh); w = s.w; rh = C((.40 + .03 * p(.3), -.30, 1.16 + .02 * p(.1)))
-        # bent forward from the hip, leg back, heel down
-        M = m.sit(seat @ about((0, 0, .95 * z), rot('y', 9 + 2 * p(.45))), 58, 66, 25 + 4 * p(.45), -4, -7 + 3 * p(.55), 8 * math.sin(.9 * t + w[0]), {1: lh, -1: rh}, feet=-34, back=14); up = V3(.60 + .035 * p(.25), -.16, 1) if not s.pole else V3(-.05 + .025 * p(.25), 0, 1); pl = {'spear': m.grip(M, -1, up), 'shield': M['chest'] @ move(V3(-.165, .03, 1.27) * z) @ rot('y', -86) @ rot('z', 20), 'sword': M['pelvis'] @ move(V3(.02, .20, .98) * z) @ rot('y', -30 + 6 * p(.2)) @ rot('x', -8)}; return B, M, pl, bit, lh
+        # bent forward from the hip, leg back, heel down; lance outside the right leg, sword at the left hip, clear of leg and flank
+        M = m.sit(seat @ about((0, 0, .95 * z), rot('y', 9 + 2 * p(.45))), 58, 66, 25 + 4 * p(.45), -4, -7 + 3 * p(.55), 8 * math.sin(.9 * t + w[0]), {1: lh, -1: rh}, feet=-34, back=14); up = V3(.60 + .035 * p(.25), .24, 1) if not s.pole else V3(-.05 + .025 * p(.25), .12, 1); pl = {'spear': m.grip(M, -1, up), 'shield': M['chest'] @ move(V3(-.165, .03, 1.27) * z) @ rot('y', -86) @ rot('z', 20), 'sword': M['pelvis'] @ move(V3(.02, .31, 1.00) * z) @ rot('y', -52 + 6 * p(.2)) @ rot('x', 16)}; return B, M, pl, bit, lh
+    def clear(s, P, Ms, off):
+        """A cord that touches the neck lies on it."""
+        from scipy.spatial import cKDTree
+        V = s.neck[0](Ms); N = (s.neck[1](Ms) - V) / .01; P = P.copy()
+        T = cKDTree(V)
+        for k in range(9):
+            q, i = T.query(P); d = ((P - V[i]) * N[i]).sum(1); P += np.clip(off - d, 0, .2)[:, None] * N[i] * (q < .16)[:, None]
+            if k < 8: P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+        return P
     def on_neck(s, H, Ms):
         """No hair of the mane sinks into the neck: whatever is below the skin is laid upon it, in layers, so that the mane keeps its thickness."""
         from scipy.spatial import cKDTree
@@ -205,5 +216,9 @@ class Rider:
             T = np.gradient(c, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; X = np.cross(T, (0, 1, .1)); X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-9; Y = np.cross(T, X); q = np.linspace(0, 1, m_)
             for h in range(hs): e = rr[h] * (.35 + 1.5 * np.sin(np.minimum(q * 2.0, 1.9)) * (1 + .5 * tw[h] * q)); c2 = np.stack([np.interp(q * ln[h], q, c[:, i]) for i in range(3)], 1) + (np.cos(a[h] + tw[h] * 3 * q) * e)[:, None] * X + (np.sin(a[h] + tw[h] * 3 * q) * e)[:, None] * Y; o = Y * (.0052 * (1 - .8 * q))[:, None]; H.append(np.stack([c2 - o, c2 + o], 1).reshape(-1, 3))
         out.append(s.on_neck(np.concatenate(H), Ms)); out += s.man.mesh(M) + s.th.at(pl); a = np.linspace(0, 1, 14)[:, None]
-        for sd in (1, -1): b = bit(sd); c = b * (1 - a) + (lh + [0, .012 * sd, 0]) * a; k_ = 4 * (a * (1 - a))[:, 0]; c[:, 2] -= .11 * k_; c[:, 1] += sd * .09 * k_ * (1 - a[:, 0]); out.append(tube(c, .006, 6)[0])
+        for sd in (1, -1): b = bit(sd); c = b * (1 - a) + (lh + [0, .012 * sd, 0]) * a; k_ = 4 * (a * (1 - a))[:, 0]; c[:, 2] -= .11 * k_; c[:, 1] += sd * .09 * k_ * (1 - a[:, 0]); out.append(tube(s.clear(c, Ms, .016), .006, 6)[0])
+        tops = []
+        for k_, sd in (('R', -1), ('L', 1)):
+            Q = M['foot' + k_] @ move(V3(A0[0] + .085, A0[1] * sd, 0) * m_z(s)); [out.append(put(Q, q[0])) for q, _ in s.iron]; tops.append((sd, put(Q, V3(0, 0, .118))))
+        for sd, e in tops: a = np.linspace(0, 1, 9)[:, None]; b = put(B['loin'], V3(.06, .205 * sd, 1.47)); out.append(tube(b * (1 - a) + e * a + [0, sd * .02, 0] * np.sin(math.pi * a), .008, 6)[0])
         return out
