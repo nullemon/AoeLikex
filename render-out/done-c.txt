@@ -336,3 +336,4 @@ python3 tools/blender/grow.py render-out/moss/grow elephantpen
 mkdir -p render-out/story8 && ONLY=village W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_4 boards
 python3 tools/blender/grow.py render-out/moss/grow wonder_a3
 python3 tools/blender/grow.py render-out/moss/wild tower_a4_fall
+python3 tools/blender/grow.py render-out/moss/wild house2_a2_fall
