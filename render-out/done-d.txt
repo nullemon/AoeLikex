@@ -72,3 +72,4 @@ mkdir -p render-out/story8 && ONLY=mid W=1800 SAMPLES=48 RES=84 THREADS=4 python
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 actor:horse2:4-7
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 actor:home1:4-7
 CAST=/tmp/gatecast_21 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 126-131
+mkdir -p render-out/story8 && ONLY=hills W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_3 boards
