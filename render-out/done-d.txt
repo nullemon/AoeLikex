@@ -107,3 +107,4 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 town
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 stable_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_y_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow barracks_a4
+python3 tools/blender/grow.py render-out/moss/grow gate_y_a2
