@@ -220,7 +220,7 @@ export const chakan = {
 
     // the storming parties
     if (g.time > T.next && g.time < END - 25) {
-      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = 6 + T.wave * 0.55 + (T.blown ? 1 : 0), at = cell(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
+      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = 6 + T.wave * 0.6 + (T.blown ? 4 : 0), at = cell(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
       for (const [type, share] of [['swordsman', 0.62], ['spearman', 0.2], ['matchlockman', 0.18]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, T.blown ? 'They come into the gap!' : gap ? 'Their soldiers run for the broken wall.' : 'Their soldiers come for the gate, with axes and beams.', true);
     }

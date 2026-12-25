@@ -30,7 +30,16 @@ SIZES = {'sanga': .78, 'sangascars': .78, 'babur': .75, 'mahmudkhalji': .76, 'ib
 KIN = dict(sanga='rajput', sangascars='rajput', ibrahimlodi='rajput', hasankhan='rajput', babur='ghuridarcher', mahmudkhalji='savar', ajja='rajput', lodihorse='ghuridlancer')      # whose movements they share
 COATS = dict(sanga=horse.WHITE, sangascars=horse.WHITE, babur='#7c4a2a', mahmudkhalji='#2b2422', ibrahimlodi='#6b4022', hasankhan='#4a2a1a', ajja='#7e3416', lodihorse='#5d3a22')
 DYES = dict(malwahorse=(350, .80, .85), gujarathorse=(38, .85, 1.15), mewatihorse=(105, .42, .80))      # hue, strength, light of the coat
-CLOTHS = dict(sanga=horse.rajput_cloth, sangascars=horse.rajput_cloth, babur=horse.felt_cloth, mahmudkhalji=horse.king_cloth, ajja=horse.rajput_cloth, lodihorse=horse.felt_cloth)
+
+
+def steppe_cloth(field, rim):
+    """Appliqued felt: large cream lozenges on a plain field, a broad edge in the owner's colour. No crosses or hooks in it (as in heroes.py)."""
+    def cloth(x, h, e, t):
+        D = horse.DYE; d = abs((x / .15) % 1 - .5) + abs((h / .13) % 1 - .5); return horse.weave(e, t, ((.012, D['cream']), (.052, D['team']), (.012, D[rim])), horse.pick(d < .13, D['gold'], horse.pick((d > .24) & (d < .37), D['cream'], D[field])))
+    return cloth
+
+
+CLOTHS = dict(sanga=horse.rajput_cloth, sangascars=horse.rajput_cloth, babur=steppe_cloth('madder', 'cream'), mahmudkhalji=horse.king_cloth, ajja=horse.rajput_cloth, lodihorse=steppe_cloth('madder', 'cream'))
 
 GEAR = pe.GEAR; PAD, GREEN, WINE, NIGHT = '#f0e3c2', '#2c5a4c', '#6e1f2c', '#2d2b38'; gilt = lambda n, c: weave('dot', n, .040, c, GLD)
 GEAR['sanga'] = dict(skin='#bd8152', torso='quilt', coat=(PAD, '#b5762e', MAD), edge=SAF, sleeve=edged(PAD, (.012, GLD), (.010, MAD)), long=PAD, dhoti=edged(PAD, (.012, GLD), (.022, SAF), (.008, GLD)), nopleat=True, hem=.275,
