@@ -1,59 +1,111 @@
-// What soldiers shout when they fall upon the enemy, each people in the tongue its battle poems were written in: Sanskrit for the kingdoms
-// of the north, Tamil for the Cholas, Persian for the Ghurids, Greek for the Macedonians. Words, meanings and sources: docs/eras.md.
-// The voices are made by tools/voice/shout.py. No cry names a god.
+// What soldiers shout when they fall upon the enemy and what people answer when they are sent, each in the tongue its poems were written in:
+// Sanskrit for the kingdoms of the north, Tamil for the Cholas, Persian for the Ghurids, Greek for the Macedonians; in the Shahi Age the
+// north speaks Hindavi and its horsemen of the court Persian. Words, meanings and sources: docs/eras.md. The voices are made by tools/voice/shout.py. No cry names a god.
 // They are only heard, never written on the screen (the owner's wish).
 import { woman } from './data.js';
 
-const TONGUES = { north: ['abhidravata', 'tishtha', 'hata', 'grihnita'], tamil: ['edu', 'vidu'], persian: ['gir'], greek: ['alala', 'eleleu'] };
-// What they answer, speaking: when they are chosen, when they are sent somewhere, when they are given work.
-const ANSWERS = {
-  north: { ask: ['kim', 'ajna'], go: ['gacchami', 'tatha'], work: ['karomi', 'tatha'] }, tamil: { ask: ['enna'], go: ['celvom', 'nandru'] },
-  persian: { ask: ['farman'], go: ['baram', 'ravim'] }, greek: { ask: ['keleue', 'tidei'], go: ['iomen', 'estai'] },
+// cry: in battle; ask: when a group is chosen; go: when sent; gather, build: when given work.
+const TONGUES = {
+  north: { cry: ['abhidravata', 'tishtha', 'hata', 'grihnita', 'jahi'], ask: ['kim', 'ajna', 'karyam'], go: ['gacchami', 'tatha', 'badham'], gather: ['karomi', 'anayami', 'tatha'], build: ['racayami', 'karishyami', 'badham'] },
+  hindavi: { cry: ['maru', 'dharu'], ask: ['hukm', 'hazir'], go: ['chalo', 'johukm'], gather: ['abhi', 'johukm', 'hojaega'], build: ['hojaega', 'abhi', 'johukm'] },
+  tamil: { cry: ['edu', 'vidu'], ask: ['enna', 'anai'], go: ['celvom', 'nandru', 'avvare'] },
+  persian: { cry: ['gir', 'bikoshid'], ask: ['farman', 'amade'], go: ['baram', 'ravim', 'kunam'] },
+  ruler: { cry: ['maru', 'dharu'], go: ['chalo', 'abhi'] }, // the same Hindavi, but a king does not say 'as you order'
+  greek: { cry: ['alala', 'eleleu'], ask: ['keleue', 'tidei'], go: ['iomen', 'estai', 'poiesomen'] },
 };
-const SPEAKS = { cholaguard: 'tamil', ghuridarcher: 'persian', ghuridlancer: 'persian', muizz: 'persian', mughalhorse: 'persian', mughalbow: 'persian', mujahidbeg: 'persian', hakimkhan: 'persian', phalangite: 'greek', companion: 'greek', alexander: 'greek' };
+// Who lends each kind of unit its voice, and what that person speaks if not the tongue of the north. Kings have a voice of their own.
+const PERSON = {
+  spearman: 'spear', swordsman: 'sword', guardsman: 'guard', archer: 'archer', horseman: 'rider', rajput: 'rider', chariot: 'rider', prince: 'rider', elephant: 'mahout', warelephant: 'mahout',
+  muizz: 'ghor', ghuridlancer: 'lancer', ghuridarcher: 'bowman', alexander: 'alexander', companion: 'companion', phalangite: 'phalanx', savar: 'savar', matchlockman: 'matchlock', cannon: 'gunner',
+  siegegun: 'gunner', mughalhorse: 'savar', mughalbow: 'savar', hakimkhan: 'savar', mujahidbeg: 'savar', mewarhorse: 'rider', bhil: 'archer', ranapunja: 'archer', amarsingh: 'rider', jhala: 'guard', jaimal: 'sword', patta: 'rider',
+  jagannath: 'sword', mansingh: 'guard', bhamashah: 'elder', carter: 'man', supplycart: 'man',
+};
+const SPEAKS = { chola: 'tamil', cholab: 'tamil', ghor: 'persian', lancer: 'persian', bowman: 'persian', alexander: 'greek', companion: 'greek', phalanx: 'greek', savar: 'persian', matchlock: 'hindavi', gunner: 'hindavi' };
+const MEN = ['boy', 'man', 'elder'], WOMEN = ['girl', 'wife', 'granny'], VILLAGE = [...MEN, ...WOMEN];
+export const personOf = (u) => (u.type === 'villager' ? (woman(u) ? WOMEN : MEN)[(u.id >> 1) % 3] : u.type === 'cholaguard' ? (u.id % 2 ? 'chola' : 'cholab') : PERSON[u.type] || (u.def.hero ? 'king' : 'spear'));
+// A battle of the campaigns is told with the buildings of the Kila Age and yet belongs to the time of guns when any of these stands in it.
+const LATE = new Set(['matchlockman', 'savar', 'cannon', 'siegegun', 'mughalhorse', 'mughalbow', 'mewarhorse', 'pratap']), known = new WeakSet();
+const late = (g) => known.has(g) || Boolean(g.mission && g.ents.some((e) => LATE.has(e.type)) && known.add(g));
+const tongueOf = (g, u, p) => SPEAKS[p] || (g.players[u.owner].age > 3 || late(g) ? (p === 'king' ? 'ruler' : 'hindavi') : 'north');
+const takesOf = (p, tongue) => (VILLAGE.includes(p) || (tongue === 'hindavi' && !SPEAKS[p]) ? 1 : 2); // how many recordings there are of each word
+const pitchOf = (u) => (u.def.hero ? 1 : 0.965 + (u.id * 7 % 10) / 130); // no two spearmen quite alike, and each always the same
+
 const QUIET = 14, EACH = 11; // seconds without blows until the next clash opens with a roar; before one man shouts again
+const AGAIN = 7; // seconds before one person says the same word again
+const MANY = 3; // cries of single men sounding at once: more would be a wall of noise
+const LOUD = { answer: 0.68, cry: 0.86, roar: 1.1, far: 0.3 };
 const rank = (u) => (u.def.hero ? 1e6 : 0) + u.def.hp * (u.def.atk || 0); // kings first, then the strongest; among equals anyone
 const first = (a) => a.map((u) => [rank(u) + Math.random(), u]).reduce((m, q) => (!m || q[0] > m[0] ? q : m), null)?.[1] || null;
-const voiceOf = (u) => (woman(u) ? 4 + (u.id >> 1) % 3 : u.def.hero && u.type !== 'prince' ? 0 : 1 + u.id % 3); // kings have a voice of their own
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const now = () => performance.now() / 1000;
 
 export class Cries {
   constructor(audio) { this.audio = audio; this.bufs = new Map(); this.begin(); }
-  begin() { this.men = new Map(); this.side = {}; this.told = this.turn = 0; this.lastWord = ''; }
+  begin() { this.men = new Map(); this.side = {}; this.said = new Map(); this.fresh = new Map(); this.sounding = []; this.told = -9; this.turn = 0; this.lastWord = ''; }
   load(name) {
     if (!this.bufs.has(name)) this.bufs.set(name, fetch(`assets/voice/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => this.audio.ctx.decodeAudioData(b, ok, no))).catch(() => null));
     return this.bufs.get(name);
   }
-  // A blow or a shot by the unit with this id. The first of a fight brings a roar from the whole line, later ones a voice here and there.
+  // Whoever is chosen will be sent in a moment: have those words ready, one after another, so that the answer comes with the click.
+  async ready(p, tongue, kinds) {
+    if (!this.audio.ctx || this.audio.muted) return;
+    for (const k of kinds) for (const w of TONGUES[tongue][k] || []) for (let n = 0; n < takesOf(p, tongue); n++) await this.load(`${w}_${p}${n}`);
+  }
+  // A word this person has not said just now, and another than the last one heard; nothing if everything was said a moment ago.
+  word(u, of, last) {
+    const mind = this.said.get(u.id) || {}, t = now(), free = of.filter((w) => t - (mind[w] ?? -99) > AGAIN), other = free.filter((w) => w !== last), w = pick(other.length ? other : free);
+    if (w) { mind[w] = t; this.said.set(u.id, mind); } return w;
+  }
+  // Of the recordings of a word the one not heard last.
+  take(w, p, many) { const k = `${w}_${p}`, n = many < 2 ? 0 : this.fresh.has(k) ? 1 - this.fresh.get(k) : Math.floor(Math.random() * 2); this.fresh.set(k, n); return k + n; }
+  // A blow or a shot by the unit with this id. The first of a fight brings a roar from the whole line, later ones a voice here and there;
+  // in a great battle also voices from further back, two or three at a time and softer.
   blow(g, id) {
-    const u = g.byId.get(id); if (!u || u.kind !== 'unit' || u.type === 'villager' || u.def.cls === 'elephant') return;
-    const s = this.side[u.owner] || (this.side[u.owner] = { blow: -99, cry: -99 }), t = g.time, fresh = t - s.blow > QUIET; s.blow = t;
-    if (fresh) { this.cry(g, u, g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === u.owner && e.type !== 'villager' && Math.hypot(e.x - u.x, e.y - u.y) < 7).length >= 5); return; }
-    if (t - s.cry < s.wait || t - (this.men.get(id) ?? -99) < EACH || Math.random() > 0.3) return;
-    this.cry(g, u, false);
+    const u = g.byId.get(id); if (!u || u.kind !== 'unit' || VILLAGE.includes(personOf(u))) return;
+    const s = this.sideOf(u), t = g.time, fresh = t - s.blow > QUIET; s.blow = t; s.fighters.set(id, t);
+    const near = () => g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === u.owner && e.type !== 'villager' && Math.hypot(e.x - u.x, e.y - u.y) < 7).length >= 5;
+    if (fresh) { this.cry(g, u, near()); return; }
+    if (t - s.cry < s.wait) return;
+    for (const [k, at] of s.fighters) if (t - at > 5) s.fighters.delete(k);
+    const many = s.fighters.size;
+    if (many >= 8 && t - s.roar > 26 && Math.random() < 0.25 && near()) { this.cry(g, u, true); return; }
+    if (t - (this.men.get(id) ?? -99) < EACH || Math.random() > 0.3) return;
+    this.cry(g, u, false); if (many >= 8 && Math.random() < 0.55) this.further(g, u, s, many);
+  }
+  sideOf(u) { return this.side[u.owner] || (this.side[u.owner] = { blow: -99, cry: -99, roar: -99, wait: 0, fighters: new Map() }); }
+  further(g, u, s, many) {
+    const others = [...s.fighters.keys()].map((k) => g.byId.get(k)).filter((e) => e && !e.dead && e !== u && g.time - (this.men.get(e.id) ?? -99) >= EACH).sort(() => Math.random() - 0.5).slice(0, many >= 16 ? 2 : 1);
+    others.forEach((e, k) => { this.men.set(e.id, g.time); setTimeout(() => { if (!e.dead && !g.over) this.cry(g, e, false, true); }, 260 + k * 330 + Math.random() * 240); });
   }
   // The player chose a group ('ask') or sent units ('go', 'work', 'fight'): the highest in rank answers for all. One man chosen alone says
   // nothing, and a king asks nobody for orders: his first man does. An order cuts short the answer to a choice.
   answer(g, units, what) {
-    const all = units.filter((u) => u.kind === 'unit' && u.owner === 0), ask = what === 'ask', u = first(ask ? all.filter((q) => !q.def.hero) : all), now = performance.now();
-    if (!u || (ask && all.length < 2)) return;
-    if (what === 'fight' && u.type !== 'villager') { if (g.time - ((this.side[0] || {}).cry ?? -99) > 2.5) { this.hush(); this.cry(g, u, false); } return; }
-    if (now - this.told < (ask ? 1300 : this.asked ? 0 : 700)) return; // an order always answers over a click
-    const of = ANSWERS[SPEAKS[u.type] || 'north'], a = of[what] || of.go, some = a.filter((w) => w !== this.lastWord), w = this.lastWord = pick(some.length ? some : a);
-    this.told = now; this.asked = ask; this.hush(); const turn = this.turn; this.voice(w + voiceOf(u), undefined, 0, 0.5, 0.97 + (u.id * 7 % 10) / 150).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
+    const all = units.filter((u) => u.kind === 'unit' && u.owner === 0), ask = what === 'ask', u = first(ask ? all.filter((q) => !q.def.hero) : all), t = now();
+    if (!u) return;
+    const p = personOf(u), tongue = tongueOf(g, u, p), of = TONGUES[tongue];
+    if (ask) { const boss = first(all), q = personOf(boss), l = tongueOf(g, boss, q); this.ready(q, l, boss.type === 'villager' ? ['go', 'gather', 'build'] : ['go', 'cry']); if (all.length < 2) return; }
+    if (what === 'fight' && !VILLAGE.includes(p)) { if (g.time - this.sideOf(u).cry > 2.5) { this.hush(); this.cry(g, u, false); } return; }
+    if (t - this.told < (ask ? 1.3 : this.asked ? 0 : 0.7)) return; // an order always answers over a click
+    if (what === 'work') what = u.order && u.order.t === 'build' ? 'build' : 'gather';
+    const w = this.word(u, of[what] || of.go, this.lastWord); if (!w) return;
+    this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
+    this.voice(this.take(w, p, takesOf(p, tongue)), undefined, 0, LOUD.answer, pitchOf(u)).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
   }
   hush() { this.turn++; if (this.talk) try { this.talk.stop(); } catch (e) { /* it has ended */ } this.talk = null; }
-  cry(g, u, all) {
-    const s = this.side[u.owner] || (this.side[u.owner] = { blow: -99 }), of = TONGUES[SPEAKS[u.type] || 'north'], some = of.filter((w) => w !== s.word), w = pick(some.length ? some : of);
-    s.word = w; s.cry = g.time; s.wait = 1.8 + Math.random() * 2.4; this.men.set(u.id, g.time);
-    this.voice(all ? w + '_all' : w + voiceOf(u), u.x, u.y, all ? 0.95 : 0.6, all ? 1 : 0.95 + (u.id * 7 % 10) / 90);
+  cry(g, u, all, far = false) {
+    const s = this.sideOf(u), p = personOf(u), tongue = tongueOf(g, u, p); this.sounding = this.sounding.filter((end) => end > now());
+    if (!all && this.sounding.length >= MANY) return;
+    const w = this.word(u, TONGUES[tongue].cry, s.word); if (!w) return;
+    s.word = w; if (!far) { s.cry = g.time; s.wait = 2.2 + Math.random() * 2.8; } if (all) s.roar = g.time; this.men.set(u.id, g.time); this.sounding.push(now() + (all ? 1.8 : 1.1));
+    this.voice(all ? this.take(w, 'all', 2) : this.take(w, p, takesOf(p, tongue)), u.x, u.y, all ? LOUD.roar : far ? LOUD.far : LOUD.cry, all ? 1 : pitchOf(u), far);
   }
-  async voice(name, x, y, vol, rate) {
+  async voice(name, x, y, vol, rate, far = false) {
     const a = this.audio; if (!a.ctx || a.muted) return;
-    const asked = performance.now(), b = await this.load(name); if (!b || a.muted || performance.now() - asked > 600) return; // too late to fit the blow
-    const [h, v, near] = a.ear && x !== undefined ? a.ear(x, y) : [0, 0, 1]; vol *= Math.exp(-Math.max(0, Math.hypot(h, v) - 0.75) * 1.9) * near; if (vol < 0.03) return;
-    const c = a.ctx, s = c.createBufferSource(), k = c.createGain(); s.buffer = b; s.playbackRate.value = rate; k.gain.value = vol; s.connect(k);
-    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.7, Math.min(0.7, h * 0.6)); k.connect(p); p.connect(a.out); } else k.connect(a.out);
-    s.start(); return s;
+    const asked = performance.now(), b = await this.load(name); if (!b || a.muted || performance.now() - asked > (x === undefined ? 1200 : 600)) return; // too late to fit the click or the blow
+    const [h, v, near] = a.ear && x !== undefined ? a.ear(x, y) : [0, 0, 1], off = Math.max(0, Math.hypot(h, v) - 0.75); vol *= Math.exp(-off * 1.9) * near; if (vol < 0.03) return;
+    const c = a.ctx, s = c.createBufferSource(), k = c.createGain(); s.buffer = b; s.playbackRate.value = rate; k.gain.value = vol; let end = k;
+    if (far || off > 0.1) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = far ? 2300 : Math.max(1400, 7000 * Math.exp(-off * 2)); s.connect(f); f.connect(k); } else s.connect(k); // air takes the sharpness from a far voice
+    if (c.createStereoPanner && x !== undefined) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.7, Math.min(0.7, h * 0.6)); k.connect(p); end = p; }
+    end.connect(a.out); s.start(); return s;
   }
 }

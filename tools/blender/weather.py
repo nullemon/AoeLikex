@@ -88,7 +88,7 @@ def still_water(W, H):
 
 def mirror():
     """What standing water shows of a broken monsoon sky, 256 x 256 map pixels, joined at the edges. js/puddles.js lays it into the hollows."""
-    n, o = 256, 64; g = scene(n + o, n + o, 0, 0); g.hide_render = True; s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 16)); s.render.threads_mode = 'FIXED'; s.render.threads = 1; m = still_water(n + o, n + o).astype(np.float32)
+    n, o = 256, 64; g = scene(n + o, n + o, 0, 0); g.hide_render = True; s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 16)); s.render.threads_mode = 'FIXED'; s.render.threads = 1; s.render.resolution_x = s.render.resolution_y = n + o; m = still_water(n + o, n + o).astype(np.float32)
     for ax, k in ((0, 1), (1, 3), (0, 1), (1, 2)): m = sum(np.roll(m, d, ax) for d in range(-k, k + 1)) / (2 * k + 1)      # few samples leave grain; water lies smooth
     u = np.linspace(0, 1, o)[None]; m[:, :o] = m[:, :o] * u + m[:, n:] * (1 - u); m[:o] = m[:o] * u.T + m[n:] * (1 - u.T); m = m[:n, :n]
     lo, hi = np.percentile(m, (4, 96)); m = np.clip((m - lo) / (hi - lo), 0, 1); Image.fromarray((np.round(m * 31) * 8).astype(np.uint8)).save(os.path.join(OUT, 'mirror.png'), optimize=True); print('done mirror')

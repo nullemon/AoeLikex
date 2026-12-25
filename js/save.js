@@ -50,6 +50,8 @@ export function thaw(text) {
 // slots: 'auto' is written by itself every minute and when the page is left, 'mine' by the Save button
 export function store(slot, text) { try { localStorage.setItem(KEY + slot, text); return true; } catch (e) { return false; } }
 export function forget(slot) { try { localStorage.removeItem(KEY + slot); } catch (e) { /* storage unavailable */ } }
+// A game that could not be opened is put aside, not thrown away: a later version, or one whole again after a half-finished update, may read it.
+export function aside(slot) { try { const text = localStorage.getItem(KEY + slot); localStorage.removeItem(KEY + slot); if (text) localStorage.setItem(KEY + 'aside', text); } catch (e) { /* storage unavailable or full */ } }
 // Is there a game that this version cannot open any more? Then the player is told so.
 export function outdated() {
   for (const slot of ['auto', 'mine']) {
@@ -59,7 +61,8 @@ export function outdated() {
 }
 export function newest() {
   let best = null;
-  for (const slot of ['auto', 'mine']) {
+  for (const slot of ['auto', 'mine', 'aside']) {
+    if (slot === 'aside' && best) break;
     try {
       const text = localStorage.getItem(KEY + slot);
       if (!text) continue;

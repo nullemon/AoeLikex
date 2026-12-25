@@ -43,6 +43,7 @@ export async function summon(id) {
   if (MISSIONS[id]) return MISSIONS[id];
   const at = find(id);
   if (!at) throw new Error(`there is no battle called ${id}`);
+  if (globalThis.freshScript) await globalThis.freshScript(new URL(`./missions/${at.campaign.id}.js`, import.meta.url).href).catch(() => {}); // never an outdated copy: index.html
   const file = await import(`./missions/${at.campaign.id}.js`);
   for (const c of at.campaign.chapters) if (file[c.id]) MISSIONS[c.id] = { id: c.id, title: c.title, ...file[c.id] };
   if (!MISSIONS[id]) throw new Error(`${id} is missing from js/missions/${at.campaign.id}.js`);

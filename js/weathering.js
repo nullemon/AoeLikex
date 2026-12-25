@@ -79,7 +79,7 @@ export class Weathering {
   }
   key(e, look) { const l = this.sprites.looks(e.type, e.style || this.sprites.ages[e.owner] || 1); return l[look % l.length]; }
   lay(ctx, e, m, n, f, whole, cut) {
-    let p = this.frame(m, n);
+    let p = this.frame(m, n); if (!p) return;
     if (f.img !== whole.img && !(p = this.torn(m, n, p, f, whole))) return;
     if (cut) { // the same strip of it
       const x0 = cut[0] <= 0 ? 0 : Math.max(0, cut[0] - f.ax + p.ax), x1 = cut[1] >= f.sw ? p.sw : Math.min(p.sw, cut[1] - f.ax + p.ax);
@@ -88,7 +88,7 @@ export class Weathering {
     }
     this.R.blit(ctx, p, e.sx, e.sy);
   }
-  frame(m, n) { const [sx, sy, sw, sh, ax, ay] = m.frames[n]; return { img: this.sprites.raw[m.file], pixel: m.pixel, sx, sy, sw, sh, ax, ay }; }
+  frame(m, n) { return this.sprites.plain(m, n); }
   // Was the growth made for this very picture? After a building has been modelled anew it must be made again.
   fits(m, b, last) {
     if (m.ok === undefined) { const f = !b ? [] : b.frames ? b.frames[last ? b.frames.length - 1 : 0].slice(2) : [b.w, b.h, b.ax, b.ay]; m.ok = !m.of || m.of.join() === f.join(); }
@@ -96,8 +96,7 @@ export class Weathering {
   }
   sheet(group, key) {
     const m = (this.sprites.man[group] || {})[key];
-    if (!m || this.sprites.raw[m.file]) return m || null;
-    this.sprites.fetchRise(m); return null;
+    return m && this.sprites.sheet(m.file) ? m : null;
   }
   // On a damaged building only what still stands is overgrown: the growth is kept where its picture is the same as the whole one, and what hangs on to that.
   torn(m, n, p, f, whole) {
