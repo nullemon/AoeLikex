@@ -62,3 +62,4 @@ mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 mkdir -p render-out/story_small4 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small4 gudapura_1 whole
 mkdir -p render-out/story8 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 boards
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 actor:horse2:0-3
+mkdir -p render-out/story8 && ONLY=post W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_2 boards
