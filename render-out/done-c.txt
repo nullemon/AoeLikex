@@ -390,3 +390,4 @@ mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees pee
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees neem_2
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees jamun_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees ashoka_1
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees shisham_2
