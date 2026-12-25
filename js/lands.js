@@ -14,17 +14,21 @@ const bump = (x, y, wide) => { // soft hills of chance, 0 to 1
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
 };
 const along = (x, from, to) => { let k = 1; while (k < from.length - 1 && x > from[k]) k++; return to[k - 1] + (x - from[k - 1]) * (to[k] - to[k - 1]) / (from[k] - from[k - 1]); };
+export const round = (p) => { // bends without corners
+  for (let n = 0; n < 3 && p.length > 2; n++) { const q = [p[0]]; for (let k = 0; k < p.length - 1; k++) { const [a, b] = p[k], [c, d] = p[k + 1]; q.push([a * 0.75 + c * 0.25, b * 0.75 + d * 0.25], [a * 0.25 + c * 0.75, b * 0.25 + d * 0.75]); } q.push(p[p.length - 1]); p = q; }
+  return p;
+};
 export const apart = (x, y, row) => { // tiles from a row of points joined by straight lines
   let best = 1e9;
   for (let k = 1; k < row.length; k++) { const [a, b] = row[k - 1], [c, d] = row[k], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 || 1))); best = Math.min(best, Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t)); }
   return best;
 };
 
-// How thickly trees stand, as a share of the tiles. A mission changes single ones: with({ trees: { slope: 0.05 } })
-const TREES = { edge: 0.42, hill: 0.24, slope: 0.34, plain: 0.02, forest: 0.62, crags: 0.10 };
+// How thickly trees stand, as a share of the tiles; on slopes only in some places, about a third of them. The rock is painted (js/ground.js): crags would add stone to be mined. A mission changes single ones: with({ trees: { slope: 0.05 } })
+const TREES = { edge: 0.10, hill: 0.07, slope: 0.40, plain: 0.02, forest: 0.62, crags: 0 };
 
 export function real(data) {
-  const { W, H, centre, north, across, down } = data, N = W + H, mid = N / 2 - O, a = north * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ky = 6371.0088 * Math.PI / 180, kx = ky * Math.cos(centre[0] * Math.PI / 180);
+  const { W, H, centre, north, across, down, stretch = [1, 1] } = data, N = W + H, mid = N / 2 - O, a = north * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), deg = 6371.0088 * Math.PI / 180, ky = deg * stretch[1], kx = deg * Math.cos(centre[0] * Math.PI / 180) * stretch[0];
   let got = null;
   const kept = (i, j) => Math.abs(i + j + 1 - N) <= H + RIM && Math.abs(i - j) <= W + RIM;
   const read = () => { // unpacked when first needed
@@ -45,7 +49,7 @@ export function real(data) {
   const kind = (x, y) => read().kind[tile(x, y)], shut = (x, y) => kind(x, y) === '#';
   const roads = data.roads.map((r) => r.line), byName = (list, name) => { const r = list.find((q) => q.name === name) || (name === undefined && list[0]); if (!r) throw new Error(`${data.name} has no "${name}"`); return r.line; };
   const base = {
-    ...data, real: true, roads, trees: {}, read,
+    ...data, real: true, roads, trees: data.trees || {}, read,
     at(lat, lon) { const e = (lon - centre[1]) * kx, n = (lat - centre[0]) * ky, d = along(e * ca + n * sa, across.km, across.at), s = along(e * sa - n * ca, down.km, down.at); return [(s + d) / 2 + mid, (s - d) / 2 + mid]; },
     where(x, y) { const u = along(x - y, across.at, across.km), v = along(x + y - 2 * mid, down.at, down.km); return [centre[0] + (u * sa - v * ca) / ky, centre[1] + (u * ca + v * sa) / kx]; },
     road: (name) => byName(data.roads, name), river: (name) => byName(data.rivers, name), kind, shut,
@@ -78,10 +82,28 @@ export function relief(land, map) {
   map.high = high; map.steep = Uint8Array.from(kind, (k) => (k === '#' ? 1 : 0)); map.north = land.north;
   const crag = soft(Float32Array.from(kind, (k) => (k === '#' ? 1 : k === '^' ? 0.55 : 0))); map.relief = crag.map((v, k) => (map.steep[k] ? Math.max(0.8, v) : Math.min(0.78, v)));
   map.bank = soft(Float32Array.from(kind, (k) => (k === 'd' ? 1 : 0)));
+  // The smooth course of the water for the painter: 1 in the stream, 0 on land, 0.5 exactly at the bank, falling evenly over two tiles. The rules keep to whole tiles, which follow it as closely as they can.
+  const wet = Float32Array.from(kind, (k) => (k === '~' || k === '=' ? 1 : 0)), lines = land.rivers.filter((r) => !r.dry).map((r) => ({ w: r.width / 2, line: round(r.line) })); map.wash = soft(wet);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    let best = land.shores ? land.shores[j * N + i] : 1e9; if (!land.shores) for (const { w, line } of lines) best = Math.min(best, apart(i + 0.5 - map.off, j + 0.5 - map.off, line) - w);
+    const k = j * N + i; if (best < 2) map.wash[k] = Math.max(0, Math.min(1, 0.5 - best / 2)); // farther off, as in a tank, the tiles speak
+  }
   // Light from the upper left of the screen. Its strength follows the country, so that low hills are seen as well as high ones.
   const h = soft(high, 2), lean = new Float32Array(n), at = (i, j) => h[Math.max(0, Math.min(N - 1, j)) * N + Math.max(0, Math.min(N - 1, i))]; let sum = 0, c = 0;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const right = at(i + 1, j - 1) - at(i - 1, j + 1), low = at(i + 1, j + 1) - at(i - 1, j - 1), v = right * 0.6 + low * 0.8; lean[j * N + i] = v; if (!map.out[j * N + i]) { sum += v * v; c++; } }
   const k = 0.115 / Math.max(3, Math.sqrt(sum / c)); map.shade = soft(lean.map((v) => 1 + Math.max(-0.28, Math.min(0.18, v * k))), 1);
   const wide = [...land.rivers].filter((r) => !r.dry).sort((p, q) => q.width - p.width)[0]; map.rivers = land.rivers;
   if (wide) { const [a, b] = wide.line[0], [x, y] = wide.line[wide.line.length - 1], l = Math.hypot(x - a, y - b) || 1; map.flow = { x: (x - a) / l, y: (y - b) / l }; }
+}
+
+// Trees grow by chance and may close a glade in. A way is cut to every glade of 6 tiles or more, through as few trees as possible, so that nobody who is put there is shut in.
+export function clearings(map) {
+  const N = map.size, n = N * N, T = map.terrain, grown = new Uint8Array(n), ground = (k) => !map.out[k] && !map.steep[k] && T[k] !== 2, cost = new Int32Array(n).fill(1e9), from = new Int32Array(n).fill(-1), part = new Int32Array(n).fill(-1), sizes = [], cut = new Set();
+  for (const o of map.nodes) grown[o.j * N + o.i] = 1;
+  for (let k = 0; k < n; k++) if (ground(k) && !grown[k] && part[k] < 0) { const go = [k]; part[k] = sizes.length; for (const q of go) for (const d of [1, -1, N, -N]) if (ground(q + d) && !grown[q + d] && part[q + d] < 0) { part[q + d] = sizes.length; go.push(q + d); } sizes.push(go.length); }
+  const main = sizes.indexOf(Math.max(...sizes)), shelf = [[]]; for (let k = 0; k < n; k++) if (part[k] === main) { cost[k] = 0; shelf[0].push(k); }
+  for (let c = 0; c < shelf.length; c++) for (const k of shelf[c] || []) if (cost[k] === c) for (const d of [1, -1, N, -N]) { const q = k + d, v = c + grown[q]; if (q >= 0 && q < n && ground(q) && v < cost[q]) { cost[q] = v; from[q] = k; (shelf[v] ??= []).push(q); } }
+  const done = new Set([main]);
+  for (let k = 0; k < n; k++) if (part[k] >= 0 && sizes[part[k]] >= 6 && !done.has(part[k]) && cost[k] < 1e9) { done.add(part[k]); for (let q = k; q >= 0; q = from[q]) if (grown[q]) cut.add(q); }
+  if (cut.size) map.nodes = map.nodes.filter((o) => !cut.has(o.j * N + o.i));
 }

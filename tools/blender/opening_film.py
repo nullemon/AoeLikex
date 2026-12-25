@@ -735,6 +735,7 @@ def draw_horses(frames):
 # The title. Wall and camera are so calm that light can be taken apart exactly: light adds up. The wall is drawn twice in best quality, once in the light of the sky, once in full sun (titlewall 0-1);
 # dust and flying grains are drawn for every picture (title 0-119); title_join lays the shadow of the cloud over the sun's part, worked out for every point of the relief from the place of sun and cloud.
 SUN_T, PEN, CLOUD_D = (217., 32.), R(1.6), 30.
+WALL_LENS = 48.5          # wider than the film's 52.5, so that the moving camera never looks past the edge of the drawn wall
 def ease(t, a, b): q = min(1, max(0, (t - a) / (b - a))); return q * q * q * (q * (6 * q - 15) + 10)
 def title_eye(t): q = ease(t, -2.6, 3.5); return look(V3(-.09 * (1 - q), -11.35 + .42 * q, 2.14 + .10 * q) + by_hand(t, 21, .012) * (1 - ease(t, 1.5, 3.5)), V3(-.03 * (1 - q), 0, 2.25))
 def title_sun(): az, el = R(SUN_T[0]), R(SUN_T[1]); d = V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)); x = np.cross((0, 0, 1), d); x /= np.linalg.norm(x); return d, (x if x[0] > 0 else -x)
@@ -750,7 +751,7 @@ def draw_titlewall(frames):
     import bpy, time, opening_wall as WA
     s, cam, sun = title_scene(); h, c = WA.heights(); ny, nx = h.shape; u = WA.W / 100 / nx; yy, xx = np.mgrid[0:ny, 0:nx]; V = np.stack([(xx + .5) * u - WA.W / 200, -h * 1.15, (ny - yy - .5) * u], -1).reshape(-1, 3); i = np.arange(ny * nx).reshape(ny, nx); F = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4)
     m = Mat('stone'); r = m.attr('rest'); g_ = m.noise(r, 90., 4, .6); flat_mesh('wall', V, F, m.set(Base_Color=m.attr('col'), Roughness=.86, Specular_IOR_Level=.22, Normal=m.bump(g_, .35, .004)), {'rest': V}, {'col': c.reshape(-1, 3)}); del V, F, xx, yy, h, c
-    k = title_eye(9.); rail(cam, (k, k)); s.render.use_motion_blur = False; vl = s.view_layers[0]; vl.use_pass_z = True; im = s.render.image_settings; im.media_type = 'MULTI_LAYER_IMAGE'; im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '32'; d = os.path.join(OUT, 'titlewall'); os.makedirs(d, exist_ok=True); bg = next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND'); sky = bg.inputs[1].default_value; e = sun.data.energy
+    k = title_eye(9.); rail(cam, (k, k)); cam.data.lens = WALL_LENS; s.render.use_motion_blur = False; vl = s.view_layers[0]; vl.use_pass_z = True; im = s.render.image_settings; im.media_type = 'MULTI_LAYER_IMAGE'; im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '32'; d = os.path.join(OUT, 'titlewall'); os.makedirs(d, exist_ok=True); bg = next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND'); sky = bg.inputs[1].default_value; e = sun.data.energy
     for f in frames:
         p = os.path.join(d, '%d.exr' % f)
         if os.path.exists(p): continue
@@ -763,7 +764,7 @@ def draw_title(frames):
     tmp = tempfile.mkdtemp(); s, cam, sun = title_scene(); c_ = s.cycles; c_.volume_biased, c_.volume_step_rate = True, 1.6; s.render.film_transparent = True; im = s.render.image_settings; im.file_format = 'OPEN_EXR'; im.color_depth = '16'; im.color_mode = 'RGBA'; D_, side = title_sun(); up = np.cross(D_, side); up *= np.sign(up[2])
     g = np.random.RandomState(4); v = np.linspace(-9, 9, 240); e = title_cloud(v); curtain = flat_mesh('shade', np.r_[np.stack([e, v, 0 * v], 1), np.stack([0 * v + 40, v, 0 * v], 1)], [(k, k + 240, k + 241, k + 1) for k in range(239)], Mat('shade').m); curtain.visible_camera = False
     def shade(t): M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = side, up, D_, V3(title_edge(t), 0, 2.25) + CLOUD_D * D_; return M
-    wind = OC.Wind((1.9, .05, .42), .5, 9); P = [(g.uniform(-3.5, 1.6), g.uniform(-6.5, 1.5), g.uniform(-2.2, -.5), g.uniform(.5, 1.2), 1.4) for _ in range(46)]; du = Dust(P, wind, ((-5.5, -3.4, -.3), (5.5, .1, 4.6)), cell=.07, seed=12, grains=420, dens=.42, grow=1.7, tint='#d8b48c')
+    wind = OC.Wind((1.9, .05, .42), .5, 9); P = [(g.uniform(-3.5, 1.6), g.uniform(-6.5, 1.5), g.uniform(-2.2, -.5), g.uniform(.5, 1.2), 1.4) for _ in range(46)]; du = Dust(P, wind, ((-5.5, -3.4, -.3), (5.5, .1, 4.6)), cell=.07, seed=12, grains=420, dens=.28, grow=1.7, tint='#dcb083')
     n = 420; Q = np.stack([g.uniform(-5.5, 4.5, n), -g.uniform(.25, 6.5, n), g.uniform(-.4, 4.4, n)], 1); sp = g.uniform(.10, .55, n); ph = g.uniform(0, 6.28, (n, 3)); rad = .0022 * g.gamma(4., .25, n)[:, None, None]; O = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float); OF = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
     def motes(t): x = Q + sp[:, None] * t * [1, .04, .16] * (.35 + .65 * math.exp(-max(t, 0) / 3.)) + .10 * np.sin(ph + t * V3(.9, .7, 1.1)); return (x[:, None] + O * rad).reshape(-1, 3)
     mm = Mat('mote'); mv = Mover(flat_mesh('motes', motes(0), np.concatenate([np.array(OF) + 6 * k for k in range(n)]), mm.set(Base_Color=(.9, .74, .52, 1), Roughness=.6))); d = os.path.join(OUT, 'titledust'); os.makedirs(d, exist_ok=True); cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 10.9
@@ -778,19 +779,19 @@ def title_join(src, frames):
     import bpy, OpenEXR
     from scipy.ndimage import map_coordinates as mc, zoom
     def read(p):
-        with OpenEXR.File(p, separate_channels=True) as f: c = f.channels(); return {k: np.asarray(v.pixels, np.float32) for k, v in c.items()}
+        with OpenEXR.File(p, separate_channels=True) as f: return {k: np.asarray(v.pixels, np.float32) for q in f.parts for k, v in q.channels.items()}
     s, cam, sun = title_scene(); L = [read(os.path.join(src, 'titlewall', '%d.exr' % k)) for k in (0, 1)]; get = lambda d, *n: next(np.stack([d[k] for k in q], -1) for q in ([next((c for c in d if c.endswith(e)), None) for e in n],)); sky, day = (get(d, 'Combined.R', 'Combined.G', 'Combined.B') for d in L); Z = next(L[0][c] for c in L[0] if c.endswith(('Depth.Z', 'Depth.V', 'Depth.X'))); hh, ww = Z.shape
-    fl = 52.5 / 36; M1 = title_eye(9.); D_, side = title_sun(); up = np.cross(D_, side); up *= np.sign(up[2]); y, x = np.mgrid[0:H, 0:W].astype(np.float32); X, Y = (x + .5 - W / 2) / W / fl, -(y + .5 - H / 2) / W / fl; d = os.path.join(OUT, 'title'); os.makedirs(d, exist_ok=True)
+    fl, fw = 52.5 / 36, WALL_LENS / 36; M1 = title_eye(9.); D_, side = title_sun(); up = np.cross(D_, side); up *= np.sign(up[2]); y, x = np.mgrid[0:H, 0:W].astype(np.float32); X, Y = (x + .5 - W / 2) / W / fl, -(y + .5 - H / 2) / W / fl; d = os.path.join(OUT, 'title'); os.makedirs(d, exist_ok=True)
     # how far the wall stands out, on a grid of its own, seen from the place of rest
-    ys, xs = np.mgrid[0:hh, 0:ww].astype(np.float32); a, b = (xs + .5 - ww / 2) / ww / fl, -(ys + .5 - hh / 2) / ww / fl; pts = np.stack([a * Z, b * Z, -Z], -1) @ M1[:3, :3].T.astype(np.float32) + M1[:3, 3].astype(np.float32); depth = pts[..., 1]
+    ys, xs = np.mgrid[0:hh, 0:ww].astype(np.float32); a, b = (xs + .5 - ww / 2) / ww / fw, -(ys + .5 - hh / 2) / ww / fw; pts = np.stack([a * Z, b * Z, -Z], -1) @ M1[:3, :3].T.astype(np.float32) + M1[:3, 3].astype(np.float32); depth = pts[..., 1]
     for f in frames:
         t = f / FPS; M = title_eye(t + .25 / FPS); ray = np.stack([X, Y, -np.ones_like(X)], -1) @ M[:3, :3].T.astype(np.float32); o = M[:3, 3]; yw = np.full(X.shape, -.05, np.float32)
         for _ in range(4):      # where the ray of this picture meets the relief
-            k = ((yw - o[1]) / ray[..., 1])[..., None]; p = o.astype(np.float32) + ray * k; q = (p - M1[:3, 3].astype(np.float32)) @ M1[:3, :3].astype(np.float32); u, v = q[..., 0] / -q[..., 2] * fl * ww + ww / 2 - .5, -q[..., 1] / -q[..., 2] * fl * ww + hh / 2 - .5; yw = mc(depth, (v, u), order=1, mode='nearest')
+            k = ((yw - o[1]) / ray[..., 1])[..., None]; p = o.astype(np.float32) + ray * k; q = (p - M1[:3, 3].astype(np.float32)) @ M1[:3, :3].astype(np.float32); u, v = q[..., 0] / -q[..., 2] * fw * ww + ww / 2 - .5, -q[..., 1] / -q[..., 2] * fw * ww + hh / 2 - .5; yw = mc(depth, (v, u), order=1, mode='nearest')
         A, B = (np.stack([mc(l[..., i], (v, u), order=3, mode='nearest') for i in range(3)], -1) for l in (sky, day)); see = 0
         for e in (.1, .25, .4):      # the shutter is open for half a picture
             r = p - np.array((title_edge(t + e / FPS), 0, 2.25), np.float32); lit = (r @ (up * 0 + 1 * up).astype(np.float32)); w = title_cloud(lit) - r @ side.astype(np.float32); w = np.clip(w / (CLOUD_D * math.tan(PEN / 2)), -1, 1); see = see + (.5 + (w * np.sqrt(1 - w * w) + np.arcsin(w)) / math.pi) / 3      # the part of the sun's disc beside a straight edge
-        C = np.maximum(A, 0) + np.maximum(B, 0) * see[..., None]; du = read(os.path.join(src, 'titledust', '%04d.exr' % f)); G = np.stack([du[k] for k in 'RGBA'], -1); z = H / G.shape[0]; G = zoom(G, (z, z, 1), order=1) if z != 1 else G; C = C * (1 - G[..., 3:]) + G[..., :3]
+        C = np.maximum(A, 0) + np.maximum(B, 0) * see[..., None]; du = read(os.path.join(src, 'titledust', '%04d.exr' % f)); G = np.stack([du[k] for k in 'RGBA'], -1); z = H / G.shape[0]; G = zoom(G, (z, z, 1), order=1) if z != 1 else G; C = C * (1 - G[..., 3:]) + G[..., :3] * np.array((1.08, 1., .84), np.float32)
         im = bpy.data.images.new('c', W, H, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Linear Rec.709'; im.pixels.foreach_set(np.concatenate([C[::-1], np.ones((H, W, 1), np.float32)], -1).astype(np.float32).ravel()); im.update(); s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGB'; s.render.image_settings.color_depth = '8'; im.save_render(os.path.join(d, '%04d.png' % f), scene=s); bpy.data.images.remove(im); print('joined', f, flush=True)
 
 

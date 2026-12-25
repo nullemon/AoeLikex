@@ -4,7 +4,7 @@ For the narrator (`tools/voice/tell.py` reads this table: a changed or new line 
 In the second column the stressed part is in capitals: *aa* as in "father", *u* as in "but", *ay* and *oh* as pure long vowels without a glide, *bh, dh, gh, jh, kh, th* with a breath after the sound.
 The third column is in the signs of the speech model (IPA; `I` is the vowel of "my", `ʤ` is j, `ʧ` is ch, `ʋ` lies between v and w, `ʈ ɖ ɳ ɽ` are said with the tongue bent back).
 
-**Written from general knowledge of Hindi and of the usual Indian forms; no speaker of the language has checked them yet.** The least certain: Dewair, Badayuni, Tabarhind, Daya, Amber.
+**Written from general knowledge of Hindi and of the usual Indian forms; no speaker of the language has checked them yet.** A speech recogniser (Whisper, small English model) heard each name said by the narrator; what it misheard was mended, which tests clearness, not correctness. The least certain: Dewair, Badayuni, Tabarhind, Daya, Amber.
 
 | Name | How to say it | Phonemes | Note |
 |---|---|---|---|
@@ -31,12 +31,12 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Bhils | BHEELZ | bʰˈiːlz |  |
 | Jhala | JHAA-laa | ʤʰˈɑːlɑː |  |
 | Ramshah | RAAM-shaah | ɾˈɑːmʃɑːh |  |
-| Tomar | TOH-mur | tˈoːməɾ |  |
+| Tomar | TOH-mur | tˈoːmʌɾ |  |
 | Badayuni | buh-daa-yoo-NEE | bədˌɑːjuːnˈiː |  |
 | Chetak | CHAY-tuk | ʧˈeːtək |  |
 | Gogunda | goh-GOON-daa | ɡoːɡˈʊndɑː |  |
 | Udaipur | oo-dai-POOR | ʊdəjpˈʊɾ |  |
-| Kumbhalgarh | KOOM-bhul-gurh | kˈʊmbʰəlɡəɽʰ |  |
+| Kumbhalgarh | KOOM-bhul-gurh | kˈʊmbʰəlɡˌʌɾ |  |
 | Mohi | MOH-hee | mˈoːhiː |  |
 | Mujahid | moo-JAA-hid | mʊʤˈɑːhɪd |  |
 | Beg | BAYG | bˈeːɡ |  |
@@ -45,8 +45,8 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Punjab | pun-JAAB | pʌnʤˈɑːb |  |
 | Bengal | ben-GAWL | bɛŋɡˈɔːl |  |
 | Bhamashah | BHAA-maa-shaah | bʰˈɑːmɑːʃɑːh |  |
-| Chittor | chit-TAWR | ʧɪttˈɔːɽ |  |
-| Mandalgarh | MAAN-dul-gurh | mˈɑːɳɖəlɡəɽʰ |  |
+| Chittor | chit-TAWR | ʧɪttˈɔːɾ |  |
+| Mandalgarh | MAAN-dul-gurh | mˈɑːɳɖəlɡˌʌɾ |  |
 | Mandal | MAAN-dul | mˈɑːɳɖəl |  |
 | Jaimal | JAI-mul | ʤˈəjməl |  |
 | Patta | PUT-taa | pˈʌttɑː |  |
@@ -58,16 +58,16 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Nasiruddin | nuh-seer-ood-DEEN | nəsiːɾʊddˈiːn |  |
 | Jain | JAIN | ʤˈɛːn | as in "jen", held longer |
 | Ashoka | uh-SHOH-kuh | əʃˈoːkə |  |
-| Mauryas | MAWR-yuz | mˈɔːɾjəz |  |
+| Mauryas | MAWR-yuz | mˈɔːɾɪjəz |  |
 | Kalinga | kuh-LING-guh | kəlˈɪŋɡə |  |
 | Kalingas | kuh-LING-guz | kəlˈɪŋɡəz |  |
 | Hindu Kush | HIN-doo KOOSH | hˈɪnduː kˈʊʃ |  |
 | Daya | duh-YAA | dəjˈɑː | the river |
 | Dhauli | DHOW-lee | dʰˈɔːliː |  |
-| Khamnor | khum-NOHR | kʰəmnˈoːɾ | written Khamnor or Khamnaur (खमनोर) |
+| Khamnor | khum-NOHR | kʰəmnˈɔːɾ | written Khamnor or Khamnaur (खमनोर) |
 | Afghans | UF-gaanz | ˈʌfɡɑːnz |  |
 | Porus | POH-rus | pˈoːɾəs |  |
-| Pauravas | POW-ruh-vuz | pˈɔːɾəʋəz |  |
+| Pauravas | POW-ruh-vuz | pˈɔːɾəvəz |  |
 | Hydaspes | hy-DAS-peez | hIdˈaspiːz | Greek name of the Jhelum |
 | Jhelum | JHAY-lum | ʤʰˈeːləm |  |
 | Macedon | MASS-i-don | mˈasɪdən |  |
@@ -78,11 +78,11 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Prithviraj | PRITH-vee-raaj | pɾˈɪtʰʋiːɾɑːʤ |  |
 | Chauhan | chow-HAAN | ʧɔːhˈɑːn |  |
 | Chauhans | chow-HAANZ | ʧɔːhˈɑːnz |  |
-| Tarain | tuh-RAA-in | təɾˈɑːɪn |  |
+| Tarain | tuh-RAA-in | təɾˈɑːiːn |  |
 | Minhaj | min-HAAJ | mɪnhˈɑːʤ |  |
 | Govind | goh-VIND | ɡoːʋˈɪnd |  |
-| Rai | RAAI | ɾˈɑːi |  |
-| Aibak | AI-buk | ˈɛːbək |  |
+| Rai | RAAI | ɾˈI |  |
+| Aibak | AI-buk | ˈIbək |  |
 | Alha | AAL-haa | ˈɑːlhɑː |  |
 | Udal | OO-dul | ˈuːdəl |  |
 | Bhuvanaikamalla | bhoo-vuh-nai-kuh-MUL-luh | bʰʊʋənɛːkəmˈʌllə |  |
@@ -91,7 +91,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Chandelas | chun-DAY-luz | ʧəndˈeːləz |  |
 | Devabhata | day-vuh-BHUT-uh | deːʋəbʰˈʌʈə |  |
 | Gudapura | goo-duh-POO-ruh | ɡʊɖəpˈʊɾə |  |
-| Gurgaon | goor-GAAW | ɡʊɽɡˈɑ̃ːʋ |  |
+| Gurgaon | goor-GAAW | ɡʊɾɡˈɑ̃ːʋ |  |
 | Kadambavasa | kuh-dum-buh-VAA-suh | kədəmbəʋˈɑːsə |  |
 | Madanpur | MUH-dun-poor | mˈʌdənpʊɾ |  |
 | Mahoba | muh-HOH-baa | məhˈoːbɑː |  |
@@ -101,3 +101,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Skanda | SKUN-duh | skˈʌndə |  |
 | Muhammad | moo-HUM-mud | mʊhˈʌmməd |  |
 | Delhi | DEL-lee | dˈɛlliː |  |
+| Haranpur | HUH-run-poor | hˈʌɾənpʊɾ |  |
+| Jalalpur | juh-LAAL-poor | ʤəlˈɑːlpʊɾ |  |
+| Sisupalgarh | shi-shoo-PAAL-gurh | ʃɪʃʊpˈɑːlɡˌʌɾ | शिशुपालगढ़ |
+| Udai | OO-duy | ˈʊdəj | उदय |

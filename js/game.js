@@ -5,6 +5,7 @@ import { LOT, stall, deal, settle, priceOf } from './market.js';
 import { GameMap, T_WATER, mulberry32 } from './map.js';
 import { flora } from './flora.js';
 import { Herds } from './herds.js';
+import { region } from './regions.js';
 
 const CELL = 3; // spatial hash cell size in tiles
 const QUEUE_MAX = 8;
@@ -14,14 +15,14 @@ const SOLID = new Set(['well', 'cart']); // the sights of js/flora.js that stand
 const TREES = [0, 4, 1, 5, 2, 0, 4, 1, 5, 2, 3];
 
 export class Game {
-  constructor({ seed = 1, difficulty = 'standard', mission = null, saved = null, age = 1, size = MAP_SIZE, herds = true } = {}) {
+  constructor({ seed = 1, difficulty = 'standard', mission = null, saved = null, age = 1, size = MAP_SIZE, herds = true, place = (saved && saved.place) || null } = {}) { // place: the region of an open match (js/regions.js); null: the invented land
     if (mission && !MISSIONS[mission]) throw new Error(`the battle ${mission} has not been fetched: await summon('${mission}') first`);
     this.mission = mission ? MISSIONS[mission] : null; // null: an open match
     this.seed = seed;
     this.difficulty = difficulty; this.began = age; // the age it started in
     this.rnd = mulberry32(saved ? saved.luck : seed * 7 + 3);
     if (this.mission) size = MAP_SIZE;
-    this.map = new GameMap(size, seed, this.mission && this.mission.land, !!this.mission);
+    this.map = new GameMap(size, seed, this.mission ? this.mission.land : place && region(place, size, age), !!this.mission);
     size = this.map.size;
     const n = size * size;
     this.ents = [];
@@ -50,6 +51,7 @@ export class Game {
       const spots = [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]];
       for (let k = 0; k < 4; k++) Object.assign(this.addUnit('villager', p, s.x + spots[k][0] + 0.5, s.y + spots[k][1] + 0.5), { dir: [0, 7, 3, 1][k] });
       this.addUnit('spearman', p, s.x + spots[4][0] + 0.5, s.y + spots[4][1] + 0.5);
+      if (this.map.land.towns) this.map.land.towns[p].settle(this);
     });
     if (!this.mission && herds) this.herds.settle(); // deer and sheep, in open matches only
     this.updateFog();
@@ -318,6 +320,7 @@ export class Game {
     if (b.queue.length >= QUEUE_MAX) return 'Queue is full';
     if (UNITS[type]) { if ((def.age || 1) > p.age) return 'Only from the ' + AGES[def.age].name + ' on'; }
     else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
+    else if (p.age >= this.lastAge) return 'This battle belongs to its own age';
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
     else if (!this.readyToAdvance(b.owner)) return 'First build a Barracks and one more building that trains soldiers';
     const miss = this.missing(b.owner, def.cost);
@@ -329,8 +332,9 @@ export class Game {
   // what this building can train in its owner's age
   trains(b) { return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => !UNITS[t].unseen && (UNITS[t].age || 1) <= this.players[b.owner].age); }
   advancing(owner) { return this.ents.some((e) => e.kind === 'building' && e.owner === owner && !e.dead && e.queue.some((q) => !UNITS[q.type])); }
+  get lastAge() { return (this.mission && this.mission.lastAge) || AGE_MAX; } // no battle outgrows its own time
   readyToAdvance(owner) {
-    if (this.players[owner].age >= AGE_MAX) return false;
+    if (this.players[owner].age >= this.lastAge) return false;
     const has = new Set(this.ents.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town').map((e) => e.type));
     return has.has('barracks') && has.size >= 2;
   }
@@ -728,7 +732,7 @@ export class Game {
   tell(b, what, n) {
     const mine = b.owner === 0, name = nameOf(b.type, b.style), who = PLAYERS[b.owner].name, min = Math.round(b.def.count / 60);
     const text = {
-      begun: mine ? `Work on the ${name} has begun. Kosala will hear of it, so keep soldiers near.` : `${who} has begun to build a ${name}.`,
+      begun: mine ? `Work on the ${name} has begun. ${PLAYERS[1].name} will hear of it, so keep soldiers near.` : `${who} has begun to build a ${name}.`,
       done: mine ? `The ${name} is finished. Guard the ground around it for ${min} minutes and the match is yours.` : `${who} has finished its ${name}. Hold the ground around it within ${min} minutes, or ${who} wins.`,
       held: mine ? `Enemy soldiers hold the ground around the ${name}. The count has stopped: drive them off.` : `Your soldiers hold the ground around the ${name}. The count has stopped.`,
       free: `The ground around the ${name} is free again, and the count goes on.`,

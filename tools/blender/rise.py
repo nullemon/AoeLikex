@@ -552,17 +552,21 @@ def stages(name, ground, t):
             def top(p, lab, v): cl = p['cl'][lab]; e = (p['hi'] - p['lo'])[lab]; pst = (np.maximum(e[:, 0], e[:, 1]) < .30) & (AGEN < 3); lie = p['lo'][lab][:, 2] > hw - .1; return np.where((cl == 'body') & ~pst & ~lie & (k < 4), hw + .02, np.where((cl == 'body') & pst, hf, 99))
             def rest(keep):
                 """Beams lie on posts: the heads of the posts come with them, and a beam that would lie on nothing is not there yet."""
-                K, at = {}, []
-                for p in P.P: e = p['hi'] - p['lo']; q = (p['cl'] == 'body') & (np.maximum(e[:, 0], e[:, 1]) < .30) & (e[:, 2] > .5) & (p['lo'][:, 2] < hw + .05); at += list(((p['lo'] + p['hi']) / 2)[q][:, :2])
-                at = np.array(at).reshape(-1, 2)
+                K, at, heads = {}, [], {}
+                for p in P.P: e = p['hi'] - p['lo']; q = (p['cl'] == 'body') & (np.maximum(e[:, 0], e[:, 1]) < .30) & (e[:, 2] > .5) & (p['lo'][:, 2] < hw + .05); at += [(*c[:2], z) for c, z in zip(((p['lo'] + p['hi']) / 2)[q], p['hi'][q, 2])]
+                at = np.array(at).reshape(-1, 3); high, at = at[:, 2], at[:, :2]
                 for p in P.P:
                     lo, hi = p['lo'], p['hi']; e = hi - lo; m = ((lo + hi) / 2)[:, :2]; q = keep(p); head = (p['cl'] == 'body') & (hi[:, 2] <= hf + .02) & (lo[:, 2] > hw) & (np.maximum(e[:, 0], e[:, 1]) < .7) & (e[:, 2] < .5)
-                    if len(at): q |= head & (np.abs(m[:, None] - at[None]).max(-1).min(1) < .06)
+                    heads[p['n']] = head & (np.abs(m[:, None] - at[None]).max(-1).min(1) < .06) if len(at) else head & False; q |= heads[p['n']]
+                    for i in np.where(q & (np.maximum(e[:, 0], e[:, 1]) > 1.2) & (np.sort(e, 1)[:, 1] < .2) & (lo[:, 2] > hw - .2) & (p['cl'] == 'body'))[0]:      # a long beam needs something under both ends
+                        a = int(e[i, 1] > e[i, 0])
+                        for z in (lo[i, a] + .1, hi[i, a] - .1):
+                            c = m[i].copy(); c[a] = z; q[i] &= bool((np.abs(at - c).max(-1)[high > lo[i, 2] - .4] < .45).any() or any((c > lo_[:2] - .25).all() and (c < hi_[:2] + .25).all() for lo_, hi_, *_ in rooms))
                     K[p['n']] = q
                 ex = [((lo[0] + q[0], lo[1] + q[1], lo[2]), (hi[0] + q[2], hi[1] + q[3], min(hw, hi[2]))) for lo, hi, *_ in rooms for q in ((0, 0, 0, lo[1] - hi[1] + .13), (0, 0, lo[0] - hi[0] + .13, 0), (hi[0] - lo[0] - .13, 0, 0, 0), (0, hi[1] - lo[1] - .13, 0, 0))]
                 ok = held((np.concatenate([p['lo'][K[p['n']]] for p in P.P]), np.concatenate([np.minimum(p['hi'], [9, 9, hf + .03])[K[p['n']]] for p in P.P])), ex, .05); n = 0
                 for p in P.P:
-                    q = K[p['n']]; w = np.where(q)[0]; e = (p['hi'] - p['lo'])[w]; q[w[~ok[n:n + len(w)] & (np.maximum(e[:, 0], e[:, 1]) > .5) & (p['lo'][w, 2] > .4)]] = False; n += len(w)
+                    q = K[p['n']]; w = np.where(q)[0]; e = (p['hi'] - p['lo'])[w]; q[w[~ok[n:n + len(w)] & ((np.maximum(e[:, 0], e[:, 1]) > .5) | heads[p['n']][w]) & (p['lo'][w, 2] > .4)]] = False; n += len(w)
                 os.environ.get('DUMP') and print('stage 3 hw', round(float(hw), 2), 'hf', round(float(hf), 2), 'posts', len(at), 'not held', int((~ok).sum()))
                 return lambda p: K[p['n']]
             raw4 = AGEN == 1 and wall in ('wattle', 'mud') and not sp.get('done4')

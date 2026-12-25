@@ -1,0 +1,30 @@
+# Mohi, autumn 1577
+
+Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/mohi.json`. Sketch plan with north, scale and tile numbers: [mohi.jpg](mohi.jpg) (left: the measured ground; right: the land of the game).
+
+North is up on the screen. Around Mohi one tile is about 100 m.
+
+## Sources
+- [Mohi](https://www.tripmondo.com/india/rajasthan/rajsamand/mohi/) (place and coordinates; a second listing puts it 6 km further west); [Maharana Pratap](https://en.wikipedia.org/wiki/Maharana_Pratap) (Wikipedia): the post at Mohi and its recovery. More on the garrison and Mujahid Beg: docs/campaigns.md, section 5.
+
+## Coordinates and tiles
+| Place | Lat, lon | Tile |
+|---|---|---|
+| Mohi | 25.0400, 73.9570 | 36, 36 |
+| Hills of Rajnagar | 25.0720, 73.8780 | western edge |
+| Pratap's hiding place | guessed | 5, 58 |
+
+## Real
+A flat plain; the Banas close by in the south-east, flowing to the north-east; the low hills of Rajnagar in the west. The columns leave to the north-east, towards Ajmer.
+
+## Squeezed
+The 6 km of plain between Mohi and the hills have about a third of their room, and so has the country east of the river.
+
+## Guessed
+The bed of the river is that of today, the fords are ours. The stockade, where the columns camped, and the wood in the west.
+
+## Left out, because later
+The lake of Rajsamand and its dam (17th century), Nathdwara (17th century), Kankroli's temple.
+
+## Free
+Trees and fields.
