@@ -224,3 +224,4 @@ export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms palmyra_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:5
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bush_1
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms chir_1
