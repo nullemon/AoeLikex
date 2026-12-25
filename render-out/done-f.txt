@@ -8,3 +8,4 @@ mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 to
 CAST=/tmp/intropalf04 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 36-44
 CAST=/tmp/introrivf08 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 64-71
 CAST=/tmp/introrivf02 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 16-23
+mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small kalinga_2 whole
