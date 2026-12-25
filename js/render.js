@@ -333,6 +333,11 @@ export class Renderer {
     if (dark > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = dark * 0.72; ctx.fillStyle = '#36498c'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); ctx.restore(); }
     if (dark > 0 && game.mission.lights) this.lights(ctx, game.mission.lights(game), dark, game.time);
 
+    if (game.mission && game.mission.signs) for (const q of game.mission.signs(game)) {
+      let [sx, sy] = toScreen(q.x, q.y); if (q.edge) { sx = Math.max(left + 40 / z, Math.min(right - 40 / z, sx)); sy = Math.max(top + (this.vh < 500 ? 105 : 240) / z, Math.min(bottom - (30 + (this.padBottom || 0)) / z, sy)); }
+      this.bits.sign(ctx, q.art, sx, sy - (q.small ? 34 : 40), (q.small ? 24 : 46) / Math.min(1, z), q.grey);
+    } // small pictures over places, seen through the fog too
+
     // health bars over the fog
     for (const e of list) {
       if (e.kind === 'node' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip') continue;

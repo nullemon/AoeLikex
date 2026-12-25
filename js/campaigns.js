@@ -14,6 +14,7 @@ export const CAMPAIGNS = [
     { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
   ] },
   { id: 'pulakeshin', legend: 'Pulakeshin', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
+    { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
     { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },

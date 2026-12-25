@@ -107,7 +107,7 @@ const app = {
     this.renderer.centerOn(u.x, u.y);
   },
   selectArmy() {
-    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.dead);
+    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && e.type !== 'supplycart' && !e.dead);
     if (!army.length) { this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
     this.input.setSelection(army);
   },
