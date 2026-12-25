@@ -12,14 +12,14 @@ from opening_people import lin3
 
 
 # ------------------------------------------------------------------ air
-def haze(sun, far=1500., low=150., deep=3.2, strength=.32, eye=1., glow=1.):
+def haze(sun, far=1500., low=190., deep=3.2, strength=.32, eye=1., glow=1., clear=0.):
     """Exact and free of noise: each surface is mixed with the light of the sky at the horizon in its direction, by the length of air before it."""
     import bpy
     for m in list(bpy.data.materials):
         if not m.node_tree or m.name.startswith('dust'): continue
         n = Mat.__new__(Mat); n.m, n.N, n.L = m, m.node_tree.nodes, m.node_tree.links; o = next((k for k in n.N if k.type == 'OUTPUT_MATERIAL'), None)
         if not o or not o.inputs[0].links: continue
-        src = o.inputs[0].links[0].from_socket; g = n.node('NewGeometry').node; cd = n.node('CameraData').node; d = cd.outputs['View Distance']; z = n.node('SeparateXYZ', g.outputs['Position']).node.outputs[2]; dz = n.f('SUBTRACT', z, eye); dz = n.f('MULTIPLY', n.f('MAXIMUM', n.f('ABSOLUTE', dz), .05), n.f('SIGN', n.f('ADD', dz, .0001))); av = n.f('DIVIDE', n.f('MULTIPLY', n.f('SUBTRACT', math.exp(-eye / deep), n.f('EXPONENT', n.f('DIVIDE', n.f('MAXIMUM', z, -1.), -deep))), deep), dz)
+        src = o.inputs[0].links[0].from_socket; g = n.node('NewGeometry').node; cd = n.node('CameraData').node; d = n.f('MAXIMUM', n.f('SUBTRACT', cd.outputs['View Distance'], clear), 0.); z = n.node('SeparateXYZ', g.outputs['Position']).node.outputs[2]; dz = n.f('SUBTRACT', z, eye); away = n.f('GREATER_THAN', n.f('ABSOLUTE', dz), .06); z = n.f('ADD', n.f('MULTIPLY', z, away), n.f('MULTIPLY', n.f('SUBTRACT', 1., away), eye + .06)); dz = n.f('SUBTRACT', n.f('MAXIMUM', z, -1.), eye); av = n.f('DIVIDE', n.f('MULTIPLY', n.f('SUBTRACT', math.exp(-eye / deep), n.f('EXPONENT', n.f('DIVIDE', n.f('MAXIMUM', z, -1.), -deep))), deep), dz)
         fac = n.f('SUBTRACT', 1., n.f('EXPONENT', n.f('MULTIPLY', n.f('ADD', n.f('DIVIDE', d, far), n.f('MULTIPLY', n.f('DIVIDE', d, low), av)), -1.))); fac = n.f('MULTIPLY', fac, n.node('LightPath'))
         w = n.v('SCALE', g.outputs['Incoming'], -1.); sx = n.node('SeparateXYZ', w).node.outputs; dr = n.node('CombineXYZ', sx[0], sx[1], n.f('MAXIMUM', sx[2], .035)); k = n.N.new('ShaderNodeTexSky'); sky_like(k, sun)
         for s in k.inputs:
@@ -94,7 +94,7 @@ class Grove:
                 h = g.uniform(1.5, 2.4); c = np.cumsum(np.r_[[[0, 0, -.2]], np.c_[g.normal(size=(6, 2)) * .10, np.full(6, (h + .2) / 6)]], 0); pipe_(c, np.linspace(.26, .19, 7) * g.uniform(.9, 1.2), 11); [bough(c[g.randint(4, 7)], (math.cos(a) * .85, math.sin(a) * .85, g.uniform(.5, 1.5)), g.uniform(1.5, 2.3), .115, 0, 2, .20) for a in np.arange(6) * 1.05 + g.uniform(0, 6)]
             else:
                 h = g.uniform(2.4, 3.2); c = np.cumsum(np.r_[[[0, 0, -.2]], np.c_[g.normal(size=(6, 2)) * .06, np.full(6, (h + .2) / 6)]], 0); pipe_(c, np.linspace(.34, .25, 7), 12); [bough(c[-1 - (i % 2)], (math.cos(a) * w, math.sin(a) * w, 1.), g.uniform(2.6, 3.4), .15, 0, 2, .13) for i, (a, w) in enumerate(zip(np.arange(9) * 2.4 + g.uniform(0, 6), (.2, .5, .7, .9, 1.1, .6, .8, 1.0, .35)))]
-            n = dict(bush=2600, khejri=11000, neem=17000)[kind]; Q = np.array([t[0] for t in tips]); i = g.randint(len(Q), size=n); sp = dict(bush=.15, khejri=.30, neem=.46)[kind]; c0 = Q[i] + g.normal(size=(n, 3)) * sp * [1, 1, .72]; c0[:, 2] -= .10 * (kind != 'bush'); u = g.normal(size=(n, 3)) + [0, 0, -.8]; u /= np.linalg.norm(u, axis=1, keepdims=True); v = np.cross(u, g.normal(size=(n, 3))); v /= np.linalg.norm(v, axis=1, keepdims=True); sz = g.uniform(.05, .115, n)[:, None] * dict(bush=.55, khejri=.8, neem=1.15)[kind]; L = np.stack([c0 - u * sz, c0 - v * sz * .34, c0 + u * sz, c0 + v * sz * .34], 1).reshape(-1, 3); pal = [lin(q) for q in dict(bush=('#77704a', '#5f6038', '#8a7a50'), khejri=('#66703f', '#737a48', '#565f35'), neem=('#4f6330', '#5d7036', '#6f7a3c', '#435428'))[kind]]; C = np.repeat(np.array(pal)[g.randint(len(pal), size=n)] * g.uniform(.65, 1.2, (n, 1)), 4, 0)
+            n = dict(bush=4200, khejri=17000, neem=24000)[kind]; Q = np.array([t[0] for t in tips]); i = g.randint(len(Q), size=n); sp = dict(bush=.15, khejri=.30, neem=.46)[kind]; c0 = Q[i] + g.normal(size=(n, 3)) * sp * [1, 1, .72]; c0[:, 2] -= .10 * (kind != 'bush'); u = g.normal(size=(n, 3)) + [0, 0, -.8]; u /= np.linalg.norm(u, axis=1, keepdims=True); v = np.cross(u, g.normal(size=(n, 3))); v /= np.linalg.norm(v, axis=1, keepdims=True); sz = g.uniform(.05, .115, n)[:, None] * dict(bush=.26, khejri=.50, neem=.80)[kind]; L = np.stack([c0 - u * sz, c0 - v * sz * .34, c0 + u * sz, c0 + v * sz * .34], 1).reshape(-1, 3); pal = [lin(q) for q in dict(bush=('#77704a', '#5f6038', '#8a7a50'), khejri=('#66703f', '#737a48', '#565f35'), neem=('#4f6330', '#5d7036', '#6f7a3c', '#435428'))[kind]]; C = np.repeat(np.array(pal)[g.randint(len(pal), size=n)] * g.uniform(.65, 1.2, (n, 1)), 4, 0)
         w = flat_mesh('wood', np.concatenate(P), np.concatenate(F), s.bark); l = flat_mesh('leaves', L, np.arange(len(L)).reshape(-1, 4), s.leaf, cols=dict(c=C), smooth=False); d = (w.data, l.data); [bpy.data.objects.remove(o) for o in (w, l)]; return d
     def put(s, kind, x, y, size=1., turn=0., i=0, z=None):
         import bpy
@@ -105,7 +105,7 @@ class Grove:
 def stuffs():
     M = {}
     def m(name, rough, bump=(0, 0), **k): n = Mat(name); r = n.attr('rest'); c = n.col('c'); q = {}; h = n.noise(r, bump[1], 5, .62) if bump[0] else None; n.set(Base_Color=n.v('SCALE', c, n.map(h, .3, .7, .72, 1.18)) if h else c, Roughness=rough, **({'Normal': n.bump(h, bump[0], 1.)} if h else {}), **k); M[name] = n.m; return n
-    m('skin', .55, (.004, 60.), Subsurface_Weight=.08, Subsurface_Radius=(.02, .008, .004)); m('cloth', .92, (.012, 26.), Sheen_Weight=.08); m('quilt', .95, (.02, 18.)); m('plates', .5, (.012, 70.), Metallic=.5); m('iron', .38, (.003, 40.), Metallic=.9); m('mail', .5, (.012, 150.), Metallic=.8); m('hair', .7, (.01, 120.)); m('eye', .1); m('wood', .7, (.004, 40.)); m('leather', .5, (.004, 50.)); m('brass', .32, (.002, 40.), Metallic=.95); m('rope', .95, (.006, 110.)); return M
+    m('skin', .55, (.004, 60.), Subsurface_Weight=.08, Subsurface_Radius=(.02, .008, .004)); m('cloth', .92, (.012, 26.), Sheen_Weight=.08); m('quilt', .95, (.02, 18.)); m('plates', .5, (.012, 70.), Metallic=.5); m('iron', .38, (.003, 40.), Metallic=.9); m('mail', .5, (.012, 150.), Metallic=.8); m('hair', .7, (.01, 120.)); m('eye', .1); m('wood', .7, (.004, 40.)); m('leather', .5, (.004, 50.)); m('brass', .32, (.002, 40.), Metallic=.95); m('rope', .95, (.006, 110.)); m('coat', .42, (.0012, 160.), Sheen_Weight=.12, Sheen_Roughness=.35, Coat_Weight=.10, Coat_Roughness=.35); return M
 
 
 class Troupe:

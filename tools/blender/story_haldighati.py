@@ -158,8 +158,8 @@ def s2_ridge(res):      # the rear guard comes over a low rise: a thicket of fla
 
 def s2_mid(res):
     z = 5.2; b = ground(res, z, bumps(1.22, (-7, .5, 2), (7, .25, 1.5)), ('#c79232', '#ecc970', '#835a1c'), 19, 40, 14, y0=-2.4); s = 1 + z / D
-    for x, y, h, r, k in ((-6.3, .92, 1.9, .62, 1), (-5.0, 1.12, 1.35, .46, 2), (6.9, 1.12, 1.7, .56, 3)): X, Y = app(x, y, z); b.tree(X, Y, h * s, r * s, LEAVES, 'mango' if k % 2 else 'round', seed=k, z=.25)
-    for k, (x, h, l, c, e) in enumerate([(-4.0, 2.7, 1.15, '#a81d14', True), (-2.55, 2.35, .9, '#d98a1e', False), (-5.6, 2.3, .9, '#a81d14', True)]): X, Y = app(x, 1.25, z); pennon(b, X, Y, h * s, l * s, c, emblem=e, z=.35 + .04 * k, flip=-1)
+    for x, y, h, r, k in ((-6.3, .92, 1.9, .62, 1), (-5.0, 1.12, 1.35, .46, 2), (6.9, 1.12, 1.7, .56, 3)): X, Y = app(x, y, z); b.tree(X, Y, h * s, r * s, LEAVES, 'mango' if k % 2 else 'round', seed=k, z=.10)
+    for k, (x, h, l, c, e) in enumerate([(-4.0, 2.7, 1.15, '#a81d14', True), (-2.55, 2.35, .9, '#d98a1e', False), (-5.6, 2.3, .9, '#a81d14', True)]): X, Y = app(x, 1.25, z); pennon(b, X, Y, h * s, l * s, c, emblem=e, z=.06 + .03 * k, flip=-1)
     return b
 
 
@@ -233,7 +233,7 @@ def s4_front(res):
     return b
 
 
-NOON = dict(high='#2c6a8c', mid='#a9b98a', low='#f4d483'); RED_SKY = dict(high='#6a1410', mid='#b8371c', low='#e8a03a'); RAIN = dict(high='#1b2b4c', mid='#4f6f8c', low='#f0c07a')
+NOON = dict(high='#2f7fae', mid='#a8cdb8', low='#f8dc94'); RED_SKY = dict(high='#6a1410', mid='#b8371c', low='#e8a03a'); RAIN = dict(high='#1b2b4c', mid='#4f6f8c', low='#f0c07a')
 def raj(x, y, k, i, gear='rajput', c='#c4391e', **q): return rider('rajput', gear, x, y, k, c, i=i, n=8, **q)
 def savar(x, y, k, i, c='#2f6a4c', **q): return rider('savar', None, x, y, k, c, i=i, n=8, flip=True, **q)
 def tusker(x, y, k, i, c, flip=False): return rider('warelephant', None, x, y, k, c, anim='attack', i=i, n=8, flip=flip)
@@ -253,7 +253,7 @@ SCENES = {
         cam=[[0, -.75, -.10, 0], [.55, .10, 0, .5], [1, .65, .05, .9]], dust=dict(n=46, y=[-2.6, 3.2], z=[1, 8], go=[.10, -.03], r=.018, a=.55, c='#ffe2a0')),
     'haldighati_2': dict(
         boards=[('sky', 10.5, lambda r: sky(r, **NOON, sun=(0, -2.55, .40), clouds=((-4.8, -2.3, 2.3, .44, 6), (4.6, -2.75, 1.9, .36, 5)))), ('far', 8.8, s2_far), ('ridge', 7.4, s2_ridge), ('mid', 5.2, s2_mid), ('dust2', 4.2, lambda r: dustbank(r, 4.2, 4, 1.75, .62, ((-5.4, 2.6, 1, 7), (.2, 3.4, 1.1, 8), (5.6, 2.8, 1, 7)))), ('dust1', 1.4, lambda r: dustbank(r, 1.4, 8, 3.30, .50, ((-4.2, 3.4, 1, 9), (3.9, 3.6, 1, 9)))), ('front', .5, s2_front)],
-        actors=[('drums', 7.1, group(savar(2.6, .95, .92, 2, also=with_drums), savar(4.3, 1.0, .92, 5, also=with_drums), savar(6.1, .95, .92, 0, c='#a8301c', also=with_drums))), ('back', 4.6, group(raj(-5.9, 1.7, 1.15, 3, 'jhala', '#d98a1e'), raj(-4.4, 1.62, 1.15, 6), savar(5.9, 1.7, 1.15, 1), savar(4.5, 1.62, 1.15, 4, c='#a8301c'))), ('tusk1', 3.3, tusker(-1.75, 2.35, 1.72, 2, '#b3261a')), ('tusk2', 3.0, tusker(1.80, 2.40, 1.72, 5, '#2f6a4c', True)), ('horse1', 2.0, raj(-4.7, 3.05, 1.62, 0)), ('horse2', 1.9, raj(4.75, 3.10, 1.62, 4, 'rajput', '#23406e', flip=True, horse_='#43331f'))],
+        actors=[('drums', 7.1, group(savar(2.6, .95, .92, 2, also=with_drums), savar(4.3, 1.0, .92, 5, also=with_drums), savar(6.1, .95, .92, 0, c='#a8301c', also=with_drums))), ('back', 4.6, group(raj(-5.9, 1.7, 1.15, 3, 'jhala', '#d98a1e'), raj(-4.4, 1.62, 1.15, 6), savar(5.9, 1.7, 1.15, 1), savar(4.5, 1.62, 1.15, 4, c='#a8301c'))), ('tusk1', 3.3, tusker(-2.30, 2.35, 1.62, 2, '#b3261a')), ('tusk2', 3.0, tusker(2.30, 2.40, 1.62, 6, '#2f6a4c', True)), ('horse1', 2.0, raj(-5.0, 3.05, 1.62, 0)), ('horse2', 1.9, raj(5.05, 3.10, 1.62, 4, 'rajput', '#23406e', flip=True, horse_='#43331f'))],
         frames=dict(tusk1=8, tusk2=8, horse1=8, horse2=8), move=dict(dust1=dict(bob=[.06, .9], go=[-.03, 0]), dust2=dict(bob=[.05, .7, 1], go=[.03, 0]), tusk1=dict(fps=6), tusk2=dict(fps=6, phase=.4), horse1=dict(TROT, go=[.07, 0]), horse2=dict(TROT, go=[-.07, 0]), back=dict(bob=[.03, 5]), drums=dict(go=[-.06, 0], bob=[.02, 6])),
         cam=[[0, -.8, 0, 0], [.5, 0, -.05, .7], [1, .7, 0, .2]], dust=dict(n=90, y=[-1.5, 3.4], z=[1, 7], go=[-.22, -.06], r=.026, a=.6, c='#ffe0a0')),
     'haldighati_3': dict(

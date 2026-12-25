@@ -54,11 +54,11 @@ def curve(u, pts):
 
 
 class Canter:
-    def __init__(s, period=.5, stride=2.55, t0=0., x0=0., y0=0., lead='L', ground=lambda x, y: 0., seed=1):
+    def __init__(s, period=.5, stride=2.30, t0=0., x0=0., y0=0., lead='L', ground=lambda x, y: 0., seed=1):
         s.T, s.L, s.t0, s.x0, s.y0, s.ground = period, stride, t0, x0, y0, ground; s.v = stride / period; o = {'L': 'R', 'R': 'L'}[lead]; s.land = {'H' + o: 0., 'H' + lead: .24, 'F' + o: .30, 'F' + lead: .55}; s.duty = {'H': .335, 'F': .315}; g = np.random.RandomState(seed); s.ph = g.uniform(0, 1, 6); s.reach = {}
 
     def foot(s, leg, t):
-        fore = leg[0] == 'F'; sd = 1 if leg[1] == 'L' else -1; c = HO if fore else HF; du = s.duty[leg[0]]; p = (t - s.t0) / s.T - s.land[leg]; n = math.floor(p); u = p - n; spot = lambda m: s.x0 + c[0] + (m + s.land[leg]) * s.L + (.60 if fore else .66) * du * s.L; Y = s.y0 + sd * c[1] * .72
+        fore = leg[0] == 'F'; sd = 1 if leg[1] == 'L' else -1; c = HO if fore else HF; du = s.duty[leg[0]]; p = (t - s.t0) / s.T - s.land[leg]; n = math.floor(p); u = p - n; spot = lambda m: s.x0 + c[0] + (m + s.land[leg]) * s.L + (.50 if fore else .66) * du * s.L; Y = s.y0 + sd * c[1] * .72
         if u < du:
             w = u / du; x = spot(n); pitch = -6 * (1 - smooth(w / .12)) + 48 * smooth((w - .74) / .26) ** 1.2; lift = 0.; carry = math.sin(math.pi * min(w / .92, 1)) ** .7; e = .055 if pitch > 0 else -.055; cc, ss = math.cos(R(pitch)), math.sin(R(pitch)); return V3(x + e - e * cc, Y, s.ground(x, Y) + e * ss), pitch, carry, -1
         w = (u - du) / (1 - du); q = smooth(w ** .94); x = spot(n) + (spot(n + 1) - spot(n)) * q; h = curve(w * .999, [(0, 0.03), (.18, .20), (.42, .34 if fore else .27), (.70, .22 if fore else .15), (.90, .06), (.999, .0)]); pitch = np.interp(w, [0, .15, .35, .60, .82, 1], [48, 92, 108 if fore else 84, 60, 8, -6]); return V3(x, Y, s.ground(x, Y) + max(h, 0)), float(pitch), 0., w
@@ -70,7 +70,7 @@ class Canter:
             fore = leg[0] == 'F'; k = leg[1]; sd = 1 if k == 'L' else -1; m = lambda v: V3(v[0], v[1] * sd, v[2]); sole, pt, load, sw = s.foot(leg, t); f0, h0 = (FE, HO) if fore else (FT, HF); up = pt * (.62 if sw >= 0 else .55); sink = 0. if sw >= 0 else 24 * load      # the pastern gives under the weight
             S = move(sole) @ rot('y', pt) @ move(-m(h0)); a = S @ about(m(h0) + V3(0, 0, .06), rot('y', -sink - (pt - up) * .5 * (sw < 0))); low = to(a, m(f0)); B[('hoof' if fore else 'foot') + k] = S @ about(m(h0) + V3(0, 0, .06), rot('y', -sink * .5)); car = B['ribs' if fore else 'pelvis']
             if fore:
-                piv = to(car, m(BT)); r0, r1 = m(FE) - m(BT), low - piv; an = math.degrees(math.atan2(r1[0], -r1[2]) - math.atan2(r0[0], -r0[2])); B['arm' + k] = car @ move((0, 0, .015 * load)) @ about(m(BT), rot('y', -.42 * an + (-8 * math.sin(math.pi * sw) if sw >= 0 else 0))); h = to(B['arm' + k], m(EL)); l1, l2 = np.linalg.norm(KN - EL), np.linalg.norm(FE - KN); d = low - h; D = np.linalg.norm(d); s.reach.setdefault(leg, []).append(D / (l1 + l2)); mx = .998 * (l1 + l2)
+                piv = to(car, m(BT)); r0, r1 = m(FE) - m(BT), low - piv; an = math.degrees(math.atan2(r1[0], -r1[2]) - math.atan2(r0[0], -r0[2])); B['arm' + k] = car @ move((0, 0, .015 * load)) @ about(m(BT), rot('y', -.60 * an + (-8 * math.sin(math.pi * sw) if sw >= 0 else 0))); h = to(B['arm' + k], m(EL)); l1, l2 = np.linalg.norm(KN - EL), np.linalg.norm(FE - KN); d = low - h; D = np.linalg.norm(d); s.reach.setdefault(leg, []).append(D / (l1 + l2)); mx = .998 * (l1 + l2)
                 if D > mx: h = low - d / D * mx; d = low - h; D = mx
                 u = d / D; q = (l1 * l1 - l2 * l2 + D * D) / (2 * D); b = math.sqrt(max(l1 * l1 - q * q, 0)); pole = car[:3, 0]; pole = pole - u * (pole @ u); pole /= np.linalg.norm(pole); kn = h + u * q + pole * b; B['fore' + k] = frame(h, kn, car[:3, 1]) @ np.linalg.inv(frame(m(EL), m(KN))); B['cannon' + k] = frame(kn, low, car[:3, 1]) @ np.linalg.inv(frame(m(KN), m(FE)))
             else:
