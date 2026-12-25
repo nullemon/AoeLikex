@@ -192,3 +192,4 @@ python3 tools/blender/pixel_art.py render-out/r rajput:5
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:1
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 chital:7
 mkdir -p render-out/beasts/die2 && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die2 hind:3
+REDO=2 python3 tools/blender/pixel_art.py render-out/r savar:2
