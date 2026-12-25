@@ -17,7 +17,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Man Singh | MAAN SING | mˈɑːn sˈɪŋɡ | Man like "maan" (honour), not the English word |
 | Amar Singh | UH-mur SING | ˈʌməɾ sˈɪŋɡ |  |
 | Singh | SING | sˈɪŋɡ |  |
-| Amber | AAM-bayr | ˈɑːmbeːɹ | the old capital by Jaipur, today Amer; not the English "amber" |
+| Amber | AAM-bayr | ˈɑːmbeːɾ | the old capital by Jaipur, आमेर, in older books आंबेर; not the English "amber" |
 | Haldighati | hul-dee-GHAA-tee | hʌldiːɡʰˈɑːʈiː |  |
 | Rajput | RAAJ-poot | ɾˈɑːʤpuːt | long oo |
 | Rajputs | RAAJ-poots | ɾˈɑːʤpuːts |  |
@@ -64,7 +64,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Hindu Kush | HIN-doo KOOSH | hˈɪnduː kˈʊʃ |  |
 | Daya | duh-YAA | dəjˈɑː | the river |
 | Dhauli | DHOW-lee | dʰˈɔːliː |  |
-| Khamnor | khum-NOHR | kʰəmnˈɔːɾ | written Khamnor or Khamnaur (खमनोर) |
+| Khamnor | khum-NOHR | kʰəmnˈoːɾ | खमनोर |
 | Afghans | UF-gaanz | ˈʌfɡɑːnz |  |
 | Porus | POH-rus | pˈoːɾəs |  |
 | Pauravas | POW-ruh-vuz | pˈɔːɾəvəz |  |
@@ -78,7 +78,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Prithviraj | PRITH-vee-raaj | pɾˈɪtʰʋiːɾɑːʤ |  |
 | Chauhan | chow-HAAN | ʧɔːhˈɑːn |  |
 | Chauhans | chow-HAANZ | ʧɔːhˈɑːnz |  |
-| Tarain | tuh-RAA-in | təɾˈɑːiːn |  |
+| Tarain | tuh-RAA-in | təɾˈɑːɪn | तराइन |
 | Minhaj | min-HAAJ | mɪnhˈɑːʤ |  |
 | Govind | goh-VIND | ɡoːʋˈɪnd |  |
 | Rai | RAAI | ɾˈI |  |
@@ -129,7 +129,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Panhala | pun-HAA-laa | pənhˈɑːlɑː | पन्हाळा |
 | Kolhapur | KOHL-haa-poor | kˈoːlhɑːpʊɾ |  |
 | Purandar | poo-RUN-dur | pʊɾˈʌndəɾ |  |
-| Chakan | CHAA-kun | ʧˈɑːkən |  |
+| Chakan | CHAA-kun | ʧˈɑːkəɳ | चाकण |
 | Pune | POO-nay | pˈuːɳeː |  |
 | Firangoji | fi-RUN-goh-jee | fɪɾˈʌŋɡoːʤiː |  |
 | Narsala | NUR-saa-laa | nˈʌɾsɑːlɑː |  |
@@ -182,7 +182,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Narasimha | nuh-ruh-SIM-huh | nəɾəsˈɪmhə | the Pallava king |
 | Pallava | PUL-luh-vuh | pˈʌlləʋə |  |
 | Pallavas | PUL-luh-vuz | pˈʌlləʋəz |  |
-| Paranjothi | puh-run-JOH-thee | pəɾənʤˈoːtiː |  |
+| Paranjothi | puh-run-JOH-dhee | pəɾənʤˈoːdiː | பரஞ்சோதி; the Tamil letter between vowels is a soft d |
 | Vikramaditya | vik-ruh-MAA-dit-yuh | ʋɪkɾəmˈɑːdɪtjə |  |
 | Mangalesha | mung-guh-LAY-shuh | məŋɡəlˈeːʃə |  |
 | Peddavaduguru | ped-duh-vuh-DOO-goo-roo | pɛddəʋˈʌɖʊɡʊɾuː |  |
@@ -213,7 +213,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Abul | UB-ool | ˈʌbʊl | as in Abul Fazl |
 | Akbar’s | UK-burz | ˈʌkbəɾz |  |
 | Rupmati | ROOP-muh-tee | ɾˈuːpmətiː | रूपमती |
-| Singorgarh | sing-GOHR-gurh | sɪŋɡˈoːɾɡˌʌɾ | सिंगोरगढ़; stress not sure |
+| Singorgarh | sing-GAWR-gurh | sɪŋɡˈɔːɾɡˌʌɾ | सिंगौरगढ़ |
 | Tal | TAAL | tˈɑːl | ताल, a tank; not the English "tall" |
 | Asaf | AA-suf | ˈɑːsəf | आसफ़ |
 | Adhar | uh-DHAAR | ədʰˈɑːɾ | अधार; written Adhar Kayath, also Aadhar; first vowel not sure |
@@ -228,7 +228,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Chauragarh | chow-RAA-gurh | ʧɔːɾˈɑːɡˌʌɾ | चौरागढ़ |
 | Hammira | hum-MEE-ruh | həmmˈiːɾə | हम्मीर, Sanskrit form with the last short vowel |
 | Hammira’s | hum-MEE-ruz | həmmˈiːɾəz |  |
-| Ranthambore | run-thum-BHOHR | ɾəɳtʰəmbʰˈoːɾ | रणथंभौर |
+| Ranthambore | run-thum-BHAWR | ɾəɳtʰəmbʰˈɔːɾ | रणथंभौर |
 | Jalaluddin | juh-laal-ood-DEEN | ʤəlɑːlʊddˈiːn | जलालुद्दीन |
 | Alauddin | uh-laa-ood-DEEN | əlɑːʊddˈiːn | अलाउद्दीन |
 | Gurdan | GOOR-daan | ɡˈʊɾdɑːn | known only from Persian writing (also Gurdas); vowels not sure |
@@ -236,16 +236,16 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Jhain | JHAA-een | ʤʰˈɑːiːn | झाईं, today’s village Chhan; the old way of saying it is not known; not sure |
 | Barani | buh-ruh-NEE | bəɾənˈiː | बरनी |
 | Amir | uh-MEER | əmˈiːɾ | अमीर |
-| Khusrau | KHOOS-row | kʰˈʊsɾɔː | ख़ुसरो; “row” as in “now” |
+| Khusrau | KHOOS-roh | kʰˈʊsɾoː | ख़ुसरो, ends in a pure o |
 | Sultan’s | sool-TAANZ | sʊltˈɑːnz | see Sultan in the list of Durgavati |
 | Hinduvat | HIN-doo-vaat | hˈɪndʊʋɑːʈ | हिंदुवाट; last vowel not sure |
 | Shah | SHAAH | ʃˈɑːh | शाह |
 | Mongol | MONG-gohl | mˈɔŋɡoːl | the English word may stay as it is |
 | Mongols | MONG-gohlz | mˈɔŋɡoːlz |  |
-| Ulugh | OO-loog | ˈʊlʊɡ | उलुग़ |
+| Ulugh | OO-loog | ˈʊluːɡ | उलूग़; the second vowel long, so that the end is not swallowed |
 | Khan’s | KHAANZ | kʰˈɑːnz |  |
 | Bhimasimha | bhee-muh-SIM-huh | bʰiːməsˈɪmhə | भीमसिंह |
-| Virama | vee-RUM-uh | ʋiːɾˈʌmə | वीरम; written Virama, second vowel short |
+| Virama | VEE-ruh-muh | ʋˈiːɾəmə | वीरम; stress on the long vowel |
 | Bhoja | BHOH-juh | bʰˈoːʤə | भोज |
 | Nusrat | NOOS-rut | nˈʊsɾət | नुसरत |
 | Manik | MAA-nik | mˈɑːnɪk | माणिक |
@@ -313,12 +313,12 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Sanga’s | SAAN-gaaz | sˈɑːŋɡɑːz |  |
 | Rana’s | RAA-naaz | ɾˈɑːɳɑːz |  |
 | Khatoli | khaa-TOH-lee | kʰɑːtˈoːliː | खातोली; first vowel long, from the usual spelling |
-| Haraoti | haa-RAAW-tee | hɑːɾˈɑːʋtiː | हाड़ौती, also written Hadoti; the r is a flapped one in Hindi |
+| Haraoti | haa-RAW-tee | hɑːɾˈɔːtiː | हाड़ौती; the r is a flapped one in Hindi |
 | Ibrahim | ib-raa-HEEM | ɪbɾɑːhˈiːm | इब्राहीम |
 | Ibrahim’s | ib-raa-HEEMZ | ɪbɾɑːhˈiːmz |  |
 | Lodi | LOH-dee | lˈoːdiː | लोदी |
-| Dholpur | DHOHL-poor | dʰˈoːlpʊɾ | धौलपुर; Hindi writes au, many say it nearer to "ow" |
-| Mian | mi-YAAN | mɪjˈɑːn | मियाँ; the last sound is only a nasal |
+| Dholpur | DHAWL-poor | dʰˈɔːlpʊɾ | धौलपुर |
+| Mian | mi-YAA(n) | mɪjˈɑ̃ː | मियाँ; the last vowel goes through the nose, no n is said |
 | Makhan | MUK-khun | mˈʌkkʰən | uncertain: माखन (MAA-khun) or मक्खन |
 | Husain | hoo-SAIN | hʊsˈɛːn | हुसैन |
 | Maruf | maa-ROOF | mɑːɾˈuːf | मारूफ़ |
@@ -346,7 +346,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Kitta | KIT-taa | kˈɪttɑː | uncertain: a Turkish name in Babur’s memoirs |
 | Chand | CHAAND | ʧˈɑːnd | चाँद, "moon"; the vowel is nasal in Hindi |
 | Bibi | BEE-bee | bˈiːbiː | बीबी |
-| Ahmadnagar | UH-mud-nuh-gur | ˈʌhmədnəɡəɾ | अहमदनगर |
+| Ahmadnagar | EH-mud-nuh-gur | ˈɛhmədnˌəɡəɾ | अहमदनगर; before h the first a is said like a short e in Hindi |
 | Murad | moo-RAAD | mʊɾˈɑːd | मुराद |
 | Berar | bay-RAAR | beːɾˈɑːɾ | बेरार; the same as in Bajirao’s list |
 | Deccan | DEK-un | dˈɛkən | the usual English form; Hindi दक्कन |
@@ -385,7 +385,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Montgomery | munt-GUM-uh-ree | məntɡˈʌməɹi | the English field marshal; probably in the English list already |
 | Mathura | MUH-thoo-raa | mˈʌtʰʊɾɑː | मथुरा |
 | Mir | MEER | mˈiːɾ | मीर; not like the English "mire" |
-| Rikabganj | ri-KAAB-gunj | ɾɪkˈɑːbɡənʤ | रिकाबगंज |
+| Rikabganj | ruh-KAAB-gunj | ɾəkˈɑːbɡənʤ | रकाबगंज, the name in Delhi today |
 | Badshahpur | BAAD-shaah-poor | bˈɑːdʃɑːhpʊɾ | बादशाहपुर |
 | Nader Shah | NAA-dir SHAAH | nˈɑːdɪɾ ʃˈɑːh | नादिर शाह |
 | Saadat | suh-AA-dut | səˈɑːdət | सआदत |
