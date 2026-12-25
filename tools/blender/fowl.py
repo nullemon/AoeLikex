@@ -82,7 +82,7 @@ EGRET = dict(tall=.80, z=.285, tilt=20, body=[(-.150, .020, .010, .012), (-.125,
     neck=[(.075, .020, .040), (.120, .040, .027), (.122, .095, .0190), (.092, .150, .0165), (.100, .205, .0160), (.126, .236, .0175)], hr=.0232, beak=(.062, .0100, .05), beakcol='#c08a2c', eye=(.0052, '#2a200c'), legs=(.026, .0072, .058), legcol='#1f1c17', hip=(-.01, -.03), thigh=(.024, .050),
     wing=dict(at=(.066, .012), to=(-.165, .012), deep=.046, out=.009, len=.47, chord=.175, n=(9, 10), slim=.050), stride=.30, lift=.075, bob=.022, px=(84, 64, 34, 36), flyz=.0, trail=1, colours=36)
 CROW = dict(tall=.80, z=.150, tilt=16, body=[(-.150, .026, .010, .012), (-.120, .020, .032, .032), (-.06, .006, .052, .054), (.00, .000, .058, .062), (.05, .002, .050, .056), (.088, .014, .036, .042)],
-    neck=[(.066, .016, .043), (.094, .052, .034), (.112, .086, .0275)], hr=.0275, beak=(.046, .0115, .30), beakcol='#17161a', eye=(.0058, '#2c241c'), legs=(.028, .0068, .036), legcol='#17151a', hip=(-.004, -.02), thigh=(.026, .042),
+    neck=[(.066, .016, .043), (.094, .052, .034), (.112, .086, .0275)], hr=.0275, beak=(.052, .0150, .30), beakcol='#17161a', eye=(.0058, '#2c241c'), legs=(.028, .0068, .036), legcol='#17151a', hip=(-.004, -.02), thigh=(.026, .042),
     wing=dict(at=(.064, .012), to=(-.215, .020), deep=.044, out=.009, len=.42, chord=.165, n=(9, 10), slim=.050), stride=.20, lift=.035, bob=.012, px=(76, 58, 30, 32), flyz=.0, colours=36)
 PARAKEET = dict(tall=.88, z=.10, tilt=3, body=[(-.105, .006, .008, .009), (-.080, .004, .022, .022), (-.035, .000, .035, .035), (.015, -.002, .038, .039), (.055, .002, .031, .032), (.075, .005, .025, .026)],
     neck=[(.050, .003, .029), (.078, .008, .0245), (.098, .012, .0225)], hr=.0235, beak=(.017, .0125, .9), beakcol='#a02a1c', eye=(.0045, '#1a0c06'), legs=(.02, .004, .02), legcol='#6a665c', wing=dict(at=(.045, .010), to=(-.12, .01), deep=.03, out=.006, len=.245, chord=.090, n=(8, 10), slim=.027), px=(44, 44, 22, 24), flyz=0, colours=36)
@@ -101,7 +101,7 @@ def coat(name, k, a, P):
     if name == 'peacock': c = blend(hue('#123a72'), hue('#0f2a3a'), np.clip(.2 - top, 0, 1)); c = blend(c, hue('#15503e'), np.clip((.35 - k) * 5, 0, 1)); g = blend(hue('#7c8a34'), hue('#2f6a34'), np.clip(k * 1.5, 0, 1)); c = blend(c, g, np.clip(top * 3 - .9, 0, 1) * np.clip((.80 - k) * 7, 0, 1)); return c * scales(k, a, 17, 17, .50)[..., None]
     if name == 'peahen': c = blend(hue('#6a5238'), hue('#b7a582'), np.clip(-top * 1.3 + .1 - np.clip(k - .85, 0, 1) * 3, 0, 1)); return c * scales(k, a, 15, 15, .70)[..., None]
     if name == 'egret': return hue('#cfcabb') * scales(k, a, 9, 9, .88)[..., None]
-    if name == 'crow': c = blend(hue('#0b0b10'), hue('#3f3b39'), np.clip((k - .74) * 6, 0, 1)); return c * scales(k, a, 9, 10, .75)[..., None]
+    if name == 'crow': c = blend(hue('#0b0b10'), hue('#15151b'), np.clip((k - .74) * 6, 0, 1)); return c * scales(k, a, 9, 10, .75)[..., None]
     if name == 'parakeet': return blend(hue('#4f8a2c'), hue('#8aa646'), np.clip(-top, 0, 1)) * scales(k, a, 9, 9, .82)[..., None]
     return blend(hue('#4a3524'), hue('#6b4d33'), np.clip(-top, 0, 1)) * scales(k, a, 13, 12, .62)[..., None]
 
@@ -114,14 +114,14 @@ def collar(name, k, a, P):
     if name == 'peacock': c = blend(hue('#123f82'), hue('#1c57a6'), np.clip(k * 1.6, 0, 1)); c = blend(c, hue('#177684'), .55 * np.clip(np.sin(k * 7 + a) - .2, 0, 1)); return c * scales(k, a, 13, 9, .72)[..., None]
     if name == 'peahen': c = blend(hue('#2f5a40'), hue('#6a5a40'), np.clip((k - .55) * 4, 0, 1)); c = blend(c, hue('#6a5238'), np.clip((.22 - k) * 5, 0, 1)); c = blend(c, hue('#c0b296'), np.clip((k - .55) * 5, 0, 1) * np.clip(-top * 2.2, 0, 1)); return c * scales(k, a, 10, 9, .66)[..., None]
     if name == 'egret': return hue('#d2cdbf')
-    if name == 'crow': return blend(hue('#403c3a'), hue('#4c4743'), k) * scales(k, a, 5, 8, .85)[..., None]
+    if name == 'crow': return blend(hue('#15151b'), hue('#0b0b10'), k) * scales(k, a, 5, 8, .85)[..., None]
     if name == 'parakeet': return hue('#5e9a34')
     return blend(hue('#4e3826'), hue('#6d543c'), k) * strands[..., None]
 
 
 FACE = dict(hen='#9a642a', cock='#c8862f', peacock='#1c57a6', peahen='#6b4a30', egret='#d2cdbf', crow='#0a0a0e', parakeet='#62a038', kite='#735a42')
 WINGS = dict(     # upper side: coverts, their edges, flight feathers, their edges, end; then the under side
-    hen=('#583418', '#96683a', '#452812', '#70492a', '#20130b', '#6a4c30'), cock=('#7a2210', '#a2401a', '#8a4a1e', '#b87a38', '#22130c', '#4a3020'), peacock=('#a3906a', '#1c1710', '#70452a', '#8d6242', '#2e2018', '#6a5a44'), peahen=('#6b5338', '#a08a66', '#5c452f', '#7d6648', '#30241a', '#8a7658'),
+    hen=('#583418', '#96683a', '#452812', '#70492a', '#20130b', '#6a4c30'), cock=('#6e2411', '#8a3a18', '#8a4a1e', '#b87a38', '#22130c', '#4a3020'), peacock=('#a3906a', '#1c1710', '#70452a', '#8d6242', '#2e2018', '#6a5a44'), peahen=('#6b5338', '#a08a66', '#5c452f', '#7d6648', '#30241a', '#8a7658'),
     egret=('#cdc8b9', '#a9a698', '#d2cdbf', '#aaa79b', '#cfcabc', '#b9b5a8'), crow=('#0c0c12', '#1e2030', '#09090d', '#1a1c2a', '#07070a', '#101016'), parakeet=('#5b9632', '#3f7226', '#3a6e34', '#7f9a3c', '#26402a', '#6f8a5a'), kite=('#5a4129', '#8a6a46', '#33251a', '#57422d', '#15100c', '#6e543a'))
 
 
@@ -166,7 +166,7 @@ def folded(q, name, S, B, prof):
     y = np.maximum(b, .022) * np.sqrt(np.clip(1 - ((z - bz) / np.maximum(bh * 1.12, .03)) ** 2, .06, 1)); y = np.maximum(y, np.interp(t, (0, .75, 1), (0, .62, .20)) * b.max()) + W['out'] * np.sqrt(np.clip(1 - v * v, 0, 1)) * np.interp(t, (0, .2, .8, 1), (.3, 1, .8, .3))
     row = np.clip(1 - (t - .50 + .10 * v) * 14, 0, 1); C = np.broadcast_to(cov, x.shape + (3,)); sc = scales(t * .52, v * 1.9, 11, 7, 0., .34); C = blend(C, ce, np.clip((.93 - sc) * 1.15, 0, .85))
     if name == 'peacock': C = blend(np.broadcast_to(cov, C.shape), ce, (np.sin(t * 46 + 2.2 * np.sin(v * 5 + t * 9)) > .25) * .88)
-    if name == 'cock': C = blend(C, C_('#123830'), np.clip(1 - abs(t - .40 + .10 * v) * 14, 0, 1))
+    if name == 'cock': C = blend(C, C_('#141a10'), np.clip(1 - abs(t - .40 + .10 * v) * 14, 0, 1))
     line = (v * 4.6 + 1.2 * t) % 1; F = blend(np.broadcast_to(fl, C.shape), fe, (line > .72) * .9); F = F * (1 - .45 * (line < .16))[..., None]; F = blend(F, tip, np.clip((t - .80) * 6, 0, 1)); C = blend(F, C, row); C = C * (1 - .30 * np.clip((-v - .72) * 4, 0, 1))[..., None]
     for s in (1, -1): q.sheet(B(np.stack([x, s * y, z], -1)), C)
 
@@ -218,14 +218,14 @@ def train(q, S, P, B, a0, sway=0.):
     for ring, (n, L) in enumerate(rings):
         for i in range(n):
             u = 2 * (i + .5 * (ring % 2) + .25) / n - 1; j = rng.random(3); a = u * R(4.0 + 114 * wide) * (1 + (1 - wide) * .5 * (j[2] - .5)) + sway * (1 - wide); L_ = L * (1 + (.035 + .20 * (1 - wide)) * (j[0] - .5)) * (1 - .22 * (1 - wide) * abs(u) ** 1.5); d = unit(axis * math.cos(a) + Y * math.sin(a) + face * (.10 * wide * abs(math.sin(a)) + .02 * shiver * math.sin(i * 2.4 + ring)))
-            side = u * (.062 + .012 * ring) * (1 - wide); drape = -(u * u) * .075 * (1 - wide); p = a0 + Y * side + face * (.006 * ring + drape + .010) + d * .02; long = L_ - .02; c = C_(TRAIN[(i * 3 + ring) % 4]) * (.80 + .45 * j[1]) * lit; nrm = unit(face + Y * u * .7 * (1 - wide) - axis * .0)
+            side = u * (.062 + .012 * ring) * (1 - wide); drape = -(u * u) * .075 * (1 - wide); p = a0 + Y * side + face * (.006 * ring + drape + .010) + d * .02; long = L_ - .02; c = blend(C_(TRAIN[(i * 3 + ring) % 4]) * lit, C_(('#a59a35', '#7f9a34', '#b39a3c', '#5f9440')[(i * 3 + ring) % 4]) * 1.5, .75 * up_) * (.80 + .45 * j[1]); nrm = unit(face + Y * u * .7 * (1 - wide) - axis * .0)
             tip = p + d * long; w = .050 + .050 * wide * (L / 1.2) + .012 * (1 - wide)
             low = B(tip)[2]
             if low < .035: d = unit(d + A_(0, 0, (.035 - low) / long)); tip = p + d * long
             q.blade(B(p), B(d, 1), long, w, B(nrm, 1), c * .62, c * 1.35, None, bend=0, shape=(.30, .80, 1.0), n=10)
             if wide > .3: q.blade(B(p - face * .010), B(d, 1), long * .985, w * .95, B(-nrm, 1), '#7d6f55', '#5d513d', None, shape=(.3, .8, 1.), n=6)
             r = (.030 + .016 * L) * (1 + .12 * wide); e = tip - d * r * 1.15
-            q.eye_spot(B(e + nrm * .004), B(nrm, 1), B(d, 1), r, [(q_, C_(h) * (.60 + .75 * up_), x_) for q_, h, x_ in OCELLUS], 1.12)
+            q.eye_spot(B(e + nrm * .004), B(nrm, 1), B(d, 1), r, [(q_, (C_(h) * .60 if up_ < .3 else C_(g_) * (.9 + .75 * up_)), x_) for (q_, h, x_), g_ in zip(OCELLUS, ('#8f8430', '#b06a24', '#1fb0ac', '#101a6a'))], 1.12)
     for row in range(4):                                                 # the green scales of the back run out over it
         for i in range(9): u = i / 4 - 1 + .125 * (row % 2); a = u * (R(16) + R(96) * wide); d = unit(axis * math.cos(a) + Y * math.sin(a) + face * .06); q.blade(B(a0 + Y * u * .070 * (1 - .8 * wide) + face * (.052 - .040 * u * u * (1 - wide) + .004 * row) - axis * (.10 - .02 * row) * (1 - wide)), B(d, 1), .34 - .055 * row, .062, B(face + Y * u * .6, 1), C_(('#6d7c30', '#52722c', '#7d8636', '#3f6a34')[row]) * lit, C_('#1f3a1c') * lit, C_('#8a8f3c') * lit, bend=.04 * (1 - wide), shape=(.7, 1., .9), n=6)
     for i in range(16 if o < .3 else 26):                                # the outermost have no eye but a forked end
@@ -366,16 +366,16 @@ def moves(name):
 
 
 BIRDS = dict(hen=HEN, cock=COCK, peacock=PEACOCK, peahen=PEAHEN, egret=EGRET, crow=CROW, parakeet=PARAKEET, kite=KITE)
-DEEP = dict(hen=.92, cock=.62, peacock=.80, peahen=.62, egret=.86, crow=.72, parakeet=.46, kite=.90)
+DEEP = dict(hen=.92, cock=.62, peacock=.80, peahen=.62, egret=.86, crow=.30, parakeet=.46, kite=.90)
 def muted(name, c):
     """In the light of the game colours come out brighter and stronger than they are written here: taken back for each bird, all but the red of combs and beaks."""
-    red = (c[:, 0] > 12 * np.maximum(c[:, 1], c[:, 2])) & (c[:, 0] > .15); g = c @ np.array((.3, .5, .2)); return np.where(red[:, None], c, blend(c, np.repeat(g[:, None], 3, 1), np.full(len(c), .26)) * DEEP[name])
+    red = (c[:, 0] > 12 * np.maximum(c[:, 1], c[:, 2])) & (c[:, 0] > .15); g = c @ np.array((.3, .5, .2)); return np.where(red[:, None], c, blend(c, np.repeat(g[:, None], 3, 1), np.full(len(c), .08 if name == 'cock' else .26)) * DEEP[name])
 
 
 class Bird:
     """The same handle for beasts.render as a Beast: takes a pose, puts it into the scene."""
     B = None; aloft = False
-    def __init__(self, name): self.name, self.S = name, BIRDS[name]; self.root = joint(); self.o = []; self.mats = [mat('#ffffff', .72, 0., .06, 40, vcol=True), mat('#ffffff', .22, vcol=True)]; next(n for n in self.mats[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .30 if name in ('crow', 'peacock', 'cock') else .10      # feathers are dull, or black ones would look grey
+    def __init__(self, name): self.name, self.S = name, BIRDS[name]; self.root = joint(); self.o = []; self.mats = [mat('#ffffff', .72, 0., .06, 40, vcol=True), mat('#ffffff', .22, vcol=True)]; next(n for n in self.mats[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .30 if name == 'peacock' else .08      # feathers are dull, or black ones would look grey
 
     def pose(self, p, d, scale):
         for o in self.o: me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
