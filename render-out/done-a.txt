@@ -306,3 +306,4 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 elep
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:1
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:3
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:36-47/192 python3 tools/blender/credits.py render-out/start2 steps
+mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:5
