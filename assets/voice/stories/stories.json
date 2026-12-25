@@ -2631,6 +2631,68 @@
   ],
   "key": "1d1faff323e2"
  },
+ "purandar1665_story": {
+  "s": 44.19,
+  "at": [
+   0.04,
+   3.56,
+   6.96,
+   18.49,
+   23.32,
+   28.43,
+   32.62,
+   36.36,
+   40.05
+  ],
+  "say": [
+   "This is the hill where it began.",
+   "Then a few heaps of stones were enough.",
+   "Now Jai Singh of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience.",
+   "With him are the Afghan Diler Khan and heavy guns.",
+   "You are Murar Baji Deshpande, and the fort is in your hands.",
+   "They will take the small fort, Vajragad, first.",
+   "From there they can bring the guns to your wall.",
+   "Shivaji is writing to Jai Singh.",
+   "Every day that you hold gives his words more weight."
+  ],
+  "key": "e11a418e1a83"
+ },
+ "purandar1665_truth": {
+  "s": 107.95,
+  "at": [
+   0.04,
+   4.61,
+   13.9,
+   18.16,
+   22.3,
+   26.38,
+   43.02,
+   49.1,
+   53.36,
+   69.59,
+   77.48,
+   86.85,
+   90.25,
+   102.25
+  ],
+  "say": [
+   "What happened at Purandar in sixteen sixty-five.",
+   "Jai Singh began the siege on the thirty-first of March with an army of twelve thousand to fourteen thousand men.",
+   "Vajragad fell in the middle of April.",
+   "Then the guns were turned on the walls of Purandar.",
+   "Every attempt to relieve the fort was beaten off.",
+   "Murar Baji led seven hundred men out against Diler Khan and was killed; one account gives the day as the sixteenth of May, and says that it was an arrow of Diler Khan himself.",
+   "The garrison did not give up, but its losses were heavy, and no help could reach it.",
+   "To save it, Shivaji went to Jai Singh's camp.",
+   "By the treaty of the eleventh of June sixteen sixty-five he gave up twenty-three forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji to the Mughal army.",
+   "Then the siege was lifted, and seven thousand people walked out of the fort, four thousand of them soldiers.",
+   "The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely.",
+   "It was a defeat, and a hard peace.",
+   "It was not a war of one faith against another: a Rajput prince commanded the emperor's army, an Afghan led its attack, and Marathas had joined them.",
+   "That the sortie went for the guns, and where the guns stood, is our way of showing it."
+  ],
+  "key": "c4752118c464"
+ },
  "purandar_truth": {
   "s": 66.01,
   "at": [
