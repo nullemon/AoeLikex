@@ -391,3 +391,4 @@ mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees nee
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees jamun_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees ashoka_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees shisham_2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:6
