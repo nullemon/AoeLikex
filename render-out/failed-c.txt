@@ -83,3 +83,8 @@ scrub 7315
 houses 748
 town 822638 faces
 Killed
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:96-107/192 python3 tools/blender/credits.py render-out/start2 steps
+moment 105 338 s
+01:01:27.525  render           | Saved: '/home/user/AoeLikex/render-out/start2/steps-0106.png'
+moment 106 507 s
+Killed
