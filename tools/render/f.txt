@@ -280,13 +280,17 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:1
-mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:0
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:0
-mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:1
+mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:0
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:0
+mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:6
+mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out/forestking forestking:0
+mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out/forestking forestking:6
+mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:3
