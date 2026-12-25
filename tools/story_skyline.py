@@ -36,6 +36,10 @@ VIEWS = {      # the backgrounds in tools/blender/story_*.py: place, bearing, wi
     'haldighati_3': (24.903, 73.7012, 300, 60),     # from the mouth of the pass along the front of the hills
     'haldighati_4': (24.924, 73.7205, 195, 60),     # from Khamnor back to the hills of the pass
     'chittor_1': (24.889, 74.676, 270, 90),         # from the east over the camp to the long hill; Suraj Pol in the middle, north on the right
+    'kumbhalgarh_1': (25.150, 73.606, 270, 70),     # from the lower ground in the east up to the ridge with the fort
+    'kumbhalgarh_3': (25.152, 73.560, 95, 70),      # from the forest in the west, on the side of Marwar, back to the ridge
+    'dewair_1': (25.3745, 73.7528, 10, 60),         # from the lower end of the valley up between its two walls
+    'dewair_3': (25.4164, 73.8041, 225, 80),        # from Dewair on the upland back to the hills round the valley
     'chittor_4': (24.897, 74.622, 95, 80),          # from the west, beyond the Gambhiri, at the winding road
 }
 if __name__ == '__main__':

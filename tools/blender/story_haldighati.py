@@ -320,7 +320,7 @@ SCENES = {
         frames=dict(pratap=8, friend=8), move=dict(front=dict(tile=1, go=[2.5, 0]), ground=dict(tile=1, go=[2.5, 0]), rock=dict(tile=1, go=[2.0, 0]), pratap=dict(fps=12, bob=[.03, 9]), friend=dict(fps=12, phase=.45, go=[-.05, 0]), signs=dict(go=[.04, 0], bob=[.02, 7])),
         cam=[[0, .5, 0, 0], [1, -.5, 0, .6]], dust=dict(n=70, y=[.8, 3.6], z=[1, 5], go=[1.5, -.10], r=.030, a=.6, c='#ffc070')),
     'haldighati_4': dict(
-        boards=[('sky', 10.5, lambda r: sky(r, **RAIN, clouds=((-5.6, -2.6, 2.9, .60, 7), (-.10, -2.85, 2.3, .50, 6), (5.4, -2.5, 3.0, .64, 7)))), ('far', 8.8, s4_far), ('mid', 5.6, s4_mid), ('front', .6, s4_front)],
+        boards=[('sky', 10.5, lambda r: sky(r, **RAIN, clouds=((-5.6, -2.6, 2.9, .60, 7), (-.10, -2.85, 2.3, .50, 6), (5.4, -2.5, 3.0, .64, 7)))), ('far', 8.8, s4_far), ('mid', 5.6, s4_mid), ('path', 4.3, lambda r: ground(r, 4.3, bumps(2.36, (-6, .10, 2.5), (6, .12, 2.5)), ('#3f6a2a', '#a4b450', '#264620'), 59, 60, 4, ('#1d3f1c', '#5d9440', '#b7cc62'), y0=1.5)), ('front', .6, s4_front)],
         actors=[('birds', 7.5, person('bird', -1.2, -1.35, .62)), ('birds2', 7.0, person('bird', -2.4, -1.05, .56)), ('visitor', 4.6, person('visitor', .42, 2.42, 2.12, flip=True))],
         frames=dict(birds=8, birds2=8), move=dict(birds=dict(fps=7, go=[.16, -.02]), birds2=dict(fps=8, phase=.4, go=[.15, -.015])), lamps=[[-.77, 1.52, 2.0, 4.55]],
         cam=[[0, -.7, 0, 0], [1, .6, 0, 1.]], dust=dict(n=22, y=[0, 3.2], z=[2, 6], go=[.03, -.02], r=.022, a=.7, c='#d9ff9a')),
