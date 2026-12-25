@@ -56,7 +56,7 @@ def foot(res):
     """The front of the drawer below the stage: left plain, because words stand on it."""
     b = Board(-8.1, 3.8, 8.1, 6.75, res); band(b, -7.75, 3.9, 7.75, 6.7, lambda X, Y, d: lin('#6e170c') * (1 - .25 * smooth((Y - 4.4) / 2.2))[..., None], .08, .05, 0, rim=(.05, YEL)); band(b, -7.85, 3.86, 7.85, 3.98, YEL, .13, .05, .12, gold=.5); band(b, -7.8, 3.98, 7.8, 4.16, GRN, .05, .04, .10)
     for k in range(52): x = -7.65 + 15.3 * (k + .5) / 52; b.form([(x - .10, 4.07), (x, 4.005), (x + .10, 4.07), (x, 4.135)], YEL if k % 2 else CRE, .03, .04, line=.007)
-    band(b, -7.5, 4.36, 7.5, 6.46, lambda X, Y, d: lin('#54110a') * (1.05 - .3 * smooth((Y - 4.6) / 1.8))[..., None], -.03, .06, .10, line=.018, rim=(.022, '#b8801f'))
+    band(b, -7.5, 4.36, 7.5, 6.46, lambda X, Y, d: lin('#7a1a0f') * (1.05 - .3 * smooth((Y - 4.6) / 1.8))[..., None], -.03, .06, .10, line=.018, rim=(.022, '#b8801f'))
     for sx in (-1, 1):      # at both ends a painted field for the marching figures (figures of the game in half relief are set on it); the middle stays plain for the words
         x0, x1 = sorted((sx * 5.42, sx * 7.36)); band(b, x0 - .07, 4.46, x1 + .07, 6.38, YEL, .05, .03, .12, gold=.4); band(b, x0, 4.53, x1, 6.31, BLU if sx < 0 else GRN, -.02, .05, .12, rim=(.02, INK)); band(b, x0, 6.06, x1, 6.31, '#a8641c', .03, .04, .12, rim=(.018, CRE))
         for q in range(5): x = x0 + (q + .5) * (x1 - x0) / 5; [b.leaf(x, 4.60, math.pi / 2 + a, .20 - .05 * abs(a), .075, YEL, CRE, .03, .13) for a in (-.7, 0, .7)]
@@ -158,15 +158,15 @@ def oil_lamp(B, x, y, k=1.):
 def room(B):
     """What stands round the box: a floor of worn stone slabs with a striped mat, and a limewashed wall with a small arched niche on either side."""
     from core import mat, box, loft
-    lime, stone = mat('#cdbb98', .95, noise=.05, scale=.5, bump=.10), mat('#8d8069', .8, noise=.10, scale=.8, bump=.12); D = B.D
+    lime, stone = mat('#9c8a6c', .95, noise=.05, scale=.5, bump=.10), mat('#6f6452', .8, noise=.10, scale=.8, bump=.12); D = B.D
     for x in range(-9, 9):
         for y in range(5): box(2.35, 2.35, .3, (x * 2.4 + (y % 2) * 1.2, -1.6 + y * 2.4, -6.62), stone)
     cols = ('#8f2a18', '#d8b878', '#24405e', '#d8b878', '#8f2a18', '#d9992e')
     for q in range(12): box(23., .30, .05, (0, -1.35 + q * .31, -6.45), mat(cols[q % 6], .95, noise=.12, scale=9))
     X, W2, y0, y1, yw = 12.1, 1.05, -.6, 2.6, 5.0      # the wall in pieces, so that the niches are true hollows
-    box(40, .3, 12, (0, yw, y1 + 6.9), lime); box(40, .3, 7, (0, yw, y0 - 3.5), lime); box(2 * (X - W2), .3, y1 - y0 + 2, (0, yw, (y0 + y1) / 2), lime)
+    box(40, .3, 12, (0, yw, y1 + 7.), lime); box(40, .3, 7, (0, yw, y0 - 3.5), lime); box(2 * (X - W2), .3, y1 - y0 + 1, (0, yw, (y0 + y1 + 1) / 2), lime)
     for s in (-1, 1):
-        box(8, .3, y1 - y0 + 2, (s * (X + W2 + 4), yw, (y0 + y1) / 2), lime); box(2.6, .1, 5, (s * X, yw + .9, 1.4), lime); box(2 * W2, 1., .1, (s * X, yw + .4, y0 - .05), lime); [box(.1, 1., 4.4, (s * X + t * (W2 + .05), yw + .4, 1.5), lime) for t in (-1, 1)]
+        box(8, .3, y1 - y0 + 1, (s * (X + W2 + 4), yw, (y0 + y1 + 1) / 2), lime); box(2.6, .1, 5, (s * X, yw + .9, 1.4), lime); box(2 * W2, 1., .1, (s * X, yw + .4, y0 - .05), lime); [box(.1, 1., 4.4, (s * X + t * (W2 + .05), yw + .4, 1.5), lime) for t in (-1, 1)]
         n = 16; v = [(s * X + W2 * math.cos(a), yw - .15, y1 + W2 * .86 * math.sin(a) ** .85) for a in np.linspace(0, math.pi, n + 1)]; w = [(p[0], p[1], y1 + 1.0) for p in v]; V = v + w + [(p[0], p[1] + 1., p[2]) for p in v]; B.mesh(V, [(k, k + 1, n + 2 + k, n + 1 + k) for k in range(n)] + [(k + 1, k, 2 * n + 2 + k, 2 * n + 3 + k) for k in range(n)], lime, smooth=False)
         loft([(0, .16, .16), (.05, .20, .20), (.12, .14, .14), (.30, .34, .34), (.55, .40, .40), (.78, .28, .28), (.92, .15, .15), (1.02, .17, .17), (1.08, .26, .26), (1.10, .24, .24)], mat('#b8842e', .3, .9), None, (s * X, yw + .35, y0), seg=36, sub=3)
 
@@ -191,12 +191,12 @@ def build(B):
             im = Image.open(f'{out}/{n}.png').convert('RGBA'); im = im if n == 'frame' else im.convert('RGB'); [q.save(f'{dst}/{d}{n}.webp', quality=82, method=6) for d, q in (('', im), ('s/', im.resize((im.width // 2, im.height // 2), Image.LANCZOS)))]
         json.dump(dict(D=B.D, open=list(B.OPEN), keep=[-8.2, -5.35, 8.2, 6.6], frameAt=list(FRAME), swing=172, room='#0b0705', lamps=[[-9.05, 4.15, 3.6, 0], [9.05, 4.15, 3.6, 0]]), open(dst + '/scene.json', 'w')); print('box', sum(os.path.getsize(f'{dst}/{n}.webp') for n in ('frame', 'left', 'right', 'inner')) // 1024, 'KB'); return
     view = FRAME if job == 'frame' else DOOR; w = B.W; h = int(round(w * (view[3] - view[1]) / (view[2] - view[0])))
-    s = B.studio(w, h, view, key=.75 if job == 'frame' else .85, fill=.35 if job == 'frame' else .8, foot=0 if job == 'frame' else .5)
+    s = B.studio(w, h, view, key=.75 if job == 'frame' else .85, fill=.35 if job == 'frame' else .8, foot=.12 if job == 'frame' else .5)
     if job == 'frame':
         B.board_mesh(lintel(res), 0, 'lintel', half=70); B.board_mesh(foot(res), -.12, 'foot', half=60); room(B); [oil_lamp(B, x, 6.3, .86) for x in (-9.05, 9.05)]
         from core import mat, box
         for sx in (-1, 1): box(.30, 4.2, 7.9, (sx * 7.38, 2.16, 0), mat('#6e170c', .45)); B.board_mesh(post(sx)(res), .02, 'post', half=70, wear=.25)
-        B.place(B.cast('elephant', 'walk', 3, 8, '#a8301c', None, .25), -6.42, 6.10, -.20, .60, press=.5); B.place(B.cast('rajput', 'idle', 0, 8, '#c4391e', None, .25, also=lambda M: None), 6.40, 6.10, -.20, .76, press=.5, flip=True)
+        B.place(B.cast('elephant', 'walk', 3, 8, '#a8301c', None, .25), -6.44, 6.10, -.20, .49, press=.5); B.place(B.cast('rajput', 'idle', 0, 8, '#c4391e', None, .25, also=lambda M: None), 6.40, 6.10, -.20, .70, press=.5, flip=True)
         hold = box(14.42, .1, 7.9, (0, .35, 0), mat('#000000', 1)); hold.is_holdout = True      # the opening stays clear: the stage is drawn behind it
     else: B.board_mesh(leaf_in(res) if job == 'inner' else leaf_out(-1 if job == 'left' else 1)(res), 0, job)
     if job == 'inner': figures(B, None)

@@ -1,5 +1,6 @@
 """Haldighati, 18 June 1576: the scenes of the story after the chapter. What is known, what is ours: docs/story-scenes.md.
 A scene lists its boards from the back to the front: (name, depth, f(res) -> Board). app(x, y, z) turns a place on the picture into the place on a board at depth z."""
+import json, os
 from story_carve import *
 
 D = 18.
@@ -14,6 +15,28 @@ LEAVES = ('#0f2c1c', '#2f6f3a', '#8fb04a')
 def bumps(*p):
     """A crest line in the measure of the picture: base, then (place, height, width) of every rise."""
     base, *q = p; return lambda x: base - sum(h * math.exp(-((x - c) / w) ** 2) for c, h, w in q)
+
+
+HORIZON = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'story_skylines.json')))
+
+
+def horizon(name, base):
+    """The measured line of the real hills (tools/story_skyline.py) over the width of the stage, three times as high as it is, since otherwise a carver could not show it."""
+    d = np.array(HORIZON[name]['degrees']); xs = np.linspace(-7.6, 7.6, len(d)); return lambda x: base - .72 * float(np.interp(x, xs, d))
+
+
+def river(b, z, pts, water=('#2f6f8a', '#8fc4c4')):
+    """A river lying in the plain: pts are (x, y, half its width) in the measure of the picture. A sandy bank on both sides and a few lines of current."""
+    s = 1 + z / D; q = np.array(curve([(a, c) for a, c, _ in pts], 8)); w = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(pts)), [p[2] for p in pts]); rim = lambda k: [(x * s, (y - v * k) * s) for (x, y), v in zip(q, w)] + [(x * s, (y + v * k) * s) for (x, y), v in list(zip(q, w))[::-1]]
+    b.form(rim(1.9), '#e6cf98', .02, .03, .30, line=.006); b.form(rim(1.), lambda X, Y, d: lin(water[0]) + (lin(water[1]) - lin(water[0])) * (.5 + .5 * np.sin(Y * 60 + 2 * np.sin(X * 3)))[..., None] * .6, -.01, .03, .31, line=.010)
+
+
+def village(b, z, x, y, k, seed=0, n=9):
+    """Flat-roofed houses of mud and stone, one behind the other; what stood at Khamnor in 1576 is not known."""
+    g = random.Random(seed); s = 1 + z / D
+    for q in range(n):
+        X, Y = (x + k * g.uniform(-1, 1)) * s, (y - k * .22 * (1 - q / n)) * s; w, h = k * g.uniform(.24, .40) * s, k * g.uniform(.20, .34) * s; c = g.choice(('#e8dcc0', '#d8b684', '#c99a62', '#efe6d0')); b.form([(X - w / 2, Y), (X - w / 2, Y - h), (X + w / 2, Y - h), (X + w / 2, Y)], lambda A, B_, d, c=c, X=X, w=w: lin(c) * (.72 + .36 * smooth((X + w * .3 - A) / (w * .5)))[..., None], .05, .02, .32 + .02 * q, line=.009)
+        b.form([(X - w * .56, Y - h * .92), (X - w * .56, Y - h * 1.08), (X + w * .56, Y - h * 1.08), (X + w * .56, Y - h * .92)], c, .05, .02, .34 + .02 * q, line=.007); b.form([(X - w * .10, Y), (X - w * .10, Y - h * .48), (X + w * .10, Y - h * .48), (X + w * .10, Y)], '#2f1a10', 0, .02, .35 + .02 * q, line=0)
 
 
 def crest(z, f, wave=0., n=2.):
@@ -62,13 +85,15 @@ def tent(b, x, y, w, h, c1, c2, z=.1, flag=None):
 
 # ------------------------------------------------------------------ 1. Before: three hours after sunrise, at the mouth of the pass
 def s1_far(res):
-    z = 8.6; b = full(z, res, 3, -3.2, 3.2); b.crag(crest(z, bumps(.15, (-5.5, .9, 1.6), (-2.2, .75, 1.1), (.6, 1.25, 1.2), (3.2, .7, 1.4), (6.4, 1.3, 1.5)), .03, 2.4), b.x0, b.x1, 2.6, .42, MAUVE, 5, thick=.09, step=.03, scrub=(.10, ('#24423a', '#4f7d64', '#93ab84'))); return b
+    z = 8.6; b = full(z, res, 3, -3.2, 3.2); b.crag(crest(z, horizon('haldighati_1', .86), .02, 2.4), b.x0, b.x1, 2.6, .30, MAUVE, 5, thick=.08, step=.025, scrub=(.10, ('#24423a', '#4f7d64', '#93ab84'))); return b
 
 
-def s1_plain(res):
-    z = 7.; b = ground(res, z, bumps(.80, (3, .06, 3)), ('#c9a043', '#ecd58c', '#8a6526'), 7, 46, 10); s = 1 + z / D
-    for k, (x, y, w, h, c1, c2, f) in enumerate([(-.55, .98, .62, .50, '#2c5c8c', '#e9dfc4', None), (.25, .90, .5, .42, '#a8301c', '#ecdcb4', None), (2.75, .92, .56, .46, '#2f7050', '#ecdcb4', None), (.98, 1.02, .98, .78, '#a8301c', '#f0d9a0', '#2f7a4a'), (2.02, 1.04, .72, .58, '#2c5c8c', '#e9dfc4', '#2f7a4a'), (3.55, 1.0, .62, .50, '#c07a22', '#efe3c4', None)]): X, Y = app(x + .95, y, z); tent(b, X, Y, w * s, h * s, c1, c2, .30 + .03 * k, f)
-    for k, (x, y, h, r) in enumerate([(-1.25, .98, .85, .32), (-1.75, 1.05, .70, .27), (4.4, .98, .9, .34), (4.95, 1.05, .7, .28), (1.55, .90, .6, .22)]): X, Y = app(x + .95, y, z); b.tree(X, Y, h * s, r * s, LEAVES, 'mango' if k % 2 else 'round', seed=k, z=.22)
+def s1_plain(res):      # from the mouth of the pass to the north-east: the bend of the Banas, Khamnor on this side of it, the camp beyond, towards Molela
+    z = 7.; b = ground(res, z, bumps(.80), ('#c9a043', '#ecd58c', '#8a6526'), 7, 46, 10); s = 1 + z / D
+    river(b, z, [(-8.3, 1.62, .10), (-5.5, 1.66, .10), (-3.2, 1.72, .11), (-2.0, 1.66, .10), (-1.3, 1.44, .07), (-.6, 1.24, .05), (.8, 1.13, .035), (3.5, 1.09, .028), (8.3, 1.06, .024)])
+    for k, (x, y, w, h, c1, c2, f) in enumerate([(-1.55, .98, .62, .50, '#2c5c8c', '#e9dfc4', None), (-.75, .92, .5, .42, '#a8301c', '#ecdcb4', None), (1.75, .94, .56, .46, '#2f7050', '#ecdcb4', None), (.0, 1.03, .98, .78, '#a8301c', '#f0d9a0', '#2f7a4a'), (1.04, 1.03, .72, .58, '#2c5c8c', '#e9dfc4', '#2f7a4a'), (4.6, .99, .56, .46, '#c07a22', '#efe3c4', None)]): X, Y = app(x + 1.2, y, z); tent(b, X, Y, w * s, h * s, c1, c2, .30 + .03 * k, f)
+    village(b, z, 3.55, 1.52, .85, 3)
+    for k, (x, y, h, r) in enumerate([(-3.35, 1.42, .95, .34), (-2.6, 1.30, .72, .27), (4.65, 1.50, .95, .36), (2.45, 1.50, .72, .28)]): X, Y = app(x, y, z); b.tree(X, Y, h * s, r * s, LEAVES, 'mango' if k % 2 else 'round', seed=k, z=.30)
     return b
 
 
@@ -157,11 +182,11 @@ def dustbank(res, z, seed, y, h, spans, c=('#f3dfae', '#c9962f')):
 
 # ------------------------------------------------------------------ 2. The drums: noon on the open ground beyond the pass
 def s2_far(res):
-    z = 8.8; b = full(z, res, 13, -3.2, 3.2); b.crag(crest(z, bumps(-.10, (-6, .7, 2), (-1.5, .45, 1.6), (3.4, .9, 1.8), (6.8, .5, 1.2)), .03, 2.2), b.x0, b.x1, 2.4, .46, MAUVE, 15, thick=.09, step=.03, scrub=(.12, ('#24423a', '#4f7d64', '#93ab84'))); return b
+    z = 8.8; b = full(z, res, 13, -3.4, 3.2); b.crag(crest(z, horizon('haldighati_2', .72), .02, 2.2), b.x0, b.x1, 2.4, .42, MAUVE, 15, thick=.09, step=.03, scrub=(.12, ('#24423a', '#4f7d64', '#93ab84'))); return b
 
 
 def s2_ridge(res):      # the rear guard comes over a low rise: a thicket of flags and lances
-    z = 7.4; b = ground(res, z, bumps(.62, (3.2, .22, 3.4), (-5, .1, 2)), ('#b98a30', '#e3c06a', '#7d5a20'), 17, 34, 6, y0=-2.2); s = 1 + z / D; g = random.Random(5)
+    z = 7.4; b = ground(res, z, bumps(.62, (3.2, .10, 3.4)), ('#b98a30', '#e3c06a', '#7d5a20'), 17, 34, 6, y0=-2.2); s = 1 + z / D; g = random.Random(5); river(b, z, [(-8.3, 1.16, .07), (-4., 1.12, .07), (0, 1.02, .055), (4., 1.0, .05), (8.3, 1.06, .05)])      # the Banas flows to the right, to the north-east
     for k in range(34): x = 1.4 + 5.9 * (k + .5) / 34 + g.uniform(-.05, .05); X, Y = app(x, .62, z); t = g.uniform(.95, 1.35); b.cord([(X, Y), (X + .04 * s, Y - t * s)], .030, '#5a3a1c', .03, z=.02, sub=0); b.leaf(X + .04 * s, Y - t * s + .04, -math.pi / 2, .20, .07, '#8a9298', '#e8edf0', .03, .04)
     for k, (x, h, l, c) in enumerate([(1.9, 1.7, .72, '#2f6a4c'), (2.9, 1.95, .80, '#a8301c'), (3.9, 1.75, .74, '#2f6a4c'), (4.9, 2.0, .84, '#2f6a4c'), (5.9, 1.7, .72, '#c98a22'), (6.8, 1.9, .8, '#2f6a4c')]): X, Y = app(x, .62, z); pennon(b, X, Y, h * s, l * s, c, z=.10 + .02 * k, flip=-1)
     return b
@@ -180,7 +205,7 @@ def s2_front(res):
 
 # ------------------------------------------------------------------ 3. The signs of a king: the way back through the pass
 def s3_far(res):
-    z = 8.8; b = full(z, res, 33, -3.4, 3.2); b.crag(crest(z, bumps(.10, (-6.4, 1.6, 2.2), (-2.6, .9, 1.3), (6.6, 1.0, 1.6)), .04, 2.0), b.x0, b.x1, 2.4, .50, [('#1b2140', '#5b6796', '#3b4672'), ('#1f2444', '#6c709c', '#454a78')], 25, thick=.10, step=.03, scrub=(.08, ('#142a2c', '#2f5a52', '#5d8272'))); return b
+    z = 8.8; b = full(z, res, 33, -4.6, 3.2); b.crag(crest(z, horizon('haldighati_3', .55), .03, 2.0), b.x0, b.x1, 2.4, .48, [('#1b2140', '#5b6796', '#3b4672'), ('#1f2444', '#6c709c', '#454a78')], 25, thick=.10, step=.03, scrub=(.08, ('#142a2c', '#2f5a52', '#5d8272'))); return b
 
 
 def s3_field(res):      # what stays behind on the right: the battle round the umbrella
@@ -232,7 +257,7 @@ GREENS = [('#16351f', '#6f9a4a', '#3f6f38'), ('#1a3a24', '#88a854', '#4c7a3c'), 
 
 
 def s4_far(res):
-    z = 8.8; b = full(z, res, 53, -3.4, 3.2); b.crag(crest(z, bumps(.25, (-6.2, 1.5, 2.2), (-1.4, .8, 1.6), (3.6, 1.2, 1.7), (7.2, 1.6, 1.4)), .03, 2.0), b.x0, b.x1, 2.4, .50, [('#1c3a44', '#7fa098', '#4b747a'), ('#20384a', '#8ea6a8', '#527286')], 27, thick=.10, step=.03, scrub=(.30, ('#173526', '#3f7348', '#7fa35c'))); return b
+    z = 8.8; b = full(z, res, 53, -4.2, 3.2); b.crag(crest(z, horizon('haldighati_4', 1.05), .03, 2.0), b.x0, b.x1, 2.4, .50, [('#1c3a44', '#7fa098', '#4b747a'), ('#20384a', '#8ea6a8', '#527286')], 27, thick=.10, step=.03, scrub=(.30, ('#173526', '#3f7348', '#7fa35c'))); return b
 
 
 def s4_mid(res):
@@ -264,7 +289,7 @@ from mathutils import Vector
 FLAG, TROT = dict(fps=8), dict(fps=11)
 SCENES = {
     'haldighati_1': dict(
-        boards=[('sky', 10.5, lambda r: sky(r, sun=(2.35, -2.45, .42), clouds=((-3.9, -2.45, 2.6, .5, 6), (5.2, -1.75, 1.9, .38, 5), (.35, -1.75, 1.3, .28, 4)))), ('far', 8.6, s1_far), ('plain', 7., s1_plain), ('right', 5., s1_right), ('left', 3.7, s1_left), ('ground', 2.9, s1_ground), ('front', .5, s1_front)],
+        boards=[('sky', 10.5, lambda r: sky(r, sun=(4.15, -2.35, .42), clouds=((-3.9, -2.45, 2.6, .5, 6), (2.1, -2.75, 1.9, .38, 5), (.35, -1.75, 1.3, .28, 4)))), ('far', 8.6, s1_far), ('plain', 7., s1_plain), ('right', 5., s1_right), ('left', 3.7, s1_left), ('ground', 2.9, s1_ground), ('front', .5, s1_front)],
         actors=[('flag2', 2.75, waving(-5.55, 2.35, 1.6, .95, .4, col='#d98a1e', pole=2.05)), ('hakim', 2.6, rider('savar', None, 3.85, 2.55, 1.46, '#2f6a4c', anim='idle', i=1, n=8)), ('jhala', 2.5, rider('rajput', 'jhala', -4.30, 2.62, 1.46, '#d98a1e', anim='idle', i=2, n=8, horse_='#7e3416')), ('flag1', 2.3, waving(-2.55, 2.75, 1.75, 1.15, 0., sun=True, pole=2.25)), ('pratap', 1.9, rider('rajput', 'pratap', -.15, 3.10, 1.92, anim='idle', i=0, n=8)), ('bearer', 1.6, person('bearer', -1.12, 3.24, 1.92)), ('bhils', 1.2, group(person('bowman', -6.55, 2.75, 1.62), person('bowman', -5.75, 3.05, 1.62, .25)))],
         frames=dict(flag1=8, flag2=8), move=dict(flag1=FLAG, flag2=dict(fps=7), sky=dict()),
         cam=[[0, -.75, -.10, 0], [.55, .10, 0, .5], [1, .65, .05, .9]], dust=dict(n=46, y=[-2.6, 3.2], z=[1, 8], go=[.10, -.03], r=.018, a=.55, c='#ffe2a0')),
