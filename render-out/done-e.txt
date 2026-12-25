@@ -187,3 +187,4 @@ mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/l
 mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees ashoka_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees teak_3
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 32-35
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm34 elephant 56-59
