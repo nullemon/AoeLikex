@@ -27,7 +27,7 @@ const QUARTERS = [
 ];
 const ESCORT = tiles([64, 65.4]), RESERVE = 145; // where the escort waits; seconds after the gun until the reserve is in the valley
 const WATCH = [[-8, 1], [10, 0], [2, -9], [-1, 8]]; // pairs of sentries round the camp: awake
-const COMING = { easy: 0.7, standard: 1.3, hard: 1.5 }; // how strong the reserve is
+const COMING = { easy: 0.7, standard: 1.2, hard: 1.2 }; // how strong the reserve is
 const SLEEP = { easy: 66, standard: 48, hard: 41 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
 const sides = (at, men) => { // are they pressed from two sides? the widest gap between the directions their enemies come from is then less than 220 degrees
   const a = men.map((u) => Math.atan2(u.y - at.y, u.x - at.x)).sort((p, q) => p - q); if (a.length < 4) return false;
@@ -57,6 +57,7 @@ export const pratapgad = {
   judge(g) {
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), foes = soldiers(g, 1), us = soldiers(g, 0), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are cooking. Place your bands round them, but do not let the guards see you. Then fire the gun.'); }
+    if (!T.shown && !T.gun && g.time > 6) { T.shown = g.time; g.events.push({ type: 'tour', places: [0, 4, 3, 1, 2].map((k) => { const b = us.filter((u) => u.band === k); return { x: b.reduce((a, u) => a + u.x, 0) / b.length, y: b.reduce((a, u) => a + u.y, 0) / b.length }; }).filter((q) => q.x > 0) }); } // the trees hide the five bands: the view goes to each of them once
 
     // before the sign: they rest, your men lie still
     if (!T.gun) {
@@ -117,12 +118,13 @@ export const pratapgad = {
     else {
       out.push(`Beat the four parts of the camp: ${T.quarters.slice(0, 4).filter((q) => q.broken).length} of 4`);
       if (!T.quarters[4].broken) out.push('Afzal Khan’s escort climbs towards Shivaji Maharaj'); if (T.reserve ? !T.quarters[5].broken : true) out.push(T.reserve ? 'Drive off the reserve from Wai' : { text: `The reserve from Wai is on the road: ${clock(T.gun + RESERVE - g.time)}`, bar: (g.time - T.gun) / RESERVE, bad: true });
-      if (g.time < T.woke) out.push({ text: `Surprise: ${clock(T.woke - g.time)}`, bar: (T.woke - g.time) / (SLEEP[g.difficulty] || 60) }); else out.push('Attack each part of the camp from two sides: it gives up sooner');
+      if (g.time < T.woke) out.push({ text: `Surprise: ${clock(T.woke - g.time)}`, bar: (T.woke - g.time) / (SLEEP[g.difficulty] || 60) }); else if (T.quarters.slice(0, 4).some((q) => !q.broken)) out.push('Attack each part of the camp from two sides: it gives up sooner');
       if (T.spared) out.push(`Gave up and were let go: ${T.spared}`);
     }
     out.push({ text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 });
     return out;
   },
+  rings: (g) => (g.task.shown && !g.task.gun && g.time < g.task.shown + 13 ? [0, 1, 2, 3, 4].flatMap((k) => { const b = soldiers(g, 0).filter((u) => u.band === k); return b.length ? [{ x: b.reduce((q, u) => q + u.x, 0) / b.length, y: b.reduce((q, u) => q + u.y, 0) / b.length, r: 3.2 }] : []; }) : []),
   risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(soldiers(g, 0).length, 5, true)],
 
   truth: '<b>What happened on 10 November 1659:</b> Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.',

@@ -82,7 +82,7 @@ export const purandar1665 = {
     // the storms
     if (g.time > T.next && g.time < END - 28) {
       const gaps = Math.max(0, T.wall - g.ents.filter((e) => e.type === 'wall' && !e.dead && e.owner === 0 && e.y > O + 73).length); // the more of the wall lies in the ditch, the more men can come at once
-      const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.6 : 5.1) + (T.sortie || g.time < END * 0.5 ? 0 : 1.6) + gaps * ({ easy: 2.8, hard: 1.3 }[g.difficulty] || 1.35), at = T.small ? cell([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58); // nobody has troubled their guns: more men are free for the storm
+      const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.6 : 5.1) + (T.sortie || g.time < END * 0.5 ? 0 : 3) + gaps * ({ easy: 2.8, hard: 1.3 }[g.difficulty] || 1.35), at = T.small ? cell([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58); // nobody has troubled their guns: more men are free for the storm
       if (help) { T.help = 1; say(g, 'Shivaji Maharaj’s riders came in the night but could not reach us. The enemy is tired, and nobody attacks today.'); }
       else {
         T.wave++; for (const [type, share] of [['swordsman', 0.6], ['spearman', 0.2], ['matchlockman', 0.2]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;

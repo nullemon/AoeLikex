@@ -66,12 +66,6 @@ export const kasahrada = {
     if (!T.shut && T.came === HOST.length && g.time > IN + BAND * (T.bands + 1) && T.bands < BANDS) { T.bands++; put(g, 'ghuridlancer', 1, NORTH.x, NORTH.y, many(g, 6), 4); put(g, 'ghuridarcher', 1, NORTH.x, NORTH.y, many(g, 4), 4); T.dry = Math.max(0.1, T.dry - 0.2); say(g, 'More riders with full water-skins come down the road from the north. The narrow way is still open!', true); ping(g, REAR); }
     if (T.said === 1 && g.time > IN) { T.said = 2; if (!T.shut) { say(g, 'Their whole army is through the narrow way. Now the lord of Abu can close it behind them!'); ping(g, NARROW); } }
 
-    // her own people do not stand and watch when the queen is struck: whoever is near and has nothing to do goes at them
-    if (Q && g.time - (Q.lastHit || -99) < 2 && g.time > (T.guard || 0)) {
-      T.guard = g.time + 1; const by = near(g, 1, Q, 7).sort((a, b) => far(a, Q) - far(b, Q)), free = soldiers(g, 0).filter((u) => u !== Q && !u.order && !u.lock && !u.firm && far(u, Q) < CIRCLE && (u.lord === undefined || T.met[u.lord])).sort((a, b) => far(a, Q) - far(b, Q)).slice(0, 14);
-      if (by.length) free.forEach((u, k) => g.cmdAttack([u], by[k % by.length]));
-    }
-
     // thirst
     const foes = soldiers(g, 1), wet = foes.filter((u) => WATER.some((w) => far(w, u) < 3.4) && !near(g, 0, u, 4).length), lock = mine(g, 0).some((u) => u.lock && lives(u)), was = state(T.dry);
     if (T.came) T.dry = Math.max(0, Math.min(1, T.dry + dt * (T.full && lock ? 1 / NEED[g.difficulty] : 1 / 700) - dt * Math.min(12, wet.length) * 0.003));

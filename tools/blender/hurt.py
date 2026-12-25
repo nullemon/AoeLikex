@@ -25,13 +25,14 @@ import bld_hall as H
 from scipy.spatial import cKDTree
 
 THINGS = dict(Q.THINGS); SHEETS = {**{k: (v[0], v[1]) for k, v in Q.W.SHEETS.items()}, 'wall_a2': (lambda m: Q.T2.wall(), 80)}
-AGEN = int(WHAT[-1]) if WHAT[-3:-1] == '_a' else 1
+AGEN = 4 if WHAT.startswith('malik') else int(WHAT[-1]) if WHAT[-3:-1] == '_a' else 1
 for n_ in ('age4', 'age4_war') if AGEN == 4 else ():      # the fourth age is made elsewhere
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), n_ + '.py')):
         m_ = importlib.import_module(n_); THINGS.update(m_.THINGS); SHEETS.update(getattr(m_, 'SHEETS', {}))
         if hasattr(m_, 'wall4'): SHEETS['wall_a4'] = (m_.wall4, 80)
         if n_ == 'age4_war' and WHAT in m_.THINGS:          render_layers = m_.calm(render_layers)          # age4.calm works on a finished file; the shadow is calmed below for those
         if hasattr(m_, 'beside') and WHAT.startswith('gate_y'): render_layers = m_.beside(render_layers)
+if WHAT.startswith('malik'): THINGS.update(importlib.import_module('fortworks').THINGS)      # the great gun on its bastion
 Q.AGEN = min(AGEN, 3)
 RAWS = {1: Q.MUDB, 2: Q.FIREDB, 3: Q.STONEB, 4: ['#a9573f', '#b5644a', '#9c4c38', '#c07355', '#d9cfc0']}
 WOOD = WHAT.split('_a')[0] in ('gate_x', 'gate_y', 'tower', 'wall', 'elephantpen', 'storehouse', 'range', 'stable') and AGEN == 1      # built of poles and planks: no bricks to fall
@@ -519,6 +520,16 @@ def pack(name, fr, frame, group='hurts', suffix='_hurt', whole=(), more=None, co
     v.convert('RGB').save(os.path.join(OUT, nm + '_view.png')); print('done', nm, a.size, os.path.getsize(os.path.join(OUT, nm + '.png')), 'bytes'); [os.path.exists(q) and os.remove(q) for q in (TMP, TMP[:-3] + 'exr')]
 
 
+def ditch(rgb):
+    """The still water of a burnt field mirrors the sky and turns out white: ash and mud lie on it instead."""
+    x = rgb.astype(np.float32); L = x.mean(-1); k = (L > 118) & (x.max(-1) - x.min(-1) < L * .24) & (x[..., 0] < x[..., 1] * 1.13); k = ndi_open(k); x[k] = np.array([70, 62, 48]) + (L[k][:, None] - 150) * np.array([.22, .21, .18]); return x
+
+
+def ndi_open(k):      # single pale ashes stay: only what is broad is water
+    from scipy import ndimage as nd
+    l, n = nd.label(k, np.ones((3, 3))); c = np.bincount(l.ravel()); c[0] = 0; return (c > 60)[l]
+
+
 def run_farm():
     """Trampled and burnt patches that lie over the crop, whatever its season; and the field when all is lost."""
     import bld_animals as A
@@ -534,11 +545,27 @@ def run_farm():
         if burnt:
             for _ in range(7): x, y, t = u(-1.2, 1.2), u(-1.3, 1.2), u(0, 6.28); rod((x, y, .10), (x + .5 * math.cos(t), y + .5 * math.sin(t), .12 + u(0, .1)), .025, mat('#2b1d14', .95, noise=.3), r2=.015, seg=7)
         rgb, cov, sh = render_layers(g, W_, H0); rgb, s = crisp(rgb, cov)
-        if burnt: k = ~team_of(rgb); L = rgb.mean(-1, keepdims=True); rgb[k] = (rgb * .45 + L * np.array([.38, .33, .28]))[k]
+        if burnt: k = ~team_of(rgb); L = rgb.mean(-1, keepdims=True); rgb[k] = (rgb * .45 + L * np.array([.38, .33, .28]))[k]; rgb = ditch(rgb) if burnt else rgb
         pics.append((rgb, s, sh))
     (tr, ts_, _), (bu, bs, bsh) = pics; no = np.zeros(X.shape); one = lambda lo, hi: (np.where((n > hi)[..., None], bu, tr), field & ts_ & bs & (n > lo), no)
     fr = [one(np.quantile(n[field], .62), np.quantile(n[field], .86)), one(np.quantile(n[field], .24), np.quantile(n[field], .36))]
     pack('farm', fr, frame, whole=[]); pack('farm', [(bu, bs, bsh)], frame, 'falls', '_fall')
+
+
+def cast(k):
+    """The fall of the great gun: the lower stones of the bastion stay, its core sinks between them, and the gun, which neither burns nor breaks, comes down on the heap in one piece."""
+    ruin.KEEP[WHAT] = [(-1.5, 1.5, -1.5, 1.5, .55), (-1.4, .1, .2, 1.4, .92)]; usual_ = ruin.Ruin.pose; a = math.radians(-45 - 45 * (k - 1)); X = np.array([math.cos(a), math.sin(a), 0]); Y = np.array([-math.sin(a), math.cos(a), 0]); C = np.array([.1 * X[0], .1 * X[1], 1.83])
+    turn = lambda v, u, w: v * math.cos(w) + np.cross(u, v) * math.sin(w) + u * (v @ u)[:, None] * (1 - math.cos(w))
+
+    def pose(self, t):
+        usual_(self, t); p = min(1, max(0, (t - .3) / .62)) ** 1.8; q = min(1, max(0, (t - .1) / .7)) ** 1.5
+        for o, v, lab, cnt, c, lo, hi, *_ in self.parts:
+            if o.get('gun'): w = turn(turn(v - C, X, .5 * p), Y, .20 * p) + C + np.array([0, 0, -1.03 * p]) + X * .10 * p
+            elif o.data.materials and len(c) == 1 and lo[0, 2] < .12 and hi[0, 2] > .8 and hi[0, 0] - lo[0, 0] > 1.8: w = v * np.array([1 - .06 * q, 1 - .06 * q, 1 - .66 * q])
+            else: continue
+            o.data.vertices.foreach_set('co', w.astype(np.float32).ravel()); o.data.update()
+        bpy.context.view_layer.update()
+    ruin.Ruin.pose = pose
 
 
 def run_hurt():
@@ -554,6 +581,7 @@ def run_hurt():
     t = THINGS[WHAT]; n = t.get('size', 1); W_ = int(n * 64 + t.get('side', 90)); W_ += W_ % 2; up, down = t.get('up', 150), n * 16 + 40; H0 = int(up + down); H0 += H0 % 2; frame = fit(W_, H0, W_ // 2 - 14, int(up))
     if FALLS:
         def after(g, w, h): return ruin.falling(g, w, h)
+        if WHAT.startswith('malik'): cast(int(WHAT[5]))
         ruin.TIMES = (.30, .48, .64, .82, 1.); return pack(WHAT, draw(t['fn'], t.get('seed', 4), frame, 2, n / 2, t.get('flat'), after), frame, 'falls', '_fall', colours_=90)
     for name in [WHAT] + ([WHAT.replace('gate_x', 'gate_x_open').replace('gate_y', 'gate_y_open')] if WHAT.startswith('gate') else []):
         u = usual(name)

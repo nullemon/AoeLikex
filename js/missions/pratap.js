@@ -7,6 +7,7 @@ import khamnor from '../lands/haldighati.js';
 import basin from '../lands/gogunda.js';
 import moor from '../lands/mohi.js';
 import naal from '../lands/dewair.js';
+import { kumbhalgarh, lasthunt } from './pratap_sieges.js';
 export { chittor, kumbhalgarh, lasthunt } from './pratap_sieges.js';
 
 // ================================================================ Haldighati, 18 June 1576
@@ -21,6 +22,8 @@ const BODIES = [
   { name: 'their centre', at: khamnor.at(24.9222, 73.7200), men: { mansingh: 1, elephant: 1, rajput: 6, matchlockman: 6 }, t: 1e9 },
 ];
 const MORE = 1.3, TOP = 1.15; // so many times the men written here and below (TOP on Hard, where there are more already): a troop that stands close together is strong
+const HARDY = { easy: 1.15, standard: 1.4, hard: 1.3 }, LEADER = { easy: 1.1, standard: 1.22, hard: 1.14 }; // so many times the health of the men of Mewar: fighters who stand loosely are reached from more sides
+const hardy = (g, us) => { for (const u of us) u.hp = u.maxHp = Math.round(u.maxHp * (u.def.hero ? LEADER : HARDY)[g.difficulty]); };
 // After the drums: seconds, men, words.
 const FRESH = [
   { t: 0, men: { mughalhorse: 9, mughalbow: 4 }, say: 'Drums! “The emperor himself is coming!” It is not true, but their men turn round and fight again.' },
@@ -48,6 +51,7 @@ export const haldighati = {
     put(g, 'jhala', 0, X - 7, Y + 5); put(g, 'rajput', 0, X - 6, Y + 6, 5, 3);
     put(g, 'elephant', 0, X + 3, Y - 2); put(g, 'elephant', 0, X - 2, Y + 3);
     put(g, 'ranapunja', 0, X + 3, Y + 3); put(g, 'bhil', 0, X + 4, Y + 4, 10, 4);
+    hardy(g, soldiers(g, 0));
     BODIES.forEach((b, k) => {
       for (const [type, n] of Object.entries(b.men)) for (const u of station(put(g, type, 1, O + b.at[0] - (type === 'matchlockman' ? -2 : 0), O + b.at[1] - (type === 'matchlockman' ? -2 : 0), type === 'mansingh' || type === 'elephant' ? 1 : many(g, n * (g.difficulty === 'hard' ? TOP : MORE)), 4))) { u.body = k; g.task.bodies[k].n++; }
     });
@@ -74,7 +78,7 @@ export const haldighati = {
     }
     if (!T.drums && (T.beat ? g.time > T.beat : g.time > 480)) { // the rear guard comes up with drums, and a rumour runs along the lines
       T.drums = g.time; T.bodies.forEach((b, k) => { if (k < 3) b.state = 1; }); for (const u of mine(g, 1)) if (u.rout) { u.rout = false; u.fled = false; u.hp = Math.max(u.hp, u.maxHp * 0.6); }
-      put(g, 'bhil', 0, O + AT.Mouth[0] + 1, O + AT.Mouth[1] + 4, 6, 3); put(g, 'rajput', 0, O + AT.Mouth[0] + 3, O + AT.Mouth[1] + 1, 4, 2); say(g, 'Rana Punja’s last men come down from the rocks to stand with you.');
+      hardy(g, [...put(g, 'bhil', 0, O + AT.Mouth[0] + 1, O + AT.Mouth[1] + 4, 6, 3), ...put(g, 'rajput', 0, O + AT.Mouth[0] + 3, O + AT.Mouth[1] + 1, 4, 2)]); say(g, 'Rana Punja’s last men come down from the rocks to stand with you.');
     }
     const fresh = T.drums && FRESH[T.fresh];
     if (fresh && g.time >= T.drums + fresh.t) {
@@ -106,7 +110,7 @@ export const haldighati = {
 
     if (T.drums && !T.given && P && J && P.hp < P.maxHp * 0.5 && !T.offer) { T.offer = 1; say(g, 'The enemy follows the king’s umbrella. Give it to the Jhala chief, and they will hunt him instead of you.', true); }
     if (T.given && !T.shown && !J) { T.shown = 1; say(g, 'The Jhala chief has fallen under the umbrella. Do not waste it: ride for the pass!', true); }
-    if (T.fresh > 1 && !T.way && g.time > T.drums + 125) { T.way = 1; say(g, 'If you cannot win, bring Maharana Pratap back through the pass behind you. Mewar still needs him.'); }
+    if (T.fresh > 1 && !T.way && g.time > T.drums + 148) { T.way = 1; say(g, 'If you cannot win, bring Maharana Pratap back through the pass behind you. Mewar still needs him.'); }
     mend(g); wounded(g);
     if (!P) { T.end = 'fallen'; g.over = 'defeat'; }
     else if (T.won && g.time > T.won + 8) { T.end = 'field'; g.over = 'victory'; }
@@ -268,6 +272,7 @@ export const mohi = {
     RIDES.forEach((r, k) => { for (const u of all([['mughalhorse', ...r[0], 2], ['mughalbow', r[0][0] + 1, r[0][1] + 1, 2]])) { u.ride = k; u.leg = 1; } });
     put(g, 'pratap', 0, O + LAIR[0], O + LAIR[1]); put(g, 'rajput', 0, O + LAIR[0] - 2, O + LAIR[1], 8, 3); put(g, 'horseman', 0, O + LAIR[0] + 2, O + LAIR[1] + 1, 7, 3);
     put(g, 'bhil', 0, O + LAIR[0], O + LAIR[1] + 3, 8, 4); put(g, 'swordsman', 0, O + LAIR[0] + 1, O + LAIR[1] - 3, 7, 3); mapped(g);
+    if (g.difficulty === 'standard') for (const u of soldiers(g, 0)) u.hp = u.maxHp = Math.round(u.maxHp * 1.2);
   },
 
   judge(g) {
@@ -428,4 +433,10 @@ function warn(g, k) {
   if (k === 4) { const [x, y] = EDGE; for (const [type, n] of [['mughalhorse', 6], ['mughalbow', 3]]) for (const u of put(g, type, 1, O + x, O + y, many(g, n), 3)) u.at = 4; ping(g, spot(x, y)); return; }
   const p = g.task.posts[k]; if (p.warned || p.taken) return;
   p.warned = 1; man(g, k, 0.5); say(g, `Post ${k + 1} has been warned and calls in more men.`, true);
+}
+
+// On Hard the men of Mewar can bear less in the five battles that a good plan nearly always wins: so much of their health is left. Heroes are as they were.
+for (const [m, part] of [[gogunda, 0.82], [mohi, 0.95], [dewair, 0.8], [kumbhalgarh, 0.82], [lasthunt, 0.82]]) {
+  const setup = m.setup;
+  m.setup = function (g) { setup.call(this, g); if (g.difficulty === 'hard') for (const u of soldiers(g, 0)) if (!u.def.hero) u.hp = u.maxHp = Math.round(u.maxHp * part); };
 }
