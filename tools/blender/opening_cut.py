@@ -2,7 +2,7 @@
 
     python3 tools/blender/opening_cut.py <out> horses|elephant|flag|title <film.mp4>        one shot; <out> is the folder of opening_film.py
     python3 tools/blender/opening_cut.py <out>[,<out2>...] horses,elephant,flag,title <film.mp4>        several, one after the other, hard cuts on the beat
-        SOUNDS=<folder with *_1.mp3>  CRF=16  FROM=0 TO=71
+        SOUNDS=<folder with *_1.mp3>  CRF=16  FROM=0 TO=71  START=<picture of the start screen: the title fades softly into it and its music begins>
 
 At 120 beats a minute one stride of the elephant (four footfalls) lasts one bar of the music, 2.0 s.
 """
@@ -12,7 +12,7 @@ if __name__ == '__main__' and len(sys.argv) < 4: sys.exit(__doc__)
 SR, FPS = 44100, 24
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); SOUNDS = os.environ.get('SOUNDS', os.path.join(ROOT, 'assets', 'sound'))
 MUSIC = os.path.join(ROOT, 'assets', 'music', 'intro.mp3')
-AT = {'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}; LONG = {'horses': 96, 'elephant': 96, 'flag': 96, 'title': 120}              # where in the piece each shot begins
+AT = {'fort': 16.0, 'horses': 28.0, 'elephant': 32.0, 'flag': 36.0, 'title': 40.0}; LONG = {'fort': 144, 'horses': 96, 'elephant': 96, 'flag': 96, 'title': 120}              # where in the piece each shot begins
 
 
 def read(f, a=0., n=None):
@@ -45,6 +45,11 @@ def hoof(g, big=1.):
     t = np.arange(int(.22 * SR)) / SR; f = g.uniform(78, 96) + 60 * np.exp(-t * 60); n = g.normal(size=len(t)); return big * (.75 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 34) + .55 * band(n, 280, 1500) * np.exp(-t * 60) + .12 * band(g.normal(size=len(t)), 1800, 6500) * np.exp(-t * 24)) * np.minimum(t / .003, 1)
 
 
+def stone_hoof(g):
+    """An iron shoe on wet paving: a bright short clack, a little body, a splash."""
+    t = np.arange(int(.20 * SR)) / SR; f = g.uniform(620, 840); n = g.normal(size=len(t)); return (.50 * np.sin(2 * np.pi * f * t) * np.exp(-t * 95) + .26 * np.sin(2 * np.pi * f * 2.37 * t) * np.exp(-t * 140) + .8 * band(n, 700, 3800) * np.exp(-t * 120) + .30 * np.sin(2 * np.pi * 130 * t) * np.exp(-t * 45) + .16 * band(g.normal(size=len(t)), 2500, 8000) * np.exp(-t * 26) * np.minimum(t / .02, 1)) * np.minimum(t / .0015, 1)
+
+
 def effects(what, dur, t0, ref):
     """What is heard of one shot, without the music: every sound belongs to something seen."""
     s = np.zeros((int(dur * SR), 2)); g = np.random.RandomState(3); snd = lambda n: read(os.path.join(SOUNDS, n)); at = lambda x, t, pan=0.: add(s, x, t - t0, pan)
@@ -55,6 +60,15 @@ def effects(what, dur, t0, ref):
         for k in range(int((dur + t0) / .5) + 1): at(level(step(g, g.uniform(.85, 1.1)), ref - (7 if k % 2 else 9)), k * .5 + .01, .25 * (-1) ** (k // 2))
         for t in np.arange(.2, dur + t0, 1.0): c = band(snd('creak_1.mp3'), 200, 2500)[:int(.7 * SR)]; at(level(c * np.hanning(len(c))[:, None], ref - 19), t, .15)
         at(level(snd('elephant_rumble_1.mp3'), ref - 10), 1.1, .2)
+    if what == 'fort':
+        from opening_fort import RIDERS, STRIKE; import opening_horse as HO
+        game = lambda n: read(os.path.join(ROOT, 'assets', 'sound', n)); L = int((dur + 1) * SR)
+        for n, q in (('rain_hush_1.mp3', 10), ('rain_patter_1.mp3', 14), ('rain_drops_1.mp3', 18), ('fire_1.mp3', 21)): x = game(n)[int(.4 * SR):]; at(level(np.tile(x, (L // len(x) + 1, 1))[:L], ref - q), t0)
+        for i, (sd, x, y, t1, _) in enumerate(RIDERS):
+            h = np.random.RandomState(900 + sd); T = .5 * (1 + .012 * ((i * 5) % 4)); gt = HO.Canter(T, 2.30, -t1, x, y, h.choice(['L', 'R']), seed=sd)
+            for leg, u in gt.land.items():
+                for m in range(-1, int((dur + t0) / T) + 3): c = gt.t0 + (m + u) * T; far = max(1., math.hypot(x + gt.v * c, y + 1.5) / 4); at(level(stone_hoof(g), ref - 14 - 17 * math.log10(far) + g.uniform(-2, 2)), c, float(np.clip(y / 8, -.4, .4)))
+        at(level(game('thunder_near_1.mp3'), ref - 4), STRIKE + .04, .1)
     if what == 'horses':
         from opening_film import HORSES; import opening_horse as HO
         for i, (sd, x, y, t1, _) in enumerate(HORSES):
@@ -83,6 +97,11 @@ if __name__ == '__main__':
         if not d: sys.exit('no pictures of ' + w)
         from PIL import Image
         fs = sorted(f for f in os.listdir(d) if f.endswith('.png') and len(f) == 8); one = len(names) == 1; a = int(os.environ.get('FROM', fs[0][:4])) if one else 0; z = int(os.environ.get('TO', fs[-1][:4])) if one else LONG[w] - 1; gone += [w + '/%04d' % k for k in range(a, z + 1) if '%04d.png' % k not in fs]; wide.append(Image.open(os.path.join(d, fs[0])).width); shots.append((w, (z - a + 1) / FPS, a / FPS)); L += ['-framerate', str(FPS), '-start_number', str(a), '-t', '%.5f' % ((z - a + 1) / FPS), '-i', os.path.join(d, '%04d.png')]
+    start = os.environ.get('START'); more = 2.4 if start else 0.
     if gone: sys.exit('pictures missing: %s' % ' '.join(gone))
-    x = track(shots); w = film + '.f32'; x.astype(np.float32).tofile(w); n = len(shots); flt = ''.join('[%d:v]format=gbrp,scale=%s:flags=lanczos+accurate_rnd+full_chroma_int,%ssetsar=1,format=yuv444p[v%d];' % (i, size, 'unsharp=5:5:%s:3:3:0,' % os.environ.get('SHARP', '.55') if wide[i] < int(size.split(':')[0]) else '', i) for i in range(n)) + ''.join('[v%d]' % i for i in range(n)) + 'concat=n=%d:v=1:a=0,format=yuv420p[v]' % n
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *L, '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w, '-filter_complex', flt, '-map', '[v]', '-map', '%d:a' % n, '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '16'), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', film], check=True); os.remove(w); print(film, round(len(x) / SR, 2), 's', os.path.getsize(film) // 1000, 'kB')
+    x = track(shots)
+    if start:
+        d = len(x) / SR; x = np.r_[x, np.zeros((int(more * SR), 2))]; y = read(os.path.join(ROOT, 'assets', 'music', 'banners.mp3'), 0, more + .7)[:int((more + .55) * SR)]; ref = math.sqrt(float((read(MUSIC, 30, 10) ** 2).mean())); y = level(y, 20 * math.log10(ref) - 2); k = int(.5 * SR); y[:k] *= np.sin(np.linspace(0, math.pi / 2, k))[:, None]; k = int(.4 * SR); y[-k:] *= np.linspace(1, 0, k)[:, None]; add(x, y, d - .55); x *= min(1., .95 / np.abs(x).max())
+    w = film + '.f32'; x.astype(np.float32).tofile(w); n = len(shots); flt = ''.join('[%d:v]format=gbrp,scale=%s:flags=lanczos+accurate_rnd+full_chroma_int,%ssetsar=1,format=yuv444p[v%d];' % (i, size, 'unsharp=5:5:%s:3:3:0,' % os.environ.get('SHARP', '.55') if wide[i] < int(size.split(':')[0]) else '', i) for i in range(n)) + ''.join('[v%d]' % i for i in range(n)) + 'concat=n=%d:v=1:a=0,%s' % (n, 'fps=%d,settb=1/%d,setsar=1,fade=t=out:st=%.3f:d=0.7[a];[%d:v]scale=%s:flags=lanczos,fps=%d,settb=1/%d,setsar=1,format=yuv444p,setrange=tv,fade=t=in:st=0:d=0.8[b];[a][b]concat=n=2:v=1:a=0,format=yuv420p[v]' % (FPS, FPS, len(x) / SR - more - .72, n, size, FPS, FPS) if start else 'format=yuv420p[v]')
+    if start: L += ['-loop', '1', '-framerate', str(FPS), '-t', '%.4f' % more, '-i', start]
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *L, '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w, '-filter_complex', flt, '-map', '[v]', '-map', '%d:a' % (n + bool(start)), '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '16'), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', film], check=True); os.remove(w); print(film, round(len(x) / SR, 2), 's', os.path.getsize(film) // 1000, 'kB')

@@ -739,7 +739,8 @@ WALL_LENS = 48.5          # wider than the film's 52.5, so that the moving camer
 def ease(t, a, b): q = min(1, max(0, (t - a) / (b - a))); return q * q * q * (q * (6 * q - 15) + 10)
 def title_eye(t): q = ease(t, -2.6, 3.5); return look(V3(-.09 * (1 - q), -11.35 + .42 * q, 2.14 + .10 * q) + by_hand(t, 21, .012) * (1 - ease(t, 1.5, 3.5)), V3(-.03 * (1 - q), 0, 2.25))
 def title_sun(): az, el = R(SUN_T[0]), R(SUN_T[1]); d = V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)); x = np.cross((0, 0, 1), d); x /= np.linalg.norm(x); return d, (x if x[0] > 0 else -x)
-def title_edge(t): return -4.9 + 11.8 * ease(t, -.9, 3.3)          # where the shadow's edge crosses the wall, metres from its middle
+def title_edge0(t): return -4.9 + 11.8 * ease(t, -.9, 3.3)          # the edge as the dust pictures were drawn with
+def title_edge(t): return -4.0 + 2.12 * min(t, 3.) + (2.54 * (1 - math.exp(-(t - 3.) / 1.2)) if t > 3 else 0)          # where the shadow's edge crosses the wall, metres from its middle: over the name in three seconds, at the last letter with the last stroke of the music (43.0 s)
 def title_cloud(v): return sum(a * np.sin(f * v + p) for a, f, p in ((.35, .7, 1), (.20, 1.9, 2), (.10, 4.3, 5), (.05, 9.7, 3)))
 def title_scene():
     import bpy
@@ -763,7 +764,7 @@ def draw_title(frames):
     import bpy, time, tempfile
     tmp = tempfile.mkdtemp(); s, cam, sun = title_scene(); c_ = s.cycles; c_.volume_biased, c_.volume_step_rate = True, 1.6; s.render.film_transparent = True; im = s.render.image_settings; im.file_format = 'OPEN_EXR'; im.color_depth = '16'; im.color_mode = 'RGBA'; D_, side = title_sun(); up = np.cross(D_, side); up *= np.sign(up[2])
     g = np.random.RandomState(4); v = np.linspace(-9, 9, 240); e = title_cloud(v); curtain = flat_mesh('shade', np.r_[np.stack([e, v, 0 * v], 1), np.stack([0 * v + 40, v, 0 * v], 1)], [(k, k + 240, k + 241, k + 1) for k in range(239)], Mat('shade').m); curtain.visible_camera = False
-    def shade(t): M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = side, up, D_, V3(title_edge(t), 0, 2.25) + CLOUD_D * D_; return M
+    def shade(t): M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = side, up, D_, V3(title_edge0(t), 0, 2.25) + CLOUD_D * D_; return M
     wind = OC.Wind((1.9, .05, .42), .5, 9); P = [(g.uniform(-3.5, 1.6), g.uniform(-6.5, 1.5), g.uniform(-2.2, -.5), g.uniform(.5, 1.2), 1.4) for _ in range(46)]; du = Dust(P, wind, ((-5.5, -3.4, -.3), (5.5, .1, 4.6)), cell=.07, seed=12, grains=420, dens=.28, grow=1.7, tint='#dcb083')
     n = 420; Q = np.stack([g.uniform(-5.5, 4.5, n), -g.uniform(.25, 6.5, n), g.uniform(-.4, 4.4, n)], 1); sp = g.uniform(.10, .55, n); ph = g.uniform(0, 6.28, (n, 3)); rad = .0022 * g.gamma(4., .25, n)[:, None, None]; O = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float); OF = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
     def motes(t): x = Q + sp[:, None] * t * [1, .04, .16] * (.35 + .65 * math.exp(-max(t, 0) / 3.)) + .10 * np.sin(ph + t * V3(.9, .7, 1.1)); return (x[:, None] + O * rad).reshape(-1, 3)
@@ -788,10 +789,15 @@ def title_join(src, frames):
         t = f / FPS; M = title_eye(t + .25 / FPS); ray = np.stack([X, Y, -np.ones_like(X)], -1) @ M[:3, :3].T.astype(np.float32); o = M[:3, 3]; yw = np.full(X.shape, -.05, np.float32)
         for _ in range(4):      # where the ray of this picture meets the relief
             k = ((yw - o[1]) / ray[..., 1])[..., None]; p = o.astype(np.float32) + ray * k; q = (p - M1[:3, 3].astype(np.float32)) @ M1[:3, :3].astype(np.float32); u, v = q[..., 0] / -q[..., 2] * fw * ww + ww / 2 - .5, -q[..., 1] / -q[..., 2] * fw * ww + hh / 2 - .5; yw = mc(depth, (v, u), order=1, mode='nearest')
-        A, B = (np.stack([mc(l[..., i], (v, u), order=3, mode='nearest') for i in range(3)], -1) for l in (sky, day)); see = 0
-        for e in (.1, .25, .4):      # the shutter is open for half a picture
-            r = p - np.array((title_edge(t + e / FPS), 0, 2.25), np.float32); lit = (r @ (up * 0 + 1 * up).astype(np.float32)); w = title_cloud(lit) - r @ side.astype(np.float32); w = np.clip(w / (CLOUD_D * math.tan(PEN / 2)), -1, 1); see = see + (.5 + (w * np.sqrt(1 - w * w) + np.arcsin(w)) / math.pi) / 3      # the part of the sun's disc beside a straight edge
-        C = np.maximum(A, 0) + np.maximum(B, 0) * see[..., None]; du = read(os.path.join(src, 'titledust', '%04d.exr' % f)); G = np.stack([du[k] for k in 'RGBA'], -1); z = H / G.shape[0]; G = zoom(G, (z, z, 1), order=1) if z != 1 else G; C = C * (1 - G[..., 3:]) + G[..., :3] * np.array((1.08, 1., .84), np.float32)
+        def sunlit(edge):      # the shutter is open for half a picture; the part of the sun's disc beside a straight edge
+            n = 0
+            for e in (.1, .25, .4): r = p - np.array((edge(t + e / FPS), 0, 2.25), np.float32); w = title_cloud(r_lit(e, edge)) - r @ side.astype(np.float32); w = np.clip(w / (CLOUD_D * math.tan(PEN / 2)), -1, 1); n = n + (.5 + (w * np.sqrt(1 - w * w) + np.arcsin(w)) / math.pi) / 3
+            return n
+        def r_lit(e, edge): return (p - np.array((edge(t + e / FPS), 0, 2.25), np.float32)) @ up.astype(np.float32)
+        A, B = (np.stack([mc(l[..., i], (v, u), order=3, mode='nearest') for i in range(3)], -1) for l in (sky, day))
+        see = sunlit(title_edge); sm = lambda a, lo, hi: (lambda q: q * q * (3 - 2 * q))(np.clip((a - lo) / (hi - lo), 0, 1))
+        low = sm(p[..., 2], 2.3, .9) * ease(t, 2.6, 5.4); B = B * (1 + low[..., None] * np.array((.42, .27, .10), np.float32))      # once the name stands in the sun the light on the frieze grows slowly and warmer
+        C = np.maximum(A, 0) + np.maximum(B, 0) * see[..., None]; du = read(os.path.join(src, 'titledust', '%04d.exr' % f)); G = np.stack([du[k] for k in 'RGBA'], -1); z = H / G.shape[0]; G = zoom(G, (z, z, 1), order=1) if z != 1 else G; G = G * (1 - .8 * sm(p[..., 0], 1.6, -1.8))[..., None]; G[..., :3] *= ((.3 + .7 * see) / (.3 + .7 * sunlit(title_edge0)))[..., None]; C = C * (1 - G[..., 3:]) + G[..., :3] * np.array((1.08, 1., .84), np.float32)
         im = bpy.data.images.new('c', W, H, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Linear Rec.709'; im.pixels.foreach_set(np.concatenate([C[::-1], np.ones((H, W, 1), np.float32)], -1).astype(np.float32).ravel()); im.update(); s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGB'; s.render.image_settings.color_depth = '8'; im.save_render(os.path.join(d, '%04d.png' % f), scene=s); bpy.data.images.remove(im); print('joined', f, flush=True)
 
 

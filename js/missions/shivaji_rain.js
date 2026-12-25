@@ -1,0 +1,243 @@
+// Shivaji, chapters 4 to 6: Out of Panhala, The Pass and Chakan, all in the rains of 1660. Facts and sources: docs/campaigns.md, section 6.
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave } from './kit.js';
+import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, march } from './shivaji_land.js';
+import table from '../lands/panhala.js';
+import gorge from '../lands/pavankhind.js';
+import plain from '../lands/chakan.js';
+
+// ================================================================ Out of Panhala, summer 1660
+// The real table mountain and the ridge to the west: docs/places/panhala.md. The posts of the ring are guessed.
+const A = table.marks, EXIT = tiles(A.Exit), RIDERS = tiles(A.Ring3), POSTS = ['Ring1', 'Ring2', 'Ring4', 'Ring5', 'Ring6'].map((k) => tiles(A[k]));
+const LONG = 28, SHORT = 14, DAWN = 420, LOOK = 60; // seconds of heavy rain and of the lull after it; until morning; how long the riders keep to the litter they have found
+const FOOLED = { easy: 120, standard: 100, hard: 96 }; // seconds until they see that they have caught the wrong man
+const pour = (g) => { if (g.time < 6) return 1; const t = g.time % (LONG + SHORT), k = Math.min(1, t / 4, Math.max(0, (LONG + 3 - t) / 4)); return 0.45 + 0.55 * k; }; // how hard it rains
+const sees = (g) => (pour(g) > 0.85 ? 3 : 5.5); // how far a sentry sees a litter
+const CARRY = ['Shiva Kashid', 'Shivaji'];
+
+export const panhala = {
+  names: NAMES, flags: FLAGS,
+  land: table.with({ woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => Math.hypot(x - A.Fort[0], y - A.Fort[1]) < 14 }),
+  story: 'For months the army of Bijapur has lain around Panhala, and <b>Siddi Jauhar</b>, who leads it, is not a man who sleeps. Netaji has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear. Two litters stand ready at two gates. One will carry <b>Shivaji</b>. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever litter they find first, they will take for the king’s. Baji Prabhu walks beside you. Reach the road to Vishalgad before morning.',
+  hint: 'Send the first litter out to be found. When the riders have gone after it, bring Shivaji out by the other way.',
+
+  setup(g) {
+    begin(g, { king: 1, litters: [], found: -1, until: 0, taken: 0, grip: [0, 0], alarm: null, said: 0, posts: POSTS.map(() => ({ t: 0 })) }); know(g, (x, y) => table.open(x, y) / 2);
+    clear(g, (e) => POSTS.some((p) => far(e, p) < 4) || far(e, RIDERS) < 4 || far(e, tiles(A.Fort)) < 7 || far(e, tiles(A.Gate)) < 3 || far(e, tiles(A.Rajdindi)) < 3 || table.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2)); ramparts(g, table);
+    calm(raise(g, 'town', 0, Math.round(O + A.Fort[0]), Math.round(O + A.Fort[1]) - 2));
+    POSTS.forEach((p, k) => { const b = calm(raise(g, k ? 'camp' : 'beacon', 1, Math.round(p.x) + (k === 1 ? -5 : k ? 1 : 3), Math.round(p.y) - (k === 1 ? 4 : k ? 3 : 0))); if (b && !k) b.lit = true; // the ridge is too narrow for a tent
+      for (const u of station([...put(g, 'spearman', 1, p.x, p.y, many(g, k ? 4 : 8), 3), ...put(g, 'swordsman', 1, p.x, p.y + 1, many(g, 2), 2)])) u.ring = k; });
+    calm(raise(g, 'camp', 1, Math.round(RIDERS.x) + 2, Math.round(RIDERS.y) - 3)); for (const u of station(put(g, 'bijapurhorse', 1, RIDERS.x, RIDERS.y, many(g, 20), 5))) u.rider = 1;
+    const west = { x: O + 47, y: O + 26 }, north = { x: O + 47, y: O + 21 };
+    for (const [n, at] of [west, north].entries()) { const [u] = put(g, 'litter', 0, at.x, at.y); u.litter = n; u.fled = true; g.task.litters[n] = u.id; }
+    put(g, 'mavala', 0, west.x + 2, west.y + 1, 5, 3); put(g, 'bajiprabhu', 0, north.x + 1, north.y + 1); put(g, 'mavala', 0, north.x + 2, north.y + 1, 20, 5); mapped(g);
+  },
+  night: (g) => 0.6 * Math.min(1, Math.max(0.1, (DAWN + 10 - g.time) / 50)), storm: pour,
+  lights: (g) => g.ents.filter((e) => !e.dead && (e.type === 'camp' || e.lit || e.type === 'town' || e.type === 'litter')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'litter' ? 1.7 : 3.4 })),
+
+  judge(g) {
+    const T = g.task, us = soldiers(g, 0).filter((u) => u.type !== 'litter'), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; hero(g, 'bajiprabhu', 'Baji Prabhu');
+    const box = T.litters.map((id) => { const u = g.byId.get(id); return u && !u.dead ? u : null; }), king = box[T.king], R = sees(g), riders = foes.filter((u) => u.rider);
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Heavy rain hides you, and in a lull they see further. The riders wait on the ridge in the west. Whoever is found first has them all behind him.'); }
+    if (!T.lull && pour(g) < 0.6) { T.lull = 1; say(g, 'The rain slackens for a moment. Keep away from their lamps until it pours again.'); }
+    if (!T.left && box.some((u) => u && !T.taken && Math.min(far(u, tiles(A.Fort)), 99) > 15)) T.left = 1; // now nobody can change places any more
+
+    // whom do they see?
+    box.forEach((u, n) => {
+      if (!u) return; const by = foes.find((v) => far(u, v) < R); if (!by) return;
+      if (g.time > T.until && !(T.found >= 0 && T.found !== n && !T.taken)) {
+        T.found = n; T.until = g.time + LOOK; T.alarm = null; ping(g, u);
+        say(g, n === T.king ? 'Shivaji’s litter is found! The riders are coming. Cut a way through!' : 'They have found the litter of Shiva Kashid. Horns on the ridge: all the riders go after it!', n === T.king);
+      }
+    });
+    if (T.found >= 0 && g.time > T.until) { if (T.taken && !T.known) { T.known = 1; say(g, 'They have held up a lamp and seen the wrong face. The riders turn round, and now they search for the right one!', true); } T.found = -1; }
+
+    // a post that cries for help long enough gets it
+    T.posts.forEach((p, k) => { const men = foes.filter((u) => u.ring === k); p.t = men.some((u) => g.time - (u.lastHit || -99) < 3) ? p.t + dt : 0; if (p.t > 9 && men.length > 1 && T.found < 0) { T.alarm = { x: POSTS[k].x, y: POSTS[k].y, t: g.time + 25 }; p.t = -40; ping(g, POSTS[k]); say(g, 'A horn at the post! The riders have heard it.', true); } });
+    if (T.alarm && g.time > T.alarm.t) T.alarm = null;
+    const prey = T.found >= 0 && box[T.found] ? box[T.found] : T.known && king ? king : T.alarm;
+    for (const u of riders) {
+      if (prey) { u.post = null; if (far(u, prey) > 2.2) { if (!u.order || (u.order.t === 'move' && Math.hypot(u.order.x - prey.x, u.order.y - prey.y) > 3.5)) g.cmdMove([u], prey.x, prey.y, false); } else if (u.order && u.order.t === 'move') u.order = null; } else if (!u.post) { u.post = { x: RIDERS.x + u.id % 4 - 2, y: RIDERS.y + u.id % 3 - 1 }; u.order = null; }
+    }
+    guard(g, riders, 9); guard(g, foes.filter((u) => u.ring !== undefined), 7);
+    for (const u of foes) if (u.ring !== undefined && !u.order) { const b = box.find((v) => v && far(u, v) < R && far(u, v) > 1.3); if (b) g.cmdMove([u], b.x, b.y, false); }
+
+    // a litter is caught when they stand round it and none of yours does
+    box.forEach((u, n) => {
+      if (!u) return; const held = near(g, 1, u, 2.4).length > 1 && !us.some((v) => far(v, u) < 2.4); T.grip[n] = held ? T.grip[n] + dt : Math.max(0, T.grip[n] - dt);
+      if (near(g, 1, u, 2.4).length > 1 && u.order) { u.order = null; u.path = null; } // the bearers cannot walk through them
+      if (T.grip[n] < 3) return;
+      if (n === T.king) { T.end = 'caught'; g.over = 'defeat'; return; }
+      leave(g, u); T.litters[n] = 0; T.taken = g.time; T.until = Math.max(T.until, g.time + (FOOLED[g.difficulty] || 78)); T.found = n;
+      say(g, 'They have opened the litter. “Shivaji is ours!” Nobody contradicts them, least of all the man inside.');
+    });
+    mend(g);
+    if (g.over) return;
+    if (king && far(king, EXIT) < 5) { T.end = 'out'; g.over = 'victory'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
+  },
+  acts(g) { return g.task.left ? [] : [{ key: 'swap', label: 'Shivaji takes the other litter' }]; },
+  act(g, key) { const T = g.task; if (key !== 'swap' || T.left) return; T.king = 1 - T.king; say(g, `Shivaji sits in the litter at the ${T.king ? 'northern' : 'western'} gate now.`); },
+
+  tasks(g) {
+    const T = g.task, box = T.litters.map((id) => g.byId.get(id)), king = box[T.king], out = [];
+    out.push(`Bring Shivaji to the road in the west. He sits in the litter from the ${T.king ? 'northern' : 'western'} gate`);
+    if (king) out.push({ text: `Way still to go: ${Math.max(0, Math.round((far(king, EXIT) - 5) * 0.059 * 10) / 10)} km as the crow flies`, bar: 1 - Math.min(1, far(king, EXIT) / 75) });
+    out.push(pour(g) > 0.85 ? 'It pours: the sentries see three steps far' : { text: 'The rain slackens: they see further', bar: 1, bad: true });
+    out.push(T.taken && !T.known ? 'They believe that they have caught Shivaji' : T.found >= 0 ? { text: `The riders follow ${T.found === T.king ? 'Shivaji' : 'Shiva Kashid'}`, bar: Math.max(0, (T.until - g.time) / LOOK), bad: T.found === T.king } : T.known ? 'The riders search for Shivaji' : 'The riders wait on the ridge');
+    T.grip.forEach((q, n) => { if (q > 0.5 && box[n]) out.push({ text: `${CARRY[n === T.king ? 1 : 0]} is surrounded!`, bar: q / 3, bad: true }); });
+    out.push(`Morning in ${clock(Math.max(0, DAWN - g.time))}`); return out;
+  },
+
+  truth: '<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Shivaji in at Panhala since March. Shivaji got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. On 22 September Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in Shivaji’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with Shivaji.',
+  ending(g) {
+    if (g.over === 'victory') return ['The road to Vishalgad', `Behind you the lamps of the ring grow small. ${g.task.taken ? 'Shiva Kashid did not come back.' : 'The other litter is still somewhere out in the rain.'} And there are hoofbeats on the road.`];
+    return g.task.end === 'dawn' ? ['Morning', 'The rain has stopped, and everybody can see everybody. You are still inside the ring.'] : ['The right litter', 'A lamp is held up, and this time it is the right face. Siddi Jauhar has him brought in with all courtesy.'];
+  },
+};
+
+// ================================================================ The Pass, the next morning
+// You are Baji Prabhu. The rock walls are real, the exact spot of the fight is not known: docs/places/pavankhind.md.
+const Q = gorge.marks, PASS = tiles(Q.Pass), REST = tiles(Q.Rest), LAIR = tiles(Q.East), ROAD = gorge.road('vishalgad'), BEYOND = tiles(Q.West);
+const along = (line, x) => { const k = line.findIndex((p, n) => n && (p[0] - x) * (line[n - 1][0] - x) <= 0), [a, b] = [line[k - 1], line[k]], t = (x - a[0]) / (b[0] - a[0] || 1); return [x, a[1] + (b[1] - a[1]) * t]; }; // where a road crosses this x
+const RIDE = 300, SLIP = 10, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR)); // seconds until Shivaji is safe; how many may get past; where the pursuers appear
+const STORMS = [ // the three assaults: when they begin, and their ranks, one after another
+  { t: 18, ranks: [{ swordsman: 9 }, { swordsman: 8, spearman: 4 }], say: 'Drums in the valley. Siddi Masud’s first men come up the road on foot: no horse can charge in here.' },
+  { t: 112, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 7, archer: 5 }], say: 'They come again, spears in front.' },
+  { t: 205, ranks: [{ swordsman: 11 }, { swordsman: 9, matchlockman: 6 }, { swordsman: 13 }, { swordsman: 12, spearman: 6 }], say: 'The third assault. Now they send the best they have.' },
+];
+
+export const pavankhind = {
+  names: NAMES, flags: FLAGS, weather: 'monsoon', nobuild: true,
+  land: gorge.with({ woods: 'hills', starts: [Q.Pass, Q.East], soil: [1.0, 0.86, 0.74], keep: () => true }),
+  story: 'You are <b>Baji Prabhu Deshpande</b>. Shivaji has been on the road all night, and the men of Bijapur are close behind. Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it. Shivaji did not want to leave you. You told him to go. When he is safe in the fort, its guns will fire. Until then nobody passes. There will be more of them than you can count. You need not count them.',
+  hint: 'Stand in the pass, not before it. Send tired men back to the resting place behind it, and bring rested ones forward.',
+
+  setup(g) {
+    begin(g, { ride: 0, wave: 0, rank: 0, next: 0, past: 0, said: 0, open: 0 }); know(g, (x, y) => gorge.open(x, y) / 1.5); clear(g, (e) => gorge.open(e.x - O, e.y - O) <= 0 && far(e, PASS) < 26);
+    put(g, 'bajiprabhu', 0, PASS.x + 4, PASS.y); put(g, 'mavala', 0, PASS.x + 3, PASS.y, 21, 4); put(g, 'mavala', 0, REST.x, REST.y, 10, 4); put(g, 'archer', 0, PASS.x - 4, PASS.y, 7, 2);
+  },
+  storm: (g) => 0.35 + 0.25 * Math.sin(g.time / 37),
+
+  judge(g) {
+    const T = g.task, B = hero(g, 'bajiprabhu', 'Baji Prabhu'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Shivaji rides on with the others. Listen for the guns of Vishalgad.'); }
+    // the way of Shivaji: it only counts while the pass is yours
+    const held = us.some((u) => Math.abs(u.x - PASS.x) < 9 && Math.abs(u.y - PASS.y) < 5); if (held) { T.ride += dt; T.open = 0; } else { T.open += dt; if (T.open > 4 && !T.warned) { T.warned = 1; say(g, 'The pass stands open! Back between the rocks!', true); ping(g, PASS); } }
+    if (held) T.warned = 0;
+
+    const S = STORMS[T.wave];
+    if (S && g.time > S.t && (T.rank || foes.length < 6)) {
+      if (!T.rank) { say(g, S.say, true); ping(g, FAR); T.next = g.time; }
+      if (g.time >= T.next) { for (const [type, n] of Object.entries(S.ranks[T.rank])) put(g, type, 1, FAR.x, FAR.y, many(g, n), 5); T.rank++; T.next = g.time + 13; if (T.rank === S.ranks.length) { T.wave++; T.rank = 0; } }
+    }
+    if (T.wave > 0 && !T.rank && !foes.length && T.calm !== T.wave) { T.calm = T.wave; if (T.wave < STORMS.length) say(g, 'They fall back. Drink, bind your wounds, and change places.'); }
+    if (!STORMS[T.wave] && g.time > T.next + 34) { T.next = g.time; for (const u of put(g, 'swordsman', 1, FAR.x, FAR.y, many(g, 9), 5)) u.more = 1; } // there is always another rank
+
+    const west = ROAD.filter(([x]) => x < AFAR); march(g, foes, west);
+    for (const u of foes) if (far(u, BEYOND) < 4 || u.x < O + Q.Shelf[0] - 3) { leave(g, u); T.past++; ping(g, u); if (T.past < SLIP) say(g, `Somebody is through! ${SLIP - T.past} more, and they are enough to catch Shivaji.`, true); }
+    for (const u of us) if (far(u, REST) < 5 && g.time - (u.lastHit || -99) > 4) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // water and a moment’s breath
+    if (B && g.time - (B.lastHit || -99) > 8) mend(g);
+
+    if (T.ride >= RIDE && !T.guns) { T.guns = g.time; say(g, 'There! One gun, a second, a third. Shivaji is in Vishalgad!'); }
+    if (T.guns) { if (g.time > T.guns + 6) { T.end = 'guns'; g.over = 'victory'; } }
+    else if (!B) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.past >= SLIP) { T.end = 'past'; g.over = 'defeat'; } else if (us.length < 3) { T.end = 'spent'; g.over = 'defeat'; }
+  },
+
+  tasks(g) {
+    const T = g.task, B = mine(g, 0, 'bajiprabhu')[0], us = soldiers(g, 0).length;
+    return [{ text: T.guns ? 'Shivaji is safe' : `Hold the pass. Shivaji still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, `Slipped past: ${T.past} of ${SLIP}`, `Your men: ${us}. Rest them behind the pass`, { text: `Baji Prabhu stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
+  },
+
+  truth: '<b>What happened in the pass:</b> Baji Prabhu held it, Shivaji reached Vishalgad, and Baji Prabhu was killed. That much is on record. The rest is part record, part song. That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on Shivaji’s side. The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers. In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala. What it had wanted was the king, and he was gone. Baji Prabhu was about forty-five. He had once served another lord of these valleys, against Shivaji. Tradition says that Shivaji gave the pass its new name, Pavan Khind, the holy pass.',
+  ending(g) {
+    const n = soldiers(g, 0).length;
+    if (g.over === 'victory') return ['The guns of Vishalgad', `The sound rolls through the valley, and for a moment both sides stand still. ${n} of your men can still stand. Shivaji is safe.`];
+    return { past: ['They are through', 'Too many have slipped past you. Before Vishalgad the riders catch up with him.'], spent: ['Nobody is left', 'The pass is silent. The guns have not fired yet.'] }[g.task.end] || ['Baji Prabhu has fallen', 'His men carry him behind the rocks. The guns have not fired yet, and the pass is open.'];
+  },
+};
+
+// ================================================================ Chakan, 23 June to 14 August 1660
+// The small fort on the plain, its true size: docs/places/chakan.md. That the mine lay under the north-eastern tower is from memory; the ground there is filled in for the storm.
+const K = plain.marks, HEART = tiles(K.Fort), TOWER = tiles(K.Tower), DOOR = tiles([45, 24]), SHAFT = tiles([53, 6]), LAGER = tiles(K.Camp);
+const END = 480, DRY = 58, WET = 40, DIG = { easy: 150, standard: 125, hard: 110 }; // seconds to hold out; of dry weather and of rain; for one gallery
+const GUNS = [[50, 8], [55, 19], [55, 29]], NEAR = [[44, 15], [44, 24]]; // where the guns stand, and the pieces of wall they aim at
+const INNER = [[39, 16], [39, 17], [39, 18], [39, 19], [39, 20], [40, 20], [41, 20], [42, 20], [43, 20]]; // the second wall behind the tower
+const wet = (g) => { const t = (g.time + 20) % (DRY + WET) - DRY; return Math.max(0, Math.min(1, t / 5, (WET - t) / 5)); };
+
+export const chakan = {
+  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true,
+  land: plain.with({ starts: [K.Fort, K.Camp], soil: [0.98, 0.9, 0.82], keep: (x, y) => Math.hypot(x - K.Fort[0], y - K.Fort[1]) < 26 }),
+  story: 'While Shivaji is shut in at Panhala, a second enemy has come from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, holds Pune with a great army. On his road lies Chakan: a small fort on flat ground, with a ditch, a wall and you. You are <b>Firangoji Narsala</b>. You have a few hundred men. But it is the rainy season, and wet powder does not burn. Nobody expects you to win. Hold out for as many days as you can.',
+  hint: 'Dust over dry ground means that they are digging. Put men at the north-eastern tower to dig against them, or build a second wall behind it.',
+
+  setup(g) {
+    begin(g, { dig: 0, foiled: 0, meet: 0, inner: 0, blown: 0, wave: 0, next: 50, said: 0, lost: 0, n: 0, wet: -1 }); know(g, () => 0); mapped(g);
+    clear(g, (e) => far(e, HEART) < 15 || GUNS.some(([x, y]) => far(e, tiles([x, y])) < 3) || far(e, LAGER) < 5 || far(e, SHAFT) < 4); ramparts(g, plain);
+    calm(raise(g, 'town', 0, Math.round(HEART.x) - 6, Math.round(HEART.y) - 1)); calm(raise(g, 'storehouse', 0, Math.round(HEART.x) - 5, Math.round(HEART.y) + 5)); calm(raise(g, 'house', 0, Math.round(HEART.x) - 6, Math.round(HEART.y) - 6));
+    GUNS.forEach(([x, y], k) => { const all = [...put(g, 'siegegun', 1, O + x, O + y), ...put(g, 'swordsman', 1, O + x + 2, O + y + 1, many(g, 3), 2), ...put(g, 'matchlockman', 1, O + x + 2, O + y - 1, many(g, 2), 2)]; station(all); all[0].dir = 4; });
+    for (const [x, y] of [[-3, -2], [2, -3], [4, 2], [-5, 3]]) calm(raise(g, 'camp', 1, Math.round(LAGER.x) + x, Math.round(LAGER.y) + y));
+    put(g, 'firangoji', 0, HEART.x + 3, HEART.y); put(g, 'mavala', 0, DOOR.x - 4, DOOR.y - 1, 14, 3); put(g, 'mavala', 0, TOWER.x - 5, TOWER.y + 6, 10, 3); put(g, 'matchlockman', 0, DOOR.x - 3, DOOR.y - 5, 10, 2); put(g, 'archer', 0, DOOR.x - 3, DOOR.y + 4, 8, 2);
+    g.task.n = soldiers(g, 0).length; for (const b of g.ents) if (b.kind === 'building') b.seen = true;
+  },
+  storm: wet,
+
+  judge(g) {
+    const T = g.task, F = hero(g, 'firangoji', 'Firangoji'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time), rain = wet(g) > 0.5; T.at = g.time; g.players[0].popCap = 60;
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Three heavy guns, and behind them more tents than you can count. When it rains, no gun fires, theirs or yours. Use those hours.'); }
+    if (T.wet !== rain) { const first = T.wet === -1; T.wet = rain; if (!first) say(g, rain ? 'Rain! Their powder is wet, and so is yours. The guns are silent.' : 'The rain stops. They are drying their powder.', !rain); }
+    if (rain) { for (const u of [...us, ...foes]) if (['matchlockman', 'siegegun'].includes(u.type)) u.cooldown = Math.max(u.cooldown, 1.6); for (const u of us) if (g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.02 * dt); }
+
+    for (const u of foes) if (u.type === 'siegegun') { // each works at one piece of wall until it falls
+      if (rain) { u.order = null; continue; } const t = u.order && u.order.t === 'attack' && g.byId.get(u.order.id); if (t && !t.dead && t.kind === 'building') continue;
+      let best = null, bd = u.def.range; for (const w of g.ents) if (w.owner === 0 && !w.dead && w.kind === 'building' && (w.type === 'wall' || w.def.door) && NEAR.some((p) => far(w, tiles(p)) < 5)) { const d = g.dist(u, w); if (d < bd) { bd = d; best = w; } }
+      if (best) g.cmdAttack([u], best); else g.cmdStop([u]);
+    }
+
+    // the gallery under the tower
+    const span = DIG[g.difficulty] || 125, by = near(g, 0, TOWER, 4.5).filter((u) => u.x < TOWER.x + 1.5).length;
+    if (!T.blown && g.time > 70) {
+      if (!T.dig) { T.told = 0; T.dig = 0.01; } T.dig += dt / span; const at = { x: SHAFT.x + (TOWER.x - SHAFT.x) * Math.min(1, T.dig), y: SHAFT.y + (TOWER.y - SHAFT.y) * Math.min(1, T.dig) };
+      if (g.time > (T.puff || 0)) { T.puff = g.time + 7; g.events.push({ type: 'collapse', x: at.x, y: at.y, owner: 1, size: 1 }); }
+      if (T.dig > 0.3 && !T.told) { T.told = 1; ping(g, at); say(g, T.foiled ? 'Dust again, a little further to the side. They have begun a new gallery.' : 'Dust rises over the bare ground in the north-east, though nobody walks there. They are digging towards the tower!', true); }
+      if (T.dig > 0.3 && T.foiled < 2 && by >= 4) { T.meet += dt; if (T.meet > 1 && !T.dug) { T.dug = 1; say(g, 'Your men put their ears to the ground, and dig.'); } if (T.meet > 20) { T.foiled++; T.dig = -0.25; T.meet = 0; T.dug = 0; ping(g, TOWER); say(g, 'You have broken into their gallery and let the water of the ditch in. They must begin again.'); } } else T.meet = Math.max(0, T.meet - dt / 2);
+      if (T.dig > 0.86 && !T.fuse) { T.fuse = 1; say(g, 'It is quiet under the ground. They have stopped digging. Away from the tower!', true); ping(g, TOWER); }
+      if (T.dig < 0.5) T.fuse = 0;
+      if (T.dig >= 1) {
+        T.blown = g.time; for (const w of g.ents) if (w.owner === 0 && !w.dead && w.type === 'wall' && far(w, TOWER) < 3.6 && !INNER.some(([x, y]) => Math.floor(w.x) === O + x && Math.floor(w.y) === O + y)) g.kill(w);
+        for (const u of us) if (far(u, TOWER) < 4) g.damage({ atk: 85, cls: 'gun' }, 1, null, u); g.events.push({ type: 'collapse', x: TOWER.x, y: TOWER.y, owner: 0, size: 4 }); ping(g, TOWER); say(g, 'The earth rises, and the tower with it! The corner of the fort lies open. Into the gap!', true); T.next = g.time + 4;
+      }
+    }
+    // the second wall
+    if (T.inner && T.inner !== 'up') { if (by + near(g, 0, tiles([40, 21]), 4.5).length < 4) { T.inner = 0; say(g, 'Nobody is working at the second wall any more.', true); } else if ((T.work = (T.work || 0) + dt) > 16) { T.inner = 'up'; for (const [x, y] of INNER) if (g.canPlace(0, 'wall', O + x, O + y, true)) g.addBuilding('wall', 0, O + x, O + y, true); say(g, 'The second wall stands: earth, beams and doors from the houses. If the tower goes, they will find themselves in a trap.'); } }
+
+    // whoever goes out meets the horsemen of the great camp
+    const bold = us.filter((u) => u.x > O + 52 || u.y < O + 9 || u.y > O + 36 || u.x < O + 24);
+    if (bold.length > 3 && g.time > (T.ride || 0)) { T.ride = g.time + 35; for (const u of put(g, 'mughalhorse', 1, O + 60, O + 8, many(g, 14), 5)) u.storm = 1; ping(g, { x: O + 60, y: O + 8 }); say(g, 'Horsemen ride out of the camp! The open ground is theirs. Back behind the wall!', true); }
+
+    // the storming parties
+    if (g.time > T.next && g.time < END - 25) {
+      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = 7 + T.wave * 1.2 + (T.blown ? 1 : 0), at = tiles(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 44 : 62);
+      for (const [type, share] of [['swordsman', 0.62], ['spearman', 0.2], ['matchlockman', 0.18]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
+      ping(g, at); say(g, T.blown ? 'They come into the gap!' : gap ? 'A storming party runs for the broken wall.' : 'A storming party comes for the gate, with axes and beams.', true);
+    }
+    hunt(g, foes.filter((u) => u.storm)); guard(g, foes.filter((u) => u.post && u.type !== 'siegegun'), 8);
+
+    const alone = near(g, 1, HEART, 6).length > 2 && !near(g, 0, HEART, 8).length; T.lost = alone ? T.lost + dt : 0; mend(g);
+    if (!F) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost > 15) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < T.n / 3) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = 'held'; g.over = 'victory'; }
+  },
+  acts(g) { const T = g.task; return !T.inner && !T.blown && T.told && near(g, 0, TOWER, 6).length >= 4 ? [{ key: 'inner', label: 'Build a second wall' }] : []; },
+  act(g, key) { const T = g.task; if (key !== 'inner' || T.inner || T.blown || near(g, 0, TOWER, 6).length < 4) return; T.inner = 'work'; say(g, 'Your men tear down two houses and drag the beams behind the tower. Leave them there until it is done.'); },
+
+  tasks(g) {
+    const T = g.task, F = mine(g, 0, 'firangoji')[0], us = soldiers(g, 0).length, least = Math.ceil(T.n / 3), out = [{ text: `Hold Chakan: day ${Math.min(53, 1 + Math.floor(g.time / END * 53))} of 53`, bar: Math.min(1, g.time / END) }];
+    if (T.blown) out.push('The tower is gone: hold the gap'); else if (T.told && T.dig > 0) out.push({ text: T.meet > 1 ? 'You are digging against them' : 'They are digging towards the north-eastern tower', bar: T.meet > 1 ? T.meet / 20 : T.dig, bad: T.meet <= 1 });
+    if (T.inner) out.push(T.inner === 'up' ? 'The second wall stands' : { text: 'Building the second wall', bar: (T.work || 0) / 16 });
+    out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. You need at least ${least} to march out`, { text: `Keep Firangoji alive${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
+  },
+
+  truth: '<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army from 23 June to 14 August. Then a mine tore a gap in the wall. The fight in the gap lasted two days, and Firangoji gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286. How the garrison fared is told differently: most of them are said to have been killed in the storm. Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined. Digging against the mine and the second wall are ours, taken from other sieges of those centuries. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Shivaji had grown up.',
+  ending(g) {
+    if (g.over === 'victory') return ['Fifty-three days', `The gate opens, and you march out with ${soldiers(g, 0).length} men. ${g.stats[1].lost} of theirs lie before one small fort on the plain. The officers of the Khan look at you, and then at the wall, and shake their heads.`];
+    return { heart: ['Chakan is lost', 'They stand in the middle of the fort, and nobody is left to drive them out.'], spent: ['The wall is empty', 'You have more wall than men. You send out a messenger to ask for terms.'] }[g.task.end] || ['Firangoji has fallen', 'His men lay down their arms beside him.'];
+  },
+};

@@ -317,6 +317,50 @@
   ],
   "key": "a576b99c1fca"
  },
+ "hydaspes_story": {
+  "s": 43.79,
+  "at": [
+   0.04,
+   7.25,
+   10.97,
+   17.88,
+   21.74,
+   32.2
+  ],
+  "say": [
+   "Alexander of Macedon has come over the mountains, and most kings on his road have bowed.",
+   "You are Porus, king of the Pauravas.",
+   "You hold the east bank of the Hydaspes, today's Jhelum, with elephants and chariots.",
+   "The river is high and a storm is breaking.",
+   "His camp fires burn across from yours, but a night's march upstream the river bends round a wooded headland, with an island before it.",
+   "Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt."
+  ],
+  "key": "92bbe487907e"
+ },
+ "hydaspes_truth": {
+  "s": 54.98,
+  "at": [
+   0.04,
+   4.31,
+   8.92,
+   15.36,
+   21.78,
+   27.28,
+   32.72,
+   39.41
+  ],
+  "say": [
+   "What happened in three twenty-six B C E.",
+   "Porus lost the battle, but not his kingdom.",
+   "His son was among the dead, his chariots bogged down in the wet clay.",
+   "He himself fought on from his elephant until he was wounded in the shoulder.",
+   "Asked how he wished to be treated, he answered: in a kingly way.",
+   "Alexander gave him back his realm and added a larger country to it.",
+   "The Greek writers who tell us this wrote centuries later, and their numbers disagree.",
+   "Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night's march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum."
+  ],
+  "key": "d12449ce5275"
+ },
  "kalinga_story": {
   "s": 39.05,
   "at": [

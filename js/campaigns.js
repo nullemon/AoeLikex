@@ -32,6 +32,11 @@ export const CAMPAIGNS = [
     { id: 'lasthunt', title: 'The Last Hunt', place: 'Rajasthan', year: '1584 to 1586' },
   ] },
 ];
+// Not in the menu yet: shown only at the address ?shivaji, until Purandar and Pratapgad both stand and Shivaji, the Mavala and the Maratha horseman have figures of their own.
+if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'shivaji', legend: 'Shivaji', house: 'Maratha', age: 4, flag: 'maratha', face: 'unit:swordsman', chapters: [
+  { id: 'purandar', title: 'Purandar', place: 'Maharashtra', year: '1648', part: 'The Hills' },
+  { id: 'pratapgad', title: 'Pratapgad', place: 'Maharashtra', year: '10 November 1659' },
+] });
 
 // where a battle stands: { campaign, n, chapter }, or null
 export function find(id) {

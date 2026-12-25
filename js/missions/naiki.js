@@ -32,7 +32,7 @@ const proud = {}, sees = (type) => (proud[type] ||= { ...UNITS[type], atk: UNITS
 export const kasahrada = {
   names: ['Chaulukyas', 'Ghurids'], flags: ['chaulukya', 'ghurid'], weather: 'haze', nobuild: true, notrain: true,
   land: country.with({
-    woods: 'dry', starts: [M.Camp, M.Rear], soil: [1.05, 0.99, 0.9], grow: groves(country), trees: { edge: 0.1, hill: 0.16 },
+    wells: 0, woods: 'dry', starts: [M.Camp, M.Rear], soil: [1.05, 0.99, 0.9], grow: groves(country), trees: { edge: 0.1, hill: 0.16 },
     sights: [['well', 33.5, 62.5], ['cart', 53.5, 73.5], ['cow2', 55.1, 74.6], ['haystack', 28.5, 63.5], ['haystack', 30.5, 65.5], ['cow', 27.5, 66.5], ['cow3', 25.5, 63.5], ['peafan', 47.5, 78.5]],
   }),
   story: 'Your husband the king is dead, and the new king is your son <b>Mularaja</b>, a child. You are <b>Naiki Devi</b>, and you rule Gujarat for him. From Ghazni comes Muhammad of Ghor. He has crossed the desert and taken Nadol on his way. His men and horses are thirsty, and he believes that a child cannot defend a kingdom. North of you his road runs through a narrow way between Mount Abu and the hills. Behind you is the river, and there is no other water for so many. The lords of Nadol and Jalor wait with their riders. The lord of Abu lies hidden in the woods above the narrow way. Take your son up on the elephant, and let them see their king.',
