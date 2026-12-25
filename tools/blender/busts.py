@@ -325,7 +325,21 @@ CAST.update(
     humayun=who('helm', 'young', 'none', '#c89668', 19, STEELS[0], 'plates', STEELS[1], '#6a2a5a', red='#d8a02c', curl=.0, tache=.3, beard=.1, parts=(cloak,)),
     murad=who('flat', 'young', 'none', '#c08a5e', 25, '#8a3a6a', 'dots', '#e8c46a', None, red='#c8501a', curl=.0, tache=.45, parts=(one,)),
     suhail=who('steel', 'broad', 'short', '#6f4128', 42, '#8a5a1e', mail=True, robe='#8a5a1e', curl=.1, parts=(tq,)),
-    rahim=who('flat', 'lean', 'short', '#bd8558', 41, '#e0cfa2', 'dots', '#9a3a2a', None, red='#2f6a7a', curl=.0, tache=.6, parts=(one,)))
+    rahim=who('flat', 'lean', 'short', '#bd8558', 41, '#e0cfa2', 'dots', '#9a3a2a', None, red='#2f6a7a', curl=.0, tache=.6, parts=(one,)),
+    # the nobles of Sultan Ibrahim Lodi, Gujarat's general and two of Babur's own: no likeness known of any of them
+    makhan=who('helm', 'broad', 'full', '#b57c4e', 46, '#5a2430', red='#e4d8bc', mail=True, curl=.1, parts=(tr,)),
+    farmuli=who('turban', 'soft', 'full', '#b98456', 52, '#7a4a1c', 'dots', '#e8d4a0', None, red='#e8dcc0', grey='grey', curl=.2, parts=(one,)),
+    maruf=who('turban', 'lean', 'long', '#b07a4e', 68, '#41506a', robe='#6a5a48', red='#efe8d8', grey='old', curl=.0),
+    husain=who('steel', 'proud', 'point', '#ae7848', 38, '#26503c', mail=True, robe='#26503c', curl=.2),
+    asafkhan=who('flat', 'lean', 'point', '#b98254', 50, '#efe4cc', 'dots', '#2f6a5a', None, red='#8a2430', grey='grey', curl=.0, parts=(one,)),
+    abdulaziz=who('helm', 'steppe', 'none', '#cb9a6c', 31, STEELS[0], 'plates', STEELS[1], '#2a4a7a', red='#9a2a20', curl=.0, tache=.55, parts=(cloak,)),
+    mahdi=who('turban', 'steppe', 'full', '#c99a6e', 43, '#6a3a20', 'quilt', '#d8a848', None, red='#e6dcc4', curl=.0, low=True),
+    # Rani Naiki Devi of Gujarat: no likeness known; dress in the manner of her time, ours
+    naiki=dict(MAN, skin='#c08a5c', age=31, wide=.94, jaw=.80, chin=.92, cheek=.92, nose=.90, hook=.22, nosew=.86, lip=1.2, lips='#9c2f2a', lipred=.8, woman=1., beard=0., tache=0., over='coat', lean=.08, brow=.9, cloth='#e0a93a',
+               extra=dress(('dots', '#e0a93a', '#a5262a', '#1b1410', 3.2), None, '#a5262a', bare_head, does(tresses, 5., 1.), does(circlet, 4.8, 10.6, 'ruby'), does(veil, False, 'robe'), does(torque, .6, stones='ruby'), does(rings, 1.7, .32))),
+    # Rai Bagan, who commanded for the Mughals: no likeness known; helmet and mail under a blue shawl, ours
+    raibagan=dict(MAN, skin='#b67c4e', age=45, wide=.97, jaw=.88, chin=1.0, cheek=1.0, nose=1.0, hook=.45, nosew=.92, lip=1.0, lips='#94382c', lipred=.55, woman=1., beard=0., tache=0., hat='helm', over='mail', sleeve='#2c4670', red='#e2d3ae', lean=.5, brow=1.05, dark=.6,
+                  extra=lambda f, m: (dress(None, None, '#2c4670', does(tresses, 4.4, 1., top=9.5), does(torque, .5), does(cloak, 'robe', (1,), 6.5), does(rings, 1.5, .28))(f, m), soft_steel(f, m), wider(f))))
 FAMILIAR = dict(shivajirides='shivaji')      # other units that are the same person
 COLOURS, EYEWHITE = 56, (208, 184, 156)
 

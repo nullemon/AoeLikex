@@ -296,8 +296,8 @@ mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=640-719/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 storehouse_a4
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 elephantpen_a4
-TILE=3x2:0 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_x_a3
+TILE=3x2:0 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:4
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:3

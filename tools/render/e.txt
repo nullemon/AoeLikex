@@ -77,6 +77,7 @@ python3 tools/blender/pixel_art.py render-out/r alexander:7
 python3 tools/blender/pixel_art.py render-out/r ashoka:3
 python3 tools/blender/pixel_art.py render-out/r ashoka:6
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=552-575@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+python3 tools/blender/pixel_art.py render-out/r companion:1
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 64-71
 TILE=3x2:5 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm27 horses 72-79
@@ -102,7 +103,6 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3 near:frame,cloth,lamp,table
 python3 tools/blender/pixel_art.py render-out/r prithviraj:2
 python3 tools/blender/pixel_art.py render-out/r prithviraj:5
-python3 tools/blender/pixel_art.py render-out/r companion:1
 python3 tools/blender/pixel_art.py render-out/r companion:4
 python3 tools/blender/pixel_art.py render-out/r ghuridarcher:2
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 dog:1
