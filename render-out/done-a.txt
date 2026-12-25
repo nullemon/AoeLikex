@@ -316,3 +316,4 @@ for w in bajirao malharrao ranojishinde suhail alexander; do python3 tools/blend
 for w in mahmudkhalji babur humayun murad rahim; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:4
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees teak_1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:3
