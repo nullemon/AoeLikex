@@ -44,7 +44,8 @@ const CROPS = {
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
-const BUSTS = new Set(['ashoka', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides']);
+const BUSTS = new Set(['ashoka', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
+  'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
 export class Sprites {
   constructor() {
     this.man = null;
