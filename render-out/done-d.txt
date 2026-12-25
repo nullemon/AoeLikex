@@ -180,3 +180,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ma
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees tamarind_1
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:5 python3 tools/blender/pavilion.py render-out/start3b far:land,city,road
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees kadamba_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees semal_2
