@@ -509,3 +509,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes aliquli:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbar:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbar:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:4
