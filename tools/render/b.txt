@@ -220,19 +220,23 @@ mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 python3 tools/blender/pixel_art.py render-out/r chariot:0
 CAST=/tmp/introfort0 W=1280 SAMPLES=28 python3 tools/blender/opening_fort.py draw render-out/introfilm15 98
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 W=720 H=1280 SAMPLES=32 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 steps
+mkdir -p render-out/introfilm8 && CAST=/tmp/introelb84 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 84-89
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:horse1:0-7
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 actor:signs:0-0
 mkdir -p render-out/story6 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story6 chittor_1 boards
+CAST=/tmp/introflag24 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 24-29
 CAST=/tmp/introhoh6 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 7,8,9,10,11,12
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=16-31@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 CAST=/tmp/introhoh7 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 25,26,27,28,29,30
+CAST=/tmp/introflag42 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 42-47
 mkdir -p render-out/story7 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story7 chittor_4 actor:man:0-0
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=64-79@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
-mkdir -p render-out/introfilm8 && CAST=/tmp/introelb84 W=1280 SAMPLES=24 python3 tools/blender/opening_film.py draw render-out/introfilm8 elephant 84-89
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=112-127@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
+CAST=/tmp/introflag60 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 60-65
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:1
 CAST=/tmp/introhoh8 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 44,45,46,47,48,49
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:4
+CAST=/tmp/introflag78 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 78-83
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=160-175@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:4
 mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:1
@@ -326,10 +330,6 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 wall
 mkdir -p render-out/beasts/draft/doe && SAMPLES=8 DIRS=1,0  FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/doe doe
 mkdir -p render-out/beasts/draft/goat_c && SAMPLES=8 DIRS=1,0 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_c goat_c
 mkdir -p render-out/beasts/draft/goat_a2 && SAMPLES=8 DIRS=1,0 ANIM=stand FR=0 python3 tools/blender/beasts.py render-out/beasts/draft/goat_a2 goat_a
-CAST=/tmp/introflag24 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 24-29
-CAST=/tmp/introflag42 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 42-47
-CAST=/tmp/introflag60 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 60-65
-CAST=/tmp/introflag78 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 78-83
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_y_a3
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house2_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow town_a4
