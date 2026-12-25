@@ -2,8 +2,10 @@
 // Baz Bahadur, between 1555 and 1560. Her soldiers live at home. They come only when they have seen the Rani, and then they walk to the pass by themselves. Three attacks come up the pass, and she is
 // needed there too: so which villages, and when must she be back? Whoever was visited before the third attack also sends men into the woods behind the enemy, and they close the pass.
 import { UNITS } from '../data.js';
+import { T_FORD } from '../map.js';
 import hills from '../lands/bazbahadur.js';
 import valley from '../lands/narrai.js';
+import gorge from '../lands/narrai2.js';
 import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, off } from './pratap_land.js';
 
@@ -221,5 +223,150 @@ export const narrai = {
   ending(g) {
     if (g.over === 'victory') return ['The valley is free', 'The valley is empty, and the enemy is outside it again. The cannon are still on the road, and the evening is yours.'];
     return [{ rani: 'The Rani must leave the field', guns: 'The cannon are here', mouth: 'The mouth of the gorge is lost' }[g.task.end] || 'The valley is lost', 'The horsemen hold the valley, and now the cannon are coming too. The way out is closed.'];
+  },
+};
+
+// ================================================================ 3. The Second Day
+// The council in the evening: go now, in the dark, with the few who follow, or wait for the morning, when all are there and his cannon too. By night the guns come along the road one after the other: fall on each
+// from the wood and be gone before the riders are there. By day they shut the gorge, but they cannot shoot while their own men run back past them: then follow at their heels. Guns that were lost in the night are
+// missing in the morning. And behind the Rani the river rises (told by Sleeman, 270 years later): after that nobody comes over the ford any more.
+export const GATE = spot(41.3, 52.4), VILLAGE = spot(62, 65), CAMP = spot(11, 41.5), FORD = spot(67.5, 77), FOLK = spot(73, 83), WOOD = spot(47.5, 24), LINE = [[43.4, 53.4], [40, 50.8], [36.5, 49.5]].map(([x, y]) => spot(x, y));
+const WAY = [[5, 32], [12, 36.8], [18.5, 41.3], [24.5, 42], [32.5, 46.7], [38, 50]].map(([x, y]) => spot(x, y)), COUNCIL = 40, START = [12, 70, 128], RUSHES = [28, 95, 165], RIVER = 130, LAST = 235, TAKE = 5, NAIL = 9, DAWN = 250; // seconds
+const COME = [{ mughalhorse: 11, swordsman: 8, archer: 4 }, { mughalhorse: 11, swordsman: 8, spearman: 5, archer: 4 }, { mughalhorse: 12, swordsman: 9, spearman: 6, archer: 5 }];
+const bank = {}, behind = (type) => (bank[type] ||= { ...UNITS[type], atk: UNITS[type].atk * 1.7, armor: (UNITS[type].armor || 0) + 6 }); // they stand behind a low bank of earth, as long as nobody runs through their line
+const isGun = (u) => u.gun >= 0;
+
+export const narrai2 = {
+  names: ['Garha', 'Mughals'], flags: ['gondwana', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+  night: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, 0.85 - (g.time - T.day) / 25) : 0.85; },
+  storm: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, Math.min(0.6, (g.time - T.day - RIVER + 45) / 40)) : 0; },
+  lights: (g) => [...g.ents.filter((e) => e.type === 'camp' && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 4 })), ...g.ents.filter((e) => isGun(e) && !e.dead && !e.spent).map((e) => ({ x: e.x, y: e.y, r: 4.5 })), ...mine(g, 1).filter((u) => u.torch).map((u) => ({ x: u.x, y: u.y, r: 3 })), ...mine(g, 0, 'durgavati').map((e) => ({ x: e.x, y: e.y, r: 3 })), { x: VILLAGE.x + 1, y: VILLAGE.y + 2, r: 5 }],
+  land: gorge.with({ starts: [[62.3, 66.3], [11.1, 41.7]], wells: 0, sights: [['well', 59.5, 68.5], ['well', 21.5, 44.5], ['cart', 66.5, 62.5], ['haystack', 27.5, 24.5]] }),
+  story: 'It is evening, and today’s victory is only a few hours old. You are <b>Rani Durgavati</b>, and your officers sit around you. The men are tired, they say. Let us wait for the morning. You know what the morning will bring, for the cannon are close. If you go now, you go in the dark, with only those who will follow you. If you wait, all your men will be there. But he will have his guns at the mouth of the gorge. You are the Rani. Decide.',
+  hint: 'Choose between the night attack with few men and the morning battle against cannon.',
+
+  setup(g) {
+    begin(g, { phase: 'council', t: 0, gone: 0, there: 0, sent: 0, rush: 0, alarm: 0, said: 0, folk: 0, alone: 0 });
+    clear(g, (e) => off(e.x, e.y, [...WAY, GATE, LINE[0], spot(53, 56), VILLAGE].map((p) => [p.x, p.y])) < 3.2 || far(e, VILLAGE) < 7 || off(e.x, e.y, [VILLAGE, FORD, FOLK].map((p) => [p.x, p.y])) < 2.5);
+    for (const [x, y] of [[57, 62], [58, 66], [57, 70], [66, 61], [67, 65], [66, 69]]) calm(raise(g, 'house', 0, O + x, O + y)); for (const [x, y] of [[16, 38], [15, 45], [23, 47], [26, 38]]) calm(raise(g, 'house', 0, O + x, O + y));
+    for (const [x, y] of [[60, 71], [63, 72]]) calm(raise(g, 'camp', 0, O + x, O + y)); for (const [x, y] of [[5, 39], [5, 43], [8, 46], [11, 48], [9, 42]]) calm(raise(g, 'camp', 1, O + x, O + y));
+    put(g, 'durgavati', 0, O + 62, O + 63); ranks(g, 'swordsman', 0, O + 62, O + 65, 14, 5); ranks(g, 'gondarcher', 0, O + 62, O + 60, 14, 5); ranks(g, 'spearman', 0, O + 62, O + 68, 9, 5);
+    know(g, gorge.open); mapped(g); for (const p of g.players) p.popCap = 260;
+  },
+
+  acts: (g) => (g.task.phase === 'council' ? [{ key: 'night', label: 'Attack tonight, with these few' }, { key: 'wait', label: 'Wait for the morning' }] : []),
+  act(g, key) {
+    const T = g.task; if (T.phase !== 'council') return;
+    if (key === 'night') { T.phase = 'night'; T.t = g.time; say(g, 'Then we go now. The guns are still on the road, one behind the other. Take each of them in the dark, and be gone before the riders come.'); ping(g, WAY[4]); }
+    if (key === 'wait') { T.phase = 'wait'; T.t = g.time; T.there = 3; say(g, 'So they wait, and the fires burn down.'); }
+  },
+
+  judge(g) {
+    const T = g.task, R = hero(g, 'durgavati', 'Rani Durgavati'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    let ways = 14; const go = (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 3)) && --ways >= 0) g.cmdMove([u], p.x, p.y, attack); };
+    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'The council is silent. Everybody is looking at you.'); }
+    if (T.phase === 'council' && g.time > COUNCIL) this.act(g, 'wait');
+
+    // ---- the night: three guns on the road
+    if (T.phase === 'night') {
+      if (T.sent < 3 && g.time > T.t + START[T.sent]) {
+        const k = T.sent++, [M] = put(g, 'cannon', 1, WAY[0].x, WAY[0].y); M.gun = k; M.fled = true; M.leg = 1; M.firm = 1; M.cooldown = 1e9;
+        for (const u of [...put(g, 'spearman', 1, M.x, M.y + 1.5, many(g, 5 + k), 3), ...put(g, 'swordsman', 1, M.x, M.y - 1.5, many(g, 3 + k), 3)]) { u.guard = k; u.torch = u.id % 3 === 0 ? 1 : 0; }
+        say(g, ['The first cannon sets out from the camp. Its men carry torches.', 'The second cannon is on the road.', 'The last cannon is on the road. After it comes the morning.'][k]); ping(g, M);
+      }
+      if (g.time > T.t + DAWN) for (const u of mine(g, 1)) { if (isGun(u) && !u.spent) { T.there++; u.spent = 1; } leave(g, u); }
+      if (T.gone + T.there >= 3) { if (!T.there) { if (!T.won) { T.won = g.time; say(g, 'No gun will stand at the pass this morning.'); } } else if (!T.wait2) T.wait2 = g.time; }
+    }
+    if ((T.phase === 'wait' && g.time > T.t + 14) || (T.wait2 && T.phase === 'night' && g.time > T.wait2 + 12)) this.morning(g);
+
+    const own = soldiers(g, 0), foes = mine(g, 1).filter((u) => !isGun(u) && !u.fled), all = mine(g, 1).filter((u) => !isGun(u)), guns = g.ents.filter((u) => isGun(u) && !u.dead && !u.spent), day = T.phase === 'day', D = day ? g.time - T.day : 0;
+    // the guns: whoever stands beside one with three men, and nobody defends it, has it
+    const running = day && all.filter((u) => u.fled && far(u, LINE[1]) < 9).length > 1;
+    if (running && !T.told) { T.told = 1; say(g, 'Their own men are running back past the cannon, and the guns cannot shoot. After them!'); ping(g, GATE); }
+    if (day) for (const u of g.ents) if (u.pin && !u.dead && (u.spent || D < LAST)) { u.x = u.pin.x; u.y = u.pin.y; } // the crowd does not push a dug-in gun away
+    for (const M of guns) {
+      const at3 = own.filter((u) => far(u, M) < 2.9 && u.def.cls !== 'archer').length >= 3 && !foes.some((u) => far(u, M) < 3.4); M.take = at3 ? (M.take || 0) + dt : Math.max(0, (M.take || 0) - dt / 2);
+      if (M.take >= (day ? NAIL : TAKE)) {
+        T.gone++; M.spent = 1; if (!day) { leave(g, M); T.alarm = Math.max(T.alarm, g.time); T.spot = { x: M.x, y: M.y }; } const left = 3 - T.gone - (day ? 0 : T.there);
+        say(g, day ? (T.gone < 3 ? 'A cannon is silent. They have driven an iron nail into its fuse hole.' : 'The last cannon is silent!') : left ? 'The cannon lies in the ditch, and its oxen are led into the wood. Away now, before their riders come!' : 'That was the last of them. Away!');
+        if (day && T.gone < 3) { const next = guns.filter((u) => u !== M && !u.spent); let q = 0; for (const u of [...put(g, 'spearman', 1, O + 28, O + 44, many(g, 5), 5), ...put(g, 'swordsman', 1, O + 28, O + 45, many(g, 4), 5), ...put(g, 'archer', 1, O + 27, O + 43, many(g, 3), 5)]) { const N = next[q++ % next.length]; u.bank = u.post = { x: N.x - 1.5 + (q % 4), y: N.y + 1.5 - (q % 3) }; } T.fresh = g.time + 6; }
+        continue;
+      }
+      if (!day) {
+        const escort = foes.filter((u) => u.guard === M.gun), busy = escort.some((u) => own.some((o) => far(o, u) < 6)); if (busy && !M.cried) { M.cried = 1; T.alarm = g.time + 22; T.spot = { x: M.x, y: M.y }; }
+        const d = at('cannon', 0.62); if (M.def !== d) M.def = d; if (busy || M.take || !escort.length) { M.order = null; M.path = null; continue; }
+        if (far(M, WAY[M.leg]) < 2.2) { M.order = null; if (++M.leg >= WAY.length) { T.there++; M.spent = 1; leave(g, M); for (const u of escort) leave(g, u); say(g, 'A cannon has reached the pass.', true); ping(g, GATE); continue; } }
+        go(M, WAY[M.leg], 1, false); continue;
+      }
+      M.cooldown = 1e9; M.load = (M.load ?? 3 + M.gun * 2) - dt; const prey = own.filter((u) => far(u, M) < 9.5 && far(u, M) > 2);
+      if (M.load <= 0 && prey.length > 1 && !running) { M.load = 5; g.shoot(M, prey[Math.floor(g.time * 7 + M.gun * 3) % prey.length], UNITS.cannon); }
+      if (D > LAST) { const to = spot(49 + M.gun, 55 - M.gun), d2 = at('cannon', 0.7); if (M.def !== d2) M.def = d2; go(M, to, 1.5, false); }
+    }
+    if (T.fresh && g.time > T.fresh) { T.fresh = 0; say(g, 'New men come running to the other cannon. Back, out of the gorge, and wait for their next attack!', true); }
+    if (T.alarm && g.time > T.alarm && T.phase === 'night') { // the riders come to the place, search for a while, and go home again
+      T.alarm = 0; if (!T.ride || g.time > T.ride + 30) { T.ride = g.time; say(g, 'Horns in their camp. The riders are awake!', true); for (const u of put(g, 'mughalhorse', 1, CAMP.x + 3, CAMP.y, many(g, 12), 4)) { u.search = 1; u.torch = u.id % 4 === 0 ? 1 : 0; } }
+    }
+
+    // ---- the day: three attacks out of the gorge
+    if (day) {
+      if (T.rush < 3 && D > RUSHES[T.rush]) { const k = T.rush++; T.up = 1; for (const [type, n] of Object.entries(COME[k])) for (const u of put(g, type, 1, GATE.x - 9, GATE.y - 4, many(g, n), 6)) u.rush = 1; T.full = foes.length ? mine(g, 1).filter((u) => u.rush && !u.fled).length : many(g, 26); say(g, ['They come out of the gorge. Let them come to you: near the cannon it is death.', 'They come again, and there are more of them.', 'The third attack. The Rani is riding Sarman, the best of her elephants.'][k], true); ping(g, GATE); }
+      const wave = foes.filter((u) => u.rush); if (T.up && wave.length && wave.length < T.full * 0.45) { T.up = 0; for (const u of wave) { u.fled = true; u.order = null; } say(g, T.rush === 1 ? 'They turn and run. Follow at their heels: between their own men the cannon are silent!' : T.hurt ? 'They turn once more. Follow at their heels!' : 'Bir Narayan has thrown them back again!'); ping(g, GATE); }
+      const B = mine(g, 0, 'birnarayan')[0]; if (B && !T.hurt && (B.fled || D > RUSHES[2] - 12)) { T.hurt = g.time; B.fled = true; B.order = null; say(g, 'The prince is wounded. Bring him to safety.', true); }
+      if (B && T.hurt) { const over = D < RIVER ? FOLK : spot(63, 72); if (far(B, over) < 2.5 && !B.safe) { B.safe = 1; if (D < RIVER) { leave(g, B); } } else if (!B.safe) go(B, over, 2, false); if (!T.left && g.time > T.hurt + 8) { T.left = 1; const go2 = own.filter((u) => !u.def.hero && far(u, B) < 30).slice(0, 6); for (const u of go2) leave(g, u); say(g, 'Many are leaving with him. Those who stay, stay with you.'); } }
+      if (D < RIVER && T.folk < 4 && D > 12 + T.folk * 30) { T.folk++; for (const u of [...put(g, 'gondarcher', 0, FOLK.x, FOLK.y, 5, 5), ...put(g, 'spearman', 0, FOLK.x, FOLK.y + 1, 5, 5)]) g.cmdMove([u], VILLAGE.x + (u.id % 5) - 2, VILLAGE.y + (u.id % 3), true); if (T.folk === 1) say(g, 'Men from the villages in the south come over the ford. As long as the river is low, more will follow.'); }
+      if (D > RIVER - 25 && T.said < 5) { T.said = 5; say(g, 'It has rained in the mountains. The river behind you is rising!', true); ping(g, FORD); }
+      if (D > RIVER && T.said < 6) { T.said = 6; say(g, 'The river has risen. Nobody comes over the ford any more.', true); }
+      if (D > LAST && T.said < 7) { T.said = 7; say(g, 'Now they pull the cannon forward, into the valley. There they stand without a bank of earth!', true); }
+      for (const u of own) if (u.hp < u.maxHp && g.time - (u.lastHit || -99) > 7 && far(u, VILLAGE) < 12) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.035 * dt);
+    }
+    if (day && D > RIVER && !g.map.risen) { // the ford is under deep water. Kept on the map and not in the task, so that it is done again after loading
+      g.map.risen = 1; for (let y = 71; y < 82; y++) for (let x = 60; x < 75; x++) { const i = Math.floor(O + x), j = Math.floor(O + y); if (g.map.terrain[j * g.map.size + i] === T_FORD && !g.ents.some((e) => e.kind === 'unit' && !e.dead && Math.floor(e.x) === i && Math.floor(e.y) === j)) g.map.block[j * g.map.size + i]++; }
+    }
+
+    for (const u of mine(g, 0)) if (u.fled && u !== R && u.type === 'ledelephant') { if (far(u, spot(63, 72)) < 5) leave(g, u); else go(u, spot(63, 72), 3, false); }
+    for (const u of all) {
+      if (u.fled) { if (far(u, CAMP) < 9 || (u.rush && far(u, spot(27, 44)) < 5)) leave(g, u); else go(u, u.rush ? spot(27, 44) : CAMP, 3, false); continue; }
+      if (u.bank) { const d = running ? UNITS[u.type] : behind(u.type); if (u.def !== d) u.def = d; }
+      if (u.post && far(u, u.post) > 6) { if (!u.order || u.order.t !== 'move') g.cmdMove([u], u.post.x, u.post.y, false); continue; } // they do not let themselves be drawn away from the guns
+      const close = own.some((o) => far(o, u) < (day ? (u.post ? 5.5 : 7) : 5.5)); if (close) { if (u.guard >= 0) u.def = at(u.type, UNITS[u.type].speed, 0.65); else if (u.search) u.def = UNITS[u.type]; // the men with the guns are taken by surprise
+        if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; }
+      if (u.guard >= 0) { const M = guns.find((m) => m.gun === u.guard); if (M) { const d = far(u, M) < 5 ? at(u.type, 1) : UNITS[u.type], a = u.id * 2.4, q = 2.4 + (u.id % 3) * 0.6; if (u.def !== d) u.def = d; go(u, { x: M.x + Math.cos(a) * q, y: M.y + Math.sin(a) * q }, 2, false); } else { u.guard = -1; u.fled = true; } continue; }
+      if (u.search) { if (T.spot && g.time < T.ride + 32) go(u, T.spot, 4, true); else if (far(u, CAMP) < 6) leave(g, u); else go(u, CAMP, 3, false); continue; }
+      if (u.rush) go(u, VILLAGE, 3, true); else if (u.post && !u.order && far(u, u.post) > 1.5) g.cmdMove([u], u.post.x, u.post.y, false);
+    }
+
+    const done = (end, over) => { T.end = end; g.over = over; }, A = mine(g, 1, 'khanofkara')[0];
+    if (!R) return done('rani', 'defeat');
+    if (T.won) { if (g.time > T.won + 7) return done(T.phase, 'victory'); return; }
+    if (day && (T.gone >= 3 || (A && A.fled))) { T.won = g.time; T.up = 0; for (const u of foes) { u.fled = true; u.order = null; } say(g, 'Asaf Khan turns his elephant. His army leaves the gorge.'); ping(g, GATE); return; }
+    if (own.length < 5) return done('men', 'defeat');
+    if (day && D > LAST + 50) return done('guns', 'defeat');
+  },
+
+  morning(g) {
+    const T = g.task; T.phase = 'day'; T.day = g.time; T.alarm = 0; T.gone = 3 - T.there; for (const u of mine(g, 1)) leave(g, u);
+    mine(g, 0).forEach((u, k) => { const row = u.type === 'durgavati' ? [62, 65.5] : [58 + (k % 8) * 1.2, 69 + Math.floor(k / 8) * 1.2]; u.order = null; u.path = null; if (u.x < O + 54) { u.x = O + row[0]; u.y = O + row[1]; } u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.5); }); // the night is over: everybody is back at the fires
+    ranks(g, 'spearman', 0, O + 61, O + 61, 16, 8); ranks(g, 'swordsman', 0, O + 62, O + 64, 14, 7); ranks(g, 'gondarcher', 0, O + 62, O + 67, 12, 6); ranks(g, 'ledelephant', 0, O + 58, O + 64, 2, 1); put(g, 'birnarayan', 0, O + 60, O + 63);
+    for (let k = 0; k < T.there; k++) { const [M] = put(g, 'cannon', 1, LINE[k].x, LINE[k].y); M.gun = k; M.firm = 1; M.pin = { x: M.x, y: M.y }; M.fled = true; M.cooldown = 1e9; for (const u of [...ranks(g, 'spearman', 1, M.x - 1, M.y + 1.8, many(g, 6), 6), ...ranks(g, 'archer', 1, M.x - 2, M.y - 2, many(g, 4), 4)]) u.bank = u.post = { x: u.x, y: u.y }; }
+    for (const u of [...put(g, 'khanofkara', 1, O + 30, O + 44.5), ...ranks(g, 'mughalhorse', 1, O + 28, O + 42, many(g, 6), 3)]) u.post = { x: u.x, y: u.y };
+    say(g, 'The cannon stand at the pass. They were quicker than your officers.', true); ping(g, GATE);
+  },
+
+  rings: (g) => g.ents.filter((u) => isGun(u) && !u.dead && !u.spent && u.take > 0).map((u) => ({ x: u.x, y: u.y, r: 2.9 })),
+
+  tasks(g) {
+    const T = g.task, out = [], R = mine(g, 0, 'durgavati')[0], taking = g.ents.find((u) => isGun(u) && !u.dead && !u.spent && u.take > 0);
+    if (T.phase === 'council') out.push(`Decide: attack by night or fight by day (${clock(Math.max(0, COUNCIL - g.time))})`);
+    else if (T.phase === 'wait') out.push('The night passes');
+    else if (T.phase === 'night') { out.push({ text: `Take the cannon on the road: ${T.gone} of 3`, bar: T.gone / 3 }); out.push(`Morning in ${clock(Math.max(0, T.t + DAWN - g.time))}`); if (T.there) out.push({ text: `At the pass already: ${T.there}`, bad: true }); if (mine(g, 1).some((u) => u.search && !u.fled)) out.push({ text: 'Their riders are looking for you', bad: true }); }
+    else { const D = g.time - T.day; out.push({ text: `Silence the cannon at the gorge: ${T.gone} of 3`, bar: T.gone / 3 }); if (D < RIVER) out.push(`The river rises in ${clock(RIVER - D)}`); else out.push(D < LAST ? { text: `They bring the cannon forward in ${clock(LAST - D)}`, bad: true } : { text: 'The cannon are coming into the valley', bad: true }); }
+    if (taking) out.push({ text: 'Your men are at the cannon', bar: Math.min(1, taking.take / (T.phase === 'day' ? NAIL : TAKE)) });
+    out.push(`Rani Durgavati must live${health(R)}`); return out;
+  },
+
+  truth: '<b>What happened on the second day:</b> they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women died by fire. Asaf Khan hid most of the treasure from Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.',
+  ending(g) {
+    if (g.over === 'victory') return [g.task.end === 'night' ? 'The guns never arrived' : 'Asaf Khan turns back', 'Asaf Khan takes his guns back down the road. This evening nobody in the council says a word about caution.'];
+    return [g.task.end === 'rani' ? 'The Rani must leave the field' : 'The gorge is lost', 'The gorge belongs to the cannon, and the Rani’s elephant stands alone. In Garha they will never forget her.'];
   },
 };

@@ -39,6 +39,7 @@ export const CAMPAIGNS = [
   { id: 'durgavati', legend: 'Rani Durgavati', house: 'Garha', age: 3, flag: 'gondwana', face: 'unit:warelephant', chapters: [
     { id: 'bazbahadur', title: 'Baz Bahadur', place: 'Madhya Pradesh', year: 'between 1555 and 1560' },
     { id: 'narrai', title: 'Narrai', place: 'Madhya Pradesh', year: 'June 1564' },
+    { id: 'narrai2', title: 'The Second Day', place: 'Madhya Pradesh', year: 'June 1564' },
   ] },
   { id: 'pratap', legend: 'Maharana Pratap', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'chittor', title: 'Chittor', place: 'Rajasthan', year: 'winter 1567', part: 'The Pass' },
