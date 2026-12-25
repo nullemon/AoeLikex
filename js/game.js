@@ -9,7 +9,7 @@ import { region } from './regions.js';
 
 const CELL = 3; // spatial hash cell size in tiles
 const QUEUE_MAX = 8;
-const SOLID = new Set(['well', 'cart']); // the sights of js/flora.js that stand in the way
+const SOLID = new Set(['well', 'cart', 'pillar']); // the sights of js/flora.js that stand in the way
 
 // which tree pictures a forest is made of: sal (0, 4), banyan (1, 5), palmyra palm (2), mango (3)
 const TREES = [0, 4, 1, 5, 2, 0, 4, 1, 5, 2, 3];

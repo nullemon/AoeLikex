@@ -218,6 +218,27 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     desc: 'The younger brother in the ballad, always the first to ride out.',
   },
+  // ---- Samudragupta (js/missions/samudragupta.js). Everybody wears the clothes of others.
+  samudragupta: {
+    name: 'Samudragupta', art: 'horseman', hp: 680, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'You, chosen by your father before all others. If you fall, all is lost. Wounds heal slowly away from the fight.',
+  },
+  achyuta: {
+    name: 'Achyuta', art: 'chariot', hp: 460, atk: 13, armor: 2, range: 4.8, cooldown: 1.6, speed: 2.6, los: 8, pop: 2, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.55, space: 0.95, projectile: 'arrow', bonus: { inf: 1.2 },
+    desc: 'King in Ahichchhatra, where his coins are found. When he is wounded, he and his men go home.',
+  },
+  nagasena: {
+    name: 'Nagasena', art: 'horseman', hp: 560, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.8, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    desc: 'King of the Nagas in Padmavati. When he is wounded, he and his men go home.',
+  },
+  ganapati: {
+    name: 'Ganapati', art: 'elephant', hp: 700, atk: 20, armor: 3, range: 0.8, cooldown: 2.0, speed: 1.9, los: 8, pop: 3, hero: true, flees: true,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, bonus: { inf: 1.4 },
+    desc: 'King of the Nagas, perhaps in Mathura. When his elephant turns, his men go home with him.',
+  },
   // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   pulakeshin: {
     name: 'Pulakeshin', art: 'horseman', hp: 660, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,

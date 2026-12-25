@@ -47,7 +47,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Keep Muhammad Shah alive | मुहम्मद शाह को जीवित रखें | goal |
 | Keep your brother Virama alive | अपने भाई वीरम को जीवित रखें | goal |
 | They are coming up the road. Stay where you are. The height is your wall. | वे सड़क से ऊपर आ रहे हैं। जहाँ हैं वहीं रहें। यह ऊँचाई ही आपकी दीवार है। | message |
-| Muhammad Shah knows these soldiers. He used to ride with them. | मुहम्मद शाह इन सैनिकों को जानते हैं। कभी वे इनके साथ ही चलते थे। | message |
+| Muhammad Shah knows these soldiers. He used to ride with them. | मुहम्मद शाह इन सैनिकों को जानते हैं। कभी वे इन्हीं के साथ घोड़े दौड़ाते थे। | message |
 | They run! Bhimasimha saw the same thing. Do not follow. | वे भाग रहे हैं! भीमसिंह ने भी यही देखा था। पीछा न करें। | message |
 | They have come back, as Muhammad Shah said they would. | वे लौट आए हैं, जैसा मुहम्मद शाह ने कहा था। | message |
 | Their horses are tired, and their camp is badly guarded. | उनके घोड़े थक गए हैं, और उनकी छावनी पर पहरा कम है। | message |
@@ -73,7 +73,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Then drive Ulugh Khan’s army away | फिर उलुग़ ख़ान की सेना को भगाएँ | goal |
 | Keep the hall of Ranthambore standing | रणथंभौर का सभा भवन बचाए रखें | goal |
 | There he rides. He always turns at the dead tree. | वे रहे, घोड़े पर। वे हमेशा सूखे पेड़ के पास मुड़ते हैं। | message |
-| Too late! The stone fell behind him. Load again. | देर हो गई! पत्थर उनके पीछे गिरा। फिर से भरें। | message |
+| Too late! The stone fell behind him. Load again. | देर हो गई! पत्थर उनके पीछे गिरा। दूसरा पत्थर चढ़ाएँ। | message |
 | Aim where he will be, not where he is. | वहाँ निशाना लगाएँ जहाँ वे होंगे, वहाँ नहीं जहाँ वे हैं। | message |
 | They are building a mound against the wall. Do not forget it. | वे दीवार के सामने टीला बना रहे हैं। उसे न भूलें। | message |
 | He is hit! They carry him to his tent. | निशाना लग गया! लोग उन्हें उठाकर तंबू में ले जा रहे हैं। | message |
@@ -127,10 +127,10 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | You are <b>Sanga</b>, Rana of Mewar. You lost an eye long ago, in a quarrel with your own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, has heard that you are taking land on his border, and he comes himself with his army. His nobles are Afghans and good riders. So are your Rajputs. There is no wall here and no river to hide behind. Meet him in the open field, and stay in the saddle, whatever happens to you. | आप <b>साँगा</b> हैं, मेवाड़ के राणा। बहुत पहले, गद्दी के लिए अपने ही भाइयों से हुए झगड़े में, आपने एक आँख खो दी थी। अब दिल्ली के नए सुल्तान इब्राहीम लोदी ने सुना है कि आप उनकी सीमा पर ज़मीन ले रहे हैं, और वे ख़ुद अपनी सेना लेकर आ रहे हैं। उनके सरदार अफ़ग़ान हैं और अच्छे घुड़सवार हैं। आपके राजपूत भी हैं। यहाँ न कोई दीवार है, न कोई नदी जिसके पीछे छिपा जाए। खुले मैदान में उनका सामना करें, और चाहे जो हो जाए, घोड़े पर बने रहें। |  |
 | Break the Sultan’s horsemen in the open field and keep Sanga alive. | खुले मैदान में सुल्तान के घुड़सवारों को हराएँ और साँगा को जीवित रखें। | hint |
 | Drive Ibrahim Lodi from the field | इब्राहीम लोदी को मैदान से भगाएँ | goal |
-| Sanga must live | साँगा जीवित रहें | goal |
+| Sanga must live | साँगा को जीवित रखें | goal |
 | Dust in the east. The Sultan’s horsemen are coming. | पूरब में धूल उठ रही है। सुल्तान के घुड़सवार आ रहे हैं। |  |
 | Keep the line together, and then charge. | पंक्ति टूटने न दें, फिर धावा बोलें। |  |
-| The Rana is hit! His arm is lost, but he will not leave the field. | राणा को चोट लगी है! उनका हाथ चला गया, पर वे मैदान नहीं छोड़ेंगे। |  |
+| The Rana is hit! His arm is lost, but he will not leave the field. | राणा को चोट लगी है! उनकी एक बाँह चली गई, पर वे मैदान नहीं छोड़ेंगे। |  |
 | His men have seen it. They fight harder than before. | उनके सैनिकों ने यह देखा है। वे पहले से भी ज़्यादा ज़ोर से लड़ रहे हैं। |  |
 | An arrow in the leg. From now on the Rana stays on his horse. | पैर में तीर लगा है। अब राणा घोड़े पर ही रहेंगे। |  |
 | The Sultan’s banner is turning back! | सुल्तान का झंडा पीछे मुड़ रहा है! |  |
@@ -139,7 +139,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | <b>What happened at Khatoli:</b> Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. Sanga lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because a maimed man should not be king. They took him by the hand and led him back to the throne. | <b>खातोली में क्या हुआ:</b> साँगा जीते। कहा जाता है कि लगभग पाँच घंटे बाद दिल्ली की सेना भाग गई, और सुल्तान भी उसके साथ। एक लोदी शहज़ादा पकड़ा गया और, कहते हैं, फिरौती लेकर छोड़ दिया गया। आज कुछ लोग कहते हैं कि वह ख़ुद इब्राहीम थे, पर जो पुरानी किताबें हमने पढ़ीं, उनमें ऐसा नहीं है। तलवार से साँगा का एक हाथ चला गया, और एक तीर से वे जीवन भर के लिए लँगड़े हो गए। एक पुरानी किताब इसका कारण तोप का गोला बताती है। परंपरा कहती है कि बाद में वे अपने सरदारों के सामने ज़मीन पर बैठ गए, क्योंकि अंग खो चुके आदमी को राजा नहीं होना चाहिए। सरदारों ने उनका हाथ पकड़ा और उन्हें वापस गद्दी पर बैठाया। |  |
 | It was an ordinary field, with an ordinary village beside it. Nobody would remember it if two kings had not met there. Ibrahim Lodi had been Sultan for only a short time, and he still had to show his own nobles that he was one. Sanga had nothing left to show. All the same he sat in the first row. For five hours the horsemen rode at each other, until one could see nothing but dust. | वह एक साधारण मैदान था, और उसके पास एक साधारण गाँव। अगर वहाँ दो राजा न भिड़े होते, तो किसी को वह याद न रहता। इब्राहीम लोदी को सुल्तान बने थोड़ा ही समय हुआ था, और उन्हें अभी अपने ही सरदारों को दिखाना था कि वे सुल्तान हैं। साँगा को कुछ दिखाना नहीं था। फिर भी वे पहली पंक्ति में थे। पाँच घंटे तक घुड़सवार एक दूसरे पर टूटते रहे, जब तक धूल के सिवा कुछ दिखाई न दिया। | page khatoli_1 |
 | In the evening the healers counted what was left of him. One eye had been gone for years. Now the arm was gone, and one leg would never again carry him properly. Outside his men were singing, because the Sultan had fled. A young Lodi prince sat by their fire as a prisoner and did not know what would become of him. A few days later he rode home. His people had paid, and Sanga kept his word. | शाम को वैद्यों ने देखा कि उनके शरीर में क्या बचा है। एक आँख बरसों पहले जा चुकी थी। अब एक हाथ भी नहीं रहा, और एक पैर अब कभी उन्हें ठीक से नहीं सँभालेगा। बाहर उनके सैनिक गा रहे थे, क्योंकि सुल्तान भाग गए थे। उनकी आग के पास एक जवान लोदी शहज़ादा क़ैदी बनकर बैठा था और नहीं जानता था कि उसका क्या होगा। कुछ दिन बाद वह अपने घर लौट गया। उसके लोगों ने रक़म दे दी थी, और साँगा ने अपना वचन निभाया। | page khatoli_2 |
-| It took a long time until he could walk again. Then he called his nobles together. He greeted them with one hand and sat down on the floor, among them, and not on the throne. A king must be whole, he said, choose another. It was quiet in the hall. Then they stood up, took him by the hand and led him back. A man with such wounds, they thought, needs no other crown. | उन्हें फिर से चलने में बहुत समय लगा। तब उन्होंने अपने सरदारों को बुलाया। उन्होंने एक हाथ से उनका अभिवादन किया और गद्दी पर नहीं, उनके बीच ज़मीन पर बैठ गए। राजा का शरीर पूरा होना चाहिए, उन्होंने कहा, किसी और को चुन लीजिए। सभा में चुप्पी छा गई। फिर सरदार उठे, उनका हाथ पकड़ा और उन्हें वापस ले गए। उन्होंने सोचा कि जिसके पास ऐसे घाव हों, उसे किसी और मुकुट की ज़रूरत नहीं। | page khatoli_3 |
+| It took a long time until he could walk again. Then he called his nobles together. He greeted them with one hand and sat down on the floor, among them, and not on the throne. A king must be whole, he said, choose another. It was quiet in the hall. Then they stood up, took him by the hand and led him back. A man with such wounds, they thought, needs no other crown. | उन्हें फिर से चलने में बहुत समय लगा। तब उन्होंने अपने सरदारों को बुलाया। उन्होंने एक हाथ से उनका अभिवादन किया और गद्दी पर नहीं, उनके बीच ज़मीन पर बैठ गए। राजा का शरीर पूरा होना चाहिए, उन्होंने कहा, किसी और को चुन लें। सभा में चुप्पी छा गई। फिर सरदार उठे, उनका हाथ पकड़ा और उन्हें वापस ले गए। उन्होंने सोचा कि जिसके पास ऐसे घाव हों, उसे किसी और मुकुट की ज़रूरत नहीं। | page khatoli_3 |
 
 ### Dholpur
 
@@ -150,7 +150,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | The Sultan wants his revenge. He has sent his most famous generals against you, Mian Makhan, Mian Husain and Mian Maruf among them, and that is his mistake. He does not trust them, and they do not trust each other. Look at their camps by Dholpur. They lie far apart, and each has its own drum. When one is attacked, the next will first ask himself whether he is sorry. You have fewer men, one arm and one good leg. But your men all want the same thing. Strike quickly. | सुल्तान बदला लेना चाहते हैं। उन्होंने अपने सबसे नामी सेनापति आपके ख़िलाफ़ भेजे हैं, जिनमें मियाँ माखन, मियाँ हुसैन और मियाँ मारूफ़ भी हैं, और यही उनकी भूल है। उन्हें इन पर भरोसा नहीं है, और इन्हें एक दूसरे पर नहीं। धौलपुर के पास इनके पड़ाव देखिए। वे दूर दूर हैं, और हर एक का अपना नगाड़ा है। जब एक पर हमला होगा, तो दूसरा पहले अपने आप से पूछेगा कि उसे दुख है भी या नहीं। आपके पास कम सैनिक हैं, एक हाथ और एक अच्छा पैर। पर आपके सब सैनिक एक ही बात चाहते हैं। जल्दी वार करें। |  |
 | Beat the three camps one after another, before the next general makes up his mind to help. | तीनों पड़ावों को एक के बाद एक हराएँ, इससे पहले कि अगला सेनापति मदद करने का मन बनाए। | hint |
 | Break all three enemy camps | शत्रु के तीनों पड़ाव तोड़ें | goal |
-| Sanga must live | साँगा जीवित रहें | goal |
+| Sanga must live | साँगा को जीवित रखें | goal |
 | Three camps, three drums. Nobody is keeping the same time. | तीन पड़ाव, तीन नगाड़े। किसी की ताल किसी से नहीं मिलती। |  |
 | The first camp is under attack. The second is still talking about it. | पहले पड़ाव पर हमला हो रहा है। दूसरे में अभी इस पर बात ही चल रही है। |  |
 | A rider goes from camp to camp. He gets a different answer everywhere. | एक सवार पड़ाव से पड़ाव जा रहा है। हर जगह उसे अलग जवाब मिलता है। |  |
@@ -158,7 +158,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | One general stands aside with his men and only watches. | एक सेनापति अपने सैनिकों के साथ अलग खड़ा है और बस देख रहा है। |  |
 | The last camp is packing its tents. After them! | आख़िरी पड़ाव अपने तंबू समेट रहा है। उनके पीछे चलें! |  |
 | The three camps are empty, and the road towards Bayana is full of riders going home. Mewar’s border now runs close to Agra. | तीनों पड़ाव ख़ाली हैं, और बयाना की ओर का रास्ता घर लौटते सवारों से भरा है। अब मेवाड़ की सीमा आगरा के पास तक पहुँचती है। | won |
-| The generals have joined their forces after all. Together they were too many for you. | सेनापतियों ने आख़िर अपनी सेनाएँ मिला लीं। एक साथ वे आपके लिए बहुत ज़्यादा थे। | lost |
+| The generals have joined their forces after all. Together they were too many for you. | सेनापतियों ने आख़िर अपनी सेनाएँ मिला लीं। मिलकर वे आप पर भारी पड़े। | lost |
 | <b>What happened at Dholpur:</b> the army of Delhi was beaten again and chased as far as Bayana. The year is given as 1518 or 1519. An Afghan history says that Mian Husain left his own side before the battle and only looked on. The same book claims that he later surprised the Rajputs and beat them, but other histories do not mention it. Babur too writes that Ibrahim’s nobles turned against him at Dholpur. One of them, Daulat Khan of Lahore, later asked the ruler of Kabul for help. That ruler was Babur. The three separate camps are our invention. | <b>धौलपुर में क्या हुआ:</b> दिल्ली की सेना फिर हारी और बयाना तक उसका पीछा किया गया। साल 1518 या 1519 बताया जाता है। एक अफ़ग़ान इतिहास कहता है कि मियाँ हुसैन ने युद्ध से पहले अपना पक्ष छोड़ दिया और बस देखते रहे। वही किताब दावा करती है कि बाद में उन्होंने राजपूतों पर अचानक हमला करके उन्हें हराया, पर दूसरे इतिहास इसका ज़िक्र नहीं करते। बाबर भी लिखते हैं कि धौलपुर में इब्राहीम के सरदार उनके ख़िलाफ़ हो गए। उनमें से एक, लाहौर के दौलत ख़ाँ, ने बाद में काबुल के शासक से मदद माँगी। वह शासक बाबर थे। तीन अलग अलग पड़ाव हमारी कल्पना हैं। |  |
 | At Dholpur the plain breaks off. Rain has cut the yellow earth into hundreds of ravines, and far below runs the Chambal. Here the Sultan’s great army met the Rana. Its generals were called the bravest men of their time. But before the battle, so an Afghan history tells, one of them led his men out of the line. Mian Husain did not fight for either side. He watched. | धौलपुर के पास मैदान टूट जाता है। बारिश ने पीली मिट्टी को काटकर सैकड़ों बीहड़ बना दिए हैं, और बहुत नीचे चंबल बहती है। यहाँ सुल्तान की बड़ी सेना का राणा से सामना हुआ। उसके सेनापति अपने समय के सबसे वीर लोग कहे जाते थे। पर एक अफ़ग़ान इतिहास बताता है कि युद्ध से पहले उनमें से एक अपने सैनिकों को पंक्ति से बाहर ले गया। मियाँ हुसैन किसी की ओर से नहीं लड़े। वे देखते रहे। | page dholpur_1 |
 | The Rajputs rode straight at them, and it was soon over. The books say no more than that brave men died and the others were scattered. They fled north and west, and the Rana’s horsemen stayed behind them as far as Bayana. Now his land reached almost to the gates of Agra. A year or two before, he had lost an arm at Khatoli. People spoke of him as if he could not be beaten. | राजपूत सीधे उन पर टूट पड़े, और सब जल्दी ही ख़त्म हो गया। किताबें बस इतना कहती हैं कि वीर लोग मारे गए और बाक़ी बिखर गए। वे उत्तर और पश्चिम की ओर भागे, और राणा के घुड़सवार बयाना तक उनके पीछे रहे। अब उनका राज्य लगभग आगरा के द्वार तक पहुँच गया था। एक दो साल पहले उन्होंने खातोली में एक हाथ खोया था। लोग उनके बारे में ऐसे बात करते थे जैसे उन्हें हराया ही नहीं जा सकता। | page dholpur_2 |
@@ -174,17 +174,17 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Beat down the Sultan’s guard, then ride to him with Sanga himself and take him alive. | सुल्तान के रक्षकों को हराएँ, फिर ख़ुद साँगा को उनके पास ले जाएँ और उन्हें जीवित पकड़ें। | hint |
 | Capture Sultan Mahmud alive | सुल्तान महमूद को जीवित पकड़ें | goal |
 | Mahmud must not die | महमूद की जान न जाए | goal |
-| Sanga must live | साँगा जीवित रहें | goal |
-| They have only just arrived. Their horses are still wet. | वे अभी अभी पहुँचे हैं। उनके घोड़े अब भी पसीने से भीगे हैं। |  |
+| Sanga must live | साँगा को जीवित रखें | goal |
+| They have only just arrived. Their horses are still wet. | वे अभी-अभी पहुँचे हैं। उनके घोड़े अब भी पसीने से भीगे हैं। |  |
 | The general from Gujarat wants to wait. The Sultan does not. | गुजरात के सेनापति रुकना चाहते हैं। सुल्तान नहीं चाहते। |  |
-| There is Mahmud, in the very front of his line! | वह रहे महमूद, अपनी पंक्ति में सबसे आगे! |  |
+| There is Mahmud, in the very front of his line! | वे रहे महमूद, अपनी पंक्ति में सबसे आगे! |  |
 | His guard is down to ten riders. Hold back your lances. | उनके पास अब केवल दस सवार बचे हैं। अपने भाले रोक लें। |  |
 | He is wounded and still fighting. Nobody is to strike him down. | वे घायल हैं और अब भी लड़ रहे हैं। कोई उन्हें न मारे। |  |
 | Bring the Rana to him. A king should yield to a king. | राणा को उनके पास लाएँ। राजा को राजा के सामने ही हार माननी चाहिए। |  |
 | Mahmud is your prisoner, and he is alive. You have him carried to your own tent, and his wounds are dressed. | महमूद आपके क़ैदी हैं, और वे जीवित हैं। आप उन्हें अपने तंबू में ले जाने को कहते हैं, और उनके घावों पर पट्टी बाँधी जाती है। | won |
 | This was not the day you wanted. A dead king leaves a feud behind, and a dead Rana leaves Mewar without a head. | यह वह दिन नहीं था जो आप चाहते थे। राजा मरे तो बैर रह जाता है, और राणा मरे तो मेवाड़ बिना मुखिया के रह जाता है। | lost |
 | <b>What happened at Gagron:</b> Sanga won. Mahmud attacked at once with tired men, against the advice of the general from Gujarat. At the end he charged with only ten riders, and was taken covered with wounds. Sanga took him to his own tent, had him nursed, and brought him to Chittor. After some months, most say three or six, he sent him home with an escort. Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage. A history from Gujarat thinks that Sanga was so gentle because he feared the neighbouring sultans. Others praised him. He kept a large part of Malwa. | <b>गागरोन में क्या हुआ:</b> साँगा जीते। गुजरात के सेनापति की सलाह के ख़िलाफ़ महमूद ने थके सैनिकों के साथ तुरंत हमला कर दिया। आख़िर में उन्होंने केवल दस सवारों के साथ धावा बोला, और घावों से भरे हुए पकड़े गए। साँगा उन्हें अपने तंबू में ले गए, उनकी सेवा करवाई और उन्हें चित्तौड़ लाए। कुछ महीनों बाद, ज़्यादातर किताबें तीन या छह बताती हैं, उन्होंने रक्षकों के साथ उन्हें घर भेज दिया। महमूद ने अपना ताज और सोने की पेटी दी, और कहते हैं कि एक बेटा भी बंधक के रूप में। गुजरात का एक इतिहास मानता है कि साँगा इतने नरम इसलिए थे कि उन्हें पड़ोसी सुल्तानों का डर था। दूसरों ने उनकी प्रशंसा की। मालवा का बड़ा भाग उन्होंने अपने पास रखा। |  |
-| Gagron stands on a long, narrow rock, and two rivers run round it. On the plain in front of it the Sultan of Malwa had only just arrived. His men were hungry, their horses tired. Then he heard that the Rana was near. The general from Gujarat begged him to wait until the men had eaten. Mahmud would not hear of it. He was brave as a lion, writes a historian, and just as impatient. | गागरोन एक लंबी, पतली चट्टान पर खड़ा है, और दो नदियाँ उसके चारों ओर बहती हैं। उसके सामने के मैदान में मालवा के सुल्तान अभी अभी पहुँचे थे। उनके सैनिक भूखे थे, उनके घोड़े थके हुए। तभी उन्होंने सुना कि राणा पास ही हैं। गुजरात के सेनापति ने उनसे विनती की कि सैनिकों के खाना खाने तक रुक जाएँ। महमूद ने एक न सुनी। एक इतिहासकार लिखता है कि वे शेर जैसे वीर थे, और उतने ही उतावले भी। | page gagron_1 |
+| Gagron stands on a long, narrow rock, and two rivers run round it. On the plain in front of it the Sultan of Malwa had only just arrived. His men were hungry, their horses tired. Then he heard that the Rana was near. The general from Gujarat begged him to wait until the men had eaten. Mahmud would not hear of it. He was brave as a lion, writes a historian, and just as impatient. | गागरोन एक लंबी, पतली चट्टान पर खड़ा है, और दो नदियाँ उसके चारों ओर बहती हैं। उसके सामने के मैदान में मालवा के सुल्तान अभी-अभी पहुँचे थे। उनके सैनिक भूखे थे, उनके घोड़े थके हुए। तभी उन्होंने सुना कि राणा पास ही हैं। गुजरात के सेनापति ने उनसे विनती की कि सैनिकों के खाना खाने तक रुक जाएँ। महमूद ने एक न सुनी। एक इतिहासकार लिखता है कि वे शेर जैसे वीर थे, और उतने ही उतावले भी। | page gagron_1 |
 | At the end ten horsemen were left to the Sultan. He charged with them all the same. When the Rajputs reached him, he was sitting on the ground, covered with wounds, and only his good armour had kept him alive. Nobody struck again. The Rana had him carried to his own tent and his wounds dressed there. He came to sit with him, the man who knew better than any other what wounds are. | आख़िर में सुल्तान के पास दस घुड़सवार बचे थे। फिर भी उन्होंने उनके साथ धावा बोला। जब राजपूत उन तक पहुँचे, तो वे घावों से भरे ज़मीन पर बैठे थे, और केवल उनके अच्छे कवच ने उनकी जान बचाई थी। किसी ने फिर वार नहीं किया। राणा उन्हें अपने तंबू में ले गए और वहीं उनके घावों पर पट्टी करवाई। वे उनके पास आकर बैठे, वही आदमी जो सबसे अच्छी तरह जानता था कि घाव क्या होते हैं। | page gagron_2 |
 | Mewar tells a story about the months at Chittor. The Rana wanted to give his prisoner some flowers. Mahmud did not hold out his hand. One gives downwards to a servant, he said, or upwards to a lord, and I am neither. The Rana laughed and gave him half of Malwa with the flowers. Whether it happened so, nobody knows. But Mahmud did ride home, with a thousand Rajputs to guard him, and he was a king again. | चित्तौड़ के उन महीनों के बारे में मेवाड़ में एक कहानी कही जाती है। राणा अपने क़ैदी को कुछ फूल देना चाहते थे। महमूद ने हाथ नहीं बढ़ाया। उन्होंने कहा कि सेवक को ऊपर से दिया जाता है और स्वामी को नीचे से, और मैं दोनों में से कोई नहीं। राणा हँसे और फूलों के साथ उन्हें आधा मालवा दे दिया। ऐसा हुआ या नहीं, यह कोई नहीं जानता। पर महमूद सच में घर लौटे, एक हज़ार राजपूत उनकी रक्षा में थे, और वे फिर राजा थे। | page gagron_3 |
 
@@ -198,7 +198,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Watch the four roads for dust, and beat the riders before they reach the garrison. | चारों रास्तों पर धूल देखते रहें, और सवारों को क़िले की सेना तक पहुँचने से पहले हराएँ। | hint |
 | Do not let the riders reach the fort | सवारों को क़िले तक न पहुँचने दें | goal |
 | Beat the garrison when it comes out | क़िले की सेना बाहर आए तो उसे हराएँ | goal |
-| Sanga must live | साँगा जीवित रहें | goal |
+| Sanga must live | साँगा को जीवित रखें | goal |
 | The fort is surrounded. No message gets in or out. | क़िला घिर गया है। कोई संदेश न अंदर जा सकता है, न बाहर। |  |
 | Dust on the northern road! Riders, or only the wind? | उत्तर के रास्ते पर धूल! सवार हैं, या केवल हवा? |  |
 | The gate opens. The garrison is coming out, and much too far. | द्वार खुल रहा है। क़िले की सेना बाहर आ रही है, और बहुत आगे तक। |  |
@@ -222,7 +222,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Stay away from the front of the wagons, break one wing and take the guns from behind. | गाड़ियों के सामने से दूर रहें, एक बाज़ू तोड़ें और पीछे से तोपें छीन लें। | hint |
 | Break one of Babur’s wings | बाबर का एक बाज़ू तोड़ें | goal |
 | Take the guns, or make Babur leave the field | तोपें छीन लें, या बाबर को मैदान छोड़ने पर मजबूर करें | goal |
-| Sanga must live | साँगा जीवित रहें | goal |
+| Sanga must live | साँगा को जीवित रखें | goal |
 | Chains between the carts. No horse will get through there. | गाड़ियों के बीच ज़ंजीरें हैं। वहाँ से कोई घोड़ा नहीं निकल सकता। |  |
 | The first charge has shaken his right wing! | पहले धावे ने उनका दाहिना बाज़ू हिला दिया है! |  |
 | Riders on your flank. They want to get behind you. | आपके बाज़ू पर सवार हैं। वे आपके पीछे पहुँचना चाहते हैं। |  |
@@ -273,7 +273,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | You are <b>Durgavati</b>. Asaf Khan, one of Akbar’s governors, has come with ten thousand horsemen. At first you had only five hundred men. Your minister Adhar advised you to wait. You answered that it is better to die with honour than to live in shame. Now about five thousand have gathered. Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada. The way in is one narrow gorge. His cannon are still on the road. Today he has none. Use today. | आप <b>दुर्गावती</b> हैं। अकबर के एक सूबेदार, आसफ़ ख़ान, दस हज़ार घुड़सवार लेकर आए हैं। शुरू में आपके पास केवल पाँच सौ सैनिक थे। आपके मंत्री अधार ने रुकने की सलाह दी। आपने कहा कि शर्म से जीने से इज़्ज़त से मरना अच्छा है। अब लगभग पाँच हज़ार लोग जुट गए हैं। यहाँ नर्रई में चारों ओर ऊँची पहाड़ियाँ हैं, और दो नदियाँ, गौर और नर्मदा। अंदर आने का रास्ता एक तंग घाटी है। उनकी तोपें अभी रास्ते में हैं। आज उनके पास एक भी नहीं। आज का दिन हाथ से न जाने दें। | story |
 | Let the horsemen ride into the gorge, then fall on them from all sides before the cannon arrive. | घुड़सवारों को तंग घाटी में आने दें, फिर तोपें पहुँचने से पहले चारों ओर से उन पर टूट पड़ें। | hint |
 | Drive the enemy out of the valley | दुश्मन को घाटी से निकालें | goal |
-| Durgavati must live | दुर्गावती जीवित रहें | goal |
+| Durgavati must live | दुर्गावती को जीवित रखें | goal |
 | Finish before the cannon arrive | तोपें पहुँचने से पहले काम पूरा करें | goal |
 | They have taken the mouth of the gorge. Arjun Das has fallen there. | उन्होंने घाटी का मुहाना ले लिया है। अर्जुन दास वहीं काम आए। | message |
 | Wait. Let them come in. | रुकें। उन्हें अंदर आने दें। | message |
@@ -299,7 +299,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Choose between the night attack with few men and the morning battle against cannon. | चुनें: थोड़े लोगों के साथ रात का हमला, या सुबह तोपों के सामने युद्ध। | hint |
 | Decide: attack by night or fight by day | फ़ैसला करें: रात में हमला या दिन में युद्ध | goal |
 | Make Asaf Khan leave | आसफ़ ख़ान को लौटने पर मजबूर करें | goal |
-| Durgavati must live | दुर्गावती जीवित रहें | goal |
+| Durgavati must live | दुर्गावती को जीवित रखें | goal |
 | The council is silent. Everybody is looking at you. | सभा चुप है। सब आपकी ओर देख रहे हैं। | message |
 | The cannon stand at the pass. They were quicker than your officers. | तोपें दर्रे पर खड़ी हैं। वे आपके सरदारों से तेज़ निकलीं। | message |
 | The Rani is riding Sarman, the best of her elephants. | रानी सरमन पर हैं, जो उनका सबसे अच्छा हाथी है। | message |
@@ -331,16 +331,16 @@ The player is आप; kings, queens and leaders of both sides take the respectfu
 | The Breach | दीवार की दरार | title |
 | Ahmadnagar, December 1595 to February 1596 | अहमदनगर, दिसंबर 1595 से फ़रवरी 1596 | when |
 | Ahmadnagar has too many kings. Four parties each want a different one, and one of them has called in the Mughal army. Now it lies around the fort, under Prince Murad, and the caller is sorry. You are <b>Chand Bibi</b>. You were once regent of Bijapur, and now you hold this fort for a small boy, your brother’s grandson. The enemy is digging under your wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap. | अहमदनगर में राजा ज़रूरत से ज़्यादा हैं। चार दल हैं और हर दल का अपना राजा है। उनमें से एक ने मुग़ल सेना को बुला लिया। अब वह सेना शहज़ादा मुराद के साथ क़िले को घेरे पड़ी है, और बुलाने वाला पछता रहा है। आप <b>चाँद बीबी</b> हैं। कभी आप बीजापुर का राज सँभालती थीं, और अब आप एक छोटे बच्चे के लिए, अपने भाई के पोते के लिए, यह क़िला सँभाले हुए हैं। दुश्मन आपकी दीवार के नीचे सुरंगें खोदकर उनमें बारूद भर रहा है। सुरंगें ढूँढ़िए। और अगर दीवार गिर जाए, तो किसी को दरार में खड़ा होना होगा। | story |
-| Find the mines before they go off, then hold the gap while the masons build. | फटने से पहले सुरंगें ढूँढ़िए, फिर जब तक राजमिस्त्री दीवार बनाएँ, दरार को सँभालिए। | hint |
-| Find two of the mines | दो सुरंगें ढूँढ़िए | goal |
-| Close the gap before dawn | भोर से पहले दरार भर दीजिए | goal |
-| Chand Bibi must live | चाँद बीबी जीवित रहें | goal |
-| Put your ear to the ground. Somebody is digging there. | ज़मीन से कान लगाइए। वहाँ कोई खोद रहा है। | message |
-| The first mine is empty. Fill it with earth and stones! | पहली सुरंग ख़ाली हो गई। इसमें मिट्टी और पत्थर भर दीजिए! | message |
+| Find the mines before they go off, then hold the gap while the masons build. | फटने से पहले सुरंगें ढूँढें, फिर जब तक राजमिस्त्री दीवार बनाएँ, दरार को सँभाले रखें। | hint |
+| Find two of the mines | दो सुरंगें ढूँढें | goal |
+| Close the gap before dawn | भोर से पहले दरार भर दें | goal |
+| Chand Bibi must live | चाँद बीबी को जीवित रखें | goal |
+| Put your ear to the ground. Somebody is digging there. | ज़मीन से कान लगाएँ। वहाँ कोई खोद रहा है। | message |
+| The first mine is empty. Fill it with earth and stones! | पहली सुरंग ख़ाली हो गई। इसमें मिट्टी और पत्थर भर दें! | message |
 | The second one too! Now the third, quickly. | दूसरी भी! अब तीसरी, जल्दी। | message |
 | The wall is down! A gap as wide as a street! | दीवार गिर गई! गली जितनी चौड़ी दरार! | message |
 | Chand Bibi is standing in the gap. Those who had fled are coming back. | चाँद बीबी दरार में खड़ी हैं। जो भाग गए थे, वे लौट रहे हैं। | message |
-| Make room for the masons. They need stones and clay. | राजमिस्त्रियों के लिए जगह बनाइए। उन्हें पत्थर और गारा चाहिए। | message |
+| Make room for the masons. They need stones and clay. | राजमिस्त्रियों के लिए जगह बनाएँ। उन्हें पत्थर और गारा चाहिए। | message |
 | It is getting light. The wall is as high as a man! | उजाला हो रहा है। दीवार आदमी जितनी ऊँची हो गई है! | message |
 | The sun comes up, and there is a wall where the gap was. Out there they have stopped calling you Lady; now they say Queen. | सूरज निकलता है, और जहाँ दरार थी वहाँ दीवार खड़ी है। बाहर अब लोग आपको बीबी नहीं, सुल्ताना कहते हैं। | won |
 | The gap stayed open, and the fort is lost. Nobody can say that you were not standing in it. | दरार खुली रह गई और क़िला हाथ से निकल गया। पर कोई यह नहीं कह सकता कि आप उसमें खड़ी नहीं थीं। | lost |
@@ -357,15 +357,15 @@ The player is आप; kings, queens and leaders of both sides take the respectfu
 | Sonpet | सोनपेठ | title |
 | By the Godavari near Sonpet, February 1597 | सोनपेठ के पास गोदावरी के किनारे, फ़रवरी 1597 | when |
 | Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed. For once everybody has listened. You are <b>Suhail Khan</b>, general of Bijapur, and three kingdoms have put their armies under you. Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle will last longer than the light. When it is dark, do not let your men run off with plunder. Whoever still has an army at dawn will have won. | चाँद बीबी ने बीजापुर और गोलकोंडा को चिट्ठी लिखी है, क्योंकि मुग़लों ने सुलह से ज़्यादा ले लिया है। इस बार सबने उनकी बात सुनी। आप <b>सुहैल ख़ाँ</b> हैं, बीजापुर के सेनापति, और तीन राज्यों ने अपनी सेनाएँ आपको सौंपी हैं। सामने ख़ान-ए-ख़ानाँ रहीम खड़े हैं, कवि भी और ख़तरनाक योद्धा भी। लड़ाई दिन के उजाले से लंबी चलेगी। अँधेरा होने पर अपने सैनिकों को लूट का माल लेकर भागने मत दीजिए। भोर में जिसके पास सेना बचेगी, वही जीतेगा। | story |
-| Win the day, gather your scattered men by torchlight, and break Rahim’s centre in the morning. | दिन की लड़ाई जीतिए, मशालों के सहारे बिखरे सैनिकों को जुटाइए, और सुबह रहीम की बीच की पंक्ति तोड़ दीजिए। | hint |
-| Hold the field until sunset | सूरज डूबने तक मैदान में डटे रहिए | goal |
-| Gather your men in the dark | अँधेरे में अपने सैनिकों को इकट्ठा कीजिए | goal |
-| Break Rahim’s centre at sunrise | सूरज निकलते ही रहीम की बीच की पंक्ति तोड़िए | goal |
+| Win the day, gather your scattered men by torchlight, and break Rahim’s centre in the morning. | दिन की लड़ाई जीतें, मशालों के सहारे बिखरे सैनिकों को जुटाएँ, और सुबह रहीम की बीच की पंक्ति तोड़ दें। | hint |
+| Hold the field until sunset | सूरज डूबने तक मैदान में डटे रहें | goal |
+| Gather your men in the dark | अँधेरे में अपने सैनिकों को इकट्ठा करें | goal |
+| Break Rahim’s centre at sunrise | सूरज निकलते ही रहीम की बीच की पंक्ति तोड़ें | goal |
 | The guns have opened a gap in their line! | तोपों ने उनकी पंक्ति में दरार डाल दी! | message |
 | The sun is going down. Both sides think that they have won. | सूरज डूब रहा है। दोनों ओर के लोग सोचते हैं कि वे जीत गए। | message |
-| Your men are running after the baggage. Call them back! | आपके सैनिक सामान लूटने भाग रहे हैं। उन्हें वापस बुलाइए! | message |
+| Your men are running after the baggage. Call them back! | आपके सैनिक सामान लूटने भाग रहे हैं। उन्हें वापस बुलाएँ! | message |
 | Drums in the dark. Theirs or ours? | अँधेरे में नगाड़े। उनके हैं या हमारे? | message |
-| Put out the fires! They are aiming at the light. | आग बुझा दीजिए! वे रोशनी पर निशाना लगा रहे हैं। | message |
+| Put out the fires! They are aiming at the light. | आग बुझा दें! वे रोशनी पर निशाना लगा रहे हैं। | message |
 | Another troop has found its way to your torches. | एक और टुकड़ी आपकी मशालों तक पहुँच गई। | message |
 | The first light. There stands Rahim, and he has gathered men too. | पहला उजाला। वे रहे रहीम, और उन्होंने भी सैनिक जुटा लिए हैं। | message |
 | At sunrise you still had an army, and Rahim’s line has broken. The three kingdoms have learned what they can do together. | सूरज निकला तब भी आपके पास सेना थी, और रहीम की पंक्ति टूट गई। तीनों राज्यों ने जान लिया कि मिलकर वे क्या कर सकते हैं। | won |
@@ -394,12 +394,12 @@ The player is आप; Lachit, the king, Ram Singh and Aurangzeb take the respect
 | Night. The watch fires on the hill are burning low. | रात है। पहाड़ी पर पहरे की आग धीमी पड़ रही है। | message |
 | Bagh Hazarika is on the slope. Quietly now. | बाघ हज़ारिका ढलान पर हैं। अब बिलकुल चुपचाप। | message |
 | One gun is full of water. It will not speak tomorrow. | एक तोप पानी से भर गई। कल वह नहीं बोलेगी। | message |
-| Morning. Count the guns that stay silent. | सुबह हुई। गिनिए, कितनी तोपें चुप रहती हैं। | message |
+| Morning. Count the guns that stay silent. | सुबह हुई। गिनें, कितनी तोपें चुप रहती हैं। | message |
 | Ladders to the wall! | दीवार पर सीढ़ियाँ लगाओ! | message |
 | Sails downriver. The relief fleet is coming. | नदी में नीचे की ओर पाल दिखे। मदद का बेड़ा आ रहा है। | message |
 | The gate of Itakhuli is open. | ईटाखुली का फाटक खुल गया। | message |
 | Itakhuli is yours, and with it the river. The people of Guwahati can go home. | ईटाखुली आपकी है, और उसके साथ नदी भी। गुवाहाटी के लोग घर लौट सकते हैं। | won |
-| The guns of Itakhuli still rule the river. Bring more water next time, and come by night. | ईटाखुली की तोपें अब भी नदी पर राज करती हैं। अगली बार ज़्यादा पानी लाइए, और रात में आइए। | lost |
+| The guns of Itakhuli still rule the river. Bring more water next time, and come by night. | ईटाखुली की तोपें अब भी नदी पर राज करती हैं। अगली बार ज़्यादा पानी लाएँ, और रात में आएँ। | lost |
 | <b>What happened in November 1667:</b> the Ahoms took Itakhuli by night, after two months of fighting around Guwahati. Most of the garrison was killed. The Mughal governor, Firuz Khan, was chased to the Manas river and captured. An old chronicle says that spies had poured water into the mouths of the guns. It does not name them. That Bagh Hazarika, a Muslim of Assam, did it is told by tradition, and is argued about today. In December the emperor Aurangzeb heard the news. He gave the task of winning Guwahati back to Ram Singh of Amber, who was in disgrace: Shivaji had escaped from Agra while in his care. | <b>नवंबर 1667 में क्या हुआ:</b> गुवाहाटी के आसपास दो महीने की लड़ाई के बाद आहोमों ने रात में ईटाखुली जीत ली। क़िले के ज़्यादातर सैनिक मारे गए। मुग़ल शासक फ़िरोज़ ख़ाँ का मानस नदी तक पीछा किया गया और वे पकड़े गए। एक पुराना इतिहास कहता है कि जासूसों ने तोपों के मुँह में पानी डाल दिया था। वह उनके नाम नहीं बताता। यह काम असम के मुसलमान बाघ हज़ारिका ने किया, ऐसा परंपरा कहती है, और आज इस पर बहस होती है। दिसंबर में बादशाह औरंगज़ेब को ख़बर मिली। उन्होंने गुवाहाटी वापस जीतने का काम आमेर के राम सिंह को दिया। राम सिंह पर बादशाह नाराज़ थे: शिवाजी उनकी निगरानी में रहते हुए आगरा से निकल गए थे। | truth |
 
 #### Picture pages
@@ -458,7 +458,7 @@ The player is आप; Lachit, the king, Ram Singh and Aurangzeb take the respect
 | A rider in armour leads their first line. They call her Madanavati. | कवच पहने एक सवार उनकी पहली पंक्ति में सबसे आगे है। वे उसे मदनावती कहते हैं। | message |
 | Their first line is stuck at the trenches! | उनकी पहली पंक्ति खाइयों पर अटक गई! | message |
 | Dust on the plain. Ram Singh has let all his horsemen go. | मैदान पर धूल उठी है। राम सिंह ने अपने सारे घुड़सवार छोड़ दिए। | message |
-| There is no shame in the road back. | लौटने के रास्ते में कोई शर्म नहीं है। | message |
+| There is no shame in the road back. | लौट जाने में कोई शर्म नहीं है। | message |
 | The bank is in sight. Keep together! | बाँध दिख रहा है। साथ-साथ रहो! | message |
 | You lost less than the king risked. The army still stands, and so does the bank. | आपने उतना नहीं खोया जितना राजा ने दाँव पर लगाया था। सेना अब भी खड़ी है, और बाँध भी। | won |
 | Too few came home from the plain. Dig early next time, and turn back before the second charge. | मैदान से बहुत कम लोग घर लौटे। अगली बार जल्दी खोदें, और दूसरे धावे से पहले मुड़ जाएँ। | lost |
@@ -485,7 +485,7 @@ The player is आप; Lachit, the king, Ram Singh and Aurangzeb take the respect
 | Let no enemy land at Andharubali | किसी शत्रु को अंधारुबाली पर उतरने न दें | goal |
 | Keep Lachit alive | लाचित को जीवित रखें | goal |
 | Large sails at the bend. They fill the river. | मोड़ पर बड़े-बड़े पाल। उनसे नदी भर गई है। | message |
-| Lachit is watching from the gatehouse. | लाचित फाटक के घर से देख रहे हैं। | message |
+| Lachit is watching from the gatehouse. | लाचित फाटक के ऊपर से देख रहे हैं। | message |
 | Our boats are turning back! | हमारी नावें लौट रही हैं! | message |
 | Seven boats are ready at the steps. Is it time? | घाट पर सात नावें तैयार हैं। क्या समय आ गया? | message |
 | Lachit is on the water. Look, the others are turning round! | लाचित पानी पर हैं। देखो, बाक़ी नावें भी मुड़ रही हैं! | message |
@@ -515,19 +515,19 @@ The player is आप; Bajirao, his captains, King Shahu and the dead Raja Shiv S
 | Palkhed | पालखेड | title |
 | The Deccan, autumn of 1727 to February 1728 | दक्कन, 1727 की शरद ऋतु से फ़रवरी 1728 तक | when |
 | You are <b>Bajirao</b>, Peshwa of the Marathas, twenty-seven years old. The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there. You will not go to him. You will go to the places that he loves. Your men have no guns and no wagons, only horses, spears and a little grain in a bag. When he hears where you are, he will come running, and guns do not run. Near Palkhed lies dry, broken land. Bring him there. | आप <b>बाजीराव</b> हैं, मराठों के पेशवा, सत्ताईस साल के। निज़ाम अपनी बड़ी तोपों के साथ आपके ही नगर पुणे में बैठा है और वहाँ उसने एक दूसरा राजा खड़ा कर दिया है। आप उसके पास नहीं जाएँगे। आप उन जगहों पर जाएँगे जो उसे प्यारी हैं। आपके सैनिकों के पास न तोपें हैं, न गाड़ियाँ, बस घोड़े, भाले और थैली में थोड़ा अनाज। जब उसे पता चलेगा कि आप कहाँ हैं, वह दौड़ा आएगा, और तोपें दौड़ नहीं सकतीं। पालखेड के पास सूखी, कटी-फटी ज़मीन है। उसे वहीं ले आइए। | story |
-| Lead the Nizam from place to place until his guns are left behind, then shut him in at Palkhed. | निज़ाम को जगह-जगह घुमाएँ, जब तक उसकी तोपें पीछे न छूट जाएँ, फिर उसे पालखेड में घेर लें। | hint |
+| Lead the Nizam from place to place until his guns are left behind, then shut him in at Palkhed. | निज़ाम को जगह-जगह घुमाएँ, जब तक उनकी तोपें पीछे न छूट जाएँ, फिर उन्हें पालखेड में घेर लें। | hint |
 | Draw the Nizam away from Pune | निज़ाम को पुणे से दूर खींच लाएँ | goal |
-| Keep his army without water at Palkhed for three minutes | पालखेड में उसकी सेना को तीन मिनट तक पानी न मिलने दें | goal |
+| Keep his army without water at Palkhed for three minutes | पालखेड में उनकी सेना को तीन मिनट तक पानी न मिलने दें | goal |
 | Keep Bajirao alive | बाजीराव को जीवित रखें | goal |
-| The Nizam hears that you are near Burhanpur. He is leaving Pune! | निज़ाम को ख़बर मिली है कि आप बुरहानपुर के पास हैं। वह पुणे छोड़ रहा है! | message |
-| Do not stop for his guns. Ride on. | उसकी तोपों के लिए मत रुकिए। आगे बढ़िए। | message |
-| Malhar Rao Holkar is watching his road. | मल्हारराव होळकर उसके रास्ते पर नज़र रखे हुए हैं। | message |
-| He is in a hurry. Some of his guns have stayed behind. | वह जल्दी में है। उसकी कुछ तोपें पीछे रह गई हैं। | message |
-| He is across the Godavari, and his cannon are not. | वह गोदावरी के इस पार है, और उसकी तोपें उस पार। | message |
-| Ranoji Shinde holds the stream. Close the ring! | राणोजी शिंदे ने नाला रोक रखा है। घेरा कस दीजिए! | message |
-| No water in his camp. Hold the ring and wait. | उसके डेरे में पानी नहीं है। घेरा बनाए रखिए और इंतज़ार कीजिए। | message |
-| The Nizam asks for terms, and there was hardly a battle. Give his men water. | निज़ाम सुलह की शर्तें पूछ रहा है, और लड़ाई लगभग हुई ही नहीं। उसके सैनिकों को पानी दीजिए। | won |
-| The Nizam’s guns found you, or he found water. Ride further next time, and turn later. | निज़ाम की तोपों ने आपको ढूँढ लिया, या उसे पानी मिल गया। अगली बार और दूर तक जाइए, और देर से मुड़िए। | lost |
+| The Nizam hears that you are near Burhanpur. He is leaving Pune! | निज़ाम को ख़बर मिली है कि आप बुरहानपुर के पास हैं। वे पुणे छोड़ रहे हैं! | message |
+| Do not stop for his guns. Ride on. | उनकी तोपों के लिए न रुकें। आगे बढ़ें। | message |
+| Malhar Rao Holkar is watching his road. | मल्हारराव होळकर उनके रास्ते पर नज़र रखे हुए हैं। | message |
+| He is in a hurry. Some of his guns have stayed behind. | वे जल्दी में हैं। उनकी कुछ तोपें पीछे रह गई हैं। | message |
+| He is across the Godavari, and his cannon are not. | वे गोदावरी के इस पार हैं, और उनकी तोपें उस पार। | message |
+| Ranoji Shinde holds the stream. Close the ring! | राणोजी शिंदे ने नाला रोक रखा है। घेरा कस दें! | message |
+| No water in his camp. Hold the ring and wait. | उनके डेरे में पानी नहीं है। घेरा बनाए रखें और इंतज़ार करें। | message |
+| The Nizam asks for terms, and there was hardly a battle. Give his men water. | निज़ाम सुलह की शर्तें पूछ रहे हैं, और लड़ाई लगभग हुई ही नहीं। उनके सैनिकों को पानी दें। | won |
+| The Nizam’s guns found you, or he found water. Ride further next time, and turn later. | निज़ाम की तोपों ने आपको ढूँढ लिया, या उन्हें पानी मिल गया। अगली बार और दूर तक जाएँ, और देर से मुड़ें। | lost |
 | <b>What happened in 1728:</b> Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur. The Nizam, thirty years older and a famous general, hurried after him without his heavy guns. On 25 February he was surrounded near Palkhed, without water or food. There was little fighting. On 6 March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan’s taxes. Two centuries later Field Marshal Montgomery called the campaign a masterpiece. The villages paid for it. Bajirao’s riders lived by plunder, and the Nizam’s army laid waste the country around Pune. | <b>1728 में क्या हुआ:</b> बाजीराव बेरार, ख़ानदेश और गुजरात से होकर गुज़रे और धनी नगर बुरहानपुर पर ख़तरा खड़ा कर दिया। निज़ाम उनसे तीस साल बड़ा और नामी सेनापति था। वह अपनी भारी तोपें छोड़कर उनके पीछे भागा। 25 फ़रवरी को वह पालखेड के पास घिर गया, न पानी था, न खाना। लड़ाई बहुत कम हुई। 6 मार्च को उसने संधि की, दूसरे राजा का साथ छोड़ा और दक्कन के करों में मराठों का हिस्सा मान लिया। दो सौ साल बाद फ़ील्ड मार्शल मॉन्टगोमरी ने इस अभियान को बेजोड़ कहा। क़ीमत गाँवों ने चुकाई। बाजीराव के सवार लूट पर जीते थे, और निज़ाम की सेना ने पुणे के आसपास का इलाक़ा उजाड़ दिया। | truth |
 
 #### Picture pages
@@ -553,12 +553,12 @@ The player is आप; Bajirao, his captains, King Shahu and the dead Raja Shiv S
 | Delhi. Nobody expected you here. | दिल्ली। यहाँ आपकी उम्मीद किसी को नहीं थी। | message |
 | No fire and no man through the gate. That is an order. | न आग लगे, न कोई द्वार के अंदर जाए। यह हुक्म है। | message |
 | The gate is opening. Young riders in scarlet and gold. | द्वार खुल रहा है। लाल और सुनहरे साज में जवान सवार। | message |
-| Fall back a little. Let them come away from their guns. | थोड़ा पीछे हटिए। उन्हें अपनी तोपों से दूर आने दीजिए। | message |
-| Now turn! Holkar and Shinde, charge! | अब मुड़िए! होळकर और शिंदे, धावा बोलिए! | message |
+| Fall back a little. Let them come away from their guns. | थोड़ा पीछे हटें। उन्हें अपनी तोपों से दूर आने दें। | message |
+| Now turn! Holkar and Shinde, charge! | अब मुड़ें! होळकर और शिंदे, धावा बोलें! | message |
 | The feast at Mathura is over. The armies are coming. | मथुरा की दावत ख़त्म हो गई। सेनाएँ आ रही हैं। | message |
-| The road to the south is still open. Ride! | दक्षिण का रास्ता अभी खुला है। निकल चलिए! | message |
+| The road to the south is still open. Ride! | दक्षिण का रास्ता अभी खुला है। निकल चलें! | message |
 | The court has seen you, and the city stands unhurt. Nobody will say again that Bajirao ran away. | दरबार ने आपको देख लिया, और नगर को आँच नहीं आई। अब कोई नहीं कहेगा कि बाजीराव भाग गए। | won |
-| The great prize has cost you too much. Stay outside the gate, and leave sooner. | बड़े इनाम की क़ीमत बहुत भारी पड़ी। द्वार के बाहर रहिए, और जल्दी निकलिए। | lost |
+| The great prize has cost you too much. Stay outside the gate, and leave sooner. | बड़े इनाम की क़ीमत बहुत भारी पड़ी। द्वार के बाहर रहें, और जल्दी निकलें। | lost |
 | <b>What happened in 1737:</b> Bajirao covered a ten days’ road in two and camped outside Delhi. First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too. Next Mir Hasan Khan came out with some thousands of riders and was beaten near Rikabganj. Bajirao wrote that he had thought of burning the suburbs, but gave up the idea. He did not enter the city. He slipped away after a clash at Badshahpur. But all had seen how weak the empire was. Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people. | <b>1737 में क्या हुआ:</b> बाजीराव ने दस दिन का रास्ता दो दिन में तय किया और दिल्ली के बाहर डेरा डाला। पहले उनके सैनिकों ने नगर के बाहर एक मेले की भीड़ को लूटा; एक मुग़ल इतिहास के अनुसार उन्होंने लोगों को मारा भी। फिर मीर हसन ख़ान कुछ हज़ार सवार लेकर निकला और रिकाबगंज के पास हार गया। बाजीराव ने लिखा कि उन्होंने बाहरी बस्तियाँ जलाने की सोची थी, पर यह विचार छोड़ दिया। वे नगर के अंदर नहीं गए। बादशाहपुर में एक झड़प के बाद वे निकल गए। पर सबने देख लिया था कि साम्राज्य कितना कमज़ोर है। दो साल बाद फ़ारस के नादिर शाह ने दिल्ली ले ली, और उसके सैनिकों ने वहाँ के कई हज़ार लोगों को मार डाला। | truth |
 
 #### Picture pages
@@ -579,19 +579,19 @@ The player is आप; kings, queens and leaders of both sides take the respectfu
 | The Ring Around the Ring | घेरे के बाहर घेरा | title |
 | Jaitpur in Bundelkhand, March to May 1729 | बुंदेलखंड का जैतपुर, मार्च से मई 1729 | when |
 | An old man has written to you. As a youth Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free. Now he is almost eighty, and the emperor’s general Muhammad Khan Bangash has shut him in at Jaitpur. He is, he writes, like the elephant that the crocodile caught by the leg. Come, Bajirao, and save my honour. It is far, and nobody expects you on the eastern road. Close a ring around Bangash. He has a brave son who will come to help him. | एक बूढ़े राजा ने आपको चिट्ठी लिखी है। जवानी में छत्रसाल तीस साथियों को लेकर बादशाह के ख़िलाफ़ उठे थे, और उन्होंने बुंदेलखंड को आज़ाद किया था। अब वे लगभग अस्सी साल के हैं, और बादशाह के सेनापति मुहम्मद ख़ाँ बंगश ने उन्हें जैतपुर में घेर लिया है। वे लिखते हैं कि उनकी दशा उस हाथी जैसी है जिसका पैर मगर ने पकड़ लिया था। आइए, बाजीराव, और मेरी लाज बचाइए। रास्ता लंबा है, और पूरब के रास्ते से कोई आपकी राह नहीं देखता। बंगश के चारों ओर घेरा डालिए। उनका एक बहादुर बेटा है, जो उनकी मदद को आएगा। | story |
-| Shut Bangash in from outside, free Chhatrasal, and be ready when the son comes with fresh troops. | बंगश को बाहर से घेर लीजिए, छत्रसाल को छुड़ाइए, और जब बेटा नई सेना लेकर आए तो तैयार रहिए। | hint |
-| Free Chhatrasal | छत्रसाल को छुड़ाइए | goal |
-| Stop the army of Qaim Khan before it reaches his father | क़ायम ख़ाँ की सेना को उसके पिता तक पहुँचने से पहले रोकिए | goal |
-| Keep Bajirao alive | बाजीराव को जीवित रखिए | goal |
+| Shut Bangash in from outside, free Chhatrasal, and be ready when the son comes with fresh troops. | बंगश को बाहर से घेर लें, छत्रसाल को छुड़ाएँ, और जब बेटा नई सेना लेकर आए तो तैयार रहें। | hint |
+| Free Chhatrasal | छत्रसाल को छुड़ाएँ | goal |
+| Stop the army of Qaim Khan before it reaches his father | क़ायम ख़ाँ की सेना को उनके पिता तक पहुँचने से पहले रोकें | goal |
+| Keep Bajirao alive | बाजीराव को जीवित रखें | goal |
 | No road, no baggage. Bangash is looking the other way. | न सड़क, न सामान। बंगश दूसरी ओर देख रहे हैं। | message |
 | A sign from Chhatrasal: he is still holding out. | छत्रसाल का इशारा आया है: वे अब भी डटे हुए हैं। | message |
 | The ring is closing. No carts may pass. | घेरा कस रहा है। कोई गाड़ी न निकलने पाए। | message |
-| Riders in the north! Qaim Khan is coming to help his father. | उत्तर में सवार! क़ायम ख़ाँ अपने पिता की मदद को आ रहे हैं। | message |
-| Part of the ring must turn round. Choose who stays. | घेरे के कुछ सैनिकों को मुड़ना होगा। चुनिए कि कौन यहीं रहेगा। | message |
+| Riders in the north! Qaim Khan is coming to help his father. | उत्तर से सवार आ रहे हैं! क़ायम ख़ाँ अपने पिता की मदद के लिए आ रहे हैं। | message |
+| Part of the ring must turn round. Choose who stays. | घेरे के कुछ सैनिकों को मुड़ना होगा। चुनें कि कौन यहीं रहेगा। | message |
 | Qaim Khan is going back. | क़ायम ख़ाँ लौट रहे हैं। | message |
 | Chhatrasal is free. He is asking for you. | छत्रसाल आज़ाद हैं। वे आपको बुला रहे हैं। | message |
 | Chhatrasal is free, and Bundelkhand with him. Bangash may go home if he keeps the peace. | छत्रसाल आज़ाद हैं, और उनके साथ बुंदेलखंड भी। बंगश शांति बनाए रखें तो घर जा सकते हैं। | won |
-| The help came too late for Chhatrasal. Close the ring faster, and keep riders ready for the son. | छत्रसाल तक मदद बहुत देर से पहुँची। घेरा जल्दी कसिए, और बेटे के लिए सवार तैयार रखिए। | lost |
+| The help came too late for Chhatrasal. Close the ring faster, and keep riders ready for the son. | छत्रसाल तक मदद बहुत देर से पहुँची। घेरा जल्दी कसें, और बेटे के लिए सवार तैयार रखें। | lost |
 | <b>What happened in 1729:</b> Chhatrasal had already lost Jaitpur, but he got away and met Bajirao in March. In the game you must still free him. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May Bajirao went home before the rains. Chhatrasal kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. Chhatrasal gave Bajirao about a third of his lands. And he gave him Mastani, by most accounts his daughter by a Muslim mother. Bajirao’s family never accepted her. | <b>1729 में क्या हुआ था:</b> छत्रसाल जैतपुर पहले ही खो चुके थे, पर वे निकल आए और मार्च में बाजीराव से मिले। खेल में आपको उन्हें अभी छुड़ाना है। दोनों ने मिलकर बंगश को घेर लिया। बंगश के बेटे क़ायम ख़ाँ नई सेना लेकर आए और हार गए। फिर बंगश महीनों तक जैतपुर में डटे रहे, जबकि उनके सैनिक भूखे थे। मई में बाजीराव बरसात से पहले घर लौट गए। छत्रसाल ने घेरा जारी रखा और अगस्त में बंगश को जाने दिया। बंगश ने वचन दिया कि वे बुंदेलखंड पर फिर कभी हमला नहीं करेंगे, और वचन निभाया। छत्रसाल ने बाजीराव को अपने राज्य का लगभग एक तिहाई हिस्सा दिया। और उन्होंने मस्तानी को भी उनके साथ भेजा, जो ज़्यादातर लोगों के अनुसार एक मुसलमान माँ से उनकी बेटी थीं। बाजीराव के परिवार ने उन्हें कभी नहीं अपनाया। | truth |
 | After the fall of Jaitpur the old man seemed to have given up. For three months Chhatrasal and his sons lived quietly in Bangash’s camp. Then came Holi, and he asked whether he might keep the feast with his own people, a few miles to the south. Bangash was a soldier who believed in given words. He said yes. He had sent half his men home on leave, too. In March he learned who had been invited to the feast. | जैतपुर हाथ से जाने के बाद लगा कि बूढ़े राजा ने हार मान ली है। तीन महीने छत्रसाल और उनके बेटे बंगश के पड़ाव में चुपचाप रहे। फिर होली आई, और उन्होंने पूछा कि क्या वे कुछ मील दक्षिण में अपने लोगों के साथ त्योहार मना सकते हैं। बंगश ऐसे सैनिक थे जो दिए हुए वचन पर भरोसा करते थे। उन्होंने हाँ कह दी। अपने आधे सैनिकों को भी वे छुट्टी पर घर भेज चुके थे। मार्च में उन्हें पता चला कि त्योहार में किसे बुलाया गया था। | jaitpur_1 |
 | People told Bangash that the Marathas were coming. He laughed. They were twenty-two miles away before he believed it. Bajirao had come by Garha, through forests where nobody looks for an army, and at Mahoba Chhatrasal came to meet him. The one was not yet thirty, the other almost eighty. We do not know what they said. Later the old man gave him a third of his land, like a son. | लोगों ने बंगश से कहा कि मराठे आ रहे हैं। वे हँस दिए। जब तक उन्हें विश्वास हुआ, मराठे केवल बाईस मील दूर थे। बाजीराव गढ़ा होकर ऐसे जंगलों से आए थे जहाँ कोई सेना की राह नहीं देखता, और महोबा में छत्रसाल उनसे मिलने आए। एक अभी तीस के भी नहीं थे, दूसरे लगभग अस्सी के थे। उन्होंने क्या बातें कीं, हम नहीं जानते। बाद में बूढ़े राजा ने उन्हें बेटे की तरह अपने राज्य का एक तिहाई हिस्सा दिया। | jaitpur_2 |
@@ -605,19 +605,19 @@ The player is आप; kings, queens and leaders of both sides take the respectfu
 | Bhopal | भोपाल | title |
 | Bhopal, December 1737 to January 1738 | भोपाल, दिसंबर 1737 से जनवरी 1738 | when |
 | The emperor has called for the old Nizam, the man you caught at Palkhed. He is back with thirty thousand men and the best guns in India. This time he will not leave them behind. So let him keep them. You are Bajirao, and you can wait. He has gone into Bhopal, with the lake at his back, and feels safe there. Your brother Chimaji stands on the Tapti and lets no help come from the south. Now keep every sack of grain out of that town. | बादशाह ने बूढ़े निज़ाम को बुलाया है, उन्हीं को जिन्हें आपने पालखेड में घेरा था। वे तीस हज़ार सैनिकों और भारत की सबसे अच्छी तोपों के साथ लौटे हैं। इस बार वे तोपें पीछे नहीं छोड़ेंगे। तो उन्हें अपने पास रखने दीजिए। आप बाजीराव हैं, और आपको इंतज़ार करना आता है। निज़ाम भोपाल में घुस गए हैं, उनकी पीठ पर झील है, और वे वहाँ ख़ुद को सुरक्षित समझते हैं। आपके भाई चिमाजी ताप्ती पर खड़े हैं और दक्षिण से कोई मदद नहीं आने देते। अब अन्न की एक भी बोरी उस नगर में न जाने दीजिए। | story |
-| Stay out of reach of the guns, and take away the grass, the grain and the road. | तोपों की मार से दूर रहिए, और घास, अन्न और रास्ता छीन लीजिए। | hint |
-| Let no supplies reach Bhopal | भोपाल तक कोई रसद न पहुँचने दीजिए | goal |
-| Stop the Nizam’s slow march with his guns | तोपों के साथ धीरे-धीरे बढ़ते निज़ाम को रोकिए | goal |
-| Keep Bajirao alive | बाजीराव को जीवित रखिए | goal |
-| He is in Bhopal. Close the roads. | वे भोपाल में हैं। रास्ते बंद कर दीजिए। | message |
+| Stay out of reach of the guns, and take away the grass, the grain and the road. | तोपों की मार से दूर रहें, और घास, अन्न और रास्ता छीन लें। | hint |
+| Let no supplies reach Bhopal | भोपाल तक कोई रसद न पहुँचने दें | goal |
+| Stop the Nizam’s slow march with his guns | तोपों के साथ धीरे-धीरे बढ़ते निज़ाम को रोकें | goal |
+| Keep Bajirao alive | बाजीराव को जीवित रखें | goal |
+| He is in Bhopal. Close the roads. | वे भोपाल में हैं। रास्ते बंद कर दें। | message |
 | Not so near! His guns reach further than your spears. | इतने पास नहीं! उनकी तोपें आपके भालों से दूर तक पहुँचती हैं। | message |
-| Grain carts from the north. Stop them. | उत्तर से अन्न की गाड़ियाँ आ रही हैं। उन्हें रोकिए। | message |
+| Grain carts from the north. Stop them. | उत्तर से अन्न की गाड़ियाँ आ रही हैं। उन्हें रोकें। | message |
 | No grass left. His elephants and horses are hungry. | घास ख़त्म हो गई। उनके हाथी और घोड़े भूखे हैं। | message |
 | He is coming out, slowly, with guns on every side. | वे धीरे-धीरे बाहर आ रहे हैं, चारों ओर तोपें लिए। | message |
-| Do not charge the guns. Stay near and follow him. | तोपों पर धावा मत बोलिए। पास रहिए और उनके पीछे चलिए। | message |
+| Do not charge the guns. Stay near and follow him. | तोपों पर धावा न बोलें। पास रहें और उनके पीछे चलें। | message |
 | He is turning back to the town. It will not be long. | वे नगर को लौट रहे हैं। अब ज़्यादा देर नहीं लगेगी। | message |
 | The Nizam asks for terms. You have beaten the best guns in India by leaving them alone. | निज़ाम सुलह की शर्तें पूछ रहे हैं। आपने भारत की सबसे अच्छी तोपों को छेड़े बिना ही हरा दिया। | won |
-| The guns broke through. Do not ride at them; ride at what feeds them. | तोपें घेरा तोड़कर निकल गईं। उन पर धावा मत बोलिए; उस पर बोलिए जिससे उनका पेट भरता है। | lost |
+| The guns broke through. Do not ride at them; ride at what feeds them. | तोपें घेरा तोड़कर निकल गईं। उन पर धावा न बोलें; उस पर बोलें जिससे उनका पेट भरता है। | lost |
 | <b>What happened at Bhopal:</b> hunger decided it. There was a sharp fight on 24 December 1737, and the Nizam’s guns did great harm. But no grain and no help came through. He tried to march away under the cover of his cannon, some three miles a day, and still could not get free. In January 1738, at Doraha, he promised Bajirao Malwa and five million rupees. Rajputs and Bundelas had fought in his ranks. One account says that the Marathas spoiled the water; the letters that we read do not. Bajirao died on 28 April 1740 by the Narmada, of a sudden fever, aged thirty-nine. He left heavy debts. | <b>भोपाल में क्या हुआ था:</b> फ़ैसला भूख ने किया। 24 दिसंबर 1737 को तीखी लड़ाई हुई, और निज़ाम की तोपों ने बहुत नुक़सान किया। पर न अन्न पहुँचा, न मदद। उन्होंने अपनी तोपों की आड़ में निकलने की कोशिश की, दिन में लगभग तीन मील, और फिर भी छूट न सके। जनवरी 1738 में दोराहा में उन्होंने बाजीराव को मालवा और पचास लाख रुपए देने का वचन दिया। उनकी ओर से राजपूत और बुंदेले भी लड़े थे। एक वर्णन कहता है कि मराठों ने पानी बिगाड़ दिया था; जो चिट्ठियाँ हमने पढ़ीं, उनमें ऐसा नहीं है। 28 अप्रैल 1740 को नर्मदा के किनारे अचानक आए बुख़ार से बाजीराव का निधन हो गया। वे उनतालीस साल के थे और अपने पीछे भारी क़र्ज़ छोड़ गए। | truth |
 | Bajirao could not understand it. He is an old and experienced man, he wrote to his brother about the Nizam. How could he get himself into this? The Nizam had the lake behind him, a stream in front of him and a wall around him, and he thought that this was good. It was good against an attack. But nobody attacked. The Marathas only stood on the roads and waited for the bread in the town to be eaten. | बाजीराव को समझ नहीं आ रहा था। वे बूढ़े और अनुभवी आदमी हैं, उन्होंने निज़ाम के बारे में अपने भाई को लिखा। वे इस मुश्किल में कैसे फँस गए? निज़ाम के पीछे झील थी, आगे नाला, चारों ओर दीवार, और उन्हें लगा कि यह अच्छा है। हमले के लिए यह अच्छा भी था। पर किसी ने हमला नहीं किया। मराठे बस रास्तों पर खड़े रहे और नगर का अन्न ख़त्म होने की राह देखते रहे। | bhopal_1 |
 | On 24 December the Nizam’s men came out, on ground that they had chosen themselves. The guns fired, and many horsemen of Bajirao fell. In front, for the Nizam, fought mostly Rajputs, and also Bundelas, from the land that Bajirao had once helped. He himself stood two rocket flights away and waited for a gap. There was none. In the evening he counted his dead. After that day he left most of the work to hunger. | 24 दिसंबर को निज़ाम के सैनिक उस मैदान में निकले जो उन्होंने ख़ुद चुना था। तोपें चलीं, और बाजीराव के बहुत से सवार गिरे। निज़ाम की ओर से आगे ज़्यादातर राजपूत लड़ रहे थे, और उस देश के बुंदेले भी जिसकी बाजीराव ने कभी मदद की थी। वे ख़ुद दो बाण की दूरी पर खड़े मौक़े की राह देखते रहे। मौक़ा नहीं मिला। शाम को उन्होंने अपने मरे हुए सैनिक गिने। उस दिन के बाद उन्होंने ज़्यादातर काम भूख पर छोड़ दिया। | bhopal_2 |
@@ -695,8 +695,8 @@ Not sure: Dutch and Malayalam names in Devanagari (राइटल, डाइव
 | The walls of Kollam are strong. Achyuta Variyar is on them. | कोल्लम की दीवारें मज़बूत हैं। अच्युत वारियर उन पर खड़े हैं। | message |
 | It is no use today. Back, and save the men. | आज कुछ नहीं होगा। पीछे हटें और सैनिकों को बचाएँ। | message |
 | De Lannoy asks for two minutes with every group. | डी लैनॉय हर टोली के लिए दो मिनट माँगते हैं। | message |
-| Load! Wait for the word. Fire! | भरो! आवाज़ का इंतज़ार करो। दाग़ो! | message |
-| The first group is ready. Hear how it fires as one. | पहली टोली तैयार है। सुनिए, सब एक साथ कैसे दाग़ते हैं। | message |
+| Load! Wait for the word. Fire! | भरो! हुक्म का इंतज़ार करो। दाग़ो! | message |
+| The first group is ready. Hear how it fires as one. | पहली टोली तैयार है। सुनें, सब एक साथ कैसे दाग़ते हैं। | message |
 | Kayamkulam’s army is coming into the open. | कायमकुलम की सेना खुले मैदान में आ रही है। | message |
 | Their line is giving way. Offer them terms. | उनकी पंक्ति टूट रही है। उनके सामने समझौते की बात रखें। | message |
 | Kayamkulam has yielded. Treat its people well, for they are yours now. | कायमकुलम ने हार मान ली है। उसके लोगों के साथ अच्छा बर्ताव करें, क्योंकि अब वे आपके हैं। | won |
