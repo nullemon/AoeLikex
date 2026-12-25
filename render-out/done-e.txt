@@ -148,3 +148,4 @@ for w in bazbahadur khanofkara mansingh mujahidbeg jagannath; do python3 tools/b
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:5
 TILE=3x2:5 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal page
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 20-23
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:0
