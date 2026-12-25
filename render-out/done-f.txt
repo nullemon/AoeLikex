@@ -201,3 +201,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/trees && LOOK=2 python3 tools/blender/trees.py render-out/trees teak_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees mango_3
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees banyan_3
+mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees jackfruit_1
