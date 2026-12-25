@@ -30,7 +30,7 @@ export class TowerMen {
   watch(game, e, n) {
     let s = this.state.get(e);
     if (!s) this.state.set(e, (s = { next: 0, near: false, dir: [] }));
-    if (game.time >= s.next || game.time < s.next - 1) {
+    if (game.time >= s.next || game.time < s.next - 1 || s.dir.length < n) { // at once when a new age brings more men
       s.next = game.time + 0.2;
       const foes = game.foesOf(e, reachOf(e.type, game.players[e.owner].age) + e.size / 2 + 1.5, n); s.near = foes.length > 0;
       for (let k = 0; k < n; k++) {
