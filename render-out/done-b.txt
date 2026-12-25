@@ -365,3 +365,4 @@ python3 tools/blender/grow.py render-out/moss/wild tower_a2_fall
 python3 tools/blender/grow.py render-out/moss/grow market
 python3 tools/blender/grow.py render-out/moss/wild house3_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild house_a4_fall
+python3 tools/blender/grow.py render-out/moss/wild town_a4_fall
