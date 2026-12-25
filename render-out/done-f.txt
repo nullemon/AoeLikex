@@ -390,3 +390,4 @@ OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_stor
 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:4
+mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:6
