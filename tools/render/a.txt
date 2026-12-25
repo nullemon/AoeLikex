@@ -138,6 +138,9 @@ python3 tools/blender/pratap.py render-out/pratap/fin supplycart:1
 python3 tools/blender/bazaar.py render-out/bazaar/out market_a3
 python3 tools/blender/grow.py render-out/moss/grow wall_a3
 python3 tools/blender/grow.py render-out/moss/grow wall_a4
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:2 python3 tools/blender/city.py render-out/start city_ghats dusk -30,262,-56,.42,.58,24
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:2 python3 tools/blender/city.py render-out/start city_close day 40,300,-52,.30,.40,10
+CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:3 python3 tools/blender/city.py render-out/start city_close day 40,300,-52,.30,.40,10
 python3 tools/blender/grow.py render-out/moss/grow gate_x
 python3 tools/blender/grow.py render-out/moss/grow gate_y_a2
 python3 tools/blender/grow.py render-out/moss/grow tower_a3
