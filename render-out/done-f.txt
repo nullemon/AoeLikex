@@ -315,3 +315,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && AGAIN=2 python3 tools/blender/heroes.py render-out/heroes samrathemu:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:3
