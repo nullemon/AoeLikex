@@ -1,0 +1,5 @@
+exit 137  AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:72-95/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
+road 147 s
+/home/user/AoeLikex/tools/blender/pavilion.py:174: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]; J = [(j, tuple(j.rotation_euler), j.location.z, i * 2.4) for i, j in enumerate(BOATS)]; s.cycles.seed = 3
+Killed
