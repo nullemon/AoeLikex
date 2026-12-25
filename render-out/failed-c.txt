@@ -73,3 +73,8 @@ all built
 shadows 0.3 s
 03:58.029  render           | Saved: '/home/user/AoeLikex/render-out/introfilm32/village/0032.png.part.png'
 picture 32 9.3 + 188.9 s
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:96-107/192 python3 tools/blender/credits.py render-out/start2 steps
+scrub 7315
+houses 748
+town 822638 faces
+Killed
