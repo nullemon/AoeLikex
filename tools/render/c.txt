@@ -488,14 +488,11 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagarjuna:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagarjuna:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhoj:2
-mkdir -p render-out/busts10 && for w in duda bhoj murad; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out/forestking forestking:1
 mkdir -p render-out/forestking && python3 tools/blender/footheroes.py render-out/forestking forestking:7
 mkdir -p render-out/puriking && python3 tools/blender/footheroes.py render-out/puriking puriking:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:1
-mkdir -p render-out/busts10 && for w in farmuli makhan dilerkhan babur; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
-mkdir -p render-out/busts10 && for w in amarsingh bhamashah ramshah jhala; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:6
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:7
@@ -505,6 +502,12 @@ mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magad
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:7
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:5
 mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/khandait khandait:4
+mkdir -p render-out/busts10 && for w in duda bhoj murad; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_story_3
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_truth_5
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amber_truth_3
+mkdir -p render-out/busts10 && for w in farmuli makhan dilerkhan babur; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/busts10 && for w in amarsingh bhamashah ramshah jhala; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:72-83/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:96-107/192 python3 tools/blender/credits.py render-out/start2 steps
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-131/192 python3 tools/blender/credits.py render-out/start2 steps
