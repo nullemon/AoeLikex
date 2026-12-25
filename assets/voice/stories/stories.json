@@ -3259,6 +3259,112 @@
   ],
   "key": "34ff0a3ae1d6"
  },
+ "threekings_story": {
+  "s": 35.0,
+  "at": [
+   0.04,
+   2.73,
+   8.38,
+   18.12,
+   23.36,
+   26.41,
+   31.78
+  ],
+  "say": [
+   "You are Samudragupta.",
+   "Your father chose you before all others, and not everyone was glad.",
+   "Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati.",
+   "Each has an army about half as large as yours, or larger.",
+   "Together they are too many.",
+   "They come to Kaushambi by three roads, and not on the same day.",
+   "Meet the first before the second is there."
+  ],
+  "key": "cc89ea15037a"
+ },
+ "threekings_truth": {
+  "s": 49.21,
+  "at": [
+   0.04,
+   3.83,
+   10.75,
+   16.58,
+   19.38,
+   24.88,
+   28.62,
+   37.64,
+   42.67,
+   46.34
+  ],
+  "say": [
+   "What happened about three hundred and forty.",
+   "A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment.",
+   "It was written by Harishena, a man of his own court, so it praises him.",
+   "It does not say where they fought.",
+   "That it was Kaushambi, and that they came by three roads, is a guess.",
+   "The size of the armies is ours too.",
+   "The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician.",
+   "The pillar is Ashoka's, six centuries older than the poem.",
+   "Most think that it first stood in Kaushambi.",
+   "Today it stands at Prayagraj."
+  ],
+  "key": "94d0bc38c354"
+ },
+ "umberkhind_story": {
+  "s": 41.95,
+  "at": [
+   0.04,
+   9.55,
+   11.4,
+   14.38,
+   24.15,
+   27.16,
+   32.92,
+   35.29,
+   38.19
+  ],
+  "say": [
+   "Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it.",
+   "You have seen it.",
+   "Kartalab Khan leads it.",
+   "With him rides Rai Bagan, the Royal Tigress, a widow who commands her family's troops and who has warned him about these woods.",
+   "They are many times more than you.",
+   "But the gorge is narrow, the stream is dry, and there is only one pool.",
+   "You are Shivaji.",
+   "You need not kill this army.",
+   "You only have to make it understand where it is."
+  ],
+  "key": "beb5f313d038"
+ },
+ "umberkhind_truth": {
+  "s": 77.25,
+  "at": [
+   0.04,
+   3.25,
+   9.04,
+   18.27,
+   31.56,
+   37.48,
+   47.6,
+   53.79,
+   57.67,
+   67.69,
+   73.43
+  ],
+  "say": [
+   "What happened at Umberkhind.",
+   "Kartalab Khan was caught on the forest path between the hills and the coast.",
+   "On the advice of Rai Bagan, it is told, he asked for terms, and Shivaji let the army go and kept its goods.",
+   "Most accounts name two or the third of February sixteen sixty-one, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later.",
+   "The story rests above all on a poem written at Shivaji's own court.",
+   "The numbers differ widely: about twenty thousand against a thousand or fewer is what the winning side and later writers say.",
+   "The historian Jadunath Sarkar's great book does not mention the battle.",
+   "How many died, nobody knows.",
+   "Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her.",
+   "That she and Kartalab Khan spoke of a lion's forest is in the poem.",
+   "The barrier, the one pool and the drums are ours."
+  ],
+  "key": "478acb4c726e"
+ },
  "uncle_story": {
   "s": 39.49,
   "at": [
