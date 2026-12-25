@@ -1,0 +1,1143 @@
+{
+ "about": "One black ink drawing for every paragraph of every story. text: the words of the chapter, unchanged, in order. see: the one moment. who: the people, with source, or guessed. far: what stands faintly behind. like: an old picture to look at first; \"catalogue\" means that we read its entry at the museum or a page about it, \"from memory\" means: check before use. Never in a drawing: a god, a temple under attack, a dying hero, blood, a hurt ox, cow or free horse, people shown as monsters, or any writing. Where a person of faith is named (a saint, a priest) the person is not shown.",
+ "legends": [
+  {
+   "id": "pratap",
+   "legend": "Maharana Pratap",
+   "chapters": [
+    {
+     "id": "chittor",
+     "title": "Chittor",
+     "from": "js/missions/pratap.js",
+     "story": [
+      {
+       "picture": "chittor_story_1",
+       "text": "It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army.",
+       "see": "Akbar sits on his horse on a low rise and looks up; beside him two men with spades wait for his word.",
+       "who": [
+        "Akbar, 25 at Chittor and 33 in 1576: middle height, strong, moustache and no beard, long coat tied at the side, small flat turban (paintings of the Akbarnama).",
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "the long flat rock of Chittor with its wall",
+       "like": "Akbarnama, the mines go off at Chittor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:66-1896 and IS.2:67-1896 (catalogue)."
+      },
+      {
+       "picture": "chittor_story_2",
+       "text": "Your prince, Pratap, is not here. His father the Maharana has gone to the hills, so that Mewar will still have a king if the fort falls.",
+       "see": "Prince Pratap rides away behind his father's men on a hill path and turns in the saddle to look back.",
+       "who": [
+        "Pratap, 27, prince of Mewar: tall, long moustache, no beard, plain long cotton coat, small turban, sword (moustache and dress after the later pictures of him; age from his birth in 1540). Here: at the start of the ride, without armour",
+        "The Maharana, his father, about 45, seen only from behind (guessed)."
+       ],
+       "far": "the rock of Chittor, very small",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "chittor_story_3",
+       "text": "The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.",
+       "see": "Jaimal and Patta kneel at a hole in the wall and set a great stone together by the light of one torch.",
+       "who": [
+        "Jaimal, captain of Chittor, about 60: broad, grey moustache, padded coat with studs, sword (the coat after Akbar's chronicle; the rest guessed).",
+        "Patta, captain of Chittor, very young, perhaps under 20: slim, first moustache, coat of mail, round shield, sword (youth by tradition; look guessed)."
+       ],
+       "far": "men with baskets in a line",
+       "like": "Akbarnama, Akbar shoots at Jaimal at Chittor, painter unknown, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:68-1896 (catalogue). For the coat, the torchlight and the wall; we do not draw the death."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "chittor_truth_1",
+       "text": "<b>What happened at Chittor:</b> the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again.",
+       "see": "Three miners with a small lamp push a sack into a tunnel, and one holds up his hand to listen.",
+       "who": [
+        "Miners of Akbar's army: short cloths, bare arms, headcloths, picks (after the Akbarnama)."
+       ],
+       "far": "the foot of the wall above them",
+       "like": "Akbarnama, the mines go off at Chittor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:66-1896 and IS.2:67-1896 (catalogue)."
+      },
+      {
+       "picture": "chittor_truth_2",
+       "text": "On the evening of 22 February Jaimal was seeing to the repairs by torchlight when Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning.",
+       "see": "Jaimal stands on the broken wall by torchlight and points out to a mason where the next stone must go.",
+       "who": [
+        "Jaimal, captain of Chittor, about 60: broad, grey moustache, padded coat with studs, sword (the coat after Akbar's chronicle; the rest guessed).",
+        "A mason, about 40, short cloth, hammer (guessed)."
+       ],
+       "far": "a dark line of trenches with one tiny light",
+       "like": "Akbarnama, Akbar shoots at Jaimal at Chittor, painter unknown, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:68-1896 (catalogue). For the coat, the torchlight and the wall; we do not draw the death."
+      },
+      {
+       "picture": "chittor_truth_3",
+       "text": "The women of the fort chose death by fire. In that fight an elephant struck Patta down, and he was brought to Akbar still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers.",
+       "see": "An old farmer stands with his grandchild and his bundle on the plain and looks back at the silent rock.",
+       "who": [
+        "People of Mewar: men in short cotton cloths and turbans, women in wide skirts with a cloth over the hair (guessed after later pictures)."
+       ],
+       "far": "the rock of Chittor with thin smoke",
+       "like": "Akbarnama, the mines go off at Chittor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:66-1896 and IS.2:67-1896 (catalogue)."
+      },
+      {
+       "picture": "chittor_truth_4",
+       "text": "It was told later that Akbar set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two.",
+       "see": "At Agra a father lifts his son to look at two stone riders on elephants; an old man turns his head away.",
+       "who": [
+        "People of Agra about 1600: long coats, small turbans (paintings of the time)",
+        "Two statues of men on elephants, seen from behind, faces not shown, for nobody knows whom they showed."
+       ],
+       "far": "a high gate",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "chittor_truth_5",
+       "text": "Where Prince Pratap was during the siege, we could not find out. Four years later he became Maharana of a Mewar without Chittor.",
+       "see": "Pratap, now Maharana, stands alone on a hill and looks east.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures). Here: 32, plain coat and turban, one hand on the sword"
+       ],
+       "far": "the rock of Chittor, faint and far",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      }
+     ]
+    },
+    {
+     "id": "dewair",
+     "title": "Dewair",
+     "from": "js/missions/pratap.js",
+     "story": [
+      {
+       "picture": "dewair_story_1",
+       "text": "For four years you have been the hunted one. Now Akbar’s eyes are on Bengal and the Punjab, and his posts in Mewar are far from help.",
+       "see": "Maharana Pratap stands up from a camp fire and picks up his helmet; the men around him look up.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "Men of Mewar: cotton coats, some with mail, tight turbans, round shields, spears (dress after pictures of the time)."
+       ],
+       "far": "dark hills",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "dewair_story_2",
+       "text": "Bhamashah has opened his treasure, and there is an army again. At Dewair the road runs through a long valley, with post after post, and at each a beacon to call for aid.",
+       "see": "Bhamashah pours out coins on a cloth, and a smith already measures a boy for a coat of mail.",
+       "who": [
+        "Bhamashah, the minister, about 35: Jain, shaved chin and moustache, long white coat, neat turban, no weapon (guessed).",
+        "A smith, about 50, leather apron, and a boy of about 18."
+       ],
+       "far": "new spears in a row",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "dewair_story_3",
+       "text": "Your son Amar Singh rides beside you. Go quickly from one to the next. Let nobody light the fires.",
+       "see": "Maharana Pratap and Prince Amar Singh ride side by side at full speed towards a small post on a hill.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "Prince Amar Singh, 23 in 1582: slim, thin moustache, coat of mail, turban, spear (dress of the time; face guessed)."
+       ],
+       "far": "a beacon of dry wood, not yet lit",
+       "like": "\"Maharana of Mewar and Prince Khurram\", painter Nanha, about 1615 to 1618. Victoria and Albert Museum, London, IS.185-1984 (catalogue). It shows Amar Singh himself, as an older man."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "dewair_truth_1",
+       "text": "<b>What happened at Dewair:</b> we know little. By the accounts we have, all from Mewar’s side or later, Maharana Pratap’s men stormed the Mughal post at the pass of Dewair in the autumn of 1582, and many other posts were then given up. Some put it a year later.",
+       "see": "Men of Mewar pull a beacon apart with their hands while the guard of the post runs away downhill.",
+       "who": [
+        "Men of Mewar: cotton coats, some with mail, tight turbans, round shields, spears (dress after pictures of the time).",
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "a long valley with small towers",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "dewair_truth_2",
+       "text": "Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander. But the same deed is told of a battle at the same place in 1606, and one of the two stories has probably borrowed from the other.",
+       "see": "Prince Amar Singh rides with his spear held high; an officer on the other side lifts his shield, still far from him.",
+       "who": [
+        "Prince Amar Singh, 23 in 1582: slim, thin moustache, coat of mail, turban, spear (dress of the time; face guessed).",
+        "The Mughal officer at Dewair, about 45, mail and helmet (guessed)."
+       ],
+       "far": "riders in dust",
+       "like": "\"Maharana of Mewar and Prince Khurram\", painter Nanha, about 1615 to 1618. Victoria and Albert Museum, London, IS.185-1984 (catalogue). It shows Amar Singh himself, as an older man."
+      },
+      {
+       "picture": "dewair_truth_3",
+       "text": "Tradition also gives great numbers of dead and prisoners. They cannot be trusted. What is certain is the end: by the time he died in 1597, the Maharana had most of Mewar back, but neither Chittor nor Mandalgarh.",
+       "see": "Maharana Pratap, 56, grey, sits under a tree with his grandson on his knee and points at the hills that are his again.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures). Here: 56 years old, grey moustache, plain white coat",
+        "A grandson, about 5."
+       ],
+       "far": "green hills, and far off the rock of Chittor",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      }
+     ]
+    },
+    {
+     "id": "gogunda",
+     "title": "Gogunda",
+     "from": "js/missions/pratap.js",
+     "story": [
+      {
+       "picture": "gogunda_story_1",
+       "text": "The field is lost, and strangers sit in your house at Gogunda. They have put barricades across the streets, for fear that you will come by night. Let them wait.",
+       "see": "Maharana Pratap stands among trees above the town and holds back a young man who wants to run down.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "Men of Mewar: cotton coats, some with mail, tight turbans, round shields, spears (dress after pictures of the time)."
+       ],
+       "far": "Gogunda with barricades across its streets",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "gogunda_story_2",
+       "text": "There is little grain in the town, and every sack must come over the hills. You know each path, and the Bhils know each tree.",
+       "see": "A Bhil draws the paths of the hills with a stick in the dust while Maharana Pratap kneels beside him.",
+       "who": [
+        "Bhil archers, men of the hills: short cotton cloth, headcloth, bamboo bow, bare feet (guessed after how they dressed later).",
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures)."
+       ],
+       "far": "a line of carts on a road",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "gogunda_story_3",
+       "text": "Do not attack the town. Take the roads away from it, and the army will have to leave.",
+       "see": "Two Bhils sit on a rock over the road and turn a cart back with one lifted hand; the driver scratches his head.",
+       "who": [
+        "Bhil archers, men of the hills: short cotton cloth, headcloth, bamboo bow, bare feet (guessed after how they dressed later).",
+        "A cart driver, about 40, two quiet oxen, sacks of grain."
+       ],
+       "far": "the roofs of the town",
+       "like": "No old picture of this is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "gogunda_truth_1",
+       "text": "<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe.",
+       "see": "Soldiers of Man Singh turn over an empty sack behind a barricade of beds and carts, and one laughs without joy.",
+       "who": [
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "a street of low houses",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For guns, camp and soldiers of the army of Akbar."
+      },
+      {
+       "picture": "gogunda_truth_2",
+       "text": "So we are told by later writers, who quote Badayuni, a man of that army. It soon left, and Maharana Pratap returned; the usual date is July 1576, but it is poorly recorded.",
+       "see": "Maharana Pratap comes home on foot, leading his horse, and an old woman of the town touches the doorpost for him.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "People of Mewar: men in short cotton cloths and turbans, women in wide skirts with a cloth over the hair (guessed after later pictures)."
+       ],
+       "far": "open barricades",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "gogunda_truth_3",
+       "text": "In October Akbar set out for Mewar himself with a much larger army. Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and the Maharana went deeper into the hills. From now on he avoided big battles.",
+       "see": "Akbar rides at the head of his army into the hills, while on a ridge above Maharana Pratap turns his horse into the forest.",
+       "who": [
+        "Akbar, 25 at Chittor and 33 in 1576: middle height, strong, moustache and no beard, long coat tied at the side, small flat turban (paintings of the Akbarnama).",
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures)."
+       ],
+       "far": "a long column",
+       "like": "Akbarnama, Akbar hunting at Palam, painter Mukund, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:71-1896 (catalogue). For Akbar's dress and the dress of his men."
+      }
+     ]
+    },
+    {
+     "id": "haldighati",
+     "title": "Haldighati",
+     "from": "js/missions/pratap.js",
+     "story": [
+      {
+       "picture": "haldighati_story_1",
+       "text": "You are <b>Maharana Pratap</b> of Mewar. Four embassies have come from the emperor Akbar, and four times you have refused to stand before his throne.",
+       "see": "Maharana Pratap sits upright on a low seat and gives a letter back unopened; the envoy bows with stiff lips.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "An envoy of Akbar, about 50, fine long coat, flat turban (paintings of the Akbarnama)."
+       ],
+       "far": "pillars of a plain hall",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "haldighati_story_2",
+       "text": "Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you.",
+       "see": "Man Singh sits on his elephant and looks at the narrow pass, a hand over his eyes against the sun.",
+       "who": [
+        "Man Singh of Amber, 25: heavy built, moustache, Mughal long coat over mail, flat turban, sabre (paintings of the Akbarnama; face guessed for this age)."
+       ],
+       "far": "the mouth of the pass between two hills",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "haldighati_story_3",
+       "text": "Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers wait among the rocks.",
+       "see": "Hakim Khan Sur tightens his sword belt; beside him a Bhil archer on a rock lays an arrow to the string.",
+       "who": [
+        "Hakim Khan Sur, about 40, Afghan: short beard, helmet with a cloth wound round it, long coat over mail, sword (guessed).",
+        "Bhil archers, men of the hills: short cotton cloth, headcloth, bamboo bow, bare feet (guessed after how they dressed later)."
+       ],
+       "far": "the front line of riders",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "haldighati_story_4",
+       "text": "Man Singh has more men. You have the first charge.",
+       "see": "Maharana Pratap leans forward on his horse with his spear lowered, one breath before the charge.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures)."
+       ],
+       "far": "a long row of riders in dust",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "haldighati_truth_1",
+       "text": "<b>What happened on 18 June 1576:</b> the first charge shook the Mughal army badly, but the field remained with Man Singh. When his rear guard came up with drums, the rumour ran that Akbar himself had arrived.",
+       "see": "A drummer on a camel beats two big drums, and tired soldiers turn round and point, thinking that Akbar has come.",
+       "who": [
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "dust and flags",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "haldighati_truth_2",
+       "text": "Maharana Pratap was wounded, and got away. Mewar tells that a Jhala chief took the royal emblems, drew the enemy upon himself and died in his place.",
+       "see": "The Jhala chief takes the royal umbrella into his own hand, and Maharana Pratap, held up by a friend in the saddle, looks at him.",
+       "who": [
+        "The Jhala chief, about 50: grey moustache, coat of mail, helmet (tradition; look guessed).",
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures). Here: tired, a cloth round his arm"
+       ],
+       "far": "riders closing in",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "haldighati_truth_3",
+       "text": "Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too. Badayuni, who fought on the Mughal side, counts about 500 dead; other numbers differ.",
+       "see": "Badayuni, writer and soldier, sits by a small fire with his pen and counts on his fingers.",
+       "who": [
+        "Badayuni, 35, thin, short beard, plain coat, sword beside his ink pot (he writes himself that he fought there, look guessed)."
+       ],
+       "far": "tents and resting men",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "haldighati_truth_4",
+       "text": "The victory brought little: Man Singh did not pursue, the Maharana was not caught, and Akbar kept Man Singh away from court for a time. No writer of the time names the Maharana’s horse.",
+       "see": "Man Singh stands before a curtain at court, and a servant lifts his hand: not today.",
+       "who": [
+        "Man Singh of Amber, 25: heavy built, moustache, Mughal long coat over mail, flat turban, sabre (paintings of the Akbarnama; face guessed for this age). Here: in court dress",
+        "A door servant of the palace, about 30."
+       ],
+       "far": "a palace hall",
+       "like": "Akbarnama, Akbar hunting at Palam, painter Mukund, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:71-1896 (catalogue). For Akbar's dress and the dress of his men."
+      },
+      {
+       "picture": "haldighati_truth_5",
+       "text": "That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar. Some people today claim a victory for the Maharana. Most historians do not accept it.",
+       "see": "An old singer with a string instrument tells the story to children; one boy lifts his arms like a leaping horse.",
+       "who": [
+        "A singer of Mewar, about 70, white moustache, large turban (guessed)",
+        "People of Mewar: men in short cotton cloths and turbans, women in wide skirts with a cloth over the hair (guessed after later pictures)."
+       ],
+       "far": "the hills of Haldighati and a horse with a rider, light as a dream",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      }
+     ]
+    },
+    {
+     "id": "kumbhalgarh",
+     "title": "Kumbhalgarh",
+     "from": "js/missions/pratap.js",
+     "story": [
+      {
+       "picture": "kumbhalgarh_story_1",
+       "text": "You were born behind these walls. Now Shahbaz Khan lies before them, and he does not go home when the season turns, as others did.",
+       "see": "Maharana Pratap lays his palm on the old wall of Kumbhalgarh and looks down at the camp fires.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures)."
+       ],
+       "far": "the long wall over the hills",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "kumbhalgarh_story_2",
+       "text": "The wall is good. The cistern is not. Every man you keep here drinks from it.",
+       "see": "A girl lets a bucket down into the cistern and it hangs in the air; a soldier looks in over her shoulder.",
+       "who": [
+        "People of Mewar: men in short cotton cloths and turbans, women in wide skirts with a cloth over the hair (guessed after later pictures).",
+        "Men of Mewar: cotton coats, some with mail, tight turbans, round shields, spears (dress after pictures of the time)."
+       ],
+       "far": "pillars of the cistern",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "kumbhalgarh_story_3",
+       "text": "Mewar can live without Kumbhalgarh; it cannot live without its Maharana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take with you whom you can.",
+       "see": "By night Maharana Pratap goes first down a forest path and gives his hand to an old man behind him.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures). Here: in a plain dark cloak",
+        "People of Mewar: men in short cotton cloths and turbans, women in wide skirts with a cloth over the hair (guessed after later pictures)."
+       ],
+       "far": "small fires on the wall",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "kumbhalgarh_truth_1",
+       "text": "<b>What happened at Kumbhalgarh:</b> Shahbaz Khan laid siege to it in October 1577. The fort fell on 3 April 1578, after about six months. A shortage of water is given as one reason; Akbar’s chronicle tells of a large gun that burst inside the fort.",
+       "see": "A great gun lies split on its bed of wood; the gunner, unhurt, holds his ears, and an officer looks into an empty water jar.",
+       "who": [
+        "Men of Mewar: cotton coats, some with mail, tight turbans, round shields, spears (dress after pictures of the time)."
+       ],
+       "far": "the wall of the fort",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For guns, camp and soldiers of the army of Akbar."
+      },
+      {
+       "picture": "kumbhalgarh_truth_2",
+       "text": "Shahbaz Khan found the fort, but not Maharana Pratap: he had already got away. A Mughal book written much later says that he went dressed as a holy man, but nobody knows for certain. The fires on the wall are our invention.",
+       "see": "Shahbaz Khan stands in an empty room with one lamp still burning and touches a bed that nobody has slept in.",
+       "who": [
+        "Shahbaz Khan, about 48: long beard, Mughal long coat, turban, staff of command (guessed; dress after the Akbarnama)."
+       ],
+       "far": "an open window to dark hills",
+       "like": "Akbarnama, Akbar hunting at Palam, painter Mukund, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:71-1896 (catalogue). For Akbar's dress and the dress of his men."
+      },
+      {
+       "picture": "kumbhalgarh_truth_3",
+       "text": "Gogunda and Udaipur were taken too, and Shahbaz Khan came back to Mewar more than once in the following years. The Maharana was driven from refuge to refuge.",
+       "see": "Shahbaz Khan's riders search a forest path, while behind a rock three men of Mewar hold their breath.",
+       "who": [
+        "Shahbaz Khan, about 48: long beard, Mughal long coat, turban, staff of command (guessed; dress after the Akbarnama).",
+        "Men of Mewar: cotton coats, some with mail, tight turbans, round shields, spears (dress after pictures of the time)."
+       ],
+       "far": "hills behind hills",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For guns, camp and soldiers of the army of Akbar."
+      },
+      {
+       "picture": "kumbhalgarh_truth_4",
+       "text": "Later Mewar told that he lived on bread made of grass seed; that is legend. It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time. Some years later, most say in 1583, Kumbhalgarh was the Maharana’s again.",
+       "see": "Bhamashah kneels and opens a chest of coins before Maharana Pratap, who sits on a stone and hides his eyes with one hand.",
+       "who": [
+        "Bhamashah, the minister, about 35: Jain, shaved chin and moustache, long white coat, neat turban, no weapon (guessed).",
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures). Here: tired and thin, plain clothes"
+       ],
+       "far": "a cave and a small fire",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      }
+     ]
+    },
+    {
+     "id": "lasthunt",
+     "title": "The Last Hunt",
+     "from": "js/missions/pratap.js",
+     "story": [
+      {
+       "picture": "lasthunt_story_1",
+       "text": "Once more an army comes for you, and once more a Rajput leads it: Jagannath Kachhwaha of Amber. He has three columns and good guides, and Udaipur and Gogunda are in Mughal hands.",
+       "see": "Jagannath Kachhwaha listens to a guide who points in one direction while a second guide points in another.",
+       "who": [
+        "Jagannath Kachhwaha of Amber, about 40: full moustache, long coat over mail, flat turban (guessed).",
+        "Two guides, 30 and 60, short cloths, sticks."
+       ],
+       "far": "three columns of soldiers",
+       "like": "Akbarnama, Akbar hunting at Palam, painter Mukund, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:71-1896 (catalogue). For Akbar's dress and the dress of his men."
+      },
+      {
+       "picture": "lasthunt_story_2",
+       "text": "You have a camp in the hills between there and Chavand, some families who trust you, and the art of not being there. Light your fires, gather your grain, and move before the smoke betrays you.",
+       "see": "Maharana Pratap throws earth on a camp fire; a woman already lifts her sack and a child its cooking pot.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "People of Mewar: men in short cotton cloths and turbans, women in wide skirts with a cloth over the hair (guessed after later pictures)."
+       ],
+       "far": "tents of cloth coming down",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "lasthunt_story_3",
+       "text": "If he goes home without you, nobody else will be sent. Then both towns can be yours again.",
+       "see": "Soldiers of Jagannath stand round a cold fire place, and one holds up a single wooden spoon.",
+       "who": [
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "an empty clearing",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For guns, camp and soldiers of the army of Akbar."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "lasthunt_truth_1",
+       "text": "<b>What happened from 1584 to 1586:</b> Akbar sent Jagannath Kachhwaha of Amber against Mewar; most books say in 1584, some in 1585. He did not catch Maharana Pratap.",
+       "see": "Jagannath Kachhwaha looks from his horse into a wood that gives no answer.",
+       "who": [
+        "Jagannath Kachhwaha of Amber, about 40: full moustache, long coat over mail, flat turban (guessed)."
+       ],
+       "far": "hills in rain clouds",
+       "like": "Akbarnama, Akbar hunting at Palam, painter Mukund, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:71-1896 (catalogue). For Akbar's dress and the dress of his men."
+      },
+      {
+       "picture": "lasthunt_truth_2",
+       "text": "Akbar’s chronicle has only a few lines on it: the army marched on the Maharana’s home, he came out by another valley, and there was no victory. Later writers of Mewar even speak of a victory of their own.",
+       "see": "Maharana Pratap and a dozen men come out of a side valley, just when the tail of the army has gone by.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "Men of Mewar: cotton coats, some with mail, tight turbans, round shields, spears (dress after pictures of the time)."
+       ],
+       "far": "the last flags of the army",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "lasthunt_truth_3",
+       "text": "From 1585 Akbar lived in Lahore and looked to the north-west, and no other great army came in the Maharana’s lifetime. He took back Udaipur, Gogunda, Mohi, Mandal and many smaller posts; one count is thirty-six, another eighty-six.",
+       "see": "People of Udaipur open their shutters, and Maharana Pratap rides slowly down the street with his helmet off.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "People of Mewar: men in short cotton cloths and turbans, women in wide skirts with a cloth over the hair (guessed after later pictures)."
+       ],
+       "far": "a lake",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      },
+      {
+       "picture": "lasthunt_truth_4",
+       "text": "He ruled from Chavand in the southern hills, and painters worked there, one of them called Nasiruddin. Chittor and Mandalgarh he never regained.",
+       "see": "At Chavand Nasiruddin the painter kneels with his brush over a sheet, and Maharana Pratap bends down to look.",
+       "who": [
+        "Nasiruddin the painter, about 40: short beard, simple long coat, brush in hand (only the name is known; look guessed).",
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures). Here: about 50, white coat"
+       ],
+       "far": "a small garden",
+       "like": "A picture of the kind painted at Chavand: the music pictures signed by Nasiruddin, 1605, now in several collections (from memory). For line, trees and houses of Mewar."
+      },
+      {
+       "picture": "lasthunt_truth_5",
+       "text": "He died on 19 January 1597, as is reported after an injury while hunting. His son Amar Singh fought on until 1615 and then made peace, on terms that spared the Maharanas from standing at court. So in the end Mewar did yield, but not in the Maharana’s time.",
+       "see": "Amar Singh, now grey, stands before Prince Khurram; both have laid a hand on the heart.",
+       "who": [
+        "Maharana Amar Singh, 55, short grey beard, white coat, sword (Nanha's picture)",
+        "Prince Khurram, 23, short beard, long coat, pearls (Nanha's picture)."
+       ],
+       "far": "two groups of silent men",
+       "like": "\"Maharana of Mewar and Prince Khurram\", painter Nanha, about 1615 to 1618. Victoria and Albert Museum, London, IS.185-1984 (catalogue). It shows Amar Singh himself, as an older man."
+      }
+     ]
+    },
+    {
+     "id": "mohi",
+     "title": "Mohi",
+     "from": "js/missions/pratap.js",
+     "story": [
+      {
+       "picture": "mohi_story_1",
+       "text": "The emperor himself came to look for you, and he did not find you. He has gone on, for his empire is large.",
+       "see": "Akbar sits on a folding seat in camp and rolls up a map; a rider before him opens his empty hands.",
+       "who": [
+        "Akbar, 25 at Chittor and 33 in 1576: middle height, strong, moustache and no beard, long coat tied at the side, small flat turban (paintings of the Akbarnama).",
+        "A scout, about 25, dusty long coat, riding whip."
+       ],
+       "far": "tents being taken down",
+       "like": "Akbarnama, Akbar hunting at Palam, painter Mukund, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:71-1896 (catalogue). For Akbar's dress and the dress of his men."
+      },
+      {
+       "picture": "mohi_story_2",
+       "text": "Now the armies that he left in Mewar are called away too, one column after another. Three thousand horsemen stay behind at Mohi to guard the plain, under an officer named Mujahid Beg.",
+       "see": "Mujahid Beg stands on the plain and watches the last column march away; a few of his riders look at each other.",
+       "who": [
+        "Mujahid Beg, about 45: short beard, coat of mail, helmet with a cloth round it (guessed).",
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "dust of the leaving army",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For guns, camp and soldiers of the army of Akbar."
+      },
+      {
+       "picture": "mohi_story_3",
+       "text": "If you strike while the columns are near, they will turn round. If you wait too long, Mohi will have walls. Choose your hour well.",
+       "see": "Maharana Pratap lies on a hill edge beside Amar Singh and counts workers who carry stones for a wall.",
+       "who": [
+        "Maharana Pratap, 36 to 46 as the chapter goes: tall and strong, long moustache, coat of mail over a cotton coat, helmet or turban, long spear, two swords (the picture of about 1880 after an older one; face from later pictures).",
+        "Prince Amar Singh, 18, slim, no beard yet, turban (face guessed)."
+       ],
+       "far": "half a wall on the plain",
+       "like": "\"Maharana Pratap Singh\", painter unknown, Jaipur, about 1880, after an older picture of Mewar. Victoria and Albert Museum, London, IS.71-1989 (catalogue: standing, coat of mail, spear in his hand). Not from his own time; no likeness from his life is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "mohi_truth_1",
+       "text": "<b>What happened at Mohi:</b> in October 1576 Akbar came to Mewar himself, and on his way he left officers with 3,000 horsemen at Mohi. While other armies stood near, nothing happened.",
+       "see": "Riders of Akbar set up their tents, and one hammers in the first peg at Mohi.",
+       "who": [
+        "Mujahid Beg, about 45: short beard, coat of mail, helmet with a cloth round it (guessed).",
+        "Soldiers of Akbar: long coats tied at the side, small turbans or pointed helmets, bows, matchlocks (paintings of the Akbarnama)."
+       ],
+       "far": "a flat plain",
+       "like": "Akbarnama, the siege of Ranthambhor, painter Miskina, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:74-1896 (catalogue). For guns, camp and soldiers of the army of Akbar."
+      },
+      {
+       "picture": "mohi_truth_2",
+       "text": "When Man Singh and his colleagues had been withdrawn, Maharana Pratap’s men attacked, and Mujahid Beg was killed. One history of Mewar says that the place was taken in September 1577.",
+       "see": "Men of Mewar come out of the dark with shields raised, and Mujahid Beg reaches for his helmet at the door of his tent.",
+       "who": [
+        "Men of Mewar: cotton coats, some with mail, tight turbans, round shields, spears (dress after pictures of the time).",
+        "Mujahid Beg, about 45: short beard, coat of mail, helmet with a cloth round it (guessed)."
+       ],
+       "far": "tents in the night",
+       "like": "\"The battle of Haldighati in 1576\", painter Chokha, 1822. Royal Asiatic Society, London, RAS 062.001 (catalogue). Painted long after the battle, by the memory of Mewar."
+      },
+      {
+       "picture": "mohi_truth_3",
+       "text": "We found no second account, and nobody tells how many fell. It did not free Mewar: that same autumn Akbar sent Shahbaz Khan, one of his most stubborn generals.",
+       "see": "Shahbaz Khan gets on his horse and takes his staff from a servant; his face says that he will stay as long as it takes.",
+       "who": [
+        "Shahbaz Khan, about 48: long beard, Mughal long coat, turban, staff of command (guessed; dress after the Akbarnama)."
+       ],
+       "far": "a gate and waiting soldiers",
+       "like": "Akbarnama, Akbar hunting at Palam, painter Mukund, about 1590 to 1595. Victoria and Albert Museum, London, IS.2:71-1896 (catalogue). For Akbar's dress and the dress of his men."
+      },
+      {
+       "picture": "mohi_truth_4",
+       "text": "But the pattern was now clear to both sides. The emperor’s army could take any place in Mewar, and could not keep it once it left.",
+       "see": "Farmers of Mewar push the first stone out of a newly built wall and look happy at the open road.",
+       "who": [
+        "People of Mewar: men in short cotton cloths and turbans, women in wide skirts with a cloth over the hair (guessed after later pictures)."
+       ],
+       "far": "the back of a marching army, far away",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prithviraj",
+   "legend": "Prithviraj Chauhan",
+   "chapters": [
+    {
+     "id": "gudapura",
+     "title": "The Cousin",
+     "from": "js/missions/prithviraj.js",
+     "story": [
+      {
+       "picture": "gudapura_story_1",
+       "text": "You are <b>Prithviraj</b>, about fourteen years old. You have been king since you were eleven, but your mother and her ministers ruled for you.",
+       "see": "A boy king sits on a seat too big for him while his mother and an old minister speak above his head.",
+       "who": [
+        "Prithviraj, 11, small, hair tied up, feet not on the floor (guessed).",
+        "His mother Karpuradevi, about 40: plain white cloth over her hair, upright (she ruled for him; look guessed).",
+        "Kadambavasa, the minister, about 55: grey beard, long shawl, sword he seldom draws (name from the time; look guessed)."
+       ],
+       "far": "pillars",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "gudapura_story_2",
+       "text": "Now you rule alone, and your cousin Nagarjuna wants to see whether you can. He has taken the fort of Gudapura and calls himself lord there.",
+       "see": "On the wall of the fort Nagarjuna leans on the stones, crosses his arms and smiles down.",
+       "who": [
+        "Nagarjuna, his cousin, about 20: proud, thin moustache, fine shawl, sword (guessed)."
+       ],
+       "far": "the gate of Gudapura",
+       "like": "Carved riders and nobles in the marble halls at Mount Abu, 12th and 13th century (from memory). For dress and hair only; leave out all holy figures."
+      },
+      {
+       "picture": "gudapura_story_3",
+       "text": "Three commanders have come with their men. They look at you more than at the fort.",
+       "see": "Three commanders stand in a row with folded arms, and every eye is on the boy before them, not on the fort.",
+       "who": [
+        "Kadambavasa, the minister, about 55: grey beard, long shawl, sword he seldom draws (name from the time; look guessed).",
+        "Bhuvanaikamalla, about 45: heavy man, thick moustache, mail, club (name from the time; look guessed).",
+        "Skanda, about 35: lean, spear, small turban (name from the time; look guessed).",
+        "Prithviraj, about 14: slim, no beard, long hair tied behind, cotton garment, short coat of mail that is a little too large, sword (guessed)."
+       ],
+       "far": "a hill fort",
+       "like": "Carved riders and nobles in the marble halls at Mount Abu, 12th and 13th century (from memory). For dress and hair only; leave out all holy figures."
+      },
+      {
+       "picture": "gudapura_story_4",
+       "text": "Stay near them, and they will fight. Win their trust, and they will follow you anywhere.",
+       "see": "Prithviraj walks first towards the fort; behind him the three commanders take up their weapons after all.",
+       "who": [
+        "Prithviraj, about 14: slim, no beard, long hair tied behind, cotton garment, short coat of mail that is a little too large, sword (guessed).",
+        "Kadambavasa, the minister, about 55: grey beard, long shawl, sword he seldom draws (name from the time; look guessed).",
+        "Skanda, about 35: lean, spear, small turban (name from the time; look guessed)."
+       ],
+       "far": "the fort",
+       "like": "Coin of Prithviraj, horseman with a lance on one side and a bull on the other, about 1177 to 1192; examples in several collections (catalogue pages of coins). A rider, not a likeness; none is known."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "gudapura_truth_1",
+       "text": "<b>What happened about 1180:</b> Prithviraj took the fort. His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured. Devabhata, who held on, lost.",
+       "see": "By night Nagarjuna lets himself down from the wall by a rope and looks back up once.",
+       "who": [
+        "Nagarjuna, his cousin, about 20: proud, thin moustache, fine shawl, sword (guessed). Here: without his fine shawl"
+       ],
+       "far": "the dark fort",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "gudapura_truth_2",
+       "text": "The only account is a poem written at Prithviraj’s own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer.",
+       "see": "A poet reads to the young king, who looks away as if the words were too loud.",
+       "who": [
+        "A court poet, about 50: thin, shawl, palm leaves and a pen of reed (guessed).",
+        "Prithviraj, about 14: slim, no beard, long hair tied behind, cotton garment, short coat of mail that is a little too large, sword (guessed)."
+       ],
+       "far": "a hall at Ajmer",
+       "like": "Carved riders and nobles in the marble halls at Mount Abu, 12th and 13th century (from memory). For dress and hair only; leave out all holy figures."
+      },
+      {
+       "picture": "gudapura_truth_3",
+       "text": "Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign. That they were here, and had to be won over, is our idea.",
+       "see": "Prithviraj holds out his hand, and Bhuvanaikamalla, much larger, bends down and takes it.",
+       "who": [
+        "Prithviraj, about 14: slim, no beard, long hair tied behind, cotton garment, short coat of mail that is a little too large, sword (guessed).",
+        "Bhuvanaikamalla, about 45: heavy man, thick moustache, mail, club (name from the time; look guessed)."
+       ],
+       "far": "two other commanders waiting",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "gudapura_truth_4",
+       "text": "Nobody knows for certain where Gudapura lay; some think of Gurgaon. So the first deed we know of him was a war inside his own family.",
+       "see": "Prithviraj sits alone on the step of the won fort with his helmet beside him, and does not look glad.",
+       "who": [
+        "Prithviraj, about 14: slim, no beard, long hair tied behind, cotton garment, short coat of mail that is a little too large, sword (guessed)."
+       ],
+       "far": "an open gate",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "mahoba",
+     "title": "Mahoba",
+     "from": "js/missions/prithviraj.js",
+     "story": [
+      {
+       "picture": "mahoba_story_1",
+       "text": "To the south-east lies the land of the Chandela kings, rich and old. Its king is Paramardi. You want him to know your name.",
+       "see": "Paramardi sits by a window over a lake and hears a messenger who points to the north-west.",
+       "who": [
+        "Paramardi, king of the Chandelas, about 30: soft face, high cap, jewels, fine cloth (guessed after carvings of Bundelkhand).",
+        "A messenger, about 25, dusty, out of breath."
+       ],
+       "far": "lakes and low hills",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "mahoba_story_2",
+       "text": "This is not a war to keep land. It is a raid, and a raid is won only when you are home again.",
+       "see": "Prithviraj swings himself into the saddle and tells his men with one hand: quickly.",
+       "who": [
+        "Prithviraj, about 16: strong, first moustache, coat of mail, turban, bow and sword (guessed).",
+        "Chauhan soldiers: cotton cloths and padded coats, hair tied in a knot or small turbans, spears, round shields (carvings of the time in western India)."
+       ],
+       "far": "a line of riders",
+       "like": "Coin of Prithviraj, horseman with a lance on one side and a bull on the other, about 1177 to 1192; examples in several collections (catalogue pages of coins). A rider, not a likeness; none is known."
+      },
+      {
+       "picture": "mahoba_story_3",
+       "text": "Before you lies Mahoba, between its great lakes. The singers will remember two brothers, Alha and Udal, who stood in your way.",
+       "see": "Alha and Udal stand shoulder to shoulder on the road before Mahoba, shields ready.",
+       "who": [
+        "Alha, about 35: broad, thick moustache, sword and shield (songs of Bundelkhand; look guessed).",
+        "Udal, his younger brother, about 25: laughing eyes, spear (songs of Bundelkhand; look guessed)."
+       ],
+       "far": "the great lake of Mahoba",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "mahoba_story_4",
+       "text": "Your men are tired and hungry from the march. There are two roads round the hill and the wood, with two villages on each. What you do to them on the way in, they will remember on the way back.",
+       "see": "Hungry soldiers stand at a fork of the road, and an old village woman watches them from her door with a full pot in her arms.",
+       "who": [
+        "Chauhan soldiers: cotton cloths and padded coats, hair tied in a knot or small turbans, spears, round shields (carvings of the time in western India).",
+        "Farmers of the time: short cotton cloths, bare feet, women with a cloth over the hair (guessed)."
+       ],
+       "far": "a hill and a wood",
+       "like": "Carved riders and nobles in the marble halls at Mount Abu, 12th and 13th century (from memory). For dress and hair only; leave out all holy figures."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "mahoba_truth_1",
+       "text": "<b>What happened in 1182 or 1183:</b> Prithviraj’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game.",
+       "see": "A farmer's family stands with folded bundles before a field with the harvest trodden flat.",
+       "who": [
+        "Farmers of the time: short cotton cloths, bare feet, women with a cloth over the hair (guessed)."
+       ],
+       "far": "riders going away",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "mahoba_truth_2",
+       "text": "He did not keep the land. Paramardi was still king ten years after Prithviraj was dead.",
+       "see": "Prithviraj rides home at the head of tired men, and Paramardi in his palace lifts the lamp again.",
+       "who": [
+        "Prithviraj, about 16: strong, first moustache, coat of mail, turban, bow and sword (guessed).",
+        "Paramardi, king of the Chandelas, about 30: soft face, high cap, jewels, fine cloth (guessed after carvings of Bundelkhand)."
+       ],
+       "far": "lakes",
+       "like": "Coin of Prithviraj, horseman with a lance on one side and a bull on the other, about 1177 to 1192; examples in several collections (catalogue pages of coins). A rider, not a likeness; none is known."
+      },
+      {
+       "picture": "mahoba_truth_3",
+       "text": "Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. In the ballad Udal dies in this war.",
+       "see": "A singer beats a small drum with wide eyes, and the village boys fence with sticks as Alha and Udal.",
+       "who": [
+        "A singer of Bundelkhand, about 60, big turban, drum (guessed)",
+        "Farmers of the time: short cotton cloths, bare feet, women with a cloth over the hair (guessed)."
+       ],
+       "far": "two riders, light as a dream",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "mahoba_truth_4",
+       "text": "The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war. The villages carry names from Paramardi’s inscriptions, but how the raid went, road by road, nobody knows.",
+       "see": "Two women fill their jars at the lake, as women have done here for a thousand years.",
+       "who": [
+        "Farmers of the time: short cotton cloths, bare feet, women with a cloth over the hair (guessed)."
+       ],
+       "far": "the ridge and the hill of Mahoba",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "mahoba_truth_5",
+       "text": "What it certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.",
+       "see": "Three kings turn their backs on each other, each with a hand on his own sword.",
+       "who": [
+        "Prithviraj, about 16: strong, first moustache, coat of mail, turban, bow and sword (guessed).",
+        "Paramardi, king of the Chandelas, about 30: soft face, high cap, jewels, fine cloth (guessed after carvings of Bundelkhand).",
+        "A third king of the north, about 45, high cap (guessed)."
+       ],
+       "far": "a small line of strange riders on the horizon",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "tarain",
+     "title": "First Tarain",
+     "from": "js/missions/prithviraj.js",
+     "story": [
+      {
+       "picture": "tarain_story_1",
+       "text": "Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muizz ad-Din, asked for submission and was refused.",
+       "see": "Muizz ad-Din on his horse looks over the plain and holds a letter that says no.",
+       "who": [
+        "Muizz ad-Din of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
+       ],
+       "far": "the fort of Tabarhind",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      },
+      {
+       "picture": "tarain_story_2",
+       "text": "You are <b>Prithviraj</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.",
+       "see": "Prithviraj sits on his elephant and gazes over an empty plain where grass bends in the wind.",
+       "who": [
+        "Prithviraj, about 25: strong, moustache, coat of mail over a cotton coat, turban with a jewel, bow and sword (guessed; no likeness is known)."
+       ],
+       "far": "riders and elephants in a long row",
+       "like": "Coin of Prithviraj, horseman with a lance on one side and a bull on the other, about 1177 to 1192; examples in several collections (catalogue pages of coins). A rider, not a likeness; none is known."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "tarain_truth_1",
+       "text": "<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return.",
+       "see": "Govind Rai and Muizz ad-Din ride at each other, spear against lance, a moment before they meet.",
+       "who": [
+        "Govind Rai of Delhi, about 45: big man, full moustache, coat of mail, throwing spear (named by the chronicler Minhaj; look guessed).",
+        "Muizz ad-Din of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
+       ],
+       "far": "riders turning away on both sides",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      },
+      {
+       "picture": "tarain_truth_2",
+       "text": "A young soldier led his horse away, or he would have been taken. Prithviraj did not pursue.",
+       "see": "A young soldier holds the ruler of Ghor in the saddle from behind and leads the horse out of the fight.",
+       "who": [
+        "A young soldier of Ghor, about 20, long coat, fur cap (the deed is told by Minhaj, look guessed).",
+        "Muizz ad-Din of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314). Here: tired, one arm held close"
+       ],
+       "far": "dust",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      },
+      {
+       "picture": "tarain_truth_3",
+       "text": "He turned to win back the fort of Tabarhind instead. A year later Muizz ad-Din came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.",
+       "see": "Before the wall of Tabarhind Prithviraj sits in the grass with his chin on his hand; it will take long.",
+       "who": [
+        "Prithviraj, about 25: strong, moustache, coat of mail over a cotton coat, turban with a jewel, bow and sword (guessed; no likeness is known).",
+        "Chauhan soldiers: cotton cloths and padded coats, hair tied in a knot or small turbans, spears, round shields (carvings of the time in western India)."
+       ],
+       "far": "the fort",
+       "like": "Carved riders and nobles in the marble halls at Mount Abu, 12th and 13th century (from memory). For dress and hair only; leave out all holy figures."
+      }
+     ]
+    },
+    {
+     "id": "tarain2",
+     "title": "Second Tarain",
+     "from": "js/missions/prithviraj.js",
+     "story": [
+      {
+       "picture": "tarain2_story_1",
+       "text": "Last year you broke him on this field, and he was carried away wounded. Now Muizz ad-Din, whom many books call Muhammad of Ghor, is back.",
+       "see": "Muizz ad-Din stands in his stirrups at the edge of the same field and looks across the stream.",
+       "who": [
+        "Muizz ad-Din of Ghor, about 42: short dark beard, long coat over mail, round helmet with a cloth (guessed; coats after pictures of about 1314)."
+       ],
+       "far": "rows of tents",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      },
+      {
+       "picture": "tarain2_story_2",
+       "text": "You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep.",
+       "see": "A messenger of Ghor bows politely with a letter; Prithviraj nods, already tired.",
+       "who": [
+        "A messenger of Ghor, about 40, long coat, boots.",
+        "Prithviraj, about 25: strong, moustache, coat of mail over a cotton coat, turban with a jewel, bow and sword (guessed; no likeness is known)."
+       ],
+       "far": "a tent door in the evening",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      },
+      {
+       "picture": "tarain2_story_3",
+       "text": "Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents.",
+       "see": "A sleeping camp: one guard sits up and turns his head to the dark.",
+       "who": [
+        "Chauhan soldiers: cotton cloths and padded coats, hair tied in a knot or small turbans, spears, round shields (carvings of the time in western India)."
+       ],
+       "far": "a long row of fires beyond a dry stream",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "tarain2_story_4",
+       "text": "His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.",
+       "see": "Mounted archers of Ghor turn in the saddle and shoot backwards while they ride away.",
+       "who": [
+        "Riders of Ghor: long coats, boots, pointed helmets or fur caps, short curved bows (pictures of about 1314)."
+       ],
+       "far": "the first grey light",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "tarain2_truth_1",
+       "text": "<b>What happened in 1192:</b> this battle was lost. Muizz ad-Din let fires burn in an empty camp and attacked before sunrise.",
+       "see": "Two men feed fires in an empty camp, while behind them riders lead their horses away in silence.",
+       "who": [
+        "Riders of Ghor: long coats, boots, pointed helmets or fur caps, short curved bows (pictures of about 1314)."
+       ],
+       "far": "a dry stream",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      },
+      {
+       "picture": "tarain2_truth_2",
+       "text": "His mounted archers shot and gave way until Prithviraj’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed.",
+       "see": "Prithviraj on his elephant shades his eyes and sees fresh riders in mail come out of the dust.",
+       "who": [
+        "Prithviraj, about 25: strong, moustache, coat of mail over a cotton coat, turban with a jewel, bow and sword (guessed; no likeness is known).",
+        "Riders of Ghor: long coats, boots, pointed helmets or fur caps, short curved bows (pictures of about 1314)."
+       ],
+       "far": "a low sun",
+       "like": "Coin of Prithviraj, horseman with a lance on one side and a bull on the other, about 1177 to 1192; examples in several collections (catalogue pages of coins). A rider, not a likeness; none is known."
+      },
+      {
+       "picture": "tarain2_truth_3",
+       "text": "Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six.",
+       "see": "Prithviraj stands upright between two guards, without his sword, and looks past them.",
+       "who": [
+        "Prithviraj, about 25: strong, moustache, coat of mail over a cotton coat, turban with a jewel, bow and sword (guessed; no likeness is known). Here: no helmet, hands free",
+        "Riders of Ghor: long coats, boots, pointed helmets or fur caps, short curved bows (pictures of about 1314)."
+       ],
+       "far": "a waiting horse",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "tarain2_truth_4",
+       "text": "That he shot Muizz ad-Din with an arrow, blind and guided by a poet’s voice, is a legend; Muizz ad-Din lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed.",
+       "see": "A poet with closed eyes sings at a village fire, and a boy pretends to draw a bow.",
+       "who": [
+        "A travelling poet, about 65 (guessed)",
+        "Farmers of the time: short cotton cloths, bare feet, women with a cloth over the hair (guessed)."
+       ],
+       "far": "a blind archer, light as a dream",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "tarain2_truth_5",
+       "text": "Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.",
+       "see": "Aibak stands before a half built gate at Delhi, and an old mason shows him a cord with knots.",
+       "who": [
+        "Aibak, about 42, general of Ghor, short beard, long coat, turban (guessed).",
+        "An Indian mason, about 60, short cloth."
+       ],
+       "far": "stones and wooden poles",
+       "like": "Warriors in the Jami al-tawarikh of Rashid al-Din, painter unknown, Tabriz, about 1314. Edinburgh University Library (from memory). About a hundred years later; for coats, helmets and bows."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ashoka",
+   "legend": "Samrat Ashoka",
+   "chapters": [
+    {
+     "id": "kalinga",
+     "title": "Kalinga",
+     "from": "js/missions/ashoka.js",
+     "story": [
+      {
+       "picture": "kalinga_story_1",
+       "text": "The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Ashoka</b>, in the eighth year of your reign, and you have come to take it.",
+       "see": "Ashoka stands by a river at evening, one hand on his sword, and looks at the other bank; two of his soldiers wait behind him.",
+       "who": [
+        "Ashoka, about 40: strong, round face, moustache, no beard, turban with a knot in front, large earrings, long cloth round the hips, shawl (after the old relief with his name; age guessed).",
+        "Soldiers of the Mauryas: cloth round the hips, bare chest or a broad band, turban, tall bow or long shield (Greek writers and carvings of Sanchi)."
+       ],
+       "far": "the Daya river",
+       "like": "Relief with the words \"King Ashoka\", Kanaganahalli, Karnataka, 1st century BCE to 2nd century CE (page about it read). The only old picture with his name, made long after his life."
+      },
+      {
+       "picture": "kalinga_story_2",
+       "text": "The army is camped by the Daya river. Behind the rampart on the far bank, a whole people is waiting for you.",
+       "see": "Behind an earth wall a whole people stands close together: an old man, a mother, a boy with a spear too long for him.",
+       "who": [
+        "People of Kalinga: short cloths, turbans or hair in a knot, women with heavy bangles, some with spears (guessed after carvings of Odisha of the 1st century BCE)."
+       ],
+       "far": "camp fires on the far side",
+       "like": "Stone gateways of the great stupa at Sanchi, about 1st century BCE: soldiers, riders, elephants and city gates (from memory). For dress; two hundred years after Ashoka."
+      },
+      {
+       "picture": "kalinga_story_3",
+       "text": "No writer of the time says where the battle was. This is the land around Dhauli, where Ashoka’s words were later cut into the rock, and the walled city whose ramparts still stand near it.",
+       "see": "A stone cutter on a rock blows the dust from a sign he has just cut; nobody can read it from here.",
+       "who": [
+        "A stone cutter, about 50: short cloth, chisel and wooden hammer (guessed)."
+       ],
+       "far": "the walled city and the river",
+       "like": "The rock of Dhauli with the front of an elephant cut above the words of Ashoka, 3rd century BCE, Odisha (from memory)."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "kalinga_truth_1",
+       "text": "<b>What happened about 261 BCE:</b> Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed.",
+       "see": "Ashoka stands on the field after the battle with his head bowed, and an old woman walks past him without looking.",
+       "who": [
+        "Ashoka, about 40: strong, round face, moustache, no beard, turban with a knot in front, large earrings, long cloth round the hips, shawl (after the old relief with his name; age guessed).",
+        "An old woman of Kalinga, about 70, bundle on her back (guessed)."
+       ],
+       "far": "empty ground and a few birds",
+       "like": "Relief with the words \"King Ashoka\", Kanaganahalli, Karnataka, 1st century BCE to 2nd century CE (page about it read). The only old picture with his name, made long after his life."
+      },
+      {
+       "picture": "kalinga_truth_2",
+       "text": "What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army.",
+       "see": "Ashoka lays his sword on the ground before him and sits down beside it.",
+       "who": [
+        "Ashoka, about 40: strong, round face, moustache, no beard, turban with a knot in front, large earrings, long cloth round the hips, shawl (after the old relief with his name; age guessed). Here: without turban jewel, plain shawl"
+       ],
+       "far": "a large camp",
+       "like": "Relief with the words \"King Ashoka\", Kanaganahalli, Karnataka, 1st century BCE to 2nd century CE (page about it read). The only old picture with his name, made long after his life."
+      },
+      {
+       "picture": "kalinga_truth_3",
+       "text": "The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war.",
+       "see": "Children play again before the city gate while a potter sets out his pots.",
+       "who": [
+        "People of Kalinga: short cloths, turbans or hair in a knot, women with heavy bangles, some with spears (guessed after carvings of Odisha of the 1st century BCE)."
+       ],
+       "far": "the ramparts of the walled city",
+       "like": "Stone gateways of the great stupa at Sanchi, about 1st century BCE: soldiers, riders, elephants and city gates (from memory). For dress; two hundred years after Ashoka."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "porus",
+   "legend": "King Porus",
+   "chapters": [
+    {
+     "id": "hydaspes",
+     "title": "The Hydaspes",
+     "from": "js/missions/porus.js",
+     "story": [
+      {
+       "picture": "hydaspes_story_1",
+       "text": "Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>Porus</b>, king of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots.",
+       "see": "King Porus sits on his war elephant on the river bank and looks down at a messenger who bows; he does not bow back.",
+       "who": [
+        "King Porus, about 45: very tall, strong, short beard, cloth wound round the head, armour on the chest, right shoulder bare (Arrian tells of his height, his armour and his bare shoulder; face guessed).",
+        "A messenger, about 30, wet from the river."
+       ],
+       "far": "chariots and elephants",
+       "like": "Silver medal with a rider and two men on an elephant, about 325 to 322 BCE. British Museum, London, 1926,0402.1 (page about it read). Many think that it shows Alexander and King Porus."
+      },
+      {
+       "picture": "hydaspes_story_2",
+       "text": "The river is high and a storm is breaking. His camp fires burn across from yours, but a night’s march upstream the river bends round a wooded headland, with an island before it. Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt.",
+       "see": "In rain and lightning three soldiers of Alexander carry a boat on their shoulders through dark trees.",
+       "who": [
+        "Soldiers of Alexander: bronze helmets, armour of linen, long pikes (Greek art)."
+       ],
+       "far": "a river with an island",
+       "like": "Silver coin with the head of Alexander as a young hero, about 318 to 304 BCE. Metropolitan Museum, New York, for example 1974.105.10 (catalogue)."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "hydaspes_truth_1",
+       "text": "<b>What happened in 326 BCE:</b> Porus lost the battle, but not his kingdom. His son was among the dead, his chariots bogged down in the wet clay.",
+       "see": "A driver kneels in the mud and pushes with both arms at the wheel of a chariot; his king's son jumps down to help.",
+       "who": [
+        "His son, about 20: tall like his father, thin moustache, armour, on a chariot (Greek writers name the son; look guessed).",
+        "Soldiers of the Pauravas: cloth round the hips, turban, bow as tall as a man, long shield (Greek writers)."
+       ],
+       "far": "rain",
+       "like": "Silver medal with a rider and two men on an elephant, about 325 to 322 BCE. British Museum, London, 1926,0402.1 (page about it read). Many think that it shows Alexander and King Porus."
+      },
+      {
+       "picture": "hydaspes_truth_2",
+       "text": "He himself fought on from his elephant until he was wounded in the shoulder. Asked how he wished to be treated, he answered: in a kingly way. Alexander gave him back his realm and added a larger country to it.",
+       "see": "King Porus stands before Alexander, a head taller, a cloth round his shoulder, and looks him straight in the eyes.",
+       "who": [
+        "King Porus, about 45: very tall, strong, short beard, cloth wound round the head, armour on the chest, right shoulder bare (Arrian tells of his height, his armour and his bare shoulder; face guessed). Here: without weapons, a clean cloth round the right shoulder",
+        "Alexander, 30: middle height, clean shaven, wavy hair, armour of bronze, cloak (coins; ancient portraits)."
+       ],
+       "far": "an elephant that kneels and waits",
+       "like": "\"Alexander and Porus\", painter Charles Le Brun, 1673. Louvre, Paris (from memory). For the meeting only; the dress is a French dream."
+      },
+      {
+       "picture": "hydaspes_truth_3",
+       "text": "The Greek writers who tell us this wrote centuries later, and their numbers disagree. Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night’s march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum.",
+       "see": "Alexander gives King Porus back his bow with both hands.",
+       "who": [
+        "Alexander, 30: middle height, clean shaven, wavy hair, armour of bronze, cloak (coins; ancient portraits).",
+        "King Porus, about 45: very tall, strong, short beard, cloth wound round the head, armour on the chest, right shoulder bare (Arrian tells of his height, his armour and his bare shoulder; face guessed)."
+       ],
+       "far": "soldiers of both sides",
+       "like": "Silver medal with a rider and two men on an elephant, about 325 to 322 BCE. British Museum, London, 1926,0402.1 (page about it read). Many think that it shows Alexander and King Porus."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
