@@ -274,3 +274,4 @@ mkdir -p render-out/story3 && ONLY=path W=1800 SAMPLES=48 RES=84 THREADS=4 pytho
 mkdir -p render-out/story_small3 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small3 kalinga_2 whole
 mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:1
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:4
+mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:2
