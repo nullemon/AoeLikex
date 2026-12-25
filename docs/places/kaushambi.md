@@ -2,7 +2,7 @@
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/kaushambi.json`. Sketch plan with north, scale and tile numbers: [kaushambi.jpg](kaushambi.jpg) (left: the measured ground; right: the land of the game).
 
-**North points to the upper left** (turned 45 degrees), so that the city walls lie along the grid. The land is 6 by 7 km, one tile about 71 m in both directions. Nothing is squeezed.
+**North points to the upper left** (turned 45 degrees), so that the city walls lie along the grid. The land is 5.7 by 6.6 km on 110 by 127 tiles, one tile about 52 m in both directions. Nothing is squeezed.
 
 ## Was the battle here? Not certain
 The poem on the Allahabad pillar names no field. K. P. Jayaswal thought of Kaushambi; later historians reject much of what he wrote about the Naga kings. The pillar most probably first stood here, though some disagree.
@@ -15,17 +15,20 @@ The poem on the Allahabad pillar names no field. K. P. Jayaswal thought of Kaush
 ## Coordinates and tiles
 | Place | Lat, lon | Tile |
 |---|---|---|
-| Middle of the city | 25.3445, 81.3825 | 52, 29 |
-| North-western corner | 25.3514, 81.3761 | 41, 38 |
-| North-eastern corner | 25.3519, 81.3900 | 40, 18 |
-| South-eastern corner | 25.3352, 81.3905 | 66, 18 |
-| South-western corner | 25.3425, 81.3741 | 55, 41 |
+| Middle of the city | 25.3445, 81.3825 | 74, 47 |
+| North-western corner | 25.3514, 81.3761 | 59, 59 |
+| North-eastern corner | 25.3519, 81.3900 | 58, 32 |
+| South-eastern corner | 25.3352, 81.3905 | 94, 31 |
+| South-western corner | 25.3425, 81.3741 | 78, 63 |
 
 ## Real
 The mound of the city, which still stands out in the measured heights; the length of the northern side (about 1.4 km) and the shape: straight in the north, west and east, slanting along the high bank of the Yamuna in the south. The course of the river (today's bed) and its steep northern bank. The moats on three sides: their hollows are still there. The palace in the south-western corner. A pillar inside the walls.
 
 ## Guessed
 Where in each side the gate stood. The streets: they run from the gates to an open place. The houses, market, stores, barracks. The spot of the pillar inside the city. Whether there was water in the moats in that year. The three roads: only their directions are thought through, from Ahichchhatra in the north, Mathura in the north-west and Padmavati in the west. The field where the kings want to meet.
+
+## The town in the game
+Room comes before number: the walls enclose about 28 by 27 tiles. The three streets are 4 tiles wide and meet in a square of 10 by 10 with the pillar; the drill ground (8 by 9) lies in the north-east before the barracks; 5 tiles are free on both sides of every gate. 15 houses, a market, two stores, barracks, stable, cistern and the palace stand for a city of many thousands: their number is ours.
 
 ## Left out
 The Ghoshitarama monastery: it stood here, but we do not want it in a battle. Today's villages, roads and bridge. No temple is shown.
