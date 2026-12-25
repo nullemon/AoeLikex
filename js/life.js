@@ -75,7 +75,7 @@ export class Life {
   begin(game) {
     this.game = game; this.map = game.map; this.groups = []; this.air = []; this.off = new WeakMap(); this.t = 0; this.fights = []; this.tick = 0; this.flock = any(8, 25); this.nextCall = any(3, 7); this.nextPlace = 0; this.spoke = {}; this.homes = new Map(); this.lookHomes = 0;
     const map = this.map, N = map.size, marks = flora(map).marks, k = (N / 141) ** 2, T = map.terrain; let seat = 0;
-    this.solid = marks.filter((m) => GIRTH[m.name]).map((m) => ({ x: m.x, y: m.y, r: GIRTH[m.name], m }));
+    this.solid = marks.filter((m) => GIRTH[m.name] || m.holy).map((m) => ({ x: m.x, y: m.y, r: GIRTH[m.name] || 0.7, m }));
     for (const m of marks) {
       const what = TAKES[m.name]; if (!what) continue;
       if (what === 'peafowl') this.group(m.x, m.y, m.name === 'peafan' ? ['peacock', 'peahen'] : ['peacock', 'peahen', 'peahen']);

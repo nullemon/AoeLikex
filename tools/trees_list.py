@@ -12,7 +12,7 @@ for f in ('trees', 'palms'):
 KIND = dict(datepalm='date', bananas='banana', hollowtree='hollow', climber='vines', fallentree='fallen', ferns='fern', bush='undergrowth')
 WHERE = dict(sal='inside', teak='inside hill', banyan='square road village', peepal='square village', mango='grove village', neem='village road', tamarind='road village', jackfruit='village grove', jamun='river grove', kadamba='river pond', arjuna='river', shisham='edge river', semal='edge inside', palash='edge dry', amaltas='edge road', ashoka='village square', babul='dry field', khejri='dry field', ber='dry edge', bamboo='edge village river', banana='village pond', palmyra='field pond coast', coconut='coast pond village', date='dry field pond', areca='grove coast', deodar='hill', chir='hill', vines='inside', hollow='inside', fallen='inside', deadtree='edge dry', sapling='inside', fern='inside', undergrowth='inside', tallgrass='edge')
 SIZE = dict(sal_3='young', teak_3='young', banyan_2='mid', peepal_3='young', mango_3='young', neem_3='young', babul_3='young', ashoka_2='young')
-RARE = ('bamboo_3',)      # bamboo in flower, dry and golden: once in a lifetime
+RARE = ('bamboo_3', 'mango_2')      # bamboo in flower, dry and golden: once in a lifetime
 LOW = ('fern', 'undergrowth', 'tallgrass', 'sapling'); MID = ('mango', 'jackfruit', 'palash', 'ashoka', 'babul', 'khejri', 'amaltas', 'shisham', 'date', 'banana', 'ber')
 kind = lambda n: KIND.get(n.split('_')[0], n.split('_')[0]); lacking = {kind(n) for n in N if n not in M['nodes']}; out = []
 def cut(n):
