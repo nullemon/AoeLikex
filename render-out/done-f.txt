@@ -326,3 +326,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:7
+mkdir -p render-out/surjanhada && python3 tools/blender/footheroes.py render-out/surjanhada surjanhada:0
