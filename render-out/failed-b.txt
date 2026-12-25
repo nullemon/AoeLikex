@@ -42,3 +42,8 @@ exit 1  mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py rend
     _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
                                                                                                                                                       ~~~~~^^^^^^
 KeyError: 'spearman'
+exit 1  mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:0:test
+  File "/home/user/AoeLikex/tools/blender/heroes.py", line 302, in <lambda>
+    _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
+                                                                                                                                                      ~~~~~^^^^^^
+KeyError: 'spearman'
