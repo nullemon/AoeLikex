@@ -60,21 +60,22 @@ def cartmaker():
     class Cart(gp.Cannon):
         def __init__(self): self.root = joint(); self.oxen = None; self.build(); self.herd()
         def build(self):
-            c = self.car = joint(self.root, (-.52, 0, .40)); W, K = Kit(), Kit(); wood = D['wood']; self.wheels = []
-            for y in (1, -1):      # tall spoked wheels, half of the spokes in the owner's colour so that they are seen to turn
-                w = joint(c, (0, y * .40, 0)); self.wheels.append(w); G = Kit(); N, r = 48, .37; ang = [PI2 * k / N for k in range(N + 1)]; sec = ((-.04, -.03), (-.04, .03), (.04, .03), (.04, -.03), (-.04, -.03))
+            c = self.car = joint(self.root, (-.52, 0, .49)); W, K = Kit(), Kit(); wood = D['wood']; self.wheels = []
+            for y in (1, -1):      # tall spoked wheels, a third of the spokes in the owner's colour so that they are seen to turn
+                w = joint(c, (0, y * .40, 0)); self.wheels.append(w); G = Kit(); N, r = 48, .46; ang = [PI2 * k / N for k in range(N + 1)]; sec = ((-.04, -.03), (-.04, .03), (.04, .03), (.04, -.03), (-.04, -.03))
                 G.rows([[((r + a) * math.cos(q), b, (r + a) * math.sin(q)) for a, b in sec] for q in ang], [[wood * (1.1 if k % 12 else .5)] * 5 for k in range(N + 1)])
-                for k in range(8): q = PI2 * k / 8; G.lathe((0, 0, 0), (math.cos(q), 0, math.sin(q)), [(.05, .026, D['team'] if k % 2 == 0 else wood * 1.2), (r - .02, .022, D['team'] if k % 2 == 0 else wood * 1.2)], 7)
+                for k in range(9): q = PI2 * k / 9; G.lathe((0, 0, 0), (math.cos(q), 0, math.sin(q)), [(.05, .026, D['team'] if k % 3 == 0 else wood * 1.2), (r - .02, .022, D['team'] if k % 3 == 0 else wood * 1.2)], 7)
                 G.lathe((0, -y * .06, 0), (0, y, 0), [(0, .001, wood), (0, .07, wood), (.13, .06, wood), (.16, .03, D['bronze']), (.16, .001, D['bronze'])], 12); G.make(TIMBER, w)
             W.lathe((0, -.36, 0), (0, 1, 0), [(0, .035, wood), (.72, .035, wood)], 8)
             plank = [np.array(core.lin(h)[:3]) if not isinstance(wood, Vector) else Vector(core.lin(h)[:3]) for h in ('#a87242', '#95613a', '#b37d4a')]
             for k in range(6): self.slab(W, (-.62, .62), -.29 + .116 * k, .108, .07, .035, plank[k % 3])
             for y in (1, -1):
-                W.tube([(-.60, y * .20, .06), (.45, y * .17, .06), (.98, 0, .10)], .030, wood, 7)      # the two poles meet at the yoke
+                W.tube([(-.60, y * .20, .06), (.45, y * .17, .06), (.90, 0, -.01)], .030, wood, 7)      # the two poles meet where the beam of the yoke begins
                 for x in (-.56, -.20, .20, .56): W.tube([(x, y * .33, .06), (x, y * .38, .36)], .020, wood, 6)
                 for z in (.20, .33): W.tube([(-.60, y * (.33 + .05 * (z - .06) / .3), z), (.60, y * (.33 + .05 * (z - .06) / .3), z)], .018, plank[2], 6)
-            W.make(TIMBER, c)
-            cloth = ('#cdaa74', '#bd975f', '#d9ba86', '#b48c55')      # sacks of grain, tied at the neck; one is open
+            W.make(TIMBER, c); self.prop = joint(self.root); Q = Kit()      # without the oxen the pole rests on a forked prop
+            for y in (1, -1): Q.tube([(.30 + .02, y * .16, 0), (.30, y * .01, .40), (.30, -y * .06, .52)], .018, wood, 6)
+            Q.make(TIMBER, self.prop); cloth = ('#cdaa74', '#bd975f', '#d9ba86', '#b48c55')      # sacks of grain, tied at the neck; one is open
             for k, (x, y, z, a) in enumerate([(-.40, .15, .10, 10), (-.40, -.15, .10, -8), (.0, .15, .10, 5), (.0, -.15, .10, -12), (.40, .15, .10, -6), (.40, -.15, .10, 9), (-.20, .10, .29, 60), (-.18, -.14, .29, 100), (.20, -.10, .29, 80), (.22, .14, .29, 95), (.0, .0, .46, 12)]):
                 q = joint(c, (x, y, z)); q.rotation_euler = (0, 0, R(a)); m = mat(cloth[k % 4], .95, noise=.18, scale=11)
                 loft([(0, .15, .10), (.05, .20, .135), (.12, .20, .135), (.18, .13, .085)], m, q, sq=2.8, seg=16, sub=3); ball(.045, m, q, (.20, 0, .10), (1, .8, .8), seg=8); tube([(.165, .035 * math.cos(t), .10 + .035 * math.sin(t)) for t in np.linspace(0, PI2, 8)], .010, mat('#7a2a1c', .8), q, seg=5)
@@ -85,14 +86,12 @@ def cartmaker():
         def slab(self, W, xs, y, wy, z, h, col):
             s = ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)); W.rows([[Vector((x, y + a * wy / 2, z + b * h / 2)) for a, b in s] for x in xs], [[col] * 5] * 2)
         def pose(self, anim, i, n, d):
-            self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); left = anim == 'left'; walk = anim == 'walk'; stride = .827 * .81 / .64      # what the oxen cover in one round of steps
-            self.car.rotation_euler = (0, R(13 if left else (1.0 * math.sin(PI2 * 2 * i / 8) if walk else 0)), 0)      # left behind it rests on its pole
-            for w in self.wheels: w.rotation_euler = (0, R(90 * i / 8) if walk else R(8), 0)      # a quarter turn a round looks steady: every second spoke is in the owner's colour
+            self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); left = anim == 'left'; walk = anim == 'walk'
+            self.car.rotation_euler = (0, R(2 if left else (1.0 * math.sin(PI2 * 2 * i / 8) if walk else 0)), 0)      # left behind it rests on its pole
+            for w in self.wheels: w.rotation_euler = (0, R(120 * i / 8) if walk else R(8), 0)      # a third of a turn a round looks steady: every third spoke is in the owner's colour
             for o in self.oxen.children_recursive: o.hide_render = left
-            if not left:
-                for b, (j, own) in enumerate(self.beasts):
-                    for k, objs in enumerate(own):
-                        for o in objs: o.hide_render = k != ((i + 3 * b) % 8 if walk else 2 + 4 * b)
+            for o in self.prop.children_recursive: o.hide_render = not left
+            if not left: self.pull(i if walk else None)      # the steps of the team and its yoke: gunpowder.py; one round covers moves_gun.OX['stride'], as much as the third of a turn of the wheels
             bpy.context.view_layer.update()
     return Cart
 
