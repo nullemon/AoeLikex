@@ -5,18 +5,18 @@
   "title": "The Lost Winter",
   "when": "Kollam and Varkala, November 1739 to February 1740",
   "story": "The Dutch buy pepper on this coast and want to say what it costs. You are <b>Marthanda Varma</b>, king of Travancore. You no longer listen to them, and you have taken the lands of small rulers who sold to them. Their governor threatened to invade you. You answered that you were thinking of invading Europe yourself. Now Dutch soldiers are marching from Kollam, with Kollam and Kayamkulam beside them. And word comes that the horsemen of Chanda Sahib are at your southern border. You have one army. Divide it well.",
-  "hint": "Hold the stockade at Varkala with half your men while the others ride south and come back.",
+  "hint": "Hold the wooden fort at Varkala with half your men while the others ride south and come back.",
   "goals": [
-   "Hold the stockade of Varkala",
+   "Hold the wooden fort of Varkala",
    "Drive Chanda Sahib’s riders from the south and return",
    "Lose neither border"
   ],
   "messages": [
    "The powder store near Kollam has blown up! Fall back.",
-   "Fall back to Varkala. The stockade must hold.",
+   "Fall back to Varkala. The wooden fort must hold.",
    "A rider from the south: Chanda Sahib is over the border.",
    "Half the army goes south. The other half stays with you.",
-   "Dutch grenades at the palisade. Keep the powder away!",
+   "The Dutch are throwing grenades at the fence. Keep the powder away!",
    "Dust in the south. Are those our men?",
    "They are back! Open the gate for them."
   ],
@@ -93,7 +93,7 @@
   "goals": [
    "Test the walls of Kollam",
    "Drill your men with De Lannoy",
-   "Win the open battle and make Kayamkulam yield"
+   "Win the open battle and make Kayamkulam give up"
   ],
   "messages": [
    "The walls of Kollam are strong. Achyuta Variyar is on them.",
@@ -102,7 +102,7 @@
    "Load! Wait for the word. Fire!",
    "The first group is ready. Hear how it fires as one.",
    "Kayamkulam’s army is coming into the open.",
-   "Their line is giving way. Offer them terms."
+   "Their line is giving way. Offer them peace."
   ],
   "won": "Kayamkulam has yielded. Treat its people well, for they are yours now.",
   "lost": "Courage alone was not enough. Give De Lannoy more time with your men before you go north.",

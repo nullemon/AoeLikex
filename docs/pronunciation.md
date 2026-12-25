@@ -492,3 +492,4 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Seleucus | si-LOO-kus | səlˈuːkəs | the English way; in Hindi सेल्यूकस |
 | Megasthenes | muh-GAS-thuh-neez | məɡˈæsθəniːz | the English way; in Hindi मेगस्थनीज़ |
 | Indus | IN-dus | ˈɪndəs | the English word; in Hindi सिंधु |
+| salai | SAA-lI | sˈɑːlI | शालै; the word in the text of Kandalur |
