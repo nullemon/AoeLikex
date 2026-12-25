@@ -692,12 +692,15 @@ def rider_flags():
     return {i: Flag(foot=(0, 0, 0), top=LA.FLAGS[f][0] - .38, long=LA.FLAGS[f][1], high=LA.FLAGS[f][2], end=.45, cut=.2, wind=OC.Wind((-6.2, .9, 0), .34, 50 + i), seed=50 + i, nu=33, nv=21, live=1.2) for i, (_, _, _, _, f) in enumerate(HORSES) if f is not None}
 
 
+def rider_uv(): return next(iter(rider_flags().values())).uv
+
+
 def draw_horses(frames):
     """Riders at a canter, the camera rides beside them."""
     import bpy, time, tempfile, opening_army as OA, opening_land as LA
     tmp = tempfile.mkdtemp(); sun = (64., 10.); K = unpack('horses'); s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, 10, True, 1.6; s.render.motion_blur_shutter = .32; cam.data.lens = 58; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; M = LA.stuffs(); R_ = riders(K); T = [LA.Troupe(r, M, 'rider') for r in R_]; v = R_[0].gait.v; fl = []
     for i, (_, _, _, _, f) in enumerate(HORSES):
-        if f is not None: q = K['flag%d' % i].astype(float); fl.append((R_[i], Mover(flat_mesh('riderflag', q[0], OC.grid_faces(33, 21), LA.flag_plain('riderflag%d' % i, LA.FLAGS[f][3]))), q))
+        if f is not None: q = K['flag%d' % i].astype(float); fl.append((R_[i], Mover(flat_mesh('riderflag', q[0], OC.grid_faces(33, 21), LA.flag_plain('riderflag%d' % i, LA.FLAGS[f][3], '#b98a3a'), dict(at=np.c_[rider_uv(), 0 * rider_uv()[:, :1]]))), q))
     ground(-14, 34, -10, 14, .06); g = np.random.RandomState(6); spots = []
     while len(spots) < 3600:
         x, y = g.uniform(-12, 34), g.uniform(-7.5, 15)
@@ -719,7 +722,7 @@ def draw_horses(frames):
 def draw_title(frames):
     """The carved wall: a cloud's shadow leaves it, the morning sun runs over the relief, dust drifts by, the camera comes to rest."""
     import bpy, time, tempfile, opening_wall as WA
-    tmp = tempfile.mkdtemp(); s, cam = scene(sun=(212., 34.), exposure=float(os.environ.get('EXPOSURE', -.35)), power=9.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, True, 1.6; sun = bpy.data.objects['sun']; sun.data.angle = R(1.6); sun.data.color = (1, .79, .52)
+    tmp = tempfile.mkdtemp(); s, cam = scene(sun=(212., 34.), exposure=float(os.environ.get('EXPOSURE', -.05)), power=9.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, True, 1.6; sun = bpy.data.objects['sun']; sun.data.angle = R(1.6); sun.data.color = (1, .79, .52)
     h, c = WA.heights(); ny, nx = h.shape; u = WA.W / 100 / nx; yy, xx = np.mgrid[0:ny, 0:nx]; V = np.stack([(xx + .5) * u - WA.W / 200, -h * 1.15, (ny - yy - .5) * u], -1).reshape(-1, 3); i = np.arange(ny * nx).reshape(ny, nx); F = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4)
     m = Mat('stone'); r = m.attr('rest'); g_ = m.noise(r, 90., 4, .6); flat_mesh('wall', V, F, m.set(Base_Color=m.attr('col'), Roughness=.86, Specular_IOR_Level=.22, Normal=m.bump(g_, .35, .004)), {'rest': V}, {'col': c.reshape(-1, 3)}); del V, F, xx, yy, h, c
     # the edge of the shadow: as uneven as the edge of a cloud
@@ -727,7 +730,7 @@ def draw_title(frames):
     ease = lambda t, a, b: (lambda q: q * q * q * (q * (6 * q - 15) + 10))(min(1, max(0, (t - a) / (b - a))))
     def light(t):
         q = ease(t, -.6, 3.5); az, el = R(190 + 34 * q), R(24 + 12 * q); d = V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)); x = np.cross((0, 0, 1), d); x /= np.linalg.norm(x); x = x if x[0] > 0 else -x; y = np.cross(d, x); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x, y, d, V3(-5.0 + 12.4 * ease(t, -.9, 3.3), 0, 2.25) + 30 * d; return look(d, (0, 0, 0)), M
-    def eye(t): q = ease(t, -2.6, 3.5); return look(V3(-.20 * (1 - q), -11.25 + .65 * q, 2.10 + .13 * q) + by_hand(t, 21, .012) * (1 - ease(t, 1.5, 3.5)), V3(-.07 * (1 - q), 0, 2.255))
+    def eye(t): q = ease(t, -2.6, 3.5); return look(V3(-.09 * (1 - q), -11.35 + .42 * q, 2.14 + .10 * q) + by_hand(t, 21, .012) * (1 - ease(t, 1.5, 3.5)), V3(-.03 * (1 - q), 0, 2.25))
     wind = OC.Wind((1.9, .05, .42), .5, 9); P = [(g.uniform(-3.5, 1.6), g.uniform(-6.5, 1.5), g.uniform(-2.2, -.5), g.uniform(.5, 1.2), 1.4) for _ in range(46)]; du = Dust(P, wind, ((-5.5, -3.4, -.3), (5.5, .1, 4.6)), cell=.07, seed=12, grains=420, dens=.42, grow=1.7, tint='#d8b48c'); cam.data.lens = 52.5; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6; cam.data.dof.focus_distance = 10.6
     # single grains that catch the sun
     n = 420; Q = np.stack([g.uniform(-5.5, 4.5, n), -g.uniform(.25, 6.5, n) ** 1., g.uniform(-.4, 4.4, n)], 1); sp = g.uniform(.10, .55, n); ph = g.uniform(0, 6.28, (n, 3)); rad = .0022 * g.gamma(4., .25, n)[:, None, None]; O = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float); OF = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]

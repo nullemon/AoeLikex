@@ -77,11 +77,12 @@ def track(shots):
 
 
 if __name__ == '__main__':
-    outs, names, film = [os.path.abspath(o) for o in sys.argv[1].split(',')], sys.argv[2].split(','), os.path.abspath(sys.argv[3]); shots, L, gone, size = [], [], [], os.environ.get('SIZE', '1920:1080')
+    outs, names, film = [os.path.abspath(o) for o in sys.argv[1].split(',')], sys.argv[2].split(','), os.path.abspath(sys.argv[3]); shots, L, gone, wide, size = [], [], [], [], os.environ.get('SIZE', '1920:1080')
     for w in names:
         d = next((os.path.join(o, w) for o in outs if os.path.isdir(os.path.join(o, w))), None)
         if not d: sys.exit('no pictures of ' + w)
-        fs = sorted(f for f in os.listdir(d) if f.endswith('.png') and len(f) == 8); one = len(names) == 1; a = int(os.environ.get('FROM', fs[0][:4])) if one else 0; z = int(os.environ.get('TO', fs[-1][:4])) if one else LONG[w] - 1; gone += [w + '/%04d' % k for k in range(a, z + 1) if '%04d.png' % k not in fs]; shots.append((w, (z - a + 1) / FPS, a / FPS)); L += ['-framerate', str(FPS), '-start_number', str(a), '-t', '%.5f' % ((z - a + 1) / FPS), '-i', os.path.join(d, '%04d.png')]
+        from PIL import Image
+        fs = sorted(f for f in os.listdir(d) if f.endswith('.png') and len(f) == 8); one = len(names) == 1; a = int(os.environ.get('FROM', fs[0][:4])) if one else 0; z = int(os.environ.get('TO', fs[-1][:4])) if one else LONG[w] - 1; gone += [w + '/%04d' % k for k in range(a, z + 1) if '%04d.png' % k not in fs]; wide.append(Image.open(os.path.join(d, fs[0])).width); shots.append((w, (z - a + 1) / FPS, a / FPS)); L += ['-framerate', str(FPS), '-start_number', str(a), '-t', '%.5f' % ((z - a + 1) / FPS), '-i', os.path.join(d, '%04d.png')]
     if gone: sys.exit('pictures missing: %s' % ' '.join(gone))
-    x = track(shots); w = film + '.f32'; x.astype(np.float32).tofile(w); n = len(shots); flt = ''.join('[%d:v]scale=%s:flags=lanczos,setsar=1,format=yuv444p[v%d];' % (i, size, i) for i in range(n)) + ''.join('[v%d]' % i for i in range(n)) + 'concat=n=%d:v=1:a=0,format=yuv420p[v]' % n
+    x = track(shots); w = film + '.f32'; x.astype(np.float32).tofile(w); n = len(shots); flt = ''.join('[%d:v]format=gbrp,scale=%s:flags=lanczos+accurate_rnd+full_chroma_int,%ssetsar=1,format=yuv444p[v%d];' % (i, size, 'unsharp=5:5:%s:3:3:0,' % os.environ.get('SHARP', '.55') if wide[i] < int(size.split(':')[0]) else '', i) for i in range(n)) + ''.join('[v%d]' % i for i in range(n)) + 'concat=n=%d:v=1:a=0,format=yuv420p[v]' % n
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *L, '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w, '-filter_complex', flt, '-map', '[v]', '-map', '%d:a' % n, '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '16'), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', film], check=True); os.remove(w); print(film, round(len(x) / SR, 2), 's', os.path.getsize(film) // 1000, 'kB')
