@@ -317,11 +317,10 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:4
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:0
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes porus:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:0
+mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes porus:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:2
