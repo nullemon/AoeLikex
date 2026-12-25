@@ -439,3 +439,4 @@ mkdir -p render-out/fortworks && for w in malik6 malik7; do python3 tools/blende
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 12-15
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 64-67
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:6
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 36-39
