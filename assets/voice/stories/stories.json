@@ -3101,6 +3101,60 @@
   ],
   "key": "34ff0a3ae1d6"
  },
+ "uncle_story": {
+  "s": 39.49,
+  "at": [
+   0.04,
+   2.29,
+   9.47,
+   13.02,
+   17.75,
+   21.47,
+   26.55,
+   32.08,
+   35.8
+  ],
+  "say": [
+   "You are Pulakeshin.",
+   "When your father died you were a child, and his brother Mangalesha took the throne.",
+   "Only until you are grown, people said.",
+   "Now you are grown, and he wants to give it to his own son.",
+   "So you left Vatapi with a few friends.",
+   "Your uncle has the great army, and it carries your own flag.",
+   "But an army must eat, and his men take their grain from the villages.",
+   "You have a store of grain and a few carts.",
+   "The villages will follow the one who feeds them."
+  ],
+  "key": "7dad1447a238"
+ },
+ "uncle_truth": {
+  "s": 71.28,
+  "at": [
+   0.04,
+   3.76,
+   14.2,
+   20.45,
+   28.59,
+   32.21,
+   40.51,
+   54.29,
+   63.29,
+   67.48
+  ],
+  "say": [
+   "What happened about six hundred and ten.",
+   "Pulakeshin came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life.",
+   "The poem was written by Pulakeshin's own poet, so we hear only one side.",
+   "Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace.",
+   "Most historians believe the older poem.",
+   "Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince.",
+   "Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a \"Ranavikrama\", and that was a title of Mangalesha, but some think another king was meant.",
+   "When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima.",
+   "He won one of them as a friend and beat the other.",
+   "The grain and the villages in this game are ours."
+  ],
+  "key": "6313a455462b"
+ },
  "varkala_story": {
   "s": 41.74,
   "at": [
