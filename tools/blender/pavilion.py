@@ -8,7 +8,7 @@
     MOVE=8:0-47/192 BOX=.1,.6,.3,.5                     moments 0 to 47 of a round of 8 s in 192 that has no seam (see moments())
     TILE=4x2:3                                          only tile 3 of 4 columns and 2 rows (see snap() in scenery.py)
 The whole at once needs 6 GB of memory; far and near are made one after the other and laid together: near = frame,cloth,lamp,table with ALPHA=1.
-Parts: sky, land, city, road, frame (pillars, arch, beam, balustrade), cloth, lamp, table. CAST and CAST2: folders written by opening_cast.py.
+Parts: sky, land, city, road, frame (pillars, arch, beam, balustrade), cloth, lamp, table. CAST and CAST2: folders written by opening_cast.py; KEEP: folder for what is worked out once.
 All ground here is measured in metres from a point on the floor under the eye; +Y is the view, the river lies 62 m below.
 """
 import sys, os
@@ -23,6 +23,7 @@ import age4
 
 W, H = int(os.environ.get('W', 640)), int(os.environ.get('H', 360)); TALL = H > W
 SCR = '/tmp/claude-0/s/147468862314/scratchpad'
+KEEP = os.environ.get('KEEP') or os.path.join(OUT, 'keep')          # carved slabs, worn hills and settled cloth, worked out once
 CASTS = [os.environ.get('CAST', os.path.join(os.path.dirname(OUT), 'cast')), os.environ.get('CAST2', os.path.join(os.path.dirname(OUT), '..', 'opening', 'cast'))]
 SUN = (-12., 5.8) if W >= H else (-9.5, 6.5)     # low over the river, in the second opening of the arch, clear of the menu
 RIVER = -62.
@@ -97,7 +98,7 @@ def ranges():
                 if k != i and zz[k] < zz[i]: zz[i] = (zz[i] + K[i] * zz[k]) / (1 + K[i])
             z = np.array(zz).reshape(ny, nx); z = z + .10 * (nd.gaussian_filter(z, 1) - z)
         return dict(z=z.astype(np.float32), wet=np.log(A).reshape(ny, nx).astype(np.float32), x0=xs[0], y0=ys[0], c=c)
-    f = os.path.join(OUT, 'keep', 'ranges.npz'); os.makedirs(os.path.dirname(f), exist_ok=True)
+    f = os.path.join(KEEP, 'ranges.npz'); os.makedirs(os.path.dirname(f), exist_ok=True)
     if not os.path.exists(f): t = '%s.%d.npz' % (f, os.getpid()); np.savez(t, **make()); os.replace(t, f)
     RANGE.update({k: v for k, v in np.load(f).items()}); print('ranges', float(RANGE['z'].max()), flush=True); return RANGE
 
@@ -174,10 +175,19 @@ def moments(path):
         t = time.time(); u = k / n
         for v in V: v.outputs[0].default_value = u
         for j, e, z, h in J: w = 2 * math.pi * u; j.rotation_euler = (e[0] + R(1.3) * math.sin(3 * w + h), e[1] + R(.6) * math.sin(2 * w + h * 2), e[2] + R(.5) * math.sin(w + h)); j.location.z = z + .035 * math.sin(2 * w + h * 1.7)
-        s.render.filepath = f; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('moment', k, round(time.time() - t), 's', flush=True)
+        flicker(u); s.render.filepath = f; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('moment', k, round(time.time() - t), 's', flush=True)
 
 
 BOATS = []
+WICKS = []
+
+
+def flicker(u):
+    """Flames and the light they give at moment u (0 to 1) of the round: each breathes in its own way, now and then one ducks."""
+    for i, (o, at, h) in enumerate(WICKS):
+        k = lambda m, p: math.sin(2 * math.pi * m * u + i * 2.399 + p); b = 1 + .07 * k(7, 0) + .05 * k(13, 1) + .03 * k(29, 2) - .22 * max(0, k(2, 3)) ** 24; lean = R(4 * k(3, 1) + 3 * k(11, 2) + 9 * max(0, k(2, 3)) ** 24); m = __import__('mathutils').Matrix; o.matrix_world = m.Translation(Vector(at)) @ m.Rotation(lean, 4, 'Y') @ m.Rotation(R(3 * k(5, 4)), 4, 'X') @ m.Diagonal((1.04 - .04 * b, 1.04 - .04 * b, b, 1)) @ m.Translation(-Vector(at))
+    L = [o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.name.startswith(('diya', 'lamp'))]
+    for i, o in enumerate(L): e = o.get('full') or o.data.energy; o['full'] = e; k = lambda m, p: math.sin(2 * math.pi * m * u + i * 1.7 + p); o.data.energy = e * (1 + .06 * k(5, 0) + .05 * k(11, 1) + .03 * k(23, 2) - .12 * max(0, k(2, 3)) ** 16)
 
 
 def river_water():
@@ -352,7 +362,7 @@ def drip(s, y0, y1, step=16, z=0.):
 class Kept: pass
 def kept(name, make):
     """Carvings take a while: each is worked out once and kept in <outdir>/keep. FRESH=1 cuts them anew."""
-    d = os.path.join(OUT, 'keep'); os.makedirs(d, exist_ok=True); f = os.path.join(d, name + ('_tall' if TALL else '') + '.npz')
+    d = KEEP; os.makedirs(d, exist_ok=True); f = os.path.join(d, name + ('_tall' if TALL else '') + '.npz')
     if not os.path.exists(f) or os.environ.get('FRESH'):
         s = make(); extra = None
         if isinstance(s, tuple): s, extra = s
@@ -471,7 +481,7 @@ def silk(name, col, glow, edge='#d8a23c', width=1., band=.07):
 
 def curtain(side=1, wide=1.25, m=None, tie=.40, seed=2, yo=.55, name='r'):
     """A hanging on its rod, drawn to the pillar by a cord: worked out as cloth in drape.py. MOMENT=k of a round of moments for the moving picture."""
-    import drape; top = ZB + .02; zt = top * (1 - tie * (1 if not TALL else .9)); k = int(os.environ.get('MOMENTS', 0)); q = drape.hang(OUT, name + ('_tall' if TALL else '') + ('_%d' % k if k else ''), top=top, wide=wide, tie_z=zt, tie_x=.17, seed=seed, moments=k); P = q[0]; nv, nu = P.shape[:2]; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv)); X0 = PX + .30
+    import drape; top = ZB + .02; zt = top * (1 - tie * (1 if not TALL else .9)); k = int(os.environ.get('MOMENTS', 0)); q = drape.hang(KEEP, name + ('_tall' if TALL else '') + ('_%d' % k if k else ''), top=top, wide=wide, tie_z=zt, tie_x=.17, seed=seed, moments=k); P = q[0]; nv, nu = P.shape[:2]; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv)); X0 = PX + .30
     o = surface(side * (X0 - P[..., 0]), PY - yo + P[..., 1], P[..., 2], m, np.stack([1 - u, v, 0 * u], -1)); b = o.modifiers.new('f', 'SUBSURF'); b.levels = b.render_levels = 1; o.modifiers.new('s', 'SOLIDIFY').thickness = .003; o['moments'] = len(q); cord = brass('cord', '#a8793a', .6); r = P[int(round((top - zt) / (top - .04) * (nv - 1)))]; c, a, w = side * (X0 - r[:, 0].mean()), PY - yo + r[:, 1].mean(), (r[:, 0].max() - r[:, 0].min()) / 2 + .012; d = (r[:, 1].max() - r[:, 1].min()) / 2 + .012
     for k in range(4):                                                 # a twisted cord, wound three times and a half
         for tw in (0, math.pi): tube([(c + (w + .006 * math.cos(9 * a_ + tw)) * math.cos(a_), a + (d + .006 * math.sin(9 * a_ + tw)) * math.sin(a_), zt - .02 + .019 * k + .003 * math.sin(a_ * 2 + k)) for a_ in np.linspace(0, 6.283, 90)[:-1]], .0062, cord, closed=True, seg=7)
@@ -486,7 +496,7 @@ def drapes():
 
 
 def wick(at, h, flame):
-    v = []; [v.append((at[0] + math.cos(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[1] + math.sin(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[2] + h * t)) for t in np.linspace(0, 1, 12) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]; o = mesh(v, [(i * 12 + k, i * 12 + (k + 1) % 12, i * 12 + 12 + (k + 1) % 12, i * 12 + 12 + k) for i in range(11) for k in range(12)], flame); o.visible_shadow = False; ANCHOR['flames'].append((*at, h)); return o
+    v = []; [v.append((at[0] + math.cos(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[1] + math.sin(a) * h * .17 * math.sin(math.pi * t ** .62) ** .9, at[2] + h * t)) for t in np.linspace(0, 1, 12) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]; o = mesh(v, [(i * 12 + k, i * 12 + (k + 1) % 12, i * 12 + 12 + (k + 1) % 12, i * 12 + 12 + k) for i in range(11) for k in range(12)], flame); o.visible_shadow = False; ANCHOR['flames'].append((*at, h)); WICKS.append((o, tuple(at), h)); return o
 
 
 def lamp(at, k=1.):
