@@ -54,6 +54,7 @@ export const CAMPAIGNS = [
     { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
     { id: 'jaitpur', title: 'The Ring Around the Ring', place: 'Uttar Pradesh', year: '1729' },
     { id: 'delhi', title: 'Before Delhi', place: 'Delhi', year: '1737' },
+    { id: 'bhopal', title: 'Bhopal', place: 'Madhya Pradesh', year: '1737' },
   ] },
 ];
 // Not in the menu yet: shown only at the address ?shivaji, until Purandar and Pratapgad both stand and Shivaji, the Mavala and the Maratha horseman have figures of their own.

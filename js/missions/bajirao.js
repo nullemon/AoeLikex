@@ -5,6 +5,7 @@ import { UNITS } from '../data.js';
 import dry from '../lands/palkhed.js';
 import tal from '../lands/jaitpur.js';
 import city from '../lands/delhi.js';
+import lake from '../lands/bhopal.js';
 import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock } from './kit.js';
 import { many, far, know, mapped, ping, spot, calm, off } from './pratap_land.js';
 import { begin, ramparts } from './shivaji_land.js';
@@ -33,7 +34,7 @@ export const palkhed = {
     begin(g, { phase: 'ride', L: { ...START }, seen: 0, guns: [1, 2, 3, 4].map((k) => ({ x: START.x + 1 + k * 1.8, y: START.y + 1 })), thirst: 0, n: 0, next: 0, home: 0, said: 0 });
     clear(g, (e) => far(e, CAMP) < 8 || WATER.some((w) => far(e, w.at) < 5) || far(e, START) < 7);
     village(g, [[60, 80], [63, 79], [59, 84], [66, 82], [64, 87], [61, 87], [28, 91], [32, 90], [28, 95], [33, 97], [87, 58], [90, 59], [92, 62], [40, 43], [43, 43], [40, 47], [63, 43], [65, 46], [79, 33], [82, 31], [83, 34]]);
-    put(g, 'bajirao', 0, O + 103, O + 60); ranks(g, 'marathahorse', 0, O + 98, O + 60, 26, 5);
+    put(g, 'bajirao', 0, O + 103, O + 60)[0].firm = 1; ranks(g, 'marathahorse', 0, O + 98, O + 60, 26, 5);
     put(g, 'nizam', 1, START.x, START.y); ranks(g, 'nizamhorse', 1, START.x - 3, START.y, many(g, 18), 6); ranks(g, 'swordsman', 1, START.x + 2, START.y - 4, many(g, 12), 6); ranks(g, 'matchlockman', 1, START.x + 2, START.y + 4, many(g, 12), 6);
     g.task.guns.forEach((p, k) => { for (const M of put(g, 'cannon', 1, p.x, p.y)) { M.gun = k; M.fled = true; M.firm = 1; M.cooldown = 1e9; } });
     mine(g, 1).forEach((u, k) => { if (u.type !== 'cannon') { u.camp = 1; const a = k * 2.4, r = u.def.hero ? 0 : 1.6 + Math.sqrt(k) * 0.85; u.ox = Math.cos(a) * r; u.oy = Math.sin(a) * r; } });
@@ -147,7 +148,7 @@ export const jaitpur = {
     village(g, [[29, 57], [31, 60], [33, 56], [35, 58], [36, 54], [38, 51], [38, 47], [43, 49], [44, 45], [45, 41], [42, 39], [47, 43], [48, 39], [49, 36], [39, 43], [34, 62]]);
     const E = BANGASH; for (const [x, y] of [[-4, -4], [0, -6], [4, -4], [-6, 1], [-4, 5], [1, 6], [5, 4]]) calm(raise(g, 'camp', 1, E.x + x, E.y + y));
     for (let k = 0; k < 40; k++) { const a = (k / 40) * 6.283, x = Math.floor(E.x + Math.cos(a) * 10.5), y = Math.floor(E.y + Math.sin(a) * 10.5); if ([0, 1.35, 4.6, 6.283].some((d) => Math.abs(a - d) < 0.36)) continue; if (g.canPlace(0, 'wall', x, y, true)) { const w = g.addBuilding('wall', 1, x, y, true); w.style = 1; calm(w); } } // he "entrenched himself"
-    put(g, 'bajirao', 0, COMES.x, COMES.y); ranks(g, 'marathahorse', 0, COMES.x - 6, COMES.y - 4, 66, 11);
+    put(g, 'bajirao', 0, COMES.x, COMES.y)[0].firm = 1; ranks(g, 'marathahorse', 0, COMES.x - 6, COMES.y - 4, 66, 11);
     put(g, 'bangash', 1, E.x, E.y); const home = [...ranks(g, 'mughalhorse', 1, E.x, E.y - 2, many(g, 20), 5), ...ranks(g, 'swordsman', 1, E.x + 2, E.y + 1, many(g, 18), 6), ...ranks(g, 'matchlockman', 1, E.x + 6, E.y - 3, many(g, 10), 3)]; for (const u of [...home, ...mine(g, 1, 'bangash')]) { u.camp = 1; u.ox = u.x - E.x; u.oy = u.y - E.y; }
     POSTS.forEach((p, k) => { for (const u of [...ranks(g, 'swordsman', 1, p.at.x, p.at.y, many(g, 4), 4), ...ranks(g, 'mughalhorse', 1, p.at.x, p.at.y + 2, many(g, 2), 3)]) u.post = { ...p.at }; });
     for (const u of [...ranks(g, 'swordsman', 1, FORTGATE.x, FORTGATE.y - 2, many(g, 12), 4), ...ranks(g, 'mughalhorse', 1, FORTGATE.x - 6, FORTGATE.y - 2, many(g, 6), 3), ...ranks(g, 'matchlockman', 1, FORTGATE.x - 2, FORTGATE.y + 3, many(g, 8), 4)]) { u.siege = 1; u.post = { ...FORTGATE }; }
@@ -173,7 +174,7 @@ export const jaitpur = {
     if (!T.free) {
       if (siege.length > 2) { T.fort -= dt / SIEGE; if (T.fort < 0.35 && !T.weak) { T.weak = 1; say(g, 'Maharaja Chhatrasal cannot hold the gate much longer!', true); ping(g, FORTGATE); } if (T.fort <= 0) return done('fort', 'defeat'); if (Math.floor(g.time / 5) !== Math.floor((g.time - dt) / 5)) g.shoot(siege[0], tal.plan.wall.map(([x, y]) => ({ x: O + x, y: O + y, r: 0.5 }))[12], UNITS.matchlockman); }
       else if (near(FORTGATE, 9)) {
-        T.free = g.time; for (const u of siege) { u.siege = 0; } put(g, 'chhatrasal', 0, FORTGATE.x, FORTGATE.y); ranks(g, 'guardsman', 0, FORTGATE.x - 2, FORTGATE.y - 3, 10, 5); ranks(g, 'archer', 0, FORTGATE.x - 2, FORTGATE.y + 3, 10, 5);
+        T.free = g.time; for (const u of siege) { u.siege = 0; } put(g, 'chhatrasal', 0, FORTGATE.x, FORTGATE.y); ranks(g, 'guardsman', 0, FORTGATE.x - 2, FORTGATE.y - 3, 12, 6); ranks(g, 'archer', 0, FORTGATE.x - 2, FORTGATE.y + 3, 12, 6);
         say(g, 'Maharaja Chhatrasal is free. He is asking for you.'); ping(g, FORTGATE); say(g, 'His men of Bundelkhand come out of the gate. They can hold a road for you. Your riders fight best where you are.');
       }
     }
@@ -195,8 +196,8 @@ export const jaitpur = {
       say(g, `Grain carts for Bangash are on ${W.name}.`, true); ping(g, W.at);
     }
     const camp = foes.filter((u) => u.camp && !u.def.hero); if (g.time > T.sally && camp.length > 12) {
-      const held = POSTS.map((p, k) => k).filter((k) => T.held[k]), k = T.son === 1 ? 1 : held.length ? held.sort((a, b) => own.filter((u) => far(u, POSTS[a].at) < NEAR).length - own.filter((u) => far(u, POSTS[b].at) < NEAR).length)[0] : T.m % 4; T.m++; T.sally = g.time + 48;
-      for (const u of camp.sort((a, b) => far(a, POSTS[k].at) - far(b, POSTS[k].at)).filter((u) => u.type !== 'matchlockman').slice(0, many(g, 5) + Math.min(3, T.m >> 1))) { u.camp = 0; u.post = { ...POSTS[k].at }; }
+      const held = POSTS.map((p, k) => k).filter((k) => T.held[k]), k = T.son === 1 ? 1 : held.length ? held.sort((a, b) => own.filter((u) => far(u, POSTS[a].at) < NEAR).length - own.filter((u) => far(u, POSTS[b].at) < NEAR).length)[0] : T.m % 4; T.m++; T.sally = g.time + 54;
+      for (const u of camp.sort((a, b) => far(a, POSTS[k].at) - far(b, POSTS[k].at)).filter((u) => u.type !== 'matchlockman').slice(0, many(g, 5) + Math.min(2, T.m >> 1))) { u.camp = 0; u.post = { ...POSTS[k].at }; }
       say(g, `Bangash sends men against ${POSTS[k].name}.`, true); ping(g, POSTS[k].at);
     }
 
@@ -258,7 +259,7 @@ export const delhi = {
     [[-9, 49], [-9, 52], [-6, 47], [-5, 50], [-5, 54], [-6, 58], [-3, 57], [-3, 53], [3, 53], [1, 58], [5, 57], [6, 50], [9, 49], [6, 47], [10, 41], [12, 44], [10, 46], [6, 41], [4, 44], [8, 41], [-3, 47], [3, 46], [12, 41], [-9, 45]].forEach(([x, y], k) => { const b = raise(g, 'house', 1, O + x, O + y); if (b) { if (k % 3) b.style = 3; calm(b); } });
     for (const [x, y] of [[9, 66], [12, 67], [14, 65], [10, 70], [1, 65], [-2, 66], [3, 68], [34, 72], [36, 70], [58, 42], [60, 44], [49, 87], [51, 85]]) { const b = raise(g, 'house', 1, O + x, O + y); if (b) { b.style = 2; calm(b); } }
     for (let k = 0; k < 4; k++) for (const [d, e] of [[k, 0], [k, 4], [0, k], [4, k + 1]]) if (g.canPlace(0, 'wall', O + 41 + d, O + 38 + e, true)) { const w = g.addBuilding('wall', 1, O + 41 + d, O + 38 + e, true); w.style = 3; calm(w); } // the old fort by the river, half empty
-    put(g, 'bajirao', 0, MALCHA.x, MALCHA.y); ranks(g, 'marathahorse', 0, MALCHA.x + 1, MALCHA.y + 3, 22, 6);
+    put(g, 'bajirao', 0, MALCHA.x, MALCHA.y)[0].firm = 1; ranks(g, 'marathahorse', 0, MALCHA.x + 1, MALCHA.y + 3, 22, 6);
     put(g, 'malharrao', 0, WINGS[0].x, WINGS[0].y); ranks(g, 'marathahorse', 0, WINGS[0].x, WINGS[0].y + 2, 13, 5); put(g, 'ranojishinde', 0, WINGS[1].x, WINGS[1].y); ranks(g, 'marathahorse', 0, WINGS[1].x, WINGS[1].y + 2, 13, 5);
     TRENCH.forEach((p, k) => { for (const M of put(g, 'cannon', 1, p.x, p.y)) { M.gun = k; M.fled = true; M.firm = 1; M.cooldown = 1e9; M.pin = { x: M.x, y: M.y }; } for (const u of put(g, 'matchlockman', 1, p.x + 1, p.y + 1, many(g, 3), 3)) { u.trench = k; } });
     know(g, city.open); mapped(g); for (const p of g.players) p.popCap = 260;
@@ -348,5 +349,115 @@ export const delhi = {
   ending(g) {
     if (g.over === 'victory') return ['Delhi has seen you', 'The court has seen you, and the city stands unhurt. Nobody will say again that Peshwa Bajirao ran away.'];
     return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left', gate: 'A man at the gate' }[g.task.end] || 'The armies have closed in', 'The great prize has cost you too much. Stay outside the gate, and leave sooner.'];
+  },
+};
+
+// ================================================================ 4. Bhopal: the best guns in India, beaten by leaving them alone. First stop every sack of grain on three roads. Then the Nizam marches out in a square with cannon at its corners: whoever
+// rides at it falls, whoever loses sight of it lets it go. He turns back when your riders stay round him, just out of reach, and nothing comes through to feed him.
+const TOWN = spot(52, 60), GOAL = spot(21, 5), ROADS = [
+  { name: 'the road from the north', way: [[21, 5], [21, 13], [28, 33], [34, 50], [40, 56]] }, { name: 'the road from Raisen', way: [[110, 47], [102, 49], [88, 49], [76, 49], [72, 57], [68, 59]] }, { name: 'the road along the lake', way: [[1, 68], [14, 68], [24, 65], [34, 64]] },
+], GRASS = [spot(37, 30), spot(20, 39), spot(52, 5)], BATTERIES = [[35, 60], [37, 52], [54, 46], [66, 38], [74, 45], [71, 56]].map(([x, y]) => spot(x, y)), CORNERS = [[-5, -5], [5, -5], [-5, 5], [5, 5]];
+export const NIZAMS = { REACH: 10, NEAR: 15.5, WIDE: 24 }; // his guns reach so far; round the marching square: where your riders are safe, and where he still feels them
+const EAT = 230, OUTGO = 175, STEP = 0.5, LIMIT = 8; // seconds for his stores; he marches out at the latest; tiles a second; so many carts are enough for him
+
+export const bhopal = {
+  names: NIZAM, flags: NIZAM_FLAGS, weather: 'fair', nobuild: true, notrain: true,
+  land: lake.with({ starts: [[78, 15], [52, 60]], wells: 0, sights: [['well', 49.5, 65.5], ['well', 60.5, 61.5], ['well', 45.5, 60.5], ['fire', 80.5, 12.5], ['haystack', 36.5, 29.5], ['haystack', 38.5, 31.5], ['haystack', 19.5, 38.5], ['haystack', 21.5, 40.5], ['haystack', 51.5, 4.5], ['haystack', 53.5, 6.5]] }),
+  story: 'The emperor has called for the old Nizam, the man you caught at Palkhed. He is back with thirty thousand men and the best guns in India. This time he will not leave them behind. So let him keep them. You are Peshwa Bajirao, and you can wait. He has gone into Bhopal, with the lake at his back, and feels safe there. Your brother Chimaji stands on the Tapti and lets no help come from the south. Now keep every sack of grain out of that town.',
+  hint: 'Stay out of reach of the guns, and take away the grass, the grain and the road.',
+
+  setup(g) {
+    begin(g, { phase: 'shut', food: 1, came: 0, stopped: 0, n: 0, next: 16, grass: [0, 0, 0], load: BATTERIES.map((_, k) => k), said: 0, sortie: 92 });
+    clear(g, (e) => lake.plan.wall.some(([x, y], k, W) => off(e.x - O, e.y - O, [[x, y], W[(k + 1) % W.length]]) < 1.6) || ROADS.some((r) => off(e.x - O, e.y - O, r.way) < 2.2) || BATTERIES.some((b) => far(e, b) < 4) || GRASS.some((b) => far(e, b) < 4) || [[78, 15], [21, 13], [102, 50], [65, 42]].some(([x, y]) => far(e, spot(x, y)) < 6));
+    ramparts(g, lake, 1); for (const b of g.ents) if (b.kind === 'building') calm(b);
+    for (const [type, x, y, style] of [['town', 31, 73, 0], ['town', 46, 60, 3], ['market', 51, 58, 3], ['storehouse', 59, 74, 3]]) { const b = raise(g, type, 1, O + x, O + y); if (b) { if (style) b.style = style; calm(b); } }
+    for (const [x, y] of [[48, 53], [51, 52], [46, 56], [55, 55], [58, 57], [61, 58], [44, 61], [42, 63], [57, 61], [63, 62], [66, 63], [47, 66], [51, 64], [55, 65], [60, 66], [64, 67], [68, 67], [42, 68], [45, 71], [49, 70], [53, 69], [58, 70], [62, 71], [66, 71], [50, 73], [40, 71]]) { const b = raise(g, 'house', 1, O + x, O + y); if (b) { b.style = 2; calm(b); } }
+    for (const [x, y] of [[62, 39], [65, 41], [61, 43], [68, 43], [64, 46], [69, 48]]) calm(raise(g, 'camp', 1, O + x, O + y)); for (const [x, y] of [[80, 11], [76, 11]]) calm(raise(g, 'camp', 0, O + x, O + y));
+    put(g, 'bajirao', 0, O + 78, O + 16)[0].firm = 1; ranks(g, 'marathahorse', 0, O + 77, O + 19, 44, 9); put(g, 'malharrao', 0, O + 22, O + 14); ranks(g, 'marathahorse', 0, O + 22, O + 17, 16, 6); put(g, 'ranojishinde', 0, O + 101, O + 47); ranks(g, 'marathahorse', 0, O + 101, O + 50, 16, 6);
+    BATTERIES.forEach((p, k) => { for (const M of put(g, 'cannon', 1, p.x, p.y)) { M.gun = k; M.fled = true; M.firm = 1; M.cooldown = 1e9; M.pin = { x: M.x, y: M.y }; } for (const u of ranks(g, 'matchlockman', 1, p.x, p.y + 2, many(g, 3), 3)) { u.post = { ...p }; u.wall = 1; } });
+    know(g, lake.open); mapped(g); for (const p of g.players) p.popCap = 260;
+  },
+
+  judge(g) {
+    const T = g.task, P = hero(g, 'bajirao', 'Peshwa Bajirao'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const own = soldiers(g, 0), go = orders(g, 28), near = (p, r) => own.some((o) => far(o, p) < r), done = (end, over) => { T.end = end; g.over = over; }, all = mine(g, 1);
+    if (!P) return done('peshwa', 'defeat'); if (own.length < 10) return done('men', 'defeat');
+    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'He is in Bhopal. Close the roads.'); for (const r of ROADS) ping(g, spot(...r.way[1])); }
+    if (T.said < 2 && g.time > 13) { T.said = 2; say(g, 'Not so near! His guns reach further than your spears.'); say(g, 'Your men fight best beside a captain: the Peshwa, Malhar Rao Holkar or Ranoji Shinde.'); }
+
+    const lead = own.filter((u) => u.def.hero); for (const u of own) if (u.type === 'marathahorse') { const d = lead.some((h) => far(h, u) < 12) ? at(u.type, UNITS[u.type].speed, 1.4) : UNITS[u.type]; if (u.def !== d) u.def = d; } // near a captain they ride like ten
+
+    // ---- grain: trains of carts from three sides, with men to guard them
+    if (g.time > T.next && T.phase !== 'back') {
+      const k = T.phase === 'march' ? 0 : [0, 1, 2, 0, 1, 2, 0, 1][T.n % 8], R = ROADS[k].way, x = O + R[0][0], y = O + R[0][1], n = T.n++; T.next = g.time + (T.phase === 'march' ? 48 : 27);
+      for (const u of [...put(g, 'supplycart', 1, x, y, 2, 2), ...put(g, 'carter', 1, x + 1, y + 1, 2, 2)]) { u.fled = true; u.road = k; u.leg = 0; u.train = n; }
+      for (const u of [...ranks(g, n % 2 ? 'rajput' : 'nizamhorse', 1, x, y + 1, many(g, 4 + Math.min(3, n >> 2)), 4), ...ranks(g, 'swordsman', 1, x, y - 1, many(g, 2), 3)]) { u.road = k; u.leg = 0; u.train = n; }
+      say(g, n === 0 ? 'Grain carts from the north. Stop them.' : `Grain carts on ${ROADS[k].name}.`, true); ping(g, spot(...R[1]));
+    }
+
+    // ---- grass: carry it off before his horses eat it
+    GRASS.forEach((p, k) => { if (T.grass[k] >= 0 && own.filter((u) => far(u, p) < 4).length > 3) { T.grass[k] += dt; if (T.grass[k] > 8) { T.grass[k] = -1; T.food = Math.max(0, T.food - 0.09); const left = T.grass.filter((v) => v >= 0).length; say(g, left ? 'Your men tie the grass behind their saddles. His horses will not have it.' : 'No grass left. His elephants and horses are hungry.'); } } });
+
+    // ---- the sharp fight, and the march
+    if (T.phase === 'shut') {
+      T.food = Math.max(0, T.food - dt / EAT);
+      if (g.time > T.sortie) { T.sortie = 1e9; const s = spot(38, 52); for (const u of [...ranks(g, 'nizamhorse', 1, s.x - 3, s.y - 3, many(g, 10), 4), ...ranks(g, 'rajput', 1, s.x - 6, s.y, many(g, 4), 2)]) u.raid = 1; say(g, 'His riders come out to open the northern road!', true); ping(g, s); }
+      if (g.time > OUTGO || T.food < 0.2) {
+        T.phase = 'march'; T.t = g.time; T.C = spot(37, 53); T.leg = 0; T.next = g.time + 22; T.heart = 0.62 + T.food * 0.6; T.full = T.heart; T.load = [1, 2, 3, 4]; for (const u of all) if (u.wall || u.gun >= 0) { if (far(u, T.C) < 14) leave(g, u); }
+        const M = [], add = (list) => { for (const u of list) { u.sq = 1; u.ox = u.x - T.C.x; u.oy = u.y - T.C.y; M.push(u); } }; add(put(g, 'nizam', 1, T.C.x, T.C.y)); add(ranks(g, 'matchlockman', 1, T.C.x, T.C.y - 4, 10, 5)); add(ranks(g, 'swordsman', 1, T.C.x, T.C.y + 3, 12, 6)); add(ranks(g, 'nizamhorse', 1, T.C.x - 4, T.C.y - 1, 6, 2)); add(ranks(g, 'rajput', 1, T.C.x + 4, T.C.y - 1, 6, 2));
+        CORNERS.forEach(([x, y], k) => { for (const u of put(g, 'cannon', 1, T.C.x + x, T.C.y + y)) { u.corner = k; u.fled = true; u.firm = 1; u.cooldown = 1e9; } });
+        say(g, 'He is coming out, slowly, with guns on every side.'); ping(g, T.C); T.charge = g.time + 26;
+      }
+    }
+    if (T.phase === 'march') {
+      if (T.said < 3 && g.time > T.t + 6) { T.said = 3; say(g, 'Do not charge the guns. Stay near and follow him.'); }
+      const way = [[34, 48], [30, 38], [26, 26], [21, 13], [21, 5]].map(([x, y]) => spot(x, y)), to = way[Math.min(T.leg, 4)], d = far(T.C, to), round = own.filter((u) => { const r = far(u, T.C); return r > 8 && r < NIZAMS.WIDE; }).length, push = Math.min(1, round / 22);
+      const s = STEP * (1 - 0.45 * push) * dt; if (d < 1) T.leg++; else { T.C.x += ((to.x - T.C.x) / d) * s; T.C.y += ((to.y - T.C.y) / d) * s; }
+      const inside = own.filter((u) => far(u, T.C) < 8).length; if (inside > 4) { T.heart = Math.min(T.full, T.heart + 0.01 * dt); if (!(g.time < T.fool + 14)) { T.fool = g.time; say(g, 'Beside their guns they are strong, and every attack gives them courage. Come away from there!', true); } }
+      T.push = push; T.heart -= dt * (0.0008 + 0.0062 * push);
+      if (push < 0.3) { T.alone = (T.alone || 0) + dt; if (T.alone > 9) { T.alone = 0; say(g, 'He marches as he likes. Stay nearer to him!', true); ping(g, T.C); } } else T.alone = 0;
+      if (g.time > T.charge) { T.charge = g.time + 38; const prey = own.reduce((b, o) => (!b || far(o, T.C) < far(b, T.C) ? o : b), null), a = Math.atan2(prey.y - T.C.y, prey.x - T.C.x); for (const u of ranks(g, 'nizamhorse', 1, T.C.x + Math.cos(a) * 5, T.C.y + Math.sin(a) * 5, many(g, 6), 3)) u.raid = 1; say(g, 'Riders come out between his cannon. Draw them away and meet them out of reach of the guns.'); }
+      if (far(T.C, GOAL) < 3) return done('gone', 'defeat');
+      const N = soldiers(g, 1).find((u) => u.type === 'nizam'); if (T.heart <= 0 || !N) { T.phase = 'back'; T.b = g.time; say(g, 'He is turning back to the town. It will not be long.'); ping(g, T.C); }
+    }
+    if (T.phase === 'back' && g.time > T.b + 12) return done('won', 'victory');
+    if (T.came >= LIMIT) return done('fed', 'defeat');
+
+    // ---- the men
+    const foes = soldiers(g, 1), fire = (u, k, every) => { T.load[k] -= dt; const prey = own.filter((o) => far(o, u) < NIZAMS.REACH); if (T.load[k] <= 0 && prey.length) { T.load[k] = every; g.shoot(u, prey[Math.floor(g.time * 7) % prey.length], UNITS.cannon); } };
+    for (const u of all) {
+      if (u.dead) continue;
+      if (u.gun >= 0) { u.x = u.pin.x; u.y = u.pin.y; if (T.phase === 'shut') fire(u, u.gun, 3); continue; }
+      if (u.corner >= 0) { const k = u.corner, p = { x: T.C.x + CORNERS[k][0], y: T.C.y + CORNERS[k][1] }, home = T.phase === 'back' ? spot(40, 54) : p, d = at('cannon', T.phase === 'back' ? 1.2 : 1); if (u.def !== d) u.def = d; go(u, home, 1, false); if (T.phase === 'march') fire(u, k, 1.7); continue; }
+      if (u.type === 'supplycart' || u.type === 'carter') {
+        const way = ROADS[u.road].way.map(([x, y]) => ({ x: O + x, y: O + y })), last = u.leg >= way.length - 1, to = T.phase === 'march' && u.road === 0 ? T.C : way[Math.min(u.leg, way.length - 1)]; if (u.gone) { if (far(u, way[0]) < 4 || g.time > u.gone + 40) leave(g, u); else go(u, way[0], 3, false); continue; }
+        if (near(u, 2.8) && !foes.some((o) => o.train === u.train && far(o, u) < 7)) { if (u.type === 'supplycart') { leave(g, u); if (T.last !== u.train) { T.last = u.train; T.stopped++; say(g, 'The grain is yours. The drivers may go home.'); } } else { u.gone = g.time; u.order = null; } continue; }
+        if (near(u, 6.5)) { if (u.order) { u.order = null; u.path = null; } continue; } // the drivers halt when riders are so near
+        if (far(u, to) < (to === T.C ? 6 : 2.5)) { if (last || to === T.C) { leave(g, u); if (u.type === 'supplycart') { T.came++; T.food = Math.min(1, T.food + 0.07); if (T.heart) T.heart = Math.min(1.2, T.heart + 0.08); if (T.fed !== u.train) { T.fed = u.train; say(g, 'Grain has reached the Nizam!', true); } } } else u.leg++; } else { const d = at(u.type, 1.8); if (u.def !== d) u.def = d; go(u, to, 1.5, false); } continue;
+      }
+      if (u.fled) continue;
+      if (u.wall) { if (far(u, u.post) > 5) { if (u.order && u.order.t === 'attack') u.order = null; go(u, u.post, 3, false); } continue; }
+      if (u.sq) { const back = T.phase === 'back', p = back ? { x: O + 40 + (u.id % 5) - 2, y: O + 55 + (u.id % 3) - 1 } : { x: T.C.x + u.ox, y: T.C.y + u.oy }, d = back ? at(u.type, 1.6) : (made[`square ${u.type}`] ||= { ...UNITS[u.type], speed: 1.4, atk: UNITS[u.type].atk * 1.7, armor: (UNITS[u.type].armor || 0) + 5 }); if (u.def !== d) u.def = d; if (back || far(u, p) > 6 || !near(u, 6)) { if (u.order && u.order.t === 'attack') u.order = null; go(u, p, 1.6, false); } else { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); } continue; }
+      if (near(u, 8)) { if (u.train >= 0 && !near(u, 6) && foes.length > 90) continue; if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; }
+      if (u.train >= 0) { const way = ROADS[u.road].way, to = T.phase === 'march' && u.road === 0 ? T.C : spot(...way[Math.min(u.leg, way.length - 1)]); if (far(u, to) < 5) { if (u.leg >= way.length - 1 || to === T.C) leave(g, u); else u.leg++; } else { const d = at(u.type, 1.8); if (u.def !== d) u.def = d; go(u, to, 2, false); } continue; }
+      if (u.raid) { if (u.def.speed < 2) u.def = UNITS[u.type]; const prey = own.reduce((b, o) => (!b || far(o, u) < far(b, u) ? o : b), null); go(u, T.phase === 'shut' ? spot(25, 22) : prey, 3, false); }
+    }
+    for (const u of own) if (u.hp < u.maxHp && !u.def.hero && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt);
+  },
+
+  rings: (g) => (g.task.phase === 'shut' ? GRASS.filter((p, k) => g.task.grass[k] >= 0).map((p) => ({ x: p.x, y: p.y, r: 4 })) : g.task.phase === 'march' ? [{ x: g.task.C.x, y: g.task.C.y, r: NIZAMS.NEAR }, { x: g.task.C.x, y: g.task.C.y, r: NIZAMS.WIDE }] : []),
+
+  tasks(g) {
+    const T = g.task, out = [];
+    if (T.phase === 'shut') out.push({ text: 'Food in Bhopal', bar: T.food }, `Grass carried off: ${T.grass.filter((v) => v < 0).length} of 3`);
+    else if (T.phase === 'march') out.push({ text: 'Courage of his army', bar: Math.max(0, Math.min(1, T.heart / T.full)) }, T.push > 0.75 ? { text: 'Your riders are all round him', done: true } : 'Keep 22 riders between the two rings');
+    else out.push({ text: 'The Nizam turns back', done: true });
+    out.push({ text: `Grain carts that came through: ${T.came} of ${LIMIT}`, bad: T.came > 3 }); out.push(`Keep Peshwa Bajirao safe${health(mine(g, 0, 'bajirao')[0])}`); return out;
+  },
+
+  truth: '<b>What happened at Bhopal:</b> hunger decided it. There was a sharp fight on 24 December 1737, and the Nizam’s guns did great harm. But no grain and no help came through. He tried to march away under the cover of his cannon, some three miles a day, and still could not get free. In January 1738, at Doraha, he promised Peshwa Bajirao Malwa and five million rupees. Rajputs and Bundelas had fought in his ranks. One account says that the Marathas spoiled the water; the letters that we read do not. The Peshwa died on 28 April 1740 by the Narmada, of a sudden fever, aged thirty-nine. He left heavy debts.',
+  ending(g) {
+    if (g.over === 'victory') return ['The Nizam asks for terms again', 'The Nizam asks for terms. You have beaten the best guns in India by leaving them alone.'];
+    return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left', fed: 'Bhopal has food for months' }[g.task.end] || 'The Nizam has got away', 'The guns broke through. Do not ride at them; ride at what feeds them.'];
   },
 };

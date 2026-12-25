@@ -2,8 +2,9 @@
 // palkhed: ring (rides before the Nizam, then a troop at each water place), straight (the same, but the shortest way), storm (attacks the camp), river (everybody at one ford), idle.
 // jaitpur: choose (six men to each road, the rest frees the fort and then meets the son), heap (all together from place to place), ringonly (all to the roads, none to the fort), blind (nobody turns against the son), camp (storms the camp), idle.
 // delhi: turn (banner, fall back, sign, away), guns (attacks them beside their cannon), early (gives the sign at once), stand (fights at Malcha without the sign), greedy (after them to the gate), stay (never leaves), idle.
+// bhopal: starve (a troop on each road, the grass, then round the marching square out of reach), storm (at the town), charge (the same as starve, but rides at the square), far (lets the square go), nocarts (all sit together), idle.
 import * as file from '../../js/missions/bajirao.js';
-export const GOOD = { palkhed: ['ring'], jaitpur: ['choose'], delhi: ['turn'] }, BAD = { palkhed: ['storm', 'river', 'idle'], jaitpur: ['heap', 'ringonly', 'blind', 'camp', 'idle'], delhi: ['guns', 'early', 'stand', 'greedy', 'stay', 'idle'] };
+export const GOOD = { palkhed: ['ring'], jaitpur: ['choose'], delhi: ['turn'], bhopal: ['starve'] }, BAD = { palkhed: ['storm', 'river', 'idle'], jaitpur: ['heap', 'ringonly', 'blind', 'camp', 'idle'], delhi: ['guns', 'early', 'stand', 'greedy', 'stay', 'idle'], bhopal: ['storm', 'charge', 'far', 'nocarts', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3) g.cmdMove([u], to.x, to.y, false); };
@@ -54,5 +55,27 @@ export const PLAY = {
     if (mode === 'greedy') { march(g, me, at(10, 58), 2); return; } if (mode === 'stay') { march(g, me, at(48, 85), 5); return; }
     const bar = foes.filter((u) => u.army === 3); if (bar.length > 5 && mode === 'turn') { march(g, me.filter((u) => u !== P), at(74, 95), 3); flee(g, P, at(60, 90)); return; }
     const out = at(88, 105); for (const u of me) flee(g, u, { x: out.x + (u === P ? 0 : (u.id % 5) - 2), y: out.y + (u === P ? 0 : (u.id % 3) - 1) });
+  },
+  bhopal(g, mode, me) {
+    const T = g.task, P = me.find((u) => u.type === 'bajirao'), O = file.CAMP.x - 58.5, at = (x, y) => ({ x: x + O, y: y + O }), foes = men(g, 1); if (mode === 'idle' || !P) return;
+    if (mode === 'storm') { march(g, me, at(56, 48), 3); return; } if (mode === 'nocarts' && T.phase === 'shut') { march(g, me, at(70, 12), 6); return; }
+    const post = [at(23, 18), at(97, 48), at(9, 66), at(37, 30)], army = me.filter((u) => u !== P); army.forEach((u) => { u.q ??= u.type === 'malharrao' ? 0 : u.type === 'ranojishinde' ? 1 : far(u, at(22, 16)) < 9 ? 0 : far(u, at(101, 49)) < 9 ? 1 : u.id % 5 < 2 ? 2 : 3; });
+    const guns = g.ents.filter((e) => e.kind === 'unit' && !e.dead && (e.gun >= 0 || e.corner >= 0)), safe = (p) => !guns.some((m) => far(m, p) < 11.5);
+    if (T.phase !== 'march') {
+      const grass = [at(52, 5), at(37, 30), at(20, 39)], order = [2, 0, 1].findIndex((k) => T.grass[k] >= 0);
+      for (let q = 0; q < 4; q++) {
+        const us = army.filter((u) => u.q === q), home = q === 3 && order >= 0 ? grass[order] : post[q]; if (!us.length) continue; const c = { x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length };
+        const f = foes.filter((u) => (u.train >= 0 || u.raid) && safe(u) && far(u, post[q]) < (q === 3 ? 30 : 24)).sort((a, b) => far(a, c) - far(b, c))[0], cart = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.type === 'supplycart' && safe(e) && far(e, post[q]) < 24).sort((a, b) => far(a, c) - far(b, c))[0];
+        for (const u of us) if (f) march(g, [u], f, 2); else if (cart) flee(g, u, cart); else if (far(u, home) > 3) flee(g, u, home);
+      }
+      flee(g, P, at(47, 18)); return;
+    }
+    const C = T.C; if (mode === 'charge') { march(g, me, C, 2); return; } if (mode === 'far') { march(g, me, at(80, 16), 6); return; }
+    const raid = foes.filter((u) => (u.raid || u.train >= 0) && safe(u) && far(u, C) > 13), cart = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.type === 'supplycart' && !e.gone && far(e, C) > 15 && far(e, C) < 40);
+    army.forEach((u, k) => {
+      const f = raid.filter((r) => far(r, u) < 22).sort((a, b) => far(a, u) - far(b, u))[0]; if (f && safe(f)) { march(g, [u], f, 1.5); return; } if (cart.length && k % 4 === 0) { flee(g, u, cart[0]); return; }
+      const a = -2.6 + (k / army.length) * 2.6, r = 19, p = { x: C.x + Math.cos(a) * r, y: C.y + Math.sin(a) * r }; if (far(u, p) > 3.5) flee(g, u, p); else if (u.order && u.order.t === 'attack') flee(g, u, p);
+    });
+    flee(g, P, { x: C.x + 21, y: C.y - 8 });
   },
 };
