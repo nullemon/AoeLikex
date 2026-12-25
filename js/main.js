@@ -189,7 +189,7 @@ const app = {
         case 'found': case 'fell': if (seen) this.life.voice(ev); break;
         case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' ? 'gunfall' : 'death', ev.x, ev.y); break;
         case 'collapse':
-          if (seen) { R.addEffect({ type: 'dust', x: ev.x, y: ev.y, life: 2.6, r: ev.size * 24 }); a.play('collapse', ev.x, ev.y); }
+          if (seen) { R.bits.crumble(ev); a.play('collapse', ev.x, ev.y); }
           break;
         case 'built': if (ev.owner === 0) { a.play('built', ev.x, ev.y); this.ui.dirty = true; } break;
         case 'trained': if (ev.owner === 0) a.play('trained'); break;

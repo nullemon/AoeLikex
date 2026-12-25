@@ -929,7 +929,7 @@ export const BUILDINGS = {
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
   },
-  // own: only some kingdoms build it (js/kingdoms.js); only: one for each side; turns: it is aimed and fired by js/fortworks.js, which holds for soldiers and machines, never buildings
+  // own: only some kingdoms build it (js/kingdoms.js); only: one in the whole match, for the first who builds it; turns: it is aimed and fired by js/fortworks.js, which holds for soldiers and machines, never buildings
   malik: {
     name: 'Malik-e-Maidan', size: 3, age: 4, own: true, only: true, turns: true, hp: 700, cost: { wood: 150, stone: 300, iron: 350 }, time: 100, los: 12, armor: 5,
     atk: 80, range: 12, cooldown: 18, projectile: 'ball', sound: 'greatgun', splash: 2.1, bonus: { gun: 2, elephant: 1.6 },
