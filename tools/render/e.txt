@@ -266,6 +266,13 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbar:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bairamkhan:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes akbarboy:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes duda:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes duda:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhoj:3

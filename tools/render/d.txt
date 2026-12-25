@@ -181,12 +181,12 @@ CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw r
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 44-47
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 68-71
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 92-95
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 116-119
 CAST=/tmp/gate25g_23 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 138-143
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=240-319/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=720-799/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 60-63
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 84-87
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 116-119
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm30 140-143
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:0
@@ -242,6 +242,12 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/rocketman/draft && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:1:test && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:7:test && python3 tools/blender/soldiers.py render-out/rocketman/draft look:rocketman
 W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings dhal
 mkdir -p render-out/longbowman && python3 tools/blender/soldiers.py render-out/longbowman longbowman:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:3
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:1
 mkdir -p render-out/pattabaz && python3 tools/blender/soldiers.py render-out/pattabaz pattabaz:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mansingh:1
