@@ -42,7 +42,7 @@ The narrator's tool reads `docs/writing/<legend>.json` too. Once a chapter is in
 7. The burning of the women at Ranthambore and Chauragarh is told in one quiet sentence and never shown.
 
 ### What we learnt from the places
-- **Colachel:** the fort was of earth, brick and palm trunks. The powder blew up on 9 August 1741, the Dutch signed on 12 August. **Kollam** fell in 1747, not 1746. The dates in `docs/campaigns.md` are still the old ones.
+- **Colachel:** the fort was of earth, brick and palm trunks. The powder blew up on 9 August 1741, the Dutch signed on 12 August. **Kollam** fell in 1747, not 1746. `docs/campaigns.md` is corrected too.
 - **Palkhed** is the village by Vaijapur, not the one with the dam near Nashik. The ground is low and open, not hilly.
 - **Delhi 1737:** Bajirao came on 28 or 29 March, the fight was on the 30th (old calendar).
 - **Bhopal:** the Lower Lake was made about 1794. In 1737 a stream ran there.
