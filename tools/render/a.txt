@@ -538,13 +538,3 @@ mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/m
 mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:2
 mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:0
 mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:6
-mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:4
-mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:2
-mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:0
-mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:6
-mkdir -p render-out/ranapunja && python3 tools/blender/footheroes.py render-out/ranapunja ranapunja:4
-mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:2
-mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:0
-mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:6
-mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/devabhata devabhata:4
-mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:2
