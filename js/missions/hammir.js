@@ -276,7 +276,7 @@ export const stone = {
   hint: 'Watch the path of Nusrat Khan, aim at the place where he will be, and ride out while his men mourn him.',
 
   setup(g) {
-    begin(g, { s: 'ride', leg: 0, way: 1, rest: 62, mound: 0, stones: [], wave: 0, next: 48, more: 0, said: 0 });
+    begin(g, { s: 'ride', leg: 0, way: 1, rest: 102, mound: 0, stones: [], wave: 0, next: 48, more: 0, said: 0 });
     fortress(g, FORT3); clear(g, (e) => far(e, KHAN) < 9 || far(e, NUSRAT) < 8 || far(e, HEAP) < 4 || ROUND.some((p, k) => k && Array.from({ length: 9 }, (_, i) => i / 8).some((q) => Math.hypot(e.x - ROUND[k - 1].x - (p.x - ROUND[k - 1].x) * q, e.y - ROUND[k - 1].y - (p.y - ROUND[k - 1].y) * q) < 1.6)));
     for (const [x, y] of [[53, 26], [57, 25], [61, 25], [65, 27], [66, 31], [66, 35], [51, 30], [62, 38]]) calm(raise(g, 'camp', 1, O + x, O + y));
     for (const [x, y] of [[4, 52], [8, 51], [12, 52], [3, 56], [4, 60], [8, 61]]) calm(raise(g, 'camp', 1, O + x, O + y));
@@ -306,6 +306,8 @@ export const stone = {
     heal(g, arms, soldiers(g, 1), dt, within3); for (const u of own) if (u.mine) { if (u.def !== own3()) u.def = own3(); u.x = u.post.x; u.y = u.post.y; } // the crowd does not push it away
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Choose a stone thrower, then tap where the stone should fall. The western one also reaches the mound.'); ping(g, HEAP); }
 
+    { const k = g.map.idx(O + 30, O + 64); if (g.map.block[k]) g.map.block[k] = 0; } // a path past the mound: without it the mound shuts the only road, and he would ride round the whole mountain and past your gate
+
     // stones that have fallen
     for (const s of T.stones) if (g.time >= s.t) {
       s.done = 1; if (far(s, HEAP) < 2.7) { const was = T.mound; T.mound = Math.max(0, T.mound - SPOIL); if (was > 5 && !T.heap) { T.heap = 1; say(g, 'That was the mound: earth and wood roll down into the gorge.'); } continue; }
@@ -334,7 +336,7 @@ export const stone = {
       T.s = 'mourn'; T.t0 = g.time; say(g, 'No drums in the camp today. They are mourning.'); ping(g, KHAN); for (const u of all) if (u.storms || u.digs || u.climbs) { u.camp = u.storms ? 1 : 2; u.storms = u.digs = u.climbs = 0; const P = u.camp === 1 ? KHAN : NUSRAT; u.post = { x: P.x + (u.id % 7) - 3, y: P.y + 4 + (u.id % 5) }; u.order = null; }
       T.open = g.time + 7;
     }
-    if (U && !U.fled && !mourn && U.hp < U.maxHp * 0.65) { U.hp = U.maxHp; if (g.time > (T.help || 0)) { T.help = g.time + 25; for (const u of put(g, 'delhihorse', 1, KHAN.x + 1, KHAN.y - 3, many(g, 14), 7)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'Nusrat Khan sends him help. Two armies at once are too many. First the stone!', true); } }
+    if (U && !U.fled && !mourn && U.hp < U.maxHp * 0.65) { U.hp = U.maxHp; if (g.time > (T.help || 0)) { T.help = g.time + 18; for (const u of put(g, 'delhihorse', 1, KHAN.x + 1, KHAN.y - 3, many(g, 24), 7)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'Nusrat Khan sends him help. Two armies at once are too many. First the stone!', true); } }
     if (T.open && g.time > T.open) { T.open = 0; say(g, 'Now ride out, all of you, and down to the camp of Ulugh Khan.'); }
     if (mourn && g.time > T.t0 + HOUR && !T.late) { T.late = 1; T.next = g.time + 3; T.wave = 5; say(g, 'The mourning is over. Ulugh Khan leads both armies now, and they are coming.', true); }
 
@@ -390,8 +392,8 @@ export const stone = {
 const RIM4 = [[33, 49], [39, 49], [39, 46], [50, 46], [50, 42], [81, 42], [81, 47], [91, 47], [91, 58], [50, 58], [50, 55], [37, 55], [37, 52], [33, 52]], HALL4 = spot(60, 50.5);
 export const GATE4 = spot(56, 42.5), TOP = spot(45, 51.8), MINE = spot(62, 55.4), LOWER = spot(10.9, 51.1), RAN = spot(47.2, 80.8), RAMP = spot(45.5, 61.5), within4 = inside(RIM4);
 const OLD = spot(66, 26), FOOT = spot(45.5, 67.6), PIT = spot(48, 75), CARRY = 14, NEAR = 68, LIT = 6, MEN = 5, TOLL = { easy: 4, standard: 6, hard: 7 }; // CARRY: how many carry bags; NEAR: from here on fire reaches the ramp; LIT: seconds the men need for it; TOLL: what a stone takes from it
-const GROW = { easy: 135, standard: 128, hard: 112 }, EATEN = { easy: 285, standard: 250, hard: 230 }, RAINS = 330; // seconds for the whole ramp; seconds the grain lasts; the rains do not come sooner
-const FORT4 = { rim: RIM4, within: within4, gate: GATE4, door: [54, 42], hall: [58, 48], watch: [58, 43], towers: [[89, 48], [34, 50], [40, 53], [48, 53], [66, 56]], town: [
+const GROW = { easy: 135, standard: 128, hard: 112 }, EATEN = { easy: 285, standard: 250, hard: 230 }, RAINS = 330, SWAY = 2.6; // seconds for the whole ramp; seconds the grain lasts; the rains do not come sooner; how near a general his words reach (troops stand close: a wider ring takes the whole watch of the gate)
+export const FORT4 = { rim: RIM4, within: within4, gate: GATE4, door: [54, 42], hall: [58, 48], watch: [58, 43], towers: [[89, 48], [34, 50], [40, 53], [48, 53], [66, 56]], town: [
   ['barracks', 63, 44], ['barracks', 67, 44], ['stable', 75, 45], ['storehouse', 65, 50], ['storehouse', 68, 50], ['market', 51, 49],
   ['house', 41, 47], ['house', 44, 47], ['house', 47, 47], ['house', 36, 50], ['house', 52, 56], ['house', 55, 56], ['house', 71, 56], ['house', 74, 56], ['house', 78, 56], ['house', 82, 56], ['house', 86, 56], ['house', 79, 49], ['house', 83, 49], ['house', 72, 44],
 ] };
@@ -459,9 +461,9 @@ export const lastgate = {
       if (T.grain < 50 && T.said < 2) { T.said = 2; say(g, 'Half of the grain is gone. Everyone eats once a day now.', true); }
       if (!T.raid && out.filter((u) => far(u, LOWER) < 6).length > 3 && !foes.some((u) => far(u, LOWER) < 7)) { T.raid = 1; T.grain = Math.min(100, T.grain + 35); say(g, 'Grain from the baggage of the Sultan! It will last some days longer.'); }
       if (T.grain <= 0) {
-        const chiefs = own.filter((u) => u.def === UNITS.ratipala || u.def === UNITS.ranamalla), gone = arms.filter((u) => u.gen || (!u.def.hero && chiefs.some((c) => far(c, u) < 5)));
+        const chiefs = own.filter((u) => u.def === UNITS.ratipala || u.def === UNITS.ranamalla), gone = arms.filter((u) => u.gen || (!u.def.hero && chiefs.some((c) => far(c, u) < SWAY)));
         for (const u of gone) { u.fled = true; u.gone = 1; u.order = null; T.turned = T.turned || {}; if (!u.def.hero) T.turned[u.type] = (T.turned[u.type] || 0) + 1; }
-        T.left = g.time; say(g, 'The grain is gone. Ratipala and Ranamalla have led their men out.', true); if (chiefs[0]) ping(g, chiefs[0]); T.still = g.time + 9; T.join = g.time + 45;
+        T.left = g.time; say(g, 'The grain is gone. Ratipala and Ranamalla have led their men out.', true); if (chiefs[0]) ping(g, chiefs[0]); T.still = g.time + 9; T.join = g.time + 45; if (!T.mine) T.mineAt = Math.max(T.mineAt, g.time + 80); // one blow at a time: the next tunnel only when those who changed sides have been met at the gate
       }
     }
     for (const u of mine(g, 0)) if (u.gone) { if (!within4(u) || (!gate && far(u, GATE4) < 4)) { if (far(u, GATE4) > 5) { leave(g, u); continue; } } if (!u.order) g.cmdMove([u], OLD.x, OLD.y, false); }
@@ -471,7 +473,7 @@ export const lastgate = {
     // those who dig: men with burning oil must stand above the tunnel in time
     if (g.time > T.mineAt && !rain) { if (!T.mine) { T.mine = g.time; T.oil = 0; say(g, 'They are digging below the wall. Pour burning oil into the tunnel!', true); ping(g, MINE); }
       T.oil = arms.filter((u) => far(u, MINE) < 3.6).length >= 3 ? T.oil + dt : 0;
-      if (T.oil >= 5) { T.mine = 0; T.mineAt = g.time + 125; say(g, 'Smoke comes out of the hill. Nobody digs there any more.'); } else if (g.time > T.mine + 48) { T.mine = 0; T.mineAt = g.time + 125; for (const [type, n] of [['swordsman', 9], ['spearman', 5]]) for (const u of ranks(g, type, 1, MINE.x, MINE.y - 1, many(g, n), 4)) u.storms = 1; say(g, 'They come up out of the ground, inside the wall!', true); ping(g, MINE); } }
+      if (T.oil >= 5) { T.mine = 0; T.mineAt = g.time + 125; say(g, 'Smoke comes out of the hill. Nobody digs there any more.'); } else if (g.time > T.mine + 48) { T.mine = 0; T.mineAt = g.time + 125; for (const [type, n] of [['swordsman', T.left ? 5 : 9], ['spearman', T.left ? 2 : 5]]) for (const u of ranks(g, type, 1, MINE.x, MINE.y - 1, many(g, n), 4)) u.storms = 1; say(g, 'They come up out of the ground, inside the wall!', true); ping(g, MINE); } }
 
     // the gate
     if (!rain && g.time > T.next && foes.filter((u) => u.storms).length < 30) { const k = T.wave++; T.next = g.time + 74; for (const [type, n] of Object.entries({ swordsman: 6 + 1.5 * k, spearman: 5 + 0.7 * k, archer: 4 + 0.6 * k })) for (const u of put(g, type, 1, OLD.x - 1, OLD.y + 2, many(g, n), 5)) u.storms = 1; if (k < 2) { say(g, 'They are coming up the path to the gate as well.', true); ping(g, GATE4); } }
@@ -495,7 +497,7 @@ export const lastgate = {
 
   rings(g) {
     const T = g.task, out = T.stones.map((s) => ({ x: s.x, y: s.y, r: 1.7, bad: true })); if (T.ramp >= NEAR && !T.blaze) out.push({ x: TOP.x, y: TOP.y, r: 4.2 }); if (T.mine) out.push({ x: MINE.x, y: MINE.y, r: 3.6 });
-    for (const u of mine(g, 0)) if (!u.fled && u.gen && u.def.hero) out.push({ x: u.x, y: u.y, r: 5, bad: true }); return out;
+    for (const u of mine(g, 0)) if (!u.fled && u.gen && u.def.hero) out.push({ x: u.x, y: u.y, r: SWAY, bad: true }); return out;
   },
 
   tasks(g) {

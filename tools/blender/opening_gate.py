@@ -26,7 +26,7 @@ LEFT, RIGHT, TOP, DEEP_ = -5.2, 5.2, 10.4, 8.                 # the gatehouse
 NX, NY = -5.70, 1.70                                            # how far the near stall stands from the place it had when people filled the street
 GALLERY = 6.75                                                # floor of the hanging gallery
 BUFF, LIME, BRICK, SANDST = lin('#a88d69'), lin('#c9b48f'), lin('#8d5236'), lin('#a48a68')
-WALK3 = Walk(period=2., stride=1.88, t0=-.5, x0=-2.974)
+WALK3 = Walk(period=2., stride=1.64, t0=-.5, x0=-2.592)
 def mend(fn, *swap):
     """The same function with some of its numbers exchanged: opening_elephant.py itself stays as the other scenes need it."""
     import inspect, textwrap, opening_elephant as OE
@@ -178,7 +178,7 @@ def crown(b):
     for _ in range(16): U += .5 * m[:, None] * (A @ U - U)
     x, y, z = U.T; e = lambda q, c, w: np.exp(-((q - c) / w) ** 2); top = z[m > .5].max(); up = np.clip((z - 2.60) / max(top - 2.60, .05), 0, 1); up = up * up * (3 - 2 * up)
     dome = e(np.abs(y), .165, .115); dip = e(y, 0, .058); U[:, 2] = z + h * up * (-.012 * dome + .010 * dip); U[:, 0] = x + h * (.016 * dome - .003 * dip) * e(z, top - .16, .16) * (x > 1.75)
-    wide = .17 * e(z, 2.68, .26) * e(x, 1.82, .30) + .26 * e(z, 2.18, .20) * e(x, 1.90, .28) - .05 * e(z, 2.36, .06) * e(x, 2.02, .14); U[:, 1] = y * (1 + h * wide)
+    wide = .17 * e(z, 2.68, .26) * e(x, 1.82, .30) + .19 * e(z, 2.16, .22) * e(x, 1.90, .28) - .05 * e(z, 2.36, .06) * e(x, 2.02, .14); U[:, 1] = y * (1 + h * wide)
     q = np.sin(U[:, 0] * 75 + 12 * speck(U, 3.) + 9 * np.abs(U[:, 1])); U[:, 2] -= .0045 * m * np.clip(q - .3, 0, 1); print('crown: highest %.3f, was %.3f; widest cheek %.3f, was %.3f' % (U[m > .5, 2].max(), V[m > .5, 2].max(), np.abs(U[h > .5, 1]).max(), np.abs(V[h > .5, 1]).max())); S['V'] = U.astype(np.asarray(b.S['V']).dtype); e = np.cross(U[F[:, 2]] - U[F[:, 0]], U[F[:, 3]] - U[F[:, 1]]); Q = np.zeros_like(U); [np.add.at(Q, F[:, k], e) for k in range(4)]; Q /= np.linalg.norm(Q, axis=1, keepdims=True) + 1e-12; o = h > 0; Q *= np.sign((Q[~o] * S['N'][~o]).sum()); S['N'] = np.where(o[:, None], Q, S['N']).astype(np.float32); b.skin = type(b.skin)(S['V'], S['W'])
 def hairs(b, tk, n=420):
     """Sparse stiff hair on the crown and brow, as old elephants have."""
@@ -656,7 +656,7 @@ def bring(path, M):
 
 
 # ------------------------------------------------------------------ the picture
-def eye_at(t): q = ease(t, .4, 7.2); return look(V3(7.10 + 1.85 * q, -1.95 - .20 * q, .56 + .10 * q) + by_hand(t, 51, .014), V3(0., -.40 + .20 * q, 2.30 + 1.25 * q) + by_hand(t, 52, .045))
+def eye_at(t): q = ease(t, .4, 7.2); return look(V3(7.05 + 1.48 * q, -1.95 - .20 * q, .56 + .10 * q) + by_hand(t, 51, .014), V3(0., -.40 + .20 * q, 2.30 + 1.25 * q) + by_hand(t, 52, .045))
 
 
 def record():

@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Writes js/trees.js from what is in the manifest: every tree picture of trees.py and palms.py that is installed. A kind is listed only when all
+its pictures are there, because js/grove.js leaves the old pictures of a kind as soon as one new name of it is listed.
+    python3 tools/trees_list.py"""
+import json, os, re
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); M = json.load(open(R + '/assets/sprites/manifest.json')); N = []
+for f in ('trees', 'palms'):
+    p = R + '/tools/blender/' + f + '.py'
+    if os.path.exists(p): T = open(p).read(); N += [n for n in re.findall(r"'([a-z]+_\d)': K\(|^def ([a-z]+_\d)\(", T, re.M) for n in n if n and n not in N]
+KIND = dict(datepalm='date', bananas='banana', hollowtree='hollow', climber='vines', fallentree='fallen', ferns='fern', bush='undergrowth')
+WHERE = dict(sal='inside', teak='inside hill', banyan='square road village', peepal='square village', mango='grove village', neem='village road', tamarind='road village', jackfruit='village grove', jamun='river grove', kadamba='river pond', arjuna='river', shisham='edge river', semal='edge inside', palash='edge dry', amaltas='edge road', ashoka='village square', babul='dry field', khejri='dry field', ber='dry edge', bamboo='edge village river', banana='village pond', palmyra='field pond coast', coconut='coast pond village', date='dry field pond', areca='grove coast', deodar='hill', chir='hill', vines='inside', hollow='inside', fallen='inside', deadtree='edge dry', sapling='inside', fern='inside', undergrowth='inside', tallgrass='edge')
+SIZE = dict(sal_3='young', teak_3='young', banyan_2='mid', peepal_3='young', mango_3='young', neem_3='young', babul_3='young', ashoka_2='young')
+LOW = ('fern', 'undergrowth', 'tallgrass', 'sapling'); MID = ('mango', 'jackfruit', 'palash', 'ashoka', 'babul', 'khejri', 'amaltas', 'shisham', 'date', 'banana', 'ber')
+kind = lambda n: KIND.get(n.split('_')[0], n.split('_')[0]); lacking = {kind(n) for n in N if n not in M['nodes']}; out = []
+for n in sorted(N):
+    k = kind(n)
+    if k in lacking: continue
+    size = SIZE.get(n) or ('low' if k in LOW else 'log' if k == 'fallen' else 'dead' if k == 'deadtree' else 'mid' if k in MID else 'tall'); block = 0 if k in LOW or k == 'fallen' else 1
+    out.append("  %s: { kind: '%s', size: '%s', where: [%s], block: %d%s }," % (n, k, size, ', '.join("'%s'" % w for w in WHERE.get(k, 'edge').split()), block, ', left: 1' if block and sum(map(ord, n)) % 2 else ''))
+p = R + '/js/trees.js'; s = open(p).read(); a = s.index('export const TREES = {'); b = s.index('\n}', a); open(p, 'w').write(s[:a] + 'export const TREES = {' + ''.join('\n' + q for q in out) + s[b:])
+print(len(out), 'listed; waiting for the rest of:', ', '.join(sorted(lacking)))

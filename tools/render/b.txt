@@ -414,16 +414,39 @@ mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees jam
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees semal_2
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees ashoka_2
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 28-31
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 52-55
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:4
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 16-19
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:2
+mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees jackfruit_1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:1
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms deodar_1
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms hollowtree_1
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms tallgrass_2
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bamboo_2
+mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms coconut_1
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 40-43
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 64-67
 export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 88-91
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 52-55
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm20b 76-79
 mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out/heroes porus:2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:6
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:4
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees sal_3
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees peepal_1
+CAST=/tmp/gate25g_03 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 18-23
+CAST=/tmp/gate25g_09 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 54-59
+CAST=/tmp/gate25g_15 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 90-95
+CAST=/tmp/gate25g_21 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 126-131
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees neem_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees jackfruit_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees shisham_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palash_3
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees babul_3
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees datepalm_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees areca_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees bananas_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees deodar_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees climber_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:0
 mkdir -p render-out/fortworks && for w in malik6 malik7; do python3 tools/blender/fortworks.py render-out/fortworks $w > render-out/fortworks/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:6
@@ -441,6 +464,31 @@ mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodih
 mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodihorse lodihorse:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kalingaking:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes maruf:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes maruf:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:6
@@ -451,7 +499,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:2
 for w in rustamzaman nusratkhan alauddin ulughkhan ibrahimlodi; do python3 tools/blender/busts.py render-out/busts2 $w || exit 1; done
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bajirao:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:7
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha mahashila:3
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:1

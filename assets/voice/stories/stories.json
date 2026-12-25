@@ -1,15 +1,15 @@
 {
  "ahmednagar_story": {
-  "s": 36.28,
+  "s": 36.31,
   "at": [
    0.04,
-   3.47,
-   9.4,
-   14.88,
-   18.25,
-   25.53,
-   30.8,
-   32.97
+   3.49,
+   9.43,
+   14.91,
+   18.28,
+   25.57,
+   30.84,
+   32.99
   ],
   "say": [
    "Ahmadnagar has too many kings.",
@@ -21,20 +21,20 @@
    "Find the mines.",
    "And if the wall falls, somebody must stand in the gap."
   ],
-  "key": "ba53ccad704c"
+  "key": "e00cf46dd9c9"
  },
  "ahmednagar_truth": {
-  "s": 47.79,
+  "s": 47.96,
   "at": [
    0.04,
-   3.02,
-   11.13,
-   14.64,
-   19.93,
-   28.14,
-   35.82,
-   40.4,
-   44.22
+   3.07,
+   11.17,
+   14.68,
+   19.98,
+   28.18,
+   35.86,
+   40.45,
+   44.26
   ],
   "say": [
    "What happened at Ahmadnagar.",
@@ -47,7 +47,7 @@
    "Both sides were hungry, and help was near.",
    "In the peace she gave up Berar and kept Ahmadnagar."
   ],
-  "key": "74a34b4ddaa6"
+  "key": "d306047c7b4c"
  },
  "alaboi_story": {
   "s": 37.03,
@@ -837,7 +837,7 @@
    "Others praised him.",
    "He kept a large part of Malwa."
   ],
-  "key": "ffe7a671401d"
+  "key": "727579cbda47"
  },
  "gogunda_story": {
   "s": 29.18,
@@ -1034,7 +1034,7 @@
   "key": "c1329a521a96"
  },
  "haldighati_2": {
-  "s": 28.63,
+  "s": 28.68,
   "at": [
    0.04,
    4.32,
@@ -1051,7 +1051,7 @@
    "It was not true.",
    "But men who had been running turned round, and now the riders of Mewar were few, and tired."
   ],
-  "key": "6d603ee3a8c0"
+  "key": "49374ea03f01"
  },
  "haldighati_3": {
   "s": 29.78,
@@ -1092,6 +1092,60 @@
    "But Maharana Pratap lived, and Mewar had not bowed."
   ],
   "key": "d2fe9059f72a"
+ },
+ "haldighati_amber_story": {
+  "s": 40.85,
+  "at": [
+   0.04,
+   7.48,
+   13.42,
+   15.98,
+   23.03,
+   26.47,
+   30.33,
+   34.77,
+   37.29
+  ],
+  "say": [
+   "You are Man Singh of Amber, twenty-five years old, a Rajput and a general of the emperor Akbar.",
+   "Three years ago you sat with Maharana Pratap and asked him to come to court.",
+   "He refused.",
+   "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him.",
+   "There are Rajputs in both armies.",
+   "Your men still have to wade through the Banas.",
+   "Then he will come, and his first charge will be terrible.",
+   "Do not break against it.",
+   "Give ground, keep your reserve, and wait for the drums."
+  ],
+  "key": "3489ac2150a0"
+ },
+ "haldighati_amber_truth": {
+  "s": 63.03,
+  "at": [
+   0.04,
+   4.57,
+   11.14,
+   14.45,
+   22.08,
+   31.92,
+   36.87,
+   42.4,
+   48.22,
+   56.77
+  ],
+  "say": [
+   "What happened on the eighteenth of June fifteen seventy-six.",
+   "the first charge of Mewar broke the front and both wings, and many men of the emperor ran.",
+   "Madho Singh's reserve held.",
+   "Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Akbar himself was near.",
+   "Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place.",
+   "Man Singh had won the field, but he did not let his men pursue.",
+   "Akbar was angry, and for a time Man Singh was not welcome at court.",
+   "Some say that he spared the Maharana out of respect; nobody knows.",
+   "Badayuni, who fought on your side, counts about five hundred dead, and gives the day as the twenty-first of June.",
+   "He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
+  ],
+  "key": "656162c7edf4"
  },
  "haldighati_story": {
   "s": 35.76,
@@ -1538,7 +1592,7 @@
   "key": "f3f1c3b8df4c"
  },
  "kasahrada_story": {
-  "s": 50.86,
+  "s": 50.94,
   "at": [
    0.04,
    6.5,
@@ -1548,8 +1602,8 @@
    26.45,
    32.33,
    37.61,
-   42.41,
-   47.21
+   42.49,
+   47.29
   ],
   "say": [
    "Your husband the king is dead, and the new king is your son Mularaja, a child.",
@@ -1563,7 +1617,7 @@
    "The lord of Abu lies hidden in the woods above the narrow way.",
    "Take your son up on the elephant, and let them see their king."
   ],
-  "key": "42facbaec0c3"
+  "key": "db3e103bd045"
  },
  "kasahrada_truth": {
   "s": 79.66,
@@ -2249,23 +2303,23 @@
    "Leave a few men at every pass, and keep the rest together where they can reach all three.",
    "And do not believe every cloud of dust."
   ],
-  "key": "39ff28333b38"
+  "key": "510d5da513b9"
  },
  "narmada_truth": {
-  "s": 71.53,
+  "s": 71.66,
   "at": [
    0.04,
    2.89,
    9.4,
    19.53,
    24.04,
-   27.15,
+   27.14,
    36.43,
    39.93,
    50.83,
-   58.04,
-   63.77,
-   67.79
+   58.18,
+   63.9,
+   67.92
   ],
   "say": [
    "What happened on the Narmada.",
@@ -2281,7 +2335,7 @@
    "In the end the river stayed the border between them.",
    "The place at Maheshwar and the three passes are ours."
   ],
-  "key": "ca64a2c265c9"
+  "key": "35f97c5c3f08"
  },
  "narrai2_story": {
   "s": 36.11,
@@ -2988,7 +3042,7 @@
   "key": "4e5117f9f596"
  },
  "sonpet_truth": {
-  "s": 42.92,
+  "s": 43.0,
   "at": [
    0.04,
    2.85,
@@ -3011,7 +3065,7 @@
    "An officer called it treason, and she was killed.",
    "In August the Mughals took Ahmadnagar."
   ],
-  "key": "6bc4e05f8a4b"
+  "key": "adf00dc4efdb"
  },
  "stone_story": {
   "s": 39.67,
@@ -3422,17 +3476,17 @@
   "key": "ae10f2518589"
  },
  "uncle_story": {
-  "s": 38.58,
+  "s": 38.66,
   "at": [
    0.04,
-   3.23,
-   9.77,
-   13.58,
-   18.12,
-   21.83,
-   26.64,
-   31.86,
-   35.48
+   3.3,
+   9.85,
+   13.66,
+   18.2,
+   21.9,
+   26.72,
+   31.93,
+   35.57
   ],
   "say": [
    "You are Pulakeshin the Second.",
@@ -3445,21 +3499,21 @@
    "You have a store of grain and a few carts.",
    "The villages will follow the one who feeds them."
   ],
-  "key": "b0d33c8b2a5f"
+  "key": "4dd48f067ba7"
  },
  "uncle_truth": {
-  "s": 64.97,
+  "s": 65.15,
   "at": [
    0.04,
    3.43,
-   12.99,
-   18.96,
-   26.45,
-   30.24,
-   37.85,
-   49.82,
-   57.89,
-   61.79
+   13.1,
+   19.15,
+   26.63,
+   30.42,
+   38.03,
+   50.0,
+   58.08,
+   61.98
   ],
   "say": [
    "What happened about six hundred and ten.",
@@ -3473,7 +3527,7 @@
    "He won one of them as a friend and beat the other.",
    "The grain and the villages in this game are ours."
   ],
-  "key": "849a5ec745c7"
+  "key": "3b000f9d3451"
  },
  "varkala_story": {
   "s": 41.74,
@@ -3526,17 +3580,17 @@
   "key": "20181d37712c"
  },
  "vatapi_story": {
-  "s": 42.25,
+  "s": 42.17,
   "at": [
    0.04,
-   5.78,
-   9.72,
-   14.16,
-   17.23,
-   24.88,
-   31.55,
-   35.5,
-   39.24
+   5.71,
+   9.64,
+   14.08,
+   17.15,
+   24.79,
+   31.47,
+   35.42,
+   39.16
   ],
   "say": [
    "You are Pulakeshin the Second, and you have been king for more than thirty years.",
@@ -3549,22 +3603,22 @@
    "Hold both hills and the town until dark.",
    "At night your men know the paths, and his do not."
   ],
-  "key": "80d488e48eb1"
+  "key": "ab7b83ae403e"
  },
  "vatapi_truth": {
-  "s": 66.35,
+  "s": 66.48,
   "at": [
    0.04,
    3.66,
    6.4,
    14.84,
-   18.34,
-   25.38,
-   30.97,
-   34.84,
-   45.26,
-   58.41,
-   63.68
+   18.38,
+   25.42,
+   31.01,
+   34.89,
+   45.39,
+   58.53,
+   63.8
   ],
   "say": [
    "What happened in six hundred and forty-two.",
@@ -3579,6 +3633,6 @@
    "In his first war before Kanchi both sides claimed the victory.",
    "The night attack in this game is ours."
   ],
-  "key": "35ae5859fcc2"
+  "key": "d28e13a6cf1c"
  }
 }

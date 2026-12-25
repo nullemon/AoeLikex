@@ -131,6 +131,7 @@ export const bazbahadur = {
 // all into the valley; at the end of the village she gives the sign, and those who hid in the woods come from four sides. Whoever hurries has the others outside, and they come later in good order.
 export const MOUTH = spot(67.8, 62.6), SIGN = spot(81, 79), PLAIN = spot(50, 53), EVENING = 135, RUSH = [[20, { mughalhorse: 12, swordsman: 10, archer: 5 }], [76, { mughalhorse: 12, spearman: 8, swordsman: 8, archer: 6 }]];
 const slow = {}, at = (type, speed, atk = 1) => (slow[`${type} ${speed} ${atk}`] ||= { ...UNITS[type], speed, atk: UNITS[type].atk * atk });
+const CROWDED = { easy: 0.5, standard: 0.36, hard: 0.33 }, SECOND = { easy: 1, standard: 0.78, hard: 0.72 }; // how hard the riders strike while they are jammed in the gorge (troops stand close, so many of them reach somebody at once); how many come on foot afterwards
 const TROOPS = 5, SIGHT = 16, EVERY = 5, GUNS = 360, WOODS = [[82, 62], [76, 82], [61, 67], [69, 56.5]], IN = [[72, 63.6], [77, 65], [81.5, 70]].map(([x, y]) => spot(x, y)); // seconds between two troops that ride in; the hidden places
 const NARRAI = [[77, 68], [77, 72], [78, 75], [85, 66], [85, 69], [84, 73]], BARHA = [[47, 51], [51, 49], [55, 51], [49, 59], [53, 60]], CART = [[7.5, 17.1], [21.5, 31.3], [41.5, 46.9], [51.5, 54.9], [62.5, 60.3]].map(([x, y]) => spot(x, y));
 
@@ -179,7 +180,7 @@ export const narrai = {
       const close = own.some((o) => far(o, u) < 6);
       if (u.post) { if (own.some((o) => far(o, u) < 7.5)) hunt(g, [u]); else if (!u.order && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); continue; }
       if (u.back && close) { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; }
-      const inside = u.troop < T.in || T.late, d = T.sign && u.caught && g.time < T.sign + 26 ? at(u.type, 1.6, 0.55) : T.late && !u.caught ? at(u.type, 3.4, 1.2) : !T.sign && u.x > MOUTH.x - 5 ? at(u.type, 0.6) : UNITS[u.type]; if (u.def !== d) u.def = d;
+      const inside = u.troop < T.in || T.late, d = T.sign && u.caught && g.time < T.sign + 32 ? at(u.type, 1.6, CROWDED[g.difficulty]) : T.late && !u.caught ? at(u.type, 3.4, 1.2) : !T.sign && u.x > MOUTH.x - 5 ? at(u.type, 0.6) : UNITS[u.type]; if (u.def !== d) u.def = d;
       if (close || (T.sign && inside && u.x > MOUTH.x)) { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; }
       if (u.back) { go(u, MOUTH, 2, true); continue; }
       if (!inside) continue;
@@ -190,7 +191,7 @@ export const narrai = {
 
     if (T.rout && !T.second && g.time > T.rout + 9) { // the last thing he can send before the cannon are there
       T.second = 1; say(g, 'Asaf Khan sends men on foot, to hold the gorge for his cannon. Take it back before they stand firm!', true); ping(g, PLAIN);
-      for (const [type, n, y] of [['swordsman', 14, 0], ['spearman', 16, 3], ['archer', 12, 6]]) for (const u of ranks(g, type, 1, PLAIN.x, PLAIN.y + y - 3, many(g, n), 7)) { u.post = { x: MOUTH.x - 1 + (u.id % 5), y: MOUTH.y - 2 + (u.id % 4) }; }
+      for (const [type, n, y] of [['swordsman', 14, 0], ['spearman', 16, 3], ['archer', 12, 6]]) for (const u of ranks(g, type, 1, PLAIN.x, PLAIN.y + y - 3, many(g, n * SECOND[g.difficulty]), 7)) { u.post = { x: MOUTH.x - 1 + (u.id % 5), y: MOUTH.y - 2 + (u.id % 4) }; }
     }
     const done = (end, over) => { T.end = end; g.over = over; };
     if (!R) return done('rani', 'defeat');
