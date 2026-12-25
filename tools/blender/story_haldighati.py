@@ -25,10 +25,17 @@ def horizon(name, base):
     d = np.array(HORIZON[name]['degrees']); xs = np.linspace(-7.6, 7.6, len(d)); return lambda x: base - .72 * float(np.interp(x, xs, d))
 
 
-def river(b, z, pts, water=('#2f6f8a', '#8fc4c4')):
+def river(b, z, pts, water=('#2f6f8a', '#8fc4c4'), soft=None):
     """A river lying in the plain: pts are (x, y, half its width) in the measure of the picture. A sandy bank on both sides and a few lines of current."""
     s = 1 + z / D; q = np.array(curve([(a, c) for a, c, _ in pts], 8)); w = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(pts)), [p[2] for p in pts]); rim = lambda k: [(x * s, (y - v * k) * s) for (x, y), v in zip(q, w)] + [(x * s, (y + v * k) * s) for (x, y), v in list(zip(q, w))[::-1]]
-    b.form(rim(1.9), '#e6cf98', .02, .03, .30, line=.006); b.form(rim(1.), lambda X, Y, d: lin(water[0]) + (lin(water[1]) - lin(water[0])) * (.5 + .5 * np.sin(Y * 60 + 2 * np.sin(X * 3)))[..., None] * .6, -.01, .03, .31, line=.010)
+    if soft:      # soft: the colours of sand and of the land. The bank runs out in uneven tongues of sand, with grass on them
+        g = random.Random(5); u = np.linspace(0, 1, len(q))
+        for k, (c, m) in enumerate(((soft[0], 3.3), (soft[1], 2.3))):
+            e = [[m * (1 + .38 * math.sin(t * 41 + 2 * k + n) * math.sin(t * 17 + n) + .16 * math.sin(t * 97 + n)) for t in u] for n in (0, 3)]; b.form([(x * s, (y - v * a) * s) for (x, y), v, a in zip(q, w, e[0])] + [(x * s, (y + v * a) * s) for (x, y), v, a in list(zip(q, w, e[1]))[::-1]], c, .015, .12, .30 + .004 * k, line=0)
+        for k in range(130): n = g.randrange(len(q)); x, y = q[n]; t = g.choice((-1, 1)) * g.uniform(1.1, 3.2); b.grass(x * s + g.uniform(-.1, .1), (y + w[n] * t) * s, g.uniform(.08, .20) * s, 7, g.choice(soft[2:]), .34, .6, k)
+        for k in range(26): n = g.randrange(len(q)); x, y = q[n]; r = g.uniform(.03, .07) * s; b.blob(x * s, (y + w[n] * g.choice((-1, 1)) * g.uniform(1.1, 2.2)) * s, r, soft[1], .04, r * .6, z=.33, line=.006)
+    else: b.form(rim(1.9), '#e6cf98', .02, .03, .30, line=.006)
+    b.form(rim(1.), lambda X, Y, d: lin(water[0]) + (lin(water[1]) - lin(water[0])) * (.5 + .5 * np.sin(Y * 60 + 2 * np.sin(X * 3)))[..., None] * .6, -.01, .03, .31, line=.010)
 
 
 def village(b, z, x, y, k, seed=0, n=9):
@@ -47,7 +54,7 @@ def crest(z, f, wave=0., n=2.):
 def full(z, res, seed=1, y0=-4.7, y1=4.7, x=8.2): s = 1 + z / D; return Board(-x * s, y0 * s, x * s, y1 * s, res, seed)
 
 
-def sky(res, high='#1d4a78', mid='#6fa7ad', low='#f0d79a', sun=None, clouds=(), z=10.5):
+def sky(res, high='#1d4a78', mid='#6fa7ad', low='#f0d79a', sun=None, clouds=(), z=10.5, puff=('#e9dfc6', '#8fa2b4')):
     b = full(z, res); s = 1 + z / D; x0, x1, y0, y1 = b.x0 + .02, b.x1 - .02, b.y0 + .02, b.y1 - .02
     def col(X, Y, d):
         v = np.clip((Y / s + 3.9) / 4.6, 0, 1)[..., None]; k1, k2 = smooth(v * 2), smooth(v * 2 - 1); c = lin(high) * (1 - k1) + lin(mid) * k1; c = c * (1 - k2) + lin(low) * k2; return c * (1 + .045 * np.sin(Y * 23 + 1.5 * np.sin(X * .9)))[..., None]      # broad strokes of a brush
@@ -56,7 +63,7 @@ def sky(res, high='#1d4a78', mid='#6fa7ad', low='#f0d79a', sun=None, clouds=(), 
         x, y = app(*sun[:2], z); r = sun[2] * s
         for k in range(32): a = 6.2832 * k / 32; L = r * (1.55 if k % 2 else 1.95); w = r * .085; b.form([(x + r * 1.12 * math.cos(a - w / r), y + r * 1.12 * math.sin(a - w / r)), (x + L * math.cos(a), y + L * math.sin(a)), (x + r * 1.12 * math.cos(a + w / r), y + r * 1.12 * math.sin(a + w / r))], '#f2b431', .05, .04, .05, line=.008, gold=.25)
         b.blob(x, y, r * 1.04, '#a5301a', .05, z=.05); b.blob(x, y, r * .95, '#f8c948', .12, z=.08, gold=.3)
-    for k, (cx, cy, w, h, n) in enumerate(clouds): X, Y = app(cx, cy, z); b.cloud(X, Y, w * s, h * s, n, seed=k)
+    for k, (cx, cy, w, h, n) in enumerate(clouds): X, Y = app(cx, cy, z); b.cloud(X, Y, w * s, h * s, n, puff, seed=k)
     return b
 
 

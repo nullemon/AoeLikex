@@ -242,8 +242,8 @@ def loaded(J, n='stone', peg=False):
     """A basket on the head of a carrier: earth, stones or what they own. In the game it is a picture of its own."""
     import moves_villager as mv
     if n == 'bundle':      # what one can carry away: a cloth with four corners tied over it
-        bpy.context.view_layer.update(); at = mv.crown(J); j = joint(); K = horse.Kit(); a, d, r = (np.array(lin(c)) for c in ('#d9c9a2', '#a98f62', '#a8301c')); K.lathe(at, (0, 0, 1), [(-.01, .05, d), (.0, .15, d), (.03, .215, r), (.05, .225, a), (.12, .235, a), (.18, .195, a), (.215, .12, a), (.235, .055, d), (.25, .035, r), (.262, .05, a)], 26)
-        for k in range(4): t = k * math.pi / 2 + .5; p = Vector(at) + Vector((0, 0, .25)); K.tube([p, p + Vector((.06 * math.cos(t), .06 * math.sin(t), .055)), p + Vector((.13 * math.cos(t), .13 * math.sin(t), .035))], [.022, .030, .004], a, 8)
+        bpy.context.view_layer.update(); at = mv.crown(J); j = joint(); K = horse.Kit(); a, d, r = (np.array(lin(c)) for c in ('#b9924e', '#80602e', '#7e2a1a')); K.lathe(at, (0, 0, 1), [(-.01, .04, d), (.0, .11, d), (.025, .155, r), (.04, .165, r), (.045, .167, a), (.09, .172, a), (.095, .172, r), (.11, .168, r), (.115, .166, a), (.145, .135, a), (.17, .085, a), (.185, .045, d), (.20, .030, r), (.212, .040, a)], 26)
+        for k in range(4): t = k * math.pi / 2 + .5; p = Vector(at) + Vector((0, 0, .20)); K.tube([p, p + Vector((.06 * math.cos(t), .06 * math.sin(t), .055)), p + Vector((.13 * math.cos(t), .13 * math.sin(t), .035))], [.022, .030, .004], a, 8)
         K.make(horse.CLOTH, j); return
     T = J['items']; g = T['+' + n]; bpy.context.view_layer.update(); g.location = J['root'].matrix_world.inverted() @ mv.crown(J)
     for o in g.children: o.hide_render = False; o.visible_camera = True
@@ -257,11 +257,11 @@ def no_peg(J):      # the mason of the story sets stones, no tent pegs
 def carved_flame(at, h=.34, r=.075):
     """A flame of painted wood that gives light: three tongues, orange outside, yellow within."""
     j = joint(); j.location = at; col = []
-    for c, p in (('#f04a00', .50), ('#ff8a00', .85), ('#ffd23c', 1.25)):
-        m = bpy.data.materials.new('flame'); m['wood'] = 1; m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*lin(c), 1); b.inputs['Emission Color'].default_value = (*lin(c), 1); b.inputs['Emission Strength'].default_value = p; b.inputs['Specular IOR Level'].default_value = 0; col.append(m)
+    for c, p in (('#ff3c00', .62), ('#ff7a00', .95), ('#ffc414', 1.35)):
+        m = bpy.data.materials.new('flame'); m['wood'] = 1; m.use_nodes = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (.01, .004, 0, 1); b.inputs['Emission Color'].default_value = (*lin(c), 1); b.inputs['Emission Strength'].default_value = p; b.inputs['Specular IOR Level'].default_value = 0; col.append(m)
     def tongue(m, x, H, R_, bend, y): loft([(-.06 * h, R_ * .35, R_ * .35, x * .4), (.10 * h, R_, R_, x * .8), (.34 * H, R_ * .95, R_ * .95, x + bend * .15), (.60 * H, R_ * .55, R_ * .55, x + bend * .45), (.82 * H, R_ * .24, R_ * .24, x + bend * .85), (H, .002, .002, x + bend * 1.25)], m, j, (0, y, 0), seg=14, sub=4)
     for x, H, R_, bend in ((0, 1.08 * h, .80 * r, .030), (-.62 * r, .74 * h, .52 * r, -.045), (.66 * r, .62 * h, .50 * r, .055)):
-        for m, k, y in ((col[0], 1., 0), (col[1], .70, -.040), (col[2], .42, -.075)): tongue(m, x * (.55 + .45 * k), H * (.30 + .70 * k), R_ * k, bend * k, y)
+        for m, k, y in ((col[0], 1., 0), (col[1], .70, -.040), (col[2], .42, -.075)): tongue(m, x * (.55 + .45 * k), H * (.30 + .70 * k), R_ * k, bend * k * h / .34, y * h / .34)
     return j
 
 
@@ -341,6 +341,8 @@ def lamplighter(i=0):
     """A Bhil of the hills with a small covered lamp, held low, so that it shows only the path."""
     pose = P(foot=1, sp=8, gL=(.13, .07, 0), gR=(-.11, -.07, 0), tL=8, tR=18, head=-2, armR=1, oR=(.30, -.14, .56), vR=(-.6, -.8, -.5), aL=(6, 12, -12), eL=26)
     def lamp(J):
+        for g in J['items'].values():      # his bow stays at home
+            for o in g.children_recursive: o.hide_render = True
         h = J['handR'].matrix_world @ Vector((0, 0, -.03)); j = joint(); K = horse.Kit(); D = horse.DYE; c = np.array(lin('#8a4a24')); K.tube([h, h + Vector((.02, 0, -.07))], .008, D['wood'], 6); p = h + Vector((.02, 0, -.27))
         K.lathe(p, (0, 0, 1), [(0, .001, c), (.0, .06, c), (.03, .075, c), (.035, .03, c)], 16); K.lathe(p, (0, 0, 1), [(.13, .078, c), (.15, .080, c), (.20, .02, c), (.205, .001, c)], 16)
         for a in range(4): t = math.pi / 4 + a * math.pi / 2; K.tube([p + Vector((.064 * math.cos(t), .064 * math.sin(t), .02)), p + Vector((.066 * math.cos(t), .066 * math.sin(t), .14))], .008, c, 5)
@@ -373,7 +375,9 @@ def ploughman(i=0):
     from moves_gun import OX
     before = set(bpy.data.objects); people.WHAT = 'cannon'; c = gunpowder.Cannon(); c.pose('walk', i % 8, 8, 0)
     for J in c.men.values():
-        for o in J['pool'].children_recursive: o.hide_render = True
+        for g in (J['root'], J['loose'], J['pool']):
+            for o in g.children_recursive: o.hide_render = True
+    for b in c.team: b.root.children[-1].hide_render = True      # no festive cloth at the plough
     for o in [*c.car.children_recursive, *c.heap.children_recursive]: o.hide_render = True
     D = horse.DYE; j = joint(); K = horse.Kit(); w = np.array(lin('#6b4526')); hx, hy, hz = OX['hitch']; x = hx - .95      # the beam runs from the yoke's pole back to the sole
     K.tube([(hx, 0, hz), (hx - .45, 0, hz - .06), (x, 0, .16)], [.030, .034, .042], w, 10); K.tube([(x + .34, 0, -.03), (x + .10, 0, .03), (x - .16, 0, .10)], [.012, .050, .060], w, 10); K.tube([(x - .12, 0, .08), (x - .26, 0, .46), (x - .40, 0, .86), (x - .47, 0, .90)], [.036, .030, .024, .022], w, 10); K.make(horse.TIMBER, j)
@@ -388,7 +392,7 @@ def pointing(M):
     """The rider has halted and points up the valley with an open hand; the sword stays in its sheath."""
     J = M.riders[0][0]
     for o in J['items']['sword'].children_recursive: o.hide_render = True
-    J['armR'].rotation_euler = [math.radians(v) for v in (0, -78, 6)]; J['elR'].rotation_euler = (0, math.radians(-6), 0)
+    J['armR'].rotation_euler = [math.radians(v) for v in (4, -112, 4)]; J['elR'].rotation_euler = (0, math.radians(-4), 0); J['armL'].rotation_euler.y += math.radians(38)      # the arm above the horse's head, the shield low
 
 
 def leaving(i=0, who=0):
@@ -398,7 +402,7 @@ def leaving(i=0, who=0):
     def also(J):
         if who % 2: return
         h = J['handR'].matrix_world.translation; j = joint(); K = horse.Kit(); w = np.array(lin('#7a5230')); c = np.array(lin(('#d9c9a2', '#c98a2c', '#b8a070')[who % 3])); K.tube([h + Vector((.16, 0, -.02)), h + Vector((-.42, 0, .12))], .014, w, 8); K.lathe(h + Vector((-.36, 0, -.20)), (0, 0, 1), [(0, .001, c), (.02, .09, c), (.10, .135, c), (.19, .11, c), (.26, .04, c), (.31, .05, c), (.32, .001, c)], 18); K.make(horse.CLOTH, j)
-    return man('spearman', pose, ('#2f6a4c', '#23406e', '#a8301c')[who % 3], 'home', also=also)
+    return man('villager', pose, ('#2f6a4c', '#23406e', '#a8301c')[who % 3], 'home', also=also)
 
 
 GEAR['home'] = dict(GEAR['akbar'], coat=edged('#e6d8b4', (.012, GREEN)), skirt=edged('#e6d8b4', (.012, GREEN)), sleeve=edged('#e6d8b4', (.012, GREEN)), long=edged('#e6d8b4', (.018, GREEN)), dhoti=edged('#e6d8b4', (.012, GREEN)), cloth='#efe4c8', beard='short', tache='up', plume=False)
