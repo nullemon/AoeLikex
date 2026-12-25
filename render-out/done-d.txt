@@ -113,3 +113,4 @@ python3 tools/blender/grow.py render-out/moss/grow house3_a4
 python3 tools/blender/grow.py render-out/moss/grow barracks_a2
 python3 tools/blender/grow.py render-out/moss/wild town_a3_fall
 python3 tools/blender/grow.py render-out/moss/wild stable_a3_fall
+mkdir -p render-out/story9 && ONLY=hall W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 gudapura_1 boards
