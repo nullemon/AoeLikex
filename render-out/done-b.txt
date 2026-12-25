@@ -325,3 +325,4 @@ mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts
 mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 egret:7
 mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 kite:1
 mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 kite:6
+mkdir -p render-out/beasts/v3 && python3 tools/blender/fowl.py render-out/beasts/v3 parakeet:4
