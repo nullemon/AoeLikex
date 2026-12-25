@@ -342,3 +342,4 @@ mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magad
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:5
