@@ -20,7 +20,7 @@ import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle } from './chapters.js';
 import { freeze, thaw, store, forget, aside, newest, outdated } from './save.js';
 
-const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'), READY = false; // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
+const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
 const STEP = 1 / 30;
 
 const app = {
@@ -35,7 +35,7 @@ const app = {
     const asked = +new URLSearchParams(location.search).get('seed'); let seed = asked || Math.floor(Math.random() * 1e6) + 1, last = null;
     try { last = localStorage.getItem('age-of-india-land'); } catch (e) { /* storage unavailable */ }
     while (!asked && regionOf(seed) === last) seed++; // never the same land twice running
-    this.lot = { seed, place: REGIONS[ASKED] ? ASKED : ASKED === 'old' || !READY ? null : regionOf(seed) };
+    this.lot = { seed, place: REGIONS[ASKED] ? ASKED : ASKED === 'old' ? null : regionOf(seed) };
   },
   start(saved) {
     const { seed, place } = this.lot;

@@ -9,7 +9,8 @@ Eight real pieces of India on which an open match is played. Recipe: `tools/geo/
 - Heights: Terrain Tiles on AWS (SRTM and others), about 30 m wide, seen from today's satellites. North is up. One scale in both directions, except on the Narmada (below).
 - One region serves all three sizes of field. The small field shows the same country with fewer, larger tiles: 1 tile is 196 to 512 m on the small, 139 to 364 m on the middle and 109 to 286 m on the large one.
 - Rivers are kept as lines and drawn at least 2.6 tiles wide. On every region they are therefore **far wider than real**. Their places follow the measured valley.
-- Too steep to walk: measured slope. The level ground round each hall (11.5 tiles; 7.5 by the Kaveri) is cleared of rock.
+- Too steep to walk: measured slope. The level ground round each hall (11.5 tiles; 7.5 by the Kaveri) is cleared of rock, and within 16 tiles more rock is levelled at the hall that has less room, until both can build on nearly equal ground. That is **not** the measured land.
+- Which region is played is left to chance, never the same twice running. For tests: `?land=mewar` (any key of `js/regions.js`), `?land=old` for the invented plain of earlier versions, `?seed=7`.
 - **Free, by the rules of the game:** fruit, stone, iron, herds and most woods. Each side gets the same, at the same distance on foot from its hall; the wood within 12 and 16 tiles of the halls differs by at most 6 %.
 - **Guessed everywhere:** the roads, the fords (many were ferries), where the woods stood, and how small streams ran. Rivers of the plain move, and no survey tells us their beds of 2,000 years ago.
 - **Never drawn:** temples, shrines, holy tanks and holy hills. They are not in the game, not a mark on the map and not a target.
