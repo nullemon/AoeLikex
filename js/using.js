@@ -34,6 +34,7 @@ export class Using {
       if (!t.down) t.down = now;
       const p = (now - t.down) / FALLS;
       if (p >= 0.25 && !t.heard) { t.heard = true; if (p < 1) R.bits.hear('treefall', e.x, e.y); } // it cracks, and strikes the ground a second later
+      if (!(sp.man.stages || {})[name]) return this.topple(ctx, e, name, Math.min(1, Math.max(0, p)), ox, oy, Math.min(1, part / 0.3)); // no sheet of it yet: it lies there as it fell and pales while it is carried off
       if (p < 1 && this.topple(ctx, e, name, Math.max(0, p), ox, oy)) return true;
       n = p < 1 ? 2 + Math.min(5, Math.floor(p * p * 3 + p * 3)) : part > 0.5 ? 8 : part > 0.32 ? 9 : part > 0.13 ? 10 : 11; // slowly at first, then faster
       if (p >= 0.92 && !t.hit) { t.hit = true; if (p < 1.5) R.bits.crash(e.x, e.y, fallsLeft(sp.treeKind(e)) ? 2.04 : -0.47, 1.9); }
@@ -51,12 +52,12 @@ export class Using {
 
   // A tree whose sheet has no pictures of the fall (`tip`: where the trunk breaks, right of and above its foot): its own picture is tipped over there,
   // slowly at first; its shadow, which lies in the same picture, pales meanwhile, and the stump stays.
-  topple(ctx, e, name, p, ox, oy) {
-    const m = (this.sprites.man.stages || {})[name], f = m && m.tip && this.sprites.node(e), stump = f && this.sprites.stage(name, 12); if (!stump) return false;
+  topple(ctx, e, name, p, ox, oy, bare = 0) {
+    const m = bare ? { tip: [0, 14] } : (this.sprites.man.stages || {})[name], f = m && m.tip && this.sprites.node(e), stump = f && !bare && this.sprites.stage(name, 12); if (!f || !stump && !bare) return false;
     const R = this.R, q = this.halves(f), d = f.pixel, x = e.sx + ox + m.tip[0] / d, y = e.sy + oy - m.tip[1] / d, cut = f.ay + oy * d - m.tip[1], turn = (fallsLeft(this.sprites.treeKind(e)) ? -1 : 1) * 1.7 * p ** 2.4; // 97 degrees: it falls a little towards the viewer
     ctx.globalAlpha = 1 - p; R.blit(ctx, { ...f, img: q.shade }, e.sx, e.sy); ctx.globalAlpha = 1;
-    R.blit(ctx, stump, e.sx + ox, e.sy + oy);
-    ctx.save(); const was = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = R.smooth(d); ctx.translate(x, y); ctx.rotate(turn); ctx.scale(1, 1 + 0.1 * p);
+    if (stump) R.blit(ctx, stump, e.sx + ox, e.sy + oy);
+    ctx.save(); if (bare) ctx.globalAlpha = bare; const was = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = R.smooth(d); ctx.translate(x, y); ctx.rotate(turn); ctx.scale(1, 1 + 0.1 * p);
     ctx.drawImage(q.tree, 0, 0, f.sw, cut, (e.sx - x) - f.ax / d, -cut / d, f.sw / d, cut / d); ctx.imageSmoothingEnabled = was; ctx.restore();
     return true;
   }
@@ -67,7 +68,7 @@ export class Using {
     const c = () => Object.assign(document.createElement('canvas'), { width: f.sw, height: f.sh }), tree = c(), shade = c(), a = tree.getContext('2d', { willReadFrequently: true }), b = shade.getContext('2d');
     a.drawImage(f.img, 0, 0); const A = a.getImageData(0, 0, f.sw, f.sh), B = b.createImageData(f.sw, f.sh), s = new Uint32Array(A.data.buffer), t = new Uint32Array(B.data.buffer);
     for (let i = 0, k = 3; i < s.length; i++, k += 4) if (A.data[k] < 255) { t[i] = s[i]; s[i] = 0; }
-    a.putImageData(A, 0, 0); b.putImageData(B, 0, 0); kept.set(f.img, (q = { tree, shade })); if (kept.size > 6) kept.delete(kept.keys().next().value);
+    a.putImageData(A, 0, 0); b.putImageData(B, 0, 0); kept.set(f.img, (q = { tree, shade })); if (kept.size > 24) kept.delete(kept.keys().next().value);
     return q;
   }
 
