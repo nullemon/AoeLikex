@@ -14,3 +14,4 @@ CAST=/tmp/intropalf15 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py 
 CAST=/tmp/intropalf13 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 117-125
 mkdir -p render-out/story3 && ONLY=far W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 boards
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_2 actor:drums:0-0
+mkdir -p render-out/story3 && ONLY=rock W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_3 boards
