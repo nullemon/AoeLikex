@@ -34,7 +34,7 @@ const CROPS = {
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94],
   rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, 0, 84, 52], ghuridlancer: [2, 0, 84, 52], prithviraj: [2, 0, 88, 54],
-  supplycart: [0, 0, 74, 100],
+  supplycart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
@@ -146,7 +146,7 @@ export class Sprites {
     for (const e of game.ents) {
       if (e.kind === 'unit') types.add(faceOf(e));
       else if (e.kind === 'building') {
-        if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
+        if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
         const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[e.id % looks.length], grown = (this.man.grows || {})[key];
         if (grown && this.sheets.has(grown.file)) this.sheet(grown.file);
         if (e.hp < e.maxHp * 0.9 && e.built) wounded.add(key);
@@ -272,7 +272,7 @@ export class Sprites {
     if (anim === 'attack') {
       if (m.anims.fight) name = 'fight'; else if (m.anims.attack2 && u && (u.blow + id) % 2) name = 'attack2';
       const long = times[bow && m.anims.shoot ? 'shoot' : name];
-      if (t >= (long || 0.55)) { name = m.anims.guard ? 'guard' : 'idle'; t -= times.attack || 0.55; }
+      if (t >= (long || 0.55)) { name = m.anims.wind && t < times.attack + times.wind ? 'wind' : m.anims.guard ? 'guard' : 'idle'; t -= times.attack || 0.55; } // wind: a stone thrower is hauled down again
     }
     if (anim === 'guard' && !m.anims.guard) name = 'idle';
     const laden = u && u.carry && u.carry.n >= 1 && m.heads; // a load on his head
@@ -286,6 +286,7 @@ export class Sprites {
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
     else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / (times[name] || (name === 'guard' ? 1.2 : 2.8))) * count) % count;
+    else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7)) % count;
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));

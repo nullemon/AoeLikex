@@ -48,6 +48,7 @@ if (/[?&]shivaji\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id
   { id: 'panhala', title: 'Out of Panhala', place: 'Maharashtra', year: 'summer 1660' },
   { id: 'pavankhind', title: 'The Pass', place: 'Maharashtra', year: 'summer 1660' },
   { id: 'chakan', title: 'Chakan', place: 'Maharashtra', year: 'June to August 1660' },
+  { id: 'umberkhind', title: 'Umberkhind', place: 'Maharashtra', year: 'early 1661', part: 'The Storm' },
   { id: 'pune', title: 'A Night in Pune', place: 'Maharashtra', year: '5 April 1663', part: 'The Storm' },
   { id: 'purandar1665', title: 'Purandar Again', place: 'Maharashtra', year: '31 March to 11 June 1665', part: 'The Storm' },
 ] });

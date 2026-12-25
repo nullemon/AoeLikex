@@ -1,5 +1,6 @@
 // Computer opponent. Plays by the same rules as the player (same costs, same build times).
-import { UNITS, BUILDINGS, AGES, POP_CAP } from './data.js';
+import { UNITS, BUILDINGS, AGES } from './data.js';
+import { wish } from './improve.js';
 import { Rampart } from './rampart.js';
 import { LOT, offOf } from './market.js';
 import { onWay } from './regions.js';
@@ -7,13 +8,15 @@ import { onWay } from './regions.js';
 // spare: soldiers it keeps beyond the size of its next wave.
 // rest: seconds between two waves (60 where nothing is said).
 // walls: from when it walls its town (from the second age on), and masons: how many villagers work on that. wonder: from when it thinks of a wonder, if it is strong.
+// gains: from when it buys improvements (js/improve.js), gainRest: seconds between two, gainMen: soldiers it wants to have first.
 // raid: how many horsemen go after villagers, and from when. nerve: a wave turns back when fewer than this part of it is left.
 // mercy: until then it lets a weak enemy live. A wave goes home when it has pulled down two buildings or been in the town for a minute and a half.
 // At any time it then sends no more than the wave, and an enemy without soldiers is given time to recover.
+// late: from then on, in the third age or later, it lets its kingdom grow: waves up to waveLate, moreHands villagers, people in all. Before that it stays at 60 people, as in the battles.
 const LEVELS = {
-  easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400 },
-  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700 },
-  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500 },
+  easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, late: 1800, waveLate: 15, moreHands: 14, people: 60 },
+  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, late: 1200, waveLate: 42, moreHands: 28, people: 100 },
+  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, late: 900, waveLate: 60, moreHands: 38, people: 120 },
 };
 // what an army is made of when nothing is known about the enemy
 const MIX = { spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45 };
@@ -35,10 +38,15 @@ export class AI {
     this.lastAttack = 0; this.lastRaid = 0; this.rebalanceT = 0;
     this.walls = this.cfg.walls && !game.mission ? new Rampart(game, owner, this.cfg.masons) : null;
   }
+  // Has it come to its full strength? And how large its waves, its villages and its whole people may then be.
+  get great() { const g = this.g; return !g.mission && g.time > this.cfg.late && g.players[this.owner].age >= 3; }
+  get waveMost() { return this.great ? this.cfg.waveLate : this.cfg.waveMax; }
+  get hands() { return this.great ? this.cfg.moreHands : this.cfg.villagers; }
+  get people() { return Math.min(this.g.popMost, this.great ? this.cfg.people : 60); }
   // everything needed to carry on after loading a saved game
   save() {
     const o = {};
-    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed', 'full', 'since', 'razed']) o[k] = this[k];
+    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed', 'full', 'since', 'razed', 'nextGain']) o[k] = this[k];
     return { ...o, attackers: [...this.attackers], raiders: [...this.raiders], walls: this.walls && this.walls.save() };
   }
   restore({ walls, ...o }) {
@@ -69,7 +77,7 @@ export class AI {
     const keep = goal && !threat && army.length >= (goal === 'wonder' ? this.host() : 3) && !this.target() ? { ...price(goal) } : {};
     if (!g.mission && p.age >= 2 && g.time > this.cfg.wonder * 0.6 && !g.wonderOf(me) && army.length >= 6) keep.iron = Math.max(keep.iron || 0, price('wonder').iron); // the ore runs out: the wonder's part is laid by in time
 
-    if (vills.length + inside < this.cfg.villagers && town.type === 'town' && town.queue.length < 2) g.cmdTrain(town, 'villager');
+    if (vills.length + inside < this.hands && town.type === 'town' && town.queue.length < 2) g.cmdTrain(town, 'villager');
     this.assign(vills, blds, town, pending, goal);
     this.saving = goal === 'wonder'; // then it stays at home and does not wear itself out in small raids
     this.trade(goal, p);
@@ -80,6 +88,7 @@ export class AI {
     }
     if (this.walls && p.age >= 2 && g.time > this.cfg.walls && vills.length >= 12 && army.length >= 3) this.walls.update(town, blds, vills, keep, !threat);
     if (!threat) this.mend(blds, vills);
+    if (!threat && g.time > this.cfg.gains && g.time > (this.nextGain || 0) && army.length >= (this.cfg.gainMen || 6)) this.improve(blds, army, keep, p);
     this.train(blds, army, keep, p);
 
     // --- defence: everyone at home responds to an attack on the base
@@ -130,7 +139,7 @@ export class AI {
     const n = (k) => blds.filter((b) => b.type === k).length, busy = (k) => pending.some((b) => b.type === k), next = p.age + 1;
     const want = [
       ['town', !blds.some((b) => b.type === 'town')],
-      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < 60],
+      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people],
       ['storehouse', n('storehouse') < 1 && vc >= 7],
       ['barracks', n('barracks') < 1 && vc >= 8],
       ['farm', n('farm') < (p.res.wood > 700 ? Math.min(14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
@@ -173,7 +182,7 @@ export class AI {
 
   // Soldiers in the proportions that answer what the enemy has been seen to field.
   train(blds, army, keep, p) {
-    if (p.pop >= p.popCap || army.length >= (this.target() ? this.cfg.waveMax : this.wave) + this.cfg.spare) return;
+    if (p.pop >= Math.min(p.popCap, this.people) || army.length >= (this.target() ? this.waveMost : this.wave) + this.cfg.spare) return;
     const g = this.g, seen = { inf: 0, archer: 0, cav: 0, chariot: 0, elephant: 0 };
     let all = 0;
     for (const id in this.known) { const c = UNITS[this.known[id]]?.cls; if (c in seen) { seen[c]++; all++; } }
@@ -203,6 +212,12 @@ export class AI {
       // rather save for what is missing than take whatever is cheap
       if (best && (short(best) > -1 || p.res.food > 500)) { g.cmdTrain(b, best); }
     }
+  }
+
+  // One improvement at a time, out of what is left after the next building or age and a few soldiers.
+  improve(blds, army, keep, p) {
+    const w = wish(this.g, blds, army, (r) => p.res[r] - 0.6 * (keep[r] || 0) - (r === 'food' ? 120 : 60));
+    if (w && !this.g.cmdTrain(w.b, w.k)) this.nextGain = this.g.time + this.cfg.gainRest;
   }
 
   // How many of a newer kind of soldier it wants, judged by his class alone.
@@ -248,13 +263,13 @@ export class AI {
     const mild = g.time < (cfg.mercy || 0) && !this.target();
     const beaten = !cfg.mercy && g.time > 700 && !Object.values(this.known).some((k) => k !== 'villager'), p = g.players[me];
     // elephants take the room of three: with the kingdom full, half the number is a whole army
-    const full = p.pop >= POP_CAP - 3 ? Math.ceil(this.wave * 0.5) : this.wave;
+    const full = p.pop >= this.people - 3 ? Math.ceil(this.wave * 0.5) : this.wave;
     const mark = this.target(), own = g.wonderOf(me), many = cfg.nerve ? 12 : 8;
     const late = mark && mark.built && mark.count < 100; // the last moment: whoever there is
     const need = mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving && !this.rebuffed ? Math.min(6, this.wave) : full; // its own wonder is not left alone
     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : cfg.rest || 60)) {
       this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
-      this.wave = Math.min(cfg.waveMax, this.wave + cfg.waveGrow);
+      this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow);
       const stay = cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), go = [...home].sort((a, b) => a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
       this.sent = go.length; this.since = 0; this.razed = g.stats[me].razed; // since: when the first of them reached the town
       this.rebuffed = !mark && go.length < full; // a small raid is tried once; if its men do not come back, the next one waits for the whole wave
@@ -265,7 +280,7 @@ export class AI {
     const wave = [...this.attackers].map((id) => g.byId.get(id));
     if (wave.length) {
       if (this.phase === 'gather') {
-        const at = toward(0.36), there = wave.filter((u) => Math.hypot(u.x - at.x, u.y - at.y) < 7).length;
+        const at = toward(0.36), there = wave.filter((u) => Math.hypot(u.x - at.x, u.y - at.y) < 5 + Math.sqrt(wave.length) * 1.3).length; // they stand in rows, and the rows are broad
         if (there >= wave.length * 0.8 || g.time - this.phaseT > 50) { this.phase = 'assault'; for (const u of wave) if (!u.order || u.order.t !== 'attack') u.order = null; }
       } else {
         const cx = wave.reduce((a, u) => a + u.x, 0) / wave.length, cy = wave.reduce((a, u) => a + u.y, 0) / wave.length, foes = [];
@@ -298,7 +313,7 @@ export class AI {
 
     if (!this.attackers.size) { // gather the home army in front of the base
       const d = Math.hypot(o.x - s.x, o.y - s.y), at = own ? { x: own.x + Math.sign(o.x - s.x) * 5, y: own.y + Math.sign(o.y - s.y) * 5 } : toward(7 / d);
-      const stray = army.filter((u) => !this.raiders.has(u.id) && !u.order && Math.hypot(u.x - at.x, u.y - at.y) > 5);
+      const stray = army.filter((u) => !this.raiders.has(u.id) && !u.order && Math.hypot(u.x - at.x, u.y - at.y) > 5 + Math.sqrt(army.length) * 1.3);
       if (stray.length) g.cmdMove(stray, at.x, at.y, true);
     }
   }
@@ -314,7 +329,7 @@ export class AI {
     const w = this.target();
     if (!w) return wave.filter((u) => !u.order);
     const far = (u) => Math.hypot(u.x - w.x, u.y - w.y), guard = [...wave].sort((a, b) => far(a) - far(b)).slice(0, Math.max(8, Math.ceil(wave.length * 0.6)));
-    const go = guard.filter((u) => far(u) > w.size / 2 + 4 && (!u.order || (u.order.t === 'attack' && !u.order.breach && this.g.byId.get(u.order.id)?.kind === 'building')));
+    const go = guard.filter((u) => far(u) > w.size / 2 + 5.5 && (!u.order || (u.order.t === 'attack' && !u.order.breach && this.g.byId.get(u.order.id)?.kind === 'building')));
     if (go.length) this.g.cmdMove(go, w.x + 3.5, w.y + 3.5, true);
     return wave.filter((u) => !u.order && !guard.includes(u));
   }

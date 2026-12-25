@@ -1,6 +1,6 @@
 # Licences
 
-For the makers of the game, not for the player: nothing of this is shown in the credits. Written on 24 December 2026 from what the repository uses.
+For the makers of the game, not for the player: nothing of this is shown in the credits. What asks for a name stands in the game under Menu, Licences (`js/licences.js`): keep that page and this list alike. Written on 24 December 2026 from what the repository uses.
 
 ## Inside the game (what a player receives)
 | Part | Where it comes from | Terms |
@@ -9,6 +9,7 @@ For the makers of the game, not for the player: nothing of this is shown in the 
 | Pictures (`assets`) | modelled and rendered for this game by `tools/blender` | ours; Blender lays no claim to what is made with it |
 | Lettering (`assets/fonts`, carved titles) | drawn for this game in `tools/blender/glyphs*.py` and `letters.py` | ours |
 | Music and sounds | see `docs/sound-sources.md`: our own tunes; recordings that are CC0 or in the public domain | no credit required; the check named there is still to be done |
+| The conch of the attack alarm (`assets/sound/alarm_1.mp3`) | "Conch shell.ogg" by David Bolton, Wikimedia Commons, changed by `tools/sound/conch.py` | **CC BY 2.5: he must be named**, with a link to the licence and the note that it was changed |
 | Voices | spoken by the model Kokoro-82M, worked over by `tools/voice` | the model is under the Apache License 2.0 |
 | Heights of real places (`js/lands`) | Terrain Tiles, open data on AWS (Mapzen, Tilezen), cut and simplified by `tools/geo`; for India they rest on SRTM (NASA, USGS) and, for wide and sea parts, GMTED2010 and ETOPO1 | open; the source asks to be named: "SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey; ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration" (checked: docs/attribution.md of tilezen/joerd) |
 | History | retold in our own words from the sources listed in `docs/eras.md`, `docs/campaigns.md`, `docs/flags.md` | facts are free. Wikipedia's text is under CC BY-SA 4.0: do not copy its sentences |

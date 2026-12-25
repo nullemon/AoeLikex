@@ -1,5 +1,5 @@
 // How loud each part of the game is: ten bars in the menu. 1 is as loud as it was mixed (js/audio.js), 0 is silent. Kept in the browser.
-// The battle cries of single soldiers start at 0 (the owner's choice: twenty men shouting at once are a headache; the horn tells that somebody is attacked). Rain at 1 is the owner's first version, unchanged.
+// The battle cries of single soldiers start at 0 (the owner's choice: twenty men shouting at once are a headache; the conch tells that somebody is attacked). Rain at 1 is the owner's first version, unchanged.
 export const PARTS = [
   ['all', 'Everything', 1], ['alarm', 'Attack alarm', 1], ['cries', 'Battle cries', 0], ['answer', 'Answers to orders', 1], ['fight', 'Weapons', 1],
   ['sky', 'Rain and thunder', 1], ['wild', 'Animals and wind', 1], ['work', 'Work and signals', 1], ['music', 'Music', 1], ['teller', 'Storyteller', 1],

@@ -267,6 +267,7 @@ export class GameMap {
       const dy = j < ry0 ? ry0 - j : j > ry1 ? j - ry1 : 0;
       return Math.max(dx, dy) + 0.414 * Math.min(dx, dy);
     };
+    if (exact && !breach && this.lineClear(sx, sy, exact.x, exact.y, who)) { this.reached = true; return [exact]; } // straight on: nothing to search
     const band = this.steep && !breach && exact ? this.join(sx, sy, exact, who) : null;
     if (band) return this.pull(sx, sy, band, who);
     const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
@@ -332,16 +333,16 @@ export class GameMap {
     for (let k = end; k !== -1; k = parent[k]) pts.push({ x: (k % N) + 0.5, y: Math.floor(k / N) + 0.5 });
     pts.reverse();
     if (found >= 0 && exact) pts[pts.length - 1] = exact;
-    if (this.steep && exact && pts.length > 12) { (this.trails ??= []).unshift({ who, pts, x: exact.x, y: exact.y, all: found >= 0 }); this.trails.length = Math.min(4, this.trails.length); }
+    if (this.steep && exact && pts.length > 12) { (this.trails ??= []).unshift({ who, pts, x: exact.x, y: exact.y, all: found >= 0 }); this.trails.length = Math.min(6, this.trails.length); }
     return this.pull(sx, sy, pts, who);
   }
   // In hill country a troop goes round by the same pass: whoever starts and ends close to somebody who has just found his way follows him, instead of searching the hills again.
-  // Gives the way as a list of tiles, or null. (The four last ways are remembered until something is built or falls.)
+  // Gives the way as a list of tiles, or null. (The six last ways are remembered until something is built or falls.)
   join(sx, sy, goal, who) {
     for (const r of this.trails || []) {
       const { pts } = r, last = pts.length - 1;
-      if (r.who !== who || Math.hypot(pts[0].x - sx, pts[0].y - sy) > 7 || Math.hypot(r.x - goal.x, r.y - goal.y) > 7) continue;
-      let a = Math.min(8, last >> 1), b = Math.max(last - 8, (last >> 1) + 1);
+      if (r.who !== who || Math.hypot(pts[0].x - sx, pts[0].y - sy) > 12 || Math.hypot(r.x - goal.x, r.y - goal.y) > 12) continue; // as broad as eighty men in rows
+      let a = Math.min(12, last >> 1), b = Math.max(last - 12, (last >> 1) + 1);
       while (a >= 0 && !this.lineClear(sx, sy, pts[a].x, pts[a].y, who)) a--;
       if (r.all) while (b <= last && !this.lineClear(pts[b].x, pts[b].y, goal.x, goal.y, who)) b++; else b = this.lineClear(r.x, r.y, goal.x, goal.y, who) ? last : last + 1; // where he could not get through, neighbours cannot either
       if (a < 0 || b > last || pts.some((p, k) => k >= a && k <= b && !this.passableAt(p.x, p.y, who))) continue;

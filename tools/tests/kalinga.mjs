@@ -18,7 +18,7 @@ while (g.time < 1800 && !g.over && Date.now()-t0<280000) { g.tick(1 / 30); a.upd
     // the army gathers between the river and the city, out of reach of the towers, and goes in together
     if (!attack && (size >= (mode==='rush' ? 0 : +(process.argv[5]||44)) || (g.time > 1200 && size >= 34))) attack = 'gather'; else if (attack && size < 8) attack = false;
     const meet = mode === 'east' ? { x: 85, y: 42 } : { x: 72, y: 57 }, door = mode === 'east' ? { x: 73, y: 40.5 } : { x: 71.5, y: 42 };
-    if (attack === 'gather') { const far = army.filter((u) => Math.hypot(u.x - meet.x, u.y - meet.y) > 7); if (far.length <= army.length * 0.15) attack = 'storm'; else { const idle = far.filter((u) => !u.order); if (idle.length) g.cmdMove(idle, meet.x, meet.y, true); } }
+    if (attack === 'gather') { const far = army.filter((u) => Math.hypot(u.x - meet.x, u.y - meet.y) > 5 + Math.sqrt(army.length) * 1.3); if (far.length <= army.length * 0.15) attack = 'storm'; else { const idle = far.filter((u) => !u.order); if (idle.length) g.cmdMove(idle, meet.x, meet.y, true); } }
     if (attack === 'storm') { const idle=army.filter(u=>!u.order); const inside=idle.filter(within), out=idle.filter(u=>!within(u)); if(out.length) g.cmdMove(out, door.x, door.y, true); const hall=g.ents.find(e=>e.owner===1&&e.type==='town'&&!e.dead); const mil=g.ents.find(e=>e.owner===1&&['tower','barracks'].includes(e.type)&&!e.dead&&Math.hypot(e.x-door.x,e.y-door.y)<8)||hall; if (inside.length&&mil) g.cmdAttack(inside, mil); }
   }
   for (const e of g.events) if (e.type === 'say') console.log(Math.round(g.time), e.text.slice(0, 60)); g.events.length = 0;

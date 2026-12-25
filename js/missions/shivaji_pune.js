@@ -5,18 +5,17 @@ import { many, far, know, mapped, ping, calm, go } from './pratap_land.js';
 import { begin, tiles } from './shivaji_land.js';
 import town from '../lands/pune.js';
 
-const at = (x, y) => tiles([x, y]);
+const P = O + 19, at = (x, y) => ({ x: P + x, y: P + y }); // the land is larger than the usual field: the town keeps its own count of tiles, 19 further in
 // The house and its court, square to the compass. North is y smaller.
-const COURT = { x0: 25, y0: 33, x1: 37, y1: 43 }, KITCHEN = at(29.5, 32), HOLE = [29, 33], WINDOW = [[37, 38], [37, 39]], ROOMS = at(29.5, 35), BED = at(35.4, 38.5), EXIT = at(4, 56.5), CAMP = tiles(town.marks.Camp), SQUARE = at(46.5, 25);
-const inCourt = (u) => u.x > O + COURT.x0 + 1 && u.x < O + COURT.x1 && u.y > O + COURT.y0 + 1 && u.y < O + COURT.y1;
-// The houses, street by street: [x, y] of the first one, how many across and down; two tiles each. Yards and lanes lie between them.
-const HOUSES = [[15, 34, 1, 3], [18, 33, 2, 1], [19, 37, 1, 3], [15, 41, 1, 1], [16, 26, 3, 1], [17, 21, 2, 2], [23, 26, 2, 1], [23, 21, 2, 1], [30, 26, 2, 1], [35, 25, 2, 2], [30, 21, 1, 2], [34, 20, 3, 1],
-  [31, 13, 2, 1], [36, 12, 1, 3], [22, 14, 2, 2], [43, 13, 2, 2], [49, 12, 1, 2], [43, 19, 2, 1], [49, 18, 2, 1], [51, 23, 1, 3], [43, 31, 2, 2], [43, 37, 1, 3], [47, 37, 2, 1], [47, 41, 2, 1], [49, 31, 2, 2], [54, 29, 1, 3], [54, 38, 1, 2],
-  [23, 49, 2, 2], [30, 49, 3, 1], [31, 53, 2, 1], [37, 50, 1, 2], [43, 49, 2, 2], [49, 49, 2, 1], [50, 53, 1, 1]];
-const LAMPS = [[33, 45], [43.5, 44], [11, 45], [43, 57], [45, 28], [38, 29], [52, 44]]; // seven street lamps; whoever stands beside one can put it out
-const POSTS = [[31, 45.5, 3], [42, 45, 2], [11, 48.5, 2], [41, 57, 2], [51, 28.5, 2]]; // the watch: before the gate, at the crossing, at the west end, at the south end, behind the square
-const ROUNDS = [[[23, 31], [23, 45.5], [39.5, 45.5], [39.5, 31]], [[41, 15], [41, 29.5], [52.5, 29.5], [52.5, 17]]]; // two pairs with a lamp, each on its round
-const WEDDING = [[8, 48], [22, 46.5], [40, 46.5], [41, 40], [41, 27], [46.5, 25]];
+const COURT = { x0: 24, y0: 29, x1: 40, y1: 44 }, DOOR = 30, KITCHEN = at(30.5, 28), HOLE = [30, 29], WINDOW = [[40, 36], [40, 37]], ROOMS = at(30.5, 31.5), YARD = at(30, 41), BED = at(38, 37), EXIT = at(-8, 64), CAMP = tiles(town.marks.Camp), SQUARE = at(51.5, 26);
+const inCourt = (u) => u.x > P + COURT.x0 + 1 && u.x < P + COURT.x1 && u.y > P + COURT.y0 + 1 && u.y < P + COURT.y1;
+// The houses, street by street: [x, y] of the first one, how many across and down; two tiles each. The main street is six tiles wide, the lanes three or more, the square ten by ten.
+const HOUSES = [[14, 30, 2, 1], [16, 35, 1, 2], [13, 36, 1, 1], [14, 42, 2, 1], [17, 20, 2, 1], [24, 19, 1, 2], [20, 15, 2, 1], [25, 13, 1, 1], [33, 20, 2, 1], [34, 13, 1, 2], [39, 20, 1, 1], [39, 13, 1, 1],
+  [47, 14, 2, 1], [54, 13, 1, 2], [47, 18, 1, 1], [47, 35, 2, 1], [54, 35, 2, 1], [47, 40, 1, 2], [52, 41, 2, 1], [22, 55, 2, 1], [28, 56, 1, 2], [33, 55, 2, 1], [39, 56, 1, 1], [20, 60, 1, 1], [48, 55, 2, 1], [55, 55, 1, 2], [49, 60, 1, 1]];
+const LAMPS = [[35, 46], [47, 46], [11, 46], [47, 58], [47, 30], [42, 27], [57, 45]]; // seven street lamps; whoever stands beside one can put it out
+const POSTS = [[32, 47, 3], [44.5, 47.5, 2], [11, 50, 2], [44, 58, 2], [56, 32.5, 2]]; // the watch: before the gate, at the crossing, at the west end, at the south end, behind the square
+const ROUNDS = [[[22, 27], [22, 48], [41.7, 48], [41.7, 27]], [[45, 33], [45, 45.5], [58.5, 45.5], [58.5, 33]]]; // two pairs with a lamp, each on its round
+const WEDDING = [[8, 49], [22, 49.5], [43, 49.5], [44, 40], [44, 27.5], [51.5, 26]];
 const MIDNIGHT = 105, BREAK = 15, LEAST = { easy: 10, standard: 12, hard: 14 }, UP = { easy: 26, standard: 22, hard: 20 }, NEAR = 6; // seconds until midnight; to break the old window open; men who must come home; seconds until the Khan is up; how close to the wedding nobody asks
 const WARY = { easy: 6, standard: 4.5, hard: 4 }; // seconds a watchman looks before he cries out
 const short = {}, dim = (type) => (short[type] ||= { ...UNITS[type], los: Math.min(UNITS[type].los, 4), atk: UNITS[type].atk * 0.75 }); // in the night nobody sees far, or strikes as well as by day
@@ -28,7 +27,7 @@ const lit = (g, u) => lampsOf(g).some((l) => far(u, l) < 3.4) || mine(g, 1).some
 
 export const pune = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
-  land: town.with({ woods: 'plains', starts: [[9, 47], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 47.5, 22.5], ['cart', 44.5, 23.5], ['cart', 21.5, 24.5], ['haystack', 14.5, 31.5], ['well', 27.5, 47.6], ['haystack', 47.5, 53.5]] }),
+  land: town.with({ woods: 'plains', starts: [[28, 67], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 77.5, 40.5], ['cart', 66.5, 41.5], ['cart', 33.5, 41.5], ['haystack', 31.5, 53.5], ['haystack', 66.5, 79.5]] }),
   story: 'You know every lane of this town. An army once razed it to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town. Nobody can beat that army in the field. But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums. You are <b>Shivaji</b>, and you walk among them. Two more bands have come in, some as labourers, some in the dress of the Khan’s own soldiers. You want the Khan, not his household.',
   hint: 'Stay close to the wedding until midnight. Behind the house, in the kitchen wall, is an old bricked-up window. Let the servants out before any blow is struck.',
   truth: '<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Shivaji’s childhood. In the night of 5 April 1663 Shivaji went in with about 400 men; some books give other numbers. A wedding party had leave to pass, and part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army. After midnight they broke into the house. Shaista Khan escaped through a window and lost three fingers; some say four. It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened. The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.',
@@ -37,20 +36,20 @@ export const pune = {
     begin(g, { seen: 0, brick: 0, hurt: 0, said: 0, home: 0, leg: 0, dark: 0 }); g.players[0].age = 2; // plain houses: it was a small country town
     know(g, (x, y) => town.open(x, y) / 3);
     const built = HOUSES.flatMap(([x, y, a, b]) => Array.from({ length: a * b }, (_, k) => [x + (k % a) * 2, y + Math.floor(k / a) * 2]));
-    clear(g, (e) => built.some(([x, y]) => Math.abs(e.x - O - x - 1) < 1.9 && Math.abs(e.y - O - y - 1) < 1.9) || (e.x > O + 22 && e.x < O + 41 && e.y > O + 29 && e.y < O + 47) || far(e, SQUARE) < 5 || far(e, CAMP) < 8 || far(e, EXIT) < 3);
-    for (let x = COURT.x0; x <= COURT.x1; x++) for (let y = COURT.y0; y <= COURT.y1; y++) if (x === COURT.x0 || x === COURT.x1 || y === COURT.y0 || (y === COURT.y1 && (x < 29 || x > 32))) { const w = g.canPlace(1, 'wall', O + x, O + y, true) && calm(g.addBuilding('wall', 1, O + x, O + y, true)); if (w && x === HOLE[0] && y === HOLE[1]) w.old = 1; }
-    calm(g.addBuilding('gate_x', 1, O + 29, O + 43, true)); calm(raise(g, 'town', 1, O + 31, O + 37)); // the hall itself
-    for (const [x, y] of built) if (g.canPlace(0, 'house', O + x, O + y, true)) calm(g.addBuilding('house', 0, O + x, O + y, true));
-    calm(raise(g, 'market', 0, O + 47, O + 27)); calm(raise(g, 'storehouse', 0, O + 44, O + 21));
-    for (const [x, y, x1, y1] of [[17, 17, 20, 17], [16, 18, 16, 19], [26, 9, 30, 9], [45, 10, 49, 10]]) for (let j = y; j <= y1; j++) for (let i = x; i <= x1; i++) if (g.canPlace(0, 'wall', O + i, O + j, true)) { const w = calm(g.addBuilding('wall', 0, O + i, O + j, true)); w.hp = w.maxHp * 0.3; } // what is left of the old town wall
-    for (const [x, y] of LAMPS) { const b = calm(raise(g, 'beacon', 1, O + Math.floor(x), O + Math.floor(y))); if (b) b.lit = true; }
+    clear(g, (e) => built.some(([x, y]) => Math.abs(e.x - P - x - 1) < 1.9 && Math.abs(e.y - P - y - 1) < 1.9) || (e.x > P + 20 && e.x < P + 44 && e.y > P + 25 && e.y < P + 52) || far(e, SQUARE) < 7 || far(e, CAMP) < 8 || far(e, EXIT) < 3);
+    for (let x = COURT.x0; x <= COURT.x1; x++) for (let y = COURT.y0; y <= COURT.y1; y++) if (x === COURT.x0 || x === COURT.x1 || y === COURT.y0 || (y === COURT.y1 && (x < DOOR || x > DOOR + 3))) { const w = g.canPlace(1, 'wall', P + x, P + y, true) && calm(g.addBuilding('wall', 1, P + x, P + y, true)); if (w && x === HOLE[0] && y === HOLE[1]) w.old = 1; }
+    calm(g.addBuilding('gate_x', 1, P + DOOR, P + COURT.y1, true)); calm(raise(g, 'town', 1, P + 31, P + 35)).style = 2; // the hall itself, two storeys under red tiles, whatever age its owner lives in
+    for (const [x, y] of built) if (g.canPlace(0, 'house', P + x, P + y, true)) calm(g.addBuilding('house', 0, P + x, P + y, true));
+    calm(raise(g, 'market', 0, P + 50, P + 17)); calm(raise(g, 'storehouse', 0, P + 56, P + 20));
+    for (const [x, y, x1, y1] of [[18, 17, 21, 17], [16, 18, 16, 20], [27, 9, 31, 9], [48, 10, 52, 10]]) for (let j = y; j <= y1; j++) for (let i = x; i <= x1; i++) if (g.canPlace(0, 'wall', P + i, P + j, true)) { const w = calm(g.addBuilding('wall', 0, P + i, P + j, true)); w.hp = w.maxHp * 0.3; } // what is left of the old town wall
+    for (const [x, y] of LAMPS) { const b = calm(raise(g, 'beacon', 1, P + Math.floor(x), P + Math.floor(y))); if (b) b.lit = true; }
     for (const [x, y] of [[-3, -2], [2, -4], [1, 1], [-5, 2], [6, -1]]) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
-    POSTS.forEach(([x, y, n]) => { for (const u of station(put(g, 'spearman', 1, O + x, O + y, many(g, n), 3))) u.watch = 1; });
-    ROUNDS.forEach((r, k) => put(g, 'spearman', 1, O + r[0][0], O + r[0][1], 2, 2).forEach((u, n) => { u.round = k; u.leg = 1; u.watch = 1; u.lamp = n ? 0 : 1; }));
-    for (const u of station([...put(g, 'swordsman', 1, O + 29, O + 40.5, many(g, 10), 4), ...put(g, 'guardsman', 1, O + 34, O + 41, many(g, 4), 3)])) u.house = 1;
+    POSTS.forEach(([x, y, n]) => { for (const u of station(put(g, 'spearman', 1, P + x, P + y, many(g, n), 3))) u.watch = 1; });
+    ROUNDS.forEach((r, k) => put(g, 'spearman', 1, P + r[0][0], P + r[0][1], 2, 2).forEach((u, n) => { u.round = k; u.leg = 1; u.watch = 1; u.lamp = n ? 0 : 1; }));
+    for (const u of station([...put(g, 'swordsman', 1, P + 30, P + 41, many(g, 10), 4), ...put(g, 'guardsman', 1, P + 36, P + 41, many(g, 4), 3)])) u.house = 1;
     const quiet = (us, role) => { for (const u of us) { u.fled = true; u.role = role; } return us; };
-    quiet(put(g, 'villager', 1, ROOMS.x, ROOMS.y, 7, 4), 'house'); quiet(put(g, 'villager', 1, O + 7, O + 48, 9, 3), 'wedding').forEach((u, n) => { u.lamp = n % 4 ? 0 : 1; });
-    put(g, 'shivaji', 0, O + 7, O + 47); for (const [x, y, n, k] of [[6, 47, 6, 1], [36, 68, 12, 2], [8, 28, 12, 3]]) for (const u of put(g, 'mavala', 0, O + x, O + y, n, 3)) u.band = k;
+    quiet(put(g, 'villager', 1, ROOMS.x, ROOMS.y, 7, 4), 'house'); quiet(put(g, 'villager', 1, P + 7, P + 49, 9, 3), 'wedding').forEach((u, n) => { u.lamp = n % 4 ? 0 : 1; });
+    put(g, 'shivaji', 0, P + 7, P + 48); for (const [x, y, n, k] of [[6, 48, 6, 1], [36, 72, 12, 2], [6, 26, 12, 3]]) for (const u of put(g, 'mavala', 0, P + x, P + y, n, 3)) u.band = k;
     mapped(g);
   },
   night: (g) => 0.38 + 0.18 * Math.min(1, g.time / MIDNIGHT),
@@ -103,7 +102,7 @@ export const pune = {
 
     // the people of the house: they go when they are told, and nobody may come to harm among them
     for (const u of rooms) {
-      if (T.free) { if (old) continue; const p = u.y > O + 33.2 ? { x: O + 29.5, y: O + 31.5 } : at(28.5, 19); if (far(u, at(28.5, 19)) < 3) leave(g, u); else go(g, [u], p); if (far(u, p) < 1.6 && u.y < O + 33) go(g, [u], at(28.5, 19)); } else if (T.woke && !old && g.time > T.woke + 9) go(g, [u], { x: O + 30, y: O + 40.5 }); // nobody told them anything: they run into the court, among the blades
+      if (T.free) { if (old) continue; const away = at(29.5, 17), p = u.y > P + COURT.y0 + 0.2 ? at(30.5, 27.5) : away; if (far(u, away) < 3) leave(g, u); else go(g, [u], p); if (far(u, p) < 1.6 && u.y < P + COURT.y0) go(g, [u], away); } else if (T.woke && !old && g.time > T.woke + 9) go(g, [u], YARD); // nobody told them anything: they run into the court, among the blades
       else still(u);
     }
     const danger = !old && rooms.some((r) => [...us, ...foes].some((u) => u.anim === 'attack' && far(u, r) < (T.free ? 2 : 7))); if (danger) { T.hurt += dt; if (!T.cry) { T.cry = 1; ping(g, rooms[0]); say(g, 'Blades in the dark, and unarmed people between them! Let them out!', true); } }
@@ -114,9 +113,9 @@ export const pune = {
       T.khan = g.time; const [k] = put(g, 'shaistakhan', 1, BED.x, BED.y); for (const u of put(g, 'guardsman', 1, BED.x, BED.y + 1, many(g, 4), 2)) u.house = 1; ping(g, k); say(g, 'There he is! They have woken Shaista Khan. He is making for the window in the east wall.', true);
     }
     if (K && T.khan) {
-      const t = g.time - T.khan; if (t > 7 && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === O + x && Math.floor(e.y) === O + y)) g.kill(e); }
+      const t = g.time - T.khan; if (t > (g.difficulty === 'easy' ? 11 : 7) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
       if (K.fled && !T.struck) { T.struck = g.time; T.loud ||= g.time; ping(g, K); say(g, 'A blow at the window, and he is out. Three of his fingers are left behind. He will not sleep well in this town again. Now home, by the road to the south-west!'); }
-      if (T.window) { const p = at(58, 43); if (!K.order || K.order.t !== 'move') g.cmdMove([K], p.x, p.y, false); if (K.x > O + 55) { leave(g, K); T.gone = 1; } }
+      if (T.window) { const p = at(61, 47); if (!K.order || K.order.t !== 'move') g.cmdMove([K], p.x, p.y, false); if (K.x > P + 58) { leave(g, K); T.gone = 1; } }
       else still(K);
       if (T.gone && !T.struck) { T.end = 'whole'; g.over = 'defeat'; return; }
     }
@@ -129,11 +128,11 @@ export const pune = {
         if (T.wave === 1) say(g, 'Torches in the camp. They are coming over the stream.', true);
       }
       if (T.struck && !T.cut && g.time > T.loud + 9) { // riders go round the town to shut the road
-        T.cut = 1; const p = at(18, 58); for (const u of put(g, 'mughalhorse', 1, p.x, p.y, many(g, 9), 4)) u.bar = 1; ping(g, p); say(g, 'Horsemen have ridden round the town. They are shutting the main street in the west. Keep to the lanes by the river!', true);
+        T.cut = 1; const p = at(12, 68); for (const u of put(g, 'mughalhorse', 1, p.x, p.y, many(g, 9), 4)) u.bar = 1; ping(g, p); say(g, 'Horsemen have ridden round the town. They are shutting the main street in the west. Keep to the lanes by the river!', true);
       }
-      for (const u of foes) if (u.bar) { const t = us.find((v) => far(u, v) < (lit(g, v) ? 8 : 5)), p = at(14 + u.id % 4, 47 + u.id % 3); if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else if (far(u, p) > 2.5) go(g, [u], p); }
+      for (const u of foes) if (u.bar) { const t = us.find((v) => far(u, v) < (lit(g, v) ? 8 : 5)), p = at(12 + u.id % 4, 50 + u.id % 3); if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else if (far(u, p) > 2.5) go(g, [u], p); }
       const seekers = foes.filter((u) => u.camp || u.watch || (u.house && T.struck)), known = us.find((u) => seekers.some((v) => far(u, v) < (lit(g, u) ? 8 : 5) && clearView(g, v, u))); if (known) T.last = { x: known.x, y: known.y, t: g.time };
-      const aim = T.last && g.time - T.last.t < 20 ? T.last : { x: BED.x, y: BED.y + 8 };
+      const aim = T.last && g.time - T.last.t < 20 ? T.last : at(36, 48);
       for (const u of seekers) { if (u.type === 'shaistakhan' || (u.order && u.order.t === 'attack')) continue; const t = us.find((v) => far(u, v) < 4); if (t) g.cmdAttack([u], t); else if (!u.order || Math.hypot((u.order.x ?? 0) - aim.x, (u.order.y ?? 0) - aim.y) > 5) g.cmdMove([u], aim.x + u.id % 5 - 2, aim.y + u.id % 3 - 1, true); }
     }
 
