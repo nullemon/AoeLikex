@@ -6,6 +6,7 @@ import plain from '../lands/kaushambi.js';
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
+export { forestkings, kanchi, KINGS as FOREST, KHOH, LORDS, FIELD as OPEN, CAMP as SOUTHCAMP, GATE as KANCHIGATE } from './samudragupta_far.js'; // chapters 2 and 3
 const K = plain.marks, place = (name, dx = 0, dy = 0) => spot(K[name][0] + dx, K[name][1] + dy);
 export const CITY = place('City'), FIELD = spot(30, 60), CAMP = spot(48, 66); // the middle of the city; where the three want to meet; where your army stands at first
 const W = { n: 59, e: 32, w: 60, s: 79 }; // the wall: the northern side is x = n, the eastern y = e, the western y = w; the southern follows the high bank of the Yamuna
