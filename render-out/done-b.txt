@@ -405,3 +405,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=288-311@24 W=1
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:0-23/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=192-215@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:144-167/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road
+mkdir -p render-out/mends1/fw && for w in malik1 waterengine beamup_x beamdown_x; do python3 tools/blender/fortworks.py render-out/mends1/fw $w > render-out/mends1/fw/$w.log 2>&1; done; ls render-out/mends1/fw
