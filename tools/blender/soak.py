@@ -56,17 +56,17 @@ def runs(pz, nz, hit):
         y = 1
         while y < H - 3:
             z = top[y, x]
-            if hit[y, x] and z > .45 and top[y + 2, x] < z - .11 and (nz[max(0, y - 9):y + 1, x] > .12).any():
+            if hit[y, x] and z > .45 and top[y + 2, x] < z - .11 and (nz[max(0, y - (80 if WHAT == 'house3' else 9)):y + 1, x] > .12).any():      # the straw of house3 hangs upright at its edge: the slope is higher up
                 long = 0                       # the drop falls straight down until it strikes something that stands out below
                 while y + 2 + long < H and long < z * Z and not (hit[y + 2 + long, x] and top[y + 2 + long, x] > z - (long + 2) / Z + .03 and nz[y + 2 + long, x] > .3): long += 1
                 if long > 22: at[x, y + 1] = long
                 y += 6
             y += 1
-    eaves, left = [], dict(at)                 # neighbouring columns belong to one eave; what is only a few columns wide is a pole, a finial or a cloth
+    reach = 20 if WHAT == 'house3' else 8; eaves, left = [], dict(at)                 # neighbouring columns belong to one eave; what is only a few columns wide is a pole, a finial or a cloth
     while left:
         row = [left.popitem()[0]]
         for x, y in row:
-            for q in [(x + a, y + b) for a in (-2, -1, 1, 2) for b in range(-8, 9)]:
+            for q in [(x + a, y + b) for a in (-2, -1, 1, 2) for b in range(-reach, reach + 1)]:
                 if q in left: del left[q]; row.append(q)
         if max(q[0] for q in row) - min(q[0] for q in row) >= 14: eaves += row
     rng.shuffle(eaves); out = []
