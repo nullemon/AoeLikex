@@ -313,3 +313,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story dewair_story_2
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_5
+OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_story_2
