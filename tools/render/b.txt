@@ -168,6 +168,11 @@ python3 tools/blender/pixel_art.py render-out/r rajput:5
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:3
 python3 tools/blender/pixel_art.py render-out/r chariot:0
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 doe:6
+mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:1
+mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:4
+mkdir -p render-out/r2 && python3 tools/blender/pixel_art.py render-out/r2 cannon:7
+mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:2
+mkdir -p render-out/r2 && python3 tools/blender/pratap.py render-out/r2 supplycart:5
 python3 tools/blender/pixel_art.py render-out/r chariot:3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 goat_a:0
 python3 tools/blender/pixel_art.py render-out/r chariot:6
