@@ -28,3 +28,8 @@ crown lower by 0.061
 all there
 all built
 Killed
+exit 137  CAST=/tmp/gatecast_19 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 114-119
+crown lower by 0.061
+all there
+all built
+Killed
