@@ -241,3 +241,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=64-79@12 W=640 H=360 SAM
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=112-127@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
 python3 tools/blender/pixel_art.py render-out/r ghuridlancer:1
 CAST=/tmp/introflag60 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 60-65
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=160-175@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
