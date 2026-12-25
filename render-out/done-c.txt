@@ -418,3 +418,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ne
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees jamun_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees semal_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ashoka_1
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees khejri_2
