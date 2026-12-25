@@ -37,8 +37,9 @@ export function wallShade(ctx, list, ways, age) {
 
 // A building carries its shadow in its picture. Beside a rampart that shadow would be painted over the face of the wall,
 // so there the picture is taken apart: the shadow goes on the ground with those of the walls, and the building is drawn without it.
+const REST = 45000; // milliseconds
 export class Apart {
-  constructor() { this.cut = new WeakMap(); this.last = new Map(); this.near = new WeakMap(); }
+  constructor() { this.cut = new WeakMap(); this.last = new Map(); this.near = new WeakMap(); this.kept = new Set(); this.swept = 0; }
   beside(game, e, now) {
     const was = this.near.get(e); if (was && now - was.t < 1.5) return was.on;
     const m = game.map; let on = false;
@@ -48,11 +49,12 @@ export class Apart {
     }
     this.near.set(e, { t: now, on }); return on;
   }
+  // Two copies as large as the picture itself (cut closer, their edges would be smoothed differently), let go when nobody has drawn them for a while.
   parts(f) {
     let all = this.cut.get(f.img); if (!all) this.cut.set(f.img, (all = new Map()));
-    const key = f.sx + ',' + f.sy; let q = all.get(key); if (q) return q;
+    const key = f.sx + ',' + f.sy; let q = all.get(key); if (q) { q.used = performance.now(); return q; }
     const make = (keep) => { const c = document.createElement('canvas'); c.width = f.sw; c.height = f.sh; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh); const d = x.getImageData(0, 0, f.sw, f.sh); for (let i = 3; i < d.data.length; i += 4) if ((d.data[i] < 200) === keep) d.data[i] = 0; x.putImageData(d, 0, 0); return { ...f, img: c, sx: 0, sy: 0 }; };
-    all.set(key, (q = { solid: make(true), shade: make(false) })); return q;
+    q = { solid: make(true), shade: make(false), used: performance.now(), drop: () => all.delete(key) }; all.set(key, q); this.kept.add(q); return q;
   }
   // the building without its shadow, which follows on the ground from the next frame on
   solid(game, e, f, now) {
@@ -60,6 +62,7 @@ export class Apart {
     this.last.set(e, f); return this.parts(f).solid;
   }
   ground(R, ctx, list) {
+    const t = performance.now(); if (t - this.swept > 5000) { this.swept = t; for (const q of this.kept) if (t - q.used > REST) { q.drop(); this.kept.delete(q); } }
     const seen = new Set(list); for (const e of this.last.keys()) if (e.dead) this.last.delete(e); else if (seen.has(e)) R.blit(ctx, this.parts(this.last.get(e)).shade, e.sx, e.sy);
   }
 }
