@@ -7,7 +7,7 @@ import { T_WATER, mulberry32 } from './map.js';
 import { groundFields } from './ground.js';
 import { dust } from './fx.js';
 import { Puddles } from './puddles.js';
-import { freshJson, freshImage } from './fresh.js';
+import { freshJson, freshImage, stamped } from './fresh.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', PX = 2, GO = 420; // sprite pixels to a map pixel; how fast what falls from a roof gains speed
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), mix = (a, b, u) => a + (b - a) * u;
@@ -86,7 +86,8 @@ export class Weather {
   // Once for each picture while the game runs.
   update(dt, game) {
     if (this.off) return; if (game !== this.game) { this.begin(game); return; }
-    this.t += dt; this.step = dt; const t = game.time, [cloud, wind, rain, storm] = this.forced || this.sky.at(t), w = this.forced ? this.soaked : this.sky.water(t), ease = (a, b, k) => a + (b - a) * Math.min(1, dt * k || 1);
+    this.t += dt; this.step = dt; if (this.t > (this.tidy || 0)) { this.tidy = this.t + 5; for (const [n, w] of this.films) if (w.img && this.t - w.used > (this.dim < 0.04 ? 60 : 180)) this.films.delete(n); } // films of houses that are dry, gone or of an age gone by
+    const t = game.time, [cloud, wind, rain, storm] = this.forced || this.sky.at(t), w = this.forced ? this.soaked : this.sky.water(t), ease = (a, b, k) => a + (b - a) * Math.min(1, dt * k || 1);
     this.cloud = cloud; this.rain = rain < 0.01 ? 0 : rain; this.storm = storm; this.wind = clamp(wind + 0.12 * wind * Math.sin(this.t * 0.9) * Math.sin(this.t * 0.37 + 1)); this.haze = this.sky.kind === 'haze' ? 1 : 0; this.heat = this.sky.kind === 'hot' ? 1 : 0;
     this.wet = ease(this.wet, w.wet, 3); this.pool = ease(this.pool, w.pool, 3); this.run = ease(this.run, w.run, 3);
     this.flap += dt * (this.wind - 0.2) * 1.5; this.drift += dt * (9 + 26 * this.wind);
@@ -189,13 +190,13 @@ export class Weather {
   // The wet film of one building, over its picture; f: the picture drawn, possibly only a strip of it.
   film(f) {
     const n = f.file && f.file.replace(/\.png$/, '').replace('_open', ''), m = n && this.runs && this.runs[n]; if (!m) return null; let w = this.films.get(n);
-    if (!w) { this.films.set(n, (w = { m })); const i = new Image(); i.onload = () => { w.img = i; }; i.src = BASE + 'wet_' + n + '.png'; } return w;
+    if (!w) { this.films.set(n, (w = { m })); const i = new Image(); i.onload = () => { w.img = i; w.at = this.t; }; i.src = stamped(BASE + 'wet_' + n + '.png'); } w.used = this.t; return w;
   }
   soak(ctx, f, sx, sy) {
     if (this.off || !f) return; if (this.stands && this.cloud > 0.3) this.stands.push([f, sx, sy]); if (this.dim < 0.04) return; const w = this.film(f); let img = w && w.img, x = f.sx, y = f.sy; if (w && !img) return;
     if (img && (f.sw > img.width || f.file.includes('_open'))) img = null;
     if (!img) { img = this.plain(f); if (!img) return; }
-    ctx.globalAlpha = Math.min(1, this.dim); this.R.blit(ctx, { img, pixel: f.pixel, sx: x, sy: y, sw: f.sw, sh: f.sh, ax: f.ax, ay: f.ay }, sx, sy); ctx.globalAlpha = 1;
+    ctx.globalAlpha = Math.min(1, this.dim) * (w ? clamp((this.t - w.at) * 2.5) : 1); this.R.blit(ctx, { img, pixel: f.pixel, sx: x, sy: y, sw: f.sw, sh: f.sh, ax: f.ax, ay: f.ay }, sx, sy); ctx.globalAlpha = 1;
   }
   // The same for what has no film of its own (walls, broken houses, ruins): only darker, most on what is light, with a rare dull glint and never paler than dry (that looks like frost). One such picture is made in a frame at most, whatever the trees ask for.
   plain(f) {

@@ -3,6 +3,7 @@
 // north speaks Hindavi and its horsemen of the court Persian. Words, meanings and sources: docs/eras.md. The voices are made by tools/voice/shout.py. No cry names a god.
 // They are only heard, never written on the screen (the owner's wish).
 import { strength } from './volume.js';
+import { stamped } from './fresh.js';
 import { woman } from './data.js';
 import { ROOM } from './audio.js';
 import { sizeOf, unpack } from './tune.js';
@@ -21,7 +22,7 @@ const PERSON = {
   spearman: 'spear', swordsman: 'sword', guardsman: 'guard', archer: 'archer', horseman: 'rider', rajput: 'rider', chariot: 'rider', prince: 'rider', elephant: 'mahout', warelephant: 'mahout',
   muizz: 'ghor', pulakeshin: 'king', naiki: 'wife', kelhana: 'rider', kirtipala: 'rider', dharavarsha: 'archer', ghuridlancer: 'lancer', ghuridarcher: 'bowman', alexander: 'alexander', companion: 'companion', phalangite: 'phalanx', savar: 'savar', matchlockman: 'matchlock', cannon: 'gunner',
   siegegun: 'gunner', mughalhorse: 'savar', mughalbow: 'savar', hakimkhan: 'savar', mujahidbeg: 'savar', mewarhorse: 'rider', bhil: 'archer', ranapunja: 'archer', amarsingh: 'rider', jhala: 'guard', jaimal: 'sword', patta: 'rider',
-  jagannath: 'sword', mansingh: 'guard', bhamashah: 'elder', shivaji: 'king', kanhoji: 'guard', moropant: 'sword', netaji: 'rider', fazlkhan: 'savar', shivajirides: 'king', rustamzaman: 'savar', bajiprabhu: 'guard', firangoji: 'guard', murarbaji: 'guard', dilerkhan: 'savar', litter: 'man', mavala: 'sword', marathahorse: 'rider', bijapurhorse: 'savar', carter: 'man', supplycart: 'man',
+  jagannath: 'sword', mansingh: 'guard', bhamashah: 'elder', shivaji: 'king', kanhoji: 'guard', moropant: 'sword', netaji: 'rider', fazlkhan: 'savar', shivajirides: 'king', shaistakhan: 'elder', rustamzaman: 'savar', bajiprabhu: 'guard', firangoji: 'guard', murarbaji: 'guard', dilerkhan: 'savar', litter: 'man', mavala: 'sword', marathahorse: 'rider', bijapurhorse: 'savar', carter: 'man', supplycart: 'man',
 };
 const SPEAKS = { chola: 'tamil', cholab: 'tamil', ghor: 'persian', lancer: 'persian', bowman: 'persian', alexander: 'greek', companion: 'greek', phalanx: 'greek', savar: 'persian', matchlock: 'hindavi', gunner: 'hindavi' };
 const MEN = ['boy', 'man', 'elder'], WOMEN = ['girl', 'wife', 'granny'], VILLAGE = [...MEN, ...WOMEN];
@@ -48,7 +49,7 @@ export class Cries {
   // The words heard last stay unpacked, as many as there is room for; of the others only the file is kept (15 KB), from which a word is back within some thousandths of a second.
   load(name) {
     let q = this.bufs.get(name); if (q) { this.bufs.delete(name); this.bufs.set(name, q); return q; }
-    if (!this.files.has(name)) { const f = fetch(`assets/voice/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }); f.catch(() => this.files.delete(name)); this.files.set(name, f); }
+    if (!this.files.has(name)) { const f = fetch(stamped(`assets/voice/${name}.mp3`)).then((r) => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }); f.catch(() => this.files.delete(name)); this.files.set(name, f); }
     q = this.files.get(name).then((b) => unpack(this.audio.ctx, b.slice(0))).then((b) => { q.size = sizeOf(b); this.weight += q.size; this.trim(); return b; }).catch(() => null); this.bufs.set(name, q);
     return q;
   }

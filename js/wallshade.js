@@ -1,6 +1,7 @@
 // The shadow of ramparts and gates. Their pictures stand side by side, so none carries a shadow of its own: it would fall across the next piece.
 // Here the shadows of all of them are one shape on the ground, thrown the way every shadow in the pictures falls.
 import { TILE_W, TILE_H } from './data.js';
+import { LEAN } from './sheets.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, DX = 0.28, DY = -0.60; // how far a shadow reaches for each tile of height, along the two sides of the map
 const HIGH = { 1: 1.25, 2: 1.5, 3: 1.6, 4: 1.7 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43 }, GATE = { 1: 1.9, 2: 2.1, 3: 2.05 }; // by age; the gate of the fourth age has its shadow in the picture
@@ -37,7 +38,7 @@ export function wallShade(ctx, list, ways, age) {
 
 // A building carries its shadow in its picture. Beside a rampart that shadow would be painted over the face of the wall,
 // so there the picture is taken apart: the shadow goes on the ground with those of the walls, and the building is drawn without it.
-const REST = 45000; // milliseconds
+const REST = LEAN ? 20000 : 45000; // milliseconds
 export class Apart {
   constructor() { this.cut = new WeakMap(); this.last = new Map(); this.near = new WeakMap(); this.kept = new Set(); this.swept = 0; }
   beside(game, e, now) {

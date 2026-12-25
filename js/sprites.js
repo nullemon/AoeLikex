@@ -3,7 +3,7 @@ import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
 import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
-import { openSheet } from './sheets.js';
+import { openSheet, LEAN } from './sheets.js';
 import { freshJson, freshImage, fresh } from './fresh.js';
 
 const BASE = 'assets/sprites/';
@@ -15,7 +15,7 @@ const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body,
 export const BONES_FADE = 32, BONES_GONE = 36, OLD_FADE = 10, OLD_GONE = 14;
 
 // Memory: how long (seconds) a sheet, a dyed building or a single frame stays after it was last needed, and how much room all single frames may take together.
-const REST = 45, ROOM = 56e6;
+const REST = 45, SEEN = LEAN ? 20 : REST, ROOM = LEAN ? 40e6 : 56e6; // seconds: sheets; pictures made from them, which are back at once. Bytes in single frames
 
 export const COLLAPSE = 1.15, RUIN_FADE = 42, RUIN_GONE = 50; // seconds: the fall, then how long the ruin lies there
 
@@ -83,6 +83,7 @@ export class Sprites {
     })();
     loadEffects(BASE, this.man.effects);
     setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
+    for (const k of GROUND_FILES) if (!/^(dry)?grass$/.test(k)) delete this.raw['../ground/' + k + '.png']; // js/ground.js has its own copy; the grass is also the ground of the buttons
   }
 
   // coat: also dye the turquoise coat of the spearmen, or both sides would look alike
@@ -129,7 +130,7 @@ export class Sprites {
   need(type) { let all = true; for (const f of this.sheetsOf(type)) if (!this.sheet(f)) all = false; return all; }
   // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
   prepare(game) {
-    const files = new Set(game.ents.filter((e) => e.kind === 'unit').flatMap((e) => this.sheetsOf(faceOf(e)))), wait = [...files].filter((f) => !this.sheet(f));
+    const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
     return wait.length ? Promise.all(wait.map((f) => this.open(f))) : null;
   }
   // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
@@ -152,6 +153,7 @@ export class Sprites {
       }
     }
     for (const c of game.corpses) types.add(faceOf(c));
+    if (LEAN && this.wild) for (const f of this.wild(game)) this.sheet(f); // the animals of this land; those of others are put away
     for (const k of types) this.need(k);
     for (const k of wounded) { const f = (this.man.falls || {})[k], h = this.man.hurts && this.man.hurts[k]; if (f) this.sheet(f.file); if (h) this.hurtSheet(k); }
     for (const age of new Set(this.ages)) this.siteSheets(age);
@@ -159,14 +161,14 @@ export class Sprites {
   }
   sweep(now) {
     for (const [f, q] of this.sheets) if (!q.pin && now - q.used > REST && (q.s || q.bad)) this.sheets.delete(f);
-    for (const [k, q] of this.tinted) if (now - q.used > REST) this.tinted.delete(k);
+    for (const [k, q] of this.tinted) if (now - q.used > SEEN) this.tinted.delete(k);
     this.full = 0;
-    for (const [k, q] of this.frames) if (now - q.used > REST) this.frames.delete(k); else this.full += q.c.width * q.c.height * 4;
+    for (const [k, q] of this.frames) if (now - q.used > SEEN) this.frames.delete(k); else this.full += q.c.width * q.c.height * 4;
     if (this.full > ROOM) this.thin();
   }
   // Too many single frames: those not seen for longest go first.
   thin() {
-    for (const [k, q] of [...this.frames].sort((a, b) => a[1].used - b[1].used)) { if (this.full < ROOM * 0.75) break; this.frames.delete(k); this.full -= q.c.width * q.c.height * 4; }
+    for (const [k, q] of [...this.frames].sort((a, b) => a[1].used - b[1].used)) { if (this.full < ROOM * 0.75 || this.now - q.used < 1.5) break; this.frames.delete(k); this.full -= q.c.width * q.c.height * 4; }
   }
   // For whoever measures: megabytes in sheets, dyed buildings and frames.
   kept() { let a = 0, b = 0, c = 0; for (const q of this.sheets.values()) if (q.s) a += q.s.bytes; for (const q of this.tinted.values()) b += q.c.width * q.c.height * 4; for (const q of this.frames.values()) c += q.c.width * q.c.height * 4; return [a, b, c].map((x) => Math.round(x / 1e5) / 10); }

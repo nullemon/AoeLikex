@@ -3,6 +3,7 @@ import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf } 
 import { LOOK } from './looks.js';
 import { paintGround, wearGround, groundDensity, raised, rockOf, FLAT } from './ground.js';
 import { freshImage } from './fresh.js';
+import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
 import { flora } from './flora.js';
 import { fire, smoke, burst, plume } from './fx.js';
@@ -423,7 +424,8 @@ export class Renderer {
     };
     // A coarse copy of the whole map is made bit by bit, so zooming out or jumping never has to wait.
     // Full detail replaces it where the player looks closely, one piece per frame.
-    let spare = 1, seenN = 0, ahead = null, coarse = null;
+    const wide = LEAN ? 0.65 : 1; // how far outside the view pieces are made ready
+    let spare = 1, seenN = 0, nearN = 0, ahead = null, coarse = null;
     this.shores = [];
     ctx.imageSmoothingEnabled = this.smooth(groundDensity(!fine));
     ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, Math.round(this.ox), Math.round(this.oy)); // whole screen pixels, or blades and pebbles flicker while the view glides
@@ -433,7 +435,7 @@ export class Renderer {
       let ch = this.chunks.get(key), low = this.lows.get(key);
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
         if (!low || low.old) coarse = [ci, cj];
-        if (fine && !ch && cx + W > left && cx - W < right && cy + H * 1.5 > top && cy - H / 2 < bottom) ahead = [ci, cj];
+        if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch) ahead = [ci, cj]; else ch.used = Math.max(ch.used, this.chunkTick - 1); }
         continue;
       }
       seenN++;
@@ -446,7 +448,7 @@ export class Renderer {
     }
     ctx.restore();
     if (spare && this.chunkTick % 3 === 0) { if (ahead && this.chunkTick % 2) paint(...ahead, false); else if (coarse) paint(...coarse, true); }
-    while (this.chunks.size > Math.max(20, seenN + 8)) {
+    while (this.chunks.size > (LEAN ? seenN + nearN + 1 : Math.max(20, seenN + 8))) {
       let oldK = null, old = Infinity;
       for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
       this.chunks.delete(oldK);

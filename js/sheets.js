@@ -3,6 +3,9 @@
 // single frames that are being shown become pictures (js/sprites.js), and dyeing one means dyeing its list of colours.
 import { fresh, freshImage } from './fresh.js';
 
+// A phone or a small computer: there less is kept at hand, and what nobody looks at goes sooner.
+export const LEAN = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4);
+
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 let tiny = null;
 // What a canvas makes of colours that are partly see-through (it rounds them), so that everything looks as if it had been drawn on one.
