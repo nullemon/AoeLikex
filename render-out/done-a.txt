@@ -450,3 +450,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_st
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_3
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:4
