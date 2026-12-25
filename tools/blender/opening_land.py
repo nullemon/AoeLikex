@@ -131,7 +131,7 @@ class FarBull:
     """Another elephant of the army, far off in the dust: the same animal and walk, at its own time, with mahout and drummers."""
     def __init__(s, walk, phase, x, y, M, seed):
         from opening_elephant import Walk, Bull, NT, TB, frame, move, rot
-        w = Walk(walk.T * (1 + .03 * seed), walk.L, t0=-phase * walk.T, x0=0., seed=seed + 5); w.x0 = -w.v * phase * walk.T; s.x, s.y = x, y; b = s.b = Bull(w, .04, CAST, None, None, seed + 3); S = b.S; V, N = S['V'], S['N']; s.B = []
+        w = Walk(walk.T * (1 + .055 * seed), walk.L * (1 + .02 * seed), t0=-phase * walk.T, x0=0., seed=seed + 5, heavy=walk.heavy); w.x0 = -w.v * phase * walk.T; s.x, s.y = x, y; b = s.b = Bull(w, .04, CAST, None, None, seed + 3); S = b.S; V, N = S['V'], S['N']; s.B = []
         for k in range(100):
             t = k / FPS; B = w.pose(t); H = B['head']; P = b.trunk_goal(H, t); side = H[:3, 1]
             for i in range(NT): M1 = frame(P[i], P[i + 1], side); M0 = frame(b.nodes[i], b.nodes[i + 1]); side = M1[:3, 1]; M1[:3, 3] = (P[i] + P[i + 1]) / 2; M0[:3, 3] = (b.nodes[i] + b.nodes[i + 1]) / 2; B['t%d' % i] = M1 @ np.linalg.inv(M0)
@@ -145,15 +145,16 @@ class FarBull:
 
 
 FLAGS = [(3.1, 1.9, 1.25, '#8f5a1c', 21), (3.4, 2.2, 1.3, '#7a1f18', 22), (2.9, 1.7, 1.1, '#b08a3c', 23), (3.3, 2.1, 1.2, '#5a2540', 24)]      # pole above the hand, length, height, colour, seed
-def army_flags(v=1.): return [Flag(foot=(0, 0, 0), top=h + .12, long=l, high=a, end=.45, cut=.2, wind=OC.Wind((3.2 - v, 1.4, 0), .4, sd), seed=sd, nu=33, nv=21, live=1.1) for h, l, a, _, sd in FLAGS]
+def army_flags(v=1.): return [Flag(foot=(0, 0, 0), top=h + .12, long=l, high=a, end=.45, cut=.2, wind=OC.Wind((3.2 - v + .5 * k, 1.4 - .5 * k, 0), .4 + .1 * k, sd + 30 * k), seed=sd + 30 * k, nu=33, nv=21, live=1.1 + .15 * k) for k in (0, 1) for h, l, a, _, sd in FLAGS]      # every colour twice, each cloth in its own wind
 
 
 class Column:
-    """places: (variant, dx, dy); variants 0 to men-1 carry spears, the last four flags."""
+    """places: (variant, dx, dy); variants 0 to men-1 carry spears, the rest flags (every colour twice). No two variants walk at the same speed."""
+    OWN = (1., .91, 1.07, .96, 1.12, .88, 1.03, .94, 1.09, 1.05, .93, .99, 1.10, .90, 1.02, .96, 1.07)
     def __init__(s, places, cloth, M, men=9, v=1., seed=0):
         import bpy
-        s.v = v; s.t = [Troupe(OA.Foot(20 + seed + i, 0, 0, v), M) for i in range(men)] + [Troupe(OA.Foot(60 + seed + i, 0, 0, v, flag=f[0]), M) for i, f in enumerate(FLAGS)]; s.men = men; s.cloth = cloth; s.f = []
-        for i, f in enumerate(FLAGS): q = cloth[i]; s.f.append(Mover(flat_mesh('armyflag', q[0], OC.grid_faces(33, 21), flag_plain('armyflag%d' % i, f[3])))); s.t[men + i].ob.append(s.f[-1].o)
+        s.v = v; F_ = (FLAGS + FLAGS)[:len(cloth)]; s.t = [Troupe(OA.Foot(20 + seed + i, 0, 0, v * s.OWN[i]), M) for i in range(men)] + [Troupe(OA.Foot(60 + seed + i, 0, 0, v * s.OWN[men + i], flag=f[0]), M) for i, f in enumerate(F_)]; s.men = men; s.cloth = cloth; s.f = []
+        for i, f in enumerate(F_): q = cloth[i]; s.f.append(Mover(flat_mesh('armyflag', q[0], OC.grid_faces(33, 21), flag_plain('armyflag%d' % i, f[3])))); s.t[men + i].ob.append(s.f[-1].o)
         cs = []
         for t in s.t:
             c = bpy.data.collections.new('man'); cs.append(c)
@@ -161,7 +162,7 @@ class Column:
         for i, x, y in places: o = bpy.data.objects.new('stand', None); o.instance_type = 'COLLECTION'; o.instance_collection = cs[i]; o.location = (x, y, float(height(np.array(x), np.array(y))) * .5); bpy.context.scene.collection.objects.link(o)
     def to(s, k):
         for t in s.t: t.to(k)
-        for i, f in enumerate(s.f): m = s.t[s.men + i].e; h = FLAGS[i][0]; a, b = (m.tip(q) - [0, 0, h] for q in (k, k + 1)); f.to(s.cloth[i][k] + a, s.cloth[i][k + 1] + b)
+        for i, f in enumerate(s.f): m = s.t[s.men + i].e; h = FLAGS[i % 4][0]; a, b = (m.tip(q) - [0, 0, h] for q in (k, k + 1)); f.to(s.cloth[i][k] + a, s.cloth[i][k + 1] + b)
 
 
 def flag_plain(name, col, hem=None):

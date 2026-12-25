@@ -1,35 +1,34 @@
 """The narrator: reads the stories of the campaigns aloud.
 
-    python3 tools/voice/tell.py <folder with kokoro-v1.0.onnx, voices-v1.0.bin, config.json, gb_gold.json, gb_silver.json> [chapter, or one text as gogunda_truth ...]
+    python3 tools/voice/tell.py <folder with kokoro-v1.0.onnx, voices-v1.0.bin, config.json, us_gold.json, us_silver.json> [chapter, or one text as gogunda_truth ...]
     ... <folder> check            what would be made anew, and every word that no dictionary knows
     needs numpy, scipy, onnxruntime, ffmpeg, node, espeak-ng (only for words that are in no list)
 
-Model: Kokoro-82M (Apache 2.0). English word list: misaki (Apache 2.0), files misaki/data/gb_*.json of the package of that name. Names: docs/pronunciation.md.
+Model: Kokoro-82M (Apache 2.0). English word list: misaki (Apache 2.0), files misaki/data/us_*.json of the package of that name. Names: docs/pronunciation.md.
 
 Reads story and truth of every chapter in js/missions, those of coming chapters in docs/writing/<legend>.json (entries with an "id" and a "nr"), and the pages of the picture stories, if there are any: assets/story/<chapter>.json,
 { "pages": [{ "text": "..." }] }. Writes assets/voice/stories/<chapter>_<n>.mp3 for page n, counted from 1, <chapter>_story.mp3 and <chapter>_truth.mp3, and
 assets/voice/stories/stories.json: name -> { s: length in seconds, at: [second at which each sentence begins], say: [the sentences], key: fingerprint }.
+For the player it also writes assets/story/voice/<name>.json: { s: [second at which each sentence begins, in the quiet before its first sound], d: length, t: [the sentences as written], w: [second at which each word begins, the text split at blanks] }.
 Only what has changed is made again: the text, a name in it, the voice or the way of reading. `... <folder> accept <text> ...` keeps a recording although the sounds of a name in it were changed since.
 Files whose text is gone are kept and named; `... <folder> clean` removes them (only with all texts in place).
 """
-import glob, hashlib, json, os, re, subprocess, sys
+import contextlib, difflib, fcntl, glob, hashlib, json, os, re, subprocess, sys, tempfile
 import numpy as np
-from scipy.signal import butter, fftconvolve, lfilter, resample_poly, sosfilt
+from scipy.signal import butter, fftconvolve, firwin2, lfilter, resample_poly, sosfilt
 
 SR, HERE = 24000, os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..')); OUT = os.path.join(ROOT, 'assets', 'voice', 'stories')
 
 # A voice: tone (whose throat) | way (whose melody and timing), each one voice or a mix with weights; speed; size of the throat (below 1: larger and lower); accent 0 to 2
 VOICES = {  # accent: 0 none, plain English; names are always said as in India. land: gb or us, whose English
-    'plain': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_lewis*2', speed=.85, throat=.96, accent=0, land='gb'),  # A: the narrator of December 2026, without his accent
-    'british': dict(tone='bm_george*2+bm_lewis', way='bm_george', speed=.82, throat=.97, accent=0, land='gb'),  # B: a deep, mature man
-    'american': dict(tone='am_michael*2+am_onyx', way='am_michael', speed=.82, throat=.96, accent=0, land='us'),  # C: a calm, warm man
-    'woman': dict(tone='bf_emma*3+bf_isabella', way='bf_emma', speed=.82, throat=.95, accent=0, land='gb'),  # D: a mature woman
-    'elder': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_lewis*2', speed=.85, throat=.96, accent=1, land='gb'),  # as before, with the light Indian accent
+    'storyteller': dict(tone='am_onyx+am_michael', way='am_onyx+am_michael', speed=1.02, throat=.92, accent=0, land='us', tone_db=((60, .4), (90, .7), (130, .7), (160, -.2), (200, -1.1), (300, -1.1), (500, 0), (800, -.7), (1000, -.8), (1400, -.3), (2000, -.4), (2600, -.9), (3500, -.4), (5000, .2), (7000, 2.1), (9000, 3.2), (10500, 1), (12000, -2.4))),  # Hz and dB of a fixed filter; chosen by the owner on 25 December 2026: do not change its sound
+    'elder': dict(tone='hm_psi*2+am_onyx', way='hm_psi+bm_lewis*2', speed=.85, throat=.96, accent=1, land='gb'),  # the narrator before that, with a light Indian accent
 }
-WAY = 4  # raise it after a change that is to be heard in every text; changed names and words are noticed without it
-NARRATOR = 'plain'  # another voice for the whole game: change this word and run the file again
+WAY = 5  # raise it after a change that is to be heard in every text; changed names and words are noticed without it
+NARRATOR = 'storyteller'  # another voice for the whole game: change this word and run the file again
 PAUSE = {',': .2, ';': .42, ':': .5, '—': .4, '.': 1.0, '?': 1.0, '!': 1.0}  # seconds of silence
+QUIET = 1330  # samples of quiet before the first sound of a sentence, about 60 ms: the player may jump there
 SOLEMN = re.compile(r'\b(died|dead|killed|fell|fire\.|remorse|wounded|lost|refused|legend|never|not caught|kingdom|scarcely|fallen|death)\b')
 
 # ---------------------------------------------------------------- from the written text to sounds
@@ -82,16 +81,8 @@ SMALL = dict(a='ɐ', an='an', the='ðə', to='tə', of='əv', his='hɪz', her='h
     lay='lˈA', miners='mˈInəz', bowed='bˈWd', envoys='ˈɛnvˌYz', faster='fˈɑːstə', oldest='ˈQldɪst', war='wˈɔːɾ', source='sˈɔːɾs', today='ʈʊdˈA', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
 US = dict(her='hɜɹ', there='ðɛɹ', their='ðɛɹ', war='wˈɔɹ', source='sˈɔɹs', today='tədˈA', faster='fˈæstəɹ', oldest='ˈOldəst', miners='mˈInəɹz', envoys='ˈɑnvˌYz', but='bʌt', an='ən', have='hæv', has='hæz', that='ðæt', been='bɪn'); US['for'] = 'fɔɹ'
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
-# single places that the recogniser misheard: sentence with these words, sounds in it, better sounds
-MEND = [('master to safety', 'ʈə sˈeːfti', 'tuː sˈeːfti'), ('At Khamnor', 'at kʰ', 'ˈat, kʰ'),
-    ('tells of tens', 'ʈˈɛlz', 'tˈɛlz'), ('tells of tens', 'ʈˈɛnz', 'tˈɛnz'),
-    ('only tired his horse', 'ʈˈIəd', 'tˈIəd'), ('Beside their town', 'ʈˈWn', 'tˈWn'), ('you hold forts', 'fˈɔːts', 'fˈɔːɾts'),
-    ('Govind Rai threw', 'ɾˈI θɾˈuː', 'ɾˈI, θɾˈuː'), ('In truth Muizz', 'ʈɾˈuːθ', 'tɾˈuːθ,'), ('Pulakeshin then tried', 'ʈ', 't'), ('later Marathi tales', 'ʈ', 't'),
-    ('done by treachery', 'ʈ', 't'), ('form again once', 'fˈɔːm', 'fˈɔːɾm'), ('late August', 'lˈeːt', 'lˈeːtʰ'), ('told as three', 'ʈ', 't'), ('You told him to go', 'ʈ', 't'),
-    ('Taker of Vatapi', 'ʈ', 't'), ('Later tales', 'ʈ', 't'), ('at Peddavaduguru tells', 'ʈ', 't'), ('to Jai Singh', 'ʈə ʤ', 'tuː ʤ'),
-    ('carts tied together', 'ʈ', 't'), ('it is told, set free', 'ʈ', 't'), ('In local tales', 'ʈ', 't'), ('the trick worked', 'ʈ', 't'), ("ten days' road in two", 'ʈ', 't'), ('Two months later her son', 'ʈ', 't'),
-    ('called it treason', 'ʈ', 't'), ('burned the stores', 'stˈɔːz', 'stˈɔːɾz'), ('the powder store', 'stˈɔː', 'stˈɔːɾ'),
-    ('deserted at Kanyakumari', 'at k', 'ˈat k'), ('at Doraha', 'at d', 'ˈat d'), ('temple at Trivandrum', 'at t', 'ˈat t'), ('fell at Chauragarh', 'at ʧ', 'ˈat ʧ'), ('The treaty of sixteen sixty-five', 'ʈ', 't')]
+# words with two readings, and single places that a listener misheard: sentence with these words, sounds in it, better sounds
+MEND = [('spear and bow', 'bˈW', 'bˈO'), ('too close', 'klˈOz', 'klˈOs'), ('close behind', 'klˈOz', 'klˈOs'), ('cannon are close', 'klˈOz', 'klˈOs'), ('be read to say', 'ɹˈid', 'ɹˈɛd'), ('of his name read', 'ɹˈid', 'ɹˈɛd'), ('used to ', 'jˈuzd', 'jˈust')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 
@@ -106,7 +97,7 @@ class Reader:
 
     def word(self, w):
         if self.us and w.lower() in US: return US[w.lower()]
-        if w in SMALL or w.lower() in SMALL: return SMALL.get(w) or SMALL[w.lower()]
+        if w in SMALL or w.lower() in SMALL: p = SMALL.get(w) or SMALL[w.lower()]; return p.replace('ː', '').replace('Q', 'O') if self.us else p
         p = self.look(w)
         if p: return p
         if '-' in w: return ' '.join(self.word(x) for x in w.split('-'))
@@ -120,8 +111,8 @@ class Reader:
                     b = self.look(st); b = b + 'ɹ' if st.endswith('r') and b[-1] in 'əːɛ' else b
                     return b + ('ɪŋ' if end == 'ing' else 'ɪd' if b[-1] in 'td' else 'd' if b[-1] in VOICED else 't')
         self.unknown.add(w)
-        x = subprocess.run(['espeak-ng', '-q', '--ipa=3', '-v', 'en-gb', w], capture_output=True, text=True).stdout.strip().replace('_', '').replace('\u200d', '').replace('͡', '')
-        for a, b in (('eɪ', 'A'), ('aɪ', 'I'), ('aʊ', 'W'), ('əʊ', 'Q'), ('ɔɪ', 'Y'), ('tʃ', 'ʧ'), ('dʒ', 'ʤ'), ('eə', 'ɛː'), ('e', 'ɛ'), ('r', 'ɹ'), ('g', 'ɡ')): x = x.replace(a, b)
+        x = subprocess.run(['espeak-ng', '-q', '--ipa=3', '-v', 'en-us' if self.us else 'en-gb', w], capture_output=True, text=True).stdout.strip().replace('_', '').replace('\u200d', '').replace('͡', '')
+        for a, b in (('eɪ', 'A'), ('aɪ', 'I'), ('aʊ', 'W'), ('əʊ', 'Q'), ('oʊ', 'O'), ('ɚ', 'əɹ'), ('ɝ', 'ɜɹ'), *((('ɜːɹ', 'ɜɹ'), ('ː', ''), ('ɐ', 'ə')) if self.us else ()), ('ɔɪ', 'Y'), ('tʃ', 'ʧ'), ('dʒ', 'ʤ'), ('eə', 'ɛː'), ('e', 'ɛ'), ('r', 'ɹ'), ('g', 'ɡ')): x = x.replace(a, b)
         return x
 
     @staticmethod
@@ -129,18 +120,30 @@ class Reader:
 
     def sounds(self, sentence, accent):
         """Names keep the sounds of the table; the English around them gets the accent of an educated Indian speaker."""
-        out, last = [], 0
+        out, last, self.at = [], 0, []  # at: for every group of sounds between two blanks the place of its word in the sentence
+        mark = lambda p, i, w: self.at.extend(i + [x.start() for x in re.finditer(r'\S+', w)][j] if len(p.split(' ')) == len(w.split()) else i for j in range(len(p.split(' '))))
         for m in [*self.name.finditer(sentence), None]:
-            for tok in re.findall(r"[\w][\w'-]*|[.,;:!?—\"()]", sentence[last:m.start() if m else None]):
-                if re.match(r'\w', tok): out.append(indian(self.word(tok), accent)) if tok != 's' else out.append('\bz')
+            for x in re.finditer(r"[\w][\w'-]*|[.,;:!?—\"()]", sentence[last:m.start() if m else None]):
+                tok = x[0]
+                if tok == 's': out.append('\bz')
+                elif re.match(r'\w', tok): out.append(self.word(tok) if self.us and not accent else indian(self.word(tok), accent)); mark(out[-1], last + x.start(), tok)
                 elif tok not in '"()': out.append('\b' + tok)
             if not m: break
-            out.append(self.names[m[0]]); last = m.end()
+            out.append(self.names[m[0]] if accent else clear(self.names[m[0]])); mark(out[-1], m.start(), m[0]); last = m.end()
         t = ' '.join(out).replace(' \b', '')
         t = re.sub(r'(?<!\w)ðə (?=[ˈˌ]?[aeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'ðiː ', t); t = re.sub(r'(?<!\w)də (?=[ˈˌ]?[aeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'diː ', t)
-        if not accent: t = re.sub(r'ɾ(?![\w ]|ʰ)|ɾ(?= [^ˈˌaeiouɑɒɔɛɜɪʊʌæAIOQWYə])', 'ɹ', t)  # a tapped r at the end of a name was heard as d ("Ambed")
-        for words, a, b in MEND: t = t.replace(a, b) if words in sentence and (accent or words.startswith('At ')) else t
+        for words, a, b in MEND: t = t.replace(a, b) if words in sentence else t
         return t
+
+
+CLEAR = {'hʌldiːɡʰˈɑːʈiː': 'hˌʌldɪɡˈɑːtiː', 'ʧˈeːtək': 'ʧˈeːtˌʌk', 'sˈuːɾ': 'sˈuːɾ'}  # Haldighati, Chetak, Sur: what listeners understood best of several tries
+
+
+def clear(p):
+    """A name of the table for a voice without Indian accent, so that listeners write the right name. A tapped r was heard as d ("Mahadana", "Ambed"), Akbar as "Ucper", and Hakim lost its h."""
+    if p in CLEAR: return CLEAR[p]
+    p = re.sub('(?<=[ɡbdɖ])ʰ', '', p.replace('ɾ', 'ɹ')); p = re.sub(r'əɹ(z?)(?= |$)', r'ʌɹ\1', p); p = re.sub(r'uːɹ(z?)(?= |$)', r'ʊɹ\1', p)
+    return re.sub(r'(?<!\w)hə', 'hʌ', p).replace('ʋˈɑːɹ', 'wˈɑːɹ').replace('nʋɑː', 'nwɑː')  # Mewar and Khanwa, not Mevar and Khanva
 
 
 def indian(p, k):
@@ -164,36 +167,47 @@ class Teller:
     def __init__(self, folder, voice):
         import onnxruntime as ort
         o = ort.SessionOptions(); o.intra_op_num_threads = 1; o.inter_op_num_threads = 1
-        self.net = ort.InferenceSession(os.path.join(folder, 'kokoro-v1.0.onnx'), o); self.vocab = json.load(open(os.path.join(folder, 'config.json')))['vocab']
+        inner = b'/encoder/Clip_output_0'; more = b'\x0a' + bytes([len(inner)]) + inner; more = b'\x62' + bytes([len(more)]) + more  # one more output, the length of every sound, added to the end of the model as the format allows
+        self.net = ort.InferenceSession(open(os.path.join(folder, 'kokoro-v1.0.onnx'), 'rb').read() + b'\x3a' + bytes([len(more)]) + more, o); self.vocab = json.load(open(os.path.join(folder, 'config.json')))['vocab']
         self.v = v = VOICES[voice] if isinstance(voice, str) else voice; self.reader = Reader(folder, v['land']); b = np.load(os.path.join(folder, 'voices-v1.0.bin'))
         mix = lambda s: sum(float((x.split('*') + ['1'])[1]) * b[x.split('*')[0]] for x in s.split('+')) / sum(float((x.split('*') + ['1'])[1]) for x in s.split('+'))
         self.style = np.concatenate([mix(v['tone'])[..., :128], mix(v['way'])[..., 128:]], -1).astype(np.float32)  # the first half carries the throat, the second the melody
 
-    def line(self, text, speed):  # one sentence, said in one breath
+    def line(self, text, speed):
+        """One sentence, said in one breath. Leaves in self.words the place of every spoken word in the sentence and in the sound (samples); a sound is heard about 1300 samples before its time in the model."""
         ph = self.reader.sounds(text, self.v['accent']); t = [self.vocab[c] for c in ph if c in self.vocab]
         if len(t) > 505: raise ValueError('too long for one breath: ' + text)
-        a = self.net.run(None, {'tokens': np.array([[0, *t, 0]], np.int64), 'style': self.style[min(509, max(45, len(t)))].reshape(1, -1), 'speed': np.array([speed], np.float32)})[0].ravel().astype(float)
-        return self.breathe(a, [c for c in ph[:-1] if c in PAUSE])
+        a, d = self.net.run(None, {'tokens': np.array([[0, *t, 0]], np.int64), 'style': self.style[min(509, max(45, len(t)))].reshape(1, -1), 'speed': np.array([speed], np.float32)})
+        a = a.ravel().astype(float); d = np.cumsum(d.ravel()) * (len(a) / d.sum()); n, first = 0, []  # d: where each sound ends
+        for i, c in enumerate(ph):
+            if c != ' ' and (i == 0 or ph[i - 1] == ' '): first.append(d[n])
+            n += c in self.vocab
+        if len(first) != len(self.reader.at): raise ValueError('words and sounds do not fit: ' + text)
+        y, move = self.breathe(a, [c for c in ph[:-1] if c in PAUSE]); self.words = [(i, move(x - 1300)) for i, x in zip(self.reader.at, first)]; return y
 
     @staticmethod
     def breathe(a, marks):
         """Every comma gets its rest: the longest silences in the line belong to the marks in it, in their order."""
         loud = np.sqrt(np.convolve(a * a, np.ones(360) / 360, 'same')); on = loud > loud.max() * .022; k = np.flatnonzero(on)
-        a, on = a[max(0, k[0] - 480):k[-1] + 1900], on[max(0, k[0] - 480):k[-1] + 1900]; k = np.flatnonzero(on); on[:k[0]] = True; on[k[-1]:] = True
+        cut = k[0] - QUIET; a, on = np.pad(a, (QUIET, 0)), np.pad(on, (QUIET, 0)); a, on = a[k[0]:k[-1] + QUIET + 1900], on[k[0]:k[-1] + QUIET + 1900]; k = np.flatnonzero(on); on[:k[0]] = True; on[k[-1]:] = True
         e = np.flatnonzero(np.diff(np.concatenate([[0], ~on, [0]]).astype(int))).reshape(-1, 2); e = e[e[:, 1] - e[:, 0] > .05 * SR]
-        pick = sorted(sorted(e.tolist(), key=lambda r: r[0] - r[1])[:len(marks)]); out, last = [], 0
+        pick = sorted(sorted(e.tolist(), key=lambda r: r[0] - r[1])[:len(marks)]); out, last, more = [], 0, []
         for (x, y), m in zip(pick, marks if len(pick) == len(marks) else [','] * len(pick)):
-            c = (x + y) // 2; out += [a[last:c], np.zeros(max(0, int(PAUSE[m] * SR) - (y - x)))]; last = c
-        y = np.concatenate([*out, a[last:]]); y[:240] *= np.linspace(0, 1, 240); y[-900:] *= np.linspace(1, 0, 900); return y
+            c = (x + y) // 2; more.append((c, max(0, int(PAUSE[m] * SR) - (y - x)))); out += [a[last:c], np.zeros(more[-1][1])]; last = c
+        y = np.concatenate([*out, a[last:]]); y[:240] *= np.linspace(0, 1, 240); y[-900:] *= np.linspace(1, 0, 900)
+        return y, lambda i: max(QUIET // 2, i - cut + sum(n for c, n in more if i - cut >= c - 480))
 
     def tell(self, text):
-        rows, at, out, now = sentences(text), [], [np.zeros(int(.04 * SR))], .04
+        shown, self.starts = written(text), []; rows, at, out, now = sentences(text), [], [np.zeros(int(.04 * SR))], .04
         for i, s in enumerate(rows):
             slow = .93 if SOLEMN.search(s) else 1; head = i == 0 and s.startswith('What happened')
             y = self.line(s, self.v['speed'] * slow); rms = np.sqrt((y[np.abs(y) > .01] ** 2).mean()); y = y / rms * .1
             rest = 0 if i == len(rows) - 1 else .9 if head else PAUSE[s.strip('"')[-1]] * (1.3 if slow < 1 else 1) * (.8 if len(s) < 25 else 1)
-            at.append(round(now, 2)); y = np.concatenate([y, np.zeros(int(rest * SR))]); out.append(y); now += len(y) / SR
-        return finish(np.concatenate([*out, np.zeros(int(.25 * SR))]), self.v['throat']), [round(a / self.v['throat'], 2) for a in at], rows
+            at.append(round(now, 2)); self.starts += [round((now + x / SR) / self.v['throat'], 2) for x in follow(shown[i], s, self.words)]
+            y = np.concatenate([y, np.zeros(int(rest * SR))]); out.append(y); now += len(y) / SR
+        y = finish(np.concatenate([*out, np.zeros(int(.25 * SR))]), self.v['throat'])
+        if self.v.get('tone_db'): hz, db = zip(*self.v['tone_db']); y = fftconvolve(y, firwin2(1025, [0, *hz], 10 ** (np.array([db[0], *db]) / 20), fs=SR), 'same')
+        return y, [round(a / self.v['throat'], 2) for a in at], rows
 
 
 def finish(y, throat):
@@ -224,6 +238,39 @@ def level(y, lufs=-18, peak=.78):
 
 def write(path, y, rate='56k', ch=1):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', str(ch), '-i', '-', '-b:a', rate, path], input=np.asarray(y, '<f4').tobytes(), check=True)
+
+
+# ---------------------------------------------------------------- what the player needs
+LINES = os.path.join(ROOT, 'assets', 'story', 'voice')
+
+
+def written(t):
+    """The sentences as they stand in the text, cut where the voice cuts them."""
+    t = re.sub(r'\s+', ' ', re.sub(r'<[^>]*>', '', t)).strip(); head = re.match(r'What happened[^:]*:\s*', t); row = [head[0].strip()] if head else []; t = t[head.end():] if head else t
+    return row + [s for s in re.split(r'(?<=[.!?])\s+(?=["“‘A-Z])|(?<=[.!?]["”’])\s+(?=[A-Z])', t) if s]
+
+
+def follow(shown, said, words):
+    """The start of every written word. words: (place in the spoken sentence, start). A number spoken as several words begins with the first; a dash by itself with the word after it."""
+    bare = lambda w: re.sub(r'\W', '', w).lower(); A = shown.split(); a = [i for i, w in enumerate(A) if bare(w)]; b = [(m.start(), bare(m[0])) for m in re.finditer(r'\S+', said) if bare(m[0])]; to = {}
+    for _, i, j, k, n in difflib.SequenceMatcher(None, [bare(A[i]) for i in a], [w for _, w in b], False).get_opcodes():
+        for x in range(i, j): to[a[x]] = b[min(len(b) - 1, k + (x - i) * (n - k) // (j - i))][0]
+    for i in range(len(A) - 1, -1, -1): to.setdefault(i, to.get(i + 1, b[-1][0]))
+    out = [next((t for q, t in words if q >= to[i]), words[-1][1]) for i in range(len(A))]
+    return [max(out[:i + 1]) for i in range(len(out))]
+
+
+def lines(name, text, at, length, starts):
+    """What the player needs to go from sentence to sentence."""
+    w = written(text)
+    if len(w) != len(at) or len(' '.join(w).split()) != len(starts): raise SystemExit(f'{name}: written and spoken sentences or words do not fit')
+    os.makedirs(LINES, exist_ok=True); json.dump({'s': [0, *at[1:]], 'd': length, 't': w, 'w': starts}, open(os.path.join(LINES, name + '.json'), 'w', encoding='utf8'), ensure_ascii=False)
+
+
+@contextlib.contextmanager
+def alone():
+    """Two of these may run side by side, each with its own chapters; only one writes at a time."""
+    with open(os.path.join(tempfile.gettempdir(), 'age-of-india-tell.lock'), 'w') as f: fcntl.flock(f, fcntl.LOCK_EX); yield
 
 
 # ---------------------------------------------------------------- the texts
@@ -260,7 +307,11 @@ if __name__ == '__main__':
         if not clean: print('no text for', k, '(kept)'); continue
         old.pop(k); json.dump(dict(sorted(old.items())), open(book, 'w'), ensure_ascii=False, indent=1)
         if os.path.exists(os.path.join(OUT, k + '.mp3')): os.remove(os.path.join(OUT, k + '.mp3'))
+        if os.path.exists(os.path.join(LINES, k + '.json')): os.remove(os.path.join(LINES, k + '.json'))
     for k in todo:
-        y, at, say = teller.tell(T[k]); y = level(y); write(os.path.join(OUT, k + '.mp3'), y); old = json.load(open(book)) if os.path.exists(book) else {}  # read afresh: others may have written
-        old[k] = {'s': round(len(y) / SR, 2), 'at': at, 'say': say, 'key': key(T[k])}
-        json.dump(dict(sorted(old.items())), open(book, 'w'), ensure_ascii=False, indent=1); print(k, old[k]['s'], flush=True)
+        y, at, say = teller.tell(T[k]); y = level(y)
+        with alone():
+            write(os.path.join(OUT, k + '.mp3'), y); old = json.load(open(book)) if os.path.exists(book) else {}  # read afresh: others may have written
+            old[k] = {'s': round(len(y) / SR, 2), 'at': at, 'say': say, 'key': key(T[k])}; lines(k, T[k], at, old[k]['s'], teller.starts)
+            json.dump(dict(sorted(old.items())), open(book, 'w'), ensure_ascii=False, indent=1)
+        print(k, old[k]['s'], flush=True)
