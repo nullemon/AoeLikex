@@ -599,9 +599,12 @@ def finish(j):
 def install():
     done = []
     def edit(m):
+        got = []
         for j in sorted(kit.glob.glob(os.path.join(OUT, '*.json'))):
             if os.path.basename(j)[:-5] not in KINDS and not j.endswith('_s.json'): continue      # whole plants of palms.py are installed there
-            n, group, e, im = finish(j); save_png(im, os.path.join(SPR, n + '.png')); m.setdefault(group, {})[n] = e; done.append(n)
+            got.append(finish(j))
+        names = [kit.plant_file(m, g, n) for n, g, _, _ in got]      # every name is looked at before the first file is written
+        for (n, group, e, im), f in zip(got, names): e['file'] = f; save_png(im, os.path.join(SPR, f)); m.setdefault(group, {})[n] = e; done.append(n)
     manifest(edit); print('installed', len(done), *done)
 
 
