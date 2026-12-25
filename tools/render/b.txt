@@ -379,6 +379,8 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080
 python3 tools/blender/grow.py render-out/moss/wild stable_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a4_fall
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pratap:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pratap:6
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=96-119@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=192-215@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=288-311@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
