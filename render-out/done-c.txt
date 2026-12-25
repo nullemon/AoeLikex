@@ -318,3 +318,4 @@ mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 mkdir -p render-out/story8 && ONLY=side W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 boards
 mkdir -p render-out/story8 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story8 dewair_1 actor:pratap:4-7
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house2_a2
+mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 gate_x_a2
