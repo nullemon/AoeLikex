@@ -1,4 +1,268 @@
 {
+ "ahmednagar_story": {
+  "s": 38.17,
+  "at": [
+   0.04,
+   3.49,
+   10.2,
+   16.11,
+   18.74,
+   26.51,
+   32.33,
+   34.23
+  ],
+  "say": [
+   "Ahmadnagar has too many kings.",
+   "Four parties each want a different one, and one of them has called in the Mughal army.",
+   "Now it lies around the fort, under Prince Murad, and the caller is sorry.",
+   "You are Chand Bibi.",
+   "You were once regent of Bijapur, and now you hold this fort for a small boy, your brother's grandson.",
+   "The enemy is digging under your wall and filling the holes with powder.",
+   "Find the mines.",
+   "And if the wall falls, somebody must stand in the gap."
+  ],
+  "key": "c1f876d511cf"
+ },
+ "ahmednagar_truth": {
+  "s": 52.78,
+  "at": [
+   0.04,
+   3.41,
+   12.45,
+   16.01,
+   21.7,
+   30.51,
+   39.68,
+   44.56,
+   48.51
+  ],
+  "say": [
+   "What happened at Ahmadnagar.",
+   "on the twentieth of February fifteen ninety-six a mine blew down a piece of wall about twenty-five metres long.",
+   "The defenders had emptied two others.",
+   "The attacks failed, and by dawn the wall stood two metres high again.",
+   "Ferishta, who lived in the Deccan then, writes that Chand Bibi stood there in armour, with a veil and a drawn sword.",
+   "Another writer of the time says that she refused to let elephants be placed before her as a shield.",
+   "That she fired coins when the shot ran out is tradition.",
+   "Both sides were hungry, and help was near.",
+   "In the peace she gave up Berar and kept Ahmadnagar."
+  ],
+  "key": "4a3e5d366beb"
+ },
+ "alaboi_story": {
+  "s": 37.03,
+  "at": [
+   0.04,
+   4.88,
+   9.44,
+   14.98,
+   20.76,
+   23.82,
+   30.49,
+   33.81
+  ],
+  "say": [
+   "The king is far away, and he has lost patience.",
+   "He has sent you women's clothes and a handful of axes.",
+   "Fight in the open, says his message, or wear the one and feel the other.",
+   "You are Lachit, and you know what the horsemen of Amber can do on a plain.",
+   "But you cannot disobey him.",
+   "So today your men will fight at Alaboi, on ground that Ram Singh would have chosen.",
+   "A few hours are left to dig.",
+   "Think of the trenches, and of the road back."
+  ],
+  "key": "814c651e8ae8"
+ },
+ "alaboi_truth": {
+  "s": 55.76,
+  "at": [
+   0.04,
+   3.29,
+   5.31,
+   12.85,
+   20.97,
+   26.33,
+   35.04,
+   38.5,
+   41.79,
+   46.33,
+   51.3
+  ],
+  "say": [
+   "What happened at Alaboi.",
+   "it began well.",
+   "The Ahoms stopped the first Mughal force at their trenches and captured its commander, Mir Nawab.",
+   "Then Ram Singh, angry because he had been deceived about their numbers, let loose his Rajput horsemen.",
+   "Ten thousand Ahom soldiers are reported dead.",
+   "Assamese chronicles tell of Madanavati, a woman in a man's armour, who led the first charge and was shot.",
+   "Persian writers do not mention her.",
+   "Yet Guwahati did not fall.",
+   "Ram Singh offered three hundred thousand rupees for it.",
+   "Months later most of the captains were ready to give it up.",
+   "The minister Atan Burhagohain talked them out of it."
+  ],
+  "key": "6b835f30237a"
+ },
+ "bayana_story": {
+  "s": 40.72,
+  "at": [
+   0.04,
+   6.55,
+   10.91,
+   12.83,
+   18.14,
+   27.33,
+   31.34,
+   37.7
+  ],
+  "say": [
+   "Babur, the ruler of Kabul, has beaten the Sultan of Delhi at Panipat.",
+   "Many thought that he would take the treasure and go home.",
+   "He is staying.",
+   "Now the fight for Hindustan is between him and you, Sanga.",
+   "Hasan Khan of Mewat has joined you, and so has Prince Mahmud Lodi, the dead Sultan's brother.",
+   "So Afghans and Rajputs share one camp.",
+   "Babur's men sit in the fort of Bayana, and riders are on the way to help them.",
+   "Keep the riders away from the walls."
+  ],
+  "key": "6db559811162"
+ },
+ "bayana_truth": {
+  "s": 52.59,
+  "at": [
+   0.04,
+   3.3,
+   6.03,
+   10.23,
+   13.52,
+   25.88,
+   31.15,
+   35.2,
+   42.41,
+   46.73
+  ],
+  "say": [
+   "What happened at Bayana.",
+   "Babur tells it himself.",
+   "The garrison came out too far and was beaten.",
+   "His scouts could not get into the fort.",
+   "Later a troop under Abdul Aziz, one thousand to one thousand five hundred men, was surprised near Khanwa and lost its standard.",
+   "His men praised the Rajputs' courage, and fear went through his camp.",
+   "Babur gave up wine and had his cups broken.",
+   "In his memoirs he calls this a holy war, and he had his officers swear not to turn back.",
+   "Whether Sanga took the fort is told differently.",
+   "He did not attack at once, and Babur used the weeks to chain his carts together."
+  ],
+  "key": "6dc5d2794766"
+ },
+ "bazbahadur_story": {
+  "s": 40.6,
+  "at": [
+   0.04,
+   6.35,
+   16.67,
+   20.24,
+   26.53,
+   29.88,
+   33.89,
+   36.74
+  ],
+  "say": [
+   "You are Durgavati, born a Chandel princess and now the Rani of Garha.",
+   "Your husband is dead and your son is still young, so you rule for him over forests, hills and thousands of villages.",
+   "Many of them are Gond villages.",
+   "Baz Bahadur, the new Sultan of Malwa, thinks that this will be easy.",
+   "He is young, and he loves music.",
+   "Your soldiers live at home in their villages.",
+   "They will come if they see you.",
+   "Ride to them, and bring them to the pass in time."
+  ],
+  "key": "debbd7d306db"
+ },
+ "bazbahadur_truth": {
+  "s": 58.32,
+  "at": [
+   0.04,
+   5.44,
+   9.06,
+   12.7,
+   20.01,
+   23.38,
+   28.36,
+   35.21,
+   38.82,
+   43.19,
+   48.1,
+   54.83
+  ],
+  "say": [
+   "What happened between fifteen fifty-five and fifteen sixty.",
+   "Durgavati beat Baz Bahadur.",
+   "The historian Ferishta tells how.",
+   "Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush.",
+   "The Sultan escaped alone.",
+   "Most of the prisoners, Ferishta says, were killed.",
+   "Abul Fazl, court writer of the emperor Akbar, adds that she always won against him.",
+   "We do not know the exact year or place.",
+   "We chose the pass below her fort of Singorgarh.",
+   "The village visits and the three attacks are our invention.",
+   "In fifteen sixty-one Akbar's army first drove Baz Bahadur out of Malwa.",
+   "After that the Mughal empire was her neighbour."
+  ],
+  "key": "221b09ef64e7"
+ },
+ "bhopal_story": {
+  "s": 35.51,
+  "at": [
+   0.04,
+   5.76,
+   10.92,
+   14.47,
+   16.78,
+   20.28,
+   25.93,
+   31.84
+  ],
+  "say": [
+   "The emperor has called for the old Nizam, the man you caught at Palkhed.",
+   "He is back with thirty thousand men and the best guns in India.",
+   "This time he will not leave them behind.",
+   "So let him keep them.",
+   "You are Bajirao, and you can wait.",
+   "He has gone into Bhopal, with the lake at his back, and feels safe there.",
+   "Your brother Chimaji stands on the Tapti and lets no help come from the south.",
+   "Now keep every sack of grain out of that town."
+  ],
+  "key": "6937fa29ba4c"
+ },
+ "bhopal_truth": {
+  "s": 59.17,
+  "at": [
+   0.04,
+   3.1,
+   5.42,
+   14.56,
+   18.03,
+   26.31,
+   34.93,
+   39.22,
+   46.08,
+   56.98
+  ],
+  "say": [
+   "What happened at Bhopal.",
+   "hunger decided it.",
+   "There was a sharp fight on the twenty-fourth of December seventeen thirty-seven, and the Nizam's guns did great harm.",
+   "But no grain and no help came through.",
+   "He tried to march away under the cover of his cannon, some three miles a day, and still could not get free.",
+   "In January seventeen thirty-eight, at Doraha, he promised Bajirao Malwa and five million rupees.",
+   "Rajputs and Bundelas had fought in his ranks.",
+   "One account says that the Marathas spoiled the water; the letters that we read do not.",
+   "Bajirao died on the twenty-eighth of April seventeen forty by the Narmada, of a sudden fever, aged thirty-nine.",
+   "He left heavy debts."
+  ],
+  "key": "fa6a75fc74c9"
+ },
  "chittor_1": {
   "s": 33.21,
   "at": [
@@ -137,6 +401,114 @@
   ],
   "key": "7eaa6948dc2a"
  },
+ "colachel_story": {
+  "s": 41.81,
+  "at": [
+   0.04,
+   7.49,
+   15.17,
+   19.44,
+   24.96,
+   29.69,
+   32.57,
+   34.69,
+   38.14
+  ],
+  "say": [
+   "At Colachel, where the fishing boats lie, stands a Dutch fort of earth, brick and palm trunks.",
+   "It was built badly: two corners fell under their own guns, and the gate had no lock.",
+   "Commander Rijtel holds it with three hundred men.",
+   "The Dutch asked the fishermen to help, and at first nobody came.",
+   "Now the monsoon is on the sea, and the big ships have gone.",
+   "You are Marthanda Varma.",
+   "Close the beach.",
+   "Ask the fishermen what they have seen.",
+   "One good shot can be worth a hundred soldiers."
+  ],
+  "key": "f5d12ee2bb6a"
+ },
+ "colachel_truth": {
+  "s": 56.47,
+  "at": [
+   0.04,
+   3.0,
+   7.15,
+   11.33,
+   17.18,
+   20.29,
+   23.45,
+   27.46,
+   32.78,
+   44.28,
+   50.83
+  ],
+  "say": [
+   "What happened at Colachel.",
+   "the siege cost Travancore thousands of men.",
+   "Rijtel died on the second of August.",
+   "On the ninth a shot hit the Dutch powder in the church, and the food burnt.",
+   "On the twelfth the Dutch signed.",
+   "India remembers the tenth.",
+   "They were promised a free march, and made prisoners.",
+   "Books and paintings show the captain De Lannoy surrendering here.",
+   "A historian of his name read the Dutch papers: he had deserted at Kanyakumari on the second of August, and himself called on the fort to give up.",
+   "He served Travancore until he died in seventeen seventy-seven.",
+   "In local tales fishermen set up oars on the beach to look like an army."
+  ],
+  "key": "a55948e08b1e"
+ },
+ "delhi_story": {
+  "s": 38.63,
+  "at": [
+   0.04,
+   5.2,
+   11.15,
+   15.03,
+   18.41,
+   23.19,
+   25.29,
+   32.06,
+   35.41
+  ],
+  "say": [
+   "Three of the emperor's generals are looking for you near Mathura.",
+   "They are sitting at a feast, because they have heard that you were beaten and ran away.",
+   "You are Bajirao, and you have ridden round them.",
+   "In front of you lies Delhi.",
+   "You saw it once as a young man, riding with your father.",
+   "You could take it.",
+   "You will not: a burnt Delhi is worth nothing, and a frightened one may be worth Malwa.",
+   "Beat whatever comes out of the gate.",
+   "Then ride, before the feast is over."
+  ],
+  "key": "2eec23a73730"
+ },
+ "delhi_truth": {
+  "s": 53.99,
+  "at": [
+   0.04,
+   4.03,
+   9.95,
+   19.8,
+   27.54,
+   34.01,
+   36.94,
+   41.08,
+   44.58
+  ],
+  "say": [
+   "What happened in seventeen thirty-seven.",
+   "Bajirao covered a ten days' road in two and camped outside Delhi.",
+   "First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too.",
+   "Next Mir Hasan Khan came out with some thousands of riders and was beaten near Rikabganj.",
+   "Bajirao wrote that he had thought of burning the suburbs, but gave up the idea.",
+   "He did not enter the city.",
+   "He slipped away after a clash at Badshahpur.",
+   "But all had seen how weak the empire was.",
+   "Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people."
+  ],
+  "key": "cf6accb4fc94"
+ },
  "dewair_1": {
   "s": 28.72,
   "at": [
@@ -258,6 +630,162 @@
    "What is certain is the end: by the time he died in fifteen ninety-seven, Pratap had most of Mewar back, but neither Chittor nor Mandalgarh."
   ],
   "key": "c0a169691ccd"
+ },
+ "dholpur_story": {
+  "s": 40.93,
+  "at": [
+   0.04,
+   3.43,
+   14.26,
+   18.84,
+   22.08,
+   26.25,
+   31.7,
+   35.89,
+   39.23
+  ],
+  "say": [
+   "The Sultan wants his revenge.",
+   "He has sent his most famous generals against you, Mian Makhan, Mian Husain and Mian Maruf among them, and that is his mistake.",
+   "He does not trust them, and they do not trust each other.",
+   "Look at their camps by Dholpur.",
+   "They lie far apart, and each has its own drum.",
+   "When one is attacked, the next will first ask himself whether he is sorry.",
+   "You have fewer men, one arm and one good leg.",
+   "But your men all want the same thing.",
+   "Strike quickly."
+  ],
+  "key": "83503b6a8c8d"
+ },
+ "dholpur_truth": {
+  "s": 49.66,
+  "at": [
+   0.04,
+   3.15,
+   9.0,
+   14.44,
+   22.66,
+   30.95,
+   36.94,
+   43.47,
+   46.21
+  ],
+  "say": [
+   "What happened at Dholpur.",
+   "the army of Delhi was beaten again and chased as far as Bayana.",
+   "The year is given as fifteen eighteen or fifteen nineteen.",
+   "An Afghan history says that Mian Husain left his own side before the battle and only looked on.",
+   "The same book claims that he later surprised the Rajputs and beat them, but other histories do not mention it.",
+   "Babur too writes that Ibrahim's nobles turned against him at Dholpur.",
+   "One of them, Daulat Khan of Lahore, later asked the ruler of Kabul for help.",
+   "That ruler was Babur.",
+   "The three separate camps are our invention."
+  ],
+  "key": "bb4f46155836"
+ },
+ "earthwall_story": {
+  "s": 36.57,
+  "at": [
+   0.04,
+   8.44,
+   13.56,
+   16.49,
+   24.47,
+   27.56,
+   29.64,
+   33.03
+  ],
+  "say": [
+   "Raja Ram Singh of Amber is coming up the river with horsemen, guns and twenty-one Rajput chiefs.",
+   "You are Lachit, and you know what such riders do on open ground.",
+   "So there must be no open ground.",
+   "Between the hills and the Brahmaputra your people are raising banks of earth, and the work is not finished.",
+   "You need more days than you have.",
+   "Write to him.",
+   "Ask him politely why he has come.",
+   "While he answers, your people carry baskets."
+  ],
+  "key": "f1ffa3b3779c"
+ },
+ "earthwall_truth": {
+  "s": 52.46,
+  "at": [
+   0.04,
+   3.93,
+   6.02,
+   11.0,
+   16.18,
+   20.92,
+   27.57,
+   40.21,
+   45.41
+  ],
+  "say": [
+   "What happened in sixteen sixty-nine.",
+   "the trick worked.",
+   "While Ram Singh talked, the Ahoms finished their defences.",
+   "Then Lachit answered that he would rather fight than give up land.",
+   "For two years Guwahati stayed closed to Ram Singh.",
+   "The Ahoms came out at night and vanished again, and he complained of \"thieves' affairs\".",
+   "According to tradition Lachit put his own uncle to death, because a bank was not ready, and said: \"My uncle is not greater than my country.\"",
+   "One historian says that the chronicles do not have the story.",
+   "One of them does report Lachit's order that whoever neglected his duty would pay with his life."
+  ],
+  "key": "6f68714d674d"
+ },
+ "gagron_story": {
+  "s": 40.53,
+  "at": [
+   0.04,
+   7.34,
+   14.49,
+   17.75,
+   24.5,
+   28.0,
+   30.27,
+   33.71,
+   35.86
+  ],
+  "say": [
+   "The Rajput chief Medini Rai once saved the throne of Mahmud, Sultan of Malwa.",
+   "Then Mahmud grew afraid of his helper and brought in an army from Gujarat to drive him out.",
+   "Medini Rai has come to you.",
+   "Now the Sultan marches on Gagron, with horsemen from Gujarat beside him.",
+   "They have ridden far, and they are tired.",
+   "Do not let them rest.",
+   "But Mahmud fights in the front line.",
+   "Take him alive.",
+   "You are Sanga, and you do not kill a king who can no longer fight."
+  ],
+  "key": "cb0b7f83f534"
+ },
+ "gagron_truth": {
+  "s": 50.4,
+  "at": [
+   0.04,
+   3.35,
+   5.32,
+   12.65,
+   19.26,
+   25.33,
+   31.15,
+   37.98,
+   45.6,
+   47.65
+  ],
+  "say": [
+   "What happened at Gagron.",
+   "Sanga won.",
+   "Mahmud attacked at once with tired men, against the advice of the general from Gujarat.",
+   "At the end he charged with only ten riders, and was taken covered with wounds.",
+   "Sanga took him to his own tent, had him nursed, and brought him to Chittor.",
+   "After some months, most say three or six, he sent him home with an escort.",
+   "Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage.",
+   "A history from Gujarat thinks that Sanga was so gentle because he feared the neighbouring sultans.",
+   "Others praised him.",
+   "He kept a large part of Malwa."
+  ],
+  "key": "e941e1028a79"
  },
  "gogunda_story": {
   "s": 30.53,
@@ -569,6 +1097,58 @@
   ],
   "key": "3b0236adae0f"
  },
+ "hinduvat_story": {
+  "s": 41.74,
+  "at": [
+   0.04,
+   2.3,
+   7.26,
+   13.46,
+   19.77,
+   26.28,
+   29.53,
+   32.11,
+   35.68
+  ],
+  "say": [
+   "You are Hammira.",
+   "Muhammad Shah and his brother have come to you with their men.",
+   "They are Mongols and Muslims, and they rose against the generals of Delhi.",
+   "Ulugh Khan, the Sultan's brother, asks you as a friendly king to kill them.",
+   "Your ministers think that the kingdom is worth more than a few strangers.",
+   "You have said that they are your guests.",
+   "So now there is war.",
+   "Hold the pass of Hinduvat with them.",
+   "Your general Bhimasimha left the height to fight below, and he is dead."
+  ],
+  "key": "788ec5284a5f"
+ },
+ "hinduvat_truth": {
+  "s": 51.09,
+  "at": [
+   0.04,
+   3.74,
+   7.58,
+   19.84,
+   25.32,
+   32.3,
+   42.03,
+   45.34,
+   47.57
+  ],
+  "say": [
+   "What happened about thirteen hundred.",
+   "Hammira's generals and the Mongols won.",
+   "According to a poem in his honour, written about a century later, they fell on Ulugh Khan's camp from eight sides and took much of his gear.",
+   "Barani, the historian of Delhi, does not tell of this defeat.",
+   "The poem says with pride that captured women were made to sell buttermilk in the villages.",
+   "Hammira was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes.",
+   "Were the guests the reason for the war?",
+   "The poem says so.",
+   "Others say that Delhi wanted the fort anyway."
+  ],
+  "key": "73a16facdf28"
+ },
  "hydaspes_1": {
   "s": 30.43,
   "at": [
@@ -690,6 +1270,108 @@
    "Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night's march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum."
   ],
   "key": "9f6c60fe17f5"
+ },
+ "itakhuli_story": {
+  "s": 37.03,
+  "at": [
+   0.04,
+   6.58,
+   10.3,
+   16.22,
+   23.98,
+   28.98,
+   34.2
+  ],
+  "say": [
+   "You are Lachit, and the king has just made you Borphukan, his governor of the west.",
+   "He gave you a sword with a golden hilt.",
+   "Your father began life as a bondsman, and rose to command an army.",
+   "Four years ago the Mughals made the old king give up Guwahati and send his own daughter to them.",
+   "Now their guns on the hill of Itakhuli rule the river.",
+   "An officer called Bagh Hazarika knows a way up in the dark.",
+   "All that he needs is water."
+  ],
+  "key": "8b3c1b95c097"
+ },
+ "itakhuli_truth": {
+  "s": 54.15,
+  "at": [
+   0.04,
+   4.58,
+   11.68,
+   15.35,
+   21.81,
+   28.09,
+   30.44,
+   38.85,
+   43.34
+  ],
+  "say": [
+   "What happened in November sixteen sixty-seven.",
+   "the Ahoms took Itakhuli by night, after two months of fighting around Guwahati.",
+   "Most of the garrison was killed.",
+   "The Mughal governor, Firuz Khan, was chased to the Manas river and captured.",
+   "An old chronicle says that spies had poured water into the mouths of the guns.",
+   "It does not name them.",
+   "That Bagh Hazarika, a Muslim of Assam, did it is told by tradition, and is argued about today.",
+   "In December the emperor Aurangzeb heard the news.",
+   "He gave the task of winning Guwahati back to Ram Singh of Amber, who was in disgrace: Shivaji had escaped from Agra while in his care."
+  ],
+  "key": "4ec649757c8a"
+ },
+ "jaitpur_story": {
+  "s": 39.65,
+  "at": [
+   0.04,
+   3.38,
+   11.24,
+   19.16,
+   24.82,
+   28.61,
+   33.01,
+   36.23
+  ],
+  "say": [
+   "An old man has written to you.",
+   "As a youth Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free.",
+   "Now he is almost eighty, and the emperor's general Muhammad Khan Bangash has shut him in at Jaitpur.",
+   "He is, he writes, like the elephant that the crocodile caught by the leg.",
+   "Come, Bajirao, and save my honour.",
+   "It is far, and nobody expects you on the eastern road.",
+   "Close a ring around Bangash.",
+   "He has a brave son who will come to help him."
+  ],
+  "key": "d7c0090c4261"
+ },
+ "jaitpur_truth": {
+  "s": 59.09,
+  "at": [
+   0.04,
+   3.98,
+   11.86,
+   14.98,
+   18.33,
+   23.39,
+   28.19,
+   32.22,
+   44.12,
+   48.9,
+   54.85
+  ],
+  "say": [
+   "What happened in seventeen twenty-nine.",
+   "Chhatrasal had already lost Jaitpur, but he got away and met Bajirao in March.",
+   "In the game you must still free him.",
+   "Together they shut in Bangash.",
+   "His son Qaim Khan came with fresh troops and was beaten.",
+   "Then Bangash held Jaitpur for months while his men starved.",
+   "In May Bajirao went home before the rains.",
+   "Chhatrasal kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word.",
+   "Chhatrasal gave Bajirao about a third of his lands.",
+   "And he gave him Mastani, by most accounts his daughter by a Muslim mother.",
+   "Bajirao's family never accepted her."
+  ],
+  "key": "021990aa514e"
  },
  "kalinga_1": {
   "s": 30.44,
@@ -865,6 +1547,158 @@
   ],
   "key": "822a2c6bd27a"
  },
+ "kayamkulam_story": {
+  "s": 36.86,
+  "at": [
+   0.04,
+   6.15,
+   15.05,
+   21.27,
+   27.07,
+   33.1,
+   35.06
+  ],
+  "say": [
+   "The Dutch are quieter now, but the ruler of Kollam and Kayamkulam is not.",
+   "His captain Achyuta Variyar holds the walls of Kollam, and his men fight for their house as yours fight for you.",
+   "You are Marthanda Varma, and you know that sword, spear and bow will not be enough.",
+   "In the yard stands De Lannoy, who came here as a soldier of the Dutch.",
+   "He is teaching your Nairs to load on one word and to fire on the next.",
+   "Give him time.",
+   "Then go north."
+  ],
+  "key": "5743f17eb6f6"
+ },
+ "kayamkulam_truth": {
+  "s": 63.45,
+  "at": [
+   0.04,
+   5.52,
+   13.3,
+   19.73,
+   21.9,
+   29.52,
+   38.79,
+   45.03,
+   53.39
+  ],
+  "say": [
+   "What happened from seventeen forty-two to seventeen forty-seven.",
+   "the attack on Kollam failed, and Travancore reportedly lost six thousand men.",
+   "In September seventeen forty-two its ruler made peace and promised tribute.",
+   "The war came back.",
+   "De Lannoy drilled the king's guard, and in seventeen forty-seven he brought guns against Kollam.",
+   "On the tenth of October the lines fell after half a year, and Achyuta Variyar died defending them.",
+   "In seventeen fifty-three the Dutch promised to help none of the king's enemies.",
+   "He had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it.",
+   "In seventeen fifty he dedicated his kingdom to Padmanabha, the deity of the great temple at Trivandrum."
+  ],
+  "key": "247519546630"
+ },
+ "khanwa_story": {
+  "s": 38.83,
+  "at": [
+   0.04,
+   3.32,
+   11.76,
+   13.85,
+   18.01,
+   21.94,
+   31.41,
+   34.6
+  ],
+  "say": [
+   "There they are, behind their wagons.",
+   "Babur has had carts tied together with chains, and between them stand cannon and men with matchlocks.",
+   "You are Sanga.",
+   "They say that you have won eighteen great battles.",
+   "You have one eye, one arm and eighty scars.",
+   "Behind you stand the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi.",
+   "Do not ride against the wagons.",
+   "Break his wings, and come to the guns from behind."
+  ],
+  "key": "7dd3d20f820d"
+ },
+ "khanwa_truth": {
+  "s": 62.1,
+  "at": [
+   0.04,
+   3.2,
+   4.98,
+   11.65,
+   15.79,
+   22.55,
+   26.9,
+   33.14,
+   36.73,
+   44.99,
+   50.82,
+   59.54
+  ],
+  "say": [
+   "What happened at Khanwa.",
+   "Babur won.",
+   "Sanga's horsemen charged for hours, but reserves, cannon and matchlocks broke them.",
+   "Sanga was hit and carried away unconscious.",
+   "According to tradition a Jhala chief took his place under the royal umbrella.",
+   "Hasan Khan and many chiefs died.",
+   "Babur had a grim monument to his victory made from the dead.",
+   "Later books say that Silhadi changed sides.",
+   "This is doubtful: Babur's own report names Silhadi's son among Sanga's dead.",
+   "Sanga vowed not to enter Chittor before he had beaten Babur.",
+   "He died in fifteen twenty-eight, reportedly poisoned by nobles who wanted no more war.",
+   "His grandson was Pratap."
+  ],
+  "key": "fe19433fd6e8"
+ },
+ "khatoli_story": {
+  "s": 38.09,
+  "at": [
+   0.04,
+   3.42,
+   10.59,
+   21.1,
+   25.1,
+   27.68,
+   32.28
+  ],
+  "say": [
+   "You are Sanga, Rana of Mewar.",
+   "You lost an eye long ago, in a quarrel with your own brothers over who should rule.",
+   "Now Ibrahim Lodi, the new Sultan of Delhi, has heard that you are taking land on his border, and he comes himself with his army.",
+   "His nobles are Afghans and good riders.",
+   "So are your Rajputs.",
+   "There is no wall here and no river to hide behind.",
+   "Meet him in the open field, and stay in the saddle, whatever happens to you."
+  ],
+  "key": "38ea8499f4d4"
+ },
+ "khatoli_truth": {
+  "s": 48.01,
+  "at": [
+   0.04,
+   3.41,
+   5.36,
+   12.54,
+   18.41,
+   25.35,
+   31.74,
+   35.23,
+   43.96
+  ],
+  "say": [
+   "What happened at Khatoli.",
+   "Sanga won.",
+   "After about five hours, it is said, the army of Delhi fled, and the Sultan with it.",
+   "A Lodi prince was captured and, it is told, set free for a ransom.",
+   "Some say today that it was Ibrahim himself, but the older books we read do not.",
+   "Sanga lost an arm to a sword, and an arrow lamed him for life.",
+   "An older book blames a cannonball.",
+   "According to tradition he later sat down on the floor before his nobles, because a maimed man should not be king.",
+   "They took him by the hand and led him back to the throne."
+  ],
+  "key": "f70bfa6b4dca"
+ },
  "kumbhalgarh_1": {
   "s": 29.86,
   "at": [
@@ -998,6 +1832,64 @@
    "Some years later, most say in fifteen eighty-three, Kumbhalgarh was Pratap's again."
   ],
   "key": "b239c0cb6872"
+ },
+ "lastgate_story": {
+  "s": 43.27,
+  "at": [
+   0.04,
+   2.3,
+   5.5,
+   12.13,
+   17.42,
+   21.23,
+   24.54,
+   29.82,
+   33.93,
+   37.95,
+   40.43
+  ],
+  "say": [
+   "You are Hammira.",
+   "The Sultan himself has come.",
+   "His tents stand on the hill of Ran, and only a gorge lies between him and your wall.",
+   "His men are filling it with bags of sand, one upon another.",
+   "You have burnt the ramp, and they have begun again.",
+   "Inside, little grain is left.",
+   "Two of your generals talk too kindly of the Sultan's camp.",
+   "You have offered to bring your guests to a safe place.",
+   "Muhammad Shah has refused.",
+   "He eats what you eat.",
+   "Hold until the great rains come."
+  ],
+  "key": "42d96bdd4e05"
+ },
+ "lastgate_truth": {
+  "s": 55.6,
+  "at": [
+   0.04,
+   4.25,
+   6.95,
+   16.68,
+   21.26,
+   28.45,
+   36.15,
+   40.4,
+   45.08,
+   52.27
+  ],
+  "say": [
+   "What happened in July thirteen oh one.",
+   "Ranthambore fell.",
+   "Two generals had gone over to Alauddin, and by his own poet's words one grain of rice cost two grains of gold.",
+   "The women of the fort chose death by fire.",
+   "Hammira led his last few men out and died; so did his brother Virama.",
+   "Alauddin found Muhammad Shah wounded and asked what he would do if he were healed.",
+   "Kill you, he said, and make Hammira's son king.",
+   "He was put to death, but buried with honour.",
+   "The generals who had changed sides were reportedly put to death as well.",
+   "The rains came, but the Sultan stayed."
+  ],
+  "key": "fc77253bdb76"
  },
  "lasthunt_story": {
   "s": 36.5,
@@ -1231,6 +2123,464 @@
   ],
   "key": "275a376b839e"
  },
+ "narmada_story": {
+  "s": 43.9,
+  "at": [
+   0.04,
+   5.73,
+   8.81,
+   13.6,
+   22.25,
+   26.55,
+   33.89,
+   40.71
+  ],
+  "say": [
+   "You are Pulakeshin, king of the Chalukyas and lord of the Deccan.",
+   "North of you rules Harsha.",
+   "Many kings have bowed to him, and now he comes for the south.",
+   "Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada.",
+   "He has more men than you, and he can choose his road.",
+   "But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths.",
+   "Leave a few men at every pass, and keep the rest together where they can reach all three.",
+   "And do not believe every cloud of dust."
+  ],
+  "key": "1157784d289c"
+ },
+ "narmada_truth": {
+  "s": 79.0,
+  "at": [
+   0.04,
+   3.31,
+   10.39,
+   22.8,
+   27.5,
+   30.71,
+   40.86,
+   44.54,
+   56.18,
+   64.47,
+   70.61,
+   74.77
+  ],
+  "say": [
+   "What happened on the Narmada.",
+   "Harsha, the most powerful king of the north, came as far as the river and had to turn back.",
+   "Pulakeshin's own poet Ravikirti wrote it on a wall at Aihole: Harsha's elephants fell, and his joy melted away in fear.",
+   "It is a play on words, for the name Harsha means joy.",
+   "That is the poem of a winner.",
+   "But the pilgrim Xuanzang, who was Harsha's guest and admired him, also writes that he could not subdue the people of Maharashtra.",
+   "Harsha's own poet says nothing of it.",
+   "Where on the river it happened nobody knows, and the year is disputed: some say the winter of six hundred and eighteen, others about six hundred and twelve.",
+   "The poem can also be read to say that Pulakeshin then tried to cross the hills himself, and could not.",
+   "One reading of the pilgrim's words even has Harsha win a second battle.",
+   "In the end the river stayed the border between them.",
+   "The place at Maheshwar and the three passes are ours."
+  ],
+  "key": "3d959ab0e391"
+ },
+ "narrai2_story": {
+  "s": 36.45,
+  "at": [
+   0.04,
+   5.23,
+   9.71,
+   12.78,
+   15.5,
+   20.18,
+   25.46,
+   28.76,
+   32.82,
+   35.04
+  ],
+  "say": [
+   "It is evening, and today's victory is only a few hours old.",
+   "You are Durgavati, and your officers sit around you.",
+   "The men are tired, they say.",
+   "Let us wait for the morning.",
+   "You know what the morning will bring, for the cannon are close.",
+   "If you go now, you go in the dark, with only those who will follow you.",
+   "If you wait, all your men will be there.",
+   "But he will have his guns at the mouth of the gorge.",
+   "You are the Rani.",
+   "Decide."
+  ],
+  "key": "4ecf2552d588"
+ },
+ "narrai2_truth": {
+  "s": 52.39,
+  "at": [
+   0.04,
+   3.43,
+   8.06,
+   13.01,
+   18.29,
+   21.19,
+   24.66,
+   28.97,
+   35.36,
+   42.52,
+   48.67
+  ],
+  "say": [
+   "What happened on the second day.",
+   "they waited, and in the morning the cannon stood at the pass.",
+   "Three times her son Bir Narayan drove the enemy back.",
+   "Then he was wounded and led away, and many went with him.",
+   "About three hundred men stayed.",
+   "Two arrows struck Durgavati.",
+   "Her faithful Adhar wanted to carry her away.",
+   "She refused, and died by her own dagger rather than be captured.",
+   "Two months later her son fell at Chauragarh, where the women died by fire.",
+   "Asaf Khan hid most of the treasure from Akbar, who later made him give it up.",
+   "A smaller Garha went back to her husband's family."
+  ],
+  "key": "c31982fc325d"
+ },
+ "narrai_story": {
+  "s": 43.51,
+  "at": [
+   0.04,
+   2.42,
+   8.58,
+   12.35,
+   16.49,
+   21.95,
+   25.35,
+   32.1,
+   35.83,
+   39.2,
+   41.69
+  ],
+  "say": [
+   "You are Durgavati.",
+   "Asaf Khan, one of Akbar's governors, has come with ten thousand horsemen.",
+   "At first you had only five hundred men.",
+   "Your minister Adhar advised you to wait.",
+   "You answered that it is better to die with honour than to live in shame.",
+   "Now about five thousand have gathered.",
+   "Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada.",
+   "The way in is one narrow gorge.",
+   "His cannon are still on the road.",
+   "Today he has none.",
+   "Use today."
+  ],
+  "key": "0d1638d7b99f"
+ },
+ "narrai_truth": {
+  "s": 47.63,
+  "at": [
+   0.04,
+   4.05,
+   6.5,
+   11.76,
+   17.05,
+   22.36,
+   29.53,
+   33.97,
+   39.64,
+   43.75
+  ],
+  "say": [
+   "What happened at Narrai on the first day.",
+   "Durgavati won.",
+   "Abul Fazl, court writer on the other side, tells it like this.",
+   "She rode her elephant in armour and told her men not to hurry.",
+   "Let the enemy come into the gorge, she said, then we fall on them.",
+   "About three hundred Mughal soldiers died, and she chased the rest out of the valley.",
+   "That evening she wanted to attack their camp by night.",
+   "In the morning, she said, Asaf Khan would close the pass with his cannon.",
+   "None of her officers agreed, and she gave way.",
+   "The writer had no reason to make her look wise."
+  ],
+  "key": "393f38c729b1"
+ },
+ "palkhed_story": {
+  "s": 38.52,
+  "at": [
+   0.04,
+   5.89,
+   13.82,
+   16.25,
+   19.96,
+   27.52,
+   33.01,
+   36.83
+  ],
+  "say": [
+   "You are Bajirao, Peshwa of the Marathas, twenty-seven years old.",
+   "The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there.",
+   "You will not go to him.",
+   "You will go to the places that he loves.",
+   "Your men have no guns and no wagons, only horses, spears and a little grain in a bag.",
+   "When he hears where you are, he will come running, and guns do not run.",
+   "Near Palkhed lies dry, broken land.",
+   "Bring him there."
+  ],
+  "key": "f6441def239b"
+ },
+ "palkhed_truth": {
+  "s": 57.08,
+  "at": [
+   0.04,
+   3.9,
+   11.67,
+   19.4,
+   26.46,
+   28.94,
+   39.56,
+   46.58,
+   49.3
+  ],
+  "say": [
+   "What happened in seventeen twenty-eight.",
+   "Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur.",
+   "The Nizam, thirty years older and a famous general, hurried after him without his heavy guns.",
+   "On the twenty-fifth of February he was surrounded near Palkhed, without water or food.",
+   "There was little fighting.",
+   "On the sixth of March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan's taxes.",
+   "Two centuries later Field Marshal Montgomery called the campaign a masterpiece.",
+   "The villages paid for it.",
+   "Bajirao's riders lived by plunder, and the Nizam's army laid waste the country around Pune."
+  ],
+  "key": "282a0b010578"
+ },
+ "purandar_truth": {
+  "s": 66.01,
+  "at": [
+   0.04,
+   4.41,
+   12.04,
+   15.23,
+   18.2,
+   31.28,
+   42.94,
+   48.7,
+   52.79,
+   58.45
+  ],
+  "say": [
+   "What happened at Purandar in sixteen forty-eight.",
+   "while Shivaji's father Shahaji was a prisoner, Bijapur sent an army to win back Purandar.",
+   "It could not drive Shivaji out.",
+   "That much is recorded.",
+   "How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours.",
+   "How Shivaji had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself.",
+   "Two later chronicles say that he gave the younger brothers land elsewhere.",
+   "Why his father was arrested is disputed.",
+   "The chronicles of Bijapur say that he had disobeyed orders in the south.",
+   "A Maratha book written more than a hundred and fifty years later says that it was because of his son."
+  ],
+  "key": "28ed94480f37"
+ },
+ "ranthambore_story": {
+  "s": 39.28,
+  "at": [
+   0.04,
+   3.72,
+   8.75,
+   18.66,
+   24.64,
+   28.59,
+   32.17,
+   35.53
+  ],
+  "say": [
+   "You are Hammira, king of Ranthambore.",
+   "Your fort stands on a rock, and tigers live in the hills around it.",
+   "Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain.",
+   "Now he wants the rock too, and he has ordered machines that throw great stones.",
+   "The path is steep, and the machines are heavy.",
+   "From the wall you can only wait for them.",
+   "Outside the gate you can burn them.",
+   "He is an old man, and he counts his dead."
+  ],
+  "key": "24bc16d356f7"
+ },
+ "ranthambore_truth": {
+  "s": 53.74,
+  "at": [
+   0.04,
+   3.7,
+   10.41,
+   18.59,
+   22.32,
+   33.39,
+   37.25,
+   40.4,
+   50.38
+  ],
+  "say": [
+   "What happened in twelve ninety-one.",
+   "Jalaluddin beat Hammira's men, and Gurdan Saini was killed.",
+   "In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it.",
+   "Then he looked at Ranthambore and gave up.",
+   "Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers.",
+   "A sally with torches is our invention.",
+   "Hammira soon had Jhain back.",
+   "In twelve ninety-six the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne.",
+   "Alauddin was a far harder enemy."
+  ],
+  "key": "244436a964eb"
+ },
+ "saraighat_story": {
+  "s": 38.82,
+  "at": [
+   0.04,
+   5.14,
+   8.41,
+   11.29,
+   15.55,
+   21.09,
+   25.19,
+   33.56,
+   36.32
+  ],
+  "say": [
+   "The Mughal ships have come to the place where the river is narrow.",
+   "They are large and full of guns.",
+   "Yours are small and quick.",
+   "You are Lachit, and you are ill, too weak to walk.",
+   "They have carried your bed to the gatehouse, so that you can see the water.",
+   "What you see is bad: your boats are turning back.",
+   "If the enemy lands on the sandbank at Andharubali, all the baskets of earth were carried for nothing.",
+   "Seven boats lie below.",
+   "Somebody must help you down."
+  ],
+  "key": "1e5538dcab77"
+ },
+ "saraighat_truth": {
+  "s": 54.33,
+  "at": [
+   0.04,
+   4.35,
+   8.55,
+   11.48,
+   20.46,
+   22.44,
+   27.9,
+   32.56,
+   37.36,
+   40.17,
+   43.98
+  ],
+  "say": [
+   "What happened in March sixteen seventy-one.",
+   "Lachit was ill, and his men began to leave.",
+   "He was helped to his boat.",
+   "When his own rowers turned away from the battle, he struck four of them with the flat of his sword and pushed them into the water.",
+   "They were pulled out.",
+   "Then he steered with seven boats at the enemy, and everybody followed.",
+   "The Mughal admiral was shot, and his fleet was beaten.",
+   "Lachit forbade his men to attack the retreating army.",
+   "In April Ram Singh left.",
+   "Lachit died a year later.",
+   "In sixteen seventy-nine his own brother handed Guwahati to the Mughals; in sixteen eighty-two the Ahoms took it back for good."
+  ],
+  "key": "744c32d3b00e"
+ },
+ "sonpet_story": {
+  "s": 38.02,
+  "at": [
+   0.04,
+   8.12,
+   11.42,
+   18.71,
+   25.82,
+   29.57,
+   34.18
+  ],
+  "say": [
+   "Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed.",
+   "For once everybody has listened.",
+   "You are Suhail Khan, general of Bijapur, and three kingdoms have put their armies under you.",
+   "Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier.",
+   "The battle will last longer than the light.",
+   "When it is dark, do not let your men run off with plunder.",
+   "Whoever still has an army at dawn will have won."
+  ],
+  "key": "424228ff3ce2"
+ },
+ "sonpet_truth": {
+  "s": 47.43,
+  "at": [
+   0.04,
+   3.48,
+   8.88,
+   12.62,
+   16.83,
+   23.39,
+   30.33,
+   39.17,
+   44.02
+  ],
+  "say": [
+   "What happened near Sonpet.",
+   "on the first day Suhail Khan's guns tore the Mughal line apart.",
+   "In the dark both sides thought that they had won.",
+   "Many of Suhail Khan's men went off with plunder.",
+   "In the morning Rahim beat him with a much smaller force, but was too weak to follow.",
+   "Abul Fazl writes that understanding a battle is like the blind men and the elephant.",
+   "In July sixteen hundred Chand Bibi wanted to give up the fort in return for the safety of its people.",
+   "An officer called it treason, and she was killed.",
+   "In August the Mughals took Ahmadnagar."
+  ],
+  "key": "f9677188edc8"
+ },
+ "stone_story": {
+  "s": 40.94,
+  "at": [
+   0.04,
+   2.3,
+   9.54,
+   17.86,
+   23.0,
+   25.08,
+   30.53,
+   35.31,
+   39.5
+  ],
+  "say": [
+   "You are Hammira.",
+   "Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan.",
+   "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests.",
+   "You offered him as many sword cuts as he wanted gold coins.",
+   "Now look down.",
+   "Nusrat Khan rides along the gorge to see how the work goes on.",
+   "He is not a man who sends others, and he comes too close.",
+   "Your stone throwers need a long time to load.",
+   "Aim well."
+  ],
+  "key": "a5cf598f95b5"
+ },
+ "stone_truth": {
+  "s": 53.58,
+  "at": [
+   0.04,
+   3.53,
+   9.94,
+   15.46,
+   20.25,
+   27.54,
+   32.96,
+   39.05,
+   44.67,
+   51.78
+  ],
+  "say": [
+   "What happened at Ranthambore.",
+   "Nusrat Khan came near the fort to direct the building of a mound, says Barani.",
+   "A stone struck him, and he died two or three days later.",
+   "That he rode the same round every day is our invention.",
+   "According to later writers, Hammira then came out and drove Ulugh Khan back to Jhain.",
+   "One of them gives him two hundred thousand men, which cannot be true.",
+   "Amir Khusrau, the Sultan's poet, speaks of about ten thousand horsemen.",
+   "The success did not save Hammira, for now Alauddin came himself.",
+   "A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back.",
+   "He still stayed."
+  ],
+  "key": "0642f7172899"
+ },
  "tarain2_story": {
   "s": 46.9,
   "at": [
@@ -1291,6 +2641,76 @@
   ],
   "key": "469051f41f7e"
  },
+ "tarain_1": {
+  "s": 27.61,
+  "at": [
+   0.04,
+   10.49,
+   16.1,
+   20.14
+  ],
+  "say": [
+   "In the winter of eleven ninety to eleven ninety-one the horsemen of Ghor took a fort in the Punjab that the books call Tabarhind.",
+   "Their ruler was Muizz ad-Din, later known as Muhammad of Ghor.",
+   "He left a garrison there and was about to leave.",
+   "Then he heard that Prithviraj was coming, with horsemen and elephants, and he turned round to meet him."
+  ],
+  "key": "770a5542f967"
+ },
+ "tarain_2": {
+  "s": 28.23,
+  "at": [
+   0.04,
+   3.54,
+   8.54,
+   16.7,
+   22.81
+  ],
+  "say": [
+   "They met on the plain of Tarain.",
+   "It is usually sought near Karnal, but that is not certain.",
+   "The Ghurid wings gave way, and Muizz ad-Din rode at Govind Rai of Delhi, who sat on an elephant.",
+   "The chronicler Minhaj says that his lance broke two of Govind Rai's teeth.",
+   "Govind Rai threw a javelin, and it went deep into his enemy's arm."
+  ],
+  "key": "b94443b73e4f"
+ },
+ "tarain_3": {
+  "s": 29.0,
+  "at": [
+   0.04,
+   4.03,
+   15.88,
+   24.46
+  ],
+  "say": [
+   "Muizz ad-Din could hardly stay in the saddle.",
+   "The same chronicler tells of a young soldier, whose name he does not give, who saw it, jumped up behind him, held him fast and rode with him out of the battle.",
+   "Without him the ruler would have been killed or taken, and much in India might have gone another way.",
+   "Behind them the army of Ghor streamed away to the west."
+  ],
+  "key": "adc02de25ae8"
+ },
+ "tarain_4": {
+  "s": 25.43,
+  "at": [
+   0.04,
+   3.42,
+   8.79,
+   13.25,
+   16.86,
+   19.43
+  ],
+  "say": [
+   "Prithviraj did not ride after them.",
+   "He may have thought that it was only a quarrel at the border, and that it was over.",
+   "He turned to the fort of Tabarhind and besieged it.",
+   "The garrison held out for thirteen months.",
+   "That was a long time.",
+   "It was long enough for the man with the wounded arm to gather a new army."
+  ],
+  "key": "213e3939a8f9"
+ },
  "tarain_story": {
   "s": 28.45,
   "at": [
@@ -1332,5 +2752,55 @@
    "No reliable numbers survive from either battle."
   ],
   "key": "34ff0a3ae1d6"
+ },
+ "varkala_story": {
+  "s": 41.74,
+  "at": [
+   0.04,
+   5.06,
+   9.18,
+   16.09,
+   19.7,
+   24.55,
+   31.68,
+   37.6,
+   39.99
+  ],
+  "say": [
+   "The Dutch buy pepper on this coast and want to say what it costs.",
+   "You are Marthanda Varma, king of Travancore.",
+   "You no longer listen to them, and you have taken the lands of small rulers who sold to them.",
+   "Their governor threatened to invade you.",
+   "You answered that you were thinking of invading Europe yourself.",
+   "Now Dutch soldiers are marching from Kollam, with Kollam and Kayamkulam beside them.",
+   "And word comes that the horsemen of Chanda Sahib are at your southern border.",
+   "You have one army.",
+   "Divide it well."
+  ],
+  "key": "686cacc17634"
+ },
+ "varkala_truth": {
+  "s": 53.94,
+  "at": [
+   0.04,
+   3.11,
+   5.22,
+   15.4,
+   25.57,
+   33.02,
+   39.97,
+   44.31
+  ],
+  "say": [
+   "What happened that winter.",
+   "it went badly.",
+   "On the twelfth of November seventeen thirty-nine a hand grenade blew up the powder store near Kollam, and the Travancore army fled.",
+   "It dug in on the hill of Varkala, but Chanda Sahib was coming in the south, and by the twenty-second of December the hill was given up.",
+   "In February seventeen forty the Dutch forced the river at Attingal, but not the palace behind it.",
+   "A Dutch diary says that of Kollam's eight thousand men fewer than eight hundred stayed.",
+   "Then the Dutch waited for more soldiers, and few came.",
+   "His neighbours had reason to fear the king: he had put to death many great nobles, forty-two by one account."
+  ],
+  "key": "20181d37712c"
  }
 }
