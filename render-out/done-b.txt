@@ -237,3 +237,4 @@ CAST=/tmp/introhoh7 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw
 CAST=/tmp/introflag42 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 42-47
 mkdir -p render-out/story3 && ONLY=plain W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 boards
 mkdir -p render-out/mavala && python3 tools/blender/maratha.py render-out/mavala mavala:7
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep2 FRAMES=64-79@12 W=640 H=360 SAMPLES=14 THREADS=2 python3 tools/blender/credits.py render-out/startdraft2 walk
