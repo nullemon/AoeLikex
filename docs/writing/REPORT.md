@@ -1,5 +1,11 @@
 # Report on the writing work
 
+## Fourth list of small jobs (25 December 2026)
+- `menu.json` and `docs/pronunciation.md`: Rudrama Devi, Rajaraja and Chandragupta added. Not sure how to say: Rudrama, Warangal, Chandupatla, Kandalur Salai, Jata Choda, Bhaddasala.
+- `figures-needed.md`: the five newest legends, six figures each. There are no picture pages for them, so most looks are guessed, and several sources are named from memory: look first.
+- Goals, hints and messages of all legends read as a player of twelve would: about 45 made plainer, none longer than 110 letters, Hindi to match. `story` and `truth` were not touched. A chapter that is already in `js/missions` keeps its own copy: the changes in `shivaji.json` and `prithviraj.json` have to be carried over there where they apply.
+- Texts only, two chapters each: `skandagupta.json` (`bareearth`, `granaries`) and `yashodharman.json` (`risthal`, `sondani`). In `risthal` the player is King Prakashadharma. Only a few inscriptions tell of these wars; `unsure` says what is not known. No menu lines, names, Hindi, land or figures for them yet.
+
 ## Third list of small jobs (25 December 2026)
 - `docs/campaigns.md`: old dates and places corrected (Colachel, Kollam, Palkhed, Delhi 1737, Bhopal, Ahmednagar, Narrai).
 - `docs/writing/menu.json`: Krishnadevaraya and Rajendra added, English and Hindi.

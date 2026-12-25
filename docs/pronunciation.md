@@ -459,3 +459,43 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Barus | BAA-roos | bˈɑːɾʊs | बारुस; not sure |
 | Thanjavur | tun-JAA-voor | tənʤˈɑːʋuːɾ | तंजावुर |
 | Tamil | TUH-mil | tˈʌmɪl | तमिल |
+| Tanaji | taa-NAA-jee | tɑːnˈɑːʤiː | तानाजी |
+| Malusare | maa-loo-suh-RAY | mɑːlʊsəɾˈeː | मालुसरे |
+| Suryaji | soor-YAA-jee | suːɾjˈɑːʤiː | सूर्याजी |
+| Kondhana | kohn-DHAA-naa | koːɳɖʰˈɑːɳɑː | कोंढाणा |
+| Uday Bhan | OO-duy BHAAN | ˈʊdəj bʰˈɑːn | उदयभान |
+| Sinhagad | sin-huh-GUD | sˌɪnhəɡˈʌɖ | सिंहगड, the lion fort |
+| Rudrama | rood-RUM-uh | ɾʊdɾˈʌmə | रुद्रमा; not sure where the stress lies |
+| Rudradeva | rood-ruh-DAY-vuh | ɾʊdɾədˈeːʋə | रुद्रदेव |
+| Maharaja | muh-haa-RAA-juh | məhɑːɾˈɑːʤə | महाराज |
+| Ganapati | guh-nuh-puh-TI | ɡˌʌɳəpətˈɪ | गणपति; here a king |
+| Warangal | WUH-rung-gul | ʋˈʌɾəŋɡəl | वारंगल; not sure, in Telugu Orugallu |
+| Mahadeva | muh-haa-DAY-vuh | məhɑːdˈeːʋə | महादेव; here a king |
+| Mahadeva’s | muh-haa-DAY-vuz | məhɑːdˈeːʋəz | महादेव |
+| Devagiri | day-vuh-GI-ri | deːʋəɡˈɪɾɪ | देवगिरि |
+| Ambadeva | um-buh-DAY-vuh | əmbədˈeːʋə | अंबदेव |
+| Ambadeva’s | um-buh-DAY-vuz | əmbədˈeːʋəz | अंबदेव |
+| Mallikarjuna | mul-li-KAAR-joo-nuh | məllɪkˈɑːɾʤʊnə | मल्लिकार्जुन |
+| Prataparudra | pruh-taa-puh-ROOD-ruh | pɾətɑːpəɾˈʊdɾə | प्रतापरुद्र |
+| Chandupatla | chun-doo-PUT-laa | ʧəndʊpˈʌʈlɑː | चंदुपटला; Telugu, not sure |
+| Rajaraja’s | raa-juh-RAA-juz | ɾɑːʤəɾˈɑːʤəz | राजराज |
+| Kandalur Salai | KAAN-duh-loor SAA-lI | kˈɑːndəluːɾ sˈɑːlI | कांदलूर शालै; Tamil, not sure |
+| Kerala | KAY-ruh-luh | kˈeːɾələ | केरल |
+| Cheras | CHAY-ruz | ʧˈeːɾəz | चेर |
+| Pandyas | PAAN-dyuz | pˈɑːɳɖjəz | पांड्य |
+| Saktivarman | shuk-ti-VUR-mun | ʃəktɪʋˈʌɾmən | शक्तिवर्मन |
+| Jata Choda | JUH-taa CHOH-duh | ʤˈʌʈɑː ʧˈoːɖə | जटा चोड; not sure |
+| Kundavai | koon-duh-VI | kʊndəʋˈI | कुंदवै |
+| Satyashraya | sut-YAASH-ruh-yuh | sətjˈɑːʃɾəjə | सत्याश्रय |
+| Satyashraya’s | sut-YAASH-ruh-yuz | sətjˈɑːʃɾəjəz | सत्याश्रय |
+| Chandragupta | chun-druh-GOOP-tuh | ʧəndɾəɡˈʊptə | चंद्रगुप्त |
+| Chanakya | CHAA-nuk-yuh | ʧˈɑːɳəkjə | चाणक्य |
+| Pataliputra | paa-tuh-li-POOT-ruh | pɑːʈəlɪpˈʊtɾə | पाटलिपुत्र |
+| Dhana Nanda | DHUH-nuh NUN-duh | dʰˈʌnə nˈʌndə | धननंद |
+| Nanda | NUN-duh | nˈʌndə | नंद |
+| Nandas | NUN-duz | nˈʌndəz | नंद |
+| Bhaddasala | bhud-duh-SAA-luh | bʰəddəsˈɑːlə | भद्दसाल; Pali, not sure |
+| Seleucus | si-LOO-kus | səlˈuːkəs | the English way; in Hindi सेल्यूकस |
+| Megasthenes | muh-GAS-thuh-neez | məɡˈæsθəniːz | the English way; in Hindi मेगस्थनीज़ |
+| Indus | IN-dus | ˈɪndəs | the English word; in Hindi सिंधु |
+| salai | SAA-lI | sˈɑːlI | शालै; the word in the text of Kandalur |

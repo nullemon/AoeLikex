@@ -52,7 +52,7 @@
    "Keep Bajirao alive"
   ],
   "messages": [
-   "No road, no baggage. Bangash is looking the other way.",
+   "You came without a road and without carts. Bangash is looking the other way.",
    "A sign from Chhatrasal: he is still holding out.",
    "The ring is closing. No carts may pass.",
    "Riders in the north! Qaim Khan is coming to help his father.",
@@ -126,7 +126,7 @@
   "hint": "Stay out of reach of the guns, and take away the grass, the grain and the road.",
   "goals": [
    "Let no supplies reach Bhopal",
-   "Stop the Nizam’s slow march with his guns",
+   "Stop the Nizam when he marches out with his guns",
    "Keep Bajirao alive"
   ],
   "messages": [
