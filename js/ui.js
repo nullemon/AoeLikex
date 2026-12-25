@@ -164,6 +164,7 @@ export class UI {
     if (document.body.dataset.trim !== trim) document.body.dataset.trim = trim;
     quarry(+trim); if (g.advancing(0)) quarry(p.age + 1);
     $('hud').classList.toggle('march', !!(g.mission && g.mission.nobuild && g.mission.notrain) || !g.ents.some((e) => e.owner === 0 && !e.dead && (e.kind === 'building' || e.type === 'villager'))); // an army without a town
+    $('hud').classList.toggle('bare', !!(g.mission && g.mission.nobuild) && RES.every((r) => !p.res[r])); // masons, but nothing to pay with
     const v = app.view, over = v.hover, own = app.input.ownUnits();
     const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1) || v.amove) ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
     if (app.renderer.canvas.dataset.cur !== cur) app.renderer.canvas.dataset.cur = cur;
@@ -181,7 +182,11 @@ export class UI {
     $('army-count').textContent = army;
     $('btn-box').classList.toggle('on', app.view.boxMode);
     if (this.brief === undefined) this.brief = innerHeight < 520 || innerWidth < 560; // on a phone the first task only; a tap opens the rest
-    if (g.mission) this.setHtml($('tasks'), `<b>${g.mission.title}</b>` + g.mission.tasks(g).slice(0, this.brief ? 1 : 9).map((t) => this.taskLine(t)).join('') + ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
+    if (g.mission) { // the words change every second, the buttons must stay as they are, or nobody could press them
+      const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><div class="does"></div>'; box.sig = null; }
+      this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + g.mission.tasks(g).slice(0, this.brief ? 1 : 9).map((t) => this.taskLine(t)).join(''), {});
+      this.setHtml(box.lastChild, ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
+    }
     else { // a finished wonder: its clock is on the screen for both sides
       const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
       $('tasks').hidden = !all.length;
@@ -205,7 +210,7 @@ export class UI {
   // Put markup on the page only when it changed; numbers that change all the time are set apart, so buttons are not replaced under a finger.
   setHtml(el, html, values) {
     const sig = LOOK.key + this.app.sprites.ages + html;
-    if (el.sig !== sig && this.held && el !== $('tasks')) return;
+    if (el.sig !== sig && this.held && el !== $('tasks') && el.className !== 'asks') return;
     if (el.sig !== sig) { el.sig = sig; el.innerHTML = html; this.fillPics(el); el.vals = {}; }
     for (const k in values) {
       if (el.vals[k] === values[k]) continue;

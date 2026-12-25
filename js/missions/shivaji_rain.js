@@ -16,7 +16,7 @@ const sees = (g) => (pour(g) > 0.85 ? 3 : 5.5); // how far a sentry sees a litte
 const CARRY = ['Shiva Kashid', 'Shivaji'];
 
 export const panhala = {
-  names: NAMES, flags: FLAGS,
+  names: NAMES, flags: FLAGS, nobuild: true, notrain: true,
   land: table.with({ woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => table.open(x, y) <= 0 }),
   story: 'For months the army of Bijapur has lain around Panhala, and <b>Siddi Jauhar</b>, who leads it, is not a man who sleeps. Netaji has struck at the ring night after night and could not break it. Tonight it rains so hard that a sentry can hardly see his own spear. Two litters stand ready at two gates. One will carry <b>Shivaji</b>. In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go. Whichever litter they find first, they will take for the king’s. Baji Prabhu walks beside you. Reach the road to Vishalgad before morning.',
   hint: 'Send the first litter out to be found. When the riders have gone after it, bring Shivaji out by the other way.',
@@ -107,7 +107,7 @@ const STORMS = [ // the three assaults: when they begin, and their ranks, one af
 ];
 
 export const pavankhind = {
-  names: NAMES, flags: FLAGS, weather: 'monsoon', nobuild: true,
+  names: NAMES, flags: FLAGS, weather: 'monsoon', nobuild: true, notrain: true,
   land: gorge.with({ woods: 'hills', starts: [Q.Pass, Q.East], soil: [1.0, 0.86, 0.74], keep: () => true }),
   story: 'You are <b>Baji Prabhu Deshpande</b>. Shivaji has been on the road all night, and the men of Bijapur are close behind. Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it. Shivaji did not want to leave you. You told him to go. When he is safe in the fort, its guns will fire. Until then nobody passes. There will be more of them than you can count. You need not count them.',
   hint: 'Stand in the pass, not before it. Send tired men back to the resting place behind it, and bring rested ones forward.',
@@ -165,7 +165,7 @@ const INNER = [[39, 16], [39, 17], [39, 18], [39, 19], [39, 20], [40, 20], [41, 
 const wet = (g) => { const t = (g.time + 20) % (DRY + WET) - DRY; return Math.max(0, Math.min(1, t / 5, (WET - t) / 5)); };
 
 export const chakan = {
-  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true,
+  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true,
   land: plain.with({ starts: [K.Fort, K.Camp], soil: [0.98, 0.9, 0.82], keep: (x, y) => Math.hypot(x - K.Fort[0], y - K.Fort[1]) < 26 }),
   story: 'While Shivaji is shut in at Panhala, a second enemy has come from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, holds Pune with a great army. On his road lies Chakan: a small fort on flat ground, with a ditch, a wall and you. You are <b>Firangoji Narsala</b>. You have a few hundred men. But it is the rainy season, and wet powder does not burn. Nobody expects you to win. Hold out for as many days as you can.',
   hint: 'Dust over dry ground means that they are digging. Put men at the north-eastern tower to dig against them, or build a second wall behind it.',

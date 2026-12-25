@@ -167,7 +167,7 @@ const WATCH = [[20, 27], [19, 11], [11, 21], [4, 9]], EYES = { easy: 7, standard
 const CANNONS = [[67, 25], [46, 46]], STORM = [[74, 32], [54, 52]];
 
 export const kumbhalgarh = {
-  names: NAMES, flags: FLAGS, weather: 'hot', nobuild: true,
+  names: NAMES, flags: FLAGS, weather: 'hot', nobuild: true, notrain: true,
   land: ridges.with({ woods: 'hills', starts: [[45, 25], [72, 32]], keep: () => true, trees: { edge: 0.34, hill: 0.32 }, grow: groves(ridges) }), // forest on all sides
   story: 'You were born behind these walls. Now Shahbaz Khan lies before them, and he does not go home when the season turns, as others did. The wall is good. The cistern is not. Every man you keep here drinks from it. Mewar can live without Kumbhalgarh; it cannot live without its Rana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take with you whom you can.',
   hint: 'Show yourself on the eastern and southern walls. Then slip out through the western gate by night.',
