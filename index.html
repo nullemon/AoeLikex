@@ -136,7 +136,7 @@
       <h2 class="title"><img src="assets/ui/t_paused.png?v=45c41efd" alt="Paused"></h2>
       <div class="stack">
         <button id="btn-resume" class="primary" type="button">Resume</button>
-        <button id="btn-save" class="plain" type="button">Save game</button>
+        <button id="btn-save" class="plain" type="button">Save or open</button>
         <button id="btn-mute" class="plain" type="button">Sound: on</button>
         <button id="btn-volume" class="plain" type="button">Volume</button>
         <button id="btn-weather" class="plain" type="button">Weather: on</button>
@@ -150,6 +150,18 @@
     <div id="menu-sound" class="sheet closed" hidden>
       <div class="tale"></div>
       <button id="btn-sound-back" class="primary" type="button">Back</button>
+    </div>
+    <div id="menu-saves" class="sheet closed" hidden>
+      <div class="tale"></div>
+      <p class="note" role="status"></p>
+      <div class="stack">
+        <button id="saves-keep" class="plain" type="button">Save here</button>
+        <button id="saves-open" class="plain" type="button">Open</button>
+        <button id="saves-drop" class="plain" type="button">Delete</button>
+        <button id="saves-yes" class="plain" type="button" hidden></button>
+        <button id="saves-no" class="plain" type="button" hidden>No</button>
+      </div>
+      <button id="btn-saves-back" class="primary" type="button">Back</button>
     </div>
     <div id="menu-keys" class="sheet closed" hidden>
       <div class="tale"></div>
