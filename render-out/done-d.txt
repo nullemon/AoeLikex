@@ -182,3 +182,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees kadamba_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees semal_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ashoka_2
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palmyra_1
