@@ -7,6 +7,7 @@ import hills from '../lands/hinduvat.js';
 import siege from '../lands/stone.js';
 import ran from '../lands/lastgate.js';
 import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave } from './kit.js';
+import { T_DIRT, T_WATER, T_FORD } from '../map.js';
 import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
 const NAMES = ['Ranthambore', 'Delhi'], FLAGS = ['chauhan', 'khalji'];
@@ -24,7 +25,8 @@ const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 
 const ROCK = { rim: RIM, within, gate: GATE, door: [38, 47], hall: [43, 51], watch: [42, 48], towers: [[58, 48], [22, 55], [38, 58]], town: TOWN };
 const fortress = (g, P = ROCK) => {
   const { rim: RIM, within, door: [X, Y], town: TOWN } = P; clear(g, (e) => within(e) || far(e, P.gate) < 6);
-  const wall = (x, y) => { if (g.canPlace(0, 'wall', O + x, O + y, true)) calm(g.addBuilding('wall', 0, O + x, O + y, true)); };
+  const wall = (x, y) => { const k = g.map.idx(O + x, O + y); if (g.map.terrain[k] === T_WATER || g.map.terrain[k] === T_FORD) g.map.terrain[k] = T_DIRT; // a tank reaches under the wall at one corner: the wall stands on firm ground there
+    if (g.canPlace(0, 'wall', O + x, O + y, true)) calm(g.addBuilding('wall', 0, O + x, O + y, true)); };
   const gate = g.addBuilding('gate_x', 0, O + X, O + Y, true); gate.hp = gate.maxHp = 700; gate.gate = 1;
   RIM.forEach(([x, y], i) => { const [a, b] = RIM[(i + 1) % RIM.length]; for (let n = Math.max(Math.abs(a - x), Math.abs(b - y)), k = 0; k < n; k++) { const p = x + Math.sign(a - x) * k, q = y + Math.sign(b - y) * k; if (q !== Y || p < X || p > X + 3) wall(p, q); } });
   raise(g, 'town', 0, O + P.hall[0], O + P.hall[1]); raise(g, 'tower', 0, O + P.watch[0], O + P.watch[1]);

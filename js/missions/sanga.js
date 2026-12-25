@@ -384,6 +384,7 @@ export const bayana = {
 // ================================================================ 5. Khanwa, 16 March 1527. Babur's guns stand behind a line of carts, chained together. In front of it nobody lives long; from behind the gunners are helpless.
 // So one wing must be broken first. When the Maharana is hit, a noble takes his place under the umbrella, and the army holds together for five more minutes. Silhadi's troop stands on the right and does nothing: nobody knows why.
 const CARTS = Array.from({ length: 12 }, (_, k) => [47 + k * 2, 26 + k * 2]), GUNS = [2, 4, 7, 9]; // the line runs down the screen; which carts have a gun behind them
+const LOADS = [0, 2, 1, 3, 1, 0, 3, 2, 0, 3, 1]; // what lies on each cart: sacks of earth, bales, water jars, wood and ropes
 export const behind = (u) => u.x - u.y > 20.5, RIGHT = spot(44, 19), LEFT = spot(76, 51), BABUR = spot(67, 25), CENTRE = spot(24, 74), SILHADI = spot(40, 87), LINE5 = spot(59, 38);
 const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord: 'mahdi', name: 'left' }], HOLDS = 300, STRUCK = 72, RIDES = 190, crew = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.84 : n); // how long they fight on without the Maharana; when he is hit at the latest; when Babur's wings come out by themselves
 
@@ -396,7 +397,7 @@ export const khanwa = {
   setup(g) {
     begin(g, { said: 0, wings: WINGS.map(() => ({ n: 0, left: 0, broken: 0 })), left: 0, struck: 0, guns: GUNS.length, flank: 0, help: 0 });
     clear(g, (e) => CARTS.some(([x, y]) => Math.abs(e.x - O - x - 1) + Math.abs(e.y - O - y - 1) < 12) || WINGS.some((w) => far(e, w.at) < 11) || far(e, BABUR) < 9 || far(e, CENTRE) < 15 || far(e, SILHADI) < 7 || far(e, spot(9, 56)) < 8 || far(e, spot(5, 65)) < 10 || far(e, spot(78, 27)) < 9);
-    CARTS.forEach(([x, y], k) => { const b = g.addBuilding(k < CARTS.length - 1 ? 'wagon' : 'wagon_end', 1, O + x, O + y, true); if (b) { calm(b); b.seen = true; } });
+    CARTS.forEach(([x, y], k) => { const b = g.addBuilding(k < CARTS.length - 1 ? 'wagon' : 'wagon_end', 1, O + x, O + y, true); if (b) { calm(b); b.seen = true; b.look = LOADS[k] || 0; } });
     homes(g, 0, [['house', 80, 21], ['house', 83, 22], ['house', 86, 24], ['house', 77, 24], ['house', 81, 25], ['house', 88, 28], ['house', 84, 28], ['house', 79, 29], ['house', 86, 32], ['house', 82, 33], ['storehouse', 90, 25], ['house', 84, 18]]);
     tents(g, 0, [[-1, 62], [2, 58], [8, 62], [10, 66], [7, 71], [1, 71], [-3, 67], [4, 66], [13, 61]]); tents(g, 1, [[66, 20], [70, 20], [73, 24], [64, 24]]);
     // his army: the guns and matchlocks behind the carts, two wings, the reserve
