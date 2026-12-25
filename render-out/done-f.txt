@@ -132,3 +132,4 @@ mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/b
 mkdir -p render-out/story9 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_4 actor:king:0-3
 mkdir -p render-out/story9 && ONLY=ground W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story9 mahoba_3 boards
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=24-47@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
+CAST=/tmp/gatecast_13 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 78-83
