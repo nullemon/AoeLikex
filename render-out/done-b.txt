@@ -180,3 +180,4 @@ mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py rende
 python3 tools/blender/pixel_art.py render-out/r rajput:2
 mkdir -p render-out/introfilm12 && CAST=/tmp/introwall1 K=5 W=2560 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm12 titlewall 1
 mkdir -p render-out/introfilm12 && CAST=/tmp/introdust10 W=960 SAMPLES=16 python3 tools/blender/opening_film.py draw render-out/introfilm12 title 10-19
+mkdir -p render-out/beasts/die && ANIM=die python3 tools/blender/beasts.py render-out/beasts/die chital:7
