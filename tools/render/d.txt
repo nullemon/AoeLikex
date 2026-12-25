@@ -189,6 +189,28 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:96-119/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3b river_tall:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=640-719/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
 mkdir -p render-out/tanaji && python3 tools/blender/footheroes.py render-out/tanaji tanaji:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes skanda:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes amarsingh:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhamashah:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhamashah:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mangalesha:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagasena:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:2
 mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jaimal jaimal:1
 mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jaimal jaimal:7
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:5

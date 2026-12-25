@@ -3,7 +3,7 @@
 Real ground by Dhauli and Sisupalgarh, just south of Bhubaneswar, Odisha. Built 25 December 2026. Recipe: `tools/geo/places/kalinga.json`; battle: `js/missions/ashoka.js`.
 **(x)** = read only as an extract in a search result, or remembered.
 
-**Centre** 20.2118 N, 85.8490 E. **Cut** 4.9 by 5.7 km. **North is turned 35 degrees to the right**: the walls of the city stand 10 degrees off north and so lie along the grid, without being bent. **Scale** 58 m to a tile.
+**Centre** 20.2118 N, 85.8490 E. **Cut** 4.9 by 5.7 km. **North is turned 35 degrees to the right**: the walls of the city stand 10 degrees off north and so lie along the grid, without being bent. **Scale** 45 m to a tile.
 
 ## Where was it? Not known
 - No ancient text names a battlefield. That it was by Dhauli hill on the Daya is **presumed** ([Kalinga War](https://en.wikipedia.org/wiki/Kalinga_War), [Daya River](https://en.wikipedia.org/wiki/Daya_River)), mainly because Ashoka's edicts were cut there. The 13th edict speaks of a conquest, not of one battle.
@@ -29,19 +29,26 @@ Picture: [kalinga.jpg](kalinga.jpg) (north arrow, scale). x and y count on the 7
 
 | Place | Lat, lon | Tile |
 |---|---|---|
-| City, middle | 20.2266, 85.8530 | 38, 7 |
-| Its walls | | x 27 to 48, y -4 to 17 |
-| Gates | | 4 tiles wide, from the 5th and 13th tile of each side |
-| Dhauli | 20.1922, 85.8390 | 25, 76 |
-| Ashoka's camp | 20.1985, 85.8495 | 41, 61 |
-| Fords | 20.2118, 85.8420; 20.2098, 85.8512; 20.2087, 85.8605 | 24, 38; 41, 39; 58, 38 |
+| City, middle | 20.2266, 85.8530 | 58, 18 |
+| Its walls | | x 43 to 72, y 3 to 32 |
+| Gates | | 4 tiles wide, from the 7th and 19th tile of each side, counted from 0 |
+| Dhauli | 20.1922, 85.8390 | 40, 107 |
+| Ashoka's camp | 20.1985, 85.8495 | 61, 87 |
+| Fords | 20.2118, 85.8420; 20.2098, 85.8512; 20.2087, 85.8605 | 39, 58; 61, 59; 83, 58 |
 
 ## Real, squeezed, guessed, free
 - **Real:** the hill, the Daya and the Bhargavi (today's beds, measured), the city's place, size, turn, eight gates, streets in a grid, reservoir, great building in the middle.
-- **Squeezed:** the city has 22 tiles to a side instead of 19. The rivers are drawn some 230 m wide.
+- **Squeezed:** the city has 30 tiles to a side instead of 25. The rivers are drawn some 230 m wide.
 - **Guessed:** that the battle was here; that the wall stood; the camp below Dhauli on the left bank; what stood in each block; which gates were watched; the old river beds.
 - **Free:** ore, fruit, trees, fields, the fords, Ashoka's Royal Hall and workshops.
 - **Left out:** the rock edict with its elephant (later than the war), the peace pagoda of 1972, the later temples of Bhubaneswar, bridges, canals, the Gangua drain, today's houses.
+
+## The blocks of the city
+**Certain:** a street led in from each of the eight gates, and together they formed a grid; there were several stone-lined tanks, wells, stone-footed houses, open ground, and the pillared building in the middle (sources above). **Seen only as search extracts:** houses averaged 7.5 by 10 m, had tiled roofs, two or three rooms and a veranda; the diggers guess 20,000 to 25,000 people, on a city of a later date than the war.
+
+**In the game:** 25 buildings inside the wall: the hall, thirteen houses, a market, a store, the yards of the soldiers, a tank and four guard houses, in the blocks between the streets. Every street is four tiles wide, far wider than the real ones, because armies and elephants must pass. South of the hall lies an open square of 16 by 14 tiles, where 80 men stand in rows. Two rice fields lie outside the northern wall.
+
+**Guessed:** which block held what, the market by the northern gates, and the place and size of the square; the sources speak only of open ground. One tank stands for several.
 
 ## How it is played
 The gates are shut. Those towards the river and the camp (south and west) are watched and have a guard house behind them; those to the north and east are not. The way over the eastern ford to the eastern gates is longer and safer. Practice player: `node tools/tests/kalinga.mjs <difficulty> <seed> [smart | east]`.

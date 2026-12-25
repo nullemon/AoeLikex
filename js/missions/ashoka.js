@@ -5,17 +5,22 @@ import country from '../lands/kalinga.js';
 
 // The real ground by Dhauli and Sisupalgarh, with north turned 35 degrees to the right, so that the walls, 10 degrees off north, lie along the grid. Known, disputed, guessed: docs/places/kalinga.md.
 // The city: a square rampart with two gates in each side, and streets from gate to gate, as surveyed at Sisupalgarh. What stood in which block is our guess.
-const CITY = { x0: 27, y0: -4, side: 22, gates: [5, 13] }, X = O + CITY.x0, Y = O + CITY.y0, END = CITY.side - 1; // X, Y: its north-western corner
-const BLOCKS = [['tower', 1, 3], ['house', 1, 1], ['house', 3, 1], ['house', 3, 3], ['farm', 8, 1], ['farm', 11, 1], ['stable', 17, 1], ['barracks', 1, 8], ['storehouse', 1, 12], ['house', 3, 12],
-  ['elephantpen', 17, 8], ['house', 17, 12], ['house', 19, 12], ['tower', 1, 17], ['tower', 3, 19], ['house', 1, 19], ['range', 8, 17], ['cistern', 11, 17], ['house', 17, 17], ['tower', 17, 19], ['house', 19, 17], ['house', 19, 19]];
+const CITY = { x0: 43, y0: 3, side: 30, gates: [7, 19] }, X = O + CITY.x0, Y = O + CITY.y0, END = CITY.side - 1; // X, Y: its north-western corner
+// Every street is four tiles wide, and the ground south of the hall is an open square, 16 by 14, where 80 men can stand in rows.
+const HALL = [13, 11], BLOCKS = [
+  ['house', 1, 1], ['house', 4, 1], ['house', 4, 4], ['tower', 1, 5], ['market', 11, 1], ['house', 16, 1], ['house', 12, 5], ['house', 16, 5], ['stable', 23, 1], ['house', 27, 1], ['house', 25, 5], // the northern blocks, with the market
+  ['barracks', 1, 12], ['storehouse', 1, 16], ['elephantpen', 25, 11], ['house', 26, 16], ['cistern', 18, 11], // west and east of the hall
+  ['tower', 1, 23], ['tower', 5, 27], ['house', 4, 23], ['house', 1, 27], ['range', 23, 23], ['house', 27, 23], ['tower', 23, 27], ['house', 27, 27], // the southern blocks
+  ['farm', 12, -5], ['farm', 15, -5], // the fields lie outside
+];
 const [CX, CY] = country.marks.Camp.map(Math.round), into = (u, by = 0) => u.x > X - by && u.y > Y - by && u.x < X + END + by && u.y < Y + END + by;
 const LAND = rich(country, {
   spots: [['berry', CX + 2, CY - 9, 6], ['berry', CX - 8, CY + 7, 5], ['stone', CX + 11, CY - 2, 4], ['iron', CX + 2, CY + 12, 4], ['tree', CX + 13, CY + 5, 28], ['tree', CX - 5, CY + 14, 22],
-    ['stone', 62, 60, 5], ['iron', 66, 48, 5], ['berry', 18, 60, 5], ['stone', 40, 84, 4], ['iron', 8, 30, 5], ['stone', 14, 16, 5], ['berry', 62, 14, 5], ['iron', 60, 4, 4]],
-  bare: [[CX, CY, 9], [CX - 1, CY - 11, 6], ...[[6, 6], [16, 6], [6, 16], [16, 16], [11, 11]].map(([a, b]) => [CITY.x0 + a, CITY.y0 + b, 11]), ...['FordWest', 'FordMid', 'FordEast'].map((n) => [...country.marks[n], 5])],
+    ['stone', 89, 86, 5], ['iron', 94, 71, 5], ['berry', 32, 86, 5], ['stone', 60, 117, 4], ['iron', 19, 47, 5], ['stone', 27, 29, 5], ['berry', 89, 27, 5], ['iron', 86, 14, 4]],
+  bare: [[CX, CY, 9], [CX - 1, CY - 11, 6], ...[[8, 8], [22, 8], [8, 22], [22, 22], [15, 15]].map(([a, b]) => [CITY.x0 + a, CITY.y0 + b, 14]), ...['FordWest', 'FordMid', 'FordEast'].map((n) => [...country.marks[n], 5])],
   also: {
     trees: { slope: 0.05 }, // Dhauli is a bare rock and must be seen
-    starts: [[CX, CY], [CITY.x0 + 11, CITY.y0 + 11]],
+    starts: [[CX, CY], [CITY.x0 + 15, CITY.y0 + 13]],
     roads: [...country.roads, ...CITY.gates.flatMap((q) => [[[CITY.x0 + q + 2, CITY.y0 - 3], [CITY.x0 + q + 2, CITY.y0 + END + 4]], [[CITY.x0 - 3, CITY.y0 + q + 2], [CITY.x0 + END + 4, CITY.y0 + q + 2]]])],
   },
 });
@@ -27,9 +32,9 @@ const SIEGE = { easy: 0.65, standard: 1, hard: 1.1 };
 
 export const kalinga = {
   names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
-  story: 'The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Ashoka</b>, in the eighth year of your reign, and you have come to take it. The army is camped by the Daya river. Behind the rampart on the far bank, a whole people is waiting for you. No writer of the time says where the battle was. This is the land around Dhauli, where Ashoka’s words were later cut into the rock, and the walled city whose ramparts still stand near it.',
+  story: 'The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Samrat Ashoka</b>, in the eighth year of your reign, and you have come to take it. The army is camped by the Daya river. Behind the rampart on the far bank, a whole people is waiting for you. No writer of the time says where the battle was. This is the land around Dhauli, where Ashoka’s words were later cut into the rock, and the walled city whose ramparts still stand near it.',
   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
-  hint: 'Cross the river, break a gate of the city and bring down the Royal Hall. The gates to the north and east are less watched.',
+  hint: 'Cross the river, break a gate and bring down the Royal Hall. The north and east gates have fewer guards.',
 
   setup(g) {
     const s = g.map.starts[0], { gates } = CITY;
@@ -42,13 +47,13 @@ export const kalinga = {
       if (g.canPlace(1, 'wall', X + x, Y + y, true)) g.addBuilding('wall', 1, X + x, Y + y, true);
     }
     for (const q of gates) for (const [type, x, y] of [['gate_x', q, 0], ['gate_x', q, END], ['gate_y', 0, q], ['gate_y', END, q]]) if (g.canPlace(1, type, X + x, Y + y, true)) { const b = g.addBuilding(type, 1, X + x, Y + y, true); b.hp = b.maxHp = 600; }
-    const hall = g.addBuilding('town', 1, X + 9, Y + 9, true); hall.hp = hall.maxHp = 2400;
+    const hall = g.addBuilding('town', 1, X + HALL[0], Y + HALL[1], true); hall.hp = hall.maxHp = 2400;
     for (const [type, x, y] of BLOCKS) raise(g, type, 1, X + x, Y + y); // the towers are guard houses behind the gates on the side of the river and the camp
-    put(g, 'villager', 1, X + 7, Y + 15, 9);
-    put(g, 'kalingaking', 1, X + 15, Y + 14);
+    put(g, 'villager', 1, X + 9, Y + 5, 9);
+    put(g, 'kalingaking', 1, X + 19, Y + 17);
     const n = (k) => Math.max(1, Math.round(k * (SIEGE[g.difficulty] || 1)));
     for (const [x, y, p, q] of [[2, gates[0] + 1, 3, 0], [2, gates[1] + 1, 3, 0], [gates[0] + 1, END - 2, 0, -3], [gates[1] + 1, END - 2, 0, -3]]) { put(g, 'spearman', 1, X + x, Y + y, n(4), 3); put(g, 'archer', 1, X + x + p, Y + y + q, n(2), 3); }
-    put(g, 'swordsman', 1, X + 6, Y + 11, n(6), 3); put(g, 'guardsman', 1, X + 11, Y + 15, n(4)); put(g, 'elephant', 1, X + 15, Y + 11, n(3), 1); put(g, 'chariot', 1, X + 11, Y + 6, n(2), 2);
+    put(g, 'swordsman', 1, X + 9, Y + 14, n(6), 3); put(g, 'guardsman', 1, X + 14, Y + 17, n(4)); put(g, 'elephant', 1, X + 22, Y + 15, n(3), 1); put(g, 'chariot', 1, X + 14, Y + 8, n(2), 2);
     for (const u of mine(g, 1)) if (u.type !== 'villager') u.post = { x: u.x, y: u.y };
     // the camp of the emperor
     g.addBuilding('town', 0, s.x - 2, s.y - 2, true);
@@ -64,18 +69,18 @@ export const kalinga = {
     const T = g.task, hard = SIEGE[g.difficulty] || 1, say = (text, bad) => g.events.push({ type: 'say', text, bad });
     const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town');
     const garrison = mine(g, 1).filter((u) => u.type !== 'villager' && !u.fled);
-    if (!T.met && g.time > 4) { T.met = 1; say('Kalinga lies across the river, to the north: here that is the upper right. Its rampart has two gates in every side, and those towards you are watched.'); }
+    if (!T.met && g.time > 4) { T.met = 1; say('Kalinga lies across the river, at the upper right. Every side has two gates, and those near you are guarded.'); }
     if (T.met === 1 && mine(g, 0).some((u) => into(u, 6))) { T.met = 2; say('The gates are shut and guarded. Break one where the guard is thin: elephants and swordsmen are best at it.'); }
-    if (T.met === 2 && mine(g, 0).some((u) => into(u))) { T.met = 3; say('Your men are inside the walls. There are no more lines here, only streets and people.'); }
+    if (T.met === 2 && mine(g, 0).some((u) => into(u))) { T.met = 3; say('Your men are inside the walls. There are no rows of soldiers here, only streets and people.'); }
 
     // new men for the city, from each building that still stands
     if (g.time > T.raiseAt) {
       T.raiseAt = g.time + 30 / hard;
-      if (garrison.length < 36 * hard) for (const b of g.ents.filter((e) => !e.dead && e.owner === 1 && MUSTER[e.type])) {
+      if (garrison.length < 30 * hard) for (const b of g.ents.filter((e) => !e.dead && e.owner === 1 && MUSTER[e.type])) {
         const kinds = MUSTER[b.type];
         if (b.type !== 'barracks' && T.raised % 3 !== { range: 0, stable: 1, elephantpen: 2 }[b.type]) continue;
         const u = g.spawn(b, kinds[Math.floor(T.raised / (b.type === 'barracks' ? 1 : 3)) % kinds.length]);
-        u.post = { x: X + 6 + g.rnd() * 10, y: Y + 14.5 + g.rnd() * 2 };
+        u.post = { x: X + 8 + g.rnd() * 14, y: Y + 17 + g.rnd() * 5 };
       }
       T.raised++;
     }
@@ -97,12 +102,12 @@ export const kalinga = {
     // the king is not killed here, because nobody recorded what became of him
     for (const k of mine(g, 1, 'kalingaking')) {
       if (!k.fled) continue;
-      if (!k.told) { k.told = g.time; g.cmdMove([k], X + 14, Y - 4, false); say('The king of Kalinga is wounded, and his men lead his elephant away through the streets.'); }
-      if (Math.hypot(k.x - X - 14, k.y - Y + 4) < 4 || g.time - k.told > 20) { k.dead = true; g.players[1].pop -= k.def.pop; }
+      if (!k.told) { k.told = g.time; g.cmdMove([k], X + 21, Y - 4, false); say('The king of Kalinga is wounded, and his men lead his elephant away through the streets.'); }
+      if (Math.hypot(k.x - X - 21, k.y - Y + 4) < 4 || g.time - k.told > 20) { k.dead = true; g.players[1].pop -= k.def.pop; }
     }
     mend(g);
     const king = mine(g, 0, 'ashoka')[0], weak = king && king.hp < king.maxHp * 0.4;
-    if (weak && !T.weak) say('Ashoka is badly wounded. Pull him out of the fight!', true);
+    if (weak && !T.weak) say('Samrat Ashoka is badly wounded. Pull him out of the fight!', true);
     T.weak = !!weak;
     if (!king) { T.end = 'king'; g.over = 'defeat'; } else if (!camp) { T.end = 'camp'; g.over = 'defeat'; } else if (!hall) g.over = 'victory';
   },
@@ -111,14 +116,14 @@ export const kalinga = {
     const hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town'), king = mine(g, 0, 'ashoka')[0];
     return [
       `Bring down the Royal Hall of Kalinga${hall && hall.hp < hall.maxHp ? ` (${Math.ceil((hall.hp / hall.maxHp) * 100)}%)` : ''}`,
-      `Keep Ashoka alive${king ? ` (${Math.round((king.hp / king.maxHp) * 100)}%)` : ''}`,
+      `Keep Samrat Ashoka alive${king ? ` (${Math.round((king.hp / king.maxHp) * 100)}%)` : ''}`,
       `The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`,
     ];
   },
 
-  truth: `<b>What happened about 261 BCE:</b> Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed. What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army. The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war.`,
+  truth: `<b>What happened about 261 BCE:</b> Samrat Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed. What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army. The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war.`,
   ending(g) {
-    if (g.over === 'victory') return ['Kalinga has fallen', `The hall is burning and the streets are quiet. In your fight ${g.stats[0].lost + g.stats[1].lost} lie dead. The man who won the real one had his regret carved into rock, where it can still be read.`];
-    return g.task.end === 'camp' ? ['The camp is lost', 'Kalinga’s soldiers stand among your tents, and the army of the Mauryas goes home.'] : ['Ashoka has fallen', 'The white umbrella goes down, and with it the war.'];
+    if (g.over === 'victory') return ['Kalinga has fallen', `The hall burns. ${g.stats[0].lost + g.stats[1].lost} men lie dead. The real Samrat Ashoka had his sorrow carved into rock, where it can still be read.`];
+    return g.task.end === 'camp' ? ['The camp is lost', 'Kalinga’s soldiers stand among your tents, and the army of the Mauryas goes home.'] : ['Samrat Ashoka has fallen', 'Your men no longer see the king’s white umbrella, and they stop fighting.'];
   },
 };
