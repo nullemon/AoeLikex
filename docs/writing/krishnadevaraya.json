@@ -4,12 +4,12 @@
   "nr": 1,
   "title": "The First Year",
   "when": "The northern border of Vijayanagara, 1509",
-  "story": "You are <b>Krishnadevaraya</b>, and you have been king for only a few months. The Sultan of Bidar has called his lords together, and they are riding south as they do almost every year. But it is no longer one army. The Sultan rules in name, and each lord has his own land, his own camp and his own plans. Your old minister Timmarasu has looked at their tents. “Do not fight five men,” he says. “Fight one man, five times.”",
+  "story": "You are <b>Emperor Krishnadevaraya</b>, and you have ruled for only a few months. The Sultan of Bidar has called his lords together, and they are riding south as they do almost every year. But it is no longer one army. The Sultan rules in name, and each lord has his own land, his own camp and his own plans. Your old minister Timmarasu has looked at their tents. “Do not fight five men,” he says. “Fight one man, five times.”",
   "hint": "Beat the lords one after another while they still wait for each other, and do not let the Sultan be killed.",
   "goals": [
    "Beat the five camps of the Sultan’s lords",
    "Sultan Mahmud must live",
-   "Keep Krishnadevaraya alive"
+   "Keep Emperor Krishnadevaraya alive"
   ],
   "messages": [
    "Five camps, and a wide gap between each of them.",
@@ -21,7 +21,7 @@
   ],
   "won": "The lords are going home, each by his own road. The Sultan is alive, and he will need a friend.",
   "lost": "The five armies have found each other, and the border villages are open to them. Strike sooner, while they still argue.",
-  "truth": "<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back. The new king followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.",
+  "truth": "<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back. The new king followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Emperor Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.",
   "sources": [
    "https://en.wikipedia.org/wiki/Krishnadevaraya",
    "https://en.wikipedia.org/wiki/Krishnadevaraya%27s_Bahmani_expedition",
@@ -40,7 +40,7 @@
   "nr": 2,
   "title": "The Road Up the Rock",
   "when": "Udayagiri, 1513 to 1514",
-  "story": "The fort of Udayagiri stands on a mountain near the eastern coast. It belongs to the king of Odisha, and ten thousand men hold it. Only one path leads up, so narrow that people must walk it one behind the other. No ladder helps here, and no brave charge. You are Krishnadevaraya. You have time, and you have stonecutters. If there is no road to the gate, you will build one. The men above can see every stone that you move.",
+  "story": "The fort of Udayagiri stands on a mountain near the eastern coast. It belongs to the king of Odisha, and ten thousand men hold it. Only one path leads up, so narrow that people must walk it one behind the other. No ladder helps here, and no brave charge. You are Emperor Krishnadevaraya. You have time, and you have stonecutters. If there is no road to the gate, you will build one. The men above can see every stone that you move.",
   "hint": "Protect your stonecutters, build the road upward piece by piece, and keep food from reaching the fort.",
   "goals": [
    "Build a road to the gate",
@@ -76,7 +76,7 @@
   "nr": 3,
   "title": "The Eastern Gate",
   "when": "Kondavidu, 1515",
-  "story": "Behind the hills of Kondavidu sits a son of the king of Odisha, with the best men of his land. For weeks your soldiers have run against the walls, and the walls have won. The men are tired, and some already look towards home. You are Krishnadevaraya. Your minister Timmarasu has no new cannon for you. He has a purse. “Every wall was built by somebody,” he says, “and somebody remembers where the small doors are.” Hold your camp while he asks.",
+  "story": "Behind the hills of Kondavidu sits a son of the king of Odisha, with the best men of his land. For weeks your soldiers have run against the walls, and the walls have won. The men are tired, and some already look towards home. You are Emperor Krishnadevaraya. Your minister Timmarasu has no new cannon for you. He has a purse. “Every wall was built by somebody,” he says, “and somebody remembers where the small doors are.” Hold your camp while he asks.",
   "hint": "Hold your camp and gather gold, buy the way to the eastern gate, and go in by night.",
   "goals": [
    "Hold your camp until Timmarasu returns",
@@ -94,7 +94,7 @@
   ],
   "won": "Kondavidu is yours, and most of its people slept through the attack. Timmarasu has a little gold left.",
   "lost": "The camp is lost, and the secret of the eastern gate with it. Hold the ditch first; the door will not run away.",
-  "truth": "<b>What happened at Kondavidu:</b> the fort fell in 1515. Nuniz tells of a battle at a river first, and then of two months of siege. He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say. Prince Virabhadra was taken prisoner. He never came home: he died at Vijayanagara, and his father heard of it far away. The war went on far to the north. In the end a daughter of the king of Odisha was married to Krishnadevaraya, and he gave the land north of the river Krishna back.",
+  "truth": "<b>What happened at Kondavidu:</b> the fort fell in 1515. Nuniz tells of a battle at a river first, and then of two months of siege. He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say. Prince Virabhadra was taken prisoner. He never came home: he died at Vijayanagara, and his father heard of it far away. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.",
   "sources": [
    "https://en.wikipedia.org/wiki/Krishnadevaraya",
    "https://www.gutenberg.org/ebooks/3310"
@@ -112,7 +112,7 @@
   "nr": 4,
   "title": "Raichur",
   "when": "Raichur and the river Krishna, May 1520",
-  "story": "Two rivers hold the land of Raichur between them, and for two hundred years kings have fought over it. You are Krishnadevaraya, and your camp lies before the fort. Now Ismail Adil Shah of Bijapur has come over the river Krishna with more cannon than you have ever seen. His men have dug trenches in the open fields. There are Muslims in your army and Hindus in his. This is about land, not about faith. The guns will speak first. After that, they are silent for a long time.",
+  "story": "Two rivers hold the land of Raichur between them, and for two hundred years kings have fought over it. You are Emperor Krishnadevaraya, and your camp lies before the fort. Now Ismail Adil Shah of Bijapur has come over the river Krishna with more cannon than you have ever seen. His men have dug trenches in the open fields. There are Muslims in your army and Hindus in his. This is about land, not about faith. The guns will speak first. After that, they are silent for a long time.",
   "hint": "Do not send all your men into the first shots of the guns, and charge while the gunners are loading.",
   "goals": [
    "Stand firm when all the guns fire",

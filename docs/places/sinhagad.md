@@ -19,7 +19,7 @@ The men: 300 climbers are 30 here, a garrison of more than a thousand is about 8
 The place of the climb (the western cliff; disputed), the exact plot of the Pune gate, the hall, the store and the huts of the garrison.
 
 ## Free
-The rope that breaks, the lamps and rounds of the watch, Suryaji waiting before the gate. The burning hut as a sign for the king stands in our victory text; no source for it was found among those read here, so the history text does not claim it.
+The rope that breaks, the lamps and rounds of the watch, Suryaji waiting before the gate. The burning hut as a sign for the king is often told, but no source for it was found among those read here, so our texts leave it out.
 
 ## Left out
 The temple and the shrines on the hill: nobody fights at a holy place here. The Kalyan gate stands only in this text; the watch above it is there. The memorials, the bungalow and the television tower are later.

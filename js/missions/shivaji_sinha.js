@@ -119,11 +119,11 @@ export const sinhagad = {
     if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A sentry is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan has fallen', `Enemies in the fort: ${foes}. They give up at ${Math.floor(T.n * 0.3)}`);
     out.push(...late);
     if (T.waver) out.push({ text: T.open ? 'Tanaji Malusare’s men want to run: bring Suryaji to them' : 'Tanaji Malusare’s men waver', bar: 1, bad: true });
-    out.push({ text: A ? `Tanaji Malusare${health(A)}` : 'Tanaji Malusare has fallen', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji${health(B)}` : 'Suryaji has fallen', bar: B ? B.hp / B.maxHp : 0 }); return out;
+    out.push({ text: A ? `Tanaji Malusare${health(A)}` : 'Tanaji Malusare has fallen', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji Malusare${health(B)}` : 'Suryaji has fallen', bar: B ? B.hp / B.maxHp : 0 }); return out;
   },
   ending(g) {
     const T = g.task;
-    if (g.over === 'victory') return ['The fort is taken', T.fell ? 'A burning hut tells Shivaji Maharaj that the fort is taken. He does not know yet that Tanaji Malusare is dead.' : 'A burning hut tells Shivaji Maharaj that the fort is taken. Here both brothers live. In truth Tanaji Malusare died that night.'];
+    if (g.over === 'victory') return ['The fort is taken', T.fell ? 'Kondhana belongs to Shivaji Maharaj again. He does not know yet that Tanaji Malusare is dead.' : 'Kondhana belongs to Shivaji Maharaj again. Here both brothers live. In truth Tanaji Malusare died that night.'];
     return { brothers: ['Both brothers have fallen', 'The ropes hang empty in the dark. Kondhana stays with the emperor’s men.'], dawn: ['It grows light', 'Now they can count you. Those who still can climb down the way they came.'] }[T.end] || ['Too few', 'There are not enough of you left to hold a gate, let alone a fort.'];
   },
 };

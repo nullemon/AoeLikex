@@ -11,7 +11,7 @@ const sun = (g, DAY, NIGHT) => { const c = DAY + NIGHT, n = Math.floor(g.time / 
 const dusk = (g, DAY, NIGHT) => { const s = sun(g, DAY, NIGHT); return s.dark ? Math.min(1, s.t / 6, s.left / 5) : 0; }; // how dark the sky is
 // A wall that follows the ground. rows: from y to y, from x to x, all that lies inside it; doors: gates in it or before it, four tiles wide. Gives every tile of the wall
 const isIn = (rows) => (x, y) => rows.some(([a, b, c, d]) => y >= a && y < b + 1 && x >= c && x < d + 1);
-const ringOf = (rows, doors) => { const inn = isIn(rows), out = []; for (let y = rows[0][0]; y <= rows[rows.length - 1][1]; y++) for (let x = 20; x < 70; x++) if (inn(x, y) && [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => !inn(x + a, y + b))) && !doors.some(([t, i, j]) => (t === 'gate_x' ? y === j && x >= i && x < i + 4 : x === i && y >= j && y < j + 4))) out.push([x, y]); return out; };
+const ringOf = (rows, doors) => { const inn = isIn(rows), out = []; for (let y = rows[0][0]; y <= rows[rows.length - 1][1]; y++) for (let x = 20; x < 90; x++) if (inn(x, y) && [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => !inn(x + a, y + b))) && !doors.some(([t, i, j]) => (t === 'gate_x' ? y === j && x >= i && x < i + 4 : x === i && y >= j && y < j + 4))) out.push([x, y]); return out; };
 const rampart = (g, ring, doors) => { for (const [type, x, y] of [...doors, ...ring.map((p) => ['wall', ...p])]) if (g.canPlace(0, type, O + x, O + y, true)) g.addBuilding(type, 0, O + x, O + y, true); };
 // Siege guns shoot at the wall by day, each at the piece it has chosen until that falls. By night they are silent.
 function batter(g, dark) {
@@ -29,33 +29,43 @@ function batter(g, dark) {
 
 // ================================================================ Chittor, October 1567 to February 1568
 // The real plateau, docs/places/chittor.md: long and narrow like a fish, north to the upper right of the screen (smaller y), cliffs all round. The wall stands on its edge.
-const DAY = 72, NIGHT = 52, NIGHTS = 5, HALL = spot(38, 31);
-const ROWS = [[12, 15, 37, 47], [16, 19, 34, 49], [20, 25, 32, 50], [26, 35, 32, 52], [36, 41, 36, 52], [42, 51, 32, 51], [52, 59, 34, 51], [60, 65, 36, 52], [66, 75, 41, 53], [76, 80, 44, 53]]; // from y to y, from x to x; the recipe tools/geo/places/chittor.json has the same
+const DAY = 72, NIGHT = 52, NIGHTS = 5, HALL = spot(50, 42);
+const ROWS = [[19, 23, 47, 61], [24, 28, 43, 64], [29, 35, 40, 65], [36, 46, 40, 68], [47, 53, 46, 68], [54, 65, 40, 67], [66, 75, 43, 67], [76, 82, 46, 68], [83, 93, 53, 70], [94, 99, 57, 70]]; // from y to y, from x to x; the recipe tools/geo/places/chittor.json has the same
 export const inFort = isIn(ROWS);
 const fromFort = (u) => Math.min(...ROWS.map(([a, b, c, d]) => Math.hypot(Math.max(c - u.x + O, 0, u.x - O - d - 1), Math.max(a - u.y + O, 0, u.y - O - b - 1))));
-const DOORS = [['gate_x', 43, 12], ['gate_y', 52, 33], ['gate_y', 32, 26], ['gate_x', 27, 24], ['gate_x', 27, 20], ['gate_y', 25, 16], ['gate_x', 21, 20], ['gate_x', 21, 24], ['gate_y', 20, 26]]; // Lakhota Bari, Suraj Pol, and the western road from Ram Pol down to Padan Pol
+const DOORS = [['gate_x', 54, 19], ['gate_y', 68, 43], ['gate_y', 40, 36], ['gate_x', 33, 33], ['gate_x', 33, 29], ['gate_y', 31, 24], ['gate_x', 25, 29], ['gate_x', 25, 33], ['gate_y', 24, 36]]; // Lakhota Bari, Suraj Pol, and the western road from Ram Pol down to Padan Pol
 export const RAMPART = ringOf(ROWS, DOORS); // every tile of the wall
 // The covered trenches: pieces of two tiles, the first far out, the last at the foot of the wall. mouth: where the storming parties gather
 const TRENCHES = [ // long: how many pieces; the northern one begins on this side of the river
-  { name: 'eastern', type: 'trench_x', long: 12, at: (k) => [53 + 2 * (11 - k), 29], head: [54, 30], mouth: [74, 35], n: 4 },
-  { name: 'northern', type: 'trench_y', long: 8, at: (k) => [40, 10 - 2 * (7 - k)], head: [41, 11], mouth: [50, -5], n: 0 },
+  { name: 'eastern', type: 'trench_x', long: 12, at: (k) => [69 + 2 * (11 - k), 39], head: [70, 40], mouth: [90, 45], n: 4 },
+  { name: 'northern', type: 'trench_y', long: 8, at: (k) => [51, 17 - 2 * (7 - k)], head: [52, 18], mouth: [61, 2], n: 0 },
 ];
-const GUNS = [[63, 24], [63, 39], [45, 1]], DIG = { easy: 17, standard: 14, hard: 13 }; // seconds of daylight for one piece of trench
-const TENTS = [[50, -16], [55, -12], [46, -13], [79, 32], [78, 38], [52, 93]]; // the great camp in the north-east, the battery before Suraj Pol, and Asaf Khan's in the south
+const GUNS = [[79, 34], [79, 49], [57, 8]], DIG = { easy: 17, standard: 14, hard: 13 }; // seconds of daylight for one piece of trench
+const TENTS = [[62, -9], [68, -5], [57, -6], [95, 42], [94, 49], [68, 112]]; // the great camp in the north-east, the battery before Suraj Pol, and Asaf Khan's in the south
+// The town on the plateau, docs/places/chittor.md: a street four tiles wide from Ram Pol past the palace of Kumbha to the great square and on to Suraj Pol, a lane to the northern gate, another into the south.
+// Free stay the square (52 to 61, 38 to 47), the drill ground beside the barracks, and the ground behind the eastern and the northern wall, where the gaps open and the masons work.
+const CHITTOR = [
+  ['stable', 46, 45], ['storehouse', 42, 43], ['market', 53, 49], ['barracks', 53, 53], // what belongs to the palace, and the market
+  ['house', 42, 31], ['house', 51, 32], ['house', 54, 31], ['house', 51, 28], ['house', 54, 27], ['house', 61, 31], ['house', 46, 26], // north of the street, round the tank of Ratan Singh's palace
+  ['house', 48, 55], ['house', 44, 56], ['house', 48, 59], ['house', 43, 60], ['house', 57, 62], // below the Gaumukh tank
+  ['house', 62, 65], ['house', 45, 70], ['house', 54, 76], ['storehouse', 48, 78], ['house', 57, 88], // in the south, among the fields
+  ['tower', 48, 21], ['tower', 63, 36], ['tower', 63, 49], ['tower', 60, 95],
+];
 
 export const chittor = {
   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
-  land: plateau.with({ woods: 'hills', starts: [[42, 26], [62, 34]], soil: [1.04, 0.98, 0.88], keep: () => true, roads: [...plateau.roads, [[34, 28], [42, 28], [44, 20], [45, 13]], [[42, 28], [47, 35], [52, 35], [66, 35]], [[42, 28], [43, 44], [42, 56], [46, 66], [49, 78]]] }),
-  story: 'It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army. Your prince, Pratap, is not here. His father the Maharana has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.',
+  land: plateau.with({ woods: 'hills', starts: [[50, 37], [78, 44]], soil: [1.04, 0.98, 0.88], keep: () => true, roads: [...plateau.roads, [[41, 37], [54, 37], [58, 34], [58, 26], [56, 20]], [[54, 37], [57, 44], [68, 45], [84, 45]], [[57, 47], [55, 52], [53, 58], [53, 68], [52, 77], [57, 84], [63, 94]]],
+    sights: [['well', 51.5, 44.5], ['well', 52.5, 61.5], ['cart', 58.4, 48.2], ['cart', 45.6, 33.3], ['haystack', 51.5, 76.5], ['haystack', 48.6, 72.4], ['haystack', 58.4, 69.2], ['cow2', 49.2, 77.2], ['cow', 63.5, 81.5], ['peafan', 46.5, 68.8]] }),
+  story: 'It is the winter of 1567. The emperor Akbar has come to Chittor with guns, miners and a very large army. Prince Pratap, the future Maharana, is not here. His father the Maharana has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal and Patta. By day the guns open the wall. By night you can close it again. Hold Chittor.',
   hint: 'Hold for five nights. By day stand in the gaps, by night let the masons close them.',
 
   setup(g) {
     begin(g, { trench: TRENCHES.map((t) => ({ ids: [], dig: 0, mined: -1, fuse: 0 })), wave: 0, phase: '', said: 0, glare: {} });
     clear(g, (e) => fromFort(e) < 1.5 || TRENCHES.some((t) => Math.hypot(e.x - O - t.mouth[0], e.y - O - t.mouth[1]) < 6 || off(e.x - O, e.y - O, [t.mouth, t.head]) < 4));
     rampart(g, RAMPART, DOORS);
-    raise(g, 'town', 0, O + 35, O + 28); for (const [k, x, y] of [['house', 38, 25], ['house', 34, 33], ['storehouse', 41, 23], ['house', 44, 26], ['house', 45, 38], ['barracks', 42, 33], ['tower', 38, 14], ['tower', 49, 27], ['tower', 49, 38], ['house', 40, 18], ['house', 40, 47], ['house', 43, 49], ['house', 35, 54], ['storehouse', 38, 60], ['tower', 46, 77]]) raise(g, k, 0, O + x, O + y);
-    put(g, 'jaimal', 0, O + 42, O + 17); put(g, 'patta', 0, O + 47, O + 31);
-    put(g, 'swordsman', 0, O + 48, O + 30, 7, 2); put(g, 'swordsman', 0, O + 41, O + 15, 7, 4); put(g, 'archer', 0, O + 48, O + 35, 6, 2); put(g, 'archer', 0, O + 44, O + 16, 6, 3); put(g, 'matchlockman', 0, O + 45, O + 24, 5, 3);
+    raise(g, 'town', 0, O + 47, O + 39); for (const [k, x, y] of CHITTOR) raise(g, k, 0, O + x, O + y);
+    put(g, 'jaimal', 0, O + 54, O + 23); put(g, 'patta', 0, O + 64, O + 42);
+    put(g, 'swordsman', 0, O + 63, O + 40, 11, 2); put(g, 'swordsman', 0, O + 52, O + 22, 11, 4); put(g, 'archer', 0, O + 63, O + 46, 6, 2); put(g, 'archer', 0, O + 56, O + 23, 6, 3); put(g, 'matchlockman', 0, O + 58, O + 30, 5, 3);
     for (const u of put(g, 'villager', 0, HALL.x + 1, HALL.y + 1, 6, 3)) u.fled = true; // the masons: nobody aims at them
     for (const [x, y] of TENTS) raise(g, 'camp', 1, O + x, O + y);
     GUNS.forEach((p, k) => gun(g, k));
@@ -66,41 +76,41 @@ export const chittor = {
   lights: (g) => (sun(g, DAY, NIGHT).dark ? g.ents.filter((e) => e.owner === 0 && !e.dead && ((e.type === 'villager' && e.anim === 'build') || e.type === 'town')).concat(g.ents.filter((e) => e.type === 'camp')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'villager' ? 2.6 : 3.4 })) : []),
 
   judge(g) {
-    const T = g.task, S = sun(g, DAY, NIGHT), dt = g.time - (T.now ?? g.time), J = hero(g, 'jaimal', 'Jaimal'), P = hero(g, 'patta', 'Patta'), foes = soldiers(g, 1), masons = mine(g, 0, 'villager'); T.now = g.time; g.players[0].popCap = 60;
-    if (!T.said && g.time > 4) { T.said = 1; say(g, 'Their guns are too far off to reach by day. When a piece of wall falls, stand in the gap. Your masons mend it at night.'); }
+    const T = g.task, S = sun(g, DAY, NIGHT), dt = g.time - (T.now ?? g.time), J = hero(g, 'jaimal', 'Jaimal Rathore'), P = hero(g, 'patta', 'Patta Chundawat'), foes = soldiers(g, 1), masons = mine(g, 0, 'villager'); T.now = g.time; g.players[0].popCap = 60;
+    if (!T.said && g.time > 4) { T.said = 1; say(g, 'By day you cannot reach their guns. When a piece of wall falls, stand in the gap. At night it is mended.'); }
 
     // the trenches grow by day; whoever breaks the head of one by night wins time
     TRENCHES.forEach((def, k) => {
       const t = T.trench[k]; t.ids = t.ids.map((id) => (g.byId.get(id) && !g.byId.get(id).dead ? id : 0)); const has = t.ids.filter(Boolean).length;
       if (t.has !== undefined && has < t.has) { say(g, `You have broken a piece of the ${def.name} trench. They must dig it again.`); t.dig = 0; t.fuse = 0; } t.has = has;
       if (!S.dark && has < def.long) { t.dig += dt; if (t.dig > (DIG[g.difficulty] || 14)) { t.dig = 0; if (dig(g, k)) t.has++; if (t.has === def.long) t.mined = S.n, say(g, `The ${def.name} trench has reached the wall. Tomorrow they can blow it up.`, true); } }
-      if (!S.dark && t.has === def.long && t.mined < S.n && S.t > (k ? 38 : 12) && !t.fuse) { t.fuse = g.time + 10; ping(g, spot(...def.head)); say(g, `Smoke at the head of the ${def.name} trench: a mine! Get your men away from the wall there!`, true); }
-      if (t.fuse && g.time > t.fuse) { t.fuse = 0; t.mined = S.n; blast(g, spot(def.head[0] - (k ? 0 : 1.5), def.head[1] + (k ? 1.5 : 0))); say(g, 'The mine has torn the wall open. Into the gap!', true); }
+      if (!S.dark && t.has === def.long && t.mined < S.n && S.t > (k ? 38 : 12) && !t.fuse) { t.fuse = g.time + 10; ping(g, spot(...def.head)); say(g, `Smoke at the end of the ${def.name} trench: gunpowder! Get your men away from the wall there!`, true); }
+      if (t.fuse && g.time > t.fuse) { t.fuse = 0; t.mined = S.n; blast(g, spot(def.head[0] - (k ? 0 : 1.5), def.head[1] + (k ? 1.5 : 0))); say(g, 'The gunpowder has torn the wall open. Into the gap!', true); }
     });
 
     const guns = batter(g, S.dark);
     if (T.phase !== (S.dark ? 'night' : 'day')) { // sunset and sunrise
       const first = !T.phase; T.phase = S.dark ? 'night' : 'day';
-      if (S.dark) { say(g, S.n ? 'Night falls. The guns are silent. Let the masons work.' : 'Night falls, and the guns are silent. The masons go to the gaps with torches. Guard them, but keep your captains out of the light!'); T.glare = {}; }
+      if (S.dark) { say(g, S.n ? 'Night falls. The guns are silent. Let the masons work.' : 'Night falls. The masons go to the gaps with torches. Guard them, but keep your captains in the dark!'); T.glare = {}; }
       else if (!first) {
-        const n = S.n; if (n < NIGHTS) { put(g, 'swordsman', 0, HALL.x + 4, HALL.y - 1, 3, 3); put(g, 'archer', 0, HALL.x + 5, HALL.y + 3, 1, 2); say(g, `Morning. ${NIGHTS - n} more ${NIGHTS - n > 1 ? 'nights' : 'night'} to hold. Four men of the fort have taken up arms.`); }
+        const n = S.n; if (n < NIGHTS) { put(g, 'swordsman', 0, HALL.x + 5, HALL.y - 1, 4, 3); put(g, 'archer', 0, HALL.x + 6, HALL.y + 3, 1, 2); say(g, `Morning. ${NIGHTS - n} more ${NIGHTS - n > 1 ? 'nights' : 'night'} to hold. Five more men of the fort will fight.`); }
         for (const [u, type, name] of [[J, 'jaimal', 'Jaimal'], [P, 'patta', 'Patta']]) if (!u && !T.back?.[type]) { (T.back ||= {})[type] = 1; const [q] = put(g, type, 0, HALL.x + 4, HALL.y + 4); q.hp = q.maxHp * 0.6; T['hero:' + type].weak = false; say(g, `${name} has had his wounds bound and stands among his men again. A second time he will not rise.`); } // once each
         if (guns.length < GUNS.length) { const k = GUNS.findIndex((p) => !guns.some((u) => far(u, spot(...p)) < 5)); if (k >= 0) { gun(g, k); say(g, 'They have brought up another gun in the night.', true); } }
         go(g, masons, { x: HALL.x + 1, y: HALL.y + 4 });
       }
     }
     // the storming parties come twice a day and go back at sunset
-    if (!S.dark && T.wave < S.n * 2 + (S.t > 46 ? 2 : S.t > 20 ? 1 : 0)) {
+    if (!S.dark && T.wave < S.n * 2 + (S.t > 44 ? 2 : S.t > 17 ? 1 : 0)) {
       T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * 2.7 + (T.wave % 2 ? 0 : 1.5);
       for (const [type, share] of [['swordsman', 0.62], ['matchlockman', 0.24], [S.n > 2 ? 'savar' : 'rajput', 0.14 + 0.03 * S.n]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
-      ping(g, at); say(g, `A storming party gathers at the ${TRENCHES[k].name} trench.`, true);
+      ping(g, at); say(g, `Men are gathering at the ${TRENCHES[k].name} trench. They will attack the wall.`, true);
     }
     const storm = foes.filter((u) => u.storm);
     if (S.dark) for (const u of storm) { const at = spot(...TRENCHES[u.id % 2].mouth); if (far(u, at) < 7) leave(g, u); else if (!near(g, 0, u, 3).length) go(g, [u], at); } else hunt(g, storm);
     // whoever goes out by day meets the horsemen of the camp
     const bold = soldiers(g, 0).filter((u) => fromFort(u) > 8);
     if (!S.dark && bold.length > 3 && g.time > (T.ride || 0)) {
-      T.ride = g.time + 40; const at = [spot(76, 28), spot(48, -8), spot(8, 34), spot(50, 90)].sort((a, b) => far(a, bold[0]) - far(b, bold[0]))[0];
+      T.ride = g.time + 40; const at = [spot(92, 38), spot(60, -2), spot(10, 45), spot(66, 110)].sort((a, b) => far(a, bold[0]) - far(b, bold[0]))[0];
       for (const [type, n] of [['mughalhorse', 7], ['savar', 4], ['mughalbow', 4]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n), 5)) u.storm = 1;
       ping(g, at); say(g, 'Horsemen ride out of the camp! By day the open ground is theirs. Back behind the wall!', true);
     }
@@ -137,7 +147,7 @@ export const chittor = {
 
   truth: '<b>What happened at Chittor:</b> the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again. On the evening of 22 February Jaimal was seeing to the repairs by torchlight when Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning. The women of the fort chose death by fire. In that fight an elephant struck Patta down, and he was brought to Akbar still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers. It was told later that Akbar set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two. Where Prince Pratap was during the siege, we could not find out. Four years later he became Maharana of a Mewar without Chittor.',
   ending(g) {
-    if (g.over === 'victory') return ['Chittor holds', 'Five nights, and every morning the wall stood again. The great camp on the plain has eaten the country bare, and it begins to pack.'];
+    if (g.over === 'victory') return ['Chittor holds', 'Five nights, and every morning the wall stood again. The great camp has no more food, and it begins to pack.'];
     return g.task.end === 'hall' ? ['The fort is lost', 'They are in the heart of the fort, and there is nobody left to drive them out.'] : ['Both captains have fallen', 'Nobody is left to say where the next gap must be closed. The wall falls silent.'];
   },
 };
@@ -160,35 +170,42 @@ function blast(g, at) {
 }
 
 // ================================================================ Kumbhalgarh, October 1577 to April 1578
-const LIGHT = 60, DARK = 46, REFUGE = [0, 16], NEED = 10, GAP = spot(27, 20); // GAP: where the horsemen enter the forest
+const LIGHT = 60, DARK = 46, REFUGE = [8, 29], NEED = 10, GAP = spot(43, 34); // GAP: where the horsemen enter the forest
 // The real ridges, docs/places/kumbhalgarh.md: north to the upper right. The palace stands on the highest ridge in the west; there the forest falls away to Marwar.
-const LOOP = [[10, 14, 40, 54], [15, 21, 35, 57], [22, 31, 31, 58], [32, 37, 31, 56]], POLS = [['gate_y', 31, 25], ['gate_x', 38, 37], ['gate_y', 58, 26]], WALL = ringOf(LOOP, POLS), inLoop = isIn(LOOP); // western gate, Ram Pol, Vijay Pol
-const WATCH = [[20, 27], [19, 11], [11, 21], [4, 9]], EYES = { easy: 7, standard: 9, hard: 10 }; // the pickets, in the order in which they are called to the wall; how many men must be seen on the ramparts
-const CANNONS = [[67, 25], [46, 46]], STORM = [[74, 32], [54, 52]];
+const LOOP = [[21, 26, 60, 78], [27, 35, 54, 82], [36, 48, 49, 83], [49, 56, 49, 81]], POLS = [['gate_y', 49, 41], ['gate_x', 58, 56], ['gate_y', 83, 42]], WALL = ringOf(LOOP, POLS), inLoop = isIn(LOOP); // western gate, Ram Pol, Vijay Pol
+const WATCH = [[34, 43], [33, 23], [23, 36], [14, 20]], EYES = { easy: 7, standard: 9, hard: 10 }; // the pickets, in the order in which they are called to the wall; how many men must be seen on the ramparts
+const CANNONS = [[92, 41], [68, 65]], STORM = [[100, 49], [78, 72]];
+// The houses, docs/places/kumbhalgarh.md: all on the lower ground east of the palace, on terraces above the water, with streets four tiles wide.
+// Free stay the square between the cistern and Vijay Pol (69 to 80, 36 to 47), the ground behind the eastern and the southern wall and the way to the western gate.
+const KUMBHALGARH = [
+  ['house', 63, 23], ['house', 68, 23], ['house', 74, 23], ['house', 57, 29], ['house', 62, 29], ['house', 68, 29], ['house', 73, 29], ['house', 57, 35], ['stable', 62, 35], // north of the cistern
+  ['storehouse', 60, 48], ['house', 69, 49], ['house', 74, 50], ['tower', 79, 50], ['tower', 79, 33],
+];
 
 export const kumbhalgarh = {
   names: NAMES, flags: FLAGS, weather: 'hot', nobuild: true, notrain: true,
-  land: ridges.with({ woods: 'hills', starts: [[45, 25], [72, 32]], keep: () => true, trees: { edge: 0.34, hill: 0.32 }, grow: groves(ridges) }), // forest on all sides
+  land: ridges.with({ woods: 'hills', starts: [[69, 43], [100, 49]], keep: () => true, trees: { edge: 0.34, hill: 0.32 }, grow: groves(ridges), // forest on all sides
+    roads: [...ridges.roads, [[59.5, 55], [60, 50], [59, 42], [66, 38], [66, 24]], [[66, 40], [74, 41], [83, 43.5]], [[55, 48], [59, 46]]], sights: [['well', 64.5, 33.4], ['cart', 65.5, 49.4], ['haystack', 78.4, 29.3], ['haystack', 60.6, 27.4]] }),
   story: 'You were born behind these walls. Now Shahbaz Khan lies before them, and he does not go home when the season turns, as others did. The wall is good. The cistern is not. Every man you keep here drinks from it. Mewar can live without Kumbhalgarh; it cannot live without its Maharana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take with you whom you can.',
   hint: 'Show yourself on the eastern and southern walls. Then slip out through the western gate by night.',
 
   setup(g) {
     begin(g, { water: 100, faith: 0.6, watch: WATCH.map(() => 0), wave: 0, phase: 'day', said: 0 });
-    clear(g, (e) => inLoop(e.x - O, e.y - O) || (ridges.open(e.x - O, e.y - O) < 0 && e.x + e.y - 2 * O > 86)); rampart(g, WALL, POLS);
-    for (const [x, y] of [[38, 47], [36, 57]]) calm(raise(g, 'gate_x', 1, O + x, O + y)); // Hanuman Pol and Aret Pol on the southern road: lost already
-    g.task.tank = raise(g, 'cistern', 0, O + 44, O + 26).id; calm(raise(g, 'town', 0, O + 33, O + 30)); for (const [k, x, y] of [['house', 41, 18], ['house', 45, 17], ['house', 50, 17], ['storehouse', 41, 31], ['house', 47, 31], ['stable', 49, 21], ['tower', 54, 32], ['tower', 54, 19]]) raise(g, k, 0, O + x, O + y);
-    put(g, 'pratap', 0, O + 50, O + 28); put(g, 'swordsman', 0, O + 55, O + 25, 7, 2); put(g, 'archer', 0, O + 55, O + 29, 6, 2); put(g, 'swordsman', 0, O + 46, O + 35, 4, 4); put(g, 'bhil', 0, O + 41, O + 35, 6, 4); put(g, 'rajput', 0, O + 39, O + 26, 6, 2);
+    clear(g, (e) => inLoop(e.x - O, e.y - O) || (ridges.open(e.x - O, e.y - O) < 0 && e.x + e.y - 2 * O > 128)); rampart(g, WALL, POLS);
+    for (const [x, y] of [[58, 69], [55, 82]]) calm(raise(g, 'gate_x', 1, O + x, O + y)); // Hanuman Pol and Aret Pol on the southern road: lost already
+    g.task.tank = raise(g, 'cistern', 0, O + 65, O + 42).id; calm(raise(g, 'town', 0, O + 51, O + 47)); for (const [k, x, y] of KUMBHALGARH) raise(g, k, 0, O + x, O + y);
+    put(g, 'pratap', 0, O + 74, O + 44); put(g, 'swordsman', 0, O + 80, O + 39, 7, 2); put(g, 'archer', 0, O + 80, O + 46, 6, 2); put(g, 'swordsman', 0, O + 68, O + 54, 4, 4); put(g, 'bhil', 0, O + 63, O + 54, 6, 4); put(g, 'rajput', 0, O + 59, O + 41, 6, 2); g.cmdStance(soldiers(g, 0), 1); // the garrison holds its ground: nobody runs out through the gates at the guns by himself
     CANNONS.forEach(([x, y], k) => { const all = [...put(g, 'siegegun', 1, O + x, O + y), ...put(g, 'swordsman', 1, O + x + 2, O + y + 2, many(g, 4), 2), ...put(g, 'matchlockman', 1, O + x + 3, O + y - 1, 2, 1)]; station(all); all[0].dir = k ? 6 : 4; });
     WATCH.forEach(([x, y], k) => { for (const u of station([...put(g, 'mughalhorse', 1, O + x, O + y, many(g, 5), 3), ...put(g, 'matchlockman', 1, O + x + 1, O + y + 1, many(g, 4), 2)])) u.eye = k; });
-    raise(g, 'camp', 1, O + 75, O + 25); raise(g, 'camp', 1, O + 61, O + 50); know(g, ridges.open); mapped(g);
+    raise(g, 'camp', 1, O + 102, O + 40); raise(g, 'camp', 1, O + 86, O + 71); know(g, ridges.open); mapped(g);
   },
   night: (g) => dusk(g, LIGHT, DARK),
   lights: (g) => (sun(g, LIGHT, DARK).dark ? [...g.ents.filter((e) => (e.lit || e.type === 'camp') && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 3.6 }))] : []),
 
   judge(g) {
-    const T = g.task, S = sun(g, LIGHT, DARK), dt = g.time - (T.now ?? g.time), P = hero(g, 'pratap', 'Pratap'), us = soldiers(g, 0), foes = soldiers(g, 1); T.now = g.time; g.players[0].popCap = 60;
+    const T = g.task, S = sun(g, LIGHT, DARK), dt = g.time - (T.now ?? g.time), P = hero(g, 'pratap', 'Maharana Pratap'), us = soldiers(g, 0), foes = soldiers(g, 1); T.now = g.time; g.players[0].popCap = 60;
     const within = (u) => inLoop(u.x - O, u.y - O), home = us.filter(within), away = us.filter((u) => !within(u)), known = !!T.known;
-    if (!T.said && g.time > 4) { T.said = 1; say(g, 'Keep men on the eastern and southern walls. As long as Shahbaz Khan believes that you will fight here, he calls his watchers out of the forest.'); }
+    if (!T.said && g.time > 4) { T.said = 1; say(g, 'Show men on the east and south walls. If Shahbaz Khan thinks you will fight, his guards leave the forest.'); }
 
     // the cistern
     T.water = Math.max(0, T.water - home.length * dt * 0.0076);
@@ -198,10 +215,10 @@ export const kumbhalgarh = {
     else if (S.dark) for (const u of home) if (g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.008 * dt); // rest and water
 
     // what the enemy believes
-    const men = home.filter((u) => u.x > O + 51 || u.y > O + 30).length, want = EYES[g.difficulty] || 9, fires = T.fires && g.time < T.fires; T.men = men;
+    const men = home.filter((u) => u.x > O + 75 || u.y > O + 48).length, want = EYES[g.difficulty] || 9, fires = T.fires && g.time < T.fires; T.men = men;
     if (T.fires && !fires && !T.out) { T.out = 1; for (const e of g.ents) if (e.lit) e.lit = false; say(g, 'The fires on the wall have burnt down.'); }
     if (!known) {
-      const seen = away.filter((u) => u.x < O + 30 && (!S.dark || foes.some((f) => far(f, u) < 6))).length; // only those on the western side: the others are fighting
+      const seen = away.filter((u) => u.x < O + 48 && (!S.dark || foes.some((f) => far(f, u) < 6))).length; // only those on the western side: the others are fighting
       T.faith += dt * ((men >= want || fires ? 1 / 70 : -(want - men) / want / 75) - (S.dark ? Math.min(0.05, seen * 0.012) : Math.min(0.03, seen * 0.006)));
       T.faith = Math.min(1, T.faith);
       if (T.faith < 0.3 && !T.doubt) { T.doubt = 1; say(g, 'They see few men on the wall, and they begin to wonder. Show yourselves!', true); } else if (T.faith > 0.5) T.doubt = 0;
@@ -210,10 +227,10 @@ export const kumbhalgarh = {
     // sunset and sunrise
     if (T.phase !== (S.dark ? 'night' : 'day')) {
       T.phase = S.dark ? 'night' : 'day'; const left = T.watch.filter((w) => !w).length;
-      if (!S.dark && S.n && T.water > 0 && home.length) { put(g, 'bhil', 0, O + 35, O + 26, 4, 2); say(g, 'Four Bhils have climbed up to you in the night. They want to stay at your side.'); }
-      if (S.dark) say(g, left === 4 ? 'Night. All the paths are still watched. It is better to wait.' : left === 3 ? 'Night. One of the four pickets has gone. It is still dangerous out there.' : left === 2 ? 'Night. One picket is left on each path. With luck and good men you could break through.' : left ? 'Night. The lower path through the forest is open now.' : 'Night. Nobody watches the forest any more.');
-      else if (!known && left && T.faith > 0.45) { const n = T.watch.indexOf(0); T.watch[n] = 1; say(g, `Morning. Shahbaz Khan calls a picket out of the forest, to storm the wall with him. ${left - 1 ? `${left - 1} still ${left > 2 ? 'watch' : 'watches'}.` : 'The forest is free.'}`); ping(g, spot(...WATCH[n])); }
-      else if (!known && left) say(g, 'Morning. He does not trust the quiet: his pickets stay in the forest.', true);
+      if (!S.dark && S.n && T.water > 0 && home.length) { put(g, 'bhil', 0, O + 54, O + 41, 4, 2); say(g, 'Four Bhils have climbed up to you in the night. They want to stay at your side.'); }
+      if (S.dark) say(g, left === 4 ? 'Night. All the paths are still watched. It is better to wait.' : left === 3 ? 'Night. One of the four guard posts has gone. It is still dangerous out there.' : left === 2 ? 'Night. One guard post is left on each path. With luck and good men you could break through.' : left ? 'Night. The lower path through the forest is open now.' : 'Night. Nobody watches the forest any more.');
+      else if (!known && left && T.faith > 0.45) { const n = T.watch.indexOf(0); T.watch[n] = 1; say(g, `Morning. Shahbaz Khan calls guards out of the forest to attack the wall. ${left - 1 ? `${left - 1} still ${left > 2 ? 'watch' : 'watches'}.` : 'The forest is free.'}`); ping(g, spot(...WATCH[n])); }
+      else if (!known && left) say(g, 'Morning. He thinks that you may leave: his guards stay in the forest.', true);
     }
     for (const u of foes) if (u.eye !== undefined && T.watch[u.eye]) { u.post = null; const to = spot(...CANNONS[u.eye % 2]); if (far(u, to) < 26) leave(g, u); else { u.fled = true; go(g, [u], GAP); if (far(u, GAP) < 8) leave(g, u); } }
     for (const u of mine(g, 1)) if (u.fled && u.eye !== undefined && (far(u, GAP) < 9 || (u.gone = (u.gone || 0) + dt) > 14)) leave(g, u); // they have gone round the hill
@@ -222,7 +239,7 @@ export const kumbhalgarh = {
     batter(g, S.dark); const late = g.time > 6 * (LIGHT + DARK);
     if ((!S.dark && T.wave < S.n + (S.t > 18 ? 1 : 0)) || (late && g.time > (T.next || 0)) || (known && !T.rush)) {
       T.wave = Math.max(T.wave + 1, S.n); T.next = g.time + 45; if (known) T.rush = 1;
-      const at = spot(...STORM[T.wave % 2]), n = 5 + Math.min(7, S.n) * 2.3 + (late || known ? 8 : 0);
+      const at = spot(...STORM[T.wave % 2]), n = 5 + Math.min(7, S.n) * (g.difficulty === 'hard' ? 1.5 : 2.1) + (late || known ? 8 : 0);
       for (const [type, share] of [['swordsman', 0.6], ['matchlockman', 0.2], ['savar', 0.2]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, late ? 'Shahbaz Khan sends everything he has against the wall.' : 'A storming party comes up the slope.', true);
     }
@@ -242,7 +259,7 @@ export const kumbhalgarh = {
   acts(g) { const T = g.task, S = sun(g, LIGHT, DARK); return S.dark && !T.fires && !T.known ? [{ key: 'fires', label: 'Light fires on the wall' }] : []; },
   act(g, key) {
     const T = g.task; if (key !== 'fires' || T.fires) return;
-    T.fires = g.time + 75; for (const [x, y] of [[56, 20], [56, 30], [51, 35], [43, 35]]) { const b = raise(g, 'beacon', 0, O + x, O + y); if (b) { b.fled = true; b.lit = true; } }
+    T.fires = g.time + 75; for (const [x, y] of [[80, 31], [81, 47], [73, 54], [64, 54]]) { const b = raise(g, 'beacon', 0, O + x, O + y); if (b) { b.fled = true; b.lit = true; } }
     say(g, 'Fires burn along the wall, as if the whole garrison were awake. For a short while nobody will miss you there.');
   },
 
@@ -251,8 +268,8 @@ export const kumbhalgarh = {
     return [
       { text: S.dark ? `Night: leave by the western gate. Morning in ${clock(S.left)}` : `Day: be seen on the walls. Night in ${clock(S.left)}`, bar: T.faith, bad: T.faith < 0.3 }, // the bar: what the enemy believes
       { text: `Water in the cistern: ${Math.ceil(T.water)}%`, bar: T.water / 100, bad: T.water < 30 },
-      T.known ? 'They know that you are leaving' : `${T.faith < 0.3 ? 'They doubt that you will stay' : 'They believe that you will stay'}: ${T.men || 0} men on the wall, ${EYES[g.difficulty] || 9} needed`,
-      `Pickets in the forest: ${left} of 4`,
+      T.known ? 'They know that you are leaving' : `${T.faith < 0.3 ? 'They think you will leave' : 'They think you will stay'}: ${T.men || 0} men on the wall, ${EYES[g.difficulty] || 9} needed`,
+      `Guard posts in the forest: ${left} of 4`,
       T.gone ? `Maharana Pratap is safe. Others: ${others} of ${NEED}` : `Bring Maharana Pratap${health(P)} and ${NEED} men to the western hills. Safe: ${others}`,
     ];
   },
@@ -260,7 +277,7 @@ export const kumbhalgarh = {
   truth: '<b>What happened at Kumbhalgarh:</b> Shahbaz Khan laid siege to it in October 1577. The fort fell on 3 April 1578, after about six months. A shortage of water is given as one reason; Akbar’s chronicle tells of a large gun that burst inside the fort. Shahbaz Khan found the fort, but not Maharana Pratap: he had already got away. A Mughal book written much later says that he went dressed as a holy man, but nobody knows for certain. The fires on the wall are our invention. Gogunda and Udaipur were taken too, and Shahbaz Khan came back to Mewar more than once in the following years. The Maharana was driven from refuge to refuge. Later Mewar told that he lived on bread made of grass seed; that is legend. It is better attested that his minister Bhamashah, a Jain, gave him money at the worst time. Some years later, most say in 1583, Kumbhalgarh was the Maharana’s again.',
   ending(g) {
     if (g.over === 'victory') return ['The nest is empty', 'When they break the gate, there is a dry cistern, a cold hearth, and nobody they came for.'];
-    return { fallen: ['Maharana Pratap is struck down', 'His men carry him back behind the wall. Now there is no way out of the fort.'], alone: ['Maharana Pratap is alone', 'He has reached the hills, but too few came with him to begin again.'], few: ['Too few are left', 'The garrison is spent, and nobody is left to go with Maharana Pratap into the hills.'] }[g.task.end || 'fallen'];
+    return { fallen: ['Maharana Pratap is struck down', 'His men carry him back behind the wall. Now there is no way out of the fort.'], alone: ['Maharana Pratap is alone', 'He has reached the hills, but too few came with him to begin again.'], few: ['Too few are left', 'Too few men are left to go with the Maharana into the hills.'] }[g.task.end || 'fallen'];
   },
 };
 
@@ -292,8 +309,8 @@ export const lasthunt = {
   },
 
   judge(g) {
-    const T = g.task, P = hero(g, 'pratap', 'Pratap'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time), camp = g.byId.get(T.camp), folk = mine(g, 0, 'villager'), at = spot(...GLADES[T.at].at); T.now = g.time;
-    if (!T.said && g.time > 4) { T.said = 1; say(g, 'Your people gather food at the camp. Tap the camp to raise Bhil archers and riders. When its smoke is seen, a column comes: be gone by then.'); }
+    const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time), camp = g.byId.get(T.camp), folk = mine(g, 0, 'villager'), at = spot(...GLADES[T.at].at); T.now = g.time;
+    if (!T.said && g.time > 4) { T.said = 1; say(g, 'Gather food. Tap the camp to train Bhil archers and riders. When the enemy sees its smoke, move away.'); }
     for (const u of folk) { // families: nobody harms them, and they know their work
       u.fled = true;
       if (camp && !u.order) { const n = g.findNode(at.x, at.y, 'food', 9, u); if (n) g.cmdGather([u], n); }
@@ -313,7 +330,7 @@ export const lasthunt = {
       const live = T.cols.map((c, k) => ({ c, k, men: foes.filter((u) => u.col === k) }));
       if (T.smoke >= 1 && camp && g.time > (T.call || 0)) { // as long as it smokes, one after another comes
         T.call = g.time + 30; const c = live.filter((q) => q.men.length && !q.c.seek).sort((a, b) => far(a.men[0], at) - far(b.men[0], at))[0];
-        if (c) { T.after = c.k + 1; c.c.to = T.at; c.c.wait = 0; c.c.seek = 1; say(g, 'They have seen your smoke! A column is on its way to the camp, and as long as they see it, they will not grow tired.', true); ping(g, c.men[0]); }
+        if (c) { T.after = c.k + 1; c.c.to = T.at; c.c.wait = 0; c.c.seek = 1; say(g, 'They have seen your smoke! Soldiers are coming to the camp. Move, or they will never give up.', true); ping(g, c.men[0]); }
       }
       for (const { c, k, men } of live) {
         if (!men.length) {
@@ -336,7 +353,7 @@ export const lasthunt = {
       if (T.patience <= 0) {
         T.home = g.time; T.patience = 0; T.after = 0; for (const u of foes) if (u.col !== undefined) u.fled = true; else if (u.hold !== undefined && u.id % 2) { u.post = null; u.fled = true; u.col = 9; T.posts[u.hold].n--; u.hold = undefined; }
         const to = spot(...GLADES[T.at].at); put(g, 'bhamashah', 0, to.x + 2, to.y + 2); put(g, 'mewarhorse', 0, to.x + 3, to.y + 3, 6, 3); put(g, 'swordsman', 0, to.x, to.y + 4, 6, 3); cheer(g, 1);
-        say(g, 'Jagannath goes home without you, and half of each garrison goes with him! Bhamashah brings twelve men. Now take back Udaipur and Gogunda.'); HOLDS.forEach((h) => ping(g, spot(...h.at)));
+        say(g, 'Jagannath goes home! Bhamashah brings you twelve men. Now take back Udaipur and Gogunda.'); HOLDS.forEach((h) => ping(g, spot(...h.at)));
       }
     }
     if (T.home) for (const u of mine(g, 1)) if (u.col !== undefined) { if (far(u, OUT) < 14 || g.time > T.home + 25) leave(g, u); else go(g, [u], OUT); }
@@ -358,7 +375,7 @@ export const lasthunt = {
       if (men.length > Math.max(1, p.n * 0.25)) return;
       p.taken = g.time; for (const u of men) { u.post = null; u.fled = true; u.away = g.time + 12; }
       for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, h) < 12) g.kill(b);
-      if (!T.home) T.patience -= 0.1; cheer(g, 0.5); say(g, `${HOLDS[k].name} is yours again.${men.length ? ' The last of the garrison lay down their arms and go home.' : ''}`);
+      if (!T.home) T.patience -= 0.1; cheer(g, 0.5); say(g, `${HOLDS[k].name} is yours again.${men.length ? ' Its last soldiers put down their weapons and go home.' : ''}`);
     });
     for (const u of mine(g, 1)) if (u.away) { if (g.time > u.away) leave(g, u); else if (!u.order) g.cmdMove([u], O + MIDST[0], O + MIDST[1], false); }
 
@@ -374,7 +391,7 @@ export const lasthunt = {
     strike(g, camp); T.camp = 0; T.at = n; T.move = g.time; T.smoke = 0; T.call = 0; T.moves++; T.fire = 0; const to = spot(...GLADES[n].at);
     for (const c of put(g, 'supplycart', 0, camp.x, camp.y + 1, 2, 2)) c.fled = true;
     for (const u of [...mine(g, 0, 'supplycart'), ...mine(g, 0, 'villager')]) g.cmdMove([u], to.x + (u.id % 3) - 1, to.y + (u.id % 2), false);
-    say(g, `The tents are struck. The families go to ${GLADES[n].name}. Ride with them.`); ping(g, to);
+    say(g, `The tents are packed. The families go to ${GLADES[n].name}. Ride with them.`); ping(g, to);
   },
 
   tasks(g) {
@@ -393,7 +410,7 @@ export const lasthunt = {
   truth: '<b>What happened from 1584 to 1586:</b> Akbar sent Jagannath Kachhwaha of Amber against Mewar; most books say in 1584, some in 1585. He did not catch Maharana Pratap. Akbar’s chronicle has only a few lines on it: the army marched on the Maharana’s home, he came out by another valley, and there was no victory. Later writers of Mewar even speak of a victory of their own. From 1585 Akbar lived in Lahore and looked to the north-west, and no other great army came in the Maharana’s lifetime. He took back Udaipur, Gogunda, Mohi, Mandal and many smaller posts; one count is thirty-six, another eighty-six. He ruled from Chavand in the southern hills, and painters worked there, one of them called Nasiruddin. Chittor and Mandalgarh he never regained. He died on 19 January 1597, as is reported after an injury while hunting. His son Amar Singh fought on until 1615 and then made peace, on terms that spared the Maharanas from standing at court. So in the end Mewar did yield, but not in the Maharana’s time.',
   ending(g) {
     if (g.over === 'victory') return ['Mewar is yours', `He searched the whole forest and found ashes. ${g.task.moves ? `You moved your capital ${g.task.moves === 1 ? 'once' : `${g.task.moves} times`}. ` : ''}Now it can stay where it is.`];
-    return g.task.end === 'camp' ? ['No fire is left', 'The families have lost too many camps. They scatter into the villages, and without them you cannot stay in the forest.'] : ['Maharana Pratap is struck down', 'His men bring him away under the trees. The long hunt is over.'];
+    return g.task.end === 'camp' ? ['No fire is left', 'The families have lost too many camps and leave the forest. Without them you cannot stay there.'] : ['Maharana Pratap is struck down', 'His men bring him away under the trees. The long hunt is over.'];
   },
 };
 // the camp is set up in the clearing where the people are now

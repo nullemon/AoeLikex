@@ -370,16 +370,22 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES
 python3 tools/blender/grow.py render-out/moss/wild range_a2_fall
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x2:0 python3 tools/blender/pavilion.py render-out/start3b far:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=0-23@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
-W=1600 H=620 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings talwar
+bash tools/film/battle.sh render-out/clip2
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:24-47/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MOVE=8:168-191/192 BOX=.13,.52,.28,.58 python3 tools/blender/pavilion.py render-out/start3b river:land,city,road
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=400-479/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
+mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft porus:0:test
+W=1600 H=620 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings talwar
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:0
 mkdir -p render-out/chandbibi && python3 tools/blender/footheroes.py render-out/chandbibi chandbibi:6
-AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=400-479/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
-AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=880-959/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 python3 tools/blender/grow.py render-out/moss/wild stable_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild elephantpen_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild market_a4_fall
+W=1280 H=720 SAMPLES=40 THREADS=2 python3 tools/blender/storypage.py render-out/storythings page
+mkdir -p render-out/longbowman/draft && python3 tools/blender/soldiers.py render-out/longbowman/draft longbowman:1:test && python3 tools/blender/soldiers.py render-out/longbowman/draft longbowman:7:test && python3 tools/blender/soldiers.py render-out/longbowman/draft look:longbowman
+bash tools/film/battle.sh render-out/clip5
+mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft mansingh:0:test
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 GLIDE=880-959/960@24 python3 tools/blender/pavilion.py render-out/start3b glide:land,city,road
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=96-119@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=192-215@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 FRAMES=288-311@24 W=1280 H=720 SAMPLES=24 python3 tools/blender/credits.py render-out/start2 walk
