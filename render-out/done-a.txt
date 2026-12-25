@@ -297,3 +297,4 @@ mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 hous
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 house
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 gate_y_a2
 mkdir -p render-out/rise4 && python3 tools/blender/rise.py render-out/rise4 storehouse_a4
+CAST=$(mktemp -d) W=640 SAMPLES=8 python3 tools/blender/opening_film.py draw render-out/introfilm28 elephant 56-63
