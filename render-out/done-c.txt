@@ -537,3 +537,4 @@ AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes achyuta:7
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:144-155/192 python3 tools/blender/credits.py render-out/start2 steps
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_1
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_truth_1
