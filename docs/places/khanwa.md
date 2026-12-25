@@ -77,3 +77,9 @@ Walls: none. Khanwa was an open village.
 
 ## What may be fought over, and what not
 Fought over: the wagon line, the guns, the ditch, the two camps. Never a target: the village and its people, the **Dari mosque** in it (its floor was 2 to 3 feet below the ground in 1882; 77, 28, place guessed), the mosque on pillars and the tomb on the eastern hill (78, 25), the tomb on the western hill (77, 34). It is not known how old the last three are; if in doubt leave them out. The pillar of the dead on the hill is told in words and never shown.
+
+## In the game
+The battle is `khanwa` in `js/missions/sanga.js`. The one idea: the line of carts cannot be charged from the front. Guns and matchlocks are almost three times as strong there; when a wing has broken they shoot worse, and with somebody behind them they are nearly helpless. So one wing has to be broken first. Maharana Sanga is hit at the latest after 72 seconds; Ajja of the Jhalas takes his place, and the army holds together for five more minutes. Silhadi's ten riders stand on the right, and no order moves them.
+- The line has twelve carts from 47, 26 to 70, 49, without gaps, and four guns behind them. The cart is made by `tools/blender/sanga.py`; its form is our guess.
+- Left out: the ditch, the ropes on tripods, the gaps for riders, the advance of the carts near the end, Maharana Sanga's small palace, mosques and tombs. The armies are small; the real ones were many thousands.
+- Ours: the five minutes, and that gunners are helpless from behind.

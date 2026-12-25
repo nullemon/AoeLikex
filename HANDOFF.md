@@ -79,7 +79,7 @@ Notes for finishing these:
 The owner wants an intro, a start screen and credits "in Blender to max quality", in the class of the great strategy games, but Indian and our own. Only here pictures are full-resolution renders; inside a match everything stays pixel sprites. This replaces the earlier wish to leave the start screen as it is; the set-up panel keeps its layout and buttons stay plain. Work goes scene by scene: drafts first, finals after they are approved. The credits name the maker as "Juke" (the owner's choice) and no other person.
 
 ## Campaigns (owner, 24 December)
-- **You always fight as Indians.** Against a force from outside, you are the Indian side. When both sides are Indian, you are the legend whose campaign it is.
+- **You always fight as Indians.** Against a force from outside, you are the Indian side. When both sides are Indian, you are the legend whose campaign it is. Owner, 25 December 2026: in time every Indian kingdom gets its own campaign, **the Mughals included**; the sides of battles we already have change for that (`docs/campaigns.md`, 4a).
 - **One campaign per legend, from his or her first battle to the last**, chapter after chapter: Maharana Pratap, Shivaji and all the others, from ancient India to the 18th century.
 - **You fight to win.** You can win a battle that was lost in history. Afterwards the game always tells what really happened: who won, who fell, what followed, and what is doubtful.
 - Every royal house and every enemy has its own flag. Where no flag is known for certain, ours is a design made from the coins, seals or emblems of that house, and the notes say so.

@@ -35,6 +35,7 @@ export const PLAY = {
       if (!T.go && (T.up < 16 || (T.up < 30 && T.snap < 0) && !T.loud)) return; T.go = 1; if (T.waver) return;
       const way = [S([50, 56]), S([60, 48.5]), L.INSIDE]; for (const u of up) { u.step ??= 0; const p = way[u.step], t = nearest(u, foes); if (t && far(t, u) < (T.loud ? 6 : u.step === 2 ? 5 : 0)) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], t); continue; } if (far(u, p) < 3 && u.step < 2) { u.step++; } if (free(u) || Math.hypot(u.order.x - way[u.step].x, u.order.y - way[u.step].y) > 3) g.cmdMove([u], way[u.step].x - 1 + u.id % 3, way[u.step].y + u.id % 3, false); } return;
     }
+    if (T.stand && g.time < T.stand + 55 && (T.up < 31 && me.some((u) => u.band === 1 && !u.up) || g.time < T.stand + 45) && !T.waver) { for (const u of me) if ((u.up || u.band !== 1) && far(u, L.INSIDE) > 5) g.cmdMove([u], L.INSIDE.x - 2 + u.id % 5, L.INSIDE.y + u.id % 4, false); return; } // the pause before the hall
     if (T.waver && B) { const t = nearest(B, up); if (t) g.cmdMove([B], t.x, t.y, false); }
     for (const u of me) { if (u === B && T.waver) continue; if (!u.up && u.band === 1) continue; if ((u === A || u === B) && u.hp < u.maxHp * 0.4) { if (far(u, L.INSIDE) > 3) g.cmdMove([u], L.INSIDE.x, L.INSIDE.y, false); continue; } if (free(u) || (u.order.t === 'move' && far(u, L.INSIDE) < 10)) { const t = nearest(u, foes); if (t) g.cmdAttack([u], t); } }
   },
@@ -116,6 +117,7 @@ export const PLAY = {
   purandar(g, mode, me) {
     const T = g.task, P = one(g, 'shivaji'), M = HILL.marks, foes = men(g, 1), C = S(M.Camp), B = S(M.Bend3); if (mode === 'idle' || !P) return;
     if (mode === 'down') { for (const u of me) if (free(u)) g.cmdMove([u], C.x, C.y, true); return; }
+    if (mode === 'stones') file.purandar.HEAPS?.forEach((h, k) => { if (T.heaps[k] && !me.some((u) => far(u, h.at) < 3)) { const u = nearest(h.at, me.filter((v) => v.type === 'mavala')); if (u && g.time < 45) g.cmdMove([u], h.at.x, h.at.y + 1, false); } }); // whoever was led away goes back
     if (mode === 'stones') [1, 2, 3].forEach((k) => { const n = foes.filter((u) => u.wave && far(u, S(M['Bend' + k])) < 5).length; if (T.heaps[k - 1] && n >= 6 && T.wave >= k) file.purandar.act(g, 'heap' + (k - 1)); });
     const last = T.wave === 3 && T.beaten, tent = nearest(P, g.ents.filter((e) => e.type === 'camp' && !e.dead)), guards = foes.filter((u) => u.watch);
     for (const u of me) {
