@@ -442,7 +442,7 @@ def throne(i=0):
     """The seat of the kings of Ajmer, made for a grown man: a broad low throne of gilded wood with a high back and cushions; the boy sits on its edge and his feet do not reach the ground."""
     pose = P(foot=1, x=-.02, dz=.02, gL=(.30, .08, .16), gR=(.30, -.08, .16), tL=6, tR=6, sp=2, head=0, armR=1, oR=(.20, -.20, .60), vR=(-.6, -.9, -.4), armL=1, oL=(.20, .20, .60), vL=(-.6, .9, -.4))
     def seat(J):
-        young(J); J['root'].scale = (.80,) * 3; J['root'].location.z += .46; J['root'].location.x += .24; bpy.context.view_layer.update(); D = horse.DYE; g, r, w = mat('#dba23a', .35, .7), mat('#a5241a', .9), mat('#7a3f1c', .6)
+        young(J); J['root'].scale = (.80,) * 3; J['root'].location.z += .405; J['root'].location.x -= .01; bpy.context.view_layer.update(); D = horse.DYE; g, r, w = mat('#dba23a', .35, .7), mat('#a5241a', .9), mat('#7a3f1c', .6)
         box(.98, .98, .10, (-.20, 0, .50), g); box(.90, .90, .24, (-.20, 0, .36), w); box(1.06, 1.06, .07, (-.20, 0, .23), g)
         for x in (-.62, .22): box(.13, .13, .24, (x, -.42, .10), g)
         for k in range(5): box(.05, .02, .17, (-.54 + .17 * k, -.46, .36), g)
@@ -469,11 +469,18 @@ def counsel(i=0, gear='minister', bow=16):
     return man('villager', pose, SAFFRON, gear)
 
 
-def upright(i=0, gear='lady', phase=0, hold=False):
+def upright(i=0, gear='lady', phase=0, hold=False, hand=None):
     """A woman of Nagarjuna's house walks out of the gate: slowly, her head up, nobody holds her."""
     a = 2 * math.pi * ((i + phase) % 8) / 8; st = .11 * math.sin(a)
     pose = P(foot=1, sp=-1, head=-3, gL=(st, .06, max(0, .035 * math.cos(a))), gR=(-st, -.06, max(0, -.035 * math.cos(a))), tL=8, tR=10, armR=1, oR=(.19, -.08, .74) if hold else (.10 + .05 * math.sin(a), -.17, .58), vR=(-.6, -.9, -.4), aL=(6 + 10 * math.sin(a), 10, -12), eL=22)
+    if hand: pose = dict(pose, armR=1, oR=(-.33, -.17, .60) if hand == 'back' else (.36, -.13, .60), vR=(-.4, -.9, -.6), head=6 if hand == 'ahead' else -3)      # the younger one reaches back, the older one takes her hand
     return man('villagerw', pose, gear=gear)
+
+
+def follower(i=0):
+    """An old servant of the house walks behind them with bare hands."""
+    a = 2 * math.pi * ((i + 5) % 8) / 8; st = .11 * math.sin(a)
+    return man('villager', P(foot=1, sp=8, head=4, gL=(st, .07, max(0, .035 * math.cos(a))), gR=(-st, -.07, max(0, -.035 * math.cos(a))), tL=8, tR=12, aR=(6, 10, -12), eR=26, aL=(6, 10, -12), eL=26), '#b0562c', 'elder')
 
 
 def aside(i=0, gear='chauhan', kind='spearman'):
@@ -552,3 +559,170 @@ def cameleer(i=0):
     """He sits on his heels beside the resting camel and holds its rope."""
     pose = P(foot=1, x=-.10, dz=.36, gL=(.10, .09, 0), gR=(-.08, -.09, 0), tL=14, tR=20, fR=34, sp=22, head=-8, armR=1, armL=1, oR=(.30, -.10, .38), vR=(-.4, -.9, -.2), oL=(.26, .10, .30), vL=(-.4, .9, -.2))
     return man('villager', pose, SAFFRON, 'mason')
+
+
+# ------------------------------------------------------------------ Mahoba, about 1182
+GEAR['singer'] = dict(GEAR['mahout'], skin='#8f5630', hip=edged('#c8501e', (.012, GLD), (.010, RED)), dhoti=edged('#efe4c8', (.012, RED), (.020, SAF)), pleat=('#efe4c8', RED), beard='short', tache='up', grey=False, hat='pagri', cloth='#c8501e', shawl=True, beads=True, torque=False)
+GEAR['paramardi'] = dict(GEAR['minister'], skin='#a86538', hip=edged(weave('dot', 10, .040, '#1f5a52', GLD), (.014, GLD)), dhoti=edged('#f3ead2', (.012, GLD), (.024, '#1f5a52'), (.008, GLD)), cloth='#1f6a5a', grey=False, crown=True, beard='full')
+GEAR['farmhand'] = dict(GEAR['mahout'], hip=edged('#a88a5c', (.012, RED)), dhoti=edged('#e6d6ae', (.012, RED)), pleat=('#e6d6ae', RED), beard=None, tache='droop', hat='wrap', trim='#e9dcbc', shawl=False, beads=False, torque=False)
+
+
+def seated(i=0, gear='farmhand', kind='villager', sp=8, head=-6, hy=0, hands=None, team=SAFFRON, also=None, size=1.):
+    """Somebody who sits on the ground with crossed legs."""
+    l, r_ = hands or ((.23, .13, .27), (.24, -.12, .27)); pose = P(foot=1, x=-.06, dz=.43, gL=(.30, .02, .05), gR=(.25, -.03, .04), tL=70, tR=-70, sp=sp, head=head, hy=hy, armR=1, armL=1, oR=r_, vR=(-.6, -.9, -.1), oL=l, vL=(-.6, .9, -.1))
+    def more(J):
+        if size != 1: young(J); J['root'].scale = (size,) * 3; bpy.context.view_layer.update()
+        if also: also(J)
+    return man(kind, pose, team, gear, also=more)
+
+
+def singer(i=0):
+    """The singer of the ballad with a barrel drum across his knees; one hand strikes, then the other, his head goes with it."""
+    a = 2 * math.pi * (i % 6) / 6; u, v = max(0, math.sin(a)) * .12, max(0, -math.sin(a)) * .10
+    def drum(J):
+        D = horse.DYE; j = joint(); K, W = horse.Kit(), horse.Kit(); w, sk, dk = np.array(lin('#9a4a22')), np.array(lin('#ead8b0')), np.array(lin('#2a1a12')); c = Vector((.30, 0, .245)); ax = Vector((.62, -.78, .0)).normalized(); f = lambda t: c + ax * t
+        K.lathe(f(-.27), ax, [(0, .001, dk), (.0, .05, dk), (.001, .055, sk), (.0, .108, sk), (.02, .118, RED_), (.04, .118, RED_), (.05, .122, w), (.18, .155, w), (.27, .165, D['gold']), (.29, .165, D['gold']), (.38, .153, w), (.49, .125, w), (.50, .122, RED_), (.52, .122, RED_), (.54, .112, sk), (.54, .055, sk), (.541, .05, dk), (.541, .001, dk)], 28)
+        for k in range(12): t = 2 * math.pi * k / 12; n = ax.cross(Vector((0, 0, 1))).normalized(); m = n.cross(ax); p = lambda q, r, o=0: f(q) + (n * math.cos(t + o) + m * math.sin(t + o)) * r; W.tube([p(-.235, .124), p(-.02, .168, .12), p(.25, .124, .26)], .006, D['cream'], 5)
+        K.make(horse.CLOTH, j); W.make(horse.TIMBER, j)
+    return seated(i, 'singer', sp=6 + 2 * math.sin(a), head=-14 + 4 * math.sin(a * 2), hands=((.20, .27, .29 + u), (.44, -.21, .30 + v)), also=drum)
+
+
+RED_ = np.array(lin('#8a2418'))
+
+
+def beast(i=0, what='dog', move='sit', scale=.62, n=8, wear=.3, frame=None):
+    """One of the animals of the game (beasts.py) in a pose or a step of its own."""
+    import beasts, moves_beasts
+    before = set(bpy.data.objects); b = beasts.Beast(what)
+    pose = {'sit': lambda: moves_beasts.dog_moves()[0]['sit'][(0, 1, 0, 3)[i % 4]], 'stand': lambda: moves_beasts.COW_STAND[(0, 7, 0, 3)[i % 4]], 'look': lambda: moves_beasts.STAND[0]}[move](); b.pose(pose, 0, scale); bpy.context.view_layer.update(); new = everything(before); f = bake(new, SAFFRON, .42, wear, what)
+    for o in new: bpy.data.objects.remove(o)
+    return f
+
+
+def carrying(i=0, gear=None, c=CLAY):
+    """A woman who walks home with a full pot on her head, one hand at its rim."""
+    import moves_villager as mv
+    a = 2 * math.pi * (i % 8) / 8; st = .13 * math.sin(a); pose = P(foot=1, sp=0, head=0, gL=(st, .06, max(0, .04 * math.cos(a))), gR=(-st, -.06, max(0, -.04 * math.cos(a))), tL=8, tR=10, armR=1, oR=(.10, -.19, 1.37), vR=(.3, -1, -.2), aL=(8 + 14 * math.sin(a), 10, -12), eL=18)
+    def also(J): bpy.context.view_layer.update(); at = Vector(mv.crown(J)); pot(at + Vector((0, 0, .155)), .15, c)
+    return man('villagerw', pose, gear=gear, also=also)
+
+
+def gazing(i=0, gear='paramardi'):
+    """King Paramardi at the parapet of his roof; one hand lies on the stone, he looks into the distance."""
+    pose = P(foot=1, sp=5, gL=(.07, .07, 0), gR=(-.09, -.08, 0), tL=10, tR=24, head=(-4, -5, -4, -3)[i % 4], armL=1, oL=(.34, .13, .70), vL=(-.5, .9, -.3), aR=(4, 12, -12), eR=24)
+    return man('villager', pose, SAFFRON, gear)
+
+
+# ------------------------------------------------------------------ Tarain, 1191 and 1192
+GEAR['muizz'] = dict(GEAR['ghuridlancer'], cols=('#8e979c', '#d8b25a'), long='#3a2230', metal='#c9a24a', trim='#d8ae48', beard='full')
+GEAR['govind'] = dict(GEAR['elephant'], cloth='#f0e2c0', crown=True, beard='full', cloak=True)
+GEAR['khalji'] = dict(GEAR['ghuridarcher'], beard=None, tache='none', braids=True, quiver=False)
+GEAR['rajputfoot'] = dict(GEAR['bearer'], cloth='#b3261a', coat=edged('#a87a3c', (.012, RED)), skirt=edged('#a87a3c', (.012, GLD), (.020, RED)), sleeve=edged('#a87a3c', (.012, RED)), shawl=True)
+
+
+def hidden(o):
+    for q in [o, *o.children_recursive]: q.hide_render = True
+
+
+def unarmed(M, spine=0, head=0, twist=0):
+    """The weapon is out of his hand; the body tips by so many degrees."""
+    J = M.riders[0][0]
+    for k in J['items'].values(): hidden(k)
+    J['spine'].rotation_euler.y += math.radians(spine); J['head'].rotation_euler.y += math.radians(head); J['spine'].rotation_euler.z += math.radians(twist)
+
+
+def two_on_a_horse(M):
+    """The wounded ruler hangs forward; the young soldier has jumped up behind him, holds him with one arm and rides."""
+    from mounted import sit_astride
+    import moves_horse as mh; SCALE = people.SCALE
+    unarmed(M, 16, 24); J, _, seat, _ = M.riders[0]; b = M.beasts[0][0]; bpy.context.view_layer.update(); keep, people.WHAT = people.WHAT, 'ghuridarcher'; was = GEAR['ghuridarcher']; GEAR['ghuridarcher'] = GEAR['khalji']
+    K = soldier('archer', True); hip = Vector((0, 0, .605 * SCALE)); r = mh.RI(**mh.two(.30, sp=10, head=-4)); S = b.tr.matrix_world @ Matrix.Translation(Vector(seat) + Vector((-.235, 0, .035)) + hip) @ Matrix.Translation(-hip)
+    r = dict(r, hL=(56, 38), hR=(56, 38), kL=78, kR=78, armL=1, armR=1, oL=(.40, .10, .80), vL=(.1, 1, -.4), oR=(.40, -.10, .78), vR=(.1, -1, -.4)); apply(K, r, 0, 'idle', 0, '', seat=S); sit_astride(K)
+    for k in K['items'].values(): hidden(k)
+    GEAR['ghuridarcher'] = was; people.WHAT = keep
+
+
+def turned_back(M):
+    """The rider shoots over the tail of his horse."""
+    J = M.riders[0][0]; J['spine'].rotation_euler.z += math.radians(152); J['spine'].rotation_euler.y += math.radians(-6)
+
+
+def nobody(M):
+    """An elephant whose riders are gone."""
+    for r in M.riders:
+        J = r[0]; hidden(J['root'])
+        for o in J['meshes']: o.hide_render = True
+        for k in J['items'].values(): hidden(k)
+
+
+def warming(i=0, side=0, gear='rajputfoot'):
+    """A soldier of the long siege crouches by the fire and holds his palms to it."""
+    q = .02 * math.sin(2 * math.pi * i / 4)
+    pose = P(foot=1, x=-.10, dz=.36, sp=22, head=-12, gL=(.10, .10, 0), gR=(-.02, -.10, 0), tL=14, tR=20, armR=1, oR=(.42, -.10, .50 + q), vR=(-.3, -.9, -.7), armL=1, oL=(.40, .12, .52 - q), vL=(-.3, .9, -.7))
+    return man('villager', pose, ('#b0562c', '#2f5a6c')[side], gear)
+
+
+def besieger(i=0, gear='prithviraj', bow=0):
+    """Prithviraj on foot before the fort that does not open: arms behind him, weight on one leg."""
+    pose = P(foot=1, sp=-2 + bow * .3, gL=(.10, .08, 0), gR=(-.05, -.07, 0), tL=14, tR=22, head=(-6, -7, -5, -6)[i % 4] + bow, armR=1, oR=(-.14, -.05, .60), vR=(-1, -.8, 0), armL=1, oL=(-.14, .03, .62), vL=(-1, .8, 0))
+    return man('archer', pose, SAFFRON, gear, also=lambda J: [hidden(k) for k in J['items'].values()])
+
+
+# ------------------------------------------------------------------ the Hydaspes, 326 BCE, and Kalinga, about 261 BCE
+GEAR['porus'] = dict(GEAR['elephant'], skin='#9c5c32', cloth='#e9d6a8', crown=True, beard='full', cloak=True)
+GEAR['meroes'] = dict(GEAR['bhamashah'], beard='full', skin='#a5663a')
+GEAR['scribe'] = dict(GEAR['minister'], beard=None, grey=True, crown=False)
+
+
+def bare(M):
+    """The elephant alone: no riders, no cloth, no straps."""
+    nobody(M)
+    for o in M.beasts[0][0].gear: hidden(o)
+
+
+def of_stone(o, c='#857b6d'):
+    """Turns a figure into one piece of weathered rock."""
+    import bmesh
+    q = mat(c, .95); me = o.data; ivory = []      # no thin tusks: stone would not carry them
+    for k, m in enumerate(me.materials):
+        p = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None); v = p.inputs['Base Color'].default_value if p and not p.inputs['Base Color'].links else (0, 0, 0)
+        if min(v[0], v[1]) > .75: ivory.append(k)
+    b = bmesh.new(); b.from_mesh(me); bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index in ivory and sum(u.co.z for u in f.verts) / len(f.verts) > .5], context='FACES'); b.to_mesh(me); b.free()
+    me.materials.clear(); me.materials.append(wood_nodes(q, .9)); me.polygons.foreach_set('material_index', [0] * len(me.polygons)); return o
+
+
+def rock_elephant(i=0):
+    """The elephant of Dhauli: only its forepart comes out of the rock."""
+    return of_stone(cast('elephant', 'idle', 0, 8, also=bare, wear=.9, flat=.6))
+
+
+def cupbearer(i=0):
+    """The friend of Porus holds a bowl of water out to him with both hands."""
+    q = (0, .006, .010, .004)[i % 4]; pose = P(foot=1, sp=14, head=-6, gL=(.12, .07, 0), gR=(-.10, -.07, 0), tL=8, tR=20, armL=1, oL=(.38, .08, .74 + q), vL=(-.4, .9, -.5), armR=1, oR=(.38, -.08, .74 + q), vR=(-.4, -.9, -.5))
+    def bowl(J): j = joint(); B = horse.Kit(); D = horse.DYE; p = Vector((.45, 0, .74 + q)); w = np.array(lin('#5a8a94')); B.lathe(p, (0, 0, 1), [(-.02, .001, D['gold']), (-.02, .030, D['gold']), (.0, .050, D['gold']), (.045, .068, D['gold']), (.075, .072, D['gold']), (.078, .066, D['gold']), (.066, .060, w), (.066, .001, w)], 22); B.make(horse.METAL, j)
+    return man('villager', pose, gear='meroes', also=bowl)
+
+
+def thirsty(i=0):
+    """Porus, down from his elephant, wounded in the right shoulder; he sits on a stone and reaches for the water. Even so he is a big man."""
+    q = (0, -.004, -.008, -.003)[i % 4]; pose = P(foot=1, x=-.02, dz=.30, sp=10 + 40 * q, head=2, gL=(.26, .10, 0), gR=(.20, -.12, 0), tL=8, tR=-6, armL=1, oL=(.42, .10, .66), vL=(-.3, .9, -.6), aR=(6, 14, -20), eR=52)
+    def more(J):
+        j0 = joint(); K0 = horse.Kit(); g0 = np.array(lin('#857a6c')); K0.lathe((-.05, 0, 0), (.06, 0, 1), [(0, .25, g0 * .7), (.06, .275, g0 * .85), (.16, .270, g0), (.25, .235, g0 * 1.1), (.295, .17, g0 * 1.15), (.31, .001, g0 * 1.15)], 9); K0.make(horse.TIMBER, j0); bpy.context.view_layer.update()
+        for k in J['items'].values(): hidden(k)
+        a, b = J['armR'].matrix_world.translation, J['spine'].matrix_world.translation; j = joint(); K = horse.Kit(); c = np.array(lin('#efe6d0')); r = np.array(lin('#a8322a')); K.tube([a + Vector((.02, -.075, -.05)), a + Vector((.075, .0, -.03)), a + Vector((.01, .06, .0)), a + Vector((-.07, .0, -.03)), a + Vector((.02, -.075, -.05))], .032, c, 8); K.ball(a + Vector((.03, -.105, -.05)), .022, r); K.make(horse.CLOTH, j)      # a bandage
+    return man('swordsman', pose, SAFFRON, 'porus', also=more)
+
+
+def reading(i=0):
+    """A scribe with a strip of palm leaf from which he reads the words to the mason."""
+    pose = P(foot=1, sp=6, head=14, gL=(.06, .07, 0), gR=(-.06, -.07, 0), tL=8, tR=20, armL=1, oL=(.30, .12, .84), vL=(-.3, .9, -.7), armR=1, oR=(.30, -.12, .84), vR=(-.3, -.9, -.7))
+    def leaf(J): q = box(.36, .05, .055, (.36, -.10, .875), mat('#dcc58a', .9)); q.rotation_euler = (0, -.22, 0)
+    return man('villager', pose, gear='scribe', also=leaf)
+
+
+def chiseling(i=0):
+    """A mason cuts letters into the rock before him: the chisel stands still, the mallet swings."""
+    u = (.0, .55, 1., .45)[i % 4]; pose = P(foot=1, sp=4, head=-8, gL=(.12, .08, 0), gR=(-.10, -.08, 0), tL=8, tR=18, armL=1, oL=(.40, .08, .96), vL=(-.3, .9, -.6), armR=1, oR=(.32 - .22 * u, -.13, .98 + .14 * u), vR=(-.5, -.9, -.3))
+    def tools(J):
+        j = joint(); K = horse.Kit(); D = horse.DYE; h = J['handL'].matrix_world.translation; K.tube([Vector((h.x - .05, h.y - .05, h.z)), Vector((h.x + .17, h.y - .05, h.z + .01))], .014, np.array(lin('#5a5a60')), 7); r = J['handR'].matrix_world.translation; a = Vector((math.sin(.9 - 1.1 * u), 0, math.cos(.9 - 1.1 * u))); K.tube([r - a * .05, r + a * .16], .013, D['wood'], 7); n = Vector((a.z, 0, -a.x)); K.lathe(r + a * .17 - n * .06, n, [(0, .001, D['wood']), (0, .045, D['wood']), (.12, .045, D['wood']), (.12, .001, D['wood'])], 14); K.make(horse.TIMBER, j)
+    return man('villager', pose, gear='mason', also=lambda J: (no_peg(J), tools(J)))

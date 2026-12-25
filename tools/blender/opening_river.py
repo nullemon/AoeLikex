@@ -89,10 +89,10 @@ class Ferry:
         import bpy, opening_land as LA, opening_women as OW, opening_army as OA; s.OW = OW
         with bpy.data.libraries.load(os.path.join(FILM, 'river.blend')) as (a, b): b.objects = list(a.objects)
         from mathutils import Matrix; s.J = bpy.data.objects.new('boat', None); bpy.context.scene.collection.objects.link(s.J)
-        spars = [o for o in b.objects if len(o.data.vertices) == 20 and max(v.co.x for v in o.data.vertices) > 2.5]; b.objects = [o for o in b.objects if o not in spars]      # loose oars that stood out through the planks
+        spars = [o for o in b.objects if len(o.data.vertices) == 20 and max((o.matrix_world @ v.co).x for v in o.data.vertices) > 2.5]; spars += [o for o in b.objects if len(o.data.vertices) == 8 and min((o.matrix_world @ v.co).x for v in o.data.vertices) < -3.1]; b.objects = [o for o in b.objects if o not in spars]      # loose oars and boards that stood out through the planks
         for o in b.objects: bpy.context.scene.collection.objects.link(o); m = o.matrix_world.copy(); o.parent = s.J; o.matrix_basis = m
         s.m, s.p = OW.Man('mahout', 5, .012), OW.Woman(2); L = 5.2; z = np.linspace(0, L, 40); g = np.random.RandomState(2); th = OA.Things(); r = .021 + .0035 * (np.abs(((z / .34) % 1) - .5) > .44); th.add('pole', *OA.tube(np.stack([.012 * np.sin(z * 1.3), .01 * np.sin(z * 2.1), z], 1), r, 10), 'wood', '#8a7444', 'pole', dust=.02); s.th = th
-        th.add('deck', *OA.tube([(-3.4, 0, .33), (-1.0, 0, .30)], [.34, .42], 4), 'wood', '#5a4630', 'boat', dust=.02); s.T_ = LA.Troupe(s, M, 'ferry')
+        dv, df = OA.tube([(-3.05, 0, 0), (-1.6, 0, 0)], [.36, .66], 4); dv = np.asarray(dv, float); dv[:, 2] = .345 + .07 * np.clip(dv[:, 2], -.2, .2); th.add('deck', dv, df, 'wood', '#5a4630', 'boat', dust=.02); s.T_ = LA.Troupe(s, M, 'ferry')
     def static(s): return [dict(name=n + str(i), F=F, mat=m, rest=V, col=c) for i, q in enumerate((s.m, s.p)) for n, V, F, W, m, c in q.parts] + s.th.static()
     def speed(s, t): return .92
     def course(s, t):
@@ -102,7 +102,7 @@ class Ferry:
         x, y, h, v = s.course(t); return s.OW.move((x, y, .014 * math.sin(1.1 * t))) @ rot('z', math.degrees(h)) @ rot('x', 1.1 * math.sin(1.3 * t + .5) + .9 * math.sin(2 * math.pi * t / s.T)) @ rot('y', -.5 + .35 * math.sin(2 * math.pi * t / s.T + 1))
     def stroke(s, t):
         """In the boat's frame: foot of the pole, middle between the hands, how far the push has gone (0..1), whether the pole stands on the ground."""
-        p = (t / s.T + .72) % 1; X = -2.55; push = .56; a, b = V3(X - .15, -.86, -1.55), V3(X - .15 - .9 * push * s.T, -.95, -1.55); h0, h1 = V3(X + .34, -.34, 1.80), V3(X + .02, -.36, 1.36)
+        p = (t / s.T + .72) % 1; X = -2.55; push = .56; a, b = V3(X - .15, -1.22, -1.55), V3(X - .15 - .9 * push * s.T, -1.22, -1.55); h0, h1 = V3(X + .30, -.66, 1.72), V3(X + .02, -.64, 1.34)
         if p < push: q = smooth(p / push); return a + (b - a) * (p / push), h0 + (h1 - h0) * q, q, True
         q = (p - push) / (1 - push); e = smooth(q); f = b + (a - b) * e; f[2] += 1.05 * math.sin(math.pi * q) ** .8; h = h1 + (h0 - h1) * e; h[2] += .16 * math.sin(math.pi * q); return f, h, 1 - e, False
     def dips(s, t):
@@ -114,9 +114,9 @@ class Ferry:
         return L
     def at(s, k):
         t = k / FPS; m, OW = s.m, s.OW; z = m.size; K = s.frame(t); f, h, q, down = s.stroke(t); d = h - f; d /= np.linalg.norm(d); foot = V3(-2.55, 0, .38)
-        root = OW.move((-2.55 - .10 * q, -.02, .38 - .035 * z - .045 * q)) @ about((0, 0, .95 * z), rot('z', -26 - 10 * q), rot('y', 4 + 10 * q)); B = m.spine(root, 8 + 17 * q, -14 - 16 * q, -4 - 6 * q, 24 + 14 * q, 3); OW.legs(m, B, {1: V3(-2.55 + .24, .13, .38), -1: V3(-2.55 - .22, -.14, .38)}, 14.); OL = h + d * .24, h - d * .20
+        root = OW.move((-2.55 - .10 * q, -.17 - .03 * q, .38 - .035 * z - .045 * q)) @ about((0, 0, .95 * z), rot('z', -34 - 10 * q), rot('x', 4), rot('y', 4 + 10 * q)); B = m.spine(root, 8 + 17 * q, -14 - 16 * q, -4 - 6 * q, 24 + 14 * q, 3); OW.legs(m, B, {1: V3(-2.55 + .24, .02, .38), -1: V3(-2.55 - .22, -.27, .38)}, 14.); OL = h + d * .24, h - d * .20
         for sd, p, hint in ((-1, OL[0], (-.3, .9, -.5)), (1, OL[1], (-.3, .7, -.6))): m.hand(B, sd, p - .055 * B['chest'][:3, 0] + V3(0, 0, .05), hint)
-        x = np.cross((0, 1, 0), d); x /= np.linalg.norm(x); P = np.eye(4); P[:3, 0], P[:3, 1], P[:3, 2], P[:3, 3] = x, np.cross(d, x), d, f; w = s.p; r2 = OW.squat(w, t * .35, 1); lap = {1: V3(.40, .13, .50), -1: V3(.42, -.09, .47)}; [w.hand(r2, sd, v * w.size, (-.5, .15, -1.)) for sd, v in lap.items()]
+        x = np.cross((0, 1, 0), d); x /= np.linalg.norm(x); P = np.eye(4); P[:3, 0], P[:3, 1], P[:3, 2], P[:3, 3] = x, np.cross(d, x), d, f; w = s.p; r2 = OW.squat(w, t * .35, 1); r2.update(w.spine(r2['pelvis'] @ about((0, 0, .95 * w.size), rot('y', -10)), 7 + 1.5 * math.sin(.8 * t), 5, 3, -20 + 12 * math.sin(.55 * t + 1))); OW.legs(w, r2, {sd: V3(.10, .13 * sd * w.size, 0) for sd in (1, -1)}, 12.); lap = {1: V3(.24, .10, .58), -1: V3(.27, -.05, .55)}; [w.hand(r2, sd, v * w.size, (-.5, .15, -1.)) for sd, v in lap.items()]
         U = K @ OW.move((.55, .05, .34)) @ rot('z', 14); V = [np.asarray(v) @ K[:3, :3].T + K[:3, 3] for v in m.mesh(B)] + [np.asarray(v) @ U[:3, :3].T + U[:3, 3] for v in w.mesh(r2)]; return V + s.th.at(dict(pole=K @ P, boat=K))
     def to(s, k): s.T_.to(k); rail(s.J, (s.frame(k / FPS), s.frame((k + 1) / FPS)))
 

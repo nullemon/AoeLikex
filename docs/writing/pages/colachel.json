@@ -1,0 +1,46 @@
+{
+  "pages": [
+    {
+      "picture": "colachel_1",
+      "text": "In February 1741 the Dutch landed at Colachel under the guns of their ships. The town burnt, the people fled, and sailors shot through the doors of the church. Then the Dutch began a fort of earth and brick beside the sea. They wanted the fishermen to carry for them, and waited. The Jesuit fathers said that the people would not dare to come back, for fear of their king.",
+      "describe": "Early morning on the beach of Colachel, soft grey light, a high surf. We look along the sand from the height of a man on a dune. In the middle distance about forty Dutch soldiers in dark blue coats, white crossbelts and black three-cornered hats dig a ditch and fill baskets; one low bastion of red-brown earth faced with palm trunks is half finished. Beside it a small whitewashed church with a tiled roof, its doors splintered. Behind it burnt posts of houses, no flames. In front, large and empty, long fishing boats drawn up under palms, nets hanging, oars laid inside. Far out four three-masted ships, dark rocks with white foam to the right. No bodies, no fishermen, no blood, no harbour wall, no modern boats.",
+      "sources": [
+        "Mark de Lannoy, The Kulasekhara Perumals of Travancore (1997), full text https://archive.org/details/2348448920908238, pages 85 to 89 and 91 to 92: the landing on 19 February, the church, the fishermen, three bastions of mud and one of brick.",
+        "The bay and the rocks: measured map and photograph from above, docs/places/colachel.md.",
+        "Coats and hats: general knowledge of Company soldiers of that time, not checked for this garrison.",
+        "The shape of the church and the boats is only our design."
+      ]
+    },
+    {
+      "picture": "colachel_2",
+      "text": "Three hundred men were left in it when the monsoon came. The king’s army closed round them, by a Dutch count twenty thousand strong. One morning there were guns on the beach that had not been there the evening before. It rained. The well was within range of a musket. When an officer sailed for help in the mail boat, its fisherman wrecked it on the shore, and the king’s men were waiting there.",
+      "describe": "Late afternoon in the south-west monsoon, low dark clouds, slanting rain with one yellow gap of light over the sea. We stand on a dune behind the Travancore battery, a little above it. In front, three brass guns behind round wicker baskets filled with sand; Nair gunners, bare to the waist, white cloth about the hips, hair tied in a knot, cover the powder with palm leaf mats. Two Maravar riders wait beside their horses. A hundred paces on stands the Dutch fort, low, brown and wet, with four corners and a drooping flag. At the right, in the surf, a small boat lies on its side, two men in blue wade ashore, and a fisherman walks in front of them. No dead, nobody struck, no captions, no steel helmets.",
+      "sources": [
+        "Mark de Lannoy, The Kulasekhara Perumals of Travancore (1997), full text https://archive.org/details/2348448920908238, pages 94 to 97: batteries, gabions and trenches, the well, 20,000 men, the boat with the interpreter Dufuijt and a Mukkuva boatman in July.",
+        "Jacob Canter Visscher, Letters from Malabar (written about 1717 to 1723), letter on the Nairs, pages 123 to 125: https://archive.org/details/lettersfrommala00vissgoog: straight swords, round painted leather shields, muskets; no horses among the Nairs, so the riders are Maravar.",
+        "The number of guns, the faces and the weather of this day are our design."
+      ]
+    },
+    {
+      "picture": "colachel_3",
+      "text": "Rijtel, who held the fort, died in the first days of August. On the ninth, a Dutch sailor out at sea counted three explosions, and his ship shook on the waves. The powder had been stored in the church. Then a man in the king’s service came before the walls and called on them to give up. A week before, he had still been a soldier of the Dutch. His name was Eustache de Lannoy.",
+      "describe": "Evening after the explosion, a red sun under grey smoke, wet sand that mirrors the light. We look from the ground outside the fort. In the centre, seen from the side and at some distance, one man of twenty-five in a worn blue coat, without hat and without weapon, stands before the wall with one hand raised to his mouth to call. On the earth wall above him five tired Dutch soldiers listen; one leans on a palm trunk. Behind them thick smoke rises and the roof of a long wooden shed is gone. The church shows only as a white gable, whole, half hidden by smoke. On the left, far behind the man, Travancore soldiers with round shields and matchlocks wait in a line. No body, no wound, no fire on the church, no kneeling.",
+      "sources": [
+        "Mark de Lannoy, The Kulasekhara Perumals of Travancore (1997), full text https://archive.org/details/2348448920908238, pages 99, 101 to 102 and 157 to 158: Rijtel’s death, the account of the sailor Theunisz and of Sergeant Hartman, De Lannoy before the wall.",
+        "The church burning is told, not shown: that we show it whole is our choice.",
+        "No portrait of De Lannoy from his life was found; his age comes from his birth in 1715 (https://en.wikipedia.org/wiki/Eustachius_De_Lannoy)."
+      ]
+    },
+    {
+      "picture": "colachel_4",
+      "text": "On the thirteenth, 190 men marched out with their flags. They had been promised the road to their own people. Five hundred steps on, the promise was broken, and they had to give up their weapons. Many took the king’s pay in the end. De Lannoy trained his soldiers and never went home. He lies buried in the fort of Udayagiri. A stone pillar at Colachel remembers the day, and boats go out there every morning.",
+      "describe": "Clear early morning after rain, long shadows, a calm sea. We look from the beach towards the west. In the foreground the fishermen of Colachel, men, women and two children, push a long planked boat over the wet sand into the first small wave; bare feet, short checked or white cloths, a net over a shoulder. In the middle distance, small and seen from behind, a row of Dutch soldiers without weapons walks away along the beach between Travancore guards with shields. Behind them the empty fort with an open gate and no flag. On the horizon the dark rocks and one sail going away. The mood is quiet, neither side laughs. No beating, no ropes on people, no bodies, no pillar yet, no crosses in the hand.",
+      "sources": [
+        "Mark de Lannoy, The Kulasekhara Perumals of Travancore (1997), full text https://archive.org/details/2348448920908238, pages 158 to 159 (190 men, 500 steps, the office of the harbour master) and 171 onward (Udayagiri).",
+        "The later painting of the surrender in the palace of Padmanabhapuram, https://commons.wikimedia.org/wiki/File:De_Lannoy_Surrender.JPG (seen only in a search result): it shows De Lannoy giving up here, which the Dutch papers do not support, so it is not our model.",
+        "The pillar: OpenStreetMap, The Colachel Pillar, 8.1738 N, 77.2489 E.",
+        "Boats and clothing of the fishing families are our design."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+# Khatoli, 1517
+
+**Which Khatoli it was is disputed.** We chose one of several villages of this name; see "Where sources differ".
+
+Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/khatoli.json`. Sketch plan with north, scale and tile numbers: [khatoli.jpg](khatoli.jpg) (left: the measured ground; right: the land of the game).
+
+North is up. One tile is about 71 m.
+
+## Sources
+- [Sarda, Maharana Sanga](https://archive.org/download/maharanasangahin00sardrich/maharanasangahin00sardrich_djvu.txt), page 56: read. "Near the village of Khatoli on the borders of Haravati"; two pahars, five hours; a Lodi prince taken; the arm and the arrow.
+- [Tod, Annals of Mewar](https://archive.org/download/annalsantiquitie01jame/annalsantiquitie01jame_djvu.txt): read. He writes Ghatolli and names it beside Bakrole; he does not say where it lies.
+- [Rana Sanga](https://en.wikipedia.org/wiki/Rana_Sanga), Wikipedia: read. Khatoli on the border of Hadoti.
+- (x) [Battle of Khatoli](https://en.wikipedia.org/wiki/Battle_of_Khatoli) and [the page of rajras.in](https://rajras.in/battle-of-khatoli/): not opened; only what a search showed of pages on this battle, namely "present-day Lakheri" and "District Bundi".
+- Nominatim and OpenStreetMap: the villages called Khatoli and where they lie.
+
+## Coordinates and tiles
+| Mark | Lat, lon of the tile | Tile | How we know |
+|---|---|---|---|
+| Khatoli | 25.8712, 76.0712 | 41, 36 | the village of today in Uniara Tehsil, Tonk; Nominatim |
+| Sanga | 25.8610, 76.0475 | 28, 71 | guessed; Chittor lies to the south-west |
+| Banner | 25.8655, 76.0545 | 30, 59 | guessed; where Mewar draws up |
+| Ibrahim | 25.8860, 76.0850 | 38, 6 | guessed; on the low rise to the north-east, towards Agra |
+| Afghans | 25.8810, 76.0790 | 38, 18 | guessed; where the riders of Delhi draw up |
+| Nala | 25.8797, 76.0625 | 23, 36 | the stream bed west of the village; measured, dry outside the rains |
+| Pagra | 25.8725, 76.0400 | 8, 66 | village of today |
+| Gangli | 25.8465, 76.0610 | 58, 74 | village of today |
+| MewarRoad | 25.8560, 76.0400 | 27, 85 | direction only |
+| DelhiRoad | 25.8900, 76.0868 | 36, 0 | direction only |
+
+## Real
+A wide, nearly flat plain, 270 to 296 m high. Two low rises, one in the south-west and one in the north-east, with a shallow hollow between them, in which the village stands and the water runs off to the north-west. No hill, no river. The border of Bundi, that is of Haraoti, runs two to three kilometres south-west of the village today.
+
+## Squeezed
+Little. The rises are so flat that one hardly sees them; the two camps stand about four and a half kilometres apart.
+
+## Guessed
+- That the battle was here at all.
+- Where the two armies stood, and from where they came. Only the directions of Chittor and Agra speak for it.
+- The month. The streams are drawn dry, as they are most of the year.
+- That the village was there in 1517, and how big it was.
+
+## Where sources differ
+**The owner chose the village by Lakheri (25 December 2026).** The dispute itself is still open:
+- **Khatoli by Lakheri**, 41, 36 (Uniara Tehsil, Tonk): on open ground beside the border of Bundi. Pages of today name Lakheri. This is the one we drew: it fits "on the border of Haraoti" and the open field of the story best.
+- **Khatoli by the Parbati**, 25.6799, 76.4755 (Pipalda Tehsil, Kota): a bigger place, 45 km to the south-east, on the high bank of a broad river, also on the edge of Haraoti, and nearer the road from Agra and Gwalior. It is just as possible.
+- Another account puts the battle near Gwalior; Tod's spelling is Ghatolli, which some take for another place.
+- The year is 1517 with most, 1518 with some.
+
+## Left out
+The road SH 29, power lines, pumps and the many wells of today.
+
+## Free
+Trees, woods, fields, animals.
+
+## To build
+| What | Tiles | Note |
+|---|---|---|
+| Walls, gates, towers | none | open field |
+| Khatoli | 41, 36, within 5 tiles: 10 houses of mud and straw, two lanes | number ours |
+| Well and pond of the village | 44, 36 and 41, 41 | guessed; no source |
+| Pagra and Gangli | 8, 66 and 58, 74: 4 huts each | number ours |
+| Sanga's camp | 28, 71: 12 tents, horse lines, a forge, a healer's tent at 28, 75 | the healer's tent matters: here his arm is cared for |
+| Ibrahim's camp | 38, 6: 14 tents, the largest white and blue, elephants at 42, 5 | elephants are usual for Delhi; no source names them for this day |
+| Lines of battle | Mewar from 23, 59 to 38, 59; Delhi from 31, 18 to 45, 18 | guessed |
+| Cannon, boats | none | an older book speaks of a cannonball; Sarda has a sword. No gun is shown |
+
+## What may be fought over, and what not
+Fought over: the open ground and the two camps. Never a target: Khatoli, Pagra and Gangli, their people, wells and fields. No temple, mosque or tomb is drawn, as we know of none for that time.
