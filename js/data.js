@@ -919,6 +919,13 @@ export const BUILDINGS = {
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
   },
+  // own: only some kingdoms build it (js/kingdoms.js); only: one for each side; turns: it is aimed and fired by js/fortworks.js, which holds for soldiers and machines, never buildings
+  malik: {
+    name: 'Malik-e-Maidan', size: 3, age: 4, own: true, only: true, turns: true, hp: 700, cost: { wood: 150, stone: 300, iron: 350 }, time: 100, los: 12, armor: 5,
+    atk: 80, range: 12, cooldown: 18, projectile: 'ball', sound: 'greatgun', splash: 2.1, bonus: { gun: 2, elephant: 1.6 },
+    brief: 'Shoots far, loads slowly.', // on the panel, where one line is left
+    desc: 'The great gun cast at Ahmadnagar in 1549. Fires far into crowds and at machines, but turns and loads very slowly, cannot be moved, and cannot hit who stands close.',
+  },
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
   wall: {
@@ -999,7 +1006,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;

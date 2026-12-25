@@ -1,4 +1,5 @@
 // Computer opponent. Plays by the same rules as the player (same costs, same build times).
+import { barred } from './kingdoms.js';
 import { UNITS, BUILDINGS, AGES } from './data.js';
 import { wish } from './improve.js';
 import { Rampart } from './rampart.js';
@@ -156,6 +157,7 @@ export class AI {
       ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > 420],
       ['barracks', n('barracks') < 2 && t > 660 && vc >= 16],
       ['tower', n('tower') < 3 && t > 780],
+      ['malik', t > 1100 && vc >= 24 && soldiers >= 8 && !barred(g, this.owner, 'malik') && !['stone', 'iron'].some((r) => p.res[r] < price('malik')[r] && this.lost(r))], // it saves for it late, when the town is large and an army stands
       ['storehouse', !g.mission && n('storehouse') < 5 && vc >= 14 && t > 600 && !!this.farOre(town, blds)],
       ['wonder', this.strong(vc)],
     ];

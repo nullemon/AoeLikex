@@ -110,7 +110,7 @@ export class Input {
     if (!add) s.clear();
     for (const e of list) s.add(e.id);
     this.app.ui.dirty = true;
-    if (list.length && list[0].owner === 0) { this.app.audio.play('select'); this.app.cries.answer(this.game, list, 'ask'); }
+    if (list.length && list[0].owner === 0) { this.app.audio.play(list[0].def.turns && list[0].built ? 'greatram' : 'select'); this.app.cries.answer(this.game, list, 'ask'); }
   }
   selectSameType(e) {
     const R = this.app.renderer, list = [];
