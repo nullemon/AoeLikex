@@ -163,13 +163,19 @@ export class UI {
     return !o ? 'idle' : o.t === 'gather' ? o.res : o.t === 'build' ? 'build' : 'about';
   }
 
+  // The bud between plus and minus. north: degrees clockwise from the top (js/lands.js); undefined in a land that was never measured, there the rosette of the frame shows.
+  pointNorth(north) {
+    const q = $('north'); q.hidden = !Number.isFinite(north);
+    if (!q.hidden) q.style.backgroundPositionX = `${(((Math.round(north / 15) % 24) + 24) % 24) / 23 * 100}%`;
+  }
+
   update(dt) {
     this.t -= dt;
     if (this.t > 0 && !this.dirty) return;
     this.t = 0.2;
     const app = this.app, g = app.game, p = g.players[0];
     for (const r of RES) this.resEl[r].textContent = Math.floor(p.res[r]);
-    if (this.of !== g) { this.of = g; this.age = p.age; $('herald').hidden = true; }
+    if (this.of !== g) { this.of = g; this.age = p.age; $('herald').hidden = true; this.pointNorth(g.map.north); }
     if (p.age > this.age) { this.age = p.age; this.herald(p.age); }
     const trim = String(p.age);
     if (document.body.dataset.trim !== trim) document.body.dataset.trim = trim;
