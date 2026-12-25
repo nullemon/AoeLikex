@@ -366,3 +366,4 @@ python3 tools/blender/grow.py render-out/moss/grow market
 python3 tools/blender/grow.py render-out/moss/wild house3_a2_fall
 python3 tools/blender/grow.py render-out/moss/wild house_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild town_a4_fall
+CAST=/tmp/gatecast_06 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 36-41
