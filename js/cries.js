@@ -2,6 +2,7 @@
 // Sanskrit for the kingdoms of the north, Tamil for the Cholas, Persian for the Ghurids, Greek for the Macedonians; in the Shahi Age the
 // north speaks Hindavi and its horsemen of the court Persian. Words, meanings and sources: docs/eras.md. The voices are made by tools/voice/shout.py. No cry names a god.
 // They are only heard, never written on the screen (the owner's wish).
+import { strength } from './volume.js';
 import { woman } from './data.js';
 import { ROOM } from './audio.js';
 import { sizeOf, unpack } from './tune.js';
@@ -20,7 +21,7 @@ const PERSON = {
   spearman: 'spear', swordsman: 'sword', guardsman: 'guard', archer: 'archer', horseman: 'rider', rajput: 'rider', chariot: 'rider', prince: 'rider', elephant: 'mahout', warelephant: 'mahout',
   muizz: 'ghor', pulakeshin: 'king', naiki: 'wife', kelhana: 'rider', kirtipala: 'rider', dharavarsha: 'archer', ghuridlancer: 'lancer', ghuridarcher: 'bowman', alexander: 'alexander', companion: 'companion', phalangite: 'phalanx', savar: 'savar', matchlockman: 'matchlock', cannon: 'gunner',
   siegegun: 'gunner', mughalhorse: 'savar', mughalbow: 'savar', hakimkhan: 'savar', mujahidbeg: 'savar', mewarhorse: 'rider', bhil: 'archer', ranapunja: 'archer', amarsingh: 'rider', jhala: 'guard', jaimal: 'sword', patta: 'rider',
-  jagannath: 'sword', mansingh: 'guard', bhamashah: 'elder', shivaji: 'king', kanhoji: 'guard', moropant: 'sword', netaji: 'rider', fazlkhan: 'savar', shivajirides: 'king', rustamzaman: 'savar', bajiprabhu: 'guard', firangoji: 'guard', litter: 'man', mavala: 'sword', marathahorse: 'rider', bijapurhorse: 'savar', carter: 'man', supplycart: 'man',
+  jagannath: 'sword', mansingh: 'guard', bhamashah: 'elder', shivaji: 'king', kanhoji: 'guard', moropant: 'sword', netaji: 'rider', fazlkhan: 'savar', shivajirides: 'king', rustamzaman: 'savar', bajiprabhu: 'guard', firangoji: 'guard', murarbaji: 'guard', dilerkhan: 'savar', litter: 'man', mavala: 'sword', marathahorse: 'rider', bijapurhorse: 'savar', carter: 'man', supplycart: 'man',
 };
 const SPEAKS = { chola: 'tamil', cholab: 'tamil', ghor: 'persian', lancer: 'persian', bowman: 'persian', alexander: 'greek', companion: 'greek', phalanx: 'greek', savar: 'persian', matchlock: 'hindavi', gunner: 'hindavi' };
 const MEN = ['boy', 'man', 'elder'], WOMEN = ['girl', 'wife', 'granny'], VILLAGE = [...MEN, ...WOMEN];
@@ -90,7 +91,7 @@ export class Cries {
     if (!u) return;
     const p = personOf(u), tongue = tongueOf(g, u, p), of = TONGUES[tongue];
     if (ask) { const boss = first(all), q = personOf(boss), l = tongueOf(g, boss, q); this.ready(q, l, boss.type === 'villager' ? ['go', 'gather', 'build'] : ['go', 'cry']); if (all.length < 2) return; }
-    if (what === 'fight' && !VILLAGE.includes(p)) { if (g.time - this.sideOf(u).cry > 2.5) { this.hush(); this.cry(g, u, false); } return; }
+    if (what === 'fight' && this.audio.vol.cries && !VILLAGE.includes(p)) { if (g.time - this.sideOf(u).cry > 2.5) { this.hush(); this.cry(g, u, false); } return; }
     if (t - this.told < (ask ? 1.3 : this.asked ? 0 : 0.7)) return; // an order always answers over a click
     if (what === 'work') what = !VILLAGE.includes(p) ? 'go' : u.order && u.order.t === 'build' ? 'build' : 'gather';
     const w = this.word(u, of[what] || of.go, this.lastWord); if (!w) return;
@@ -99,14 +100,15 @@ export class Cries {
   }
   hush() { this.turn++; if (this.talk) try { this.talk.stop(); } catch (e) { /* it has ended */ } this.talk = null; }
   cry(g, u, all, far = false) {
+    if (!this.audio.vol.cries) return; // the player wants no shouting (js/volume.js)
     const s = this.sideOf(u), p = personOf(u), tongue = tongueOf(g, u, p); this.sounding = this.sounding.filter((end) => end > now());
     if (!all && this.sounding.length >= MANY) return;
     const w = this.word(u, TONGUES[tongue].cry, s.word); if (!w) return;
     s.word = w; if (!far) { s.cry = g.time; s.wait = 2.2 + Math.random() * 2.8; } if (all) s.roar = g.time; this.men.set(u.id, g.time); this.sounding.push(now() + (all ? 1.8 : 1.1));
     this.voice(all ? this.take(w, 'all', 2) : this.take(w, p, takesOf(p, tongue)), u.x, u.y, all ? LOUD.roar : far ? LOUD.far : LOUD.cry, all ? 1 : pitchOf(u), far);
   }
-  async voice(name, x, y, vol, rate, far = false) {
-    const a = this.audio; if (!a.ctx || a.muted) return;
+  async voice(name, x, y, vol, rate, far = false, part = x === undefined ? 'answer' : 'cries') {
+    const a = this.audio; vol *= strength(a.vol[part]); if (!a.ctx || a.muted || !vol) return;
     const asked = performance.now(), b = await this.load(name); if (!b || a.muted || performance.now() - asked > (x === undefined ? 1200 : 600)) return; // too late to fit the click or the blow
     const [h, v, near] = a.ear && x !== undefined ? a.ear(x, y) : [0, 0, 1], off = Math.max(0, Math.hypot(h, v) - 0.75); vol *= Math.exp(-off * 1.9) * near; if (vol < 0.03) return;
     const c = a.ctx, s = c.createBufferSource(), k = c.createGain(); s.buffer = b; s.playbackRate.value = rate; k.gain.value = vol; let end = k;

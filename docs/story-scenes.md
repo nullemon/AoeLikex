@@ -20,7 +20,7 @@ Everything on the stage is a carved and painted board or a figure in half relief
 | Four embassies | 1, text | same |
 | Elephants on both sides; muskets but no wheeled guns with Man Singh; no firearms with Pratap | 2 | same |
 | Both Mughal wings broke; Mihtar Khan's rear guard came with kettledrums and the rumour that the emperor had arrived | 2 | same |
-| Pratap wounded. A Jhala chief took some of the royal emblems, was taken for the Rana and killed | 3 | same |
+| Pratap wounded. A Jhala chief took some of the royal emblems, was taken for the Rana and killed: tradition of Mewar, not told by the eyewitness Badayuni | 3 | same |
 | Man Singh did not pursue and was kept from court for a time | 4, text | same |
 | About 500 dead by Badayuni, who fought there; Abul Fazl: 150 and 500; Mewar side: 1,600 dead or wounded | 4, text | same |
 | Two cenotaphs at Khamnor for Ramshah Tomar and his sons | 4 | Archaeological Survey of India, page on Rakta Talai, Khamnor (extract in a web search; the site cannot be reached from here) |
@@ -55,7 +55,7 @@ Sources: [Siege of Chittorgarh](https://en.wikipedia.org/wiki/Siege_of_Chittorga
 | 1. The long hill | The siege began on 23 October 1567; heavy guns; the camp in the north-east. The outline of the hill is measured from the plain 2.6 km east of it, looking due west: Suraj Pol in the middle, the hill about 3 degrees high, carved three times as high. | That Akbar rode past just here, his white horse and clothes, the number of tents, how the wall looked in 1567. The wall is drawn far too large, or nobody would see it. The palace of Rana Kumbha existed; its outline is ours. |
 | 2. The covered way | About 5,000 builders, masons and carpenters; two mines and at least one covered way (sabat); after 58 days they were at the wall; about 200 of the storming party died; the gap was closed again. | The way is cut open so that one sees the work inside. Its measures and its roof of beams, brushwood and earth are our reading of "covered way". Women among the carriers: likely on a building site of the time, not told by a source we read. |
 | 3. The night of 22 February | Jaimal directed the repairs near the Lakhota gate. Akbar's chronicle speaks of a man in a cuirass called "a thousand nails" (hazar mikhi) and of Akbar's musket Sangram. The next day was the feast of Holi, which falls on a full moon: so the moon was nearly full. He was about sixty, hence the grey beard. | Akbar stood in a trench; he stands closer here than he can have stood. The colour of the coat, the torch bearer, the masons. Whether Jaimal died at once (the court) or next morning, carried on a kinsman's shoulders (songs of Rajasthan), is open; the text gives both. |
-| 4. The morning after | The hill measured from the west, beyond the Gambhiri. The women's death by fire, the last sortie, about 30,000 killed, mostly not soldiers. Statues of the two captains at Agra. | We do not show the deaths. The three people who go away are ours: that some escaped is likely, who they were is not known. The course of the road up to Ram Pol is guessed. |
+| 4. The morning after | The hill measured from the west, beyond the Gambhiri. The women's death by fire, the last sortie, about 30,000 killed, mostly not soldiers. Statues of the two captains at Agra are told of later; Wikipedia's page on Akbar now calls it a legend. | We do not show the deaths. The three people who go away are ours: that some escaped is likely, who they were is not known. The course of the road up to Ram Pol is guessed. |
 
 Left out on purpose: the two great towers and all temples (they stood, but they are sacred places or stand beside them). Where Prince Pratap was during the siege, no source we read tells.
 
@@ -66,8 +66,8 @@ Sources: [Kumbhalgarh](https://en.wikipedia.org/wiki/Kumbhalgarh), [Bhamashah](h
 | Picture | Known | Ours, or not known |
 |---|---|---|
 | 1. The ridge | The fort on its ridge, very long walls, siege from October 1577 to April 1578 under Shahbaz Khan. The outline is measured from the lower ground 2.6 km east, looking west, carved three times as high. | The rider, his clothes and flag, the tents, the course and size of the wall, the palace. The great round bastions are the ones that stand there today. |
-| 2. The tank | One source says that the water ran short. | Which tank, its steps, the people. The dark lower steps show where the water once stood. |
-| 3. The night | He was gone when the fort fell. | Everything else: the way, the companions, the lamp. No source tells it. The fires on the wall are the ones of our chapter. The hills are measured from the forest 2 km west. |
+| 2. The tank | One source says that the water ran short. The gun that burst inside the fort: Akbarnama, vol. 3, page 340. | Which tank, its steps, the people. The dark lower steps show where the water once stood. |
+| 3. The night | He was gone when the fort fell. | Everything else: the way, the companions, the lamp. A later book, the Maasir, says that he went in the dress of a holy man; its translator doubts it, and the picture does not show it. The fires on the wall are the ones of our chapter. The hills are measured from the forest 2 km west. |
 | 4. The chest | Bhamashah gave money for the war; Wikipedia puts it after Haldighati, without a year. | The place, the tree, the huts, the chest. That it was after Kumbhalgarh is our order, and the text says "at some time in these years". |
 
 Left out: the temples inside the fort. Palaces are shown with flat roofs, because a dome would be read as a temple or a tomb.
