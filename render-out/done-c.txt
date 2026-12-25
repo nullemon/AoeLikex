@@ -420,3 +420,4 @@ mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees se
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees ashoka_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees khejri_2
 CAST=/tmp/gate25g_16 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 96-101
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees datepalm_3
