@@ -383,7 +383,7 @@ export const UNITS = {
     desc: 'Commander of Chakan. He has been in this fort for many years and knows every stone of it.',
   },
   murarbaji: {
-    name: 'Murar Baji', art: 'guardsman', hp: 620, atk: 21, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true, flees: 0.02,
+    name: 'Murar Baji', art: 'guardsman', hp: 620, atk: 21, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true, // he can fall, as he did, and the battle goes on
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.8, gun: 2 },
     desc: 'Murar Baji Deshpande, commander of Purandar. If he falls, the garrison fights on without him, but nobody will lead it out again.',
   },
@@ -391,6 +391,11 @@ export const UNITS = {
     name: 'Diler Khan', art: 'ghuridarcher', hp: 760, atk: 19, armor: 4, range: 5.5, cooldown: 1.7, speed: 3.3, los: 9, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { inf: 1.2 },
     desc: 'Afghan general of the emperor and a sure archer. It was he who insisted on taking this fort.',
+  },
+  shaistakhan: {
+    name: 'Shaista Khan', art: 'guardsman', hp: 300, atk: 12, armor: 2, range: 0.6, cooldown: 1.6, speed: 2.3, los: 4, pop: 1, hero: true, flees: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    desc: 'Uncle of the emperor and his governor in the Deccan. He was asleep a moment ago.',
   },
   litter: { // nobody strikes at it: it is surrounded
     name: 'Litter', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
@@ -438,7 +443,7 @@ export const UNITS = {
 
 export const BUILDINGS = {
   town: {
-    name: 'Royal Hall', size: 4, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
+    name: 'Royal Hall', size: 4, room: 15, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
     pop: 10, dropsite: true, trains: ['villager'], atk: 6, range: 6, cooldown: 2, armor: 3, reach: { 3: 6.5, 4: 7 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Heart of the kingdom. Trains villagers and stores all resources.',
   },
@@ -479,7 +484,7 @@ export const BUILDINGS = {
     desc: 'Sell what you have too much of and buy what you lack.',
   },
   tower: {
-    name: 'Watchtower', size: 2, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
+    name: 'Watchtower', size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
     desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
   },

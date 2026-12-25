@@ -1,0 +1,75 @@
+# Bayana, February 1527
+
+Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/bayana.json`. Sketch plan with north, scale and tile numbers: [bayana.jpg](bayana.jpg) (left: the measured ground; right: the land of the game).
+
+North points to the upper right corner of the screen, so that walls which run north to south or east to west stand square on the tiles. One tile is about 99 m.
+
+## Sources
+- [Cunningham, Report of a Tour in Eastern Rajputana in 1882-83](https://archive.org/details/in.gov.ignca.85073), chapters 18 to 20 (Bayana, Sikandra, Vijayamandargarh), pages 60 to 88: read. The hill fort "with its picturesque gates and lofty towers"; the citadel on the highest part, 2,140 feet long and 600 to 700 wide; the tall minar in two storeys, once three, and the old red pillar beside it; the lower gate (Taleti) with its step well and small mosque; the suburb Sikandra "close by the foot of the eastern entrance", with the great plain mosque of the rows of shops; the town, its wards, its city wall, its mosques, the minar of 1520 built under Nizam Khan.
+- [The memoirs of Babur](https://www.gutenberg.org/ebooks/44608.txt.utf-8), translated by Beveridge, leaves 298 to 311: read. "One of the famous forts of Hindustan"; Nizam Khan with 4,000 horse and 10,000 foot, who gives it up to Babur; the garrison's sally; the scouts who cannot get in; Abdul Aziz surprised on the way to Khanwa.
+- [Bijai Garh](https://en.wikipedia.org/wiki/Bijai_Garh) and [Battle of Bayana](https://en.wikipedia.org/wiki/Battle_of_Bayana): read. Sanga's army in four parts round the fort.
+- [M. and N. Shokoohy, Bayana: The Sources of Mughal Architecture, 2020](https://academic.oup.com/book/40750): only the summary read. It says that the town was given up after the earthquake of 1505. The book has a survey of the fort and its gates; **whoever builds the fort in detail should look at it**.
+- [Nominatim and OpenStreetMap](https://www.openstreetmap.org/?mlat=26.8882&mlon=77.2384), and a photograph from above: looked at. Long pieces of the walls can be seen on both.
+
+## Coordinates and tiles
+| Mark | Lat, lon of the tile | Tile | How we know |
+|---|---|---|---|
+| Fort | 26.8842, 77.2455 | 13, 38 | middle of the southern plateau of the fort; measured, walls seen on the photograph |
+| Citadel | 26.8872, 77.2335 | 1, 34 | the narrow ridge in the west of the fort: its length fits Cunningham's 2,140 feet; that this is the citadel is our reading |
+| EastGate | 26.8845, 77.2532 | 21, 37 | "eastern entrance" near Sikandra, after Cunningham; exact place guessed |
+| SouthGate | 26.8852, 77.2360 | 3, 36 | a path goes up here today from the village of Alapuri; that there was a gate then is guessed |
+| Sikandra | 26.8815, 77.2620 | 29, 41 | today's village; the suburb of the fort |
+| Bayana | 26.9055, 77.2865 | 54, 14 | today's town |
+| Sanga | 26.8640, 77.2520 | 19, 60 | guessed |
+| Hasan | 26.8745, 77.2790 | 47, 48 | guessed; Hasan Khan's Mewatis, by the road to the east |
+| Marwar | 26.8790, 77.2310 | -2, 43 | guessed; the men of Marwar and Amber in the west |
+| NorthRoad | 26.9215, 77.2862 | 54, -4 | way to Bharatpur; direction from today's map |
+| AgraRoad | 26.9085, 77.3010 | 69, 10 | way to Agra, over Rupbas; direction from today's map |
+| SouthRoad | 26.8575, 77.2980 | 66, 68 | way to the Chambal through a gap in the hills; guessed |
+| HindaunRoad | 26.8680, 77.2345 | 2, 56 | way to Hindaun; from today's map |
+| WestRoad | 26.8815, 77.2260 | -7, 41 | way round the hill to the west; from today's map |
+
+## Real
+The hill Damdama: a table of rock 100 to 150 m above the plain, with cliffs on nearly every side, and the fort on its south-western corner. Sikandra at its foot in the east and the town 4 km farther on, round the eastern end of the hill. The long ridge in the south. The course of the walls in the north-west, along the northern edge and at the inner cross wall is taken from today's map and the photograph. The bed of the Gambhir.
+
+## Squeezed
+The wall of the fort goes in steps along the tiles; its small bends are gone. The way up to the eastern gate is short and wide; in nature it climbs about 100 m.
+
+## Guessed
+- The camps. Known is only that the fort was shut in on all sides and, after a modern book quoted by Wikipedia, that the army lay in four parts.
+- The southern gate, the exact place of the eastern gate, the outline of the town and of its wall.
+- That the Gambhir was dry in February.
+
+## Where sources differ
+- Whether Sanga took the fort: Wikipedia and Sarda say so, Tod says that he gave up the siege, Babur says only that his men in Bayana could neither get news in nor out, and that he called them to join him.
+- The date 21 February 1527 on Wikipedia is that of the fight with Abdul Aziz. It took place on the way from Sikri to Khanwa, 30 km north-east of this land, and not under these walls. Our chapter lets the riders come to Bayana: that is ours.
+
+## Left out
+Tahangarh, another fort about 25 km south of Bayana, held then by Nizam Khan's brother. The step well Jhalar Baoli, 3 km north of the town, just outside the land. The top of the hill north of the wall: closed, although one can climb it. Railway, quarries, today's town.
+
+## Free
+Trees, fields, animals.
+
+## To build
+| What | Tiles | Note |
+|---|---|---|
+| Wall of the fort | -4, 25; 2, 25; 2, 29; 15, 29; 15, 35; 20, 35; 20, 41; 6, 41; 6, 36; -4, 36 | corner by corner; grey and red stone |
+| Gates | east 20, 37 (side e), south 3, 36 (side s) | Cunningham praises them as picturesque; form them as two round towers with a pointed arch and a crooked way |
+| Towers | at each corner of the wall, and 8, 30, 13, 40 | "lofty towers", number unknown |
+| Inner wall | from 6, 35 to 15, 35 | seen on the photograph: it parts the southern plateau from the rest |
+| Minar of Daud Khan | 0, 34 | round, about 23 m high, swelling and narrowing like a baluster; red stone. A tower for calling, never a target |
+| Red pillar of Vishnuvardhana, 4th century | 2, 34 | beside the minar; never a target |
+| Governor's house | 0, 32 | ruins of a building with a court are seen here from above; whose it was we do not know |
+| Barracks and stables | 10, 37, 14, 37, 11, 31 | guessed |
+| Store and powder | 16, 38 | a powder store in the fort is told of (it later blew up under the minar) |
+| Step well at the lower gate | 2, 35 | dated 1496 |
+| Tanks in the fort | 13, 36, 8, 39 | small tanks on today's map |
+| Houses in the fort | about 14, round 9, 37 and 4, 31 | number ours; there was a small town inside |
+| Sikandra | 29, 41: 10 houses of red stone and mud, a street from the gate to the plain, gardens | Cunningham: houses, tombs and gardens once reached from Bayana to here. After the summary of the Shokoohys' book much was given up after 1505: let a few houses stand empty |
+| Bayana town | 54, 14, within 6 tiles: 22 houses, a bazaar along the road from 54, 10 to 53, 18 | number ours |
+| Town wall | a low wall north and east of the town, from 51, 9 by 58, 9 to 58, 16 | that there was a city wall follows from the name of a ward, "within and without"; its course is guessed |
+| Wells | 56, 13, 31, 41, 21, 59 | guessed |
+| Sanga's camp | 19, 60; Hasan Khan 47, 48; Marwar and Amber -2, 43; a fourth post at 60, 24 | tents in the round, horses, a kitchen |
+
+## What may be fought over, and what not
+Fought over: the gates, the wall, the towers, the camps, the roads. Never a target, only named: the minar and the pillar in the citadel; the lower mosque by the gate (4, 35); the great mosque of Sikandra at the foot of the hill (27, 39) and the two smaller ones; in the town the old mosque and its neighbour, which was a temple and a mosque by turns (Ukha Mandir and Ukha Masjid, 55, 12), the minar of 1520 beside them, the tomb of Abu Bakr west of the town, all homes and tombs. Places inside the town are guessed.

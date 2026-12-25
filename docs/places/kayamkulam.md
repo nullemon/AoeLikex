@@ -1,0 +1,77 @@
+# Kollam and Kayamkulam, 1742 to 1747
+
+Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/kayamkulam.json`. Sketch plan with north, scale and tile numbers: [kayamkulam.jpg](kayamkulam.jpg) (left: the measured ground; right: the land of the game).
+
+Two places in one land. **Kollam** (the lines, the Dutch fort, the lake Ashtamudi) is the right side, **Kayamkulam** (the lake, the palace of Krishnapuram, the town) the left side. The sea lies along the bottom: north points to the left (290 degrees).
+
+## Sources
+- Mark de Lannoy, [The Kulasekhara Perumals of Travancore](https://archive.org/details/2348448920908238) (1997), from the papers of the Dutch East India Company, pages 112 to 115, 121 to 125 and 167 to 170, **read**: both sieges, the general, the drill.
+- [Diary of Captain Hackert](https://archive.org/details/selectionsfromre10madr), October 1739 to June 1740, in Dutch (Madras Dutch Records no. 10): the attack of 9 to 12 November 1739 on the lines south of Kollam, **read**.
+- Galletti, [The Dutch in Malabar](https://archive.org/details/cu31924023942828), with Van Gollenesse’s memoir of 1743, pages 55 to 56, **read**: the Dutch fort and the king’s town lie inside the lines of the ruler; the works of Travancore were a stone’s throw away.
+- V. Nagam Aiya, [Travancore State Manual 1](https://archive.org/download/travancorestate00aiyagoog/travancorestate00aiyagoog_djvu.txt), pages 24 to 25 and 343 to 345, **read**: the lakes, the wars, the empty palace.
+- [Krishnapuram Palace](https://en.wikipedia.org/wiki/Krishnapuram_Palace), [St Thomas Fort](https://en.wikipedia.org/wiki/St_Thomas_Fort), copies of November 2023, **read**.
+- Today’s map and photograph from above ([OpenStreetMap](https://www.openstreetmap.org), Esri), only looked at, for the line of the shore and of the lakes. No old plan of the lines was found.
+
+## Coordinates and tiles
+| Mark | Lat, lon of the tile | Tile | How we know |
+|---|---|---|---|
+| Lines | 8.8913, 76.5760 | 57, 26 | middle of the walled ground; the lines are named, their course is **guessed** on the neck between lake and sea |
+| SimaGate | 8.8856, 76.5797 | 60, 21 | guessed |
+| KayamGate | 8.8940, 76.5686 | 58, 33 | guessed |
+| DutchFort | 8.8856, 76.5683 | 64.8, 30.5 | OpenStreetMap: fort at Tangasseri (8.8817, 76.5685), moved about 400 m inland |
+| KingHouse | 8.8923, 76.5824 | 53.5, 21 | named as inside the lines, spot guessed |
+| Sima | 8.8859, 76.5955 | 53, 8 | *Quilon de Sima*, the part of the town held by Travancore’s friend: south-east of the lines by Hackert’s march, spot guessed |
+| SouthBattery | 8.8850, 76.5879 | 57, 14 | guessed |
+| EastBattery | 8.8819, 76.5842 | 61, 16 | guessed |
+| Camp | 8.8781, 76.6007 | 57, 1 | guessed |
+| DrillYard | 8.8879, 76.6059 | 47, 0 | guessed; in truth the men were drilled at the palace of Kalkulam and later at Mavelikara |
+| Krishnapuram | 9.1503, 76.5088 | 12.8, 34.6 | OpenStreetMap |
+| Tank | 9.1550, 76.5090 | 9, 36 | a large tank belongs to the palace; spot rough |
+| Kayamkulam | 9.1720, 76.5010 | -1.1, 48.3 | OpenStreetMap |
+| OpenField | 9.1374, 76.5044 | 25, 34 | invented |
+| Bar | 9.1368, 76.4666 | 41.5, 65.2 | measured: the mouth of the lake |
+| Ferry | 8.9137, 76.6072 | 25.9, 7.5 | a crossing of the lake by today’s Thevally; the ford is invented |
+| Neck | 9.0109, 76.5185 | 50.6, 49.2 | in the squeezed strip: way between lake and sea |
+
+## Real
+At each end 4.6 to 4.8 km of coast in true proportion, about 131 m to a tile along the shore and 116 m inland: the point of Tangasseri, the bay beside it, the arms of the Ashtamudi, the lake of Kayamkulam with its opening to the sea, the long sandbank before it, the flat land with the palace and the town.
+
+## Squeezed
+**The 26 km between them are drawn on 13 tiles.** In truth the way from Kollam to Krishnapuram is about 30 km, a long day’s march and more. The ground there is as flat as it is drawn. This is the only way to have both the walls of Kollam and the palace of the ruler in one battle.
+
+## Guessed
+The course of the lines, all camps and batteries, where the king’s house stood. The mouth of the lake: sandbanks on this coast open and close with the rains and have moved; today’s opening is held by a harbour wall, and we took it without the wall. How much of today’s shallow ponds was lake then is not known; they are drawn as land.
+
+## Where sources differ
+- **The end.** Most books: 1746. The Dutch papers: siege from April to 10 October 1747.
+- **Who led in 1742.** The State Manual: De Lannoy. The Dutch papers: Duijvenschot, with De Lannoy under him.
+- **The open battle.** The Manual speaks of a bloody war of about three years; nobody describes one great battle.
+- **The palace.** Marthanda Varma had an older palace taken down and built a small one; the palace of today is larger and later. What the older one looked like is not known.
+
+## Left out
+The harbour walls at both places, the canals of the 19th century, railway, bridges. The other arms of the Ashtamudi.
+
+## Free
+Trees, fields, animals.
+
+## To build
+| What | Tiles | Note |
+|---|---|---|
+| Lines of Kollam, corner by corner | 50, 17; 57, 17; 57, 21; 62, 21; 62, 33; 55, 33; 55, 27; 50, 27 | palm trunks, sand and stones, a second wall inside, bars before it. Strong side: 50 to 62, 17 to 21 |
+| Gates | 60, 21 (side n, to Quilon de Sima); 58, 33 (side s, to Kayamkulam) |  |
+| Towers | 57, 17; 57, 21; 62, 21; 50, 17; 62, 33 | wood |
+| Dutch fort | 63 to 66, 29 to 32 | stone, small, Dutch flag; it stands apart. In 1742 and 1747 it helped the ruler, in 1747 in secret |
+| King’s house | 53, 21 | tiled, one court |
+| Street and market | from 60, 21 to 58, 33; market at 58, 26 |  |
+| Houses in the lines | 51 to 61, 18 to 32 | about 20, for a garrison of 3,000 and the townspeople: our choice |
+| Tank | 55, 24 | guessed |
+| Quilon de Sima | 50 to 56, 5 to 11 | 8 to 10 houses |
+| Batteries of Travancore | 57, 14; 61, 16 | 3 guns and 2 mortars |
+| Camp and drill yard | 57, 1; 47, 0 | free ground of 7 by 7 tiles, a post for targets |
+| Palace at Krishnapuram | 10 to 15, 32 to 37 | steep tiled roofs, carved gables, low wall 6, 28; 18, 28; 18, 40; 6, 40 |
+| Palace tank | 8 to 10, 35 to 37 |  |
+| Town of Kayamkulam | -6 to 4, 43 to 53 | 14 to 16 houses, a market, boats at -2, 60 |
+| Boats | 43, 58; 27, 53 | long canoes on both lakes |
+
+## What may be fought over, and what not
+The lines, the batteries, the open field. The palace is not stormed: Kayamkulam offers terms. **Not targets:** the temples of Krishnapuram (beside the palace) and Oachira (9.136, 76.511), all churches at Kollam and by the lake, the houses. In truth the armies of the king burnt churches, temples and palaces here in May 1742 and plundered temples in 1746, by the Dutch papers; the game does not show it. The Dutch fort was never attacked by Travancore and is not a target.
