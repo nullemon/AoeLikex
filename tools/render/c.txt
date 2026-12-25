@@ -169,6 +169,8 @@ CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:4 py
 CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:5 python3 tools/blender/city.py render-out/start city_close day 40,300,-52,.30,.40,10
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_x_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow house_a4
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow market_a4
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow wonder_a4
 python3 tools/blender/grow.py render-out/moss/grow storehouse_a3
 python3 tools/blender/grow.py render-out/moss/grow storehouse_a4
 python3 tools/blender/grow.py render-out/moss/grow elephantpen

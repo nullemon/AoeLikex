@@ -150,6 +150,7 @@ CAST=/tmp/pavilion_cast W=1920 H=1080 SAMPLES=64 THREADS=2 LOD=1.6 TILE=3x2:3 py
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_x_a3
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow gate_y_a4
 REDO=1 python3 tools/blender/grow.py render-out/moss/grow stable_a4
+REDO=1 python3 tools/blender/grow.py render-out/moss/grow barracks_a4
 python3 tools/blender/grow.py render-out/moss/grow gate_x
 python3 tools/blender/grow.py render-out/moss/grow gate_y_a2
 python3 tools/blender/grow.py render-out/moss/grow tower_a4
