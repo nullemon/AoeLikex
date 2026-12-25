@@ -40,7 +40,7 @@ export const kasahrada = {
 
   setup(g) {
     begin(g, { came: 0, bands: 0, dry: 0.3, met: [0, 0], shut: 0, alone: 0, said: 0, next: 0 });
-    for (const [k, x, y] of [['house', 28, 58], ['house', 32, 57], ['house', 27, 62], ['house', 30, 61], ['storehouse', 33, 64]]) calm(raise(g, k, 0, O + x, O + y)); // the village at the foot of the mountain
+    for (const [k, x, y] of [['house', 28, 58], ['house', 32, 57], ['house', 27, 62], ['house', 30, 61], ['house', 24, 60], ['house', 25, 56], ['house', 24, 64], ['storehouse', 33, 64]]) calm(raise(g, k, 0, O + x, O + y)); // the village at the foot of the mountain
     for (const [x, y] of [[52, 72], [49, 75], [54, 69]]) calm(raise(g, 'camp', 0, O + x, O + y));
     const Q = put(g, 'naiki', 0, CAMP.x, CAMP.y)[0]; Q.umbrella = true; // the umbrella is the king's
     put(g, 'spearman', 0, CAMP.x - 5, CAMP.y - 6, 10, 5); put(g, 'swordsman', 0, CAMP.x - 1, CAMP.y - 6, 5, 3); put(g, 'archer', 0, CAMP.x - 3, CAMP.y - 3, 10, 5); put(g, 'elephant', 0, CAMP.x + 3, CAMP.y - 3, 2, 2); put(g, 'warelephant', 0, CAMP.x - 3, CAMP.y + 1, 1);

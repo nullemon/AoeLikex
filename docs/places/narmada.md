@@ -35,6 +35,8 @@ The plain between the hills and the river, from north to south.
 ## Guessed
 That three passes were used, and which. The west and the east one lie where the measured edge is lowest or cut by a stream; everything between them is closed by us, though men on foot may climb it in truth. The three fords. Who stood where. That a trick with dust was used is our invention.
 
+The streets of the town: fifteen houses, stores and a market in rows down to the bank stand for Mahishmati, an old city. We found no plan of it.
+
 ## Left out, because later
 The fort, the steps and the temples of Maheshwar (18th century), the dams on the Narmada and their lakes, the roads and canals of today.
 
