@@ -393,3 +393,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:2
+AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=480-559/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
