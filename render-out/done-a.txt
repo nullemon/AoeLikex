@@ -407,3 +407,4 @@ mkdir -p render-out/lodihorse && python3 tools/blender/mewar.py render-out/lodih
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes aliquli:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes aliquli:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samrathemu:1
