@@ -1,0 +1,73 @@
+# Dholpur, 1518 or 1519
+
+Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/dholpur.json`. Sketch plan with north, scale and tile numbers: [dholpur.jpg](dholpur.jpg) (left: the measured ground; right: the land of the game).
+
+North is up on the screen. One tile is about 64 m. The Chambal runs along the lower edge, from left to right.
+
+## Sources
+- [Sarda, Maharana Sanga](https://archive.org/download/maharanasangahin00sardrich/maharanasangahin00sardrich_djvu.txt), pages 60 to 62: read. The generals of Delhi, their order (right wing, centre), the flight towards Bayana. He uses the Afghan histories in Elliot's translation.
+- [The memoirs of Babur](https://www.gutenberg.org/ebooks/44608.txt.utf-8), translated by Beveridge: read. Ibrahim's nobles turned against him "at Dulpur"; the fort was held by Muhammad Zaitun; in 1528 Babur crossed the Chambal from here; the beaked hill of red stone, 2 miles west, with Sultan Sikandar's dam and its lake.
+- [Cunningham, Report of a Tour in Eastern Rajputana in 1882-83](https://archive.org/details/in.gov.ignca.85073), chapter 30: read. The tomb of Bibi Zarina one mile south of the town, probably the mother of Sultan Sikandar, dated 1535 or 1536: later than the battle.
+- [Battle of Dholpur](https://en.wikipedia.org/wiki/Battle_of_Dholpur), [Dholpur](https://en.wikipedia.org/wiki/Dholpur): read. Sultan Sikandar took the town about 1500.
+- Shergarh: [a page on Islamic heritage](https://theislamicheritage.com/detail/Shergarh-Fort-Dholpur-), read only through a summary. An older fort, rebuilt by Sher Shah in 1540 and named after him. Its place comes from the map code on that page, and [OpenStreetMap](https://www.openstreetmap.org/?mlat=26.6700&mlon=77.9030) shows an outline of walls exactly there.
+- Today's map and a photograph from above: looked at only.
+
+## Coordinates and tiles
+| Mark | Lat, lon of the tile | Tile | How we know |
+|---|---|---|---|
+| Fort | 26.6705, 77.9025 | 46, 50 | outline of the walls on today's map; a spur between two ravines; measured |
+| Gate | 26.6718, 77.9017 | 44, 49 | the way in from the north today; that the gate stood there then is guessed |
+| Dholpur | 26.6835, 77.8965 | 24, 40 | southern part of today's town. Where the town lay in 1518 is not known |
+| Ford | 26.6605, 77.9040 | 60, 60 | the old bridge and the ferry road cross here today; the ford of that time is guessed |
+| Sanga | 26.6680, 77.8850 | 30, 72 | guessed |
+| Camp1 | 26.6935, 77.8875 | 1, 38 | guessed; the three separate camps are the invention of our chapter |
+| Camp2 | 26.7030, 77.9060 | 10, 5 | the same, the main camp by the road to Agra |
+| Camp3 | 26.6880, 77.9220 | 46, 6 | the same |
+| Husain | 26.7050, 77.8860 | -15, 25 | where Mian Husain stands aside and watches. That he did is told by one Afghan history; the place is guessed |
+| AgraRoad | 26.7065, 77.8990 | -2, 9 | direction from today's map |
+| BayanaRoad | 26.6990, 77.8785 | -16, 41 | direction from today's map |
+| BariRoad | 26.6790, 77.8785 | 9, 66 | direction from today's map |
+| GwaliorRoad | 26.6535, 77.9110 | 77, 61 | direction from today's map |
+
+## Real
+The town stands on a high plain of clay, about 175 m above the sea. Four kilometres south of its middle the Chambal lies 55 m lower in a broad bed of sand. Between them the plain is torn into ravines. The old fort stands on a spur between two of these. The bend of the river, coming from the south and turning east, is measured.
+
+## Squeezed
+The river is about 320 m wide in the game; the bed in nature is 400 to 500 m, the stream in the dry season less. Most ravines are far narrower than a tile: ten of them, drawn as closed lines, stand for hundreds.
+
+## Guessed
+- Where the battle was fought. Every source says only "near Dholpur".
+- The season. We take the dry months: the Chambal can be waded at two places. In the rains nobody crosses it without boats.
+- That the fort already stood here in 1518. Babur knows a fort at Dholpur, and Sher Shah's is said to stand on an older one.
+- The ravines have been growing for centuries. They may have been smaller then.
+
+## Where sources differ
+- Whether Sultan Ibrahim was here himself (Wikipedia) or Mian Makhan led (Sarda).
+- 1518 or 1519.
+- Whether Mian Husain went over to Sanga, stood aside, or attacked later.
+- The older fort: built by a Raja Maldeo, 1532 or thousands of years ago, say web pages. None gives a proof.
+
+## Left out
+The tomb of Bibi Zarina (later). Babur's garden, tank and wells of 1528, west of this land. Sultan Sikandar's dam and lake, also farther west. Both bridges, the railway, today's town and works.
+
+## Free
+Trees, fields, animals. Gharials and river turtles live in the Chambal: they may lie on the sand, and nobody harms them.
+
+## To build
+| What | Tiles | Note |
+|---|---|---|
+| Wall of the fort | 43, 49; 47, 45; 50, 48; 49, 50; 51, 52; 49, 55 | corner by corner, after the outline on today's map (about 450 by 400 m) |
+| Gate | north 44, 48 (side n) | in the north, where the spur joins the plain |
+| Towers | at the corners, two at the gate | number unknown |
+| In the fort | commander's house 47, 47, barracks 46, 50, store 48, 52, well 48, 50 | all guessed. The fort looks on: its small garrison is not needed for the chapter |
+| Town | 24, 40, within 6 tiles: 16 houses, a bazaar along the road from 20, 37 to 27, 43, two wells 24, 37, 23, 44 | red Dholpur stone and mud; the number is ours |
+| Tank | 17, 37, 4 by 3 tiles | guessed |
+| First camp (Mian Makhan) | 1, 38 | 8 tents in a ring, drum on a stand, horse lines, cooking places. In the game each camp has its own drum |
+| Second camp, the largest (Farmuli and Daulat Khan) | 10, 5 | 12 tents, elephants, the big standard |
+| Third camp (Mian Maruf) | 46, 6 | 8 tents, at the edge of the ravines |
+| Mian Husain | -15, 25 | a thousand horsemen in the source; here a band that stands still |
+| Sanga's camp | 30, 72 | behind the first ravine; from here one ravine road leads north and one to the ford |
+| Ferry | 60, 64 | two flat boats pulled up on the sand, a hut |
+
+## What may be fought over, and what not
+Fought over: the three camps, the roads. The fort is a place on the map, not a target of this chapter. Never a target: the homes of the town. Temples and mosques of 1518 are not known to us by place; if one is shown in the town, nobody attacks it. The ferrymen and their boats are left in peace.
