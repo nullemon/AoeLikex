@@ -236,3 +236,4 @@ CAST=/tmp/introfort214 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py d
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small gudapura_1 whole
 CAST=/tmp/introhoh15 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 86,87,88,89,90,91
 CAST=/tmp/introrivf01 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 8-15
+python3 tools/blender/pixel_art.py render-out/r naiki:6
