@@ -277,3 +277,4 @@ python3 tools/blender/pixel_art.py render-out/r ghuridlancer:4
 mkdir -p render-out/bajiprabhu && python3 tools/blender/maratha.py render-out/bajiprabhu bajiprabhu:2
 mkdir -p render-out/shivajirides && python3 tools/blender/maratha.py render-out/shivajirides shivajirides:3
 mkdir -p render-out/rustamzaman && python3 tools/blender/maratha.py render-out/rustamzaman rustamzaman:1
+mkdir -p render-out/marathahorse && python3 tools/blender/maratha.py render-out/marathahorse marathahorse:4
