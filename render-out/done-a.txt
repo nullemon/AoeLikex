@@ -133,3 +133,4 @@ mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_kee
 python3 tools/blender/rise.py render-out/rise3b house3_a3
 mkdir -p render-out/startdraft && CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep W=720 H=1280 SAMPLES=32 THREADS=2 python3 tools/blender/pavilion.py render-out/startdraft far_tall:land,city,road
 python3 tools/blender/rise.py render-out/rise3b storehouse_a3
+python3 tools/blender/rise.py render-out/rise3b tower_a3
