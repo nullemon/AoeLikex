@@ -33,3 +33,8 @@ exit 1  mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 py
     o, a = k['oR'], Vector(k['ax']).normalized(); return dict(k, armL=1, rein=1, oL=tuple(o[i] + a[i] * d / SCALE for i in range(3)))
            ~^^^^^^
 KeyError: 'oR'
+exit 1  mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small tarain_3 whole
+  File "/home/user/AoeLikex/tools/blender/moves_horse.py", line 167, in two
+    o, a = k['oR'], Vector(k['ax']).normalized(); return dict(k, armL=1, rein=1, oL=tuple(o[i] + a[i] * d / SCALE for i in range(3)))
+           ~^^^^^^
+KeyError: 'oR'
