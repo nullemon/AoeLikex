@@ -229,13 +229,14 @@ CAST=/tmp/introfort211 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py d
 CAST=/tmp/introhoh13 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 50,51,52,53,54,55
 CAST=/tmp/introhoh15 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm14 horses 86,87,88,89,90,91
 CAST=/tmp/introfort214 W=1280 SAMPLES=14 python3 tools/blender/opening_fort.py draw render-out/introfilm16 142,143
-python3 tools/blender/pixel_art.py render-out/r naiki:6
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small gudapura_1 whole
 CAST=/tmp/introrivf01 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 8-15
+python3 tools/blender/pixel_art.py render-out/r naiki:6
 CAST=/tmp/introrivf07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 56-63
+CAST=$(mktemp -d) W=1280 SAMPLES=14 KEEPEXR=1 python3 tools/blender/opening_village.py draw render-out/introfilm20_test 0
+mkdir -p render-out/story_small2 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small2 kalinga_3 whole
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 ALPHA=1 TILE=3x2:2 python3 tools/blender/pavilion.py render-out/start2 near:frame,cloth,lamp,table
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:0-1/192 python3 tools/blender/credits.py render-out/start2 steps
-mkdir -p render-out/story_small2 && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small2 kalinga_3 whole
 CAST=/tmp/introrivf13 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm22 104-111
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small tarain2_1 whole
 mkdir -p render-out/story_small && W=1000 SAMPLES=16 RES=44 THREADS=4 python3 tools/blender/story_box.py render-out/story_small hydaspes_4 whole

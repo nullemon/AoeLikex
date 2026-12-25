@@ -263,6 +263,58 @@
   ],
   "key": "fa6a75fc74c9"
  },
+ "chakan_story": {
+  "s": 39.71,
+  "at": [
+   0.04,
+   6.27,
+   15.38,
+   22.68,
+   25.96,
+   28.52,
+   33.36,
+   36.52
+  ],
+  "say": [
+   "While Shivaji is shut in at Panhala, a second enemy has come from the north.",
+   "Shaista Khan, the uncle of the emperor Aurangzeb and an experienced governor, holds Pune with a great army.",
+   "On his road lies Chakan: a small fort on flat ground, with a ditch, a wall and you.",
+   "You are Firangoji Narsala.",
+   "You have a few hundred men.",
+   "But it is the rainy season, and wet powder does not burn.",
+   "Nobody expects you to win.",
+   "Hold out for as many days as you can."
+  ],
+  "key": "4b01c9d7de4e"
+ },
+ "chakan_truth": {
+  "s": 72.54,
+  "at": [
+   0.04,
+   4.23,
+   12.26,
+   15.68,
+   21.8,
+   34.55,
+   43.24,
+   52.47,
+   59.93,
+   65.76
+  ],
+  "say": [
+   "What happened at Chakan in sixteen sixty.",
+   "the small fort held out against the Mughal army from the twenty-third of June to the fourteenth of August.",
+   "Then a mine tore a gap in the wall.",
+   "The fight in the gap lasted two days, and Firangoji gave up the fort.",
+   "Shaista Khan had lost two hundred and sixty-eight men killed and six hundred wounded there; another count says two hundred and eighty-six.",
+   "How the garrison fared is told differently: most of them are said to have been killed in the storm.",
+   "Later accounts tell that the Khan honoured Firangoji for his courage, offered him a post, and let him go when he declined.",
+   "Digging against the mine and the second wall are ours, taken from other sieges of those centuries.",
+   "Rajput princes such as Bhao Singh Hada fought on the Mughal side.",
+   "Shaista Khan settled in Pune after that, in the house where Shivaji had grown up."
+  ],
+  "key": "c171be16ae10"
+ },
  "chittor_1": {
   "s": 33.21,
   "at": [
@@ -546,14 +598,14 @@
   "key": "bffe9dccab82"
  },
  "dewair_3": {
-  "s": 30.61,
+  "s": 30.24,
   "at": [
    0.04,
    4.96,
    8.41,
    11.47,
-   20.21,
-   28.02
+   19.84,
+   27.66
   ],
   "say": [
    "After Dewair, other garrisons saw that no help was coming.",
@@ -563,7 +615,7 @@
    "They were soldiers far from home, in small forts, among hills where the other side knew every path.",
    "And now the road was open."
   ],
-  "key": "37d2b0233645"
+  "key": "8c6100c2ff48"
  },
  "dewair_4": {
   "s": 31.71,
@@ -2397,6 +2449,120 @@
   ],
   "key": "282a0b010578"
  },
+ "panhala_story": {
+  "s": 47.01,
+  "at": [
+   0.04,
+   9.56,
+   14.83,
+   20.56,
+   23.82,
+   26.88,
+   35.53,
+   40.07,
+   43.41
+  ],
+  "say": [
+   "For months the army of Bijapur has lain around Panhala, and Siddi Jauhar, who leads it, is not a man who sleeps.",
+   "Netaji has struck at the ring night after night and could not break it.",
+   "Tonight it rains so hard that a sentry can hardly see his own spear.",
+   "Two litters stand ready at two gates.",
+   "One will carry Shivaji.",
+   "In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go.",
+   "Whichever litter they find first, they will take for the king's.",
+   "Baji Prabhu walks beside you.",
+   "Reach the road to Vishalgad before morning."
+  ],
+  "key": "a0f6eef5f2d9"
+ },
+ "panhala_truth": {
+  "s": 81.53,
+  "at": [
+   0.04,
+   4.28,
+   10.73,
+   14.98,
+   23.96,
+   31.12,
+   39.71,
+   50.25,
+   54.27,
+   65.15,
+   70.4
+  ],
+  "say": [
+   "What happened in the summer of sixteen sixty.",
+   "Siddi Jauhar, lord of Kurnool, had shut Shivaji in at Panhala since March.",
+   "Shivaji got out by night and reached Vishalgad.",
+   "On what night is disputed: tradition says the thirteenth of July, some modern books late August or September.",
+   "Soon afterwards, in August or September, Panhala was handed over to Bijapur.",
+   "How many went with him is disputed too: six hundred by the usual account, several thousand by others.",
+   "That Shiva Kashid let himself be caught in Shivaji's place, and was killed when they saw their mistake, is tradition.",
+   "We found no paper of the time that names him.",
+   "One modern account tells it quite differently: Shivaji and Siddi Jauhar had secretly come to terms, and the siege was partly for show.",
+   "The two gates, the posts and the two roads of our battle are guessed.",
+   "Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal with Shivaji."
+  ],
+  "key": "7976087be39d"
+ },
+ "pavankhind_story": {
+  "s": 37.27,
+  "at": [
+   0.04,
+   3.35,
+   9.86,
+   17.84,
+   21.34,
+   23.91,
+   28.05,
+   31.36,
+   35.04
+  ],
+  "say": [
+   "You are Baji Prabhu Deshpande.",
+   "Shivaji has been on the road all night, and the men of Bijapur are close behind.",
+   "Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it.",
+   "Shivaji did not want to leave you.",
+   "You told him to go.",
+   "When he is safe in the fort, its guns will fire.",
+   "Until then nobody passes.",
+   "There will be more of them than you can count.",
+   "You need not count them."
+  ],
+  "key": "ccdd90dedb87"
+ },
+ "pavankhind_truth": {
+  "s": 77.62,
+  "at": [
+   0.04,
+   3.2,
+   10.95,
+   13.96,
+   17.65,
+   31.28,
+   40.53,
+   47.94,
+   55.15,
+   59.15,
+   62.84,
+   71.02
+  ],
+  "say": [
+   "What happened in the pass.",
+   "Baji Prabhu held it, Shivaji reached Vishalgad, and Baji Prabhu was killed.",
+   "That much is on record.",
+   "The rest is part record, part song.",
+   "That three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July sixteen sixty, is tradition.",
+   "Modern books put it as late as September, and speak of about seven hundred dead on Shivaji's side.",
+   "The battle is told as three assaults; Siddi Masud and Fazl Khan led the pursuers.",
+   "In arms the day went to Bijapur, which gained the road and, soon afterwards, Panhala.",
+   "What it had wanted was the king, and he was gone.",
+   "Baji Prabhu was about forty-five.",
+   "He had once served another lord of these valleys, and came to Shivaji when Shivaji took that lord's fort.",
+   "Tradition says that Shivaji gave the pass its new name, Pavan Khind, the holy pass."
+  ],
+  "key": "1e57a7c79ba6"
+ },
  "pratapgad_story": {
   "s": 46.2,
   "at": [
@@ -2922,5 +3088,61 @@
    "His neighbours had reason to fear the king: he had put to death many great nobles, forty-two by one account."
   ],
   "key": "20181d37712c"
+ },
+ "vatapi_story": {
+  "s": 43.51,
+  "at": [
+   0.04,
+   5.16,
+   9.23,
+   13.75,
+   16.58,
+   24.86,
+   31.85,
+   36.05,
+   39.89
+  ],
+  "say": [
+   "You are Pulakeshin, and you have been king for more than thirty years.",
+   "You once humbled the Pallavas before Kanchi.",
+   "Then you marched there again, and three times they threw you back.",
+   "Now they have followed you home.",
+   "Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left.",
+   "The town lies at the mouth of a ravine between two rocky hills, and behind it is the lake.",
+   "Whoever holds the hills looks down into the streets.",
+   "Hold both hills and the town until dark.",
+   "At night your men know the paths, and his do not."
+  ],
+  "key": "28ba459eb8b9"
+ },
+ "vatapi_truth": {
+  "s": 73.64,
+  "at": [
+   0.04,
+   4.38,
+   6.84,
+   16.84,
+   20.42,
+   28.91,
+   34.69,
+   38.67,
+   50.54,
+   65.27,
+   70.44
+  ],
+  "say": [
+   "What happened in six hundred and forty-two.",
+   "Vatapi fell.",
+   "The Pallava king Narasimha took the name \"Taker of Vatapi\", and an inscription of his is still to be seen in the town.",
+   "Pulakeshin is not heard of again.",
+   "He is presumed to have died in the battle, but no record of the time that we know tells how.",
+   "Later tales say that the town was burnt to the ground; we do not know.",
+   "The Pallavas held it for about twelve years.",
+   "Then Pulakeshin's son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until seven hundred and fifty-three.",
+   "Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas.",
+   "In his first war before Kanchi both sides claimed the victory.",
+   "The night attack in this game is ours."
+  ],
+  "key": "71c562c32313"
  }
 }
