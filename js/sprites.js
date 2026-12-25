@@ -5,7 +5,7 @@ import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
 import { LOOK } from './looks.js';
 import { openSheet, LEAN } from './sheets.js';
 import { flora } from './flora.js';
-import { PICS, aside } from './grove.js';
+import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
 import { freshJson, freshImage, fresh, stamped } from './fresh.js';
 
@@ -44,7 +44,7 @@ const CROPS = {
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
-const BUSTS = new Set(['ashoka', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
+const BUSTS = new Set(['ashoka', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
   'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
 export class Sprites {
   constructor() {
@@ -138,6 +138,7 @@ export class Sprites {
   // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
   prepare(game) {
     const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
+    if (game.time < 1) clearView(flora(game.map), game.map, game.ents.filter((e) => e.kind === 'unit'));
     const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
   }
   // The trees of this land (js/grove.js): only their pictures are fetched, and those of the land before are let go. Null when all are at hand.
@@ -299,7 +300,7 @@ export class Sprites {
     else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / (times[name] || (name === 'guard' ? 1.2 : 2.8))) * count) % count;
     else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
-    else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7)) % count;
+    else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
@@ -438,7 +439,19 @@ export class Sprites {
     if (!m) return null; // no picture for it
     let img = this.raw[m.file]; const off = e.type === 'tree' && e.tx !== undefined ? aside(e.tx, e.ty) : null; // a little beside the middle of its tile
     if (LOOK.outline) { const key = 'o|' + m.file; let q = this.tinted.get(key); if (!q) this.tinted.set(key, (q = { c: this.finish(img, m.pixel ? 0.5 * m.pixel : 1) })); q.used = this.now; img = q.c; }
+    if (e.type === 'stone' && this.crag === 'basalt' && img) img = this.basalt(img, m.file);
     return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax - (off ? off[0] * m.pixel : 0), ay: m.ay - (off ? off[1] * m.pixel : 0) };
+  }
+
+  // In the Sahyadri every rock is black basalt: the pale one is darkened there.
+  basalt(img, file) {
+    const key = 'basalt|' + file; let q = this.tinted.get(key);
+    if (!q) {
+      const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = img.width; c.height = img.height; x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(112,101,98)'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
+      this.tinted.set(key, q = { c });
+    }
+    q.used = this.now; return q.c;
   }
 
   // Pictures of things being used up (tools/blender/stages.py): one frame of a tree, rock, fruit bush or rice field. Null while it is still loading.

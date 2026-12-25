@@ -1,5 +1,5 @@
 // Shivaji, The Storm: the night in Pune, 5 April 1663. Facts and sources: docs/campaigns.md, section 6; the ground and the town: docs/places/pune.md.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, station, leave } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, station, leave, alive, atLeast, until } from './kit.js';
 import { UNITS } from '../data.js';
 import { many, far, know, mapped, ping, calm, go } from './pratap_land.js';
 import { begin, tiles } from './shivaji_land.js';
@@ -155,7 +155,11 @@ export const pune = {
     else out.push('Bring the two other bands to the lane north of the house, out of the light', { text: `Stay with the wedding until midnight: ${clock(Math.max(0, MIDNIGHT - g.time))}`, bar: Math.min(1, g.time / MIDNIGHT) });
     if (!T.loud && T.seen > 0) out.push({ text: 'A watchman is looking at you', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true });
     if (rooms && T.woke) out.push(`${rooms} unarmed people are in the house. No harm may come to them`);
-    if (T.loud && !T.struck) out.push('The camp is awake'); out.push(`Your men: ${soldiers(g, 0).length}`, { text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : T.king ? 1 : 0 }); return out;
+    if (T.loud && !T.struck) out.push('The camp is awake'); out.push(`Your men: ${soldiers(g, 0).length + T.home}. You need at least ${need + 1}`, { text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : T.king ? 1 : 0 }); return out;
+  },
+  risks(g) {
+    const T = g.task, K = mine(g, 1, 'shaistakhan')[0], n = soldiers(g, 0).length + T.home;
+    return [T.king ? { text: 'Shivaji Maharaj is out' } : alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(n, LEAST[g.difficulty] + 1), T.window && !T.struck && K && { text: 'He is at the window!', bad: true, more: true }, T.hurt > 0 && { text: 'Blades among the unarmed people!', bad: true, more: true }, T.dark && until('Morning', 420 - g.time, true)];
   },
 
   ending(g) {

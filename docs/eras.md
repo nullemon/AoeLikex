@@ -129,9 +129,11 @@ Each people shouts in the tongue its own battle poems were written in. No cry na
 | Kingdoms of the north, Gram to Kila Age | *abhidravata* | Charge! | Mahabharata, Drona Parva 7.93.30: the princes shout "abhidravata, gṛhṇīta" ([text](http://www.indika.pl/tlumaczenia/mahabharata/7-ksiega-drony-dro%E1%B9%87a/7-77-121-smierc-dzajadrathy/x-18/)) |
 | | *gṛhṇīta* | Seize them! | the same verse |
 | | *tiṣṭha tiṣṭha* | Stand (and fight)! | Mahabharata 9.8.44 ([text](https://enjoylearningsanskrit.com/scriptures/mahabharata/book-9/chapter-8/verse-44)) |
-| | *hata hata* | Strike down! (to many) | Drona Parva: "hata droṇaṃ hata droṇam" ([text](https://texts.wara.in/itihasa/mahabharata/dronaparva/)) |
+| | *praharata* प्रहरत | Strike! (to many) | plain form of the verb pra-hṛ, "to strike a blow" (Hindi प्रहार); guessed as a cry. It replaces *hata hata* (Drona Parva), which is right Sanskrit but sounds to a Hindi ear like "hat, hat!", the way one shoos a goat |
 | | *jahi jahi* | Strike! (to one) | the form stands in Bhagavad Gita 11.34, "jahi ... yudhyasva" ([text](https://enjoylearningsanskrit.com/scriptures/bhagavad-gita/chapter-11/verse-34)); said twice by us |
-| The north in the Shahi Age, matchlockmen, cannon | *māru māru, dharu dharu* | Strike! Seize! | Tulsidas, Ramcharitmanas (1574, in Awadhi), book of the war: "māru māru dharu dharu dharu mārū", the noise of the battlefield ([text](https://vignanam.org/samskritam/sri-rama-charita-manasa-lanka-kanda.html)) |
+| The north in the Shahi Age, matchlockmen, cannon | *māro! māro!* मारो! मारो! | Strike! Strike! | the form of today for the *māru māru* of Tulsidas, Ramcharitmanas (1574, in Awadhi), book of the war: "māru māru dharu dharu dharu mārū", the noise of the battlefield ([text](https://vignanam.org/samskritam/sri-rama-charita-manasa-lanka-kanda.html)). The old form itself is hardly understood now (owner, 25 December) |
+| | *hamlā karo!* हमला करो! | Attack! | plain Hindi, guessed. *Pakṛo!* (Seize them!) would be the form of today for *dharu*, but the speech model cannot say its ड़ |
+| | *āge baṛho!* आगे बढ़ो! | Forward! | plain Hindi, guessed |
 | Cholas | *eṭu eṭu, viṭu viṭu* | Up and at them! Let loose! | Kalingattupparani, song 404, on the Chola war of about 1110 ([text](https://www.projectmadurai.org/pm_etexts/utf8/pmuni0123.html)) |
 | Ghurids; the *savar* of the Shahi Age | *dih, dār, gīr* | Strike! Hold! Seize! | Shahnameh: "dih u dār u gīr" as the noise of battle ([text](https://ganjoor.net/ferdousi/shahname/mahmood/sh8)); Persian was the Ghurid court language ([Wikipedia](https://en.wikipedia.org/wiki/Ghurid_dynasty)) |
 | | *bikōshēd* | Strive! Fight on! | Shahnameh: commanders to their men, "bikōshēd u ham pusht jang āvarēd" ([text](https://ganjoor.net/ferdousi/shahname/hamavaran/sh6)) |
@@ -141,11 +143,15 @@ What they answer when a group is chosen or anyone is sent, spoken and not shoute
 
 | Who | Chosen | Sent | At work |
 |---|---|---|---|
-| North, villagers (women with women's voices) | *kiṃ karavāṇi* What shall I do? ([Ramayana 2.52.12](https://vedapath.app/en/ramayana/ayodhya-kanda/52/12), a charioteer to his lord); *ājñāpaya* Command me ([Ramayana, Yuddha Kanda 106.23](https://vedapath.app/ja/ramayana/yuddha-kanda/106/23)); *kiṃ kāryam* What is to be done? | *gacchāmi* I go; *tathā* So be it; *bāḍham* Very well ([Ramayana 7.43.5](https://enjoylearningsanskrit.com/scriptures/ramayana/book-7/chapter-43/verse-5), Lakshmana to a command) | gathering: *karomi* I am doing it, *ānayāmi* I bring it, *tathā*; building: *racayāmi* I build it, *kariṣyāmi* I shall do it, *bāḍham* |
-| The north in the Shahi Age | *hukm?* Your order?; *hāzir* Here, ready | *chalo* Let us go; *jo hukm* As you order | *abhī* At once; *ho jāegā* It will be done; *jo hukm* |
+| North, villagers (women with women's voices) | *kiṃ karavāṇi* What shall I do? ([Ramayana 2.52.12](https://vedapath.app/en/ramayana/ayodhya-kanda/52/12), a charioteer to his lord); *ājñāpaya* Command me ([Ramayana, Yuddha Kanda 106.23](https://vedapath.app/ja/ramayana/yuddha-kanda/106/23)); *kiṃ kāryam* What is to be done? | *gacchāmi* I go; *astu* अस्तु "So be it" (plain *tathā* means only "and" to a Hindi ear, and *bāḍham* sounds like "almond"; from general knowledge); *yathājñāpayasi* यथाज्ञापयसि As you command (the "you" form of the phrase of the old plays, *yad ājñāpayati*; from general knowledge) | gathering: *karomi* I am doing it, *ānayāmi* I bring it, *astu*; building: *racayāmi* I build it, *kariṣyāmi* I shall do it, *yathājñāpayasi* |
+| The north in the Shahi Age: soldiers | *hukam?* हुकुम? Your order? (so people of Rajasthan still speak to a lord); *kyā hukam hai?* What is the order?; *hāzir hū̃* I am here | *jo hukam* As you order; *calte haĩ* We are going; *abhī cale!* Off we go | |
+| its villagers | *hukam?*; *kahie?* Tell me; *kyā karnā hai?* What is to be done? | *abhī jātā hū̃* (a man) / *jātī hū̃* (a woman) I go at once; *ṭhīk hai* All right; *calte haĩ*; *jo hukam* | gathering: *abhī lātā / lātī hū̃* I bring it at once, *abhī kartā / kartī hū̃* I do it at once, *jī, abhī!* Yes, at once, *ṭhīk hai*; building: *abhī banāte haĩ* We build it at once, *ban jāegā* It will stand, *abhī kartā / kartī hū̃*, *jī, abhī!* |
+| its kings, who order and do not obey | | *calo!* Come!; *āge baṛho!* Forward!; *taiyār raho!* Be ready!; *mere sāth calo!* Come with me! | |
 | Cholas | *eṉṉa paṇi* What task?; *āṇai eṉṉa* What is the command? | *celvōm* Let us go; *naṉṟu* Good; *avvāṟē* Just so | |
 | Ghurids, *savar* | *farmān* Your order?; *āmāda-am* I am ready | *farmān baram* I obey ([Shahnameh, the king of Yemen to Fereydun](https://fa.wikisource.org/wiki/شاهنامه)); *ravēm* We go; *chunīn kunam* I will do so | |
 | Macedonians | *keleue* Command; *ti dei* What is needed? | *iōmen* Let us go; *estai tauta* It shall be done; *poiēsomen* We shall do it | |
+
+The Hindavi lines are the plain speech of the villages of the north as people know it today, chosen so that a Hindi speaker understands them at once; for the years 1300 to 1700 they are our guess. The owner, who speaks Hindi, agreed to the list on 25 December.
 
 Those without a link are plain sentences of the language, not quotations; someone who knows Sanskrit, Old Tamil, classical Persian, old Hindi and Greek should look them over.
 

@@ -78,7 +78,7 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670' },
 ] });
 // Not in the menu yet: shown only at the address ?chandbibi, until she has a figure of her own.
-if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:matchlockman', chapters: [
+if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
   { id: 'ahmednagar', title: 'The Breach', place: 'Maharashtra', year: 'February 1596' },
   { id: 'sonpet', title: 'Sonpet', place: 'Maharashtra', year: 'February 1597' },
 ] });

@@ -47,10 +47,17 @@ export function groundLight(ctx, list, time) {
 }
 
 // Right before the figure itself. f: the picture it is about to be drawn with
-export function rimLight(R, ctx, e, f, time) {
+export function rimLight(R, ctx, e, f, time, faint = 1) {
   if (!f || !f.pixel || !f.img.getContext) return;
   const c = rimOf(f.img, lightOf(e));
-  ctx.globalAlpha = breath(e, time);
+  ctx.globalAlpha = breath(e, time) * faint;
   R.blit(ctx, { img: c, pixel: f.pixel, sx: 0, sy: 0, sw: c.width, sh: c.height, ax: f.ax + RIM, ay: f.ay + RIM }, e.sx, e.sy);
   ctx.globalAlpha = 1;
+}
+
+// People who stand right in front of a hero hide him: then his line is drawn once more, faintly, over them. What stands further in front, a tree or a house, covers it as before.
+const FRONT = 32, FAINT = 0.5; // map pixels
+export const hidden = (list, e) => list.some((o) => o.kind === 'unit' && o !== e && !o.dead && o.z > e.z && o.z < e.z + FRONT && Math.abs(o.sx - e.sx) < 24);
+export function shineThrough(R, ctx, wait, z, time) {
+  while (wait.length && wait[0].e.z + FRONT <= z) { const { e, f } = wait.shift(); rimLight(R, ctx, e, f, time, FAINT); }
 }
