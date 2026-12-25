@@ -29,4 +29,11 @@ Made in Blender by our own scripts (tools/blender/portrait.py for the heads, too
 | Rani Naiki Devi | None known to us | Face and dress ours. The child king is not shown |
 | Rai Bagan | None known to us | Face and dress ours; helmet and mail because she led troops |
 | Humayun, Prince Murad, Man Singh, Abdur Rahim, Shaista Khan, Dilir Khan | Mughal court pictures exist or are said to exist | Not used yet: faces ours, dress in the general manner of the court |
+| Padshah Akbar, and as a boy of thirteen | Yes, the paintings of the Akbarnama, about 1590 | Round face, thin moustache, no beard, small flat turban with a plume, plain white coat; from memory, no single picture was copied. The boy: face ours |
+| Samrat Hemu, Bairam Khan, Ali Quli Khan, Duda and Bhoj | Not searched for yet | Faces ours; colours as their figures in the game |
+| Suhail Khan | None known to us | About 45, no beard, African features, as docs/writing/figures-needed.md gives him (Ferishta; an African family is likely, not proved); white turban of the Deccan, ours |
 | All others | None known to us | Faces ours; dress as their figures in the game wear it, so that one knows them again |
+
+## Headgear
+
+So that no two men share one hat, `headgear` in tools/blender/busts.py makes twelve kinds, given out by court and time: the tight turban of the Deccan with a gold band, a pointed quilted cap in a roll of cloth, the loose Afghan turban round a cone, the fluted cap of the Timurids, the wide Maratha turban, the high wound turban of the Rajputs, a twisted roll with the hair seen above it, a very large round turban, and four helmets. All of these forms are ours, in the general manner of the time and from memory; none is copied from one picture.

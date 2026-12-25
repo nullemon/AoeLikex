@@ -49,7 +49,7 @@ export class Town {
       case 'market': return Math.abs(a - 7) * 0.8 + Math.abs(side - h - 0.7) * 1.4;
       case 'barracks': case 'range': case 'stable': return Math.abs(a - 9) * 0.6 + Math.abs(side - 6) * 0.6 + (behind ? 4 : 0);
       case 'elephantpen': return Math.abs(r - 11) * 0.8 + (behind ? 2 : 0) + Math.max(0, 6 - side) * 0.4;
-      case 'tower': return Math.abs(r - (age >= 3 ? 10.5 : 9.5)) + 2.2 * houses.towers.filter((q) => Math.hypot(q.x - tx - h, q.y - ty - h) < 9).length + (houses.towers.length ? 0 : Math.max(0, 6 - a) * 0.5 + side * 0.3);
+      case 'tower': case 'malik': return Math.abs(r - (age >= 3 ? 10.5 : 9.5)) + 2.2 * houses.towers.filter((q) => Math.hypot(q.x - tx - h, q.y - ty - h) < 9).length + (houses.towers.length ? 0 : Math.max(0, 6 - a) * 0.5 + side * 0.3);
       default: return r;
     }
   }
@@ -63,7 +63,7 @@ export class Town {
       case 'farm': return r + (behind ? 0 : a < 3 ? 2.5 : 9) - (houses.fields.some((q) => Math.abs(q.x - tx - h) + Math.abs(q.y - ty - h) < size + 0.5) ? 2.5 : 0);
       case 'market': return Math.min(Math.abs(a - 11), Math.abs(a - 3)) * 0.6 + Math.abs(side - h - 5.2) * 1.4;
       case 'barracks': case 'range': case 'stable': case 'elephantpen': return 0.9 * Math.min(Math.abs(side - h - DRILL[2] - 0.3) + Math.max(0, Math.abs(a - 17) - 3.5), Math.abs(a - h - DRILL[1] - 0.3) + Math.max(0, Math.abs(side - 6) - 3.5) + 0.8); // round the drill ground
-      case 'tower': return Math.abs(r - 14) * 0.8 + 2.2 * houses.towers.filter((q) => Math.hypot(q.x - tx - h, q.y - ty - h) < 12).length + (houses.towers.length ? 0 : Math.max(0, 10 - a) * 0.4 + side * 0.2);
+      case 'tower': case 'malik': return Math.abs(r - 14) * 0.8 + 2.2 * houses.towers.filter((q) => Math.hypot(q.x - tx - h, q.y - ty - h) < 12).length + (houses.towers.length ? 0 : Math.max(0, 10 - a) * 0.4 + side * 0.2);
       default: return r;
     }
   }
@@ -72,7 +72,7 @@ export class Town {
   // Where its soldiers stand when they have nothing to do.
   get drill() { const [x, y] = this.world((DRILL[0] + DRILL[1]) / 2, 0); return { x, y }; }
   // The best place for a building near the hall, or null. ok(tx, ty, size): may it stand there?
-  best(game, type, age, ok = () => true, most = this.old ? 15 : { farm: 15, house: 17, market: 17, tower: 19 }[type] || 27) {
+  best(game, type, age, ok = () => true, most = this.old ? 15 : { farm: 15, house: 17, market: 17, tower: 19, malik: 21 }[type] || 27) {
     const size = BUILDINGS[type].size, mine = game.ents.filter((e) => e.kind === 'building' && e.owner === this.owner && !e.dead), houses = mine.filter((e) => e.type === 'house'); houses.towers = mine.filter((e) => e.type === 'tower');
     const jit = (x, y) => ((Math.imul(x * 73 + y * 179 + this.map.nodes.length, 2654435761) >>> 16) & 255) / 255 * (age === 1 ? 0.9 : 0.25); let best = null, low = 1e9; const field = type === 'farm'; houses.fields = mine.filter((e) => e.type === 'farm');
     for (let ty = this.y - most; ty <= this.y + most; ty++) for (let tx = this.x - most; tx <= this.x + most; tx++) {
