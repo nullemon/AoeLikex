@@ -246,3 +246,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story haldighati_amb
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=48 ALPHA=1 MOVE=8:96-191/192 BOX=.285,.36,.18,.32 python3 tools/blender/pavilion.py render-out/start3 diya:frame,cloth,lamp,table
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes asafkhan:4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_truth_3
