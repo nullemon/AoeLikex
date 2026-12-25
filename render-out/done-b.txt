@@ -466,3 +466,4 @@ CAST=/tmp/gate25g_15 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dra
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees shisham_1
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees palash_3
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees babul_3
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees datepalm_1
