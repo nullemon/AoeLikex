@@ -149,13 +149,13 @@ class Rider:
         # hair: threads that swing, each the heart of a lock
         s.locks = []; hair = lin3(dark)
         for k in range(16): a = g.uniform(-.8, .8); s.locks.append((V3(-.775, .035 * a, 1.375 - .02 * abs(a)), V3(-.55, .22 * a, .20), g.uniform(.72, .95), 'pelvis', 15, 46, .030))
-        for k in range(46): t = k / 45; q = V3(.42, 0, 1.52) * (1 - t) ** 2 + 2 * V3(.72, 0, 1.72) * t * (1 - t) + V3(.985, 0, 1.945) * t * t; s.locks.append((q, V3(-.3, .75 * (1 if g.rand() < .7 else -1), .6), g.uniform(.19, .30), 'neck1' if t < .5 else 'neck2', 7, 36, .017))
+        for k in range(64): t = k / 63; q = V3(.42, 0, 1.52) * (1 - t) ** 2 + 2 * V3(.72, 0, 1.72) * t * (1 - t) + V3(.985, 0, 1.945) * t * t; s.locks.append((q, V3(-.45, .85 * (-1 if g.rand() < .72 else 1), .35), g.uniform(.24, .37), 'neck1' if t < .5 else 'neck2', 8, 42, .021))
         for k in range(5): s.locks.append((V3(1.03, .008 * (k - 2), 1.94), V3(.8, .15 * (k - 2), .1), .20, 'head', 7, 30, .012))
         s.cl, s.wisp, FF, CC, off = [], [], [], [], 0
         for r, d, l, b, m_, hs, w in s.locks:
             P = r + d / np.linalg.norm(d) * l * np.linspace(0, 1, m_)[:, None]; c1 = OC.Cloth(P, .004); c1.cord(range(m_), .6); c1.pin([0]); c1.drag = 1.; s.cl.append(c1); s.wisp.append((g.uniform(0, 6.28, hs), w * g.uniform(.1, 1, hs) ** .6, g.uniform(.72, 1.05, hs), g.uniform(-.4, .4, hs)))
             for h in range(hs): FF += [(off + 2 * j, off + 2 * j + 1, off + 2 * j + 3, off + 2 * j + 2) for j in range(m_ - 1)]; off += 2 * m_; CC += [hair * g.uniform(.7, 1.5)] * (2 * m_)
-        s.p.append(dict(name='mane', F=np.array(FF), mat='hair', rest=np.zeros((off, 3), np.float32), col=np.array(CC))); s.wind = wind; s.man = Man('rider', 40 + seed, cell, coat=('#b9ab8e', '#8f5a2a', '#8a2f20', '#a39a86', '#54603f', '#b0894a', '#6d2a20', '#c2b698')[(seed * 5) % 8])
+        s.p.append(dict(name='mane', F=np.array(FF), mat='hair', rest=np.zeros((off, 3), np.float32), col=np.array(CC))); s.wind = wind; s.man = Man('rider', 40 + seed, cell, warm=True, coat=('#b9ab8e', '#8f5a2a', '#8a2f20', '#a39a86', '#54603f', '#b0894a', '#6d2a20', '#c2b698')[(seed * 5) % 8])
         tc_ = ('#b5651d', '#8a2319', '#cbb88f', '#9a3a22', '#c79a4a')[seed % 5 if seed != 2 else 0]; s.man.parts = [(n_, V_, F_, W_, q_, col_ * lin3(tc_) / col_.mean(0) if n_ in ('turban', 'tail') else col_) for n_, V_, F_, W_, q_, col_ in s.man.parts]; s.th = Things(); s.pole = flag
         if flag: z = np.linspace(-.9, flag, 24); s.th.add('pole', *tube(np.stack([0 * z, 0 * z, z], 1), np.linspace(.020, .014, 24), 8), 'wood', '#5a2a1c', 'spear')
         elif lance: spear(s.th, 'spear', g.uniform(2.7, 3.2), g, 1.25)
@@ -170,15 +170,16 @@ class Rider:
             for (r, d, l, b, m_, _, _), c in zip(s.locks, s.cl):
                 p = (B[b] @ np.append(r, 1))[:3]; dr = B[b][:3, :3] @ (d / np.linalg.norm(d))
                 if k == -36: c.P = p + dr * l * np.linspace(0, 1, m_)[:, None]; c.goal = c.P.copy(); c.V[:] = [s.gait.v, 0, 0]
-                w = (s.wind(c.P, k / FPS) if s.wind else 0) - c.V; c.V += (.17 if b == 'pelvis' else .21) * w * np.linspace(.5, 1, m_)[:, None] * (.8 + .35 * math.sin(9 * k / FPS + r[0] * 20)); G = c.goal.copy(); G[0] = p; c.step(1 / FPS, 10, None, G, 2)
+                w = (s.wind(c.P, k / FPS) if s.wind else 0) - c.V; c.V += (.17 if b == 'pelvis' else .155) * w * np.linspace(.5, 1, m_)[:, None] * (.8 + .35 * math.sin(9 * k / FPS + r[0] * 20)); G = c.goal.copy(); G[0] = p; c.step(1 / FPS, 10, None, G, 2)
                 if b != 'pelvis': q = c.P - (B[b] @ np.append((r[0], 0, r[2]), 1))[:3]; side = B[b][:3, 1]; sg = 1 if d[1] > 0 else -1; low = np.maximum(0, .070 * np.clip(np.linspace(0, 1, m_) * 2.2, 0, 1) - q @ side * sg); c.P = c.P + low[:, None] * side * sg      # the hair lies on the neck, not in it
                 out.append(c.P.copy())
             if k >= 0: s.hair.append(out)
 
     def static(s): return s.p + [dict(name=n, F=F, mat=m, rest=V, col=c) for n, V, F, W, m, c in s.man.parts] + s.th.static() + s.rein
     def places(s, k):
-        t = k / FPS; B = s.gait.pose(t); m = s.man; z = m.size; p = lambda f, n=1: math.cos(2 * math.pi * n * ((t - s.gait.t0) / s.gait.T - f)); rb = B['loin']; calm = move((s.gait.x0 + s.gait.v * (t - s.gait.t0), s.gait.y0, 0)); A = rb * .55 + calm * .45; u, _, v = np.linalg.svd(A[:3, :3]); A[:3, :3] = u @ v; seat = A @ move((0, 0, 1.535 - .905 * z + .012 * p(.35))) @ about((0, 0, .95 * z), rot('y', 6 - 3 * p(.15))); C = lambda v_: put(seat, V3(*v_) * z); bit = lambda sd: put(B['head'], V3(1.285, .045 * sd, 1.475)); lh = put(rb, V3(.42, .06, 1.63)); lh = lh + .03 * (bit(1) - lh); w = s.w; rh = C((.24 + .03 * p(.3), -.30, 1.20 + .02 * p(.1)))
-        M = m.sit(seat, 58, 74, 12 + 3 * p(.45), -4, 2 + 3 * p(.55), 8 * math.sin(.9 * t + w[0]), {1: lh, -1: rh}); up = V3(.60 + .035 * p(.25), -.16, 1) if not s.pole else V3(-.05 + .025 * p(.25), 0, 1); pl = {'spear': m.grip(M, -1, up), 'shield': M['chest'] @ move(V3(-.165, .03, 1.27) * z) @ rot('y', -86) @ rot('z', 20), 'sword': M['pelvis'] @ move(V3(.02, .20, .98) * z) @ rot('y', -30 + 6 * p(.2)) @ rot('x', -8)}; return B, M, pl, bit, lh
+        t = k / FPS; B = s.gait.pose(t); m = s.man; z = m.size; p = lambda f, n=1: math.cos(2 * math.pi * n * ((t - s.gait.t0) / s.gait.T - f)); rb = B['loin']; calm = move((s.gait.x0 + s.gait.v * (t - s.gait.t0), s.gait.y0, 0)); A = rb * .55 + calm * .45; u, _, v = np.linalg.svd(A[:3, :3]); A[:3, :3] = u @ v; seat = A @ move((0, 0, 1.535 - .905 * z + .012 * p(.35))) @ about((0, 0, .95 * z), rot('y', 6 - 3 * p(.15))); C = lambda v_: put(seat, V3(*v_) * z); bit = lambda sd: put(B['head'], V3(1.285, .045 * sd, 1.475)); lh = put(rb, V3(.42, .06, 1.63)); lh = lh + .03 * (bit(1) - lh); w = s.w; rh = C((.40 + .03 * p(.3), -.30, 1.16 + .02 * p(.1)))
+        # bent forward from the hip, leg back, heel down
+        M = m.sit(seat @ about((0, 0, .95 * z), rot('y', 9 + 2 * p(.45))), 58, 66, 25 + 4 * p(.45), -4, -7 + 3 * p(.55), 8 * math.sin(.9 * t + w[0]), {1: lh, -1: rh}, feet=-34, back=14); up = V3(.60 + .035 * p(.25), -.16, 1) if not s.pole else V3(-.05 + .025 * p(.25), 0, 1); pl = {'spear': m.grip(M, -1, up), 'shield': M['chest'] @ move(V3(-.165, .03, 1.27) * z) @ rot('y', -86) @ rot('z', 20), 'sword': M['pelvis'] @ move(V3(.02, .20, .98) * z) @ rot('y', -30 + 6 * p(.2)) @ rot('x', -8)}; return B, M, pl, bit, lh
     def tip(s, k): return put(s.places(k)[2]['spear'], V3(0, 0, s.pole))
     def at(s, k):
         B, M, pl, bit, lh = s.places(k); Ms = [B[j] for j in s.HO.J]; out = [q(Ms) for q in s.sk]; H = []
