@@ -109,7 +109,10 @@ def stuffs():
     # a horse's coat: short hair lying back, muscles and veins under thin skin, sweat dark on neck and flank, dust below
     n = Mat('coat'); r = n.attr('rest'); c = n.col('c'); w = n.v('ADD', r, n.v('SCALE', n.noise(r, 2.6, 2, out=1), .12)); hair = n.noise(n.v('MULTIPLY', w, (34., 150., 120.)), 1., 4, .6); mus = n.noise(n.v('MULTIPLY', w, (4.2, 5., 7.5)), 1., 2, .4); vein = n.map(n.f('ABSOLUTE', n.f('SUBTRACT', n.noise(n.v('MULTIPLY', w, (5., 7., 9.)), 1., 3, .5), .5)), 0, .020, 1., 0.); amt = n.map(n.noise(r, 2.1, 2), .48, .64); x = n.node('SeparateXYZ', r).node.outputs
     sweat = n.f('MULTIPLY', n.map(n.noise(r, 4., 4, .6), .46, .60), n.map(x[0], .25, .75)); tone = n.f('MULTIPLY', n.map(n.noise(r, 3., 5, .65), .3, .7, .70, 1.22), n.map(hair, .3, .7, .66, 1.30)); tone = n.f('MULTIPLY', tone, n.map(sweat, 0, 1, 1., .52)); h = n.f('ADD', n.f('MULTIPLY', mus, .030), n.f('ADD', n.f('MULTIPLY', hair, .0022), n.f('MULTIPLY', n.f('MULTIPLY', vein, amt), .0030)))
-    dirt = n.f('MULTIPLY', n.map(x[2], .35, 1.25, 1., .12), n.map(n.noise(r, 7., 5, .7), .42, .66, 0, .6)); n.set(Base_Color=n.mix(dirt, n.v('SCALE', c, tone), '#957a5c'), Roughness=n.map(sweat, 0, 1, .56, .40), Specular_IOR_Level=.30, Sheen_Weight=.10, Sheen_Roughness=.4, Normal=n.bump(h, 1., .9)); M['coat'] = n.m; return M
+    dirt = n.f('MULTIPLY', n.map(x[2], .35, 1.25, 1., .12), n.map(n.noise(r, 7., 5, .7), .42, .66, 0, .6)); n.set(Base_Color=n.mix(dirt, n.v('SCALE', c, tone), '#957a5c'), Roughness=n.map(sweat, 0, 1, .56, .40), Specular_IOR_Level=.30, Sheen_Weight=.10, Sheen_Roughness=.4, Normal=n.bump(h, 1., .9)); M['coat'] = n.m
+    # the saddle cloth: quilted in lozenges, block-printed with small flowers, rubbed and dusty
+    n = Mat('housing'); r = n.attr('rest'); c = n.col('c'); x = n.node('SeparateXYZ', n.v('ADD', r, n.v('SCALE', n.noise(r, 5., 2, out=1), .012))).node.outputs; k = 2 * math.pi / .105; u, v_ = n.f('MULTIPLY', n.f('ADD', x[0], x[2]), k / 2), n.f('MULTIPLY', n.f('SUBTRACT', x[0], x[2]), k / 2); su, sv = n.f('ABSOLUTE', n.f('SINE', u)), n.f('ABSOLUTE', n.f('SINE', v_)); d = n.f('MULTIPLY', su, sv); seam = n.f('MINIMUM', su, sv)
+    petal = n.f('MULTIPLY', n.map(d, .74, .80), n.map(d, .93, .96, 1., .15)); wear = n.map(n.noise(r, 9., 5, .7), .38, .62, .25, 1.); base = n.v('SCALE', c, n.map(n.noise(r, 5., 5, .65), .3, .7, .62, 1.2)); base = n.mix(n.f('MULTIPLY', petal, n.f('MULTIPLY', wear, .85)), base, '#d3bd8c'); base = n.mix(n.map(n.noise(r, 3.5, 5, .7), .48, .70, 0, .45), base, '#8d7456'); n.set(Base_Color=base, Roughness=.93, Sheen_Weight=.10, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', n.f('POWER', seam, .5), .010), n.f('MULTIPLY', n.noise(r, 70., 3), .0025)), 1., 1.)); M['housing'] = n.m; return M
 
 
 class Troupe:
@@ -161,5 +164,8 @@ class Column:
         for i, f in enumerate(s.f): m = s.t[s.men + i].e; h = FLAGS[i][0]; a, b = (m.tip(q) - [0, 0, h] for q in (k, k + 1)); f.to(s.cloth[i][k] + a, s.cloth[i][k + 1] + b)
 
 
-def flag_plain(name, col):
-    n = Mat(name); r = n.attr('at'); g = n.noise(r, 9., 4); c = n.mix(n.map(g, .3, .7, 0, .6), col, tuple(lin(col) * .55 + .03)); n.set(Base_Color=c, Roughness=.9); t = n.node('BsdfTranslucent', n.v('SCALE', c, 1.5)); x = n.N.new('ShaderNodeMixShader'); x.inputs[0].default_value = .5; n.L.new(n.b.outputs[0], x.inputs[1]); n.L.new(t, x.inputs[2]); n.L.new(x.outputs[0], n.o.inputs[0]); return n.m
+def flag_plain(name, col, hem=None):
+    n = Mat(name); r = n.attr('at'); g = n.noise(r, 9., 4); c = n.mix(n.map(g, .3, .7, 0, .6), col, tuple(lin(col) * .55 + .03)); 
+    if hem:      # seen from near: a sewn hem of another cloth, weave, years of sun and dust
+        x = n.node('SeparateXYZ', r).node.outputs; e = n.f('MINIMUM', x[0], n.f('MINIMUM', x[1], n.f('SUBTRACT', 1., x[1]))); c = n.mix(n.map(e, .072, .076, 1., 0.), c, hem); c = n.mix(n.map(n.f('ABSOLUTE', n.f('SUBTRACT', e, .078)), 0, .004, .7, 0.), c, '#1c0d08'); c = n.mix(n.map(n.noise(r, 5., 6, .7), .42, .75, 0, .55), c, '#7c6248'); c = n.v('SCALE', c, n.map(n.noise(n.v('MULTIPLY', r, (260., 9., 1.)), 1., 2), .3, .7, .84, 1.1))
+    n.set(Base_Color=c, Roughness=.9); t = n.node('BsdfTranslucent', n.v('SCALE', c, 1.5)); x = n.N.new('ShaderNodeMixShader'); x.inputs[0].default_value = .5; n.L.new(n.b.outputs[0], x.inputs[1]); n.L.new(t, x.inputs[2]); n.L.new(x.outputs[0], n.o.inputs[0]); return n.m

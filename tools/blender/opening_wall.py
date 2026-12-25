@@ -55,6 +55,7 @@ def wall():
 
 def heights():
     """Metres (the wall is 8 m wide) and linear colours, ready for the light."""
+    CV.STONE[4] = ('#7d2c1a', '#33120b') + CV.STONE[4][2:]          # the ground a livelier red than on the panels, so that the name stands out on a small screen
     w = wall(); g = CV.weather(w.H); c = CV.colours(np.clip(w.H, -22, 60), w.P, 4).astype(np.float32); return g.astype(np.float32) / 100, c
 
 

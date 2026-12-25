@@ -1,0 +1,44 @@
+"""The real line of the hills as seen from a place, for the backgrounds of the stories: measured heights (tools/geo/heights.py), curve of the earth and bending of light counted.
+
+    python3 tools/story_skyline.py 24.902 73.7006 45 60        from here, looking to bearing 45 degrees, 60 degrees wide
+Without numbers: all VIEWS into tools/blender/story_skylines.json.
+Prints for every half degree the height of the horizon in degrees above the eye, and the distance in km of the hill that makes it.
+"""
+import math, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'geo'))
+import numpy as np
+import heights as H
+
+
+def line(lat, lon, bearing, wide, step=.5, eye=3., far=30.):
+    zoom = [(12, .15, 6.), (10, 6., far)]; at = lambda z, la, lo: bilinear(z, la, lo); here = float(at(12, np.array([lat]), np.array([lon]))[0]) + eye; out = []
+    for b in np.arange(bearing - wide / 2, bearing + wide / 2 + .01, step):
+        best = (-9., 0.); r = math.radians(b)
+        for z, a, e in zoom:
+            km = np.arange(a, e, .04 if z == 12 else .15); la = lat + km * math.cos(r) / 111.2; lo = lon + km * math.sin(r) / (111.2 * math.cos(math.radians(lat))); h = at(z, la, lo) - (km * 1000) ** 2 / (2 * 6371000) * .87; el = np.degrees(np.arctan2(h - here, km * 1000)); k = int(el.argmax())
+            if el[k] > best[0]: best = (float(el[k]), float(km[k]))
+        out.append((round(float(b), 1), round(best[0], 2), round(best[1], 1)))
+    return out
+
+
+def bilinear(z, la, lo):
+    n = 2 ** z * 256; X = (lo + 180) / 360 * n - .5; s = np.radians(la); Y = (1 - np.arcsinh(np.tan(s)) / math.pi) / 2 * n - .5; x0, y0 = np.floor(X).astype(int), np.floor(Y).astype(int); fx, fy = X - x0, Y - y0
+    def get(x, y):
+        o = np.empty(len(x)); tx, ty = x // 256, y // 256
+        for t in set(zip(tx.tolist(), ty.tolist())): m = (tx == t[0]) & (ty == t[1]); o[m] = H.tile(z, *t)[y[m] % 256, x[m] % 256]
+        return o
+    return (get(x0, y0) * (1 - fx) + get(x0 + 1, y0) * fx) * (1 - fy) + (get(x0, y0 + 1) * (1 - fx) + get(x0 + 1, y0 + 1) * fx) * fy
+
+
+VIEWS = {      # the backgrounds in tools/blender/story_*.py: place, bearing, width
+    'haldighati_1': (24.903, 73.7012, 35, 60),      # from the northern mouth of the pass to Khamnor and Molela
+    'haldighati_2': (24.918, 73.718, 315, 60),      # from Rakt Talai over the Banas to the main chain; south-west (the pass) is on the left
+    'haldighati_3': (24.903, 73.7012, 300, 60),     # from the mouth of the pass along the front of the hills
+    'haldighati_4': (24.924, 73.7205, 195, 60),     # from Khamnor back to the hills of the pass
+}
+if __name__ == '__main__':
+    if len(sys.argv) > 4:
+        for r in line(*(float(v) for v in sys.argv[1:5])): print(*r)
+    else:      # all views into the file that the pictures read
+        import json; f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blender', 'story_skylines.json')
+        json.dump({k: dict(view=v, degrees=[r[1] for r in line(*v)]) for k, v in VIEWS.items()}, open(f, 'w')); print(f)

@@ -1,56 +1,43 @@
-"""Crags for the steep parts of real hills, where nobody can walk: masses of the same broken quartzite as the bare rock in ground_tex.py.
-See kit.py for how to run. js/flora.js sets them on the tiles of map.steep: crag1-3 are about three tiles wide, crag4-6 two, crag7-8 one."""
+"""Crags for the steep parts of real hills, where nobody can walk: tilted beds of ochre-grey quartzite, broken into large angular blocks.
+The shapes are in crag_shape.py (try them there first). See kit.py for how to run. js/flora.js sets them on the tiles of map.steep:
+crag1-3 are about three to four tiles wide, crag4-6 two, crag7-8 one; side by side they join into one line of cliffs."""
 from kit import *
 import numpy as np
-from ground_tex import smooth, mix, big_mesh
-from decor import tufts, brown, shrub, DRY
-from scenery import rock
-
-M = 300
-
-
-def sample(f, x, y): n = len(f); return f[np.mod(np.floor(y * 60).astype(int), n), np.mod(np.floor(x * 60).astype(int), n)]
+from ground_tex import big_mesh, mix
+from decor import tufts, shrub, DRY
+from crag_shape import CRAGS, FACES, shape
+RT, FW, UP = np.array([.70711, .70711, 0]), np.array([-.70711, .70711, 0]), np.array([0, 0, 1.])
+STONE = ['#5b4c3b', '#7a6750', '#998466', '#ab9676', '#8c735a']
 
 
-def mass(rx, ry, tall, seed, dip=(.34, .16), peaks=3):
-    """One outcrop: beds of rock that rise to one side and break off in ledges, split into blocks by upright joints."""
-    g = np.random.default_rng(seed); n = 512; big, mid, small, grit = smooth(n, 90, seed), smooth(n, 34, seed + 1), smooth(n, 11, seed + 2), smooth(n, 2.2, seed + 3)
-    a = np.linspace(-1.25, 1.25, M); X, Y = np.meshgrid(a * rx, a * ry); r = np.hypot(X / rx, Y / ry) + (sample(mid, X * .9, Y * .9) - .5) * .75
-    env = np.zeros_like(X)
-    for k in range(peaks):                                         # a few heads of unequal height, not one dome
-        q = 0 if k == 0 else 1; px, py, h, w = q * g.uniform(-.55, .55) * rx, q * g.uniform(-.40, .40) * ry, 1 - .28 * k * g.uniform(.6, 1.2), g.uniform(.55, .75) * (1 - .10 * k); env = np.maximum(env, h * np.clip(1.25 - np.hypot((X - px) / rx, (Y - py) / ry) / w * .95 + (sample(small, X, Y) - .5) * .4, 0, 1) ** .7)
-    env = env * np.clip((1.0 - r) * 3.2, 0, 1); z = env * tall
-    c, s = math.cos(.5), math.sin(.5); along, over = X * c + Y * s, -X * s + Y * c      # two sets of joints
-    wob = (sample(mid, X * 1.4 + 3, Y * 1.4) - .5) * .30; ja, jb = (along + wob) / .30, (over - wob) / .23; fa, fb = ja % 1, jb % 1; joint = np.clip(1 - np.minimum(np.minimum(fa, 1 - fa) * .30, np.minimum(fb, 1 - fb) * .23) / .018, 0, 1)
-    pick = np.random.default_rng(seed + 9).random((64, 64)); block = pick[np.floor(ja).astype(int) % 64, np.floor(jb).astype(int) % 64]
-    tilt = X * dip[0] + Y * dip[1]; bed = .115; lift = z + (block - .5) * .16 * np.clip(env * 2, 0, 1); q = (lift - tilt) / bed; e = q - np.floor(q); step = np.floor(q) + np.clip((e - .62) / .38, 0, 1) ** 2      # flat on top, steep in front
-    h = np.where(env > .015, np.maximum(step * bed + tilt, 0), 0) + (sample(small, X * 2, Y * 2) - .5) * .05 * (env > .01) + (sample(grit, X * 2, Y * 2) - .5) * .022 - joint * .07 * (env > .05); h = np.maximum(h, 0) * np.clip(env * 9, 0, 1)
-    layer = pick[(np.floor(q).astype(int) + 7) % 64, 5]; tone = .40 + (layer - .5) * .42 + (block - .5) * .30 + (sample(mid, X * 2, Y * 2) - .5) * .7
-    C = mix(['#5c574e', '#7a7365', '#93897a', '#a99a84', '#8f7d6c'], tone) * (1 - .50 * joint[..., None]) * (.80 + .20 * np.clip(h / tall * 2.2, 0, 1))[..., None] * (1 - .22 * (e < .10))[..., None]
-    rust = np.clip((sample(big, X * 3, Y * 3 + 4) - .58) * 5, 0, 1)[..., None]; C = C * (1 - .45 * rust) + mix(['#7d5a3a', '#94704a'], block) * .45 * rust
-    idx = np.arange(M * M).reshape(M, M); f = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4); keep = (h.ravel()[f] > .004).any(1); f = f[keep]
-    big_mesh(np.stack([X, Y, h - .01], -1).reshape(-1, 3), f, C.reshape(-1, 3), mat('#ffffff', .92, vcol=True), flat=True)
-    return lambda x, y: float(h[int(np.clip((y / ry + 1.25) / 2.5 * M, 0, M - 1)), int(np.clip((x / rx + 1.25) / 2.5 * M, 0, M - 1))])
+def waves(p, seed):
+    """Smooth random numbers from the place alone, so that neighbouring faces fit together."""
+    g = np.random.default_rng(seed); out = np.zeros(p.shape[:-1])
+    for f, a in ((5, .5), (11, .32), (23, .2), (47, .13)):
+        for _ in range(3): d = g.normal(size=3); out += a * np.sin(p @ (d / np.linalg.norm(d)) * f + g.uniform(0, 6.28)) / 1.7
+    return out
 
 
-def crag(rx, ry, tall, seed, peaks=3):
-    top = mass(rx, ry, tall, seed, peaks=peaks)
-    for k in range(int(5 + 7 * rx)):                                # blocks that have come down lie at its foot, towards us above all
-        a = rnd.uniform(-2.9, 1.0); q = rnd.uniform(.86, 1.08); s = rnd.uniform(.045, .13); rock((s, s * .8, s * .8), (math.cos(a) * rx * q, math.sin(a) * ry * q), brown, 8, k * 1.3)
-    for k in range(int(4 + 6 * rx)):                                # dry grass at the foot
-        a = rnd.uniform(0, 6.28); q = rnd.uniform(.80, 1.05); x, y = math.cos(a) * rx * q, math.sin(a) * ry * q
-        if top(x, y) < .10: tufts(DRY if k % 3 else ['#7f8a42', '#6f7a38'], (22, rnd.uniform(.16, .26), .15, (x, y)))
+def crag(name):
+    L, D, H, seed = CRAGS[name]; g = np.random.default_rng(seed + 500); V, F, C = [], [], []; n = 0
+    for corners, tone, what in shape(name):
+        m = 9 if what == 'rock' else 4; u = np.linspace(0, 1, m); A, B = np.meshgrid(u, u); mid = corners.mean(0); size = np.ptp(corners, 0).max(); off = g.uniform(0, 50, 3)
+        for f in FACES:
+            a, b, c, d = corners[list(f)]; P = a + (b - a) * A[..., None] * (1 - B[..., None]) + (c - d) * A[..., None] * B[..., None] + (d - a) * B[..., None]
+            k = waves(P * 1.0 + off, seed); edge = np.minimum(np.minimum(A, 1 - A), np.minimum(B, 1 - B)); out = P - mid; out /= np.linalg.norm(out, axis=-1, keepdims=True) + 1e-6
+            P = P + out * (k * .05 - .035 * np.exp(-edge * 14))[..., None] * min(1, size * 1.6)      # chipped faces, worn edges
+            t = np.clip(tone * .75 + .12 + k * .16 + g.normal(0, .05, k.shape), 0, 1); col = mix(STONE, t) * (1 + .16 * np.exp(-edge * 16) * (f[0] == 4) - .10 * (waves(P + 9, seed + 3) > .55))[..., None]
+            col = col * np.clip(.62 + P[..., 2:3] * 1.1, .62, 1)      # earth and damp at the foot
+            i = np.arange(m * m).reshape(m, m) + n; V.append((P[..., :1] * RT + P[..., 1:2] * FW + P[..., 2:] * UP).reshape(-1, 3)); C.append(col.reshape(-1, 3)); F.append(np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)); n += m * m
+    big_mesh(np.concatenate(V), np.concatenate(F), np.concatenate(C), mat('#ffffff', .95, vcol=True), flat=True)
+    at = lambda a, b: tuple((a * RT + b * FW)[:2])
+    for k in range(int(5 + 6 * L)):                                 # dry grass and a little green between the fallen stones
+        a, b = g.uniform(-1.02, 1.02) * L, -D * g.uniform(.95, 1.5); tufts(DRY if k % 3 else ['#76803c', '#667234'], (16, float(g.uniform(.12, .22)), .13, at(a, b)))
+    for k in range(int(L * 2.2)):                                   # and in the cracks, where earth has gathered
+        a, z = g.uniform(-.75, .75) * L, H * g.uniform(.30, .62); from mathutils import Vector as Vec
+        o = len(bpy.data.objects); before = set(bpy.data.objects); tufts(DRY if k % 2 else ['#6f7a38', '#5c6a30'], (18, float(g.uniform(.13, .22)), .11, at(a, -D * .45)))
+        for ob in set(bpy.data.objects) - before: ob.location.z += z
 
 
-def crag1(): crag(1.45, 1.15, 2.4, 21)
-def crag2(): crag(1.55, 1.05, 1.9, 34, 4)
-def crag3(): crag(1.25, 1.35, 2.2, 47, 4)
-def crag4(): crag(.95, .85, 1.5, 52, 2)
-def crag5(): crag(1.05, .75, 1.15, 63, 3)
-def crag6(): crag(.85, .95, 1.3, 78, 2)
-def crag7(): crag(.55, .50, .7, 85, 2)
-def crag8(): crag(.62, .45, .42, 91, 2)
-
-
-BIG, MIDDLE = dict(group='decor', side=170, up=190, colours=48), dict(group='decor', side=120, up=130, colours=48)
-if __name__ == '__main__': run({k: dict(BIG if k in ('crag1', 'crag2', 'crag3') else MIDDLE, fn=globals()[k]) for k in ['crag%d' % n for n in range(1, 9)]})
+SIZE = lambda n: dict(group='decor', side=int(CRAGS[n][0] * 150 + 60), up=int(CRAGS[n][2] * 40 + 60), colours=40, fn=lambda: crag(n))
+if __name__ == '__main__': run({n: SIZE(n) for n in CRAGS})
