@@ -3,6 +3,7 @@
 // Any click, key or touch ends it. Whatever goes wrong, the start screen always begins: play() never fails.
 //   app.intro = new Intro(app); app.intro.first();      once, when the page opens
 //   app.intro.play();                                    from the button
+import { stamped } from './fresh.js';
 const FILM = 'assets/film/intro', SEEN = 'aoi-intro', RISE = 800, PATIENCE = 9000;      // ms: how long the sheet takes to go; how long a film may keep one waiting
 
 export class Intro {
@@ -25,7 +26,7 @@ export class Intro {
     sheet.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#000;opacity:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;outline:0';
     film.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0'; film.playsInline = true; film.preload = 'auto'; film.disablePictureInPicture = true; film.muted = app.audio.muted;
     line.style.cssText = 'position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));margin:0;text-align:center;font:20px var(--display,serif);color:#e8cf9c;text-shadow:0 1px 3px #000,0 0 12px #000;opacity:0;transition:opacity .5s;pointer-events:none';
-    for (const [type, end] of [['video/mp4; codecs="avc1.640028, mp4a.40.2"', small ? '_small.mp4' : '.mp4'], ['video/webm; codecs="vp9, opus"', '.webm']]) { const q = document.createElement('source'); q.src = FILM + end; q.type = type; film.append(q); }
+    for (const [type, end] of [['video/mp4; codecs="avc1.640028, mp4a.40.2"', small ? '_small.mp4' : '.mp4'], ['video/webm; codecs="vp9, opus"', '.webm']]) { const q = document.createElement('source'); q.src = stamped(FILM + end); q.type = type; film.append(q); }
     sheet.append(film, line); document.body.append(sheet); sheet.focus({ preventScroll: true });
     app.music.stop?.(first ? 0.1 : 0.8); app.music.want = 'intro';      // no menu music under the film, nor after the first click
     const ready = Promise.resolve(app.title?.ready?.()).catch(() => {});

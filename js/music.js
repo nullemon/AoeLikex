@@ -2,6 +2,7 @@
 // Moods. title: before a match, the first of the OPENINGS every time the menu is reached, then the others in turn for whoever stays; calm: by the age of the realm, in a campaign with the tune of its
 // legend first; tension: the enemy is near or has struck; battle: blows are falling; last: a fight in which one side is nearly beaten, or a wonder's count is running out; victory and defeat: once.
 // Everything else is called by its own name: story_calm, story_sad, intro, credits and so on.
+import { stamped } from './fresh.js';
 import { find } from './campaigns.js';
 import { Tune, Line, sizeOf, unpack } from './tune.js';
 
@@ -25,7 +26,7 @@ export class Music {
     this.audio = audio; (audio.others ||= []).push(() => this.held()); this.lines = new Set(); this.bufs = new Map(); this.now = null; this.want = null; this.heat = 0; this.t = 0; this.alarm = -99; this.peak = [0, 0]; this.muted = false;
     try { this.muted = localStorage.getItem('aoi-music') === '0'; } catch (e) { /* storage may be unavailable */ }
     this.turn = { title: 0, calm: 0, battle: Math.floor(Math.random() * FIGHT.length) }; this.calm = CALM[1];
-    this.info = fetch(DIR + 'pieces.json').then((r) => r.json()).catch(() => ({}));
+    this.info = fetch(stamped(DIR + 'pieces.json')).then((r) => r.json()).catch(() => ({}));
   }
   get ctx() { return this.audio.ctx; }
   get silent() { return this.muted || this.audio.muted; }
@@ -46,7 +47,7 @@ export class Music {
     }
     try { const t = await this.bufs.get(file); if (!t.first) t.first = await t.part(0, false); return t; } catch (e) { this.bufs.delete(file); return null; }
   }
-  async fetch(file) { const r = await fetch(DIR + file + '.mp3'); if (!r.ok) throw new Error(file); const b = await r.arrayBuffer(); return b; }
+  async fetch(file) { const r = await fetch(stamped(DIR + file + '.mp3')); if (!r.ok) throw new Error(file); const b = await r.arrayBuffer(); return b; }
   held() { let n = 0; for (const l of this.lines) n += l.held; for (const q of this.bufs.values()) if (q.tune) n += sizeOf(q.tune.first) + sizeOf(q.tune.all); return n; } // bytes unpacked at this moment
   line(tune, g, at) {
     const l = new Line(tune, g, at); this.lines.add(l);

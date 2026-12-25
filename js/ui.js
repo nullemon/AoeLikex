@@ -1,4 +1,5 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
+import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
@@ -17,10 +18,11 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const STONE = 'ring sunk tablet face tile tile_h tile_p tile_on tile_x qtile qtile_h qtile_p qtile_on chip chip_h chip_p plate plate_h plate_p prime prime_h prime_p zin zin_h zin_p zout zout_h zout_p joint lintelp lintel cornice wall pil arch mapbay march plaque gate'.split(' ');
 const fetched = {};
 function quarry(age) {
+  for (const a in fetched) if (a < age - 1) fetched[a] = []; // what the page still shows, the page keeps
   if (fetched[age] || !(age <= AGE_MAX)) return;
   const small = matchMedia('(max-width: 560px), (max-height: 520px)').matches;
   const plain = devicePixelRatio <= 1; // an ordinary screen has its own cut of the great carvings, see image-set in game.css
-  fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = `assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}${plain && /^(march|lintelp?|cornice|pil|arch|mapbay|joint)$/.test(n) ? '_1x' : ''}.webp`; return i; });
+  fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = stamped(`assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}${plain && /^(march|lintelp?|cornice|pil|arch|mapbay|joint)$/.test(n) ? '_1x' : ''}.webp`); return i; });
 }
 
 export class UI {
@@ -79,7 +81,7 @@ export class UI {
   // A new age is a great day: its name is hung up over the town for a moment.
   herald(age) {
     const h = $('herald'), img = h.querySelector('img');
-    img.src = `assets/ui/t_age${age}.png`; img.alt = AGES[age].name; img.hidden = false; img.onerror = () => { img.hidden = true; };
+    img.src = stamped(`assets/ui/t_age${age}.png`); img.alt = AGES[age].name; img.hidden = false; img.onerror = () => { img.hidden = true; };
     h.querySelector('p').textContent = 'Age ' + AGES[age].roman; h.hidden = false;
     clearTimeout(this.proclaimed); this.proclaimed = setTimeout(() => { h.hidden = true; }, 5500);
   }
@@ -229,7 +231,7 @@ export class UI {
     const look = LOOK.key + app.sprites.ages;
     if (this.look !== look) { this.look = look; this.fillPics($('quick')); }
     const pic = (kind, type, owner = 0) => `<img data-pic="${kind}:${type}:${owner}" alt="">`, broad = (type, at) => `<img data-pic="building:${type}:0:${at}:wide" alt="">`;
-    const ico = (name) => `<img src="assets/ui/${/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`}" alt="">`;
+    const ico = (name) => `<img src="${stamped('assets/ui/' + (/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`))}" alt="">`;
     // ---- command buttons
     const btns = [], vals = {};
     const btn = (act, arg, img, label, hint, cls = '', cost = null) =>
@@ -293,7 +295,7 @@ export class UI {
         if (low) for (const way of ['sell', 'buy']) { btns.push(say(way)); for (const r of RES) one(way, r); }
         else { btns.push(say('sell'), say('buy')); for (const r of RES) { one('sell', r); one('buy', r); } }
         vals.purse = p.market.purse;
-        btns.push('<div class="deal purse"><img src="assets/ui/i_pana.png" alt="">Panas<b data-v="purse"></b></div>');
+        btns.push(`<div class="deal purse"><img src="${stamped('assets/ui/i_pana.png')}" alt="">Panas<b data-v="purse"></b></div>`);
         hint = `Sell goods for panas, silver coins, and buy other goods with them. The dealers keep ${feeOf(p)} in a hundred.`;
       }
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');

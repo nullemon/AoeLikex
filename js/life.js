@@ -6,6 +6,7 @@ import { T_WATER, T_FORD, T_GRASS } from './map.js';
 import { flora } from './flora.js';
 import { BEASTS } from './herds.js';
 import { freshJson } from './fresh.js';
+import { LEAN } from './sheets.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', TALL = 39.2; // map pixels for one tile of height
 const any = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -35,9 +36,11 @@ const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide scree
 export class Life {
   constructor(renderer, audio) {
     this.R = renderer; this.audio = audio; this.man = null; this.raw = {}; this.dark = new WeakMap(); this.groups = []; this.air = []; this.off = new WeakMap();
-    freshJson(BASE + 'life.json').then((m) => Promise.all(Object.keys(m).map((n) => renderer.sprites.open('life_' + n + '.png', true).then((q) => { if (q) this.raw[n] = true; }))).then(() => { this.man = m; renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; })).catch(() => { /* the land stays still without them */ });
+    freshJson(BASE + 'life.json').then((m) => Promise.all(Object.keys(m).map((n) => renderer.sprites.open('life_' + n + '.png', !LEAN).then((q) => { if (q) this.raw[n] = true; }))).then(() => { this.man = m; renderer.sprites.wild = (game) => this.sheets(game); renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; })).catch(() => { /* the land stays still without them */ });
   }
   get ready() { return !!this.man; }
+  // The sheets of all animals there are in this match.
+  sheets(game) { const all = new Set(game.ents.filter((e) => e.kind === 'beast').map((e) => e.def.sheet)); if (this.game === game) for (const g of this.groups) for (const c of g.all) all.add(c.sheet); for (const k in FLIERS) all.add(k); return [...all].filter((k) => this.raw[k]).map((k) => 'life_' + k + '.png'); }
   // Deer and sheep are things of the match (js/herds.js); here they are only drawn. A new match has them as soon as all their sheets are there.
   get herds() { return Object.values(BEASTS).every((b) => this.man && this.man[b.sheet] && this.raw[b.sheet]); }
   // The bark of alarm when deer run, a bleat when a sheep is found or grazes in view.
