@@ -187,3 +187,4 @@ mkdir -p render-out/introfilm8 && CAST=/tmp/introelb60 W=1280 SAMPLES=24 python3
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_b:7
 mkdir -p render-out/story3 && W=1800 SAMPLES=48 RES=84 THREADS=4 python3 tools/blender/story_box.py render-out/story3 haldighati_1 boards
 mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 cow_a:6
+mkdir -p render-out/beasts/v3 && python3 tools/blender/beasts.py render-out/beasts/v3 ox:2
