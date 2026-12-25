@@ -553,3 +553,4 @@ mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magad
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes govindrai:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:4
 mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:1
+mkdir -p render-out/magadha && python3 tools/blender/magadha.py render-out/magadha rathamusala:7
