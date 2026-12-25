@@ -1,0 +1,49 @@
+/* The start screen with the picture of the pavilion (js/startmenu.js, js/startview.js). Loaded only with ?view for now; css/game.css stays as it is, and so does the inside of the panel. */
+#screen-start.view { overflow: hidden; background: #2a1a12; }
+.view > :is(.step, .pillar, .lintel) { display: none; }
+.view > :is(h1, #boards, .court, #shut) { opacity: 0; } .view.there > :is(h1, #boards, .court, #shut) { opacity: 1; transition: opacity .5s; }
+.view::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s; background: linear-gradient(90deg, #120804b8 0, #120804a0 24%, #12080459 40%, #12080426 100%); } .view.open::before { opacity: 1; }
+.startview { z-index: -2 !important; } .startview > div { transition: scale .7s ease-in-out, translate .7s ease-in-out; }
+.view > h1 { border: 0; top: 10px; height: auto; min-width: 0; filter: drop-shadow(0 3px 0 #1a0805) drop-shadow(0 8px 14px #000c); } .view > h1 img { height: auto; width: min(760px, 86vw); margin: 0; }
+/* the boards: stone on two brass chains that come down from the lintel */
+#boards { position: absolute; left: 74px; top: 204px; width: 252px; display: grid; gap: 11px; z-index: 2; }
+#boards::before, #boards::after { content: ''; position: absolute; top: -74px; bottom: 20px; width: 9px; background: url(../assets/start/chain.webp?v=32196b48) 0 0 / 9px 18px; filter: drop-shadow(2px 2px 2px #000a); z-index: -1; } #boards::before { left: 22px; } #boards::after { right: 22px; }
+#boards button { display: block; width: 100%; height: 56px; padding: 0 16px 6px; border: 0; background: url(../assets/start/board.webp?v=32196b48) 0 0 / 100% 100%; font: 400 25px/1 var(--display); color: #f3d9ae; text-shadow: 0 -1px 1px #1a0a06, 0 1px 0 #ffd9a044, 0 2px 4px #000; filter: drop-shadow(0 6px 7px #000a); transition: filter .15s; }
+#boards button[hidden] { display: none; } #boards button:active { translate: 0 1px; }
+@media (hover: hover) { #boards button:hover { color: #ffe3ad; filter: brightness(1.18) drop-shadow(0 6px 7px #000a); } }
+#boards button:focus-visible { outline: 2px solid #ffc25a; outline-offset: 2px; } #boards button[aria-expanded="true"] { color: #ffc25a; filter: brightness(1.35) drop-shadow(0 6px 7px #000a); }
+#boards small { display: block; font: 400 14px/15px 'Bharat Text', sans-serif; color: #ecd3ab; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #boards .two { font-size: 21px; line-height: 21px; }
+#boards .long { font-size: 18px; line-height: 17px; } #boards .long small { font-size: 12.5px; line-height: 12.5px; white-space: normal; text-wrap: balance; } /* two lines rather than half a name */
+#shut { display: none; }
+.view > .court { left: 352px; top: 146px; max-height: calc(100% - 162px); width: min(748px, calc(100% - 370px)); filter: drop-shadow(0 12px 22px #000c); } .view:not(.open) > .court { display: none; }
+@media (min-width: 901px) and (min-height: 521px) { .view :is(#btn-help, #btn-continue) { display: none; } } /* they hang on boards beside the panel */
+@media (min-width: 901px) and (min-height: 521px) { .view > .court { min-height: min(490px, calc(100% - 162px)); } } /* room for as many legends as before */
+@media (max-width: 900px) and (min-width: 561px) and (min-height: 521px) { .view.open #boards { display: none; } .view > .court { left: 74px; width: calc(100% - 92px); } }
+/* a phone upright: the panel lies below; above it the eye comes nearer to river and city, so that they stay in sight */
+@media (max-width: 560px) {
+  .view > h1 { top: 22px; } .view > h1 img { width: 92vw; }
+  /* three rows under the edge of the table, so that the map stays whole; the chains come over the edge */
+  #boards { left: 50%; translate: -50% 0; top: auto; bottom: max(24px, calc(env(safe-area-inset-bottom) + 14px)); width: min(370px, 94vw); grid-template-columns: repeat(6, 1fr); grid-auto-rows: min(46px, 6.1vh); gap: min(9px, 1.1vh) 8px; } #boards::before, #boards::after { top: -15px; } #boards::before { left: 18px; } #boards::after { right: 18px; }
+  #boards button { height: 100%; grid-column: span 2; padding: 0 4px 4px; font-size: 19px; } #boards [data-board="on"] { grid-column: 1 / -1; } #boards :is([data-board="open"], [data-board="legends"]) { grid-column: span 3; } #boards[data-few] [data-board="help"] { grid-column: 2 / -2; } #boards .two { font-size: 18px; line-height: 18px; } #boards .long small { white-space: nowrap; }
+  .view.open > :is(h1, #boards) { display: none; } .view > .court { left: 6px; right: 6px; width: auto; top: auto; bottom: 6px; max-height: calc(100% - 96px); overflow-y: auto; scrollbar-width: none; } .view > .court::after { display: none; }
+  .view.open::before { background: linear-gradient(#12080400 90px, #120804a0 200px); }
+}
+@media (max-width: 560px) and (orientation: portrait) { .view.open .startview > div { scale: 1.75; translate: calc(-50% + 27cqw) calc(-50% - 36cqh); } }
+/* on its side: the panel on the right, the river on the left of it */
+@media (max-height: 520px) {
+  .view > h1 { top: 4px; } .view > h1 img { width: min(330px, 46vw); }
+  #boards { left: 50%; translate: -50% 0; top: auto; bottom: 24px; width: min(640px, 94vw); grid-template-columns: repeat(3, 1fr); gap: 8px 12px; } #boards::before, #boards::after { display: none; } #boards button { height: 48px; font-size: 20px; } #boards .two { font-size: 17px; line-height: 17px; } #boards small { font-size: 12.5px; line-height: 13px; } #boards .long small { white-space: nowrap; } #boards[data-count="4"] { width: min(470px, 94vw); grid-template-columns: 1fr 1fr; } #boards[data-count="4"] .two { padding: 0 6px 5px; }
+  .view #btn-continue small { display: none; } .view .order:has(> .teller):has(#btn-continue:not([hidden])) .tale { max-height: calc(100% - 180px); } /* the whole name stands on the board outside */
+  .view.open > :is(h1, #boards) { display: none; } .view > .court { left: auto; right: 8px; top: 6px; max-height: calc(100% - 12px); width: min(660px, calc(100% - 130px)); } .view > .court:has(#legends > :nth-child(5)) { height: calc(100% - 12px); }
+  .view.open::before { background: linear-gradient(90deg, #12080400 14%, #12080480 34%); } .view.open .startview > div { scale: 1.3; translate: calc(-50% - 1cqw) calc(-50% - 12cqh); }
+}
+@media (max-height: 520px) and (max-width: 740px) { .view .lay { flex-wrap: wrap; gap: 4px; } .view :is(.lands, .dyes) { flex: 1 0 100%; } .view .lands button { flex: 1; } }
+@media (max-width: 900px), (max-height: 520px) { .view.open #shut { display: block; position: absolute; left: max(6px, env(safe-area-inset-left)); top: 8px; z-index: 3; width: 48px; height: 48px; filter: drop-shadow(0 2px 5px #000); } }
+/* a low phone upright: everything a little smaller, so that nothing of the panel lies below its edge */
+@media (max-width: 560px) and (max-height: 790px) {
+  .view > .court { max-height: calc(100% - 78px); gap: 3px; } .view .order { gap: 3px; } .view #legends { grid-auto-rows: 42px; max-height: 87px; } .view .battle { min-height: 42px; } .view .battle img { width: 34px; height: 34px; margin-right: 3px; } .view .battle b { font-size: 14px; line-height: 14px; } .view .battle span { font-size: 11.5px; line-height: 12px; } .view #legends .battle:is(.long, *) b { font-size: 12px; line-height: 11.5px; } .view #legends .battle:is(.long, *) span { font-size: 10.5px; line-height: 11px; } .view #legend-turn .arrow { width: 36px; height: 36px; }
+  .view .order .tale { font-size: 13.5px; line-height: 17px; } .view .tale .when { margin: 0; font-size: 18px; } .view #start-lede { max-height: 17vh; } .view .ages .cmd { height: 58px; } .view .ages .cmd span { font-size: 15px; line-height: 16px; } .view .lands button { height: 32px; } .view .dyes button { height: 36px; } .view .foes button { height: 38px; } .view #btn-start { height: 44px; } .view :is(#btn-help, #btn-continue, .teller) { min-height: 36px; height: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .view *, .view::before { transition: none !important; } }
+#title-licences { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: 0; z-index: 1; padding: 10px 6px 6px; border: 0; background: none; font: 400 13px/14px 'Bharat Text', sans-serif; color: #ecd9b8; text-shadow: 0 1px 2px #000, 0 0 5px #000; } #title-licences:is(:hover, :focus-visible) { text-decoration: underline; }
+@media (max-width: 900px), (max-height: 520px) { .view.open #title-licences { display: none; } } @media (max-width: 560px), (max-height: 520px) { #title-licences { padding: 5px 4px 4px; font-size: 12.5px; z-index: 3; } }

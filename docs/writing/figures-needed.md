@@ -1,4 +1,4 @@
-# Who has to be modelled: the twelve coming legends
+# Who has to be modelled: the fourteen coming legends
 
 Taken from `docs/writing/<legend>.json` and the descriptions in `docs/writing/pages/<id>.json`; the full sources stand there. Most important first.
 
@@ -96,7 +96,7 @@ The four chapters are in the game with stand-ins. In this order. The full links 
 | Fisher and fishing boat | `colachel` | foot and boat | Men and women in short checked or white cloths; long planked boat, nets. | guessed after the coast of today | `villager`; boat: new model |
 | Commander Rijtel | `colachel` | foot | Officer of middle age, tired. Blue coat with a sash, hat, short sword. | name and death from Dutch papers; look guessed | `matchlockman` |
 
-# The five newest legends: texts only so far
+# The seven newest legends: texts only so far
 There are no picture pages for them yet, so nearly every look here is our own design. Before modelling look at the pictures named.
 
 ## Krishnadevaraya (1509 to 1520)
@@ -148,6 +148,23 @@ There are no picture pages for them yet, so nearly every look here is our own de
 | Soldier of Seleucus with long pike | `seleucus` | foot | Greek helmet, linen or bronze armour, very long pike, small round shield. | Alexander's soldiers, already in the game | `phalangite` |
 | Seleucus | `seleucus` | horse | About 53, broad, clean shaven, headband. Bronze armour, purple cloak. | coins and a bronze head said to be his (from memory) | `alexander` |
 | Bhaddasala | `pataliputra` | elephant | About 50, black moustache, turban, broad belt. | name only, in the Milindapanha; look guessed | `warelephant` |
+
+## Skandagupta (about 455 to 457)
+| Name | Chapters | Moves | Look | Source or guessed | Stand-in |
+|---|---|---|---|---|---|
+| Skandagupta | both | foot, horse | About 30, slim. Short belted coat and trousers for the ride, long hair, large earrings, bow; in `bareearth` earth on his clothes and no crown. | bow and dress: gold coins of the Gupta kings (from memory); face guessed | `samudragupta` |
+| Huna horse archer | both | horse | Long belted coat, trousers in soft boots, short hair with a headband, bow, long straight sword. | portrait coins of Huna kings (from memory); the rest guessed | `ghuridarcher` |
+| Gupta archer and spearman | both | foot | Hip cloth, bare or lightly padded chest, thick loose hair, bow as tall as the man or tall shield. | paintings of Ajanta and carvings of the time (from memory) | `archer`, `spearman` |
+
+In `bareearth` nobody knows who the enemy was. Use Gupta soldiers in the other colour, not Hunas. The riders serve in `granaries`, `risthal` and `sondani`.
+
+## Yashodharman (about 515 to 528)
+| Name | Chapters | Moves | Look | Source or guessed | Stand-in |
+|---|---|---|---|---|---|
+| Prakashadharma | `risthal` | foot | About 45, broad, calm. White hip cloth, broad belt, turban, spear. | no picture known to us; guessed | `kelhana` |
+| Yashodharman | `sondani` | elephant or horse | About 30, moustache, long hair under a narrow gold band, bow. | no picture known to us; guessed | `samudragupta` |
+| Toramana | `risthal` | horse | About 55, lean, beard short, long coat, headband with a small crescent. | coins that bear his name (from memory); the rest guessed | `muizz` |
+| Mihirakula | `sondani` | horse | About 30, his father’s coat and headband in richer cloth, straight back. Proud, not cruel in the face. | coins that bear his name (from memory); the rest guessed | `ghuridlancer` |
 
 ## Shared soldiers: make once, use often
 | Figure | Serves |
