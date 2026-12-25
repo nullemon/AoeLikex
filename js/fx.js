@@ -52,7 +52,27 @@ export function holeFire(ctx, x, y, size, grow, t, seed) {
   hole(1);
 }
 
-// Dust thrown out when a building comes down. p runs from 0 to 1, r is about the building's half width.
+// The dust of something that comes down: a low cloud running out over the ground and thinning (dustB, a small one dustC). The sheets are grey; the tone is what fell.
+const TONES = { stone: '#d6bf9e', straw: '#f0d08a', earth: '#cdae86' }, tinted = new Map();
+function tint(name, i, tone) {
+  const s = sheets[name], key = name + i + tone; let c = tinted.get(key); if (c) return c;
+  if (tinted.size > 60) tinted.delete(tinted.keys().next().value); // only what is in the air is kept
+  c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'), put = () => x.drawImage(s.img, (i % s.cols) * s.w, Math.floor(i / s.cols) * s.h, s.w, s.h, 0, 0, s.w, s.h);
+  put(); x.globalCompositeOperation = 'multiply'; x.fillStyle = TONES[tone] || TONES.earth; x.fillRect(0, 0, s.w, s.h); x.globalCompositeOperation = 'destination-in'; put();
+  tinted.set(key, c); return c;
+}
+// p: 0 to 1, quick at first. r: half the width of what fell, on the screen (24 for one tile).
+export function cloud(ctx, x, y, r, p, tone, alpha = 1) {
+  const name = r < 40 ? 'dustC' : 'dustB', s = sheets[name]; if (!s) return;
+  const at = (s.n - 1) * p ** 0.75, i = Math.floor(at), f = at - i, q = r / (name === 'dustB' ? 96 : 24) / s.pixel * (0.72 + 0.28 * Math.min(1, p * 5)); // it swells
+  alpha *= Math.min(1, 0.2 + p * 9);
+  ctx.save(); ctx.translate(x, y); ctx.scale(q, q);
+  ctx.globalAlpha = alpha * (i + 1 < s.n ? 1 : 1 - f); ctx.drawImage(tint(name, i, tone), -s.ax, -s.ay);
+  if (f > 0.4 && i + 1 < s.n) { ctx.globalAlpha = alpha * (f - 0.4) / 0.6; ctx.drawImage(tint(name, i + 1, tone), -s.ax, -s.ay); }
+  ctx.restore();
+}
+
+// Dust carried by water and wind, in single lumps. p runs from 0 to 1, r is about the building's half width.
 export function burst(ctx, x, y, r, p, seed) {
   const s = sheets.dustA;
   if (!s) return;
