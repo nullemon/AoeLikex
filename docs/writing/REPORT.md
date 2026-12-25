@@ -1,5 +1,12 @@
 # Report on the writing work
 
+## Third list of small jobs (25 December 2026)
+- `docs/campaigns.md`: old dates and places corrected (Colachel, Kollam, Palkhed, Delhi 1737, Bhopal, Ahmednagar, Narrai).
+- `docs/writing/menu.json`: Krishnadevaraya and Rajendra added, English and Hindi.
+- `docs/pronunciation.md`: 43 names from their seven chapters. Not sure: Timmarasu, Diwani, Nuniz, Araiyan Rajarajan, Thiruvalangadu, Palembang, Barus. "Muslims" is now said like "Muslim" in the list; because of that `tell.py check` names `hinduvat_story` as out of date.
+- Texts only, three chapters each: `rudrama.json` (`orugallu`, `warangal`, `chandupatla`), `rajaraja.json` (`kandalur`, `saktivarman`, `satyashraya`), `chandragupta.json` (`hotdish`, `pataliputra`, `seleucus`). No land, pages, Hindi, menu texts or names in the pronunciation list yet.
+- These three legends rest almost only on Wikipedia, and a few points on memory. For Rudrama Devi much stands only in a book of the 17th century; for Chandragupta hardly more than the result is known. The texts say so, and `unsure` lists it.
+
 ## Second list of small jobs (25 December 2026)
 - `docs/writing/figures-needed.md`: who has to be modelled for the seven coming legends, most important first, with a stand-in from the game.
 - `docs/writing/menu.json`: one short sentence for every legend and chapter, English (`en`) and Hindi (`hi`).
@@ -42,7 +49,7 @@ The narrator's tool reads `docs/writing/<legend>.json` too. Once a chapter is in
 7. The burning of the women at Ranthambore and Chauragarh is told in one quiet sentence and never shown.
 
 ### What we learnt from the places
-- **Colachel:** the fort was of earth, brick and palm trunks. The powder blew up on 9 August 1741, the Dutch signed on 12 August. **Kollam** fell in 1747, not 1746. The dates in `docs/campaigns.md` are still the old ones.
+- **Colachel:** the fort was of earth, brick and palm trunks. The powder blew up on 9 August 1741, the Dutch signed on 12 August. **Kollam** fell in 1747, not 1746. `docs/campaigns.md` is corrected too.
 - **Palkhed** is the village by Vaijapur, not the one with the dam near Nashik. The ground is low and open, not hilly.
 - **Delhi 1737:** Bajirao came on 28 or 29 March, the fight was on the 30th (old calendar).
 - **Bhopal:** the Lower Lake was made about 1794. In 1737 a stream ran there.
