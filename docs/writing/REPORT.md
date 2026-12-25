@@ -1,5 +1,12 @@
 # Report on the writing work
 
+## Third list of small jobs (25 December 2026)
+- `docs/campaigns.md`: old dates and places corrected (Colachel, Kollam, Palkhed, Delhi 1737, Bhopal, Ahmednagar, Narrai).
+- `docs/writing/menu.json`: Krishnadevaraya and Rajendra added, English and Hindi.
+- `docs/pronunciation.md`: 43 names from their seven chapters. Not sure: Timmarasu, Diwani, Nuniz, Araiyan Rajarajan, Thiruvalangadu, Palembang, Barus. "Muslims" is now said like "Muslim" in the list; because of that `tell.py check` names `hinduvat_story` as out of date.
+- Texts only, three chapters each: `rudrama.json` (`orugallu`, `warangal`, `chandupatla`), `rajaraja.json` (`kandalur`, `saktivarman`, `satyashraya`), `chandragupta.json` (`hotdish`, `pataliputra`, `seleucus`). No land, pages, Hindi, menu texts or names in the pronunciation list yet.
+- These three legends rest almost only on Wikipedia, and a few points on memory. For Rudrama Devi much stands only in a book of the 17th century; for Chandragupta hardly more than the result is known. The texts say so, and `unsure` lists it.
+
 ## Second list of small jobs (25 December 2026)
 - `docs/writing/figures-needed.md`: who has to be modelled for the seven coming legends, most important first, with a stand-in from the game.
 - `docs/writing/menu.json`: one short sentence for every legend and chapter, English (`en`) and Hindi (`hi`).
