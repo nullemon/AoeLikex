@@ -92,8 +92,9 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 /* ---------- what a battle asks of you */
 #tasks { position: absolute; left: 10px; top: calc(var(--lin) + 6px); max-width: 244px; padding: 0 4px; font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
 #tasks b { display: block; color: var(--amber); font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 22px; }
-#tasks p { margin: 0; } #tasks p + p, #tasks .gauge + p { margin-top: 2px; }
+#tasks p { margin: 0; } #tasks p.bad { color: #ff9a80; } #tasks p + p, #tasks .gauge + p { margin-top: 2px; }
 #tasks .gauge { height: 8px; margin: 2px 0 3px; border: 2px solid #1c120b; background: #3a2a1c; box-shadow: inset 0 1px 0 #0008; } #tasks .gauge i { display: block; height: 100%; background: #e0a62c; box-shadow: inset 0 1px 0 #ffe39a; } #tasks .gauge.bad i { background: #c9452c; box-shadow: inset 0 1px 0 #ff9d78; }
+#tasks .risks { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 3px; padding-top: 2px; border-top: 1px solid #ffffff2e; } #tasks .risks span { color: var(--amber); } #tasks .risks .bad { color: #ff9a80; }
 #tasks button { display: block; width: 100%; margin: 4px 0 2px; min-height: 40px; pointer-events: auto; font-size: 17px; line-height: 18px; animation: come .3s steps(4) both; }
 
 /* ---------- the name of a new age */
@@ -291,7 +292,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
   .face { height: 21px; font-size: 14px; border-width: 5px; border-image-width: 7px; } #btn-menu .face { line-height: 11px; } .clock .face { font-size: 14px; line-height: 13px; border-width: 4px; border-image-width: 5px; }
   #btn-menu::after { content: ''; position: absolute; inset: 0 0 -12px -8px; }
   .toast, #hint, #tasks, .letter { border-width: 8px; border-image-width: 9px; } .toast { font-size: 13px; line-height: 15px; }
-  #tasks { left: 4px; padding: 0 2px; font-size: 13px; line-height: 16px; max-width: 176px; } #tasks b { font-size: 18px; line-height: 19px; }
+  #tasks { left: 4px; padding: 0 2px; font-size: 13px; line-height: 16px; max-width: 186px; } #tasks .risks { font-size: 12px; line-height: 15px; gap: 0 8px; margin-top: 2px; padding-top: 1px; } #tasks b { font-size: 18px; line-height: 19px; }
   #hint { bottom: calc(var(--hud-h) + 5px); font-size: 13px; line-height: 16px; padding: 1px 5px; }
   .quick { border-width: 5px; border-image: var(--tile) 14 / 5px stretch; } .quick span { left: -3px; right: -3px; bottom: -4px; font-size: 11.5px; line-height: 10px; } .quick b { right: -4px; top: -4px; min-width: 18px; height: 17px; line-height: 7px; } .quick.on { border-image-source: var(--tile-on); } .quick#btn-box > img { height: calc(100% - 7px); }
   #top { background-image: var(--lintels); } #goods, #top .clock, #btn-menu { background-image: var(--lintelps); } #goods::after, #top .clock::before { background-image: var(--joints); width: 11px; } .res::before { background-image: var(--rings); }
