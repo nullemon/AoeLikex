@@ -401,3 +401,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hakimkhan:1
 mkdir -p render-out/trees && LOOK=3 python3 tools/blender/trees.py render-out/trees palash_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:7
