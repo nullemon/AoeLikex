@@ -286,3 +286,4 @@ mkdir -p render-out/busts10 && for w in alauddin ulughkhan nusratkhan mahmudkhal
 mkdir -p render-out/busts10 && for w in dharavarsha kadambavasa jaja ratipala; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/busts10 && for w in asafkhan shaistakhan udaybhan; do python3 tools/blender/busts.py render-out/busts10 $w > render-out/busts10/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:3
