@@ -2345,6 +2345,34 @@
   ],
   "key": "282a0b010578"
  },
+ "purandar_truth": {
+  "s": 66.01,
+  "at": [
+   0.04,
+   4.41,
+   12.04,
+   15.23,
+   18.2,
+   31.28,
+   42.94,
+   48.7,
+   52.79,
+   58.45
+  ],
+  "say": [
+   "What happened at Purandar in sixteen forty-eight.",
+   "while Shivaji's father Shahaji was a prisoner, Bijapur sent an army to win back Purandar.",
+   "It could not drive Shivaji out.",
+   "That much is recorded.",
+   "How the fight went is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours.",
+   "How Shivaji had got Purandar is less fine: three brothers who kept the fort were quarrelling, and he was called in, locked up all three and kept the place himself.",
+   "Two later chronicles say that he gave the younger brothers land elsewhere.",
+   "Why his father was arrested is disputed.",
+   "The chronicles of Bijapur say that he had disobeyed orders in the south.",
+   "A Maratha book written more than a hundred and fifty years later says that it was because of his son."
+  ],
+  "key": "28ed94480f37"
+ },
  "ranthambore_story": {
   "s": 39.28,
   "at": [
