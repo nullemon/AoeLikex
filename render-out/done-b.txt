@@ -368,3 +368,4 @@ python3 tools/blender/grow.py render-out/moss/wild house_a4_fall
 python3 tools/blender/grow.py render-out/moss/wild town_a4_fall
 CAST=/tmp/gatecast_06 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 36-41
 CAST=/tmp/gatecast_00 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm21 0-5
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 MOVE=8:0-23/192 BOX=.13,.66,.485,.565 python3 tools/blender/pavilion.py render-out/start3 river_tall:land,city,road
