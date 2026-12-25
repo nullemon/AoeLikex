@@ -43,3 +43,8 @@ gate built
 crown lower by 0.061
 all there
 all built
+exit 143  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:72-83/192 python3 tools/blender/credits.py render-out/start2 steps
+moment 74 276 s
+21:16.388  render           | Saved: '/home/user/AoeLikex/render-out/start2/steps-0075.png'
+moment 75 269 s
+Terminated
