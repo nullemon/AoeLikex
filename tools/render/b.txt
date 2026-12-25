@@ -1,3 +1,4 @@
+CAST=/tmp/introel2 W=960 SAMPLES=40 python3 tools/blender/opening_film.py draw render-out/introfilm3 elephant 34-35
 CAST=/tmp/introflag6 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 6-11
 mkdir -p render-out/beasts/draft/goat_a && SAMPLES=8 DIRS=1,0,7,3  FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/goat_a goat_a
 mkdir -p render-out/beasts/draft/sheep_a && SAMPLES=8 DIRS=1,0,7 ANIM=stand,graze FR=0,5 python3 tools/blender/beasts.py render-out/beasts/draft/sheep_a sheep_a
