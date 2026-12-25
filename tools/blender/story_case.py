@@ -128,7 +128,7 @@ def oil_lamp(B, x, y, k=1.):
 def room(B):
     """What stands round the box: a table of dark wood under a dyed cloth, and the plain wall of a house."""
     from core import mat, box
-    box(40, 14, .4, (0, 4.2, -6.42), B.wood_nodes(mat('#4a2412', .5, noise=.35, scale=2.2, grain=(.3, 4, 4)), .5, .6)); box(44, .3, 26, (0, 5.5, 2), mat('#59402c', .95, noise=.22, scale=.9, bump=.5))
+    box(40, 14, .4, (0, 4.2, -6.42), B.wood_nodes(mat('#4a2412', .5, noise=.14, scale=1.2, grain=(.2, 3, 3)), .10, .35)); box(44, .3, 26, (0, 5.5, 2), mat('#59402c', .95, noise=.22, scale=.9, bump=.5))
 
 
 def figures(B, place_on):
@@ -149,13 +149,13 @@ def build(B):
         dst = os.path.join(B.ROOT_, 'assets', 'story', 'box'); os.makedirs(dst + '/s', exist_ok=True)
         for n in ('frame', 'left', 'right', 'inner'):
             im = Image.open(f'{out}/{n}.png').convert('RGBA'); im = im if n == 'frame' else im.convert('RGB'); [q.save(f'{dst}/{d}{n}.webp', quality=82, method=6) for d, q in (('', im), ('s/', im.resize((im.width // 2, im.height // 2), Image.LANCZOS)))]
-        json.dump(dict(D=B.D, open=list(B.OPEN), keep=[-8.2, -5.35, 8.2, 6.6], frameAt=list(FRAME), swing=172, room='#0b0705', lamps=[[-8.95, 4.72, 3.4], [8.95, 4.72, 3.4]]), open(dst + '/scene.json', 'w')); print('box', sum(os.path.getsize(f'{dst}/{n}.webp') for n in ('frame', 'left', 'right', 'inner')) // 1024, 'KB'); return
+        json.dump(dict(D=B.D, open=list(B.OPEN), keep=[-8.2, -5.35, 8.2, 6.6], frameAt=list(FRAME), swing=172, room='#0b0705', lamps=[[-9.05, 4.15, 3.6, 0], [9.05, 4.15, 3.6, 0]]), open(dst + '/scene.json', 'w')); print('box', sum(os.path.getsize(f'{dst}/{n}.webp') for n in ('frame', 'left', 'right', 'inner')) // 1024, 'KB'); return
     view = FRAME if job == 'frame' else DOOR; w = B.W; h = int(round(w * (view[3] - view[1]) / (view[2] - view[0])))
-    s = B.studio(w, h, view, key=.55 if job == 'frame' else .85, fill=.55 if job == 'frame' else .8, foot=0 if job == 'frame' else .5)
+    s = B.studio(w, h, view, key=.8 if job == 'frame' else .85, fill=.35 if job == 'frame' else .8, foot=0 if job == 'frame' else .5)
     if job == 'frame':
-        B.board_mesh(lintel(res), 0, 'lintel', half=70); B.board_mesh(foot(res), -.12, 'foot', half=60); room(B); [oil_lamp(B, x, 6.25, .62) for x in (-8.95, 8.95)]
+        B.board_mesh(lintel(res), 0, 'lintel', half=70); B.board_mesh(foot(res), -.12, 'foot', half=60); room(B); [oil_lamp(B, x, 6.3, .86) for x in (-9.05, 9.05)]
         from core import mat, box
-        for sx in (-1, 1): box(.30, 4.2, 7.9, (sx * 7.36, 2.1, 0), B.wood_nodes(mat('#7a190c', .5), .5, .8))
+        for sx in (-1, 1): box(.30, 4.2, 7.9, (sx * 7.36, 2.1, 0), B.wood_nodes(mat('#8a1c0e', .5), .12, .5))
         hold = box(14.42, .1, 7.9, (0, .35, 0), mat('#000000', 1)); hold.is_holdout = True      # the opening stays clear: the stage is drawn behind it
     else: B.board_mesh(leaf_in(res) if job == 'inner' else leaf_out(-1 if job == 'left' else 1)(res), 0, job)
     if job == 'inner': figures(B, None)
