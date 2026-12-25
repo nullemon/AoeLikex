@@ -200,3 +200,4 @@ mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees kad
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees tamarind_1
 mkdir -p render-out/trees && python3 tools/blender/trees.py render-out/trees babul_2
 mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees sal_4
+mkdir -p render-out/trees && python3 tools/blender/stages.py render-out/trees peepal_2
