@@ -345,3 +345,4 @@ AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogund
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:3
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth_4
 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story hydaspes_story_2
+OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_3
