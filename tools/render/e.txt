@@ -135,6 +135,7 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:1
+mkdir -p render-out/fortworks && for w in beamup_x beammid_x beamdown_x beamup_y beammid_y beamdown_y; do python3 tools/blender/fortworks.py render-out/fortworks $w > render-out/fortworks/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:3

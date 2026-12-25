@@ -388,6 +388,7 @@ mkdir -p render-out/heroes && AGAIN=1 python3 tools/blender/heroes.py render-out
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:3
+mkdir -p render-out/fortworks && for w in malik4 malik5; do python3 tools/blender/fortworks.py render-out/fortworks $w > render-out/fortworks/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mujahidbeg:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jhala:5

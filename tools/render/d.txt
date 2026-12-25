@@ -126,6 +126,7 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muhammadshah:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ulughkhan:6
+mkdir -p render-out/fortworks && for w in waterengine waterengine_y waterjet0 waterjet0_y waterjet1 waterjet1_y waterjet2 waterjet2_y waterjet3 waterjet3_y; do python3 tools/blender/fortworks.py render-out/fortworks $w > render-out/fortworks/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nusratkhan:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes dilerkhan:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kartalabkhan:0

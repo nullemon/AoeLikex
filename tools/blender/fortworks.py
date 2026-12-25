@@ -1,7 +1,8 @@
 """What a fort gains from the book of statecraft, and the great gun of Bijapur. See kit.py for how to run.
 
-beamup_x, beamdown_x (and _y): the falling beam (vishvasaghati), a spiked log on two ropes before the way through a gate; laid over the picture of the gate,
-same anchor, so it serves every age. waterengine: the machine against fire (parjanyaka), a vat with a pump and a long bronze spout. malik<k>: Malik-i-Maidan,
+beamup_x, beammid_x, beamdown_x (and _y): the falling beam (vishvasaghati), a spiked log on two ropes before the way through a gate; laid over the picture of the gate,
+same anchor, so it serves every age. waterengine: the machine against fire (parjanyaka), a vat with a pump and a long bronze spout; waterjet0 to 3: its jet, laid over it
+with the same anchor (all of them also with _y, looking the other way). malik<k>: Malik-i-Maidan,
 cast in 1549, on its bastion, looking in one of eight directions (k as for the figures).
 No machine of the book survives and it gives no drawing: the first two shapes are ours. The great gun still stands; its lion head is made freely after descriptions,
 and the elephant between the jaws is left out."""
@@ -23,8 +24,9 @@ def turned(prof, m, parent=None, seg=28, wob=None, smooth=True):
     return mesh(V, F, m, parent, smooth=smooth)
 
 
-def beam(down):
-    J = joint(None, (0, -.50, .13 if down else 1.12), ) ; J.rotation_euler = (0, R(2.) if down else 0, R(3.5) if down else 0)
+def beam(at):
+    """at: 0 raised, 1 half way down, 2 on the ground."""
+    down = at == 2; J = joint(None, (0, -.50, (1.12, .60, .13)[at])); J.rotation_euler = (0, R((0, -5, 2)[at]), R(3.5) if down else 0)
     turned([(-.84, .0), (-.84, .105), (-.80, .125), (.80, .118), (.84, .10), (.84, .0)], OAK(), J, 12, smooth=False)
     for x in (-.70, -.30, .30, .70): turned([(x - .035, .124), (x - .035, .138), (x + .035, .138), (x + .035, .124)], IRON(), J, 14)
     n = 0
@@ -36,7 +38,9 @@ def beam(down):
         # a bracket with a wheel holds the rope
         rod((x, -.20, 1.66), (x, -.60, 1.66), .045, OAK(), seg=8); rod((x, -.26, 1.44), (x, -.52, 1.64), .032, OAK(), seg=8)
         W_ = joint(None, (x, -.50, 1.60)); turned([(-.025, .0), (-.025, .075), (0, .055), (.025, .075), (.025, .0)], BRZ(), W_, 16)
-        if not down:
+        if at == 1:      # the ropes run out and whip
+            for e in (-1, 1): tube([(x + e * .012, -.50 + e * .07, 1.60), (x + .05 * e, -.52 + e * .07, 1.30), (x - .04 * e, -.50 + e * .05, 1.02), (x + e * .012, -.50 + e * .05, .70)], .014, ROPE(), seg=6)
+        elif not down:
             for e in (-1, 1): rod((x + e * .012, -.50 + e * .07, 1.60), (x + e * .012, -.50 + e * .05, 1.22), .014, ROPE(), seg=6)
         else: tube([(x, -.57, 1.60), (x + .01, -.58, 1.30), (x + .03, -.56, 1.06), (x + .01, -.57, .90)], .014, ROPE(), seg=6); tube([(x, -.63, .24), (x + .07, -.74, .10), (x + .18, -.80, .02), (x + .10, -.92, .02), (x - .04, -.86, .02)], .014, ROPE(), seg=6)
     if down:      # dust-dry earth thrown up where it struck
@@ -63,6 +67,20 @@ def waterengine():
     for x, y in ((.26, -.50), (.46, -.36)):      # leather buckets
         rod((x, y, .0), (x, y, .17), .066, mat('#6a4228', .7, noise=.2), r2=.088, seg=12); rod((x, y, .165), (x, y, .172), .076, mat('#4e8fa0', .15), seg=12); tube([(x + .085 * math.cos(g), y, .17 + .10 * math.sin(g)) for g in (math.pi * i / 8 for i in range(9))], .009, ROPE(), seg=5)
     S.done()
+
+
+def waterjet(k):
+    """The jet in one of four moments: a rope of water that breaks into drops, and where it strikes it splashes. Solid drops, nothing half seen."""
+    C = [mat(c, .25) for c in ('#5f9fbc', '#9fd0e2', '#e9f7fb')]; a = Vector((1.05, -.115, 1.77)); q = k / 4; end = 1.50; g = np.random.RandomState(20 + k)
+    P = lambda u: a + Vector((end * u, -.16 * u, .62 * u - 1.55 * u * u))
+    n = 46
+    for i in range(n):
+        u = i / n; lump = .5 + .5 * math.sin(PI2 * (u * 5 - q)); s = (.030 + .022 * u) * (.72 + .55 * lump); v = P(u)
+        if u < .72 or lump > .35: rod(v, P(u + 1.15 / n), s, C[1 if lump < .7 else 2], seg=8); i % 2 or rod(v + Vector((0, 0, -s * .6)), P(u + 1.1 / n) + Vector((0, 0, -s * .6)), s * .72, C[0], seg=7)
+        if u > .35 and g.rand() < .8: d = P(u) + Vector((g.normal() * .02, g.normal() * .05 * u, -abs(g.normal()) * .10 * u - .03)); ball(g.uniform(.012, .026), C[g.randint(3)], None, d, (1.3, 1, 1), seg=7)
+    e = P(1.); T = q
+    for i in range(30):      # the splash: two waves of drops, one rising while the other falls
+        t = (T + (i % 2) * .5) % 1; w = PI2 * i / 30 * 2.4; v = .34 * (.6 + .5 * g.rand()); ball(.030 * (1 - .55 * t) * g.uniform(.7, 1.2), C[i % 3], None, e + Vector((v * t * math.cos(w), v * t * math.sin(w), .55 * t * (.6 + .6 * g.rand()) - .72 * t * t)), seg=7)
 
 
 def lion(J, x):
@@ -106,7 +124,7 @@ def malik(k):
         W4.slab(S, 0, 0, [(z - .01, .30), (z + .06, .30)], W4.GREY, 18)
         for e in (-1, 1): box(1.70, .17, .20, (-.25, e * .29, .16), o, B); box(.42, .15, .22, (.18, e * .30, .35), o, B); box(.40, .15, .15, (-.72, e * .29, .32), o, B); [box(.06, .19, .22, (x, e * .29, .16), IRON(), B) for x in (-.95, -.45, .10, .48)]
         for x in (-.90, -.30, .42): box(.13, .56, .12, (x, 0, .12), o, B)
-        J = joint(B, (0, 0, .66)); J.rotation_euler = (0, R(-3), 0); m = OLDB(); g = BRZ()
+        J = joint(B, (.16, 0, .71)); J.rotation_euler = (0, R(-3), 0); J.scale = (1.17, 1.10, 1.10); m = OLDB(); g = BRZ()
         turned([(-1.24, .0), (-1.24, .11), (-1.17, .15), (-1.13, .10), (-1.10, .24), (-1.06, .38), (-.98, .42), (.10, .385), (.62, .37)], m, J, 36)
         for x, q in ((-1.0, .42), (-.62, .41), (-.22, .398), (.18, .385), (.50, .374)): turned([(x - .05, q), (x - .04, q + .035), (x - .015, q + .02), (x + .015, q + .02), (x + .04, q + .035), (x + .05, q)], g, J, 36)
         for s in range(20): b = PI2 * s / 20; ball(.030, g, J, (-.42, .418 * math.cos(b), .418 * math.sin(b)), (1.3, 1, 1), seg=8); ball(.028, g, J, (.34, .392 * math.cos(b), .392 * math.sin(b)), (1.3, 1, 1), seg=8)
@@ -120,5 +138,8 @@ def malik(k):
 
 
 THINGS = dict(waterengine=dict(fn=waterengine, size=1, up=150, side=150, colours=80), **{'malik%d' % k: dict(fn=malik(k), size=3, up=230, side=200, colours=90) for k in range(8)})
-for op, n in ((False, 'beamup'), (True, 'beamdown')): THINGS[n + '_x'] = dict(fn=lambda op=op: beam(op), size=2, up=190, side=150, colours=60, flat=not op); THINGS[n + '_y'] = dict(fn=__import__('walls').mirrored(lambda op=op: beam(op)), size=2, up=190, side=150, colours=60, flat=not op)
+MIRROR = __import__('walls').mirrored
+for at, n in enumerate(('beamup', 'beammid', 'beamdown')): b = dict(size=2, up=190, side=150, colours=60, flat=at < 2); THINGS[n + '_x'] = dict(b, fn=lambda at=at: beam(at)); THINGS[n + '_y'] = dict(b, fn=MIRROR(lambda at=at: beam(at)))
+THINGS['waterengine_y'] = dict(THINGS['waterengine'], fn=MIRROR(waterengine))
+for k in range(4): b = dict(size=2, up=230, side=200, colours=24, flat=True); THINGS['waterjet%d' % k] = dict(b, fn=lambda k=k: waterjet(k)); THINGS['waterjet%d_y' % k] = dict(b, fn=MIRROR(lambda k=k: waterjet(k)))
 if __name__ == '__main__': run(THINGS)
