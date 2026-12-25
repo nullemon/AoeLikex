@@ -327,3 +327,4 @@ OVER=1.5 python3 tools/blender/story_drawings.py render-out/story lasthunt_truth
 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:7
