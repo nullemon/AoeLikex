@@ -139,7 +139,7 @@ export class Life {
     c.an = what; c.goal = null; c.t = 0; c.turn = 0; c.f = 0; c.left = what === 'lie' ? any(14, 40) : what === 'fan' ? any(9, 18) : what === 'sit' || what === 'graze' || what === 'drink' ? any(6, 14) : what === 'scratch' ? any(2, 4) : what === 'peck' ? any(4, 9) : any(2, 6);
   }
   go(c, x, y, fast) { c.goal = [x, y]; c.fast = fast; c.an = fast && c.kind === 'hen' ? 'scare' : fast && (c.kind === 'buck' || c.kind === 'doe') ? 'leap' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.trot ? 'trot' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.run ? 'run' : 'walk'; c.t = 0; c.f = 0; c.walked = any(0, 0.3); }
-  face(c, dx, dy) { c.dir = ((Math.round(-Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; }
+  face(c, dx, dy) { const d = ((Math.round(-Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; c.dir = d >= 0 ? d : c.dir || 0; } // no way to go: it keeps looking where it looked
   // Away from (x, y): birds of the air rise and are gone for a while, the others run to where it is quiet.
   scare(c, x, y, hard) {
     if (c.gone || c.h || c.kind === 'buffalo' || (c.fast && c.goal)) return;

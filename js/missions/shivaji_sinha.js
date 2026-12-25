@@ -1,5 +1,5 @@
 // Shivaji, The Storm: Sinhagad, then called Kondhana, the night of 4 February 1670. Facts and sources: docs/campaigns.md, section 6; the ground: docs/places/sinhagad.md.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hunt, station } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hunt, station, alive, atLeast, until } from './kit.js';
 import { UNITS } from '../data.js';
 import { many, far, know, mapped, ping, calm, near } from './pratap_land.js';
 import { begin, tiles } from './shivaji_land.js';
@@ -121,6 +121,7 @@ export const sinhagad = {
     if (T.waver) out.push({ text: T.open ? 'Tanaji Malusare’s men want to run: bring Suryaji to them' : 'Tanaji Malusare’s men waver', bar: 1, bad: true });
     out.push({ text: A ? `Tanaji Malusare${health(A)}` : 'Tanaji Malusare has fallen', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji Malusare${health(B)}` : 'Suryaji has fallen', bar: B ? B.hp / B.maxHp : 0 }); return out;
   },
+  risks: (g) => [alive('Tanaji Malusare', mine(g, 0, 'tanaji')[0]), alive('Suryaji Malusare', mine(g, 0, 'suryaji')[0]), atLeast(soldiers(g, 0).length, 6, true), until('Morning', DAWN - g.time, true)], // one of the brothers must live
   ending(g) {
     const T = g.task;
     if (g.over === 'victory') return ['The fort is taken', T.fell ? 'Kondhana belongs to Shivaji Maharaj again. He does not know yet that Tanaji Malusare is dead.' : 'Kondhana belongs to Shivaji Maharaj again. Here both brothers live. In truth Tanaji Malusare died that night.'];

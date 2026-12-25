@@ -1,5 +1,44 @@
 [
  {
+  "id": "ranthambore_akbar",
+  "nr": 2,
+  "title": "Ranthambore: The Guns of Ran",
+  "when": "Ranthambore, 8 February to 21 March 1569",
+  "story": "You are <b>Akbar</b>, twenty-six years old, and emperor since you were thirteen. A year ago you took Chittor, and thousands of country people were killed there by your order. On this rock everybody knows it. Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds. Nobody climbs these walls. But across the gorge lies the hill of Ran, and from there guns can look into the fort. There is no road up that hill. Make one. And if Rao Surjan wants to talk, remember Chittor, and let it end differently.",
+  "hint": "Clear the way up the hill, guard the guns, and keep your men back from the edge. Receive his sons when they come.",
+  "goals": [
+   "Bring three guns up the hill of Ran",
+   "Receive the sons of Rao Surjan",
+   "Akbar must live"
+  ],
+  "messages": [
+   "The hill of Ran is full of rocks and thorns. Send men to the rings and let them clear the way.",
+   "It grows hot, and the wells in the valley are low. This siege cannot last much longer.",
+   "The first piece of the way is open.",
+   "The second piece is open. The slope is steeper here.",
+   "Only one more piece, then the guns are on the hill.",
+   "The way is open to the edge of the gorge!",
+   "A gun halts, and the oxen are led out of the way. Drive the riders off!",
+   "The first gun stands at the edge. Now they hear us.",
+   "The second gun is in its place.",
+   "All three guns are in their places.",
+   "The gun is clean again.",
+   "They have driven a nail into the touch-hole of a gun! Send men to clear it.",
+   "The guns of the fort are aiming at the ring. Away from there!",
+   "Riders from the gorge again!",
+   "They come once more. The Hadas do not wait behind their wall.",
+   "Riders in the gorge!",
+   "Riders of the Hadas come out of the gorge. They want your workers!",
+   "The guns of the fort are silent. A small door opens in the gorge, and two young men ride out without weapons: Duda and Bhoj, the sons of Rao Surjan.",
+   "They stand before you. They are very young, and they have heard about Chittor.",
+   "They have waited in vain, and ride back to their father. The gates of the rock stay shut.",
+   "You give them robes of honour and send them home. Their father will come down to you himself, with his sword at his side."
+  ],
+  "won": "Rao Surjan Hada comes down the path with his sword at his side. Nobody on the rock is harmed. You have taken a fort that was never stormed.",
+  "lost": "The hot season has come. Behind you the rock stands as it always stood.",
+  "truth": "<b>What happened at Ranthambore:</b> Akbar lay before the rock from 8 February to 21 March 1569. Covered ways were dug, and guns were brought to the rocks that face the fort. No wall was stormed. Rao Surjan Hada sent his sons Duda and Bhoj, Akbar received them kindly, and then the Rao came himself and gave up the fort. The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example. Nobody can prove that list. Rao Surjan was sent home to Bundi with honour. His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi. At Chittor, a year earlier, it had ended in a massacre. The riders from the gorge are our idea."
+ },
+ {
   "id": "haldighati_amber",
   "nr": 4,
   "title": "Haldighati: Man Singh",

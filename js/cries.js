@@ -10,13 +10,21 @@ import { sizeOf, unpack } from './tune.js';
 
 // cry: in battle; ask: when a group is chosen; go: when sent; gather, build: when given work.
 const TONGUES = {
-  north: { cry: ['abhidravata', 'tishtha', 'hata', 'grihnita', 'jahi'], ask: ['kim', 'ajna', 'karyam'], go: ['gacchami', 'tatha', 'badham'], gather: ['karomi', 'anayami', 'tatha'], build: ['racayami', 'karishyami', 'badham'] },
-  hindavi: { cry: ['maru', 'dharu'], ask: ['hukm', 'hazir'], go: ['chalo', 'johukm'], gather: ['abhi', 'johukm', 'hojaega'], build: ['hojaega', 'abhi', 'johukm'] },
+  north: { cry: ['abhidravata', 'tishtha', 'praharata', 'grihnita', 'jahi'], ask: ['kim', 'ajna', 'karyam'], go: ['gacchami', 'astu', 'yathajna'], gather: ['karomi', 'anayami', 'astu'], build: ['racayami', 'karishyami', 'yathajna'] },
+  hindavi: { cry: ['maro', 'aagebadho', 'hamla'], ask: ['hukm', 'kyahukm', 'hazirhun'], go: ['johukm', 'chaltehain', 'abhichale'] },
+  // the village: a man says 'jaata hoon', a woman 'jaati hoon'
+  gaonman: { ask: ['hukm', 'kahiye', 'kyakarna'], go: ['jatahun', 'thikhai', 'chaltehain', 'johukm'], gather: ['latahun', 'kartahun', 'jiabhi', 'thikhai'], build: ['banate', 'kartahun', 'banjaega', 'jiabhi'] },
+  gaonwoman: { ask: ['hukm', 'kahiye', 'kyakarna'], go: ['jatihun', 'thikhai', 'chaltehain', 'johukm'], gather: ['latihun', 'kartihun', 'jiabhi', 'thikhai'], build: ['banate', 'kartihun', 'banjaega', 'jiabhi'] },
   tamil: { cry: ['edu', 'vidu'], ask: ['enna', 'anai'], go: ['celvom', 'nandru', 'avvare'] },
   persian: { cry: ['gir', 'bikoshid'], ask: ['farman', 'amade'], go: ['baram', 'ravim', 'kunam'] },
-  ruler: { cry: ['maru', 'dharu'], go: ['chalo', 'abhi'] }, // the same Hindavi, but a king does not say 'as you order'
+  ruler: { cry: ['maro', 'aagebadho', 'hamla'], go: ['chalo', 'aagebadho', 'taiyar', 'meresath'] }, // the same Hindavi, but a king does not say 'as you order': he speaks to his men
+  lord: { go: ['chaltehain', 'thikhai'] }, // lords and ladies whose voice is that of an elder or a wife of the village: they too do not say 'as you order'
+  lady: { go: ['jatihun', 'banjaega'] },
   greek: { cry: ['alala', 'eleleu'], ask: ['keleue', 'tidei'], go: ['iomen', 'estai', 'poiesomen'] },
 };
+// Words that the voice of one person does not say clearly are left to the others (checked by two speech recognisers).
+const UNSAID = { astu: ['elder', 'girl'], hukm: ['mahout', 'gunner', 'girl'], johukm: ['granny'], thikhai: ['wife', 'granny'], chaltehain: ['wife'], banate: ['wife', 'granny'] };
+const wordsOf = (tongue, kind, p) => (TONGUES[tongue][kind] || []).filter((w) => !UNSAID[w]?.includes(p));
 // Who lends each kind of unit its voice, and what that person speaks if not the tongue of the north. Kings have a voice of their own.
 const PERSON = {
   spearman: 'spear', swordsman: 'sword', guardsman: 'guard', archer: 'archer', horseman: 'rider', rajput: 'rider', chariot: 'rider', prince: 'rider', elephant: 'mahout', warelephant: 'mahout',
@@ -30,7 +38,7 @@ export const personOf = (u) => (u.type === 'villager' ? (woman(u) ? WOMEN : MEN)
 // A battle of the campaigns is told with the buildings of the Kila Age and yet belongs to the time of guns when any of these stands in it.
 const LATE = new Set(['matchlockman', 'savar', 'cannon', 'siegegun', 'mughalhorse', 'mughalbow', 'mewarhorse', 'pratap', 'shivaji', 'mavala', 'marathahorse', 'bijapurhorse']), known = new WeakSet();
 const late = (g) => known.has(g) || Boolean(g.mission && g.ents.some((e) => LATE.has(e.type)) && known.add(g));
-const tongueOf = (g, u, p) => SPEAKS[p] || (g.players[u.owner].age > 3 || late(g) ? (p === 'king' ? 'ruler' : 'hindavi') : 'north');
+const tongueOf = (g, u, p) => SPEAKS[p] || (g.players[u.owner].age > 3 || late(g) ? (p === 'king' ? 'ruler' : !VILLAGE.includes(p) ? 'hindavi' : u.def.hero ? (MEN.includes(p) ? 'lord' : 'lady') : MEN.includes(p) ? 'gaonman' : 'gaonwoman') : 'north');
 const takesOf = (p, tongue) => (VILLAGE.includes(p) || (tongue === 'hindavi' && !SPEAKS[p]) ? 1 : 2); // how many recordings there are of each word
 const pitchOf = (u) => (u.def.hero ? 1 : 0.965 + (u.id * 7 % 10) / 130); // no two spearmen quite alike, and each always the same
 
@@ -57,7 +65,7 @@ export class Cries {
   // Whoever is chosen will be sent in a moment: have those words ready, one after another, so that the answer comes with the click.
   async ready(p, tongue, kinds) {
     if (!this.audio.ctx || this.audio.muted) return;
-    for (const k of kinds) for (const w of TONGUES[tongue][k] || []) for (let n = 0; n < takesOf(p, tongue); n++) await this.load(`${w}_${p}${n}`);
+    for (const k of kinds) for (const w of wordsOf(tongue, k, p)) for (let n = 0; n < takesOf(p, tongue); n++) await this.load(`${w}_${p}${n}`);
   }
   // A word this person has not said just now, and another than the last one heard; nothing if everything was said a moment ago.
   word(u, of, last) {
@@ -90,12 +98,12 @@ export class Cries {
   answer(g, units, what) {
     const all = units.filter((u) => u.kind === 'unit' && u.owner === 0), ask = what === 'ask', u = first(ask ? all.filter((q) => !q.def.hero) : all), t = now();
     if (!u) return;
-    const p = personOf(u), tongue = tongueOf(g, u, p), of = TONGUES[tongue];
+    const p = personOf(u), tongue = tongueOf(g, u, p), of = TONGUES[tongue], say = (k) => wordsOf(tongue, k, p);
     if (ask) { const boss = first(all), q = personOf(boss), l = tongueOf(g, boss, q); this.ready(q, l, boss.type === 'villager' ? ['go', 'gather', 'build'] : VILLAGE.includes(q) ? ['go'] : ['go', 'cry']); if (all.length < 2) return; }
     if (what === 'fight' && this.audio.vol.cries && !VILLAGE.includes(p)) { if (g.time - this.sideOf(u).cry > 2.5) { this.hush(); this.cry(g, u, false); } return; }
     if (t - this.told < (ask ? 1.3 : this.asked ? 0 : 0.7)) return; // an order always answers over a click
     if (what === 'work') what = !VILLAGE.includes(p) ? 'go' : u.order && u.order.t === 'build' ? 'build' : 'gather';
-    const w = this.word(u, of[what] || of.go, this.lastWord); if (!w) return;
+    const w = this.word(u, say(of[what] ? what : 'go'), this.lastWord); if (!w) return;
     this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
     this.voice(this.take(w, p, takesOf(p, tongue)), undefined, 0, LOUD.answer, pitchOf(u)).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
   }
@@ -104,7 +112,7 @@ export class Cries {
     if (!this.audio.vol.cries) return; // the player wants no shouting (js/volume.js)
     const s = this.sideOf(u), p = personOf(u), tongue = tongueOf(g, u, p); this.sounding = this.sounding.filter((end) => end > now());
     if (!all && this.sounding.length >= MANY) return;
-    const w = this.word(u, TONGUES[tongue].cry, s.word); if (!w) return;
+    const w = this.word(u, all ? TONGUES[tongue].cry : wordsOf(tongue, 'cry', p), s.word); if (!w) return;
     s.word = w; if (!far) { s.cry = g.time; s.wait = 2.2 + Math.random() * 2.8; } if (all) s.roar = g.time; this.men.set(u.id, g.time); this.sounding.push(now() + (all ? 1.8 : 1.1));
     this.voice(all ? this.take(w, 'all', 2) : this.take(w, p, takesOf(p, tongue)), u.x, u.y, all ? LOUD.roar : far ? LOUD.far : LOUD.cry, all ? 1 : pitchOf(u), far);
   }

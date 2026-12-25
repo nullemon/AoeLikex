@@ -93,3 +93,16 @@ export function grow(map, was, squares, seed) {
   under.sort((a, b) => a.x + a.y - b.x - b.y);
   return { tree, under, used: [...new Set([...plan.map(([o]) => tree[o.j * N + o.i]), ...under.map((u) => u.k)])].map((k) => PICS[k]) };
 }
+
+// Where people stand at the start, no crown hides them: the trees up to three tiles before them (towards the viewer) become young or thin ones that this land has anyway.
+// (No palms: their leaves hang just where a rider's head is.)
+const THIN = new Set(['khejri', 'deadtree', 'babul', 'ber']);
+export function clearView(wood, map, people) {
+  if (wood.cleared) return; wood.cleared = true;
+  const N = map.size, slim = [...new Set(map.nodes.filter((o) => o.type === 'tree').map((o) => wood.tree[o.j * N + o.i]))].filter((k) => FACTS[k].size === 'young' || THIN.has(FACTS[k].kind)); if (!slim.length) return;
+  const own = new Set(map.nodes.filter((o) => o.type === 'tree').map((o) => o.j * N + o.i));
+  for (const u of people) for (let b = 0; b <= 3; b++) for (let a = 0; a <= 3; a++) {
+    const i = Math.floor(u.x) + a, j = Math.floor(u.y) + b, k = j * N + i; if (!map.inside(i, j) || !own.has(k) || slim.includes(wood.tree[k])) continue;
+    wood.tree[k] = slim[Math.floor(mix(i, j, 91) * slim.length)];
+  }
+}

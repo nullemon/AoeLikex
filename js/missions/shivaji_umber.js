@@ -1,5 +1,5 @@
 // Shivaji, The Storm: Umberkhind, early 1661. A long column in a waterless gorge. Facts and sources: docs/campaigns.md, section 6; the ground: docs/places/umberkhind.md.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast, until } from './kit.js';
 import { many, far, know, ping, go, near, calm } from './pratap_land.js';
 import { begin, tiles } from './shivaji_land.js';
 import gorge from '../lands/umberkhind.js';
@@ -108,8 +108,9 @@ export const umberkhind = {
     if (!T.sign) { const inn = inside(T); out.push({ text: `Let their army walk into the gorge: ${inn} of 5 parts are in`, bar: inn / 5 }, 'Place your bands at the edge of the forest, near the pool and near the way back'); }
     else if (T.truce) out.push(`Rai Bagan asks for peace. She waits ${clock(Math.max(0, T.truce + 40 - g.time))}`);
     else { out.push({ text: 'Their courage', bar: T.heart / 100 }, `${HELD} men each: barrier ${T.held[0] ? 'held' : 'open'}, pool ${T.held[1] ? 'held' : 'open'}, way back ${T.held[2] ? 'shut' : 'open'}`); if (T.out) out.push(`Out of the gorge: ${T.out} of ${THROUGH}`); }
-    out.push(`Your men: ${soldiers(g, 0).length}`, { text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
+    out.push(`Your men: ${soldiers(g, 0).length}. You need at least ${Math.ceil(T.n / 4)}`, { text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
+  risks: (g) => { const T = g.task; return [T.out > 0 && { text: `Out of the gorge ${T.out} of ${THROUGH}`, bad: T.out > THROUGH * 0.5 }, alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.n / 4)), until('Evening', 660 - g.time, true)]; },
 
   ending(g) {
     const T = g.task, n = soldiers(g, 1).length;

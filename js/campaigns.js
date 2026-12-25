@@ -78,13 +78,14 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670' },
 ] });
 // Not in the menu yet: shown only at the address ?chandbibi, until she has a figure of her own.
-if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:matchlockman', chapters: [
+if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
   { id: 'ahmednagar', title: 'The Breach', place: 'Maharashtra', year: 'February 1596' },
   { id: 'sonpet', title: 'Sonpet', place: 'Maharashtra', year: 'February 1597' },
 ] });
 
 // The other side of battles we already have (docs/campaigns.md, section 4a). Shown only at the address ?akbar, until its figures exist.
 if (/[?&]akbar\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'akbar', legend: 'Padshah Akbar', house: 'Mughals', age: 4, flag: 'mughal', face: 'unit:mughalhorse', chapters: [
+  { id: 'ranthambore_akbar', title: 'Ranthambore: The Guns of Ran', place: 'Rajasthan', year: 'February to March 1569' },
   { id: 'haldighati_amber', title: 'Haldighati: Man Singh', place: 'Rajasthan', year: '18 June 1576' },
   { id: 'gogunda_amber', title: 'Gogunda: The Hungry Winner', place: 'Rajasthan', year: 'Summer 1576' },
   { id: 'ahmednagar_murad', title: 'Ahmadnagar: Prince Murad', place: 'Maharashtra', year: 'Winter 1595–1596' },

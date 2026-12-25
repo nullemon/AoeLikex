@@ -6,6 +6,8 @@ import khamnor from '../lands/haldighati.js';
 import basin from '../lands/gogunda.js';
 import plain from '../lands/ahmednagar.js';
 import { RIM, within } from './chandbibi.js';
+import ran from '../lands/lastgate.js';
+import { FORT4 } from './hammir.js';
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, go, cheer, near } from './pratap_land.js';
 
@@ -397,5 +399,115 @@ export const ahmednagar_murad = {
     const T = g.task, n = soldiers(g, 0).length;
     if (g.over === 'victory') return ['Peace', 'You take Berar home to the emperor, a whole country. The fort you do not take. When you ride away, somebody on the wall is still laying stones.'];
     return { hero: ['Prince Murad is struck down', 'Without him the generals agree on nothing at all. The tents are taken down the same night.'], dig: ['The wall still stands', 'The powder is wet, the grain is eaten, and her allies are on the way.'], late: ['Three kingdoms have come', 'You could have had Berar without another shot. Now you have to fight for the road home.'] }[T.end] || ['The army is spent', `Only ${n} men still answer when they are called. The gap is behind them, and it is closing.`];
+  },
+};
+
+// ================================================================ 2. Ranthambore, 8 February to 21 March 1569, from the side of Akbar. The ground: docs/places/lastgate.md, the rock of Hammir Dev Chauhan 268 years later.
+// Nobody climbs this rock. The guns have to go up the hill of Ran, which looks the fort in the face, and there is no road for them: men have to open it, block after block, while riders come out of the gorge.
+// Oxen draw the guns, so a gun halts as soon as an enemy is near, and the oxen are led away. Nobody ever shoots at them.
+// Once the guns speak the fort answers, wherever many men stand close together at the edge. Rao Surjan Hada loses heart slowly; then he sends his two sons. To receive them as guests is the victory.
+export const VALE = spot(12, 52), HILL = spot(48, 80), EDGE = 73.5; // the lower camp; the camp on the hill of Ran; nearer to the fort than this line its guns reach everybody
+export const BLOCKS = [[19.5, 58.5], [27, 64.2], [35, 68], [42, 72.5]].map(([x, y]) => spot(x, y)), BATTERY = [[40.5, 70.5], [46.5, 70.5], [52.5, 71]].map(([x, y]) => spot(x, y)); // where the way is closed; where the guns are to stand
+const WORK = 30, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58, 92, 126, 160, 194, 228], HEAT = 330, GORGE = spot(35, 57.6), DOORS = [GORGE, spot(58, 62)], SHAKE = { easy: 0.36, standard: 0.29, hard: 0.27 }; // seconds of work for a block, and by how many men; pace of a gun; when the guns set out and when riders come; when the hot season ends it; where they come out; what one gun takes from his heart in a second
+const lord = (g, name, x, y) => { const u = put(g, 'rajput', 1, x, y)[0]; u.fled = true; u.lord = name; u.def = like('rajput', name, () => ({ name, desc: 'A Hada of Bundi. Nobody harms him here.' })); return u; };
+
+export const ranthambore_akbar = {
+  names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', nobuild: true, notrain: true,
+  land: ran.with({ woods: 'hills', wells: 0, starts: [[14, 53], [58.4, 49.4]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 45.6], ['haystack', 7.5, 47.5]] }),
+  story: 'You are <b>Akbar</b>, twenty-six years old, and emperor since you were thirteen. A year ago you took Chittor, and thousands of country people were killed there by your order. On this rock everybody knows it. Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds. Nobody climbs these walls. But across the gorge lies the hill of Ran, and from there guns can look into the fort. There is no road up that hill. Make one. And if Rao Surjan wants to talk, remember Chittor, and let it end differently.',
+  hint: 'Clear the way up the hill, guard the guns, and keep your men back from the edge. Receive his sons when they come.',
+
+  setup(g) {
+    begin(g, { said: 0, heart: 100, sally: 0, blocks: BLOCKS.map(() => 0), guns: SETOUT.map(() => ({ id: 0, leg: 0, s: 0, nail: 0 })), mark: null, next: 0 });
+    const P = FORT4, [X, Y] = P.door; clear(g, (e) => P.within(e) || far(e, P.gate) < 6 || far(e, HILL) < 9 || far(e, VALE) < 9 || BATTERY.some((b) => far(e, b) < 3) || BLOCKS.some((b) => far(e, b) < 3.5));
+    const wall = (x, y) => { if (g.canPlace(1, 'wall', O + x, O + y, true)) calm(g.addBuilding('wall', 1, O + x, O + y, true)); };
+    calm(g.addBuilding('gate_x', 1, O + X, O + Y, true));
+    P.rim.forEach(([x, y], i) => { const [a, b] = P.rim[(i + 1) % P.rim.length]; for (let n = Math.max(Math.abs(a - x), Math.abs(b - y)), k = 0; k < n; k++) { const p = x + Math.sign(a - x) * k, q = y + Math.sign(b - y) * k; if (q !== Y || p < X || p > X + 3) wall(p, q); } });
+    calm(raise(g, 'town', 1, O + P.hall[0], O + P.hall[1])); for (const [x, y] of P.towers) if (g.canPlace(1, 'tower', O + x, O + y, true)) calm(g.addBuilding('tower', 1, O + x, O + y, true)); for (const [k, x, y] of P.town) calm(raise(g, k, 1, O + x, O + y));
+    for (const [x, y] of [[5, 47], [9, 45], [5, 52], [8, 57], [13, 59]]) calm(raise(g, 'camp', 0, O + x, O + y)); for (const [x, y] of [[43, 84], [48, 86], [53, 84], [56, 80]]) calm(raise(g, 'camp', 0, O + x, O + y));
+    const A = put(g, 'akbar', 0, VALE.x - 1, VALE.y)[0]; A.umbrella = true;
+    ranks(g, 'swordsman', 0, O + 14, O + 49, 16, 8); ranks(g, 'spearman', 0, O + 15, O + 54, 14, 7); ranks(g, 'matchlockman', 0, O + 15, O + 57.5, 14, 7); ranks(g, 'mughalhorse', 0, O + 22, O + 49, 12, 3); ranks(g, 'mughalbow', 0, O + 20, O + 53, 8, 4);
+    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, 1.4);
+    const R = lord(g, 'Rao Surjan Hada', O + 62, O + 53.5); R.umbrella = true; for (const [type, x, y, n] of [['swordsman', 68, 54, 8], ['archer', 74, 53, 8], ['rajput', 70, 47, 8]]) for (const u of ranks(g, type, 1, O + x, O + y, n, 4)) u.fled = true; // the watch on the rock, out of reach
+    know(g, ran.open); mapped(g); g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 200;
+  },
+
+  judge(g) {
+    const T = g.task, A = hero(g, 'akbar', 'Akbar'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+    const own = soldiers(g, 0).filter((u) => u.type !== 'cannon'), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; }, words = (t, bad) => say(g, t, bad);
+    if (T.peace) { if (g.time > T.peace + 8) done('peace', 'victory'); return; }
+    if (!A) return done('hero', 'defeat');
+    if (own.length < T.all * 0.35) return done('broken', 'defeat');
+    if (g.time > HEAT && !T.offer) return done('heat', 'defeat');
+    if (T.said < 1 && g.time > 3) { T.said = 1; words('The hill of Ran is full of rocks and thorns. Send men to the rings and let them clear the way.'); for (const b of BLOCKS) ping(g, b); }
+    if (T.said < 2 && g.time > HEAT - 70 && !T.offer) { T.said = 2; words('It grows hot, and the wells in the valley are low. This siege cannot last much longer.', true); }
+    for (const u of own) if (u.hp < u.maxHp && !u.def.hero && g.time - (u.lastHit || -99) > 7 && !near(g, 1, u, 8).length) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.02 * dt);
+
+    // ---- the way up the hill, one block after the other
+    const k = T.blocks.findIndex((b) => b < 1); T.open = k < 0 ? BLOCKS.length : k; T.hands = 0;
+    if (k >= 0) {
+      T.hands = own.filter((u) => far(u, BLOCKS[k]) < 3.4 && !u.def.hero && u.def.cls !== 'cav').length;
+      if (T.hands >= HANDS && !near(g, 1, BLOCKS[k], 5).length) { T.blocks[k] += (dt / WORK) * Math.min(1.5, T.hands / 12); if (T.blocks[k] >= 1) { words(['The first piece of the way is open.', 'The second piece is open. The slope is steeper here.', 'Only one more piece, then the guns are on the hill.', 'The way is open to the edge of the gorge!'][k]); if (k + 1 < BLOCKS.length) ping(g, BLOCKS[k + 1]); } }
+    }
+
+    // ---- the guns. s: 0 not yet, 1 on the way, 2 in its place
+    T.guns.forEach((G, n) => {
+      if (!G.s && g.time > SETOUT[n]) { G.s = 1; const c = put(g, 'cannon', 0, VALE.x - 4, VALE.y + 2)[0]; c.fled = true; c.keeps = 1; c.def = like('cannon', 'rolls', () => ({ speed: ROLL, unarmed: true })); G.id = c.id; }
+      const c = G.id && g.byId.get(G.id); if (!c || !G.s) return;
+      const foe = near(g, 1, c, G.s === 1 ? 10 : 3.2), men = near(g, 0, c, 6).length;
+      if (G.s === 1) {
+        const row = [...BLOCKS, BATTERY[n]], to = row[G.leg], shut = G.leg < BLOCKS.length && G.leg >= T.open;
+        if (foe.length) { if (c.order) { g.cmdStop([c]); g.events.push({ type: 'unhitch', x: c.x, y: c.y, dir: c.dir }); } if (!T.halt) { T.halt = 1; words('A gun halts, and the oxen are led out of the way. Drive the riders off!', true); } return; }
+        if (far(c, to) < (G.leg < BLOCKS.length ? 1.8 + (shut ? 2 + n * 1.6 : 0) : 0.9)) { if (shut) { if (c.order) g.cmdStop([c]); return; } if (++G.leg >= row.length) { G.s = 2; g.cmdStop([c]); c.dir = 5; G.load = 3; T.stand = (T.stand || 0) + 1; T.next ||= g.time + 14; words(['The first gun stands at the edge. Now they hear us.', 'The second gun is in its place.', 'All three guns are in their places.'][T.stand - 1]); ping(g, c); return; } c.order = null; }
+        const at = row[G.leg]; if (!c.order) g.cmdMove([c], at.x, at.y, false);
+      } else if (G.nail) { if (!foe.length && men) G.nail = Math.max(0, G.nail - dt); if (!G.nail) words('The gun is clean again.'); } else if (foe.length && !men) { G.wait = (G.wait || 0) + dt; if (G.wait > 4) { G.nail = 20; G.wait = 0; words('They have driven a nail into the touch-hole of a gun! Send men to clear it.', true); ping(g, c); } } else {
+        G.wait = 0; T.heart = Math.max(0, T.heart - dt * (SHAKE[g.difficulty] || SHAKE.standard)); G.load -= dt; if (G.load <= 0) { G.load = 7 + n; const goal = g.ents.filter((e) => e.kind === 'building' && e.owner === 1 && (e.type === 'wall' || e.type === 'tower') && e.y > O + 52 && e.x > O + 33 && e.x < O + 70); if (goal.length) g.shoot(c, goal[Math.floor(g.rnd() * goal.length)], UNITS.cannon); }
+      }
+    });
+
+    // ---- the answer of the fort: it aims where many stand together near the edge
+    if (T.next && !T.offer && g.time > T.next) {
+      if (!T.mark) { const edge = own.filter((u) => u.y < O + EDGE && u.y > O + 64), n = (u) => edge.filter((q) => far(q, u) < 2.6).length, best = edge.reduce((b, u) => (!b || n(u) > n(b) ? u : b), null); if (best && n(best) > 3) { T.mark = { x: best.x, y: best.y, at: g.time + 4.5 }; if (!T.told) { T.told = 1; words('The guns of the fort are aiming at the ring. Away from there!', true); } } else T.next = g.time + 3; }
+      else if (g.time > T.mark.at) {
+        const m = T.mark, tower = g.ents.find((e) => e.type === 'tower' && e.owner === 1); if (tower) g.shoot({ x: O + 48, y: O + 55, kind: 'building', owner: 1, id: tower.id }, { x: m.x, y: m.y, id: -1 }, { ...UNITS.cannon, atk: 0 });
+        for (const u of own) { const d = far(u, m); if (d < 2.8) { u.hp -= u.def.hero ? 40 : d < 1.3 ? 110 : 70; if (u.hp <= 0) { if (u.def.hero || d >= 1.3) u.hp = 1; else g.kill(u); } } }
+        T.mark = null; T.next = g.time + 12;
+      }
+    }
+
+    // ---- they come out of the gorge
+    if (T.sally < SALLY.length && !T.offer && g.time > SALLY[T.sally]) {
+      const n = T.sally++, D = DOORS[n % 2], list = [...ranks(g, 'rajput', 1, D.x, D.y, many(g, 11 + n * 1.5), 5), ...ranks(g, 'archer', 1, D.x + 3, D.y + 1.5, many(g, 6 + n * 0.6), 4)]; for (const u of list) u.band = n + 1; T.size = list.length;
+      words(n ? ['Riders from the gorge again!', 'They come once more. The Hadas do not wait behind their wall.', 'Riders in the gorge!'][n % 3] : 'Riders of the Hadas come out of the gorge. They want your workers!', true); ping(g, D);
+    }
+    const goals = T.guns.map((G) => G.id && G.s === 2 && g.byId.get(G.id)).filter(Boolean), prize = k >= 0 && !goals.length ? BLOCKS[k] : goals.length ? goals[Math.floor(g.time / 40) % goals.length] : HILL;
+    for (const u of foes) if (u.band) { const mates = foes.filter((q) => q.band === u.band).length; if (T.offer || (u.band === T.sally && mates < T.size * 0.35)) { u.fled = u.away = true; u.order = null; } else if (near(g, 0, u, 8).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; if (far(u, prize) > 1.8) go(g, [u], prize); } }
+    for (const u of mine(g, 1)) if (u.away) { if (far(u, GORGE) < 3.5) leave(g, u); else go(g, [u], GORGE); }
+
+    // ---- his sons
+    if (T.heart <= 0 && !T.offer) { T.offer = g.time; T.mark = null; words('The guns of the fort are silent. A small door opens in the gorge, and two young men ride out without weapons: Duda and Bhoj, the sons of Rao Surjan.'); for (const [i, name] of ['Duda, son of Rao Surjan', 'Bhoj, son of Rao Surjan'].entries()) lord(g, name, GORGE.x + i * 1.4, GORGE.y).son = 1; ping(g, GORGE); }
+    const sons = mine(g, 1).filter((u) => u.son), tent = { x: A.x + 2, y: A.y + 1 };
+    if (T.offer && !T.gone) { for (const u of sons) if (far(u, tent) > 3) go(g, [u], tent); if (!T.here && sons.some((u) => far(u, tent) < 4.5)) { T.here = g.time; words('They stand before you. They are very young, and they have heard about Chittor.'); } }
+    if (T.here && !T.gone && g.time > T.here + 45) { T.gone = 1; words('They have waited in vain, and ride back to their father. The gates of the rock stay shut.', true); }
+    if (T.gone) { for (const u of sons) if (far(u, GORGE) < 3.5) leave(g, u); else go(g, [u], GORGE); if (g.time > T.here + 80) return done('proud', 'defeat'); }
+  },
+
+  acts: (g) => { const T = g.task; return T.here && !T.gone && !T.peace ? [{ key: 'guests', label: 'Receive them as guests' }] : []; },
+  act(g, key) { const T = g.task; if (key !== 'guests' || !T.here || T.gone || T.peace) return; T.peace = g.time; for (const u of g.ents) if (u.kind === 'unit' && !u.dead) { u.fled = true; u.order = null; } say(g, 'You give them robes of honour and send them home. Their father will come down to you himself, with his sword at his side.'); },
+
+  rings: (g) => { const T = g.task; if (T.offer) return []; const k = T.blocks.findIndex((b) => b < 1); return [...(k >= 0 ? [{ x: BLOCKS[k].x, y: BLOCKS[k].y, r: 3.4 }] : []), ...(T.mark ? [{ x: T.mark.x, y: T.mark.y, r: 2.8, bad: true }] : [])]; },
+
+  tasks(g) {
+    const T = g.task, A = mine(g, 0, 'akbar')[0], out = [], k = T.blocks.findIndex((b) => b < 1), nails = T.guns.filter((G) => G.nail).length;
+    if (T.offer) out.push(T.here ? 'Receive the sons of Rao Surjan' : 'The sons of Rao Surjan are on their way');
+    else { if (k >= 0) out.push({ text: T.hands >= HANDS ? `Clearing the way: piece ${k + 1} of ${BLOCKS.length}` : `Piece ${k + 1} of ${BLOCKS.length} of the way needs ${HANDS} men`, bar: T.blocks[k] }); out.push(`Guns at the edge: ${T.stand || 0} of 3`); if (nails) out.push({ text: 'A gun is nailed up. Send men to it', bad: true }); if (T.stand) out.push({ text: 'The heart of Rao Surjan', bar: T.heart / 100, bad: true }, { text: 'Keep your men back from the edge', bad: !!T.mark }); if (g.time > 150) out.push({ text: `The heat comes in ${clock(Math.max(0, HEAT - g.time))}`, bad: g.time > HEAT - 70 }); }
+    out.push({ text: `Akbar must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
+  },
+
+  truth: '<b>What happened at Ranthambore:</b> Akbar lay before the rock from 8 February to 21 March 1569. Covered ways were dug, and guns were brought to the rocks that face the fort. No wall was stormed. Rao Surjan Hada sent his sons Duda and Bhoj, Akbar received them kindly, and then the Rao came himself and gave up the fort. The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example. Nobody can prove that list. Rao Surjan was sent home to Bundi with honour. His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi. At Chittor, a year earlier, it had ended in a massacre. The riders from the gorge are our idea.',
+  ending(g) {
+    const T = g.task;
+    if (g.over === 'victory') return ['The gates are open', 'Rao Surjan Hada comes down the path with his sword at his side. Nobody on the rock is harmed. You have taken a fort that was never stormed.'];
+    return { hero: ['Akbar is struck down', 'The siege ends the same evening. An emperor who aims the guns himself is easy to hit.'], heat: ['The hot season has come', 'The wells are dry, and the oxen must go to better grass. Behind you the rock stands as it always stood.'], proud: ['You let them wait', 'Two boys rode home without an answer. Now nobody on the rock believes that you ever wanted peace.'] }[T.end] || ['The army is too weak', 'Too many men lie on the hill of Ran. The guns are brought down again.'];
   },
 };

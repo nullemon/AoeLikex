@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Writes js/trees.js from what is in the manifest: every tree picture of trees.py and palms.py that is installed. A kind is listed only when all
 its pictures are there, because js/grove.js leaves the old pictures of a kind as soon as one new name of it is listed.
-    python3 tools/trees_list.py"""
-import json, os, re
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); M = json.load(open(R + '/assets/sprites/manifest.json')); N = []
+    python3 tools/trees_list.py                          (or, for a trial: another manifest and another file to write)"""
+import json, os, re, sys
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); M = json.load(open(sys.argv[1] if len(sys.argv) > 2 else R + '/assets/sprites/manifest.json')); N = []
 for f in ('trees', 'palms'):
     p = R + '/tools/blender/' + f + '.py'
     if os.path.exists(p): T = open(p).read(); N += [n for n in re.findall(r"'([a-z]+_\d)': K\(|^def ([a-z]+_\d)\(", T, re.M) for n in n if n and n not in N]
@@ -17,5 +17,5 @@ for n in sorted(N):
     if k in lacking: continue
     size = SIZE.get(n) or ('low' if k in LOW else 'log' if k == 'fallen' else 'dead' if k == 'deadtree' else 'mid' if k in MID else 'tall'); block = 0 if k in LOW or k == 'fallen' else 1
     out.append("  %s: { kind: '%s', size: '%s', where: [%s], block: %d%s }," % (n, k, size, ', '.join("'%s'" % w for w in WHERE.get(k, 'edge').split()), block, ', left: 1' if block and sum(map(ord, n)) % 2 else ''))
-p = R + '/js/trees.js'; s = open(p).read(); a = s.index('export const TREES = {'); b = s.index('\n}', a); open(p, 'w').write(s[:a] + 'export const TREES = {' + ''.join('\n' + q for q in out) + s[b:])
+p = R + '/js/trees.js'; s = open(p).read(); a = s.index('export const TREES = {'); b = s.index('\n}', a); open(sys.argv[2] if len(sys.argv) > 2 else p, 'w').write(s[:a] + 'export const TREES = {' + ''.join('\n' + q for q in out) + s[b:])
 print(len(out), 'listed; waiting for the rest of:', ', '.join(sorted(lacking)))
