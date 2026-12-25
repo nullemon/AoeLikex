@@ -362,3 +362,4 @@ mkdir -p render-out/pattabaz/draft && python3 tools/blender/soldiers.py render-o
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pratap:7:test
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft pulakeshin:4:test
 mkdir -p render-out/heroes_draft && python3 tools/blender/heroes.py render-out/heroes_draft muizz:4:test
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:0-11/192 python3 tools/blender/credits.py render-out/start2 steps
