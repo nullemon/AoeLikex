@@ -267,3 +267,4 @@ python3 tools/blender/pixel_art.py render-out/r prithviraj:0
 mkdir -p render-out/mahmudkhalji/draft && python3 tools/blender/mewar.py render-out/mahmudkhalji/draft mahmudkhalji:1:test && python3 tools/blender/mewar.py render-out/mahmudkhalji/draft mahmudkhalji:7:test && python3 tools/blender/mewar.py render-out/mahmudkhalji/draft mahmudkhalji:3:test && python3 tools/blender/mewar.py render-out/mahmudkhalji/draft look:mahmudkhalji
 python3 tools/blender/pixel_art.py render-out/r prithviraj:4
 python3 tools/blender/pixel_art.py render-out/r prithviraj:7
+python3 tools/blender/pixel_art.py render-out/r companion:0
