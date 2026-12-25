@@ -259,3 +259,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes medini:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes makhan:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes prince:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes farmuli:1
