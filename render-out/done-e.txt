@@ -219,3 +219,4 @@ CAST=/tmp/gate25g_07 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py dra
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 4-7
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 28-31
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm33 elephant 76-79
+CAST=/tmp/gate25g_13 W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw render-out/introfilm25 78-83
