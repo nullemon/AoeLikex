@@ -103,3 +103,4 @@ python3 tools/blender/grow.py render-out/moss/grow stable_a2
 python3 tools/blender/grow.py render-out/moss/grow range
 python3 tools/blender/pixel_art.py render-out/r horseman:6
 python3 tools/blender/pixel_art.py render-out/r horseman:3
+python3 tools/blender/pixel_art.py render-out/r elephant:2
