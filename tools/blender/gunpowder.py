@@ -334,9 +334,9 @@ class Cannon:
         for b in self.team: K = Kit(); K.rows([[Vector(p) for p in r] for r in rows], cols, closed=False); K.make(CLOTH, b.root)
 
     def pull(self, i):
-        """Picture i of 8 of their walk: the two do not keep step."""
+        """Picture i of 8 of their walk: the two do not keep step. i None: they stand."""
         import beasts; from moves_gun import OX; k = OX['size']; z = []
-        for b, y, late in zip(self.team, (1, -1), (0, .40)): b.pose(beasts.pose_of(b.B, (self.gait, (i / 8 + late) % 1), 0), 0, k); b.root.location = (OX['x'], y * OX['y'], 0); v = b.shape; z.append(v[(abs(v[:, 0] - beasts.NAPE) < .035) & (abs(v[:, 1]) < .05), 2].max())
+        for b, y, late in zip(self.team, (1, -1), (0, .40)): b.pose(beasts.pose_of(b.B, beasts.moves_beasts.COW_STAND[0 if y > 0 else 1] if i is None else (self.gait, (i / 8 + late) % 1), 0), 0, k); b.root.location = (OX['x'], y * OX['y'], 0); v = b.shape; z.append(v[(abs(v[:, 0] - beasts.NAPE) < .035) & (abs(v[:, 1]) < .05), 2].max())
         self.yoke.scale = (k,) * 3; self.yoke.location = (OX['x'] + beasts.NAPE * k, 0, (sum(z) / 2 + .022) * k)
 
     def pose(self, anim, i, n, d):

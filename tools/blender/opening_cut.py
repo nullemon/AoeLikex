@@ -50,9 +50,9 @@ def effects(what, dur, t0, ref):
     s = np.zeros((int(dur * SR), 2)); g = np.random.RandomState(3); snd = lambda n: read(os.path.join(SOUNDS, n)); at = lambda x, t, pan=0.: add(s, x, t - t0, pan)
     try: wd = snd('wind_1.mp3')
     except subprocess.CalledProcessError: wd = band(g.normal(size=(len(s) + SR, 2)), 100, 700)
-    add(s, level(np.tile(wd, (int(dur * SR / len(wd)) + 2, 1)), ref - (17 if what != 'title' else 21)), 0)
+    add(s, level(np.tile(wd, (int(dur * SR / len(wd)) + 2, 1)), ref - (17 if what != 'title' else 27)), 0)
     if what == 'elephant':
-        for k in range(int((dur + t0) / .5) + 1): at(level(step(g, g.uniform(.85, 1.1)), ref - (5 if k % 2 else 7)), k * .5 + .01, .25 * (-1) ** (k // 2))
+        for k in range(int((dur + t0) / .5) + 1): at(level(step(g, g.uniform(.85, 1.1)), ref - (7 if k % 2 else 9)), k * .5 + .01, .25 * (-1) ** (k // 2))
         for t in np.arange(.2, dur + t0, 1.0): c = band(snd('creak_1.mp3'), 200, 2500)[:int(.7 * SR)]; at(level(c * np.hanning(len(c))[:, None], ref - 19), t, .15)
         at(level(snd('elephant_rumble_1.mp3'), ref - 10), 1.1, .2)
     if what == 'horses':
@@ -60,9 +60,9 @@ def effects(what, dur, t0, ref):
         for i, (sd, x, y, t1, _) in enumerate(HORSES):
             r = np.random.RandomState(900 + sd); T = .5 * (1 + .012 * ((i * 5) % 4) * (i > 0)); gt = HO.Canter(T, 2.30, -t1, x, y, r.choice(['L', 'R']), seed=sd); far = math.hypot(x, y + 8.6) / 8.6
             for leg, u in gt.land.items():
-                for m in range(-1, int((dur + t0) / T) + 3): at(level(hoof(g, 1.), ref - 8 - 20 * math.log10(far) - (0 if leg[0] == 'F' else 2) + g.uniform(-1.5, 1.5)), gt.t0 + (m + u) * T, float(np.clip(x / 12, -.6, .6)))
+                for m in range(-1, int((dur + t0) / T) + 3): at(level(hoof(g, 1.), ref - 13 - 20 * math.log10(far) - (0 if leg[0] == 'F' else 2) + g.uniform(-1.5, 1.5)), gt.t0 + (m + u) * T, float(np.clip(x / 12, -.6, .6)))
         for t in np.arange(.1, dur + t0, .5): n = np.arange(int(.10 * SR)) / SR; at(level(band(g.normal(size=len(n)), 2500, 7500) * np.exp(-n * 45), ref - 25), t, .1)      # bits and buckles
-    if what == 'flag': from opening_film import unpack; at(level(flaps(unpack('flag')['cloth']), ref - 6), 0, .1)
+    if what == 'flag': from opening_film import unpack; at(level(flaps(unpack('flag')['cloth']), ref - 9), 0, .1)
     if what == 'title': n = np.arange(int(3.2 * SR)) / SR; at(level(band(g.normal(size=(len(n), 2)), 500, 4200) * (np.sin(np.pi * np.clip(n / 3.2, 0, 1)) ** 2)[:, None], ref - 19), 0.)      # sand in the wind
     f = int(.03 * SR); s[:f] *= np.linspace(0, 1, f)[:, None]; s[-f:] *= np.linspace(1, 0, f)[:, None]; return s
 

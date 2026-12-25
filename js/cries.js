@@ -33,7 +33,7 @@ const pitchOf = (u) => (u.def.hero ? 1 : 0.965 + (u.id * 7 % 10) / 130); // no t
 const QUIET = 14, EACH = 11; // seconds without blows until the next clash opens with a roar; before one man shouts again
 const AGAIN = 7; // seconds before one person says the same word again
 const MANY = 3; // cries of single men sounding at once: more would be a wall of noise
-const LOUD = { answer: 0.68, cry: 0.86, roar: 1.1, far: 0.3 };
+const LOUD = { answer: 0.85, cry: 1.02, roar: 1.1, far: 0.35 };
 const rank = (u) => (u.def.hero ? 1e6 : 0) + u.def.hp * (u.def.atk || 0); // kings first, then the strongest; among equals anyone
 const first = (a) => a.map((u) => [rank(u) + Math.random(), u]).reduce((m, q) => (!m || q[0] > m[0] ? q : m), null)?.[1] || null;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];

@@ -126,6 +126,7 @@ class Parts:
             bpy.data.objects.remove(o)
         for o in [o for o in bpy.data.objects if o.type == 'EMPTY']: bpy.data.objects.remove(o)
         s.cores = [(p['lo'][i], p['hi'][i], p['tag'][i], p['col']) for p in s.P for i in np.where(p['cl'] == 'core')[0]]; s.dark = [(p['lo'][i], p['hi'][i]) for p in s.P for i in np.where(p['cl'] == 'dark')[0]]
+        for i, p in enumerate(s.P): p['n'] = i
         s.top = max(p['hi'][:, 2].max() for p in s.P)
 
     def kind(s, t, lo, hi, col, n):
@@ -149,8 +150,8 @@ class Parts:
             if face is not None: fm &= face(p)
             if not fm.any(): continue
             F = [f for f, q in zip(p['F'], fm) if q]; u = np.unique(np.concatenate([np.array(f) for f in F])); new = np.full(len(p['v']), -1); new[u] = np.arange(len(u)); v = p['v'][u].copy()
-            if top is not None: v[:, 2] = np.minimum(v[:, 2], np.maximum(top(p, p['lab'][u], v), p['lo'][p['lab'][u], 2]))
-            if A3: v[:, 2] -= .007 * (p['lab'][u] * .618 % 1)      # no two stones at exactly one height: where they overlap, that would come out black
+            if top is not None: cap = np.maximum(top(p, p['lab'][u], v), p['lo'][p['lab'][u], 2]); v[:, 2] = np.where(v[:, 2] > cap, cap + .025 * (1 - np.exp(cap - v[:, 2])), v[:, 2])      # squeezed, not cut: rings at one height would come out black
+            v[:, 2] -= .001 + .007 * ((p['lab'][u] * .618 + .382 * p['n']) % 1)      # no two stones at exactly one height: where they overlap, that would come out black
             o = mesh(v, [tuple(new[list(f)]) for f in F], p['mat'], smooth=p['smooth'], cols=p['cols'][u, :3] if p['cols'] is not None else None); out.append(o)
         return out
 
@@ -326,7 +327,7 @@ def courses(B, lo, hi, z0, h, cap, dark, cols, bl, bh, t=.11, faces='SENW', rnd_
                 if z < h + bh * round(1.6 * math.sin(2 * a + 1)) and not hole(x, y, z): B.add(x, y, z, t, 2 * math.pi * r / m - .012, bh - .010, cols, math.degrees(a), .006)
         return
     for s in faces:
-        a = {'S': (x0, y0 + t / 2, x1, y0 + t / 2), 'E': (x1 - t / 2, y0, x1 - t / 2, y1), 'N': (x1, y1 - t / 2, x0, y1 - t / 2), 'W': (x0 + t / 2, y1, x0 + t / 2, y0)}[s]; L = math.hypot(a[2] - a[0], a[3] - a[1]); m = max(1, round(L / bl)); w = L / m; an = math.degrees(math.atan2(a[3] - a[1], a[2] - a[0])); up = {'S': 0, 'E': 0, 'N': 2 * bh, 'W': 2 * bh}[s]
+        a = {'S': (x0, y0 + t / 2, x1, y0 + t / 2), 'E': (x1 - t / 2, y0 + t, x1 - t / 2, y1 - t), 'N': (x1, y1 - t / 2, x0, y1 - t / 2), 'W': (x0 + t / 2, y1 - t, x0 + t / 2, y0 + t)}[s]; L = math.hypot(a[2] - a[0], a[3] - a[1]); m = max(1, round(L / bl)); w = L / m; an = math.degrees(math.atan2(a[3] - a[1], a[2] - a[0])); up = {'S': 0, 'E': 0, 'N': 2 * bh, 'W': 2 * bh}[s]
         for c in range(n):
             for k in range(m + c % 2):
                 p, q = max(0, (k - .5 * (c % 2)) * w), min(L, (k + 1 - .5 * (c % 2)) * w); u = (p + q) / 2; x, y, z = a[0] + (a[2] - a[0]) * u / L, a[1] + (a[3] - a[1]) * u / L, z0 + (c + .5) * bh
@@ -538,8 +539,23 @@ def stages(name, ground, t):
                     a = (c[:, 0] - X0) / (X1 - X0) - .4 * (c[:, 1] - Y0) / (Y1 - Y0); q = u < sp.get('cover', .34) + .26 * (a < .32) - .14 * (a > .75) + .04 * np.sin(c[:, 0] * 9 + c[:, 1] * 7)
                 return q
             def top(p, lab, v): cl = p['cl'][lab]; e = (p['hi'] - p['lo'])[lab]; pst = (np.maximum(e[:, 0], e[:, 1]) < .30) & (AGEN < 3); lie = p['lo'][lab][:, 2] > hw - .1; return np.where((cl == 'body') & ~pst & ~lie & (k < 4), hw + .02, np.where((cl == 'body') & pst, hf, 99))
+            def rest(keep):
+                """Beams lie on posts: the heads of the posts come with them, and a beam that would lie on nothing is not there yet."""
+                K, at = {}, []
+                for p in P.P: e = p['hi'] - p['lo']; q = (p['cl'] == 'body') & (np.maximum(e[:, 0], e[:, 1]) < .30) & (e[:, 2] > .5) & (p['lo'][:, 2] < hw + .05); at += list(((p['lo'] + p['hi']) / 2)[q][:, :2])
+                at = np.array(at).reshape(-1, 2)
+                for p in P.P:
+                    lo, hi = p['lo'], p['hi']; e = hi - lo; m = ((lo + hi) / 2)[:, :2]; q = keep(p); head = (p['cl'] == 'body') & (hi[:, 2] <= hf + .02) & (lo[:, 2] > hw) & (np.maximum(e[:, 0], e[:, 1]) < .7) & (e[:, 2] < .5)
+                    if len(at): q |= head & (np.abs(m[:, None] - at[None]).max(-1).min(1) < .06)
+                    K[p['n']] = q
+                ex = [((lo[0] + q[0], lo[1] + q[1], lo[2]), (hi[0] + q[2], hi[1] + q[3], min(hw, hi[2]))) for lo, hi, *_ in rooms for q in ((0, 0, 0, lo[1] - hi[1] + .13), (0, 0, lo[0] - hi[0] + .13, 0), (hi[0] - lo[0] - .13, 0, 0, 0), (0, hi[1] - lo[1] - .13, 0, 0))]
+                ok = held((np.concatenate([p['lo'][K[p['n']]] for p in P.P]), np.concatenate([np.minimum(p['hi'], [9, 9, hf + .03])[K[p['n']]] for p in P.P])), ex, .05); n = 0
+                for p in P.P:
+                    q = K[p['n']]; w = np.where(q)[0]; e = (p['hi'] - p['lo'])[w]; q[w[~ok[n:n + len(w)] & (np.maximum(e[:, 0], e[:, 1]) > .5) & (p['lo'][w, 2] > .4)]] = False; n += len(w)
+                os.environ.get('DUMP') and print('stage 3 hw', round(float(hw), 2), 'hf', round(float(hf), 2), 'posts', len(at), 'not held', int((~ok).sum()))
+                return lambda p: K[p['n']]
             raw4 = AGEN == 1 and wall in ('wattle', 'mud') and not sp.get('done4')
-            soil(h, X0, X1, Y0, Y1, False); show3(k, P) if name in L3 else P.show(keep, face, top)
+            soil(h, X0, X1, Y0, Y1, False); show3(k, P) if name in L3 else P.show(rest(keep) if AGEN < 3 and k == 3 else keep, face, top)
             if name in L3: hw = L3[name][k - 2]
             elif k < 4 or raw4:
                 B = H.Blocks()
