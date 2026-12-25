@@ -3,3 +3,4 @@ CAST=/tmp/introhoh9 W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw
 CAST=/tmp/introflag78 W=1920 SAMPLES=48 python3 tools/blender/opening_film.py draw render-out/introfilm2 flag 78-83
 CAST=/tmp/intropalf14 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 126-134
 CAST=/tmp/intropalf12 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 108-116
+CAST=/tmp/intropalf03 W=1280 SAMPLES=14 python3 tools/blender/opening_palace.py draw render-out/introfilm18 27-35
