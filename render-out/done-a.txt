@@ -359,3 +359,4 @@ mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms are
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms chir_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms fallentree_2
 mkdir -p render-out/palms && python3 tools/blender/palms.py render-out/palms bamboo_3
+export CAST=$(mktemp -d) && mkdir -p render-out/introfilm32 && W=1280 SAMPLES=14 python3 tools/blender/opening_village.py draw render-out/introfilm32 4-7
