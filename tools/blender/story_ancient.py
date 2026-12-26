@@ -154,7 +154,7 @@ def one(s, who, at, k, flip=False, near=((-104, -620), (-60, -500)), far=((104, 
     q = {n: WHO[who][n] for n in ('over', 'behind', 'sword', 'front') if n in WHO[who]}; return person(s, who, at, k, flip, near, far, hands, turns, **clad(s, {**q, **z}))
 def held(s, at, k, flip, j, h, **z):
     """A tall bow in the hand j[1] of one(): for hands."""
-    c = (at[0] + (-1 if flip else 1) * j[1][0] * k, at[1] + j[1][1] * k); return ('fist', lambda: bow(s, c, h * k, flip, k, **z), 7 * k)
+    d = unit(V3(*j[1]) - V3(*j[0])) * 34; c = (at[0] + (-1 if flip else 1) * (j[1][0] + d[0]) * k, at[1] + (j[1][1] + d[1]) * k); return ('fist', lambda: bow(s, c, h * k, flip, k, **z), 7 * k)      # in the closed fingers, not at the wrist
 def guard(s, who, at, k, flip=False, arm='bow', seed=1, **z):
     """A soldier who waits: with his tall bow, with spear and long shield, or with both hands free."""
     if arm == 'bow': f = ((106, -640), (176, -640)); return one(s, who, at, k, flip, ((-104, -620), (-50, -510)), f, ('open', held(s, at, k, flip, f, 900)), (.1, -.2), seed=seed, **z)

@@ -870,6 +870,29 @@ Nothing to check here (a feeling, an order to the player, a judgement or our own
 
 Nothing to check here (a feeling, an order to the player, a judgement or our own idea): S2, S5, S6, S7.
 
+# Emperor Krishnadevaraya
+
+## How he is drawn in the story pictures (`diwani`, `udayagiri`, `kondavidu`, `raichur`)
+
+This part is about the pictures only, not about the battles.
+
+**From a source we could read**
+
+- Domingo Paes, a Portuguese who was in Vijayanagara about 1520, calls the king "of medium height, and of fair complexion and good figure, rather fat than thin", with marks of smallpox on his face. We read these words only in search extracts that quote Sewell's translation (*A Forgotten Empire*), not in the book itself: its page is closed to our tools. So in the pictures he is no taller than the men around him and has a broad chest and a full waist. The smallpox marks are left out of the drawing.
+- A Portuguese troop under Cristovão de Figueiredo helped with firearms at Raichur ([Wikipedia, Krishnadevaraya](https://en.wikipedia.org/wiki/Krishnadevaraya)).
+- A statue of the king with two of his queens stands at Tirumala, and statues of the three are in the Chandragiri museum (same page). We know that they exist, but we have **not seen a picture** of them yet.
+
+**From memory, still to be checked**
+
+- The tall cone-shaped cap (kullayi) of brocade, the bare chest at court and the long coat (kabayi).
+- White cloth with small roses of gold, jewels at the neck and bare feet, as we remember them from Paes.
+
+**Ours**
+
+- The features of his face, the thin moustache, the saffron of cap and sash, the three strings of pearls.
+- The faces and clothes of Timmarasu, Prince Virabhadra, the Sultans and the soldiers.
+- The dress of the Portuguese (flat cap or steel hat, short breeches, hose) follows the general fashion of about 1520, not a picture of these men.
+
 # Sources with short names
 
 | Name | Work |
