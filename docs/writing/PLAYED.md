@@ -257,3 +257,244 @@ In red, and you cannot train anybody until men die. Nothing explains it. Picture
   looked into the files to say where a word stands.
 - Only 1920×1080, only English, no phone, no saved games.
 - The commits after `a387cd9` were not played.
+
+---
+
+# Second part: four other battles and an open match on Easy
+
+Played on 26 December 2026 with `claude/wizardly-curie-rkbddg` at commit `630249f`, in the same way: Chromium at
+1920×1080, the mouse and the keys only, no game code called. The numbers here begin with 2, so that they do not mix with
+the first part. The pictures are `played/second-….jpg`.
+
+**One thing I had to do outside the game:** Tarain (chapter 3), Khanwa (chapter 5) and Sinhagad (chapter 10) are closed
+until the earlier chapters are won. I wrote "won" into the saved list of my own test browser to open them. No file of
+the game was changed. Panipat was open by itself.
+
+| Played | Level | Result |
+| --- | --- | --- |
+| First Tarain, Prithviraj Chauhan | Standard | Lost 4 times: 1:19 (on purpose), 1:40, 1:34, 4:03 |
+| First Tarain again | Easy | Lost at 2:32 |
+| Khanwa, Maharana Sanga | Standard | Lost at 1:19 (on purpose) and at 4:11 (left alone) |
+| Sinhagad, Tanaji Malusare | Standard | Won at 4:47, then lost at 3:07 (on purpose) |
+| Panipat: The Vanguard, Ali Quli Khan | Standard | Lost at 2:55, twice |
+| Second Tarain (extra) | Standard | Lost at 6:22 (on purpose) |
+| Open match, Chola against Chera | Easy | Nagar Age at about 10:30, 100 people at 17:05. Stopped at 23:50, not finished |
+
+**Page errors: none.** I made one on purpose at the end: it was caught.
+
+## The six that matter most
+
+1. "Prithviraj Chauhan has fallen": still the title, and about 20 more titles in the files say the same of a legend (2.1).
+2. Tarain: the king fights alone while his soldiers stand still a few steps away (2.2).
+3. Tarain: whoever follows the hint "Stay here" is shot down (2.3).
+4. Panipat: the battle is lost at 2:55 with 56 of 59 men alive. The goals never say how (2.4).
+5. Khanwa: Ajja takes the Maharana's place in the middle of the enemy, and 15 seconds later all is over (2.5).
+6. Sinhagad: there is no rope and nobody climbs (2.6).
+
+## The faults, the worst first
+
+**2.1. A legend "has fallen". Breaks your rule.**
+I lost First Tarain five times. I expected "wounded and carried away". Each time the title is "Prithviraj Chauhan has
+fallen", first on the story page and then on the ending. In the Sinhagad goals it says "Tanaji Malusare has fallen". The
+whole list is below. Picture: `second-tarain-fallen.jpg`.
+
+**2.2. First Tarain: the king dies alone. Stops play.**
+On Easy I selected the whole army and sent it against Muhammad of Ghor with the attack button and one click on the small
+map. I expected them to fight together. About a dozen horsemen and archers walked to the clicked place and stopped
+between the houses there. The king and Govind Rai fought alone against 5 riders, half a screen away. The king went from
+88% to nothing in about 20 seconds. The warning came at 28%, and he was at 4% about seven seconds later. Picture:
+`second-tarain-king-alone.jpg`.
+*Idea: soldiers who have arrived help when a hero is hit close by; warn at 50%.*
+
+**2.3. First Tarain: the advice loses the battle. Stops play.**
+The hint at 0:09 says "There they are! Stay here with spears and elephants". Nobody can be seen yet. If you do nothing,
+the spears and the elephants run forward by themselves. If you press the button to stand, they do stand, and the
+riders shoot them from further away than they can reach. By 1:24 fourteen men and both elephants were dead and the
+Ghurids still had 22. My archers behind them did not shoot back. Picture: `second-tarain-line-stands.jpg`.
+
+**2.4. Panipat: lost without a reason that you can see. Stops play.**
+The goals say: beat two wings, Ali Quli Khan must live, at least 18 men. I had 56 men and he was at 100%. At 2:48 a line
+said "Nobody stands before Ramya any more. He rides for the camp of the Padshah!", and at 2:55 it was over: "He is
+through". On the second try the same: the warning at 2:49, the end at 2:55, although my men were fighting. Nothing says
+where Ramya is, where the camp is, or that he must be stopped. Picture: `second-panipat-he-is-through.jpg`.
+*Idea: a goal line "Ramya must not get past", a mark on the small map, and half a minute to answer.*
+
+**2.5. Khanwa: no time after the Maharana is hit. Stops play.**
+I rode at the guns with him, on purpose. "Maharana Sanga is carried to the rear and lives. Ajja of the Jhalas wears his
+signs, and the army fights on" is just right. But Ajja stands where the Maharana stood, among the enemies. He was dead
+15 seconds later and the battle was over at 1:19, with 82 of 83 soldiers left. I could do nothing.
+*Idea: let Ajja begin behind the line, or protect him for the first 30 seconds.*
+
+**2.6. Sinhagad: no rope, no climbing. Looks wrong.**
+This is the scene that everybody knows. The texts tell it well ("The rope holds. Next man, up!"). On the picture nothing
+hangs on the rock. A man vanishes below and stands above. Picture: `second-sinhagad-no-rope.jpg`.
+
+**2.7. Open match: archers stand while houses burn (the same as O1). Stops play.**
+At about 14:05 a raid came. One house was pulled down and two burned for over a minute. Twelve archers stood a few steps
+away and did nothing until I ordered them. "Your buildings are under attack" does not say where. Picture:
+`second-open-houses-burn.jpg`.
+
+**2.8. Open match: people stand on a field that is not built, and nobody says so. Confusing.**
+I put down two rice fields and sent new villagers there with the gathering point. I expected them to build. On each site
+12 villagers stood idle: about 6 minutes on one, and the other was still unfinished after 13 minutes. The site shows no bar.
+Only a click on it says "0% built. No worker.", with villagers standing in it. When I selected a villager and clicked
+the site itself, it was built in about 25 seconds. Picture: `second-open-field-crowd.jpg`.
+*Idea: whoever arrives at a building site by the gathering point builds; an empty site shows a sign.*
+
+**2.9. Open match: villagers stop without a word (the same as O2). Confusing.**
+A grove was empty at 6:37 and 16 people stood idle. Later it was up to 42. Only a small red number tells it. Picture:
+`second-open-16-idle.jpg`.
+
+**2.10. Panipat: I did not find the guns. Confusing.**
+"Take his guns first", you have 1:17, and nothing shows where they are. My men came to a village with blue flags and
+stood between the houses. In two tries I took 0 of 4.
+
+**2.11. The unit cards still say "You". Breaks your rule.**
+Seen: "You, the Chauhan king. Stay alive to win.", "You, king of the Chauhans, with your bow." In `js/data.js` I count
+21 texts that begin with "You, …", at lines 175, 187, 188, 217, 218, 272, 278, 297, 315, 316, 400, 401, 425, 426, 432, 433,
+499, 500, 560, 561 and 686. Line 656 has "You lead your people. If you fall, all is lost."
+
+**2.12. Sinhagad: an order that nobody hears. Confusing.**
+I sent 30 men with a right click on a house of the enemy near the gate. They did not move for 35 seconds and no line said
+why.
+
+**2.13. Sinhagad: a goal that is not true. Confusing.**
+"Enemies in the fort: 5. They give up at 21". They did not give up, they fought until Uday Bhan was down.
+
+**2.14. Sinhagad: two buttons, one name. Small.**
+Both brothers' buttons say only "Malusare" when you hold the mouse on them. Tanaji Malusare and Suryaji Malusare have
+different work to do. Picture: `second-sinhagad-two-malusare.jpg`.
+
+**2.15. Start screen: the chapter is counted in two ways. Small.**
+The list counts Shivaji Maharaj's battles from 1 to 14, the story box says "Campaign 3, chapter 10". The story text also
+comes about a second after the box.
+
+**2.16. Smaller things**
+- "Chera has entered **the age of the Nagar Age**". It should say "Chera has entered the Nagar Age".
+- The site of a rice field looks like the site of a house: a wooden gate and logs.
+- A house placed among trees can hardly be seen. Only its bar shows.
+- During the two minutes in which the new age is prepared you cannot train villagers. They wait in the line behind it.
+- Food is always short and wood piles up (5,000 at the end). The market helps, but the price of wood falls from 76 to 32
+  after selling 14 times.
+- Sinhagad after "Again": the goals of the old battle show for a moment. A piece of wall ends free in the open.
+- Khanwa: "Point at the map to set where new units gather", but in this battle no new units can be made.
+
+## Doing the wrong things on purpose
+
+| What I did | What happened |
+| --- | --- |
+| Sent 26 villagers to attack a house of the enemy | They went and fought it. The tower beside it killed about 21 of them. No warning, only "Your people are under attack" |
+| Looked for carriers and carts to send into battle | In these four battles there are none that can be ordered. The carts are only scenery |
+| Clicked haystack, field, well, cow, peacock, hens, flag, hay cart and the people in the villages | Nothing, and no word, in every battle. The hay carts look most like something to use |
+| Clicked the camp tent at Khanwa | It can be selected and offers to pack up. I did not see what for |
+| Pressed "Send away" on a hero | It asks first: "Send away this one for good? Press again." Good |
+| Rode straight at the guns with the Maharana | Hit at once, see 2.5 |
+| Attacked at Sinhagad before the gate was open | Tanaji Malusare was down in half a minute, and the battle was lost at 3:07 |
+
+## Every text that says "has fallen" or "dead"
+
+**Seen while playing**
+
+| Where | Text | About |
+| --- | --- | --- |
+| First Tarain, title | "Prithviraj Chauhan has fallen" | **legend** |
+| Sinhagad, goals | "Tanaji Malusare has fallen" | **legend** |
+| Sinhagad, victory | "Here both brothers live. In truth Tanaji Malusare died that night." | **legend**, true history. You decide |
+| Sinhagad, message and goals | "Uday Bhan has fallen, sword in hand. His men have nobody to lead them now." | the opponent |
+| True parts: Sinhagad, Khanwa, Panipat, Second Tarain | how Tanaji Malusare, Maharana Sanga, Samrat Hemu and Prithviraj Chauhan died | history |
+
+**Seen, and good:** "The army falls apart. The Maharana was carried from the field" (Khanwa) · "Tanaji Malusare is
+down. His men look back at the ropes" and "Too few" (Sinhagad) · "The line is broken" (Second Tarain, when too few men
+are left) · "He is through" (Panipat) · "Govind Rai is struck in the face by a lance! His driver turns the elephant away."
+
+**Not played, only read in `js/missions/` at `630249f`.** Titles that say it of a legend:
+
+| Text | File and line |
+| --- | --- |
+| "Prithviraj Chauhan has fallen" | `prithviraj.js` 126 · `prithviraj_early.js` 167, 331 · `prithviraj_last.js` 164 |
+| "The Maharana has fallen" (Maharana Sanga) | `sanga.js` 103, 192, 283, 381. Line 283 also says "a dead Maharana leaves Mewar without a head" |
+| "Hammir Dev Chauhan has fallen" | `hammir.js` 140, 387, 523 |
+| "Pulakeshin II has fallen" | `pulakeshin.js` 111, 242 · `pulakeshin_early.js` 109 · `pulakeshin_puri.js` 100 |
+| "Samrat Samudragupta has fallen" | `samudragupta.js` 119 · `samudragupta_far.js` 96, 194 |
+| "Chandragupta Maurya has fallen", "The Samrat has fallen" | `chandragupta.js` 142, 261 · 373 |
+| "Samrat Ashoka has fallen" | `ashoka.js` 129 |
+| "King Porus has fallen" | `porus.js` 129 |
+| "The Emperor has fallen" (Krishnadevaraya) | `krishnadevaraya.js` 155 |
+| "Sultana Chand Bibi has fallen" | `chandbibi.js` 125 |
+| "Both brothers have fallen", goals "… has fallen" | `shivaji_sinha.js` 131, 125 |
+| "Bajiprabhu Deshpande has fallen" | `shivaji_rain.js` 161 |
+| "Firangoji Narsala has fallen" | `shivaji_rain.js` 252 |
+| "Kondaji Farzand has fallen" | `shivaji_sixty.js` 127 |
+| "Both captains have fallen" (Jaimal Rathore and Patta Chundawat) | `pratap_sieges.js` 144, 152 |
+| "Murarbaji Deshpande has fallen" and "… is dead" | `shivaji_storm.js` 100, 117 · 123 |
+| "He does not know yet that Tanaji Malusare is dead." | `shivaji_sinha.js` 130 |
+
+Two of these texts also speak as if the player were the person: "You won a throne and lost it" (`pulakeshin_puri.js` 100)
+and "You had ruled for only a few months" (`krishnadevaraya.js` 155).
+
+The same words about others (opponents, companions, places): `hammir.js` 140, 244, 387, 523 · `pratap.js` 112, 135, 309 ·
+`akbar.js` 716 · `chandbibi.js` 222 · `durgavati.js` 160 · `porus.js` 107 · `shivaji_salher.js` 55 · `shivaji_sixty.js`
+103, 119 · `bajirao.js` 241 · `ashoka.js` 128 · `krishnadevaraya.js` 153 · `main.js` 251 (a kingdom, in the open match).
+I searched for "has/have fallen", "is dead", "died" and "killed". A text with quite different words can be missing here.
+
+## Scrolling and zooming
+
+**Do houses and walls shift against the ground? No.** At Sinhagad I took many pictures while scrolling and measured gate,
+wall, house, path, grass and rock. Over 416 and 720 points of way they moved exactly alike, 0.0 points apart. While
+zooming (four sizes) the wall, the gate and a house were at most about 1 point off, which the eye does not see.
+
+**Is it smooth?** My computer has no graphics card, so everything is far slower than at home. Only compare the numbers
+with each other. Time for one picture, in thousandths of a second, with nothing else running:
+
+| | standing still, middle | scrolling, middle | zooming, middle | worst |
+| --- | --- | --- | --- | --- |
+| Sinhagad | 64 | 81 | 69 | 434 |
+| Open match, large town, 54 people | 149 | 136 | 145 | 390 |
+
+- **The large town is more than twice as slow, even when you touch nothing.** Scrolling makes it no worse there. The town
+  itself costs the time, not the movement. With 111 people it was 144, but other games ran beside it.
+- **The worst stutters are in the zoom**, above all at the first steps in and the last steps out.
+- **The zoom jumps.** Each step of the wheel makes the picture about 16% larger at once, with no gliding. That feels
+  rougher than the scrolling.
+
+## The open match on Easy, step by step
+
+Chola against Chera, on the Kaveri.
+
+| Time | Step |
+| --- | --- |
+| 0:13 | First orders given |
+| 0:52 | Three houses and a storehouse placed |
+| 1:27 | 10 people |
+| 1:34 | Storehouse built |
+| about 2:40 | First rice field built |
+| 4:33 | 20 people |
+| 6:31 | 30 people, Barracks built |
+| 7:50 | Archery Yard built |
+| 8:02 | Everything paid for: the Nagar Age button can be pressed |
+| about 8:20 | Nagar Age ordered (400 food, 300 wood, 100 stone, 100 gold) |
+| **about 10:30** | **Nagar Age reached** |
+| 11:31 | 50 people |
+| 14:06 | 75 people, a raid |
+| **17:05** | **100 people.** Chera enters the Nagar Age. Picture: `second-open-100-people.jpg` |
+| 18:12 | 112 people, the most I had |
+
+It can be done without knowing the game. On Easy one raid came in the first 17 minutes. What held me up was food,
+and the people who stood idle.
+
+## Mended since the first part
+
+- The gold rock has yellow veins and can be told from stone.
+- When something is missing the game says what: "Villager needs 30 food more", "Trees stand in the way", "Nobody has been
+  there yet. Send somebody to look first", "One villager works each farm. Build more farms for the others."
+- The stories before the battles that I played are told about the person, in the past, with the title.
+- For 1670 the game says "Shivaji Maharaj", as you decided.
+
+## What I did not do or cannot say
+
+- **I did not win Tarain, Khanwa or Panipat, so I did not see their victory endings.** At Khanwa and Panipat I mostly
+  played to lose. At Tarain I tried to win four times and could not.
+- For most of the time two to four games ran side by side, and between my orders some seconds passed. A person who plays
+  one game loses fewer men and is faster.
+- No sound, no phone, no other screen size, only English. How it runs with a graphics card I cannot say.
+- I read the words of the page with a small helper, besides looking at the pictures.
