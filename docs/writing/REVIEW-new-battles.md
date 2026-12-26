@@ -196,7 +196,7 @@ Emperor Rajaraja Chola against King Satyashraya of the Western Chalukyas, about 
 2. **Who led the army that the stone speaks of is not settled.** The builder writes that the stone “names Rajendra as the leader”. It gives a row of titles. The first translator took them for Emperor Rajaraja Chola himself; Wikipedia takes them for Prince Rajendra Chola.
 3. **That the emperor himself was there is well founded.** His own inscription in the Thanjavur temple says that he brought gold flowers “having returned from the conquest of Satyasraya”.
 4. **The river and the land are real; the ford and this place for the battle are guesses,** and the file says so. The places that sources name lie 100 to 160 km farther west and north.
-5. **The messages are good.** The player is never the person, and nobody is told as lying dead. King Satyashraya has lost his title in some lines, and the first person said to be “he” is sometimes unclear.
+5. **The messages are good.** The player is never the person, and nobody is told as lying dead. King Satyashraya has lost his title in some lines, and sometimes it is unclear who “he” is.
 
 ## Who says what
 
@@ -258,7 +258,7 @@ The third sentence from the end, about Prince Rajendra Chola, is right as it is.
 
 ## Story, goals and messages
 
-Read: the story, hint, 3 goals, 36 messages and headings, `won`, `lost` and `truth`. The code shows the same story, hint and truth. Only the king's line in the code is new, and it is already in the JSON file.
+Read: the story, hint, 3 goals, 36 messages and headings, `won`, `lost` and `truth`. The code shows the same story, hint, truth, `won` and `lost`.
 
 **The player is never the person.** “Us”, “our” and “your men” are the voice of the army. **Nobody lies dead:** “Emperor Rajaraja Chola was wounded … and his guards carried him to the ford” is just right.
 
