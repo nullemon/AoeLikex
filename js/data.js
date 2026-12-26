@@ -470,6 +470,12 @@ export const UNITS = {
     brief: 'A lord who opens his door to guests only.',
     desc: 'A lord of the Kakatiya kingdom. A guest is safe in his hall, and an army is not welcome there.',
   },
+  mahadeva: {
+    name: 'King Mahadeva of Devagiri', art: 'elephant', hp: 820, atk: 20, armor: 3, range: 0.8, cooldown: 2.0, speed: 2.0, los: 9, pop: 3, hero: true, flees: 0.4,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, bonus: { inf: 1.4 },
+    brief: 'King of the Seunas. He is used to winning.',
+    desc: 'King of the Seunas of Devagiri. He is used to winning. His own poets say that he did not like to make war on a woman.',
+  },
   // Peshwa Bajirao and those who ride with and against him: js/missions/bajirao.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
   bajirao: {
     name: 'Peshwa Bajirao', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 4.2, los: 22, pop: 1, hero: true, flees: 0.05,
