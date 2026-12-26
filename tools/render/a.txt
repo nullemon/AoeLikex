@@ -625,3 +625,7 @@ AGAIN=3 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmed
 mkdir -p render-out/killedar && python3 tools/blender/footheroes.py render-out/killedar killedar:4
 mkdir -p render-out/trumpeter && python3 tools/blender/soldiers.py render-out/trumpeter trumpeter:2
 mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:0
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_1
