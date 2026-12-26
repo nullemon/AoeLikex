@@ -717,3 +717,4 @@ mkdir -p render-out/boats3 && for w in galbat:0; do SAMPLES=12 python3 tools/ble
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story varkala_story_2
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_story_1
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story kayamkulam_truth_3
+OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_truth_4
