@@ -10,6 +10,8 @@ Commit `3415fb8` (later than e3862c6), no patch. 27 December 2026. Copies of 20 
 | `5_elephants_b` without deer and birds | `5_elephants_b2` | as before, no loose animal |
 | `4_battle_a` without deer and birds | `4_battle_a2` | as before, no loose animal |
 
+**Chosen by the owner for the teaser: `6_siege_a3`, with the war elephants.** `6_siege_a2` stays as a spare.
+
 "No animal of any kind" was taken by the letter for `6_siege_a2`, so the war elephants are gone too.
 
 **Measured, all five:** 1920x1080, 60 a second, 360 pictures, 360 of 360 key frames in the originals, no picture the same as the one before, no beast or bird left on the whole land at the end. Copies: 360 pictures, 19.4 to 20.1 Mbit; likeness to the original (SSIM, first two seconds) 0.962 to 0.972.

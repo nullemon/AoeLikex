@@ -37,6 +37,7 @@ The sixteen clips above are unchanged. In these five there is no loose animal an
 | `5_elephants_b2` | `5_elephants_b` without loose animals |
 | `4_battle_a2` | `4_battle_a` without loose animals |
 
+- **Chosen by the owner for the teaser: `6_siege_a3`, with the war elephants.** `6_siege_a2` stays as a spare.
 - `7_rain_a2`: the game draws dry yellow dust behind hooves also on soaked ground in heavy rain. The scene leaves this dust out.
 - `6_siege_a2`, `6_siege_a3`: as before, the damage to the wall and the houses is set by the scene, and the soldiers are kept alive.
 
