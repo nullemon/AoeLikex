@@ -1,7 +1,7 @@
 """The account of a battle: a carved sandstone frame, an opened palm-leaf book on red cotton, and loose pieces for the page after the last fight.
 
-    K=3 python3 tools/blender/account.py <outdir> frame_victory,frame_defeat,book     pieces, see PARTS at the end
-    K=3 python3 tools/blender/account.py <outdir> look:frame                          the carving without Blender, to judge the drawing
+    K=3 python3 tools/blender/account_frame.py <outdir> frame_victory,frame_defeat,book     pieces, see PARTS at the end
+    K=3 python3 tools/blender/account_frame.py <outdir> look:frame                          the carving without Blender, to judge the drawing
 
 In the manner of the railings and gateways of Bharhut and Sanchi (2nd to 1st century BCE), of our own invention: lotus rounds and half rounds, a creeper with
 geese, elephants, two armies that march toward each other. The people and beasts are those of frieze.py, here with their full roundness. No god, no sign of worship,
@@ -91,10 +91,10 @@ def goose(c, x, y, s, flip=False, pose=0):
     for i in range(3): c.cut(P([(.17 - i * .09, .62), (.12 - i * .09, .52), (.15 - i * .09, .42)]), .7, w, SHADE, .9)
 
 
-def creeper(c, x0, x1, y, amp, wave, seed=0, upright=False, what='bfgbfe'):
+def creeper(c, x0, x1, y, amp, wave, seed=0, upright=False, what='bfgbfe', w=5.6):
     """A stalk that swings from side to side; in every bow a flower, a leaf, a goose or a young elephant. upright: it climbs instead (x and y change places)."""
     T = (lambda u, v: (y + v, u)) if upright else (lambda u, v: (u, y + v)); n = max(2, int(round((x1 - x0) / wave * 2))); st = (x1 - x0) / n; ph = lambda u: amp * cos((u - x0) / st * pi)
-    stem(c, [T(u, ph(u)) for u in np.linspace(x0, x1, n * 5 + 1)], 5.6)
+    stem(c, [T(u, ph(u)) for u in np.linspace(x0, x1, n * 5 + 1)], w)
     for i in range(n):
         u = x0 + (i + .5) * st; s = 1 if i % 2 else -1          # the bow opens to this side
         k = what[(i + seed) % len(what)]; cx, cy = T(x0 + i * st + st * .5, 0); d = ph(x0 + (i + 1) * st) / amp
@@ -121,14 +121,14 @@ def slab_(c, x0, y0, x1, y1, col=ROCK, h=4., r=2.5, z=0.): c.z = z; c.lay(c.shap
 
 
 # ------------------------------------------------------------------ the frame
-LEFT = [('spear', 26, 1), ('shield', 62, 0), ('lance', 92, 0), ('archer', 176, 0), ('archer', 212, 1), ('war', 236, 0), ('standard', 356, 0), ('swords', 392, 0), ('banner', 424, 0), ('shield', 508, 1), ('horn', 546, 0), ('drummer', 592, 0), ('swords', 640, 1), ('spear', 676, 0)]
-RIGHT = [('swords', 22, 1), ('archer', 58, 1), ('royal', 88, 0), ('spear', 206, 0), ('sword', 240, 0), ('shield', 322, 1), ('spear', 358, 1), ('archer', 396, 0), ('lance', 430, 0), ('standard', 514, 1), ('horn', 554, 1), ('shield', 604, 0), ('drummer', 646, 1), ('swords', 690, 0)]
+LEFT = [('spear', 24, 1), ('shield', 62, 0), ('lance', 88, 0), ('archer', 196, 0), ('war', 226, 0), ('swords', 360, 0), ('standard', 396, 0)]
+RIGHT = [('swords', 22, 1), ('spear', 60, 0), ('royal', 88, 0), ('archer', 218, 0), ('sword', 244, 0), ('shield', 352, 1), ('spear', 392, 0)]
 
 
 def march_of(w, x0, y, rows, k, flip, width):
-    X = lambda x: x0 + (width - x * 1.075 if flip else x * 1.075); names = 'spear swords archer spear'.split()
-    for i in range(int(width / 46) - 1): place(w, names[i % 4], X(20 + i * 46 + (i * 37 % 11)), y - 4, k * (.97 + .03 * (i % 3)), -4, flip, True, 4, 1.5, seed=i % 2)
-    for n, x, sd in rows: place(w, n, X(x), y + (x * 7 % 3), k * (.86 if n == 'royal' else .98 if n == 'war' else 1), 2 if n in ('war', 'royal') else 0, flip, vol=9 if n in ('war', 'royal') else 6, **({} if n in ('war', 'royal', 'lance', 'banner', 'sword') else dict(seed=sd)))
+    X = lambda x: x0 + (width - x * 1.14 if flip else x * 1.14); names = 'spear swords archer spear'.split()
+    for i in range(int(width / 46)): place(w, names[i % 4], X(20 + i * 46 + (i * 37 % 11)), y - 4, k * (.97 + .03 * (i % 3)), -4, flip, True, 4, 1.5, seed=i % 2)
+    for n, x, sd in rows: place(w, n, X(x), y + (x * 7 % 3), k * (.86 if n == 'royal' else .95 if n == 'war' else .92 if n in ('spear', 'standard') else 1), 2 if n in ('war', 'royal') else 0, flip, vol=9 if n in ('war', 'royal') else 6, **({} if n in ('war', 'royal', 'lance', 'banner', 'sword') else dict(seed=sd)))
 
 
 def pillar(w, x, flip):
@@ -140,8 +140,8 @@ def pillar(w, x, flip):
     clip = B().shape(('raw', [(x + 21, y0 + 2), (x + SIDE - 21, y0 + 2), (x + SIDE - 21, y1 - 2), (x + 21, y1 - 2)]))
     for yy in (y0, y1): c = B(); lotus(c, m, yy, 53); keep = np.zeros_like(c.M); keep[clip.s] = clip.m; c.M &= keep; put_(c, 1, 2.)
     c = B(); st = 126 / 3; way = lambda yy: m + 27 * cos((yy - y0 - 56) / st * pi)
-    for yy, sx, g_ in ((203, 1, .2), (226, -1, .1), (292, 1, .15), (302, -1, .1), (252, -1 if flip else 1, .1)): c.limb([(way(yy + 9), yy + 9), ((way(yy + 9) + m + sx * 40) / 2, yy + 9), (m + sx * 40, yy)], [3.6, 3, 2.4], BODY, 2, ink=.7); bloom(c, m + sx * 40, yy, -pi / 2 - sx * .3, 18, g_)
-    put_(c, -3, 1.6); c = B(); list(creeper(c, y0 + 56, y0 + 182, m, 27, 84, 1 if flip else 0, True, 'fb')); put_(c, 0, 1.8)
+    for yy, sx, g_ in ((203, 1, .2), (226, -1, .1), (292, 1, .15), (302, -1, .1), (252, -1 if flip else 1, .1)): c.limb([(way(yy + 9), yy + 9), ((way(yy + 9) + m + sx * 40) / 2, yy + 9), (m + sx * 40, yy)], [5.4, 4.6, 3.6], BODY, 2.4, ink=.8); bloom(c, m + sx * 39, yy, -pi / 2 - sx * .3, 21, g_ + .12)
+    put_(c, -3, 1.6); c = B(); list(creeper(c, y0 + 56, y0 + 182, m, 27, 84, 1 if flip else 0, True, 'fb', 9.)); put_(c, 0, 1.8)
     # two men on their ledge
     eave(322); ledge(506, 12); k = 1.5
     place(w, 'swords' if flip else 'archer', m - 22 * f, 503, k * .94, -3, flip, True, 6, 2.2, seed=1); place(w, 'archer' if flip else 'spear', m + 13 * f, 507, k * (1.06 if flip else 1), 3, flip, vol=10, gap=2.8, seed=0)
@@ -174,8 +174,29 @@ def swags(w, x0, x1, y, span, sag):
         a = x0 + i * span; c.z = 5
         for u in np.arange(8) * pi / 4: c.disc(a + 5.6 * cos(u), y + 5.6 * sin(u), 3.3, None, PALE, 3, ink=.7)
         c.disc(a, y, 3.4, None, COL, 4, ink=.7)
-        if 0 < i < n: [c.disc(a, y + 11 + 6 * j, 3.3 - .4 * j, None, PALE, 3, ink=.7) for j in range(3)]
+        if 0 < i < n: c.disc(a, y + 10, 2.8, None, PALE, 3, ink=.7)
     put(w, c, 0, 0, 3, 2, 3)
+
+
+TX, TY, TW, TH = 650, 28, 620, 86          # the tablet for the word, in the middle of the beam
+def tablet(w, x, y):
+    c = board(w.w, w.h); slab_(c, x, y, x + TW, y + TH, ROCK, 6, 4, 1); put(w, c, 0, 0, 0, 1.4, 4); c = board(w.w, w.h); [beads(c, x + 8, x + TW - 8, y + q, 2.2) for q in (6, TH - 6)]; [beads(c, y + 9, y + TH - 9, x + q, 2.2, True) for q in (6, TW - 6)]; put(w, c, 0, 0, 5, .9, 1)
+    q = w.shape(('raw', [(x + 12, y + 12), (x + TW - 12, y + 12), (x + TW - 12, y + TH - 12), (x + 12, y + TH - 12)])) if (w.A[0, 0], w.A[1, 1]) == (1, 1) else board(w.w, w.h).shape(('raw', [(x + 12, y + 12), (x + TW - 12, y + 12), (x + TW - 12, y + TH - 12), (x + 12, y + TH - 12)])); w.H[q.s][q.m] = -6; w.P[q.s][q.m] = GROUND_; return q
+
+
+def title(out, px, name, text, light, kind):
+    """A word on the tablet: the stone round the letters is cut away and painted red, the letters stand with a ridge. Our own letters, glyphs_title.py. kind: gold, dull (gold rubbed off), bare (stone)."""
+    sys.argv[1:3] = [out, 'none']; import glyphs_title as gt; from shapely import affinity, contains_xy; _, chars, sh_, kern = gt.design(); x, last, q = 0., None, []
+    for ch in text:
+        if ch == ' ': x += 260; last = None; continue
+        n = chars[ch]; g, dx, adv = sh_[n]; x += kern.get((last, n), 0); q.append(affinity.translate(g, x + dx, 0)); x += adv + 26; last = n
+    b = np.array([g.bounds for g in q]); X0, X1, Y0, Y1 = b[:, 0].min(), b[:, 2].max(), 0, gt.CH; k = min(520 / (X1 - X0), 50 / (Y1 - Y0)); w = Cut(TW, TH); w.H[:] = 0; tablet(w, 0, 0); X, Y = np.meshgrid((np.arange(w.nx) + .5) / K, (np.arange(w.ny) + .5) / K); u, v = (X - TW / 2) / k + (X0 + X1) / 2, (TH / 2 - Y) / k + (Y0 + Y1) / 2; m = np.zeros(w.M.shape, bool)
+    for g in q: m |= contains_xy(g.buffer(7 if k < .06 else 4), u, v)
+    d = nd.distance_transform_edt(m) / K; e = nd.distance_transform_edt(~m) / K; w.H = np.where(m, -1 + 2.2 * np.clip(d / .8, 0, 1) + np.minimum(d, 7) * 1.05, w.H).astype(np.float32); C = stone(w.H, w.P); L = lambda h: np.array(lin(h), np.float32); mx = lambda C, a, to: C * (1 - a[..., None]) + to * a[..., None]; n1, n2 = noise(m.shape, 5, 81), noise(m.shape, 1.4, 82)
+    field = (w.P == GROUND_) & ~m; C = mx(C, field * np.clip(.78 + .12 * n1, 0, .95), L('#6d1f12')); C = mx(C, field * .6 * np.exp(-e / 2.2), L('#1e0a06')); rub = np.clip(n1 * .5 + n2 * .35 - (.75 if kind == 'gold' else .35), 0, 1)
+    if kind != 'bare': C = mx(C, m * (1 - .85 * rub), L('#f0b23c' if kind == 'gold' else '#edc887')); C = mx(C, m * np.clip(1 - d / .7, 0, 1) * .5, L('#7a3a12'))
+    else: C = mx(C, m * .75, L('#f0d9b0'))
+    o = np.minimum(np.minimum(X, TW - X), np.minimum(Y, TH - Y)) + .2; H = np.where(m, nd.gaussian_filter(w.H, .12 * K) + .06 * noise(m.shape, 1.2, 83), old(w.H, .7)); cast(H.astype(np.float32), np.clip(C, 0, 1).astype(np.float32), (o + 4.8).astype(np.float32), name, out, light, px, rough=.55 if kind != 'bare' else .88)
 
 
 def frame(victory=True):
@@ -184,7 +205,7 @@ def frame(victory=True):
     # the beam above
     c = board(W_, H_); slab_(c, a - 4, 4, b + 4, 15, ROCK, 7, 4); slab_(c, a - 4, 112, b + 4, 128, ROCK, 5, 4); put(w, c, 0, 0, 0, 1.2, 2); c = board(W_, H_); petals(c, a, b, 15, 10, 13); beads(c, a, b, 120, 2.8); put(w, c, 0, 0, 0, 1.4, 3)
     c = board(W_, H_); c.z = 0; e = [(x, 108 + 1.2 * sin(x * .05) + sin(x * .13)) for x in range(int(a) - 4, int(b) + 12, 8)]; c.lay(c.shape(('raw', e + [(b + 4, 113), (a - 4, 113)])), PALE, 4, 2); put(w, c, 0, 0, 0, 1, 2)
-    half = (b - a) / 2 - 46; march_of(w, a + 2, 109, LEFT, .82, False, half); march_of(w, W_ / 2 + 44, 109, RIGHT, .82, True, half); c = board(W_, H_); lotus(c, W_ / 2, 63, 46, 14); put(w, c, 0, 0, 4, 2.4, 6)
+    half = TX - a - 4; march_of(w, a + 2, 109, LEFT, .91, False, half); march_of(w, TX + TW + 2, 109, RIGHT, .91, True, half); tablet(w, TX, TY)
     # the sill below
     y = H_ - FOOT; c = board(W_, H_); slab_(c, a - 4, y + 2, b + 4, y + 13, ROCK, 6, 4); slab_(c, a - 4, y + 72, b + 4, y + 86, ROCK, 7, 4); put(w, c, 0, 0, 0, 1.2, 2); c = board(W_, H_); beads(c, a, b, y + 7.5, 2.3); petals(c, a, b, y + 72, 9, 13, False); put(w, c, 0, 0, 0, 1.4, 3)
     for x0, x1, s in ((a + 6, W_ / 2 - 40, 0), (W_ / 2 + 40, b - 6, 1)):
@@ -195,7 +216,7 @@ def frame(victory=True):
             else: c = board(W_, H_); goose(c, gx, y + 63, 36, fl, i % 3); swell(c, 3, 6); put(w, c, 0, 0, 1, 1.8, 5)
     c = board(W_, H_); lotus(c, W_ / 2, y + 40, 33, 12); put(w, c, 0, 0, 3, 2.2, 5)
     for x in (0, W_ - SIDE): corner(w, x, 0, TOP); corner(w, x, H_ - FOOT, FOOT)
-    if victory: swags(w, a - 4, W_ / 2 - 42, 11, 74, 13); swags(w, W_ / 2 + 42, b + 4, 11, 74, 13)
+    if victory: swags(w, a - 4, b + 4, 8, 68, 9)
     # its outline: old stone, not a ruler's edge; clear inside and out
     X, Y = np.meshgrid((np.arange(w.nx) + .5) / K, (np.arange(w.ny) + .5) / K); X, Y = X.astype(np.float32), Y.astype(np.float32); inner = np.minimum(np.minimum(X - a + 6, b + 6 - X), np.minimum(Y - TOP + 1, y + 1 - Y)); outer = np.minimum(np.minimum(X, W_ - X) - 5.6, np.minimum(Y, H_ - Y) - 3.6); d = np.minimum(outer - 1, -inner)
     d += .7 * noise(d.shape, 9, 41) + .5 * noise(d.shape, 28, 42) - 5.5 * np.clip(noise(d.shape, 17, 43) - 1.75, 0, 1.2) * np.clip(np.hypot(np.abs(X - W_ / 2) - (W_ / 2 - a), np.abs(Y - (TOP + y) / 2) - (y - TOP) / 2) / 30 - .8, 0, 1); return w, d
@@ -219,7 +240,7 @@ def old(H, wear=1.):
 
 
 # ------------------------------------------------------------------ the lamp
-LIGHTS = dict(day=dict(sun=5.2, col=(1., .90, .72), at=(.72, -.62, -.52), sky=.42, skyc=(.80, .88, 1.)), dusk=dict(sun=1.35, col=(.80, .72, .86), at=(-.86, -.30, -.42), sky=.50, skyc=(.42, .58, 1.)), eve=dict(sun=1.9, col=(.92, .80, .84), at=(-.70, -.42, -.60), sky=.52, skyc=(.52, .64, 1.)), room=dict(sun=3.3, col=(1., .94, .82), at=(.58, -.66, -.72), sky=.50, skyc=(.90, .94, 1.)))
+LIGHTS = dict(day=dict(sun=5.2, col=(1., .90, .72), at=(.72, -.62, -.52), sky=.42, skyc=(.80, .88, 1.)), dusk=dict(sun=1.35, col=(.80, .72, .86), at=(-.86, -.30, -.42), sky=.50, skyc=(.42, .58, 1.)), still=dict(sun=2.3, col=(.98, .95, .92), at=(.60, -.60, -.80), sky=.78, skyc=(.80, .86, 1.)), eve=dict(sun=1.9, col=(.92, .80, .84), at=(-.70, -.42, -.60), sky=.52, skyc=(.52, .64, 1.)), room=dict(sun=3.3, col=(1., .94, .82), at=(.58, -.66, -.72), sky=.50, skyc=(.90, .94, 1.)))
 def cast(H, C, d, name, out, light='day', px=1., samples=None, rough=.88, x0=0, y0=0):
     """The heights as one mesh under a low sun. d: signed distance to the outline, inside > 0 (px); no stone where it is below 0. px: picture pixels for one px of the page."""
     import bpy
@@ -236,7 +257,7 @@ def cast(H, C, d, name, out, light='day', px=1., samples=None, rough=.88, x0=0, 
 def R_(a): return math.radians(a)
 
 
-def do_frame(out, victory, px): w, d = frame(victory); P = w.P; C = stone(w.H, P); cast(old(w.H), C, d, 'frame_' + ('victory' if victory else 'defeat'), out, 'day' if victory else 'dusk', px)
+def do_frame(out, name, light, victory, px): w, d = frame(victory); P = w.P; C = stone(w.H, P); cast(old(w.H), C, d, name, out, light, px)
 def look(out): w, d = frame(True); C = stone(w.H, w.P); H = nd.gaussian_filter(old(w.H), .1 * K); gy, gx = np.gradient(H * K); n = np.stack([-gx, -gy, np.ones_like(H) * 1.4], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True); l = np.array([-.62, -.55, .5]); l /= np.linalg.norm(l); ao = np.clip(1 + (H - nd.gaussian_filter(H, 3 * K)) / 14, .3, 1.15); L = C * (.35 * ao + 1.2 * np.clip(n @ l, 0, 1) * ao)[..., None]; L[d < 0] = lin('#4a4238'); Image.fromarray(to8(L)).resize((W_, H_), Image.LANCZOS).save(os.path.join(out, 'look.png'))
 
 
@@ -336,16 +357,49 @@ def reliefs(out, px):
             pp = np.where(dd < 2.2, INK, pp); cast(old(hh, .7), tinted(hh, pp, t), dd, 'relief_%s_%s' % (n, t), out, 'room', px)
 
 
+def musket(c):
+    """A matchlock man, his long gun in a forked rest."""
+    c.limb([(50, 1), (35, 66)], [2.8], BODY, 2.6); man(c, far=((22, 62), (32, 69)), near=((-23, 66), (-6, 64)), hat='turban', cloth=PALE, trim=COL, coat=COL, turns=(20, -20), **STEP[2]); c.z = 6
+    c.poly([(-27, 57, 1), (-24, 51, 1), (-10, 60), (8, 65.4), (8, 69.6), (-10, 67), (-22, 65, 1)], BODY, 4, 3); c.limb([(4, 67.4), (74, 74)], [4.4, 3.4], PALE, 3.4); c.disc(74, 74, 2.8, 3.1, COL, 3); [c.limb([(x, 66.4 + (x - 4) * .094), (x - .4, 70.4 + (x - 4) * .094)], [2], COL, 2.4, ink=.6) for x in (18, 34, 50, 64)]; c.limb([(4, 70), (6, 75), (11, 76)], [2, 1.6, 1.4], COL, 2.4)
+    c.limb([(29, 74), (31, 67.4), (34.4, 65), (38, 68), (39, 75)], [2.4], BODY, 3); hand(c, (-5, 63.6), 20); hand(c, (30, 67.4), 20); c.z = 0
+F.FIG['musket'] = (musket, 130, 124, 44, 116, 1.)
+
+
+def team(c):
+    """The war car with its two horses, a driver and an archer."""
+    with c.at(0, 0, 0, .92): F.chariot(c)
+    c.z = -2
+    with c.at(58, 3, 0, .84): F.horse(c, BODY, saddle=False, gait=1, reins=(-14, 74))
+    c.z = 6
+    with c.at(41, 0, 0, .84): F.horse(c, saddle=False, gait=0, reins=(6, 74))
+    c.z = 0
+F.FIG['team'] = (team, 210, 126, 48, 118, 1.)
+FIGURES = dict(man=('spear', 186, {'seed': 0}), archer=('archer', 176, {'seed': 0}), horse=('lance', 192, {}), elephant=('war', 206, {}), gun=('gun', 140, {}), sword=('swords', 182, {'seed': 0}), musket=('musket', 158, {}), chariot=('team', 190, {}))
+
+
+def figures(out, px):
+    """The row of the armies: every figure cut close, its lowest point is the foot line; _a red ochre, looks right, _b lapis, looks left. The number is its height in px."""
+    for n, (f, tall, kw) in FIGURES.items():
+        fn, w, h, ox, oy, k0 = F.FIG[f]; k = 1.6
+        for go in (0, 1):          # once to measure, once to cut at the true size
+            c = Cut(math.ceil(w * k) + 30, math.ceil(h * k) + 30, ox * k + 14, oy * k + 12, k0 * k); c.line = 1.1; fn(c, **kw); ys, xs = np.nonzero(c.M); k *= tall / ((ys.max() - ys.min()) / K + 4.4) if not go else 1
+        swell(c, 13, 13 * k); d = outlined(c); c.H = np.where(c.M, c.H, -3).astype(np.float32); ys, xs = np.nonzero(d > 0); a = (slice(max(0, ys.min() - K), ys.max() + 1), slice(max(0, xs.min() - K), xs.max() + K))
+        for t, e in (('red', '_a'), ('blue', '_b')):
+            hh, pp, dd = c.H[a], c.P[a], d[a]
+            if e == '_b': hh, pp, dd = hh[:, ::-1], pp[:, ::-1], dd[:, ::-1]
+            pp = np.where(dd < 2.2, INK, pp); cast(old(hh, .7), tinted(hh, pp, t), dd, n + e, out, 'room', px)
+
+
 def niches(out, px):
     """A window in the stone for a soldier's picture: two short posts, a round head with lotus petals, dark red ground. Five, each with other flowers in the corners."""
-    w_, h_ = 200, 236
+    w_, h_ = 164, 236
     for i in range(5):
-        c = board(w_, h_); c.z = 0; c.lay(c.shape(('raw', [(5, 5), (w_ - 5, 5), (w_ - 5, h_ - 5), (5, h_ - 5)])), ROCK, 4, 4); arch = lambda r, y1: [(100 + r * cos(t), 100 + r * sin(t)) for t in np.linspace(pi, 2 * pi, 40)] + [(100 + r, y1), (100 - r, y1)]
-        inner = c.shape(('raw', arch(70, 206))); w = c
-        for k in range(21): a = pi + (k + .5) * pi / 21; petal(c, 100, 100, a, 70, 88, 14.4, PALE, 3.2, True, False)
-        for x in (16, 184): slab_(c, x - 8, 100, x + 8, 206, PALE, 5, 4, 1); [c.cut([(x + q, 112), (x + q, 194)], .9, None, SHADE) for q in (-3, 3)]; slab_(c, x - 10, 96, x + 10, 106, PALE, 6, 3, 2)
-        for x in (24, 176): (bloom, padleaf, bloom, bloom, padleaf)[i](c, *((x + (14 if x < 99 else -14), 40, -pi / 2 + (.75 if x < 99 else -.75) * -1, 23, (.9, 0, .1, .5, 0)[i]) if i not in (1, 4) else (x + (3 if x < 99 else -3), 29, .3, 14)))
-        slab_(c, 8, 208, 192, 228, PALE, 6, 4, 1); beads(c, 14, 186, 218, 2.8); m = inner.m; H = c.H[inner.s]; P = c.P[inner.s]; e = nd.distance_transform_edt(m) / K; H[m] = (-4 - 16 * np.clip(e / 5, 0, 1))[m]; P[m] = GROUND_; c.M[inner.s] |= m
+        c = board(w_, h_); c.z = 0; c.lay(c.shape(('raw', [(5, 5), (w_ - 5, 5), (w_ - 5, h_ - 5), (5, h_ - 5)])), ROCK, 4, 4); arch = lambda r, y1: [(82 + r * cos(t), 82 + r * sin(t)) for t in np.linspace(pi, 2 * pi, 40)] + [(82 + r, y1), (82 - r, y1)]
+        inner = c.shape(('raw', arch(52, 206))); w = c
+        for k in range(17): a = pi + (k + .5) * pi / 17; petal(c, 82, 82, a, 52, 70, 13, PALE, 3.2, True, False)
+        for x in (16, 148): slab_(c, x - 8, 86, x + 8, 206, PALE, 5, 4, 1); [c.cut([(x + q, 98), (x + q, 194)], .9, None, SHADE) for q in (-3, 3)]; slab_(c, x - 10, 82, x + 10, 92, PALE, 6, 3, 2)
+        for x in (22, 142): (bloom, padleaf, bloom, bloom, padleaf)[i](c, *((x + (9 if x < 99 else -9), 33, -pi / 2 + (.75 if x < 99 else -.75) * -1, 18, (.9, 0, .1, .5, 0)[i]) if i not in (1, 4) else (x + (3 if x < 99 else -3), 29, .3, 14)))
+        slab_(c, 8, 208, w_ - 8, 228, PALE, 6, 4, 1); beads(c, 14, w_ - 14, 218, 2.8); m = inner.m; H = c.H[inner.s]; P = c.P[inner.s]; e = nd.distance_transform_edt(m) / K; H[m] = (-4 - 16 * np.clip(e / 5, 0, 1))[m]; P[m] = GROUND_; c.M[inner.s] |= m
         C = stone(c.H, c.P, i * 9); X, Y = np.meshgrid((np.arange(c.nx) + .5) / K, (np.arange(c.ny) + .5) / K); deep = np.zeros(c.M.shape, np.float32); deep[inner.s] = np.clip(e / 8, 0, 1) * m; C = C * (1 - .72 * deep[..., None]) + np.array(lin('#4a1a10'), np.float32) * .72 * deep[..., None]; d = np.minimum(np.minimum(X, w_ - X), np.minimum(Y, h_ - Y)) - 6.5 + .4 * noise(c.M.shape, 11, i + 60) - 4 * np.clip(noise(c.M.shape, 14, i + 70) - 1.7, 0, 1); cast(old(c.H), C.astype(np.float32), d.astype(np.float32), 'niche%d' % (i + 1), out, 'room', px)
 
 
@@ -424,6 +478,19 @@ def pack(out, px):
     a = np.asarray(Image.open(os.path.join(out, 'frame_victory.png')).convert('RGBA').resize((W_, H_)))[..., 3] / 255.; sh = np.maximum(.60 * nd.shift(nd.gaussian_filter(a, 9), (9, 9)), .40 * nd.shift(nd.gaussian_filter(a, 26), (14, 14))); o = np.zeros((H_, W_, 4), np.uint8); o[..., :3] = (26, 12, 8); o[..., 3] = np.clip(sh * 255, 0, 255); o[:112, :, 3] = 0; o[1000:, :, 3] = 0; o[:, :126, 3] = 0; o[:, 1794:, 3] = 0; Image.fromarray(o).save(os.path.join(to, 'shadow.webp'), quality=90)
 
 
+def deliver(out, px):
+    """The files the page loads, from the renders at 2 picture pixels per px: name.webp for a page of 1920 x 1080, name_2x.webp. The frames carry the book; in a defeat its leaves stay light enough for ink."""
+    to = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'account'); O = lambda n, m='RGBA': Image.open(os.path.join(out, n + '.png')).convert(m); has = lambda n: os.path.exists(os.path.join(out, n + '.png'))
+    def small(im): a = np.asarray(im).astype(np.float32); a[..., :3] *= a[..., 3:] / 255; f = [np.asarray(Image.fromarray(a[..., i], 'F').resize(((im.width + 1) // 2, (im.height + 1) // 2), Image.LANCZOS)) for i in range(4)]; al = np.clip(f[3], 0, 255); c = np.stack(f[:3], -1) / np.maximum(al, 1)[..., None] * 255; b = np.stack([nd.gaussian_filter(c[..., i], .7) for i in range(3)], -1); return Image.fromarray(np.clip(np.concatenate([c + .5 * (c - b), al[..., None]], -1), 0, 255).astype(np.uint8))
+    def save(n, im): im.save(os.path.join(to, n + '_2x.webp'), quality=84, method=6, alpha_quality=95); small(im).save(os.path.join(to, n + '.webp'), quality=90, method=6, alpha_quality=95); print('file', n, im.size, flush=True)
+    for n in [k + e for k in FIGURES for e in ('_a', '_b')] + ['title_won', 'title_lost', 'title_quiet'] + ['niche%d' % i for i in range(1, 6)]:
+        if has(n): save(n, O(n))
+    for n, mixed_, tone in (('won', 0., (1, 1, 1)), ('lost', .42, (.95, .95, .97)), ('quiet', .12, (.97, .97, .97))):
+        if not has('stone_' + n): continue
+        st = O('stone_' + n); day, dusk = (np.asarray(O(b, 'RGB')).astype(np.float32) for b in ('book', 'book_dusk')); b = Image.fromarray(np.clip((day * (1 - mixed_) + dusk * mixed_) * tone, 0, 255).astype(np.uint8)).convert('RGBA'); pg = Image.new('RGBA', st.size, (0, 0, 0, 0)); pg.paste(b, (260, 220)); a = np.asarray(st)[..., 3] / 255.
+        sh = np.maximum(.60 * nd.shift(nd.gaussian_filter(a[::2, ::2], 9), (9, 9)), .40 * nd.shift(nd.gaussian_filter(a[::2, ::2], 26), (14, 14))); sh = Image.fromarray(np.clip(sh * 255, 0, 255).astype(np.uint8)).resize(st.size, Image.BILINEAR); dark = Image.new('RGBA', st.size, (26, 12, 8, 255)); dark.putalpha(Image.fromarray(np.minimum(np.asarray(sh), np.asarray(pg)[..., 3]))); pg.alpha_composite(dark); pg.alpha_composite(st); save('frame_' + n, pg)
+
+
 def draft(out, px):
     """How it may stand on the page: both versions at half size, and below them every loose piece. No words: those come from the game."""
     A_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'account'); I = lambda n: Image.open(os.path.join(A_, n + ('' if n == 'shadow' else '_1x') + '.webp')).convert('RGBA'); sheet = Image.new('RGBA', (1920, 1010), (38, 30, 26, 255)); names = list(RELIEF)
@@ -449,7 +516,8 @@ def draft(out, px):
     sheet.alpha_composite(I('book').crop((20, 0, 420, 270)), (1488, 560)); sheet.convert('RGB').save(os.path.join(out, 'account-draft.png'))
 
 
-PARTS = {'draft': draft, 'frame_victory': lambda o, p: do_frame(o, True, p), 'frame_defeat': lambda o, p: do_frame(o, False, p), 'look': lambda o, p: look(o), 'book': lambda o, p: book(o, p), 'book_dusk': lambda o, p: book(o, p, 'eve'), 'pack': pack, 'leaves': lambda o, p: leaves(o, p), 'reliefs': lambda o, p: reliefs(o, p), 'niches': lambda o, p: niches(o, p), 'signs': lambda o, p: signs(o, p)}
+PARTS = {'draft': draft, 'won': lambda o, p: do_frame(o, 'stone_won', 'day', True, p), 'lost': lambda o, p: do_frame(o, 'stone_lost', 'dusk', False, p), 'quiet': lambda o, p: do_frame(o, 'stone_quiet', 'still', False, p),
+         'titles': lambda o, p: [title(o, p, *q) for q in (('title_won', 'Victory', 'day', 'gold'), ('title_lost', 'Defeat', 'dusk', 'dull'), ('title_quiet', 'The battle is over', 'still', 'bare'))], 'figures': lambda o, p: figures(o, p), 'look': lambda o, p: look(o), 'book': lambda o, p: book(o, p), 'book_dusk': lambda o, p: book(o, p, 'eve'), 'pack': pack, 'deliver': deliver, 'leaves': lambda o, p: leaves(o, p), 'reliefs': lambda o, p: reliefs(o, p), 'niches': lambda o, p: niches(o, p), 'signs': lambda o, p: signs(o, p)}
 if __name__ == '__main__':
-    out = sys.argv[1]; os.makedirs(out, exist_ok=True); PXS = float(os.environ.get('PX', 1)); import account as me_
+    out = sys.argv[1]; os.makedirs(out, exist_ok=True); PXS = float(os.environ.get('PX', 1)); import account_frame as me_
     [me_.PARTS[n](out, PXS) for n in sys.argv[2].split(',')]
