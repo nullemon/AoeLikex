@@ -30,7 +30,11 @@ let mapped = null; // the map of the campaigns (js/campmap.js), fetched when it 
 const map = () => (mapped ||= Promise.all([import('./campmap.js'), new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = stamped('css/campmap.css'); l.onload = ok; l.onerror = no; document.head.append(l); })]).then(([m]) => m.campaignMap(host, { onClose: () => boards.legends.focus({ focusVisible: false }) })).catch((e) => { mapped = null; throw e; }));
 
 board('on', 'Continue', () => $('btn-continue').click());
-board('open', 'Open Match', (b) => show(b, 'open')); board('legends', 'Campaigns', (b) => (matchMedia('(min-width: 901px) and (min-height: 521px)').matches ? map().then((m) => { close(); m.open(); }, () => show(b, 'legends')) : show(b, 'legends'))); board('help', 'Controls', (b) => show(b, 'help'));
+board('open', 'Single Player', (b) => show(b, 'open')); board('legends', 'Campaigns', (b) => (matchMedia('(min-width: 901px) and (min-height: 521px)').matches ? map().then((m) => { close(); m.open(); }, () => show(b, 'legends')) : show(b, 'legends')));
+board('load', 'Load Game', () => { const { app } = globalThis; close(); app.audio.start(); app.showSaves(true); }); // the list of kept games, js/ui.js
+board('help', 'How to Play', (b) => show(b, 'help')); board('sound', 'Sound', () => sounds(true));
+// what is seen of the great piece on a wide screen (css/start.css, tools/pack_menu.py): the shields hang behind their name boards, each a layer of its own that swings a little
+for (const k of ['open', 'legends']) { const name = document.createElement('span'), [shade, shield] = ['shade', 'shield'].map((q) => { const i = document.createElement('i'); i.className = q; return i; }); name.textContent = boards[k].textContent; boards[k].replaceChildren(shade, shield, name); }
 board('intro', 'Intro', () => { close(); title.ready().then(() => globalThis.app.intro.play()); }); board('credits', 'Credits', () => { close(); globalThis.app.credits.play(); });
 for (const k of ['open', 'legends', 'help']) boards[k].setAttribute('aria-expanded', 'false');
 shut.onclick = close; host.addEventListener('click', (e) => { if (e.target === host) close(); });
@@ -40,12 +44,16 @@ $('help-close').addEventListener('click', () => { if (from === boards.help) clos
 const law = document.createElement('button'); law.type = 'button'; law.id = 'title-licences'; law.textContent = 'Licences'; host.append(law); // the page of js/licences.js, here laid over this screen
 const lawful = (on) => { const at = $('screen-menu'); at.querySelector(':scope > .sheet').hidden = on; $('menu-licences').hidden = !on; at.hidden = !on; (on ? $('menu-licences').querySelector('.primary') : law).focus({ focusVisible: false }); };
 law.onclick = () => { if ($('menu-licences')) lawful(true); };
+// the page of the four volumes, laid over this screen in the same way
+function sounds(on) { const { app } = globalThis; close(); if (on) app.audio.start(); app.showSound(on); $('screen-menu').hidden = !on; (on ? $('btn-sound-back') : boards.sound).focus({ focusVisible: false }); }
+const soundOpen = () => !globalThis.app?.game && !$('menu-sound').hidden && !$('screen-menu').hidden;
+$('btn-sound-back').addEventListener('click', () => { if (!globalThis.app?.game) sounds(false); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && soundOpen()) sounds(false); });
 const lawOpen = () => !globalThis.app?.game && $('menu-licences') && !$('menu-licences').hidden && !$('screen-menu').hidden;
 $('screen-menu').addEventListener('click', (e) => { if (!globalThis.app?.game && e.target.closest('#menu-licences .primary')) lawful(false); }); addEventListener('keydown', (e) => { if (e.key === 'Escape' && lawOpen()) lawful(false); });
 const hang = () => { // which boards hang there: only those that lead somewhere
   const b = $('btn-continue'), text = b.querySelector('small')?.textContent || (/^Continue: (.*) played$/.exec(b.textContent) || [])[1] || '', small = document.createElement('small'); small.textContent = text;
-  boards.on.hidden = b.hidden || b.disabled; boards.on.replaceChildren('Continue', ...(text ? [small] : [])); boards.on.classList.toggle('two', !!text); boards.on.classList.toggle('long', text.length > 26);
-  boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
+  boards.on.hidden = b.hidden || b.disabled; boards.on.replaceChildren('Continue', ...(text ? [small] : [])); boards.on.title = text; boards.on.classList.toggle('two', !!text); boards.on.classList.toggle('long', text.length > 26);
+  boards.load.hidden = b.hidden || b.disabled; boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden && q !== boards.load && q !== boards.sound).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
 };
 new MutationObserver(hang).observe($('btn-continue'), { attributes: true, childList: true, characterData: true, subtree: true }); hang();
 new MutationObserver(() => { if (!host.hidden) { if (on) view.begin(); } else if (globalThis.app?.game) view.stop(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // a match has begun: the film is given back
