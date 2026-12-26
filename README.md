@@ -4,7 +4,9 @@ A real-time strategy game set in Indian history, starting with the rival kingdom
 
 ## Play
 
-The game is plain HTML and JavaScript with no build step. Serve the folder and open it:
+The game is plain HTML and JavaScript with no build step. The quick way: on Windows double-click `play.bat`, on a Mac or Linux `play.command`; a small window opens and the game starts in the browser (close that window to stop). Opening `index.html` by double-click does not work: a browser will not load the game's files that way.
+
+By hand, serve the folder and open it:
 
 ```bash
 python3 -m http.server 8000
