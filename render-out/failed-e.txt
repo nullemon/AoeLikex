@@ -3,3 +3,4 @@ picture 53 160.1 s
 08:40.875  render           | Saved: '/home/user/AoeLikex/render-out/introfilm33/elephant/0054.png.part.png'
 picture 54 139.8 s
 Killed
+exit 1  mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=0,3,7,14,17 python3 tools/blender/boats.py render-out/boats2draft $w:0 > render-out/boats2draft/$w-0.log 2>&1 || exit 1; done
