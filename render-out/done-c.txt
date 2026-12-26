@@ -587,3 +587,4 @@ mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/ka
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:5
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ranthambore_akbar_truth_2 ranthambore_akbar_truth_3 ranthambore_akbar_truth_4 ranthambore_akbar_truth_5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:7
