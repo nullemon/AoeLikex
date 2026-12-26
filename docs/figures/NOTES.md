@@ -264,3 +264,9 @@ A seaman of the Chola fleet: red head cloth, short blue and white cloth, sword a
 
 - Known: the Cholas sent a fleet to Srivijaya about 1025 (inscription at Thanjavur). Of the dress of its seamen no picture is known.
 - Ours: all of the dress; it follows what men of the coast wear in later pictures: a short cloth, a bare chest, a cloth round the head.
+
+## Grain cart (`graincart`, `tools/blender/carts2.py`)
+
+A two-wheeled cart with a woven basket heaped with unhusked rice, a measure on top. Two men draw it and two push: no ox anywhere. When it is struck down the cart alone is left standing. A cloth in the colour of its side lies over the front. Proof: `graincart.png`.
+
+- Known: rice was the tax and the food of the Chola country and was measured with standard measures (inscriptions). Ours: the cart, its basket, and that men draw it.
