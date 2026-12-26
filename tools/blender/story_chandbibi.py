@@ -18,7 +18,7 @@ from story_bajirao import rubble
 
 
 # ---------------------------------------------------------------- people
-CF = dict(nose=.2, hook=.2, brow=.4, eye=.3, mature=.4, skin=-.1, mask=1)
+CF = dict(nose=.2, hook=.2, brow=.4, eye=.3, mature=.4, skin=-.1)
 WHO.update(
     chand=dict(dress='ghagra', mail=True, coat=.20, skirt=.04, pattern=(50, .8), belt=True, jewel=False, head=dict(hat='veil', moustache=None, saffron=.5, tone=0., face=dict(CF))),
     chandrobe=dict(dress='ghagra', coat=.08, skirt=.04, pattern=(50, .8), jewel=False, head=dict(hat='veil', moustache=None, saffron=.5, tone=0., face=dict(CF))),
@@ -54,7 +54,7 @@ def ahmednagar_story_1(folder):
     s.pale = .8; pl.throne(s, 250, 1010, .5) if 0 else None; s.pale = .75; s.flag((925, 980), (918, 400), 110, .4); mounted(s, 'mughal', (825, 1010), .40, True, near=((-150, -640), (-176, -700)), hands=('open', 'reins'), legs='stand', seed=7006); frame(s, 820, 330, 1190, 440, 44); s.pale = .6; s.P.b([(20, 1194), (640, 1194)], [.6, 2.4, .6], dry=.3); s.P.b([(1000, 1194), (1620, 1194)], [.6, 2.4, .6], dry=.3); s.P.ink(); s.pale = 1.; GR(s, 1400); end(s, folder)
 def ahmednagar_story_2(folder):
     """Sultana Chand Bibi, without armour, lifts the small boy on to the throne and keeps her hand on his back."""
-    s = Scene('ahmednagar_story_2', 7011); one(s, 'boy', (1010, 1150), .54, False, ((-104, -250), (0, -190)), ((112, -250), (60, -180)), pose='sit', dress='coat', coat=.06, skirt=.04, seed=7012); chand(s, (640, 1384), 1.02, False, ((-60, -560), (110, -440)), ((150, -580), (280, -420)), turns=(.1, -.1), who='chandrobe', lean=6, tilt=14, seed=7013); pl.seat(s, 1010, 1384, 560, 240); s.pale = .9; one(s, 'nurse', (300, 1370), .88, False, ((-60, -560), (30, -470)), ((112, -560), (60, -460)), tilt=12, seed=7014)
+    s = Scene('ahmednagar_story_2', 7011); one(s, 'boy', (1010, 1150), .54, False, ((-104, -250), (0, -190)), ((112, -250), (60, -180)), pose='sit', sash=.2, dress='coat', coat=.06, skirt=.04, seed=7012); chand(s, (640, 1384), 1.02, False, ((-60, -560), (110, -440)), ((150, -580), (280, -420)), turns=(.1, -.1), who='chandrobe', lean=6, tilt=14, seed=7013); pl.seat(s, 1010, 1384, 560, 240); s.pale = .9; one(s, 'nurse', (300, 1370), .88, False, ((-60, -560), (30, -470)), ((112, -560), (60, -460)), tilt=12, seed=7014)
     s.pale = .6; pl.arcade(s, (90, 820, 1550), 260, 30, 150, .1, 3., 'cusp', 7, 60); [pl.pillar(s, x, 260, 1310, 30, 'bijapur', .14) for x in (90, 820, 1550)]; s.pale = 1.; GR(s, 1400); end(s, folder)
 def ahmednagar_story_3(folder):
     """By night Sultana Chand Bibi holds a lamp over a pit, and a man lays his ear to the ground."""
@@ -93,7 +93,7 @@ def blade(s, h, a=-.36, l=430):
     u = V3(math.sin(a), -math.cos(a)); n = V3(-u[1], u[0]); H = V3(*h); q = lambda t, w: tuple(H + u * t + n * w); s.part([(*q(30, -11), 1), q(l * .8, -10), (*q(l, 0), 1), q(l * .8, 10), (*q(30, 11), 1)], .0, 2.8, [([q(40, 0), q(l * .86, 0)], [.5, 1.6, .4])], .2, 5); s.part([(*q(22, -34), 1), (*q(32, -34), 1), (*q(32, 34), 1), (*q(22, 34), 1)], .5, 2.2, (), .1, 3); s.P.b([q(24, 0), q(-34, 0)], [7., 8., 5.], dry=0.); s.P.ink()
 def ahmednagar_truth_3(folder):
     """At dawn Sultana Chand Bibi, tired, hands Prince Murad's envoy a paper, and both look at the bread on the table."""
-    s = Scene('ahmednagar_truth_3', 7061); k = 1.04; at = (430, 1384); p = (240, -590); c = (at[0] + (p[0] + 36) * k, at[1] + (p[1] - 10) * k); chand(s, at, k, far=((130, -540), p), hands=('open', ('open', lambda: s.letter((c[0] + 10, c[1]), -.1, 1.2), 0)), turns=(.1, .0), tilt=16, seed=7062); one(s, 'envoy_m', (1150, 1384), 1.0, True, ((-104, -620), (-60, -500)), ((130, -630), (240, -560)), tilt=16, seed=7063); bread(s, (770, 1174), 60); lowtable(s, 790, 1392, 360, 210) ; canvas = tentwall
+    s = Scene('ahmednagar_truth_3', 7061); k = 1.04; at = (430, 1384); p = (240, -590); c = (at[0] + (p[0] + 36) * k, at[1] + (p[1] - 10) * k); chand(s, at, k, far=((130, -540), p), hands=('open', ('open', lambda: s.letter((at[0] + 232 * k, at[1] - 566 * k), -.12, 1.25), 0)), turns=(.1, .0), tilt=16, seed=7062); one(s, 'envoy_m', (1150, 1384), 1.0, True, ((-104, -620), (-60, -500)), ((130, -630), (240, -560)), tilt=16, seed=7063); bread(s, (770, 1174), 60); lowtable(s, 790, 1392, 360, 210) ; canvas = tentwall
     s.pale = .7; [pl.curtain(s, a, b_, 260, 1240, d, .1, tie=.6) for a, b_, d in ((-20, 220, -1), (1430, 1660, 1))]; s.pale = .5; fortwall(s, 560, 1100, 1120, 150, 5); s.pale = 1.; within(s, s.y < 1090, lambda: s.glow(820, 960, 330, .5)); GR(s, 1398); end(s, folder)
 
 
@@ -113,8 +113,9 @@ def sonpet_story_3(folder):
     for i, (w, x, y, q) in enumerate((('deccani', 470, 1384, .94), ('deccani2', 210, 1370, .90))): one(s, w, (x, y), q, False, step=.6, tilt=-2, head=dict(beard=('short', None)[i]), seed=7093 + i)
     s.pale = .85; one(s, 'deccani', (350, 1290), .74, False, head=dict(moustache='up', beard=None, tone=.2), seed=7096); s.pale = .7; pl.camp(s, 1140, 1230, 1620, 6, 80, seed=5, smoke=0); s.pale = 1.; s.night(.54, 1120, (330, 250, 46), 44); far_(s, [1110, 1100, 1114, 1096, 1110, 1100, 1114]); GR(s, 1396); end(s, folder)
 def sonpet_truth_1(folder):
-    """Two soldiers of two armies lie by the same small fire, and each believes that his side has won."""
-    s = Scene('sonpet_truth_1', 7101); side(s, 'deccani', (520, 1384), .92, False, 7102); side(s, 'mughal', (1140, 1384), .92, True, 7103); pl.fire(s, (830, 1394), .7); s.night(.56, 1090, None, 60, [(830, 1300, 330)]); far_(s, [1070, 1060, 1074, 1056, 1070, 1060, 1074]); GR(s, 1402); end(s, folder)
+    """Two soldiers of two armies sit by the same small fire, and each believes that his side has won."""
+    s = Scene('sonpet_truth_1', 7101); one(s, 'deccani', (470, 1384), .94, False, ((-100, -270), (10, -240)), ((130, -300), (236, -280)), ('open', 'open'), (.1, .0), pose='sit', lean=10, tilt=8, sword=False, seed=7102); one(s, 'mughal', (1190, 1384), .94, True, ((-100, -270), (10, -240)), ((130, -300), (236, -280)), ('open', 'open'), (.1, .0), pose='sit', lean=10, tilt=8, sword=False, seed=7103)
+    pl.fire(s, (830, 1394), .8); s.pale = .8; s.shield((150, 1240), 90, .7, .9); pl.belltent(s, 1510, 1210, 130, 210); s.pale = 1.; s.night(.52, 1090, None, 60, [(830, 1300, 330)]); far_(s, [1070, 1060, 1074, 1056, 1070, 1060, 1074]); GR(s, 1402); end(s, folder)
 def side(s, who, at, k, flip, seed):
     """A man who lies on the ground, leaning on one elbow, his face to the fire. at: the elbow."""
     x, y = at; d = -1 if flip else 1; q = WHO[who]; P = lambda *p: [(x + d * a * k, y + b_ * k, *c) for a, b_, *c in p]; ln = 3.3 * k ** .5; c = q['coat']; h = dict(q['head']); h['mouth'] = 1.; s.head((x + d * 6 * k, y - 318 * k), .17 * k, .05 * d, flip, seed=seed, **h)
@@ -128,8 +129,8 @@ def sonpet_truth_2(folder):
     s.pale = .5; s.army(1090, 1180, 1620, 9, 40, .4, flags=1, foot=0.); s.pale = 1.; within(s, s.y < 1070, lambda: s.glow(1080, 1040, 330, .7)); s.dust(1060, 1130, .2); far_(s, [1070, 1060, 1074, 1056, 1070, 1060, 1074]); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder)
 def sonpet_truth_3(folder):
     """Sultana Chand Bibi stands at a window with a letter in her hand; behind her in the doorway an officer has heard too much."""
-    s = Scene('sonpet_truth_3', 7121); k = 1.04; at = (900, 1384); p = (190, -600); c = (at[0] + (p[0] + 36) * k, at[1] + (p[1] - 10) * k); chand(s, at, k, far=((130, -540), p), hands=('open', ('open', lambda: s.letter((c[0] + 10, c[1]), -.2, 1.1), 0)), turns=(.1, .0), who='chandrobe', seed=7122); s.pale = .92; one(s, 'traitor', (300, 1350), .92, False, look_back=False, tilt=4, seed=7123); s.part([(140, 480, 1), (470, 480, 1), (470, 1350, 1), (140, 1350, 1)], .66, 2.8, (), .1, 14); frame(s, 305, 480, 1350, 350, 46)
-    s.pale = .75; opening(s, 1330, 1000, 240, 500, 'cusp', lambda: ([one(s, w, (x, 1010), .24, False, seed=7124 + i) for i, (w, x) in enumerate((('digger', 1210), ('nurse', 1280), ('digwoman', 1360), ('oldman', 1440)))], fortwall(s, 1130, 1530, 900, 120, 5))); s.pale = .6; s.P.b([(500, 1290), (1620, 1288)], [.6, 2.4, .6], dry=.3); s.P.ink(); s.pale = 1.; GR(s, 1400); end(s, folder)
+    s = Scene('sonpet_truth_3', 7121); k = 1.04; at = (900, 1384); p = (230, -590); chand(s, at, k, far=((130, -540), p), hands=('open', ('open', lambda: s.letter((at[0] + 222 * k, at[1] - 564 * k), -.12, 1.15), 0)), turns=(.1, .0), who='chandrobe', seed=7122); s.pale = .92; one(s, 'traitor', (300, 1350), .92, False, look_back=False, tilt=4, seed=7123); s.part([(140, 480, 1), (470, 480, 1), (470, 1350, 1), (140, 1350, 1)], .66, 2.8, (), .1, 14); frame(s, 305, 480, 1350, 350, 46)
+    s.pale = .75; opening(s, 1330, 1000, 240, 500, 'cusp', lambda: ([one(s, w, (x, 1010), .24, False, seed=7124 + i) for i, (w, x) in enumerate((('digger', 1296), ('nurse', 1360), ('digwoman', 1430), ('oldman', 1500)))], fortwall(s, 1130, 1530, 900, 120, 5))); s.pale = .6; s.P.b([(500, 1290), (1620, 1288)], [.6, 2.4, .6], dry=.3); s.P.ink(); s.pale = 1.; GR(s, 1400); end(s, folder)
 
 
 if __name__ == '__main__':

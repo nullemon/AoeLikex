@@ -18,7 +18,7 @@ The country, 24 by 28 km, on 110 by 127 tiles. The men: perhaps 10,000 riders wi
 Where between Vani and Dindori they fought. The line of the road, the fords, and the camp of Daud Khan on a flat rise east of the road; we read of no exact place. That he came from the east, from Chandwad, is the usual account and was not checked again. The villages other than Vani and Dindori.
 
 ## Free
-The slow train of thirty loads in three parts, that it stops without riders, that loads are led away and brought back, that tired bands turn round, that the pass is so narrow, and that Daud Khan rides up himself while the last loads go through. How the treasure was carried is not told; one later book says that it went ahead with a separate party.
+The slow train of thirty loads in three parts, that it stops without riders, that loads are led away and brought back, that tired bands turn round, that the pass is so narrow, and that Daud Khan rides up himself while the last loads go through. The riders who come back after bringing the first loads home are free too, and so is Daud Khan's wound: we read only of Ikhlas Khan's. How the treasure was carried is not told; one later book says that it went ahead with a separate party.
 
 ## Left out
 The lakes behind the dams of today (Karanjwan, Ozarkhed): the rivers run through them as before. The temple hill north of Vani lies outside the land.

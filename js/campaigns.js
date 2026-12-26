@@ -73,6 +73,8 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'purandar1665', title: 'Purandar Again', place: 'Maharashtra', year: '31 March to 11 June 1665' },
   { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670', part: 'The Crown' },
   { id: 'dindori', title: 'The Road from Surat', place: 'Maharashtra', year: '17 October 1670' },
+  { id: 'salher', title: 'Salher', place: 'Maharashtra', year: 'early 1672' },
+  { id: 'panhala1673', title: 'Sixty Men', place: 'Maharashtra', year: '6 March 1673' },
 ] });
 CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:bajirao', chapters: [
     { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },

@@ -578,3 +578,16 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Gujar | GOO-jur | ɡˈuʤəɾ | गुजर |
 | Nasik | NAA-sik | nˈɑːsɪk | नाशिक |
 | Bhimsen | BHEEM-sayn | bʰˈiːmseːn | भीमसेन |
+| Salher | SAAL-hayr | sˈɑːlheːɾ | साल्हेर |
+| Mulher | MOOL-hayr | mˈʊlheːɾ | मुल्हेर |
+| Moropant | moh-roh-PUNT | moːɾoːpˈʌnt | मोरोपंत |
+| Pingle | PING-lay | pˈɪŋɡleː | पिंगळे |
+| Kakde | KAA-kuh-day | kˈɑːkəɖeː | काकडे |
+| Chandawat | chun-DAA-vut | ʧəndˈɑːʋət | चंदावत; not the Chundawat of Mewar's Patta |
+| Kondaji | kohn-DAA-jee | koːɳɖˈɑːʤiː | कोंडाजी |
+| Farzand | fur-ZUND | fəɾzˈʌnd | फर्जंद |
+| Annaji | un-NAA-jee | əɳɳˈɑːʤiː | अण्णाजी |
+| Datto | DUT-toh | dˈʌttoː | दत्तो |
+| Nagoji | naa-GOH-jee | nɑːɡˈoːʤiː | नागोजी |
+| Pandit | PUN-dit | pˈʌɳɖɪt | पंडित |
+| Bahlol | buh-LOHL | bəhlˈoːl | बहलोल |

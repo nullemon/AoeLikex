@@ -140,7 +140,7 @@ def jaitpur_truth_4(folder):
 def delhi_story_1(folder):
     """Three generals lift their cups at a feast, and a singer stops, for she hears hooves."""
     s = Scene('delhi_story_1', 6141)
-    for i, (w, x, k, fl) in enumerate((('general1', 230, .96, False), ('general2', 560, .90, False), ('general3', 1070, .94, True))): p = (190, -400); d = -1 if fl else 1; c = (x + d * (p[0] + 34) * k, 1340 + (p[1] - 26) * k); one(s, w, (x, 1340), k, fl, ((-104, -250), (0, -190)), ((150, -300), p), ('open', ('fist', lambda c=c: cup(s, c, .9), 5)), (.1, -.3), pose='sit', head=dict(mouth=1.), seed=6142 + i)
+    for i, (w, x, k, fl) in enumerate((('general1', 230, .96, False), ('general2', 560, .90, False), ('general3', 1070, .94, True))): p = (190, -400); d = -1 if fl else 1; c = (x + d * 195 * k, 1340 - 474 * k); one(s, w, (x, 1340), k, fl, ((-104, -250), (0, -190)), ((150, -300), p), ('open', ('fist', lambda c=c: cup(s, c, 1.1), 5)), (.1, -.3), pose='sit', head=dict(mouth=1.), seed=6142 + i)
     one(s, 'singer18', (1400, 1384), .96, False, ((-104, -610), (-20, -560)), ((130, -690), (90, -840)), ('open', 'open'), (.1, .0), look_back=False, tilt=-4, seed=6146); pl.carpet(s, 40, 1220, 1310, 1412, .04); s.pale = .8; [pl.torch(s, x, 700, 130, 2.) for x in (420, 830, 1230)]; [pl.stick(s, (x, 720), (x, 1300), 7, .4) for x in (420, 830, 1230)]; s.pale = .7; pl.pavilion(s, 620, 1290, 600, 1000, flag=0, door=False) if 0 else None; s.pale = 1.; s.night(.50, 1130, None, 40, [(x, 560, 190) for x in (420, 830, 1230)]); GR(s, 1400); end(s, folder)
 def delhi_story_2(folder):
     """Peshwa Bajirao stops his horse and looks at the walls of Delhi as at an old memory."""
@@ -199,7 +199,7 @@ def bhopal_truth_3(folder):
     s.pale = .7; pl.water(s, 1130, 1230, 40, 1610, .2, 44); s.pale = 1.; s.night(.50, 1090, (1240, 260, 46), 40, [(800, 1230, 300)]); far_(s, [1100, 1090, 1104, 1086, 1100, 1090, 1104]); GR(s, 1400); end(s, folder)
 def bhopal_truth_4(folder):
     """Peshwa Bajirao's horse stands saddled by the river Narmada, and an old rider holds its bridle and looks at the water."""
-    s = Scene('bhopal_truth_4', 6271); one(s, 'oldrider', (950, 1384), 1.0, False, ((-150, -610), (-216, -560)), ((112, -620), (140, -500)), ('fist', 'open'), (.1, .1), tilt=10, seed=6272); s.horse((400, 1380), .92, False, legs='stand', tone=.04, seed=6, cloth=True); s.pale = .7; pl.water(s, 1130, 1290, 20, 1620, .18, 60); s.pale = .5; pl.forest(s, 1110, 40, 900, 70, seed=5); s.hill([(800, 1110), (980, 980), (1180, 930), (1400, 960), (1660, 900), (1660, 1110)], .12, 3., 26, 10, 5); s.pale = 1.
+    s = Scene('bhopal_truth_4', 6271); one(s, 'oldrider', (1070, 1384), 1.0, False, ((-150, -610), (-216, -560)), ((112, -620), (140, -500)), (('fist', lambda: pl.rope(s, [(752, 806), (786, 838), (827, 844), (846, 900), (836, 980)], 4.5), 5), 'open'), (.1, .1), tilt=10, seed=6272); s.horse((380, 1380), .92, False, legs='stand', tone=.04, seed=6, cloth=True); s.pale = .7; pl.water(s, 1130, 1290, 20, 1620, .18, 60); s.pale = .5; pl.forest(s, 1110, 40, 900, 70, seed=5); s.hill([(800, 1110), (980, 980), (1180, 930), (1400, 960), (1660, 900), (1660, 1110)], .12, 3., 26, 10, 5); s.pale = 1.
     within(s, s.y < 1100, lambda: s.glow(1180, 1000, 360, .5)); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder)
 
 

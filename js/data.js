@@ -680,7 +680,7 @@ export const UNITS = {
     brief: 'Royal Tigress of Mahur. She does not fight here.',
     desc: 'Savitribai of Mahur, the Royal Tigress. She leads her family’s soldiers and warned Kartalab Khan.',
   },
-  // the Road from Surat (js/missions/shivaji_road.js)
+  // the Road from Surat, Salher (js/missions/shivaji_road.js and shivaji_salher.js)
   prataprao: {
     name: 'Prataprao Gujar', art: 'marathahorse', hp: 520, atk: 17, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
@@ -698,6 +698,41 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'The emperor’s general. He has marched all night.',
     desc: 'General of the emperor. He has marched all night, and he stays with his guns.',
+  },
+  suryajikakde: {
+    name: 'Suryaji Kakde', art: 'mavala', hp: 460, atk: 19, armor: 2, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true, // he can fall, as he did, and the battle goes on
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6, gun: 2 },
+    brief: 'A friend of Shivaji Maharaj since their youth.',
+    desc: 'A friend of Shivaji Maharaj since they were young. He is always the first at the enemy’s guns.',
+  },
+  kondaji: {
+    name: 'Kondaji Farzand', art: 'guardsman', hp: 560, atk: 22, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'He asked for only sixty men.',
+    desc: 'Captain of Shivaji Maharaj. He asked for only sixty men and a few trumpets. If he falls, the night is lost.',
+  },
+  annajidatto: {
+    name: 'Annaji Datto', art: 'mavala', hp: 420, atk: 14, armor: 2, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'Minister of Shivaji Maharaj.',
+    desc: 'Minister of Shivaji Maharaj. He waits in the forest with the main force until the signal burns.',
+  },
+  trumpeter: {
+    name: 'Trumpeter', art: 'mavala', hp: 90, atk: 6, armor: 1, range: 0.6, cooldown: 1.2, speed: 2.9, los: 7, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'Frightens guards, if he stands alone.',
+    desc: 'Blows the trumpet in the dark. Three or four of them, far from one another, sound like an army.',
+  },
+  killedar: {
+    name: 'Commander of the Fort', art: 'guardsman', hp: 430, atk: 15, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.7, los: 7, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'He holds Panhala for Bijapur.',
+    desc: 'He holds Panhala for Bijapur, and comes out sword in hand when the trumpets sound.',
+  },
+  camelgun: {
+    name: 'Camel Gun', art: 'mughalbow', hp: 110, atk: 26, armor: 1, range: 7.5, cooldown: 5, speed: 2.2, los: 9, pop: 2,
+    cls: 'archer', cost: {}, time: 1, radius: 0.42, space: 0.75, projectile: 'ball', sound: 'matchlock', bonus: { cav: 1.4 },
+    desc: 'A small gun on the back of a camel: it is quickly where it is needed. The camel runs off unharmed.',
   },
   packload: { // nobody strikes at it, and nobody harms the oxen: it is led away, or brought back
     name: 'Load from Surat', art: 'supplycart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.5, los: 4, pop: 0,

@@ -5,7 +5,7 @@
     python3 tools/blender/soldiers.py <outdir> sheet:<unit>                 all eight directions into the game's sheet
     python3 tools/blender/soldiers.py <outdir> look:<unit,unit>             what is rendered so far, enlarged and at true size (look.png)
     python3 tools/blender/soldiers.py <outdir> check:<unit>                 builds him and puts him into every pose; draws nothing
-    units: longbowman, pattabaz, khandait, rocketman
+    units: longbowman, pattabaz, khandait, rocketman, trumpeter
 
 longbowman, of King Porus, 326 BCE. Known (Arrian, Indica 16): a bow as long as the man, set on the ground and pressed with the left foot, the string drawn far back; an arrow of about
 three cubits; a cotton tunic to the middle of the shin, a cloth round shoulders and head, beards dyed in several colours, shoes of white leather with thick soles, a broad sword. Ours: which colour the beard has.
@@ -15,6 +15,8 @@ khandait, a Rajput. Known: the broad straight khanda, the round hide shield, the
 rocketman, of Mysore, about 1780 to 1799. Known (Wikipedia, Mysorean rockets): a tube of hammered iron, 20 cm long, bound to a bamboo, some with a blade. Tiger stripes on
 the clothes of Tipu Sultan's soldiers and rocket men are described in works on his emblem (docs/weapons.md); their colours here, turban and sash are ours.
 Ours: that he sets the rocket on the ground to fire it, and the bundle on his back. The tube is shown a little too large, so that it is seen at the size of the game.
+trumpeter, a Mavala with the tutari. Known: the tutari (sringa) is a horn of brass bent like a C, blown in war and at feasts (https://en.wikipedia.org/wiki/Sringa); at Panhala in 1673 trumpets were blown on all
+sides (docs/campaigns.md). Ours: his clothes, after Grant Duff's words on the foot soldiers, and how large the horn is. He has no other weapon: his attack is the call.
 The player's colour is on sash and shawl or turban.
 """
 import sys, os
@@ -39,8 +41,9 @@ def babri(u, d):
 
 
 GEAR['rocketman'] = dict(skin='#7d4a2a', torso='tunic', coat=babri, skirt=babri, sleeve=TIGER, dhoti=edged('#efe4c8', (.012, '#2f4f8a')), nopleat=True, hem=.250, beard=None, tache='up', hat='pagri', plain=True, cloth='#b3241c', trim='#e8c46a', shins=None, barefoot=False, baldric=True, girdle=False)
-SIZES = {'longbowman': .74, 'pattabaz': .74, 'khandait': .75, 'rocketman': .74}
-KIN = dict(longbowman='archer', pattabaz='swordsman', khandait='swordsman', rocketman='spearman')      # what they are for people.py; the movements are below
+GEAR['trumpeter'] = dict(skin='#8f5630', torso='tunic', coat=edged('#b5672a', (.012, GLD)), skirt=edged('#b5672a', (.012, GLD)), sleeve=edged('#b5672a', (.012, GLD)), dhoti=edged('#f3ead2', (.012, MAD)), nopleat=True, hem=.175, beard=None, tache='droop', hat='pagri', plain=True, cloth=TEAM, trim=CRM, shins=None, barefoot=False)
+SIZES = {'trumpeter': .74, 'longbowman': .74, 'pattabaz': .74, 'khandait': .75, 'rocketman': .74}
+KIN = dict(trumpeter='swordsman', longbowman='archer', pattabaz='swordsman', khandait='swordsman', rocketman='spearman')      # what they are for people.py; the movements are below
 for k, v in KIN.items():
     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = list(pe.SETS[v])
     for table in (pe.TIMES, pe.TWIN):
@@ -147,7 +150,45 @@ mf.own('rocketman', 'rocket', dict(idle=(4, ro_idle), walk=(NW, walked(f=lambda 
                                    die=(ND, mf.fall(T, (.26, -.36, .95), 60))), attack=1.2, attack2=1.2)
 
 
+# ------------------------------------------------------------------ trumpeter: the horn hangs from his hand, goes up to his lips and calls
+U = mf.stance(dict(foot=1, armR=1, armL=1, gL=(.12, .080, 0), gR=(-.12, -.085, 0), tL=8, tR=36, fR=4, dz=.030, sp=3, sy=-6, hy=4, head=-4, oR=(.20, -.16, .80), vR=(-.4, -1, -.7), oL=(.24, .10, .74), vL=(-.4, 1, -.7), ax=(.10, .0, 1)))
+UP = dict(oR=(.21, -.06, 1.14), oL=(.36, .06, 1.12), vR=(-.1, -1, -.7), vL=(-.1, 1, -.7))      # blow() then puts the horn to his lips and both hands on it
+tr_call = mf.keyed((0, U(sp=8, oR=(.20, -.12, .94), oL=(.28, .10, .92))), (1, U(**UP, sp=4, head=-6)), (2, U(**UP, sp=-5, head=-12, x=-.02)), (3, U(**UP, sp=-9, head=-15, x=-.03, dz=.036)), (4, U(**UP, sp=-10, head=-16, x=-.03, dz=.036, sy=-2)), (5, U(**UP, sp=-7, head=-13, x=-.02)), (6, U(**UP, sp=0, head=-8)), (7, U(sp=6, oR=(.20, -.13, .92), oL=(.27, .10, .88))))
+tr_guard = mf.loop((0, U()), (.25, U(dz=.036, hy=16, sy=-9)), (.5, U(dz=.040, hy=4)), (.75, U(dz=.036, hy=-10, sy=-2)))
+TR = mf.stance({**STAND, 'armR': 1, 'oR': (.25, -.200, .72), 'vR': (-.6, -.8, -.6), 'ax': (.10, .0, 1), 'aL': (8, 12, -20), 'eL': 34})
+tr_idle = mf.loop((0, TR()), (.25, TR(sp=0, dz=-.004, hy=-18, aL=(12, 14, -26), eL=50)), (.5, TR(sp=1, hy=-32, y=-.008, aL=(26, 18, -40), eL=80)), (.75, TR(sp=5, hy=22, sr=6, y=-.028)))
+tr_hurt = mf.keyed((0, U(sp=-8, sy=-20, sr=-4, hy=22, head=12, x=-.07, dz=.10, oR=(.12, -.24, .92), oL=(.22, .10, 1.02), vL=(-.3, 1, -.4), fL=-10)), (1, U(sp=2, sy=-12, hy=12, head=4, x=-.03, dz=.06)))
+mf.own('trumpeter', 'tutari', dict(idle=(4, tr_idle), walk=(NW, walked(f=lambda s: dict(armR=1, oR=(.25 + .04 * s, -.200, .76), vR=(-.6, -.8, -.6), ax=(.16, .0, 1)))), attack=(8, tr_call), attack2=(8, tr_call), guard=(4, tr_guard), hurt=(2, tr_hurt), die=(ND, mf.fall(U, (.20, -.30, .90), 60))), attack=1.5, attack2=1.5)
+pe.TWIN['trumpeter'].update({24 + k: 16 + k for k in range(8)})      # one call only: the other blow is the same picture
+
+
 # ------------------------------------------------------------------ the weapons
+def tutari(par, held=True):
+    """The horn: a tube of brass that widens along a great C, rings where its pieces join, a wide bell. The hand holds it at the origin; +X is up along the horn."""
+    g = joint(par, (0, 0, -.018)); br, ring = mat('#dca73c', .28, .6), mat('#8a4a1c', .4, .5); q = spline([tuple(p) for p in HORN], 6); n = len(q) - 1; rad = [.0085 + .021 * (k / n) ** 1.7 for k in range(n + 1)]; tube([tuple(p) for p in q], rad, br, g, seg=12)
+    e = Vector(q[-1]); w = (e - Vector(q[-3])).normalized(); b = joint(g, e); b.rotation_euler = w.to_track_quat('Z', 'Y').to_euler(); loft([(-.02, .029, .029), (.030, .040, .040), (.062, .062, .062), (.080, .088, .088), (.084, .090, .090), (.078, .080, .080), (.045, .044, .044), (.02, .030, .030)], br, b, sub=2, seg=22); ball(.034, mat('#2a1608', .9), b, (0, 0, .030), (1, 1, .4), seg=12)
+    for k in (.16, .36, .56, .76): i = round(k * n); j = joint(g, q[i]); j.rotation_euler = (Vector(q[i + 1]) - Vector(q[i - 1])).to_track_quat('Z', 'Y').to_euler(); ball(rad[i] * 1.75, ring, j, (0, 0, 0), (1, 1, .75), seg=12)
+    j = joint(g, q[0]); j.rotation_euler = (Vector(q[1]) - Vector(q[0])).to_track_quat('Z', 'Y').to_euler(); loft([(-.012, .017, .017), (.0, .019, .019), (.012, .011, .011)], ring, j, sub=2, seg=12)
+    i = round(.36 * n); a, c = Vector(q[i]), Vector(q[round(.76 * n)]); tube([tuple(a), tuple((a + c) / 2 + Vector((0, 0, .045))), tuple(c)], .0055, mat('#a5281a', .8), g, seg=5); m = (a + c) / 2 + Vector((0, 0, .045)); loft([(0, .006, .006), (-.02, .016, .016), (-.075, .022, .022), (-.080, .004, .004)], mat(TEAM, .8), g, loc=tuple(m), rot=(0, 90, 0), sub=2, seg=10)
+    bpy.context.view_layer.update(); inv = g.matrix_world.inverted()      # every part hangs directly on the horn: people.py shows and hides only those
+    for o in [o for o in g.children_recursive if o.type == 'MESH' and o.parent != g]: M = inv @ o.matrix_world; o.parent = g; o.matrix_parent_inverse = Matrix(); o.matrix_basis = M
+    return g
+
+
+# (up along the horn, side, back): from the mouthpiece forward and up in a great bow, the bell high and ahead. x of the hand's frame is up, -z ahead
+HORN = [(-.120, 0, .325), (-.145, 0, .225), (-.110, 0, .105), (0, 0, 0), (.160, 0, -.045), (.320, 0, -.020), (.440, 0, .065), (.510, 0, .175)]      # the right hand carries it at the origin
+
+
+def blow(J, p, d, anim, i, item):
+    """While he calls, the mouthpiece lies at his lips and both hands hold the tube."""
+    if not anim.startswith('attack') or p['loose'] > .5 or not 1 <= i <= 6: return
+    face = Matrix.Rotation(R(-45 * d), 3, 'Z'); bpy.context.view_layer.update(); H = J['head'].matrix_world; lips = H @ Vector((.094, 0, -.050)); up = R({1: -6, 2: 4, 3: 10, 4: 12, 5: 8, 6: 0}[i]); g = J['items']['tutari']; s = pe.SCALE
+    x, z = Vector((-math.sin(up), 0, math.cos(up))), Vector((-math.cos(up), 0, -math.sin(up))); M = face @ Matrix((x, z.cross(x), z)).transposed(); at_ = lambda q: lips + M @ ((Vector(q) - Vector(HORN[0])) * s)
+    for _ in range(3): pe.reach(J, 'R', at_(HORN[2]), face @ Vector((-.1, -1, -.8))); pe.reach(J, 'L', at_(HORN[3]), face @ Vector((-.1, 1, -.8)))
+    bpy.context.view_layer.update(); W = Matrix.Translation(at_((0, 0, 0))) @ M.to_4x4() @ Matrix.Scale(s, 4); g.matrix_basis = (g.parent.matrix_world @ g.matrix_parent_inverse).inverted() @ W
+
+
+# ------------------------------------------------------------------ the weapons of the others
 def longbow(par, held=True, strings=None):
     """A bow of bamboo as long as the man, bound with sinew, horn at the tips; the string at rest, half and fully drawn, with its long arrow."""
     g = joint(par, (0, 0, -.018)); n = 28; zs = lambda x: .165 * abs(x) ** 1.8 - .004; q = [Vector((k / n * LB, 0, zs(k / n))) for k in range(-n, n + 1)]; v, f, c = [], [], []
@@ -200,7 +241,7 @@ def rocket(par, blade=True, half=.62):
     return g
 
 
-gu.ARMS.update(longbowman={'bow': longbow}, pattabaz={'pata': joint}, khandait={'sword': ma.khanda()}, rocketman={'rocket': rocket})
+gu.ARMS.update(trumpeter={'tutari': tutari}, longbowman={'bow': longbow}, pattabaz={'pata': joint}, khandait={'sword': ma.khanda()}, rocketman={'rocket': rocket})
 
 
 # ------------------------------------------------------------------ what each has of his own
@@ -224,6 +265,10 @@ def dress(J, role, sp, pel, hd):
         dye = mat('#b8431f', .7); loft([(-.098, .012, .013, .052), (-.080, .030, .032, .044), (-.064, .040, .039, .035), (-.044, .040, .049, .022), (-.024, .018, .052, .006)], dye, hd, sub=4)      # the dyed beard
         g = joint(pel, (.040, .118, .015)); g.rotation_euler = (0, R(-52), R(8)); box(.40, .016, .058, (-.20, 0, 0), mat('#6b3a1e', .7), g); box(.030, .022, .066, (-.395, 0, 0), gold, g); box(.026, .024, .090, (.010, 0, 0), gold, g); rod((.02, 0, 0), (.105, 0, 0), .0125, mat('#efe6cf', .6), g, seg=8); ball(.020, gold, g, (.112, 0, 0), seg=10)      # the broad sword in its sheath
         J['after'] = lambda J, p, *a: ma.skirt(J, p, *a, look=lambda u, q: C(COTTON), cut=1.0, hem='#3a5a8c', band='#3a5a8c')
+    if role == 'trumpeter':
+        g = J['items']['tutari']; rest_ = g.matrix_basis.copy()
+        def after(J, p, *a): g.matrix_basis = rest_; blow(J, p, *a)
+        J['after'] = after
     if role == 'pattabaz':
         J['patas'] = [pata(J['hand' + q]) for q in 'RL']; J['after'] = blades
         for y in (-.030, .012): tube([on(a, z, .020) for a, z in ((-60, .04 + y), (-20, .10 + y), (20, .16 + y), (60, .22 + y))], .006, gold, sp, seg=5)
