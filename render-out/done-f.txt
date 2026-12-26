@@ -603,3 +603,4 @@ AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.p
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_story_2
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_story_2
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_story_2
+OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_truth_3
