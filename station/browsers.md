@@ -1,6 +1,6 @@
-# VERDICT SO FAR: part a) can be played from beginning to end in Chrome, Edge and Firefox at both sizes. But at 1920x1080 Firefox tears the frames of all buttons and panels, and in all three the button "Next battle" is too small for its word.
+# VERDICT SO FAR: the game can be played in Chrome, Edge and Firefox, the campaign and ten minutes of building. But at 1920x1080 Firefox tears the frames of all buttons and panels, and in all three the button "Next battle" is too small for its word.
 
-Second piece, 27 December 2026. Parts b) and c) are still being tested. Nothing was mended.
+Third piece, 27 December 2026. Part c), pictures a second, is still to come. Nothing was mended.
 
 ## 1. BAD, online now: Firefox tears the stone frames (`browsers.jpg`, left Chrome, right Firefox)
 
@@ -26,7 +26,7 @@ Second piece, 27 December 2026. Parts b) and c) are still being tested. Nothing 
 
 ## 4. MIDDLING: a load is not delivered when somebody stands where one clicks in the court
 
-A villager with 10 wood is chosen and sent with the right button into the court of the Royal Hall. Both halls, six places of the court, Chrome 1920x1080:
+A villager with 10 wood is chosen and sent with the right button into the court of the Royal Hall. Both halls, six places of the court, 1920x1080. Chrome, Edge and Firefox each gave exactly this:
 
 | in the court, under the pointer | delivered |
 |---|---|
@@ -57,3 +57,32 @@ Plain branch at `ad2d8c0`, 27 December 2026, about 06:20 to 06:36. Installed bro
 - The defeat was played out: the king was sent to the gate again and again until he was carried away.
 - **"Next battle" is offered only after a victory, and that victory was set by a script, not fought.**
 - The times are only a rough guide: other programs were running, with the processor at up to 100%.
+
+## Part b): building on the large land
+
+Open match, Easy, first age, the widest land, normal speed, 1920x1080, mouse and keys only. Each match had another land, and Firefox ran slower, so the numbers do not compare the browsers.
+
+| | Chrome | Edge | Firefox |
+|---|---|---|---|
+| played | 10 minutes | 10 minutes, and 4 more in a new match | 10 minutes |
+| second Royal Hall built | yes | yes | yes |
+| Vidyapitha built, Village Physician, Water Clock and Signal Drums finished | yes | yes (in the 4 minutes) | yes |
+| at the end of the 10 minutes | 30 people, 12 houses, market | 27 people, 12 houses, market | 28 people, 12 houses, market |
+| saved at the end | yes | yes | yes |
+| errors, missing files | none | none | none |
+
+- **Run again:** in the first Edge match the Vidyapitha stood behind palms and my script clicked the palms; in the first Firefox match the script sent people into the hall by mistake. Both were faults of the script.
+- A click on the right end of the court of an empty-handed villager (seen under the roof of the right wing) sends them into the hall, not into the court. By the code that is meant so.
+- Chrome and Edge give a hint, no fault: `court.js` reads pictures back often and could ask for `willReadFrequently`.
+
+## Memory after 10 minutes
+
+All processes of the browser together, own memory (private), in GB:
+
+| | after 1.5 minutes | after about 10 minutes |
+|---|---|---|
+| Chrome | 2.4 | 2.5 |
+| Edge | 2.2 | 2.6 |
+| Firefox | 3.2 | 3.4 |
+
+It hardly grows. The memory of the scripts alone: Chrome 188 MB after 2 minutes and 198 after 10, Edge 195 and 210; Firefox gives no such number. Firefox ran in a window, the other two without one, so its number holds a little more than the game.
