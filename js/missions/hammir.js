@@ -44,7 +44,7 @@ const CREW = [{ spearman: 7, swordsman: 5, archer: 4 }, { spearman: 8, swordsman
 const SAID = ['One machine burns. The whole valley can see it.', 'The second one burns too. In the camp below, the old Sultan asks how many men he has lost.', 'The last machine burns!'];
 
 export const ranthambore = {
-  names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
+  names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
   land: rock.with({ woods: 'hills', wells: 0, starts: [[42, 50], [74, 80]], sights: [['pavilion', 36.5, 53.5], ['well', 55.5, 56.5], ['cart', 50.5, 56.6], ['haystack', 61.8, 55.4], ['haystack', 80.6, 74.5], ['kund_sand', 51.5, 54.5], ['kund_sand', 64.5, 55.5], ['kund_sand', 42.5, 56.5], ['cart', 80.4, 78.8]] }),
   story: 'You are <b>Hammir Dev Chauhan</b>, king of Ranthambore. Your fort stands on a rock, and tigers live in the hills around it. Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain. Now he wants the rock too, and he has ordered machines that throw great stones. The path is steep, and the machines are heavy. From the wall you can only wait for them. Outside the gate you can burn them. He is an old man, and he counts his dead.',
   hint: 'Ride out and burn the three stone throwers while they are still on the steep path.',
@@ -402,7 +402,7 @@ export const FORT4 = { rim: RIM4, within: within4, gate: GATE4, door: [54, 42], 
 ] };
 
 export const lastgate = {
-  names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
+  names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
   storm: (g) => { const T = g.task || {}; return T.rainAt ? Math.max(0, Math.min(1, (g.time - T.rainAt + 40) / 45)) : 0; },
   land: ran.with({ woods: 'hills', wells: 0, starts: [[58.4, 49.4], [47.2, 80.8]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 47.6], ['cart', 14.2, 54.6], ['haystack', 7.5, 47.5], ['haystack', 52.5, 78.5], ...TANKS4] }),
   story: 'You are <b>Hammir Dev Chauhan</b>. The Sultan himself has come. His tents stand on the hill of Ran, and only a gorge lies between him and your wall. His men are filling it with bags of sand, one upon another. You have burnt the ramp, and they have begun again. Inside, little grain is left. Two of your generals talk too kindly of the Sultan’s camp. You have offered to bring your guests to a safe place. Muhammad Shah has refused. He eats what you eat. Hold until the great rains come.',

@@ -127,7 +127,8 @@ const VATAPI = [
   ['market', 25, 37], ['house', 29, 36], ['house', 32, 36], ['house', 26, 34], ['house', 22, 38], ['house', 22, 35], ['storehouse', 19, 37], // under the northern hill
   ['tower', 28, 27], ['tower', 48, 36], ['tower', 52, 30], // the fort on the hills
 ];
-const WALLS = [[22, 49, 28, 49], [37, 49, 43, 49], [29, 22, 30, 22], [33, 22, 34, 22], [26, 28, 26, 31], [27, 31, 31, 31], [49, 39, 50, 39], [53, 39, 54, 39], [46, 36, 47, 37], [47, 29, 53, 29]]; // the town wall towards the plain; on each hill a run of wall along the edge, and one with a gap across the way up from behind
+const WALLS = [[22, 49, 28, 49], [37, 49, 43, 49], [29, 22, 30, 22], [33, 22, 34, 22], [26, 28, 26, 31], [27, 31, 31, 31], [49, 39, 50, 39], [53, 39, 54, 39], [46, 29, 53, 29]]; // the town wall towards the plain; on each hill a run of wall along the edge, and one with a gap across the way up from behind
+const ROCKS = [[24, 22, 28, 22], [35, 22, 39, 22], [23, 31, 28, 31], [44, 29, 58, 29], [43, 39, 58, 39]]; // from there the walls run on over the bare rock, where nobody can walk
 const DUSK = 350, NIGHT = 150, GRACE = 16, STREETS = 26, FIRESEES = 10;
 // By day. to: 0 the northern hill, 1 the southern hill, 2 the town
 const BLOWS = [
@@ -142,7 +143,7 @@ const swift = { ...UNITS.paranjothi, speed: 4.4 }; // warned in time, he is brou
 const night = (g) => g.time > DUSK;
 
 export const vatapi = {
-  names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', nobuild: true, notrain: true,
+  names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
   land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['well', 29.5, 40.5], ['cart', 36.5, 41.5], ['cow2', 19.5, 41.5], ['haystack', 18.5, 43.5], ['haystack', 17.5, 40.5], ['peafan', 41.5, 34.5]] }),
   story: 'You are <b>Pulakeshin II</b>, and you have been king for more than thirty years. You once drove the Pallavas back to the walls of Kanchi. Then you marched there again, and three times they threw you back. Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a narrow valley between two rocky hills, and behind it is the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.',
   hint: 'Archers shoot further from the hills. Hold both. After dark, go down from the southern hill to his camp.',
@@ -152,6 +153,8 @@ export const vatapi = {
     clear(g, (e) => HILLS.some((h) => far(e, h.top) < 4 || far(e, h.back) < 2.5) || (far(e, TOWN) < 12 && e.x > O + 18) || far(e, CAMP) < 6 || FIRES.some((f) => far(e, f) < 3));
     for (const [k, x, y] of VATAPI) calm(raise(g, k, 0, O + x, O + y));
     for (const [x, y, x1, y1] of WALLS) for (let j = y; j <= y1; j++) for (let i = x; i <= x1; i++) if (g.canPlace(0, 'wall', O + i, O + j, true)) calm(g.addBuilding('wall', 0, O + i, O + j, true));
+    const rocks = ROCKS.flatMap(([x, y, x1]) => Array.from({ length: x1 - x + 1 }, (_, i) => [O + x + i, O + y])).filter(([x, y]) => { const e = g.byId.get(g.map.occ[g.map.idx(x, y)]); return g.map.block[g.map.idx(x, y)] && (!e || e.kind === 'node'); });
+    clear(g, (e) => rocks.some(([x, y]) => Math.abs(e.x - x - 0.5) < 1.2 && Math.abs(e.y - y - 0.5) < 1.2)); for (const [x, y] of rocks) calm(g.addBuilding('wall', 0, x, y, true));
     for (const [dx, dy] of [[-3, 1], [2, -3], [3, 2], [-1, 5], [-5, -3]]) { const b = calm(raise(g, 'camp', 1, Math.floor(CAMP.x + dx), Math.floor(CAMP.y + dy))); if (b) b.seen = true; }
     for (const h of HILLS) { put(g, 'spearman', 0, h.top.x, h.top.y - 2, 7, 4); put(g, 'archer', 0, h.top.x, h.top.y + 1, 7, 4); }
     const P = put(g, 'pulakeshin', 0, TOWN.x, TOWN.y)[0]; P.umbrella = true;

@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "ranthambore_akbar_story",
+   "parts": [
+    {
+     "picture": "ranthambore_akbar_story_1",
+     "text": "You are <b>Padshah Akbar</b>, twenty-six years old, and emperor since you were thirteen. A year ago you took Chittor, and thousands of country people were killed there by your order. On this rock everybody knows it."
+    },
+    {
+     "picture": "ranthambore_akbar_story_2",
+     "text": "Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds. Nobody climbs these walls."
+    },
+    {
+     "picture": "ranthambore_akbar_story_3",
+     "text": "But across the deep valley lies the hill of Ran, and from there guns can look into the fort. There is no road up that hill. Make one. And if Rao Surjan wants to talk, remember how many died at Chittor, and make peace this time."
+    }
+   ]
+  }
+ ]
+}
