@@ -467,3 +467,4 @@ mkdir -p render-out/shivajiraja && python3 tools/blender/maratha.py render-out/s
 mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-out/muhammadkhan muhammadkhan:3
 mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:7
 mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:1
+mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:7
