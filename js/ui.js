@@ -2,7 +2,7 @@
 import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers } from './improve.js';
 import { barred, taken } from './kingdoms.js';
 import { NAMES as TREE_NAMES } from './grove.js';
@@ -11,12 +11,22 @@ import { find } from './campaigns.js';
 import { LINES } from './regions.js';
 
 const $ = (id) => document.getElementById(id);
-const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
+const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Chola Spearman': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', Watchtower: 'Tower', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
+const BRIEF = { 'Chola Spearman': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
 const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name);
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
+const clock = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+// Why no more people come, in one plain sentence: houses are missing, or the age holds no more.
+export function roomText(g) {
+  const p = g.players[0], most = g.popMostOf(0), age = AGES[p.age].name;
+  if (p.popCap < most) return `No room for more people. Build houses.`;
+  if (g.mission) return `You have ${p.popCap} people, as many as there can be.`;
+  if (p.age < g.lastAge) return `The ${age} can hold ${most} people. The next age holds more.`;
+  if (most < POP_CAP) return `The ${age} can hold ${most} people. The Great Capital at the Royal Hall holds ${POP_CAP}.`;
+  return `Your kingdom holds ${most} people, as many as there can be.`;
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // The stone of an age, fetched before it is needed.
@@ -92,7 +102,7 @@ export class UI {
   }
   // What is lacking, in numbers.
   lack(cost, what) {
-    const have = this.app.game.players[0].res, short = Object.entries(cost || {}).filter(([k, v]) => have[k] < v).map(([k, v]) => `${Math.ceil(v - have[k])} ${k}`);
+    const have = this.app.game.players[0].res, short = Object.entries(cost || {}).filter(([k, v]) => have[k] < v).map(([k, v]) => `${Math.ceil(v - have[k])} ${resWord(k)}`);
     return short.length ? `${what} needs ${short.join(' and ')} more` : '';
   }
 
@@ -188,6 +198,8 @@ export class UI {
     if (app.renderer.canvas.dataset.cur !== cur) app.renderer.canvas.dataset.cur = cur;
     this.el.pop.textContent = p.pop + '/' + p.popCap;
     this.el.pop.parentElement.classList.toggle('warn', p.pop >= p.popCap);
+    const most = g.popMostOf(0), room = `${p.pop} people, room for ${p.popCap}. ` + (p.popCap < most ? `Houses make room${g.mission ? '' : `, up to ${most} in the ${AGES[p.age].name}`}.` : roomText(g));
+    if (this.el.pop.parentElement.title !== room) this.el.pop.parentElement.title = room;
     const m = Math.floor(g.time / 60), s = Math.floor(g.time % 60);
     this.el.clock.firstChild.textContent = m + ':' + String(s).padStart(2, '0');
     let idle = 0, army = 0;
@@ -247,9 +259,9 @@ export class UI {
     if (!first.queue.length || sel.length > 1) return;
     btns.push('<div class="queue">' + first.queue.map((q, n) => {
       const what = queued(q.type), name = esc(what.name), kind = q.type;
-      vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100;
+      vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100; if (n === 0) vals.qt = clock(what.time - q.t);
       const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${stamped(`assets/ui/i_${kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
-      return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="Cancel ${name}" title="Cancel ${name}">${img}<i data-v="q${n}"></i></button>`;
+      return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="${name}, ${Math.round(what.time)} seconds. Click to cancel." title="${name}, ${Math.round(what.time)} seconds. Click to cancel.">${img}<i data-v="q${n}"></i>${n === 0 ? '<b class="left" data-v="qt"></b>' : ''}</button>`;
     }).join('') + '</div>');
   }
   setHtml(el, html, values) {
@@ -327,7 +339,7 @@ export class UI {
         this.improvements(g, first, btns);
         hint = 'Point at the map to set where new units gather.';
         this.queue(first, sel, btns, vals);
-        if (first.popBlocked && first.queue.length && sel.length === 1) hint = g.players[0].popCap >= g.popMost ? `You have ${g.players[0].popCap} people, as many as there can be` : 'Build houses: no room for more people';
+        if (first.popBlocked && first.queue.length && sel.length === 1) hint = roomText(g);
         btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
       }
       if (first.built && !first.def.trains && !first.def.sacred) { this.improvements(g, first, btns); this.queue(first, sel, btns, vals); }
@@ -350,7 +362,7 @@ export class UI {
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
     }
     if (!first && !v.placing) { // nothing selected: the people at a glance, each a way to call them
-      const count = {}, jobs = { food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Iron', 'digging iron'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
+      const count = {}, jobs = { food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Gold', 'digging gold'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
       for (const e of g.ents) { const f = this.folk(e); if (f) count[f] = (count[f] || 0) + 1; }
       for (const t of [...(innerHeight < 521 || innerWidth < 561 ? [] : Object.keys(jobs)), ...Object.keys(UNITS)]) { // on a phone only the soldiers; those without work have a button of their own
         if (!count[t]) continue;
@@ -399,14 +411,15 @@ export class UI {
         if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
-        } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
+        } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }
+        else if (e.owner === 0 && e.hp < e.maxHp && g.workers(e)) { const n = g.workers(e); html += stat('extra', `Mended in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}`); }
         else if ((d.sacred || d.door) && d.brief) ; // its description says it
         else if (d.sacred) html += stat('extra', 'Keep enemies away. It cannot be harmed.');
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your people' : 'Break it to get in');
         else if (foe) ; // his stores are his own business: room for the description
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left`);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
-        else if (d.pop && e.type !== 'town') html += stat('extra', `Room for ${g.houses(e)} people`);
+        else if (d.pop && (e.type !== 'town' || !g.mission)) html += stat('extra', `Room for ${g.houses(e)} people`);
       }
       const shut = d.door && e.owner > 0 ? 'Break it to get in.' : ''; // an enemy's gate opens for nobody of ours
       if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || d.brief || d.desc)}</p>`;
