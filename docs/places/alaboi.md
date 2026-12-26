@@ -73,7 +73,7 @@ Everything in this list is **ours**, chosen for the play, unless it says otherwi
 - **The first Mughal force** comes in four bodies, a minute apart, the first led by the rider called Madanavati, the last by Mir Nawab. Four bodies are ours (an echo of the four Ahom lines). Madanavati is hit and carried off, never shown dying; Mir Nawab gives up his sword when the last body is beaten near your men (captured: Bhuyan).
 - **The great charge**: 48 to 70 Rajput horsemen of Amber leave the camp soon after the last body. Raja Ram Singh stays at his tent and is never a target of the plan. In Bhuyan's book he watched the battle from the seat on his elephant; the tent is ours, because no elephant is on this field.
 - **The gate stays shut** until the first force is broken or the great charge has begun: the king's order. Ours.
-- **Sixty of every hundred**: 38 of the 63 on the field. The number is the game's; the chronicles' ten thousand dead are told after the battle.
+- **Most of the men**: fifty-five of every hundred on Standard (35 of the 63 on the field), fifty on Easy, seventy on Hard. The number is the game's; the chronicles' ten thousand dead are told after the battle.
 - Dadara: five houses, empty, nobody's target. The Mughal camp: eight tents; no guns, no elephant on the field. No boats.
 - Weather: monsoon sky. The rice fields do not slow anybody; that would be right for August and is not built.
 

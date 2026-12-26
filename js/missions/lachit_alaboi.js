@@ -18,7 +18,7 @@ const HANDS = 16, RING = 4, DIGS = 5.6, CALM = 10; // DIGS: a man so near a ring
 const HOLDS = { easy: 7, standard: 6, hard: 4 }, STUCK = { easy: 16, standard: 14, hard: 10 }, HURT = 0.5, CATCH = 1.5; // horses one piece stops; seconds a horse is stuck; what the bamboo costs it; how near the middle of a piece
 const BODIES = [{ lead: 'madanavati', mughalhorse: 10 }, { mughalhorse: 9, mughalbow: 3 }, { mughalhorse: 9, mughalbow: 3 }, { lead: 'mirnawab', mughalhorse: 10 }], GAP = 72, GALLOPS = { easy: 1.4, standard: 1.5, hard: 1.5 }, FORCE = { easy: 0.7, standard: 0.75, hard: 1.15 }; // their first line comes in three bodies, so many seconds apart
 const HORSE = { easy: 48, standard: 56, hard: 70 }, LULL = { easy: 12, standard: 8, hard: 1 }, LATEST = { easy: 28, standard: 16, hard: 10 }; // ...and so long after the last body of the first line at the latest // Rajput horsemen; seconds between the breaking of the first line and the great charge; the charge comes so long after the first line at the latest
-const SAFE = 7, HOME = 4.5, SHARE = 0.6, BROKEN = 0.12, DRIVEN = 0.35; // arrow-shot of the bank; how near the gate a man is through; who must come home; when the first line gives up; when the horsemen do
+const SAFE = 7, HOME = 4.5, SHARE = { easy: 0.5, standard: 0.55, hard: 0.7 }, BROKEN = 0.12, DRIVEN = 0.35; // arrow-shot of the bank; how near the gate a man is through; who must come home; when the first line gives up; when the horsemen do
 const WON = 'Lachit Borphukan had lost less than the king had risked. The army still stood, and so did the bank.', LOST = 'Too few came home from the plain. Dig early next time, beat the first attack behind the trenches, and go through the gate before the second attack arrives.';
 const fast = {}, gallop = (type, lvl) => (fast[type + lvl] ||= { ...UNITS[type], atk: Math.round(UNITS[type].atk * GALLOPS[lvl]), desc: UNITS[type].desc + ' At full gallop he strikes much harder. A trench takes the gallop from him.' }); // a horseman whom no trench has stopped
 const still = (u) => { u.scanT = 3; u.path = null; u.order = { t: 'wait', left: 1.6 }; };
@@ -47,7 +47,7 @@ export const alaboi = {
     // the four lines of the Ahoms, and Lachit Borphukan behind them
     { const p = at(148.5, 15); put(g, 'lachit', 0, p.x, p.y); } // behind his four lines, where the eye begins
     ranks(g, 'spearman', 0, at(134, 15), 28, 14); ranks(g, 'swordsman', 0, at(138.5, 15), 12, 12); ranks(g, 'archer', 0, at(141.5, 15), 14, 14); ranks(g, 'matchlockman', 0, at(144.5, 15), 8, 8);
-    T.all = soldiers(g, 0).length; T.need = Math.ceil(T.all * SHARE);
+    T.all = soldiers(g, 0).length; T.need = Math.ceil(T.all * SHARE[lvl]);
     // the camp near Alaboi hill: the first line in front, the Rajput horsemen of Amber behind it
     BODIES.forEach((b, k) => { const p = at(100 - k * 4, 20), n = (type) => Math.max(1, Math.round(b[type] * FORCE[lvl]));
       for (const u of [...(b.lead ? put(g, b.lead, 1, p.x - 1, p.y - 1) : []), ...ranks(g, 'mughalhorse', 1, p, n('mughalhorse'), 14, 1.9), ...(b.mughalbow ? ranks(g, 'mughalbow', 1, at(100 - k * 4, 40), n('mughalbow'), 6, 1.9) : [])]) { u.line = 1; u.body = k + 1; u.post = { x: u.x, y: u.y }; } });
@@ -149,7 +149,7 @@ export const alaboi = {
   tasks(g) {
     const T = g.task, L = mine(g, 0, 'lachit')[0], men = T.home + (T.in ? 1 : 0), pieces = T.sites.reduce((n, t) => n + Math.floor(t.work / WORK + 1e-6), 0), digs = T.sites.map((t, k) => [t, k]).filter(([t]) => t.hands && t.work < 3 * WORK);
     const dug = T.sites.filter((t) => t.work >= 3 * WORK).length, riders = mine(g, 1).filter((u) => u.line === 1 && !u.fled && !u.def.hero).length;
-    const out = [{ text: `Bring at least sixty of every hundred men home: ${men} of ${T.need} (the army has ${T.all})`, bar: men / T.need }, { text: `Still on the plain: ${T.out ?? T.all}`, bad: men + (T.out ?? T.all) < T.need * 1.15 }];
+    const out = [{ text: `Bring most of the men home: ${men} of ${T.need} (the army has ${T.all})`, bar: men / T.need }, { text: `Still on the plain: ${T.out ?? T.all}`, bad: men + (T.out ?? T.all) < T.need * 1.15 }];
     out.push(T.charge ? { text: `Or drive the horsemen from the plain: ${T.horse} of ${T.n2}`, bad: true } : 'Or drive the horsemen from the plain');
     out.push(T.open ? { text: 'The gate in the bank is open', done: true } : { text: 'The gate in the bank is shut until the first attack is over', bad: true });
     if (!T.first) out.push({ text: `The first attack begins in ${clock(Math.max(0, DIG[g.difficulty] - g.time))}`, bar: g.time / DIG[g.difficulty] });
