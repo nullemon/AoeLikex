@@ -236,3 +236,11 @@ Proof: `climbrope.png` (in the running game, once by day and once at the light o
 - Known: the fort was scaled at night with ropes or rope ladders. Ours: the knots, the stake, the place, the shield on the back.
 
 What I do not like: the climber's sword is not seen while he climbs.
+
+## Emperor Rajaraja Chola (`rajaraja`, `tools/blender/footheroes.py`)
+
+A king on foot, as the missions have him: tall gilded crown, necklaces, arm rings, red and white silk to the ankle, a shawl, a broad straight sword and a round shield. Size .77. The game draws the umbrella over him. Proof: `rajaraja.png`.
+
+- Known: no portrait or statue of him from his own time is preserved (Wikipedia, "Rajaraja I"). Paintings of his time were found in 1931 in a passage of the great temple of Thanjavur; bronzes and paintings of the period show tall crowns, much jewellery, a bare chest and patterned silk below.
+- Ours: the face, the crown's exact shape, the colours, the shawl, the sword and shield. The crown is a plain stepped cone with bands and stones: nothing on it or on the dress is a sign of any faith.
+- He is never shown dead: `die` plays the pictures of `hurt`, on his feet behind his shield.
