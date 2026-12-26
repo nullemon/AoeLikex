@@ -29,3 +29,7 @@ So: in a battle that history lost, the game gives the player a goal that CAN be 
 
 ## The battle is a game; the truth comes afterwards (owner, 26 December 2026)
 "It is just a game… just because there were 80 guns in real, that does not mean in game we are gonna use 80 guns. We might also train 150 soldiers with guns in the game." Numbers, army sizes, what is trained or researched in a battle are free for good play. Do not bend a battle to match history's numbers, and do not worry that a goal is kinder than the day was. What must be true: the place, the people, the weapons of the time, and the "what really happened" text after each battle, which tells the real numbers and the real outcome.
+
+## Named people: in the battle and in the true story (owner, 26 December 2026)
+- **During a battle** (goals, messages, cards, defeat sheet) nobody with a name is killed: they are wounded, badly wounded, saved or carried away. If the main character is badly wounded, the battle is lost.
+- **In the true story afterwards** the truth is told: whoever died in history is told as having died, plainly and with respect. Where historians differ, say what most think and what others think. Never invent a second opinion.
