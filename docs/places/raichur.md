@@ -38,3 +38,14 @@ Nobody drowns. Those who run to the river, men and elephants, wade through the f
 
 ## Left out
 The town of Raichur outside the walls, the later outer walls and gates, the tanks, the railway and the canals of today. The smaller streams of the plain.
+
+## After the second reader (26 December 2026)
+From `docs/writing/REVIEW-krishnadevaraya.md`, which names the books and pages (Nuniz in Sewell, *A Forgotten Empire*, pp. 327–348).
+- **"Nuniz says that the Emperor crossed the river after the battle"** (above) is not in Nuniz: he only "advanced to the camp" (p. 340). The tents on the southern bank are therefore right.
+- **The emperor's camp** lay on the east side of the fort (p. 331); the game has it to the north-east.
+- **The dead:** "sixteen thousand and odd" is Nuniz's number for the emperor's side (p. 343). For Bijapur he gives no number. The true story no longer says "far more of Bijapur's".
+- **The guns:** 400 heavy cannon taken, besides small ones (p. 342). Bijapur fired all its guns at once and had no time to load again (Eaton and Wagoner, "Warfare on the Deccan Plateau, 1450–1600", *Journal of World History* 25, 2014, pp. 17–21, open to read at archive.org).
+- **Both sides had Portuguese:** twenty musketeers came with Cristovão de Figueiredo (p. 343); five hundred Portuguese renegades fought for Bijapur round Salabat Khan (p. 342). Hindus in the army of Bijapur were not found for this battle.
+- **Ismail Adil Shah** fled on an elephant round the hills in the south, not by the ford (p. 341).
+- **Another version:** Ferishta (Briggs III pp. 29–30) tells that Raichur already belonged to Vijayanagara and that the emperor's guns beat the Sultan. We follow Nuniz, whom Castanheda and the emperor's court musician support (*Further Sources of Vijayanagara History* I pp. 211–213).
+- **The field may have a name:** the court musician puts the Sultan's camp at Gobburu; there is a Gabbur 24 km north-west of the fort (16.302 N, 77.156 E). That this is the place is the reader's own conclusion.

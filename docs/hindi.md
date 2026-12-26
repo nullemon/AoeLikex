@@ -9,6 +9,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 - The player is addressed as आप, in short orders only, and never is the king or hero: the stories speak about them (वे थे). The player's kings and heroes take the respectful form (हैं, उन्हें).
 - Dates and numbers are written with 1, 2, 3, as is usual in Hindi today.
 - **Not checked:** I (Claude) wrote this list. No Hindi speaker has read it. Please let one read it before it goes in the game, first the long history texts and the short words on buttons. Whether each text fits its button was not tested.
+- **Mended on 26 December 2026 after the second reader (`docs/writing/REVIEW-texts.md`):** nobody is told as fallen (घायल हैं, उन्हें रणभूमि से ले जाया गया), and the legends carry their titles (सम्राट अशोक, राजा पोरस, महाराणा प्रताप, महाराणा साँगा, रानी दुर्गावती, पेशवा बाजीराव). Only the rows the reader named and their like were changed. The lists still follow an older English text: before any Hindi goes into the game, make it again from the English of that day.
 - **Grammar the code must handle:** Hindi words change with gender (लकड़ी सस्ती, लोहा सस्ता) and before पर, में, को (रास्ता, रास्ते पर). Where this matters, the note says so.
 
 
@@ -85,11 +86,11 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | King Alexander | राजा सिकंदर |  |
 | King of Macedon, on his black horse Bucephalas. | मकदूनिया का राजा, अपने काले घोड़े ब्यूसेफ़ेलस पर। |  |
 | King Porus | राजा पोरस | also पुरु in many schoolbooks |
-| The king. If he falls, the battle is lost. His wounds heal slowly when he is out of the fight. | राजा। अगर वे गिरे, तो युद्ध हाथ से गया। लड़ाई से दूर उनके घाव धीरे-धीरे भरते हैं। |  |
+| The king. If he is carried from the field, the battle is lost. His wounds heal slowly when he is out of the fight. | राजा। अगर उन्हें रणभूमि से ले जाना पड़ा, तो युद्ध हाथ से गया। लड़ाई से दूर उनके घाव धीरे-धीरे भरते हैं। |  |
 | Son of King Porus | राजा पोरस के पुत्र |  |
 | Leads the chariots that watch the upper ford. His name is not recorded. | ऊपर के घाट की रखवाली करने वाले रथों के नायक। उनका नाम कहीं लिखा नहीं मिलता। |  |
-| Ashoka | अशोक |  |
-| The Samrat, in the eighth year of his reign. If he falls, the war is lost. Wounds heal slowly away from the fight. | सम्राट, अपने शासन के आठवें वर्ष में। अगर वे गिरे, तो युद्ध हाथ से गया। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
+| Samrat Ashoka | सम्राट अशोक |  |
+| The Samrat, in the eighth year of his reign. If he is carried from the field, the war is lost. Wounds heal slowly away from the fight. | सम्राट, अपने शासन के आठवें वर्ष में। अगर उन्हें रणभूमि से ले जाना पड़ा, तो युद्ध हाथ से गया। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
 | King of Kalinga | कलिंग का राजा |  |
 | He defends his own city. No source has kept his name. | वह अपने ही नगर की रक्षा कर रहा है। उसका नाम किसी स्रोत में नहीं बचा। |  |
 | Ghurid Horse Archer | ग़ोरी घुड़सवार धनुर्धर |  |
@@ -99,11 +100,11 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Muhammad of Ghor | मुहम्मद ग़ोरी | his own name was मुइज़्ज़ुद्दीन |
 | Ruler of the Ghurids at Ghazni. When he is wounded, his army will break. | ग़ज़नी में ग़ोरियों का शासक। उसके घायल होते ही उसकी सेना टूट जाएगी। |  |
 | Prithviraj Chauhan | पृथ्वीराज चौहान |  |
-| King of the Chauhans, with his bow. If he falls, the battle is lost. When he rests, his wounds heal slowly. | चौहानों के राजा, हाथ में धनुष लिए। अगर वे गिरे, तो युद्ध हाथ से गया। आराम करने पर उनके घाव धीरे-धीरे भरते हैं। |  |
+| King of the Chauhans, with his bow. If he is carried from the field, the battle is lost. When he rests, his wounds heal slowly. | चौहानों के राजा, हाथ में धनुष लिए। अगर उन्हें रणभूमि से ले जाना पड़ा, तो युद्ध हाथ से गया। आराम करने पर उनके घाव धीरे-धीरे भरते हैं। |  |
 | Govind Rai of Delhi | दिल्ली के गोविंद राय |  |
 | Leads your van from the back of his elephant. | अपने हाथी की पीठ से आपके अगले दस्ते की अगुवाई करते हैं। |  |
 | Maharana Pratap | महाराणा प्रताप |  |
-| Maharana of Mewar, lance in hand. If he falls, all is lost. Wounds heal slowly away from the fight. | मेवाड़ के महाराणा, हाथ में भाला लिए। अगर वे गिरे, तो सब कुछ गया। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
+| Maharana of Mewar, lance in hand. If he is carried from the field, all is lost. Wounds heal slowly away from the fight. | मेवाड़ के महाराणा, हाथ में भाला लिए। अगर उन्हें रणभूमि से ले जाना पड़ा, तो सब कुछ गया। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
 | Hakim Khan Sur | हकीम ख़ाँ सूर |  |
 | An Afghan of the house of Sur. He leads your first line against the Mughals. | सूर घराने के अफ़ग़ान। मुग़लों के सामने आपकी पहली पंक्ति के नायक। |  |
 | Ramshah Tomar | रामशाह तोमर |  |
@@ -113,7 +114,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Rana Punja | राणा पूंजा |  |
 | Chief of Panarwa in the hills. The Bhil bowmen follow him. | पहाड़ों में पानरवा के सरदार। भील धनुर्धर उनके पीछे चलते हैं। |  |
 | Prince Amar Singh | कुँवर अमर सिंह |  |
-| Eldest son of Pratap. If he falls, the battle is lost. | प्रताप के सबसे बड़े पुत्र। अगर वे गिरे, तो युद्ध हाथ से गया। |  |
+| Eldest son of Maharana Pratap. If he is carried from the field, the battle is lost. | महाराणा प्रताप के सबसे बड़े पुत्र। अगर उन्हें रणभूमि से ले जाना पड़ा, तो युद्ध हाथ से गया। |  |
 | Bhamashah | भामाशाह |  |
 | Minister of Mewar, a Jain. He gave his fortune for a new army, and he fights in it. | मेवाड़ के मंत्री, जैन। नई सेना के लिए उन्होंने अपना धन दे दिया, और वे ख़ुद भी उसमें लड़ते हैं। |  |
 | Man Singh of Amber | आमेर के मान सिंह |  |
@@ -295,7 +296,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | . Across the river, | । नदी के पार, | the name कोसल follows |
 | is arming. | हथियार जुटा रहा है। | follows the name कोसल |
 | Easy | आसान |  |
-| Standard | सामान्य |  |
+| Medium | मध्यम | the middle level; its key in code is still `standard` |
 | Hard | कठिन |  |
 | Begin | शुरू करें |  |
 | Back | वापस |  |
@@ -454,7 +455,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 
 | English | Hindi | Note |
 |---|---|---|
-| Porus | पोरस | also पुरु |
+| King Porus | राजा पोरस | also पुरु |
 | Paurava | पौरव |  |
 | The Hydaspes | झेलम का युद्ध | Hydaspes is the Greek name of the Jhelum (Sanskrit वितस्ता) |
 | Punjab | पंजाब |  |
@@ -502,16 +503,16 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Your men are inside the walls. There are no more lines here, only streets and people. | आपके सैनिक दीवारों के अंदर हैं। यहाँ अब कोई पंक्ति नहीं, सिर्फ़ गलियाँ और लोग। |  |
 | The men of Kalinga are coming out against the camp! | कलिंग के सैनिक डेरे पर हमला करने निकल रहे हैं! |  |
 | The king of Kalinga is wounded, and his men lead his elephant away through the streets. | कलिंग का राजा घायल है, और उसके सैनिक उसके हाथी को गलियों से दूर ले जा रहे हैं। |  |
-| Ashoka is badly wounded. Pull him out of the fight! | अशोक बुरी तरह घायल हैं। उन्हें लड़ाई से बाहर निकालें! | kings of the player take the respectful form (हैं, उन्हें) |
+| Samrat Ashoka is badly wounded. Pull him out of the fight! | सम्राट अशोक बुरी तरह घायल हैं। उन्हें लड़ाई से बाहर निकालें! | kings of the player take the respectful form (हैं, उन्हें) |
 | Bring down the Royal Hall of Kalinga ({n}%) | कलिंग का राजभवन गिराएँ ({n}%) |  |
-| Keep Ashoka alive ({n}%) | अशोक को जीवित रखें ({n}%) |  |
+| Keep Samrat Ashoka alive ({n}%) | सम्राट अशोक को जीवित रखें ({n}%) |  |
 | The dead on both sides: {n} | दोनों ओर के मृतक: {n} |  |
-| <b>What happened about 261 BCE:</b> Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed. What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army. The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. | <b>लगभग 261 ईसा पूर्व में क्या हुआ:</b> अशोक ने कलिंग को जीत लिया। अपने 13वें शिलालेख में उन्होंने इसकी क़ीमत पत्थर पर खुदवाई: डेढ़ लाख लोग ले जाए गए, एक लाख मारे गए, और बहुत से बाद में मरे। ऐसी गोल संख्याओं पर विवाद है। इसके बाद जो लिखा है वह किसी राजा के लेख में कम ही मिलता है: “देवानांप्रिय”, जैसा वे ख़ुद को कहते हैं, “को कलिंग जीतने का गहरा पछतावा है।” इसके बाद साम्राज्य युद्ध से नहीं बढ़ा, हालाँकि उन्होंने बड़ी सेना रखी। माना जाता है कि रणभूमि धौली के पास दया नदी के किनारे थी, पर यह सिद्ध नहीं है। | the quotation is a new, simple translation of the English, not a published Hindi edition |
+| <b>What happened about 261 BCE:</b> Samrat Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed. What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army. The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. | <b>लगभग 261 ईसा पूर्व में क्या हुआ:</b> सम्राट अशोक ने कलिंग को जीत लिया। अपने 13वें शिलालेख में उन्होंने इसकी क़ीमत पत्थर पर खुदवाई: डेढ़ लाख लोग ले जाए गए, एक लाख मारे गए, और बहुत से बाद में मरे। ऐसी गोल संख्याओं पर विवाद है। इसके बाद जो लिखा है वह किसी राजा के लेख में कम ही मिलता है: “देवानांप्रिय”, जैसा वे ख़ुद को कहते हैं, “को कलिंग जीतने का गहरा पछतावा है।” इसके बाद साम्राज्य युद्ध से नहीं बढ़ा, हालाँकि उन्होंने बड़ी सेना रखी। माना जाता है कि रणभूमि धौली के पास दया नदी के किनारे थी, पर यह सिद्ध नहीं है। | the quotation is a new, simple translation of the English, not a published Hindi edition |
 | Kalinga has fallen | कलिंग हार गया |  |
 | The hall is burning and the streets are quiet. In your fight {n} lie dead. The man who won the real one had his regret carved into rock, where it can still be read. | राजभवन जल रहा है और गलियाँ शांत हैं। आपकी इस लड़ाई में {n} लोग मरे पड़े हैं। जिस राजा ने असली युद्ध जीता, उसने अपना पछतावा चट्टान पर खुदवाया, जहाँ उसे आज भी पढ़ा जा सकता है। |  |
 | The camp is lost | डेरा छिन गया |  |
 | Kalinga’s soldiers stand among the tents, and the army of the Mauryas goes home. | कलिंग के सैनिक तंबुओं के बीच खड़े हैं, और मौर्य सेना घर लौट रही है। |  |
-| Ashoka has fallen | अशोक गिर पड़े |  |
+| Samrat Ashoka is wounded and carried away | सम्राट अशोक घायल हैं, उन्हें रणभूमि से ले जाया गया |  |
 | The white umbrella goes down, and with it the war. | सफ़ेद छत्र गिर गया, और उसके साथ युद्ध भी। |  |
 
 ## Used in several battles (js/missions/kit.js)
@@ -531,23 +532,23 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Craterus is crossing with everything they held back. This is their last throw. | क्रेटरस बची हुई सारी सेना लेकर नदी पार कर रहा है। यह उनका आख़िरी दाँव है। |  |
 | Macedon | मकदूनिया |  |
 | Alexander of Macedon had come over the mountains, and most kings on his road had bowed. <b>King Porus</b> of the Pauravas did not. He held the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river was high and a storm was breaking. Alexander’s camp fires burned on the other bank, but a night’s march upstream the river bends round a wooded headland, with an island before it. Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt. | मकदूनिया के सिकंदर पहाड़ पार करके आए थे, और उनके रास्ते के ज़्यादातर राजा झुक चुके थे। पौरवों के <b>राजा पोरस</b> नहीं झुके। हाथियों और रथों के साथ वे झेलम नदी का पूर्वी किनारा थामे हुए थे। नदी चढ़ी हुई थी, और तूफ़ान टूट पड़ा था। सिकंदर के डेरे की आग दूसरे किनारे पर जल रही थी, पर नदी के ऊपर की ओर, एक रात के सफ़र पर नदी जंगल से ढकी एक ऊँची नोक के पास मुड़ती है, और उसके सामने एक टापू है। आज कोई ठीक से नहीं जानता कि यह जगह कहाँ थी: यहाँ की ज़मीन जलालपुर और हरनपुर के आसपास की है, जिसे बहुत से लोग वही जगह मानते हैं और दूसरे नहीं मानते। | "Hydaspes, today’s Jhelum" is simply झेलम in Hindi |
-| Hold the camp and keep Porus alive. | डेरे की रक्षा करें और पोरस को जीवित रखें। |  |
+| Hold the camp and keep King Porus alive. | डेरे की रक्षा करें और राजा पोरस को जीवित रखें। |  |
 | Rain and thunder hide every sound from the river. The king’s son watches the upper ford with the chariots. | बारिश और बादलों की गरज में नदी की हर आवाज़ दब गई है। राजा के पुत्र रथों के साथ ऊपर के घाट पर पहरा दे रहे हैं। |  |
 | Alexander is wounded! His Companions close around him and pull him back to the ford. | सिकंदर घायल है! उसके साथी घुड़सवार उसे घेरकर घाट की ओर वापस ले जा रहे हैं। |  |
 | Alexander is back across the river. He will come again with the next crossing. | सिकंदर नदी के पार लौट गया है। वह अगली बार पार करने वालों के साथ फिर आएगा। |  |
 | Alexander has been carried back across the river. | सिकंदर को नदी के पार वापस ले जाया गया है। |  |
-| Porus is badly wounded. Pull him out of the fight! | पोरस बुरी तरह घायल हैं। उन्हें लड़ाई से बाहर निकालें! |  |
-| The prince has fallen beside his chariot. | राजकुमार अपने रथ के पास गिर पड़े। |  |
-| Keep Porus alive ({n}%) | पोरस को जीवित रखें ({n}%) |  |
+| King Porus is badly wounded. Pull him out of the fight! | राजा पोरस बुरी तरह घायल हैं। उन्हें लड़ाई से बाहर निकालें! |  |
+| The prince is wounded and carried from his chariot. | राजकुमार घायल हैं, उन्हें रथ से उठाकर ले जाया गया। |  |
+| Keep King Porus alive ({n}%) | राजा पोरस को जीवित रखें ({n}%) |  |
 | Hold the Royal Hall | राजभवन की रक्षा करें |  |
 | Next crossing in {time} | अगली बार नदी पार होने में {समय} |  |
 | Break the last attack: {n} left | आख़िरी हमला तोड़ें: {n} बाक़ी |  |
-| <b>What happened in 326 BCE:</b> Porus lost the battle, but not his kingdom. His son was among the dead, his chariots bogged down in the wet clay. He himself fought on from his elephant until he was wounded in the shoulder. Asked how he wished to be treated, he answered: in a kingly way. Alexander gave him back his realm and added a larger country to it. The Greek writers who tell us this wrote centuries later, and their numbers disagree. | <b>326 ईसा पूर्व में क्या हुआ:</b> पोरस युद्ध हार गए, पर अपना राज्य नहीं। उनका पुत्र मारा गया, और उनके रथ गीली मिट्टी में धँस गए। वे ख़ुद अपने हाथी पर से लड़ते रहे, जब तक कंधे में घाव न लगा। पूछा गया कि उनके साथ कैसा व्यवहार हो, तो उन्होंने कहा: जैसा एक राजा के साथ होता है। सिकंदर ने उनका राज्य लौटा दिया और उसमें एक उससे भी बड़ा इलाक़ा जोड़ दिया। यह बताने वाले यूनानी लेखकों ने सदियों बाद लिखा, और उनकी संख्याएँ आपस में नहीं मिलतीं। |  |
+| <b>What happened in 326 BCE:</b> King Porus lost the battle, but not his kingdom. His son was among the dead, his chariots bogged down in the wet clay. He himself fought on from his elephant until he was wounded in the shoulder. Asked how he wished to be treated, he answered: in a kingly way. Alexander gave him back his realm and added a larger country to it. The Greek writers who tell us this wrote centuries later, and their numbers disagree. | <b>326 ईसा पूर्व में क्या हुआ:</b> राजा पोरस युद्ध हार गए, पर अपना राज्य नहीं। उनका पुत्र मारा गया, और उनके रथ गीली मिट्टी में धँस गए। वे ख़ुद अपने हाथी पर से लड़ते रहे, जब तक कंधे में घाव न लगा। पूछा गया कि उनके साथ कैसा व्यवहार हो, तो उन्होंने कहा: जैसा एक राजा के साथ होता है। सिकंदर ने उनका राज्य लौटा दिया और उसमें एक उससे भी बड़ा इलाक़ा जोड़ दिया। यह बताने वाले यूनानी लेखकों ने सदियों बाद लिखा, और उनकी संख्याएँ आपस में नहीं मिलतीं। |  |
 | The bank is held | किनारा बच गया |  |
 | Alexander’s last crossing has failed, and he sends to ask for terms, one king to another. | सिकंदर की आख़िरी कोशिश नाकाम रही, और वह संधि की शर्तें पूछने को दूत भेजता है, एक राजा दूसरे राजा को। |  |
 | The camp is lost | डेरा छिन गया |  |
 | Macedonian pikes stand around the Royal Hall. | राजभवन के चारों ओर मकदूनिया के भाले खड़े हैं। |  |
-| Porus has fallen | पोरस गिर पड़े |  |
+| King Porus is wounded and carried away | राजा पोरस घायल हैं, उन्हें रणभूमि से ले जाया गया |  |
 | The great elephant sinks to its knees, and the line breaks. | विशाल हाथी घुटनों पर बैठ जाता है, और पंक्ति टूट जाती है। |  |
 
 ## Maharana Pratap: Haldighati (js/missions/pratap.js)
@@ -573,7 +574,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | His guard is spent. Now go for Man Singh’s elephant! | उनके रक्षक थक चुके हैं। अब मान सिंह के हाथी पर हमला करें! |  |
 | Man Singh turns his elephant. His army is leaving the field! | मान सिंह ने हाथी मोड़ लिया। उनकी सेना मैदान छोड़ रही है! |  |
 | The enemy follows the Maharana’s umbrella. Give it to the Jhala chief, and they will hunt him instead of the Maharana. | शत्रु महाराणा के छत्र का पीछा कर रहे हैं। छत्र झाला सरदार को दे दें, तो वे महाराणा की जगह झाला सरदार का पीछा करेंगे। |  |
-| The Jhala chief has fallen under the umbrella. Do not waste it: ride for the pass! | झाला सरदार छत्र के नीचे गिर पड़े। उनका बलिदान बेकार न जाने दें: दर्रे की ओर निकलें! |  |
+| The Jhala chief is wounded under the umbrella. Do not waste it: ride for the pass! | झाला सरदार छत्र के नीचे घायल हुए हैं। उनका बलिदान बेकार न जाने दें: दर्रे की ओर निकलें! |  |
 | If you cannot win, bring Maharana Pratap back through the pass. Mewar still needs him. | अगर जीत न हो सके, तो महाराणा प्रताप को दर्रे से वापस ले जाएँ। मेवाड़ को अभी उनकी ज़रूरत है। |  |
 | Give the Jhala chief the umbrella | झाला सरदार को छत्र दे दें | button |
 | The Jhala chief rides off under the umbrella, and the whole army follows him. Now take Maharana Pratap back through the pass. | झाला सरदार छत्र लेकर निकल पड़े, और पूरी सेना उनके पीछे है। अब महाराणा प्रताप को दर्रे से वापस ले जाएँ। |  |
@@ -583,9 +584,9 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Or bring Maharana Pratap home through the pass: {n} steps | या महाराणा प्रताप को दर्रे से घर ले जाएँ: {n} क़दम |  |
 | Keep Maharana Pratap alive ({n}%) | महाराणा प्रताप को जीवित रखें ({n}%) |  |
 | The Jhala chief has the umbrella ({n}%) | छत्र झाला सरदार के पास है ({n}%) |  |
-| The Jhala chief has fallen | झाला सरदार गिर पड़े |  |
+| The Jhala chief is wounded and carried away | झाला सरदार घायल हैं, उन्हें रणभूमि से ले जाया गया |  |
 | <b>What happened on 18 June 1576:</b> the first charge shook the Mughal army badly, but the field remained with Man Singh. When his rear guard came up with drums, the rumour ran that Padshah Akbar himself had arrived. Maharana Pratap was wounded, and got away. Mewar tells that a Jhala chief took the signs of the king, drew the enemy upon himself and died in his place. Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too. Badayuni, who fought on the Mughal side, counts about 500 dead; other numbers differ. The victory brought little: Man Singh did not pursue, the Maharana was not caught, and the Padshah kept Man Singh away from court for a time. No writer of the time names the Maharana’s horse. That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar. Some people today claim a victory for the Maharana. Most historians do not accept it. | <b>18 जून 1576 को क्या हुआ:</b> पहले धावे ने मुग़ल सेना को बुरी तरह हिला दिया, पर मैदान मान सिंह के हाथ रहा। जब उनकी पिछली टुकड़ी नगाड़ों के साथ आगे आई, तो अफ़वाह फैली कि पादशाह अकबर ख़ुद आ पहुँचे हैं। महाराणा प्रताप घायल हुए, और बचकर निकल गए। मेवाड़ में कहा जाता है कि एक झाला सरदार ने राजा के चिह्न ले लिए, शत्रु को अपनी ओर खींचा और उनकी जगह प्राण दिए। रामशाह तोमर वहीं मारे गए, और कहते हैं कि हकीम ख़ाँ सूर भी। बदायूँनी, जो मुग़लों की ओर से लड़े थे, लगभग 500 मृतक गिनते हैं; दूसरी संख्याएँ अलग हैं। जीत से ज़्यादा कुछ नहीं मिला: मान सिंह ने पीछा नहीं किया, महाराणा पकड़े नहीं गए, और पादशाह ने मान सिंह को कुछ समय दरबार से दूर रखा। उस समय का कोई लेखक महाराणा के घोड़े का नाम नहीं बताता। उसका नाम चेतक था और वह अपने घायल स्वामी को बचा ले गया, यह मेवाड़ की बाद की कविताओं में कहा गया है। आज कुछ लोग महाराणा की जीत बताते हैं। ज़्यादातर इतिहासकार इसे नहीं मानते। |  |
-| Maharana Pratap is struck down | महाराणा प्रताप गिर पड़े |  |
+| Maharana Pratap is wounded and carried away | महाराणा प्रताप घायल हैं, उन्हें रणभूमि से ले जाया गया |  |
 | His horse carries him off the yellow earth, but he will not lead an army again. | उनका घोड़ा उन्हें पीली मिट्टी से दूर ले जाता है, पर वे फिर कभी सेना का नेतृत्व नहीं करेंगे। |  |
 | Maharana Pratap lives | महाराणा प्रताप जीवित हैं |  |
 | Man Singh has the field, but not the Maharana. {n} of your men are dead. The hills hide the others. | मैदान मान सिंह का है, पर महाराणा उन्हें नहीं मिले। {n} सैनिक मारे गए। बाक़ी को पहाड़ों ने छिपा लिया। |  |
@@ -632,7 +633,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | The stockade of Mohi is closed. You will have to break it now. | मोही का बाड़ा बंद हो गया है। अब उसे तोड़ना पड़ेगा। |  |
 | The alarm fire of Mohi is burning, and a column is still near. Get away, before it turns round! | मोही की संकेत की आग जल रही है, और एक टुकड़ी अभी पास है। उसके पलटने से पहले निकल जाएँ! |  |
 | The alarm fire is burning, but nobody is left to see it. | संकेत की आग जल रही है, पर उसे देखने वाला कोई नहीं बचा। |  |
-| Mujahid Beg has fallen. Drive the last of them out of the stockade. | मुजाहिद बेग गिर पड़ा। बचे हुए सैनिकों को बाड़े से निकालें। |  |
+| Mujahid Beg is wounded and carried away. Drive the last of them out of the stockade. | मुजाहिद बेग घायल हैं, उन्हें ले जाया गया। बचे हुए सैनिकों को बाड़े से निकालें। |  |
 | Defeat Mujahid Beg ({n}%) | मुजाहिद बेग को हराएँ ({n}%) |  |
 | Clear the stockade: {n} left | बाड़ा ख़ाली कराएँ: {n} बाक़ी |  |
 | Wait. Columns gone: {n} of 4. Next in {time} | ठहरें। गई हुई टुकड़ियाँ: 4 में से {n}। अगली {समय} में |  |
@@ -681,7 +682,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | The valley is free | घाटी आज़ाद है |  |
 | Four posts, and not one fire was lit. The garrisons further on hear of it, and pack. | चार चौकियाँ, और एक भी आग नहीं जली। आगे की चौकियाँ यह सुनकर अपना सामान बाँध रही हैं। |  |
 | Four posts have fallen, one after another. The garrisons further on hear of it, and pack. | चारों चौकियाँ एक के बाद एक जीत ली गईं। आगे की चौकियाँ यह सुनकर अपना सामान बाँध रही हैं। |  |
-| Prince Amar Singh is struck down | कुँवर अमर सिंह गिर पड़े |  |
+| Prince Amar Singh is wounded and carried away | कुँवर अमर सिंह घायल हैं, उन्हें रणभूमि से ले जाया गया |  |
 | His father breaks off the attack to bring him home. The posts of Dewair remain. | उनके पिता उन्हें घर ले जाने के लिए हमला रोक देते हैं। दिवेर की चौकियाँ बनी रहती हैं। |  |
 | His son leads him out of the valley. The posts of Dewair remain. | उनके पुत्र उन्हें घाटी से बाहर ले जाते हैं। दिवेर की चौकियाँ बनी रहती हैं। |  |
 | Post {n} has been warned and calls in more men. | चौकी {n} को ख़बर मिल गई है और वह और सैनिक बुला रही है। |  |
@@ -716,7 +717,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Ghurids left on the field: {n} | मैदान में बचे ग़ोरी: {n} |  |
 | <b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj Chauhan did not ride after him. He turned to win back the fort of Tabarhind instead. A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle. | <b>1191 में क्या हुआ:</b> ग़ोरी घुड़सवार तीन ओर से पीछे धकेल दिए गए। इतिहास लिखने वाले मिनहाज के अनुसार उनके शासक ने भाले से गोविंद राय के दो दाँत तोड़ दिए, और बदले में उसकी बाँह में बरछी का गहरा घाव लगा। एक जवान सैनिक उसका घोड़ा दूर ले गया, नहीं तो वह पकड़ा जाता। पृथ्वीराज चौहान उसके पीछे नहीं गए। वे तबरहिंद का क़िला वापस लेने मुड़ गए। एक साल बाद मुहम्मद ग़ोरी बड़ी सेना लेकर फिर आया और उसी मैदान में जीता, और चौहान राज्य गिर गया। दोनों युद्धों की कोई भरोसेमंद संख्या नहीं बची। |  |
 | The Ghurids ride for the hills. {n} of your men and {n} of theirs stay behind on the plain. | ग़ोरी पहाड़ों की ओर भाग रहे हैं। आपके {n} और उनके {n} सैनिक मैदान में पीछे रह गए। |  |
-| Prithviraj Chauhan has fallen | पृथ्वीराज चौहान गिर पड़े |  |
+| Prithviraj Chauhan is wounded and carried away | पृथ्वीराज चौहान घायल हैं, उन्हें रणभूमि से ले जाया गया |  |
 | Without its king the Rajput line comes apart, clan by clan. | राजा के बिना राजपूत पंक्ति टूट जाती है, एक-एक सामंत करके। |  |
 
 ## Small words inside other sentences

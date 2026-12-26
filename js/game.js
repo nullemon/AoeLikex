@@ -10,6 +10,7 @@ import { pitch } from './camps.js';
 import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region } from './regions.js';
+import { level, ease } from './levels.js';
 
 const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
@@ -54,6 +55,7 @@ export class Game {
     this.grid = Array.from({ length: this.gridW * this.gridW }, () => []);
     this.fogT = 0; this.checkT = 0; this.herds = new Herds(this);
     this.map.tanks(); for (const m of flora(this.map).marks) if (SOLID.has(m.name) || m.holy) this.map.setBlock(Math.floor(m.x), Math.floor(m.y), 1, 0, true); // people walk round a well, and nobody builds on it
+    level(this); // what the level gives the player for the whole match: js/levels.js
     if (saved) return; // js/save.js puts everything back
     for (const nd of this.map.nodes) this.addNode(nd.type, nd.i, nd.j);
     if (this.mission) { this.mission.setup(this); pitch(this); }
@@ -64,6 +66,7 @@ export class Game {
       this.addUnit('spearman', p, s.x + spots[4][0] + 0.5, s.y + spots[4][1] + 0.5);
       if (this.map.land.towns) this.map.land.towns[p].settle(this);
     });
+    ease(this, herds); // Easy: more in the stores and near the hall
     this.cleared = makeRoom(this.map, (m) => this.ents.some((e) => e.kind === 'unit' && m.x - e.x > -1.5 && m.y - e.y > -1.5 && m.x - e.x < 4 && m.y - e.y < 4)); // no crown before those who stand here from the start
     if (!this.mission && herds) this.herds.settle(); // deer and sheep, in open matches only
     this.updateFog();

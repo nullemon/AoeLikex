@@ -164,7 +164,7 @@ export const pune = {
 
   ending(g) {
     const T = g.task;
-    if (g.over === 'victory') return ['Before the sun is up', `Shivaji Maharaj and ${T.home - 1} of his men are on the road into the hills. The camp is looking for them somewhere else.`];
-    return { unarmed: ['The wrong people', 'Somebody without a weapon was killed. The Maharaj came for the Khan, and not for the people who work for him.'], whole: ['He is among his men', 'Shaista Khan has reached the camp unhurt. From now on four times as many guards will watch him.'], morning: ['Daylight', 'The sun is up, and everybody can see who does not belong here.'], few: ['Too few', 'The lanes are full of torches, and hardly anybody finds the way out.'] }[T.end] || ['In the lanes of his childhood', 'The Maharaj is hit, and the men who carry him do not get past the last lamp.'];
+    if (g.over === 'victory') return ['Before the sun is up', `Shivaji Maharaj and ${T.home - 1} of his men were on the road into the hills. The camp was looking for them somewhere else.`];
+    return { unarmed: ['The wrong people', 'Somebody without a weapon was killed. The Maharaj came for the Khan, and not for the people who work for him.'], whole: ['He is among his men', 'Shaista Khan had reached the camp unhurt. From then on four times as many guards would watch him.'], morning: ['Daylight', 'The sun was up, and everybody could see who did not belong there.'], few: ['Too few', 'The lanes were full of torches, and hardly anybody found the way out.'] }[T.end] || ['Shivaji Maharaj is wounded and carried away', 'His men carried him out through the lanes of his childhood. The Khan was still in Pune.'];
   },
 };

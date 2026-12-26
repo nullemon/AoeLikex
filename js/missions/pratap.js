@@ -140,8 +140,8 @@ export const haldighati = {
   truth: '<b>What happened on 18 June 1576:</b> the first charge shook the Mughal army badly, but the field remained with Man Singh. When his rear guard came up with drums, the rumour ran that Padshah Akbar himself had arrived. Maharana Pratap was wounded, and got away. Mewar tells that a Jhala chief took the signs of the king, drew the enemy upon himself and died in his place. Ramshah Tomar fell there, and, it is said, Hakim Khan Sur too. Badayuni, who fought on the Mughal side, counts about 500 dead; other numbers differ. The victory brought little: Man Singh did not pursue, the Maharana was not caught, and the Padshah kept Man Singh away from court for a time. No writer of the time names the Maharana’s horse. That he was called Chetak and carried his wounded master to safety is told in later poems of Mewar. Some people today claim a victory for the Maharana. Most historians do not accept it.',
   ending(g) {
     const { won, lost } = { won: g.stats[1].lost, lost: g.stats[0].lost };
-    if (g.over !== 'victory') return ['Maharana Pratap is wounded and carried away', 'His horse carries him off the yellow earth, but he will not lead an army again.'];
-    return g.task.end === 'pass' ? ['Maharana Pratap lives', `Man Singh has the field, but not the Maharana. ${lost} of your men are dead. The hills hide the others.`] : ['The charge has broken them', `The Maharana’s charge broke Man Singh’s front and drove him from his place in the line. ${lost} of the Maharana’s men and ${won} of his lay on the plain of Khamnor.`];
+    if (g.over !== 'victory') return ['Maharana Pratap is wounded and carried away', 'His horse carried him off the yellow earth. Without him the army of Mewar went back into the hills.'];
+    return g.task.end === 'pass' ? ['Maharana Pratap lives', `Man Singh had the field, but not the Maharana. ${lost} men of Mewar were dead. The hills hid the others.`] : ['The charge has broken them', `The Maharana’s charge broke Man Singh’s front and drove him from his place in the line. ${lost} of the Maharana’s men and ${won} of his lay on the plain of Khamnor.`];
   },
 };
 
@@ -240,7 +240,7 @@ export const gogunda = {
   truth: '<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barriers and had too little grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. It soon left, and Maharana Pratap returned; the usual date is July 1576, but it is poorly recorded. In October Padshah Akbar set out for Mewar himself with a much larger army. Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and the Maharana went deeper into the hills. From now on he avoided big battles.',
   ending(g) {
     if (g.over === 'victory') return ['Gogunda is free again', `They held every street and had nothing to eat. The Maharana’s men took ${g.task.taken} carts and never touched the wall.`];
-    return g.task.end === 'fed' ? ['The town is fed', 'Eight carts have come through. With full stores the army can stay as long as it likes.'] : ['Maharana Pratap is wounded and carried away', 'His men carry him away through the trees. Without him, nobody holds the roads.'];
+    return g.task.end === 'fed' ? ['The town is fed', 'Eight carts had come through. With full stores the army could stay as long as it liked.'] : ['Maharana Pratap is wounded and carried away', 'His men carried him away through the trees. Without him, nobody held the roads.'];
   },
 };
 
@@ -327,9 +327,9 @@ export const mohi = {
 
   truth: '<b>What happened at Mohi:</b> in October 1576 Padshah Akbar came to Mewar himself, and on his way he left officers with 3,000 horsemen at Mohi. While other armies stood near, nothing happened. When Man Singh and his colleagues had been withdrawn, Maharana Pratap’s men attacked, and Mujahid Beg was killed. One history of Mewar says that the place was taken in September 1577. We found no second account, and nobody tells how many fell. It did not free Mewar: that same autumn the Padshah sent Shahbaz Khan, one of his most stubborn generals. But the pattern was now clear to both sides. The emperor’s army could take any place in Mewar, and could not keep it once it left.',
   ending(g) {
-    if (g.over === 'victory') return ['Mohi is empty', 'When they hear of it, the Maharana is back in the hills. The emperor rules only where his army stands.'];
-    if (g.task.end === 'late') return ['Mohi holds out', 'Too few men are left, or it took too long. A new army is coming. Back to the hills!'];
-    return g.task.end === 'back' ? ['The column has turned round', 'The attack came too early. The plain is full of horsemen, and there is nowhere to hide on it.'] : ['Maharana Pratap is wounded and carried away', 'His horse carries him out of the fight. The attack is over.'];
+    if (g.over === 'victory') return ['Mohi is empty', 'When they heard of it, the Maharana was back in the hills. The emperor ruled only where his army stood.'];
+    if (g.task.end === 'late') return ['Mohi holds out', 'Too few men were left, or it had taken too long. A new army was coming, and the Maharana went back to the hills.'];
+    return g.task.end === 'back' ? ['The column has turned round', 'The attack came too early. The plain was full of horsemen, and there was nowhere to hide on it.'] : ['Maharana Pratap is wounded and carried away', 'His horse carried him out of the fight. The attack was over.'];
   },
 };
 
@@ -422,8 +422,8 @@ export const dewair = {
 
   truth: '<b>What happened at Dewair:</b> we know little. By the accounts we have, all from Mewar’s side or later, Maharana Pratap’s men stormed the Mughal post at the pass of Dewair in the autumn of 1582, and many other posts were then given up. Some put it a year later. Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander. But the same deed is told of a battle at the same place in 1606, and one of the two stories has probably borrowed from the other. Tradition also gives great numbers of dead and prisoners. They cannot be trusted. What is certain is the end: by the time he died in 1597, the Maharana had most of Mewar back, but neither Chittor nor Mandalgarh.',
   ending(g) {
-    if (g.over === 'victory') return ['The valley is free', g.task.quiet >= 4 ? 'Four posts, and not one fire was lit. The soldiers in the other forts hear of it, and pack.' : 'Four posts have fallen, one after another. The soldiers in the other forts hear of it, and pack.'];
-    return g.task.end === 'prince' ? ['Prince Amar Singh is wounded and carried away', 'His father breaks off the attack to bring him home. The posts of Dewair remain.'] : ['Maharana Pratap is wounded and carried away', 'His son leads him out of the valley. The posts of Dewair remain.'];
+    if (g.over === 'victory') return ['The valley is free', g.task.quiet >= 4 ? 'Four posts, and not one fire was lit. The soldiers in the other forts heard of it, and packed.' : 'Four posts had fallen, one after another. The soldiers in the other forts heard of it, and packed.'];
+    return g.task.end === 'prince' ? ['Prince Amar Singh is wounded and carried away', 'His father broke off the attack to bring him home. The posts of Dewair remained.'] : ['Maharana Pratap is wounded and carried away', 'His son led him out of the valley. The posts of Dewair remained.'];
   },
 };
 // The men of a post. times: how many of them, 1 for the usual watch
