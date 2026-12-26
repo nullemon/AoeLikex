@@ -20,7 +20,7 @@
    "They are in the pass now. Close it behind them!"
   ],
   "won": "The pass was held, and the army of Malwa was gone. In the villages they told this story for a long time.",
-  "lost": "The pass was open, and the riders of Malwa were in the valley. The Rani came too late, or with too few.",
+  "lost": "The pass was open, and the riders of Malwa were in the valley. Too few had stood with the Rani in the pass.",
   "truth": "<b>What happened between 1555 and 1560:</b> Rani Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into a trap. The Sultan escaped alone. Most of the prisoners, Ferishta says, were killed. Abul Fazl, court writer of Padshah Akbar, adds that she always won against him. We do not know the exact year or place. We chose the pass below her fort of Singorgarh. The village visits and the three attacks are our invention. In 1561 the Padshah’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.533858/2015.533858.history-of_djvu.txt",
@@ -41,7 +41,7 @@
   "nr": 2,
   "title": "Narrai",
   "when": "Narrai, east of Garha, June 1564",
-  "story": "<b>Rani Durgavati</b> was in danger. Asaf Khan, one of Padshah Akbar’s governors, had come with ten thousand horsemen. At first she had only five hundred men. Her minister Adhar advised her to wait. She answered that it is better to die with honour than to live in shame. Now about five thousand had gathered. Here at Narrai there were high hills all round, and two rivers, the Gaur and the Narmada. The way in was one narrow gorge. Asaf Khan’s cannon were still on the road. Today he has none. Use today.",
+  "story": "<b>Rani Durgavati</b> was in danger. Asaf Khan, one of Padshah Akbar’s governors, had come with ten thousand horsemen. At first she had only five hundred men. Her minister Adhar advised her to wait. She answered that it is better to die with honour than to live in shame. Now about five thousand had gathered. Here at Narrai there were high hills all round, and two rivers, the Gaur and the Narmada. The way in was one narrow gorge. Asaf Khan’s cannon were still on the road. For one day he had none. Use this day.",
   "hint": "Let the horsemen ride into the gorge, then fall on them from all sides before the cannon arrive.",
   "goals": [
    "Drive the enemy out of the valley",
@@ -58,7 +58,7 @@
   ],
   "won": "The valley was empty, and the enemy was outside it again. The cannon were still on the road, and the evening belonged to the Rani.",
   "lost": "The horsemen held the valley, and now the cannon were coming too. The way out was closed.",
-  "truth": "<b>What happened at Narrai on the first day:</b> Rani Durgavati won. Abul Fazl, court writer on the other side, tells it like this. She rode her elephant in armour and told her men not to hurry. Let the enemy come into the gorge, she said, then we fall on them. About 300 Mughal soldiers died, and she chased the rest out of the valley. That evening she wanted to attack their camp by night. In the morning, she said, Asaf Khan would close the pass with his cannon. None of her officers agreed, and she gave way. The writer had no reason to make her look wise.",
+  "truth": "<b>What happened at Narrai on the first day:</b> Rani Durgavati won. Abul Fazl, court writer on the other side, tells it like this. She rode her elephant in armour and told her men not to hurry. “Let the enemy come into the gorge,” she said, “then we fall on them.” About 300 Mughal soldiers died, and she chased the rest out of the valley. That evening she wanted to attack their camp by night. In the morning, she said, Asaf Khan would close the pass with his cannon. None of her officers agreed, and she gave way. The writer had no reason to make her look wise.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.82733/2015.82733.Akbar-Nama-Vol-Ii_djvu.txt",
    "https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/durgawati-d-1564",
@@ -78,7 +78,7 @@
   "nr": 3,
   "title": "The Second Day",
   "when": "Narrai, 24 June 1564",
-  "story": "It was evening, and the day’s victory was only a few hours old. <b>Rani Durgavati</b> sat with her officers around her. The men are tired, they said. Let us wait for the morning. She knew what the morning would bring, for the cannon were close. If she went now, she would go in the dark, with only those who would follow her. If she waited, all her men would be there. But Asaf Khan would have his guns at the mouth of the gorge. The Rani had to choose. Decide.",
+  "story": "It was evening, and the day’s victory was only a few hours old. <b>Rani Durgavati</b> sat with her officers around her. “The men are tired,” they said. “Let us wait for the morning.” She knew what the morning would bring, for the cannon were close. If she went now, she would go in the dark, with only those who would follow her. If she waited, all her men would be there. But Asaf Khan would have his guns at the mouth of the gorge. The Rani had to choose. Decide.",
   "hint": "Choose between the night attack with few men and the morning battle against cannon.",
   "goals": [
    "Decide: attack by night or fight by day",

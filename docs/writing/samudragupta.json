@@ -4,7 +4,7 @@
   "nr": 2,
   "title": "The Kings of the Forest",
   "when": "The valleys near Khoh, about 345",
-  "story": "<b>Samrat Samudragupta</b> ruled the great plain. But south of it the hills begin, and in every valley of the hills ruled another king. The forest kings paid nobody, and no army had ever counted them. He could have fought them one by one until the valleys were empty. But then he would have ruled over trees. He needed these men. They knew the paths to the south, and he wanted to go there. So win them. Every one of them stands behind his warriors, and to every one there is a second path.",
+  "story": "<b>Samrat Samudragupta</b> ruled the great plain. But south of it the hills begin, and in every valley of the hills ruled another king. The forest kings paid nobody, and no army had ever counted them. He could have fought them one by one until the valleys were empty. But then he would have ruled over trees. He needed these men. They knew the paths to the south, and he wanted to go there. So win them. Every king stands behind his warriors, and a second path leads to every king.",
   "hint": "Take the back path and go straight for the king. Spare his men, for they will soon be with us.",
   "goals": [
    "Win the forest kings, and spare their men",
@@ -23,7 +23,7 @@
    "Drums in the Long Valley! Every king who is still free will come to his help.",
    "The men of the King of the Spring have seen us. Go for him, not for them!"
   ],
-  "won": "The Samrat had come with a few men and left with a whole forest. Nobody had to show him the way south twice.",
+  "won": "The Samrat had come with a few men and left with a whole forest. Now the Samrat had guides for the way south.",
   "lost": "An army cannot eat leaves. The Samrat marched home, and the kings of the forest watched him from the hills.",
   "truth": "<b>What happened about 345:</b> The poem on the pillar has only a few words about it: he made all the kings of the forest his servants. It does not say how, and it gives no names. The kings in this game, their names and their valleys are ours. The hills are real. A hundred and thirty years later lords who served the Guptas ruled here. They wrote on copper plates that they held Dabhala together with the eighteen kingdoms of the forest. Some of these plates were found at Khoh, where the camp stands. We know the forest kings only from the words of those who conquered them. What they themselves thought about it nobody wrote down.",
   "sources": [
