@@ -653,6 +653,7 @@ mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/m
 mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:7
 mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:5
 mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:3
+AGAIN=2 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_3
 mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:1
 mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:7
 mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:5
@@ -669,3 +670,7 @@ mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-ou
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:0
 mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:6
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 0,12,24,36,48,60,72,84
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 6,18,30,42,54,66,78,90
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 11,23,35,47,59,71,83,95
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:7

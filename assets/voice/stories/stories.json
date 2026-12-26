@@ -1416,22 +1416,22 @@
   "key": "60caca44ab41"
  },
  "hinduvat_story": {
-  "s": 39.83,
+  "s": 40.32,
   "at": [
    0.04,
    3.26,
    8.12,
-   14.03,
-   20.07,
-   25.76,
-   29.03,
-   31.55,
-   35.18
+   14.52,
+   20.55,
+   26.25,
+   29.52,
+   32.03,
+   35.67
   ],
   "say": [
    "You are Hammir Dev Chauhan.",
    "Muhammad Shah and his brother have come to you with their men.",
-   "They are Mongols and Muslims, and they rose against the generals of Delhi.",
+   "They are Mongol soldiers from far away, and they rose against the generals of Delhi.",
    "Ulugh Khan, the Sultan's brother, asks you as a friendly king to kill them.",
    "Your ministers think that the kingdom is worth more than a few strangers.",
    "You have said that they are your guests.",
@@ -1439,33 +1439,33 @@
    "Hold the pass of Hinduvat with them.",
    "Your general Bhimasimha left the height to fight below, and he is dead."
   ],
-  "key": "d13438d58b35"
+  "key": "dd5419b3307c"
  },
  "hinduvat_truth": {
-  "s": 47.64,
+  "s": 52.66,
   "at": [
    0.04,
    3.24,
    7.95,
    18.13,
-   23.22,
-   29.73,
-   38.8,
-   42.11,
-   44.55
+   25.95,
+   32.33,
+   41.4,
+   47.13,
+   49.58
   ],
   "say": [
    "What happened about thirteen hundred.",
    "Hammir Dev Chauhan's generals and the Mongols won.",
    "According to a poem in his honour, written about a century later, they fell on Ulugh Khan's camp from eight sides and took much of his gear.",
-   "Barani, the historian of Delhi, does not tell of this defeat.",
-   "The poem says with pride that captured women were made to sell buttermilk in the villages.",
+   "Barani, the historian of Delhi, does not tell of this defeat, and nobody knows today where the pass was.",
+   "The poem also tells, with pride, that captured women were treated without respect.",
    "The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes.",
-   "Were the guests the reason for the war?",
+   "Were the guests, men of another faith whom he protected, the reason for the war?",
    "The poem says so.",
    "Others say that Delhi wanted the fort anyway."
   ],
-  "key": "dd6a2652bcee"
+  "key": "6d96fe2a0fca"
  },
  "hydaspes_1": {
   "s": 28.53,
@@ -1566,28 +1566,28 @@
   "key": "bcc7f494b07e"
  },
  "hydaspes_truth": {
-  "s": 50.41,
+  "s": 50.7,
   "at": [
    0.04,
    3.75,
    8.2,
-   14.11,
-   20.02,
-   25.29,
-   30.78,
-   37.01
+   14.4,
+   20.3,
+   25.58,
+   31.07,
+   37.29
   ],
   "say": [
    "What happened in three twenty-six B C E.",
    "King Porus lost the battle, but not his kingdom.",
-   "His son was among the dead, his chariots bogged down in the wet clay.",
+   "His son was among the dead, and his chariots had stuck fast in the wet mud.",
    "He himself fought on from his elephant until he was wounded in the shoulder.",
    "Asked how he wished to be treated, he answered: in a kingly way.",
    "Alexander gave him back his realm and added a larger country to it.",
    "The Greek writers who tell us this wrote centuries later, and their numbers disagree.",
    "Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night's march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum."
   ],
-  "key": "786ad8bbba1c"
+  "key": "b71037290342"
  },
  "itakhuli_story": {
   "s": 37.03,
@@ -1760,24 +1760,24 @@
   "key": "db52b25ba2fd"
  },
  "kalinga_story": {
-  "s": 36.09,
+  "s": 35.72,
   "at": [
    0.04,
    8.79,
    14.64,
    18.2,
-   23.57,
-   27.52
+   23.22,
+   27.16
   ],
   "say": [
    "The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of Kalinga has kept its freedom.",
    "You are Samrat Ashoka, in the eighth year of your reign, and you have come to take it.",
    "The army is camped by the Daya river.",
-   "Behind the rampart on the far bank, a whole people is waiting for you.",
+   "Behind the wall on the far bank, a whole people is waiting for you.",
    "No writer of the time says where the battle was.",
-   "This is the land around Dhauli, where Ashoka's words were later cut into the rock, and the walled city whose ramparts still stand near it."
+   "This is the land around Dhauli, where the Samrat's words were later cut into the rock, and the old city whose walls still stand near it."
   ],
-  "key": "3cfc83d79f4f"
+  "key": "591854b86953"
  },
  "kalinga_truth": {
   "s": 53.27,
@@ -1886,7 +1886,7 @@
   "key": "db3e103bd045"
  },
  "kasahrada_truth": {
-  "s": 79.66,
+  "s": 80.09,
   "at": [
    0.04,
    3.35,
@@ -1897,10 +1897,10 @@
    33.55,
    39.73,
    46.72,
-   50.78,
-   58.96,
-   66.75,
-   72.4
+   51.21,
+   59.38,
+   67.17,
+   72.83
   ],
   "say": [
    "What happened in eleven seventy-eight.",
@@ -1911,13 +1911,13 @@
    "Whether his mother led the battle herself we do not know.",
    "The tale of the queen with her son in her lap was written down more than a century later.",
    "So was the tale that the lord of Abu let the enemy into a pass and closed it behind him.",
-   "But she was regent, and somebody made the decisions.",
+   "But she ruled for her son, and somebody had to decide.",
    "Some historians place the battle a little later, under his brother Bhima, because the writers of Ghor name him.",
    "Mularaja died soon afterwards, still young, and what became of her nobody has written down.",
    "Muhammad turned north instead, to the Punjab, and from there to Tarain.",
    "In eleven ninety-seven his general Aybak won a battle near the same place and plundered the capital of Gujarat."
   ],
-  "key": "0b1c32f5576f"
+  "key": "77091f881dce"
  },
  "kayamkulam_story": {
   "s": 36.86,
@@ -2288,32 +2288,32 @@
   "key": "448b7f7afad3"
  },
  "lastgate_truth": {
-  "s": 50.36,
+  "s": 53.17,
   "at": [
    0.04,
    3.58,
    6.34,
    14.66,
-   18.85,
-   26.21,
-   33.12,
-   37.26,
-   41.41,
-   47.39
+   20.72,
+   28.08,
+   35.93,
+   40.07,
+   44.23,
+   50.2
   ],
   "say": [
    "What happened in July thirteen oh one.",
    "Ranthambore fell.",
    "Two generals had gone over to Alauddin, and by his own poet's words one grain of rice cost two grains of gold.",
-   "The women of the fort chose death by fire.",
+   "The women of the fort chose to die in the fire, the jauhar, rather than be captured.",
    "Hammir Dev Chauhan led his last few men out and died; so did his brother Virama.",
-   "Alauddin found Muhammad Shah wounded and asked what he would do if he were healed.",
+   "It is told that Alauddin found Muhammad Shah wounded and asked what he would do if he were healed.",
    "Kill you, he said, and make the king's son king.",
    "He was put to death, but buried with honour.",
    "The generals who had changed sides were reportedly put to death as well.",
    "The rains came, but the Sultan stayed."
   ],
-  "key": "05f18d065dd5"
+  "key": "978f7e0cb96e"
  },
  "lasthunt_story": {
   "s": 35.96,
@@ -2548,20 +2548,20 @@
   "key": "f361b1c95bcd"
  },
  "narmada_story": {
-  "s": 41.57,
+  "s": 42.06,
   "at": [
    0.04,
    5.79,
-   8.8,
-   13.49,
-   21.26,
-   25.51,
-   32.59,
-   38.77
+   9.29,
+   13.98,
+   21.75,
+   26.0,
+   33.08,
+   39.26
   ],
   "say": [
    "You are Pulakeshin the Second, king of the Chalukyas and lord of the Deccan.",
-   "North of you rules Harsha.",
+   "North of you rules Samrat Harsha.",
    "Many kings have bowed to him, and now he comes for the south.",
    "Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada.",
    "He has more men than you, and he can choose his road.",
@@ -2569,39 +2569,39 @@
    "Leave a few men at every pass, and keep the rest together where they can reach all three.",
    "And do not believe every cloud of dust."
   ],
-  "key": "510d5da513b9"
+  "key": "9cec934d1d94"
  },
  "narmada_truth": {
-  "s": 71.66,
+  "s": 73.56,
   "at": [
    0.04,
    2.89,
-   9.4,
-   19.53,
-   24.04,
-   27.14,
-   36.43,
-   39.93,
-   50.83,
-   58.18,
-   63.9,
-   67.92
+   10.07,
+   20.78,
+   25.3,
+   28.4,
+   37.7,
+   41.18,
+   52.08,
+   60.08,
+   65.8,
+   69.83
   ],
   "say": [
    "What happened on the Narmada.",
-   "Harsha, the most powerful king of the north, came as far as the river and had to turn back.",
-   "Pulakeshin's own poet Ravikirti wrote it on a wall at Aihole: Harsha's elephants fell, and his joy melted away in fear.",
+   "Samrat Harsha, the most powerful king of the north, came as far as the river and had to turn back.",
+   "Pulakeshin the Second's own poet Ravikirti wrote it on a wall at Aihole: Harsha's elephants fell, and his joy melted away in fear.",
    "It is a play on words, for the name Harsha means joy.",
    "That is the poem of a winner.",
    "But the pilgrim Xuanzang, who was Harsha's guest and admired him, also writes that he could not subdue the people of Maharashtra.",
    "Harsha's own poet says nothing of it.",
    "Where on the river it happened nobody knows, and the year is disputed: some say the winter of six hundred and eighteen, others about six hundred and twelve.",
-   "The poem can also be read to say that Pulakeshin then tried to cross the hills himself, and could not.",
+   "The poem can also be read to say that Pulakeshin the Second then tried to cross the hills himself, and could not.",
    "One reading of the pilgrim's words even has Harsha win a second battle.",
    "In the end the river stayed the border between them.",
    "The place at Maheshwar and the three passes are ours."
   ],
-  "key": "35f97c5c3f08"
+  "key": "65022ceb88dc"
  },
  "narrai2_story": {
   "s": 36.11,
@@ -3316,30 +3316,30 @@
   "key": "76b999956043"
  },
  "ranthambore_truth": {
-  "s": 50.46,
+  "s": 52.26,
   "at": [
    0.04,
-   3.27,
-   9.84,
-   17.42,
-   20.92,
-   31.21,
-   34.99,
-   38.36,
-   47.5
+   4.18,
+   10.75,
+   18.34,
+   22.24,
+   32.51,
+   36.78,
+   40.15,
+   49.29
   ],
   "say": [
-   "What happened in twelve ninety-one.",
+   "What happened in twelve ninety or twelve ninety-one.",
    "Jalaluddin beat Hammir Dev Chauhan's men, and Gurdan Saini was killed.",
    "In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it.",
-   "Then he looked at Ranthambore and gave up.",
+   "Then he came before Ranthambore and gave up.",
    "Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers.",
-   "A sally with torches is our invention.",
+   "That your men ride out with torches is our invention.",
    "The king soon had Jhain back.",
    "In twelve ninety-six the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne.",
    "Alauddin was a far harder enemy."
   ],
-  "key": "47317345526f"
+  "key": "6b8420f9d75a"
  },
  "saraighat_story": {
   "s": 38.82,
@@ -3502,30 +3502,30 @@
   "key": "adf00dc4efdb"
  },
  "stone_story": {
-  "s": 39.67,
+  "s": 39.53,
   "at": [
    0.04,
    3.26,
    9.93,
    17.36,
-   22.55,
-   24.75,
-   29.96,
-   34.54,
-   38.41
+   22.41,
+   24.61,
+   29.82,
+   34.4,
+   38.27
   ],
   "say": [
    "You are Hammir Dev Chauhan.",
    "Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan.",
    "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests.",
-   "You offered him as many sword cuts as he wanted gold coins.",
+   "He wanted gold, and you answered that he would get only your sword.",
    "Now look down.",
    "Nusrat Khan rides along the gorge to see how the work goes on.",
    "He is not a man who sends others, and he comes too close.",
    "Your stone throwers need a long time to load.",
    "Aim well."
   ],
-  "key": "36daff6dd9f5"
+  "key": "fa955e250828"
  },
  "stone_truth": {
   "s": 50.18,
@@ -3826,32 +3826,32 @@
   "key": "d9e32908a8f2"
  },
  "threekings_truth": {
-  "s": 46.61,
+  "s": 52.68,
   "at": [
    0.04,
-   3.48,
-   10.12,
-   15.59,
-   18.49,
-   23.64,
-   27.23,
-   35.49,
-   40.51,
-   44.09
+   5.66,
+   12.3,
+   17.77,
+   23.96,
+   29.11,
+   32.7,
+   40.97,
+   46.58,
+   50.16
   ],
   "say": [
-   "What happened about three hundred and forty.",
+   "What happened in the first years of his reign, perhaps about three hundred and forty.",
    "A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment.",
    "It was written by Harishena, a man of his own court, so it praises him.",
-   "It does not say where they fought.",
+   "It does not say where they fought, and of the third name only the end can still be read.",
    "That it was Kaushambi, and that they came by three roads, is a guess.",
    "The size of the armies is ours too.",
    "The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician.",
-   "The pillar is Ashoka's, six centuries older than the poem.",
+   "The pillar is Samrat Ashoka's, six centuries older than the poem.",
    "Most think that it first stood in Kaushambi.",
    "Today it stands at Prayagraj."
   ],
-  "key": "0728089ebda1"
+  "key": "18b01ce4b199"
  },
  "umberkhind_story": {
   "s": 42.62,
@@ -3936,23 +3936,23 @@
   "key": "4dd48f067ba7"
  },
  "uncle_truth": {
-  "s": 65.15,
+  "s": 65.73,
   "at": [
    0.04,
    3.43,
    13.1,
-   19.15,
-   26.63,
-   30.42,
-   38.03,
-   50.0,
-   58.08,
-   61.98
+   19.73,
+   27.21,
+   31.0,
+   38.61,
+   50.58,
+   58.65,
+   62.55
   ],
   "say": [
    "What happened about six hundred and ten.",
    "Pulakeshin the Second came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life.",
-   "The poem was written by Pulakeshin's own poet, so we hear only one side.",
+   "The poem was written by Pulakeshin the Second's own poet, so we hear only one side.",
    "Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace.",
    "Most historians believe the older poem.",
    "Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince.",
@@ -3961,7 +3961,7 @@
    "He won one of them as a friend and beat the other.",
    "The grain and the villages in this game are ours."
   ],
-  "key": "3b000f9d3451"
+  "key": "cce211726f34"
  },
  "varkala_story": {
   "s": 41.74,
@@ -4014,59 +4014,59 @@
   "key": "20181d37712c"
  },
  "vatapi_story": {
-  "s": 42.17,
+  "s": 43.13,
   "at": [
    0.04,
    5.71,
-   9.64,
-   14.08,
-   17.15,
-   24.79,
-   31.47,
-   35.42,
-   39.16
+   10.32,
+   14.75,
+   17.83,
+   25.47,
+   32.43,
+   36.38,
+   40.12
   ],
   "say": [
    "You are Pulakeshin the Second, and you have been king for more than thirty years.",
-   "You once humbled the Pallavas before Kanchi.",
+   "You once drove the Pallavas back to the walls of Kanchi.",
    "Then you marched there again, and three times they threw you back.",
    "Now they have followed you home.",
    "Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left.",
-   "The town lies at the mouth of a ravine between two rocky hills, and behind it is the lake.",
+   "The town lies at the mouth of a narrow valley between two rocky hills, and behind it is the lake.",
    "Whoever holds the hills looks down into the streets.",
    "Hold both hills and the town until dark.",
    "At night your men know the paths, and his do not."
   ],
-  "key": "ab7b83ae403e"
+  "key": "a3af0ce0fe29"
  },
  "vatapi_truth": {
-  "s": 66.48,
+  "s": 67.56,
   "at": [
    0.04,
    3.66,
    6.4,
    14.84,
-   18.38,
-   25.42,
-   31.01,
-   34.89,
-   45.39,
-   58.53,
-   63.8
+   18.95,
+   25.98,
+   31.57,
+   35.45,
+   46.48,
+   59.62,
+   64.89
   ],
   "say": [
    "What happened in six hundred and forty-two.",
    "Vatapi fell.",
    "The Pallava king Narasimha took the name \"Taker of Vatapi\", and an inscription of his is still to be seen in the town.",
-   "Pulakeshin is not heard of again.",
+   "Pulakeshin the Second is not heard of again.",
    "He is presumed to have died in the battle, but no record of the time that we know tells how.",
    "Later tales say that the town was burnt to the ground; we do not know.",
    "The Pallavas held it for about twelve years.",
-   "Then Pulakeshin's son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until seven hundred and fifty-three.",
+   "Then Pulakeshin the Second's son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until seven hundred and fifty-three.",
    "Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas.",
    "In his first war before Kanchi both sides claimed the victory.",
    "The night attack in this game is ours."
   ],
-  "key": "d28e13a6cf1c"
+  "key": "18982850ddf4"
  }
 }

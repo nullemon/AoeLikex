@@ -666,7 +666,7 @@ if WHO_ in CAR:      # a chariot: his own driver, a pair of his own horses, his 
     X.Mounted = car_rider
 
 
-PLUM = ('bairamkhan', 'mahdi', 'kartalabkhan', 'jagannath', 'kirtipala', 'khanofkara', 'achyuta')      # who wear plum or purple cloth
+PLUM = ('bairamkhan', 'mahdi', 'kartalabkhan', 'jagannath', 'kirtipala', 'khanofkara', 'achyuta', 'husain')      # who wear plum or purple cloth
 
 
 def keep_plum(unpink):

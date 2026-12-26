@@ -39,7 +39,7 @@ export const narmada = {
     woods: 'hills', starts: [M.Camp, M.TopM], soil: [0.98, 0.94, 0.88], grow: groves(country),
     sights: [['cart', M.Camp[0] + 3.5, M.Camp[1] - 5.5], ['cow2', M.Camp[0] + 5.1, M.Camp[1] - 4.4], ['well', 44.5, 66.5], ['haystack', 43.5, 69.5], ['peafan', 56.5, 47.5]],
   }),
-  story: 'You are <b>Pulakeshin II</b>, king of the Chalukyas and lord of the Deccan. North of you rules Harsha. Many kings have bowed to him, and now he comes for the south. Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada. He has more men than you, and he can choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths. Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.',
+  story: 'You are <b>Pulakeshin II</b>, king of the Chalukyas and lord of the Deccan. North of you rules Samrat Harsha. Many kings have bowed to him, and now he comes for the south. Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada. He has more men than you, and he can choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths. Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.',
   hint: 'Keep a few men at each pass to see who is coming. Meet the real attacks on the steep path.',
 
   setup(g) {
@@ -104,7 +104,7 @@ export const narmada = {
   },
   risks: (g) => { const T = g.task, most = ALLOWED[g.difficulty]; return [{ text: `Over the river ${T.over} of ${most}`, bad: T.over > most * 0.6 }, alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), atLeast(soldiers(g, 0).length, 6, true)]; },
 
-  truth: '<b>What happened on the Narmada:</b> Harsha, the most powerful king of the north, came as far as the river and had to turn back. Pulakeshin’s own poet Ravikirti wrote it on a wall at Aihole: Harsha’s elephants fell, and his joy melted away in fear. It is a play on words, for the name Harsha means joy. That is the poem of a winner. But the pilgrim Xuanzang, who was Harsha’s guest and admired him, also writes that he could not subdue the people of Maharashtra. Harsha’s own poet says nothing of it. Where on the river it happened nobody knows, and the year is disputed: some say the winter of 618, others about 612. The poem can also be read to say that Pulakeshin then tried to cross the hills himself, and could not. One reading of the pilgrim’s words even has Harsha win a second battle. In the end the river stayed the border between them. The place at Maheshwar and the three passes are ours.',
+  truth: '<b>What happened on the Narmada:</b> Samrat Harsha, the most powerful king of the north, came as far as the river and had to turn back. Pulakeshin II’s own poet Ravikirti wrote it on a wall at Aihole: Harsha’s elephants fell, and his joy melted away in fear. It is a play on words, for the name Harsha means joy. That is the poem of a winner. But the pilgrim Xuanzang, who was Harsha’s guest and admired him, also writes that he could not subdue the people of Maharashtra. Harsha’s own poet says nothing of it. Where on the river it happened nobody knows, and the year is disputed: some say the winter of 618, others about 612. The poem can also be read to say that Pulakeshin II then tried to cross the hills himself, and could not. One reading of the pilgrim’s words even has Harsha win a second battle. In the end the river stayed the border between them. The place at Maheshwar and the three passes are ours.',
   ending(g) {
     const e = g.task.end;
     if (g.over === 'victory') return ['Harsha turns back', 'His elephants lie on the steep paths, and the greatest king of the north goes home. This river is the border.'];
@@ -113,7 +113,7 @@ export const narmada = {
 };
 
 // ================================================================ Vatapi, 642
-// The real ground, docs/places/vatapi.md: the town at the mouth of a ravine between two rocky hills, the lake behind it. What is new here: whoever stands on a hill shoots further, down into the streets;
+// The real ground, docs/places/vatapi.md: the town at the mouth of a narrow valley between two rocky hills, the lake behind it. What is new here: whoever stands on a hill shoots further, down into the streets;
 // each hill has a way up from the town and another from behind. By day they come, by night you go: a fire on the road sees far, but none burns below the southern hill.
 const V = ravine.marks, here = (name, dx = 0, dy = 0) => spot(V[name][0] + dx, V[name][1] + dy);
 export const HILLS = [{ name: 'the northern hill', top: spot(30.5, 27), back: spot(32, 22.5), foot: here('NorthBack'), r: 6 }, { name: 'the southern hill', top: spot(50, 33.5), back: spot(52, 39), foot: here('SouthFoot'), r: 6 }];
@@ -144,7 +144,7 @@ const night = (g) => g.time > DUSK;
 export const vatapi = {
   names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', nobuild: true, notrain: true,
   land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['well', 29.5, 40.5], ['cart', 36.5, 41.5], ['cow2', 19.5, 41.5], ['haystack', 18.5, 43.5], ['haystack', 17.5, 40.5], ['peafan', 41.5, 34.5]] }),
-  story: 'You are <b>Pulakeshin II</b>, and you have been king for more than thirty years. You once humbled the Pallavas before Kanchi. Then you marched there again, and three times they threw you back. Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a ravine between two rocky hills, and behind it is the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.',
+  story: 'You are <b>Pulakeshin II</b>, and you have been king for more than thirty years. You once drove the Pallavas back to the walls of Kanchi. Then you marched there again, and three times they threw you back. Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a narrow valley between two rocky hills, and behind it is the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.',
   hint: 'Archers shoot further from the hills. Hold both. After dark, go down from the southern hill to his camp.',
 
   setup(g) {
@@ -232,7 +232,7 @@ export const vatapi = {
   },
   risks: (g) => { const T = g.task; return [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), { text: `Hills lost ${T.held[0] + T.held[1]} of 2`, bad: T.held[0] + T.held[1] > 0 }, night(g) && until('Light', DUSK + NIGHT - g.time)]; },
 
-  truth: '<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how. Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753. Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.',
+  truth: '<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin II is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how. Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin II’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753. Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.',
   ending(g) {
     const e = g.task.end;
     if (g.over === 'victory') return ['Vatapi stands', 'Paranjothi is driven from his camp in the dark. Without him his army goes back to the south.'];
