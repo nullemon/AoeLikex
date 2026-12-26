@@ -710,3 +710,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw r
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 8,20,32,44,56,68,80,92
 OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai2_story_2 narrai2_story_3 narrai2_story_4 narrai2_truth_1
 OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft delhi_story_3 delhi_truth_1 delhi_truth_2 delhi_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr14_story_3
