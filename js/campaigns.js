@@ -32,6 +32,7 @@ export const CAMPAIGNS = [
   { id: 'rajaraja', legend: 'Emperor Rajaraja Chola', house: 'Chola', age: 3, flag: 'chola', face: 'unit:rajaraja', chapters: [
     { id: 'kandalur', title: 'Boats on the Sand', place: 'Kerala', year: 'about 988 CE' },
     { id: 'saktivarman', title: 'The Guest Who Was a King', place: 'Andhra Pradesh', year: 'about 1000 CE' },
+    { id: 'satyashraya', title: 'The River Behind Him', place: 'Karnataka', year: 'about 1007 CE' },
   ] },
   { id: 'naiki', legend: 'Rani Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:naiki', chapters: [
     { id: 'kasahrada', title: 'Kasahrada', place: 'Mount Abu', year: '1178 CE' },

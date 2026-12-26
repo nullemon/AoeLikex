@@ -126,3 +126,4 @@ export const kandalur = {
   },
 };
 export { saktivarman } from './rajaraja_guest.js';
+export { satyashraya } from './rajaraja_river.js';
