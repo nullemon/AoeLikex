@@ -1,4 +1,4 @@
-# TO MEND ONLINE: two battles are won by doing nothing. Three Kings on Easy 6 of 6 times (new with the update), Second Tarain on Easy 4 of 6 and on Medium 1 of 6. The good plans are well: each of the 17 battles is won at least 3 times out of 4 on Medium. Two tests fail that passed before the update, both harmless for play: `quiet`, `levels`. Easy and Hard still to come.
+# TO MEND ONLINE: two battles are won by doing nothing. Three Kings on Easy 6 of 6 times (new with the update), Second Tarain on Easy 4 of 6 and on Medium 1 of 6. The good plans on Medium are well: each of the 17 battles is won at least 3 times out of 4. Tests: 12 of 16 pass; `quiet`, `levels` and `walls` fail on the game, `mended` only on its own time limit. Ponda on Hard: the plan `both` wins only 1 of 5. Still to come: every battle on Easy and Hard.
 
 Tested: `claude/wizardly-curie-rkbddg` at `ad2d8c0`, the branch as it is, no patch. In the rules of the game this is the same as what is online (a3cc37f): only notes for the jobs came after it. 27 December 2026.
 
@@ -57,7 +57,30 @@ The rules of both battles (`js/missions/samudragupta.js`, `prithviraj_last.js`) 
 
 `raise` in `js/missions/kit.js` hands positions that are no whole tile on to `canPlace`, and `map.idx(i, j)` then reads a tile far away in the country. Found by the thread "age-of-india-7a", checked here on the last patch before going online (`15_release.patch.gz`, same rules): on Medium, seed 1, it happens in hotdish (3 questions) and jaitpur (7), and all ten get the same answer as with whole tiles. But any later change of the country could move a building there by a tile. Rounding in `raise` would end it.
 
-## b) The tests, first findings
+## b) The 16 tests
 
-- **`quiet` fails always** (twice, once alone): "no animal stands on the foot of a building", 1193 of 109257 looks; allowed are 2 in a thousand. **New:** at `51945b0` 8 of 110792. It is the open match at the first hall, in both ages. The Royal Hall has a new court since then, so perhaps the animals still go by its old plot; that is a guess.
-- **`levels` fails always** (twice, once alone): "nobody stands in a rock", on ganges, mewar and kaveri, seeds 1 and 3. **New:** passes at `51945b0`. Looked at for seed 3 on a smaller land: one spearman of the player starts on a tile that counts as closed. He walks off normally when he is sent, so a player will hardly notice.
+**Pass (12):** hall_court, vidya, improve, leaders, orders, panels, texts, tally, campaign, played, siege, herds.
+**Fail (4).** Each was repeated by itself, while other battles ran beside it, and failed again in the same way. All four pass at `51945b0`, before the update.
+
+| Test | What fails | Matters for players |
+|---|---|---|
+| `quiet` | "no animal stands on the foot of a building": 1193 of 109257 looks, allowed are 2 in a thousand; before the update 8 of 110792 | only to look at |
+| `levels` | "nobody stands in a rock": ganges, mewar and kaveri, seeds 1 and 3 | hardly |
+| `walls` | start 4 (land 188): the computer plans no town wall at all, "planned 0" | the computer is easier to storm there |
+| `mended` | "salher: without one order it is lost": not over after 900 s | no, the test is too short |
+
+- **quiet:** in the open match at the first hall, in both ages. The Royal Hall has a new court since then, so perhaps the animals still go by its old plot; that is a guess.
+- **levels:** looked at for seed 3 on a smaller land: one spearman of the player starts on a tile that counts as closed. He walks off normally when he is sent.
+- **walls:** starts 1 to 3 are well (hole closed after 3 s). The hole that was never closed in `whole` (start 1) is mended. The lands of this test are larger now (188, 219, 161, 188 instead of 128, 152, 100, 128), so the comparison with before is not on the same land. The cause was not looked for.
+- **mended:** salher now gives the garrison longer. Without orders it is lost to hunger at 18:01, before the update at 15:00, and the test stops at 15:00. The game is well; the limit of 900 s in the test needs to be longer. Not changed here.
+
+## c) Ponda and Kanchi on Hard, seeds 1 to 5
+
+| Battle | Plan | Won | Usual time | Longest |
+|---|---|---|---|---|
+| ponda | both | **1 of 5** | 10:16 | 10:20 |
+| ponda | north | 4 of 5 | 10:27 | 10:31 |
+| kanchi | mercy | 5 of 5 | 3:54 | 4:19 |
+
+All five losses at Ponda are "Too few": too few men left to climb a wall, between 10:10 and 10:24. So Ponda on Hard can be won, by the plan `north`; on Medium both plans win 4 of 4.
+No error, and no battle without an end.
