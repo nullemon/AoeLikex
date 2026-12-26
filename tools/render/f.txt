@@ -727,15 +727,3 @@ ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=160-179/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=280-299/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=400-419/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=520-539/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=640-659/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=760-779/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=880-899/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1000-1019/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1120-1139/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1240-1259/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1360-1379/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1480-1499/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1600-1619/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1720-1739/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1840-1859/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
