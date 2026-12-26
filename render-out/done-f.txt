@@ -586,3 +586,4 @@ mkdir -p render-out/boatdraft && for w in swimmer; do for d in 1 3 6; do SAMPLES
 AGAIN=4 OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_story_2
 OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft earthwall_truth_1
 AGAIN=4 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story bazbahadur_truth_1
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft saraighat_truth_1
