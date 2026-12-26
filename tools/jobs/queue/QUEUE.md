@@ -129,3 +129,24 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
       - to claude/laptop-reports, folder station/rain: rain.mp4, rain-small.mp4, rain-sheet.jpg, shots.txt, and the result in station/rain.md. Each must be under 95 MB.
       - rain-4k.mp4 is NOT pushed anywhere: it stays on the laptop.
       - rain-4k.mp4 and the eight lossless shots stay on the laptop until the owner says they may go. Write the full path into station/rain.md: the owner can open the 4K film there at once.
+
+22. `single` (test station, after 20): Single Player, the new open match with a chosen opponent. Newest claude/wizardly-curie-rkbddg as it is (without 20), then unpack and apply in this order: 22_1_sp1.patch.gz (0b72dc86...), 22_2_sp2.patch.gz (b6b67abe...), 22_3_ai_wall.patch.gz (16676daa...); if index.html clashes, use --exclude=index.html and put its few lines in by hand; then `python3 tools/stamp.py`. First points 1, 3 and 4, push `station/single.md`, then the rest.
+
+   Run `bash tools/tests/single_station.sh <jobs at once> > station-single.txt`. It does, and prints one line for each match:
+
+   1. `quick`: lists, dice, limits, saving. Every line must begin with `ok`.
+   2. `lands`: places for three and four kingdoms on all eight lands, three sizes, two ages. Lines with `BAD` go into the report.
+   3. `play`: the slow newcomer against each of the five characters, Easy and Medium, four lands, seeds 1 to 3. WANTED: on Medium at least one win in the three seeds of every character and land; on Easy at least two in three. The time of the first blow must not be before 7 minutes on Medium.
+   4. `idle`: nobody gives an order. WANTED: never `won`, on any level.
+   5. `ordinary`: the ordinary player on Medium and Hard. WANTED: wins most on Medium, some on Hard.
+   6. `grow`: how many people the computer raises, limits 100, 200, 300 (80 minutes of play). WANTED: on Hard at least 90 of 100 of the limit, on Medium about 85.
+   7. `many`: three and four kingdoms, each alone, two teams, all against the player. WANTED: `blows at friends 0`; the newcomer on Medium wins at least one of three `all` and `teams`. (`against` is meant to be hard; only say how it goes.)
+   8. `speed`: time of one step with 300 people a side, alone on a quiet machine. Middle and 95 of 100.
+   9. `same`: `single_course.mjs` and `single_open.mjs` on the tree with and without the three patches (set `BASE=<folder without them>`): both files must be the same, line by line.
+
+   Report `station/single.md`: the verdict in the first line, then a table character by level (won / lost / open, minutes), then everything that is not as wanted, with land and seed. Say what was not run.
+
+
+   Known before you start (short checks, crowded machine): on a3cc37f the newcomer won all of 5 matches on Medium (five characters, seed 1) between minute 19 and 57, and before that 7 of 7 on the older base. The question for the series is whether Medium has become TOO easy: if the newcomer wins more than 9 of 10, or the ordinary player always before minute 20, say so with the numbers; the settings are `CALM` and `follow` in `js/rivals.js`.
+   Against two opponents at once, each alone, he had beaten one after 28 minutes and not the second after 60. Say how often such matches stay open.
+   Walls: `node tools/tests/walls.mjs 1 2 3 4 5 6 7 8 9 10 11 12`: wanted `all well`, holes closed within 60 s.
