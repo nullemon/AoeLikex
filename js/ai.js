@@ -476,8 +476,8 @@ export class AI {
   build(type, town, vills) {
     const at = this.spot(type, town);
     if (!at) { this.full[type] = this.g.time; return; }
-    // One worker alone takes the whole time: the larger the work, the more hands it sends, so that a barracks stands as soon as it used to.
-    const crew = [], want = this.g.mission ? 1 : Math.min(4, Math.ceil(BUILDINGS[type].time / 40), Math.max(1, Math.floor(vills.length / 4)));
+    // One worker alone takes the whole time. Only the wonder gets more hands (four): several builders on a small house cost more in walking than they save.
+    const crew = [], want = this.g.mission ? 1 : BUILDINGS[type].time >= 600 ? Math.min(4, Math.max(1, Math.floor(vills.length / 4))) : 1;
     while (crew.length < want) { const v = this.builder(vills.filter((q) => !crew.includes(q)), at[0], at[1]); if (!v) break; crew.push(v); }
     if (crew.length) this.g.placeBuilding(this.owner, type, at[0], at[1], crew);
   }

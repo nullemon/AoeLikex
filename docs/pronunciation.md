@@ -141,6 +141,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Siddis | SID-deez | sˈɪddiːz |  |
 | Jauhar | JOW-hur | ʤˈɔːhəɾ |  |
 | Kashid | KAA-shid | kˈɑːʃɪd |  |
+| Shiva Kashid | SHI-vaa KAA-shid | ʃˈɪʋɑː kˈɑːʃɪd | शिवा काशिद, a man’s name; short i as in Shivaji, not the English "SHEE-vuh" |
 | Hilal | hi-LAAL | hɪlˈɑːl |  |
 | Baji | BAA-jee | bˈɑːʤiː |  |
 | Prabhu | PRUB-hoo | pɾˈʌbʰuː |  |
@@ -261,29 +262,29 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Travancore | TRUH-vun-kohr | tɾˈʌʋənkoːɾ | the English form; in Malayalam Thiruvithamkoor |
 | Kollam | KOHL-lum | kˈoːllʌm | short o in Malayalam |
 | Kollam’s | KOHL-lumz | kˈoːllʌmz |  |
-| Kayamkulam | KAA-yum-koo-lum | kˈɑːjəmkʊlˌʌm | കായംകുളം |
-| Kayamkulam’s | KAA-yum-koo-lumz | kˈɑːjəmkʊlˌʌmz |  |
+| Kayamkulam | KAA-yum-koo-lum | kˌɑːjʌmkˈʊlʌm | കായംകുളം |
+| Kayamkulam’s | KAA-yum-koo-lumz | kˌɑːjʌmkˈʊlʌmz |  |
 | Varkala | VUR-kuh-luh | ʋˈʌɾkələ | വർക്കല |
-| Attingal | AA-ting-ul | ˈɑːtɪŋɡəl | ആറ്റിങ്ങൽ; the middle sound is not sure |
-| Colachel | KOH-luh-chul | kˈoːləʧəl | Tamil Kulachal, KOO-luh-chul |
+| Attingal | AA-ting-ul | ˈɑːttˌɪŋɡʌl | ആറ്റിങ്ങൽ; the middle sound is not sure |
+| Colachel | KOO-luh-chul | kˈʊlʌʧˌʌl | കുളച്ചൽ, Kulachal; the English spelling has o |
 | Kanyakumari | kun-YAA-koo-MAA-ree | kənjˌɑːkʊmˈɑːɾiː |  |
 | Padmanabhapuram | pud-muh-NAA-buh-poo-rum | pədmənˈɑːbʰəpʊɾˌʌm |  |
-| Padmanabha | pud-muh-NAA-buh | pədmənˈɑːbʰə | the deity of the great temple |
-| Trivandrum | tri-VUN-drum | tɾɪʋˈʌndɾəm | the English form |
+| Padmanabha | pud-muh-NAA-buh | pˌʌdmʌnˈɑːbʰɑː | the deity of the great temple |
+| Trivandrum | tri-VUN-drum | tɹɪvˈændɹəm | the English form |
 | Udayagiri | oo-duh-yuh-GI-ri | ˌʊdʌjəɡˈɪɾiː | the fort in Travancore |
 | Chanda | CHUN-daa | ʧˈʌndɑː |  |
 | Sahib | SAA-hib | sˈɑːhɪb |  |
 | Sahib’s | SAA-hibz | sˈɑːhɪbz |  |
 | Chanda Sahib | CHUN-daa SAA-hib | ʧˈʌndɑː sˈɑːhɪb |  |
-| Achyuta | UCH-yoo-tuh | ˈʌʧjʊtə | the same name as the Sanskrit Achyuta, here a captain |
-| Variyar | VAA-ri-yur | ʋˈɑːɾɪjəɾ | വാരിയർ |
+| Achyuta | UCH-yoo-tuh | ˈʌʧjˌuːtɑː | the same name as the Sanskrit Achyuta, here a captain |
+| Variyar | VAA-ri-yur | ʋˈɑːɾijˌɑːɾ | വാരിയർ |
 | Nair | NAAY-ur | nˈɑːjəɾ | not like the English "near" |
-| Nairs | NAAY-urz | nˈɑːjəɾz |  |
-| De Lannoy | duh LUN-oy | də lˈʌnoːj | Flemish and French name; in France "la-NWA"; not sure |
+| Nairs | NAAY-urz | nˈɑːjˌʌɾz |  |
+| De Lannoy | duh LUN-oy | dˌɛ lˈɑnˌɔj | Flemish and French name; in France "la-NWA"; not sure |
 | Lannoy | LUN-oy | lˈʌnoːj |  |
 | Eustache | uh-STAASH | əstˈɑːʃ | French; the French first vowel has no sign here |
 | Duijvenschot | DAI-vun-skhot | dˈəjvənskoːt | Dutch *ui* and *sch* have no sign here; close enough |
-| Rijtel | RAI-tul | ɾˈəjtəl | Dutch *ij* |
+| Rijtel | RAI-tul | ɾˈItˌɛl | Dutch *ij* |
 | Lachit | LAA-sit | lˈɑːsɪt | लाचित; in Assam the ch is said like s. Not sure which form the owner wants; the Hindi way would be LAA-chit |
 | Lachit’s | LAA-sits | lˈɑːsɪts | as above |
 | Borphukan | bor-PHOO-kun | bˌɔːɾpʰˈuːkˌɔːn | বৰফুকন, a title |
@@ -471,15 +472,15 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Rudradeva | rood-ruh-DAY-vuh | ɾʊdɾədˈeːʋə | रुद्रदेव |
 | Maharaja | muh-haa-RAA-juh | məhɑːɾˈɑːʤə | महाराज |
 | Ganapati | guh-nuh-puh-TI | ɡˌʌɳəpətˈɪ | गणपति; here a king |
-| Warangal | WUH-rung-gul | ʋˈʌɾəŋɡəl | वारंगल; not sure, in Telugu Orugallu |
+| Warangal | WUH-rung-gul | wˈʌɾʌŋɡˌʌl | वारंगल; not sure, in Telugu Orugallu |
 | Mahadeva | muh-haa-DAY-vuh | məhɑːdˈeːʋə | महादेव; here a king |
 | Mahadeva’s | muh-haa-DAY-vuz | məhɑːdˈeːʋəz | महादेव |
 | Devagiri | day-vuh-GI-ri | deːʋəɡˈɪɾɪ | देवगिरि |
-| Ambadeva | um-buh-DAY-vuh | əmbədˈeːʋə | अंबदेव |
-| Ambadeva’s | um-buh-DAY-vuz | əmbədˈeːʋəz | अंबदेव |
-| Mallikarjuna | mul-li-KAAR-joo-nuh | məllɪkˈɑːɾʤʊnə | मल्लिकार्जुन |
+| Ambadeva | um-buh-DAY-vuh | ˌʌmbʌdˈeːʋə | अंबदेव |
+| Ambadeva’s | um-buh-DAY-vuz | ˌʌmbʌdˈeːʋəz | अंबदेव |
+| Mallikarjuna | mul-li-KAAR-joo-nuh | mˌʌllɪkˈɑːɾʤʊnə | मल्लिकार्जुन |
 | Prataparudra | pruh-taa-puh-ROOD-ruh | pɾətɑːpəɾˈʊdɾə | प्रतापरुद्र |
-| Chandupatla | chun-doo-PUT-laa | ʧəndʊpˈʌʈlɑː | चंदुपटला; Telugu, not sure |
+| Chandupatla | chun-doo-PUT-laa | ʧˌʌndʊpˈʌtlɑː | चंदुपटला; Telugu, not sure |
 | Rajaraja’s | raa-juh-RAA-juz | ɾɑːʤəɾˈɑːʤəz | राजराज |
 | Kandalur Salai | KAAN-duh-loor SAA-lI | kˌɑːndʌlˈuɾ sˈɑːlI | कांदलूर शालै; Tamil, not sure |
 | Kerala | KAY-ruh-luh | kˈeːɾələ | केरल |
@@ -514,18 +515,18 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Murarbaji | moo-raar-BAA-jee | mʊɾɑːɾbˈɑːʤiː | मुरारबाजी |
 | Mirza | MEER-zaa | mˈiːɾzɑː | मिर्ज़ा |
 | Palkar | PAAL-kur | pˈɑːlkəɾ | पालकर |
-| Skandagupta | skun-duh-GOOP-tuh | skəndəɡˈʊptə |  |
-| Yashodharman | yuh-shoh-DHUR-mun | jəʃoːdʰˈʌɾmən |  |
-| Prakashadharma | pruh-kaa-shuh-DHUR-muh | pɾəkɑːʃədʰˈʌɾmə |  |
+| Skandagupta | skun-duh-GOOP-tuh | skˌʌndʌɡˈʊptə |  |
+| Yashodharman | yuh-shoh-DHUR-mun | jˌʌʃoːdʰˈʌɾmʌn |  |
+| Prakashadharma | pruh-kaa-shuh-DHUR-muh | pɾəkˌɑːʃʌdʰˈʌɾmɑː |  |
 | Toramana | toh-ruh-MAA-nuh | toːɾəmˈɑːɳə |  |
-| Mihirakula | mi-hi-ruh-KOO-luh | mɪhɪɾəkˈʊlə |  |
+| Mihirakula | mi-hi-ruh-KOO-luh | mˌɪhɪɾʌkˈʊlə |  |
 | Hunas | HOO-nuz | hˈuːɳəz |  |
 | Baladitya | baa-LAA-dit-yuh | bɑːlˈɑːdɪtjə |  |
 | Pushyamitras | poosh-yuh-MIT-ruz | pʊʃjəmˈɪtɾəz |  |
-| Bhitari | BHI-tuh-ree | bʰˈɪtəɾiː |  |
+| Bhitari | BHI-tuh-ree | bʰˈɪtʌɾiː |  |
 | Dashapura | duh-shuh-POO-ruh | dəʃəpˈʊɾə |  |
 | Mandsaur | mund-SOWR | məndsˈɔːɾ | मंदसौर |
-| Risthal | RIS-thul | ɾˈɪstʰəl |  |
+| Risthal | RIS-thul | ɾˈɪstʰˌʌl |  |
 | Sondani | sohn-DUH-nee | soːndˈʌniː |  |
 | Guptas | GOOP-tuhz | ɡˈʊptəz | गुप्त |
 | Gupta | GOOP-tuh | ɡˈʊptə | गुप्त |
@@ -602,3 +603,18 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Goa | GOH-aa | ɡˈoːɑː | गोवा |
 | Himalaya | hi-MAA-luh-yuh | hɪmˈɑːləjə | हिमालय |
 | Kashmir | kush-MEER | kəʃmˈiːɾ | कश्मीर |
+| Narahari | nuh-ruh-HUH-ree | nˌʌɾəhˈʌɾiː | नरहरि |
+| Rudra | ROOD-ruh | ɾˈʊdɾə | रुद्र, here a man’s family name |
+| Jinji | JIN-jee | ʤˈɪnʤiː | जिंजी, Gingee |
+| Vellore | vel-LOHR | ʋɛlˈoːɾ | the usual English form of வேலூர் |
+| Abdullah | ub-DOOL-laa | əbdˈʊllɑː | अब्दुल्ला |
+| Sajra | SAAJ-raa | sˈɑːʤɾɑː | साजरा |
+| Gojra | GOHJ-raa | ɡˈoːʤɾɑː | गोजरा |
+| Jalna | JAAL-naa | ʤˈɑːlnɑː | जालना |
+| Ranmast | run-MUST | ɾʌnmˈʌst | रणमस्त |
+| Sidhoji | sid-HOH-jee | sɪdʰˈoːʤiː | सिधोजी |
+| Nimbalkar | nim-BAAL-kur | nɪmbˈɑːlkəɾ | निंबाळकर |
+| Aurangabad | aw-RUNG-aa-baad | ɔːɾˈʌŋɡɑːbˌɑːd | औरंगाबाद |
+| Bahirji | buh-HIR-jee | bəhˈɪɾʤiː | बहिर्जी |
+| Sayyid Jan Muhammad | SUY-yid JAAN moo-HUM-mud | sˈʌjjɪd ʤˈɑːn mʊhˈʌmməd | सय्यद जान मुहम्मद |
+| Kesari | KAY-suh-ree | kˈeːsəɾiː | केसरी |

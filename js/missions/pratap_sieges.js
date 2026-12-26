@@ -56,7 +56,7 @@ export const chittor = {
   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
   land: plateau.with({ woods: 'hills', starts: [[50, 37], [78, 44]], soil: [1.04, 0.98, 0.88], keep: () => true, roads: [...plateau.roads, [[41, 37], [54, 37], [58, 34], [58, 26], [56, 20]], [[54, 37], [57, 44], [68, 45], [84, 45]], [[57, 47], [55, 52], [53, 58], [53, 68], [52, 77], [57, 84], [63, 94]]],
     sights: [['well', 51.5, 44.5], ['well', 52.5, 61.5], ['cart', 58.4, 48.2], ['cart', 45.6, 33.3], ['haystack', 51.5, 76.5], ['haystack', 48.6, 72.4], ['haystack', 58.4, 69.2], ['cow2', 49.2, 77.2], ['cow', 63.5, 81.5], ['peafan', 46.5, 68.8]] }),
-  story: 'It is the winter of 1567. Padshah Akbar has come to Chittor with guns, miners and a very large army. Prince Pratap, the future Maharana, is not here. His father, Maharana Udai Singh, has gone to the hills, so that Mewar will still have a king if the fort falls. The fort is left to two captains, Jaimal Rathore and Patta Chundawat. By day the guns open the wall. By night you can close it again. Hold Chittor.',
+  story: 'It was the winter of 1567. Padshah Akbar had come to Chittor with guns, miners and a very large army. Prince Pratap, the future Maharana, was not there. His father, Maharana Udai Singh, had gone to the hills, so that Mewar would still have a king if the fort fell. The fort was left to two captains, Jaimal Rathore and Patta Chundawat. By day the guns opened the wall. By night it could be closed again. Hold Chittor.',
   hint: 'Hold for five nights. By day stand in the gaps, by night let the masons close them.',
 
   setup(g) {

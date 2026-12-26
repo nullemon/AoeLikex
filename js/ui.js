@@ -141,6 +141,7 @@ export class UI {
       let err = g.cmdTrain(blds[0], arg);
       for (let n = 1; n < 5 && !err && inp.shift && UNITS[arg]; n++) { blds.sort((a, b) => a.queue.length - b.queue.length); if (g.cmdTrain(blds[0], arg)) break; } // with Shift five at once, or as many as can be paid
       if (err) { const what = queued(arg); this.toast(this.lack(what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
+      if (!err && UNITS[arg] && g.players[0].pop + (UNITS[arg].pop || 1) > g.players[0].popCap) this.toast(roomText(g), '', 6000); // said at once, not only when the man is ready and cannot come out
     } else if (act === 'sell' || act === 'buy') {
       const err = g.cmdTrade(0, act, arg);
       if (err) this.toast(err);
@@ -410,7 +411,7 @@ export class UI {
         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
         if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + `</div>`;
         if (e.kind === 'unit') {
-          if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
+          if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
         } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }
         else if (e.owner === 0 && e.hp < e.maxHp && g.workers(e)) { const n = g.workers(e); html += stat('extra', `Mended in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}`); }
         else if ((d.sacred || d.door) && d.brief) ; // its description says it

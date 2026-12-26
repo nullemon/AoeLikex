@@ -502,28 +502,28 @@
   "key": "285dd1898fc8"
  },
  "chittor_story": {
-  "s": 36.98,
+  "s": 37.48,
   "at": [
    0.04,
    3.98,
-   10.36,
-   14.83,
-   23.1,
-   28.79,
-   32.02,
-   35.28
+   10.2,
+   14.75,
+   23.57,
+   29.32,
+   32.6,
+   35.78
   ],
   "say": [
-   "It is the winter of fifteen sixty-seven.",
-   "Padshah Akbar has come to Chittor with guns, miners and a very large army.",
-   "Prince Pratap, the future Maharana, is not here.",
-   "His father, Maharana Udai Singh, has gone to the hills, so that Mewar will still have a king if the fort falls.",
-   "The fort is left to two captains, Jaimal Rathore and Patta Chundawat.",
-   "By day the guns open the wall.",
-   "By night you can close it again.",
+   "It was the winter of fifteen sixty-seven.",
+   "Padshah Akbar had come to Chittor with guns, miners and a very large army.",
+   "Prince Pratap, the future Maharana, was not there.",
+   "His father, Maharana Udai Singh, had gone to the hills, so that Mewar would still have a king if the fort fell.",
+   "The fort was left to two captains, Jaimal Rathore and Patta Chundawat.",
+   "By day the guns opened the wall.",
+   "By night it could be closed again.",
    "Hold Chittor."
   ],
-  "key": "828ea98ea6e6"
+  "key": "60430a46a35a"
  },
  "chittor_truth": {
   "s": 80.38,
@@ -1856,32 +1856,32 @@
   "key": "fb20f7e0d85f"
  },
  "kasahrada_story": {
-  "s": 50.94,
+  "s": 53.15,
   "at": [
    0.04,
-   6.5,
-   11.2,
-   14.83,
-   19.36,
-   26.45,
-   32.33,
-   37.61,
-   42.49,
-   47.29
+   6.63,
+   12.0,
+   15.55,
+   20.02,
+   27.23,
+   33.92,
+   39.51,
+   44.65,
+   49.35
   ],
   "say": [
-   "Your husband the king is dead, and the new king is your son Mularaja, a child.",
-   "You are Rani Naiki Devi, and you rule Gujarat for him.",
-   "From Ghazni comes Muhammad of Ghor.",
-   "He has crossed the desert and taken Nadol on his way.",
-   "His men and horses are thirsty, and he believes that a child cannot defend a kingdom.",
-   "North of you his road runs through a narrow way between Mount Abu and the hills.",
-   "Behind you is the river, and there is no other water for so many.",
-   "The lords of Nadol and Jalor wait with their riders.",
-   "The lord of Abu lies hidden in the woods above the narrow way.",
-   "Take your son up on the elephant, and let them see their king."
+   "The king of Gujarat was dead, and the new king was his son Mularaja, a child.",
+   "The child's mother, Rani Naiki Devi, ruled Gujarat for him.",
+   "From Ghazni came Muhammad of Ghor.",
+   "He had crossed the desert and taken Nadol on his way.",
+   "His men and horses were thirsty, and he believed that a child could not defend a kingdom.",
+   "North of the Rani's camp his road ran through a narrow way between Mount Abu and the hills.",
+   "Behind the camp was the river, and there was no other water for so many.",
+   "The lords of Nadol and Jalor waited with their riders.",
+   "The lord of Abu lay hidden in the woods above the narrow way.",
+   "Take the child up on the elephant, and let them see their king."
   ],
-  "key": "db3e103bd045"
+  "key": "ceb3348328a6"
  },
  "kasahrada_truth": {
   "s": 80.09,
@@ -2546,28 +2546,28 @@
   "key": "f361b1c95bcd"
  },
  "narmada_story": {
-  "s": 42.06,
+  "s": 41.54,
   "at": [
    0.04,
-   5.79,
-   9.29,
-   13.98,
-   21.75,
-   26.0,
-   33.08,
-   39.26
+   5.72,
+   9.2,
+   14.18,
+   21.36,
+   25.48,
+   32.55,
+   38.74
   ],
   "say": [
-   "You are Pulakeshin the Second, king of the Chalukyas and lord of the Deccan.",
-   "North of you rules Samrat Harsha.",
-   "Many kings have bowed to him, and now he comes for the south.",
-   "Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada.",
-   "He has more men than you, and he can choose his road.",
+   "Pulakeshin the Second was king of the Chalukyas and lord of the Deccan.",
+   "North of him ruled Samrat Harsha.",
+   "Many kings had bowed to Harsha, and now he came for the south.",
+   "Between the two armies stood the Vindhya hills, and three passes led through them down to the river Narmada.",
+   "Harsha had more men, and he could choose his road.",
    "But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths.",
    "Leave a few men at every pass, and keep the rest together where they can reach all three.",
    "And do not believe every cloud of dust."
   ],
-  "key": "9cec934d1d94"
+  "key": "53c1344ffd5a"
  },
  "narmada_truth": {
   "s": 73.56,
@@ -3176,28 +3176,28 @@
   "key": "2298a954db33"
  },
  "puri_story": {
-  "s": 39.83,
+  "s": 40.33,
   "at": [
    0.04,
-   4.51,
-   10.8,
-   17.58,
-   22.99,
-   25.63,
-   31.93,
-   35.2
+   4.34,
+   10.61,
+   17.45,
+   23.02,
+   25.57,
+   31.9,
+   35.57
   ],
   "say": [
-   "You are Pulakeshin the Second, king of the Chalukyas.",
-   "While you and your uncle fought over the throne, the lords of the coast stopped sending tribute.",
-   "They are the Mauryas of the Konkan, and they carry the name of a very old and very great house.",
-   "Their town is Puri, and people call it the Fortune of the western sea.",
-   "It lies on a headland.",
-   "Behind it is the sea, and before it is a creek that fills and empties twice a day.",
-   "Your ships already wait off the coast.",
-   "But a ship needs a landing place, and the landing places belong to Puri."
+   "Pulakeshin the Second was king of the Chalukyas.",
+   "While he and his uncle fought over the throne, the lords of the coast stopped sending tribute.",
+   "They were the Mauryas of the Konkan, and they carried the name of a very old and very great house.",
+   "Their town was Puri, and people called it the Fortune of the western sea.",
+   "It lay on a headland.",
+   "Behind it was the sea, and before it was a creek that filled and emptied twice a day.",
+   "The king's ships already waited off the coast.",
+   "But a ship needs a landing place, and the landing places belonged to Puri."
   ],
-  "key": "94ed4be7188b"
+  "key": "13daa020d4df"
  },
  "puri_truth": {
   "s": 58.84,
@@ -3906,30 +3906,28 @@
   "key": "f0cb343c8229"
  },
  "uncle_story": {
-  "s": 38.66,
+  "s": 40.98,
   "at": [
    0.04,
-   3.3,
-   9.85,
-   13.66,
-   18.2,
-   21.9,
-   26.72,
-   31.93,
-   35.57
+   8.47,
+   12.29,
+   18.0,
+   22.37,
+   27.77,
+   33.53,
+   37.88
   ],
   "say": [
-   "You are Pulakeshin the Second.",
-   "When your father died you were a child, and his brother Mangalesha took the throne.",
-   "Only until you are grown, people said.",
-   "Now you are grown, and he wants to give it to his own son.",
-   "So you left Vatapi with a few friends.",
-   "Your uncle has the great army, and it carries your own flag.",
-   "But an army must eat, and his men take their grain from the villages.",
-   "You have a store of grain and a few carts.",
+   "Pulakeshin the Second was a child when his father died, and his father's brother Mangalesha took the throne.",
+   "Only until the boy is grown, people said.",
+   "Now he was grown, and Mangalesha wanted to give the throne to his own son.",
+   "So Pulakeshin left Vatapi with a few friends.",
+   "His uncle had the great army, and it carried Pulakeshin's own flag.",
+   "But an army must eat, and the uncle's men took their grain from the villages.",
+   "Pulakeshin had a store of grain and a few carts.",
    "The villages will follow the one who feeds them."
   ],
-  "key": "4dd48f067ba7"
+  "key": "d6ba4aa42379"
  },
  "uncle_truth": {
   "s": 65.73,
@@ -4010,30 +4008,30 @@
   "key": "20181d37712c"
  },
  "vatapi_story": {
-  "s": 43.13,
+  "s": 43.64,
   "at": [
    0.04,
-   5.71,
-   10.32,
-   14.75,
-   17.83,
-   25.47,
-   32.43,
-   36.38,
-   40.12
+   4.85,
+   9.55,
+   14.01,
+   17.07,
+   25.15,
+   32.08,
+   36.02,
+   39.76
   ],
   "say": [
-   "You are Pulakeshin the Second, and you have been king for more than thirty years.",
-   "You once drove the Pallavas back to the walls of Kanchi.",
-   "Then you marched there again, and three times they threw you back.",
-   "Now they have followed you home.",
-   "Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left.",
-   "The town lies at the mouth of a narrow valley between two rocky hills, and behind it is the lake.",
+   "Pulakeshin the Second had been king for more than thirty years.",
+   "He had once driven the Pallavas back to the walls of Kanchi.",
+   "Then he marched there again, and three times they threw him back.",
+   "Now they had followed him home.",
+   "Their general Paranjothi stood on the plain before Vatapi, the king's capital, with more men than the king had left.",
+   "The town lay at the mouth of a narrow valley between two rocky hills, and behind it was the lake.",
    "Whoever holds the hills looks down into the streets.",
    "Hold both hills and the town until dark.",
-   "At night your men know the paths, and his do not."
+   "At night the men of Vatapi know the paths, and his do not."
   ],
-  "key": "a3af0ce0fe29"
+  "key": "1c8d91809174"
  },
  "vatapi_truth": {
   "s": 67.49,
@@ -4424,51 +4422,51 @@
   "key": "8ff73100b144"
  },
  "diwani_story": {
-  "s": 33.99,
+  "s": 33.86,
   "at": [
    0.04,
-   5.78,
-   13.37,
-   16.58,
-   23.71,
-   28.16,
-   31.4
+   5.11,
+   12.68,
+   15.88,
+   22.83,
+   28.05,
+   31.26
   ],
   "say": [
-   "You are Emperor Krishnadevaraya, and you have ruled for only a few months.",
-   "The Sultan of Bidar has called his lords together, and they are riding south as they do almost every year.",
-   "But it is no longer one army.",
-   "The Sultan rules in name, and each lord has his own land, his own camp and his own plans.",
-   "Your old minister Timmarasu has looked at their tents.",
-   "\"Do not fight five men,\" he says.",
+   "Emperor Krishnadevaraya had ruled for only a few months.",
+   "The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year.",
+   "But it was no longer one army.",
+   "The Sultan ruled in name, and each lord had his own land, his own camp and his own plans.",
+   "The emperor's old minister Timmarasu had looked at their tents.",
+   "\"Do not fight five men,\" he said.",
    "\"Fight one man, five times.\""
   ],
-  "key": "467b5405e269"
+  "key": "c794f07862d5"
  },
  "diwani_truth": {
-  "s": 46.81,
+  "s": 46.97,
   "at": [
    0.04,
    3.23,
    6.95,
    10.43,
    15.64,
-   20.42,
-   28.87,
-   34.22,
-   40.48
+   20.59,
+   29.03,
+   34.38,
+   40.64
   ],
   "say": [
    "What happened in fifteen oh nine.",
    "the armies met at a place called Diwani.",
    "Nobody knows today where it was.",
    "Sultan Mahmud was wounded, and his lords took him back.",
-   "The new king followed them and won again near Kovilkonda.",
+   "The new emperor followed them and won again near Kovilkonda.",
    "Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later.",
    "Mahmud was a ruler without power, held by his own ministers.",
    "Emperor Krishnadevaraya later helped him back to his throne and took a title from it.",
    "It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy."
   ],
-  "key": "e35f1bd69737"
+  "key": "c561001f88b2"
  }
 }
