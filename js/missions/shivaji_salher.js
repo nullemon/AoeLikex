@@ -52,7 +52,7 @@ export const salher = {
     const once = (key, text, bad) => { if (!(T.told ??= {})[key]) { T.told[key] = 1; say(g, text, bad); } };
     const riders = us.filter(rides), foot = us.filter((u) => !rides(u)), horse = foes.filter((u) => u.horse), post = foes.filter((u) => u.below && !u.runs), guard = foes.filter((u) => !u.horse && !u.below && !u.again), bodies = T.H.map((h, k) => { const list = horse.filter((u) => u.horse === k + 1); return { h, k, list, C: list.length ? centre(list) : CAMP }; }).filter((b) => b.list.length);
     if (g.time > 3) once('smoke', 'From the wall: smoke in the west. Our riders are coming!'); if (g.time > 14) once('turn', 'Let Prataprao Gujar ride up, strike, and turn away.');
-    if (!mine(g, 0, 'suryajikakde').length) once('kakde', guard.some((u) => u.type === 'camelgun') ? 'Suryaji Kakde has fallen. The guns on the camels are still firing.' : 'Suryaji Kakde has fallen.', true);
+    if (!mine(g, 0, 'suryajikakde').length) once('kakde', guard.some((u) => u.type === 'camelgun') ? 'Suryaji Kakde is wounded and carried away. The guns on the camels are still firing.' : 'Suryaji Kakde is wounded and carried away.', true);
     for (const u of riders) if (far(u, WEST) < 8 && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // fresh horses wait there
 
     // ---- both armies at the camp at the same moment
@@ -125,6 +125,6 @@ export const salher = {
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['The gates of Salher open', 'The two armies met in the middle of the camp, and the gates of Salher opened. The emperor’s great camp was taken.'];
-    return { prataprao: ['Prataprao Gujar is struck down', 'His riders scatter over the hills, and nobody draws the enemy away any more.'], moropant: ['Moropant Pingle is struck down', 'His men carry him back into the trees. The fort waits in vain.'] }[T.end] || ['Each alone', 'The two armies came one after the other, and each was beaten alone. There was no more food in Salher.'];
+    return { prataprao: ['Prataprao Gujar is wounded and carried away', 'His riders scatter over the hills, and nobody draws the enemy away any more.'], moropant: ['Moropant Pingle is wounded and carried away', 'His men carry him back into the trees. The fort waits in vain.'] }[T.end] || ['Each alone', 'The two armies came one after the other, and each was beaten alone. There was no more food in Salher.'];
   },
 };

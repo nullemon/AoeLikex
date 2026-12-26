@@ -41,7 +41,7 @@ export const gudapura = {
       for (const [type, n] of Object.entries(w.men)) for (const u of station(put(g, type, 1, O + w.at[0], O + w.at[1], many(g, g.difficulty === 'easy' ? n : n * 0.8), 3))) u.work = k;
     });
     for (const [x, y] of [[13, 52], [17, 50]]) calm(raise(g, 'farm', 1, O + x, O + y));
-    for (const [type, x, y, n, w] of [['swordsman', 32, 40, 7, 4], ['swordsman', 40, 32, 7, 2], ['spearman', 36, 38, 9, 3], ['horseman', 37, 35, 8, 3], ['archer', 32, 41, 6, 6], ['archer', 41, 32, 6, 2]]) station(put(g, type, 1, O + x, O + y, many(g, g.difficulty === 'standard' ? n * 0.88 : n), w));
+    for (const [type, x, y, n, w] of [['swordsman', 32, 40, 7, 4], ['swordsman', 40, 32, 7, 2], ['spearman', 36, 38, 9, 3], ['horseman', 37, 35, 8, 3], ['archer', 32, 41, 6, 6], ['archer', 41, 32, 6, 2]]) station(put(g, type, 1, O + x, O + y, many(g, n * ({ standard: 0.8, hard: 0.9 }[g.difficulty] || 1)), w));
     station([...put(g, 'devabhata', 1, O + 33, O + 36), ...put(g, 'nagarjuna', 1, O + 32, O + 35)]);
     CHIEFS.forEach((c, k) => {
       const own = put(g, c.type, 0, O + c.at[0], O + c.at[1] - 1); let row = 1;
@@ -164,7 +164,7 @@ export const gudapura = {
   truth: '<b>What happened about 1180:</b> Prithviraj Chauhan took the fort. His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured. Devabhata, who held on, lost. The only account is a poem written at the king’s own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer. Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign. That they were here, and had to be won over, is our idea. Nobody knows for certain where Gudapura lay; some think of Gurgaon. So the first deed we know of him was a war inside his own family.',
   ending(g) {
     if (g.over === 'victory') { const n = CHIEFS.filter((c, k) => g.task.g[k].loyal).map((c) => c.name); return ['Gudapura is won', n.length ? `${names(n)} ${n.length > 1 ? 'trust' : 'trusts'} the king now. His cousin has fled to the north.` : 'The fort has fallen, but the commanders ride home in silence. They have obeyed the king. They do not yet trust him.']; }
-    return g.task.end === 'alone' ? ['The king is alone', 'One after another they have gone home. A king whom nobody follows is only a boy on a horse.'] : ['Prithviraj Chauhan has fallen', 'His cousin has the throne that he wanted, and the three commanders bow to the new king.'];
+    return g.task.end === 'alone' ? ['The king is alone', 'One after another they have gone home. A king whom nobody follows is only a boy on a horse.'] : ['Prithviraj Chauhan is wounded and carried away', 'His cousin has the throne that he wanted, and the three commanders bow to the new king.'];
   },
 };
 
@@ -328,7 +328,7 @@ export const mahoba = {
   ending(g) {
     const T = g.task, robbed = T.v.filter((q) => q === 1 || q === 3).length;
     if (g.over === 'victory') return ['Home again', `${T.safe} of your ${T.all} men came back. ${robbed ? 'The villages will not forget that they were robbed.' : 'The villages will not forget that they were paid.'}`];
-    return T.end === 'few' ? ['Too few came home', 'A raid is won only when the men are home again. Most of them stay behind in Bundelkhand.'] : ['Prithviraj Chauhan has fallen', 'He wanted the Chandela king to know his name. Now the singers of Mahoba have it.'];
+    return T.end === 'few' ? ['Too few came home', 'A raid is won only when the men are home again. Most of them stay behind in Bundelkhand.'] : ['Prithviraj Chauhan is wounded and carried away', 'He wanted the Chandela king to know his name. Now the singers of Mahoba have it.'];
   },
 };
 function work(g, u) { const f = g.findNode(u.x, u.y, 'food', 9, u); if (f) g.cmdGather([u], f); }

@@ -1,0 +1,136 @@
+{
+ "title": "Ponda and the road from the mountains, April 1675",
+ "centre": [
+  15.4125,
+  74.0109
+ ],
+ "km": [
+  6.6,
+  7.615
+ ],
+ "size": [
+  78,
+  90
+ ],
+ "north": 0,
+ "steep": 15,
+ "slope": 7,
+ "above": 75,
+ "valley": 0.4,
+ "pocket": 600,
+ "woods": "coast",
+ "crag": "basalt",
+ "soil": [
+  1.22,
+  0.82,
+  0.62
+ ],
+ "trees": {
+  "edge": 0.2,
+  "hill": 0.3,
+  "slope": 0.22,
+  "plain": 0.05,
+  "forest": 0.6
+ },
+ "marks": {
+  "Fort": [
+   15.4128,
+   73.9892
+  ],
+  "Camp": [
+   15.4015,
+   73.998
+  ],
+  "Gap": [
+   15.4115,
+   74.0225
+  ],
+  "Ghat": [
+   15.417,
+   74.0395
+  ],
+  "Wood": [
+   15.4075,
+   74.0085
+  ]
+ },
+ "road": [
+  {
+   "name": "ghat",
+   "line": [
+    "Ghat",
+    [
+     15.4155,
+     74.034
+    ],
+    [
+     15.4125,
+     74.028
+    ],
+    "Gap",
+    [
+     15.4115,
+     74.014
+    ],
+    "Wood",
+    [
+     15.405,
+     74.003
+    ],
+    "Camp"
+   ],
+   "follow": "easy",
+   "clear": 5
+  },
+  {
+   "name": "fort",
+   "line": [
+    "Camp",
+    [
+     15.4065,
+     73.9925
+    ],
+    "Fort"
+   ],
+   "clear": 4
+  }
+ ],
+ "open": [
+  {
+   "at": "Fort",
+   "r": 19
+  },
+  {
+   "at": "Camp",
+   "r": 9
+  }
+ ],
+ "forest": [
+  {
+   "at": [
+    "Wood",
+    0,
+    -9
+   ],
+   "r": 5
+  },
+  {
+   "at": [
+    "Wood",
+    6,
+    8
+   ],
+   "r": 5
+  }
+ ],
+ "town": [
+  {
+   "at": "Camp",
+   "r": 7
+  }
+ ],
+ "starts": [
+  "Camp",
+  "Fort"
+ ]
+}

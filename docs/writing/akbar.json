@@ -107,7 +107,7 @@
    "Ikhtiyar-ul-Mulk leaves the far side of the city and comes with fresh men.",
    "Ikhtiyar-ul-Mulk sees that the gate stays shut. He comes with every man he has!",
    "Muhammad Husain Mirza is wounded, and his horse can go no farther. They bring him before the Padshah.",
-   "Ikhtiyar-ul-Mulk has fallen. His men look round for him.",
+   "Ikhtiyar-ul-Mulk is struck from his horse. His men look round for him.",
    "They turn and ride away to the east. Ahmedabad is free.",
    "There is little bread left in the city. Aziz Koka cannot hold it much longer.",
    "Trumpets and drums! Now everybody hears who is here, in the camps and in the city.",
@@ -190,7 +190,7 @@
   "nr": 6,
   "title": "Ahmadnagar: Prince Murad",
   "when": "Ahmadnagar, December 1595 to February 1596",
-  "story": "<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offers something, think well before you say no.",
+  "story": "<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offered something, the prince had to think well before he said no.",
   "hint": "Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.",
   "goals": [
    "Bring down the wall",

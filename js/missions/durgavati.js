@@ -157,7 +157,7 @@ export const narrai = {
   judge(g) {
     const T = g.task, R = hero(g, 'durgavati', 'Rani Durgavati'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const guns = mine(g, 1, 'cannon'), foes = mine(g, 1).filter((u) => u.type !== 'cannon'), riders = foes.filter((u) => u.troop >= 0 && !u.fled);
-    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'They have taken the mouth of the gorge. Arjun Das has fallen there.', true); ping(g, MOUTH); }
+    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'They have taken the mouth of the gorge. Arjun Das is wounded there and carried away.', true); ping(g, MOUTH); }
     if (T.said < 2 && g.time > 11) { T.said = 2; say(g, 'They do not trust the gorge. Ride towards them until they see the Rani, then lead them slowly back through the village.'); }
     if (T.said < 3 && g.time > GUNS - 130) { T.said = 3; say(g, 'Far off, a slow line of dust. Those are the cannon.', true); const c = guns[0]; if (c) ping(g, c); }
 
@@ -372,7 +372,7 @@ export const narrai2 = {
 
   truth: '<b>What happened on the second day:</b> they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women chose to die in the fire, the jauhar. Asaf Khan hid most of the treasure from Padshah Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.',
   ending(g) {
-    if (g.over === 'victory') return [g.task.end === 'night' ? 'The guns never arrived' : 'Asaf Khan turns back', 'Asaf Khan took his guns back down the road. That evening nobody in the council said a word about caution.'];
-    return [g.task.end === 'rani' ? 'The Rani must leave the field' : 'The gorge is lost', 'The gorge belonged to the cannon, and the Rani’s elephant stood alone. In Garha they will never forget her.'];
+    if (g.over === 'victory') return [g.task.end === 'night' ? 'The cannon never arrived' : 'The cannon are silent', 'The three cannon were silent, and the gorge still belonged to Rani Durgavati. That evening nobody in the council said a word about caution.'];
+    return [g.task.end === 'rani' ? 'The Rani must leave the field' : 'The gorge is lost', 'The gorge belonged to the cannon, and Rani Durgavati was led wounded from the field on her elephant.'];
   },
 };

@@ -34,7 +34,7 @@ export const tarain = {
     const T = g.task, say = (text, bad) => g.events.push({ type: 'say', text, bad });
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled), men = mine(g, 0).filter((u) => !u.fled);
     const n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1))), reserve = n(10) + n(6);
-    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are! Stay here with spears and elephants. When their riders charge, attack them from the sides.'); }
+    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are! Keep spears and elephants in front, and the archers one step behind them: then their horse archers are shot at too. When their lancers charge, attack them from the sides.'); }
     if (!T.total) T.total = foes.length + reserve;
     const left = foes.length + (T.fresh ? 0 : reserve);
     // both sides hold something back: a second line of Ghurid horse, and the clans that come late to the king's side
@@ -104,7 +104,7 @@ export const tarain = {
 
     if (king) king.crown = 1; // see hero() in kit.js
     mend(g);
-    const weak = king && king.hp < king.maxHp * 0.4;
+    const weak = king && king.hp < king.maxHp * 0.5; // early enough to lead him out: seven seconds were too few
     if (weak && !T.weak) say('Prithviraj Chauhan is badly wounded. Pull him out of the fight!', true);
     T.weak = !!weak;
     if (!king) g.over = 'defeat';
@@ -123,6 +123,6 @@ export const tarain = {
 
   truth: '<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj Chauhan did not ride after him. He turned to win back the fort of Tabarhind instead. A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.',
   ending(g) {
-    return g.over === 'victory' ? ['The field is won', `The Ghurids ride for the hills. ${g.stats[0].lost} of your men and ${g.stats[1].lost} of theirs are dead.`] : ['Prithviraj Chauhan has fallen', 'Without its king the Rajput line comes apart, clan by clan.'];
+    return g.over === 'victory' ? ['The field is won', `The Ghurids ride for the hills. ${g.stats[0].lost} of your men and ${g.stats[1].lost} of theirs are dead.`] : ['Prithviraj Chauhan is wounded and carried away', 'Without its king the Rajput line comes apart, clan by clan.'];
   },
 };

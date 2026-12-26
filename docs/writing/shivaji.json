@@ -208,7 +208,7 @@
   "nr": 6,
   "title": "Chakan",
   "when": "Chakan, 21 June to 15 August 1660",
-  "story": "While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was <b>Firangoji Narsala</b>. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. Hold out for as many days as you can.",
+  "story": "While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was <b>Firangoji Narsala</b>. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. He had to hold out for as many days as he could.",
   "hint": "Dust means that they are digging. Put men at the north-east tower to dig too, or build a second wall.",
   "goals": [
    "Hold Chakan for twelve minutes",
@@ -389,7 +389,7 @@
    "Tanaji Malusare is down. Bring Suryaji to the men, or they will run."
   ],
   "won": "The gate was taken, and Kondhana belonged to Shivaji Maharaj again.",
-  "lost": "Both brothers had fallen, and the ropes hung empty in the dark. Kondhana stayed with the emperor’s men.",
+  "lost": "Both brothers were wounded, and the ropes hung empty in the dark. Kondhana stayed with the emperor’s men.",
   "truth": "<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji Malusare’s brother Suryaji gathered the men again, and the gate was opened. The oldest Maratha chronicle says that 1,200 men of the fort died. In it Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is often said to honour him, but it is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.",
   "sources": [
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
@@ -441,7 +441,7 @@
   ],
   "won": "The last loads disappeared among the hills, and Daud Khan was too tired to follow. The road home was open.",
   "lost": "The train was broken up and the road was closed. The forts had to wait for their money.",
-  "truth": "<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its twenty loads is our own picture.",
+  "truth": "<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://archive.org/download/life-of-shivaji-keluskar-takakhav/Life%20of%20Shivaji%20%28Keluskar%20-%20Takakhav%29_djvu.txt",
@@ -451,7 +451,10 @@
    "The account of Bhimsen was read only as Sarkar tells it; for the course of the battle Sarkar is nearly the only source, with a few points from Sabhasad.",
    "How the treasure was carried is not told in the pages we opened; Takakhav says that it went ahead with a separate party.",
    "The date 17 October comes from the Jedhe chronology, through Sarkar."
-  ]
+  ],
+  "other lost": {
+   "evening": "By evening the train had not reached the hills, and in the dark nobody could guard it. Keep riders beside every part of the train, so that it never stands still."
+  }
  },
  {
   "nr": 12,
@@ -470,7 +473,7 @@
    "They are following. Let them come far.",
    "Moropant’s foot soldiers are in the trees. The camp is almost empty.",
    "Now, both together!",
-   "Suryaji Kakde has fallen. The guns on the camels are still firing.",
+   "Suryaji Kakde is wounded and carried away. The guns on the camels are still firing.",
    "Ikhlas Khan is taken. Treat him with respect.",
    "From the wall: we have eaten the last of the rice. Make haste!",
    "Ikhlas Khan turns round. He is riding back to the camp!",
@@ -519,20 +522,20 @@
    "We are inside. Not a word. Spread out.",
    "Trumpets, now! All of you!",
    "They are running to the gate. They think we are an army.",
-   "Two trumpets in one place frighten nobody. Move apart.",
-   "The commander has come out with his sword drawn.",
+   "Two trumpets in one place frighten nobody. Move them apart until their small rings do not touch.",
+   "The commander has come out with his sword drawn. Send Kondaji Farzand’s swordsmen against him and his guard: trumpeters cannot fight.",
    "Dawn. Light the signal for Annaji.",
    "A guard is looking this way. Out of the light!",
    "A guard cries out. The nearest houses are waking up! Sound the trumpets before they can count us.",
    "A man of ours has picked up the trumpet.",
    "Somebody at the gate has counted us! They are coming back. Sound the trumpets again.",
    "They have opened the gate themselves and are running out!",
-   "The commander has fallen. His men have nobody to lead them now.",
-   "Now change places. From the same spot a trumpet frightens nobody twice.",
-   "They have heard these trumpets from there before. Change places before you sound them."
+   "The commander is beaten. His men have nobody to lead them now.",
+   "Now change places. From the same spot a trumpet frightens nobody twice, and the men need 48 seconds for breath.",
+   "They have heard these trumpets from there before. Walk each one out of his red ring before you sound them."
   ],
   "won": "When the sun came up, the soldiers of the fort saw how few men had come. By then the gates were taken.",
-  "lost": "Somebody inside kept calm and counted the sixty. Panhala closed its gates again.",
+  "lost": "Somebody inside kept calm and counted the sixty. Panhala closed its gates again. Keep the trumpeters apart and away from the fighting, send the swordsmen against those who come out to fight, and sound the trumpets again before the frightened men can count.",
   "truth": "<b>What happened at Panhala:</b> Kondaji Farzand and sixty chosen men climbed the hill in the dark, each helping the next by the hand. At the top they blew their trumpets on different sides and charged. Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Shivaji Maharaj’s soldiers. Officials were beaten until they showed where money was hidden. Much of this comes from a poem of the time. Another old source says that some soldiers of the fort had agreed to help before. The Maharaj came about ten days later and stayed a month. Bijapur sent its general Bahlol Khan to win the fort back.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt"
@@ -540,6 +543,26 @@
   "unsure": [
    "Sarkar, who draws on Jayaram’s Sanskrit poem, a history of Bijapur and the Jedhe chronology, is the only account we could open; two other pages could not be reached.",
    "The size of the garrison is not given in our source."
+  ],
+  "other lost": {
+   "Kondaji Farzand": "Without him nobody knew the way back to the rock, and Panhala closed its gates again. Keep him behind his men until the commander comes out.",
+   "morning": "By daylight everybody could count the sixty, and Panhala closed its gates again. Sound the trumpets again as soon as the men have breath."
+  },
+  "headings": {
+   "won": "Panhala is taken",
+   "lost": "Too few",
+   "lost: Kondaji Farzand": "Kondaji Farzand is wounded and carried away",
+   "lost: morning": "It grows light"
+  },
+  "goals in the panel": [
+   "Trumpeters who stand well: … of …, needs …",
+   "Houses inside a white ring: … of 6",
+   "A trumpet is heard as far as its white ring",
+   "Two within 9 steps sound like one: red",
+   "Each walks 5 steps out of his red ring",
+   "The trumpeters draw breath: …",
+   "… in fear at the gate: sound there",
+   "Soldiers in the fort: …, they give up at …"
   ]
  },
  {
@@ -605,6 +628,7 @@
  },
  {
   "nr": 15,
+  "id": "ponda",
   "title": "Ponda",
   "when": "Fort Ponda near Goa, April to May 1675",
   "story": "<b>Chhatrapati Shivaji Maharaj</b> had been a crowned king since the summer before. Ponda guarded the inland side of Goa, and he had failed here before. Muhammad Khan held the fort for Bijapur with food for four months. The Maharaj had foot soldiers, miners and men with axes. Five hundred ladders were being made, and five hundred gold bracelets waited for the first men on the wall. Bahlol Khan wanted to come down through the mountains and help the fort. There were many trees along his road. Do not run out of wood.",
@@ -620,7 +644,24 @@
    "The road is closed with trees. That buys us time.",
    "No wood for ladders! We put too much on the road.",
    "The ditch is full. Ladders forward!",
-   "They are laying down their arms. Let them live."
+   "They are laying down their arms. Let them live.",
+   "The axes are at work in the forest, and the miners before the wall.",
+   "There is no wood left for the road.",
+   "The miners need wood for the bank.",
+   "The miners need wood to fill the ditch.",
+   "The first man is on the wall. A gold bracelet for him!",
+   "They have thrown a ladder down.",
+   "The last ladder on this side is down. Make new ones!",
+   "The gate opens! They want to drive the miners away.",
+   "The gate opens! They want to burn the ladders.",
+   "They have burned a ladder!",
+   "Bahlol Khan’s army is in the mountains!",
+   "They are cutting their way through the trees.",
+   "One barrier is open. The next still holds.",
+   "The road is open, and Bahlol Khan is coming!",
+   "Ladders forward!",
+   "No wood for ladders yet.",
+   "Nobody stands ready at the ditch. Bring the men there first."
   ],
   "won": "The ladders held, and Ponda was taken before the other army was over the mountains.",
   "lost": "Bahlol Khan’s drums sounded behind the camp. The ladders stayed in the grass, and Ponda stayed with Bijapur.",
@@ -638,6 +679,7 @@
  },
  {
   "nr": 16,
+  "id": "vellore",
   "title": "Vellore",
   "when": "Fort Vellore in the far south, May 1677 to summer 1678",
   "story": "<b>Narahari Rudra</b> was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home. The great fort of Jinji had opened its gates, and the king rode on. He left Narahari Rudra the hard one. Vellore stood behind a wide ditch full of deep water, with crocodiles in it, so people said. Abdullah Khan did not mean to give it up. But there were two hills beside it, and from there guns could reach the fort. Build there, and feed the camp. This will take more than a year.",
@@ -654,7 +696,19 @@
    "They are coming out by night! Guard the fields!",
    "Gojra has its first gun. Now we can see into the fort.",
    "A deserter says there is fever inside, and no word from Bijapur.",
-   "Abdullah Khan asks for terms."
+   "Abdullah Khan asks for terms.",
+   "There is nothing left to eat. Men are leaving!",
+   "The first cart from Jinji: rice, stone and two more men.",
+   "They have taken a cart!",
+   "The first tower on Gojra stands. They have seen it too.",
+   "The gun needs three towers around it before it can fire.",
+   "Sajra has its first gun. Fire at their storehouses!",
+   "Do not go near the gate! They shoot from the wall.",
+   "They are coming out by night! They want the storehouse!",
+   "They are coming out by night! They want the towers on the hill!",
+   "Men with sacks on the north road. Catch them before the gate!",
+   "Caught! Their rice goes to the camp kitchen.",
+   "Grain has come into Vellore."
   ],
   "won": "Abdullah Khan marched out with honour, and the gate over the deep water opened. Narahari Rudra had waited longer than the fort could hold out.",
   "lost": "The camp was empty, and the hills belonged to the birds again. Vellore still stood in its water.",
@@ -711,6 +765,7 @@
  },
  {
   "nr": 18,
+  "id": "lastride",
   "title": "The Last Ride",
   "when": "Between Jalna and the fort Patta, November 1679",
   "story": "<b>Chhatrapati Shivaji Maharaj</b> was on his way home from Jalna. He was about fifty, and more than thirty of those years he had spent in the saddle. This time it had gone wrong. His army had plundered Jalna, and its loads were too heavy. <b>Ranmast Khan</b> had caught up with the rear, and Sidhoji Nimbalkar had turned to face him. A much larger force was coming from Aurangabad. <b>Bahirji</b>, the Maharaj’s chief scout, knew a way through the hills. It was no path for heavy loads. Decide what the army can do without.",
@@ -726,7 +781,16 @@
    "A secret message from Kesari Singh: go now, before they close the ring.",
    "No more news from the rear guard.",
    "Third night. Nobody sleeps. Keep walking.",
-   "Lights on the hill. That is Patta!"
+   "Lights on the hill. That is Patta!",
+   "Bahirji has found the second path. It comes out behind their guards.",
+   "They have caught one of the loads.",
+   "They are carrying the load off to their pass. The way out is free.",
+   "New riders from Aurangabad are on the track!",
+   "Ranmast Khan’s riders are right behind the column!",
+   "Riders watch the way out. Leave them a load: they will carry it off.",
+   "The ring is closing before Patta!",
+   "The gate stays shut while their riders are at our heels!",
+   "Six riders go back to Sidhoji. He can hold a little longer."
   ],
   "won": "The gate of Patta closed behind Chhatrapati Shivaji Maharaj. The treasure was lost, and the kingdom was kept.",
   "lost": "The ring had closed, and there was no path left. Bahirji searched the hills until morning.",

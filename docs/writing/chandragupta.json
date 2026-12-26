@@ -21,7 +21,7 @@
    "The hills. How many are we?"
   ],
   "won": "Chandragupta Maurya had lost a battle and kept an army. In the evening Chanakya asked what he had learnt.",
-  "lost": "The army was gone, and with it the men who had believed in Chandragupta Maurya. When the gates open, run at once.",
+  "lost": "The army was gone, and with it the men who had believed in Chandragupta Maurya. Go from wood to wood, and only while the horses of the chariots drink.",
   "truth": "<b>What happened about 322 BCE:</b> we do not know. No one who was there has left a word. The first defeat is a legend, written down many centuries later. It says that Chandragupta Maurya, on the run, heard a woman scold her child. The child had burnt its fingers in the middle of a hot dish. “You are like the king,” she said. “Eat from the edge!” So he began again, at the borders. It is a good story, and it may even be true. That he was young, that he had little and that he won is told by Greek and Roman writers as well.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chandragupta_Maurya",
@@ -45,14 +45,28 @@
    "The horses have drunk. The chariots are coming again!",
    "He is on the horse, behind the rider. “You are late,” he says.",
    "They are all round Chanakya!",
-   "Her child has burnt its fingers. “You are like the king,” she says. “Eat from the edge!”"
+   "Her child has burnt its fingers. “You are like the king,” she says. “Eat from the edge!”",
+   "A wood hides … men from the chariots. It does not hide them from the soldiers on foot, who come later.",
+   "Their soldiers on foot are close to a wood on the …. They go in among the trees. Leave it for the next one!"
   ],
   "headings": {
    "won": "Away, and alive",
    "lost": "The army is gone",
-   "lost: he fell": "Chandragupta Maurya has fallen",
+   "lost: he fell": "Chandragupta Maurya is wounded and carried away",
    "lost: Chanakya taken": "Chanakya is a prisoner"
-  }
+  },
+  "other lost": {
+   "he fell": "Without Chandragupta Maurya nobody marched against the Nanda king again. Keep him inside the trees while the chariots hunt.",
+   "Chanakya taken": "The soldiers of the king had caught the teacher, and with him the plan. Send a rider to him as soon as he falls behind."
+  },
+  "goals in the panel": [
+   "Go to the first woods. Each hides … men",
+   "Chariots hunt, all of them: stay hidden … s",
+   "Then run, … s. The next wood: … s",
+   "Chariots drink for … s: run to the next wood",
+   "The run takes about … s. Whoever is late stays",
+   "Their foot soldiers search every wood"
+  ]
  },
  {
   "id": "pataliputra",
@@ -98,15 +112,20 @@
    "The village is lost again. Its grain goes to the city.",
    "The first grain is in the camp. Where there is food, men come to join us.",
    "Bhaddasala is wounded and is led from the field. His men lay down their arms.",
-   "The … is with us. Its men will guard it with us.",
+   "The … is with us. Six of its men take up spears, but alone they cannot hold it. Leave ten of ours.",
    "His men are marching to the …!",
-   "Half of his army is coming out! It is going to the …."
+   "Half of his army is coming out! It is going to the ….",
+   "Five more men have come to the camp. They wait there for orders."
   ],
   "headings": {
    "won": "The palace is open",
    "lost": "The army is gone",
-   "lost: he fell": "Chandragupta Maurya has fallen",
+   "lost: he fell": "Chandragupta Maurya is wounded and carried away",
    "lost: villages": "Nobody trusts him any more"
+  },
+  "other lost": {
+   "he fell": "Without Chandragupta Maurya the villages went back to the Nanda king. Keep him behind his soldiers when Bhaddasala comes out.",
+   "the army": "Too few men were left to hold a single village. Do not meet the army of Bhaddasala before hunger has thinned it."
   }
  },
  {
@@ -146,12 +165,12 @@
    "The upper crossing stands for the old ferry at Hund, the lower for the narrows at Attock. The feint, the two columns and the counting of elephants are invented."
   ],
   "more messages": [
-   "The elephants are tired. A tired one frightens nobody. Let them stand and drink.",
+   "The elephants are tired. A tired one frightens nobody. Let them stand and drink, and do not march them further than you must.",
    "He is trying the …. We have less than half a minute.",
    "They are marching to the …!",
    "Two columns are marching to the … and the …!",
    "The ferrymen say: they have all their baggage with them.",
-   "The ferrymen say: their baggage is still in the camp. That is strange.",
+   "The ferrymen say: their baggage is still in the camp. Men who leave their baggage mean to turn round on the way.",
    "The ferrymen say: only the column to the … has its baggage with it.",
    "They turn! It was a trick. They are going to the …!",
    "Now he tries all three at once. Divide the elephants!",
@@ -160,17 +179,24 @@
    "He holds the …. Drive him back, or show him the elephants!",
    "We stand on his bank. Come back, or this will never end!",
    "Too many have died. Another fight like this, and nobody will want to talk.",
-   "He has stopped. There are too many soldiers at the tent. Send them away."
+   "He has stopped. There are too many soldiers at the tent. Send them away.",
+   "The ferrymen say: he is gathering every man. Next he will try all three crossings at once. Put elephants at each of them now."
   ],
   "headings": {
    "won": "A treaty on the Indus",
    "lost": "Nobody wants to talk",
    "lost: a crossing": "He is over the river",
-   "lost: he fell": "The Samrat has fallen"
+   "lost: he fell": "The Samrat is wounded and carried away"
   },
   "other lost": {
    "a crossing": "His whole army is coming over the Indus. Send elephants to every crossing before his men are there.",
-   "he fell": "Without him there is nobody who could make peace. Keep him behind the elephants."
-  }
+   "he fell": "Without him there was nobody who could make peace. Keep him behind the elephants."
+  },
+  "goals in the panel": [
+   "He holds the …: … s to drive him back",
+   "All three at once in … s: elephants to each",
+   "An elephant counts 4, a tired one 2",
+   "A man counts a half, the Samrat 6"
+  ]
  }
 ]

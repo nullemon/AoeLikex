@@ -104,7 +104,7 @@ export const hydaspes = {
     const king = mine(g, 0, 'porus')[0], weak = king && king.hp < king.maxHp * 0.4;
     if (weak && !T.weak) say('King Porus is badly wounded. Pull him out of the fight!', true);
     T.weak = !!weak;
-    if (T.prince && !mine(g, 0, 'prince').length) { T.prince = false; say('The prince has fallen beside his chariot.', true); }
+    if (T.prince && !mine(g, 0, 'prince').length) { T.prince = false; say('The prince is wounded beside his chariot, and his men carry him back.', true); }
     for (const u of mine(g, 0, 'porus')) u.crown = 1; // see hero() in kit.js
     if (!mine(g, 0, 'porus').length) { T.end = 'porus'; g.over = 'defeat'; }
     else if (!g.ents.some((e) => !e.dead && e.owner === 0 && e.type === 'town')) { T.end = 'camp'; g.over = 'defeat'; }
@@ -125,7 +125,7 @@ export const hydaspes = {
 
   truth: '<b>What happened in 326 BCE:</b> King Porus lost the battle, but not his kingdom. His son was among the dead, and his chariots had stuck fast in the wet mud. He himself fought on from his elephant until he was wounded in the shoulder. Asked how he wished to be treated, he answered: in a kingly way. Alexander gave him back his realm and added a larger country to it. The Greek writers who tell us this wrote centuries later, and their numbers disagree. Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night’s march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum.',
   ending(g) {
-    if (g.over === 'victory') return ['The bank is held', 'Alexander’s last crossing has failed. He sends a man to ask for peace, one king to another.'];
-    return g.task.end === 'camp' ? ['The camp is lost', 'Macedonian pikes stand around the Royal Hall.'] : ['King Porus has fallen', 'The great elephant sinks to its knees, and the line breaks.'];
+    if (g.over === 'victory') return ['King Porus still stands', 'The last attack was spent, and King Porus still sat on his elephant before the Royal Hall. Alexander sent a man to speak with him, one king to another.'];
+    return g.task.end === 'camp' ? ['The camp is lost', 'Macedonian pikes stand around the Royal Hall.'] : ['King Porus is wounded and carried away', 'The great elephant sinks to its knees. King Porus is led from the field, and the line breaks.'];
   },
 };

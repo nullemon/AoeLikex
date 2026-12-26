@@ -1,6 +1,6 @@
 # Reading script for the narrator
 
-Every text of the battles in the menu, in playing order: 166 recordings, 17,379 words, about 124 minutes of speech. Made by `tools/voice/script.py` from the game's own texts: run it again after a text has changed, and do not edit it by hand.
+Every text of the battles in the menu, in playing order: 166 recordings, 17,389 words, about 124 minutes of speech. Made by `tools/voice/script.py` from the game's own texts: run it again after a text has changed, and do not edit it by hand.
 
 **How to read.** Calm, warm, not acted, as if telling it to one person at night. About 140 words a minute. Few pauses, but long ones: a full breath after each sentence. Numbers of years as one says them: 1576 is "fifteen seventy-six", 326 BCE is "three twenty-six B C E".
 
@@ -216,7 +216,7 @@ Names: Pulakeshin = poo-luh-KAY-shin; Chalukyas = chuh-LOOK-yuz; Mauryas = MAWR-
 
 **puri_truth.wav** · after the battle: what really happened · 141 words, about 60 seconds
 
-> What happened about 615: The poem at Aihole says that Pulakeshin II besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. You have to imagine the ships.
+> What happened about 615: The poem at Aihole says that Pulakeshin II besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. The ships have to be imagined.
 
 Names: Aihole = AI-ho-lay; Pulakeshin = poo-luh-KAY-shin; Puri = POO-ree; Mauryas = MAWR-yuz; Konkan = KOHN-kun; Elephanta = el-i-FAN-tuh; Salsette = sal-SET; Rajapuri = RAA-juh-poo-ree; Samrat = sum-RAAT; Ashoka = uh-SHOH-kuh
 
@@ -433,9 +433,9 @@ Names: Muhammad of Ghor = moo-HUM-mud of GOHR; Prithviraj = PRITH-vee-raaj; Chau
 
 ## The First Siege (Rajasthan, spring 1291)
 
-**ranthambore_story.wav** · before the battle · 93 words, about 40 seconds
+**ranthambore_story.wav** · before the battle · 94 words, about 40 seconds
 
-> Hammir Dev Chauhan was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall you can only wait for them. Outside the gate you can burn them. The Sultan was an old man, and he counted his dead.
+> Hammir Dev Chauhan was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall his men could only wait for them. Outside the gate they could burn them. The Sultan was an old man, and he counted his dead.
 
 Names: Hammir = hum-MEER; Dev = DAYV; Chauhan = chow-HAAN; Ranthambore = run-thum-BHAWR; Jalaluddin = juh-laal-ood-DEEN; Sultan = sool-TAAN; Delhi = DEL-lee; Gurdan = GOOR-daan; Saini = SAI-nee; Jhain = JHAA-een
 
@@ -685,7 +685,7 @@ Names: Maharana = muh-haa-RAA-naa; Pratap = pruh-TAAP; Mewar = may-WAAR; Padshah
 
 **haldighati_1.wav** · picture 1 · 82 words, about 35 seconds
 
-> Four times Padshah Akbar, the Mughal emperor, sent messengers to Mewar. Four times Maharana Pratap refused to stand before his throne. On the eighteenth of June 1576, three hours after sunrise, he waited at the pass of Haldighati. The rock there, when you crush it, is as yellow as turmeric. With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur. On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor.
+> Four times Padshah Akbar, the Mughal emperor, sent messengers to Mewar. Four times Maharana Pratap refused to stand before his throne. On the eighteenth of June 1576, three hours after sunrise, he waited at the pass of Haldighati. The rock there, when it is crushed, is as yellow as turmeric. With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur. On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor.
 
 Names: Padshah = paad-SHAAH; Akbar = UK-bur; Mughal = MOO-gul; Mewar = may-WAAR; Maharana = muh-haa-RAA-naa; Pratap = pruh-TAAP; Haldighati = hul-dee-GHAA-tee; Rajputs = RAAJ-poots; Afghans = UF-gaanz; Hakim = huh-KEEM; Khan = KHAAN; Sur = SOOR; Man Singh = MAAN SING; Amber = AAM-bayr; Rajput = RAAJ-poot
 
@@ -731,9 +731,9 @@ Names: Man Singh = MAAN SING; Gogunda = goh-GOON-daa; Haldighati = hul-dee-GHAA-
 
 ## Mohi (Rajasthan, 1577)
 
-**mohi_story.wav** · before the battle · 83 words, about 35 seconds
+**mohi_story.wav** · before the battle · 84 words, about 35 seconds
 
-> Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him. He went on, for his empire was large. Now the armies that he had left in Mewar were called away too, one column after another. Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg. If you strike while the columns are near, they will turn round. If you wait too long, Mohi will have walls. Choose the hour well.
+> Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him. He went on, for his empire was large. Now the armies that he had left in Mewar were called away too, one column after another. Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg. If the Maharana struck while the columns were near, they would turn round. If he waited too long, Mohi would have walls. Choose the hour well.
 
 Names: Padshah = paad-SHAAH; Akbar = UK-bur; Maharana = muh-haa-RAA-naa; Pratap = pruh-TAAP; Mewar = may-WAAR; Mohi = MOH-hee; Mujahid = moo-JAA-hid; Beg = BAYG
 
@@ -746,9 +746,9 @@ Names: Mohi = MOH-hee; Padshah = paad-SHAAH; Akbar = UK-bur; Mewar = may-WAAR; M
 
 ## Kumbhalgarh (Rajasthan, spring 1578)
 
-**kumbhalgarh_story.wav** · before the battle · 78 words, about 35 seconds
+**kumbhalgarh_story.wav** · before the battle · 79 words, about 35 seconds
 
-> Maharana Pratap was born behind these walls. Now Shahbaz Khan lay before them, and he did not go home when the season turned, as others did. The wall was good. The cistern was not. Every man who stayed here drank from it. Mewar could live without Kumbhalgarh; it could not live without its Maharana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take along whom you can.
+> Maharana Pratap was born behind these walls. Now Shahbaz Khan lay before them, and he did not go home when the season turned, as others did. The wall was good. The cistern was not. Every man who stayed here drank from it. Mewar could live without Kumbhalgarh; it could not live without its Maharana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take along all who can come.
 
 Names: Maharana = muh-haa-RAA-naa; Pratap = pruh-TAAP; Shahbaz = shaah-BAAZ; Khan = KHAAN; Mewar = may-WAAR; Kumbhalgarh = KOOM-bhul-gurh
 
@@ -917,9 +917,9 @@ Names: Bajiprabhu = baa-jee-PRUB-hoo; Deshpande = daysh-PAAN-day; Shivaji = shi-
 
 ## Chakan (Maharashtra, June to August 1660)
 
-**chakan_story.wav** · before the battle · 90 words, about 40 seconds
+**chakan_story.wav** · before the battle · 93 words, about 40 seconds
 
-> While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. Shaista Khan, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was Firangoji Narsala. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. Hold out for as many days as you can.
+> While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. Shaista Khan, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was Firangoji Narsala. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. He had to hold out for as many days as he could.
 
 Names: Shivaji = shi-VAA-jee; Maharaj = muh-haa-RAAJ; Panhala = pun-HAA-laa; Shaista = shaa-IS-taa; Khan = KHAAN; Aurangzeb = AW-rung-zayb; Pune = POO-nay; Chakan = CHAA-kun; Firangoji = fi-RUN-goh-jee; Narsala = NUR-saa-laa
 
@@ -1000,7 +1000,7 @@ Names: Shivaji = shi-VAA-jee; Maharaj = muh-haa-RAAJ; Surat = SOO-rut; Daud = da
 
 **dindori_truth.wav** · after the battle: what really happened · 104 words, about 45 seconds
 
-> What happened near Dindori: the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its twenty loads is our own picture.
+> What happened near Dindori: the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.
 
 Names: Dindori = din-DOH-ree; Marathas = muh-RAA-thaaz; Prataprao = pruh-taap-RAAW; Gujar = GOO-jur; Ikhlas = ikh-LAAS; Khan = KHAAN; Daud = daa-OOD; Bhimsen = BHEEM-sayn; Nasik = NAA-sik; Maratha = muh-RAA-thaa
 
@@ -1226,9 +1226,9 @@ Names: Man Singh = MAAN SING; Gogunda = goh-GOON-daa; Haldighati = hul-dee-GHAA-
 
 ## Ahmadnagar: Prince Murad (Maharashtra, Winter 1595–1596)
 
-**ahmednagar_murad_story.wav** · before the battle · 96 words, about 40 seconds
+**ahmednagar_murad_story.wav** · before the battle · 100 words, about 45 seconds
 
-> Prince Murad was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offers something, think well before you say no.
+> Prince Murad was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offered something, the prince had to think well before he said no.
 
 Names: Murad = moo-RAAD; Padshah = paad-SHAAH; Akbar = UK-bur; Ahmadnagar = EH-mud-nuh-gur; Sultana = sool-TAA-naa; Chand = CHAAND; Bibi = BEE-bee
 

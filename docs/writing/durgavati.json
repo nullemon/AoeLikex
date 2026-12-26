@@ -49,7 +49,7 @@
    "Finish before the cannon arrive"
   ],
   "messages": [
-   "They have taken the mouth of the gorge. Arjun Das has fallen there.",
+   "They have taken the mouth of the gorge. Arjun Das is wounded there and carried away.",
    "Wait. Let them come in.",
    "Now! From the hills, from all sides!",
    "The first riders are already looking for the way back.",
@@ -82,7 +82,7 @@
   "hint": "Choose between the night attack with few men and the morning battle against cannon.",
   "goals": [
    "Decide: attack by night or fight by day",
-   "Make Asaf Khan leave",
+   "Silence the three cannon",
    "Rani Durgavati must live"
   ],
   "messages": [
@@ -93,8 +93,8 @@
    "The prince is wounded. Bring him to safety.",
    "Many are leaving with him. Those who stay, stay with the Rani."
   ],
-  "won": "Asaf Khan took his guns back down the road. That evening nobody in the council said a word about caution.",
-  "lost": "The gorge belonged to the cannon, and the Rani’s elephant stood alone. In Garha they will never forget her.",
+  "won": "The three cannon were silent, and the gorge still belonged to Rani Durgavati. That evening nobody in the council said a word about caution.",
+  "lost": "The gorge belonged to the cannon, and Rani Durgavati was led wounded from the field on her elephant.",
   "truth": "<b>What happened on the second day:</b> they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women chose to die in the fire, the jauhar. Asaf Khan hid most of the treasure from Padshah Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.82733/2015.82733.Akbar-Nama-Vol-Ii_djvu.txt",

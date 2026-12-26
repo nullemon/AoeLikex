@@ -116,6 +116,6 @@ export const threekings = {
   truth: '<b>What happened in the first years of his reign, perhaps about 340:</b> A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment. It was written by Harishena, a man of his own court, so it praises him. It does not say where they fought, and of the third name only the end can still be read. That it was Kaushambi, and that they came by three roads, is a guess. The size of the armies is ours too. The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician. The pillar is Samrat Ashoka’s, six centuries older than the poem. Most think that it first stood in Kaushambi. Today it stands at Prayagraj.',
   ending(g) {
     if (g.over === 'victory') return ['Three roads, three victories', 'Each came alone, and each went home alone. The plain knows now whom his father chose.'];
-    return g.task.end === 'king' ? ['Samrat Samudragupta has fallen', 'His father chose him, and nobody after him. The three kings divide the plain.'] : ['Kaushambi is taken', 'The Samrat was outside, and the gate was open. Now he stands before his own walls.'];
+    return g.task.end === 'king' ? ['Samrat Samudragupta is wounded and carried away', 'His father chose him, and nobody after him. The three kings divide the plain.'] : ['Kaushambi is taken', 'The Samrat was outside, and the gate was open. Now he stands before his own walls.'];
   },
 };

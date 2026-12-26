@@ -10,6 +10,7 @@ import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { engines, doused, tremble, hangs } from './fortworks.js';
+import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
@@ -42,6 +43,7 @@ export class Renderer {
     this.sprites = sprites;
     this.N = MAP_SIZE; // tiles along one side of the land being drawn
     this.cam = { x: 0, y: 0, zoom: 1 };
+    this.grip = 1; // how firmly the world sits on whole screen pixels: 1 at rest and while gliding, 0 while the zoom changes (origin())
     this.vw = 1; this.vh = 1; this.dpr = 1;
     this.fog = document.createElement('canvas');
     this.fog.width = this.fog.height = MAP_SIZE + 4; // two tiles of black all round, so that no light line is left at the edge of the land
@@ -105,26 +107,41 @@ export class Renderer {
   }
   // canvas (CSS px) -> world tile coordinates
   pick(px, py) {
-    const z = this.cam.zoom;
-    return toWorld((px - this.vw / 2) / z + this.cam.x, (py - this.vh / 2) / z + this.cam.y);
+    const z = this.cam.zoom, [ox, oy] = this.origin();
+    return toWorld((px - ox) / z, (py - oy) / z);
   }
   project(x, y) {
-    const [sx, sy] = toScreen(x, y), z = this.cam.zoom;
-    return [(sx - this.cam.x) * z + this.vw / 2, (sy - this.cam.y) * z + this.vh / 2];
+    const [sx, sy] = toScreen(x, y), z = this.cam.zoom, [ox, oy] = this.origin();
+    return [sx * z + ox, sy * z + oy];
   }
+  // ONE PLACE FOR THE WHOLE WORLD. Where the map pixel (0, 0) lies on the canvas, in CSS pixels. At rest and while the view glides it is a whole pixel of the screen:
+  // the ground, every house, wall, tree and man are then moved by the same whole step, and nothing shifts against its neighbour. While the zoom changes (grip < 1)
+  // nothing is set on whole pixels, neither the world nor a single picture in it (see blit): the picture grows and shrinks as one piece.
+  origin() {
+    const z = this.cam.zoom, d = this.dpr;
+    return [this.held(d * (this.vw / 2 - this.cam.x * z)) / d, this.held(d * (this.vh / 2 - this.cam.y * z)) / d];
+  }
+  held(v) { const g = this.grip; return g >= 1 ? Math.round(v) : g <= 0 ? v : v + (Math.round(v) - v) * g; }
+  // A place in map pixels, set on the screen's grid as firmly as the moment allows. o: this.ox or this.oy
+  onGrid(v, o) { return (this.held(v * this.k + o) - o) / this.k; }
   zoomAt(px, py, factor) {
-    const [wx, wy] = this.pick(px, py);
-    this.cam.zoom = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, this.cam.zoom * factor));
-    const [sx, sy] = toScreen(wx, wy), z = this.cam.zoom;
-    this.cam.x = sx - (px - this.vw / 2) / z;
-    this.cam.y = sy - (py - this.vh / 2) / z;
+    const z0 = this.cam.zoom, wx = (px - this.vw / 2) / z0 + this.cam.x, wy = (py - this.vh / 2) / z0 + this.cam.y; // the map pixel under the pointer stays under it
+    const z = this.cam.zoom = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, z0 * factor));
+    this.cam.x = wx - (px - this.vw / 2) / z;
+    this.cam.y = wy - (py - this.vh / 2) / z;
+  }
+  // The wheel: the zoom glides to where the wheel has been turned to, in real time, and the place under the pointer stays where it is.
+  zoomBy(px, py, factor) {
+    const from = this.zoomTo || this.cam.zoom;
+    this.zoomTo = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, from * factor)); this.zoomAround = [px, py];
+    if (Math.abs(this.zoomTo / this.cam.zoom - 1) < 1e-4) this.zoomTo = null;
   }
 
   homeZoom() { return Math.min(1.15, Math.max(0.7, this.vw / 1100)); }
   // Glide to a closer or wider view, keeping the middle of the visible map in place. steps: +1 closer, -1 wider, 0 back to normal.
   zoomStep(steps) {
     const from = this.zoomTo || this.cam.zoom, to = steps ? from * 1.35 ** steps : this.homeZoom();
-    this.zoomTo = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, to));
+    this.zoomTo = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, to)); this.zoomAround = null;
   }
   // Show the player some places, one after another, and come back. Any touch, key or movement of the view ends it at once. places: [{ x, y }] in tiles
   tour(places, stay) { // stay: the view does not go back to where it was
@@ -142,8 +159,8 @@ export class Renderer {
   }
   glideZoom(dt) {
     if (!this.zoomTo) return;
-    const f = this.zoomTo / this.cam.zoom, near = Math.abs(f - 1) < 0.004;
-    this.zoomAt(this.vw / 2, (this.vh - (this.padBottom || 0) + (this.padTop || 0)) / 2, near ? f : f ** Math.min(1, dt * 11));
+    const f = this.zoomTo / this.cam.zoom, near = Math.abs(f - 1) < 0.004, [px, py] = this.zoomAround || [this.vw / 2, (this.vh - (this.padBottom || 0) + (this.padTop || 0)) / 2];
+    this.zoomAt(px, py, near ? f : f ** (1 - Math.exp(-dt * 13))); // by the clock, not by the frame: a slow frame goes as far as two quick ones
     if (near) this.zoomTo = null;
   }
 
@@ -174,15 +191,18 @@ export class Renderer {
     ctx.restore();
   }
   draw(game, view, alpha, dt) {
-    const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
+    const ctx = this.ctx, dpr = this.dpr, map = game.map;
     this.game = game; this.fit(game);
     this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size; this.sprites.crag = map.land && map.land.crag;
     this.glideZoom(dt); this.travel(dt);
     this.clampCam();
+    const z = this.cam.zoom; // after the glide: the zoom and the place of the view belong to the same moment
+    // While the zoom changes, nothing holds on to whole screen pixels; a moment after it has come to rest everything does again (without a jerk: over a tenth of a second).
+    this.grip = z !== this.zoomWas || this.zoomTo ? 0 : dt > 0 ? Math.min(1, (this.grip ?? 1) + dt / 0.1) : 1; this.zoomWas = z;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(8,10,8)';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    const [jx, jy] = tremble(), ox = dpr * (this.vw / 2 - this.cam.x * z) + Math.round(jx * dpr), oy = dpr * (this.vh / 2 - this.cam.y * z) + Math.round(jy * dpr), k = dpr * z;
+    const [jx, jy] = tremble(), ox = this.held(dpr * (this.vw / 2 - this.cam.x * z)) + Math.round(jx * dpr), oy = this.held(dpr * (this.vh / 2 - this.cam.y * z)) + Math.round(jy * dpr), k = dpr * z;
     ctx.setTransform(k, 0, 0, k, ox, oy);
     this.k = k; this.ox = ox; this.oy = oy;
     ctx.imageSmoothingQuality = 'medium';
@@ -239,8 +259,9 @@ export class Renderer {
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
-    const aged = this.crowded(game);
+    const aged = this.crowded(game); wakes(this, ctx, game, list);
     for (const c of game.corpses) {
+      if (UNITS[c.type].boat) { if (c.t < downFor && game.visibleAt(c.x, c.y)) goingDown(this, ctx, game, c); continue; }
       const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
       const t = c.t + (aged.get(c) || 0);
       if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
@@ -304,7 +325,9 @@ export class Renderer {
       while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       shineThrough(this, ctx, wait, e.z, game.time);
       this.bits.upTo(ctx, e.z);
-      if (e.kind === 'unit') {
+      if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
+      else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
+      else if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
@@ -474,7 +497,7 @@ export class Renderer {
     let spare = 1, seenN = 0, nearN = 0, ahead = null, coarse = null;
     this.shores = [];
     ctx.imageSmoothingEnabled = this.smooth(groundDensity(!fine));
-    ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, Math.round(this.ox), Math.round(this.oy)); // whole screen pixels, or blades and pebbles flicker while the view glides
+    ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, this.ox, this.oy); // the same place as everything that stands on it (whole screen pixels at rest: origin())
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
       if (this.beyond.has(key) && Math.max(0, left - cx, cx - right) / (W / 2 + 2 * M) + Math.max(0, top - cy - H / 2, cy + H / 2 - bottom) / (H / 2 + 2 * M) >= 1) continue;
@@ -509,12 +532,12 @@ export class Renderer {
   blit(ctx, f, sx, sy) {
     if (!f || !f.img) return;
     if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
-      const x = (Math.round(sx * this.k + this.ox) - this.ox) / this.k, y = (Math.round(sy * this.k + this.oy) - this.oy) / this.k;
+      const x = this.onGrid(sx, this.ox), y = this.onGrid(sy, this.oy);
       const was = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = this.smooth(f.pixel);
       const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p;
       if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
-        const [at, a, b, c, d] = f.cut, m = (Math.round((t + at / p) * this.k + this.oy) - this.oy) / this.k, h = (m - t) * p;
+        const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p;
         ctx.drawImage(f.img, a, 0, b - a, h, l + a / p, t, (b - a) / p, m - t); ctx.drawImage(f.img, c, h, d - c, f.sh - h, l + c / p, m, (d - c) / p, (f.sh - h) / p);
       } else ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, l, t, f.sw / p, f.sh / p);
       ctx.imageSmoothingEnabled = was;
@@ -794,6 +817,8 @@ export class Renderer {
       ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e.id) ? '#ffffff' : PLAYERS[e.owner].color;
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
+    // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? '#ff6a55' : '#ffffff'; ctx.stroke(); }
     for (const e of seen) if (e.def.sacred) {
       const [x, y] = at(e);
       ctx.beginPath(); for (let n = 0; n < 10; n++) { const r = u * (n % 2 ? 2.7 : 6.2), a = (n * Math.PI) / 5; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); } ctx.closePath();
