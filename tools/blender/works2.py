@@ -3,11 +3,11 @@ and an open ditch set with bamboo stakes. See kit.py for how to run; the pieces 
 
     python3 tools/blender/works2.py <outdir> wall_a8 | wall_a9                  16 pictures, one for every way the neighbours can stand (1 west, 2 east, 4 north, 8 south)
     python3 tools/blender/works2.py <outdir> wall_a8_hurt | wall_a9_hurt        the same battered and broken, two of each (manifest group "hurts", per 2)
-    python3 tools/blender/works2.py <outdir> wall_a8_fall | wall_a9_fall        the collapse (ruin.py), six pictures, the last one stays
+    python3 tools/blender/works2.py <outdir> wall_a8_fall | wall_a9_fall        the collapse, culm by culm and trunk by trunk, six pictures, the last one stays
     python3 tools/blender/works2.py <outdir> wall_end_a8 | wall_end_a9          where it stops in open ground: west, east, north, south, each whole, battered, broken
     python3 tools/blender/works2.py <outdir> gate_x_a9 | gate_x_open_a9 | gate_y_a9 | gate_y_open_a9 | gate_x_a9_hurt | gate_y_a9_hurt | gate_x_a9_fall | gate_y_a9_fall
     python3 tools/blender/works2.py <outdir> ditch_x | ditch_y | ditch_x_hurt | ditch_y_hurt | ditch_x_fall | ditch_y_fall      two tiles square; the last picture of the fall is the ditch trodden flat
-    python3 tools/blender/works2.py <outdir> proof <folder for the three proof pictures>      a run of the packed pieces as the game lays them (needs every sheet in <outdir>)
+    python3 tools/blender/works2.py <outdir> proof <folder for the proof pictures> [wall_a8 wall_a9 ditch]      a run of the packed pieces as the game lays them (needs every sheet in <outdir>)
     python3 tools/blender/kit.py <outdir> install                               into assets/sprites and the manifest
 
 In the game a wall or gate takes these pictures when its style is 8 or 9 (e.style, as 5 is basalt and 7 the barrier of felled trees). MASKS=.. draws only some pictures."""
@@ -20,6 +20,7 @@ if FALLS and not ARG.startswith('ditch'): os.environ['FALL'] = '1'
 from kit import *
 from core import OUT, WHAT, SPR, TMP
 import core as pa, ruin
+from mathutils import noise as N3
 import walls as W, bld_hall as H
 PI2 = 2 * math.pi
 ways = W.ways
@@ -81,8 +82,8 @@ def rails8(p, q, o, own, zs=(.25, .66), cut=None):
     for z in zs:
         P = lambda t, dz=0: p + e * t + o + Vector((0, 0, Z8 + z + dz))
         if cut and z > .5:
-            if cut[0] > .04: rod(P(0), P(cut[0]) - Vector((0, 0, .10)), .024, SPLIT(), seg=7)
-            if cut[1] < L - .04: rod(P(cut[1]) - Vector((0, 0, .16)), P(L), .024, SPLIT(), seg=7)
+            if cut[0] > .10: rod(P(0), P(cut[0]) - Vector((0, 0, .10)), .024, SPLIT(), seg=7)
+            if cut[1] < L - .12: rod(P(cut[1]) - Vector((0, 0, .16)), P(L), .024, SPLIT(), seg=7)
         else: rod(P(0), P(L), .024, SPLIT(), seg=7)
         n = max(1, round(L * 12))
         for k in range(n):
@@ -129,12 +130,25 @@ def end8(mask, state):
         if k in gone: continue
         culm(at(u, 0, Z8 - .12 - .16 * q), at(u + lean, own.uniform(-.03, .03) * (k > 0), Z8 + h - .16 * q), .034, GREEN[3] if k == 0 else own.choice(GREEN), own, tip=q < .45 or k % 2 == 0, split=True)
     a, b = ways(mask)[0]; o = Vector((0, -.052, 0)) if a else Vector((.052, 0, 0))
-    rod(at(-.5, 0, Z8 + .25) + o, at(.10 - .08 * state, 0, Z8 + .20) + o, .024, SPLIT(), seg=7); rod(at(-.5, 0, Z8 + .66) + o, at(-.14 - .10 * state, 0, Z8 + .62) + o, .024, SPLIT(), seg=7)
-    for k in range(6 - 2 * state): u = -.5 + (k + .5) / 12; c = at(u, 0, Z8 + .66 - .01 * k) + o * 1.35; e = d * .026; rod(c - e - Vector((0, 0, .042)), c + e + Vector((0, 0, .042)), .012, CANE(), seg=5)
-    for k in range(7 - state): u = -.5 + (k + .5) / 12; c = at(u, 0, Z8 + .25 - .004 * k) + o * 1.35; e = d * .026; rod(c - e - Vector((0, 0, .042)), c + e + Vector((0, 0, .042)), .012, CANE(), seg=5)
+    if state < 2: rod(at(-.5, 0, Z8 + .25) + o, at(.10 - .08 * state, 0, Z8 + .20) + o, .024, SPLIT(), seg=7)
+    else: rod(at(-.42, 0, Z8 + .07) + o * 3.2, at(.06, 0, Z8 + .03) + o * 3.6, .024, SPLIT(), seg=7)      # broken: no rail is left across the one tall culm; one lies along the bank
+    if state < 2: rod(at(-.5, 0, Z8 + .66) + o, at(-.14 - .12 * state, 0, Z8 + .62) + o, .024, SPLIT(), seg=7)
+    for k in range((4, 3, 0)[state]): u = -.5 + (k + .5) / 12; c = at(u, 0, Z8 + .66 - .01 * k) + o * 1.35; e = d * .026; rod(c - e - Vector((0, 0, .042)), c + e + Vector((0, 0, .042)), .012, CANE(), seg=5)
+    for k in range((7, 6, 0)[state]): u = -.5 + (k + .5) / 12; c = at(u, 0, Z8 + .25 - .004 * k) + o * 1.35; e = d * .026; rod(c - e - Vector((0, 0, .042)), c + e + Vector((0, 0, .042)), .012, CANE(), seg=5)
     for k in range((3, 4, 6)[state]):      # culms that have fallen over, none across another
         u, v, an = .10 + .09 * k, own.choice((-1, 1)) * own.uniform(.18, .40), own.uniform(-.45, .45); q = at(u, v, .13 if abs(v) > .3 else .20); e = at(math.cos(an) * .20, math.sin(an) * .20, 0); culm(q - e, q + e - Vector((0, 0, .04)), .032, own.choice(GREEN), own, tip=k % 2 == 0, split=True)
     for k in range(9): u, v = own.uniform(.30, .62), own.uniform(-.45, .45); tuft(*at(u, v, 0).xy, .0, own, 7, own.uniform(.10, .17))
+
+
+def fall8(t):
+    """The fence comes down, t from 0 to 1: each culm breaks at the bank and lies down one of its slopes, side by side, none across another; the rails and half the culms burn away."""
+    own = random.Random(877); bank(3, **BANK8)
+    for i in range(13):
+        x = -.5 + i / 12; h = H8 + own.uniform(-.10, .07); side = own.choice((-1, 1)); jit = own.uniform(-.07, .07); part = own.choice((1, .6, 0, 0, .45, 0, .8)); p = min(1, max(0, (t - own.uniform(0, .34)) / .55)) ** 1.6; stump = own.uniform(.05, .20); c = own.choice(GREEN)
+        if p < .02: culm((x, 0, Z8 - .1), (x, 0, Z8 + h), .034, c, own); continue
+        culm((x, 0, Z8 - .1), (x, 0, Z8 + stump), .034, c, own, tip=False, split=True); th = p * (math.pi / 2 + .50); base = Vector((x, side * .05 * p, Z8 + stump * (1 - p) + .03 * p)); d = Vector((math.sin(jit) * math.sin(th), side * math.cos(jit) * math.sin(th), math.cos(th))); L = (h - stump) * (1 - (1 - part) * min(1, p * 1.3))
+        if L > .10: culm(base, base + d * L, .033, c, own, tip=part == 1, split=True)
+    if t < .3: rails8((-.5, 0), (.5, 0), (0, -.052), own)
 
 
 # ------------------------------------------------------------------ style 9: stockade of palm trunks
@@ -186,10 +200,10 @@ def wall9(mask, s=0, cx=0, cy=0, bank_=True, skip=()):
             edge = k == 3; h = H9 if edge else H9 + own.uniform(-.20, .14); r = .095 if edge else own.uniform(.086, .104); j = (0, 0) if edge else (own.uniform(-.016, .016) * abs(b), own.uniform(-.016, .016) * abs(a)); x, y = cx + a * t + j[0], cy + b * t + j[1]; c = PALM[2] if edge else None
             if s and not edge and (s == 2 or k == hit):
                 l = (bad.uniform(-.05, .05) + .07 * b, bad.uniform(-.05, .05) - .07 * a - .05 * abs(b))
-                if s == 1: palm(x, y, h * bad.uniform(.5, .68), r, own, c, snapped=True, lean=l)
+                if s == 1 or k != hit: palm(x, y, h * bad.uniform(.5, .68), r, own, c, snapped=True, lean=l)
                 else:
                     palm(x, y, bad.uniform(.14, .34), r, own, c, snapped=True)      # the stump, and one of the two lying before the wall
-                    if k == hit: g = -1 if a else 1; u = bad.uniform(.30, .38) * g; q = Vector((cx + a * .25 + (0 if a else u), cy + b * .25 + (u if a else 0), .085)); e = Vector((a, b, 0)) * .20 + Vector((abs(b), abs(a), 0)) * bad.uniform(-.05, .05); log9(q - e, q + e, r * .9, bad, c)
+                    g = -1 if a else 1; u = bad.uniform(.30, .38) * g; q = Vector((cx + a * .25 + (0 if a else u), cy + b * .25 + (u if a else 0), .085)); e = Vector((a, b, 0)) * .20 + Vector((abs(b), abs(a), 0)) * bad.uniform(-.05, .05); log9(q - e, q + e, r * .9, bad, c)
                 continue
             palm(x, y, h, r, own, c); [coil(x, y, z, r + .012, own) for z in ropes]
         o = Vector((0, -.100, 0)) if a else Vector((.100, 0, 0))
@@ -214,8 +228,20 @@ def end9(mask, state):
     tube([at(-.5, 0, .46) + o, at(-.25, 0, .47) + o, at(-.10, 0, .44) + o, at(.0, 0, .20) + o * 1.3], .014, mat(COIR[1], .95), seg=5)
     if state < 2: tube([at(-.5, 0, .98) + o, at(-.30, 0, .97) + o, at(-.20, 0, .80) + o * 1.2], .014, mat(COIR[1], .95), seg=5)
     for k in range((1, 2, 3)[state]):
-        u, v, an = .30 + .13 * k, (-.26, .30, -.05)[k], (.5, -.4, 1.2)[k] + own.uniform(-.15, .15); q = at(u, v, .09); e = at(math.cos(an) * .24, math.sin(an) * .24, 0); log9(q - e, q + e, .085, own)
+        u, v, an = .34 + .13 * k, (-.30, .30, .0)[k], (.5, .4, .62)[k] + own.uniform(-.06, .06); q = at(u, v, .09); e = at(math.cos(an) * .24, math.sin(an) * .24, 0); log9(q - e, q + e, .085, own)
     for k in range(8): u, v = own.uniform(.25, .6), own.uniform(-.42, .42); tuft(*at(u, v, 0).xy, 0, own, 7, own.uniform(.09, .16))
+
+
+def fall9(t):
+    """The stockade comes down, t from 0 to 1: each trunk snaps above the ground and falls away from the line, to one side or the other, so that they lie side by side and none across another."""
+    own = random.Random(977); bank(3, **BANK9)
+    for i in range(7):
+        x = -.5 + i / 6; h = H9 + own.uniform(-.2, .14); r = own.uniform(.086, .104); side = (-1, 1, -1, -1, 1, -1, 1)[i]; jit = own.uniform(-.10, .10); part = (1, .55, .8, 0, 1, .6, 0)[i]; p = min(1, max(0, (t - own.uniform(0, .34)) / .55)) ** 1.6; th = p * (math.pi / 2 - .05); stump = own.uniform(.14, .30); c = own.choice(PALM)
+        if p < .02: palm(x, 0, h, r, own, c); [coil(x, 0, z, r + .012, own) for z in (.46, .98)]; continue
+        palm(x, 0, stump, r, own, c, snapped=True); base = Vector((x, side * (.03 + .10 * p), stump * (1 - p) + r * .95 * p)); d = Vector((math.sin(jit) * math.sin(th), side * math.cos(jit) * math.sin(th), math.cos(th))); L = (h - stump) * (1 - (1 - part) * min(1, p * 1.3))      # some burn short, some burn away
+        if L > .12: log9(base, base + d * L, r * .95, own, c)
+    if t < .3: [tube([Vector((-.5 + i_ * .0625, -.10 * (1.04 if i_ % 2 else .93), z)) for i_ in range(17)], .014, mat(COIR[1], .95), seg=5) for z in (.46, .98)]
+    else: tube([Vector((-.46 + i_ * .06, -.17 + .03 * math.sin(i_ * 1.9), .035)) for i_ in range(16)], .014, mat(COIR[1], .95), seg=5)      # the rope lies along the foot
 
 
 # ------------------------------------------------------------------ the gate of the stockade, facing -Y
@@ -240,7 +266,7 @@ def palm_door(s):
 
 def cadjan(x0, x1, yh, ze, zr, own, miss=0.):
     """A ridged cover of plaited palm leaves over the lintel, to keep the rain off the door. miss: how much of it is gone."""
-    ang = math.degrees(math.atan2(zr - ze, yh)); dry = [mat(c, .95, noise=.3, scale=18, grain=(1, 6, 1)) for c in ('#7f7552', '#716746', '#8b805c', '#655c3e', '#787049')]; bam = mat('#9b8644', .7)
+    ang = math.degrees(math.atan2(zr - ze, yh)); dry = [mat(c, .95, noise=.3, scale=18, grain=(1, 6, 1)) for c in ('#625c46', '#57513b', '#6d664e', '#4d4834', '#5c563e')]; bam = mat('#9b8644', .7)
     if miss < .5: mesh([(x, sg * (yh - .08), ze + .02) for x in (x0 + .05, x1 - .05) for sg in (-1, 1)] + [(x, 0, zr - .05) for x in (x0 + .05, x1 - .05)], [(0, 2, 5, 4), (3, 1, 4, 5), (0, 4, 1), (2, 3, 5)], mat('#4a3f2c', 1), smooth=False)
     n = round((x1 - x0) / .30)
     for k in range(n + 1): x = x0 + .04 + k * (x1 - x0 - .08) / n; [rod((x, sg * (yh + .02), ze - .01), (x, 0, zr - .02), .022, bam, seg=6) for sg in (-1, 1)]      # rafters of bamboo
@@ -254,7 +280,7 @@ def cadjan(x0, x1, yh, ze, zr, own, miss=0.):
                 x = x0 + (k + .5) * (x1 - x0) / m + own.uniform(-.012, .012); gone = own.random() < miss * (.5 if sg < 0 else 1.2) or (miss and abs(x - hole) < .16 * miss * 2)
                 if gone: continue
                 L = .27 + own.uniform(-.03, .03); box(.078, L, .016, (x, sg * (yh * (1 - u) + .035), ze + (zr - ze) * u + .030 + .005 * i - .012 * (i == 0)), dry[(k * 3 + i + (k * k) % 4) % 5], None, (-sg * (ang + own.uniform(-3, 3)), 0, own.uniform(-5, 5)))
-    rod((x0 - .04, 0, zr + .045), (x1 + .04, 0, zr + .045), .038, mat('#7d6d45', .9, noise=.3, scale=14), seg=8)
+    rod((x0 - .04, 0, zr + .045), (x1 + .04, 0, zr + .045), .038, mat('#5e5638', .9, noise=.3, scale=14), seg=8)
 
 
 def gate9(open_, s=0):
@@ -266,18 +292,17 @@ def gate9(open_, s=0):
             col = PALM[(k + (sd > 0)) % 6]; t = palm(sd * 1.0, y, T, .125, own, col); [coil(sd * 1.0, y, z, .138, own, 4) for z in (.62, 1.34, T - .12)]
         rod((sd * 1.0, -.27, 1.62), (sd * 1.0, .27, 1.62), .05, mat(PALM[1], .95, noise=.4, scale=13), seg=8)      # a tie between the two trunks of a pair
         if not (s == 2 and sd > 0): H.cloth(sd * 1.0, -.43, 1.80 if not (s and sd < 0) else 1.66, .26, .62 if not (s and sd < 0) else .40, tail=.12)
-    drop = .34 if s == 2 else 0      # broken: the outer trunk of the lintel has come down at one end
+    drop = .12 if s == 2 else 0      # broken: the outer trunk of the lintel has come down at one end
     for k, y in enumerate((-.27, .27)):
         p, q = Vector((-1.30, y, T + .10)), Vector((1.30, y, T + .10))
         if k == 0 and drop: p, q = Vector((-1.28, y - .06, T + .10)), Vector((1.16, y - .20, T + .10 - drop * 2.2))
         log9(p, q, .105, own, PALM[3 + k])
-        if not (k == 0 and drop): [coil(sd * 1.0, y, T + .10, .001, own, 1) for sd in ()]
     for sd in (-1, 1):
         for y in (-.27, .27):
             if drop and y < 0 and sd > 0: continue
             tube([(sd * 1.0 + .13 * math.cos(a), y, T + .02 + .13 * math.sin(a) * 1.25) for a in (PI2 * i / 12 for i in range(12))], .017, mat(COIR[0], .95), closed=True, seg=5); tube([(sd * 1.0 + .05 + .13 * math.cos(a), y + .02, T + .02 + .13 * math.sin(a) * 1.25) for a in (PI2 * i / 12 for i in range(12))], .017, mat(COIR[2], .95), closed=True, seg=5)
     cadjan(-1.26, 1.26, .43, T + .20, T + .50, bad, (0, .22, .62)[s])
-    if s == 2: log9((.52, -.62, .08), (1.00, -.74, .08), .085, bad); [box(.11, .28, .014, (bad.uniform(-.9, .9), -.62 + bad.uniform(-.1, .1), .02), mat('#a39156', .95), None, (0, 0, bad.uniform(0, 180))) for _ in range(5)]
+    if s == 2: log9((1.10, -.66, .08), (1.56, -.74, .08), .085, bad)
     for sd in (-1, 1): W.leaf(.84, 1.52, palm_door(s), open_, sd, -.10, .855)
 
 
@@ -288,20 +313,20 @@ ruin.KEEP['gate_y_a9'] = [(-y1, -y0, -x1, -x0, z) for x0, x1, y0, y1, z in ruin.
 # ------------------------------------------------------------------ an open ditch set with bamboo stakes, two tiles square, running along X; the enemy comes from -Y
 def ditch(s=0.):
     """s: 0 fresh; .3 and .55 trampled; towards 1 the spoil is kicked back in and the ground is flat, with splinters in it."""
-    own = random.Random(1200); bad = random.Random(1210); n = 72; X = 1.32; D = .44 * max(0, 1 - s * 1.15); B = .20 * (1 - .86 * s); V, C = [], []
+    own = random.Random(1200); bad = random.Random(1210); vc = random.Random(1220); n = 90; X = 1.62; D = .44 * max(0, 1 - s * 1.15); B = .20 * (1 - .96 * s); V, C = [], []      # X: the hollow goes on beyond the plot, for one looks under its edge
     wob = lambda x, k: .5 * math.sin(math.pi * (k * x + .3 * k * k)) + .3 * math.sin(math.pi * ((k + 2) * x + k))      # the same at x = -1 and x = 1, so pieces join
     sm = lambda q: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, q)))
-    dark, wall_, fresh, pale, trod = lin('#35281e'), lin('#6c4f35'), lin('#644a33'), lin('#77593c'), lin('#6a543c')
+    dark, wall_, fresh, pale, trod = lin('#3e2c1e'), lin('#6c4f35'), lin('#59422e'), lin('#6b5038'), lin('#5d4c34')
     def ground(x, y):
         pit = sm((.43 + .03 * wob(x, 1) - abs(y + .27 + .025 * wob(x, 2))) / .17); z = -D * pit
         hill = sm((.31 + .035 * wob(x, 3) - abs(y - .70 - .02 * wob(x, 1))) / .26); z += B * hill * (1 + .16 * wob(x * 2 + y * 3, 2))
         lip = sm((.09 - abs(y + .82)) / .09) * .05 * (1 - s); z += lip
-        if s > .5 and pit > .03 and z > -.012: z = max(z, .008 + .006 * wob(x * 3 + y * 5, 1) * (pit > .3))
+        if s > .5 and z > -.012 and pit > .30 + .55 * abs(N3.noise(Vector((x * 6, y * 6, 3.3)))) + (.5 if N3.noise(Vector((x * 23, y * 23, 1.1))) > .25 else 0): z = max(z, .010)      # trodden earth, ragged at its edges, with grass coming through
         return z, pit, hill
     for i in range(n + 1):
         for j in range(n + 1):
-            x, y = -X + 2 * X * i / n, -X + 2 * X * j / n; z, pit, hill = ground(x, y); V.append((x, y, z)); k = own.random()
-            c = [a + (b - a) * (.3 + .7 * k) for a, b in zip(fresh, pale)] if hill > .05 and z > .012 else [a + (b - a) * min(1, max(0, 1 + z / max(D, .01)) * (.6 + .4 * k)) for a, b in zip(dark, wall_)] if z < -.004 else [a * (.85 + .3 * k) for a in trod]
+            x, y = -X + 2 * X * i / n, -X + 2 * X * j / n; z, pit, hill = ground(x, y); V.append((x, y, z)); k = vc.random()
+            c = [a + (b - a) * (.3 + .7 * k) for a, b in zip(fresh, pale)] if hill > .05 and z > .012 else [a + (b - a) * min(1, max(0, 1 + z / max(D, .01)) * (.6 + .4 * k)) for a, b in zip(dark, wall_)] if z < -.004 else [a * (.8 + .35 * k) for a in (trod if vc.random() < .8 else lin('#566628'))]
             C.append(c)
     Fq = [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(n) for j in range(n)]; earth, hold = [], []
     for f in Fq:
@@ -331,7 +356,7 @@ def ditch(s=0.):
             x = -1 + (k + .5 + (.25 if row == 1 else 0) + own.uniform(-.12, .12)) * 2 / m; x = max(-.95, min(.95, x)); yy = y + own.uniform(-.04, .04); a = lean + own.uniform(-.10, .10); L_ = L * own.uniform(.85, 1.1); dx = own.uniform(-.05, .05); q = bad.random()
             if q > live:      # trampled: a stump, or the stake lying where it stood, pointing the way it leaned
                 if bad.random() < .55 and s < .95: culm((x, yy, z - .05), (x + dx * .3, yy - .08, z + .10), .022, own.choice(straw), own, tip=False, split=True)
-                elif bad.random() < (.8 if s < .9 else .45): zz = max(ground(x, yy - .2)[0], 0) + .022; an = bad.uniform(-.35, .35); culm((x, yy, zz), (x + math.sin(an) * L_ * .8, yy - math.cos(an) * L_ * .8, zz), .021, own.choice(straw), own, tip=bad.random() < .5, split=True)
+                elif bad.random() < (.8 if s < .9 else .45): an = bad.uniform(-.12, .12); L_ *= .7; zz = max(ground(x, yy)[0], ground(x, yy - L_ * .5)[0], ground(x, yy - L_)[0]) + .022; culm((x, yy, zz), (x + math.sin(an) * L_, yy - math.cos(an) * L_, zz), .021, own.choice(straw), own, tip=bad.random() < .5, split=True)
                 continue
             culm((x, yy, z - .08), (x + dx, yy - math.sin(a) * L_, z + math.cos(a) * L_), .023, own.choice(straw), own)
     for _ in range(int(22 * (1 - s * .7))):      # clods on the spoil
@@ -341,12 +366,12 @@ def ditch(s=0.):
 
 
 # ------------------------------------------------------------------ sheets
-def draw(jobs, up, wide, colours_, down=40, shadow=False):
+def draw(jobs, up, wide, colours_, down=40, shadow=False, soot=None):
     """All pictures with one palette, close together on one sheet (as wallends.draw; shadow: keep the one in the picture)."""
     Wd, Hd, AX, AY = fit(wide, up + down, wide // 2 - (14 if shadow else 0), up); fr = []; only = os.environ.get('MASKS')
     for k, fn in enumerate(jobs):
         if only and str(k) not in only.split(','): continue
-        rnd.seed(40 + k); g = scene(Wd, Hd, AX, AY); s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 24)); s.render.threads_mode = 'FIXED'; s.render.threads = 1; fn(); rgb, cov, sh = render_layers(g, Wd, Hd); fr.append((*crisp(rgb, cov), sh if shadow else sh * 0)); print('drawn', k, flush=True)
+        rnd.seed(40 + k); g = scene(Wd, Hd, AX, AY); s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 24)); s.render.threads_mode = 'FIXED'; s.render.threads = 1; fn(); rgb, cov, sh = render_layers(g, Wd, Hd); rgb, sol = crisp(rgb, cov); rgb = np.clip(ruin.char(rgb, sol, soot[k]), 0, 255) if soot else rgb; fr.append((rgb, sol, sh if shadow else sh * 0)); print('drawn', k, flush=True)
     pal = palette_of([f[:2] for f in fr], colours_); pos, cut, x, y, row = [], [], 0, 0, 0
     for f in fr:
         im = sprite(*f, pal); b = im.getchannel('A').getbbox(); im = im.crop(b)
@@ -387,28 +412,28 @@ def proof(to):
             elif state: fr = hurt[0]['frames'][m * 2 + state - 1]; im = hurt[1]
             else: fr = e['frames'][m]; im = sheet
             v.alpha_composite(colours(im.crop((fr[0], fr[1], fr[0] + fr[2], fr[1] + fr[3]))), (sx - fr[4], sy - fr[5]))
-    for key, name in (('wall_a8', 'bamboofence'), ('wall_a9', 'stockade')):
-        if not os.path.exists(os.path.join(OUT, key + '.json')): continue
-        gate = key == 'wall_a9' and os.path.exists(os.path.join(OUT, 'gate_x_a9.json')); v = Image.new('RGBA', (26 * k, 21 * k), (98, 128, 58, 255)); d = ImageDraw.Draw(v)
+    for key, name in (('wall_a8', 'wall_a8'), ('wall_a9', 'wall_a9')):
+        if not os.path.exists(os.path.join(OUT, key + '.json')) or (sys.argv[4:] and key not in sys.argv[4:]): continue
+        gate = key == 'wall_a9' and os.path.exists(os.path.join(OUT, 'gate_x_a9.json')); v = Image.new("RGBA", (26 * k, int((23 if gate else 21.5) * k)), (98, 128, 58, 255)); d = ImageDraw.Draw(v)
         for row, state in enumerate((0, 1, 2)):
-            T = {(i, 0) for i in range(8)} | {(0, j) for j in range(7)} | {(4, 1), (4, 2)}; gates = []
-            if gate: T -= {(i, 0) for i in range(2, 6)} | {(0, j) for j in range(2, 6)} | {(4, 1), (4, 2)}; gates = [(2, 0, 'x'), (0, 2, 'y')]; T |= {(8, 0), (9, 0)}
-            lay.free = {(7, 0), (0, 6), (4, 2), (9, 0)}; ox, oy = 7 * k + 40, 10 + k + row * 6 * k + (k if gate else 0)
-            lay(v, ox, oy, T, key, state, gates, fallen=[(10 if gate else 9, 2), (11 if gate else 10, 2)])
+            T = {(i, 0) for i in range(7)} | {(0, j) for j in range(7)} | {(4, 1), (4, 2)}; gates = []
+            if gate: T -= {(i, 0) for i in range(2, 6)} | {(0, j) for j in range(2, 6)} | {(4, 1), (4, 2)}; gates = [(2, 0, 'x'), (0, 2, 'y')]; T |= {(7, 0), (8, 0)}
+            lay.free = {(8, 0) if gate else (6, 0), (0, 6), (4, 2)}; ox, oy = 7 * k + 40, 10 + 2 * k + row * 6.5 * k + (k if gate else 0)
+            lay(v, ox, oy, T, key, state, gates, fallen=[(9, -2), (10, -2)])
             if os.path.exists(os.path.join(SPR, 'wall.png')):      # the old palisade beside it
                 pe = json.load(open(os.path.join(SPR, 'manifest.json')))['buildings']['wall']; pi = Image.open(os.path.join(SPR, 'wall.png')).convert('RGBA')
-                for q, (i, j, m) in enumerate(((11, -1, 2), (12, -1, 3), (13, -1, 1))): fr = pe['frames'][m]; v.alpha_composite(pi.crop((fr[0], fr[1], fr[0] + fr[2], fr[1] + fr[3])), (int(ox + (i - j) * k) - fr[4], int(oy + (i + j + 1) * k // 2) - fr[5]))
-            v.alpha_composite(man, (int(ox + 5 * k), int(oy + 4.4 * k) - mf[5])); d.text((8, oy - k + 4), ('whole', 'battered', 'broken')[row] + ' (right: fallen; far right: the old palisade)', fill=(240, 240, 200, 255))
+                for q, (i, j, m) in enumerate(((10, -5, 2), (11, -5, 3), (12, -5, 1))): fr = pe['frames'][m]; v.alpha_composite(pi.crop((fr[0], fr[1], fr[0] + fr[2], fr[1] + fr[3])), (int(ox + (i - j) * k) - fr[4], int(oy + (i + j + 1) * k // 2) - fr[5]))
+            v.alpha_composite(man, (int(ox + 5 * k), int(oy + 4.4 * k) - mf[5])); d.text((8, oy - 2 * k + 4), ('whole', 'battered', 'broken')[row] + ' (to the right: what stays when it has fallen, and the old palisade for comparison)', fill=(240, 240, 200, 255))
         v.convert('RGB').save(os.path.join(to, name + '.png')); print('proof', name)
-    if os.path.exists(os.path.join(OUT, 'ditch_x.json')):
-        v = Image.new('RGBA', (30 * k, 17 * k), (98, 128, 58, 255)); d = ImageDraw.Draw(v)
+    if os.path.exists(os.path.join(OUT, 'ditch_x.json')) and (not sys.argv[4:] or 'ditch' in sys.argv[4:]):
+        v = Image.new("RGBA", (30 * k, 21 * k), (98, 128, 58, 255)); d = ImageDraw.Draw(v)
         def put(name, n, i, j): e, im = J(name), I(name); fr = e['frames'][n] if 'frames' in e else [0, 0, e['w'], e['h'], e['ax'], e['ay']]; v.alpha_composite(colours(im.crop((fr[0], fr[1], fr[0] + fr[2], fr[1] + fr[3]))), (int(ox + (i - j) * k - fr[4]), int(oy + (i + j) * k / 2 - fr[5])))
-        for row, (what, label) in enumerate(((None, 'whole'), (0, 'battered'), (1, 'broken'), (-1, 'trodden flat'))):
-            ox, oy = 5 * k + (row % 2) * 13 * k, 3 * k + (row // 2) * 7 * k
-            for q in range(3): put('ditch_x' + ('' if what is None else '_hurt' if what >= 0 else '_fall'), what or 0 if what is None or what >= 0 else -1, 1 + 2 * q + 1, 1)
-            for q in range(3): put('ditch_y' + ('' if what is None else '_hurt' if what >= 0 else '_fall'), what or 0 if what is None or what >= 0 else -1, -1, 2 + 2 * q + 1)
-            v.alpha_composite(man, (int(ox + 4 * k), int(oy + 3.2 * k) - mf[5])); d.text((ox - 4 * k, oy - 2 * k), label, fill=(240, 240, 200, 255))
-        v.convert('RGB').save(os.path.join(to, 'ditch.png')); print('proof ditch')
+        for row, (what, label) in enumerate(((None, 'whole'), (0, 'battered'), (1, 'broken'), (-1, 'trodden flat (the last picture of the fall)'))):
+            ox, oy = 3 * k + (row % 2) * 15 * k, 2 * k + (row // 2) * 9.5 * k; end = '' if what is None else '_hurt' if what >= 0 else '_fall'; n_ = 0 if what is None else what
+            for q in range(3): put('ditch_x' + end, n_, 1 + 2 * q, 0)
+            for q in range(3): put('ditch_y' + end, n_, 9, 1 + 2 * q)
+            v.alpha_composite(man, (int(ox + 7 * k), int(oy + 2.6 * k) - mf[5])); d.text((ox - 2 * k, oy - k), label + ': three pieces along each side of the map', fill=(240, 240, 200, 255))
+        v.convert('RGB').save(os.path.join(to, 'ditch_x.png')); print('proof ditch')
 
 
 GATE = dict(size=4, side=20, colours=88, flat=True)
@@ -421,9 +446,10 @@ if __name__ == '__main__':
     if WHAT == 'proof': proof(sys.argv[3])
     elif WHAT in WALLS and HURT: fn = WALLS[WHAT][0]; write(WHAT + '_hurt', *draw([lambda m=m, s=s: fn(m, s) for m in range(16) for s in (1, 2)], WALLS[WHAT][2], 124, 64), 'hurts', {'per': 2})
     elif WHAT in WALLS and not FALLS: fn = WALLS[WHAT][0]; write(WHAT, *draw([lambda m=m: fn(m) for m in range(16)], WALLS[WHAT][2], 124, 64), 'buildings', {})
-    elif WHAT.replace('_end', '') in WALLS: fn = WALLS[WHAT.replace('_end', '')][1]; write(WHAT, *draw([lambda m=m, s=s: fn(m, s) for m in (1, 2, 4, 8) for s in range(3)], 92, 124, 64), 'buildings', {'per': 3})
+    elif '_end' in WHAT and WHAT.replace('_end', '') in WALLS: fn = WALLS[WHAT.replace('_end', '')][1]; write(WHAT, *draw([lambda m=m, s=s: fn(m, s) for m in (1, 2, 4, 8) for s in range(3)], 92, 124, 64), 'buildings', {'per': 3})
     elif WHAT in ('gate_x_a9', 'gate_y_a9') and HURT:
         jobs = [(lambda op=op, s=s: gate9(op, s)) for op in (False, True) for s in (1, 2)]; write(WHAT + '_hurt', *draw([j if 'x' in WHAT[:6] else W.mirrored(j) for j in jobs], 150, 300, 88, down=104), 'hurts', {})
+    elif WHAT in WALLS and FALLS: fn = fall8 if WHAT == 'wall_a8' else fall9; write(ARG, *draw([(lambda q=q: fn(q)) for q in ruin.TIMES], 100, 200, 72, down=70, shadow=True, soot=[q * .8 for q in ruin.TIMES]), 'falls', {})
     elif WHAT in ('ditch_x', 'ditch_y') and (HURT or FALLS):
         S = (.3, .55) if HURT else (.62, .74, .84, .92, .97, 1.); jobs = [(lambda s=s: ditch(s)) for s in S]; write(ARG, *draw([j if WHAT == 'ditch_x' else W.mirrored(j) for j in jobs], 70, 190, 64, down=72, shadow=True), 'hurts' if HURT else 'falls', {})
     else: run(THINGS)
