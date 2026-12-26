@@ -1,0 +1,92 @@
+diff --git a/docs/places/udayagiri.md b/docs/places/udayagiri.md
+index 3fe60bf..7e1b17c 100644
+--- a/docs/places/udayagiri.md
++++ b/docs/places/udayagiri.md
+@@ -36,7 +36,7 @@ Nothing in the plan: the box is cut as it is measured. But the new road climbs 6
+ Where the camp stood. Where the walls and the gate were in 1513; the fort of the game is a plain square of walls on the top, with a gate towards the road and a small door to the north. What stood inside. The old path "one man wide" is not drawn; the story speaks of it.
+ 
+ ## Ours (invented for the game)
+-The course of the new road and its six rocks. The stones rolled from above. The two paths in the north by which grain is carried in, and the carriers themselves. That hunger decides how many stand at the gate in the end: Nuniz says that the fort could be taken only by hunger and then that it was taken by force, and the game lets the player have either.
++The course of the new road and its six rocks. The stones rolled from above. The two paths in the north by which grain is carried in, and the carriers themselves. That hunger decides how many stand at the gate in the end: Nuniz says that the fort could be taken only by hunger and then that it was taken by force, and so there is always a fight at the gate, small if the fort is hungry. It has two parts: first the men of the gate, then Tirumala Rautaraya with the last of them.
+ 
+ ## Left out
+ The town of Udayagiri and its walls east of the camp (just outside the box). The temple on the hill, from which the Emperor took an image to his capital: no temple is a target or stands in the fighting, and the true story tells it in one sentence. The mosque and the tombs on the hill are later. The western way up.
+diff --git a/docs/writing/krishnadevaraya.json b/docs/writing/krishnadevaraya.json
+index 0136b88..b983ade 100644
+--- a/docs/writing/krishnadevaraya.json
++++ b/docs/writing/krishnadevaraya.json
+@@ -107,8 +107,10 @@
+    "Carriers on the ridge path, with … guards.",
+    "The carriers put down their sacks and go home. Nobody touches them.",
+    "Grain has reached the fort. They will hold out longer.",
+-   "The gate opens. They have nothing left to eat, and nobody lifts a sword.",
+-   "The gate opens. Tirumala Rautaraya is coming out with … men!"
++   "Fresh men are coming up the new road. Wait for them, and then go to the gate together!",
++   "The gate opens, and … men come out to fight!",
++   "The gate opens. They have nothing left to eat, and still … men come out to fight!",
++   "Now Tirumala Rautaraya himself comes out with his last … men!"
+   ],
+   "won": "The road had reached the gate, and the fort was taken. Those inside ate first.",
+   "lost": "The stonecutters were gone, and the mountain was as steep as before. Next time: give them shields before giving them orders.",
+diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
+index 9def5b5..423d299 100644
+--- a/js/missions/krishnadevaraya_sieges.js
++++ b/js/missions/krishnadevaraya_sieges.js
+@@ -18,8 +18,8 @@ export const FACES = [[0, 0.8], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.35
+ export const CAMP = U_('Camp'), GATE = U_('Gate'), DOOR = U_('Postern'), START = U_('Start');
+ export const PATHS = [{ name: 'gully path', line: hill.road('gully path').map(([x, y]) => spot(x, y)), watch: U_('Gully') }, { name: 'ridge path', line: hill.road('ridge path').map(([x, y]) => spot(x, y)).concat([DOOR]), watch: U_('Ridge') }];
+ const TOP = { x0: 23, y0: 15, x1: 39, y1: 31 }, REACH = 3.3, CUTTERS = 12;
+-const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standard: 12, hard: 11 }, SACK = { easy: 8, standard: 7, hard: 8 }, EATEN = { easy: 0.17, standard: 0.125, hard: 0.12 }, EVERY = { easy: 48, standard: 40, hard: 38 }, GUARDS = { easy: 2, standard: 4, hard: 5 }, FEW = { easy: 2, standard: 3, hard: 4 }, HELD = { easy: 0.25, standard: 0.4, hard: 0.5 };
+-// WORK: seconds of one man for one rock. ROLL: seconds between two falls of stones. SACK: what a carrier brings, in hundredths of the store. EATEN: a second. EVERY: seconds between two groups of carriers. GUARDS: with the first of them. FEW: stonecutters hit by one fall when nobody shields them. HELD: men at the gate for each hundredth of food
++const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standard: 12, hard: 11 }, SACK = { easy: 7, standard: 5.5, hard: 5.5 }, EATEN = { easy: 0.17, standard: 0.125, hard: 0.12 }, EVERY = { easy: 48, standard: 40, hard: 38 }, GUARDS = { easy: 2, standard: 4, hard: 4 }, FEW = { easy: 2, standard: 3, hard: 3 }, HELD = { easy: 0.25, standard: 0.4, hard: 0.42 }, ADDED = { easy: 0.5, standard: 0.65, hard: 0.75 }, FRESH = { easy: 18, standard: 20, hard: 18 };
++// WORK: seconds of one man for one rock. ROLL: seconds between two falls of stones. SACK: what a carrier brings, in hundredths of the store. EATEN: a second. EVERY: seconds between two groups of carriers. GUARDS: with the first of them. FEW: stonecutters hit by one fall when nobody shields them. HELD: men at the gate for each hundredth of food. ADDED: guards more with every group. FRESH: spearmen, and as many swordsmen, who come up the finished road
+ 
+ export const udayagiri = {
+   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
+@@ -87,11 +87,11 @@ export const udayagiri = {
+     if (F && g.time > T.next) {
+       T.next = g.time + EVERY[lvl]; T.group++; const both = T.group % 4 === 0, first = (T.group + (g.seed % 2) + (T.group > 4 ? Math.floor(g.rnd() * 2) : 0)) % 2;
+       for (const w of both ? [0, 1] : [first]) {
+-        const L = PATHS[w].line, a = L[0], n = Math.round(GUARDS[lvl] + (T.group - 1) * (lvl === 'easy' ? 0.5 : 0.9)); T.gang = (T.gang || 0) + 1; const kinds = ['spearman', 'swordsman', 'archer'], list = [];
++        const L = PATHS[w].line, a = L[0], n = Math.round(GUARDS[lvl] + (T.group - 1) * ADDED[lvl]); T.gang = (T.gang || 0) + 1; const kinds = ['spearman', 'swordsman', 'archer'], list = [];
+         for (const u of ranks(g, 'carter', 1, a.x, a.y, both ? 2 : 3, 3)) { u.sack = 1; list.push(u); } for (let k = 0; k < n; k++) list.push(...put(g, kinds[k % 3], 1, a.x + (k % 4) - 1.5, a.y + 1 + Math.floor(k / 4)));
+         for (const u of list) { u.gang = T.gang; u.way = w; u.leg = 1; }
+       }
+-      if (!once('sacks', `Carriers with sacks on the ${PATHS[first].name}. Stop them at its white ring.`, PATHS[first].watch, true)) say(g, both ? 'Carriers on both paths!' : `Carriers on the ${PATHS[first].name}, with ${Math.round(GUARDS[lvl] + (T.group - 1) * (lvl === 'easy' ? 0.5 : 0.9))} guards.`, true); if (both) for (const p of PATHS) ping(g, p.watch); else ping(g, PATHS[first].watch);
++      if (!once('sacks', `Carriers with sacks on the ${PATHS[first].name}. Stop them at its white ring.`, PATHS[first].watch, true)) say(g, both ? 'Carriers on both paths!' : `Carriers on the ${PATHS[first].name}, with ${Math.round(GUARDS[lvl] + (T.group - 1) * ADDED[lvl])} guards.`, true); if (both) for (const p of PATHS) ping(g, p.watch); else ping(g, PATHS[first].watch);
+     }
+     for (const u of all) {
+       if (!u.gang) continue; const L = PATHS[u.way].line;
+@@ -104,14 +104,18 @@ export const udayagiri = {
+     guard(g, all.filter((u) => u.post && !u.gate), 6);
+ 
+     // ---- the gate
+-    if (!F && !T.out && by(g, 0, GATE, 9).length >= 8) {
++    if (!F && !T.fresh) { T.fresh = 1; for (const [k, n, y] of [['spearman', FRESH[lvl], 0], ['swordsman', FRESH[lvl], 4], ['archer', FRESH[lvl] >> 1, 8]]) for (const u of ranks(g, k, 0, START.x, START.y + y, n, 6)) walk(g, u, FACES[5].foot); say(g, 'Fresh men are coming up the new road. Wait for them, and then go to the gate together!'); ping(g, START); }
++    if (!F && !T.out && by(g, 0, GATE, 9).length >= Math.min(18, Math.ceil(us.length * 0.5))) {
+       T.out = g.time; for (const u of all) if (u.gang && !u.home) { u.home = g.time; u.fled = true; } const n = Math.round(T.food * HELD[lvl]);
+-      if (T.food < 5) { say(g, 'The gate opens. They have nothing left to eat, and nobody lifts a sword.'); return done('hunger', 'victory'); }
+-      const R = put(g, 'rautaraya', 1, GATE.x + 2, GATE.y - 1)[0], host = [R, ...ranks(g, 'guardsman', 1, GATE.x + 1, GATE.y - 2, 4 + Math.ceil(n / 3), 6), ...ranks(g, 'archer', 1, GATE.x + 2, GATE.y - 3, 2 + Math.floor(n / 3), 6), ...ranks(g, 'swordsman', 1, GATE.x + 1, GATE.y, Math.ceil(n / 3), 6)]; for (const u of host) u.gate = 1; T.host = host.length; say(g, `The gate opens. Tirumala Rautaraya is coming out with ${host.length} men!`, true); ping(g, GATE);
++      const list = ranks(g, 'guardsman', 1, GATE.x + 1, GATE.y - 2, 4 + Math.ceil(n / 3), 6).concat(ranks(g, 'archer', 1, GATE.x + 2, GATE.y - 3, 2 + Math.floor(n / 3), 6)); for (const u of list) u.gate = 1; T.host = list.length; T.line = g.time; say(g, T.food < 5 ? `The gate opens. They have nothing left to eat, and still ${list.length} men come out to fight!` : `The gate opens, and ${list.length} men come out to fight!`, true); ping(g, GATE);
+     }
+     if (T.out) {
+-      const host = all.filter((u) => u.gate && !u.fled); for (const u of host) if (!u.order) { const foe = by(g, 0, u, 20).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); }
+-      if (host.length <= T.host * 0.3 || (host.length < T.host * 0.6 && !host.some((u) => u.type === 'rautaraya'))) { for (const u of host) { u.fled = true; u.order = null; } return done('gate', 'victory'); }
++      let host = mine(g, 1).filter((u) => u.gate && !u.fled); const few = host.length <= T.host * 0.3;
++      if (!T.uncle && (few || g.time > T.line + 45)) { // the commander himself, with the last who can stand
++        T.uncle = g.time; const n = Math.round(T.food * HELD[lvl]), R = put(g, 'rautaraya', 1, GATE.x + 2, GATE.y - 1)[0], last = [R, ...ranks(g, 'swordsman', 1, GATE.x + 1, GATE.y, 6 + Math.ceil(n / 3), 6), ...ranks(g, 'guardsman', 1, GATE.x + 1, GATE.y - 2, 3, 3)]; for (const u of last) u.gate = 1; host = [...host, ...last]; T.host = host.length; say(g, `Now Tirumala Rautaraya himself comes out with his last ${last.length - 1} men!`, true); ping(g, GATE);
++      }
++      for (const u of host) if (!u.order) { const foe = by(g, 0, u, 20).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); }
++      if (T.uncle && host.length <= T.host * 0.4 && !host.some((u) => u.type === 'rautaraya')) { for (const u of mine(g, 1)) { u.fled = true; u.order = null; } return done('gate', 'victory'); }
+     }
+   },
+   acts(g) { const T = g.task, F = FACES[T.face], idle = F && mine(g, 0, 'stonecutter').filter((u) => !u.fled && far(u, F) > 7 && !(u.order && u.order.t === 'move')).length; const cover = F && men(g).filter((u) => u.def.cls === 'inf' && far(u, F) < REACH + 2).length < 6; return [...(cover ? [{ key: 'cover', label: `Shields to rock ${T.face + 1}` }] : []), ...(idle ? [{ key: 'on', label: `Stonecutters to rock ${T.face + 1}` }] : [])]; },
+@@ -121,7 +125,7 @@ export const udayagiri = {
+   tasks(g) {
+     const T = g.task, F = FACES[T.face], cut = mine(g, 0, 'stonecutter').filter((u) => !u.fled), out = [], W = WORK[g.difficulty];
+     if (F) { out.push({ text: `Rock ${T.face + 1} of ${FACES.length}: ${Math.round(((T.work || 0) / W) * 100)}%`, bar: (T.work || 0) / W }); const s = by(g, 0, F.foot, REACH + 0.6).filter((u) => u.def.cls === 'inf').length; out.push({ text: `Spearmen and swordsmen beside them: ${s}, need 6`, bad: s < 6 && T.hands > 0 }); }
+-    else out.push(T.out ? g.over === 'victory' ? 'The gate is open' : { text: 'Beat the men at the gate', bad: true } : 'Bring the army to the gate');
++    else out.push(T.out ? g.over === 'victory' ? 'The gate is open' : { text: T.uncle ? 'Beat Tirumala Rautaraya and his last men at the gate' : 'Beat the men at the gate', bad: true } : 'Bring the army to the gate');
+     out.push({ text: `Food in the fort: ${Math.round(T.food)}%`, bar: T.food / 100, bad: T.food > 75 }); if (F) out.push({ text: `Stonecutters: ${cut.length}, least ${CUTTERS / 2}`, bad: cut.length < CUTTERS / 2 + 3 });
+     if (F) PATHS.forEach((p, w) => { const n = mine(g, 1).filter((u) => u.gang && u.way === w && !u.home), s = n.filter((u) => u.sack).length; if (s) out.push({ text: `${w ? 'Ridge' : 'Gully'} path: ${s} sack${s > 1 ? 's' : ''}, ${n.length - s} guard${n.length - s === 1 ? '' : 's'}`, bad: true }); }); return out;
+   },
