@@ -102,7 +102,7 @@ export const ganges = {
   },
 
   village(g, A) { const T = g.task; return A ? VILLAGES.findIndex((v, k) => !T.v[k] && far(A, v.at) < NEAR) : -1; },
-  acts(g) { const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return []; return [...(T.coins > 0 ? [{ key: 'buy', label: T.grain > 100 - SACK * 0.7 ? `Buy grain (coins for ${T.coins}; the carts are still well filled, much of it would not fit)` : `Buy grain (coins for ${T.coins})` }] : []), { key: 'take', label: 'Take their grain (villages ahead will hide theirs)' }]; },
+  acts(g) { const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return []; return [...(T.coins > 0 ? [{ key: 'buy', label: T.grain > 100 - SACK * 0.8 ? `Buy grain (coins for ${T.coins}; only ${100 - T.grain < SACK * 0.2 ? 'a little' : 100 - T.grain < SACK * 0.42 ? 'a third' : 100 - T.grain < SACK * 0.6 ? 'half' : 'two thirds'} of it fits on the carts now)` : `Buy grain (coins for ${T.coins})` }] : []), { key: 'take', label: 'Take their grain (villages ahead will hide theirs)' }]; },
   act(g, key) {
     const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return; const v = VILLAGES[k];
     if (key === 'buy' && T.coins > 0) {
