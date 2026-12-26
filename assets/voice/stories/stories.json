@@ -1,25 +1,25 @@
 {
  "ahmedabad_akbar_story": {
-  "s": 41.8,
+  "s": 43.58,
   "at": [
    0.04,
-   4.01,
-   12.61,
-   24.75,
-   28.27,
-   32.88,
-   39.27
+   3.78,
+   13.15,
+   25.28,
+   28.77,
+   34.15,
+   41.17
   ],
   "say": [
-   "You are Padshah Akbar, thirty years old.",
-   "Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you.",
-   "You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad.",
-   "An army needs six weeks to get there.",
-   "You took your fastest riders and were there in nine days.",
-   "Now the men have hardly slept, the horses are thin, and the others are many more than you.",
-   "But nobody knows that you are here."
+   "Padshah Akbar was thirty years old.",
+   "The winter before he had won Gujarat, and at Sarnal he had nearly lost his life, with only two hundred men around him.",
+   "He had hardly come home when the news arrived: the Mirzas, distant cousins of his, had risen again, and his foster brother Aziz Koka was shut up in Ahmedabad.",
+   "An army needed six weeks to get there.",
+   "The Padshah took his fastest riders and was there in nine days.",
+   "Now the men had hardly slept, the horses were thin, and the others were many more than his riders.",
+   "But nobody knew that he was here."
   ],
-  "key": "ddf1b8d0c896"
+  "key": "2d56ad74dc96"
  },
  "ahmedabad_akbar_truth": {
   "s": 64.09,
@@ -54,28 +54,28 @@
   "key": "84accfcc27fa"
  },
  "ahmednagar_murad_story": {
-  "s": 36.13,
+  "s": 38.32,
   "at": [
    0.04,
-   4.22,
-   10.8,
-   16.36,
-   19.84,
-   25.01,
-   27.93,
-   32.39
+   3.93,
+   10.74,
+   16.28,
+   20.22,
+   25.57,
+   28.73,
+   33.92
   ],
   "say": [
-   "You are Prince Murad, a son of Padshah Akbar.",
-   "One of the parties in Ahmadnagar called you in, and before you came it wished that it had not.",
-   "Now the gates are shut, and behind the wall stands Sultana Chand Bibi.",
-   "Your generals do not speak to each other.",
-   "Your grain is short, and three kingdoms are sending an army to help her.",
-   "You cannot starve this fort.",
-   "Dig under the wall, storm the gap, and show her that you mean it.",
-   "And when she offers something, think well before you say no."
+   "Prince Murad was a son of Padshah Akbar.",
+   "One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not.",
+   "Now the gates were shut, and behind the wall stood Sultana Chand Bibi.",
+   "The prince's generals did not speak to each other.",
+   "His grain was short, and three kingdoms were sending an army to help her.",
+   "Nobody could starve this fort.",
+   "Dig under the wall, storm the gap, and show her that the prince means it.",
+   "And when the Sultana offers something, think well before you say no."
   ],
-  "key": "6d4e2da09bed"
+  "key": "426e1840b8d4"
  },
  "ahmednagar_murad_truth": {
   "s": 54.19,
@@ -1000,28 +1000,28 @@
   "key": "727579cbda47"
  },
  "gogunda_amber_story": {
-  "s": 36.32,
+  "s": 37.19,
   "at": [
    0.04,
-   3.33,
-   9.47,
-   12.4,
-   19.02,
-   23.91,
-   27.15,
-   34.38
+   4.58,
+   8.59,
+   11.45,
+   19.01,
+   23.96,
+   27.2,
+   35.37
   ],
   "say": [
-   "You are Man Singh of Amber.",
-   "You have won the field at Haldighati, and you sit in the town of Maharana Pratap.",
-   "It does not feel like winning.",
-   "Your men have closed the streets with carts and beams, because they fear that he will come by night.",
-   "The people have gone to the hills and have taken their grain with them.",
-   "What is left will not last long.",
-   "Meet the carts on the roads, but do not leave the town empty, and do not follow his men into the hills.",
-   "They want you to follow."
+   "Man Singh of Amber had won the field at Haldighati.",
+   "Now he sat in the town of Maharana Pratap.",
+   "It did not feel like winning.",
+   "His men had closed the streets with carts and beams, because they feared that the Maharana would come by night.",
+   "The people had gone to the hills and had taken their grain with them.",
+   "What was left would not last long.",
+   "Meet the carts on the roads, but do not leave the town empty, and do not follow the Maharana's men into the hills.",
+   "They want to be followed."
   ],
-  "key": "b1fabcbb1836"
+  "key": "1799e2eab0df"
  },
  "gogunda_amber_truth": {
   "s": 58.99,
@@ -1306,33 +1306,33 @@
   "key": "7b24d6895a02"
  },
  "haldighati_amber_story": {
-  "s": 40.81,
+  "s": 43.62,
   "at": [
    0.04,
-   7.43,
-   13.38,
-   15.93,
-   22.98,
-   26.41,
-   30.28,
-   34.73,
-   37.25
+   7.22,
+   13.52,
+   16.79,
+   24.33,
+   27.73,
+   32.07,
+   37.33,
+   39.84
   ],
   "say": [
-   "You are Man Singh of Amber, twenty-five years old, a Rajput and a general of Padshah Akbar.",
-   "Three years ago you sat with Maharana Pratap and asked him to come to court.",
-   "He refused.",
-   "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him.",
-   "There are Rajputs in both armies.",
-   "Your men still have to wade through the Banas.",
-   "Then he will come, and his first charge will be terrible.",
+   "Man Singh of Amber was twenty-five years old, a Rajput and a general of Padshah Akbar.",
+   "Three years before he had sat with Maharana Pratap and asked him to come to court.",
+   "The Maharana refused.",
+   "Now he stood in the pass of Haldighati with the best riders of Mewar, and Man Singh had to meet him.",
+   "There were Rajputs in both armies.",
+   "Man Singh's men still had to wade through the Banas.",
+   "Then the Maharana would come, and his first charge would be terrible.",
    "Do not break against it.",
-   "Give ground, keep your reserve, and wait for the drums."
+   "Give ground, keep the reserve, and wait for the drums."
   ],
-  "key": "6ef056966e1f"
+  "key": "cc6724afd125"
  },
  "haldighati_amber_truth": {
-  "s": 63.86,
+  "s": 64.76,
   "at": [
    0.04,
    4.57,
@@ -1343,7 +1343,7 @@
    37.42,
    43.23,
    49.04,
-   57.6
+   58.5
   ],
   "say": [
    "What happened on the eighteenth of June fifteen seventy-six.",
@@ -1354,10 +1354,10 @@
    "Man Singh had won the field, but he did not let his men pursue.",
    "The Padshah was angry, and for a time Man Singh was not welcome at court.",
    "Some say that he spared the Maharana out of respect; nobody knows.",
-   "Badayuni, who fought on your side, counts about five hundred dead, and gives the day as the twenty-first of June.",
+   "Badayuni, who fought on Man Singh's side, counts about five hundred dead, and gives the day as the twenty-first of June.",
    "He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
   ],
-  "key": "6b3048575fa1"
+  "key": "d82ef4b5794b"
  },
  "haldighati_story": {
   "s": 41.89,
@@ -2826,32 +2826,32 @@
   "key": "e9f9af8060f5"
  },
  "panipat_vanguard_story": {
-  "s": 46.8,
+  "s": 49.32,
   "at": [
    0.04,
-   4.83,
-   8.7,
-   13.74,
-   20.01,
-   24.54,
-   29.82,
-   36.61,
-   39.82,
-   43.33
+   4.89,
+   8.74,
+   13.54,
+   19.87,
+   24.62,
+   29.97,
+   37.24,
+   40.42,
+   44.82
   ],
   "say": [
-   "You are Ali Quli Khan Shaibani, and you lead the vanguard.",
-   "Padshah Akbar is thirteen years old.",
-   "He waits eight miles behind you with his guardian Bairam Khan.",
-   "Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu.",
-   "He came from a simple house and once sold saltpetre.",
-   "They say that he has won twenty-two battles between Punjab and Bengal.",
-   "Agra emptied before him, a month ago he took Delhi, and he has never lost.",
-   "He has five hundred elephants.",
-   "You have horses, bows, and a ravine.",
-   "His guns are travelling ahead of him, with few guards."
+   "Ali Quli Khan Shaibani led the vanguard of the Mughals.",
+   "Padshah Akbar was fourteen years old.",
+   "He waited eight miles behind with his guardian Bairam Khan.",
+   "Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu.",
+   "He came from a simple house and had once sold saltpetre.",
+   "It was said that he had won twenty-two battles between Punjab and Bengal.",
+   "Agra had emptied before him, a month before he had taken Delhi, and he had never lost.",
+   "He had five hundred elephants.",
+   "Ali Quli Khan had horses, bows, and a ravine.",
+   "Samrat Hemu's guns were travelling ahead of him, with few guards."
   ],
-  "key": "11511d792e55"
+  "key": "b36a41ea1ec9"
  },
  "panipat_vanguard_truth": {
   "s": 67.06,
@@ -3232,30 +3232,32 @@
   "key": "5422b9412e40"
  },
  "ranthambore_akbar_story": {
-  "s": 44.05,
+  "s": 44.59,
   "at": [
    0.04,
-   6.43,
-   13.36,
-   16.61,
-   22.65,
-   25.9,
-   32.39,
-   35.45,
-   37.47
+   6.48,
+   13.8,
+   16.99,
+   22.95,
+   26.3,
+   32.68,
+   35.74,
+   37.76,
+   42.17
   ],
   "say": [
-   "You are Padshah Akbar, twenty-six years old, and emperor since you were thirteen.",
-   "A year ago you took Chittor, and thousands of country people were killed there by your order.",
-   "On this rock everybody knows it.",
-   "Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds.",
-   "Nobody climbs these walls.",
-   "But across the deep valley lies the hill of Ran, and from there guns can look into the fort.",
-   "There is no road up that hill.",
+   "Padshah Akbar was twenty-six years old, and had been emperor since he was thirteen.",
+   "A year before he had taken Chittor, and thousands of country people were killed there by his order.",
+   "On this rock everybody knew it.",
+   "Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held.",
+   "Nobody could climb these walls.",
+   "But across the deep valley lay the hill of Ran, and from there guns could look into the fort.",
+   "There was no road up that hill.",
    "Make one.",
-   "And if Rao Surjan wants to talk, remember how many died at Chittor, and make peace this time."
+   "And if Rao Surjan wants to talk, let there be peace.",
+   "Too many died at Chittor."
   ],
-  "key": "91310d2fc989"
+  "key": "f7d759041089"
  },
  "ranthambore_akbar_truth": {
   "s": 62.46,
