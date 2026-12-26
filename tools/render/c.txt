@@ -726,3 +726,12 @@ mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_ch
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft srivijaya_story_3
 AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 0,12,24,36,48,60,72,84
 AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 6,18,30,42,54,66,78,90
+AGAIN=5 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story hydaspes_truth_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story itakhuli_truth_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story earthwall_truth_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story alaboi_truth_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_2
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_1
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_4
+mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:4 > render-out/boats1/$w-4.log 2>&1 || exit 1; done
+mkdir -p render-out/boats1 && for w in rivferry swimmer; do for d in 4 5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:$d > render-out/boats1/$w-$d.log 2>&1 || exit 1; done; done

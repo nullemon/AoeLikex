@@ -213,10 +213,8 @@ def dressing(tone=.0):
     return draw
 def hydaspes_truth_3(folder):
     """Alexander gives King Porus back his bow with both hands."""
-    s = Scene('hydaspes_truth_3', 705); k = 1.02; n, f = ((-60, -600), (120, -560)), ((108, -640), (210, -606)); x = 480; q = (x + 236 * k, 1384 - 590 * k)
-    q0 = [(q[0] - 24, q[1] - 440), (q[0] + 34, q[1] - 300), (q[0] + 16, q[1] - 60), (q[0] + 16, q[1] + 80), (q[0] + 34, q[1] + 300), (q[0] - 24, q[1] + 440)]
-    one(s, 'alexander', (x, 1384), k, False, n, f, ('open', 'open'), (-.1, -.1), step=.4, tilt=-5, seed=771); one(s, 'porus', (1130, 1384), 1.22, True, ((-60, -600), (150, -566)), ((110, -640), (236, -590)), ('open', 'open'), (-.1, -.1), step=.3, seed=772, sword=False)
-    a, c = thick(sp(q0, 80), [3, 7, 10, 10, 7, 3]); s.part([(*a[0], 1), *map(tuple, a[8:-4:8]), (*a[-1], 1), (*c[-1], 1), *map(tuple, c[-8:4:-8]), (*c[0], 1)], .34, 2.6, [([a[i], c[i]], 1.6) for i in (32, 36, 44, 48)], .26, 6); s.P.b([q0[0], q0[-1]], [1.2, 1.4, 1.2], dry=.1, tone=.85); s.P.ink()
+    s = Scene('hydaspes_truth_3', 705); k = 1.02; n, f = ((-60, -600), (120, -560)), ((108, -640), (210, -606)); x = 480
+    one(s, 'alexander', (x, 1384), k, False, n, f, ('open', held(s, (x, 1384), k, False, f, 880)), (-.1, .0), step=.4, tilt=-5, seed=771); one(s, 'porus', (1130, 1384), 1.22, True, ((-60, -600), (150, -566)), ((110, -640), (236, -590)), ('open', 'open'), (-.1, -.1), step=.3, seed=772, sword=False)
     s.pale = .8; [one(s, 'greek', (x_, 1290), .58, False, seed=780 + i) for i, x_ in enumerate((110, 260))]; [guard(s, 'paurava', (x_, 1290), .58, True, a_, 790 + i) for i, (x_, a_) in enumerate(((1530, 'bow'), (1390, 'none')))]; s.pale = .45; RIDGE(s, [960, 945, 955, 930, 945, 925, 940, 925, 935], .08, 50, 8); s.pale = 1.; s.ground(1396, 40, 1600, 12, .4); GR(s, ((70, 1.), (1570, 1.))); s.save(folder, 1404, 1438)
 
 
