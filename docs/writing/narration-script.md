@@ -195,7 +195,7 @@ Names: Samrat = sum-RAAT; Samudragupta = suh-moo-druh-GOOP-tuh; Vishnugopa = vis
 
 **uncle_story.wav** · before the battle · 95 words, about 40 seconds
 
-> Pulakeshin II was a child when his father died, and his father’s brother Mangalesha took the throne. Only until the boy is grown, people said. Now he was grown, and Mangalesha wanted to give the throne to his own son. So Pulakeshin left Vatapi with a few friends. His uncle had the great army, and it carried Pulakeshin’s own flag. But an army must eat, and the uncle’s men took their grain from the villages. Pulakeshin had a store of grain and a few carts. The villages will follow the one who feeds them.
+> Pulakeshin II was a child when his father died, and his father’s brother Mangalesha took the throne. Only until the boy is grown, people said. Now he was grown, and Mangalesha wanted to give the throne to his own son. So Pulakeshin II left Vatapi with a few friends. His uncle had the great army, and it carried Pulakeshin II’s own flag. But an army must eat, and the uncle’s men took their grain from the villages. Pulakeshin II had a store of grain and a few carts. The villages would follow the one who fed them.
 
 Names: Pulakeshin = poo-luh-KAY-shin; Mangalesha = mung-guh-LAY-shuh; Vatapi = vaa-TAA-pee
 
@@ -504,7 +504,7 @@ Names: Krishnadevaraya = krish-nuh-day-vuh-RAA-yuh; Sultan = sool-TAAN; Bidar = 
 
 **diwani_truth.wav** · after the battle: what really happened · 104 words, about 45 seconds
 
-> What happened in 1509: the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back. The new emperor followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Emperor Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.
+> What happened in 1509: the armies met at a place called Diwani. Nobody knows today where it was. The lords fought side by side that day, as one army; the five separate camps are ours. Sultan Mahmud was wounded, and his lords took him back. The new emperor followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Emperor Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.
 
 Names: Diwani = dee-WAA-nee; Sultan = sool-TAAN; Mahmud = meh-MOOD; Kovilkonda = koh-vil-KON-daa; Yusuf = YOO-suf; Adil = AA-dil; Khan = KHAAN; Bijapur = bee-JAA-poor; Krishnadevaraya = krish-nuh-day-vuh-RAA-yuh
 
