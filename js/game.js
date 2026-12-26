@@ -566,7 +566,7 @@ export class Game {
     const def = BUILDINGS[type], cost = costOf(type, this.players[owner].age);
     if ((def.age || 1) > this.players[owner].age) return 'Only from the ' + AGES[def.age].name + ' on';
     const bar = barred(this, owner, type); if (bar) return bar;
-    if (def.sacred && this.mission) return 'Not in this battle';
+    if (this.mission && (def.sacred || (this.mission.builds && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
     if (def.sacred && this.wonderOf(owner)) return 'You already have a wonder';
     if (!this.canPlace(owner, type, tx, ty)) return this.whyNot(owner, type, tx, ty);
     const miss = this.missing(owner, cost);
