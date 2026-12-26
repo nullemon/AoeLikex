@@ -826,3 +826,5 @@ AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft 
 mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:6
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_story_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story maski_truth_3
+AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_2
+AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_1
