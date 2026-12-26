@@ -7,8 +7,8 @@
 .view > h1 { border: 0; top: 10px; height: auto; min-width: 0; filter: drop-shadow(0 3px 0 #1a0805) drop-shadow(0 8px 14px #000c); } .view > h1 img { height: auto; width: min(760px, 86vw); margin: 0; }
 /* the boards: stone on two brass chains that come down from the lintel */
 #boards { position: absolute; left: 74px; top: 204px; width: 252px; display: grid; gap: 11px; z-index: 2; }
-#boards::before, #boards::after { content: ''; position: absolute; top: -74px; bottom: 20px; width: 9px; background: url(../assets/start/chain.webp?v=32196b48) 0 0 / 9px 18px; filter: drop-shadow(2px 2px 2px #000a); z-index: -1; } #boards::before { left: 22px; } #boards::after { right: 22px; }
-#boards button { display: block; width: 100%; height: 56px; padding: 0 16px 6px; border: 0; background: url(../assets/start/board.webp?v=32196b48) 0 0 / 100% 100%; font: 400 25px/1 var(--display); color: #f3d9ae; text-shadow: 0 -1px 1px #1a0a06, 0 1px 0 #ffd9a044, 0 2px 4px #000; filter: drop-shadow(0 6px 7px #000a); transition: filter .15s; }
+#boards::before, #boards::after { content: ''; position: absolute; top: -74px; bottom: 20px; width: 9px; background: url(../assets/start/chain.webp?v=122d16ba) 0 0 / 9px 18px; filter: drop-shadow(2px 2px 2px #000a); z-index: -1; } #boards::before { left: 22px; } #boards::after { right: 22px; }
+#boards button { display: block; width: 100%; height: 56px; padding: 0 16px 6px; border: 0; background: url(../assets/start/board.webp?v=122d16ba) 0 0 / 100% 100%; font: 400 25px/1 var(--display); color: #f3d9ae; text-shadow: 0 -1px 1px #1a0a06, 0 1px 0 #ffd9a044, 0 2px 4px #000; filter: drop-shadow(0 6px 7px #000a); transition: filter .15s; }
 #boards button[hidden] { display: none; } #boards button:active { translate: 0 1px; }
 @media (hover: hover) { #boards button:hover { color: #ffe3ad; filter: brightness(1.18) drop-shadow(0 6px 7px #000a); } }
 #boards button:focus-visible { outline: 2px solid #ffc25a; outline-offset: 2px; } #boards button[aria-expanded="true"] { color: #ffc25a; filter: brightness(1.35) drop-shadow(0 6px 7px #000a); }
