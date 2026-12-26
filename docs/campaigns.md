@@ -809,7 +809,7 @@ Sources: [Campaigns of Samudragupta](https://en.wikipedia.org/wiki/Campaigns_of_
 Sources: [Samudragupta](https://en.wikipedia.org/wiki/Samudragupta) (the twelve kings, where their lands may have been, capture and release; the idea of a league of the southern kings and of a retreat is Jouveau-Dubreuil's, and Agrawal sees no proof), [Campaigns of Samudragupta](https://en.wikipedia.org/wiki/Campaigns_of_Samudragupta) (Vishnugopa may have ruled for his nephew Skandavarman). Our own: that four of the kings stood at Kanchi together, the camps, the treasure, the revolts, the rains.
 
 ### Skandagupta. Nagar Age
-[Skandagupta](https://en.wikipedia.org/wiki/Skandagupta), from the Bhitari and Junagadh inscriptions. **His own words.** The name Pushyamitra is a disputed reading.
+[Skandagupta](https://en.wikipedia.org/wiki/Skandagupta), from the Bhitari and Junagadh inscriptions. **The pillar speaks about him; he had it set up himself.** The name Pushyamitra is a disputed reading.
 
 | Chapter | Known | Idea |
 |---|---|---|
