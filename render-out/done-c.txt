@@ -815,3 +815,4 @@ AGAIN=2 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft or
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_truth_2
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story ganges_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story maski_truth_4
