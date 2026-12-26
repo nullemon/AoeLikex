@@ -1416,30 +1416,30 @@
   "key": "60caca44ab41"
  },
  "hinduvat_story": {
-  "s": 40.32,
+  "s": 42.51,
   "at": [
    0.04,
-   3.26,
-   8.12,
-   14.52,
-   20.55,
-   26.25,
-   29.52,
-   32.03,
-   35.67
+   4.13,
+   8.99,
+   15.64,
+   21.68,
+   27.41,
+   30.89,
+   33.47,
+   37.1
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "Muhammad Shah and his brother have come to you with their men.",
-   "They are Mongol soldiers from far away, and they rose against the generals of Delhi.",
-   "Ulugh Khan, the Sultan's brother, asks you as a friendly king to kill them.",
-   "Your ministers think that the kingdom is worth more than a few strangers.",
-   "You have said that they are your guests.",
-   "So now there is war.",
+   "Hammir Dev Chauhan had taken in two guests.",
+   "Muhammad Shah and his brother had come to him with their men.",
+   "They were Mongol soldiers from far away, and they had risen against the generals of Delhi.",
+   "Ulugh Khan, the Sultan's brother, asked him as a friendly king to kill them.",
+   "His ministers thought that the kingdom was worth more than a few strangers.",
+   "The king said that they were his guests.",
+   "So now there was war.",
    "Hold the pass of Hinduvat with them.",
-   "Your general Bhimasimha left the height to fight below, and he is dead."
+   "The king's general Bhimasimha had left the height to fight below, and he was dead."
   ],
-  "key": "dd5419b3307c"
+  "key": "ea1a14c22a74"
  },
  "hinduvat_truth": {
   "s": 52.66,
@@ -2258,34 +2258,34 @@
   "key": "a20afb74b613"
  },
  "lastgate_story": {
-  "s": 42.1,
+  "s": 44.81,
   "at": [
    0.04,
-   3.26,
-   6.58,
-   12.82,
-   17.8,
-   21.67,
-   24.98,
-   29.58,
-   33.38,
-   37.12,
-   39.6
+   3.83,
+   7.12,
+   13.09,
+   18.11,
+   23.67,
+   27.01,
+   31.96,
+   36.21,
+   39.57,
+   42.32
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "The Sultan himself has come.",
-   "His tents stand on the hill of Ran, and only a gorge lies between him and your wall.",
-   "His men are filling it with bags of sand, one upon another.",
-   "You have burnt the ramp, and they have begun again.",
-   "Inside, little grain is left.",
-   "Two of your generals talk too kindly of the Sultan's camp.",
-   "You have offered to bring your guests to a safe place.",
-   "Muhammad Shah has refused.",
-   "He eats what you eat.",
+   "Hammir Dev Chauhan still held the rock.",
+   "The Sultan himself had come.",
+   "His tents stood on the hill of Ran, and only a gorge lay between him and the wall.",
+   "His men were filling it with bags of sand, one upon another.",
+   "The king's men had burnt the ramp, and the Sultan's men had begun again.",
+   "Inside, little grain was left.",
+   "Two of the king's generals talked too kindly of the Sultan's camp.",
+   "The king had offered to bring his guests to a safe place.",
+   "Muhammad Shah refused.",
+   "He ate what the king ate.",
    "Hold until the great rains come."
   ],
-  "key": "448b7f7afad3"
+  "key": "bb0cc485c526"
  },
  "lastgate_truth": {
   "s": 53.17,
@@ -3288,31 +3288,31 @@
   "key": "fd0e3197b24b"
  },
  "ranthambore_story": {
-  "s": 37.77,
+  "s": 38.53,
   "at": [
    0.04,
-   4.42,
-   9.39,
-   18.21,
-   24.0,
-   27.85,
-   31.36,
-   34.78
+   4.25,
+   9.18,
+   18.22,
+   24.01,
+   27.88,
+   31.39,
+   34.82
   ],
   "say": [
-   "You are Hammir Dev Chauhan, king of Ranthambore.",
-   "Your fort stands on a rock, and tigers live in the hills around it.",
-   "Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain.",
-   "Now he wants the rock too, and he has ordered machines that throw great stones.",
-   "The path is steep, and the machines are heavy.",
+   "Hammir Dev Chauhan was king of Ranthambore.",
+   "His fort stood on a rock, and tigers lived in the hills around it.",
+   "Jalaluddin, the Sultan of Delhi, had beaten the king's general Gurdan Saini in the open and taken the town of Jhain.",
+   "Now he wanted the rock too, and he had ordered machines that throw great stones.",
+   "The path was steep, and the machines were heavy.",
    "From the wall you can only wait for them.",
    "Outside the gate you can burn them.",
-   "He is an old man, and he counts his dead."
+   "The Sultan was an old man, and he counted his dead."
   ],
-  "key": "76b999956043"
+  "key": "9230b67008bd"
  },
  "ranthambore_truth": {
-  "s": 52.26,
+  "s": 52.67,
   "at": [
    0.04,
    4.18,
@@ -3320,9 +3320,9 @@
    18.34,
    22.24,
    32.51,
-   36.78,
-   40.15,
-   49.29
+   37.18,
+   40.55,
+   49.71
   ],
   "say": [
    "What happened in twelve ninety or twelve ninety-one.",
@@ -3330,12 +3330,12 @@
    "In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it.",
    "Then he came before Ranthambore and gave up.",
    "Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers.",
-   "That your men ride out with torches is our invention.",
+   "That the king's men ride out with torches is our invention.",
    "The king soon had Jhain back.",
    "In twelve ninety-six the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne.",
    "Alauddin was a far harder enemy."
   ],
-  "key": "6b8420f9d75a"
+  "key": "af56cf0722b1"
  },
  "saraighat_story": {
   "s": 38.82,
@@ -3498,30 +3498,30 @@
   "key": "99b7418a1a28"
  },
  "stone_story": {
-  "s": 39.53,
+  "s": 39.76,
   "at": [
    0.04,
-   3.26,
-   9.93,
-   17.36,
-   22.41,
-   24.61,
-   29.82,
-   34.4,
-   38.27
+   4.36,
+   11.11,
+   18.57,
+   23.08,
+   27.93,
+   32.5,
+   34.68,
+   38.5
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan.",
-   "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests.",
-   "He wanted gold, and you answered that he would get only your sword.",
+   "Hammir Dev Chauhan did not give up his guests.",
+   "Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan.",
+   "Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests.",
+   "The king answered that the Sultan would get only his sword.",
+   "Nusrat Khan rode along the gorge to see how the work went on.",
+   "He was not a man who sent others, and he came too close.",
    "Now look down.",
-   "Nusrat Khan rides along the gorge to see how the work goes on.",
-   "He is not a man who sends others, and he comes too close.",
-   "Your stone throwers need a long time to load.",
+   "The stone throwers need a long time to load.",
    "Aim well."
   ],
-  "key": "fa955e250828"
+  "key": "50de918cfe4b"
  },
  "stone_truth": {
   "s": 50.18,
