@@ -191,3 +191,44 @@ That makes 268 jobs, at most 10 processes at once, 17 minutes in all. No job fai
 | uncle | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 368 / 369 | 0 |
 | vatapi | pulakeshin | 3/3 | 2/3 | 0/3 | 0/3 | 392 / 398 | 0 |
 | vellore | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 592 / 591 | 0 |
+
+## Part 3: nobody where he should not be
+
+Two checks.
+
+**a) Walking, before anything moves (measured).** All 69 battles, seeds 1 to 3, both sides (script `driver/wide_reach.mjs` on the laptop). For each side I took the tiles its men stand on and looked at every field tile they can walk to (`map.passable(i, j, side)`, steps to the four neighbours) in three ways:
+- on the old land;
+- on the big land without leaving the field (`map.core`);
+- on the big land with the new country allowed.
+
+Diagonal steps and the size of elephants and guns were not taken into account.
+
+Results:
+- **Nobody is shut in.** In no battle does any man have a smaller patch of field to walk on than before.
+- **The field walks the same.** Old land and big land, inside the field, reach the same tiles in 68 of 69 battles. Khatoli reaches 4 more, where the moved house stood (part 1).
+- **No way round a pass, a wall or a fort through the new country.** In 59 battles a few field tiles can be reached only from outside, but never more than 27 for one side. All of them are scattered single tiles along the edge of the field, not the inside of a fort or the far side of a pass. The most: pratapgad 27, dewair 17, kasahrada 16, bhopal 15, kalinga 14, panhala 11, sonpet 10, everything else 8 or fewer.
+- The path finder keeps a walk inside the field whenever both ends are on it (`findPath` in `js/map.js`) and goes out only when there is no way inside. So the new country can be used only where the field itself has no way. This check found no place where that would open a way the old land did not have.
+
+**b) During the battles (measured).** In every run of part 2 on the big land, once a second: every man of either side standing on a tile that is not field, with the time, his order and whether he was fleeing. Worst first:
+
+1. **tarain2, no orders: the fight spills off the field on both sides.** From about 2:13, up to 20 of the player's men and 19 Ghurid archers stand on the new country at once, on all three seeds. Places, in the field's own grid: about (44, 104) and (104, 42).
+   - The player gave no order. His men follow the enemy by themselves (their order is the game's own "attack").
+   - The archers walk out on "move" orders of the battle script, or with no order.
+   - With the "hold" plan nobody leaves.
+2. **pratapgad: 14 Bijapur horsemen ride off the field and stand there with no order.** At 2:47, about (125, 46), on all three seeds of the good plan. One fleeing horseman went out at 1:03.
+   - On the old land they could not leave. Here they stand outside, and for a player they are gone from the battle.
+   - The battle was still won ("broken") in all three, so it did not cost the result here.
+3. **bazbahadur: Malwa riders leave the field with no order.** 2 at 3:07, about (38, 117), and up to 6 by 5:41, in every run, with or without orders.
+4. **jaitpur: one Mughal horseman leaves the field with no order** at 1:49, about (59, 138), in every run.
+5. **mahoba: the enemy's villagers walk out to gather.** From 0:07, about (30, 91), on two of three seeds. They are working, so I think they took a tree or rock of the new country as the nearest thing to gather. On the old land they stayed on the field.
+6. **sonpet, one seed: a fight spills off the field.** At 2:45, about (58, 139): Suhail and his riders, and the Mughal horsemen, 6 and 5 men.
+7. **Sent off the field by the practice player itself** (its own orders, so not a fault of the game, but the places in the players may want looking at):
+   - kanchi: the supply cart and spearmen at about (123, 38), 0:50;
+   - delhi: a Maratha rider at (39, 117), 0:27;
+   - panipat_vanguard: an archer at (112, 33), 2:55;
+   - bazbahadur: the led elephant at (131, 52), 4:13.
+8. **As intended:** fleeing men (kanchi 2 to 13, mahoba) run off the field, and narrai's third cannon begins off it (part 1).
+
+**Goals that can no longer be reached:** none found. Every battle that ended on the old land ended on the big land too, with the same kinds of ending. The one battle with no ending (dewair with no orders) has none on the old land either (part 2).
+
+**Not measured:** people shut in by buildings put up during play, and battles without a practice player (hydaspes, kalinga) during play. For those two only the walking check (a) was done. Nothing was seen on the drawn land in this part: that is part 4.
