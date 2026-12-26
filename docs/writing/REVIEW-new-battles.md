@@ -1,4 +1,4 @@
-# Review: three new battles
+# Review: new battles
 
 Read on 26 December 2026. Nothing was merged and no builder's file was changed.
 
@@ -7,6 +7,9 @@ Read on 26 December 2026. Nothing was merged and no builder's file was changed.
 | Boats on the Sand (`kandalur`) | Emperor Rajaraja Chola | `claude/build-chola`, `f649c29` |
 | The Guest Who Was a King (`saktivarman`) | Emperor Rajaraja Chola | the same |
 | The Lords Who Would Not (`orugallu`) | Rani Rudrama Devi | `claude/build-rudrama`, `07654a1` |
+| The River Behind Him (`satyashraya`), added later | Emperor Rajaraja Chola | `claude/build-chola`, `6f049c7`: see “Fourth battle” at the end |
+
+The parts down to “Could not be checked” are about the first three battles. Every later battle has its own part at the end.
 
 ## The most important
 
@@ -180,3 +183,115 @@ They stand only in the code, so nobody will translate or record them:
 - **Whether the hall of the kings of Vengi was still at Pedavegi in 1000.**
 - **The game itself:** we read the texts and the code, but did not play the three battles. When the crews wake was read in the code.
 - **How the sentences sound:** they were read, not heard.
+
+---
+
+# Fourth battle: The River Behind Him (`satyashraya`)
+
+Emperor Rajaraja Chola against King Satyashraya of the Western Chalukyas, about 1003 to 1008. Read on 26 December 2026 in `claude/build-chola`, `6f049c7`.
+
+## The most important
+
+1. **The stone says who won, and the truth text leaves it out.** The stone of Hottur (1007 or 1008) says that King Satyashraya drove the Cholas away **and took their baggage carts**. That fits this battle wonderfully: the carts left at the ford are close to what the stone tells.
+2. **Who led the army that the stone speaks of is not settled.** The builder writes that the stone “names Rajendra as the leader”. It gives a row of titles. The first translator took them for Emperor Rajaraja Chola himself; Wikipedia takes them for Prince Rajendra Chola.
+3. **That the emperor himself was there is well founded.** His own inscription in the Thanjavur temple says that he brought gold flowers “having returned from the conquest of Satyasraya”.
+4. **The river and the land are real; the ford and this place for the battle are guesses,** and the file says so. The places that sources name lie 100 to 160 km farther west and north.
+5. **The messages are good.** The player is never the person, and nobody is told as lying dead. King Satyashraya has lost his title in some lines, and the first person said to be “he” is sometimes unclear.
+
+## Who says what
+
+| Side | Source | What it says |
+|---|---|---|
+| Chola | Thiruvalangadu plates, quoted in [Rajaraja I](https://en.wikipedia.org/wiki/Rajaraja_I) | King Satyashraya “fled to avoid misery” from the emperor's “ocean-like army” |
+| Chola | [Thanjavur temple, inscription 1](https://www.whatisindia.com/inscriptions/south_indian_inscriptions/tanjavur_temple/no.1_2_north_west_walls_upper_tier.html), paragraph 92 | After the war the emperor gave gold flowers to the temple |
+| Chola | Inscriptions from about 1003 on, named in [Epigraphia Indica 30](https://jainqq.org/pagetext/Epigraphia_Indica_Vol_30/032584/332) | They claim the whole land of the Chalukyas, “Rattapadi” |
+| Chalukya | Stone of Hottur, translated in [Epigraphia Indica 16](https://jainqq.org/pagetext/Epigraphia_Indica_Vol_16/032570/106) | The Chola came with 900,000 men, halted at Donur, laid the country waste and killed women, children and Brahmins. King Satyashraya drove him away, took his baggage carts and marched in triumph through the south |
+
+## History
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| King Satyashraya ruled from 997 to 1008 | Right | [Satyashraya](https://en.wikipedia.org/wiki/Satyashraya) |
+| The war was about 1003 to 1008 | Right | Chola claims from about 1003; the stone is of 1007 or 1008 |
+| Emperor Rajaraja Chola himself crossed the river | Right, very likely | Wikipedia lets him lead in 1003 and 1004, as far as Annigeri, north of the river; the Thanjavur inscription says that he returned from the war |
+| Prince Rajendra Chola led one of the campaigns | Right | Wikipedia, for 1007. The builder's truth text says it well |
+| The Hottur stone names Prince Rajendra Chola as the leader (`satyashraya.md` and “unsure”) | **Cannot be known** | It says “Rajaraja Nityavinoda Rajendra-vidyadhara … Nurmadi Chola”. Epigraphia Indica 16: “evidently” Emperor Rajaraja Chola. Wikipedia: Prince Rajendra Chola |
+| Chola inscriptions say that he fled | Right | Thiruvalangadu plates |
+| The stone speaks of 900,000 men “and more” | Half right | The translation has 900,000. The number 955,000 is on Wikipedia, from another reading or another stone; we could not find out which |
+| The army broke the rules of war | Right, but softened | The stone accuses it of killing women, children and Brahmins and of carrying women off |
+| The number is impossible | Right | Our judgement too; no army of that time could be fed at that size |
+| The Cholas went to Donur, Banavasi, Unkal, Kudalasangama and parts of the Raichur Doab | Right | Rajaraja I and Satyashraya |
+| None of these places is on this land | Right | The nearest, Kudalasangama, is about 104 km away |
+| Satyashraya won back the land north of the river, the south stayed Chola | Right by Wikipedia's page on the emperor | The page on King Satyashraya goes further: he freed his kingdom “entirely”, says the historian Kamath. The stone speaks of a march through the south |
+| The Tungabhadra was the border before and after | Right, roughly | The Cholas held the lands south of it from 998 on. No old border line is known in detail |
+| Chola elephants were the best in the south; nobody could stop them at first | Cannot be known | Story, not record |
+| Spearmen who open their ranks | Cannot be known | Invented, and the file says so |
+| Heavy carts | **Better than the builder thought** | The stone: he “captured his trains of baggage-waggons” |
+| A fight for the way home at the river | Cannot be known | That the Cholas were driven back is told by the stone; where and how is not |
+
+**One name to add.** The stone says that King Satyashraya later stood “at the ghattas of Tavare”. The word can mean a landing place on a river, or hills. Wikipedia makes a “Battle of Tavareyaghatta” of 1007 out of it, but the stone tells of no battle there. We did not find out where it was.
+
+**In the game** Emperor Rajaraja Chola leads the way home. By the Chola side that is not told anywhere. The builder's list “unsure” says that his part is not certain; keep that line.
+
+## Place
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| Kampli lies on the south bank here | Right | 15.406 N, 76.605 E on OpenStreetMap: only 1.7 km from the ford |
+| Kampli is not on this land | **Say it more clearly** | Its place **is** on this land, south-east of the ford. The town is left out |
+| Hampi is about 25 km upstream | **Wrong**, a little | About 17 km in a straight line, to the south-west. Wikipedia says 15 km from Kampli. Along the river it is longer |
+| The ford at 15.4180 N, 76.5944 E | Real point of the river; the ford cannot be known | The file says “guessed” |
+| The Cholas crossed near here | Cannot be known | The named places lie west and north-west. A crossing farther west would fit them better, but no source names one |
+| North points up and to the right, 40 degrees | Right | Seen on the plan |
+| 9.0 by 10.4 km, one tile about 82 m, river 3 tiles or about 250 m | Right | Our sum |
+| Very flat country, 372 to 431 m | Right as measured | From the same height tiles |
+
+## The truth text
+
+It is fair to both sides. Two changes would make it better:
+
+- **Now:** “His side does not deny that the Cholas came. A stone of Satyashraya speaks of an army of 900,000 men and more that destroyed the land and broke the rules of war.”
+- **Better:** “King Satyashraya’s side tells it differently. A stone from his land speaks of an army of 900,000 men that destroyed the country and killed people who carried no weapons. Then, it says, he drove the Cholas away and took their carts.”
+- **Now:** “Satyashraya won back …” **Better:** “King Satyashraya won back …”
+
+The third sentence from the end, about Prince Rajendra Chola, is right as it is. The text is spoken, so a change means a new recording.
+
+## Story, goals and messages
+
+Read: the story, hint, 3 goals, 36 messages and headings, `won`, `lost` and `truth`. The code shows the same story, hint and truth. Only the king's line in the code is new, and it is already in the JSON file.
+
+**The player is never the person.** “Us”, “our” and “your men” are the voice of the army. **Nobody lies dead:** “Emperor Rajaraja Chola was wounded … and his guards carried him to the ford” is just right.
+
+### Titles
+
+| It says | Better |
+|---|---|
+| Story: “Satyashraya had gathered his spearmen.” | King Satyashraya had gathered his spearmen. |
+| Goal: “Beat the army of Satyashraya” (also the line with the number) | Beat the army of King Satyashraya |
+| “Satyashraya’s banner is going back. That is enough.” | King Satyashraya’s banner is going back. That is enough. |
+| “Satyashraya will not wait any longer.” | King Satyashraya will not wait any longer. |
+| “Half of the army is over. Now the emperor himself!” | Half of the army is over. Now bring Emperor Rajaraja Chola across! |
+| “Chalukyas” in the story, “Western Chalukyas” in `js/data.js` | Western Chalukyas once in the story: the kings of Vengi in the battle before were Chalukyas too |
+
+### Reads badly
+
+| Where | It says | Trouble | Better |
+|---|---|---|---|
+| Story | “Show him the strength of the Cholas once.” | The last “he” before it is an elephant | Show King Satyashraya the strength of the Cholas once. |
+| Story | “other people’s things” | Weak and unclear | the carts were heavy with what the army had taken |
+| Message | “Dust behind us. He has gathered them again.” | Who? | Dust behind us. King Satyashraya has gathered his men again. |
+| Message | “Another body of his men is on the road behind us.” | “Body” sounds like a dead man | Another band of his men is on the road behind us. |
+| Message | “Their line opens and closes again. Foot soldiers, follow!” | It is shown when an elephant **with** men beside it has broken the line, so it should say that this works | The elephants have broken their line. Foot soldiers, follow before it closes! |
+| Message | “Someone has been here before us.” | Sounds like a riddle | The villages here are empty. The people have fled from the war. |
+| `lost` | “The river took more of the Cholas than the spears.” | Can be heard as if the river took spears | More of the Cholas were lost in the river than to the spears. |
+| `lost` | “Next time turn back …” | Good | Keep |
+| Ending, too few | “… to show anybody their strength.” | Hard for a learner | Too few of the Cholas were left to fight on. |
+| King's description | “It is his land that is being crossed.” | Stiff | The Cholas have marched into his land. |
+| Small line | “Men {n}, least {n}” | Not a sentence; screen only | Men left: {n}. Needed: {n} |
+
+## Could not be checked
+
+- **The stone and the plates themselves:** we read the English translation of the stone and of the temple inscription, and Wikipedia's words for the plates.
+- **Where the number 955,000 comes from.**
+- **Where the Chola army crossed,** and whether men can wade at this bend.
+- **The game itself:** the code was read, but the battle was not played. The sentences were read, not heard.
