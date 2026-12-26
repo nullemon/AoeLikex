@@ -2,7 +2,7 @@
 
 A measurement for the owner. **Nothing in the game was changed.**
 
-**Not finished: 6 of 8 lands so far** (Ganges, Mewar, Kaveri, Punjab, Narmada, Godavari; under way: Odisha). Everything below counts only the complete lands, and is written again after each land.
+**Not finished: 7 of 8 lands so far** (Ganges, Mewar, Kaveri, Punjab, Narmada, Godavari, Odisha; under way: Tungabhadra). Everything below counts only the complete lands, and is written again after each land.
 
 - Game: branch `claude/wizardly-curie-rkbddg`, commit `609a8b4`. Map 128 (the middling size the menu begins with), limit 60 game minutes, seeds 1 to 6, the lands the open match draws from (`NAMES` in `js/regions.js`): Ganges, Mewar, Kaveri, Punjab, Narmada, Godavari, Odisha, Tungabhadra.
 - The three practice players of `tools/tests/levels_play.mjs` (newcomer, ordinary, good) against the computer of each level, played exactly as that file plays them (steps of 1/20 s, the game, then the player, then the rival). Only more is written down.
@@ -15,11 +15,11 @@ A measurement for the owner. **Nothing in the game was changed.**
 
 | | Aim | Measured | |
 |---|---|---|---|
-| 1 | Ordinary wins Medium half to two thirds (50 to 67 %) | 11 of 36 (31 %) | **not met** |
-| 2 | Newcomer wins Medium sometimes (aim: about 1 in 6 to 1 in 2) | 0 of 36 (0 %) | **not met** |
-| 3 | Newcomer wins Easy nearly always (aim: 5 of 6 or more, 83 %) | 32 of 36 (89 %) | met |
-| 4 | Good wins Hard at least 1 in 3, but not always (33 to 99 %) | 18 of 36 (50 %) | met |
-| 5 | Nobody wiped out before minute 15 on Easy or Medium | 0 of 216 matches | met |
+| 1 | Ordinary wins Medium half to two thirds (50 to 67 %) | 13 of 42 (31 %) | **not met** |
+| 2 | Newcomer wins Medium sometimes (aim: about 1 in 6 to 1 in 2) | 0 of 42 (0 %) | **not met** |
+| 3 | Newcomer wins Easy nearly always (aim: 5 of 6 or more, 83 %) | 38 of 42 (90 %) | met |
+| 4 | Good wins Hard at least 1 in 3, but not always (33 to 99 %) | 22 of 42 (52 %) | met |
+| 5 | Nobody wiped out before minute 15 on Easy or Medium | 0 of 252 matches | met |
 
 ## Why the ordinary player is far ahead and does not finish: the practice player, not the game
 
@@ -40,15 +40,15 @@ Medians over the matches of each cell. In brackets after an age: in how many mat
 
 | Level | Player | Won | Lost | No end (ahead / behind) | Wiped before 15 | Minutes to win, median | Nagar / 3rd / 4th age, median minute | Rival's first march: minute, men | People at 10 / 20 / 30 (you : rival) | Goods unused at 15 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Easy | newcomer | **32** of 36 (89 %) | 0 | 4 (3 / 1) | 0 | 39 | 15.1 / 26.3 (35) / never | 13.5, 4 | 38 : 21 / 30 : 26 / 38 : 25 | 5034 |
-| Easy | ordinary | **35** of 36 (97 %) | 0 | 1 (0 / 1) | 0 | 21.3 | 10.4 / 17.1 (26) / 26.2 (8) | 13.5, 4 (in 28) | 53 : 21 / 52 : 20 / 54 : 19 | 2888 |
-| Easy | good | **36** of 36 (100 %) | 0 | 0 (0 / 0) | 0 | 14.5 | 7.9 / 12.6 (25) / 19.2 (4) | 13.5, 4 (in 15) | 57 : 15 / 104 : 6 / – : – | 652 |
-| Medium | newcomer | **0** of 36 (0 %) | 36 | 0 (0 / 0) | 0 | – | 15.1 (35) / 27.2 (9) / never | 9.3, 7 | 35 : 33 / 32 : 38 / 9 : 63 | 3053 |
-| Medium | ordinary | **11** of 36 (31 %) | 15 | 10 (4 / 6) | 0 | 31.2 | 10.3 (35) / 17.4 (35) / 25.2 (24) | 9.3, 7 | 52 : 31 / 53 : 29 / 49 : 45 | 1278 |
-| Medium | good | **35** of 36 (97 %) | 1 | 0 (0 / 0) | 0 | 22.9 | 8.2 / 13 (35) / 19.4 (31) | 9.3, 7 | 57 : 31 / 98 : 35 / – : – | 640 |
-| Hard | newcomer | **0** of 36 (0 %) | 36 | 0 (0 / 0) | 32 | – | 15.2 (1) / never / never | 7.2, 20 | 7 : 53 / 33 : 70 / – : – | 1369 |
-| Hard | ordinary | **0** of 36 (0 %) | 35 | 1 (0 / 1) | 5 | – | 10.4 (31) / 17.4 (28) / 25 (3) | 7.2, 20 | 45 : 48 / 48 : 70 / 34 : 70 | 1095 |
-| Hard | good | **18** of 36 (50 %) | 15 | 3 (3 / 0) | 4 | 25.7 | 8.2 (35) / 14 (29) / 20.2 (22) | 7.2, 20 | 48 : 49 / 81 : 68 / 66 : 65 | 506 |
+| Easy | newcomer | **38** of 42 (90 %) | 0 | 4 (3 / 1) | 0 | 38 | 15.1 / 26.3 (41) / never | 13.5, 4 | 38 : 21 / 31 : 26 / 38 : 24 | 5045 |
+| Easy | ordinary | **41** of 42 (98 %) | 0 | 1 (0 / 1) | 0 | 21.1 | 10.4 / 17 (31) / 26.2 (9) | 13.5, 4 (in 33) | 53 : 21 / 52 : 20 / 54 : 19 | 2978 |
+| Easy | good | **42** of 42 (100 %) | 0 | 0 (0 / 0) | 0 | 15.2 | 7.9 / 12.6 (30) / 19.2 (4) | 13.5, 4 (in 18) | 57 : 15 / 104 : 6 / – : – | 634 |
+| Medium | newcomer | **0** of 42 (0 %) | 42 | 0 (0 / 0) | 0 | – | 15.1 (41) / 27.5 (12) / never | 9.3, 7 | 35 : 33 / 32 : 38 / 9 : 60 | 3113 |
+| Medium | ordinary | **13** of 42 (31 %) | 19 | 10 (4 / 6) | 0 | 31.2 | 10.3 (41) / 17.4 (41) / 25.2 (30) | 9.3, 7 | 52 : 32 / 53 : 29 / 49 : 45 | 1278 |
+| Medium | good | **41** of 42 (98 %) | 1 | 0 (0 / 0) | 0 | 22.9 | 8.2 / 13 (41) / 19.4 (35) | 9.3, 7 | 57 : 31 / 97 : 35 / – : – | 655 |
+| Hard | newcomer | **0** of 42 (0 %) | 42 | 0 (0 / 0) | 36 | – | 15.2 (1) / never / never | 7.2, 20 | 8 : 53 / 24 : 73 / – : – | 1245 |
+| Hard | ordinary | **0** of 42 (0 %) | 41 | 1 (0 / 1) | 5 | – | 10.4 (36) / 17.4 (33) / 25 (3) | 7.2, 20 | 45 : 48 / 47 : 71 / 34 : 70 | 1110 |
+| Hard | good | **22** of 42 (52 %) | 17 | 3 (3 / 0) | 4 | 25.4 | 8.3 (41) / 14 (35) / 20 (26) | 7.2, 20 | 51 : 49 / 84 : 68 / 66 : 65 | 497 |
 
 ## Far ahead, but the match never ended
 
@@ -465,4 +465,71 @@ Every match. Ages: minute of Nagar, third, fourth age. March: the rival's first 
 | Hard | good | 4 | open | 60 | 8.2 / 15.4 / 20.9 | 7.2, 20 | 51:49 / 88:85 / 84:72 | 34, 10, 80, 130 |  | people 95:52, soldiers 34:3, buildings 27:16 **far ahead** |
 | Hard | good | 5 | lost | 12.4 | – / – / – | 7.2, 20 | 3:58 / – / – | – | 10.6 |  |
 | Hard | good | 6 | lost | 14.6 | 8.1 / – / – | 7.2, 20 | 22:55 / – / – | – | 10.9 |  |
+
+### Odisha
+
+| | newcomer | ordinary | good |
+|---|---|---|---|
+| Easy | 6 won, 0 lost, 0 open | 6 won, 0 lost, 0 open | 6 won, 0 lost, 0 open |
+| Medium | 0 won, 6 lost, 0 open | 2 won, 4 lost, 0 open | 6 won, 0 lost, 0 open |
+| Hard | 0 won, 6 lost, 0 open | 0 won, 6 lost, 0 open | 4 won, 2 lost, 0 open |
+
+Every match. Ages: minute of Nagar, third, fourth age. March: the rival's first march, minute and men. People: villagers and soldiers, you : rival. Goods at 15: food, wood, stone, gold unused.
+
+| Level | Player | Seed | Result | Min | Ages | March | People 10 / 20 / 30 | Goods at 15 | Wiped < 15 | At the stop (people, soldiers, buildings, you : rival) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Easy | newcomer | 1 | **won** | 37.4 | 15.1 / 26.3 / – | 13.5, 4 | 34:22 / 17:25 / 45:10 | 2020, 1300, 1020, 940 |  |  |
+| Easy | newcomer | 2 | **won** | 36.2 | 15 / 26.3 / – | 13.5, 4 | 38:21 / 39:29 / 29:16 | 2010, 1630, 720, 1160 |  |  |
+| Easy | newcomer | 3 | **won** | 37.9 | 15.4 / 26.3 / – | 13.5, 4 | 39:22 / 33:24 / 36:22 | 2490, 1430, 660, 840 |  |  |
+| Easy | newcomer | 4 | **won** | 38.7 | 15.1 / 26.3 / – | 13.5, 4 | 39:22 / 24:24 / 47:27 | 1880, 1390, 780, 1000 |  |  |
+| Easy | newcomer | 5 | **won** | 37.3 | 15 / 28.4 / – | 13.5, 4 | 39:23 / 42:28 / 42:20 | 1899, 1400, 780, 1070 |  |  |
+| Easy | newcomer | 6 | **won** | 32.9 | 15 / 26.4 / – | 13.5, 4 | 35:20 / 37:22 / 32:9 | 1650, 1110, 900, 1030 |  |  |
+| Easy | ordinary | 1 | **won** | 26.5 | 10.3 / 17 / 26.2 | 13.5, 4 | 51:20 / 47:19 / – | 1246, 1147, 806, 848 |  |  |
+| Easy | ordinary | 2 | **won** | 18.6 | 10.3 / 18.2 / – | 13.7, 4 | 52:20 / – / – | 467, 985, 844, 601 |  |  |
+| Easy | ordinary | 3 | **won** | 15.2 | 10.8 / – / – | – | 52:20 / – / – | 1174, 1613, 1034, 964 |  |  |
+| Easy | ordinary | 4 | **won** | 19.5 | 10.4 / 16.4 / – | 13.5, 4 | 52:22 / – / – | 1082, 1001, 686, 1008 |  |  |
+| Easy | ordinary | 5 | **won** | 27.1 | 10.5 / 16.6 / – | 14.8, 4 | 53:21 / 61:22 / – | 895, 1583, 888, 887 |  |  |
+| Easy | ordinary | 6 | **won** | 17.8 | 10.4 / 16.5 / – | 13.5, 4 | 53:20 / – / – | 764, 1133, 744, 871 |  |  |
+| Easy | good | 1 | **won** | 16.1 | 7.8 / 13.1 / – | – | 60:15 / – / – | 175, 195, 288, 48 |  |  |
+| Easy | good | 2 | **won** | 15.4 | 10.1 / 12.5 / – | – | 60:18 / – / – | 157, 274, 254, 219 |  |  |
+| Easy | good | 3 | **won** | 17.9 | 10.1 / 13.2 / – | 13.9, 4 | 56:21 / – / – | 68, 290, 140, 118 |  |  |
+| Easy | good | 4 | **won** | 11.6 | 7.7 / – / – | – | 60:10 / – / – | – |  |  |
+| Easy | good | 5 | **won** | 18.4 | 10.1 / 12.6 / – | 13.5, 4 | 54:20 / – / – | 39, 125, 156, 24 |  |  |
+| Easy | good | 6 | **won** | 15.1 | 10.2 / 12.1 / – | 13.6, 4 | 53:23 / – / – | 87, 161, 218, 108 |  |  |
+| Medium | newcomer | 1 | lost | 29.6 | 15 / 26.5 / – | 9.3, 7 | 38:35 / 42:50 / – | 1090, 840, 600, 760 |  |  |
+| Medium | newcomer | 2 | lost | 28.5 | 15.1 / – / – | 9.3, 7 | 38:37 / 27:36 / – | 950, 1250, 540, 555 |  |  |
+| Medium | newcomer | 3 | lost | 30.2 | 15.7 / – / – | 9.3, 7 | 39:36 / 44:37 / 1:64 | 838, 1530, 770, 635 |  |  |
+| Medium | newcomer | 4 | lost | 28 | 15.2 / – / – | 9.3, 7 | 35:35 / 28:37 / – | 530, 610, 860, 460 |  |  |
+| Medium | newcomer | 5 | lost | 33.2 | 15.1 / 27.7 / – | 9.3, 7 | 35:33 / 43:34 / 29:49 | 1430, 1010, 710, 615 |  |  |
+| Medium | newcomer | 6 | lost | 30.9 | 15 / 28.5 / – | 9.3, 7 | 30:33 / 31:40 / 9:57 | 622, 770, 560, 710 |  |  |
+| Medium | ordinary | 1 | **won** | 52.6 | 10.3 / 17.1 / 24.9 | 9.3, 7 | 51:34 / 47:23 / 54:53 | 246, 408, 310, 185 |  |  |
+| Medium | ordinary | 2 | lost | 56.4 | 10.3 / 17.3 / 25.3 | 9.3, 7 | 53:33 / 56:28 / 50:47 | 475, 224, 338, 54 |  |  |
+| Medium | ordinary | 3 | lost | 46.3 | 10.5 / 18.1 / 26 | 9.3, 7 | 53:33 / 55:24 / 41:45 | 17, 625, 340, 155 |  |  |
+| Medium | ordinary | 4 | lost | 28 | 10.4 / 17.1 / 26.7 | 9.3, 7 | 53:33 / 42:30 / – | 443, 480, 384, 128 |  |  |
+| Medium | ordinary | 5 | **won** | 29.2 | 10.3 / 17.3 / 25.2 | 9.3, 7 | 49:35 / 63:18 / – | 512, 330, 486, 392 |  |  |
+| Medium | ordinary | 6 | lost | 31.9 | 10.4 / 16.8 / 24.9 | 9.3, 7 | 52:34 / 39:31 / 35:56 | 412, 586, 550, 520 |  |  |
+| Medium | good | 1 | **won** | 23.5 | 11.5 / 13.9 / 19.6 | 9.3, 7 | 58:27 / 89:30 / – | 45, 270, 110, 80 |  |  |
+| Medium | good | 2 | **won** | 25.5 | 8.5 / 13.3 / – | 9.3, 7 | 57:34 / 84:33 / – | 129, 322, 150, 229 |  |  |
+| Medium | good | 3 | **won** | 22.7 | 8.2 / 13.1 / 19 | 9.3, 7 | 58:37 / 105:35 / – | 177, 211, 198, 232 |  |  |
+| Medium | good | 4 | **won** | 23.6 | 8.2 / 12.9 / 20.3 | 9.3, 7 | 52:30 / 94:35 / – | 174, 210, 80, 195 |  |  |
+| Medium | good | 5 | **won** | 22 | 8.2 / 13.6 / 19.3 | 9.3, 7 | 58:28 / 95:29 / – | 107, 372, 124, 125 |  |  |
+| Medium | good | 6 | **won** | 18.7 | 8.8 / 13 / – | 9.3, 7 | 55:33 / – / – | 70, 190, 160, 135 |  |  |
+| Hard | newcomer | 1 | lost | 11.9 | – / – / – | 7.2, 20 | 10:54 / – / – | – | 11.9 |  |
+| Hard | newcomer | 2 | lost | 22.4 | – / – / – | 7.4, 20 | 27:44 / 14:75 / – | 230, 240, 500, 170 |  |  |
+| Hard | newcomer | 3 | lost | 14.1 | – / – / – | 7.4, 20 | 24:50 / – / – | – | 13.6 |  |
+| Hard | newcomer | 4 | lost | 11.1 | – / – / – | 7.2, 20 | 3:53 / – / – | – | 9.5 |  |
+| Hard | newcomer | 5 | lost | 16.1 | – / – / – | 7.2, 20 | 24:47 / – / – | 8, 490, 470, 305 |  |  |
+| Hard | newcomer | 6 | lost | 9.2 | – / – / – | 7.2, 20 | – / – / – | – | 9.2 |  |
+| Hard | ordinary | 1 | lost | 25.2 | 10.4 / 17.3 / – | 7.2, 20 | 47:48 / 53:75 / – | 408, 330, 230, 45 |  |  |
+| Hard | ordinary | 2 | lost | 25.7 | 10.4 / 16.7 / – | 7.7, 20 | 52:45 / 54:65 / – | 591, 550, 432, 157 |  |  |
+| Hard | ordinary | 3 | lost | 22.6 | 10.6 / 18.6 / – | 7.3, 20 | 43:46 / 44:79 / – | 16, 830, 500, 335 |  |  |
+| Hard | ordinary | 4 | lost | 20.7 | – / – / – | 7.2, 20 | 20:49 / 19:83 / – | 571, 130, 110, 505 |  |  |
+| Hard | ordinary | 5 | lost | 21.9 | 10.8 / 16.8 / – | 7.2, 20 | 48:51 / 37:75 / – | 770, 785, 400, 375 |  |  |
+| Hard | ordinary | 6 | lost | 23.5 | 10.4 / 17.4 / – | 7.2, 20 | 43:51 / 41:80 / – | 270, 320, 330, 105 |  |  |
+| Hard | good | 1 | **won** | 24.2 | 10.6 / 13.6 / 19.9 | 7.2, 20 | 55:53 / 93:65 / – | 110, 185, 80, 30 |  |  |
+| Hard | good | 2 | lost | 27.7 | 8.4 / 13.8 / – | 7.7, 20 | 52:47 / 69:63 / – | 0, 80, 190, 0 |  |  |
+| Hard | good | 3 | **won** | 32.6 | 8.2 / 14.2 / 19.5 | 7.2, 20 | 55:47 / 85:59 / 85:26 | 30, 226, 182, 25 |  |  |
+| Hard | good | 4 | **won** | 25.3 | 8.3 / 14 / 19.5 | 7.2, 20 | 53:54 / 91:79 / – | 150, 88, 262, 105 |  |  |
+| Hard | good | 5 | **won** | 23.8 | 8.2 / 13.4 / 19.9 | 7.3, 20 | 51:47 / 99:77 / – | 380, 22, 106, 80 |  |  |
+| Hard | good | 6 | lost | 25.7 | 8.5 / 13.7 / – | 7.2, 20 | 44:50 / 63:77 / – | 135, 155, 100, 10 |  |  |
 
