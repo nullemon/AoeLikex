@@ -90,7 +90,7 @@ EU = dict(D)
 WHO.update(
     tipu=dict(coat=.02, skirt=.02, plain=True, sash=.55, belt=False, sword=True, braids=False, big=.176, head=dict(hat=tipuhat(), moustache='thin', saffron=.55, tone=0., face=dict(TF, mature=-.5))),
     tipu40=dict(coat=.02, skirt=.02, plain=True, sash=.55, belt=False, sword=True, braids=False, big=.176, head=dict(hat=tipuhat(), moustache='thin', saffron=.55, tone=0., face=dict(TF, mature=.5, jaw=1.2))),
-    haidar=dict(coat=.02, skirt=.02, plain=True, sash=.0, belt=False, braids=False, jewel=False, head=dict(saffron=.55, hat='mughal', moustache=None, age=1, tone=.34, face=dict(nose=.6, hook=.5, brow=.6, chin=.5, jaw=1.3, lip=-.2, eye=-.3, thick=.6, mature=1., skin=.6))),
+    haidar=dict(coat=.02, skirt=.02, plain=True, sash=.0, belt=False, braids=False, jewel=False, head=dict(saffron=.55, hat='mughal', moustache=None, age=1, tone=.0, face=dict(nose=.6, hook=.5, brow=.6, chin=.5, jaw=1.3, lip=-.2, eye=-.3, thick=.6, mature=1., skin=.6))),
     kushun=dict(MY, coat=.30, skirt=.30, pattern=BABRI, over=belts(), head=dict(hat='wound', moustache='down', tone=.30, face=dict(skin=.7))),
     kushun2=dict(MY, coat=.24, skirt=.24, pattern=BABRI, over=belts(), head=dict(hat='wound', moustache='thin', tone=.22, face=dict(nose=.3, jaw=.5, mature=-.4, skin=.8))),
     kushun3=dict(MY, coat=.34, skirt=.34, pattern=BABRI, over=belts(), head=dict(hat='wound', moustache='up', tone=.34, face=dict(nose=-.3, jaw=-.4, mature=.4, skin=.6))),
@@ -100,7 +100,7 @@ WHO.update(
     gunner2=dict(MY, coat=.20, skirt=.20, barearms=True, head=dict(hat='wound', moustache='up', tone=.06, face=dict(nose=.3, jaw=-.2, mature=.5, skin=.8))),
     mhorse=dict(dress='kilt', coat=.20, skirt=.14, studs=True, braids=False, belt=True, sash=.0, head=dict(hat='wound', moustache='down', tone=.22, face=dict(skin=.6))),
     mhorse2=dict(dress='kilt', coat=.10, skirt=.08, studs=True, braids=False, belt=True, sash=.0, head=dict(hat='wound', moustache='up', tone=.08, face=dict(nose=.4, jaw=.4, skin=.7))),
-    burhan=dict(dress='kilt', coat=.30, skirt=.20, studs=True, braids=False, belt=True, sash=.0, sword=True, head=dict(saffron=.55, hat='wound', moustache='up', tone=.05, face=dict(nose=.3, hook=.2, jaw=-.6, mature=-.6, skin=.3))),
+    burhan=dict(dress='kilt', coat=.30, skirt=.20, studs=True, braids=False, belt=True, sash=.0, sword=True, head=dict(saffron=.55, hat='wound', moustache='up', tone=.0, face=dict(nose=.3, hook=.2, jaw=-.6, mature=-.6, skin=.3))),
     mysoreofficer=dict(coat=.10, skirt=.06, plain=True, sash=.0, belt=True, braids=False, sword=True, head=dict(hat='wound', moustache='down', beard='short', tone=.06, face=dict(nose=.4, hook=.3, jaw=.2, mature=.6, skin=.4))),
     mysoreminister=dict(coat=.03, skirt=.02, pattern=(46, .8), sash=.0, braids=False, head=dict(hat='wound', moustache='down', beard='short', age=1, tone=.03, face=dict(nose=.5, hook=.4, jaw=-.5, mature=1., skin=.3))),
     mysoreminister2=dict(coat=.12, skirt=.06, plain=True, sash=.0, braids=False, head=dict(hat='mughal', moustache='down', tone=.10, face=dict(nose=.1, jaw=.9, mature=.6, skin=.5))),
@@ -122,7 +122,7 @@ WHO.update(
     braithwaite0=dict(EU, coat=.36, skirt=.36, leg=.0, sash=.0, over=coatfront(False, lace=True, coat=None), head=dict(hat=queue, moustache=None, face=dict(nose=.2, hook=.0, brow=.1, chin=-.2, jaw=.8, mature=.6, skin=-.6))),
     campbell=dict(EU, coat=.36, skirt=.36, leg=.0, sash=.55, over=coatfront(False, lace=True, coat=None), sword=True, head=dict(hat=tricorne(), moustache=None, tone=.66, face=dict(nose=.6, hook=.4, brow=.3, chin=.2, jaw=-.9, lip=-.3, mature=1., skin=-.6))),
     cornwallis=dict(EU, coat=.36, skirt=.36, leg=.0, sash=.55, big=.176, over=coatfront(False, lace=True, coat=None), sword=True, head=dict(hat=tricorne(True), moustache=None, tone=.66, face=dict(nose=.3, hook=.1, brow=.2, chin=.6, jaw=1.4, lip=.2, eye=-.2, mature=.9, skin=-.8))),
-    haripant=dict(coat=.02, skirt=.02, plain=True, sash=.0, belt=True, sword=True, braids=False, head=dict(saffron=.55, hat='maratha', moustache='up', tone=.36, face=dict(nose=.3, hook=.3, brow=.2, jaw=.5, mature=.7, skin=.3))),
+    haripant=dict(coat=.02, skirt=.02, plain=True, sash=.0, belt=True, sword=True, braids=False, head=dict(saffron=.55, hat='maratha', moustache='up', tone=.0, face=dict(nose=.3, hook=.3, brow=.2, jaw=.5, mature=.7, skin=.3))),
     prince=dict(coat=.02, skirt=.02, plain=True, sash=.0, braids=False, big=.22, head=dict(hat='mughal', moustache=None, tone=.02, face=dict(nose=-.5, hook=-.2, jaw=-.6, eye=.8, mature=-1., skin=.0))),
     ryot=dict(dress='dhoti', coat=.0, skirt=.04, jewel=False, head=dict(hat='wound', moustache='down', tone=.03, face=dict(jaw=-.3, mature=.5, skin=.9))),
     ryot2=dict(dress='dhoti', coat=.0, skirt=.10, jewel=False, head=dict(hat=turban(.0, False), moustache='thin', tone=.10, face=dict(nose=.2, jaw=.4, mature=-.3, skin=1.))),
@@ -131,7 +131,7 @@ WHO.update(
     ryotwife2=dict(dress='sari', coat=.08, skirt=.20, jewel=False, head=dict(hat='veil', moustache=None, tone=.16, face=dict(nose=.3, mature=.4, skin=.7))),
     grandam=dict(dress='sari', coat=.03, skirt=.02, jewel=False, head=dict(hat='veil', moustache=None, tone=.0, age=1, face=dict(nose=.4, hook=.3, jaw=-.4, mature=1., skin=.4))),
     mirasdar=dict(dress='dhoti_long', skirt=.02, jewel=True, over=shawl(.10), head=dict(hat='wound', moustache='down', tone=.04, face=dict(nose=.2, jaw=1.1, mature=.6, skin=.5))),
-    painter=dict(dress='dhoti_long', skirt=.03, jewel=False, head=dict(saffron=.55, hat='wound', moustache='down', beard='short', tone=.04, face=dict(nose=.3, jaw=-.4, mature=.7, skin=.6))))
+    painter=dict(dress='dhoti_long', skirt=.03, jewel=False, head=dict(saffron=.55, hat='wound', moustache='down', beard='short', tone=.0, face=dict(nose=.3, jaw=-.4, mature=.7, skin=.6))))
 
 
 def tipu(s, at, k, flip=False, near=((-104, -620), (-40, -510)), far=((112, -620), (140, -500)), hands=('open', 'open'), turns=(.1, .1), old=False, **z): return one(s, 'tipu40' if old else 'tipu', at, k, flip, near, far, hands, turns, **z)
@@ -396,12 +396,12 @@ def tungabhadra_story_3(folder):
     """Boat builders on the bank: one man stretches a hide over a round frame of split bamboo, another weaves; finished boats lie upside down in a row like great shields, and one is carried off on a man's head."""
     s = Scene('tungabhadra_story_3', 12321); one(s, 'ryot', (330, 1384), 1., False, ((-20, -600), (130, -520)), ((130, -620), (270, -520)), ('open', 'open'), (.4, .4), lean=18, tilt=14, seed=12322); upturned(s, 700, 1398, 470, .24, 2)
     one(s, 'ryot2', (1260, 1350), .96, True, ((-100, -300), (60, -250)), ((112, -320), (200, -270)), ('fist', 'fist'), (.2, .2), pose='sit', tilt=14, seed=12323); frame_(s, 1040, 1398, 300)
-    s.pale = .85; [upturned(s, x, y, w, .2, 3 + i) for i, (x, y, w) in enumerate(((560, 1250, 250), (820, 1240, 230), (1050, 1232, 210)))]; a2 = (1480, 1300); one(s, 'ryotold', a2, .76, False, ((-150, -760), (-70, -890)), ((130, -760), (80, -890)), ('open', 'open'), (.0, .0), step=1.2, seed=12324); upturned(s, a2[0] + 10, a2[1] - 900 * .76, 300, .22, 7)
+    s.pale = .85; [upturned(s, x, y, w, .2, 3 + i) for i, (x, y, w) in enumerate(((560, 1250, 250), (820, 1240, 230), (1050, 1232, 210)))]; a2 = (1420, 1300); one(s, 'ryotold', a2, .76, False, ((-150, -760), (-70, -890)), ((130, -760), (80, -890)), ('open', 'open'), (.0, .0), step=1.2, seed=12324); upturned(s, a2[0] + 10, a2[1] - 900 * .76, 260, .22, 7)
     s.pale = .6; pl.bamboo(s, 130, 1250, 640, 9); river(s, 1090, 1190, .6); s.pale = .5; pl.forest(s, 1090, 700, 1640, 50, seed=5); s.pale = 1.; GR(s, 1402); foot_(s, (60, 1590)); pl.sun(s, 1240, 400, 56); end(s, folder, 300, 142)
 def tungabhadra_truth_1(folder):
     """First light. Round basket boats full of soldiers turn slowly as they cross, a boatman with a paddle in each; a gun crosses on a raft."""
     s = Scene('tungabhadra_truth_1', 12331); ferry(s, 520, 1350, 700, seed=12332); s.pale = .88; ferry(s, 1230, 1250, 400, ('kushun2', 'kushun'), seed=12340, man='ryot'); s.pale = .7; raft(s, 760, 1150, .34, 12346); s.pale = .6; ferry(s, 240, 1140, 200, ('kushun3',), seed=12350); ferry(s, 1490, 1130, 170, ('kushun',), seed=12354)
-    s.pale = .8; pl.water(s, 1090, 1436, 20, 1640, .16, 90); s.pale = .45; pl.wall(s, (1150, 1080), (1420, 1080), 60, 60, 3, .2, 'round', 16, 2., 3); pl.bastion(s, 1290, 1080, 84, 30, None, .22, line=2.); pl.forest(s, 1084, 20, 1100, 50, seed=7); s.pale = 1.; within(s, s.y < 1070, lambda: s.glow(420, 1060, 420, .5)); pl.sun(s, 420, 1030, 60); end(s, folder, 300, 143)
+    s.pale = .8; pl.water(s, 1090, 1436, 20, 1640, .16, 90); s.pale = .45; pl.wall(s, (1150, 1080), (1420, 1080), 60, 60, 3, .2, 'round', 16, 2., 3); pl.bastion(s, 1290, 1080, 84, 30, None, .22, line=2.); pl.forest(s, 1084, 20, 1100, 50, seed=7); s.pale = 1.; within(s, s.y < 1070, lambda: s.glow(1030, 1060, 300, .4)); pl.sun(s, 1030, 1034, 54); end(s, folder, 300, 143)
 def tungabhadra_truth_2(folder):
     """Night and rain. Tipu Sultan and his soldiers stand in the middle of an empty camp: tents open, a fire still burning, nobody there."""
     s = Scene('tungabhadra_truth_2', 12361); tipu(s, (640, 1384), 1.02, False, look_back=False, tilt=4, sash=.0, seed=12362); ordered(s, 'kushun', (250, 1380), .94, False, 12363); s.pale = .95; shoulder(s, 'kushun2', (1010, 1376), .9, True, 12364, low=True, look_back=True)
