@@ -552,3 +552,4 @@ OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_trut
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:2
