@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/user/AoeLikex/tools/blender/boats.py", line 649, in <module>
+    kind = JOB[1] if JOB[0] in ('sheet', 'fx') else JOB[0]; px.MOUNTED = (*px.MOUNTED, kind); px.Mounted = BOATS[kind]; px.SIZE = .75; px.SW, px.SH, px.SAX, px.SAY = core.fit(*FRAME[kind])
+                                                                                                           ~~~~~^^^^^^
+KeyError: 'wake'
