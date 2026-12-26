@@ -54,7 +54,8 @@
    "Too few are left",
    "The winter is lost",
    "Nobody stands at the border post, and the horsemen are near. Send men south now.",
-   "The wooden fort is almost empty. Without men behind the fence it is lost."
+   "The wooden fort is almost empty. Without men behind the fence it is lost.",
+   "The men behind the fence go to the gate that is attacked."
   ],
   "won": "Both borders had held with one army. Now the Dutch had to wait for ships, and Travancore could breathe.",
   "lost": "One army was not enough for two borders this time. Send men south sooner, and bring them back faster.",
@@ -110,6 +111,8 @@
    "The Dutch fall back into the fort.",
    "Dutch soldiers are through the ring and on the road.",
    "The guns in the batteries are aiming at the long roof. Keep them firing.",
+   "The men go back to their place when a fight is over.",
+   "The Dutch will come out at the guns now. The men of the trench are needed at the batteries.",
    "Ramayyan Dalawa is wounded and is led away.",
    "Sails far out. The big ships of the Company are coming back.",
    "Only one gun is left. Without guns the long roof stands for ever.",
@@ -200,7 +203,8 @@
    "Maharaja Marthanda Varma is wounded and carried away",
    "Too few are left",
    "The day is lost",
-   "The drill was not at fault. The men met the lines scattered, and too few stood together when the last line came on."
+   "The drill was not at fault. The men met the lines scattered, and too few stood together when the last line came on.",
+   "The guard draws the Maharaja back behind the line."
   ],
   "won": "Kayamkulam had yielded. Now its people belonged to Travancore, and they had to be treated well.",
   "lost": "Courage alone was not enough. Give De Lannoy more time with the men before they go north.",

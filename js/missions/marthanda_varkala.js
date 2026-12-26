@@ -11,8 +11,8 @@ import coast from '../lands/varkala.js';
 const M = coast.marks, [X0, Y0] = coast.plan.wall[0], [X1, Y1] = coast.plan.wall[2], FORT = { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1 };
 const HEART = tiles([67.5, 54.5]), NGATE = tiles([68.5, 61]), SGATE = tiles([69.5, 47]), FORWARD = tiles(M.Forward), DUTCH = tiles(M.DutchCamp), KOLLAM = tiles(M.KollamCamp), POST = tiles([81, 13]), RIDERS = tiles(M.Riders), POWDER = tiles([71.5, 51.5]), HOUSE = tiles([64, 51]);
 const NORTH = [M.DutchCamp, M.Edava, [60, 71.8], [66.6, 66.6], [68.5, 63.5], [67.5, 54.5]], INLAND = [M.KollamCamp, [27.4, 46.4], M.Ferry, [54.5, 39.9], [66, 43], [69.5, 45], [67.5, 54.5]]; // the upper road to the north gate; the inland road to the south gate
-const FORCE = { easy: 0.7, standard: 1, hard: 1.08 }, lot = (g, n) => (n ? Math.max(1, Math.round(n * FORCE[g.difficulty])) : 0);
-const WAVER = 0.45, THROW = 6.5, FUSE = 4, ALONE = { easy: 55, standard: 40, hard: 32 }, GONE = 25, RESERVE = { n: 8, after: 20 }; // how far a grenade flies, and how long they need near the powder; seconds the riders may have the border post to themselves; seconds the fort may be without a defender
+const FORCE = { easy: 0.7, standard: 0.9, hard: 1.08 }, lot = (g, n) => (n ? Math.max(1, Math.round(n * FORCE[g.difficulty])) : 0);
+const STAND = { easy: 1, standard: 1, hard: 0 }, WAVER = 0.45, THROW = 6.5, FUSE = 4, ALONE = { easy: 55, standard: 40, hard: 32 }, GONE = 25, RESERVE = { n: 14, after: 20 }; // how far a grenade flies, and how long they need near the powder; seconds the riders may have the border post to themselves; seconds the fort may be without a defender
 // What comes at the fort. t: second; n: by the upper road, s: by the inland road. k: Nairs of Kollam and Kayamkulam, m: soldiers of the Company, b: grenadiers, a: archers, gun, hackert
 const ATTACKS = [
   { t: 46, n: { k: 10 }, say: 'Kollam’s men are on the upper road. They are coming for the north gate.' },
@@ -108,6 +108,11 @@ export const varkala = {
       for (const u of body) { u.fled = true; u.home = g.time; u.from = u.side; u.side = null; u.order = null; } say(g, k === ATTACKS.length ? 'The men of Kollam and Kayamkulam are leaving the Company alone.' : 'The men of Kollam have had enough for today. They are going home.'); ping(g, body[0]);
     }
     const storm = soldiers(g, 1).filter((u) => u.side), bombs = storm.filter((u) => u.type === 'dutchgrenadier');
+    if (STAND[lvl]) { // the men behind the fence need no order for each attack: whoever stands idle inside goes for the nearest enemy at a gate (not on Hard)
+      const at = storm.filter((v) => !v.fled && (far(v, NGATE) < 13 || far(v, SGATE) < 13 || within(v)));
+      if (at.length) { once('stand', 'The men behind the fence go to the gate that is attacked.'); for (const u of us) if (within(u, 1) && u.type !== 'stockadegun' && !u.def.hero && (!u.order || u.order.auto || u.order.t === 'wait')) { const t = at.reduce((b, v) => (far(u, v) < far(u, b) ? v : b)); if (far(u, t) < 20) { u.stood ??= [u.x, u.y]; g.cmdAttack([u], t); } } }
+      else for (const u of us) if (u.stood && (!u.order || u.order.auto || u.order.t === 'wait')) { if (!within(u, -1)) g.cmdMove([u], u.stood[0], u.stood[1], false); u.stood = null; } // and back behind the fence when the gate is free again
+    }
     for (const u of storm) {
       if (u.fled) continue;
       if (u.type === 'dutchgrenadier' && P && !T.blown && !within(u)) { // to the fence, as near to the powder as he can get
