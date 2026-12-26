@@ -160,7 +160,9 @@ class Chair:
         self.box.location = (0, 0, Z + up); self.box.rotation_euler = (R(1.4 * math.sin(2 * math.pi * t)) if go else 0, 0, 0)
         for k, (J, x, s, late) in enumerate(zip(self.men, (self.MAN, self.MAN, -self.MAN, -self.MAN), (1, -1, 1, -1), (0, 4, 4, 0))):      # s: on the left or the right pole; the men of one pole walk in step, the two poles out of step
             p = dict(self.walk[(i + late) % 8]) if go else pe.P(foot=1, gL=(.05, .055, 0), gR=(-.05, -.055, 0), tL=10, tR=12, dz=.004, sp=3, aL=(8, 14, -14), eL=26, aR=(8, 14, -14), eR=26)
-            p.update(sy=p['sy'] * .3, hy=0, **(dict(armR=1, oR=(.17, -.105, .985), vR=(.1, -1, -.7)) if s > 0 else dict(armL=1, oL=(.17, .105, .985), vL=(.1, 1, -.7)))); pe.apply(J, p, d, 'idle', 0, ''); q = F @ Vector((x, s * (self.POLE + .125), 0))
+            p.update(sy=p['sy'] * .3, hy=0, **(dict(armR=1, oR=(.17, -.105, .985), vR=(.1, -1, -.7)) if s > 0 else dict(armL=1, oL=(.17, .105, .985), vL=(.1, 1, -.7)))); 
+            f = 'L' if s > 0 else 'R'; a = p['a' + f]; p['a' + f] = ((a[0] - 7) * 1.35 + 9, 15, -14) if go else (10, 15, -14); p['e' + f] = 46 + ((a[0] - 7) * .9 if go else 0)      # the free arm is bent and swings with the step
+            pe.apply(J, p, d, 'idle', 0, ''); q = F @ Vector((x, s * (self.POLE + .125), 0))
             for o in (J['root'], J['loose'], J['pool']): o.location.x += q.x; o.location.y += q.y
         J = self.rani; look = 5 * math.sin(2 * math.pi * t) if go else 0
         S = F @ Matrix.Translation((-.10, 0, Z + up + .215 + .085 - .605 * pe.SCALE)); pe.apply(J, pe.P(foot=0, sp=1, head=2, hy=look, hL=(80, 8), hR=(80, 8), kL=84, kR=84, aL=(18, 16, -10), eL=62, aR=(18, 16, -10), eR=62), d, 'idle', 0, '', seat=S)
