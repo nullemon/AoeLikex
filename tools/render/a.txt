@@ -524,6 +524,7 @@ mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patt
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:4
 mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/suryaji suryaji:4
 mkdir -p render-out/udaybhan && python3 tools/blender/footheroes.py render-out/udaybhan udaybhan:2
+OVER=1.5 python3 tools/blender/story_ancient.py render-out/story hydaspes_long_1
 mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/kanhoji kanhoji:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:6

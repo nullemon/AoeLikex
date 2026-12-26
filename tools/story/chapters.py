@@ -18,6 +18,12 @@ LONG = {
     'chittor': [[('story_1', 'In October 1567'), ('story_2', 'Maharana Udai Singh had'), ('story_3', 'He left the fort')], [('truth_1', 'No charge could take')], [('truth_2', 'On the night of')], [('truth_3', 'That night the women'), ('truth_4', 'Later it was told'), ('truth_5', 'Where Prince Pratap was')]],
     'dewair': [[('truth_1', 'By 1582'), ('story_1', 'Maharana Pratap had an')], [('story_3', 'The men of Mewar'), ('truth_2', 'The favourite story is')], [('truth_1', 'After Dewair,')], [('truth_3', 'In the years that')]],
     'kumbhalgarh': [[('story_1', 'In October 1577')], [('story_2', 'A wall does not'), ('truth_1', 'own chronicle tells of')], [('story_3', 'Before the end,'), ('truth_2', 'On the third of')], [('truth_3', 'Then came the hard'), ('truth_4', 'Later they told that')]],
+    'kalinga': [[('story_1', 'More than two thousand'), ('story_2', 'But on the eastern')], [('truth_1', 'Of the battle itself')], [('story_3', 'Such numbers may be'), ('truth_2', 'He writes that the')], [('long_1', 'These words stand on'), ('truth_3', 'There Samrat Ashoka had')]],
+    'hydaspes': [[('story_1', 'In the spring of')], [('story_2', 'Then came a night'), ('truth_1', 'King Porus sent his')], [('long_1', 'King Porus drew up')], [('truth_2', 'Alexander sent messengers after'), ('truth_3', 'Alexander gave him back')]],
+    'gudapura': [[('story_1', 'Prithviraj Chauhan became king'), ('story_3', 'A few years later')], [('story_2', 'His cousin Nagarjuna rose'), ('story_4', 'The young king came'), ('truth_2', 'We know this from')], [('truth_1', 'Nagarjuna fled, and nobody'), ('truth_4', 'Then the gate was')], [('truth_2', 'The poem ends in'), ('truth_3', 'It is the first')]],
+    'mahoba': [[('truth_4', 'South-east of the kingdom'), ('story_1', 'Their king was called'), ('story_2', 'In 1182, or a')], [('truth_1', 'It was a raid.'), ('story_4', 'Behind these words are'), ('truth_2', 'When he went home,')], [('story_3', 'In Mahoba they do'), ('truth_3', 'But in the rains,')], [('truth_2', 'King Paramardi stayed on'), ('truth_5', 'The kings of the')]],
+    'tarain': [[('story_1', 'In the winter of'), ('story_2', 'Then he heard that')], [('truth_1', 'They met on the')], [('truth_2', 'Muhammad of Ghor could')], [('truth_3', 'Prithviraj Chauhan did not')]],
+    'tarain2': [[('story_1', 'In 1192 Muhammad of'), ('story_2', 'Letters went between the'), ('truth_1', 'One writer tells that')], [('story_3', 'They came before sunrise,'), ('story_4', 'Four bodies of mounted'), ('truth_2', 'Then, when men, horses')], [('truth_3', 'Govind Rai of Delhi')], [('truth_4', 'Songs could not bear'), ('truth_5', 'In truth Muhammad of')]],
 }
 bare = lambda t: re.sub(r'\W+', ' ', re.sub(r'<[^>]*>', '', t)).lower().split(); same = lambda a, b: difflib.SequenceMatcher(None, bare(a), bare(b), False).ratio()
 
@@ -52,6 +58,7 @@ def main(ids, out, check=False):
                 voice = '%s_%d' % (c, n); t = read('assets/story/voice', voice + '.json')['t']; first = [max(range(len(t)), key=lambda i: (len(set(bare(o)) & set(bare(t[i])[:len(bare(o)) + 2])) / len(bare(o)), -i)) for _, o in want]; assert first == sorted(set(first)) and first[0] == 0, (voice, first)
                 if page.get('text') and bare(page['text']) != bare(' '.join(t)): print(voice, 'its text was changed after the recording: the recorded words are shown until it is spoken again')
                 sides[c].append({'voice': voice, **({'text': page['text']} if 'text' in page else {}), 'parts': [{'picture': c + '_' + name, 'text': ' '.join(t[i:e])} for (name, _), i, e in zip(want, first, first[1:] + [len(t)])]})
+        elif os.path.exists(at('assets/story', c + '.json')) and c + '_1' in told: print(c, 'has a longer telling (%s_1 ...) that is not in LONG: only before_%s is written' % (c, c)); sides.pop(c, None)
         for name, pages in sides.items():
             gone = sorted({x['picture'] for q in pages for x in q['parts']} - made); dumb = [q['voice'] for q in pages if q['voice'] not in told]
             if gone or dumb: print(name, 'waits for', gone, dumb); continue
