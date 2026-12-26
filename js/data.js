@@ -1220,7 +1220,7 @@ export const UNITS = {
     name: 'King Satyashraya', art: 'rajput', hp: 640, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.4,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'King of the Chalukyas. Wounded, he draws back.',
-    desc: 'King of the Western Chalukyas. It is his land that is being crossed. Wounded, he draws back and gathers his men again.',
+    desc: 'King of the Western Chalukyas. The Cholas have marched into his land. Wounded, he draws back and gathers his men again.',
   },
   chalukyaspear: {
     name: 'Chalukya Spearman', art: 'spearman', hp: 200, atk: 6, armor: 7, range: 0.7, cooldown: 1.6, speed: 2.3, los: 5, pop: 1,

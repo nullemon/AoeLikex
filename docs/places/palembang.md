@@ -15,7 +15,7 @@ Wikipedia's page on the Chola invasion of Srivijaya names Palembang as the first
 | Mark | Lat, lon | Tile | How we know |
 |---|---|---|---|
 | The palace (Karanganyar) | -3.0019, 104.7353 | 33, 91 | from memory; one opinion among several |
-| The monasteries (Bukit Seguntang) | -2.9989, 104.7264 | 21, 91 | from memory; the hill is real and measured (12 m) |
+| The monasteries (Bukit Seguntang) | -2.9989, 104.7264 | 21, 91 | from memory; the hill is real; the mark is on its southern slope (measured 12 to 13 m), the top, 29 to 30 m, is a little north of it |
 | The harbour | -2.9799, 104.7653 | 66, 56 | guessed: the middle of the old river front |
 | The landing of the Chola ships | about -2.983, 104.791 | 93, 43 | invented: on the bank below the town |
 | The two watch fires | | 76, 50 and 47, 47 | invented |
@@ -45,3 +45,9 @@ Stand-ins are used and marked in `js/data.js`:
 - **Commander of the Fleet** (`fleetcommander`; now the Chola guardsman): a Chola sea officer on foot, no name is recorded. He is in the battle because no source says that the emperor sailed himself.
 - **Soldiers of Srivijaya**: now the common spearmen, swordsmen, archers and guardsmen under the Srivijaya flag.
 - Houses of the town on posts over the water (now the common houses).
+
+## Unsure (added after the second reading)
+- **Where King Sangrama was captured.** The Thanjavur inscription calls him king of Kadaram (Kedah) and names no city for the capture. Wikipedia's page on the king puts it at Kadaram, its page on the invasion at Palembang. The game puts the war gate at Palembang; that is our choice, and the truth text says that the inscription names no city.
+- **Whether Palembang was the capital.** It is the usual view; some say Muaro Jambi.
+- **How long the Cholas held anything.** The game's truth says "nothing for long"; Wikipedia also has the other view, Chola power in the north of the strait for decades.
+- **Why the war was made.** No attack on the Cholas is known, but Srivijaya may have hindered Chola trade; the story therefore says "as far as we know".

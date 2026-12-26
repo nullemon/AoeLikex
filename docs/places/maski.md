@@ -24,3 +24,8 @@ Stand-ins are used until these are modelled:
 - King Jayasimha of the Chalukyas (now the horseman), Prince Vijayaditya of Vengi (now the guardsman), Prince Rajaraja Narendra (now the swordsman); Emperor Rajendra Chola and General Araiyan Rajarajan (now the guardsman and the Chola guard, as entered before).
 - A hall of the Eastern Chalukya kings for Vengi (now the town hall), and a Chola army camp (now the common camp hut).
 - A sign for the end of a road where troops leave the field (now only the ring on the ground).
+
+## Unsure (added after the second reading)
+- **Musangi is Maski** for most writers; the translator in Epigraphia Indica 9 thought of "perhaps" Uchchangi in Bellary.
+- **The river on the field is the little Maski**, a side river north of the Tungabhadra. The border that the story and the truth speak of was the Tungabhadra, farther south; the truth text now says so in one sentence.
+- Prince Rajaraja Narendra was crowned on 16 August 1022 and driven out again about 1031.

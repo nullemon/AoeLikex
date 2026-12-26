@@ -20,10 +20,10 @@ const ranks = (g, type, o, at, n, wide = 6) => put(g, type, o, at.x, at.y, n, wi
 export const ganges = {
   places: { CAMP, HOME, FORK, FORDS, BANKS, MAHIPALA, ROADS, VILLAGES, WOODS, NEAR }, // for the practice players
   names: ['Cholas', 'Kings of the road'], flags: ['chola', 'pala'], weather: 'fair', nobuild: true, notrain: true, most: 80,
-  land: country.with({ starts: [M.Camp, M.Mahipala], wells: 0, keep: (x, y) => [M.Camp, M.Fork, M.CoastFord, M.ForestFord, M.Mahipala, M.Bank, M.WestBank, M.Kosala, M.Hills, M.Dandabhukti, M.Ladam].some(([a, b]) => Math.hypot(x - a, y - b) < 8) }),
-  story: 'Emperor Rajendra Chola wanted water from the Ganges for his new city. That was the order, and it sounded small. But the river lay more than a thousand kilometres to the north, and between the Cholas and it lay forests, rivers and the lands of many kings. One of the emperor’s generals led the way. The emperor waited by the Godavari. Nobody can conquer everything on the way, and nobody needs to. Keep the column together, find food without emptying the villages, and bring one jar home.',
+  land: country.with({ starts: [M.Camp, M.Mahipala], wells: 0, carts: 0, keep: (x, y) => [M.Camp, M.Fork, M.CoastFord, M.ForestFord, M.Mahipala, M.Bank, M.WestBank, M.Kosala, M.Hills, M.Dandabhukti, M.Ladam].some(([a, b]) => Math.hypot(x - a, y - b) < 8) }),
+  story: 'Emperor Rajendra Chola wanted water from the Ganges for his new city. That was the order, and it sounded small. But the river lay more than a thousand kilometres to the north, and between the Cholas and the Ganges lay forests, rivers and the lands of many kings. One of the emperor’s generals led the way. The emperor waited by the Godavari. Nobody can conquer everything on the way, and nobody needs to. Keep the column together, find food without emptying the villages, and bring one jar home.',
   hint: 'Go round every army that need not be fought, and guard the carts before all else.',
-  truth: '<b>What happened on the way to the Ganges:</b> the army marched through Odisha and Bengal, and Emperor Rajendra Chola’s inscription names one beaten king after another, among them Mahipala of Bengal. The copper plates of Thiruvalangadu say that the kings he had beaten carried the jars of river water, but that is a poem of praise, and it may not have been so. In Bengal it was a raid: the Cholas did not stay. For the villages on the road it was a bad year either way. Emperor Rajendra Chola himself went as far as the Godavari and met his generals there. He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram. Its great temple still stands.',
+  truth: '<b>What happened on the way to the Ganges:</b> the army marched through Odisha and Bengal, and Emperor Rajendra Chola’s inscription names one beaten king after another, among them King Mahipala of Bengal. The copper plates of Thiruvalangadu say that the kings he had beaten carried the jars of river water, but that is a poem of praise, and it may not have been so. In Bengal it was a raid: the Cholas did not stay. For the villages on the road it was a bad year either way. Emperor Rajendra Chola himself went as far as the Godavari and met his general there. He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram. Its great temple still stands.',
 
   setup(g) {
     begin(g, { grain: 100, coins: COINS[g.difficulty], v: VILLAGES.map(() => 0), full: 0, fill: 0, bought: 0, taken: 0, said: {}, woods: [0, 0, 0], chase: 0, lost: 0, first: 0 }); for (const p of g.players) p.popCap = 300;
@@ -68,7 +68,7 @@ export const ganges = {
     for (let n = 1; n <= 3; n++) { const band = foes.filter((u) => u.band === n && !u.fled); if (!band.length) continue; if (band.length < 4 || g.time > T.woods[n - 1] + 60) { for (const u of band) leave(g, u); if (T.woods[n - 1] > 0) say(g, 'The bowmen are gone among the trees.'); T.woods[n - 1] = -1; } else after(g, band, jar); }
 
     // ---- the kings
-    if (far(jar, FORK) < 11) once('fork', 'A king is waiting with his elephants. There is another road, longer and empty.', FORDS.coast, true);
+    if (far(jar, FORK) < 11) once('fork', 'King Indraratha is waiting with his elephants. There is another road, longer and empty.', FORDS.coast, true);
     for (const who of ['indraratha', 'mahipala']) {
       const men = foes.filter((u) => u.host === who && !u.home), K = mine(g, 1, who)[0], key = who + 'off';
       if (K && K.fled && !T.said[key]) { once(key, who === 'indraratha' ? 'King Indraratha is wounded. His elephant carries him from the field, and half of his men go with him.' : 'King Mahipala is wounded and rides away, and half of his men go with him.', K); K.home = g.time; for (const u of men) if (u !== K && u.id % 2) { u.home = g.time; u.fled = true; u.order = null; } }
@@ -99,7 +99,7 @@ export const ganges = {
   },
 
   village(g, A) { const T = g.task; return A ? VILLAGES.findIndex((v, k) => !T.v[k] && far(A, v.at) < NEAR) : -1; },
-  acts(g) { const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return []; return [...(T.coins > 0 ? [{ key: 'buy', label: `Buy grain (coins for ${T.coins})` }] : []), { key: 'take', label: 'Take their grain' }]; },
+  acts(g) { const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return []; return [...(T.coins > 0 ? [{ key: 'buy', label: `Buy grain (coins for ${T.coins})` }] : []), { key: 'take', label: 'Take their grain (villages ahead will hide theirs)' }]; },
   act(g, key) {
     const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return; const v = VILLAGES[k];
     if (key === 'buy' && T.coins > 0) {
@@ -107,8 +107,8 @@ export const ganges = {
       const K = mine(g, 1).filter((u) => u.def.hero && !u.fled && u.host && far(u, v.at) < 45).sort((a, b) => far(a, v.at) - far(b, v.at))[0]; // they tell the way: where the nearest king stands
       say(g, K ? `Grain from ${v.name}, paid for. They say where ${K.def.name} stands.` : `Grain from ${v.name}, paid for.`); if (K) ping(g, K);
     } else if (key === 'take') {
-      T.v[k] = 2; T.taken++; T.grain = Math.min(100, T.grain + SACK); for (let n = 0; n < T.v.length; n++) if (!T.v[n]) T.v[n] = 3; ping(g, v.at);
-      say(g, 'The grain is taken, not bought. The news runs faster than the carts: no village ahead will have any.', true);
+      T.v[k] = 2; T.taken++; T.grain = Math.min(100, T.grain + SACK); VILLAGES.map((w, n) => ({ n, d: far(w.at, v.at) })).filter((w) => !T.v[w.n]).sort((a, b) => a.d - b.d).slice(0, 2).forEach((w) => { T.v[w.n] = 3; }); ping(g, v.at); // the two nearest villages hear of it and hide what they have
+      say(g, 'The grain is taken, not bought. The news runs faster than the carts: the two nearest villages have hidden theirs.', true);
     }
   },
 
@@ -121,7 +121,7 @@ export const ganges = {
     const T = g.task, n = soldiers(g, 0).length, least = Math.ceil(T.first / 2), A = mine(g, 0, 'araiyan')[0];
     return [T.full ? { text: 'Reach the Ganges and fill the jar: done', bar: 1 } : { text: `Reach the Ganges and fill the jar${T.fill ? `: ${Math.ceil(FILL - T.fill)}` : ''}`, bar: T.fill / FILL },
       ...(T.full ? ['Bring the jar back to the Godavari'] : []),
-      { text: `Keep half of the men alive: ${n}, least ${least}`, bar: n / T.first, bad: n < least * 1.25 },
+      { text: `Keep half of the men alive: ${n} now, at least ${least} needed`, bar: n / T.first, bad: n < least * 1.25 },
       { text: `Grain${T.grain <= 0 ? ': none' : ''}, coins for ${T.coins} villages`, bar: T.grain / 100, bad: T.grain < 30 },
       ...(T.lost ? [{ text: `Grain carts lost: ${T.lost}`, bad: true }] : []), `General Araiyan Rajarajan${health(A)}`];
   },

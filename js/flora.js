@@ -106,7 +106,7 @@ export function flora(map) {
   place('peafan', 4, 1, 8, 45, 9, false, shade);
   place('well', map.land.wells ?? 4, 1, 8, 40, 12, true, edge); // a battle about thirst has none but its own
   if (!map.land.real) place('herostone', 3, 0, 14, 99, 12, true);
-  place('cart', 3, 1, 8, 40, 9, true, edge);
+  place('cart', map.land.carts ?? 3, 1, 8, 40, 9, true, edge); // a battle whose own carts matter has none standing about
   for (const m of marks.filter((o) => o.name === 'cart')) if (open(m.x + 1, m.y + 2, 0)) put('cow2', m.x + 0.6, m.y + 2.1, 0); // the ox rests by his cart
   place('cow', 4, 1, 7, 30, 7, false, shade); place('cow2', 2, 1, 9, 40, 7, false, shade); place('cow3', 4, 1, 7, 40, 6, false, seen);
   place('peacocks', 3, 0, 9, 99, 10, false, shade);

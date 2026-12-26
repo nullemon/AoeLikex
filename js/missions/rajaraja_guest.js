@@ -109,7 +109,7 @@ export const saktivarman = {
     }
   },
 
-  acts(g) { const T = g.task, k = VILLAGES.findIndex((v, n) => T.v[n].state !== 'angry' && T.v[n].state !== 'shut' && near(g, 0, v.at, 8).length >= 6 && !soldiers(g, 1).some((u) => far(u, v.at) < 10)); return k >= 0 ? [{ key: 'grain' + k, label: `Take the grain of ${VILLAGES[k].name}` }] : []; },
+  acts(g) { const T = g.task, k = VILLAGES.findIndex((v, n) => T.v[n].state !== 'angry' && T.v[n].state !== 'shut' && near(g, 0, v.at, 8).length >= 6 && !soldiers(g, 1).some((u) => far(u, v.at) < 10)); return k >= 0 ? [{ key: 'grain' + k, label: `Take the grain of ${VILLAGES[k].name} (the village will turn from him)` }] : []; },
   act(g, key) {
     const T = g.task, k = +key.slice(5), v = VILLAGES[k], V = T.v[k]; if (!key.startsWith('grain') || !v || V.state === 'angry') return;
     if (V.state === 'won') { T.won--; for (const b of g.ents) if (b.kind === 'building' && b.village === k) b.owner = 1; } V.state = 'angry'; T.angry++; cheer(g, FOOD);

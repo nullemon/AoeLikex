@@ -25,9 +25,9 @@ export const satyashraya = {
   places: { FORD, CAMP, VAN, SECOND, LINE, SOUTH, BANK, NORTH }, // for the practice players
   names: ['Cholas', 'Chalukyas'], flags: ['chola', 'chalukya'], weather: 'hot', nobuild: true, notrain: true, most: 80,
   land: river.with({ starts: [M.Camp, M.Line], wells: 0, sights: [['cart', M.Camp[0] + 4, M.Camp[1] + 3], ['cart', M.Camp[0] + 6, M.Camp[1] + 1], ['cart', M.Camp[0] + 5, M.Camp[1] + 5], ['well', M.Village1[0] + 1, M.Village1[1] + 5], ['well', M.Village2[0] + 5, M.Village2[1]], ['haystack', M.Village3[0] - 5, M.Village3[1] + 4]], keep: (x, y) => Math.hypot(x - M.Camp[0], y - M.Camp[1]) < 12 || Math.hypot(x - M.Ford[0], y - M.Ford[1]) < 10 || Math.hypot(x - M.Van[0], y - M.Van[1]) < 12 || Math.hypot(x - M.Line[0], y - M.Line[1]) < 15 }),
-  story: 'North of the river Tungabhadra began the land of King Satyashraya of the Chalukyas. Emperor Rajaraja Chola had crossed it. His elephants were the best in the south, and at first nobody could stop them. Now he was far from home, the carts were heavy with other people’s things, and behind him lay the river. Satyashraya had gathered his spearmen. They had learnt to open their ranks and let an elephant run through. Show him the strength of the Cholas once. Then bring the men back over the water.',
+  story: 'North of the river Tungabhadra began the land of King Satyashraya of the Western Chalukyas. Emperor Rajaraja Chola had crossed it. His elephants were the best in the south, and at first nobody could stop them. Now he was far from home, the carts were heavy with what the army had taken, and behind him lay the river. King Satyashraya had gathered his spearmen. They had learnt to open their ranks and let an elephant run through. Show King Satyashraya the strength of the Cholas once. Then bring the men back over the water.',
   hint: 'Send elephants and foot soldiers together against the spears, then hold the ford until all are across.',
-  truth: '<b>What happened beyond the Tungabhadra:</b> Chola inscriptions say that Satyashraya fled. His side does not deny that the Cholas came. A stone of Satyashraya speaks of an army of 900,000 men and more that destroyed the land and broke the rules of war. The number is impossible. The complaint is not, for armies of that time lived on the land they crossed. Emperor Rajaraja Chola’s son Prince Rajendra Chola led one of these campaigns. Satyashraya won back the land north of the river, and the south of it stayed with the Cholas. Both kings called themselves winners.',
+  truth: '<b>What happened beyond the Tungabhadra:</b> Chola inscriptions say that King Satyashraya fled. King Satyashraya’s side tells it differently. A stone from his land speaks of an army of 900,000 men that destroyed the country and killed people who carried no weapons. Then, it says, he drove the Cholas away and took their carts. The number is impossible. The complaint is not, for armies of that time lived on the land they crossed. Emperor Rajaraja Chola’s son Prince Rajendra Chola led one of these campaigns. King Satyashraya won back the land north of the river, and the south of it stayed with the Cholas. Both kings called themselves winners.',
 
   setup(g) {
     begin(g, { part: 1, said: {}, alone: 0, first: 0, need: 0, host: 0, van0: 0, n: 0, riders: 0 }); for (const p of g.players) p.popCap = 300;
@@ -50,7 +50,7 @@ export const satyashraya = {
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1).filter((u) => !u.fled);
     if (!K && !(T.over && T.over.names.includes('rajaraja'))) return done('king', 'defeat');
     if (g.time > 3) once('river', 'The river is behind us now. Remember the ford.', FORD);
-    if (VILLAGES.some((v) => near(g, 0, v, 9).length)) once('empty', 'The villages here are empty. Someone has been here before us.');
+    if (VILLAGES.some((v) => near(g, 0, v, 9).length)) once('empty', 'The villages here are empty. The people have fled from the war.');
 
     // ---- elephants and spears
     let alone = 0; const spears = foes.filter((u) => u.type === 'chalukyaspear');
@@ -58,7 +58,7 @@ export const satyashraya = {
       const by = spears.filter((u) => far(u, E) < REACH); if (by.length < 2) { E.lone = 0; continue; }
       const beside = us.filter((u) => u.def.cls === 'inf' && far(u, E) < BESIDE).length;
       if (beside < ALONE) { alone++; E.lone = 1; E.lastHit = g.time; E.hp -= FLANK[lvl] * Math.min(by.length, 4) * dt; once('spears', 'Spears! Do not send the elephants in alone.', E, true); if (E.hp <= 0) g.kill(E); }
-      else { E.lone = 0; for (const u of by) { if (u.broken === g.time) continue; u.broken = g.time; u.hp -= TRAMPLE[lvl] * dt; u.lastHit = g.time; if (u.hp <= 0) g.kill(u); } once('close', 'Their line opens and closes again. Foot soldiers, follow!', E); }
+      else { E.lone = 0; for (const u of by) { if (u.broken === g.time) continue; u.broken = g.time; u.hp -= TRAMPLE[lvl] * dt; u.lastHit = g.time; if (u.hp <= 0) g.kill(u); } once('close', 'The elephants have broken their line. Foot soldiers, follow before it closes!', E); }
     }
     T.alone = alone; for (const u of spears) { const d = u.broken !== undefined && g.time < u.broken + OPEN ? BROKEN : RANKS; if (u.def !== d) u.def = d; } // closed ranks turn swords and arrows; broken ones do not
 
@@ -71,10 +71,10 @@ export const satyashraya = {
     if (us.length < T.need) return done('few', 'defeat');
     const van = foes.filter((u) => u.van === 1), second = foes.filter((u) => u.van === 2), host = foes.filter((u) => u.host), S = host.find((u) => u.type === 'satyashraya'), men = host.filter((u) => u !== S);
     for (const [body, r] of [[van, 13], [second, 14], [host, T.comes ? 99 : 15]]) { const woken = body.some((u) => g.time - (u.lastHit || -99) < 4) || body.some((u) => near(g, 0, u, r === 99 ? 99 : 9).length); if (woken) hunt(g, body.filter((u) => near(g, 0, u, r).length)); else guard(g, body, 6); }
-    if (!T.comes && g.time > IDLE && van.length >= T.van0 * 0.7) { T.comes = 1; once('comes', 'Satyashraya will not wait any longer. His whole line is coming down the road!', LINE, true); }
+    if (!T.comes && g.time > IDLE && van.length >= T.van0 * 0.7) { T.comes = 1; once('comes', 'King Satyashraya will not wait any longer. His whole line is coming down the road!', LINE, true); }
     if (T.comes && K) for (const u of host) if (!u.order) g.cmdMove([u], K.x, K.y, true);
     if (men.length <= T.host * ENOUGH || !S) { // that is enough for him, today
-      T.part = 2; T.t2 = g.time; say(g, 'Satyashraya’s banner is going back. That is enough.'); ping(g, S || LINE);
+      T.part = 2; T.t2 = g.time; say(g, 'King Satyashraya’s banner is going back. That is enough.'); ping(g, S || LINE);
       for (const u of mine(g, 1)) { u.fled = true; u.home = g.time; u.order = null; }
     }
   },
@@ -83,13 +83,13 @@ export const satyashraya = {
   home(g, T, K, us, foes, once, done) {
     const t = g.time - T.t2, lvl = g.difficulty;
     for (const u of mine(g, 1)) if (u.home) { if (far(u, NORTH) < 6 || g.time > u.home + 40) leave(g, u); else if (!u.order || u.order.t !== 'move') g.cmdMove([u], NORTH.x, NORTH.y, false); }
-    if (t > DUST) once('dust', 'Dust behind us. He has gathered them again.', LINE, true);
+    if (t > DUST) once('dust', 'Dust behind us. King Satyashraya has gathered his men again.', LINE, true);
     // one body after another, each larger than the last
     const next = BODIES[T.n] || [BODIES[BODIES.length - 1][0] + MORE * (T.n - BODIES.length + 1), BODIES[BODIES.length - 1][1] + 3 * (T.n - BODIES.length + 1)];
     if (t > next[0]) {
       T.n++; const n = many(g, next[1]), from = us.some((u) => far(u, LINE) < 26) ? NORTH : LINE, h = Math.round(n * 0.35), s = Math.round(n * 0.4);
       for (const u of [...ranks(g, 'horseman', 1, from, h, 5, 1.9), ...ranks(g, 'chalukyaspear', 1, { x: from.x - 3, y: from.y - 3 }, s, 6), ...ranks(g, 'archer', 1, { x: from.x - 5, y: from.y - 5 }, n - h - s, 6)]) u.chase = 1;
-      if (T.n > 1) { say(g, T.n === 2 ? 'Another body of his men is on the road behind us.' : 'More of them, and more each time. Do not stay!', true); ping(g, from); }
+      if (T.n > 1) { say(g, T.n === 2 ? 'Another band of his men is on the road behind us.' : 'More of them, and more each time. Do not stay!', true); ping(g, from); }
     }
     if (t > RIDERS[lvl] + T.riders * AGAIN[lvl]) { T.riders++; say(g, T.riders === 1 ? 'Riders on both sides. They are making for the ford!' : 'More riders are making for the ford!', true); for (const w of WINGS) { ping(g, w); for (const u of ranks(g, 'horseman', 1, w, many(g, T.riders === 1 ? 7 : 4), 4, 1.9)) u.cut = 1; } }
     for (const u of foes) if (u.cut && !u.order) { if (far(u, BANK) > 5 && !near(g, 0, u, 7).length) g.cmdMove([u], BANK.x + (u.id % 5) - 2, BANK.y + (u.id % 3) - 1, true); }
@@ -98,22 +98,22 @@ export const satyashraya = {
     const R = retreat(g, 'over', { to: SOUTH, r: 5.5, need: T.need, who: ['rajaraja'] }); T.safe = R.safe;
     if (R.safe >= 1) once('first', 'The first men are over. The south bank is ours.', SOUTH);
     if (R.done) return done('home', 'victory');
-    if (R.safe >= T.need && !T.said.king) once('king', 'Half of the army is over. Now the emperor himself!', K || SOUTH, true);
+    if (R.safe >= T.need && !T.said.king) once('king', 'Half of the army is over. Now bring Emperor Rajaraja Chola across!', K || SOUTH, true);
     if (R.lost || R.safe + R.left < T.need) return done('river', 'defeat');
   },
 
   rings(g) { const T = g.task, out = soldiers(g, 0).filter((u) => u.lone).map((u) => ({ x: u.x, y: u.y, r: 1.6, bad: true })); if (T.part === 2) out.push({ ...SOUTH, r: 5.5 }, { ...BANK, r: 4, bad: near(g, 1, BANK, 8).length > 0 }); return out; },
   tasks(g) {
     const T = g.task, K = mine(g, 0, 'rajaraja')[0], us = soldiers(g, 0), home = !K && T.over && T.over.names.includes('rajaraja'), king = { text: `Keep Emperor Rajaraja Chola alive${K ? ` (${Math.round((K.hp / K.maxHp) * 100)}%)` : home ? ' (over the river)' : ''}`, bar: K ? K.hp / K.maxHp : home ? 1 : 0 };
-    if (T.part === 1) { const foes = mine(g, 1).filter((u) => !u.fled && u.type !== 'satyashraya'), left = Math.max(0, foes.length - Math.floor(T.host * ENOUGH)); T.all = Math.max(T.all || 0, left); return [{ text: `Beat the army of Satyashraya: ${left} more`, bar: 1 - left / (T.all || 1) }, ...(T.alone ? [{ text: `Elephants alone among the spears: ${T.alone}`, bad: true }] : []), { text: `Your men: ${us.length}, and ${T.need} must come home`, bad: us.length < T.need * 1.3 }, king]; }
+    if (T.part === 1) { const foes = mine(g, 1).filter((u) => !u.fled && u.type !== 'satyashraya'), left = Math.max(0, foes.length - Math.floor(T.host * ENOUGH)); T.all = Math.max(T.all || 0, left); return [{ text: `Beat the army of King Satyashraya: ${left} more`, bar: 1 - left / (T.all || 1) }, ...(T.alone ? [{ text: `Elephants alone among the spears: ${T.alone}`, bad: true }] : []), { text: `Your men: ${us.length}, and ${T.need} must come home`, bad: us.length < T.need * 1.3 }, king]; }
     return [{ text: `Bring half of the army back over the river: ${T.safe || 0} of ${T.need}`, bar: (T.safe || 0) / T.need }, { text: `Still north of the river: ${us.length}`, bad: us.length + (T.safe || 0) < T.need * 1.25 }, ...(T.alone ? [{ text: `Elephants alone among the spears: ${T.alone}`, bad: true }] : []), king];
   },
-  risks: (g) => { const K = mine(g, 0, 'rajaraja')[0], T = g.task, n = soldiers(g, 0).length + (T.safe || 0); return [...(K ? [alive('Emperor Rajaraja Chola', K)] : []), { text: `Men ${n}, least ${T.need}`, bad: n < T.need * 1.3, more: true }]; },
+  risks: (g) => { const K = mine(g, 0, 'rajaraja')[0], T = g.task, n = soldiers(g, 0).length + (T.safe || 0); return [...(K ? [alive('Emperor Rajaraja Chola', K)] : []), { text: `Men left: ${n}. Needed: ${T.need}`, bad: n < T.need * 1.3, more: true }]; },
 
   ending(g) {
     if (g.over === 'victory') return ['Over the water', 'The Cholas were across, wet and tired. The river was the border again, as it was before.'];
     if (g.task.end === 'king') return ['Emperor Rajaraja Chola is wounded', 'Emperor Rajaraja Chola was wounded north of the river, and his guards carried him to the ford. Keep him behind the spearmen, and bring him over before the last men.'];
-    if (g.task.end === 'few') return ['Too few are left', 'Too few of the Cholas were left to show anybody their strength. Elephants and foot soldiers must go against the spears together.'];
-    return ['The river behind them', 'The river took more of the Cholas than the spears. Next time turn back while the ford is still free.'];
+    if (g.task.end === 'few') return ['Too few are left', 'Too few of the Cholas were left to fight on. Elephants and foot soldiers must go against the spears together.'];
+    return ['The river behind them', 'More of the Cholas were lost in the river than to the spears. Next time turn back while the ford is still free.'];
   },
 };

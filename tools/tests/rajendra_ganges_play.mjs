@@ -1,6 +1,6 @@
 // The practice player for A Jar of Water (js/missions/rajendra_ganges.js), used by chola.mjs.
 // ganges: round (out by the long road through the hills, home by the short one, grain bought, never faster than the carts), short (the short road both ways, through every army), same (the long road both ways),
-// take (as round, but the grain is taken), ahead (as round, but the soldiers do not wait for the carts), hungry (as round, but no village is asked), idle.
+// once (as round, but the grain of the first village is taken: must hurt, not lose), take (as round, but the grain is taken), ahead (as round, but the soldiers do not wait for the carts), hungry (as round, but no village is asked), idle.
 import * as file from '../../js/missions/rajendra_ganges.js';
 export const GOOD = { ganges: ['round'] }, BAD = { ganges: ['short', 'same', 'take', 'ahead', 'hungry', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
@@ -14,7 +14,7 @@ export const PLAY = {
     const out = mode === 'short' ? 'coast' : 'forest', back = mode === 'short' || mode === 'same' ? out : 'coast', B = (T.bot ??= { leg: 0, home: 0 });
     let list = OUT[out]; if (T.full) { if (!B.home) { B.home = 1; B.leg = 0; } list = back === out ? HOME[back] : [side, { x: side.x + 13, y: side.y + 1 }, ...HOME.coast.slice(1)]; }
     while (B.leg < list.length - 1 && far(A, list[B.leg]) < 4.5) B.leg++; const to = list[B.leg];
-    if (mode !== 'hungry' && g.mission.village(g, A) >= 0 && (T.grain < 75 || T.full)) { if (mode === 'take') g.mission.act(g, 'take'); else if (T.coins) g.mission.act(g, 'buy'); }
+    if (mode !== 'hungry' && g.mission.village(g, A) >= 0 && (T.grain < 75 || T.full)) { if (mode === 'take' || (mode === 'once' && !T.taken)) g.mission.act(g, 'take'); else if (T.coins) g.mission.act(g, 'buy'); }
     const foes = men(g, 1).filter((u) => far(u, jar) < 11), carts = g.ents.filter((e) => e.cart !== undefined && !e.dead), last = carts[carts.length - 1];
     if (foes.length && mode !== 'ahead') { move(g, [A], jar, false, 2.5); const near = foes.sort((a, b) => far(a, jar) - far(b, jar))[0]; const guards = body.filter((u, k) => k % 4 === 0), rest = body.filter((u, k) => k % 4); move(g, guards, jar, true, 3); move(g, rest, near, true, 2); return; } // the carts first
     const lag = far(last, A) > 8 || body.filter((u) => far(u, A) > 9).length > body.length * 0.3;

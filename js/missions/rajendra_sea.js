@@ -22,9 +22,9 @@ export const srivijaya = {
   places: { LANDING, START, HARBOUR, PALACE, GATE, HOLY, HOLYR, SHIPS, POSTS, NEED, QUAY },
   names: ['Cholas', 'Srivijaya'], flags: ['chola', 'srivijaya'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 80,
   land: land.with({ starts: [[93, 39], M.Palace], wells: 0, keep: (x, y) => [LANDING, HARBOUR, PALACE, HOLY, ...POSTS].some((p) => Math.hypot(x - (p.x - spot(0, 0).x), y - (p.y - spot(0, 0).y)) < 11) }),
-  story: 'For a long time the Cholas and the kings of Srivijaya had been friends. A king of Srivijaya had even paid for a monastery on the Chola coast. Now the ships of Emperor Rajendra Chola sailed against his heir, King Sangrama. Nobody had attacked the Cholas. They were the ones who attacked. The king’s fleet guarded the strait in the north, where every ship from India came in. The Cholas did not come that way. Sail down the far side of Sumatra with the wind, and be in his harbour before his ships hear of it.',
-  hint: 'Sail round by the south where nobody watches, take the gate of the palace, and leave before the fleet returns.',
-  truth: '<b>What happened in 1025:</b> an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him. Why Emperor Rajendra Chola did it nobody knows for certain. Trade with China may have been the reason, or pride. The cities were plundered. In the game nobody may touch the monasteries; whether they were harmed in the real war, no text of that time that we know tells us. The Cholas held nothing there for long. Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours. No source that we know says that the emperor sailed with his ships.',
+  story: 'For a long time the Cholas and the kings of Srivijaya had been friends. A king of Srivijaya had even paid for a monastery on the Chola coast. Now the ships of Emperor Rajendra Chola sailed against his heir, King Sangrama. As far as we know, nobody had attacked the Cholas. They were the ones who attacked. The king’s fleet guarded the strait in the north, where every ship from India came in. The Cholas did not come that way. Sail down the far side of Sumatra with the wind, and be in his harbour before his ships hear of it.',
+  hint: 'Go round through the dark fields where nobody watches, take the gate of the palace, and leave before the fleet returns.',
+  truth: '<b>What happened in 1025:</b> an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him. It does not say in which city. Why Emperor Rajendra Chola did it nobody knows for certain. Trade with China may have been the reason, or pride. The cities were plundered. In the game nobody may touch the monasteries; whether they were harmed in the real war, no text of that time that we know tells us. The Cholas held nothing there for long. Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours. No source that we know says that the emperor sailed with his ships.',
 
   setup(g) {
     begin(g, { alarm: 0, early: 0, why: '', post: POSTS.map(() => ({ seen: 0, lit: 0, id: 0 })), king: 'free', gate: 'stands', work: 0, raids: 0, holy: 0, said: {}, ships: SHIPS.length }); for (const p of g.players) p.popCap = 220;
@@ -60,16 +60,16 @@ export const srivijaya = {
     // ---- who sees them
     T.post.forEach((W, k) => {
       const here = foes.filter((u) => u.post_ === k); if (W.lit || T.alarm || !here.length) return;
-      if (!W.seen && (here.some((u) => near(g, 0, u, FAR).length) || here.some((u) => g.time - (u.lastHit || -99) < 2))) { W.seen = g.time; once('post', 'The men at a watch fire have seen you. Strike them down before it burns!', POSTS[k], true); }
+      if (!W.seen && (here.some((u) => near(g, 0, u, FAR).length) || here.some((u) => g.time - (u.lastHit || -99) < 2))) { W.seen = g.time; once('post', 'The men at a watch fire have seen your soldiers. Strike them down before it burns!', POSTS[k], true); }
       if (W.seen && g.time > W.seen + LIGHT[lvl]) { W.lit = g.time; this.wake(g, 'post'); }
     });
     hunt(g, foes.filter((u) => u.post_ !== undefined && T.post[u.post_].seen && near(g, 0, u, 12).length)); guard(g, foes.filter((u) => u.post_ !== undefined && !T.post[u.post_].seen), 3);
     if (!T.alarm && near(g, 0, HARBOUR, WAKES).length) this.wake(g, 'harbour'); if (!T.alarm && g.time > NIGHT[lvl]) this.wake(g, 'day');
     if (!T.alarm && foes.some((u) => (u.pal || u === K) && (near(g, 0, u, FAR).length || g.time - (u.lastHit || -99) < 2))) this.wake(g, 'palace');
     if (!T.there && (near(g, 0, GATE, 15).length || (T.why === 'palace'))) { // the first Cholas before the palace: was there time to arm?
-      T.there = g.time; if (T.alarm && g.time - T.alarm >= ARMS) { T.armed = 1; station(band(g, ARMED, { x: GATE.x + 1, y: GATE.y - 7 }, { pal: 1 })); station(band(g, SLEEPERS, { x: GATE.x - 4, y: GATE.y - 2 }, { pal: 1 })); T.out = 1; say(g, 'The palace has had time to arm: elephants, and every man of the guard. This will cost blood.', true); ping(g, GATE); }
+      T.there = g.time; if (T.alarm && g.time - T.alarm >= ARMS) { T.armed = 1; station(band(g, ARMED, { x: GATE.x + 1, y: GATE.y - 7 }, { pal: 1 })); station(band(g, SLEEPERS, { x: GATE.x - 4, y: GATE.y - 2 }, { pal: 1 })); T.out = 1; say(g, 'The palace has had time to arm: elephants, and every man of the guard. This will be a hard fight.', true); ping(g, GATE); }
     }
-    if (T.alarm && !T.out && g.time > T.alarm + WAKE) { T.out = 1; band(g, SLEEPERS, { x: PALACE.x + 6, y: PALACE.y + 3 }, { pal: 1, comes: 1 }); if (T.king === 'free') say(g, 'The rest of the guard is out of its beds and coming round the palace.', true); }
+    if (T.alarm && !T.out && g.time > T.alarm + WAKE) { T.out = 1; band(g, SLEEPERS, { x: PALACE.x + 6, y: PALACE.y + 3 }, { pal: 1, comes: 1 }); if (T.king === 'free') say(g, 'The rest of the guard is awake and coming round the palace.', true); }
     if (T.alarm && !T.mil && g.time > T.alarm + 12) { T.mil = 1; band(g, MILITIA, { x: HARBOUR.x - 3, y: HARBOUR.y - 6 }, { comes: 1 }); }
     { const c = foes.filter((u) => u.comes); hunt(g, c.filter((u) => near(g, 0, u, 14).length)); go(g, c.filter((u) => !near(g, 0, u, 14).length && !u.order), mine(g, 0, 'wargateload')[0] || GATE); }
     guard(g, foes.filter((u) => u.pal && !u.comes), 11);
@@ -93,7 +93,7 @@ export const srivijaya = {
       if (beside >= ESCORT && !close) go(g, [L], LANDING); else if (L.order) { g.cmdStop([L]); if (beside < ESCORT) once('alone', 'The gate has stopped. It moves only while four soldiers walk beside it.', L, true); }
       if (!us.some((u) => far(u, L) < 7) && foes.some((u) => far(u, L) < 3.5)) { T.lone = (T.lone || 0) + dt; if (T.lone > 8) return done('gate', 'defeat'); } else T.lone = 0;
       if (far(L, LANDING) < 6) return done('home', 'victory');
-      if (!T.ambush && far(L, HARBOUR) < 17) { T.ambush = 1; band(g, AMBUSH, { x: HARBOUR.x - 2, y: HARBOUR.y - 9 }, { comes: 1 }); say(g, 'Men of the harbour stand across the road. They want their king’s gate back.', true); ping(g, HARBOUR); }
+      if (!T.ambush && far(L, HARBOUR) < 17) { T.ambush = 1; band(g, AMBUSH, { x: HARBOUR.x - 2, y: HARBOUR.y - 9 }, { comes: 1 }); say(g, 'Men of the harbour have blocked the road. They want their king’s gate back.', true); ping(g, HARBOUR); }
     }
 
     // ---- the ships, and those who come for them with torches

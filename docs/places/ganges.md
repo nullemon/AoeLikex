@@ -28,8 +28,8 @@ None of these coordinates was read from a source in this work. They are the buil
 | Dandabhukti | 21.95, 87.27 | 71, 25 | the land round Dantan and Midnapore; from memory |
 | Ladam (Takkanaladam, southern Rarh) | 23.40, 87.50 | 59, 10 | the land west of the Hooghly; from memory, the village invented |
 | Mahipala (his camp) | 24.40, 87.75 | 52, -2 | invented. Where he met the Cholas is not known |
-| Bank (the Ganges by the short road) | 24.95, 87.55 | 45, -6 | invented, near Rajmahal where the river turns south |
-| WestBank (the Ganges by the long road) | 25.10, 86.75 | 37, 0 | invented, near Bhagalpur |
+| Bank (the Ganges by the short road) | 24.95, 87.55 | 45, -6 | invented: a point in the hills about 30 km west of Rajmahal (the town is at 25.053, 87.831), drawn as the bank of the Ganges because one tile is eight kilometres; in the game it is only called the Ganges |
+| WestBank (the Ganges by the long road) | 25.10, 86.75 | 37, 0 | invented: about 29 km south-west of Bhagalpur (the town is at 25.250, 86.983); in the game it is only called the Ganges |
 
 ## Real
 The heights: the Eastern Ghats above the Godavari, the hills of Odisha, the Chota Nagpur plateau, the flat coast and the plain of Bengal. The coast of the Bay of Bengal, traced from the measured heights. The three rivers lie where they lie today.
@@ -62,3 +62,6 @@ Every other river (the Krishna, the Brahmani, the Subarnarekha, the Damodar and 
 - **A bowman of the forest** (stand-in: the archer).
 - **Village houses of Odisha and Bengal** of the eleventh century (stand-in: the common house).
 - A **river bank with steps** where the jar is filled.
+
+## Unsure (added after the second reading)
+- **Adinagar.** The mark stands at Jajpur. Most writers read the name as Yayatinagara, the capital of King Indraratha's family; the old Yayatinagara is usually put at Binka on the Mahanadi near Sonepur, the new one at Jajpur, and others say Mukhalingam. If it was Binka, the army fought about 260 km farther inland, close to the forest road of the game.

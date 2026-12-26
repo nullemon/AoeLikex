@@ -133,6 +133,7 @@ export const kandalur = {
     if (g.task.end === 'huts') return ['The wrong boats', 'The fishermen had done nothing to the Cholas. Their boats lie on the right and the warships on the left: look closely before the torch is thrown.'];
     if (g.task.end === 'king') return ['Emperor Rajaraja Chola is wounded', 'Emperor Rajaraja Chola was wounded, and his guards carried him from the beach. Keep him behind the spearmen when the crews come back from the sea.'];
     if (g.task.end === 'few') return ['Too few are left', 'Too few of the Cholas were left to carry a torch. Do not fight the crews for longer than the fire needs.'];
+    if (g.task.post.some((W) => W.lit)) return ['The watch fires burned', 'A watch fire on the hill woke every crew before the Cholas reached the sand, and too many ships were pushed into the water. Next time go through the dark between the fires, and strike at all three beaches together.'];
     return ['Too many reached the water', 'Too many ships reached the water, and there they were stronger than the Cholas. Next time come earlier and go to the boats first.'];
   },
 };
