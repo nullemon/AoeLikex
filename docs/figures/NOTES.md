@@ -248,3 +248,12 @@ A king on foot, as the missions have him: tall gilded crown, necklaces, arm ring
 ## Emperor Rajendra Chola (`rajendra`, `tools/blender/footheroes.py`)
 
 The son, to be told from his father at a glance: wine-red silk with gold lines, a lower crown with dark bands, a broad gilded collar and no shawl. Everything else, and what is known and what is ours, as for `rajaraja`. Never shown dead. Proof: `rajendra.png`.
+
+## The palace of King Sangrama (`islandpalace`, `tools/blender/chola2.py`)
+
+4 by 4, for the place in Palembang where `town` stands in: a brick terrace, on it a hall of red planks on posts, two saddle roofs of dark palm fibre one above the other, an open porch, gilded ridges. With `_hurt` and `_fall`; it is not built in the game, so it has no rising pictures. Proof: `islandpalace.png`.
+
+- Known: houses on posts under saddle roofs are carved at Borobudur, on Java, some two centuries before. Chinese writers tell of a walled town and of people living on rafts on the river. Of the palace itself nothing is left.
+- Ours: all of the building. No sign of any faith on it; the curls on the ridge ends are plain.
+
+What I do not like: when all has come down one flag pole still leans at the right edge of the terrace.
