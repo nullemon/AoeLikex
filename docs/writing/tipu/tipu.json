@@ -106,7 +106,7 @@
    "That the guides misled the colonel, that Monsieur Lally was from Savoy, that the French officers stopped the killing and that Tipu Sultan had the wounded cared for: all from memory of the Company’s historians (Wilks, Mill). The last is a strong statement and must be found in the book before it is spoken.",
    "The Hyderakalam and the fall of Thanjavur’s harvests are on Wikipedia (Hyder Ali), which blames the Nawab’s army; the Company’s armies lived off the same land.",
    "The day of Nawab Haidar Ali’s death: 6 December 1782 by Wikipedia, with a note that some records give a day or two earlier or later. That it was hidden by his ministers (Purnaiya and Krishna Rao), and that the camp was near Chittoor, is from memory.",
-   "The powder bar, and the number of prisoners that may be lost, are rules of the game."
+   "The powder bar, and the number of prisoners that may be lost, are rules of the game. His guns stand in batteries round the camp from the start and are moved, if at all, by their crews on ropes; no draught animal is shown."
   ],
   "more messages": [
    "The square is walking again. Horsemen, before it!",
@@ -204,6 +204,7 @@
  {
   "id": "tungabhadra",
   "nr": 4,
+  "build": "Only if a second source confirms the crossing in basket boats. If not, the battle of bednore.json takes its place (then Bednore is nr 3 and Mangalore nr 4).",
   "title": "The River in Flood",
   "when": "The Tungabhadra and Savanur, August to October 1786",
   "story": "The Company had made peace. Mysore’s northern neighbours had not forgotten what Nawab Haidar Ali had taken from them. In 1786 Hari Pant Phadke, general of the Peshwa, and the army of the Nizam of Hyderabad marched together to win back the land between the rivers Krishna and Tungabhadra, and in May they took the fort of Badami. Then the rains came. The Tungabhadra rose until it ran wide and brown, and the allies were sure that no army could cross it before the autumn. <b>Tipu Sultan</b> stood on the southern bank with his foot soldiers and his guns. In open country the Maratha horsemen were quicker than anything he had, and they would ride round him. But they had stopped watching the river. Its ferrymen had round boats of basketwork and hide, and the Sultan had them gathered by the hundred. Bring the army over by night, a boatload at a time, the guns on rafts. Let the patrols see nothing.",
@@ -274,27 +275,26 @@
   "nr": 5,
   "title": "Down the Pass",
   "when": "Sathyamangalam on the Bhavani, 13 to 15 September 1790",
-  "story": "At the end of 1789 <b>Tipu Sultan</b> attacked the long wall that guarded the kingdom of Travancore. Travancore was the Company’s ally, and this time the Marathas and the Nizam joined the Company too. In the summer of 1790 General William Medows marched into the rich plain of Coimbatore. He took its forts one after another and spread his men out to hold them. The Sultan waited above, on the high land of Mysore, and let him spread. In the first days of September he came down the steep Gajalhatti pass with his whole army, guns and all. At the foot of the hills, on the river Bhavani by Sathyamangalam, stood the general’s foremost force under Colonel John Floyd. The Sultan’s horsemen were at the river first. His foot and his guns were hours behind. Horsemen cannot break trained foot soldiers. Slow the column, take its guns one by one, and be done before the general comes.",
-  "hint": "Ride ahead and hold the gaps in the hedges. Cut out the guns whose guards have been drawn away, and let the foot and the guns catch up.",
+  "story": "At the end of 1789 <b>Tipu Sultan</b> attacked the long wall that guarded the kingdom of Travancore. Travancore was the Company’s ally, and this time the Marathas and the Nizam joined the Company too. In the summer of 1790 General William Medows marched into the rich plain of Coimbatore. He took its forts one after another and spread his men out to hold them. The Sultan waited above, on the high land of Mysore, and let him spread. In the first days of September he came down the steep Gajalhatti pass with his whole army, guns and all. At the foot of the hills, on the river Bhavani by Sathyamangalam, stood the general’s foremost force under Colonel John Floyd. The Sultan’s heavy guns were set up on the northern bank and could not follow. His horsemen were over the river first, and his foot soldiers were hours behind. Horsemen cannot break trained foot soldiers. Drive the colonel from the river, slow his column, and take its guns one by one before the general comes.",
+  "hint": "Ride ahead and hold the gaps in the hedges. Cut out the guns whose guards have been drawn away, and let the foot soldiers catch up.",
   "goals": [
-   "Take four of Colonel Floyd’s six guns",
-   "Finish before General Medows arrives",
-   "Keep Burhan-ud-din alive",
+   "Drive Colonel Floyd from the river Bhavani",
+   "Take four of his six guns before General Medows arrives",
    "Tipu Sultan must not be wounded"
   ],
   "messages": [
    "Their camp is breaking up. The column is marching south.",
    "The rear guard turns and forms a square. Do not ride into it.",
    "Horsemen hold the gap in the hedge. The column must stop.",
-   "The rockets have frightened a gun team. The gun stands alone!",
+   "The rockets have driven the gunners from a gun. It stands alone!",
    "A gun is ours. Their men are going back for it.",
-   "The foot soldiers and the guns have come down from the pass.",
+   "The foot soldiers have come down from the pass.",
    "Dust in the south. General Medows is coming.",
    "Four guns taken. The column is running for Coimbatore."
   ],
-  "won": "Four guns stood in the Sultan’s camp, and the plain of Coimbatore was open again. General Medows had to gather his army once more.",
-  "lost": "Colonel Floyd brought his guns back to the general, and the Company’s army was whole. Hold the hedges before the column reaches them.",
-  "truth": "<b>What happened from 13 to 15 September 1790:</b> Colonel Floyd’s cavalry drove off the first Mysore horsemen. Then the Sultan’s guns fired on the camp from across the Bhavani all day. In the night the colonel marched south and left guns behind. The horsemen followed and took much of his baggage, and near the village of Cheyur the whole army came up with the tired column. Its foot soldiers stood and threw back attack after attack. Burhan-ud-din, the Sultan’s brother-in-law and one of his best commanders, was killed. Then word came that General Medows was near, and the Sultan drew off. The colonel had lost about 500 of his 2,800 men. In the weeks after, Tipu Sultan won back most of the plain, slipped past two armies and rode to Pondicherry; but France, in the middle of its revolution, sent no help. How the war began must be told too. In 1788 and 1789 he had put down a rising in Malabar with great harshness. Many there were made to change their faith, shrines were damaged, and thousands fled to Travancore. His first attack on its wall, on 29 December 1789, was thrown back with heavy loss, and he himself was nearly lost in the ditch.",
+  "won": "Colonel Floyd was driven from the Bhavani, and four of his guns stood in the Sultan’s camp. The column itself had got away to its general.",
+  "lost": "Colonel Floyd brought all his guns back to the general. Hold the hedges before the column reaches them.",
+  "truth": "<b>What happened from 13 to 15 September 1790:</b> Colonel Floyd’s cavalry drove off the first Mysore horsemen. Then the Sultan’s guns fired on the camp from across the Bhavani all day. In the night the colonel marched south and left guns behind. The horsemen followed and took much of his baggage, and near the village of Cheyur the whole army came up with the tired column. Its foot soldiers stood and threw back attack after attack. Burhan-ud-din, the Sultan’s brother-in-law and one of his best commanders, was killed. Then word came that General Medows was near, and the Sultan drew off. The column was not destroyed; it joined its general. The colonel had lost about 500 of his 2,800 men. In the weeks after, Tipu Sultan won back most of the plain, slipped past two armies and rode to Pondicherry; but France, in the middle of its revolution, sent no help. How the war began must be told too. In 1788 and 1789 he had put down a rising in Malabar with great harshness. Many there were made to change their faith, shrines were damaged, and thousands fled to Travancore. His first attack on its wall, on 29 December 1789, was thrown back with heavy loss, and he himself was nearly lost in the ditch.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Sittimungulum",
    "https://en.wikipedia.org/wiki/Third_Anglo-Mysore_War",
@@ -311,30 +311,29 @@
    "Why the Sultan drew off: “only the arrival of reinforcements sent by Medows rescued them” (Wikipedia); by memory it was a report of the general’s coming, and he came later.",
    "Malabar: Wikipedia records forced conversions (one historian named), the flight to Travancore and damage to shrines; how many is not known. “With great harshness” is our judgement of what the pages describe.",
    "The first attack on the Travancore lines: 28 December by one page and 29 December by another; about 1,000 killed and wounded of his, about 200 of Travancore’s (Wikipedia’s box). That he was “nearly lost in the ditch” is the tradition of Travancore and of the Company’s books, from memory; Wikipedia marks him as wounded there and says he lost his sword.",
-   "That the horsemen reached the river hours before the foot and the guns is the game’s way of telling it; by memory the cavalry fought in the morning of the 13th and the guns opened later that day.",
+   "That the horsemen were over the river hours before the foot is the game’s way of telling it; by memory the cavalry fought in the morning of the 13th and the guns opened from the far bank later that day.",
+   "The goal is what he did reach: the colonel driven from the river and guns taken. The column escaped in history, and the won text says so. Burhan-ud-din is on the field and may fall, as he did; that does not lose the battle.",
    "“Guns and all” down the Gajalhatti pass: Wikipedia says he descended the passes from 9 September; how the guns came down is not told.",
    "Burhan-ud-din is given no title because we know none for certain.",
-   "Hedges with gaps, four guns of six, and the minute of General Medows’s coming are rules of the game."
+   "Hedges with gaps, four guns of six, and the minute of General Medows’s coming are rules of the game. The Company’s guns are dragged by their own men on ropes in the game; no draught animal is shown."
   ],
   "more messages": [
    "The horsemen cannot hold the gap much longer.",
    "The baggage is cut off. Leave it and go for the guns.",
    "A square stands round the gun. Rockets first!",
    "Burhan-ud-din is in the thick of it. Send men to him!",
-   "Burhan-ud-din is hurt. Bring him out.",
-   "Our guns are in range of the column at last.",
+   "Burhan-ud-din is hit among the squares and carried from the field.",
+   "The guns on the far bank can reach them no longer. It is the horsemen’s work now.",
    "The column has passed the second hedge.",
    "General Medows’s first riders are on the field."
   ],
   "headings": {
    "won": "Four guns",
-   "lost": "The column has got away",
-   "lost: Burhan-ud-din": "Burhan-ud-din is dead",
+   "lost": "The guns have got away",
    "lost: he was wounded": "Tipu Sultan is carried from the field",
    "lost: too late": "The general has come"
   },
   "other lost": {
-   "Burhan-ud-din": "The guns were not worth this man. He was the Sultan’s brother-in-law and one of the best he had. Do not send him at a square that still stands firm.",
    "he was wounded": "Tipu Sultan was wounded and carried from the field, and the pursuit stopped where it stood. The horsemen can ride without him.",
    "too late": "General Medows was on the field, with fresh men and fresh guns. What is not taken by then is lost. Use the first minutes; the horsemen are all you have."
   }
@@ -344,12 +343,12 @@
   "nr": 6,
   "title": "The Empty Land",
   "when": "Arakere on the Kaveri, 15 to 26 May 1791",
-  "story": "In March 1791 the Governor-General himself, Lord Cornwallis, stormed Bangalore. In May he marched on Srirangapatna, the island capital in the river Kaveri, with a long train of siege guns. A second Company army was climbing from the western coast, and two Maratha armies were coming from the north. <b>Tipu Sultan</b> could not beat them all. But an army must eat. He had the country along the road emptied: the grain carried into the forts, the people sent away with their herds, the fodder burnt. And his horsemen caught nearly every messenger, so that Lord Cornwallis did not know how near his allies were. At Arakere, a short march below the island, the Sultan placed his army on the heights above the river. The hill cannot be held for ever. Make every hour on it cost dearly, then fall back under the guns of the fort. Let no rider through from the north. Hunger will do the rest.",
-  "hint": "Hold the ridge as long as it costs them more than you, then go back to the fort in good order. Keep horsemen on the northern roads for the messengers.",
+  "story": "In March 1791 the Governor-General himself, Lord Cornwallis, stormed Bangalore. In May he marched on Srirangapatna, the island capital in the river Kaveri, with a long train of siege guns. A second Company army was climbing from the western coast, and two Maratha armies were coming from the north. <b>Tipu Sultan</b> could not beat them all. But an army must eat. He had the country along the road emptied: the grain carried into the forts, the people sent away with their herds, the fodder burnt. And his horsemen caught nearly every messenger, so that Lord Cornwallis did not know how near his allies were. At Arakere, a short march below the island, the Sultan placed his army on the heights above the river. The hill cannot be held for ever. Hold it while the guns are hauled off, then fall back under the walls of the fort. Let no rider through from the north. Hunger will do the rest.",
+  "hint": "Hold the ridge only as long as the gun crews need to haul their guns away, then go back to the fort in good order. Keep horsemen on the northern roads for the messengers.",
   "goals": [
-   "Hold the heights until the enemy’s grain runs low",
-   "Stop the Maratha messengers",
-   "Bring twenty groups back under the guns of the fort",
+   "Hold the heights while the guns are brought off",
+   "Bring the army and its guns back under the fort in good order",
+   "Stop the Maratha messengers until the enemy’s grain is gone",
    "Tipu Sultan must not be wounded"
   ],
   "messages": [
@@ -358,11 +357,11 @@
    "A column is going round by the north. The ridge will not hold long.",
    "A rider on the northern road! He carries a letter for Lord Cornwallis.",
    "The rider is stopped. Lord Cornwallis still knows nothing.",
-   "Fall back along the river. The fort’s guns will cover you.",
+   "The guns are off the ridge. Fall back along the river; the fort will cover you.",
    "Smoke over their camp. They are blowing up their own siege guns.",
    "They are marching away to the east."
   ],
-  "won": "The ridge was lost, and the campaign was won. A hungry army turned its back on Srirangapatna and left its great guns in pieces.",
+  "won": "The army and its guns were safe under the walls, and no letter had got through. A hungry enemy turned its back on Srirangapatna and left its great guns in pieces.",
   "lost": "A letter had reached Lord Cornwallis: the Marathas were three days away, with grain. He stayed. Keep horsemen on the northern roads.",
   "truth": "<b>What happened in May 1791:</b> on 15 May Lord Cornwallis turned the heights of Arakere after a night march through a thunderstorm. Tipu Sultan’s men were pushed from the ridge, stood again, were broken, by one account by the Nizam’s horsemen, and drew back under the guns of Srirangapatna. Each side lost about 600 men. It was a battle lost and a campaign won. The victors had nothing to eat, and the army from the coast could not reach them. On 22 May Lord Cornwallis had his siege guns destroyed, and on the 26th he marched away. That same day the first Maratha riders met him: the Sultan’s horsemen had stopped nearly every messenger before. The emptied land cost Mysore’s own villages dearly, and the allies’ horsemen plundered what was left. In that year a party of Maratha horse robbed the monastery of Sringeri and killed people there. Its head wrote to Tipu Sultan, who sent money and gifts to set the place right; about thirty letters between them, in Kannada, were found in 1916. The same ruler had pulled down churches on the coast seven years before. Both are true. Lord Cornwallis came back in the winter, with food for months.",
   "sources": [
@@ -380,7 +379,9 @@
    "That the allies’ horsemen plundered the villages: for the Nizam’s men Wikipedia says they “were interested in plunder”; for the Marathas it is from memory, apart from Sringeri.",
    "Sringeri: Wikipedia’s account, from letters found in 1916 by the Director of Archaeology in Mysore. Why he helped is argued about: respect, policy, or both. We give no reason.",
    "“Sent away with their herds”: Wikipedia speaks of a scorched-earth or “slash-and-burn” policy and does not say what became of the people. That they were ordered away is the usual account, from memory.",
-   "The grain bar, six messengers, and “two arrivals lose the battle” are rules of the game. In truth no messenger came through in time."
+   "The grain bar, six messengers, and “two arrivals lose the battle” are rules of the game. In truth no messenger came through in time.",
+   "The goal is what he did reach: the army back under the walls, the messengers stopped, the enemy gone. That he brought his guns off the ridge is assumed; Wikipedia says only that the army retreated “under the protection” of the fort’s artillery, and by memory the Company claimed a few guns taken.",
+   "In the game the guns are hauled by their crews on ropes. No draught animal is shown."
   ],
   "more messages": [
    "Every man they lose on this ridge is a day’s bread they do not have.",
@@ -395,12 +396,12 @@
   "headings": {
    "won": "The siege guns are destroyed",
    "lost": "The letter has arrived",
-   "lost: the ridge": "The ridge fell too soon",
+   "lost: the guns": "The guns are lost",
    "lost: the army": "Too few came back",
    "lost: he was wounded": "Tipu Sultan is carried from the field"
   },
   "other lost": {
-   "the ridge": "The heights fell quickly and cheaply, and the enemy still had bread for a siege. Every hour on the ridge counts. Use the rockets against the columns as they climb.",
+   "the guns": "The ridge fell before the guns were off it, and a capital without field guns cannot keep an enemy from its fords. Start hauling them when the northern column is seen, and use the rockets against the men who climb.",
    "the army": "The ridge was held too long, and too few men reached the guns of the fort. A capital needs an army. Go when the northern column is on the ridge.",
    "he was wounded": "Tipu Sultan was wounded and carried into the fort. Keep him behind the guns, where he can see both the ridge and the roads."
   }
@@ -410,11 +411,12 @@
   "nr": 7,
   "title": "The Bound Hedge",
   "when": "Before Srirangapatna, night of 6 February 1792",
-  "story": "Lord Cornwallis came back in February 1792. He had about twenty thousand of the Company’s soldiers, the horsemen of Hyderabad, food for months, and a second army climbing from the coast. <b>Tipu Sultan</b> waited before his capital. On the northern bank of the Kaveri he had made a camp three to four miles long: a thick hedge of thorn and bamboo, six small forts with guns, a steep hill on the right, and behind it all the river, the island and the walls of Srirangapatna. Forty to fifty thousand men stood in it, by the Governor-General’s own count. On 5 February the rocket men greeted the enemy’s first riders, and the evening sky was full of fire. Nobody in the camp thought that an army would attack such a place by night, and without guns. On the evening of the 6th the moon was bright, and three columns were already walking towards the hedge in silence. Keep the forts. Keep the fords to the island. In the dark, the rockets are your lamp.",
-  "hint": "Fire rockets into the dark to see where the columns come. Put your free men where they are, and take back any fort at once.",
+  "story": "Lord Cornwallis came back in February 1792. He had about twenty thousand of the Company’s soldiers, the horsemen of Hyderabad, food for months, and a second army climbing from the coast. <b>Tipu Sultan</b> waited before his capital. On the northern bank of the Kaveri he had made a camp three to four miles long: a thick hedge of thorn and bamboo, six small forts with guns, a steep hill on the right, and behind it all the river, the island and the walls of Srirangapatna. Forty to fifty thousand men stood in it, by the Governor-General’s own count. On 5 February his rocket men filled the evening sky with fire. Nobody in the camp thought that an army would attack such a place by night, and without guns. On the evening of the 6th the moon was bright, and three columns were already walking towards the hedge in silence. Keep the two forts by the river. Keep the fords, and bring the guns over to the island before day. In the dark, the rockets are your lamp.",
+  "hint": "Fire rockets into the dark to see where the columns come. The outer forts buy time; the two by the river must stand until the guns and the men are over.",
   "goals": [
-   "Hold four of the six forts until daylight",
-   "Keep one ford to the island open",
+   "Hold the two forts by the river until daylight",
+   "Keep a ford to the island open",
+   "Bring eight guns and thirty groups over to the island",
    "Tipu Sultan must not be wounded"
   ],
   "messages": [
@@ -424,12 +426,12 @@
    "They are through the hedge in the middle.",
    "A fort has fallen. Men are slipping away into the dark.",
    "The western column has lost its way among the ravines.",
-   "First light. The guns of the island can see their targets now.",
-   "Daylight. The forts are counted."
+   "The first guns are over the ford. Their crews go back for more.",
+   "Daylight. The forts by the river still fly the tiger stripes."
   ],
-  "won": "Morning found the camp still in the Sultan’s hands, and three columns back where they had started. A siege could not begin.",
-  "lost": "By morning the camp was lost, and the army stood on the island with the river all round it. Light the dark sooner, and take back the first fort before the second falls.",
-  "truth": "<b>What happened that night, and after:</b> the columns broke through the hedge about eleven. Most of the camp fled; one fort fought on and was stormed. When the crowd ran for the fort, the Sultan had the drawbridge raised. Next day his men attacked a lost fort five times and failed. In the night he drew back to the island, and thousands of his soldiers went home. On 23 February he asked for terms. He gave up half his kingdom, promised a great sum, and handed over two of his sons, still boys, as pledges; they came back two years later. He ruled seven more years. He rebuilt his army and his trade, and he sought help from France. In 1799 the Company marched again, this time with Hyderabad alone. On 4 May its soldiers stormed Srirangapatna. Tipu Sultan was urged to leave by a hidden way and would not. He fought at the northern wall among his men and was killed there, forty-seven years old. He was buried the next day beside his father. The town was plundered that night. His family was sent to Vellore, and a child of the old royal house of Mysore was set on the throne, with the Company behind it.",
+  "won": "At daybreak the two forts by the river still held, the ford was open, and the guns and the army stood on the island. The camp beyond the hedge was gone.",
+  "lost": "By morning the forts by the river had fallen, and guns and men were left on the wrong bank. Light the dark sooner, and send the guns over while the outer forts still hold.",
+  "truth": "<b>What happened that night, and after:</b> the battle was lost. The columns broke through the hedge about eleven. Most of the camp fled; one fort fought on and was stormed. When the crowd ran for the fort, the Sultan had the drawbridge raised. Next day his men attacked a lost fort five times and failed. In the night he drew back to the island, and thousands of his soldiers went home. On 23 February he asked for terms. The war was lost: he gave up half his kingdom, promised a great sum, and handed over two of his sons, still boys, as pledges; they came back two years later. He ruled seven more years and sought help from France. In 1799 the Company marched again, this time with Hyderabad alone. On 4 May its soldiers stormed Srirangapatna. Tipu Sultan was urged to leave by a hidden way and would not. He fought at the northern wall among his men and was killed there, forty-seven years old. He was buried the next day beside his father. The town was plundered that night. His family was sent to Vellore, and a child of the old royal house of Mysore was set on the throne, with the Company behind it.",
   "sources": [
    "https://en.wikipedia.org/wiki/Siege_of_Seringapatam_(1792)",
    "https://en.wikipedia.org/wiki/Third_Anglo-Mysore_War",
@@ -450,8 +452,9 @@
    "His age: forty-seven by Wikipedia’s birth date (1 December 1751), forty-eight by the other (20 November 1750).",
    "That the town was plundered that night: `docs/campaigns.md` has it; by memory Colonel Wellesley stopped it the next day with hangings. That Mir Sadiq was bought is an accusation, stated as fact on Wikipedia; our text leaves him out.",
    "Vellore, and the child Krishnaraja Wodeyar III (five years old, by memory): Wikipedia says the family was exiled and the Wodeyars restored.",
-   "The afterword is our own summing-up. Each sentence in it rests on Wikipedia’s page on him, except the draught cattle (memory) and the judgement that no other ruler of his time resisted as long without taking the Company’s protection, which is ours and can be argued with.",
    "He first sent to ask for terms on 23 February; fire ceased on the 24th (Wikipedia).",
+   "The goal is the part of that night that did not fail: the fort was not entered, and the army that stayed with him stood on the island the next day. In truth he gave up the northern bank only in the night after, and by memory of Dirom the Company took many guns in the camp (about 80); so “bring eight guns over” is less than a victory and more than history gave him. The won text claims no more than the goal.",
+   "In the game the guns are hauled by their crews on ropes through the ford. No draught animal is shown.",
    "The prayer ground at the north-west fort and the family tomb on the island are kept out of the land (see campaign.md)."
   ],
   "more messages": [
@@ -462,18 +465,18 @@
    "The eastern ford is lost.",
    "Both columns are inside the hedge now.",
    "The western column has found its way at last.",
-   "The guns of the island are firing on the lost forts. Now take them back!"
+   "The guns of the island are firing on the lost forts.",
+   "A gun is stuck in the ford. More men to the ropes!"
   ],
   "headings": {
-   "won": "The camp is held",
-   "lost": "The camp is lost",
+   "won": "The army is on the island",
+   "lost": "Cut off on the northern bank",
    "lost: the fords": "Cut off from the island",
    "lost: he was wounded": "Tipu Sultan is carried to the island"
   },
   "other lost": {
    "the fords": "Both fords were in the enemy’s hands, and the camp was cut off from the fort. Keep a strong guard at one of them all night.",
    "he was wounded": "Tipu Sultan was wounded and carried over the river to the island. Without him the camp did not hold. Keep him at the middle fort, among his guards."
-  },
-  "afterword": "<b>Tipu Sultan of Mysore, 1751 to 1799.</b> He is remembered in very different ways, and each way has its reasons. He fought the Company for almost twenty years and never took its pay or its protection; no other ruler of his time did as much, and for that India counts him among those who resisted. He built roads, workshops and a silk trade, kept a famous breed of draught cattle, sent envoys to Paris and Constantinople, and made the iron rocket a weapon that Europe copied after his death. Several of his chief ministers and many of his officers were Hindus, he gave to temples, and a great temple stood beside his palace untouched. He also carried off the Christians of the coast and the people of Kodagu, forced many in Malabar to change their faith, and broke promises made to prisoners. On the coast, in Kodagu and in Kerala that is what is remembered first. Much of what was written about him comes from his enemies, who had cause to paint him dark; some comes from his own letters, which do not make him gentle. He was not a simple man, and this story has not tried to make him one."
+  }
  }
 ]

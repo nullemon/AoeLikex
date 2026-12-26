@@ -1,0 +1,70 @@
+[
+ {
+  "id": "bednore",
+  "nr": 3,
+  "title": "The Hill Town",
+  "when": "Bednore, 9 to 28 April 1783",
+  "build": "The replacement for the battle of the Tungabhadra if no second source confirms that crossing. It then comes before Mangalore: Bednore nr 3, Mangalore nr 4, Sathyamangalam 5, Arakere 6, The Bound Hedge 7. The story of Mangalore then loses its two sentences on Bednore.",
+  "story": "<b>Tipu Sultan</b> had ruled Mysore for four months, and he was far away in the east of his country when the news came. A Company army from Bombay under General Richard Matthews had landed on the western coast, climbed the mountains and taken Bednore, the rich hill town that Nawab Haidar Ali had named Haidarnagar. The general kept about sixteen hundred men in the town and its old fort. The rest he sent out over the country in small parties, and they were busy filling their bags. Nobody watched the eastern roads. The Sultan marched across his whole kingdom, with French soldiers beside his own, and on 9 April 1783 his army stood four miles from Bednore, still unseen. The walls of the fort were in poor repair, and the general’s powder lay in the town below them. Strike before the scattered parties come together. Take the town and the powder. A fort without powder will ask for terms.",
+  "hint": "Send horsemen to the roads first, so that no party reaches the fort. Then take the town for its powder, and wait.",
+  "goals": [
+   "Keep the scattered parties from the fort",
+   "Beat General Matthews in the open and take the town with its powder",
+   "Let the garrison march out unharmed",
+   "Tipu Sultan must not be wounded"
+  ],
+  "messages": [
+   "Four miles to Bednore, and no alarm yet.",
+   "A party of their soldiers on the northern road, loaded with bundles.",
+   "The party is cut off. It lays down its arms.",
+   "Drums in the town. General Matthews is drawing up before it.",
+   "Their line is broken. They are running for the fort.",
+   "The town is ours, and their powder with it.",
+   "The fort fires seldom now. It is saving its cartridges.",
+   "A white cloth on the wall. The firing stops.",
+   "The garrison marches out and piles its arms. Let it pass."
+  ],
+  "won": "Bednore was the Sultan’s again. The garrison had marched out with the honours of war and piled its arms before the fort.",
+  "lost": "The scattered parties had reached the fort, and it was full of men and powder. Put horsemen on the roads before the first shot is fired.",
+  "truth": "<b>What happened at Bednore:</b> Tipu Sultan’s army was seen only on 9 April, four miles away. General Matthews met it on open ground before the town and lost about 500 of his 1,600 men within minutes. He gave up the town, and most of his powder with it, and shut himself in the fort. Sickness spread. On 24 April the firing stopped, and on the 28th the garrison marched out with the honours of war, promised a free road to the coast. The officers might keep what was their own; what belonged to the state was to be handed over. But the general had shared the treasure out among his officers. When searches found it, Tipu Sultan held the agreement broken. General Matthews and his senior officers, nineteen by one count, were taken away and died in prison, poisoned, as British accounts say. The younger officers were marched in chains to Chitradurga, and some died. The rest were freed at the peace in March 1784. The Company’s men had plundered the country they held, and Nawab Haidar Ali had emptied the same town of its treasure twenty years before. In our own time thousands of iron rocket cases have been found in an old well there. The place is now called Nagara.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Siege_of_Bednore",
+   "https://en.wikipedia.org/wiki/Second_Anglo-Mysore_War",
+   "https://en.wikipedia.org/wiki/Mysorean_rockets",
+   "https://en.wikipedia.org/wiki/Tipu_Sultan"
+  ],
+  "unsure": [
+   "Nearly all of this rests on one Wikipedia page (Siege of Bednore), which follows British accounts. No Mysore account was read.",
+   "His army: “more than 100,000 men”, “2,000 French regulars and 100,000 Indian troops” (that page). The Company’s count of a whole host; we name no number.",
+   "The garrison: 1,600 at Bednore, “some 600 European troops and 1,000 Indian sepoys”, 500 lost “within minutes” (that page).",
+   "The officers who died: “Matthews and 19 of his most senior officers” (Siege of Bednore); “Matthews and seventeen other officers … seemingly forced to imbibe a lethal poison” (Second Anglo-Mysore War). The accounts are British. We say “as British accounts say”.",
+   "That sepoy officers who would not join Mysore’s army were killed is given on Wikipedia as what “the British officers” thought; we leave it out.",
+   "How many scattered parties there were, where they were, and that any of them tried to reach the fort: the page says only that the general “was unable to bring his detachments together in time”. Three parties on three roads are the game’s.",
+   "Where Bednore lies: today’s Nagara in Shivamogga district, about 13.82 N, 75.03 E, from memory of the map; Wikipedia’s page gives no coordinates. Measured there: broken hill country, 557 to 706 m.",
+   "The plan of the fort and of the town in 1783 is not known to us. The fort that stands at Nagara today is, by memory, the old fort of the Keladi kings on a low hill beside a tank; the page calls its defences “ruined” in 1783.",
+   "“Twenty years before”: Nawab Haidar Ali took the town in 1763 (Wikipedia, which says he took 12 million pounds from it).",
+   "The rockets in the well: about a hundred cases found in 2002, more than 3,000 by 2019 (Wikipedia, Mysorean rockets). Whether they were there in 1783 nobody knows; the game gives the town a rocket store all the same, and this is ours.",
+   "The town’s people are not on the land. In the game the houses stand empty.",
+   "Guns: his siege guns are hauled into place by their crews on ropes. No draught animal is shown."
+  ],
+  "more messages": [
+   "A picket has seen us! The parties are called in.",
+   "A party has slipped through to the fort.",
+   "… of their parties have reached the fort.",
+   "Their powder store in the town is guarded. Take it; do not burn it.",
+   "The fort’s wall is crumbling by the gate.",
+   "Sickness in the fort. Fewer men stand on the wall each day.",
+   "The garrison is marching to the tank. Nobody may touch it."
+  ],
+  "headings": {
+   "won": "The fort is given up",
+   "lost": "The fort is full",
+   "lost: the word": "A promise broken",
+   "lost: he was wounded": "Tipu Sultan is carried from the field"
+  },
+  "other lost": {
+   "the word": "The garrison had been promised a free road, and it was attacked as it marched out. Nobody would trust the next promise. Let it pass.",
+   "he was wounded": "Tipu Sultan was wounded and carried to his tent. Let the horsemen close the roads; his place is with the guns."
+  }
+ }
+]
