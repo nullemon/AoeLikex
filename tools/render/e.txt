@@ -700,3 +700,7 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_sanga.
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story delhi_story_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_truth_5
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story kumbhalgarh_truth_1
+mkdir -p render-out/mill && python3 tools/blender/mill.py render-out/mill mill_a2
+mkdir -p render-out/mill && python3 tools/blender/mill.py render-out/mill mill_a4
+mkdir -p render-out/mill && python3 tools/blender/rise.py render-out/mill mill_a2
+mkdir -p render-out/mill && python3 tools/blender/rise.py render-out/mill mill_a4

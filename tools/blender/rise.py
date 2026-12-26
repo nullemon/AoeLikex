@@ -34,6 +34,9 @@ if WHAT.startswith('lookout'):
 if WHAT.startswith('vidya'):      # the seat of learning (vidya.py)
     import vidya as VD
     THINGS.update(VD.THINGS)
+if WHAT.startswith('mill'):      # the mill with its quern and its granary (mill.py)
+    import mill as ML
+    THINGS.update(ML.THINGS)
 AGE_OF = lambda n: 3 if '_a3' in n or '_a4' in n else 2 if '_a2' in n else 1
 AGEN = AGE_OF(WHAT); A3 = '_a3' in WHAT
 
@@ -111,6 +114,7 @@ if '_a4' in WHAT: LATE |= set('garden cypress basin channel chute hanging scales
 if '_a4' in WHAT: LATE |= set('drums saddle howdah gunrack matchlock keg board nag spiked_leaf'.split()); ROOFT |= set('chhajja kangura roundmerl'.split())
 if WHAT.startswith('market'): LATE |= set('heap_of spices rolls folded vessel brassware crockery fruit bale scales changer rug sunshade leafshade shade cart dairy curtain basin'.split())
 if WHAT.startswith('vidya'): LATE |= set('scholar circle_of leaves bookstand bookpile sandboard herbs mortar butt bowrack gnomon waterclock globe rug shade curtain basin takhti'.split()); FLOOR |= {'shade_tree'}
+if WHAT.startswith('mill'): LATE |= set('quern miller millers heap sheaf tray kothi spill scoop sack rug hanging'.split()); ROOFT |= {'lean'}
 DARKC = {'#1d120b', '#2a1c12', '#33241a', '#2a1d12'}
 
 
@@ -410,6 +414,8 @@ SPEC.update({'market': dict(room=(-1.20, 1.00, .52, 1.32)), 'market_a2': dict(ro
 for n_ in ('market', 'market_a2', 'market_a3', 'market_a4'): SPEC[n_]['spots'] = [(.45, -.95), (-.40, -1.15), (1.0, -.10)]      # in the open yard
 SPEC.update({'vidya': dict(room=(-.30, 1.42, .50, 1.38)), 'vidya_a2': dict(room=(-1.40, 1.40, .55, 1.40)), 'vidya_a3': dict(room=(-1.36, 1.36, .52, 1.40), sides='E'), 'vidya_a4': dict(room=(-1.36, 1.36, .52, 1.40), sides='E', keep=SPEC['house_a4']['keep'])})
 for n_ in ('vidya', 'vidya_a2', 'vidya_a3', 'vidya_a4'): SPEC[n_]['spots'] = [(.45, -.95), (-.40, -1.15), (1.0, -.10)]      # in the open court
+SPEC.update({'mill': dict(room=(-.22, .90, .10, .88)), 'mill_a2': dict(room=(-.92, .90, .12, .88)), 'mill_a3': dict(room=(-.93, .92, .18, .88), sides='E'), 'mill_a4': dict(room=(-.86, .90, .16, .88), sides='E', keep=SPEC['house_a4']['keep'])})
+for n_ in ('mill', 'mill_a2', 'mill_a3', 'mill_a4'): SPEC[n_]['spots'] = [(-.55, -.60), (.15, -.70), (.72, -.45)]      # on the threshing floor
 SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': dict(room=(-1.36, .10, .32, 1.36)), 'stable_a4': dict(room=(-1.36, 1.32, .20, 1.36))})
 
 
@@ -418,7 +424,7 @@ SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': 
 SPEC['lookout'] = dict(lv={2: (.30, 1.20), 3: (.80, 2.36), 4: (1.20, 9)})      # the machan (lookout.py): poles half up, then the whole frame with its floor, then the screen and the roof
 L3 = {'house_a3': (.46, .86, 1.42, 1.72), 'house2_a3': (.50, .92, 1.70, 1.84), 'house3_a3': (.44, .88, 1.31, 1.86), 'storehouse_a3': (.56, .86, 1.24, 0), 'tower_a3': (.60, 1.35, 2.42, 0),
       'barracks_a3': (.50, .92, 1.76, 1.82), 'range_a3': (.46, .84, 1.41, 0), 'stable_a3': (.46, .98, 1.63, 0), 'elephantpen_a3': (.50, 1.10, 2.39, 0), 'gate_x_a3': (.90, 1.50, 1.72 + W.E3, 1.98 + W.E3), 'gate_y_a3': (.90, 1.50, 1.72 + W.E3, 1.98 + W.E3),
-      'town_a3': (.90, 1.36, 2.32, 2.72), 'wonder_a3': (.80, 1.04, 2.88, 3.02), 'market_a3': (.50, .88, 1.49, 1.80), 'vidya_a3': (.50, .88, 1.49, 1.80)}
+      'town_a3': (.90, 1.36, 2.32, 2.72), 'wonder_a3': (.80, 1.04, 2.88, 3.02), 'market_a3': (.50, .88, 1.49, 1.80), 'vidya_a3': (.50, .88, 1.49, 1.80), 'mill_a3': (.50, .86, 1.16, 0)}
 L3['sabha_a3'] = L3['town_a3']; SPEC['sabha_a4'] = dict(SPEC['town_a4'])      # the compound of the Royal Hall (hallcourt.py)
 SPEC.update({'range_a3': dict(room=(-1.36, .16, .30, 1.36), spots=[(-.90, -.95), (-.15, -.40), (.95, -.45)]), 'stable_a3': dict(room=(-1.36, 1.30, .22, 1.36), spots=[(-1.05, -1.16), (.05, -1.10), (.88, -.72)]),
              'elephantpen_a3': dict(room=(-1.26, 1.74, .20, 1.80), spots=[(-.85, -1.05), (-.20, -.62), (.10, -1.30)]), 'barracks_a3': dict(room=(-1.30, 1.30, .02, 1.34), spots=[(-.92, -.98), (-.42, -.62), (-.10, -1.05)]),

@@ -75,6 +75,12 @@ KEEP.update({     # the seat of learning (vidya.py): the floor and the seats, st
     'vidya_a3': [(-1.5, 1.5, -1.5, 1.5, .56), (-1.45, -.9, -1.2, .4, .70), (.55, .8, .5, .7, 1.1), (1.1, 1.45, .5, 1.45, .92), (-.75, -.5, .5, .7, 1.0), (-1.45, 0, 1.1, 1.45, 1.35)],
     'vidya_a4': [(-1.5, 1.5, -1.5, 1.5, .52), (-.42, .42, .4, 1.4, 1.25), (1.1, 1.45, .5, 1.45, .95), (-1.45, -.8, -1.2, -.6, .80), (-1.45, -.4, 1.05, 1.45, 1.05)],
 })
+KEEP.update({     # the mill (mill.py): the quern of stone, stumps of posts, pillars and walls, the foot of the round granary. Nobody is in it.
+    'mill': [(-.35, .60, -.90, .06, .42), (-1, 1, -1, 1, .10), (-.95, -.30, -.25, .85, .36), (.75, 1, .0, .3, .70), (-.3, 0, .7, 1, .55), (.0, .95, .75, 1, .40)],
+    'mill_a2': [(-.35, .65, -.88, .10, .44), (-1, 1, -1, 1, .14), (-1, -.25, .0, .80, .62), (.70, 1, .4, 1, .80), (-.25, .95, .70, 1, .55), (-.3, 0, .0, .25, .60)],
+    'mill_a3': [(-.35, .70, -.92, .12, .46), (-1, 1, -1, 1, .24), (-1, .02, -.1, .95, .52), (-1, -.5, .3, .95, .80), (.70, 1, .4, 1, .92), (.0, .95, .72, 1, .62), (.8, 1, .1, .35, .70)],
+    'mill_a4': [(-.35, .70, -.92, .12, .46), (-1, 1, -1, 1, .24), (-1, -.05, -.1, .95, .58), (-1, -.5, .3, .95, .88), (.70, 1, .4, 1, .95), (-.05, .95, .72, 1, .62), (.8, 1, .1, .35, .70)],
+})
 FLOOR = {'town_a3': (-1.25, 1.25, -.55, 1.45, .60), 'town_a4': (-1.3, 1.3, -.6, 1.5, .64)}       # a high plinth that stays: what stood on it comes to rest there (x0, x1, y0, y1, height)
 # the compound of the Royal Hall (hallcourt.py): the hall one tile further back, and of the wings and the gateway the plinths, the feet of the pillars and the stands stay
 for _n, _m in (('town', 'sabha'), ('town_a2', 'sabha_a2'), ('town_a3', 'sabha_a3'), ('town_a4', 'sabha_a4')):
