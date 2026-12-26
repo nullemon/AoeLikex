@@ -860,6 +860,15 @@ THREADS=2 python3 tools/blender/start_flock.py render-out/startflock3 wide:76-95
 mkdir -p render-out/boats3 && for w in ghurab:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in ghurab:7; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in rivghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/bigwall2 && python3 tools/blender/hurt.py render-out/bigwall2 wall_a4
+mkdir -p render-out/bigwall2 && python3 tools/blender/hurt.py render-out/bigwall2 gate_y_a3
+mkdir -p render-out/bigwall2 && python3 tools/blender/rise.py render-out/bigwall2 wall_a2
+mkdir -p render-out/bigwall2 && python3 tools/blender/rise.py render-out/bigwall2 gate_y_a2
+mkdir -p render-out/bigwall2 && python3 tools/blender/soak.py render-out/bigwall2 gate_y
+mkdir -p render-out/bigwall2 && python3 tools/blender/soak.py render-out/bigwall2 gate_y_a4
+mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_y
+mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_y_a4
+mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_x_a2_fall
 mkdir -p render-out/boats3 && for w in rivghurab:5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:0 > render-out/boats3/englishship-0.log 2>&1
 mkdir -p render-out/rajaraja && python3 tools/blender/footheroes.py render-out/rajaraja rajaraja:1
