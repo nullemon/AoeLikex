@@ -8,9 +8,12 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.f
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
 const march = (g, us, to, slack = 4) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5))); if (w.length) g.cmdMove(w, to.x, to.y, true); };
 const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length }), health = (us) => us.reduce((s, u) => s + u.hp, 0) / us.reduce((s, u) => s + u.maxHp, 0);
+const work = (g) => { // the city works and trains: villagers to the fields, and a soldier of each kind whenever the stores allow it
+      const hands = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === 0 && e.type === 'villager' && !e.order), farms = g.ents.filter((e) => e.kind === 'building' && !e.dead && e.owner === 0 && e.type === 'farm'); hands.forEach((v, n) => { if (farms.length) g.cmdGather([v], farms[n % farms.length]); });
+      for (const [house, type] of [['range', 'archer'], ['stable', 'horseman'], ['barracks', 'spearman']]) { const b = g.ents.find((e) => e.kind === 'building' && !e.dead && e.owner === 0 && e.type === house); if (b && b.queue.length < 2) g.cmdTrain(b, type); } };
 export const PLAY = {
   orugallu(g, mode, me) {
-    if (mode === 'idle' || !me.length) return; const T = g.task, P = file.orugallu.places, L = file.LORDS, R = me.find((u) => u.type === 'rudrama'), body = me.filter((u) => u !== R), here = body.length ? mid(body) : R, foes = men(g, 1);
+    if (mode === 'idle' || !me.length) return; work(g); me = me.filter((u) => u.type !== 'villager'); const T = g.task, P = file.orugallu.places, L = file.LORDS, R = me.find((u) => u.type === 'rudrama'), body = me.filter((u) => u !== R), here = body.length ? mid(body) : R, foes = men(g, 1);
     const open = (k) => T.l[k].s === 'waits' || T.l[k].s === 'out', danger = R && foes.some((u) => far(u, R) < 7), behind = (to, d = 5) => { const q = far(here, to) || 1; return { x: here.x + (here.x - to.x) / q * d, y: here.y + (here.y - to.y) / q * d }; };
     const rani = (to, close) => { if (!R) return; if (mode === 'front') return march(g, [R], to, 1); const f = foes.filter((u) => far(u, R) < 6).sort((x, y) => far(x, R) - far(y, R))[0]; if (f && body.length) { const q = far(here, f) || 1; return flee(g, [R], { x: here.x + (here.x - f.x) / q * 3, y: here.y + (here.y - f.y) / q * 3 }, 1); } R.weak = R.hp < R.maxHp * (R.weak ? 0.75 : 0.45); if (R.weak) flee(g, [R], behind(to, 6), 2); else flee(g, [R], close ? to : behind(to, danger ? 2.5 : 1.5), 1.5); };
     if (mode === 'wall') { march(g, body, P.BEFORE, 5); return rani(P.BEFORE); }
@@ -26,9 +29,7 @@ export const PLAY = {
     march(g, body, c.at, 5); if (R) { if (far(here, c.at) < 9 && !danger) flee(g, [R], c.at, 2); else rani(c.at); }
   },
   warangal(g, mode, me) {
-    if (mode === 'idle' || !me.length) return; { // the city works and trains: villagers to the fields, and a soldier of each kind whenever the stores allow it
-      const hands = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === 0 && e.type === 'villager' && !e.order), farms = g.ents.filter((e) => e.kind === 'building' && !e.dead && e.owner === 0 && e.type === 'farm'); hands.forEach((v, n) => { if (farms.length) g.cmdGather([v], farms[n % farms.length]); });
-      for (const [house, type] of [['range', 'archer'], ['stable', 'horseman'], ['barracks', 'spearman']]) { const b = g.ents.find((e) => e.kind === 'building' && !e.dead && e.owner === 0 && e.type === house); if (b && b.queue.length < 2) g.cmdTrain(b, type); } }
+    if (mode === 'idle' || !me.length) return; work(g);
     me = me.filter((u) => u.type !== 'villager'); const T = g.task, S = file.SIEGE, R = me.find((u) => u.type === 'rudrama'), horse = me.filter((u) => u.def.cls === 'cav' && u !== R), bows = me.filter((u) => u.type === 'archer'), foot = me.filter((u) => u !== R && !horse.includes(u) && !bows.includes(u)), foes = men(g, 1);
     const ang = (u) => Math.atan2(u.y - S.C.y, u.x - S.C.x), at = (r, a) => ({ x: S.C.x + r * Math.cos(a), y: S.C.y + r * Math.sin(a) }); if (R) flee(g, [R], S.C, 3);
     if (T.chase) { const prey = foes.filter((u) => u.goes); if (g.time < T.chase + 10) { march(g, [...horse, ...foot, ...bows], S.WEST, 4); return; } for (const [us, k] of [[horse, 1], [foot, 0], [bows, 0]]) { if (!us.length) continue; const m = mid(us), t = prey.sort((a, b) => far(a, m) - far(b, m))[0]; if (t) { const w = us.filter((u) => !u.order || u.order.t !== 'attack' || !g.byId.get(u.order.id) || g.byId.get(u.order.id).dead || g.byId.get(u.order.id).fled); if (w.length) g.cmdMove(w, t.x, t.y, true); } else march(g, us, k ? S.EXIT : S.OUT.W, 5); } return; }

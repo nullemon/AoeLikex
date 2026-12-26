@@ -37,7 +37,7 @@ const hall = (c) => ({ x: c.at.x - 2, y: c.at.y - 7 }), door = (c) => ({ x: c.at
 
 export const orugallu = {
   places: { START, GATE, MUSTER, VILLAGE, INNER, BEFORE, LORDS }, // for the practice players
-  names: ['Kakatiyas', 'Lords in the city'], flags: ['kakatiya', 'kakatiya'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 90,
+  names: ['Kakatiyas', 'Lords in the city'], flags: ['kakatiya', 'kakatiya'], weather: 'fair', builds: ['farm', 'house'], folk: true, most: 90, // a loyal village on the road is her base: its people farm, and it trains men for her
   land: country.with({
     starts: [country.marks.Road, country.marks.Warangal], wells: 0, soil: [1.1, 0.94, 0.78],
     keep: (x, y) => Math.hypot(x + O - START.x, y + O - START.y) < 8 || LORDS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 10) || Math.hypot(x + O - VILLAGE.x, y + O - VILLAGE.y) < 9 || Math.hypot(x + O - CITY.x, y + O - CITY.y) < 22 || Math.hypot(x + O - MUSTER.x, y + O - MUSTER.y) < 8,
@@ -48,14 +48,16 @@ export const orugallu = {
   truth: '<b>What happened about 1262:</b> there was a revolt when Rani Rudrama Devi came to rule, and she was stronger. Inscriptions point to it: several lords later called themselves pillars of the kingdom, or punishers of traitors. The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers. In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.',
 
   setup(g) {
-    begin(g, { l: LORDS.map((c) => ({ s: 'waits', left: c.wait[g.difficulty], seen: 0 })), with: 0, against: 0, said: {}, hunt: 0, fresh: 0 }); for (const p of g.players) p.popCap = 400;
-    clear(g, (e) => far(e, CITY) < 20 || far(e, START) < 7 || LORDS.some((c) => far(e, c.at) < 9) || far(e, VILLAGE) < 8 || far(e, MUSTER) < 6);
+    begin(g, { l: LORDS.map((c) => ({ s: 'waits', left: c.wait[g.difficulty], seen: 0 })), with: 0, against: 0, said: {}, hunt: 0, fresh: 0 }); for (const p of g.players) p.popCap = 400; const T0 = g.task;
+    clear(g, (e) => far(e, CITY) < 20 || far(e, START) < 13 || LORDS.some((c) => far(e, c.at) < 9) || far(e, VILLAGE) < 8 || far(e, MUSTER) < 6);
     ramparts(g, country, 1); for (const e of g.ents) if (e.kind === 'building' && e.owner === 1) calm(e); // nobody breaks the walls of Warangal, and nobody the gate
     for (const [k, x, y] of [['tower', 53, 44], ['tower', 53, 57]]) calm(raise(g, k, 1, O + x, O + y)); // the watchmen on them have lifted the bar: they do not shoot
     homes(g, [['town', 74, 49], ['house', 63, 38], ['house', 67, 38], ['house', 71, 39], ['house', 75, 41], ['market', 76, 44], ['storehouse', 79, 50], ['barracks', 75, 56], ['house', 75, 61], ['house', 71, 62], ['house', 67, 63], ['house', 63, 63]], 1);
     LORDS.forEach((c, k) => { const h = hall(c), X = Math.floor(h.x), Y = Math.floor(h.y); calm(raise(g, 'town', 0, X, Y)); for (const [x, y] of [[-6, 1], [6, 0], [-7, 6], [8, 5]]) calm(raise(g, 'house', 0, X + x, Y + y)); calm(raise(g, 'storehouse', 0, X + 6, Y - 4)); });
     g.task.houses = HOUSES.map(([x, y]) => { const b = raise(g, 'house', 0, Math.floor(VILLAGE.x) + x * 1.4, Math.floor(VILLAGE.y) + y * 1.4); b.fled = true; b.hp = b.maxHp = 520; return b.id; });
     for (const b of g.ents) if (b.kind === 'building') b.seen = true; know(g, country.open); mapped(g);
+    { const X = Math.floor(START.x), Y = Math.floor(START.y); T0.base = [['town', 4, -9], ['barracks', -9, -6], ['stable', -9, 1], ['storehouse', 5, -3], ['house', -4, -10], ['house', 0, -11], ['farm', 4, 2], ['farm', 8, 2], ['farm', -5, 6], ['farm', -1, 6]].map(([k, x, y]) => raise(g, k, 0, X + x, Y + y)).filter(Boolean).length;
+      Object.assign(g.players[0].res, stockOf(g, { food: 500, wood: 250, stone: 100, iron: 350 })); put(g, 'villager', 0, START.x + 3, START.y - 3, 6 + rulesOf(g).hands); }
     const R = put(g, 'rudrama', 0, START.x, START.y)[0]; R.umbrella = true; ranks(g, 'rajput', 0, START.x - 1, START.y - 4, 4, 4); ranks(g, 'horseman', 0, START.x - 1, START.y + 2, 9, 9);
     // the men before Prasaditya's door, and those inside the gate
     const P = LORDS[2]; let row = 0; for (const [type, n] of Object.entries(BLOCK)) { for (const u of station(ranks(g, type, 1, P.at.x, P.at.y + 3 + row, many(g, n), 8))) u.block = 1; row += 1.5; }
@@ -74,6 +76,7 @@ export const orugallu = {
     const T = g.task, lvl = g.difficulty, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); this.dress(g);
     const R = hero(g, 'rudrama', 'Rani Rudrama Devi'), done = (end, over) => { T.end = end; g.over = over; }, us = soldiers(g, 0), foes = mine(g, 1).filter((u) => !u.fled);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; };
+    if (g.time > 16 && !T.said.base) { T.said.base = 1; say(g, 'This village on the road is loyal. Its people can work the fields, and its barracks and stable train men for the Rani while she rides to the lords.'); ping(g, START); }
     if (!R) return done('rani', 'defeat'); if (us.length < 5) return done('spent', 'defeat');
     for (const u of foes) if (!u.def.hero && far(u, R) < 5 && !us.some((v) => v !== R && far(v, u) < far(R, u) - 0.5)) hunt(g, [u], R, 5); // whoever finds nobody between himself and the Rani goes for her
     { const f = foes.filter((u) => far(u, R) < 4.5).sort((x, y) => far(x, R) - far(y, R))[0], mates = us.filter((v) => v !== R && far(v, R) < 9); // left to herself she is drawn back by her guards; whoever sends her forward again has his will
