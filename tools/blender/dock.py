@@ -34,7 +34,7 @@ def strip(rows, cols, th, out):
     F += [(0, n, 3 * n, 2 * n), (n - 1, 3 * n - 1, 4 * n - 1, 2 * n - 1)]; return mesh(V, F, mat('#ffffff', .8, vcol=True), cols=C, smooth=False)
 
 
-def hullframe(x, z, L, beam, sheer, depth, n=7, near=4, far=6, ribs=13, sewn=True, bow=None, stern=None, flat=False, tilt=0., paint=None, upto=.86):
+def hullframe(x, z, L, beam, sheer, depth, n=7, near=4, far=6, ribs=13, sewn=True, bow=None, stern=None, flat=False, tilt=0., paint=None, upto=.86, prow=None):
     """A boat being built, its keel along X: keel, two end posts, ribs that stand up bare above the planking, planks laid from the keel up (near: strakes on our side, far: on the other), ribbands that hold the
     ribs, props. sewn: the seams are laced with coir, else the planks are nailed. flat: the stern (-X) is cut square."""
     y0 = SLIP; X = L / 2; tl = math.tan(math.radians(tilt)); P = lambda u, y, h: Vector((x + u * X, y0 + y, z + h - tl * u * X))
@@ -63,6 +63,7 @@ def hullframe(x, z, L, beam, sheer, depth, n=7, near=4, far=6, ribs=13, sewn=Tru
     k_ = [P(u, 0, -.02) for u in np.linspace(-1, 1, 9)]; tube(k_, .042, mat('#6b4528', .8, noise=.3, scale=14), seg=8)
     for q, f in ((1, bow), (-1, stern)):
         if f: tube([P(q * u, 0, h) for u, h, _ in f], [r for _, _, r in f], mat('#74492a', .75, noise=.3, scale=14), seg=9)
+    if prow: u0, h0, u1, h1 = prow; rod(P(u0, 0, h0), P(u1, 0, h1), .046, mat('#74492a', .75, noise=.3, scale=14), r2=.032, seg=9); rod(P(u1 - .02, 0, h1 - .004), P(u1 + .05, 0, h1 + .016), .050, mat('#c79a3a', .5, .4), r2=.044, seg=9)      # the long raking beak, its end shod with brass
     if flat:
         for k in range(5):
             y, h = prof(-1, (k + .5) / 5); box(.03, 2 * y + .02, sh(-1) / 5 * .98, tuple(P(-1, 0, sh(-1) * (k + .5) / 5)), rw(k))
@@ -202,7 +203,7 @@ def dock_a2():
     B = H.Blocks(); [T2.pave(B, -1.96, -1.02, SLIP - .52, SLIP + .52, q - .03)]
     # the pier of brick out into the water, with steps down on our side
     bed(S, .02, 1.50, 1.12, 1.92, q, BR, PV, rows=3, seg=.19, brick=True); [box(.60, .11, q - .062 * k, (.86, 1.12 - .055 - .11 * (k - 1), (q - .062 * k) / 2), T2.STONED()) for k in (1, 2, 3)]
-    box(.26, .66, .03, (.03, 1.52, q + .001), mat('#b27a53', .95, noise=.3, scale=12))
+    box(.30, .84, .03, (.02, 1.50, q + .001), mat('#b27a53', .95, noise=.3, scale=12))
     # the shed: a row of lacquered pillars, one tiled roof, brick wall behind
     cx, cy, X, Y, G = -1.02, 1.24, .82, .56, 1.16; T2.brick_wall(B, cx, cy + Y - .05, X, .07, q, G); T2.brick_wall(B, cx - X + .05, cy + .06, .07, Y - .10, q, G); box(2 * X - .1, .03, G - q - .1, (cx, cy + Y - .14, (q + G) / 2), T2.DARK())
     for u in (-X + .04, -.28, .28, X - .04): T2.column(cx + u, cy - Y + .02, q, G - .03, .048)
@@ -233,7 +234,8 @@ def dock_a3():
     """Kila Age: a bank of dressed granite with broad steps down into the water, a pillared stone hall for timber and rope, a mast with a beam that lifts, a large sewn ship of the eastern sea on the stocks."""
     S = T3.Stone(); q = .24; GR, SL = T3.GRAN, T3.SLAB
     bed(S, -1.98, .16, .50, 1.98, q, GR, GR, rows=2); bed(S, -1.98, -.38, -1.98, -.78, q, GR, GR, rows=2); slip(-1.05, 1.24, q - .03, .60, mat('#8d8478', .95, noise=.3, scale=7), skids=10); T3.flat(S, -1.96, -1.08, SLIP - .58, SLIP + .58, q - .03, GR, .30)
-    for k in range(4): h = q * (4 - k) / 5; x0, x1 = -.38, -.38 + .22 * (k + 1); S.course((x0 + x1) / 2, -1.38, (x1 - x0) / 2, .60, [(0, 0), (0, h - .006), (.012, h + .006)], GR, .36, .22); box(x1 - x0 - .02, 1.16, h - .008, ((x0 + x1) / 2, -1.38, (h - .008) / 2), mat('#8d857a', .95, noise=.2, scale=8))
+    for k in range(4):      # the steps, four long stones to each
+        h = q * (4 - k) / 5; [S.add(-.38 + .22 * (k + .5), -1.98 + 1.20 * (e + .5) / 4 , h / 2, .22 - .006, .30 - .008, h, GR) for e in range(4)]; [S.add(-.38 + .22 * (k + .5) + .008, -1.98 + 1.20 * (e + .5) / 3, h + .004, .235, .40 - .008, .022, T3.PALE) for e in range(3)]
     # the hall
     cx, cy, X, Y, F, G = -1.02, 1.28, .84, .52, q + .10, 1.30; T3.plinth(S, cx, cy, X + .02, Y + .02, q, F - q, GR, teeth=False); S.wall(cx, cy + Y - .10, X, .09, F, G, T3.SAND); S.wall(cx - X + .08, cy, .08, Y, F, G, T3.SAND, faces='SEW'); box(2 * X - .2, .03, G - F - .06, (cx, cy + Y - .21, (F + G) / 2), T3.DARK())
     for u in (-X + .30, -.02, .36, X - .06): T3.column(S, cx + u, cy - Y + .06, F, G - .04, .052, 'x')
@@ -267,7 +269,7 @@ def dock_a4():
     t = T4.chhajja(S, gx, gy, a, a, g1 + .02, .16, .07, br=.22, bh=.14); T4.merlons(S, (gx - a, gy - a), (gx + a, gy - a), t + .01, w=.15, h=.17, t=.07); T4.merlons(S, (gx + a, gy - a), (gx + a, gy + a), t + .01, w=.15, h=.17, t=.07); T4.chhatri(S, gx, gy, t + .01, .20, .46, .30)
     T4.hanging(gx - .0, gy - a - .06, g1 - .10, .20, .34)
     # the galbat: square stern, long prow, nailed planks, a painted strake
-    hullframe(-.50, .44, 3.05, lambda u: (.44 * (1 - abs(u) ** 2.8) ** .75 if u > -.9 else .44 * (1 - .9 ** 2.8) ** .75) + .02, lambda u: .44 + (.16 * max(0, u) ** 2 if u > 0 else .40 * max(0, -u) ** 2.4), .5, 7, 6, 7, 15, False, bow=[(.95, -.02, .048), (1.02, .22, .048), (1.09, .44, .046), (1.21, .56, .042), (1.36, .66, .038), (1.50, .75, .036)], flat=True, tilt=2.4, paint={5: '#7a2a1c'})
+    hullframe(-.50, .44, 3.05, lambda u: (.44 * (1 - abs(u) ** 2.8) ** .75 if u > -.9 else .44 * (1 - .9 ** 2.8) ** .75) + .02, lambda u: .44 + (.16 * max(0, u) ** 2 if u > 0 else .40 * max(0, -u) ** 2.4), .5, 7, 6, 7, 15, False, bow=[(.95, -.02, .048), (1.00, .22, .048), (1.04, .42, .048), (1.06, .56, .048)], prow=(.72, .60, 1.52, .84), flat=True, tilt=2.4, paint={5: '#7a2a1c'})
     crane(.0, .66, q, 1.55, .80, -118)
     # the near quay: sawn planks, a sail being sewn, water jars, rope
     planks_pile(-1.50, -1.08, q + .01, .85, 3, .12, 0, 5); coil(-.86, -1.04, q + .01, .15, 5); coil(-.52, -1.02, q + .01, .13, 4)
