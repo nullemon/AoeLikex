@@ -306,3 +306,4 @@ OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:0
