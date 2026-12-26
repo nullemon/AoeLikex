@@ -13,6 +13,7 @@ const WINGS = [at(14, -72), at(2, 72)]; // where the riders for the ford come fr
 const ALONE = 3, BESIDE = 4.6, REACH = 2.6, FLANK = { easy: 9, standard: 13, hard: 13 }, TRAMPLE = { easy: 6.2, standard: 5.1, hard: 6 }, ENOUGH = 0.36, IDLE = 300;
 // ALONE: with fewer men on foot than this within BESIDE of it, an elephant among spears (within REACH) is alone. FLANK: what each spear then costs it in a second. TRAMPLE: what it costs each spearman when it is not alone. ENOUGH: the part of his line at which the king draws back. IDLE: when he comes himself
 const DUST = 12, RIDERS = { easy: 16, standard: 10, hard: 10 }, AGAIN = { easy: 60, standard: 44, hard: 42 }, BODIES = [[12, 12], [44, 15], [74, 18], [102, 21], [128, 24]], MORE = 24; // seconds after the banner went back: [when, how many]; after the list another body every MORE seconds, each larger
+const WING = 15, WINGMEN = { spear: 4, horse: 4, archer: 2 }; // the two wings that close in when his line gives way: how far to the side of it they stand, and who they are
 const OPEN = 2.5, RANKS = UNITS.chalukyaspear, BROKEN = { ...RANKS, armor: 0, name: 'Chalukya Spearman, ranks broken', desc: 'An elephant with men beside it has broken his rank. For a few moments swords and arrows reach him.', brief: 'His rank is broken. Strike now.' }; // OPEN: seconds until a broken rank has closed again
 const LONG = 3.5, TUSK = 1.35; // everybody stands so many times longer than elsewhere, so that a line can be seen to open and close; an elephant of the Cholas that much longer again
 const sturdy = (g) => { for (const u of g.ents) if (u.kind === 'unit' && !u.dead && !u.long) { u.long = 1; const k = LONG * (u.owner === 0 && u.def.cls === 'elephant' ? TUSK : u.def.hero || u.cut ? 0.6 : 1); u.maxHp = Math.round(u.maxHp * k); u.hp = Math.round(u.hp * k); } };
@@ -41,7 +42,7 @@ export const satyashraya = {
     // the spearmen who watch the road, and behind them the king with his line
     for (const u of station([...across(g, 'chalukyaspear', 1, VAN, many(g, 16), 8), ...across(g, 'archer', 1, { x: VAN.x - 2.5, y: VAN.y - 2.5 }, many(g, 5), 5)])) u.van = 1;
     for (const u of station([...across(g, 'chalukyaspear', 1, SECOND, many(g, 24), 12), ...across(g, 'archer', 1, { x: SECOND.x - 2.6, y: SECOND.y - 2.6 }, many(g, 8), 8)])) u.van = 2;
-    const main = [...across(g, 'chalukyaspear', 1, LINE, many(g, 32), 16), ...across(g, 'guardsman', 1, { x: LINE.x - 2.6, y: LINE.y - 2.6 }, many(g, 5), 5, 1), ...across(g, 'archer', 1, { x: LINE.x - 5, y: LINE.y - 5 }, many(g, 10), 10)];
+    const main = [...across(g, 'chalukyaspear', 1, LINE, many(g, 22), 11), ...across(g, 'guardsman', 1, { x: LINE.x - 2.6, y: LINE.y - 2.6 }, many(g, 5), 5, 1), ...across(g, 'archer', 1, { x: LINE.x - 5, y: LINE.y - 5 }, many(g, 7), 7)];
     const S = put(g, 'satyashraya', 1, LINE.x - 6, LINE.y - 6)[0]; S.umbrella = true; for (const u of station([...main, S])) u.host = 1; g.task.host = main.length; g.task.van0 = mine(g, 1).filter((u) => u.van === 1).length; sturdy(g);
   },
 
@@ -49,7 +50,7 @@ export const satyashraya = {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'rajaraja', 'Emperor Rajaraja Chola'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); sturdy(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1).filter((u) => !u.fled);
     if (!K && !(T.over && T.over.names.includes('rajaraja'))) return done('king', 'defeat');
-    if (g.time > 3) once('river', 'The river is behind us now. Remember the ford.', FORD);
+    if (g.time > 3) once('river', 'The river is behind us now. Remember the ford.', FORD); if (g.time > 16) once('long', 'These are picked men in heavy armour on both sides. A line holds long here, and arrows alone will not break it.'); if (g.time > 9) once('where', 'King Satyashraya’s spearmen stand across the road to the north, in three lines.', VAN);
     if (VILLAGES.some((v) => near(g, 0, v, 9).length)) once('empty', 'The villages here are empty. The people have fled from the war.');
 
     // ---- elephants and spears
@@ -73,7 +74,13 @@ export const satyashraya = {
     for (const [body, r] of [[van, 13], [second, 14], [host, T.comes ? 99 : 15]]) { const woken = body.some((u) => g.time - (u.lastHit || -99) < 4) || body.some((u) => near(g, 0, u, r === 99 ? 99 : 9).length); if (woken) hunt(g, body.filter((u) => near(g, 0, u, r).length)); else guard(g, body, 6); }
     if (!T.comes && g.time > IDLE && van.length >= T.van0 * 0.7) { T.comes = 1; once('comes', 'King Satyashraya will not wait any longer. His whole line is coming down the road!', LINE, true); }
     if (T.comes && K) for (const u of host) if (!u.order) g.cmdMove([u], K.x, K.y, true);
-    if (men.length <= T.host * ENOUGH || !S) { // that is enough for him, today
+    if (!T.wings && (men.length <= T.host * ENOUGH || !S)) { // his line gives way, and the two wings that waited behind the villages close in from both sides
+      T.wings = g.time; say(g, 'His line gives way. But his wings are closing in from both sides: turn and meet them!', true);
+      for (const k of [-1, 1]) { const p = { x: LINE.x + k * WING, y: LINE.y - k * WING + 5 }; ping(g, p); for (const u of [...ranks(g, 'chalukyaspear', 1, p, many(g, WINGMEN.spear), 5), ...ranks(g, 'horseman', 1, { x: p.x - 2, y: p.y - 2 }, many(g, WINGMEN.horse), 4, 1.9), ...ranks(g, 'archer', 1, { x: p.x - 4, y: p.y - 4 }, many(g, WINGMEN.archer), 5)]) u.wing = 1; }
+      T.wing0 = foes.length ? mine(g, 1).filter((u) => u.wing).length : 0;
+    }
+    const wing = foes.filter((u) => u.wing); if (T.wings) hunt(g, wing, K || null, 60);
+    if (T.wings && g.time > T.wings + 8 && wing.length <= T.wing0 * 0.3) { // that is enough for him, today
       T.part = 2; T.t2 = g.time; say(g, 'King Satyashraya’s banner is going back. That is enough.'); ping(g, S || LINE);
       for (const u of mine(g, 1)) { u.fled = true; u.home = g.time; u.order = null; }
     }
