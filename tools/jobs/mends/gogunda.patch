@@ -1,8 +1,10 @@
 diff --git a/js/missions/pratap.js b/js/missions/pratap.js
-index 465eb9a..ad5462e 100644
+index 33c00f00..a7967135 100644
 --- a/js/missions/pratap.js
 +++ b/js/missions/pratap.js
-@@ -159,2 +159,16 @@ const GOGUNDA = [
+@@ -158,6 +158,20 @@ const GOGUNDA = [
+   ['tower', 65, 62], ['tower', 65, 52], ['tower', 44, 58],
+ ];
  
 +// An order from one road to another would lead along the wall of the town, before the garrison: the men take the hidden path round it instead. Who is sent to the town goes to the town
 +const round_ = (g, us) => {
@@ -19,7 +21,13 @@ index 465eb9a..ad5462e 100644
 +};
 +
  export const gogunda = {
-@@ -219,2 +233,3 @@ export const gogunda = {
+   names: NAMES, flags: FLAGS, weather: 'monsoon',
+   village: { most: 80, comes: 'The first carts come', near: 'Dust far away on the roads: the first carts will soon set out.', here: 'The first carts are on their way to the town.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
+@@ -219,6 +233,7 @@ export const gogunda = {
+       const c = g.byId.get(u.cart);
+       if (c && !c.dead && !c.left) { if ((!u.order || u.order.t === 'move') && far(u, c) > 3.2) { const to = spot(...ROADS[c.road].row[c.leg]), L = Math.max(1, far(c, to)); g.cmdMove([u], c.x + ((to.x - c.x) / L) * 1.8, c.y + ((to.y - c.y) / L) * 1.8, false); } } else if (!u.order) { if (far(u, spot(55, 55)) < 8) leave(g, u); else g.cmdMove([u], O + 55, O + 55, true); }
      }
 +    if (!T.gone && round_(g, soldiers(g, 0)) && !T.round) { T.round = 1; say_('They take the hidden path round the town, out of sight of the walls.'); }
      guard(g, foes, 13);
+     if (!T.close && P && near(g, 0, spot(55, 55), 18).length) { T.close = 1; say_('Too close! The town is full of soldiers and has towers. Stay among the trees.', true); }
+ 

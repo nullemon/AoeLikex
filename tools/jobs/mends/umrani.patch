@@ -1,26 +1,31 @@
 diff --git a/js/missions/shivaji_umrani.js b/js/missions/shivaji_umrani.js
-index d146c57..3b9ee85 100644
+index 64ccba5e..a66a747e 100644
 --- a/js/missions/shivaji_umrani.js
 +++ b/js/missions/shivaji_umrani.js
-@@ -9,4 +9,4 @@ const M = country.marks, LINE = tiles(M.Line), CAMP = tiles(M.Camp), WATER = [['
+@@ -7,7 +7,7 @@ import country from '../lands/umrani.js';
+ 
+ const M = country.marks, LINE = tiles(M.Line), CAMP = tiles(M.Camp), WATER = [['the west pool', tiles(M.West), 2.2], ['the lake', tiles(M.Tank), 3.6], ['the east pool', tiles(M.East), 2.2]].map(([name, at, r]) => ({ name, ...at, r }));
  const ARMY = tiles(M.Army), PASS = tiles(M.Pass), NORTH = tiles(M.North), ENEMY = tiles(M.Enemy), THROUGH = [M.Enemy, [38, 43], M.Pass, [25, 31], M.Army, M.North], ROUND = [[24, 66], [9, 62], [0, 47], [2, 34], M.North]; // through the pass, and round the western end of the ridge
 -const FORCE = { easy: 0.68, standard: 0.92, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
--const EVENING = 330, DRINKS = { easy: 26, standard: 18, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
-+const FORCE = { easy: 0.66, standard: 0.76, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
-+const EVENING = 330, DRINKS = { easy: 26, standard: 22, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
++const FORCE = { easy: 0.68, standard: 0.92, hard: 0.94 }, AGAIN = { easy: 0.66, standard: 0.76, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * (g.task.part === 3 ? AGAIN : FORCE)[g.difficulty])); // how strong they are at the lake, and when they come again
+ const EVENING = 330, DRINKS = { easy: 26, standard: 18, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
  const DRY = 100 / 165, SIP = 13, LOW = 30, AT = 4; // how fast a horse gets thirsty and drinks; below LOW it grows weak; so near the bank it can drink
-@@ -14,3 +14,3 @@ const RUSH = [[26, 1, 6], [62, 0, 7], [98, 2, 7], [134, -1, 8], [166, -1, 8], [2
- const VOICE = 26, HEARD = 13, NEAR = 7.5, BAD = 12; // seconds of breath between two calls; how far they carry; how near Hambirrao gives heart; so many of theirs on the road to Panhala lose the day
--const ADVANCE = [{ t: 6, n: 9 }, { t: 50, n: 12 }, { t: 96, n: 8, west: 6 }, { t: 144, n: 10, west: 6 }, { t: 194, n: 13, khan: 1, west: 5 }];
-+const ADVANCE = [{ t: 6, n: 9 }, { t: 50, n: 12 }, { t: 96, n: 8, west: 6 }, { t: 150, n: 10, west: 6 }, { t: 206, n: 13, khan: 1, west: 5 }];
- const TENTS = [[-4, 3], [1, 5], [5, 2], [6, -3], [2, -6], [-1, 0]];
-@@ -130,3 +130,3 @@ export const umrani = {
+ const RUSH = [[26, 1, 6], [62, 0, 7], [98, 2, 7], [134, -1, 8], [166, -1, 8], [200, 0, 6], [203, 2, 6], [240, -1, 10], [274, 1, 7], [277, -1, 7]]; // second, which water (-1: the one that is watched least), how many
+@@ -129,7 +129,7 @@ export const umrani = {
+         if (far(u, H) < 5.5) { u.runs = 0; u.fled = false; u.heart = 50; u.order = null; continue; }
+         if (far(u, NORTH) < 4) { leave(g, u); T.gone++; continue; } go(g, [u], NORTH); continue;
        }
 -      u.heart = Math.max(0, Math.min(100, u.heart + (close ? 3.2 : foe ? -1.7 : -0.45) * dt)); T.mean += u.heart;
 +      u.heart = Math.max(0, Math.min(100, u.heart + (close ? 3.2 : (foe ? -1.7 : -0.45) * (g.difficulty === 'standard' ? 2.2 : 1)) * dt)); T.mean += u.heart;
        if (u.heart <= 0 && u.def.hero) u.heart = 20; else if (u.heart <= 0) { u.runs = 1; u.fled = true; u.order = null; if (!T.told.run) once('run', 'Our men are running! Bring Hambirrao Mohite to them before they are over the hill.', true); }
-@@ -165,3 +165,3 @@ export const umrani = {
+     }
+     us = soldiers(g, 0); T.mean /= Math.max(1, us.length - 1); T.runs = all.filter((u) => u.runs && !u.dead).length;
+@@ -164,7 +164,7 @@ export const umrani = {
+     }
+     if (key === 'voice' && T.part === 3 && T.down && !(g.time < T.voice + VOICE)) {
        const H = mine(g, 0, 'hambirrao')[0]; if (!H) return; T.voice = g.time; ping(g, H); T.calls = (T.calls || 0) + 1;
 -      for (const u of mine(g, 0)) if (u.heart !== undefined && far(u, H) < HEARD) { u.heart = Math.min(100, u.heart + 34); if (u.runs) { u.runs = 0; u.fled = false; u.order = null; } }
 +      for (const u of mine(g, 0)) if (u.heart !== undefined && far(u, H) < (g.difficulty === 'hard' ? HEARD : HEARD + 5)) { u.heart = Math.min(100, u.heart + (g.difficulty === 'hard' ? 34 : 60)); if (u.runs) { u.runs = 0; u.fled = false; u.order = null; } }
      }
+   },
+ 
