@@ -189,7 +189,15 @@ def samudragupta(t):
     return dict(yaw=24, pitch=21)
 
 
-THINGS = ['pratap', 'shivaji', 'samudragupta']
+PLAY = 'porus chandragupta ashoka samudragupta pulakeshin naiki prithviraj hammir krishnadevaraya sanga durgavati pratap shivaji bajirao chandbibi akbar'.split()
+THINGS = PLAY + 'rajaraja rajendra rudrama skandagupta yashodharman lachit marthanda tipu'.split()
+
+
+def maker(name):
+    if name in globals(): return globals()[name]
+    import importlib
+    for m in ('things_a', 'things_b', 'things_c'):
+        if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py')) and hasattr(importlib.import_module(m), name): return getattr(importlib.import_module(m), name)
 
 
 # ------------------------------------------------------------------ light and camera
@@ -210,7 +218,7 @@ def material(bpy):
 def picture(name):
     import bpy
     from mathutils import Matrix, Vector
-    t = Thing(); view = globals()[name](t); P, F, C = np.vstack(t.v), np.vstack(t.f), np.vstack(t.c); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; tri = F[:, 2] == F[:, 3]
+    t = Thing(); view = maker(name)(t); P, F, C = np.vstack(t.v), np.vstack(t.f), np.vstack(t.c); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; tri = F[:, 2] == F[:, 3]
     loops = np.concatenate([F[~tri].ravel(), F[tri][:, :3].ravel()]); tot = np.concatenate([np.full((~tri).sum(), 4), np.full(tri.sum(), 3)]); me = bpy.data.meshes.new(name); me.vertices.add(len(P)); me.vertices.foreach_set('co', P.astype('f4').ravel()); me.loops.add(len(loops)); me.loops.foreach_set('vertex_index', loops.astype('i4')); me.polygons.add(len(tot)); me.polygons.foreach_set('loop_start', np.r_[0, np.cumsum(tot)[:-1]].astype('i4')); me.polygons.foreach_set('loop_total', tot.astype('i4')); me.update(calc_edges=True); me.polygons.foreach_set('use_smooth', np.ones(len(tot), bool))
     for n, A in (('col', C[:, :3]), ('q', C[:, 3:6])): a = me.color_attributes.new(n, 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[A, np.ones(len(A))].astype('f4').ravel())
     me.set_sharp_from_angle(angle=R(42)); me.materials.append(material(bpy)); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
