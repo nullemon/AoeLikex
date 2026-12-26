@@ -8,10 +8,8 @@ As of 26 December 2026. Details of each figure: `NOTES.md`.
 - **Emperor Rajendra Chola:** araiyan, fleetcommander, sangrama, srivijayasoldier, forestbowman, mahipala, indraratha
 - **Samrat Skandagupta:** skandaprince, skandagupta, enemychief (first form), hunaarcher, hunachief, hunalancer, hunaroyal
 
-## Rendering now
 - **Vellore:** narahari, abdullahkhan, grainbearer
 - **The Last Ride:** bahirji, sidhoji, jalnaload
-- **Mended:** oldrani
 
 ## Open, resting ("Coming soon")
 - Dress ready, not rendered: enemychief with a dark cloak, prakashadharma, yashodharman, alliedking, toramana, mihirakula, hunarider, hunaelephant

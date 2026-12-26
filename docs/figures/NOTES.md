@@ -88,12 +88,13 @@ Not liked by the artist: King Mahipala's crown is small at the size of the game;
 | key | who | sheet | needs |
 |---|---|---|---|
 | `narahari` | Narahari Rudra on foot: blue quilted coat, orange turban, sword and shield | `narahari.png` | foot default; `die` shows `hurt` |
-| `abdullahkhan` | Abdullah Khan on foot, stout, bare grey hair and full beard: plate coat over green cloth, sword and shield | `abdullahkhan.png` | foot default; `die` shows `hurt` |
-| `grainbearer` | Bearer with a sack of rice on his shoulder: bare breast, earth-coloured cloth, head cloth in the owner's colour | `grainbearer.png` | no attack; he only stands, walks, is struck and falls |
+| `abdullahkhan` | Abdullah Khan on foot, stout, tall white wound turban with a red point, full beard: plate coat over green cloth, sword and shield | `abdullahkhan.png` | foot default; `die` shows `hurt` |
+| `grainbearer` | Bearer with a sack of rice on his shoulder: bare breast, earth-coloured cloth, head cloth in the owner's colour | `grainbearer.png` | no attack; stands, walks, is struck; `die` shows `hurt` (no lying picture) |
 | `bahirji` | Bahirji Naik, mounted: brown coat, dark cloak, green turban, short beard | `bahirji.png` | PACE 3.9; `die` shows `hurt` |
 | `sidhoji` | Sidhoji Nimbalkar, mounted: mail over saffron, white turban | `sidhoji.png` | PACE 3.9; `die` shows `hurt`: he falls in the story, but a legend gets no picture of it |
 | `ranmastkhan` | Ranmast Khan, mounted: mail with gold, spired helmet, dark red cloth, full beard | `ranmastkhan.png` | PACE 3.9; `die` shows `hurt` |
 | `tiredrider` | Tired Maratha rider: worn pale coat, turban in the owner's colour | `tiredrider.png` | PACE 3.9; has `die` and `rot` |
-| `jalnaload` | The load from Jalna on a pack horse, a man leading it | `jalnaload.png` | no attack; state `left`: the horse stands alone with its load, unharmed; `die` shows this |
+| `jalnaload` | The load from Jalna on a pack horse, a man leading it | `jalnaload.png` | `attack` shows it standing; state `left`: the horse stands alone with its load, unharmed; `die` shows this |
 
 Known: the names and what they did (`docs/places/vellore.md`, `lastride.md`). Guessed (ours): every face, dress and colour. No ox is used.
+Not liked by the artist: the dark skins of Abdullah Khan and Bahirji Naik leave little of the face at the size of the game; Bahirji's cloak hides his coat from behind.
