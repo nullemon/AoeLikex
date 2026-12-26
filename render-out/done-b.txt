@@ -733,3 +733,4 @@ OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story delhi_story_3
 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story bhopal_story_2
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_story_1
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story sonpet_story_1
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 2,14,26,38,50,62,74,86
