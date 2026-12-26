@@ -898,8 +898,11 @@ mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:4
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:2
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:0
+rm -rf render-out/vidya3/grow_a4 && mkdir -p render-out/vidya3 && python3 tools/blender/grow.py render-out/vidya3 vidya_a4
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr1_truth_2
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_truth_2
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_truth_4
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_3
-rm -rf render-out/vidya3/grow_a4 && mkdir -p render-out/vidya3 && python3 tools/blender/grow.py render-out/vidya3 vidya_a4
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:5 > render-out/boats3/englishship-5.log 2>&1
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:6
