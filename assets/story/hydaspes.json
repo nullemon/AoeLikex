@@ -1,20 +1,52 @@
 {
-  "pages": [
+ "pages": [
+  {
+   "voice": "hydaspes_1",
+   "text": "In the spring of 326 before Christ, Alexander of Macedon stood at the river that the Greeks called Hydaspes. Today it is the Jhelum. On the other bank was King Porus, ruler of the land beyond, with his elephants. No Indian text names him; all we know comes from Greeks and Romans, who wrote much later. Night after night the fires burned on both sides.",
+   "parts": [
     {
-      "picture": "hydaspes_1",
-      "text": "In the spring of 326 before Christ, Alexander of Macedon stood at the river that the Greeks called Hydaspes. Today it is the Jhelum. On the other bank was King Porus, ruler of the land beyond, with his elephants. No Indian text names him; all we know comes from Greeks and Romans, who wrote much later. Night after night the fires burned on both sides."
-    },
-    {
-      "picture": "hydaspes_2",
-      "text": "Then came a night of thunder. Alexander left the camp fires burning and marched up the river to a place where a wooded island divides the stream. There his men crossed, and the storm drowned every sound. King Porus sent his son with chariots to stop them. But the rain had made the bank deep and soft. The wheels stuck, and the son was killed."
-    },
-    {
-      "picture": "hydaspes_3",
-      "text": "King Porus drew up his army with the elephants in front. They broke into the lines of the long spears, and many of Alexander's men died there. But his horsemen came round the sides, the elephants were driven into their own lines, and the ranks broke. When others fled, the King stayed on his elephant and fought on. Only when he was wounded did he turn away."
-    },
-    {
-      "picture": "hydaspes_4",
-      "text": "Alexander sent messengers after him, and at last King Porus listened to one who was his friend. He was thirsty, and he drank. How did he wish to be treated? Like a king, he said. Alexander gave him back his land, and more to it. Not long afterwards his soldiers refused to go any farther. In the end Alexander turned back, and King Porus stayed."
+     "picture": "hydaspes_story_1",
+     "text": "In the spring of 326 before Christ, Alexander of Macedon stood at the river that the Greeks called Hydaspes. Today it is the Jhelum. On the other bank was King Porus, ruler of the land beyond, with his elephants. No Indian text names him; all we know comes from Greeks and Romans, who wrote much later. Night after night the fires burned on both sides."
     }
-  ]
+   ]
+  },
+  {
+   "voice": "hydaspes_2",
+   "text": "Then came a night of thunder. Alexander left the camp fires burning and marched up the river to a place where a wooded island divides the stream. There his men crossed, and the storm drowned every sound. King Porus sent his son with chariots to stop them. But the rain had made the bank deep and soft. The wheels stuck, and the son was killed.",
+   "parts": [
+    {
+     "picture": "hydaspes_story_2",
+     "text": "Then came a night of thunder. Alexander left the camp fires burning and marched up the river to a place where a wooded island divides the stream. There his men crossed, and the storm drowned every sound."
+    },
+    {
+     "picture": "hydaspes_truth_1",
+     "text": "King Porus sent his son with chariots to stop them. But the rain had made the bank deep and soft. The wheels stuck, and the son was killed."
+    }
+   ]
+  },
+  {
+   "voice": "hydaspes_3",
+   "text": "King Porus drew up his army with the elephants in front. They broke into the lines of the long spears, and many of Alexander's men died there. But his horsemen came round the sides, the elephants were driven into their own lines, and the ranks broke. When others fled, the King stayed on his elephant and fought on. Only when he was wounded did he turn away.",
+   "parts": [
+    {
+     "picture": "hydaspes_long_1",
+     "text": "King Porus drew up his army with the elephants in front. They broke into the lines of the long spears, and many of Alexander's men died there. But his horsemen came round the sides, the elephants were driven into their own lines, and the ranks broke. When others fled, the King stayed on his elephant and fought on. Only when he was wounded did he turn away."
+    }
+   ]
+  },
+  {
+   "voice": "hydaspes_4",
+   "text": "Alexander sent messengers after him, and at last King Porus listened to one who was his friend. He was thirsty, and he drank. How did he wish to be treated? Like a king, he said. Alexander gave him back his land, and more to it. Not long afterwards his soldiers refused to go any farther. In the end Alexander turned back, and King Porus stayed.",
+   "parts": [
+    {
+     "picture": "hydaspes_truth_2",
+     "text": "Alexander sent messengers after him, and at last King Porus listened to one who was his friend. He was thirsty, and he drank. How did he wish to be treated? Like a king, he said."
+    },
+    {
+     "picture": "hydaspes_truth_3",
+     "text": "Alexander gave him back his land, and more to it. Not long afterwards his soldiers refused to go any farther. In the end Alexander turned back, and King Porus stayed."
+    }
+   ]
+  }
+ ]
 }
