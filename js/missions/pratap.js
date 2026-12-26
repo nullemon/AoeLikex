@@ -32,7 +32,7 @@ const FRESH = [
 ];
 
 export const haldighati = {
-  names: NAMES, flags: FLAGS, weather: 'hot',
+  names: NAMES, flags: FLAGS, weather: 'hot', folk: true,
   land: khamnor.with({ woods: 'hills', starts: [AT.Mouth, AT.Molela], soil: [1.12, 1.12, 0.52] }), // yellow as turmeric, haldi, from which the place has its name
   story: 'You are <b>Maharana Pratap</b> of Mewar. Four times messengers have come from Padshah Akbar, the Mughal emperor, and four times you have refused to stand before his throne. Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you. Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers wait among the rocks. Man Singh has more men. You have the first charge.',
   hint: 'Break their wings, then drive Man Singh from the field. Keep Maharana Pratap alive.',

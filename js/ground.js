@@ -158,7 +158,7 @@ function onShelf(F, x0, y0, x1, y1) {
   return out.sort((a, b) => a.sy - b.sy);
 }
 
-export const FLAT = new Set(['ghat', 'pond']); // sights that lie in the ground: painted with it, so that people walk over them
+export const FLAT = new Set(['ghat', 'pond', ...['', 'x', 'y'].flatMap((k) => [`kund${k}_sand`, `kund${k}_basalt`])]); // sights that lie in the ground: painted with it, so that people walk over them
 // Pictures of assets/ground/plants.png: one kind in each row, eight of each (tools/blender/river.py).
 const KANS = 0, STRAW = 1, MEADOW = 2, HERB = 3, REED = 4, DUNG = 5, CLOD = 6, PADS = 7, TWIG = 8, PLANTS = 9, EACH = 8, FOOT = 40 / 56;
 // Small plants and stones, always in the same places for the same map. Each kind keeps to the ground that suits it and grows in company:

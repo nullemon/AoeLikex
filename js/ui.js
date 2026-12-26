@@ -392,18 +392,24 @@ export class UI {
       else {
         const more = bld && e.owner === 0 ? g.aid(e) : 0;
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
-        html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + (foe ? '' : stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`));
-        if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums${d.brief ? ' tight' : ''}">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + (e.owner === 0 && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '') + `</div>`;
+        html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` ; // armour of a building that strikes nobody, and who is inside, stand beside its health: a line less, so that its description has room
+        const digits = `${Math.ceil(e.hp)} / ${e.maxHp}`, inside = e.owner === 0 && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '', beside = foe ? '' : inside || (bld && !d.atk && d.armor && !d.sacred ? num('Armour', armorOf(e.type, its)) : '');
+        if (beside) now.health = digits;
+        if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
+        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
         } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
+        else if ((d.sacred || d.door) && d.brief) ; // its description says it
         else if (d.sacred) html += stat('extra', 'Keep enemies away. It cannot be harmed.');
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your people' : 'Break it to get in');
-        else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left before reseeding`);
+        else if (foe) ; // his stores are his own business: room for the description
+        else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left`);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
         else if (d.pop && e.type !== 'town') html += stat('extra', `Room for ${g.houses(e)} people`);
       }
-      if (d.desc && e.type !== 'town' && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(d.desc)}">${esc(d.brief || d.desc)}</p>`;
+      const shut = d.door && e.owner > 0 ? 'Break it to get in.' : ''; // an enemy's gate opens for nobody of ours
+      if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || d.brief || d.desc)}</p>`;
       html += `</div></div>`;
     }
     this.setHtml(this.el.info, html, now);
@@ -415,11 +421,12 @@ export class UI {
   // The description under the numbers is never cut through a line. All of it if there is room, else a little smaller, else as many whole sentences as fit, and only a long first sentence ends with dots. The tooltip has it all.
   fitDesc(p) {
     if (!p || p.fit || !p.offsetParent) return; p.fit = true;
-    const box = p.parentNode; box.title = p.title; p.removeAttribute('title'); const nums = box.querySelector('.nums'), edge = box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
-    if (nums && nums.lastChild.offsetTop > nums.firstChild.offsetTop) { nums.classList.add('tight'); if (nums.scrollWidth > nums.clientWidth) nums.classList.remove('tight'); } // two rows of numbers become one
+    const box = p.parentNode; box.title = p.title; p.removeAttribute('title'); const nums = box.querySelector('.nums:not(.side)'), edge = box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
+    if (nums && nums.lastChild.offsetTop > nums.firstChild.offsetTop) { nums.classList.add('tight'); if (nums.scrollWidth > nums.clientWidth) nums.classList.add('least'); if (nums.scrollWidth > nums.clientWidth) for (const n of nums.children) n.firstChild.data = n.firstChild.data.replace('Attack', 'Att.').replace('Armour', 'Arm.'); for (let px = 11; px > 10 && nums.scrollWidth > nums.clientWidth; px -= 0.5) nums.style.fontSize = px + 'px'; }
+    const by = box.querySelector('.side.nums'), word = by && by.querySelector('.word'); if (word && by.scrollWidth > by.clientWidth) { word.remove(); if (by.scrollWidth > by.clientWidth) by.classList.add('least'); } // the bar above says what the figures are // two rows of numbers become one
     const room = edge - p.getBoundingClientRect().top, all = p.textContent, parts = all.match(/.+?[.!?](?=\s|$)\s*|.+$/g) || [all];
-    const fits = (px, line) => { const n = Math.floor((room + 1) / line); p.style.fontSize = px + 'px'; p.style.lineHeight = line + 'px'; p.style.webkitLineClamp = 'none'; if (p.offsetHeight <= n * line) return true; p.style.webkitLineClamp = Math.max(1, n); return false; };
-    for (let k = parts.length; k > 0; k--) { p.textContent = parts.slice(0, k).join('').trim(); if (fits(13, 15) || fits(12, 14) || k === 1 && fits(11.5, 14)) return; }
+    const fits = (px, line, close = 0) => { const n = Math.floor((room + 1) / line); p.style.fontSize = px + 'px'; p.style.letterSpacing = close ? -close + 'px' : ''; p.style.marginRight = close ? '-6px' : ''; p.style.lineHeight = line + 'px'; p.style.webkitLineClamp = 'none'; if (p.offsetHeight <= n * line) return true; p.style.webkitLineClamp = Math.max(1, n); return false; };
+    for (let k = parts.length; k > 0; k--) { p.textContent = parts.slice(0, k).join('').trim(); if (fits(13, 15) || fits(13, 15, 0.25) || fits(12.5, 15, 0.25) || fits(12, 14) || fits(12, 14, 0.25) || (k === 1 || k === parts.length) && fits(11.5, 14, 0.25)) return; }
     p.textContent = all; fits(12, 14); if (room < 13) p.style.display = 'none';
   }
 }
