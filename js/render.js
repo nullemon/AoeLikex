@@ -127,9 +127,9 @@ export class Renderer {
     this.zoomTo = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, to));
   }
   // Show the player some places, one after another, and come back. Any touch, key or movement of the view ends it at once. places: [{ x, y }] in tiles
-  tour(places) {
+  tour(places, stay) { // stay: the view does not go back to where it was
     const home = { x: this.cam.x, y: this.cam.y }, stops = places.map((p) => { const [x, y] = toScreen(p.x, p.y); return { x, y: y + ((this.padBottom || 0) - (this.padTop || 0)) / 2 / this.cam.zoom, at: p }; });
-    this.way = { stops: [...stops, home], n: 0, t: 0, from: home, x: this.cam.x, y: this.cam.y, ping: true };
+    this.way = { stops: stay ? stops : [...stops, home], n: 0, t: 0, from: home, x: this.cam.x, y: this.cam.y, ping: true };
     const stop = () => { this.way = null; for (const k of ['pointerdown', 'keydown', 'wheel']) removeEventListener(k, stop, true); }; for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, stop, true);
   }
   travel(dt) {
