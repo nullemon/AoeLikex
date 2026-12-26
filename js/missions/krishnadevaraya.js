@@ -34,7 +34,7 @@ export const diwani = {
     keep: (x, y) => Math.hypot(x + O - HOME.x, y + O - HOME.y) < 11 || CAMPS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 11) || ROADS.some((r) => Math.hypot(x + O - r.post.x, y + O - r.post.y) < 5) || Math.hypot(x + O - FOOT.x, y + O - FOOT.y) < 9,
     sights: [['well', 73, 101], ['haystack', 76, 104], ['cart', 98, 72], ['well', 101, 70]],
   }),
-  story: 'You are <b>Emperor Krishnadevaraya</b>, and you have ruled for only a few months. The Sultan of Bidar has called his lords together, and they are riding south as they do almost every year. But it is no longer one army. The Sultan rules in name, and each lord has his own land, his own camp and his own plans. Your old minister Timmarasu has looked at their tents. “Do not fight five men,” he says. “Fight one man, five times.”',
+  story: '<b>Emperor Krishnadevaraya</b> had ruled for only a few months. The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year. But it was no longer one army. The Sultan ruled in name, and each lord had his own land, his own camp and his own plans. The emperor’s old minister Timmarasu had looked at their tents. “Do not fight five men,” he said. “Fight one man, five times.”',
   hint: 'Beat the lords one after another while they still wait for each other, and do not let the Sultan be killed.',
 
   setup(g) {
@@ -83,7 +83,7 @@ export const diwani = {
     if (!T.back) T.c.forEach((c, k) => {
       if (!open(c)) return; const C = CAMPS[k], men = of(k), here = men.filter((u) => far(u, C.at) < 16), hit = near(g, 0, C.at, 15).length > 9, lord = men.find((u) => u.lord);
       if (c.state === 'camp' && hit) {
-        c.state = 'fight'; c.t = g.time; c.sent = 0; if (g.time < T.watch) { c.sent = 1; const others = live().filter((n) => n !== k && !T.c[n].hear); for (const n of others) { T.c[n].hear = g.time + 1; T.c[n].help = k; T.c[n].whole = 1; } if (others.length) say(g, 'They were all on their guard. Every camp is sending help!', true); } if (c.pack) { T.left = Math.max(12, T.left - 50); say(g, 'They wanted to go home, and you did not let them. The other lords hear of it.', true); c.pack = 0; }
+        c.state = 'fight'; c.t = g.time; c.sent = 0; if (g.time < T.watch) { c.sent = 1; const others = live().filter((n) => n !== k && !T.c[n].hear); for (const n of others) { T.c[n].hear = g.time + 1; T.c[n].help = k; T.c[n].whole = 1; } if (others.length) say(g, 'They were all on their guard. Every camp is sending help!', true); } if (c.pack) { T.left = Math.max(12, T.left - 50); say(g, 'They wanted to go home, and nobody let them. The other lords hear of it.', true); c.pack = 0; }
       }
       if (c.state === 'fight') {
         if (!c.sent && g.time > c.t + 5 && !c.hear) { // to every neighbour who is still there
@@ -98,7 +98,7 @@ export const diwani = {
         else if (c.state === 'camp') say(g, `${C.short} has thought about it. It is too late, and he stays.`);
       }
       if (k !== 2 && (men.length <= Math.max(3, c.first * 0.3) || (!lord && men.length < c.first * 0.55))) {
-        over(k, `${C.short} is going home with those who are left.`); T.watch = g.time + WATCH[lvl]; T.left = ARGUE[lvl]; cheer(g, 0.1); const n = lvl === 'hard' ? 9 : 10; ranks(g, 'spearman', 0, HOME.x - 3, HOME.y - 3, n, 6); ranks(g, 'archer', 0, HOME.x - 3, HOME.y - 1, n - 2, 6); say(g, 'Men from the villages have come to your camp. They want to join us.'); if (live().length > 1) say(g, 'The other lords are on their guard now. Rest, until they quarrel again.');
+        over(k, `${C.short} is going home with those who are left.`); T.watch = g.time + WATCH[lvl]; T.left = ARGUE[lvl]; cheer(g, 0.1); const n = lvl === 'hard' ? 9 : 10; ranks(g, 'spearman', 0, HOME.x - 3, HOME.y - 3, n, 6); ranks(g, 'archer', 0, HOME.x - 3, HOME.y - 1, n - 2, 6); say(g, 'Men from the villages have come to the camp. They want to join us.'); if (live().length > 1) say(g, 'The other lords are on their guard now. Rest, until they quarrel again.');
       }
     });
     // ---- one lord has had enough: the farthest from the fighting, once two are beaten
@@ -110,7 +110,7 @@ export const diwani = {
     if (S && !T.sultan && open(T.c[2]) && T.c[2].state === 'fight') { T.sultan = 1; S.fled = false; S.post = null; once('rides', 'The Sultan himself is riding out. Take care whom you strike!', S, true); }
     if (S && T.sultan === 1) {
       if (!S.order) { const foe = near(g, 0, S, 26).sort((a, b) => far(a, S) - far(b, S))[0]; if (foe && T.c[2].state === 'fight') g.cmdAttack([S], foe); else walk(g, S, CAMPS[2].at, 5); }
-      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; say(g, 'The Sultan is down! Take your men back from him, or he will die!', true); ping(g, S); }
+      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; say(g, 'The Sultan is down! Take the men back from him, or he will die!', true); ping(g, S); }
     }
     if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (g.time > T.hurt + CARE[lvl] || !near(g, 0, S, 4).length) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
     if (T.sultan === 1 && !S) { T.dead = 1; return; }
@@ -139,19 +139,19 @@ export const diwani = {
   tasks(g) {
     const T = g.task, S = mine(g, 1).find((u) => u.sultan), out = [{ text: `Lords beaten: ${T.beaten} of 5`, bar: T.beaten / 5 }];
     if (T.back) { const n = mine(g, 1).filter((u) => u.last && !u.fled).length; out.push({ text: `At Kovilkonda: ${n} men`, bad: true }); return out; }
-    if (T.sultan === 2) return [{ text: 'Take your men back from him!', bad: true }, { text: `Sultan Mahmud: ${Math.round((S?.hp || 0) / (S?.maxHp || 1) * 100)}%`, bad: true }];
+    if (T.sultan === 2) return [{ text: 'Take the men back from him!', bad: true }, { text: `Sultan Mahmud: ${Math.round((S?.hp || 0) / (S?.maxHp || 1) * 100)}%`, bad: true }];
     out.push(T.joined ? { text: 'The lords are joining', bad: true } : g.time < T.watch ? { text: `On their guard, wait ${clock(T.watch - g.time)}`, bad: true } : { text: `The lords agree in ${clock(T.left)}`, bad: T.left < 60 }); if (T.riders) out.push({ text: `Riders with letters: ${T.riders}`, bad: true });
     T.c.forEach((c, k) => { if (!open(c)) return; const n = mine(g, 1).filter((u) => u.camp === k && !u.fled && !u.rider).length; out.push({ text: `${CAMPS[k].of}: ${n} men${c.pack ? ', packing' : c.hear ? ', thinking' : c.state === 'fight' ? ', fighting' : ''}`, bad: !!c.hear }); });
     if (T.sultan === 1 && S) out.push({ text: `Sultan Mahmud: ${Math.round((S.hp / S.maxHp) * 100)}%`, bad: S.hp < S.maxHp * 0.7 }); return out;
   },
   risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; return [...(K ? [alive('Emperor Krishnadevaraya', K)] : []), { text: 'Sultan Mahmud must live', bad: g.task.sultan === 1 || g.task.sultan === 2 }]; },
 
-  truth: '<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back. The new king followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Emperor Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.',
+  truth: '<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back. The new emperor followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Emperor Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.',
   ending(g) {
-    if (g.over === 'victory') return ['The lords go home', 'The lords are going home, each by his own road. The Sultan is alive, and he will need a friend.'];
-    if (g.task.end === 'joined') return ['Five have become one', 'The five armies have found each other, and the border villages are open to them. Strike sooner, while they still argue.'];
-    if (g.task.end === 'sultan') return ['The Sultan is dead', 'Now all his lords have the same reason to fight you. When he falls from his horse, take your men back at once.'];
+    if (g.over === 'victory') return ['The lords go home', 'The lords went home, each by his own road. The Sultan was alive, and he would need a friend.'];
+    if (g.task.end === 'joined') return ['Five have become one', 'The five armies had found each other, and the border villages were open to them. Strike sooner, while they still argue.'];
+    if (g.task.end === 'sultan') return ['The Sultan is dead', 'Now all his lords have the same reason to fight. When he falls from his horse, take the men back at once.'];
     if (g.task.end === 'spent') return ['Too few are left', 'Five times one man is still five men. Let your soldiers rest between the camps, and keep the letters off the roads.'];
-    return ['The Emperor has fallen', 'You had ruled for only a few months. Stay behind your spearmen, and let the horsemen ride ahead.'];
+    return ['The Emperor has fallen', 'The emperor had ruled for only a few months. Keep him behind the spearmen, and let the horsemen ride ahead.'];
   },
 };
