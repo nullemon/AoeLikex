@@ -1,0 +1,11 @@
+/home/user/AoeLikex/tools/blender/boats.py:171: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+01:41.593  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.png'
+03:08.386  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.exr'
+04:00.352  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.png'
+05:43.490  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.png'
+07:07.967  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.exr'
+08:00.252  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.png'
+10:05.669  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.png'
+11:34.817  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.exr'
+12:28.769  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px1635.png'
