@@ -2,7 +2,7 @@
 
     python3 tools/blender/wallends.py <outdir> wall_end | wall_end_a2 | wall_end_a3 | wall_end_a4      12 pictures: for a neighbour in the west, east, north, south
                                                                                               (as the bits 1, 2, 4, 8 of walls.py) three each: whole, battered, broken
-    python3 tools/blender/wallends.py <outdir> wall_a7 | wall_a7_hurt | wall_a7_fall          the barrier: its 16 joinings, the same battered and broken, its collapse
+    python3 tools/blender/wallends.py <outdir> wall_a7 | wall_a7_hurt | wall_a7_fall          the barrier: its 16 joinings, three of each, the same battered and broken, its collapse
 wall_end_a3 also writes wall_end_a5, the same in basalt (tools/basalt.py). The end is made from the very model of the wall: what stands above a line that goes down in
 steps is taken away, the core shows as rubble, and loose stones lie at the foot. MASKS=.. draws only some pictures, for a look."""
 from kit import *
@@ -98,9 +98,9 @@ def lines(mask):
     return [(a, (0, 0)) for a in on] if len(on) == 4 else [(a, (-a[0], -a[1])) if (-a[0], -a[1]) in on else (a, (0, 0)) for a in on if a not in ((.5, 0), (0, .5)) or (-a[0], -a[1]) not in on]
 
 
-def felled(mask, s=0., L=None):
-    """s: 0 whole, 1 battered, 2 broken, 2.6 a heap of old wood."""
-    own = random.Random(90 + mask); L = L or lines(mask); up, wide = 1 - .29 * s, 1 + .20 * s; fall = lambda q: own.random() < q * s
+def felled(mask, s=0., L=None, look=0):
+    """s: 0 whole, 1 battered, 2 broken, 2.6 a heap of old wood. look: 0 most stakes, 1 trunks across and brushwood, 2 a leaning tree and boulders, so that a row is not one picture again and again."""
+    own = random.Random(90 + mask + 100 * look); steep = mask in (6, 9); L = L or lines(mask); up, wide = 1 - .29 * s, 1 + .20 * s; fall = lambda q: own.random() < q * s
     n = 34; V, C, F = [], [], []; e1, e2, gr = lin('#5f4630'), lin('#7c5f42'), (lin('#6f7f36'), lin('#5c6d2c'), lin('#77743a'))
     far = lambda x, y: min(math.hypot(x - a[0] - (b[0] - a[0]) * t, y - a[1] - (b[1] - a[1]) * t) for a, b in L for t in (max(0, min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2))),))
     for i in range(n + 1):
@@ -121,8 +121,14 @@ def felled(mask, s=0., L=None):
         a, b = Vector((*a, 0)), Vector((*b, 0)); e = (b - a).normalized(); l = (b - a).length; o = Vector((-e.y, e.x, 0)); at = lambda t, v, z: a + e * (l * t) + o * v + Vector((0, 0, z)); f = l / 1.0
         for k, (v, z, r) in enumerate(((-.17, .24, .085), (.16, .24, .080), (-.02, .38, .075), (.09, .56, .055))):      # trunks one on the other, along the line
             low = fall(.34) or (s > 1 and k > 1); y0, y1 = own.uniform(-.05, .05), own.uniform(-.05, .05); zz = .15 + r * .5 if low else z; v2 = v + own.choice((-1, 1)) * .20 * low; w = own.uniform(-.16, .16) * low; m = (own.uniform(.25, .7) if s > 1.5 and own.random() < .7 else 1); trunk(at(-.04, v2 + y0 - w, zz), at((1.04) * m, v2 + y1 + w, zz + own.uniform(-.03, .05)), r, k + mask)
-        for k in range(max(3, round(8 * f))):      # pointed stakes, crossed, that lean out to both sides
-            t = (k + .5) / max(3, round(8 * f)); g = -1 if k % 2 else 1; h = own.uniform(.74, 1.02) * up; lie = fall(.36); j = own.uniform(-.05, .05); q0, q1 = at(t, -g * .20, .08), at(t + j / max(l, .3), g * (.24 + .05 * k % .07) * wide, .10 + h)
+        for k in range((0, 2, 1)[look] + (steep and s == 0)):      # trunks thrown across, the leaning tree with its crown
+            t, g = own.uniform(.2, .8), own.choice((-1, 1)); z = own.uniform(.34, .60) * up; q0, q1 = at(t, -g * own.uniform(.40, .50), z - .16), at(t + own.uniform(-.35, .35), g * own.uniform(.42, .56), z + (.12 if look < 2 else .34) * up); trunk(q0, q1, own.uniform(.058, .085), k + 2)
+            for i in range(9 if look == 2 else 5): thorn(q0.lerp(q1, own.uniform(.55, 1)), o * g * .8 + Vector((own.uniform(-.8, .8), own.uniform(-.8, .8), own.uniform(-.1, .7))), own.uniform(.24, .42), 3 * i)
+        if look == 2:
+            for k in range(5): g = own.choice((-1, 1)); q = at(own.random(), g * own.uniform(.24, .42), .05); c = own.uniform(.07, .13); box(c * 1.3, c, c * .9, q, mat(own.choice(('#8d8172', '#7b7062', '#9b8e7c')), .95, noise=.3, scale=10, bump=.6), None, [own.uniform(-25, 25) for _ in 'xyz'], c * .18)
+        many = max(2, round((8, 5, 4)[look] * f * (.75 if steep else 1)))
+        for k in range(many):      # pointed stakes, crossed, that lean out to both sides
+            t = (k + .5) / many + own.uniform(-.06, .06); g = -1 if k % 2 else 1; h = own.uniform(.42, 1.0) * up; lie = fall(.36); j = own.uniform(-.05, .05); q0, q1 = at(t, -g * .20, .08), at(t + j / max(l, .3), g * (.24 + .05 * k % .07) * wide, .10 + h)
             if lie: a_ = own.uniform(0, PI2); q0 = at(t, g * own.uniform(.05, .34), .13); q1 = q0 + Vector((math.cos(a_) * .42, math.sin(a_) * .42, own.uniform(-.06, .10))); q1.z = max(q1.z, .06)
             r = own.uniform(.030, .042); rod(q0, q1, r, bark[(k + 1) % 4], r2=r * .9, seg=8); e_ = (q1 - q0).normalized()
             if not (s > 0 and k % 3 == 1): rod(q1, q1 + e_ * .10, r * .9, cut[k % 2], r2=.003, seg=8)
@@ -159,7 +165,7 @@ if __name__ == '__main__':
         if WHAT.endswith('a3'):
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); from basalt import dark
             q = np.array(a); c, i = np.unique(q.reshape(-1, 4), axis=0, return_inverse=True); c = np.array([v if v[3] < 200 or (v[1] >= .96 * v[0] and v[2] < .74 * v[1]) else (*dark(*map(int, v[:3])), v[3]) for v in c], np.uint8); write('wall_end_a5', Image.fromarray(c[i.reshape(-1)].reshape(q.shape)), pos, 'buildings', {'per': 3})      # the grass stays green
-    elif WHAT == 'wall_a7': write(WHAT, *draw([lambda m=m: felled(m) for m in range(16)], 80, 116, 64), 'buildings', {})
+    elif WHAT == 'wall_a7': write(WHAT, *draw([lambda m=m, v=v: felled(m, look=v) for v in range(3) for m in range(16)], 80, 116, 64), 'buildings', {})
     elif WHAT == 'wall_a7_hurt': write(WHAT, *draw([lambda m=m, s=s: felled(m, s) for m in range(16) for s in (1, 2)], 80, 116, 64), 'hurts', {'per': 2})
     elif WHAT == 'wall_a7_fall': write(WHAT, *draw([lambda s=s: felled(9, s, [((-.40, .40), (.40, -.40))]) for s in (1.4, 1.7, 2., 2.3, 2.5, 2.7)], 80, 150, 64), 'falls', {})
     else: sys.exit(__doc__)
