@@ -735,3 +735,4 @@ AGAIN=4 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threeki
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=0,14 python3 tools/blender/boats.py render-out/boatdraft $w:6 > render-out/boatdraft/$w-6.log 2>&1 || exit 1; done
 AGAIN=4 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_story_1
 OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft alaboi_truth_3
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft itakhuli_story_3
