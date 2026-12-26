@@ -397,9 +397,10 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:4
 mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:4
+mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:6
+AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:4
-mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:2
 mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:4
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=640-719/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
@@ -414,3 +415,10 @@ mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibr
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:6
+mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:0
+mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:2
+mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:4
+mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:6
+mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:0
+mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:2
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 4,16,28,40,52,64,76,88
