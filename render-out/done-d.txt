@@ -339,3 +339,4 @@ mkdir -p render-out/rocketman/draft && python3 tools/blender/soldiers.py render-
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:4
 W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings dhal
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_story_2
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_truth_4
