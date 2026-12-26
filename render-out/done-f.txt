@@ -704,3 +704,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/big
 mkdir -p render-out/bigwall && python3 tools/blender/siegeworks.py render-out/bigwall ladder_n
 mkdir -p render-out/bigwall && python3 tools/blender/wallends.py render-out/bigwall wall_end_a2
 mkdir -p render-out/bigwall && python3 tools/blender/hurt.py render-out/bigwall gate_y_a5_fall
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_y_a2
