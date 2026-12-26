@@ -5,6 +5,7 @@ import land from '../lands/vengi.js';
 import { O, put, raise, clear, mend, mine, say, soldiers, hero, hunt, leave, station, guard, clock, lives } from './kit.js';
 import { tough } from './shivaji_land.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm, cheer } from './pratap_land.js';
+import { lead } from './chola_lead.js';
 
 const M = land.marks, P = (n) => spot(...M[n]);
 export const VILLAGES = [{ name: 'Gannavaram', men: 0 }, { name: 'Agiripalli', men: 8 }, { name: 'Gudivada', men: 0 }, { name: 'Helapuri', men: 13 }].map((v) => ({ ...v, at: P(v.name) }));
@@ -40,7 +41,8 @@ export const saktivarman = {
   },
 
   judge(g) {
-    const T = g.task, lvl = g.difficulty, S = hero(g, 'saktivarman', 'Prince Saktivarman'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); tough(g, 1.33);
+    const T = g.task, lvl = g.difficulty, S = hero(g, 'saktivarman', 'Prince Saktivarman'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); tough(g, 1.39);
+    lead(g, S); // he does not fight alone: see chola_lead.js
     if (S) { const by = soldiers(g, 0).filter((u) => u !== S && far(u, S) < 3.5).length; T.cover = by >= COVER; if (T.cover && T.shp !== undefined && S.hp < T.shp) S.hp += (T.shp - S.hp) * 0.5; T.shp = S.hp; } // with enough of his men close round him, half of what is aimed at him is caught by their shields
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = soldiers(g, 1), host = foes.filter((u) => u.host);
     if (!S) return done('guest', 'defeat'); if (us.length < 7) return done('few', 'defeat'); if (T.angry >= VILLAGES.length - WANT + 1) return done('grain', 'defeat');

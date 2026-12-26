@@ -6,6 +6,7 @@
 import country from '../lands/ganges.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, hunt, leave, alive, station, guard, health } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm, cheer } from './pratap_land.js';
+import { lead } from './chola_lead.js';
 
 const M = country.marks, P = (n, dx = 0, dy = 0) => spot(M[n][0] + dx, M[n][1] + dy), way = (name) => country.road(name).map(([x, y]) => spot(x, y));
 export const CAMP = P('Camp'), FORK = P('Fork'), FORDS = { coast: P('CoastFord'), forest: P('ForestFord') }, BANKS = [P('Bank', 0, 1.5), P('WestBank', 0, 1.5)], MAHIPALA = P('Mahipala'), HOME = P('Camp', 1, -6);
@@ -42,6 +43,7 @@ export const ganges = {
 
   judge(g) {
     const T = g.task, lvl = g.difficulty, A = hero(g, 'araiyan', 'General Araiyan Rajarajan'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g);
+    lead(g, A); // he does not fight alone: see chola_lead.js
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1), carts = mine(g, 0).filter((u) => u.cart !== undefined).sort((a, b) => a.cart - b.cart), jar = carts.find((c) => c.cart === 0), least = Math.ceil(T.first / 2);
     if (!A) return done('general', 'defeat'); if (!jar) return done('jar', 'defeat'); if (us.length < least) return done('half', 'defeat');
     if (g.time > 4) once('post', 'The last Chola post is behind us. From here nobody knows us.', HOME);

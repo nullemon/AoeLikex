@@ -6,6 +6,7 @@
 import land from '../lands/maski.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, leave, alive, station, guard, fort, clock } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
+import { lead } from './chola_lead.js';
 
 const M = land.marks, at = (name, dx = 0, dy = 0) => spot(M[name][0] + dx, M[name][1] + dy);
 export const CAMP = at('Camp'), SPARE = at('Spare'), WESTROAD = at('WestRoad'), HOME = at('Home'), FORDS = [at('FordW'), at('FordE')], NORTH = [at('JayW'), at('JayE')], POSTS = [at('FordW', 4, 3), at('FordE', 1, 5)]; // POSTS: where a few men stand behind each ford
@@ -46,6 +47,7 @@ export const maski = {
 
   judge(g) {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'rajendra', 'Emperor Rajendra Chola'), done = (end, how) => { T.end = end; g.over = how; }, t = g.time; mend(g);
+    lead(g, K); // he does not fight alone: see chola_lead.js
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1), N = mine(g, 0, 'rajarajanarendra')[0];
     if (!K) return done('king', 'defeat'); if (!T.throne && (!N || N.fled)) return done('nephew', 'defeat');
     for (const u of us) if (u.hp < u.maxHp && !u.def.hero && t - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006); // rest heals

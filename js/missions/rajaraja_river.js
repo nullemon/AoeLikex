@@ -6,6 +6,7 @@ import river from '../lands/satyashraya.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, hunt, leave, alive, station, guard, retreat } from './kit.js';
 import { UNITS } from '../data.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
+import { lead } from './chola_lead.js';
 
 const M = river.marks, mark = (n) => spot(...M[n]), at = (s, d) => spot(55 + (s + d) / 2, 55 + (s - d) / 2); // s: steps down the screen from the middle of the land, d: to the right
 export const FORD = mark('Ford'), CAMP = mark('Camp'), VAN = mark('Van'), SECOND = at(-33, 3), LINE = mark('Line'), SOUTH = mark('South'), NORTH = at(-84, 0), BANK = at(31, -3), VILLAGES = ['Village1', 'Village2', 'Village3'].map(mark);
@@ -50,6 +51,7 @@ export const satyashraya = {
 
   judge(g) {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'rajaraja', 'Emperor Rajaraja Chola'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); sturdy(g);
+    lead(g, K); // he does not fight alone: see chola_lead.js
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1).filter((u) => !u.fled);
     if (!K && !(T.over && T.over.names.includes('rajaraja'))) return done('king', 'defeat');
     if (g.time > 3) once('river', 'The river is behind us now. Remember the ford.', FORD); if (g.time > 16) once('long', 'These are picked men in heavy armour on both sides. A line holds long here, and arrows alone will not break it.'); if (g.time > 9) once('where', 'King Satyashraya’s spearmen stand across the road to the north, in three lines.', VAN);

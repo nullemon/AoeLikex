@@ -7,6 +7,7 @@ import land from '../lands/palembang.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, hunt, station, guard, clock, over, alive } from './kit.js';
 import { tough } from './shivaji_land.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm, go } from './pratap_land.js';
+import { lead } from './chola_lead.js';
 
 const M = land.marks, P = (n) => spot(...M[n]);
 export const LANDING = spot(93, 43), START = spot(93, 39), HARBOUR = P('Harbour'), PALACE = P('Palace'), GATE = spot(33, 85), HOLY = P('Seguntang'), QUAY = spot(68, 54), HOLYR = 6.5;
@@ -51,6 +52,7 @@ export const srivijaya = {
     const T = g.task, lvl = g.difficulty, done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = soldiers(g, 1), K = mine(g, 1, 'sangrama')[0];
     const C = hero(g, 'fleetcommander', 'The Commander of the Fleet'); if (!C) return done('chief', 'defeat'); if (us.length < 8) return done('few', 'defeat');
+    lead(g, C); // he does not fight alone: see chola_lead.js
     if (g.time > 3) once('bank', 'The ships lie on the bank with nobody in them. Leave a guard here: without them nobody goes home.', LANDING); if (g.time > 8 && once('fires', 'Watch fires on the bank road, and the harbour beyond. The way round through the fields is dark.', POSTS[0])) { ping(g, POSTS[1]); ping(g, spot(58, 35)); };
     if (!T.alarm && us.some((u) => far(u, PALACE) < 34 || far(u, HARBOUR) < 22)) once('asleep', 'The harbour is asleep. To the palace, and leave the monasteries alone!', PALACE);
 

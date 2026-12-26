@@ -6,6 +6,7 @@
 import coast from '../lands/kandalur.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, hunt, leave, alive, over, station, guard, clock } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
+import { lead } from './chola_lead.js';
 
 const at = (s, d) => spot(55 + (s + d) / 2, 55 + (s - d) / 2); // s: steps down the screen from the middle of the land, d: to the right
 const shore = (d) => { for (let s = 0; s < 90; s++) if (coast.water(55 + (s + d) / 2, 55 + (s - d) / 2)) return s; return 90; }; // the first water below
@@ -53,6 +54,7 @@ export const kandalur = {
 
   judge(g) {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'rajaraja', 'Emperor Rajaraja Chola'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g);
+    lead(g, K); // he does not fight alone: see chola_lead.js
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1);
     if (!K) return done('king', 'defeat'); if (us.length < 6) return done('few', 'defeat');
     if (g.time > 3) once('hill', 'The last hill. Down there is the sea.', HILL); if (g.time > 20) once('look', 'Warships on the left, fishing boats on the right. Look closely!', VILLAGE); if (g.time > 7 && once('fires', 'Watch fires on the hill. Go through the dark between them.', POSTS[1])) { ping(g, POSTS[0]); ping(g, POSTS[2]); } if (!T.first && us.some((u) => u.y + u.x > POSTS[1].x + POSTS[1].y + 12)) once('dark', 'The crews sleep while it is dark. Bring your men before every beach, and strike at all three together.', BEACHES[1].at);
