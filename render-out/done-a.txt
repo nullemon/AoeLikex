@@ -587,3 +587,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_truth_1
 AGAIN=2 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_3
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_story_3
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_story_4
