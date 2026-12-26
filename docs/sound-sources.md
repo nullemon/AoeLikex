@@ -124,6 +124,7 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 | `error` | two dull knocks, going down | 1, 2, 3 | 386226, 408763 |
 | `trained` | short signal on war drums | 1, 2, 3 | 340579, 373915, 373916, 373929, 373930 |
 | `alarm` | our people are attacked: one long call of a conch that begins low, leaps up an octave and swells (the owner's choice; it must not be changed). Made by `tools/sound/conch.py`; the delivered takes 1, 2, 3 (war drums and horn) are not used | 1 (own) | "Conch shell.ogg", David Bolton, CC BY 2.5, see below |
+| `tutari` | the trumpets of Sixty Men at Panhala: four calls of a long curved brass horn, dry and far away in the night. Made by `tools/sound/tutari.py` | 1, 2, 3, 4 (own) | none: calculated from sums of overtones |
 | `coins` | a few coins fall | 1, 2, 3 | 400113, 400115, 400116 |
 | `gate_open` | heavy wooden gate swings open | 1, 2, 3 | 386226, 390124, 398746, 401198, 402464 |
 | `gate_close` | gate swings shut and strikes the frame | 1, 2, 3 | 340579, 390124, 398746, 400997, 401041, 402464, 402465 |

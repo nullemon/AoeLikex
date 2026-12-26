@@ -62,7 +62,7 @@ export const kasahrada = {
 
     // the army of Ghor on the road
     const h = HOST[T.came], from = T.shut ? REAR : NORTH;
-    if (h && g.time > h.t) { for (const [type, n] of Object.entries(h.men)) for (const u of put(g, type, 1, from.x, from.y, type === 'muizz' ? 1 : many(g, T.shut ? n * 1.4 : g.difficulty === 'hard' && T.came ? n * 0.9 : n), 4)) { if (!T.came) u.van = 1; if (T.shut) { u.back = 1; g.cmdMove([u], NARROW.x, NARROW.y, true); } } T.came++; say(g, h.say, true); ping(g, REAR); }
+    if (h && g.time > h.t) { for (const [type, n] of Object.entries(h.men)) for (const u of put(g, type, 1, from.x, from.y, type === 'muizz' ? 1 : many(g, T.shut ? n * 1.4 : T.came ? n * ({ standard: 0.8, hard: 0.76 }[g.difficulty] || 1) : n), 4)) { if (!T.came) u.van = 1; if (T.shut) { u.back = 1; g.cmdMove([u], NARROW.x, NARROW.y, true); } } T.came++; say(g, h.say, true); ping(g, REAR); }
     if (!T.shut && T.came === HOST.length && g.time > IN + BAND * (T.bands + 1) && T.bands < BANDS) { T.bands++; put(g, 'ghuridlancer', 1, NORTH.x, NORTH.y, many(g, 6), 4); put(g, 'ghuridarcher', 1, NORTH.x, NORTH.y, many(g, 4), 4); T.dry = Math.max(0.1, T.dry - 0.2); say(g, 'More riders with full water-skins come down the road from the north. The narrow way is still open!', true); ping(g, REAR); }
     if (T.said === 1 && g.time > IN) { T.said = 2; if (!T.shut) { say(g, 'Their whole army is through the narrow way. Now the lord of Abu can close it behind them!'); ping(g, NARROW); } }
 
