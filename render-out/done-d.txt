@@ -462,3 +462,4 @@ mkdir -p render-out/ponda1 && for w in bank_n1 bank_n1_a bank_n1_b bank_n1_c; do
 mkdir -p render-out/ponda1 && for w in ditch_n_full ditch_n_full_a ditch_n_full_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:5
 mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:3
+mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:1
