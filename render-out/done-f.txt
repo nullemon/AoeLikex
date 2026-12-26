@@ -504,3 +504,4 @@ mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sang
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:6
 mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:3
+OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft khatoli_truth_2 khatoli_truth_3 dholpur_story_1 dholpur_story_2
