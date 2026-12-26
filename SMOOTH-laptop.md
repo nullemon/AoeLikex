@@ -77,3 +77,23 @@ Frame times of every run:
 |  | smooth 3 | 37.7 | 24.9 ms | 50 | 70.9 | 141.6 | 15 of 339 | 91% |
 |  | old 4 | 30.8 | 25.1 ms | 62.6 | 91.7 | 95.9 | 49 of 277 | 91% |
 |  | smooth 4 | 38.6 | 21 ms | 49.9 | 79.3 | 108.4 | 14 of 348 | 90% |
+
+## 2. Are the pictures the same?
+
+**Yes, as far as the eye can tell.** The game stood still at the same moment (17:30 in the same town) in both copies, and the pictures were compared point by point. As a check, `old` was also compared with a second run of `old`: at rest these two were equal in every point, so what is left is the patch.
+
+| `old` against `smooth` | Points that differ at all | By more than 8 of 255 | Largest difference |
+|---|---|---|---|
+| Near (zoom 1.15) | 0.009% | none | 6 |
+| Middle (0.8) | 0.002% | none | 6 |
+| Right out (0.4) | 0.006% | 9 single points | 44 |
+| While the view glides, zoom 1.15 | 0.301% | only in the small map | see below |
+| At rest after that glide | 0.274% | none | 2 |
+| While it glides back, zoom 0.8 | 0.085% | only in the small map | see below |
+| At rest after that | 0.041% | none | 1 |
+
+- The glides are my addition: `smooth` keeps the ground as one sheet and moves it along, so seams could only show after moving. **There are none.**
+- In the small map the frame of the view and the colours are drawn a moment earlier or later. Two runs of `old` differ there too (by up to 152 while moving), so this is not a fault.
+- Not measured: how long new ground stays coarse in `smooth` when the view moves fast into land that was never painted. In these pictures all pieces had time to be finished.
+
+![old on the left, smooth on the right, at three zooms](smooth-shots/old-left-smooth-right.jpg)
