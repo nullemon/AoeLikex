@@ -802,6 +802,7 @@ OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_trut
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story bareearth_truth_1
 AGAIN=2 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_truth_2
 AGAIN=2 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_truth_3
+mkdir -p render-out/laden && for d in 4 5; do SAMPLES=12 python3 tools/blender/boats.py render-out/laden bachari_laden:$d > render-out/laden/laden-$d.log 2>&1 || exit 1; done
 CAST=/tmp/introriv40_02 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 16-23
 CAST=/tmp/introriv40_10 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 80-87
 CAST=/tmp/introriv40_16 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 128-135
