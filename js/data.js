@@ -855,6 +855,37 @@ export const UNITS = {
     brief: 'Go out by night and nail it up. It fires by day.',
     desc: 'It breaks walls by day. By night its crew sleeps: ride out and nail it up, so that it cannot fire.',
   },
+  // ---- alaboi (js/missions/lachit_alaboi.js). lachit and ramsingh stand here only until their own entries come with itakhuli and earthwall
+  lachit: {
+    name: 'Lachit Borphukan', art: 'guardsman', hp: 700, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.6, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    brief: 'The Ahom king’s governor of the west.',
+    desc: 'The Ahom king’s governor of the west and general of his army. If he falls, all is lost.',
+  },
+  ramsingh: {
+    name: 'Raja Ram Singh of Amber', art: 'rajput', hp: 800, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'The emperor’s general, a Rajput of Amber.',
+    desc: 'The emperor’s general, a Rajput of Amber. He writes with respect of the men he fights.',
+  },
+  madanavati: { // Assamese chronicles only; shot, they say. Here: hit, and carried from the field
+    name: 'Madanavati', art: 'savar', hp: 460, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 7, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'A rider in full armour, first in the charge.',
+    desc: 'A rider in full armour at the head of the first line. The Assamese chronicles give the name; Persian writers do not.',
+  },
+  mirnawab: {
+    name: 'Mir Nawab', art: 'mughalhorse', hp: 520, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.3, los: 7, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'He commands the first Mughal line.',
+    desc: 'He commands the first Mughal line. Beaten, he gives up his sword and is led away.',
+  },
+  amberhorse: {
+    name: 'Rajput Horseman of Amber', art: 'rajput', hp: 135, atk: 13, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.5, los: 6, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
+    brief: 'Heavy rider of Amber. Do not meet him in the open.',
+    desc: 'Heavy rider of Raja Ram Singh’s own clan, with a straight sword. On a plain nobody on foot stops him for long.',
+  },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
   longbowman: {
@@ -1311,6 +1342,12 @@ export const BUILDINGS = {
     brief: 'A camp for the day, quickly packed and moved.',
     desc: 'Tents, a fire and grain for the day. It can be packed quickly and put up again somewhere else.',
   },
+  // ---- alaboi (js/missions/lachit_alaboi.js). art: the picture of another building until its own is there (js/sprites.js)
+  ditch_x: {
+    name: 'Trench with Bamboo Points', art: 'trench_x', size: 2, hp: 260, cost: {}, time: 10, los: 2, armor: 9, passive: true, walkable: true,
+    brief: 'It stops a few horses. Then it is trodden flat.',
+    desc: 'A ditch with pointed bamboo in it. Your men step over it. A horse that rides in is stuck for a while. After a few horses it is trodden flat.',
+  },
   // a covered way of planks and earth, under which miners go forward to a wall: one piece of it. The two lie along the two sides of the map
   trench_x: {
     name: 'Covered Trench', size: 2, hp: 260, cost: {}, time: 10, los: 2, armor: 2, passive: true,
@@ -1331,6 +1368,7 @@ export const BUILDINGS = {
   },
 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
+BUILDINGS.ditch_y = { ...BUILDINGS.ditch_x, art: 'trench_y' };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
 for (const table of [UNITS, BUILDINGS]) for (const d of Object.values(table)) if (d.brief) Object.defineProperty(d, 'brief', { enumerable: false }); // brief: the desc in two short lines, for the panel. A mission that copies a unit and gives it its own desc does not take the brief along.
 export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;
