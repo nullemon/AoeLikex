@@ -125,7 +125,7 @@ export const kalinga = {
 
   truth: `<b>What happened about 261 BCE:</b> Samrat Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed. What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army. The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war.`,
   ending(g) {
-    if (g.over === 'victory') return ['Kalinga has fallen', `The hall burns. ${g.stats[0].lost + g.stats[1].lost} men lie dead. Samrat Ashoka had his sorrow carved into rock, where it can still be read.`];
-    return g.task.end === 'camp' ? ['The camp is lost', 'Kalinga’s soldiers stand among the tents, and the army of the Mauryas goes home.'] : ['Samrat Ashoka is wounded and carried away', 'The men no longer see the Samrat’s white umbrella, and they stop fighting.'];
+    if (g.over === 'victory') return ['Kalinga has fallen', `The hall burned. ${g.stats[0].lost + g.stats[1].lost} men lay dead. Samrat Ashoka had his sorrow carved into rock, where it can still be read.`];
+    return g.task.end === 'camp' ? ['The camp is lost', 'Kalinga’s soldiers stood among the tents, and the army of the Mauryas went home.'] : ['Samrat Ashoka is wounded and carried away', 'The men no longer saw the Samrat’s white umbrella, and they stopped fighting.'];
   },
 };

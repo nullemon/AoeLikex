@@ -108,7 +108,7 @@ export const lastride = {
   signs: (g) => mine(g, 0, 'jalnaload').filter((u) => u.left_).map((u) => ({ x: u.x, y: u.y, art: 'i_cart.png', small: true, grey: true })),
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['The gate of Patta', T.saved ? 'The gate of Patta closed behind them. A little of the treasure had come through, and the kingdom was kept.' : "The gate of Patta closed behind Chhatrapati Shivaji Maharaj. The treasure was lost, and the kingdom was kept."];
-    return { king: ['Chhatrapati Shivaji Maharaj is wounded and carried away', "The ring had closed, and there was no path left. Bahirji searched the hills until morning."], few: ['Too few', 'There were not ten riders left around the king, and the hills were full of torches.'] }[T.end] || ['The ring has closed', "The ring had closed, and there was no path left. Bahirji searched the hills until morning."];
+    const T = g.task; if (g.over === 'victory') return ['The gate of Patta', T.saved ? 'The gate of Patta closed behind them. A little of the treasure had come through, and the kingdom was kept.' : "The gate of Patta closed behind Chhatrapati Shivaji Maharaj. Much of the treasure was lost, and the kingdom was kept."];
+    return { king: ['Chhatrapati Shivaji Maharaj is wounded and carried away', "The ring had closed, and there was no path left. Bahirji Naik searched the hills until morning."], few: ['Too few', 'There were not ten riders left around Chhatrapati Shivaji Maharaj, and the hills were full of torches.'] }[T.end] || ['The ring has closed', "The ring had closed, and there was no path left. Bahirji Naik searched the hills until morning."];
   },
 };

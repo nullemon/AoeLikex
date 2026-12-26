@@ -5,7 +5,7 @@
   "title": "The First Year",
   "when": "The northern border of Vijayanagara, 1509",
   "story": "<b>Emperor Krishnadevaraya</b> had ruled for only a few months. The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year. But it was no longer one army. The Sultan ruled in name, and each lord had his own land, his own camp and his own plans. The emperor’s old minister Timmarasu had looked at their tents. “Do not fight five men,” he said. “Fight one man, five times.”",
-  "hint": "Beat the lords one after another while they still wait for each other, and do not let the Sultan be killed.",
+  "hint": "Beat the lords one after another while they still wait for each other, and keep the Sultan alive.",
   "goals": [
    "Beat the five camps of the Sultan’s lords",
    "Sultan Mahmud must live",
@@ -20,7 +20,7 @@
    "The rest are falling back towards Kovilkonda. After them!"
   ],
   "won": "The lords went home, each by his own road. The Sultan was alive, and he would need a friend.",
-  "lost": "The five armies had found each other, and the border villages were open to them. Strike sooner, while they still argue.",
+  "lost": "The five armies had found each other, and the border villages were open to them. Next time: strike sooner, while they still argue.",
   "truth": "<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back. The new emperor followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Emperor Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.",
   "sources": [
    "https://en.wikipedia.org/wiki/Krishnadevaraya",
@@ -54,7 +54,7 @@
    "… has gone home without a word.",
    "Men from the villages have come to the camp. They want to join us.",
    "They wanted to go home, and nobody let them. The other lords hear of it.",
-   "The Sultan is down! Take the men back from him, or he will die!",
+   "The Sultan is down! Take the men back from him, or he is lost!",
    "The gate of Kovilkonda opens, and fresh men come out to them.",
    "They are talking again. Soon the five armies will be one!",
    "The lords agree! They are riding to one place."
@@ -64,12 +64,12 @@
    "lost": "Five have become one",
    "lost: the Sultan": "The Sultan is wounded",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor is wounded and carried away"
+   "lost: he was wounded": "Emperor Krishnadevaraya is wounded and carried away"
   },
   "other lost": {
-   "the Sultan": "Now all his lords have the same reason to fight. When he falls from his horse, take the men back at once.",
-   "too few men": "Five times one man is still five men. Let your soldiers rest between the camps, and keep the letters off the roads.",
-   "he fell": "The emperor had ruled for only a few months. Keep him behind the spearmen, and let the horsemen ride ahead."
+   "the Sultan": "Now all his lords had the same reason to fight. Next time: when he falls from his horse, take the men back at once.",
+   "too few men": "Five times one man is still five men. Next time: let the soldiers rest between the camps, and keep the letters off the roads.",
+   "he was wounded": "The emperor had ruled for only a few months. Next time: keep him behind the spearmen, and let the horsemen ride ahead."
   }
  },
  {
@@ -108,7 +108,7 @@
    "The gate opens. Tirumala Rautaraya is coming out with … men!"
   ],
   "won": "The road had reached the gate, and the fort was taken. Those inside ate first.",
-  "lost": "The stonecutters were gone, and the mountain was as steep as before. Give them shields before you give them orders.",
+  "lost": "The stonecutters were gone, and the mountain was as steep as before. Next time: give them shields before giving them orders.",
   "truth": "<b>What happened at Udayagiri:</b> Emperor Krishnadevaraya lay before the fort for a year or more. The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before. He says that the fort was too strong to be taken except by hunger, and then that it was taken by force. An aunt of the king of Odisha was captured there. She was treated with respect, but she was a prisoner. The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it. Its ruins still stand at Hampi.",
   "sources": [
    "https://en.wikipedia.org/wiki/Krishnadevaraya",
@@ -126,12 +126,12 @@
    "lost": "No stonecutters are left",
    "lost: grain": "The fort is full",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor is wounded and carried away"
+   "lost: he was wounded": "Emperor Krishnadevaraya is wounded and carried away"
   },
   "other lost": {
-   "grain": "So much grain had come in by the northern slope that they could laugh at any siege. Put men on both paths, and keep them there.",
-   "too few men": "Nobody was left to hold a shield. Let the wounded rest in the camp, and send others in their place.",
-   "he fell": "An emperor is not needed where stones fall. Let him watch from below."
+   "grain": "So much grain had come in by the northern slope that they could laugh at any siege. Next time: put men on both paths, and keep them there.",
+   "too few men": "Nobody was left to hold a shield. Next time: let the wounded rest in the camp, and send others in their place.",
+   "he was wounded": "An emperor is not needed where stones fall. Next time: let him watch from below."
   }
  },
  {
@@ -173,7 +173,7 @@
    "It has grown quiet at the ditch. The archers on the western wall turn round."
   ],
   "won": "Kondavidu was taken, and most of its people slept through the attack. Timmarasu had a little gold left.",
-  "lost": "The camp was lost, and the secret of the eastern gate with it. Hold the ditch first; the door will not run away.",
+  "lost": "The camp was lost, and the secret of the eastern gate with it. Next time: hold the ditch first; the door will not run away.",
   "truth": "<b>What happened at Kondavidu:</b> the fort fell in 1515. Nuniz tells of a battle at a river first, and then of two months of siege. He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say. Prince Virabhadra was taken prisoner. He never came home: he died at Vijayanagara, and his father heard of it far away. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.",
   "sources": [
    "https://en.wikipedia.org/wiki/Krishnadevaraya",
@@ -192,13 +192,13 @@
    "lost: no pay": "The army goes home",
    "lost: the door": "The door is shut again",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor is wounded and carried away"
+   "lost: he was wounded": "Emperor Krishnadevaraya is wounded and carried away"
   },
   "other lost": {
-   "no pay": "The men had run against the wall for weeks, and no pay had come. Put riders on the western road, and bring every chest into the camp.",
-   "the door": "Those who went in were too few, and nobody came after them. Send enough swords round the hill, and keep the watch looking west.",
-   "too few men": "The wall had won again. Do not send the men against it; hold the ditch, and let Timmarasu ask.",
-   "he fell": "The emperor had gone in with the first men. Keep him behind the swords, in the dark as by day."
+   "no pay": "The men had run against the wall for weeks, and no pay had come. Next time: put riders on the western road, and bring every chest into the camp.",
+   "the door": "Those who went in were too few, and nobody came after them. Next time: send enough swords round the hill, and keep the watch looking west.",
+   "too few men": "The wall had won again. Next time: do not send the men against it; hold the ditch, and let Timmarasu ask.",
+   "he was wounded": "The emperor had gone in with the first men. Next time: keep him behind the swords, in the dark as by day."
   }
  },
  {
@@ -210,7 +210,7 @@
   "hint": "Do not send all the men into the first shots of the guns, and charge while the gunners are loading.",
   "goals": [
    "Stand firm when all the guns fire",
-   "Drive Ismail Adil Shah back over the river",
+   "Drive the army of Bijapur back to the river",
    "Take the fort of Raichur"
   ],
   "messages": [
@@ -235,8 +235,8 @@
    "Horsemen ride out of the gate, straight at the marksmen. Stand before them!",
    "Nobody shows himself on the wall any more. Bring the men to the gate."
   ],
-  "won": "The people of Raichur kept their houses and their goods. The emperor had given his word, and now he had to make his soldiers keep it.",
-  "lost": "The guns had time to load again, and the field belonged to Bijapur. Wait until all the guns have fired, then do not wait at all.",
+  "won": "The people of Raichur had been promised their houses and their goods. Now the emperor had to make his soldiers keep his word.",
+  "lost": "The guns had time to load again, and the field belonged to Bijapur. Next time: wait until all the guns have fired, then do not wait at all.",
   "truth": "<b>What happened at Raichur:</b> the guns broke the first line, and the men fled. The emperor had those who ran struck down by his own soldiers. Then he rode in himself, and the battle turned. More than sixteen thousand of his men died, and far more of Bijapur’s; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame. The fort fell twenty days later, after Portuguese shots had cleared the wall. The city was promised safety. There was robbery all the same, says Nuniz, and later some were punished.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Raichur",
@@ -256,12 +256,12 @@
    "lost": "The field belongs to Bijapur",
    "lost: the wall": "The wall has held",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor is wounded and carried away"
+   "lost: he was wounded": "Emperor Krishnadevaraya is wounded and carried away"
   },
   "other lost": {
-   "too few men": "The battle was won, but too few were left to take a city. Draw the fire of the guns with a few men, not with the whole army.",
-   "the wall": "The archers on the wall had shot down whoever came near. Let the long guns clear the wall first, and keep the horsemen of the fort away from them.",
-   "he fell": "The emperor had ridden in before the guns were silent. He turns a battle when he comes at the right moment, not at the first."
+   "too few men": "The battle was won, but too few were left to take a city. Next time: draw the fire of the guns with a few men, not with the whole army.",
+   "the wall": "The archers on the wall had shot down whoever came near. Next time: let the long guns clear the wall first, and keep the horsemen of the fort away from them.",
+   "he was wounded": "The emperor had ridden in before the guns were silent. An emperor turns a battle when he comes at the right moment, not at the first."
   }
  }
 ]

@@ -163,8 +163,8 @@ export const gudapura = {
 
   truth: '<b>What happened about 1180:</b> Prithviraj Chauhan took the fort. His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured. Devabhata, who held on, lost. The only account is a poem written at the king’s own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer. Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign. That they were here, and had to be won over, is our idea. Nobody knows for certain where Gudapura lay; some think of Gurgaon. So the first deed we know of him was a war inside his own family.',
   ending(g) {
-    if (g.over === 'victory') { const n = CHIEFS.filter((c, k) => g.task.g[k].loyal).map((c) => c.name); return ['Gudapura is won', n.length ? `${names(n)} ${n.length > 1 ? 'trust' : 'trusts'} the king now. His cousin has fled to the north.` : 'The fort has fallen, but the commanders ride home in silence. They have obeyed the king. They do not yet trust him.']; }
-    return g.task.end === 'alone' ? ['The king is alone', 'One after another they have gone home. A king whom nobody follows is only a boy on a horse.'] : ['Prithviraj Chauhan is wounded and carried away', 'His cousin has the throne that he wanted, and the three commanders bow to the new king.'];
+    if (g.over === 'victory') { const n = CHIEFS.filter((c, k) => g.task.g[k].loyal).map((c) => c.name); return ['Gudapura is won', n.length ? `${names(n)} trusted the king now. His cousin had fled to the north.` : 'The fort had fallen, but the commanders rode home in silence. They had obeyed the king. They did not yet trust him.']; }
+    return g.task.end === 'alone' ? ['The king is alone', 'One after another they had gone home, and the young king stood alone before the fort.'] : ['Prithviraj Chauhan is wounded and carried away', 'His cousin had the throne that he had wanted, and the three commanders bowed to the new king.'];
   },
 };
 
@@ -327,8 +327,8 @@ export const mahoba = {
   truth: '<b>What happened in 1182 or 1183:</b> Prithviraj Chauhan’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game. As far as we know, he did not keep the land. Paramardi was still king ten years after Prithviraj Chauhan was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. In the ballad Udal dies in this war. The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war. The villages carry names from Paramardi’s inscriptions, but how the raid went, road by road, nobody knows. What it certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.',
   ending(g) {
     const T = g.task, robbed = T.v.filter((q) => q === 1 || q === 3).length;
-    if (g.over === 'victory') return ['Home again', `${T.safe} of your ${T.all} men came back. ${robbed ? 'The villages will not forget that they were robbed.' : 'The villages will not forget that they were paid.'}`];
-    return T.end === 'few' ? ['Too few came home', 'A raid is won only when the men are home again. Most of them stay behind in Bundelkhand.'] : ['Prithviraj Chauhan is wounded and carried away', 'He wanted the Chandela king to know his name. Now the singers of Mahoba have it.'];
+    if (g.over === 'victory') return ['Home again', `${T.safe} of the ${T.all} men came back. ${robbed ? 'The villages would not forget that they had been robbed.' : 'The villages would not forget that they had been paid.'}`];
+    return T.end === 'few' ? ['Too few came home', 'A raid is won only when the men are home again. Most of them stayed behind in Bundelkhand.'] : ['Prithviraj Chauhan is wounded and carried away', 'He had wanted the Chandela king to know his name. Now the singers of Mahoba had it.'];
   },
 };
 function work(g, u) { const f = g.findNode(u.x, u.y, 'food', 9, u); if (f) g.cmdGather([u], f); }

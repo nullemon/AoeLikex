@@ -130,10 +130,10 @@ export const udayagiri = {
   truth: '<b>What happened at Udayagiri:</b> Emperor Krishnadevaraya lay before the fort for a year or more. The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before. He says that the fort was too strong to be taken except by hunger, and then that it was taken by force. An aunt of the king of Odisha was captured there. She was treated with respect, but she was a prisoner. The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it. Its ruins still stand at Hampi.',
   ending(g) {
     if (g.over === 'victory') return ['The road has reached the gate', 'The road had reached the gate, and the fort was taken. Those inside ate first.'];
-    if (g.task.end === 'grain') return ['The fort is full', 'So much grain had come in by the northern slope that they could laugh at any siege. Put men on both paths, and keep them there.'];
-    if (g.task.end === 'cutters') return ['No stonecutters are left', 'The stonecutters were gone, and the mountain was as steep as before. Give them shields before you give them orders.'];
-    if (g.task.end === 'spent') return ['Too few are left', 'Nobody was left to hold a shield. Let the wounded rest in the camp, and send others in their place.'];
-    return ['The Emperor is wounded and carried away', 'An emperor is not needed where stones fall. Let him watch from below.'];
+    if (g.task.end === 'grain') return ['The fort is full', 'So much grain had come in by the northern slope that they could laugh at any siege. Next time: put men on both paths, and keep them there.'];
+    if (g.task.end === 'cutters') return ['No stonecutters are left', 'The stonecutters were gone, and the mountain was as steep as before. Next time: give them shields before giving them orders.'];
+    if (g.task.end === 'spent') return ['Too few are left', 'Nobody was left to hold a shield. Next time: let the wounded rest in the camp, and send others in their place.'];
+    return ['Emperor Krishnadevaraya is wounded and carried away', 'An emperor is not needed where stones fall. Next time: let him watch from below.'];
   },
 };
 
@@ -266,11 +266,11 @@ export const kondavidu = {
   truth: '<b>What happened at Kondavidu:</b> the fort fell in 1515. Nuniz tells of a battle at a river first, and then of two months of siege. He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say. Prince Virabhadra was taken prisoner. He never came home: he died at Vijayanagara, and his father heard of it far away. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.',
   ending(g) {
     if (g.over === 'victory') return ['The door in the east', 'Kondavidu was taken, and most of its people slept through the attack. Timmarasu had a little gold left.'];
-    if (g.task.end === 'camp') return ['The camp is lost', 'The camp was lost, and the secret of the eastern gate with it. Hold the ditch first; the door will not run away.'];
-    if (g.task.end === 'door') return ['The door is shut again', 'Those who went in were too few, and nobody came after them. Send enough swords round the hill, and keep the watch looking west.'];
-    if (g.task.end === 'home') return ['The army goes home', 'The men had run against the wall for weeks, and no pay had come. Put riders on the western road, and bring every chest into the camp.'];
-    if (g.task.end === 'spent') return ['Too few are left', 'The wall had won again. Do not send the men against it; hold the ditch, and let Timmarasu ask.'];
-    return ['The Emperor is wounded and carried away', 'The emperor had gone in with the first men. Keep him behind the swords, in the dark as by day.'];
+    if (g.task.end === 'camp') return ['The camp is lost', 'The camp was lost, and the secret of the eastern gate with it. Next time: hold the ditch first; the door will not run away.'];
+    if (g.task.end === 'door') return ['The door is shut again', 'Those who went in were too few, and nobody came after them. Next time: send enough swords round the hill, and keep the watch looking west.'];
+    if (g.task.end === 'home') return ['The army goes home', 'The men had run against the wall for weeks, and no pay had come. Next time: put riders on the western road, and bring every chest into the camp.'];
+    if (g.task.end === 'spent') return ['Too few are left', 'The wall had won again. Next time: do not send the men against it; hold the ditch, and let Timmarasu ask.'];
+    return ['Emperor Krishnadevaraya is wounded and carried away', 'The emperor had gone in with the first men. Next time: keep him behind the swords, in the dark as by day.'];
   },
 };
 
@@ -321,7 +321,7 @@ export const raichur = {
     for (const u of g.ents) if (u.kind === 'unit' && !u.dead) {
       if (u.gun) called(u, 'Gun of Bijapur', 'One of the great guns of Bijapur. It throws a stone ball far into a crowd, and then its men need a long time to load it again.', { cooldown: LOAD[g.difficulty], range: GUNREACH + 2.5, atk: 30, splash: 2.2, speed: 0.01, hp: 150, los: GUNREACH + 3 });
       else if (u.wall) called(u, 'Archer on the wall', 'He stands behind the stones of the wall of Raichur. Arrows and swords hardly reach him there; a ball from a long gun does.', { range: WALLREACH, armor: 17, hp: 80, atk: g.difficulty === 'hard' ? 4 : 3, los: WALLREACH + 1 });
-      else if (u.long) called(u, 'Portuguese marksman', 'One of twenty men with long guns who came with the horse trader Cristovão de Figueiredo. He is paid for it, and he shoots further than any bow.', { range: LONG, atk: 26, los: LONG + 1, hp: 60 });
+      else if (u.long) called(u, 'Portuguese marksman', 'One of twenty men with long guns who came with the horse trader Cristovão de Figueiredo. He shoots further than any bow.', { range: LONG, atk: 26, los: LONG + 1, hp: 60 });
     }
   },
 
@@ -403,10 +403,10 @@ export const raichur = {
 
   truth: '<b>What happened at Raichur:</b> the guns broke the first line, and the men fled. The emperor had those who ran struck down by his own soldiers. Then he rode in himself, and the battle turned. More than sixteen thousand of his men died, and far more of Bijapur’s; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame. The fort fell twenty days later, after Portuguese shots had cleared the wall. The city was promised safety. There was robbery all the same, says Nuniz, and later some were punished.',
   ending(g) {
-    if (g.over === 'victory') return ['Raichur opens its gate', 'The people of Raichur kept their houses and their goods. The emperor had given his word, and now he had to make his soldiers keep it.'];
-    if (g.task.end === 'few') return ['Too few are left', 'The battle was won, but too few were left to take a city. Draw the fire of the guns with a few men, not with the whole army.'];
-    if (g.task.end === 'wall') return ['The wall has held', 'The archers on the wall had shot down whoever came near. Let the long guns clear the wall first, and keep the horsemen of the fort away from them.'];
-    if (g.task.end === 'king') return ['The Emperor is wounded and carried away', 'The emperor had ridden in before the guns were silent. He turns a battle when he comes at the right moment, not at the first.'];
-    return ['The field belongs to Bijapur', 'The guns had time to load again, and the field belonged to Bijapur. Wait until all the guns have fired, then do not wait at all.'];
+    if (g.over === 'victory') return ['Raichur opens its gate', 'The people of Raichur had been promised their houses and their goods. Now the emperor had to make his soldiers keep his word.'];
+    if (g.task.end === 'few') return ['Too few are left', 'The battle was won, but too few were left to take a city. Next time: draw the fire of the guns with a few men, not with the whole army.'];
+    if (g.task.end === 'wall') return ['The wall has held', 'The archers on the wall had shot down whoever came near. Next time: let the long guns clear the wall first, and keep the horsemen of the fort away from them.'];
+    if (g.task.end === 'king') return ['Emperor Krishnadevaraya is wounded and carried away', 'The emperor had ridden in before the guns were silent. An emperor turns a battle when he comes at the right moment, not at the first.'];
+    return ['The field belongs to Bijapur', 'The guns had time to load again, and the field belonged to Bijapur. Next time: wait until all the guns have fired, then do not wait at all.'];
   },
 };

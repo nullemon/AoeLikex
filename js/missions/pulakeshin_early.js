@@ -105,7 +105,7 @@ export const uncle = {
 
   truth: '<b>What happened about 610:</b> Pulakeshin II came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin II’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace. Most historians believe the older poem. Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince. Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a “Ranavikrama”, and that was a title of Mangalesha, but some think another king was meant. When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima. He won one of them as a friend and beat the other. The grain and the villages in this game are ours.',
   ending(g) {
-    if (g.over === 'victory') return ['The king is grown', 'His uncle’s army is broken. The villages walk with him on the road home to Vatapi.'];
-    return g.task.end === 'king' ? ['Pulakeshin II is wounded and carried away', 'The throne stays with the uncle’s son, and nobody dares to ask for it now.'] : ['The store is taken', 'Without grain there are no carts, and without carts nobody comes. The great army eats well tonight.'];
+    if (g.over === 'victory') return ['The king is grown', 'His uncle’s army was broken. The villages walked with him on the road home to Vatapi.'];
+    return g.task.end === 'king' ? ['Pulakeshin II is wounded and carried away', 'The throne stayed with the uncle’s son, and nobody dared to ask for it any more.'] : ['The store is taken', 'Without grain there were no carts, and without carts nobody came. The great army ate well that night.'];
   },
 };
