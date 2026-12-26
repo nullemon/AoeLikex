@@ -747,3 +747,4 @@ CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLE
 mkdir -p render-out/laden && for d in 2 3; do SAMPLES=12 python3 tools/blender/boats.py render-out/laden bachari_laden:$d > render-out/laden/laden-$d.log 2>&1 || exit 1; done
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:147-185
 mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:1 > render-out/chola_b/cholaship-1.log 2>&1
+mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_a cholaship:0 > render-out/chola_a/cholaship-0.log 2>&1
