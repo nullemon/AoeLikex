@@ -318,28 +318,28 @@
   "key": "d67701495c7a"
  },
  "bhopal_story": {
-  "s": 34.22,
+  "s": 35.88,
   "at": [
    0.04,
-   5.52,
-   10.17,
-   13.87,
-   16.25,
-   20.05,
-   25.46,
-   31.08
+   6.97,
+   11.63,
+   15.33,
+   18.42,
+   20.5,
+   26.51,
+   32.73
   ],
   "say": [
-   "The emperor has called for the old Nizam, the man you caught at Palkhed.",
-   "He is back with a great army and the best guns in India.",
-   "This time he will not leave them behind.",
-   "So let him keep them.",
-   "You are Peshwa Bajirao, and you can wait.",
-   "He has gone into Bhopal, with the lake at his back, and feels safe there.",
-   "Your brother Chimaji stands on the Tapti and lets no help come from the south.",
+   "The emperor had called for the old Nizam, the man whom Peshwa Bajirao had caught at Palkhed.",
+   "He was back with a great army and the best guns in India.",
+   "This time he would not leave them behind.",
+   "So the Peshwa let him keep them.",
+   "He could wait.",
+   "The Nizam had gone into Bhopal, with the lake at his back, and felt safe there.",
+   "The Peshwa's brother Chimaji stood on the Tapti and let no help come from the south.",
    "Now keep every sack of grain out of that town."
   ],
-  "key": "95c2f8cb6819"
+  "key": "71dcaa5ac8ea"
  },
  "bhopal_truth": {
   "s": 53.89,
@@ -616,30 +616,30 @@
   "key": "a55948e08b1e"
  },
  "delhi_story": {
-  "s": 38.5,
+  "s": 39.42,
   "at": [
    0.04,
-   4.74,
-   10.33,
-   14.79,
-   17.91,
-   22.28,
-   24.47,
-   32.4,
-   35.74
+   6.05,
+   11.89,
+   14.84,
+   17.89,
+   22.59,
+   24.87,
+   33.32,
+   36.65
   ],
   "say": [
-   "Three of the emperor's generals are looking for you near Mathura.",
-   "They are sitting at a feast, because they have heard that you were beaten and ran away.",
-   "You are Peshwa Bajirao, and you have ridden round them.",
-   "In front of you lies Delhi.",
-   "You saw it once as a young man, riding with your father.",
-   "You could take it.",
-   "You will not: if you burn Delhi, you get nothing, but if you only frighten it, the emperor may give you Malwa.",
+   "Three of the emperor's generals were looking for Peshwa Bajirao near Mathura.",
+   "They were sitting at a feast, because they had heard that he was beaten and had run away.",
+   "But he had ridden round them.",
+   "In front of him lay Delhi.",
+   "He had seen it once as a young man, riding with his father.",
+   "He could have taken it.",
+   "He did not want to: if he burnt Delhi, he would get nothing, but if he only frightened it, the emperor might give him Malwa.",
    "Beat whatever comes out of the gate.",
    "Then ride, before the feast is over."
   ],
-  "key": "91b9b8dc8242"
+  "key": "1ec738fa678e"
  },
  "delhi_truth": {
   "s": 48.87,
@@ -1638,58 +1638,58 @@
   "key": "4ec649757c8a"
  },
  "jaitpur_story": {
-  "s": 38.78,
+  "s": 40.85,
   "at": [
    0.04,
-   3.28,
-   11.08,
-   18.48,
-   23.86,
-   27.85,
-   32.54,
-   35.82
+   4.08,
+   11.87,
+   19.27,
+   24.37,
+   29.35,
+   34.62,
+   37.89
   ],
   "say": [
-   "An old man has written to you.",
+   "An old man had written to Peshwa Bajirao.",
    "As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free.",
-   "Now he is almost eighty, and the emperor's general Muhammad Khan Bangash has shut him in at Jaitpur.",
-   "He is, he writes, like the elephant that the crocodile caught by the leg.",
-   "Come, Peshwa Bajirao, and save my honour.",
-   "It is far, and nobody expects you on the eastern road.",
+   "Now he was almost eighty, and the emperor's general Muhammad Khan Bangash had shut him in at Jaitpur.",
+   "He wrote that he was like the elephant that the crocodile caught by the leg.",
+   "\"Come, Peshwa Bajirao,\" the letter said, \"and save my honour.\"",
+   "It was far, and nobody expected the Peshwa on the eastern road.",
    "Close a ring around Bangash.",
    "He has a brave son who will come to help him."
   ],
-  "key": "52ed9a3672e4"
+  "key": "89037b63075a"
  },
  "jaitpur_truth": {
-  "s": 57.61,
+  "s": 58.13,
   "at": [
    0.04,
    3.52,
    11.89,
-   15.05,
-   18.25,
-   22.85,
-   27.54,
-   31.49,
-   41.57,
-   46.37,
-   54.4
+   15.14,
+   18.34,
+   22.93,
+   27.63,
+   31.58,
+   41.64,
+   46.46,
+   54.92
   ],
   "say": [
    "What happened in seventeen twenty-nine.",
    "Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March.",
-   "In the game you must still free him.",
+   "In the game he must still be freed.",
    "Together they shut in Bangash.",
    "His son Qaim Khan came with fresh troops and was beaten.",
    "Then Bangash held Jaitpur for months while his men starved.",
    "In May the Peshwa went home before the rains.",
    "The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word.",
    "The Maharaja gave the Peshwa about a third of his lands.",
-   "And Mastani came to live with him; by most accounts she was the Maharaja's daughter, and her mother was a Muslim.",
+   "And Mastani came to live with the Peshwa; by most accounts she was the Maharaja's daughter, and her mother was a Muslim.",
    "The Peshwa's family never accepted her."
   ],
-  "key": "301c016b8120"
+  "key": "a4a6d90b562e"
  },
  "kalinga_1": {
   "s": 27.44,
@@ -2720,28 +2720,28 @@
   "key": "bbcfe87dca57"
  },
  "palkhed_story": {
-  "s": 38.05,
+  "s": 40.04,
   "at": [
    0.04,
-   6.59,
-   13.82,
-   16.34,
-   19.89,
-   26.76,
-   32.61,
-   36.61
+   6.62,
+   14.49,
+   17.7,
+   21.42,
+   28.38,
+   34.7,
+   38.61
   ],
   "say": [
-   "You are Peshwa Bajirao, first minister of the Marathas, twenty-seven years old.",
-   "The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there.",
-   "You will not go to him.",
-   "You will go to the places that he loves.",
-   "Your men have no guns and no wagons, only horses, spears and a little grain in a bag.",
-   "When he hears where you are, he will hurry after you, and heavy guns cannot hurry.",
-   "Near Palkhed lies dry, broken land.",
+   "Peshwa Bajirao, first minister of the Marathas, was twenty-seven years old.",
+   "The Nizam sat in the Peshwa's own town, Pune, with his great guns, and had set up a rival king there.",
+   "The Peshwa did not go to him.",
+   "He went to the places that the Nizam loved.",
+   "His men had no guns and no wagons, only horses, spears and a little grain in a bag.",
+   "When the Nizam heard where he was, he would hurry after him, and heavy guns cannot hurry.",
+   "Near Palkhed lay dry, broken land.",
    "Bring him there."
   ],
-  "key": "b1c9d26baccb"
+  "key": "2a802f1bcd9a"
  },
  "palkhed_truth": {
   "s": 54.04,
