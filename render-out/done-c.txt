@@ -618,3 +618,4 @@ OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_story_1
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_5
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_truth_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes skanda:1
