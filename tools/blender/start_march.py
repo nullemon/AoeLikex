@@ -202,14 +202,15 @@ def layer(path, name, which, n, fps, fer, root, pos, t0, t1, J, V):
     for o in other: o.hide_render = True      # the other boat is never in these pictures
     for i, k in enumerate(range(0, n, ev)):
         us = P.sail(k); v = (k / fps / P.ROUND) % 1; w = TAU * v; t = t0 + (t1 - t0) * us; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(us * 5)); w2 = TAU * k / fps
-        if isf: x, y, h, _ = fer.course(k / 24); c = fer.J.parent.matrix_world @ Vector((x, y, .6))
+        kf = k if k <= 2880 else 2880 + 72 * (1 - math.exp(-(k - 2880) / 72))      # after two minutes the ferry is across: it runs out and lies at the far landing
+        if isf: x, y, h, _ = fer.course(kf / 24); c = fer.J.parent.matrix_world @ Vector((x, y, .6))
         else: c = Vector((p[0] + side[0], p[1] + side[1], P.RIVER + 2.2))
         q = seen(s, s.camera, c); x0, y0 = round(q.x * W - cw / 2), round((1 - q.y) * H - ch * .42); at.append((x0, y0)); f = os.path.join(out, '%s_%s-%04d.png' % (name, view, i))
         if k not in ks or os.path.exists(f) or x0 < 0 or y0 < 0 or x0 + cw > W or y0 + ch > H: continue
         z = time.time(); r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / W, (x0 + cw) / W, 1 - (y0 + ch) / H, 1 - y0 / H
         for q_ in V: q_.outputs[0].default_value = v
         for b, e, h0, hh in J: b.rotation_euler = (e[0] + R(2.8) * math.sin(3 * w + hh), e[1] + R(1.2) * math.sin(2 * w + hh * 2), e[2] + R(.8) * math.sin(w + hh)); b.location.z = h0 + .06 * math.sin(2 * w + hh * 1.7)
-        if isf: fer.to(k)
+        if isf: fer.to(kf)
         else: root.matrix_world = Matrix.Translation((p[0] + side[0], p[1] + side[1], .03 * math.sin(w2 / 2.6))) @ Euler((R(1.4) * math.sin(w2 / 3.7), R(.7) * math.sin(w2 / 2.9), math.atan2(d[1], d[0]))).to_matrix().to_4x4()
         pic = []
         for on in (1, 0):
