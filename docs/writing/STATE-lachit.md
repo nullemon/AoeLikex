@@ -46,3 +46,7 @@ The JSON files hold the valid wording.
 3. Run the tests: `node tools/tests/campaign.mjs`, `people.mjs`, `quiet.mjs`, `siege.mjs`, `texts.mjs`, `land.mjs <id>`; then `node tools/tests/legend.mjs <id> standard good 1 2 3` and `… standard idle 1`. The plans of the practice players are in `tools/tests/<legend>_<id>_play.mjs`.
 4. Let people who have never seen the battles play them on Standard, and mend what they stumble over, before balancing anything.
 5. Saraighat, when the boats sail.
+
+## 26 December 2026: share A of the play by hand
+
+Done. Report: `docs/writing/PLAY-A.md`; mends: `tools/jobs/mends/` (put `00_small_map.patch` in first); the slow hand: `tools/tests/hand/slow.cjs` (page) and `slow_sim.mjs` (fast copy). Open: many battles are shorter than 8 minutes and need one more stage each.

@@ -1,14 +1,20 @@
 diff --git a/js/missions/shivaji_pune.js b/js/missions/shivaji_pune.js
-index 0fe5466..a60eeb7 100644
+index 0fe5466..60bae57 100644
 --- a/js/missions/shivaji_pune.js
 +++ b/js/missions/shivaji_pune.js
 @@ -18,3 +18,3 @@ const ROUNDS = [[[22, 27], [22, 48], [41.7, 48], [41.7, 27]], [[45, 33], [45, 45
  const WEDDING = [[8, 49], [22, 49.5], [43, 49.5], [44, 40], [44, 27.5], [51.5, 26]];
 -const MIDNIGHT = 105, BREAK = 15, LEAST = { easy: 10, standard: 12, hard: 14 }, UP = { easy: 26, standard: 22, hard: 20 }, NEAR = 6; // seconds until midnight; to break the old window open; men who must come home; seconds until the Khan is up; how close to the wedding nobody asks
-+const MIDNIGHT = 105, BREAK = 15, LEAST = { easy: 10, standard: 12, hard: 14 }, UP = { easy: 40, standard: 36, hard: 22 }, NEAR = 6; // seconds until midnight; to break the old window open; men who must come home; seconds until the Khan is up; how close to the wedding nobody asks
++const MIDNIGHT = 105, BREAK = 15, LEAST = { easy: 8, standard: 9, hard: 14 }, UP = { easy: 40, standard: 36, hard: 22 }, NEAR = 6; // seconds until midnight; to break the old window open; men who must come home; seconds until the Khan is up; how close to the wedding nobody asks
  const WARY = { easy: 6, standard: 4.5, hard: 3.5 }; // seconds a watchman looks before he cries out
-@@ -115,3 +115,3 @@ export const pune = {
+@@ -91,3 +91,3 @@ export const pune = {
+       const n = T.dark ? us.filter((u) => far(u, KITCHEN) < 2.6).length : 0; if (n >= 3) { if (!T.brick) say(g, 'Brick by brick, and no noise. If a watchman comes by, step back into the lane.'); T.brick += dt; }
+-      if (T.brick > BREAK) { g.kill(old); ping(g, KITCHEN); say(g, 'The old window is open. Behind it is the kitchen, and people are asleep there.'); }
++      if (T.brick > BREAK) { g.kill(old); ping(g, KITCHEN); say(g, 'The old window is open. Behind it is the kitchen, and people are asleep there. Wait for all three bands before you go in.'); }
+     }
+@@ -115,3 +115,4 @@ export const pune = {
      if (K && T.khan) {
 -      const t = g.time - T.khan; if (t > (g.difficulty === 'easy' ? 11 : T.full ? 7 : 2) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
-+      const t = g.time - T.khan; if (t > ({ easy: 18, standard: 14 }[g.difficulty] || 7) * (T.full ? 1 : 0.5) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
++      T.full ||= us.filter((u) => far(u, BED) < 18).length >= 12; // those who come late count too
++      const t = g.time - T.khan; if (t > ({ easy: 18, standard: 14 }[g.difficulty] || 7) * (T.full ? 1 : 0.7) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
        if (T.window && !K.fled && T.full && K.hp < K.maxHp * 0.4) K.fled = true; // with all three bands at the house he has had enough sooner; only two or three men can reach him at his window

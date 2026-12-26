@@ -1,5 +1,5 @@
 diff --git a/js/missions/shivaji_sixty.js b/js/missions/shivaji_sixty.js
-index dbe4056..cc8ac47 100644
+index dbe4056..6c0fc92 100644
 --- a/js/missions/shivaji_sixty.js
 +++ b/js/missions/shivaji_sixty.js
 @@ -9,5 +9,5 @@ const M = hill.marks, FOOT = tiles(M.Foot), TOP = tiles(M.Top), GATE = tiles(M.G
@@ -9,8 +9,13 @@ index dbe4056..cc8ac47 100644
 -const WARY = { easy: 5, standard: 3.5, hard: 3 }; // seconds a watchman looks before he cries out
 +const SOUND = 12.5, APART = 9, SIDES = 3, BREATH = 48, MOVE = 5, NARROW = { easy: 30, standard: 24, hard: 15 }; // how far a trumpet frightens; closer together two sound like one; on so many sides it must sound; seconds until they can blow again; so far they must go before the next sound; so many get out of the gate at a time
 +const COUNT = { easy: 150, standard: 120, hard: 62 }; // so long after the last trumpet those at the gate stay frightened
-+const WARY = { easy: 6, standard: 5, hard: 3 }; // seconds a watchman looks before he cries out
++const WARY = { easy: 12, standard: 10, hard: 3 }; // seconds a watchman looks before he cries out
  const WARDS = [M.Q1, M.Q2, M.Q3, M.Q4, M.Q5, M.Q6], MEN = [{ swordsman: 7, spearman: 5 }, { swordsman: 8, matchlockman: 4 }, { spearman: 9, swordsman: 4 }, { swordsman: 8, matchlockman: 5 }, { spearman: 8, swordsman: 5 }, { swordsman: 8, spearman: 5 }]; // where the soldiers of the fort sleep
+@@ -79,3 +79,3 @@ export const panhala1673 = {
+       T.seen = eye ? T.seen + dt : Math.max(0, T.seen - dt * 0.5); if (eye) once('eye', 'A guard is looking this way. Out of the light!', true); if (foes.some((u) => u.lastHit && g.time - u.lastHit < 2)) T.cry = (T.cry || 0) + dt; if (T.cry > 4) T.seen = 99;
+-      if (T.seen > WARY[g.difficulty] && !T.warned) { T.warned = g.time; const p = eye || foes.find((u) => u.lastHit) || HALL; ping(g, p); T.alarm = g.time; T.hall = g.time + 45; say(g, 'A guard cries out. The nearest houses are waking up! Sound the trumpets before they can count us.', true); for (const u of foes) if (u.is !== 'house' && (u.is === 'watch' || far(u, p) < 14)) { u.is = u.is === 'watch' ? 'hunts' : 'wakes'; u.wake = g.time + 5 + (u.id * 37) % 8; } else if (u.is === 'sleeps') { u.is = 'wakes'; u.wake = g.time + 45 + (u.id * 37) % 25; } }
++      if (T.seen > WARY[g.difficulty] && !T.warned) { T.warned = g.time; const p = eye || foes.find((u) => u.lastHit) || HALL; ping(g, p); T.alarm = g.time; T.hall = g.time + (g.difficulty === 'hard' ? 45 : 70); say(g, 'A guard cries out. The nearest houses are waking up! Sound the trumpets before they can count us.', true); for (const u of foes) if (u.is !== 'house' && (u.is === 'watch' || far(u, p) < (g.difficulty === 'hard' ? 14 : 11))) { u.is = u.is === 'watch' ? 'hunts' : 'wakes'; u.wake = g.time + (g.difficulty === 'hard' ? 5 : 13) + (u.id * 37) % 8; } else if (u.is === 'sleeps') { u.is = 'wakes'; u.wake = g.time + 45 + (u.id * 37) % 25; } }
+       for (const u of us) if (u.up || far(u, FOOT) < 7) still(u);
 @@ -84,3 +84,3 @@ export const panhala1673 = {
      // ---- what every man of the fort does
 -    const quiet = g.time - Math.max(T.blown, 0);
