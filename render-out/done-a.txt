@@ -762,3 +762,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/age4_war.py render-out/bigw
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock3 wide:96-115
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall wall_a3
 mkdir -p render-out/bigwall && python3 tools/blender/wallends.py render-out/bigwall wall_end_a4
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall wall_a3
