@@ -488,3 +488,4 @@ mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:0
+mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:0
