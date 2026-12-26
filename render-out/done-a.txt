@@ -664,3 +664,4 @@ mkdir -p render-out/boats1 && for w in rivferry swimmer; do for d in 2 3; do SAM
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_truth_2
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_2
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_truth_2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:3
