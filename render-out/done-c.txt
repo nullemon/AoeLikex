@@ -667,3 +667,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr11_truth_2
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_truth_3
 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story hinduvat_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr12_story_3
