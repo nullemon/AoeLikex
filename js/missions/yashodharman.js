@@ -7,7 +7,7 @@
 import { UNITS } from '../data.js';
 import plain from '../lands/risthal.js';
 import field from '../lands/sondani.js';
-import { O, put, raise, clear, mend, mine, say, soldiers, hero, hunt, guard, station, leave, alive, clock, over } from './kit.js';
+import { O, put, raise, clear, mend, mine, say, soldiers, hero, hunt, guard, keepPlaces, station, leave, alive, clock, over } from './kit.js';
 import { far, know, mapped, ping, spot, near, calm } from './pratap_land.js';
 
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.8 : 1.4) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
@@ -37,8 +37,8 @@ export const risthal = {
     sights: [['well', plain.marks.Risthal[0] - 3, plain.marks.Risthal[1] + 3], ['haystack', plain.marks.Risthal[0] + 4, plain.marks.Risthal[1] - 2], ['cart', plain.marks.Home[0] + 5, plain.marks.Home[1] + 6], ['well', plain.marks.Cane[0] + 5, plain.marks.Cane[1] - 6]],
   }),
   story: '<b>King Prakashadharma</b> was the ruler of a small land around Dashapura in Malwa. Nobody expected much from him. King Toramana of the Hunas had beaten far greater rulers, and half of the north obeyed him. Now he was coming to Dashapura. He had learnt to love what Indian kings love: at the head of his army walked war elephants, with gold on their foreheads. King Prakashadharma had looked at them for a long time. An elephant does not ask who its king is. It listens to the man on its neck.',
-  hint: 'Drive the riders away from the elephants first, then surround the elephants and lead them home alive.',
-  goals: ['Capture four of King Toramana’s elephants alive', 'Drive King Toramana from the battlefield', 'Keep King Prakashadharma alive'],
+  hint: 'Hide the army among the trees and lure the riders there with a few horsemen. Then surround the elephants, and let three men walk home with each of them.',
+  goals: ['Capture four of King Toramana’s elephants alive', 'Drive King Toramana from the battlefield', 'Keep King Prakashadharma safe'],
 
   setup(g) {
     const lvl = g.difficulty, V = R('Risthal'), d = unit(ROAD[0], ROAD[1]);
@@ -64,7 +64,7 @@ export const risthal = {
   post: (g, k0, h, d, k = k0 % 2 === 0 ? 0 : k0 === 1 ? 2 : 3) => (k === 0 ? { x: h.x + d.x * 15, y: h.y + d.y * 15 } : k === 1 ? { x: h.x + d.x * 8 + d.y * 9, y: h.y + d.y * 8 - d.x * 9 } : k === 2 ? { x: h.x - d.x * 4 - d.y * 10, y: h.y - d.y * 4 + d.x * 10 } : { x: h.x - d.x * 4 + d.y * 10, y: h.y - d.y * 4 - d.x * 10 }), // where each troop of riders screens the column
   dress(g) {
     for (const u of g.ents) if (!u.dead && u.kind === 'unit') {
-      if (u.type === 'hunaelephant') { if (u.bolt) called(u, 'Frightened Elephant', 'The arrows have frightened it. It runs back up the road, and nobody stops it.', { speed: 2.9 }); else if (u.owner === 0) called(u, 'Elephant of Malwa', 'Its driver has climbed down. It walks home as long as three soldiers walk beside it. Men who stand near it with nothing to do go with it.', { speed: LED }); else called(u, 'Elephant of Toramana', UNITS.hunaelephant.desc, { speed: PACE }); }
+      if (u.type === 'hunaelephant') { if (u.bolt) called(u, 'Frightened Elephant', 'The arrows have frightened it. It runs back up the road, and nobody stops it.', { speed: 2.9 }); else if (u.owner === 0) called(u, 'Elephant of Malwa', 'Its driver has climbed down. It walks home as long as three soldiers walk beside it. Men who stand near it with nothing to do go with it.', { speed: LED }); else called(u, 'Elephant of King Toramana', UNITS.hunaelephant.desc, { speed: PACE }); }
       else if (u.keeper) called(u, 'Elephant Guard', 'He walks beside his elephant and does not leave it.', { hp: 62 });
     }
   },
@@ -77,9 +77,12 @@ export const risthal = {
     if (!K) return done('king', 'defeat'); if (us.length < 6) return done('spent', 'defeat');
     let E0 = theirs(g); const cols = T.cols, hemmed = (E) => near(g, 0, E, RING).length >= 4;
     if (g.time > 5) once('there', 'There they are. Count the elephants, not the riders.', ROAD[0]);
+    if (g.time > 13) once('trees', 'The riders cannot be caught in the open. Hide the army among the trees, and lure them in with a few horsemen.', GROVES.slice().sort((a, b) => far(a, HOME) - far(b, HOME))[0]);
+    if (T.walks && g.time > T.walks) { T.walks = 0; say(g, 'The elephant walks home by itself as long as three men stay beside it. Leave them where they are.'); }
+    keepPlaces(g, us, [...GROVES.map((c) => ({ ...c, r: WOOD })), ...herd(g).filter((E) => !E.home && !E.bolt).map((E) => ({ x: E.x, y: E.y, r: 6 }))], 7); // men who wait among the trees or beside an elephant do not run after the riders
 
     // ---- the column, in two parts: each from halt to halt, and over the ford
-    if (!cols[1].on && T.tor === 'rear' && (cols[0].leg >= 4 || (g.time > 200 && !E0.length))) { this.enter(g, 1); say(g, 'The second part of the column is coming down the road. Toramana rides behind it.', true); ping(g, ROAD[0]); return; } // far behind the first: it comes when the first part has reached its third halt, or sooner when none of the first three elephants is left with their drivers
+    if (!cols[1].on && T.tor === 'rear' && (cols[0].leg >= 4 || (g.time > 200 && !E0.length)) && g.time > (T.second ||= g.time + 30)) { this.enter(g, 1); say(g, 'The second part of the column is coming down the road. King Toramana rides behind it.', true); ping(g, ROAD[0]); return; } // far behind the first: it comes when the first part has reached its third halt, or sooner when none of the first three elephants is left with their drivers
     const part = cols.map((C, c) => { const d = unit(ROAD[C.leg - 1], ROAD[C.leg]), E = E0.filter((e) => e.col === c), along = (e) => e.x * d.x + e.y * d.y; return { d, head: ROAD[C.leg], E, lead: E.length ? E.reduce((a, b) => (along(b) > along(a) ? b : a)) : null, tail: E.length ? E.reduce((a, b) => (along(b) < along(a) ? b : a)) : null }; });
     if (T.tor === 'rear') cols.forEach((C, c) => {
       if (!C.on) return; const { d, head } = part[c], free = part[c].E.filter((E) => !hemmed(E));
@@ -100,22 +103,23 @@ export const risthal = {
     for (const E of herd(g)) {
       if (E.bolt) { walk(g, E, ROAD[0], 4); for (const u of near(g, 0, E, 1.7)) g.damage(TRAMPLE, 1, E, u); if (far(E, ROAD[0]) < 6 || g.time > E.bolt + 60) { leave(g, E); T.gone++; } continue; }
       if (E.owner === 1) {
-        const n = Math.min(8, marks.filter((t) => far(t, E) < FRIGHT).length); // more than eight bows frighten it no faster: there must be time to call the archers back E.fright = Math.max(0, Math.min(100, E.fright + (n ? n * SCARE[lvl] : -2.5)));
+        const n = Math.min(8, marks.filter((t) => far(t, E) < FRIGHT).length); // more than eight bows frighten it no faster: there must be time to call the archers back
+        E.fright = Math.max(0, Math.min(100, E.fright + (n ? n * SCARE[lvl] : -2.5)));
         if (E.fright > 12) once('arrows', 'No arrows at the elephants! Surround them.', E, true);
         if (E.fright >= 100) { E.bolt = g.time; E.take = 0; E.order = null; say(g, 'An elephant has taken fright. It runs back up the road. Out of its way!', true); ping(g, E); continue; }
         const ring = near(g, 0, E, RING).length, guards = all.filter((u) => far(u, E) < (u.troop !== undefined && !u.away ? AWAY : CLOSE)).length; // as long as the driver sees riders he stays where he is
         E.take = Math.max(0, Math.min(1, E.take + (ring >= 5 && !guards ? 1 / TAKE[lvl] : -0.4 / TAKE[lvl]))); if (ring >= 4) { E.order = null; E.path = null; }
-        if (E.take >= 1) { E.owner = 0; E.take = 0; E.lone = 0; E.fright = 0; E.order = null; T.caught = (T.caught || 0) + 1; ping(g, E); if (E.col === 1 && !T.sent) { T.sent = 1; T.more = g.time + 15; } if (!once('first', 'The first driver climbs down. He is shaking. Give him water.', E)) say(g, 'Another driver climbs down. The elephant is taken.'); }
+        if (E.take >= 1) { E.owner = 0; E.take = 0; E.lone = 0; E.fright = 0; E.order = null; T.caught = (T.caught || 0) + 1; ping(g, E); if (E.col === 1 && !T.sent) { T.sent = 1; T.more = g.time + 15; } if (!once('first', 'The first driver climbs down. He is shaking. Give him water.', E)) say(g, 'Another driver climbs down. The elephant is taken.'); else T.walks = g.time + 5; }
       } else if (!E.home) {
         const led = near(g, 0, E, 5).length >= WITH, theirsNear = all.filter((u) => far(u, E) < 3.2).length;
         if (far(E, CANE) < 5.5) { E.home = 1; E.order = null; T.home++; if (T.home === NEED) once('four', 'Four elephants. They are eating our sugar cane.', CANE); else if (T.home < NEED) say(g, `${['One elephant', 'Two elephants', 'Three elephants'][T.home - 1]} in the cane field.`); continue; }
         for (const u of near(g, 0, E, 7)) if (!u.order && u.type !== 'prakashadharma' && far(u, E) > 2.8) g.cmdMove([u], E.x + ((u.id % 5) - 2) * 0.8, E.y + ((u.id % 3) - 1) * 1.1, false); // men who stand idle beside a taken elephant walk with it
-        if (led) { E.lone = 0; walk(g, E, { x: CANE.x + ((E.el % 3) - 1) * 2.6, y: CANE.y + (E.col || E.el > 2 ? 2.4 : -0.6) }, 2); } else { E.order = null; E.path = null; E.lone = theirsNear ? E.lone + 1 : 0; }
+        if (led) { E.lone = 0; E.still = 0; walk(g, E, { x: CANE.x + ((E.el % 3) - 1) * 2.6, y: CANE.y + (E.col || E.el > 2 ? 2.4 : -0.6) }, 2); } else { E.order = null; E.path = null; E.lone = theirsNear ? E.lone + 1 : 0; E.still = (E.still || 0) + 1; if (E.still === 5 && g.time - (T.halted || -99) > 20) { T.halted = g.time; say(g, 'An elephant has stopped. Send three men to it.', true); ping(g, E); } }
         if (E.lone >= 8 && T.tor === 'rear') { E.owner = 1; E.lone = 0; E.take = 0; E.col = live(E.col); E.el = 3 + (T.back = (T.back || 0) + 1); say(g, 'The riders have taken an elephant back. Do not leave one alone on the road.', true); ping(g, E); }
       }
     }
     E0 = theirs(g); const ours = taken(g).length, can = E0.length + ours + (cols[1].on ? 0 : HERD[lvl] / 2);
-    if (can < NEED) { T.lost = g.time; T.why = 'kept'; say(g, 'There are too few elephants left to save. Toramana keeps his pride.', true); return; }
+    if (can < NEED) { T.lost = g.time; T.why = 'kept'; say(g, 'There are too few elephants left to save. King Toramana keeps his pride.', true); return; }
 
     if (g.time > 50 && T.tor === 'rear' && T.r.every((S) => S.s !== 'chase' && S.s !== 'shy') && all.filter((u) => u.troop !== undefined && !u.away).length > 3) { const G = GROVES.find((c) => near(g, 0, c, WOOD).length >= 10 && E0.some((E) => far(E, c) < 34)); if (G) once('lure', 'The riders will not come among the trees by themselves. Show them a few horsemen, and ride back.', G); }
     // ---- the guards of the elephants stay beside them; without an elephant they run to their king
@@ -142,7 +146,7 @@ export const risthal = {
         else if (u.order.t === 'attack' && far(u, to) > (S.s === 'shy' ? 5 : 14)) g.cmdMove([u], to.x, to.y, false);
       }
     }
-    if (T.more && g.time > T.more) { T.more = 0; for (const u of ranks(g, 'hunaroyal', 1, ROAD[0].x, ROAD[0].y - 2, MORE[lvl], 5)) u.rear = 1; say(g, 'Toramana is sending the riders of his rear guard down the road.', true); ping(g, ROAD[0]); }
+    if (T.more && g.time > T.more) { T.more = 0; for (const u of ranks(g, 'hunaroyal', 1, ROAD[0].x, ROAD[0].y - 2, MORE[lvl], 5)) u.rear = 1; say(g, 'King Toramana is sending the riders of his rear guard down the road.', true); ping(g, ROAD[0]); }
     for (const u of mine(g, 1)) if (u.away) { walk(g, u, ROAD[0], 4); if (far(u, ROAD[0]) < 6 || g.time > u.away + 40) leave(g, u); }
     if (T.tor === 'rear') hunt(g, all.filter((u) => u.rear)); // they ride at whoever is nearest: mostly the men who walk beside the elephants
     const riders = all.filter((u) => u.troop !== undefined && !u.away);
@@ -152,13 +156,13 @@ export const risthal = {
     const lances = all.filter((u) => u.lance && !u.rear);
     if (!cols[1].on) return; // he has not come yet
     if (!tor || tor.fled) {
-      if (ours >= NEED) { T.won = g.time; once('leaving', 'Toramana is leaving. He looks back once.', tor || head); for (const E of taken(g)) E.safe = 1; }
-      else { T.lost = g.time; T.why = 'kept'; say(g, 'Toramana rides away, and the elephants that are left go with him.', true); }
+      if (ours >= NEED) { T.won = g.time; once('leaving', 'King Toramana is leaving. He looks back once.', tor || head); for (const E of taken(g)) E.safe = 1; if (T.home < NEED) say(g, 'The road is free. The last elephants will follow by themselves.'); }
+      else { T.lost = g.time; T.why = 'kept'; say(g, 'King Toramana rides away, and the elephants that are left go with him.', true); }
       return;
     }
     if (T.tor === 'rear') {
       const at = { x: tail.x - d.x * 19, y: tail.y - d.y * 19 }; [tor, ...lances].forEach((u, n) => { u.post = { x: at.x + (n % 4) * 1.9 - 3, y: at.y + Math.floor(n / 4) * 1.9 }; }); guard(g, [tor, ...lances], 6);
-      if (near(g, 0, tor, 12).length) once('later', 'Leave Toramana for now. If he rides away, his elephants go with him.', tor, true);
+      if (near(g, 0, tor, 12).length) once('later', 'Leave King Toramana for now. If he rides away, his elephants go with him.', tor, true);
       if (T.home >= NEED) { T.tor = 'charge'; T.first = all.length; say(g, 'King Toramana has seen his elephants in the sugar cane. He is coming himself.', true); ping(g, tor); for (const u of all) { u.post = null; u.order = null; } }
     } else {
       hunt(g, all.filter((u) => u !== tor), null); if (!tor.order) { const foe = near(g, 0, tor, 40).sort((a, b) => far(a, tor) - far(b, tor))[0]; if (foe) g.cmdMove([tor], foe.x, foe.y, true); }
@@ -170,12 +174,12 @@ export const risthal = {
     const T = g.task, out = [{ ...CANE, r: 5.5 }]; if (T.tor === 'rear') for (const c of GROVES) out.push({ ...c, r: 6 });
     for (const E of theirs(g)) out.push({ x: E.x, y: E.y, r: RING, bad: foes(g).some((u) => far(u, E) < (u.troop !== undefined ? AWAY : CLOSE)) }); return out;
   },
-  dust(g) { const T = g.task, E = theirs(g); return T.won ? [] : T.cols.map((C, c) => ({ C, E: E.filter((e) => e.col === c) })).filter((x) => x.C.moving && x.E.length).map((x) => ({ ...mid(x.E), big: true })); },
+  dust(g) { const T = g.task, E = theirs(g); return T.won ? [] : T.cols.map((C, c) => ({ C, E: E.filter((e) => e.col === c) })).filter((x) => x.C.moving && x.E.some((e) => e.path)).map((x) => ({ ...mid(x.E), big: true })); },
   tasks(g) {
     const T = g.task, E = theirs(g), ours = taken(g).length, tor = mine(g, 1, 'toramana')[0], out = [{ text: `Elephants home: ${T.home} of ${NEED}`, bar: Math.min(1, T.home / NEED) }];
     if (ours > T.home) out.push({ text: `Led by the king’s men: ${ours - T.home}` });
-    if (T.tor === 'charge') { out.push({ text: `Drive Toramana away${tor ? ` (${Math.round((tor.hp / tor.maxHp) * 100)}%)` : ''}`, bad: true }); return out; }
-    out.push({ text: `Still with Toramana: ${E.length}`, bad: E.length + ours < NEED + 1 });
+    if (T.tor === 'charge') { out.push({ text: `Drive King Toramana away${tor ? ` (${Math.round((tor.hp / tor.maxHp) * 100)}%)` : ''}`, bad: true }); return out; }
+    out.push({ text: `Still with King Toramana: ${E.length}`, bad: E.length > 0 && E.length + ours < NEED + 1 });
     const take = Math.max(0, ...E.map((e) => e.take)), fear = Math.max(0, ...E.map((e) => e.fright)), riders = foes(g).filter((u) => u.troop !== undefined && !u.away).length;
     if (take > 0) out.push({ text: 'The ring is closing', bar: take }); if (fear > 20) out.push({ text: `Frightened by arrows: ${Math.round(fear)}%`, bad: true, bar: fear / 100 });
     out.push({ text: `Huna riders: ${riders}`, bad: riders > 6 });
@@ -187,9 +191,11 @@ export const risthal = {
 
   truth: '<b>What happened about 515:</b> for a long time nobody knew. In 1983 a stone was found at Risthal, near Mandsaur. It says that King Prakashadharma beat Toramana and made his title of a great king an empty word. It also says that he shot down Toramana’s elephants with arrows, and had seats made from their tusks for holy men. In the game nobody harms them. Toramana was no mere robber: coins and other stones show him as a king with governors and scribes. Until that stone was found, hardly anybody knew the king who had beaten him.',
   ending(g) {
-    if (g.over === 'victory') return ['The elephants of Malwa', 'Toramana was gone, and his elephants were standing in the river of Malwa and splashing. Now everybody knew where Malwa was.'];
+    if (g.over === 'victory') return ['The elephants of Malwa', 'King Toramana was gone, and his elephants were standing in the river of Malwa and splashing. Now everybody knew where Malwa was.'];
     if (g.task.end === 'king') return ['King Prakashadharma is wounded', 'King Prakashadharma was wounded, and his men carried him home to Dashapura. Keep him behind the spearmen, and away from the riders.'];
-    return [g.task.end === 'spent' ? 'Too few are left' : 'Toramana keeps his elephants', 'Toramana had kept his elephants, and King Prakashadharma had lost his army. Get the riders away first, and be patient.'];
+    if (g.task.end === 'spent') return ['Too few are left', 'King Prakashadharma had too few men left. The riders cannot be caught in the open. Fight them among the trees, and call the men back when they run after them.'];
+    if (g.task.home) return ['King Toramana keeps his elephants', 'Some of the elephants stood in the sugar cane, but King Toramana had kept the others. Lure his riders among the trees, and leave three men with every elephant that is taken.'];
+    return ['King Toramana keeps his elephants', 'King Toramana had kept his elephants. The riders cannot be caught in the open. Lure them among the trees, and surround the elephants when they stand alone.'];
   },
 };
 
@@ -217,8 +223,8 @@ export const sondani = {
     sights: [['well', field.marks.Villages[0] + 1, field.marks.Villages[1] - 1], ['haystack', field.marks.Villages[0] - 5, field.marks.Villages[1] + 5], ['cart', field.marks.Villages[0] + 6, field.marks.Villages[1] + 2], ['well', field.marks.Sondani[0] + 3, field.marks.Sondani[1] + 3], ['cart', field.marks.King[0] - 6, field.marks.King[1] + 3]],
   }),
   story: 'King Mihirakula of the Hunas, Toramana’s son, had come with more riders than his father ever had. Malwa alone could not stop him. <b>King Yashodharman</b> of Malwa had written to three neighbours. All three had come, and each of them wanted something. One wanted his villages guarded. One wanted the place of honour on the right. The third wanted to go home before the rains. If one of them was forgotten, he would leave in the middle of the battle. King Yashodharman had to remember all three, and only then look to the enemy.',
-  hint: 'Give each ally what he asked for before the battle, and keep Mihirakula busy until all three attack together.',
-  goals: ['Keep three allies on King Yashodharman’s side', 'Drive King Mihirakula from Malwa', 'Keep King Yashodharman alive'],
+  hint: 'Give each ally what he asked for before the battle, and keep King Mihirakula busy until all three attack together.',
+  goals: ['Keep three allies on King Yashodharman’s side', 'Drive King Mihirakula from Malwa', 'Keep King Yashodharman safe'],
 
   setup(g) {
     const D = F('Dashapura'), S = F('Sondani');
@@ -256,12 +262,13 @@ export const sondani = {
     if (!K) return done(T.gap ? 'ally' : 'king', 'defeat'); if (soldiers(g, 0).length < 8) return done(T.gap ? 'ally' : 'spent', 'defeat');
     if (T.gap) { hunt(g, all, K, 30); if (g.time > T.gap + 30) done('ally', 'defeat'); for (const u of mine(g, 0)) if (u.home) { walk(g, u, WEST, 4); if (far(u, WEST) < 6 || g.time > u.home + 50) leave(g, u); } return; }
     if (g.time > 4) once('camps', 'Three camps beside ours, with three different flags.', KING); if (g.time > 11) once('first', 'The first ally asks: who is guarding my villages?', VILLAGES); if (g.time > 19) once('second', 'The second is standing on the left. He looks angrily at King Yashodharman.', LEFT, true);
-    if (g.time > 27 && !T.a[1].moved && own(g).filter((u) => far(u, RIGHT) < HONOUR).length >= 3) once('right', 'The place of honour is on the right, and King Yashodharman’s own men are standing there.', RIGHT); if (g.time > 36) once('third', 'The third ally is still arming his elephants. He keeps looking at the sky.', ALLIES[2].at);
+    if (g.time > 27 && !T.a[1].moved && own(g).filter((u) => far(u, RIGHT) < HONOUR).length >= 3) once('right', 'The place of honour is on the right, the lower ring, and King Yashodharman’s own men stand there. Let them change places with the second ally: he to the right, the king’s own men to the left.', RIGHT); if (g.time > 36) once('third', 'The third ally is still arming his elephants. He keeps looking at the sky.', ALLIES[2].at);
 
     // ---- the three wishes
     const A = T.a, watch = mineOwn.filter((u) => far(u, VILLAGES) < HAMLET).length, onRight = mineOwn.filter((u) => far(u, RIGHT) < HONOUR).length, onLeft = mineOwn.filter((u) => far(u, LEFT) < 9).length, raiders = all.filter((u) => u.raid && far(u, VILLAGES) < HAMLET + 2).length, rain = RAIN[lvl];
     if (!A[1].moved && onRight < 3 && onLeft >= 4 && g.time > 22) { A[1].moved = g.time; say(g, 'The right is free. The second ally rides to it with his head high.'); ping(g, RIGHT); for (const u of ofAlly(g, 1)) u.post = { x: RIGHT.x + u.post.dx, y: RIGHT.y + u.post.dy, dx: u.post.dx, dy: u.post.dy }; } // the king changes places with him: his own men leave the right and stand on the left
     if (!A[1].moved && onRight < 3 && onLeft < 4 && g.time > 30) once('swap', 'The second ally will not leave the left open. Send some of the king’s own men there, and he will ride to the right.', LEFT, true);
+    if (!T.go) keepPlaces(g, mineOwn, [{ ...VILLAGES, r: HAMLET }, ...[LEFT, CENTRE, RIGHT].map((p) => ({ ...p, r: HONOUR }))], 6); // the guard goes back to the villages after a chase, and the line back to its place
     const kept = [watch >= WATCH, !!A[1].moved, true]; T.watch = watch; T.empty = raiders && !watch ? T.empty + 1 : 0;
     const place = (k) => (k === 1 && A[1].moved ? RIGHT : ALLIES[k].at), busy = A.map((a, k) => all.some((u) => far(u, place(k)) < 11)); T.busy = busy.indexOf(true); // an ally who is fighting makes ready slowly
     if (g.time > 70 && T.busy >= 0 && !T.go) once('busy', 'An ally who is fighting is slow to make ready. Help him to drive the riders off.', place(T.busy));
@@ -284,7 +291,7 @@ export const sondani = {
       if (g.time > T.next) {
         const n = T.wave++, to = [LEFT, ALLIES[2].at, CENTRE, ALLIES[0].at, LEFT, RIGHT][n % 6], at = between(CAMP, FIELD, 0.55); T.next = g.time + EVERY[lvl];
         for (const u of [...ranks(g, 'hunarider', 1, at.x, at.y, lot(g, 6 + Math.min(2, n)), 5), ...ranks(g, 'hunaroyal', 1, at.x + 2, at.y + 4, lot(g, 3 + Math.min(1, n)), 5)]) { u.wave = n + 1; g.cmdMove([u], to.x, to.y, true); }
-        if (!once('riders', 'Mihirakula’s riders are coming. Hold the line!', to, true)) { say(g, 'More riders are coming at the line.', true); ping(g, to); }
+        if (!once('riders', 'King Mihirakula’s riders are coming. Hold the line!', to, true)) { say(g, 'More riders are coming at the line.', true); ping(g, to); }
       }
       if (!T.alone && mineOwn.filter((u) => far(u, CAMP) < 15).length >= 8) { T.alone = g.time; say(g, 'King Mihirakula sees that King Yashodharman has come without his friends. All his riders turn round.', true); ping(g, CAMP); const at = { x: CAMP.x + 6, y: CAMP.y - 8 }; for (const u of [...ranks(g, 'hunarider', 1, at.x, at.y, lot(g, 16), 6), ...ranks(g, 'hunaroyal', 1, at.x + 4, at.y + 4, lot(g, 12), 6)]) u.wave = 8; for (const u of camp) u.post = null; }
       if (A.every((a) => a.r >= 100)) { T.go = g.time; say(g, 'All three are ready. Now, together!'); ping(g, CAMP); for (const u of mine(g, 0)) if (u.ally !== undefined) u.order = null; }
@@ -295,7 +302,8 @@ export const sondani = {
     hunt(g, all.filter((u) => u.wave || (u.camp && !u.post))); guard(g, camp, 13);
 
     // ---- beaten, he bows his head
-    if (!M || M.fled) { T.won = g.time; say(g, 'Mihirakula is bowing his head. Let him go.'); ping(g, M || CAMP); return; }
+    T.guards = camp.filter((u) => u !== M).length;
+    if (!M || M.fled) { T.won = g.time; say(g, 'King Mihirakula is bowing his head. Let him go.'); ping(g, M || CAMP); return; }
     if (T.go && g.time - T.go > 100 && !T.stalled && near(g, 0, CAMP, 14).length < 5) { T.stalled = 1; say(g, 'The attack has stalled. Send every man who can still fight at the camp before the rain comes.', true); ping(g, CAMP); }
     if (T.go && camp.length - 1 <= 3 && near(g, 0, M, 12).length > 5) { M.fled = true; M.order = null; }
   },
@@ -307,18 +315,19 @@ export const sondani = {
   },
   dust(g) { const w = foes(g).filter((u) => (u.wave || u.raid) && !near(g, 0, u, 12).length); return w.length > 3 ? [{ ...mid(w), big: w.length > 9 }] : []; },
   tasks(g) {
-    const T = g.task, lvl = g.difficulty, A = T.a, M = mine(g, 1, 'mihirakula')[0], rain = RAIN[lvl] - g.time, out = [], leaves = (a) => clock(a.p / TIRE[lvl]);
+    const T = g.task, lvl = g.difficulty, A = T.a, M = mine(g, 1, 'mihirakula')[0], rain = RAIN[lvl] - g.time, out = [], leaves = (a) => clock(Math.min(a.p / TIRE[lvl], a === A[0] && T.empty ? GRACE[lvl] - T.empty : 1e9));
     if (T.gap) return [{ text: `${ALLIES[T.out].name} has gone home`, bad: true }, { text: 'The riders are through the gap', bad: true }];
+    if (T.go) out.push({ text: 'First and second ally: they are attacking' }); else {
     out.push(T.watch >= WATCH ? { text: `First ally: ${T.watch} at his villages`, bar: A[0].r / 100 } : { text: A[0].p < 100 ? `Villages: ${T.watch} of ${WATCH} men, ${leaves(A[0])} left` : `First ally: villages need ${WATCH} men`, bad: true, bar: A[0].p / 100 });
-    out.push(A[1].moved ? { text: 'Second ally: on the right', bar: A[1].r / 100 } : { text: T.free ? 'Second ally: 4 men to the left' : A[1].p < 100 ? `Second ally leaves in ${leaves(A[1])}` : 'Second ally: wants the right', bad: true, bar: A[1].p / 100 });
+    out.push(A[1].moved ? { text: 'Second ally: on the right', bar: A[1].r / 100 } : { text: T.free ? 'Second ally: 4 men to the left' : A[1].p < 100 ? `Second ally leaves in ${leaves(A[1])}` : 'Second ally: wants the right', bad: true, bar: A[1].p / 100 }); }
     out.push({ text: T.go ? `Third ally: rain in ${clock(Math.max(0, rain))}` : `Third ally: ${Math.round(A[2].r)}% ready, rain in ${clock(Math.max(0, rain))}`, bad: rain < 120, bar: T.go ? undefined : A[2].r / 100 });
-    out.push(T.go ? { text: `Drive Mihirakula away${M ? ` (${Math.round((M.hp / M.maxHp) * 100)}%)` : ''}`, bad: true } : { text: A.every((a, k) => k === 2 || a.r > 0) ? 'Hold the line until all are ready' : 'Give each ally his wish' }); return out;
+    out.push(T.go ? { text: `Drive King Mihirakula away: ${T.guards ?? 0} ${T.guards === 1 ? 'guard' : 'guards'} still with him`, bad: true } : { text: A.every((a, k) => k === 2 || a.r > 0) ? 'Hold the line until all are ready' : 'Give each ally his wish' }); return out;
   },
   risks: (g) => { const K = mine(g, 0, 'yashodharman')[0]; return K ? [alive('King Yashodharman', K)] : []; },
 
   truth: '<b>What happened about 528:</b> two tall stone pillars at Sondani, near Mandsaur, say that Mihirakula had to bow his head before King Yashodharman. They say much more: that he ruled from the Himalaya to the sea. That is surely too much. After some ten years nothing more is heard of his empire. The Chinese traveller Xuanzang, a hundred years later, gives the victory to another king, Baladitya, whose mother asked him to spare the prisoner. It is told that Mihirakula went to Kashmir and ruled there. Books call him cruel. Most were written long after his time. But a Chinese monk who had met him also wrote that his people were unhappy.',
   ending(g) {
-    if (g.over === 'victory') return ['Mihirakula bows', 'Mihirakula had bowed before King Yashodharman. By evening the king’s three friends were already arguing about who had done the most.'];
+    if (g.over === 'victory') return ['King Mihirakula bows', 'King Mihirakula had bowed before King Yashodharman. By evening the king’s three friends were already arguing about who had done the most.'];
     if (g.task.end === 'king') return ['King Yashodharman is wounded', 'King Yashodharman was wounded, and his guards carried him to Dashapura. Keep him behind the line.'];
     if (g.task.end === 'spent') return ['Too few are left', 'King Yashodharman had too few men left. Let them rest between the waves, let the allies carry their share, and attack only when all three are ready.'];
     if (g.task.out === 2) return ['The rain has come', 'The rain came before King Mihirakula was beaten, and the third ally went home to sow his fields. When all three are ready, attack at once and with every man.'];

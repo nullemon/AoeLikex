@@ -93,6 +93,17 @@ export function guard(g, units, reach = 9) {
   }
 }
 
+// The player's own men keep a place too: whoever stands there with nothing to do goes back to it after a chase, and does not chase further than reach. places: [{ x, y, r }]; an order of the player always counts more.
+export function keepPlaces(g, units, places, reach = 6) {
+  for (const u of units) {
+    if (u.def.hero) continue; const o = u.order, back = !!u.kept && !!u.kept.back && !!o && o.t === 'move' && o.x === u.kept.bx && o.y === u.kept.by;
+    if (o && !back && (!o.auto || o.resume)) { delete u.kept; continue; }
+    if (!u.kept) { if (!o && !u.path) { const p = places.find((q) => far(u, q) < q.r); if (p) u.kept = { x: u.x, y: u.y }; } continue; }
+    if (!places.some((q) => far(q, u.kept) < q.r + 1)) { delete u.kept; continue; } // the place itself has moved on
+    if (back) continue; if (far(u, u.kept) > (o ? reach : 2.5)) { g.cmdMove([u], u.kept.x, u.kept.y, false); if (u.order) { u.kept.back = 1; u.kept.bx = u.order.x; u.kept.by = u.order.y; } }
+  }
+}
+
 // Off the field without a count of the dead: they withdrew, ran off or went home.
 export const leave = (g, u) => { u.dead = true; g.players[u.owner].pop -= u.def.pop; };
 

@@ -9,7 +9,7 @@
   "goals": [
    "Win four lords to the Rani’s side",
    "Take back the gate of Warangal",
-   "Keep Rani Rudrama Devi alive"
+   "Keep Rani Rudrama Devi safe"
   ],
   "messages": [
    "The gates of Warangal are shut. The guards will not say on whose order.",
@@ -43,10 +43,10 @@
    "More riders from the city!",
    "More men are running from the palace to the gate!",
    "The gate is open",
-   "The Rani is led from the field",
+   "Rani Rudrama Devi is led from the field",
    "Too few are left",
    "The lords have decided",
-   "Rani Rudrama Devi was wounded, and her riders took her away from Warangal. Keep her behind the soldiers when the riders from the city come.",
+   "Rani Rudrama Devi was wounded, and her riders took her away from Warangal. Keep her behind the soldiers in every fight.",
    "The Rani had too few men left to ride before any hall. Let them rest between the fights, and do not fight under the wall.",
    "Lord of the rebels",
    "One of the great lords who shut the gate. He cannot bear that a woman rules him. Hurt badly enough, he rides away.",
@@ -55,7 +55,11 @@
    "Lords against the Rani: {n} (with three, all is lost)",
    "Rani Rudrama Devi is in the first row, and every blade is for her. Take her behind her soldiers!",
    "The Rani’s guards draw her back behind the soldiers. Leave her there while they fight.",
-   "This village on the road is loyal. Its people can work the fields, and its barracks and stable train men for the Rani while she rides to the lords."
+   "This village on the road is loyal. Its people can work the fields, and its barracks and stable train men for the Rani while she rides to the lords.",
+   "Rani Rudrama Devi rides with the army. Before a fight, send her by herself to a safe place behind it.",
+   "Rani Rudrama Devi is wounded. Take her behind her soldiers, or her riders will lead her away!",
+   "Take back the gate of Warangal: 1 rebel, 3 more groups from the palace",
+   "a rider with gifts is on his way to him"
   ],
   "won": "The gate was open, and the lords who had shut it were gone. From the next day Rani Rudrama Devi had to rule those who had only watched.",
   "lost": "The gate stayed shut, and the lords who had waited made up their minds against the Rani. Let the lords see the Rani first, and go to the wall after that.",
@@ -81,7 +85,7 @@
   "goals": [
    "Hold Warangal for fifteen days",
    "Then drive King Mahadeva’s army away",
-   "Keep Rani Rudrama Devi alive"
+   "Keep Rani Rudrama Devi safe"
   ],
   "messages": [
    "They are at the ditch. They did not think that it would be so wide.",
@@ -92,8 +96,8 @@
    "Open the gates! All horsemen, after them!",
    "The road to Devagiri is full of what they have thrown away.",
    "They are bringing up stone throwers in the north-west.",
-   "They are coming over the western causeway, with elephants!",
-   "They are coming over the eastern causeway, with elephants!",
+   "They are coming over the western causeway, at the upper left, with elephants!",
+   "They are coming over the eastern causeway, at the lower right, with elephants!",
    "More men with baskets of earth in the south!",
    "The ditch in the south is half full. Shoot the men with the baskets!",
    "They have filled the ditch in the south!",
@@ -103,7 +107,7 @@
    "Too few horsemen are left to follow King Mahadeva far.",
    "King Mahadeva’s elephant has turned. He is riding for Devagiri as fast as it will carry him.",
    "King Mahadeva rides home",
-   "The Rani is led from the wall",
+   "Rani Rudrama Devi is led from the wall",
    "Between the walls",
    "Rani Rudrama Devi was wounded and carried into the inner fort. Keep her away from the gates when the elephants come.",
    "The enemy stood between the two walls, and the Rani’s horsemen were spent too early. Keep them for the last day.",
@@ -114,8 +118,13 @@
    "His horse was ridden out beyond the ditch before the last day, and it is tired now.",
    "The walls have held",
    "The walls had held for fifteen days. King Mahadeva’s army marched home in good order, and it never came again. Fresh horsemen on the last day would have made him hurry.",
-   "The stores of Warangal are full. Send the villagers to the fields, and train soldiers in the barracks, the range and the stable before the first attack.",
-   "There is no gold to mine at Warangal: the stores must last for the fifteen days. The fields between the walls are sown again by themselves."
+   "The stores of Warangal are full. Send the villagers to the fields, and train soldiers in the barracks, the range and the stable before the first attack. When there is no more room, new houses must be built.",
+   "There is no gold to mine at Warangal: the stores must last for the fifteen days. The fields between the walls are sown again by themselves.",
+   "The western gate is broken and stays open. Keep men there until the last day.",
+   "The eastern gate is broken and stays open. Keep men there until the last day.",
+   "The horsemen who leave the walls before the last day tire their horses. Keep the others inside.",
+   "The walls have held. That is enough.",
+   "Horsemen kept for the last day: 5 fresh, 12 tired"
   ],
   "won": "King Mahadeva was riding home, and he was in a hurry. Nobody had tried the walls before. Now they had held.",
   "lost": "The enemy stood between the two walls, and the Rani’s horsemen were spent too early. Keep them for the last day.",
@@ -144,13 +153,13 @@
   ],
   "messages": [
    "They are putting up the Rani’s tent on the rise, where everyone can see it.",
-   "Mallikarjuna asks the Rani once more to go. She asks him for his arm instead.",
+   "General Mallikarjuna asks Rani Rudrama Devi once more to go. She asks him for his arm instead.",
    "Dust in the south. That is Amba-deva.",
    "The left side is giving way. Go there, and they will turn round.",
    "The messenger needs an open road. Hold it for him!",
    "General Mallikarjuna is wounded. The men are looking at the Rani.",
    "The messenger is through. Warangal will know in time.",
-   "Amba-deva’s riders have gone round the camp. They are on the road to Warangal.",
+   "Amba-deva’s riders have gone round the camp and shut the road to Warangal. Bring the Rani a little nearer to it, and the soldiers there will stand.",
    "Amba-deva himself is coming, with all his horsemen.",
    "The letter to Prataparudra is written. The messenger waits for an open road.",
    "Riders from behind the village! They want the messenger.",
@@ -158,14 +167,20 @@
    "The men on the road are running. Nobody there can see the Rani.",
    "The right side is giving way. They cannot see the Rani from there.",
    "The front is giving way. They cannot see the Rani from there.",
-   "The soldiers ran before it was evening, and nobody stood around the Rani’s tent any more. Keep the Rani close to the side that is giving way.",
+   "The soldiers ran before it was evening, and nobody stood around the Rani’s tent any more. Keep Rani Rudrama Devi close to the side that is giving way.",
    "Evening",
    "The camp is empty",
    "The road is shut",
    "The Rani’s general. He asked her to stay at home. Men who fight beside him do not run.",
    "Losing heart far from her",
    "He waits by the Rani’s tent until her letter is written.",
-   "Messenger to Warangal"
+   "Messenger to Warangal",
+   "Nobody runs who stands in the ring round Rani Rudrama Devi, or in the smaller ring round General Mallikarjuna.",
+   "Amba-deva’s men are coming from the left.",
+   "Amba-deva’s men are coming from the right.",
+   "Bring the messenger to the road to Warangal: the letter is being written, 2:20",
+   "Soldiers who stand: 53 (at least 10), 3 have run",
+   "It was evening. The camp still stood, and the messenger was far away. The Rani’s grandson had the kingdom, and he had time."
   ],
   "won": "It was evening. The camp was lost, but the Rani’s grandson had the kingdom, and he had time.",
   "lost": "The messenger did not get through, and Warangal heard the news from Amba-deva. Clear the road first, then hold the camp.",

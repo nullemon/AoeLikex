@@ -15,8 +15,8 @@ export const PLAY = {
     const storm = () => { march(g, body, file.CAMP, 5); K.weak = K.hp < K.maxHp * (K.weak ? 0.8 : 0.5); const L = Math.max(1, far(here, file.CAMP)), back = { x: here.x + ((here.x - file.CAMP.x) / L) * (K.weak ? 14 : 5), y: here.y + ((here.y - file.CAMP.y) / L) * (K.weak ? 14 : 5) }; flee(g, [K], back, 3); };
     if (mode === 'rush') return storm();
     const F = file.FIRES, stops = mode === 'moth' ? [0, 6, 'picket', 5, 7, 1, 2, 3, 4] : mode === 'half' ? [0, 6, 5, 7] : [0, 1, 2, 'tusk', 3, 4, 5, 6, 7], todo = stops.find((k) => (k === 'tusk' ? !T.tusk : k === 'picket' ? g.ents.some((u) => u.picket && !u.dead && !u.fled) : !T.fire[k]));
-    const wake = file.DAWN + file.WAKE[g.difficulty];
-    if (todo === undefined || (mode !== 'late' && g.time > wake - 95)) { if (mode === 'late' && !T.woke) return march(g, body, here, 6); if (g.time < file.DAWN - 25 && mode !== 'moth') return march(g, body, here, 6); return storm(); }
+    const wake = (g.task.dawn ?? file.DAWN) + file.WAKE[g.difficulty];
+    if (todo === undefined || (mode !== 'late' && g.time > wake - 95)) { if (mode === 'late' && !T.woke) return march(g, body, here, 6); if (g.time < (g.task.dawn ?? file.DAWN) - 25 && mode !== 'moth') return march(g, body, here, 6); return storm(); }
     const to = todo === 'tusk' ? file.TUSKERS : todo === 'picket' ? file.PICKET : F[todo].at;
     const slow = body.filter((u) => far(u, here) > 10).length > body.length * 0.25; if (slow && far(here, to) > 9) { march(g, body, here, 4); flee(g, [K], here, 3); return; }
     march(g, body, to, 4); const fight = men(g, 1).some((u) => far(u, K) < 8); if (far(here, to) < 9 && !fight) flee(g, [K], to, 1.2); else flee(g, [K], here, 3);

@@ -397,8 +397,8 @@ export const UNITS = {
   mihirakula: {
     name: 'Mihirakula, King of the Hunas', art: 'companion', hp: 760, atk: 17, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
-    brief: 'Son of Toramana. Beaten, he bows his head.',
-    desc: 'Son of Toramana. Most of what is told of him was written by others, long after his time. When he is beaten, he bows his head.',
+    brief: 'Son of King Toramana. Beaten, he bows his head.',
+    desc: 'Son of King Toramana. Most of what is told of him was written by others, long after his time. When he is beaten, he bows his head.',
   },
   hunarider: {
     name: 'Huna Horse Archer', art: 'ghuridarcher', hp: 78, atk: 5, range: 5, cooldown: 1.8, speed: 3.8, los: 6, pop: 1,
@@ -413,7 +413,7 @@ export const UNITS = {
     desc: 'An armoured horseman who rides beside the king of the Hunas. Meet him with spears.',
   },
   hunaelephant: { // nobody strikes at it: it is surrounded, and then it follows the men who took it
-    name: 'Elephant of Toramana', art: 'elephant', unarmed: true, hp: 400, range: 0.8, cooldown: 9, speed: 1.5, los: 5, pop: 0,
+    name: 'Elephant of King Toramana', art: 'elephant', unarmed: true, hp: 400, range: 0.8, cooldown: 9, speed: 1.5, los: 5, pop: 0,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05,
     brief: 'Not to be harmed. Surround it.',
     desc: 'A war elephant with gold on its forehead. It listens to the man on its neck. Nobody harms it: drive its guards away and surround it.',
@@ -518,10 +518,10 @@ export const UNITS = {
   },
   // ---- Rani Rudrama Devi (js/missions/rudrama.js). Stand-ins until they have figures of their own; she is led away, never struck down.
   rudrama: {
-    name: 'Rani Rudrama Devi', art: 'rajput', hp: 760, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.7, los: 9, pop: 1, hero: true, flees: 0.35,
+    name: 'Rani Rudrama Devi', art: 'rajput', hp: 760, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.7, los: 9, pop: 1, hero: true, flees: 0.15,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.5 },
-    brief: 'The Rani of the Kakatiyas. She must stay alive.',
-    desc: 'Daughter of King Ganapati. She rules under a king’s name, Rudradeva Maharaja, and rides in a man’s dress. If she must leave the field, all is lost.',
+    brief: 'The Rani of the Kakatiyas. If she is led away, the battle is lost.',
+    desc: 'Daughter of King Ganapati. She rules under a king’s name, Rudradeva Maharaja, and rides in a man’s dress. If she is wounded and led away, the battle is lost.',
   },
   prasaditya: {
     name: 'Prasaditya', art: 'rajput', hp: 560, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
@@ -1433,14 +1433,14 @@ export const UNITS = {
   skandaprince: {
     name: 'Prince Skandagupta', art: 'samudragupta', hp: 640, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Prince of the Guptas. If he falls, all is lost.',
-    desc: 'Prince of the Guptas. His army was beaten today, and he slept on the bare ground like his men. If he falls, all is lost. Rest heals his wounds slowly.',
+    brief: 'Prince of the Guptas. If he is wounded, the battle is lost.',
+    desc: 'Prince of the Guptas. His army was beaten today, and he slept on the bare ground like his men. If he is badly wounded, the battle is lost. Rest heals his wounds slowly.',
   },
   skandagupta: {
     name: 'Samrat Skandagupta', art: 'samudragupta', hp: 720, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Emperor of the Guptas. If he falls, all is lost.',
-    desc: 'Emperor of the Guptas. He guards the grain of the empire and lets the riders have the empty land. If he falls, all is lost. Rest heals his wounds slowly.',
+    brief: 'Emperor of the Guptas. If he is wounded, the battle is lost.',
+    desc: 'Emperor of the Guptas. He guards the grain of the empire and lets the riders have the empty land. If he is badly wounded, the battle is lost. Rest heals his wounds slowly.',
   },
   enemychief: {
     name: 'Commander of the Enemies', art: 'horseman', hp: 560, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.3,

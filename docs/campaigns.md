@@ -919,8 +919,8 @@ Not one hero but several: [Nagabhata I](https://en.wikipedia.org/wiki/Nagabhata_
 | Chapter | Known | Idea |
 |---|---|---|
 | 1. The lords who would not (1260s), W | A revolt; that two half-brothers took Warangal stands only in the late book | Loyal chiefs declare for you one by one as you show yourself before their halls |
-| 2. Mahadeva at Warangal (about 1268 to 1270), W | She beat off the Yadava king; both sides claim the victory | Fifteen days of siege, then a chase. Two walls and a wet ditch, which she built herself |
-| 3. Ambadeva (1289), L | She was killed, with her general Mallikarjuna, probably in the war against her vassal Ambadeva. She was about seventy **(m)** | An old queen: weak in body, but no man near her runs away |
+| 2. Mahadeva at Warangal (the 1260s), W | She beat off the Yadava king; both sides claim the victory | Fifteen days of siege, then a chase. Two walls and a wet ditch, which she built herself |
+| 3. Amba-deva (1289), L | She was killed, with her general Mallikarjuna, probably in the war against her vassal Amba-deva. She was about eighty (P. V. P. Sastry; others say about seventy) **(m)** | An old queen: weak in body, but no man near her runs away |
 
 ### Krishnadevaraya (Vijayanagara). Shahi Age
 [Krishnadevaraya](https://en.wikipedia.org/wiki/Krishnadevaraya), [Raichur](https://en.wikipedia.org/wiki/Battle_of_Raichur), [Eaton on Raichur](https://www.cambridge.org/core/journals/modern-asian-studies/article/kiss-my-foot-said-the-king-firearms-diplomacy-and-the-battle-for-raichur-1520/C1119D2078354BEEC93D5F35517A700F) (x). Muslims served in his army, Hindus in Bijapur's; historians reject the picture of a war of religions.

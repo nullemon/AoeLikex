@@ -8,7 +8,7 @@ North is up and to the right (the land is turned by 45 degrees so that the four 
 The story is about the Rani's own city and the lords around it, so the land is the real country round Warangal: the city in the middle, the old capital Hanamkonda with its rocks and its lake to the north-west, open plain all around.
 
 ## Sources
-- [Rudrama Devi](https://en.wikipedia.org/wiki/Rudrama_Devi): read. The revolt; the lords who later bore the titles *raya-sthapan-acharya* (Kannara-nayaka, Mallikarjuna-nayaka, Amba-deva of the Kayasthas) and *svami-drohara-ganda* (Gundaya-nayaka of the Malyalas, Machaya-nayaka); Prasaditya, whose family chronicle tells his part; Janniga-deva, chief of the Kayasthas until 1272, elder brother of Amba-deva.
+- [Rudrama Devi](https://en.wikipedia.org/wiki/Rudrama_Devi): read. The revolt; the lords who later bore the titles *raya-sthapan-acharya* (Kannara-nayaka, Mallikarjuna-nayaka, Amba-deva of the Kayasthas) and *svami-drohara-ganda* (Gundaya-nayaka of the Malyalas, Machaya-nayaka); Prasaditya, whose family chronicle tells his part; Janniga-deva, chief of the Kayasthas until about 1270, elder brother of Amba-deva.
 - [Warangal Fort](https://en.wikipedia.org/wiki/Warangal_Fort): read. 17.9558 N, 79.6144 E; the stone wall of King Ganapati, about 1.2 km across, which Rani Rudrama Devi made higher; her outer wall of earth and its ditch came later and are not on this land.
 - Hanamkonda and its lake: 18.0037 N, 79.5748 E and 17.9948 N, 79.5823 E, from memory, not checked against a page.
 
