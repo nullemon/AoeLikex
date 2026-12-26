@@ -185,19 +185,31 @@ def wave(c, k):
     return c['fine'](c['q'][int(k) % LOOP].astype(float) / 8000, 31, 19, FINE).reshape(-1, 3) + (0, 0, TOP)
 
 
+def ferry(pos, t):
+    """The ferry of the opening film (opening_river.Ferry with LIVE: the boatman who really poles, the woman on the thwart, their hands) set on this river: it crosses at the place t of the course, .9 m a second, at picture 1344 it is in mid-stream."""
+    import __main__ as P; from mathutils import Matrix; keep_ = list(sys.argv); os.environ.setdefault('LIVE', '1'); sys.argv = [keep_[0], 'draw', keep_[1] if len(keep_) > 1 else '.', 'river', '0']
+    import opening_river as OR, opening_land as LA; sys.argv = keep_; before = set(bpy.data.objects); f = OR.Ferry(LA.stuffs()); p, d = pos(t), pos(t + 6) - pos(t - 6); a = math.atan2(-d[0], d[1]); x0, y0, h, _ = f.course(1344 / 24)
+    root = P.joint(None, (0, 0, 0)); root.matrix_world = Matrix.Translation((p[0], p[1], P.RIVER + .02)) @ Matrix.Rotation(a - h, 4, 'Z') @ Matrix.Translation((-x0, -y0, 0)); [setattr(o, 'parent', root) for o in bpy.data.objects if o not in before and o.parent is None and o is not root]; return f
+
+
 def march(path):
     """Pictures a to b of the round, MARCH=a-b/n@fps, inside BOX. The river with its moored boats is that of moments(), the boat under sail that of glide() at moment k of SAIL pictures (1920), so k may run past the round of the army."""
     import __main__ as P, time; from mathutils import Matrix, Euler, Vector; q, fps = os.environ['MARCH'].split('@'); q, n = q.split('/'); which = [int(v) for v in q.split(',')] if ',' in q or '-' not in q else range(int(q.split('-')[0]), int(q.split('-')[1]) + 1); n, fps = int(n), float(fps); s = bpy.context.scene; B = [float(v) for v in os.environ.get('BOX', '.13,.89,.46,.59' if P.TALL else '.285,.86,.30,.515').split(',')]
     s.render.use_persistent_data = s.render.use_border = s.render.use_crop_to_border = True; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = B; s.cycles.seed = 3; J = [(j, tuple(j.rotation_euler), j.location.z, i * 2.4) for i, j in enumerate(P.BOATS)]
     C = P.COURSE; T = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C[:, :2], axis=0).T))]); pos = lambda t: np.array([np.interp(t, T, C[:, 0]), np.interp(t, T, C[:, 1])]); near = lambda y: T[np.argmin(np.abs(C[:, 1] - y) + 1e3 * (C[:, 0] > 120))]; t0, t1 = near(660), near(304)
-    before = set(bpy.data.objects); P.boat(0, 0, 14, 0, 77, True, False, 3); new = [o for o in bpy.data.objects if o not in before]; j = P.BOATS.pop(); j.location = (0, 0, j.location.z); root = P.joint(None, (0, 0, 0)); [setattr(o, 'parent', root) for o in new if o.parent is None and o is not root]; P.haze(4600., '#9fabbb', '#f0cda2', 220., P.RIVER, 16., .30, .66, focus=6.); V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]
+    alone = os.environ.get('ARMY_ONLY')      # ARMY_ONLY=1: no boat under way in these pictures (for the round of 80 s, which must close on itself: the boats under way are layers of their own)
+    before = set(bpy.data.objects); root = P.joint(None, (0, 0, 0))
+    if not alone: P.boat(0, 0, 14, 0, 77, True, False, 3); new = [o for o in bpy.data.objects if o not in before]; j = P.BOATS.pop(); j.location = (0, 0, j.location.z); [setattr(o, 'parent', root) for o in new if o.parent is None and o is not root]
+    if 1: P.haze(4600., '#9fabbb', '#f0cda2', 220., P.RIVER, 16., .30, .66, focus=6.); V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]
+    fer = ferry(pos, t0 + float(os.environ.get('FERRY_AT', .80)) * (t1 - t0)) if os.environ.get('FERRY', '1') != '0' and not alone else None; s.frame_set(1)
     for k in which:
         f = '%s-%04d.png' % (path, k)
         if os.path.exists(f): continue
         z = time.time(); u = k / n % 1; us = P.sail(k); v = (k / fps / P.ROUND) % 1; w = TAU * v
         for q in V: q.outputs[0].default_value = v
-        for b, e, h0, h in J: b.rotation_euler = (e[0] + R(1.3) * math.sin(3 * w + h), e[1] + R(.6) * math.sin(2 * w + h * 2), e[2] + R(.5) * math.sin(w + h)); b.location.z = h0 + .035 * math.sin(2 * w + h * 1.7)
-        t = t0 + (t1 - t0) * us; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(us * 5)); w = TAU * k / fps; P.wake_at(p[0] + side[0], p[1] + side[1], math.atan2(d[1], d[0])); root.matrix_world = Matrix.Translation((p[0] + side[0], p[1] + side[1], .03 * math.sin(w / 2.6))) @ Euler((R(1.4) * math.sin(w / 3.7), R(.7) * math.sin(w / 2.9), math.atan2(d[1], d[0]))).to_matrix().to_4x4()
+        for b, e, h0, h in J: b.rotation_euler = (e[0] + R(2.8) * math.sin(3 * w + h), e[1] + R(1.2) * math.sin(2 * w + h * 2), e[2] + R(.8) * math.sin(w + h)); b.location.z = h0 + .06 * math.sin(2 * w + h * 1.7)      # the moored boats rock so that it shows from the balcony
+        fer and fer.to(k)
+        t = t0 + (t1 - t0) * us; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(us * 5)); w = TAU * k / fps; P.wake_at(p[0] + side[0], p[1] + side[1], math.atan2(d[1], d[0]), 0. if alone else 1.); root.matrix_world = Matrix.Translation((p[0] + side[0], p[1] + side[1], .03 * math.sin(w / 2.6))) @ Euler((R(1.4) * math.sin(w / 3.7), R(.7) * math.sin(w / 2.9), math.atan2(d[1], d[0]))).to_matrix().to_4x4()
         stand(u); s.render.filepath = f; s.render.image_settings.file_format = 'PNG'; bpy.context.view_layer.update()
         if not os.environ.get('DRYRUN'): bpy.ops.render.render(write_still=True)
         print('march', k, round(time.time() - z), 's', flush=True)
