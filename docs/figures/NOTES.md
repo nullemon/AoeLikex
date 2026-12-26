@@ -218,3 +218,21 @@ In `assets/account/`, clear ground, light from the upper left; all of it is seen
 - Known: palm leaves with a cord hole and a pen were the books of the time; a post for sword practice is ours.
 
 What I do not like: the soldier of `trained` is small at 26 px; the first man in `people` is half hidden by the woman's hair.
+
+## The climbing rope of Sinhagad (`tools/blender/climbrope.py`, `tools/blender/climber.py`)
+
+Proof: `climbrope.png` (in the running game, once by day and once at the light of the battle).
+
+| key | group | what |
+|---|---|---|
+| `climbrope` | decor | knotted rope from a stake on the plateau, down three steps of rock, to a coil at the foot |
+| `climbrope_broken` | decor | the same after it has torn: a frayed end at the first edge, the rest slid down in a heap |
+| `ropeclimber` | units | a Mavala climbing: shield on his back, hand over hand; `walk` 8, `idle` 1; no other movements |
+
+- Made for this one place: the foot of the stake belongs at [44.1, 67.9] in the numbers of the mission (without O), so `['climbrope', 44.1, 67.9]` in `land.sights` is enough. The coil then lies at about [45.6, 76.2]. Stake and coil stand on open ground.
+- The bends, in map pixels from the stake (right, down): 0,0; -58,9; -98,14; -115,20; -134,56; -160,75; -181,95; -195,113; -206,132; -217,155. A man who follows them stays on the rope; the straight line from FOOT to TOP does not touch it everywhere.
+- `render.js` leaves out a sight whose anchor is more than 90 to the side or 20 above the window. The rope reaches 260 to the left and 165 down, so it would vanish while its lower part is still seen: it needs a wider margin or a place among the pictures painted on the ground.
+- The climber is shown through `def.face = 'ropeclimber'` while `u.climb` is set (`art` is not read); direction 6.
+- Known: the fort was scaled at night with ropes or rope ladders. Ours: the knots, the stake, the place, the shield on the back.
+
+What I do not like: the climber's sword is not seen while he climbs.
