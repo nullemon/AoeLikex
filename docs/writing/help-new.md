@@ -1,6 +1,6 @@
 # Help texts for three new things
 
-Plain English, for the help pages and the “i” cards. Written on 26 December 2026. The numbers are the owner’s; the branch this was written on does not have the new rules yet.
+Plain English, for the help pages and the “i” cards. Written on 26 December 2026. The rules are in the game since commit `5d1381d` on `claude/wizardly-curie-rkbddg`, and the numbers agree.
 
 ## Houses and people
 
@@ -18,6 +18,5 @@ More workers on one building make it faster. Two workers need half the time, and
 
 **For whoever builds this in:**
 
-- `js/data.js` still calls the shooting tower “Watchtower”. Every text about it must say Archer Tower: its name, its short name in `js/ui.js`, and the list in `docs/hindi.md`.
 - The card of the house gives room for 5, 7, 9 and 10 people by age. That is not the limit of the age. If both numbers stand close together, say “room” for the house and “limit” for the age.
-- “Two workers need half the time” follows from “four workers four times as fast”. Change it if the game counts in another way.
+- “Two workers need half the time” is how the game counts (`js/game.js`).

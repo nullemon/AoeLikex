@@ -11,6 +11,7 @@ Read on 26 December 2026. Nothing was merged and no builder's file was changed.
 | Two Roads (`maski`), A Jar of Water (`ganges`), The War Gate (`srivijaya`) | Emperor Rajendra Chola | `claude/build-chola`, `f692dee`: see “Battles five to eleven” |
 | Fifteen Days (`warangal`), The Old Queen (`chandupatla`) | Rani Rudrama Devi | `claude/build-rudrama`, `40e82a9`: the same part |
 | A Night on the Bare Earth (`bareearth`), The Grain of the Empire (`granaries`) | Samrat Skandagupta | the same |
+| The Elephants of Toramana (`risthal`), Three Friends and One Enemy (`sondani`) | King Prakashadharma, King Yashodharman | `claude/build-rudrama`, `40e82a9`: see the last part |
 
 The parts down to “Could not be checked” are about the first three battles. Every later battle has its own part at the end.
 
@@ -591,3 +592,106 @@ She is never shown dying, and the battle ends at evening. That is just right.
 - **The name Gangi** at Bhitari and **the name Burhganga** at Kampil.
 - **The palace of Palembang:** its exact spot, and whether it stood at Karanganyar at all.
 - **The games themselves:** the texts and code were read, but no battle was played and no sentence was heard.
+
+---
+
+# King Yashodharman's two battles, and Orugallu again
+
+Read on 26 December 2026 in `claude/build-rudrama` at `40e82a9`. Nothing was merged and no builder's file was changed.
+
+## The most important
+
+1. **The stone of Risthal does not speak of captured elephants.** It says that King Prakashadharma shot them down with arrows at the front of the battle, and had seats made from their tusks for holy men. The truth text says “captured elephants”. The game may show it more kindly, but the truth must say what the stone says.
+2. **“They were all written by his enemies, or long after his time” is not true of King Mihirakula.** The Chinese monk Song Yun met him about 520 and wrote that his people were unhappy. The same sentence stands in `js/data.js`.
+3. **Two endings say that a king “has fallen”:** King Prakashadharma and King Yashodharman. Both should be wounded.
+4. **Places and coordinates of both battles are right,** and both files say openly that the real battlefield is not known.
+
+## The Elephants of Toramana (`risthal`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| The stone was found at Risthal in 1983 and is dated 515 | Right | [Rīsthal inscription](https://en.wikipedia.org/wiki/R%C4%ABsthal_inscription) |
+| It says that King Prakashadharma beat Toramana and made his title an empty word | Right | “rendered the title ‘Lord’ of the Huna king false” |
+| “It also speaks of captured elephants” | **Wrong** | “while they were being shot down by (his) arrows at the battle front”. The seats of ivory for holy men are right |
+| War elephants in Toramana's army are invented (“unsure”) | **Better than the builder thought** | The stone puts his elephants “at the battle front”. Only the gold on their foreheads and the course of the battle are invented |
+| The women of Toramana's house were taken | Right in the place file | The truth text leaves it out. It could be told in one honest sentence, or stay in the notes |
+| Risthal at 24.1319 N, 75.3360 E | Right | OpenStreetMap has the village within 600 m |
+| The road to Dashapura goes on to the south-west | Right | Mandsaur lies about 28 km away, west-south-west |
+| Where they fought | Cannot be known | The file says so |
+| Toramana was coming to Malwa for the first time | **Doubtful** | A stone at Eran shows that he already ruled eastern Malwa: [Toramana](https://en.wikipedia.org/wiki/Toramana) |
+| He was a king with governors and scribes; coins and stones | Right | The same page |
+| “Half of the north obeyed him” | Fair | |
+| He served Malwa after his defeat | Cannot be known | Wikipedia says it as a fact; the builder rightly lists it as unsure |
+| Father of King Yashodharman | Likely | “In all probability”, says the page |
+
+**The truth text**
+
+- **Now:** “It also speaks of captured elephants, from whose tusks he had seats made as gifts. We tell that here, and leave it out of the game.”
+- **Better:** “It also says that he shot down Toramana's elephants with arrows, and had seats made from their tusks for holy men. In the game nobody harms them.”
+- **Now:** “Until that stone was found, the man who beat him was only a name.” The start of the text says that nobody knew of it at all.
+- **Better:** “Until that stone was found, hardly anybody knew the king who had beaten him.”
+
+| Where | It says | Better |
+|---|---|---|
+| Story | “Now he was coming to Malwa.” | Now he was coming to Dashapura. |
+| Story, goals, messages | “Toramana” alone | King Toramana, at least at the first mention and in the goals |
+| Ending in the code | “King Prakashadharma has fallen” | King Prakashadharma is wounded |
+| Text under it | “Dashapura had no other king to send. Keep him behind the spears …” | King Prakashadharma was wounded, and his men carried him home to Dashapura. Keep him behind your spearmen, and away from the riders. |
+| `lost` | “the king had lost his army” | King Prakashadharma had lost his army |
+| Message | “Too few elephants are left to take.” | There are too few elephants left to save. |
+| Message | “Toramana has seen his elephants in the cane.” | King Toramana has seen his elephants in the sugar cane. |
+| Message | “No arrows at the elephants! Surround them.” | Good, keep |
+
+“An elephant does not ask who its king is” is a very good line.
+
+## Three Friends and One Enemy (`sondani`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| About 528 | Right, as the usual guess | [Mihirakula](https://en.wikipedia.org/wiki/Mihirakula): between 525 and 532 |
+| Two pillars at Sondani say that King Mihirakula bowed his head | Right | [Sondani](https://en.wikipedia.org/wiki/Sondani), [Battle of Sondani](https://en.wikipedia.org/wiki/Battle_of_Sondani) |
+| They claim the land from the Himalaya to the sea; surely too much | Right | |
+| “After some ten years nothing more is heard of his empire” | Right | It broke up between about 530 and 540: [Yashodharman](https://en.wikipedia.org/wiki/Yashodharman) |
+| Xuanzang gives the victory to Baladitya, whose mother asked for mercy | Right | He wrote about 630 |
+| King Mihirakula went to Kashmir and ruled there | Right, by Xuanzang | Say “it is told” |
+| All books about him are by enemies, or late | **Wrong** | See above. His own stone at Gwalior also exists, and praises him |
+| Three allies | Cannot be known | Wikipedia speaks of an alliance, but marks it “citation needed”. The builder says so |
+| Sondani 24.0413 N, 75.0918 E, about 4 km south-east of Mandsaur | Right | 4.1 km |
+| Mandsaur on the Shivna, which runs to the Chambal | Right | [Shivna River](https://en.wikipedia.org/wiki/Shivna_River) |
+| The battle was where the pillars stand | Cannot be known | The file says so |
+| The pillars are not on the field | Right to leave out | They came after the victory |
+| Clouds from the west before the rains | Right | The summer rain comes from the south-west |
+
+**The truth text**
+
+- **Now:** “Books call him cruel. They were all written by his enemies, or long after his time.”
+- **Better:** “Books call him cruel. Most were written long after his time. But a Chinese monk who had met him also wrote that his people were unhappy.”
+- **`js/data.js`, now:** “All that is told of him was written by his enemies, or long after his time.” **Better:** “Most of what is told of him was written by others, long after his time.”
+
+| Where | It says | Better |
+|---|---|---|
+| Story | “Toramana’s son Mihirakula had come back” | King Mihirakula of the Hunas, Toramana's son, had come |
+| Goal | “Drive Mihirakula from Malwa” | Drive King Mihirakula from Malwa |
+| Ending in the code | “King Yashodharman has fallen” | King Yashodharman is wounded |
+| Text under it | “Three friends had come for him, and now each of them rides home alone. Keep the king behind the line.” | King Yashodharman was wounded, and his guards carried him to Dashapura. Keep him behind the line. |
+| Message | “He is looking at the king angrily.” | He looks angrily at King Yashodharman. |
+| Message | “the king’s own men are standing in it” | King Yashodharman's own men are standing there |
+| Message | “He looks at the sky often.” | He keeps looking at the sky. |
+| Message | “Mihirakula sees that the king has come without his friends.” | King Mihirakula sees that King Yashodharman has come without his friends. |
+| Small lines | “First ally”, “Second ally”, “Third ally” | Clear. No names is honest, because none are known |
+
+Nobody lies dead in either story, and the player is never the person.
+
+## Orugallu (`orugallu`): already reviewed
+
+This battle has its review in the first part of this file (`07654a1`). At `40e82a9` only the ending text `lost` has changed, and the new one is good. These points were still open there:
+
+- `docs/places/orugallu.md`: Janniga-deva was chief until about 1270, not 1272. His brother Tripurari-deva came between him and Amba-deva.
+- Message: “A third body of riders is at the village!” Better: “A third band of riders …”
+- Truth: “Inscriptions show it”. Better: “Inscriptions point to it”.
+
+## Could not be checked
+
+- **The stones themselves:** we read the English translations on Wikipedia.
+- **The first settlement of Risthal,** the road, the ford and the course of the stream about 515.
+- **The battles in play:** read, not played.
