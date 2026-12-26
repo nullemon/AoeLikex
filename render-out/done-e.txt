@@ -403,3 +403,4 @@ mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jai
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mangalesha:4
+OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft panipat_vanguard_truth_1 panipat_vanguard_truth_2 panipat_vanguard_truth_3 panipat_vanguard_truth_4
