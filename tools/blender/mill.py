@@ -197,7 +197,6 @@ def mill_a4():
     for k in range(7): S.lathe(gx, gy, .18 + k * .145, [(0, r + .01), (.137, r + .01)], RED, 32, .97 + .06 * (k % 2))
     for v in (.62, 1.16): S.lathe(gx, gy, v, [(0, r + .035), (.045, r + .035)], MARB, 32)
     for a in (-82, -22, -145): airhole(gx, gy, r, a)
-        c, d = math.cos(R(a)), math.sin(R(a)); box(.05, .22, .30, (gx + (r + .0) * c, gy + (r + .0) * d, .98), mat('#e6dfd3', .6), rot=(0, 0, a)); box(.05, .15, .22, (gx + (r + .012) * c, gy + (r + .012) * d, .98), T4.DARK(), rot=(0, 0, a)); [box(.055, .014, .22, (gx + (r + .02) * c - e * .045 * d, gy + (r + .02) * d + e * .045 * c, .98), mat('#e6dfd3', .6), rot=(0, 0, a)) for e in (-1, 0, 1)]
     a = -40; c, d = math.cos(R(a)), math.sin(R(a)); box(.06, .30, .40, (gx + (r + .0) * c, gy + (r + .0) * d, .38), mat('#e6dfd3', .6), rot=(0, 0, a)); box(.07, .21, .32, (gx + (r + .012) * c, gy + (r + .012) * d, .35), mat('#6a3f27', .8, noise=.2, scale=14), rot=(0, 0, a))
     T4.eaves8(S, gx, gy, 1.24, r + .0, .15, 16, ROSE, MARB); T4.dome(S, gx, gy, 1.22, r * .98, .34, ROSE, 18, .05, None, False, None, petals=False)
     quern(.20, -.40, .04, 1.08, mat('#e6dfd3', .7, noise=.08, scale=14)); millers(.20, -.40, .05, 1.04, d=.63)

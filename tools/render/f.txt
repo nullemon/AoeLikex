@@ -745,8 +745,8 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_chandb
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story palkhed_story_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr3_story_1
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:7 > render-out/boats3/englishship-7.log 2>&1
-mkdir -p render-out/mill2 && python3 tools/blender/hurt.py render-out/mill2 mill_a2_fall
-mkdir -p render-out/mill2 && python3 tools/blender/hurt.py render-out/mill2 mill
-mkdir -p render-out/mill2 && python3 tools/blender/hurt.py render-out/mill2 mill_a2
-mkdir -p render-out/mill2 && python3 tools/blender/hurt.py render-out/mill2 mill_a3
-mkdir -p render-out/mill2 && python3 tools/blender/hurt.py render-out/mill2 mill_a4
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/hurt.py render-out/mill2 mill_a2_fall
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/hurt.py render-out/mill2 mill
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/hurt.py render-out/mill2 mill_a2
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/hurt.py render-out/mill2 mill_a3
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/hurt.py render-out/mill2 mill_a4

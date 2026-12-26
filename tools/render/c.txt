@@ -914,9 +914,9 @@ mkdir -p render-out/mill && python3 tools/blender/mill.py render-out/mill mill
 mkdir -p render-out/mill && python3 tools/blender/mill.py render-out/mill mill_a3
 mkdir -p render-out/mill && python3 tools/blender/rise.py render-out/mill mill
 mkdir -p render-out/mill && python3 tools/blender/rise.py render-out/mill mill_a3
-mkdir -p render-out/mill && AGAIN=1 python3 tools/blender/rise.py render-out/mill mill_a4
-mkdir -p render-out/mill2 && python3 tools/blender/hurt.py render-out/mill2 mill_a3_fall
-mkdir -p render-out/mill2 && python3 tools/blender/grow.py render-out/mill2 mill
-mkdir -p render-out/mill2 && python3 tools/blender/grow.py render-out/mill2 mill_a2
-mkdir -p render-out/mill2 && python3 tools/blender/grow.py render-out/mill2 mill_a3
-mkdir -p render-out/mill2 && python3 tools/blender/grow.py render-out/mill2 mill_a4
+mkdir -p render-out/mill && AGAIN=2 python3 tools/blender/rise.py render-out/mill mill_a4
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/hurt.py render-out/mill2 mill_a3_fall
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/grow.py render-out/mill2 mill
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/grow.py render-out/mill2 mill_a2
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/grow.py render-out/mill2 mill_a3
+mkdir -p render-out/mill2 && AGAIN=2 python3 tools/blender/grow.py render-out/mill2 mill_a4
