@@ -690,3 +690,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story sondani_story_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story sondani_truth_2
 mkdir -p render-out/lookout2 && python3 tools/blender/soak.py render-out/lookout2 lookout_a2
+mkdir -p render-out/lookout2 && python3 tools/blender/soak.py render-out/lookout2 lookout_a4
