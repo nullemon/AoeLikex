@@ -100,7 +100,7 @@ export class Input {
     const out = [];
     for (const id of this.view.selected) {
       const e = this.game.byId.get(id);
-      if (e && !e.dead && e.kind === 'unit' && e.owner === 0 && !(e.def.unarmed && e.fled)) out.push(e);
+      if (e && !e.dead && e.kind === 'unit' && e.owner === 0 && !(e.def.unarmed && e.fled && (e.driver || e.cart || e.guest || e.type === 'cannon'))) out.push(e); // not those who find their own way: Akbar's carts with their drivers, his rolling guns, his guests
     }
     return out;
   }
