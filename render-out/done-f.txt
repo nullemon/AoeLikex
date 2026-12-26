@@ -514,3 +514,4 @@ OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft jaitpur_tr
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_truth_1
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ranthambore_akbar_story_3
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_story_1
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_truth_4
