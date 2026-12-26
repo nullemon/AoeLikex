@@ -415,7 +415,7 @@ def signs(out, px):
 
 def pack(out, px):
     """<out> holds the renders at 2 picture pixels per px. Into assets/account: name.webp (2x) and name_1x.webp, and the shadow the frame throws on the book."""
-    to = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'account'); os.makedirs(to, exist_ok=True); names = sorted(f[:-4] for f in os.listdir(out) if f.endswith('.png') and f.split('_')[0].rstrip('12345') in ('frame', 'book', 'leaf', 'relief', 'niche', 'sign'))
+    to = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'account'); os.makedirs(to, exist_ok=True); names = sorted(f[:-4] for f in os.listdir(out) if f.endswith('.png') and f[:-4].split('_')[0].rstrip('12345') in ('frame', 'book', 'leaf', 'relief', 'niche', 'sign'))
     def small(im):
         a = np.asarray(im.convert('RGBA')).astype(np.float32); a[..., :3] *= a[..., 3:] / 255; f = [np.asarray(Image.fromarray(a[..., i], 'F').resize(((im.width + 1) // 2, (im.height + 1) // 2), Image.LANCZOS)) for i in range(4)]; al = np.clip(f[3], 0, 255); c = np.stack(f[:3], -1) / np.maximum(al, 1)[..., None] * 255; b = np.stack([nd.gaussian_filter(c[..., i], .7) for i in range(3)], -1)
         return Image.fromarray(np.clip(np.concatenate([c + .5 * (c - b), al[..., None]], -1), 0, 255).astype(np.uint8))
@@ -426,19 +426,20 @@ def pack(out, px):
 
 def draft(out, px):
     """How it may stand on the page: both versions at half size, and below them every loose piece. No words: those come from the game."""
-    I = lambda n: Image.open(os.path.join(out, n + '.png')).convert('RGBA'); sheet = Image.new('RGBA', (1920, 1010), (38, 30, 26, 255)); names = list(RELIEF)
+    A_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'account'); I = lambda n: Image.open(os.path.join(A_, n + ('' if n == 'shadow' else '_1x') + '.webp')).convert('RGBA'); sheet = Image.new('RGBA', (1920, 1010), (38, 30, 26, 255)); names = list(RELIEF)
     def fit(i, h): return i.resize((round(i.width * h / i.height), h), Image.LANCZOS)
     for v in (0, 1):
-        pg = Image.new('RGBA', (W_, H_), (24, 18, 16, 255)); b = I('book')
-        def lay_(i, x, y): pg.alpha_composite(i, (int(x), int(y)))
+        pg = Image.new('RGBA', (W_, H_), (24, 18, 16, 255)); b = I('book_dusk' if v else 'book')
+        def lay_(i, x, y):
+            if v and i.width < 400: i = Image.fromarray((np.asarray(i) * (.70, .70, .80, 1)).astype(np.uint8))
+            pg.alpha_composite(i, (int(x), int(y)))
         lay_(b, 130, 110)
         for k in range(5): n = I('niche%d' % (k + 1)); lay_(n, 392 + k * 236, 143); m = fit(I('relief_%s_red' % names[k]), 124 if k < 2 else 100 if k < 4 else 80); lay_(m, 392 + k * 236 + 100 - m.width / 2, 143 + 200 - m.height)
         for k in range(5):
             a, c_ = (fit(I('relief_%s_%s' % (names[k], t)), 104 if k != 4 else 82) for t in ('red', 'blue')); y = 484 + (k // 2) * 120 if 0 else 484; x = 350 + k * 250
             lay_(a, x + 55 - a.width / 2, y - a.height); lay_(c_, x + 175 - c_.width / 2, y - c_.height)
         for k, n in enumerate(SIGNS): lay_(fit(I('sign_' + n), 104), 330 + (k % 4) * 340, 502 + 240 * (k // 4))
-        if v: rgb = np.asarray(pg.convert('RGB')).astype(np.float32) * (.60, .63, .74); pg = Image.fromarray(rgb.astype(np.uint8)).convert('RGBA')
-        pg.alpha_composite(I('frame_defeat' if v else 'frame_victory')); sheet.alpha_composite(pg.resize((960, 540), Image.LANCZOS), (960 * v, 0))
+        pg.alpha_composite(I('shadow')); pg.alpha_composite(I('frame_defeat' if v else 'frame_victory')); pg.convert('RGB').save(os.path.join(out, 'page%d.png' % v)); sheet.alpha_composite(pg.resize((960, 540), Image.LANCZOS), (960 * v, 0))
     x = 16
     for k in range(5):
         for j, t in enumerate(('red', 'blue')): i = fit(I('relief_%s_%s' % (names[k], t)), 200 if k < 4 else 140); i = i.resize((round(i.width * .98), round(i.height * .98))); sheet.alpha_composite(i, (x + 95 - i.width // 2, 560 + j * 215 + 200 - i.height))
