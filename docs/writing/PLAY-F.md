@@ -39,4 +39,4 @@ Not begun: `khanwa` (another thread is easing its wings).
 That patch does not go on whole on this base (rejected parts in `js/game.js` and in seven files of `docs/writing`); this is so without my patches too. The parts in `js/missions` go on, and on top of them all patches of the table go on without a clash. Not played together: the numbers above are without villages.
 
 ## Tests
-`played`, `campaign`, `leaders`: all well. `texts`: the two faults (hints of diwani and khatoli) are in the base already.
+`played`, `campaign`, `leaders`, `mended`: all well (one check of Baz Bahadur in `mended.mjs` now counts the second line as come; it is in the patch). `texts`: the two faults (hints of diwani and khatoli) are in the base already.
