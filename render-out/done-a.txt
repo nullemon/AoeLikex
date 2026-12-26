@@ -624,3 +624,4 @@ OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_s
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_story_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandragupta:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandraguptaking:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhaddasala:7
