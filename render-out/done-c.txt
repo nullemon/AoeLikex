@@ -591,3 +591,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=.6 python3 tools/blender/story_prithviraj.py render-out/story_draft gudapura_truth_1 gudapura_truth_2 gudapura_truth_3 gudapura_truth_4
 OVER=.6 python3 tools/blender/story_prithviraj.py render-out/story_draft tarain2_truth_3 tarain2_truth_4 tarain2_truth_5
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ahmednagar_murad_truth_2 ahmednagar_murad_truth_3 ahmednagar_murad_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_story_3
