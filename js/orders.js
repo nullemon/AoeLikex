@@ -452,6 +452,11 @@ function steer(g, u, a, dt, b) {
   g.setAnim(u, 'walk'); g.follow(u, dt); return false;
 }
 
+// The press can push a man over the corner between two trees into a hole of one tile, from which no way leads out. Back over the corner: the middle of the free tile across it.
+function hole(g, u, who) {
+  const i = Math.floor(u.x), j = Math.floor(u.y); if (who >= 100 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => g.map.passable(i + a, j + b, who))) return null;
+  const c = [[1, 1], [1, -1], [-1, 1], [-1, -1]].find(([a, b]) => g.map.passable(i + a, j + b, who)); return c ? { x: i + c[0] + 0.5, y: j + c[1] + 0.5 } : null;
+}
 // One step towards a point that may itself move. True when he is on it.
 function reach(g, u, a, dt) {
   const who = via(u), dx = a.x - u.x, dy = a.y - u.y, d = Math.hypot(dx, dy), o = u.order;
@@ -459,7 +464,8 @@ function reach(g, u, a, dt) {
   if ((a.see = (a.see || 0) - dt) <= 0) { a.see = 0.4; a.clear = !u.def.boat && (d < 1 || g.map.lineClear(u.x, u.y, a.x, a.y, who)); if (!a.clear) u.path = null; }
   if (a.clear) {
     const st = Math.min(d, u.def.speed * dt), nx = u.x + (dx / d) * st, ny = u.y + (dy / d) * st;
-    if (g.map.passableAt(nx, ny, who) || !g.map.passableAt(u.x, u.y, who)) {
+    const slips = Math.floor(nx) !== Math.floor(u.x) && Math.floor(ny) !== Math.floor(u.y) && !g.map.passableAt(nx, u.y, who) && !g.map.passableAt(u.x, ny, who); // over the corner between two trees, into a hole from which no way leads out
+    if ((g.map.passableAt(nx, ny, who) && !slips) || !g.map.passableAt(u.x, u.y, who)) {
       u.x = nx; u.y = ny; u.path = null; if (o) o.hold = 0;
       if (d > 0.3) g.face(u, dx, dy); else if (a.ang !== undefined) u.dir = look8(a.ang);
       g.setAnim(u, st > u.def.speed * dt * 0.15 || a.moving ? 'walk' : 'idle');
@@ -467,6 +473,8 @@ function reach(g, u, a, dt) {
     }
     a.clear = false; u.path = null;
   }
+  if (!a.pit && u.short && o && o.hold > 0) a.pit = hole(g, u, who);
+  if (a.pit) { const h = a.pit, l = Math.hypot(h.x - u.x, h.y - u.y), st = Math.min(l, u.def.speed * dt); if (l < 0.05) { a.pit = null; a.see = o.hold = 0; } else { u.x += ((h.x - u.x) / l) * st; u.y += ((h.y - u.y) / l) * st; g.face(u, h.x - u.x, h.y - u.y); g.setAnim(u, 'walk'); } u.path = null; return false; }
   const end = g.walk(u, dt, { x: a.x, y: a.y }); // round a house or through a gate: the way everybody finds
   if (end) { u.path = null; a.see = 0; }
   return false;

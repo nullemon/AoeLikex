@@ -28,16 +28,16 @@ At most 60 can be chosen and sent at once, soldiers and villagers together. If m
 An order stays with the men who got it. Choose others, give them other orders, stop them: the first go on to their place.
 
 ## Orders of an army
-The buttons are in the panel at the bottom when soldiers are chosen. The keys work while no villager is among the chosen (with villagers the letters build).
+The buttons are in the panel at the bottom when soldiers are chosen. When only villagers are chosen, the buttons and letters build. With soldiers among them the orders of the army stand there; to build, choose villagers alone.
 
 | Button | Key | What it does |
 |---|---|---|
-| Attack-move | Q | Then click a place: they march there and fight what they meet. |
-| Pursue / Hold ground | | Pursue: they run after the enemy. Hold ground: they stand and strike only what comes within reach. |
+| Attack | Q | Attack-move: then click a place: they march there and fight what they meet. |
+| Hold | | Hold ground: they stand and strike only what comes within reach. The button is lit while they do so; press again and they run after the enemy. |
 | Guard | G | Then click one of your own people (a leader, a villager, a cart, a gun), one of your buildings, or a place. They go with it and stand round it, strike whoever strikes it or comes within four or five tiles, go no farther than about eight tiles from it, and come back. While the guards are chosen, a quiet golden ring shows whom they guard. A right click on one of your own people does the same. |
 | Patrol | T | Then click a place: they go to and fro between where they stand and that place and fight what they meet. Hold Shift and click more places for a longer round. Small flags show the round while they are chosen. |
-| Lie in wait | Z | They strike nobody until one of them is struck; then all who lie there rise. They are not hidden: the enemy sees them as ever. Press again and they fight as usual. |
-| March together / Own speed | M | March together (as it is at first): a troop of different kinds goes at the pace of its slowest, so that all arrive together. Own speed: everybody goes as fast as he can; the riders are there first, the elephants and guns come after. Villagers never wait for soldiers. |
+| Wait | Z | Lie in wait: they strike nobody until one of them is struck; then all who lie there rise. They are not hidden: the enemy sees them as ever. Press again and they fight as usual. |
+| Together / Own speed | M | March together (as it is at first): a troop of different kinds goes at the pace of its slowest, so that all arrive together. Own speed: everybody goes as fast as he can; the riders are there first, the elephants and guns come after. Villagers never wait for soldiers. |
 | Stop | X | They stop, and forget guard and patrol. |
 | Go inside | | Into the nearest hall or tower (open matches). |
 
@@ -46,14 +46,14 @@ Choose two or more soldiers and press one of the six buttons. They form at once 
 
 | Formation | Key | Shape | Good for |
 |---|---|---|---|
-| As they stand | N | no formation: they go as a crowd and stand in plain rows | work, haste |
+| Free | N | no formation: they go as a crowd and stand in plain rows | work, haste |
 | Line (*danda*, the staff) | L | a broad front a few ranks deep: spears and swords in front, elephants in the middle of the front, riders on both wings, the leader behind the first ranks, archers and guns behind him, villagers last | a battle in the open |
 | Column (*suchi*, the needle) | C | two or three abreast, one behind the other | roads, woods, gates |
 | Wedge (*shakata*, the cart) | V | a point of elephants and riders, broader rank by rank | breaking into a line |
 | Ring (*mandala*) | B | the leader in the middle, then villagers, guns and archers, men on foot round them, riders and elephants outside | when the enemy comes from all sides |
 | Loose (*asamhata*) | O | like the line, but everybody two steps from his neighbour | against cannon, rockets and elephants: a ball or a tusk that would strike three strikes one |
 
-- **Draw the front (F, or hold Alt):** press the button *Draw the front* (key F), or hold Alt; then press the right button where the front is to begin, draw it along to where the front is to end, and let go. White dots show every man's place while you draw. That gives the place, the breadth and the facing: drawn from left to right, the troop faces away from you. A troop without a formation takes the line for this. Without F or Alt the right button held and drawn makes the box that chooses people. A plain right click sends them in the formation they keep, facing the way they go.
+- **Draw the front (F, or hold Alt):** press the button *Front* (key F), or hold Alt; then press the right button where the front is to begin, draw it along to where the front is to end, and let go. White dots show every man's place while you draw. That gives the place, the breadth and the facing: drawn from left to right, the troop faces away from you. A troop without a formation takes the line for this. Without F or Alt the right button held and drawn makes the box that chooses people. A plain right click sends them in the formation they keep, facing the way they go.
 - **Narrow places:** before a gate or a lane a formation falls into column by itself, goes through, and forms again behind it. That takes time: sixty men need about a minute for a gate two tiles wide.
 - **Woods and tight ground:** where the shape does not fit at the place you give, they narrow the front by themselves; if that does not help, everybody finds his own way and takes a free place near the others. Nobody stops half way: whoever is late walks on until he is there.
 - **Boats:** boats keep formations, guard and patrol like soldiers. They need much more room: about eight tiles from bow to bow and three from side to side. Before a strait each boat sails through by itself, and the fleet forms again in the first broad water behind it. Where boats have no room for the shape, they lie in plain rows.

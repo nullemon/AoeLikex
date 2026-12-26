@@ -1,4 +1,4 @@
-// node tools/tests/orders.mjs [part ...]: the orders of js/orders.js. Parts: shapes open front charge woods gate boats guard patrol wait ranks pace stays save quiet. Without a part: all, one after the other.
+// node tools/tests/orders.mjs [part ...]: the orders of js/orders.js. Parts: shapes open front charge woods gate hole boats guard patrol wait ranks pace stays save quiet. Without a part: all, one after the other.
 // Leaves with an error if anything fails. Each part builds its own small field in an open match, so that no battle has to be fetched.
 import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { freeze, thaw } from '../../js/save.js'; import { T_WATER, T_GRASS } from '../../js/map.js';
 import { shape, gapOf, FORMS, placesAt, wardsOf } from '../../js/orders.js'; import { points } from '../../js/boats.js';
@@ -185,6 +185,12 @@ if (want('boats')) {
   }
 }
 
+if (want('hole')) {
+  console.log('a man pushed into a hole of one tile between trees comes out again');
+  const { g, fx, fy } = fieldGame(30, 20), hx = fx + 6, hy = fy + 9; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.map.setBlock(hx + a, hy + b, 1, 1, true); check(!g.map.passable(hx + a, hy + b, 0), 'the side is shut'); }
+  const [chief] = troop(g, fx + 20, fy + 10, [['elephant', 1]]), men = [0.3, 0.5, 0.7].map((q) => g.addUnit('spearman', 0, hx + q, hy + q)); g.cmdGuard(men, chief); run(g, 25);
+  const far = Math.max(...men.map((u) => Math.hypot(u.x - chief.x, u.y - chief.y))); check(far < 4.2, `all stand with the elephant (${far.toFixed(1)} tiles)`);
+}
 if (want('guard')) {
   console.log('guard: they go with their charge, strike who strikes it, and come back');
   const { g, fx, fy } = fieldGame(60, 30), chief = g.addUnit('porus', 0, fx + 8, fy + 15), men = troop(g, fx + 5, fy + 10, [['spearman', 8], ['archer', 4]]);

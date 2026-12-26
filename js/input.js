@@ -448,7 +448,7 @@ export class Input {
     else if (k === 'r' && v.placing) this.turnPlacing();
     else if (k === 'x') { app.game.cmdStop(this.ownUnits()); v.mode = null; v.drawFront = false; app.ui.dirty = true; }
     else if (k === 'alt') e.preventDefault(); // Alt is held to draw a front: the browser's menu stays shut
-    else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && ORDER_KEYS[k] && this.ownUnits().length && this.ownUnits().every((u) => u.type !== 'villager')) { app.ui.act(...ORDER_KEYS[k].split(':')); e.preventDefault(); } // the army's orders, when no villager is among the chosen (their letters build)
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && ORDER_KEYS[k] && this.ownUnits().some((u) => u.type !== 'villager')) { app.ui.act(...ORDER_KEYS[k].split(':')); e.preventDefault(); } // the army's orders; when only villagers are chosen the letters build
     else if (k === 'delete') app.deleteSelected();
     else if (k === ' ') {
       const s = this.selectedEnts()[0];

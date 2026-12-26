@@ -100,7 +100,7 @@ export class UI {
     clearTimeout(this.quiet); h.style.left = '';
     h.textContent = rest;
     if (name) { const b = document.createElement('b'); b.textContent = name; h.prepend(b, cost.cloneNode(true)); }
-    else if (label) { const b = document.createElement('b'), same = text.startsWith(label); b.textContent = label; h.textContent = same ? text.slice(label.length) : ' ' + text; h.prepend(b); }
+    else if (label) { const b = document.createElement('b'), full = (/^[A-Z][^:.,]{0,20}(?=:)/.exec(text) || [text.startsWith(label) ? label : ''])[0]; b.textContent = full || label; h.textContent = full ? text.slice(full.length) : ' ' + text; h.prepend(b); } // the button has room for a short name only: here the full one
     if (stay) this.quiet = setTimeout(() => { h.textContent = ''; }, stay);
   }
   // A new age is a great day: its name is hung up over the town for a moment.
@@ -367,7 +367,7 @@ export class UI {
       const units = sel.filter((e) => e.kind === 'unit');
       const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall or tower. There they get well, and more arrows fly.', 'plate'); };
       const narrow = innerWidth < 561; if (narrow) shelter(); // on an upright phone it is seen without a swipe
-      if (units.some((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) {
+      if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
           if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (t === 'market' && BUILDINGS.market.unseen)) continue;
@@ -378,23 +378,23 @@ export class UI {
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
       }
       if (units.some((u) => u.type !== 'villager')) {
-        btn('amove', '', ico('amove'), 'Attack-move', 'March to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
+        btn('amove', '', ico('amove'), 'Attack', 'Attack-move: march to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
         const firm = units.every((u) => u.type === 'villager' || u.firm); // one name for the button, always; it is lit while they do so
-        btn('stance', firm ? 1 : 0, ico('hold'), 'Hold ground', firm ? 'They stand and strike what comes near. Press: they run after the enemy again.' : 'They stay where they are, strike what comes near and run after nobody.', 'plate' + (firm ? ' on' : ''));
-        // the orders of js/orders.js. Their keys work while no villager is among the chosen, whose letters build.
-        const men = units.filter((u) => u.type !== 'villager'), keys = men.length === units.length, order = (act, arg, icon, label, text, key, on) => { btn(act, arg, ico(icon), label, text, 'plate' + (on ? ' on' : '')); if (keys) btns[btns.length - 1] = btns[btns.length - 1].replace('<button ', `<button data-key="${key}" `); };
+        btn('stance', firm ? 1 : 0, ico('hold'), 'Hold', firm ? 'Hold ground: they stand and strike what comes near. Press: they run after the enemy again.' : 'Hold ground: they stay where they are, strike what comes near and run after nobody.', 'plate' + (firm ? ' on' : ''));
+        // the orders of js/orders.js
+        const men = units.filter((u) => u.type !== 'villager'), order = (act, arg, icon, label, text, key, on) => { btn(act, arg, ico(icon), label, text, 'plate' + (on ? ' on' : '')); btns[btns.length - 1] = btns[btns.length - 1].replace('<button ', `<button data-key="${key}" `); };
         order('guard', '', 'guard', 'Guard', 'Guard: then click one of your own people, a building or a place. They go with it, strike who strikes it or comes near, and return to it. A right click on one of your own does the same.', 'g', v.mode === 'guard');
         order('patrol', '', 'patrol', 'Patrol', 'Patrol: then click a place. They go to and fro between here and there and fight what they meet. With Shift: more places.', 't', v.mode === 'patrol');
         const wait = men.every((u) => u.vyuha && u.vyuha.lie), rush = men.every((u) => u.vyuha && u.vyuha.rush);
-        order('lie', '', 'wait', 'Lie in wait', wait ? 'They lie in wait and strike nobody until one of them is struck. Press: they fight as ever.' : 'Lie in wait: they strike nobody until one of them is struck. They are not hidden.', 'z', wait);
+        order('lie', '', 'wait', 'Wait', wait ? 'Lie in wait: they strike nobody until one of them is struck. Press: they fight as ever.' : 'Lie in wait: they strike nobody until one of them is struck. They are not hidden.', 'z', wait);
         if (men.length > 1) {
-          order('pace', '', rush ? 'rush' : 'together', rush ? 'Own speed' : 'March together', rush ? 'Each goes at his own speed: the fast arrive first. Press: they march together.' : 'They march together at the pace of the slowest. Press: each goes at his own speed.', 'm', rush);
+          order('pace', '', rush ? 'rush' : 'together', rush ? 'Own speed' : 'Together', rush ? 'Own speed: the fast arrive first. Press: they march together.' : 'March together: all at the pace of the slowest. Press: each goes at his own speed.', 'm', rush);
           const now = men.every((u) => formOf(u) === formOf(men[0])) ? formOf(men[0]) : undefined;
-          order('form', '', 'f_free', 'As they stand', 'No formation: they go as a crowd and stand in plain rows.', 'n', now === null);
+          order('form', '', 'f_free', 'Free', 'No formation: they go as a crowd and stand in plain rows.', 'n', now === null);
           for (const [k, f] of Object.entries(FORMS)) order('form', k, 'f_' + k, f.plain, `${f.name}, the ${f.plain.toLowerCase()}. ${f.hint} They keep it on the march.`, f.key, now === k);
-          order('front', '', 'front', 'Draw the front', 'Draw the front: press this, then hold the right button and draw a line where they are to stand. That is the place, the breadth and the facing: drawn from left to right they look away from you. Holding Alt while you draw does the same. Without it the right button draws the box that selects.', 'f', !!v.drawFront);
+          order('front', '', 'front', 'Front', 'Draw the front: press this, then hold the right button and draw a line where they are to stand. That is the place, the breadth and the facing: drawn from left to right they look away from you. Holding Alt while you draw does the same. Without it the right button draws the box that selects.', 'f', !!v.drawFront);
         }
-        hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
+        hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : (matchMedia('(pointer: coarse)').matches ? 'Soldiers: tap where to march, or an enemy to attack.' : 'Soldiers: right click where to march, or on an enemy to attack.') + (men.length < units.length ? ' To build, choose villagers alone.' : ''));
       }
       if (units.some((u) => u.def.boat && u.guests && u.guests.length)) btn('out', '', ico('out'), 'Go ashore', 'The men on board step onto the bank. Or send the boat to a place on land.', 'plate on');
       if (!narrow) shelter();
