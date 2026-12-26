@@ -145,6 +145,7 @@ img[src*="/busts/"] { image-rendering: pixelated; object-fit: cover; object-posi
 .meta { position: absolute; left: 121px; right: 2px; top: 5px; bottom: 5px; padding: 3px 7px; overflow: hidden; }
 .meta h3 { margin: 0 0 1px; font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 27px; color: var(--amber); white-space: nowrap; }
 .owner { font-size: 14px; line-height: 17px; font-weight: 700; } .owner.p0 { display: none; } .owner.p1 { color: #9cc8f2; }
+.side { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; } .side .owner { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .side .stat { flex: none; font-size: 14px; line-height: 17px; }
 .hp, .bar { height: 14px; margin: 4px 0 2px; border: 4px solid transparent; border-width: 4px 5px; border-image: url(../assets/ui/trough.png?v=52448eeb) 8 10 fill / 4px 5px stretch; }
 .hp i, .bar i { display: block; height: 100%; width: var(--v, 0); background: url(../assets/ui/fill_good.png?v=52448eeb) 0 0 / 16px 7px; }
 .hp.mid i, .bar i { background-image: url(../assets/ui/fill_mid.png?v=52448eeb); } .hp.low i { background-image: url(../assets/ui/fill_low.png?v=52448eeb); }
