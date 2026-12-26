@@ -12,7 +12,7 @@ export const WATER = country.river('West Banas').map(([x, y]) => spot(x, y)), HE
 const DRINK = [HEAD, at('Village', 5, 0), at('Bend')]; // the three places they try
 const CIRCLE = 11; // how far one can see that the king is there
 const LORDS = [
-  { type: 'kelhana', name: 'Kelhana of Nadol', at: [56, 50], men: { rajput: 6 }, say: 'Kelhana of Nadol sees the child on the elephant and lowers his lance. His riders are yours.' },
+  { type: 'kelhana', name: 'Kelhana of Nadol', at: [56, 50], men: { rajput: 6 }, say: 'Kelhana of Nadol sees the child on the elephant and lowers his lance. His riders are with the Rani.' },
   { type: 'kirtipala', name: 'Kirtipala of Jalor', at: [31, 66], men: { rajput: 5, archer: 5 }, say: 'Kirtipala of Jalor has seen his king. His men stand up and take their shields.' },
 ];
 const HOST = [ // how the army of Ghor comes down the road
@@ -35,7 +35,7 @@ export const kasahrada = {
     wells: 0, woods: 'dry', starts: [M.Camp, M.Rear], soil: [1.05, 0.99, 0.9], grow: groves(country), trees: { edge: 0.1, hill: 0.16 },
     sights: [['well', 33.5, 62.5], ['cart', 53.5, 73.5], ['cow2', 55.1, 74.6], ['haystack', 28.5, 63.5], ['haystack', 30.5, 65.5], ['cow', 27.5, 66.5], ['cow3', 25.5, 63.5], ['peafan', 47.5, 78.5]],
   }),
-  story: 'Your husband the king is dead, and the new king is your son <b>Mularaja</b>, a child. You are <b>Rani Naiki Devi</b>, and you rule Gujarat for him. From Ghazni comes Muhammad of Ghor. He has crossed the desert and taken Nadol on his way. His men and horses are thirsty, and he believes that a child cannot defend a kingdom. North of you his road runs through a narrow way between Mount Abu and the hills. Behind you is the river, and there is no other water for so many. The lords of Nadol and Jalor wait with their riders. The lord of Abu lies hidden in the woods above the narrow way. Take your son up on the elephant, and let them see their king.',
+  story: 'The king of Gujarat was dead, and the new king was his son <b>Mularaja</b>, a child. The child’s mother, <b>Rani Naiki Devi</b>, ruled Gujarat for him. From Ghazni came Muhammad of Ghor. He had crossed the desert and taken Nadol on his way. His men and horses were thirsty, and he believed that a child could not defend a kingdom. North of the Rani’s camp his road ran through a narrow way between Mount Abu and the hills. Behind the camp was the river, and there was no other water for so many. The lords of Nadol and Jalor waited with their riders. The lord of Abu lay hidden in the woods above the narrow way. Take the child up on the elephant, and let them see their king.',
   hint: 'Show the child to both lords. Keep the enemy from the river, and close the narrow way when all are through.',
 
   setup(g) {
@@ -121,6 +121,6 @@ export const kasahrada = {
   ending(g) {
     const e = g.task.end;
     if (g.over === 'victory') return e === 'wounded' ? ['He turns back', 'Muhammad of Ghor is wounded, and his men carry him north. “Is it over?” asks the child on the elephant.'] : ['The army of Ghor is broken', 'What is left of it rides north, back into the dry land it came from.'];
-    return e === 'water' ? ['They have the river', 'Their horses drink, and with the water their strength comes back. The road to your capital is open.'] : e === 'army' ? ['The army is beaten', 'There is nobody left to stand between them and the river.'] : ['The elephant turns away', 'The queen and the child are led out of the battle, and when the army no longer sees its king, it scatters.'];
+    return e === 'water' ? ['They have the river', 'Their horses drink, and with the water their strength comes back. The road to the capital is open.'] : e === 'army' ? ['The army is beaten', 'There is nobody left to stand between them and the river.'] : ['The elephant turns away', 'The Rani and the child are led out of the battle, and when the army no longer sees its king, it scatters.'];
   },
 };

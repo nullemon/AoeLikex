@@ -108,9 +108,12 @@ def curtain4(S, p, q, out, G, bh=.17, bl=.32, foot=.07):
             lo, hi = max(0, (k - .5 * (c % 2)) * w), min(L, (k + 1 - .5 * (c % 2)) * w); lo, hi = lo + (.005 if lo else -.012), hi - (.005 if hi < L - 1e-6 else -.012); t = (lo + hi) / 2; e = p + d * t + o * (lean - .05); S.add(e.x, e.y, (c + .5) * h, hi - lo, .13 + rnd.uniform(-.008, .008), h - .009, DEEP if c == 0 else RED, an)
 
 
+G4, E4 = 1.30, .64      # the wall walk (was 1.04), and how much higher the way through the gate is than it was (26 December: all walls a little bigger)
+
+
 def wall4(mask):
     """Curtain of red sandstone: a spreading foot, a string course of white marble, pointed battlements with loopholes round the wall walk."""
-    S = Stone(); a, G = .43, 1.04; J = {b: bool(mask & b) for b in (1, 2, 4, 8)}; x0, x1, y0, y1 = (-.5 if J[1] else -a), (.5 if J[2] else a), (-.5 if J[8] else -a), (.5 if J[4] else a); dark = mat('#6b3626', 1)
+    S = Stone(); a, G = .43, G4; J = {b: bool(mask & b) for b in (1, 2, 4, 8)}; x0, x1, y0, y1 = (-.5 if J[1] else -a), (.5 if J[2] else a), (-.5 if J[8] else -a), (.5 if J[4] else a); dark = mat('#6b3626', 1)
     box(x1 - x0 - .06, 2 * a - .06, G - .02, ((x0 + x1) / 2, 0, G / 2), dark); box(2 * a - .06, y1 - y0 - .06, G - .06, (0, (y0 + y1) / 2, G / 2 - .02), dark)      # never at the same height: two faces in one plane come out black
     ends = {(1, 0): 2, (-1, 0): 1, (0, 1): 4, (0, -1): 8}
     for bit, out, along in ((8, (0, -1), (1, 0)), (2, (1, 0), (0, 1)), (4, (0, 1), (-1, 0)), (1, (-1, 0), (0, -1))):
@@ -169,35 +172,35 @@ def spiked_leaf(J, w, h, s):
 
 def gate4(open_):
     """Fort gate: two half-round towers under domed kiosks, a tall pointed arch framed in marble between them, doors set with spikes against elephants."""
-    S = Stone(); T, TW = 1.92, 1.74; cy = -.06; r = lambda z: .47 - .035 * min(1, z / .5) ** .7 - .012 * z
+    S = Stone(); E = E4; T, TW = 1.92 + E, 1.74 + E; cy = -.06; r = lambda z: .47 - .035 * min(1, z / .5) ** .7 - .012 * z
     for s in (-1, 1):
         x = s * 1.5; box(.80, .44, TW - .02, (x, .20, TW / 2), mat('#6b3626', 1))       # square body behind the round front
         S.wall(x, .22, .46, .22, 0, TW, RED, .16, .30, 'ENW')
         drum(S, x, cy, r, 0, TW, .16)
-        for z, h_, c in ((.32, .05, MARB), (1.12, .045, MARB), (1.40, .045, MARB)): hoop(S, x, cy, z, r(z), h_, c)
-        for a in (-90, -38): niche(S, x, cy, r(.75), a, .56, .085, .40)
-        for k in range(12): g = -180 + k * 30; rosette(S, lambda u, o, v, g=g: (x + (r(1.28) + o) * math.cos(R(g)) - u * math.sin(R(g)), cy + (r(1.28) + o) * math.sin(R(g)) + u * math.cos(R(g)), v), 0, 1.285, .045)
+        for z, h_, c in ((.32, .05, MARB), (1.00, .045, MARB), (1.12 + E, .045, MARB), (1.40 + E, .045, MARB)): hoop(S, x, cy, z, r(z), h_, c)
+        for a in (-90, -38): niche(S, x, cy, r(1.37), a, 1.18, .085, .40)
+        for k in range(12): g = -180 + k * 30; rosette(S, lambda u, o, v, g=g: (x + (r(1.28 + E) + o) * math.cos(R(g)) - u * math.sin(R(g)), cy + (r(1.28 + E) + o) * math.sin(R(g)) + u * math.cos(R(g)), v), 0, 1.285 + E, .045)
         for k in range(18): g = PI2 * k / 18; S.add(x + (r(TW) + .02) * math.cos(g), cy + (r(TW) + .02) * math.sin(g), TW - .06, .13, .06, .12, RED, math.degrees(g))
         slab(S, x, cy, [(TW, .50), (TW + .03, .53), (TW + .07, .53)], RED, 12, 1.05); S.add(x, .24, TW + .035, .96, .44, .07, RED); slab(S, x, cy, [(TW + .05, .48), (TW + .085, .48)], DEEP, 12)
         roundmerl(S, x, cy, .475, TW + .07, 8, .30, .09, a0=180, a1=360); kangura(S, (x + .45, cy), (x + .45, .44), TW + .07, .25, .30, .09); kangura(S, (x + .45, .43), (x - .45, .43), TW + .07, .23, .30, .09); kangura(S, (x - .45, .44), (x - .45, cy), TW + .07, .25, .30, .09)
         slab(S, x, .02, [(TW + .08, .36), (TW + .28, .35), (TW + .30, .37), (TW + .33, .37)], RED); T4.chhatri(S, x, .02, TW + .31, .27, .44, .32, n=8, pr=.032, base=False)
     # the arch: a tall frame standing a little higher than the curtain, marble lines round it, flower bosses in the corners
     for y, sd in ((-.30, 'S'), (.40, 'N')):
-        p = P3('S', 0, y) if sd == 'S' else (lambda u, o, v: (-u, .40 + o, v)); arch(S, p, 0, 0, .84, .92, 1.54, -1.06, 1.06, 1.86, -.14, 0, RED, MARB, cusps=9 if sd == 'S' else 0, deep=.035, r=.030)
-    p = P3('S', 0, -.30); inlay(S, p, -.96, .96, .02, 1.72, .008, .035, base=False); [rosette(S, p, q * .74, 1.50, .085) for q in (-1, 1)]
-    for b in (-1, 1): box(.10, .60, 1.50, (b * .95, .05, .75), mat('#7a3f2e', 1))
-    C = curve_of(.84, .92, 1.54, 0); m = len(C); mesh([(a, y, b + .01) for y in (-.18, .30) for a, b in C], [(i, i + 1, m + i + 1, m + i) for i in range(m - 1)], mat('#7a3f2e', 1), smooth=False)
+        p = P3('S', 0, y) if sd == 'S' else (lambda u, o, v: (-u, .40 + o, v)); arch(S, p, 0, 0, .84, .92 + E, 1.54 + E, -1.06, 1.06, 1.86 + E, -.14, 0, RED, MARB, cusps=9 if sd == 'S' else 0, deep=.035, r=.030)
+    p = P3('S', 0, -.30); inlay(S, p, -.96, .96, .02, 1.72 + E, .008, .035, base=False); [rosette(S, p, q * .74, 1.50 + E, .085) for q in (-1, 1)]
+    for b in (-1, 1): box(.10, .60, 1.50 + E, (b * .95, .05, .75 + E / 2), mat('#7a3f2e', 1))
+    C = curve_of(.84, .92 + E, 1.54 + E, 0); m = len(C); mesh([(a, y, b + .01) for y in (-.18, .30) for a, b in C], [(i, i + 1, m + i + 1, m + i) for i in range(m - 1)], mat('#7a3f2e', 1), smooth=False)
     # over the arch: a row of windows behind a balcony, battlements, three small kiosks
-    z = 1.86; S.course(0, .05, 1.06, .37, [(0, z), (.05, z + .02), (.05, z + .06), (0, z + .08)], MARB, .30); S.add(0, .05, z + .06, 2.06, .70, .08, DEEP); z += .10
+    z = 1.86 + E; S.course(0, .05, 1.06, .37, [(0, z), (.05, z + .02), (.05, z + .06), (0, z + .08)], MARB, .30); S.add(0, .05, z + .06, 2.06, .70, .08, DEEP); z += .10
     kangura(S, (-1.03, -.30), (1.03, -.30), z, .23, .30, .09, edge=MARB, slit=False); kangura(S, (1.03, .38), (-1.03, .38), z, .23, .30, .09)
     S.wall(0, .08, .80, .20, z, z + .34, RED, .12, .26, 'SEWN')
     T4.chhajja(S, 0, .08, .80, .20, z + .38, .12, .05, br=0); S.add(0, .08, z + .38, 1.60, .40, .07, DEEP)
     for u, a, b in ((-.54, .15, .20), (0, .18, .25), (.54, .15, .20)): T4.chhatri(S, u, .08, z + .41, a, .32 + .08 * (u == 0), b, n=4, pr=.024, base=False)
-    for s in (-1, 1): H.cloth(s * 1.5, cy - .53, 1.36, .32, .92, tail=.18); leaf(s, open_)
+    for s in (-1, 1): H.cloth(s * 1.5, cy - .53, 1.36 + E, .32, .92, tail=.18); leaf(s, open_)
     S.done()
 
 
-def leaf(s, open_): return W.leaf(.84, 1.50, spiked_leaf, open_, s, -.02, .84)
+def leaf(s, open_): return W.leaf(.84, 1.50 + E4, spiked_leaf, open_, s, -.02, .84)
 
 
 # ------------------------------------------------------------------ things that tell the trade
@@ -426,13 +429,13 @@ def beside(f):
     return go
 
 
-GATE = dict(size=4, side=170, up=185, colours=96)
-THINGS = {'wall_a4': dict(fn=lambda: wall4(3), size=1, up=100, side=40, flat=True), 'tower_a4': dict(fn=tower, size=2, up=290, side=280, colours=88), 'barracks_a4': dict(fn=barracks, size=3, up=250, side=180, colours=96),
+GATE = dict(size=4, side=170, up=215, colours=96)
+THINGS = {'wall_a4': dict(fn=lambda: wall4(3), size=1, up=114, side=40, flat=True), 'tower_a4': dict(fn=tower, size=2, up=290, side=280, colours=88), 'barracks_a4': dict(fn=barracks, size=3, up=250, side=180, colours=96),
           'range_a4': dict(fn=archery, size=3, up=230, side=160, colours=96), 'stable_a4': dict(fn=stable, size=3, up=230, side=160, colours=96), 'elephantpen_a4': dict(fn=elephantpen, size=4, up=310, side=200, colours=104)}
 for op in (False, True):
     for way in 'xy': THINGS['gate_%s%s_a4' % (way, '_open' if op else '')] = dict(fn=(lambda op=op: gate4(op)) if way == 'x' else W.mirrored(lambda op=op: gate4(op)), **GATE)
 if __name__ == '__main__':
     import ruin; kit.render_layers = calm(kit.render_layers); ruin.render_layers = calm(ruin.render_layers); kit.crisp, W.crisp, ruin.crisp = tidy(kit.crisp), tidy(W.crisp), tidy(ruin.crisp); ruin.char = sooty(ruin.char)
     if WHAT.startswith('gate_y') and not os.environ.get('FALL'): kit.render_layers = beside(kit.render_layers)
-    if WHAT == 'wall_a4' and not os.environ.get('FALL'): W.sheet(wall4, 80)
+    if WHAT == 'wall_a4' and not os.environ.get('FALL'): W.sheet(wall4, 94)
     else: run(THINGS)

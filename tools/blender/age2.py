@@ -308,13 +308,16 @@ def tower():
     D.pot(-.74, -.74, .8, '#a8502c'); B.done()
 
 
+WALK = .86       # the top of the brick of the rampart (was .66; 26 December: all walls a little bigger)
+
+
 def wall():
     """One tile of a city rampart: earth cased in brick, with a palisade of pointed logs on top. Tiles stand side by side in any direction."""
-    B = Blocks(); G = .66; w = WOOD2(); brick_wall(B, 0, 0, .5, .5, .10, G, ('#9a5a40', '#8b4f39', '#a5664a', '#7f4734')); box(1.0, 1.0, .12, (0, 0, .06), STONED()); box(1.0, 1.0, .07, (0, 0, G + .02), STONEW())
+    B = Blocks(); G = WALK; w = WOOD2(); brick_wall(B, 0, 0, .5, .5, .10, G, ('#9a5a40', '#8b4f39', '#a5664a', '#7f4734')); box(1.0, 1.0, .12, (0, 0, .06), STONED()); box(1.0, 1.0, .07, (0, 0, G + .02), STONEW())
     logs = [mat(c, .9, noise=.3, scale=12, grain=(3, 3, .5)) for c in ('#8a6242', '#7a5438', '#97704c', '#6e4a31')]
     for i in range(4):
-        for j in range(4): x, y, h = -.375 + i * .25, -.375 + j * .25, .46 + .05 * ((i * 3 + j * 5) % 3); loft([(0, .118, .118), (h, .112, .112), (h + .17, .012, .012)], logs[(i + 2 * j) % 4], None, (x, y, G + .05), seg=8, sub=1)
-    box(1.0, .05, .07, (0, -.475, G + .34), w); box(.05, 1.0, .07, (.475, 0, G + .34), w)
+        for j in range(4): x, y, h = -.375 + i * .25, -.375 + j * .25, .52 + .05 * ((i * 3 + j * 5) % 3); loft([(0, .118, .118), (h, .112, .112), (h + .17, .012, .012)], logs[(i + 2 * j) % 4], None, (x, y, G + .05), seg=8, sub=1)
+    box(1.0, .05, .07, (0, -.475, G + .38), w); box(.05, 1.0, .07, (.475, 0, G + .38), w)
     B.done()
 
 
@@ -423,7 +426,7 @@ def elephantpen():
     A.hay(-1.40, 1.30, .30, .34, .60, 600); D.pot(-1.52, .72, 1.3, '#a8502c'); D.pot(-1.56, .40, 1.0, '#8f4526'); B.done()
 
 
-THINGS = {'wall_a2': dict(fn=wall, size=1, up=110, side=70, colours=48, flat=True), 'town_a2': dict(fn=town, size=4, up=330, side=250, colours=96), 'house_a2': dict(fn=house, size=2, up=200, side=130), 'house2_a2': dict(fn=house2, size=2, up=180, side=130), 'house3_a2': dict(fn=house3, size=2, up=200, side=130),
+THINGS = {'wall_a2': dict(fn=wall, size=1, up=124, side=70, colours=48, flat=True), 'town_a2': dict(fn=town, size=4, up=330, side=250, colours=96), 'house_a2': dict(fn=house, size=2, up=200, side=130), 'house2_a2': dict(fn=house2, size=2, up=180, side=130), 'house3_a2': dict(fn=house3, size=2, up=200, side=130),
           'storehouse_a2': dict(fn=storehouse, size=2, up=180, side=130), 'tower_a2': dict(fn=tower, size=2, up=260, side=250), 'barracks_a2': dict(fn=barracks, size=3, up=240, side=150), 'range_a2': dict(fn=archery, size=3, up=200, side=130),
           'stable_a2': dict(fn=stable, size=3, up=210, side=130), 'elephantpen_a2': dict(fn=elephantpen, size=4, up=270, side=170, colours=88)}
 if __name__ == '__main__': run(THINGS)
