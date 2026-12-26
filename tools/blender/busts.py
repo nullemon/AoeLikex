@@ -345,6 +345,24 @@ def short_curls(f, seed=6):
     b = np.linspace(-np.pi, np.pi, 120, endpoint=False); V = np.stack([at(b, z + .5 * np.cos(b), r) for z, r in ((8.7, .5), (8.75, 1.15), (9.65, 1.15), (9.7, .5))], 0); f.solid['band_white'] = (f.carry(V.reshape(-1, 3)), P.quads(4, 120, True), 'white', dict(at=V.reshape(-1, 3)))
 
 
+def one_lock(f, n=26, seed=3):
+    """Chanakya: shaved but for one long lock at the back of the crown, that he leaves untied: single thin strands that lie close to the skull and end in a point beside the neck. No gold on him."""
+    import portrait as P
+    f.solid.pop('gold_edge', None); g = np.random.default_rng(seed); L = ([], [])
+    way = np.array([(-3.6, .6, 13.3), (-5.2, 3.6, 13.9), (-6.6, 6.6, 11.6), (-6.8, 8.3, 7.4), (-6.0, 8.9, 2.2), (-5.0, 8.9, -3.0), (-4.2, 8.6, -7.6)]); wide = np.array([.35, .9, 1.15, 1.2, 1.1, .8, .35])
+    for k in range(n):
+        o = g.normal(0, .55, 3).clip(-1, 1); o[1] = abs(o[1]) * .8; c = P.curve(way + o * wide[:, None] + g.normal(0, .10, way.shape), 10); T = np.linalg.norm(np.diff(c, axis=0), axis=1).sum() * g.uniform(.82, 1.02)
+        L[int(g.random() < .4)].append(P.sweep(c, (0, 1, .3), lambda s_, b: (.42 * np.clip(1.03 - s_ / T, .03, 1) ** .5 * np.cos(b), .42 * np.clip(1.03 - s_ / T, .03, 1) ** .5 * np.sin(b)), 8)[:2])
+    for k, m in enumerate(('locks', 'ash')): v, h = P.join(L[k]); f.solid['hair_lock%d' % k] = (f.carry(v), h, m, dict(at=v))
+
+
+def clay_beads(f):
+    """Young Chandragupta: one string of clay and ivory beads."""
+    f.solid.pop('gold_edge', None); V = f.shell[0]; y = np.linspace(-7.6, 7.6, 15); z = 147.0 + 4.4 * np.abs(y / 7.6) ** 1.9; pts = []
+    for a, b in zip(y, z): d = np.hypot(V[:, 1] - a, V[:, 2] - b); q = np.where(d < 1.3)[0]; q = q if len(q) else d.argsort()[:4]; pts.append(np.array([V[q, 0].max() + .5, a, b]))
+    beads(f, 'string_clay', 'clay', pts[::2], .85, True); beads(f, 'string_ivory', 'pearl', pts[1::2], .85, True)
+
+
 def who(hat, face, beard_, skin, age, cloth, body='plain', two=None, robe=None, red='#a01a22', curl=.7, grey=None, parts=(), mail=False, **k):
     """One person. hat: turban, flat, helm (cloth round the steel), steel (gilt rim), hair, bare; body: plain, scale, plates, quilt, dots; robe: a shawl over the left shoulder or, with cloak in parts, over both."""
     P_ = list(parts); D = dict(MAN, skin=skin, age=age, curl=curl, red=red, tache=.9, over='mail' if mail else 'coat', **FACE[face], **BEARD[beard_]); D.update({None: {}, 'grey': GREY, 'old': OLD}[grey]); D['sleeve' if mail else 'cloth'] = cloth
@@ -383,6 +401,11 @@ CAST.update(
     ganapati=who('turban', 'broad', 'full', '#84502e', 50, STEELS[0], 'scale', STEELS[1], '#5a2a6a', red='#5a2a6a', curl=.2, parts=(does(leaves, 5.4, 4.6, 13, 11.6, ('jade', 'pearl')), tr, rings), z=1.643, high=.388),
     harsha=who('hair', 'soft', 'none', '#b57a4a', 32, '#ddd0ae', 'dots', '#b9822a', '#7a2a6a', curl=.2, tache=.5, parts=(does(leaves, 4.6, 5.4, 13, 10.4), curls, one, rings), z=1.643, high=.388),      # a poet; tall crown and pearls are ours
     mangalesha=who('hair', 'hard', 'none', '#7d4a2b', 55, STEELS[0], 'scale', STEELS[1], '#22387c', grey='grey', curl=.4, parts=(tiers, tr, cloak, does(rings, 1.7, .32)), z=1.668, high=.425),
+    chandragupta=who('turban', 'young', 'none', '#a5683c', 20, '#a5683c', robe='#e9e0c8', red='#ded3b6', curl=.0, tache=.0, beard=0., parts=(front_knot, clay_beads, rings), paints=dict(clay='#8a3a1c'), **TALLER),      # no likeness is known; turban after the oldest reliefs
+    chandraguptaking=who('turban', 'proud', 'none', '#a5683c', 40, '#a5683c', robe='#e9e0c8', red='#e6dcc2', curl=.5, tache=1., parts=(front_knot, circlet, does(torque, .8, stones='ruby', rows=2), does(rings, 1.7, .32)), **TALLER),
+    bhaddasala=who('turban', 'broad', 'none', '#7c4a2b', 50, '#5a3c26', 'scale', '#2c1c12', None, red='#3f5a2a', curl=.9, tache=1.2, parts=(front_knot, tq, does(rings, 1.6, .32))),
+    chanakya=who('bare', 'lean', 'none', '#a5693f', 68, '#a5693f', robe='#e9e0c8', curl=.0, tache=0., beard=0., full=0., grey='grey', parts=(bare_head, one_lock, cloak), paints=dict(ash='#6f665e'), jaw=.90, cheek=1.25, hook=.8, lean=1.5),      # thin and not handsome, as the books say; face ours
+    seleucus=who('bare', 'broad', 'none', '#d39c70', 53, '#c98a3a', 'plates', '#8a5a24', '#5a1430', parts=(bare_head, does(short_curls, 11), cloak), beard=0., tache=0., full=0., dark=.45, jaw=1.2, nosew=1.1, hook=.45, brow=1.25, redness=.5),      # after his coins and the bronze head from Herculaneum said to be his, from descriptions
     nilaraja=who('hair', 'proud', 'none', '#8a5230', 34, '#8a5230', curl=.9, hair_='#3a2a22', parts=(wound_knot, three_strings), paints=dict(blue='#2f5cc4', linen='#f2e8d2'), **{**TALLER, 'z': 1.648, 'high': .43}),
     paranjothi=who('hair', 'broad', 'none', '#7d4a2a', 40, '#7d4a2a', robe='#a3201f', curl=.8, parts=(side_knot, does(torque, .8, stones='ruby', rows=2), does(rings, 1.7, .32)), **TALLER),
     bajirao=who('turban', 'lean', 'none', '#bb8052', 29, '#d9d0bc', robe='#d8661a', red='#e8721a', curl=.5, beard=.7, parts=(one, rings)),      # later pictures: a print after a painting of the 18th century, described only
@@ -407,6 +430,13 @@ CAST.update(
     jaimal=who('turban', 'proud', 'full', '#b57c4c', 60, '#e4d8bc', red='#f0a020', mail=True, grey='grey', parts=(tr, rings)),
     patta=who('helm', 'young', 'none', '#bd8152', 18, '#e8861c', red='#e8861c', mail=True, curl=.1, tache=.18, beard=.1, parts=(tr, rings)),
     jagannath=who('flat', 'hard', 'none', '#b57c4c', 34, '#7a1a1e', red='#a5281a', mail=True, curl=.9, parts=(one, rings)),
+    # the later battles of Chhatrapati Shivaji Maharaj, 1670 to 1674: no likeness of any of the six is known to us
+    prataprao=who('turban', 'proud', 'none', '#94582f', 40, '#d9731c', 'quilt', '#8a2f12', None, red='#efe8d8', curl=1.0, parts=(tq, rings)),
+    ikhlaskhan=who('helm', 'young', 'none', '#c8956a', 24, '#8fb7ae', red='#8a2430', mail=True, curl=.0),
+    daudkhan=who('turban', 'hard', 'full', '#b07c50', 60, '#6a2a1c', red='#e0cfa2', mail=True, robe='#6a2a1c', grey='grey', curl=.0, parts=(tr,)),
+    suryajikakde=who('turban', 'broad', 'short', '#8f5630', 46, '#9a3f22', 'quilt', '#d8b27a', None, red='#ece0c4', curl=.6, parts=(tq,)),
+    kondaji=who('turban', 'lean', 'none', '#8a5230', 34, '#263a52', red='#7a2f1c', curl=.7, parts=(rings,)),
+    annajidatto=who('turban', 'soft', 'none', '#b07a4c', 52, '#b07f28', robe='#8a1f22', red='#f1ead8', grey='grey', curl=.0, parts=(pearls, one)),
     kanhoji=who('turban', 'broad', 'none', '#94582f', 58, '#ddd2ba', robe='#8a1f22', red='#8a1f22', grey='grey', curl=.5, parts=(tq, rings)),
     moropant=who('turban', 'soft', 'none', '#a86c40', 40, '#86a9c6', robe='#d8ccb0', red='#c8301f', curl=.3, tache=.5, parts=(rings,)),
     netaji=who('turban', 'lean', 'short', '#a06238', 36, '#d6c8a4', 'quilt', '#9a5522', None, red='#c8501a', curl=.9, parts=(rings,)),
@@ -519,6 +549,12 @@ for k_, v_ in dict(
         # the Marathas
         malharrao=dict(hat_=hg('maratha', roll=8), wide=1.08, jaw=1.3, nosew=1.25, tall=.95, thick=1.09, turn=20, look='deep', brows=BLACK), ranojishinde=dict(hat_=hg('maratha', h=1.18, w=.95, roll=-8), wide=.90, jaw=.88, nose=1.12, hook=.9, tache=.7, tall=1.08, thick=.92, turn=7, look='open'),
         netaji=dict(hat_=hg('maratha', h=1.0, roll=11), wide=.95, beard=1.1, long=1.0, tall=1.05, thick=.95, turn=19, look='narrow', brows=BLACK), tanaji=dict(hat_=hg('maratha', h=.9, w=.95, roll=-12), wide=1.08, jaw=1.35, chin=1.2, tache=1.5, beard=.9, tall=1.0, thick=1.10, turn=5, look='deep', brows=BLACK),
+        prataprao=dict(hat_=hg('maratha', h=1.08, w=1.0, roll=-6), wide=1.0, jaw=1.12, chin=1.1, nose=1.08, hook=.7, beard=0., full=0., tache=1.35, tall=1.06, thick=1.0, turn=16, look='deep', brows=BLACK),
+        ikhlaskhan=dict(hat_=hg('fluted', h=.95, w=.95), hat='helm', wide=.92, jaw=.84, nose=1.0, hook=.3, beard=0., full=0., tache=.4, tall=1.02, thick=.94, turn=20, look='open', brows=BLACK),
+        daudkhan=dict(hat_=hg('ball', h=.92, w=1.0, roll=4), wide=1.06, jaw=1.15, cheek=1.1, nose=1.12, hook=.8, beard=1.2, long=1.2, tall=1.03, thick=1.07, turn=8, look='heavy', brows=GREY_),
+        suryajikakde=dict(hat_=hg('ring', w=1.05, roll=-7), wide=1.12, jaw=1.3, nosew=1.25, beard=.8, long=.4, tache=1.2, tall=.95, thick=1.12, turn=18, look='heavy', brows=BLACK),
+        kondaji=dict(hat_=hg('ring', w=.94, roll=9), wide=.90, jaw=.92, nose=1.05, hook=.4, beard=0., full=0., tache=.9, tall=1.07, thick=.92, turn=6, look='narrow', brows=BLACK),
+        annajidatto=dict(hat_=hg('ball', h=.95, w=.95), wide=1.0, jaw=.9, cheek=1.25, nose=1.02, hook=.5, beard=0., full=0., tache=.45, tall=1.0, thick=1.03, turn=20, look='open', brows=GREY_),
         murarbaji=dict(hat_=hg('ring', roll=-8), wide=.92, nose=1.14, hook=1.0, tache=1.1, curl=0., tall=1.09, thick=.92, turn=20, look='deep', brows=BLACK), suryaji=dict(hat_=hg('ring', w=1.04, roll=5), wide=1.05, jaw=1.15, nose=.94, tall=.95, thick=1.04, turn=8, look='open'), bajiprabhu=dict(hat_=hg('pagh', h=.82, w=1.0, roll=6), tall=.97, thick=1.13, turn=14, look='narrow', brows=BLACK),
         kanhoji=dict(hat_=hg('maratha', h=.88, w=.97), tall=1.02, thick=1.07, look='heavy', brows=GREY_), firangoji=dict(hat_=hg('maratha', h=1.12, w=.98, roll=7), tall=1.09, thick=.92, look='deep', brows=GREY_), moropant=dict(hat_=hg('ball', h=.82, w=.90), wide=1.0, jaw=.92, cheek=1.2, beard=0., tache=.35, tall=.97, thick=1.0, turn=19, look='open'),
         # the Mughal court

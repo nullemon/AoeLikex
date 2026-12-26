@@ -19,7 +19,7 @@ import { atHall, atGate, atHero, leads } from './flags.js';
 import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
 import { TowerMen } from './towermen.js';
 import { wallShade, Apart } from './wallshade.js';
-import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
+import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
 const CATCH = [0.58, 0.49, 0.38, 0.29, 0.19]; // the part of its health at which each fire on a building catches
@@ -239,17 +239,20 @@ export class Renderer {
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
+    const aged = this.crowded(game);
     for (const c of game.corpses) {
       const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
-      if (c.t >= gone || !game.visibleAt(c.x, c.y)) continue;
-      const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', wet ? Math.min(c.t, 0.79) : c.t); // in the river nobody turns to earth and bones: the water takes him (an elephant already when it falls on the bank: half of it lies in the river)
+      const t = c.t + (aged.get(c) || 0);
+      if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
+      const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', wet ? Math.min(c.t, 0.79) : t, undefined, c); // in the river nobody turns to earth and bones: the water takes him (an elephant already when it falls on the bank: half of it lies in the river)
       const [sx, sy] = toScreen(c.x, c.y), engine = UNITS[c.type].cls === 'gun', wreck = engine && !game.mission && (UNITS[c.type].lob || UNITS[c.type].front); // a machine does not bleed, and one of wood is gone in its dust
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my || (wreck && c.t > 0.9)) continue;
-      ctx.globalAlpha = wreck ? 1 - c.t / 0.9 : c.t > fade ? 1 - (c.t - fade) / (gone - fade) : 1;
+      ctx.globalAlpha = wreck ? 1 - c.t / 0.9 : t > fade ? 1 - (t - fade) / (gone - fade) : 1;
       if (!bones && !wet && !engine) {
-        const p = this.sprites.bloodPool(), g = Math.min(1, Math.max(0, c.t - 0.3) / 2) * UNITS[c.type].radius * 3.2;
+        const p = this.sprites.bloodPool(), g = Math.min(1, Math.max(0, c.t - 0.3) / 2) * UNITS[c.type].radius * 2.2, whole = ctx.globalAlpha;
+        ctx.globalAlpha = whole * Math.max(0.3, 0.9 - 0.06 * t);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(p, sx - 20 * g, sy - 10 * g, 40 * g, 20 * g);
+        ctx.drawImage(p, sx - 20 * g, sy - 10 * g, 40 * g, 20 * g); ctx.globalAlpha = whole;
         ctx.imageSmoothingEnabled = !LOOK.pixel;
       }
       this.blit(ctx, f, sx, sy);
@@ -619,6 +622,16 @@ export class Renderer {
     if (!(w.mend > now) || e.def.line || e.def.walkable) { w.mend = 0; return; }
     const f = this.sprites.mend(e);
     if (f) { ctx.globalAlpha = Math.min(1, (w.mend - now) / 0.4); this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
+  }
+  // Where many have fallen on one spot only the last few lie there as they fell: for the older ones time runs faster, to the bones and away. Returns how many seconds each is ahead. For the eye only; the game's own list is left alone.
+  crowded(game) {
+    const ahead = (this.ahead ||= new WeakMap()), full = new Map(), dt = Math.max(0, Math.min(0.5, game.time - (this.crowdAt ?? game.time))); this.crowdAt = game.time;
+    for (let i = game.corpses.length - 1; i >= 0; i--) {
+      const c = game.corpses[i], k = Math.floor(c.x / 2) * 4096 + Math.floor(c.y / 2), n = full.get(k) || 0, big = UNITS[c.type].radius;
+      if (n >= 3 && c.t > 1) ahead.set(c, (ahead.get(c) || 0) + dt * (n >= 6 ? 25 : 8)); // three horses or eight men
+      if (c.t + (ahead.get(c) || 0) < ROT_BONES) full.set(k, n + (big > 0.7 ? 2 : big > 0.35 ? 1 : 0.4));
+    }
+    return ahead;
   }
   burn(ctx, e) {
     const hurt = e.hp / e.maxHp;
