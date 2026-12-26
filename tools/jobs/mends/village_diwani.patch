@@ -1,0 +1,40 @@
+diff --git a/js/missions/krishnadevaraya.js b/js/missions/krishnadevaraya.js
+index 58aaf53..22186a9 100644
+--- a/js/missions/krishnadevaraya.js
++++ b/js/missions/krishnadevaraya.js
+@@ -26,8 +26,8 @@ export const CAMPS = [
+ export const ROADS = [[0, 2, at(16, 24)], [0, 4, at(6, 60)], [1, 2, at(17, -34)], [1, 3, at(6, -62)], [2, 3, at(-10, -34)], [2, 4, at(-13, 16)]].map(([a, b, post]) => ({ a, b, post })); // between two camps, and where one can wait for a rider
+ export const HOME = mark('Home'), FOOT = mark('Foot'), QUIET = 60;
+ const FORT = { x0: 24, y0: 0, x1: 39, y1: 11 }, GATE = spot(30, 13.5);
+-const ARGUE = { easy: 165, standard: 135, hard: 125 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 40, hard: 40 }, THINKS = { easy: 26, standard: 12, hard: 8 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 10, hard: 12 }, HELP = { easy: 0.35, standard: 0.6, hard: 0.7 }, WALL = { easy: 3, standard: 4, hard: 8 }, CALLS = { easy: 3, standard: 18, hard: 18 };
+-// WALL: swordsmen and archers who wait below the fort. WATCH: how long all of them are on their guard after a camp has fallen. ARGUE: seconds after that until the lords agree. HEARD: what a rider who comes through takes away. THINKS: how long a lord thinks about it. CALLS: how many men a lord calls in when he has read a letter. CARE: how long the wounded Sultan lies among the swords
++const ARGUE = { easy: 165, standard: 135, hard: 125 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 40, hard: 40 }, THINKS = { easy: 26, standard: 16, hard: 8 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 50, hard: 12 }, BEARS = { easy: 30, standard: 42, hard: 0 }, HELP = { easy: 0.35, standard: 0.45, hard: 0.7 }, WALL = { easy: 3, standard: 4, hard: 8 }, CALLS = { easy: 3, standard: 6, hard: 18 };
++// WALL: swordsmen and archers who wait below the fort. WATCH: how long all of them are on their guard after a camp has fallen. ARGUE: seconds after that until the lords agree. HEARD: what a rider who comes through takes away. THINKS: how long a lord thinks about it. CALLS: how many men a lord calls in when he has read a letter. CARE: how long the wounded Sultan lies among the swords. BEARS: so many seconds at least he can bear it, time to take the men back from him
+ const open = (c) => c.state === 'camp' || c.state === 'fight';
+ 
+ export const diwani = {
+@@ -114,9 +114,9 @@ export const diwani = {
+     if (S && !T.sultan && open(T.c[2]) && T.c[2].state === 'fight') { T.sultan = 1; S.fled = false; S.post = null; once('rides', 'The Sultan himself is riding out. Take care whom you strike!', S, true); }
+     if (S && T.sultan === 1) {
+       if (!S.order) { const foe = near(g, 0, S, 26).sort((a, b) => far(a, S) - far(b, S))[0]; if (foe && T.c[2].state === 'fight') g.cmdAttack([S], foe); else walk(g, S, CAMPS[2].at, 5); }
+-      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; say(g, 'The Sultan is down! Take the men back from him, or he is lost!', true); ping(g, S); }
++      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; if (BEARS[lvl]) S.hp = Math.max(S.hp, S.maxHp * 0.45); say(g, 'The Sultan is down! Take the men back from him, or he is lost!', true); ping(g, S); }
+     }
+-    if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (g.time > T.hurt + CARE[lvl] || !near(g, 0, S, 4).length) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
++    if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (BEARS[lvl] && g.time < T.hurt + BEARS[lvl]) S.hp = Math.max(S.hp, S.maxHp * (0.45 - 0.13 * (g.time - T.hurt) / BEARS[lvl])); if (BEARS[lvl]) for (const u of us) if (u.order && u.order.auto && u.order.id === S.id) { u.scanT = 3; u.path = null; u.order = { t: 'wait', left: 1.6 }; } /* nobody goes for him by himself */ if (g.time > T.hurt + CARE[lvl] || near(g, 0, S, 4).length < (BEARS[lvl] ? 4 : 1)) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
+     if (T.sultan === 1 && !S) { T.dead = 1; return; }
+ 
+     // ---- the rest fall back to Kovilkonda and stand there
+diff --git a/tools/tests/krishnadevaraya_play.mjs b/tools/tests/krishnadevaraya_play.mjs
+index 918ba44..2c2bfbe 100644
+--- a/tools/tests/krishnadevaraya_play.mjs
++++ b/tools/tests/krishnadevaraya_play.mjs
+@@ -15,7 +15,7 @@ export const PLAY = {
+   diwani(g, mode, me) {
+     if (mode === 'idle' || !me.length) return; const T = g.task, C = file.CAMPS, open = (k) => T.c[k].state === 'camp' || T.c[k].state === 'fight', K = me.find((u) => u.type === 'krishnadevaraya'), S = g.ents.find((u) => u.sultan && !u.dead);
+     const horse = me.filter((u) => u.type === 'horseman'), split = mode === 'posts' || mode === 'blind', body = me.filter((u) => u !== K && !(split && u.type === 'horseman')), here = body.length ? mid(body) : K; if (K) { K.weak = K.hp < K.maxHp * (K.weak ? 0.8 : 0.5); flee(g, [K], K.weak ? file.HOME : here, 4); }
+-    if (T.sultan === 2 && mode !== 'blind') { const w = me.filter((u) => far(u, S) < 8); for (const u of w) g.cmdMove([u], S.x + (u.x - S.x || 1) * 12 / Math.max(1, far(u, S)), S.y + (u.y - S.y || 1) * 12 / Math.max(1, far(u, S)), false); return; }
++    if (T.sultan === 2 && mode !== 'blind') { const w = me.filter((u) => far(u, S) < 8); const H = file.HOME, d = Math.max(1, far(H, S)); flee(g, w, { x: S.x + (H.x - S.x) * 13 / d, y: S.y + (H.y - S.y) * 13 / d }, 1); return; /* all to one place, as a player does it: one choice of men, one click */ }
+     const slow = body.filter((u) => far(u, here) > 11).length > body.length * 0.25, close = (to) => { if (slow && far(here, to) > 14) march(g, body, here, 5); else march(g, body, to, 5); };
+     if (T.back) { march(g, horse, here, 6); if (!T.go && g.time < T.back + 60 && health(body) < 0.92) return; T.go = 1; return close(file.FOOT); }
+     const next = mode === 'centre' ? [2, 0, 4, 1, 3].find(open) : [0, 1, 4, 3, 2].find((k) => open(k) && !T.c[k].pack); if (next === undefined) return;

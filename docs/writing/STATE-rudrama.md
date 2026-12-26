@@ -1,6 +1,6 @@
 # State of the seven battles (Rudrama Devi, Skandagupta, Yashodharman)
 
-26 December 2026. Branch `claude/build-rudrama`, with the main branch (8029189) merged in. The second account's review (`REVIEW-new-battles-2.md`) is worked in: see "The review".
+26 December 2026. Branch `claude/build-rudrama`, with the main branch (8029189) merged in. The second account's review (`REVIEW-new-battles-2.md`) is worked in: see "The review". The seven battles are accepted and rest as "Coming soon" until they are put online.
 
 ## Where things are
 
