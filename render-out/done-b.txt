@@ -802,3 +802,4 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:7
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:7
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:4
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:3
