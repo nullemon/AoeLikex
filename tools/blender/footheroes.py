@@ -5,7 +5,7 @@
     python3 tools/blender/footheroes.py <outdir> sheet:<unit>                 all eight directions into the game's sheet
     python3 tools/blender/footheroes.py <outdir> look:<unit,unit>             what is rendered so far, enlarged and at true size (look.png)
     python3 tools/blender/footheroes.py <outdir> check:<unit>                 builds the figure and puts it into every pose; draws nothing
-    units: chandbibi, tanaji, jaimal, patta, jaja, suryaji, udaybhan, kanhoji, moropant, firangoji, shaistakhan, ranapunja, dharavarsha, kadambavasa, devabhata, paranjothi, ratipala, ranamalla, alauddin, surjanhada, forestking, puriking, suryajikakde, kondaji, annajidatto, chanakya
+    units: chandbibi, tanaji, jaimal, patta, jaja, suryaji, udaybhan, kanhoji, moropant, firangoji, shaistakhan, ranapunja, dharavarsha, kadambavasa, devabhata, paranjothi, ratipala, ranamalla, alauddin, surjanhada, forestking, puriking, suryajikakde, kondaji, annajidatto, killedar, chanakya
 
 Sultana Chand Bibi, about 45. Known: Ferishta, who lived in the Deccan then, writes that she came to the gap in the wall in armour, with a veil and a drawn sword.
 Ours: a coat of mail over a long dark green robe, the white veil below the eyes and the shawl over her hair, the straight sword with a basket, her face. The picture
@@ -28,6 +28,8 @@ Suryaji Kakde (fell at Salher, 1672), Kondaji Farzand (Panhala, March 1673) and 
 padded coat with a spear; Kondaji Farzand, lean, dressed for the climb by night, a brass trumpet on his back, for he blew trumpets on every side of the fort; Annaji Datto in a long mustard coat and a shawl, account books at his sash.
 Chanakya, teacher of Chandragupta Maurya: the books that tell of him are centuries younger and call him ugly, with a tuft of hair that he left untied until his vow was kept. Ours: an old, thin man, shaved but for that one long lock, two pieces of plain
 white cotton, palm leaves tied between two boards at his side. No weapon, no mark of any faith; he never fights and has no pictures of it.
+The commander of Panhala in March 1673, for Bijapur (killedar). Known: he was killed in the fight; his name is not told (docs/campaigns.md). Ours: everything we see of him: a coat of mail over a long ivory coat
+with a red border, a gilded helmet with a spike, steel on the forearms, a full dark beard, sabre and round shield.
 The player's colour is on the sash, the ring of the shield and the border of her shawl.
 """
 import sys, os
@@ -70,6 +72,7 @@ GEAR['ranamalla'] = man('#a06238', 'quilt', ('#7a4a26', '#d8b27a', CRM), '#8a1f2
 GEAR['alauddin'] = man('#c08a5e', 'quilt', ('#3a2230', '#d8ae48', '#e8c46a'), '#f4efe2', edge=GLD, sleeve='#3a2230', long='#3a2230', plain=True, beard='full', tache='droop', torque=True, dagger=True, hem=.280)
 TEAL, MAROON, OLDGOLD = '#1c6470', '#8a1f3a', '#d9a640'
 GEAR['surjanhada'] = man('#b07a4c', 'tunic', edged(TEAL, (.012, OLDGOLD), (.012, MAROON)), MAROON, torque=True, beads=True, dagger=True, hem=.262)
+GEAR['killedar'] = man('#b07a4c', 'mail', '#efe4c6', '#c99a3e', mail=pe.MAIL, sleeve='#efe4c6', long='#efe4c6', beard='full', tache='up', hat='helmet', metal='#d0a24a', spire=True, torque=True, dagger=True, hem=.275)
 BRICK, NIGHT, MUSTARD = '#9a3f22', '#263a52', '#b07f28'
 GEAR['suryajikakde'] = man('#8f5630', 'quilt', (BRICK, '#e0b878', CRM), '#efe2c2', plain=True, edge=GLD, sleeve=BRICK, long=BRICK, beard='short', tache='up', torque=True, shins='greave', hem=.235)
 GEAR['kondaji'] = man('#8a5230', 'tunic', edged(NIGHT, (.010, '#c98a3a')), '#6a2a1a', plain=True, tache='up', dagger=True, **SHORT)
@@ -78,13 +81,13 @@ LEAF, BARK, SEA = '#55702c', '#5a3820', '#1f7a78'
 GEAR['forestking'] = dict(skin='#94592f', torso='bare', hip=edged(LEAF, (.012, '#d9a640'), (.014, BARK)), dhoti=edged(LEAF, (.014, '#d9a640'), (.012, BARK)), nopleat=True, hem=.185, beard=None, tache='up', hat='knot', trim='#d9a640', shins='anklet', barefoot=True, torque=False, quiver=True)
 GEAR['puriking'] = dict(skin='#7d4a2a', torso='bare', hip=edged(SEA, (.012, GLD), (.014, CRM)), dhoti=edged(SEA, (.016, GLD), (.012, '#f3ead4')), nopleat=True, hem=.255, beard='short', tache='up', grey=True, hat='pagri', plain=True, cloth='#f3ead4', trim='#e0702c', shins='anklet', barefoot=True, beads=True, torque=True, shawl=True, belly=True)
 GEAR['chanakya'] = dict(skin='#a5693f', torso='bare', dhoti=edged('#f8f2e2', (.008, '#b9a27a')), pleat=('#fbf6ea', '#cfc3a6'), hem=.285, beard=None, tache='none', grey=True, hat=None, trim='#efe6cf', shins=None, barefoot=True)
-SKIRTS = dict(suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
+SKIRTS = dict(killedar=('#efe4c6', 1.02, '#9a2a1c'), suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
               devabhata=('#5a4630', .74, '#c98a3a'), ratipala=(FOREST, .92, GLD), ranamalla=('#7a4a26', .78, GLD), alauddin=('#3a2230', 1.10, GLD))      # cloth, length, hem
 for k, (c, cut, _) in SKIRTS.items():
     if cut > .8: GEAR[k]['dhoti'] = c; GEAR[k]['boot'] = (*GEAR[k]['boot'][:2], c)      # what shows below or beside the coat is of the same cloth
-SIZES = {**{k: .75 for k in ('suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
+SIZES = {**{k: .75 for k in ('killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
 KIN = dict(chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard',
-           **{k: 'swordsman' for k in ('kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
+           **{k: 'swordsman' for k in ('killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
 SPARED = tuple(KIN)      # nobody sees them dying: struck, they only reel
 
 for k, v in KIN.items():
@@ -93,7 +96,7 @@ for k, v in KIN.items():
         if v in table: table[k] = table[v]
 pe.SETS['chanakya'] = [('idle', 12, '', lambda i, n: teacher(i, n)), ('walk', pe.NW, '', None), ('hurt', 2, '', lambda i, n: teacher(0, 12, 14 - 6 * i))]; pe.TIMES['chanakya'] = {'idle': 6.4}; pe.TWIN['chanakya'] = {}      # he never lifts a hand against anybody
 pe.OWN = (*pe.OWN, *KIN); ma.SIZES.update(SIZES); ma.JOB = JOB; X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
-gu.ARMS.update(kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
+gu.ARMS.update(killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
                devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)}, puriking={'sword': ma.khanda(True)})
 
 
@@ -178,6 +181,9 @@ def men(J, role, sp, pel, hd, gold):
         return
     if role in SKIRTS: c, cut, h = SKIRTS[role]; J['after'] = lambda J, p, *a: ma.skirt(J, p, *a, look=lambda u, q: C(c), cut=cut, hem=h, band=h if role not in ('devabhata',) else c)
     if role in ('dharavarsha', 'devabhata'): c, cut, h = SKIRTS[role]; J['after'] = robed(c, mail_rows('#4a3c22', '#cfae58') if role == 'dharavarsha' else mail_rows(), cut, .36, h)
+    if role == 'killedar':      # mail to the hip over the long coat, steel on the forearms
+        c, cut, h = SKIRTS[role]; J['after'] = robed(c, mail_rows(), cut, .34, h); st = mat('#c3ccd0', .32, .45)
+        for q in 'LR': loft([(.030, .020, .018, -.012), (.0, .037, .036, -.004), (-.050, .039, .037, .001), (-.110, .032, .031, .002), (-.160, .0265, .0255)], st, J['el' + q], sub=3, seg=16)
     if role == 'udaybhan':      # four plates and steel sleeves
         st = mat('#c3ccd0', .32, .45)
         for q in 'LR': loft([(.030, .020, .018, -.012), (.0, .037, .036, -.004), (-.050, .039, .037, .001), (-.110, .032, .031, .002), (-.160, .0265, .0255)], st, J['el' + q], sub=3, seg=16)
