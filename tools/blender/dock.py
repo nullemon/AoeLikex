@@ -62,7 +62,7 @@ def hullframe(x, z, L, beam, sheer, depth, n=7, near=4, far=6, ribs=13, sewn=Tru
     for u in np.linspace(-.55, .55, 4): rod(at(u, .93, -1, -.02), at(u, .93, 1, -.02), .022, rw(5), seg=8)      # beams across
     k_ = [P(u, 0, -.02) for u in np.linspace(-1, 1, 9)]; tube(k_, .042, mat('#6b4528', .8, noise=.3, scale=14), seg=8)
     for q, f in ((1, bow), (-1, stern)):
-        if f: tube([P(q * u, 0, h) for u, h, _ in f], [r for _, _, r in f], mat('#74492a', .75, noise=.3, scale=14), seg=9)
+        if f: f = [(.80, -.024, .040), (.90, -.026, .044)] + list(f); f[2] = (f[2][0] - .012, .012, f[2][2]); tube([P(q * u, 0, h) for u, h, _ in f], [r for _, _, r in f], mat('#74492a', .75, noise=.3, scale=14), seg=9)
     if prow: u0, h0, u1, h1 = prow; rod(P(u0, 0, h0), P(u1, 0, h1), .046, mat('#74492a', .75, noise=.3, scale=14), r2=.032, seg=9); rod(P(u1 - .02, 0, h1 - .004), P(u1 + .05, 0, h1 + .016), .050, mat('#c79a3a', .5, .4), r2=.044, seg=9)      # the long raking beak, its end shod with brass
     if flat:
         for k in range(5):
@@ -266,12 +266,12 @@ def dock_a4():
     # the work hall
     cx, cy, X, Y, F, G = -1.30, 1.26, .62, .54, q + .08, 1.30; T4.mplinth(S, cx, cy, X + .02, Y + .02, q - .02, F - q + .02, niche=0); S.wall(cx, cy + Y - .10, X, .09, F, G, RED); S.wall(cx - X + .08, cy, .08, Y, F, G, RED, faces='SEW'); box(2 * X - .2, .03, G - F - .06, (cx, cy + Y - .21, (F + G) / 2), T4.DARK())
     T4.arcade(S, (cx - X + .04, cy - Y + .06), (cx + X - .04, cy - Y + .06), 2, F, G, RED, MARB, .044, .10, 5, spring=.58)
-    t = T4.chhajja(S, cx, cy, X, Y, G + .08, .17, .08, br=.26, bh=.18); S.course(cx, cy, X, Y, [(0, G), (0, G + .08)], RED, .3); T4.bangla(S, cx, cy, t - .02, X + .04, Y + .04, .52, 'x', ['#c9b192', '#c4ab8b', '#cfb899', '#bfa584'], .18, 3, .055, RED, .20, RED, MARB)
+    t = T4.chhajja(S, cx, cy, X, Y, G + .08, .17, .08, br=.26, bh=.18); S.course(cx, cy, X, Y, [(0, G), (0, G + .08)], RED, .3); T4.bangla(S, cx, cy, t - .02, X + .04, Y + .04, .52, 'x', ['#c9b192', '#c4ab8b', '#cfb899', '#bfa584'], .18, 0, .055, RED, .20, RED, MARB)
     planks_pile(cx + .16, cy, F, .78, 3, .12, 0, 6); coil(cx - .30, cy - .16, F, .14, 6)
     # the guard house at the edge of the water
     gx, gy, a, g1 = -.34, 1.40, .32, 1.62; S.course(gx, gy, a + .04, a + .04, [(.06, q), (.04, q + .10), (0, q + .14)], RED, .28); S.wall(gx, gy, a, a, q + .10, g1, RED); s_, e_ = T4.P4('S', gx, gy - a), T4.P4('E', gx + a, gy)
     T4.arch(S, s_, 0, q + .10, .30, .72, .46, .84, .07, 'dark', RED, MARB, 5); T4.jali(S, e_, 0, q + .42, .26, .34); [T4.panel(S, p, 0, g1 - .26, .30, .16, fill=RED) for p in (s_, e_)]
-    t = T4.chhajja(S, gx, gy, a, a, g1 + .02, .16, .07, br=.22, bh=.14); T4.merlons(S, (gx - a, gy - a), (gx + a, gy - a), t + .01, w=.15, h=.17, t=.07); T4.merlons(S, (gx + a, gy - a), (gx + a, gy + a), t + .01, w=.15, h=.17, t=.07); T4.chhatri(S, gx, gy, t + .01, .20, .46, .30)
+    t = T4.chhajja(S, gx, gy, a, a, g1 + .02, .16, .07, br=.22, bh=.14); T4.merlons(S, (gx - a, gy - a), (gx + a, gy - a), t + .01, w=.15, h=.17, t=.07); T4.merlons(S, (gx + a, gy - a), (gx + a, gy + a), t + .01, w=.15, h=.17, t=.07); zt = T4.chhatri(S, gx, gy, t + .01, .20, .46, .30, gold=False); ball(.034, mat('#e9ddc8', .6), None, (gx, gy, (zt or t + .95) + .012), seg=10)      # roof tips plain: no pots, no spire
     T4.hanging(gx - .0, gy - a - .06, g1 - .10, .20, .34)
     # the galbat: square stern, long prow, nailed planks, a painted strake
     hullframe(-.50, .44, 3.05, lambda u: (.44 * (1 - abs(u) ** 2.8) ** .75 if u > -.9 else .44 * (1 - .9 ** 2.8) ** .75) + .02, lambda u: .44 + (.16 * max(0, u) ** 2 if u > 0 else .40 * max(0, -u) ** 2.4), .5, 7, 6, 7, 15, False, bow=[(.95, -.02, .048), (1.00, .22, .048), (1.04, .42, .048), (1.06, .56, .048)], prow=(.72, .60, 1.52, .84), flat=True, tilt=2.4, paint={5: '#7a2a1c'})

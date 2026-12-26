@@ -278,3 +278,11 @@ A yard on the bank, 4 x 4 tiles: two rows on land, two over the water. Water is 
 - Known, read on Wikipedia on 26 December 2026: the basin of baked brick at Lothal, thought by many to have been a dock, though this is disputed ([Lothal](https://en.wikipedia.org/wiki/Lothal)); the large wooden ships built at Beypore ([Uru (boat)](https://en.wikipedia.org/wiki/Uru_(boat))); the galbat of the western coast ([Gallivat](https://en.wikipedia.org/wiki/Gallivat)).
 - Not looked up here: planks sewn with coir (taken from docs/boats.md, which read [Sewn boat](https://en.wikipedia.org/wiki/Sewn_boat)); the high ends of the ships painted at Ajanta (general knowledge, no page read).
 - Ours: the yards themselves, their sheds, the crane, how the hulls are propped. We know no picture of an Indian boat yard of these times.
+
+## Fishing Boat (`fisher`, `fisher_laden`, `fisher_hurt`) and shoal (`shoal`, `shoal_low`), draft; `tools/blender/fisher.py`
+
+A small plank boat of the rivers with two men: the older one paddles aft and holds her still, the younger one throws the round net over the bow. `fisher`: idle 4 (he mends the net), walk 8, cast 8, haul 6, die 8 (she fills and sinks, nobody is in her). `fisher_laden`: idle, walk, with the catch amidships. `fisher_hurt`: idle, walk, planks stove in, water in the boat, one man bales. The net falls 2.75 tiles of the model before the middle of the boat, so the boat lies with its bow to the shoal. `shoal`, `shoal_low`: effects, eight pictures that go round, half transparent. Draft: `fisher-draft.png`, below at game size beside the War Boat and a villager.
+
+- Known: dugouts are among the most used traditional fishing boats of India ([Dugout canoe](https://en.wikipedia.org/wiki/Dugout_canoe), read 26 December 2026).
+- Not looked up (the page on cast nets could not be opened): that a round net with weights on its rim is thrown by hand; this is general knowledge.
+- Ours: the boat, its faded blue-green strake, basket, trap, the men and their dress. No eye and no sign on the bow.
