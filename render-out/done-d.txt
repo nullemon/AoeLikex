@@ -288,3 +288,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:4
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:156-167/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:6
+OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ahmedabad_akbar_truth_2 ahmedabad_akbar_truth_3 ahmedabad_akbar_truth_4 ahmedabad_akbar_truth_5
