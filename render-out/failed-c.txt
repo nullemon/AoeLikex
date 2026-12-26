@@ -109,3 +109,8 @@ sh: 1: Bad substitution
 exit 2  mkdir -p render-out/boats3 && for w in ghurab:7; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
 sh: 1: Bad substitution
 exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:5 > render-out/boats3/englishship-5.log 2>&1
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=40-79/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+ferry 33 66 34 s
+12:55.162  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry161491.png'
+13:16.141  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry161490.png'
+ferry 34 68 45 s
