@@ -4,7 +4,7 @@
 import { UNITS, BUILDINGS, REALMS } from './data.js';
 
 export const KINGDOMS = {
-  Magadha: ['mahashila'],
+  Magadha: ['mahashila', 'rathamusala'],
   Madra: ['longbowman'], Abhisara: ['longbowman'], Sagala: ['longbowman'],
   Mewar: ['khandait'], Amber: ['khandait'],
   Bijapur: ['malik'], Ahmadnagar: ['malik'],
@@ -32,6 +32,16 @@ export function barred(game, owner, type) {
   if (game.mission) return 'Not in this battle';
   if (!(KINGDOMS[game.players[owner].realm] || []).includes(type)) return `Your kingdom has no ${d.name}`;
   return taken(game, owner, type) || (single(game, type) ? `You already have ${d.name}` : null);
+}
+// Do five or more of the player's soldiers hack at stone walls, gates or towers, and he has nothing that breaks them? (js/main.js gives a word of advice then)
+export function hacking(game) {
+  if (game.mission) return false; let n = 0;
+  for (const e of game.ents) if (e.kind === 'unit' && e.owner === 0 && !e.dead) {
+    if (((e.def.bonus || {}).building || 0) >= 2.5) return false;
+    const t = e.order && e.order.t === 'attack' && (e.anim === 'attack' || e.anim === 'guard') && game.byId.get(e.order.id);
+    if (t && t.kind === 'building' && !t.dead && (t.def.line || t.def.door || t.type === 'tower') && game.players[t.owner].age > 1) n++;
+  }
+  return n >= 5;
 }
 // One sentence for the description of a place, or nothing.
 export const boast = (name) => { const all = KINGDOMS[name] || [], k = all.filter((t) => UNITS[t] && !UNITS[t].unseen), b = all.filter((t) => BUILDINGS[t]); return (k.length ? ` Your kingdom can train the ${k.map((t) => UNITS[t].name).join(' and the ')}.` : '') + (b.length ? ` Your kingdom can build the great gun ${b.map((t) => BUILDINGS[t].name).join(' and ')}.` : ''); };

@@ -1,7 +1,7 @@
 // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
 import { blast, struck } from './fortworks.js';
-import { TILE_W, TILE_H, BUILDINGS, faceOf } from './data.js';
+import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 import { freshJson, freshImage, stamped } from './fresh.js';
 
@@ -12,7 +12,7 @@ const WORK = { chop: 0.636, mine: 0.636, build: 0.636, forage: 0.37, hoe: 0.636,
 const REACH = { chop: 0.62, mine: 0.56, build: 0.42, forage: 0.42, hoe: 0.55, reap: 0.36 }; // and how far in front of him, in tiles
 const WALLS = { house: ['straw', 'brick', 'splint'], storehouse: ['straw', 'wood', 'bark'], tower: ['stone', 'flake', 'pebble'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
 // What strikes the blow, and who carries a shield. Everyone not named here fights with a sword.
-const ARMS = { spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', horseman: 'spear', marathahorse: 'spear', netaji: 'spear', fazlkhan: 'spear', companion: 'spear', alexander: 'spear', ashoka: 'spear', ghuridlancer: 'spear', muizz: 'spear', elephant: 'tusk', porus: 'tusk', govindrai: 'tusk', warelephant: 'tusk', naiki: 'tusk', kalingaking: 'tusk', villager: 'tool', archer: 'bow', chariot: 'bow', prince: 'bow', ghuridarcher: 'bow', prithviraj: 'bow' };
+const ARMS = { rathamusala: 'tusk', spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', horseman: 'spear', marathahorse: 'spear', netaji: 'spear', fazlkhan: 'spear', companion: 'spear', alexander: 'spear', ashoka: 'spear', ghuridlancer: 'spear', muizz: 'spear', elephant: 'tusk', porus: 'tusk', govindrai: 'tusk', warelephant: 'tusk', naiki: 'tusk', kalingaking: 'tusk', villager: 'tool', archer: 'bow', chariot: 'bow', prince: 'bow', ghuridarcher: 'bow', prithviraj: 'bow' };
 const SHIELDS = new Set(['spearman', 'swordsman', 'guardsman', 'cholaguard', 'phalangite', 'rajput']);
 const HARD = new Set(['stone', 'brick']); // walls that throw sparks
 const WAY = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 }; // directions drawn by tools/blender/bits.py; the others are mirrored ones
@@ -142,7 +142,7 @@ export class Bits {
       if (arms === 'sword') this.clash(x - cx * 0.08, y - cy * 0.08, z + 0.1); else this.spark(x - cx * 0.08, y - cy * 0.08, z);
       return arms;
     }
-    if (ev.on === 'cannon' || ev.on === 'stonethrower') { // wood and bronze are hit, never the oxen: splinters and sparks, no blood
+    if ((UNITS[ev.on] || {}).cls === 'gun') { // wood and bronze are hit, never the oxen: splinters and sparks, no blood
       this.spray(['splint', 'splint', 'wood'], 3, x, y, z, a + Math.PI, 0.9, 1.2); if (luck < 0.5) this.spark(x, y, z); return ev.ball ? 'ricochet' : arms === 'arrow' ? 'arrowwall' : arms === 'tusk' ? 'ram' : 'axe';
     }
     const d = Math.round(a / TWO * 8);
@@ -195,6 +195,11 @@ export class Bits {
       const a = rand(0, TWO), q = half * rand(0.5, 1.1);
       this.chip(k % 3 ? pickOne(what) : solid ? 'brick' : 'wood', ev.x + Math.cos(a) * q, ev.y + Math.sin(a) * q, rand(0.3, 1.1 + ev.size * 0.35), a, rand(0.3, 1.5), rand(0, 2.2));
     }
+  }
+  // A machine of wood breaks down: dust, and what is left of it flies about.
+  wreck(x, y) {
+    this.R.addEffect({ type: 'cloud', x, y, life: 2, r: 34, tone: 'earth' }); if (!this.cells) return;
+    for (let k = 0; k < 16; k++) this.chip(k % 3 ? 'wood' : 'splint', x + rand(-0.5, 0.5), y + rand(-0.5, 0.5), rand(0.3, 1.5), rand(0, TWO), rand(0.4, 1.6), rand(0.3, 2.2));
   }
   // A hand weapon, tusk or hammer strikes a building. Returns the sound of it.
   strike(game, ev) {
