@@ -887,6 +887,25 @@ export const UNITS = {
     brief: 'A gun with water in it is silent for a day.',
     desc: 'It stands on the hill and reaches the river and every road. Water poured into its mouth by night keeps it silent the next day. Men who stand beside it alone take it.',
   },
+  // ---- earthwall (js/missions/lachit_earthwall.js). Stand-ins until they have figures of their own.
+  ramsingh: {
+    name: 'Raja Ram Singh of Amber', art: 'savar', hp: 820, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: true, // he went home in 1671: beaten, he turns back
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'The emperor’s general. He praised his enemies.',
+    desc: 'The emperor’s general, a Rajput prince far from home. He wrote with open praise of the men who stood against him.',
+  },
+  beldar: {
+    name: 'Beldar', art: 'swordsman', hp: 140, atk: 8, armor: 4, range: 0.5, cooldown: 1.5, speed: 2.1, los: 5, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { building: 1.6 },
+    brief: 'Digs through banks behind a big shield.',
+    desc: 'Pioneer of the emperor’s army with a hoe, an axe and a big shield of wicker. Arrows hardly hurt him. He digs through banks and walls.',
+  },
+  basketman: { // nobody strikes at the people who carry the earth: when the fighting begins they go home
+    name: 'Basket Carrier', art: 'villager', hp: 30, range: 0.5, cooldown: 9, speed: 2.3, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+    brief: 'Closes gaps in the bank. Does not fight.',
+    desc: 'Carries earth in a basket. Send many to an open gap in the bank, and it closes sooner. When the fighting begins, they go home.',
+  },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
   longbowman: {

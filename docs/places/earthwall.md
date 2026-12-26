@@ -68,3 +68,20 @@ The bank: 2 tiles wide, of earth, with a fence of bamboo on top, a ditch before 
 
 ## What may be fought over, and what not
 Fought over: the bank, its gates, the fort of Sarai, the narrow way. Never a target: the villages and those who carry the baskets. No temple is known to us on this piece of land.
+
+## As built in the game (js/missions/lachit_earthwall.js)
+| Part | Tiles | Note |
+|---|---|---|
+| North bank | 75, 31 to 98, 41, in steps along the grid | from the rock of the ridge to the rock of the northern small hill; 7 pieces open round 87, 36 |
+| Middle bank | 103, 48 to 103, 50 | 3 pieces, all open at the beginning; rock on both sides |
+| River bank | 104, 58 to 117, 68 | from the rock of the southern small hill to the water; 10 pieces open round 110, 63 |
+| Lachit Borphukan's post | 112, 55 | two tents; the soldiers begin here |
+| Villages | Kekuri 6 houses round 100, 33; Juria 8 houses round 123, 50 | 14 and 16 basket carriers begin here and go home during the attacks |
+| Ram Singh's camp | round 30, 98 | five tents; he and his guard wait there and are not fought |
+| Where the attacks form | Sarai, 80, 88 | they go back there when beaten |
+
+**Ours, not recorded:** which pieces were unfinished and how wide (only that the work was not finished is recorded); that the widest gap was by the river (the old rampart was measured there); the numbers of carriers and soldiers; that each letter wins less time than the one before (the sham talks themselves are recorded) and that no letter helps once he is on the march; that he attacks the bank twice, with pioneers (beldars) who dig through and horsemen who wait for a hole; that men behind a standing piece are hardly hurt by arrows.
+
+**Left out of this battle:** the gates of the bank (87, 36 and 109, 63), the bastions with guns, the fort of Sarai, the trench across the narrow way, the boats with the letters (a rider carries them: boats are not in the game yet). The bank has no ditch and no pointed bamboos.
+
+**Pictures:** the bank is shown as the palisade of the first age until an earth bank with a bamboo fence is drawn. Its name in the game is therefore still "Palisade".
