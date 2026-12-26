@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "The Lost Winter",
   "when": "Kollam and Varkala, November 1739 to February 1740",
-  "story": "The Dutch bought pepper on this coast and wanted to say what it cost. <b>Maharaja Marthanda Varma</b>, ruler of Travancore, stood in their way. He no longer listened to them, and he had taken the lands of small rulers who sold to them. Their governor threatened to invade Travancore. The Maharaja answered that he was thinking of invading Europe himself. Now Dutch soldiers were marching from Kollam, with the armies of Kollam and Kayamkulam beside them. And word came that the horsemen of Chanda Sahib were at his southern border. He had one army. Divide it well.",
+  "story": "The Dutch bought pepper on this coast and wanted to say what it cost. <b>Maharaja Marthanda Varma</b>, ruler of Travancore, stood in their way. He no longer listened to them, and he had taken the lands of small rulers who sold to them. Their governor threatened to invade Travancore. The Maharaja answered that he was thinking of invading Europe himself. Now Dutch soldiers were marching from Kollam, with the armies of Kollam and Kayamkulam beside them. And word came that the horsemen of Chanda Sahib were at his southern border. He had one army, and he had to divide it well.",
   "hint": "Hold the wooden fort at Varkala with half the men while the others ride south and come back.",
   "goals": [
    "Hold the wooden fort of Varkala",
@@ -81,7 +81,7 @@
   "nr": 2,
   "title": "Colachel",
   "when": "Colachel, June to August 1741",
-  "story": "At Colachel, where the fishing boats lay, stood a Dutch fort of earth, brick and palm trunks. It had been built in a hurry: two corners fell down when their own guns fired, and the gate had no lock. Commander Rijtel held it with three hundred men. The Dutch had asked the fishermen to help, and at first nobody came. Now the monsoon was on the sea, and the big ships had gone. Maharaja Marthanda Varma came with his army. Close the beach. Ask the fishermen what they have seen. One good shot can be worth a hundred soldiers.",
+  "story": "At Colachel, where the fishing boats lay, stood a Dutch fort of earth, brick and palm trunks. It had been built in a hurry: two corners fell down when their own guns fired, and the gate had no lock. Commander Rijtel held it with three hundred men. The Dutch had asked the fishermen to help, and at first nobody came. Now the monsoon was on the sea, and the big ships had gone. Maharaja Marthanda Varma came with his army. He had to close the beach, and to ask the fishermen what they had seen. One good shot could be worth a hundred soldiers.",
   "hint": "Close the beach, ask the fishermen which roof covers the powder, and aim the guns there.",
   "goals": [
    "Make the fort give up",
@@ -152,7 +152,7 @@
   "nr": 3,
   "title": "Kayamkulam",
   "when": "Kollam and Kayamkulam, 1742 to 1747",
-  "story": "The Dutch were quieter now, but the ruler of Kollam and Kayamkulam was not. His captain Achyuta Variyar held the walls of Kollam, and his men fought for their house as the men of Travancore fought for theirs. Maharaja Marthanda Varma knew that sword, spear and bow would not be enough. In the yard stood De Lannoy, who had come here as a soldier of the Dutch. He was teaching the Maharaja’s Nairs to load on one word and to fire on the next. Give him time. Then go north.",
+  "story": "The Dutch were quieter now, but the ruler of Kollam and Kayamkulam was not. His captain Achyuta Variyar held the walls of Kollam, and his men fought for their house as the men of Travancore fought for theirs. Maharaja Marthanda Varma knew that sword, spear and bow would not be enough. In the yard stood De Lannoy, who had come here as a soldier of the Dutch. He was teaching the Maharaja’s Nairs to load on one word and to fire on the next. De Lannoy needed time. Then the army would go north.",
   "hint": "Let De Lannoy drill the men in groups, because drilled groups fire together.",
   "goals": [
    "Test the walls of Kollam",
