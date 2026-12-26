@@ -835,3 +835,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story granaries_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story risthal_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story sondani_truth_1
+CAST=/tmp/introriv40_16 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 128-135
