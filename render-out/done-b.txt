@@ -904,3 +904,4 @@ LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_k
 LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=600-639/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
 LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=360-399/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
 LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=840-879/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3240-3279/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
