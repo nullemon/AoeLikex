@@ -74,7 +74,7 @@ def rubble(s, x0, x1, y, seed=5):
 # ---------------------------------------------------------------- Palkhed
 def palkhed_story_1(folder):
     """The Nizam sits in the best house of Pune and sets a turban with a jewel straight on the rival king's head."""
-    s = Scene('palkhed_story_1', 6001); one(s, 'nizam', (470, 1340), 1.08, False, ((-60, -400), (180, -460)), ((160, -420), (320, -520)), ('open', 'open'), (-.3, -.1), pose='sit', lean=5, seed=6002); one(s, 'rival', (900, 1340), 1.02, True, ((-104, -250), (0, -190)), ((112, -250), (170, -180)), pose='sit', head=dict(hat='mughal', tone=.02), seed=6003)
+    s = Scene('palkhed_story_1', 6001); one(s, 'nizam', (470, 1340), 1.08, False, ((-30, -212), (110, -250)), ((228, -345), (330, -488)), ('open', 'open'), (-.1, .1), pose='sit', lean=5, seed=6002); one(s, 'rival', (925, 1340), 1.02, True, ((-104, -250), (0, -190)), ((112, -250), (170, -180)), pose='sit', head=dict(hat='mughal', tone=.02), seed=6003)
     pl.seat(s, 690, 1392, 1120, 60, back=False); s.pale = .7; pl.cannon(s, 1400, 1330, .62, True, .06); frame(s, 1400, 520, 1340, 300, 44); s.pale = .6; pl.arcade(s, (90, 660, 1220), 250, 30, 150, .1, 3., 'cusp', 7, 60); [pl.pillar(s, x, 250, 1310, 30, 'wada', .14) for x in (90, 660, 1220)]; s.pale = 1.; GR(s, 1400); end(s, folder)
 def palkhed_story_2(folder):
     """Peshwa Bajirao pours a handful of grain into a rider's bag, and that is all the baggage."""
@@ -106,8 +106,8 @@ def palkhed_truth_4(folder):
 # ---------------------------------------------------------------- Jaitpur
 def jaitpur_story_1(folder):
     """Old Maharaja Chhatrasal writes a letter himself by lamplight; his sword lies beside the paper."""
-    s = Scene('jaitpur_story_1', 6071); k = 1.12; at = (560, 1330); X = lambda a, b: (at[0] + a * k, at[1] + b * k); h = X(196, -226); s.P.b([(h[0] + 34, h[1] - 64), (h[0] + 8, h[1] + 2), (h[0] - 14, h[1] + 50)], [5., 3.6, 1.2], dry=0.); s.P.ink(); s.part([(*X(110, -170), 1), (*X(330, -176), 1), (*X(350, -146), 1), (*X(96, -140), 1)], .0, 3., [([X(120, -160 + 9 * j), X((300, 210)[j], -164 + 9 * j)], [.4, 1.6, .4]) for j in range(2)], .16, 8)
-    one(s, 'chhatrasal', at, k, False, ((-100, -290), (60, -190)), ((140, -300), (196, -226)), ('open', 'fist'), (.1, .3), pose='sit', lean=5, tilt=16, belt=False, seed=6072); s.talwar(X(390, -190), .02, 290, 1.2); pl.lamp(s, 1480, 1390, 420); lowtable(s, 960, 1390, 740, 220); pl.seat(s, 480, 1398, 620, 60, back=False)
+    s = Scene('jaitpur_story_1', 6071); k = 1.12; at = (560, 1330); X = lambda a, b: (at[0] + a * k, at[1] + b * k); h = X(304, -222); s.P.b([(h[0] + 34, h[1] - 64), (h[0] + 8, h[1] + 2), (h[0] - 14, h[1] + 50)], [5., 3.6, 1.2], dry=0.); s.P.ink(); s.part([(*X(110, -170), 1), (*X(330, -176), 1), (*X(350, -146), 1), (*X(96, -140), 1)], .0, 3., [([X(120, -160 + 9 * j), X((300, 210)[j], -164 + 9 * j)], [.4, 1.6, .4]) for j in range(2)], .16, 8)
+    one(s, 'chhatrasal', at, k, False, ((-90, -215), (50, -190)), ((160, -200), (270, -226)), ('open', 'fist'), (.1, .3), pose='sit', lean=5, tilt=16, belt=False, seed=6072); s.talwar(X(390, -190), .02, 290, 1.2); pl.lamp(s, 1480, 1390, 420); lowtable(s, 960, 1390, 740, 220); pl.seat(s, 480, 1398, 620, 60, back=False)
     s.pale = .8; opening(s, 1130, 900, 190, 420, 'cusp', lambda: ([pl.fire(s, (x, 890 - 8 * (i % 2)), .12) for i, x in enumerate(range(960, 1310, 56))], s.night(.6, 1000, None, 10))); s.pale = 1.; s.glow(1480, 960, 320, .7); s.pale = .6; s.P.b([(20, 1290), (1620, 1288)], [.6, 2.4, .6], dry=.3); s.P.ink(); s.pale = 1.; GR(s, 1402); end(s, folder)
 def jaitpur_story_2(folder):
     """Peshwa Bajirao lets his food stand, a letter in his hand, and is already on his feet."""

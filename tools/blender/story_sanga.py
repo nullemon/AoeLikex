@@ -131,7 +131,7 @@ def khatoli_truth_2(folder):
     s.pale = .34; s.talwar((1545, 760), 1.75, 440, 1.2); s.pale = .7; tentwall(s); s.pale = 1.; s.glow(745, 990, 330, .7); GR(s, 1400); end(s, folder)
 def khatoli_truth_3(folder):
     """A grey noble takes the hand of Maharana Sanga, who sits on the bare floor, and points to the empty throne."""
-    s = Scene('khatoli_truth_3', 4051); k = 1.04; sanga(s, (400, 1384), k, False, ((-60, -290), (120, -300)), 'open', -.2, pose='sit', tilt=-8, sword=False, seed=4052); one(s, 'noble1', (860, 1384), 1.02, True, ((20, -560), (250, -400)), ((-150, -640), (-250, -660)), ('open', 'open'), (.3, .0), lean=8, tilt=12, sword=False, seed=4053)
+    s = Scene('khatoli_truth_3', 4051); k = 1.04; sanga(s, (400, 1384), k, False, ((-32, -225), (104, -320)), 'open', -.1, pose='sit', tilt=-8, sword=False, seed=4052); one(s, 'noble1', (830, 1384), 1.02, True, ((-90, -690), (-215, -640)), ((205, -565), (270, -430)), ('open', 'open'), (.0, .0), lean=24, tilt=4, sword=False, seed=4053)
     s.pale = .9; pl.umbrella(s, 1330, 420, 1010, 180, saffron=.0); pl.bolster(s, 1330, 1130, 250, 130, .06, saffron=.4); pl.seat(s, 1330, 1384, 420, 250); s.pale = .75; one(s, 'noble2', (150, 1330), .74, False, tilt=14, sword=True, seed=4054); s.pale = .6; halls(s, (60, 640, 1090, 1580)); s.pale = 1.; GR(s, 1398); end(s, folder)
 
 
@@ -233,7 +233,7 @@ def tab(s, x0, x1, tower=False, y=1110):
 def bayana_truth_1(folder):
     """Scouts of Babur crouch in the grass and see Rajput riders before every gate."""
     s = Scene('bayana_truth_1', 4231); grass_(s, 20, 900, 1424, 190, 90, 3)
-    one(s, 'turani', (620, 1384), .92, False, ((-60, -400), (60, -330)), ((150, -450), (290, -470)), ('open', 'point'), (.1, .0), pose='kneel', lean=14, tilt=-4, seed=4232); one(s, 'turani2', (270, 1376), .86, False, ((-100, -400), (-20, -300)), ((110, -440), (150, -330)), ('open', 'open'), (.1, .0), pose='kneel', lean=16, tilt=-4, seed=4233)
+    one(s, 'turani', (620, 1384), .92, False, ((-60, -400), (60, -330)), ((170, -330), (300, -385)), ('open', 'point'), (.1, .0), pose='kneel', lean=14, tilt=-4, seed=4232); one(s, 'turani2', (270, 1376), .86, False, ((-60, -350), (30, -270)), ((150, -322), (232, -255)), ('open', 'open'), (.1, .0), pose='kneel', lean=16, tilt=-4, seed=4233)
     s.pale = .8; [mounted(s, 'mewar', (x, 1110), .24, fl, legs='stand', tone=t, seed=4234 + i) for i, (x, fl, t) in enumerate(((980, True, .06), (1180, False, .3), (1380, True, .1), (1560, False, .2)))]; s.pale = .7; tab(s, 700, 1660, True, 1080); [s.part(pl.arch(x, 1080, 34, 60), .7, 2., (), .1, 4) for x in (950, 1230, 1470)]; s.pale = .8; far_(s, [1050, 1040, 1054, 1036, 1050, 1040, 1054]); s.ground(1130, 640, 1600, 10, .3); end(s, folder, 400, 77)
 def lying(s, who, at, k, seed):
     """A man flat on the ground on his elbows, the head up, looking to the right."""

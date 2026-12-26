@@ -330,7 +330,7 @@ def shivaji_nr2_truth_6(folder):
 def shivaji_nr3_story_1(folder):
     """Shivaji Maharaj stands on the high wall of Panhala; a rider below points to dust in the east."""
     s = Scene('shivaji_nr3_story_1', 301); pl.bastion(s, 700, 1430, 560, 130, tone=.26, top='leaf', seed=5); pl.wall(s, (-30, 1430), (640, 1430), 560, 540, tone=.24, mw=112, line=4.2, seed=3)
-    king(s, (330, 1290), .98, False, 'stand', 2, ((60, -590), (130, -470)), ((140, -806), (114, -940)), ('fist', 'open'), (.1, -1.36), face=maharaj(30, 'plume', .5), seed=4, beads=True)
+    king(s, (330, 1290), .98, False, 'stand', 2, ((-95, -610), (30, -530)), ((232, -825), (128, -925)), ('fist', 'open'), (.1, -.5), face=maharaj(30, 'plume', .5), seed=4, beads=True)
     mounted(s, (1090, 1376), .56, False, 'stand', ((110, -730), (250, -800)), ((90, -600), (150, -590)), ('point', 'reins'), 4, who=dict(hat='maratha', moustache='down'), coat=.06, skirt=.04, sword=True, shield=True, seed=5)
     s.pale = .4; pl.field(s, 1000, 1120, 760, 1600, 1300, 13, .5, False); s.pale = 1.; s.dust(860, 1010, .5) if 0 else None; s.army(972, 1230, 1580, 18, 30, .30, flags=2); g = s.g
     for a, h, r in ((1380, 200, 90), (1450, 260, 120), (1520, 220, 110)): pl.smoke_(s, (a, 966), h, int(a), .30, .42)
@@ -386,7 +386,7 @@ def shivaji_nr4_story_1(folder):
 def shivaji_nr4_story_2(folder):
     """Shiva Kashid sits down in the first palanquin and sets the king's turban straight; Shivaji Maharaj lays a hand on his arm."""
     s = Scene('shivaji_nr4_story_2', 402); king(s, (536, 1350), .98, False, 'stand', 5, ((-50, -620), (40, -540)), ((140, -620), (256, -470)), ('fist', 'open'), (.2, .1), face=maharaj(30, 'small'), coat=.16, skirt=.08, pattern=None, sash=0., sword=True, seed=4)
-    inn = lambda s: king(s, (930, 1190), .80, True, 'sit', 0, ((-90, -200), (-150, -74)), ((150, -330), (104, -448)), ('fist', 'fist'), (0, -.2), face=maharaj(29, 'plume', .5), seed=8, beads=True)
+    inn = lambda s: king(s, (930, 1190), .80, True, 'sit', 0, ((-90, -200), (-150, -74)), ((190, -400), (112, -534)), ('fist', 'open'), (0, -.1), face=maharaj(29, 'plume', .5), seed=8, beads=True)
     pl.litter(s, 960, 1520, 1.30, .08, 0., inside=inn); s.pale = .6; mavala(s, (1480, 1300), .74, True, 'stand', 0, ((30, -590), (50, -470)), ((60, -600), (90, -480)), dress='dhoti', coat=0., seed=7, jewel=False); mavala(s, (1330, 1280), .70, True, 'stand', 0, ((30, -590), (50, -470)), None, dress='dhoti', coat=0., seed=9, moustache='thin', jewel=False)
     s.pale = .5; pl.gate(s, 700, 1230, 620, 'maratha', .8); s.pale = 1.; s.ground(1366, 40, 1600, 12, .4); pl.splashes(s, 1390, 60, 1580, 22); pl.night(s, .34, 1150, None, 0, ((930, 900, 300),)); pl.rain(s, 330, .22); s.save(folder, 1404, 1438)
 def shivaji_nr4_story_3(folder):
@@ -702,7 +702,7 @@ def desk(s, x, y, w=150, h=86):
 def pen(s, at, k=1.): b(s, [at, (at[0] - 26 * k, at[1] - 70 * k)], [1., 2.6 * k, 1.8 * k], dry=.1); lay(s)
 def shivaji_nr9_story_4(folder):
     """Shivaji Maharaj sits over a letter by lamplight and begins it once more."""
-    s = Scene('shivaji_nr9_story_4', 904); pen(s, (936, 1100), 1.3); s.letter((850, 1100), .02, 1.5); king(s, (620, 1290), 1.16, False, 'sit', 12, ((90, -160), (128, -176)), ((130, -170), (236, -196)), ('open', 'fist'), (.2, .1), face=maharaj(35, 'small', .5), tilt=14, seed=4, beads=False); desk(s, 910, 1370, 170, 270) if 0 else desk(s, 900, 1340, 170, 226)
+    s = Scene('shivaji_nr9_story_4', 904); pen(s, (1006, 1112), 1.3); s.letter((890, 1100), .02, 1.5); king(s, (620, 1290), 1.16, False, 'sit', 12, ((20, -215), (150, -176)), ((200, -205), (285, -190)), ('open', 'fist'), (.2, .1), face=maharaj(35, 'small', .5), tilt=14, seed=4, beads=False); desk(s, 910, 1370, 170, 270) if 0 else desk(s, 900, 1340, 170, 226)
     [s.part([(a - 16, c, 1), (a - 6, c - 18), (a + 14, c - 12), (a + 18, c + 6, 1), (a, c + 10)], 0, 1.8, [([(a - 8, c - 8), (a + 8, c)], 1.)], .2, 5) for a, c in ((1090, 1376), (1010, 1390), (420, 1386))]; pl.lamp(s, 1180, 1350, 440)
     s.pale = .8; mavala(s, (1450, 1320), .84, True, 'stand', 2, ((60, -600), (80, -480)), ((70, -600), (96, -490)), ('fist', 'fist'), (0, 0), dress='kilt', coat=.12, seed=9, moustache='down'); s.pale = .65; pl.door(s, 1450, 1320, 150, 880, True, .3, 3.2); s.pale = .5; pl.window(s, 380, 640, 100, 300, 'cusp', 3); pl.pillar(s, 110, 190, 1290, 34, 'wada'); s.pale = 1.; dusk(s, s.B.cover < .5, 760, 760, 960, 660, .26); pl.glow(s, (1206, 900), 380); pl.boards(s, 1330, n=3); s.save(folder, 1412, 1440)
 def bundle(s, x, y, r):
