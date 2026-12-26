@@ -83,6 +83,7 @@ export const bazbahadur = {
     if (T.s === 'up' && last && !T.shut && up.filter((u) => far(u, PASS) < 13).length > up.length * 0.3) {
       T.shut = 1; const n = T.seen.filter((v) => v >= 1).length; say(g, 'They are in the pass now. Close it behind them!'); ping(g, ROAD[1]);
       if (n) for (const [x, y] of [[25, 61], [37, 71]]) for (const u of [...put(g, 'swordsman', 0, O + x, O + y, n * 2, 4), ...put(g, 'gondarcher', 0, O + x, O + y - 1, n * 2, 4)]) { T.all++; g.cmdMove([u], ROAD[2].x, ROAD[2].y, true); }
+      own = soldiers(g, 0); // the helpers count among the living at once
     }
     if (T.s === 'up' && (hp < T.hp * (last ? 0.22 : 0.3) || (last && !sultan) || (sultan && sultan.fled))) {
       T.s = last ? 'won' : 'run'; T.t0 = g.time; T.t = Math.max(COMES[T.wave] || 0, g.time + 45); for (const u of foes) { u.fled = true; u.order = null; }
