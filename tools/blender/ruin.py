@@ -69,6 +69,12 @@ KEEP.update({     # the market: benches and counters, the pots, stumps of posts 
     'market_a3': [(-1.5, 1.5, -1.5, 1.5, .56), (-1.45, -.9, -1.2, .4, .70), (.55, .8, .5, .7, 1.1), (1.1, 1.45, .5, 1.45, .92), (-.75, -.5, .5, .7, 1.0), (-1.45, 0, 1.1, 1.45, 1.35), (-.4, .4, -.85, -.3, .42)],
     'market_a4': [(-1.5, 1.5, -1.5, 1.5, .52), (-.42, .42, .4, 1.4, 1.25), (1.1, 1.45, .5, 1.45, .95), (-1.45, -.8, -1.2, -.6, .80), (-1.45, -.4, 1.05, 1.45, 1.05)],
 })
+KEEP.update({     # the seat of learning (vidya.py): the floor and the seats, stumps of posts and pillars, the trunk of the old tree, the dial stone. Nobody is in it.
+    'vidya': [(-.4, 1.5, .4, 1.45, .42), (-1.45, -.2, .1, 1.3, .22), (-1.0, -.55, .45, .9, 1.25), (-1.45, -.5, -1.45, -1.0, .2)],
+    'vidya_a2': [(-1.5, 1.5, -1.5, 1.5, .48), (.6, 1.5, 1.1, 1.45, .95), (-1.45, -.75, -.8, -.6, .85), (-1.45, -.6, .55, 1.45, 1.10)],
+    'vidya_a3': [(-1.5, 1.5, -1.5, 1.5, .56), (-1.45, -.9, -1.2, .4, .70), (.55, .8, .5, .7, 1.1), (1.1, 1.45, .5, 1.45, .92), (-.75, -.5, .5, .7, 1.0), (-1.45, 0, 1.1, 1.45, 1.35)],
+    'vidya_a4': [(-1.5, 1.5, -1.5, 1.5, .52), (-.42, .42, .4, 1.4, 1.25), (1.1, 1.45, .5, 1.45, .95), (-1.45, -.8, -1.2, -.6, .80), (-1.45, -.4, 1.05, 1.45, 1.05)],
+})
 FLOOR = {'town_a3': (-1.25, 1.25, -.55, 1.45, .60), 'town_a4': (-1.3, 1.3, -.6, 1.5, .64)}       # a high plinth that stays: what stood on it comes to rest there (x0, x1, y0, y1, height)
 # the compound of the Royal Hall (hallcourt.py): the hall one tile further back, and of the wings and the gateway the plinths, the feet of the pillars and the stands stay
 for _n, _m in (('town', 'sabha'), ('town_a2', 'sabha_a2'), ('town_a3', 'sabha_a3'), ('town_a4', 'sabha_a4')):
@@ -88,7 +94,7 @@ def islands(n, faces):
 
 class Ruin:
     def __init__(self, ground, seed=7):
-        r = np.random.default_rng(seed); bpy.context.view_layer.update(); self.parts = []; obs = [o for o in bpy.data.objects if o.type == 'MESH' and o != ground and not o.hide_render and len(o.data.vertices)]
+        r = np.random.default_rng(seed); bpy.context.view_layer.update(); self.parts = []; obs = [o for o in bpy.data.objects if o.type == 'MESH' and o != ground and not o.hide_render and len(o.data.vertices) and not o.get('lives')]      # lives: a living tree beside the house (vidya.py) stays as it is
         worlds = {o: np.array(o.matrix_world) for o in obs}; done = set()
         for o in obs:
             if o.data.name in done: o.data = o.data.copy()       # pieces that share a mesh must fall separately

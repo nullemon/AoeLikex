@@ -11,3 +11,160 @@ mkdir -p render-out/hallcourt && python3 tools/blender/rise.py render-out/hallco
 mkdir -p render-out/hallcourt && python3 tools/blender/hallcourt.py render-out/hallcourt sabha_a4 > render-out/hallcourt/sabha_a4.log 2>&1
 mkdir -p render-out/hallcourt && FRONT=1 python3 tools/blender/hallcourt.py render-out/hallcourt sabha_a4 > render-out/hallcourt/sabha_a4_front.log 2>&1
 mkdir -p render-out/hallcourt && python3 tools/blender/rise.py render-out/hallcourt sabha_a4 > render-out/hallcourt/sabha_a4_rise.log 2>&1
+mkdir -p render-out/hallcourt_mend && python3 tools/blender/hallcourt.py render-out/hallcourt_mend sabha > render-out/hallcourt_mend/sabha.log 2>&1
+mkdir -p render-out/hallcourt_mend && FRONT=1 python3 tools/blender/hallcourt.py render-out/hallcourt_mend sabha > render-out/hallcourt_mend/sabha_front.log 2>&1
+mkdir -p render-out/hallcourt_mend && python3 tools/blender/rise.py render-out/hallcourt_mend sabha > render-out/hallcourt_mend/sabha_rise.log 2>&1
+mkdir -p render-out/hallcourt_mend && python3 tools/blender/hallcourt.py render-out/hallcourt_mend sabha_a3 > render-out/hallcourt_mend/sabha_a3.log 2>&1
+mkdir -p render-out/hallcourt_mend && FRONT=1 python3 tools/blender/hallcourt.py render-out/hallcourt_mend sabha_a3 > render-out/hallcourt_mend/sabha_a3_front.log 2>&1
+mkdir -p render-out/hallcourt_mend && python3 tools/blender/rise.py render-out/hallcourt_mend sabha_a3 > render-out/hallcourt_mend/sabha_a3_rise.log 2>&1
+mkdir -p render-out/hallcourt_mend && python3 tools/blender/rise.py render-out/hallcourt_mend sabha_a4 > render-out/hallcourt_mend/sabha_a4_rise.log 2>&1
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=0-39/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=40-79/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=80-119/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=120-159/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=160-199/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=200-239/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=240-279/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=280-319/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=320-359/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=360-399/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=400-439/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=440-479/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=480-519/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=520-559/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=560-599/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=600-639/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=640-679/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=680-719/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=720-759/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=760-799/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=800-839/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=840-879/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=880-919/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=920-959/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=960-999/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1000-1039/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1040-1079/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1080-1119/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1120-1159/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1160-1199/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1200-1239/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1240-1279/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1280-1319/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1320-1359/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1360-1399/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1400-1439/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1440-1479/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1480-1519/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1520-1559/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1560-1599/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1600-1639/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1640-1679/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1680-1719/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1720-1759/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1760-1799/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1800-1839/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1840-1879/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=1880-1919/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:0
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:2
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:3
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:4
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:5
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:6
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:7
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:0
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:2
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:3
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:4
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:5
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:6
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:7
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:0
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:2
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:3
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:4
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:5
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:6
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:7
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:0
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:2
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:3
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:4
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:5
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:6
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:7
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:0
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:2
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:3
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:4
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:5
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:6
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:7
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_2
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_truth_4
+# The Vidyapitha (docs/vidyapitha.md). Apply vidya-tools.patch first. Outputs in render-out/vidya; then: python3 tools/blender/kit.py render-out/vidya install ; the icons i_*.png go to assets/ui.
+mkdir -p render-out/vidya && python3 tools/blender/vidya.py render-out/vidya vidya
+mkdir -p render-out/vidya && python3 tools/blender/vidya.py render-out/vidya vidya_a2
+mkdir -p render-out/vidya && python3 tools/blender/vidya.py render-out/vidya vidya_a3
+mkdir -p render-out/vidya && python3 tools/blender/vidya.py render-out/vidya vidya_a4
+mkdir -p render-out/vidya/ui && python3 tools/blender/studies.py render-out/vidya/ui all
+mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya
+mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a2
+mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a3
+mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story mangalore_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story mangalore_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story mangalore_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story mangalore_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story mangalore_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story mangalore_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story mangalore_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story tungabhadra_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story tungabhadra_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story tungabhadra_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story tungabhadra_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story tungabhadra_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story tungabhadra_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story tungabhadra_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story sathyamangalam_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story sathyamangalam_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story sathyamangalam_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story sathyamangalam_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story sathyamangalam_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story sathyamangalam_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story sathyamangalam_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story arakere_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story arakere_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story arakere_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story arakere_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story arakere_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story arakere_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story arakere_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story boundhedge_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story boundhedge_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story boundhedge_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story boundhedge_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story boundhedge_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story boundhedge_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story boundhedge_truth_4

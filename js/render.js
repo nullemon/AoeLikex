@@ -10,6 +10,7 @@ import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { engines, doused, tremble, hangs } from './fortworks.js';
+import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
@@ -258,8 +259,9 @@ export class Renderer {
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
-    const aged = this.crowded(game);
+    const aged = this.crowded(game); wakes(this, ctx, game, list);
     for (const c of game.corpses) {
+      if (UNITS[c.type].boat) { if (c.t < downFor && game.visibleAt(c.x, c.y)) goingDown(this, ctx, game, c); continue; }
       const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
       const t = c.t + (aged.get(c) || 0);
       if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
@@ -323,7 +325,9 @@ export class Renderer {
       while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       shineThrough(this, ctx, wait, e.z, game.time);
       this.bits.upTo(ctx, e.z);
-      if (e.kind === 'unit') {
+      if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
+      else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
+      else if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
@@ -476,7 +480,7 @@ export class Renderer {
       for (let cj = 0; map.out && cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) { let land = false; for (let j = cj * C; j < Math.min(N, cj * C + C) && !land; j++) for (let i = ci * C; i < Math.min(N, ci * C + C); i++) if (!map.out[j * N + i]) { land = true; break; } if (!land) this.beyond.add(cj * 64 + ci); }
     }
     this.chunkTick = (this.chunkTick || 0) + 1;
-    const fine = this.k > 1.01, was = ctx.imageSmoothingEnabled, M = 4;
+    const fine = Math.max(this.k, this.dpr * (this.zoomTo || 0)) > 1.01, was = ctx.imageSmoothingEnabled, M = 4; // on the way in, the fine pieces are begun at once, not when the zoom passes the mark
     const paint = (ci, cj, low) => {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
@@ -492,7 +496,7 @@ export class Renderer {
     const wide = LEAN ? 0.65 : 1; // how far outside the view pieces are made ready
     let spare = 1, seenN = 0, nearN = 0, ahead = null, coarse = null;
     this.shores = [];
-    ctx.imageSmoothingEnabled = this.smooth(groundDensity(!fine));
+    ctx.imageSmoothingEnabled = this.blend(groundDensity(!fine));
     ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, this.ox, this.oy); // the same place as everything that stands on it (whole screen pixels at rest: origin())
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
@@ -524,13 +528,17 @@ export class Renderer {
 
   // Blend pixels when they do not land evenly on the screen; keep them crisp when shown at their own size or much enlarged.
   smooth(dens) { const r = this.k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }
+  // The map's own pictures (ground, houses, walls, trees, people) are always blended while the zoom moves: else the whole map turned hard for one frame each time the zoom
+  // passed an even size (twice, once), and soft again. At such a size, at rest, every picture lies on whole pixels (origin, blit), where blended and crisp are the same
+  // picture: nothing jumps when the zoom comes to rest. The rain keeps to smooth() above in every frame: it is final (js/weather.js).
+  blend(dens) { return this.grip < 1 ? this.k / dens < 2.5 : this.smooth(dens); }
 
   blit(ctx, f, sx, sy) {
     if (!f || !f.img) return;
     if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
       const x = this.onGrid(sx, this.ox), y = this.onGrid(sy, this.oy);
       const was = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = this.smooth(f.pixel);
+      ctx.imageSmoothingEnabled = this.blend(f.pixel);
       const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p;
       if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
         const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p;
@@ -603,7 +611,7 @@ export class Renderer {
         const f = sp.building(e.type, e.owner, look, e.style), cut = Math.round(f.sh * (1 - e.progress));
         const q = f.pixel ? 1 / f.pixel : 0.5;
         ctx.globalAlpha = 0.92;
-        ctx.imageSmoothingEnabled = f.pixel ? this.smooth(f.pixel) : !LOOK.pixel;
+        ctx.imageSmoothingEnabled = f.pixel ? this.blend(f.pixel) : !LOOK.pixel;
         ctx.drawImage(f.img, f.sx, f.sy + cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
         ctx.imageSmoothingEnabled = !LOOK.pixel;
         ctx.globalAlpha = 1;

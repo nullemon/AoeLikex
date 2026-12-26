@@ -96,8 +96,8 @@ export const puri = {
   truth: '<b>What happened about 615:</b> The poem at Aihole says that Pulakeshin II besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. The ships have to be imagined.',
   ending(g) {
     if (g.over === 'victory') return ['The Fortune of the western sea', 'The tide came in and washed the footprints away. In the harbour they were already asking who would pay the customs now.'];
-    if (g.task.end === 'sail') return ['A sail on the horizon', 'The lord of Puri is gone, and with him the treasure of the town. He will be back with other friends.'];
-    return g.task.end === 'king' ? ['Pulakeshin II is wounded and carried away', 'He won a throne and lost it at the edge of the sea. The water does not wait for kings.'] : ['The wind has turned', 'One sail after another went north. Without ships Puri could wait longer than the king.'];
+    if (g.task.end === 'sail') return ['A sail on the horizon', 'The lord of Puri was gone, and with him the treasure of the town. He would be back with other friends.'];
+    return g.task.end === 'king' ? ['Pulakeshin II is wounded and carried away', 'He had won a throne, and at the edge of the sea it was lost again. The water does not wait for kings.'] : ['The wind has turned', 'One sail after another went north. Without ships Puri could wait longer than the king.'];
   },
 };
 // whether somebody stands on the headland: south and west of the creek

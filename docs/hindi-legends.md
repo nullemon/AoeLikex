@@ -4,6 +4,7 @@ All texts of the 25 coming chapters in simple Hindi: Hammira, Rana Sanga, Rani D
 
 - **Taken from:** `docs/writing/<legend>.json` and `docs/writing/pages/<id>.json`, 25 December 2026. A script found every English text of these files in this list.
 - **Not checked:** Claude wrote this list. No Hindi speaker has read it. Please let one read it before it goes into the game, first the names, then the long texts.
+- **Mended on 26 December 2026 after the second reader (`docs/writing/REVIEW-texts.md`):** nobody is told as fallen (घायल हैं, उन्हें रणभूमि से ले जाया गया), and the legends carry their titles (सम्राट अशोक, राजा पोरस, महाराणा प्रताप, महाराणा साँगा, रानी दुर्गावती, पेशवा बाजीराव). Only the rows the reader named and their like were changed. The lists still follow an older English text: before any Hindi goes into the game, make it again from the English of that day.
 - The player is addressed as आप, in short orders only, and never is the king or hero: the stories speak about them (वे थे). Leaders of both sides take the respectful form.
 
 ## Hammira
@@ -107,7 +108,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Clouds in the south. Hold the ramp once more! | दक्षिण में बादल हैं। ढलान को एक बार और रोकें! | message |
 | Rain! The sandbags slide, and the lower camp stands in water. | बारिश! रेत के बोरे खिसक रहे हैं, और नीचे की छावनी पानी में खड़ी है। | message |
 | The great rains had come, and the ramp slid back into the gorge. The guests were safe, and the gate was held. | बड़ी बारिश आ गई, और ढलान खिसककर घाटी में लौट गई। मेहमान सुरक्षित थे, और फाटक बचा रहा। | won |
-| Hammira has fallen on the ramp, and his guests stood beside him to the end. Ranthambore belongs to the Sultan. | हम्मीर ढलान पर वीरगति को प्राप्त हुए, और उनके मेहमान आख़िर तक उनके साथ खड़े रहे। रणथंभौर अब सुल्तान का है। | lost |
+| Hammir Dev Chauhan was wounded on the ramp and carried inside, and his guests stood beside him to the end. Ranthambore belonged to the Sultan. | हम्मीर देव चौहान ढलान पर घायल हुए और उन्हें भीतर ले जाया गया, और उनके मेहमान आख़िर तक उनके साथ खड़े रहे। रणथंभौर अब सुल्तान का था। | lost |
 | <b>What happened in July 1301:</b> Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold. The women of the fort chose to die in the fire, the jauhar, rather than be captured. Hammir Dev Chauhan led his last few men out and died; so did his brother Virama. It is told that Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make the king’s son king. He was put to death, but buried with honour. The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed. | <b>जुलाई 1301 में क्या हुआ:</b> रणथंभौर हाथ से निकल गया। दो सेनापति अलाउद्दीन से जा मिले थे, और सुल्तान के अपने कवि के शब्दों में चावल का एक दाना सोने के दो दानों का था। क़िले की औरतों ने पकड़े जाने के बजाय आग में, यानी जौहर में, प्राण देना चुना। हम्मीर देव चौहान अपने बचे हुए थोड़े से साथियों को लेकर बाहर निकले और मारे गए; उनके भाई वीरम भी। कहा जाता है कि अलाउद्दीन को मुहम्मद शाह घायल मिले, और उन्होंने पूछा कि ठीक हो जाने पर वे क्या करेंगे। आपको मार डालूँगा, उन्होंने कहा, और अपने राजा के बेटे को राजा बनाऊँगा। उन्हें मार दिया गया, पर सम्मान के साथ दफ़नाया गया। कहते हैं कि जिन सेनापतियों ने पक्ष बदला था, उन्हें भी मौत की सज़ा मिली। बारिश आई, पर सुल्तान डटे रहे। | truth |
 | Beside the rock of Ranthambore stands a second hill, called Ran. There the Sultan put up his tents. Only a gorge lay between him and the wall. His soldiers were given bags; they filled them with sand and threw them down, one upon another. It was spring when they began. The men on the wall broke the heap with stones and burnt it, and poured hot oil on those who dug below. The bags kept coming. | रणथंभौर की चट्टान के पास एक दूसरी पहाड़ी है, जिसका नाम रण है। वहाँ सुल्तान ने अपने तंबू लगाए। उनके और दीवार के बीच बस एक तंग घाटी थी। उनके सैनिकों को बोरे दिए गए; वे उनमें रेत भरते और नीचे डालते जाते, एक के ऊपर एक। जब यह काम शुरू हुआ, तब वसंत था। दीवार के लोगों ने उस ढेर को पत्थरों से तोड़ा और जलाया, और नीचे खोदने वालों पर गरम तेल डाला। बोरे आते ही रहे। | page 1 |
 | In the fort two generals, Ratipala and Ranamalla, led their men out in the evening and went over to the Sultan. Hammir Dev Chauhan sent for the keeper of the grain. There is enough for a long time, the man said, because he was afraid. The next hours showed that the great stores were empty. For one grain of rice, writes Amir Khusrau, people would have given two grains of gold, and nobody had it to sell. | क़िले के दो सेनापति, रतिपाल और रणमल्ल, शाम को अपने सैनिक लेकर निकले और सुल्तान से जा मिले। हम्मीर देव चौहान ने अनाज के रखवाले को बुलवाया। बहुत दिनों के लिए काफ़ी है, उस आदमी ने कहा, क्योंकि वह डर गया था। कुछ ही घंटों में पता चल गया कि बड़े भंडार ख़ाली हैं। अमीर ख़ुसरो लिखते हैं कि चावल के एक दाने के लिए लोग सोने के दो दाने दे देते, और बेचने को किसी के पास कुछ नहीं था। | page 2 |
@@ -127,7 +128,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | <b>Maharana Sangram Singh</b>, called Sanga, was the ruler of Mewar. He had lost an eye long ago, in a quarrel with his own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, had heard that the Maharana was taking land on his border, and he came himself with his army. His nobles were Afghans and good riders. So were the Maharana’s Rajputs. There was no wall here and no river to hide behind. Meet the Sultan in the open field, and keep the line together, whatever happens to the Maharana. | <b>महाराणा संग्राम सिंह</b>, जिन्हें साँगा कहते हैं, मेवाड़ के शासक थे। बहुत पहले, गद्दी के लिए अपने ही भाइयों से हुए झगड़े में, उन्होंने एक आँख खो दी थी। अब दिल्ली के नए सुल्तान इब्राहीम लोदी ने सुना था कि महाराणा उनकी सीमा पर ज़मीन ले रहे हैं, और वे ख़ुद अपनी सेना लेकर आए। उनके सरदार अफ़ग़ान थे और अच्छे घुड़सवार थे। महाराणा के राजपूत भी वैसे ही थे। यहाँ न कोई दीवार थी, न कोई नदी जिसके पीछे छिपा जाए। खुले मैदान में सुल्तान का सामना करें, और महाराणा को चाहे जो हो जाए, पंक्ति को टूटने न दें। |  |
 | Break the Sultan’s horsemen in the open field and keep Maharana Sanga alive. | खुले मैदान में सुल्तान के घुड़सवारों को हराएँ और महाराणा साँगा को जीवित रखें। | hint |
 | Drive Ibrahim Lodi from the battlefield | इब्राहीम लोदी को मैदान से भगाएँ | goal |
-| Sanga must live | साँगा को जीवित रखें | goal |
+| Maharana Sanga must live | महाराणा साँगा को जीवित रखें | goal |
 | Dust in the east. The Sultan’s horsemen are coming. | पूरब में धूल उठ रही है। सुल्तान के घुड़सवार आ रहे हैं। |  |
 | Keep the line together, and then charge. | पंक्ति टूटने न दें, फिर धावा बोलें। |  |
 | The Rana is hit! His arm is lost, but he will not leave the field. | राणा को चोट लगी है! उनकी एक बाँह कट गई, पर वे मैदान नहीं छोड़ेंगे। |  |
@@ -135,7 +136,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | An arrow in the leg. From now on the Rana stays on his horse. | पैर में तीर लगा है। अब राणा घोड़े पर ही रहेंगे। |  |
 | The Sultan’s banner is turning back! | सुल्तान का झंडा पीछे मुड़ रहा है! |  |
 | Ibrahim Lodi left the field, and his army followed him. The Maharana had paid for this day with an arm and a leg, and he still sat upright. | इब्राहीम लोदी मैदान छोड़ गए, और उनकी सेना उनके पीछे चली गई। इस दिन की क़ीमत महाराणा ने एक हाथ और एक पैर से चुकाई थी, और वे अब भी सीधे बैठे थे। | won |
-| The Rana has fallen, and Mewar’s horsemen scatter. The road to Chittor lies open to the Sultan. | राणा गिर पड़े हैं, और मेवाड़ के घुड़सवार बिखर रहे हैं। चित्तौड़ का रास्ता सुल्तान के लिए खुला है। | lost |
+| The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan. | महाराणा को घायल दशा में रणभूमि से ले जाया गया, और मेवाड़ के घुड़सवार बिखर गए। चित्तौड़ का रास्ता सुल्तान के लिए खुला था। | lost |
 | <b>What happened at Khatoli:</b> Maharana Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. The Maharana lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because, he said, a man without an arm should not be king. They took him by the hand and led him back to the throne. | <b>खातोली में क्या हुआ:</b> महाराणा साँगा जीते। कहा जाता है कि लगभग पाँच घंटे बाद दिल्ली की सेना भाग गई, और सुल्तान भी उसके साथ। एक लोदी शहज़ादा पकड़ा गया और, कहते हैं, फिरौती लेकर छोड़ दिया गया। आज कुछ लोग कहते हैं कि वह ख़ुद इब्राहीम थे, पर जो पुरानी किताबें हमने पढ़ीं, उनमें ऐसा नहीं है। तलवार से महाराणा का एक हाथ चला गया, और एक तीर से वे जीवन भर के लिए लँगड़े हो गए। एक पुरानी किताब इसका कारण तोप का गोला बताती है। परंपरा कहती है कि बाद में वे अपने सरदारों के सामने ज़मीन पर बैठ गए, क्योंकि, उन्होंने कहा, जिसका एक हाथ न हो उसे राजा नहीं होना चाहिए। सरदारों ने उनका हाथ पकड़ा और उन्हें वापस गद्दी पर बैठाया। |  |
 | It was an ordinary field, with an ordinary village beside it. Nobody would remember it if two kings had not met there. Ibrahim Lodi had been Sultan for only a short time, and he still had to show his own nobles that he was one. Maharana Sanga had nothing left to show. All the same he sat in the first row. For five hours the horsemen rode at each other, until one could see nothing but dust. | वह एक साधारण मैदान था, और उसके पास एक साधारण गाँव। अगर वहाँ दो राजा न भिड़े होते, तो किसी को वह याद न रहता। इब्राहीम लोदी को सुल्तान बने थोड़ा ही समय हुआ था, और उन्हें अभी अपने ही सरदारों को दिखाना था कि वे सुल्तान हैं। महाराणा साँगा को कुछ दिखाना नहीं था। फिर भी वे पहली पंक्ति में थे। पाँच घंटे तक घुड़सवार एक दूसरे पर टूटते रहे, जब तक धूल के सिवा कुछ दिखाई न दिया। | page khatoli_1 |
 | In the evening the healers counted what was left of him. One eye had been gone for years. Now the arm was gone, and one leg would never again carry him properly. Outside his men were singing, because the Sultan had fled. A young Lodi prince sat by their fire as a prisoner and did not know what would become of him. A few days later he rode home. His people had paid, and the Maharana kept his word. | शाम को वैद्यों ने देखा कि उनके शरीर में क्या बचा है। एक आँख बरसों पहले जा चुकी थी। अब एक हाथ भी नहीं रहा, और एक पैर अब कभी उन्हें ठीक से नहीं सँभालेगा। बाहर उनके सैनिक गा रहे थे, क्योंकि सुल्तान भाग गए थे। उनकी आग के पास एक जवान लोदी शहज़ादा क़ैदी बनकर बैठा था और नहीं जानता था कि उसका क्या होगा। कुछ दिन बाद वह अपने घर लौट गया। उसके लोगों ने रक़म दे दी थी, और महाराणा साँगा ने अपना वचन निभाया। | page khatoli_2 |
@@ -150,7 +151,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | The Sultan wanted his revenge. Against Maharana Sanga he sent his most famous generals, among them Mian Makhan, Mian Husain and Mian Maruf, and that was his mistake. He did not trust them, and they did not trust each other. Their camps lay by Dholpur. They stood far apart, and each had its own drum. When one was attacked, the next would first ask himself whether he really wanted to help. The Maharana had fewer men, one arm and one good leg. But his men all wanted the same thing. Strike quickly. | सुल्तान बदला लेना चाहते थे। उन्होंने अपने सबसे नामी सेनापति महाराणा साँगा के ख़िलाफ़ भेजे, जिनमें मियाँ माखन, मियाँ हुसैन और मियाँ मारूफ़ भी थे, और यही उनकी भूल थी। उन्हें इन पर भरोसा नहीं था, और इन्हें एक-दूसरे पर नहीं। इनके पड़ाव धौलपुर के पास थे। वे दूर-दूर थे, और हर एक का अपना नगाड़ा था। जब एक पर हमला होता, तो दूसरा पहले अपने आप से पूछता कि वह सचमुच मदद करना चाहता है या नहीं। महाराणा के पास सैनिक कम थे, और उनका एक ही हाथ और एक ही पैर साथ देता था। पर उनके सब सैनिक एक ही बात चाहते थे। जल्दी वार करें। |  |
 | Beat the three camps one after another, before the next general makes up his mind to help. | तीनों पड़ावों को एक के बाद एक हराएँ, इससे पहले कि अगला सेनापति मदद करने का मन बनाए। | hint |
 | Break all three enemy camps | शत्रु के तीनों पड़ाव तोड़ें | goal |
-| Sanga must live | साँगा को जीवित रखें | goal |
+| Maharana Sanga must live | महाराणा साँगा को जीवित रखें | goal |
 | Three camps, three drums. Each one beats as it likes. | तीन पड़ाव, तीन नगाड़े। किसी की ताल किसी से नहीं मिलती। |  |
 | The first camp is under attack. The second is still talking about it. | पहले पड़ाव पर हमला हो रहा है। दूसरे में अभी इस पर बात ही चल रही है। |  |
 | A rider goes from camp to camp. He gets a different answer everywhere. | एक सवार पड़ाव से पड़ाव जा रहा है। हर जगह उसे अलग जवाब मिलता है। |  |
@@ -174,7 +175,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Beat down the Sultan’s guard, then ride to him with Maharana Sanga himself and take him alive. | सुल्तान के रक्षकों को हराएँ, फिर ख़ुद महाराणा साँगा को उनके पास ले जाएँ और उन्हें जीवित पकड़ें। | hint |
 | Capture Sultan Mahmud alive | सुल्तान महमूद को जीवित पकड़ें | goal |
 | Mahmud must not die | महमूद की जान न जाए | goal |
-| Sanga must live | साँगा को जीवित रखें | goal |
+| Maharana Sanga must live | महाराणा साँगा को जीवित रखें | goal |
 | They have only just arrived. Their horses are still wet. | वे अभी-अभी पहुँचे हैं। उनके घोड़े अब भी पसीने से भीगे हैं। |  |
 | The general from Gujarat wants to wait. The Sultan does not. | गुजरात के सेनापति रुकना चाहते हैं। सुल्तान नहीं चाहते। |  |
 | There is Mahmud, in the very front of his line! | वे रहे महमूद, अपनी पंक्ति में सबसे आगे! |  |
@@ -198,7 +199,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Watch the four roads for dust, and beat the riders before they reach the soldiers in the fort. | चारों रास्तों पर धूल देखते रहें, और सवारों को क़िले की सेना तक पहुँचने से पहले हराएँ। | hint |
 | Do not let the riders reach the fort | सवारों को क़िले तक न पहुँचने दें | goal |
 | Beat the soldiers of the fort when they come out | क़िले की सेना बाहर आए तो उसे हराएँ | goal |
-| Sanga must live | साँगा को जीवित रखें | goal |
+| Maharana Sanga must live | महाराणा साँगा को जीवित रखें | goal |
 | The fort is surrounded. No message gets in or out. | क़िला घिर गया है। कोई संदेश न अंदर जा सकता है, न बाहर। |  |
 | Dust on the northern road! Riders, or only the wind? | उत्तर के रास्ते पर धूल! सवार हैं, या केवल हवा? |  |
 | The gate opens. The soldiers of the fort are coming out, and much too far. | द्वार खुल रहा है। क़िले की सेना बाहर आ रही है, और बहुत आगे तक। |  |
@@ -222,7 +223,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Stay away from the front of the wagons, break one wing and take the guns from behind. | गाड़ियों के सामने से दूर रहें, एक बाज़ू तोड़ें और पीछे से तोपें छीन लें। | hint |
 | Break one of Babur’s wings | बाबर का एक बाज़ू तोड़ें | goal |
 | Take the guns, or make Babur leave the battlefield | तोपें छीन लें, या बाबर को मैदान छोड़ने पर मजबूर करें | goal |
-| Sanga must live | साँगा को जीवित रखें | goal |
+| Maharana Sanga must live | महाराणा साँगा को जीवित रखें | goal |
 | Chains between the carts. No horse will get through there. | गाड़ियों के बीच ज़ंजीरें हैं। वहाँ से कोई घोड़ा नहीं निकल सकता। |  |
 | The first charge has shaken his right wing! | पहले धावे ने उनका दाहिना बाज़ू हिला दिया है! |  |
 | Riders at our side. They want to get behind us. | हमारी बग़ल में सवार हैं। वे हमारे पीछे पहुँचना चाहते हैं। |  |
@@ -273,7 +274,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | <b>Rani Durgavati</b> was in danger. Asaf Khan, one of Padshah Akbar’s governors, had come with ten thousand horsemen. At first she had only five hundred men. Her minister Adhar advised her to wait. She answered that it is better to die with honour than to live in shame. Now about five thousand had gathered. Here at Narrai there were high hills all round, and two rivers, the Gaur and the Narmada. The way in was one narrow gorge. Asaf Khan’s cannon were still on the road. For one day he had none. Use this day. | <b>रानी दुर्गावती</b> संकट में थीं। पादशाह अकबर के एक सूबेदार, आसफ़ ख़ान, दस हज़ार घुड़सवार लेकर आए थे। शुरू में रानी के पास केवल पाँच सौ सैनिक थे। उनके मंत्री अधार ने रुकने की सलाह दी। रानी ने कहा कि अपमान में जीने से सम्मान के साथ मरना अच्छा है। अब लगभग पाँच हज़ार लोग जुट गए थे। यहाँ नर्रई में चारों ओर ऊँची पहाड़ियाँ थीं, और दो नदियाँ, गौर और नर्मदा। अंदर आने का रास्ता एक तंग घाटी था। आसफ़ ख़ान की तोपें अभी रास्ते में थीं। एक दिन के लिए उनके पास एक भी नहीं थी। यह दिन हाथ से न जाने दें। | story |
 | Let the horsemen ride into the gorge, then fall on them from all sides before the cannon arrive. | घुड़सवारों को तंग घाटी में आने दें, फिर तोपें पहुँचने से पहले चारों ओर से उन पर टूट पड़ें। | hint |
 | Drive the enemy out of the valley | दुश्मन को घाटी से निकालें | goal |
-| Durgavati must live | दुर्गावती को जीवित रखें | goal |
+| Rani Durgavati must live | रानी दुर्गावती को जीवित रखें | goal |
 | Finish before the cannon arrive | तोपें पहुँचने से पहले काम पूरा करें | goal |
 | They have taken the mouth of the gorge. Arjun Das has fallen there. | उन्होंने घाटी का मुहाना ले लिया है। अर्जुन दास वहीं काम आए। | message |
 | Wait. Let them come in. | रुकें। उन्हें अंदर आने दें। | message |
@@ -299,7 +300,7 @@ Jhain is written झाईं here; the old form is not certain. The ramp is cal
 | Choose between the night attack with few men and the morning battle against cannon. | चुनें: थोड़े लोगों के साथ रात का हमला, या सुबह तोपों के सामने युद्ध। | hint |
 | Decide: attack by night or fight by day | फ़ैसला करें: रात में हमला या दिन में युद्ध | goal |
 | Make Asaf Khan leave | आसफ़ ख़ान को लौटने पर मजबूर करें | goal |
-| Durgavati must live | दुर्गावती को जीवित रखें | goal |
+| Rani Durgavati must live | रानी दुर्गावती को जीवित रखें | goal |
 | The council is silent. Everybody is looking at the Rani. | सभा चुप है। सब रानी की ओर देख रहे हैं। | message |
 | The cannon stand at the pass. They were quicker than the Rani’s officers. | तोपें दर्रे पर खड़ी हैं। वे रानी के सरदारों से तेज़ निकलीं। | message |
 | The Rani is riding Sarman, the best of her elephants. | रानी सरमन पर हैं, जो उनका सबसे अच्छा हाथी है। | message |
@@ -518,7 +519,7 @@ The player is आप; Bajirao, his captains, King Shahu and the dead Raja Shiv S
 | Lead the Nizam from place to place until his guns are left behind, then shut him in at Palkhed. | निज़ाम को जगह-जगह घुमाएँ, जब तक उनकी तोपें पीछे न छूट जाएँ, फिर उन्हें पालखेड में घेर लें। | hint |
 | Draw the Nizam away from Pune | निज़ाम को पुणे से दूर खींच लाएँ | goal |
 | Keep his army without water at Palkhed for three minutes | पालखेड में उनकी सेना को तीन मिनट तक पानी न मिलने दें | goal |
-| Keep Bajirao alive | बाजीराव को जीवित रखें | goal |
+| Keep Peshwa Bajirao alive | पेशवा बाजीराव को जीवित रखें | goal |
 | The Nizam hears that the Peshwa is near Burhanpur. He is leaving Pune! | निज़ाम को ख़बर मिली है कि पेशवा बुरहानपुर के पास हैं। निज़ाम पुणे छोड़ रहे हैं! | message |
 | Do not stop for his guns. Ride on. | उनकी तोपों के लिए न रुकें। आगे बढ़ें। | message |
 | Malhar Rao Holkar is watching his road. | मल्हारराव होळकर उनके रास्ते पर नज़र रखे हुए हैं। | message |
@@ -582,7 +583,7 @@ The player is आप; kings, queens and leaders of both sides take the respectfu
 | Shut Bangash in from outside, free Maharaja Chhatrasal, and be ready when the son comes with fresh troops. | बंगश को बाहर से घेर लें, महाराजा छत्रसाल को छुड़ाएँ, और जब बेटा नई सेना लेकर आए तो तैयार रहें। | hint |
 | Free Chhatrasal | छत्रसाल को छुड़ाएँ | goal |
 | Stop the army of Qaim Khan before it reaches his father | क़ायम ख़ाँ की सेना को उनके पिता तक पहुँचने से पहले रोकें | goal |
-| Keep Bajirao alive | बाजीराव को जीवित रखें | goal |
+| Keep Peshwa Bajirao alive | पेशवा बाजीराव को जीवित रखें | goal |
 | The Peshwa came without a road and without carts. Bangash is looking the other way. | पेशवा बिना सड़क और बिना गाड़ियों के आए हैं। बंगश दूसरी ओर देख रहे हैं। | message |
 | A sign from Chhatrasal: he is still holding out. | छत्रसाल का इशारा आया है: वे अब भी डटे हुए हैं। | message |
 | The ring is closing. No carts may pass. | घेरा कस रहा है। कोई गाड़ी न निकलने पाए। | message |
@@ -608,7 +609,7 @@ The player is आप; kings, queens and leaders of both sides take the respectfu
 | Stay out of reach of the guns, and take away the grass, the grain and the road. | तोपों की मार से दूर रहें, और घास, अन्न और रास्ता छीन लें। | hint |
 | Let no supplies reach Bhopal | भोपाल तक कोई रसद न पहुँचने दें | goal |
 | Stop the Nizam when he marches out with his guns | निज़ाम तोपें लेकर बाहर निकलें तो उन्हें रोकें | goal |
-| Keep Bajirao alive | बाजीराव को जीवित रखें | goal |
+| Keep Peshwa Bajirao alive | पेशवा बाजीराव को जीवित रखें | goal |
 | He is in Bhopal. Close the roads. | वे भोपाल में हैं। रास्ते बंद कर दें। | message |
 | Not so near! His guns reach further than our spears. | इतने पास नहीं! उनकी तोपें हमारे भालों से दूर तक पहुँचती हैं। | message |
 | Grain carts from the north. Stop them. | उत्तर से अन्न की गाड़ियाँ आ रही हैं। उन्हें रोकें। | message |
@@ -782,11 +783,11 @@ Outside the 90 rows, 28 texts of the seven legends were changed in English, but 
 |---|---|
 | That the king’s men ride out with torches is our invention. | राजा के सैनिकों का मशालें लेकर निकलना हमारी कल्पना है। |
 | Keep Hammir Dev Chauhan alive | हम्मीर देव चौहान को जीवित रखें |
-| Hammir Dev Chauhan had fallen on the ramp, and his guests stood beside him to the end. Ranthambore belonged to the Sultan. | हम्मीर देव चौहान ढलान पर वीरगति को प्राप्त हुए थे, और उनके मेहमान आख़िर तक उनके साथ खड़े रहे। रणथंभौर अब सुल्तान का था। |
+| Hammir Dev Chauhan was wounded on the ramp and carried inside, and his guests stood beside him to the end. Ranthambore belonged to the Sultan. | हम्मीर देव चौहान ढलान पर घायल हुए और उन्हें भीतर ले जाया गया, और उनके मेहमान आख़िर तक उनके साथ खड़े रहे। रणथंभौर अब सुल्तान का था। |
 | Maharana Sanga must live | महाराणा साँगा को जीवित रखें |
 | The Maharana is hit! His arm is lost, but he will not leave the field. | महाराणा को चोट लगी है! उनकी एक बाँह कट गई, पर वे मैदान नहीं छोड़ेंगे। |
 | An arrow in the leg. From now on the Maharana stays on his horse. | पैर में तीर लगा है। अब महाराणा घोड़े पर ही रहेंगे। |
-| The Maharana had fallen, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan. | महाराणा नहीं रहे थे, और मेवाड़ के घुड़सवार बिखर गए। चित्तौड़ का रास्ता सुल्तान के लिए खुला था। |
+| The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan. | महाराणा को घायल दशा में रणभूमि से ले जाया गया, और मेवाड़ के घुड़सवार बिखर गए। चित्तौड़ का रास्ता सुल्तान के लिए खुला था। |
 | Bring the Maharana to him. A king should yield to a king. | महाराणा को उनके पास लाएँ। राजा को राजा के सामने ही हार माननी चाहिए। |
 | This was not the day that the Maharana wanted. A dead king leaves a feud behind, and a dead Maharana leaves Mewar without a head. | यह वह दिन नहीं था जो महाराणा चाहते थे। राजा न रहें तो बैर रह जाता है, और महाराणा न रहें तो मेवाड़ बिना मुखिया के रह जाता है। |
 | The Maharana is hit! A noble takes his place under the royal umbrella. | महाराणा को चोट लगी है! एक सरदार राजछत्र के नीचे उनकी जगह ले रहे हैं। |
