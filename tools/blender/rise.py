@@ -103,7 +103,7 @@ def build_model(t): t['fn']()
 # ------------------------------------------------------------------ the finished model, taken to pieces
 LATE = set('pot jar flag pennant banner cloth basket sack heap cot creeper logs quern mat_on_ground spear spear_rack dummy target trestle bow arrow shield hay litter trough lamp awning peacock elephant horse finial bud swags '
            'planks lattice weave wisps lion_pillar small_stupa disc stakes'.split())
-ROOFT = set('straw thatch tiles ridge crest batten hood tiers slabs dome barrel pavilion merlons kudu'.split())
+ROOFT = set('straw thatch tiles ridge crest batten hood tiers slabs dome barrel pavilion merlons kudu wingroof'.split())      # wingroof: the stone roofs of the wings and the stone gate head of the Royal Hall's court (hallcourt.py)
 FRAMET = set('vault canopy hip'.split())
 PLAST = set('plaster shell'.split())
 FLOOR = set('ground earth yard kerb pave flat pebbles'.split())
