@@ -1031,20 +1031,20 @@ export const UNITS = {
     desc: 'Pioneer of the emperor’s army with a hoe, an axe and a big shield of wicker. Arrows hardly hurt him. He digs through banks and walls.',
   },
   basketman: { // nobody strikes at the people who carry the earth: when the fighting begins they go home
-    name: 'Basket Carrier', art: 'villager', hp: 30, range: 0.5, cooldown: 9, speed: 2.3, los: 4, pop: 0,
+    name: 'Basket Carrier', art: 'villager', face: 'basketman', hp: 30, range: 0.5, cooldown: 9, speed: 2.3, los: 4, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
     brief: 'Closes gaps in the bank. Does not fight.',
     desc: 'Carries earth in a basket. Send many to an open gap in the bank, and it closes sooner. When the fighting begins, they go home.',
   },
   // ---- alaboi (js/missions/lachit_alaboi.js). lachit and ramsingh stand here only until their own entries come with itakhuli and earthwall
   madanavati: { // Assamese chronicles only; shot, they say. Here: hit, and carried from the field
-    name: 'Madanavati', art: 'savar', hp: 460, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 7, pop: 1, hero: true, flees: true,
+    name: 'Madanavati', art: 'ghuridlancer', hp: 460, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 7, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'A rider in full armour, first in the charge.',
     desc: 'A rider in full armour at the head of the first line. The Assamese chronicles give the name; Persian writers do not.',
   },
   mirnawab: {
-    name: 'Mir Nawab', art: 'mughalhorse', hp: 520, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.3, los: 7, pop: 1, hero: true, flees: true,
+    name: 'Mir Nawab', art: 'savar', hp: 520, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.3, los: 7, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'He commands the first Mughal line.',
     desc: 'He commands the first Mughal line. Beaten, he gives up his sword and is led away.',
@@ -1726,7 +1726,7 @@ export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;
-export const faceOf = (u) => (woman(u) ? 'villagerw' : (u.def && u.def.face) || u.type); // face: the same person looks different now (Maharana Sanga after Khatoli)
+export const faceOf = (u) => (u.def && u.def.face) || (woman(u) ? 'villagerw' : u.type); // face: the same person looks different now (Maharana Sanga after Khatoli)
 
 // Resource nodes placed on the map.
 export const NODES = {
