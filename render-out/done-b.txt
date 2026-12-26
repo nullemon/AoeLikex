@@ -777,3 +777,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaray
 AGAIN=4 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_story_3
 AGAIN=4 OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_truth_2
 OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft alaboi_story_2
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft saraighat_truth_4
