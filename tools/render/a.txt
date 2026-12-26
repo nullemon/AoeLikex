@@ -662,6 +662,8 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:0
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:7
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:4
+mkdir -p render-out/ponda1 && for w in ditch_n ditch_n_a ditch_n_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/ponda1 && for w in bank_n2 bank_n2_a bank_n2_b bank_n2_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes virabhadra:3
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:0
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes figueiredo:7
