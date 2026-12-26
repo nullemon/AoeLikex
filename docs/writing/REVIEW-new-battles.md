@@ -8,6 +8,9 @@ Read on 26 December 2026. Nothing was merged and no builder's file was changed.
 | The Guest Who Was a King (`saktivarman`) | Emperor Rajaraja Chola | the same |
 | The Lords Who Would Not (`orugallu`) | Rani Rudrama Devi | `claude/build-rudrama`, `07654a1` |
 | The River Behind Him (`satyashraya`), added later | Emperor Rajaraja Chola | `claude/build-chola`, `6f049c7`: see “Fourth battle” at the end |
+| Two Roads (`maski`), A Jar of Water (`ganges`), The War Gate (`srivijaya`) | Emperor Rajendra Chola | `claude/build-chola`, `f692dee`: see “Battles five to eleven” |
+| Fifteen Days (`warangal`), The Old Queen (`chandupatla`) | Rani Rudrama Devi | `claude/build-rudrama`, `40e82a9`: the same part |
+| A Night on the Bare Earth (`bareearth`), The Grain of the Empire (`granaries`) | Samrat Skandagupta | the same |
 
 The parts down to “Could not be checked” are about the first three battles. Every later battle has its own part at the end.
 
@@ -295,3 +298,296 @@ Read: the story, hint, 3 goals, 36 messages and headings, `won`, `lost` and `tru
 - **Where the number 955,000 comes from.**
 - **Where the Chola army crossed,** and whether men can wade at this bend.
 - **The game itself:** the code was read, but the battle was not played. The sentences were read, not heard.
+
+---
+
+# Battles five to eleven
+
+Read on 26 December 2026: `claude/build-chola` at `f692dee` and `claude/build-rudrama` at `40e82a9`. Nothing was merged and no builder's file was changed. The verdicts mean the same as above.
+
+## The most important
+
+1. **“The Old Queen” stands at the wrong village.** There are at least two villages called Chandupatla. The stone of 1289 stands in the one 4 km south of Nakrekal (17.1294 N, 79.4304 E). The builder used the other one, near Bhongir (17.5047 N, 78.9811 E), **63 km away**. The mistake comes from Wikipedia, whose page describes the right village and gives the coordinates of the wrong one. The ground has to be cut again.
+2. **Two endings still say that a legend “has fallen”:** “The prince has fallen” and “The Samrat has fallen” (`js/missions/skandagupta.js`, lines 136 and 293). Both should say “is wounded”. The text below them then talks about campfires or grain, which is not why the battle was lost.
+3. **Old lines about dead legends are still in `rajendra.json`,** though the game no longer shows them: “Emperor Rajendra Chola lay at the ford”, “General Araiyan Rajarajan fell far from home”, “The Commander of the Fleet lay dead”. Take them out before anybody records them.
+4. **“Sit down with them.” makes the player the prince** (`bareearth`). Better: “Prince Skandagupta sits down with them.”
+5. **A wrong name is spoken in the truth of Maski:** “Rajaraja Chola Narendra”. The name is Rajaraja Narendra.
+6. **Two rivers are mixed up at Maski.** The story and the truth mean the Tungabhadra. The river on the field is the small Maski, a side river north of it.
+7. **The marks (m) of Samrat Skandagupta's battles are nearly all right.** Bhitari has to move 2 km east, its Wikipedia page does not exist, and the word Ganga on the pillar says nothing about a place.
+
+---
+
+## Two Roads (`maski`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| Emperor Rajendra Chola's inscription says that King Jayasimha “turned his back at Musangi and hid himself” | Right | [Battle of Maski](https://en.wikipedia.org/wiki/Battle_of_Maski), [Rajendra I](https://en.wikipedia.org/wiki/Rajendra_I) |
+| Musangi is Maski | **Not certain** | Most say so. The translator in [Epigraphia Indica 9](https://jainqq.org/pagetext/Epigraphia_Indica_Vol_09/032563/297) thought of “perhaps” Uchchangi in Bellary. Add it to “unsure” |
+| 1019 to 1021 | Right | Wikipedia gives both 1019 to 1020 and about 1021 |
+| King Jayasimha had crossed the river in the west | Right | He held Bellary and the Raichur land: [Jayasimha II](https://en.wikipedia.org/wiki/Jayasimha_II_(Western_Chalukya_dynasty)) |
+| The Cholas went no farther, and the Tungabhadra stayed the border | Right | The same page, after the historian Sen |
+| King Jayasimha's side tells it differently | Right | A stone of 1028 says that he drove off three allied kings, the Chola among them |
+| The prince in Vengi was the emperor's sister's son; his half brother had King Jayasimha's help | Right | [Rajaraja Narendra](https://en.wikipedia.org/wiki/Rajaraja_Narendra), [Rajendra I](https://en.wikipedia.org/wiki/Rajendra_I) |
+| General Araiyan Rajarajan led the army in the east | Right | [Chola expedition](https://en.wikipedia.org/wiki/Chola_Expedition_of_the_Ganges) |
+| Made king “about 1021” | Right, nearly | Crowned on 16 August 1022 |
+| He had to fight for the throne again | Right | Driven out about 1031 |
+| Maski at 15°58′ N, 76°39′ E; Pedavegi at 16.81 N, 81.10 E (from memory) | Right | OpenStreetMap: 15.959, 76.657 and 16.810, 81.107 |
+| The two are about 480 km apart | Right | 484 km |
+| The stream runs past the northern foot of the granite hill | Right as measured | Seen on the plan; the place of the river agrees with OpenStreetMap |
+| The two fords, the camp, the hall, the reserve | Cannot be known | Invented, and the file says so |
+
+The three pages that the builder did not note down are the ones linked above.
+
+**The river.** In the text the enemy is driven over “the river”, and the truth ends at the Tungabhadra. On the field it is the Maski. One sentence in the truth would do: “The river in the game is the little Maski; the border was the Tungabhadra, farther south.”
+
+| Where | It says | Better |
+|---|---|---|
+| Truth | “The nephew, Rajaraja Chola Narendra, was made king” | The nephew, Prince Rajaraja Narendra, was made king |
+| Story | “stood Jayasimha of the Chalukyas” | stood King Jayasimha of the Western Chalukyas |
+| Goal | “Drive Jayasimha back over the river” | Drive King Jayasimha back over the river |
+| Messages | “Jayasimha is testing the fords”, “turning round”, “crossing” | King Jayasimha … |
+| Story and first message about him | “the young man’s half brother” | the young man's half brother, Prince Vijayaditya |
+| Message | “A second body is coming down to the fords.” | A second band is coming down to the fords. |
+| `won` | “Neither road needed an army that day.” (it did) | Now both roads were quiet. |
+| `lost`, wounded | “Keep him behind the spearmen when the whole army crosses.” | Keep him behind your spearmen when King Jayasimha's whole army crosses. |
+
+---
+
+## A Jar of Water (`ganges`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| About 1022 | Right | 1019 to 1021 on the page of the expedition; over by 1022 on [Rajendra I](https://en.wikipedia.org/wiki/Rajendra_I) |
+| A general led the way; the emperor waited at the Godavari | Right | [Chola expedition](https://en.wikipedia.org/wiki/Chola_Expedition_of_the_Ganges). That part of the page names no source |
+| The order of the kings and lands | Right | It is the order of the inscription |
+| Beaten kings carried the water; a poem of praise | Right | [Rajendra I](https://en.wikipedia.org/wiki/Rajendra_I): “many kings carried the vessels on their heads” |
+| In Bengal it was a raid | Right | No Chola rule in Bengal is known |
+| The new capital; its temple still stands | Right | |
+| “More than a thousand kilometres to the north” | Right | 1,025 km in a straight line from the camp to the Ganges |
+| No king had to be beaten | Not as it was | The builder says so openly, and well |
+
+**The coordinates from memory:**
+
+| Mark | Verdict | What we found |
+|---|---|---|
+| Rajahmundry 17.00, 81.78 | Right | 17.005, 81.781 |
+| Sakkarakottam 19.20, 81.70 | Right, as usually told | Wikipedia also says Chitrakoot, but “in Madhya Pradesh”. Bastar belonged to that state until 2000 |
+| Cuttack 20.46, 85.88 | Right | 20.469, 85.879 |
+| Sonepur 20.85, 83.90 | Right | 20.845, 83.909 |
+| Adinagar = Jajpur 20.85, 86.33 | **The town is right, the name is doubtful** | See below |
+| Dantan 21.95, 87.27 | Right | 21.942, 87.279 |
+| Bank, “near Rajmahal” 24.95, 87.55 | **Not on the Ganges** | Rajmahal is at 25.053, 87.831: 30 km farther east. The point lies in the hills behind it. Three or four tiles in the game |
+| WestBank, “near Bhagalpur” 25.10, 86.75 | **Not on the Ganges** | Bhagalpur is at 25.250, 86.983: 29 km farther north-east |
+| Camp, Fork, Kosala, Hills, Ladam, King Mahipala's camp | Cannot be known | Invented, and the file says so |
+
+**Adinagar.** Most writers read the name as Yayatinagara, the capital of King Indraratha's family ([wisdomlib](https://www.wisdomlib.org/history/book/studies-in-orissan-history-archaeology-and-archives/d/doc1883019.html)). The old Yayatinagara is usually put at Binka on the Mahanadi, near Sonepur, and the new one at Jajpur ([Somavamshi dynasty](https://en.wikipedia.org/wiki/Somavamshi_dynasty)). Others say [Mukhalingam](https://en.wikipedia.org/wiki/Military_career_of_Bhoja). If it was Binka, the army fought about 260 km farther inland, close to the forest road of the game. So that road is less invented than the builder thinks.
+
+| Where | It says | Better |
+|---|---|---|
+| Truth | “among them Mahipala of Bengal” | among them King Mahipala of Bengal |
+| Truth | “met his generals there” | met his general there (only one is named) |
+| Story | “between the Cholas and it lay forests” | between the Cholas and the Ganges lay forests |
+| Message | “A king is waiting with his elephants.” | King Indraratha is waiting with his elephants. |
+| Small line | “{n}, least {n}” | {n} now, at least {n} needed |
+
+The story is the best of the three. “He asked about the river, and then he asked how many men had come back” is very good.
+
+---
+
+## The War Gate (`srivijaya`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| 1025 | Right | [Chola invasion of Srivijaya](https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya) |
+| An inscription in Thanjavur names more than ten places | Right | 13 with Srivijaya and Kadaram: [No. 20](https://dharmalekha.info/south-indian-inscriptions/02-1) |
+| King Sangrama was captured | Right | The same |
+| He was captured **in Palembang** | **Cannot be known** | The inscription calls him “king of Kadaram” (Kedah) and names no city for the capture. Wikipedia's [page on the king](https://en.wikipedia.org/wiki/Sangrama_Vijayatunggavarman) puts it at Kadaram, its page on the invasion at Palembang |
+| “His jewelled war gate” | Right in short | The old translation has more: an arch called Vidyadhara-torana **at** the war gate, a “jewel-gate” and a “gate of large jewels” |
+| By Barus and the Sunda Strait | One view | Wikipedia tells it as a fact; the inscription does not. The builder says so |
+| The northern fleet lay at Kedah and knew nothing | One view | The same |
+| A king of Srivijaya paid for a monastery on the Chola coast; King Sangrama was his heir | Right | Nagapattinam, about 1006 |
+| “Nobody had attacked the Cholas.” | **Too sure** | No attack is known, but the reason for the war is not known either. Srivijaya may have hindered Chola trade |
+| The Cholas held nothing there for long | One view | Wikipedia also has the other: Chola power in the north for decades. Add it to “unsure” |
+| Srivijaya never became as strong again | Right | |
+| Palembang was the capital | Usual view | Some say Muaro Jambi. Add it to “unsure” |
+| Palace at Karanganyar, monasteries on Bukit Seguntang (from memory) | Right, as the usual view | [Bukit Seguntang](https://en.wikipedia.org/wiki/Bukit_Seguntang): the finds of Karanganyar lie on the south side of the hill; a stupa and a Buddha were found there |
+| The hill is measured at 12 m | **Wrong for the hill** | The mark is on its southern slope (13 m). The hill is 29 to 30 m high, and its top is a little north of the mark |
+| Old Palembang on the north bank | Right | The finds lie there |
+| Sleeping harbour, torches, rollers, ships on the bank | Cannot be known | Invented, and the file says so |
+
+| Where | It says | Better |
+|---|---|---|
+| Story | “Nobody had attacked the Cholas.” | As far as we know, nobody had attacked the Cholas. |
+| Truth | “says that King Sangrama was captured” | says that King Sangrama was captured. It does not say in which city. |
+| Message | “The men at a watch fire have seen you.” | The men at a watch fire have seen your soldiers. |
+| Message | “This will cost blood.” | This will be a hard fight. |
+| Message | “The rest of the guard is out of its beds” | The rest of the guard is awake |
+| Message | “Men of the harbour stand across the road.” | Men of the harbour have blocked the road. |
+
+The text is honest that the Cholas were the attackers. The monasteries are treated with respect. Four messages of the voyage are not shown in the game (open sea, Barus, fishing boat, southern strait): do not record them.
+
+---
+
+## Fifteen Days (`warangal`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| Rani Rudrama Devi beat King Mahadeva back | Right | [Rudrama Devi](https://en.wikipedia.org/wiki/Rudrama_Devi), [Seuna dynasty](https://en.wikipedia.org/wiki/Seuna_(Yadava)_dynasty) |
+| “About 1268 to 1270” | **Cannot be known** | He ruled from 1261 to about 1270. One historian reads a stone of 1267 as made after his defeat. “The 1260s” is safer |
+| Fifteen days, the chase, ten million gold pieces, 400,000 dead: only in the late book | Right | 300,000 on foot and 100,000 riders |
+| King Mahadeva's writers say that he won and spared a woman | Right | The Vrata-khanda |
+| The stone at Bidar | Right | It is broken and names Bhairava, one of her commanders |
+| Her father began the inner wall, she made it higher | Right | [Warangal Fort](https://en.wikipedia.org/wiki/Warangal_Fort) |
+| She built the wall of earth with the wide ditch | Right | 2.4 km across, ditch about 46 m wide |
+| Only one ditch | **Left out** | The stone wall had its own moat too. Name it under “Left out” |
+| The two walls and the ditch can still be seen | Right | |
+| Fort at 17.9558, 79.6144; both sizes | Right | The ring shows in the measured heights |
+| Two gates instead of four; ditch three times too wide | Said openly | |
+| Devagiri lies to the west | Right | West-north-west |
+
+| Where | It says | Better |
+|---|---|---|
+| Goal | “Then drive Mahadeva’s army away” | Then drive King Mahadeva's army away |
+| Story, `won`, truth | “Mahadeva” alone | King Mahadeva |
+| `won` | “The walls that nobody had tried had been tried.” | Nobody had tried the walls before. Now they had held. |
+| Message | “The earth wall swallows their stones.” | Good, keep |
+| Message | “Their storm does not come.” | Their attack does not come. |
+| Message | “Too few horsemen are left to follow him far.” | Too few horsemen are left to follow King Mahadeva far. |
+| Ending in the code | “Mahadeva’s army marched home in good order” | King Mahadeva's army … |
+
+---
+
+## The Old Queen (`chandupatla`)
+
+### The village
+
+| | The builder's village | The village of the stone |
+|---|---|---|
+| Where | Near Bhongir, 17.5047 N, 78.9811 E | Nakrekal mandal, 17.1294 N, 79.4304 E |
+| Height | 376 m | 188 m |
+| Warangal | 84 km to the north-east | 94 km, nearly due north |
+| Tripurantakam, where Amba-deva's great inscription stands | 174 km | 125 km, due south |
+
+How we know:
+
+- [Wikipedia](https://en.wikipedia.org/wiki/Chandupatla) says “Nakrekal mandal” and a height of **193 m**. The builder measured 355 to 420 m.
+- [Wikimapia](http://wikimapia.org/34054444/RUDRAMADEVI-SHILA-SHASANAM-CHANDUPATLA) marks the stone itself at 17.1294, 79.4304.
+- OpenStreetMap has the builder's point as Chandupatla in **Bhongiri** mandal.
+- A [visitor of 2015](http://temples-amazing.blogspot.com/2015/11/rani-rudrama-devi-monument.html) describes the stone in the village of Nakrekal mandal.
+
+**What to do:** cut the ground again round 17.1294, 79.4304. The hillock, the stream beds and the heights in the place file belong to the wrong land. The battle itself can stay as it is, and the story fits the right place better: Amba-deva comes from the south.
+
+### History
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| The stone of 27 November 1289 tells of both deaths, not how | Right | A gift of land to a god, for the good of both |
+| A soldier gave the land | Right | Puvvula Mummadi |
+| Historians think that Amba-deva's men killed them | Right | The historian P. V. P. Sastry |
+| His inscription boasts of beating Mallikarjuna and is silent about her | Right | Tripurantakam, 1290 |
+| About eighty; probably did not fight; may have come to give the men courage | Right | Sastry. The idea of this battle is his too, so it is **not** only from our story text |
+| Amba-deva once called himself a pillar of the kingdom | Right | His title raya-sthapanacharya |
+| Her grandson became king | Right | [Prataparudra](https://en.wikipedia.org/wiki/Prataparudra) beat Amba-deva in 1291 |
+| Where he was on that day | Cannot be known | The file says so |
+| The day she died | Cannot be known | A few days before the stone. Wikipedia writes 13 November in one place, without a reason that we found |
+
+### Texts
+
+She is never shown dying, and the battle ends at evening. That is just right.
+
+| Where | It says | Better |
+|---|---|---|
+| Message | “Mallikarjuna has fallen. The men are looking at the Rani.” | General Mallikarjuna is wounded. The men are looking at the Rani. |
+| Truth | “says that Rani Rudrama Devi and her general Mallikarjuna are dead” | says that Rani Rudrama Devi and her general Mallikarjuna had died |
+| Truth | “believes that he was ashamed” | believes that he kept silent because killing an old woman would have shamed him |
+| Goal in the code | “No soldier near the queen runs away” | No soldier near the Rani runs away (as in the JSON file) |
+| Message | “They have seen her. They turn round.” | They have seen the Rani. They turn round and stand. |
+| Message | “The front side is giving way.” | The front is giving way. |
+| Message | “The messenger is over the hill.” | The messenger is through. |
+| Everywhere | “Ambadeva” here, “Amba-deva” in the sources | Choose one for all battles |
+
+---
+
+## A Night on the Bare Earth (`bareearth`)
+
+### Every mark (m)
+
+| Marked (m) | Verdict | What we found |
+|---|---|---|
+| The pillar: a night on the bare earth | Right | “a couch that was the bare earth”: [Bhitari pillar](https://en.wikipedia.org/wiki/Bhitari_pillar_inscription_of_Skandagupta) |
+| The name Pushyamitras is disputed | Right | Others read a word for enemies: [Skandagupta](https://en.wikipedia.org/wiki/Skandagupta) |
+| His mother with tears of joy | Right | |
+| Wikipedia's page “Bhitari” | **Does not exist** | Use the page on the pillar. The coordinates on its map (25.97 N, 83.96 E) are wrong; do not take them |
+| Bhitari at 25.57 N, 83.27 E | **2 km too far west** | 25.567 N, 83.289 E in [Siddham](https://siddham.network/object/ob00032/), and nearly the same on Wikimapia. That is about 17 tiles east. The plan shows a rise just there |
+| A few km north-east of Saidpur | Right | About 7 km |
+| On the river Gangi | Not checked | The valley is there in the heights. We found no page that gives its name |
+
+### The other claims
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| About 455 | Right | |
+| He had lost a battle that day | Cannot be known | The pillar says only that the fortunes of the family had fallen. Listed as invented |
+| His father was “dead or dying” | Right | “when his father had attained the skies” |
+| The enemy was rich and strong | Right | “great power and wealth” |
+| Later kings left his name out | Right | It may be only because they came from his half brother |
+| The pillar speaks “in his own words” | **Not quite** | It speaks about him: “by whom … a night was spent”. He ordered it |
+| Where the fight was | Cannot be known | The file says so very clearly |
+
+| Where | It says | Better |
+|---|---|---|
+| Message | “A small fire. Four men, two shields. Sit down with them.” | A small fire. Four men, two shields. Prince Skandagupta sits down with them. |
+| Ending in the code | “The prince has fallen” | Prince Skandagupta is wounded |
+| Text under it | “The morning came, and the prince had too few men …” | Prince Skandagupta was wounded, and his men carried him into the dark fields. Keep him behind your soldiers. |
+| Truth | “tells it in Samrat Skandagupta’s own words” | tells it. Samrat Skandagupta had it set up himself. |
+| Message | “Careful, that fire is not ours!” | Good, keep |
+| `lost` | “Light more fires” (the player lights none) | Go to more fires |
+
+---
+
+## The Grain of the Empire (`granaries`)
+
+### Every mark (m)
+
+| Marked (m) | Verdict | What we found |
+|---|---|---|
+| A late Buddhist text speaks of enemies north of the Ganga and of a prince who beat them | Right | The Chandragarbha text, on [Skandagupta](https://en.wikipedia.org/wiki/Skandagupta). The historian Majumdar trusts such tales little. Say so |
+| A broken line of the pillar has the word Ganga | Right, **but it proves nothing** | It is a comparison: a sound “just as if it were the roaring of the Ganga”. Do not count it as a hint for the place |
+| Sankasya at 27.334 N, 79.271 E, on the Kali Nadi | Right | [Sankissa](https://en.wikipedia.org/wiki/Sankissa) |
+| Faxian was there about 405 and wrote of a rich land | Right | His travels were from 399 to 414: “The country is very productive, and the people are prosperous”: [his book](https://www.gutenberg.org/ebooks/2124) |
+| Kampilya at 27.612 N, 79.281 E, of the Panchalas | Right | 27.612, 79.279 on OpenStreetMap; [Kampilya](https://en.wikipedia.org/wiki/Kampilya) |
+| On the old bed of the Ganga, “Burhganga” | Half checked | The Mahabharata has Kampilya on the Ganga, and the old bank shows in the heights. We did not find the name Burhganga for this bed |
+
+### The other claims
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| He met the Hunas “in close battle” and the earth shook | Right | The pillar |
+| Another stone says that even his enemies admitted it | Right, with one word | The rock of Junagadh says “foreigners”, not Hunas. They were probably the Hunas |
+| Place and year | Cannot be known | The victory at Junagadh was probably in or before 455 to 456, so he may still have been a prince. The builder lists it |
+| They came back about fifty years later | Right | Toramana, about 500 |
+| His coins held less gold for a time; perhaps the wars | Right | Wikipedia says the same, with “cannot be said with certainty” |
+| A dam in Gujarat broke about 456; the governor's son built it up | Right | Chakrapalita, son of Parnadatta |
+| Written on the same rock | Right | |
+| Storehouses, villages, fords | Cannot be known | Invented, and the file says so |
+| “The north-west” for the middle Doab | Fair | It is the north-west of the heart of the empire, not of all of it |
+
+| Where | It says | Better |
+|---|---|---|
+| Ending in the code | “The Samrat has fallen” | Samrat Skandagupta is wounded |
+| Text under it | “The storehouses were burning …” | Samrat Skandagupta was wounded, and his guards carried him behind the walls. Keep him behind your spearmen when the riders come. |
+| Truth | “Another stone says that even his enemies admitted it.” | Another stone says that even foreign enemies admitted his victory. They were probably the Hunas. |
+| Truth | “Where it was, and in which year, we do not know.” | Good, keep |
+| Story | “the Hunas would simply ride away” in JSON, “they would” in the code | Make both the same before recording |
+| Message | “They are riding away. No, they want us to follow. Stay!” | Good, keep |
+
+---
+
+## Could not be checked
+
+- **The Chandupatla stone:** we have one map mark for the stone itself, one visitor's page and the height, and all three agree. We did not find an official survey position.
+- **Books:** we did not read Nilakanta Sastri, Majumdar or P. V. P. Sastry themselves, only what the pages say of them.
+- **Fords, roads, camps and old river beds** of all seven battles.
+- **The name Gangi** at Bhitari and **the name Burhganga** at Kampil.
+- **The palace of Palembang:** its exact spot, and whether it stood at Karanganyar at all.
+- **The games themselves:** the texts and code were read, but no battle was played and no sentence was heard.
