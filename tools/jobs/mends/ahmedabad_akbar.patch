@@ -1,0 +1,22 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index ecf47cc..19c07de 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -645,7 +645,7 @@ export const panipat_vanguard = {
+ const { marks: SM } = sabar;
+ export const BANK = spot(...SM.Arrival), WADE = spot(...SM.Ford), NORTHCAMP = spot(...SM.CampNorth), MIRZA = spot(...SM.Mirza), IKH = spot(...SM.Ikhtiyar), EASTCAMP = spot(...SM.CampEast), GATE = spot(54, 79); // where he arrives; the ford; the camp before the city; the prince; the men on the far side of the city; the Afghans of the house of Fuladi; before the Delhi Gate
+ const WAKE = 92, UNREADY = 36, LASTS = 330, ARRIVE = [[13, 11], [27, 10], [44, 10], [66, 9]]; // when their scouts have seen everything; how long men without order need; how long the city holds; when the next riders come, and how many
+-const CITY = [[14, 92], [14, 85], [22, 85], [22, 79], [28, 79], [28, 75], [34, 75], [34, 71], [43, 71], [43, 73], [49, 73], [49, 75], [52, 75], [52, 85], [54, 85], [54, 91], [57, 91], [57, 101], [55, 101], [55, 107], [50, 107], [50, 113]];
++const CITY = [[17, 94], [17, 85], [22, 85], [22, 79], [28, 79], [28, 75], [34, 75], [34, 71], [43, 71], [43, 73], [49, 73], [49, 75], [52, 75], [52, 85], [54, 85], [54, 91], [57, 91], [57, 101], [55, 101], [55, 107], [50, 107], [50, 113], /* on the wide lands the wall goes all round; before, it ended where the field ended */ [50, 115], [42, 115], [42, 112], [34, 112], [34, 108], [28, 108], [28, 102], [25, 102], [25, 97], [20, 97], [20, 94], [17, 94]];
+ 
+ export const ahmedabad_akbar = {
+   names: ['Padshah Akbar', 'The besiegers'], flags: ['mughal', 'gujarat'], weather: 'monsoon', nobuild: true, notrain: true,
+@@ -657,7 +657,7 @@ export const ahmedabad_akbar = {
+     begin(g, { said: 0, s: 'ride', got: 0 }); know(g, sabar.open);
+     clear(g, (e) => [NORTHCAMP, MIRZA, IKH, EASTCAMP, GATE, WADE, BANK].some((p) => far(e, p) < 7));
+     calm(g.addBuilding('gate_y', 0, O + 52, O + 78, true));
+-    CITY.forEach(([x, y], i) => { const b = CITY[i + 1]; if (!b) return; for (let n = Math.max(Math.abs(b[0] - x), Math.abs(b[1] - y)), k = 0; k < n; k++) { const X = O + x + Math.sign(b[0] - x) * k, Y = O + y + Math.sign(b[1] - y) * k; if (g.map.inside?.(X, Y) !== false && g.canPlace(0, 'wall', X, Y, true)) calm(g.addBuilding('wall', 0, X, Y, true)); } });
++    CITY.forEach(([x, y], i) => { const b = CITY[i + 1]; if (!b) return; const [x0, x1] = [Math.min(x, b[0]), Math.max(x, b[0])], [y0, y1] = [Math.min(y, b[1]), Math.max(y, b[1])]; clear(g, (e) => e.kind === 'node' && e.x - O > x0 - 0.6 && e.x - O < x1 + 1.6 && e.y - O > y0 - 0.6 && e.y - O < y1 + 1.6); for (let n = Math.max(Math.abs(b[0] - x), Math.abs(b[1] - y)), k = 0; k < n; k++) { const X = O + x + Math.sign(b[0] - x) * k, Y = O + y + Math.sign(b[1] - y) * k; if (g.map.inside?.(X, Y) !== false && g.canPlace(0, 'wall', X, Y, true)) calm(g.addBuilding('wall', 0, X, Y, true)); } });
+     for (const [k, x, y] of [['market', 43, 89], ['house', 37, 80], ['house', 42, 77], ['house', 46, 87], ['house', 37, 86], ['house', 31, 84], ['house', 30, 91], ['house', 48, 95], ['house', 42, 96], ['house', 36, 98], ['storehouse', 47, 78], ['house', 25, 89], ['house', 50, 101], ['house', 43, 103]]) calm(raise(g, k, 0, O + x, O + y));
+     for (const [at, list] of [[NORTHCAMP, [[4, 3], [-2, 5]]], [MIRZA, [[5, 0], [4, 5], [-1, 6], [6, -5]]], [IKH, [[4, 0], [-4, 3], [1, -5]]], [EASTCAMP, [[5, 1], [-1, 6], [5, -4]]]]) for (const [x, y] of list) calm(raise(g, 'camp', 1, Math.floor(at.x) + x, Math.floor(at.y) + y)); mapped(g);
+     const A = put(g, 'akbar', 0, BANK.x, BANK.y)[0]; A.umbrella = true; tough(A, 1.35); this.riders(g, 15, 0);

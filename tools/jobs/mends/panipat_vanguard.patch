@@ -1,7 +1,16 @@
 diff --git a/js/missions/akbar.js b/js/missions/akbar.js
-index ecf47cc..8f826fa 100644
+index ecf47cc..a24c393 100644
 --- a/js/missions/akbar.js
 +++ b/js/missions/akbar.js
+@@ -542,7 +542,7 @@ export const panipat_vanguard = {
+     for (const [x, y] of [[-6, 2], [-3, 6], [3, 7], [7, 3]]) calm(raise(g, 'camp', 1, Math.floor(KING.x) + x, Math.floor(KING.y) + y)); mapped(g);
+     const A = put(g, 'aliquli', 0, O + 52, O + 29)[0];
+     ranks(g, 'mughalhorse', 0, O + 57, O + 30, 15, 5); ranks(g, 'mughalhorse', 0, O + 43, O + 32, 15, 5); ranks(g, 'mughalbow', 0, O + 50, O + 35, 28, 7);
+-    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, { easy: 1.4, standard: 1.85, hard: 2.1 }[g.difficulty]);
++    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, { easy: 1.4, standard: 2.25, hard: 2.1 }[g.difficulty]); // on Standard a slow hand has too few riders left for the last ride with less
+     [[-3, -3], [2.5, -2.5], [-2.5, 2.5], [3, 3]].forEach(([x, y]) => { const c = put(g, 'cannon', 1, PARK.x + x, PARK.y + y)[0]; c.park = 1; c.fled = true; }); for (const u of station(ranks(g, 'lodihorse', 1, PARK.x, PARK.y, many(g, 10), 4))) u.parkguard = 1;
+     const H = put(g, 'samrathemu', 1, KING.x, KING.y)[0]; H.umbrella = true; H.core = 1; station([H]);
+     for (const [t, x, y, n, w] of [['elephant', 0, -5, many(g, 6), 6], ['lodihorse', -5, 0, many(g, 13), 4], ['lodihorse', 6, 0, many(g, 13), 4], ['archer', 0, 4, many(g, 12), 6]]) for (const u of station(ranks(g, t, 1, KING.x + x, KING.y + y, n, w))) { u.core = 1; tough(u, u.type === 'elephant' ? 1.7 : 1.4); }
 @@ -576,7 +576,7 @@ export const panipat_vanguard = {
      T.wings.forEach((w, k) => {
        const W = WINGS[k], due = T.t1 ? T.t1 + (k ? 112 : 46) : 1e9; if (!w.up && g.time > due - 18) { w.up = 1; wingOf(g, k); return; }

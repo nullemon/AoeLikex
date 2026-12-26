@@ -1,5 +1,5 @@
 diff --git a/js/missions/akbar.js b/js/missions/akbar.js
-index ecf47cc..48666f8 100644
+index ecf47cc..0b3d06c 100644
 --- a/js/missions/akbar.js
 +++ b/js/missions/akbar.js
 @@ -128,7 +128,7 @@ export const haldighati_amber = {
@@ -7,7 +7,7 @@ index ecf47cc..48666f8 100644
      if (T.won) return;
      if (!M) return done('hero', 'defeat');
 -    if (T.go && own.length < 9) return done('broken', 'defeat');
-+    if (T.go && own.length < 9 && !(T.ripe && g.time < T.ripe + 20)) return done('broken', 'defeat'); // when the drums can call the wounded back, there is time to beat them
++    if (T.go && own.length < 9) { T.thin ??= g.time; if (g.time > T.thin + 25) return done('broken', 'defeat'); } else T.thin = undefined; // the drums can still call the wounded back: there is time to beat them
    },
  
    acts: (g) => { const T = g.task; return T.s === 'charge' && !T.beat && g.time > T.go + 12 && !T.won ? [{ key: 'drums', label: 'Beat the drums' }] : []; },

@@ -3,6 +3,7 @@ import * as akbar from '../../js/missions/akbar.js';
 import * as lords from '../../js/missions/krishnadevaraya.js';
 import * as siege from '../../js/missions/krishnadevaraya_sieges.js';
 import { PLAY as K4 } from './krishnadevaraya_play.mjs';
+import { PLAY as S5 } from './sanga_play.mjs';
 import * as hammir from '../../js/missions/hammir.js';
 import { PLAY as H4 } from './hammir_play.mjs';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), foesOf = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 1), mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
@@ -33,10 +34,17 @@ export const PLAY = {
   udayagiri(g, mode, me) {
     if (mode === 'idle' || g.time < 20) return; const T = g.task, F = siege.FACES[T.face], b = g.mission.acts(g).map((a) => a.key), K = me.find((u) => u.type === 'krishnadevaraya'), army = me.filter((u) => u !== K && u.type !== 'stonecutter');
     if (!F) { for (const u of army) if (far(u, siege.GATE) > 5) g.cmdMove([u], siege.GATE.x, siege.GATE.y, true); return; }
+    if (K && F && far(K, siege.CAMP) > 7) { g.cmdMove([K], siege.CAMP.x, siege.CAMP.y, false); return; } // an emperor is not needed where stones fall
     if (b.includes('cover')) { g.mission.act(g, 'cover'); return; }
     if (b.includes('on')) { g.mission.act(g, 'on'); return; }
     const free = army.filter((u) => u.def.cls !== 'inf').sort((p, q) => p.id - q.id);
     free.forEach((u, n) => { const W = siege.PATHS[n % 2].watch; if (far(u, W) > 5 && !(u.order && Math.hypot(u.order.x - W.x, u.order.y - W.y) < 5)) g.cmdMove([u], W.x, W.y, true); });
   },
+  // gagron: as "yield", but the whole army goes off to one place with one order, and then the Maharana rides up alone
+  gagron(g, mode, me) {
+    if (mode === 'idle') return; const T = g.task, M = foesOf(g).find((u) => u.lord), K = me.find((u) => u.type === 'sanga'), army = me.filter((u) => u !== K); if (T.s !== 'alone' || !M || !K) { S5.gagron(g, 'yield', me); return; }
+    T.off ||= { x: M.x - 14, y: M.y - 12 }; const near = army.filter((u) => far(u, M) < 11 && !(u.order && Math.hypot(u.order.x - T.off.x, u.order.y - T.off.y) < 4)); if (near.length) { for (const u of near.length > 6 ? army : near) g.cmdMove([u], T.off.x, T.off.y, false); return; }
+    if (far(K, M) > 3 && !(K.order && Math.hypot(K.order.x - M.x, K.order.y - M.y) < 3)) g.cmdMove([K], M.x - 1.5, M.y - 1, false);
+  },
 };
-export const GOOD = { panipat_vanguard: ['back'], stone: ['tree'], diwani: ['guard'], udayagiri: ['buttons'] };
+export const GOOD = { panipat_vanguard: ['back'], gagron: ['off'], stone: ['tree'], diwani: ['guard'], udayagiri: ['buttons'] };
