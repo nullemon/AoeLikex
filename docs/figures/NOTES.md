@@ -151,6 +151,7 @@ Remaking `achyutavariyar`: in `kerala.py` and `footheroes.py` he is still called
 - **Known** (from memory of common accounts, no picture was consulted): about sixty in 1780; tall and heavy, dark, clean-shaven, plainly dressed in white with a red or scarlet turban; he and his son rode elephants at Pollilur.
 - **Guessed, ours:** his face, the grey moustache, the shape of the turban, the cut of the coat, the wooden seat, the white and red sunshade, the red cloth with a gold edge, the driver and the man with the sunshade.
 - No writing, no crescent, no sign of any faith; the seat has closed boards between four posts, no crossed rails.
+- **What I do not like:** sitting, the long coat reads as a white shirt over white trousers. From behind the man with the sunshade hides half of him. The elephant keeps the gilt tusk sockets, bells and anklets of the war elephant, richer than "plain". The sunshade's red panels do not change with the owner, only its hanging edge does.
 
 ## The Cart from Jinji (`jinjicart`, `tools/blender/carts2.py`), for the siege of Vellore, 1677 to 1678
 

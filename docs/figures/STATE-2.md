@@ -20,7 +20,7 @@ All sheets are packed and pushed. See the tables in `NOTES.md`.
 | `rocketstore`, `redoubt`, `battery`, `battery_y`, `rainhut` | with damage and fall; `rainhut` also with its building stages | `mysore2.py` |
 | `powdercart` | stands unyoked, has a fall and no damage pictures, on purpose | `mysore2.py` |
 | `wall_a11`, `wall_a12` (with `wall_end_`, hurt and fall) | the bound hedge and the field hedge, wall styles 11 and 12; no `_b`/`_c` variants, no gate; shadow values for `js/wallshade.js` are in `NOTES.md` | `works2.py` |
-<!--MORE-->
+| `haidarali` | Haidar Ali, about 60, seated on an elephant under a sunshade, unarmed; he points while the elephant thrusts; never falls | `heroes.py`, dress in `mysore.py` |
 
 ### Open, modelled: only the full render is missing
 Each of these builds, takes every pose and was looked at in one or two directions only.
