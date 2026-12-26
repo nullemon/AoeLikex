@@ -10,3 +10,10 @@ Work from the top. An entry is done when its report is on `claude/laptop-reports
    - `7_rain_a` again: riders and war elephants cross the wet field from left to right in heavy rain, near view, no loose animals, 6 seconds.
    - If there is time: `5_elephants_b` and `4_battle_a` without the deer, buck and birds at the edge of the field.
    Smaller copies (20 Mbit) to `teaser/` on `claude/laptop-reports`, the originals stay in `film/shots`.
+5. `wide-final` (**most important now: do it before 3 and 4**; a run of entry 3 already going may end): commit 954b7c0 or later plus the seven patches in `03_wide_final.tar.gz`, put on in the order of their numbers with `git apply` (clone with `core.autocrlf=false`; the archive is binary, so its line ends are safe). The lands in their final sizes: small 25,864, medium 35,216, large 47,808 tiles; open match 161 / 188 / 219.
+   - a) `levels`, `quiet`, `campaign`, `played`, `regions`, `land` (all lands).
+   - b) Every battle with a practice player, Standard, seeds 1 to 4: each good plan and no orders. Compare with your own report `online` and with WIDE-laptop.md. `hydaspes.mjs` and `kalinga.mjs` have fixed places: check whether they were mended, else say so.
+   - c) Men who leave the old field during a battle (the worst were tarain2, pratapgad, bazbahadur, jaitpur, mahoba's villagers, sonpet).
+   - d) Frame times on the graphics card as in SMOOTH-laptop.md: Panipat (large), Haldighati (medium), open match 188 and 219: old with smooth_a only, against all seven.
+   - e) One picture of the whole land and one of the start view for every battle, in contact sheets of about 12 (small JPEG), so that a straight edge, a sharp hook of a river or an empty corner can be found.
+   Report in pieces as they are done: `station/wide-final.md`.
