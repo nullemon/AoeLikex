@@ -180,6 +180,6 @@ export const umrani = {
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['Bahlol Khan turns back', 'The army stood, and Bahlol Khan turned back. Seven saddles were empty that night.'];
-    return { prataprao: ['Prataprao is struck down', 'Nobody holds the line at the water any more, and Bahlol Khan’s horses drink.'], water: ['They have reached the water', 'Bahlol Khan’s horses have drunk. Now the sun fights for nobody, and his army is the stronger one.'], few: ['Too few', 'There are too few riders left to stand between an army and its water.'] }[T.end] || ['The army breaks up', 'Without its general the army had broken up. The road to Panhala lay open to Bahlol Khan.'];
+    return { prataprao: ['Prataprao is wounded and carried away', 'Nobody holds the line at the water any more, and Bahlol Khan’s horses drink.'], water: ['They have reached the water', 'Bahlol Khan’s horses have drunk. Now the sun fights for nobody, and his army is the stronger one.'], few: ['Too few', 'There are too few riders left to stand between an army and its water.'] }[T.end] || ['The army breaks up', 'Without its general the army had broken up. The road to Panhala lay open to Bahlol Khan.'];
   },
 };

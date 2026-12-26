@@ -108,13 +108,14 @@ export class UI {
 
   toast(text, kind = '', stay = 3200, at = null) {
     const box = this.el.toasts;
-    if (box.lastChild && box.lastChild.textContent === text) { if (!at) return; box.lastChild.remove(); } // the same words about another place
+    const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
     const d = document.createElement('div');
     d.className = 'toast ' + kind;
     d.textContent = text;
-    if (at) { d.classList.add('go'); d.addEventListener('click', () => { this.app.renderer.centerOn(...at); d.remove(); }); } // a click goes to the place it speaks of
+    if (at) { d.at = at; d.classList.add('go'); d.addEventListener('click', () => { this.app.renderer.centerOn(...d.at); d.remove(); }); } // a click goes to the place it speaks of
     box.appendChild(d);
-    while (box.children.length > (innerHeight < 520 ? 1 : 2)) box.firstChild.remove();
+    d.keep = stay >= 9000; const most = innerHeight < 520 ? 1 : innerHeight < 900 ? 2 : 3;
+    while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
     setTimeout(() => d.remove(), stay);
   }
 
@@ -163,6 +164,7 @@ export class UI {
     else if (act === 'deselect') inp.setSelection([]);
     else if (act === 'home') app.goHome();
     else if (act === 'folk') { this.called = performance.now(); inp.setSelection(g.ents.filter((e) => this.folk(e) === arg)); }
+    else if (act === 'one') { const e = g.byId.get(+arg); if (e && !e.dead) inp.setSelection(inp.shift || inp.ctrl ? [...sel.filter((q) => q !== e), ...(sel.includes(e) ? [] : [e])] : [e]); } // one man who has a picture of his own; with Shift or Ctrl: this one too, or not this one
     else if (act === 'only') inp.setSelection(sel.filter((e) => (e.type === arg) !== !!(inp.shift || inp.ctrl))); // with Shift or Ctrl: all but these
     this.dirty = true;
   }
@@ -195,7 +197,7 @@ export class UI {
     $('hud').classList.toggle('march', !!(g.mission && g.mission.nobuild && g.mission.notrain) || !g.ents.some((e) => e.owner === 0 && !e.dead && (e.kind === 'building' || e.type === 'villager'))); // an army without a town
     $('hud').classList.toggle('bare', !!(g.mission && g.mission.nobuild) && RES.every((r) => !p.res[r])); // masons, but nothing to pay with
     const v = app.view, over = v.hover, own = app.input.ownUnits();
-    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1) || v.amove) ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
+    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1 && !over.fled) || v.amove) ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
     if (app.renderer.canvas.dataset.cur !== cur) app.renderer.canvas.dataset.cur = cur;
     this.el.pop.textContent = p.pop + '/' + p.popCap;
     this.el.pop.parentElement.classList.toggle('warn', p.pop >= p.popCap);
@@ -206,7 +208,7 @@ export class UI {
     let idle = 0, army = 0;
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
-      if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled)) army++;
+      if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps) army++;
     }
     $('idle-count').textContent = idle;
     $('btn-idle').classList.toggle('alert', idle > 0);
@@ -385,10 +387,12 @@ export class UI {
         `<div class="meta"><h3>${esc((g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[0])}</h3><div class="stat">${a.name}</div>${work ? '<div class="stat" data-v="work"></div>' : ''}<div class="stat" data-v="men"></div></div></div>`;
     } else if (!first) {
       html = '';
-    } else if (sel.length > 1) {
-      const by = {};
-      for (const e of sel) by[e.type] = (by[e.type] || 0) + 1;
-      html = `<div class="group">` + Object.entries(by).map(([t, n]) =>
+    } else if (sel.length > 1 || (first.single && first.owner === 0 && first.kind === 'unit')) {
+      // men whom a battle wants sent one by one (e.single: the trumpeters of Sixty Men) have a picture each, numbered, also those who are not chosen now: so one goes from one to the next
+      const by = {}, lone = sel.some((e) => e.single && e.owner === 0) ? g.ents.filter((e) => e.kind === 'unit' && e.single && e.owner === 0 && !e.dead).sort((a, b) => a.id - b.id) : [];
+      for (const e of sel) if (!lone.includes(e)) by[e.type] = (by[e.type] || 0) + 1;
+      html = `<div class="group">` + lone.map((e, k) =>
+        `<button class="chip one${sel.includes(e) ? ' on' : ''}" type="button" data-act="one" data-arg="${e.id}" title="${esc(e.def.name)} ${k + 1}: choose only this one. With Shift: this one too">${pic('unit', faceOf(e))}<b>${k + 1}</b></button>`).join('') + Object.entries(by).map(([t, n]) =>
         `<button class="chip${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}. With Shift: leave them out">${pic(first.kind, t)}<b>${n}</b></button>`).join('') +
         `</div><p class="muted">${sel.length} selected</p>`;
     } else {

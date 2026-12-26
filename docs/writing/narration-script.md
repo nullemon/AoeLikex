@@ -1000,7 +1000,7 @@ Names: Shivaji = shi-VAA-jee; Maharaj = muh-haa-RAAJ; Surat = SOO-rut; Daud = da
 
 **dindori_truth.wav** · after the battle: what really happened · 104 words, about 45 seconds
 
-> What happened near Dindori: the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its twenty loads is our own picture.
+> What happened near Dindori: the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.
 
 Names: Dindori = din-DOH-ree; Marathas = muh-RAA-thaaz; Prataprao = pruh-taap-RAAW; Gujar = GOO-jur; Ikhlas = ikh-LAAS; Khan = KHAAN; Daud = daa-OOD; Bhimsen = BHEEM-sayn; Nasik = NAA-sik; Maratha = muh-RAA-thaa
 

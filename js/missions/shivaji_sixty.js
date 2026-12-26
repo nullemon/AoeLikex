@@ -15,6 +15,7 @@ const ROUNDS = [[[45, 51], [39, 62], [51, 63]], [[62, 62], [52, 70], [64, 66]], 
 const LAMPS = [[27, 74], [34, 74], [49, 60], [43, 53]];
 const short = {}, dim = (type) => (short[type] ||= { ...UNITS[type], los: Math.min(UNITS[type].los, 5) });
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
+const want = (list) => Math.max(2, Math.min(SIDES, list.length)); // so many must stand well for a call
 const horns = (g) => mine(g, 0).filter((u) => u.horn && u.up), fresh = (u) => !u.from || far(u, u.from) >= MOVE, good = (list) => list.filter((u) => fresh(u) && !list.some((v) => v !== u && far(u, v) < APART)); // trumpeters who stand by themselves, and not where they sounded last
 const lit = (g, u) => g.ents.some((e) => e.lit && !e.dead && far(u, e) < 3.4) || mine(g, 1).some((v) => v.lamp && far(u, v) < 2.6);
 
@@ -37,21 +38,21 @@ export const panhala1673 = {
     ROUNDS.forEach((r, k) => put(g, 'spearman', 1, O + r[0][0], O + r[0][1], 2, 2).forEach((u, n) => { u.round = k; u.leg = 1; u.is = 'watch'; u.lamp = n ? 0 : 1; }));
     for (const u of station(put(g, 'spearman', 1, INSIDE.x + 1, INSIDE.y + 1, many(g, 4), 4))) u.is = 'watch';
     for (const u of station([...put(g, 'killedar', 1, HALL.x + 2, HALL.y + 2), ...put(g, 'guardsman', 1, HALL.x + 2, HALL.y + 3, many(g, 6), 4)])) u.is = 'house';
-    put(g, 'kondaji', 0, FOOT.x, FOOT.y); for (const u of put(g, 'trumpeter', 0, FOOT.x, FOOT.y + 1, 4, 4)) u.horn = 1; put(g, 'mavala', 0, FOOT.x, FOOT.y + 2, 16, 5);
+    put(g, 'kondaji', 0, FOOT.x, FOOT.y); for (const u of put(g, 'trumpeter', 0, FOOT.x, FOOT.y + 1, 4, 4)) u.horn = u.single = 1; put(g, 'mavala', 0, FOOT.x, FOOT.y + 2, 16, 5);
     g.task.n = soldiers(g, 1).length; mapped(g); hillstone(g); homes(g, [['storehouse', 40, 49], ['cistern', 54, 67], ['house', 60, 47], ['house', 66, 55]], 1);
   },
   sounds: ['tutari'],
   night: (g) => (g.task.won ? 0.2 : 0.5),
   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],
 
-  acts: (g) => { const T = g.task; return !T.won && horns(g).length && !(g.time < T.blown + BREATH && T.blown) ? [{ key: 'trumpets', label: 'Sound the trumpets' }] : []; },
+  acts: (g) => { const T = g.task; return !T.won && horns(g).length && (horns(g).length >= SIDES || T.up >= 21 || T.alarm || T.calls) && !(g.time < T.blown + BREATH && T.blown) ? [{ key: 'trumpets', label: good(horns(g)).length >= want(horns(g)) ? 'Sound the trumpets' : `Trumpets: ${good(horns(g)).length} of ${want(horns(g))} stand well` }] : []; },
   act(g, key) {
-    const T = g.task; if (key !== 'trumpets' || T.won || (T.blown && g.time < T.blown + BREATH)) return; const all = horns(g), ok = good(all), apart = all.every((u) => !all.some((v) => v !== u && far(u, v) < APART)); if (!all.length) return; let out = NARROW[g.difficulty];
-    T.blown = g.time; T.n++; all.forEach((u, k) => { ping(g, u); u.from = { x: u.x, y: u.y }; g.events.push({ type: 'horn', x: u.x, y: u.y, call: k, wait: [0, 0.45, 1, 1.5][k % 4] }); });
-    const foes = mine(g, 1), enough = ok.length >= Math.max(2, Math.min(SIDES, all.length)); T.last = [];
-    if (!enough) { say(g, all.length > ok.length + 1 && apart ? 'They have heard these trumpets from there before. Change places before you sound them.' : 'Two trumpets in one place frighten nobody. Move apart.', true); for (const u of foes) if (u.is !== 'house' && u.is !== 'out' && all.some((h) => far(u, h) < SOUND)) { u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; } T.alarm ||= g.time; return; }
+    const T = g.task; if (key !== 'trumpets' || T.won || (T.blown && g.time < T.blown + BREATH)) return; const all = horns(g), ok = good(all), apart = all.filter((u) => !all.some((v) => v !== u && far(u, v) < APART)).length >= want(all); if (!all.length) return; let out = NARROW[g.difficulty];
+    if (ok.length < want(all)) { if (!(g.time < T.refused + 5)) { T.refused = g.time; say(g, apart ? 'They have heard these trumpets from there before. Walk each one out of his red ring before you sound them.' : 'Two trumpets in one place frighten nobody. Move them apart until their small rings do not touch.', true); for (const u of all) if (!ok.includes(u)) ping(g, u); } return; } // nobody blows a call that cannot work
+    T.blown = g.time; T.calls = (T.calls || 0) + 1; all.forEach((u, k) => { ping(g, u); u.from = { x: u.x, y: u.y }; g.events.push({ type: 'horn', x: u.x, y: u.y, call: k, wait: [0, 0.45, 1, 1.5][k % 4] }); });
+    const foes = mine(g, 1); T.last = [];
     let ran = 0; for (const u of foes) { if (u.is === 'house') continue; if (ok.some((h) => far(u, h) < SOUND)) { if (u.is === 'out') continue; if (u.is === 'gate') { if (out-- > 0) u.is = 'out'; else continue; } else u.is = 'runs'; u.fled = true; u.order = null; ran++; } else if (u.is === 'sleeps') { u.is = 'wakes'; u.wake = g.time + 12 + (u.id * 37) % 14; } }
-    T.alarm ||= g.time; if (!T.hall) T.hall = g.time + 14; if (ran) { ping(g, INSIDE); say(g, 'They are running to the gate. They think we are an army.'); if (T.n < 3) say(g, 'Now change places. From the same spot a trumpet frightens nobody twice.'); }
+    T.alarm ||= g.time; if (!T.hall) T.hall = g.time + 14; if (ran) { ping(g, INSIDE); say(g, 'They are running to the gate. They think we are an army.'); if (T.calls < 3) say(g, `Now change places. From the same spot a trumpet frightens nobody twice, and the men need ${BREATH} seconds for breath.`); }
   },
 
   judge(g) {
@@ -67,9 +68,9 @@ export const panhala1673 = {
     if (T.up >= 21) once('in', 'We are inside. Not a word. Spread out.');
 
     // ---- the trumpets: when a trumpeter falls, a man beside him takes the trumpet up
-    const lead = horns(g), own = lead.length + us.filter((u) => u.horn && !u.up).length; if (own < 4) { const at = T.fell?.[0], u = at && high.filter((v) => !v.horn && !v.def.hero && far(v, at) < 22).sort((a, b) => far(a, at) - far(b, at))[0]; if (u) { u.horn = 1; T.fell.shift(); once('horn', 'A man of ours has picked up the trumpet.'); } }
+    const lead = horns(g), own = lead.length + us.filter((u) => u.horn && !u.up).length; if (own < 4) { const at = T.fell?.[0], u = at && high.filter((v) => !v.horn && !v.def.hero && far(v, at) < 22).sort((a, b) => far(a, at) - far(b, at))[0]; if (u) { u.horn = u.single = 1; T.fell.shift(); once('horn', 'A man of ours has picked up the trumpet.'); } }
     (T.fell ??= []); for (const [id, p] of Object.entries(T.where || {})) if (!us.some((u) => u.id === +id)) T.fell.push(p); T.where = Object.fromEntries(us.filter((u) => u.horn).map((u) => [u.id, { x: u.x, y: u.y }]));
-    const ok = good(lead), heard = (p) => ok.some((h) => far(h, p) < SOUND - 1.5); T.hears = WARDS.filter((w) => heard(tiles(w))).length; if (!T.n && T.hears >= 4 && ok.length >= SIDES) once('now', 'Trumpets, now! All of you!');
+    const ok = good(lead), heard = (p) => ok.some((h) => far(h, p) < SOUND - 1.5); T.hears = WARDS.filter((w) => heard(tiles(w))).length; if (!T.calls && T.hears >= 4 && ok.length >= SIDES) once('now', T.hears < WARDS.length ? 'Enough houses hear the trumpets. Those outside the rings will wake up and fight: bring them inside too, or sound now.' : 'Trumpets, now! All of you!');
     for (const u of us) if (u.horn && u.order && u.order.auto) g.cmdStop([u]); for (const u of us) if (u.horn) u.scanT = 3; // they do not fight unless told to
 
     // ---- before the first sound: the watch
@@ -90,7 +91,7 @@ export const panhala1673 = {
       else if (u.is === 'runs') { u.scanT = 3; if (far(u, INSIDE) < 5) { u.is = 'gate'; u.order = null; } else go(g, [u], { x: INSIDE.x + (u.id % 7) - 3, y: INSIDE.y + (u.id % 3) }); }
       else if (u.is === 'gate') { still(u); if (quiet > COUNT[g.difficulty]) { u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; once('count', 'Somebody at the gate has counted us! They are coming back. Sound the trumpets again.', true); } }
       else if (u.is === 'out') { T.open ||= g.time; u.scanT = 3; if (far(u, OUT) < 3.5) leave(g, u); else go(g, [u], OUT); }
-      else if (u.is === 'house') { if (!T.hall || g.time < T.hall) still(u); else { once('house', 'The commander has come out with his sword drawn.', true); hunt(g, [u], A.up ? A : null, 40); } }
+      else if (u.is === 'house') { if (!T.hall || g.time < T.hall) still(u); else { if (K) once('house', 'The commander has come out with his sword drawn. Send Kondaji Farzand’s swordsmen against him and his guard: trumpeters cannot fight.', true); hunt(g, [u], A.up ? A : null, 40); } }
     }
     if (T.open) { once('open', 'They have opened the gate themselves and are running out!'); }
     // whoever has not been frightened first gathers at the hall, and then they come together
@@ -100,8 +101,8 @@ export const panhala1673 = {
 
     // ---- the end
     const inside = foes.filter((u) => u.is !== 'out').length; T.left = inside;
-    if (!K && !T.duel) { T.duel = g.time; T.wait = g.time; say(g, 'The commander has fallen. His men have nobody to lead them now.'); for (const u of foes) if (u.is === 'hunts' && u.id % 2) { u.is = 'runs'; u.fled = true; u.order = null; } }
-    if (T.duel && inside <= T.n * 0.16) {
+    if (!K && !T.duel) { T.duel = g.time; T.wait = g.time; say(g, 'The commander is beaten. His men have nobody to lead them now.'); for (const u of foes) if (u.is === 'hunts' && u.id % 2) { u.is = 'runs'; u.fled = true; u.order = null; } }
+    if (T.duel && inside <= Math.ceil(T.n * 0.16)) {
       if (!T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } for (const e of g.ents) if (!e.dead && (e.type === 'gate_x' || e.type === 'wall')) { g.stand(e, false); e.owner = 0; g.stand(e, true); } const b = raise(g, 'beacon', 0, Math.round(INSIDE.x) + 3, Math.round(INSIDE.y) - 3); if (b) { b.lit = true; calm(b); } say(g, 'Dawn. Light the signal for Annaji.'); const list = [...put(g, 'annajidatto', 0, OUT.x, OUT.y), ...put(g, 'mavala', 0, OUT.x, OUT.y + 1, 10, 3)]; for (const u of list) { u.up = 1; g.cmdMove([u], INSIDE.x, INSIDE.y - 2, false); } }
       else if (g.time > T.won + 11) { g.over = 'victory'; return; }
     } else if (us.length < 4) { T.end = 'counted'; g.over = 'defeat'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
@@ -111,19 +112,24 @@ export const panhala1673 = {
     const T = g.task, A = mine(g, 0, 'kondaji')[0], K = mine(g, 1, 'killedar')[0], out = [], list = horns(g), ok = good(list).length, n = (is) => mine(g, 1).filter((u) => u.is === is).length;
     if (T.won) return ['Annaji Datto is coming in'];
     if (T.up < 21) out.push({ text: `Up the rock: ${T.up} of 21 men`, bar: T.up / 21 });
-    if (T.up >= 4) { out.push(`Trumpeters well placed: ${ok} of ${list.length}`); if (!T.n) out.push(`Houses in earshot: ${T.hears || 0} of ${WARDS.length}`); }
-    if (T.blown && g.time < T.blown + BREATH) out.push({ text: `They draw breath: ${clock(T.blown + BREATH - g.time)}`, bar: (g.time - T.blown) / BREATH });
+    if (T.blown && g.time < T.blown + BREATH) out.push({ text: `The trumpeters draw breath: ${clock(T.blown + BREATH - g.time)}`, bar: (g.time - T.blown) / BREATH });
+    if (T.up >= 4) { // the rules in plain words, as long as they are needed
+      out.push({ text: `Trumpeters who stand well: ${ok} of ${list.length}, needs ${want(list)}`, bad: ok < want(list) && !!T.calls });
+      if (!T.calls) out.push((T.hears || 0) < WARDS.length ? { text: `Houses in a white ring: ${T.hears || 0} of ${WARDS.length}. The others will fight`, bad: (T.hears || 0) < 4 } : `Houses inside a white ring: ${WARDS.length} of ${WARDS.length}`, 'A trumpet is heard as far as its white ring', `Two within ${APART} steps sound like one: red`);
+      else if (list.some((u) => !fresh(u))) out.push(`Each walks ${MOVE} steps out of his red ring`); else if (ok < want(list)) out.push(`Two within ${APART} steps sound like one: red`);
+    }
     if (T.seen > 0.4 && !T.alarm) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true });
-    if (T.alarm) out.push(`Soldiers of the fort: ${T.left ?? T.n}`, `They give up at ${Math.floor(T.n * 0.16)}`);
-    const scared = n('gate') + n('runs'); if (scared) out.push({ text: `${scared} in fear. Sound again near them`, bar: Math.max(0, 1 - (g.time - T.blown) / COUNT[g.difficulty]) });
-    if (T.alarm) out.push(K ? { text: `Defeat the commander${health(K)}`, bar: K.hp / K.maxHp, bad: true } : 'The commander has fallen');
+    if (T.alarm) out.push(`Soldiers in the fort: ${T.left ?? T.n}, they give up at ${Math.ceil(T.n * 0.16)}`);
+    const scared = n('gate') + n('runs'); if (scared) out.push({ text: `${scared} in fear at the gate: sound there`, bar: Math.max(0, 1 - (g.time - T.blown) / COUNT[g.difficulty]) });
+    if (T.alarm) out.push(K ? { text: `Defeat the commander${health(K)}`, bar: K.hp / K.maxHp, bad: true } : 'The commander is beaten');
     out.push({ text: `Kondaji Farzand${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Kondaji Farzand', mine(g, 0, 'kondaji')[0]), until('Morning', DAWN - g.time, true)],
-  rings: (g) => { const T = g.task, list = horns(g), ok = good(list); return T.won || g.time < 60 && T.up < 8 ? [] : list.map((u) => ({ x: u.x, y: u.y, r: SOUND, bad: !ok.includes(u) })); },
+  // On the ground: round every trumpeter how far he is heard (red: he would frighten nobody now), close round him the room he needs to himself (two that touch are too near: red), and where he sounded last a red ring that he must leave.
+  rings: (g) => { const T = g.task, list = horns(g), ok = good(list); if (T.won || !list.length) return []; return [...list.map((u) => ({ x: u.x, y: u.y, r: SOUND, bad: !ok.includes(u) })), ...list.map((u) => ({ x: u.x, y: u.y, r: APART / 2, bad: list.some((v) => v !== u && far(u, v) < APART), small: 1 })), ...list.filter((u) => !fresh(u)).map((u) => ({ x: u.from.x, y: u.from.y, r: MOVE, bad: true, small: 1 }))]; },
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['Panhala is taken', 'When the sun came up, the soldiers of the fort saw how few men had come. By then the gates were taken.'];
-    return T.end === 'kondaji' ? ['Kondaji Farzand has fallen', 'Without him nobody knows the way back to the rock. Panhala closes its gates again.'] : T.end === 'dawn' ? ['It grows light', 'Somebody inside kept calm and counted the sixty. Panhala closed its gates again.'] : ['Too few', 'Somebody inside kept calm and counted the sixty. Panhala closed its gates again.'];
+    return T.end === 'kondaji' ? ['Kondaji Farzand is wounded and carried away', 'Without him nobody knew the way back to the rock, and Panhala closed its gates again. Keep him behind his men until the commander comes out.'] : T.end === 'dawn' ? ['It grows light', 'By daylight everybody could count the sixty, and Panhala closed its gates again. Sound the trumpets again as soon as the men have breath.'] : ['Too few', 'Somebody inside kept calm and counted the sixty. Panhala closed its gates again. Keep the trumpeters apart and away from the fighting, send the swordsmen against those who come out to fight, and sound the trumpets again before the frightened men can count.'];
   },
 };
