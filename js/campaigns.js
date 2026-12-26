@@ -46,6 +46,9 @@ export const CAMPAIGNS = [
   ] },
   { id: 'krishnadevaraya', legend: 'Emperor Krishnadevaraya', house: 'Vijayanagara', age: 4, flag: 'vijayanagara', face: 'unit:krishnadevaraya', chapters: [
     { id: 'diwani', title: 'The First Year', place: 'Telangana', year: '1509' },
+    { id: 'udayagiri', title: 'The Road Up the Rock', place: 'Andhra Pradesh', year: '1513 to 1514' },
+    { id: 'kondavidu', title: 'The Eastern Gate', place: 'Andhra Pradesh', year: '1515' },
+    { id: 'raichur', title: 'Raichur', place: 'Karnataka', year: 'May 1520' },
   ] },
   { id: 'sanga', legend: 'Maharana Sanga', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'khatoli', title: 'Khatoli', place: 'Rajasthan', year: '1517' },
