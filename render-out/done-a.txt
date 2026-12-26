@@ -534,3 +534,4 @@ mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/su
 TILE=3x2:3 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal2 page
 mkdir -p render-out/udaybhan && python3 tools/blender/footheroes.py render-out/udaybhan udaybhan:2
 mkdir -p render-out/kanhoji && python3 tools/blender/footheroes.py render-out/kanhoji kanhoji:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:6
