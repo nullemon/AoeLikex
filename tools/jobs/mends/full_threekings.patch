@@ -1,0 +1,77 @@
+diff --git a/js/missions/samudragupta.js b/js/missions/samudragupta.js
+index 012165fc..582077e1 100644
+--- a/js/missions/samudragupta.js
++++ b/js/missions/samudragupta.js
+@@ -18,9 +18,10 @@ export const KINGS = [
+   { type: 'nagasena', name: 'Nagasena', road: 'the road along the river', from: spot(63, 94), t: 110, gate: 1, men: { swordsman: 8, spearman: 7, archer: 9, horseman: 4 } },
+   { type: 'ganapati', name: 'Ganapati', road: 'the western road', from: spot(27, 89), t: 208, gate: 1, men: { swordsman: 9, spearman: 9, archer: 8, elephant: 2 } },
+ ];
+-const PACE = 1.15, SEIZED = 14, WAIT = 46, MEET = 8, NEWS = { easy: 8, standard: 5, hard: 4 }; // how fast an army marches (its king a little slower, so that he comes behind his men); how long the city can be in their hands; how long the last waits at the field; how wide the field is; how many new spearmen a victory brings, and half as many archers
++const PACE = 1.15, SEIZED = { easy: 14, standard: 14, hard: 24 }, WAIT = 46, MEET = 8, NEWS = { easy: 8, standard: 5, hard: 4 }; // how fast an army marches (its king a little slower, so that he comes behind his men); how long the city can be in their hands; how long the last waits at the field; how wide the field is; how many new spearmen a victory brings, and half as many archers
+ // men in rows with room between them, so that each can be seen
+ const ranks = (g, type, o, x, y, n, wide, gap = type === 'elephant' ? 2.6 : type === 'horseman' ? 1.9 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat();
++const BITE = { easy: 1.45, standard: 1, hard: 1 }, angry = {}, fierce = (g, type) => (BITE[g.difficulty] === 1 ? UNITS[type] : (angry[type] ||= { ...UNITS[type], atk: UNITS[type].atk * BITE.easy })); // on Easy the armies are small, and an army that only stood in its camp beat them: so they strike harder there
+ const slow = {}, marching = (type) => (slow[type] ||= { ...UNITS[type], speed: UNITS[type].hero ? PACE * 0.86 : PACE });
+ // The city: streets from the three gates to the open place with the pillar; the palace in the corner by the river, as it was dug up; where the houses stood is our guess
+ const HOUSES = [
+@@ -31,7 +32,7 @@ const HOUSES = [
+ 
+ export const threekings = {
+   names: ['Guptas', 'Three kings'], flags: ['gupta', 'naga'], weather: 'fair', nobuild: true, notrain: true,
+-  village: { guard: 0.6, most: 95, foe: 'The army of the three kings', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
++  village: { guard: 0.6, hard: { guard: 0.8 }, most: 95, foe: 'The army of the three kings', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
+   land: plain.with({ woods: 'plains', wells: 0, starts: [K.City, [30, 60]], soil: [1.02, 0.96, 0.88], paved: [[66.6, 39.6, 77.4, 50.4]], sights: [['pillar', 72.5, 41.5], ['well', 67.4, 40.7], ['cart', 67.6, 49.6], ['haystack', 66.4, 51.4], ['cart', 76.6, 40.6], ['banana', 78.4, 50.6], ['cart', 63.5, 72.5], ['cow2', 64.2, 73.8], ['haystack', 52.5, 50.5], ['haystack', 51.5, 37.5]] }),
+   story: '<b>Samrat Samudragupta</b> was the new ruler of the Guptas. His father had chosen him before all others, and not everyone was glad. Now his father was dead, and three kings of the plain thought that he was weak: Achyuta, Nagasena and Ganapati. Each had an army about half as large as his, or larger. Together they were too many. They came to Kaushambi by three roads, and not on the same day. Meet the first before the second is there.',
+   hint: 'Gather, build and train soldiers first. Beat each king on his road before they join. Leave some men in the city, for riders will attack the gates.',
+@@ -65,16 +66,17 @@ export const threekings = {
+     KINGS.forEach((q, k) => {
+       if (!T.king[k] && g.time > q.t) {
+         T.king[k] = 1; say(g, `${q.name} comes by ${q.road}.`, true); ping(g, q.from);
+-        const men = put(g, q.type, 1, q.from.x, q.from.y); for (const [type, n] of Object.entries(q.men)) men.push(...put(g, type, 1, q.from.x, q.from.y + 1.5, many(g, n), 6)); for (const u of men) u.king = k;
++        const men = put(g, q.type, 1, q.from.x, q.from.y); for (const [type, n] of Object.entries(q.men)) men.push(...put(g, type, 1, q.from.x, q.from.y + 1.5, many(g, n), 6)); for (const u of men) u.king = k; (T.many ||= {})[k] = men.length - 1;
+         T.ride[k] = g.time + 9;
+       }
+-      const lord = mine(g, 1, q.type).find((u) => !u.fled);
++      let lord = mine(g, 1, q.type)[0]; const kept = T.king[k] < 3 && lord && foes.filter((u) => u.king === k && u !== lord).length > T.many[k] * (g.difficulty === 'hard' ? 0.8 : 0.5); if (lord && lord.fled && !kept) lord = undefined;
++      if (kept && (lord.fled || lord.hp < lord.maxHp * 0.55)) { lord.fled = false; lord.hp = lord.maxHp * 0.55; if (!(T.shield ||= {})[k]) { T.shield[k] = 1; say(g, `His guard closes round ${q.name}. Thin out his army first.`); } } // no king is beaten before his army has fought
+       if (T.king[k] && T.king[k] < 3 && !lord) { T.king[k] = 3; const last = T.king.every((s) => s === 3); say(g, `${q.name} is beaten, and his army goes home.${last ? '' : ' The news brings new men to our gate.'}`); if (!last) { put(g, 'spearman', 0, GATES[1].x, GATES[1].y + 5, NEWS[g.difficulty], 6); put(g, 'archer', 0, GATES[1].x, GATES[1].y + 7, NEWS[g.difficulty] >> 1, 4); } for (const u of mine(g, 1)) if (u.king === k) { u.fled = true; u.def = UNITS[u.type]; u.order = null; g.cmdMove([u], q.from.x, q.from.y, false); } }
+       if (T.king[k] === 1 && far(lord, FIELD) < MEET) { T.king[k] = 2; const n = T.king.filter((s) => s === 2).length; say(g, n > 1 ? `${q.name} has reached the field. Now ${n === 2 ? 'two' : 'all three'} are together!` : `${q.name} waits on the field for the others.`, n > 1); ping(g, FIELD); }
+       if (T.ride[k] && g.time > T.ride[k]) { // a band of riders for the gate, while you are busy
+         T.ride[k] = 0; const at = GATES[q.gate], from = q.gate ? spot(52, 84) : spot(34, 32);
+         for (const u of put(g, 'horseman', 1, from.x, from.y, many(g, 6 + k), 4)) u.band = k;
+-        say(g, `Riders make for the ${q.gate ? 'western' : 'northern'} gate of the city!`, true); ping(g, at);
++        say(g, `Riders make for the ${q.gate ? 'western' : 'northern'} gate of the city! The watch cannot hold them long. Send some men back.`, true); ping(g, at);
+       }
+     });
+     for (const u of mine(g, 1)) if (u.fled && u.king !== undefined) { if (far(u, KINGS[u.king].from) < 7) leave(g, u); else if (!u.order) g.cmdMove([u], KINGS[u.king].from.x, KINGS[u.king].from.y, false); }
+@@ -85,7 +87,7 @@ export const threekings = {
+     let ways = 9; // so many look for their way in one second, or a hundred men at a gate make the game stutter
+     const gate = (at) => g.ents.find((b) => b.gate && !b.dead && far(b, at) < 4), into = (u, at) => { if (u.order && u.order.t === 'attack') return; if (!u.order && --ways < 0) return; const b = !inside(u) && gate(at); if (b) { if (!u.order || (u.order.t !== 'attack' && far(u, b) < 6)) { if (far(u, b) < 9) g.cmdAttack([u], b); else g.cmdMove([u], at.x + (b.type === 'gate_y' ? -3 : 0), at.y + (b.type === 'gate_x' ? 3 : 0), true); } } else if (!u.order) { if (far(u, CITY) > 4) g.cmdMove([u], CITY.x, CITY.y, true); else hunt(g, [u]); } };
+     for (const u of foes) {
+-      const close = own.some((o) => far(o, u) < (T.king[u.king] === 2 ? 13 : 10)), def = close || T.storm || u.band !== undefined ? UNITS[u.type] : marching(u.type); if (u.def !== def) u.def = def;
++      const close = own.some((o) => far(o, u) < (T.king[u.king] === 2 ? 13 : 10)), def = close || T.storm || u.band !== undefined ? fierce(g, u.type) : marching(u.type); if (u.def !== def) u.def = def;
+       if (u.band !== undefined) { if (own.some((o) => far(o, u) < 5)) hunt(g, [u]); else into(u, GATES[KINGS[u.band].gate]); continue; }
+       if (close) { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; }
+       if (T.storm) { into(u, GATES[1]); continue; }
+@@ -100,17 +102,18 @@ export const threekings = {
+ 
+     const done = (end, over) => { T.end = end; g.over = over; };
+     if (!P) return done('king', 'defeat');
+-    if (T.lost >= SEIZED) return done('city', 'defeat');
+-    if (T.king.every((s) => s === 3)) return done('won', 'victory');
++    if (T.lost >= SEIZED[g.difficulty]) return done('city', 'defeat');
++    if (T.king.every((s) => s === 3)) { if (!foes.some((u) => u.band !== undefined)) return done('won', 'victory'); if (!T.rest) { T.rest = 1; const u = foes.find((o) => o.band !== undefined); say(g, 'The three kings are beaten, but their riders are still at our gate. Drive them away!', true); ping(g, u); } }
+   },
+ 
+   rings: (g) => (g.task.storm ? [] : [{ x: FIELD.x, y: FIELD.y, r: MEET, bad: true }]),
+ 
+   tasks(g) {
+     const T = g.task, P = mine(g, 0, 'samudragupta')[0], out = [];
+-    if (T.lost > 0) out.push({ text: `They hold the city: ${clock(SEIZED - T.lost)}`, bad: true });
++    if (T.lost > 0) out.push({ text: `The city is lost in ${clock(SEIZED[g.difficulty] - T.lost)}. Drive them out!`, bad: true });
+     if (T.full && !T.storm) out.push({ text: `They march on the city in ${clock(Math.max(0, T.full + WAIT - g.time))}`, bad: true });
+     KINGS.map((q, k) => [q, k]).sort((a, b) => (T.king[a[1]] === 3) - (T.king[b[1]] === 3)).forEach(([q, k]) => { const s = T.king[k], u = s && s < 3 ? mine(g, 1, q.type)[0] : null; out.push(s === 3 ? `${q.name} is beaten` : s ? { text: `${q.name} ${T.storm ? 'storms the city' : s === 2 ? 'is on the field' : 'is on his way'}${health(u)}`, bad: s === 2 } : `${q.name} comes in ${clock(q.t - g.time)}`); });
++    if (T.rest) out.push({ text: 'Drive the last riders from the gate', bad: true });
+     out.push(`Keep Samrat Samudragupta safe${health(P)}`); return out;
+   },
+ 
