@@ -25,6 +25,7 @@ export const CAMPAIGNS = [
   ] },
   { id: 'yashodharman', legend: 'King Yashodharman', house: 'Aulikara', age: 2, flag: 'malava', face: 'unit:yashodharman', chapters: [
     { id: 'risthal', title: 'The Elephants of Toramana', place: 'Malwa', year: 'about 515' },
+    { id: 'sondani', title: 'Three Friends and One Enemy', place: 'Malwa', year: 'about 528' },
   ] },
   { id: 'pulakeshin', legend: 'Pulakeshin II', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
