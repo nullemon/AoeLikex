@@ -4376,5 +4376,55 @@
    "No Indian source mentions the war at all."
   ],
   "key": "6c0f994d5fd5"
+ },
+ "umrani_story": {
+  "s": 35.44,
+  "at": [
+   0.04,
+   5.26,
+   12.72,
+   17.11,
+   20.78,
+   23.66,
+   27.2,
+   30.12
+  ],
+  "say": [
+   "You are Prataprao Gujar, first general of Shivaji Maharaj.",
+   "For two nights you have ridden in secret, and now your horsemen stand all around Bahlol Khan at Umrani.",
+   "He is a hard fighter and his Afghans will not run.",
+   "But you hold the water, and it is April.",
+   "The sun will fight for you.",
+   "By evening he will send someone to talk.",
+   "Think well about your answer.",
+   "Your king writes sharp letters, and one day you may have to ride with what you decide."
+  ],
+  "key": "a7a17b0b2eb8"
+ },
+ "umrani_truth": {
+  "s": 59.78,
+  "at": [
+   0.04,
+   3.45,
+   10.67,
+   19.3,
+   29.54,
+   35.07,
+   39.53,
+   45.82,
+   53.98
+  ],
+  "say": [
+   "What happened at Umrani and Nesari.",
+   "after a long, thirsty day Prataprao let Bahlol Khan go, and Bahlol Khan came back.",
+   "Chhatrapati Shivaji Maharaj wrote to his general in anger: win, or never show me your face again.",
+   "In February sixteen seventy-four Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died.",
+   "A letter written at Shivaji Maharaj's court a few weeks later says so.",
+   "It names Anandrao as the man who rallied the army.",
+   "Hambirrao became commander only in April; our battle brings him in earlier.",
+   "Shivaji Maharaj mourned deeply, and Prataprao's daughter later married his son Rajaram Maharaj.",
+   "On the sixth of June sixteen seventy-four Shivaji Maharaj was crowned at Raigad."
+  ],
+  "key": "e77f81c3913a"
  }
 }

@@ -5,7 +5,7 @@ import { Game } from '../../js/game.js';
 import { freeze, thaw } from '../../js/save.js';
 import { put, O } from '../../js/missions/kit.js';
 const names = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(new URL('../../js/lands/', import.meta.url)).map((f) => f.replace('.js', '')).filter((f) => f !== 'regions');
-const APART = ['sinhagad', 'panhala1673']; // the foot of the ropes and the fort above are two places on purpose
+const APART = ['sinhagad', 'panhala1673', 'umrani']; // the foot of the ropes and the fort above are two places on purpose; umrani and the pass of Nesari above it are nearly 160 km apart
 let bad = 0; const check = (ok, text) => { if (!ok) bad++; console.log(ok ? '  ok  ' : '  BAD ', text); };
 for (const name of names) {
   const land = (await import(`../../js/lands/${name}.js`)).default; console.log(name);

@@ -150,6 +150,13 @@ class Land:
             i, j = int(math.floor(x + SHIFT)), int(math.floor(y + SHIFT)); inside = 0 <= i < self.N and 0 <= j < self.N and self.ins[j, i]
             print(f'  {k}: tile {x:.1f}, {y:.1f}' + ('' if inside else ' (outside the land)') + (' on steep ground' if inside and steep[j, i] else ' in the water' if inside and water[j, i] else ''))
 
+    def under(self, up, at, band): # two places far apart on one land: above the line `at` (steps down the screen, 0 is the middle) lies the other one, with a closed strip of `band` steps between them
+        self.own = (self.marks, self.roads, self.rivers); self.up_ = up; bend = at + 2.5 * np.sin(self.D / 11) + 1.5 * np.sin(self.D / 4.3 + 1); top = self.S < bend; strip = np.abs(self.S - bend) <= band; near = np.abs(self.S - at) < 3; lift = float(self.Z[near].mean() - up.Z[near].mean()); w = np.clip((at + band - self.S) / (2 * band), 0, 1); w = w * w * (3 - 2 * w)
+        self.Z = self.Z * (1 - w) + (up.Z + lift) * w; self.K = np.where(top, up.K, self.K); self.K[strip] = '#'; parts, _ = label((self.K != '#') & (self.K != '~') & self.ins); self.K[(parts > 0) & (np.bincount(parts.ravel())[parts] < 250)] = '#'; here = lambda p, t: (p[0] + p[1] - 2 * self.mid < at) == t
+        self.marks = {**{k: p for k, p in self.marks.items() if here(p, False)}, **{k: p for k, p in up.marks.items() if here(p, True)}}; self.plots = [p for p in self.plots if here((p[0], p[1]), False)] + [p for p in up.plots if here((p[0] + 5, p[1] + 4), True)]
+        cut = lambda rows, t: [{**r, 'line': q} for r in rows for q in [[p for p in r['line'] if (p[0] + p[1] - 2 * self.mid < at - band) == t and abs(p[0] + p[1] - 2 * self.mid - at) > band]] if len(q) > 1]
+        self.roads = cut(self.roads, False) + cut(up.roads, True); self.rivers = cut(self.rivers, False) + cut(up.rivers, True); self.upper = {'name': up.R['name'], 'at': at, 'centre': up.R['centre'], 'lift': round(lift, 1)}; print(f"  above step {at}: {up.R['name']}, its heights moved by {lift:.0f} m")
+
     def fort(self, plan): # the outline and the gates of a fort in whole tiles, for the mission that builds it
         t = lambda p: [int(math.floor(c)) for c in self.tile(p)]
         return {'wall': [t(p) for p in plan['wall']], 'gates': {k: {'at': t(g['at']), 'side': g['side']} for k, g in plan.get('gates', {}).items()}}
@@ -162,7 +169,7 @@ class Land:
         data = {'name': R['name'], 'title': R.get('title', R['name']), 'W': self.W, 'H': self.H, 'centre': R['centre'], 'north': R.get('north', 0), 'stretch': R.get('stretch', [1, 1]), 'metres': round(self.per, 1),
                 'across': {'km': [round(float(v), 3) for v in self.right.km], 'at': [round(float(v), 2) for v in self.right.at], 'metres': self.right.metres()}, 'down': {'km': [round(float(v), 3) for v in self.down.km], 'at': [round(float(v), 2) for v in self.down.at], 'metres': self.down.metres()},
                 'marks': {k: [round(float(c), 1) for c in v] for k, v in self.marks.items()}, 'roads': [{'name': r['name'], 'line': r1(r['line'])} for r in self.roads], 'rivers': [{**r, 'line': r1(r['line'])} for r in self.rivers],
-                'plots': self.plots, **{k: R[k] for k in ('woods', 'trees', 'soil', 'crag') if k in R}, **({'plan': self.fort(R['plan'])} if 'plan' in R else {}), 'low': round(lo, 1), 'step': round(steps, 5)}
+                'plots': self.plots, **{k: R[k] for k in ('woods', 'trees', 'soil', 'crag') if k in R}, **({'plan': self.fort(R['plan'])} if 'plan' in R else {}), 'low': round(lo, 1), 'step': round(steps, 5), **({'upper': self.upper} if hasattr(self, 'upper') else {})}
         stamp = 0
         for ch in json.dumps(data) + ''.join(rows): stamp = (stamp * 31 + ord(ch)) & 0xffffffff
         data['stamp'] = stamp
@@ -178,7 +185,7 @@ export default real({{
         with open(path + '.new', 'w') as f: f.write(text)
         os.replace(path + '.new', path); return path
 
-    def picture(self, out):
+    def picture(self, out, only=False):
         """Left: the measured ground with km. Right: the land of the game, both as they lie on the screen, with the numbers of the tiles."""
         A, T, fine, hu, hv = self.fine; w = 860; h = round(w * self.H / self.W); nu, nv = np.linspace(-self.hu, self.hu, w), np.linspace(-self.hv, self.hv, round(w * self.hv / self.hu))
         U, V = np.meshgrid(nu, nv); B = sample(self.plan, U, V, 2000 * self.hu / w); st = 2000 * self.hu / w; B = gaussian_filter(B, 1); left = relief_picture(B, st, streams_of(B, st, self.R.get('streams', 4 * self.hu * self.hv / 120))); d = ImageDraw.Draw(left, 'RGBA'); f = font(13); k = nice(self.hu / 4)
@@ -201,12 +208,16 @@ export default real({{
                     for p in (ins[4], ins[-4]) if len(ins) > 8 else ins[:1]: e.text((sx(*p), sy(*p)), t, fill='#000' if t[0] == 'x' else '#5a1010', font=c, anchor='mm', stroke_width=2, stroke_fill=(255, 250, 235, 200))
         for r in self.roads: e.line([(sx(*p), sy(*p)) for p in r['line']], fill=(120, 60, 20, 230), width=3)
         for side, X, Y in ((d, None, None), (e, sx, sy)):
-            for name, p in self.marks.items():
+            marks, roads, rivers = (self.marks, self.roads, self.rivers) if X else getattr(self, 'own', (self.marks, self.roads, self.rivers))
+            for name, p in marks.items():
                 if X: a, b = X(*p), Y(*p)
                 else: u, v = self.plan.uv(*self.to_ll(*p)); a, b = lx(u), ly(v)
                 side.ellipse([a - 5, b - 5, a + 5, b + 5], fill='#c01818', outline='#fff'); side.text((a + 9, b), name, fill='#200', font=font(16), anchor='lm', stroke_width=3, stroke_fill='#fff')
-            for r in self.roads + self.rivers:
+            for r in roads + rivers:
                 if not X: side.line([(lx(u), ly(v)) for u, v in (self.plan.uv(*self.to_ll(*p)) for p in r['line'])], fill=(120, 60, 20, 200) if 'width' not in r else (20, 60, 200, 200), width=3)
+        if only: return left
+        if hasattr(self, 'upper'): # above the line the ground of the other place
+            y = int((self.upper['at'] / self.H + 1) / 2 * left.height); left.paste(self.up_.picture(None, True).crop((0, 0, w, y)), (0, 0)); d.line([0, y, w, y], fill='#fff', width=6)
         north = self.R.get('north', 0); arrow(d, w - 44, 70, north); arrow(e, w - 44, 70, north)
         km = nice(self.hu / 3); d.rectangle([20, 20, 20 + km / (2 * self.hu) * w, 26], fill='#111', outline='#fff'); d.text((20, 32), f'{km:g} km', fill='#111', font=font(15), stroke_width=2, stroke_fill='#fff')
         e.rectangle([20, 20, 20 + 10 * math.sqrt(2) * w / (2 * self.W), 26], fill='#111', outline='#fff'); e.text((20, 32), f'10 tiles, about {self.per * 10:.0f} m', fill='#111', font=font(15), stroke_width=2, stroke_fill='#fff')
@@ -216,6 +227,10 @@ export default real({{
 if __name__ == '__main__':
     name = sys.argv[1]; path = f'{HERE}/places/{name}.json'
     with open(path) as f: R = json.load(f)
-    R['name'] = name; L = Land(R); print(R.get('title', name)); L.build(); js = L.write(); out = sys.argv[2] if len(sys.argv) > 2 else f'{CACHE}/land-{name}.png'; L.picture(out)
+    R['name'] = name; L = Land(R); print(R.get('title', name)); L.build(); up = R.get('upper')
+    if up:
+        with open(f"{HERE}/places/{up['of']}.json") as f: Q = json.load(f)
+        Q['name'] = up['of']; U = Land(Q); print(Q['title']); U.build(); L.under(U, up['at'], up['band'])
+    js = L.write(); out = sys.argv[2] if len(sys.argv) > 2 else f'{CACHE}/land-{name}.png'; L.picture(out)
     tiles = L.ins.sum(); print(f"  {L.per:.0f} m to a tile on average (across {L.right.metres()}, down {L.down.metres()}); steep {100 * (L.steep & L.ins).sum() / tiles:.0f} %, slope {100 * (L.K[L.ins] == '^').mean():.0f} %, water {100 * (L.K[L.ins] == '~').mean():.0f} %")
     print(f'  {js} ({os.path.getsize(js) / 1024:.0f} KB)\n  {out}')
