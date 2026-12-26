@@ -430,3 +430,4 @@ mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:2
+mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:4
