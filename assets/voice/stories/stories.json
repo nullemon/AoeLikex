@@ -130,17 +130,17 @@
   "key": "bc4d9a099b17"
  },
  "ahmednagar_truth": {
-  "s": 47.89,
+  "s": 47.65,
   "at": [
    0.04,
    3.07,
    10.24,
    13.76,
    19.04,
-   28.11,
-   35.78,
-   40.37,
-   44.18
+   27.87,
+   35.54,
+   40.14,
+   43.95
   ],
   "say": [
    "What happened at Ahmadnagar.",
@@ -153,7 +153,7 @@
    "Both sides were hungry, and help was near.",
    "In the peace she gave up Berar and kept Ahmadnagar."
   ],
-  "key": "314bf9facd43"
+  "key": "8e877f50d575"
  },
  "alaboi_story": {
   "s": 37.03,
@@ -1284,7 +1284,7 @@
   "key": "c7fe2286873c"
  },
  "haldighati_4": {
-  "s": 36.73,
+  "s": 36.71,
   "at": [
    0.04,
    4.29,
@@ -1303,7 +1303,7 @@
    "At Khamnor two stone pavilions still remember Ramshah Tomar's house.",
    "But Maharana Pratap lived, and Mewar had not bowed."
   ],
-  "key": "6e4c720eab4f"
+  "key": "7b24d6895a02"
  },
  "haldighati_amber_story": {
   "s": 40.81,
@@ -2226,7 +2226,7 @@
   "key": "2f8654e4404a"
  },
  "kumbhalgarh_truth": {
-  "s": 80.7,
+  "s": 80.6,
   "at": [
    0.04,
    2.87,
@@ -2238,8 +2238,8 @@
    48.76,
    56.99,
    61.42,
-   68.11,
-   74.82
+   68.0,
+   74.72
   ],
   "say": [
    "What happened at Kumbhalgarh.",
@@ -2255,7 +2255,7 @@
    "It is more certain that his minister Bhamashah, a Jain, gave him money at the worst time.",
    "Some years later, most say in fifteen eighty-three, Kumbhalgarh was the Maharana's again."
   ],
-  "key": "de4acbd99659"
+  "key": "a20afb74b613"
  },
  "lastgate_story": {
   "s": 42.1,
@@ -2336,7 +2336,7 @@
   "key": "d3c47756b250"
  },
  "lasthunt_truth": {
-  "s": 88.74,
+  "s": 88.68,
   "at": [
    0.04,
    4.55,
@@ -2344,12 +2344,12 @@
    18.29,
    28.75,
    33.91,
-   43.95,
-   53.52,
-   60.76,
-   65.3,
-   73.7,
-   84.11
+   43.89,
+   53.47,
+   60.71,
+   65.25,
+   73.64,
+   84.07
   ],
   "say": [
    "What happened from fifteen eighty-four to fifteen eighty-six.",
@@ -2365,7 +2365,7 @@
    "His son, Maharana Amar Singh, fought on until sixteen fifteen and then made peace, on terms that spared the Maharanas from standing at court.",
    "So in the end Mewar did yield, but not in the Maharana's time."
   ],
-  "key": "fa14f887b71b"
+  "key": "655698306d95"
  },
  "mahoba_1": {
   "s": 27.3,
@@ -2406,13 +2406,13 @@
   "key": "bdf0816b27af"
  },
  "mahoba_3": {
-  "s": 26.34,
+  "s": 26.29,
   "at": [
    0.04,
    4.29,
    9.57,
    14.42,
-   21.66
+   21.61
   ],
   "say": [
    "In Mahoba they do not sing of Prithviraj Chauhan.",
@@ -2421,7 +2421,7 @@
    "No writing of their own time names them, and perhaps they never lived as the song says.",
    "But in the rains, when the lakes are full, the singers still take up the drum."
   ],
-  "key": "f35adc64b251"
+  "key": "1a1f39f4199d"
  },
  "mahoba_4": {
   "s": 26.49,
@@ -3010,16 +3010,16 @@
   "key": "47810f3eff80"
  },
  "pune_story": {
-  "s": 46.61,
+  "s": 46.58,
   "at": [
    0.04,
    3.42,
-   14.28,
-   22.75,
-   26.41,
-   33.1,
-   37.38,
-   44.11
+   14.25,
+   22.73,
+   26.38,
+   33.08,
+   37.35,
+   44.08
   ],
   "say": [
    "You know every lane of this town.",
@@ -3031,24 +3031,24 @@
    "Two more bands have come in, some as labourers, some in the dress of the Khan's own soldiers.",
    "You want the Khan, not his household."
   ],
-  "key": "3e5d4242175e"
+  "key": "f27afaf7cbb8"
  },
  "pune_truth": {
-  "s": 86.67,
+  "s": 86.57,
   "at": [
    0.04,
    4.03,
-   12.97,
-   22.6,
-   29.1,
-   36.92,
-   40.39,
-   48.96,
-   57.0,
-   62.01,
-   66.62,
-   74.98,
-   79.74
+   12.86,
+   22.49,
+   28.99,
+   36.83,
+   40.29,
+   48.85,
+   56.89,
+   61.91,
+   66.51,
+   74.87,
+   79.63
   ],
   "say": [
    "What happened in Pune in sixteen sixty-three.",
@@ -3065,7 +3065,7 @@
    "The house is gone, and nobody knows exactly where it stood.",
    "That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours."
   ],
-  "key": "9424990fcf5a"
+  "key": "e9afa5bf52a6"
  },
  "purandar1665_story": {
   "s": 43.33,
@@ -3154,18 +3154,18 @@
   "key": "637f91246ef3"
  },
  "purandar_truth": {
-  "s": 67.89,
+  "s": 67.83,
   "at": [
    0.04,
    3.78,
    12.82,
    16.55,
    19.85,
-   33.41,
-   46.23,
-   52.12,
-   56.12,
-   61.6
+   33.36,
+   46.17,
+   52.07,
+   56.07,
+   61.54
   ],
   "say": [
    "What happened at Purandar in sixteen forty-eight.",
@@ -3179,7 +3179,7 @@
    "The chronicles of Bijapur say that he had disobeyed orders in the south.",
    "A Maratha book written more than a hundred and fifty years later says that it was because of his son."
   ],
-  "key": "5f37e64497f3"
+  "key": "1b4bd4d3f3f6"
  },
  "puri_story": {
   "s": 39.83,
@@ -3612,14 +3612,14 @@
   "key": "0246b0dc9013"
  },
  "tarain2_4": {
-  "s": 28.2,
+  "s": 28.15,
   "at": [
    0.04,
    3.23,
    8.34,
-   13.25,
-   19.01,
-   26.08
+   13.2,
+   18.96,
+   26.03
   ],
   "say": [
    "Songs could not bear that end.",
@@ -3629,7 +3629,7 @@
    "His general Aibak held Delhi, and out of that grew a new kingdom, the Delhi Sultanate.",
    "A different age had begun."
   ],
-  "key": "9597ddeaa360"
+  "key": "13e58debc774"
  },
  "tarain2_story": {
   "s": 42.56,
@@ -3662,7 +3662,7 @@
   "key": "2c84e58db521"
  },
  "tarain2_truth": {
-  "s": 72.05,
+  "s": 72.02,
   "at": [
    0.04,
    3.46,
@@ -3672,9 +3672,9 @@
    26.42,
    36.64,
    39.25,
-   50.38,
-   58.41,
-   66.41
+   50.36,
+   58.39,
+   66.38
   ],
   "say": [
    "What happened in eleven ninety-two.",
@@ -3689,7 +3689,7 @@
    "Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends.",
    "Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that."
   ],
-  "key": "ecbc781f8748"
+  "key": "b10b535e7b98"
  },
  "tarain_1": {
   "s": 24.08,
@@ -4040,7 +4040,7 @@
   "key": "a3af0ce0fe29"
  },
  "vatapi_truth": {
-  "s": 67.56,
+  "s": 67.49,
   "at": [
    0.04,
    3.66,
@@ -4048,11 +4048,11 @@
    14.84,
    18.95,
    25.98,
-   31.57,
-   35.45,
-   46.48,
-   59.62,
-   64.89
+   31.49,
+   35.37,
+   46.4,
+   59.54,
+   64.82
   ],
   "say": [
    "What happened in six hundred and forty-two.",
@@ -4067,7 +4067,7 @@
    "In his first war before Kanchi both sides claimed the victory.",
    "The night attack in this game is ours."
   ],
-  "key": "18982850ddf4"
+  "key": "677fdcd4d015"
  },
  "dindori_story": {
   "s": 34.55,
