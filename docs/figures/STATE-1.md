@@ -20,4 +20,4 @@ As of 26 December 2026. Details of each figure: `NOTES.md`.
 - jinjicart, wargate_rollers, jarcart, buildings and walls belong to claude/figures-2. The Elephant Guard is dropped.
 
 ## Other work on this branch
-- The 24 things for the campaign map: `OBJECTS.md`. The seals (`SEALS.md`) are stopped and kept for use elsewhere.
+- The 24 things for the campaign map are done: `OBJECTS.md`. The seals (`SEALS.md`) are stopped and kept for use elsewhere.

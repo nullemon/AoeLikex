@@ -1,6 +1,6 @@
 # The things on the campaign map
 
-One object for each legend, every kind of thing only once. Modelled with `tools/blender/objects.py` (the things themselves also in `things_a.py`, `things_b.py`, `things_c.py`); pictures `assets/ui/obj_<name>.png`, 768 x 768, clear around, no shadow. Draft sheet: `objects-draft.png`.
+One object for each legend, every kind of thing only once. Modelled with `tools/blender/objects.py` (the things themselves also in `things_a.py`, `things_b.py`, `things_c.py`); pictures `assets/ui/obj_<name>.png`, 768 x 768, clear around, no shadow. All 24 are final; sheet: `objects-draft.png`.
 Our own designs. No god, no sacred sign, no letters, nothing crossed; helmets and coats are empty. "Seen" means a museum record or article was read for it (the text, not the photographs); everything else is general knowledge.
 
 | name | legend | thing | what it rests on | guessed |
