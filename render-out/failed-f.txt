@@ -80,3 +80,5 @@ exit 2  mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SA
 sh: 1: cannot create render-out/chola_b/cholaship-0.log: Is a directory
 exit 2  mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:0 > render-out/chola_b/cholaship-0.log 2>&1
 sh: 1: cannot create render-out/chola_b/cholaship-0.log: Is a directory
+exit 2  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:1 > render-out/boats3/englishship-1.log 2>&1
+sh: 1: cannot create render-out/boats3/englishship-1.log: Is a directory
