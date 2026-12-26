@@ -2,6 +2,8 @@
 
 Weakest first. A second reader should start here and check the numbers against the pages named. "(m)" everywhere in these files means: from memory of a book that could not be opened today.
 
+**Answered on 26 December 2026:** the second reader opened the books and went through the list below line by line: `docs/writing/REVIEW-tipu.md`, part 2. Every "No" there is taken into the texts (`docs/writing/tipu.json`) and into the table at the top of `campaign.md`. What stays unproved after the review (its part 4): that Galaganatha is the ford; that Lally came from Savoy (no longer said); the drawbridge (cut); the hedge "of thorn and bamboo" (now "a thick hedge"); "336 killed" (cut); how far the harsh acts in Malabar went; what the Marathas did in 1799; the strengths at Arakere; no picture or old map was opened; no speaker was asked how the names are said.
+
 ## FOR THE SECOND READER: every fact that rests on memory, in one list
 
 Each line below is marked **(m)** in `campaign.md` or `figures.md`, or "from memory" in the `unsure` lists of `tipu.json` and `bednore.json`. None was checked against a book or a page in this work. Books meant: Wilks, *Historical Sketches of the South of India*; Dirom, *Narrative of the Campaign in India* (1793); Fortescue; Grant Duff; Mohibbul Hasan, *History of Tipu Sultan*. **Bold** = the text for the screen or the idea of a battle depends on it.
@@ -21,7 +23,7 @@ Each line below is marked **(m)** in `campaign.md` or `figures.md`, or "from mem
 10. In the wall painting at Daria Daulat Bagh the Nawab and his son ride elephants; the wall was repainted more than once.
 
 **2 Annagudi**
-11. **The dates 16 to 18 February and the twenty-six hours** (Wikipedia: 18 February only).
+11. **The dates 17 and 18 February and the twenty-six hours** (Wikipedia: 18 February only).
 12. Where it was: "near Kumbakonam, on the Kollidam" (Wikipedia: "near Tanjore"). The point 11.00 N 79.40 E is a guess.
 13. **The guides misled Colonel Braithwaite.**
 14. Tipu Sultan's force: 10,000 horse, 10,000 foot, 20 guns, 400 Europeans (the Company's count). (Colonel Braithwaite's numbers are from Wikipedia.)
@@ -118,7 +120,7 @@ Each line below is marked **(m)** in `campaign.md` or `figures.md`, or "from mem
 ## B. Things the truth texts say that are not on Wikipedia (all from memory)
 
 Battle 1: Nawab Haidar Ali slipped away from before Sir Hector Munro; guns hidden beside the road; two powder carts; prisoners in chains; French officers stopped the killing; "half a day's march".
-Battle 2: 16 to 18 February and twenty-six hours; the guides who misled Colonel Braithwaite; Lally from Savoy with about 400 Europeans; the wounded cared for; freed in 1784; the Nawab's death hidden by his ministers, near Chittoor.
+Battle 2: 17 and 18 February and twenty-six hours; the guides who misled Colonel Braithwaite; Lally from Savoy with about 400 Europeans; the wounded cared for; freed in 1784; the Nawab's death hidden by his ministers, near Chittoor.
 Battle 3: the hill outwork; failed assaults; July, 2 August; Colonel de Cossigny; the terms of the truce; "ships came and sailed away again"; Colonel Campbell's death "weeks later".
 Battle 4: almost everything (see A2); Kalopant "promised safety"; Nawab Abdul Hakim Khan's flight.
 Battle 5: the cavalry fight; the cannonade "from across the Bhavani all day"; the night march; guns left behind; Cheyur; "word came that General Medows was near"; "nearly lost in the ditch".

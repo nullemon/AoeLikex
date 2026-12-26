@@ -65,7 +65,7 @@ export class Story {
   key(e) {
     const t = this.telling, press = /^(Enter| )$/.test(e.key);
     if (!this.on) { // a sheet of the menu is read aloud
-      if (!t || !t.on || !t.read || !means(e) || field() || (press && onButton()) || /^(Arrow|Page|Home|End)/.test(e.key)) return;
+      if (!t || !t.on || !t.read || !means(e) || (e.key === 'Escape' && this.app.campmap?.on) || field() || (press && onButton()) || /^(Arrow|Page|Home|End)/.test(e.key)) return;
       e.preventDefault(); e.stopImmediatePropagation(); if (e.key === 'Escape') t.stop(); else t.jump(); return;
     }
     e.stopImmediatePropagation(); if (press && e.repeat) { e.preventDefault(); return; } if (!means(e) || (press && onButton())) return; e.preventDefault();

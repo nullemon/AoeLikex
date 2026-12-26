@@ -115,7 +115,7 @@ export const umberkhind = {
 
   ending(g) {
     const T = g.task, n = soldiers(g, 1).length;
-    if (g.over === 'victory') return ['Peace with the Royal Tigress', `They leave their carts and their money. ${n} of the emperor’s soldiers may drink, and then walk home alive.`];
-    return { through: ['On the road to the coast', 'The barrier is broken, and they reach the open land. There they are a great army again.'], spent: ['Too few drums', 'They have noticed how few men are up here.'], evening: ['Evening', 'In the dark they carry their wounded round the barrier, one after another. By morning they are out.'] }[T.end] || ['Shivaji Maharaj is wounded and carried away', 'His men carry him up into the forest. The drums fall silent, one after another.'];
+    if (g.over === 'victory') return ['Peace with the Royal Tigress', `They left their carts and their money. ${n} of the emperor’s soldiers were given water, and then walked home alive.`];
+    return { through: ['On the road to the coast', 'The barrier was broken, and they reached the open land. There they were a great army again.'], spent: ['Too few drums', 'They had noticed how few men were up there.'], evening: ['Evening', 'In the dark they carried their wounded round the barrier, one after another. By morning they were out.'] }[T.end] || ['Shivaji Maharaj is wounded and carried away', 'His men carried him up into the forest. The drums fell silent, one after another.'];
   },
 };

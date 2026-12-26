@@ -51,7 +51,7 @@ ok('farm', rate('farm by the hall', 180, (g, v) => { const s = g.map.starts[0]; 
   const old = thaw(JSON.stringify(o)); run(old.game, 30); ok('a save without herds still loads', beasts(old.game).length === 0 && old.game.time > 229);
 }
 // ---- no herds in the battles
-for (const m of ['hydaspes', 'kalinga', 'tarain']) { await summon(m); const g = new Game({ seed: 1, mission: m }); ok('no herds in ' + m, beasts(g).length === 0); }
+for (const m of ['hydaspes', 'kalinga', 'tarain']) { await summon(m); const g = new Game({ seed: 1, mission: m }); ok('no herds on the field of ' + m, beasts(g).filter((e) => !g.map.core || g.map.core[Math.floor(e.y) * g.map.size + Math.floor(e.x)]).length === 0); }
 
 // ---- the protected animals. No order can choose, reach or harm them.
 const HOLY = ['cow', 'cow_a', 'cow_b', 'cow_c', 'ox', 'bull', 'buffalo', 'peacock', 'peahen', 'peafowl', 'langur', 'buck', 'doe', 'blackbuck', 'dog', 'egret', 'crow', 'parakeet', 'kite', 'koel', 'dove', 'bulbul', 'goat_a', 'goat_b', 'goat_c', 'hen', 'cock'];

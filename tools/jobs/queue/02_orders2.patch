@@ -1,0 +1,1687 @@
+diff --git a/docs/how-to-play.md b/docs/how-to-play.md
+new file mode 100644
+index 0000000..3dec25d
+--- /dev/null
++++ b/docs/how-to-play.md
+@@ -0,0 +1,65 @@
++# How to play: mouse and keys
++
++The same list, shorter, is in the game under Controls. This page also explains the orders of an army.
++
++## Choosing and sending
++| Do this | and this happens |
++|---|---|
++| Left click | choose one of your people, or a building |
++| Right button held, drag | draw a box: choose everyone in it (with Shift: add them). An empty box leaves the chosen as they are |
++| Left button held, drag | move over the land |
++| Click twice, or Ctrl+click | choose all of that kind on the screen |
++| Shift+click | add one to the chosen, or take one out |
++| Right click on the land | go there (press and let go without drawing) |
++| Right click on an enemy | attack |
++| Right click on a tree, grove, mine, field (villagers) | work there |
++| Right click on your hall or an archer tower | go inside (open matches) |
++| Right click on one of your own people (soldiers chosen) | follow and guard them |
++| Shift+right click | one more stop on the way |
++| Right click on the small map | send the chosen there |
++| Ctrl+1 to 9, then 1 to 9 | save and recall a group; twice: go to it; with Shift: add to it |
++| comma, full stop, H, Tab | the soldiers (60 at a time: press again for the next), next idle villager, Royal Hall, next building that trains |
++| Space | go to the chosen, or to the last alarm |
++| Wheel; W A S D, arrow keys, the edge of the screen | zoom; look around |
++| P, Escape | pause |
++
++At most 60 can be chosen and sent at once, soldiers and villagers together. If more are in the box, the 60 nearest to the middle of the view are chosen. Send them, then choose the next 60.
++
++An order stays with the men who got it. Choose others, give them other orders, stop them: the first go on to their place.
++
++## Orders of an army
++The buttons are in the panel at the bottom when soldiers are chosen. The keys work while no villager is among the chosen (with villagers the letters build).
++
++| Button | Key | What it does |
++|---|---|---|
++| Attack-move | Q | Then click a place: they march there and fight what they meet. |
++| Pursue / Hold ground | | Pursue: they run after the enemy. Hold ground: they stand and strike only what comes within reach. |
++| Guard | G | Then click one of your own people (a leader, a villager, a cart, a gun), one of your buildings, or a place. They go with it and stand round it, strike whoever strikes it or comes within four or five tiles, go no farther than about eight tiles from it, and come back. While the guards are chosen, a quiet golden ring shows whom they guard. A right click on one of your own people does the same. |
++| Patrol | T | Then click a place: they go to and fro between where they stand and that place and fight what they meet. Hold Shift and click more places for a longer round. Small flags show the round while they are chosen. |
++| Lie in wait | Z | They strike nobody until one of them is struck; then all who lie there rise. They are not hidden: the enemy sees them as ever. Press again and they fight as usual. |
++| March together / Own speed | M | March together (as it is at first): a troop of different kinds goes at the pace of its slowest, so that all arrive together. Own speed: everybody goes as fast as he can; the riders are there first, the elephants and guns come after. Villagers never wait for soldiers. |
++| Stop | X | They stop, and forget guard and patrol. |
++| Go inside | | Into the nearest hall or tower (open matches). |
++
++### Formations
++Choose two or more soldiers and press one of the six buttons. They form at once where they stand, keep the formation on the march, turn as one body towards the way they go, and all walk at the pace of the slowest. The men remember it until told otherwise; it is saved with the game.
++
++| Formation | Key | Shape | Good for |
++|---|---|---|---|
++| As they stand | N | no formation: they go as a crowd and stand in plain rows | work, haste |
++| Line (*danda*, the staff) | L | a broad front a few ranks deep: spears and swords in front, elephants in the middle of the front, riders on both wings, the leader behind the first ranks, archers and guns behind him, villagers last | a battle in the open |
++| Column (*suchi*, the needle) | C | two or three abreast, one behind the other | roads, woods, gates |
++| Wedge (*shakata*, the cart) | V | a point of elephants and riders, broader rank by rank | breaking into a line |
++| Ring (*mandala*) | B | the leader in the middle, then villagers, guns and archers, men on foot round them, riders and elephants outside | when the enemy comes from all sides |
++| Loose (*asamhata*) | O | like the line, but everybody two steps from his neighbour | against cannon, rockets and elephants: a ball or a tusk that would strike three strikes one |
++
++- **Draw the front (F, or hold Alt):** press the button *Draw the front* (key F), or hold Alt; then press the right button where the front is to begin, draw it along to where the front is to end, and let go. White dots show every man's place while you draw. That gives the place, the breadth and the facing: drawn from left to right, the troop faces away from you. A troop without a formation takes the line for this. Without F or Alt the right button held and drawn makes the box that chooses people. A plain right click sends them in the formation they keep, facing the way they go.
++- **Narrow places:** before a gate or a lane a formation falls into column by itself, goes through, and forms again behind it. That takes time: sixty men need about a minute for a gate two tiles wide.
++- **Woods and tight ground:** where the shape does not fit at the place you give, they narrow the front by themselves; if that does not help, everybody finds his own way and takes a free place near the others. Nobody stops half way: whoever is late walks on until he is there.
++- **Boats:** boats keep formations, guard and patrol like soldiers. They need much more room: about eight tiles from bow to bow and three from side to side. Before a strait each boat sails through by itself, and the fleet forms again in the first broad water behind it. Where boats have no room for the shape, they lie in plain rows.
++- **In a fight:** on an attack-move they keep their ranks until the first of them touches the enemy; then everybody fights as usual, and afterwards they go on in formation.
++- **The banner:** where a leader of the army (a hero) stands within ten tiles, soldiers who left their places in the ranks for a fight go back to them by themselves when it is over. Without a leader they stay where the fight ended: press the formation's button again.
++- **New soldiers:** set the gathering point of a barracks on one of your own people, and every new soldier goes to that person and guards them.
++
++The five names are those of battle arrays (*vyuha*) in old Indian books on war and statecraft: staff, needle, cart, ring and loose array. Our shapes follow the meaning of the words; how such an array really stood is not known in detail.
++Source: Monier-Williams, *A Sanskrit-English Dictionary* (1899), under *vyūha*, as quoted in https://en.wikipedia.org/wiki/Vy%C5%ABha (read 26 December 2026).
+diff --git a/index.html b/index.html
+index a385e50..e6aee64 100644
+--- a/index.html
++++ b/index.html
+@@ -45,7 +45,7 @@ try { if (FILM && localStorage.getItem('aoi-intro') !== '1' && !matchMedia('(pre
+       <section id="info" aria-label="Selection"></section>
+       <nav id="quick" aria-label="Shortcuts">
+         <button id="btn-idle" class="quick" type="button" title="Next idle villager (.)"><img data-pic="unit:villager:0" alt=""><span>Idle</span><b id="idle-count">0</b></button>
+-        <button id="btn-army" class="quick" type="button" title="Select all soldiers (,)"><img data-pic="unit:swordsman:0" alt=""><span>Army</span><b id="army-count">0</b></button>
++        <button id="btn-army" class="quick" type="button" title="Select the soldiers, at most 60 at once; press again for the next (,)"><img data-pic="unit:swordsman:0" alt=""><span>Army</span><b id="army-count">0</b></button>
+         <button id="btn-box" class="quick" type="button" title="Press, then drag a box round the people with the left button. The right button held draws the box at any time"><img src="assets/ui/g_box.webp?v=04b4a743" alt=""><span>Select</span></button>
+         <button id="btn-home" class="quick" type="button" title="Go to the Royal Hall (H)"><img data-pic="building:town:0" alt=""><span>Home</span></button>
+       </nav>
+@@ -124,7 +124,10 @@ try { if (FILM && localStorage.getItem('aoi-intro') !== '1' && !matchMedia('(pre
+           <dt><kbd>Click twice</kbd> or <kbd>Ctrl</kbd> + click</dt><dd>select all of a kind</dd>
+           <dt><kbd>Shift</kbd></dt><dd>add to the chosen; build several; train five; add a stop</dd>
+           <dt><kbd>Q</kbd> <kbd>X</kbd></dt><dd>attack-move (all keep together); stop</dd>
+-          <dt><kbd>H</kbd> <kbd>.</kbd> <kbd>,</kbd></dt><dd>Royal Hall; next idle villager; all soldiers</dd>
++          <dt><kbd>G</kbd> <kbd>T</kbd> <kbd>Z</kbd> <kbd>M</kbd></dt><dd>guard; patrol; lie in wait; march together or each at his speed</dd>
++          <dt><kbd>L</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>B</kbd> <kbd>O</kbd> <kbd>N</kbd></dt><dd>formation: line, column, wedge, ring, loose, none</dd>
++          <dt><kbd>Alt</kbd> held, or after <kbd>F</kbd>: <kbd>Right button</kbd> held, drag</dt><dd>draw the front of a formation: where, how broad, facing which way</dd>
++          <dt><kbd>H</kbd> <kbd>.</kbd> <kbd>,</kbd></dt><dd>Royal Hall; next idle villager; the soldiers, 60 at a time</dd>
+           <dt><kbd>Tab</kbd></dt><dd>next Barracks, Stable or other place that trains</dd>
+           <dt><kbd>Space</kbd></dt><dd>go to the chosen, or to the last alarm</dd>
+           <dt>Other letters</dt><dd>build and train: point at a button to see its key</dd>
+diff --git a/js/bits.js b/js/bits.js
+index 9956270..e23ac59 100644
+--- a/js/bits.js
++++ b/js/bits.js
+@@ -5,6 +5,7 @@ import { blast, struck } from './fortworks.js';
+ import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
+ import { T_DIRT, T_WATER } from './map.js';
+ import { freshJson, freshImage, stamped } from './fresh.js';
++import { patrolOf } from './orders.js';
+ 
+ const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
+ const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
+@@ -335,6 +336,8 @@ export class Bits {
+     for (const p of this.puffs) add(p, (p.x + p.y) * HH + 1, 'puff');
+     for (const f of this.flashes) add(f, (f.x + f.y) * HH + (f.low ? -6 : 9), 'flash');
+     for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.stand.push({ o: e.rally, y: (e.rally.x + e.rally.y) * HH, kind: 'flag' });
++    if (view.selected.size && game.vyuhas) { const men = []; for (const id of view.selected) { const e = game.byId.get(id); if (e && e.kind === 'unit' && e.owner === 0 && e.order) men.push(e); } // the points of the chosen soldiers' patrol: a flag on each
++      for (const p of (men.length && patrolOf(game, men)) || []) this.stand.push({ o: p, y: (p.x + p.y) * HH, kind: 'flag' }); }
+     this.stand.sort((a, b) => a.y - b.y); this.next = 0; this.time = game.time;
+   }
+   // Tools at work and feet on the march.
+diff --git a/js/game.js b/js/game.js
+index 06fef2e..ff40246 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -11,6 +11,7 @@ import { flora, makeRoom } from './flora.js';
+ import { Herds } from './herds.js';
+ import { region } from './regions.js';
+ import { level, ease } from './levels.js';
++import * as orders from './orders.js';
+ 
+ const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
+ const CELL = 3; // spatial hash cell size in tiles
+@@ -316,6 +317,13 @@ export class Game {
+     });
+   }
+   speedOf(u) { return (u.order && u.order.pace) || u.def.speed; }
++  // The orders of js/orders.js: a march in formation, the formation itself, guarding, a patrol, the pace of a march, lying in wait. Only the player's hand gives them; battles and the computer use cmdMove as ever.
++  cmdMarch(units, x, y, opt) { return orders.march(this, units, x, y, opt); }
++  cmdForm(units, kind) { orders.form(this, units, kind); }
++  cmdGuard(units, target) { orders.guard(this, units, target); }
++  cmdPatrol(units, pts, add) { orders.patrol(this, units, pts, add); }
++  cmdPace(units, rush) { orders.pace(this, units, rush); }
++  cmdLie(units, on) { orders.lie(this, units, on); }
+   // Where each of a troop is to stand: in rows with gaps, face to the way they came along, the middle of the troop on the spot that was pointed at.
+   // Men on foot in front, elephants, chariots and horsemen behind them, then archers and guns; a row holds men of one kind, unless only a few are left of it.
+   // Only ground that can be reached from that spot is used, and not much farther round than straight: nobody stands behind a wall or across a river. Gives a map: unit -> { x, y, look }.
+@@ -486,11 +494,12 @@ export class Game {
+   }
+   // The enemy he goes for by himself.
+   foeFor(u) {
++    if (u.vyuha && orders.lying(u)) return null; // he lies in wait
+     if (this.tied(u) && u.stay && !u.order) { const t = this.findEnemyNear(u, Math.min(u.def.los, range(this.players[u.owner], u.def) + LEASH + 2)); return t && this.within(u, t) && (!u.firm || this.dist(u, t) <= range(this.players[u.owner], u.def) + 0.05) ? t : null; }
+     if (!u.firm) return this.mission || u.def.projectile || u.def.cls === 'villager' ? this.findEnemyNear(u, u.def.los) : this.freeFoe(u, u.def.los);
+     const far = range(this.players[u.owner], u.def), t = this.findEnemyNear(u, far + 1.5); return t && this.dist(u, t) <= far + 0.05 ? t : null;
+   }
+-  cmdStop(units) { for (const u of units) { u.order = null; u.stay = null; u.path = null; } }
++  cmdStop(units) { for (const u of units) { u.order = null; u.stay = null; u.path = null; if (u.vyuha) delete u.vyuha.rank; } }
+   cmdTrain(b, type) {
+     const def = queued(type), p = this.players[b.owner];
+     if (!b.built) return 'Not built yet';
+@@ -607,6 +616,7 @@ export class Game {
+       this.grid[gy * this.gridW + gx].push(e);
+       if (!this.mission && e.order && e.order.t === 'attack' && !e.def.projectile) this.beset.set(e.order.id, (this.beset.get(e.order.id) || 0) + 1);
+     }
++    if (this.vyuhas) orders.stepBodies(this, dt);
+     const list = this.ents;
+     for (let n = 0, len = list.length; n < len; n++) {
+       const e = list[n];
+@@ -719,7 +729,7 @@ export class Game {
+           u.scanT = 0.5;
+           if (this.outside(u)) return; // he had stopped where something is being built
+           const t = this.foeFor(u);
+-          if (t) { u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (!this.homeward(u)) this.recover(u, 0.5);
++          if (t) { u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (u.vyuha && u.vyuha.rank && orders.toRank(this, u)) return; else if (!this.homeward(u)) this.recover(u, 0.5);
+         }
+       }
+       return;
+@@ -745,9 +755,11 @@ export class Game {
+           this.pathTo(u, o);
+           if (u.short && this.breach(u, o, { x: o.x, y: o.y })) return;
+         }
+-        if (this.walk(u, dt, { x: o.x, y: o.y })) { const barred = u.short && this.breach(u, o, { x: o.x, y: o.y }); if (!barred) { u.order = o.then || null; u.path = null; if (!u.order && o.look !== undefined) this.lookTo(u, o.look); } }
++        if (this.walk(u, dt, { x: o.x, y: o.y })) { const barred = u.short && this.breach(u, o, { x: o.x, y: o.y }); if (!barred && o.round && orders.roundNext(this, u, o)) break; if (!barred) { u.order = o.then || null; u.path = null; if (!u.order && o.look !== undefined) this.lookTo(u, o.look); } }
+         break;
+       }
++      case 'form': orders.marchStep(this, u, o, dt); break;
++      case 'guard': orders.guardStep(this, u, o, dt); break;
+       case 'attack': this.doAttack(u, o, dt); break;
+       case 'gather': this.doGather(u, o, dt); break;
+       case 'board': goAboard(this, u, o, dt); break;
+@@ -764,6 +776,7 @@ export class Game {
+       u.order = o.resume || null; u.path = null;
+       return;
+     }
++    if (o.resume && o.resume.t === 'guard' && orders.leash(this, u, o, t)) return; // a guard does not leave his charge far behind
+     if (u.def.boat) { battle(this, u, o, dt, t, range(this.players[u.owner], u.def)); return; }
+     if (o.breach && (u.lookT = (u.lookT || 2 + (u.id % 5) * 0.4) - dt) <= 0) { // once there is a hole somewhere, through it
+       u.lookT = 3;
+@@ -1058,7 +1071,8 @@ export class Game {
+     if (b.rally) {
+       const t = b.rally.id ? this.byId.get(b.rally.id) : null;
+       const more = type === 'villager' && b.rally.res && (!t || t.dead) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, 12, u) : null; // the grove he was meant for is used up: the next one
+-      if (more) this.cmdGather([u], more);
++      if (t && t.kind === 'unit' && orders.joins(this, u, t)) { b.rally.x = t.x; b.rally.y = t.y; }
++      else if (more) this.cmdGather([u], more);
+       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
+       else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager');
+       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
+@@ -1162,6 +1176,7 @@ export class Game {
+       return;
+     }
+     if (!src || src.dead) return;
++    if (t.warded || t.vyuha) orders.struck(this, t, src);
+     if (t.kind === 'unit' && t.def.cls === 'villager') { this.flee(t, src); if (t.owner) this.forUnitsNear(t.x, t.y, 5, (v) => { if (v !== t && v.type === 'villager' && v.owner === t.owner && !v.dead && !v.housed && Math.hypot(v.x - t.x, v.y - t.y) < 5) this.flee(v, src); }); } // the rival's run in together
+     // fight back, and call idle friends nearby
+     const lord = t.kind === 'unit' && t.owner === 0 && !!t.def.hero && !!src && src.kind === 'unit'; // the player's leader is struck: his men within 15 steps who have nothing to do come and fight for him, and are not called back half way
+diff --git a/js/input.js b/js/input.js
+index ee1b40a..3f552b3 100644
+--- a/js/input.js
++++ b/js/input.js
+@@ -2,8 +2,12 @@
+ import { touches } from './boatview.js';
+ import { flora } from './flora.js';
+ import { BUILDINGS } from './data.js';
++import { FORMS, formOf, placesAt, fresh } from './orders.js';
+ 
++const ORDER_KEYS = { g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
+ 
++
++export const MOST = 60; // so many people can be chosen and sent at once
+ export class Input {
+   constructor(app) {
+     this.app = app;
+@@ -25,7 +29,7 @@ export class Input {
+       app.renderer.zoomBy(e.clientX - r.left, e.clientY - r.top, Math.exp(-(e.deltaMode ? e.deltaY * 33 : e.deltaY) * 0.0015));
+     }, { passive: false });
+     window.addEventListener('keydown', (e) => this.keydown(e));
+-    window.addEventListener('keyup', (e) => { this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; });
++    window.addEventListener('keyup', (e) => { if (e.key === 'Alt') e.preventDefault(); this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; });
+     window.addEventListener('blur', () => { this.keys.clear(); this.shift = this.ctrl = false; this.edge = null; });
+     // the pointer at the edge of the window moves the view, as in every such game
+     window.addEventListener('pointermove', (e) => { this.edge = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; });
+@@ -105,9 +109,18 @@ export class Input {
+     for (const id of this.view.selected) { const e = this.game.byId.get(id); if (e && !e.dead) out.push(e); }
+     return out;
+   }
++  // At most MOST of one's own people are chosen, and so sent, at once: of more the nearest to the middle of the view. With add, those chosen already stay and count. Says so, unless quiet.
++  few(list, add, quiet) {
++    const own = (e) => e.kind === 'unit' && e.owner === 0, s = this.view.selected, room = MOST - (add ? this.ownUnits().filter((e) => !list.includes(e)).length : 0), men = list.filter(own);
++    if (men.length <= room) return list;
++    const R = this.app.renderer, far = new Map(men.map((e) => { const [x, y] = R.project(e.x, e.y); return [e, add && s.has(e.id) ? -1 : Math.hypot(x - R.vw / 2, y - ((R.padTop || 0) + R.vh - (R.padBottom || 0)) / 2)]; }));
++    const keep = new Set(men.sort((a, b) => far.get(a) - far.get(b) || a.id - b.id).slice(0, Math.max(0, room)));
++    if (!quiet) this.app.ui.toast(`At most ${MOST} can go at once` + (room > 0 ? ': the nearest are chosen' : ''));
++    return list.filter((e) => !own(e) || keep.has(e));
++  }
+   setSelection(list, add) {
+-    const s = this.view.selected;
+-    this.view.gather = false;
++    const s = this.view.selected; list = this.few(list, add);
++    this.view.gather = false; this.view.mode = null; this.view.drawFront = false;
+     if (!add) s.clear();
+     for (const e of list) s.add(e.id);
+     this.app.ui.dirty = true;
+@@ -166,14 +179,23 @@ export class Input {
+       return;
+     }
+     if (!p.moved) return;
++    if (p.type === 'mouse' && p.button === 2 && !v.placing && (p.front || ((e.altKey || v.drawFront) && this.ownUnits().filter((u) => u.type !== 'villager').length > 1))) { p.front = true; v.box = null; const now = performance.now(); if (!v.front || now - this.frontT > 40) { v.front = this.frontAt(p); this.frontT = now; } return; } // Alt held, or "Draw the front" pressed (F): the right button drawn along says where the front is, how broad, looking which way. Asked before the box: without them the right button draws the box that selects
+     if (p.end && v.placing && v.placing.plan) { v.placing[p.end] = this.tileAt(x, y); this.planLine(); return; }
+     const panning = !(v.boxMode && p.button === 0) && (p.type !== 'mouse' || p.button !== 2 || v.placing); // the left button held moves the land, the right button held draws the box; after "Select" the left one draws it too
+     if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; if (v.placing && p.type === 'mouse') this.updateGhost(x, y); return; }
+     v.box = { x0: Math.min(p.sx, x), y0: Math.min(p.sy, y), x1: Math.max(p.sx, x), y1: Math.max(p.sy, y) };
+   }
++  // The front that is being drawn with the right button: from where it was pressed to where it is now. The troop looks away from the hand, as a line drawn from left to right looks up the screen.
++  frontAt(p) {
++    const R = this.app.renderer, g = this.game, [ax, ay] = R.pick(p.sx, p.sy), [bx, by] = R.pick(p.x, p.y), mx = (p.sx + p.x) / 2, my = (p.sy + p.y) / 2, l = Math.hypot(p.x - p.sx, p.y - p.sy) || 1;
++    const [cx, cy] = R.pick(mx, my), [fx, fy] = R.pick(mx + ((p.y - p.sy) / l) * 60, my - ((p.x - p.sx) / l) * 60), look = Math.atan2(fy - cy, fx - cx), wide = Math.hypot(bx - ax, by - ay);
++    const men = this.ownUnits().filter((u) => u.type !== 'villager' || formOf(u)), n = {}; let kind = 'line', most = 0; for (const u of men) { const k = formOf(u); if (k && (n[k] = (n[k] || 0) + 1) > most) { most = n[k]; kind = k; } }
++    const spots = wide >= 1.5 && g.map.inside(Math.floor(cx), Math.floor(cy)) ? [...placesAt(g, men, kind, cx, cy, look, wide).values()] : [];
++    return { x: cx, y: cy, look, wide, kind, spots };
++  }
+   cancel(e) {
+     this.pointers.delete(e.pointerId);
+-    this.view.box = null;
++    this.view.box = this.view.front = null;
+     if (this.pointers.size < 2) this.pinch = null;
+   }
+   up(e) {
+@@ -195,6 +217,7 @@ export class Input {
+       return;
+     }
+     if (p.end && v.placing && v.placing.plan) { this.dropLine(p); return; }
++    if (p.front) { const f = this.frontAt(p); v.front = null; if (v.drawFront) { v.drawFront = false; this.app.ui.dirty = true; } if (f && f.spots.length) this.command(p.x, p.y, null, f); else this.command(p.x, p.y, this.entityAt(p.x, p.y)); return; }
+     if (p.moved) return;
+     const touch = p.type !== 'mouse';
+     if (!touch && p.button === 1) return;
+@@ -213,7 +236,7 @@ export class Input {
+     const ent = this.entityAt(p.x, p.y, touch);
+     if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
+     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
+-    if (v.amove && this.ownUnits().length) { this.command(p.x, p.y, ent && ent.owner > 0 ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
++    if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && ent.owner > 0 ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
+     if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey);
+   }
+ 
+@@ -242,15 +265,29 @@ export class Input {
+   }
+ 
+   // Smart order for the current selection at a point / entity.
+-  command(px, py, ent) {
++  // front: { x, y, look, wide, kind } when a front was drawn with the right button
++  command(px, py, ent, front = null) {
+     const g = this.game, v = this.view, R = this.app.renderer;
+-    const [wx, wy] = R.pick(px, py);
++    let [wx, wy] = R.pick(px, py); if (front) { wx = front.x; wy = front.y; }
+     const units = this.ownUnits();
+     const mark = (x, y, color) => v.markers.push({ x, y, color, t: 0 });
++    fresh(units); // a new order: nobody goes back to his old place in the ranks
++    if (v.mode && units.some((u) => u.type !== 'villager')) { // Guard or Patrol was pressed: this click says whom or where
++      const men = units.filter((u) => u.type !== 'villager'), mode = v.mode, inside = g.map.inside(Math.floor(wx), Math.floor(wy));
++      if (!(mode === 'patrol' && this.shift)) { v.mode = null; this.app.ui.dirty = true; }
++      if (mode === 'guard') {
++        const own = ent && ent.owner === 0 && (ent.kind === 'unit' || ent.kind === 'building') ? ent : null;
++        if (ent && !own) { this.app.ui.toast('They can guard your own people and buildings, or a place'); this.app.audio.play('error'); return; }
++        if (!own && !inside) return;
++        g.cmdGuard(men, own || { x: wx, y: wy }); mark(own ? own.x : wx, own ? own.y : wy, '#ffd35a');
++      } else { if (!inside) return; g.cmdPatrol(men, [{ x: wx, y: wy }], this.shift); mark(wx, wy, '#ff9a4d'); }
++      this.app.audio.play('order'); this.app.cries.answer(g, men, 'go');
++      return;
++    }
+     if (!units.length) {
+       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
+       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
+-      for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast') ? ent : null);
++      for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.kind === 'unit' && ent.owner === 0)) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
+       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
+       this.app.ui.toast('Gathering point set');
+       return;
+@@ -265,7 +302,7 @@ export class Input {
+       told = 'fight'; mark(ent.x, ent.y, '#ff5a4d');
+     } else if (ent && (ent.kind === 'node' || ent.kind === 'beast')) {
+       if (vills.length) g.cmdGather(vills, ent);
+-      if (army.length) g.cmdMove(army, wx, wy, v.amove, false, v.amove);
++      if (army.length) g.cmdMarch(army, wx, wy, { amove: v.amove });
+       mark(ent.x, ent.y, '#ffd35a');
+     } else if (ent && ent.owner === 0 && ent.kind === 'building') {
+       if (vills.length) {
+@@ -278,11 +315,14 @@ export class Input {
+         else if (ent.def.dropsite) { for (const u of vills) if (u.carry) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }
+         else g.cmdMove(vills, wx, wy);
+       }
+-      if (army.length) g.cmdMove(army, wx, wy, false);
++      if (army.length) g.cmdMarch(army, wx, wy);
+       mark(ent.x, ent.y, '#7dff7d');
++    } else if (ent && ent.owner === 0 && ent.kind === 'unit' && army.length && !(army.length === 1 && army[0] === ent)) { // one of your own people: they follow him and guard him
++      g.cmdGuard(army, ent); if (vills.length) g.cmdMove(vills.filter((u) => u !== ent), ent.x, ent.y);
++      mark(ent.x, ent.y, '#ffd35a');
+     } else {
+       if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
+-      g.cmdMove(units, wx, wy, v.amove, this.shift, v.amove);
++      g.cmdMarch(units, wx, wy, { amove: v.amove, add: this.shift, look: front ? front.look : null, wide: front ? front.wide : 0, kind: front ? front.kind : null });
+       mark(wx, wy, v.amove ? '#ff9a4d' : '#7dff7d');
+     }
+     if (v.amove && !this.shift) { v.amove = false; this.app.ui.dirty = true; }
+@@ -393,7 +433,7 @@ export class Input {
+     if (k === 'escape') {
+       if (app.paused) app.togglePause();
+       else if (v.placing) this.stopPlacing();
+-      else if (v.amove || v.boxMode || v.gather) { v.amove = v.boxMode = v.gather = false; app.ui.dirty = true; }
++      else if (v.amove || v.boxMode || v.gather || v.mode || v.drawFront) { v.amove = v.boxMode = v.gather = v.drawFront = false; v.mode = null; app.ui.dirty = true; }
+       else if (v.selected.size) this.setSelection([]);
+       else app.togglePause();
+     } else if (k === 'p') app.togglePause();
+@@ -406,7 +446,9 @@ export class Input {
+     else if (k === ',') app.selectArmy();
+     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
+     else if (k === 'r' && v.placing) this.turnPlacing();
+-    else if (k === 'x') { app.game.cmdStop(this.ownUnits()); }
++    else if (k === 'x') { app.game.cmdStop(this.ownUnits()); v.mode = null; v.drawFront = false; app.ui.dirty = true; }
++    else if (k === 'alt') e.preventDefault(); // Alt is held to draw a front: the browser's menu stays shut
++    else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && ORDER_KEYS[k] && this.ownUnits().length && this.ownUnits().every((u) => u.type !== 'villager')) { app.ui.act(...ORDER_KEYS[k].split(':')); e.preventDefault(); } // the army's orders, when no villager is among the chosen (their letters build)
+     else if (k === 'delete') app.deleteSelected();
+     else if (k === ' ') {
+       const s = this.selectedEnts()[0];
+@@ -420,8 +462,8 @@ export class Input {
+         const now = this.selectedEnts().filter((o) => o.owner === 0);
+         e.preventDefault();
+         if (!now.length) return;
+-        all[n] = [...new Set([...(this.shift ? live : []), ...now].map((o) => o.id))];
+-        app.ui.toast(`Group ${n}: ${all[n].length}`); app.audio.play('click');
++        const both = [...new Set([...(this.shift ? live : []), ...now])], some = this.few(both, false, true); all[n] = some.map((o) => o.id);
++        app.ui.toast(`Group ${n}: ${all[n].length}` + (some.length < both.length ? `. At most ${MOST} can go at once` : '')); app.audio.play('click');
+       } else if (live.length) {
+         this.setSelection(live, this.shift);
+         const now = e.timeStamp;
+diff --git a/js/main.js b/js/main.js
+index 0961e12..53d2ae3 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -12,7 +12,7 @@ import { boast, hacking } from './kingdoms.js';
+ import { roar } from './fortworks.js';
+ import { Sprites } from './sprites.js';
+ import { Renderer, toScreen } from './render.js';
+-import { Input } from './input.js';
++import { Input, MOST } from './input.js';
+ import { UI, savesPanel, titleOf, roomText } from './ui.js';
+ import { Audio } from './audio.js';
+ import { Music } from './music.js';
+@@ -33,7 +33,7 @@ const STEP = 1 / 30;
+ 
+ const app = {
+   game: null, ai: null, paused: true, difficulty: 'standard', play: null, startAge: 1, size: 128, cloth: 0, speed: 1,
+-  view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false },
++  view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false, mode: null, front: null, drawFront: false }, // mode: 'guard' or 'patrol' while the next click says whom or where; front: a front being drawn with the right button
+   sprites: new Sprites(),
+   audio: new Audio(),
+   idleIndex: 0,
+@@ -62,7 +62,7 @@ const app = {
+     $('tasks').hidden = !mission;
+     this.view.selected.clear();
+     this.view.placing = null; this.view.box = null; this.view.markers.length = 0;
+-    this.view.amove = this.view.gather = this.view.boxMode = false;
++    this.view.amove = this.view.gather = this.view.boxMode = false; this.view.mode = this.view.front = null; this.view.drawFront = false;
+     this.paused = false;
+     this.acc = 0;
+     const wait = this.hold = this.sprites.prepare(this.game), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
+@@ -121,7 +121,12 @@ const app = {
+   selectArmy() {
+     const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead); // keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
+     if (!army.length) { this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
+-    this.input.setSelection(army);
++    // More than can go at once: each press takes the next, the nearest first, until all had their turn or a minute has gone by.
++    const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 60000 ? army.filter((e) => !r.had.has(e.id)) : army;
++    const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
++    const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had };
++    if (part.length < army.length) this.ui.toast(`${part.length} of ${army.length} soldiers. Press again for the next`);
++    this.input.setSelection(part);
+   },
+   // Asked twice, so that a slip of the finger costs nobody his life.
+   deleteSelected() {
+diff --git a/js/orders.js b/js/orders.js
+new file mode 100644
+index 0000000..0c30889
+--- /dev/null
++++ b/js/orders.js
+@@ -0,0 +1,654 @@
++// The orders of an army: formations that march as one body, guarding, patrols, lying in wait, and the pace of a march. Rules only: no drawing and no input here.
++// js/game.js asks for it at a few places (tick, updateUnit, doAttack, damage, spawn); nothing here does anything until the player has given one of these orders.
++//
++// What a soldier has been told lastingly lies in u.vyuha: { form, rush, lie, rank }
++//   form  the formation he keeps: a key of FORMS, or nothing ("as they stand")
++//   rush  1: on a march he goes at his own speed and does not wait for the slow
++//   lie   1: he lies in wait and strikes nobody until he or a comrade beside him is struck
++//   rank  { x, y, look }: his place in the ranks after the last march; where a leader stands near, he goes back to it after a fight
++// A troop on the march is a "body" in game.vyuhas.list: one point that walks the way (x, y, ang), and for each man a place beside and behind it. It is saved with the game.
++// Orders of the men: { t: 'form', band } he keeps his place in body `band`; { t: 'guard', id | x, y, a, r } he stays round one of his own or a spot.
++// A patrol is the march into battle ('amove') with `round: { pts, i }`.
++// Boats and everything else that does not walk on land: every question to the map is asked with via(u), as js/boats.js does, and they move by the game's own walk().
++import { range } from './improve.js';
++import { lies } from './boats.js';
++
++// Danda, suchi, shakata, mandala and asamhata are names of battle arrays (vyuha) in the old Indian books on war: staff, needle, cart, ring and loose array.
++export const FORMS = {
++  line: { name: 'Danda', plain: 'Line', key: 'l', hint: 'A broad front, a few ranks deep: spears and swords in front, elephants in the middle, riders on the wings, archers and guns behind.' },
++  column: { name: 'Suchi', plain: 'Column', key: 'c', hint: 'Two or three abreast, one behind the other: for roads, woods and gates.' },
++  wedge: { name: 'Shakata', plain: 'Wedge', key: 'v', hint: 'A point in front, broad behind: elephants and riders at the point break into a line.' },
++  ring: { name: 'Mandala', plain: 'Ring', key: 'b', hint: 'A ring of soldiers round the leader, the archers and those who cannot fight.' },
++  loose: { name: 'Asamhata', plain: 'Loose', key: 'o', hint: 'Far apart from each other: a cannon ball, a rocket or an elephant strikes only one.' },
++};
++
++const TAU = Math.PI * 2, EIGHTH = Math.PI / 4;
++export const via = (u) => u.owner + 100 * (u.def.boat || 0); // the side as the map wants it: boats ask for water (js/boats.js)
++const turn = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; else if (d < -Math.PI) d += TAU; return d; };
++const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
++const look8 = (ang) => ((Math.round(ang / EIGHTH) % 8) + 8) % 8;
++const told = (u) => (u.vyuha ||= {});
++export const formOf = (u) => (u.vyuha && u.vyuha.form) || null;
++const soldier = (u) => u.def.cls !== 'villager';
++// room a man takes in the ranks, as in the rows of js/game.js; a leader has air round him
++export const gapOf = (u) => u.def.boat ? 2.8 : Math.max(0.66, u.def.space * 1.56, u.def.space > 0.55 ? u.def.space * 2.3 : 0) * (u.def.hero ? 1.4 : 1);
++const longOf = (u) => (u.def.boat ? 7.6 : gapOf(u)); // a boat is long and narrow: so much of the way it needs for itself, with clear water before the bow. All boats get the same room, so that every boat can take every place and none has to cross the fleet
++const stretch = (units) => (units.length ? longOf(units[0]) / gapOf(units[0]) : 1); // so many times farther apart one behind the other than side by side
++const ROLE = { inf: 'foot', archer: 'shot', cav: 'horse', chariot: 'horse', elephant: 'tusk', villager: 'weak' };
++const roleOf = (u) => (u.def.hero ? 'hero' : u.def.unarmed ? 'weak' : u.def.cls === 'gun' ? (u.def.front ? 'tusk' : 'engine') : ROLE[u.def.cls] || 'foot');
++const aims = new WeakMap(); // where each man of a body is to be at this moment; never saved, found again in the next step
++
++// ------------------------------------------------------------ the shapes
++// Each gives a list of { u, a, b }: a steps to the right of the middle, b steps behind the front.
++function parts(units) {
++  const p = { foot: [], shot: [], horse: [], tusk: [], engine: [], weak: [], hero: [] };
++  for (const u of [...units].sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : a.id - b.id))) p[roleOf(u)].push(u);
++  return p;
++}
++// Rows of at most `wide`, each in the middle, the first of a row in its middle and the others by turns right and left of him. Returns how deep they are.
++function rows(out, list, wide, from, stretch = 1, shift = 0) {
++  let k = 0, back = from, n = 0;
++  while (k < list.length) {
++    const row = []; let w = 0, deep = 0;
++    while (k < list.length) { const g = gapOf(list[k]) * stretch; if (row.length && w + g > wide + 0.01) break; row.push(list[k++]); w += g; deep = Math.max(deep, g); }
++    row.sort((p, q) => (q.def.hero ? 1 : 0) - (p.def.hero ? 1 : 0)); // a leader in the middle of his row
++    let l = 0, r = 0; const off = n++ % 2 ? shift : 0;
++    row.forEach((u, i) => { const g = gapOf(u) * stretch; if (!i) { out.push({ u, a: off, b: back + deep / 2 }); l = r = g / 2; } else if (i % 2) { out.push({ u, a: off + r + g / 2, b: back + deep / 2 }); r += g; } else { out.push({ u, a: off - l - g / 2, b: back + deep / 2 }); l += g; } });
++    if (row.length > 1 && row.length % 2 === 0) { const s = (l - r) / 2; for (let i = out.length - row.length; i < out.length; i++) out[i].a += s; } // an even row stands in the middle too
++    back += deep;
++  }
++  return back;
++}
++// A block of `cols` abreast whose inner edge is at `edge`, growing to the side `way`.
++function block(out, list, cols, edge, way, from) {
++  list.forEach((u, i) => { const g = gapOf(u); out.push({ u, a: edge + way * ((i % cols) + 0.5) * g, b: from + (Math.floor(i / cols) + 0.5) * g }); });
++}
++const breadth = (units, k) => Math.sqrt(units.reduce((s, u) => s + gapOf(u) ** 2, 0) * k);
++
++function line(units, wide) {
++  const p = parts(units), out = [], W = wide || clamp(breadth(units, 5), 3, 24);
++  let horse = p.horse, mid = [...p.tusk, ...p.foot];
++  if (!mid.length) { mid = horse; horse = []; } // riders alone are their own front
++  const hg = horse.length ? gapOf(horse[0]) : 0, ranks = horse.length <= 3 ? 1 : horse.length <= 16 ? 2 : 3, cols = Math.min(Math.ceil(horse.length / 2 / ranks), wide ? Math.max(1, Math.floor(W * 0.22 / hg)) : 99), ww = cols * hg; // on a narrow front the wings stand deeper, and the middle keeps its breadth
++  const Wc = Math.max(wide ? 1.5 : 3, W - 2 * ww - (ww ? 0.5 : 0));
++  let back = 0;
++  if (p.tusk.length && mid !== horse) { // the elephants in the middle of the front, the men on foot beside them, as deep as an elephant is long
++    const tg = gapOf(p.tusk[0]), n = Math.max(1, Math.min(p.tusk.length, Math.floor(Wc / tg))), first = p.tusk.slice(0, n), tw = n * tg, fg = p.foot.length ? gapOf(p.foot[0]) : 1;
++    rows(out, first, Wc, 0);
++    const deepN = Math.max(1, Math.floor(tg / fg)), colsF = Math.max(0, Math.floor((Wc - tw) / 2 / fg)), take = Math.min(p.foot.length, colsF * deepN * 2), beside = p.foot.slice(0, take);
++    const left = beside.filter((_, i) => i % 2 === 0), right = beside.filter((_, i) => i % 2 === 1);
++    const byCol = (l, way) => l.forEach((u, i) => out.push({ u, a: way * (tw / 2 + (Math.floor(i / deepN) + 0.5) * fg), b: ((i % deepN) + 0.5) * fg }));
++    byCol(left, -1); byCol(right, 1);
++    back = rows(out, [...p.tusk.slice(n), ...p.foot.slice(take)], Wc, tg);
++  } else back = rows(out, mid, Wc, 0);
++  const front = back;
++  if (horse.length) { // the riders on both wings, beside the first ranks
++    const l = horse.filter((_, i) => i % 2 === 0), r = horse.filter((_, i) => i % 2 === 1);
++    block(out, l, cols, -Wc / 2 - 0.25, -1, 0); block(out, r, cols, Wc / 2 + 0.25, 1, 0);
++  }
++  back = rows(out, p.hero, Wc, back + (p.hero.length ? 0.15 : 0)); // the leader behind the first ranks
++  back = rows(out, p.shot, Wc, back + (back > front ? 0.1 : 0.2));
++  back = rows(out, p.engine, Wc, back);
++  rows(out, p.weak, Wc, back);
++  return out;
++}
++// One behind the other: `files` abreast, a horse beside a horse, an elephant or a gun alone.
++function file(seq, files) {
++  const out = []; let back = 0, k = 0;
++  while (k < seq.length) {
++    const g = gapOf(seq[k]), n = seq[k].def.boat ? files : g > 1.6 ? 1 : g > 1 ? Math.min(2, files) : files, row = [];
++    while (k < seq.length && row.length < n && Math.abs(gapOf(seq[k]) - g) < 0.3) row.push(seq[k++]);
++    row.forEach((u, i) => out.push({ u, a: (i - (row.length - 1) / 2) * g, b: back + g / 2 }));
++    back += g;
++  }
++  return out;
++}
++function column(units) {
++  const p = parts(units), seq = [...p.foot, ...p.tusk, ...p.shot, ...p.engine, ...p.weak, ...p.horse];
++  seq.splice(Math.min(seq.length, Math.ceil(seq.length / 3)), 0, ...p.hero);
++  return file(seq, units.length > 45 ? 3 : 2);
++}
++function wedge(units) {
++  const p = parts(units), seq = [...p.tusk, ...p.horse, ...p.foot], rest = [...p.shot, ...p.engine, ...p.weak], out = [];
++  seq.splice(Math.min(seq.length, Math.max(3, Math.ceil(seq.length / 4))), 0, ...p.hero);
++  const all = [...seq, ...rest], K = stretch(units); let k = 0, back = 0;
++  while (k < all.length) { // each rank as broad as the wedge is deep so far: a point of one, then two, and so on
++    const n = k, w = Math.min(22, Math.max(gapOf(all[k]), (back * K + gapOf(all[k])) * 1.1)); let sum = 0;
++    while (k < all.length && (k === n || sum + gapOf(all[k]) <= w + 0.01)) sum += gapOf(all[k++]);
++    back = rows(out, all.slice(n, k), 99, back);
++  }
++  return out;
++}
++function ring(units) {
++  const p = parts(units), out = [], big = p.tusk.length ? Math.max(1, Math.floor(p.horse.length / p.tusk.length)) : 0, outer = big ? p.horse.flatMap((u, i) => (i % big === 0 && i / big < p.tusk.length ? [p.tusk[i / big], u] : [u])) : [...p.horse];
++  if (!p.horse.length) outer.push(...p.tusk); else if (p.tusk.length > p.horse.length) outer.push(...p.tusk.slice(p.horse.length)); // the elephants spread among the riders
++  const groups = [[...p.weak, ...p.engine, ...p.shot], p.foot, outer].filter((l) => l.length);
++  let r = 0, last = 0, n = 0;
++  if (p.hero.length) { out.push({ u: p.hero[0], a: 0, b: 0 }); last = gapOf(p.hero[0]); groups.unshift(p.hero.slice(1)); }
++  else if (groups.length > 1 || units.length < 7) { const u = groups[0].shift(); out.push({ u, a: 0, b: 0 }); last = gapOf(u); }
++  for (const all of groups) {
++    let k = 0;
++    while (k < all.length) { // a ring of its own for each kind; where it is too long for one, a full one first
++      const g = Math.max(...all.slice(k).map(gapOf)), rmin = Math.max(r + (last + g) / 2, g * 0.6), room = TAU * rmin, sum = all.slice(k).reduce((t, u) => t + gapOf(u) * 1.04, 0);
++      let take = all.length - k; if (sum > room * 1.7) { let w = 0; take = 0; while (w + gapOf(all[k + take]) * 1.04 <= room) w += gapOf(all[k + take++]) * 1.04; take = Math.max(1, take); }
++      const men = all.slice(k, k + take), arc = men.reduce((t, u) => t + gapOf(u) * 1.04, 0); r = Math.max(rmin, arc / TAU);
++      let at = (n++ % 2) * 0.5 * gapOf(men[0]); const slack = (TAU * r - arc) / men.length;
++      for (const u of men) { const w = gapOf(u) * 1.04 + slack, t = (at + w / 2) / r; out.push({ u, a: Math.sin(t) * r, b: -Math.cos(t) * r }); at += w; }
++      k += take; last = g;
++    }
++  }
++  return out;
++}
++function loose(units, wide) {
++  const p = parts(units), seq = [...p.tusk, ...p.foot, ...p.horse, ...p.hero, ...p.shot, ...p.engine, ...p.weak], out = [], S = units[0] && units[0].def.boat ? 1.35 : 2.1;
++  rows(out, seq, wide || clamp(breadth(units, 6) * 1.4, 4, 26), 0, S, 0.6);
++  return out;
++}
++const SHAPES = { line, column, wedge, ring, loose };
++
++// The places of a troop in a shape, the middle of the troop at 0, 0: { slots: Map(unit -> [a, b]), half, deep, far }.
++export function shape(units, kind, wide) {
++  const raw = (SHAPES[kind] || line)(units, kind === 'line' || kind === 'loose' ? wide : 0), slots = new Map();
++  let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
++  const K = stretch(units); if (K > 1) for (const s of raw) s.b *= K;
++  for (const s of raw) { a0 = Math.min(a0, s.a); a1 = Math.max(a1, s.a); b0 = Math.min(b0, s.b); b1 = Math.max(b1, s.b); }
++  const ma = kind === 'ring' ? 0 : (a0 + a1) / 2, mb = kind === 'ring' ? 0 : (b0 + b1) / 2; let far = 0;
++  for (const s of raw) { slots.set(s.u, [s.a - ma, s.b - mb]); far = Math.max(far, Math.hypot(s.a - ma, s.b - mb)); }
++  return { slots, half: (a1 - a0) / 2, deep: b1 - b0, far };
++}
++// Men of one kind change places so that nobody crosses the troop: who stands in front and on the left now gets a place in front and on the left.
++function settle(sh, units, x, y, ang) {
++  const fx = Math.cos(ang), fy = Math.sin(ang), kinds = new Map();
++  for (const u of units) { const k = u.def.boat ? 'boat' : u.type; if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(u); }
++  for (const men of kinds.values()) {
++    if (men.length < 2) continue;
++    const places = men.map((u) => sh.slots.get(u)).sort((p, q) => p[1] - q[1] || p[0] - q[0]);
++    const at = new Map(men.map((u) => [u, [-(u.x - x) * fy + (u.y - y) * fx, -((u.x - x) * fx + (u.y - y) * fy)]]));
++    const byDepth = [...men].sort((p, q) => at.get(p)[1] - at.get(q)[1] || p.id - q.id);
++    for (let k = 0; k < places.length;) {
++      let n = k + 1; while (n < places.length && Math.abs(places[n][1] - places[k][1]) < 0.3) n++;
++      const row = byDepth.slice(k, n).sort((p, q) => at.get(p)[0] - at.get(q)[0] || p.id - q.id);
++      places.slice(k, n).sort((p, q) => p[0] - q[0]).forEach((pl, i) => sh.slots.set(row[i], pl));
++      k = n;
++    }
++  }
++}
++const spot = (x, y, ang, a, b, k = 1) => ({ x: x - Math.cos(ang) * b * k - Math.sin(ang) * a * k, y: y - Math.sin(ang) * b * k + Math.cos(ang) * a * k });
++// Where a troop would stand in a shape at a place: Map(unit -> { x, y, look }). A place that is no ground for him is drawn towards the middle.
++export function placesAt(g, units, kind, x, y, ang, wide) {
++  const out = new Map(); if (!units.length) return out;
++  const wet = units.filter((u) => u.def.boat); if (wet.length && wet.length < units.length) { for (const l of [wet, units.filter((u) => !u.def.boat)]) for (const [u, p] of placesAt(g, l, kind, x, y, ang, wide)) out.set(u, p); return out; } // boats and men each among themselves
++  const who = via(units[0]), sh = ground(g, who, units, kind, x, y, ang, wide).sh; settle(sh, units, x, y, ang);
++  const at = places(g, who, [...sh.slots].map(([u, p]) => [u.id, p, gapOf(u), u]), x, y, ang);
++  for (const u of units) { const p = at[u.id]; if (p) out.set(u, { x: p[0], y: p[1], look: p[2] ?? look8(ang) }); }
++  return out;
++}
++// The shape for a place: if fewer than four in five would find ground there, the front is made narrower step by step. tight: even so it does not fit.
++function ground(g, who, units, kind, x, y, ang, wide) {
++  const first = shape(units, kind, wide); let sh = first; const ok = () => fits(g, who, sh.slots.values(), x, y, ang) >= 0.8;
++  if (kind === 'column' || ok()) return { sh, tight: false };
++  if (kind === 'line' || kind === 'loose') for (let w = 2 * sh.half * 0.75; w >= 2.5 && !ok(); w *= 0.75) sh = shape(units, kind, Math.max(3, w));
++  return ok() ? { sh, tight: false } : { sh: first, tight: true }; // if no front is narrow enough they keep the shape they have: forming a thin file would only cost time
++}
++function fit(g, u, x, y, ang, a, b, seen) {
++  const who = via(u);
++  for (const k of [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1, 0]) { const p = spot(x, y, ang, a, b, k); if (g.map.passableAt(p.x, p.y, who) && (k === 0 || !seen || g.map.lineClear(x, y, p.x, p.y, who))) { p.k = k; return p; } }
++  return { x, y, k: 0 };
++}
++
++// ------------------------------------------------------------ the way of a body
++function lay(b, pts) { // pts: from where it is to where it goes
++  b.pts = pts; b.len = [0]; for (let k = 1; k < pts.length; k++) b.len.push(b.len[k - 1] + Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y));
++  b.s = 0; b.seg = 0;
++}
++function along(b, s) { // the point after s steps of the way, and the way it runs there; before the beginning straight back
++  const L = b.len, P = b.pts, end = L[L.length - 1];
++  if (P.length < 2 || end < 0.001) return { x: P[0].x, y: P[0].y, ang: b.ang };
++  let k = 0; const t = clamp(s, -40, end); while (k < L.length - 2 && L[k + 1] < t) k++;
++  let n = k; while (n < L.length - 2 && L[n + 1] - L[n] < 0.001) n++;
++  const d = L[n + 1] - L[n] || 1, q = (t - L[n]) / d, ang = Math.atan2(P[n + 1].y - P[n].y, P[n + 1].x - P[n].x);
++  return { x: P[n].x + (P[n + 1].x - P[n].x) * q, y: P[n].y + (P[n + 1].y - P[n].y) * q, ang };
++}
++// How much free ground lies across the way at a point, up to `half` to each side.
++// The share of a shape's places that are ground at (x, y), looking along ang.
++function fits(g, who, slots, x, y, ang) { let n = 0, all = 0; for (const [a, b] of slots) { const p = spot(x, y, ang, a, b); all++; if (g.map.passableAt(p.x, p.y, who)) n++; } return n / (all || 1); }
++// At the end everybody stands as the ground allows: in his place if it is ground, else on the nearest free tile to it that nobody else has.
++function places(g, who, slots, x, y, ang) { // slots: [id, [a, b], room he needs, the unit]; gives { id: [x, y] }
++  const M = g.map, out = {}, lost = [], set = [], clear = (px, py, gap) => set.every((q) => Math.hypot(q[0] - px, q[1] - py) >= (q[2] + gap) * 0.4), look = look8(ang);
++  const land = around(g, who, x, y, Math.ceil(Math.max(...slots.map(([, sl]) => Math.hypot(sl[0], sl[1])))) + 10), near = (i, j) => land.has(j * M.size + i);
++  if (slots.length && slots[0][3].def.boat) { // boats: if one of them has no water there for its length, the whole fleet lies in the game's own rows, which know the bank
++    const all = slots.map(([id, sl, , u]) => [id, spot(x, y, ang, sl[0], sl[1]), u]);
++    if (all.every(([, p, u]) => near(Math.floor(p.x), Math.floor(p.y)) && lies(M, u.def, p.x, p.y, look))) for (const [id, p] of all) out[id] = [p.x, p.y];
++    else for (const [u, p] of g.formation(x, y, slots.map((q) => q[3]))) out[u.id] = [p.x, p.y, (p.look - look) % 4 ? p.look : look];
++    return out;
++  }
++  for (const [id, sl, gap] of slots) { const p = spot(x, y, ang, sl[0], sl[1]); if (near(Math.floor(p.x), Math.floor(p.y))) { out[id] = [p.x, p.y]; set.push([p.x, p.y, gap]); } else lost.push([id, p, gap]); }
++  for (const [id, p, gap] of lost.sort((a, b) => b[2] - a[2])) { // the broad ones choose first
++    let best = null, bd = 1e9;
++    for (const k of land.keys()) { const i = k % M.size, j = (k - i) / M.size, d = (i + 0.5 - p.x) ** 2 + (j + 0.5 - p.y) ** 2 + 0.6 * land.get(k); if (d < bd && clear(i + 0.5, j + 0.5, gap)) { bd = d; best = [i, j]; } }
++    if (best) { out[id] = [best[0] + 0.5, best[1] + 0.5]; set.push([best[0] + 0.5, best[1] + 0.5, gap]); }
++  }
++  return out;
++}
++// The ground round a spot that can be walked to from it, up to R tiles away and without a long way round: nobody is given a place behind a wall, across a river or in a gate. Map(tile -> steps).
++function around(g, who, x, y, R) {
++  const M = g.map, N = M.size, i0 = Math.floor(x), j0 = Math.floor(y), out = new Map(), row = [[i0, j0]], seen = new Set([j0 * N + i0]);
++  if (!M.passable(i0, j0, who)) return out; out.set(j0 * N + i0, 0);
++  for (const [i, j] of row) { const n = out.get(j * N + i); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = i + a, q = j + b, k = q * N + p; if (seen.has(k) || Math.max(Math.abs(p - i0), Math.abs(q - j0)) > R || !M.passable(p, q, who)) continue; seen.add(k); row.push([p, q]); out.set(k, n + 1); } }
++  for (const [k, n] of out) { const i = k % N, j = (k - i) / N; if (n > (Math.abs(i - i0) + Math.abs(j - j0)) * 2 + 8 || (who < 100 && g.gateAt(i, j))) out.delete(k); }
++  return out;
++}
++// Another free place for one who cannot get through to his own: near the middle of the troop, then near him.
++function spare(g, u, b) {
++  const M = g.map, gap = gapOf(u), taken = Object.keys(b.end).filter((id) => +id !== u.id).map((id) => b.end[id]); let best = null, bd = 1e9;
++  for (const [k, n] of around(g, b.who, b.x, b.y, 14)) { const i = k % M.size, x = i + 0.5, y = (k - i) / M.size + 0.5, d = n + 0.5 * Math.hypot(x - u.x, y - u.y); if (d >= bd || taken.some((q) => Math.hypot(q[0] - x, q[1] - y) < gap * 0.8) || !roomy(g, u, x, y)) continue; bd = d; best = [x, y]; }
++  return best;
++}
++// The same for a boat: free water for its length, as near as may be to the berth it does not get into.
++function berth(g, u, b, a, look) {
++  const M = g.map, c = Math.cos(look * EIGHTH), s = Math.sin(look * EIGHTH), all = Object.keys(b.end).map((id) => [g.byId.get(+id), b.end[id]]).filter(([v]) => v && !v.dead && v !== u).map(([v, e]) => (v.order ? { x: e[0], y: e[1] } : v)); let best = null, bd = 1e9;
++  for (const k of around(g, b.who, b.x, b.y, Math.ceil(b.far) + 12).keys()) { const i = k % M.size, x = i + 0.5, y = (k - i) / M.size + 0.5, d = Math.hypot(x - a.x, y - a.y) + 0.4 * Math.hypot(x - u.x, y - u.y); if (d < bd && lies(M, u.def, x, y, look) && all.every((v) => Math.abs((v.x - x) * c + (v.y - y) * s) > 6.4 || Math.abs((v.y - y) * c - (v.x - x) * s) > 2.3)) { bd = d; best = [x, y, look]; } }
++  return best;
++}
++const roomy = (g, u, x, y) => { let ok = g.map.passableAt(x, y, via(u)); if (ok) g.forUnitsNear(x, y, 1.6, (v) => { if (v !== u && !v.dead && Math.hypot(v.x - x, v.y - y) < (gapOf(u) + gapOf(v)) * 0.45) ok = false; }); return ok; };
++const stand = (g, b, men) => { b.end = places(g, b.who, men.filter((u) => b.slots[u.id]).map((u) => [u.id, b.slots[u.id], gapOf(u), u]), b.x, b.y, b.look ?? b.ang); };
++function free(g, who, p, half) {
++  const rx = -Math.sin(p.ang), ry = Math.cos(p.ang); let w = 0;
++  if (!g.map.passableAt(p.x, p.y, who)) return 0;
++  for (const way of [-1, 1]) { let t = 0.5; while (t <= half + 0.01 && g.map.passableAt(p.x + rx * t * way, p.y + ry * t * way, who)) t += 0.5; w += t - 0.5; }
++  return w + 0.5;
++}
++const bodies = (g) => (g.vyuhas ||= { n: 0, list: {} });
++const bodyOf = (g, u) => (g.vyuhas && u.order && (u.order.t === 'form' ? g.vyuhas.list[u.order.band] : u.order.t === 'attack' && u.order.resume && u.order.resume.t === 'form' ? g.vyuhas.list[u.order.resume.band] : null)) || null;
++const menOf = (g, b) => b.ids.map((id) => g.byId.get(id)).filter((u) => u && !u.dead && bodyOf(g, u) === b);
++
++function begin(g, units, kind, goal, { amove = false, look = null, wide = 0, from = null, stood = null } = {}) {
++  const B = bodies(g), who = via(units[0]), n = units.length;
++  let x = units.reduce((s, u) => s + u.x, 0) / n, y = units.reduce((s, u) => s + u.y, 0) / n;
++  if (from) { x = from.x; y = from.y; }
++  if (!g.map.passableAt(x, y, who) || !units.some((u) => g.map.lineClear(x, y, u.x, u.y, who))) { const u = units.reduce((m, v) => (Math.hypot(v.x - x, v.y - y) < Math.hypot(m.x - x, m.y - y) ? v : m)); x = u.x; y = u.y; }
++  const b = { id: ++B.n, who, kind, ids: units.map((u) => u.id), x, y, ang: 0, amove, look, wide, mode: 'form', pace: Math.min(...units.map((u) => u.def.speed)) * (who >= 100 ? 0.85 : 1), next: [] };
++  route(g, b, goal);
++  b.ang = from ? from.ang : b.len[b.len.length - 1] > 1.5 ? along(b, 0).ang : look !== null ? look : (units[0].dir || 0) * EIGHTH;
++  if (!from && stood !== null && Math.abs(turn(stood, b.ang)) < 1.1) b.ang = stood; // a small turn: they wheel as they go, and nobody changes his place
++  // Does the shape find ground where they are sent?  If less than four in five have a place there, the front is made narrower step by step; if that does not help, they go in column.
++  const end = b.len[b.len.length - 1], endAng = look !== null ? look : end > 1.5 ? along(b, end).ang : b.ang;
++  const fitted = ground(g, who, units, kind, b.goal.x, b.goal.y, endAng, wide), sh = fitted.sh; if (fitted.tight) b.tight = true; // no front is narrow enough for the place: they keep their ranks as far as the ground allows, then everybody finds his own way and stands as near his place as he can
++  settle(sh, units, x, y, b.ang);
++  b.slots = {}; for (const [u, p] of sh.slots) b.slots[u.id] = p;
++  b.half = sh.half; b.deep = sh.deep; b.far = sh.far;
++  if (who >= 100 && !from && end > 6) { // no boat turns round to fall in behind: the fleet forms ahead of where it lies, and the last ones wait until the others have drawn past them
++    const c = Math.cos(b.ang), s = Math.sin(b.ang), need = Math.max(0, ...units.map((u) => (u.x - x) * c + (u.y - y) * s + b.slots[u.id][1])); b.s = Math.min(need, end * 0.6); const p = along(b, b.s); b.x = p.x; b.y = p.y; b.ang = p.ang;
++  }
++  B.list[b.id] = b;
++  for (const u of units) { u.order = { t: 'form', band: b.id }; u.path = null; if (u.vyuha) delete u.vyuha.rank; }
++  return b;
++}
++function route(g, b, goal) {
++  const at = g.map.nearestPassable(Math.floor(goal.x), Math.floor(goal.y), 12, b.who), to = at && !g.map.passableAt(goal.x, goal.y, b.who) ? { x: at[0] + 0.5, y: at[1] + 0.5 } : { x: goal.x, y: goal.y };
++  const path = Math.hypot(to.x - b.x, to.y - b.y) < 0.05 ? [] : g.map.findPath(b.x, b.y, to, b.who);
++  lay(b, [{ x: b.x, y: b.y }, ...path]); b.goal = to; b.done = 0; b.stall = 0; b.open = 0;
++  if (b.mode === 'file') b.mode = 'form';
++}
++
++// One step of every body: the point goes on along its way, turns, waits for those who are behind, falls into column before a narrow place and forms again behind it.
++export function stepBodies(g, dt) {
++  const B = g.vyuhas; if (!B) return;
++  for (const id in B.list) stepBody(g, B.list[id], dt);
++}
++function stepBody(g, b, dt) {
++  const men = menOf(g, b);
++  if (!men.length) { delete g.vyuhas.list[b.id]; return; }
++  if (men.length !== b.ids.length) b.ids = men.map((u) => u.id);
++  const march = men.filter((u) => u.order.t === 'form');
++  if (march.length < men.length) b.fight = g.time;
++  const sea = b.who >= 100, halt = b.fight !== undefined && g.time - b.fight < 1.2, end = b.len[b.len.length - 1];
++  // how far the men are behind their places
++  let lag = 0;
++  for (const u of march) { const a = aims.get(u); if (!a || a.wait || a.out || a.band !== b.id) continue; const d = Math.hypot(a.x - u.x, a.y - u.y); if (d < (sea ? 40 : 12) && d > lag) lag = d; }
++  if (!b.done && !halt && !b.round && !b.next.length && (b.probe2 = (b.probe2 || 0) - dt) <= 0) { // tight ground at the goal: where the ranks no longer find room ahead, everybody finds his own way to his place
++    b.probe2 = 0.3; const p = along(b, Math.min(end, b.s + b.deep / 2 + 2));
++    if (b.tight ? end - b.s < 3 || (b.stall > 2 && b.s > 3) || fits(g, b.who, Object.values(b.slots), p.x, p.y, p.ang) < 0.8 : end - b.s < 14 && end - b.s > 0.5 && ((b.stall > 5 && b.s > 3) || (end - b.s > b.deep / 2 + 2 && fits(g, b.who, Object.values(b.slots), p.x, p.y, p.ang) < 0.7))) { const q = along(b, end); b.s = end; b.x = q.x; b.y = q.y; b.ang = b.look ?? q.ang; b.mode = 'form'; b.file = null; arrive(g, b, march); }
++  }
++  if (b.mode === 'apart' && !b.done) { // the boats come through a strait one by one
++    let behind = 0; for (const u of march) { const a = aims.get(u); if (!a || Math.hypot(a.x - u.x, a.y - u.y) > 5) behind++; }
++    if (behind <= march.length * 0.1 || g.time - b.since > 150) { b.mode = 'form'; if (b.s >= end - 0.01) arrive(g, b, march); else { const sh = { slots: new Map(march.map((u) => [u, b.slots[u.id]])) }; settle(sh, march, b.x, b.y, b.ang); for (const [u, p] of sh.slots) b.slots[u.id] = p; } }
++  } else if (!b.done && !halt) {
++    const here = along(b, b.s), want = b.s >= end - 0.001 && b.look !== null && b.look !== undefined ? b.look : here.ang;
++    let f = b.mode === 'file' ? clamp(1 - (lag - 1.5) / 3, 0.5, 1) : sea ? clamp(1 - (lag - 2) / 8, 0.3, 1) : clamp(1 - (lag - 0.35) / 1.2, 0, 1);
++    if (f < 0.3) { b.stall += dt; if (b.stall > 5) f = Math.max(f, 0.5); if (b.stall > 8) b.stall = 0; } else if (f > 0.8) b.stall = 0; // one who cannot come does not hold up all the others for ever
++    if (b.mode === 'form') {
++      const d = turn(b.ang, want), w = (b.pace / Math.max(1.2, b.far)) * Math.max(f, 0.2) * dt;
++      if (Math.abs(d) > 2.2 && b.s < 0.5) { b.ang = want; const sh = { slots: new Map(march.filter((u) => b.slots[u.id]).map((u) => [u, b.slots[u.id]])) }; settle(sh, [...sh.slots.keys()], b.x, b.y, want); for (const [u, p] of sh.slots) b.slots[u.id] = p; } // right about: nobody wheels, everybody turns round, and who was behind is in front now
++      else b.ang += clamp(d, -w, w);
++      f *= clamp(1.25 - Math.abs(d) / 0.5, 0, 1); // while it wheels the point stands
++    } else b.ang = here.ang;
++    if (b.mode === 'file') { const F = b.file; F.h = Math.min(F.h + b.pace * f * dt, end + F.tail + 2); b.s = Math.min(end, F.h, F.out !== undefined ? F.out + b.deep / 2 + 1.5 : 1e9); } // behind the narrow place the point waits until the column has come through
++    else b.s = Math.min(end, b.s + b.pace * f * dt);
++    const p = along(b, b.s); b.x = p.x; b.y = p.y; if (sea) b.v = b.pace * f;
++    if ((b.probe = (b.probe || 0) - dt) <= 0) { b.probe = 0.25; narrow(g, b, march, end); }
++    if (b.s >= end - 0.001 && (b.mode === 'file' || Math.abs(turn(b.ang, b.look ?? b.ang)) < 0.03)) arrive(g, b, march);
++  }
++  if (sea && (b.swap = (b.swap || 0) - dt) <= 0) { b.swap = 0.5; change(g, b, march); }
++  // where everybody is to be now
++  const moving = !b.done && !halt;
++  for (const u of march) {
++    const sl = b.slots[u.id] || (b.slots[u.id] = [0, b.deep / 2 + 1]); let a = aims.get(u);
++    if (!a || a.band !== b.id) { a = { band: b.id, t: 0, k: 1 }; aims.set(u, a); }
++    a.moving = moving; a.lone = !!b.done || b.mode === 'apart'; a.wait = a.out = false;
++    const F = b.mode === 'file' ? b.file : null; let r = F && F.at[u.id]; if (F && !r) { r = F.at[u.id] = [F.tail + longOf(u) / 2, 0, b.s, 0]; F.tail += longOf(u); } // one who comes back from a fight joins at the end
++    if (F && F.out !== undefined && F.h - r[0] >= F.out + 0.5) a.out = true; // he is through: to his place in the body that forms behind the narrow place
++    if (F && !a.out) {
++      const sk = F.h - r[0], su = r[2], side = r[3];
++      if (sk < su - side * 2.4 - 0.5) { a.wait = true; a.x = u.x; a.y = u.y; continue; } // his turn has not come: he stands until the column has drawn past him
++      const p = along(b, Math.max(sk, su - side)); a.x = p.x - Math.sin(p.ang) * r[1]; a.y = p.y + Math.cos(p.ang) * r[1]; a.ang = p.ang; a.held = sk < su - side;
++      if (!g.map.passableAt(a.x, a.y, via(u))) { a.x = p.x; a.y = p.y; }
++    } else {
++      if ((a.t -= dt) <= 0) { a.t = 0.3 + (u.id % 5) * 0.02; a.k = fit(g, u, b.x, b.y, b.ang, sl[0], sl[1], !!b.done || b.mode === 'apart').k; }
++      const e = b.done && b.end && b.end[u.id], p = e ? { x: e[0], y: e[1] } : spot(b.x, b.y, b.ang, sl[0], sl[1], a.k); a.x = p.x; a.y = p.y; a.ang = b.done ? b.look ?? b.ang : b.ang; a.held = false;
++      if (b.done && !a.until) a.until = g.time + 25 + (Math.hypot(a.x - u.x, a.y - u.y) / u.def.speed) * 3; // so long he may look for his place at the most
++    }
++  }
++}
++// Before a narrow place the body falls into column; behind it, with room again, it forms.
++function narrow(g, b, march, end) {
++  const broad = 2 * b.half + 0.7, need = Math.min(broad, Math.max(3, broad * 0.5));
++  if (b.kind === 'column' || broad < 2.2 || (b.tight && !b.round && !b.next.length)) return;
++  if (b.mode === 'form') {
++    const L = b.deep / 2 + 1.5; if (end - b.s < L + 1) return; // at the goal they stand as the ground allows
++    let w = 99, at = null; for (const d of [L, L * 0.5, L + 1.2]) { const p = along(b, b.s + d), f = free(g, b.who, p, b.half + 0.5); if (f < w) { w = f; at = p; } }
++    if (w >= need) return;
++    if (b.who >= 100) { water(g, b, end, need); return; }
++    const files = clamp(Math.floor((w - 0.2) / (b.who >= 100 ? gapOf(march[0]) : 0.7)), 1, 3), K = stretch(march), seq = [...march].sort((p, q) => { const a = b.slots[p.id], c = b.slots[q.id]; return a[1] + Math.abs(a[0]) - c[1] - Math.abs(c[0]) || p.id - q.id; });
++    const F = b.file = { at: {}, tail: 0, h: 0, was: 0 };
++    for (const s of file(seq, files)) { const sl = b.slots[s.u.id]; F.at[s.u.id] = [s.b * K, s.a, b.s - sl[1], Math.abs(sl[0])]; F.tail = Math.max(F.tail, s.b * K + longOf(s.u) / 2); }
++    F.h = F.was = b.s; b.mode = 'file'; b.open = 0;
++  } else {
++    const F = b.file, p = along(b, b.s), w = free(g, b.who, p, b.half + 0.5);
++    if (F.out === undefined) { b.open = w >= need ? b.open + b.s - F.was : 0; F.was = b.s; if (b.open >= 1) F.out = b.s - b.open; } // room again: here the body forms anew
++    else if (w < need && b.s < F.out + b.deep / 2 + 1.4) { delete F.out; b.open = 0; F.was = b.s; F.h = b.s; }
++    else if (march.every((u) => !F.at[u.id] || F.h - F.at[u.id][0] >= F.out + 0.5)) { b.mode = 'form'; b.ang = p.ang; b.file = null; }
++  }
++}
++// Boats before a strait: each sails through by itself, as boats do that keep no formation, to its place in the first broad water behind it. There the fleet waits for the last and goes on.
++function water(g, b, end, need) {
++  const L = b.deep + 9; let from = null, s = b.s + b.deep / 2 + 2;
++  for (; s < end; s += 1) { const ok = free(g, b.who, along(b, s), b.half + 0.5) >= need; if (!ok) from = null; else { from ??= s; if (s - from >= L) break; } }
++  b.s = s < end ? s - 1.5 - b.deep / 2 : end; // well clear of the mouth, so that nobody lies in the way of those who are still coming
++  const p = along(b, b.s); b.x = p.x; b.y = p.y; b.ang = p.ang; b.v = 0; b.mode = 'apart'; b.since = g.time;
++}
++// Boats: whoever lies in the way of another takes the place farther in and leaves him his own, as in js/boats.js. So nobody has to squeeze past those who have arrived.
++function change(g, b, march) {
++  const at = (u) => { const e = b.done && b.end && b.end[u.id], sl = b.slots[u.id]; return e ? { x: e[0], y: e[1] } : spot(b.x, b.y, b.ang, sl[0], sl[1], (aims.get(u) || { k: 1 }).k); }, sq = (u, p) => (u.x - p.x) ** 2 + (u.y - p.y) ** 2;
++  const all = Object.keys(b.slots).map((id) => g.byId.get(+id)).filter((u) => u && !u.dead && (!u.order || march.includes(u)));
++  for (const u of march) for (const v of all) {
++    if (u === v || Math.hypot(u.x - v.x, u.y - v.y) > 7.5) continue; const p = at(u), q = at(v);
++    if (sq(u, p) < 6 || sq(u, p) + sq(v, q) - sq(u, q) - sq(v, p) < 6 || !g.map.lineClear(u.x, u.y, q.x, q.y, b.who) || !g.map.lineClear(v.x, v.y, p.x, p.y, b.who)) continue;
++    [b.slots[u.id], b.slots[v.id]] = [b.slots[v.id], b.slots[u.id]]; if (b.end) [b.end[u.id], b.end[v.id]] = [b.end[v.id], b.end[u.id]];
++    if (!v.order) { v.order = { t: 'form', band: b.id }; v.path = null; if (!b.ids.includes(v.id)) b.ids.push(v.id); march.push(v); }
++    for (const w of [u, v]) { w.path = null; w.lie = w.tries = 0; delete w.order.tries; const a = aims.get(w); if (a) { a.mark = null; a.t = 0; delete a.until; } }
++  }
++}
++function arrive(g, b, march) {
++  if (b.mode === 'file') { b.mode = 'form'; b.file = null; b.ang = along(b, b.s).ang; if (b.look !== null && b.look !== undefined) return; }
++  if (b.round) { const r = b.round; r.i = (r.i + 1) % r.pts.length; b.look = null; route(g, b, r.pts[r.i]); return; } // a patrol turns back
++  if (b.next.length) { const leg = b.next.shift(); b.amove = leg.amove; b.look = leg.look ?? null; route(g, b, leg); return; }
++  b.done = g.time; stand(g, b, menOf(g, b));
++  for (const u of march) { const a = aims.get(u); if (a) { a.t = 0; delete a.until; } }
++}
++// The man himself: called for everybody whose order is 'form'.
++export function marchStep(g, u, o, dt) {
++  const b = g.vyuhas && g.vyuhas.list[o.band];
++  if (!b) { u.order = null; u.path = null; return; }
++  if (b.amove && (u.scanT -= dt) <= 0) { // they keep their ranks until the first of them touches the enemy, then they fight as ever
++    u.scanT = 0.5; const t = g.foeFor(u), far = range(g.players[u.owner], u.def);
++    if (t && ((b.fight !== undefined && g.time - b.fight < 2) || g.dist(u, t) <= (u.def.projectile ? far : far + 2.2))) { u.order = { t: 'attack', id: t.id, resume: o }; u.path = null; b.fight = g.time; return; }
++  }
++  const a = aims.get(u);
++  if (!a || a.band !== b.id) { g.setAnim(u, 'idle'); return; }
++  if (a.wait) { g.setAnim(u, 'idle'); u.path = null; return; }
++  const near = u.def.boat ? steer(g, u, a, dt, b) : reach(g, u, a, dt);
++  if (u.def.boat && a.lone && !near) { // two that lie across each other in the mouth of a strait: whoever has not come away for six seconds draws back into free water, and tries again
++    if (a.off || Math.hypot(a.x - u.x, a.y - u.y) < u.def.long) a.spot = null; else if (!a.spot || Math.hypot(a.spot.x - u.x, a.spot.y - u.y) > 1.5) a.spot = { x: u.x, y: u.y, t: g.time };
++    else if (g.time - a.spot.t > 6 + (u.id % 4)) { a.off = clearing(g, u, a); a.spot = null; u.path = null; a.sea = null; }
++  }
++  if (!b.done) return;
++  const e = b.end && b.end[u.id], look = (e && e[2]) ?? look8(b.look ?? b.ang), rest = () => { u.order = null; u.path = null; if (u.def.boat) delete u.swung; g.lookTo(u, look); g.setAnim(u, 'idle'); };
++  if (near) { rest(); told(u).rank = { x: u.x, y: u.y, look }; return; } // he stands in his place: the march is over for him
++  // As long as he gets on he walks on, however far it is: nobody is left behind. Only who has not come a step farther for five seconds, or wanders about for ever, is given another free place near the others; after three of them he stays where he is.
++  if (a.mark && a.mark.b === b.id && Math.hypot(u.x - a.mark.x, u.y - a.mark.y) < 1 ? g.time - a.mark.t < 5 : (a.mark = { b: b.id, x: u.x, y: u.y, t: g.time })) if (g.time < a.until) return;
++  a.mark = null; delete a.until; u.path = null;
++  if (u.def.boat && Math.hypot(a.x - u.x, a.y - u.y) > u.def.long && (u.order.tries = (u.order.tries || 0) + 1) <= 20) { if (u.order.tries % 4 === 0) { const p = berth(g, u, b, a, look); if (p) b.end[u.id] = p; } return; } // a boat waits longer: others may lie in the strait before it; then another berth is looked for
++  if ((u.order.tries = (u.order.tries || 0) + 1) <= 3 && Math.hypot(a.x - u.x, a.y - u.y) > 0.6) { const p = u.def.boat ? null : spare(g, u, b); if (p) { b.end[u.id] = p; return; } }
++  const p = u.def.boat || roomy(g, u, u.x, u.y) ? null : spare(g, u, b); rest();
++  if (p) u.order = { t: 'move', x: p[0], y: p[1], auto: true };
++}
++// Free water some tiles off, with no other boat in it, rather away from where it wants to go.
++function clearing(g, u, a) {
++  let best = null, low = 1e9;
++  for (const r of [5, 8, 11]) for (let k = 0; k < 8; k++) {
++    const x = u.x + Math.cos(k * EIGHTH) * r, y = u.y + Math.sin(k * EIGHTH) * r; if (!g.map.passableAt(x, y, via(u)) || !g.map.lineClear(u.x, u.y, x, y, via(u)) || !lies(g.map, u.def, x, y, k)) continue;
++    let n = 0; g.forUnitsNear(x, y, 5, (v) => { if (v !== u && !v.dead && v.def.boat && Math.hypot(v.x - x, v.y - y) < 5) n++; }); const d = n * 20 + r - Math.hypot(a.x - x, a.y - y) * 0.5 + ((k + u.id) % 8) * 0.1; if (d < low) { low = d; best = { x, y, t: g.time + 7 }; }
++  }
++  return best;
++}
++// A boat on the march. It has weight, turns slowly and runs out before it lies still: so it steers for a point ahead of its place, faster when it is behind and slower when it is ahead.
++const AHEAD = 2.6;
++function steer(g, u, a, dt, b) {
++  const who = via(u), o = u.order, dx = a.x - u.x, dy = a.y - u.y, d = Math.hypot(dx, dy);
++  if (a.lone && a.off) { if (g.time < a.off.t && !g.walk(u, dt, { x: a.off.x, y: a.off.y })) return false; a.off = null; a.sea = null; u.path = null; }
++  if (a.lone) { // to its berth, or through a strait, it sails as every boat does
++    const key = `${b.done || b.since} ${Math.round(a.x)} ${Math.round(a.y)}`; if (a.sea !== key) { a.sea = key; u.path = null; delete o.pace; delete o.hold; }
++    if (!b.done && !u.path && d < 2) { g.setAnim(u, 'idle'); return false; }
++    const end = g.walk(u, dt, { x: a.x, y: a.y }); if (end) u.path = null; return end && d < u.def.long;
++  }
++  a.sea = null;
++  if (!a.moving && d < 0.8) { u.path = null; g.setAnim(u, 'idle'); return false; }
++  const c = Math.cos(a.ang), s = Math.sin(a.ang), on = dx * c + dy * s; o.pace = clamp((a.moving && !a.held ? b.v || 0 : 0) + on * 0.9 + Math.abs(dy * c - dx * s) * 0.4, 0.05, u.def.speed);
++  if ((a.see = (a.see || 0) - dt) <= 0 || !u.path || u.pathI >= u.path.length) {
++    a.see = 0.25; const at = [1, 0.5, 0].map((k) => ({ x: a.x + c * AHEAD * k, y: a.y + s * AHEAD * k })).find((p) => g.map.passableAt(p.x, p.y, who) && g.map.lineClear(u.x, u.y, p.x, p.y, who));
++    if (at) { u.goal = at; u.path = [at]; u.pathI = 0; a.round = 0; } else if (!a.round || !u.path || u.pathI >= u.path.length || g.time - a.round > 1.5) { a.round = g.time; g.pathTo(u, { x: a.x, y: a.y }); }
++  }
++  g.setAnim(u, 'walk'); g.follow(u, dt); return false;
++}
++
++// One step towards a point that may itself move. True when he is on it.
++function reach(g, u, a, dt) {
++  const who = via(u), dx = a.x - u.x, dy = a.y - u.y, d = Math.hypot(dx, dy), o = u.order;
++  if (d < 0.03) { u.path = null; g.setAnim(u, a.moving && !a.held ? 'walk' : 'idle'); if (a.ang !== undefined) u.dir = look8(a.ang); return true; }
++  if ((a.see = (a.see || 0) - dt) <= 0) { a.see = 0.4; a.clear = !u.def.boat && (d < 1 || g.map.lineClear(u.x, u.y, a.x, a.y, who)); if (!a.clear) u.path = null; }
++  if (a.clear) {
++    const st = Math.min(d, u.def.speed * dt), nx = u.x + (dx / d) * st, ny = u.y + (dy / d) * st;
++    if (g.map.passableAt(nx, ny, who) || !g.map.passableAt(u.x, u.y, who)) {
++      u.x = nx; u.y = ny; u.path = null; if (o) o.hold = 0;
++      if (d > 0.3) g.face(u, dx, dy); else if (a.ang !== undefined) u.dir = look8(a.ang);
++      g.setAnim(u, st > u.def.speed * dt * 0.15 || a.moving ? 'walk' : 'idle');
++      return d <= st + 0.02;
++    }
++    a.clear = false; u.path = null;
++  }
++  const end = g.walk(u, dt, { x: a.x, y: a.y }); // round a house or through a gate: the way everybody finds
++  if (end) { u.path = null; a.see = 0; }
++  return false;
++}
++
++// ------------------------------------------------------------ the orders
++// Go there. Those who keep a formation march as one body at the pace of the slowest; "each at his own speed" (rush) lets everybody run to his place.
++// Without a formation they go as ever, but the soldiers at the pace of their slowest unless told to run; villagers never wait for anybody.
++// opt: { amove, add, look (the way they face at the end, in radians), wide (how broad the front is to be), kind (the formation for those who keep none) }
++export function march(g, units, x, y, opt = {}) {
++  if (g.mission && g.mission.aim) units = units.filter((u) => !g.mission.aim(g, u, x, y));
++  if (!units.length) return null;
++  const stood = units.length > 1 && units.every((u) => u.vyuha && u.vyuha.rank && !u.order) ? units[0].vyuha.rank.look * EIGHTH : null; // they stand in their ranks and look this way
++  for (const u of units) if (u.vyuha) delete u.vyuha.rank;
++  const { amove = false, add = false, look = null, wide = 0 } = opt, kind = kindOf(units) || (units.filter(soldier).length > 1 && opt.kind) || null, rush = units.every((u) => !soldier(u) || (u.vyuha && u.vyuha.rush));
++  if (!kind) {
++    g.cmdMove(units, x, y, amove, add, false);
++    const men = units.filter(soldier);
++    if (!rush && men.length > 1) { const slow = [0, 1].map((w) => Math.min(...men.filter((u) => !!u.def.boat === !!w).map((u) => u.def.speed))); for (const u of men) { const pace = slow[u.def.boat ? 1 : 0]; let o = u.order; if (!o) continue; if (o.t === 'attack' && o.resume) o = o.resume; while (o.then) o = o.then; if (o.t === 'move' || o.t === 'amove') o.pace = pace; } }
++    return null;
++  }
++  const work = units.filter((u) => !soldier(u) && !formOf(u)); // villagers who were never drilled go their own way and wait for nobody
++  if (work.length) { g.cmdMove(work, x, y, false, add, false); units = units.filter((u) => !work.includes(u)); }
++  for (const u of units) told(u).form = kind;
++  let out = null;
++  const by = new Map(); for (const u of units) { const w = via(u); if (!by.has(w)) by.set(w, []); by.get(w).push(u); } // boats and men each among themselves
++  for (const group of by.values()) {
++    if (group.length < 2 || (group[0].def.boat && g.map.dry(x, y) && group.some((u) => u.guests && u.guests.length))) { g.cmdMove(group, x, y, amove, add, false); continue; } // boats sent to the bank to set men ashore: each goes there by itself
++    if (rush) { // everybody runs to the place he will have
++      const cx = group.reduce((s, u) => s + u.x, 0) / group.length, cy = group.reduce((s, u) => s + u.y, 0) / group.length, ang = look !== null ? look : Math.atan2(y - cy, x - cx);
++      const at = g.map.nearestPassable(Math.floor(x), Math.floor(y), 12, via(group[0])); if (!at) continue;
++      const ok = g.map.passableAt(x, y, via(group[0])), places = placesAt(g, group, kind, ok ? x : at[0] + 0.5, ok ? y : at[1] + 0.5, ang, wide);
++      for (const u of group) { const p = places.get(u); g.cmdMove([u], p.x, p.y, amove, add, false); let o = u.order; while (o && o.then) o = o.then; if (o && (o.t === 'move' || o.t === 'amove')) o.look = p.look; }
++      continue;
++    }
++    const old = bodyOf(g, group[0]), same = old && old.ids.length === group.length && group.every((u) => bodyOf(g, u) === old);
++    if (add && same && !old.done) { old.next.push({ x, y, amove, look }); out = old; continue; } // a way in several stages
++    out = begin(g, group, kind, { x, y }, { amove, look, wide, from: same && !old.done && old.mode === 'form' && !wide ? { x: old.x, y: old.y, ang: old.ang } : null, stood: wide ? null : stood });
++  }
++  return out;
++}
++// The formation most of them keep; null when fewer than half keep any.
++function kindOf(units) {
++  const n = {}; let best = null, most = 0;
++  for (const u of units) { const k = formOf(u); if (k) { n[k] = (n[k] || 0) + 1; if (n[k] > most) { most = n[k]; best = k; } } }
++  const all = Object.values(n).reduce((a, c) => a + c, 0);
++  return all * 2 >= units.length ? best : null;
++}
++// Choose a formation (kind: a key of FORMS, or null for "as they stand"). They form at once where they are; a troop on the march goes on in the new shape.
++export function form(g, units, kind) {
++  units = units.filter((u) => u.kind === 'unit' && !u.dead);
++  if (!units.length) return;
++  const old = bodyOf(g, units[0]), going = old && !old.done && units.every((u) => bodyOf(g, u) === old) ? old : null;
++  for (const u of units) { if (kind) told(u).form = kind; else if (u.vyuha) { delete u.vyuha.form; delete u.vyuha.rank; } }
++  if (!kind) { // they go on as a crowd
++    if (going) { const to = going.goal, am = going.amove; g.cmdMove(units, to.x, to.y, am, false, true); }
++    else for (const u of units) if (u.order && u.order.t === 'form') { u.order = null; u.path = null; }
++    return;
++  }
++  if (units.length < 2) return;
++  if (going) { const b = begin(g, units, kind, going.goal, { amove: going.amove, look: going.look, wide: 0 }); b.next = going.next; b.round = going.round; return; }
++  const by = new Map(); for (const u of units) { const w = via(u); if (!by.has(w)) by.set(w, []); by.get(w).push(u); }
++  for (const group of by.values()) {
++    if (group.length < 2) continue;
++    const n = group.length, x = group.reduce((s, u) => s + u.x, 0) / n, y = group.reduce((s, u) => s + u.y, 0) / n;
++    const dirs = [0, 0, 0, 0, 0, 0, 0, 0]; for (const u of group) dirs[u.dir || 0]++;
++    begin(g, group, kind, { x, y }, { look: dirs.indexOf(Math.max(...dirs)) * EIGHTH });
++  }
++}
++// March together, or each at his own speed.
++export function pace(g, units, rush) { for (const u of units) if (soldier(u)) { if (rush) told(u).rush = 1; else if (u.vyuha) delete u.vyuha.rush; } }
++// Lie in wait: they strike nobody until one of them is struck. (Nobody is hidden by it: the enemy sees them as ever.)
++export function lie(g, units, on) { for (const u of units) if (soldier(u)) { if (on) told(u).lie = 1; else if (u.vyuha) delete u.vyuha.lie; } }
++export const lying = (u) => !!(u.vyuha && u.vyuha.lie);
++// A plain order of the player: the place in the ranks is forgotten.
++export function fresh(units) { for (const u of units) if (u.vyuha) delete u.vyuha.rank; }
++
++// ------------------------------------------------------------ guard
++const NEAR = 4.5, LEASH = 8; // who comes so near to the guarded is struck; so far from it the guards go at most
++// Stay with one of your own (a leader, a villager, a cart, a gun, a boat, a building) or at a spot: go where it goes, strike who strikes it or comes near, and come back to it.
++export function guard(g, units, target) {
++  units = units.filter((u) => soldier(u) && (!target.id || u.id !== target.id));
++  if (!units.length) return;
++  const ward = target.id ? target : null, big = ward && ward.kind === 'building';
++  if (ward) ward.warded = 1;
++  let r = ward ? (big ? Math.max(ward.w || ward.size, ward.h || ward.size) / 2 + 1 : ward.def.boat || units.some((u) => u.def.boat) ? ((ward.def.boat ? ward.def.long : ward.def.space) + Math.max(...units.map(longOf))) / 2 : ward.def.space + 0.75) : units.length > 1 ? 0.8 : 0, k = 0;
++  const seq = [...units].sort((a, b) => gapOf(a) - gapOf(b) || a.id - b.id);
++  while (k < seq.length) {
++    const gap = longOf(seq[Math.min(seq.length - 1, k + 3)]) * (big ? 1.3 : 1.1), n = Math.min(seq.length - k, Math.max(1, Math.floor((TAU * r) / gap)));
++    for (let i = 0; i < n; i++) { const u = seq[k + i]; u.order = { t: 'guard', a: (i / n) * TAU + r, r, x: target.x, y: target.y }; if (ward) u.order.id = ward.id; u.path = null; if (u.vyuha) delete u.vyuha.rank; }
++    k += n; r += gap;
++  }
++}
++const wardOf = (g, o) => (o.id ? g.byId.get(o.id) : null);
++export function guardStep(g, u, o, dt) {
++  const w = wardOf(g, o);
++  if (o.id && (!w || w.dead || w.owner !== u.owner)) { // it is no more, or has gone inside: he stays where it was
++    const b = o.id && g.ents.find((e) => e.guests && e.guests.some((q) => q.id === o.id));
++    if (!b) { u.order = null; u.path = null; return; }
++    o.x = b.x; o.y = b.y;
++  } else if (w) { o.x = w.x; o.y = w.y; }
++  if ((u.scanT -= dt) <= 0) {
++    u.scanT = 0.5;
++    const t = threat(g, u, o, w);
++    if (t) { u.order = { t: 'attack', id: t.id, resume: o }; u.path = null; return; }
++  }
++  const who = via(u); let px = o.x, py = o.y;
++  for (const turnBy of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) { const x = o.x + Math.cos(o.a + turnBy) * o.r, y = o.y + Math.sin(o.a + turnBy) * o.r; if (g.map.passableAt(x, y, who)) { px = x; py = y; break; } }
++  let a = aims.get(u); if (!a || a.band !== -1) { a = { band: -1 }; aims.set(u, a); }
++  const d = Math.hypot(px - u.x, py - u.y), goes = !!(w && w.kind === 'unit' && (w.path || (w.order && w.order.t === 'form')));
++  if (u.def.boat) { // a boat lies near enough, and steers ahead while its charge is under way
++    if (a.rest && (goes ? d < 1 : d < 2.5)) { u.path = null; g.setAnim(u, 'idle'); return; }
++    if (a.rest || !u.path || Math.hypot(a.x - px, a.y - py) > 0.8) { a.rest = false; a.x = px; a.y = py; g.pathTo(u, { x: px, y: py }); }
++    g.setAnim(u, 'walk'); if (g.follow(u, dt)) { u.path = null; a.rest = true; if (!goes && w && w.def.boat) g.lookTo(u, w.dir); } return;
++  }
++  if (d < (a.rest && !goes ? 0.6 : 0.12)) { a.rest = true; u.path = null; g.setAnim(u, 'idle'); if (!goes && o.r > 0) g.face(u, Math.cos(o.a), Math.sin(o.a)); return; } // he looks outward
++  a.rest = false; a.x = px; a.y = py; a.ang = undefined; a.moving = goes;
++  reach(g, u, a, dt);
++}
++function threat(g, u, o, w) {
++  if (lying(u)) return null;
++  const far = range(g.players[u.owner], u.def);
++  if (w && w.hitBy) { const s = g.byId.get(w.hitBy.id); if (s && !s.dead && !s.fled && s.owner !== u.owner && g.time - w.hitBy.at < 6 && Math.hypot(s.x - o.x, s.y - o.y) < LEASH + 4 + (u.def.projectile ? far : 0)) return s; }
++  let best = null, low = 1e9;
++  g.forUnitsNear(o.x, o.y, NEAR + 2, (v) => { if (v.owner === u.owner || v.dead || v.fled || v.def.unarmed) return; const d = Math.hypot(v.x - o.x, v.y - o.y); if (d <= NEAR + (w && w.size ? w.size / 2 : 0) && d < low) { low = d; best = v; } });
++  if (best) return best;
++  const t = g.findEnemyNear(u, Math.max(far + 0.6, 1.6), true); // and whoever comes at the guard himself
++  return t && !t.def.unarmed ? t : null;
++}
++// In a fight a guard does not run far: asked by doAttack. True: he has turned back to his post.
++export function leash(g, u, o, t) {
++  const q = o.resume, w = wardOf(g, q), x = w ? w.x : q.x, y = w ? w.y : q.y, far = range(g.players[u.owner], u.def);
++  if (Math.hypot(u.x - x, u.y - y) <= LEASH + (w && w.size ? w.size / 2 : 0) && (t.kind !== 'unit' || Math.hypot(t.x - x, t.y - y) <= LEASH + 4 + (u.def.projectile ? far : 0))) return false;
++  u.order = q; u.path = null; u.scanT = 1.5; return true;
++}
++// Somebody was struck: his guards hear of it, and those who lie in wait beside him rise.
++export function struck(g, t, src) {
++  if (t.warded) t.hitBy = { id: src.id, at: g.time };
++  if (t.kind === 'unit' && lying(t)) g.forUnitsNear(t.x, t.y, 7, (v) => { if (v.owner === t.owner && lying(v) && Math.hypot(v.x - t.x, v.y - t.y) < 7) delete v.vyuha.lie; });
++}
++// Whom the chosen men guard, for the quiet mark on them: a list of entities and of spots { x, y }.
++export function wardsOf(g, units) {
++  const out = [], seen = new Set();
++  for (const u of units) { let o = u.order; if (o && o.t === 'attack' && o.resume) o = o.resume; if (!o || o.t !== 'guard') continue; const k = o.id || `${Math.round(o.x * 2)},${Math.round(o.y * 2)}`; if (seen.has(k)) continue; seen.add(k); const w = wardOf(g, o); out.push(w && !w.dead ? w : { x: o.x, y: o.y, spot: true }); }
++  return out;
++}
++
++// ------------------------------------------------------------ patrol
++// Between the points, to and fro, fighting what they meet. With a formation as one body.
++export function patrol(g, units, pts, add) {
++  units = units.filter(soldier); if (!units.length || !pts.length) return;
++  fresh(units);
++  if (add && units.every((u) => roundOf(g, u))) { for (const r of new Set(units.map((u) => roundOf(g, u)))) r.pts.splice(r.pts.length - 1, 0, ...pts.map((p) => ({ x: p.x, y: p.y }))); return; } // one more point on the round, before they come home
++  const n = units.length, here = { x: units.reduce((s, u) => s + u.x, 0) / n, y: units.reduce((s, u) => s + u.y, 0) / n }, all = [...pts, here];
++  const b = march(g, units, all[0].x, all[0].y, { amove: true });
++  if (b) { b.round = { pts: all, i: 0 }; return; }
++  const troop = ++bodies(g).n; // they turn back together
++  for (const u of units) { let o = u.order; if (o && o.t === 'attack' && o.resume) o = o.resume; if (o && o.t === 'amove') o.round = { pts: all.map((p) => ({ x: p.x, y: p.y })), i: 0, troop }; }
++}
++const roundOf = (g, u) => { const b = bodyOf(g, u); if (b) return b.round || null; let o = u.order; if (o && o.t === 'attack' && o.resume) o = o.resume; return (o && o.round) || null; };
++// At the end of a stretch: on to the next point. Asked by the 'amove' of js/game.js. True: he goes on.
++export function roundNext(g, u, o) {
++  const r = o.round; if (!r || r.pts.length < 2) return false;
++  if (r.troop && (r.w = (r.w || 0) + 0.5) < 6 && g.ents.some((v) => { if (v === u || v.dead || v.owner !== u.owner || v.kind !== 'unit') return false; let q = v.order; if (q && q.t === 'attack' && q.resume) q = q.resume; return !!(q && q.round && q.round.troop === r.troop && q.round.i === r.i && Math.hypot(v.x - q.x, v.y - q.y) > 3.5); })) { o.hold = 0.5; return true; } // he waits a moment for those who are still coming
++  r.w = 0; r.i = (r.i + 1) % r.pts.length; const p = r.pts[r.i];
++  o.x = p.x + ((u.id * 7) % 5 - 2) * 0.45; o.y = p.y + ((u.id * 3) % 5 - 2) * 0.45; delete o.look; u.path = null; o.hold = 0;
++  if (!g.map.passableAt(o.x, o.y, via(u))) { o.x = p.x; o.y = p.y; }
++  return true;
++}
++export function patrolOf(g, units) { for (const u of units) { const r = roundOf(g, u); if (r) return r.pts; } return null; }
++
++// ------------------------------------------------------------ back to the ranks
++// Where a leader of theirs stands within reach of the banner, soldiers who have left their place in the ranks for a fight go back to it by themselves. True: he has set out.
++const BANNER = 10;
++export function toRank(g, u) {
++  const r = u.vyuha.rank, d = Math.hypot(u.x - r.x, u.y - r.y);
++  if (d < 0.45) { r.tried = 0; return false; }
++  if (d > 14 || u.def.hero) { delete u.vyuha.rank; return false; }
++  let chief = false; g.forUnitsNear(r.x, r.y, BANNER, (v) => { if (v.owner === u.owner && v.def.hero && !v.dead && Math.hypot(v.x - r.x, v.y - r.y) <= BANNER) chief = true; });
++  if (!chief) return false;
++  if ((r.tried = (r.tried || 0) + 1) > 4) { delete u.vyuha.rank; return false; } // somebody else stands there now
++  u.order = { t: 'move', x: r.x, y: r.y, look: r.look, auto: true }; u.path = null; return true;
++}
++// New soldiers of a building whose gathering point was set on one of the player's own people go to him and stay with him.
++export function joins(g, u, t) { if (!t || t.dead || t.kind !== 'unit' || t.owner !== u.owner || !soldier(u) || t.id === u.id) return false; guard(g, [u], t); return true; }
+diff --git a/js/render.js b/js/render.js
+index 2022fc3..6fc5829 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -22,6 +22,7 @@ import { TowerMen } from './towermen.js';
+ import { wallShade, Apart } from './wallshade.js';
+ import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
+ import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
++import { wardsOf } from './orders.js';
+ 
+ const CATCH = [0.58, 0.49, 0.38, 0.29, 0.19]; // the part of its health at which each fire on a building catches
+ const HW = TILE_W / 2, HH = TILE_H / 2;
+@@ -286,6 +287,10 @@ export class Renderer {
+     for (const m of view.markers) {
+       this.bits.mark(ctx, m, list);
+     }
++    // whom or what the chosen soldiers guard: a quiet golden ring; the front that is being drawn with the right button: a white dot for every man
++    if (view.selected.size) { const men = []; for (const id of view.selected) { const e = game.byId.get(id); if (e && e.kind === 'unit' && e.owner === 0 && e.order) men.push(e); }
++      if (men.length) for (const w of wardsOf(game, men)) { if (w.spot) this.bits.reach(ctx, w.x, w.y, 0.8, false); else if (w.sx !== undefined && list.includes(w)) this.ring(ctx, w, '#ffc94a', 0.85); } }
++    if (view.front) { const f = this.bits.dot(false); for (const s of view.front.spots) this.bits.put(ctx, f, s.x, s.y); }
+     // how far the chosen towers shoot, and the one about to be placed
+     for (const e of list) if (e.kind === 'building' && e.built && e.def.atk && !e.dead && view.selected.has(e.id)) this.bits.reach(ctx, e.x, e.y, reachOf(e.type, game.players[e.owner].age) + e.size / 2, e.owner !== 0);
+     if (view.placing && BUILDINGS[view.placing.type].atk) { const p = view.placing, h = BUILDINGS[p.type].size / 2; this.bits.reach(ctx, p.tx + h, p.ty + h, reachOf(p.type, game.players[0].age) + h, !p.ok); }
+diff --git a/js/save.js b/js/save.js
+index e3c4222..eacc8f7 100644
+--- a/js/save.js
++++ b/js/save.js
+@@ -22,7 +22,7 @@ const unpack = (text, flags) => {
+ export function freeze(game, ai) {
+   const bare = ({ def, sx, sy, z, wx, wy, still, guests, ...rest }) => (guests && guests.length ? { ...rest, guests: guests.map(bare) } : rest), ents = game.ents.filter((e) => !e.dead).map(bare); // guests: those inside a hall or tower
+   return JSON.stringify({
+-    v: VERSION, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null,
++    v: VERSION, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, vyuhas: game.vyuhas,
+     time: game.time, damp: game.damp, cleared: game.cleared, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
+     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
+   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v));
+@@ -42,7 +42,7 @@ export function thaw(text) {
+   }
+   game.cleared = [...(s.cleared || []), ...makeRoom(game.map, (m) => !s.cleared && s.ents.some((e) => e.kind === 'unit' && Math.abs(e.x - m.x) < 1 && Math.abs(e.y - m.y) < 1), s.cleared)].filter((k, n, a) => a.indexOf(k) === n); // an older game knows nothing of the old trees
+   for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
+-  game.task = s.task; game.match = matchOf(s); game.groups = s.groups || {};
++  game.task = s.task; if (s.vyuhas) game.vyuhas = s.vyuhas; game.match = matchOf(s); game.groups = s.groups || {};
+   s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; if (p.known) q.known = p.known; unpack(p.explored, q.explored); });
+   if (!game.mission) for (const o of [0, 1]) game.recomputePopCap(o); // houses of an older save may have had less room
+   game.updateFog();
+diff --git a/js/ui.js b/js/ui.js
+index d07e9fe..4141c56 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -9,6 +9,7 @@ import { NAMES as TREE_NAMES } from './grove.js';
+ import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
+ import { find } from './campaigns.js';
+ import { LINES } from './regions.js';
++import { FORMS, formOf } from './orders.js';
+ 
+ const $ = (id) => document.getElementById(id);
+ const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
+@@ -66,7 +67,8 @@ export class UI {
+       if (!b) return;
+       const touch = matchMedia('(hover: none)').matches, letter = touch ? '' : LETTERS[[...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
+       this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0, b.dataset.name);
+-      if (letter) { const s = document.createElement('small'); s.textContent = `Key ${letter.toUpperCase()}`; this.el.hint.append(' ', s); }
++      const key = letter || (touch ? '' : b.dataset.key) || '';
++      if (key) { const s = document.createElement('small'); s.textContent = `Key ${key.toUpperCase()}`; this.el.hint.append(' ', s); }
+       const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(), z = app.scale || 1; // over the button it speaks of; the bar may be enlarged (app.fit in js/main.js)
+       h.style.left = Math.max(half, Math.min(innerWidth / z - half, (at.left + at.width / 2) / z)) + 'px';
+     };
+@@ -173,12 +175,17 @@ export class UI {
+     } else if (act === 'cancel') {
+       const b = sel[0];
+       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
+-    } else if (act === 'stop') g.cmdStop(inp.ownUnits());
++    } else if (act === 'stop') { g.cmdStop(inp.ownUnits()); app.view.mode = null; }
+     else if (act === 'stance') { g.cmdStance(inp.ownUnits(), !+arg); app.audio.play('click'); }
+     else if (act === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } }
+     else if (act === 'out') { for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
+     else if (act === 'bell') { if (g.ring(0)) app.audio.play('bell'); else { this.toast('No more room inside'); app.audio.play('error'); } }
+-    else if (act === 'amove') app.view.amove = !app.view.amove;
++    else if (act === 'amove') { app.view.amove = !app.view.amove; app.view.mode = null; }
++    else if (act === 'guard' || act === 'patrol') { app.view.mode = app.view.mode === act ? null : act; app.view.amove = false; app.audio.play('click'); } // the next click says whom or where
++    else if (act === 'front') { app.view.drawFront = arg === 'on' ? true : !app.view.drawFront; app.view.mode = null; if (arg !== 'on') app.audio.play('click'); } // the next drag of the right button draws the front
++    else if (act === 'form') { const men = inp.ownUnits(); g.cmdForm(men, arg || null); app.audio.play('click'); if (arg && men.length > 1) app.cries.answer(g, men, 'go'); }
++    else if (act === 'pace') { const men = inp.ownUnits().filter((u) => u.type !== 'villager'); g.cmdPace(men, !men.every((u) => u.vyuha && u.vyuha.rush)); app.audio.play('click'); }
++    else if (act === 'lie') { const men = inp.ownUnits().filter((u) => u.type !== 'villager'); g.cmdLie(men, !men.every((u) => u.vyuha && u.vyuha.lie)); app.audio.play('click'); }
+     else if (act === 'gather') app.view.gather = !app.view.gather;
+     else if (act === 'delete') { if (performance.now() - (this.called || 0) > 700) app.deleteSelected(); } // a double tap that called people must not send them away
+     else if (act === 'place') inp.place();
+@@ -247,7 +254,7 @@ export class UI {
+     $('hud').classList.toggle('march', !!(g.mission && g.mission.nobuild && g.mission.notrain) || !g.ents.some((e) => e.owner === 0 && !e.dead && (e.kind === 'building' || e.type === 'villager'))); // an army without a town
+     $('hud').classList.toggle('bare', !!(g.mission && g.mission.nobuild) && RES.every((r) => !p.res[r])); // masons, but nothing to pay with
+     const v = app.view, over = v.hover, own = app.input.ownUnits();
+-    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1 && !over.fled) || v.amove) ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
++    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1 && !over.fled && !v.mode) || v.amove || v.mode === 'patrol') ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
+     if (app.renderer.canvas.dataset.cur !== cur) app.renderer.canvas.dataset.cur = cur;
+     this.el.pop.textContent = p.pop + '/' + p.popCap;
+     this.el.pop.parentElement.classList.toggle('warn', p.pop >= p.popCap);
+@@ -374,7 +381,20 @@ export class UI {
+         btn('amove', '', ico('amove'), 'Attack-move', 'March to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
+         const firm = units.every((u) => u.type === 'villager' || u.firm); // one name for the button, always; it is lit while they do so
+         btn('stance', firm ? 1 : 0, ico('hold'), 'Hold ground', firm ? 'They stand and strike what comes near. Press: they run after the enemy again.' : 'They stay where they are, strike what comes near and run after nobody.', 'plate' + (firm ? ' on' : ''));
+-        hint = hint || (v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
++        // the orders of js/orders.js. Their keys work while no villager is among the chosen, whose letters build.
++        const men = units.filter((u) => u.type !== 'villager'), keys = men.length === units.length, order = (act, arg, icon, label, text, key, on) => { btn(act, arg, ico(icon), label, text, 'plate' + (on ? ' on' : '')); if (keys) btns[btns.length - 1] = btns[btns.length - 1].replace('<button ', `<button data-key="${key}" `); };
++        order('guard', '', 'guard', 'Guard', 'Guard: then click one of your own people, a building or a place. They go with it, strike who strikes it or comes near, and return to it. A right click on one of your own does the same.', 'g', v.mode === 'guard');
++        order('patrol', '', 'patrol', 'Patrol', 'Patrol: then click a place. They go to and fro between here and there and fight what they meet. With Shift: more places.', 't', v.mode === 'patrol');
++        const wait = men.every((u) => u.vyuha && u.vyuha.lie), rush = men.every((u) => u.vyuha && u.vyuha.rush);
++        order('lie', '', 'wait', 'Lie in wait', wait ? 'They lie in wait and strike nobody until one of them is struck. Press: they fight as ever.' : 'Lie in wait: they strike nobody until one of them is struck. They are not hidden.', 'z', wait);
++        if (men.length > 1) {
++          order('pace', '', rush ? 'rush' : 'together', rush ? 'Own speed' : 'March together', rush ? 'Each goes at his own speed: the fast arrive first. Press: they march together.' : 'They march together at the pace of the slowest. Press: each goes at his own speed.', 'm', rush);
++          const now = men.every((u) => formOf(u) === formOf(men[0])) ? formOf(men[0]) : undefined;
++          order('form', '', 'f_free', 'As they stand', 'No formation: they go as a crowd and stand in plain rows.', 'n', now === null);
++          for (const [k, f] of Object.entries(FORMS)) order('form', k, 'f_' + k, f.plain, `${f.name}, the ${f.plain.toLowerCase()}. ${f.hint} They keep it on the march.`, f.key, now === k);
++          order('front', '', 'front', 'Draw the front', 'Draw the front: press this, then hold the right button and draw a line where they are to stand. That is the place, the breadth and the facing: drawn from left to right they look away from you. Holding Alt while you draw does the same. Without it the right button draws the box that selects.', 'f', !!v.drawFront);
++        }
++        hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
+       }
+       if (units.some((u) => u.def.boat && u.guests && u.guests.length)) btn('out', '', ico('out'), 'Go ashore', 'The men on board step onto the bank. Or send the boat to a place on land.', 'plate on');
+       if (!narrow) shelter();
+diff --git a/tools/blender/panel.py b/tools/blender/panel.py
+index 45976e6..1187bce 100644
+--- a/tools/blender/panel.py
++++ b/tools/blender/panel.py
+@@ -115,17 +115,6 @@ def people_i():
+     p = flat((-8, 8, 0)); a = link(bpy.data.objects.new('k', None), p, (0, 0, -.6)); head(a, .42, .22, .74, '#84502e', '#c9a253', '#b02c22'); head(p, -.16, -.02, 1.06)
+ 
+ 
+-def stop_i():
+-    """A raised palm, fingertips and palm reddened with lac: halt."""
+-    p = flat((-14, 14, 0)); sk, red = plain('#b87a48', .55), lac('#9c1f12'); rod((-.02, -.98, -.05), (0, -.5, 0), .21, sk, p, seg=14)
+-    for y in (-.86, -.72): tube(ringpts(.24, .24, 0, n=18), .055, bronze(BRONZE_L), link(bpy.data.objects.new('r', None), p, (0, y, 0), (90, 0, 0)), 7, True)
+-    ball(.46, sk, p, (0, -.18, 0), (.95, 1.02, .42), seg=22); ball(.21, red, p, (0, -.17, .15), (1, 1, .32), seg=16)
+-    for k in range(8): a = k * math.pi / 4; ball(.045, red, p, (.29 * math.cos(a), -.17 + .29 * math.sin(a), .155), (1, 1, .5), seg=8)
+-    for x0, y0, x1, y1, r in ((-.31, .1, -.43, .62, .1), (-.11, .2, -.15, .86, .112), (.1, .2, .13, .84, .11), (.3, .1, .4, .6, .098)):
+-        m = V((x0, y0, .02)).lerp(V((x1, y1, .06)), .55); q = [V((x0, y0 - .1, 0)), V((x0, y0, .03)), m, V((x1, y1, .04))]; tube(q, [r * 1.05, r * 1.05, r, r * .9], sk, p, 12); ball(r * .95, red, p, (x1, y1, .04), (1, 1.5, 1), seg=12); tube([m + V((-r * .8, 0, r * .75)), m + V((r * .8, 0, r * .75))], .016, plain('#7a4826'), p, 5)
+-    tube([V((.3, -.42, 0)), V((.5, -.18, .06)), V((.68, .06, .1))], [.15, .12, .095], sk, p, 12); ball(.09, red, p, (.71, .1, .1), (1, 1.4, 1), seg=12)
+-
+-
+ def sword(p, s=1., rz=0, at=(0, 0, 0)):
+     q = link(bpy.data.objects.new('s', None), p, at, (0, 0, rz)); q.scale = (s,) * 3; st = mat('#c9d3dc', .25, .3, .08, 6); w = .12
+     v = [(-w, -.3, 0), (0, -.3, .06), (w, -.3, 0), (-w * 1.2, .7, 0), (0, .7, .06), (w * 1.2, .7, 0), (0, 1.0, 0), (0, -.3, -.05), (0, .7, -.05)]
+@@ -262,10 +251,127 @@ def pursue_i():
+         for t in range(4): ball(.045, c, z, (-.1 + t * .065, .33 - abs(t - 1.2) * .025, 0), (1, 1, .6), seg=7)
+ 
+ 
++# ---- the orders of an army (js/orders.js): small shields for the men, seen as they stand on the field, the front towards the top
++OCHRE, MADDER = '#a66f28', '#9c2a1c'   # hide shields, plain and reddened: the colours of the bar
++
++
++def buckler(p, x, y, s=1., col=OCHRE, boss=BRONZE_L):
++    q = link(bpy.data.objects.new('k', None), p, (x, y, 0)); q.scale = (s,) * 3
++    loft([(-.04, .3, .3), (.02, .29, .29), (.09, .2, .2), (.12, .07, .07)], lac(col), q, seg=20); tube(ringpts(.3, .3, .0, n=20), .045, bronze(BRONZE_L), q, 6, True); ball(.085, bronze(boss), q, (0, 0, .13), (1, 1, .8), seg=10); return q
++
++
++def tip(p, y, s=1.):
++    """The spear point before a formation: this way they face."""
++    st = mat('#c9d3dc', .25, .3, .08, 6); mesh([(-.16 * s, y, 0), (0, y, .08 * s), (.16 * s, y, 0), (0, y + .42 * s, 0), (0, y, -.06 * s)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False); ball(.07 * s, bronze(BRONZE_L), p, (0, y - .02, 0), (1, 1.3, 1), seg=8)
++
++
++def form_i(kind):
++    p = flat((-12, 10, 0)); red = MADDER
++    if kind == 'line':
++        for k in range(5): buckler(p, -1.04 + k * .52, .12, .8)
++        for k in range(4): buckler(p, -.78 + k * .52, -.44, .8, red)
++        tip(p, .52)
++    elif kind == 'column':
++        for r in range(4):
++            for c in (-.28, .28): buckler(p, c, .42 - r * .5, .8, red if r > 1 else OCHRE)
++        tip(p, .8, .9)
++    elif kind == 'wedge':
++        for r in range(4):
++            for c in range(r + 1): buckler(p, (c - r / 2) * .56, .5 - r * .47, .8, red if r == 3 else OCHRE)
++        tip(p, .86, .9)
++    elif kind == 'ring':
++        for k in range(8): a = k * math.pi / 4 + math.pi / 8; buckler(p, .82 * math.cos(a), -.06 + .82 * math.sin(a), .78)
++        parasol(p, 0, -.34, .62)
++    elif kind == 'loose':
++        for x, y in ((-.86, .5), (0, .5), (.86, .5), (-.43, -.4), (.43, -.4)): buckler(p, x, y - .12, .74, red if y < 0 else OCHRE)
++        tip(p, .72, .8)
++    elif kind == 'front':  # the front that is drawn: a cord between two stakes, the men behind it
++        for x in (-.95, .95): rod((x, -.2, 0), (x, .5, 0), .055, plain('#a06a36'), p); ball(.09, bronze(BRONZE_L), p, (x, .54, 0))
++        tube([(-.95, .3, 0), (-.4, .24, .04), (0, .22, .05), (.4, .24, .04), (.95, .3, 0)], .04, plain(IVORY, .8), p, 6)
++        for k in range(3): buckler(p, -.56 + k * .56, -.5, .8, red if k == 1 else OCHRE)
++        tip(p, .5, .95)
++    else:  # as they stand
++        for x, y, c in ((-.7, .34, 0), (-.06, .56, 1), (.62, .2, 0), (-.4, -.42, 1), (.3, -.5, 0), (.84, -.36, 1)): buckler(p, x, y, .78, red if c else OCHRE)
++
++
++def parasol(p, x, y, s=1.):
++    """A parasol of state, as the bar's own carvings show it: the one who is guarded."""
++    q = link(bpy.data.objects.new('u', None), p, (x, y, 0)); q.scale = (s,) * 3
++    rod((0, -.75, -.05), (0, .62, -.05), .05, plain('#a06a36'), q); c = link(bpy.data.objects.new('c', None), q, (0, .52, 0))
++    loft([(0, .74, .5), (.1, .7, .47), (.24, .52, .35), (.36, .26, .18), (.42, .06, .05)], lac(MADDER), c, rot=(-90, 0, 0), seg=28)
++    tube(ringpts(.74, .5, 0, n=28), .05, bronze(BRONZE_L), link(bpy.data.objects.new('r', None), c, (0, 0, 0), (90, 0, 0)), 7, True)
++    for k in range(7): ball(.055, bronze(BRONZE_L), c, (-.66 + k * .22, -.09, .5 * math.sqrt(max(0, 1 - ((-.66 + k * .22) / .74) ** 2))), seg=8)
++    ball(.1, bronze(BRONZE_L), c, (0, .5, 0), (1, 1.3, 1), seg=10); return q
++
++
++def guard_i():
++    """Shields before a parasol: the one under it we guard."""
++    p = flat((-12, 12, 0)); parasol(p, .05, .1, 1.25)
++    for x, y, c in ((-.72, -.62, OCHRE), (0, -.84, MADDER), (.74, -.62, OCHRE)): buckler(p, x, y, 1.15, c)
++
++
++def stop_i():
++    """A spear planted point down among stones, its pennon hanging still: halt."""
++    p = flat((-14, 12, 0)); st = mat('#c9d3dc', .25, .3, .08, 6)
++    for k in range(5): ball(.22, mat(('#8f8a7c', '#a69e8c', '#7e796c')[k % 3], .9, 0, .4, 6), p, (-.74 + k * .37, -.9, .0), (1.1, .62, .9), seg=10)
++    rod((0, -.7, -.1), (0, .98, -.1), .07, plain('#b07a42'), p); mesh([(-.17, -.58, -.1), (0, -.58, -.02), (.17, -.58, -.1), (0, -1.0, -.1), (0, -.58, -.17)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False)
++    ball(.1, bronze(BRONZE_L), p, (0, 1.02, -.1), (1, 1.2, 1)); ball(.085, bronze(BRONZE_L), p, (0, -.55, -.1), (1, 1.3, 1)); v, f = [], []
++    for i in range(7):
++        for j in range(9): t = j / 8; v.append((.06 + i / 6 * (.5 - .2 * t) + .05 * math.sin(t * 6 + i * .5) * t, .92 - t * .95 - i / 6 * .1 * t, -.06 + .05 * math.sin(t * 7 + i)))
++    for i in range(6):
++        for j in range(8): f.append((i * 9 + j, i * 9 + 1 + j, i * 9 + 10 + j, i * 9 + 9 + j))
++    mesh(v, f, mat('#b02414', .8, 0, .15, 6), p)
++
++
++def pennon(p, x, y, h=1.2, col='#b02414'):
++    rod((x, y, 0), (x, y + h, 0), .05, plain('#a06a36'), p); ball(.085, bronze(BRONZE_L), p, (x, y + h + .04, 0)); v, f = [], []
++    for i in range(9):
++        for j in range(5): t = i / 8; v.append((x + .03 + t * .62, y + h - .04 - t * .16 - j / 4 * (.46 * (1 - t) + .02), .08 * math.sin(t * 7) * t ** .5))
++    for i in range(8):
++        for j in range(4): f.append((i * 5 + j, i * 5 + 1 + j, i * 5 + 6 + j, i * 5 + 5 + j))
++    mesh(v, f, mat(col, .8, 0, .15, 6), p)
++
++
++def patrol_i():
++    """Two pennons and the footprints between them, there and back."""
++    p = flat((-10, 12, 0)); pennon(p, -.95, -.3, 1.3); pennon(p, .45, -.3, 1.3); c = plain('#d9b98a', .9)
++    for k, (x, y, rz) in enumerate(((-.52, -.36, -80), (-.14, -.2, -80), (.22, -.38, -80), (.16, -.86, 100), (-.2, -.7, 100), (-.56, -.88, 100))):
++        z = link(bpy.data.objects.new('z', None), p, (x, y, -.05), (0, 0, rz)); z.scale = (.7,) * 3; ball(.15, c, z, (0, .12, 0), (.8, 1.25, .4), seg=12); ball(.11, c, z, (0, -.17, 0), (.85, 1.1, .4), seg=10)
++    for x in (-.95, .45): ball(.16, mat('#8f8a7c', .9, 0, .4, 6), p, (x, -.36, .0), (1.2, .6, .9), seg=10)
++
++
++def wait_i():
++    """A shield and a spear point behind tall dry grass: they lie in wait."""
++    p = flat((-12, 10, 0)); q = buckler(p, .1, .12, 2.0); st = mat('#c9d3dc', .25, .3, .08, 6)
++    rod((-.52, -.3, -.2), (-.52, .7, -.2), .05, plain('#b07a42'), p); mesh([(-.66, .7, -.2), (-.52, .7, -.13), (-.38, .7, -.2), (-.52, 1.1, -.2), (-.52, .7, -.26)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False)
++    grass = [mat(c, .75, 0, .3, 8, .2) for c in ('#4f7a34', '#7d8a3c', '#a8923f')]
++    for k in range(19): # tall dry grass, thin uneven blades: no flower, no bud
++        x = -.86 + k * .095 + .03 * math.sin(k * 5.1); leaf(p, (x, -1.04), 90 - x * 13 + 17 * math.sin(k * 2.3), 1.12 + .34 * math.sin(k * 3.7), .17, grass[(k * 2 + k // 3) % 3], h=.05, z=.3 + .03 * (k % 4), lift=.05)
++
++
++def arrow(p, x, y0, y1, col='#b02414'):
++    st = mat('#c9d3dc', .25, .3, .08, 6); rod((x, y0, 0), (x, y1, 0), .055, plain('#b07a42'), p); mesh([(x - .15, y1, 0), (x, y1, .08), (x + .15, y1, 0), (x, y1 + .4, 0), (x, y1, -.06)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False)
++    for s in (-1, 1): mesh([(x, y0 + .34, 0), (x + s * .19, y0 + .18, .02), (x + s * .19, y0 - .08, .02), (x, y0 + .04, 0)], [(0, 1, 2, 3)], mat(col, .8, 0, .15, 6), p, smooth=False)
++
++
++def pace_i(rush):
++    """Three arrows: bound together side by side, they march as one; each flying as far as it can, everybody at his own speed."""
++    p = flat((-10, 12, 0))
++    if rush:
++        for x, y0, y1 in ((-.6, -.92, -.16), (0, -.5, .56), (.6, -.78, .14)): arrow(p, x, y0, y1)
++        for x, y in ((-.6, -1.02), (.6, -.9), (0, -.64)): ball(.11, plain('#d9c9a8', .95), p, (x, y - .08, 0), (1.6, .7, .5), seg=8)
++    else:
++        for x in (-.3, 0, .3): arrow(p, x, -.9, .5)
++        for y in (-.36, -.24): tube([(-.44, y, .0), (-.3, y, .1), (0, y, .12), (.3, y, .1), (.44, y, .0)], .06, lac('#c9a253'), p, 7)
++        ball(.1, bronze(BRONZE_L), p, (0, -.3, .16), (1, 1.2, .7), seg=10)
++
++
+ # name: (model, units across the cell, height of the ground in the cell)
+ ICONS = {'food': (food, 1.8, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 2.35, .5), 'build': (build_i, 2.0, .5),
+          'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'turn': (turn_i, 2.3, .5), 'foe1': (lambda: foe_i(1), 2.7, .5), 'foe2': (lambda: foe_i(2), 2.5, .5), 'foe3': (lambda: foe_i(3), 2.4, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5),
+-         'bell': (bell_i, 2.15, .52), 'inside': (lambda: door_i(1), 2.35, .5), 'out': (lambda: door_i(-1), 2.35, .5), 'hold': (hold_i, 2.4, .48), 'pursue': (pursue_i, 2.3, .5)}
++         'bell': (bell_i, 2.15, .52), 'inside': (lambda: door_i(1), 2.35, .5), 'out': (lambda: door_i(-1), 2.35, .5), 'hold': (hold_i, 2.4, .48), 'pursue': (pursue_i, 2.3, .5),
++         'front': (lambda: form_i('front'), 2.5, .5), 'f_free': (lambda: form_i('free'), 2.25, .5), 'f_line': (lambda: form_i('line'), 2.5, .52), 'f_column': (lambda: form_i('column'), 2.62, .5), 'f_wedge': (lambda: form_i('wedge'), 2.5, .5), 'f_ring': (lambda: form_i('ring'), 2.3, .5), 'f_loose': (lambda: form_i('loose'), 2.3, .5),
++         'guard': (guard_i, 2.3, .5), 'patrol': (patrol_i, 2.35, .5), 'wait': (wait_i, 2.45, .5), 'together': (lambda: pace_i(0), 2.05, .5), 'rush': (lambda: pace_i(1), 2.1, .5)}
+ 
+ 
+ def icon(n):
+diff --git a/tools/tests/orders.mjs b/tools/tests/orders.mjs
+new file mode 100644
+index 0000000..a049fbc
+--- /dev/null
++++ b/tools/tests/orders.mjs
+@@ -0,0 +1,315 @@
++// node tools/tests/orders.mjs [part ...]: the orders of js/orders.js. Parts: shapes open front charge woods gate boats guard patrol wait ranks pace stays save quiet. Without a part: all, one after the other.
++// Leaves with an error if anything fails. Each part builds its own small field in an open match, so that no battle has to be fetched.
++import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { freeze, thaw } from '../../js/save.js'; import { T_WATER, T_GRASS } from '../../js/map.js';
++import { shape, gapOf, FORMS, placesAt, wardsOf } from '../../js/orders.js'; import { points } from '../../js/boats.js';
++
++const parts = process.argv.slice(2), want = (p) => !parts.length || parts.includes(p); let faults = 0;
++const check = (ok, what) => { if (!ok) { faults++; console.log('  FAULT ' + what); } return ok; };
++const MIX = [['spearman', 20], ['swordsman', 12], ['archer', 14], ['horseman', 8], ['elephant', 3], ['villager', 3]]; // sixty of six kinds
++const KINDS = Object.keys(FORMS);
++
++// A game with a bare field of w by h tiles; gives the game and the corner of the field.
++function fieldGame(w, h, seed = 3) {
++  const g = new Game({ seed, size: 128, herds: false }), N = g.map.size; let best = null, low = 1e9;
++  for (let j = 4; j < N - h - 4; j += 3) for (let i = 4; i < N - w - 4; i += 3) {
++    let bad = 0;
++    for (let y = 0; y < h && bad < 1e6; y++) for (let x = 0; x < w; x++) { if (!g.map.inside(i + x, j + y) || g.map.terrain[g.map.idx(i + x, j + y)] === T_WATER) { bad = 1e6; break; } if (!g.map.passable(i + x, j + y, 0)) bad++; }
++    if (g.ents.some((e) => e.kind === 'building' && e.x > i - 8 && e.x < i + w + 8 && e.y > j - 8 && e.y < j + h + 8)) bad += 1e5;
++    if (bad < low) { low = bad; best = [i, j]; }
++  }
++  for (const e of g.ents) if (e.kind === 'node' && e.tx >= best[0] && e.tx < best[0] + w && e.ty >= best[1] && e.ty < best[1] + h) { g.stand(e, false); e.dead = true; }
++  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = g.map.idx(best[0] + x, best[1] + y); g.map.block[k] = 0; g.map.occ[k] = 0; }
++  g.tick(1 / 30);
++  return { g, fx: best[0], fy: best[1] };
++}
++const troop = (g, x, y, mix = MIX, owner = 0) => { const out = []; let k = 0; for (const [t, n] of mix) for (let i = 0; i < n; i++) { out.push(g.addUnit(t, owner, x + (k % 8) * 0.9, y + Math.floor(k / 8) * 0.9)); k++; } return out; };
++const run = (g, T, each) => { const end = g.time + T; while (g.time < end) { g.tick(1 / 30); g.events.length = 0; if (each && each() === true) return true; } return false; };
++const body = (g) => Object.values((g.vyuhas && g.vyuhas.list) || {})[0];
++const slotOf = (b, u) => { const [a, d] = b.slots[u.id]; return { x: b.x - Math.cos(b.ang) * d - Math.sin(b.ang) * a, y: b.y - Math.sin(b.ang) * d + Math.cos(b.ang) * a }; };
++const apart = (g, units, part = 0.8) => { let n = 0; for (let i = 0; i < units.length; i++) for (let j = i + 1; j < units.length; j++) if (Math.hypot(units[i].x - units[j].x, units[i].y - units[j].y) < (gapOf(units[i]) + gapOf(units[j])) / 2 * part) n++; return n; };
++
++if (want('shapes')) {
++  console.log('shapes: every place is one man\'s alone');
++  const g = new Game({ seed: 2, size: 100, herds: false });
++  const troops = { sixty: MIX, eighty: [['spearman', 40], ['archer', 30], ['swordsman', 10]], riders: [['horseman', 12]], beasts: [['elephant', 6], ['horseman', 4]], led: [['spearman', 9], ['archer', 4], ['porus', 1]], two: [['spearman', 2]], guns: [['cannon', 3], ['matchlockman', 10], ['spearman', 8]] };
++  for (const [name, mix] of Object.entries(troops)) {
++    const units = troop(g, 50, 50, mix);
++    for (const kind of KINDS) for (const wide of [0, 9]) {
++      const sh = shape(units, kind, wide), P = [...sh.slots]; let close = 0;
++      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (Math.hypot(P[i][1][0] - P[j][1][0], P[i][1][1] - P[j][1][1]) < (gapOf(P[i][0]) + gapOf(P[j][0])) / 2 * 0.93) close++;
++      check(P.length === units.length && !close, `${name} in ${kind}${wide ? ' of breadth 9' : ''}: ${P.length} places for ${units.length}, ${close} pairs too close`);
++      check(sh.half < 20 && sh.deep < 45, `${name} in ${kind}: ${(sh.half * 2).toFixed(1)} broad, ${sh.deep.toFixed(1)} deep`);
++    }
++    const p = [...shape(units, 'line', 0).slots].find(([u]) => u.def.hero);
++    if (p) check(p[1][1] > -shape(units, 'line', 0).deep / 2 + 0.5, `${name}: the leader stands in the first rank of the line`);
++    for (const u of units) { u.dead = true; }
++  }
++}
++
++if (want('open')) {
++  console.log('open land: forty tiles, arrival together, places kept');
++  for (const kind of KINDS) {
++    const { g, fx, fy } = fieldGame(64, 30), units = troop(g, fx + 4, fy + 11);
++    g.cmdForm(units, kind); run(g, 14);
++    check(units.every((u) => !u.order), `${kind}: formed on the spot in 14 s (${units.filter((u) => u.order).length} still on the way)`);
++    check(!apart(g, units), `${kind}: ${apart(g, units)} pairs stand in each other's place after forming`);
++    const t0 = g.time; let first = 0, last = 0, worst = 0, seen = 0, off = 0;
++    g.cmdMarch(units, fx + 50, fy + 15);
++    run(g, 90, () => {
++      const b = body(g), n = units.filter((u) => !u.order).length; if (n && !first) first = g.time; if (n === units.length) { last = g.time; return true; }
++      if (b && b.s > 6 && !b.done && b.mode === 'form' && Math.round(g.time * 30) % 15 === 0) for (const u of units) { const p = slotOf(b, u), d = Math.hypot(u.x - p.x, u.y - p.y); seen++; if (d > 0.5) off++; if (d > worst) worst = d; }
++      return false;
++    });
++    run(g, 0.1); const xs = units.map((u) => u.x), ys = units.map((u) => u.y), moved = Math.hypot((Math.min(...xs) + Math.max(...xs)) / 2 - fx - 50, (Math.min(...ys) + Math.max(...ys)) / 2 - fy - 15);
++    console.log(`  ${kind}: ${(last - t0).toFixed(1)} s, first to last ${(last - first).toFixed(2)} s, farthest from a place on the march ${worst.toFixed(2)} tiles (${off} of ${seen} looks beyond half a tile), middle ${moved.toFixed(1)} from the goal`);
++    check(last > 0, `${kind}: all arrive within 90 s`); check(last - first <= 2, `${kind}: they arrive together (${(last - first).toFixed(1)} s apart)`);
++    check(worst <= 0.5, `${kind}: places kept within half a tile on the march (${worst.toFixed(2)})`); check(moved < 2.5, `${kind}: the middle of the troop is at the goal`);
++    check(!apart(g, units), `${kind}: nobody in another's place at the goal (${apart(g, units)})`); check(units.every((u) => g.map.passableAt(u.x, u.y, 0)), `${kind}: everybody on free ground`);
++    check(!g.vyuhas || !Object.keys(g.vyuhas.list).length, `${kind}: the body is gone when the march is over`);
++  }
++}
++
++if (want('front')) {
++  console.log('front: drawn with the right button, they stand where the dots were and look that way');
++  const { g, fx, fy } = fieldGame(64, 30), units = troop(g, fx + 30, fy + 11), men = units.filter((u) => u.type !== 'villager');
++  g.cmdForm(units, 'line'); run(g, 12);
++  for (const [look, wide, X, Y] of [[-Math.PI / 2, 8, fx + 16, fy + 14], [0, 16, fx + 30, fy + 14], [Math.PI * 0.75, 5, fx + 44, fy + 12]]) {
++    const dots = placesAt(g, units, 'line', X, Y, look, wide), t0 = g.time;
++    g.cmdMarch(units, X, Y, { look, wide, kind: 'line' });
++    check(run(g, 90, () => units.every((u) => !u.order)), 'they arrive within 90 s');
++    let off = 0; for (const [u, p] of dots) { let d = 99; for (const v of units) if (v.type === u.type) d = Math.min(d, Math.hypot(p.x - v.x, p.y - v.y)); off = Math.max(off, d); }
++    const dir = ((Math.round(look / (Math.PI / 4)) % 8) + 8) % 8, facing = men.filter((u) => u.dir === dir).length;
++    console.log(`  breadth ${wide}: ${(g.time - t0).toFixed(1)} s, farthest dot from a man of its kind ${off.toFixed(2)}, ${facing} of ${men.length} look the way that was drawn`);
++    check(off < 0.6, `breadth ${wide}: a man of the right kind on every dot (${off.toFixed(2)})`); check(facing === men.length, `breadth ${wide}: all look the way that was drawn`); check(!apart(g, units), `breadth ${wide}: places free`);
++  }
++}
++
++if (want('charge')) {
++  console.log('charge: on an attack-move they keep their ranks until the first of them touches the enemy');
++  for (const kind of ['line', 'wedge']) {
++    const { g, fx, fy } = fieldGame(64, 30), units = troop(g, fx + 4, fy + 11, MIX.filter((m) => m[0] !== 'villager')), foes = troop(g, fx + 40, fy + 10, [['spearman', 16], ['archer', 6]], 1);
++    g.cmdStance(foes, 'hold'); g.cmdForm(units, kind); run(g, 12);
++    g.cmdMarch(units, fx + 44, fy + 13, { amove: true });
++    let off = 0, met = 0, seen = 0;
++    run(g, 60, () => { const b = body(g); if (!b) return true; if (units.some((u) => u.order && u.order.t === 'attack')) { met = g.time; return true; } if (g.time % 0.5 < 0.04 && b.s > 3) { seen++; for (const u of units) { const p = slotOf(b, u); off = Math.max(off, Math.hypot(p.x - u.x, p.y - u.y)); } } return false; });
++    const first = units.reduce((m, u) => Math.min(m, foes.reduce((n, f) => Math.min(n, Math.hypot(f.x - u.x, f.y - u.y)), 99)), 99);
++    console.log(`  ${kind}: farthest from his place before the first blow ${off.toFixed(2)} (looked ${seen} times); the nearest enemy was then ${first.toFixed(1)} tiles away`);
++    check(met > 0, `${kind}: they met the enemy`); check(seen > 8 && off < 0.75, `${kind}: ranks kept until then (${off.toFixed(2)})`); check(first < 8, `${kind}: nobody ran ahead from afar (${first.toFixed(1)})`);
++    run(g, 90, () => foes.every((f) => f.dead)); const left = units.filter((u) => !u.dead);
++    check(foes.every((f) => f.dead), `${kind}: the enemy is beaten (${foes.filter((f) => !f.dead).length} left)`);
++    check(run(g, 60, () => left.every((u) => !u.order)), `${kind}: afterwards they go on to the place and stand (${left.filter((u) => u.order).length} still busy)`);
++    const c = left.reduce((a, u) => [a[0] + u.x / left.length, a[1] + u.y / left.length], [0, 0]); check(Math.hypot(c[0] - fx - 44, c[1] - fy - 13) < 4, `${kind}: they stand at the place given (${(c[0] - fx).toFixed(1)}, ${(c[1] - fy).toFixed(1)})`);
++  }
++}
++
++if (want('woods')) {
++  console.log('woods: sent to a place among trees they do not grind: there within the time of open land and half as much again, and they stand still');
++  for (const kind of ['wedge', 'line', 'ring']) {
++    const times = [];
++    for (const trees of [false, true]) {
++      const { g, fx, fy } = fieldGame(64, 30), units = troop(g, fx + 4, fy + 11), X = fx + 46, Y = fy + 14; let n = 0;
++      if (trees) for (let y = fy + 3; y < fy + 27; y++) for (let x = fx + 36; x < fx + 60; x++) if (((x * 7 + y * 13 + ((x * y) % 5)) % 9 < 3) && !(x === X && y === Y)) { g.addNode('tree', x, y); n++; }
++      g.cmdForm(units, kind); run(g, 12);
++      const t0 = g.time; g.cmdMarch(units, X + 0.5, Y + 0.5);
++      const done = run(g, 200, () => units.every((u) => !u.order)); times.push(g.time - t0);
++      if (!trees) continue;
++      const c = units.reduce((a, u) => [a[0] + u.x / units.length, a[1] + u.y / units.length], [0, 0]), bad = units.filter((u) => !g.map.passableAt(u.x, u.y, 0)).length;
++      const was = units.map((u) => [u.x, u.y]); run(g, 6); const moved = units.filter((u, k) => Math.hypot(u.x - was[k][0], u.y - was[k][1]) > 0.3).length, how = units.map((u, k) => [u.type, Math.hypot(u.x - was[k][0], u.y - was[k][1]).toFixed(1), u.order && u.order.t]).filter((q) => q[1] > 0.3).join(' '), far = Math.max(...units.map((u) => Math.hypot(u.x - X, u.y - Y)));
++      console.log(`  ${kind}: open land ${times[0].toFixed(1)} s, among ${n} trees ${times[1].toFixed(1)} s; middle ${Math.hypot(c[0] - X, c[1] - Y).toFixed(1)} from the place, farthest man ${far.toFixed(1)}, too close ${apart(g, units, 0.45)}`);
++      check(done, `${kind}: all stand within 200 s (${units.filter((u) => u.order).length} still busy)`); check(times[1] <= times[0] * 1.5, `${kind}: within the open-land time and half as much again (${times[1].toFixed(1)} against ${times[0].toFixed(1)})`);
++      check(!bad, `${kind}: nobody stands in a tree (${bad})`); check(!moved, `${kind}: they stand still afterwards (${moved} moved: ${how})`); check(Math.hypot(c[0] - X, c[1] - Y) < 5 && far < 12, `${kind}: they are at the place, and nobody was left behind (${far.toFixed(1)})`); check(apart(g, units, 0.45) < 4, `${kind}: hardly anybody in another's place (${apart(g, units, 0.45)})`);
++    }
++  }
++  for (const kind of ['line', 'wedge']) { // a very thick wood, four tiles in nine full: it may take its time, but everybody comes to the place that was found for him
++    const { g, fx, fy } = fieldGame(64, 30), units = troop(g, fx + 4, fy + 11), X = fx + 46, Y = fy + 14, own = new Map(); let n = 0;
++    for (let y = fy + 3; y < fy + 27; y++) for (let x = fx + 36; x < fx + 60; x++) if (((x * 7 + y * 13 + ((x * y + 3) % 5) + 3) % 9 < 4) && !(x === X && y === Y)) { g.addNode('tree', x, y); n++; }
++    g.cmdForm(units, kind); run(g, 12); const t0 = g.time; g.cmdMarch(units, X + 0.5, Y + 0.5);
++    const done = run(g, 120, () => { const b = body(g); if (b && b.end) for (const id in b.end) own.set(+id, b.end[id]); return units.every((u) => !u.order); }), off = units.map((u) => { const p = own.get(u.id); return p ? Math.hypot(p[0] - u.x, p[1] - u.y) : 99; });
++    console.log(`  ${kind} in a thick wood of ${n} trees: ${(g.time - t0).toFixed(1)} s, farthest from his own place ${Math.max(...off).toFixed(1)} tiles`); check(done, `${kind}: all stand (${units.filter((u) => u.order).length} busy)`); check(Math.max(...off) < 1.5, `${kind}: nobody was left behind in the thick wood`);
++  }
++}
++
++if (want('gate')) {
++  console.log('gate: sixty through a gate two tiles wide, no jam');
++  for (const kind of KINDS) {
++    const { g, fx, fy } = fieldGame(64, 30), units = troop(g, fx + 4, fy + 11), X = fx + 26, Y = fy + 12;
++    for (let y = fy - 16; y < fy + 46; y++) if ((y < Y || y >= Y + 4) && g.map.inside(X, y) && g.map.passable(X, y)) g.addBuilding('wall', 0, X, y, true);
++    g.addBuilding('gate_y', 0, X, Y, true);
++    g.cmdForm(units, kind); run(g, 12);
++    const t0 = g.time, through = new Set(); let offDoor = 0, filed = 0, still = 0, was = new Map();
++    g.cmdMarch(units, fx + 48, fy + 14);
++    const done = run(g, 130, () => { const b = body(g); if (b && b.mode === 'file') filed++; for (const u of units) if (Math.floor(u.x) === X) { through.add(u.id); if (u.y < Y + 1 || u.y >= Y + 3) offDoor++; } return units.every((u) => !u.order); });
++    console.log(`  ${kind}: ${(g.time - t0).toFixed(1)} s, ${through.size} through the door, in column for ${(filed / 30).toFixed(0)} s`);
++    check(done, `${kind}: through the gate and formed within 130 s (${units.filter((u) => u.order).length} still on the way)`); check(through.size === units.length && !offDoor, `${kind}: everybody went through the door`);
++    check(kind === 'column' || filed > 0, `${kind}: it fell into column by itself`); check(units.every((u) => u.x > X + 1), `${kind}: everybody is beyond the wall`); check(!apart(g, units), `${kind}: places free behind the gate (${apart(g, units)})`);
++  }
++}
++
++if (want('boats')) {
++  console.log('boats: in formation over open water, through a strait, to a crowded bank, into battle, on patrol and as an escort');
++  const FLEET = [['bachari', 6], ['galbat', 4], ['rivghurab', 2]];
++  const sea = (w, h, strait) => { // open water of w by h tiles with a bank of three tiles all round; strait: a dam across it with an opening so many tiles wide
++    const f = fieldGame(w + 6, h + 6), m = f.g.map; for (let y = 3; y < h + 3; y++) for (let x = 3; x < w + 3; x++) m.terrain[m.idx(f.fx + x, f.fy + y)] = strait && x > w * 0.5 && x < w * 0.5 + 4 && Math.abs(y - (h / 2 + 3)) > strait / 2 ? T_GRASS : T_WATER;
++    m.deep = null; return { ...f, fx: f.fx + 3, fy: f.fy + 3 };
++  };
++  const fleet = (g, x, y, mix = FLEET, owner = 0, peace = true) => { const out = []; let k = 0; for (const [t, n] of mix) for (let i = 0; i < n; i++, k++) { const u = g.addUnit(t, owner, 0, 0); u.x = x + (k % 2) * 8.5; u.y = y + Math.floor(k / 2) * 3; u.dir = 0; if (peace) u.scanT = 1e9; out.push(u); } return out; };
++  const touch = (us) => { let n = 0; for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) if (Math.hypot(us[i].x - us[j].x, us[i].y - us[j].y) < 8 && points(us[i]).some((p) => points(us[j]).some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < (us[i].def.beam + us[j].def.beam) * 0.4))) n++; return n; };
++  const dry = (g, us) => us.filter((u) => g.map.dry(u.x, u.y)).length;
++  for (const kind of KINDS) for (const strait of kind === 'line' || kind === 'loose' ? [0, 9] : [0]) {
++    const { g, fx, fy } = sea(66, 32, strait), us = fleet(g, fx + 10, fy + 8, kind === 'column' ? [['bachari', 3], ['galbat', 2], ['rivghurab', 1]] : FLEET); let land = 0, close = 0, n = 0, off = 0, seen = 0, back = 0; const was = new Map();
++    g.cmdForm(us, kind); const formed = run(g, 60, () => { land += dry(g, us); return us.every((u) => !u.order); }), t1 = g.time; run(g, 1);
++    const X = fx + 50, Y = fy + 16, t0 = g.time; g.cmdMarch(us, X, Y); let filed = 0;
++    const done = run(g, 150, () => { land += dry(g, us); n++; const b = body(g); if (b && b.mode === 'apart') filed++; if (n % 15 === 0) { close += touch(us); if (b && !b.done && b.mode === 'form' && b.s > b.len[b.len.length - 1] * 0.6) for (const u of us) { const p = slotOf(b, u), d = Math.hypot(p.x - u.x, p.y - u.y); seen++; if (d > 2.5) off++; } } for (const u of us) { if (was.has(u) && was.get(u) !== u.dir) back++; was.set(u, u.dir); } return us.every((u) => !u.order); });
++    const t2 = g.time - t0; run(g, 6); const c = us.reduce((a, u) => [a[0] + u.x / us.length, a[1] + u.y / us.length], [0, 0]), far = Math.hypot(c[0] - X, c[1] - Y), look = us.filter((u) => u.dir === us[0].dir).length, last = Math.max(...us.map((u) => Math.hypot(u.x - X, u.y - Y)));
++    console.log(`  ${kind}${strait ? ' through a strait of ' + strait + ' tiles' : ''}: formed in ${(t1).toFixed(0)} s; ${t2.toFixed(0)} s for the way; ${off} of ${seen} looks more than 2.5 tiles from the place in the second half; touching ${close}; turns of a bow ${(back / us.length).toFixed(1)} a boat; middle ${far.toFixed(1)} from the goal, farthest ${last.toFixed(1)}; ${look} of ${us.length} look one way`);
++    check(formed, `${kind}: formed within 60 s (${us.filter((u) => u.order).length} busy)`); check(done, `${kind}: arrived within 150 s (${us.filter((u) => u.order).length} busy)`); check(!land, `${kind}: no boat on land (${land})`); check(!touch(us), `${kind}: no two lie on each other at the end (${touch(us)})`);
++    check(far < 4 && last < 24, `${kind}: they are at the place`); check(strait || off <= seen * 0.12, `${kind}: they keep their places on the way (${off} of ${seen})`); check(look >= us.length - 1, `${kind}: they look one way (${look})`); if (strait) check(filed > 0, `${kind}: they go through the strait one by one`);
++  }
++  { // a front drawn close to the bank; and men and boats chosen together
++    const { g, fx, fy } = sea(64, 30, 0), us = fleet(g, fx + 5, fy + 7), men = troop(g, fx + 20, fy - 2, [['spearman', 1]]); g.cmdForm(us, 'line'); g.cmdMarch(us, fx + 40, fy + 3, { look: 0, wide: 20 }); const done = run(g, 120, () => us.every((u) => !u.order));
++    check(done && !dry(g, us) && !touch(us), `close to the bank they lie in the water and not on each other (${us.filter((u) => u.order).length} busy, ${dry(g, us)} on land, ${touch(us)} touching)`); check(placesAt(g, [...us, ...men], 'line', fx + 30, fy + 10, 0, 0).size >= us.length, 'dots for boats and men together');
++  }
++  { // into battle, and with the guns of the enemy silent again they go on
++    const { g, fx, fy } = sea(64, 30, 0), us = fleet(g, fx + 5, fy + 7, FLEET, 0, false), foes = fleet(g, fx + 38, fy + 10, [['kosa', 5]], 1, false); for (const f of foes) f.dir = 4;
++    g.cmdForm(us, 'line'); run(g, 30); g.cmdMarch(us, fx + 50, fy + 15, { amove: true }); run(g, 150, () => foes.every((f) => f.dead)); const left = us.filter((u) => !u.dead);
++    check(foes.every((f) => f.dead) && left.length > 5, `the enemy's boats are beaten (${foes.filter((f) => !f.dead).length} left, ${left.length} of ours)`); const done = run(g, 100, () => left.every((u) => !u.order)), c = left.reduce((s, u) => s + u.x / left.length, 0);
++    console.log(`  battle: ${left.length} of ${us.length} left, then on to the place: ${(c - fx).toFixed(1)} of 50`); check(done && Math.abs(c - fx - 50) < 6, `and they go on to the place (${left.filter((u) => u.order).length} busy, ${(c - fx).toFixed(1)})`); check(!dry(g, left), 'nobody on land');
++  }
++  { // patrol in a column; an escort for a great ship; saved half way
++    const { g, fx, fy } = sea(64, 30, 0), us = fleet(g, fx + 8, fy + 3, [['bachari', 4]]), ship = g.addUnit('rivghurab', 0, 0, 0), few = fleet(g, fx + 6, fy + 16, [['galbat', 3]]); ship.x = fx + 10; ship.y = fy + 22;
++    g.cmdForm(us, 'column'); run(g, 20); g.cmdPatrol(us, [{ x: fx + 45, y: fy + 5 }]); g.cmdGuard(few, ship); run(g, 12); const far = () => Math.max(...few.map((u) => Math.hypot(u.x - ship.x, u.y - ship.y)));
++    check(far() < 9, `the escort lies round the ship (${far().toFixed(1)})`); g.cmdMove([ship], fx + 50, fy + 22); let worst = 0, turns = 0, side = 0; const mid = () => us.reduce((s, u) => s + u.x, 0) / us.length - fx;
++    run(g, 90, () => { worst = Math.max(worst, far()); const m = mid(); if (!side && m > 38) { side = 1; turns++; } else if (side && m < 18) { side = 0; turns++; } }); console.log(`  escort: at most ${worst.toFixed(1)} tiles from the ship on its way, ${far().toFixed(1)} at the end; the patrol turned ${turns} times`);
++    check(worst < 13 && far() < 9, 'the escort goes with it'); check(turns >= 2, `the patrol goes to and fro (${turns})`); check(!touch([...few, ship]), 'nobody lies on the ship');
++    const h = thaw(freeze(g, null)).game; turns = 0; h.map.terrain.set(g.map.terrain); h.map.deep = null; for (const u of [...us, ship, ...few]) { const v = h.byId.get(u.id); v.x = u.x; v.y = u.y; v.path = null; } const vs = us.map((u) => h.byId.get(u.id)); let lo = 99, hi = 0; run(h, 70, () => { const m = vs.reduce((s, u) => s + u.x, 0) / 4 - fx; lo = Math.min(lo, m); hi = Math.max(hi, m); }); check(hi - lo > 12, `the loaded patrol goes on (${lo.toFixed(0)} to ${hi.toFixed(0)})`);
++  }
++}
++
++if (want('guard')) {
++  console.log('guard: they go with their charge, strike who strikes it, and come back');
++  const { g, fx, fy } = fieldGame(60, 30), chief = g.addUnit('porus', 0, fx + 8, fy + 15), men = troop(g, fx + 5, fy + 10, [['spearman', 8], ['archer', 4]]);
++  g.cmdGuard(men, chief); run(g, 6);
++  const far = () => Math.max(...men.filter((u) => !u.dead).map((u) => Math.hypot(u.x - chief.x, u.y - chief.y)));
++  check(far() < 4.2 && men.every((u) => u.order && u.order.t === 'guard'), `the guards stand round him (${far().toFixed(1)} tiles)`); check(chief.warded && wardsOf(g, men)[0] === chief, 'the mark knows whom they guard');
++  g.cmdMove([chief], fx + 34, fy + 15); let worst = 0; run(g, 30, () => { worst = Math.max(worst, far()); return !chief.order; }); run(g, 3);
++  console.log(`  on a march of 26 tiles the farthest guard was ${worst.toFixed(1)} tiles away, at the end ${far().toFixed(1)}`);
++  check(far() < 4.2, `they went with him (${far().toFixed(1)})`); check(worst < 9, `nobody was left behind on the way (${worst.toFixed(1)})`);
++  const foes = troop(g, fx + 46, fy + 14, [['spearman', 5]], 1); for (const f of foes) g.cmdAttack([f], chief);
++  let fought = false; run(g, 40, () => { if (men.some((u) => u.order && u.order.t === 'attack')) fought = true; return foes.every((f) => f.dead); });
++  check(fought, 'they fought for him'); check(foes.every((f) => f.dead), 'the attackers fell'); check(!chief.dead, 'he lives');
++  run(g, 8); check(men.filter((u) => !u.dead).every((u) => u.order && u.order.t === 'guard') && far() < 4.2, `after the fight they are back with him (${far().toFixed(1)})`);
++  const runner = g.addUnit('horseman', 1, fx + 50, fy + 15); runner.hp = runner.maxHp = 9999; g.cmdMove([runner], fx + 40, fy + 15); run(g, 6); g.cmdMove([runner], fx + 58, fy + 28); // one who shows himself and rides off
++  let out = 0; run(g, 14, () => { out = Math.max(out, far()); }); console.log(`  after a rider who rode off the farthest guard went ${out.toFixed(1)} tiles`);
++  check(out < 13, `nobody runs far after him (${out.toFixed(1)})`); runner.dead = true; run(g, 8); check(far() < 4.2, `and all are back (${far().toFixed(1)})`);
++  // a building, and a spot
++  const hall = g.addBuilding('house', 0, fx + 30, fy + 4, true), few = men.filter((u) => !u.dead).slice(0, 5), rest = men.filter((u) => !u.dead).slice(5);
++  g.cmdGuard(few, hall); g.cmdGuard(rest, { x: fx + 20, y: fy + 24 }); run(g, 22);
++  check(few.every((u) => g.dist(u, hall) < 3.5), 'guards of a house stand round it'); check(rest.every((u) => Math.hypot(u.x - fx - 20, u.y - fy - 24) < 3), 'guards of a spot stand on it');
++  const more = troop(g, fx + 20, fy + 29, [['spearman', 2]], 1); run(g, 30, () => more.every((f) => f.dead)); run(g, 8);
++  check(more.every((f) => f.dead), 'who comes near the spot is struck'); check(rest.filter((u) => !u.dead).every((u) => Math.hypot(u.x - fx - 20, u.y - fy - 24) < 3), 'and they return to it');
++  chief.hp = 0; g.kill(chief); run(g, 1); check(men.filter((u) => !u.dead && !few.includes(u) && !rest.includes(u)).every((u) => !u.order || u.order.t !== 'guard'), 'no guard of one who is dead');
++}
++
++if (want('patrol')) {
++  console.log('patrol: to and fro, and they fight what they meet');
++  for (const kind of [null, 'line']) {
++    const { g, fx, fy } = fieldGame(60, 30), men = troop(g, fx + 6, fy + 12, [['spearman', 8], ['horseman', 4]]);
++    if (kind) g.cmdForm(men, kind);
++    run(g, 6); g.cmdPatrol(men, [{ x: fx + 30, y: fy + 14 }]);
++    let turns = 0, side = 0; const mid = () => men.reduce((s, u) => s + u.x, 0) / men.length - fx;
++    run(g, 75, () => { const m = mid(); if (!side && m > 26) { side = 1; turns++; } else if (side && m < 11) { side = 0; turns++; } });
++    check(turns >= 3, `${kind || 'as they stand'}: went there, back and there again in 75 s (${turns} turns)`);
++    const foes = troop(g, fx + 18, fy + 13, [['spearman', 3]], 1); run(g, 40, () => foes.every((f) => f.dead));
++    check(foes.every((f) => f.dead), `${kind || 'as they stand'}: the enemy on their way fell`);
++    const before = turns; side = mid() > 18 ? 1 : 0; run(g, 60, () => { const m = mid(); if (!side && m > 26) { side = 1; turns++; } else if (side && m < 11) { side = 0; turns++; } });
++    check(turns > before, `${kind || 'as they stand'}: after the fight the patrol goes on`);
++    g.cmdStop(men); run(g, 2); check(men.every((u) => !u.order), `${kind || 'as they stand'}: Stop ends it`);
++  }
++}
++
++if (want('wait')) {
++  console.log('lying in wait: nobody strikes until one is struck');
++  const { g, fx, fy } = fieldGame(60, 30), men = troop(g, fx + 10, fy + 12, [['spearman', 8], ['archer', 4]]);
++  g.cmdLie(men, true); const walker = g.addUnit('spearman', 1, fx + 30, fy + 16); walker.hp = walker.maxHp = 600; g.cmdMove([walker], fx + 13, fy + 17);
++  let stirred = false; run(g, 9, () => { if (men.some((u) => u.order)) stirred = true; return !walker.order; });
++  check(!stirred && !walker.lastHit, 'an enemy walks past four tiles away and nobody moves');
++  g.cmdAttack([walker], men[0]); run(g, 25, () => walker.dead);
++  check(walker.dead, 'struck, they rise and strike back'); check(men.filter((u) => !u.dead).every((u) => !u.vyuha || !u.vyuha.lie), 'and lie in wait no longer');
++}
++
++if (want('ranks')) {
++  console.log('the banner: with their leader near, they go back to their ranks after a fight');
++  for (const led of [true, false]) {
++    const { g, fx, fy } = fieldGame(60, 30), men = troop(g, fx + 8, fy + 10, [['spearman', 12], ['archer', 6], ...(led ? [['porus', 1]] : [])]);
++    g.cmdForm(men, 'line'); run(g, 4); g.cmdMarch(men, fx + 20, fy + 14); run(g, 30, () => men.every((u) => !u.order)); run(g, 1);
++    const at = new Map(men.map((u) => [u, [u.x, u.y]])), foes = troop(g, fx + 31, fy + 13, [['spearman', 4]], 1); for (const f of foes) g.cmdAttack([f], men[0]);
++    run(g, 60, () => foes.every((f) => f.dead)); let moved = 0; for (const u of men) if (!u.dead && Math.hypot(u.x - at.get(u)[0], u.y - at.get(u)[1]) > 1) moved++;
++    run(g, 14); const back = men.filter((u) => !u.dead && Math.hypot(u.x - at.get(u)[0], u.y - at.get(u)[1]) < 0.7).length, alive = men.filter((u) => !u.dead).length;
++    console.log(`  ${led ? 'with' : 'without'} a leader: ${moved} had left their places in the fight, ${back} of ${alive} stand in them afterwards`);
++    check(foes.every((f) => f.dead) && moved > 2, 'there was a fight that drew them out');
++    if (led) check(back >= alive - 1, `they are back in their ranks (${back} of ${alive})`); else check(back < alive - 2, 'without a leader they stay where the fight ended');
++  }
++}
++
++if (want('pace')) {
++  console.log('pace: together at the pace of the slowest, or each at his own speed');
++  const times = (rush, kind) => {
++    const { g, fx, fy } = fieldGame(64, 30), men = troop(g, fx + 4, fy + 12, [['horseman', 2], ['elephant', 2], ['spearman', 4]]), work = troop(g, fx + 4, fy + 16, [['villager', 2]]);
++    if (kind) { g.cmdForm(men, kind); run(g, 8); }
++    if (rush) g.cmdPace([...men, ...work], true);
++    const t0 = g.time, at = new Map(); g.cmdMarch([...men, ...work], fx + 46, fy + 14);
++    run(g, 90, () => { for (const u of [...men, ...work]) if (!u.order && !at.has(u)) at.set(u, g.time - t0); return at.size === men.length + work.length; });
++    const of = (t) => Math.max(...[...men, ...work].filter((u) => u.type === t).map((u) => at.get(u) ?? 999));
++    return { horse: of('horseman'), tusk: of('elephant'), foot: of('spearman'), work: of('villager'), far: Math.max(...men.map((u) => Math.hypot(u.x - fx - 46, u.y - fy - 14))) };
++  };
++  const a = times(false, null), b = times(true, null), c = times(false, 'line'), d = times(true, 'line');
++  console.log('  together', a, '\n  own speed', b, '\n  line, together', c, '\n  line, own speed', d);
++  check(Math.abs(a.horse - a.tusk) < 3 && Math.abs(a.foot - a.tusk) < 3, 'together: riders, men on foot and elephants arrive within 3 s'); check(a.work < a.tusk - 2, 'villagers do not wait for the soldiers');
++  check(b.horse < b.tusk - 5 && b.horse < a.horse - 5, 'each at his own speed: the riders are there long before the elephants'); check(Math.abs(b.tusk - a.tusk) < 4, 'and the elephants come at their own pace');
++  check(Math.abs(c.horse - c.tusk) < 2 && d.horse < d.tusk - 5, 'the same in a line'); check(a.far < 6 && b.far < 6 && c.far < 6 && d.far < 6, 'all reach the place given');
++}
++
++if (want('stays')) {
++  console.log('an order stays with the men when others are chosen and ordered about');
++  const { g, fx, fy } = fieldGame(64, 30), one = troop(g, fx + 4, fy + 6, [['spearman', 10], ['archer', 5]]), two = troop(g, fx + 4, fy + 20, [['spearman', 6], ['horseman', 3]]), three = troop(g, fx + 12, fy + 24, [['swordsman', 5]]);
++  g.cmdForm(one, 'line'); run(g, 5); g.cmdMarch(one, fx + 48, fy + 8); g.cmdMarch(three, fx + 50, fy + 25); run(g, 4);
++  g.cmdForm(two, 'wedge'); g.cmdMarch(two, fx + 40, fy + 22); run(g, 3); g.cmdStop(two); g.cmdPace(two, true); g.cmdLie(two, true); g.cmdGuard(two.slice(0, 3), two[4]); run(g, 2);
++  check(one.every((u) => u.order && u.order.t === 'form') && three.every((u) => u.order && u.order.t === 'move'), 'both first troops are still on their way after the third was ordered, stopped and ordered again');
++  const copy = thaw(freeze(g, null)).game, c1 = one.map((u) => copy.byId.get(u.id)), c3 = three.map((u) => copy.byId.get(u.id)); // and a game that is saved and opened again
++  for (const [name, game, a, b] of [['', g, one, three], ['after saving and loading: ', copy, c1, c3]]) {
++    run(game, 60, () => a.every((u) => !u.order) && b.every((u) => !u.order));
++    const m = (l) => [l.reduce((s, u) => s + u.x, 0) / l.length - fx, l.reduce((s, u) => s + u.y, 0) / l.length - fy];
++    check(Math.hypot(m(a)[0] - 48, m(a)[1] - 8) < 2.5, `${name}the line reached its place (${m(a).map((v) => v.toFixed(1))})`); check(Math.hypot(m(b)[0] - 50, m(b)[1] - 25) < 3, `${name}the troop without a formation reached its place (${m(b).map((v) => v.toFixed(1))})`);
++    check(a.every((u) => u.vyuha && u.vyuha.form === 'line' && u.vyuha.rank), `${name}they remember their formation and their places`);
++  }
++  check(two.every((u) => u.vyuha.form === 'wedge' && u.vyuha.rush && u.vyuha.lie), 'what the third troop was told stayed with it');
++}
++
++if (want('save')) {
++  console.log('saving and loading keep formation, march, guard and patrol');
++  const { g, fx, fy } = fieldGame(64, 30), units = troop(g, fx + 4, fy + 11), chief = g.addUnit('porus', 0, fx + 8, fy + 26), guards = troop(g, fx + 5, fy + 24, [['spearman', 6]]), round = troop(g, fx + 30, fy + 3, [['horseman', 4]]);
++  g.cmdForm(units, 'wedge'); run(g, 10); g.cmdMarch(units, fx + 50, fy + 15); g.cmdGuard(guards, chief); g.cmdPatrol(round, [{ x: fx + 50, y: fy + 4 }]); run(g, 9);
++  const text = freeze(g, null), h = thaw(text).game, b = body(g), c = body(h);
++  check(c && c.kind === 'wedge' && c.ids.length === b.ids.length && Math.abs(c.s - b.s) < 0.01, 'the body on the march is there again, as far along its way');
++  check(units.every((u) => h.byId.get(u.id).vyuha.form === 'wedge' && h.byId.get(u.id).order.t === 'form'), 'every man keeps his formation and his order');
++  check(guards.every((u) => h.byId.get(u.id).order.t === 'guard' && h.byId.get(u.id).order.id === chief.id) && h.byId.get(chief.id).warded, 'the guards guard'); check(round.every((u) => h.byId.get(u.id).order.round), 'the patrol patrols');
++  const twin = units.map((u) => h.byId.get(u.id)); let tg = 0, th = 0;
++  run(g, 60, () => { if (units.every((u) => !u.order)) { tg = g.time; return true; } return false; }); run(h, 60, () => { if (twin.every((u) => !u.order)) { th = h.time; return true; } return false; });
++  const worst = Math.max(...units.map((u, i) => Math.hypot(u.x - twin[i].x, u.y - twin[i].y)));
++  console.log(`  arrival ${tg.toFixed(1)} s and, in the loaded game, ${th.toFixed(1)} s; places differ by at most ${worst.toFixed(2)} tiles`);
++  check(tg && th && Math.abs(tg - th) < 2, 'the loaded troop arrives as the other does'); check(worst < 1, 'in the same places'); check(!apart(h, twin), 'in formation');
++  let again = null; try { again = thaw(freeze(h, null)); } catch (e) { again = null; } check(again, 'a loaded game can be saved again');
++}
++
++if (want('quiet')) {
++  console.log('nothing is left behind where no such order is given');
++  const g = new Game({ seed: 5, size: 100 }), a = [new AI(g, 0), new AI(g, 1)];
++  while (g.time < 240 && !g.over) { g.tick(1 / 30); for (const x of a) x.update(1 / 30); g.events.length = 0; }
++  check(g.vyuhas === undefined, 'no body in a match of the computer against itself'); check(!g.ents.some((e) => e.vyuha || e.warded || e.hitBy), 'no man was told anything of it');
++  check(!g.ents.some((e) => e.order && (e.order.t === 'form' || e.order.t === 'guard' || e.order.round)), 'no order of this kind');
++  check(!/vyuha|warded|hitBy/.test(freeze(g, a[1])), 'and the saved game says nothing of it');
++  const places = placesAt(g, g.ents.filter((e) => e.kind === 'unit' && e.owner === 0).slice(0, 4), 'line', g.map.starts[0].x + 6, g.map.starts[0].y + 6, 0, 0); check(places.size > 0, 'places can be asked for without ordering anything');
++}
++
++console.log(faults ? `${faults} FAULTS` : 'orders: all well');
++process.exit(faults ? 1 : 0);

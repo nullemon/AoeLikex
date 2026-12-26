@@ -5,14 +5,19 @@
 const MARK = globalThis.MARK || {}, HOME = globalThis.location ? /^(localhost|127\.|\[::1\]|$)/.test(location.hostname) : true;
 export const stamped = (url) => { const m = /(?:^|\/)(?:assets\/(?:\w+\/\.\.\/)?(\w+)|css)\/([^?]*)$/.exec(url), k = m && MARK[m[1] || 'css'], v = k && (k[m[2]] || (typeof k === 'string' && k)); return v ? url + '?v=' + v : url; };
 const sure = new Set();
-export async function fresh(url) {
-  const u = stamped(url), r = await fetch(u, { cache: sure.has(u) ? 'force-cache' : u === url || HOME ? 'no-cache' : 'default' });
+// A file that does not arrive is asked for twice more, after a short rest, and then not from the browser's own store.
+async function again(job) { for (let n = 0; ; n++) try { return await job(n); } catch (e) { if (n === 2) throw e; await new Promise((ok) => setTimeout(ok, 700 * (n + 1))); } }
+async function get(url, n) {
+  const u = stamped(url), r = await fetch(u, { cache: n ? 'reload' : sure.has(u) ? 'force-cache' : u === url || HOME ? 'no-cache' : 'default' });
   if (!r.ok) throw new Error('Could not load ' + url);
   sure.add(u);
   return r;
 }
-export const freshJson = (url) => fresh(url).then((r) => r.json());
-export async function freshImage(url) {
-  const at = URL.createObjectURL(await (await fresh(url)).blob());
+export const fresh = (url) => again((n) => get(url, n));
+export const freshJson = (url) => again((n) => get(url, n).then((r) => r.json()));
+export const freshBytes = (url) => again((n) => get(url, n).then((r) => r.arrayBuffer()));
+export const freshImage = (url) => again((n) => picture(url, n));
+async function picture(url, n) {
+  const at = URL.createObjectURL(await (await get(url, n)).blob());
   try { return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not load ' + url)); i.src = at; }); } finally { URL.revokeObjectURL(at); }
 }

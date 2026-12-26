@@ -40,3 +40,11 @@ The course of the new road and its six rocks. The stones rolled from above. The 
 
 ## Left out
 The town of Udayagiri and its walls east of the camp (just outside the box). The temple on the hill, from which the Emperor took an image to his capital: no temple is a target or stands in the fighting, and the true story tells it in one sentence. The mosque and the tombs on the hill are later. The western way up.
+
+## After the second reader (26 December 2026)
+From `docs/writing/REVIEW-krishnadevaraya.md`, which names the books and pages.
+- **The prisoner:** the stone at Udayagiri names Tirumala Rautaraya, the paternal uncle of the king of Odisha, who commanded the fort (*Nellore Inscriptions* III, Udayagiri no. 40, p. 1383); the emperor's own poem says that this uncle laid his turban at his feet (*Further Sources of Vijayanagara History* I pp. 202–203). The aunt is Nuniz alone (Sewell p. 317). The true story now names the uncle first.
+- **How long:** about January 1513 to June 1514, a year and a half (*Further Sources* I pp. 201–202).
+- **How it fell** is told in four ways: hunger and then force (Nuniz), surrender while still full of food (*Rayavachakamu*), a man named Rangapati over the northern wall (a kaifiyat, *Further Sources* III pp. 107–108), assault (Aiyangar).
+- **The image** was set up at Vijayanagara on 16 February 1515 by the reader's reckoning from the stone (*Annual Report 1908–09* pp. 176–179). The temple still stands at Hampi, damaged: 15.330 N, 76.460 E.
+- **The village of Udayagiri** lies at 14.8792 N, 79.3006 E (OpenStreetMap), about 2 km from the point used here. The land of the game has not been changed for this.

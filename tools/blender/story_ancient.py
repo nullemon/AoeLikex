@@ -157,8 +157,8 @@ def held(s, at, k, flip, j, h, **z):
     d = unit(V3(*j[1]) - V3(*j[0])) * 34; c = (at[0] + (-1 if flip else 1) * (j[1][0] + d[0]) * k, at[1] + (j[1][1] + d[1]) * k); return ('fist', lambda: bow(s, c, h * k, flip, k, **z), 7 * k)      # in the closed fingers, not at the wrist
 def guard(s, who, at, k, flip=False, arm='bow', seed=1, **z):
     """A soldier who waits: with his tall bow, with spear and long shield, or with both hands free."""
-    if arm == 'bow': f = ((106, -640), (176, -640)); return one(s, who, at, k, flip, ((-104, -620), (-50, -510)), f, ('open', held(s, at, k, flip, f, 900)), (.1, -.2), seed=seed, **z)
-    if arm == 'shield': longshield(s, (at[0] + (-1 if flip else 1) * 44 * k, at[1] + 10 * k), 640 * k, 210 * k, k); return one(s, who, at, k, flip, ((-124, -620), (-150, -740)), ((100, -620), (44, -640)), (('spear', 300, .0), 'open'), (.2, .2), seed=seed, **z)
+    if arm == 'bow': f = ((88, -612), (206, -652)); return one(s, who, at, k, flip, ((-104, -620), (-50, -510)), f, ('open', held(s, at, k, flip, f, 900)), (.1, -.2), seed=seed, **z)
+    if arm == 'shield': longshield(s, (at[0] + (-1 if flip else 1) * 44 * k, at[1] + 10 * k), 640 * k, 210 * k, k); return one(s, who, at, k, flip, ((-124, -620), (-150, -740)), ((124, -612), (20, -652)), (('spear', 300, .0), 'open'), (.2, .2), seed=seed, **z)
     return one(s, who, at, k, flip, seed=seed, **z)
 def onelephant(s, at, k, who, flip=False, near=((-70, -260), (20, -190)), far=((110, -190), (196, -110)), hands=('open', 'fist'), turns=(.0, .0), driver='maurya', m=.64, legs='stand', seed=5, lean=0., tilt=0., pattern=True, **z):
     """A king on the back of his elephant, the driver on its neck."""
@@ -238,7 +238,7 @@ def earthwall(s, y, y1):
 def kalinga_story_3(folder):
     """A stone cutter on a rock blows the dust from what he has just cut; nobody can read it from here."""
     s = Scene('kalinga_story_3', 713); at = (620, 1130); k = 1.02
-    w = lambda x, y: (at[0] + x * k, at[1] + y * k); one(s, 'kalinga_turban', at, k, False, ((-110, -400), (30, -300)), ((120, -390), (190, -250)), (('fist', lambda: (pl.stick(s, w(24, -372), w(38, -200), 9, .4), s.part([(*w(-24, -430), 1), (*w(74, -438), 1), (*w(78, -372), 1), (*w(-20, -366), 1)], .34, 3., [([w(-10, -420), w(-6, -374)], 1.4)], .28, 10)), 9), ('fist', lambda: s.part([(*w(180, -330), 1), (*w(198, -332), 1), (*w(216, -150), 1), (*w(204, -148), 1)], .5, 2.4, (), .26, 5), 9)), (.1, .4), pose='kneel', lean=20, tilt=6, seed=831, head=dict(age=1, moustache='down'))
+    w = lambda x, y: (at[0] + x * k, at[1] + y * k); one(s, 'kalinga_turban', at, k, False, ((-40, -365), (60, -320)), ((175, -320), (196, -225)), (('fist', lambda: (pl.stick(s, w(104, -430), w(86, -230), 9, .4), s.part([(*w(52, -474), 1), (*w(150, -466), 1), (*w(146, -404), 1), (*w(48, -412), 1)], .34, 3., [([w(64, -464), w(62, -418)], 1.4)], .28, 10)), 9), ('fist', lambda: s.part([(*w(140, -206), 1), (*w(140, -188), 1), (*w(268, -170), 1), (*w(272, -180), 1)], .5, 2.4, (), .26, 5), 9)), (.2, .0), pose='kneel', lean=20, tilt=6, seed=831, head=dict(age=1, moustache='down'))
     s.P.b([(796, 640), (850, 700), (900, 790)], [1., 5., 1.], tone=.18, dry=.95); s.P.b([(806, 620), (880, 670), (950, 750)], [1., 5., 1.], tone=.16, dry=.95); [s.P.f([(840 + 14 * i, 700 + 11 * i + 9 * (i % 3)), (844 + 14 * i, 703 + 11 * i + 9 * (i % 3))], 1.6, n=4) for i in range(9)]; s.P.ink(tone=.5)
     s.rock([(-20, 1480, 1), (-20, 1170, 1), (140, 1120), (420, 1118), (800, 1124), (860, 1080), (900, 880), (980, 760), (1150, 700), (1400, 720), (1560, 800), (1660, 900, 1), (1660, 1480, 1)], .18, 4.2, 12, 60)
     s.pale = .6; river(s, 640, 720, 60, 860, .14, 20); s.pale = .5; pl.farfort(s, lambda x: 600 + 6 * math.sin(x / 90.), 120, 760, 60, 'round', 5); s.pale = 1.; s.sky(420, .12, 5); s.save(folder, 1404, 1438)

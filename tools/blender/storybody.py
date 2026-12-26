@@ -55,20 +55,44 @@ def bare_arm(s, H, wr, d, el, o, c, k, lw, tone=.10, slim=1., blouse=None):
     upper(s, H, e, o, c, 27.5 * slim, k, lw * .9, tone, True)
 
 
-def elbow(sh, el, wr, out):
+def bends(sh, el, wr):
+    """Which way the elbow bends: below 0 the forearm folds forward, as it does in life (the man looks along +x); above 0 it folds back, which only a far arm set akimbo may show. The sine of the angle at the elbow."""
+    a, b = unit(V3(*el[:2]) - V3(*sh[:2])), unit(V3(*wr[:2]) - V3(*el[:2])); return float(a[0] * b[1] - a[1] * b[0])
+
+
+def side(sh, wr, places, out, hand='fist'):
+    """Of the two places for an elbow the one that a body allows: the near arm, and the hand with the reins, always fold forward; the far arm may stand akimbo when its hand is at his own side."""
+    ok = [p for p in places if bends(sh, p, wr) < .02] if (out < 0 or hand == 'reins' or wr[0] - sh[0] > 70) and wr[1] > sh[1] + 40 else places          # a hand lifted beside the head may turn outwards
+    return max(ok or places, key=lambda p: p[1] + .4 * out * p[0])
+
+
+def check(s, sh, el, wr, out, hand, turn, slim=1.):
+    """Says when an arm cannot be right: folded the wrong way, a part too long or too short beside the body, the wrist bent too far."""
+    a, b = (float(np.linalg.norm(V3(*p[:2]) - V3(*q[:2]))) for p, q in ((el, sh), (wr, el))); z = bends(sh, el, wr); f = []
+    up_ = wr[1] < el[1] - 60 and wr[0] < sh[0]          # the hand lifted at his own side, round a spear: the arm is turned outwards
+    if z > .12 and (out < 0 or hand == 'reins') and not up_: f.append('elbow bends the wrong way (%.2f)' % z)
+    if z > .12 and out > 0 and hand != 'reins' and wr[0] - sh[0] > 70: f.append('far elbow bends the wrong way (%.2f)' % z)
+    if not 118 * slim < a < 200: f.append('upper arm %d (should be about 160)' % a)
+    if not 104 * slim < b < 190: f.append('forearm %d (should be about 150)' % b)
+    if abs(turn) > .95: f.append('wrist bent %d degrees' % math.degrees(turn))
+    f and print('   ARM', s.name, 'near' if out < 0 else 'far', hand, 'wrist (%d, %d):' % tuple(wr[:2]), '; '.join(f), flush=True)
+
+
+def elbow(sh, el, wr, out, hand='fist'):
     """Where the elbow lies: the given place, if an arm can reach it from the shoulder; else the place that fits both, outwards and down."""
     sh, el, wr = V3(*sh), V3(*el), V3(*wr); a, d = np.linalg.norm(el - sh), np.linalg.norm(wr - sh)
     if 80 <= a <= 194 and (el[0] - sh[0]) * out > -52: return el
     l1, l2 = 166., float(np.clip(np.linalg.norm(wr - el), 118, 158)); f = max(1., d / (l1 + l2 - 6)); l1, l2 = l1 * f, l2 * f
     if d < l1 - l2 + 6: l2 = l1 - d + 6 if l1 - d + 6 < 170 else l2
-    x = (d * d + l1 * l1 - l2 * l2) / (2 * d + 1e-6); h = math.sqrt(max(l1 * l1 - x * x, 0)); u = (wr - sh) / (d + 1e-6); n = V3(-u[1], u[0]); return max((sh + u * x + n * h, sh + u * x - n * h), key=lambda p: p[1] + .35 * out * p[0])
+    x = (d * d + l1 * l1 - l2 * l2) / (2 * d + 1e-6); h = math.sqrt(max(l1 * l1 - x * x, 0)); u = (wr - sh) / (d + 1e-6); n = V3(-u[1], u[0]); return side(sh, wr, (sh + u * x + n * h, sh + u * x - n * h), out, hand)
 
 
 def arm(s, H, ab, up, k, j, hand_, turn, sh, sg, dress, out=-1):
     """dress: naked, woman, mail, coat, pattern, lw, jewel, blouse. hand_: fist, reins, open, point; (fist, what it holds, half its thickness) when it holds a shaft: that lies between the fingers and the thumb; (open, what lies on it, 0)."""
-    P = s.P; naked, woman, lw = dress['naked'], dress['woman'], dress['lw']; el, wr = V3(*j[0]), V3(*j[1]); sh = up(sh)[:2]; d = unit(wr - el); a_ = math.atan2(d[1], d[0]) + turn; el = elbow(sh, el, wr, out); d = unit(wr - el); turn = (a_ - math.atan2(d[1], d[0]) + math.pi) % (2 * math.pi) - math.pi; t = a_ * sg; q, hold, half = hand_ if isinstance(hand_, tuple) else (hand_, None, 8 * k); c = ab(wr + V3(math.cos(a_), math.sin(a_)) * 34); lay = lambda m, D, lo, t: s.wash(m, D, lo, t * s.pale, .55, soften=3); skin = naked or woman and not dress['mail']; z = dict(k=(.243 if not dress.get('lady') else .20) * k, turn=t, flip=sg, lay=lay, bend=-turn * .5)
+    P = s.P; naked, woman, lw = dress['naked'], dress['woman'], dress['lw']; el, wr = V3(*j[0]), V3(*j[1]); sh = up(sh)[:2]; d = unit(wr - el); a_ = math.atan2(d[1], d[0]) + turn; what = hand_[0] if isinstance(hand_, tuple) else hand_; el = elbow(sh, el, wr, out, what); d = unit(wr - el); turn = (a_ - math.atan2(d[1], d[0]) + math.pi) % (2 * math.pi) - math.pi; check(s, sh, el, wr, out, what, turn, dress.get('slim', 1.)); t = a_ * sg; q, hold, half = hand_ if isinstance(hand_, tuple) else (hand_, None, 8 * k); c = ab(wr + V3(math.cos(a_), math.sin(a_)) * 34); lay = lambda m, D, lo, t: s.wash(m, D, lo, t * s.pale, .55, soften=3); skin = naked or woman and not dress['mail']; z = dict(k=(.243 if not dress.get('lady') else .20) * k, turn=t, flip=sg, lay=lay, bend=-turn * .5)
     if q == 'fist': _, cf = hands.grip(P, c, hold=hold, half=half, cuff=not skin, **z)
-    elif q == 'reins': cf = hands.reins(P, c, cuff=not naked, **z)[1]
+    elif q == 'reins':
+        _, cf, e = hands.reins(P, c, cuff=not naked, **z); e = V3(*e); e = sp([e + (0, -16 * k), e + (3 * sg * k, 14 * k), e + (-3 * sg * k, 46 * k), e + (7 * sg * k, 78 * k)], 40); r = 4.2 * k ** .5; band(P, e, r, 13, 1.1, lw=1.); P.ink(); m = P.inside(np.concatenate([e + (r, 0), (e - (r, 0))[::-1]])); s.wash(m, None, .1, .05); s.done(m)          # the end of the reins hangs out of the fist
     else: cf = (hands.pointing if q == 'point' else hands.openhand)(P, c, cuff=not skin, **z, **({'hold': hold} if hold and q == 'open' else {}))[1]
     mid = V3(*up((-4, -760))[:2]); sh = V3(*sh)
     if not skin:

@@ -77,8 +77,9 @@ export function chooser(app) {
   };
   const chapters = (c, id) => {
     legend = c; $('battles').classList.add('inside');
-    const back = plate('', c.legend, 'All legends', { onclick: () => { legends(); list.querySelector(`[data-legend="${c.id}"]`).focus({ focusVisible: false }); } });
-    back.classList.add('back'); $('legend-head').replaceChildren(back);
+    const back = plate('', 'All legends', c.legend, { // the way back: an arrow to the left and the words, lower than a chapter, so that it is not taken for one
+       onclick: () => { legends(); list.querySelector(`[data-legend="${c.id}"]`).focus({ focusVisible: false }); } });
+    back.classList.remove('long'); back.classList.add('back'); $('legend-head').replaceChildren(back);
     list.replaceChildren(...c.chapters.map((ch, n) => {
       const free = isOpen(c, n), b = plate(ch.face || c.face, `${n + 1}.\u00a0${ch.title}`, !free ? ['Closed', more(`. First win chapter ${n}`)] : (won(ch.id) ? `${ch.year}, won` : ch.year).replace(/^[a-z]/, (l) => l.toUpperCase()), { disabled: !free, onclick: () => tell(ch.id) });
       b.dataset.chapter = ch.id; return b;
@@ -86,7 +87,7 @@ export function chooser(app) {
     finish(id || current(c).id);
   };
   const finish = (id) => {
-    press(); list.scrollTop = 0; fit(); if (!$('btn-start').disabled) app.ui.fillPics($('battles')); // while the artwork is loading js/title.js does it afterwards
+    press(); list.scrollTop = 0; fit(); if (app.sprites.man) app.ui.fillPics($('battles')); // while the artwork is loading js/title.js does it afterwards
     show(id ? list.querySelector(`[data-chapter="${id}"]`) : list.querySelector('[data-legend][aria-pressed="true"]'));
   };
   open.addEventListener('click', () => { if (legend) legends(); tell(null); });

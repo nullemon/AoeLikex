@@ -1,0 +1,32 @@
+diff --git a/tools/tests/land.mjs b/tools/tests/land.mjs
+index 3d0783d..d599920 100644
+--- a/tools/tests/land.mjs
++++ b/tools/tests/land.mjs
+@@ -5,7 +5,8 @@ import { Game } from '../../js/game.js';
+ import { freeze, thaw } from '../../js/save.js';
+ import { MOVE } from '../../js/map.js';
+ import { put, O } from '../../js/missions/kit.js';
+-const names = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(new URL('../../js/lands/', import.meta.url)).map((f) => f.replace('.js', '')).filter((f) => f !== 'regions');
++const names = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(new URL('../../js/lands/', import.meta.url)).map((f) => f.replace('.js', '')).filter((f) => !f.startsWith('regions'));
++const LONE = { panhala1673: 2 }; // so many places apart instead of one: the foot of the ropes, the fort above, and the wide country round them, which nobody of the battle needs
+ const APART = ['sinhagad', 'panhala1673', 'umrani', 'saraighat']; // the foot of the ropes and the fort above are two places on purpose; umrani and the pass of Nesari above it are nearly 160 km apart; at saraighat the Brahmaputra lies between the two banks, and only boats cross it
+ let bad = 0; const check = (ok, text) => { if (!ok) bad++; console.log(ok ? '  ok  ' : '  BAD ', text); };
+ for (const name of names) {
+@@ -21,7 +22,7 @@ for (const name of names) {
+   const lost = [], banks = []; const mark = Uint8Array.from(seen); for (let k = 0; k < N * N; k++) if (!mark[k] && m.passable(k % N, Math.floor(k / N))) { const q = [k]; mark[k] = 1; for (const c of q) for (const d of [1, -1, N, -N]) if (!mark[c + d] && m.passable((c + d) % N, Math.floor((c + d) / N))) { mark[c + d] = 1; q.push(c + d); } if (q.length > 5) (m.core && !q.some((c) => m.core[c]) ? banks : lost).push(`${q.length} at ${k % N - O}, ${Math.floor(k / N) - O}`); }
+   if (banks.length) console.log('        in the country, beyond water or rock: ' + banks.join('; '));
+   if (lost.length) console.log('        shut in: ' + lost.join('; '));
+-  check(!lost.length || (APART.includes(name) && lost.length === 1), `${ground} of ${2 * m.W * m.H} tiles can be walked, ${free} are free of trees, ${reach} hang together`);
++  check(!lost.length || (APART.includes(name) && lost.length === (LONE[name] || 1)), `${ground} of ${2 * m.W * m.H} tiles can be walked, ${free} are free of trees, ${reach} hang together`);
+   const each = Math.max(97, Math.round(go.length / 140)), pts = go.filter((_, n) => n % each === 5); let miss = 0, n = 0, slow = 0, sum = 0;
+   for (let a = 0; a < pts.length; a += 2) for (let b = 1; b < pts.length; b += 5) { const P = (k) => ({ x: k % N + 0.5, y: Math.floor(k / N) + 0.5 }), p = P(pts[a]), t = performance.now(), way = m.findPath(p.x, p.y, P(pts[b])), dt = performance.now() - t; n++; sum += dt; slow = Math.max(slow, dt); if (!m.reached) miss++; for (const w of way) if (m.steep[Math.floor(w.y) * N + Math.floor(w.x)]) miss++; }
+   check(!miss, `${n} ways found, ${(sum / n).toFixed(1)} ms each, slowest ${slow.toFixed(1)} ms`);
+@@ -31,7 +32,7 @@ for (const name of names) {
+     const h = b[2] || 12, all = (2 * h + 1) ** 2; let open = 0, own = 0; for (let y = -h; y <= h; y++) for (let x = -h; x <= h; x++) { const i = b[0] + O + x, j = b[1] + O + y, k = j * N + i; if (m.passable(i, j)) open++; if (m.core[k]) own++; }
+     const way = (s) => { m.trails = []; if (!m.passable(O + Math.floor(s[0]), O + Math.floor(s[1]))) { const q = m.nearestPassable(O + s[0], O + s[1]); if (q) s = [(q.x ?? q[0]) - O, (q.y ?? q[1]) - O]; } const w = m.findPath(O + s[0] + 0.5, O + s[1] + 0.5, { x: b[0] + O + 0.5, y: b[1] + O + 0.5 }, 0); let d = 0; w.forEach((q, n) => { const p = n ? w[n - 1] : { x: O + s[0] + 0.5, y: O + s[1] + 0.5 }; d += Math.hypot(q.x - p.x, q.y - p.y); }); return m.reached ? Math.round(d) : 0; }, a = way(land.starts[0]), c = way(land.starts[1]);
+     const near = (type, r) => g.ents.filter((e) => e.kind === 'node' && e.type === type && Math.hypot(e.x - b[0] - O, e.y - b[1] - O) < r).length; let wet = 99; for (let k = 0; k < N * N; k++) if (m.terrain[k] >= 2 ) wet = Math.min(wet, Math.hypot(k % N - b[0] - O, Math.floor(k / N) - b[1] - O));
+-    check(open >= all * 0.975 && a && c && Math.min(a, c) < 100, `base at ${b}: ${open} of ${all} tiles free (${own} of them on the field), ${a} tiles to walk from one side's place, ${c} from the other's; within 25 tiles ${near('tree', 25)} trees, ${near('berry', 25)} fruit, ${near('stone', 25)} stone, ${near('iron', 25)} gold; water ${Math.round(wet)} tiles away`);
++    check(open >= all * 0.975 && a && (c || name === 'saraighat') && Math.min(a, c || a) < 100, `base at ${b}: ${open} of ${all} tiles free (${own} of them on the field), ${a} tiles to walk from one side's place, ${c} from the other's; within 25 tiles ${near('tree', 25)} trees, ${near('berry', 25)} fruit, ${near('stone', 25)} stone, ${near('iron', 25)} gold; water ${Math.round(wet)} tiles away`);
+   }
+   if (land.far) { let same = true; const o = land.narrow(() => land.read()), M = o.N, w = land.read(); for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) if (land.within(i, j) && (w.kind[(j + MOVE) * N + i + MOVE] !== o.kind[j * M + i] || w.high[(j + MOVE) * N + i + MOVE] !== o.high[j * M + i])) same = false; check(same, 'the field of the battle is as it was cut, tile for tile'); }
+   const mine = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0), aim = pts.map((k) => ({ x: k % N, y: Math.floor(k / N) })).sort((p, q) => Math.hypot(q.x - mine[0].x, q.y - mine[0].y) - Math.hypot(p.x - mine[0].x, p.y - mine[0].y))[0];

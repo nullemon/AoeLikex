@@ -97,7 +97,7 @@ export const purandar1665 = {
     for (const u of us) if (u.order?.auto && !u.def.projectile && u.y < O + 75 && u.y > O + 50 && !(T.sortie && g.time < T.sortie + 40)) g.cmdMove([u], GATE.x - 1 + u.id % 4, GATE.y + 3 + u.id % 3, false); // nobody runs after them of his own accord
     for (const u of us) if (far(u, FORT) < 8 && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // water, and a roof
 
-    if (!B && !T.alone) { T.alone = g.time; say(g, 'Murarbaji Deshpande has fallen. Nobody opens the gate. The soldiers of the fort fight on without him.', true); }
+    if (!B && !T.alone) { T.alone = g.time; say(g, 'Murarbaji Deshpande is wounded and carried away. Nobody opens the gate. The soldiers of the fort fight on without him.', true); }
     const theirs = near(g, 1, FORT, 5).length > 2 && !near(g, 0, FORT, 7).length; T.lost = theirs ? T.lost + dt : 0; mend(g);
     if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < least(g)) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; }
   },
@@ -121,6 +121,6 @@ export const purandar1665 = {
   ending(g) {
     const n = soldiers(g, 0).length;
     if (g.over === 'victory') return ['There is peace', g.task.alone ? `Shivaji Maharaj and Mirza Raja Jai Singh had made peace. ${n} men still stood at the wall, and Murarbaji Deshpande had been carried in wounded.` : `Shivaji Maharaj and Mirza Raja Jai Singh had made peace. Murarbaji Deshpande and ${n - 1} men still stood at the wall.`];
-    return { heart: ['Purandar has fallen', 'The fort fell before Shivaji Maharaj could make peace. Now the enemy will ask for much more.'] }[g.task.end] || ['The wall is empty', 'Too few are left to hold the wall, and the gate is opened. Now peace will cost Shivaji Maharaj more.'];
+    return { heart: ['Purandar has fallen', 'The fort fell before Shivaji Maharaj could make peace. Now the enemy would ask for much more.'] }[g.task.end] || ['The wall is empty', 'Too few were left to hold the wall, and the gate was opened. Now peace would cost Shivaji Maharaj more.'];
   },
 };

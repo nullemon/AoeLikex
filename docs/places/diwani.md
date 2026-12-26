@@ -30,3 +30,9 @@ The three fords, the roads between the camps, two villages, what the fort looked
 
 ## Left out
 The other streams, the towns of today, the later gates and buildings of the fort. The mosque inside the fort is not shown.
+
+## After the second reader (26 December 2026)
+From `docs/writing/REVIEW-krishnadevaraya.md` (Venkataramanayya, *Further Sources of Vijayanagara History* I pp. 189–196).
+- **The year 1509 holds:** a stone at Hampi of 28 January 1510 already praises the victory. One Persian chronicle has 1517.
+- **The five separate camps are ours.** In the books the lords fought at Diwani as one army with centre, right and left, and their right wing broke the emperor's left (p. 192). The true story after the battle says so.
+- **The Sultan** was thrown from his horse; one text seems to say that an officer of the emperor made him a gift of his life (p. 192, "perhaps").

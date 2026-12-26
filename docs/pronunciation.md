@@ -618,3 +618,44 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Bahirji | buh-HIR-jee | bəhˈɪɾʤiː | बहिर्जी |
 | Sayyid Jan Muhammad | SUY-yid JAAN moo-HUM-mud | sˈʌjjɪd ʤˈɑːn mʊhˈʌmməd | सय्यद जान मुहम्मद |
 | Kesari | KAY-suh-ree | kˈeːsəɾiː | केसरी |
+| Tipu | TEE-poo | tˈiːpuː | ٹیپو; never "TIP-oo" |
+| Haidar | HAI-dur | hˈIdəɾ | first part like "high" |
+| Mysore | my-SOHR | mIsˈoːɾ | the English form, which the texts use |
+| Arcot | aar-KOT | ɑːɾkˈɔt | English form |
+| Mahé | maa-HAY | mɑːhˈeː | French harbour on the Malabar coast |
+| Kanchipuram | KAAN-chee-poo-rum | kˈɑːnʧiːpʊɾəm | காஞ்சிபுரம் |
+| Pollilur | POL-li-loor | pˈɔlɪluːɾ | the name the battle has in books |
+| Srirangapatna | shree-RUNG-guh-PUT-nuh | ʃɾiːɾˈʌŋɡəpˌʌtnə | ಶ್ರೀರಂಗಪಟ್ಟಣ |
+| Madras | muh-DRAAS | mədɾˈɑːs |  |
+| Munro | mun-ROH | mənɹˈO | Sir Hector Munro |
+| Cornwallis | korn-WOL-is | kɔɹnwˈɑlɪs | Lord Cornwallis |
+| Lally | lah-LEE | lɑlˈiː | French |
+| Cossigny | ko-see-NYEE | kɔsiːnjˈiː | French |
+| Sholinghur | SHOH-ling-goor | ʃˈoːlɪŋɡʊɾ |  |
+| Nagapattinam | NAA-guh-PUT-ti-num | nˈɑːɡəpˌʌttɪnəm |  |
+| Kollidam | KOL-li-dum | kˈɔllɪdəm | the river |
+| Hyderakalam | HAI-duh-ruh-KAA-lum | hˈIdəɾəkˌɑːləm | "Haidar's time" |
+| Chittoor | chit-TOOR | ʧɪttˈuːɾ | not Chittor in Mewar |
+| Bednore | BED-nohr | bˈɛdnoːɾ | English form of Bidanur |
+| Mangalore | MANG-guh-lohr | mˈæŋɡəloːɾ | English form |
+| Hari Pant | HUH-ree PUNT | hˈʌɾiː pˈʌnt | हरि पंत |
+| Savanur | suh-vuh-NOOR | səʋənˈuːɾ |  |
+| Gajendragad | guh-JAYN-druh-gud | ɡəʤˈeːndɾəɡəɖ |  |
+| Adoni | uh-DOH-nee | ədˈoːniː |  |
+| Nargund | NUR-goond | nˈʌɾɡʊnd |  |
+| Kittur | KIT-toor | kˈɪttuːɾ |  |
+| Kalopant | KAA-loh-punt | kˈɑːloːpʌnt |  |
+| Kodagu | KOD-uh-goo | kˈɔdəɡuː | ಕೊಡಗು |
+| Gajalhatti | guh-jul-HUT-tee | ɡəʤəlhˈʌttiː | the pass |
+| Sathyamangalam | SUT-yuh-MUNG-guh-lum | sˈʌtjəmˌʌŋɡələm |  |
+| Bhavani | bhuh-VAA-nee | bʰəʋˈɑːniː | the river |
+| Cheyur | CHAY-yoor | ʧˈeːjuːɾ |  |
+| Burhan-ud-din | boor-HAAN ood-DEEN | bʊɾhˈɑːn ʊddˈiːn |  |
+| Kaveri | KAA-vay-ree | kˈɑːʋeːɾiː | the river |
+| Arakere | UH-ruh-kay-ray | ˈʌɾəkeːɾeː |  |
+| Sringeri | SHRING-gay-ree | ʃɾˈɪŋɡeːɾiː |  |
+| Sukreswar | sook-RAYSH-wur | sʊkɾˈeːʃwəɾ | শুক্ৰেশ্বৰ |
+| Tirumala | ti-roo-MUH-luh | tɪɾʊmˈʌlə | తిరుమల, here a man’s name |
+| Rautaraya | ROW-tuh-RAA-yuh | ɾˌWtəɾˈɑːjə | రౌతరాయ |
+| Karwar | KAAR-waar | kˈɑːɾwɑːɾ | कारवार |
+| Vishramgad | vish-RAAM-gud | ʋɪʃɾˈɑːmɡəɖ | विश्रामगड |

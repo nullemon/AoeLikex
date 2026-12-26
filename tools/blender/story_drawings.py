@@ -10,14 +10,14 @@ def haldighati_story_1(folder):
     """Maharana Pratap, upright on a low seat, gives the letter back unopened; the envoy bows with stiff lips. Behind them the pillars of a plain hall."""
     s = Scene('haldighati_story_1', 11); P = s.P
     k = 1.42; at = V3(478, 1192); w = lambda p: at + V3(*p) * k; c_ = w((244, -300))
-    s.man(tuple(at), k, False, 'sit', 0, ((-116, -226), (24, -150)), ((132, -240), (212, -286)), ('open', ('open', lambda: s.letter(tuple(c_ + (10, -14)), -.14, 1.3), 0)), (.25, .2), coat=.28, skirt=.03, sash=.5, belt=True, pratap='bare', seed=71)
+    s.man(tuple(at), k, False, 'sit', 0, ((-116, -226), (24, -150)), ((108, -218), (214, -286)), ('open', ('open', lambda: s.letter(tuple(c_ + (10, -14)), -.14, 1.3), 0)), (.25, .2), coat=.28, skirt=.03, sash=.5, belt=True, pratap='bare', seed=71)
     # low seat with its cloth, bolster behind him
     s.part([(300, 880), (250, 860), (206, 890), (190, 980), (196, 1090), (216, 1180), (300, 1186)], .12, 3.4, [([(240, 880), (222, 990), (232, 1130)], [.8, 2.4, .6]), ([(290, 890), (284, 1000), (290, 1120)], [.6, 1.6, .4])], .3, 30, pattern=(44, 1.1))
     top = [(140, 1186, 1), (860, 1186, 1), (866, 1226, 1), (134, 1226, 1)]; s.part(top, .06, 3., (), .2, 10, deco=lambda: band(P, [(150, 1206), (500, 1206), (852, 1206)], 12, 26, m='flower'))
     s.part([(150, 1226, 1), (850, 1226, 1), (846, 1296, 1), (154, 1296, 1)], .5, 2.6, [([(160 + 46 * i, 1230), (164 + 46 * i, 1260), (160 + 46 * i, 1290)], [.6, 2., .6]) for i in range(15)], .3, 14)
     for x in (170, 494, 812): s.part([(x - 14, 1290, 1), (x + 18, 1290, 1), (x + 12, 1330), (x + 20, 1362, 1), (x - 16, 1362, 1), (x - 8, 1330)], .6, 2.6, (), .3, 8)
     # the envoy: both arms forward, back bent
-    s.man((1272, 1368), 1.06, True, 'stand', 17, ((20, -590), (150, -500)), ((190, -640), (252, -520)), ('open', 'open'), (-.1, -.3), coat=.10, skirt=.04, pattern=(48, 1.), sword=True, braids=False, step=.35, tilt=10, head=dict(hat='mughal', moustache='down', nose=.4, mouth=1., tone=.04), seed=72)
+    s.man((1272, 1368), 1.06, True, 'stand', 17, ((20, -590), (150, -500)), ((206, -590), (290, -478)), ('open', 'open'), (-.1, -.3), coat=.10, skirt=.04, pattern=(48, 1.), sword=True, braids=False, step=.35, tilt=10, head=dict(hat='mughal', moustache='down', nose=.4, mouth=1., tone=.04), seed=72)
     s.hall()
     s.pale = 1.; s.ground(1318, 40, 1600, 10, .34); s.ground(1386, 60, 1580, 8, .3)
     s.save(folder, 1404, 1438)
@@ -72,12 +72,12 @@ def haldighati_story_4(folder):
     """Maharana Pratap leans forward on his horse with the spear lowered, one breath before the charge; behind him a long row of riders in dust."""
     s = Scene('haldighati_story_4', 14); k = 1.26; x, y = 680, 1356; H = s.at(x - 460 * k, y - 960 * k, k)
     m = .755 * k; a = V3(x + 18 * k, y - 576 * k); c = a + V3(152, -80) * m; d = V3(math.cos(.27), math.sin(.27)); lance = lambda: s.spear(tuple(c + d * 640), tuple(c - d * 540), 6.5, 170)
-    s.rider(H, k, False, 17, near=((-70, -610), (112, -590)), far=((120, -640), (196, -610)), hands=(('fist', lance, 7), 'reins'), turns=(.1, .2), coat=.30, sash=.5, belt=True, braids=True, sword=True, shield=True, pratap='helmet', seed=4)
-    s.horse((x, y), k, legs='walk', tone=.10, seed=8, reins=tuple(a + V3(222, -100) * m))
+    s.rider(H, k, False, 17, near=((-52, -618), (100, -592)), far=((104, -590), (240, -640)), hands=(('fist', lance, 7), 'reins'), turns=(.2, .2), coat=.30, sash=.5, belt=True, braids=True, sword=True, shield=True, pratap='helmet', seed=4)
+    s.horse((x, y), k, legs='walk', tone=.10, seed=8, reins=tuple(a + V3(266, -130) * m))
     s.pale = .45
     for qx, qy, qk, sd in ((190, 1230, .60, 3),):
         t = V3(qx + 74 * qk, qy - 890 * qk); l = lambda t=t, qk=qk: s.spear(tuple(t + V3(-.12, -1) * 520 * qk), tuple(t + V3(.12, 1) * 420 * qk), 5 * qk, 110 * qk)
-        s.rider(s.at(qx - 460 * qk, qy - 960 * qk, qk), qk, near=((-70, -610), (24, -664)), far=((80, -640), (150, -610)), hands=(('fist', l, 5 * qk), 'reins'), turns=(.1, .2), head=dict(hat='wound', moustache='down', beard='short' if sd == 3 else None), coat=.16, shield=sd == 3, sash=0., seed=sd); s.horse((qx, qy), qk, legs='walk' if sd == 3 else 'stand', tone=.14, hair=.8, seed=sd)
+        s.rider(s.at(qx - 460 * qk, qy - 960 * qk, qk), qk, near=((-90, -612), (24, -664)), far=((66, -614), (190, -640)), hands=(('fist', l, 5 * qk), 'reins'), turns=(.1, .2), head=dict(hat='wound', moustache='down', beard='short' if sd == 3 else None), coat=.16, shield=sd == 3, sash=0., seed=sd); s.horse((qx, qy), qk, legs='walk' if sd == 3 else 'stand', tone=.14, hair=.8, seed=sd)
     s.pale = 1.; s.army(1110, 20, 1620, 30, 190, .26, flags=4); s.army(1010, 20, 1620, 36, 130, .16, flags=3)
     s.skyline('haldighati_4', 820, 3., .10, depth=80, seed=8, trees=30); s.dust(1000, 1400, .22); s.ground(1360, 40, 1600, 12, .4); [s.grass(gx, 1400, gk, 12) for gx, gk in ((70, 1.), (520, .7), (1100, .9), (1500, 1.1))]
     s.sky(700, .13, 6); s.save(folder, 1404, 1438)
@@ -210,7 +210,7 @@ def haldighati_amber_story_3(folder):
     """Man Singh holds his riders back with an open hand and turns his ear to the rear. Dust between two hills."""
     s = Scene('haldighati_amber_story_3', 33); P = s.P; k = 1.1; x, y = 1050, 1362; m = .755 * k; a = V3(x + 18 * k, y - 576 * k)
     H = s.at(x - 460 * k, y - 960 * k, k); on = s.mount((850, 1378), .86)
-    b = on((590, 62)); e_ = .62; s.man((b[0], b[1] - 6), e_, True, 'sit', 0, ((40, -330), (190, -380)), ((96, -200), (150, -110)), ('open', 'fist'), (-1.0, .2), coat=.30, skirt=.05, pattern=(40, .7), sash=.5, belt=True, tilt=-4, head=dict(hat='wound', moustache='down', nose=.4, tone=.14), seed=81)
+    b = on((590, 62)); e_ = .62; s.man((b[0], b[1] - 6), e_, True, 'sit', 0, ((-110, -200), (10, -130)), ((205, -330), (300, -445)), ('fist', 'open'), (.1, -.3), coat=.30, skirt=.05, pattern=(40, .7), sash=.5, belt=True, tilt=-4, head=dict(hat='wound', moustache='down', nose=.4, tone=.14), seed=81)
     s.part([on((430, 58)) + (1,), on((760, 58)) + (1,), on((752, 120)) + (1,), on((440, 120)) + (1,)], .08, 3.2, (), .2, 8, deco=lambda: band(P, [on((438, 90)), on((752, 90))], 16, 30, m='flower'))
     b = on((842, 206)); s.man((b[0], b[1] - 4), .5, False, 'sit', 6, ((90, -180), (150, -150)), None, ('fist', None), (0., 0.), coat=.04, skirt=.03, head=dict(hat='wound', moustache='thin'), seed=82)
     s.elephant((850, 1366), .86, legs='stand')
@@ -359,7 +359,7 @@ def chittor_truth_1(folder):
 def chittor_truth_2(folder):
     """Jaimal stands on the broken wall by torchlight and shows a mason where the next stone must go."""
     s = Scene('chittor_truth_2', 45); P = s.P; k = .92
-    s.man((560, 1010), k, False, 'stand', 0, ((-40, -640), (120, -650)), ((110, -640), (150, -540)), ('point', 'fist'), (.1, .1), coat=.24, skirt=.06, studs=True, belt=True, sword=True, sash=.5, step=.5, head=dict(hat='wound', moustache='down', age=1, nose=.3, tone=.10), seed=171)
+    s.man((560, 1010), k, False, 'stand', 0, ((-100, -612), (10, -506)), ((200, -668), (322, -628)), ('fist', 'point'), (.1, .1), coat=.24, skirt=.06, studs=True, belt=True, sword=True, sash=.5, step=.5, head=dict(hat='wound', moustache='down', age=1, nose=.3, tone=.10), seed=171)
     at = V3(1130, 1150); q = .84; w = lambda p: tuple(at + V3(-p[0], p[1]) * q); ham = lambda: (s.part([w((70, -470)) + (1,), w((150, -462)) + (1,), w((148, -424)) + (1,), w((68, -432)) + (1,)], .6, 2.6, (), .3, 8), pl.stick(s, w((112, -640)), w((108, -460)), 5, .3))
     s.man(tuple(at), q, True, 'stand', 6, ((-50, -620), (76, -600)), ((116, -640), (190, -560)), (('fist', ham, 5), 'open'), (.05, .1), dress='dhoti', coat=0., skirt=.05, step=.6, jewel=False, tilt=-12, head=dict(hat='wound', moustache='down', beard='short', tone=.0), seed=172)
     pl.torch(s, 330, 640, 130, 1.5); pl.stick(s, (330, 660), (330, 1010), 6, .4)
@@ -616,7 +616,7 @@ def gogunda_truth_1(folder):
     s = Scene('gogunda_truth_1', 291); k = 1.04; at = V3(560, 1300); w = lambda p: at + V3(*p) * k
     def empty():
         c = w((214, -640)); s.part([(*(c + p[:2]), *p[2:]) for p in ((-84, -16, 1), (0, -30), (96, -22, 1), (104, 80), (88, 190), (112, 262, 1), (40, 250), (0, 268), (-60, 246), (-88, 264, 1), (-66, 170), (-92, 70))], .12, 3.2, [([c + (-50, -10), c + (-34, 90), c + (-50, 210)], [.6, 2., .4]), ([c + (0, -16), c + (12, 100), c + (0, 220)], [.6, 2., .4]), ([c + (56, -14), c + (48, 80), c + (66, 200)], [.6, 2., .4]), ([c + (-84, 236), c + (0, 246), c + (100, 236)], [1., 1.8, 1.])], .26, 24); [s.part([tuple(c + (x - 5, y)), tuple(c + (x, y - 6)), tuple(c + (x + 6, y)), tuple(c + (x, y + 5))], .1, 1.2, (), 0, 0) for x, y in ((-10, 300), (16, 340), (4, 392))]
-    person(s, 'mughal', at, k, False, ((-60, -650), (110, -690)), ((120, -690), (240, -690)), ('fist', ('open', empty, 0)), (.0, -.1), tilt=8, seed=292)
+    person(s, 'mughal', at, k, False, ((-20, -625), (104, -650)), ((150, -628), (262, -662)), (('fist', empty, 0), 'fist'), (.0, .1), tilt=8, seed=292)
     person(s, 'mughal', (1080, 1300), k, True, ((-110, -620), (-30, -540)), ((112, -650), (170, -540)), ('fist', 'open'), (.0, .2), lean=-4, tilt=-6, coat=.06, sword=True, head=dict(hat='mughal', beard=None, moustache='down', mouth=-1., tone=.02, face=dict(nose=.4, jaw=-.3, skin=-.3)), seed=293)
     person(s, 'mughal_mail', (180, 1290), .98, False, ((-110, -620), (-20, -540)), ((120, -650), (170, -640)), ('open', ('spear', 420, .02)), (.1, .1), seed=294)
     s.pale = .8; barricade(s, 1230, 1290, 420, .92, 5); s.pale = .62; pl.hut(s, 1420, 1080, 420, 420, 'tiles'); pl.hut(s, 860, 1010, 300, 320, 'thatch', seed=2); pl.hut(s, 330, 1050, 420, 400, 'tiles', seed=3); s.pale = .5; s.ridge(np.linspace(0, s.W, 9), np.array([660, 620, 600, 640, 600, 560, 590, 600, 560.]), .10, 90, 8, 30); s.pale = 1.; s.ground(1330, 40, 1600, 12, .36); s.ground(1392, 40, 1600, 8, .3); s.sky(520, .13, 29); s.save(folder, 1404, 1438)
@@ -688,7 +688,7 @@ def kumbhalgarh_story_3(folder):
 
 def kumbhalgarh_truth_1(folder):
     """A great gun lies split on its bed of wood; the gunner, unhurt, holds his ears, and an officer looks into an empty water jar."""
-    s = Scene('kumbhalgarh_truth_1', 351); P = s.P; person(s, 'mewar', (240, 1372), 1.02, False, ((-160, -720), (-84, -890)), ((150, -720), (84, -886)), ('open', 'open'), (.2, -.2), dress='dhoti', coat=0., belt=False, step=.4, head=dict(moustache='down', tone=.05), seed=352)
+    s = Scene('kumbhalgarh_truth_1', 351); P = s.P; person(s, 'mewar', (240, 1372), 1.02, False, ((-160, -720), (-84, -890)), ((205, -770), (130, -884)), ('open', 'open'), (.2, -.2), dress='dhoti', coat=0., belt=False, step=.4, head=dict(moustache='down', tone=.05), seed=352)
     k = 1.06; at = V3(1390, 1374); w = lambda p: tuple(at + V3(-p[0], p[1]) * k); c = V3(*w((216, -580)))
     jar = lambda: s.part([(*(c + (-46, -92)), 1), (*(c + (46, -92)), 1), tuple(c + (34, -66)), tuple(c + (84, -10)), tuple(c + (62, 52)), tuple(c + (0, 66)), tuple(c + (-62, 52)), tuple(c + (-84, -10)), tuple(c + (-34, -66))], .34, 3.2, [([c + (-40, -82), c + (0, -74), c + (40, -82)], [1., 2.2, 1.]), ([c + (-60, 6), c + (0, 16), c + (62, 4)], [.5, 1.4, .5])], .32, 26)
     person(s, 'mewar_mail', at, k, True, ((-50, -620), (100, -560)), ((130, -650), (196, -540)), ('open', ('open', jar, 0)), (.1, -.1), tilt=16, lean=4, sword=True, seed=353)
@@ -833,7 +833,7 @@ def mohi_story_2(folder):
 def mohi_story_3(folder):
     """Maharana Pratap lies on a hill edge beside Amar Singh and counts workers who carry stones for a wall."""
     s = Scene('mohi_story_3', 491); s.rock([(-20, 1480, 1), (-20, 1190, 1), (120, 1160), (330, 1172), (560, 1150), (800, 1176), (900, 1240), (960, 1330), (1000, 1480, 1), (-20, 1480, 1)], .22, 4., 9, 50)
-    person(s, 'pratap', (600, 1440), 1.06, False, ((-60, -340), (70, -270)), ((130, -420), (226, -470)), ('open', 'point'), (.0, .0), pose='kneel', lean=16, tilt=2, seed=492); person(s, 'amar', (270, 1440), 1.0, False, ((-40, -340), (90, -290)), ((120, -350), (170, -290)), ('open', 'open'), (.0, .0), pose='kneel', lean=16, tilt=2, head=dict(moustache=None, face=dict(nose=.5, hook=.4, brow=.2, chin=.3, jaw=-.7, mature=-1, skin=-.4)), seed=493)
+    person(s, 'pratap', (600, 1440), 1.06, False, ((-60, -340), (70, -270)), ((192, -345), (322, -446)), ('open', 'point'), (.0, .0), pose='kneel', lean=16, tilt=2, seed=492); person(s, 'amar', (270, 1440), 1.0, False, ((-40, -340), (90, -290)), ((120, -350), (170, -290)), ('open', 'open'), (.0, .0), pose='kneel', lean=16, tilt=2, head=dict(moustache=None, face=dict(nose=.5, hook=.4, brow=.2, chin=.3, jaw=-.7, mature=-1, skin=-.4)), seed=493)
     s.pale = .72
     for i, (x, y, q) in enumerate(((1120, 1250, .24), (1230, 1210, .22), (1350, 1240, .23), (1010, 1190, .20), (1480, 1270, .24))): fl = i % 2 == 1; sg = -1 if fl else 1; pl.basket(s, x + 14 * sg, y - 1010 * q, 44, 26); person(s, 'farmer', (x, y), q, fl, ((-90, -880), (-10, -990)), ((100, -880), (70, -990)), ('open', 'open'), step=.8, seed=494 + i)
     pl.wall(s, (1080, 1130), (1420, 1110), 110, 104, tone=.18, mw=30, line=2., seed=9, slits=False); pl.heap(s, 1500, 1130, 130, 70, 10); pl.heap(s, 1010, 1130, 90, 44, 7); pl.camp(s, 1040, 1130, 1600, 5, 50, seed=5); s.pale = .45; RIDGE(s, [900, 890, 896, 886, 880, 870, 876, 866, 870], .08, 40, 16); s.pale = 1.; s.ground(1330, 1020, 1600, 8, .34); GR(s, ((1080, .9), (1560, 1.))); GR(s, ((60, .9), (800, .8)), 1186); s.sky(620, .13, 64); s.save(folder, 1404, 1438)
@@ -842,10 +842,10 @@ def mohi_story_3(folder):
 def mohi_truth_1(folder):
     """Riders of Akbar set up their tents, and one hammers in the first peg at Mohi."""
     s = Scene('mohi_truth_1', 501); k = 1.12; at = V3(560, 1372); w = lambda p: tuple(at + V3(*p) * k)
-    def mallet(): c = V3(*w((192, -470))); pl.stick(s, tuple(c + (-46, 70)), tuple(c + (30, -50)), 7, .34); s.part([tuple(c + p) for p in ((-4, -64), (22, -100), (84, -56), (56, -18))], .4, 3., [([c + (16, -74), c + (70, -36)], 1.6)], .3, 10)
-    pl.stick(s, (770, 1396), (796, 1276), 9, .4); pl.rope(s, [(792, 1300), (980, 1080), (1130, 900)], 3.4)
-    person(s, 'mughal', at, k, False, ((-104, -360), (-10, -250)), ((130, -430), (180, -500)), ('open', ('fist', mallet, 6)), (.1, .1), pose='kneel', tilt=10, lean=5, seed=502)
-    person(s, 'mughal', (1390, 1366), .98, True, ((-110, -640), (20, -720)), ((130, -660), (190, -780)), ('fist', 'fist'), (-.1, .0), lean=-6, step=.8, coat=.08, head=dict(beard=None, tone=.02), seed=503); pl.stick(s, (1190, 560), (1170, 1360), 9, .36); q = [(1180, 580, 1), (1250, 640), (1330, 700), (1440, 900), (1600, 1120), (1660, 1300, 1), (1400, 1330), (1180, 1310, 1), (1010, 1290, 1), (1080, 1000), (1140, 760)]; s.part(q, .05, 3.6, [([(1184, 600), (1240, 860), (1300, 1280)], [.8, 2.4, .4]), ([(1176, 610), (1130, 900), (1080, 1260)], [.8, 2.4, .4]), ([(1200, 620), (1340, 860), (1480, 1220)], [.6, 2.2, .4])], .24, 40)
+    def mallet(): c = V3(*w((329, -497))); pl.stick(s, tuple(c + (-46, 70)), tuple(c + (30, -50)), 7, .34); s.part([tuple(c + p) for p in ((-4, -64), (22, -100), (84, -56), (56, -18))], .4, 3., [([c + (16, -74), c + (70, -36)], 1.6)], .3, 10)
+    pl.stick(s, (850, 1396), (876, 1276), 9, .4); pl.rope(s, [(872, 1300), (980, 1080), (1130, 900)], 3.4)
+    person(s, 'mughal', at, k, False, ((-104, -360), (-10, -250)), ((190, -400), (300, -480)), ('open', ('fist', mallet, 6)), (.1, .1), pose='kneel', tilt=10, lean=5, seed=502)
+    person(s, 'mughal', (1390, 1366), .98, True, ((20, -638), (172, -640)), ((165, -650), (186, -790)), ('fist', 'fist'), (-.1, .0), lean=-6, step=.8, coat=.08, head=dict(beard=None, tone=.02), seed=503); pl.stick(s, (1190, 560), (1170, 1360), 9, .36); q = [(1180, 580, 1), (1250, 640), (1330, 700), (1440, 900), (1600, 1120), (1660, 1300, 1), (1400, 1330), (1180, 1310, 1), (1010, 1290, 1), (1080, 1000), (1140, 760)]; s.part(q, .05, 3.6, [([(1184, 600), (1240, 860), (1300, 1280)], [.8, 2.4, .4]), ([(1176, 610), (1130, 900), (1080, 1260)], [.8, 2.4, .4]), ([(1200, 620), (1340, 860), (1480, 1220)], [.6, 2.2, .4])], .24, 40)
     s.pale = .75; s.horse((230, 1190), .46, legs='stand', tone=.24, seed=8); s.horse((90, 1170), .42, True, legs='stand', tone=.1, seed=7); pl.belltent(s, 660, 1090, 130, 210); pl.belltent(s, 880, 1070, 110, 180); s.pale = .45; RIDGE(s, [930, 924, 930, 920, 916, 910, 914, 906, 910], .08, 36, 17); s.pale = 1.; s.ground(1386, 40, 1600, 12, .4); GR(s, ((70, 1.), (900, .8), (1590, 1.))); s.sky(700, .13, 65); s.save(folder, 1404, 1438)
 
 

@@ -14,7 +14,7 @@ It is night on the river Jhelum, and Alexander is on the other bank. King Porus 
 
 Your realm grows through four ages. In the **Gram Age** you build with mud, bamboo and timber. The **Nagar Age** brings brick, pillared halls and great towns. The **Kila Age** raises walls of granite and sandstone. The **Shahi Age** has domes, arches and the first cannon. Each age has its own buildings and its own soldiers.
 
-In the campaigns you stand where the people of history stood. Hold the river as King Porus. March on Kalinga as Samrat Ashoka, and learn what the victory cost. Face the horsemen of Ghor as Prithviraj Chauhan. Follow Maharana Pratap of Mewar from the siege of Chittor, over the pass of Haldighati, to the last hunt in the hills.
+In the campaigns you lead the armies of the people of history. Hold the river beside King Porus. March on Kalinga with Samrat Ashoka, and learn what the victory cost. Face the horsemen of Ghor beside Prithviraj Chauhan. Follow Maharana Pratap of Mewar from the siege of Chittor, over the pass of Haldighati, to the last hunt in the hills.
 
 No two chapters play alike. In one you close a broken wall by night. In another you starve an army out of a town without a single attack on it. In a third you must reach every beacon before it burns.
 

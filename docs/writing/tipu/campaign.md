@@ -1,6 +1,37 @@
-# Tipu Sultan: the campaign (design, nothing built)
+# Tipu Sultan: the campaign
 
-Written 26 December 2026. Research and writing only: no code, no land, no picture exists for any of this. The texts for the game are in `tipu.json`, the figures in `figures.md`, the names in `pronunciation.md`, and everything that is weak in `doubts.md`. Read `doubts.md` before trusting a number here.
+Written 26 December 2026 as a design; **revised the same day by the second reader's check against the books (`docs/writing/REVIEW-tipu.md`, with page numbers) and then built.** The texts of the game are in `docs/writing/tipu.json` (story and truth are final and recorded; do not change a spoken word without need), the figures in `figures.md`, the names in `pronunciation.md`, what is still weak in `doubts.md`. How each battle was built, and what is guessed on its ground, is in `docs/places/<id>.md`.
+
+## What the review changed (all taken)
+
+| Point | Before | Now |
+|---|---|---|
+| Battle 4 | "build only if a second source confirms the basket boats" | **Confirmed four times** (Grant Duff iii 15, Wilks ii 549, Hasan 111, Kirmani 106). Built. **Bednore is dropped**; `bednore.json` stays as an unused spare, with the reviewer's corrections noted in it |
+| Battle 4, what is played | river and camp in one night | **Only the crossing of August 1786**: the first men by night, the small village fort that commanded the passage, then the army in basket boats and the guns on rafts while the Maratha horse comes down. The empty camp of 2 October, six weeks later, is told in the truth. The boats were built upstream and floated down; Hari Pant had been warned and did not believe it |
+| Battle 4, place | unknown | Galaganatha on the Tungabhadra, 14.921 N, 75.683 E: **the reviewer's own conclusion** from the names in the books (Gurhghaut, Kurrucknaut, Guruknath, Ghoynath "in Haveri"), not the word of any book. Said so in the place file |
+| Battle 2, place | a guess at 11.00 N, 79.40 E | **Annagudi is today's Anaikudi, 11.035 N, 79.427 E** (Wilson ii 67: six miles north-east of Kumbakonam, three miles south of the Kollidam) |
+| Battle 2, days | 16 to 18 February | **17 and 18 February 1782**; "twenty-six hours, by the Company's own account" stays |
+| Battle 2, who misled him | his guides | **his spies**, secretly in the Nawab's pay (Wilks ii 361); a rich man of the country warned him and was not believed |
+| Battle 2, where he was going | Thanjavur | by night for Nagapattinam, on the last day for strong walls a mile away. The story says "the nearest strong walls"; the game's goal is "the southern road" |
+| Battle 2, the flattering sentence | "had the wounded cared for" | stays, stronger ("with great humanity", *Memoirs of the Late War in Asia*, 1788), **with the bad end beside it**: irons in his father's camp, home only in 1784. The stopping of the killing is given to Monsieur Lally. Lally is "a French officer": Savoy is unproved |
+| Battle 3, the damning sentence | "died in prison, by poison as British accounts say" | **Colonel Braithwaite's own view beside it**: he did not believe it of the general; of some others he did |
+| Battle 3, numbers | 2,700 men; 60,000 Christians | about 1,850 men after the outwork fell, 854 at the end; 60,000 by his own count, 20,000 to 40,000 by letters from Goa; "each side blamed the other for the hunger"; the promise "kept to the letter" |
+| Battle 1 | "one account counts 336 killed"; carts "perhaps hit by a rocket"; "half a day's march" | no 336; carts hit by Mysore's guns, "a rocket is also named"; two or three hours' march; the killing after the surrender is "by the British books", and a historian of Mysore denies it; the truth does not say that rockets won the day |
+| Battle 5 | six guns; marched in the night; 500 men; fire from across the river | **eleven guns, six lost** (three on the camp ground, three on the road); marched at eight in the morning; about 550; fire from two sides; the cry that General Medows had come was **false**; Colonel Floyd was a colonel. The game's goal is "take four of his guns" (the game's own number) |
+| Battle 6 | turned the heights after a night march; army "at Arakere"; "by one account the Nizam's horsemen"; 600 each | the storm **spoiled** the night march and they fought by day; the **Company** camped at Arakere, his army stood some miles above it; the books disagree about the Nizam's horsemen; Company loss five or six hundred, his not known; four of his guns were taken, the rest got away (so the goal "bring the guns off" is true); Wilks on the rocket |
+| Battle 7 | drawbridge; five attacks; a hidden way; forty-seven; boys of seven and eleven; hedge of thorn and bamboo | **no drawbridge**; three attacks; "advised to leave the fort and fight on from the north"; forty-eight (born 20 November 1750); about ten and about eight; "a thick hedge"; the people of Kodagu who walked home. He was in the camp, by the fort later called the Sultan's Redoubt, and crossed the ford just before the enemy: the game's start is right |
+| Battle 7, Lally | might be seen | **he died in 1791 and is in no text or figure of this battle**. Monsieur Vigie led the Europeans there; he is not shown |
+| Afterword | a closing text | none (owner). The campaign ends with the truth of battle 7 |
+
+The owner's decisions of 26 December, kept in every battle: it ends in 1792; no afterword; **no ox with any gun or cart that can be struck** (guns stand, or are hauled by their crews; carts stand unyoked); no temple, mosque or church as a target or as a place of fighting; no religious figure; no cry names a god; the rockets of Mysore are welcome.
+
+## What changed while it was built
+
+See the end of this file.
+
+---
+
+# The design as first written (kept for the reasons it gives; where it differs from the table above, the table holds)
 
 Played as Tipu Sultan of Mysore, by the owner's decision. Seven battles, 1780 to 1792. The last playable battle is the night of 6 February 1792. His death at Srirangapatna on 4 May 1799 is not played and not shown; it is told plainly, as history, at the end of the last "what really happened".
 
@@ -17,10 +48,10 @@ Played as Tipu Sultan of Mysore, by the owner's decision. Seven battles, 1780 to
 | Nr | Battle | Date | In history | Idea of play | Doubt |
 |---|---|---|---|---|---|
 | 1 | Pollilur | 10 September 1780 | won, under Nawab Haidar Ali | Rockets shake a square, then the horse rides; hold the road until the Nawab comes | middle |
-| 2 | Annagudi | 16 to 18 February 1782 | won | A square that must be stopped, worn out and then spared | middle; the place is not found |
+| 2 | Annagudi | 17 and 18 February 1782 | won | A square that must be stopped, worn out and then spared | middle; the place is found (review) |
 | 3 | Mangalore | 20 May 1783 to 30 January 1784 | won by a truce and by hunger | A siege whose French gunners walk away; then a truce to keep, and boats to keep out | low for the outline |
-| 4 | The Tungabhadra. **Build only if a second source confirms the crossing in basket boats; otherwise Bednore, below** | August to October 1786 | won | An army ferried over a river in flood, by night, in basket boats | **high** |
-| 3 or none | *Bednore, the replacement* | 9 to 28 April 1783 | won | Catch a scattered enemy before he gathers; take his powder, not his wall; keep the promise at the gate | middle (one Wikipedia page, British accounts) |
+| 4 | The Tungabhadra | August 1786 | won | An army ferried over a river in flood in basket boats: first men by night, a small fort at the landing, then the rest under the eyes of the Maratha horse | middle (confirmed by four books; the ford is the reviewer's conclusion) |
+| not built | *Bednore, a spare* | 9 to 28 April 1783 | won | Catch a scattered enemy before he gathers; take his powder, not his wall; keep the promise at the gate | middle (one Wikipedia page, British accounts) |
 | 5 | Sathyamangalam | 13 to 15 September 1790 | won, not completely | Horse ahead, foot hours behind, guns left on the far bank: drive a column from the river and take its guns before its general comes | middle |
 | 6 | Arakere | 15 to 26 May 1791 | battle lost, campaign won | Bring army and guns off a ridge in order, and let no messenger through until the enemy's hunger turns him back | low to middle |
 | 7 | The Bound Hedge | night of 6 February 1792 | lost | A night attack met by rocket light: hold the two redoubts by the river and the ford until dawn, and bring guns and army into the island | low to middle |
@@ -41,7 +72,7 @@ Played as Tipu Sultan of Mysore, by the owner's decision. Seven battles, 1780 to
 | Battle | History | The goal that is reached | What the won text says, and does not say |
 |---|---|---|---|
 | 1 to 4, Bednore | won | the historical victory itself | as it was |
-| 5 Sathyamangalam | Colonel Floyd driven from the river, guns taken, but his column escaped and Burhan-ud-din was killed | drive him from the Bhavani and take four of his six guns before the general comes | "driven from the Bhavani, and four of his guns stood in the Sultan's camp. The column itself had got away to its general." It does **not** say the column was destroyed. Burhan-ud-din is on the field and may fall; that no longer loses the battle, and no won text says he lived |
+| 5 Sathyamangalam | Colonel Floyd driven from the river, guns taken, but his column escaped and Burhan-ud-din was killed | drive him from the Bhavani and take four of his guns before the general comes | "driven from the Bhavani, and four of his guns stood in the Sultan's camp. The column itself had got away to its general." It does **not** say the column was destroyed. Burhan-ud-din is on the field and may fall; that no longer loses the battle, and no won text says he lived |
 | 6 Arakere | the battle of 15 May lost; the enemy starved out by 26 May | hold the heights while the guns are hauled off; bring army and guns under the fort; stop the messengers until the enemy's grain is gone | "The army and its guns were safe under the walls, and no letter had got through. A hungry enemy turned its back on Srirangapatna." It does **not** say the ridge was held or the battle won. The truth says: "a battle lost and a campaign won", and that Lord Cornwallis came back |
 | 7 The Bound Hedge | the camp lost that night, the war lost in three weeks | hold the two redoubts by the river and one ford until daylight; bring eight guns and thirty groups over to the island | "the two forts by the river still held, the ford was open, and the guns and the army stood on the island. The camp beyond the hedge was gone." The truth begins: "the battle was lost", and goes on: "The war was lost: he gave up half his kingdom, promised a great sum, and handed over two of his sons" |
 
@@ -152,9 +183,9 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
 **What we leave out of the play.** The killing after the surrender: the battle ends at the white cloth. It is told in the truth text.
 **Doubt: middle.** The outline is certain. The hours, the ground in detail, the watercourse, and every number are from memory or disputed.
 
-## 2. Annagudi, 16 to 18 February 1782
+## 2. Annagudi, 17 and 18 February 1782
 
-**Place.** The rice plain of the Kaveri delta near Kumbakonam, Tamil Nadu, close to the river Kollidam (Coleroon). **The village is not found:** Wikipedia has no page for it and gives only "Annagudi near Tanjore"; `docs/campaigns.md` already notes "place also given as Kumbakonam". We put the land at about **11.00° N, 79.40° E**, between Kumbakonam and the Kollidam, 6 by 7 km, and call this a **guess** until a map of the time is opened.
+**Place.** The rice plain of the Kaveri delta near Kumbakonam, Tamil Nadu, close to the river Kollidam (Coleroon). **Found on 26 December: the village is today's Anaikudi, 11.035° N, 79.427° E.** Before that: Wikipedia has no page for it and gives only "Annagudi near Tanjore"; `docs/campaigns.md` already notes "place also given as Kumbakonam". We put the land at about **11.00° N, 79.40° E**, between Kumbakonam and the Kollidam, 6 by 7 km, and call this a **guess** until a map of the time is opened.
 **The ground.** Measured there: dead flat, 18 to 33 m above the sea in 10 km. Wet rice fields with narrow banks, channels of the Kaveri every few hundred metres, coconut and banana gardens, villages on low mounds, the wide sandy bed of the Kollidam to the north with water in the middle in February. February is after the harvest: stubble, dry banks, firm ground, good for horse. No stone, no hill.
 **Today.** Villages and rice, as then.
 **Who fought.** Mysore: Tipu Sultan; Monsieur Lally with a company of Europeans in the service of Mysore. Company: Colonel John Braithwaite, commander in Thanjavur.
@@ -194,7 +225,7 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
 
 ## 4. The Tungabhadra, August to October 1786
 
-**BUILD ONLY IF A SECOND SOURCE CONFIRMS THE CROSSING IN BASKET BOATS.** If none does, build "Bednore" (the section after this one) instead; the campaign has seven battles either way.
+**Confirmed by the review; built. What is played is the crossing only (see the table at the top). The paragraph below is the first design, with the camp in the same night; that part was not built.**
 
 **Place.** The river Tungabhadra and the plain of Savanur, Karnataka. Savanur: **14°58′23″ N, 75°19′58″ E** (Wikipedia, "Battle of Savanur"). Where he crossed is **not known to us** (m: the books name a ford we cannot recall with certainty). The Tungabhadra passes about 30 km south-east of Savanur. The land squeezes this: river in the south-east third, the allied camp in the north-west, the town of Savanur only as roofs at the far edge. Scale: 30 km squeezed to 5; **this is the strongest squeezing of the campaign and must be written on the place file.**
 **The ground.** Measured at Savanur: rolling open plain, 550 to 620 m, black cotton soil that turns to deep mud in rain, low stony rises, few trees. The river in August: several hundred metres wide, brown, fast, with rocky islands and whirlpools; in the dry months a man can wade it. Round basket boats of bamboo covered with hide (Kannada *harigolu*), which carry eight to twelve men and spin as they go, are the old ferry of this river and are still used (m).
@@ -214,7 +245,7 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
 **Won / lost.** Won: the camp's guns are taken and the allies withdraw. Lost: fewer than 20 figures of his get across; or the bridgehead is ridden down before it has formed; or Tipu Sultan is carried off wounded. Boats that tip lose their men to the river: they are seen swimming to the bank lower down and are out of the battle, not dead.
 **Doubt: high.** Wikipedia confirms only that a battle at Savanur in October 1786 was won by him against Hari Pant, and the treaty. The crossing, which is the whole idea, rests on memory of Grant Duff and Mohibbul Hasan. **If the books do not bear it out, this battle is not built and Bednore takes its place.**
 
-## Bednore, 9 to 28 April 1783: the replacement for battle 4
+## Bednore, 9 to 28 April 1783: a spare, not built
 
 **When it is built.** Only if the Tungabhadra is not. It then stands **before** Mangalore (it happened three weeks earlier and explains why he came to the coast): Bednore becomes nr 3, Mangalore nr 4. Text: `bednore.json`. The story of Mangalore then loses its two sentences about Bednore.
 
@@ -257,7 +288,7 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
 
 **What the player does.** He starts with Tipu Sultan, Burhan-ud-din, 34 horse and 8 rocket men, just over the ford. His 6 guns stand in place on the northern bank and fire across the river for the first two minutes at the camp (m: he cannonaded it from the far bank); they do not move, and once the column marches they are out of reach. His 20 foot are still on the pass road, come on the land at minute 3 and walk. Colonel Floyd (36 figures, 6 guns dragged by their crews, 4 baggage carts) breaks camp under the fire at minute 1, which is the first goal reached, and marches for the southern edge, 90 tiles away, with a rear guard that turns and forms square whenever horse comes near. The road passes two hedge lines with one gap each, and a dry stream. The player's horse can ride round and hold a gap for a while, and can cut out the baggage and any gun whose guard has been drawn off; it cannot break the squares. Rockets drive the crew from a gun for some seconds: the gun stands and can be taken. Every taken gun slows the column, because its men go back for it. At minute 8 dust shows in the south: General Medows; at minute 10 he is on the land with 30 fresh figures and the battle ends.
 **The one idea.** Speed against weight. The part of the army that can catch the enemy cannot break him, and the part that can break him cannot catch him: the horse must hold the column at the hedges until rockets and foot have loosened its guns.
-**Won / lost.** Won: the colonel is driven from the river and four of his six guns are taken before the general arrives. This is what the day gave him, a little rounded up (m: six guns were left behind in all, not all of them taken in fight). The won text says that the column itself got away. Lost: the column leaves with three guns or more; or Tipu Sultan is carried off wounded. Burhan-ud-din is a strong horse leader on the field; he may be killed, as he was, and a message says so; it does not lose the battle, and no text says that he lived.
+**Won / lost.** Won: the colonel is driven from the river and four of his guns are taken before the general arrives. This is what the day gave him, a little rounded up (m: six guns were left behind in all, not all of them taken in fight). The won text says that the column itself got away. Lost: the column leaves with three guns or more; or Tipu Sultan is carried off wounded. Burhan-ud-din is a strong horse leader on the field; he may be killed, as he was, and a message says so; it does not lose the battle, and no text says that he lived.
 **Doubt: middle.** Dates, numbers of men and the outcome are on Wikipedia. The cannonade across the river, the night march, the hedges, the number of guns and where Burhan-ud-din was killed are (m).
 
 ## 6. Arakere, 15 to 26 May 1791
@@ -284,7 +315,7 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
 ## 7. The Bound Hedge, night of 6 February 1792
 
 **Place.** The north bank of the Kaveri opposite Srirangapatna, Karnataka: about **12.43° N, 76.70° E**; the fort at 12.414° N, 76.704° E (Wikipedia). Land: 5 by 5.8 km, nearly true to scale: his line was "three to four miles long" (Wikipedia). North up; the river and the island are the southern edge.
-**The ground.** Measured: the river at 670 to 680 m, the plain north of it rising gently to 700 to 730 m in 3 km; Karighatta hill on the east. Rice fields and a canal, dry in February; ravines and swampy ground in the west, in which General Medows lost his way (Wikipedia). The camp: "a roughly semicircular line on the northern shore", "studded with six redoubts", "much of the line protected by a thick hedge", anchored on Karighatta, "within firing range of either the fort or entrenched positions on the island" (all Wikipedia). The hedge was a planted belt of thorn, bamboo and prickly plants (m). Bridges or fords led to the island; when the fugitives ran for the fort, he had the drawbridge raised (Wikipedia). The moon was bright (m).
+**The ground.** Measured: the river at 670 to 680 m, the plain north of it rising gently to 700 to 730 m in 3 km; Karighatta hill on the east. Rice fields and a canal, dry in February; ravines and swampy ground in the west, in which General Medows lost his way (Wikipedia). The camp: "a roughly semicircular line on the northern shore", "studded with six redoubts", "much of the line protected by a thick hedge", anchored on Karighatta, "within firing range of either the fort or entrenched positions on the island" (all Wikipedia). The hedge was a planted belt of thorn, bamboo and prickly plants (m). Bridges or fords led to the island. The moon was bright (m).
 **Today.** The fort walls, the summer palace Daria Daulat Bagh (a museum) and the family tomb stand on the island. Of the hedge and the redoubts nothing is left; fields, a railway and a highway cross the camp.
 **Who fought.** Mysore: Tipu Sultan. The Company: Lord Cornwallis with the centre, General Medows on the right, Colonel Maxwell on the left against Karighatta. The Nizam's horse was kept out of the attack on purpose (Wikipedia). General Abercromby and the Marathas were near and arrived after it.
 
@@ -303,10 +334,26 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
 **What the player does.** Night; he sees only round his own men and lamps. Six redoubts with 2 guns and 4 foot each: four outer ones along the hedge and **two by the river, each covering a ford to the island** (in the texts "the two forts by the river"; their names are not known to us for certain, see doubts). 20 more foot and 12 rocket men to place as he likes, 12 horse; Tipu Sultan starts at the middle redoubt (one figure for about 500 men: the largest scale of the campaign). Three columns (20 figures each) come out of the dark at minutes 1, 2 and 3, silent, without guns, and their paths differ from game to game. A rocket shows what it flies over; a redoubt that sees its enemy early does three times the harm. The western column strays into the ravines: left alone it comes late and tired, hunted it comes angry. Each outer redoubt that falls makes 4 of the player's ordinary foot slip away into the dark (men who went home; they are not dead and are not counted as lost). The outer redoubts cannot all be held, and the first message says so: they buy time. In that time the 12 guns of the camp are hauled by their crews (6 men to a gun) to a ford and through it, and the foot follows; the island is the southern edge of the land, and what crosses is safe. At minute 8 the sky greys, and the guns of the island (off the land, scripted) fire on every redoubt the Company holds; at minute 10 it is day.
 **The one idea.** Fight a battle you cannot see, with rockets as your only lamp, and decide in the dark what to give up, so that the army and its guns are on the island by morning.
 **Won / lost.** Won: at daylight both redoubts by the river are his, one ford is open, and 8 guns and 30 groups are on the island. The won text names just that and adds: "The camp beyond the hedge was gone." The truth text begins "the battle was lost" and tells the peace: half the kingdom, three crore and thirty lakh rupees, two sons as hostages. Lost: a redoubt by the river falls and is not retaken by daylight; or both fords are closed; or fewer than 8 guns or 30 groups are over; or Tipu Sultan is carried off wounded. **How true the goal is:** the fort was not entered and the army that stayed with him was on the island next day (Wikipedia); but he gave up the northern bank only in the night after, and the Company took many guns in the camp (m: about 80). The goal is the part that did not fail, made a little better than it was; it claims no victory.
-**What we leave out of the play.** The island, the garden with the family tomb, the fort, the prayer ground (see "Holy ground"). The drawbridge. The five weeks of siege and the handing over of the two boys: told.
+**What we leave out of the play.** The island, the garden with the family tomb, the fort, the prayer ground (see "Holy ground"). The five weeks of siege and the handing over of the two boys: told.
 **Doubt: low to middle.** The plan of the camp and of the attack is on Wikipedia in some detail; the positions and names of the six redoubts are (m) from Dirom's map, not seen.
 
 ---
+
+## What changed while it was built
+
+All seven battles are built (`js/missions/tipu.js` and `tipu_<id>.js`, shared rules in `tipu_kit.js`). Where the building left the plan:
+
+| Battle | Plan | Built |
+|---|---|---|
+| 1 Pollilur | 34 horse, a hidden battery to unmask | 12 horse, 8 rocket men, 6 foot, 4 guns; Nawab Haidar Ali brings 16 horse and 6 rocket men after five minutes. The square is one rule for battles 1, 2 and 5: it halts for horsemen, stands firm, is shaken by rockets (and by a powder cart that blows up), closes again |
+| 2 Annagudi | Monsieur Lally leads the last charge; the order to spare | He arrives with his company after four minutes; when the square shows the white cloth the player must draw everybody out of the ring within seconds, or the battle is lost. Shorter than planned: about six minutes |
+| 3 Mangalore | eight months in four stages | One battle of eleven minutes: the outwork, the French who leave, the rain (huts must be built), the truce, seven boats to stop at three landing places, hunger |
+| 4 Tungabhadra | basket boats | The crossing is a count of seconds at the boat place, six men at a time; no boat is drawn. A patrol with a lamp; three reports or the dawn wake the allied camp |
+| 5 Sathyamangalam | Burhan-ud-din; six guns firing over the river; 34 horse | Burhan-ud-din is not in the game. The heavy guns stand on the far bank and do not fire. 20 horse, 8 rocket men; foot from the pass after three minutes. Horsemen in the gap of a hedge stop the column. Four of six guns |
+| 6 Arakere | the fort; convoys of grain | The fort lies west of the measured box: the army falls back under "the batteries before the capital". No convoys: six messengers, of whom two must not get through, and a clock of grain |
+| 7 The Bound Hedge | one figure for 500; guns of the island; drawbridge | As planned in the main, smaller: six forts, three columns and two later waves, twelve camp guns. A fort's guns need a rocket man beside them to see. Soldiers in the two river forts at daylight count with those on the island |
+
+**Rules added to the game for this campaign** (all small, all named in the code): a gun with `hauled` is drawn standing while it moves, because the walking pictures of the cannon show oxen; a unit with `formed` takes a quarter of the harm from horsemen; a weapon with `shake` leaves its target shaken for some seconds; the gun sound is found for stand-in guns.
 
 ## What the campaign needs that the game does not have
 

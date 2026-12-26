@@ -160,7 +160,8 @@ export function win(id, level = 'standard') {
 export const won = (id) => read()[id] || null;
 export const winsOf = (campaign) => campaign.chapters.filter((c) => won(c.id)).length;
 // The first chapter is always open; each of the others when the one before it is won, or when it was itself won before.
-export const isOpen = (campaign, n) => n === 0 || !!won(campaign.chapters[n - 1].id) || !!won(campaign.chapters[n].id);
+const ALL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('all'); // for tests: every battle can be chosen; what is won stays as it is
+export const isOpen = (campaign, n) => ALL || n === 0 || !!won(campaign.chapters[n - 1].id) || !!won(campaign.chapters[n].id);
 // where to go on: the first chapter not yet won, or the first of all when everything is won
 export const current = (campaign) => campaign.chapters.find((c) => !won(c.id)) || campaign.chapters[0];
 // what follows this battle, if it is open

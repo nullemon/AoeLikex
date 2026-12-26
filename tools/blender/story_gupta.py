@@ -162,9 +162,9 @@ def bareearth_truth_2(folder):
     s.pale = .7; pl.curtain(s, 1236, 1470, 520, 1350, 1, .12, (50, 1.), .62, .5); s.part(box(1170, 470, 1530, 520), .2, 3., (), .26, 10); [s.part(box(x, 520, x + 40, 1380), .2, 3., (), .26, 10) for x in (1186, 1474)]; s.pale = 1.; pl.boards(s, 1390, n=3); s.save(folder, 1420, 1440)
 def bareearth_truth_3(folder):
     """A scribe holds a list of kings and looks away while an old man lays a finger on an empty place in it."""
-    s = Scene('bareearth_truth_3', 9106); at, k = (500, 1376), 1.0; c = W(at, k, False, 196, -770); kinglist(s, c[0] + 10, c[1] + 16, c[1] + 600, 84, empty=2)
-    one(s, 'courtier', at, k, False, (Z2, (-80, -480)), (Z2, (170, -770)), ('fist', 'fist'), (.1, .1), look_back=True, tilt=6, seed=9161)
-    one(s, 'courtier', (980, 1376), .98, True, (Z2, (-70, -480)), (Z2, (150, -604)), ('fist', 'point'), (.1, .0), lean=8, tilt=10, seed=9162, over=shawl(.14), head=dict(hat=turban(.7), age=1, beard='short', face=dict(mature=1., nose=.5)))
+    s = Scene('bareearth_truth_3', 9106); at, k = (500, 1376), 1.0; c = W(at, k, False, 196, -770); KL = lambda: kinglist(s, c[0] + 10, c[1] + 10, c[1] + 600, 84, empty=2)
+    one(s, 'courtier', at, k, False, (Z2, (82, -745)), (Z2, (268, -750)), ('fist', 'fist'), (.1, .1), look_back=True, tilt=6, seed=9161)
+    one(s, 'courtier', (980, 1376), .98, True, (Z2, (-70, -480)), (Z2, (205, -604)), ('fist', 'point'), (.1, .0), lean=8, tilt=10, seed=9162, over=shawl(.14), head=dict(hat=turban(.7), age=1, beard='short', face=dict(mature=1., nose=.5))); KL()
     s.pale = .8; pl.lamp(s, 1400, 1380, 560); s.pale = .5; bundles(s); s.part(box(-60, 330, 1700, 1340), .2, 2.6, (), .1, 30); s.pale = 1.; s.glow(1420, 800, 300, .38); pl.boards(s, 1390, n=3); s.save(folder, 1420, 1440)
 
 

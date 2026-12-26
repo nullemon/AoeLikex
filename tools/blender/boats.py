@@ -9,7 +9,7 @@ bachari    the long war boat of the Ahoms: paddlers in pairs, a small gun in the
 rivferry   a plain river ferry: a broad flat boat, a ferryman with his pole, a mat hood, jars and bales
 
 The prow points to +X, the water is z = 0; what lies below it is hidden. A boat that is lost fills and goes down on an even keel or by the bows;
-its men jump and swim (sheet 'swimmer'). No blood, nobody drowns. `wake`: what a boat leaves behind on the water (painted, a second).
+its men jump and swim (sheet 'swimmer'). No blood, nobody drowns. `boatwake`: what a boat leaves behind on the water (class Wake).
 Paddlers are one or two figures put into every pose once and then set down in all places of the boat that share it.
 """
 import sys, os
@@ -343,29 +343,86 @@ class Splash(Boat):
         s.loose += blobs(s.root, P); bpy.context.view_layer.update()
 
 
-def wake(out, name='boatwake', long=6.3 * .75, coarse=1):
-    """What a boat leaves behind on the water, for eight directions and six pictures: two arms that open from the bow at about twenty degrees and run on to one and a half lengths astern, bright on their inner edge,
-    and the churned strip astern. Painted, not rendered: seen straight on the water. long: the length of the boat in tiles (boatwake_big: a ship of seven)."""
-    rs = np.random.default_rng(5); N = 6; per = 3.2      # after so many tiles of water the pattern comes again
-    def noise(nx, ny):
-        a = rs.random((ny, nx))
-        def f(x, y):
-            x = (x % 1) * nx; y = (y % 1) * ny; i, j = np.floor(x).astype(int), np.floor(y).astype(int); u, v = x - i, y - j; u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v); q = lambda b, c: a[b % ny, c % nx]
-            return (q(j, i) * (1 - u) + q(j, i + 1) * u) * (1 - v) + (q(j + 1, i) * (1 - u) + q(j + 1, i + 1) * u) * v
-        return f
-    A, B, F = noise(20, 40), noise(48, 90), []; W, H = int(360 * long / coarse), int(190 * long / coarse); far = (2.5 if coarse == 1 else 2.0) * long; yy, xx = np.mgrid[0:H, 0:W]; r = (xx - W / 2 + .5) * coarse / PPU / .70711; up_ = (H / 2 - yy - .5) * coarse / PPU / .35355; X, Y = (r - up_) / 2, (r + up_) / 2; half = long / 2
+class Wake(Boat):
+    """What a boat leaves on the water, modelled and rendered like everything else: flecks of foam lying on the surface. A short curl at the stem, two arms that
+    open from the bow and are gone before the stern, a puddle where each paddle has dipped, a little broken water astern. Six pictures that go round: every fleck
+    is born at the hull, falls astern and outward, grows small and is gone. The game lays the picture under the boat (js/boatview.js)."""
+    L = 6.3; OARS = Bachari.ROWS; OUT = .98; HALF = .50
+    def beam(s, u): return s.HALF * max(0., 1 - abs(u) ** 2.7) ** .72 + .05
+    def build(s): s.crews = []
+    def pose(s, anim, i, n, d):
+        s.tidy(); s.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z') @ Matrix.Scale(.75, 4); t = i / n; g = random.Random(17); X = s.L / 2; P = []      # at the size boats have in the game: effects are not reduced afterwards
+        age = lambda born: (t - born) % 1
+        for q in (1, -1):
+            for k in range(170):      # the arms: shed along the forward third of the water line
+                u = 1 - .62 * g.random() ** 1.5; x0 = u * X; y0 = s.wl(u) + .03; a = age(g.random()); far = s.L * g.uniform(.45, .92); r = g.uniform(.055, .115) * (1 - a) ** .8 * (.7 + .6 * u); out = g.uniform(.26, .44)
+                if r > .02: P.append(((x0 - a * far, q * (y0 + out * a * far * (1 - .25 * a)), .004), r, .35))
+            for k in range(16):      # the curl at the stem
+                a = age(g.random()); r = g.uniform(.065, .11) * (1 - .6 * a); P.append(((X - .04 - a * .34 + g.uniform(-.03, .03), q * (.03 + a * .16 + g.uniform(0, .03)), .005), r, .45))
+            for x in s.OARS:      # where the blades went in: a ring that opens and is left behind
+                for born in (.0, .5):
+                    a = age(born + .37 * ((x * 7.3) % 1) * 0); cx = x + .22 - a * 1.7; cy = q * (s.beam(2 * x / s.L) + s.OUT - s.HALF); rad = .05 + .17 * a
+                    for m in range(9):
+                        w = PI2 * (m + g.random() * .6) / 9; r = g.uniform(.05, .085) * (1 - a) ** 1.1
+                        if r > .018 and g.random() < .85: P.append(((cx + rad * math.cos(w) * 1.3, cy + rad * math.sin(w), .004), r, .35))
+        for k in range(120):      # astern: the water closes behind the hull
+            a = age(g.random()); y = g.uniform(-1, 1); r = g.uniform(.05, .10) * (1 - a) ** .9
+            if r > .02: P.append(((-X + .10 - a * s.L * g.uniform(.25, .52), y * (.12 + .42 * a), .004), r, .35))
+        s.loose += blobs(s.root, P); bpy.context.view_layer.update()
+
+
+class BigWake(Wake):
+    """The same for galbat and ghurab: longer, broader, with fewer and heavier oars."""
+    L = 7.9; OARS = [1.9, .9, -.1, -1.1, -2.1]; OUT = 1.25; HALF = .74
+
+
+def half(base):
+    """The same boat turned half a step further (22.5 degrees): the pictures between the eight directions, so that a boat comes round without a jump. Only lying and moving."""
+    class Half(base):
+        def rock(s, d, *a, **k): return base.rock(s, d + .5, *a, **k)
+        def wind(s, d): return base.wind(s, d + .5)
+    return Half
+
+
+def effects(out, name):
+    """<name>_<dir>.npz of an effect (wake, splash, flotsam) into one picture and its entry for the game, written to <out>/<name>.png and .json; kit.py installs them.
+    The wake keeps eight directions and is laid on the water half transparent: the brighter the foam, the more of it is seen. Splash and flotsam are rows of pictures."""
+    turn = name.startswith('boatwake'); fr = {}
+    for d in range(8 if turn else 1):
+        z = np.load(os.path.join(out, '%s_%d.npz' % (name, d))); fr[d] = [z[k] for k in sorted(z.files, key=int)]
+    every = [a for d in sorted(fr) for a in fr[d]]
+    for a in every: c = a[..., :3]; c[core.team_of(c)] = (110, 36, 26)      # nobody's colour in the water
+    pal = core.palette_of([(a[..., :3], a[..., 3] >= .5) for a in every], 40 if not turn else 12); ims = [core.sprite(core.unpink(a[..., :3].copy()), a[..., 3] >= .5, a[..., 4] * 0, pal) for a in every]
+    AX, AY = px.SAX, px.SAY; C = float(os.environ.get('COARSE', 1))
+    if turn:
+        pos, cut, x, y, row = [], [], 0, 0, 0
+        for im in ims:
+            v = np.array(im); L = v[..., :3].astype(float) @ np.array([.3, .59, .11]); v[..., 3] = np.where(v[..., 3] > 0, np.where(L > 205, 215, np.where(L > 170, 165, 110)), 0); im = Image.fromarray(v)
+            if C > 1: im = im.resize((round(im.width / C), round(im.height / C)), Image.LANCZOS)      # foam is soft: half the sharpness is enough, and a quarter of the memory
+            b = im.getchannel('A').getbbox() or (0, 0, 1, 1); q = im.crop(b)
+            if x + q.width > 2048: x, y, row = 0, y + row + 1, 0
+            pos.append([x, y, q.width, q.height, round(AX / C) - b[0], round(AY / C) - b[1]]); cut.append(q); x += q.width + 1; row = max(row, q.height)
+        o = Image.new('RGBA', (max(p[0] + p[2] for p in pos), y + row)); [o.paste(q, p[:2]) for q, p in zip(cut, pos)]; entry = {'file': name + '.png', 'pixel': DENS / C, 'dirs': 8, 'per': len(fr[0]), 'frames': pos}
+    else:
+        al = np.max([np.array(i)[..., 3] for i in ims], 0); ys, xs = np.nonzero(al); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; w, h = x1 - x0, y1 - y0
+        o = Image.new('RGBA', (w * len(ims), h)); [o.paste(i.crop((x0, y0, x1, y1)), (k * w, 0)) for k, i in enumerate(ims)]; entry = dict(file=name + '.png', pixel=DENS, cols=len(ims), n=len(ims), w=int(w), h=int(h), ax=int(AX - x0), ay=int(AY - y0))
+    save_png(o, os.path.join(out, name + '.png')); json.dump({'group': 'effects', 'entry': entry}, open(os.path.join(out, name + '.json'), 'w')); print(name, o.size)
+
+
+def light(kind, coarse, keep):
+    """Packs a boat lighter for the browser: at 1/coarse of the sharpness, and of some movements only the pictures named in keep ({'die': [0, 2, 4, 6, 7]}).
+    A boat is many times the size of a man; at full sharpness one kind fills a hundred megabytes and more."""
+    import tempfile; sets = px.SETS[kind]; old, new, n0 = {}, [], 0
+    for name, c, a, b in sets:
+        pick = keep.get(name, list(range(c)))
+        for j, f in enumerate(pick): old[n0 + f] = sum(x[1] for x in new) + j
+        new.append((name, len(pick), a, b)); n0 += c
+    tmp = tempfile.mkdtemp(dir=OUT)
     for d in range(8):
-        c, s = math.cos(R(45 * d)), math.sin(R(45 * d)); x, y = X * c - Y * s, X * s + Y * c      # into the frame of the boat, prow to +x
-        for i in range(N):
-            ast = half - x; m = x + per * i / N; n1, n2 = A(m / per, (y + 4) / 8), B(m / per, (y + 4) / 8); n = .55 * n1 + .45 * n2
-            ac = np.clip(ast, 0, 99); arm = .20 + .36 * ac ** .94; wide = .050 + .040 * ac; e = (np.abs(y) - arm) / wide; arms = np.exp(-np.where(e < 0, e / 1.9, e) ** 2) * (1 + .35 * np.exp(-((e + .7) / .6) ** 2)) * np.clip(ast * 2, 0, 1) * np.clip(1.12 - ast / far, 0, 1) ** .8; behind = -half - x + .25; churn = np.exp(-(y / (.24 + .07 * np.clip(behind, 0, 9))) ** 2) * np.clip(behind * 3, 0, 1) * np.clip(1 - behind / 2.9, 0, 1) ** .8
-            v = np.maximum(arms * (.80 - .028 * np.clip(ast, 0, 9)), churn * .90) * (.35 + 1.15 * n); im = np.zeros((H, W, 4), np.uint8); im[v > .40] = (150, 184, 184, 96); im[v > .54] = (188, 212, 208, 150); im[v > .70] = (226, 238, 232, 205); F.append(Image.fromarray(im))
-    cut, x, y, row, pos = [], 0, 0, 0, []
-    for im in F:
-        b = im.getchannel('A').getbbox(); q = im.crop(b)
-        if x + q.width > 2048: x, y, row = 0, y + row + 1, 0
-        pos.append([x, y, q.width, q.height, W // 2 - b[0], H // 2 - b[1]]); cut.append(q); x += q.width + 1; row = max(row, q.height)
-    a = Image.new('RGBA', (max(p[0] + p[2] for p in pos), y + row)); [a.paste(q, p[:2]) for q, p in zip(cut, pos)]; save_png(a, os.path.join(out, name + '.png')); json.dump({'group': 'fx', 'entry': {'file': name + '.png', 'pixel': DENS * coarse, 'dirs': 8, 'per': N, 'frames': pos}}, open(os.path.join(out, name + '.json'), 'w')); print(name, a.size)
+        z = np.load(os.path.join(OUT, '%s_%d.npz' % (kind, d))); np.savez(os.path.join(tmp, '%s_%d.npz' % (kind, d)), **{str(old[int(k)]): z[k] for k in z.files if int(k) in old})
+    was = px.OUT, px.SIZE; px.OUT = tmp; px.SETS[kind] = new; px.SIZE = was[1] / coarse; px.assemble(kind); px.OUT, px.SIZE = was
+    def mend(m): e = m['units'][kind]; e['pixel'] = DENS / coarse; e['top'] = min(e['frames'][d * (len(e['frames']) // 8)][5] for d in range(8)) / e['pixel'] + 4  # the bar over a boat: as high as the boat seen from the side, not as its length seen end on
+    core.manifest(mend); import shutil; shutil.rmtree(tmp)
 
 
 class Kosa(Bachari):
@@ -579,15 +636,20 @@ class Chola(Galbat):
         s.foam(t, 1 if go else 0, 1.5); bpy.context.view_layer.update()
 
 
-BOATS = dict(bachari_laden=Laden, flotsam=Flotsam, watersplash=Splash, dutchship=Dutch, cholaship=Chola, bachari=Bachari, rivferry=Ferry, swimmer=Swimmer, kosa=Kosa, galbat=Galbat, ghurab=Ghurab, rivghurab=Nawab, englishship=English)
+BOATS = dict(boatwake=Wake, boatwake_big=BigWake, bachari_laden=Laden, flotsam=Flotsam, watersplash=Splash, dutchship=Dutch, cholaship=Chola, bachari=Bachari, rivferry=Ferry, swimmer=Swimmer, kosa=Kosa, galbat=Galbat, ghurab=Ghurab, rivghurab=Nawab, englishship=English)
 px.SETS['bachari'] = px.SETS['kosa'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 8, '', None), ('die', 8, '', None)]; px.SETS['swimmer'] = [('walk', 8, '', None), ('idle', 4, '', None), ('land', 6, '', None)]; px.SETS['flotsam'] = [('idle', 4, '', None)]; px.SETS['bachari_laden'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['watersplash'] = [('attack', 8, '', None)]; px.SETS['rivferry'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['galbat'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
+px.SETS['boatwake'] = px.SETS['boatwake_big'] = [('walk', 6, '', None)]
+for k_ in ('bachari', 'kosa', 'galbat'): BOATS[k_ + '_h'] = half(BOATS[k_]); px.SETS[k_ + '_h'] = [('idle', 4, '', None), ('walk', 8, '', None)]      # the sixteen directions of the three boats most used
 px.SETS['cholaship'] = [('idle', 2, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
 px.SETS['ghurab'] = px.SETS['rivghurab'] = px.SETS['englishship'] = px.SETS['dutchship'] = [('idle', 2, '', None), ('walk', 4, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
-TEST = dict(bachari_laden='0,6', flotsam='0,1,2,3', watersplash='1,3,5,7', cholaship='0,2,12,21', dutchship='0,2', bachari='0,6,14,23', rivferry='0,6', swimmer='8,10,12,15,17', kosa='0,8', galbat='0,6', ghurab='0,2', rivghurab='0,2', englishship='0,2'); FRAME = dict(bachari_laden=(420, 330, 210, 215), flotsam=(260, 180, 130, 100), watersplash=(240, 260, 120, 190), cholaship=(760, 640, 380, 440), dutchship=(1120, 860, 560, 610), bachari=(420, 330, 210, 215), rivferry=(330, 290, 165, 185), swimmer=(120, 100, 60, 60), kosa=(420, 330, 210, 215), galbat=(540, 460, 270, 310), ghurab=(760, 640, 380, 440), rivghurab=(760, 640, 380, 440), englishship=(1120, 860, 560, 610))
-if __name__ == '__main__' and JOB[0] == 'wake': wake(OUT, *(('boatwake_big', 7., 2) if JOB[1:2] == ['big'] else ()))      # the big one at half the sharpness: its sheet would else be four times as large
-elif __name__ == '__main__':
-    kind = JOB[1] if JOB[0] == 'sheet' else JOB[0]; px.MOUNTED = (*px.MOUNTED, kind); px.Mounted = BOATS[kind]; px.SIZE = .75; px.SW, px.SH, px.SAX, px.SAY = core.fit(*FRAME[kind])
-    if JOB[0] == 'sheet': px.assemble(kind)
+TEST = dict(boatwake='0,3', boatwake_big='0,3', bachari_h='0,4', kosa_h='0,4', galbat_h='0,4', bachari_laden='0,6', flotsam='0,1,2,3', watersplash='1,3,5,7', cholaship='0,2,12,21', dutchship='0,2', bachari='0,6,14,23', rivferry='0,6', swimmer='8,10,12,15,17', kosa='0,8', galbat='0,6', ghurab='0,2', rivghurab='0,2', englishship='0,2'); FRAME = dict(boatwake=(460, 300, 230, 160), boatwake_big=(570, 360, 285, 190), bachari_laden=(420, 330, 210, 215), flotsam=(260, 180, 130, 100), watersplash=(240, 260, 120, 190), cholaship=(760, 640, 380, 440), dutchship=(1120, 860, 560, 610), bachari=(420, 330, 210, 215), rivferry=(330, 290, 165, 185), swimmer=(120, 100, 60, 60), kosa=(420, 330, 210, 215), galbat=(540, 460, 270, 310), ghurab=(760, 640, 380, 440), rivghurab=(760, 640, 380, 440), englishship=(1120, 860, 560, 610))
+for k_ in ('bachari', 'kosa', 'galbat'): FRAME[k_ + '_h'] = FRAME[k_]; TEST[k_ + '_h'] = '0,6'
+LIGHT = dict(galbat={'idle': [0, 2], 'attack': [0, 1, 2, 4], 'die': [0, 2, 4, 6, 7]}, galbat_h={'idle': [0], 'walk': [0, 2, 4, 6]}, bachari_h={'idle': [0, 2]}, kosa_h={'idle': [0, 2]}, ghurab={'die': [0, 2, 4, 6, 7]}, rivghurab={'die': [0, 2, 4, 6, 7]})      # what a boat can do without (COARSE=2 packs)
+if __name__ == '__main__':
+    kind = JOB[1] if JOB[0] in ('sheet', 'fx') else JOB[0]; px.MOUNTED = (*px.MOUNTED, kind); px.Mounted = BOATS[kind]; px.SIZE = .75; px.SW, px.SH, px.SAX, px.SAY = core.fit(*FRAME[kind])
+    if JOB[0] == 'fx': px.SIZE = 1.; effects(OUT, kind)      # python3 tools/blender/boats.py <dir> fx:boatwake | fx:watersplash | fx:flotsam
+    elif JOB[0] == 'sheet' and os.environ.get('COARSE'): light(kind, float(os.environ['COARSE']), LIGHT.get(kind, {}))      # COARSE=2 python3 tools/blender/boats.py <dir> sheet:<boat>
+    elif JOB[0] == 'sheet': px.assemble(kind)
     else:
         if len(JOB) > 2: os.environ.setdefault('FR', TEST[kind])
         px.render_dir(kind, int(JOB[1]))

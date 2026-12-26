@@ -22,3 +22,11 @@ That ladders and barriers use the same wood, and the amounts; that miners fill t
 
 ## Left out
 The temples of the Ponda country, among the best known of Goa: none is shown and none is near the fighting. The raids into Portuguese villages and the ten boats with food (the true story tells of the boats).
+
+## After the second reader (26 December 2026)
+From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages (*English Records on Shivaji*, letters 81–95).
+- **Bahlol Khan** was within two days of Ponda with an army strong enough (Karwar, June 1675, letter 95), not held at Miraj. The road was blocked with felled trees and lined with men (Rajapur, 31 May, letter 91); the English at Karwar wrote that he also took 50,000 pagodas to stay away.
+- **How the fort fell:** the first four mines were countermined (Karwar, 20 April, letter 81). The Jedhe chronicle says that it was captured "by firing a mine"; Grant Duff and Kincaid say the same. The English letters, nearest in time, say that it was taken and nearly all in it put to the sword; Muhammad Khan saved himself and four or five more by promising the other forts, and was put in irons (letters 85, 88).
+- **The 500 ladders and the gold** are in a letter of 3 May 1675 (letter 83), not a legend; "bracelets" is Sarkar's reading of "shackles" of gold.
+- **The day:** more likely 1 or 2 May 1675 (old calendar) than 6 May. "6 May" and "16 May" are the same day in two calendars.
+- **"Destroyed by the Portuguese in 1549"** (above, from Wikipedia) was not found: Pissurlencar, *Portuguese-Mahratta Relations*, pp. 73–74, has the fort burnt in 1547 and pulled down in December 1556, and built again both times.

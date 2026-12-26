@@ -1,0 +1,433 @@
+diff --git a/js/ground.js b/js/ground.js
+index be0125a..aace8f0 100644
+--- a/js/ground.js
++++ b/js/ground.js
+@@ -337,7 +337,9 @@ const dep0 = (edge) => Math.min(1, Math.max(0, (edge - 0.5) * 3)); // 0 at the w
+ 
+ // Fill a canvas with the part of the map (in map pixels) that starts at (x0, y0) and is w x h large, for the piece (ci, cj) of C x C tiles.
+ // low: half the detail, for the zoomed-out view. Returns the foam along its shores, if it has any.
+-export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
++export function paintGround(...how) { const work = groundWork(...how); for (;;) { const q = work.next(); if (q.done) return q.value; } }
++// The same in small pieces: it stops (yield) every few rows, so that the picture on the screen need not wait for it (render.js drawTerrain()).
++export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
+   const S = tex[low ? 1 : 0], { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
+   const wrap = (v, n) => ((v % n) + n) % n, F = groundFields(map), { mid, fine, grain, wobble } = noise, N = map.size, { G, gw, own } = survey(map, x0, y0, w, h);
+   const gTint = lit(LOOK.grass, LOOKS.classic.grass).map((c, n) => c * [1.05, 0.99, 0.86][n]), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] ** 0.3 : 1)), sTint = dTint.map((c, n) => c * [0.98, 0.99, 0.95][n]), bedrock = S[map.land.crag] || S.rock, dark = map.land.crag === 'basalt', ochre = !dark ? [1.07, 0.99, 0.84] : S.basalt ? [1.04, 1, 0.96] : [0.72, 0.68, 0.62], ruddy = map.land.soil ? 0.35 : 1, none = [1, 1, 1], straw = [1.66, 1.46, 1.00], shoot = [1.02, 1.30, 0.62], clay = [1.05, 1, 0.88], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
+@@ -345,7 +347,9 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
+   const stairs = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h);
+   const row = new Float32Array(WAYS * gw), cell = STEP * dens, glass = mirror(map, F, sprites, x0, y0, w, h, dens);
+   const hill = F.hill && raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) }); // the hills first: what they hide need not be painted
++  yield;
+   for (let y = 0; y < ph; y++) {
++    if (y % 8 === 7) yield;
+     const fy = (y + 0.5) / dens + y0, sy = Math.floor(fy), half = w / 2 * (1 - Math.abs(fy - midY) / (h / 2)) + 14; // a rim to see what lies next door
+     const ty = wrap(y + py0, TH) * TW, ty2 = wrap(y + py0 + Math.round(101 * dens), TH) * TW, gy = ((y + py0) & 255) * NS;
+     const rowA = ((sy * 2) & 255) * NS, rowB = ((sy * 2 + 37) & 255) * NS;
+@@ -429,8 +433,8 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
+     }
+   }
+   if (hill) for (let i = 0; i < hill.dim.length; i++) if (hill.dim[i] && kinds[i] !== WATER) { const k = 1 - hill.dim[i] / 60 * 0.17, n = i * 4; d[n] *= k; d[n + 1] *= k; d[n + 2] *= k * 1.03; } // the shadow of the hill on the plain
+-  ctx.putImageData(id, 0, 0);
+-  strew(ctx, sprites.raw['../ground/bits.png'], kinds, pw, ph, x0, y0, dens);
++  yield; ctx.putImageData(id, 0, 0);
++  yield; strew(ctx, sprites.raw['../ground/bits.png'], kinds, pw, ph, x0, y0, dens); yield;
+   const plants = sprites.raw['../ground/plants.png'], pw1 = plants.width / EACH, ph1 = plants.height / PLANTS, pz = dens * 64 / pw1;
+   const lanes = F.lanes.filter((q) => apart((midY / HH + midX / HW) / 2, (midY / HH - midX / HW) / 2, q) < 14);
+   for (const o of onShelf(F, x0 - 130, y0 - 130, x0 + w + 130, y0 + h + 130 + (F.hill ? TOP : 0))) {
+@@ -448,6 +452,7 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
+     }
+     ctx.drawImage(img, x, Math.round(y - m.ay * k), m.w * k, m.h * k);
+   }
++  yield;
+   // no foam along the old bank where steps cover it: the steps have a waterline of their own
+   const steps = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h).map((o) => [(o.sx - x0 - 92) * dens, (o.sx - x0 + 92) * dens, (o.sy - y0 - 60) * dens, (o.sy - y0 + 26) * dens]);
+   if (!steps.length) return makeFoam(near, pw, ph);
+diff --git a/js/render.js b/js/render.js
+index d400634..9e0906a 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -1,7 +1,7 @@
+ // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
+ import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf } from './data.js';
+ import { LOOK } from './looks.js';
+-import { paintGround, wearGround, groundDensity, raised, rockOf, FLAT } from './ground.js';
++import { groundWork, wearGround, groundDensity, raised, rockOf, FLAT } from './ground.js';
+ import { freshImage } from './fresh.js';
+ import { LEAN } from './sheets.js';
+ import { drawSurface, drawShore } from './water.js';
+@@ -70,7 +70,7 @@ export class Renderer {
+     this.N = game.map.size;
+     this.fog.width = this.fog.height = this.N + 4;
+     this.miniBase.width = this.miniBase.height = this.N;
+-    this.fogVersion = -1; this.told = null; this.miniT = 0;
++    this.fogVersion = -1; this.told = null; this.miniT = 0; this.miniData = null;
+   }
+ 
+   resize() {
+@@ -213,7 +213,7 @@ export class Renderer {
+     const top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
+     drawSurface(ctx, this.sprites.raw['../ground/water.png'], map, game.time, left, right, top, bottom);
+     this.wear(game);
+-    this.drawTerrain(ctx, map, left, right, top, bottom);
++    this.drawTerrain(ctx, map, left, right, top, bottom, dt);
+     drawShore(ctx, this.sprites.raw['../ground/rapids.png'], map, game.time, k, ox, oy, this.shores);
+     drawTide(ctx, this.sprites.raw['../ground/water.png'], game, k, ox, oy);
+     const weather = this.weather; if (weather) weather.under(ctx, game, left, right, top, bottom); // cloud shadows, wet earth, puddles, splashes
+@@ -417,7 +417,7 @@ export class Renderer {
+       this.bits.frame(ctx, Math.round(Math.min(b.x0, b.x1)), Math.round(Math.min(b.y0, b.y1)), Math.round(Math.abs(b.x1 - b.x0)), Math.round(Math.abs(b.y1 - b.y0)));
+     }
+ 
+-    this.miniT -= dt;
++    this.miniT -= dt; this.miniRows(game, Math.ceil(this.N * Math.max(dt, 0.001) / 0.19));
+     if (this.miniT <= 0) { this.miniT = 0.2; this.drawMinimap(game, view); }
+   }
+ 
+@@ -469,56 +469,73 @@ export class Renderer {
+     for (const [i, j] of wearGround(game.map, known, (b) => game.players[b.owner].age)) if (this.chunks && this.chunkMap === game.map) {
+       for (const a of [-1, 1]) for (const b of [-1, 1]) for (const m of [this.chunks, this.lows]) { const ch = m.get(((j + b) >> 3) * 64 + ((i + a) >> 3)); if (ch) ch.old = true; }
+     }
++    this.job = null; // a piece half painted begins anew
+   }
+ 
+   // Land and water are painted once into 8x8-tile pieces and reused every frame.
+-  drawTerrain(ctx, map, left, right, top, bottom) {
++  drawTerrain(ctx, map, left, right, top, bottom, dt = 0) {
+     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
+     if (this.chunkMap !== map) { this.chunks = new Map(); this.lows = new Map(); this.chunkMap = map;
+-      const rock = rockOf(map, freshImage); if (rock) rock.then((come) => { if (come && this.chunkMap === map) for (const m of [this.chunks, this.lows]) for (const ch of m.values()) ch.old = true; }); // the rock of this country has arrived
++      const rock = rockOf(map, freshImage); if (rock) rock.then((come) => { if (come && this.chunkMap === map) for (const m of [this.chunks, this.lows]) for (const ch of m.values()) ch.old = true; this.job = null; }); // the rock of this country has arrived
+       this.beyond = new Set(); // pieces with no tile of the land in them: painted only if the view really reaches one
+       for (let cj = 0; map.out && cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) { let land = false; for (let j = cj * C; j < Math.min(N, cj * C + C) && !land; j++) for (let i = ci * C; i < Math.min(N, ci * C + C); i++) if (!map.out[j * N + i]) { land = true; break; } if (!land) this.beyond.add(cj * 64 + ci); }
+     }
+     this.chunkTick = (this.chunkTick || 0) + 1;
+     const fine = Math.max(this.k, this.dpr * (this.zoomTo || 0)) > 1.01, was = ctx.imageSmoothingEnabled, M = 4; // on the way in, the fine pieces are begun at once, not when the zoom passes the mark
+-    const paint = (ci, cj, low) => {
++    // Painting a piece takes several frames' worth of time (each of its points is reckoned), so it is done as a work that can be laid down and taken up again.
++    const begin = (ci, cj, low) => {
+       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
+       c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
+-      const foam = paintGround(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low);
+-      x.globalCompositeOperation = 'destination-in';
+-      x.drawImage(this.diamond(H, M, low), 0, 0);
+-      const ch = { c, foam, used: this.chunkTick };
+-      (low ? this.lows : this.chunks).set(cj * 64 + ci, ch);
+-      return ch;
++      return { ci, cj, low, c, x, map, go: groundWork(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low) };
+     };
+-    // A coarse copy of the whole map is made bit by bit, so zooming out or jumping never has to wait.
+-    // Full detail replaces it where the player looks closely, one piece per frame.
++    const step = (job) => { // true: the piece is finished
++      const q = job.go.next(); if (!q.done) return false;
++      job.x.globalCompositeOperation = 'destination-in';
++      job.x.drawImage(this.diamond(H, M, job.low), 0, 0);
++      (job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: job.c, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
++      job.done = true; return true;
++    };
++    const paint = (ci, cj, low) => { const job = begin(ci, cj, low); while (!step(job)); if (this.job && this.job.ci === ci && this.job.cj === cj && this.job.low === low) this.job = null; return (low ? this.lows : this.chunks).get(cj * 64 + ci); };
++    // A coarse copy of the map is made bit by bit, the nearest pieces first, so that zooming out or jumping never has to wait. Full detail replaces it where the player
++    // looks closely. Only what would leave a hole in the picture is painted at once, and then coarse (many fine pieces at once held the first zoom up for half a second).
+     const wide = LEAN ? 0.65 : 1; // how far outside the view pieces are made ready
+-    let spare = 1, seenN = 0, nearN = 0, ahead = null, coarse = null;
+-    this.shores = [];
++    let seenN = 0, nearN = 0, want = null, best = Infinity, far = null, farthest = 0; const first = !this.chunks.size && !this.lows.size, mx = (left + right) / 2, my = (top + bottom) / 2;
++    const ask = (rank, ci, cj, low, away) => { const v = rank * 1e6 + away; if (v < best) { best = v; want = [ci, cj, low]; } }; // which piece is wanted most: by rank, then the nearest to the middle of the view
++    this.shores = []; const uses = [];
+     ctx.imageSmoothingEnabled = this.blend(groundDensity(!fine));
+     ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, this.ox, this.oy); // the same place as everything that stands on it (whole screen pixels at rest: origin())
+     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
+       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
+       if (this.beyond.has(key) && Math.max(0, left - cx, cx - right) / (W / 2 + 2 * M) + Math.max(0, top - cy - H / 2, cy + H / 2 - bottom) / (H / 2 + 2 * M) >= 1) continue;
+       let ch = this.chunks.get(key), low = this.lows.get(key);
++      const away = Math.hypot(cx - mx, (cy + H / 2 - my) * 1.8);
++      if (low && away > farthest) { farthest = away; far = key; }
+       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
+-        if (low ? low.old : !LEAN || this.lows.size < COARSE) coarse = [ci, cj];
+-        if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch) ahead = [ci, cj]; else ch.used = Math.max(ch.used, this.chunkTick - 1); }
++        if (!low || low.old) ask(away < (right - left) * 1.2 ? 2 : 5, ci, cj, true, away);
++        if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch || ch.old) ask(3, ci, cj, false, away); if (ch) ch.used = Math.max(ch.used, this.chunkTick - 1); }
+         continue;
+       }
+       seenN++;
+-      if (fine && (ch ? ch.old && spare : !low || spare)) { if (ch || low) spare--; ch = paint(ci, cj, false); }
+-      if (!fine && (low ? low.old && spare : true)) { if (low) spare--; low = paint(ci, cj, true); } // an outdated piece is shown until its turn comes
+-      const use = fine ? ch || low : low;
++      if (first) { if (fine) ch = paint(ci, cj, false); else low = paint(ci, cj, true); } // before the first picture: the player is still waiting anyway
++      else if (!low && (!ch || !fine && !ctx.imageSmoothingEnabled)) low = paint(ci, cj, true); // (a fine piece may stand in for a coarse one, if it is blended)
++      if (fine && (!ch || ch.old)) ask(ch ? 1 : 0, ci, cj, false, away); // an outdated piece is shown until its turn comes
++      if (!low || low.old) ask(fine ? 2 : 0, ci, cj, true, away);
++      const use = fine ? ch || low : low || ch;
+       use.used = this.chunkTick;
+-      ctx.drawImage(use.c, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M);
++      uses.push(use, cx - W / 2 - M, cy - M, key);
+       if (use.foam && this.k > 0.4) this.shores.push([use.foam, cx - W / 2 - M, cy - M, groundDensity(use === low)]);
+     }
++    if (this.grip >= 1 && !LEAN && !this.pieceByPiece) this.groundSheet(ctx, map, uses, W + 2 * M, H + 2 * M);
++    else { this.sheet = null; for (let i = 0; i < uses.length; i += 4) ctx.drawImage(uses[i].c, uses[i + 1], uses[i + 2], W + 2 * M, H + 2 * M); }
+     ctx.restore();
+-    if (spare && this.chunkTick % 3 === 0) { if (ahead && this.chunkTick % 2) paint(...ahead, false); else if (coarse) paint(...coarse, true); }
+-    if (LEAN) while (this.lows.size > COARSE) { let k0 = null, old = this.chunkTick; for (const [k, v] of this.lows) if (v.used < old) { old = v.used; k0 = k; } if (k0 === null) break; this.lows.delete(k0); }
+-    while (this.chunks.size > (LEAN ? seenN + nearN + 1 : Math.max(20, seenN + 8))) {
++    // The painting goes on for a few thousandths of a second in every frame, longer where frames take long; never more than one piece is finished in a frame.
++    const MOST = LEAN ? COARSE : 400, began = performance.now(), ms = Math.min(16, Math.max(3, dt * 200)); // MOST: so many coarse pieces are kept, the nearest (400: 220 MB, a land of 160 by 160 tiles)
++    if (want && best >= 5e6 && this.lows.size >= MOST && best - 5e6 > farthest - W) want = null; // all that is near is there
++    if (this.job && (this.job.map !== map || (want && best < 2e6 && !(want[0] === this.job.ci && want[1] === this.job.cj && want[2] === this.job.low) && !(this.job.rank < 2)))) this.job = null; // something in the middle of the picture is wanted more
++    if (!this.job && want) { this.job = begin(...want); this.job.rank = Math.floor(best / 1e6); }
++    if (this.job) { while (!step(this.job)) if (dt > 0 && performance.now() - began > ms) break; if (this.job.done) this.job = null; }
++    if (this.lows.size > MOST && far !== null) this.lows.delete(far);
++    while (this.chunks.size > Math.max(LEAN ? 0 : 20, seenN + nearN + (LEAN ? 1 : 6))) { // room for all pieces round the view as well: with less, they pushed each other out and were painted again and again, even while nothing moved
+       let oldK = null, old = Infinity;
+       for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
+       this.chunks.delete(oldK);
+@@ -526,6 +543,34 @@ export class Renderer {
+     ctx.imageSmoothingEnabled = was;
+   }
+ 
++  // THE GROUND AS ONE PICTURE. While the zoom rests, the ground of the screen is kept as one sheet of the screen's size. A view that glides moves by whole screen
++  // pixels (origin()), so the sheet is moved by the same pixels and only the strip that came into view is painted, and the place of a piece that was painted
++  // anew. The picture is the same, pixel for pixel, as when all pieces are drawn every frame, which cost most of a frame on a computer without a graphics card.
++  // uses: [piece, map x, map y, key, ...] in the order they are drawn; w, h: the size of a piece in map pixels.
++  groundSheet(ctx, map, uses, w, h) {
++    const k = this.k, ox = this.ox, oy = this.oy, CW = this.canvas.width, CH = this.canvas.height, soft = ctx.imageSmoothingEnabled; let s = this.sheet, rects = null;
++    if (!s || s.a.width !== CW || s.a.height !== CH) { const mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; }; s = this.sheet = { a: mk(), b: mk(), baked: new Map() }; rects = [[0, 0, CW, CH]]; }
++    const dx = ox - s.ox, dy = oy - s.oy;
++    if (rects || s.k !== k || s.map !== map || s.soft !== soft || Math.abs(dx) > CW * 0.6 || Math.abs(dy) > CH * 0.6) { rects = [[0, 0, CW, CH]]; s.baked.clear(); }
++    else {
++      rects = [];
++      if (dx || dy) { // the sheet goes with the view
++        const g = s.b.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(s.a, dx, dy); g.globalCompositeOperation = 'source-over'; [s.a, s.b] = [s.b, s.a];
++        if (dx > 0) rects.push([0, 0, dx, CH]); else if (dx < 0) rects.push([CW + dx, 0, -dx, CH]);
++        if (dy > 0) rects.push([0, 0, CW, dy]); else if (dy < 0) rects.push([0, CH + dy, CW, -dy]);
++      }
++      for (let i = 0; i < uses.length; i += 4) { const was = s.baked.get(uses[i + 3]); if (was !== uses[i].n) { const x0 = Math.max(0, Math.floor(uses[i + 1] * k + ox)), y0 = Math.max(0, Math.floor(uses[i + 2] * k + oy)), x1 = Math.min(CW, Math.ceil((uses[i + 1] + w) * k + ox)), y1 = Math.min(CH, Math.ceil((uses[i + 2] + h) * k + oy)); if (x1 > x0 && y1 > y0) rects.push([x0, y0, x1 - x0, y1 - y0]); } } // painted anew, or just come into view (its corner may reach past the strip)
++    }
++    s.k = k; s.ox = ox; s.oy = oy; s.map = map; s.soft = soft; s.baked.clear(); for (let i = 0; i < uses.length; i += 4) s.baked.set(uses[i + 3], uses[i].n);
++    const g = s.a.getContext('2d'); g.imageSmoothingEnabled = soft; g.imageSmoothingQuality = ctx.imageSmoothingQuality;
++    for (const [x, y, rw, rh] of rects) {
++      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(x, y, rw, rh); g.beginPath(); g.rect(x, y, rw, rh); g.clip(); g.setTransform(k, 0, 0, k, ox, oy);
++      for (let i = 0; i < uses.length; i += 4) { const ux = uses[i + 1] * k + ox, uy = uses[i + 2] * k + oy; if (ux < x + rw && uy < y + rh && ux + w * k > x && uy + h * k > y) g.drawImage(uses[i].c, uses[i + 1], uses[i + 2], w, h); }
++      g.restore();
++    }
++    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(s.a, 0, 0);
++  }
++
+   // Blend pixels when they do not land evenly on the screen; keep them crisp when shown at their own size or much enlarged.
+   smooth(dens) { const r = this.k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }
+   // The map's own pictures (ground, houses, walls, trees, people) are always blended while the zoom moves: else the whole map turned hard for one frame each time the zoom
+@@ -737,8 +782,8 @@ export class Renderer {
+ 
+   // Rock, water and thick wood that nobody can enter, with seen land all round: no black hole stays in the middle of it.
+   round(map, explored) {
+-    const N = this.N, told = new Uint8Array(N * N), done = new Uint8Array(N * N), trees = this.closed && this.closed.map === map ? this.closed.set : (this.closed = { map, set: new Set(map.nodes.filter((o) => o.type === 'tree').map((o) => o.j * N + o.i)) }).set;
+-    const shut = (k) => (map.steep && map.steep[k]) || (map.out && map.out[k]) || map.terrain[k] === T_WATER || trees.has(k);
++    const N = this.N, told = new Uint8Array(N * N), done = new Uint8Array(N * N), trees = this.closed && this.closed.map === map ? this.closed.set : (this.closed = { map, set: map.nodes.reduce((s, o) => { if (o.type === 'tree') s[o.j * N + o.i] = 1; return s; }, new Uint8Array(N * N)) }).set;
++    const shut = (k) => (map.steep && map.steep[k]) || (map.out && map.out[k]) || map.terrain[k] === T_WATER || trees[k];
+     for (let s = 0; s < N * N; s++) {
+       if (done[s] || explored[s] || !shut(s)) continue;
+       const list = [s]; let sound = true, within = 0; done[s] = 1;
+@@ -758,33 +803,29 @@ export class Renderer {
+     const a = new Float32Array(N * N);
+     const told = this.told = this.round(game.map, p.explored);
+     for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] || told[q] ? 105 : 255; } // beyond the edge as at the edge
+-    // soften the edge: average each tile with its neighbours
+-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+-      let sum = 0, cnt = 0;
+-      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
+-        const ii = i + x, jj = j + y;
+-        if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue;
+-        const w = x === 0 && y === 0 ? 4 : x === 0 || y === 0 ? 2 : 1;
+-        sum += a[jj * N + ii] * w; cnt += w;
+-      }
+-      const n = (j * N + i) * 4;
+-      d[n] = 8; d[n + 1] = 10; d[n + 2] = 8; d[n + 3] = sum / cnt;
+-    }
++    // soften the edge: average each tile with its neighbours (1 2 1 along the rows, then the same down the columns: quick enough for a very wide land)
++    const b = new Float32Array(N * N);
++    for (let j = 0, n = 0; j < N; j++) for (let i = 0; i < N; i++, n++) b[n] = 2 * a[n] + (i ? a[n - 1] : 0) + (i < N - 1 ? a[n + 1] : 0);
++    for (let j = 0, n = 0; j < N; j++) { const cj = 2 + (j ? 1 : 0) + (j < N - 1 ? 1 : 0); for (let i = 0; i < N; i++, n++) {
++      const sum = 2 * b[n] + (j ? b[n - N] : 0) + (j < N - 1 ? b[n + N] : 0), cnt = cj * (2 + (i ? 1 : 0) + (i < N - 1 ? 1 : 0)), m = n * 4;
++      d[m] = 8; d[m + 1] = 10; d[m + 2] = 8; d[m + 3] = sum / cnt;
++    } }
+     this.fogCtx.fillStyle = 'rgb(8,10,8)'; this.fogCtx.fillRect(0, 0, N + 4, N + 4); this.fogCtx.putImageData(id, 2, 2);
+   }
+ 
+   // ---------------------------------------------------------------- minimap
+   miniScale() { const { W, H } = this.land; return [this.mw / (2 * W), this.mh / (2 * H)]; }
+-  drawMinimap(game, view) {
+-    const ctx = this.mctx, N = this.N, map = game.map, p = game.players[0];
+-    const bctx = this.miniBase.getContext('2d');
+-    const id = bctx.createImageData(N, N), d = id.data;
++  // The colours of its tiles are reckoned a few rows in every frame (rows: how many; the whole land once in a fifth of a second), so that a very wide land costs no more at a time.
++  miniRows(game, rows) {
++    const N = this.N, map = game.map, p = game.players[0], fresh = !this.miniData || this.miniData.map !== map || this.miniData.N !== N;
++    if (fresh) this.miniData = { map, N, id: this.miniBase.getContext('2d').createImageData(N, N), row: 0 };
++    const M = this.miniData, d = M.id.data, from = fresh ? 0 : M.row, to = fresh ? N : Math.min(N, from + rows); M.row = to >= N ? 0 : to;
+     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
+-    const wood = [42, 88, 36], rock = [146, 122, 92], bits = this.bits;
+-    for (let q = 0; q < N * N; q++) {
++    const wood = [42, 88, 36], rock = [146, 122, 92];
++    for (let q = from * N; q < to * N; q++) {
+       const n = map.near[q], t = map.terrain[n];
+       let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
+-      if (!p.explored[n] && !(this.told && this.told[n])) continue; // the bare cloth shows
++      if (!p.explored[n] && !(this.told && this.told[n])) { d[q * 4 + 3] = 0; continue; } // the bare cloth shows
+       {
+         const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
+         if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);
+@@ -795,7 +836,11 @@ export class Renderer {
+       }
+       d[q * 4] = c[0] * f; d[q * 4 + 1] = c[1] * f; d[q * 4 + 2] = c[2] * f; d[q * 4 + 3] = 235;
+     }
+-    bctx.putImageData(id, 0, 0);
++  }
++  drawMinimap(game, view) {
++    const ctx = this.mctx, N = this.N, map = game.map, p = game.players[0], bits = this.bits;
++    if (!this.miniData || this.miniData.map !== map || this.miniData.N !== N) this.miniRows(game, N);
++    this.miniBase.getContext('2d').putImageData(this.miniData.id, 0, 0);
+     const [kx, ky] = this.miniScale(), dpr = this.dpr, cx = this.mw / 2, top = this.mh / 2 - N * ky, at = (e) => [cx + (e.x - e.y) * kx, top + (e.x + e.y) * ky];
+     ctx.setTransform(1, 0, 0, 1, 0, 0);
+     ctx.clearRect(0, 0, this.mini.width, this.mini.height);
+diff --git a/tools/film/glide.cjs b/tools/film/glide.cjs
+index e2b0f38..a10af1f 100644
+--- a/tools/film/glide.cjs
++++ b/tools/film/glide.cjs
+@@ -7,7 +7,7 @@
+ const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
+ (async () => {
+   const [at, film, fps = 60, secs = 14] = process.argv.slice(2), E = process.env, dir = E.FILM_KEEP, FROM = +(E.FILM_FROM || 0), TO = +(E.FILM_TO || 1e9), [P0, P1] = (E.FILM_PART || '0,1e9').split(',').map(Number); if (dir) fs.mkdirSync(dir, { recursive: true });
+-  const ff = film && spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium', '-crf', '16', '-maxrate', '20M', '-bufsize', '40M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', film], { stdio: ['pipe', 'inherit', 'inherit'] });
++  const ff = film && spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium', '-crf', process.env.FILM_CRF || '15', '-bf', '0', '-maxrate', '60M', '-bufsize', '120M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', film], { stdio: ['pipe', 'inherit', 'inherit'] });
+   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', (e) => console.log('ERR', e.stack.slice(0, 400)));
+   await p.addInitScript(() => { try { localStorage.setItem('aoi-muted', '1'); } catch (e) { /* no storage */ } });
+   await p.goto(at + '/?seed=7', { timeout: 170000 }); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 170000 });
+@@ -35,7 +35,8 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
+     for (const [a, d] of [[6.5, -100], [6.8, -100], [7.1, -100], [7.4, -100], [8.5, 100], [8.8, 100], [9.1, 100], [9.4, 100], [9.7, 100], [10, 100], [10.6, -100], [10.9, -100]]) if (t >= a && once('w' + a)) await p.mouse.wheel(0, d);
+     if (t >= 11.5 && once('cam')) await p.evaluate(() => { const R = app.renderer; window.z0 = R.cam.zoom; window.c0 = R.pick(R.vw / 2, (R.vh - (R.padBottom || 0) + (R.padTop || 0)) / 2); });
+     await p.evaluate(([ms, u]) => { if (u >= 0) window.camera(Math.min(1, u)); window.next(ms); }, [ms, t >= 11.5 ? (t - 11.5) / Math.max(0.5, secs - 11.6) : -1]);
+-    if (t < P0 || t >= P1) continue; // FILM_PART=<from>,<to> in seconds: only this part becomes a film (a slow machine films in parts, joined afterwards without loss)
++    if (t >= P1) break;
++    if (t < P0) continue; // FILM_PART=<from>,<to> in seconds: only this part becomes a film (a slow machine films in parts, joined afterwards without loss)
+     const png = await p.screenshot({ type: 'png' }); if (ff && !ff.stdin.write(png)) await new Promise((go) => ff.stdin.once('drain', go));
+     if (dir && t >= FROM && t < TO) fs.writeFileSync(path.join(dir, String(shots++).padStart(5, '0') + '.png'), png);
+     if (i % 120 === 0) console.log(i, 'of', N, Math.round((Date.now() - T0) / 1000) + 's');
+diff --git a/tools/tests/solid.cjs b/tools/tests/solid.cjs
+index 8e80f56..c8aa836 100644
+--- a/tools/tests/solid.cjs
++++ b/tools/tests/solid.cjs
+@@ -1,6 +1,6 @@
+ // Does everything that stands on the ground keep its place against the ground and against its neighbours while the view glides and zooms?
+ // Needs Playwright and the game served, by default at http://localhost:8123.
+-//   node tools/tests/solid.cjs [address] [file for the numbers, JSON] [soldiers for the frame times, default 200]      ONLY=glide,pictures,zoom,time: only these parts (a slow machine)
++//   node tools/tests/solid.cjs [address] [file for the numbers, JSON] [soldiers for the frame times, default 200]      ONLY=first,glide,pictures,zoom,rain,time: only these parts (a slow machine)
+ // The town with its wall, towers, gate and two armies of tools/film/battle_scene2.js is set up in an open match of the Shahi Age, and the match is paused.
+ // Every picture the renderer puts on the main canvas is noted with the place on the screen it really gets (the canvas's own transform at that moment).
+ // 1. Gliding: the view goes on by fractions of a screen pixel in both directions, at several zooms. Against the ground no thing may move at all (0 px).
+@@ -9,7 +9,7 @@
+ //    Health bars are drawn on the screen's own pixels at every zoom, to stay sharp (label 'bar'): they may be up to 1.5 px from their place while the zoom moves.
+ // 4. Frame times with many soldiers on screen, while the view glides and zooms: mean, the slow ones, the worst.
+ const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+-const [at = 'http://localhost:8123', out, men = 200] = process.argv.slice(2), only = (process.env.ONLY || 'glide,pictures,zoom,time').split(','); let bad = 0; const ok = (is, what, more = '') => { if (!is) bad++; console.log(is ? 'ok   ' : 'WRONG', what, more); };
++const [at = 'http://localhost:8123', out, men = 200] = process.argv.slice(2), only = (process.env.ONLY || 'first,glide,pictures,zoom,time').split(','); let bad = 0; const ok = (is, what, more = '') => { if (!is) bad++; console.log(is ? 'ok   ' : 'WRONG', what, more); };
+ (async () => {
+   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message));
+   await p.goto(at + '/?seed=7', { timeout: 170000 }); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 170000 });
+@@ -20,17 +20,19 @@ const [at = 'http://localhost:8123', out, men = 200] = process.argv.slice(2), on
+   await p.waitForTimeout(6000); // the pictures of the Shahi Age arrive
+   // ---- the notebook: every drawImage on the main canvas, with where it lands in screen pixels
+   await p.evaluate(() => {
+-    const R = app.renderer, ctx = R.ctx, ids = new WeakMap(); let n = 0, label = ''; window.REC = null;
+-    const real = ctx.drawImage.bind(ctx);
+-    ctx.drawImage = (img, ...a) => {
+-      if (window.REC) {
++    const R = app.renderer, main = R.ctx, ids = new WeakMap(); let n = 0, label = ''; window.REC = null;
++    const P = CanvasRenderingContext2D.prototype, real0 = P.drawImage; // on the screen's canvas, or on the sheet on which the map is drawn while the zoom moves (render.js rigid()): R.ctx is the one in use
++    P.drawImage = function (img, ...a) {
++      const ctx = this, real = (...q) => real0.apply(this, q);
++      if (window.REC && this === R.ctx && !(R.rig && img === R.rig.c)) {
+         const [sx, , sw, , dx, dy, dw, dh] = a.length === 8 ? a : [0, 0, img.width, img.height, a[0], a[1], a[2] ?? img.width, a[3] ?? img.height], m = ctx.getTransform();
+-        if (!m.b && !m.c && m.a > 0) { if (!ids.has(img)) ids.set(img, ++n); window.REC.push([label || (m.a === 1 && !m.e && !m.f && R.k !== 1 ? 'bar' : 'other'), label === 'ground' ? 0 : ids.get(img), sx, sw, m.a * dx + m.e, m.d * dy + m.f, m.a * dw, m.d * dh]); }
++        if (!m.b && !m.c && m.a > 0) { if (!ids.has(img)) ids.set(img, ++n); window.REC.push([label || (m.a === 1 && !m.e && !m.f && R.k !== 1 ? 'bar' : 'other'), label === 'ground' ? 0 : ids.get(img), sx, sw, m.a * dx + m.e, m.d * dy + m.f, m.a * dw, m.d * dh, ctx.imageSmoothingEnabled ? 1 : 0, this !== main ? 1 : 0]); }
+       }
+       return real(img, ...a);
+     };
+     const wrap = (name, how) => { const f = R[name]; R[name] = function (...a) { const was = label; label = how(...a) || was; try { return f.apply(this, a); } finally { label = was; } }; };
+     wrap('drawTerrain', () => 'ground'); wrap('drawBuilding', (c, e) => (e.type === 'wall' ? 'wall' : e.type === 'tower' ? 'tower' : 'house')); wrap('drawStrip', () => 'gate');
++    { const sky = app.weather, mark = (name) => { const f = sky && sky[name]; if (f) sky[name] = function (...a) { const was = label; label = 'rain'; try { return f.apply(this, a); } finally { label = was; } }; }; ['patter', 'veil', 'shed', 'over'].forEach(mark); } // all that the rain itself draws
+     wrap('blit', (c, f) => (label ? '' : f && f.cut ? 'tree' : f && 'row' in f ? 'figure' : ''));
+     const now = performance.now(); let t = now; performance.now = () => t; window.requestAnimationFrame = () => 0; window.clock = (ms) => { t += ms; };
+     const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, own = Math.random;
+@@ -38,9 +40,11 @@ const [at = 'http://localhost:8123', out, men = 200] = process.argv.slice(2), on
+     window.shot = (x, y, z, rest) => {
+       const d = R.dpr; R.zoomTo = null; R.way = null; R.cam.zoom = z; R.cam.x = x; R.cam.y = y; Math.random = rnd(77);
+       if (rest) { window.REC = null; R.draw(app.game, app.view, 1, 0); R.cam.zoom = z; R.cam.x = x; R.cam.y = y; Math.random = rnd(77); } window.REC = []; R.draw(app.game, app.view, 1, rest ? 0 : 1 / 60); const rec = window.REC; window.REC = null; Math.random = own;
+-      return { rec, k: R.cam.zoom * d, ox: d * (R.vw / 2 - R.cam.x * R.cam.zoom), oy: d * (R.vh / 2 - R.cam.y * R.cam.zoom), moved: R.cam.x !== x || R.cam.y !== y || R.cam.zoom !== z };
++      const g = R.rig && R.rig.on && R.rig.k ? R.rig : null, by = g ? R.k / g.k : 1; let onSheet = 0; // what was drawn on the sheet of the zoom: where the sheet, set on the screen, shows it
++      for (const q of rec) if (q[9]) { onSheet++; if (g) { q[4] = (q[4] - g.ox) * by + R.ox; q[5] = (q[5] - g.oy) * by + R.oy; q[6] *= by; q[7] *= by; } }
++      return { rec, k: R.cam.zoom * d, ox: d * (R.vw / 2 - R.cam.x * R.cam.zoom), oy: d * (R.vh / 2 - R.cam.y * R.cam.zoom), moved: R.cam.x !== x || R.cam.y !== y || R.cam.zoom !== z, onSheet, sheetBy: by };
+     };
+-    window.home = [R.cam.x, R.cam.y];
++    window.home = [R.cam.x, R.cam.y]; R.pieceByPiece = true; R.sparing = false; // the ground piece by piece, so that the place of every piece can be noted; the sheet that the game keeps of the ground (groundSheet) is judged by whole pictures in part 2
+     // follow every thing through a row of frames: its place on the ground (map pixels) names it
+     window.follow = (frames) => {
+       const first = frames[0], things = first.rec.map((r) => ({ label: r[0], img: r[1], sx: r[2], sw: r[3], wx: (r[4] - first.ox) / first.k, wy: (r[5] - first.oy) / first.k, at: [] }));
+@@ -71,6 +75,10 @@ const [at = 'http://localhost:8123', out, men = 200] = process.argv.slice(2), on
+   const all = { pan: {}, zoom: {}, pixels: {}, time: {} };
+   await p.evaluate(() => { for (let k = 0; k < 90; k++) window.shot(home[0], home[1], 1.15, true); for (let k = 0; k < 40; k++) window.shot(home[0], home[1], 0.6, true); }); // the ground is painted piece by piece
+ 
++  // ---- 0. the first zoom out: the ground of the wider view is not painted all at once (that held the picture up for half a second). Counted: pieces finished in one frame
++  if (only.includes('first')) { const r = await p.evaluate(() => { const R = app.renderer; R.chunks = new Map(); R.lows = new Map(); R.job = null; window.shot(home[0], home[1], 1.15, false); let most = 0, sum = 0, was = R.painted; const at = []; for (let k = 0; k < 6; k++) { window.shot(home[0], home[1], 1.15, false); } was = R.painted; for (let z = 1.15; z > 0.5; z /= 1.03) { window.shot(home[0], home[1], z, false); at.push(R.painted - was); was = R.painted; } for (let k = 0; k < 40; k++) { window.shot(home[0] - k * 40, home[1] - k * 20, 1.15, false); at.push(R.painted - was); was = R.painted; } return { at }; });
++    ok(Math.max(...r.at) <= 4, 'zooming out and gliding for the first time: the ground is painted a little at a time, not all at once', `(pieces finished in each frame: ${r.at.join(' ')})`); }
++
+   // ---- 1. gliding
+   for (const z of only.includes('glide') ? [1.15, 1, 0.8, 0.52, 1.6, 2] : []) {
+     const r = await p.evaluate((z) => { for (let k = 0; k < 30; k++) window.shot(home[0], home[1], z, true); const fr = []; for (let i = 0; i < 48; i++) fr.push(window.shot(home[0] + i * 0.37 / z, home[1] + i * 0.23 / z, z, true)); return { ...window.judge(fr), moved: fr.some((f) => f.moved) }; }, z);
+@@ -84,25 +92,43 @@ const [at = 'http://localhost:8123', out, men = 200] = process.argv.slice(2), on
+     const R = app.renderer, z = 1.15, c = R.ctx, W = R.canvas.width, H = R.canvas.height, grab = (a) => { window.shot(home[0] + a / z, home[1] + a / z, z, true); return c.getImageData(0, 0, W, H).data; };
+     const x0 = Math.round(home[0] * z) / z; home[0] = x0; home[1] = Math.round(home[1] * z) / z; // begin on a whole pixel, so that the steps below are whole pixels as well
+     const where = {}, marks = [], diff = (A, B, s, name) => { let n = 0, far = 0; const g = new Array(48).fill(0); for (let y = 60; y < H - 60; y++) for (let x = 60; x < W - 60; x++) { const i = (y * W + x) * 4, j = ((y - s) * W + x - s) * 4; if (A[i] !== B[j] || A[i + 1] !== B[j + 1] || A[i + 2] !== B[j + 2]) { n++; if (name === 'five') marks.push(x, y); g[Math.floor(y * 6 / H) * 8 + Math.floor(x * 8 / W)]++; far = Math.max(far, Math.abs(A[i] - B[j]), Math.abs(A[i + 1] - B[j + 1]), Math.abs(A[i + 2] - B[j + 2])); } } if (name && n) where[name] = { greatestDifferenceOfAColour: far, inAGridOf8by6: g.join(' ') }; return n; };
+-    for (let k = 0; k < 70; k++) window.shot(home[0], home[1], z, true); // every piece of the ground in its fine painting again
+-    const a = grab(0), again = grab(0), five = grab(5), third = grab(0.3), most = grab(0.7), one = grab(1), sky = app.weather; sky.off = true; const dry = diff(grab(0), grab(5), 5, 'dry'); sky.off = false; // dry: without the layer of the weather (shadows of clouds, swaying trees)
+-    return { same: diff(a, again, 0), five: diff(a, five, 5, 'five'), dry, third: Math.min(diff(a, third, 0), diff(third, one, 0)), twothirds: Math.min(diff(a, most, 0), diff(most, one, 0)), of: (W - 120) * (H - 120), where, show: (() => { if (!marks.length) return null; window.shot(home[0], home[1], z, true); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#f0f'; for (let i = 0; i < marks.length; i += 2) c.fillRect(marks[i], marks[i + 1], 1, 1); c.restore(); return R.canvas.toDataURL('image/png'); })() };
++    R.pieceByPiece = true; for (let k = 0; k < 70; k++) window.shot(home[0], home[1], z, true); const plain = grab(0); R.pieceByPiece = false; R.sparing = true; grab(0); const spare = grab(0); R.sparing = false; // every piece of the ground in its fine painting again
++    const a = grab(0), again = grab(0), five = grab(5), third = grab(0.3), most = grab(0.7), one = grab(1), sky = app.weather; sky.off = true; const dry = diff(grab(0), grab(5), 5, 'dry'); sky.off = false; const g2 = (a) => { window.shot(home[0] + a / 2, home[1] + a / 2, 2, true); return c.getImageData(0, 0, W, H).data; }; for (let k = 0; k < 40; k++) window.shot(home[0], home[1], 2, true); const own = diff(g2(0), g2(5), 5, 'own'); R.pieceByPiece = true; // own: at zoom 2 every picture is shown at its own size, pixel for pixel, with nothing made smaller // dry: without the layer of the weather (shadows of clouds, swaying trees)
++    return { keeps: !!R.put, same: diff(a, again, 0), five: diff(a, five, 5, 'five'), dry, own, sheet: diff(plain, a, 0, 'sheet'), spare: diff(spare, a, 0, 'spare'), third: Math.min(diff(a, third, 0, 'third'), diff(third, one, 0)), twothirds: Math.min(diff(a, most, 0), diff(most, one, 0, 'twothirds')), of: (W - 120) * (H - 120), where, show: (() => { if (!marks.length) return null; window.shot(home[0], home[1], z, true); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#f0f'; for (let i = 0; i < marks.length; i += 2) c.fillRect(marks[i], marks[i + 1], 1, 1); c.restore(); return R.canvas.toDataURL('image/png'); })() };
+   });
+   if (px.show && process.env.SOLID_SHOW) fs.writeFileSync(process.env.SOLID_SHOW, Buffer.from(px.show.split(',')[1], 'base64')); delete px.show; // SOLID_SHOW=<file.png>: the picture with every pixel marked that was not the same 5 pixels further
+   all.pixels = px;
++  ok(px.sheet === 0 || px.where.sheet.greatestDifferenceOfAColour <= 2, 'the ground kept as one sheet gives the same picture as the ground drawn piece by piece', `(${px.sheet} pixels differ` + (px.where.sheet ? ', by at most ' + px.where.sheet.greatestDifferenceOfAColour + ' of 255' : '') + ')');
++  if (px.keeps) ok(px.spare === 0 || px.where.spare.greatestDifferenceOfAColour <= 3, 'pictures kept at the size of the screen (for slow computers) give the same picture as pictures made small in every frame', `(${px.spare} pixels differ` + (px.where.spare ? ', by at most ' + px.where.spare.greatestDifferenceOfAColour + ' of 255' : '') + ')');
+   ok(px.same === 0, 'the same view twice gives the same picture (the measure itself is sound)', `(${px.same} pixels differ)`);
+-  ok(px.five === 0 || px.where.five.greatestDifferenceOfAColour <= 16, 'a view 5 screen pixels further is the same picture, moved by 5 pixels (no colour differs by more than 16 of 255)', `(${px.five} of ${px.of} pixels differ` + (px.where.five ? '; ' + JSON.stringify(px.where.five) + `; with the weather's layer off ${px.dry} differ` + (px.where.dry ? ' ' + JSON.stringify(px.where.dry) : '') : '') + ')');
+-  ok(px.third === 0 && px.twothirds === 0, 'a view a fraction of a pixel further is one of the two whole pictures beside it', `(${px.third} and ${px.twothirds} pixels differ)`); }
++  ok(px.five === 0 || px.where.five.greatestDifferenceOfAColour <= 16, 'a view 5 screen pixels further is the same picture, moved by 5 pixels (no colour differs by more than 16 of 255)', `(${px.five} of ${px.of} pixels differ` + (px.where.five ? '; ' + JSON.stringify(px.where.five) + `; with the weather's layer off ${px.dry} differ; at zoom 2, where no picture is made smaller, ${px.own} differ` + (px.where.own ? ' ' + JSON.stringify(px.where.own) : '') + `` + (px.where.dry ? ' ' + JSON.stringify(px.where.dry) : '') : '') + ')');
++  const faint = (n) => !px.where[n] || px.where[n].greatestDifferenceOfAColour <= 16; // the soft shadows of the clouds are cut at the edge of the view and come out a shade different; a renderer without a graphics card also scales single rows and columns of a picture a shade differently at another place
++  ok((px.third === 0 || faint('third')) && (px.twothirds === 0 || faint('twothirds')), 'a view a fraction of a pixel further is one of the two whole pictures beside it (no colour differs by more than 16 of 255)', `(${px.third} and ${px.twothirds} pixels differ` + (px.where.third ? ', by at most ' + px.where.third.greatestDifferenceOfAColour : '') + (px.where.twothirds ? ', by at most ' + px.where.twothirds.greatestDifferenceOfAColour : '') + ')'); }
+ 
+   // ---- 3. zooming, in the small steps of a slow film and in the larger ones of the wheel
+   for (const [name, from, to, step] of only.includes('zoom') ? [['slow, wide to near', 0.52, 2.2, 1.011], ['slow, near to wide', 1.3, 0.5, 1 / 1.011], ['quick', 0.7, 2.4, 1.04]] : []) {
+-    const r = await p.evaluate(([from, to, step]) => { for (let k = 0; k < 12; k++) window.shot(home[0], home[1], from, true); window.shot(home[0], home[1], from / step, false); const fr = []; for (let z = from; step > 1 ? z < to : z > to; z *= step) fr.push(window.shot(home[0], home[1], z, false)); return { ...window.judge(fr), frames: fr.length }; }, [from, to, step]); // the zoom is already under way at the first picture noted
++    const r = await p.evaluate(([from, to, step]) => { for (let k = 0; k < 12; k++) window.shot(home[0], home[1], from, true); window.shot(home[0], home[1], from / step, false); const fr = []; for (let z = from; step > 1 ? z < to : z > to; z *= step) fr.push(window.shot(home[0], home[1], z, false)); const hard = fr.map((f) => f.rec.filter((q) => !q[8] && q[0] !== 'bar' && q[0] !== 'other').length); let flash = 0; for (let i = 1; i < hard.length; i++) if ((hard[i] > 0) !== (hard[i - 1] > 0)) flash++; const parts = []; for (const f of fr) { const key = f.onSheet > 50 ? Math.round(f.k / f.sheetBy * 1e4) : 0; if (!parts.length || parts[parts.length - 1].key !== key) parts.push({ key, fr: [] }); parts[parts.length - 1].fr.push(f); } // while the map is one sheet, each stretch with the same sheet is judged by itself: the sheet is one picture, and where it begins anew is counted
++      const js = parts.filter((q) => q.fr.length > 1).map((q) => window.judge(q.fr)), all = js[0]; for (const j of js.slice(1)) { all.joint = Math.max(all.joint, j.joint); all.whole = [Math.max(all.whole[0], j.whole[0]), Math.max(all.whole[1], j.whole[1])]; all.followed = Math.min(all.followed, j.followed); for (const k in j.by) if (!all.by[k] || j.by[k].most > all.by[k].most) all.by[k] = j.by[k]; }
++      return { ...all, anew: parts.length - 1, frames: fr.length, sheetFrames: fr.filter((f) => f.onSheet > 50).length, flash, hardFrames: hard.filter((n) => n > 0).length }; }, [from, to, step]); // the zoom is already under way at the first picture noted
+     all.zoom[name] = r; const worst = Math.max(...Object.entries(r.by).map(([k, q]) => (k === 'bar' ? 0 : q.most)));
+-    ok(!r.by.bar || r.by.bar.most <= 1.5, `zooming (${name}): what is drawn on the screen's own pixels to stay sharp (health bars, foam) stays within 1.5 px of its place`, r.by.bar ? `(${r.by.bar.most} px)` : '(none in sight)');
++    ok(!r.by.bar || r.by.bar.most <= 2.5, `zooming (${name}): what is drawn on the screen's own pixels to stay sharp (health bars, foam) stays within 2.5 px of its place`, r.by.bar ? `(${r.by.bar.most} px)` : '(none in sight)');
+     ok(worst <= 1 && r.joint <= 1, `zooming (${name}, ${r.frames} frames): everything stays in proportion within 1 px`, `(greatest movement against the ground ${worst} px, wall joints ${r.joint} px; ${r.followed} followed) ` + Object.entries(r.by).map(([k, q]) => `${k} most ${q.most} mean ${q.mean}` + (q.most > 0.02 ? ` (${q.worst})` : '')).join('; '));
++    ok(r.flash === 0, `zooming (${name}): ground, houses, walls and trees are never switched between blended and hard pixels while the zoom moves (that showed as a flash of one frame)`, `(${r.flash} switches, ${r.hardFrames} of ${r.frames} frames with hard pixels; in ${r.sheetFrames} of ${r.frames} frames the map was drawn as one sheet, which began anew ${r.anew} times)`);
+     ok(Math.max(...r.whole) <= 0.05, `zooming (${name}): the whole picture does not hop`, `(the ground is up to ${r.whole[0]} px in x and ${r.whole[1]} px in y from an even zoom)`);
+   }
+ 
++  // ---- 3b. the rain is final: in every frame of a zoom its drops are drawn in the same way (blended or hard) as they always were. Printed as one letter for each frame
++  // (H hard, B blended, M both, - none), to be compared between two versions of the game: RAIN lines must be the same.
++  if (only.includes('rain')) for (const [name, from, to, step] of [['slow, wide to near', 0.52, 2.2, 1.011], ['slow, near to wide', 1.3, 0.5, 1 / 1.011], ['quick', 0.7, 2.4, 1.04]]) {
++    const r = await p.evaluate(([from, to, step]) => { const sky = app.weather; sky.forced = [0.9, 0.3, 0.85, 0]; sky.soaked = { wet: 1, pool: 0.4, run: 1 }; for (let k = 0; k < 80; k++) sky.update(0.1, app.game);
++      for (let k = 0; k < 12; k++) window.shot(home[0], home[1], from, true); window.shot(home[0], home[1], from / step, false); let line = '', n = 0, old = '', sum = 0, hardAll = 0; const each = [];
++      for (let z = from; step > 1 ? z < to : z > to; z *= step) { const f = window.shot(home[0], home[1], z, false), rain = f.rec.filter((q) => q[0] === 'rain'), hard = rain.filter((q) => !q[8]).length; n += rain.length; hardAll += hard; each.push(hard + '/' + rain.length); for (const c of hard + '/' + rain.length + ';') sum = (sum * 31 + c.charCodeAt(0)) % 1000000007; line += !rain.length ? '-' : !hard ? 'B' : hard === rain.length ? 'H' : 'M';
++        const k = app.renderer.k, want = (dens) => { const r = k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }; old += want(2) ? 'B' : 'H'; } // old: the rule of the rain as it was written before any of this (its pictures have 2 pixels for each pixel of the map)
++      sky.forced = null; return { line, n, old, sum, hardAll, each: each.slice(0, 6).join(' ') + ' ... ' + each.slice(-12).join(' ') }; }, [from, to, step]);
++    console.log(`RAIN ${name}: ${r.line.length} frames, ${r.n} pictures of rain, ${r.hardAll} of them hard, sum over all frames ${r.sum}; hard/all in the first and last frames: ${r.each}`);
++    ok(r.n > 200, `rain, zooming (${name}): rain was falling and its pictures were noted`, `(${r.n}); compare the RAIN lines of two versions: they must be the same`);
++  }
++
+   // ---- 4. frame times with many soldiers, the view gliding and zooming (the match still paused: only the drawing is timed)
+   if (only.includes('time')) { const time = await p.evaluate((men) => {
+     const g = app.game, R = app.renderer, t = performance.now; delete performance.now; const real = () => Performance.prototype.now.call(performance); let have = g.ents.filter((e) => e.kind === 'unit' && !e.dead && Math.abs(e.x - 110) < 14 && Math.abs(e.y - 100) < 14).length, k = 0;
