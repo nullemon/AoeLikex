@@ -20,9 +20,9 @@ export const sinhagad = {
   places: { FOOT, TOP, INSIDE, HALL, GATE }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: rock.with({ sights: [['well', 63.5, 57.5], ['haystack', 51.5, 63.5], ['haystack', 61.4, 71.5], ['neem_1', 62.5, 62.4], ['mango_2', 75.5, 53.6], ['peepal_2', 58.5, 64.5], ['tuft1', 65.4, 55.5], ['tuft2', 70.5, 60.5], ['shrub', 54.5, 53.5]], woods: 'hills', starts: [rock.marks.Ropes, rock.marks.Fort], soil: [1.06, 0.88, 0.76], keep: () => true }),
-  story: 'You are <b>Tanaji Malusare</b>, a companion of Shivaji Maharaj since your young days. The treaty of 1665 cost him 23 forts. Now he wants them back, and Kondhana above Pune is one of the strongest. Bare rock stands around it like a second wall. Inside commands <b>Uday Bhan</b>, a Rajput, with many more men than you. You will go up by rope in the dark. Your brother <b>Suryaji</b> waits below the gate with the rest. Reach the gate and let him in.',
+  story: '<b>Tanaji Malusare</b> had been a companion of Shivaji Maharaj since their young days. The treaty of 1665 had cost the Maharaj 23 forts. Now he wanted them back, and Kondhana above Pune was one of the strongest. Bare rock stood around it like a second wall. Inside commanded <b>Uday Bhan</b>, a Rajput, with many more men. Tanaji Malusare would go up by rope in the dark. His brother <b>Suryaji</b> waited below the gate with the rest. Reach the gate and let him in.',
   hint: 'Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji.',
-  truth: '<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji Malusare’s brother Suryaji gathered the men again, and the gate was opened. The oldest Maratha chronicle says that 1,200 men of the fort died. In it Chhatrapati Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is often said to honour him, but it is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.',
+  truth: '<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji Malusare’s brother Suryaji gathered the men again, and the gate was opened. The oldest Maratha chronicle says that 1,200 men of the fort died. In it Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is often said to honour him, but it is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.',
 
   setup(g) {
     begin(g, { up: 0, rope: 0, snap: 0, seen: 0, loud: 0, open: 0, said: 0, n: 0, waver: 0 }); know(g, (x, y) => rock.open(x, y) / 2);
@@ -49,7 +49,7 @@ export const sinhagad = {
     const T = g.task, A = mine(g, 0, 'tanaji')[0], B = mine(g, 0, 'suryaji')[0], us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 70; mend(g);
     const K = mine(g, 1, 'udaybhan')[0], over = (u) => u.up || u.band === 2 || u.type === 'suryaji', high = us.filter((u) => u.up || (over(u) && u.y > GATE.y + 0.8));
     for (const u of foes) if (u.def.los > 4) u.def = dim(u.type);
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Quietly. Two men are up already and have let down a rope. Stand at its foot, and you climb one by one.'); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Quietly. Two men are up already and have let down a rope. Stand at its foot, and the men climb one by one.'); }
 
     // the rope: it carries one man at a time
     const foot = us.filter((u) => u.band !== 2 && u.type !== 'suryaji' && !u.up && far(u, FOOT) < 8).sort((a, b) => (b.type === 'tanaji') - (a.type === 'tanaji') || far(a, FOOT) - far(b, FOOT));
@@ -68,7 +68,7 @@ export const sinhagad = {
       T.seen = eye ? T.seen + dt : Math.max(0, T.seen - dt * 0.5);
       if (eye && !T.warned) { T.warned = 1; ping(g, eye); say(g, 'A guard is looking this way. Out of the light!', true); }
       if (foes.some((u) => u.lastHit && g.time - u.lastHit < 2)) T.cry = (T.cry || 0) + dt; if (T.cry > 4) T.seen = 99; // steel is heard far in the night
-      if (T.seen > WARY[g.difficulty]) { T.loud = g.time; ping(g, HALL); say(g, 'A guard has seen you! Uday Bhan is calling his men. There is no way back now. To the gate!', true); }
+      if (T.seen > WARY[g.difficulty]) { T.loud = g.time; ping(g, HALL); say(g, 'A guard has seen the climbers! Uday Bhan is calling his men. There is no way back now. To the gate!', true); }
       for (const u of watch) if (u.round !== undefined) { const r = ROUNDS[u.round], p = tiles(r[u.leg]); if (far(u, p) < 1.8) u.leg = (u.leg + 1) % r.length; if (!u.order || u.order.t !== 'move') { const q = tiles(r[u.leg]); g.cmdMove([u], q.x, q.y, false); } } else { if (far(u, u.post) > 2 && !u.order) g.cmdMove([u], u.post.x, u.post.y, false); still(u); }
       for (const u of foes) if (u.hut) still(u); for (const u of [...us, ...foes]) { u.scanT = 3; if (u.owner === 0) still(u); }
     } else {
@@ -78,7 +78,7 @@ export const sinhagad = {
       const HOLD = { x: HALL.x + 4, y: HALL.y + 4 };
       if (T.open && !T.stand && K && (foes.length < T.n * 0.62 || g.time > T.open + 30)) { // whoever is left goes back to the hall
         T.stand = g.time; T.wall = K.hp; foes.forEach((u, i) => { if (!u.hold) { u.hold = 1; u.back = g.time + 12; u.post = { x: HOLD.x - 3 + i % 7, y: HOLD.y + 3 + Math.floor(i / 7) % 3 }; g.cmdMove([u], u.post.x, u.post.y, false); } });
-        ping(g, HALL); say(g, 'They fall back to the hall. Uday Bhan stands there with his last men and does not think of flight. He will wait for you. Draw breath, wait for the men at the rope, and then go together.');
+        ping(g, HALL); say(g, 'They fall back to the hall. Uday Bhan stands there with his last men and does not think of flight. He will wait there. Draw breath, wait for the men at the rope, and then go together.');
       }
       for (const u of ready) if (u.hold) {
         if (u.back > g.time && far(u, u.post) > 2) continue; const v = high.filter((q) => far(q, u) < 6 && far(q, HOLD) < 10).sort((a, b) => far(a, u) - far(b, u))[0];
@@ -92,11 +92,11 @@ export const sinhagad = {
     const door = g.ents.find((e) => e.door && !e.dead);
     if (!T.open && door) {
       const by = near(g, 0, INSIDE, 4).filter((u) => u.y > GATE.y).length, held = near(g, 1, INSIDE, 3).length; T.bar = by >= 3 && by > held ? (T.bar || 0) + dt : Math.max(0, (T.bar || 0) - dt * 0.5);
-      if (T.bar > OPEN) { T.open = g.time; T.loud ||= g.time; for (const e of g.ents) if (!e.dead && (e.type === 'gate_x' || e.type === 'wall')) { g.stand(e, false); e.owner = 0; g.stand(e, true); } ping(g, GATE); say(g, 'The gate is open! Suryaji, bring them in!'); }
+      if (T.bar > OPEN) { T.open = g.time; T.loud ||= g.time; for (const e of g.ents) if (!e.dead && (e.type === 'gate_x' || e.type === 'wall')) { g.stand(e, false); e.owner = 0; g.stand(e, true); } ping(g, GATE); say(g, 'The gate is open! Bring Suryaji and his men in!'); }
     }
 
     // the brothers
-    if (!A && !T.fell) { T.fell = g.time; T.waver = 1; ping(g, B || HALL); say(g, !B ? 'Tanaji Malusare is down.' : T.open ? 'Tanaji Malusare is down. His men look back at the ropes. Suryaji, go to them, or they will run!' : 'Tanaji Malusare is down. His men look back at the ropes, and the gate is still shut.', true); }
+    if (!A && !T.fell) { T.fell = g.time; T.waver = 1; ping(g, B || HALL); say(g, !B ? 'Tanaji Malusare is down.' : T.open ? 'Tanaji Malusare is down. His men look back at the ropes. Bring Suryaji to them, or they will run!' : 'Tanaji Malusare is down. His men look back at the ropes, and the gate is still shut.', true); }
     if (T.waver) {
       const shaken = us.filter((u) => u.band === 1 && u.up);
       if (B && !T.open && g.time > T.fell + 15) { T.waver = 0; for (const u of shaken) u.order = null; say(g, 'From below the gate they hear Suryaji call: “We are here! Open to us!” They turn round.'); } // he cannot come to them while it is shut
@@ -110,7 +110,7 @@ export const sinhagad = {
     if (!K && !T.duel) { T.duel = g.time; say(g, 'Uday Bhan has fallen, sword in hand. His men have nobody to lead them now.'); }
 
     if (!A && !B) { T.end = 'brothers'; g.over = 'defeat'; }
-    else if (T.duel && T.open && foes.length <= T.n * 0.3) { if (!T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } const hut = g.ents.find((e) => e.type === 'house' && !e.dead); if (hut) { hut.hp = hut.maxHp * 0.3; ping(g, hut); } say(g, 'The rest lay down their arms. On the hill a hut is burning, so that the king can see it.'); } else if (g.time > T.won + 7) { T.end = 'won'; g.over = 'victory'; } }
+    else if (T.duel && T.open && foes.length <= T.n * 0.3) { if (!T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } const hut = g.ents.find((e) => e.type === 'house' && !e.dead); if (hut) { hut.hp = hut.maxHp * 0.3; ping(g, hut); } say(g, 'The rest lay down their arms. On the hill a hut is burning, so that the Maharaj can see it.'); } else if (g.time > T.won + 7) { T.end = 'won'; g.over = 'victory'; } }
     else if (us.length < 6 || (!T.open && g.time > 60 && !us.some((u) => u.up || u.band === 1))) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
   },
 
@@ -128,6 +128,6 @@ export const sinhagad = {
   ending(g) {
     const T = g.task;
     if (g.over === 'victory') return ['The fort is taken', T.fell ? 'Kondhana belongs to Shivaji Maharaj again. He does not know yet that Tanaji Malusare is dead.' : 'Kondhana belongs to Shivaji Maharaj again. Here both brothers live. In truth Tanaji Malusare died that night.'];
-    return { brothers: ['Both brothers have fallen', 'The ropes hang empty in the dark. Kondhana stays with the emperor’s men.'], dawn: ['It grows light', 'Now they can count you. Those who still can climb down the way they came.'] }[T.end] || ['Too few', 'There are not enough of you left to hold a gate, let alone a fort.'];
+    return { brothers: ['Both brothers have fallen', 'The ropes hang empty in the dark. Kondhana stays with the emperor’s men.'], dawn: ['It grows light', 'Now they can count the climbers. Those who still can climb down the way they came.'] }[T.end] || ['Too few', 'There are not enough men left to hold a gate, let alone a fort.'];
   },
 };
