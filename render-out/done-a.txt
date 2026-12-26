@@ -508,3 +508,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:0
 OVER=.6 python3 tools/blender/story_prithviraj.py render-out/story_draft mahoba_truth_5 tarain_story_1 tarain_story_2 tarain_truth_1
+OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ahmedabad_akbar_story_1 ahmedabad_akbar_story_2 ahmedabad_akbar_story_3 ahmedabad_akbar_truth_1
