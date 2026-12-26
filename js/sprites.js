@@ -54,7 +54,7 @@ function hexRgb(h) {
 
 // walk frames per tile covered, so that feet do not slide over the ground
 const LATER = /^(malik|waterengine|waterjet|beam)/; // fetched only by a match that needs them
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8 };
+const PACE = { packload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -379,12 +379,18 @@ export class Sprites {
   }
   building(type, owner, variant = 0, age = this.ages[owner] || 1) {
     const looks = this.looks(type, age);
+    const end = type === 'wall' && variant > 15 && this.wallEnd(looks[0], owner, variant, 0); if (end) return end;
     const m = this.man.buildings[looks[variant % looks.length]], img = this.tint(m.file, owner, m.pixel);
     if (m.frames) { // a wall: one picture for each way its neighbours can stand (1: west, 2: east, 4: north, 8: south, added up)
       const [sx, sy, sw, sh, ax, ay] = m.frames[variant % m.frames.length];
       return { img, file: m.file, pixel: m.pixel, sx, sy, sw, sh, ax, ay };
     }
     return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+  }
+  // The end of a wall in open ground (tools/blender/wallends.py): whole, battered, broken for a neighbour in the west, east, north or south. Null while loading or when that wall has none.
+  wallEnd(key, owner, look, bad) {
+    const m = this.man.buildings[key.replace('wall', 'wall_end')], f = m && this.sheet(m.file) && this.site(m, owner, { 1: 0, 2: 3, 4: 6, 8: 9 }[look & 15] + bad);
+    return f ? { ...f, file: m.file + look + bad } : null;
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
   ruin(r) {
@@ -397,8 +403,8 @@ export class Sprites {
   // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
   // Null while the picture is loading or when there is none: then the whole building is shown.
   hurt(e, variant, bad, open = false) {
-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], m = this.hurtSheet(key);
-    if (!m) return null;
+    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.type === 'wall' && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
+    const m = this.hurtSheet(key); if (!m) return null;
     const n = m.frames.length;
     return this.site(m, e.owner, e.type === 'farm' ? bad - 1 : m.per ? (variant % (n / m.per)) * m.per + bad - 1 : bad - 1 + (open && n > 2 ? 2 : 0));
   }
