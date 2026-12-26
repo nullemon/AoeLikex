@@ -95,3 +95,99 @@ Note on putting the patches on: on this Windows machine git turns line ends into
 | haldighati_amber | 8400 | 40128 | 8482 | 517 | same / same / same |
 | gogunda_amber | 14040 | 40128 | 14160 | 1093 | same / same / same |
 | ahmednagar_murad | 14040 | 40128 | 14160 | 507 | same / same / same |
+
+## Part 2: the practice players
+
+**Measured.** Every battle that has a practice player in `tools/tests/*_play.mjs`: 67 of the 69. Each was played on both copies, Standard, seeds 1, 2 and 3. Each battle ran **every "good" plan** of its player (`GOOD[...]`), plus **a run with no orders at all**. I did not call the test scripts themselves, because they only print the result and part 3 needs to watch the men. Instead I used a runner (`driver/wide_play.mjs` on the laptop) that repeats the loop of the matching test line for line:
+- `naiki`, `pratap`, `prithviraj`, `pulakeshin`, `shivaji`: a tick of 1/30 s and orders every 45 ticks;
+- the game saved and loaded at the same moment (100, 200 or 240 s);
+- the same time limit (900 or 1,500 s).
+That makes 268 jobs, at most 10 processes at once, 17 minutes in all. No job failed. No save came back different after loading (`DIFF`: none).
+
+**Result.**
+- **The good plans win about as often on the big land as on the old one.** Over all 67 battles: 210 of 222 good runs won on the old land, 207 of 222 on the big land. With no orders: 4 of 201 runs won on the old land, 7 of 201 on the big land (khatoli, narrai2, tarain, chittor; see below).
+  - Small changes of one run in three, both ways: chakan, delhi, vatapi and tarain2 3/3 → 2/3; umrani and chittor 6/6 → 5/6 and 5/6 → 4/6; gudapura 1/3 → 2/3; jaitpur and kondavidu 2/3 → 3/3.
+  - With three seeds a single run is within chance. I did not play more seeds for these.
+- **Battles take about as long:** the average length of the good runs is within a few seconds in most battles. Some changed more, and the faster ones are also the ones that gained a win:
+  - gudapura 577 → 469 s, jaitpur 333 → 245 s, kondavidu 523 → 456 s;
+  - udayagiri 475 → 522 s.
+- **Giving no orders loses on the big land wherever it loses on the old one.** No battle that cannot be won with no orders on the old land can be won that way on the big one. Three looked different at first, and were checked:
+  1. **tarain** (no practice player, only the no-orders run): won 1/3 with no orders on the old land and 3/3 on the big one. Played again on seeds 4 to 13: old land 5/10, big land 1/10. Over 13 seeds: old 6/13, big 4/13. **This is not a difference between the copies, but a fault on both: with no orders the player wins First Tarain about one time in three to two.**
+  2. **chittor**: won 1/3 with no orders on the big land, 0/3 on the old one. Seeds 4 to 13: old 2/10, big 0/10. Over 13 seeds: old 2/13, big 1/13. The same on both: **Chittor can now and then be won with no orders.**
+  3. **dewair**: with no orders the battle **never ends**, on both copies and all three seeds. Nobody dies in 25 minutes and the test stops at its limit. On both copies.
+- Also the same on both copies, and therefore not caused by the big land, but worth knowing:
+  - **khatoli** is won with no orders 2 times in 3;
+  - **narrai2** is won with no orders 1 time in 3.
+- **Battles that differ, as asked:** none that I can tell from chance with these samples. The ones to look at first, if more seeds are played, are chittor (good plan 5/6 → 4/6) and tarain2 (3/3 → 2/3; this is also where men walk off the field, see part 3).
+
+**Not measured:** easy and hard; the "bad" plans other than no orders; **hydaspes** and **kalinga**. Those two have no `*_play.mjs`. Their own tests (`hydaspes.mjs`, `kalinga.mjs`) send the army to fixed places written without `O` (for example `{ x: 93, y: 74 }` in `kalinga.mjs`), and the patches do not change them, so on the big land they would send everybody to the wrong place. I did not change them, and did not run them.
+
+| Battle | Test | Good plan won, old land | Good plan won, big land | No orders won, old | No orders won, big | Avg length of good plan, old / big (s) | Men who stepped off the field, own / enemy (big land, all runs) |
+|---|---|---|---|---|---|---|---|
+| ahmedabad_akbar | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 239 / 240 | 0 |
+| ahmednagar | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 217 / 217 | 0 |
+| ahmednagar_murad | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 236 / 238 | 0 |
+| bayana | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 299 / 301 | 0 |
+| bazbahadur | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 377 / 379 | 1 / 6 |
+| bhopal | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 243 / 243 | 0 |
+| chakan | shivaji | 3/3 | 2/3 | 0/3 | 0/3 | 480 / 454 | 0 |
+| chittor | pratap | 5/6 | 4/6 | 0/3 | 1/3 | 613 / 602 | 0 |
+| delhi | pulakeshin | 3/3 | 2/3 | 0/3 | 0/3 | 249 / 247 | 1 / 0 |
+| dewair | pratap | 6/6 | 6/6 | 0/3 (no end) | 0/3 (no end) | 346 / 348 | 0 |
+| dholpur | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 106 / 109 | 0 |
+| dindori | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 505 / 507 | 0 |
+| diwani | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 469 / 476 | 0 |
+| forestkings | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 237 / 238 | 0 |
+| gagron | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 84 / 81 | 0 |
+| gogunda | pratap | 3/3 | 3/3 | 0/3 | 0/3 | 513 / 513 | 0 |
+| gogunda_amber | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 254 / 252 | 0 |
+| gudapura | prithviraj | 1/3 | 2/3 | 0/3 | 0/3 | 577 / 469 | 0 |
+| haldighati | pratap | 6/6 | 6/6 | 0/3 | 0/3 | 295 / 298 | 0 |
+| haldighati_amber | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 278 / 275 | 0 |
+| hinduvat | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 231 / 228 | 0 |
+| hotdish | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 284 / 288 | 0 |
+| jaitpur | pulakeshin | 2/3 | 3/3 | 0/3 | 0/3 | 333 / 245 | 0 / 1 |
+| kanchi | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 203 / 214 | 7 / 13 (13 fleeing) |
+| kasahrada | naiki | 4/6 | 4/6 | 0/3 | 0/3 | 277 / 276 | 0 |
+| khanwa | pulakeshin | 2/3 | 2/3 | 0/3 | 0/3 | 111 / 110 | 0 |
+| khatoli | pulakeshin | 3/3 | 3/3 | 2/3 | 2/3 | 215 / 218 | 0 |
+| kolhapur | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 236 / 229 | 0 |
+| kondavidu | pulakeshin | 2/3 | 3/3 | 0/3 | 0/3 | 523 / 456 | 0 |
+| kumbhalgarh | pratap | 6/6 | 6/6 | 0/3 | 0/3 | 461 / 460 | 0 |
+| lastgate | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 435 / 435 | 0 |
+| lasthunt | pratap | 3/3 | 3/3 | 0/3 | 0/3 | 421 / 450 | 0 |
+| lastride | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 398 / 399 | 0 |
+| mahoba | prithviraj | 2/3 | 2/3 | 0/3 | 0/3 | 404 / 390 | 0 / 3 (3 fleeing) |
+| mohi | pratap | 3/3 | 3/3 | 0/3 | 0/3 | 379 / 381 | 0 |
+| narmada | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 433 / 428 | 0 |
+| narrai | pulakeshin | 2/3 | 2/3 | 0/3 | 0/3 | 238 / 239 | 0 / 1 (1 fleeing) |
+| narrai2 | pulakeshin | 6/6 | 6/6 | 1/3 | 1/3 | 225 / 240 | 0 |
+| palkhed | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 266 / 266 | 0 |
+| panhala | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 124 / 116 | 0 |
+| panhala1673 | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 315 / 315 | 0 |
+| panipat_vanguard | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 253 / 244 | 1 / 0 |
+| pataliputra | pulakeshin | 2/3 | 2/3 | 0/3 | 0/3 | 717 / 703 | 0 |
+| pavankhind | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 307 / 307 | 0 |
+| ponda | shivaji | 6/6 | 6/6 | 0/3 | 0/3 | 600 / 602 | 0 |
+| pratapgad | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 201 / 200 | 0 / 15 (1 fleeing) |
+| pune | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 196 / 194 | 0 |
+| purandar | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 245 / 245 | 0 |
+| purandar1665 | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 540 / 540 | 0 |
+| puri | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 201 / 209 | 0 |
+| raichur | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 277 / 277 | 0 |
+| ranthambore | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 274 / 271 | 0 |
+| ranthambore_akbar | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 290 / 288 | 0 |
+| salher | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 439 / 451 | 0 |
+| seleucus | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 633 / 624 | 0 |
+| sinhagad | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 179 / 179 | 0 |
+| sonpet | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 303 / 317 | 6 / 5 |
+| stone | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 215 / 200 | 0 |
+| tarain | prithviraj | - | - | 1/3 | 3/3 | 0 / 0 | 0 |
+| tarain2 | prithviraj | 3/3 | 2/3 | 0/3 | 0/3 | 479 / 459 | 20 / 19 |
+| threekings | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 235 / 235 | 0 |
+| udayagiri | pulakeshin | 2/3 | 2/3 | 0/3 | 0/3 | 475 / 522 | 0 |
+| umberkhind | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 153 / 158 | 0 |
+| umrani | shivaji | 6/6 | 5/6 | 0/3 | 0/3 | 601 / 587 | 0 |
+| uncle | pulakeshin | 3/3 | 3/3 | 0/3 | 0/3 | 368 / 369 | 0 |
+| vatapi | pulakeshin | 3/3 | 2/3 | 0/3 | 0/3 | 392 / 398 | 0 |
+| vellore | shivaji | 3/3 | 3/3 | 0/3 | 0/3 | 592 / 591 | 0 |
