@@ -710,3 +710,4 @@ mkdir -p render-out/story && AGAIN=3 OVER=1.5 python3 tools/blender/storyshivaji
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story pataliputra_truth_1
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story hotdish_truth_1
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_truth_1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandragupta:0
