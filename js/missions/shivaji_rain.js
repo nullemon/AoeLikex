@@ -158,7 +158,7 @@ export const pavankhind = {
   ending(g) {
     const n = soldiers(g, 0).length;
     if (g.over === 'victory') return ['The guns of Vishalgad', `Both sides stop and listen to the guns. Shivaji Maharaj is safe. ${n} of your men can still stand.`];
-    return { past: ['They are through', 'Too many have slipped past. Before Vishalgad the riders catch up with the Maharaj.'], spent: ['Nobody is left', 'The pass is silent. The guns have not fired yet.'] }[g.task.end] || ['Bajiprabhu Deshpande has fallen', 'His men carry him behind the rocks. The guns have not fired yet, and the pass is open.'];
+    return { past: ['They are through', 'Too many have slipped past. Before Vishalgad the riders catch up with the Maharaj.'], spent: ['Nobody is left', 'The pass is silent. The guns have not fired yet.'] }[g.task.end] || ['Bajiprabhu Deshpande is wounded and carried away', 'His men carry him behind the rocks. The guns have not fired yet, and the pass is open.'];
   },
 };
 
@@ -176,7 +176,7 @@ const wet = (g) => { const t = (g.time + 20) % (DRY + WET) - DRY; return Math.ma
 export const chakan = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true,
   land: plain.with({ starts: [K.Fort, K.Camp], soil: [0.98, 0.9, 0.82], keep: (x, y) => Math.hypot(x - K.Fort[0], y - K.Fort[1]) < 26 }),
-  story: 'While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was <b>Firangoji Narsala</b>. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. Hold out for as many days as you can.',
+  story: 'While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was <b>Firangoji Narsala</b>. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. He had to hold out for as many days as he could.',
   hint: 'Dust means that they are digging. Put men at the north-east tower to dig too, or build a second wall.',
 
   setup(g) {
@@ -249,6 +249,6 @@ export const chakan = {
   truth: '<b>What happened at Chakan in 1660:</b> the small fort held out against the Mughal army for more than seven weeks, from late June to the middle of August. Then a mine tore a gap in the wall. The fight in the gap lasted two days, and Firangoji Narsala gave up the fort. Shaista Khan had lost 268 men killed and 600 wounded there; another count says 286. What happened to the soldiers in the fort is told in different ways: most of them, it is said, were killed in the attack. Later accounts tell that the Khan honoured Firangoji Narsala for his courage, offered him a post, and let him go when he said no. Digging against the mine is ours, taken from other sieges of that time; the second wall is recorded. Rajput princes such as Bhao Singh Hada fought on the Mughal side. Shaista Khan settled in Pune after that, in the house where Shivaji Maharaj had grown up.',
   ending(g) {
     if (g.over === 'victory') return ['Fifty-three days', `${soldiers(g, 0).length} men march out with their flag. The small fort has cost the Khan ${g.stats[1].lost} soldiers, and his officers shake their heads.`];
-    return { heart: ['Chakan is lost', 'They stand in the middle of the fort, and nobody is left to drive them out.'], spent: ['The wall is empty', 'There is more wall than men. Firangoji Narsala sends a messenger to say that he gives up the fort.'] }[g.task.end] || ['Firangoji Narsala has fallen', 'His men lay down their arms beside him.'];
+    return { heart: ['Chakan is lost', 'They stand in the middle of the fort, and nobody is left to drive them out.'], spent: ['The wall is empty', 'There is more wall than men. Firangoji Narsala sends a messenger to say that he gives up the fort.'] }[g.task.end] || ['Firangoji Narsala is wounded and carried away', 'His men lay down their arms beside him.'];
   },
 };

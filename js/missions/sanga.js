@@ -100,7 +100,7 @@ export const khatoli = {
   },
 
   truth: '<b>What happened at Khatoli:</b> Maharana Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. The Maharana lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because, he said, a man without an arm should not be king. They took him by the hand and led him back to the throne.',
-  ending: (g) => (g.over === 'victory' ? ['Khatoli', 'Ibrahim Lodi left the field, and his army followed him. The Maharana had paid for this day with an arm and a leg, and he still sat upright.'] : ['The Maharana has fallen', 'The Maharana had fallen, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.']),
+  ending: (g) => (g.over === 'victory' ? ['Khatoli', 'Ibrahim Lodi left the field, and his army followed him. The Maharana had paid for this day with an arm and a leg, and he still sat upright.'] : ['The Maharana is wounded and carried away', 'The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.']),
 };
 
 // ================================================================ 2. Dholpur, 1518 or 1519. Three camps that do not trust each other: whoever is attacked is alone for a minute, because the next general first asks himself whether he is sorry.
@@ -189,7 +189,7 @@ export const dholpur = {
   },
 
   truth: '<b>What happened at Dholpur:</b> the army of Delhi was beaten again and chased as far as Bayana. The year is given as 1518 or 1519. An Afghan history says that Mian Husain left his own side before the battle and only looked on. The same book claims that he later surprised the Rajputs and beat them, but other histories do not mention it. Babur too writes that Ibrahim’s nobles turned against him at Dholpur. One of them, Daulat Khan of Lahore, later asked the ruler of Kabul for help. That ruler was Babur. The three separate camps are our invention.',
-  ending: (g) => (g.over === 'victory' ? ['Dholpur', 'The three camps were empty, and the road towards Bayana was full of riders going home. Mewar’s border now ran close to Agra.'] : g.task.end === 'joined' ? ['The generals agree', 'The generals had joined their forces after all. Together they were too many for the men of Mewar.'] : ['The Maharana has fallen', 'He was the first in the fight and the last who left it. Without him nobody holds Mewar’s border.']),
+  ending: (g) => (g.over === 'victory' ? ['Dholpur', 'The three camps were empty, and the road towards Bayana was full of riders going home. Mewar’s border now ran close to Agra.'] : g.task.end === 'joined' ? ['The generals agree', 'The generals had joined their forces after all. Together they were too many for the men of Mewar.'] : ['The Maharana is wounded and carried away', 'He was the first in the fight and the last who left it. Without him nobody holds Mewar’s border.']),
 };
 
 // ================================================================ 3. Gagron, 1519. The king of Malwa must be taken alive. His men have ridden far: at first they are weak, and every minute they rest makes them stronger.
@@ -280,7 +280,7 @@ export const gagron = {
   },
 
   truth: '<b>What happened at Gagron:</b> Maharana Sanga won. Mahmud attacked at once with tired men, against the advice of the general from Gujarat. At the end he charged with only ten riders, and was taken covered with wounds. The Maharana took him to his own tent, had him nursed, and brought him to Chittor. After some months, most say three or six, he sent him home with an escort. Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage. A history from Gujarat thinks that the Maharana was so gentle because he feared the neighbouring sultans. Others praised him. He kept a large part of Malwa.',
-  ending: (g) => (g.over === 'victory' ? ['Gagron', 'Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.'] : [g.task.end === 'dead' ? 'Mahmud is dead' : 'The Maharana has fallen', 'This was not the day that the Maharana wanted. A dead king leaves a feud behind, and a dead Maharana leaves Mewar without a head.']),
+  ending: (g) => (g.over === 'victory' ? ['Gagron', 'Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.'] : [g.task.end === 'dead' ? 'Mahmud is wounded' : 'The Maharana is wounded and carried away', 'This was not the day that the Maharana wanted. A king struck down leaves a feud behind, and a wounded Maharana leaves Mewar without its leader.']),
 };
 
 // ================================================================ 4. Bayana, February 1527. Two enemies who must not meet: the garrison in the fort, and Babur's riders on the roads. All you see of them is dust.
@@ -378,7 +378,7 @@ export const bayana = {
   },
 
   truth: '<b>What happened at Bayana:</b> Babur tells it himself. The soldiers of the fort came out too far and were beaten. His scouts could not get into the fort. Later a troop under Abdul Aziz, 1,000 to 1,500 men, was surprised near Khanwa and lost its flag. His men praised the Rajputs’ courage, and fear went through his camp. Babur gave up wine and had his cups broken. In his memoirs he uses the words of a holy war, to give his tired men courage, and he had his officers swear not to turn back; but Muslims fought on both sides. Whether Maharana Sanga took the fort is told differently. He did not attack at once, and Babur used the weeks to chain his carts together.',
-  ending: (g) => (g.over === 'victory' ? ['Bayana', 'No help had reached Bayana, and the soldiers in the fort gave up. In Babur’s camp they now spoke of the Maharana’s horsemen in low voices.'] : g.task.end === 'king' ? ['The Maharana has fallen', 'The four camps break up, and each prince rides home by his own road.'] : ['The riders are inside', 'The riders had reached the soldiers of the fort, under the walls. Now Babur had an open door to the west.']),
+  ending: (g) => (g.over === 'victory' ? ['Bayana', 'No help had reached Bayana, and the soldiers in the fort gave up. In Babur’s camp they now spoke of the Maharana’s horsemen in low voices.'] : g.task.end === 'king' ? ['The Maharana is wounded and carried away', 'The four camps break up, and each prince rides home by his own road.'] : ['The riders are inside', 'The riders had reached the soldiers of the fort, under the walls. Now Babur had an open door to the west.']),
 };
 
 // ================================================================ 5. Khanwa, 16 March 1527. Babur's guns stand behind a line of carts, chained together. In front of it nobody lives long; from behind the gunners are helpless.
@@ -471,5 +471,5 @@ export const khanwa = {
   },
 
   truth: '<b>What happened at Khanwa:</b> Babur won. Maharana Sanga’s horsemen charged for hours, but fresh troops, cannon and long guns broke them. The Maharana was hit and carried away unconscious. According to tradition a Jhala chief took his place under the royal umbrella. Hasan Khan and many chiefs died. After the battle Babur had a tower built from the heads of the dead, as some rulers of his homeland did. Later books say that Silhadi changed sides. This is doubtful: Babur’s own report names Silhadi’s son among the Maharana’s dead. The Maharana vowed not to enter Chittor before he had beaten Babur. He died in 1528, reportedly poisoned by nobles who wanted no more war. His grandson was Maharana Pratap.',
-  ending: (g) => (g.over === 'victory' ? ['Khanwa', 'The guns were silent, and Babur’s banner moved back towards Agra. Nobody had thought that the wagons could be beaten.'] : ['The army falls apart', 'The Maharana was carried from the field, and the guns went on firing. Without him the great army fell apart.']),
+  ending: (g) => (g.over === 'victory' ? ['The guns are silent', `A wing of Babur’s army was broken, and the guns behind the wagons were silent.${g.task.struck ? ' Maharana Sanga had been carried from the field, and he lived.' : ''} Nobody had thought that the wagons could be reached.`] : ['The army falls apart', 'The Maharana was carried from the field, and the guns went on firing. Without him the great army fell apart.']),
 };

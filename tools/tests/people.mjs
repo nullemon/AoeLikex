@@ -111,6 +111,8 @@ if (!AIPART) { // no shown text names the key `iron` as a resource: the selling 
   const { deal } = await import('../../js/market.js'), { readFileSync } = await import('node:fs'), g = new Game({ size: 64, seed: 2 }), p = g.players[0]; p.res.iron = 0; const said = deal(p, 'sell', 'iron');
   ok('gold: the market says "' + said + '"', /gold/.test(said) && !/iron/.test(said));
   const raw = []; for (const f of ['ui', 'main', 'game', 'market', 'input', 'improve', 'towns']) { const src = readFileSync(new URL(`../../js/${f}.js`, import.meta.url), 'utf8'); for (const m of src.matchAll(/[A-Za-z0-9}] \$\{(?:[A-Za-z.]*\.)?(?:res|r|miss)\}|'(?:Not enough|Carrying) ' \+ (?:[a-z.]*\.)?(?:res|r|miss)\b/g)) raw.push(f + ': ' + m[0]); }
+  const words = []; for (const f of ['ui', 'main', 'game', 'market', 'input']) { const src = readFileSync(new URL(`../../js/${f}.js`, import.meta.url), 'utf8'); for (const m of src.matchAll(/'[^'\n]*\b(?:the|of|more|enough|no) iron\b[^'\n]*'/gi)) words.push(f + ': ' + m[0].slice(0, 50)); }
+  ok('gold: no notice speaks of iron as what is gathered (' + (words.join('; ') || 'none') + ')', !words.length);
   ok('gold: no sentence puts the key of a resource into its words (' + (raw.join('; ') || 'none') + ')', !raw.length);
 }
 console.log(bad ? bad + ' BAD' : 'all well'); process.exit(bad ? 1 : 0);
