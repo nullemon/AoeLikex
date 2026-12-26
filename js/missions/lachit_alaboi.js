@@ -17,8 +17,8 @@ export const DIG = { easy: 300, standard: 285, hard: 230 }, WORK = 690, PACE = {
 const HANDS = 16, RING = 4, DIGS = 5.6, CALM = 10; // DIGS: a man so near a ring digs there, also when the ranks reach a little over its edge (each man at the nearest ring only) // man-seconds for one piece; how many can dig at one trench; how near they stand; no digging with an enemy so near
 const HOLDS = { easy: 7, standard: 6, hard: 4 }, STUCK = { easy: 16, standard: 14, hard: 10 }, HURT = 0.5, CATCH = 1.5; // horses one piece stops; seconds a horse is stuck; what the bamboo costs it; how near the middle of a piece
 const BODIES = [{ lead: 'madanavati', mughalhorse: 10 }, { mughalhorse: 9, mughalbow: 3 }, { mughalhorse: 9, mughalbow: 3 }, { lead: 'mirnawab', mughalhorse: 10 }], GAP = 72, GALLOPS = { easy: 1.4, standard: 1.5, hard: 1.5 }, FORCE = { easy: 0.7, standard: 0.75, hard: 1.15 }; // their first line comes in three bodies, so many seconds apart
-const HORSE = { easy: 48, standard: 56, hard: 70 }, LULL = { easy: 12, standard: 8, hard: 1 }, LATEST = { easy: 28, standard: 16, hard: 10 }; // ...and so long after the last body of the first line at the latest // Rajput horsemen; seconds between the breaking of the first line and the great charge; the charge comes so long after the first line at the latest
-const SAFE = 7, HOME = 4.5, SHARE = { easy: 0.5, standard: 0.55, hard: 0.7 }, BROKEN = 0.12, DRIVEN = 0.35; // arrow-shot of the bank; how near the gate a man is through; who must come home; when the first line gives up; when the horsemen do
+const HORSE = { easy: 48, standard: 56, hard: 70 }, LULL = { easy: 50, standard: 40, hard: 1 }, LATEST = { easy: 28, standard: 16, hard: 10 }; // ...and so long after the last body of the first line at the latest // Rajput horsemen; seconds between the breaking of the first line and the great charge; the charge comes so long after the first line at the latest
+const SAFE = 7, HOME = 4.5, SHARE = { easy: 0.5, standard: 0.55, hard: 0.65 }, BROKEN = 0.12, DRIVEN = 0.35; // arrow-shot of the bank; how near the gate a man is through; who must come home; when the first line gives up; when the horsemen do
 const WON = 'Lachit Borphukan had lost less than the king had risked. The army still stood, and so did the bank.', LOST = 'Too few came home from the plain. Dig early next time, beat the first attack behind the trenches, and go through the gate before the second attack arrives.';
 const fast = {}, gallop = (type, lvl) => (fast[type + lvl] ||= { ...UNITS[type], atk: Math.round(UNITS[type].atk * GALLOPS[lvl]), desc: UNITS[type].desc + ' At full gallop he strikes much harder. A trench takes the gallop from him.' }); // a horseman whom no trench has stopped
 const still = (u) => { u.scanT = 3; u.path = null; u.order = { t: 'wait', left: 1.6 }; };
@@ -110,15 +110,16 @@ export const alaboi = {
     for (const u of all) if (u.away) { const to = u.given ? HILL : CAMP; if (far(u, to) < 6 || g.time > u.away + 40) leave(g, u); else if (!u.order || u.order.t !== 'move') g.cmdMove([u], to.x, to.y, false); }
 
     // ---- the gate in the bank: shut to them until the king's battle has been fought
-    if (!T.open && (T.broke || T.charge)) { T.open = g.time; say(g, 'There is no shame in going home.'); ping(g, GATE); }
+    if (T.first && !T.broke && !T.late && g.time > T.first + GAP * (BODIES.length - 1) + LATEST[lvl]) T.late = g.time; // the first attack is not beaten, but Raja Ram Singh waits no longer: the gate opens, and the horsemen mount
+    if (!T.open && (T.broke || T.late || T.charge)) { T.open = g.time; say(g, 'There is no shame in going home.'); ping(g, GATE); }
     if (T.open && g.time > T.open + 5) once('gate', 'The gate in the bank stands open. Send the men through it, and Lachit Borphukan with them.', GATE);
     for (const u of us) if (!u.dead && far(u, GATE) < 9 && (u.x > O + 125.9 || (!T.open && far(u, GATE) < HOME - 1.5))) { // home is behind the bank: through the gate, by the player's order
       if (!T.open) { once('shut', 'The gate stays shut until the first attack is over.', GATE, true); if (u.x > O + 125.9) { u.x = GATE.x - 1; u.y = GATE.y + ((u.id % 3) - 1); u.path = null; u.order = null; } continue; } if (u.def.hero) T.in = 1; else T.home++; leave(g, u); if (T.home === 1) once('in', 'The first men are through the gate.'); }
     if (T.open && us.some((u) => far(u, GATE) < 19)) once('sight', 'The bank is in sight. Keep together!', GATE);
 
     // ---- the great charge
-    if (!T.charge && ((T.broke && g.time > T.broke + LULL[lvl]) || (T.first && g.time > T.first + GAP * (BODIES.length - 1) + LATEST[lvl]) || us.some((u) => far(u, CAMP) < 11))) { T.charge = g.time; say(g, 'Dust on the plain. Raja Ram Singh has sent all his horsemen.', true); ping(g, CAMP); }
-    if (T.broke && !T.charge) once('soon', 'Drums in their camp. The horsemen of Amber are mounting for the second attack. It is time to turn back.', CAMP, true);
+    if (!T.charge && (((T.broke || T.late) && g.time > Math.min(T.broke || Infinity, T.late || Infinity) + LULL[lvl]) || us.some((u) => far(u, CAMP) < 11))) { T.charge = g.time; say(g, 'Dust on the plain. Raja Ram Singh has sent all his horsemen.', true); ping(g, CAMP); }
+    if ((T.broke || T.late) && !T.charge) once('soon', 'Drums in their camp. The horsemen of Amber are mounting for the second attack. The gate in the bank is open. Send the men home through it now.', CAMP, true);
     const two = foes.filter((u) => u.line === 2), horse = two.filter((u) => u.type === 'amberhorse'); T.horse = horse.length;
     if (T.charge && !T.driven) {
       this.ride(g, horse.filter((u) => g.time > T.charge + (u.id % 3) * 2), prey); // Raja Ram Singh himself stays at his tent
