@@ -594,3 +594,4 @@ mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_ch
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft maski_truth_4
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft ganges_truth_3
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft srivijaya_truth_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story itakhuli_truth_1
