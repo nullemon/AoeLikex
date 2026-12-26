@@ -1,0 +1,31 @@
+# The Fishing Boat (docs/figures/NOTES.md). Apply docs/figures/patches/fisher.patch first. The three sheet lines need all eight directions of their boat; the install line comes last.
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:0 > render-out/fisher/fisher_0.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:1 > render-out/fisher/fisher_1.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:2 > render-out/fisher/fisher_2.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:3 > render-out/fisher/fisher_3.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:4 > render-out/fisher/fisher_4.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:5 > render-out/fisher/fisher_5.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:6 > render-out/fisher/fisher_6.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:7 > render-out/fisher/fisher_7.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:0 > render-out/fisher/fisher_laden_0.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:1 > render-out/fisher/fisher_laden_1.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:2 > render-out/fisher/fisher_laden_2.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:3 > render-out/fisher/fisher_laden_3.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:4 > render-out/fisher/fisher_laden_4.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:5 > render-out/fisher/fisher_laden_5.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:6 > render-out/fisher/fisher_laden_6.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:7 > render-out/fisher/fisher_laden_7.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_hurt:0 > render-out/fisher/fisher_hurt_0.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_hurt:1 > render-out/fisher/fisher_hurt_1.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_hurt:2 > render-out/fisher/fisher_hurt_2.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_hurt:3 > render-out/fisher/fisher_hurt_3.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_hurt:4 > render-out/fisher/fisher_hurt_4.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_hurt:5 > render-out/fisher/fisher_hurt_5.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_hurt:6 > render-out/fisher/fisher_hurt_6.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_hurt:7 > render-out/fisher/fisher_hurt_7.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher shoal > render-out/fisher/shoal.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher shoal_low > render-out/fisher/shoal_low.log 2>&1
+COARSE=2 python3 tools/blender/fisher.py render-out/fisher sheet:fisher
+COARSE=2 python3 tools/blender/fisher.py render-out/fisher sheet:fisher_laden
+COARSE=2 python3 tools/blender/fisher.py render-out/fisher sheet:fisher_hurt
+python3 tools/blender/kit.py render-out/fisher install
