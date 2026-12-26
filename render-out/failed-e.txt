@@ -35,3 +35,5 @@ march 1303 94 s
 05:22.154  render           | Saved: '/home/user/AoeLikex/render-out/startmarch2/march-1304.png'
 march 1304 83 s
 Killed
+exit 2  mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_a cholaship:1 > render-out/chola_a/cholaship-1.log 2>&1
+sh: 1: cannot create render-out/chola_a/cholaship-1.log: Is a directory
