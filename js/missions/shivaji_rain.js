@@ -118,7 +118,7 @@ export const pavankhind = {
   setup(g) {
     begin(g, { ride: 0, wave: 0, rank: 0, next: 0, past: 0, said: 0, open: 0 }); know(g, (x, y) => gorge.open(x, y) / 1.5); clear(g, (e) => gorge.open(e.x - O, e.y - O) <= 0 && far(e, PASS) < 26);
     for (const [x0, x1, y] of ROCKS) for (let x = x0; x <= x1; x++) if (gorge.open(x, y) > 0 && !g.ents.some((e) => e.kind === 'node' && e.tx === x + O && e.ty === y + O)) g.addNode('stone', x + O, y + O); // the two walls of the pass, so that it is seen how narrow it is
-    put(g, 'bajiprabhu', 0, PASS.x + 4, PASS.y); put(g, 'mavala', 0, PASS.x + 3, PASS.y, 24, 4); put(g, 'mavala', 0, REST.x, REST.y, 12, 4); put(g, 'archer', 0, PASS.x - 4, PASS.y, 7, 2);
+    put(g, 'bajiprabhu', 0, PASS.x + 4, PASS.y); put(g, 'mavala', 0, PASS.x + 3, PASS.y, 24, 4); put(g, 'pattabaz', 0, REST.x, REST.y, 4, 4); put(g, 'mavala', 0, REST.x, REST.y + 1, 8, 4); put(g, 'archer', 0, PASS.x - 4, PASS.y, 7, 2);
   },
   storm: (g) => 0.35 + 0.25 * Math.sin(g.time / 37),
 
