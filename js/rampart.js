@@ -3,6 +3,7 @@
 import { BUILDINGS, costOf } from './data.js';
 import { T_WATER, T_FORD } from './map.js';
 
+const WING = 5; // so many pieces of wall go up on either side together with a gate
 const NEXT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const TXEN = [...NEXT].reverse();
 const ROUND = [...NEXT, [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -20,6 +21,8 @@ export class Rampart {
 
   // ---------------------------------------------------------------- the lie of the land
   // Closed by nature: water, trees, ore, wells, and what lies beyond the edge. Buildings of either side do not count as a wall.
+  // The missing pieces on both sides of a gate: a gate never stands alone in the grass.
+  wings(gate, lack) { const [a, , , b] = this.tilesOf(gate); return lack.filter(([i, j]) => Math.min(Math.abs(i - a[0]) + Math.abs(j - a[1]), Math.abs(i - b[0]) + Math.abs(j - b[1])) <= WING); }
   nature(i, j) {
     const map = this.g.map;
     if (!map.inside(i, j)) return true;
@@ -183,20 +186,24 @@ export class Rampart {
     }
     const mine = blds.filter((b) => b.def.passive && !b.def.sacred), res = g.players[me].res, age = g.players[me].age;
     const pays = (cost) => Object.keys(cost).every((r) => res[r] - (keep[r] || 0) >= cost[r]);
-    // the gates come first, and no row is closed before people can pass through them
+    const doors = new Set(this.ring.gates.flatMap((q) => this.tilesOf(q)).map(([i, j]) => j * g.map.size + i)), one = costOf('wall', age), holes = () => this.needed(this.ring).filter(([i, j]) => !doors.has(j * g.map.size + i) && !g.wallAt(i, j, me)); // trees are felled and walls broken, so the gaps are looked for again each time
+    let gaps = holes(), going = mine.filter((b) => !b.built).length;
+    // the gates come first, each with a piece of wall on both sides, and no row is closed before people can pass through them
     let open = 0, missing = 0;
     for (const gate of this.ring.gates) {
       const b = mine.find((e) => e.def.door && e.tx === gate[1] && e.ty === gate[2]);
       if (b) { if (b.built) open++; else missing++; continue; }
       missing++;
-      if (calm && (open || !this.shut) && pays(costOf(gate[0], age))) { const made = g.placeBuilding(me, gate[0], gate[1], gate[2], []); if (made.id) mine.push(made); }
+      if (!calm || (!open && this.shut)) continue;
+      const wings = this.wings(gate, gaps), all = { ...costOf(gate[0], age) }; for (const r in one) all[r] = (all[r] || 0) + one[r] * wings.length;
+      if (!pays(all)) continue;
+      const made = g.placeBuilding(me, gate[0], gate[1], gate[2], []); if (!made.id) continue;
+      mine.push(made);
+      for (const [i, j] of wings) { const w = g.placeBuilding(me, 'wall', i, j, []); if (w.id) { mine.push(w); going++; } }
+      gaps = holes();
     }
-    const lack = this.needed(this.ring).filter(([i, j]) => !g.wallAt(i, j, me)); // trees are felled and walls broken, so the gaps are looked for again each time
-    const doors = new Set(this.ring.gates.flatMap((q) => this.tilesOf(q)).map(([i, j]) => j * g.map.size + i)), gaps = lack.filter(([i, j]) => !doors.has(j * g.map.size + i));
-    const one = costOf('wall', age);
     this.short = missing || gaps.length ? gaps.length * (one.stone || 0) + missing * 60 : 0;
     this.shut = !gaps.length && !missing;
-    let going = mine.filter((b) => !b.built).length;
     if (calm && gaps.length && (!missing || open >= 2)) for (const [i, j] of gaps) {
       if (going >= 10 || !pays(one)) break;
       const made = g.placeBuilding(me, 'wall', i, j, []);
