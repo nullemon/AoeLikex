@@ -20,3 +20,4 @@ mkdir -p render-out/hallcourt_mend && python3 tools/blender/rise.py render-out/h
 mkdir -p render-out/hallcourt_mend && python3 tools/blender/rise.py render-out/hallcourt_mend sabha_a4 > render-out/hallcourt_mend/sabha_a4_rise.log 2>&1
 LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=80-119/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
 LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=0-39/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=40-79/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
