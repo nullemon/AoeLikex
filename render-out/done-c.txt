@@ -617,3 +617,4 @@ OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft stone_story
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_story_1
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_5
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_truth_3
