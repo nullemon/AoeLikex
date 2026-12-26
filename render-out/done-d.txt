@@ -318,3 +318,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft ranthambore_truth_2 ranthambore_truth_3 hinduvat_story_1 hinduvat_story_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes malharrao:6
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_2
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain_story_1
