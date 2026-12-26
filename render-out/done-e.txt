@@ -469,3 +469,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw r
 OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft dholpur_truth_3 gagron_story_1 gagron_story_2 gagron_story_3
 OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft palkhed_story_1 palkhed_story_2 palkhed_story_3 palkhed_truth_1
 OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft bazbahadur_story_1 bazbahadur_story_2 bazbahadur_story_3 bazbahadur_truth_1
+OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft bhopal_truth_1 bhopal_truth_2 bhopal_truth_3 bhopal_truth_4
