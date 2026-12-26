@@ -12,7 +12,8 @@ export const FORD = mark('Ford'), CAMP = mark('Camp'), VAN = mark('Van'), SECOND
 const WINGS = [at(14, -72), at(2, 72)]; // where the riders for the ford come from
 const ALONE = 3, BESIDE = 6.5, REACH = 2.6, FLANK = { easy: 9, standard: 13, hard: 13 }, TRAMPLE = { easy: 6.2, standard: 5.1, hard: 5.5 }, ENOUGH = 0.36, IDLE = 300;
 // ALONE: with fewer men on foot than this within BESIDE of it, an elephant among spears (within REACH) is alone. FLANK: what each spear then costs it in a second. TRAMPLE: what it costs each spearman when it is not alone. ENOUGH: the part of his line at which the king draws back. IDLE: when he comes himself
-const DUST = 12, RIDERS = { easy: 16, standard: 10, hard: 10 }, AGAIN = { easy: 60, standard: 44, hard: 42 }, BODIES = [[12, 12], [44, 15], [74, 18], [102, 21], [128, 24]], MORE = 24; // seconds after the banner went back: [when, how many]; after the list another body every MORE seconds, each larger
+const DUST = 12, RIDERS = { easy: 16, standard: 10, hard: 10 }, AGAIN = { easy: 60, standard: 52, hard: 42 }, BODIES = [[12, 12], [44, 15], [74, 18], [102, 21], [128, 24]], MORE = 24; // seconds after the banner went back: [when, how many]; after the list another body every MORE seconds, each larger
+const LESS = { easy: 0.9, standard: 0.9, hard: 1 }; // his three lines are a tenth thinner below Hard: a person who moves the army with one order loses more men than the practice player
 const WING = 15, WINGMEN = { spear: 4, horse: 4, archer: 2 }; // the two wings that close in when his line gives way: how far to the side of it they stand, and who they are
 const OPEN = 2.5, RANKS = UNITS.chalukyaspear, BROKEN = { ...RANKS, armor: 0, name: 'Chalukya Spearman, ranks broken', desc: 'An elephant with men beside it has broken his rank. For a few moments swords and arrows reach him.', brief: 'His rank is broken. Strike now.' }; // OPEN: seconds until a broken rank has closed again
 const LONG = 3.5, TUSK = 1.35; // everybody stands so many times longer than elsewhere, so that a line can be seen to open and close; an elephant of the Cholas that much longer again
@@ -41,9 +42,9 @@ export const satyashraya = {
     for (let k = 0; k < 6; k++) put(g, 'elephant', 0, CAMP.x - 2 + (k - 2.5) * 2.4, CAMP.y - 2 - (k - 2.5) * 2.4);
     g.task.first = soldiers(g, 0).length; g.task.need = Math.ceil(g.task.first / 2);
     // the spearmen who watch the road, and behind them the king with his line
-    for (const u of station([...across(g, 'chalukyaspear', 1, VAN, many(g, 16), 8), ...across(g, 'archer', 1, { x: VAN.x - 2.5, y: VAN.y - 2.5 }, many(g, 5), 5)])) u.van = 1;
-    for (const u of station([...across(g, 'chalukyaspear', 1, SECOND, many(g, 24), 12), ...across(g, 'archer', 1, { x: SECOND.x - 2.6, y: SECOND.y - 2.6 }, many(g, 8), 8)])) u.van = 2;
-    const main = [...across(g, 'chalukyaspear', 1, LINE, many(g, 22), 11), ...across(g, 'guardsman', 1, { x: LINE.x - 2.6, y: LINE.y - 2.6 }, many(g, 5), 5, 1), ...across(g, 'archer', 1, { x: LINE.x - 5, y: LINE.y - 5 }, many(g, 7), 7)];
+    for (const u of station([...across(g, 'chalukyaspear', 1, VAN, many(g, 16 * LESS[g.difficulty]), 8), ...across(g, 'archer', 1, { x: VAN.x - 2.5, y: VAN.y - 2.5 }, many(g, 5 * LESS[g.difficulty]), 5)])) u.van = 1;
+    for (const u of station([...across(g, 'chalukyaspear', 1, SECOND, many(g, 24 * LESS[g.difficulty]), 12), ...across(g, 'archer', 1, { x: SECOND.x - 2.6, y: SECOND.y - 2.6 }, many(g, 8 * LESS[g.difficulty]), 8)])) u.van = 2;
+    const main = [...across(g, 'chalukyaspear', 1, LINE, many(g, 22 * LESS[g.difficulty]), 11), ...across(g, 'guardsman', 1, { x: LINE.x - 2.6, y: LINE.y - 2.6 }, many(g, 5), 5, 1), ...across(g, 'archer', 1, { x: LINE.x - 5, y: LINE.y - 5 }, many(g, 7 * LESS[g.difficulty]), 7)];
     const S = put(g, 'satyashraya', 1, LINE.x - 6, LINE.y - 6)[0]; S.umbrella = true; for (const u of station([...main, S])) u.host = 1; g.task.host = main.length; g.task.van0 = mine(g, 1).filter((u) => u.van === 1).length; sturdy(g);
   },
 
