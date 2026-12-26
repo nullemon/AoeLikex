@@ -81,6 +81,7 @@ export const ganges = {
     for (const u of foes) if (u.fled && !u.home && !u.def.hero && u.host) { u.home = g.time; } // a wounded man goes home too
 
     // ---- the river
+    T.behind = near(g, 0, jar, 9).filter((u) => u.cart === undefined).length < 4; if (T.behind && g.time > 20 && (!T.halt || g.time > T.halt + 30)) { T.halt = g.time; say(g, 'The carts roll much slower than the men march, and the jar is falling behind. Halt and wait for it!', true); ping(g, jar); }
     const bank = BANKS.find((b) => far(jar, b) < 13); if (bank && !T.full) once('river', 'There is the river! It is wider than anyone had said.', bank);
     if (!T.full) {
       const at = BANKS.find((b) => far(jar, b) < 4.5); T.fill = at ? T.fill + dt : 0;
@@ -128,7 +129,7 @@ export const ganges = {
       { text: `Grain${T.grain <= 0 ? ': none' : ''}, coins for ${T.coins} ${T.coins === 1 ? "village" : "villages"}`, bar: T.grain / 100, bad: T.grain < 30 },
       ...(T.lost ? [{ text: `Grain carts lost: ${T.lost}`, bad: true }] : []), `General Araiyan Rajarajan${health(A)}`];
   },
-  risks: (g) => { const A = mine(g, 0, 'araiyan')[0], T = g.task; return [...(A ? [alive('General Araiyan Rajarajan', A)] : []), { text: 'The jar must never stand alone', bad: mine(g, 0).some((c) => c.cart === 0 && c.alone > 0), more: true }]; },
+  risks: (g) => { const A = mine(g, 0, 'araiyan')[0], T = g.task; return [...(A ? [alive('General Araiyan Rajarajan', A)] : []), { text: T.behind ? 'The jar is far behind the column: wait for it' : 'The jar must never stand alone', bad: T.behind || mine(g, 0).some((c) => c.cart === 0 && c.alone > 0), more: true }]; },
 
   ending(g) {
     if (g.over === 'victory') return ['One jar of water', 'One jar of water stood before the emperor. He asked about the river, and then he asked how many men had come back.'];
