@@ -672,3 +672,4 @@ mkdir -p render-out/gold && python3 tools/blender/stages.py render-out/gold iron
 CAST=/tmp/introriv39_08 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 64-71
 CAST=/tmp/introriv39_15 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 120-127
 mkdir -p render-out/lookout && python3 tools/blender/rise.py render-out/lookout lookout_a4
+THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:30-68
