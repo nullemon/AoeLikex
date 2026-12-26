@@ -498,3 +498,212 @@ and the people who stood idle.
   one game loses fewer men and is faster.
 - No sound, no phone, no other screen size, only English. How it runs with a graphics card I cannot say.
 - I read the words of the page with a small helper, besides looking at the pictures.
+
+# Third part: Udayagiri, Kondavidu and Raichur, and a look at the UI
+
+Played on 26 December 2026 with `claude/wizardly-curie-rkbddg` at commit `3a52d84`, in the same way: Chromium at
+1920×1080, the mouse and the keys only, no game code called. The numbers here begin with 3. The pictures are
+`played/third-….jpg`.
+
+**One thing I had to do outside the game:** the chapters are closed until the earlier ones are won. I wrote "won" into
+the saved list of my own test browser to open them. No file of the game was changed. Because of this the button
+"Next chapter" also shows after a defeat in my pictures. That is my doing and not a fault.
+
+| Played | Level | Result |
+| --- | --- | --- |
+| Udayagiri, "The Road Up the Rock" | Standard | Lost 3:49, lost 7:32, **won 8:05**. On purpose: lost 2:15, lost 3:32 |
+| Kondavidu, "The Eastern Gate" | Standard | Lost 4:41, lost about 5:16 |
+| Kondavidu | Easy | Lost 3:47, lost 9:35 (riders at the door, on purpose), **won 7:02** |
+| Raichur | Standard | Lost 7:06, **won 5:02**. On purpose: lost 1:20, lost 3:14 |
+
+**Page errors: none.** All three battles can be won, and all three are different from each other and from the rest.
+Raichur is the best of them. I did not win Kondavidu on Standard.
+
+## The six that matter most
+
+1. "The Emperor has fallen": the title in all three battles (3.1).
+2. Raichur: the "archers on the wall" stand on the ground behind it, and the marksmen stand still and do not shoot (3.2).
+3. Raichur: the opposite of the advice works as well, and in half the time (3.3).
+4. Kondavidu: the camp is lost with 43 soldiers alive and 2 enemies left (3.4).
+5. Kondavidu: a chest waits "on the western road" while it stands in the middle of the camp (3.5).
+6. Udayagiri: the enemy's grain comes from places that are nowhere shown or explained (3.6).
+
+## The faults, the worst first
+
+**3.1. A legend "has fallen". Breaks your rule.**
+I sent the Emperor alone into the fight at Udayagiri and at Raichur. I expected "wounded and carried away". Both times
+the title is "The Emperor has fallen". Kondavidu has the same title in its file. The warning before it is good:
+"Emperor Krishnadevaraya is badly wounded. Out of the fight, quickly!" Pictures: `third-udayagiri-emperor-fallen.jpg`,
+`third-raichur-emperor-fallen.jpg`.
+*Idea: "The Emperor is wounded", and "His men carried him from the field."*
+
+**3.2. Raichur: the archers on the wall cannot be found. Stops play.**
+The panel says "Archers on the wall: 22 of 22", and the message says that the long guns reach them. I looked, and the
+wall was empty. I sent the marksmen to within some 200 points of the gate. There they stood from 4:21 to 4:57 and did
+not fire at the fort once. No word says why. They are too far away to see anybody, and the riders from the gate cut them
+down, 10 to 2. Closer up the archers appear: they stand **on the ground in the yard, behind the wall**. They also look
+like my own archers, with the same yellow and green clothes. Only the turban is blue. Pictures: `third-raichur-marksmen.jpg`,
+`third-raichur-archers-in-the-yard.jpg`.
+It worked when I first put the whole army in a row before the gate and then the marksmen among them.
+*Idea: archers on the wall itself, in the enemy's colour, seen from the start of this part; a ring that shows how far
+the long guns reach; and a line "The marksmen cannot see the wall from here. Closer!"*
+
+**3.3. Raichur: the advice does not matter. Confusing.**
+The hint says "Do not send all the men into the first shots of the guns". I played it both ways:
+
+| | All guns taken at | Soldiers left of 75 |
+| --- | --- | --- |
+| With the advice: a few into each ring, then the charge | 3:26 | 47 |
+| Against it: one click, the whole army and the Emperor straight in | **1:36** | 46 |
+
+One volley makes 10 to 19 men run and kills about 3, and the others take the guns while they are empty. Picture:
+`third-raichur-whole-army.jpg`. *Idea: the more men in the ring, the more the volley must hit.*
+
+**3.4. Kondavidu: the camp is lost far too quickly. Stops play.**
+On Easy I had all four chests at 3:29. A few enemies walked past my men to the tents. "They are among the tents!"
+appeared, and about 18 seconds later the battle was over, with 43 soldiers of mine alive and 2 enemies left. The line
+has no clock. In the file it is 20 seconds in all, and the first 6 pass before the message. Picture:
+`third-kondavidu-camp-lost.jpg`.
+*Idea: show the seconds ("The camp is lost in 0:20"), and give more of them.*
+
+**3.5. Kondavidu: the chest that does not come. Stops play.**
+A chest moves only with soldiers beside it. Once it stood in my own camp, by the cart, a few steps from Timmarasu, and
+the panel went on saying "A chest is on the western road". I lost about 50 seconds. And there is no chest to be seen:
+it is a man walking. Picture: `third-kondavidu-chest.jpg` (the man in the dotted ring).
+*Idea: a real chest on a cart or an ox; inside the camp it walks to Timmarasu by itself.*
+
+**3.6. Udayagiri: where does the grain come from? Stops play.**
+The text speaks of the "northern slope", the panel of "Gully" and "Ridge". On the ground nothing carries these names,
+and the carriers have no mark on the small map. North is on the right here, which only the small compass tells. In the
+first battle the first grain was in the fort 28 seconds after the warning (1:13 to 1:41), before my horsemen could get
+there, and at 3:49 I had lost: the food went from 73% to 100% within seconds. I won when I found the place just outside
+the fort where both paths meet, and left the army there.
+*Idea: two marks on the small map while carriers are on the way, and the camera button on the message.*
+
+**3.7. Texts after a defeat that do not fit. Confusing.**
+
+| Where | It says | What had happened |
+| --- | --- | --- |
+| Raichur, I only waited | "The guns had time to load again" | The guns never fired. Picture: `third-raichur-wrong-reason.jpg` |
+| Raichur, lost at the wall | "Draw the fire of the guns with a few men, not with the whole army" | I had done that. My men were shot from the fort |
+| Kondavidu, "The army goes home" | "no pay had come" | 2 chests had come, the second time 3 |
+| Kondavidu, few left inside the fort | "Do not send the men against the wall" | They had gone in by the eastern gate |
+| Udayagiri | "No stonecutters are left" | The panel still showed 5 |
+| Udayagiri, too few men | "Let the wounded rest in the camp" | The battle never says that the camp heals |
+
+**3.8. Raichur: the guns do not say how many men they want. Confusing.**
+"Send a few men into one ring." I sent 5. The panel said "loaded, 5 men in", and nothing happened. They fought there for
+35 seconds, until one was left. With 14 inside the guns fired, and only then could the enemy's three guns be seen at all.
+"A few" should be a number: "5 men in, 12 needed". Picture: `third-raichur-guns-wait.jpg`.
+
+**3.9. Kondavidu: the secret gate is no secret. Looks wrong.**
+Timmarasu pays four chests to learn of an eastern gate. The gate and the fort can be seen on the open map from the first
+second. Beside the gate the wall simply ends, and there is a wide gap with only one ruined piece in it, so a door is
+hardly needed. When the gate opens, the whole gatehouse vanishes. Pictures: `third-kondavidu-gate-and-gap.jpg`,
+`third-kondavidu-gate-gone.jpg`. *Idea: close the wall, keep the gate dark until the old man has spoken, and open its
+two wings.*
+
+**3.10. Raichur: an order through the closed gate is forgotten. Confusing.**
+I told the whole army to go to the yard behind the gate. Nobody moved, nobody spoke, and they stood under the arrows for
+30 seconds. A click on the gate itself works. *Idea: the nearest place they can reach, or "The gate is shut".*
+
+**3.11. Kondavidu: 20 men wait beside the door, "0 of 8". Confusing.**
+My swordsmen stood about two hundred points from the gate, and the ring is nearly invisible in the dark. *Idea: a brighter ring by night.*
+
+**3.12. Small things.**
+- Raichur: "**Twenty** Portuguese with long guns" and the panel says "Marksmen: **10**".
+- Raichur: "loaded, **1 men** in". "Bijapur's line: 1 men". Udayagiri: "1 guards".
+- Raichur: the guns that you took disappear soon after.
+- Raichur: my men run after the enemy into the next ring by themselves.
+- Udayagiri: 7 stonecutters are gone, and the ending says "1 units lost". Also "1 units" itself.
+- Udayagiri, last second: the panel says "Beat the men at the gate", and the message says that nobody lifts a sword.
+
+**What is really good.** Raichur: the volley, the men who run and come back, the clock of the empty guns, the charge
+(`third-raichur-charge.jpg`), and "They are running into the river. Enough! Let them go." Kondavidu: the night, the noise
+at the ditch, "Hooves on the stones! They have heard it", and that every mistake before the door gives the prince more guards.
+Udayagiri: the stones that hit if no shields are there, the road that grows rock by rock (`third-udayagiri-rock-5.jpg`),
+and "The road is wide enough for an elephant now". The true parts at the end are honest about the dead and the robbery.
+
+## Doing the wrong things on purpose
+
+| I did | What happened |
+| --- | --- |
+| Udayagiri: stonecutters without shields | Lost at 2:15. Right, and the hint had warned |
+| Udayagiri: the Emperor alone on the grain path | He beat 21 guards, then lost at 3:32, see 3.1 |
+| Kondavidu: the Emperor alone against the western wall | "The attack has failed again. Bring the wounded back." He is unharmed. Good |
+| Kondavidu: 4 horsemen along to the door | Heard at once, the door is barred for 50 seconds. That clock stands still while anybody is near, and nobody says so |
+| Kondavidu: only 9 at the ditch | 12 guards in the hall instead of 8, for this and for the horsemen before, and the fight there was lost |
+| Raichur: the whole army into the guns | It works well, see 3.3 |
+| Raichur: the Emperor alone into the guns | Lost at 1:20, see 3.1 |
+| Raichur: only waiting | At 2:09 their whole line comes, and at 3:14 it is lost. Right, and there is a clock for it |
+| Raichur: at the gate without marksmen | Lost at 7:06. Right, but the text is wrong, see 3.7 |
+
+## Every text that says "has fallen" or "dead" in these three
+
+| Where | Text | About |
+| --- | --- | --- |
+| Udayagiri, Kondavidu, Raichur, title | "The Emperor has fallen" | **legend** (Kondavidu only read, in `krishnadevaraya.json`) |
+| Kondavidu, true part | Prince Virabhadra "died at Vijayanagara" | the opponent, history |
+| Raichur, true part | "More than sixteen thousand of his men died" | history |
+
+## Scrolling and zooming
+
+**Do houses and walls shift against the ground? No.** At Raichur I scrolled in three small steps, 234 points in all.
+Gate, tower, wall, path and grass moved exactly alike. I did not measure the zoom again.
+
+**Is it smooth?** No graphics card here, so compare only the numbers with each other. Thousandths of a second for one
+picture. Another battle was open but paused.
+
+| | standing still, middle | scrolling, middle | zooming, middle | worst |
+| --- | --- | --- | --- | --- |
+| Raichur | 79 | 71 | 53 | 230 |
+| Kondavidu | 68 | 92 | 55 | 220 |
+
+About the same as Sinhagad in the second part. While scrolling, single pictures take up to three times as long.
+
+## The UI: what to make better, the most useful first
+
+The carved stone look is good and Indian, and at phone size (844×390) the screens rearrange themselves well. These are
+the points where I was held up or where it looks cheap.
+
+1. **A picture for each goal on the map.** Messages speak of the gully, the western road, the wall or the door, and I had
+   to search. Every message with a place should have a button "Show me", and the small map a blinking mark with a sign
+   (sack, chest, gun, door).
+2. **The goal panel can be folded by accident.** One click beside the button folds it, and shields, sacks and stonecutters
+   are gone. In their place stands the Emperor's health. It cost me about a minute and a half. Give it a small arrow, and let only the
+   arrow fold it. Picture: `third-udayagiri-panel-folded.jpg`.
+3. **The troop buttons jump.** When the last spearman is gone, the swordsmen move to his place. In the fight I pressed
+   the wrong one. Keep every kind in its place and make an empty one dark.
+4. **The troop buttons look alike.** Spear, sword and bow are three small brown men. Show the weapon large. Also a small
+   bar for the health of each kind.
+5. **Half of the bottom bar is only decoration.** The procession is beautiful, but the buttons are 60 points wide beside
+   950 points of frieze. Larger buttons, and names under them, would use the place. Picture: `third-ui-bottom-bar.jpg`.
+6. **The letters are small.** At 1920×1080 the goals have 14 points and the numbers on the buttons 13. Someone two metres
+   from a television (Steam) cannot read that. A setting "Text: normal, large" would help.
+7. **"Controls" opens at its end.** On the start screen the first line, "Look of the land", is cut off at the top, and Escape
+   does not close the page. It is also a long table of words. Drawings of a mouse and of keys would be quicker. And "Look of
+   the land" is a setting that nobody looks for there. Picture: `third-ui-controls.jpg`.
+8. **The dark behind "Paused", "Victory" and "Defeat" is a pattern of small dots.** It looks like an old printer and
+   flickers on the picture. A plain soft shade would look better. Picture: `third-ui-pause-pattern.jpg`.
+9. **The start screen cuts the story off** after eight lines, although half the screen beside it is free. The four chapters
+   all have the same portrait. A small picture of each battle would tell them apart. Names have two sizes, "4. Raichur" large and
+   "2. The Road Up the Rock" small. Picture: `third-ui-start.jpg`.
+10. **"Emperor Krishnadevaraya / All legends"** is a way back but looks like one more chapter. An arrow to the left would say it.
+11. **The flags are easy to hit by mistake.** They stand close above "Easy", have no name, and I had chosen blue without
+    knowing it. A line "Your colour" would do. In the battles of history one may ask if they are needed at all.
+12. **Messages cover each other's time.** At the start of Raichur the first two, "Do not send all the men…" and "Trenches in
+    the fields…", came within 3 seconds, and "Your people are under attack" comes all the time in between. A small list of the last
+    five messages would let you read them again.
+13. **Enemies and own men need a clearer difference.** At Raichur both sides wear yellow, see 3.2. A coloured ring under the feet
+    of the enemy while the mouse is over him would help.
+14. **At the door, at the guns and at the gate** the rings are thin dots that vanish in the grass. A broader ring in the
+    colour of the goal would be seen.
+
+Everything new in this list would have to be made in Blender like the rest.
+
+## What I did not do or cannot say
+
+- I did not win Kondavidu on Standard, and I did not play Hard. I did not see "The wall has held" at Raichur or "The door
+  is shut again" at Kondavidu. These I only read in the files.
+- I did not listen to the voice, the music or the sounds.
+- The phone size I only looked at, in one battle and on the start screen. I did not play with fingers.
