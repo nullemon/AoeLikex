@@ -10,8 +10,19 @@ Source: `tools/blender/account_frame.py` (people and beasts from `frieze.py`, be
 | `book`, `book_dusk` | 1660 x 884 | under the frame, at x 130, y 110; `book_dusk` for a defeat |
 | `leaf1`..`leaf3` | 1602 x 128 | single leaves with clear ground, if the page lays its own rows |
 | `relief_<footman, archer, horseman, elephant, gun>_<red, blue>` | about 100 to 180 wide | comparison of strength; red looks right, blue looks left |
-| `niche1`..`niche5` | 200 x 236 | place for a soldier's picture: clear ground of the niche x 34 to 166, y 38 to 204 |
 | `sign_<wood, stone, gold, food, soldiers, buildings, improvements, ages>` | 136 x 136 | reads well from 44 px up |
+
+## Second set (the page should use these; the set above is replaced by them, except the signs)
+Here `name.webp` is page size and `name_2x.webp` double. Seen together at 1366 x 768: `account-pages.png` (above victory, below defeat).
+
+| piece | size in px | use |
+|---|---|---|
+| `frame_won`, `frame_lost` | 1920 x 1080 | frame and book in one, leaves blank; an empty tablet in the beam |
+| `title_won`, `title_lost`, `title_quiet` | 620 x 86 | "Victory", "Defeat", "The battle is over", placed at x 650, y 28; letters of `glyphs_title.py` |
+| `man archer horse elephant gun sword musket chariot`, each `_a`, `_b` | 142 to 206 high | `_a` red ochre, looks right; `_b` lapis, looks left; the lower edge is the foot line |
+| `niche1`..`niche5` (now slimmer) | 164 x 236 | ground of the niche x 31 to 133, y 31 to 205 |
+
+The matchlock man and the gun are of the Shahi age, the chariot of the oldest times; they share one manner of carving here.
 
 The book: seven leaves, one every 120 px. Leaf middles on the page: y 188, 308, 428, 548, 668, 788, 908. Free of holes and red lines: x 350 to 1560.
 Ink that suits the leaf: `#2e1c10` (lampblack), red `#8c2a18`. In the defeat version the leaf is darker: keep the ink dark.
@@ -32,4 +43,4 @@ Make again: render at 2 picture pixels per px (`PX=2`, `K=4` frame, `K=3` book, 
 - Leaves this broad do not exist: real ones are 3 to 6 cm high. Ours are widened so that figures can stand on them.
 
 No photograph could be looked at from here (the picture sites refused), so all this follows written descriptions and general knowledge.
-No god, no sign of worship, no lettering. The only wheel is the one under the gun.
+No god, no sign of worship, no lettering. The only wheels are those of the gun and the chariot.
