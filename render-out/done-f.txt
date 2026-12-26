@@ -705,3 +705,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/siegeworks.py render-out/bi
 mkdir -p render-out/bigwall && python3 tools/blender/wallends.py render-out/bigwall wall_end_a2
 mkdir -p render-out/bigwall && python3 tools/blender/hurt.py render-out/bigwall gate_y_a5_fall
 mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_y_a2
+LIVE=1 CAST=/tmp/introriv41_14 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm41 112-119
