@@ -83,3 +83,10 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - Hand in each battle by itself, as soon as it is proved: `mends/full_<battle>.patch` and a line in `station/full.md` on claude/laptop-reports. Do not push to claude/wizardly-curie-rkbddg.
 
 **Test station:** while `full-battles` runs, use at most 6 processes. `release` a) first, then b).
+
+19. `speed` (test station; takes the place of 11; about 40 minutes, **between `arms` and `credits`**, because it needs the graphics cards alone). When "alien-purrfect-dragon" has pushed its last drawing of `arms`, it tells the test station and waits with `credits` until the station says "cards free", at most 50 minutes. The station stops starting node runs for that time (ask "Full battles" and "AoeLikex cross-browser compatibility" for the same) and goes on with everything afterwards.
+   - Base: newest claude/wizardly-curie-rkbddg (its js as at ad2d8c0 or later). Four copies: **today** (as it is); **1** = `19_1_intel_low.patch` (md5 434298a991fd5a6b59c91d416309921c); **2** = 1 and `19_2_smooth_b2.patch` (0340414f4cef95ac31aae489ea0ab6d6, new file js/groundfill.js); **4** = 2, `19_3_smooth_c.patch` (6af5273c9bbc4e3b149eac4d5a18d2b1) and `19_4_smooth_d.patch` (da86b00d95b430ffa78ff7002e4de1a6). Put on in this order, then `python3 tools/stamp.py`.
+   - a) Intel card, then NVIDIA card: pictures a second and the longest frames, standing, scrolling, zooming in and out, 100 men fighting, once dry and once in rain. Each copy twice, in the order today, 1, 2, 4, 4, 2, 1, today.
+   - b) Pictures at rest at zoom 0.5, 0.7, 1 and 1.15, today against 4: what one sees with the eye, and the share of points that differ by more than 8 of 255. Men in the court of the Royal Hall: is it always the right man? Rain and puddles must look as today.
+   - c) Errors on the page, memory after three minutes of zooming.
+   Report `station/speed.md`, first line: which copy is best on the Intel card and whether anything looks worse. It is not for release yet: say what stands against it. Browsers muted.

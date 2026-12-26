@@ -1,0 +1,104 @@
+diff --git a/js/behind.js b/js/behind.js
+index 0948738..0e00dc8 100644
+--- a/js/behind.js
++++ b/js/behind.js
+@@ -41,19 +41,22 @@ export class Behind {
+     }
+     if (!hidden.length) return;
+     // on a sheet of its own: first what covers them, then of their outlines and rings only what falls on that
+-    const [at, up] = this.sheets, W = R.canvas.width, H = R.canvas.height;
++    // Only the part of the screen where they stand is worked on: three sheets of the whole screen in every frame were the dearest thing on it.
++    const [at, up] = this.sheets, W = R.canvas.width, H = R.canvas.height; let x0 = W, y0 = H, x1 = 0, y1 = 0;
++    for (const e of hidden) { x0 = Math.min(x0, (e.sx - 80) * k + R.ox); x1 = Math.max(x1, (e.sx + 80) * k + R.ox); y0 = Math.min(y0, (e.sy - 130) * k + R.oy); y1 = Math.max(y1, (e.sy + 40) * k + R.oy); }
++    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); if (x1 <= x0 || y1 <= y0) return;
+     for (const q of [at, up]) {
+       if (q.canvas.width !== W || q.canvas.height !== H) { q.canvas.width = W; q.canvas.height = H; }
+-      q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, W, H); q.setTransform(k, 0, 0, k, R.ox, R.oy);
++      q.restore(); q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.beginPath(); q.rect(x0, y0, x1 - x0, y1 - y0); q.clip(); q.clearRect(x0, y0, x1 - x0, y1 - y0); q.setTransform(k, 0, 0, k, R.ox, R.oy);
+     }
+     for (const [o, f] of needed) R.blit(at, f, (o.e || o).sx, (o.e || o).sy);
+     for (const e of hidden) {
+-      const f = R.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, time); if (!f || !f.pixel || f.flip) continue;
++      const q = R.gaits && R.gaits.get(e), f = (q && q.f) || R.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, time); if (!f || !f.pixel || f.flip) continue; // the picture he was drawn with
+       const c = this.line(f);
+       R.ring(up, e, e.owner === 0 ? '#ffffff' : '#ff5a4d', view.selected.has(e.id) ? 0.8 : 0.4);
+       R.blit(up, { img: c, pixel: f.pixel, sx: 0, sy: 0, sw: c.width, sh: c.height, ax: f.ax + 1, ay: f.ay + 1 }, e.sx, e.sy);
+     }
+     at.setTransform(1, 0, 0, 1, 0, 0); at.globalCompositeOperation = 'source-in'; at.drawImage(up.canvas, 0, 0); at.globalCompositeOperation = 'source-over';
+-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.85; ctx.drawImage(at.canvas, 0, 0); ctx.restore();
++    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.85; ctx.drawImage(at.canvas, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); ctx.restore();
+   }
+ }
+diff --git a/js/render.js b/js/render.js
+index 7f94349..d8eb742 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -180,6 +180,27 @@ export class Renderer {
+     if (near) this.zoomTo = null;
+   }
+ 
++  // HOW A FIGURE WALKS, for the eye only. Its step follows the way it has really covered on the screen (d, in tiles), so that feet neither slide when he is held up
++  // nor run on the spot; whoever is kept from walking for a moment stands (moved: when he last got on). It turns through the directions one after the other, and a
++  // direction that changes by one step and back again within a tenth of a second (round a corner, pushed in a crowd) is not shown at all. By the clock of the game:
++  // nothing of it moves while the game is paused.
++  gaits = new WeakMap();
++  gait(game, e) {
++    const now = game.time, x = e.sx, y = e.sy; let q = this.gaits.get(e);
++    if (!q || now < q.at || now - q.at > 1) this.gaits.set(e, (q = { x, y, d: 0, dir: e.dir, want: e.dir, since: now, turned: now, moved: now }));
++    const l = Math.hypot((x - q.x) / TILE_W, (y - q.y) / TILE_H) * 1.4142; if (l < 1.2) q.d += l; q.x = x; q.y = y; q.at = now; // on the screen a tile is TILE_W wide and TILE_H high
++    if (Math.hypot(e.x - e.px, e.y - e.py) * 30 > game.speedOf(e) * 0.2) q.moved = now;
++    if (e.dir !== q.dir) {
++      if (e.anim === 'attack' || e.swing) q.dir = q.want = e.dir; // a blow goes where it is aimed
++      else {
++        if (e.dir !== q.want) { q.want = e.dir; q.since = now; }
++        const turn = ((e.dir - q.dir + 12) % 8) - 4;
++        if (Math.abs(turn) === 1) { if (now - q.since >= 0.1) q.dir = e.dir; } else if (now - q.turned >= 0.04) { q.dir = (q.dir + (turn < 0 ? -1 : 1) + 8) % 8; q.turned = now; }
++      }
++    } else q.want = e.dir;
++    return q;
++  }
++
+   harm = new WeakMap(); // damaged buildings: how each looked when last drawn
+   sites = new WeakMap(); // buildings on their way up or being mended: what was last drawn
+   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
+@@ -211,7 +232,7 @@ export class Renderer {
+     const ctx = this.ctx, dpr = this.dpr, map = game.map;
+     this.game = game; this.fit(game);
+     this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size; this.sprites.crag = map.land && map.land.crag;
+-    this.glideZoom(dt); this.travel(dt);
++    this.glideZoom(dt); this.travel(dt); this.sprites.spent = 0;
+     this.clampCam();
+     const z = this.cam.zoom; // after the glide: the zoom and the place of the view belong to the same moment
+     // While the zoom changes, nothing holds on to whole screen pixels; a moment after it has come to rest everything does again (without a jerk: over a tenth of a second).
+@@ -351,7 +372,9 @@ export class Renderer {
+       if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
+       else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
+       else if (e.kind === 'unit') {
+-        const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
++        const q = this.gait(game, e), walks = e.anim === 'walk', rests = walks && game.time - q.moved > 0.35; // looks only: the rules know nothing of it
++        this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
++        const f = q.f = this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rests ? 'idle' : e.anim, rests ? game.time - q.moved : walks ? q.d : e.animT, walks ? 1 : game.speedOf(e), e, game.time) || q.f; this.sprites.frugal = false;
+         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
+         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
+         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
+diff --git a/js/sprites.js b/js/sprites.js
+index 663bb8b..02adf4c 100644
+--- a/js/sprites.js
++++ b/js/sprites.js
+@@ -247,6 +247,8 @@ export class Sprites {
+     if (q) { q.used = q.q.used = this.now; return q.c; }
+     const from = (this.sheets.get(file) || {}).s ? this.sheet(file) : this.minis.get(file + place) || this.sheet(file);
+     if (!from) return null;
++    if (this.frugal && this.spent > 3) return null; // enough new pictures were made for this frame (milliseconds): the caller shows the last one once more (js/render.js, the figures), so that a charge of a hundred men does not hold the game up
++    const began = performance.now();
+     const pad = owner === null ? 0 : 1, w = sw + 2 * pad, h = sh + 2 * pad, coat = file === 'spearman.png'; // room for the dark edge
+     const c = document.createElement('canvas'); c.width = w; c.height = h;
+     const ctx = c.getContext('2d', { willReadFrequently: true }), id = ctx.createImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
+@@ -257,6 +259,7 @@ export class Sprites {
+     q = { c: owner === null ? c : this.finish(c, 0.5 * pixel), used: this.now, q: from };
+     this.frames.set(key, q); this.full += w * h * 4;
+     if (this.full > ROOM) this.thin();
++    this.spent = (this.spent || 0) + performance.now() - began;
+     return q.c;
+   }
+   // A frame of a sheet as it is, ready to be drawn. n: which one

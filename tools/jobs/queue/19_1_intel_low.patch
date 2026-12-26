@@ -1,8 +1,21 @@
+diff --git a/js/court.js b/js/court.js
+index 9a52780..05c582f 100644
+--- a/js/court.js
++++ b/js/court.js
+@@ -41,7 +41,7 @@ export const depthOf = (b) => (b.tx + b.ty + 5) * HH - 1;
+ export function inCourt(sprites, f, sx, sy, z, b, age) {
+   const q = f && f.img && !f.flip && !f.cut && front(sprites, 'sabha' + (age > 1 ? '_a' + age : '')); if (!q) return f;
+   const hide = q.parts.filter((p) => (b.tx + b.ty + p.z) * HH > z); if (!hide.length) return f;
+-  pad ||= document.createElement('canvas'); if (pad.width < f.sw || pad.height < f.sh) { pad.width = Math.max(pad.width, f.sw); pad.height = Math.max(pad.height, f.sh); }
++  if (!pad) { pad = document.createElement('canvas'); pad.turn = -1; } /* painted anew for every man: never kept (js/render.js put()) */ if (pad.width < f.sw || pad.height < f.sh) { pad.width = Math.max(pad.width, f.sw); pad.height = Math.max(pad.height, f.sh); }
+   const g = pad.getContext('2d'), pu = f.pixel || 2, pm = q.m.pixel, s = pu / pm; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pad.width, pad.height);
+   g.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh); g.globalCompositeOperation = 'destination-out'; g.imageSmoothingEnabled = false;
+   const X = ((b.x - b.y) * HW - q.m.ax / pm - (sx - f.ax / pu)) * pu, Y = ((b.x + b.y) * HH - q.m.ay / pm - (sy - f.ay / pu)) * pu;
 diff --git a/js/render.js b/js/render.js
-index 293ab6e..8975fd2 100644
+index 57b2bf6..73be971 100644
 --- a/js/render.js
 +++ b/js/render.js
-@@ -209,7 +209,8 @@ export class Renderer {
+@@ -222,7 +222,8 @@ export class Renderer {
      const [jx, jy] = tremble(), ox = this.held(dpr * (this.vw / 2 - this.cam.x * z)) + Math.round(jx * dpr), oy = this.held(dpr * (this.vh / 2 - this.cam.y * z)) + Math.round(jy * dpr), k = dpr * z;
      ctx.setTransform(k, 0, 0, k, ox, oy);
      this.k = k; this.ox = ox; this.oy = oy;
@@ -12,7 +25,7 @@ index 293ab6e..8975fd2 100644
      ctx.imageSmoothingEnabled = !LOOK.pixel;
  
      // visible part of the map
-@@ -597,17 +598,59 @@ export class Renderer {
+@@ -612,17 +613,60 @@ export class Renderer {
    // picture: nothing jumps when the zoom comes to rest. The rain keeps to smooth() above in every frame: it is final (js/weather.js).
    blend(dens) { return this.grip < 1 ? this.k / dens < 2.5 : this.smooth(dens); }
  
@@ -20,10 +33,11 @@ index 293ab6e..8975fd2 100644
 +  // picture in every frame: on ordinary laptops the game went at 11 to 19 pictures a second instead of 100 (measured on Intel graphics). While the zoom rests a picture is always
 +  // shown at the same size and the same fraction of a screen pixel (blit sets it on the grid), so it is made small once, in just that way, and then only copied: what is seen is
 +  // the same. Few are made in one frame, the others are drawn as before until their turn comes. All are made anew when the zoom changes.
-+  // img.turn: which state of a canvas that is painted anew (js/weather.js, trees in the wind).
++  // img.turn: which state of a canvas that is painted anew (js/weather.js, trees in the wind); below 0: painted anew all the time, never kept (js/court.js).
 +  put(ctx, img, sx, sy, sw, sh, dx, dy, dw, dh) {
-+    const k = this.k, m = !LEAN && this.grip >= 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && dw * k < sw && ctx.getTransform();
-+    if (!m || m.a !== k || m.d !== k || m.b || m.c || m.e !== this.ox || m.f !== this.oy) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; } // only what lies plainly on the map and is made smaller
++    const k = this.k, m = !LEAN && !(img.turn < 0) && this.grip >= 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && dw * k < sw && ctx.getTransform();
++    const off = (u, v) => Math.abs(u - v) > 1e-3; // (the canvas keeps its numbers less exactly than k: 0.7 comes back as 0.69999999)
++    if (!m || off(m.a, k) || off(m.d, k) || m.b || m.c || off(m.e, this.ox) || off(m.f, this.oy)) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; } // only what lies plainly on the map and is made smaller
 +    const X = dx * k + this.ox, Y = dy * k + this.oy, x0 = Math.floor(X + 1e-6), y0 = Math.floor(Y + 1e-6), fx = Math.max(0, X - x0), fy = Math.max(0, Y - y0), W = dw * k, H = dh * k;
 +    if (this.smallK !== k || this.smallPx > 24e6) { this.smallK = k; this.small = new WeakMap(); this.smallPx = 0; }
 +    let all = this.small.get(img); if (!all || all.turn !== img.turn) { all = new Map(); all.turn = img.turn; this.small.set(img, all); }
@@ -63,7 +77,7 @@ index 293ab6e..8975fd2 100644
 -      if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
 +      const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p, r = this.k / p;
 +      if (this.weak && this.grip < 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && r < 1) { // weak graphics, and the zoom moves
-+        const q = r < 0.5 ? this.lesser(f, r > 0.25 ? 1 : 2) : null, by = q ? q.by : 1, X = q ? q.x : 0, Y = q ? q.y : 0, img = q ? q.c : f.img; if (q || r >= 0.5) ctx.imageSmoothingQuality = 'low';
++        const q = r < 0.5 && !(f.img.turn < 0) ? this.lesser(f, r > 0.25 ? 1 : 2) : null, by = q ? q.by : 1, X = q ? q.x : 0, Y = q ? q.y : 0, img = q ? q.c : f.img; if (q || r >= 0.5) ctx.imageSmoothingQuality = 'low';
 +        if (f.cut) { const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p; ctx.drawImage(img, a / by, 0, (b - a) / by, h / by, l + a / p, t, (b - a) / p, m - t); ctx.drawImage(img, c / by, h / by, (d - c) / by, (f.sh - h) / by, l + c / p, m, (d - c) / p, (f.sh - h) / p); }
 +        else ctx.drawImage(img, (f.sx - X) / by, (f.sy - Y) / by, f.sw / by, f.sh / by, l, t, f.sw / p, f.sh / p);
 +        ctx.imageSmoothingQuality = 'medium';
