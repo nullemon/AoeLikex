@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "Two Roads",
   "when": "Vengi and Maski, about 1021",
-  "story": "<b>Emperor Rajendra Chola</b> was king of the Cholas, and he had his father’s empire to keep. In Vengi, on the eastern coast, his sister’s son should have been king, but the young man’s half brother had taken the land. Behind the half brother stood Jayasimha of the Chalukyas, who had also crossed the river in the west. So there were two enemies and two roads. The general Araiyan Rajarajan took one of them. The emperor took the other. Between them waits one reserve, and it can only go one way at a time.",
+  "story": "<b>Emperor Rajendra Chola</b> was king of the Cholas, and he had his father’s empire to keep. In Vengi, on the eastern coast, his sister’s son should have been king, but the young man’s half brother had taken the land. Behind the half brother stood Jayasimha of the Chalukyas, who had also crossed the river in the west. So there were two enemies and two roads. The general Araiyan Rajarajan took one of them. The emperor took the other. Between them waited one reserve, and it could only go one way at a time.",
   "hint": "Hold the river with few men, send the spare troops to Vengi first, and bring them back in time.",
   "goals": [
    "Put Emperor Rajendra Chola’s nephew on the throne of Vengi",
@@ -39,8 +39,8 @@
   "nr": 2,
   "title": "A Jar of Water",
   "when": "From the Godavari to the Ganges, about 1022",
-  "story": "Emperor Rajendra Chola wanted water from the Ganges for his new city. That was the order, and it sounded small. But the river lay more than a thousand kilometres to the north, and between the Cholas and it lay forests, rivers and the lands of many kings. One of the emperor’s generals led the way. The king waited by the Godavari. Nobody can conquer everything on the way, and nobody needs to. Keep the column together, find food without emptying the villages, and bring one jar home.",
-  "hint": "Go round every army that need not be fought, and guard the carts more closely than your pride.",
+  "story": "Emperor Rajendra Chola wanted water from the Ganges for his new city. That was the order, and it sounded small. But the river lay more than a thousand kilometres to the north, and between the Cholas and it lay forests, rivers and the lands of many kings. One of the emperor’s generals led the way. The emperor waited by the Godavari. Nobody can conquer everything on the way, and nobody needs to. Keep the column together, find food without emptying the villages, and bring one jar home.",
+  "hint": "Go round every army that need not be fought, and guard the carts before all else.",
   "goals": [
    "Reach the Ganges and fill the jar",
    "Bring the jar back to the Godavari",
@@ -53,9 +53,9 @@
    "The villages have hidden their grain. Buy it, and they will tell you the way.",
    "There is the river! It is wider than anyone had said.",
    "The jar is full. Now the whole road again, and they know that we are coming.",
-   "Smoke from the king’s camp by the Godavari!"
+   "Smoke from the emperor’s camp by the Godavari!"
   ],
-  "won": "One jar of water stood before the king. He asked about the river, and then he asked how many men had come back.",
+  "won": "One jar of water stood before the emperor. He asked about the river, and then he asked how many men had come back.",
   "lost": "The column was broken, and the jar lay somewhere on the road. Next time fight less and walk more.",
   "truth": "<b>What happened on the way to the Ganges:</b> the army marched through Odisha and Bengal, and Emperor Rajendra Chola’s inscription names one beaten king after another, among them Mahipala of Bengal. The copper plates of Thiruvalangadu say that the kings he had beaten carried the jars of river water, but that is a poem of praise, and it may not have been so. In Bengal it was a raid: the Cholas did not stay. For the villages on the road it was a bad year either way. Emperor Rajendra Chola himself went as far as the Godavari and met his generals there. He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram. Its great temple still stands.",
   "sources": [
@@ -92,9 +92,9 @@
    "King Sangrama is taken. The war gate is coming down.",
    "Sails in the north! Everybody back to the ships."
   ],
-  "won": "The war gate lay in a Chola ship. Behind it a city counted what it had lost, and it had done the Cholas no harm.",
+  "won": "The war gate lay in a Chola ship. Behind it lay a city that had done the Cholas no harm, and it counted what it had lost.",
   "lost": "The northern fleet had closed the river, and the Chola ships lay inside. Come unseen, and do not stay.",
-  "truth": "<b>What happened in 1025:</b> an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him. Why Emperor Rajendra Chola did it nobody knows for certain. Trade with China may have been the reason, or pride. The cities were plundered. In the game nobody may touch the monasteries; whether they were harmed in the real war, no text of that time that we know tells us. The Cholas held nothing there for long. Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours. No source that we know says that the king sailed with his ships.",
+  "truth": "<b>What happened in 1025:</b> an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him. Why Emperor Rajendra Chola did it nobody knows for certain. Trade with China may have been the reason, or pride. The cities were plundered. In the game nobody may touch the monasteries; whether they were harmed in the real war, no text of that time that we know tells us. The Cholas held nothing there for long. Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours. No source that we know says that the emperor sailed with his ships.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya",
    "https://en.wikipedia.org/wiki/Srivijaya",
