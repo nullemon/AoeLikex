@@ -70,7 +70,7 @@ The slow hand used to drop every order to the old Rani and to her messenger, bec
 
 ### Not taken, and why
 
-- **The truth text of The Old Queen:** waits for the owner.
+- **The truth text of The Old Queen:** stays word for word; the owner has decided that the true story tells the truth. Our sources name no second view of how she died, so none is given: "How they died it does not say."
 - **The plan `front` (the Rani rides in the first row) now wins at Orugallu.** That follows from the order "no extra loss while more than ten of her men are near". Everybody who reaches her still strikes at her. I think it is right: the Army button takes her along, and a newcomer should not lose for that. The plans `wall` and `idle` still lose.
 - **Names on the rings, a click on a lord's name, colours for each ally, own men only under Army, a hammer under the mouse, clicks on a gate's roof, a field chosen by a click for nothing:** shared code of the page, not of these battles. The texts now say which ring is meant where it matters most.
 - **A broken gate cannot be built again:** no change; the message says that it stays open.
