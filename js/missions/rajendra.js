@@ -31,7 +31,7 @@ export const maski = {
     begin(g, { where: 'west', going: '', road: [], said: {}, wave: 0, sent: 0, past: 0, first: 0, left: 0, throne: 0, turned: 0, w: [] }); for (const p of g.players) p.popCap = 300;
     clear(g, (e) => [CAMP, SPARE, WESTROAD, ARAIYAN, EASTROAD, ...FORDS, ...NORTH].some((p) => far(e, p) < 7) || far(e, VENGI) < 16);
     // ---- Vengi: the walled hall of the kings, an open square before its gate, the houses of the town outside the wall
-    fort(g, { x0: spot(WALL.x0, 0).x, y0: spot(0, WALL.y0).y, x1: spot(WALL.x1, 0).x, y1: spot(0, WALL.y1).y, gates: [['s', 6]], open: true }); for (const b of g.ents) if (b.kind === 'building' && (b.type === 'wall' || b.type.startsWith('gate_'))) b.fled = true; // nobody breaks the wall of Vengi
+    fort(g, { x0: spot(WALL.x0, 0).x, y0: spot(0, WALL.y0).y, x1: spot(WALL.x1, 0).x, y1: spot(0, WALL.y1).y, gates: [['s', 6]], open: true }); for (const b of g.ents) if (b.kind === 'building' && (b.type === 'wall' || b.type.startsWith('gate_'))) { b.fled = true; b.style = 10; } // a rampart of rammed earth; // nobody breaks the wall of Vengi
     for (const q of [WESTROAD, EASTROAD]) calm(raise(g, 'roadend', 0, Math.floor(q.x) + 3, Math.floor(q.y) - 3));
     const hall = raise(g, 'vengihall', 1, Math.floor(VENGI.x) - 2, Math.floor(VENGI.y) - 6); calm(hall); g.task.hall = hall ? hall.id : 0;
     for (const [type, x, y] of [['house', 16, 16], ['house', 27, 16], ['storehouse', 16, 24], ['house', 27, 24], ['house', 8, 30], ['house', 11, 33], ['house', 7, 35], ['market', 31, 32], ['house', 35, 30], ['house', 36, 34], ['house', 33, 9], ['house', 36, 12], ['house', 9, 10]]) { const b = raise(g, type, 1, spot(x, 0).x, spot(0, y).y); calm(b); }

@@ -32,8 +32,8 @@ export const srivijaya = {
     clear(g, (e) => SHIPS.some((q) => far(e, q) < 4) || far(e, START) < 9 || far(e, HARBOUR) < 13 || far(e, PALACE) < 13 || far(e, HOLY) < 9 || POSTS.some((q) => far(e, q) < 4));
     for (const q of SHIPS) { const b = raise(g, 'cholaship', 0, Math.floor(q.x), Math.floor(q.y)); if (b) b.ship = 1; }
     POSTS.forEach((q, k) => { const b = raise(g, 'beacon', 1, Math.floor(q.x), Math.floor(q.y)); if (b) { b.fled = true; g.task.post[k].id = b.id; } for (const u of station(put(g, 'spearman', 1, q.x + 1.5, q.y + 1.5, 3, 3))) u.post_ = k; });
-    { const c = { x: Math.floor(HARBOUR.x), y: Math.floor(HARBOUR.y) }; for (const [x, y] of HOUSES) { const b = raise(g, 'house', 1, c.x + x, c.y + y); if (b) Object.assign(calm(b), { style: 2 }); } calm(raise(g, 'market', 1, c.x - 1, c.y - 3)); calm(raise(g, 'storehouse', 1, c.x + 2, c.y - 13)); }
-    { const c = { x: Math.floor(PALACE.x), y: Math.floor(PALACE.y) }; calm(raise(g, 'town', 1, c.x - 2, c.y)); for (const [x, y] of [[8, -2], [9, 4], [-3, 8], [4, 9], [10, -8]]) { const b = raise(g, 'house', 1, c.x + x, c.y + y); if (b) Object.assign(calm(b), { style: 3 }); }
+    { const c = { x: Math.floor(HARBOUR.x), y: Math.floor(HARBOUR.y) }; for (const [x, y] of HOUSES) { const b = raise(g, 'stilthouse', 1, c.x + x, c.y + y); if (b) Object.assign(calm(b), { style: 2 }); } calm(raise(g, 'market', 1, c.x - 1, c.y - 3)); calm(raise(g, 'storehouse', 1, c.x + 2, c.y - 13)); }
+    { const c = { x: Math.floor(PALACE.x), y: Math.floor(PALACE.y) }; calm(raise(g, 'town', 1, c.x - 2, c.y)); for (const [x, y] of [[8, -2], [9, 4], [-3, 8], [4, 9], [10, -8]]) { const b = raise(g, 'stilthouse', 1, c.x + x, c.y + y); if (b) Object.assign(calm(b), { style: 3 }); }
       const t = raise(g, 'wargate', 1, Math.floor(GATE.x) - 2, Math.floor(GATE.y)); if (t) { t.fled = true; g.task.gateId = t.id; } }
     { const b = raise(g, 'vihara', 1, Math.floor(HOLY.x) - 3, Math.floor(HOLY.y) - 3); if (b) calm(b); }
     const K = put(g, 'sangrama', 1, GATE.x, GATE.y - 3)[0]; K.umbrella = true; K.maxHp = K.hp = 900; station([K]);
