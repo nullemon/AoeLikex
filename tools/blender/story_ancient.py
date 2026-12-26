@@ -157,8 +157,8 @@ def held(s, at, k, flip, j, h, **z):
     d = unit(V3(*j[1]) - V3(*j[0])) * 34; c = (at[0] + (-1 if flip else 1) * (j[1][0] + d[0]) * k, at[1] + (j[1][1] + d[1]) * k); return ('fist', lambda: bow(s, c, h * k, flip, k, **z), 7 * k)      # in the closed fingers, not at the wrist
 def guard(s, who, at, k, flip=False, arm='bow', seed=1, **z):
     """A soldier who waits: with his tall bow, with spear and long shield, or with both hands free."""
-    if arm == 'bow': f = ((106, -640), (176, -640)); return one(s, who, at, k, flip, ((-104, -620), (-50, -510)), f, ('open', held(s, at, k, flip, f, 900)), (.1, -.2), seed=seed, **z)
-    if arm == 'shield': longshield(s, (at[0] + (-1 if flip else 1) * 44 * k, at[1] + 10 * k), 640 * k, 210 * k, k); return one(s, who, at, k, flip, ((-124, -620), (-150, -740)), ((100, -620), (44, -640)), (('spear', 300, .0), 'open'), (.2, .2), seed=seed, **z)
+    if arm == 'bow': f = ((88, -612), (206, -652)); return one(s, who, at, k, flip, ((-104, -620), (-50, -510)), f, ('open', held(s, at, k, flip, f, 900)), (.1, -.2), seed=seed, **z)
+    if arm == 'shield': longshield(s, (at[0] + (-1 if flip else 1) * 44 * k, at[1] + 10 * k), 640 * k, 210 * k, k); return one(s, who, at, k, flip, ((-124, -620), (-150, -740)), ((124, -612), (20, -652)), (('spear', 300, .0), 'open'), (.2, .2), seed=seed, **z)
     return one(s, who, at, k, flip, seed=seed, **z)
 def onelephant(s, at, k, who, flip=False, near=((-70, -260), (20, -190)), far=((110, -190), (196, -110)), hands=('open', 'fist'), turns=(.0, .0), driver='maurya', m=.64, legs='stand', seed=5, lean=0., tilt=0., pattern=True, **z):
     """A king on the back of his elephant, the driver on its neck."""

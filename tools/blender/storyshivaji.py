@@ -16,17 +16,17 @@ class Scene(kit.Scene):
         """The man of the kit; his elbows are found here from the shoulder and the wrist, so that both arms have the right length and hang outside the body."""
         (dx, dy), _ = s.POSES[pose]; r = math.radians(lean); R = np.array([[math.cos(r), -math.sin(r)], [math.sin(r), math.cos(r)]]); hip = V3(dx, dy - 520); w_ = .82 if w.get('dress') in ('sari', 'ghagra') else .84 if w.get('big', 0) > .2 else 1.; w.setdefault('hands', a[0] if a else ('fist', 'fist')); a = a[1:]
         if a: w['turns'], a = a[0], a[1:]
-        def elbow(j, S, out):
+        def elbow(j, S, out, hand):
             if not j or w.get('own'): return j
             o = R @ (V3(S[0] * w_, S[1]) + (dx, dy) - hip) + hip; c = V3(*j[1]); d = c - o; l = max(np.linalg.norm(d), 30.); u = d / l; A, B_ = 160. * w_ ** .5, 150. * w_ ** .5
             if l > A + B_ - 6: l > (A + B_) * 1.12 and print('   long arm', s.name if hasattr(s, 'name') else '', at, 'near' if out < 0 else 'far', round(l), j[1]); f = l / (A + B_); return tuple(o + u * A * f + V3(-u[1], u[0]) * (6 if (-u[1] * out + u[0] * .8) > 0 else -6)), tuple(c)
-            x = (A * A - B_ * B_ + l * l) / (2 * l); h = math.sqrt(max(A * A - x * x, 0)); n = V3(-u[1], u[0]); E = [o + u * x + n * h * z for z in (1, -1)]; return tuple(max(E, key=lambda e: .4 * out * e[0] + e[1])), tuple(c)
+            x = (A * A - B_ * B_ + l * l) / (2 * l); h = math.sqrt(max(A * A - x * x, 0)); n = V3(-u[1], u[0]); E = [o + u * x + n * h * z for z in (1, -1)]; return tuple(body.side(o, c, E, out, hand)), tuple(c)
         if pose == 'sit' and near and near[1][0] > 90 and near[1][1] > -140 and w['hands'][0] == 'fist': near = (near[0], (-150, -74))          # the hand rests on the knee of its own side
         if pose == 'sit':          # he sits down firmly on what is under him; hands that hold something stay where they are
             low = lambda j: j and (j[0], (j[1][0], j[1][1] - 24)) if j and j[1][1] < -140 else j; near, far = low(near), low(far); at = (at[0], at[1] + 24 * k)
         def far_off(j, S): return 0 if not j else np.linalg.norm(V3(*j[1]) - (R @ (V3(S[0] * w_, S[1]) + (dx, dy) - hip) + hip))
         if near and far and not w.get('own') and max(far_off(near, body.NEAR), far_off(far, body.FAR)) > 345 and max(far_off(far, body.NEAR), far_off(near, body.FAR)) < max(far_off(near, body.NEAR), far_off(far, body.FAR)) - 25: near, far = far, near; w['hands'] = w['hands'][::-1]; w['turns'] = tuple(w.get('turns', (0., 0.)))[::-1]          # the hand that lies nearer takes the far thing
-        near, far = elbow(near, body.NEAR, -1), elbow(far, body.FAR, 1); w.pop('own', 0); return kit.Scene.man(s, at, k, flip, pose, lean, near, far, *a, **w)
+        what = [h[0] if isinstance(h, tuple) else h for h in w['hands']]; near, far = elbow(near, body.NEAR, -1, what[0]), elbow(far, body.FAR, 1, what[1]); w.pop('own', 0); return kit.Scene.man(s, at, k, flip, pose, lean, near, far, *a, **w)
 
 
 # ---------------------------------------------------------------- Shivaji Maharaj
@@ -1098,8 +1098,8 @@ SIDHOJI = dict(hat='maratha', moustache='up', nose=.3, age=1, tone=.14)
 KING50 = lambda **w: maharaj(50, 'crown', .5, **w)
 def bahirji(s, at, k, *a, **w): return mavala(s, at, k, *a, **{'hat': 'maratha', 'moustache': 'down', 'age': 1, 'nose': .5, 'jewel': False, 'coat': .10, 'dress': 'kilt', 'braids': False, **w})
 def shivaji_nr18_story_1(folder):
-    """Shivaji Maharaj leans forward in the saddle for a moment, one hand on his back."""
-    s = Scene('shivaji_nr18_story_1', 1801); ride(s, (820, 1370), 1.02, False, 'walk', ((0, 0), (-90, -600)), ((0, 0), (150, -540)), ('fist', 'reins'), 14, face=KING50(), sword=True, tilt=10, seed=4, horse=dict(tone=.04, seed=9)); s.pale = .8; lancer(s, (300, 1290), .66, False, 'walk', .14, 8, seed=8); s.pale = .7; packhorse(s, (1380, 1250), .50, seed=5); packhorse(s, (120, 1200), .44, seed=8, tone=.2); s.pale = .6; packhorse(s, (1530, 1140), .30, seed=11)
+    """Shivaji Maharaj leans forward in the saddle for a moment, one hand on the hilt of his sword."""
+    s = Scene('shivaji_nr18_story_1', 1801); at, k = (820, 1370), 1.02; a, m = V3(*saddle(s, at, k)(478, 384)), .755 * k; hilt = lambda: s.talwar(tuple(a + V3(20, -2) * m), math.radians(125), 320 * m, m * 1.05); ride(s, at, k, False, 'walk', ((0, 0), (8, -548)), ((0, 0), (196, -600)), (('fist', hilt, 6 * m), 'reins'), 10, turns=(-.2, .1), face=KING50(), tilt=10, seed=4, horse=dict(tone=.04, seed=9)); s.pale = .8; lancer(s, (300, 1290), .66, False, 'walk', .14, 8, seed=8); s.pale = .7; packhorse(s, (1380, 1250), .50, seed=5); packhorse(s, (120, 1200), .44, seed=8, tone=.2); s.pale = .6; packhorse(s, (1530, 1140), .30, seed=11)
     s.army(1110, 1100, 1440, 8, 60, .4, flags=1); s.army(1060, 820, 1180, 11, 36, .34); s.army(1030, 560, 860, 12, 22, .3); s.pale = 1.; s.ridge(np.linspace(0, s.W, 7), np.array([960, 950, 960, 940, 950, 930, 940.]), .08, 40, 3); s.sky(620, .10, 1); s.dust(1150, 1410, .12); s.ground(1382, 40, 1600, 12, .4); grasses(s, (60, 1590)); s.save(folder, 1410, 1440)
 def shivaji_nr18_story_2(folder):
     """Sidhoji Nimbalkar turns his horse and waves the others on."""
