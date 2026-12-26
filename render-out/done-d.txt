@@ -427,3 +427,4 @@ OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_story_
 mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:1 > render-out/boats1/$w-1.log 2>&1 || exit 1; done
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_truth_1
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_1
+OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_truth_1
