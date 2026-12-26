@@ -831,3 +831,4 @@ OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_trut
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story kayamkulam_truth_1
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story kayamkulam_story_3
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story bareearth_truth_1
