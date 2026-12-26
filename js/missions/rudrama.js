@@ -4,6 +4,7 @@
 // before he comes out: to look at her, a promise kept, help against the men at his own door, to see who else has come, to be asked before the other side asks, to receive a guest and not an army.
 // With four of them behind the Rani somebody inside lifts the bar. Whoever stands before the wall first makes all of them wait less.
 import { UNITS } from '../data.js';
+import { stockOf, rulesOf } from '../levels.js';
 import country from '../lands/orugallu.js';
 import fortland from '../lands/warangal.js';
 import plain from '../lands/chandupatla.js';
@@ -194,7 +195,7 @@ const gateOf = (g, side) => g.ents.find((e) => e.kind === 'building' && !e.dead 
 
 export const warangal = {
   places: SIEGE,
-  names: ['Kakatiyas', 'Seunas of Devagiri'], flags: ['kakatiya', 'yadava'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 90,
+  names: ['Kakatiyas', 'Seunas of Devagiri'], flags: ['kakatiya', 'yadava'], weather: 'fair', builds: ['farm', 'house', 'tower'], folk: true, most: 110, // a city under siege: its people work the fields between the walls, and it trains its own soldiers
   land: fortland.with({ starts: [[55, 55], fortland.marks.Camp], wells: 0, soil: [1.1, 0.94, 0.78], keep: (x, y) => Math.hypot(x - 55, y - 55) < 31 || Object.values(SIEGE.CAMPS).some((c) => Math.hypot(x + O - c.x, y + O - c.y) < 9), sights: [['pond', 55, 62], ['well', 50, 49], ['herostone', 60, 61], ['cart', 39, 60], ['haystack', 68, 40]] }),
   story: 'King Mahadeva of Devagiri stood before Warangal with his horsemen and his elephants. He was used to winning. But Rani Rudrama Devi knew every stone here. Her father had begun the inner wall, and she had made it higher. Outside it she had thrown up a second wall of earth, with a wide ditch full of water. Nobody had tried them yet. King Mahadeva could not stay for ever, because his men had to eat. She meant to hold for fifteen days, and then to open the gates and see how fast he could ride.',
   hint: 'Hold both walls for fifteen days, save your horsemen, and ride out when the enemy has nothing left to eat. This siege is told only in a chronicle written three hundred years later.',
@@ -211,7 +212,10 @@ export const warangal = {
     for (const [name, c] of Object.entries(SIEGE.CAMPS)) for (const [x, y] of [[-4, -3], [1, -5], [4, 2], [-3, 4], [2, 6]]) calm(raise(g, 'camp', 1, Math.floor(c.x) + x, Math.floor(c.y) + y));
     for (const b of g.ents) if (b.kind === 'building') b.seen = true; know(g, fortland.open); mapped(g); ford(g, true);
     const R = put(g, 'rudrama', 0, C2.x + 1, C2.y + 2)[0]; R.umbrella = true;
-    ranks(g, 'archer', 0, C2.x - 14, C2.y - 3, 24, 4); ranks(g, 'spearman', 0, C2.x - 14, C2.y + 5, 12, 6); ranks(g, 'swordsman', 0, C2.x + 13, C2.y - 5, 12, 4); ranks(g, 'guardsman', 0, C2.x + 13, C2.y + 3, 6, 3); ranks(g, 'horseman', 0, C2.x - 2, C2.y + 13, 14, 7); ranks(g, 'rajput', 0, C2.x - 2, C2.y + 17, 6, 6); this.dress(g);
+    ranks(g, 'archer', 0, C2.x - 14, C2.y - 3, 16, 4); ranks(g, 'spearman', 0, C2.x - 14, C2.y + 5, 8, 4); ranks(g, 'swordsman', 0, C2.x + 13, C2.y - 5, 8, 4); ranks(g, 'guardsman', 0, C2.x + 13, C2.y + 3, 4, 2); ranks(g, 'horseman', 0, C2.x - 2, C2.y + 13, 10, 5); ranks(g, 'rajput', 0, C2.x - 2, C2.y + 17, 4, 4); this.dress(g);
+    Object.assign(g.players[0].res, stockOf(g, { food: 900, wood: 400, stone: 200, iron: 500 })); // the stores of a city that knew he was coming
+    for (const [x, y] of [[57, 52], [57, 56], [50, 54], [52, 58], [44, 53], [44, 57], [64, 53], [64, 57]]) raise(g, 'farm', 0, O + x, O + y);
+    put(g, 'villager', 0, C2.x + 3, C2.y - 1, 8 + rulesOf(g).hands);
     for (const [name, c] of Object.entries(SIEGE.CAMPS)) for (const u of station([...ranks(g, 'spearman', 1, c.x, c.y - 1, lot(g, 6), 6), ...ranks(g, 'archer', 1, c.x, c.y + 1, lot(g, 5), 5)])) u.camp = name;
     const M = put(g, 'mahadeva', 1, SIEGE.CAMPS.S.x + 1, SIEGE.CAMPS.S.y + 3)[0]; M.umbrella = true; M.camp = 'S'; station([M]);
     g.events.push({ type: 'tour', places: [C2, SIEGE.OUT.W, SIEGE.FILL, C2] });
@@ -219,7 +223,7 @@ export const warangal = {
 
   judge(g) {
     const T = g.task, lvl = g.difficulty, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); this.dress(g);
-    const R = hero(g, 'rudrama', 'Rani Rudrama Devi'), done = (end, over) => { T.end = end; g.over = over; }, us = soldiers(g, 0), foes = mine(g, 1).filter((u) => !u.fled), day = g.time / DAY; T.day = Math.min(DAYS, Math.floor(day) + 1);
+    const R = hero(g, 'rudrama', 'Rani Rudrama Devi'), done = (end, over) => { T.end = end; g.over = over; }, us = soldiers(g, 0), foes = mine(g, 1).filter((u) => !u.fled), day = g.time / DAY; if (g.time > 14 && !T.said.stores) { T.said.stores = 1; say(g, 'The stores of Warangal are full. Send the villagers to the fields, and train soldiers in the barracks, the range and the stable before the first attack.'); ping(g, C2); } T.day = Math.min(DAYS, Math.floor(day) + 1);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; };
     if (!R) return done('rani', 'defeat'); ford(g, T.fill < 1);
     for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > (lvl === 'hard' || u.def.cls === 'cav' ? 8 : 4) && far(u, C2) < 22) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (lvl === 'hard' ? 0.01 : u.def.cls === 'cav' ? 0.004 : 0.03)); // a horse that was ridden out early is not fresh on the last day // behind the walls there is rest and food
