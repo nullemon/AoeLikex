@@ -704,7 +704,6 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr18_truth_4
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr15_truth_3
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 3,15,27,39,51,63,75,87
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 2,14,26,38,50,62,74,86
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_truth_2
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_truth_1
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_truth_1
@@ -720,3 +719,5 @@ OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story delhi_story_3
 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story bhopal_story_2
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_story_1
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story sonpet_story_1
+mkdir -p render-out/wallends1 && for w in wall_end_a2; do python3 tools/blender/wallends.py render-out/wallends1 $w > render-out/wallends1/$w.log 2>&1 || exit 1; done
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 2,14,26,38,50,62,74,86
