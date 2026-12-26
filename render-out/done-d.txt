@@ -337,3 +337,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hammira:3
 mkdir -p render-out/rocketman/draft && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:1:test && python3 tools/blender/soldiers.py render-out/rocketman/draft rocketman:7:test && python3 tools/blender/soldiers.py render-out/rocketman/draft look:rocketman
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes muizz:4
+W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-out/storythings dhal
