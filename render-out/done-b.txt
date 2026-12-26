@@ -635,3 +635,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:6
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:128-131/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:4
+OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ranthambore_akbar_story_1 ranthambore_akbar_story_2 ranthambore_akbar_story_3 ranthambore_akbar_truth_1
