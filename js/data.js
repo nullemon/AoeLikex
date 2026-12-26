@@ -925,6 +925,85 @@ export const UNITS = {
     brief: 'Heavy rider of Amber. Do not meet him in the open.',
     desc: 'Heavy rider of Raja Ram Singh’s own clan, with a straight sword. On a plain nobody on foot stops him for long.',
   },
+  // ---- the campaign of Maharaja Marthanda Varma (js/missions/marthanda_*.js). Everybody wears the clothes of others until his own are drawn: the list is in the report of each battle
+  marthanda: {
+    name: 'Maharaja Marthanda Varma', art: 'guardsman', hp: 700, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.5, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.5 },
+    brief: 'Ruler of Travancore. If he falls, all is lost.',
+    desc: 'Ruler of Travancore, on foot among his Nairs, with sword and shield. If he falls, all is lost.',
+  },
+  ramayyan: {
+    name: 'Ramayyan Dalawa', art: 'swordsman', hp: 520, atk: 15, armor: 2, range: 0.6, cooldown: 1.4, speed: 2.7, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.5 },
+    brief: 'Minister and general of the Maharaja.',
+    desc: 'Minister and general of the Maharaja. He keeps the accounts of the kingdom and leads its army in the field.',
+  },
+  nair: {
+    name: 'Nair Swordsman', art: 'swordsman', hp: 68, atk: 10, armor: 1, range: 0.5, cooldown: 1.4, speed: 2.6, los: 6, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { cav: 1.3, gun: 2 },
+    brief: 'Sword and round shield. Quick on his feet.',
+    desc: 'A Nair of Travancore, trained from boyhood with sword and round shield. Quick on his feet, without armour.',
+  },
+  nairarcher: {
+    name: 'Nair Archer', art: 'archer', hp: 38, atk: 6, armor: 0, range: 6, cooldown: 2, speed: 2.4, los: 8, pop: 1,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: {},
+    brief: 'Shoots over the fence. Weak at close range.',
+    desc: 'A bowman of Travancore. He shoots over the fence of a wooden fort, and is weak when the enemy is close.',
+  },
+  maravar: {
+    name: 'Maravar Horseman', art: 'horseman', hp: 88, atk: 10, armor: 1, range: 0.6, cooldown: 1.4, speed: 3.9, los: 7, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8, gun: 2 },
+    brief: 'Hired rider from the south. Fast.',
+    desc: 'A rider from the Tamil country, hired by the Maharaja: Kerala has few horses of its own. Fast, and good against archers.',
+  },
+  stockadegun: {
+    name: 'Small Gun of the Fort', art: 'cannon', sight: 'siegegun', hp: 160, atk: 34, armor: 1, range: 9, cooldown: 5.5, speed: 0.3, los: 9, pop: 1,
+    cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: {},
+    brief: 'Fires from behind the fence. Needs its powder.',
+    desc: 'One of the small guns of the wooden fort. It fires from behind the fence, as long as the powder is safe.',
+  },
+  powderload: { // it can be led about: a grenade thrown near it is what it fears
+    name: 'Powder of the Fort', art: 'supplycart', unarmed: true, hp: 320, armor: 3, range: 0.5, cooldown: 9, speed: 1.6, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.5, space: 0.6,
+    brief: 'Keep it far from the fence when grenades fly.',
+    desc: 'All the gunpowder of the fort. Keep it far from the fence when grenades are thrown: one spark, and the guns are silent.',
+  },
+  hackert: {
+    name: 'Captain Hackert', art: 'guardsman', hp: 560, atk: 15, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.4, los: 8, pop: 1, hero: true, flees: true, // he outlived the war: beaten, he goes back to his camp
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'Leads the soldiers of the Dutch Company.',
+    desc: 'Captain of the Dutch Company. He writes down every day of the march in his diary, also the days that go badly.',
+  },
+  dutchmusket: {
+    name: 'Soldier of the Dutch Company', art: 'matchlockman', hp: 55, atk: 15, armor: 0, range: 6.5, cooldown: 3.3, speed: 2.0, los: 8, pop: 1,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { inf: 1.2 },
+    brief: 'Musket and bayonet. Loads slowly.',
+    desc: 'A hired soldier with a musket, from Europe, Ceylon or the islands of the east. He came for his pay and is far from home.',
+  },
+  dutchgrenadier: {
+    name: 'Grenadier of the Dutch Company', art: 'matchlockman', hp: 85, atk: 12, armor: 2, range: 4, cooldown: 4, speed: 2.1, los: 8, pop: 1,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', splash: 0.8, bonus: { building: 2 },
+    brief: 'Throws grenades. Keep him from the powder.',
+    desc: 'A soldier who lights iron grenades and throws them by hand. He must come close to do it, and he knows what that costs.',
+  },
+  dutchgun: {
+    name: 'Field Gun of the Dutch Company', art: 'cannon', sight: 'siegegun', hp: 160, atk: 26, armor: 1, range: 9, cooldown: 6.5, speed: 1.1, los: 9, pop: 3,
+    cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: { building: 4 },
+    brief: 'Breaks a wooden fence. Helpless at close range.',
+    desc: 'Breaks walls of wood and earth. Over the hills its crew carried it on poles. Helpless when the enemy is close.',
+  },
+  kollamnair: {
+    name: 'Nair of Kollam', art: 'swordsman', hp: 66, atk: 10, armor: 1, range: 0.5, cooldown: 1.4, speed: 2.6, los: 6, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'Fights for his own king against Travancore.',
+    desc: 'A Nair of Kollam or Kayamkulam with sword and shield. He fights for his own king, whose land the Maharaja wants.',
+  },
+  carnatichorse: {
+    name: 'Horseman of Chanda Sahib', art: 'savar', hp: 112, atk: 11, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.4, los: 7, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'Rider from the Carnatic. Meet him with swords.',
+    desc: 'A rider of Chanda Sahib from the Carnatic, come over the southern border. He rides for pay and for his share.',
+  },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
   longbowman: {

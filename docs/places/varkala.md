@@ -72,3 +72,14 @@ The number of houses is our choice.
 
 ## What may be fought over, and what not
 The stockade and the outer work. **The temple of Janardana at 89, 45 is never a target**, nor are its wall and tank. In truth the Dutch burnt houses and temples on the march of 3 January 1740 and helped to break the wall of the one on the hill, by their own diary; the game does not show it. Edava and the village are not targets.
+
+## As built in the game (js/missions/marthanda_varkala.js)
+All of this is **ours**, added when the battle was built:
+- The wooden fort is the rectangle of the plan with its two gates. The fence uses the picture of the barrier of felled trees; the gates still use the stone gate of the Shahi age, because no gate of palm trunks is drawn yet. Inside stand four houses along the western side, the powder store at 73, 51 with the powder as a load that can be led about, a well, and four small guns (64, 59; 73, 59; 65, 48; 74, 48) instead of six, so that the yard stays open.
+- The bars of sharpened beams before the wall and the outer work with its gun are not built. The army begins at the mark Forward, coming back from Kollam.
+- **The border post** at 81, 13 on the south road, with three tents, stands for the southern border that in truth lay more than 100 km away. The horsemen of Chanda Sahib come in at the mark Riders in three bodies; their number and the three bodies are the game’s.
+- The Company comes by the upper road from the mark DutchCamp to the north gate, Kollam’s and Kayamkulam’s men by the inland road from the mark KollamCamp to the south gate. In truth both marched together.
+- That Kollam’s men go home when more than half of a body are down follows the Dutch diary (of 8,000 fewer than 800 stayed); the rule and its number are ours.
+- The grenade and the powder: the grenade of 12 November blew up the store near Kollam. In the game the same danger comes to the fort: grenadiers who stand near the powder for a few seconds blow it up. Ours.
+- Captain Hackert leads the last attack in person; he withdraws wounded and is never killed.
+- Edava (four houses and two more), the village (six houses) and the ground of the Janardana temple are not targets. Nothing is built on the temple ground, because no picture of a Kerala temple exists yet; nobody is sent across it.
