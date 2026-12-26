@@ -124,4 +124,5 @@ export const maski = {
     return ['The river is lost', 'Jayasimha’s men were on the road south, and nobody stood behind the emperor. The spare troops must be back before the whole army crosses.'];
   },
 };
+export { ganges } from './rajendra_ganges.js';
 export { srivijaya } from './rajendra_sea.js';

@@ -36,6 +36,7 @@ export const CAMPAIGNS = [
   ] },
   { id: 'rajendra', legend: 'Emperor Rajendra Chola', house: 'Chola', age: 3, flag: 'chola', face: 'unit:rajendra', chapters: [
     { id: 'maski', title: 'Two Roads', place: 'Karnataka and Andhra Pradesh', year: 'about 1021 CE' },
+    { id: 'ganges', title: 'A Jar of Water', place: 'Odisha and Bengal', year: 'about 1022 CE' },
     { id: 'srivijaya', title: 'The War Gate', place: 'Sumatra', year: '1025 CE' },
   ] },
   { id: 'naiki', legend: 'Rani Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:naiki', chapters: [
