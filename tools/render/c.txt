@@ -712,3 +712,8 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaray
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_3
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=6,14,21,24,26 python3 tools/blender/boats.py render-out/boatdraft $w:0 > render-out/boatdraft/$w-0.log 2>&1 || exit 1; done
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=0,14 python3 tools/blender/boats.py render-out/boatdraft $w:6 > render-out/boatdraft/$w-6.log 2>&1 || exit 1; done
+AGAIN=4 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_truth_2
+AGAIN=4 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_story_1
+AGAIN=4 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_truth_1
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft alaboi_truth_3
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft itakhuli_story_3
