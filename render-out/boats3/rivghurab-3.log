@@ -2,3 +2,6 @@
   m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
 01:26.976  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px14698.png'
 02:50.502  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px14698.exr'
+03:36.383  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px14698.png'
+05:59.955  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px14698.png'
+08:09.667  render           | Saved: '/home/user/AoeLikex/render-out/boats3/_px14698.exr'
