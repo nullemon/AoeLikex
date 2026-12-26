@@ -157,7 +157,7 @@ def land():
 
 
 # ------------------------------------------------------------------ the city
-MOVE = os.environ.get('MOVE') or os.environ.get('GLIDE') and '8:0-0/1'                       # "8:0-47/192": a round of 8 seconds in 192 moments, of which this job makes 0 to 47
+MOVE = os.environ.get('MOVE') or (os.environ.get('GLIDE') or os.environ.get('MARCH')) and '8:0-0/1'                       # "8:0-47/192": a round of 8 seconds in 192 moments, of which this job makes 0 to 47
 ROUND = float(MOVE.split(':')[0]) if MOVE else 8.
 
 
@@ -182,18 +182,24 @@ def moments(path):
 
 
 def glide(path):
-    """One boat under sail that crosses the river from behind the left pillar to behind the trees: GLIDE=0-239/960@12: moments 0 to 239 of 960, twelve a second. Only a small window that goes along with the boat is rendered, on the same moving water as the round of MOVE, so that it lies on it without a border. path.json: where each window belongs."""
+    """One boat under sail that crosses the river from behind the left pillar to behind the trees: GLIDE=0-239/1920@24: moments 0 to 239 of 1920, twenty-four a second (in 80 seconds it makes some 4 metres a second, a fresh evening wind; in 40 it raced). Only a small window that goes along with the boat is rendered, on the same moving water as the round of MOVE, so that it lies on it without a border. path.json: where each window belongs."""
     import json, time; from bpy_extras.object_utils import world_to_camera_view as seen; q, fps = os.environ['GLIDE'].split('@'); q, n = q.split('/'); a, b = (int(v) for v in q.split('-')); n, fps = int(n), float(fps); s = bpy.context.scene; T = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(COURSE[:, :2], axis=0).T))]); pos = lambda t: np.array([np.interp(t, T, COURSE[:, 0]), np.interp(t, T, COURSE[:, 1])]); near = lambda y: T[np.argmin(np.abs(COURSE[:, 1] - y) + 1e3 * (COURSE[:, 0] > 120))]
-    t0, t1 = near(660), near(304); BOATS.clear(); before = set(bpy.data.objects); boat(0, 0, 14, 0, 77, True, False, 3); new = [o for o in bpy.data.objects if o not in before]; j = BOATS.pop(); base = Vector((0, 0, j.location.z)); j.location = base; root = joint(None, (0, 0, 0)); [setattr(o, 'parent', root) for o in new if o.parent is None and o is not root]; haze(4600., '#9fabbb', '#f0cda2', 220., RIVER, 16., .30, .66, focus=6.); V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]; s.render.use_persistent_data = True; s.render.use_border = s.render.use_crop_to_border = True; s.cycles.seed = 3
+    t0, t1 = near(660), near(304); J = [(q, tuple(q.rotation_euler), q.location.z, i * 2.4) for i, q in enumerate(BOATS)]; BOATS.clear(); before = set(bpy.data.objects); boat(0, 0, 14, 0, 77, True, False, 3); new = [o for o in bpy.data.objects if o not in before]; j = BOATS.pop(); base = Vector((0, 0, j.location.z)); j.location = base; root = joint(None, (0, 0, 0)); [setattr(o, 'parent', root) for o in new if o.parent is None and o is not root]; haze(4600., '#9fabbb', '#f0cda2', 220., RIVER, 16., .30, .66, focus=6.); V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]; s.render.use_persistent_data = True; s.render.use_border = s.render.use_crop_to_border = True; s.cycles.seed = 3
     pw, ph = (round(W * .085), round(H * .20)) if not TALL else (round(W * .15), round(H * .11)); out = []
     bpy.context.view_layer.update()                                    # else the eye still stands at the origin when the first place is worked out
     for k in range(n):
-        u = k / n; t = t0 + (t1 - t0) * u; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(u * 5)); w = 2 * math.pi * k / fps; root.matrix_world = __import__('mathutils').Matrix.Translation((p[0] + side[0], p[1] + side[1], .03 * math.sin(w / 2.6))) @ __import__('mathutils').Euler((R(1.4) * math.sin(w / 3.7), R(.7) * math.sin(w / 2.9), math.atan2(d[1], d[0]))).to_matrix().to_4x4(); c = seen(s, s.camera, Vector((p[0] + side[0], p[1] + side[1], RIVER + 2.5))); x, y = round(c.x * W - pw / 2), round((1 - c.y) * H - ph * .52); out.append((x, y)); f = '%s-%04d.png' % (path, k)
+        u = sail(k); t = t0 + (t1 - t0) * u; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(u * 5)); w = 2 * math.pi * k / fps; wake_at(p[0] + side[0], p[1] + side[1], math.atan2(d[1], d[0])); root.matrix_world = __import__('mathutils').Matrix.Translation((p[0] + side[0], p[1] + side[1], .03 * math.sin(w / 2.6))) @ __import__('mathutils').Euler((R(1.4) * math.sin(w / 3.7), R(.7) * math.sin(w / 2.9), math.atan2(d[1], d[0]))).to_matrix().to_4x4(); c = seen(s, s.camera, Vector((p[0] + side[0], p[1] + side[1], RIVER + 2.5))); x, y = round(c.x * W - pw / 2), round((1 - c.y) * H - ph * .52); out.append((x, y)); f = '%s-%04d.png' % (path, k)
         if k < a or k > b or os.path.exists(f) or x < 0 or x + pw > W: continue
         s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x / W, (x + pw) / W, 1 - (y + ph) / H, 1 - y / H; bpy.context.view_layer.update(); z = time.time()
         for v in V: v.outputs[0].default_value = (k / fps / ROUND) % 1
+        for q, e, z0, h in J: w = 2 * math.pi * (k / fps / ROUND); q.rotation_euler = (e[0] + R(1.3) * math.sin(3 * w + h), e[1] + R(.6) * math.sin(2 * w + h * 2), e[2] + R(.5) * math.sin(w + h)); q.location.z = z0 + .035 * math.sin(2 * w + h * 1.7)      # the moored boats rock as in moments()
         s.render.filepath = f; s.render.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('glide', k, round(time.time() - z), 's', flush=True)
     json.dump(dict(size=(pw, ph), picture=(W, H), fps=fps, at=out), open(path + '.json', 'w'))
+
+
+def sail(k):
+    """How far along its way (0 to 1) the boat under sail is at picture k. SAIL=8760,4876: the whole way of 548 m takes 8760 pictures (1.5 m a second, a light evening air), and picture 0 finds the boat where it would be after 4438."""
+    n, a = (float(v) for v in os.environ.get('SAIL', '8760,4876').split(',')); return (k + a) / n % 1
 
 
 BOATS = []
@@ -208,10 +214,27 @@ def flicker(u):
     for i, o in enumerate(L): e = o.get('full') or o.data.energy; o['full'] = e; k = lambda m, p: math.sin(2 * math.pi * m * u + i * 1.7 + p); o.data.energy = e * (1 + .06 * k(5, 0) + .05 * k(11, 1) + .03 * k(23, 2) - .12 * max(0, k(2, 3)) ** 16)
 
 
+def wake(n, x, y, h):
+    """What a boat under sail leaves behind it on the water h: two low swells that open from the bow, and between them a lane where the ripples are pressed flat. Nothing is there until wake_at() says where the boat is."""
+    v = {}
+    for k in ('x', 'y', 'c', 's', 'on'): q = n.N.new('ShaderNodeValue'); q.name = 'wake_' + k; q.outputs[0].default_value = 0.; v[k] = q.outputs[0]
+    M = n.math; dx, dy = M('SUBTRACT', x, v['x']), M('SUBTRACT', y, v['y']); lx = M('ADD', M('MULTIPLY', dx, v['c']), M('MULTIPLY', dy, v['s'])); ly = M('ABSOLUTE', M('SUBTRACT', M('MULTIPLY', dy, v['c']), M('MULTIPLY', dx, v['s']))); d = M('SUBTRACT', 6.5, lx)
+    live = M('MULTIPLY', v['on'], M('MULTIPLY', n.step(0., 4., d), M('EXPONENT', M('MULTIPLY', d, -1 / 26.)))); bell = lambda q: M('EXPONENT', M('MULTIPLY', M('MULTIPLY', q, q), -1.))
+    arm = bell(M('DIVIDE', M('SUBTRACT', ly, M('MULTIPLY', d, .30)), M('ADD', .55, M('MULTIPLY', d, .035)))); lane = M('MULTIPLY', live, bell(M('DIVIDE', ly, M('ADD', 1.3, M('MULTIPLY', d, .10)))))
+    swell = M('MULTIPLY', M('MULTIPLY', live, arm), M('ADD', .075, M('MULTIPLY', .03, M('SINE', M('MULTIPLY', d, 1.7))))); return M('ADD', M('MULTIPLY', h, M('SUBTRACT', 1., M('MULTIPLY', lane, .8))), swell)
+
+
+def wake_at(x, y, turn, on=1.):
+    for m in bpy.data.materials:
+        if m.use_nodes:
+            for q in m.node_tree.nodes:
+                if q.name.startswith('wake_'): q.outputs[0].default_value = dict(x=x, y=y, c=math.cos(turn), s=math.sin(turn), on=on)[q.name[5:].split('.')[0]]
+
+
 def river_water():
     """A slow silty river in the evening air: waves of a few metres, ripples and the finest shiver on top, glassy lanes between, greener in the depth, brown where the mud is stirred along the bank."""
     o = water(RIVER, '#0d1712', 1., .03); m = o.data.materials[0]; n = Nodes(m.node_tree); b = next(q for q in n.N if q.type == 'BSDF_PRINCIPLED'); p = n.node('NewGeometry', 0); x, y, z = n.xyz(p); lane = n.step(.40, .62, n.noise(n.comb(n.math('MULTIPLY', x, .010), n.math('MULTIPLY', y, .035), 0.), 1., 4, .55, .8)); f = lambda k, dx, a: flowing(n, lambda t: n.node('TexNoise', 0, dict(noise_dimensions='4D'), Vector=n.comb(n.math('MULTIPLY', n.math('ADD', x, n.math('MULTIPLY', t, .30)), k * dx), n.math('MULTIPLY', n.math('SUBTRACT', y, n.math('MULTIPLY', t, .26)), k), k * 7.), W=n.math('MULTIPLY', t, .16 * k ** .5), Scale=1., Detail=3., Roughness=.55, Distortion=a))
-    h = n.math('ADD', n.math('MULTIPLY', f(.30, .55, .5), .16), n.math('MULTIPLY', n.math('ADD', .25, lane), n.math('ADD', n.math('MULTIPLY', f(1.5, .6, .6), .060), n.math('MULTIPLY', f(6., .7, .3), .011)))); q = n.N.new('ShaderNodeBump'); q.inputs['Distance'].default_value = 1.; q.inputs['Strength'].default_value = 1.; n.put(q.inputs['Height'], h); n.L.new(q.outputs[0], b.inputs['Normal']); n.put(b.inputs['Roughness'], n.math('ADD', .02, n.math('ADD', n.math('MULTIPLY', lane, .05), n.math('MULTIPLY', n.step(150., 900., n.vec('LENGTH', p)), .16))))
+    h = n.math('ADD', n.math('MULTIPLY', f(.30, .55, .5), .16), n.math('MULTIPLY', n.math('ADD', .25, lane), n.math('ADD', n.math('MULTIPLY', f(1.5, .6, .6), .060), n.math('MULTIPLY', f(6., .7, .3), .011)))); h = wake(n, x, y, h); q = n.N.new('ShaderNodeBump'); q.inputs['Distance'].default_value = 1.; q.inputs['Strength'].default_value = 1.; n.put(q.inputs['Height'], h); n.L.new(q.outputs[0], b.inputs['Normal']); n.put(b.inputs['Roughness'], n.math('ADD', .02, n.math('ADD', n.math('MULTIPLY', lane, .05), n.math('MULTIPLY', n.step(150., 900., n.vec('LENGTH', p)), .16))))
     silt = n.mix(n.noise(p, .02, 4), '#39412c', '#5a4d34'); u = next(q for q in n.N if q.type == 'OUTPUT_MATERIAL'); mx = n.N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .22; n.L.new(b.outputs[0], mx.inputs[1]); n.L.new(n.node('BsdfDiffuse', 0, None, Color=silt), mx.inputs[2]); n.L.new(mx.outputs[0], u.inputs[0])
 
 
@@ -332,6 +355,7 @@ def smoke():
 
 # ------------------------------------------------------------------ the march on the road below
 def road():
+    if os.environ.get('MARCH'): import start_march; return start_march.road()      # the army on its way, picture by picture
     at = lambda s: (lambda i, f: (ROAD[i] * (1 - f) + ROAD[i + 1] * f, math.degrees(math.atan2(*(ROAD[i + 1] - ROAD[i])[[1, 0]]))))(int(s), s % 1); k = 1.35
     def put(name, s, side=0., size=1., col='#a81f16'): p, a = at(s); q = R(a + 90); bake(name, (p[0] + side * math.cos(q), p[1] + side * math.sin(q), p[2] - .05), k * size, a, col)
     # ROAD has 30 steps between its points: number 60 is at x 48
@@ -669,5 +693,5 @@ def tablet(w, h):
 if __name__ == '__main__' and WHAT == 'tablet': tablet(W, H); snap(os.path.join(OUT, 'tablet.png'))
 elif __name__ == '__main__' and WHAT == 'chain': chain(); snap(os.path.join(OUT, 'chain.png'))
 elif __name__ == '__main__':
-    n, _, p = WHAT.partition(':'); o = os.environ.get('ONLY'); view(o and o.split(','), p and p.split(',')); anchors(os.path.join(OUT, 'anchors_%s%s.json' % (n, '_tall' if TALL else ''))); (glide if os.environ.get('GLIDE') else moments)(os.path.join(OUT, n)) if MOVE else snap(os.path.join(OUT, n + '.png'))
+    n, _, p = WHAT.partition(':'); o = os.environ.get('ONLY'); view(o and o.split(','), p and p.split(',')); anchors(os.path.join(OUT, 'anchors_%s%s.json' % (n, '_tall' if TALL else ''))); (__import__('start_march').march if os.environ.get('MARCH') else glide if os.environ.get('GLIDE') else moments)(os.path.join(OUT, n)) if MOVE else snap(os.path.join(OUT, n + '.png'))
     f = os.path.join(OUT, '_chart%d.png' % os.getpid()); os.path.exists(f) and os.remove(f)

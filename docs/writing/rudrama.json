@@ -44,7 +44,7 @@
    "More men are running from the palace to the gate!"
   ],
   "won": "The gate was open, and the lords who had shut it were gone. From the next day Rani Rudrama Devi had to rule those who had only watched.",
-  "lost": "The gate stayed shut, and the lords who had waited made up their minds against the Rani. Show her to them before you show her to the wall.",
+  "lost": "The gate stayed shut, and the lords who had waited made up their minds against the Rani. Let the lords see the Rani first, and go to the wall after that.",
   "truth": "<b>What happened about 1262:</b> there was a revolt when Rani Rudrama Devi came to rule, and she was stronger. Inscriptions show it: several lords later called themselves pillars of the kingdom, or punishers of traitors. The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers. In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rudrama_Devi"
@@ -112,7 +112,7 @@
   "goals": [
    "Hold the camp until evening",
    "Bring the messenger to the road to Warangal",
-   "No soldier near the queen runs away"
+   "No soldier near the Rani runs away"
   ],
   "messages": [
    "They are putting up the Rani’s tent on the hill, where everyone can see it.",
