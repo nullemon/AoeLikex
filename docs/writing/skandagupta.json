@@ -5,9 +5,9 @@
   "title": "A Night on the Bare Earth",
   "when": "Somewhere in the Gupta empire, about 455",
   "story": "<b>Prince Skandagupta</b> of the Guptas had lost a battle. His father the emperor was dead or dying, and that day his army had been beaten. The enemy had gold, many soldiers and good reason to be cheerful. The prince’s men were scattered over the dark fields. Some sat by small fires, some had thrown their shields away, and nobody knew who was still alive. The prince’s tent was lost. A servant looked for a bed for him. The prince told him to stop looking. That night he slept on the ground, like everyone else.",
-  "hint": "Go from fire to fire in the dark, gather your men, and attack at first light while the enemy still feasts.",
+  "hint": "Go from fire to fire in the dark, gather the men, and attack at first light while the enemy still feasts.",
   "goals": [
-   "Gather your men from eight campfires",
+   "Gather the men from eight campfires",
    "Beat the enemy camp at sunrise",
    "Keep Prince Skandagupta alive"
   ],
@@ -29,7 +29,7 @@
    "First light is still far off. Let the men rest in the dark, well away from the camp and its watch.",
    "Prince Skandagupta is wounded. Take him out of the fight!",
    "Three elephants wait by the river: bring Prince Skandagupta to them",
-   "Gather your men from eight campfires: 3 of 8",
+   "Gather the men from eight campfires: 3 of 8",
    "Beat the enemy camp at sunrise: first light in 4:31",
    "Beat the enemy camp at sunrise: 47 men, they wake in 2:36",
    "Beat the enemy camp: 47 men, awake and in ranks",
@@ -55,7 +55,7 @@
    "He has feasted all night. He is slow.",
    "He won yesterday. He eats, drinks and sings, and he is still wide awake.",
    "He is feasting, and still wide awake.",
-   "Prince Skandagupta was wounded, and his men carried him into the dark fields. Keep him behind your soldiers."
+   "Prince Skandagupta was wounded, and his men carried him into the dark fields. Keep him behind the soldiers."
   ],
   "won": "The sun was up, and Prince Skandagupta still had earth on his clothes. Somewhere his mother was waiting for news.",
   "lost": "The morning came, and the prince had too few men. Go to more fires, and look for the ones who have none.",
@@ -136,7 +136,7 @@
    "Huna Lancer",
    "Armoured rider. He waits where the archers lead those who follow.",
    "A rider in armour with a long lance. He waits where the archers lead those who follow them. Meet him with spears.",
-   "Samrat Skandagupta was wounded, and his guards carried him behind the walls. Keep him behind your spearmen when the riders come."
+   "Samrat Skandagupta was wounded, and his guards carried him behind the walls. Keep him behind the spearmen when the riders come."
   ],
   "won": "The Hunas rode home hungry. The farmers came back, and they looked for their doors.",
   "lost": "The storehouses were burning, and in winter the empire would be hungry. Leave the riders alone and guard the grain.",

@@ -64,7 +64,7 @@ export const risthal = {
   post: (g, k0, h, d, k = k0 % 2 === 0 ? 0 : k0 === 1 ? 2 : 3) => (k === 0 ? { x: h.x + d.x * 15, y: h.y + d.y * 15 } : k === 1 ? { x: h.x + d.x * 8 + d.y * 9, y: h.y + d.y * 8 - d.x * 9 } : k === 2 ? { x: h.x - d.x * 4 - d.y * 10, y: h.y - d.y * 4 + d.x * 10 } : { x: h.x - d.x * 4 + d.y * 10, y: h.y - d.y * 4 - d.x * 10 }), // where each troop of riders screens the column
   dress(g) {
     for (const u of g.ents) if (!u.dead && u.kind === 'unit') {
-      if (u.type === 'hunaelephant') { if (u.bolt) called(u, 'Frightened Elephant', 'The arrows have frightened it. It runs back up the road, and nobody stops it.', { speed: 2.9 }); else if (u.owner === 0) called(u, 'Elephant of Malwa', 'Its driver has climbed down. It walks home as long as three of your men walk beside it. Men who stand near it with nothing to do go with it.', { speed: LED }); else called(u, 'Elephant of Toramana', UNITS.hunaelephant.desc, { speed: PACE }); }
+      if (u.type === 'hunaelephant') { if (u.bolt) called(u, 'Frightened Elephant', 'The arrows have frightened it. It runs back up the road, and nobody stops it.', { speed: 2.9 }); else if (u.owner === 0) called(u, 'Elephant of Malwa', 'Its driver has climbed down. It walks home as long as three soldiers walk beside it. Men who stand near it with nothing to do go with it.', { speed: LED }); else called(u, 'Elephant of Toramana', UNITS.hunaelephant.desc, { speed: PACE }); }
       else if (u.keeper) called(u, 'Elephant Guard', 'He walks beside his elephant and does not leave it.', { hp: 62 });
     }
   },
@@ -105,7 +105,7 @@ export const risthal = {
         if (E.fright >= 100) { E.bolt = g.time; E.take = 0; E.order = null; say(g, 'An elephant has taken fright. It runs back up the road. Out of its way!', true); ping(g, E); continue; }
         const ring = near(g, 0, E, RING).length, guards = all.filter((u) => far(u, E) < (u.troop !== undefined && !u.away ? AWAY : CLOSE)).length; // as long as the driver sees riders he stays where he is
         E.take = Math.max(0, Math.min(1, E.take + (ring >= 5 && !guards ? 1 / TAKE[lvl] : -0.4 / TAKE[lvl]))); if (ring >= 4) { E.order = null; E.path = null; }
-        if (E.take >= 1) { E.owner = 0; E.take = 0; E.lone = 0; E.fright = 0; E.order = null; T.caught = (T.caught || 0) + 1; ping(g, E); if (E.col === 1 && !T.sent) { T.sent = 1; T.more = g.time + 15; } if (!once('first', 'The first driver climbs down. He is shaking. Give him water.', E)) say(g, 'Another driver climbs down. The elephant is yours.'); }
+        if (E.take >= 1) { E.owner = 0; E.take = 0; E.lone = 0; E.fright = 0; E.order = null; T.caught = (T.caught || 0) + 1; ping(g, E); if (E.col === 1 && !T.sent) { T.sent = 1; T.more = g.time + 15; } if (!once('first', 'The first driver climbs down. He is shaking. Give him water.', E)) say(g, 'Another driver climbs down. The elephant is taken.'); }
       } else if (!E.home) {
         const led = near(g, 0, E, 5).length >= WITH, theirsNear = all.filter((u) => far(u, E) < 3.2).length;
         if (far(E, CANE) < 5.5) { E.home = 1; E.order = null; T.home++; if (T.home === NEED) once('four', 'Four elephants. They are eating our sugar cane.', CANE); else if (T.home < NEED) say(g, `${['One elephant', 'Two elephants', 'Three elephants'][T.home - 1]} in the cane field.`); continue; }
@@ -173,7 +173,7 @@ export const risthal = {
   dust(g) { const T = g.task, E = theirs(g); return T.won ? [] : T.cols.map((C, c) => ({ C, E: E.filter((e) => e.col === c) })).filter((x) => x.C.moving && x.E.length).map((x) => ({ ...mid(x.E), big: true })); },
   tasks(g) {
     const T = g.task, E = theirs(g), ours = taken(g).length, tor = mine(g, 1, 'toramana')[0], out = [{ text: `Elephants home: ${T.home} of ${NEED}`, bar: Math.min(1, T.home / NEED) }];
-    if (ours > T.home) out.push({ text: `Led by your men: ${ours - T.home}` });
+    if (ours > T.home) out.push({ text: `Led by the king’s men: ${ours - T.home}` });
     if (T.tor === 'charge') { out.push({ text: `Drive Toramana away${tor ? ` (${Math.round((tor.hp / tor.maxHp) * 100)}%)` : ''}`, bad: true }); return out; }
     out.push({ text: `Still with Toramana: ${E.length}`, bad: E.length + ours < NEED + 1 });
     const take = Math.max(0, ...E.map((e) => e.take)), fear = Math.max(0, ...E.map((e) => e.fright)), riders = foes(g).filter((u) => u.troop !== undefined && !u.away).length;
@@ -188,7 +188,7 @@ export const risthal = {
   truth: '<b>What happened about 515:</b> for a long time nobody knew. In 1983 a stone was found at Risthal, near Mandsaur. It says that King Prakashadharma beat Toramana and made his title of a great king an empty word. It also says that he shot down Toramana’s elephants with arrows, and had seats made from their tusks for holy men. In the game nobody harms them. Toramana was no mere robber: coins and other stones show him as a king with governors and scribes. Until that stone was found, hardly anybody knew the king who had beaten him.',
   ending(g) {
     if (g.over === 'victory') return ['The elephants of Malwa', 'Toramana was gone, and his elephants were standing in the river of Malwa and splashing. Now everybody knew where Malwa was.'];
-    if (g.task.end === 'king') return ['King Prakashadharma is wounded', 'King Prakashadharma was wounded, and his men carried him home to Dashapura. Keep him behind your spearmen, and away from the riders.'];
+    if (g.task.end === 'king') return ['King Prakashadharma is wounded', 'King Prakashadharma was wounded, and his men carried him home to Dashapura. Keep him behind the spearmen, and away from the riders.'];
     return [g.task.end === 'spent' ? 'Too few are left' : 'Toramana keeps his elephants', 'Toramana had kept his elephants, and King Prakashadharma had lost his army. Get the riders away first, and be patient.'];
   },
 };

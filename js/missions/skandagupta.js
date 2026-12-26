@@ -55,8 +55,8 @@ export const bareearth = {
     sights: [...FIRES.map((f) => ['campfire', f.p[0], f.p[1]]), ['campfire', M.Picket[0], M.Picket[1]], ...FEAST.map(([x, y]) => ['campfire', x, y]), ['haystack', M.Start[0] - 3, M.Start[1] + 2], ['cart', M.Camp[0] + 9, M.Camp[1] + 9], ['cart', M.Camp[0] + 11, M.Camp[1] + 6], ['pots', M.Camp[0] - 1, M.Camp[1] + 8]],
   }),
   story: '<b>Prince Skandagupta</b> of the Guptas had lost a battle. His father the emperor was dead or dying, and that day his army had been beaten. The enemy had gold, many soldiers and good reason to be cheerful. The prince’s men were scattered over the dark fields. Some sat by small fires, some had thrown their shields away, and nobody knew who was still alive. The prince’s tent was lost. A servant looked for a bed for him. The prince told him to stop looking. That night he slept on the ground, like everyone else.',
-  hint: 'Go from fire to fire in the dark, gather your men, and attack at first light while the enemy still feasts.',
-  goals: ['Gather your men from eight campfires', 'Beat the enemy camp at sunrise', 'Keep Prince Skandagupta alive'],
+  hint: 'Go from fire to fire in the dark, gather the men, and attack at first light while the enemy still feasts.',
+  goals: ['Gather the men from eight campfires', 'Beat the enemy camp at sunrise', 'Keep Prince Skandagupta alive'],
 
   setup(g) {
     begin(g, { fire: FIRES.map(() => 0), sit: FIRES.map(() => 0), got: 0, tusk: 0, said: {}, leg: [0, 0, 0], woke: 0, rout: 0, alarm: 0, first: 0 }); for (const p of g.players) { p.age = 2; p.popCap = 200; }
@@ -128,7 +128,7 @@ export const bareearth = {
   rings(g) { const T = g.task, R = reach(g), out = FIRES.flatMap((f, k) => (T.fire[k] ? [] : [{ x: f.at.x, y: f.at.y, r: R }])); if (!T.tusk && T.said.tusk) out.push({ x: TUSKERS.x, y: TUSKERS.y, r: Math.max(5.5, R) }); if (T.said.false && mine(g, 1).some((u) => u.picket)) out.push({ x: PICKET.x, y: PICKET.y, r: 7, bad: true }); if (g.time > DAWN && !T.rout) out.push({ x: CAMP.x, y: CAMP.y, r: 12, bad: true }); return out; },
   tasks(g) {
     const T = g.task, K = mine(g, 0, 'skandaprince')[0], left = DAWN + WAKE[g.difficulty] - g.time, n = mine(g, 1).filter((u) => u.camp && !u.fled).length;
-    return [{ text: `Gather your men from eight campfires: ${T.got} of 8`, bar: T.got / 8 },
+    return [{ text: `Gather the men from eight campfires: ${T.got} of 8`, bar: T.got / 8 },
       T.rout ? { text: 'Beat the enemy camp at sunrise: they run' } : T.woke ? { text: `Beat the enemy camp: ${n} men, awake and in ranks`, bad: true } : g.time < DAWN ? { text: `Beat the enemy camp at sunrise: first light in ${clock(DAWN - g.time)}` } : { text: `Beat the enemy camp at sunrise: ${n} men, they wake in ${clock(left)}`, bad: left < 60 },
       { text: `Keep Prince Skandagupta alive${health(K)}`, bad: !!K && K.hp < K.maxHp * 0.4 }, ...(T.tusk || !T.said.tusk ? [] : [{ text: 'Three elephants wait by the river: bring Prince Skandagupta to them' }])];
   },
@@ -137,7 +137,7 @@ export const bareearth = {
   truth: '<b>What happened about 455:</b> a stone pillar at Bhitari tells it. Samrat Skandagupta had it set up himself. The fortune of his family had fallen. He spent a night on the bare earth, and then he beat enemies who had grown rich and strong. Afterwards he went to his mother, and she had tears of joy in her eyes. Who the enemies were nobody can say. Some read the name of a people, the Pushyamitras. Others read only a word for enemies, and think that he fought his own relatives for the throne. Later kings of his house left his name out of their family list.',
   ending(g) {
     if (g.over === 'victory') return ['Earth on the prince’s clothes', 'The sun was up, and Prince Skandagupta still had earth on his clothes. Somewhere his mother was waiting for news.'];
-    if (g.task.end === 'prince') return ['Prince Skandagupta is wounded', 'Prince Skandagupta was wounded, and his men carried him into the dark fields. Keep him behind your soldiers.'];
+    if (g.task.end === 'prince') return ['Prince Skandagupta is wounded', 'Prince Skandagupta was wounded, and his men carried him into the dark fields. Keep him behind the soldiers.'];
     return ['Too few men', 'The morning came, and the prince had too few men. Go to more fires, and look for the ones who have none.'];
   },
 };
@@ -306,7 +306,7 @@ export const granaries = {
   truth: '<b>What happened in the north-west:</b> Samrat Skandagupta’s pillar says that he met the Hunas in close battle and that the earth shook. Another stone says that even foreign enemies admitted his victory. They were probably the Hunas. Where it was, and in which year, we do not know. The Hunas left no word about it. They came back some fifty years later, and then the empire was too weak. His gold coins held less gold for a time; perhaps the wars had cost too much. About 456 a great dam in Gujarat broke. His governor’s son had it built up again. That is written on the same rock as the victory.',
   ending(g) {
     if (g.over === 'victory') return ['The riders go home hungry', 'The Hunas rode home hungry. The farmers came back, and they looked for their doors.'];
-    if (g.task.end === 'samrat') return ['Samrat Skandagupta is wounded', 'Samrat Skandagupta was wounded, and his guards carried him behind the walls. Keep him behind your spearmen when the riders come.'];
+    if (g.task.end === 'samrat') return ['Samrat Skandagupta is wounded', 'Samrat Skandagupta was wounded, and his guards carried him behind the walls. Keep him behind the spearmen when the riders come.'];
     return ['The grain is burning', 'The storehouses were burning, and in winter the empire would be hungry. Leave the riders alone and guard the grain.'];
   },
 };
