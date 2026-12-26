@@ -525,3 +525,4 @@ mkdir -p render-out/tallgrass && SAMPLES=32 THREADS=4 python3 tools/blender/tall
 mkdir -p render-out/tallgrass && SAMPLES=32 THREADS=4 python3 tools/blender/tallgrass.py render-out/tallgrass straw 1
 mkdir -p render-out/bigwall2 && python3 tools/blender/hurt.py render-out/bigwall2 gate_x
 mkdir -p render-out/bigwall2 && python3 tools/blender/hurt.py render-out/bigwall2 gate_x_a4
+mkdir -p render-out/bigwall2 && python3 tools/blender/soak.py render-out/bigwall2 gate_x_a2
