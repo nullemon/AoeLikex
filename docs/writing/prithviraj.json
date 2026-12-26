@@ -43,11 +43,11 @@
    "Keep Prithviraj Chauhan alive"
   ],
   "messages": [
-   "A village. The people stand in their doorways and watch how you behave.",
+   "A village. The people stand in their doorways and watch the army.",
    "Banners before Mahoba! The singers say that Alha and Udal lead them.",
    "The field is ours. Now turn round. The river is far away.",
-   "You left this village in peace. It lets the army pass.",
-   "You robbed this village. Carts and thorn hedges close the road.",
+   "The army left this village in peace. Now the village lets it pass.",
+   "The army robbed this village. Carts and thorn hedges close the road.",
    "Nobody touches the villagers! If one of them dies, all is lost.",
    "The river! Count your men as they cross."
   ],
@@ -70,11 +70,11 @@
   "nr": 4,
   "title": "Second Tarain",
   "when": "Tarain in Haryana, 1192",
-  "story": "The year before, Prithviraj Chauhan had broken him on this field, and he was carried away wounded. Now Muhammad of Ghor was back. The king wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So the king’s camp went to sleep. Across the dry stream the fires of Ghor were burning, row beside row. It was still dark. The first arrows were falling among the tents. The riders of Ghor shot and turned away, and shot again. They want to be followed. Every horse that runs after them is a horse less at noon.",
+  "story": "The year before, Prithviraj Chauhan had beaten Muhammad of Ghor on this field, and Muhammad was carried away wounded. Now he was back. The king wrote to him that he might go home in peace. Muhammad answered politely that he must first ask his brother. So the king’s camp went to sleep. Across the dry stream the fires of Ghor were burning, row beside row. It was still dark. The first arrows were falling among the tents. The riders of Ghor shot and turned away, and shot again. They want to be followed. Every horse that runs after them is a horse less at noon.",
   "hint": "Stay close to Prithviraj Chauhan and do not chase archers. Hold until evening, or wound Muhammad of Ghor.",
   "goals": [
    "Hold until late afternoon, and keep your elephants and your middle line standing",
-   "Or wound Muizz ad-Din",
+   "Or wound Muhammad of Ghor",
    "Keep Prithviraj Chauhan alive"
   ],
   "messages": [
