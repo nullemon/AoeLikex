@@ -42,7 +42,7 @@ Every battle was won within three tries, and none stopped with a program error. 
 
 **Texts to mend before recording or publishing:** “If he falls, all is lost” on the cards of Prince and Samrat Skandagupta (`js/data.js:1436`, `:1437`, `:1442`, `:1443` on `claude/build-rudrama`): better “If he is wounded, the battle is lost.” “King” is missing before Toramana and Mihirakula in goals and messages (list in part 2). “Keep Rani Rudrama Devi alive” is better as “Keep Rani Rudrama Devi safe”. “1 rebels” and “1 riders” need the singular.
 
-**For the owner to decide:** the truth text of The Old Queen says plainly that the Rani had died and that historians think Amba-deva’s men killed her. It is what the stone and the historians say; is it to stay so plain?
+**Decided by the owner:** the truth text of The Old Queen stays as it is. It says plainly that the Rani had died and that historians think Amba-deva’s men killed her. Do not change it.
 
 ## Rani Rudrama Devi
 
@@ -109,7 +109,7 @@ There was no defeat, so there is no defeat sheet to compare. From the code: "The
 
 What was good: the white ring around the Rani explains the whole battle at one look; "They have seen the Rani. They turn round and stand." is the best message of the three battles; the light fades towards evening; I saw nobody strike at her, and no text shows her as beaten.
 
-Text rules: messages and goals are clean. For the owner to decide: the truth part says that she "had died", that Amba-deva's men "killed them", and "killing an old woman would have shamed him" (rudrama.js:329). It is history, outside title, goal and message, but it is the plainest telling of her death in the game. The general is "Mallikarjuna" without his title in one message ("Mallikarjuna asks the Rani once more to go", rudrama.js:322), and "the Rani" stands without her name in most messages and in both defeat texts. "1 riders hold it" is wrong English (rudrama.js:398).
+Text rules: messages and goals are clean. The owner has decided that the truth part stays as it is: it says that she "had died", that Amba-deva's men "killed them", and "killing an old woman would have shamed him" (rudrama.js:329). It is history, outside title, goal and message, but it is the plainest telling of her death in the game. The general is "Mallikarjuna" without his title in one message ("Mallikarjuna asks the Rani once more to go", rudrama.js:322), and "the Rani" stands without her name in most messages and in both defeat texts. "1 riders hold it" is wrong English (rudrama.js:398).
 
 Not seen: both defeats; what happens when the general is wounded; what happens when the messenger is caught.
 
