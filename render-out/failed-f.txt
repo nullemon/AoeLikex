@@ -18,3 +18,8 @@ picture 7 310.1 s
 12:59.470  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0019.png.part.png'
 picture 19 284.6 s
 Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 1,13,25,37,49,61,73,85
+picture 37 319.5 s
+14:57.968  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0049.png.part.png'
+picture 49 317.6 s
+Killed
