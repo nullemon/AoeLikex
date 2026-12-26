@@ -26,18 +26,18 @@ const DAYS = [
 const fewer = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.91 : n); // at Vatapi the hard level is hard enough
 const ALLOWED = { easy: 16, standard: 11, hard: 11 };
 
-// The town on the river: rows of houses along two lanes down to the bank, the market in the middle
-const MAHISHMATI = [['house', 37, 64], ['house', 40, 63], ['house', 43, 63], ['house', 46, 63], ['house', 49, 61], ['storehouse', 49, 64], ['house', 37, 67], ['market', 40, 66], ['house', 46, 66], ['house', 37, 70], ['house', 40, 70], ['house', 43, 72], ['house', 46, 69], ['house', 37, 73], ['house', 40, 73]];
+// The town on the river: rows of houses along a street, a second one that crosses it and goes down to the bank, and the market at the corner
+const MAHISHMATI = [['house', 35, 65], ['house', 38, 65], ['house', 41, 65], ['house', 45, 65], ['house', 48, 65], ['house', 38, 61], ['house', 41, 61], ['house', 45, 61], ['house', 49, 61], ['house', 38, 69], ['house', 41, 69], ['market', 45, 69], ['storehouse', 49, 70], ['house', 38, 73], ['house', 41, 73]];
 
 // Elephants in the pass
 const steep = {}, clumsy = (type) => (steep[type] ||= { ...UNITS[type], name: UNITS[type].hero ? UNITS[type].name : `${UNITS[type].name}, on the steep path`, atk: UNITS[type].atk * 0.5, armor: -4, cooldown: UNITS[type].cooldown * 1.4, speed: UNITS[type].speed * 0.7 });
 const listed = (men) => { const n = Object.entries(men).filter(([k]) => k !== 'harsha').reduce((s, [, m]) => s + m, 0); return men.harsha ? 'Harsha himself, with elephants and his guard' : men.elephant ? 'elephants, and men on foot around them' : n < 6 ? 'only a few riders, dragging branches behind them. It is a trick' : men.horseman ? 'many riders' : 'a column of spears and bows'; };
 
 export const narmada = {
-  names: ['Chalukyas', 'Harsha'], flags: ['chalukya', 'harsha'], weather: 'fair', nobuild: true, notrain: true,
+  names: ['Chalukyas', 'Harsha'], flags: ['chalukya', 'harsha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
   land: country.with({
     woods: 'hills', starts: [M.Camp, M.TopM], soil: [0.98, 0.94, 0.88], grow: groves(country),
-    sights: [['cart', M.Camp[0] + 3.5, M.Camp[1] - 5.5], ['cow2', M.Camp[0] + 5.1, M.Camp[1] - 4.4], ['well', 44.5, 66.5], ['haystack', 43.5, 69.5], ['peafan', 56.5, 47.5]],
+    sights: [['cart', M.Camp[0] + 3.5, M.Camp[1] - 5.5], ['cow2', M.Camp[0] + 5.1, M.Camp[1] - 4.4], ['well', 43.9, 67.9], ['haystack', 35.4, 70.6], ['peafan', 56.5, 47.5]],
   }),
   story: 'You are <b>Pulakeshin II</b>, king of the Chalukyas and lord of the Deccan. North of you rules Samrat Harsha. Many kings have bowed to him, and now he comes for the south. Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada. He has more men than you, and he can choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths. Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.',
   hint: 'Keep a few men at each pass to see who is coming. Meet the real attacks on the steep path.',

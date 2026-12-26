@@ -389,7 +389,7 @@ export const behind = (u) => u.x - u.y > 20.5, RIGHT = spot(44, 19), LEFT = spot
 const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord: 'mahdi', name: 'left' }], HOLDS = 300, STRUCK = 72, RIDES = 190, crew = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.84 : n); // how long they fight on without the Maharana; when he is hit at the latest; when Babur's wings come out by themselves
 
 export const khanwa = {
-  names: ['Mewar', 'Babur'], flags: ['mewar', 'timurid'], weather: 'haze', nobuild: true, notrain: true,
+  names: ['Mewar', 'Babur'], flags: ['mewar', 'timurid'], weather: 'haze', folk: true, nobuild: true, notrain: true,
   land: field.with({ woods: 'plains', wells: 0, starts: [[24, 74], [67, 25]], sights: [['well', 82.5, 30.5], ['well', 72.5, 24.5], ['cart', 8.5, 70.5], ['cart', 2.5, 61.5], ['haystack', 10.5, 60.5], ['cart', 70.5, 28.5], ['haystack', 84.5, 25.5], ['cow2', 86.5, 27.5]] }),
   story: 'There they are, behind their wagons. Babur has had carts tied together with chains, and between them stand cannon and men with matchlocks. You are <b>Maharana Sanga</b>. They say that you have won eighteen great battles. You have one eye, one arm and eighty scars. Behind you stand the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break his wings, and come to the guns from behind.',
   hint: 'Stay away from the front of the wagons, break one wing and take the guns from behind.',

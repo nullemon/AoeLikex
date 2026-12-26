@@ -45,7 +45,7 @@ const SAID = ['One machine burns. The whole valley can see it.', 'The second one
 
 export const ranthambore = {
   names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
-  land: rock.with({ woods: 'hills', wells: 0, starts: [[42, 50], [74, 80]], sights: [['pavilion', 36.5, 53.5], ['well', 55.5, 56.5], ['cart', 50.5, 56.6], ['haystack', 61.8, 55.4], ['haystack', 80.6, 74.5], ['cart', 80.4, 78.8]] }),
+  land: rock.with({ woods: 'hills', wells: 0, starts: [[42, 50], [74, 80]], sights: [['pavilion', 36.5, 53.5], ['well', 55.5, 56.5], ['cart', 50.5, 56.6], ['haystack', 61.8, 55.4], ['haystack', 80.6, 74.5], ['kund_sand', 51.5, 54.5], ['kund_sand', 64.5, 55.5], ['kund_sand', 42.5, 56.5], ['cart', 80.4, 78.8]] }),
   story: 'You are <b>Hammir Dev Chauhan</b>, king of Ranthambore. Your fort stands on a rock, and tigers live in the hills around it. Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain. Now he wants the rock too, and he has ordered machines that throw great stones. The path is steep, and the machines are heavy. From the wall you can only wait for them. Outside the gate you can burn them. He is an old man, and he counts his dead.',
   hint: 'Ride out and burn the three stone throwers while they are still on the steep path.',
 
@@ -395,6 +395,7 @@ const RIM4 = [[33, 49], [39, 49], [39, 46], [50, 46], [50, 42], [81, 42], [81, 4
 export const GATE4 = spot(56, 42.5), TOP = spot(45, 51.8), MINE = spot(62, 55.4), LOWER = spot(10.9, 51.1), RAN = spot(47.2, 80.8), RAMP = spot(45.5, 61.5), within4 = inside(RIM4);
 const OLD = spot(66, 26), FOOT = spot(45.5, 67.6), PIT = spot(48, 75), CARRY = 14, NEAR = 68, LIT = 6, MEN = 5, TOLL = { easy: 4, standard: 6, hard: 7 }; // CARRY: how many carry bags; NEAR: from here on fire reaches the ramp; LIT: seconds the men need for it; TOLL: what a stone takes from it
 const GROW = { easy: 135, standard: 128, hard: 112 }, EATEN = { easy: 285, standard: 250, hard: 230 }, RAINS = 330, SWAY = 2.6; // seconds for the whole ramp; seconds the grain lasts; the rains do not come sooner; how near a general his words reach (troops stand close: a wider ring takes the whole watch of the gate)
+const TANKS4 = [['kund_sand', 59.5, 53.5], ['kund_sand', 68.5, 51.5], ['kund_sand', 84.5, 52.5]]; // the tanks of the fort
 export const FORT4 = { rim: RIM4, within: within4, gate: GATE4, door: [54, 42], hall: [58, 48], watch: [58, 43], towers: [[89, 48], [34, 50], [40, 53], [48, 53], [66, 56]], town: [
   ['barracks', 63, 44], ['barracks', 67, 44], ['stable', 75, 45], ['storehouse', 65, 50], ['storehouse', 68, 50], ['market', 51, 49],
   ['house', 41, 47], ['house', 44, 47], ['house', 47, 47], ['house', 36, 50], ['house', 52, 56], ['house', 55, 56], ['house', 71, 56], ['house', 74, 56], ['house', 78, 56], ['house', 82, 56], ['house', 86, 56], ['house', 79, 49], ['house', 83, 49], ['house', 72, 44],
@@ -403,7 +404,7 @@ export const FORT4 = { rim: RIM4, within: within4, gate: GATE4, door: [54, 42], 
 export const lastgate = {
   names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
   storm: (g) => { const T = g.task || {}; return T.rainAt ? Math.max(0, Math.min(1, (g.time - T.rainAt + 40) / 45)) : 0; },
-  land: ran.with({ woods: 'hills', wells: 0, starts: [[58.4, 49.4], [47.2, 80.8]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 47.6], ['cart', 14.2, 54.6], ['haystack', 7.5, 47.5], ['haystack', 52.5, 78.5]] }),
+  land: ran.with({ woods: 'hills', wells: 0, starts: [[58.4, 49.4], [47.2, 80.8]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 47.6], ['cart', 14.2, 54.6], ['haystack', 7.5, 47.5], ['haystack', 52.5, 78.5], ...TANKS4] }),
   story: 'You are <b>Hammir Dev Chauhan</b>. The Sultan himself has come. His tents stand on the hill of Ran, and only a gorge lies between him and your wall. His men are filling it with bags of sand, one upon another. You have burnt the ramp, and they have begun again. Inside, little grain is left. Two of your generals talk too kindly of the Sultan’s camp. You have offered to bring your guests to a safe place. Muhammad Shah has refused. He eats what you eat. Hold until the great rains come.',
   hint: 'Destroy the ramp when it nears the wall, save grain, and do not give your best men to generals you doubt.',
 

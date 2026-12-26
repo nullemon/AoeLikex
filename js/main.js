@@ -17,6 +17,7 @@ import { Audio } from './audio.js';
 import { Music } from './music.js';
 import { Cries } from './cries.js';
 import { Life } from './life.js';
+import { Folk } from './folk.js';
 import { Around } from './around.js';
 import { Weather } from './weather.js';
 import { Story } from './story.js';
@@ -281,7 +282,7 @@ const app = {
       }
       if (steps >= 4 * this.speed) this.acc = 0;
       this.handleEvents();
-      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.advise(g, dt * this.speed); this.graze(g);
+      this.life.update(dt, g); this.folk.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.advise(g, dt * this.speed); this.graze(g);
       if (now - this.savedAt > 60000) this.autosave();
       if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }
@@ -301,6 +302,7 @@ for (const ev of WAKE) window.addEventListener(ev, wake, true);
 setTimeout(wake, 0); // back at the menu after a match the browser lets it play at once; if not, it waits for the first touch
 app.renderer = new Renderer($('view'), $('minimap'), app.sprites);
 app.life = app.renderer.life = new Life(app.renderer, app.audio);
+app.folk = app.renderer.folk = new Folk(app.renderer, app.life);
 app.weather = app.renderer.weather = app.life.weather = new Weather(app.renderer);
 app.ui = new UI(app);
 app.input = new Input(app);
