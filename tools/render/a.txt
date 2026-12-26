@@ -650,3 +650,5 @@ OVER=1.5 python3 tools/blender/story_lachit.py render-out/story earthwall_story_
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story alaboi_story_1
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story alaboi_truth_4
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_3
+mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:3 > render-out/boats1/$w-3.log 2>&1 || exit 1; done
+mkdir -p render-out/boats1 && for w in rivferry swimmer; do for d in 2 3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:$d > render-out/boats1/$w-$d.log 2>&1 || exit 1; done; done
