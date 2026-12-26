@@ -15,7 +15,7 @@ import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
-import { atHall, atHero, leads } from './flags.js';
+import { atHall, atGate, atHero, leads } from './flags.js';
 import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
 import { TowerMen } from './towermen.js';
 import { wallShade, Apart } from './wallshade.js';
@@ -546,6 +546,7 @@ export class Renderer {
     hangs(this, ctx, e, f, x0, x1, first, last);
     if (s.n !== 3) return;
     if (this.weather) this.weather.shed(ctx, e, f);
+    if (this.game) atGate(this, ctx, this.game, e, this.game.time + (this.weather ? this.weather.flap || 0 : 0));
     if (e.hp < e.maxHp) this.mending(ctx, e, performance.now() / 1000);
     this.burn(ctx, e);
   }

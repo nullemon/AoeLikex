@@ -859,6 +859,11 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     desc: 'Emperor for nine months. He comes when the battle is over.',
   },
+  surjanhada: {
+    name: 'Rao Surjan Hada', art: 'guardsman', hp: 135, atk: 13, armor: 2, range: 0.6, cooldown: 1.5, speed: 2.4, los: 6, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { archer: 1.8, villager: 1.5 },
+    desc: 'Lord of Bundi. He holds Ranthambore, and nobody harms him here.',
+  },
   duda: {
     name: 'Kunwar Duda', art: 'horseman', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
