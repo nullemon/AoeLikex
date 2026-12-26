@@ -779,3 +779,6 @@ OVER=1.5 python3 tools/blender/story_lachit.py render-out/story earthwall_truth_
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story alaboi_truth_2
 mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:0 > render-out/boats1/$w-0.log 2>&1 || exit 1; done
 mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:6 > render-out/boats1/$w-6.log 2>&1 || exit 1; done
+OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_story_3
+OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_story_3
+OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_story_3
