@@ -106,54 +106,54 @@
   "key": "d65a15e84f20"
  },
  "ahmednagar_story": {
-  "s": 36.31,
+  "s": 38.92,
   "at": [
    0.04,
    3.49,
    9.43,
-   14.91,
-   18.28,
-   25.57,
-   30.84,
-   32.99
+   16.26,
+   19.62,
+   28.17,
+   33.45,
+   35.61
   ],
   "say": [
    "Ahmadnagar has too many kings.",
    "Four parties each want a different one, and one of them has called in the Mughal army.",
-   "Now it lies around the fort, under Prince Murad, and the caller is sorry.",
+   "Now it lies around the fort, under Prince Murad, and the man who called it wishes that he had not.",
    "You are Sultana Chand Bibi.",
-   "You were once regent of Bijapur, and now you hold this fort for a small boy, your brother's grandson.",
+   "You once ruled Bijapur for a king who was too young, and now you hold this fort for a small boy, your brother's grandson.",
    "The enemy is digging under your wall and filling the holes with powder.",
    "Find the mines.",
    "And if the wall falls, somebody must stand in the gap."
   ],
-  "key": "e00cf46dd9c9"
+  "key": "bc4d9a099b17"
  },
  "ahmednagar_truth": {
-  "s": 47.96,
+  "s": 47.89,
   "at": [
    0.04,
    3.07,
-   11.17,
-   14.68,
-   19.98,
-   28.18,
-   35.86,
-   40.45,
-   44.26
+   10.24,
+   13.76,
+   19.04,
+   28.11,
+   35.78,
+   40.37,
+   44.18
   ],
   "say": [
    "What happened at Ahmadnagar.",
-   "on the twentieth of February fifteen ninety-six a mine blew down a piece of wall about twenty-five metres long.",
+   "in February fifteen ninety-six a mine blew down a piece of wall about twenty-five metres long.",
    "The defenders had emptied two others.",
    "The attacks failed, and by dawn the wall stood two metres high again.",
-   "Ferishta, who lived in the Deccan then, writes that Chand Bibi stood there in armour, with a veil and a drawn sword.",
+   "Ferishta, who lived in the Deccan then, writes that Sultana Chand Bibi stood there in armour, with a veil and a drawn sword.",
    "Another writer of the time says that she refused to let elephants be placed before her as a shield.",
    "That she fired coins when the shot ran out is tradition.",
    "Both sides were hungry, and help was near.",
    "In the peace she gave up Berar and kept Ahmadnagar."
   ],
-  "key": "d306047c7b4c"
+  "key": "314bf9facd43"
  },
  "alaboi_story": {
   "s": 37.03,
@@ -318,20 +318,20 @@
   "key": "d67701495c7a"
  },
  "bhopal_story": {
-  "s": 34.63,
+  "s": 34.22,
   "at": [
    0.04,
    5.52,
-   10.59,
-   14.28,
-   16.65,
-   20.47,
-   25.86,
-   31.48
+   10.17,
+   13.87,
+   16.25,
+   20.05,
+   25.46,
+   31.08
   ],
   "say": [
    "The emperor has called for the old Nizam, the man you caught at Palkhed.",
-   "He is back with thirty thousand men and the best guns in India.",
+   "He is back with a great army and the best guns in India.",
    "This time he will not leave them behind.",
    "So let him keep them.",
    "You are Peshwa Bajirao, and you can wait.",
@@ -339,7 +339,7 @@
    "Your brother Chimaji stands on the Tapti and lets no help come from the south.",
    "Now keep every sack of grain out of that town."
   ],
-  "key": "d8e32fad161f"
+  "key": "95c2f8cb6819"
  },
  "bhopal_truth": {
   "s": 53.89,
@@ -616,7 +616,7 @@
   "key": "a55948e08b1e"
  },
  "delhi_story": {
-  "s": 37.2,
+  "s": 38.5,
   "at": [
    0.04,
    4.74,
@@ -625,8 +625,8 @@
    17.91,
    22.28,
    24.47,
-   31.1,
-   34.43
+   32.4,
+   35.74
   ],
   "say": [
    "Three of the emperor's generals are looking for you near Mathura.",
@@ -635,11 +635,11 @@
    "In front of you lies Delhi.",
    "You saw it once as a young man, riding with your father.",
    "You could take it.",
-   "You will not: a burnt Delhi is worth nothing, and a frightened one may be worth Malwa.",
+   "You will not: if you burn Delhi, you get nothing, but if you only frighten it, the emperor may give you Malwa.",
    "Beat whatever comes out of the gate.",
    "Then ride, before the feast is over."
   ],
-  "key": "a3b1bf5c6010"
+  "key": "91b9b8dc8242"
  },
  "delhi_truth": {
   "s": 48.87,
@@ -1662,7 +1662,7 @@
   "key": "52ed9a3672e4"
  },
  "jaitpur_truth": {
-  "s": 55.08,
+  "s": 57.61,
   "at": [
    0.04,
    3.52,
@@ -1674,7 +1674,7 @@
    31.49,
    41.57,
    46.37,
-   51.87
+   54.4
   ],
   "say": [
    "What happened in seventeen twenty-nine.",
@@ -1686,10 +1686,10 @@
    "In May the Peshwa went home before the rains.",
    "The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word.",
    "The Maharaja gave the Peshwa about a third of his lands.",
-   "And he gave him Mastani, by most accounts his daughter by a Muslim mother.",
+   "And Mastani came to live with him; by most accounts she was the Maharaja's daughter, and her mother was a Muslim.",
    "The Peshwa's family never accepted her."
   ],
-  "key": "9ec6357f5d4c"
+  "key": "301c016b8120"
  },
  "kalinga_1": {
   "s": 27.44,
@@ -2720,7 +2720,7 @@
   "key": "bbcfe87dca57"
  },
  "palkhed_story": {
-  "s": 37.44,
+  "s": 38.05,
   "at": [
    0.04,
    6.59,
@@ -2728,8 +2728,8 @@
    16.34,
    19.89,
    26.76,
-   32.0,
-   36.0
+   32.61,
+   36.61
   ],
   "say": [
    "You are Peshwa Bajirao, first minister of the Marathas, twenty-seven years old.",
@@ -2737,37 +2737,37 @@
    "You will not go to him.",
    "You will go to the places that he loves.",
    "Your men have no guns and no wagons, only horses, spears and a little grain in a bag.",
-   "When he hears where you are, he will come running, and guns do not run.",
+   "When he hears where you are, he will hurry after you, and heavy guns cannot hurry.",
    "Near Palkhed lies dry, broken land.",
    "Bring him there."
   ],
-  "key": "46b172af18a5"
+  "key": "b1c9d26baccb"
  },
  "palkhed_truth": {
-  "s": 52.46,
+  "s": 54.04,
   "at": [
    0.04,
    3.43,
    11.08,
    18.38,
-   24.83,
-   27.51,
-   36.82,
-   43.01,
-   45.89
+   24.79,
+   28.57,
+   37.87,
+   44.08,
+   46.95
   ],
   "say": [
    "What happened in seventeen twenty-eight.",
    "Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur.",
    "The Nizam, thirty years older and a famous general, hurried after him without his heavy guns.",
-   "On the twenty-fifth of February he was surrounded near Palkhed, without water or food.",
-   "There was little fighting.",
+   "In the last days of February he was surrounded near Palkhed, without water or food.",
+   "There was, by most accounts, little fighting.",
    "On the sixth of March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan's taxes.",
    "Two centuries later Field Marshal Montgomery called the campaign a masterpiece.",
    "The villages paid for it.",
-   "The Peshwa's riders lived by plunder, and the Nizam's army laid waste the country around Pune."
+   "The Peshwa's riders took their food from the land, and the Nizam's army destroyed the country around Pune."
   ],
-  "key": "e9d0c997fd48"
+  "key": "7f15b0fcc421"
  },
  "panhala_story": {
   "s": 48.98,
@@ -3454,52 +3454,52 @@
   "key": "9f640a520987"
  },
  "sonpet_story": {
-  "s": 35.46,
+  "s": 36.36,
   "at": [
    0.04,
-   7.65,
-   10.89,
-   17.76,
-   24.4,
-   27.86,
-   32.28
+   8.18,
+   11.42,
+   18.29,
+   24.93,
+   28.39,
+   33.36
   ],
   "say": [
-   "Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed.",
+   "Sultana Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed.",
    "For once everybody has listened.",
    "You are Suhail Khan, general of Bijapur, and three kingdoms have put their armies under you.",
    "Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier.",
    "The battle will last longer than the light.",
-   "When it is dark, do not let your men run off with plunder.",
-   "Whoever still has an army at dawn will have won."
+   "When it is dark, do not let your men run away to rob the carts.",
+   "If you still have an army in the morning, you win."
   ],
-  "key": "4e5117f9f596"
+  "key": "75c295c5e829"
  },
  "sonpet_truth": {
-  "s": 43.0,
+  "s": 43.82,
   "at": [
    0.04,
    2.85,
    7.72,
    11.54,
-   15.62,
-   21.65,
-   28.09,
-   35.57,
-   40.13
+   16.16,
+   22.2,
+   28.63,
+   36.38,
+   40.95
   ],
   "say": [
    "What happened near Sonpet.",
    "on the first day Suhail Khan's guns tore the Mughal line apart.",
    "In the dark both sides thought that they had won.",
-   "Many of Suhail Khan's men went off with plunder.",
+   "Many of Suhail Khan's men went off with what they had taken.",
    "In the morning Rahim beat him with a much smaller force, but was too weak to follow.",
    "Abul Fazl writes that understanding a battle is like the blind men and the elephant.",
-   "In July sixteen hundred Chand Bibi wanted to give up the fort in return for the safety of its people.",
+   "In sixteen hundred Sultana Chand Bibi wanted to give up the fort in return for the safety of its people.",
    "An officer called it treason, and she was killed.",
    "In August the Mughals took Ahmadnagar."
   ],
-  "key": "adf00dc4efdb"
+  "key": "5895ea5b0ef3"
  },
  "stone_story": {
   "s": 39.53,
