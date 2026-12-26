@@ -539,3 +539,14 @@ mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-o
 CAST=/tmp/introriv39_04 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 32-39
 CAST=/tmp/introriv39_06 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 48-55
 CAST=/tmp/introriv39_13 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 104-111
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:0 > render-out/fisher/fisher_0.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:1 > render-out/fisher/fisher_1.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:2 > render-out/fisher/fisher_2.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:3 > render-out/fisher/fisher_3.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:4 > render-out/fisher/fisher_4.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:5 > render-out/fisher/fisher_5.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:6 > render-out/fisher/fisher_6.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher:7 > render-out/fisher/fisher_7.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher shoal > render-out/fisher/shoal.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher shoal_low > render-out/fisher/shoal_low.log 2>&1
+COARSE=2 python3 tools/blender/fisher.py render-out/fisher sheet:fisher

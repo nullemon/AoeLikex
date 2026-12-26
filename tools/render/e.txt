@@ -710,3 +710,12 @@ mkdir -p render-out/mill2/wet && AGAIN=2 python3 tools/blender/soak.py render-ou
 mkdir -p render-out/mill2/wet && AGAIN=2 python3 tools/blender/soak.py render-out/mill2/wet mill_a2
 mkdir -p render-out/mill2/wet && AGAIN=2 python3 tools/blender/soak.py render-out/mill2/wet mill_a3
 mkdir -p render-out/mill2/wet && AGAIN=2 python3 tools/blender/soak.py render-out/mill2/wet mill_a4
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:0 > render-out/fisher/fisher_laden_0.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:1 > render-out/fisher/fisher_laden_1.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:2 > render-out/fisher/fisher_laden_2.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:3 > render-out/fisher/fisher_laden_3.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:4 > render-out/fisher/fisher_laden_4.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:5 > render-out/fisher/fisher_laden_5.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:6 > render-out/fisher/fisher_laden_6.log 2>&1
+mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher fisher_laden:7 > render-out/fisher/fisher_laden_7.log 2>&1
+COARSE=2 python3 tools/blender/fisher.py render-out/fisher sheet:fisher_laden
