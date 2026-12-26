@@ -13,7 +13,7 @@ keralahouse   a house of the Malabar coast, 2 by 2: a plinth of laterite, low wh
 keralahouse2  the same house under palm-leaf thatch: the common roof; tiles were for the few
 ahomhall      a modest timber hall of the Ahoms, 4 by 4 with its yard: a floor on short posts, whole timber posts with mats of split bamboo
               between them, one long thatched roof whose ends are bowed out and lifted over an open porch, steps of bamboo. No carving
-powderhouse   "The Long Roof", 2 by 2: an open shed of posts under plaited palm leaves, kegs and sacks half seen below
+powderhouse   "The Long Roof", 2 by 2: one long low ridge of plaited palm leaves from end to end of the plot, eaves chest high, kegs and sacks seen below
 fisherchurch  the chapel of the fishermen, 2 by 2: whitewashed, tiled, a small bell in a plain arched opening over the gable. Scenery only:
               it has no damaged and no fallen picture, and no colour of a side. NO CROSS ANYWHERE, by the owner's rule: openings are plain arches
 gabions       scenery: three wicker baskets filled with sand, a battery on the beach
@@ -286,28 +286,30 @@ def ahomhall():
 
 # ------------------------------------------------------------------ the Long Roof
 def powderhouse():
-    """A long open shed: posts, a roof of plaited palm leaves, kegs and sacks on boards below."""
-    wood = timber(); cy = .04; hx, hy, ze, zr = .90, .36, 1.12, 1.64; ex, ey = hx + .14, hy + .17; zl = ze - (zr - ze) * (ey - hy) / hy      # eaves below the beam
+    """A long low store: one ridge from end to end of the plot, the eaves at the height of a man's chest, kegs and sacks on boards below."""
+    wood = timber(); cy = .06; hx, hy, ze, zr = .92, .40, .78, 1.08; ex, ey = hx + .09, hy + .21; zl = ze - (zr - ze) * (ey - hy) / hy      # eaves below the beam
     D.ground(1.08, 1.04, .0, -.02, .04)
     B = H.Blocks()
-    for k in range(9): B.add(-.84 + .21 * k, cy, .035, .19, 2 * hy - .10, .05, ['#8a6a44', '#7a5c3a', '#96744c'])      # boards to keep the powder off the ground
+    for k in range(9): B.add(-.86 + .215 * k, cy, .035, .195, 2 * hy - .10, .05, ['#8a6a44', '#7a5c3a', '#96744c'])      # boards to keep the powder off the ground
     B.done()
-    PX = np.linspace(-hx, hx, 6)
+    PX = np.linspace(-hx, hx, 7)
     for x in PX:
-        for s in (-1, 1): rod((x, cy + s * hy, 0), (x, cy + s * hy, ze - .035), .042, timber(int(x * 9)), r2=.036, seg=8)
+        for s in (-1, 1): rod((x, cy + s * hy, 0), (x, cy + s * hy, ze - .035), .040, timber(int(x * 9)), r2=.034, seg=8)
     for s in (-1, 1): box(2 * hx + .08, .07, .07, (0, cy + s * hy, ze), wood)
     for x in PX:      # rafters, a pair to each pair of posts, meeting at the ridge pole
         for s in (-1, 1): rod((x, cy + s * (ey - .03), zl + .0), (x, cy, zr - .03), .026, bamboo(1), seg=6)
+    for x in (-hx, hx): rod((x, cy, ze + .02), (x, cy, zr - .04), .030, wood, seg=6)      # a short post under each end of the ridge
     rod((-ex + .04, cy, zr - .02), (ex - .04, cy, zr - .02), .034, wood, seg=8)
-    def slope(s): return lambda q, t: Vector(((-ex + 2 * ex * t) * -s, cy + s * ey * (1 - q), zl + .045 + (zr + .03 - zl) * q - .03 * math.sin(math.pi * q)))
-    cadjan(slope(-1), 7, seed=1); cadjan(slope(1), 7, seed=2)
-    ridge([(-ex - .02 + (2 * ex + .04) * i / 10, cy, zr + .075 + .008 * math.sin(i * 2.3)) for i in range(11)], .050, mat('#8a7648', .95, noise=.35, scale=26, grain=(.4, 4, 4)))
-    # the powder: kegs standing in rows and lying two high at the open end, sacks, a tub of water
-    for i, x in enumerate((-.74, -.46, -.18)):
-        for j, y in enumerate((-.15, .15)): keg(x + U(-.01, .01), cy + y + U(-.01, .01), 1.05, .06, None, i + j)
-    for i, y in enumerate((-.15, .15)): keg(.66, cy + y, 1.1, .06, 90, i)
-    keg(.66, cy, 1.1, .06 + .245, 90, 2)
-    sack(.22, cy - .14, .06, 12, .95, 0); sack(.24, cy + .12, .06, -8, .95, 1); sack(.23, cy - .02, .17, 30, .9, 2)
+    def slope(s): return lambda q, t: Vector(((-ex + 2 * ex * t) * -s, cy + s * ey * (1 - q), zl + .045 + (zr + .03 - zl) * q - .025 * math.sin(math.pi * q)))
+    cadjan(slope(-1), 6, seed=1); cadjan(slope(1), 6, seed=2)
+    ridge([(-ex - .02 + (2 * ex + .04) * i / 12, cy, zr + .07 + .008 * math.sin(i * 2.3)) for i in range(13)], .048, mat('#8a7648', .95, noise=.35, scale=26, grain=(.4, 4, 4)))
+    # the powder: kegs standing in two rows the length of the store, some two high, kegs lying two high at the open end, sacks between
+    for i, x in enumerate((-.78, -.51, -.24, .03)):
+        for j, y in enumerate((-.20, .18)): keg(x + U(-.01, .01), cy + y + U(-.01, .01), 1.05, .06, None, i + j)
+    keg(-.64, cy + .17, 1., .06 + .275, None, 1); keg(-.37, cy + .19, 1., .06 + .275, None, 2)
+    for i, y in enumerate((-.16, .16)): keg(.70, cy + y, 1.1, .06, 90, i)
+    keg(.70, cy, 1.1, .06 + .245, 90, 2)
+    sack(.34, cy - .17, .06, 12, .95, 0); sack(.36, cy + .13, .06, -8, .95, 1); sack(.35, cy - .03, .17, 30, .9, 2)
     keg(.52, -.84, 1.15, .012, None, 2); keg(.80, -.74, 1.15, .012, 20, 0); sack(.16, -.82, .01, -20, .95, 2)
     loft([(0, .13, .13), (.17, .15, .15)], mat('#6b4a2e', .8, noise=.3, scale=12), None, (-.84, -.80, .01), seg=14, sub=1); ball(.135, mat('#3d5a66', .25), None, (-.84, -.80, .165), (1, 1, .06), seg=12)
     flag(1.0, .86, 1.9, .44, .28)

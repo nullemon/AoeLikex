@@ -20,12 +20,12 @@ wargate_y(_open)   upright leaves on the ridge. It is taken down, not broken: NO
 stilthouse         a house of Sumatra on stilts, 2 by 2: posts on stones, walls of upright planks, a thatched saddle roof whose ridge rises to both
                    ends over gables that lean out, steps between two cheeks
 monastery_sumatra  a monastery of Srivijaya, 6 by 6: a paved court of brick inside a low wall, monks' cells in two rows under tiles with a walk on
-                   posts before them, a hall at the corner, a tank of water, and in the court a plain mound of brick on two square steps.
+                   posts before them, a hall at the corner, a tank of water with steps down to it, and one coconut palm in the paved court.
                    Scenery only: no damaged, fallen or rising picture, and no colour of a side. NO IMAGE, NO SIGN, NO WHEEL, NO FIGURE
 
 Known and guessed: see the report of the session that made them and docs/figures/NOTES.md. In short: nothing of any of these very buildings is known
 but that they stood (and of the camp and the road's end not even that). The kinds are taken from what stands or is carved elsewhere: stone pillared
-halls of the eastern Deccan, saddle-roofed houses on posts as carved at Borobudur, brick monasteries and mounds as dug at Muara Jambi and Muara Takus.
+halls of the eastern Deccan, saddle-roofed houses on posts as carved at Borobudur, brick monasteries as dug at Muara Jambi.
 Nothing is made of crossed bars: windows have upright bars only, door leaves no battens, steps lie between two cheeks, posts end under their beams,
 spears stand upright side by side. No sign of any faith on anything.
 """
@@ -363,27 +363,47 @@ def cellrow(B, a, b, depth, front, zf, zt, n, zr):
         mesh([q + UPZ * zt, q - f * depth + UPZ * zt, q - f * depth + UPZ * zb, q - f * depth * .5 + UPZ * zr, q + UPZ * (zt + (zr - zt) * (1 - .5 * depth / (.5 * depth + walk + .16)))], [(0, 1, 2, 3, 4)], mat('#8f5a44', .95, noise=.2, scale=14), smooth=False)
 
 
-def mound(x, y, z0):
-    """A plain mound of brick: two square steps, a round drum, a bell, a short plain point. Nothing stands on it and nothing is set into it."""
-    B = H.Blocks()
-    for half, za, zb in ((.96, z0, z0 + .26), (.74, z0 + .26, z0 + .50)):
-        T2.brick_wall(B, x, y, half, half, za, zb, OLDBR); box(2 * half + .05, 2 * half + .05, .035, (x, y, zb - .005), mat('#a39a88', .9, noise=.25, scale=10))
-    z = z0 + .52; bh = .068; loft([(0, .57, .57), (.30, .57, .57), (.52, .50, .50), (.74, .34, .34), (.88, .16, .16), (1.30, .035, .035)], mat('#6f4636', 1), None, (x, y, z), seg=28, sub=3)
-    for i in range(4): ringbricks(B, x, y, z + i * bh, .62 if i else .65, bh, OLDBR, turn=.5 * (i % 2))
-    zd = z + 4 * bh; hd = .60
-    for i in range(9): q = (i + .5) * bh / hd; ringbricks(B, x, y, zd + i * bh, .575 * math.sqrt(max(.02, 1 - q * q)) + .015, bh, OLDBR, .10, .15, .5 * (i % 2))
-    zc = zd + 9 * bh - .03
-    for i in range(7): ringbricks(B, x, y, zc + i * .058, .20 - .024 * i, .058, OLDBR, .07, .10, .5 * (i % 2))
-    B.done(); ball(.045, mat('#8a5440', .9), None, (x, y, zc + 7 * .058 + .01), (1, 1, 1.2), seg=8)
-    C.steps(x, y - .96, 'x', -1, .44, 2, z0 + .26, .12, ('#b9ad98', '#a89c88'))
+def round_(x0, x1, y0, y1, a0, a1, b0, b1):
+    """The four pieces of the field x0..x1, y0..y1 that lie round the hole a0..a1, b0..b1."""
+    return [(x0, a0, y0, y1), (a1, x1, y0, y1), (a0, a1, y0, b0), (a0, a1, b1, y1)]
+
+
+def tank(x0, x1, y0, y1, zf):
+    """Water kept for washing and for the garden: a stone kerb, and three steps going down to it on every side."""
+    for k, (c, z) in enumerate((('#b3a892', zf + .07), ('#a59a84', zf - .005), ('#8c8a72', zf - .075))):
+        i = .10 * k; o = .10 * (k + 1); m = mat(c, .9, noise=.3, scale=9, bump=.4)
+        for a0, a1, b0, b1 in round_(x0 + i, x1 - i, y0 + i, y1 - i, x0 + o, x1 - o, y0 + o, y1 - o): box(a1 - a0, b1 - b0, z, ((a0 + a1) / 2, (b0 + b1) / 2, z / 2), m, jitter=.004)
+    box(x1 - x0 - .58, y1 - y0 - .58, .024, ((x0 + x1) / 2, (y0 + y1) / 2, .012), mat('#2f4a46', .5, noise=.2, scale=3))
+
+
+def courtpalm(x, y, z):
+    """One coconut palm, as stands in every yard of the islands. It grows out of the paving: nothing is built round it and nothing hangs on it."""
+    import palms as P
+    old = set(o.name for o in bpy.data.objects); P.coconut1((0, 0), 3.05, (.30, -.16), .10, 19, 1.12, 7, 2, 25, 0, 20, 0, .4); bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        if o.name not in old and not o.parent: o.matrix_world = Matrix.Translation((x, y, z)) @ o.matrix_world
+    bpy.context.view_layer.update()
+    loft([(0, .23, .23), (.012, .20, .20)], mat('#7c6448', 1, noise=.5, scale=14), None, (x, y, z), seg=12, sub=1)      # bare earth where no stone was laid
 
 
 def monastery_sumatra():
-    """A court of brick: the cells of the monks along two sides, a hall where they meet, water, a plain mound. Nothing else."""
-    zf = .11; Hh = 2.80; zt = zf + 1.06; zr = zt + .56
-    C.plinth(-Hh - .06, Hh + .06, -Hh - .06, Hh + .06, zf, OLDBR, .20)
-    B = H.Blocks(); T2.pave(B, -1.40, Hh - .16, -Hh + .16, 1.42, zf + .002, cols=('#a9765a', '#9a6a50', '#b48466', '#a07058', '#93725e')); B.done()
-    box(2 * Hh - .2, 2 * Hh - .2, .012, (0, 0, zf - .003), mat('#7a5644', 1, noise=.2, scale=6))
+    """The roofs of the monastery are old: tiles gone brown and grey, lichen on them. The tiles of age2 are put back afterwards."""
+    keep = T2.TILE, T2.OLD; T2.TILE = [lin(c) for c in ('#8c5a46', '#80523e', '#966650', '#784c3a')]; T2.OLD = [lin(c) for c in ('#6f6658', '#7a705c', '#666250', '#807460', '#6c6c4c')]
+    try: monastery_()
+    finally: T2.TILE, T2.OLD = keep
+
+
+def monastery_():
+    """A court: the cells of the monks along two sides, a hall where they meet, a tank of water with steps, one palm. Nothing else."""
+    zf = .11; Hh = 2.80; zt = zf + 1.06; zr = zt + .56; tx0, tx1, ty0, ty1 = -1.02, .62, -2.42, -1.06
+    B = H.Blocks(); n = 1; x0 = y0 = -Hh - .06; x1 = y1 = Hh + .06; fill = mat(OLDBR[3], .95, noise=.2, scale=8)      # coast2.plinth, with a hole for the tank
+    for a0, a1, b0, b1 in round_(x0 + .06, x1 - .06, y0 + .06, y1 - .06, tx0, tx1, ty0, ty1): box(a1 - a0, b1 - b0, zf - .01, ((a0 + a1) / 2, (b0 + b1) / 2, (zf - .01) / 2), fill)
+    H.bricks(B, x0, y0 + .055, x1 - .11, y0 + .055, 0, n, .20, zf / n, .11, OLDBR); H.bricks(B, x1 - .055, y0, x1 - .055, y1, 0, n, .20, zf / n, .11, OLDBR)
+    H.bricks(B, x0 + .055, y0 + .11, x0 + .055, y1 - .11, 0, 1, .40, zf, .11, OLDBR); H.bricks(B, x0, y1 - .055, x1 - .11, y1 - .055, 0, 1, .40, zf, .11, OLDBR); B.done()
+    B = H.Blocks(); under = mat('#6e6452', 1, noise=.2, scale=6); FLAGST = ('#a39a84', '#978d78', '#ada38c', '#9c917a', '#8e8570', '#a08672')      # the court is laid with grey stone, a brick here and there
+    for a0, a1, b0, b1 in round_(-1.40, Hh - .16, -Hh + .16, 1.42, tx0, tx1, ty0, ty1): T2.pave(B, a0, a1, b0, b1, zf + .002, .21, .105, FLAGST)
+    for a0, a1, b0, b1 in round_(-Hh + .1, Hh - .1, -Hh + .1, Hh - .1, tx0, tx1, ty0, ty1): box(a1 - a0, b1 - b0, .012, ((a0 + a1) / 2, (b0 + b1) / 2, zf - .003), under)
+    B.done()
     # the low wall towards us, with the way in through it on the right: two piers, a beam, a small roof
     B = H.Blocks(); wz = zf + .50; gy = -.62
     T2.brick_wall(B, 0, -Hh + .07, Hh, .08, zf, wz, OLDBR); T2.brick_wall(B, Hh - .07, (-Hh + gy - .42) / 2, .08, (gy - .42 + Hh) / 2, zf, wz, OLDBR); T2.brick_wall(B, Hh - .07, (Hh + gy + .42) / 2, .08, (Hh - gy - .42) / 2, zf, wz, OLDBR)
@@ -401,11 +421,12 @@ def monastery_sumatra():
     C.doorway((-1.12, hy0 - .02, zf), 'x', -1, .34, .92, 0); C.opening((hx1 + .02, 1.14, zf + .66), 'y', 1, .22, .34, 3)
     box(hx1 - hx0 + .12, hy1 - hy0 + .12, .06, ((hx0 + hx1) / 2, (hy0 + hy1) / 2, hz + .03), cop)
     T2.hip((hx0 + hx1) / 2, (hy0 + hy1) / 2, (hx1 - hx0) / 2 + .26, (hy1 - hy0) / 2 + .26, .42, hz + .04, hz + .86, 6)
+    # the outer wall was whitewashed once; the rain has had most of it
+    lw = '#d9cfb6'; C.limewash(D.flat((-Hh, -Hh - .034, zf), (1, 0, 0), (0, -1, 0)), 2 * Hh, wz - zf, None, 31, .2, lw)
+    C.limewash(D.flat((Hh + .034, -Hh, zf), (0, 1, 0), (1, 0, 0)), gy - .55 + Hh, wz - zf, None, 32, .2, lw); C.limewash(D.flat((Hh + .034, gy + .55, zf), (0, 1, 0), (1, 0, 0)), Hh - gy - .55, wz - zf, None, 33, .2, lw)
+    box(.062, .062, wz - zf, (Hh + .005, -Hh - .005, (zf + wz) / 2), mat('#d2c8b0', .95, noise=.1, scale=6))      # the corner where the two washed faces meet
     # in the court
-    mound(.72, -.62, zf)
-    tx0, tx1, ty0, ty1 = -1.12, -.02, -2.36, -1.56; B = H.Blocks()
-    for x0_, y0_, x1_, y1_ in ((tx0, ty0, tx1, ty0), (tx1, ty0, tx1, ty1), (tx1, ty1, tx0, ty1), (tx0, ty1, tx0, ty0)): H.bricks(B, x0_, y0_, x1_, y1_, zf, 2, .17, .06, .10, OLDBR)
-    B.done(); box(tx1 - tx0 - .08, ty1 - ty0 - .08, .02, ((tx0 + tx1) / 2, (ty0 + ty1) / 2, zf + .07), mat('#2f4a46', .18, noise=.2, scale=3))
+    tank(tx0, tx1, ty0, ty1, zf); courtpalm(1.42, -.30, zf)
     for i, (x, y, s) in enumerate(((-.62, .58, 1.2), (-.40, .52, .95), (2.40, 1.22, 1.1), (1.90, .96, 1.15), (2.14, .84, .9))): D.pot(x, y, s, ('#8a452a', '#7a3c26', '#96502e')[i % 3], zf + .005, False)
     box(.70, .18, .04, (1.86, -2.36, zf + .22), timber(1)); box(.07, .16, .20, (1.58, -2.36, zf + .10), timber()); box(.07, .16, .20, (2.14, -2.36, zf + .10), timber())      # a bench in the shade of the wall
 
@@ -415,7 +436,7 @@ GATE = dict(size=4, side=40, up=184, colours=96)
 THINGS = {'vengihall': dict(fn=vengihall, size=4, up=240, side=220, colours=88), 'cholacamp': dict(fn=cholacamp, size=3, up=150, side=120, colours=80),
           'roadend': dict(SCN, fn=roadend, up=80), 'stilthouse': dict(fn=stilthouse, size=2, up=190, side=140),
           'wargate': dict(GATE, fn=wargate), 'wargate_open': dict(GATE, fn=lambda: wargate(True)), 'wargate_y': dict(GATE, fn=W.mirrored(wargate)), 'wargate_y_open': dict(GATE, fn=W.mirrored(lambda: wargate(True))),
-          'monastery_sumatra': dict(fn=monastery_sumatra, size=6, up=230, side=200, colours=110)}
+          'monastery_sumatra': dict(fn=monastery_sumatra, size=6, up=300, side=200, colours=110)}
 SUFFER = ('vengihall', 'cholacamp', 'stilthouse')        # the monastery is never harmed; the gate is taken down, not broken; the road's end is a heap of stones already
 # what outlives the fire (ruin.KEEP): boxes x0, x1, y0, y1, top
 KEEP = {'vengihall': [(-2.1, 2.1, -2.1, 2.1, .46), (.5, 1.3, -1.95, -1.65, .32), (-1.5, -.8, -2, -1.6, .4)], 'cholacamp': [(-.4, .7, -1.0, -.3, .36), (.4, 1.45, -.5, .6, .34), (-1.4, -.3, -1.4, -.6, .14)],

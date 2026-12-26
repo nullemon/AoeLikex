@@ -12,6 +12,24 @@ Dress, sources, known and guessed: `tools/blender/assam.py` and `tools/blender/k
 
 **Sources.** Wikipedia was asked gently, one page at a time. It answered for "Hengdang", "Lachit Borphukan", "Ram Singh I", "Nair", "Marthanda Varma", "Ramayyan Dalawa" and "Battle of Alaboi", and refused (too many requests) before and after; it was not asked in another way. No picture from Wikimedia Commons was opened. Everything else about dress comes from what the story drawings of the two legends already say (`tools/blender/story_lachit.py`, `story_marthanda.py`) and from `docs/campaigns.md`.
 
+## Lachit Borphukan's campaign (`tools/blender/assam.py`, guns `guns2.py`)
+
+| Key | Who | Kind, pace of | Pictures | Known | Guessed |
+|---|---|---|---|---|---|
+| `lachit` | Lachit Borphukan, on foot | hero, as `swordsman` | idle, walk, attack, hurt (no fall: heroes are spared) | the hengdang: single-edged, long handle, gilt for high rank | coat, war cap, colours |
+| `baghhazarika` | Bagh Hazarika, captain | hero, as `swordsman` | same | the dao and cane shield are common Ahom arms | everything about his look |
+| `potbearer` | the man with the water pot | common, as `villager` | idle, walk, attack (a weak blow), hurt, die, rot | pots of water were poured into the guns in the story | his look |
+| `basketman` | carrier of earth | common, as `villager` | idle, walk, `tip` (tips the basket; `attack` and `build` point at it), hurt, die, rot | earth was carried in baskets | his look |
+| `beldar` | Mughal pioneer | common, as `swordsman` | idle, walk, attack, hurt, die, rot | beldars dug and cleared for Mughal armies | hoe as weapon, wicker shield |
+| `ramsingh` | Raja Ram Singh of Amber, mounted | hero rider, as `rajput` | idle, walk, attack, hurt | a Kachwaha Rajput in Mughal service | white horse, red turban, all colours |
+| `firuzkhan` | Firuz Khan, mounted | hero rider, as `savar` | same | Mughal officer | green coat, bay horse |
+| `madanavati` | Madanavati, a rider in full armour (in battle the face is mailed), on a barded black horse | hero rider, as `ghuridlancer` | same | named in Assamese chronicles only, in armour at Alaboi | the whole look |
+| `mirnawab` | Mir Nawab, mounted | hero rider, as `savar` | same | Mughal officer | red coat, helmet |
+| `amberhorse` | horseman of Amber | common rider, as `rajput` | idle, walk, attack, hurt, die, rot | Rajput horse came with Ram Singh | dress and colours |
+| `fortgun` | heavy iron gun of the Ahom forts | gun with three men, moved by hand on a rope, no animal | idle, walk, attack (two sheets), guard, hurt, die, rot | the Ahoms cast and used heavy guns | carriage, crew dress |
+
+What I do not like: Lachit's white waist cloth hardly shows under the coat. The carriers and the man with the pot fall and bleed like soldiers if struck; keep them out of harm. Mir Nawab and Firuz Khan differ mostly by colour (red with helmet, green with turban). Nobody on foot attends a rider.
+
 ## Field works (`tools/blender/works2.py`): bamboo fence, palm stockade with its gate, open ditch with stakes
 
 Pictures are in the manifest; no `js/` file was changed. Proofs: `docs/figures/wall_a8.png`, `wall_a9.png`, `wall_a10.png`, `ditch_x.png`.
@@ -25,8 +43,17 @@ Pictures are in the manifest; no `js/` file was changed. Proofs: `docs/figures/w
 | Its gate: a timber-lined way through the bank, earth over it | `gate_x_a10`, `gate_x_open_a10`, `gate_y_a10`, `gate_y_open_a10`; hurts and falls `gate_x_a10`, `gate_y_a10` | a `gate_x` / `gate_y` with `e.style = 10` |
 | Open ditch with bamboo stakes, two tiles | `ditch_x`, `ditch_y` with hurts and falls | a building type `ditch_x` / `ditch_y` (or `sight`/art `'ditch_x'`). **Not** `trench_x`: that key is the covered trench of Chittor and was left alone |
 
+Second making of 8 and 9 (same keys, pictures replaced): the fence is now a close mesh of thin canes plaited aslant, leaves left on some tops; the stockade has slender dark trunks of uneven height hewn to points, lashed to two rails; its gate has the same trunks as posts and is a little higher.
+
+**Three ways the rampart is hurt and lies fallen.** Beside `wall_a10` the groups `hurts` and `falls` (and only these) hold `wall_a10_b` and `wall_a10_c`: the same 32 pictures (`per: 2`) and the same 6, with the slump in another place and the mound of another height. At the edge of the tile all three are alike, so any may stand beside any. The game cannot choose among them as it is: `looks()` (`js/sprites.js` ~377) knows only `wall`, `wall2`, `wall3`, `wall4` in `buildings`, and `hurt()` (~410) and `ruin()` (~400) take the key by the look, which for a wall is the way its neighbours stand, so a straight run would get one and the same. What the builder must add (nothing else changes; whole walls and ends stay `wall_a10`):
+- in `hurt(e, variant, bad, open)`, after `key` is found: `if (key === 'wall_a10') key += ['', '_b', '_c'][(e.x * 7 + e.y * 13) % 3];` (the end pieces are taken before this line and stay as they are); `hurtSheet(key)` then loads `hurts[key]`. `key` is a `const` there now and must become `let`;
+- in `ruin(r)`: take the name first, `let k = looks[r.look % looks.length]; if (k === 'wall_a10') k += ['', '_b', '_c'][(r.x * 7 + r.y * 13) % 3];` and use `k` for `falls[k]` and for the test of `hurts[k]` in the next line;
+- in `fall(e)` (line 181) and where the sheets of the wounded are loaded ahead (line 200) the same name, or the first picture of a fall comes a moment late;
+- `fires(e, variant)` may stay: no rampart piece has `burns`.
+`e.x`, `e.y` are whole tiles for walls; if a ruin keeps halves, round down first.
+
 Still to do in `js/` (by the builder):
-- `js/wallshade.js` line 7: the tables `HIGH`, `THICK`, `GATE` have no entry for 8 and 9, so these walls and the gate throw no shadow yet. Fitting values: `HIGH 8: 1.3, 9: 1.3, 10: 1.2`, `THICK 8: 0.2, 9: 0.15, 10: 0.5`, `GATE 9: 2.2, 10: 1.85`. The same holds for 10.
+- `js/wallshade.js` line 7: the tables `HIGH`, `THICK`, `GATE` have no entry for 8 and 9, so these walls and the gate throw no shadow yet. Fitting values: `HIGH 8: 1.3, 9: 1.65, 10: 1.2`, `THICK 8: 0.05, 9: 0.08, 10: 0.5`, `GATE 9: 2.4, 10: 1.85` (the stockade is taller and thinner since its second making, the fence a thin mesh: its shadow should be faint or left out). The same holds for 10.
 - `js/data.js` line 1263: `names` of `wall` / `gate_x` for 8, 9 and 10, if the panel shall say "Bamboo Fence", "Palm Stockade", "Stockade Gate", "Earth Rampart", "Rampart Gate".
 - `js/render.js` line 701: `/^(bags|trench)/` keeps embers off a ruin; add `ditch`, or the trodden ditch smoulders.
 - A gate in a wall of style 8 has no picture of its own: `looks('gate_x', 8)` falls to the basalt gate (`_a5`). Give such a gate `style = 1` (the bamboo gate) or 9.
@@ -60,4 +87,4 @@ For the builder:
 - *Road's end.* Ours.
 - *War gate.* Known: the Thanjavur inscription of Rajendra Chola I names, among what was taken at Srivijaya in 1025, the arch called Vidyadhara-torana at the "war gate" of the great city, a "jewelled wicket gate" and a "gate of large jewels". Nothing at all is known of their look. Brick piers, red timber, tiled roofs, gilded bands with red, green and blue stones, upright gilded leaves: ours. The ornament is lozenges, bands and leaves only.
 - *Stilt house.* Known: houses on posts with a saddle roof whose ridge is longer than the eaves, over gables that lean out, are carved on Borobudur in Java (9th century) and were built in Sumatra until our days. That the houses of Srivijaya's port in 1025 looked so is a fair guess, no more. Planks, thatch, ladder, jars: ours.
-- *Monastery.* Known: Srivijaya was a famous seat of Buddhist learning (Yijing in the 7th century; Atisha studied there in just these years); brick remains of that world stand at Muara Jambi and Muara Takus in Sumatra, among them plain brick mounds and a tall brick stupa. The court with cells along its sides is the plan of monasteries in India (Nalanda); that the Sumatran ones had it is a guess, and so are the tiled roofs, the hall, the tank, the gate. The mound is bare brick on two square steps: no parasol, no niche, no image, no wheel, no flag, no tree.
+- *Monastery.* Known: Srivijaya was a famous seat of Buddhist learning (Yijing in the 7th century; Atisha studied there in just these years); brick remains of that world stand at Muara Jambi and Muara Takus in Sumatra, walls and platforms of brick. The court with cells along its sides is the plan of monasteries in India (Nalanda); that the Sumatran ones had it is a guess, and so are the tiled roofs, the hall, the gate, the stepped tank, the old whitewash on the outer wall, the stone paving. Nothing in the picture has a sacred form: the court holds only the tank, a few pots, a bench and one coconut palm that grows straight out of the paving (no platform, no cloth, and not a fig). The roofs use darker, weathered tiles (age2's tile colours are swapped while it is built and put back).
