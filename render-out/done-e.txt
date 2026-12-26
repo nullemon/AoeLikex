@@ -613,3 +613,4 @@ mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-o
 mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-out/muhammadkhan muhammadkhan:6
 mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:4
 mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:4
+AGAIN=2 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_2
