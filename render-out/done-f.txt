@@ -628,3 +628,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw r
 mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:2 > render-out/boats1/$w-2.log 2>&1 || exit 1; done
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_story_3
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_story_2
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_1
