@@ -1158,13 +1158,13 @@ export const UNITS = {
     name: 'De Lannoy', art: 'matchlockman', hp: 400, atk: 0, armor: 2, range: 0.5, cooldown: 9, speed: 2.2, los: 7, pop: 0, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
     brief: 'Came as a soldier of the Dutch. Now he drills the Maharaja’s men.',
-    desc: 'Eustachius De Lannoy was taken at Colachel and stayed. In the yard he teaches the Nairs to load on one word and to fire on the next.',
+    desc: 'Eustachius De Lannoy came over from the Dutch in 1741 and stayed. In the yard he teaches the men to load on one word and to fire on the next.',
   },
   guardmusket: {
     name: 'Musketeer of the Guard', art: 'matchlockman', hp: 80, atk: 26, armor: 1, range: 7.5, cooldown: 3.0, speed: 2.2, los: 8, pop: 1,
     cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { inf: 1.25 },
-    brief: 'A Nair drilled by De Lannoy. His group fires as one.',
-    desc: 'A Nair of the Maharaja’s guard with a flintlock. He loads on one word and fires on the next, together with his whole group.',
+    brief: 'Drilled by De Lannoy. His group fires as one.',
+    desc: 'A man of the Maharaja’s guard with a flintlock. He loads on one word and fires on the next, together with his whole group.',
   },
   achyuta: { // on the wall of Kollam: he is seen, and never struck in this battle
     name: 'Achyuta Variyar', art: 'guardsman', hp: 600, atk: 15, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.4, los: 8, pop: 0, hero: true, flees: true,
@@ -1585,7 +1585,7 @@ export const BUILDINGS = {
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
   wall: {
-    name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall', 7: 'Barrier of Felled Trees', 8: 'Bamboo Fence', 9: 'Palm Stockade', 10: 'Earth Rampart' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
+    name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall', 7: 'Barrier of Felled Trees', 8: 'Earth Bank', 9: 'Palm Stockade', 10: 'Earth Rampart' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
     cost: { wood: 4, stone: 8 }, costs: { 1: { wood: 8 }, 3: { stone: 14 }, 4: { stone: 18 } }, time: 7, los: 1, armor: 4, armors: { 1: 2 }, passive: true, line: true,
     brief: 'Elephants and engines break it. Swords are slow.',
     desc: 'Choose where it begins and ends. Villagers build it piece by piece. Elephants and swords can break it.',

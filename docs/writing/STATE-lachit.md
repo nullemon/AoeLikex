@@ -50,3 +50,21 @@ The JSON files hold the valid wording.
 ## 26 December 2026: share A of the play by hand
 
 Done. Report: `docs/writing/PLAY-A.md`; mends: `tools/jobs/mends/` (put `00_small_map.patch` in first); the slow hand: `tools/tests/hand/slow.cjs` (page) and `slow_sim.mjs` (fast copy). Open: many battles are shorter than 8 minutes and need one more stage each.
+
+## 26 December 2026: second review (`REVIEW-new-battles-2.md`, `claude/vigilant-bell-0fwbxz`)
+
+The branch holds the state of the game online again (merged from `claude/wizardly-curie-rkbddg`).
+
+**Taken:** the corners of Colachel fell under the weight of their guns; both truth texts say what is invented (rice boats, marches, the open battle); De Lannoy's card (came over from the Dutch in 1741); "Its people belonged to Travancore"; what was done in Kayamkulam in May 1742, in one sentence, before the failed attack; all the messages in the two tables; Rijtel was wounded on 2 August and died soon afterwards; the note on the dress of the drilled guard; the bank of earth is called "Earth Bank". To be spoken again: `RERECORD.md`.
+
+**Taken in another way:**
+- "Invented" instead of "ours", so that no listener takes it for "our side".
+- The mail boat: the Dutch blamed the fishermen for the wreck. That is what the letter shows, not that they did it.
+- "Its people fled" was left out: neither the claims table of the review nor our notes show a source for it. The plundered temples of 1746 stand in the place file only, to keep the text short.
+- The drilled men are "men" and not "Nairs" in the story, one message and two cards, because the book says that many were small farmers. The soldiers sent to the drill are still Nair swordsmen.
+
+**Beyond the review:** Varkala's truth text now has the words of its checked recording (without the number forty-two, which has no source we can name). The admiral at Saraighat was "shot dead". The texts in `drawings.json` are the valid ones again (10 were old).
+
+**Rule for people who died:** in a battle a named person is wounded and carried away; the truth text says plainly who died (Rijtel, Achyuta Variyar, the admiral at Saraighat, Lachit Borphukan) and names the doubt about Firuz Khan. Madanavati "was shot" stays: nobody knows whether she lived at all.
+
+**Not taken:** "Keep ... alive" in the goals stays, because every battle of the game uses it; that is a decision for all of them together. Men who run after beaten riders: Colachel and Kayamkulam send the men back to their place already, the Wall of Earth holds them behind the bank; Itakhuli, Alaboi and Varkala do not. A rule for the whole game would be better than three more copies. `docs/hindi-legends.md` still has the old English and Hindi wording of these texts.

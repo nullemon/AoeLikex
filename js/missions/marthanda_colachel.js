@@ -35,9 +35,9 @@ export const colachel = {
       ['gabions', 70.5, 48.5], ['gabions', 70.5, 51.5], ['gabions', 68.5, 72.5], ['gabions', 70.5, 72.5], ['gabions', 56.5, 47.5], ['gabions', 58.5, 47.5], ['fishnets', 40.5, 85.5], ['fishnets', 45.5, 81.5], ['fishnets', 39.5, 80.5]], // baskets of earth before the two batteries and the trench, on the side of the fort; nets drying in the village of the fishermen
     keep: (x, y) => (x > X0 - 7 && x < X1 + 8 && y > Y0 - 12 && y < Y1 + 8) || [M.Camp, M.Rajah, M.Village, M.Dunes, M.Mouth, M.EastBattery, M.SouthBattery].some(([a, b]) => Math.hypot(x - a, y - b) < 8),
   }),
-  story: 'At Colachel, where the fishing boats lay, stood a Dutch fort of earth, brick and palm trunks. It had been built in a hurry: two corners fell down when their own guns fired, and the gate had no lock. Commander Rijtel held it with three hundred men. The Dutch had asked the fishermen to help, and at first nobody came. Now the monsoon was on the sea, and the big ships had gone. Maharaja Marthanda Varma came with his army. He had to close the beach, and to ask the fishermen what they had seen. One good shot could be worth a hundred soldiers.',
+  story: 'At Colachel, where the fishing boats lay, stood a Dutch fort of earth, brick and palm trunks. It had been built in a hurry: two corners fell down under the weight of their own guns, and the gate had no lock. Commander Rijtel held it with three hundred men. The Dutch had asked the fishermen to help, and at first nobody came. Now the monsoon was on the sea, and the big ships had gone. Maharaja Marthanda Varma came with his army. He had to close the beach, and to ask the fishermen what they had seen. One good shot could be worth a hundred soldiers.',
   hint: 'Close the beach, ask the fishermen which roof covers the powder, and aim the guns there.',
-  truth: '<b>What happened at Colachel:</b> the siege cost Travancore thousands of men. Rijtel died on 2 August. On the 9th a shot hit the gunpowder that the Dutch had stored in the church, and their food burnt. In our battle the powder lies under a roof of its own, and the church is never a target. On the 12th the Dutch signed. India remembers the 10th. They were promised a free march, and made prisoners. Books and paintings show the captain De Lannoy surrendering here. A historian of his name read the Dutch papers: he had deserted at Kanyakumari on 2 August, and himself called on the fort to give up. He served Travancore until he died in 1777. In local tales fishermen set up oars on the beach to look like an army.',
+  truth: '<b>What happened at Colachel:</b> a Dutch letter says that the siege cost Travancore thousands of men. Rijtel was wounded on 2 August and died soon afterwards. On the 9th a shot hit the gunpowder that the Dutch had stored in the church, and their food burnt. In this game the powder lies under a roof of its own, and the church is never a target. On the 12th the Dutch signed. India remembers the 10th. They were promised a free march, and made prisoners. Books and paintings show the captain De Lannoy surrendering here. A historian of his name read the Dutch papers: he had deserted at Kanyakumari on 2 August, and himself called on the fort to give up. He served Travancore until he died in 1777. The rice boats and the marches out of the gate in this battle are invented. The mail boat is not: it was wrecked on the beach, and the Dutch blamed the fishermen. In local tales the fishermen set up oars on the beach to look like an army.',
 
   setup(g) {
     begin(g, { boat: 0, came: [], got: [], inside: [], landed: 0, sortie: 0, went: [], out: 0, more: 0, known: 0, fish: 0, heard: 0, roof: ROOF[g.difficulty], aimed: 0, blast: 0, white: 0, told: {} }); know(g, bay.open);
@@ -101,7 +101,7 @@ export const colachel = {
       for (const u of men) { u.party = T.boat; u.side = b.side; } T.came.push(men.length); for (const u of put(g, 'dutchsailor', 1, from.x + 2, from.y + (b.side === 'e' ? -2 : 2), 3, 3)) { u.party = T.boat; u.side = b.side; u.fled = true; u.chest = 1; }
       say(g, b.side === 'e' ? 'A boat at the dunes! Sailors with chests, and soldiers to guard them.' : 'A boat at the mouth of the stream! They are making for the sea gate.', true); ping(g, from);
     }
-    if (!T.mail && g.time > MAIL) { T.mail = 1; say(g, 'A mail boat! The fishermen have tipped it over.'); ping(g, MOUTH); }
+    if (!T.mail && g.time > MAIL) { T.mail = 1; say(g, 'A mail boat! The fishermen have let it run onto the beach.'); ping(g, MOUTH); }
     for (let k = 1; k <= T.boat; k++) {
       const guard = soldiers(g, 1).filter((u) => u.party === k), chests = mine(g, 1, 'dutchsailor').filter((u) => u.party === k && !u.home), line = BOATS[k - 1].side === 'e' ? EASTWAY : WESTWAY, from = BOATS[k - 1].side === 'e' ? DUNES : MOUTH;
       if (guard.length && guard.length <= T.came[k - 1] * BREAK) { for (const u of guard) { u.fled = true; u.home = g.time; u.order = null; } guard.length = 0; if (!T.got[k]) { say(g, 'The guard of the boat is beaten. The sailors run back to the water.'); ping(g, from); } }
@@ -127,17 +127,17 @@ export const colachel = {
       if (body.length <= T.went[k] * BREAK) { for (const u of body) { u.fled = true; u.home = g.time; u.order = null; } say(g, 'The Dutch fall back into the fort.'); ping(g, GATE); continue; }
       for (const u of body) {
         if (u.guns) { const t = guns.filter((v) => far(v, u) < 9).sort((p, q) => far(p, u) - far(q, u))[0]; if (t && !us.some((v) => v.type !== 'travgun' && far(v, u) < 5)) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else along(g, u, GUNWAY); continue; }
-        if (far(u, CAMP) < 4.5) { leave(g, u); T.out++; once('out', 'Dutch soldiers are through the ring and on the road.', CAMP, true); if (T.out >= OUT[lvl] - 3) once('nearly', 'A few more on the road, and nothing stands between them and Padmanabhapuram.', TRENCH, true); } else along(g, u, ROAD);
+        if (far(u, CAMP) < 4.5) { leave(g, u); T.out++; once('out', 'Dutch soldiers are through the ring and on the road.', CAMP, true); if (T.out >= OUT[lvl] - 3) once('nearly', 'If a few more get through, the road to Padmanabhapuram is open.', TRENCH, true); } else along(g, u, ROAD);
       }
     }
     for (const u of mine(g, 1)) if (u.home && u.sortie) home(u, far(u, GATE) < 4 || within(u) ? YARD : GATE);
-    if (T.out >= OUT[lvl]) { once('road', 'Too many are through. The road to Padmanabhapuram is open.', CAMP, true); late('road'); }
+    if (T.out >= OUT[lvl]) { once('road', 'Too many Dutch soldiers are through. The road to Padmanabhapuram is open.', CAMP, true); late('road'); }
 
     // ---- the fishermen
     if (!T.fish && g.time > FISH) { T.fish = g.time; for (const u of put(g, 'fisherman', 0, VILLAGE.x + 3, VILLAGE.y + 0.5)) { u.fled = true; T.fisher = u.id; } say(g, 'A fisherman wants to speak to the Maharaja.'); ping(g, VILLAGE); }
     const F = g.byId.get(T.fisher); if (F && !F.dead) still(F);
     if (T.fish && !T.known && far(K, VILLAGE) < 4.5) { T.heard += dt; if (T.heard >= 3) { T.known = g.time; T.next = g.time + FIRST[lvl]; say(g, 'The fisherman tells what he has seen: the powder lies under the long roof, beside the rice.'); ping(g, MAG); if (roof) roof.fled = false; } } else if (!T.known) T.heard = 0;
-    if (T.known && g.time > T.known + 6) once('church', 'The church on the beach belongs to the fishermen. No gun may point at it.', CHURCH);
+    if (T.known && g.time > T.known + 6) once('church', 'The church inside the fort belongs to the fishermen. No gun may point at it.', CHURCH);
     if (T.known && g.time > T.known + 20) once('toguns', 'The Dutch will come out at the guns now. The men of the trench are needed at the batteries.', EAST, true);
     if (T.known && g.time > T.known + 12) once('aim', 'The guns in the batteries are aiming at the long roof. Keep them firing.', MAG);
 
@@ -154,7 +154,7 @@ export const colachel = {
     }
     for (const u of guns) u.wasIn = [EAST, SOUTH].some((p) => far(u, p) < 5) ? 1 : 0; const inNow = guns.filter((u) => u.wasIn).length; if (guns.length < (T.hadGuns ?? guns.length) && inNow >= (T.hadIn ?? inNow)) T.strayed = (T.strayed || 0) + 1; T.hadIn = inNow; // a gun that is lost outside the batteries is counted
     if (!guns.length) late('guns');
-    if (guns.length === 1 && guns.length < T.hadGuns) once('lastgun', 'Only one gun is left. Without guns the long roof stands for ever.', guns[0], true); T.hadGuns = guns.length;
+    if (guns.length === 1 && guns.length < T.hadGuns) once('lastgun', 'Only one gun is left. Without guns nobody can hit the long roof.', guns[0], true); T.hadGuns = guns.length;
     if (us.length - guns.length < THIN) once('thin', 'The ring is thin. Draw the men together at the guns.', guns[0], true);
     if (us.length - guns.length < LAST) late('few');
     if (g.time > SHIPS - 90) once('ships', 'Sails far out. The big ships of the Company are coming back.', SEAGATE, true);

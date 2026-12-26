@@ -31,9 +31,9 @@ export const kayamkulam = {
     starts: [M.Camp, M.OpenField], sights: [['campfire', 80.5, 12.5], ['campbales', 84.5, 7.5], ['campspears', 67.5, 5.5], ['pots', 72.5, 6.5], ['haystack', 66.5, 11.5], ['cart', 80.5, 24.5], ['well', 76.5, 20.5], ['campfire', 39.5, 62.5], ['campspears', 44.5, 61.5], ['well', 84.5, 44.5]],
     keep: (x, y) => [M.Camp, M.DrillYard, M.OpenField, M.SouthBattery, M.EastBattery, [86.5, 32], [41, 44], [41, 58]].some(([a, b]) => Math.hypot(x - a, y - b) < 9) || (x > 71 && x < 91 && y > 28 && y < 53),
   }),
-  story: 'The Dutch were quieter now, but the ruler of Kollam and Kayamkulam was not. His captain Achyuta Variyar held the walls of Kollam, and his men fought for their house as the men of Travancore fought for theirs. Maharaja Marthanda Varma knew that sword, spear and bow would not be enough. In the yard stood De Lannoy, who had come here as a soldier of the Dutch. He was teaching the Maharaja’s Nairs to load on one word and to fire on the next. De Lannoy needed time. Then the army would go north.',
+  story: 'The Dutch were quieter now, but the ruler of Kollam and Kayamkulam was not. His captain Achyuta Variyar held the walls of Kollam, and his men fought for their house as the men of Travancore fought for theirs. Maharaja Marthanda Varma knew that sword, spear and bow would not be enough. In the yard stood De Lannoy, who had come here as a soldier of the Dutch. He was teaching the Maharaja’s men to load on one word and to fire on the next. De Lannoy needed time. Then the army would go north.',
   hint: 'Let De Lannoy drill the men in groups, because drilled groups fire together.',
-  truth: '<b>What happened from 1742 to 1747:</b> the attack on Kollam failed, and Travancore reportedly lost 6,000 men. In September 1742 its ruler made peace and promised to pay money to Maharaja Marthanda Varma. The war came back. De Lannoy drilled the Maharaja’s guard, and in 1747 he brought guns against Kollam. On 10 October the lines fell after half a year, and Achyuta Variyar died defending them. In 1753 the Dutch promised to help none of the Maharaja’s enemies. The Maharaja had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it. In 1750 he dedicated his kingdom to Padmanabha, the deity of the great temple at Trivandrum.',
+  truth: '<b>What happened from 1742 to 1747:</b> in May 1742 the Maharaja’s soldiers burnt temples, churches and palaces in Kayamkulam. Then the attack on Kollam failed, and Travancore reportedly lost 6,000 men. In September the ruler of Kollam made peace and promised to pay money to Maharaja Marthanda Varma. The war came back. De Lannoy drilled the Maharaja’s guard, and in 1747 he brought guns against Kollam. On 10 October the lines fell after half a year, and Achyuta Variyar died defending them. The great open battle in this game is invented: a siege ended the war. In 1753 the Dutch promised to help none of the Maharaja’s enemies. The Maharaja had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it. In 1750 he dedicated his kingdom to Padmanabha, the deity of the great temple at Trivandrum.',
   setup(g) {
     begin(g, { test: 0, tested: 0, base: 0, groups: 0, drill: 0, sally: 0, came: [], open: 0, out: 0, outAt: 0, broke: 0, brokeAt: 0, first: [], yield: 0, won: 0, rush: 0, rushed: 0, told: {} }); know(g, coast.open);
     clear(g, (e) => far(e, CAMP) < 8 || far(e, YARD) < 7 || far(e, TEST) < 8 || far(e, SOUTHB) < 4 || far(e, EASTB) < 4 || (e.x > O + 31 && e.x < O + 52 && e.y > O + 36 && e.y < O + 63) || (e.x > O + 72 && e.x < O + 90 && e.y > O + 29 && e.y < O + 52));
@@ -84,10 +84,10 @@ export const kayamkulam = {
     if (us.some((u) => far(u, TEST) < 9.5)) once('walls', 'The walls of Kollam are strong. Achyuta Variyar is on them.', GATE, true);
     if (!T.tested) {
       if (before >= TESTMEN) T.test += dt;
-      if (T.test >= TESTSECS[lvl]) { T.tested = g.time; say(g, 'Nobody gets in today. The men are called back to save them.', true); ping(g, CAMP); }
+      if (T.test >= TESTSECS[lvl]) { T.tested = g.time; say(g, 'Nobody gets in today. The men are called back before more are hurt.', true); ping(g, CAMP); }
     } else {
       if (g.time > T.tested + 7) once('lannoy', 'De Lannoy asks for two minutes with every group.', YARD);
-      if (g.time > T.tested + 13) once('how', NEED[lvl] < GROUPS ? 'Stand twelve Nair swordsmen in the drill yard and leave them there. Two groups must be drilled, and a third is better. The archers and the Maravars keep Kollam’s men away from the yard and the batteries.' : 'Stand twelve Nair swordsmen in the drill yard and leave them there. All the swordsmen are needed for the drill. The archers and the Maravars keep Kollam’s men away from the yard and the batteries.', YARD);
+      if (g.time > T.tested + 13) once('how', NEED[lvl] < GROUPS ? 'Put twelve Nair swordsmen in the drill yard and leave them there. Two groups must be drilled, and a third is better. The archers and the Maravars keep Kollam’s men away from the yard and the batteries.' : 'Put twelve Nair swordsmen in the drill yard and leave them there. All the swordsmen are needed for the drill. The archers and the Maravars keep Kollam’s men away from the yard and the batteries.', YARD);
       if (us.some((u) => u.order && u.order.t === 'attack' && !u.order.auto && (g.byId.get(u.order.id) || {}).kind === 'building')) once('nogate', 'The gate and the walls of Kollam cannot be broken today. Bring the men away from them.', GATE, true);
       const under = us.filter((u) => far(u, TEST) < TESTR + 3);
       if (g.time > T.tested + 16 && g.time < T.tested + 60 && under.length >= 3) once('stay', 'Your men are still under the walls, and the arrows do not stop. Bring them away.', TEST, true);
@@ -104,7 +104,7 @@ export const kayamkulam = {
         const here = group.filter((u) => far(u, YARD) < YARDR + 0.8), foe = foes.some((u) => far(u, YARD) < 8);
         if (foe) { if (!T.stopped) { T.stopped = 1; say(g, 'Kollam’s men are at the yard. The drill has stopped.', true); ping(g, YARD); } }
         else { T.stopped = 0; if (here.length === group.length) { T.drill += dt; for (const u of here) still(u); } else if (T.drill > 3) once('gone' + k, 'Men of the group have left the yard. De Lannoy waits for them.', YARD, true); }
-        if (T.drill > 25) once('load' + k, 'The Nairs load and wait for the word.', YARD);
+        if (T.drill > 25) once('load' + k, 'The men load and wait for the word.', YARD);
         if (T.drill >= DRILL) {
           for (const u of group) { const [m] = put(g, 'guardmusket', 0, u.x, u.y); if (m) { m.squad = k; m.hp = Math.max(1, Math.round(m.maxHp * u.hp / u.maxHp)); } leave(g, u); }
           T.groups = k; T.drill = 0; ping(g, YARD); say(g, READY[k - 1]); if (k === NEED[lvl] && k < GROUPS) { ping(g, FIELD); say(g, 'Two groups are drilled. Now one fires while the other loads. The army can go north, to the open field before Krishnapuram. A third group makes the line stronger.'); } if (k === GROUPS) { ping(g, FIELD); say(g, 'All three groups are drilled. Now one fires while two load.'); }
@@ -132,7 +132,7 @@ export const kayamkulam = {
 
     // ---- the open field before Krishnapuram: three lines, one after another
     const lines = [1, 2, 3].map((n) => foes.filter((u) => u.line === n)), north = us.filter((u) => far(u, FIELD) < 30);
-    if (!T.open && (g.time > OPEN || north.length)) { T.open = g.time; say(g, 'Kayamkulam’s army is coming into the open.', north.length > 0); ping(g, FIELD); if (!north.length) say(g, 'It stands in three lines before Krishnapuram and will not wait for ever.'); }
+    if (!T.open && (g.time > OPEN || north.length)) { T.open = g.time; say(g, 'Kayamkulam’s army is coming into the open.', north.length > 0); ping(g, FIELD); if (!north.length) say(g, 'Kayamkulam’s army stands in three lines before Krishnapuram. It will soon march.'); }
     const struck = (n) => lines[n - 1].some((u) => u.lastHit && g.time - u.lastHit < 3), touch = (n) => struck(n) || lines[n - 1].some((u) => us.some((v) => far(v, u) < 9.5));
     if (T.out < 3 && ((T.out === 0 && (touch(1) || g.time > MARCH[lvl])) || (T.out > 0 && (g.time > T.outAt + GAP[lvl] || (T.broke >= T.out && g.time > T.brokeAt + 14) || struck(T.out + 1))))) {
       T.out++; T.outAt = g.time; T.open ||= g.time; if (T.out === 1) { say(g, north.length ? 'Their first line is coming on.' : 'Kayamkulam’s army is marching on the camp!', true); ping(g, lines[0][0] || FIELD); } else say(g, T.out === 2 ? 'Their second line is coming on.' : 'Their last line is coming on. The Raja of Kayamkulam watches from behind it.', true);
@@ -180,7 +180,7 @@ export const kayamkulam = {
   risks: (g) => { const T = g.task; return [alive('Maharaja Marthanda Varma', mine(g, 0, 'marthanda')[0]), !T.out && until('Kayamkulam marches', MARCH[g.difficulty] - g.time)]; },
 
   ending(g) {
-    if (g.over === 'victory') return ['Kayamkulam yields', 'Kayamkulam had yielded. Now its people belonged to Travancore, and they had to be treated well.'];
-    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', few: 'Too few are left' }[g.task.end] || 'The day is lost', g.task.groups >= NEED[g.difficulty] ? 'The drill was not at fault. The men met the lines scattered, and too few stood together when the last line came on.' : 'Courage alone was not enough. Give De Lannoy more time with the men before they go north.']; // all three groups drilled: the given text would blame the drill wrongly
+    if (g.over === 'victory') return ['Kayamkulam yields', 'Kayamkulam had yielded. Now the Maharaja ruled its people too, and he owed them the same care as his own.'];
+    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', few: 'Too few are left' }[g.task.end] || 'The day is lost', g.task.groups >= NEED[g.difficulty] ? 'The drill was not at fault. The men were scattered when they met the lines, and too few stood together when the last line came on.' : 'Courage alone was not enough. Give De Lannoy more time with the men before they go north.']; // all three groups drilled: the given text would blame the drill wrongly
   },
 };

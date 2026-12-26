@@ -74,7 +74,7 @@ Trees, fields, animals.
 | Boats | 64, 83; 43, 77 | long canoes on both lakes |
 
 ## What may be fought over, and what not
-The lines, the batteries, the open field. The palace is not stormed: Kayamkulam offers terms. **Not targets:** the temples of Krishnapuram (beside the palace) and Oachira (9.136, 76.511), all churches at Kollam and by the lake, the houses. In truth the armies of the king burnt churches, temples and palaces here in May 1742 and plundered temples in 1746, by the Dutch papers; the game does not show it. The Dutch fort was never attacked by Travancore and is not a target.
+The lines, the batteries, the open field. The palace is not stormed: Kayamkulam offers terms. **Not targets:** the temples of Krishnapuram (beside the palace) and Oachira (9.136, 76.511), all churches at Kollam and by the lake, the houses. In truth the armies of the king burnt churches, temples and palaces here in May 1742 and plundered temples in 1746, by the Dutch papers; the game does not show it, but the truth text after the battle tells of May 1742. The Dutch fort was never attacked by Travancore and is not a target.
 
 ## As built in the game
 Battle `kayamkulam` (js/missions/marthanda_kayamkulam.js). Three steps on the one land:
@@ -84,7 +84,7 @@ Battle `kayamkulam` (js/missions/marthanda_kayamkulam.js). Three steps on the on
 3. **The open field.** Kayamkulam’s army stands in three lines at 34 to 49, 47 to 59, north of the mark OpenField, facing the way round the lake. After 400 seconds it is announced, and at 545 seconds (Easy 600, Hard 520) it marches on the camp by itself. The lines come one after another; a line that has lost two men of three goes back. When the last goes back the Raja of Kayamkulam asks for terms.
 
 ### Ours or guessed
-- **The open battle is invented** (as the chapter’s text says): the war ended with the siege of the lines in 1747.
+- **The open battle is invented** (the truth text after the battle says so): the war ended with the siege of the lines in 1747.
 - The test of the walls stands for the failed attack of 1742; six men and eight seconds are ours.
 - Groups of twelve, two minutes, three groups, and that a group fires as one because the mission holds back whoever has loaded first.
 - With all three groups drilled one group fires while two load: every musket is ready again much sooner. This is ours, and it is why two groups are not enough: the practice player that goes north after two groups loses most games.
@@ -103,7 +103,7 @@ The Dutch fort (never attacked, not built), the king’s house, the market and t
 
 ### Figures and pictures needed
 - De Lannoy: European officer on foot, coat and hat of the 1740s, a cane or a short pike; now the matchlock man.
-- Musketeer of the Guard: Nair with flintlock, mundu, bare chest, cross belt; now the matchlock man.
+- Musketeer of the Guard: now the matchlock man. **Not a bare-chested Nair:** M. de Lannoy’s book says that the guard was dressed and armed like Europeans, later in red uniforms, and that many of the men were small farmers. So: short red coat, cross belt, flintlock with bayonet, no palace finery.
 - Achyuta Variyar: captain of Kollam on foot, sword and shield; now the guardsman.
 - Raja of Kayamkulam: ruler on foot under a palm-leaf umbrella; now the guardsman.
 - Archer of Kollam: now the archer.
