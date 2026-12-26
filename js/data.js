@@ -921,7 +921,7 @@ export const UNITS = {
     desc: 'Gold and cloth from Jalna, and very slow. Leave it behind, and the pursuers stop to gather it up.',
   },
   jinjicart: {
-    name: 'Cart from Jinji', art: 'supplycart', unarmed: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
+    name: 'Cart from Jinji', art: 'jinjicart', unarmed: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1, bonus: {},
     brief: 'Rice, stone and wood for the camp.',
     desc: 'Rice, stone and wood for the camp, and two more men. Do not leave it alone when the enemy is near.',
