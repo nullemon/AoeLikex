@@ -633,3 +633,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:6
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:128-131/192 python3 tools/blender/credits.py render-out/start2 steps
