@@ -222,12 +222,14 @@ def end9(mask, state):
 
 
 def fall9(t):
-    """The stockade comes down, t from 0 to 1: each trunk snaps above the ground and falls away from the line, to one side or the other, so that they lie side by side and none across another."""
+    """The stockade comes down, t from 0 to 1: each trunk snaps above the ground and comes to lie along the row beside the stumps, on one side or the other, a few slightly aslant; none lies through the row and none across another."""
     own = random.Random(977); bank(3, **BANK9)
     for i in range(11):
-        x = -.5 + i / 10; h = H9 + own.uniform(-.24, .16); r = own.uniform(.050, .064); side = (-1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1)[i]; jit = own.uniform(-.05, .05); part = (1, .55, .8, 0, 1, .6, 0, .7, 0, 1, .5)[i]; p = min(1, max(0, (t - own.uniform(0, .34)) / .55)) ** 1.6; th = p * (math.pi / 2 - .04); stump = own.uniform(.12, .28); c = own.choice(BARK9)
+        x = -.5 + i / 10; h = H9 + own.uniform(-.24, .16); r = own.uniform(.050, .064); side = (-1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1)[i]; part = (1, 0, .8, 0, .9, 0, .7, 0, 0, 0, 0)[i]; p = min(1, max(0, (t - .30 * i / 10 - own.uniform(0, .04)) / .55)) ** 1.6; th = p * (math.pi / 2); stump = own.uniform(.12, .28); c = own.choice(BARK9)
         if p < .02: palm(x, 0, h, r, own, c); continue
-        palm(x, 0, stump, r, own, c, snapped=True); base = Vector((x, side * (.03 + .08 * p), stump * (1 - p) + r * .95 * p)); d = Vector((math.sin(jit) * math.sin(th), side * math.cos(jit) * math.sin(th), math.cos(th))); L = (h - stump) * .62 * (1 - (1 - part) * min(1, p * 1.3))      # some burn short, some burn away
+        palm(x, 0, stump, r, own, c, snapped=True)
+        lane = (.15, .27)[(i // 2) % 2]; along = 1; yaw = (0, .10, -.08, 0, .06)[i % 5] * side * p      # all fall the same way along the row, so that they are side by side in the air too; each has a lane on its side
+        zl = BANK9['top'] * max(0, 1 - lane / .30) + r * .9; base = Vector((x + along * .04 * p, side * lane * min(1, p * 1.6), stump * (1 - p) + zl * p)); d = Vector((along * math.sin(th) * math.cos(yaw), math.sin(th) * math.sin(yaw), math.cos(th))); L = (h - stump) * .55 * (1 - (1 - part) * min(1, p * 1.3))      # some burn short, most burn away
         if L > .12: log9(base, base + d * L, r * .95, own, c)
     if t < .3: rail9((-.5, 0), (.5, 0), (0, -(R9 + .028)), ties=[k * .1 for k in range(11)])
 
