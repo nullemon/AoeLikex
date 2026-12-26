@@ -596,3 +596,4 @@ AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:6
 mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=0,3,7,14,17 python3 tools/blender/boats.py render-out/boats2draft $w:0 > render-out/boats2draft/$w-0.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in galbat; do SAMPLES=12 FR=6 python3 tools/blender/boats.py render-out/boats2draft $w:6 > render-out/boats2draft/$w-6.log 2>&1 || exit 1; done
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_truth_2
