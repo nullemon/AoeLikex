@@ -643,3 +643,4 @@ mkdir -p render-out/boatdraft && for w in treatytent; do SAMPLES=16 python3 tool
 AGAIN=4 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story hydaspes_truth_3
 AGAIN=4 OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_story_3
 OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft earthwall_truth_3
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft saraighat_truth_2
