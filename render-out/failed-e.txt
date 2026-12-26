@@ -9,3 +9,13 @@ march 1248 110 s
 14:11.141  render           | Saved: '/home/user/AoeLikex/render-out/startmarch2/march-1249.png'
 march 1249 97 s
 Killed
+exit 137  CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1348-1357/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
+exit 137  CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1298-1307/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
+march 1301 84 s
+18:03.517  render           | Saved: '/home/user/AoeLikex/render-out/startmarch2/march-1302.png'
+march 1302 103 s
+Killed
+march 1351 80 s
+15:44.422  render           | Saved: '/home/user/AoeLikex/render-out/startmarch2/march-1352.png'
+march 1352 86 s
+Killed
