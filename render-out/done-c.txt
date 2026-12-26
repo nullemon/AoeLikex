@@ -778,3 +778,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py rende
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 48-51
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_truth_2
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_truth_2
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_truth_1
