@@ -726,3 +726,4 @@ CAST=/tmp/introriv40_07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py
 CAST=/tmp/introriv40_07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 56-63
 CAST=/tmp/introriv40_14 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 112-119
 CAST=/tmp/introriv40_14 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 112-119
+mkdir -p render-out/lookout && python3 tools/blender/lookout.py render-out/lookout lookout_a4
