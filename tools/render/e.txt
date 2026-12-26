@@ -404,6 +404,7 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:4
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_4
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=640-719/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
+OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft lastgate_story_2 lastgate_story_3 lastgate_story_4 lastgate_truth_1
 mkdir -p render-out/ranapunja && python3 tools/blender/footheroes.py render-out/ranapunja ranapunja:2
 mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:0
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_story_3
@@ -427,3 +428,9 @@ mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:0
 mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:2
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 4,16,28,40,52,64,76,88
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_truth_2
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ranthambore_akbar_truth_1
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_story_2
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_truth_5
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_truth_2
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_truth_1

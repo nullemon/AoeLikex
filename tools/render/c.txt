@@ -587,6 +587,7 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:5
+OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft stone_story_1 stone_story_2 stone_story_3 stone_story_4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_1
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story_3
@@ -608,3 +609,9 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:5
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_story_4
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ranthambore_akbar_story_2
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ranthambore_akbar_truth_5
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_truth_3
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_story_4
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_story_2

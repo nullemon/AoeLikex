@@ -665,10 +665,12 @@ mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/devabhata devabhata:7
 mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:5
 mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:2
-AGAIN=2 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes amarsingh:2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:0
 mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:0
+AGAIN=2 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:0
+OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft ranthambore_story_1 ranthambore_story_2 ranthambore_story_3 ranthambore_truth_1
+OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft lastgate_truth_2 lastgate_truth_3 lastgate_truth_4
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_story_1
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_1
@@ -686,3 +688,10 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 3,15,27,39,51,63,75,87
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 2,14,26,38,50,62,74,86
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:3
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_story_1
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_truth_3
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ranthambore_akbar_truth_2
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_story_3
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_story_1
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_truth_3
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_truth_2
