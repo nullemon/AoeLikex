@@ -4,7 +4,7 @@ import JAVLI from '../../js/lands/pratapgad.js';
 import TABLE from '../../js/lands/panhala.js';
 import GORGE from '../../js/lands/pavankhind.js';
 import HILL from '../../js/lands/purandar.js';
-export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'] }, BAD = { purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'] };
+export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'], dindori: ['three'] }, BAD = { purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'], dindori: ['idle', 'front', 'guns'] };
 const O = 29, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -25,6 +25,19 @@ export const PLAY = {
       const p = L.stand(home(u)), t = nearest(u, foes.filter((v) => far(v, p) < 7)); if (u === P && P.hp < P.maxHp * 0.5) { const q = L.stand(3); if (far(u, q) > 2 && u.order?.t !== 'move') g.cmdMove([u], q.x, q.y, false); continue; }
       if (t) { if (free(u)) g.cmdAttack([u], t); } else if (far(u, p) > 3 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], p.x - 1 + u.id % 3, p.y - 1 + (u.id >> 2) % 3, false);
     }
+  },
+  // three: a third of the riders beside each part of the train, a few free ones with Shivaji Maharaj help where it is attacked and bring loads back; front: everybody stays at the head of the train; guns: straight at the camp of the guns; idle: nothing
+  dindori(g, mode, me) {
+    const T = g.task, L = file.dindori.places, P = one(g, 'shivajirides'), foes = men(g, 1), loads = g.ents.filter((e) => e.type === 'packload' && !e.dead); if (mode === 'idle' || !P) return;
+    if (mode === 'guns') { for (const u of me) if (free(u)) g.cmdMove([u], L.GUNS.x, L.GUNS.y, true); return; }
+    if (mode === 'front') { const k = [0, 1, 2].find((q) => T.moves[q] >= 0), c = L.part(T, k ?? 0); for (const u of me) { if (!free(u)) continue; const t = nearest(u, foes.filter((v) => far(v, c) < 9)); if (t) g.cmdAttack([u], t); else if (far(u, c) > 6) g.cmdMove([u], c.x, c.y, false); } return; }
+    const riders = me.filter((u) => u !== P), left = [0, 1, 2].filter((k) => T.moves[k] >= 0), led = loads.filter((v) => v.led);
+    riders.forEach((u, n) => {
+      const roam = n % 4 === 3 || u.type === 'prataprao' && n % 2, k = left[n % left.length] ?? 0, c = L.part(T, k), thief = led.length && roam ? g.byId.get(nearest(u, led).led) : null, hit = [0, 1, 2].find((q) => T.moves[q] === 2);
+      if (thief && far(thief, L.GUNS) > 11) { if (!u.order || u.order.id !== thief.id) g.cmdAttack([u], thief); return; }
+      const post = roam && hit !== undefined ? L.part(T, hit) : c, t = nearest(u, foes.filter((v) => !v.gun && far(v, post) < 10)); if (t && free(u)) g.cmdAttack([u], t); else if (!t && far(u, post) > 8 && (free(u) || u.order.t === 'attack' || Math.hypot(u.order.x - post.x, u.order.y - post.y) > 5)) g.cmdMove([u], post.x, post.y, false);
+    });
+    P.away = P.hp < P.maxHp * (P.away ? 0.8 : 0.55) ? 1 : 0; const c = P.away ? L.along(L.HILLS - 1) : L.part(T, left[Math.floor(left.length / 2)] ?? 0); if (far(P, c) > 6 && (P.away ? !P.order || P.order.t !== 'move' : free(P))) g.cmdMove([P], c.x, c.y, false);
   },
   // gate: gathers on top until the rope breaks, goes along the northern edge to the gate, opens it, then both brothers against Uday Bhan; fort: at the nearest enemy as soon as he is up; idle: nothing (the men at the rope climb by themselves)
   sinhagad(g, mode, me) {
