@@ -41,6 +41,7 @@ Nothing is squeezed: one tile is the same length in both directions. The river i
 - The walled store, the five villages, their names (we give them none, only directions), their storehouses and fields, the fords.
 - That the Hunas came for grain, burnt what they could not carry and were beaten at a wall: this is the idea of the chapter (docs/campaigns.md), not a report. The pillar says only "close battle".
 - Fields and groves.
+- **The town inside the walls.** Its villagers, its rice fields between the walls, its barracks, archery yard and stable, what lies in its stores at the start and the small guard that stands there are ours: the battle opens as a working town that trains its own soldiers. No source says how such a store was manned.
 
 ## Left out
 - **Sankasya and Kampilya themselves.** Sankasya was a holy place of the Buddhists with stupas and a monastery; no such place is ever a target in this game, so it is not built at all and nobody fights near it. The storehouse behind walls is a place of our own, in the middle of the land.

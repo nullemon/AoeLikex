@@ -5,6 +5,7 @@ import plain from '../lands/bareearth.js';
 import doab from '../lands/granaries.js';
 import { O, put, raise, clear, mend, mine, say, soldiers, hero, guard, station, leave, hunt, alive, clock, over, health, fort } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
+import { stockOf, rulesOf } from '../levels.js';
 
 const tile = (s, d) => [55 + (s + d) / 2, 55 + (s - d) / 2], at = (s, d) => spot(...tile(s, d)); // s: down the screen, d: to the right; the land reaches from -90 to 90 and from -78 to 78
 const made = new Map(), as = (type, key, more) => { const k = type + '|' + key; if (!made.has(k)) made.set(k, { ...UNITS[type], ...more(UNITS[type]) }); return made.get(k); }; // the same figure in another state
@@ -154,22 +155,24 @@ export const YARD = spot(F.x0 + 6, F.y1 - 6), GREAT = spot(F.x1 - 6, F.y1 - 6), 
 const FARMS = [[-7, -6], [5, -7], [-7, 4]], HOMES = [[5, 4], [9, 1], [3, 8], [9, 7], [-3, 9]];
 // when a band crosses, by which ford, for which village
 const RAIDS = { easy: [[0, 0, 0], [105, 1, 1], [210, 0, 2], [315, 2, 3], [420, 2, 4]], standard: [[0, 0, 0], [90, 1, 1], [180, 0, 2], [270, 2, 3], [360, 2, 4]], hard: [[0, 0, 0], [80, 1, 1], [160, 0, 2], [240, 2, 3], [320, 2, 4]] };
-const BAND = [6, 6, 7, 9, 9], LAST = { easy: 520, standard: 480, hard: 450 }, MORE = { easy: 0, standard: 11, hard: 9 }, LOAD = 60, FULL = 8, ESCORT = 8, BASE = { hunaarcher: 10, hunalancer: 8 }, FED = 3, TIRED = 210;
-// LOAD: seconds that FULL men need to load the carts of one storehouse; fewer men are slower. ESCORT: how near soldiers must be for a cart to roll. MORE: lancers who ride with the last host; the gentle knob of this battle (Standard, good plan, of six: 11 five or six, 12 four, 14 one; Hard: 7 six, 9 four, 11 two). FED: lancers who come for every storehouse that burnt full. TIRED: how long the last fight can go on before hunger sends them home
+const BAND = [6, 6, 7, 9, 9], LAST = { easy: 520, standard: 480, hard: 450 }, MORE = { easy: 7, standard: 11, hard: 9 }, LOAD = 60, FULL = 8, ESCORT = 8, BASE = { hunaarcher: 10, hunalancer: 8 }, FED = 3, TIRED = 210;
+// LOAD: seconds that FULL men need to load the carts of one storehouse; fewer men are slower. ESCORT: how near soldiers must be for a cart to roll. MORE: lancers who ride with the last host; the gentle knob of this battle (measured before the town trained its own men: Standard, good plan, of six: 11 five or six, 12 four, 14 one; Hard: 7 six, 9 four, 11 two. With the village opening: Easy 7, so that the guard alone, untrained, loses there too). FED: lancers who come for every storehouse that burnt full. TIRED: how long the last fight can go on before hunger sends them home
 const WORDS = {
   smoke: 'Smoke in the north-west. The first farm is burning.', load: 'Load the carts! The people come first, then the grain.', lure: 'They are riding away. No, they want us to follow. Stay!', empty: 'The land here is empty now. Their horses find nothing.',
   all: 'They are coming to the storehouse, all of them at once.', wall: 'Archers on the wall! Wait until they are close.', back: 'They are turning back towards the river.',
   // ours, in docs/writing/skandagupta.json under messages too
   stand: 'Soldiers who stand by a full storehouse load its carts. Eight men are quickest. A cart rolls only as long as soldiers go with it.', stopped: 'A cart has stopped. No driver goes on alone.', taken: 'The Hunas have taken the grain from a cart that stood alone. The oxen are unharmed.', lancers: 'Lancers! They were waiting for whoever followed.',
-  great: 'The great storehouse is burning!', out: 'Samrat Skandagupta has left the walls. Out there the riders will look for him.', hurt: 'Samrat Skandagupta is wounded. Take him back behind the walls!',
+  stores: 'The stores of the town are full. Send the villagers to the rice fields, and train soldiers in the barracks, the archery yard and the stable before the riders come to the walls.', great: 'The great storehouse is burning!', out: 'Samrat Skandagupta has left the walls. Out there the riders will look for him.', hurt: 'Samrat Skandagupta is wounded. Take him back behind the walls!',
 };
+const STOCK = { food: 400, wood: 900, iron: 400 }, HANDS = 6, GUARD = { archer: 8, spearman: 8, guardsman: 4, horseman: 8 }, FIELDS = [[17, 11], [20, 11], [23, 11], [17, 14], [20, 14], [17, 17], [20, 17], [26, 11]];
+// STOCK: what lies in the stores of the town at the start (Medium; iron is shown as Gold). HANDS: its villagers. GUARD: the soldiers who stand there at the start; the rest is trained. FIELDS: a rice field for each villager, inside the walls
 const cartOf = () => as('supplycart', 'grain', (d) => ({ name: 'Grain Cart', speed: 0.45, desc: 'Grain of the empire on its way behind the walls. It rolls only as long as soldiers go with it.', brief: 'Keep soldiers beside it, or it stops.' }));
 const bareCart = () => as('supplycart', 'bare', (d) => ({ name: 'Empty Cart', speed: 0.45, desc: 'The Hunas took the sacks and left the cart and the oxen where they stood.', brief: 'Its grain is gone. The oxen are unharmed.' }));
 // THE OXEN: a cart is never struck, shot or killed. It is untouchable from the moment it stands there (fled), and all that riders can do to a cart without soldiers is to stop it and take the sacks.
 const rob = (g, T, c) => { for (const u of mine(g, 0)) if (u.cart === c.id) delete u.cart; T.s[c.grain] = 4; T.ate++; c.parked = 2; c.order = null; c.path = null; say(g, WORDS.taken, true); ping(g, c); };
 
 export const granaries = {
-  names: ['Guptas', 'Hunas'], flags: ['gupta', 'huna'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 200,
+  names: ['Guptas', 'Hunas'], flags: ['gupta', 'huna'], weather: 'fair', builds: ['farm'], folk: true, most: 200, // a walled town that works: its villagers farm between the walls, and it trains its own soldiers
   land: doab.with({
     starts: [V.Fort, V.HunaCamp], wells: 0, soil: [1.06, 0.99, 0.84],
     keep: (x, y) => Math.hypot(x - V.Fort[0], y - V.Fort[1]) < 24 || VILLAGES.some((v) => Math.hypot(x - v.p[0], y - v.p[1]) < 12),
@@ -185,27 +188,31 @@ export const granaries = {
     fort(g, { x0: O + F.x0, y0: O + F.y0, x1: O + F.x1, y1: O + F.y1, owner: 0, open: true, towers: true, gates: [['w', 11], ['n', 13], ['s', 13]] });
     for (const b of g.ents) if (b.kind === 'building' && b.type === 'wall') b.fled = true; // riders do not break walls: they must come through the openings
     const great = raise(g, 'storehouse', 0, O + F.x1 - 7, O + F.y1 - 7); great.hp = great.maxHp = 900; T.great = great.id; // far from every opening: whoever wants it must come in
-    for (const [type, x, y] of [['storehouse', F.x1 - 11, F.y1 - 5], ['storehouse', F.x1 - 5, F.y1 - 11], ['house', F.x1 - 4, F.y0 + 4], ['house', F.x1 - 4, F.y0 + 9], ['house', F.x1 - 9, F.y0 + 3], ['barracks', F.x0 + 3, F.y0 + 3]]) calm(raise(g, type, 0, O + x, O + y));
+    for (const [type, x, y] of [['storehouse', F.x1 - 11, F.y1 - 5], ['storehouse', F.x1 - 5, F.y1 - 11], ['house', F.x1 - 4, F.y0 + 4], ['house', F.x1 - 4, F.y0 + 9], ['house', F.x1 - 9, F.y0 + 3], ['barracks', F.x0 + 3, F.y0 + 3], ['range', F.x0 + 7, F.y0 + 3], ['stable', F.x0 + 22, F.y0 + 6]]) calm(raise(g, type, 0, O + x, O + y));
+    // the village opening: stores, villagers, a field for each of them inside the walls, and only a small guard. The army is trained while the carts are on the road.
+    Object.assign(g.players[0].res, stockOf(g, STOCK)); const hands = HANDS + rulesOf(g).hands;
+    FIELDS.slice(0, hands).forEach(([x, y]) => calm(raise(g, 'farm', 0, O + F.x0 + x, O + F.y0 + y))); put(g, 'villager', 0, O + F.x0 + 21, O + F.y0 + 21, hands, 4);
     VILLAGES.forEach((v, k) => {
       const x = Math.floor(v.p[0]), y = Math.floor(v.p[1]), b = g.addBuilding('storehouse', 0, O + x, O + y, true); T.store[k] = b.id; b.village = k;
       for (const [a, c] of FARMS) { const f = raise(g, 'farm', 0, O + x + a, O + y + c); if (f) { f.village = k; f.hp = f.maxHp = 400; } } for (const [a, c] of HOMES) calm(raise(g, 'house', 0, O + x + a, O + y + c));
     });
     const K = put(g, 'skandagupta', 0, FORT.x - 3, FORT.y + 5)[0]; K.umbrella = true;
     const rows = (type, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.8 : 1.4) => Array.from({ length: n }, (_, i) => put(g, type, 0, x + ((i % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(i / wide) * gap)).flat();
-    rows('archer', FORT.x - 3, FORT.y - 5, 16, 8); rows('spearman', FORT.x - 3, FORT.y, 14, 7); rows('guardsman', FORT.x + 6, FORT.y - 4, 8, 2); rows('elephant', FORT.x - 9, FORT.y + 5, 2, 2); rows('horseman', GAPS[0].x - 5, GAPS[0].y - 1, 8, 4); rows('horseman', GAPS[1].x - 1, GAPS[1].y - 6, 8, 4);
+    rows('archer', FORT.x - 5, FORT.y - 5, GUARD.archer, 8); rows('spearman', FORT.x - 5, FORT.y, GUARD.spearman, 8); rows('guardsman', FORT.x - 9, FORT.y + 5, GUARD.guardsman, 2); rows('horseman', GAPS[0].x - 5, GAPS[0].y - 1, GUARD.horseman / 2, 4); rows('horseman', GAPS[1].x - 1, GAPS[1].y - 6, GUARD.horseman / 2, 4);
     // the first band is over the river already, and its first field burns
     const first = g.ents.find((e) => e.type === 'farm' && e.village === 0); if (first) first.hp = first.maxHp * 0.45;
     this.cross(g, VILLAGES[0].at.x - 9, VILLAGES[0].at.y - 8, 0, 'raid');
     know(g, doab.open); mapped(g); this.dress(g);
   },
-  dress(g) { for (const u of g.ents) if (u.kind === 'unit' && u.grain !== undefined) { const c = u.parked === 2 ? bareCart() : cartOf(); if (u.def !== c) u.def = c; u.fled = true; } },
+  dress(g) { for (const u of g.ents) if (u.kind === 'unit' && u.owner === 0 && u.type === 'villager') u.fled = true; else if (u.kind === 'unit' && u.grain !== undefined) { const c = u.parked === 2 ? bareCart() : cartOf(); if (u.def !== c) u.def = c; u.fled = true; } },
   cross(g, x, y, k, st = 'go') { // a band for the village that is k-th on their list
     const T = g.task, [, ford, v] = RAIDS[g.difficulty][k], n = T.band.length, men = put(g, 'hunaarcher', 1, x, y, many(g, BAND[k]), 4); for (const u of men) u.band = n;
     T.band.push({ v, ford, st, n0: men.length, t: g.time, back: 0 }); T.n = k + 1; return men;
   },
 
   judge(g) {
-    const T = g.task, lvl = g.difficulty, K = hero(g, 'skandagupta', 'Samrat Skandagupta'), done = (end, over) => { T.end = end; g.over = over; g.stats[0].razed = T.s.filter((q, k) => q === 4 && !g.byId.get(T.store[k])?.hp).length + (T.down ? 1 : 0); }; // the end panel counts the storehouses that burnt mend(g); this.dress(g);
+    const T = g.task, lvl = g.difficulty, K = hero(g, 'skandagupta', 'Samrat Skandagupta'), done = (end, over) => { T.end = end; g.over = over; g.stats[0].razed = T.s.filter((q, k) => q === 4 && !g.byId.get(T.store[k])?.hp).length + (T.down ? 1 : 0); }; // the end panel counts the storehouses that burnt
+    mend(g); this.dress(g);
     const once = (key, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, WORDS[key], bad); if (p) ping(g, p); return true; };
     if (!K) return done('samrat', 'defeat');
     const us = soldiers(g, 0), foes = mine(g, 1).filter((u) => !u.fled), store = (k) => { const b = g.byId.get(T.store[k]); return b && !b.dead ? b : null; }, carts = mine(g, 0, 'supplycart'), cart = (k) => carts.find((c) => c.grain === k && !c.parked);
@@ -214,7 +221,7 @@ export const granaries = {
     const strike = (men, b) => { for (const u of men) if (!(u.away && g.time < u.away) && (!u.order || u.order.t !== 'attack' || (u.order.id !== b.id && (u.id + Math.floor(g.time / 6)) % 2 === 0 && g.byId.get(u.order.id)?.kind === 'building'))) g.cmdAttack([u], b); };
     const home = (u) => { u.fled = true; u.gone = 1; u.order = null; };
 
-    if (g.time > 4) once('smoke', VILLAGES[0].at, true); if (g.time > 14) once('stand', VILLAGES[1].at);
+    if (g.time > 4) once('smoke', VILLAGES[0].at, true); if (g.time > 14) once('stand', VILLAGES[1].at); if (g.time > 26) once('stores', FORT);
     if (far(K, FORT) > 24) once('out', K, true); if (K.hp < K.maxHp * 0.5) once('hurt', K, true);
     for (const u of mine(g, 1)) if (u.gone) { const p = BEYOND[u.ford ?? 1]; if (far(u, p) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], p.x, p.y, false); }
     if (T.rout) { if (g.time > T.rout + 7) return done('won', 'victory'); return; }
