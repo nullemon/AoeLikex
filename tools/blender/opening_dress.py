@@ -23,7 +23,11 @@ MEN = [
     dict(coat='#4e6350', ink='#dcc894', edge='#b98a3a', edge2='#2d3a2e', print='buti', over=None, head='turban', legs='#c5b793', sash='#96301f', sash2='#e3c883', turban='#8e2a1f', turban2='#dcb45e', beard='moustache', hair='#19120d', grey=0., skin='#8c5a39', hem=.16, wide=1.06),
     dict(coat='#cfc0a0', ink='#3c5468', edge='#33485c', edge2='#cfa64e', print='buti', over='quilt', quilt='#7e2f22', head='turban', legs='#8f7f5c', sash='#c08a34', sash2='#6d2018', turban='#d08a2a', turban2='#7a2018', beard='full', hair='#6b6054', grey=.6, skin='#7d4d30', hem=.12, wide=1.),
     dict(coat='#7c3f52', ink='#e2cd9c', edge='#c79a44', edge2='#4a1f2e', print='dots', over=None, head='turban', legs='#cbbd9b', sash='#cfa64e', sash2='#7a2018', turban='#e0d4b6', turban2='#b98a3a', beard='short', hair='#1a130e', grey=0., skin='#90603f', hem=.14, wide=1.02),
-    dict(coat='#a8512c', ink='#ecd9a6', edge='#6d2018', edge2='#dcb45e', print='stripe', over='mail', head='turban', legs='#a3946e', sash='#33485c', sash2='#d8b765', turban='#4f6a5a', turban2='#e0c27a', beard='full', hair='#19120d', grey=0., skin='#7f4f31', hem=.12, wide=.98)]
+    dict(coat='#a8512c', ink='#ecd9a6', edge='#6d2018', edge2='#dcb45e', print='stripe', over='mail', head='turban', legs='#a3946e', sash='#33485c', sash2='#d8b765', turban='#4f6a5a', turban2='#e0c27a', beard='full', hair='#19120d', grey=0., skin='#7f4f31', hem=.12, wide=.98),
+    # the three on the elephant: the drummer, the guard with the long spear, the mahout in plain cotton. calm: the cloth hangs, nothing gallops
+    dict(coat='#96321f', ink='#e6cf98', edge='#c08a34', edge2='#5a1512', print='dots', over=None, head='turban', legs='#cbbd9b', sash='#33485c', sash2='#d8b765', turban='#8a2319', turban2='#dfc07a', beard='short', hair='#1a130e', grey=0., skin='#8a5636', hem=.12, wide=1., calm=True, hang=-.14, short=.62),
+    dict(coat='#d6cbb0', ink='#8a3a2a', edge='#7e2a20', edge2='#d8b765', print='vine', over='mail', head='turban', legs='#8f7f5c', sash='#c79a34', sash2='#6d2018', turban='#cf8a1e', turban2='#7a2018', beard='full', hair='#1b140f', grey=.1, skin='#7a4a2e', hem=.10, wide=1., calm=True),
+    dict(coat='#c3b494', ink='#c3b494', edge='#b3a27e', edge2='#8c7650', print='plain', over=None, head='turban', legs='#b9ab88', sash='#7e2f22', sash2='#c0a468', turban='#ddd3ba', turban2='#c9bb98', beard='moustache', hair='#2a211b', grey=.35, skin='#6f4329', hem=.04, wide=1., calm=True)]
 
 
 # ------------------------------------------------------------------ the cloths
@@ -79,9 +83,11 @@ class Suit:
         s.r, s.m, s.i, s.cell = rider, rider.man, i, cell; s.o = MEN[i]; s.z = z = s.m.size; s.g = np.random.RandomState(4000 + i); s.many = 1. if cell < .008 else .45;      # far riders need fewer hairs
         s.parts, s.rest, s.skins, s.sway, s.loose = [], [], [], [], []
         # the pose nearest to the middle of the ride
-        L = [rider.places(k) for k in range(0, 48)]; Q = np.array([[np.linalg.inv(q[1]['pelvis']) @ q[1][j] for j in JJ] for q in L]); k0 = int(np.argmin(((Q - Q.mean(0)) ** 2).sum((1, 2, 3)))); _, M, pl, _, _ = L[k0]; c = ap(M['pelvis'], [(0, 0, .95 * z)])[0]; T = move(-(c - V3(0, 0, .95 * z))); s.B0 = {j: T @ M[j] for j in JJ}; s.U = {}      # U: the same bones for a man of measure 1
+        L = [rider.places(k) for k in range(0, 48)]; Q = np.array([[np.linalg.inv(q[1]['pelvis']) @ q[1][j] for j in JJ] for q in L]); k0 = int(np.argmin(((Q - Q.mean(0)) ** 2).sum((1, 2, 3)))); _, M, pl, _, _ = L[k0]; c = ap(M['pelvis'], [(0, 0, .95 * z)])[0]; T = move(-(c - V3(0, 0, .95 * z))); s.calm = s.o.get('calm', False)
+        if s.calm: v = M['pelvis'][:3, 0]; T = rot('z', -math.degrees(math.atan2(v[1], v[0]))) @ move((-c[0], -c[1], -c[2] + .95 * z))      # he may look aside: his clothes are cut along his own way
+        s.B0 = {j: T @ M[j] for j in JJ}; s.U = {}      # U: the same bones for a man of measure 1
         for j in JJ: q = s.B0[j].copy(); q[:3, 3] /= z; s.U[j] = q
-        s.back = {j: np.linalg.inv(s.B0[j]) for j in JJ}; s.lance = unit((T @ pl['spear'])[:3, 2]); s.hold = {sd: s.B0['hand' + k][:3, :3].T @ (s.lance if sd < 0 else unit((.35, 0, 1.))) for k, sd in (('L', 1), ('R', -1))}; at = lambda j, v: ap(s.U[j], [v])[0]; m = lambda v, sd: V3(v[0], v[1] * sd, v[2]); s.at = at
+        s.back = {j: np.linalg.inv(s.B0[j]) for j in JJ}; s.fist = {sd: unit(T[:3, :3] @ v) for sd, v in pl['fist'].items()}; s.lay = {sd: [T[:3, :3] @ v for v in q] for sd, q in pl['lay'].items()}; s.hold = {sd: s.B0['hand' + ('L' if sd > 0 else 'R')][:3, :3].T @ v for sd, v in s.fist.items()}; at = lambda j, v: ap(s.U[j], [v])[0]; m = lambda v, sd: V3(v[0], v[1] * sd, v[2]); s.at = at
         s.hip, s.knee, s.ank = [{sd: at(j + k, m(p, sd)) for k, sd in (('L', 1), ('R', -1))} for j, p in (('thigh', H0), ('thigh', K0), ('shin', A0))]; s.wrist = {sd: at('low' + k, m(W0, sd)) for k, sd in (('L', 1), ('R', -1))}; s.elbow = {sd: at('up' + k, m(E0, sd)) for k, sd in (('L', 1), ('R', -1))}
         P = np.array([*s.knee.values(), *s.ank.values(), *s.wrist.values(), *s.elbow.values(), at('neck', (0, 0, 1.5)), at('pelvis', (-.36, 0, .8))]); s.lo, hi = P.min(0) - [.12, .13, .08], P.max(0) + [.14, .13, .07]; s.ax = [np.arange(a, b, cell, np.float32) for a, b in zip(s.lo, hi)]; s.lo = np.array([a[0] for a in s.ax]); s.n = tuple(len(a) for a in s.ax)
         s.flesh(); s.horse(T, k0); s.wear(); del s.D; s.head(); s.hands(); s.shoes(); s.flying()
@@ -105,6 +111,7 @@ class Suit:
 
     def horse(s, T, k0):
         """How far every place is from the horse and its saddle, so that the cloth can lie on them."""
+        if hasattr(s.r, 'under'): X, Y, Z = np.meshgrid(*s.ax, indexing='ij', sparse=True); M = np.linalg.inv(s.U['horse']); s.D['horse'] = np.broadcast_to(s.r.under(*[(M[k, 0] * X + M[k, 1] * Y + M[k, 2] * Z + M[k, 3]) * s.z for k in range(3)]) / s.z, s.n).astype(np.float32); return
         from scipy.spatial import cKDTree
         from scipy.ndimage import map_coordinates
         r = s.r; B = r.places(k0)[0]; Ms = [B[j] for j in r.HO.J]; V = r.skin(Ms); N = unit(r.S['N'] @ B['loin'][:3, :3].T); q = r.sk[2](Ms) + r.skin.d[r.ix[1]]; V = ap(T, V) / s.z; q = ap(T, q) / s.z; keep = (V[:, 0] > s.lo[0] - .3) & (V[:, 0] < s.ax[0][-1] + .3) & (V[:, 2] > s.lo[2] - .2); V, N = V[keep], N[keep]      # q: the saddle
@@ -132,6 +139,7 @@ class Suit:
         o, D = s.o, s.D; hip, knee = [(q[1] + q[-1]) / 2 for q in (s.hip, s.knee)]; X, Y, Z = np.meshgrid(*s.ax, indexing='ij', sparse=True); K = ('L', 'R'); arms = ['upL', 'lowL', 'upR', 'lowR']; torso = s.join(('chest', 'waist', 'pelvis'), .04); mail = o['over'] == 'mail'; rad = .205 if mail else .185
         # side view of the skirt: from the belt over the knee, the hem blown back over the saddle cloth
         a, b, h = hip, knee, o['hem']; S_ = np.array([(a[0] + .13, a[2] + .20), (b[0] + .05, b[2] + .13), (b[0] + .115, b[2] + .01), (b[0] + .05, b[2] - h), (b[0] - .10, b[2] - h - .035), (b[0] - .26, b[2] - h + .015), (a[0] - .20, a[2] - .24), (a[0] - .37 * o['wide'], a[2] - .20), (a[0] - .40 * o['wide'], a[2] - .07), (a[0] - .22, a[2] + .08), (a[0] - .15, a[2] + .20)]); hem = (3, 8)      # the corners between which it is the free edge
+        if s.calm: hem = (3, 5); S_ = np.array([(a[0] + .14, a[2] + .20), (b[0] + .06, b[2] + .13), (b[0] + .115, b[2] + .01), (b[0] + .06, b[2] - h), (b[0] - .10, b[2] - h - .02), (min(a[0] - .20, b[0] - .16), b[2] - h), (a[0] - .23, a[2] - .14), (a[0] - .20, a[2] + .04), (a[0] - .15, a[2] + .20)])
         def side(x, z):
             """Distance from the outline of the skirt (inside negative), from its free edge, and the way along that edge."""
             x, z = np.asarray(x, np.float32), np.asarray(z, np.float32); d = np.full(np.broadcast(x, z).shape, 9., np.float32); e = d.copy(); al = 0 * d; sg = np.zeros(d.shape, bool); L = 0
@@ -143,7 +151,7 @@ class Suit:
         sx, sz = np.meshgrid(s.ax[0], s.ax[2], indexing='ij'); sd_, ed, al = [q[:, None] for q in side(sx, sz)]
         legs = np.minimum(smin(D['thighL'], D['shinL'], .05), smin(D['thighR'], D['shinR'], .05)); drop = None
         for sd in (1, -1):      # the cloth falls from the thigh, it does not cling to the shin
-            for q in (.30, .52, .74, .96): p = s.hip[sd] * (1 - q) + s.knee[sd] * q + [0, .012 * sd, .010]; g_ = cone((X, Y, Z), p, p + V3(-.42, .06 * sd, -1.) * (.10 + .20 * q), .078 - .012 * q, .066, 1.); drop = g_ if drop is None else smin(drop, g_, .035)
+            for q in (.30, .52, .74, .96): p = s.hip[sd] * (1 - q) + s.knee[sd] * q + [0, .012 * sd, .010]; g_ = cone((X, Y, Z), p, p + V3(-.42 if not s.calm else -.06, .06 * sd, -1.) * (.10 + .20 * q), .078 - .012 * q, .066, 1.); drop = g_ if drop is None else smin(drop, g_, .035)
         legs = smin(legs, drop + .004, .04); lay = smin(legs - .019, D['horse'] - .050 + .020 * np.clip(1 - ed / .12, 0, 1), .07); pleat = .010 * np.clip(1.15 - ed / .22, .10, 1) * np.sin(al * 62 + 2.5 * np.sin(al * 17 + s.i) + ed * 9); pleat = pleat * (1 if not o['over'] else ease(np.hypot(X - hip[0] + .01, Z - hip[2]), rad - .02, rad + .05)); skirt = np.maximum(lay + pleat, np.maximum(sd_, .055 - abs(Y)))
         nk_ = lambda z0: s.part('neck', 0, [(0, 0, 1.49)], .17, lambda P: np.minimum(z0 - P[2] - .35 * np.clip(P[0] - .02, 0, .1), .2)); body = np.maximum(smin(torso - .013, D['neck'] + .004, .02), -nk_(1.462)); sl = []
         for k, sd in (('L', 1), ('R', -1)): cut = s.part('low' + k, sd, [E0, W0], .15, lambda P: W0[2] + .012 - P[2]); sl.append(np.where(D['low' + k] < .2, np.maximum(smin(D['up' + k] - .013, D['low' + k] - .012, .03), np.where(cut > .24, -1, cut)), D['up' + k] - .013))
@@ -182,6 +190,7 @@ class Suit:
             c = on(a0, wz - .001)
             if a0 == -.95: t = V3(-math.sin(a0), math.cos(a0), 0); n_ = V3(math.cos(a0), math.sin(a0), 0); w = np.linspace(0, 2 * math.pi, 29)[:-1]; sq = lambda v: np.sign(v) * np.abs(v) ** .55; hard('buckle', *roll(c + np.outer(sq(np.cos(w)), t) * .025 + np.outer(sq(np.sin(w)), (0, 0, 1)) * .023 + n_ * .004, n_, .0042, .0042, 0, 0, 8)[:2], 'brass', '#c79a44'); hard('tongue', *OA.tube(np.array([c - t * .024 + n_ * .006, c + n_ * .009, c + t * .026 + n_ * .007]), [.0032] * 3, 8), 'brass', '#c79a44')
             else: hard('plate', *OA.solid(lambda P: egg(P, c, (.013, .013, .013)), c - .02, c + .02, .0035), 'brass', '#b98a3a')
+        if s.calm: return
         # the strap of the shield, from the right shoulder across the chest
         top = smin(torso, np.minimum(D['upL'], D['upR']), .03) - .013 if not o['over'] else out; c = s.part('chest', 0, [(0, 0, 1.28)], .30, lambda P: np.maximum(abs((P[1] + .085) * .80 + (P[2] - 1.43) * .50) - .015, 1.10 - P[2])); V, F, N = s.mesh_of(np.maximum(top - .006, c)); s.add('strap', V, F, s.weigh(V, F, ['chest', 'waist'], 3), 'leather', s.dusty(V, '#4a2817', .1), V)
 
@@ -234,10 +243,18 @@ class Suit:
     # -------------------------------------------------------------- hands and feet
     def hands(s):
         for k, sd in (('L', 1), ('R', -1)):
-            w = s.wrist[sd]; g_ = s.at('hand' + k, (W0 + V3(.030, .030, -.060)) * [1, sd, 1]); a = s.lance if sd < 0 else unit((.35, 0, 1.)); fw = g_ - w; fw = unit(fw - a * (fw @ a)); n = np.cross(a, fw); n *= np.sign(n[1] * sd) or 1; ch = .0040; ax, P = grid(np.minimum(w, g_) - .07, np.maximum(w, g_) + .07, ch); f = back = None; at = lambda x, y, z: g_ + fw * x + n * y + a * z
+            if sd in s.lay: s.open_hand(k, sd); continue
+            w = s.wrist[sd]; g_ = s.at('hand' + k, (W0 + V3(.030, .030, -.060)) * [1, sd, 1]); a = s.fist[sd]; fw = g_ - w; fw = unit(fw - a * (fw @ a)); n = np.cross(a, fw); n *= np.sign(n[1] * sd) or 1; ch = .0040; ax, P = grid(np.minimum(w, g_) - .07, np.maximum(w, g_) + .07, ch); f = back = None; at = lambda x, y, z: g_ + fw * x + n * y + a * z
             for zz, r in ((-.031, .0082), (-.0105, .0093), (.0105, .0096), (.031, .0090)): L = [at(.012, .029, zz), at(.034, .014, zz * .98), at(.031, -.016, zz * .95), at(.004, -.026, zz * .93)]; q = np.minimum(np.minimum(cone(P, L[0], L[1], r * 1.08, r), cone(P, L[1], L[2], r, r * .95)), cone(P, L[2], L[3], r * .95, r * .85)); f = q if f is None else smin(f, q, .0035)
             for zz in (-.030, -.010, .010, .030): q = cone(P, w + a * zz * .55 + n * .004, at(.010, .026, zz), .017, .0115); back = q if back is None else smin(back, q, .012)
             f = smin(f, back, .006); f = smin(f, smin(cone(P, w + a * .012, at(-.022, .004, .040), .016, .0125), cone(P, at(-.022, .004, .040), at(.004, -.020, .046), .0115, .0092), .006), .008); f = smin(f, cone(P, w - unit(w - s.elbow[sd]) * .05, w, .029, .025, 1.), .02); V, F = nets(closed(np.broadcast_to(f, [len(q) for q in ax])), np.array([q[0] for q in ax]), ch); q = ease((V - w) @ unit(g_ - w), -.02, .03); W = s.one('hand' + k, len(V)) * q[:, None]; W[:, JJ.index('low' + k)] = 1 - q; s.add('hand', V, F, W, 'face', lin3(s.o['skin']) * 1.15 * (.85 + .3 * speck(V, 40.))[:, None], V)
+
+    def open_hand(s, k, sd):
+        """A hand at rest, the palm down, the fingers bent a little over what lies under them."""
+        w = s.wrist[sd]; fw, n = s.lay[sd]; sid = np.cross(fw, n); sid = sid * (np.sign(sid[1] * -sd) or 1); at = lambda x, y, z: w + fw * x + n * y + sid * z; ch = .0040; c = at(.075, 0, 0); ax, P = grid(c - .125, c + .125, ch); f = back = None      # sid: towards the thumb
+        for zz, r, l in ((-.031, .0080, .82), (-.0105, .0091, .96), (.0105, .0095, 1.03), (.031, .0090, .95)): L = [at(.086, .004, zz), at(.086 + .034 * l, .003, zz * 1.10), at(.086 + .060 * l, -.008, zz * 1.13), at(.086 + .074 * l, -.024, zz * 1.10)]; q = np.minimum(np.minimum(cone(P, L[0], L[1], r * 1.08, r), cone(P, L[1], L[2], r, r * .95)), cone(P, L[2], L[3], r * .95, r * .82)); f = q if f is None else smin(f, q, .003)
+        for zz in (-.030, -.010, .010, .030): q = cone(P, w + sid * zz * .55, at(.084, .003, zz), .0165, .0118); back = q if back is None else smin(back, q, .012)
+        f = smin(f, back, .006); f = smin(f, smin(cone(P, at(.018, -.004, .018), at(.062, -.010, .049), .0140, .0108), cone(P, at(.062, -.010, .049), at(.094, -.015, .054), .0105, .0085), .006), .010); f = smin(f, cone(P, w - unit(w - s.elbow[sd]) * .05, w, .029, .025, 1.), .02); V, F = nets(closed(np.broadcast_to(f, [len(q) for q in ax])), np.array([q[0] for q in ax]), ch); q = ease((V - w) @ fw, -.02, .03); W = s.one('hand' + k, len(V)) * q[:, None]; W[:, JJ.index('low' + k)] = 1 - q; s.add('hand', V, F, W, 'face', lin3(s.o['skin']) * 1.15 * (.85 + .3 * speck(V, 40.))[:, None], V)
 
     def shoes(s):
         for k, sd in (('L', 1), ('R', -1)):
@@ -251,6 +268,7 @@ class Suit:
         import opening_cloth as OC
         o, g = s.o, s.g
         def strip(j, at, d, L, w0, w1, mat, col, beat, amp, face_, nv=9, nu=44):
+            if s.calm: d, beat, amp, L = V3(o.get('hang', -.42), d[1], -.9), beat * .45, amp * .42, L * o.get('short', 1)      # a light wind from the front
             u = np.linspace(0, 1, nu); v = np.linspace(-1, 1, nv); U, VV = np.meshgrid(u, v, indexing='ij'); wd = w0 + (w1 - w0) * u ** .6; e = np.minimum((1 - U) * L, (1 - np.abs(VV)) * wd[:, None]); C = np.repeat(lin3(col)[None], nu * nv, 0) * (.85 + .3 * speck(np.c_[U.ravel() * L, VV.ravel() * .05, 0 * U.ravel()] + s.i, 22.))[:, None]; s.loose.append(dict(j=j, at=V3(*at), d=unit(d), L=L, wd=wd, beat=beat, amp=amp, face=unit(face_), nu=nu, v=v, ph=g.uniform(0, 6.28, 5))); s.parts.append(('strip', np.zeros((nu * nv, 3), np.float32), OC.grid_faces(nu, nv), None, mat, C)); s.rest.append(np.stack([VV * wd[:, None], U * L, e], -1).reshape(-1, 3).astype(np.float32))
         if o['head'] == 'turban': strip('head', HEADC + V3(-.105, -.02, .035), (-1, -.10, -.32), g.uniform(.26, .42), .022, .040, 'turban%d' % s.i, o['turban'], 3.1, .055, (.1, 1, .35))
         for q, l in ((-.045, g.uniform(.36, .46)), (-.10, g.uniform(.28, .38))): strip('waist', (q - .05, -.175 - .01 * (q < -.05), 1.035), (-1, -.16, -.75 - 2 * q), l, .026, .062, 'sash%d' % s.i, o['sash'], 2.4 - 3 * q, .05, (.0, 1, .25))
@@ -259,7 +277,7 @@ class Suit:
         t = s.k / FPS; z = s.z; Ms = [B[j] @ s.back[j] for j in JJ]; out = []; p = 2 * math.pi * t / s.r.gait.T
         for q, sw in zip(s.skins, s.sway):
             V = q(Ms)
-            if sw is not None: a, l, n = sw; w = .55 + .55 * np.sin(p - l * 5.5 + s.i) + .35 * np.sin(1.46 * p - l * 13 + 2) + .22 * np.sin(2.01 * p + l * 21); V = V + (a * z * .034 * w)[:, None] * n + (a * z * (np.sin(p - l * 4 + 1.3 + s.i) + .4))[:, None] * V3(-.014, 0, .020)
+            if sw is not None: a, l, n = sw; a = a * (.30 if s.calm else 1); w = .55 + .55 * np.sin(p - l * 5.5 + s.i) + .35 * np.sin(1.46 * p - l * 13 + 2) + .22 * np.sin(2.01 * p + l * 21); V = V + (a * z * .034 * w)[:, None] * n + (a * z * (np.sin(p - l * 4 + 1.3 + s.i) + .4))[:, None] * V3(-.014, 0, .020)
             out.append(V)
         for q in s.loose:
             a = ap(B[q['j']], [q['at'] * z])[0]; u = np.linspace(0, 1, q['nu']); ph = q['ph']; w = 2 * math.pi * q['beat']; d = q['d'] + V3(0, 0, .16 * math.sin(p + ph[0]) + .06 * math.sin(1.7 * p + ph[1])); n = unit(q['face'] - d * (q['face'] @ d) / (d @ d)); b = np.cross(unit(d), n); A = q['amp'] * z * u ** .8; c = a + np.outer(u * q['L'] * z, d) + np.outer(A * (np.sin(w * t - 7.5 * u + ph[2]) + .28 * np.sin(1.63 * w * t - 14 * u + ph[3])), n) + np.outer(A * .55 * np.sin(.8 * w * t - 6 * u + ph[4]), b)
@@ -270,3 +288,14 @@ class Suit:
 def clothe(rider, i, cell=.0075):
     """Takes the plain man off and puts the dressed one on."""
     s = Suit(rider, i, cell); m = rider.man; m.parts = s.parts; m.rest = s.rest; m.suit = s; m.mesh = s.mesh; return s
+
+
+class Sitter:
+    """One of the three on the elephant, in the form in which Suit knows a rider. under: how far a point is from what he sits on."""
+    class gait: T = 2.4
+    def __init__(s, h, n, under): s.h, s.n, s.man, s.under = h, n, (h.men + [h.mah])[n], under
+    def places(s, k):
+        k = min(k, len(s.h.M) - 1); L, pl = s.h.pose(k); g = {0: {1: 'st1', -1: 'st-1'}, 1: {1: 'spear', -1: 'spear'}, 2: {-1: 'ankus'}}[s.n]; return None, L[s.n][1], dict(fist={sd: pl[n][:3, 2] for sd, n in g.items()}, lay={1: s.h.lay} if s.n == 2 else {}), None, None
+def crew(h, cell=.0075):
+    """Dresses drummer, guard and mahout of a Howdah (opening_army.py)."""
+    for n, f in enumerate((lambda x, y, z: z - .150, lambda x, y, z: z - .150, lambda x, y, z: np.hypot(y, z + .52) - .42)): clothe(Sitter(h, n, f), len(MEN) - 3 + n, cell)
