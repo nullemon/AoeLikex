@@ -1,3 +1,6 @@
+CAST=/tmp/introriv40_00 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 0-7
+CAST=/tmp/introriv40_07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 56-63
+CAST=/tmp/introriv40_14 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 112-119
 mkdir -p render-out/ponda1 && for w in ditch_n ditch_n_a ditch_n_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/ponda1 && for w in bank_n2 bank_n2_a bank_n2_b bank_n2_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:3
@@ -690,6 +693,7 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story srivijaya_truth_1
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 68-71
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 88-91
+mkdir -p render-out/boats3 && for w in galbat:6; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/lookout && python3 tools/blender/lookout.py render-out/lookout lookout_a4
 mkdir -p render-out/gold && python3 tools/blender/stages.py render-out/gold iron2
 CAST=/tmp/introriv39_00 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 0-7
@@ -700,7 +704,6 @@ CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLE
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1358-1367/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:147-185
 mkdir -p render-out/boats3 && for w in galbat:0; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
-mkdir -p render-out/boats3 && for w in galbat:6; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story orugallu_story_2
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story warangal_story_2
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_story_2
