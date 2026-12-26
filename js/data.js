@@ -1004,6 +1004,25 @@ export const UNITS = {
     brief: 'Rider from the Carnatic. Meet him with swords.',
     desc: 'A rider of Chanda Sahib from the Carnatic, come over the southern border. He rides for pay and for his share.',
   },
+  // ---- colachel (js/missions/marthanda_colachel.js). Stand-ins until they have figures of their own.
+  travgun: {
+    name: 'Gun of Travancore', art: 'cannon', sight: 'siegegun', hp: 300, atk: 30, armor: 2, range: 15, cooldown: 6, speed: 1.2, los: 11, pop: 1,
+    cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: {},
+    brief: 'Reaches into the fort from behind the sand baskets.',
+    desc: 'A heavy gun of the Maharaja’s army. From a battery on the beach it reaches every roof in the fort. Keep soldiers beside it: alone it is soon lost.',
+  },
+  dutchsailor: { // nobody strikes a man who carries a chest: when his guard is beaten he runs back to the boat
+    name: 'Sailor with a Chest', art: 'villager', unarmed: true, hp: 60, armor: 0, range: 0.5, cooldown: 9, speed: 1.9, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.38,
+    brief: 'Carries rice and powder from the boat to the fort.',
+    desc: 'A sailor of the Company with a chest from the boat. He does not fight. Beat the soldiers who guard him, and he runs back to the water.',
+  },
+  fisherman: {
+    name: 'Fisherman of Colachel', art: 'villager', unarmed: true, hp: 60, armor: 0, range: 0.5, cooldown: 9, speed: 2.2, los: 5, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.38,
+    brief: 'He has seen what was carried into the fort.',
+    desc: 'A fisherman of the Mukkuvar of Colachel. He has watched the Dutch carry their stores up the beach, and knows under which roof they lie.',
+  },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
   longbowman: {
@@ -1465,6 +1484,17 @@ export const BUILDINGS = {
     name: 'Trench with Bamboo Points', art: 'trench_x', size: 2, hp: 260, cost: {}, time: 10, los: 2, armor: 9, passive: true, walkable: true,
     brief: 'It stops a few horses. Then it is trodden flat.',
     desc: 'A ditch with pointed bamboo in it. Your men step over it. A horse that rides in is stuck for a while. After a few horses it is trodden flat.',
+  },
+  // ---- colachel (js/missions/marthanda_colachel.js). art: the picture of another building until its own is there
+  powderhouse: {
+    name: 'The Long Roof', art: 'storehouse', size: 2, hp: 1000, cost: {}, time: 10, los: 3, armor: 0, passive: true,
+    brief: 'A long shed with a roof of palm leaves.',
+    desc: 'A long wooden shed with a roof of palm leaves, beside the rice store of the fort. What lies under it, the Dutch have told nobody.',
+  },
+  fisherchurch: {
+    name: 'Church of the Fishermen', art: 'house2_a2', size: 2, hp: 900, cost: {}, time: 10, los: 3, armor: 9, passive: true, // in the battle it is calm (fled): nothing aims at it, nothing harms it
+    brief: 'It belongs to the fishermen. No gun points at it.',
+    desc: 'The church of the fishermen of Colachel, inside the works of the Dutch. Nobody aims at it, and nothing harms it.',
   },
   // a covered way of planks and earth, under which miners go forward to a wall: one piece of it. The two lie along the two sides of the map
   trench_x: {
