@@ -32,7 +32,7 @@ def shaft(s, w0, w1, turn, k, up, down, lean=0., w=6., blade=120, flip=False, gr
 def haldighati_story_2(folder):
     """Man Singh on his elephant looks at the narrow pass, a hand over his eyes against the sun."""
     s = Scene('haldighati_story_2', 12); P = s.P; k = .90; x, y = 560, 1366; on = s.mount((x, y), k); m = .60
-    a = on((590, 62)); s.man((a[0], a[1] - 6), m, False, 'sit', 3, ((40, -430), (110, -520)), ((110, -190), (196, -76)), ('open', 'fist'), (-2.2, 0.), coat=.30, skirt=.05, pattern=(40, .7), sash=.5, belt=True, head=dict(hat='wound', moustache='down', nose=.4, tone=.14), seed=4)
+    a = on((590, 62)); s.man((a[0], a[1] - 6), m, False, 'sit', 3, ((-105, -205), (20, -130)), ((236, -405), (158, -530)), ('open', 'open'), (.1, -.5), coat=.30, skirt=.05, pattern=(40, .7), sash=.5, belt=True, head=dict(hat='wound', moustache='down', nose=.4, tone=.14), seed=4)
     s.part([on((440, 60)) + (1,), on((450, -70)), on((486, -96)), on((506, -40)), on((506, 60)) + (1,)], .22, 3.2, [([on((456, -50)), on((470, 0)), on((464, 50))], [.6, 2., .5]), ([on((490, -80)), on((496, -20)), on((492, 50))], [.4, 1.6, .4])], .28, 18, pattern=(34, .7))
     s.part([on((430, 58)) + (1,), on((760, 58)) + (1,), on((752, 120)) + (1,), on((440, 120)) + (1,)], .08, 3.2, (), .2, 8, deco=lambda: band(P, [on((438, 90)), on((752, 90))], 16, 30, m='flower'))
     b = on((842, 206)); g_ = on((952, -26)); P.b([on((960, 118)), g_], [2.6, 2.2], dry=.1); P.b([g_, on((980, -36)), on((984, -12))], [2.4, 2.2, .5], dry=.1); P.ink()

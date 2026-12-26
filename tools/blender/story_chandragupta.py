@@ -111,7 +111,7 @@ def hotdish_story_3(folder):
     s.pale = .8; s.army(1130, 940, 1360, 9, 80, .4, foot=1., flip=True); woodcity(s, 700, 1660, 1080, 170, 1180, 6); s.pale = 1.; s.dust(1090, 1200, .3); far_(s, [900, 890, 904, 884, 896, 886, 892]); GR(s, 1398, 780); end(s, folder)
 def hotdish_truth_1(folder):
     """An old woman tells a story to a ring of children in the evening."""
-    s = Scene('hotdish_truth_1', 8051); one(s, 'kid', (690, 1398), .50, True, ((-100, -250), (-30, -230)), ((110, -260), (60, -330)), ('open', 'open'), pose='sit', lean=12, tilt=-10, seed=8052); one(s, 'grandam', (470, 1384), .96, False, ((-100, -250), (0, -190)), ((130, -330), (230, -450)), ('open', 'open'), (.1, -.3), pose='sit', lean=4, tilt=8, seed=8053)
+    s = Scene('hotdish_truth_1', 8051); one(s, 'kid', (690, 1398), .50, True, ((-100, -250), (0, -190)), ((112, -250), (60, -180)), ('open', 'open'), pose='sit', lean=12, tilt=-10, seed=8052); one(s, 'grandam', (470, 1384), .96, False, ((-100, -250), (0, -190)), ((205, -352), (262, -484)), ('open', 'open'), (.1, -.1), pose='sit', lean=4, tilt=8, seed=8053)
     for i, (w, x, y, k, fl) in enumerate((('kidgirl', 930, 1390, .56, True), ('kid', 1160, 1396, .54, True), ('kidgirl', 1370, 1380, .52, True), ('kid', 1050, 1290, .46, True), ('kid', 1270, 1286, .46, True))): one(s, w, (x, y), k, fl, ((-100, -250), (0, -190)), ((112, -250), (60, -180)), pose='sit', lean=4, tilt=-6, seed=8054 + i)
     s.pale = .8; pl.hut(s, 300, 1290, 520, 420, 'thatch', .12, 3., 4, True); s.pale = .6; village(s, 1130, 1130, .7, 2, 6); s.pale = 1.; s.glow(860, 1080, 330, .5); far_(s, [1070, 1060, 1074, 1056, 1066, 1050, 1064]); GR(s, 1398); foot_(s, (1560,)); end(s, folder)
 def hotdish_truth_2(folder):
