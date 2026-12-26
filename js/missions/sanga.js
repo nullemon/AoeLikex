@@ -426,10 +426,11 @@ export const khanwa = {
 
     // the Maharana is hit: sooner in the thick of the fight, but at the latest after a while
     if (S0 && !T.struck && (S0.hp < S0.maxHp * 0.5 || g.time > STRUCK)) {
-      T.struck = g.time; T.left = HOLDS; const at = { x: S0.x, y: S0.y }; leave(g, S0); const N = put(g, 'ajja', 0, at.x, at.y)[0]; N.umbrella = true; N.dir = S0.dir; ping(g, N);
+      T.struck = g.time; T.left = HOLDS; const us = soldiers(g, 0).filter((u) => u !== S0), mid = us.length ? { x: us.reduce((q, u) => q + u.x, 0) / us.length, y: us.reduce((q, u) => q + u.y, 0) / us.length } : S0, d = Math.max(1, Math.hypot(mid.x - S0.x, mid.y - S0.y)), back = Math.min(8, d), at = { x: S0.x + (mid.x - S0.x) / d * back, y: S0.y + (mid.y - S0.y) / d * back }; leave(g, S0); const N = put(g, 'ajja', 0, at.x, at.y)[0]; // the noble takes the signs among his own men, some steps behind the place where the Maharana was hit, not alone among the enemy N.umbrella = true; N.dir = S0.dir; ping(g, N);
       say(g, 'The Maharana is hit! A noble takes his place under the royal umbrella.', true); T.word = g.time + 5;
     }
-    if (T.word && g.time > T.word) { T.word = 0; say(g, 'Maharana Sanga is carried to the rear and lives. Ajja of the Jhalas wears his signs, and the army fights on.'); }
+    if (T.word && g.time > T.word) { T.word = 0; say(g, 'Maharana Sanga is carried to the rear and lives. Ajja of the Jhalas wears his signs, and the army fights on.'); ping(g, A || S); say(g, 'Keep Ajja behind the spearmen and away from the guns. For half a minute his guard shields him.'); }
+    if (A && T.struck && g.time < T.struck + 30) A.hp = Math.max(A.hp, A.maxHp * 0.6); // time to lead him out: fifteen seconds after the Maharana was hit the day was lost before
     if (T.struck) { T.left = Math.max(0, T.left - dt); if (T.left <= 60 && !T.warn) { T.warn = 1; say(g, 'The first princes ask where the Maharana is.', true); } if (T.left <= 0) return done('time', 'defeat'); }
 
     // his wings
@@ -460,7 +461,7 @@ export const khanwa = {
     }
     for (const u of mine(g, 1)) if (u.fled) { if (u.y - O < 6 || far(u, spot(68, 3)) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], O + 68, O + 3, false); }
     for (const u of mine(g, 0)) if (u.silhadi) { u.order = null; u.path = null; }
-    if (!T.guns || !Z || Z.fled) { if (!T.won) { T.won = g.time; say(g, !T.guns ? 'The guns are silent. Babur’s banner is moving back!' : 'Babur is leaving the field!'); for (const u of foes) if (!u.gun) { u.fled = true; u.order = null; } } if (g.time > T.won + 7) return done('won', 'victory'); }
+    if (!T.guns || !Z || Z.fled) { if (!T.won) { T.won = g.time; say(g, !T.guns ? 'The guns are silent!' : 'The guns are silent!'); for (const u of foes) if (!u.gun) { u.fled = true; u.order = null; } } if (g.time > T.won + 7) return done('won', 'victory'); }
   },
 
   tasks(g) {

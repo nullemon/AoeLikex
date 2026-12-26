@@ -216,7 +216,7 @@ const app = {
           R.ping(ev.x, ev.y, '#f3c95b'); a.play('lookout');
           break;
         }
-        case 'noroom': if (ev.owner === 0) this.ui.toast('No more room inside'); break;
+        case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;
         case 'spent': this.ui.toast(`${{ wood: 'The trees here are cut down', food: 'The food here is used up', gold: 'The gold here is dug out', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[ev.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. The villagers wait: the Idle button finds them.`, '', 8000, [ev.x, ev.y]); R.ping(ev.x, ev.y, '#f3c95b'); break; // a quiet notice, no sound
         case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
@@ -233,10 +233,12 @@ const app = {
         case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
         case 'attacked': {
           if (ev.owner !== 0) break; const near = Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) <= 25, still = g.time - this.struck; if (near) this.struck = g.time;
-          if (ev.owner === 0 && (g.time - this.lastAlarm > 10 || Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) > 25)) { // silent for ten seconds, unless it is somewhere else
+          this.alarms = (this.alarms || []).filter((q) => g.time - q.t < 40 && g.time >= q.t); const told = this.alarms.some((q) => Math.hypot(ev.x - q.x, ev.y - q.y) <= 25); // each place is named once in 40 seconds, however long the fight there lasts
+          if (ev.owner === 0 && !told) {
             this.lastAlarm = this.music.alarm = g.time;
             this.trouble = [ev.x, ev.y]; this.struck = g.time;
-            this.ui.toast(ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
+            this.alarms.push({ x: ev.x, y: ev.y, t: g.time }); const fresh = this.alarms.filter((q) => g.time - q.t < 8).length; // several places at nearly the same time: one line for all of them
+            this.ui.toast(fresh > 1 ? `You are under attack in ${fresh} places` : ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
             R.ping(ev.x, ev.y, '#ff5a4d');
             if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
           }
