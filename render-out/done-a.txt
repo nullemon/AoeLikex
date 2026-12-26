@@ -763,3 +763,4 @@ THREADS=2 python3 tools/blender/start_flock.py render-out/startflock3 wide:96-11
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall wall_a3
 mkdir -p render-out/bigwall && python3 tools/blender/wallends.py render-out/bigwall wall_end_a4
 mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall wall_a3
+mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beammid_y
