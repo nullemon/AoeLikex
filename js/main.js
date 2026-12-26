@@ -5,14 +5,14 @@ import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
 import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
-import { AGES, BUILDINGS, PLAYERS, LANDS, REALMS, realmTale, costOf, wear } from './data.js';
+import { AGES, BUILDINGS, PLAYERS, LANDS, REALMS, RES_LABEL, realmTale, costOf, wear } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
 import { boast, hacking } from './kingdoms.js';
 import { roar } from './fortworks.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
 import { Input } from './input.js';
-import { UI, savesPanel, titleOf } from './ui.js';
+import { UI, savesPanel, titleOf, roomText } from './ui.js';
 import { Audio } from './audio.js';
 import { Music } from './music.js';
 import { Cries } from './cries.js';
@@ -206,8 +206,15 @@ const app = {
         case 'built': if (ev.owner === 0) { a.play('built', ev.x, ev.y); this.ui.dirty = true; } break;
         case 'trained': if (ev.owner === 0) a.play('trained'); break;
         case 'full':
-          if (ev.owner === 0 && g.time - (this.toldFull ?? -99) > 40) { this.toldFull = g.time; this.ui.toast(g.players[0].popCap >= g.popMost ? `You have ${g.players[0].popCap} people, as many as there can be` : 'No room for more people. Build houses.', '', 6000); }
+          if (ev.owner === 0 && g.time - (this.toldFull ?? -99) > 40) { this.toldFull = g.time; this.ui.toast(roomText(g), '', 7000); }
           break;
+        case 'sighted': { // a watchtower has seen enemy soldiers: a calm word, a mark on the small map and a soft horn. The conch is for attacks only.
+          if (ev.owner !== 0 || g.time - (this.toldSeen ?? -99) < 8 || (g.time - this.lastAlarm < 20 && Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) <= 25)) break;
+          this.toldSeen = g.time;
+          this.ui.toast(ev.n > 1 ? `A watchtower sees ${ev.n > 5 ? 'many' : ev.n} enemy soldiers` : 'A watchtower sees an enemy soldier', '', 6000, [ev.x, ev.y]);
+          R.ping(ev.x, ev.y, '#f3c95b'); a.play('lookout');
+          break;
+        }
         case 'noroom': if (ev.owner === 0) this.ui.toast('No more room inside'); break;
         case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('error'); break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
@@ -240,7 +247,7 @@ const app = {
   finish() {
     const g = this.game, won = g.over === 'victory', s = g.stats;
     const [us, them] = PLAYERS.map((p) => p.name), real = g.map.land.open;
-    const stands = (o) => g.ents.some((e) => e.kind === 'building' && e.owner === o && !e.dead && !e.def.walkable && !e.def.passive);
+    const stands = (o) => g.ents.some((e) => e.kind === 'building' && e.owner === o && !e.dead && !e.def.walkable && !e.def.passive && !e.def.lowly);
     $('end-title').textContent = won ? `${them} has fallen` : `${us} has fallen`;
     $('end-text').textContent = won
       ? `${stands(1) ? `Nobody is left to fight for ${them}` : `Every stronghold of ${them} is in ruins`}. ${us} now commands ${real ? 'all this land' : 'both banks of the river'}.`
@@ -369,7 +376,7 @@ const lay = (saved) => {
 const ledger = (g) => {
   const [a, b] = g.players, [s, t] = g.stats, row = (name, x, y) => `<tr><th>${name}</th><td>${x}</td><td>${y}</td></tr>`;
   return `<tr><th></th><td>${PLAYERS[0].name}</td><td>${PLAYERS[1].name}</td></tr>` + row('Age reached', AGES[a.age].name, AGES[b.age].name) + row('People raised', s.raised || 0, t.raised || 0) + row('People lost', s.lost, t.lost) +
-    row('Buildings lost', t.razed, s.razed) + ['food', 'wood', 'stone', 'iron'].map((r) => row(r[0].toUpperCase() + r.slice(1) + ' gathered', a.got[r], b.got[r])).join('');
+    row('Buildings lost', t.razed, s.razed) + ['food', 'wood', 'stone', 'iron'].map((r) => row(RES_LABEL[r] + ' gathered', a.got[r], b.got[r])).join('');
 };
 // Open matches won, by the strength of the enemy: they stand on the first screen.
 const WINS = 'age-of-india-wins', wins = () => { try { return JSON.parse(localStorage.getItem(WINS)) || {}; } catch (e) { return {}; } };

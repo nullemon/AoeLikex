@@ -19,7 +19,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Food | अन्न |  |
 | Wood | लकड़ी |  |
 | Stone | पत्थर |  |
-| Iron | लोहा |  |
+| Gold | सोना | the fourth resource; it was called Iron until 26 December. Iron as a metal in names and stories (Iron Axe, iron helmet) stays लोहा |
 | People | प्रजा |  |
 | Gram Age | ग्राम युग |  |
 | Nagar Age | नगर युग |  |
@@ -51,7 +51,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | English | Hindi | Note |
 |---|---|---|
 | Villager | ग्रामीण |  |
-| Gathers food, wood, stone and iron. Builds and repairs. | अन्न, लकड़ी, पत्थर और लोहा जुटाता है। इमारतें बनाता और सुधारता है। |  |
+| Gathers food, wood, stone and gold. Builds and repairs. | अन्न, लकड़ी, पत्थर और सोना जुटाता है। इमारतें बनाता और सुधारता है। |  |
 | Spearman | भालाधारी |  |
 | Cheap infantry. Strong against horses, chariots and elephants. | सस्ता पैदल सैनिक। घोड़ों, रथों और हाथियों के सामने मज़बूत। |  |
 | Swordsman | तलवारबाज़ |  |
@@ -156,8 +156,15 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Stone Bazaar | पत्थर का बाज़ार |  |
 | Royal Bazaar | शाही बाज़ार |  |
 | Sell what you have too much of and buy what you lack. | जो बहुत है उसे बेचें, जो कम है उसे ख़रीदें। |  |
-| Watchtower | पहरे की मीनार |  |
+| Archer Tower | धनुर्धरों की मीनार | the tower that shoots (type `tower`); it was called Watchtower until 26 December |
 | Shoots arrows at enemies in range. | पास आए शत्रुओं पर तीर चलाती है। |  |
+| Watchtower | पहरे की मचान | the new one that only sees (type `lookout`); मचान for the bamboo stand of the first age, in later ages पहरे की मीनार also fits |
+| Sees far and warns you. It cannot shoot. | दूर तक देखती है और आपको सचेत करती है। यह तीर नहीं चला सकती। |  |
+| A watchtower sees enemy soldiers | पहरे की मचान से शत्रु सैनिक दिखे हैं |  |
+| Great Capital | महानगर |  |
+| No room for more people. Build houses. | और लोगों के लिए जगह नहीं। घर बनाइए। |  |
+| The {age} can hold {n} people. The next age holds more. | {age} में {n} लोग रह सकते हैं। अगले युग में और अधिक। |  |
+| Built in {time}, {n} workers | {time} में तैयार, {n} कारीगर |  |
 | Wall | परकोटा |  |
 | Palisade | लकड़ी का बाड़ा |  |
 | Granite Wall | ग्रेनाइट का परकोटा |  |
@@ -177,7 +184,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Sal Tree | साल का पेड़ |  |
 | Fruit Grove | फलों का बाग़ |  |
 | Stone Quarry | पत्थर की खदान |  |
-| Iron Ore | लौह अयस्क | simpler: कच्चा लोहा |
+| Gold Rock | सोने की चट्टान |  |
 | Chital Stag | चीतल (नर) |  |
 | Chital Hind | चीतल (मादा) |  |
 | Sheep | भेड़ |  |
@@ -370,7 +377,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Food: from groves and farms | अन्न: बाग़ों और खेतों से |  |
 | Wood: from trees | लकड़ी: पेड़ों से |  |
 | Stone: from pale rocks | पत्थर: हल्के रंग की चट्टानों से |  |
-| Iron: from dark rocks | लोहा: गहरे रंग की चट्टानों से |  |
+| Gold: from rocks with yellow veins | सोना: पीली धारियों वाली चट्टानों से |  |
 | People and the room you have for them. Houses make room. | प्रजा और उसके लिए जगह। घर बनाने से जगह बढ़ती है। |  |
 | Go to the Royal Hall (H) | राजभवन पर जाएँ (H) |  |
 | Next idle villager (.) | अगला ख़ाली ग्रामीण (.) |  |
@@ -719,11 +726,11 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | food | अन्न | small word in "120 food left", "40 more food" |
 | wood | लकड़ी | small word |
 | stone | पत्थर | small word |
-| iron | लोहा | small word |
+| gold | सोना | small word |
 | gathering food | जो अन्न जुटा रहे हैं | used in "Select the villagers …" |
 | cutting wood | जो लकड़ी काट रहे हैं | used in "Select the villagers …" |
 | breaking stone | जो पत्थर तोड़ रहे हैं | used in "Select the villagers …" |
-| digging iron | जो लोहा खोद रहे हैं | used in "Select the villagers …" |
+| digging gold | जो सोना खोद रहे हैं | used in "Select the villagers …" |
 | their van | उनका अगला दस्ता | goes into "You have broken …"; after "आपने" write उनके अगले दस्ते को |
 | their centre | उनकी बीच की सेना | goes into "You have broken …"; after "आपने" write उनकी बीच की सेना को |
 | northern | उत्तर का | road to Gogunda: उत्तर का रास्ता; "पर" makes it उत्तर के रास्ते पर |
