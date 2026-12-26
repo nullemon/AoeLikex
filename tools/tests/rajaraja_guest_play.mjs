@@ -17,9 +17,8 @@ export const PLAY = {
       const c = mid(close.length ? close : host); if (close.length) go(g, army, T.rash ? S : c, 3, true); else go(g, army, here, 6, true);
       if (mode === 'front') go(g, [S], c, 2); else if (!T.rash) go(g, [S], behind(c, 13), 3); return;
     }
-    const order = [0, 1, 3, 2], k = order.find((n) => T.v[n].state === 'open' || T.v[n].state === 'held');
-    if (T.won >= P.WANT || k === undefined) { if (T.bhima === 'beaten') { go(g, army, P.HALL, 5, true); go(g, [S], far(here, P.HALL) < 12 ? P.HALL : here, 3); } else { go(g, army, P.CAMP, 5, true); go(g, [S], behind(P.CAMP, 12), 3); } return; }
-    if (T.won >= 2 && T.bhima === 'camp') return; // he is coming: wait where we are
+    const order = [0, 1, 2, 3], k = order.find((n) => T.v[n].state === 'open' || T.v[n].state === 'held'); // all four: fewer men follow Bhima when he comes back
+    if (k === undefined) { if (T.bhima === 'beaten') { go(g, army, P.HALL, 5, true); go(g, [S], far(here, P.HALL) < 12 ? P.HALL : here, 3); } else { go(g, army, P.CAMP, 5, true); go(g, [S], behind(P.CAMP, 12), 3); } return; }
     const v = P.VILLAGES[k], quiet = T.v[k].state === 'open' && !foes.some((u) => far(u, v.at) < 11); go(g, army, v.at, 4, true);
     if (mode === 'front') go(g, [S], v.at, 2); else go(g, [S], quiet && far(here, v.at) < 9 ? v.at : far(here, v.at) < 14 ? behind(v.at, 11) : here, 2);
   },

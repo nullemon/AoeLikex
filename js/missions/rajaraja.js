@@ -18,7 +18,8 @@ export const START = at(-74, -8), HILL = at(-40, -22), POSTS = [at(-12, -46), at
 const FLEET = BERTHS.length, WANT = 10, LOST = FLEET - WANT + 1; // so many at sea, and ten can no longer burn
 const DAY = { easy: 270, standard: 240, hard: 225 }, SPREAD = { easy: 26, standard: 14, hard: 11 }, PUSH = { easy: 460, standard: 390, hard: 360 }, CREW = 4, AGAIN = { easy: 16, standard: 11, hard: 9 }, MOST = { easy: 6, standard: 8, hard: 9 };
 // DAY: when the crews get up by themselves. SPREAD: seconds until the noise wakes the next beach. PUSH: seconds of one man's pushing until a ship floats (four men: a quarter of it). AGAIN: until another man comes out of the hut for one who fell. MOST: men a hut holds
-const CATCH = 0.58, BURNS = { easy: 75, standard: 85, hard: 90 }, DOUSE = { easy: 70, standard: 52, hard: 46 }, BACK = 38, SEES = 6.5, FAR = 7, LIGHT = { easy: 9, standard: 6, hard: 5 }; // DOUSE: seconds of one man's work until a fire is out. FAR: how far the men at a watch fire see. LIGHT: how long they need to set it burning // below this part of its health a ship is on fire and burns down by itself in so many seconds; so long until the men of a ship that got away wade ashore; how far a watchman sees in the dark
+const CATCH = 0.58, BURNS = { easy: 75, standard: 85, hard: 90 }, DOUSE = { easy: 70, standard: 52, hard: 46 }, BACK = 38, GARRISON = { horseman: 7 }, LINES = [{ at: GAPS[1], men: { swordsman: 5, spearman: 5 } }, { at: HILL, men: { spearman: 6, archer: 6 } }, { at: at(-58, -14), men: { swordsman: 6, archer: 4, spearman: 2 } }], // three lines of the garrison on the way back to the hill, and riders behind
+   SEES = 6.5, FAR = 7, LIGHT = { easy: 9, standard: 6, hard: 5 }; // DOUSE: seconds of one man's work until a fire is out. FAR: how far the men at a watch fire see. LIGHT: how long they need to set it burning // below this part of its health a ship is on fire and burns down by itself in so many seconds; so long until the men of a ship that got away wade ashore; how far a watchman sees in the dark
 const STAND = [[-1.9, -0.3], [-0.3, -1.9], [-1.8, 1.0], [1.0, -1.8]]; // where four men put their shoulders to a hull, on the side of the land
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 
@@ -104,14 +105,24 @@ export const kandalur = {
     const fighters = foes.filter((u) => u.ship === undefined && u.watch === undefined && u.post_ === undefined || (u.watch !== undefined && T.awake[u.watch])); hunt(g, fighters.filter((u) => u.landed), K, 18); hunt(g, fighters.filter((u) => !u.landed && near(g, 0, u, 22).length)); guard(g, foes.filter((u) => u.watch !== undefined && !T.awake[u.watch]), 4);
 
     if (T.out >= LOST) return done('sea', 'defeat');
-    if (T.burnt >= WANT) { say(g, 'The last mast has fallen into the sand.'); return done('burnt', 'victory'); }
+    // ---- the way back: the garrison of the town stands on the hill road, and riders come along the shore
+    if (T.burnt >= WANT && !T.home) {
+      T.home = g.time; say(g, 'The last mast has fallen into the sand.'); say(g, 'Horns from the town! Its garrison is on the hill road. Bring Emperor Rajaraja Chola back up to the hill.', true); ping(g, START);
+      LINES.forEach((L, k) => { for (const [type, n] of Object.entries(L.men)) for (const u of station(put(g, type, 1, L.at.x, L.at.y, many(g, n), 7))) u.town = 1; }); for (const u of foes) if (u.post_ !== undefined) { u.post_ = undefined; u.town = 1; station([u]); }
+    }
+    if (T.home) {
+      if (!T.riders && g.time > T.home + 22) { T.riders = 1; const w = at(shore(-70) - 8, -70); for (const u of put(g, 'horseman', 1, w.x, w.y, many(g, GARRISON.horseman), 4)) u.town = 2; say(g, 'Riders from the town are coming along the shore, behind your men.', true); ping(g, w); }
+      const town = foes.filter((u) => u.town); hunt(g, town.filter((u) => u.town === 2 || near(g, 0, u, 13).length), K, 40); guard(g, town.filter((u) => u.town === 1 && !near(g, 0, u, 13).length), 6);
+      if (far(K, START) < 7 && !foes.some((u) => far(u, K) < 9)) return done('burnt', 'victory');
+    }
   },
 
-  rings(g) { const T = g.task, out = []; T.s.forEach((S, i) => { if (S.state === 'beach' && S.out > 0) out.push({ x: BERTHS[i].x, y: BERTHS[i].y, r: 2.4, bad: true }); }); if (!T.first) { BEACHES.forEach((b) => out.push({ ...b.fire, r: SEES })); T.post.forEach((W, k) => { if (!W.lit && mine(g, 1).some((u) => u.post_ === k)) out.push({ ...POSTS[k], r: FAR, bad: !!W.seen }); }); } return out; },
+  rings(g) { const T = g.task, out = []; if (T.home) return [{ ...START, r: 7 }]; T.s.forEach((S, i) => { if (S.state === 'beach' && S.out > 0) out.push({ x: BERTHS[i].x, y: BERTHS[i].y, r: 2.4, bad: true }); }); if (!T.first) { BEACHES.forEach((b) => out.push({ ...b.fire, r: SEES })); T.post.forEach((W, k) => { if (!W.lit && mine(g, 1).some((u) => u.post_ === k)) out.push({ ...POSTS[k], r: FAR, bad: !!W.seen }); }); } return out; },
   tasks(g) {
     const T = g.task, K = mine(g, 0, 'rajaraja')[0], lvl = g.difficulty, out = [{ text: `Burn ten warships on the beach: ${T.burnt}${T.lit > T.burnt ? `, ${T.lit - T.burnt} burning` : ''}`, bar: T.burnt / WANT }];
     if (!T.first) out.push({ text: `First light in ${clock(Math.max(0, DAY[lvl] - g.time))}`, bad: DAY[lvl] - g.time < 60 }); else out.push({ text: `Ships in the water: ${T.out}, at ${LOST} the day is lost`, bar: T.out / LOST, bad: T.out >= LOST - 2 });
     if (T.pushed) out.push({ text: `Ships being pushed: ${T.pushed}`, bad: true });
+    if (T.home) out.push({ text: 'Bring Emperor Rajaraja Chola back up to the hill', bad: true });
     out.push({ text: 'Leave the huts of the fishermen alone', bad: !!T.harm }, { text: `Keep Emperor Rajaraja Chola alive${K ? ` (${Math.round((K.hp / K.maxHp) * 100)}%)` : ''}`, bar: K ? K.hp / K.maxHp : 0 }); return out;
   },
   risks: (g) => { const K = mine(g, 0, 'rajaraja')[0]; return [...(K ? [alive('Emperor Rajaraja Chola', K)] : []), { text: `At sea ${g.task.out} of ${LOST}`, bad: g.task.out >= LOST - 2, more: true }]; },

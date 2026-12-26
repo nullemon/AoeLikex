@@ -11,6 +11,7 @@ export const VILLAGES = [{ name: 'Gannavaram', men: 0 }, { name: 'Agiripalli', m
 export const START = P('Bezawada'), HALL = P('Vengi'), CAMP = P('Bhima'), WANT = 3;
 const HOUSES = [[-6, -3], [-3, -7], [3, -6], [6, -1], [-7, 3], [4, 5], [-2, 6]], STORE = [0, -4], RING = 4.2, SEEN = { easy: 24, standard: 30, hard: 32 }, RIDERS = 7, GAP = 32, JOIN = { spearman: 5, archer: 2 }, LEVY = { spearman: 5, archer: 3 };
 const MARCH = { easy: 300, standard: 270, hard: 250 }, LATE = { easy: 450, standard: 400, hard: 370 }, RASH = { easy: 5, standard: 7, hard: 8 }, CALM = 22, NEAR = 9.5, FOOD = 0.3; // SEEN: how long he must stand among the people. RIDERS: horsemen Bhima sends to catch him there. GAP: seconds between the three bodies of his army. MARCH: when Bhima marches by himself. LATE: when the villages that have not seen the guest stop waiting for him; how long the guest rides at the enemy, and how long he then listens; how near an enemy must be for that; what a village's grain gives back
+const RETURN = [{ bhima: 1, swordsman: 8, spearman: 6, archer: 4 }, { horseman: 7, archer: 4 }, { swordsman: 7, spearman: 5, archer: 5 }], AGAIN = 30, FROM = [[-19, 6], [15, 15], [-12, 20]]; // those with whom he comes back when the guest sits in the hall: three bodies from three sides, AGAIN seconds apart
 const ARMY = { elephant: 5, swordsman: 20, spearman: 16, archer: 14, horseman: 10 }, HOUSEHOLD = { guardsman: 9, archer: 5 }; // HOUSEHOLD: those who stay in the hall whatever happens to Bhima
 const walk = (g, us, p, fight = true) => { const w = us.filter((u) => !u.order || (u.order.t !== 'attack' && Math.hypot((u.order.x ?? 1e9) - p.x, (u.order.y ?? 1e9) - p.y) > 4)); if (w.length) g.cmdMove(w, p.x, p.y, fight); };
 const band = (g, men, at, owner = 1) => Object.entries(men).flatMap(([type, n], k) => put(g, type, owner, at.x + (k % 2 ? 2.5 : -2.5), at.y + 1 + k, owner ? many(g, n) : n, type === 'elephant' ? 2 : 5));
@@ -38,7 +39,7 @@ export const saktivarman = {
   },
 
   judge(g) {
-    const T = g.task, lvl = g.difficulty, S = hero(g, 'saktivarman', 'Prince Saktivarman'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); tough(g, 1.4);
+    const T = g.task, lvl = g.difficulty, S = hero(g, 'saktivarman', 'Prince Saktivarman'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); tough(g, 1.33);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = soldiers(g, 1), host = foes.filter((u) => u.host);
     if (!S) return done('guest', 'defeat'); if (us.length < 7) return done('few', 'defeat'); if (T.angry >= VILLAGES.length - WANT + 1) return done('grain', 'defeat');
     if (g.time > 3) once('river', 'The river Krishna. Prince Saktivarman has not seen it for many years.', START); if (g.time > 16) once('way', 'Four villages lie on the way to the hall. Show Saktivarman to the people before Bhima calls their men.', VILLAGES[0].at);
@@ -82,9 +83,9 @@ export const saktivarman = {
       if (T.out >= 3 && (((!B || B.fled) && all.length <= T.first * 0.5) || all.length <= T.first * 0.22)) { // he gives up the field
         T.bhima = 'beaten'; for (const u of mine(g, 1)) if (u.host || u.raid !== undefined) { u.fled = true; u.home = g.time; u.order = null; }
         say(g, 'Bhima’s line is open. The road to the hall is free.'); ping(g, HALL); cheer(g, 0.1);
-      } else if (!T.rash && g.time > T.calm && foes.some((u) => far(u, S) < NEAR)) { T.rash = g.time + RASH[lvl]; once('rash', 'Saktivarman will not stay behind. Keep your soldiers close to him!', S, true); }
+      } else if (!T.rash && !T.hall && g.time > T.calm && foes.some((u) => far(u, S) < NEAR)) { T.rash = g.time + RASH[lvl]; once('rash', 'Saktivarman will not stay behind. Keep your soldiers close to him!', S, true); }
     }
-    if (T.rash) { // he rides at them, whatever he is told
+    if (T.rash && !T.hall) { // he rides at them, whatever he is told
       const foe = foes.filter((u) => far(u, S) < 14).sort((a, b) => far(a, S) - far(b, S))[0];
       if (g.time > T.rash || !foe) { T.rash = 0; T.calm = g.time + CALM; S.order = null; } else if (!S.order || S.order.t !== 'attack') g.cmdAttack([S], foe);
     }
@@ -92,7 +93,20 @@ export const saktivarman = {
 
     // ---- the hall
     { const house = foes.filter((u) => u.hall); guard(g, house, 9); if (house.length && house.length <= 3) { for (const u of house) leave(g, u); say(g, 'The last of the household have laid down their spears. The hall is empty.'); ping(g, HALL); } else if (house.length && near(g, 0, HALL, 13).length) once('house', 'Bhima’s household still holds the hall. Clear it before the guest goes in.', HALL, true); }
-    if (T.bhima === 'beaten' && far(S, HALL) < 6 && !foes.some((u) => far(u, HALL) < 9)) { if (T.won >= WANT) return done('hall', 'victory'); once('few', `The hall stands open, but three villages must know Saktivarman first. So far: ${T.won}.`, HALL, true); }
+    if (T.bhima === 'beaten' && far(S, HALL) < 6 && !foes.some((u) => far(u, HALL) < 9)) {
+      if (T.won >= WANT && !T.hall) { // he sits in the hall, and Bhima comes once more with all he can still gather
+        T.hall = g.time; T.rash = 0; const all = T.won >= VILLAGES.length; say(g, 'Prince Saktivarman sits in his father’s hall. But Bhima has gathered his men once more, and they are coming for the hall!', true);
+        if (all) say(g, 'All four villages stand by their king. Fewer men follow Bhima now.'); const k = all ? 0.7 : 1;
+        for (const [n, p] of FROM.map(([x, y], n) => [n, { x: HALL.x + x, y: HALL.y + y }])) for (const [type, m] of Object.entries(RETURN[n])) for (const u of put(g, type, 1, p.x, p.y, type === 'bhima' ? 1 : many(g, m * k * (g.difficulty === 'hard' ? 0.75 : 1)), 5)) { u.again = n + 1; } ping(g, { x: HALL.x - 19, y: HALL.y + 6 });
+        T.again = soldiers(g, 1).filter((u) => u.again).length;
+      }
+      if (T.won < WANT) once('few', `The hall stands open, but three villages must know Saktivarman first. So far: ${T.won}.`, HALL, true);
+    }
+    if (T.hall) {
+      const back = foes.filter((u) => u.again), out = back.filter((u) => g.time > T.hall + AGAIN * (u.again - 1) || g.time - (u.lastHit || -99) < 2); if (g.time > T.hall + AGAIN) once('second', 'Bhima’s riders are coming up the southern road.', { x: HALL.x + 15, y: HALL.y + 15 }, true); if (g.time > T.hall + 2 * AGAIN) once('third', 'The last of Bhima’s men are coming through the fields in the west.', { x: HALL.x - 12, y: HALL.y + 20 }, true);
+      hunt(g, out, S, 60); guard(g, back.filter((u) => !out.includes(u)), 5); if (far(S, HALL) > 5 && (!S.order || S.order.t !== 'move')) g.cmdMove([S], HALL.x, HALL.y, false);
+      if (g.time > T.hall + 2 * AGAIN + 2 && back.length <= T.again * 0.2) { for (const u of back) { u.fled = true; u.home = g.time; u.order = null; } return done('hall', 'victory'); }
+    }
   },
 
   acts(g) { const T = g.task, k = VILLAGES.findIndex((v, n) => T.v[n].state !== 'angry' && T.v[n].state !== 'shut' && near(g, 0, v.at, 8).length >= 6 && !soldiers(g, 1).some((u) => far(u, v.at) < 10)); return k >= 0 ? [{ key: 'grain' + k, label: `Take the grain of ${VILLAGES[k].name}` }] : []; },
@@ -106,6 +120,7 @@ export const saktivarman = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'saktivarman')[0], lvl = g.difficulty, host = soldiers(g, 1).filter((u) => u.host).length;
     const out = [{ text: `Bring Prince Saktivarman alive to the hall of Vengi${S ? ` (${Math.round((S.hp / S.maxHp) * 100)}%)` : ''}`, bar: S ? S.hp / S.maxHp : 0, bad: !!T.rash }, { text: `Win three villages for him: ${T.won}`, bar: Math.min(1, T.won / WANT), bad: T.angry > 0 }];
+    if (T.hall) out.push({ text: `Hold the hall against Bhima: ${soldiers(g, 1).filter((u) => u.again).length} men`, bad: true });
     out.push(T.bhima === 'beaten' ? 'Beat the army of Jata Choda Bhima: done' : { text: `Beat the army of Jata Choda Bhima: ${host} men`, bad: T.bhima === 'march' });
     if (!T.late && T.won < WANT) out.push({ text: `The villages wait for him: ${clock(Math.max(0, LATE[lvl] - g.time))}`, bad: LATE[lvl] - g.time < 90 }); if (T.rash) out.push({ text: 'Saktivarman rides at the enemy!', bad: true }); return out;
   },

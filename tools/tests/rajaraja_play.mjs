@@ -9,6 +9,12 @@ const strike = (g, us, t) => { const w = us.filter((u) => !u.order || u.order.t 
 export const PLAY = {
   kandalur(g, mode, me) {
     if (mode === 'idle' || !me.length) return; const T = g.task, P = file.kandalur.places, K = me.find((u) => u.type === 'rajaraja'), rest = me.filter((u) => u !== K), foes = men(g, 1);
+    if (T.home) { // back up to the hill: all together, the emperor in the middle and last through the gap
+      if (!K || !rest.length) return; const c = { x: rest.reduce((n, u) => n + u.x, 0) / rest.length, y: rest.reduce((n, u) => n + u.y, 0) / rest.length }, spread = Math.max(...rest.map((u) => far(u, c)));
+      if (mode === 'blob' || mode === 'three') { const f = foes.filter((u) => far(u, c) < 16 || far(u, K) < 12).sort((a, b) => far(a, K) - far(b, K))[0]; go(g, rest, f || (spread > 14 && far(c, P.START) > 20 ? c : P.START), f ? 2 : 4, true); go(g, [K], !f && far(c, P.START) < 12 ? P.START : { x: c.x + 2, y: c.y + 2 }, 2); }
+      else { go(g, me, P.START, 3); } // everybody runs for it, each for himself
+      return;
+    }
     const hulls = (k, lit) => T.s.map((S, i) => ({ S, i, q: P.BERTHS[i], b: g.byId.get(S.id) })).filter((h) => (h.S.state === 'beach' || (lit && h.S.state === 'lit')) && h.b && !h.b.dead && (k === undefined || h.q.k === k));
     const crews = (k) => foes.filter((f) => f.ship !== undefined && P.BERTHS[f.ship].k === k && far(f, P.BERTHS[f.ship]) < 3.5);
     const work = (us, k) => { // one party at one beach: false when nothing is left to do there

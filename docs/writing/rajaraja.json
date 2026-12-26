@@ -64,7 +64,10 @@
    "A hollowed trunk with a net in it. It belongs to a fisherman, who has done nothing. Leave it alone.",
    "Fisherman’s Hut",
    "People who have done nothing sleep here.",
-   "Palm leaves over a frame of bamboo. People who have done nothing sleep here. Leave it alone."
+   "Palm leaves over a frame of bamboo. People who have done nothing sleep here. Leave it alone.",
+   "Horns from the town! Its garrison is on the hill road. Bring Emperor Rajaraja Chola back up to the hill.",
+   "Riders from the town are coming along the shore, behind your men.",
+   "Bring Emperor Rajaraja Chola back up to the hill"
   ],
   "won": "The beach was full of smoke, and no warship was left. In the evening the fishermen went out as usual.",
   "lost": "Too many ships reached the water, and there they were stronger than the Cholas. Next time come earlier and go to the boats first.",
@@ -135,7 +138,12 @@
    "The guest who should be king of Vengi. He must live.",
    "For years a guest at the Chola court, and by right king of Vengi. The villages must see him, and he must reach his father’s hall alive.",
    "He took Vengi and has ruled it for years.",
-   "A Telugu Choda lord who took Vengi and has ruled it for years. A hard fighter, and the people have got used to him. Badly hurt, he leaves the field."
+   "A Telugu Choda lord who took Vengi and has ruled it for years. A hard fighter, and the people have got used to him. Badly hurt, he leaves the field.",
+   "Prince Saktivarman sits in his father’s hall. But Bhima has gathered his men once more, and they are coming for the hall!",
+   "All four villages stand by their king. Fewer men follow Bhima now.",
+   "Bhima’s riders are coming up the southern road.",
+   "The last of Bhima’s men are coming through the fields in the west.",
+   "Hold the hall against Bhima: {n} men"
   ],
   "won": "Saktivarman sat in his father’s hall. He thanked Emperor Rajaraja Chola, and both of them knew what the thanks would cost.",
   "lost": "Without Saktivarman the Cholas were only an enemy army in Vengi. Protect him first.",
