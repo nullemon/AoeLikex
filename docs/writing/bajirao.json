@@ -21,7 +21,7 @@
    "No water in his camp. Hold the ring and wait."
   ],
   "won": "The Nizam asked for peace, and there was hardly a battle. The Peshwa’s men gave his soldiers water.",
-  "lost": "The Nizam’s guns had found the Peshwa, or he had found water. Ride further next time, and turn later.",
+  "lost": "The Nizam was not shut in at Palkhed, and the plan had failed. Ride further next time, and turn later.",
   "truth": "<b>What happened in 1728:</b> Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur. The Nizam, thirty years older and a famous general, hurried after him without his heavy guns. In the last days of February he was surrounded near Palkhed, without water or food. There was, by most accounts, little fighting. On 6 March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan’s taxes. Two centuries later Field Marshal Montgomery called the campaign a masterpiece. The villages paid for it. The Peshwa’s riders took their food from the land, and the Nizam’s army destroyed the country around Pune.",
   "sources": [
    "https://en.wikipedia.org/wiki/Bajirao_I",
@@ -44,7 +44,7 @@
   "nr": 2,
   "title": "The Ring Around the Ring",
   "when": "Jaitpur in Bundelkhand, March to May 1729",
-  "story": "An old man had written to Peshwa Bajirao. As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free. Now he was almost eighty, and the emperor’s general Muhammad Khan Bangash had shut him in at Jaitpur. He was, he wrote, like the elephant that the crocodile caught by the leg. Come, Peshwa Bajirao, and save my honour. It was far, and nobody expected the Peshwa on the eastern road. Close a ring around Bangash. He has a brave son who will come to help him.",
+  "story": "An old man had written to Peshwa Bajirao. As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free. Now he was almost eighty, and the emperor’s general Muhammad Khan Bangash had shut him in at Jaitpur. He wrote that he was like the elephant that the crocodile caught by the leg. “Come, Peshwa Bajirao,” the letter said, “and save my honour.” It was far, and nobody expected the Peshwa on the eastern road. Close a ring around Bangash. He has a brave son who will come to help him.",
   "hint": "Shut Bangash in from outside, free Maharaja Chhatrasal, and be ready when the son comes with fresh troops.",
   "goals": [
    "Free Maharaja Chhatrasal",
@@ -62,7 +62,7 @@
   ],
   "won": "Maharaja Chhatrasal was free, and Bundelkhand with him. Bangash could go home if he kept the peace.",
   "lost": "The help came too late for Maharaja Chhatrasal. Close the ring faster, and keep riders ready for the son.",
-  "truth": "<b>What happened in 1729:</b> Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March. In the game he must still be freed. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May the Peshwa went home before the rains. The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. The Maharaja gave the Peshwa about a third of his lands. And Mastani came to live with him; by most accounts she was the Maharaja’s daughter, and her mother was a Muslim. The Peshwa’s family never accepted her.",
+  "truth": "<b>What happened in 1729:</b> Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March. In the game he must still be freed. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May the Peshwa went home before the rains. The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. The Maharaja gave the Peshwa about a third of his lands. And Mastani came to live with the Peshwa; by most accounts she was the Maharaja’s daughter, and her mother was a Muslim. The Peshwa’s family never accepted her.",
   "sources": [
    "https://en.wikipedia.org/wiki/Bajirao_I",
    "https://en.wikipedia.org/wiki/Chhatrasal",
@@ -95,7 +95,7 @@
    "No fire and no man through the gate. That is an order.",
    "The gate is opening. Young riders in scarlet and gold.",
    "Fall back a little. Let them come away from their guns.",
-   "Now turn! Holkar and Shinde, charge!",
+   "Now turn! Let Holkar and Shinde charge!",
    "The feast at Mathura is over. The armies are coming.",
    "The road to the south is still open. Ride!"
   ],
