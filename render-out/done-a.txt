@@ -503,3 +503,4 @@ mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasan
 python3 tools/blender/grow.py render-out/moss/grow house2_a2
 python3 tools/blender/grow.py render-out/moss/grow tower_a4
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=560-639/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:2
