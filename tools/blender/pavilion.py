@@ -624,7 +624,7 @@ def light():
         l = bpy.data.lights.new('fill', 'AREA'); l.energy, l.size, l.color = e, size, lin(c); o = bpy.data.objects.new('fill', l); s.collection.objects.link(o); o.location = at; o.rotation_euler = (Vector(at) - Vector(to)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False
 
 
-ORDER = dict(land=land, city=city, road=road, frame=frame, cloth=drapes, lamp=lamps, table=table)
+ORDER = dict(land=land, city=city, road=road, frame=frame, cloth=drapes, lamp=lamps, table=table, menu=lambda: __import__('start_menu').build(), stand=lambda: __import__('start_menu').build('stand'), boards=lambda: __import__('start_menu').build('boards'), menurest=lambda: __import__('start_menu').build('rest'), shield0=lambda: __import__('start_menu').build('0'), shield1=lambda: __import__('start_menu').build('1'))
 
 
 def view(only=None, build=None):
