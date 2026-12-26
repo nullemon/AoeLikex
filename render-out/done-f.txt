@@ -618,3 +618,4 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:3
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes figueiredo:0
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_story_1
+mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft saktivarman_story_3
