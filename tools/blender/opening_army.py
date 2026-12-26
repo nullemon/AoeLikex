@@ -125,7 +125,7 @@ def m_z(s): return s.man.size
 class Rider:
     """Horse and man at a canter; mane, forelock, tail and rein fly by themselves. The seat gives with the horse, the head stays calm."""
     COATS = [('#5a3018', '#1a100b'), ('#3a2113', '#120c09'), ('#7a4a26', '#2a170c'), ('#8d8478', '#4a4640'), ('#241812', '#0e0a08'), ('#6b4428', '#c9b89a')]
-    def __init__(s, seed, x=0., y=0., period=.5, stride=2.30, t0=0., cache=None, lance=True, n=100, wind=None, flag=None, cell=.016, kept=None, ground=None, lead=None, horse={}, man={}):      # horse: see Canter; man: lean, twist (degrees), rise (share), late (part of a stride), fore, side (where the lance points)
+    def __init__(s, seed, x=0., y=0., period=.5, stride=2.30, t0=0., cache=None, lance=True, n=100, wind=None, flag=None, cell=.016, kept=None, ground=None, lead=None, horse={}, man={}, dress=None):      # dress: which clothes of opening_dress.py he wears (number, fineness); horse: see Canter; man: lean, twist (degrees), rise (share), late (part of a stride), fore, side (where the lance points)
         import opening_horse as HO, opening_cloth as OC
         from scipy.spatial import cKDTree
         s.HO = HO; g = np.random.RandomState(900 + seed); s.S = HO.shape(.010, cache); k_ = g.choice(['L', 'R']); s.gait = HO.Canter(period, stride, t0, x, y, lead or k_, ground or (lambda x, y: 0.), seed=seed, own=horse); s.own = {**dict(lean=0., twist=0., rise=1., late=0., fore=0., side=0.), **man}; V, N, W = s.S['V'], s.S['N'], s.S['W']; s.skin = HO.Body(s.S); coat, dark = s.COATS[seed % len(s.COATS)]; X, Y, Z = V.T
@@ -175,6 +175,7 @@ class Rider:
         a = np.linspace(0, math.pi, 13); arch = np.stack([0 * a, .062 * np.cos(a), .035 + .085 * np.sin(a)], 1); s.iron = [(tube(np.r_[[(0, .062, -.004)], arch, [(0, -.062, -.004)]], .0055, 7), 'iron'), (solid(lambda P: ((abs(P[0]) / .030) ** 4 + (abs(P[1]) / .066) ** 4 + (abs(P[2] + .006) / .007) ** 4) ** .25 * .007 - .007, (-.045, -.08, -.02), (.045, .08, .012), .004), 'iron')]; s.stir = [dict(name='stirrup', F=q[1], mat=m_, rest=np.asarray(q[0], np.float32), col=np.repeat(lin3('#5a5148')[None], len(q[0]), 0)) for _ in (0, 1) for q, m_ in s.iron]; f1 = tube(np.arange(9)[:, None] * [.01, 0, 0], .008, 6)[1]; s.stir += [dict(name='leather', F=f1, mat='leather', rest=np.zeros((54, 3), np.float32), col=np.repeat(lin3('#3a2014')[None], 54, 0)) for _ in (0, 1)]
         if kept is None: s.run(n)
         else: s.hair = [np.split(h, np.cumsum([l[4] for l in s.locks])[:-1]) for h in kept]
+        if dress is not None: import opening_dress; opening_dress.clothe(s, *dress)
 
     def run(s, n):
         s.hair = []
@@ -188,11 +189,11 @@ class Rider:
                 out.append(c.P.copy())
             if k >= 0: s.hair.append(out)
 
-    def static(s): return s.p + [dict(name=n, F=F, mat=m, rest=V, col=c) for n, V, F, W, m, c in s.man.parts] + s.th.static() + s.rein + s.stir
+    def static(s): w = getattr(s.man, 'rest', None); return s.p + [dict(name=n, F=F, mat=m, rest=V if w is None else w[i], col=c) for i, (n, V, F, W, m, c) in enumerate(s.man.parts)] + s.th.static() + s.rein + s.stir
     def places(s, k):
         t = k / FPS; B = s.gait.pose(t); m = s.man; z = m.size; o = s.own; p = lambda f, n=1: math.cos(2 * math.pi * n * ((t - s.gait.t0) / s.gait.T - f - o['late'])); rb = B['loin']; X = s.gait.x0 + s.gait.v * (t - s.gait.t0); calm = move((X, s.gait.y0, sum(s.gait.ground(X + e, s.gait.y0) for e in (-.9, -.45, 0, .45, .9)) / 5)); A = rb * .55 + calm * .45; u, _, v = np.linalg.svd(A[:3, :3]); A[:3, :3] = u @ v; seat = A @ move((0, 0, 1.535 - .905 * z + .012 * o['rise'] * p(.35))) @ about((0, 0, .95 * z), rot('y', 6 - 3 * p(.15))); C = lambda v_: put(seat, V3(*v_) * z); bit = lambda sd: put(B['head'], V3(1.285, .045 * sd, 1.475)); lh = put(rb, V3(.42, .06, 1.63)); lh = lh + .03 * (bit(1) - lh); w = s.w; rh = C((.40 + .03 * p(.3), -.30, 1.16 + .02 * p(.1)))
         # bent forward from the hip, leg back, heel down; lance outside the right leg, sword at the left hip, clear of leg and flank
-        M = m.sit(seat @ about((0, 0, .95 * z), rot('y', 9 + 2 * p(.45))), 58, 66, 25 + o['lean'] + 4 * o['rise'] * p(.45), -4 + o['twist'], -7 + 3 * p(.55), 8 * math.sin(.9 * t + w[0]), {1: lh, -1: rh}, feet=-34, back=14); s.ride(M, rb); up = V3(.60 + o['fore'] + .035 * p(.25) + .03 * math.sin(1.3 * t + w[1]), .24 + o['side'], 1) if not s.pole else V3(-.05 + .4 * o['fore'] + .025 * p(.25), .12 + .4 * o['side'], 1); pl = {'spear': m.grip(M, -1, up), 'shield': M['chest'] @ move(V3(-.165, .03, 1.27) * z) @ rot('y', -86) @ rot('z', 20), 'sword': M['pelvis'] @ move(V3(.02, .31, 1.00) * z) @ rot('y', -52 + 6 * p(.2)) @ rot('x', 16)}; return B, M, pl, bit, lh
+        M = m.sit(seat @ about((0, 0, .95 * z), rot('y', 9 + 2 * p(.45))), 58, 66, 25 + o['lean'] + 4 * o['rise'] * p(.45), -4 + o['twist'], -7 + 3 * p(.55), 8 * math.sin(.9 * t + w[0]), {1: lh, -1: rh}, feet=-34, back=14); s.ride(M, rb); up = V3(.60 + o['fore'] + .035 * p(.25) + .03 * math.sin(1.3 * t + w[1]), .24 + o['side'], 1) if not s.pole else V3(-.05 + .4 * o['fore'] + .025 * p(.25), .12 + .4 * o['side'], 1); pl = {'spear': m.grip(M, -1, up), 'shield': M['chest'] @ move(V3(-.165, .03, 1.27) * z) @ rot('y', -86) @ rot('z', 20), 'sword': M['pelvis'] @ move(V3(.02, .31, 1.00) * z) @ rot('y', -52 + 6 * p(.2)) @ rot('x', 16)}; M['horse'] = rb; return B, M, pl, bit, lh
     def ride(s, M, rb):
         """The legs hang from the seat to the stirrups, and the stirrups belong to the horse: knee and calf lie on its side, the knee takes up what the seat gives."""
         from opening_people import H0, K0, A0
@@ -225,7 +226,7 @@ class Rider:
         for (a, rr, ln, tw), c, (r, d, l, b, m_, hs, w) in zip(s.wisp, s.hair[k], s.locks):
             T = np.gradient(c, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; X = np.cross(T, (0, 1, .1)); X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-9; Y = np.cross(T, X); q = np.linspace(0, 1, m_)
             for h in range(hs): e = rr[h] * (.35 + 1.5 * np.sin(np.minimum(q * 2.0, 1.9)) * (1 + .5 * tw[h] * q)); c2 = np.stack([np.interp(q * ln[h], q, c[:, i]) for i in range(3)], 1) + (np.cos(a[h] + tw[h] * 3 * q) * e)[:, None] * X + (np.sin(a[h] + tw[h] * 3 * q) * e)[:, None] * Y; o = Y * (.0052 * (1 - .8 * q))[:, None]; H.append(np.stack([c2 - o, c2 + o], 1).reshape(-1, 3))
-        out.append(s.on_neck(np.concatenate(H), Ms)); out += s.man.mesh(M) + s.th.at(pl); a = np.linspace(0, 1, 14)[:, None]
+        out.append(s.on_neck(np.concatenate(H), Ms)); setattr(getattr(s.man, 'suit', s.man), 'k', k); out += s.man.mesh(M) + s.th.at(pl); a = np.linspace(0, 1, 14)[:, None]
         for sd in (1, -1): b = bit(sd); c = b * (1 - a) + (lh + [0, .012 * sd, 0]) * a; k_ = 4 * (a * (1 - a))[:, 0]; c[:, 2] -= .11 * k_; c[:, 1] += sd * .09 * k_ * (1 - a[:, 0]); out.append(tube(s.clear(c, Ms, .016), .006, 6)[0])
         tops = []
         for k_, sd in (('R', -1), ('L', 1)):

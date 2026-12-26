@@ -128,6 +128,62 @@
    "pixel": 2.0,
    "w": 331
   },
+  "camp2": {
+   "ax": 129,
+   "ay": 131,
+   "file": "camp2.png",
+   "h": 196,
+   "pixel": 2.0,
+   "w": 297
+  },
+  "camp2_a6": {
+   "ax": 118,
+   "ay": 155,
+   "file": "camp2_a6.png",
+   "h": 228,
+   "pixel": 2.0,
+   "w": 256
+  },
+  "camp3": {
+   "ax": 155,
+   "ay": 161,
+   "file": "camp3.png",
+   "h": 226,
+   "pixel": 2.0,
+   "w": 287
+  },
+  "camp3_a6": {
+   "ax": 151,
+   "ay": 136,
+   "file": "camp3_a6.png",
+   "h": 211,
+   "pixel": 2.0,
+   "w": 340
+  },
+  "camp4": {
+   "ax": 162,
+   "ay": 131,
+   "file": "camp4.png",
+   "h": 199,
+   "pixel": 2.0,
+   "w": 336
+  },
+  "camp_a6": {
+   "ax": 131,
+   "ay": 136,
+   "file": "camp_a6.png",
+   "h": 206,
+   "pixel": 2.0,
+   "w": 303
+  },
+  "camp_a7": {
+   "ax": 156,
+   "ay": 186,
+   "file": "camp_a7.png",
+   "h": 326,
+   "pixel": 2.0,
+   "w": 362
+  },
   "cistern": {
    "ax": 166,
    "ay": 125,
@@ -1506,6 +1562,30 @@
    "pixel": 2.0,
    "w": 125
   },
+  "campbales": {
+   "ax": 54,
+   "ay": 45,
+   "file": "campbales.png",
+   "h": 71,
+   "pixel": 2.0,
+   "w": 108
+  },
+  "campfire": {
+   "ax": 53,
+   "ay": 57,
+   "file": "campfire.png",
+   "h": 81,
+   "pixel": 2.0,
+   "w": 128
+  },
+  "campspears": {
+   "ax": 44,
+   "ay": 122,
+   "file": "campspears.png",
+   "h": 144,
+   "pixel": 2.0,
+   "w": 155
+  },
   "cart": {
    "ax": 79,
    "ay": 112,
@@ -1625,6 +1705,54 @@
    "h": 113,
    "pixel": 2.0,
    "w": 140
+  },
+  "kund_basalt": {
+   "ax": 194,
+   "ay": 100,
+   "file": "kund_basalt.png",
+   "h": 197,
+   "pixel": 2.0,
+   "w": 389
+  },
+  "kund_sand": {
+   "ax": 194,
+   "ay": 99,
+   "file": "kund_sand.png",
+   "h": 196,
+   "pixel": 2.0,
+   "w": 390
+  },
+  "kundx_basalt": {
+   "ax": 198,
+   "ay": 101,
+   "file": "kundx_basalt.png",
+   "h": 201,
+   "pixel": 2.0,
+   "w": 398
+  },
+  "kundx_sand": {
+   "ax": 198,
+   "ay": 101,
+   "file": "kundx_sand.png",
+   "h": 201,
+   "pixel": 2.0,
+   "w": 397
+  },
+  "kundy_basalt": {
+   "ax": 199,
+   "ay": 102,
+   "file": "kundy_basalt.png",
+   "h": 202,
+   "pixel": 2.0,
+   "w": 399
+  },
+  "kundy_sand": {
+   "ax": 200,
+   "ay": 102,
+   "file": "kundy_sand.png",
+   "h": 202,
+   "pixel": 2.0,
+   "w": 401
   },
   "lamp": {
    "ax": 14,
@@ -1817,6 +1945,38 @@
    "h": 108,
    "pixel": 2.0,
    "w": 86
+  },
+  "wares1": {
+   "ax": 51,
+   "ay": 27,
+   "file": "wares1.png",
+   "h": 52,
+   "pixel": 2.0,
+   "w": 102
+  },
+  "wares2": {
+   "ax": 51,
+   "ay": 28,
+   "file": "wares2.png",
+   "h": 53,
+   "pixel": 2.0,
+   "w": 102
+  },
+  "wares3": {
+   "ax": 48,
+   "ay": 35,
+   "file": "wares3.png",
+   "h": 59,
+   "pixel": 2.0,
+   "w": 96
+  },
+  "waterpot": {
+   "ax": 11,
+   "ay": 23,
+   "file": "waterpot.png",
+   "h": 25,
+   "pixel": 2.0,
+   "w": 22
   },
   "well": {
    "ax": 73,

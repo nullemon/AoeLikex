@@ -423,6 +423,7 @@ export class Renderer {
     }
     engines(this, game, list, out, CATCH);
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
+    if (this.folk) this.folk.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
   }
   sight(ctx, s, time) {
