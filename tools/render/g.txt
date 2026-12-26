@@ -51,3 +51,20 @@ mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:5
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:6
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:7
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story pollilur_truth_4
+# The Vidyapitha (docs/vidyapitha.md). Apply vidya-tools.patch first. Outputs in render-out/vidya; then: python3 tools/blender/kit.py render-out/vidya install ; the icons i_*.png go to assets/ui.
+mkdir -p render-out/vidya && python3 tools/blender/vidya.py render-out/vidya vidya
+mkdir -p render-out/vidya && python3 tools/blender/vidya.py render-out/vidya vidya_a2
+mkdir -p render-out/vidya && python3 tools/blender/vidya.py render-out/vidya vidya_a3
+mkdir -p render-out/vidya && python3 tools/blender/vidya.py render-out/vidya vidya_a4
+mkdir -p render-out/vidya/ui && python3 tools/blender/studies.py render-out/vidya/ui all
+mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya
+mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a2
+mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a3
+mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a4

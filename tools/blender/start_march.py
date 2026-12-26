@@ -202,7 +202,7 @@ def layer(path, name, which, n, fps, fer, root, pos, t0, t1, J, V):
     for o in other: o.hide_render = True      # the other boat is never in these pictures
     for i, k in enumerate(range(0, n, ev)):
         us = P.sail(k); v = (k / fps / P.ROUND) % 1; w = TAU * v; t = t0 + (t1 - t0) * us; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(us * 5)); w2 = TAU * k / fps
-        kf = k if k <= 2880 else 2880 + 72 * (1 - math.exp(-(k - 2880) / 72))      # after two minutes the ferry is across: it runs out and lies at the far landing
+        ke = int(os.environ.get('FERRY_END', 3280)); kf = k if k <= ke else ke + 72 * (1 - math.exp(-(k - ke) / 72))      # at picture FERRY_END the ferry is across: it runs out and lies among the boats at the water stairs
         if isf: x, y, h, _ = fer.course(kf / 24); c = fer.J.parent.matrix_world @ Vector((x, y, .6))
         else: c = Vector((p[0] + side[0], p[1] + side[1], P.RIVER + 2.2))
         q = seen(s, s.camera, c); x0, y0 = round(q.x * W - cw / 2), round((1 - q.y) * H - ch * .42); at.append((x0, y0)); f = os.path.join(out, '%s_%s-%04d.png' % (name, view, i))
