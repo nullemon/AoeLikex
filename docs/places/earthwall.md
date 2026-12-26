@@ -85,3 +85,5 @@ Fought over: the bank, its gates, the fort of Sarai, the narrow way. Never a tar
 **Left out of this battle:** the gates of the bank (87, 36 and 109, 63), the bastions with guns, the fort of Sarai, the trench across the narrow way, the boats with the letters (a rider carries them: boats are not in the game yet). The bank has no ditch and no pointed bamboos.
 
 **Pictures:** the bank is shown as the palisade of the first age until an earth bank with a bamboo fence is drawn. Its name in the game is therefore still "Palisade".
+
+**Basket carriers:** to the game they are villagers who carry the name and pace of the basket carrier, so that the panel counts only the 55 soldiers as army and shows the carriers without work under the villagers. A practice game is not the same twice with the same seed (the engine's own chance); the win numbers are therefore counted over twelve seeds.

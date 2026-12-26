@@ -2,6 +2,7 @@
 // Facts and sources: docs/campaigns.md, "Marthanda Varma"; the ground: docs/places/varkala.md.
 // One army, two borders. The Dutch Company with Kollam and Kayamkulam comes at the wooden fort from the north and by the inland road; the horsemen of Chanda Sahib come over the southern border in three bodies.
 // Half the men must go south, beat each body at the border post and be back before the great attack. The powder of the fort is a load that can be led about: grenades must not fall near it.
+// When it blows up the guns are silent, the fence beside it is gone, Kollam's men stay, and the Company sends the soldiers it had kept back (RESERVE): a careless player loses about every second game.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, leave, alive, until } from './kit.js';
 import { far, know, mapped, ping, calm, near } from './pratap_land.js';
 import { begin, tiles, ramparts, quarter, tough } from './shivaji_land.js';
@@ -11,7 +12,7 @@ const M = coast.marks, [X0, Y0] = coast.plan.wall[0], [X1, Y1] = coast.plan.wall
 const HEART = tiles([67.5, 54.5]), NGATE = tiles([68.5, 61]), SGATE = tiles([69.5, 47]), FORWARD = tiles(M.Forward), DUTCH = tiles(M.DutchCamp), KOLLAM = tiles(M.KollamCamp), POST = tiles([81, 13]), RIDERS = tiles(M.Riders), POWDER = tiles([71.5, 51.5]), HOUSE = tiles([64, 51]);
 const NORTH = [M.DutchCamp, M.Edava, [60, 71.8], [66.6, 66.6], [68.5, 63.5], [67.5, 54.5]], INLAND = [M.KollamCamp, [27.4, 46.4], M.Ferry, [54.5, 39.9], [66, 43], [69.5, 45], [67.5, 54.5]]; // the upper road to the north gate; the inland road to the south gate
 const FORCE = { easy: 0.7, standard: 1, hard: 1.08 }, lot = (g, n) => (n ? Math.max(1, Math.round(n * FORCE[g.difficulty])) : 0);
-const WAVER = 0.45, THROW = 6.5, FUSE = 4, ALONE = { easy: 45, standard: 30, hard: 26 }, GONE = 15; // how far a grenade flies, and how long they need near the powder; seconds the riders may have the border post to themselves; seconds the fort may be without a defender
+const WAVER = 0.45, THROW = 6.5, FUSE = 4, ALONE = { easy: 45, standard: 30, hard: 26 }, GONE = 15, RESERVE = { n: 8, after: 20 }; // how far a grenade flies, and how long they need near the powder; seconds the riders may have the border post to themselves; seconds the fort may be without a defender
 // What comes at the fort. t: second; n: by the upper road, s: by the inland road. k: Nairs of Kollam and Kayamkulam, m: soldiers of the Company, b: grenadiers, a: archers, gun, hackert
 const ATTACKS = [
   { t: 46, n: { k: 10 }, say: 'Kollam’s men are on the upper road. They are coming for the north gate.' },
@@ -88,7 +89,7 @@ export const varkala = {
     for (let k = 1; k <= T.body; k++) { const body = riders.filter((u) => u.rider === k); if (body.length && body.length <= T.rode[k - 1] * 0.3) for (const u of body) { u.fled = true; u.home = g.time; u.rider = 0; u.order = null; } } // the last of a body ride home
     for (const u of mine(g, 1)) if (u.home) { const to = u.type === 'carnatichorse' ? RIDERS : u.side === 's' || u.from === 's' ? KOLLAM : DUTCH; if (far(u, to) < 6 || g.time > u.home + 45) leave(g, u); else if (!u.order || u.order.t !== 'move') g.cmdMove([u], to.x, to.y, false); }
     if (T.body > T.beaten && !riders.some((u) => !u.fled)) { T.beaten = T.body; if (T.beaten < BODIES.length) say(g, T.beaten === 1 ? 'The first body rides back over the border. Two more will come.' : 'The second body is beaten. One more will come.'); }
-    if (!T.south && T.beaten === BODIES.length) { T.south = g.time; say(g, 'The horsemen of Chanda Sahib are riding home. Back to Varkala, as fast as you can!'); ping(g, SGATE); }
+    if (!T.south && T.beaten === BODIES.length) { T.south = g.time; say(g, 'The horsemen of Chanda Sahib are riding home. Now the men are needed at Varkala, and quickly.'); ping(g, SGATE); }
     const own = us.some((u) => far(u, POST) < 8), theirs = riders.some((u) => far(u, POST) < 8); T.alone = theirs && !own ? T.alone + dt : Math.max(0, T.alone - dt * 2);
     if (theirs && !own) once('alone' + T.body, 'The horsemen have the border post to themselves. The south is open!', POST, true);
     if (T.alone >= ALONE[lvl]) return end('south', 'defeat');
@@ -125,6 +126,10 @@ export const varkala = {
         for (const e of g.ents) if (!e.dead && e.kind === 'building' && e.owner === 0 && e.type === 'wall' && far(e, P) < 7) g.kill(e); // and the fence beside it lies open
         T.powder = 0; leave(g, P);
       }
+    }
+    if (T.blown && !T.reserve && g.time > T.blown + RESERVE.after) { // without its guns the fort looks weak: the Company sends the men it had kept back
+      T.reserve = g.time; for (const u of put(g, 'dutchmusket', 1, DUTCH.x + 4, DUTCH.y - 2, lot(g, RESERVE.n), 5)) { u.side = 'n'; u.wave = ATTACKS.length; } if (T.first) T.first += lot(g, RESERVE.n);
+      say(g, 'The Company has seen the smoke over the fort. It sends the soldiers it had kept back.', true); ping(g, DUTCH);
     }
     if (!P && T.powder && !T.blown) { T.blown = g.time; T.powder = 0; say(g, 'The enemy has taken the powder. The guns of the fort are silent.', true); ping(g, HEART); }
     // the half that comes back
@@ -169,7 +174,7 @@ export const varkala = {
   ending(g) {
     if (g.over === 'victory') return ['Both borders hold', 'Both borders had held with one army. Now the Dutch had to wait for ships, and Travancore could breathe.'];
     const lost = 'One army was not enough for two borders this time. Send men south sooner, and bring them back faster.';
-    return [{ king: 'The Maharaja is carried from the fort', fort: 'The wooden fort is lost', south: 'The south is open', few: 'Too few are left' }[g.task.end] || 'The winter is lost', lost];
+    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', fort: 'The wooden fort is lost', south: 'The south is open', few: 'Too few are left' }[g.task.end] || 'The winter is lost', lost];
   },
 };
 function foesNear(g, u) { return near(g, 0, u, 7).length > 0; }

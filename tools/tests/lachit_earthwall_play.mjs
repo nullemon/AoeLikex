@@ -9,7 +9,7 @@ const stand = (g, us, to, slack = 5) => { const w = us.filter((u) => far(u, to) 
 const back = (s, d) => { const l = far(s.at, s.behind); return { x: s.at.x + (s.behind.x - s.at.x) * d / l, y: s.at.y + (s.behind.y - s.at.y) * d / l }; };
 export const PLAY = {
   earthwall(g, mode, me) {
-    if (mode === 'idle') return; const T = g.task, hands = g.ents.filter((e) => e.type === 'basketman' && !e.dead), open = (k) => T.gap[k].n < BANK[k].gap.length;
+    if (mode === 'idle') return; const T = g.task, hands = g.ents.filter((e) => e.basket && !e.dead), open = (k) => T.gap[k].n < BANK[k].gap.length;
     const shots = me.filter((u) => u.type === 'archer' || u.type === 'matchlockman'), spears = me.filter((u) => u.type === 'spearman');
     if (T.part === 1) {
       const may = g.mission.acts(g).length > 0; if (may && mode !== 'noletters' && (mode !== 'late' || T.left < 45)) g.mission.act(g, 'letter');

@@ -68,14 +68,14 @@ export const alaboi = {
       const t = T.sites[k]; if (t.work >= 3 * WORK) return;
       const hands = us.filter((u) => !u.def.hero && far(u, s) < RING && g.time - (u.lastHit || -99) > 3).length; t.hands = 0; if (!hands || foes.some((u) => far(u, s) < CALM)) return;
       const was = Math.floor(t.work / WORK); t.hands = Math.min(hands, HANDS); t.work = Math.min(3 * WORK, t.work + t.hands * dt);
-      for (let n = was; n < Math.floor(t.work / WORK + 1e-6); n++) { const p = s.pieces[[1, 0, 2][n]], b = raise(g, n % 2 ? 'ditch_y' : 'ditch_x', 0, Math.floor(p.x) - 1, Math.floor(p.y) - 1); if (b) { calm(b); t.ids[n] = b.id; t.left[n] = HOLDS[lvl]; } if (n === 2) { say(g, T.sites.filter((q) => q.work >= 3 * WORK).length === 1 ? 'The first trench is ready. On to the next!' : 'Another trench is ready.'); ping(g, s); } }
+      for (let n = was; n < Math.floor(t.work / WORK + 1e-6); n++) { const p = s.pieces[[1, 0, 2][n]], b = raise(g, n % 2 ? 'ditch_y' : 'ditch_x', 0, Math.floor(p.x) - 1, Math.floor(p.y) - 1); if (b) { calm(b); t.ids[n] = b.id; t.left[n] = HOLDS[lvl]; } if (n === 2) { say(g, T.sites.filter((q) => q.work >= 3 * WORK).length === 1 ? 'The first trench is ready.' : 'Another trench is ready.'); ping(g, s); } }
     });
     // ---- a horse that rides into a trench is stuck there, and the trench is a little flatter
     T.sites.forEach((t, k) => t.ids.forEach((id, n) => {
       const b = id && g.byId.get(id); if (!b || b.dead) { t.ids[n] = 0; return; }
       for (const u of foes) if (u.def.cls === 'cav' && !u.def.hero && !((u.rows || 0) & SITES[k].row) && far(u, b) < CATCH && t.left[n] > 0) {
         u.rows = (u.rows || 0) | SITES[k].row; u.stuck = g.time + STUCK; u.hp = Math.max(u.maxHp * 0.08, u.hp - u.maxHp * HURT); u.lastHit = g.time; t.left[n]--; T.caught = (T.caught || 0) + 1;
-        once(u.line === 1 ? 'stuck' : 'stuck2', u.line === 1 ? 'Their first line is stuck at the trenches!' : 'The trenches hold the first of the Rajput horsemen. Not for long!', b);
+        once(u.line === 1 ? 'stuck' : 'stuck2', u.line === 1 ? 'Their first line is stuck at the trenches!' : 'The trenches hold the first of the Rajput horsemen, but not for long.', b);
       }
       if (t.left[n] <= 0) { b.dead = true; g.stand(b, false); t.ids[n] = 0; T.flat = (T.flat || 0) + 1; g.events.push({ type: 'land', x: b.x, y: b.y }); once('flat', 'A piece of trench is trodden flat. It will not stop another horse.', null, true); }
     }));
@@ -106,7 +106,7 @@ export const alaboi = {
 
     // ---- the great charge
     if (!T.charge && ((T.broke && g.time > T.broke + LULL[lvl]) || (T.first && g.time > T.first + GAP * (BODIES.length - 1) + LATEST[lvl]) || us.some((u) => far(u, CAMP) < 11))) { T.charge = g.time; say(g, 'Dust on the plain. Ram Singh has let all his horsemen go.', true); ping(g, CAMP); }
-    if (T.broke && !T.charge) once('soon', 'Drums in their camp. The horsemen of Amber are mounting. Turn back now!', CAMP, true);
+    if (T.broke && !T.charge) once('soon', 'Drums in their camp. The horsemen of Amber are mounting. It is time to turn back.', CAMP, true);
     const two = foes.filter((u) => u.line === 2), horse = two.filter((u) => u.type === 'amberhorse'); T.horse = horse.length;
     if (T.charge && !T.driven) {
       this.ride(g, horse.filter((u) => g.time > T.charge + (u.id % 3) * 2), prey); // Raja Ram Singh himself stays at his tent
@@ -144,12 +144,12 @@ export const alaboi = {
     if (!T.charge || digs.length) out.push(digs.length ? { text: `Digging at ${digs.length} ${digs.length === 1 ? 'trench' : 'trenches'}: ${pieces} of ${SITES.length * 3} pieces`, bar: digs.reduce((s, [t]) => s + (t.work % WORK) / WORK, 0) / digs.length } : `Trenches: ${pieces} of ${SITES.length * 3} pieces dug`);
     out.push(T.in ? 'Lachit Borphukan is behind the bank' : { text: `Keep Lachit Borphukan alive${health(L)}`, bar: L ? L.hp / L.maxHp : 0 }); return out;
   },
-  risks: (g) => { const T = g.task, L = mine(g, 0, 'lachit')[0]; return [...(L ? [alive('Lachit Borphukan', L)] : []), { text: `Home ${T.home + (T.in ? 1 : 0)}, out ${T.out ?? T.all}, least ${T.need}`, bad: T.home + (T.in ? 1 : 0) + (T.out ?? T.all) < T.need * 1.15, more: true }]; },
+  risks: (g) => { const L = mine(g, 0, 'lachit')[0]; return L ? [alive('Lachit Borphukan', L)] : []; },
 
   ending(g) {
     const T = g.task, men = T.home + (T.in ? 1 : 0);
-    if (g.over === 'victory') return T.end === 'driven' ? ['The horsemen turn back', 'Raja Ram Singh called his horsemen back, and the plain was left to the Ahoms. On the real day it went the other way, as the next page tells.'] : [`${men} of ${T.all} came home`, WON];
-    if (T.end === 'lachit') return ['Lachit Borphukan is struck down', 'Without him nobody could have held Guwahati. Keep him behind the lines, and send him through the gate in good time.'];
+    if (g.over === 'victory') return T.end === 'driven' ? ['The horsemen turn back', 'Raja Ram Singh called his horsemen back, and the plain was left to the Ahoms. On the real day it went the other way, as the next page tells.'] : ['Enough came home', WON];
+    if (T.end === 'lachit') return ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his guard carried him from the plain. Without him nobody could have held Guwahati. Keep him behind the lines, and send him through the gate in good time.'];
     return ['Too few came home', LOST];
   },
 };

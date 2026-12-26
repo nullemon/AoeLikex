@@ -933,8 +933,8 @@ export const UNITS = {
   marthanda: {
     name: 'Maharaja Marthanda Varma', art: 'guardsman', hp: 700, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.5, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.5 },
-    brief: 'Ruler of Travancore. If he falls, all is lost.',
-    desc: 'Ruler of Travancore, on foot among his Nairs, with sword and shield. If he falls, all is lost.',
+    brief: 'Ruler of Travancore. If he is wounded, the day is lost.',
+    desc: 'Ruler of Travancore, on foot among his Nairs, with sword and shield. If he is wounded, his guard carries him away, and the day is lost.',
   },
   ramayyan: {
     name: 'Ramayyan Dalawa', art: 'swordsman', hp: 520, atk: 15, armor: 2, range: 0.6, cooldown: 1.4, speed: 2.7, los: 8, pop: 1, hero: true, flees: 0.02,
@@ -966,8 +966,8 @@ export const UNITS = {
     brief: 'Fires from behind the fence. Needs its powder.',
     desc: 'One of the small guns of the wooden fort. It fires from behind the fence, as long as the powder is safe.',
   },
-  powderload: { // it can be led about: a grenade thrown near it is what it fears
-    name: 'Powder of the Fort', art: 'supplycart', unarmed: true, hp: 320, armor: 3, range: 0.5, cooldown: 9, speed: 1.6, los: 4, pop: 0,
+  powderload: { // it can be led about: a grenade thrown near it is what it fears. Bales, no cart: no ox stands where anything can be struck
+    name: 'Powder of the Fort', sight: 'campbales', unarmed: true, hp: 320, armor: 3, range: 0.5, cooldown: 9, speed: 1.6, los: 4, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.5, space: 0.6,
     brief: 'Keep it far from the fence when grenades fly.',
     desc: 'All the gunpowder of the fort. Keep it far from the fence when grenades are thrown: one spark, and the guns are silent.',
@@ -999,8 +999,8 @@ export const UNITS = {
   kollamnair: {
     name: 'Nair of Kollam', art: 'swordsman', hp: 66, atk: 10, armor: 1, range: 0.5, cooldown: 1.4, speed: 2.6, los: 6, pop: 1,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
-    brief: 'Fights for his own king against Travancore.',
-    desc: 'A Nair of Kollam or Kayamkulam with sword and shield. He fights for his own king, whose land the Maharaja wants.',
+    brief: 'Fights for his own ruler against Travancore.',
+    desc: 'A Nair of Kollam or Kayamkulam with sword and shield. He fights for his own ruler, whose land the Maharaja wants.',
   },
   carnatichorse: {
     name: 'Horseman of Chanda Sahib', art: 'savar', hp: 112, atk: 11, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.4, los: 7, pop: 1,

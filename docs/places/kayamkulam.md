@@ -87,6 +87,9 @@ Battle `kayamkulam` (js/missions/marthanda_kayamkulam.js). Three steps on the on
 - **The open battle is invented** (as the chapter’s text says): the war ended with the siege of the lines in 1747.
 - The test of the walls stands for the failed attack of 1742; six men and eight seconds are ours.
 - Groups of twelve, two minutes, three groups, and that a group fires as one because the mission holds back whoever has loaded first.
+- With all three groups drilled one group fires while two load: every musket is ready again much sooner. This is ours, and it is why two groups are not enough: the practice player that goes north after two groups loses most games.
+- Kayamkulam flies no flag at all until one is drawn (it flew the Dutch flag before, which was wrong). Needed: a flag of Kayamkulam without sacred signs.
+- When Kayamkulam’s army will march is shown in the task panel, not in a message.
 - Four sallies from the Sima gate, their numbers, and that they go back when six of ten are down.
 - Three lines, their numbers (20, 27 and 22 swordsmen with 8, 10 and 9 archers on Standard, times 0.92), and their place on the field: moved north of the mark so that nobody fights at the palace.
 - The Raja of Kayamkulam stands behind his lines and is never struck; no source we read names him or puts him on a field.
