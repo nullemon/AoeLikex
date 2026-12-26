@@ -782,3 +782,4 @@ AGAIN=4 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narra
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft saktivarman_story_2
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_story_2
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft satyashraya_story_2
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft ganges_story_2
