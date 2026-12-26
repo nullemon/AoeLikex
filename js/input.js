@@ -1,4 +1,5 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { touches } from './boatview.js';
 import { flora } from './flora.js';
 import { BUILDINGS } from './data.js';
 
@@ -66,6 +67,7 @@ export class Input {
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.dead || !g.shown(e)) continue;
       const [sx, sy] = R.project(e.x, e.y);
+      if (e.def.boat) { const [wx, wy] = R.pick(px, py); if (touches(e, wx, wy, touch ? 0.35 : 0.15) && sy > by) { by = sy; best = e; } continue; }
       const w = (9 + e.def.radius * 24) * z + pad, h = this.app.sprites.unitTop(e.type) * z;
       if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + 8 * z + pad && sy > by) { by = sy; best = e; }
     }
@@ -370,7 +372,7 @@ export class Input {
 
   // Right click or tap on the own hall or a tower: those on foot go in. Villagers who have something to deliver or to mend do that first. False: nobody of these goes in.
   goIn(units, b, mark) {
-    const g = this.game, go = units.filter((u) => g.walksIn(u) && !(u.type === 'villager' && (b.hp < b.maxHp || (u.carry && b.def.dropsite)))), rest = units.filter((u) => !go.includes(u));
+    const g = this.game, go = units.filter((u) => g.walksIn(u, b) && !(u.type === 'villager' && b.def.boat ? 0 : u.type === 'villager' && (b.hp < b.maxHp || (u.carry && b.def.dropsite)))), rest = units.filter((u) => !go.includes(u));
     if (!go.length) return false;
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast('No more room inside'); this.app.audio.play('error'); return true; }
     g.cmdEnter(go, b);
