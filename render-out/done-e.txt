@@ -501,3 +501,4 @@ OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story sonpet_truth_
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_truth_1
 mkdir -p render-out/wallends1 && for w in wall_end_a4; do python3 tools/blender/wallends.py render-out/wallends1 $w > render-out/wallends1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:0
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:6
