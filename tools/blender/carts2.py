@@ -1,6 +1,6 @@
-"""Three loads moved by men and by no beast: two of the Chola campaigns, about 1020 to 1025, and one of the siege of Vellore, 1677 to 1678.
+"""Four loads moved by men and by no beast: three of the Chola campaigns, about 1020 to 1025, and one of the siege of Vellore, 1677 to 1678.
 
-    python3 tools/blender/carts2.py <outdir> <unit>:<dir>            one direction (0-7), every picture; <unit> is jarcart, wargate_rollers or jinjicart
+    python3 tools/blender/carts2.py <outdir> <unit>:<dir>            one direction (0-7), every picture; <unit> is jarcart, wargate_rollers, jinjicart or graincart
     python3 tools/blender/carts2.py <outdir> <unit>:<dir>:0,3,9      a few pictures only
     python3 tools/blender/carts2.py <outdir> sheet:<unit>            all eight directions into the game's sheet and its list (assets/sprites)
     python3 tools/blender/carts2.py <outdir> look:<unit>[:<pictures>] what is rendered so far, enlarged and at the size of the game (<outdir>/look_<unit>.png)
@@ -12,6 +12,8 @@ wargate_rollers: the War Gate on Rollers. The gate of the kings of Srivijaya tak
   top of them, all lashed with slanting ropes; the sledge runs over logs. Four soldiers without arms haul on two ropes.
 jinjicart: the Cart from Jinji, for the camp of Chhatrapati Shivaji Maharaj's men before Vellore. The same two-wheeled cart with rice in sacks, dressed stone and round wood (that is
   what the game says it brings), a rolled blanket in the owner's colour on top. Four men of the camp without arms, small turbans, waist cloths to the knee. All of it is our own guess.
+graincart: the Grain Cart that follows the jar on the march to the Ganges. The same cart with a long woven basket heaped with unhusked rice, a small basket as a measure in the heap, a cloth in the
+  owner's colour over the front end. Four men as with the jar, head cloths of ochre. All of it is ours.
 Sets as powderload (guns2.py): idle, walk (8), and 'left' = 'die' = the load standing alone, whole, nobody hurt.
 
 What is known and what is ours. We could not open any book or page while this was made.
@@ -29,7 +31,7 @@ from horse import DYE as D, Kit, METAL, TIMBER, CLOTH
 from people import edged, walk, NW, GLD, CRM
 from guns2 import K_, spoked, STRIDE, WHITE, PI2
 
-UNITS = ('jarcart', 'wargate_rollers', 'jinjicart')
+UNITS = ('jarcart', 'wargate_rollers', 'jinjicart', 'graincart')
 # ------------------------------------------------------------------ the men
 _plain = lambda skin, **k: {**dict(skin=skin, torso='bare', hip=edged(WHITE, (.014, TEAM)), dhoti=edged(WHITE, (.010, '#c9b27a')), pleat=(WHITE, '#cdbf9e'), hem=.190, beard=None, tache='thin', hat='pagri', cloth='#efe6cf', plain=True,
                                    trim='#c9b27a', barefoot=True), **k}
@@ -37,6 +39,7 @@ _guard = lambda skin, **k: {**pe.GEAR['cholaguard'], 'skin': skin, **k}
 _camp = lambda skin, cloth, **k: _plain(skin, **{**dict(hem=.170, tache='up', cloth=cloth, hip=edged(TEAM, (.014, WHITE))), **k})      # a man of a Maratha camp
 WEAR = dict(jarcart=dict(p1=_plain('#7e4a2a'), p2=_plain('#8a5530', tache='up'), b1=_plain('#70411f', tache='none'), b2=_plain('#85502c')),
             jinjicart=dict(p1=_camp('#8a5530', '#c9482a'), p2=_camp('#7e4a2a', '#efe6cf', tache='thin'), b1=_camp('#935a34', '#efe6cf', beard='short'), b2=_camp('#85502c', '#d8952c')),
+            graincart=dict(p1=_plain('#85502c', cloth='#c98a2c'), p2=_plain('#70411f', cloth='#c98a2c', tache='none'), b1=_plain('#8a5530', cloth='#c98a2c', tache='up'), b2=_plain('#7a4727', cloth='#c98a2c')),
             wargate_rollers=dict(h1=_guard('#8f5630'), h2=_guard('#7e4a2a', beads=False), h3=_guard('#85502c', tache='up'), h4=_guard('#935a34', beads=False, tache='none')))
 for _u, _w in WEAR.items():
     for _k, _g in _w.items(): n_ = _u + '_' + _k; pe.GEAR[n_] = _g; pe.KIN[n_] = 'loader'; pe.OWN = (*pe.OWN, n_); gu.ARMS[n_] = gu.ARMS['loader']      # as the men of guns2: what a loader carries is never shown here
@@ -146,6 +149,38 @@ class JinjiCart(JarCart):
         Cc.make(CLOTH, c)
 
 
+class GrainCart(JarCart):
+    unit = 'graincart'
+
+    def build(self):
+        c = self.frame(); B, G, Cc = Kit(), Kit(), Kit(); z0, h = .095, .40; cane = [K_(q) for q in ('#8a6430', '#b48c4c', '#775326')]; N = 56; M = 7
+        def wall(a, t, out=0.):      # a long basket, a little wider above; its corners are round
+            e = .46; ca, sa = math.cos(a), math.sin(a); return Vector(((.50 + .05 * t + out) * math.copysign(abs(ca) ** e, ca), (.265 + .055 * t + out) * math.copysign(abs(sa) ** e, sa), z0 + h * t))
+        for j in range(M):      # woven: every other field stands out and is paler, one row against the next
+            for k in range(N):
+                o = (k + j) % 2; P = [wall(PI2 * (k + u) / N, (j + v) / M, .010 * o) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))]; i = len(B.v); B.v += P; B.c += [cane[1] * (1.05 if k % 4 == 1 else .95) if o else cane[(k // 2) % 2 * 2]] * 4; B.f.append((i, i + 1, i + 2, i + 3))
+        for t, w in ((1.0, .024), (.97, .020), (.02, .020)): B.tube([wall(PI2 * k / 40, t, .012) for k in range(40)], w, cane[0], 6, closed=True)
+        B.make(TIMBER, c); g = random.Random(4); rice = [K_(q) for q in ('#9c8354', '#91784a', '#a78e5f', '#8a7145')]; rows, cols = [], []
+        for j in range(10):      # the heap of unhusked rice
+            q = j / 9; ring = []
+            for k in range(40): v = wall(PI2 * k / 40, 1, -.012); ring.append(Vector((v.x * (1 - q) + .06 * q * math.cos(k), v.y * (1 - q), z0 + h - .035 + .27 * math.sin(q * math.pi / 2) ** 1.15 + g.uniform(-.006, .006))))
+            rows.append(ring); cols.append([rice[g.randrange(4)] for _ in ring])
+        G.rows(rows, cols, closed=True)
+        for k in range(420):      # single grains
+            a, q = g.uniform(0, PI2), g.random() ** .5; v = wall(a, 1, -.02); z = z0 + h - .03 + .27 * math.sin((1 - q) * math.pi / 2) ** 1.15; G.ball((v.x * q, v.y * q, z + .004), .011, rice[g.randrange(4)] * g.uniform(.88, 1.12), 4)
+        G.make(CLOTH, c); m = Vector((-.20, .02, z0 + h + .205)); D2 = Kit()      # the measure: a small basket half sunk in the heap; a cloth in the owner's colour over the front end
+        D2.lathe(m, Vector((-.35, .25, 1)).normalized(), [(-.03, .075, cane[2]), (.03, .090, cane[1]), (.06, .097, cane[2]), (.09, .104, cane[1]), (.105, .108, cane[0]), (.100, .092, cane[2]), (.03, .070, cane[2]), (.03, .001, rice[0])], 16); D2.make(TIMBER, c)
+        rs, cs = [], []
+        for u in np.linspace(.25, .55, 7):      # the cloth lies on the heap and hangs over the rim
+            line = []
+            for q in np.linspace(-1, 1, 15):
+                a = q * 1.0; v = wall(a, 1, .030); k = (u - .25) / .30; top = .66 + .34 * min(1, k * 1.5); z = z0 + h + .012 + .27 * math.sin(max(0, 1 - top) * math.pi / 2) ** 1.15 - max(0, k - .62) * .42; line.append(Vector((v.x * top, v.y * top, z + .008 * math.sin(q * 11))))
+            rs.append(line); cs.append([D['gold'] if u > .53 else D['team']] * 15)
+        Cc.rows(rs, cs, closed=False); rope = D['cream'] * .62
+        for x in (-.40, .02): Cc.tube([(x, -.365, .27), (x + .02, -.345, z0 + h * .7), (x + .05, -.335, z0 + h + .02), (x + .10, -.16, z0 + h + .215), (x + .15, .16, z0 + h + .215), (x + .20, .335, z0 + h + .02), (x + .22, .345, z0 + h * .7), (x + .24, .365, .27)], .011, rope, 5)
+        Cc.make(CLOTH, c)
+
+
 # ------------------------------------------------------------------ the war gate on rollers
 RED = [K_(h) for h in ('#6a2519', '#5c2015', '#76301f')]; GILT = K_('#d9a233'); GEMS = [K_(h) for h in ('#c8202e', '#18a060', '#2a56c8')]      # the timber, gold and stones of chola2.wargate
 
@@ -207,7 +242,7 @@ class WarGate(Load):
         for o in self.ropes.children_recursive: o.hide_render = alone
 
 
-CLASS = dict(jarcart=JarCart, wargate_rollers=WarGate, jinjicart=JinjiCart); ROOM = dict(jinjicart=(330, 290, 160, 198), jarcart=(330, 290, 160, 198), wargate_rollers=(400, 320, 196, 208))
+CLASS = dict(jarcart=JarCart, graincart=GrainCart, wargate_rollers=WarGate, jinjicart=JinjiCart); ROOM = dict(jinjicart=(330, 290, 160, 198), jarcart=(330, 290, 160, 198), graincart=(330, 290, 160, 198), wargate_rollers=(400, 320, 196, 208))
 
 
 def ready(unit):

@@ -19,6 +19,7 @@ wargate_open       drawn there): piers of brick, posts and beams of red timber, 
 wargate_y(_open)   upright leaves on the ridge. It is taken down, not broken: NO damaged, fallen, rising or mossy picture
 stilthouse         a house of Sumatra on stilts, 2 by 2: posts on stones, walls of upright planks, a thatched saddle roof whose ridge rises to both
                    ends over gables that lean out, steps between two cheeks
+islandpalace       the hall of King Sangrama, 4 by 4: a brick terrace, a hall of red planks on posts under two saddle roofs of black palm fibre, an open porch, gilded ridges. Ours: all of it
 monastery_sumatra  a monastery of Srivijaya, 6 by 6: a paved court of brick inside a low wall, monks' cells in two rows under tiles with a walk on
                    posts before them, a hall at the corner, a tank of water with steps down to it, and one coconut palm in the paved court.
                    Scenery only: no damaged, fallen or rising picture, and no colour of a side. NO IMAGE, NO SIGN, NO WHEEL, NO FIGURE
@@ -341,6 +342,93 @@ def stilthouse():
     C.flag(.90, .86, 1.95, .44, .28)
 
 
+# ------------------------------------------------------------------ the palace of the island king
+def ijuk(at, tiers, seed, k=(.30, .27, .27), **o):
+    """A thatch of black palm fibre: the coat of straw from houses.py, dark and a little cold."""
+    t = D.thatch(at, tiers, .09, seed=seed, grey=.75, rows=5, **o); a = t.data.color_attributes['col'].data; v = np.empty(len(a) * 4, np.float32); a.foreach_get('color', v); v = v.reshape(-1, 4); v[:, :3] = v[:, :3] * np.array(k) + .004; a.foreach_set('color', v.ravel()); return t
+
+
+def turned(at, cx, cy):
+    """The same roof with its ridge along Y; the end that was at +X looks to -Y."""
+    def go(q, t): p = at(q, t); return Vector((cx + p.y, cy - p.x, p.z))
+    return go
+
+
+def greatroof(cx, cy, ex, ey, rl, ze, zr, lift, seed, along='x', tiers=5, slats=7):
+    """A saddle roof of black fibre: gables of red boards with pale slats, a gilded board up each gable edge, a gilded ridge that ends in a plain curl."""
+    y_ = along == 'y'; S = saddle(0, 0, ex, ey, rl, ze, zr, lift) if y_ else saddle(cx, cy, ex, ey, rl, ze, zr, lift); W_ = (lambda x, y, z: Vector((cx + y, cy - x, z))) if y_ else (lambda x, y, z: Vector((cx + x, cy + y, z)))
+    for q in (-1, 1): ijuk(turned(S(q), cx, cy) if y_ else S(q), tiers, seed + q)
+    for q in (-1, 1):
+        x = q * (ex - .05); a, b, top = W_(x, -ey + .16, ze + lift * .22 + .05), W_(x, ey - .16, ze + lift * .22 + .05), W_(q * (rl - .10), 0, zr + lift - .05); m = (a + b) / 2; mesh([a, b, top], [(0, 1, 2)], redwood(1), smooth=False); o = W_(q * .02, 0, 0) - W_(0, 0, 0)
+        for f in np.linspace(-.86, .86, slats): p = a.lerp(b, (f + 1) / 2) + o; rod(p, p + (top - m) * (1 - abs(f) - .04), .017, mat('#c08a4a', .7), seg=6)
+        box(*((abs((b - a).x) + .06, .06, .075) if y_ else (.06, abs((b - a).y) + .06, .075)), tuple(m + o), gilt())
+        for e in (-1, 1): tube([W_(q * (ex + (rl - ex) * t + .015), e * ey * (1 - t), ze + (zr - ze) * t - .05 * math.sin(math.pi * t) + lift * (.22 + .78 * t) + .035) for t in np.linspace(.03, 1, 9)], .034, gilt(), seg=7)
+    P = [W_(rl * u, 0, zr + lift * u * u + .07) for u in np.linspace(-1, 1, 15)]; tube(P, .062, mat('#2a2320', .95), seg=9); tube([p + UPZ * .055 for p in P], .026, gilt(), seg=7)
+    for q in (-1, 1): e = W_(q * rl, 0, zr + lift + .09); d = (W_(q, 0, 0) - W_(0, 0, 0)); tube([e - d * .05, e + d * .09 + UPZ * .05, e + d * .15 + UPZ * .15, e + d * .12 + UPZ * .24], [.050, .042, .030, .014], gilt(), seg=8)
+
+
+def bandpost(x, y, z0, z1, r=.062):
+    """A red post on a stone, with two gilded rings."""
+    box(r * 3.2, r * 3.2, .05, (x, y, z0 + .025), stone(1)); rod((x, y, z0 + .05), (x, y, z1), r, redwood(int(x * 9 + y * 5) % 3), r2=r * .92, seg=12); h = z1 - z0
+    for f in (.14, .86): tube([(x + r * 1.06 * math.cos(a), y + r * 1.06 * math.sin(a), z0 + h * f) for a in (tau * k / 14 for k in range(14))], .015, gilt(), closed=True, seg=6)
+
+
+def palace_steps(x, y, z0, z1, n=4, w=.78, run=.095):
+    """Broad steps of thick planks between two cheeks, down towards -Y."""
+    for k in range(n): h = (z1 - z0) * (n - k) / (n + 1); box(w, run + .02, h, (x, y - run * (k + .5), z0 + h / 2), mat(('#a5774a', '#946840')[k % 2], .8, noise=.25, scale=12))
+    for e in (-1, 1): P = [Vector((x + e * (w / 2 + .035) + q * .035, a, b)) for q in (-1, 1) for a, b in ((y, z0), (y - run * (n + .5), z0), (y - run * (n + .5), z0 + .10), (y, z1 + .04))]; mesh(P, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], redwood(1), smooth=False)
+
+
+def islandpalace():
+    """The hall of King Sangrama: a terrace of brick, on it a hall of red timber on short posts under two saddle roofs one above the other, and an open porch under a roof of its own before it."""
+    tz, zf, zt = .26, .74, 1.74; X0, X1, Y0, Y1 = -1.62, 1.42, -.42, 1.34; T = 1.90; px0, px1, py = -.66, .62, -1.50; cy = (Y0 + Y1) / 2
+    B = H.Blocks(); box(2 * T - .1, 2 * T - .1, tz - .02, (0, 0, (tz - .02) / 2), mat(OLDBR[3], .95, noise=.2, scale=8))      # the terrace
+    H.bricks(B, -T, -T + .055, T - .11, -T + .055, 0, 3, .20, tz / 3, .11, BRICK); H.bricks(B, T - .055, -T, T - .055, T, 0, 3, .20, tz / 3, .11, BRICK); H.bricks(B, -T + .055, -T + .11, -T + .055, T - .11, 0, 1, .4, tz, .11, OLDBR); H.bricks(B, -T, T - .055, T - .11, T - .055, 0, 1, .4, tz, .11, OLDBR)
+    T2.pave(B, -T + .11, T - .11, -T + .11, T - .11, tz + .002, .21, .105, ('#a87258', '#9a6349', '#b48066', '#8f5a44', '#a56c50')); B.done()
+    for x in (-T, T):
+        for a, b in ((-T, T),): box(.05, .05, .05, (x * .985, a * .985, tz + .03), stone(2))
+    C.steps((px0 + px1) / 2, -T - .02, 'x', -1, 1.02, 3, tz, .10, ('#b3a78f', '#a4977e'))
+    # the floor on its posts
+    for x in np.linspace(X0 + .08, X1 - .08, 6):
+        for y in (Y0 + .08, cy, Y1 - .08): rod((x, y, tz), (x, y, zf - .08), .062, timber(int(x * 7)), seg=9)
+    box(X1 - X0 + .12, Y1 - Y0 + .12, .09, ((X0 + X1) / 2, cy, zf - .06), redwood(1)); box(px1 - px0 + .16, Y0 - py + .02, .09, ((px0 + px1) / 2, (py + Y0) / 2, zf - .06), redwood(1))
+    B = H.Blocks(); n = 34
+    for k in range(n): w = (X1 - X0 + .16) / n; B.add(X0 - .08 + w * (k + .5), cy, zf, w - .007, Y1 - Y0 + .16, .035, ['#a5774a', '#946840', '#b18656'])
+    for k in range(15): w = (px1 - px0 + .20) / 15; B.add(px0 - .10 + w * (k + .5), (py + Y0) / 2 - .04, zf, w - .007, Y0 - py + .08, .035, ['#a5774a', '#946840', '#b18656'])
+    B.done(); gemband((px0 - .09, py - .085, zf - .06), (px1 + .09, py - .085, zf - .06), (0, -1, 0), 9); gemband((X1 + .07, Y0 - .06, zf - .06), (X1 + .07, Y1 + .06, zf - .06), (1, 0, 0), 11)
+    # walls of red planks with a gilded rail, windows with upright bars, the wide door behind the porch
+    box(X1 - X0 - .06, Y1 - Y0 - .06, zt - zf, ((X0 + X1) / 2, cy, (zf + zt) / 2), mat('#2a1610', 1)); B = H.Blocks(); red = ('#8a3322', '#7a2a1c', '#963c28', '#82301f'); door = (px0 + px1) / 2
+    boards(B, (X0, Y0, 0), (X1, Y0, 0), zf, zt, .08, skip=lambda u: abs(X0 + u - door) < .30, cols=red); boards(B, (X1, Y0, 0), (X1, Y1, 0), zf, zt, .08, cols=red); boards(B, (X0, Y1, 0), (X1, Y1, 0), zf, zt, .16, cols=red); boards(B, (X0, Y0, 0), (X0, Y1, 0), zf, zt, .16, cols=red); B.done()
+    for x in (X0, -1.05, px0 + .02, px1 - .02, 1.0, X1): bandpost(x, Y0 - .03, zf, zt + .06, .055)
+    for y in (.17, .75, Y1): bandpost(X1 + .03, y, zf, zt + .06, .055)
+    for z in (zf + .24, zt - .08): box(px0 - X0, .03, .035, ((px0 + X0) / 2, Y0 - .03, z), gilt()); box(X1 - px1, .03, .035, ((px1 + X1) / 2, Y0 - .03, z), gilt()); box(.03, Y1 - Y0, .035, (X1 + .03, cy, z), gilt())
+    for x in (-1.34, -.80, .82, 1.21): C.opening((x, Y0 - .012, zf + .56), 'x', -1, .22, .34, 3)
+    for y in (-.13, .46, 1.05): C.opening((X1 + .012, y, zf + .56), 'y', 1, .26, .34, 3)
+    box(.60, .04, .90, (door, Y0 - .01, zf + .45), gloom())
+    for e in (-1, 1): box(.07, .07, .96, (door + e * .32, Y0 - .03, zf + .48), gilt()); box(.05, .24, .84, (door + e * .27, Y0 - .16, zf + .44), redwood(2)); 
+    gemband((door - .36, Y0 - .05, zf + .98), (door + .36, Y0 - .05, zf + .98), (0, -1, 0), 5, h=.09, r=.03)
+    # the porch: four posts, a rail, steps down to the terrace, two cloths of the side
+    for x in (px0, px1):
+        for y in (py, (py + Y0) / 2 - .02): bandpost(x, y, zf, zt - .02, .066)
+        rod((x, py, zf + .30), (x, Y0, zf + .30), .024, redwood(2), seg=8); [rod((x, y, zf), (x, y, zf + .30), .016, mat('#c08a4a', .7), seg=6) for y in np.linspace(py + .13, Y0 - .10, 8)]
+    box(px1 - px0 + .22, .09, .09, (door, py, zt), redwood()); box(.09, Y0 - py + .1, .09, (px0, (py + Y0) / 2, zt), redwood()); box(.09, Y0 - py + .1, .09, (px1, (py + Y0) / 2, zt), redwood()); gemband((px0 - .10, py - .045, zt), (px1 + .10, py - .045, zt), (0, -1, 0), 7, h=.075)
+    palace_steps(door, py - .08, tz, zf)
+    for x in (px0 + .02, px1 - .02):
+        g = lambda u, v, x=x: (x + (u - .5) * .17, py - .085 - .012 * math.sin(v * 7), zt - .10 - .62 * v + (.05 * abs(2 * u - 1) if v > .9 else 0)); sheet(g, lambda u, v: C_(TEAM) if .12 < u < .88 and v < .93 else C_('#e9b13a'), 9, 14)
+    # the roofs: the hall, the lantern storey that lets the smoke out, the small roof on it, the porch
+    greatroof((X0 + X1) / 2, cy, 1.70, 1.22, 2.02, zt - .06, 2.80, .34, 3, tiers=6, slats=9)
+    box(1.72, .62, .48, ((X0 + X1) / 2, cy, 2.86), redwood(2))
+    for x in np.linspace(-.80, .80, 9): rod(((X0 + X1) / 2 + x, cy - .325, 2.64), ((X0 + X1) / 2 + x, cy - .325, 3.10), .022, mat('#c08a4a', .7), seg=6)
+    greatroof((X0 + X1) / 2, cy, 1.05, .62, 1.36, 2.98, 3.62, .32, 11, tiers=4, slats=5)
+    greatroof(door, (py + Y0) / 2 + .10, .82, .92, 1.02, zt + .02, 2.56, .26, 21, along='y', tiers=5, slats=7)
+    # on the terrace: jars, banners
+    for x, y, k in ((-1.55, -1.02, 1.5), (-1.28, -1.16, 1.2), (-1.60, -1.36, 1.05), (1.50, -.92, 1.6), (1.20, -1.02, 1.25), (1.56, -1.24, 1.1)): D.pot(x, y, k, '#8a452a' if k > 1.1 else '#7a3c26', tz, False)
+    C.flag(-T + .14, -T + .16, 2.35, .56, .36); C.flag(T - .12, T - .30, 2.75, .56, .36)
+
+
+C_ = lambda h: np.array(lin(h))
+
+
 # ------------------------------------------------------------------ the monastery
 def cellrow(B, a, b, depth, front, zf, zt, n, zr):
     """A row of cells from a to b (the line of their doors), depth deep behind it; before the doors a walk on posts; one roof of tiles over both.
@@ -435,14 +523,16 @@ SCN = dict(group='decor', size=1, side=80, colours=40)
 GATE = dict(size=4, side=40, up=184, colours=96)
 THINGS = {'vengihall': dict(fn=vengihall, size=4, up=240, side=220, colours=88), 'cholacamp': dict(fn=cholacamp, size=3, up=150, side=120, colours=80),
           'roadend': dict(SCN, fn=roadend, up=80), 'stilthouse': dict(fn=stilthouse, size=2, up=190, side=140),
+          'islandpalace': dict(fn=islandpalace, size=4, up=270, side=230, colours=110),
           'wargate': dict(GATE, fn=wargate), 'wargate_open': dict(GATE, fn=lambda: wargate(True)), 'wargate_y': dict(GATE, fn=W.mirrored(wargate)), 'wargate_y_open': dict(GATE, fn=W.mirrored(lambda: wargate(True))),
           'monastery_sumatra': dict(fn=monastery_sumatra, size=6, up=300, side=200, colours=110)}
-SUFFER = ('vengihall', 'cholacamp', 'stilthouse')        # the monastery is never harmed; the gate is taken down, not broken; the road's end is a heap of stones already
+SUFFER = ('vengihall', 'cholacamp', 'stilthouse', 'islandpalace')        # the monastery is never harmed; the gate is taken down, not broken; the road's end is a heap of stones already
 # what outlives the fire (ruin.KEEP): boxes x0, x1, y0, y1, top
 KEEP = {'vengihall': [(-2.1, 2.1, -2.1, 2.1, .46), (.5, 1.3, -1.95, -1.65, .32), (-1.5, -.8, -2, -1.6, .4)], 'cholacamp': [(-.4, .7, -1.0, -.3, .36), (.4, 1.45, -.5, .6, .34), (-1.4, -.3, -1.4, -.6, .14)],
+        'islandpalace': [(-2, 2, -2.3, 2, .30)],
         'stilthouse': [(-1, 1, -1, 1, .12), (.45, 1.0, -1.0, -.5, .40), (-1, -.2, -1.05, -.7, .40)]}
 PLAIN = ('monastery_sumatra', 'roadend')        # no colour of a side anywhere on them
-FLAGS = {'vengihall': (1.84, 1.66), 'cholacamp': (-1.30, 1.34), 'stilthouse': (.90, .86)}
+FLAGS = {'islandpalace': (1.76, -1.74), 'vengihall': (1.84, 1.66), 'cholacamp': (-1.30, 1.34), 'stilthouse': (.90, .86)}
 
 
 def calmed(f):
@@ -467,7 +557,7 @@ def burns(names):
     pa.manifest(edit); print(got)
 
 
-NEAR = {'vengihall': ('house_a2', 'town_a2'), 'cholacamp': ('camp_a6', 'barracks'), 'roadend': ('stoneheap', 'house'), 'stilthouse': ('house', 'keralahouse2'), 'monastery_sumatra': ('town_a2', 'wonder_a2'),
+NEAR = {'islandpalace': ('stilthouse', 'town_a2'), 'vengihall': ('house_a2', 'town_a2'), 'cholacamp': ('camp_a6', 'barracks'), 'roadend': ('stoneheap', 'house'), 'stilthouse': ('house', 'keralahouse2'), 'monastery_sumatra': ('town_a2', 'wonder_a2'),
         'wargate': ('gate_x', 'gate_x_a2'), 'wargate_open': ('gate_x_open', 'gate_x_open_a2'), 'wargate_y': ('gate_y', 'gate_y_a2'), 'wargate_y_open': ('gate_y_open', 'gate_y_open_a2')}
 
 
