@@ -30,3 +30,5 @@ picture 29 307.8 s
 Killed
 exit 2  mkdir -p render-out/boats2draft && python3 tools/blender/boats.py render-out/boats2draft wake > render-out/boats2draft/wake.log 2>&1
 sh: 1: cannot create render-out/boats2draft/wake.log: Is a directory
+exit 2  mkdir -p render-out/boats2draft && python3 tools/blender/boats.py render-out/boats2draft wake > render-out/boats2draft/wake.log 2>&1
+sh: 1: cannot create render-out/boats2draft/wake.log: Is a directory
