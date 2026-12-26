@@ -749,3 +749,4 @@ AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.p
 AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 6,18,30,42,54,66,78,90
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story itakhuli_truth_3
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story earthwall_truth_3
+AGAIN=5 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story hydaspes_truth_3
