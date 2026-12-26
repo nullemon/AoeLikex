@@ -759,3 +759,4 @@ LIVE=1 CAST=/tmp/introriv42_16 W=1280 SAMPLES=14 python3 tools/blender/opening_r
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_y_open
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_x_open_a3
 mkdir -p render-out/bigwall && python3 tools/blender/age4_war.py render-out/bigwall gate_y_open_a4
+THREADS=2 python3 tools/blender/start_flock.py render-out/startflock3 wide:96-115
