@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "pratapgad_story",
+   "parts": [
+    {
+     "picture": "shivaji_nr2_story_1",
+     "text": "You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad."
+    },
+    {
+     "picture": "shivaji_nr2_story_2",
+     "text": "Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet."
+    },
+    {
+     "picture": "shivaji_nr2_story_3",
+     "text": "Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for the signal gun of the fort. Place them well, then give the sign."
+    }
+   ]
+  }
+ ]
+}
