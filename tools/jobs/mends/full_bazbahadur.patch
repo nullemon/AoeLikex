@@ -1,0 +1,99 @@
+diff --git a/docs/places/bazbahadur.md b/docs/places/bazbahadur.md
+index b60022b..e1f1c9e 100644
+--- a/docs/places/bazbahadur.md
++++ b/docs/places/bazbahadur.md
+@@ -67,3 +67,6 @@ The fort is a place to hold and to gather. The fight is in the pass.
+ 
+ ## What may be fought over, and what not
+ The pass and the fort. The villages are homes: the Rani visits them, nobody burns them. The stone pillar of 1307 stands on the hill south-east of the fort, outside the open ground; it is a monument and no target. We found no old temple named inside this land.
++
++## The three attacks
++The first two attacks have two lines each, the third has three, and Sultan Baz Bahadur comes with the very last. His wound alone decides nothing as long as his army stands; when it is beaten he escapes alone, as Ferishta tells. The number of attacks and lines is ours.
+diff --git a/docs/writing/durgavati.json b/docs/writing/durgavati.json
+index 933a475..639b5bc 100644
+--- a/docs/writing/durgavati.json
++++ b/docs/writing/durgavati.json
+@@ -15,9 +15,16 @@
+    "The Rani is coming! The whole village runs to the road.",
+    "Twenty archers from the hills want to follow the Rani.",
+    "Scouts report riders from Malwa in the valley.",
+-   "Let them climb. Stay hidden among the trees.",
+    "The first attack is beaten. They will come again.",
+-   "They are in the pass now. Close it behind them!"
++   "They are in the pass now. Close it behind them!",
++   "Let them climb. The men in the pass hold their ground and strike whoever comes up.",
++   "More men are coming up behind them. Hold your ground!",
++   "They come again, and some of them take the path round the ridge, to be behind us!",
++   "A second line is climbing up the road.",
++   "The whole army of Malwa is coming. The first line is on the road.",
++   "The next line, and riders on the path round the ridge again!",
++   "Sultan Baz Bahadur comes himself, with everybody he has.",
++   "Sultan Baz Bahadur turns his horse and escapes alone. What is left of his army runs down the pass."
+   ],
+   "won": "The pass was held, and the army of Malwa was gone. In the villages they told this story for a long time.",
+   "lost": "The pass was open, and the riders of Malwa were in the valley. Too few had stood with the Rani in the pass.",
+diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
+index 259eda0..cac3ef0 100644
+--- a/js/missions/durgavati.js
++++ b/js/missions/durgavati.js
+@@ -25,10 +25,14 @@ export const VILLAGES = [
+ ];
+ const HOMES = [[[28, 40], [33, 39], [35, 43]], [[44, 22], [48, 21], [51, 24], [44, 27], [49, 28]], [[67, 49], [71, 47], [75, 50], [67, 54], [72, 55]], [[80, 13], [84, 11], [88, 13], [92, 16], [80, 18], [90, 20], [84, 22], [88, 23]]];
+ const FORT = { wall: [[45, 69], [51, 69], [51, 73], [54, 73], [54, 81], [42, 81], [42, 73], [45, 73]], houses: [[46, 70], [49, 70], [44, 74], [44, 79], [51, 75], [47, 79]] };
+-const COMES = [90, 185, 340], ATTACK = [ // when; who comes up the road; who takes the path round the ridge
++const COMES = [90, 242, 410], LATER = 42, ATTACK = [ // when; who comes up the road; who takes the path round the ridge
+   [{ malwarider: 9, spearman: 12, archer: 7 }, null],
+   [{ malwarider: 8, swordsman: 13, archer: 8 }, { malwarider: 8, swordsman: 5 }],
+-  [{ bazbahadur: 1, malwarider: 17, swordsman: 16, spearman: 12, archer: 13, ledelephant: 2 }, { malwarider: 9 }],
++  [{ malwarider: 10, spearman: 12, archer: 8 }, { malwarider: 9 }],
++], BEHIND = [ // the lines behind them, each LATER seconds after the one before; the Sultan comes with the very last
++  [[{ swordsman: 5, archer: 2 }, null, 'More men are coming up behind them. Hold your ground!']],
++  [[{ spearman: 8, archer: 3 }, null, 'A second line is climbing up the road.']],
++  [[{ swordsman: 14, archer: 8 }, { malwarider: 6 }, 'The next line, and riders on the path round the ridge again!'], [{ bazbahadur: 1, malwarider: 14, swordsman: 12, ledelephant: 2 }, null, 'Sultan Baz Bahadur comes himself, with everybody he has.']],
+ ];
+ 
+ export const bazbahadur = {
+@@ -74,23 +78,24 @@ export const bazbahadur = {
+       if (T.seen.every((q) => q >= 1) && T.s !== 'up' && T.wave > 0) T.t = Math.min(T.t, g.time + 60);
+     });
+ 
+-    // the three attacks. wait -> up -> run -> wait ...
++    // the three attacks, each in two or three lines. wait -> up -> run -> wait ...
++    const climb = (men, round) => { for (const [set, way] of [[men, 0], [round, 1]]) for (const [type, n] of Object.entries(set || {})) for (const u of put(g, type, 1, WEST.x + way * -2, WEST.y, UNITS[type].hero ? 1 : many(g, n), 7)) { u.way = way; u.leg = 0; if (!u.def.hero) T.hp += u.hp; } ping(g, ROAD[0]); };
+     if (T.s === 'wait' && g.time > T.t) {
+-      const [men, round] = ATTACK[T.wave++]; T.s = 'up'; T.t0 = g.time; T.told = 0;
+-      for (const [set, way] of [[men, 0], [round, 1]]) for (const [type, n] of Object.entries(set || {})) for (const u of put(g, type, 1, WEST.x + way * -2, WEST.y, UNITS[type].hero ? 1 : many(g, n), 7)) { u.way = way; u.leg = 0; }
+-      T.hp = mine(g, 1).filter((u) => !u.fled).reduce((s, u) => s + u.hp, 0); ping(g, ROAD[0]);
+-      say(g, ['Let them climb. The men in the pass hold their ground and strike whoever comes up.', 'They come again, and some of them take the path round the ridge, to be behind us!', 'Sultan Baz Bahadur comes himself, with everybody he has.'][T.wave - 1], T.wave > 1);
++      const [men, round] = ATTACK[T.wave++]; T.s = 'up'; T.t0 = T.tl = g.time; T.told = 0; T.line = 0; T.hp = 0; climb(men, round);
++      say(g, ['Let them climb. The men in the pass hold their ground and strike whoever comes up.', 'They come again, and some of them take the path round the ridge, to be behind us!', 'The whole army of Malwa is coming. The first line is on the road.'][T.wave - 1], T.wave > 1);
+     }
++    if (T.s === 'up' && BEHIND[T.wave - 1][T.line] && g.time > T.tl + LATER) { const [men, round, words] = BEHIND[T.wave - 1][T.line++]; T.tl = g.time; climb(men, round); say(g, words, true); }
+     own = soldiers(g, 0); foes = mine(g, 1);
+-    const last = T.wave === 3, sultan = foes.find((u) => u.type === 'bazbahadur'), up = foes.filter((u) => !u.fled), hp = up.reduce((s, u) => s + u.hp, 0);
+-    if (T.s === 'up' && last && !T.shut && up.filter((u) => far(u, PASS) < 13).length > up.length * 0.3) {
++    const last = T.wave === 3, sultan = foes.find((u) => u.type === 'bazbahadur'), up = foes.filter((u) => !u.fled), hp = up.reduce((s, u) => s + (u === sultan ? 0 : u.hp), 0), all3 = T.s === 'up' && !BEHIND[T.wave - 1][T.line] && g.time > T.tl + 24; // all3: every line has come
++    if (sultan && (!all3 || hp > T.hp * 0.2)) { sultan.fled = false; sultan.hp = Math.max(sultan.hp, sultan.maxHp * 0.6); } // as long as his army stands, his wound alone decides nothing; in the end he gets away alone, as Ferishta tells
++    if (T.s === 'up' && last && T.line > 1 && !T.shut && up.filter((u) => far(u, PASS) < 13).length > up.length * 0.3) {
+       T.shut = 1; const n = T.seen.filter((v) => v >= 1).length; say(g, 'They are in the pass now. Close it behind them!'); ping(g, ROAD[1]);
+       if (n) for (const [x, y] of [[25, 61], [37, 71]]) for (const u of [...put(g, 'swordsman', 0, O + x, O + y, n * 2, 4), ...put(g, 'gondarcher', 0, O + x, O + y - 1, n * 2, 4)]) { T.all++; g.cmdMove([u], ROAD[2].x, ROAD[2].y, true); }
+       own = soldiers(g, 0); // the helpers count among the living at once
+     }
+-    if (T.s === 'up' && (hp < T.hp * (last ? 0.22 : 0.3) || (last && !sultan) || (sultan && sultan.fled))) {
+-      T.s = last ? 'won' : 'run'; T.t0 = g.time; { const all = T.seen.every((v) => v >= 1); T.t = all ? g.time + 45 : Math.max(COMES[T.wave] || 0, g.time + 45); T.full = all; } for (const u of foes) { u.fled = true; u.order = null; }
+-      say(g, last ? 'Sultan Baz Bahadur turns his horse. His army runs down the pass after him.' : T.wave === 1 ? 'The first attack is beaten. They will come again.' : T.full ? 'The second attack is beaten. All four villages have sent their men. Gather everybody in the pass: the last attack comes soon.' : 'The second attack is beaten. Now is the time to visit another village.');
++    if (all3 && (last ? !sultan || sultan.fled : hp < T.hp * 0.25)) {
++      T.s = last ? 'won' : 'run'; T.t0 = g.time; { const all = T.seen.every((v) => v >= 1); T.t = all ? g.time + 45 : Math.max(COMES[T.wave] || 0, g.time + 75); T.full = all; } for (const u of foes) { u.fled = true; u.order = null; }
++      say(g, last ? 'Sultan Baz Bahadur turns his horse and escapes alone. What is left of his army runs down the pass.' : T.wave === 1 ? 'The first attack is beaten. They will come again.' : T.full ? 'The second attack is beaten. All four villages have sent their men. Gather everybody in the pass: the last attack comes soon.' : 'The second attack is beaten. Now is the time to visit another village.');
+     }
+     if (T.s === 'run' && (!foes.length || g.time > T.t)) T.s = 'wait'; // a rider who lost his way home does not hold up the next attack
+ 
+@@ -98,7 +103,7 @@ export const bazbahadur = {
+     for (const u of mine(g, 0)) if (u.fled && u !== R) { if (far(u, REST) < 5) leave(g, u); else go(u, REST, 3, false); } // a wounded elephant is led away
+     for (const u of foes) {
+       if (u.fled) { if (far(u, WEST) < 7) leave(g, u); else go(u, WEST, 3, false); continue; }
+-      if (u === sultan && hp > T.hp * 0.5 && g.time < T.t0 + 75 && !own.some((o) => far(o, u) < 5)) { go(u, ROAD[1], 3, false); continue; } // he watches from below until half of his army is beaten
++      if (u === sultan && hp > T.hp * 0.3 && g.time < T.tl + 45 && !own.some((o) => far(o, u) < 5)) { go(u, ROAD[1], 3, false); continue; } // he watches from below until half of his army is beaten
+       const near = own.some((o) => far(o, u) < 7.5); if (near) { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; }
+       const W = u.way ? ROUND : ROAD; while (u.leg < W.length && far(u, W[u.leg]) < 4.5) { u.leg++; u.order = null; }
+       go(u, u.leg < W.length ? W[u.leg] : PASS, 2, true);

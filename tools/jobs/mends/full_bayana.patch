@@ -1,0 +1,105 @@
+diff --git a/docs/places/bayana.md b/docs/places/bayana.md
+index 27361c8..63c2e9b 100644
+--- a/docs/places/bayana.md
++++ b/docs/places/bayana.md
+@@ -75,7 +75,7 @@ Trees, fields, animals.
+ Fought over: the gates, the wall, the towers, the camps, the roads. Never a target, only named: the minar and the pillar in the citadel; the lower mosque by the gate (14, 54); the great mosque of Sikandra at the foot of the hill (43, 59) and the two smaller ones; in the town the old mosque and its neighbour, which was a temple and a mosque by turns (Ukha Mandir and Ukha Masjid, 80, 24), the minar of 1520 beside them, the tomb of Abu Bakr west of the town, all homes and tombs. Places inside the town are guessed.
+ 
+ ## In the game
+-The battle is `bayana` in `js/missions/sanga.js`. The one idea: two enemies who must not meet. On four roads one sees only dust, seventeen seconds before the riders; twice it is only the wind. Which road comes when is different each time. The garrison comes out twice. If one gate is watched too well, the riders go round to the other. The last and largest troop, under Abdul Aziz, comes on the Agra road.
++The battle is `bayana` in `js/missions/sanga.js`. The one idea: two enemies who must not meet. On four roads one sees only dust, seventeen seconds before the riders; twice it is only the wind. Which road comes when is different each time. The garrison comes out twice. If one gate is watched too well, the riders go round to the other. The last and largest troop, under Abdul Aziz, comes on the Agra road. It comes in two parts, and as long as his riders are round him nobody takes his standard. He does not ride into the fort: before the gate he turns and fights. Twice new men come up for Hasan Khan and the Maharana (ours).
+ - Ours: that the relief reached these walls. In truth it was met near Khanwa, as the story after the battle says.
+ - The gate in the south stands at 8, 55. The fort cannot be stormed: its walls and towers are not targets.
+ - Left out: the minar, the old pillar, the mosques, the inner wall, the step well and the wall of the town. None of them would have been a target.
+diff --git a/docs/writing/sanga.json b/docs/writing/sanga.json
+index 8f98b08..8d2db48 100644
+--- a/docs/writing/sanga.json
++++ b/docs/writing/sanga.json
+@@ -141,7 +141,11 @@
+    "The gate opens. The soldiers of the fort are coming out, and much too far.",
+    "Drive them back before their friends arrive!",
+    "More dust, on the Agra road. This time it is many horses.",
+-   "Their banner is taken. They are riding back to Babur."
++   "Their banner is taken. They are riding back to Babur.",
++   "And still more dust behind them. Abdul Aziz has a second troop!",
++   "New men have come up: riders of Mewat for Hasan Khan, and spearmen for the Maharana.",
++   "More men of Mewat and Mewar have come into the camps.",
++   "Abdul Aziz turns round before the gate, to cover his riders with his standard."
+   ],
+   "won": "No help had reached Bayana, and the soldiers in the fort gave up. In Babur’s camp they now spoke of the Maharana’s horsemen in low voices.",
+   "lost": "The riders had reached the soldiers of the fort, under the walls. Now Babur had an open door to the west.",
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index c9d122e..afbc5ee 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -326,7 +326,7 @@ export const EAST = spot(39, 58), WEST = spot(13.5, 59.5), POSTS = [[34, 84], [6
+   { name: 'the northern road', way: [[79, 5], [79, 24], [74.5, 39], [57, 55], [46, 60]] }, { name: 'the southern road', way: [[92, 94], [70, 76], [56, 66], [46, 60]] },
+   { name: 'the road from Hindaun', way: [[12, 83], [22, 75], [14, 66]], west: 1 }, { name: 'the Agra road', way: [[96, 23], [81, 28], [74.5, 39], [57, 55], [46, 60]] }].map((r) => ({ ...r, way: r.way.map(([x, y]) => spot(x, y)) }));
+ const WARN = 17, LET = { easy: 14, standard: 10, hard: 9 }, OUT = spot(53, 69), MEET = spot(62, 52); // how long one sees the dust before the riders; how many may get in; where the garrison goes the first and the second time
+-const NEWS = [{ t: 14, men: { mughalbow: 7 } }, { t: 58, wind: 1 }, { t: 66, men: { mughalhorse: 9 } }, { t: 168, men: { mughalhorse: 7, mughalbow: 4 } }, { t: 174, wind: 1 }, { t: 232, men: { abdulaziz: 1, mughalhorse: 13, mughalbow: 8 }, road: 3 }], SALLY = [106, 246];
++const NEWS = [{ t: 14, men: { mughalbow: 7 } }, { t: 62, wind: 1 }, { t: 80, men: { mughalhorse: 8 } }, { t: 180, men: { mughalhorse: 7, mughalbow: 4 } }, { t: 196, wind: 1 }, { t: 292, men: { mughalhorse: 7 } }, { t: 392, men: { abdulaziz: 1, mughalhorse: 11, mughalbow: 7 }, road: 3, last: 1 }, { t: 428, men: { mughalhorse: 8, mughalbow: 5 }, road: 3, last: 1, more: 1 }], SALLY = [116, 404], MEWAT = [150, 330]; // MEWAT: when new men come up
+ 
+ export const bayana = {
+   names: ['Mewar', 'Babur'], flags: ['mewar', 'timurid'], weather: 'haze', nobuild: true, notrain: true,
+@@ -336,7 +336,7 @@ export const bayana = {
+ 
+   setup(g) {
+     const lot = [0, 1, 2]; for (let k = 2; k > 0; k--) { const n = Math.floor(g.rnd() * (k + 1)); [lot[k], lot[n]] = [lot[n], lot[k]]; }
+-    begin(g, { news: 0, sally: 0, in: 0, said: 0, dust: [], roads: [lot[0], lot[1], lot[2], lot[1], lot[0], 3] });
++    begin(g, { news: 0, sally: 0, in: 0, said: 0, dust: [], roads: [lot[0], lot[1], lot[2], lot[1], lot[0], lot[2], 3, 3], mewat: 0 });
+     const F = [[3, 41], [11, 41], [11, 46], [28, 46], [28, 54], [34, 54], [34, 61], [16, 61], [16, 55], [3, 55]], inside = (e) => { const x = e.x - O, y = e.y - O; return (x > 1 && x < 13 && y > 39 && y < 58) || (x > 9 && x < 30 && y > 44 && y < 63) || (x > 26 && x < 38 && y > 52 && y < 63); };
+     clear(g, (e) => inside(e) || POSTS.some((p) => far(e, p) < 11) || far(e, spot(47, 61)) < 8 || far(e, spot(78, 27)) < 11 || ROADS.some((r) => r.way.some((p) => far(e, p) < 4)));
+     const hole = new Set(), door = (type, x, y) => { const b = calm(g.addBuilding(type, 1, O + x, O + y, true)); for (let k = 0; k < 4; k++) hole.add(type === 'gate_y' ? `${x},${y + k}` : `${x + k},${y}`); return b; }; door('gate_y', 34, 56); door('gate_x', 8, 55);
+@@ -352,7 +352,7 @@ export const bayana = {
+     ranks(g, 'mewarhorse', 0, C.x, C.y - 2, 7, 4); ranks(g, 'spearman', 0, C.x, C.y + 2, 6, 3); ranks(g, 'archer', 0, C.x + 5, C.y + 2, 4, 2);
+     ranks(g, 'mewarhorse', 0, D.x, D.y - 2, 8, 4); ranks(g, 'spearman', 0, D.x, D.y + 2, 6, 3); ranks(g, 'archer', 0, D.x + 5, D.y + 1, 4, 2);
+     post([...ranks(g, 'swordsman', 1, O + 25, O + 55, many(g, 12), 4), ...ranks(g, 'spearman', 1, O + 20, O + 53.5, many(g, 9), 4), ...ranks(g, 'archer', 1, O + 30, O + 58, many(g, 7), 2)], { fort: 1 }); for (const u of mine(g, 1)) if (u.fort) u.fled = true;
+-    know(g, rock.open); mapped(g); for (const p of g.players) p.popCap = 140;
++    know(g, rock.open); mapped(g); for (const p of g.players) p.popCap = 170;
+   },
+ 
+   judge(g) {
+@@ -363,15 +363,18 @@ export const bayana = {
+     // dust: riders behind it, or only the wind
+     const n = NEWS[T.news];
+     if (n && g.time > n.t) {
+-      const k = T.roads[T.news++], r = ROADS[k]; T.dust.push({ k, at: g.time + WARN, men: n.men || null }); ping(g, r.way[0]);
+-      say(g, n.road ? 'More dust, on the Agra road. This time it is many horses.' : `Dust on ${r.name}! Riders, or only the wind?`, true);
++      const k = T.roads[T.news++], r = ROADS[k]; T.dust.push({ k, at: g.time + WARN, men: n.men || null, last: n.last }); ping(g, r.way[0]);
++      say(g, n.more ? 'And still more dust behind them. Abdul Aziz has a second troop!' : n.road ? 'More dust, on the Agra road. This time it is many horses.' : `Dust on ${r.name}! Riders, or only the wind?`, true);
+     }
+     for (const d of T.dust) if (!d.done) {
+       if (g.time > (d.p || 0)) { d.p = g.time + 4; ping(g, ROADS[d.k].way[0]); } if (g.time < d.at) continue; d.done = 1; const at = ROADS[d.k].way[0];
+       if (!d.men) { say(g, `Only the wind on ${ROADS[d.k].name}.`); continue; }
+-      for (const [type, m] of Object.entries(d.men)) for (const u of ranks(g, type, 1, at.x, at.y, UNITS[type].hero ? 1 : many(g, m), 4)) { u.road = d.k; u.leg = 1; if (d.men.abdulaziz) u.last = 1; }
++      for (const [type, m] of Object.entries(d.men)) for (const u of ranks(g, type, 1, at.x, at.y, UNITS[type].hero ? 1 : many(g, m), 4)) { u.road = d.k; u.leg = 1; if (d.last) { u.last = 1; if (!u.def.hero) T.lasts = (T.lasts || 0) + 1; } }
+     }
+ 
++    if (T.mewat < 2 && g.time > MEWAT[T.mewat]) { T.mewat++; const B = POSTS[1], C = POSTS[0]; ranks(g, 'mewatihorse', 0, B.x, B.y - 1, 9, 5); ranks(g, 'spearman', 0, C.x, C.y + 1, 9, 5); say(g, T.mewat < 2 ? 'New men have come up: riders of Mewat for Hasan Khan, and spearmen for the Maharana.' : 'More men of Mewat and Mewar have come into the camps.'); ping(g, B); }
++    for (const u of own) if (u.hp < u.maxHp && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // a breath between two alarms
++
+     // the garrison comes out twice, and each time too far
+     if (T.sally < 2 && g.time > SALLY[T.sally]) {
+       const first = !T.sally++; T.back = g.time + (first ? 46 : 1e6); for (const u of all) if (u.fort) { u.fled = false; u.out = 1; u.order = null; u.home = 0; if (!first) u.hp = u.maxHp; }
+@@ -390,15 +393,18 @@ export const bayana = {
+       }
+       if (u.road === undefined) continue; if (u.fled) { if (!u.order) g.cmdMove([u], ROADS[3].way[0].x, ROADS[3].way[0].y, false); if (far(u, ROADS[3].way[0]) < 6) leave(g, u); continue; }
+       const r = ROADS[u.road], W = r.way; u.gate ??= r.west ? 1 : 0; if (u.leg >= W.length - 1 && !u.turned && gates[u.gate] > 18 && gates[1 - u.gate] < gates[u.gate] / 2) { u.turned = 1; u.gate = 1 - u.gate; u.leg = 99; u.order = null; if (g.time > (T.turn || 0)) { T.turn = g.time + 20; say(g, 'Too many men stand at this gate. They ride round to the other one!', true); } }
+-      const door = [EAST, WEST][u.gate]; if (far(u, door) < 3.2) { leave(g, u); if (!u.def.hero) T.in++; if (g.time > (T.tell || 0)) { T.tell = g.time + 12; say(g, 'Riders have got through to the fort!', true); ping(g, door); } continue; }
++      const door = [EAST, WEST][u.gate]; if (u.def.hero && far(u, door) < 7) { if (!T.turned) { T.turned = 1; say(g, 'Abdul Aziz turns round before the gate, to cover his riders with his standard.', true); ping(g, u); } u.leg = 99; if (!u.order || u.order.t === 'move') { u.order = null; hunt(g, [u]); } continue; } // the standard does not slip into the fort: it has to be won
++      if (far(u, door) < 3.2) { leave(g, u); if (!u.def.hero) T.in++; if (g.time > (T.tell || 0)) { T.tell = g.time + 12; say(g, 'Riders have got through to the fort!', true); ping(g, door); } continue; }
+       const hold = own.filter((o) => far(o, u) < 3.4).length; if (hold > 1 || (u.last && close)) { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; } // they want to get through, and fight only where they are held
+       if (u.order && u.order.t === 'attack' && !hold) u.order = null;
+       if (u.leg < W.length) { if (far(u, W[u.leg]) < 4) { u.leg++; u.order = null; } if (u.leg < W.length) { go(u, W[u.leg], 2, false); continue; } } go(u, door, 1.5, false);
+     }
+ 
+-    const A = mine(g, 1, 'abdulaziz')[0], left = all.filter((u) => u.out && !u.fled).length;
++    const A = mine(g, 1, 'abdulaziz')[0], troop = mine(g, 1).filter((u) => u.last && !u.fled && !u.def.hero).length, sent = T.news >= NEWS.length && T.dust.every((d) => d.done);
++    if (A && (!sent || troop > (T.lasts || 0) * 0.35)) { A.fled = false; A.hp = Math.max(A.hp, A.maxHp * 0.6); } // as long as his riders are round him, nobody takes his standard
++    const left = all.filter((u) => u.out && !u.fled).length;
+     if (T.in >= LET[g.difficulty]) return done('in', 'defeat');
+-    if (T.news >= NEWS.length && T.dust.every((d) => d.done)) {
++    if (sent) {
+       if ((!A || A.fled) && !T.flag) { T.flag = 1; say(g, 'Their standard is taken. They are riding back to Babur.'); for (const u of all) if (u.road !== undefined) { u.fled = true; u.order = null; } }
+       if (T.flag && T.sally > 1 && left <= T.n * 0.3) { T.won = (T.won || 0) + dt; for (const u of all) if (u.fort && !u.fled) { u.fled = true; u.home = 1; u.order = null; } if (T.won > 5) return done('won', 'victory'); }
+     }
