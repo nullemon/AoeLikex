@@ -85,6 +85,11 @@ const app = {
       if (land && innerHeight < 520) setTimeout(begin, 4500); else begin(); // a low screen has room for one message only
     };
   },
+  // Parchment and a lamp over everything, from the press on Begin until the land has been painted.
+  cover(on) {
+    const at = $('screen-wait'); clearTimeout(this.lift);
+    if (on) { at.hidden = false; at.classList.remove('gone'); document.activeElement?.blur(); } else if (!at.hidden) { at.classList.add('gone'); this.lift = setTimeout(() => { at.hidden = true; }, 520); }
+  },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
   dress(mine, foe) {
     const was = PLAYERS.map((p) => p.color).join();
@@ -259,7 +264,7 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
-    if (this.greet) { const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); return; }
+    if (this.greet) { const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.cover(false); return; }
     if (!this.paused && !g.over) {
       this.acc += dt * this.speed;
       let steps = 0;
@@ -323,7 +328,7 @@ for (const b of document.querySelectorAll('[data-age]')) { // open match: the ag
   });
 }
 const begin = (saved) => {
-  app.story.untell(); // the voice of the sheet
+  app.story.untell(); app.cover(true); // the voice of the sheet stops, and the sheet is gone at once
   const battle = saved && saved.text ? saved.mission : app.play;
   if (battle && !app.sprites.mustered) { // whoever may come into it is brought from the server
     $('btn-start').textContent = 'Calling the army\u2026';
@@ -332,16 +337,21 @@ const begin = (saved) => {
   }
   if (battle && !MISSIONS[battle]) { // its campaign is fetched first
     $('btn-start').textContent = 'Calling the army\u2026';
-    summon(battle).then(() => { $('btn-start').textContent = 'Begin'; begin(saved); }, () => { $('btn-start').textContent = 'Not found. Try again'; app.saves.say('The battle could not be fetched. Try again.'); });
+    summon(battle).then(() => { $('btn-start').textContent = 'Begin'; begin(saved); }, () => { app.cover(false); $('btn-start').textContent = 'Not found. Try again'; app.saves.say('The battle could not be fetched. Try again.'); });
     return;
   }
   if (app.play && !(saved && saved.text) && !app.told.has(app.play)) { // the story before a chapter, once: assets/story/before_<chapter>.json, if there is one
-    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? app.told.delete(app.play) : begin(saved))); return; // Back: the sheet with the battles again
+    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? (app.cover(false), app.told.delete(app.play)) : begin(saved))); return; // Back: the sheet with the battles again
   }
-  app.audio.start(); const before = app.game;
+  app.audio.start(); const mine = app.laying = {}; // the laying out keeps the computer busy: first the lamp must be on the screen
+  const go = () => { if (app.laying !== mine) return; app.laying = null; try { lay(saved); } catch (e) { app.cover(false); throw e; } };
+  requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 400); // the second for a page nobody looks at
+};
+const lay = (saved) => {
+  const before = app.game;
   try { app.start(saved && saved.text ? saved : null); app.ended = false; } catch (e) {
     if (!saved || !saved.text) throw e;
-    if (app.game === before && (before || saved.slot !== 'auto' && saved.slot !== 'aside')) { app.showSaves(true, 'This saved game does not fit this version of the game any more.'); return; } // it stays in its place, and so does the match that is being played
+    if (app.game === before && (before || saved.slot !== 'auto' && saved.slot !== 'aside')) { app.cover(false); app.showSaves(true, 'This saved game does not fit this version of the game any more.'); return; } // it stays in its place, and so does the match that is being played
     app.ended = false; aside(saved.slot); app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000);
   }
   app.renderer.resize();

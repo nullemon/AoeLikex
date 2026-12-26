@@ -607,13 +607,15 @@ mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja 
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:6
 mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/suryaji suryaji:1
 mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/suryaji suryaji:7
-mkdir -p render-out/busts12 && python3 tools/blender/busts.py render-out/busts12 surjanhada > render-out/busts12/surjanhada.log 2>&1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes khanofkara:6
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:0
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:128-131/192 python3 tools/blender/credits.py render-out/start2 steps
+mkdir -p render-out/busts12 && python3 tools/blender/busts.py render-out/busts12 surjanhada > render-out/busts12/surjanhada.log 2>&1
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:2
@@ -653,3 +655,6 @@ mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-ou
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:0
 mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:6
+mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:4
+mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:6
