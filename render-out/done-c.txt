@@ -750,3 +750,4 @@ AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.p
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story itakhuli_truth_3
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story earthwall_truth_3
 AGAIN=5 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story hydaspes_truth_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story alaboi_truth_3
