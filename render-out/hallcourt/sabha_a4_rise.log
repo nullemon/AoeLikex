@@ -1,0 +1,15 @@
+00:28.266  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+aoi_gpu: rendering on OPTIX ['NVIDIA GeForce RTX 4060 Laptop GPU']
+01:50.172  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.png'
+02:45.579  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.exr'
+03:30.750  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.png'
+05:49.579  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.png'
+07:50.344  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.exr'
+08:58.454  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.png'
+10:20.157  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.png'
+11:30.500  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.exr'
+12:24.297  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.png'
+13:17.891  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.png'
+13:59.079  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.exr'
+15:01.500  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px57352.png'
+done sabha_a4_rise (1636, 1015)
