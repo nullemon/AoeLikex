@@ -386,3 +386,4 @@ mkdir -p render-out/packload && python3 tools/blender/packox.py render-out/packl
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story hotdish_truth_2
 AGAIN=2 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_truth_2
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_truth_2
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story pataliputra_truth_2
