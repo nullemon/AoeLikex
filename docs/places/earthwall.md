@@ -15,7 +15,7 @@ North is up. One tile is about 58 m. The Mughal army comes from the left (west),
 ## Coordinates and tiles
 | Mark | Lat, lon of the tile | Tile | How we know |
 |---|---|---|---|
-| Agyathuri camp | 26.2010, 91.6410 | 30, 98 | Bhuyan: Ram Singh at Agyathuri on the bank; exact place guessed |
+| Agyathuri camp | 26.2010, 91.6410 | 30, 98 | Bhuyan: Raja Ram Singh at Agyathuri on the bank; exact place guessed |
 | The narrow way | 26.1893, 91.6485 | 55, 105 | between the foot of the ridge and the river, measured |
 | Sarai | 26.1862, 91.6660 | 81, 88 | Amingaon, today's place |
 | Garh | 26.1875, 91.6865 | 104, 61 | measured point on the rampart, from the record sheet |
@@ -56,14 +56,14 @@ The bank: 2 tiles wide, of earth, with a fence of bamboo on top, a ditch before 
 | North gap | from 76, 29 to 99, 42 | about 26 tiles, 1.5 km. Two thirds already stand; leave 7 tiles open at 86, 34 |
 | Middle gap | from 98, 50 to 107, 49 | 3 tiles, over the saddle, which the land keeps open |
 | River gap | from 104, 58 to 114, 68 | about 14 tiles, 800 m. The old rampart was measured here. The widest open piece |
-| Gates | 87, 36 and 109, 63 | "to each fort there are three passages" (Ram Singh, in Bhuyan) |
+| Gates | 87, 36 and 109, 63 | "to each fort there are three passages" (Raja Ram Singh, in Bhuyan) |
 | Bastions with guns | 78, 30; 94, 39; 107, 60; 113, 67 | guns "at appropriate intervals"; number guessed |
 | Fort of Sarai | bank from 76, 83 to 86, 83, 86, 92 and 76, 92, wet ditch | the forward post. It may be given up |
 | Trench across the narrow way | 52, 100 to 58, 105 | 5 to 6 tiles; costs the enemy time |
 | Villages of the diggers | 100, 34 and 124, 50 | 6 and 8 houses of bamboo and thatch; number ours |
 | Lachit's post | 112, 55 | he had his headquarters over the river; here he comes to look at the work |
 | Soil pits and basket paths | 112, 47; 91, 30 | |
-| Ram Singh's camp | round 30, 98 | large tents, horse lines, a drum house (he and Rashid Khan quarrelled over whose drums might sound) |
+| Raja Ram Singh's camp | round 30, 98 | large tents, horse lines, a drum house (he and Rashid Khan quarrelled over whose drums might sound) |
 | Boats with the letters | 77, 108 to 49, 120 on the water | or a rider on the road |
 
 ## What may be fought over, and what not
@@ -77,7 +77,7 @@ Fought over: the bank, its gates, the fort of Sarai, the narrow way. Never a tar
 | River bank | 104, 58 to 117, 68 | from the rock of the southern small hill to the water; 10 pieces open round 110, 63 |
 | Lachit Borphukan's post | 112, 55 | two tents; the soldiers begin here |
 | Villages | Kekuri 6 houses round 100, 33; Juria 8 houses round 123, 50 | 14 and 16 basket carriers begin here and go home during the attacks |
-| Ram Singh's camp | round 30, 98 | five tents; he and his guard wait there and are not fought |
+| Raja Ram Singh's camp | round 30, 98 | five tents; he and his guard wait there and are not fought |
 | Where the attacks form | Sarai, 80, 88 | they go back there when beaten |
 
 **Ours, not recorded:** which pieces were unfinished and how wide (only that the work was not finished is recorded); that the widest gap was by the river (the old rampart was measured there); the numbers of carriers and soldiers; that each letter wins less time than the one before (the sham talks themselves are recorded) and that no letter helps once he is on the march; that he attacks the bank twice, with pioneers (beldars) who dig through and horsemen who wait for a hole; that men behind a standing piece are hardly hurt by arrows.

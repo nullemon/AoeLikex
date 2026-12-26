@@ -14,7 +14,7 @@ export const GATE = spot(123.5, 69.5), CAMP = spot(...M['Mughal camp']), LINES =
 export const SITES = [[125, -3, 1], [125, 9, 1], [125, 21, 1], [125, 33, 1], [172, 10, 2], [172, 22, 2], [185, 23, 4]].map(([s, d, row]) => ({ ...at(s, d), row, pieces: [-1, 0, 1].map((k) => at(s, d + 4 * k)) }));
 export const DIG = { easy: 255, standard: 240, hard: 230 }, WORK = 690; // seconds until their first line rides
 const HANDS = 16, RING = 3.6, CALM = 10; // man-seconds for one piece; how many can dig at one trench; how near they stand; no digging with an enemy so near
-const HOLDS = { easy: 7, standard: 5, hard: 4 }, STUCK = 10, HURT = 0.5, CATCH = 1.5; // horses one piece stops; seconds a horse is stuck; what the bamboo costs it; how near the middle of a piece
+const HOLDS = { easy: 7, standard: 5, hard: 4 }, STUCK = { easy: 10, standard: 6, hard: 10 }, HURT = 0.5, CATCH = 1.5; // horses one piece stops; seconds a horse is stuck; what the bamboo costs it; how near the middle of a piece
 const BODIES = [{ lead: 'madanavati', mughalhorse: 10 }, { mughalhorse: 9, mughalbow: 3 }, { mughalhorse: 9, mughalbow: 3 }, { lead: 'mirnawab', mughalhorse: 10 }], GAP = 72, GALLOP = 1.5, FORCE = { easy: 0.9, standard: 1, hard: 1.15 }; // their first line comes in three bodies, so many seconds apart
 const HORSE = { easy: 48, standard: 62, hard: 70 }, LULL = { easy: 10, standard: 3, hard: 1 }, LATEST = { easy: 28, standard: 14, hard: 10 }; // ...and so long after the last body of the first line at the latest // Rajput horsemen; seconds between the breaking of the first line and the great charge; the charge comes so long after the first line at the latest
 const SAFE = 7, HOME = 4.5, SHARE = 0.6, BROKEN = 0.12, DRIVEN = 0.35; // arrow-shot of the bank; how near the gate a man is through; who must come home; when the first line gives up; when the horsemen do
@@ -27,9 +27,9 @@ export const alaboi = {
   places: { GATE, CAMP, LINES, HILL, WAY, BACK, SITES, RING }, // for the practice players
   names: ['Ahoms', 'Mughals'], flags: ['ahom', 'mughal'], nobuild: true, notrain: true, weather: 'monsoon', most: 90,
   land: plain.with({ starts: [[75.5, 61.5], M['Mughal camp']], keep: (x, y) => Math.hypot(x + O - CAMP.x, y + O - CAMP.y) < 12 || Math.hypot(x + O - GATE.x, y + O - GATE.y) < 12 || (x + y > 118 && x + y < 150 && x - y > -14 && x - y < 44) || SITES.some((s) => Math.hypot(x + O - s.x, y + O - s.y) < 8) }),
-  story: 'The king was far away, and he had lost patience. He sent Lachit Borphukan women’s clothes and a handful of axes. “Fight in the open,” said his message, “or the clothes are for you, and so are the axes.” Lachit Borphukan knew what the horsemen of Amber could do on a plain. But he could not disobey the king. So that day his men had to fight at Alaboi, on ground that Ram Singh would have chosen. A few hours were left to dig. Think of the trenches, and of the road back.',
+  story: 'The king was far away, and he had lost patience. He sent Lachit Borphukan women’s clothes and a handful of axes. “Fight in the open,” said his message, “or the clothes are for you, and so are the axes.” Lachit Borphukan knew what the horsemen of Amber could do on a plain. But he could not disobey the king. So that day his men had to fight at Alaboi, on ground that Raja Ram Singh would have chosen. A few hours were left to dig. Think of the trenches, and of the road back.',
   hint: 'Dig trenches before the horsemen come, and bring most of the men back behind the bank.',
-  truth: '<b>What happened at Alaboi:</b> it began well. The Ahoms stopped the first Mughal force at their trenches and captured its commander, Mir Nawab. Then Ram Singh, angry because he had been deceived about their numbers, let loose his Rajput horsemen. Ten thousand Ahom soldiers are reported dead. Assamese chronicles tell of Madanavati, a woman in a man’s armour, who led the first charge and was shot. Persian writers do not mention her. Yet Guwahati did not fall. Ram Singh offered three hundred thousand rupees for it. Months later most of the captains were ready to give it up. The minister Atan Burhagohain talked them out of it.',
+  truth: '<b>What happened at Alaboi:</b> the first lines of the Ahoms were broken. Then Lachit Borphukan ordered his men to dig trenches, and there they stopped the first Mughal force and captured its commander, Mir Nawab. Then Raja Ram Singh, angry because he had been deceived about their numbers, let loose his Rajput horsemen. Ten thousand Ahom soldiers are reported dead. Assamese chronicles tell of Madanavati, a woman in a man’s armour, who led the first charge and was shot. Persian writers do not mention her. Yet Guwahati did not fall. Raja Ram Singh offered three hundred thousand rupees for it. Months later most of the captains were ready to give it up. The minister Atan Burhagohain talked them out of it.',
 
   setup(g) {
     g.task = { sites: SITES.map(() => ({ work: 0, ids: [0, 0, 0], left: [0, 0, 0] })), home: 0, first: 0, n1: 0, horse: 0, said: {} }; const T = g.task, lvl = g.difficulty;
@@ -60,8 +60,8 @@ export const alaboi = {
     const L = hero(g, 'lachit', 'Lachit Borphukan'), us = soldiers(g, 0), all = mine(g, 1), foes = all.filter((u) => !u.fled);
     for (const u of all) if (u.def.cls === 'cav' && !u.def.hero) { const d = u.rows ? UNITS[u.type] : gallop(u.type); if (u.def !== d) u.def = d; }
     if (!L && !T.in) return done('lachit', 'defeat');
-    if (g.time > 3) once('order', 'The king’s order stands. We fight today.'); if (g.time > 9) once('dig', 'Dig! A trench stops a horse, but only once.', SITES[1]);
-    if (g.time > 16) once('rings', 'Stand your men in the marked rings, and they dig. Be behind the trenches when the riders come.', SITES[2]); if (g.time > 30) once('back', 'The road back runs between the ridge and the river. A trench there will be worth much later.', SITES[6]);
+    if (g.time > 3) once('order', 'The king’s order stands. The army fights today.'); if (g.time > 9) once('dig', 'The men begin to dig. A trench stops a horse, but only once.', SITES[1]);
+    if (g.time > 16) once('rings', 'Put your men in the marked rings, and they will dig. Be behind the trenches when the riders come.', SITES[2]); if (g.time > 30) once('back', 'The road back runs between the ridge and the river. A trench there will be worth much later.', SITES[6]);
 
     // ---- digging: whoever stands in a ring digs, as long as no enemy is near
     SITES.forEach((s, k) => {
@@ -74,7 +74,7 @@ export const alaboi = {
     T.sites.forEach((t, k) => t.ids.forEach((id, n) => {
       const b = id && g.byId.get(id); if (!b || b.dead) { t.ids[n] = 0; return; }
       for (const u of foes) if (u.def.cls === 'cav' && !u.def.hero && !((u.rows || 0) & SITES[k].row) && far(u, b) < CATCH && t.left[n] > 0) {
-        u.rows = (u.rows || 0) | SITES[k].row; u.stuck = g.time + STUCK; u.hp = Math.max(u.maxHp * 0.08, u.hp - u.maxHp * HURT); u.lastHit = g.time; t.left[n]--; T.caught = (T.caught || 0) + 1;
+        u.rows = (u.rows || 0) | SITES[k].row; u.stuck = g.time + STUCK[lvl]; u.hp = Math.max(u.maxHp * 0.08, u.hp - u.maxHp * HURT); u.lastHit = g.time; t.left[n]--; T.caught = (T.caught || 0) + 1;
         once(u.line === 1 ? 'stuck' : 'stuck2', u.line === 1 ? 'Their first line is stuck at the trenches!' : 'The trenches hold the first of the Rajput horsemen, but not for long.', b);
       }
       if (t.left[n] <= 0) { b.dead = true; g.stand(b, false); t.ids[n] = 0; T.flat = (T.flat || 0) + 1; g.events.push({ type: 'land', x: b.x, y: b.y }); once('flat', 'A piece of trench is trodden flat. It will not stop another horse.', null, true); }
@@ -99,13 +99,13 @@ export const alaboi = {
     for (const u of all) if (u.away) { const to = u.given ? HILL : CAMP; if (far(u, to) < 6 || g.time > u.away + 40) leave(g, u); else if (!u.order || u.order.t !== 'move') g.cmdMove([u], to.x, to.y, false); }
 
     // ---- the gate in the bank: shut to them until the king's battle has been fought
-    if (!T.open && (T.broke || T.charge)) { T.open = g.time; say(g, 'There is no shame in the road back.'); ping(g, GATE); }
+    if (!T.open && (T.broke || T.charge)) { T.open = g.time; say(g, 'There is no shame in going home.'); ping(g, GATE); }
     if (T.open && g.time > T.open + 5) once('gate', 'The gate in the bank stands open. Bring the men home, and Lachit Borphukan with them.', GATE);
     for (const u of us) if (far(u, GATE) < HOME && !u.dead) { if (!T.open) { once('shut', 'The gate stays shut until the king’s battle has been fought.', GATE, true); continue; } if (u.def.hero) T.in = 1; else T.home++; leave(g, u); if (T.home === 1) once('in', 'The first men are through the gate.'); }
     if (T.open && us.some((u) => far(u, GATE) < 19)) once('sight', 'The bank is in sight. Keep together!', GATE);
 
     // ---- the great charge
-    if (!T.charge && ((T.broke && g.time > T.broke + LULL[lvl]) || (T.first && g.time > T.first + GAP * (BODIES.length - 1) + LATEST[lvl]) || us.some((u) => far(u, CAMP) < 11))) { T.charge = g.time; say(g, 'Dust on the plain. Ram Singh has let all his horsemen go.', true); ping(g, CAMP); }
+    if (!T.charge && ((T.broke && g.time > T.broke + LULL[lvl]) || (T.first && g.time > T.first + GAP * (BODIES.length - 1) + LATEST[lvl]) || us.some((u) => far(u, CAMP) < 11))) { T.charge = g.time; say(g, 'Dust on the plain. Raja Ram Singh has sent all his horsemen.', true); ping(g, CAMP); }
     if (T.broke && !T.charge) once('soon', 'Drums in their camp. The horsemen of Amber are mounting. It is time to turn back.', CAMP, true);
     const two = foes.filter((u) => u.line === 2), horse = two.filter((u) => u.type === 'amberhorse'); T.horse = horse.length;
     if (T.charge && !T.driven) {
@@ -149,7 +149,7 @@ export const alaboi = {
   ending(g) {
     const T = g.task, men = T.home + (T.in ? 1 : 0);
     if (g.over === 'victory') return T.end === 'driven' ? ['The horsemen turn back', 'Raja Ram Singh called his horsemen back, and the plain was left to the Ahoms. On the real day it went the other way, as the next page tells.'] : ['Enough came home', WON];
-    if (T.end === 'lachit') return ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his guard carried him from the plain. Without him nobody could have held Guwahati. Keep him behind the lines, and send him through the gate in good time.'];
+    if (T.end === 'lachit') return ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his men carried him behind the bank. The others lost heart. Keep him behind the lines, and send him through the gate in good time.'];
     return ['Too few came home', LOST];
   },
 };
