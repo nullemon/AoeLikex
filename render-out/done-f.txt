@@ -549,3 +549,4 @@ mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:1
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:7
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:5
+mkdir -p render-out/ikhlaskhan && python3 tools/blender/heroes.py render-out/ikhlaskhan ikhlaskhan:2
