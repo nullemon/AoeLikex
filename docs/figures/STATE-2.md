@@ -49,3 +49,8 @@ Give each group an `<out>` folder of its own. Look at the proof in all eight dir
 - `tipu`: his green turban is brighter than the notes ask; the horse wears the rich trappings of our other kings.
 - `redoubt`: the ground under it ends in a hard square; too much timber in its wreck.
 - `rocketstore`: the last heap is too tall.
+
+### Boats and Boat Yard, 26 December 2026
+- `rivghurab` complete, sheets in `assets/sprites`.
+- Modelled and tried, waiting for the full render (patches and lines in `docs/figures/patches`): `fisher`, `fisher_laden`, `fisher_hurt`, `shoal`, `shoal_low`; `dock` in 16 standing pictures with rising, damaged, falling, wet; `bachari_hurt`, `galbat_hurt`, `rivghurab_hurt`.
+- Left out for now: the `_h` directions of the boats.

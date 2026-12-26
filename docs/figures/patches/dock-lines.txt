@@ -1,0 +1,92 @@
+# The Boat Yard. Apply docs/figures/patches/dock.patch first. Order: 1 standing, 2 rising, 3 damaged, 4 falling and ruin, 5 wet. Between 1 and 3 the install line must have run: damaged and wet compare with the finished picture in the game.
+# 1. standing
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock > render-out/dock/dock.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_l > render-out/dock/dock_l.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_u > render-out/dock/dock_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_r > render-out/dock/dock_r.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a2 > render-out/dock/dock_a2.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a2_l > render-out/dock/dock_a2_l.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a2_u > render-out/dock/dock_a2_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a2_r > render-out/dock/dock_a2_r.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a3 > render-out/dock/dock_a3.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a3_l > render-out/dock/dock_a3_l.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a3_u > render-out/dock/dock_a3_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a3_r > render-out/dock/dock_a3_r.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a4 > render-out/dock/dock_a4.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a4_l > render-out/dock/dock_a4_l.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a4_u > render-out/dock/dock_a4_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a4_r > render-out/dock/dock_a4_r.log 2>&1
+python3 tools/blender/kit.py render-out/dock install
+# 2. rising
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock > render-out/dock/dock_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_l > render-out/dock/dock_l_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_u > render-out/dock/dock_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_r > render-out/dock/dock_r_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a2 > render-out/dock/dock_a2_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a2_l > render-out/dock/dock_a2_l_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a2_u > render-out/dock/dock_a2_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a2_r > render-out/dock/dock_a2_r_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3 > render-out/dock/dock_a3_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3_l > render-out/dock/dock_a3_l_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3_u > render-out/dock/dock_a3_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3_r > render-out/dock/dock_a3_r_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4 > render-out/dock/dock_a4_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_l > render-out/dock/dock_a4_l_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_u > render-out/dock/dock_a4_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_r > render-out/dock/dock_a4_r_rise.log 2>&1
+python3 tools/blender/kit.py render-out/dock install
+# 3. damaged (after the install line of 1)
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock > render-out/dock/dock_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_l > render-out/dock/dock_l_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_u > render-out/dock/dock_u_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_r > render-out/dock/dock_r_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a2 > render-out/dock/dock_a2_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a2_l > render-out/dock/dock_a2_l_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a2_u > render-out/dock/dock_a2_u_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a2_r > render-out/dock/dock_a2_r_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a3 > render-out/dock/dock_a3_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a3_l > render-out/dock/dock_a3_l_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a3_u > render-out/dock/dock_a3_u_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a3_r > render-out/dock/dock_a3_r_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a4 > render-out/dock/dock_a4_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a4_l > render-out/dock/dock_a4_l_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a4_u > render-out/dock/dock_a4_u_hurt.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a4_r > render-out/dock/dock_a4_r_hurt.log 2>&1
+python3 tools/blender/kit.py render-out/dock install
+# 4. falling and burnt ruin
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock > render-out/dock/dock_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_l > render-out/dock/dock_l_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_u > render-out/dock/dock_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_r > render-out/dock/dock_r_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2 > render-out/dock/dock_a2_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2_l > render-out/dock/dock_a2_l_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2_u > render-out/dock/dock_a2_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2_r > render-out/dock/dock_a2_r_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3 > render-out/dock/dock_a3_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_l > render-out/dock/dock_a3_l_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_u > render-out/dock/dock_a3_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_r > render-out/dock/dock_a3_r_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4 > render-out/dock/dock_a4_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_l > render-out/dock/dock_a4_l_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_u > render-out/dock/dock_a4_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_r > render-out/dock/dock_a4_r_fall.log 2>&1
+python3 tools/blender/kit.py render-out/dock install
+# then, once the damaged ones are in: the places where flames sit (tools/fireplaces.py)
+# 5. wet (after the install line of 1; a folder of its own, because it is packed by soak.py and not by kit.py)
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock > render-out/dockwet/dock.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_l > render-out/dockwet/dock_l.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_u > render-out/dockwet/dock_u.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_r > render-out/dockwet/dock_r.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a2 > render-out/dockwet/dock_a2.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a2_l > render-out/dockwet/dock_a2_l.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a2_u > render-out/dockwet/dock_a2_u.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a2_r > render-out/dockwet/dock_a2_r.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3 > render-out/dockwet/dock_a3.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_l > render-out/dockwet/dock_a3_l.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_u > render-out/dockwet/dock_a3_u.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_r > render-out/dockwet/dock_a3_r.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a4 > render-out/dockwet/dock_a4.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a4_l > render-out/dockwet/dock_a4_l.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a4_u > render-out/dockwet/dock_a4_u.log 2>&1
+mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a4_r > render-out/dockwet/dock_a4_r.log 2>&1
+python3 tools/blender/soak.py render-out/dockwet pack

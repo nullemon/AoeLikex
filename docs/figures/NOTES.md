@@ -279,6 +279,8 @@ A yard on the bank, 4 x 4 tiles: two rows on land, two over the water. Water is 
 - Not looked up here: planks sewn with coir (taken from docs/boats.md, which read [Sewn boat](https://en.wikipedia.org/wiki/Sewn_boat)); the high ends of the ships painted at Ajanta (general knowledge, no page read).
 - Ours: the yards themselves, their sheds, the crane, how the hulls are propped. We know no picture of an Indian boat yard of these times.
 
+States (`tools/blender/dockstate.py`, lines in `patches/dock-lines.txt`, proof `dock-states-draft.png`): rising in 4 stages (posts in the water first, then slip and keel, ribs, roof), two damaged ones, fall and burnt ruin, wet; all for each of the four sides. What falls into the water is gone, only some wood floats. No overgrown version.
+
 ## Fishing Boat (`fisher`, `fisher_laden`, `fisher_hurt`) and shoal (`shoal`, `shoal_low`), draft; `tools/blender/fisher.py`
 
 A small plank boat of the rivers with two men: the older one paddles aft and holds her still, the younger one throws the round net over the bow. `fisher`: idle 4 (he mends the net), walk 8, cast 8, haul 6, die 8 (she fills and sinks, nobody is in her). `fisher_laden`: idle, walk, with the catch amidships. `fisher_hurt`: idle, walk, planks stove in, water in the boat, one man bales. The net falls 2.75 tiles of the model before the middle of the boat, so the boat lies with its bow to the shoal. `shoal`, `shoal_low`: effects, eight pictures that go round, half transparent. Draft: `fisher-draft.png`, below at game size beside the War Boat and a villager.
@@ -293,3 +295,7 @@ The unit was in `js/boats.js` and in the table of `js/sprites.js` but had no she
 
 - Known (docs/boats.md, from [Grab (ship)](https://en.wikipedia.org/wiki/Grab_(ship)) and [Battle of Saraighat](https://en.wikipedia.org/wiki/Battle_of_Saraighat)): two or three masts, a low pointed prow, two guns firing forward over it and others from the sides; the Mughal river fleet of 1671 had large boats with up to 16 guns. The description of the ghurab is of 1750.
 - Ours: that the river ships of 1671 looked like it, the awning aft, the colours, the men.
+
+## The damaged boats (`bachari_hurt`, `galbat_hurt`, `rivghurab_hurt`; `tools/blender/boathurt.py`), draft
+
+Shown under half health, lying and under way only, 8 directions; lines in `patches/boathurt-lines.txt`, proof `boathurt-draft.png`. Made from the whole boat: planks stove in on both sides, soot, a splintered rail, she lies deeper and leans. The War Boat and the Galbat have water in them; two pairs of paddlers and one pair of oars are missing there. Sails are shot through and scorched. All ours, no source; nobody aboard is shown wounded.
