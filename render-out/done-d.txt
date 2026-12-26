@@ -309,3 +309,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:4
+AGAIN=2 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_1
