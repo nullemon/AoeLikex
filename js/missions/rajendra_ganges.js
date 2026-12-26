@@ -45,14 +45,15 @@ export const ganges = {
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1), carts = mine(g, 0).filter((u) => u.cart !== undefined).sort((a, b) => a.cart - b.cart), jar = carts.find((c) => c.cart === 0), least = Math.ceil(T.first / 2);
     if (!A) return done('general', 'defeat'); if (!jar) return done('jar', 'defeat'); if (us.length < least) return done('half', 'defeat');
     if (g.time > 4) once('post', 'The last Chola post is behind us. From here nobody knows us.', HOME);
-    if (g.time > 16) once('carts', 'The carts follow the general by themselves. Do not march faster than they roll.', jar);
+    if (g.time > 1) once('carts', 'The carts follow the general by themselves. Do not march faster than they roll.', jar);
 
     for (const R of mine(g, 0, 'rajendra')) go(g, R, CAMP, 2); // the emperor waits in his camp
     // ---- the carts roll behind the general, one behind the other
     carts.forEach((c, k) => { const lead = k ? carts[k - 1] : A; go(g, c, lead, k ? 2.2 : 3); });
     for (const c of carts) {
       const thieves = foes.filter((u) => !u.fled && far(u, c) < 2.6).length, own = near(g, 0, c, 5).length; c.alone = thieves && !own ? c.alone + dt : Math.max(0, c.alone - dt);
-      if (c.alone >= ALONE) { if (c === jar) return done('jar', 'defeat'); leave(g, c); T.lost++; T.grain = Math.max(0, T.grain - 35); say(g, 'A grain cart is gone. The men will be hungry sooner.', true); ping(g, c); }
+      if (c.alone > 0.5 && c === jar && (!T.cried || g.time > T.cried + 20)) { T.cried = g.time; say(g, 'Men of the forest are at the jar, and nobody guards it. Send soldiers back to it at once!', true); ping(g, c); }
+      if (c.alone >= (c === jar ? ALONE * 2.4 : ALONE)) { if (c === jar) return done('jar', 'defeat'); leave(g, c); T.lost++; T.grain = Math.max(0, T.grain - 35); say(g, 'A grain cart is gone. The men will be hungry sooner.', true); ping(g, c); }
     }
 
     // ---- bread

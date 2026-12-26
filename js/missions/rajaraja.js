@@ -55,7 +55,7 @@ export const kandalur = {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'rajaraja', 'Emperor Rajaraja Chola'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1);
     if (!K) return done('king', 'defeat'); if (us.length < 6) return done('few', 'defeat');
-    if (g.time > 3) once('hill', 'The last hill. Down there is the sea.', HILL); if (g.time > 15) once('look', 'Warships on the left, fishing boats on the right. Look closely!', VILLAGE); if (g.time > 28) once('fires', 'Watch fires on the hill. Go through the dark between them.', POSTS[1]); if (!T.first && us.some((u) => u.y + u.x > POSTS[1].x + POSTS[1].y + 12)) once('dark', 'The crews sleep while it is dark. Bring your men before every beach, and strike at all three together.', BEACHES[1].at);
+    if (g.time > 3) once('hill', 'The last hill. Down there is the sea.', HILL); if (g.time > 20) once('look', 'Warships on the left, fishing boats on the right. Look closely!', VILLAGE); if (g.time > 7 && once('fires', 'Watch fires on the hill. Go through the dark between them.', POSTS[1])) { ping(g, POSTS[0]); ping(g, POSTS[2]); } if (!T.first && us.some((u) => u.y + u.x > POSTS[1].x + POSTS[1].y + 12)) once('dark', 'The crews sleep while it is dark. Bring your men before every beach, and strike at all three together.', BEACHES[1].at);
 
     // ---- the fishermen
     for (const b of g.ents) if (b.fish && b.hp < b.maxHp) { if (once('huts', 'Leave the huts alone. The people there have done nothing.', b, true)) T.harm = 1; if (b.dead || b.hp < b.maxHp * 0.55) return done('huts', 'defeat'); }
@@ -80,7 +80,7 @@ export const kandalur = {
     T.s.forEach((S, i) => {
       if (S.state !== 'beach' && S.state !== 'lit') return; const q = BERTHS[i], b = g.byId.get(S.id);
       if (!b || b.dead) { S.state = 'burnt'; T.burnt++; if (T.burnt < WANT) say(g, `A warship has burnt down. That makes ${T.burnt} of ${WANT}.`); return; }
-      if (S.state === 'beach' && b.hp < b.maxHp * CATCH) { S.state = 'lit'; T.lit++; if (once('first', 'The first ship burns. Now they are awake.', b)) this.wake(g, q.k); }
+      if (S.state === 'beach' && b.hp < b.maxHp * CATCH) { S.state = 'lit'; T.lit++; if (once('first', T.post.some((W) => W.lit) ? 'The first ship burns.' : 'The first ship burns. Now they are awake.', b)) this.wake(g, q.k); }
       if (S.state === 'lit') { b.hp -= b.maxHp * CATCH / BURNS[lvl] * dt; if (b.hp <= 0) { g.kill(b); return; } }
       if (!T.awake[q.k]) return;
       const crew = foes.filter((u) => u.ship === i); // men come out of the hut, and another for each who falls

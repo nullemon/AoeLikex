@@ -16,7 +16,7 @@ const LIGHT = { easy: 7, standard: 5, hard: 4 }, NIGHT = { easy: 250, standard: 
 // FAR: how far the men at a watch fire see. WAKES: how near the harbour soldiers can pass before it wakes. LIGHT: how long a watch needs to light its fire. NIGHT: when the town gets up by itself. FLEET: from the first alarm until the sails are seen.
 // LEAVE: from then until the river is closed. TAKE: seconds of ten men's work until the gate lies on its rollers. EVERY: seconds between the bands that come for the ships. ARMS: seconds the palace needs to arm. WAKE: until the sleepers are out
 const GUARD = { guardsman: 12, spearman: 10, archer: 8 }, SLEEPERS = { swordsman: 8, spearman: 5, archer: 5 }, ARMED = { elephant: 3, guardsman: 9, archer: 8 }, MILITIA = { spearman: 7, archer: 4 }, TORCHES = { spearman: 5, swordsman: 3, archer: 3 }, BACKERS = { swordsman: 4, spearman: 3, archer: 2 }, MARINES = { swordsman: 9, spearman: 5, archer: 6 }, AMBUSH = { spearman: 6, swordsman: 4, archer: 4 };
-const band = (g, men, at, mark, more = 0) => Object.entries(men).flatMap(([type, n], k) => put(g, type, 1, at.x + (k % 2 ? 2 : -2), at.y + k, many(g, (n + (type === 'elephant' ? 0 : more)) * (g.difficulty === 'hard' ? 0.91 : 1)), type === 'elephant' ? 2 : 5)).map((u) => Object.assign(u, mark));
+const band = (g, men, at, mark, more = 0) => Object.entries(men).flatMap(([type, n], k) => put(g, type, 1, at.x + (k % 2 ? 2 : -2), at.y + k, many(g, (n + (type === 'elephant' ? 0 : more)) * (g.difficulty === 'hard' ? 0.91 : g.difficulty === 'standard' ? 0.85 : 1)), type === 'elephant' ? 2 : 5)).map((u) => Object.assign(u, mark));
 
 export const srivijaya = {
   places: { LANDING, START, HARBOUR, PALACE, GATE, HOLY, HOLYR, SHIPS, POSTS, NEED, QUAY },
@@ -51,7 +51,7 @@ export const srivijaya = {
     const T = g.task, lvl = g.difficulty, done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = soldiers(g, 1), K = mine(g, 1, 'sangrama')[0];
     const C = hero(g, 'fleetcommander', 'The Commander of the Fleet'); if (!C) return done('chief', 'defeat'); if (us.length < 8) return done('few', 'defeat');
-    if (g.time > 3) once('bank', 'The ships lie on the bank with nobody in them. Leave a guard here: without them nobody goes home.', LANDING); if (g.time > 14) once('fires', 'Watch fires on the bank road, and the harbour beyond. The way round through the fields is dark.', POSTS[0]);
+    if (g.time > 3) once('bank', 'The ships lie on the bank with nobody in them. Leave a guard here: without them nobody goes home.', LANDING); if (g.time > 8 && once('fires', 'Watch fires on the bank road, and the harbour beyond. The way round through the fields is dark.', POSTS[0])) { ping(g, POSTS[1]); ping(g, spot(58, 35)); };
     if (!T.alarm && us.some((u) => far(u, PALACE) < 34 || far(u, HARBOUR) < 22)) once('asleep', 'The harbour is asleep. To the palace, and leave the monasteries alone!', PALACE);
 
     // ---- the monasteries

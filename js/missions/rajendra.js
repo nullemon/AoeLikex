@@ -57,7 +57,7 @@ export const maski = {
       const from = ROADS[T.going === 'east' ? 'west' : 'east'], to = ROADS[T.going], here = spare.filter((u) => west(u) === (T.going === 'east'));
       for (const u of here) { if (far(u, from) < 4.5) { T.road.push({ t: t + TRAVEL[lvl], type: u.type, hp: u.hp }); leave(g, u); } else walk(g, u, from, 2); }
       T.road = T.road.filter((r) => { if (t < r.t) return true; const [u] = put(g, r.type, 0, to.x + (T.going === 'east' ? 3 : -3) + (T.sent % 3) - 1, to.y + (T.going === 'east' ? -3 : 1) + (T.sent++ % 4) - 1); if (u) { u.spare = 1; u.hp = Math.min(u.maxHp, r.hp); const rally = T.going === 'east' ? ARAIYAN : SPARE; g.cmdMove([u], rally.x + (T.sent % 5) - 2, rally.y + (T.sent % 3) + 2, false); } return false; });
-      if (!here.length && !T.road.length) { T.where = T.going; T.going = ''; say(g, T.where === 'east' ? 'The spare troops have reached Vengi.' : 'The spare troops are back at the river.'); ping(g, T.where === 'east' ? ARAIYAN : SPARE); }
+      if (!here.length && !T.road.length) { T.where = T.going; T.going = ''; say(g, T.where === 'east' ? 'The spare troops have reached Vengi.' : 'The spare troops are back at the river.'); ping(g, T.where === 'east' ? ARAIYAN : SPARE); if (T.where === 'east' && !T.throne) say(g, 'Lead them and Araiyan Rajarajan’s men against the defenders of Vengi yourself, before the half brother comes out.', true); }
     }
     T.spare = spare.length + T.road.length;
 

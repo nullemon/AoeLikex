@@ -120,6 +120,7 @@ export const saktivarman = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'saktivarman')[0], lvl = g.difficulty, host = soldiers(g, 1).filter((u) => u.host).length;
     const out = [{ text: `Bring Prince Saktivarman alive to the hall of Vengi${S ? ` (${Math.round((S.hp / S.maxHp) * 100)}%)` : ''}`, bar: S ? S.hp / S.maxHp : 0, bad: !!T.rash }, { text: `Win three villages for him: ${T.won}`, bar: Math.min(1, T.won / WANT), bad: T.angry > 0 }];
+    VILLAGES.forEach((v, k) => { const V = T.v[k]; if ((V.state === 'open' || V.state === 'held') && S && far(S, v.at) < 12) out.push(V.state === 'held' ? { text: `${v.name}: Bhima’s men still hold it`, bad: true } : far(S, v.at) < RING ? { text: `${v.name} is coming out to see him`, bar: Math.min(1, V.t / SEEN[g.difficulty] ) } : { text: `${v.name}: bring him into the ring in its middle`, bad: true }); });
     if (T.hall) out.push({ text: `Hold the hall against Bhima: ${soldiers(g, 1).filter((u) => u.again).length} men`, bad: true });
     out.push(T.bhima === 'beaten' ? 'Beat the army of Jata Choda Bhima: done' : { text: `Beat the army of Jata Choda Bhima: ${host} men`, bad: T.bhima === 'march' });
     if (!T.late && T.won < WANT) out.push({ text: `The villages wait for him: ${clock(Math.max(0, LATE[lvl] - g.time))}`, bad: LATE[lvl] - g.time < 90 }); if (T.rash) out.push({ text: 'Saktivarman rides at the enemy!', bad: true }); return out;
