@@ -511,3 +511,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/basalt_gate.py render-out/b
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock3 wide:156-175
 mkdir -p render-out/bigwall && python3 tools/blender/age4_war.py render-out/bigwall wall_a4
 mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age4_war.py render-out/bigwall wall_a4
+mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamdown_y
