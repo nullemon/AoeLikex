@@ -29,7 +29,7 @@ export const mend = (g) => { // heroes of the player recover when left alone
   for (const u of g.ents) if (u.def.hero && !u.dead && u.owner === 0 && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + 2);
 };
 export const mine = (g, o, type) => g.ents.filter((e) => !e.dead && e.kind === 'unit' && e.owner === o && (!type || e.type === type));
-export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+export const clock = (s) => (s < 0 ? '0:00' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
 export const say = (g, text, bad) => g.events.push({ type: 'say', text, bad });
 export const lives = (u) => u && !u.dead && !u.fled;
 export const soldiers = (g, o) => mine(g, o).filter((u) => u.type !== 'villager' && !u.fled);
