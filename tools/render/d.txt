@@ -370,6 +370,7 @@ mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/cam
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_truth_1
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=8,2 python3 tools/blender/boats.py render-out/boatdraft $w:1 > render-out/boatdraft/$w-1.log 2>&1 || exit 1; done
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=8 python3 tools/blender/boats.py render-out/boatdraft $w:7 > render-out/boatdraft/$w-7.log 2>&1 || exit 1; done
