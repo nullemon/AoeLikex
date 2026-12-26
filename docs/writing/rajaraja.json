@@ -152,7 +152,8 @@
    "{n}: bring him into the ring in its middle",
    "Take the grain of {n} (the village will turn from him)",
    "Ahead lies the camp of Jata Choda Bhima with his whole army. Turn back: win the villages first.",
-   "Saktivarman {n}%{n}"
+   "Saktivarman {n}%{n}",
+   "{n}: bring him in among the houses"
   ],
   "won": "Saktivarman sat in his father’s hall. He thanked Emperor Rajaraja Chola, and both of them knew what the thanks would cost.",
   "lost": "Without Saktivarman the Cholas were only an enemy army in Vengi. Protect him first.",

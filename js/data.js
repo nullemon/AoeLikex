@@ -1208,7 +1208,7 @@ export const UNITS = {
   },
   // The Guest Who Was a King (js/missions/rajaraja_guest.js)
   saktivarman: {
-    name: 'Prince Saktivarman', art: 'horseman', hp: 420, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.3, los: 8, pop: 1, hero: true,
+    name: 'Prince Saktivarman', art: 'horseman', hp: 420, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 2.1, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     brief: 'The guest who should be king of Vengi. He must live.',
     desc: 'For years a guest at the Chola court, and by right king of Vengi. The villages must see him, and he must reach his father’s hall alive.',
