@@ -29,7 +29,7 @@ export const panhala = {
       for (const u of station([...put(g, 'spearman', 1, p.x, p.y, many(g, k ? 4 : 8), 3), ...put(g, 'swordsman', 1, p.x, p.y + 1, many(g, 2), 2)])) u.ring = k; });
     calm(raise(g, 'camp', 1, Math.round(RIDERS.x) + 2, Math.round(RIDERS.y) - 3)); for (const u of station(put(g, 'bijapurhorse', 1, RIDERS.x, RIDERS.y, many(g, 20), 5))) u.rider = 1;
     const west = { x: O + 69, y: O + 42 }, north = { x: O + 69, y: O + 36 };
-    for (const [n, at] of [west, north].entries()) { const [u] = put(g, 'litter', 0, at.x, at.y); u.litter = n; u.fled = true; g.task.litters[n] = u.id; }
+    for (const [n, at] of [west, north].entries()) { const [u] = put(g, 'litter', 0, at.x, at.y); u.litter = n; u.fled = true; u.keeps = 1; /* the Army button leaves it where it is */ g.task.litters[n] = u.id; }
     put(g, 'mavala', 0, west.x + 2, west.y + 1, 5, 3); put(g, 'bajiprabhu', 0, north.x + 1, north.y + 1); put(g, 'mavala', 0, north.x + 2, north.y + 1, 20, 5); mapped(g);
     hillstone(g); homes(g, [['storehouse', 74, 27], ['storehouse', 77, 27], ['storehouse', 77, 30], ['cistern', 82, 31], ['house', 84, 36], ['house', 87, 39], ['house', 84, 41]]); // the three granaries of Panhala are still there
   },

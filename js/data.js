@@ -949,7 +949,7 @@ export const UNITS = {
     desc: 'Part of the treasure. It goes on only with riders beside it. Whoever stands alone with it leads it away.',
   },
   litter: { // nobody strikes at it: it is surrounded
-    name: 'Palanquin', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
+    name: 'Palanquin', art: 'villager', hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.34, space: 0.6,
     brief: 'Lost if only enemies stand round it.',
     desc: 'Two men carry a closed chair. Nobody sees who is in it. It is lost if only enemies stand round it.',
