@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "The First Siege",
   "when": "Ranthambore, spring 1291",
-  "story": "<b>Hammir Dev Chauhan</b> was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall you can only wait for them. Outside the gate you can burn them. The Sultan is an old man, and he counts his dead.",
+  "story": "<b>Hammir Dev Chauhan</b> was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall you can only wait for them. Outside the gate you can burn them. The Sultan was an old man, and he counted his dead.",
   "hint": "Ride out and burn the three stone throwers while they are still on the steep path.",
   "goals": [
    "Burn three stone throwers",
@@ -41,7 +41,7 @@
   "nr": 2,
   "title": "The Guests",
   "when": "The pass of Hinduvat, about 1300",
-  "story": "<b>Hammir Dev Chauhan</b> had taken in two guests. Muhammad Shah and his brother had come to him with their men. They were Mongol soldiers from far away, and they had risen against the generals of Delhi. Ulugh Khan, the Sultan’s brother, asked him as a friendly king to kill them. His ministers thought that the kingdom was worth more than a few strangers. The king said that they were his guests. So now there was war. Hold the pass of Hinduvat with them. The king’s general Bhimasimha left the height to fight below, and he is dead.",
+  "story": "<b>Hammir Dev Chauhan</b> had taken in two guests. Muhammad Shah and his brother had come to him with their men. They were Mongol soldiers from far away, and they had risen against the generals of Delhi. Ulugh Khan, the Sultan’s brother, asked him as a friendly king to kill them. His ministers thought that the kingdom was worth more than a few strangers. The king said that they were his guests. So now there was war. Hold the pass of Hinduvat with them. The king’s general Bhimasimha had left the height to fight below, and he was dead.",
   "hint": "Stay on the height when the enemy runs away, and go down only when his army is worn out.",
   "goals": [
    "Hold the pass, then drive Ulugh Khan away",
@@ -58,7 +58,7 @@
    "Ulugh Khan is leaving. His tents are still standing."
   ],
   "won": "The pass was held, and Ulugh Khan rode back to Delhi without his baggage. The guests had fought bravely at the king’s side.",
-  "lost": "The height was left, or a friend was lost. The road to Ranthambore lay open.",
+  "lost": "The day at Hinduvat was lost, and the road to Ranthambore lay open.",
   "truth": "<b>What happened about 1300:</b> Hammir Dev Chauhan’s generals and the Mongols won. According to a poem in his honour, written about a century later, they fell on Ulugh Khan’s camp from eight sides and took much of his gear. Barani, the historian of Delhi, does not tell of this defeat, and nobody knows today where the pass was. The poem also tells, with pride, that captured women were treated without respect. The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes. Were the guests, men of another faith whom he protected, the reason for the war? The poem says so. Others say that Delhi wanted the fort anyway.",
   "sources": [
    "https://en.wikipedia.org/wiki/Hammiradeva",
@@ -83,7 +83,7 @@
   "nr": 3,
   "title": "The Stone",
   "when": "Ranthambore, winter or spring, 1300 to 1301",
-  "story": "<b>Hammir Dev Chauhan</b> did not give up his guests. Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests. The messenger wanted gold, and the king answered that he would get only his sword. Now look down. Nusrat Khan rides along the gorge to see how the work goes on. He is not a man who sends others, and he comes too close. The stone throwers need a long time to load. Aim well.",
+  "story": "<b>Hammir Dev Chauhan</b> did not give up his guests. Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests. The king answered that the Sultan would get only his sword. Nusrat Khan rode along the gorge to see how the work went on. He was not a man who sent others, and he came too close. Now look down. The stone throwers need a long time to load. Aim well.",
   "hint": "Watch the path of Nusrat Khan, aim at the place where he will be, and ride out as soon as he falls.",
   "goals": [
    "Hit Nusrat Khan with a stone",
