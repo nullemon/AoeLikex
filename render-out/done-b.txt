@@ -870,3 +870,4 @@ mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age2.py render-out/b
 mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamdown_x
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villager:7
 mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_x
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age4_war.py render-out/bigwall gate_x_a4
