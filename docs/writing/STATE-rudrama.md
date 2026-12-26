@@ -44,12 +44,13 @@ By mouse, Standard, about half speed, village worked by clicks:
 
 - `warangal`: 3 of 3, two of them with the plain ending.
 - `granaries`: 1 of 1, with one soldier left at the end: too narrow to call it safe for a slow hand.
-- `orugallu`: 0 of 2 finished games with the last change (0 of 3 before it); a third broke off after 9:31 through a fault in the script, all four lords won and no enemy soldier left, but not yet counted as a victory. In its last half minute the Rani fell from 67% to 50% and the army from 36 to 31 with nobody left to fight: find out what still hurts them (towers or houses of the city?) and why the battle did not end. Every loss is the same: the army is strong, but the Rani is wounded and led away, after 4:50 to 7:46.
+- `orugallu`: 0 of 2 finished games with the last change (0 of 3 before it); a third broke off after 9:31 through a fault in the script, all four lords won and no enemy soldier left, but not yet counted as a victory. It was no fault of the battle: seven groups of fresh men come over 180 seconds after the gate opens (`FRESH`), and the last ones were still to come.
 - `chandupatla` 1 of 1 and `sondani` 5 of 6, both before the last merges. `bareearth` and `risthal`: no whole game by mouse on record.
 
 ## Open points
 
 1. `orugallu` is still too hard for a slow hand on Standard. The guards' help (13dfd3e) was not enough. Not yet tried: fewer rebels (`FORCE.standard` 1.2, before the village it was 1.0), a stronger Rani, or a slower drain in the first row. A grace of some seconds at each warning was tried and thrown out: with it the wrong plan `front` won 5 of 6. Whatever is changed, `front` must go on losing most games (now 1 of 6 won).
+   Also unclear there: between two groups no enemy is left in the city, and the goal panel does not say that more men are coming or how many times. A line such as "Men from the palace: 5 of 7" would help.
 2. `granaries` by mouse: play three or more. Knobs in `skandagupta.js`: `STOCK`, `HANDS`, `GUARD`, `FIELDS`. Wood and gold cannot be replaced there and nothing says so; Warangal's two mends (fields that sow themselves, a message about the gold) would fit.
 3. `risthal` on Standard, 4 of 6, is the weakest good plan.
 4. Figures without a sheet of their own (stand-ins): `prakashadharma`, `yashodharman`, `toramana`, `mihirakula`, `alliedking`, `hunarider`; also `hunaelephant` and `jarcart`, which are ordered. The palisade of Warangal's earth wall also stands in for a picture of its own.
