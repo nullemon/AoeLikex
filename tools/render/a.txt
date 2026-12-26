@@ -794,8 +794,9 @@ mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:0
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:6
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:4
-mkdir -p render-out/vidya2/wet && python3 tools/blender/soak.py render-out/vidya2/wet vidya_a2
 mkdir -p render-out/vidya2 && python3 tools/blender/hurt.py render-out/vidya2 vidya_a4_fall
 mkdir -p render-out/startmenu && ZOOM=1.3333 SAMPLES=96 FINE=3 KEEP=/tmp/dhal_keep THREADS=2 python3 tools/blender/start_shields.py render-out/startmenu shadow1
-mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:2 > render-out/boats3/englishship-2.log 2>&1
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:2
+mkdir -p render-out/account && W=1920 H=1240 SAMPLES=64 python3 tools/blender/account.py render-out/account lost
+mkdir -p render-out/vidya2/wet && python3 tools/blender/soak.py render-out/vidya2/wet vidya_a2
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:2 > render-out/boats3/englishship-2.log 2>&1

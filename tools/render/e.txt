@@ -689,4 +689,5 @@ LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavili
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=7920-7999/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
 mkdir -p render-out/vidya2 && python3 tools/blender/hurt.py render-out/vidya2 vidya_a2
 mkdir -p render-out/vidya2 && python3 tools/blender/grow.py render-out/vidya2 vidya_a3
+mkdir -p render-out/account && W=1920 H=1240 SAMPLES=64 python3 tools/blender/account.py render-out/account won
 mkdir -p render-out/startmenu && ZOOM=2.6667 SAMPLES=160 FINE=5 KEEP=/tmp/dhal_keep THREADS=2 python3 tools/blender/start_shields.py render-out/startmenu shield0
