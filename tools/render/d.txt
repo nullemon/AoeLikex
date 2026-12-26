@@ -526,6 +526,10 @@ mkdir -p render-out/vidya2 && python3 tools/blender/hurt.py render-out/vidya2 vi
 mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=5920-5999/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=6400-6479/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_story_2
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story gogunda_truth_1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_truth_3
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_chola.py render-out/story srivijaya_truth_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_story_2
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_2
