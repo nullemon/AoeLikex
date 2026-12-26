@@ -27,6 +27,9 @@ if '_a4' in WHAT:
 if WHAT.startswith('market'):
     import bazaar as BZ
     THINGS.update(BZ.THINGS)
+if WHAT.startswith('lookout'):
+    import lookout as LK
+    THINGS.update(LK.THINGS)
 AGE_OF = lambda n: 3 if '_a3' in n or '_a4' in n else 2 if '_a2' in n else 1
 AGEN = AGE_OF(WHAT); A3 = '_a3' in WHAT
 

@@ -1,3 +1,5 @@
+mkdir -p render-out/lookout && python3 tools/blender/lookout.py render-out/lookout lookout_a4
+mkdir -p render-out/gold && python3 tools/blender/stages.py render-out/gold iron2
 mkdir -p render-out/ponda1 && for w in ditch_n ditch_n_a ditch_n_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/ponda1 && for w in bank_n2 bank_n2_a bank_n2_b bank_n2_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:3
