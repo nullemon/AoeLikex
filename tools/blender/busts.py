@@ -459,6 +459,11 @@ CAST.update(
     suryajikakde=who('turban', 'broad', 'short', '#8f5630', 46, '#9a3f22', 'quilt', '#d8b27a', None, red='#ece0c4', curl=.6, parts=(tq,)),
     kondaji=who('turban', 'lean', 'none', '#8a5230', 34, '#263a52', red='#7a2f1c', curl=.7, parts=(rings,)),
     annajidatto=who('turban', 'soft', 'none', '#b07a4c', 52, '#b07f28', robe='#8a1f22', red='#f1ead8', grey='grey', curl=.0, parts=(pearls, one)),
+    # Umrani, Nesari and Ponda, 1673 to 1675: no likeness of these four is known to us
+    bahlolkhan=who('turban', 'hard', 'full', '#bd8a5c', 46, '#4a2a52', red='#e2cfa0', mail=True, curl=.0, parts=(tr,)),
+    hambirrao=who('turban', 'broad', 'none', '#9a6036', 42, '#e6d8b8', red='#e07a1c', mail=True, curl=1.0, parts=(tq, rings)),
+    anandrao=who('turban', 'young', 'short', '#a5683e', 30, '#2f5078', 'quilt', '#a9c0d6', None, red='#d9a02c', curl=.6, parts=(rings,)),
+    muhammadkhan=who('turban', 'proud', 'full', '#b98256', 56, '#35543c', 'quilt', '#c9b26a', None, red='#e8dcc0', grey='grey', curl=.0, parts=(tr,)),
     kanhoji=who('turban', 'broad', 'none', '#94582f', 58, '#ddd2ba', robe='#8a1f22', red='#8a1f22', grey='grey', curl=.5, parts=(tq, rings)),
     moropant=who('turban', 'soft', 'none', '#a86c40', 40, '#86a9c6', robe='#d8ccb0', red='#c8301f', curl=.3, tache=.5, parts=(rings,)),
     netaji=who('turban', 'lean', 'short', '#a06238', 36, '#d6c8a4', 'quilt', '#9a5522', None, red='#c8501a', curl=.9, parts=(rings,)),
@@ -588,6 +593,10 @@ for k_, v_ in dict(
         prataprao=dict(hat_=hg('maratha', h=1.08, w=1.0, roll=-6), wide=1.0, jaw=1.12, chin=1.1, nose=1.08, hook=.7, beard=0., full=0., tache=1.35, tall=1.06, thick=1.0, turn=16, look='deep', brows=BLACK),
         ikhlaskhan=dict(hat_=hg('fluted', h=.95, w=.95), hat='helm', wide=.92, jaw=.84, nose=1.0, hook=.3, beard=0., full=0., tache=.4, tall=1.02, thick=.94, turn=20, look='open', brows=BLACK),
         daudkhan=dict(hat_=hg('ball', h=.92, w=1.0, roll=4), wide=1.06, jaw=1.15, cheek=1.1, nose=1.12, hook=.8, beard=1.2, long=1.2, tall=1.03, thick=1.07, turn=8, look='heavy', brows=GREY_),
+        bahlolkhan=dict(hat_=hg('afghan', h=.95, w=1.04, roll=6), wide=1.10, jaw=1.2, cheek=1.15, nose=1.14, hook=.6, beard=1.3, long=1.1, tache=1.0, tall=1.0, thick=1.10, turn=17, look='heavy', brows=BLACK),
+        hambirrao=dict(hat_=hg('maratha', h=1.12, w=1.06, roll=5), wide=1.10, jaw=1.25, chin=1.15, nosew=1.1, beard=0., full=0., tache=1.5, tall=1.0, thick=1.10, turn=8, look='open', brows=BLACK),
+        anandrao=dict(hat_=hg('maratha', h=.96, w=.94, roll=-9), wide=.92, jaw=.86, nose=1.04, hook=.5, beard=.7, long=.4, tache=.7, tall=1.06, thick=.92, turn=19, look='heavy', brows=BLACK),
+        muhammadkhan=dict(hat_=hg('kulah', h=.96, w=1.0), cap='#8a2430', wide=.98, jaw=1.0, cheek=1.1, nose=1.10, hook=.9, beard=1.2, long=1.3, tall=1.07, thick=.98, turn=6, look='deep', brows=GREY_),
         suryajikakde=dict(hat_=hg('ring', w=1.05, roll=-7), wide=1.12, jaw=1.3, nosew=1.25, beard=.8, long=.4, tache=1.2, tall=.95, thick=1.12, turn=18, look='heavy', brows=BLACK),
         kondaji=dict(hat_=hg('ring', w=.94, roll=9), wide=.90, jaw=.92, nose=1.05, hook=.4, beard=0., full=0., tache=.9, tall=1.07, thick=.92, turn=6, look='narrow', brows=BLACK),
         annajidatto=dict(hat_=hg('ball', h=.95, w=.95), wide=1.0, jaw=.9, cheek=1.25, nose=1.02, hook=.5, beard=0., full=0., tache=.45, tall=1.0, thick=1.03, turn=20, look='open', brows=GREY_),
@@ -601,6 +610,7 @@ for k_, v_ in dict(
     if 'hat_' in v_: q_, m_ = v_['hat_']; h_ = max(.368, (1.05 * (5 + (dict(deccan=18.1, kulah=20.8, afghan=19.2, timur=18.3, maratha=14.6, pagh=17.5, ring=14., ball=17.5, cone=20.4, fluted=19.4, pot=23., coif=14.4, kullayi=24., taj=24., sallet=16.6)[q_] - 5) * m_.get('h', 1.)) + (17.6 if q_ in ('cone', 'fluted', 'pot', 'coif', 'sallet') else 16.2)) / 100); CAST[k_].update(high=h_, z=1.448 + h_ / 2)      # high hats need a little more room; the lower edge stays
 CAST['mahmudbahmani'].update(high=.455, z=1.675)      # room for his plumes
 CAST['ismailadil'].update(high=.445, z=1.670)      # room for his plume
+CAST['shivajiraja'] = dict(CAST['shivaji'], extra=lambda f, m: (dress(('dots', '#ecd596', '#b9701f', '#1b1410', 3.6), None, '#7a1a24', does(torque, .9), does(pearls, 1, drop=6.), does(cloak, 'robe', (1,), 7.), rings)(f, m)))      # after the coronation: the same face, cloth of gold, a wine-red shawl
 FAMILIAR = dict(shivajirides='shivaji', krishnadevarayafoot='krishnadevaraya')      # other units that are the same person
 COLOURS, EYEWHITE = 56, (208, 184, 156)
 

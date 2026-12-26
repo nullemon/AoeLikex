@@ -44,6 +44,9 @@ export const CAMPAIGNS = [
     { id: 'stone', title: 'The Stone', place: 'Rajasthan', year: '1300 to 1301' },
     { id: 'lastgate', title: 'The Last Gate', place: 'Rajasthan', year: 'July 1301' },
   ] },
+  { id: 'krishnadevaraya', legend: 'Emperor Krishnadevaraya', house: 'Vijayanagara', age: 4, flag: 'vijayanagara', face: 'unit:krishnadevaraya', chapters: [
+    { id: 'diwani', title: 'The First Year', place: 'Telangana', year: '1509' },
+  ] },
   { id: 'sanga', legend: 'Maharana Sanga', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'khatoli', title: 'Khatoli', place: 'Rajasthan', year: '1517' },
     { id: 'dholpur', title: 'Dholpur', place: 'Rajasthan', year: '1518 or 1519' },

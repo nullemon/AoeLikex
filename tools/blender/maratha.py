@@ -4,21 +4,22 @@
     python3 tools/blender/maratha.py <outdir> <unit>:<dir>:<frame,frame>        chosen frames only; "test" picks a few that show him well
     python3 tools/blender/maratha.py <outdir> sheet:<unit>                      all eight directions into the game's sheet
     python3 tools/blender/maratha.py <outdir> look:<unit,unit>                  what is rendered so far, enlarged and at true size (look.png)
-    units: mavala, marathahorse, shivaji, shivajirides, bajiprabhu, rustamzaman, fazlkhan, litter, murarbaji
+    units: mavala, marathahorse, shivaji, shivajirides, bajiprabhu, rustamzaman, fazlkhan, litter, murarbaji, shivajiraja (after the coronation of June 1674)
 
 What is known (James Grant Duff, History of the Mahrattas, 1826, chapter 7). On foot: short drawers half way down the thigh, a long narrow band girt tightly
 about the loins, a turban, sometimes a cotton frock; sword, shield and matchlock. On horseback: tight breeches over the knee, a turban often held by a fold
 under the chin, a frock of quilted cotton, a cloth round the waist, sword and shield; the spear above all. He wrote 150 years later from Maratha papers.
 Shivaji: the portrait in the British Museum, painted about 1680 (picture on Wikipedia, "Shivaji"): pointed beard, long side locks, a gold-brown turban with a
 black plume, a jewel and strings of pearls, a white coat with thin yellow lines and small red flowers, crossed over the breast, a dark shawl over the shoulder,
-a sash, a straight sword with a gilt basket hilt. Ours: the shawl and sash in the player's colour, a younger face, the round shield, the grey horse;
+a sash, a straight sword with a gilt basket hilt. As crowned king (shivajiraja) the same man and the same face, a little older, no foreign crown and no sacred sign: the turban of the portrait with a
+plate of gold and jewels in front and more pearls, cloth of gold with a wine-red border, a wine-red shawl; that dress is ours. Ours: the shawl and sash in the player's colour, a younger face, the round shield, the grey horse;
 for Baji Prabhu, Rustam Zaman and Fazl Khan everything but age and rank (no portrait of the time was found; that Baji Prabhu held a sword in each hand is tradition);
 for the soldiers the colours, the cut of the frock, how the shield is painted, the horse's blanket and bags.
 """
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
 JOB = sys.argv[2].split(':'); LOOK, SHEET = JOB[0] == 'look', JOB[0] == 'sheet'; WHO_ = JOB[1] if SHEET else JOB[0]
-FOOT, HORSE = ('mavala', 'shivaji', 'bajiprabhu', 'murarbaji'), ('marathahorse', 'shivajirides', 'rustamzaman', 'fazlkhan', 'litter'); SIZES = {'murarbaji': .75, 'litter': .74, 'bajiprabhu': .77, 'rustamzaman': .76, 'fazlkhan': .75, 'mavala': .74, 'shivaji': .75, 'marathahorse': .73, 'shivajirides': .76}
+FOOT, HORSE = ('mavala', 'shivaji', 'shivajiraja', 'bajiprabhu', 'murarbaji'), ('marathahorse', 'shivajirides', 'rustamzaman', 'fazlkhan', 'litter'); SIZES = {'murarbaji': .75, 'litter': .74, 'bajiprabhu': .77, 'rustamzaman': .76, 'fazlkhan': .75, 'mavala': .74, 'shivaji': .75, 'shivajiraja': .77, 'marathahorse': .73, 'shivajirides': .76}
 sys.argv[2] = 'matchlockman:0' if WHO_ in FOOT else 'savar:0'      # pixel_art.py takes the room of the picture from this name
 import pixel_art as X, people as pe, mounted as mo, gunpowder as gu, moves_horse as mh, horse, bury as bu
 from core import *
@@ -47,16 +48,18 @@ GEAR['marathahorse'] = dict(skin='#a06238', torso='quilt', coat=('#efe2c2', '#b9
 GEAR['shivaji'] = dict(skin='#b57c4c', torso='tunic', coat=chintz(9), skirt=chintz(9), sleeve=chintz(4), long='#fbf6ea', dhoti='#efe6d2', nopleat=True, lapel=True, shawl=True, hem=.275,
                       beard='point', tache='up', hat='pagri', plain=True, cloth='#b98a34', trim='#e8c46a', shins='boot', boot=('#8a2a1c', GLD, '#efe6d2'), dagger=True)
 GEAR['shivajirides'] = dict(GEAR['shivaji'], dhoti=coat(5))
+BROCADE = pe.weave('dot', 13, .040, '#f3dfa6', '#c98a24')
+GEAR['shivajiraja'] = dict(GEAR['shivaji'], coat=edged(BROCADE, (.012, '#7a1a24'), (.010, GLD)), skirt=BROCADE, sleeve=edged(BROCADE, (.012, '#7a1a24'), (.010, GLD)), long='#f3dfa6', dhoti='#f3dfa6', torque=True, boot=('#7a1a24', GLD, '#f3dfa6'), hem=.285)
 GEAR['bajiprabhu'] = dict(skin='#94582f', torso='quilt', coat=('#c98a2e', '#7a3a16', CRM), edge=TEAM, sleeve=edged('#c98a2e', (.012, MAD), (.010, CRM)), dhoti=edged('#f3ead2', (.014, MAD), (.010, GLD)), nopleat=True, hem=.250,
                       beard=None, tache='droop', grey=True, hat='pagri', plain=True, cloth=TEAM, trim=GLD, shins='greave', torque=True, baldric=True, dagger=True)      # about forty-five, a broad man, grey in the moustache
 GEAR['rustamzaman'] = dict(skin='#b57c4c', torso='mail', mail=pe.MAIL, sleeve=edged('#1f5a4a', (.012, GLD)), long=edged('#1f5a4a', (.016, GLD)), dhoti=edged('#1f5a4a', (.014, GLD), (.018, CRM), (.008, GLD)), nopleat=True, hem=.275,
                       beard='full', tache='up', hat='helmet', metal='#b4bdc0', spire=True, trim=GLD, shins='boot', boot=('#5a2a18', GLD, CRM), baldric=True, dagger=True)
 GEAR['fazlkhan'] = dict(skin='#b98052', torso='mail', mail=pe.MAILG, sleeve=edged('#1f3a70', (.012, GLD)), long=edged('#1f3a70', (.016, GLD)), dhoti=edged('#1f3a70', (.014, GLD), (.010, CRM)), nopleat=True, hem=.275,
                       beard='short', tache='up', hat='pagri', cloth=TEAM, trim=GLD, shins='boot', boot=('#33201a', GLD, CRM), baldric=True, dagger=True)
-SPARED = ('shivaji', 'shivajirides', 'bajiprabhu', 'rustamzaman', 'fazlkhan')      # struck down, Shivaji is carried off, and the others flee or fall back: nobody sees them dying, so there are no such pictures
+SPARED = ('shivaji', 'shivajiraja', 'shivajirides', 'bajiprabhu', 'rustamzaman', 'fazlkhan')      # struck down, Shivaji is carried off, and the others flee or fall back: nobody sees them dying, so there are no such pictures
 GEAR['murarbaji'] = dict(skin='#9a6238', torso='tunic', coat='#f4ecd8', skirt=edged('#f4ecd8', (.010, INDIGO)), sleeve='#f4ecd8', long='#f4ecd8', dhoti='#b59a6c', nopleat=True, lapel=True, hem=.275,
                       beard=None, tache='up', hat='pagri', plain=True, cloth='#7a1a1e', trim='#a8483c', shins=None, barefoot=False, dagger=True)      # about forty, lean and quick; no portrait of his time is known
-KIN = dict(murarbaji='swordsman', bajiprabhu='swordsman', rustamzaman='savar', fazlkhan='savar', mavala='swordsman', shivaji='swordsman', marathahorse='savar', shivajirides='rajput')      # whose movements they share
+KIN = dict(murarbaji='swordsman', bajiprabhu='swordsman', rustamzaman='savar', fazlkhan='savar', mavala='swordsman', shivaji='swordsman', shivajiraja='swordsman', marathahorse='savar', shivajirides='rajput')      # whose movements they share
 for k, v in KIN.items():
     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
     for table in (pe.TIMES, pe.TWIN):
@@ -152,7 +155,7 @@ def firangi(rich=False):
     return make
 
 
-gu.ARMS.update(mavala={'sword': firangi()}, marathahorse={'spear': gu.lance, 'sabre': gu.sabre}, shivaji={'sword': firangi(True)}, bajiprabhu={'sword': firangi()}, murarbaji={'sword': firangi()}, rustamzaman={'spear': gu.lance, 'sabre': gu.sabre}, fazlkhan={'spear': gu.lance, 'sabre': gu.sabre}, shivajirides={'sword': firangi(True)})
+gu.ARMS.update(mavala={'sword': firangi()}, marathahorse={'spear': gu.lance, 'sabre': gu.sabre}, shivaji={'sword': firangi(True)}, shivajiraja={'sword': firangi(True)}, bajiprabhu={'sword': firangi()}, murarbaji={'sword': firangi()}, rustamzaman={'spear': gu.lance, 'sabre': gu.sabre}, fazlkhan={'spear': gu.lance, 'sabre': gu.sabre}, shivajirides={'sword': firangi(True)})
 
 
 # ------------------------------------------------------------------ a country horse: plain leather, no beads, no plume
@@ -253,7 +256,7 @@ def skirt(J, p, d, anim, i, item, look=chintz(10), cut=1, hem='#8a3a24', band=GL
 _dress = gu.dress
 def dress(J, role, sp, pel, hd):
     _dress(J, role, sp, pel, hd); gold = mat('#f0b030', .3, .6)
-    if role in ('mavala', 'shivaji', 'shivajirides', 'murarbaji'):
+    if role in ('mavala', 'shivaji', 'shivajiraja', 'shivajirides', 'murarbaji'):
         for o in list(J['shield'].children): bpy.data.objects.remove(o)
         dhal(J['shield'], .150)
     if role == 'bajiprabhu':      # no shield: a second sword
@@ -266,6 +269,15 @@ def dress(J, role, sp, pel, hd):
         J['hilt'] = gu._hilt(joint(g, (.035, 0, 0)), True); J['after'] = gu.side_arms
         if role == 'marathahorse': tube([(-.004, y * k, z) for y, k, z in ((1, .070, .046), (1, .068, .000), (1, .052, -.052), (1, .020, -.084), (-1, .020, -.084), (-1, .052, -.052), (-1, .068, .000), (-1, .070, .046))], .0095, mat(TEAM, .85), hd, seg=6)      # the fold of the turban under the chin
     if role == 'shivaji': J['after'] = skirt
+    if role == 'shivajiraja':      # standing and walking he is calm: the sword in its red sheath at his side, no shield. Only in a fight does he draw it
+        g = joint(pel, (.030, .128, .020)); g.rotation_euler = (0, R(-48), R(4)); rod((-.02, 0, 0), (-.50, 0, 0), .0165, mat('#7a1a24', .5), g, .012, seg=8); [ball(.020, gold, g, (x, 0, 0), (.8, .8, 1), seg=8) for x in (-.02, -.26, -.50)]
+        rod((.03, 0, 0), (.10, 0, 0), .0125, mat('#7a1f18', .7), g, seg=8); rod((.10, 0, 0), (.112, 0, 0), .028, gold, g, seg=12); box(.018, .024, .100, (.020, 0, 0), gold, g); hilt = [o for o in g.children_recursive if o.type == 'MESH'][4:]
+        def calm_(J, p, d, anim, i, item):
+            skirt(J, p, d, anim, i, item, look=BROCADE, cut=1.08, hem=GLD, band='#7a1a24'); rest = anim.startswith('idle') or anim == 'walk'
+            for o in J['shield'].children_recursive: o.hide_render = rest
+            for o in J['items']['sword'].children_recursive: o.hide_render = rest
+            for o in hilt: o.hide_render = not rest
+        J['after'] = calm_
     if role == 'murarbaji':      # his coat is tucked up for climbing: it ends above the knee, the gathered cloth lies over the sash
         def after(J, p, *a):
             if p['pitch'] > 25:      # face down: the feet lie stretched, not on their toes
@@ -273,7 +285,14 @@ def dress(J, role, sp, pel, hd):
             skirt(J, p, *a, look=lambda u, q: C('#f4ecd8'), cut=.57, hem=INDIGO, band='#f4ecd8')
         J['after'] = after; w = mat('#e9dfc6', .9)
         for y in (1, -1): tube([(.060, y * .100, .020), (.098, y * .062, .050), (.112, y * .022, .028), (.104, y * .012, -.030)], [.012, .020, .022, .010], w, pel, seg=8)
-    if role in ('shivaji', 'shivajirides'):
+    if role == 'shivajiraja':      # the plate of gold on the turban, set with stones, pearls hanging from it; long pearls on the breast, armlets
+        for y, h_, w_ in ((0, .058, 1.), (.026, .042, .8), (-.026, .042, .8), (.048, .026, .6), (-.048, .026, .6)): ball(.017, gold, hd, (.088 - abs(y) * .34, y, .070 + h_ * .42), (.38, w_, h_ / .022), seg=10); ball(.0075, mat('#b0202a' if y == 0 else '#1f8f5a', .22), hd, (.098 - abs(y) * .34, y, .076), (.6, 1, 1.2), seg=8); ball(.0070, mat('#fdf8ea', .3), hd, (.090 - abs(y) * .34, y, .078 + h_ * 1.35), seg=7)
+        tube([(-.006 + .096 * math.cos(a), .085 * math.sin(a), .054) for a in (2 * math.pi * k / 28 for k in range(28))], .0075, gold, hd, closed=True, seg=6)
+        for dp in (.135, .165): beads([on(a, .262 - dp * ((1 + math.cos(R(a))) / 2) ** 1.6, .024) for a in range(-120, 121, 12)], .0080, ('#fdf8ea',), sp, .015)
+        ball(.018, gold, sp, on(0, .090, .032), (.5, 1, 1.2), seg=10); ball(.0105, mat('#b0202a', .22), sp, on(0, .090, .042), (.5, 1, 1.2), seg=8)
+        for q in 'LR':
+            for z in (-.050, -.066): tube(pe.ringpts(.0425, .0415, z, n=16), .0075, gold, J['arm' + q], closed=True, seg=6)
+    if role in ('shivaji', 'shivajiraja', 'shivajirides'):
         black, ruby = mat('#15110f', .75), mat('#b0202a', .25)
         for k in range(-2, 3): tube([(-.050, -.020 + .008 * k, .118), (-.084, -.034 + .012 * k, .138), (-.126, -.050 + .015 * k, .126), (-.158, -.062 + .016 * k, .078 + .005 * abs(k))], [.006, .011, .012, .003], black, hd, seg=6)      # the black plume, bending back
         ball(.020, gold, hd, (-.036, -.012, .122), (1.1, 1, .9), seg=10); ball(.011, ruby, hd, (-.030, -.012, .138), seg=8); ball(.014, gold, hd, (.082, 0, .078), (.5, 1, 1.3), seg=10); ball(.008, ruby, hd, (.090, 0, .078), (.6, 1, 1.2), seg=8)
