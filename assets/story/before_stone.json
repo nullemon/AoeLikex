@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "stone_story",
+   "parts": [
+    {
+     "picture": "stone_story_1",
+     "text": "You are <b>Hammir Dev Chauhan</b>. Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan."
+    },
+    {
+     "picture": "stone_story_2",
+     "text": "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests. He wanted gold, and you answered that he would get only your sword."
+    },
+    {
+     "picture": "stone_story_3",
+     "text": "Now look down. Nusrat Khan rides along the gorge to see how the work goes on. He is not a man who sends others, and he comes too close."
+    },
+    {
+     "picture": "stone_story_4",
+     "text": "Your stone throwers need a long time to load. Aim well."
+    }
+   ]
+  }
+ ]
+}

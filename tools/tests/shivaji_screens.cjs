@@ -1,5 +1,5 @@
-// SHOTS=<folder> PORT=8123 LOOK=x,y node tools/tests/shivaji_screens.cjs <chapter> <w|l> <mode> <second ...>: plays a chapter with a practice player and takes a picture at each of these seconds.
-const { chromium } = require('playwright'), path = require('path'), SIZES = { w: [1440, 810], l: [844, 390, 1], p: [390, 844, 1] };
+// SHOTS=<folder> PORT=8123 LOOK=x,y node tools/tests/shivaji_screens.cjs <chapter> <w|f|l> <mode> <second ...>: plays a chapter with a practice player and takes a picture at each of these seconds.
+const { chromium } = require('playwright'), path = require('path'), SIZES = { w: [1440, 810], f: [1920, 1080], l: [844, 390, 1], p: [390, 844, 1] };
 (async () => {
   const [id, key, mode, ...at] = process.argv.slice(2), [width, height, touch] = SIZES[key], b = await chromium.launch(); let errors = 0;
   const c = await b.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch, deviceScaleFactor: touch ? 2 : 1 }), p = await c.newPage(); p.setDefaultTimeout(90000);
