@@ -932,3 +932,4 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_bajira
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story bayana_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_3
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_4

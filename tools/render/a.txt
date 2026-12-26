@@ -810,3 +810,4 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story mohi_story_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_3
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:2 > render-out/boats3/englishship-2.log 2>&1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_story_2

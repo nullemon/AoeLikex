@@ -550,3 +550,5 @@ mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher 
 mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher shoal > render-out/fisher/shoal.log 2>&1
 mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher shoal_low > render-out/fisher/shoal_low.log 2>&1
 COARSE=2 python3 tools/blender/fisher.py render-out/fisher sheet:fisher
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_3
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_1
