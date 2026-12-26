@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "ahmednagar_story",
+   "parts": [
+    {
+     "picture": "ahmednagar_story_1",
+     "text": "Ahmadnagar has too many kings. Four parties each want a different one, and one of them has called in the Mughal army. Now it lies around the fort, under Prince Murad, and the man who called it wishes that he had not."
+    },
+    {
+     "picture": "ahmednagar_story_2",
+     "text": "You are <b>Sultana Chand Bibi</b>. You once ruled Bijapur for a king who was too young, and now you hold this fort for a small boy, your brother’s grandson."
+    },
+    {
+     "picture": "ahmednagar_story_3",
+     "text": "The enemy is digging under your wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap."
+    }
+   ]
+  }
+ ]
+}
