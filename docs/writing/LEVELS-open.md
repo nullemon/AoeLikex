@@ -31,6 +31,20 @@ Checked on Ganges, Medium, seed 1 (21 soldiers against 0 at minute 60, no end). 
 
 **The game's part:** the position is won and the game gives what is needed to finish it. The good player, with five orders in three seconds, won Medium on Ganges 6 of 6 in a median of 22 minutes. A person with the same goods would queue five at a click, build farms with the spare wood, and march with 40. What the game does make long is the ending: every house and storehouse must be razed, and the rival rebuilds while his villagers live. That is a design choice, not a fault, but it is why a player who is "ahead" can still be 15 or more buildings from the end.
 
+**It holds on all eight lands, and for the losses too.** Over all 48 ordinary matches on Medium (medians):
+
+| Result | Matches | Orders not given | Wood unused at minute 20 / 30 | Its soldiers at 20 / 30 | Rival's soldiers at 30 |
+|---|---|---|---|---|---|
+| won | 15 | 73 % | 910 / 2,959 | 16 / 27 | 2 |
+| lost (about minute 34) | 23 | 77 % | 992 / 2,921 | 17 / 3 | 17 |
+| no end | 10 | 75 % | 843 / 2,037 | 16 / 16 | 16 |
+
+Won, lost and open look the same until minute 20: about 16 soldiers, nearly 1,000 wood unused, three orders in four not given. What decides the match is whether that small army survives the rival's first big march (20 men and more from minute 14 to 20). With nearly 3,000 wood lying unused at minute 30, a loss is the same fault as an open match: too few soldiers bought, one at a time. By land, wins of 6: Godavari 4, Mewar, Punjab, Odisha and Tungabhadra 2, Ganges, Kaveri and Narmada 1. No land is far from the others.
+
+**The newcomer on Medium is another matter.** It lost all 48, at about minute 28, and it does not hoard: at minute 30 it has 80 wood left and no soldiers, against 30. It simply has too few men when the rival's first real army comes. To make "newcomer wins Medium sometimes" true, either the rival on Medium would have to come later or smaller, or the newcomer is weaker than the people the aim means. Which of the two, this measurement cannot say.
+
+**Not one of your aims, but in the table:** on Hard the newcomer was wiped out before minute 15 in 42 of 48 matches, by an army of 20 at minute 7.
+
 **So the ordinary player's low rate on Medium measures the practice player's hand, not the level.** The aim "ordinary wins Medium half to two thirds" cannot be judged with it until it queues several soldiers per order (as Shift does), or until the farm rule follows the spare wood.
 
 ## The nine cells, all complete lands together
