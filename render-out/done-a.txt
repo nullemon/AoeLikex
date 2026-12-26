@@ -757,3 +757,4 @@ ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H
 LIVE=1 CAST=/tmp/introriv42_08 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm42 64-71
 LIVE=1 CAST=/tmp/introriv42_16 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm42 128-135
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_y_open
+mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_x_open_a3
