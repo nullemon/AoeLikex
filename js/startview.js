@@ -43,6 +43,29 @@ class Birds {
   }
 }
 
+// The same egrets as one flight of a whole flock, rendered with the light and the air of the picture (tools/blender/start_flock.py, tools/pack_flock.py). It comes past seldom. A small window goes along
+// with the flock; the pavilion stands before it. The sheets are fetched when the first flight is near.
+class Flock {
+  constructor(plan, sky, stage) {
+    this.p = plan; this.sky = sky; this.c = document.createElement('canvas'); this.c.className = 'birds'; [this.c.width, this.c.height] = plan.cell; this.g = this.c.getContext('2d');
+    const [w, h] = plan.cell, [W, H] = plan.picture; this.c.style.cssText = `width:${w / W * 100}%;height:${h / H * 100}%;visibility:hidden`; stage.append(this.c); this.t = 0; this.next = plan.first ?? 6; this.k = -1;
+  }
+  rise() { this.from = this.t; this.held = false; this.c.style.opacity = 1; }
+  draw(dt) {
+    this.t += dt; const { p, t } = this;
+    if (this.from === undefined) { if (this.held) this.c.style.opacity = Math.max(0, Math.min(1, (this.next - t) / 2));     // a boat that lies at its landing goes softly, among the moored ones, before the next puts off
+      if (t > this.next - 5 && !this.asked) { this.asked = true; Promise.all(p.sheets.map((s) => picture(AT + s))).then((s) => { this.sheets = s; }).catch(() => {}); } if (t < this.next || !this.sheets) return; this.rise(); }
+    const k = Math.floor((t - this.from) * p.fps + 1e-6); if (k === this.k || !this.sheets) return; this.k = k;
+    if (k >= p.at.length && p.hold) { this.held = true; this.from = undefined; this.k = -1; const [a, b] = p.wait || [45, 105]; this.next = t + a + Math.random() * (b - a); return; }
+    if (k >= p.at.length) { this.c.style.visibility = 'hidden'; this.from = undefined; this.k = -1; const [a, b] = p.wait || [45, 105]; this.next = t + a + Math.random() * (b - a); return; }
+    const { g, sky } = this, [w, h] = p.cell, [W, H] = p.picture, [x, y] = p.at[k], i = k % p.per;
+    g.globalCompositeOperation = 'copy'; g.drawImage(this.sheets[Math.floor(k / p.per)], (i % p.cols) * w, Math.floor(i / p.cols) * h, w, h, 0, 0, w, h);
+    if (sky) { g.globalCompositeOperation = 'destination-in'; g.drawImage(sky, -x, -y, W, H); }
+    if (p.fade) this.c.style.opacity = Math.min(1, k / (p.fade * p.fps), (p.at.length - 1 - k) / (p.fade * p.fps));     // a boat that has no shore to come from appears and goes softly
+    this.c.style.left = `${x / W * 100}%`; this.c.style.top = `${y / H * 100}%`; this.c.style.visibility = 'visible';
+  }
+}
+
 export class StartView {
   constructor(host) {
     this.host = host; this.on = false; this.seen = true; this.box = document.createElement('div'); this.box.className = 'startview'; this.box.setAttribute('aria-hidden', 'true');
@@ -73,7 +96,8 @@ export class StartView {
     for (const [end, type] of [['.webm', 'video/webm; codecs="vp9"'], ['.mp4', 'video/mp4; codecs="avc1.640028"']]) { const s = document.createElement('source'); s.src = stamped(AT + this.name + end); s.type = type; v.append(s); }
     this.parts = p.parts.map(({ name, cut, at }) => { const c = document.createElement('canvas'); c.className = 'part ' + name; [c.width, c.height] = [cut[2], cut[3]]; c.style.cssText = `left:${at[0] * 100}%;top:${at[1] * 100}%;width:${at[2] * 100}%;height:${at[3] * 100}%`; stage.append(c); return { cut, g: c.getContext('2d', { alpha: false }) }; });
     stage.append(v); const name = this.name;
-    Promise.all([picture(AT + 'birds.webp'), picture(AT + name + '_sky.webp')]).then(([strip, sky]) => { if (this.video !== v) return; const c = document.createElement('canvas'); c.className = 'birds'; stage.append(c); this.birds = new Birds(strip, sky, c, name === 'tall'); }).catch(() => {}); // without birds it is still a fine evening
+    if (p.flock) picture(AT + name + '_sky.webp').then((sky) => { if (this.video === v) this.birds = new Flock(p.flock, sky, stage); }).catch(() => {}); // a view with a rendered flight shows that one, the others keep the small drawn birds
+    else Promise.all([picture(AT + 'birds.webp'), picture(AT + name + '_sky.webp')]).then(([strip, sky]) => { if (this.video !== v) return; const c = document.createElement('canvas'); c.className = 'birds'; stage.append(c); this.birds = new Birds(strip, sky, c, name === 'tall'); }).catch(() => {}); // without birds it is still a fine evening
     return new Promise((ok) => { v.addEventListener('canplay', ok, { once: true }); v.addEventListener('error', ok, { once: true }); v.lastChild.addEventListener('error', ok, { once: true }); });
   }
 

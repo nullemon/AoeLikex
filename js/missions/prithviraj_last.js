@@ -129,7 +129,7 @@ export const tarain2 = {
     const guarded = !T.second || line.length > T.most * 0.4;
     if (M && !M.fled && guarded && M.hp < M.maxHp * 0.5) { M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Muhammad of Ghor. Thin out his riders first.'); } }
     if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Muhammad of Ghor!'); }
-    if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Muhammad of Ghor is wounded again, on the same field! His riders turn their horses to the north.'); for (const u of mine(g, 1)) { u.fled = true; } }
+    if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Muhammad of Ghor is wounded again, on the same field! His riders close round him.'); for (const u of mine(g, 1)) { u.fled = true; } }
     if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and the army still stands. Muhammad of Ghor has no fresh men left, and he turns back.'); for (const u of mine(g, 1)) u.fled = true; }
     if (T.broken) for (const u of mine(g, 1)) { const out = spot(...slant(8, 0)); if (far(u, out) < 9) leave(g, u); else go(g, [u], out); }
 
