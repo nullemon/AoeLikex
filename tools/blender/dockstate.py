@@ -43,7 +43,7 @@ def rise():
         if hull.any():      # the keel and its posts are laid when the walls begin, the ribs stand while the roof is made; the planks come last
             long = e[:, 0] > .30; keel = (e[:, 0] > 2.2) & (e[:, 1] < .14) & (hi[:, 2] < .62) | (e[:, 1] < .12) & (e[:, 0] < .60) & (e[:, 2] > .40); rib = ~long & (e[:, 1] > .15) & (e[:, 2] > .25)
             s = np.where(hull, (keel if k > 2 else False) | (rib if k > 3 else False), s)
-        for name, first in (('crane', 3), ('planks_pile', 3), ('trestle', 3), ('landing', 4)):
+        for name, first in (('dugout', 3), ('crane', 3), ('planks_pile', 3), ('trestle', 3), ('landing', 4)):
             m = np.array([name in q for q in w])
             if name == 'landing' and m.any(): s = np.where(m, (k > 3) | (k > 1) & (e[:, 2] > 2.2 * np.maximum(e[:, 0], e[:, 1])) | (k > 2) & (mid[:, 0] < .8), s)      # first the posts, then the boards from the bank outward
             elif m.any(): s = np.where(m, k >= first, s)
@@ -52,14 +52,14 @@ def rise():
         if AGE == 4: fine = np.array([bool(q & {'jali', 'arch', 'chhatri', 'bangla'}) for q in w]); s = np.where(fine & (k < 4), False, s)
         return s
     def put(k, c):
-        x0, y0 = -1.45, -1.30; Q.flagpole(-1.98, -1.98, 1.95)
+        x0, y0 = -1.45, -1.30; Q.flagpole(-1.98, 1.98 if SIDE in 'ur' and SIDE else -1.98, 1.95)      # never before the slip
         big = {1: lambda: (Q.poles_heap(-1.35, -1.20, 1.2, 5, 3, 0), Q.straw_heap(-.55, -1.55, 5, 10), Q.mortar(-.45, -.70, 1.)), 2: lambda: (Q.bricks_heap(-1.45, -1.15, 4, 3, 4, Q.FIREDB), Q.bricks_heap(-.60, -1.50, 3, 3, 3, Q.FIREDB, rot=8), Q.mortar(-.50, -.80, 1.05, '#d8ccb2', '#b8a98c'))}.get(AGE, lambda: (Q.block_heap(-1.40, -1.20, 3, 2, 3), Q.block_heap(-.55, -1.55, 2, 2, 2), Q.tripod(-.55, -.55, 1.1, .34)))
         z = {1: .02, 2: .22, 3: .26, 4: .30}[AGE]
         if k == 1: big(); [Q.rod((x, y, 0), (x + .02, y, .44), .045, Q.mat('#5e4128', .85, noise=.3, scale=14), seg=9) for x, y in ((.55, PIER[2] + .10), (.55, PIER[3] - .10), (1.25, PIER[2] + .10))]; return
         before = set(bpy.data.objects)
         if AGE == 1: k == 2 and Q.poles_heap(-1.30, -1.25, 1.1, 5, 2, 0); k == 3 and (Q.mortar(-.45, -1.45, .95), Q.poles_heap(-1.30, -1.20, .9, 4, 1, 0)); k == 4 and Q.straw_heap(-.9, -1.35, 5, 6)
         elif AGE == 2: Q.bricks_heap(-1.35, -1.25, max(1, 5 - k), 2, 5 - k, Q.FIREDB); k < 4 and Q.mortar(-.55, -1.45, .9, '#d8ccb2', '#b8a98c'); k == 4 and Q.tile_heap(-.70, -1.35, 3)
-        else: Q.block_heap(-1.35, -1.30, max(1, 5 - k), 1 + (k == 2), 4 - k // 2, *(([Q.STONEB] if False else []))); Q.basket(-.55, -1.45, .02, None); k == 2 and Q.tripod(-.60, -.95, 1.0, .28)
+        else: Q.block_heap(-1.35, -1.30, max(1, 5 - k), 1 + (k == 2), 4 - k // 2, *(([Q.STONEB] if False else []))); Q.basket(-.55, -1.45, .02, None)
         bpy.context.view_layer.update()
         for o in set(bpy.data.objects) - before:
             if o.type == 'MESH' and o.parent is None: o.location.z += z      # on the new quay
@@ -86,14 +86,14 @@ def rise():
 
 KEEP = {     # what stays of a burnt yard: the quays, the slip, feet of walls and posts, the posts in the water
     1: [(-2, .3, -2, 2, .16), (-1.95, -.05, .55, 1.95, .44), (.9, 2., -.95, 2., .60), (-.3, .3, -2., -1.6, .6), (.0, 1.1, .9, 1.8, .22)],
-    2: [(-2, .1, .40, 2, .24), (-2, .1, -2, -.6, .24), (0, 1.55, 1.05, 1.98, .24), (-2, 1.2, -.75, .5, .20), (-1.90, -.10, 1.5, 1.95, .62), (-1.95, -1.65, .6, 1.95, .50), (1., 1.4, -1.2, 1.4, .60), (-.3, .1, -2, -1.7, .6)],
+    2: [(-2, .1, .40, 2, .29), (-2, .1, -2, -.6, .29), (0, 1.55, 1.05, 1.98, .29), (-2, 1.2, -.75, .5, .20), (-1.90, -.10, 1.5, 1.95, .62), (-1.95, -1.65, .6, 1.95, .50), (1., 1.4, -1.2, 1.4, .60), (-.3, .1, -2, -1.7, .6)],
     3: [(-2, .1, .40, 2, .42), (-2, .1, -2, -.6, .28), (-2, 1.3, -.75, .5, .24), (-.5, .1, -2, -.7, .28), (-1.95, -.10, 1.5, 1.95, .75), (-1.95, -1.6, .6, 1.95, .62), (.9, 1.9, -1.4, 1.9, .30), (.9, 1.5, -1.3, -.6, .6)],
     4: [(-2, .1, .40, 2, .44), (-2, .1, -2, -.7, .32), (-2, 1.3, -.75, .5, .26), (0, 1.66, 1.1, 1.98, .32), (-.70, .05, 1.0, 1.95, .92), (-1.95, -.62, 1.5, 1.95, .76), (-1.95, -1.6, .6, 1.95, .62), (1., 1.6, -1.3, 1.4, .62)]}[AGE]
 
 
 def harm():
     import hurt as H, ruin
-    H.WHAT = ruin.WHAT = NAME; H.THINGS.update(DK.THINGS); H.SPEC[NAME] = dict(box=turned(SHED)); ruin.KEEP[NAME] = [turned(b) for b in KEEP]; H.Q.LATE |= {'coil', 'net', 'lantern', 'banner', 'bale', 'rolls'}; H.WOOD = AGE == 1
+    H.WHAT = ruin.WHAT = NAME; H.THINGS.update(DK.THINGS); H.SPEC[NAME] = dict(box=turned(SHED)); ruin.KEEP[NAME] = [turned((b[0] - .06, b[1] + .06, b[2] - .06, b[3] + .06, b[4] + .02)) for b in KEEP]; H.Q.LATE |= {'coil', 'net', 'lantern', 'banner', 'bale', 'rolls'}; H.WOOD = AGE == 1
     back = TURN.T; usual = ruin.Ruin.pose
     def pose(self, t):
         usual(self, t); r = np.random.default_rng(4)

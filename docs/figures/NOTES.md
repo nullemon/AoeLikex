@@ -286,3 +286,10 @@ A small plank boat of the rivers with two men: the older one paddles aft and hol
 - Known: dugouts are among the most used traditional fishing boats of India ([Dugout canoe](https://en.wikipedia.org/wiki/Dugout_canoe), read 26 December 2026).
 - Not looked up (the page on cast nets could not be opened): that a round net with weights on its rim is thrown by hand; this is general knowledge.
 - Ours: the boat, its faded blue-green strake, basket, trap, the men and their dress. No eye and no sign on the bow.
+
+## The river ghurab of the Mughals (`rivghurab`, `tools/blender/boats.py`, class `Nawab`)
+
+The unit was in `js/boats.js` and in the table of `js/sprites.js` but had no sheet: the game fell back on another boat. Now in `units`: 8 directions, idle 2, walk 4, attack 6, die 8. Proof: `rivghurab.png`.
+
+- Known (docs/boats.md, from [Grab (ship)](https://en.wikipedia.org/wiki/Grab_(ship)) and [Battle of Saraighat](https://en.wikipedia.org/wiki/Battle_of_Saraighat)): two or three masts, a low pointed prow, two guns firing forward over it and others from the sides; the Mughal river fleet of 1671 had large boats with up to 16 guns. The description of the ghurab is of 1750.
+- Ours: that the river ships of 1671 looked like it, the awning aft, the colours, the men.
