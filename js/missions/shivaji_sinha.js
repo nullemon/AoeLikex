@@ -37,7 +37,7 @@ export const sinhagad = {
     ROUNDS.forEach((r, k) => put(g, 'spearman', 1, O + r[0][0], O + r[0][1], 2, 2).forEach((u, n) => { u.round = k; u.leg = 1; u.watch = 1; u.lamp = n ? 0 : 1; }));
     for (const u of station([...put(g, 'udaybhan', 1, HALL.x + 4, HALL.y + 3), ...put(g, 'guardsman', 1, HALL.x + 4, HALL.y + 4, many(g, 6), 4), ...put(g, 'spearman', 1, HALL.x + 4, HALL.y + 6, many(g, 3), 5)])) { u.hut = 4; u.hold = 1; }
     put(g, 'tanaji', 0, FOOT.x, FOOT.y - 1); for (const u of put(g, 'mavala', 0, FOOT.x, FOOT.y + 1, 30, 6)) u.band = 1;
-    put(g, 'suryaji', 0, WAIT.x, WAIT.y); for (const u of [...put(g, 'mavala', 0, WAIT.x, WAIT.y + 1, 30, 6), ...put(g, 'archer', 0, WAIT.x, WAIT.y - 2, 6, 6)]) u.band = 2;
+    put(g, 'suryaji', 0, WAIT.x, WAIT.y); for (const u of [...put(g, 'pattabaz', 0, WAIT.x, WAIT.y + 1, 6, 6), ...put(g, 'mavala', 0, WAIT.x, WAIT.y + 2, 24, 6), ...put(g, 'archer', 0, WAIT.x, WAIT.y - 2, 6, 6)]) u.band = 2;
     g.task.n = soldiers(g, 1).length; mapped(g);
     hillstone(g); homes(g, [['cistern', 77, 57]], 1);
   },

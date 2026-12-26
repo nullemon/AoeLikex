@@ -247,11 +247,19 @@ export const jaitpur = {
 const GATE = spot(10, 57), MALCHA = spot(48, 85), OUT = spot(88, 105), TRENCH = [[14.5, 60], [19.5, 65], [23.5, 71], [27.5, 76]].map(([x, y]) => spot(x, y)), REACH = 8.5;
 export const SHOW = [spot(29, 44), spot(37, 60), spot(9, 84)], WINGS = [spot(62, 72), spot(38, 100)];
 const DEEP = 17, SURPRISE = 24, LONGEST = 145, FEAST = 285, SHUT = 410; // so far from the guns the sign is good; seconds that it helps; the gate opens at the latest; the armies set out; the last road is shut
+// Inside the wall: the main street from the Lahori gate to the palace, a street from the palace to the Delhi gate, one across from the Kashmiri to the Turkman gate, and the market place inside the Ajmeri gate.
+const STREETS = [[-2.7, 46, 0.7, 61], [2, 41.8, 14, 43.6], [-11, 51.2, -2, 52.6], [0, 49.2, 11, 50.4], [2.6, 50.6, 7.6, 56.4]];
+const DELHI = [
+  ['town', -3, 41], ['storehouse', 8, 40, 3], ['house', 10, 40], ['house', 12, 40, 3], // the palace; the Rajghat stairs
+  ['house', 2, 45, 3], ['house', 4, 45], ['house', 2, 47], ['house', 4, 47, 3], ['house', 9, 45, 3], ['house', 11, 45], // between the street to the Delhi gate and the one to the Turkman gate
+  ['market', 3, 51], ['house', 2, 56, 3], // the market place
+  ['barracks', -7, 47], ['house', -6, 45, 3], ['house', -10, 48, 3], ['house', -10, 54], ['house', -8, 54, 3], ['house', -6, 54], ['house', -6, 57, 3], ['house', 1, 59], // west of the main street, and by the gates
+];
 const guns = (p) => Math.min(...TRENCH.map((t) => far(t, p)));
 
 export const delhi = {
   names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', folk: true, nobuild: true, notrain: true,
-  land: city.with({ starts: [[48, 85], [12, 58]], wells: 0, sights: [['well', 24.5, 44.5], ['well', 33.5, 70.5], ['well', 48.5, 81.5], ['haystack', 48.5, 55.5], ['haystack', 80.5, 58.5], ['fruittree', 28.5, 81.5], ['fruittree', 30.5, 81.5], ['fruittree', 29.5, 79.5]] }),
+  land: city.with({ starts: [[48, 85], [12, 58]], wells: 0, paved: STREETS, sights: [['well', 7, 51.6], ['well', 24.5, 44.5], ['well', 33.5, 70.5], ['well', 48.5, 81.5], ['haystack', 48.5, 55.5], ['haystack', 80.5, 58.5], ['fruittree', 28.5, 81.5], ['fruittree', 30.5, 81.5], ['fruittree', 29.5, 79.5]] }),
   story: 'Three of the emperor’s generals are looking for you near Mathura. They are sitting at a feast, because they have heard that you were beaten and ran away. You are Peshwa Bajirao, and you have ridden round them. In front of you lies Delhi. You saw it once as a young man, riding with your father. You could take it. You will not: if you burn Delhi, you get nothing, but if you only frighten it, the emperor may give you Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.',
   hint: 'Beat the force that comes out of the gate, and be gone before the armies return.',
 
@@ -259,8 +267,7 @@ export const delhi = {
     begin(g, { phase: 'show', shown: [0, 0, 0], at: [0, 0, 0], said: 0, load: [2, 3, 4, 5] });
     clear(g, (e) => city.plan.wall.some(([x, y], k, W) => off(e.x - O, e.y - O, [[x, y], W[(k + 1) % W.length]]) < 1.6) || [MALCHA, GATE, OUT, ...SHOW, ...WINGS].some((p) => far(e, p) < 6) || TRENCH.some((t) => far(e, t) < 3) || far(e, spot(26, 70)) < 6);
     ramparts(g, city, 1); for (const b of g.ents) if (b.kind === 'building') calm(b);
-    for (const [type, x, y, style] of [['town', -2, 41, 0], ['town', 2, 48, 0], ['market', -1, 51, 0], ['market', 0, 56, 3], ['storehouse', 8, 44, 3], ['barracks', 5, 53, 0]]) { const b = raise(g, type, 1, O + x, O + y); if (b) { if (style) b.style = style; calm(b); } }
-    [[-9, 49], [-9, 52], [-6, 47], [-5, 50], [-5, 54], [-6, 58], [-3, 57], [-3, 53], [3, 53], [1, 58], [5, 57], [6, 50], [9, 49], [6, 47], [10, 41], [12, 44], [10, 46], [6, 41], [4, 44], [8, 41], [-3, 47], [3, 46], [12, 41], [-9, 45]].forEach(([x, y], k) => { const b = raise(g, 'house', 1, O + x, O + y); if (b) { if (k % 3) b.style = 3; calm(b); } });
+    for (const [type, x, y, style] of DELHI) { const b = raise(g, type, 1, O + x, O + y); if (b) { if (style) b.style = style; calm(b); } }
     for (const [x, y] of [[9, 66], [12, 67], [14, 65], [10, 70], [1, 65], [-2, 66], [3, 68], [34, 72], [36, 70], [58, 42], [60, 44], [49, 87], [51, 85]]) { const b = raise(g, 'house', 1, O + x, O + y); if (b) { b.style = 2; calm(b); } }
     for (let k = 0; k < 4; k++) for (const [d, e] of [[k, 0], [k, 4], [0, k], [4, k + 1]]) if (g.canPlace(0, 'wall', O + 41 + d, O + 38 + e, true)) { const w = g.addBuilding('wall', 1, O + 41 + d, O + 38 + e, true); w.style = 3; calm(w); } // the old fort by the river, half empty
     put(g, 'bajirao', 0, MALCHA.x, MALCHA.y)[0].firm = 1; ranks(g, 'marathahorse', 0, MALCHA.x + 1, MALCHA.y + 3, 22, 6);
