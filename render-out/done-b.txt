@@ -877,3 +877,4 @@ mkdir -p render-out/boats3 && for w in ghurab:3; do SAMPLES=12 python3 tools/ble
 mkdir -p render-out/boats3 && for w in ghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 LIVE=1 CAST=/tmp/introriv42_00 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm42 0-7
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=10 MARCH=1908-1919/1920@24 python3 tools/blender/pavilion.py render-out/startround_proof march:land,city,road
+LIVE=1 CAST=/tmp/introriv42_07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm42 56-63
