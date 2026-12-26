@@ -203,7 +203,8 @@ const ALLIES = [
   { name: 'The Second Ally', of: 'the second ally', words: 'A neighbour of Malwa. His fathers always stood on the right of the line, and he will stand nowhere else.', at: LEFT, men: { horseman: 10 } },
   { name: 'The Third Ally', of: 'the third ally', words: 'A neighbour of Malwa. His fields at home must be sown when the first rain falls.', at: between(LEFT, CENTRE, 0.5), men: { swordsman: 8, elephant: 2 } },
 ];
-const RAIN = { easy: 700, standard: 640, hard: 610 }, CALM = { easy: 40, standard: 26, hard: 22 }, TIRE = { easy: 0.9, standard: 1.45, hard: 1.7 }, READY = [0.6, 0.75, 0.26], EVERY = { easy: 100, standard: 85, hard: 84 }, RAIDS = { easy: 170, standard: 150, hard: 140 };
+const RAIN = { easy: 820, standard: 760, hard: 610 }, CALM = { easy: 60, standard: 45, hard: 22 }, TIRE = { easy: 0.6, standard: 0.85, hard: 1.7 }, READY = [0.6, 0.75, 0.26], EVERY = { easy: 125, standard: 112, hard: 84 }, RAIDS = { easy: 210, standard: 190, hard: 140 };
+const FIRST = { easy: 95, standard: 85, hard: 62 }, GRACE = { easy: 30, standard: 20, hard: 9 }, SLOW = { easy: 0.7, standard: 0.6, hard: 0.4 }; // FIRST: when the first riders come at the line. GRACE: seconds the villages may stand unguarded while riders are in them. SLOW: how much of his speed an ally keeps in making ready while he is fighting
 // RAIN: when the rain comes and the third ally goes home, whatever the others are doing. CALM: seconds before anybody loses patience. TIRE: patience lost in a second (of 100). READY: how fast each ally makes ready while his wish is kept. EVERY: seconds between the attacks on the line. RAIDS: between the rides at the villages
 const own = (g) => soldiers(g, 0).filter((u) => u.ally === undefined), ofAlly = (g, k) => mine(g, 0).filter((u) => u.ally === k && !u.fled);
 
@@ -221,7 +222,7 @@ export const sondani = {
 
   setup(g) {
     const D = F('Dashapura'), S = F('Sondani');
-    start(g, { a: ALLIES.map((A, k) => ({ p: 100, r: 0, gone: 0, moved: 0 })), wave: 0, next: 62, raid: 0, raidAt: RAIDS[g.difficulty] + 14, go: 0, gap: 0, alone: 0, said: {}, won: 0, end: '', empty: 0 });
+    start(g, { a: ALLIES.map((A, k) => ({ p: 100, r: 0, gone: 0, moved: 0 })), wave: 0, next: FIRST[g.difficulty], raid: 0, raidAt: RAIDS[g.difficulty] + 14, go: 0, gap: 0, alone: 0, said: {}, won: 0, end: '', empty: 0 });
     for (const [x, y] of [[-5, -5], [-1, -6], [3, -4], [-6, 0], [5, 0], [-4, 4], [0, 5], [4, 4], [-8, 5], [7, -6]]) calm(raise(g, 'house', 0, Math.floor(VILLAGES.x) + x, Math.floor(VILLAGES.y) + y));
     for (const [x, y] of [[-4, -4], [0, -6], [4, -3], [-6, 0], [-2, 3], [3, 3], [-5, 6], [1, -2]]) calm(raise(g, 'house', 0, Math.floor(D.x) + x, Math.floor(D.y) + y)); for (const [x, y] of [[4, 4], [7, 1]]) calm(raise(g, 'house', 0, Math.floor(S.x) + x, Math.floor(S.y) + y));
     for (const [x, y] of [[-5, -3], [-6, 3], [-2, 6]]) calm(raise(g, 'camp', 0, Math.floor(KING.x) + x, Math.floor(KING.y) + y));
@@ -264,8 +265,9 @@ export const sondani = {
     const kept = [watch >= WATCH, !!A[1].moved, true]; T.watch = watch; T.empty = raiders && !watch ? T.empty + 1 : 0;
     const place = (k) => (k === 1 && A[1].moved ? RIGHT : ALLIES[k].at), busy = A.map((a, k) => all.some((u) => far(u, place(k)) < 11)); T.busy = busy.indexOf(true); // an ally who is fighting makes ready slowly
     if (g.time > 70 && T.busy >= 0 && !T.go) once('busy', 'An ally who is fighting is slow to make ready. Help him to drive the riders off.', place(T.busy));
-    A.forEach((a, k) => { if (kept[k]) { a.p = Math.min(100, a.p + 0.8); a.r = Math.min(100, a.r + READY[k] * (busy[k] ? 0.4 : 1)); } else if (g.time > CALM[lvl] && !T.go && !(k === 1 && onRight < 3)) a.p = Math.max(0, a.p - TIRE[lvl]); }); T.free = !A[1].moved && onRight < 3 ? 1 : 0; // while the right stands empty the second ally waits, and is not angry
-    if (T.empty >= 9 && !T.go) A[0].p = 0; // once all three attack together nobody goes home over his wish any more: only the rain can still take the third if (A[0].p < 45) once('low0', 'The first ally is calling his men together. Too few are guarding his villages.', VILLAGES, true); if (A[1].p < 45) once('low1', 'The second ally has turned his horse round. He wants the right.', LEFT, true);
+    A.forEach((a, k) => { if (kept[k]) { a.p = Math.min(100, a.p + 0.8); a.r = Math.min(100, a.r + READY[k] * (busy[k] ? SLOW[lvl] : 1)); } else if (g.time > CALM[lvl] && !T.go && !(k === 1 && onRight < 3)) a.p = Math.max(0, a.p - TIRE[lvl]); }); T.free = !A[1].moved && onRight < 3 ? 1 : 0; // while the right stands empty the second ally waits, and is not angry
+    if (T.empty >= GRACE[lvl] && !T.go) A[0].p = 0; // once all three attack together nobody goes home over his wish any more: only the rain can still take the third
+    if (A[0].p < 45) once('low0', 'The first ally is calling his men together. Too few are guarding his villages.', VILLAGES, true); if (A[1].p < 45) once('low1', 'The second ally has turned his horse round. He wants the right.', LEFT, true);
     if (rain - g.time < 120) once('clouds', 'Clouds in the west. The third ally is packing already. Hurry!', ALLIES[2].at, true); if (g.time > rain) A[2].p = 0;
     const out = A.findIndex((a) => a.p <= 0);
     if (out >= 0) { // he goes home, and the riders come through the gap

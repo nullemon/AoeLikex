@@ -1,6 +1,6 @@
 // SHOTS=<folder> PORT=8123 ROBOT=rudrama_play.mjs LEVEL=standard node tools/tests/mouse_play.cjs <chapter> <mode>: a whole battle on the real page at 1920 by 1080, in real time, where every
 // order goes through the real mouse. The practice player only says what it wants (who, and where to); this script then does what a newcomer does: it brings the people into view, clicks twice on one of a kind (or drags a frame round
-// part of them, or clicks a single figure), scrolls to the place and presses the right button there. So it meets what no robot meets: figures that cannot be chosen, frames that catch the wrong people,
+// part of them, or clicks a single figure), scrolls to the place and presses the right button there (for a march that fights on the way: Q, then the left button). So it meets what no robot meets: figures that cannot be chosen, frames that catch the wrong people,
 // right clicks that land on a house or an enemy, orders that the page reads differently. It prints what was said, a line every half minute and the end, and takes a picture every minute.
 const { chromium } = require('playwright'), path = require('path');
 (async () => {
@@ -14,7 +14,7 @@ const { chromium } = require('playwright'), path = require('path');
   for (;;) {
     const s = await p.evaluate(([id, mode]) => {
       const g = app.game, want = [], real = g.cmdMove, said = []; for (const e of g.events) if (e.type === 'say') said.push(e.text);
-      if (!g.over) { g.cmdMove = (us, x, y) => { const kinds = {}; for (const u of us) (kinds[u.type] ||= []).push(u.id); for (const ids of Object.values(kinds)) want.push({ ids, x, y }); }; try { window.robot.PLAY[id](g, mode, g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 0)); } finally { g.cmdMove = real; } }
+      if (!g.over) { g.cmdMove = (us, x, y, fight) => { const kinds = {}; for (const u of us) (kinds[u.type] ||= []).push(u.id); for (const ids of Object.values(kinds)) want.push({ ids, x, y, fight: !!fight }); }; try { window.robot.PLAY[id](g, mode, g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 0)); } finally { g.cmdMove = real; } }
       const men = g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled), panel = document.querySelector('#tasks'); // what stands on the goal panel
       return { t: g.time, over: g.over, end: g.task && g.task.end, want, mine: men.filter((e) => e.owner === 0).length, foes: men.filter((e) => e.owner === 1).length, paused: app.paused, panel: panel ? panel.innerText.replace(/\s+/g, ' ').slice(0, 260) : '' };
     }, [id, mode]);
@@ -36,7 +36,7 @@ const { chromium } = require('playwright'), path = require('path');
         const q = await p.evaluate((ids) => { const ps = ids.map((i) => app.game.byId.get(i)).filter((u) => u && !u.dead).map((u) => app.renderer.project(u.x, u.y)); return ps.length ? [Math.min(...ps.map((q) => q[0])), Math.min(...ps.map((q) => q[1])), Math.max(...ps.map((q) => q[0])), Math.max(...ps.map((q) => q[1]))] : null; }, w.ids);
         if (q) { const x0 = Math.max(295, q[0] - 40), y0 = Math.max(75, q[1] - 60), x1 = Math.min(1875, q[2] + 40), y1 = Math.min(895, q[3] + 30); await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, { steps: 2 }); await p.mouse.move(x1, y1, { steps: 2 }); await p.mouse.up(); } }
       const got = await p.evaluate(([x, y]) => { const n = app.input.view.selected.size; app.renderer.centerOn(x, y); return n; }, [w.x, w.y]); if (!got) { missed++; if (process.env.DEBUG && missed < 12) console.log('missed', JSON.stringify(box), w.ids.length); continue; }
-      await p.waitForTimeout(60); const [sx, sy] = await p.evaluate(([x, y]) => { const f = app.game.ents.filter((e) => e.owner === 1 && e.kind === 'unit' && !e.dead && !e.fled && Math.hypot(e.x - x, e.y - y) < 1.2)[0]; if (f) { const [fx, fy] = app.renderer.project(f.x, f.y); for (const dy of [-14, -24, -6]) { const e = app.input.entityAt(fx, fy + dy, false); if (e && e.owner === 1) return [fx, fy + dy]; } } return app.renderer.project(x, y); }, [w.x, w.y]); if (OK(sx, sy)) { await p.mouse.click(sx, sy, { button: 'right' }); orders++; }
+      await p.waitForTimeout(60); const [sx, sy] = await p.evaluate(([x, y]) => { const f = app.game.ents.filter((e) => e.owner === 1 && e.kind === 'unit' && !e.dead && !e.fled && Math.hypot(e.x - x, e.y - y) < 1.2)[0]; if (f) { const [fx, fy] = app.renderer.project(f.x, f.y); for (const dy of [-14, -24, -6]) { const e = app.input.entityAt(fx, fy + dy, false); if (e && e.owner === 1) return [fx, fy + dy]; } } return app.renderer.project(x, y); }, [w.x, w.y]); if (OK(sx, sy)) { if (w.fight) { await p.keyboard.press('q'); await p.mouse.click(sx, sy); } else await p.mouse.click(sx, sy, { button: 'right' }); orders++; } // a march that fights on the way: the key Q (or the banner button), then the left button
     }
     await p.keyboard.press('Escape'); await p.waitForTimeout(700);
   }
