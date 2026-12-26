@@ -455,3 +455,4 @@ OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_truth
 OVER=1.5 python3 tools/blender/story_early.py render-out/story kasahrada_truth_2
 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_story_3
 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_story_1
+OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_3
