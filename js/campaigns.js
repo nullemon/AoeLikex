@@ -38,6 +38,9 @@ export const CAMPAIGNS = [
     { id: 'tarain', title: 'First Tarain', place: 'Haryana', year: '1191 CE' },
     { id: 'tarain2', title: 'Second Tarain', place: 'Haryana', year: '1192 CE' },
   ] },
+  { id: 'rudrama', legend: 'Rani Rudrama Devi', house: 'Kakatiya', age: 3, flag: 'kakatiya', face: 'unit:rudrama', chapters: [
+    { id: 'orugallu', title: 'The Lords Who Would Not', place: 'Telangana', year: 'about 1262' },
+  ] },
   { id: 'hammir', legend: 'Hammir Dev Chauhan', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:rajput', chapters: [
     { id: 'ranthambore', title: 'The First Siege', place: 'Rajasthan', year: 'spring 1291' },
     { id: 'hinduvat', title: 'The Guests', place: 'Rajasthan', year: 'about 1300' },

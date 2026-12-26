@@ -421,6 +421,55 @@ export const UNITS = {
     brief: 'You, with the king, your son. He gives courage.',
     desc: 'You, with your son, the king, beside you. Whoever sees him fights better. If you must flee, all is lost.',
   },
+  // ---- Rani Rudrama Devi (js/missions/rudrama.js). Stand-ins until they have figures of their own; she is led away, never struck down.
+  rudrama: {
+    name: 'Rani Rudrama Devi', art: 'rajput', hp: 760, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.7, los: 9, pop: 1, hero: true, flees: 0.05,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.5 },
+    brief: 'The Rani of the Kakatiyas. She must stay alive.',
+    desc: 'Daughter of King Ganapati. She rules under a king’s name, Rudradeva Maharaja, and rides in a man’s dress. If she must leave the field, all is lost.',
+  },
+  prasaditya: {
+    name: 'Prasaditya', art: 'rajput', hp: 560, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'A lord who stands by the Rani.',
+    desc: 'A lord of the Kakatiya kingdom. The chronicle of his own family says that he set the Rani firmly on her throne.',
+  },
+  kannaranayaka: {
+    name: 'Kannara-nayaka', art: 'guardsman', hp: 520, atk: 15, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.4, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'A minister of the old king.',
+    desc: 'A great minister. He served King Ganapati, and he looks at people for a long time before he speaks.',
+  },
+  gundayanayaka: {
+    name: 'Gundaya-nayaka', art: 'rajput', hp: 540, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'Chief of the Malyalas. He asks for a promise.',
+    desc: 'Chief of the Malyala family. Later he called himself a punisher of those who betray their lord.',
+  },
+  jannigadeva: {
+    name: 'Janniga-deva', art: 'rajput', hp: 540, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'Chief of the Kayasthas. A careful man.',
+    desc: 'Chief of the Kayastha family, with famous horsemen. He counts the banners on both sides before he chooses. His young brother is Amba-deva.',
+  },
+  ambadeva: {
+    name: 'Amba-deva', art: 'horseman', hp: 520, atk: 17, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.7, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'A Kayastha lord with fine horsemen.',
+    desc: 'Of the Kayastha family. He once called himself a pillar of the kingdom. Later he built a state of his own in the south and did not mean to give it back.',
+  },
+  mallikarjuna: {
+    name: 'Mallikarjuna-nayaka', art: 'rajput', hp: 560, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'A soldier of the Rani, later her general.',
+    desc: 'A soldier who rose to be the Rani’s general. He stayed beside her to the last day.',
+  },
+  machayanayaka: {
+    name: 'Machaya-nayaka', art: 'guardsman', hp: 520, atk: 15, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.4, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'A lord who opens his door to guests only.',
+    desc: 'A lord of the Kakatiya kingdom. A guest is safe in his hall, and an army is not welcome there.',
+  },
   // Peshwa Bajirao and those who ride with and against him: js/missions/bajirao.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
   bajirao: {
     name: 'Peshwa Bajirao', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 4.2, los: 22, pop: 1, hero: true, flees: 0.05,
