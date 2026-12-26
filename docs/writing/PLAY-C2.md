@@ -17,6 +17,7 @@
 | Narrai (*) | lost 2:06, 4:12, 4:13 | with luck, at best | yes, but not how the sign is given | almost: some men are stuck in trees | yes, 3:49 to 6:00 | no (Arjun Das is wounded) |
 | From the Edge (*) | lost 11:01, won 12:11 | with luck | yes | yes, with a snag | yes, about 4:55 | no |
 | Five Hundred Elephants | lost 4:20, won 10:12 | with luck | partly | yes, with a trap | yes, about 3:00 | no |
+| The Hydaspes | broken off 8:50, won 11:30 | with luck | mostly | yes, with traps | yes, about 11:25 | **yes, history text** |
 | Kasahrada (*) | won 2:45 | yes, but it ends too soon | yes | yes | yes, about 4:55 | **yes, history text** |
 | Sonpet | won 5:04 | probably | yes for the day, half for the night | yes, but the cannon are deaf at night | yes, 3:26 to 5:01 | **yes, history text** |
 | Kalinga | won 8:31 | yes, after one building battle | half | yes | yes, but slowly: 16:23 to 21:15 | no |
@@ -25,42 +26,46 @@
 | The Hot Dish | won 9:30 | yes | nearly | yes | yes, about 2:30 | no |
 | Kanchi | won 4:15 | yes | yes | yes | yes, 6:40 | no |
 | Baz Bahadur | won 5:00 | yes | yes | yes | yes, about 3:25 | no |
-| The Hydaspes | still being played | | | | | |
 
 (*) Already being mended by others.
 
 ## The worst faults of all
 
-1. **The Second Day can be won without giving one order**, in 4 of 14 runs. By hand it was lost three times. So the men do better alone than with a slow player. Also, no text says how a cannon is taken: three men with swords or spears beside it, and no enemy near.
+1. **The Second Day can be won without giving one order**, in 4 of 14 runs. By hand it was lost three times. Also, no text says how a cannon is taken: three men with swords or spears beside it, and no enemy near.
 2. **The Kings of the Forest was never won.** “Go for him, not for them” cannot be followed, because the men strike back at the king’s warriors by themselves, and at half of them lost the king is lost too. The grain lasts only 2:12. The white ring at the back path of the King of the Spring lies so near the great king that standing on it wakes him.
 3. **Narrai was never won.** Of the helpers from the wood, 7 to 11 stand locked between trees and cannot be moved. The last attack comes with 34 fresh men, one minute before evening.
 4. **From the Edge hides its last goal.** The panel shows nine lines and drops the rest (`js/ui.js:294`). “Beat Bhaddasala in the field” is the tenth. Nobody says to which village he goes.
 5. **Five Hundred Elephants:** a selection box that begins on a message does nothing, and the next order goes to the wrong men. The three crossings have names in the panel and none on the land or the small map.
-6. **Kasahrada is over before it has begun:** won at 2:45, in the second in which the last enemy column appears. The screen said that the way was closed “too early”, and just that won it.
-7. **Three Kings: a black hole in the new land.** Across the river, south-east of the city, a large part of the old field stays black, with a straight edge (`js/missions/pratap_land.js:29`). Everything round it is open.
-8. **The Gap in the Wall:** Prince Murad gives up at 40% health and then stands at the gap like a statue to the end. He cannot be attacked.
-9. **Kanchi:** the river in the south-east ends in the sand, as if cut off. And whoever does not press a button within 25 seconds keeps the king as a prisoner, which is the bad choice.
+6. **The Hydaspes:** the last attack lands at the camp without warning, while the army stands at the other fords. King Porus fell from 100% to 29% in 23 seconds.
+7. **Kasahrada is over before it has begun:** won at 2:45, in the second in which the last enemy column appears. The screen said that the way was closed “too early”, and just that won it.
+8. **Three Kings: a black hole in the new land.** Across the river, south-east of the city, a large part of the old field stays black, with a straight edge (`js/missions/pratap_land.js:29`). Everything round it is open.
+9. **The Gap in the Wall:** Prince Murad gives up at 40% health and then stands at the gap like a statue to the end. He cannot be attacked.
+10. **Kanchi:** the river in the south-east ends in the sand, as if cut off. And whoever does not press a button within 25 seconds keeps the king as a prisoner, which is the bad choice.
 
 ## The same fault in several battles
 
 - **“Army” takes only 60 men** and says so for about a second (`js/main.js:128`; seen in Baz Bahadur and Narrai). The rest stay behind and the player does not notice.
 - **Men run after the enemy by themselves** and are lost, or leave their post: The Second Day, Narrai, The Gap in the Wall.
 - **The defeat sheet hides the real cause** in The Kings of the Forest, Narrai and The Second Day, and tells half of it in From the Edge and Five Hundred Elephants.
+- **A right click with a building chosen sets the gather point without asking**, even at the enemy’s gate: new villagers walked there, two were lost (Kalinga, The Hydaspes). It happens because the pictures of the troops vanish while a building or a single man is chosen, and the click meant for them goes nowhere.
 - **Rings without names:** Baz Bahadur, Five Hundred Elephants, Sonpet, The Hot Dish. A name beside the ring would help everywhere.
 
 ## The new wide lands
 
-The walks are short enough (mostly 10 to 25 seconds) and the small maps stay readable. In the battles played so far nobody got lost. Three places look wrong: the black part in Three Kings, the cut river in Kanchi, and in Kasahrada the steep rocks, which are black blocks with square corners on the small map. The far country was mostly not visited.
+The walks are short enough (mostly 10 to 25 seconds) and the small maps stay readable. Nobody got lost. Three places look wrong: the black part in Three Kings, the cut river in Kanchi, and in Kasahrada the steep rocks, which are black blocks with square corners on the small map. The far country was mostly not visited.
+
+**Memory.** While The Hydaspes was played, the computer stopped the browser twice because its memory was full. Up to three games ran at the same time, so this is no proof of a fault. But the two processes that were stopped held about 2.1 and 1.8 GB. That is worth measuring on one game alone, above all for the mobile version.
 
 ## Named persons who die
 
-No story, goal, message, title or ending of a battle played tells or shows a named person dying. Three **history texts** do, and they also stand on the end sheet:
+No story, goal, message, title or ending of a battle played tells or shows a named person dying. Four **history texts** do, and they also stand on the end sheet:
 
 - The Second Day (`js/missions/durgavati.js:381`): Rani Durgavati “died by her own dagger rather than be captured. Two months later her son fell at Chauragarh”.
 - Sonpet (`js/missions/chandbibi.js:221`): “An officer called it treason, and she was killed” (Sultana Chand Bibi).
 - Kasahrada (`js/missions/naiki.js:120`): “Mularaja died soon afterwards, still young”, the child king.
+- The Hydaspes (`js/missions/porus.js:123`): “His son was among the dead”, the son of King Porus. In the battle itself the prince is only wounded and carried back (`:105`).
 
-All three are history as the books tell it. The owner decided on 26 December 2026 that the like text of The Old Queen (Rani Rudrama Devi) stays as it is. Whether that also holds for these three is for the owner to say.
+All four are history as the books tell it. The owner decided on 26 December 2026 that the like text of The Old Queen (Rani Rudrama Devi) stays as it is. Whether that also holds for these four is for the owner to say.
 
 Without a name: the husband of Rani Durgavati “was dead”, the father of Samrat Samudragupta “was dead” and in Kasahrada “The king of Gujarat was dead” (all in stories).
 
@@ -170,6 +175,28 @@ What the defeat sheet said: "keep him behind the elephants." Only half the cause
 Good: the best idea of the three. One wins by standing there, not by fighting, and the panel ("seen 19, need 22") makes it clear and exciting. The baggage hint is clever and true. The last try is announced 45 seconds before. The tent and the treaty are a fine end. Walks are short (10 to 20 seconds), nobody gets lost, the river and the fords look right, the small map is clear.
 Not seen: the defeats by bitterness and by a lost crossing, too many men at the tent, Easy and Hard.
 
+### The Hydaspes (`hydaspes`)
+Try 1: broken off at about 8:50, neither won nor lost (the test browser was stopped by the computer because memory ran out: see the end of “The new wide lands” above). It stood well: three crossings beaten, King Porus at 100%. (A new start broke off the same way after 50 seconds.) Try 2: won at 11:30 ("King Porus still stands"), King Porus at 16%. Medium. Slow newcomer: with luck. No defeat, but the last attack nearly took King Porus.
+1. Mostly. The hint: "Hold the camp and leave some elephants at the ford. Craterus crosses as soon as they are gone." At 0:04: "The king's son watches the upper ford with the chariots". The goals show King Porus, the Royal Hall and "Next crossing in 1:34". Missing: which ford is "the ford" (the elephants already stand near it, at the camp), where the upper ford is, and that the first crossing comes there, so that the prince needs help at once. The eye sign that shows the place comes at 1:02, only half a minute before the horsemen land.
+2. Yes. Foot, archers, elephants, chariots, King Porus, houses, fields and training all worked with the mouse. See faults 2, 4 and 5 for the traps.
+3. Yes: lost without an order in three of three runs (about 11:25).
+4. Yes, once, in the history text after the battle: "His son was among the dead" (`js/missions/porus.js:123`). He is the "Son of King Porus" of the battle; his name is not known. In the battle itself it says "The prince is wounded beside his chariot, and his men carry him back" (`:105`). So the two texts do not say the same. Alexander: "Alexander is wounded! His Companions close around him and pull him back to the ford" (`:88`). Defeat title: "King Porus is wounded and carried away" (`:126`, read in the code, not seen). Story after the battle: "many of Alexander's men died there" (no names). Cards of King Porus and his son: nobody dies.
+
+Faults, worst first:
+1. **Unfair.** The last attack lands right in front of the camp, where King Porus stands, while all four crossings before it came at the other two fords and the army is drawn up there. The words come only when the men are already ashore. King Porus went from 100% to 29% in 23 seconds, down to 16% at the end; two elephants beside him were lost. A slow newcomer loses here after 11 minutes. *Idea:* one line at about 10:00: "Craterus is putting his boats in the water in front of the camp. Bring the army home" (`js/missions/porus.js:25`).
+2. **Confusing.** The pictures of the troops go away when a building or one single man is chosen. Three times I pressed where "Horseman" or "Villager" had been, nothing happened, and my right click then went to the wrong ones: once it set the gather point of the Royal Hall far off in the dark and new villagers walked there, once a villager went alone and six stood idle for 30 seconds. *Idea:* keep the row of troops always in sight, or a short sound and "Nobody chosen".
+3. **Confusing.** The prince at the upper ford has only two chariots. In try 1 I looked at the camp first, and he was wounded 17 seconds after the landing. In try 2 I sent the foot and archers to him in the first seconds, and the first two crossings cost me three men. Everything depends on that, and nothing says it early. *Idea:* change the line at 0:04 to "… He has few men. Send him spearmen and archers" (`:31`).
+4. **Confusing.** The box around the elephants also takes King Porus, because he stands in the middle of them. I sent him to the upper ford by mistake. The message says nothing about it. *Idea:* put King Porus a few steps behind his elephants (`:52`).
+5. **Confusing.** A house that is still being built can hide behind finished houses. I could not hit it again with the right click, and it was not built for two minutes. The message "No room for more people. Build houses" came again and again. *Idea:* unfinished buildings could be hit first.
+6. **Confusing.** Several villagers sent to one ready field: one works, the others stand idle, and no word says why. Only the red number at Idle shows it.
+7. **Small.** The army is full at 60 people from about minute 5 ("You have 60 people, as many as there can be"), and an elephant already paid for waits at "0:00". From then on food and wood pile up without use.
+8. **Small.** Alexander is wounded and carried back at every crossing, four times in all, always with the same words. By the third time it feels funny. *Idea:* two or three different lines (`:88`).
+9. **Small.** The small number on a troop picture changes its meaning: with nothing chosen it counts all, with some chosen only those. I thought that I had lost three elephants.
+What the defeat sheet said: not seen, there was no defeat.
+
+Good: The night storm that slowly clears into day is beautiful, and the river, the wet ground and the elephants look right. The clock to the next crossing gives a clear rhythm. Each crossing has its own men and place. The messages when King Porus is hurt come early enough to save him. The end is warm: "one king to another".
+Not seen: Craterus crossing early (I always left elephants at the camp), both defeats, the far bank, the headland and most of the wide land (dark all the time). The parts I saw had no straight edges or empty corners. The way from the camp to the upper ford takes about 25 to 30 seconds on foot, which is fine.
+
 ### Kasahrada (`kasahrada`)
 Try 1: won at 2:45 ("He turns back"). 40 enemies beaten, 30 of ours lost. No second try, because the first was won.
 Slow newcomer: yes, I think. I gave only five orders: two for the Rani, one for the army, the Rani back to the camp, and one click on "Close the narrow way".
@@ -221,8 +248,8 @@ Try 1: won at 8:31 ("Kalinga is taken"). Medium. 61 dead on both sides. Slow new
 
 Faults, worst first:
 1. **Confusing.** I wanted to send the horsemen to look at the city. The Royal Hall was still selected, so the pictures of the troops were not there, and my right click on the small map set the gather point of the Royal Hall at the enemy's gate. New villagers walked there and two were killed. Only the small line "Gathering point set" told it. *Idea:* a gather point far outside the seen land could ask first, or villagers could never go to one that is in the dark.
-2. **Confusing.** The battle does not say what to do first. A newcomer who follows the hint and marches at once meets the guards at the near gates with 25 men and one elephant that breaks walls. (I built for 7 minutes; the quick way I did not try.) *Idea:* a second line in the hint: "First let the villagers gather, and train elephants for the gates".
-3. **Unfair, small.** While my army was away, a second sally killed 7 of 16 villagers in about 15 seconds and burned the archery range. The message came in time, but the army was already at the wall. *Idea:* say early once: "Leave some men at the camp".
+2. **Confusing.** The battle does not say what to do first. A newcomer who follows the hint and marches at once meets the guards at the near gates with 27 men, three of them war elephants. I guess that this is too few. (I built for 7 minutes; the quick way I did not try.) *Idea:* a second line in the hint: "First let the villagers gather, and train elephants for the gates".
+3. **Unfair, small.** While my army was away, a second sally killed 7 of 16 villagers in about 25 seconds and set fire to the archery range. The message came in time, but the army was already at the wall. *Idea:* say early once: "Leave some men at the camp".
 4. **Confusing.** The end came quickly and by surprise. From the first gate to the Royal Hall it took one minute, and the hall burned down in about 20 seconds under seven elephants. The text "The north and east gates have fewer guards" was not needed: the gate next to the camp fell in 30 seconds.
 5. **Small.** The button Idle moves the view to the idle man. If one gives the next order from the old picture in his head, it goes to the wrong place.
 6. **Small.** In the Royal Hall the button Demolish lies directly beside Villager. It asks "Tear it down? Press again", so nothing bad happened.
