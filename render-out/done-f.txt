@@ -708,3 +708,4 @@ mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/
 LIVE=1 CAST=/tmp/introriv41_14 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm41 112-119
 LIVE=1 CAST=/tmp/introriv41_06 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm41 48-55
 LIVE=1 CAST=/tmp/introriv41_13 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm41 104-111
+LIVE=1 CAST=/tmp/introriv42_14 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm42 112-119
