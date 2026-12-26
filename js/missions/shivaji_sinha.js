@@ -6,7 +6,7 @@ import { begin, tiles, hillstone, homes, tough } from './shivaji_land.js';
 import rock from '../lands/sinhagad.js';
 
 const FOOT = tiles([44, 78]), TOP = tiles([47, 65]), GATE = tiles([69, 41.5]), INSIDE = tiles([69, 44.5]), HALL = tiles([57, 57]), WAIT = tiles(rock.marks.Suryaji);
-const ROPE = 2.2, SNAP = 16, KNOT = 40, OPEN = 4, DAWN = 600; // seconds for one man on the rope; how many are up when it breaks; seconds until it is tied again; to open the gate; until morning
+const CLIMB = 3, ROPE = 2.2, SNAP = 16, KNOT = 40, OPEN = 4, DAWN = 600; // seconds for one man on the rope; how many are up when it breaks; seconds until it is tied again; to open the gate; until morning
 const WARY = { easy: 5, standard: 3.5, hard: 3 }; // seconds a watchman looks before he cries out
 const ROUNDS = [[[50, 60], [62, 66], [66, 74], [62, 66]], [[72, 46], [58, 54], [66, 60], [74, 52]]]; // two pairs with a lamp, each on its round
 const POSTS = [[69, 45, 5], [82, 45, 3], [67, 79, 3]]; // the watch at the gate, at the eastern end, above the southern gate
@@ -54,9 +54,10 @@ export const sinhagad = {
     // the rope: it carries one man at a time
     const foot = us.filter((u) => u.band !== 2 && u.type !== 'suryaji' && !u.up && far(u, FOOT) < 8).sort((a, b) => (b.type === 'tanaji') - (a.type === 'tanaji') || far(a, FOOT) - far(b, FOOT));
     if (T.snap && g.time > T.snap && T.snap > 0) { T.snap = -1; say(g, 'They have tied the rope again. Next man, up!'); ping(g, FOOT); }
+    for (const u of mine(g, 0)) if (u.climb) { const c = u.climb, f = Math.min(1, (g.time - c.t) / CLIMB); u.x = c.x0 + (c.x1 - c.x0) * f; u.y = c.y0 + (c.y1 - c.y0) * f; u.path = null; if (f >= 1) { u.climb = null; u.order = null; } else u.order = { t: 'wait', left: 2 }; } // the climb is seen: each man goes up the rock face in three seconds instead of standing above at once. A rope on the rock is still missing as a picture.
     if (T.snap <= 0 && foot.length) {
       T.rope += dt; if (T.rope > ROPE) {
-        T.rope = 0; const u = foot[0], p = g.map.nearestPassable(Math.floor(TOP.x + T.up % 4 - 1.5), Math.floor(TOP.y - Math.floor(T.up / 4) % 4)); if (p) { u.x = p[0] + 0.5; u.y = p[1] + 0.5; u.path = null; u.order = null; u.up = 1; T.up++; if (T.up === 1) { ping(g, TOP); say(g, 'The rope holds. Next man, up!'); } }
+        T.rope = 0; const u = foot[0], p = g.map.nearestPassable(Math.floor(TOP.x + T.up % 4 - 1.5), Math.floor(TOP.y - Math.floor(T.up / 4) % 4)); if (p) { u.climb = { x0: u.x, y0: u.y, x1: p[0] + 0.5, y1: p[1] + 0.5, t: g.time }; u.path = null; u.order = { t: 'wait', left: CLIMB + 1 }; u.up = 1; T.up++; if (T.up === 1) { ping(g, TOP); say(g, 'The rope holds. Next man, up!'); } }
         if (T.up === SNAP && !T.snap) { T.snap = g.time + KNOT; ping(g, FOOT); say(g, 'The rope has broken! Those who are up must do without the others for a while.', true); }
       }
     }
@@ -107,7 +108,7 @@ export const sinhagad = {
       T.last = g.time; for (const u of station(put(g, 'guardsman', 1, HALL.x + 4, HALL.y + 1, many(g, 3), 5))) u.hold = 1; g.cmdMove([K], HALL.x + 4, HALL.y + 2, false); K.back = g.time + 6; K.post = { x: HALL.x + 4, y: HALL.y + 2 };
       ping(g, K); say(g, 'Uday Bhan is wounded and steps back to the door. The last men of his house come out and stand before him.');
     }
-    if (!K && !T.duel) { T.duel = g.time; say(g, 'Uday Bhan has fallen, sword in hand. His men have nobody to lead them now.'); }
+    if (!K && !T.duel) { T.duel = g.time; say(g, 'Uday Bhan is beaten, sword in hand. His men have nobody to lead them now.'); }
 
     if (!A && !B) { T.end = 'brothers'; g.over = 'defeat'; }
     else if (T.duel && T.open && foes.length <= T.n * 0.3) { if (!T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } const hut = g.ents.find((e) => e.type === 'house' && !e.dead); if (hut) { hut.hp = hut.maxHp * 0.3; ping(g, hut); } say(g, 'The rest lay down their arms. On the hill a hut is burning, so that the Maharaj can see it.'); } else if (g.time > T.won + 7) { T.end = 'won'; g.over = 'victory'; } }

@@ -195,6 +195,15 @@ def ground(X, Y, m=None, z=.02):
 
 
 # ------------------------------------------------------------------ Royal Hall
+def hallsize(X0=1.70, g=1.93):
+    """How wide the Royal Hall stands, in every age (26 December: the heart of a town must be clearly its greatest house, 'a bit wider').
+    Gives the half width of the plinth and the half sizes of the paved plot. HALL=4 (usual): the plot stays 4 x 4 tiles and the plinth fills it
+    from side to side; nothing that stands on the ground passes the edge of the tiles, only the eaves do. HALL=5: a plot of 5 x 5 tiles with a
+    still wider house. HALL=old: as it was until 26 December."""
+    k = os.environ.get('HALL', 'old')      # old: the hall as the game has it, the middle of the compound (hallcourt.py); 4: a wider house on the same plot, a trial that was not chosen      # HALLTILES below follows it
+    return (X0, g, g) if k == 'old' else (X0 + .50, g + .50, g + .50) if k == '5' else (X0 + .26, g, g)
+
+
 def elephant(x, y, z, k, m):
     """Carved elephant looking to -Y."""
     j = joint(None, (x, y, z)); j.rotation_euler = (0, 0, R(-90)); j.scale = (k,) * 3; b = lambda *a, **q: ball(*a, **q)
@@ -222,18 +231,22 @@ def peacock(x, y, z, s, k=.5):
         a = R(70 + i * 15); p = Vector((-.10 + .82 * math.cos(a), 0, .26 + .82 * math.sin(a))); rod((-.10, 0, .26), p, .05, g, j, r2=.10); ball(.115, g, j, p, (1, .7, 1), seg=10); ball(.06, d, j, p + Vector((0, -.07, 0)), seg=8)
 
 
+HALLTILES = 5 if os.environ.get('HALL') == '5' else 4       # tiles along one side of the hall's plot
+
+
 def town():
     """A two-storeyed timber palace after the carved ones at Bharhut and Sanchi: pillared hall, railed terrace, long wagon-vault roof."""
     wood, w2, dark, gold, stone, mud, red, tim = WOOD(), WOOD2(), DARK(), GOLD(), STONE(), MUD(), RED(), TIMB(); white = mat('#f6ecd6', .9)
-    ground(1.93, 1.93); B = Blocks(); kerb(B, 1.99, 1.99, .06, .12)
-    X, Y0, Y1, F = 1.70, -1.02, 1.74, .56; cy = (Y0 + Y1) / 2; Yh = (Y1 - Y0) / 2     # plinth and its floor height
+    X, GX, GY = hallsize(); ground(GX, GY); B = Blocks(); kerb(B, GX + .06, GY + .06, .06, .12)
+    Y0, Y1, F = -1.02, 1.74, .56; cy = (Y0 + Y1) / 2; Yh = (Y1 - Y0) / 2     # plinth and its floor height
     # mud-brick plinth with a plastered, painted band between timber posts
     box(2 * X, 2 * Yh, F - .04, (0, cy, (F - .04) / 2), mud)
     for a in ((-X - .03, Y0 - .03, X + .03, Y0 - .03), (X + .03, Y0 - .03, X + .03, Y1 + .03)): bricks(B, *a, 0, 3, .19, .085, .12)
-    for x in (-1.70, -1.18, 1.18, 1.70): box(.12, .10, F, (x, Y0 - .03, F / 2), w2)
+    for x in (-X, -1.70, -1.18, 1.18, 1.70, X): box(.12, .10, F, (x, Y0 - .03, F / 2), w2)
     for k in range(5): box(.10, .12, F, (X + .03, Y0 + k * 2 * Yh / 4, F / 2), w2)
     box(2 * X + .16, 2 * Yh + .16, .07, (0, cy, F - .03), tim)
-    for k in range(12): B.add(-X + (k + .5) * 2 * X / 12, Y0 + .27, F + .012, 2 * X / 12 - .02, .60, .02, ['#a87044', '#9a6238', '#b57c4c'])
+    nk = round(2 * X / .283)
+    for k in range(nk): B.add(-X + (k + .5) * 2 * X / nk, Y0 + .27, F + .012, 2 * X / nk - .02, .60, .02, ['#a87044', '#9a6238', '#b57c4c'])
     for k in range(4):
         for i in (-1, 0, 1): y = Y0 + (k + .5) * Yh / 2 + i * .17; ball(.052, red, None, (X, y, .385), (.25, 1, 1), seg=10); ball(.02, white, None, (X + .012, y, .385), (.4, 1, 1), seg=8)
     # hall walls: white plaster, red dado with a dotted line, entrance block standing forward
@@ -254,7 +267,7 @@ def town():
     for y in (-.12, .46, 1.04): window(wx + .01, y, F + .72, 'E')
     # pillars, beam, railings
     px, y0, y1 = X - .13, Y0 + .13, Y1 - .13; ys = [y0 + k * (y1 - y0) / 4 for k in range(5)]
-    for x in (-px, -1.05, -.60, .60, 1.05, px): pillar(x, y0, F, top)
+    for x in sorted({-px, -1.56, -1.05, -.60, .60, 1.05, 1.56, px} if X > 1.9 else {-px, -1.05, -.60, .60, 1.05, px}): pillar(x, y0, F, top)
     pillar(px, y1, F, top)
     for y in ys[1:4]: pillar(px, y, F, top)
     for y in (y0, y1): box(2 * px + .3, .11, .11, (0, y, top + .05), w2)
@@ -263,10 +276,10 @@ def town():
     rail(X, Y0, X, Y1, F); rail(-X, Y1, -X, Y0, F)
     for x, y in ((X, Y0), (-X, Y0), (X, Y1)): box(.12, .12, .42, (x, y, F + .21), tim); finial(x, y, F + .42, .055)
     # rounded straw awning over the verandah, then the railed terrace
-    T = top + .30; canopy(0, cy, 1.90, Yh + .19, top - .06, .34, .36, skip=lambda p: abs(p.x) < .60 and p.y < -.5)
-    for k in range(18): x = -1.70 + k * .20; rod((x, Y0 + .05, top + .08), (x, Y0 - .15, top - .06), .022, w2, seg=6)
+    T = top + .30; canopy(0, cy, X + .20, Yh + .19, top - .06, .34, .36, skip=lambda p: abs(p.x) < .60 and p.y < -.5)
+    for k in range(round(2 * X / .2) + 1): x = -X + k * .20; rod((x, Y0 + .05, top + .08), (x, Y0 - .15, top - .06), .022, w2, seg=6)
     for k in range(15): y = Y0 - .06 + k * .20; rod((X - .05, y, top + .08), (X + .15, y, top - .06), .022, w2, seg=6)
-    tx, ty = 1.56, Yh - .15; box(2 * tx + .06, 2 * ty + .06, .10, (0, cy, T - .03), tim)
+    tx, ty = X - .14, Yh - .15; box(2 * tx + .06, 2 * ty + .06, .10, (0, cy, T - .03), tim)
     for s in (-1, 1): rail(s * .72, cy - ty, s * tx, cy - ty, T, .32)
     rail(tx, cy - ty, tx, cy + ty, T, .32); rail(tx, cy + ty, -tx, cy + ty, T, .32); rail(-tx, cy + ty, -tx, cy - ty, T, .32)
     for x, y in ((tx, -ty), (-tx, -ty), (tx, ty)): box(.11, .11, .38, (x, cy + y, T + .19), tim); finial(x, cy + y, T + .38, .05)
@@ -288,16 +301,24 @@ def town():
     for x in (-.98, 0, .98): _, z = vault((x, cy - .52, E + .30), -90, 0, .74, .27, .46, 4, detail=1); finial(x, cy - .52 - .71, E + .30 + z + .02, .042)
     _, z = vault((0, -.50, top + .04), -90, -.02, .70, .68, .90, 5, pots=1, ps=.06); finial(0, -1.17, top + .04 + z + .05, .085)
     for s in (-1, 1): rod((s * .60, y0, top - .25), (s * .60, -1.17, top + .05), .036, tim)
+    if X > 1.9:      # the wings: on each end of the terrace a small vaulted room on posts, its gable to the street like the entrance
+        wxc, ww = (rx + tx) / 2 + .02, min(.34, (tx - rx) / 2 - .05); wy0_, wy1_ = cy - ty + .16, cy + ty - .30; pz = T + .46
+        for s in (-1, 1):
+            for y in (wy0_ + .02, (wy0_ + wy1_) / 2, wy1_ - .02):
+                for q in (-1, 1): pillar(s * wxc + q * (ww - .03), y, T, pz, .05)
+            for q in (-1, 1): box(.08, wy1_ - wy0_ + .16, .08, (s * wxc + q * (ww - .03), (wy0_ + wy1_) / 2, pz + .02), w2)
+            _, z = vault((s * wxc, wy1_, pz + .04), -90, 0, wy1_ - wy0_ + .10, ww + .05, .52, 4, pots=2, ps=.05, detail=1); finial(s * wxc, wy0_ - .12, pz + .04 + z + .02, .05)
+            cloth(s * wxc, wy0_ - .05, pz - .02, .26, .40, tail=.10)
     # steps between cheek walls
-    n = 6; yf = -1.88; run = (Y0 - .02 - yf) / n
-    for k in range(n): h = F * (k + 1) / (n + .3); box(1.02, Y0 - (yf + k * run), h, (0, (Y0 + yf + k * run) / 2, h / 2), mat('#8f7448', .9, noise=.12, scale=9)); box(1.02, run + .05, .035, (0, yf + (k + .5) * run - .02, h), mat('#cdb27e', .9, noise=.12, scale=9))
+    SW = 1.26 if X > 1.9 else 1.02; EX = 1.24 if X > 1.9 else .94; n = 6; yf = -1.88; run = (Y0 - .02 - yf) / n
+    for k in range(n): h = F * (k + 1) / (n + .3); box(SW, Y0 - (yf + k * run), h, (0, (Y0 + yf + k * run) / 2, h / 2), mat('#8f7448', .9, noise=.12, scale=9)); box(SW, run + .05, .035, (0, yf + (k + .5) * run - .02, h), mat('#cdb27e', .9, noise=.12, scale=9))
     for s in (-1, 1):
-        x0, x1 = s * .51, s * .65; q = [(yf - .02, 0), (yf - .02, .14), (Y0, F + .08), (Y0, 0)]; V = [(x, y, z) for x in (x0, x1) for y, z in q]
+        x0, x1 = s * SW / 2, s * (SW / 2 + .14); q = [(yf - .02, 0), (yf - .02, .14), (Y0, F + .08), (Y0, 0)]; V = [(x, y, z) for x in (x0, x1) for y, z in q]
         mesh(V, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], stone, smooth=False)
         # elephants on pedestals, banners on tall poles
-        box(.44, .72, .20, (s * .94, -1.52, .12), stone); box(.50, .78, .05, (s * .94, -1.52, .045), stone); box(.50, .78, .05, (s * .94, -1.52, .235), stone)
-        elephant(s * .94, -1.49, .26, .66, mat('#c0a474', .8, noise=.12, scale=7, bump=.2))
-        bx, by = s * 1.82, -1.62; box(.20, .20, .12, (bx, by, .06), stone); rod((bx, by, 0), (bx, by, 2.18), .034, wood); bud(bx, by, 2.18, .085); cloth(bx, by - .05, 2.06, .40, 1.05, tail=.20)
+        box(.44, .72, .20, (s * EX, -1.52, .12), stone); box(.50, .78, .05, (s * EX, -1.52, .045), stone); box(.50, .78, .05, (s * EX, -1.52, .235), stone)
+        elephant(s * EX, -1.49, .26, .66, mat('#c0a474', .8, noise=.12, scale=7, bump=.2))
+        bx, by = s * min(X + .12, GX - .11), .31 - GY; box(.20, .20, .12, (bx, by, .06), stone); rod((bx, by, 0), (bx, by, 2.18), .034, wood); bud(bx, by, 2.18, .085); cloth(bx, by - .05, 2.06, .40, 1.05, tail=.20)
     for y in (ys[1] + .3, ys[2] + .35): cloth(X + .085, y, F + .33, .30, .52, 'y', tail=.14)
     B.done()
 
@@ -422,5 +443,5 @@ def foundation(n):
     return go
 
 
-if __name__ == '__main__': run({'town': dict(fn=town, size=4, up=260, side=240, colours=88), 'tower': dict(fn=tower, size=2, up=240, side=230, colours=72),
+if __name__ == '__main__': run({'town': dict(fn=town, size=HALLTILES, up=260, side=300, colours=88), 'tower': dict(fn=tower, size=2, up=240, side=230, colours=72),
      **{'foundation%d' % n: dict(fn=foundation(n), size=n, up=84 + 24 * n) for n in (2, 3, 4)}})
