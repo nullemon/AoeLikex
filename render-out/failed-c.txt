@@ -98,3 +98,5 @@ picture 72 103.4 s
 04:31.648  render           | Saved: '/home/user/AoeLikex/render-out/introfilm38/elephant/0073.png.part.png'
 picture 73 102.6 s
 Killed
+exit 2  mkdir -p render-out/boats3 && for w in kosa:6 kosa:7; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
