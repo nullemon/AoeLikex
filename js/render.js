@@ -243,10 +243,10 @@ export class Renderer {
       const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
       if (c.t >= gone || !game.visibleAt(c.x, c.y)) continue;
       const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', wet ? Math.min(c.t, 0.79) : c.t); // in the river nobody turns to earth and bones: the water takes him (an elephant already when it falls on the bank: half of it lies in the river)
-      const [sx, sy] = toScreen(c.x, c.y);
-      if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
-      ctx.globalAlpha = c.t > fade ? 1 - (c.t - fade) / (gone - fade) : 1;
-      if (!bones && !wet) {
+      const [sx, sy] = toScreen(c.x, c.y), engine = UNITS[c.type].cls === 'gun', wreck = engine && !game.mission && (UNITS[c.type].lob || UNITS[c.type].front); // a machine does not bleed, and one of wood is gone in its dust
+      if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my || (wreck && c.t > 0.9)) continue;
+      ctx.globalAlpha = wreck ? 1 - c.t / 0.9 : c.t > fade ? 1 - (c.t - fade) / (gone - fade) : 1;
+      if (!bones && !wet && !engine) {
         const p = this.sprites.bloodPool(), g = Math.min(1, Math.max(0, c.t - 0.3) / 2) * UNITS[c.type].radius * 3.2;
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(p, sx - 20 * g, sy - 10 * g, 40 * g, 20 * g);

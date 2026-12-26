@@ -55,4 +55,6 @@ Improvements for walls and gates, each one visible on the building. The book was
 - Mysore rocket (page above): iron tube about 20 cm long and 4 to 8 cm thick on a bamboo, some with a blade. Tiger stripes on the clothes of Tipu Sultan's soldiers: [The Man in the Tiger Mask](https://openthemagazine.com/columns/the-man-in-the-tiger-mask) (seen only as a search result); their colours in the game are ours.
 - Longbowman of King Porus: Arrian, Indica 16 (bow as long as the man, set on the ground and pressed with the left foot, arrow of three cubits, cotton tunic to the middle of the shin, dyed beards, white leather shoes, broad sword). From memory of the text; the page was not opened again.
 - Figures: `tools/blender/soldiers.py` (longbowman, pattabaz, khandait, rocketman).
+- Mahashilakantaka and Rathamusala: `tools/blender/magadha.py`; no picture and no remains are known, every form is ours. In the game only for Magadha, from the Nagar Age.
+- Who breaks walls in open matches: war elephants everywhere from the Gram Age (we give them the work of a ram), stone throwers from the Kila Age (well attested about 1300; for 880 to 1100 a guess), cannon in the Shahi Age (Mewar had few). Riders hit engines harder; oxen are never harmed.
 - Still to be opened and checked: urumi, valari, chakram, Mahashilakantaka, Rathamusala, Arthashastra book 2 chapter 18.
