@@ -640,3 +640,4 @@ OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ahmednagar_m
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes skanda:2
