@@ -273,9 +273,9 @@ OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_4
 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes shivsingh:4
-AGAIN=2 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes murad:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:0
+AGAIN=2 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes suhail:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes rahim:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:0
@@ -299,4 +299,3 @@ W=1200 H=1200 SAMPLES=110 THREADS=2 python3 tools/blender/storypage.py render-ou
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:1
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:7

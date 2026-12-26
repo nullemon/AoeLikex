@@ -603,3 +603,5 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:5
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 2,14,26,38,50,62,74,86
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 8,20,32,44,56,68,80,92

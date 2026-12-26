@@ -640,7 +640,7 @@ def move_(what):
     if what == 'army':
         import opening_land as LA
         F = LA.army_flags(); [f.run(96, 3., sub=18) for f in F]; return pack('army', {'flag%d' % i: f.rec for i, f in enumerate(F)})
-    if what == 'horses': Z = {'hair%d' % i: np.array([np.concatenate(h) for h in r.hair], np.float32) for i, r in enumerate(riders())}; F = rider_flags(); [f.run(96, 3., sub=20) for f in F.values()]; Z.update({'flag%d' % i: f.rec for i, f in F.items()}); return pack('horses', Z)
+    if what == 'horses': Z = {'hair%d' % i: np.array([np.concatenate(h) for h in r.hair], np.float32) for i, r in enumerate(riders(dressed=False))}; F = rider_flags(); [f.run(96, 3., sub=20) for f in F.values()]; Z.update({'flag%d' % i: f.rec for i, f in F.items()}); return pack('horses', Z)
     n = {'elephant': 96}[what]; b = bull_for(what); pack_bull(what, ears_clear(b, b.run(0, n + 1, FPS, warm=4.)))
 
 
@@ -712,10 +712,10 @@ def gait_of(i):
     import opening_horse as HO
     sd, x, y, _, _ = HORSES[i]; T, v, ph, lead, way, _ = GAITS[i]; return HO.Canter(T, v * T, -ph * T, x + v * -ph * T, y, lead, land_at, seed=sd, own=way)
 def land_at(x, y): return float(height(np.array(float(x)), np.array(float(y))))
-def riders(kept=None, n=96):
+def riders(kept=None, n=96, dressed=True):
     import opening_army as OA, opening_land as LA; L = []
     for i, (sd, x, y, _, f) in enumerate(HORSES):
-        g = gait_of(i); L.append(OA.Rider(sd, g.x0, y, g.T, g.L, t0=g.t0, cache=CAST, n=n, wind=OC.Wind((-1., .5, 0), .35, 40 + i), flag=None if f is None else LA.FLAGS[f][0] - .5, lance=i % 3 != 2, kept=None if kept is None else kept['hair%d' % i].astype(float), ground=land_at, lead=GAITS[i][3], horse=GAITS[i][4], man=GAITS[i][5]))
+        g = gait_of(i); L.append(OA.Rider(sd, g.x0, y, g.T, g.L, t0=g.t0, cache=CAST, n=n, wind=OC.Wind((-1., .5, 0), .35, 40 + i), flag=None if f is None else LA.FLAGS[f][0] - .5, lance=i % 3 != 2, kept=None if kept is None else kept['hair%d' % i].astype(float), ground=land_at, lead=GAITS[i][3], horse=GAITS[i][4], man=GAITS[i][5], dress=(i, float(os.environ.get('CLOTH', .0065 if i < 2 else .009))) if dressed else None))
     return L
 def rider_flags():
     import opening_land as LA
@@ -727,8 +727,8 @@ def rider_uv(): return next(iter(rider_flags().values())).uv
 
 def draw_horses(frames):
     """Riders at a full gallop, the camera rides beside them."""
-    import bpy, time, tempfile, opening_army as OA, opening_land as LA
-    tmp = tempfile.mkdtemp(); sun = (64., 10.); K = unpack('horses'); s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, 10, True, 1.6; s.render.motion_blur_shutter = .32; cam.data.lens = 58; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; M = LA.stuffs(); R_ = riders(K); T = [LA.Troupe(r, M, 'rider') for r in R_]; v = R_[0].gait.v; fl = []
+    import bpy, time, tempfile, opening_army as OA, opening_land as LA, opening_dress as OD
+    tmp = tempfile.mkdtemp(); sun = (64., 10.); K = unpack('horses'); s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_biased, c_.volume_step_rate = 4, 2, 10, True, 1.6; s.render.motion_blur_shutter = .32; cam.data.lens = 58; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; M = OD.stuffs(LA.stuffs()); R_ = riders(K); T = [LA.Troupe(r, M, 'rider') for r in R_]; v = R_[0].gait.v; fl = []
     for i, (_, _, _, _, f) in enumerate(HORSES):
         if f is not None: q = K['flag%d' % i].astype(float); fl.append((R_[i], Mover(flat_mesh('riderflag', q[0], OC.grid_faces(33, 21), LA.flag_plain('riderflag%d' % i, LA.FLAGS[f][3], '#b98a3a'), dict(at=np.c_[rider_uv(), 0 * rider_uv()[:, :1]]))), q))
     ground(-14, 48, -10, 14, .06); g = np.random.RandomState(6); spots = []

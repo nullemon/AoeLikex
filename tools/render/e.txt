@@ -421,3 +421,4 @@ mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-ou
 mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:6
 mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:0
 mkdir -p render-out/moropant && python3 tools/blender/footheroes.py render-out/moropant moropant:2
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 4,16,28,40,52,64,76,88
