@@ -103,7 +103,7 @@ Everything about the stone comes from Wikipedia, which gives a report in The Hin
 | Stone wall by King Ganapati, about 1.2 km across, made higher by the Rani | Right | [Warangal Fort](https://en.wikipedia.org/wiki/Warangal_Fort): 1.21 km, raised to 8.8 m |
 | Her outer wall of earth and its ditch came later | Right | About 2.4 km across, ditch about 46 m wide |
 | The real wall is round | Right | All sources say circular |
-| Four gates, to the four winds | Right | “Gateways at the four cardinal points”, says the [Archaeological Survey of India](https://asihyderabadcircle.com/menu?l=1&menuid=23). Do not mix them up with the four famous carved arches: those stood round the great temple |
+| Four gates, to the four winds | Right | “Gateways at the four cardinal points”, says the [Archaeological Survey of India](https://asihyderabadcircle.com/menu?l=1&menuid=23). The page did not open for us; we know its words from a web search. Do not mix them up with the four famous carved arches: those stood round the great temple |
 | The game's one gate looks north-west | **Not true to the place**, and the file says so | No real gate looks that way. West would be nearer to the truth, and Hanamkonda lies north-west of it |
 | Eight sides, 32 tiles wide instead of 6 | Right as described | At 190 m a tile the real wall is 6 tiles |
 | Square towers on the wall | Left out | The real wall has 45 big square bastions and a ditch with water. If the fort is drawn again, add them |
