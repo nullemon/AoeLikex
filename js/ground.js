@@ -337,7 +337,9 @@ const dep0 = (edge) => Math.min(1, Math.max(0, (edge - 0.5) * 3)); // 0 at the w
 
 // Fill a canvas with the part of the map (in map pixels) that starts at (x0, y0) and is w x h large, for the piece (ci, cj) of C x C tiles.
 // low: half the detail, for the zoomed-out view. Returns the foam along its shores, if it has any.
-export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
+export function paintGround(...how) { const work = groundWork(...how); for (;;) { const q = work.next(); if (q.done) return q.value; } }
+// The same in small pieces: it stops (yield) every few rows, so that the picture on the screen need not wait for it (render.js drawTerrain()).
+export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
   const S = tex[low ? 1 : 0], { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
   const wrap = (v, n) => ((v % n) + n) % n, F = groundFields(map), { mid, fine, grain, wobble } = noise, N = map.size, { G, gw, own } = survey(map, x0, y0, w, h);
   const gTint = lit(LOOK.grass, LOOKS.classic.grass).map((c, n) => c * [1.05, 0.99, 0.86][n]), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] ** 0.3 : 1)), sTint = dTint.map((c, n) => c * [0.98, 0.99, 0.95][n]), bedrock = S[map.land.crag] || S.rock, dark = map.land.crag === 'basalt', ochre = !dark ? [1.07, 0.99, 0.84] : S.basalt ? [1.04, 1, 0.96] : [0.72, 0.68, 0.62], ruddy = map.land.soil ? 0.35 : 1, none = [1, 1, 1], straw = [1.66, 1.46, 1.00], shoot = [1.02, 1.30, 0.62], clay = [1.05, 1, 0.88], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
@@ -345,7 +347,9 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
   const stairs = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h);
   const row = new Float32Array(WAYS * gw), cell = STEP * dens, glass = mirror(map, F, sprites, x0, y0, w, h, dens);
   const hill = F.hill && raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) }); // the hills first: what they hide need not be painted
+  yield;
   for (let y = 0; y < ph; y++) {
+    if (y % 8 === 7) yield;
     const fy = (y + 0.5) / dens + y0, sy = Math.floor(fy), half = w / 2 * (1 - Math.abs(fy - midY) / (h / 2)) + 14; // a rim to see what lies next door
     const ty = wrap(y + py0, TH) * TW, ty2 = wrap(y + py0 + Math.round(101 * dens), TH) * TW, gy = ((y + py0) & 255) * NS;
     const rowA = ((sy * 2) & 255) * NS, rowB = ((sy * 2 + 37) & 255) * NS;
@@ -429,8 +433,8 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
     }
   }
   if (hill) for (let i = 0; i < hill.dim.length; i++) if (hill.dim[i] && kinds[i] !== WATER) { const k = 1 - hill.dim[i] / 60 * 0.17, n = i * 4; d[n] *= k; d[n + 1] *= k; d[n + 2] *= k * 1.03; } // the shadow of the hill on the plain
-  ctx.putImageData(id, 0, 0);
-  strew(ctx, sprites.raw['../ground/bits.png'], kinds, pw, ph, x0, y0, dens);
+  yield; ctx.putImageData(id, 0, 0);
+  yield; strew(ctx, sprites.raw['../ground/bits.png'], kinds, pw, ph, x0, y0, dens); yield;
   const plants = sprites.raw['../ground/plants.png'], pw1 = plants.width / EACH, ph1 = plants.height / PLANTS, pz = dens * 64 / pw1;
   const lanes = F.lanes.filter((q) => apart((midY / HH + midX / HW) / 2, (midY / HH - midX / HW) / 2, q) < 14);
   for (const o of onShelf(F, x0 - 130, y0 - 130, x0 + w + 130, y0 + h + 130 + (F.hill ? TOP : 0))) {
@@ -448,6 +452,7 @@ export function paintGround(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
     }
     ctx.drawImage(img, x, Math.round(y - m.ay * k), m.w * k, m.h * k);
   }
+  yield;
   // no foam along the old bank where steps cover it: the steps have a waterline of their own
   const steps = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h).map((o) => [(o.sx - x0 - 92) * dens, (o.sx - x0 + 92) * dens, (o.sy - y0 - 60) * dens, (o.sy - y0 + 26) * dens]);
   if (!steps.length) return makeFoam(near, pw, ph);
@@ -611,5 +616,5 @@ function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
       }
     }
   }
-  return { done, dim };
+  return { done: done.slice(), dim: dim.slice() };
 }
