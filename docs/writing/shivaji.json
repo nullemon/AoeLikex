@@ -665,16 +665,22 @@
   ],
   "won": "The ladders held, and Ponda was taken before the other army was over the mountains.",
   "lost": "Bahlol Khan’s drums sounded behind the camp. The ladders stayed in the grass, and Ponda stayed with Bijapur.",
-  "truth": "<b>What happened at Ponda:</b> the fort fell after about a month, probably in early May 1675. Muhammad Khan fought well. He stopped all four mines that were dug under his walls. The Portuguese in Goa promised to stay out of it, but secretly sent ten boats with food, which Chhatrapati Shivaji Maharaj caught. Bahlol Khan could not pass the road, because it was blocked with felled trees and guarded. The end was cruel. Nearly everyone in the fort was killed; only Muhammad Khan and four or five others were spared. In our battle men who give up may live. By the end of May the coast to the south was the Maharaj’s.",
+  "truth": "<b>What happened at Ponda:</b> the fort fell after about a month, probably in early May 1675. Muhammad Khan fought well. He stopped the first four mines that were dug under his walls. The Maratha chronicle says that a later one opened the fort. The Portuguese in Goa promised to stay out of it, but secretly sent ten boats with food, which Chhatrapati Shivaji Maharaj caught. Bahlol Khan did not come through: the road was blocked with felled trees and guarded. The English at Karwar heard that he had also been given a large sum of gold. The end was cruel. Nearly everyone in the fort was killed. Muhammad Khan saved himself and four or five others by promising to hand over the other forts. In our battle men who give up may live. By the end of May the coast to the south was the Maharaj’s.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://archive.org/download/in.ernet.dli.2015.63051/2015.63051.English-Records-On-Shivaji-Vol-Vi_djvu.txt",
-   "https://en.wikipedia.org/wiki/Siege_of_Ponda"
+   "https://en.wikipedia.org/wiki/Siege_of_Ponda",
+   "https://archive.org/details/dli.csl.5354",
+   "https://archive.org/details/Portuguese-Mahratta_Relations"
   ],
   "unsure": [
    "The day of the fall is uncertain: 17 April in the Jedhe chronology, which cannot be right by the English letters, about 6 May in Sarkar, and later in some books.",
    "Takakhav tells of a siege of Ponda in 1673 and 1674 that was given up; Sarkar places the failed attempts in other years.",
-   "The number of defenders is not known to us, so we do not know how many were killed."
+   "The number of defenders is not known to us, so we do not know how many were killed.",
+   "Checked by the second reader (docs/writing/REVIEW-shivaji-last.md). The first four mines were countermined (Karwar, 20 April 1675, English Records letter 81); the Jedhe chronicle says that the fort was captured by firing a mine (Shivaji Souvenir p. 21). The truth text gives both since 26 December 2026.",
+   "Bahlol Khan: the road was blocked with felled trees and lined with men (Rajapur, 31 May 1675, letter 91); the English at Karwar wrote that he also took 50,000 pagodas to stay away (letter 95). The truth text tells the gold as what they heard.",
+   "Muhammad Khan saved himself and four or five more (Rajapur, 21 May, letter 88) by promising the other forts, and was put in irons (Karwar, 8 May, letter 85). Later books differ: Takakhav has him killed, Grant Duff and Sardesai have him surrender.",
+   "The day: 1 or 2 May 1675 by the old calendar is more likely than 6 May (the second reader’s conclusion). 6 May and 16 May are one day in two calendars."
   ]
  },
  {
@@ -682,7 +688,7 @@
   "id": "vellore",
   "title": "Vellore",
   "when": "Fort Vellore in the far south, May 1677 to summer 1678",
-  "story": "<b>Narahari Rudra</b> was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home. The great fort of Jinji had opened its gates, and the king rode on. He left Narahari Rudra the hard one. Vellore stood behind a wide ditch full of deep water, with crocodiles in it, so people said. Abdullah Khan did not mean to give it up. But there were two hills beside it, and from there guns could reach the fort. Build there, and feed the camp. This will take more than a year.",
+  "story": "<b>Narahari Rudra</b> was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home. The great fort of Jinji had opened its gates, and the Maharaj rode on. He left Narahari Rudra the hard one. Vellore stood behind a wide ditch full of deep water, with crocodiles in it, so people said. Abdullah Khan did not mean to give it up. But there were two hills beside it, and from there guns could reach the fort. Build there, and feed the camp. It would take more than a year.",
   "hint": "Do not try the ditch; feed the camp and raise two gun forts on the hills.",
   "goals": [
    "Build the forts Sajra and Gojra on the hills",
@@ -712,19 +718,24 @@
   ],
   "won": "Abdullah Khan gave up the fort, and the gate over the deep water opened. Narahari Rudra had waited longer than the fort could hold out.",
   "lost": "The camp was empty, and the hills belonged to the birds again. Vellore still stood in its water.",
-  "truth": "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Chhatrapati Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra. Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and no help came. He gave up in July or August 1678 for a promise of money and land. English merchants praised his courage, and wrote how the war stripped the country of its money. In 1689 the Maharaj’s son Rajaram Maharaj found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
+  "truth": "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Chhatrapati Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra. Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and the few men sent to help him were beaten on the road. He gave up in July or August 1678 for a promise of money and land. The English at Madras wrote that only half of the money was paid, and that he left. English merchants praised his courage, and wrote how the war stripped the country of its money. In 1689 the Maharaj’s son Rajaram Maharaj found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://archive.org/download/life-of-shivaji-keluskar-takakhav/Life%20of%20Shivaji%20%28Keluskar%20-%20Takakhav%29_djvu.txt",
    "https://archive.org/download/historyofmaratha02kinc/historyofmaratha02kinc_djvu.txt",
    "https://en.wikipedia.org/wiki/Sajra_and_Gojra_Forts",
-   "https://en.wikipedia.org/wiki/Vellore_Fort"
+   "https://en.wikipedia.org/wiki/Vellore_Fort",
+   "https://archive.org/details/india.history.resource.94063",
+   "https://archive.org/details/wbsl.15630"
   ],
   "unsure": [
    "The day of the surrender differs: 22 July 1678 in the Jedhe chronology, 21 August in the English diary at Madras.",
    "The officer left in command is Narahari Rudra in Sarkar and Narhari Ballal in Takakhav.",
    "A history of Bijapur says that Abdullah Khan was bribed with 50,000 pagodas; the English diary names terms of surrender.",
-   "Sarkar speaks of gun batteries on the hills; that two small forts were built there is said by Wikipedia."
+   "Checked by the second reader (docs/writing/REVIEW-shivaji-last.md). How it ended: the Madras diary (Fort St. George, Diary and Consultation Book 1678–1679, pp. 105, 119) says that Abdullah Khan gave up for 30,000 pagodas, a small fort and land, received 15,000, was then quarrelled with, and left. The won text and the truth text were changed for this on 26 December 2026.",
+   "Help did come at the end: foot soldiers from Bijapur were beaten near Kanchipuram by horsemen of the siege (the same diary, p. 105).",
+   "The hills: Cox, Manual of the North Arcot District (1881), p. 193, names Sajjarowghur as the most southerly and Gajjarowghur as the next hill fort, built by the Marathas. Sarkar says that the hills were fortified in the siege; Cox does not date the works.",
+   "The Jedhe chronicle gives the taking of Vellore to Raghunathpant and Anandrao; the Madras diary has the horsemen under Santaji."
   ]
  },
  {
@@ -794,7 +805,7 @@
   ],
   "won": "The gate of Patta closed behind Chhatrapati Shivaji Maharaj. Much of the treasure was lost, and the kingdom was kept.",
   "lost": "The ring had closed, and there was no path left. Bahirji Naik searched the hills until morning.",
-  "truth": "<b>What happened after Jalna:</b> Chhatrapati Shivaji Maharaj’s men had taken the wealth of the town for four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad. On the way home Ranmast Khan struck. Sidhoji Nimbalkar held him for three days and was killed. Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning. Bahirji led the army out by a hidden path. English merchants heard that 4,000 horsemen were lost. The oldest Maratha chronicle makes it sound better. It was his last campaign. He died of an illness at Raigad in early April 1680. In 1681 the emperor Aurangzeb came south himself and never went home again.",
+  "truth": "<b>What happened after Jalna:</b> Chhatrapati Shivaji Maharaj’s men had taken the wealth of the town for three or four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad. On the way home Ranmast Khan struck. Sidhoji Nimbalkar held him for three days and was killed. Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning. Bahirji led the army out by a hidden path. English merchants heard that four or five thousand horsemen were lost. The oldest Maratha chronicle makes it sound better. At Patta the Maharaj rested, and he gave the fort a new name: Vishramgad, the place of rest. It was his last campaign. He died of an illness at Raigad in early April 1680. In 1681 the emperor Aurangzeb came south himself and never went home again.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://archive.org/download/india.history.resource.91454/91454_djvu.txt",
@@ -807,8 +818,13 @@
   "unsure": [
    "Sabhasad says that Sidhoji took Ranmast Khan prisoner, and Kincaid makes the fight a victory; Sarkar, with the English letters, calls it a disaster, and we follow him.",
    "That the fight was near Sangamner comes from Grant Duff, through Sarkar’s second edition, from Kincaid and from Wikipedia; Sabhasad does not name the place.",
-   "The month is uncertain: Sarkar’s second edition has the end of December, the later one November 1679.",
-   "His age depends on the birth year, 1627 in Sarkar and 1630 in most books today; his death is put on 3 or 4 April 1680."
+   "His age depends on the birth year, 1627 in Sarkar and 1630 in most books today; his death is put on 3 or 4 April 1680.",
+   "Checked by the second reader (docs/writing/REVIEW-shivaji-last.md). The month is settled: a Bombay letter of 29 November 1679 knows him at Patta (English Records letter 447).",
+   "The loss: the printed letter from Rajapur of 30 December 1679 (letter 467) has above 5000 horse; Sarkar quotes it as 4,000. The truth text says four or five thousand since 26 December 2026.",
+   "How long Jalna was plundered: four days in Sarkar and Balkrishna, three in Grant Duff, Kincaid and Takakhav.",
+   "The treasure: much of it was given up (Sarkar), or it came home (Kincaid, Balkrishna). The won text says much of the treasure.",
+   "Patta was given the name Vishramgad, the place of rest (Grant Duff p. 210, note).",
+   "The place of the fight: the oldest sources name none; Sangamner is Grant Duff’s, and Sarkar took it out of his later editions."
   ]
  }
 ]

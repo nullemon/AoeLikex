@@ -127,7 +127,7 @@ export const udayagiri = {
   },
   risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; return K ? [alive('Emperor Krishnadevaraya', K)] : []; },
 
-  truth: '<b>What happened at Udayagiri:</b> Emperor Krishnadevaraya lay before the fort for a year or more. The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before. He says that the fort was too strong to be taken except by hunger, and then that it was taken by force. An aunt of the king of Odisha was captured there. She was treated with respect, but she was a prisoner. The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it. Its ruins still stand at Hampi.',
+  truth: '<b>What happened at Udayagiri:</b> Emperor Krishnadevaraya lay before the fort for a year or more. The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before. He says that the fort was too strong to be taken except by hunger, and then that it was taken by force. The king of Odisha’s uncle, Tirumala Rautaraya, commanded the fort and was taken prisoner; a stone at Udayagiri names him. Nuniz speaks of an aunt of the king, who was treated with respect. The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it. Its ruins still stand at Hampi.',
   ending(g) {
     if (g.over === 'victory') return ['The road has reached the gate', 'The road had reached the gate, and the fort was taken. Those inside ate first.'];
     if (g.task.end === 'grain') return ['The fort is full', 'So much grain had come in by the northern slope that they could laugh at any siege. Next time: put men on both paths, and keep them there.'];
@@ -263,7 +263,7 @@ export const kondavidu = {
   },
   risks: (g) => { const K = mine(g, 0, 'krishnadevarayafoot')[0]; return [...(K ? [alive('Emperor Krishnadevaraya', K)] : []), { text: 'Do not lose the camp', bad: g.task.alone > 3 }]; },
 
-  truth: '<b>What happened at Kondavidu:</b> the fort fell in 1515. Nuniz tells of a battle at a river first, and then of two months of siege. He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say. Prince Virabhadra was taken prisoner. He never came home: he died at Vijayanagara, and his father heard of it far away. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.',
+  truth: '<b>What happened at Kondavidu:</b> the fort fell on 23 June 1515. The door in the east is a later story; no old book that we searched knows it. The stones of the time say that hunger came first, and that the emperor then had wooden platforms built as high as the walls, so that his soldiers climbed in on all sides. They give the credit to Timmarasu. Prince Virabhadra was taken prisoner, and his life was spared. A stone of 1516 names him as governor of a district under the emperor. One account, that of Nuniz, says that he later took his own life; the stones know nothing of it. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.',
   ending(g) {
     if (g.over === 'victory') return ['The door in the east', 'Kondavidu was taken, and most of its people slept through the attack. Timmarasu had a little gold left.'];
     if (g.task.end === 'camp') return ['The camp is lost', 'The camp was lost, and the secret of the eastern gate with it. Next time: hold the ditch first; the door will not run away.'];
@@ -295,7 +295,7 @@ export const raichur = {
     keep: (x, y) => Math.hypot(x + O - LEAGUER.x, y + O - LEAGUER.y) < 12 || Math.hypot(x + O - GUNS.x, y + O - GUNS.y) < 17 || Math.hypot(x + O - TENT.x, y + O - TENT.y) < 9 || (x > CITY.x0 - 9 && x < CITY.x1 + 6 && y > CITY.y0 - 12 && y < CITY.y1 + 5),
     sights: [['well', 75, 60], ['haystack', 68, 61], ['cart', 66, 55], ['well', 80, 88], ['cart', 37, 24]],
   }),
-  story: 'Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it. The camp of Emperor Krishnadevaraya lay before the fort. Now Ismail Adil Shah of Bijapur had come over the river Krishna with more cannon than the emperor had ever seen. His men had dug trenches in the open fields. There were Muslims in the emperor’s army and Hindus in the other. This was about land, not about faith. The guns will speak first. After that, they are silent for a long time.',
+  story: 'Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it. The camp of Emperor Krishnadevaraya lay before the fort. Now Ismail Adil Shah of Bijapur had come over the river Krishna with hundreds of cannon. His men had dug trenches in the open fields. There were Muslims in the emperor’s army, and Portuguese in both. This was about land, not about faith. The guns would speak first. After that they would be silent for a long time.',
   hint: 'Do not send all the men into the first shots of the guns, and charge while the gunners are loading.',
 
   setup(g) {
@@ -401,7 +401,7 @@ export const raichur = {
   },
   risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; return K ? [alive('Emperor Krishnadevaraya', K)] : []; },
 
-  truth: '<b>What happened at Raichur:</b> the guns broke the first line, and the men fled. The emperor had those who ran struck down by his own soldiers. Then he rode in himself, and the battle turned. More than sixteen thousand of his men died, and far more of Bijapur’s; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame. The fort fell twenty days later, after Portuguese shots had cleared the wall. The city was promised safety. There was robbery all the same, says Nuniz, and later some were punished.',
+  truth: '<b>What happened at Raichur:</b> the guns broke the first line, and the men fled. The emperor had those who ran struck down by his own soldiers. Then he rode in himself, and the battle turned. More than sixteen thousand of his men died, says Nuniz, who did not count the dead of Bijapur; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame. The fort fell twenty days later, after Portuguese shots had cleared the wall. The city was promised safety. There was robbery all the same, says Nuniz, and later some were punished.',
   ending(g) {
     if (g.over === 'victory') return ['Raichur opens its gate', 'The people of Raichur had been promised their houses and their goods. Now the emperor had to make his soldiers keep his word.'];
     if (g.task.end === 'few') return ['Too few are left', 'The battle was won, but too few were left to take a city. Next time: draw the fire of the guns with a few men, not with the whole army.'];

@@ -97,7 +97,8 @@ class Kila(Gram):
     def block(s, x0, x1, y0, y1, z0, z1): s.S.wall((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, z0, z1, s.body)
     def pillar(s, x, y, z0, z1): s.T.column(s.S, x, y, z0, z1, .058)
     def beam(s, x0, y0, x1, y1, z, t=.11): s.S.add((x0 + x1) / 2, (y0 + y1) / 2, z, abs(x1 - x0) + t, abs(y1 - y0) + t, t, s.body)
-    def roof(s, x0, x1, y0, y1, z, axis='y', h=None):
+    def roof(s, *a, **k): return s.wingroof(*a, **k)
+    def wingroof(s, x0, x1, y0, y1, z, axis='y', h=None):      # under this name rise.py knows it for a roof, which comes last
         T = s.T; cx, cy, X, Y = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2; t = T.eave(s.S, cx, cy, X, Y, z, .18, .13, kud=.40, r=.045); T.flat(s.S, x0, x1, y0, y1, t, s.top, .30)
         if h != 0: L, W = (Y, X) if axis == 'y' else (X, Y); T.barrel(s.S, cx, cy, t + .02, L - .16, W * .62, h or W * .62, axis, s.top, 2, .05)
         return t
@@ -116,7 +117,7 @@ class Shahi(Kila):
     def plinth(s, x0, x1, y0, y1, h): s.T4.mplinth(s.S, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 + .05, (y1 - y0) / 2 + .05, .03, h - .03, niche=.30)
     def block(s, x0, x1, y0, y1, z0, z1): cx, cy, X, Y = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2; s.S.wall(cx, cy, X, Y, z0, z1, s.body); s.T4.inlay(s.S, cx, cy, X, Y, z1 - .11, .09)
     def pillar(s, x, y, z0, z1): s.T.column(s.S, x, y, z0, z1, .05, 'xy', s.body)
-    def roof(s, x0, x1, y0, y1, z, axis='y', h=None):
+    def wingroof(s, x0, x1, y0, y1, z, axis='y', h=None):
         T = s.T4; cx, cy, X, Y = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2; t = T.chhajja(s.S, cx, cy, X, Y, z + .08, .20, .09, br=.28, bh=.18); s.S.course(cx, cy, X, Y, [(0, z), (0, z + .09)], s.body, .3); s.T.flat(s.S, x0, x1, y0, y1, t, s.top, .28)
         T.parapet(s.S, cx, cy, X - .04, Y - .04, t + .01, w=.16, h=.17, t=.07)
         if h != 0: r = min(X, Y) * .46; e = (0, -(Y - r - .10)) if axis == 'y' else (X - r - .10, 0); T.chhatri(s.S, cx + e[0], cy + e[1], t + .02, r, r * 2.0, r * 1.4, pr=.024)
@@ -207,12 +208,13 @@ def stand(k, age, q, y0=-2.92, y1=-2.08):
     else: k.T.lamp(x + .02, y0 + .22, h, .50)
 
 
+GATE = (1.86, 1.80, 2.46, 1.90)       # how high the piers are in each age. Kila: tall, so that the head passes above the stone elephant beside the stairs
 PX, PY, PR = 1.18, -2.72, .17       # the gate piers: where, and half their thickness. Between them two tiles stay open
 
 
 def pier(k, age, q):
     """One side of the gateway."""
-    x = q * PX; h = (1.86, 1.80, 1.84, 1.90)[age - 1]
+    x = q * PX; h = GATE[age - 1]
     if age == 1:
         box(.26, .26, .12, (x, PY, .06), k.stone()); k.pillar(x, PY, .10, h + .34); box(.07, .07, h * .9, (x + q * .16, PY, h * .45), H.WOOD2())
     else:
@@ -222,21 +224,26 @@ def pier(k, age, q):
     return h
 
 
-def lintel(k, age):
+def wingroof(fn): return fn()       # what is built under this name, rise.py takes for a roof: it comes last
+
+
+def lintel(k, age): return wingroof(lambda: head(k, age)) if age > 2 else head(k, age)
+
+
+def head(k, age):
     """What the gateway carries across: in the Gram Age three timber beams under a ridge of thatch; later a heavier head."""
-    h = (1.86, 1.80, 1.84, 1.90)[age - 1]; x0, x1 = -PX - PR - .16, PX + PR + .16
+    h = GATE[age - 1]; x0, x1 = -PX - PR - .16, PX + PR + .16
     if age == 1:
         for n, z in enumerate((h - .20, h + .06, h + .30)): k.beam(x0 + n * .05 - .10, PY, x1 - n * .05 + .10, PY, z, .09)
         for x in (-.55, 0, .55): box(.06, .06, .50, (x, PY, h + .05), H.WOOD2())
-        k.roof(x0 + .05, x1 - .05, PY - .13, PY + .13, h + .40, 'x', .26); H.cloth(0, PY - .07, h - .26, .50, .40, tail=.14)
+        k.roof(x0 - .06, x1 + .06, PY - .24, PY + .24, h + .36, 'x', .42); H.cloth(0, PY - .07, h - .26, .50, .40, tail=.14)      # a broad ridge of thatch, to be seen from afar
     elif age == 2:
         k.beam(x0, PY - .10, x1, PY - .10, h + .05, .12); k.beam(x0, PY + .10, x1, PY + .10, h + .05, .12); k.beam(x0 - .08, PY, x1 + .08, PY, h + .17, .10)
         k.roof(x0 + .02, x1 - .02, PY - .20, PY + .20, h + .25, 'x', .30); H.cloth(0, PY - .12, h - .02, .50, .40, tail=.14)
     elif age == 3:
-        T, S = k.T, k.S; S.add(0, PY, h + .14, x1 - x0 - .10, 2 * PR + .04, .16, k.body); t = T.eave(S, 0, PY, (x1 - x0) / 2 - .06, PR + .03, h + .22, .14, .11, kud=.34, r=.04); T.flat(S, x0 + .06, x1 - .06, PY - PR, PY + PR, t, k.top, .30)
-        T.merlons(S, (x0 + .10, PY - PR + .02), (x1 - .10, PY - PR + .02), t)
+        T, S = k.T, k.S; S.add(0, PY, h + .10, x1 - x0 - .10, 2 * PR - .04, .12, k.body); t = T.eave(S, 0, PY, (x1 - x0) / 2 - .06, PR, h + .16, .12, .09, kud=.34, r=.035); T.flat(S, x0 + .06, x1 - .06, PY - PR + .03, PY + PR - .03, t, k.top, .30)
         for q in (-1, 1): T.dome(S, q * PX, PY, t + .01, .15, .22)
-        H.cloth(0, PY - PR - .04, h + .04, .54, .42, tail=.14)
+        H.cloth(0, PY - PR - .02, h + .04, .50, .36, tail=.12)
     else:
         T, S = k.T4, k.S; T.arcade(S, (-PX + PR, PY), (PX - PR, PY), 1, 1.05, h + .16, d=.26, ends=(False, False), spring=.02); t = T.chhajja(S, 0, PY, (x1 - x0) / 2 - .08, PR + .02, h + .18, .16, .08, br=.26, bh=.14)
         k.T.flat(S, x0 + .08, x1 - .08, PY - PR, PY + PR, t, k.top, .28); T.merlons(S, (x0 + .12, PY - PR + .02), (x1 - .12, PY - PR + .02), t + .01, w=.16, h=.17, t=.07)
@@ -294,6 +301,8 @@ if __name__ == '__main__':
     if WHAT not in THINGS: sys.exit(__doc__)
     if os.environ.get('FRONT'): front()
     else:
-        run(THINGS)
-        if WHAT.endswith('_a4'):
-            import age4; age4.calm(os.path.join(OUT, WHAT + ('_fall.png' if os.environ.get('FALL') else '.png')))
+        run(THINGS)       # then the loose specks of shadow go, as age4.py does it: on so large a plot they reach the edge of the frame ("CLIPPED")
+        import age4; f = os.path.join(OUT, WHAT + ('_fall' if os.environ.get('FALL') else '')); age4.calm(f + '.png')
+        if not os.environ.get('FALL'):      # the frame is cut to what is left
+            im = Image.open(f + '.png').convert('RGBA'); b = im.getchannel('A').getbbox(); j = json.load(open(f + '.json')); e = j['entry']
+            if b != (0, 0, im.width, im.height): im = im.crop(b); save_png(im, f + '.png'); e.update(w=im.width, h=im.height, ax=e['ax'] - b[0], ay=e['ay'] - b[1]); json.dump(j, open(f + '.json', 'w'))

@@ -328,7 +328,11 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Tap twice | दो बार छुएँ |  |
 | Drag, pinch | खींचें, चुटकी से ज़ूम |  |
 | Select, then drag | “चुनें” दबाकर खींचें |  |
-| Left click, or drag a box | बायाँ क्लिक, या घेरा खींचें |  |
+| Left click | बायाँ क्लिक |  |
+| Left button held, drag | बायाँ बटन दबाकर खींचें |  |
+| move over the land | नक़्शे पर घूमें |  |
+| Right button held, drag | दायाँ बटन दबाकर खींचें |  |
+| draw a box: select everyone in it | घेरा खींचें: उसमें आए सब लोग चुने जाएँगे |  |
 | Right click | दायाँ क्लिक |  |
 | Wheel, W A S D | माउस का पहिया, W A S D |  |
 | Q, X, H | Q, X, H | keys stay |
