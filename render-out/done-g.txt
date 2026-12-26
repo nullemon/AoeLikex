@@ -17,3 +17,4 @@ mkdir -p render-out/hallcourt_mend && python3 tools/blender/hallcourt.py render-
 mkdir -p render-out/hallcourt_mend && python3 tools/blender/rise.py render-out/hallcourt_mend sabha > render-out/hallcourt_mend/sabha_rise.log 2>&1
 mkdir -p render-out/hallcourt_mend && FRONT=1 python3 tools/blender/hallcourt.py render-out/hallcourt_mend sabha_a3 > render-out/hallcourt_mend/sabha_a3_front.log 2>&1
 mkdir -p render-out/hallcourt_mend && python3 tools/blender/rise.py render-out/hallcourt_mend sabha_a3 > render-out/hallcourt_mend/sabha_a3_rise.log 2>&1
+mkdir -p render-out/hallcourt_mend && python3 tools/blender/rise.py render-out/hallcourt_mend sabha_a4 > render-out/hallcourt_mend/sabha_a4_rise.log 2>&1
