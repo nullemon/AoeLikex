@@ -797,3 +797,4 @@ OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_s
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_story_3
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_story_3
 mkdir -p render-out/ponda1 && for w in bank_e bank_e_a bank_e_b bank_e_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:0
