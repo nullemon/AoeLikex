@@ -782,3 +782,22 @@ mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blen
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_story_3
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_story_3
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_story_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:3
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes timmarasu:0
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:7
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:4
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:3
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes virabhadra:0
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:7
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:4
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes figueiredo:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:0
+mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_story_3
+mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft satyashraya_story_1
+mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft ganges_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story saktivarman_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story maski_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story srivijaya_story_2
